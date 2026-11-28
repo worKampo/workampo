@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { basename, dirname, resolve } from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { basename, dirname, join, resolve } from 'node:path'
 import { test } from 'node:test'
 import {
   checkVerifyArgs,
@@ -470,4 +471,15 @@ test('verify: the credential deny list, the browser command and the stop hint pe
   assert.deepEqual(openCommand('win32', 'http://x'), ['cmd', ['/c', 'start', '', 'http://x']])
   assert.equal(openCommand('darwin', 'http://x')[0], 'open')
   assert.equal(stopHint('win32', 7), 'taskkill /PID 7 /T /F')
+})
+
+test('work.mjs run as a program reaches verify: verify imports work.mjs while it runs, so no top-level await may hold it', () => {
+  const result = spawnSync(
+    process.execPath,
+    [join(import.meta.dirname, 'work.mjs'), 'verify', '999999', '--fresh-data', '--dry-run'],
+    { encoding: 'utf8', timeout: 30_000 },
+  )
+
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /#999999 has no branch yet/)
 })

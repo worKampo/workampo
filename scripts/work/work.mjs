@@ -1190,7 +1190,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     warn: console.error,
     isInteractive: process.stdin.isTTY && process.stdout.isTTY,
   }
-  try {
+  // Not a top-level await: verify.mjs imports this module while a command runs, and the import would wait
+  // for this module's evaluation forever.
+  const main = async () => {
     const args = parseArgs(process.argv.slice(2))
     const config = parse(readFileSync(join(ROOT, 'project.yaml'), 'utf8'))
     const commands = {
@@ -1208,8 +1210,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       },
     }
     await commands[args.command](args, config, io)
-  } catch (error) {
+  }
+  main().catch((error) => {
     console.error(withLoginHint(error.message, process.env))
     process.exit(1)
-  }
+  })
 }
