@@ -20,6 +20,7 @@
   --chrome-control-border: transparent;
   --nav-hover: rgba(17, 17, 17, 0.045);
   --nav-active: rgba(17, 17, 17, 0.075);
+  --nav-mark: rgba(17, 17, 17, 0.28);
 
   /* fields */
   --field-bg: #ffffff;
@@ -113,6 +114,8 @@
   --shadow-drawer: -16px 0 40px -16px rgba(0, 0, 0, 0.35);
   --shadow-drawer-start: 16px 0 40px -16px rgba(0, 0, 0, 0.35);
   --shadow-float: 0 12px 28px -12px rgba(0, 0, 0, 0.4);
+  --shadow-sidebar: 1px 0 0 rgba(0, 0, 0, 0.035), 4px 0 12px -6px rgba(0, 0, 0, 0.14);
+  --shadow-sidebar-rtl: -1px 0 0 rgba(0, 0, 0, 0.035), -4px 0 12px -6px rgba(0, 0, 0, 0.14);
   --shadow-focus: 0 0 0 1px var(--ui), 0 0 0 4px var(--focus-halo);
   --scrim: rgba(0, 0, 0, 0.36);
 
@@ -164,6 +167,7 @@
   --chrome-control-border: rgba(255, 255, 255, 0.12);
   --nav-hover: rgba(255, 255, 255, 0.05);
   --nav-active: rgba(255, 255, 255, 0.08);
+  --nav-mark: rgba(255, 255, 255, 0.32);
 
   --field-bg: #1a1a1d;
   --field-border: #78787e;
@@ -232,7 +236,11 @@
   --avatar-6-bg: #2a2f12;
   --avatar-6-fg: #cfd98a;
 
-  /* shadows and scrim are the same in both themes; the shadcn mapping inherits from :root */
+  /* the sidebar's shadow needs more weight on the dark chrome */
+  --shadow-sidebar: 1px 0 0 rgba(0, 0, 0, 0.35), 4px 0 12px -6px rgba(0, 0, 0, 0.55);
+  --shadow-sidebar-rtl: -1px 0 0 rgba(0, 0, 0, 0.35), -4px 0 12px -6px rgba(0, 0, 0, 0.55);
+
+  /* the other shadows and the scrim are the same in both themes; the shadcn mapping inherits from :root */
 }
 
 /* Tailwind utilities: bg-chrome, text-text-2, border-border-hard, bg-pos-bg, shadow-pop… */
@@ -260,6 +268,7 @@
   --color-chrome-control-border: var(--chrome-control-border);
   --color-nav-hover: var(--nav-hover);
   --color-nav-active: var(--nav-active);
+  --color-nav-mark: var(--nav-mark);
   --color-field-bg: var(--field-bg);
   --color-field-border: var(--field-border);
   --color-field-hover-border: var(--field-hover-border);
