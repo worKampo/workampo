@@ -56,9 +56,9 @@ It says which of the three applies and what to review: that the [Definition of R
 4. Starts `wrangler dev` in the background on port 8787 (log: `apps/api/.wrangler/verify.log`), waits for `/health` and opens it in the browser.
 5. Prints the verification list: the issue's "Work log" comment, or else the PR's latest "Progress" comment, only by trusted authors.
 
-**`--live`** also starts Vite's dev server with HMR, which proxies `/api` to `wrangler dev`, and opens the SPA there. It does not go through the Worker (no CSP headers) nor measure the bundle, so the last pass before the PR is a normal `verify`, on the built SPA.
+**`--live`** also starts Vite's dev server with HMR, which proxies `/api` to `wrangler dev`, and opens the SPA there (log: `apps/api/.wrangler/verify-web.log`, which shows the real port if 5173 is taken). It does not go through the Worker (no CSP headers) nor measure the bundle, so the last pass before the PR is a normal `verify`, on the built SPA.
 
-**`pnpm work verify <n> --pull`**, with a check running, updates the folder to the code pushed on the same branch: no install, build, migration or restart, and the database is not touched. Vite reloads the SPA (with `--live`) and wrangler restarts the API. It warns when the lockfile or the migrations changed, since those need a full run.
+**`pnpm work verify <n> --pull`**, with a check running, updates the folder to the code pushed on the same branch: no install, build, migration or restart, and the database is not touched. Vite reloads the SPA (with `--live`) and wrangler restarts the API. It warns when the lockfile or the migrations changed, since those need a full run. Without `--live` the SPA stays the built one, so only the API code changes.
 
 It prints the command that stops the servers: `taskkill /PID <pid> /T /F` on Windows, `kill <pid>` elsewhere. The folder stays for the next ticket.
 
