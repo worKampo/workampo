@@ -8,7 +8,8 @@ const VERIFY_URL = 'http://127.0.0.1:8787'
 const VERIFY_PERSIST = '.wrangler/verify'
 const VERIFY_LOG = '.wrangler/verify.log'
 const VITE_LOG = '.wrangler/verify-web.log'
-// shortcut: Vite's default port; if it is taken Vite picks the next one, which its log shows.
+// shortcut: Vite's default port, fixed with --strictPort, so --live refuses when it is taken; make
+// it configurable if two checks or another dev server ever need it at once.
 const VITE_URL = 'http://localhost:5173'
 const NEEDS_FULL_RUN = /^(pnpm-lock\.yaml|packages\/db\/migrations\/.*)$/
 const SEEDED_MARKER = '.seeded'
@@ -112,6 +113,10 @@ export async function verify(args, config, io) {
     )
   if (!args.dryRun && (await io.isServing(health)))
     throw new Error(`Something already answers on ${VERIFY_URL}: stop it before verifying again.`)
+  if (!args.dryRun && args.live && (await io.isServing(VITE_URL)))
+    throw new Error(
+      `Something already answers on ${VITE_URL}: --live needs Vite on port 5173, stop it first.`,
+    )
 
   checkOut({ ref: fetchBranch(branch, io, work), dir, act, io })
 
@@ -172,7 +177,7 @@ export async function verify(args, config, io) {
   dev.push('--persist-to', persist)
   // Started through `pnpm work`, npm_execpath is pnpm's own script: Node cannot spawn pnpm.cmd without a shell.
   const [pnpm, ...pnpmArgs] = io.env.npm_execpath ? ['node', io.env.npm_execpath] : ['pnpm']
-  const vite = [...pnpmArgs, '--filter', '@workampo/web', 'dev']
+  const vite = [...pnpmArgs, '--filter', '@workampo/web', 'dev', '--strictPort']
   const page = args.live ? VITE_URL : health
   const [openFile, openArgs] = openCommand(io.platform, page)
   if (args.dryRun) {

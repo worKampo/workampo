@@ -309,12 +309,15 @@ test('verify --keep-data: a migration that fails on the kept data says to use --
 })
 
 test('verify --live also starts the web dev server in the background, with its log and stop hint', async () => {
-  const io = verifyIo({ serving: [false], after: true })
+  const io = verifyIo({ serving: [false, false], after: true })
   await verify({ numbers: [9], freshData: true, live: true }, CONFIG, io)
   const spawned = io.spawned.map((s) => s.join(' '))
   assert.equal(spawned.length, 2, spawned.join('\n'))
   assert.ok(spawned.some((s) => /wrangler\.js dev /.test(s)))
-  const web = io.spawned.find((s) => s.join(' ').includes('pnpm --filter @workampo/web dev'))
+  // --strictPort: Vite never moves to another port, where the wait would accept another server.
+  const web = io.spawned.find((s) =>
+    s.join(' ').includes('pnpm --filter @workampo/web dev --strictPort'),
+  )
   assert.ok(web, spawned.join('\n'))
   assert.equal(web.at(-1), slashes(verifyDir()))
   const out = io.output.join('\n')
@@ -408,6 +411,14 @@ test('verify: refuses without a branch or with the port taken', async () => {
     /already answers on http:\/\/127\.0\.0\.1:8787/,
   )
   assert.deepEqual(busy.spawned, [])
+
+  const viteBusy = verifyIo({ serving: [false, true] })
+  await assert.rejects(
+    verify({ numbers: [9], freshData: true, live: true }, CONFIG, viteBusy),
+    /already answers on http:\/\/localhost:5173: --live needs Vite on port 5173/,
+  )
+  assert.deepEqual(viteBusy.spawned, [])
+  assert.deepEqual(viteBusy.removed, [])
 })
 
 test('verify --dry-run only prints', async () => {
@@ -446,7 +457,7 @@ test('verify: stops wrangler dev when it does not answer in time', async () => {
 
 test('verify: the branch install, migrations, seed and servers run without credentials', async () => {
   for (const flags of [{ freshData: true }, { keepData: true }, { freshData: true, live: true }]) {
-    const io = verifyIo({ folder: true, database: 'seeded', serving: [false], after: true })
+    const io = verifyIo({ folder: true, database: 'seeded', serving: [false, false], after: true })
     Object.assign(io.env, {
       GH_TOKEN: 'g',
       BOARD_TOKEN: 'b',

@@ -56,7 +56,7 @@ It says which of the three applies and what to review: that the [Definition of R
 4. Starts `wrangler dev` in the background on port 8787 (log: `apps/api/.wrangler/verify.log`), waits for `/health` and opens it in the browser.
 5. Prints the verification list: the issue's "Work log" comment, or else the PR's latest "Progress" comment, only by trusted authors.
 
-**`--live`** also starts Vite's dev server with HMR, which proxies `/api` to `wrangler dev`, and opens the SPA there (log: `apps/api/.wrangler/verify-web.log`, which shows the real port if 5173 is taken). It does not go through the Worker (no CSP headers) nor measure the bundle, so the last pass before the PR is a normal `verify`, on the built SPA.
+**`--live`** also starts Vite's dev server with HMR, which proxies `/api` to `wrangler dev`, and opens the SPA there (log: `apps/api/.wrangler/verify-web.log`). Vite runs with `--strictPort` on `http://localhost:5173`: if something already answers there, `--live` refuses before touching anything. It does not go through the Worker (no CSP headers) nor measure the bundle, so the last pass before the PR is a normal `verify`, on the built SPA.
 
 **`pnpm work verify <n> --pull`**, with a check running, updates the folder to the code pushed on the same branch: no install, build, migration or restart, and the database is not touched. It refuses when the running check is another ticket or branch: each full run records its ticket and branch in a `.ticket` mark next to `.seeded`, and `--pull` compares them. Vite reloads the SPA (with `--live`) and wrangler restarts the API. It warns when the lockfile or the migrations changed, since those need a full run. Without `--live` the SPA stays the built one, so only the API code changes.
 
