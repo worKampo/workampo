@@ -68,6 +68,7 @@ Title says **what is not there yet**; one line says **why it matters or what wil
 
 - `en` is the default; `es` (es-ES) and `ca` (Catalan) ship from day one. Adding a locale must not require code changes. Where Catalan is missing, Spanish is used; English only when neither exists.
 - **No user-visible text in code**: every string goes through the i18n library with an **English key** `domain.screen.element` (ADR-0053; e.g. `companies.members.invite_button`). This includes `aria-label`, tooltips, `alt`, placeholders, toasts, emails and server error messages shown to users.
+- **Language names are the exception** (ticket 94, U3): English, Español and Català are endonyms in `LANGUAGE_NAMES` next to `LANGUAGES` in `packages/i18n`, never translated nor in the locale files, so each reads the same in every language.
 - Use the library's interpolation and **ICU plurals**; never concatenate translated fragments or build sentences from pieces ("Invite " + n + " people").
 - Allow for expansion: Spanish is often 20–30 % longer than English. Buttons, chips and table headers must not truncate at that length.
 - CI fails if a key is missing in any locale. Agents propose translations; they are reviewed in the PR.

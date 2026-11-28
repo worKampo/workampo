@@ -195,12 +195,13 @@ shadcn `Dialog` / `AlertDialog` (destructive confirmations). Max width 480 (wide
 
 ### Popover and menu
 
-shadcn `Popover`, `DropdownMenu`. `--surface`, 1 px `--border`, radius 12, `--shadow-pop`, padding 4, min width 200. Menu item: 36 high, padding 0 10, radius 8, 13 px `--text-1`; hover / highlighted `--surface-hover` + `--text`; danger item `--neg`; separator 1 px `--border` with 4 px margin. Radio items (saved views) use `menuitemradio` + `aria-checked`.
+shadcn `Popover`, `DropdownMenu`. `--surface`, 1 px `--border`, radius 12, `--shadow-pop`, padding 4, min width 200. Menu item: 36 high, padding 0 10, radius 8, 13 px `--text-1`; hover / highlighted `--surface-hover` + `--text`; danger item `--neg`; separator 1 px `--border` with 4 px margin. Radio items (saved views, the user menu's language) use `menuitemradio` + `aria-checked`. On touch screens (`pointer: coarse`) every item is 44 high.
 
-`Menu` in `packages/ui` (overlays family) wraps the Radix dropdown: `MenuTrigger`, `MenuContent` (aligned to the end, 4 px from the trigger), `MenuHeader`, `MenuItem`, `MenuSeparator`. It is non-modal (`modal={false}`): the page behind keeps scrolling, since the modal one's scroll lock injects a `<style>` that the CSP blocks; Esc, a press outside and choosing an item close it.
+`Menu` in `packages/ui` (overlays family) wraps the Radix dropdown: `MenuTrigger`, `MenuContent` (aligned to the end, 4 px from the trigger), `MenuHeader`, `MenuItem`, `MenuRadioGroup`, `MenuRadioItem`, `MenuSeparator`. It is non-modal (`modal={false}`): the page behind keeps scrolling, since the modal one's scroll lock injects a `<style>` that the CSP blocks; Esc, a press outside and choosing an item close it.
 
 - Keyboard: Enter, Space or ↓ open on the first item, ↑ on the last; arrows, Home, End and typeahead move; Esc closes and returns the focus to the trigger.
 - Header: a non-interactive label (`MenuHeader`, weight 500 `--text`), such as the name and email of the user menu.
+- Radio group: `MenuRadioGroup` has a visible label (weight 500 `--text-2`) that names the `group`; each `MenuRadioItem` is a `menuitemradio` with `aria-checked`, passes its `lang` through and shows a 16 px check on the chosen one. It takes `busy` like `MenuItem`.
 - Busy item: `busy` disables the item (`aria-busy`) so a second select cannot run the action again; the menu stays open and the trigger shows `aria-busy`.
 - Inline error: a failed action shows its message inside the menu with `role="alert"`, and the item can be selected again.
 
@@ -246,7 +247,8 @@ Custom (`Page` in `packages/ui/src/layout/`). A page inside the app shell: its `
 
 Custom (`CardScreen` in `packages/ui/src/layout/`). The layout of the [card screens](patterns.md#public-pages-and-auth): sign in and its code, choose and create a company, accept an invitation, return from checkout.
 
-- Anatomy: a page header with the worKampo logo (later the company's, and the language selector at its right before sign-in), then one `Card` with the screen's `h1` title and its task; nothing else on the page.
+- Anatomy: a page header with the worKampo logo (later the company's), then one `Card` with the screen's `h1` title and its task; nothing else on the page.
+- Header slot: `header` renders at the right of the logo, outside the card, in a row that wraps (`flex-wrap`) on a 200 % zoom. The sign-in and code pages put the [language selector](patterns.md#public-pages-and-auth) there; `SystemPage` does not use it.
 - Sizes: `--chrome` background at every size; header and card 384 px wide at most, centred; padding 24 at the top on phone and 64 from 640 px; 16 px from the screen edges on phone, where the card keeps its border and radius and sits at the top so the keyboard does not cover it.
 - Accessibility: the header is the `banner` landmark and the card sits in `main`; the title is the page's only `h1`.
 
