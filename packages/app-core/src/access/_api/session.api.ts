@@ -1,3 +1,4 @@
+import type { Language } from '@workampo/i18n'
 import type { ApiClient } from '../../_shared/api-client'
 import { ApiError, send } from '../../_shared/api-error'
 
@@ -23,4 +24,10 @@ export async function signOut(client: ApiClient) {
 
     throw error
   }
+}
+
+export async function updateMe(client: ApiClient, json: { language: Language }) {
+  const response = await send(() => client.api.me.$patch({ json }))
+
+  return await response.json()
 }

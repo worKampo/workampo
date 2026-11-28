@@ -4,10 +4,7 @@ import { expect, it } from 'vitest'
 import { fakeApi } from '../../../_shared/testing/fake-api'
 import { hookWrapper } from '../../../_shared/testing/hook-wrapper'
 import { ME_QUERY_KEY } from '../../_api/query-keys'
-
-// The module does not exist yet: a static import would fail the whole file instead of each test.
-const MODULE = './update-me.hook'
-const load = () => import(/* @vite-ignore */ MODULE)
+import { saveMyLanguage, useUpdateMe } from './update-me.hook'
 
 const ANA = { id: 'u1', email: 'ana@example.com', name: 'Ana', language: null }
 // Another domain's key, written by hand: access does not import companies' internals.
@@ -16,8 +13,7 @@ const companyKey = ['companies', 'context', 'northwind']
 const answerWithLanguage = ({ body }: { body: unknown }) =>
   Response.json({ ...ANA, ...(body as { language: string }) })
 
-it.fails('@id:access-94-3 useUpdateMe sends the language to PATCH /api/me and caches the answer as me', async () => {
-  const { useUpdateMe } = await load()
+it('@id:access-94-3 useUpdateMe sends the language to PATCH /api/me and caches the answer as me', async () => {
   const { wrapper, queryClient, sent } = hookWrapper(answerWithLanguage)
   queryClient.setQueryData(ME_QUERY_KEY, ANA)
   queryClient.setQueryData(companyKey, { name: 'Northwind Logistics' })
@@ -33,8 +29,7 @@ it.fails('@id:access-94-3 useUpdateMe sends the language to PATCH /api/me and ca
   expect(queryClient.getQueryData(companyKey)).toEqual({ name: 'Northwind Logistics' })
 })
 
-it.fails('@id:access-94-2 saveMyLanguage, for the router guards, saves and caches the same way', async () => {
-  const { saveMyLanguage } = await load()
+it('@id:access-94-2 saveMyLanguage, for the router guards, saves and caches the same way', async () => {
   const { client, sent } = fakeApi(answerWithLanguage)
   const queryClient = new QueryClient()
 

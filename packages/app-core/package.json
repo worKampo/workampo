@@ -10,6 +10,7 @@
     "./session-expiry": "./src/_shared/session-expiry.ts",
     "./access/me": "./src/access/me.hook.ts",
     "./access/session/sign-out": "./src/access/session/sign-out/sign-out.hook.ts",
+    "./access/session/update-me": "./src/access/session/update-me/update-me.hook.ts",
     "./access/sign-in/start-code": "./src/access/sign-in/start-code/start-code.hook.ts",
     "./access/sign-in/start-code/form": "./src/access/sign-in/start-code/start-code.form.ts",
     "./access/sign-in/verify-code": "./src/access/sign-in/verify-code/verify-code.hook.ts",

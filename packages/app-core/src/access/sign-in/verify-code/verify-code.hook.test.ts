@@ -7,9 +7,14 @@ import { useVerifyCode } from './verify-code.hook'
 // Another domain's key, written by hand: access does not import companies' internals.
 const companyKey = ['companies', 'context', 'northwind']
 
+const signInAs =
+  (user: { id: string; email: string }) =>
+  ({ method }: { method: string }) =>
+    method === 'GET' ? Response.json(user) : Response.json({ user }, { status: 201 })
+
 it('@id:access-96-2 a verified code leaves the signed-in user in the cache', async () => {
   const user = { id: 'u1', email: 'ana@example.com' }
-  const { wrapper, queryClient } = hookWrapper(() => Response.json({ user }, { status: 201 }))
+  const { wrapper, queryClient } = hookWrapper(signInAs(user))
   const { result } = renderHook(() => useVerifyCode(), { wrapper })
 
   await act(() => result.current.mutateAsync({ email: 'ana@example.com', code: '424242' }))
@@ -19,7 +24,7 @@ it('@id:access-96-2 a verified code leaves the signed-in user in the cache', asy
 
 it('@id:access-96-2 a new sign-in drops the company data of the previous session', async () => {
   const user = { id: 'u2', email: 'bea@example.com' }
-  const { wrapper, queryClient } = hookWrapper(() => Response.json({ user }, { status: 201 }))
+  const { wrapper, queryClient } = hookWrapper(signInAs(user))
   queryClient.setQueryData(companyKey, { name: 'Northwind Logistics' })
   const { result } = renderHook(() => useVerifyCode(), { wrapper })
 
@@ -30,7 +35,7 @@ it('@id:access-96-2 a new sign-in drops the company data of the previous session
 })
 
 // POST /api/sessions answers only id and email: the saved language comes from /api/me.
-it.fails('@id:access-94-3 after a code sign-in me holds the language saved in the account', async () => {
+it('@id:access-94-3 after a code sign-in me holds the language saved in the account', async () => {
   const me = { id: 'u1', email: 'ana@example.com', name: 'Ana', language: 'en' }
   const { wrapper, queryClient } = hookWrapper(({ method, url }) =>
     method === 'GET' && new URL(url).pathname === '/api/me'
