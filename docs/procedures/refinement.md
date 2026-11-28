@@ -6,7 +6,7 @@ Refinement never moves a ticket to Define: Define is the first stage of an M or 
 
 ## When
 
-When a firm ticket is created, in the same step (decided by the person on 2026-11-28, ticket 218); when a note becomes concrete; and when the person asks ("refine issue 36", "refine the next three of the MVP"). In a batch, take the `MVP` milestone first, in board order. PRD tickets are still refined in their slicing (P2), not when created.
+When a firm ticket is created, in the same step (decided by the person on 2026-11-28, ticket 218); when a note becomes concrete; and when the person asks ("refine issue 36", "refine the next three of the MVP"). In a batch, take the `MVP` milestone first, in board order. PRD tickets are still refined in their slicing (P2), not when created: when the person approves the slicing, the orchestrator creates each ticket with a "Refinement" comment that records the approved size and examples and the date, so `pnpm work start` can check its age like any other (decided by the person on 2026-11-28, ticket 218).
 
 ## Firm ticket or note
 
