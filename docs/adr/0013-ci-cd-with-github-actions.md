@@ -30,6 +30,10 @@ In the previous project, a `deploy` without an environment could overwrite the p
 - Rollback: `wrangler rollback` to any of the last 100 versions; it does not revert data or schema (hence [ADR-0033](0033-expand-contract-migrations.md)).
 - Workers Builds (native CI) is ruled out: we stay with GitHub Actions because of the PR checks, the migration of several databases and the production approval.
 
+## Updates
+
+- 2026-11-28 (the person, ticket 211): in "Local first", the agent running the whole E2E suite before `pnpm work pr` is replaced by ADR-0020's update of 2026-11-25 (ticket 186): locally, Verify runs only the ticket's acceptance scenarios by `@id`; the whole suite runs once, in the PR's CI.
+
 ## Consequences
 
 - Rollback does not revert data or schema (hence [ADR-0033](0033-expand-contract-migrations.md)).
