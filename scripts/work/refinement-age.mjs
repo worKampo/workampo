@@ -24,10 +24,11 @@ export function refinementDate(comment) {
 
 // Backticked repo-relative tokens with a slash or a file extension; a folder covers the files under
 // it, a bare file name (no slash) matches that name in any folder. URLs, absolute or parent paths,
-// globs and placeholders are not repo paths: git log rejects some of them.
+// globs and placeholders are not repo paths: git log rejects some of them. A leading `./` is dropped:
+// git lists files without it.
 const NOT_A_REPO_PATH = /^(\/|\.\.\/)|:\/\/|[*<>{}]/
 export function namedPaths(body) {
-  const tokens = [...(body ?? '').matchAll(/`([^`\s]+)`/g)].map((m) => m[1])
+  const tokens = [...(body ?? '').matchAll(/`([^`\s]+)`/g)].map((m) => m[1].replace(/^(\.\/)+/, ''))
   return [
     ...new Set(
       tokens.filter(

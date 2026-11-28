@@ -128,3 +128,19 @@ test('a bare file name matches that name in any folder, and only that name', asy
   assert.equal((await age([comment], at('scripts/work/verify.test.mjs'), body)).ok, true)
   assert.equal((await age([comment], at('scripts/work/my-work.test.mjs'), body)).ok, true)
 })
+
+test('a leading ./ is dropped, so both spellings match the file git lists', async () => {
+  assert.deepEqual(namedPaths('`./scripts/work/work.mjs` `././docs/adr/` `./../x` `./`'), [
+    'scripts/work/work.mjs',
+    'docs/adr/',
+  ])
+  const comment = refinement('2026-11-10T09:00:00Z')
+  const commits = [
+    { sha: 'abc1234def', date: '2026-11-12T08:00:00Z', files: ['scripts/work/work.mjs'] },
+  ]
+  for (const body of ['`./scripts/work/work.mjs`', '`scripts/work/work.mjs`']) {
+    const result = await age([comment], commits, body)
+    assert.equal(result.ok, false, body)
+    assert.match(result.reasons.join('\n'), /touches scripts\/work\/work\.mjs/)
+  }
+})
