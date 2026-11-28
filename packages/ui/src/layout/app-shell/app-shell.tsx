@@ -35,6 +35,9 @@ const HOVER_DELAY = 300
 const iconButton =
   'inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-text-1 hover:bg-nav-hover hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui max-lg:size-11'
 
+// Each place runs it to its panel's edges, where NavItem draws its mark; -my-1 py-1 keeps room for focus outlines.
+const navScroll = 'relative -my-1 flex min-h-0 grow flex-col gap-4 overflow-y-auto py-1'
+
 type Slots = {
   company: ReactNode
   nav: ReactNode
@@ -118,7 +121,7 @@ export function AppShell({
                 </button>
               </div>
               {/* Notifications are the topbar bell here. */}
-              <div className="-m-1 flex min-h-0 grow flex-col gap-4 overflow-y-auto p-1">
+              <div className={cx(navScroll, '-mx-3 px-3')}>
                 {slots.search}
                 <nav aria-label={labels.navigation} className="flex flex-col gap-1">
                   {slots.nav}
@@ -256,8 +259,9 @@ function Sidebar({
             className={cx(
               'flex h-full flex-col gap-4 overflow-hidden bg-chrome py-3 motion-safe:transition-all',
               rail ? 'w-16 items-center px-2' : 'w-64 px-3',
-              floating &&
-                'absolute inset-y-0 start-0 border-e border-border shadow-(--shadow-drawer-start) rtl:shadow-(--shadow-drawer)',
+              floating
+                ? 'absolute inset-y-0 start-0 border-e border-border shadow-(--shadow-drawer-start) rtl:shadow-(--shadow-drawer)'
+                : 'shadow-(--shadow-sidebar) rtl:shadow-(--shadow-sidebar-rtl)',
             )}
           >
             <div className={cx('flex shrink-0 items-center', rail ? 'flex-col gap-2' : 'gap-1')}>
@@ -274,8 +278,8 @@ function Sidebar({
             </div>
             <div
               className={cx(
-                '-m-1 flex min-h-0 grow flex-col gap-4 overflow-y-auto p-1',
-                rail && 'items-center',
+                navScroll,
+                rail ? 'items-center self-stretch -mx-2 px-2' : '-mx-3 px-3',
               )}
             >
               {(search || notifications) && (
@@ -391,16 +395,27 @@ export function NavItem({
         onNavigate?.()
       }}
       className={cx(
-        'flex h-9 items-center gap-3 rounded-lg text-body hover:bg-nav-hover hover:text-text max-lg:h-11',
+        'flex h-9 items-center gap-3 rounded-lg text-body hover:text-text max-lg:h-11',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui',
-        // Forced colours drop the active background; the outline keeps the current page visible (ticket 208).
-        current ? 'bg-nav-active font-semibold text-text forced-colors:outline' : 'text-text-1',
+        // No background: a mark at the panel's edge (navScroll positions it; flex centres it). A border, not a
+        // fill, so forced colours keep it; only shown ones get one, since forced colours paint transparent borders.
+        'after:absolute after:end-0 after:h-4 after:rounded-s-xs',
+        current
+          ? 'font-semibold text-text after:border-e-3 after:border-ui'
+          : 'text-text-1 hover:after:border-e-3 hover:after:border-nav-mark',
         rail ? 'w-10 justify-center' : 'w-full px-2.5',
         className,
       )}
       {...props}
     >
-      <span className="flex size-4 shrink-0 items-center justify-center">{icon}</span>
+      <span
+        className={cx(
+          'flex size-4 shrink-0 items-center justify-center',
+          !current && 'text-text-2',
+        )}
+      >
+        {icon}
+      </span>
       <span className={rail ? 'sr-only' : 'truncate'}>{label}</span>
     </a>
   )

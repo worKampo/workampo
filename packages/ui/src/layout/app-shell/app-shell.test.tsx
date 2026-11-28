@@ -569,13 +569,17 @@ it('@id:companies-92-9 a cut user name shows whole in a tooltip', async () => {
   expect((await screen.findByRole('tooltip')).textContent).toBe(LONG_NAME)
 })
 
-it('the current item is outlined in forced colours, which drop its background (ticket 208)', async () => {
+it('the current item has an edge mark and no background; others show a softer mark on hover (ticket 215)', async () => {
   await renderShell()
 
   const nav = within(screen.getByRole('navigation'))
+  const current = nav.getByRole('link', { name: 'Inicio' }).className.split(/\s+/)
+  const other = nav.getByRole('link', { name: 'Otra' }).className.split(/\s+/)
 
-  expect(nav.getByRole('link', { name: 'Inicio' }).className.split(/\s+/)).toContain(
-    'forced-colors:outline',
+  expect(current).toEqual(expect.arrayContaining(['after:border-e-3', 'after:border-ui']))
+  expect(other).toEqual(
+    expect.arrayContaining(['hover:after:border-e-3', 'hover:after:border-nav-mark']),
   )
-  expect(nav.getByRole('link', { name: 'Otra' }).className).not.toContain('forced-colors:outline')
+  expect(other).not.toContain('after:border-e-3')
+  for (const classes of [current, other]) expect(classes.join(' ')).not.toMatch(/(^| )(hover:)?bg-/)
 })

@@ -9,7 +9,7 @@ General rules:
 - Focus: every focusable element shows `:focus-visible` as a 2 px `--ui` outline, offset 2 px. Fields replace it with their own ring (below).
 - Touch targets: 44 px on touch for buttons, fields and icon buttons. Smaller controls (chips 32, segments 28) still meet the WCAG 2.2 minimum of 24 px.
 - Disabled: background `--muted`, text `--text-3`, `cursor: not-allowed`. Prefer `aria-disabled="true"` with a tooltip that explains why when the user would otherwise not know (for example "Read-only session").
-- Selected states keep a visible outline in forced-colours mode: the checked menu option, the selected row and the current page of the navigation (ticket 208).
+- Selected states stay visible in forced-colours mode: the checked menu option, the selected row and the pager's current page get an outline (ticket 208); the navigation's current page keeps its edge mark, drawn as a border so it takes the system colour (ticket 215).
 
 ## Actions
 
@@ -227,10 +227,11 @@ Ink background (`--text`) with `--bg` text, so they read as system feedback in b
 Custom (`AppShell` in `packages/ui/src/layout/app-shell/`); the side menu is a native `<dialog>` with `showModal()`, like `AlertDialog`, because Radix's scroll lock breaks the CSP. Layout and behaviour: [patterns](patterns.md#app-shell). It takes slots (`company`, `nav`, `user`, `topbar`, and optional `search` and `notifications`) and renders them in the sidebar, the rail and the side menu; its pieces read where they are. No piece has a tooltip in the rail: hover unfolds it with the names.
 
 - `CompanyLink`: avatar, name (13/16 weight 600) and role in meta; a 44 px link. The name is cut with an ellipsis and gets a tooltip only when cut.
-- `NavItem`: 36 / 44 high, radius 8, 16 px icon and label; current: `--nav-active` tint, label weight 600 `--text` and `aria-current="page"`, with no ring or shadow. In the rail, a 40 px square with the label visually hidden. Routers wrap it (`createLink(NavItem)`).
+- `NavItem`: 36 / 44 high, radius 8, 16 px icon and label, icon in `--text-2`; no background, at rest, on hover or current. Current: label weight 600, label and icon in `--text`, `aria-current="page"`, and a 3 × 16 px `--ui` mark flush with the edge of the sidebar, the rail or the side menu, outside the item's padding and rounded inwards. Hover: the same mark in `--nav-mark` (ink at 28 % in light, white at 32 % in dark). In the rail, a 40 px square with the label visually hidden. Routers wrap it (`createLink(NavItem)`). Only navigation items work this way: the collapse button, the company and the user are buttons and keep their `--nav-hover` background (ticket 215).
 - `UserButton`: avatar, name and email; with no name the email takes its place, without a second line. A 44 px square with the avatar in the rail; `aria-busy` while signing out. Last in the sidebar and the side menu; its menu opens upwards there and in the rail, which unfolds while it is open.
 - `TopbarCompany`: avatar and name in the topbar, not a focus stop.
 - Collapse button: a quiet icon button in the company row, one button that changes with the state: «Plegar menú lateral» on the pinned sidebar, «Fijar menú lateral» on the floating rail. With `hover: none`, «Desplegar menú lateral» under the company avatar in the rail.
+- Pinned sidebar and rail: the page's own `--chrome`, no border, and `--shadow-sidebar`, a medium blur of about 20 px at its end edge (`--shadow-sidebar-rtl` in RTL; ticket 215). The main column leaves at least 24 px between that edge and its content.
 - Rail: 64 px; floats to 256 px over the page with `--shadow-drawer-start` on hover or focus, held open while a menu inside it is open ([patterns](patterns.md#app-shell)).
 - Topbar (< 1024): 56 px, menu button, `TopbarCompany` and the notifications slot; no user.
 - Side menu: 280 px, `--chrome`, end border `--border`, `--shadow-drawer-start` (`--shadow-drawer` in RTL), over the `--scrim`; named by `aria-label`, with no visible title. The expanded sidebar's content with «Cerrar menú» in the company row and the user at the bottom. Esc, the scrim, its close button and choosing an item close it. While a modal `<dialog>` is open the page behind does not scroll (`html:has(dialog:modal)` in `styles.css`).
