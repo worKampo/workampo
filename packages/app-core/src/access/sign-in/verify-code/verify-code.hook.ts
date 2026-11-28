@@ -9,11 +9,12 @@ export function useVerifyCode() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    // The sign-in answers only id and email: the saved language comes from me.
+    // The sign-in answers only id and email: the saved language comes from me. If me fails, the
+    // person is still signed in, so the session is replaced with what the sign-in gave.
     mutationFn: async (input: { email: string; code: string }) => {
-      await verifyCode(client, input)
+      const user = await verifyCode(client, input)
 
-      return getMe(client)
+      return getMe(client).catch(() => user)
     },
     onSuccess: (me) => replaceSession(queryClient, me),
   })

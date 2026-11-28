@@ -48,3 +48,19 @@ it('@id:access-94-3 after a code sign-in me holds the language saved in the acco
 
   expect(queryClient.getQueryData(ME_QUERY_KEY)).toEqual(me)
 })
+
+it('@id:access-96-2 a sign-in that verifies but cannot read me still replaces the session', async () => {
+  const user = { id: 'u3', email: 'cai@example.com' }
+  const { wrapper, queryClient } = hookWrapper(({ method }) =>
+    method === 'GET'
+      ? Response.json({ code: 'api.unexpected' }, { status: 500 })
+      : Response.json({ user }, { status: 201 }),
+  )
+  queryClient.setQueryData(companyKey, { name: 'Northwind Logistics' })
+  const { result } = renderHook(() => useVerifyCode(), { wrapper })
+
+  await act(() => result.current.mutateAsync({ email: user.email, code: '424242' }))
+
+  expect(queryClient.getQueryData(companyKey)).toBeUndefined()
+  expect(queryClient.getQueryData(ME_QUERY_KEY)).toEqual(user)
+})
