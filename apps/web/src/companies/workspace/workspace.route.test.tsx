@@ -592,9 +592,9 @@ describe('the language group of the user menu', () => {
     expect(await screen.findByText('Welcome to Northwind Logistics')).toBeTruthy()
   })
 
-  it('@id:access-94-3 choosing the active language sends nothing', async () => {
+  it('@id:access-94-3 choosing the language my account already has sends nothing', async () => {
     const sent: unknown[] = []
-    await openHome(languageApi({ sent }))
+    await openHome(languageApi({ sent, language: 'es' }))
     const { menu } = await openAccountMenu(/Ana/)
 
     await userEvent.click(within(menu).getByRole('menuitemradio', { name: 'Español' }))
@@ -605,6 +605,17 @@ describe('the language group of the user menu', () => {
 
     expect(await screen.findByText('Welcome to Northwind Logistics')).toBeTruthy()
     expect(sent).toEqual([{ language: 'en' }])
+  })
+
+  it('@id:access-94-3 choosing the language the company shows saves it as mine', async () => {
+    const sent: unknown[] = []
+    await openHome(languageApi({ sent }))
+    const { menu } = await openAccountMenu(/Ana/)
+
+    await userEvent.click(within(menu).getByRole('menuitemradio', { name: 'Español' }))
+
+    await waitFor(() => expect(sent).toEqual([{ language: 'es' }]))
+    expect(screen.getByText('Bienvenido a Northwind Logistics')).toBeTruthy()
   })
 
   // Catalan, since es and en are each other's chain and already loaded.

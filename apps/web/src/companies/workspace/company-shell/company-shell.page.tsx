@@ -176,12 +176,14 @@ function AccountMenu({ signOut }: { signOut: ReturnType<typeof useSignOut> }) {
 // texts load and the account saves before the app switches.
 function useLanguageChoice() {
   const { i18n } = useTranslation()
+  const { data: me } = useMe()
   const updateMe = useUpdateMe()
   const [pending, setPending] = useState<Language>()
   const [error, setError] = useState<unknown>()
 
   const choose = async (language: Language) => {
-    if (language === i18n.language || pending) return
+    // Against the account, not the screen: a language shown by the company's default is saved too.
+    if (language === me?.language || pending) return
     setPending(language)
     setError(undefined)
     try {

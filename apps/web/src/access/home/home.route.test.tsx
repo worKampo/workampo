@@ -103,9 +103,10 @@ function setCookie(text: string) {
 function copyApi({
   patch = (language: unknown) => Response.json({ ...ANA, language }),
   sent = [],
-}: Partial<{ patch: (language: unknown) => Response; sent: unknown[] }> = {}) {
+  account = ANA,
+}: Partial<{ patch: (language: unknown) => Response; sent: unknown[]; account: typeof ANA }> = {}) {
   const signedIn = homeApi([])
-  let saved = ANA
+  let saved = account
   return async (request: Request) => {
     const { pathname } = new URL(request.url)
     if (pathname !== '/api/me') return signedIn(request)
@@ -119,7 +120,12 @@ function copyApi({
   }
 }
 
-const ANA = { id: 'u1', email: 'ana@example.com', name: 'Ana', language: null }
+const ANA: { id: string; email: string; name: string; language: string | null } = {
+  id: 'u1',
+  email: 'ana@example.com',
+  name: 'Ana',
+  language: null,
+}
 
 // The browser asks for English, so Spanish can only come from the cookie.
 describe('the start, /, with a language chosen before signing in', () => {
@@ -153,6 +159,16 @@ describe('the start, /, with a language chosen before signing in', () => {
     expect(await screen.findByLabelText('Nombre de la empresa')).toBeTruthy()
     expect(sent.length).toBeGreaterThan(0)
     expect(document.cookie).toContain(`${LANGUAGE_COOKIE}=es`)
+  })
+
+  it('@id:access-94-2 R7 a cookie left on a shared browser never overwrites a language the account has', async () => {
+    setCookie(`${LANGUAGE_COOKIE}=es; Secure; Path=/`)
+    const sent: unknown[] = []
+    renderApp({ path: '/', answer: copyApi({ sent, account: { ...ANA, language: 'en' } }) })
+
+    expect(await screen.findByLabelText('Company name')).toBeTruthy()
+    expect(sent).toEqual([])
+    expect(document.cookie).not.toContain(LANGUAGE_COOKIE)
   })
 
   it('R6 an invalid cookie is never copied and leaves the browser language', async () => {

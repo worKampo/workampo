@@ -76,7 +76,7 @@ None.
 - **Login chunk only**: language select, `LANGUAGE_NAMES`, header slot, `Select` if not already shared ≈ +400 B.
 - **Company shell chunk** (lazy, outside the budget): menu radio items and the language group.
 
-Estimate: `/login` ≈ 170 300 (fits); signed-in shell ≈ 136 200. **Decided (question 2, the person, 2026-11-28)**: T9 raises the signed-in shell budget to 136 500 in a commit of its own that says why (the language resolution at start cannot be lazy).
+Estimate: `/login` ≈ 170 300 (fits); signed-in shell ≈ 136 200. **Decided (question 2, the person, 2026-11-28)**: the signed-in shell budget went to 136 500 (d2e37b5) and then to 136 800 (dc7e6ee), each in a commit of its own that says why (the language resolution at start cannot be lazy).
 
 ## Risks
 
@@ -86,7 +86,7 @@ Estimate: `/login` ≈ 170 300 (fits); signed-in shell ≈ 136 200. **Decided (q
 - **Existing exact-shape tests** (`@id:companies-90-8`, the read-context body) break when the fields are added: T6 updates them.
 - **Malformed JSON** on `PATCH /api/me` is answered by `apiOnError` as `api.malformed_json` 400 before the validator hook; every other bad body is `access.invalid_request`.
 - **Existing route tests** call `initI18n(['es-ES'])` while jsdom's `navigator.languages` is `en-US`: the sync uses `browserLanguage()` stored by `initI18n`, never `navigator` directly, so they stay Spanish.
-- **Existing e2e**: every scenario creates companies with `defaultLanguage: 'es'` and `locale: 'es-ES'`, so E4 changes nothing for them; the seed's company 201 is `en` (local verify only). Run the whole `pnpm e2e` once at the end.
+- **Existing e2e**: every scenario creates companies with `defaultLanguage: 'es'` and `locale: 'es-ES'`, so E4 changes nothing for them; the seed's company 201 (Northwind) is `es` and 204 (Clínica Norte) `en` since fb9ec9b (local verify only). Run the whole `pnpm e2e` once at the end.
 - **Flash on first paint**: a signed-in person whose preference differs from the browser sees the route loader in the browser language while the guard switches; the screen itself renders already switched (guards await `switchLanguage`).
 - **i18next half-switch**: `changeLanguage` with a failed load still switches; `switchLanguage` preloads and checks bundles first.
 - **Copy race**: two tabs after sign-in may both PATCH the same value; idempotent.
