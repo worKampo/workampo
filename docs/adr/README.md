@@ -34,7 +34,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 |---|---|---|
 | [ADR-0011](0011-environments-without-extra-domain-cost.md) | Environments without extra domain cost | accepted |
 | [ADR-0012](0012-workers-static-assets-no-pages.md) | Workers + Static Assets, no Pages | accepted |
-| [ADR-0013](0013-ci-cd-with-github-actions.md) | CI/CD with GitHub Actions | accepted |
+| [ADR-0013](0013-ci-cd-with-github-actions.md) | CI/CD with GitHub Actions | accepted (local E2E before the PR replaced by ADR-0020) |
 | [ADR-0014](0014-buying-a-domain-is-a-config-change.md) | Buying a domain = changing configuration | accepted |
 
 ## Development platform

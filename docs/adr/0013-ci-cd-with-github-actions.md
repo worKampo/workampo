@@ -17,7 +17,7 @@ In the previous project, a `deploy` without an environment could overwrite the p
   - `concurrency` with `cancel-in-progress` per PR: with two pushes in a row only the last one counts.
   - Only what is affected: tests, typecheck and lint of the packages and apps that changed, with the Turborepo cache in Actions. With no changes in apps, no E2E; with changes, only the E2E and acceptance scenarios of those apps ([ADR-0029](0029-testing-strategy.md)).
   - Parallel jobs: fast checks (lint, types, unit and integration) and E2E separately; E2E are split across several machines if they grow.
-  - Local first: the hook runs `pnpm check` on what is affected and, in Verify, the agent runs only the ticket's acceptance scenarios by `@id`; the whole E2E suite runs once, in the PR's CI ([ADR-0020](0020-ticket-lifecycle.md#updates)). CI confirms, it does not discover.
+  - Local first: the hook runs `pnpm check` on what is affected and the agent runs the E2E before `pnpm work pr`. CI confirms, it does not discover.
   - PR review: the agent groups the fixes of each round (CodeRabbit comments, CI comments or findings of moment 2) and makes **one push per round**. The *squash* merge ([ADR-0023](0023-branching-and-deployment.md)) leaves a single commit on `master`.
   - Goal: CI response on a PR in under about 10 minutes, measured in [ADR-0040](0040-process-metrics-and-monthly-review.md). If exceeded, measure which part takes the time before changing anything.
 - Migrates **all** the environment's D1 databases before deploying ([ADR-0033](0033-expand-contract-migrations.md)).
@@ -32,7 +32,7 @@ In the previous project, a `deploy` without an environment could overwrite the p
 
 ## Updates
 
-- 2026-11-28 (the person, ticket 211): the "Local first" line follows ADR-0020's update of 2026-11-25 (ticket 186): the whole E2E suite no longer runs locally before `pnpm work pr`.
+- 2026-11-28 (the person, ticket 211): in "Local first", the agent running the whole E2E suite before `pnpm work pr` is replaced by ADR-0020's update of 2026-11-25 (ticket 186): locally, Verify runs only the ticket's acceptance scenarios by `@id`; the whole suite runs once, in the PR's CI.
 
 ## Consequences
 
