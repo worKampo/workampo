@@ -248,5 +248,6 @@ it('the checked option is outlined in forced colours, where the check mark alone
   const checked = screen.getByRole('menuitemradio', { name: 'Español' })
 
   expect(checked.getAttribute('aria-checked')).toBe('true')
-  expect(checked.className.split(/\s+/)).toContain('forced-colors:aria-checked:outline')
+  const classes = checked.className.split(/\s+/)
+  expect(classes).toContain('forced-colors:aria-checked:outline-solid')
 })

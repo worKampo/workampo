@@ -165,7 +165,8 @@ export function MenuRadioItem({
       disabled={disabled || busy}
       aria-busy={busy || undefined}
       // Forced colours drop the check mark's contrast cues; the outline marks the chosen option (ticket 208).
-      className={cx(itemClassName, 'forced-colors:aria-checked:outline', className)}
+      // outline-solid, not outline: itemClassName's outline-none sets the outline style to none.
+      className={cx(itemClassName, 'forced-colors:aria-checked:outline-solid', className)}
       {...props}
     >
       {/* The empty box keeps the unchecked labels aligned with the checked one. */}
