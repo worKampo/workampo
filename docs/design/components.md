@@ -9,7 +9,7 @@ General rules:
 - Focus: every focusable element shows `:focus-visible` as a 2 px `--ui` outline, offset 2 px. Fields replace it with their own ring (below).
 - Touch targets: 44 px on touch for buttons, fields and icon buttons. Smaller controls (chips 32, segments 28) still meet the WCAG 2.2 minimum of 24 px.
 - Disabled: background `--muted`, text `--text-3`, `cursor: not-allowed`. Prefer `aria-disabled="true"` with a tooltip that explains why when the user would otherwise not know (for example "Read-only session").
-- Selected states keep a visible outline in forced-colours mode.
+- Selected states keep a visible outline in forced-colours mode: the checked menu option, the selected row and the current page of the navigation (ticket 208).
 
 ## Actions
 
@@ -31,6 +31,7 @@ shadcn `Button`. Height 36 / 44, small 32 / 40, padding 0 16 (small 0 12), radiu
 - Icon-only buttons always have `aria-label` and a tooltip with the same text.
 - One primary per view. Discard (drop unsaved edits) is not Cancel (close without acting).
 - A link that navigates is an `<a>` styled as a button, never a button inside a link.
+- Busy (`aria-busy`): the button keeps its variant colours and its focus, with a 16 px spinner before the label and `cursor: progress`; it never fades (`opacity`), which reads as disabled. The spinner does not turn with reduced motion. A second press is ignored by the caller, not by disabling the button (ticket 208).
 
 ## Forms
 
@@ -72,7 +73,7 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 
 shadcn `Card`.
 
-- Card: `--surface`, 1 px `--border`, radius 12. Padding 20 (16 on phone); with a header: head 16 16 8, body 0 16 16. `heading` titles a card inside a page with an `h2` (weight 600 `--text`) 12 above its content.
+- Card: `--surface`, 1 px `--card-border` (14 % ink in light, 10 % white in dark), radius 12. Padding 20 (16 on phone); with a header: head 16 16 8, body 0 16 16. `heading` titles a card inside a page with an `h2` (weight 600 `--text`) 12 above its content.
 - Description list: `DescriptionList` (content family), a `<dl>` of term (`--text-2`) and details (`--text`) side by side, 13 px, gap 12, wrapping on a narrow screen; `dir` fixes the details' direction (`ltr` for an address).
 - Stat (KPI): card with padding 16, label in meta, value 24/32 weight 600. When the KPI filters the list below, it is a `<button>` with `aria-pressed`; pressed shows a `--text` border + 1 px ring. The group has `aria-label="Summary, click to filter"`. A KPI that does not filter is a plain card.
 - KPI grid: 4 columns on desktop, 2 on touch, gap 16 / 12.
@@ -121,7 +122,7 @@ shadcn `Table` on desktop; a card list on touch with the same rows.
 | Person cell | Avatar + name (weight 500 `--text`) + secondary line (12/16 `--text-2`); the name links to the record |
 | Actions column | 56 wide, a quiet small icon button `aria-label="Actions for {name}"` opening a menu; header text visually hidden |
 | Selection | First column with checkboxes and "Select all" |
-| Card list (touch) | `<ul>`, `--surface`, radius 12; each `<li>` padding 12: checkbox, avatar + name line, then badges and meta, row actions as a `…` icon button |
+| Card list (touch) | `<ul>`, `--surface`, 1 px `--card-border`, radius 12; each `<li>` padding 12: checkbox, avatar + name line, then badges and meta, row actions as a `…` icon button |
 | Row link | `CardList` + `ListRowLink` (content family; `createLink(ListRowLink)` for routes): the whole row is the link, for lists that only open a record (the company picker). Flex, gap 12, min height 56, padding 12, hover `--surface-hover`, inset focus outline; leading slot (avatar), title (weight 500 `--text`), secondary line (12/16 `--text-2`, `aria-hidden`, so the link name is the title), decorative chevron `--text-3`. Rows divided by `--muted` |
 
 ### Bulk bar
