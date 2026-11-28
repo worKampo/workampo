@@ -12,7 +12,6 @@ import {
 } from './verify.mjs'
 import { parseArgs } from './work.mjs'
 
-const TODO = { todo: 'ticket 218' }
 const CONFIG = {
   github: {
     organization: 'worKampo',
@@ -70,6 +69,7 @@ function verifyIo({
     'git fetch': '',
     'git rev-parse': 'abc123\n',
     'git worktree add': '',
+    'git worktree prune': '',
     'git diff': changed,
     'git -C': (args) => (args.includes('diff') || args.includes('--name-only') ? changed : ''),
     'pnpm install': '',
@@ -164,6 +164,15 @@ test('verify: a missing folder is created as a detached worktree of the pushed b
     calls.join('\n'),
   )
   assert.ok(!calls.some((c) => /workampo-verify-\d/.test(c)))
+})
+
+test('verify: a missing folder still registered as a worktree is pruned before it is added', async () => {
+  const io = verifyIo()
+  await verify({ numbers: [9], freshData: true }, CONFIG, io)
+  const calls = joined(io)
+  const prune = calls.indexOf('git worktree prune')
+  const add = calls.findIndex((c) => c.startsWith('git worktree add'))
+  assert.ok(prune >= 0 && prune < add, calls.join('\n'))
 })
 
 test('verify: an existing folder is fetched and forced to the pushed branch, cleaned without -x', async () => {
@@ -301,78 +310,66 @@ test('verify --keep-data: a migration that fails on the kept data says to use --
   assert.deepEqual(io.spawned, [])
 })
 
-test(
-  'verify --live also starts the web dev server in the background, with its log and stop hint',
-  TODO,
-  async () => {
-    const io = verifyIo({ serving: [false], after: true })
-    await verify({ numbers: [9], freshData: true, live: true }, CONFIG, io)
-    const spawned = io.spawned.map((s) => s.join(' '))
-    assert.equal(spawned.length, 2, spawned.join('\n'))
-    assert.ok(spawned.some((s) => /wrangler\.js dev /.test(s)))
-    const web = io.spawned.find((s) => s.join(' ').includes('pnpm --filter @workampo/web dev'))
-    assert.ok(web, spawned.join('\n'))
-    assert.equal(web.at(-1), slashes(verifyDir()))
-    const out = io.output.join('\n')
-    assert.match(out, /kill[^\n]*4242/)
-    assert.match(out, /kill[^\n]*4243/)
-    assert.ok((out.match(/\S+\.log\b/g) ?? []).length >= 2, out)
+test('verify --live also starts the web dev server in the background, with its log and stop hint', async () => {
+  const io = verifyIo({ serving: [false], after: true })
+  await verify({ numbers: [9], freshData: true, live: true }, CONFIG, io)
+  const spawned = io.spawned.map((s) => s.join(' '))
+  assert.equal(spawned.length, 2, spawned.join('\n'))
+  assert.ok(spawned.some((s) => /wrangler\.js dev /.test(s)))
+  const web = io.spawned.find((s) => s.join(' ').includes('pnpm --filter @workampo/web dev'))
+  assert.ok(web, spawned.join('\n'))
+  assert.equal(web.at(-1), slashes(verifyDir()))
+  const out = io.output.join('\n')
+  assert.match(out, /kill[^\n]*4242/)
+  assert.match(out, /kill[^\n]*4243/)
+  assert.ok((out.match(/\S+\.log\b/g) ?? []).length >= 2, out)
 
-    const plain = verifyIo()
-    await verify({ numbers: [9], freshData: true }, CONFIG, plain)
-    assert.ok(!plain.spawned.some((s) => s.join(' ').includes('@workampo/web dev')))
-  },
-)
+  const plain = verifyIo()
+  await verify({ numbers: [9], freshData: true }, CONFIG, plain)
+  assert.ok(!plain.spawned.some((s) => s.join(' ').includes('@workampo/web dev')))
+})
 
-test('verify --pull refuses when nothing answers on the verify URL', TODO, async () => {
+test('verify --pull refuses when nothing answers on the verify URL', async () => {
   const io = verifyIo({ folder: true, serving: [false] })
   await assert.rejects(verify({ numbers: [9], pull: true }, CONFIG, io), /127\.0\.0\.1:8787/)
   assert.ok(!joined(io).some((c) => / checkout | clean /.test(c)))
 })
 
-test(
-  'verify --pull updates the folder only: no install, build, migration, seed or server',
-  TODO,
-  async () => {
-    const io = verifyIo({ folder: true, database: 'seeded', serving: [true], after: true })
-    await verify({ numbers: [9], pull: true }, CONFIG, io)
-    const calls = joined(io)
-    const dir = slashes(verifyDir())
-    const fetch = calls.findIndex((c) => /^git (-C \S+ )?fetch /.test(c) && c.includes(BRANCH))
-    const checkout = calls.indexOf(`git -C ${dir} checkout --force --detach origin/${BRANCH}`)
-    const clean = calls.findIndex((c) => c.startsWith(`git -C ${dir} clean -fd`))
-    assert.ok(fetch >= 0 && fetch < checkout && checkout < clean, calls.join('\n'))
-    assert.ok(
-      !calls.some((c) => /^pnpm |d1 migrations|d1 execute|seed\.mjs|worktree add/.test(c)),
-      calls.join('\n'),
-    )
-    assert.deepEqual([io.removed, io.spawned, io.writes], [[], [], {}])
-    assert.doesNotMatch(said(io), /pnpm work verify 9 --(fresh|keep)-data/)
-  },
-)
+test('verify --pull updates the folder only: no install, build, migration, seed or server', async () => {
+  const io = verifyIo({ folder: true, database: 'seeded', serving: [true], after: true })
+  await verify({ numbers: [9], pull: true }, CONFIG, io)
+  const calls = joined(io)
+  const dir = slashes(verifyDir())
+  const fetch = calls.findIndex((c) => /^git (-C \S+ )?fetch /.test(c) && c.includes(BRANCH))
+  const checkout = calls.indexOf(`git -C ${dir} checkout --force --detach origin/${BRANCH}`)
+  const clean = calls.findIndex((c) => c.startsWith(`git -C ${dir} clean -fd`))
+  assert.ok(fetch >= 0 && fetch < checkout && checkout < clean, calls.join('\n'))
+  assert.ok(
+    !calls.some((c) => /^pnpm |d1 migrations|d1 execute|seed\.mjs|worktree add/.test(c)),
+    calls.join('\n'),
+  )
+  assert.deepEqual([io.removed, io.spawned, io.writes], [[], [], {}])
+  assert.doesNotMatch(said(io), /pnpm work verify 9 --(fresh|keep)-data/)
+})
 
-test(
-  'verify --pull warns to run verify again when the lockfile or the migrations changed',
-  TODO,
-  async () => {
-    for (const [changed, what] of [
-      ['pnpm-lock.yaml\n', /pnpm-lock\.yaml|lockfile/i],
-      ['packages/db/migrations/global.d1/0012_add_x.sql\n', /migration/i],
-    ]) {
-      const io = verifyIo({
-        folder: true,
-        database: 'seeded',
-        serving: [true],
-        after: true,
-        changed,
-      })
-      await verify({ numbers: [9], pull: true }, CONFIG, io)
-      assert.match(said(io), what)
-      assert.match(said(io), /pnpm work verify 9/)
-      assert.ok(!joined(io).some((c) => /^pnpm install|d1 migrations/.test(c)))
-    }
-  },
-)
+test('verify --pull warns to run verify again when the lockfile or the migrations changed', async () => {
+  for (const [changed, what] of [
+    ['pnpm-lock.yaml\n', /pnpm-lock\.yaml|lockfile/i],
+    ['packages/db/migrations/global.d1/0012_add_x.sql\n', /migration/i],
+  ]) {
+    const io = verifyIo({
+      folder: true,
+      database: 'seeded',
+      serving: [true],
+      after: true,
+      changed,
+    })
+    await verify({ numbers: [9], pull: true }, CONFIG, io)
+    assert.match(said(io), what)
+    assert.match(said(io), /pnpm work verify 9/)
+    assert.ok(!joined(io).some((c) => /^pnpm install|d1 migrations/.test(c)))
+  }
+})
 
 test('verify: refuses without a branch or with the port taken', async () => {
   const noBranch = verifyIo()

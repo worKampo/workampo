@@ -7,6 +7,10 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const VERIFY_URL = 'http://127.0.0.1:8787'
 const VERIFY_PERSIST = '.wrangler/verify'
 const VERIFY_LOG = '.wrangler/verify.log'
+const VITE_LOG = '.wrangler/verify-web.log'
+// shortcut: Vite's default port; if it is taken Vite picks the next one, which its log shows.
+const VITE_URL = 'http://localhost:5173'
+const NEEDS_FULL_RUN = /^(pnpm-lock\.yaml|packages\/db\/migrations\/.*)$/
 const SEEDED_MARKER = '.seeded'
 const WRANGLER = 'node_modules/wrangler/bin/wrangler.js'
 const MIGRATIONS = join('packages', 'db', 'migrations')
@@ -85,7 +89,6 @@ export function withoutCredentials(env) {
 
 export async function verify(args, config, io) {
   checkVerifyArgs(args)
-  if (args.pull) throw new Error('verify --pull is not available yet.')
   // Loaded on call: work.mjs imports this module to parse and dispatch, and a static cycle breaks
   // whichever module loads first.
   const work = await import('./work.mjs')
@@ -95,11 +98,12 @@ export async function verify(args, config, io) {
   const health = `${VERIFY_URL}/health`
   const branch = work.readBranches(io).get(number)?.branch
   if (!branch) throw new Error(`#${number} has no branch yet: pnpm work start ${number}`)
+  if (args.pull) return pull({ number, branch, act, io, work })
   if (!args.dryRun && (await io.isServing(health)))
     throw new Error(`Something already answers on ${VERIFY_URL}: stop it before verifying again.`)
 
   const dir = verifyDir()
-  checkOut({ branch, dir, act, io, work })
+  checkOut({ ref: fetchBranch(branch, io, work), dir, act, io })
 
   const apiDir = join(dir, 'apps', 'api')
   const wrangler = join(apiDir, WRANGLER)
@@ -160,9 +164,15 @@ export async function verify(args, config, io) {
 
   const dev = [wrangler, 'dev', '--local', '--ip', '127.0.0.1', '--port', '8787']
   dev.push('--persist-to', persist)
-  const [openFile, openArgs] = openCommand(io.platform, health)
+  // Started through `pnpm work`, npm_execpath is pnpm's own script: Node cannot spawn pnpm.cmd without a shell.
+  const [pnpm, ...pnpmArgs] = io.env.npm_execpath ? ['node', io.env.npm_execpath] : ['pnpm']
+  const vite = [...pnpmArgs, '--filter', '@workampo/web', 'dev']
+  const page = args.live ? VITE_URL : health
+  const [openFile, openArgs] = openCommand(io.platform, page)
   if (args.dryRun) {
     io.log(`Would start in the background: ${['node', ...dev].map(work.shown).join(' ')}`)
+    if (args.live)
+      io.log(`Would start in the background: ${[pnpm, ...vite].map(work.shown).join(' ')}`)
     io.log(`Would run: ${[openFile, ...openArgs].map(work.shown).join(' ')}`)
   } else {
     const log = join(apiDir, VERIFY_LOG)
@@ -180,7 +190,15 @@ export async function verify(args, config, io) {
     }
     io.log(`App running at ${VERIFY_URL} (log: ${log}).`)
     io.log(`Stop it with: ${stopHint(io.platform, pid)}`)
-    if (work.tryRun(io, openFile, openArgs) === null) io.warn(`Open ${health} in the browser.`)
+    if (args.live) {
+      const viteLog = join(apiDir, VITE_LOG)
+      const vitePid = io.spawnDetached(pnpm, vite, { cwd: dir, log: viteLog, env: branchEnv })
+      io.log(`SPA with HMR at ${VITE_URL} (log: ${viteLog}).`)
+      io.log(`Stop Vite with: ${stopHint(io.platform, vitePid)}`)
+      if (!(await waitUntilServing(VITE_URL, io)))
+        io.warn(`Vite did not answer yet: see ${viteLog}`)
+    }
+    if (work.tryRun(io, openFile, openArgs) === null) io.warn(`Open ${page} in the browser.`)
   }
 
   const [open] = work.ghJson(io, [
@@ -204,16 +222,44 @@ export async function verify(args, config, io) {
   io.log(`\n${list}`)
 }
 
-// One shared folder, detached so the branch can stay checked out in the main working tree.
-function checkOut({ branch, dir, act, io, work }) {
+function fetchBranch(branch, io, work) {
   work.tryRun(io, 'git', ['fetch', 'origin', branch])
   const isPushed = work.tryRun(io, 'git', ['rev-parse', '--verify', '--quiet', `origin/${branch}`])
-  const ref = isPushed ? `origin/${branch}` : branch
-  if (!io.exists(dir)) return act('git', ['worktree', 'add', '--detach', dir, ref])
+  return isPushed ? `origin/${branch}` : branch
+}
+
+// One shared folder, detached so the branch can stay checked out in the main working tree.
+function checkOut({ ref, dir, act, io }) {
+  if (!io.exists(dir)) {
+    // A folder deleted by hand stays registered, and `worktree add` refuses a registered path.
+    act('git', ['worktree', 'prune'])
+    return act('git', ['worktree', 'add', '--detach', dir, ref])
+  }
   // The folder is for testing, not editing: local changes are dropped so the app runs the pushed code.
   act('git', ['-C', dir, 'checkout', '--force', '--detach', ref])
   // Never -x: it would delete the kept database in .wrangler/ and node_modules.
   act('git', ['-C', dir, 'clean', '-fd'])
+}
+
+// Code only: the running servers reload it, the database is not touched.
+async function pull({ number, branch, act, io, work }) {
+  if (!(await io.isServing(`${VERIFY_URL}/health`)))
+    throw new Error(
+      `Nothing answers on ${VERIFY_URL}: start the check with pnpm work verify ${number} --fresh-data or --keep-data.`,
+    )
+  const dir = verifyDir()
+  const ref = fetchBranch(branch, io, work)
+  const changed = io
+    .run('git', ['-C', dir, 'diff', '--name-only', 'HEAD', ref])
+    .split('\n')
+    .filter((path) => NEEDS_FULL_RUN.test(path.trim()))
+  if (changed.length)
+    io.warn(
+      `${changed.join(', ')} changed, and --pull does not install or migrate: run pnpm work verify ${number} again with --keep-data or --fresh-data.`,
+    )
+  checkOut({ ref, dir, act, io })
+  io.log(`${dir} is on ${ref}: wrangler reloads the API, and Vite the SPA with --live.`)
+  io.log('Without --live the SPA is the built one: only the API code was refreshed.')
 }
 
 // A kept database ahead of the branch (another ticket's migrations) would run this branch's code on a
