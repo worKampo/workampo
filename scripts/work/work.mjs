@@ -15,6 +15,7 @@ import { dirname, join, sep } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parse } from 'yaml'
+import { findRefinement, namedPaths, refinementAge, refinementDate } from './refinement-age.mjs'
 import { checkReviewArgs, REVIEW_HELP, review } from './review.mjs'
 import { checkVerifyArgs, VERIFY_HELP, verify } from './verify.mjs'
 
@@ -49,7 +50,8 @@ export const HELP = `Usage: pnpm work <command> [args]
   status [n…] [--json]    What is in progress; with numbers, the detail of those tickets
   inbox [--json]          Only what waits for the person, with links
   resume [n] [--dry-run]  Switch to the ticket's branch and print where to continue
-  start <n> [--dry-run]   Create the ticket's branch and .work/PROGRESS.md, move the card
+  start <n> [--refined-ok] [--dry-run]
+                          Check the refinement's age, create the ticket's branch and .work/PROGRESS.md, move the card
   pr [--title "<title>"] [--body-file <summary.md>] [--dry-run]
                           On a ticket branch: pnpm check, @wip to @issue, remove .work/, push, open the PR
   close <n> [--learning "<text>"] [--dry-run]
@@ -89,6 +91,7 @@ export function parseArgs(argv) {
     else if (Object.hasOwn(VERIFY_FLAGS, arg) && command === 'verify')
       args[VERIFY_FLAGS[arg]] = true
     else if (arg === '--wait' && command === 'review') args.wait = true
+    else if (arg === '--refined-ok' && command === 'start') args.refinedOk = true
     else if (arg.startsWith('-')) throw new Error(`Unknown option "${arg}".\n\n${HELP}`)
     else args.numbers.push(parseIssueNumber(arg))
   }
@@ -830,6 +833,92 @@ export function moveCard(issueUrl, column, args, config, io) {
   }
 }
 
+// The App works over HTTPS: origin is the person's SSH remote.
+function remoteOf(config, io) {
+  return io.env.GH_TOKEN ? `https://github.com/${config.github.repository}.git` : 'origin'
+}
+
+// Explicit refspecs: a narrowed remote.origin.fetch would leave origin/* stale.
+function fetchRef({ ref, config, io, act }) {
+  const refspec = `${ref}:${ref.replace('refs/heads/', 'refs/remotes/origin/')}`
+  const fetchArgs = ['fetch', remoteOf(config, io), refspec]
+  const token = io.env.GH_TOKEN
+  return token ? gitWithToken(fetchArgs, token, act) : act('git', fetchArgs)
+}
+
+// One `git log` record per commit: a "commit <sha> <date>" line, then the files it touches.
+function masterCommitsSince({ since, paths, config, io, act }) {
+  if (!paths.length) return []
+  fetchRef({ ref: 'refs/heads/master', config, io, act })
+  const log = io.run('git', [
+    'log',
+    `--since=${since.toISOString()}`,
+    '--name-only',
+    '--format=commit %H %cI',
+    'origin/master',
+    '--',
+    ...paths,
+  ])
+  const commits = []
+  for (const line of log.split(/\r?\n/)) {
+    const header = line.match(/^commit (\S+) (\S+)$/)
+    if (header) commits.push({ sha: header[1], date: header[2], files: [] })
+    else if (line.trim() && commits.length) commits.at(-1).files.push(line.trim())
+  }
+  return commits
+}
+
+function checkRefinement({ issue, args, config, io }) {
+  const act = actor(args, io)
+  const comments = readComments(io, config.github.repository, issue.number)
+  const authors = trustedAuthors(config)
+  const found = findRefinement(comments, authors)
+  const laterCommits = found
+    ? masterCommitsSince({
+        since: refinementDate(found),
+        paths: namedPaths(issue.body),
+        config,
+        io,
+        act,
+      })
+    : []
+  const result = refinementAge({
+    comments,
+    trustedAuthors: authors,
+    body: issue.body,
+    now: io.now(),
+    laterCommits,
+  })
+  if (!(result.ok || (args.refinedOk && result.comment))) {
+    const list = (lines) => lines.map((line) => `- ${line}`).join('\n')
+    const goOn = result.comment
+      ? `then run: pnpm work start ${issue.number} --refined-ok`
+      : 'refine it first (docs/procedures/refinement.md)'
+    throw new Error(
+      `#${issue.number}: the refinement must be reviewed before starting.\n${list(result.reasons)}\n` +
+        `Review:\n${list(result.check)}\nIf something changed, update the ticket and confirm with the person; ${goOn}.`,
+    )
+  }
+  if (!args.refinedOk) return
+  const today = io.now().toISOString().slice(0, 10)
+  const body = result.comment.body.replace(
+    /^## Refinement(?: \(\d{4}-\d{2}-\d{2}\))?/,
+    `## Refinement (${today})`,
+  )
+  act(
+    'gh',
+    [
+      'api',
+      '-X',
+      'PATCH',
+      `repos/${config.github.repository}/issues/comments/${result.comment.id}`,
+      '-F',
+      'body=@-',
+    ],
+    { input: body },
+  )
+}
+
 export function start(args, config, io) {
   assertIdentity(config, io)
   const [number] = args.numbers
@@ -841,6 +930,7 @@ export function start(args, config, io) {
     throw new Error(
       `#${number} has no size: label: the person confirms size:S, size:M or size:L first (ADR-0052).`,
     )
+  checkRefinement({ issue, args, config, io })
   const parent = parentOf(issue, config, io)
   const existing = readBranches(io).get(number)?.branch
   const branch = existing ?? branchName(issue)
@@ -852,20 +942,12 @@ export function start(args, config, io) {
     // observation window that closes a ticket (ADR-0020).
     if (existing) act('git', ['switch', branch])
     else {
-      const token = io.env.GH_TOKEN
-      // The App works over HTTPS: origin is the person's SSH remote.
-      const remote = token ? `https://github.com/${config.github.repository}.git` : 'origin'
-      // Explicit refspecs: a narrowed remote.origin.fetch would leave origin/* stale.
-      const fetch = (from, to) =>
-        token
-          ? gitWithToken(['fetch', remote, `${from}:${to}`], token, act)
-          : act('git', ['fetch', remote, `${from}:${to}`])
       const ref = `refs/heads/${branch}`
-      if (io.run('git', ['ls-remote', remote, ref]).trim()) {
-        fetch(ref, `refs/remotes/origin/${branch}`)
+      if (io.run('git', ['ls-remote', remoteOf(config, io), ref]).trim()) {
+        fetchRef({ ref, config, io, act })
         act('git', ['switch', branch])
       } else {
-        fetch('refs/heads/master', 'refs/remotes/origin/master')
+        fetchRef({ ref: 'refs/heads/master', config, io, act })
         // --no-track: the ticket branch must never pull from master; the person's push sets its upstream.
         act('git', ['switch', '--no-track', '-c', branch, 'origin/master'])
       }

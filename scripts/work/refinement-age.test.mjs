@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { refinementAge } from './refinement-age.mjs'
 import { trustedAuthors } from './work.mjs'
 
-const TODO = { todo: 'ticket 218' }
 const AUTHORS = trustedAuthors({
   github: {
     repository: 'worKampo/workampo',
@@ -10,8 +10,6 @@ const AUTHORS = trustedAuthors({
     agentsApp: { name: 'workampo-agents' },
   },
 })
-// A variable specifier keeps knip quiet until refinement-age.mjs exists; the todo marks go with it (ticket 218).
-const MODULE = './refinement-age.mjs'
 const NOW = new Date('2026-11-18T10:42:00Z')
 const AGENTS = { login: 'workampo-agents[bot]', type: 'Bot' }
 const BODY =
@@ -25,9 +23,7 @@ const refinement = (created, updated = created, user = AGENTS) => ({
   updated_at: updated,
 })
 const age = (comments, laterCommits = [], body = BODY) =>
-  import(MODULE).then(({ refinementAge }) =>
-    refinementAge({ comments, trustedAuthors: AUTHORS, body, now: NOW, laterCommits }),
-  )
+  refinementAge({ comments, trustedAuthors: AUTHORS, body, now: NOW, laterCommits })
 const assertReview = (result) => {
   assert.equal(result.ok, false)
   for (const item of [/Definition of Ready/, /Context/, /size/i])
@@ -37,7 +33,7 @@ const assertReview = (result) => {
     )
 }
 
-test('a refinement under 14 days with no later commit on a named path is ok', TODO, async () => {
+test('a refinement under 14 days with no later commit on a named path is ok', async () => {
   const comment = refinement('2026-11-10T09:00:00Z')
   assert.deepEqual(await age([comment]), { ok: true, comment })
   const thirteenDays = refinement('2026-11-05T12:00:00Z')
@@ -48,7 +44,7 @@ test('a refinement under 14 days with no later commit on a named path is ok', TO
   assert.equal((await age([comment], [unnamed, before])).ok, true)
 })
 
-test('a refinement of 14 or 15 days stops and says what to review', TODO, async () => {
+test('a refinement of 14 or 15 days stops and says what to review', async () => {
   const result = await age([refinement('2026-11-03T10:00:00Z')])
   assertReview(result)
   assert.match(result.reasons.join('\n'), /15 days/)
@@ -57,35 +53,31 @@ test('a refinement of 14 or 15 days stops and says what to review', TODO, async 
   assertReview(await age([refinement('2026-11-04T09:00:00Z')]))
 })
 
-test(
-  'a later master commit on a path the body names stops, naming commit and path',
-  TODO,
-  async () => {
-    const comment = refinement('2026-11-10T09:00:00Z')
-    const named = [
-      { sha: 'abc1234def', date: '2026-11-12T08:00:00Z', files: ['scripts/work/work.mjs'] },
-    ]
-    const result = await age([comment], named)
-    assertReview(result)
-    const reasons = result.reasons.join('\n')
-    assert.match(reasons, /abc1234/)
-    assert.match(reasons, /scripts\/work\/work\.mjs/)
+test('a later master commit on a path the body names stops, naming commit and path', async () => {
+  const comment = refinement('2026-11-10T09:00:00Z')
+  const named = [
+    { sha: 'abc1234def', date: '2026-11-12T08:00:00Z', files: ['scripts/work/work.mjs'] },
+  ]
+  const result = await age([comment], named)
+  assertReview(result)
+  const reasons = result.reasons.join('\n')
+  assert.match(reasons, /abc1234/)
+  assert.match(reasons, /scripts\/work\/work\.mjs/)
 
-    // A bare file name counts by its extension; a folder covers the files under it.
-    for (const file of ['README.md', 'docs/adr/0020-ticket-lifecycle.md']) {
-      const later = [{ sha: 'abc1234def', date: '2026-11-12T08:00:00Z', files: [file] }]
-      assert.equal((await age([comment], later)).ok, false, file)
-    }
-  },
-)
+  // A bare file name counts by its extension; a folder covers the files under it.
+  for (const file of ['README.md', 'docs/adr/0020-ticket-lifecycle.md']) {
+    const later = [{ sha: 'abc1234def', date: '2026-11-12T08:00:00Z', files: [file] }]
+    assert.equal((await age([comment], later)).ok, false, file)
+  }
+})
 
-test('backticked tokens without a slash or an extension are not paths', TODO, async () => {
+test('backticked tokens without a slash or an extension are not paths', async () => {
   const comment = refinement('2026-11-10T09:00:00Z')
   const later = [{ sha: 'abc1234def', date: '2026-11-12T08:00:00Z', files: ['verify', 'pnpm'] }]
   assert.equal((await age([comment], later, 'Run `verify` with `pnpm`.')).ok, true)
 })
 
-test('without a "Refinement" comment by a trusted author it stops and says so', TODO, async () => {
+test('without a "Refinement" comment by a trusted author it stops and says so', async () => {
   const stranger = refinement('2026-11-10T09:00:00Z', undefined, { login: 'someone', type: 'User' })
   const other = { ...refinement('2026-11-10T09:00:00Z'), body: '## Work log\n- [ ] a' }
   const result = await age([stranger, other])
@@ -94,7 +86,7 @@ test('without a "Refinement" comment by a trusted author it stops and says so', 
   assert.match(result.reasons.join('\n'), /no "Refinement" comment/i)
 })
 
-test('the date is the last edit of the comment, else its creation', TODO, async () => {
+test('the date is the last edit of the comment, else its creation', async () => {
   const edited = refinement('2026-10-01T09:00:00Z', '2026-11-10T09:00:00Z')
   const beforeEdit = [
     { sha: 'abc1234def', date: '2026-11-08T08:00:00Z', files: ['scripts/work/work.mjs'] },
