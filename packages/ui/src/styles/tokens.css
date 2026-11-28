@@ -114,8 +114,8 @@
   --shadow-drawer: -16px 0 40px -16px rgba(0, 0, 0, 0.35);
   --shadow-drawer-start: 16px 0 40px -16px rgba(0, 0, 0, 0.35);
   --shadow-float: 0 12px 28px -12px rgba(0, 0, 0, 0.4);
-  --shadow-sidebar: 1px 0 0 rgba(0, 0, 0, 0.035), 4px 0 12px -6px rgba(0, 0, 0, 0.14);
-  --shadow-sidebar-rtl: -1px 0 0 rgba(0, 0, 0, 0.035), -4px 0 12px -6px rgba(0, 0, 0, 0.14);
+  --shadow-sidebar: 2px 0 0 rgba(0, 0, 0, 0.03), 8px 0 24px -10px rgba(0, 0, 0, 0.22);
+  --shadow-sidebar-rtl: -2px 0 0 rgba(0, 0, 0, 0.03), -8px 0 24px -10px rgba(0, 0, 0, 0.22);
   --shadow-focus: 0 0 0 1px var(--ui), 0 0 0 4px var(--focus-halo);
   --scrim: rgba(0, 0, 0, 0.36);
 
@@ -237,8 +237,8 @@
   --avatar-6-fg: #cfd98a;
 
   /* the sidebar's shadow needs more weight on the dark chrome */
-  --shadow-sidebar: 1px 0 0 rgba(0, 0, 0, 0.35), 4px 0 12px -6px rgba(0, 0, 0, 0.55);
-  --shadow-sidebar-rtl: -1px 0 0 rgba(0, 0, 0, 0.35), -4px 0 12px -6px rgba(0, 0, 0, 0.55);
+  --shadow-sidebar: 2px 0 0 rgba(0, 0, 0, 0.35), 8px 0 24px -10px rgba(0, 0, 0, 0.7);
+  --shadow-sidebar-rtl: -2px 0 0 rgba(0, 0, 0, 0.35), -8px 0 24px -10px rgba(0, 0, 0, 0.7);
 
   /* the other shadows and the scrim are the same in both themes; the shadcn mapping inherits from :root */
 }
