@@ -7,8 +7,8 @@ export function Logo() {
   const clip = `${id}-clip`
 
   return (
-    <span className="inline-flex items-center gap-2 text-base font-semibold text-text">
-      <svg viewBox="0 0 1024 1024" className="size-8" aria-hidden="true">
+    <span className="inline-flex items-center gap-2 text-lg font-semibold text-text">
+      <svg viewBox="0 0 1024 1024" className="size-10" aria-hidden="true">
         <defs>
           <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
             <rect width="1024" height="1024" fill="white" />
