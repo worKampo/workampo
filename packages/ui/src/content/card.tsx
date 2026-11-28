@@ -11,7 +11,7 @@ export function Card({
   return (
     <div
       className={cx(
-        'rounded-xl border border-border bg-surface p-4 sm:p-5',
+        'rounded-xl border border-card-border bg-surface p-4 sm:p-5',
         heading !== undefined && 'flex flex-col gap-3',
         className,
       )}

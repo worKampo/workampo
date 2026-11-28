@@ -50,3 +50,16 @@ it('the subtle variant has no border until hover, and a soft one on touch (ticke
   expect(button.className).toContain('pointer-coarse:border-border')
   expect(button.className).not.toContain('bg-ui')
 })
+
+it('a busy button keeps its ink and focus and draws a spinner that stops with reduced motion (ticket 208)', () => {
+  render(<Button aria-busy>Create company</Button>)
+
+  const button = screen.getByRole('button', { name: 'Create company' })
+  const classes = button.className.split(/\s+/)
+
+  expect(classes).toContain('bg-ui')
+  expect(button.className).not.toContain('opacity')
+  expect(button.hasAttribute('disabled')).toBe(false)
+  expect(classes).toContain('aria-busy:before:animate-spin')
+  expect(classes).toContain('motion-reduce:aria-busy:before:animate-none')
+})

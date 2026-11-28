@@ -12,9 +12,9 @@
   /* surfaces */
   --bg: #ffffff;
   --chrome: #f3f3f4;
-  --surface: #ffffff;
+  --surface: #fdfdfd;
   --surface-hover: #f6f6f7;
-  --drawer: #ffffff;
+  --drawer: #f5f5f6;
   --table-head: #eaeaec;
   --chrome-control: #e7e7e9;
   --chrome-control-border: transparent;
@@ -22,8 +22,8 @@
   --nav-active: rgba(17, 17, 17, 0.075);
 
   /* fields */
-  --field-bg: #f7f7f8;
-  --field-border: #8e8e94;
+  --field-bg: #ffffff;
+  --field-border: #8a8a90;
   --field-hover-border: #5e5e64;
   --field-focus: #ffffff;
   --focus-halo: rgba(17, 17, 17, 0.1);
@@ -32,6 +32,7 @@
   --muted: rgba(17, 17, 17, 0.055);
   --line: rgba(17, 17, 17, 0.14);
   --border: rgba(17, 17, 17, 0.1);
+  --card-border: rgba(17, 17, 17, 0.14);
   --border-hard: rgba(17, 17, 17, 0.24);
 
   /* text */
@@ -153,11 +154,11 @@
 .dark {
   color-scheme: dark;
 
-  --bg: #000000;
-  --chrome: #000000;
-  --surface: #0c0c0e;
-  --surface-hover: #161618;
-  --drawer: #111113;
+  --bg: #1b1b1d;
+  --chrome: #1b1b1d;
+  --surface: #232326;
+  --surface-hover: #2b2b2f;
+  --drawer: #26262a;
   --table-head: #151517;
   --chrome-control: #0c0c0e;
   --chrome-control-border: rgba(255, 255, 255, 0.12);
@@ -165,7 +166,7 @@
   --nav-active: rgba(255, 255, 255, 0.08);
 
   --field-bg: #1a1a1d;
-  --field-border: #6e6e74;
+  --field-border: #78787e;
   --field-hover-border: #9a9aa0;
   --field-focus: #111113;
   --focus-halo: rgba(255, 255, 255, 0.14);
@@ -173,13 +174,14 @@
   --muted: rgba(255, 255, 255, 0.07);
   --line: rgba(255, 255, 255, 0.18);
   --border: rgba(255, 255, 255, 0.12);
+  --card-border: rgba(255, 255, 255, 0.1);
   --border-hard: rgba(255, 255, 255, 0.32);
 
   --text: #f7f7f7;
   --text-1: #d0d0d0;
   --text-1b: #d6d6d6;
   --text-2: #a6a6a6;
-  --text-3: #8c8c8c;
+  --text-3: #949494;
 
   --sk1: rgba(255, 255, 255, 0.06);
   --sk2: rgba(255, 255, 255, 0.12);
@@ -264,6 +266,7 @@
   --color-field-focus: var(--field-focus);
   --color-focus-halo: var(--focus-halo);
   --color-line: var(--line);
+  --color-card-border: var(--card-border);
   --color-border-hard: var(--border-hard);
   --color-text: var(--text);
   --color-text-1: var(--text-1);
