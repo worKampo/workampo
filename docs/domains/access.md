@@ -175,7 +175,7 @@ Rule: Las pantallas de entrada son nuestras, sin contraseña y en el idioma del 
     When lo escribe en la pantalla de código
     Then entra con sesión, sin usar ninguna contraseña
 
-@wip(#94)
+@issue(#94)
 Rule: Elijo el idioma de la interfaz y la app lo recuerda
 
   @id:access-94-1
