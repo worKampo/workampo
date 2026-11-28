@@ -23,6 +23,8 @@ Ticket map for the PRD issue, in the [return format](orchestrator.md#return). Pe
 - Size S/M/L with a one-line reason ([classification](../process/cycle.md#flow-by-size)).
 - Intent and final numbered Gherkin examples (E1, E2…).
 
+Once the person approves the map, the orchestrator creates each ticket with its ["Refinement" comment](../procedures/refinement.md#refinement-comment), so `pnpm work start` can check its age ([work](../procedures/work.md#start)).
+
 Walking skeleton first; then slices by flow step, data variation, role or operation, ordered by value and risk.
 
 ## Must not

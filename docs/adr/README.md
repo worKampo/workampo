@@ -51,7 +51,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 
 | ADR | Title | Status |
 |---|---|---|
-| [ADR-0020](0020-ticket-lifecycle.md) | Ticket lifecycle | accepted (closing of tickets with no Worker change superseded by ADR-0068) |
+| [ADR-0020](0020-ticket-lifecycle.md) | Ticket lifecycle | accepted (closing of tickets with no Worker change superseded by ADR-0068; refinement at creation and `pnpm work verify` updated 2026-11-28) |
 | [ADR-0021](0021-orchestrator-and-subagents.md) | Orchestrator and subagents | accepted |
 | [ADR-0022](0022-model-and-effort-by-complexity.md) | Model and effort by complexity | accepted |
 | [ADR-0023](0023-branching-and-deployment.md) | Branching and deployment | accepted |
@@ -87,7 +87,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0049](0049-platform-content.md) | Platform content: mixed model | accepted |
 | [ADR-0050](0050-enter-as-staff-impersonation.md) | "Enter as" (staff impersonation) | accepted |
 | [ADR-0051](0051-stripe-checkout-and-customer-portal.md) | Billing with Stripe Checkout and Customer Portal | accepted |
-| [ADR-0052](0052-living-specs-only-and-flow-by-size.md) | Only living specs in `master`, and flow by size | accepted |
+| [ADR-0052](0052-living-specs-only-and-flow-by-size.md) | Only living specs in `master`, and flow by size | accepted (`pnpm work verify` updated 2026-11-28) |
 | [ADR-0053](0053-code-conventions.md) | Code conventions | accepted (partly replaced by ADR-0075, role in `members` superseded by ADR-0072) |
 | [ADR-0054](0054-roles-and-permissions.md) | Roles and permissions | accepted (roles in code only, one role per member for the whole company and the three-role matrix superseded by ADR-0072) |
 

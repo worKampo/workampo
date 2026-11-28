@@ -103,3 +103,4 @@ Ruled out for now: a per-ticket signal, a separate outcome-review step, a retire
 ## Updates
 
 - **2026-11-18** (decided by the person): the temporaries (`PROGRESS.md`, `plan.md`, `tasks.md`) live in `.work/`; the CI rule becomes "no `.work/` in what reaches `master`". `GLOSSARY.md` lives at `docs/glossary.md` and the review policy at `docs/process/review.md`.
+- **2026-11-28** (the person, ticket 218): in the commands table, "creates or updates the branch's worktree, resets the local database with the seed" of `pnpm work verify` is superseded: it uses one shared folder `../workampo-verify`, the database is an explicit choice on every run (`--fresh-data` resets it with the seed, `--keep-data` keeps it and applies the missing migrations), `--live` adds Vite with HMR and `--pull` updates a running check to the pushed code. `pnpm work start` also checks the refinement's age. How: [work](../procedures/work.md#verify).

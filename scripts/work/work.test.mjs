@@ -15,7 +15,6 @@ import {
   latestProgress,
   moveCard,
   nextStep,
-  openCommand,
   parseArgs,
   parseIssueNumber,
   personGhConfigDir,
@@ -29,16 +28,12 @@ import {
   slugify,
   start,
   statusLine,
-  stopHint,
   tagIssue,
   taskCounts,
   ticketFromBranch,
   trustedAuthors,
   usePersonGh,
-  verificationList,
-  verify,
   withLoginHint,
-  withoutCredentials,
 } from './work.mjs'
 
 const CONFIG = {
@@ -552,6 +547,15 @@ const ISSUE_15 = {
   state: 'OPEN',
 }
 const BRANCH_15 = 'feature/15-invitar-por-email-a-los-miembros'
+const MASTER_SHA = 'f00dfeed00000000000000000000000000000000'
+const refinementComment = (date) => ({
+  id: 901,
+  user: { login: 'workampo-agents[bot]', type: 'Bot' },
+  body: `## Refinement (${date.slice(0, 10)})\n\n**Resultado:** Ready`,
+  created_at: date,
+  updated_at: date,
+})
+const RECENT_REFINEMENT = refinementComment('2026-11-10T09:00:00Z')
 const WRITE_CALLS = [
   'git switch',
   'git fetch',
@@ -583,11 +587,16 @@ function startIo(overrides = {}, options = {}) {
       'gh issue develop': '',
       'git ls-remote': '',
       'git fetch': '',
+      'git rev-parse origin/master': `${MASTER_SHA}
+`,
       'git switch': '',
       'git cat-file': new Error('missing'),
       'git add': '',
       'git commit': '',
       'git push': '',
+      // A recent refinement and no later master commit, so the refinement-age check passes.
+      [COMMENTS]: commentsOf([{ number: 15, comments: [RECENT_REFINEMENT] }]),
+      'git log': '',
       ...overrides,
     },
     options,
@@ -623,7 +632,7 @@ test('start branches from master without linking it to the issue, writes and com
   start({ numbers: [15] }, CONFIG, io)
   assert.deepEqual(writeCalls(io), [
     'git fetch https://github.com/worKampo/workampo.git refs/heads/master:refs/remotes/origin/master',
-    `git switch --no-track -c ${BRANCH_15} origin/master`,
+    `git switch --no-track -c ${BRANCH_15} ${MASTER_SHA}`,
     'git add -- .work/PROGRESS.md',
     'git commit -m chore: start ticket 15\n\nRefs: #15\nPRD: #12',
     'gh project item-add 1 --owner worKampo --format json --url https://github.com/worKampo/workampo/issues/15',
@@ -678,7 +687,7 @@ test('start: S goes to Build, bugs to bugfix/, the parent comes from the sub-iss
   const writes = writeCalls(io)
   assert.deepEqual(writes.slice(0, 2), [
     'git fetch origin refs/heads/master:refs/remotes/origin/master',
-    'git switch --no-track -c bugfix/15-invitar-por-email-a-los-miembros origin/master',
+    `git switch --no-track -c bugfix/15-invitar-por-email-a-los-miembros ${MASTER_SHA}`,
   ])
 
   // The person's re-run also reuses a branch pushed from elsewhere since the last fetch.
@@ -743,7 +752,7 @@ test('start --dry-run prints every action, writes nothing and never prints the t
   assert.deepEqual(writeCalls(io), [])
   assert.deepEqual(io.writes, {})
   const out = io.output.join('\n')
-  assert.match(out, /Would run: git switch --no-track -c feature\/15-.* origin\/master\n/)
+  assert.match(out, new RegExp(`Would run: git switch --no-track -c feature/15-.* ${MASTER_SHA}\n`))
   assert.ok(!out.includes('gh issue develop'))
   assert.match(out, /Would run: git fetch https:\/\/github\.com\/worKampo\/workampo\.git /)
   assert.match(out, /Would write \.work\/PROGRESS\.md:\n# Progress/)
@@ -754,6 +763,141 @@ test('start --dry-run prints every action, writes nothing and never prints the t
     /Would run: GIT_CONFIG_VALUE_0=<GH_TOKEN header> git push https:\/\/github\.com\/worKampo/,
   )
   assert.ok(!out.includes(TOKEN))
+})
+
+const OLD_REFINEMENT = refinementComment('2026-11-03T10:00:00Z')
+const withComments = (comments) => ({
+  [COMMENTS]: commentsOf([{ number: 15, comments }]),
+})
+const startedWrites = (io) =>
+  writeCalls(io).filter((c) => /^(git switch|git add|git commit|git push|gh project)/.test(c))
+const patchCall = (io) =>
+  io.calls.find((call) => call.includes('PATCH') && call.join(' ').includes('issues/comments/901'))
+
+test('start reads the refinement and starts as today when it is recent with no later commit', async () => {
+  const io = startIo()
+  await start({ numbers: [15] }, CONFIG, io)
+  assert.ok(io.calls.some((call) => call.join(' ').includes('issues/15/comments')))
+  assert.ok(startedWrites(io).some((c) => c.startsWith('git switch')))
+  assert.equal(patchCall(io), undefined)
+})
+
+test('start stops on an old refinement before creating the branch or moving the card', async () => {
+  const io = startIo(withComments([OLD_REFINEMENT]))
+  await assert.rejects(
+    async () => start({ numbers: [15] }, CONFIG, io),
+    (error) => {
+      assert.match(error.message, /15 days/)
+      assert.match(error.message, /Definition of Ready/)
+      assert.match(error.message, /--refined-ok/)
+      return true
+    },
+  )
+  assert.deepEqual(startedWrites(io), [])
+  assert.deepEqual(io.writes, {})
+})
+
+test('start on a ticket whose branch exists resumes it without the refinement check', async () => {
+  const readsComments = (io) =>
+    io.calls.some((call) => call.join(' ').includes('issues/15/comments'))
+  const local = startIo({
+    ...withComments([OLD_REFINEMENT]),
+    'git for-each-ref': `${BRANCH_15}\n`,
+    [`git show ${BRANCH_15}:.work/PROGRESS.md`]: PROGRESS,
+    [`git cat-file -e ${BRANCH_15}:.work/PROGRESS.md`]: '',
+  })
+  await start({ numbers: [15] }, CONFIG, local)
+  assert.ok(!readsComments(local))
+  assert.ok(startedWrites(local).includes(`git switch ${BRANCH_15}`))
+
+  const remote = startIo({
+    ...withComments([OLD_REFINEMENT]),
+    'git ls-remote': `abc\trefs/heads/${BRANCH_15}\n`,
+  })
+  await start({ numbers: [15] }, CONFIG, remote)
+  assert.ok(!readsComments(remote))
+  assert.ok(startedWrites(remote).includes(`git switch ${BRANCH_15}`))
+})
+
+test('start stops on a later master commit to a named path, read from the real git log format', async () => {
+  const log = [
+    'commit 1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 2026-11-12T08:00:00+01:00',
+    '',
+    'apps/web/src/x.ts',
+    '',
+    'commit 2222222bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 2026-11-11T08:00:00+01:00',
+    '',
+    'scripts/work/work.test.mjs',
+    'README.md',
+    '',
+  ].join('\n')
+  const io = startIo({
+    'gh issue view 15': {
+      ...ISSUE_15,
+      body: 'Changes `scripts/work/work.mjs`, tests in `work.test.mjs`, served at `/api`.',
+    },
+    'git log': log,
+  })
+  await assert.rejects(
+    async () => start({ numbers: [15] }, CONFIG, io),
+    (error) => {
+      assert.match(error.message, /master commit 2222222 touches scripts\/work\/work\.test\.mjs\./)
+      assert.doesNotMatch(error.message, /1111111|README/)
+      return true
+    },
+  )
+  const gitLog = io.calls.find((call) => call[1] === 'log')
+  assert.deepEqual(gitLog.slice(gitLog.indexOf('--') + 1), [
+    'scripts/work/work.mjs',
+    ':(glob)**/work.test.mjs',
+  ])
+  assert.deepEqual(startedWrites(io), [])
+})
+
+test('start branches from the exact master commit the refinement check saw, fetching once', async () => {
+  const io = startIo({
+    'gh issue view 15': { ...ISSUE_15, body: 'Changes `scripts/work/work.mjs`.' },
+  })
+  await start({ numbers: [15] }, CONFIG, io)
+  const lines = io.calls.map((call) => call.join(' '))
+  const fetches = lines.filter((c) => c.startsWith('git fetch'))
+  assert.deepEqual(fetches, ['git fetch origin refs/heads/master:refs/remotes/origin/master'])
+  const fetchAt = lines.indexOf(fetches[0])
+  const revParseAt = lines.indexOf('git rev-parse origin/master')
+  const logAt = lines.findIndex((c) => c.startsWith('git log'))
+  assert.ok(fetchAt < revParseAt && revParseAt < logAt, lines.join('\n'))
+  assert.ok(lines[logAt].includes(` ${MASTER_SHA} -- `), lines[logAt])
+  assert.ok(lines.includes(`git switch --no-track -c ${BRANCH_15} ${MASTER_SHA}`))
+})
+
+test('start stops without a "Refinement" comment and says so', async () => {
+  const stranger = { ...RECENT_REFINEMENT, user: { login: 'someone', type: 'User' } }
+  const io = startIo(withComments([stranger]))
+  await assert.rejects(async () => start({ numbers: [15] }, CONFIG, io), /no "Refinement" comment/i)
+  assert.deepEqual(startedWrites(io), [])
+})
+
+test('start --refined-ok goes on after the review and dates the "Refinement" comment today', async () => {
+  const io = startIo({ ...withComments([OLD_REFINEMENT]), 'gh api': '{}' })
+  await start({ numbers: [15], refinedOk: true }, CONFIG, io)
+  const patch = patchCall(io)
+  assert.ok(patch, io.calls.map((call) => call.join(' ')).join('\n'))
+  assert.equal(patch[0], 'gh')
+  assert.match([...patch, ...io.inputs].join('\n'), /## Refinement \(2026-11-18\)/)
+  assert.ok(startedWrites(io).some((c) => c.startsWith('git switch')))
+})
+
+test('start --refined-ok --dry-run only prints the comment update', async () => {
+  const io = startIo({ ...withComments([OLD_REFINEMENT]), 'gh api': '{}' })
+  await start({ numbers: [15], refinedOk: true, dryRun: true }, CONFIG, io)
+  assert.equal(patchCall(io), undefined)
+  assert.deepEqual(writeCalls(io), [])
+  assert.match(io.output.join('\n'), /Would[^\n]*issues\/comments\/901/)
+})
+
+test('start parses --refined-ok, which only start takes', () => {
+  assert.equal(parseArgs(['start', '15', '--refined-ok']).refinedOk, true)
+  assert.throws(() => parseArgs(['verify', '15', '--refined-ok']), /Unknown option "--refined-ok"/)
 })
 
 test('a failed push never shows the token or its header', () => {
@@ -1042,6 +1186,7 @@ test('write commands parse their options', () => {
   assert.equal(parseArgs(['pr', '--title', 'feat: x', '--body-file', 's.md']).bodyFile, 's.md')
   assert.equal(parseArgs(['close', '15', '--learning', 'a b']).learning, 'a b')
   assert.equal(parseArgs(['verify', '96', '--keep-data']).keepData, true)
+  assert.throws(() => parseArgs(['verify', '--fresh-data']), /one issue number/)
   assert.throws(() => parseArgs(['start', '96', '--keep-data']), /Unknown option "--keep-data"/)
   assert.throws(() => parseArgs(['start']), /one issue number/)
   assert.throws(() => parseArgs(['pr', '3']), /no issue numbers/)
@@ -1053,242 +1198,6 @@ test('write commands parse their options', () => {
   assert.equal(parseArgs(['close', '15', '--learning=--dryrun']).learning, '--dryrun')
   assert.equal(parseArgs(['close', '15', '--learning', '-1 retry']).learning, '-1 retry')
   assert.throws(() => parseArgs(['close', '15', '--json=1']), /Unknown option "--json=1"/)
-})
-
-const VERIFY_BRANCH = 'feature/9-automation'
-const WORK_LOG = {
-  user: { login: 'workampo-agents[bot]', type: 'Bot' },
-  body: '## Work log\n- [ ] Open /health',
-}
-
-function verifyIo({
-  serving = [false, false, true],
-  exists = false,
-  pushed = true,
-  comments = {},
-} = {}) {
-  const io = fakeIo({
-    'git for-each-ref': `${VERIFY_BRANCH}\n`,
-    'git fetch': '',
-    'git rev-parse': pushed ? 'abc123\n' : new Error('no ref'),
-    'git worktree add': '',
-    'git -C': '',
-    'pnpm install': '',
-    'pnpm --filter @workampo/web build': '',
-    node: '',
-    cmd: '',
-    'xdg-open': '',
-    'gh pr list': [{ number: 30 }],
-    [COMMENTS]: commentsOf([
-      { number: 9, comments: comments.issue ?? [] },
-      { number: 30, comments: comments.pr ?? [] },
-    ]),
-  })
-  const answers = [...serving]
-  Object.assign(io, {
-    platform: 'linux',
-    exists: () => exists,
-    removed: [],
-    spawned: [],
-    remove: (path) => io.removed.push(slashes(path)),
-    isServing: async () => answers.shift() ?? false,
-    sleep: async () => {},
-    spawnDetached: (command, args, options) => {
-      io.spawned.push([command, ...args, options.cwd])
-      io.spawnedEnv = options.env
-      return 4242
-    },
-  })
-  return io
-}
-
-const joined = (io) => io.calls.map((call) => slashes(call.join(' ')))
-
-test('verify: worktree of the pushed branch, fresh database, app in the background, browser, list', async () => {
-  const io = verifyIo({ comments: { issue: [WORK_LOG] } })
-  await verify({ numbers: [9] }, CONFIG, io)
-  const calls = joined(io)
-  const worktree = calls.findIndex((c) => c.startsWith('git worktree add --detach'))
-  assert.match(calls[worktree], /\/workampo-verify-9 origin\/feature\/9-automation$/)
-  const install = calls.indexOf('pnpm install')
-  const migrations = calls.filter((c) => c.includes('d1 migrations apply'))
-  assert.equal(migrations.length, 2)
-  assert.ok(
-    migrations.every((c) => c.includes('--local --persist-to') && c.endsWith('.wrangler/verify')),
-  )
-  const seed = calls.findIndex((c) => c.includes('scripts/db/seed.mjs --persist-to'))
-  const webBuild = calls.indexOf('pnpm --filter @workampo/web build')
-  assert.ok(worktree < install && install < webBuild && webBuild < seed)
-  assert.deepEqual(io.removed, [migrations[0].split(' ').at(-1)])
-  assert.match(
-    slashes(io.spawned[0].join(' ')),
-    /wrangler\.js dev --local --ip 127\.0\.0\.1 --port 8787 --persist-to .*\.wrangler\/verify/,
-  )
-  assert.ok(calls.includes('xdg-open http://127.0.0.1:8787/health'))
-  const out = io.output.join('\n')
-  assert.match(out, /Stop it with: kill 4242/)
-  assert.match(out, /From the "Work log" comment by workampo-agents\[bot\]:[\s\S]*Open \/health/)
-})
-
-test('verify: an existing worktree is switched, an unpushed branch is used as is', async () => {
-  const io = verifyIo({ exists: true, pushed: false })
-  await verify({ numbers: [9] }, CONFIG, io)
-  assert.ok(
-    joined(io).some((c) =>
-      /^git -C .*workampo-verify-9 switch --detach feature\/9-automation$/.test(c),
-    ),
-  )
-  assert.ok(!joined(io).some((c) => c.startsWith('git worktree add')))
-})
-
-test('verify: stops wrangler dev when it does not answer in time', async () => {
-  const io = verifyIo({ serving: [false] })
-  const run = io.run
-  const stops = []
-  io.run = (command, args, options) => {
-    if (command !== 'kill') return run(command, args, options)
-    stops.push(args.join(' '))
-    return ''
-  }
-  await assert.rejects(
-    verify({ numbers: [9] }, CONFIG, io),
-    /did not answer after 60 tries 1 s apart and was stopped/,
-  )
-  assert.deepEqual(stops, ['4242'])
-
-  const stuck = verifyIo({ serving: [false] })
-  await assert.rejects(verify({ numbers: [9] }, CONFIG, stuck), (error) => {
-    assert.doesNotMatch(error.message, /was stopped/)
-    assert.match(error.message, /could not be stopped: stop process 4242 with kill 4242/)
-    return true
-  })
-})
-
-test('verify: refuses an existing worktree with local changes and leaves them', async () => {
-  const io = verifyIo({ exists: true })
-  const run = io.run
-  io.run = (command, args, options) =>
-    args.includes('status') ? ' M apps/api/src/index.ts\n' : run(command, args, options)
-  await assert.rejects(verify({ numbers: [9] }, CONFIG, io), /has local changes/)
-  assert.ok(!joined(io).some((c) => c.includes('switch') || c.includes('worktree remove')))
-})
-
-test('verify --keep-data: keeps the database, applies only new migrations and does not seed', async () => {
-  const io = verifyIo({ exists: true })
-
-  await verify({ numbers: [9], keepData: true }, CONFIG, io)
-
-  const calls = joined(io)
-  assert.deepEqual(io.removed, [])
-  assert.equal(calls.filter((c) => c.includes('d1 migrations apply')).length, 2)
-  assert.ok(!calls.some((c) => c.includes('scripts/db/seed.mjs')))
-  assert.match(io.output.join('\n'), /only new migrations are applied, no seed/)
-})
-
-test('verify --keep-data with a database whose seed never finished starts a fresh one', async () => {
-  const io = verifyIo({ exists: true })
-  io.exists = (path) => !slashes(path).endsWith('.wrangler/verify/.seeded')
-
-  await verify({ numbers: [9], keepData: true }, CONFIG, io)
-
-  assert.equal(io.removed.length, 1)
-  assert.ok(joined(io).some((c) => c.includes('scripts/db/seed.mjs')))
-  assert.ok(Object.keys(io.writes).some((path) => path.endsWith('.wrangler/verify/.seeded')))
-})
-
-test('verify --keep-data with no previous database starts a fresh one', async () => {
-  const io = verifyIo({ exists: false })
-
-  await verify({ numbers: [9], keepData: true }, CONFIG, io)
-
-  assert.equal(io.removed.length, 1)
-  assert.ok(joined(io).some((c) => c.includes('scripts/db/seed.mjs')))
-  assert.match(
-    io.output.join('\n'),
-    /No complete database from a previous run: starting a fresh one/,
-  )
-})
-
-test('verify --keep-data: a migration that fails on the kept data says how to start fresh', async () => {
-  const io = verifyIo({ exists: true })
-  const run = io.run
-  io.run = (command, args, options) => {
-    if (args?.includes('migrations')) throw new Error('NOT NULL constraint failed')
-    return run(command, args, options)
-  }
-
-  await assert.rejects(
-    verify({ numbers: [9], keepData: true }, CONFIG, io),
-    /does not apply to the kept data \(NOT NULL constraint failed\)\. Run pnpm work verify without --keep-data/,
-  )
-  assert.deepEqual(io.spawned, [])
-})
-
-test('verify: refuses without a branch or with the port taken, and --dry-run only prints', async () => {
-  const noBranch = verifyIo()
-  noBranch.run = () => ''
-  await assert.rejects(
-    verify({ numbers: [9] }, CONFIG, noBranch),
-    /no branch yet: pnpm work start 9/,
-  )
-
-  const busy = verifyIo({ serving: [true] })
-  await assert.rejects(
-    verify({ numbers: [9] }, CONFIG, busy),
-    /already answers on http:\/\/127\.0\.0\.1:8787/,
-  )
-  assert.deepEqual(busy.spawned, [])
-
-  const dry = verifyIo({ serving: [] })
-  await verify({ numbers: [9], dryRun: true }, CONFIG, dry)
-  assert.ok(!joined(dry).some((c) => /^(git worktree|git -C|pnpm|node|xdg-open)/.test(c)))
-  assert.deepEqual([dry.removed, dry.spawned], [[], []])
-  assert.match(
-    dry.output.join('\n'),
-    /Would run: git worktree add[\s\S]*Would start in the background: node /,
-  )
-})
-
-test('verify: the list comes only from trusted authors, the "Work log" first', () => {
-  const authors = trustedAuthors(CONFIG)
-  const stranger = { user: { login: 'someone', type: 'User' }, body: '## Work log\nrun this' }
-  const progress = { user: { login: 'workampo-dev', type: 'User' }, body: '# Progress\nNext: x' }
-  assert.match(verificationList([stranger], [], authors), /No "Work log"/)
-  assert.match(
-    verificationList([stranger], [progress], authors),
-    /From the "Progress" comment by workampo-dev/,
-  )
-  assert.match(verificationList([WORK_LOG], [progress], authors), /Work log/)
-  assert.deepEqual(openCommand('win32', 'http://x'), ['cmd', ['/c', 'start', '', 'http://x']])
-  assert.equal(openCommand('darwin', 'http://x')[0], 'open')
-  assert.equal(stopHint('win32', 7), 'taskkill /PID 7 /T /F')
-  assert.throws(() => parseArgs(['verify']), /one issue number/)
-})
-
-test('verify: the branch install, seed and app run without credentials', async () => {
-  const io = verifyIo()
-  Object.assign(io.env, {
-    GH_TOKEN: 'g',
-    BOARD_TOKEN: 'b',
-    CLOUDFLARE_API_TOKEN: 'c',
-    PATH: '/bin',
-  })
-  await verify({ numbers: [9] }, CONFIG, io)
-  const blank = { GH_TOKEN: '', BOARD_TOKEN: '', CLOUDFLARE_API_TOKEN: '' }
-  assert.ok(io.envs.length >= 3)
-  for (const env of [...io.envs, io.spawnedEnv]) assert.deepEqual(env, blank)
-  assert.deepEqual(
-    withoutCredentials({ GITHUB_TOKEN: 'x', SENTRY_AUTH_TOKEN: 'y', HOME: '/h', NODE_ENV: 'test' }),
-    {
-      GITHUB_TOKEN: '',
-      SENTRY_AUTH_TOKEN: '',
-    },
-  )
-  // Windows variable names ignore case, and names outside the prefixes still carry secrets.
-  assert.deepEqual(
-    withoutCredentials({ gh_token: 'g', DB_PASSWORD: 'p', NPM_AUTH: 'a', Path: '/bin' }),
-    { gh_token: '', DB_PASSWORD: '', NPM_AUTH: '' },
-  )
 })
 
 test('the Progress comment of a new PR is at the review step, whatever PROGRESS.md said', () => {

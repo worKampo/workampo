@@ -1,12 +1,27 @@
 # Procedure: refinement
 
-Takes an issue that waits in Backlog and decides whether it moves to **Ready** or stays in **Backlog** with what it is missing. Why: [ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md) (ticket format and Definition of Ready), [ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md) (size), [ADR-0037](../adr/0037-roadmap-board-and-wip-limit.md) (board).
+Takes an issue, one that waits in Backlog or a firm one just created, and decides whether it moves to **Ready** or stays in **Backlog** with what it is missing. Why: [ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md) (ticket format and Definition of Ready), [ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md) (size), [ADR-0037](../adr/0037-roadmap-board-and-wip-limit.md) (board).
 
 Refinement never moves a ticket to Define: Define is the first stage of an M or L ticket once `pnpm work start` runs ([cycle](../process/cycle.md)). Tickets of a PRD are refined in its slicing (P2); this procedure is for standalone issues (chores, bugs, spikes, features without a PRD) and for PRD tickets that changed since their slicing.
 
 ## When
 
-When the person asks ("refine issue 36", "refine the next three of the MVP"). In a batch, take the `MVP` milestone first, in board order.
+When a firm ticket is created, in the same step (decided by the person on 2026-11-28, ticket 218); when a note becomes concrete; and when the person asks ("refine issue 36", "refine the next three of the MVP"). In a batch, take the `MVP` milestone first, in board order. PRD tickets are still refined in their slicing (P2), not when created: when the person approves the slicing, the orchestrator creates each ticket with a "Refinement" comment that records the approved size and examples and the date, so `pnpm work start` can check its age like any other (decided by the person on 2026-11-28, ticket 218).
+
+## Firm ticket or note
+
+Decided by the person on 2026-11-28 (ticket 218).
+
+- **Firm ticket**: its "Done when" or its examples can already be written and no design decision is left open. It is born refined: the agent creates it with Capability, Value, Context and "Done when" or examples, and posts the "Refinement" comment (Definition of Ready and proposed size) in the same step. The person confirms the size in the same message in which the ticket is presented; with their "yes" it moves to Ready (step 7). The agent never confirms the size ([ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md)).
+- **Note**: anything else, kept for later and refined when it becomes concrete. No new label: its body opens with "Pendiente de refinar: …" and what is left to decide, and it has no `size:` label and no "Refinement" comment. On the board, notes are the cards with no size.
+
+## A requested change
+
+Before creating a ticket for a change the person asks for, the agent looks for an open ticket not yet started (Backlog or Ready) in the same area or touching the same files, and proposes to add the change there: body and "Done when", with the person confirming if the size changes. It creates a new ticket only when the change fits none. A ticket in Build or later is not a candidate: its definition is closed. This avoids very small developments, each with its own branch, check and PR (decided by the person on 2026-11-28, ticket 218).
+
+## Before starting
+
+`pnpm work start` stops when the "Refinement" comment is missing, older than 14 days, or followed by a `master` commit on a path the issue names; the review it asks for, and `--refined-ok`, are in [work](work.md#start).
 
 ## Steps
 

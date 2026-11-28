@@ -10,10 +10,10 @@ Issue numbers are written `15` or `#15`; docs use the form without `#`. Commands
 | `pnpm work status [n…] [--json]` | What is in progress; with numbers, the detail of those tickets |
 | `pnpm work inbox [--json]` | Only what waits for the person: PRs to review, deployments to approve, tickets waiting on them |
 | `pnpm work resume [n]` | Switch to the ticket's branch and print the reading order of [progress](progress.md); refuses with uncommitted changes |
-| `pnpm work start <n>` | Refuses without a `size:` label. Creates the branch from an up-to-date `master` (`feature/<n>-<slug>`, or `bugfix/` for `type:bug`), never with `gh issue develop` ([ADR-0067](../adr/0067-ticket-branches-not-linked.md)), commits `.work/PROGRESS.md`, pushes, moves the card to Build (S) or Define (M, L) |
+| `pnpm work start <n> [--refined-ok]` | Refuses without a `size:` label, or when the refinement is old ([start](#start)). Creates the branch from an up-to-date `master` (`feature/<n>-<slug>`, or `bugfix/` for `type:bug`), never with `gh issue develop` ([ADR-0067](../adr/0067-ticket-branches-not-linked.md)), commits `.work/PROGRESS.md`, pushes, moves the card to Build (S) or Define (M, L) |
 | `pnpm work pr [--title "<t>"] [--body-file <f>]` | On a ticket branch: runs `pnpm check`, turns `@wip(#n)` into `@issue(#n)`, removes `.work/` in one commit, pushes, opens the PR (`PRD #`, `Ticket #`, `type:` `area:` `size:` labels), posts the "Plan" and "Progress" comments, moves the card to Review |
 | `pnpm work close <n> [--learning "<text>"]` | Closes the issue as completed with a comment (and the proposed learning), moves the card to Done. An unknown option fails; a learning that starts with `--` goes as `--learning=<text>` |
-| `pnpm work verify <n>` | Local check of moment 2 ([verify](#verify)) |
+| `pnpm work verify <n> --fresh-data\|--keep-data [--live]` | Local check of moment 2 in the shared folder `../workampo-verify` ([verify](#verify)); `--pull` updates a running check to the pushed code |
 | `pnpm work review <pr> [--wait]` | Step 8 ([review](#review)): says whether CodeRabbit or CodeQL is still reviewing (`--wait` re-checks every 30 s, up to 20 min), then lists its unanswered threads and the findings of its latest review body, and the round |
 | `pnpm work review <pr> --reply <id> --commit <sha> --text "<t>"` | Answers the thread "Fixed in <sha>: <t>"; refuses if the commit is not on the PR on GitHub. `--not-applicable "<reason>"` instead answers "Not applicable: <reason>" |
 
@@ -32,19 +32,35 @@ The error names the command that fixes each problem. Pushes with a token go to `
 - Only comments by the project account (a user) or `workampo-agents[bot]` (a bot) count: anyone can comment on a public repo, so a stranger's comment never reaches an agent.
 - The board needs the `project` scope of `gh` (`gh auth refresh -s project`); without it, the commands warn and the card is moved by hand.
 
+## Start
+
+Before creating the branch, `pnpm work start <n>` checks that the ticket's refinement still holds ([refinement](refinement.md#before-starting)). It reads the date of the issue's "Refinement" comment (its last edit, else its creation) and stops when:
+
+- there is no "Refinement" comment;
+- the comment is older than 14 days; or
+- a `master` commit after that date touches a path the issue body names.
+
+It says which of the three applies and what to review: that the [Definition of Ready](../process/definition-of-ready.md) still holds, that the files and docs of the "Context" still say the same, and that the size still fits. After that review, `pnpm work start <n> --refined-ok` goes on and updates the comment's date. If something changed, the ticket is updated and the person confirms before starting. Code: [`scripts/work/refinement-age.mjs`](../../scripts/work/refinement-age.mjs).
+
 ## Verify
 
-`pnpm work verify <n>` prepares the person's local check of a ticket:
+`pnpm work verify <n> --fresh-data | --keep-data [--live]` prepares the person's local check of a ticket. Code: [`scripts/work/verify.mjs`](../../scripts/work/verify.mjs).
 
-1. Refuses if the ticket has no branch, or if something already answers on `http://127.0.0.1:8787`.
-2. Checks out the branch (from `origin` if it was pushed) detached in a worktree `C:\Dev\SaaS\workampo-verify-<n>`, next to the repo folder; it reuses that folder if it exists. The branch stays checked out in the main folder.
-3. `pnpm install` there, builds the SPA (`apps/web/dist`, which the Worker serves), then a fresh local database: deletes `apps/api/.wrangler/verify`, applies the migrations and runs the seed. These steps and the app run the branch's own code, so they get no credential environment variables: every `GH_*`, `GITHUB_*`, `BOARD_*`, `CLOUDFLARE_*`, `SENTRY_*` and `UPTIMEROBOT_*` variable, and any name with `TOKEN`, `SECRET`, `PASSWORD`, `PASSWD`, `CREDENTIAL`, `PRIVATE` or `_AUTH`, or ending in `_KEY`, in any case, is blanked. It is a deny list: an allow list would also cut the system variables pnpm and wrangler need on Windows. Only environment variables are cleared: the processes can still read files the user can read, such as local credential stores.
+1. Refuses if the ticket has no branch, if something already listens on `http://127.0.0.1:8787` (one check at a time), or if neither `--fresh-data` nor `--keep-data` is given: it stops before touching anything and says to choose one.
+2. Uses one shared folder, `../workampo-verify`, next to the repo folder. If it is missing, it is created as a detached worktree of the branch (from `origin` if it was pushed). If it exists, it fetches and puts it on the branch's pushed code with `git checkout --force` and `git clean -fd`, never `-x`, so `node_modules` and the kept database survive. The folder is for testing, not for editing: any change there is lost on the next run. The branch stays checked out in the main folder.
+3. `pnpm install` there, builds the SPA (`apps/web/dist`, which the Worker serves), then the database in `apps/api/.wrangler/verify`:
+   - **`--fresh-data`** deletes it, applies the migrations and runs the seed.
+   - **`--keep-data`** keeps the previous one, so a fix can be checked on the data already created, and applies only the migrations not yet applied. It keeps a database only if its seed finished (a `.seeded` mark written after the seed); otherwise, or with no previous database, it refuses before touching anything and says to run with `--fresh-data`: the database choice is always explicit. It also refuses, without starting a new database on its own, when the kept database has migrations the branch does not have, or when a new migration does not apply to the kept data; it then says to run with `--fresh-data`.
+
+   These steps and the app run the branch's own code, so they get no credential environment variables: every `GH_*`, `GITHUB_*`, `BOARD_*`, `CLOUDFLARE_*`, `SENTRY_*` and `UPTIMEROBOT_*` variable, and any name with `TOKEN`, `SECRET`, `PASSWORD`, `PASSWD`, `CREDENTIAL`, `PRIVATE` or `_AUTH`, or ending in `_KEY`, in any case, is blanked. It is a deny list: an allow list would also cut the system variables pnpm and wrangler need on Windows. Only environment variables are cleared: the processes can still read files the user can read, such as local credential stores.
 4. Starts `wrangler dev` in the background on port 8787 (log: `apps/api/.wrangler/verify.log`), waits for `/health` and opens it in the browser.
 5. Prints the verification list: the issue's "Work log" comment, or else the PR's latest "Progress" comment, only by trusted authors.
 
-**`--keep-data`** keeps the database of the previous run, so a fix can be checked on the data already created: it skips the delete and the seed and applies only the migrations not yet applied. It keeps a database only if its seed finished (a `.seeded` mark written after the seed); otherwise, or with no previous database, it starts a fresh one. If a new migration does not apply to the kept data, it stops and says to run `verify` without `--keep-data`. The new code is the branch's pushed code, as always.
+**`--live`** also starts Vite's dev server with HMR, which proxies `/api` to `wrangler dev`, and opens the SPA there (log: `apps/api/.wrangler/verify-web.log`). Vite runs with `--strictPort` on `http://localhost:5173`: if something already listens there, `--live` refuses before touching anything. It does not go through the Worker (no CSP headers) nor measure the bundle, so the last pass before the PR is a normal `verify`, on the built SPA.
 
-It prints the command that stops the server: `taskkill /PID <pid> /T /F` on Windows, `kill <pid>` elsewhere. Remove the folder when done with `git worktree remove ../workampo-verify-<n>`.
+**`pnpm work verify <n> --pull`**, with a check running, updates the folder to the code pushed on the same branch: no install, build, migration or restart, and the database is not touched. It refuses when the running check is another ticket or branch: each full run records its ticket and branch in a `.ticket` mark next to `.seeded`, and `--pull` compares them. Vite reloads the SPA (with `--live`) and wrangler restarts the API. It warns when the lockfile or the migrations changed, since those need a full run. Without `--live` the SPA stays the built one, so only the API code changes.
+
+It prints the command that stops the servers: `taskkill /PID <pid> /T /F` on Windows, `kill <pid>` elsewhere. The folder stays for the next ticket.
 
 ## Review
 

@@ -10,13 +10,21 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
+import { connect } from 'node:net'
 import { homedir } from 'node:os'
 import { dirname, join, sep } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parse } from 'yaml'
-import { LOCAL_DATABASES } from '../db/seed.mjs'
+import {
+  findRefinement,
+  namedPaths,
+  pathspec,
+  refinementAge,
+  refinementDate,
+} from './refinement-age.mjs'
 import { checkReviewArgs, REVIEW_HELP, review } from './review.mjs'
+import { checkVerifyArgs, VERIFY_HELP, verify } from './verify.mjs'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const BRANCH_TICKET = /^(?:feature|bugfix|hotfix)\/(\d+)-/
@@ -37,26 +45,25 @@ const PLAN_FILE = '.work/plan.md'
 const TASKS_FILE = '.work/tasks.md'
 const SPECS_DIR = 'docs/domains'
 const SLUG_MAX = 40
-export const VERIFY_URL = 'http://127.0.0.1:8787'
-const VERIFY_PERSIST = '.wrangler/verify'
-const VERIFY_LOG = '.wrangler/verify.log'
-const SEEDED_MARKER = '.seeded'
-const WRANGLER = 'node_modules/wrangler/bin/wrangler.js'
+const VERIFY_FLAGS = {
+  '--fresh-data': 'freshData',
+  '--keep-data': 'keepData',
+  '--live': 'live',
+  '--pull': 'pull',
+}
 
 export const HELP = `Usage: pnpm work <command> [args]
 
   status [n…] [--json]    What is in progress; with numbers, the detail of those tickets
   inbox [--json]          Only what waits for the person, with links
   resume [n] [--dry-run]  Switch to the ticket's branch and print where to continue
-  start <n> [--dry-run]   Create the ticket's branch and .work/PROGRESS.md, move the card
+  start <n> [--refined-ok] [--dry-run]
+                          Check the refinement's age, create the ticket's branch and .work/PROGRESS.md, move the card
   pr [--title "<title>"] [--body-file <summary.md>] [--dry-run]
                           On a ticket branch: pnpm check, @wip to @issue, remove .work/, push, open the PR
   close <n> [--learning "<text>"] [--dry-run]
                           Close the issue as completed and move the card to Done
-  verify <n> [--keep-data] [--dry-run]
-                          Worktree of the ticket's branch, fresh local database, app running,
-                          browser open, and the verification list. --keep-data keeps the
-                          previous run's database and applies only new migrations
+${VERIFY_HELP}
 ${REVIEW_HELP}
 
 Issue numbers are written 15 or #15.`
@@ -88,8 +95,10 @@ export function parseArgs(argv) {
       args[VALUE_OPTIONS[option]] = value
     } else if (arg === '--json') args.json = true
     else if (arg === '--dry-run') args.dryRun = true
-    else if (arg === '--keep-data' && command === 'verify') args.keepData = true
+    else if (Object.hasOwn(VERIFY_FLAGS, arg) && command === 'verify')
+      args[VERIFY_FLAGS[arg]] = true
     else if (arg === '--wait' && command === 'review') args.wait = true
+    else if (arg === '--refined-ok' && command === 'start') args.refinedOk = true
     else if (arg.startsWith('-')) throw new Error(`Unknown option "${arg}".\n\n${HELP}`)
     else args.numbers.push(parseIssueNumber(arg))
   }
@@ -108,6 +117,7 @@ export function parseArgs(argv) {
   for (const [option, key] of Object.entries(VALUE_OPTIONS))
     if (key in args && !allowed.includes(key)) throw new Error(`${command} takes no ${option}.`)
   if (command === 'review') checkReviewArgs(args)
+  if (command === 'verify') checkVerifyArgs(args)
   return args
 }
 
@@ -159,7 +169,7 @@ export function readComments(io, repository, number) {
     .map((line) => JSON.parse(line))
 }
 
-function isHeadedBy(comment, heading, authors) {
+export function isHeadedBy(comment, heading, authors) {
   const firstLine = (comment.body ?? '').split('\n')[0]
   const { login, type } = comment.user ?? {}
   return authors.some((a) => a.login === login && a.type === type) && heading.test(firstLine)
@@ -167,13 +177,12 @@ function isHeadedBy(comment, heading, authors) {
 
 const PROGRESS_HEADING = /^\s*#{1,6}\s*Progress\s*$/
 const PLAN_HEADING = /^\s*#{1,6}\s*Plan\s*$/
-const WORK_LOG_HEADING = /^\s*#{1,6}\s*Work log\s*$/
 
 export function latestProgress(comments, authors) {
   return (comments ?? []).findLast((c) => isHeadedBy(c, PROGRESS_HEADING, authors)) ?? null
 }
 
-function progressSource(comment, where) {
+export function progressSource(comment, where) {
   return `From the "Progress" comment by ${commentAuthor(comment)} on ${where}`
 }
 
@@ -327,7 +336,7 @@ export function inboxLines(items) {
     : ['Nothing waits for you.']
 }
 
-function tryRun(io, command, args) {
+export function tryRun(io, command, args) {
   try {
     return io.run(command, args)
   } catch {
@@ -414,11 +423,11 @@ export function assertIdentity(config, io) {
     throw new Error(`Refusing to act under this identity:\n- ${problems.join('\n- ')}`)
 }
 
-function ghJson(io, args) {
+export function ghJson(io, args) {
   return JSON.parse(io.run('gh', args))
 }
 
-function readBranches(io) {
+export function readBranches(io) {
   const branches = new Map()
   const refs = io
     .run('git', ['for-each-ref', '--format=%(refname:short)', 'refs/heads', 'refs/remotes/origin'])
@@ -721,11 +730,11 @@ export function closeComment(learning) {
 
 const removalMessage = (number) => `chore: remove ticket ${number} temporaries before the PR`
 
-function shown(arg) {
+export function shown(arg) {
   return /[\s"']/.test(arg) ? JSON.stringify(arg) : arg
 }
 
-function actor(args, io) {
+export function actor(args, io) {
   return (command, commandArgs, options) => {
     if (!args.dryRun) return io.run(command, commandArgs, options)
     io.log(`Would run: ${[command, ...commandArgs].map(shown).join(' ')}`)
@@ -831,6 +840,94 @@ export function moveCard(issueUrl, column, args, config, io) {
   }
 }
 
+// The App works over HTTPS: origin is the person's SSH remote.
+function remoteOf(config, io) {
+  return io.env.GH_TOKEN ? `https://github.com/${config.github.repository}.git` : 'origin'
+}
+
+// Explicit refspecs: a narrowed remote.origin.fetch would leave origin/* stale.
+function fetchRef({ ref, config, io, act }) {
+  const refspec = `${ref}:${ref.replace('refs/heads/', 'refs/remotes/origin/')}`
+  const fetchArgs = ['fetch', remoteOf(config, io), refspec]
+  const token = io.env.GH_TOKEN
+  return token ? gitWithToken(fetchArgs, token, act) : act('git', fetchArgs)
+}
+
+// The exact commit, so the refinement check and the new branch see the same master.
+function fetchMaster({ config, io, act }) {
+  fetchRef({ ref: 'refs/heads/master', config, io, act })
+  return io.run('git', ['rev-parse', 'origin/master']).trim()
+}
+
+// One `git log` record per commit: a "commit <sha> <date>" line, then the files it touches.
+function masterCommitsSince({ since, paths, base, io }) {
+  const log = io.run('git', [
+    'log',
+    `--since=${since.toISOString()}`,
+    '--name-only',
+    '--format=commit %H %cI',
+    base,
+    '--',
+    ...paths.map(pathspec),
+  ])
+  const commits = []
+  for (const line of log.split(/\r?\n/)) {
+    const header = line.match(/^commit (\S+) (\S+)$/)
+    if (header) commits.push({ sha: header[1], date: header[2], files: [] })
+    else if (line.trim() && commits.length) commits.at(-1).files.push(line.trim())
+  }
+  return commits
+}
+
+// Returns the master commit it checked, or null when it fetched nothing.
+function checkRefinement({ issue, args, config, io }) {
+  const act = actor(args, io)
+  const comments = readComments(io, config.github.repository, issue.number)
+  const authors = trustedAuthors(config)
+  const found = findRefinement(comments, authors)
+  const paths = found ? namedPaths(issue.body) : []
+  const base = paths.length ? fetchMaster({ config, io, act }) : null
+  const laterCommits = base
+    ? masterCommitsSince({ since: refinementDate(found), paths, base, io })
+    : []
+  const result = refinementAge({
+    comments,
+    trustedAuthors: authors,
+    body: issue.body,
+    now: io.now(),
+    laterCommits,
+  })
+  if (!(result.ok || (args.refinedOk && result.comment))) {
+    const list = (lines) => lines.map((line) => `- ${line}`).join('\n')
+    const goOn = result.comment
+      ? `then run: pnpm work start ${issue.number} --refined-ok`
+      : 'refine it first (docs/procedures/refinement.md)'
+    throw new Error(
+      `#${issue.number}: the refinement must be reviewed before starting.\n${list(result.reasons)}\n` +
+        `Review:\n${list(result.check)}\nIf something changed, update the ticket and confirm with the person; ${goOn}.`,
+    )
+  }
+  if (!args.refinedOk) return base
+  const today = io.now().toISOString().slice(0, 10)
+  const body = result.comment.body.replace(
+    /^## Refinement(?: \(\d{4}-\d{2}-\d{2}\))?/,
+    `## Refinement (${today})`,
+  )
+  act(
+    'gh',
+    [
+      'api',
+      '-X',
+      'PATCH',
+      `repos/${config.github.repository}/issues/comments/${result.comment.id}`,
+      '-F',
+      'body=@-',
+    ],
+    { input: body },
+  )
+  return base
+}
+
 export function start(args, config, io) {
   assertIdentity(config, io)
   const [number] = args.numbers
@@ -853,22 +950,16 @@ export function start(args, config, io) {
     // observation window that closes a ticket (ADR-0020).
     if (existing) act('git', ['switch', branch])
     else {
-      const token = io.env.GH_TOKEN
-      // The App works over HTTPS: origin is the person's SSH remote.
-      const remote = token ? `https://github.com/${config.github.repository}.git` : 'origin'
-      // Explicit refspecs: a narrowed remote.origin.fetch would leave origin/* stale.
-      const fetch = (from, to) =>
-        token
-          ? gitWithToken(['fetch', remote, `${from}:${to}`], token, act)
-          : act('git', ['fetch', remote, `${from}:${to}`])
       const ref = `refs/heads/${branch}`
-      if (io.run('git', ['ls-remote', remote, ref]).trim()) {
-        fetch(ref, `refs/remotes/origin/${branch}`)
+      if (io.run('git', ['ls-remote', remoteOf(config, io), ref]).trim()) {
+        fetchRef({ ref, config, io, act })
         act('git', ['switch', branch])
       } else {
-        fetch('refs/heads/master', 'refs/remotes/origin/master')
+        // Only a new branch: re-running start on a started ticket resumes it.
+        const base =
+          checkRefinement({ issue, args, config, io }) ?? fetchMaster({ config, io, act })
         // --no-track: the ticket branch must never pull from master; the person's push sets its upstream.
-        act('git', ['switch', '--no-track', '-c', branch, 'origin/master'])
+        act('git', ['switch', '--no-track', '-c', branch, base])
       }
     }
   }
@@ -1040,168 +1131,6 @@ export function close(args, config, io) {
   moveCard(issue.url, 'Done', args, config, io)
 }
 
-// Outside the repo but inside its parent folder, so the per-folder git identity still applies.
-export function verifyDir(number) {
-  return join(ROOT, '..', `workampo-verify-${number}`)
-}
-
-export function openCommand(platform, url) {
-  if (platform === 'win32') return ['cmd', ['/c', 'start', '', url]]
-  return [platform === 'darwin' ? 'open' : 'xdg-open', [url]]
-}
-
-export function stopHint(platform, pid) {
-  return platform === 'win32' ? `taskkill /PID ${pid} /T /F` : `kill ${pid}`
-}
-
-// The verification package lives in the issue's "Work log" (ADR-0020); until it exists,
-// the PR's "Progress" comment is the closest thing.
-export function verificationList(issueComments, prComments, authors) {
-  const workLog = (issueComments ?? []).findLast((c) => isHeadedBy(c, WORK_LOG_HEADING, authors))
-  if (workLog)
-    return `From the "Work log" comment by ${commentAuthor(workLog)}:\n\n${workLog.body.trim()}`
-  const progress = latestProgress(prComments, authors)
-  if (progress) return `${progressSource(progress, 'the PR')}:\n\n${progress.body.trim()}`
-  return 'No "Work log" or "Progress" comment with a verification list yet.'
-}
-
-const SERVE_TRIES = 60
-
-async function waitUntilServing(url, io) {
-  for (let i = 0; i < SERVE_TRIES; i++) {
-    if (await io.isServing(url)) return true
-    await io.sleep(1000)
-  }
-  return false
-}
-
-// verify runs the branch's own install scripts, seed and app: none of them gets a credential.
-// Blank, not removed, because run() and spawnDetached() merge env over process.env.
-// shortcut: a deny list; an allow list would also cut the system variables pnpm and wrangler need on
-// Windows. Case-insensitive because Windows variable names are.
-const CREDENTIAL =
-  /^(GH|GITHUB|BOARD|CLOUDFLARE|SENTRY|UPTIMEROBOT)_|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|PRIVATE|_AUTH|_KEY$/i
-export function withoutCredentials(env) {
-  return Object.fromEntries(
-    Object.keys(env)
-      .filter((key) => CREDENTIAL.test(key))
-      .map((key) => [key, '']),
-  )
-}
-
-export async function verify(args, config, io) {
-  const [number] = args.numbers
-  const repo = config.github.repository
-  const act = actor(args, io)
-  const health = `${VERIFY_URL}/health`
-  const branch = readBranches(io).get(number)?.branch
-  if (!branch) throw new Error(`#${number} has no branch yet: pnpm work start ${number}`)
-  if (!args.dryRun && (await io.isServing(health)))
-    throw new Error(`Something already answers on ${VERIFY_URL}: stop it before verifying again.`)
-
-  tryRun(io, 'git', ['fetch', 'origin', branch])
-  const isPushed = tryRun(io, 'git', ['rev-parse', '--verify', '--quiet', `origin/${branch}`])
-  const ref = isPushed ? `origin/${branch}` : branch
-  const dir = verifyDir(number)
-  // Detached, so the branch can stay checked out in the main working tree.
-  if (io.exists(dir)) {
-    // `git switch` carries local edits along, and the app would run them instead of the PR.
-    if (io.run('git', ['-C', dir, 'status', '--porcelain', '--untracked-files=all']).trim())
-      throw new Error(
-        `${dir} has local changes: inspect them with git -C ${dir} status, then discard them or remove the worktree (git worktree remove --force ${dir}).`,
-      )
-    act('git', ['-C', dir, 'switch', '--detach', ref])
-  } else act('git', ['worktree', 'add', '--detach', dir, ref])
-
-  const apiDir = join(dir, 'apps', 'api')
-  const wrangler = join(apiDir, WRANGLER)
-  const persist = join(apiDir, VERIFY_PERSIST)
-  const branchEnv = withoutCredentials(io.env)
-  const visible = (cwd) => ({ cwd, isVisible: true, env: branchEnv })
-  act('pnpm', ['install'], visible(dir))
-  // The Worker serves the built SPA (ADR-0073), as in production.
-  act('pnpm', ['--filter', '@workampo/web', 'build'], visible(dir))
-  // --keep-data reuses the previous run's database only if its seed finished; otherwise it starts fresh.
-  const seeded = join(persist, SEEDED_MARKER)
-  const keepsData = Boolean(args.keepData) && io.exists(seeded)
-  if (args.keepData && !keepsData)
-    io.log('No complete database from a previous run: starting a fresh one.')
-
-  if (keepsData) io.log(`Keeping ${persist}: only new migrations are applied, no seed.`)
-  else if (args.dryRun) io.log(`Would remove ${persist}`)
-  else io.remove(persist)
-
-  for (const db of Object.values(LOCAL_DATABASES))
-    applyMigrations({
-      act,
-      keepsData,
-      args: [wrangler, 'd1', 'migrations', 'apply', db, '--local', '--persist-to', persist],
-      options: visible(apiDir),
-    })
-
-  if (!keepsData) {
-    act('node', [join('scripts', 'db', 'seed.mjs'), '--persist-to', persist], visible(dir))
-    if (!args.dryRun)
-      io.writeFile(
-        seeded,
-        `${new Date().toISOString()}
-`,
-      )
-  }
-
-  const dev = [wrangler, 'dev', '--local', '--ip', '127.0.0.1', '--port', '8787']
-  dev.push('--persist-to', persist)
-  const [openFile, openArgs] = openCommand(io.platform, health)
-  if (args.dryRun) {
-    io.log(`Would start in the background: ${['node', ...dev].map(shown).join(' ')}`)
-    io.log(`Would run: ${[openFile, ...openArgs].map(shown).join(' ')}`)
-  } else {
-    const log = join(apiDir, VERIFY_LOG)
-    const pid = io.spawnDetached('node', dev, { cwd: apiDir, log, env: branchEnv })
-    if (!(await waitUntilServing(health, io))) {
-      const hint = stopHint(io.platform, pid)
-      const [stop, ...stopArgs] = hint.split(' ')
-      const isStopped = tryRun(io, stop, stopArgs) !== null
-      const notServing = `wrangler dev did not answer after ${SERVE_TRIES} tries 1 s apart`
-      throw new Error(
-        isStopped
-          ? `${notServing} and was stopped: see ${log}`
-          : `${notServing} and could not be stopped: stop process ${pid} with ${hint}; see ${log}`,
-      )
-    }
-    io.log(`App running at ${VERIFY_URL} (log: ${log}).`)
-    io.log(`Stop it with: ${stopHint(io.platform, pid)}`)
-    if (tryRun(io, openFile, openArgs) === null) io.warn(`Open ${health} in the browser.`)
-  }
-
-  const [open] = ghJson(io, [
-    'pr',
-    'list',
-    '--repo',
-    repo,
-    '--head',
-    branch,
-    '--state',
-    'open',
-    '--json',
-    'number',
-  ])
-  const prComments = open ? readComments(io, repo, open.number) : []
-  const list = verificationList(readComments(io, repo, number), prComments, trustedAuthors(config))
-  io.log(`\n${list}`)
-}
-
-function applyMigrations({ act, keepsData, args, options }) {
-  try {
-    act('node', args, options)
-  } catch (error) {
-    if (!keepsData) throw error
-    throw new Error(
-      `A new migration does not apply to the kept data (${error.message}). Run pnpm work verify without --keep-data to start from a fresh database.`,
-    )
-  }
-}
-
 // Started through `pnpm work`, npm_execpath is pnpm's own script: Node cannot spawn pnpm.cmd without a shell.
 function run(command, args, { input, isVisible = false, cwd = ROOT, env } = {}) {
   const [file, fileArgs] =
@@ -1253,6 +1182,18 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         (response) => response.ok,
         () => false,
       ),
+    // localhost with Node's autoSelectFamily tries both IPv4 and IPv6 listeners.
+    isListening: (port) =>
+      new Promise((done) => {
+        const socket = connect({ port, host: 'localhost', timeout: 1000 })
+        const finish = (isOpen) => {
+          socket.destroy()
+          done(isOpen)
+        }
+        socket.once('connect', () => finish(true))
+        socket.once('error', () => finish(false))
+        socket.once('timeout', () => finish(false))
+      }),
     sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
     spawnDetached: (command, commandArgs, { cwd, log, env }) => {
       mkdirSync(dirname(log), { recursive: true })
@@ -1271,7 +1212,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     warn: console.error,
     isInteractive: process.stdin.isTTY && process.stdout.isTTY,
   }
-  try {
+  // Not a top-level await: verify.mjs imports this module while a command runs, and the import would wait
+  // for this module's evaluation forever.
+  const main = async () => {
     const args = parseArgs(process.argv.slice(2))
     const config = parse(readFileSync(join(ROOT, 'project.yaml'), 'utf8'))
     const commands = {
@@ -1289,8 +1232,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       },
     }
     await commands[args.command](args, config, io)
-  } catch (error) {
+  }
+  main().catch((error) => {
     console.error(withLoginHint(error.message, process.env))
     process.exit(1)
-  }
+  })
 }
