@@ -92,7 +92,12 @@ test('@id:companies-90-1 creating a company makes me its owner and main contact'
   expect(new URL(company.url).pathname).toBe(`/c/${slug}/`)
   const context = await api.get(`/api/t/${slug}/`)
   expect(context.status()).toBe(200)
-  expect(await context.json()).toEqual({ name: 'Northwind Logistics', slug, role: 'owner' })
+  expect(await context.json()).toEqual({
+    name: 'Northwind Logistics',
+    slug,
+    role: 'owner',
+    defaultLanguage: 'es',
+  })
   // The main contact shows in no endpoint yet: it is read from the local database.
   if (isStaging) return
   const me = (await (await api.get('/api/me')).json()) as { id: string }
