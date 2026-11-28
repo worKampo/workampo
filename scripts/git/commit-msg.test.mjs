@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { refsTicket } from '../../commitlint.config.mjs'
-import { ticketEnv } from './commit-msg.mjs'
+import { currentBranch, ticketEnv } from './commit-msg.mjs'
 
 test('a ticket branch passes its number to commitlint', () => {
   assert.deepEqual(ticketEnv('feature/198-the-local-commit-msg-hook'), { TICKET: '198' })
@@ -21,4 +21,22 @@ test('with the branch ticket, a message without its Refs or with another fails',
   assert.equal(check('fix: x\n\nRefs: #198\n'), true)
   assert.equal(check('fix: x\n\nTicket #198\n'), false)
   assert.equal(check('fix: x\n\nRefs: #93\n'), false)
+})
+
+test('the branch is read even before its first commit, and a detached HEAD gives none', async () => {
+  const { mkdtempSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { execFileSync } = await import('node:child_process')
+  const dir = mkdtempSync(join(tmpdir(), 'commit-msg-'))
+  const inRepo = (file, args, options) => execFileSync(file, args, { ...options, cwd: dir })
+  execFileSync('git', ['init', '-q', '-b', 'feature/198-first-commit'], { cwd: dir })
+
+  assert.equal(currentBranch(inRepo), 'feature/198-first-commit')
+  assert.equal(
+    currentBranch(() => {
+      throw new Error('detached')
+    }),
+    '',
+  )
 })

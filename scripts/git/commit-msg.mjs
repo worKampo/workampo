@@ -12,10 +12,17 @@ export function ticketEnv(branch) {
   return ticket ? { TICKET: String(ticket) } : {}
 }
 
+// symbolic-ref also names a branch with no commits yet; a detached HEAD has no branch.
+export function currentBranch(run = execFileSync) {
+  try {
+    return run('git', ['symbolic-ref', '--short', '-q', 'HEAD'], { encoding: 'utf8' }).trim()
+  } catch {
+    return ''
+  }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const branch = execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], {
-    encoding: 'utf8',
-  }).trim()
+  const branch = currentBranch()
   try {
     execFileSync(process.execPath, [CLI, '--edit', process.argv[2]], {
       stdio: 'inherit',
