@@ -8,4 +8,4 @@ pre-commit:
 commit-msg:
   jobs:
     - name: commitlint
-      run: pnpm exec commitlint --edit {1}
+      run: node scripts/git/commit-msg.mjs {1}
