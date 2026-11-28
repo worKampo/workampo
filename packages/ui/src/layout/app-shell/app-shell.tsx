@@ -276,7 +276,12 @@ function Sidebar({
                 {button.icon}
               </button>
             </div>
-            <div className={cx(navScroll, rail ? 'items-center -mx-2 px-2' : '-mx-3 px-3')}>
+            <div
+              className={cx(
+                navScroll,
+                rail ? 'items-center self-stretch -mx-2 px-2' : '-mx-3 px-3',
+              )}
+            >
               {(search || notifications) && (
                 <div className="flex w-full flex-col items-center gap-1">
                   {search}
