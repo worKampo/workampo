@@ -118,7 +118,8 @@ export async function verify(args, config, io) {
   const wrangler = join(apiDir, WRANGLER)
   const branchEnv = withoutCredentials(io.env)
   const visible = (cwd) => ({ cwd, isVisible: true, env: branchEnv })
-  act('pnpm', ['install'], visible(dir))
+  // Another branch can need a new node_modules, and pnpm 10 asks before purging it: with no TTY it aborts.
+  act('pnpm', ['install', '--config.confirm-modules-purge=false'], visible(dir))
 
   const keepsData = Boolean(args.keepData)
   if (keepsData && !args.dryRun)

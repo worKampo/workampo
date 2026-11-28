@@ -75,7 +75,7 @@ function verifyIo({
     'git worktree prune': '',
     'git diff': changed,
     'git -C': (args) => (args.includes('diff') || args.includes('--name-only') ? changed : ''),
-    'pnpm install': '',
+    'pnpm install --config.confirm-modules-purge=false': '',
     'pnpm --filter @workampo/web build': '',
     node: (args) => {
       if (!args.includes('execute')) return ''
@@ -228,7 +228,7 @@ test('verify --fresh-data: deletes the verify database, migrates, seeds, then th
   const migrations = calls.filter((c) => c.includes('d1 migrations apply'))
   assert.equal(migrations.length, 2)
   assert.ok(migrations.every((c) => c.includes('--local --persist-to') && c.endsWith(data)))
-  const install = calls.indexOf('pnpm install')
+  const install = calls.indexOf('pnpm install --config.confirm-modules-purge=false')
   const webBuild = calls.indexOf('pnpm --filter @workampo/web build')
   const seed = calls.findIndex((c) => c.includes('scripts/db/seed.mjs --persist-to'))
   assert.ok(install >= 0 && install < webBuild && webBuild < seed, calls.join('\n'))
