@@ -24,6 +24,7 @@
     "contact_support": "No podem obrir el teu compte amb aquest accés. Posa't en contacte amb el suport.",
     "invalid_state": "No s'ha pogut completar l'entrada. Torna-ho a provar.",
     "google_failed": "No s'ha pogut entrar amb Google. Torna-ho a provar.",
-    "unauthenticated": "La teva sessió ha acabat. Torna a entrar."
+    "unauthenticated": "La teva sessió ha acabat. Torna a entrar.",
+    "invalid_request": "No s'ha pogut desar el canvi. Torna-ho a provar."
   }
 }

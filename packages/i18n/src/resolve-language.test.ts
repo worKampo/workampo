@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LANGUAGES } from './index'
-import * as resolve from './resolve-language'
-import { fallbackLanguages, resolveLanguage } from './resolve-language'
+import { fallbackLanguages, isLanguage, resolveLanguage } from './resolve-language'
 
 describe('@id:access-96-17 resolveLanguage', () => {
   it('a browser that asks for Spanish gets Spanish', () => {
@@ -59,10 +58,7 @@ describe('resolveLanguage with hostile preferences', () => {
 
 describe('isLanguage', () => {
   // The one check of a stored language, such as the cookie's.
-  it.fails('accepts only a code of LANGUAGES, exactly', () => {
-    // @ts-expect-error not implemented yet (#94)
-    const { isLanguage } = resolve
-
+  it('accepts only a code of LANGUAGES, exactly', () => {
     for (const code of LANGUAGES) expect(isLanguage(code)).toBe(true)
     for (const value of ['ES', 'es-ES', 'fr', '', '<script>', '../es', 'es;x', 'es\r\n'])
       expect(isLanguage(value)).toBe(false)

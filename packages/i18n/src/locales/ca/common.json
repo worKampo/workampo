@@ -6,6 +6,9 @@
     "unexpected": "Alguna cosa ha fallat. Torna-ho a provar."
   },
   "sign_out": "Tanca la sessió",
+  "language": {
+    "label": "Idioma"
+  },
   "system_pages": {
     "not_found": {
       "title": "Pàgina no trobada",

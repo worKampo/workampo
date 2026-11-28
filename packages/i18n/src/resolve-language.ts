@@ -39,4 +39,5 @@ function byWeight(acceptLanguage: string): string[] {
     .map(({ tag }) => tag)
 }
 
-const isLanguage = (tag: string): tag is Language => (LANGUAGES as readonly string[]).includes(tag)
+export const isLanguage = (tag: string): tag is Language =>
+  (LANGUAGES as readonly string[]).includes(tag)

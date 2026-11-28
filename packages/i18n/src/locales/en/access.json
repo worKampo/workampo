@@ -24,6 +24,7 @@
     "contact_support": "We cannot open your account with this sign-in. Contact support.",
     "invalid_state": "The sign-in could not be completed. Try again.",
     "google_failed": "Signing in with Google did not work. Try again.",
-    "unauthenticated": "Your session has ended. Sign in again."
+    "unauthenticated": "Your session has ended. Sign in again.",
+    "invalid_request": "The change could not be saved. Try again."
   }
 }
