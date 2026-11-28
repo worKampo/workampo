@@ -530,7 +530,7 @@ describe('the language group of the user menu', () => {
     await initI18n(['es-ES'])
   })
 
-  it.fails('@id:access-94-3 sits between the header and «Cerrar sesión», each language in its own one', async () => {
+  it('@id:access-94-3 sits between the header and «Cerrar sesión», each language in its own one', async () => {
     await openHome(languageApi())
 
     const { menu } = await openAccountMenu(/Ana/)
@@ -557,7 +557,7 @@ describe('the language group of the user menu', () => {
       expect(first?.compareDocumentPosition(second as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 
-  it.fails('@id:access-94-3 choosing «English» saves it to my account and switches with the menu open on it', async () => {
+  it('@id:access-94-3 choosing «English» saves it to my account and switches with the menu open on it', async () => {
     const sent: unknown[] = []
     await openHome(languageApi({ sent }))
     const { menu } = await openAccountMenu(/Ana/)
@@ -577,7 +577,7 @@ describe('the language group of the user menu', () => {
     expect(document.cookie).not.toContain(LANGUAGE_COOKIE)
   })
 
-  it.fails('@id:access-94-3 while saving, the option is busy, the menu open and the page unchanged', async () => {
+  it('@id:access-94-3 while saving, the option is busy, the menu open and the page unchanged', async () => {
     const saving = held<Response>()
     await openHome(languageApi({ patch: () => saving.promise }))
     const { menu } = await openAccountMenu(/Ana/)
@@ -592,7 +592,7 @@ describe('the language group of the user menu', () => {
     expect(await screen.findByText('Welcome to Northwind Logistics')).toBeTruthy()
   })
 
-  it.fails('@id:access-94-3 choosing the active language sends nothing', async () => {
+  it('@id:access-94-3 choosing the active language sends nothing', async () => {
     const sent: unknown[] = []
     await openHome(languageApi({ sent }))
     const { menu } = await openAccountMenu(/Ana/)
@@ -608,7 +608,7 @@ describe('the language group of the user menu', () => {
   })
 
   // Catalan, since es and en are each other's chain and already loaded.
-  it.fails('@id:access-94-3 texts that fail to load save nothing, change nothing and say so in the menu', async () => {
+  it('@id:access-94-3 texts that fail to load save nothing, change nothing and say so in the menu', async () => {
     texts.gate = (language) =>
       language === 'ca' ? Promise.reject(new Error('offline')) : undefined
     const sent: unknown[] = []
@@ -624,7 +624,7 @@ describe('the language group of the user menu', () => {
     expectSpanishUnchanged(menu)
   })
 
-  it.fails('@id:access-94-3 a save that fails changes nothing and says so in the menu', async () => {
+  it('@id:access-94-3 a save that fails changes nothing and says so in the menu', async () => {
     await openHome(languageApi({ patch: () => new Response('down', { status: 503 }) }))
     const { menu } = await openAccountMenu(/Ana/)
 

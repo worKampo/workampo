@@ -1,8 +1,10 @@
 import { createLink, getRouteApi, Outlet, useNavigate } from '@tanstack/react-router'
 import { useMe } from '@workampo/app-core/access/me'
 import { useSignOut } from '@workampo/app-core/access/session/sign-out'
+import { useUpdateMe } from '@workampo/app-core/access/session/update-me'
 import { useCompanyContext } from '@workampo/app-core/companies/workspace/read-context'
 import { errorKeyOf } from '@workampo/app-core/errors'
+import { LANGUAGE_NAMES, LANGUAGES, type Language } from '@workampo/i18n'
 import { Avatar, Text } from '@workampo/ui/content'
 import { AppShell, CompanyLink, NavItem, TopbarCompany, UserButton } from '@workampo/ui/layout'
 import {
@@ -10,12 +12,15 @@ import {
   MenuContent,
   MenuHeader,
   MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
   MenuSeparator,
   MenuTrigger,
 } from '@workampo/ui/overlays'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DocumentTitleProvider } from '../../../_shared/document-title/document-title'
+import { loadLanguage } from '../../../_shared/i18n/i18n'
 
 const workspaceRoute = getRouteApi('/c/$slug')
 const RouterCompanyLink = createLink(CompanyLink)
@@ -98,11 +103,14 @@ export function CompanyShell() {
 
 // AppShell renders it in the sidebar or the side menu; the shell owns the sign-out so its state survives the switch.
 function AccountMenu({ signOut }: { signOut: ReturnType<typeof useSignOut> }) {
-  const { t } = useTranslation(['companies', 'access', 'api', 'common'])
+  const { t, i18n } = useTranslation(['companies', 'access', 'api', 'common'])
   const navigate = useNavigate()
   const { data: me } = useMe()
+  const language = useLanguageChoice()
 
   if (!me) return null
+
+  const error = signOut.error ?? language.error
 
   return (
     <Menu>
@@ -111,7 +119,7 @@ function AccountMenu({ signOut }: { signOut: ReturnType<typeof useSignOut> }) {
           avatar={<Avatar kind="person" name={me.name ?? me.email} />}
           name={me.name ?? undefined}
           email={me.email}
-          aria-busy={signOut.isPending || undefined}
+          aria-busy={signOut.isPending || !!language.pending || undefined}
         />
       </MenuTrigger>
       <MenuContent aria-label={t('companies:shell.account_menu')}>
@@ -124,6 +132,24 @@ function AccountMenu({ signOut }: { signOut: ReturnType<typeof useSignOut> }) {
           )}
         </MenuHeader>
         <MenuSeparator />
+        <MenuRadioGroup label={t('common:language.label')} value={i18n.language}>
+          {LANGUAGES.map((option) => (
+            <MenuRadioItem
+              key={option}
+              value={option}
+              lang={option}
+              busy={language.pending === option}
+              onSelect={(event) => {
+                // The menu stays open, to show the busy option and then the new language.
+                event.preventDefault()
+                language.choose(option)
+              }}
+            >
+              {LANGUAGE_NAMES[option]}
+            </MenuRadioItem>
+          ))}
+        </MenuRadioGroup>
+        <MenuSeparator />
         <MenuItem
           busy={signOut.isPending}
           onSelect={(event) => {
@@ -134,16 +160,41 @@ function AccountMenu({ signOut }: { signOut: ReturnType<typeof useSignOut> }) {
         >
           {t('common:sign_out')}
         </MenuItem>
-        {signOut.error ? (
+        {error ? (
           <MenuHeader>
             <Text role="alert" tone="negative">
-              {t(errorKeyOf(signOut.error))}
+              {t(errorKeyOf(error))}
             </Text>
           </MenuHeader>
         ) : null}
       </MenuContent>
     </Menu>
   )
+}
+
+// With a session the choice goes only to the account, never to the cookie. All or nothing: the
+// texts load and the account saves before the app switches.
+function useLanguageChoice() {
+  const { i18n } = useTranslation()
+  const updateMe = useUpdateMe()
+  const [pending, setPending] = useState<Language>()
+  const [error, setError] = useState<unknown>()
+
+  const choose = async (language: Language) => {
+    if (language === i18n.language || pending) return
+    setPending(language)
+    setError(undefined)
+    try {
+      await loadLanguage(language)
+      await updateMe.mutateAsync({ language })
+      await i18n.changeLanguage(language)
+    } catch (failure) {
+      setError(failure)
+    }
+    setPending(undefined)
+  }
+
+  return { pending, error, choose }
 }
 
 function HomeIcon() {

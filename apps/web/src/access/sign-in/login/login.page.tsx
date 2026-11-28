@@ -1,9 +1,12 @@
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { Button, buttonClassName } from '@workampo/ui/actions'
 import { Text } from '@workampo/ui/content'
+import { Banner } from '@workampo/ui/feedback'
 import { Field, Form, Input } from '@workampo/ui/forms'
 import { CardScreen } from '@workampo/ui/layout'
 import { useTranslation } from 'react-i18next'
+import { useDocumentTitle } from '../../../_shared/document-title/document-title'
+import { LanguageSelect, useLanguageSelect } from '../language-select'
 import { useLoginPage } from './login.hook'
 
 const loginRoute = getRouteApi('/login')
@@ -17,9 +20,12 @@ export function LoginPage() {
     onCodeSent: (email) =>
       navigate({ to: '/login/code', state: { signInEmail: email, signInReturnTo: returnTo } }),
   })
+  const language = useLanguageSelect()
+  useDocumentTitle(t('login.title'))
 
   return (
-    <CardScreen title={t('login.title')}>
+    <CardScreen title={t('login.title')} header={<LanguageSelect {...language.select} />}>
+      {language.failed && <Banner variant="negative">{t('common:errors.unexpected')}</Banner>}
       <Form onSubmit={page.submit}>
         <Field label={t('login.email_label')} error={page.messageKey && t(page.messageKey)}>
           {(control) => (

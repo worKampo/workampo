@@ -57,6 +57,12 @@ export async function initI18n(preferences: readonly string[]) {
 // i18next switches even when a load fails, which would mix languages: every text the page uses
 // loads first, and a failure throws before anything changes.
 export async function switchLanguage(language: Language) {
+  await loadLanguage(language)
+  await i18next.changeLanguage(language)
+}
+
+// Loads without switching, for a switch that waits on something else too.
+export async function loadLanguage(language: Language) {
   const namespaces = [i18next.options.ns ?? []].flat()
   await Promise.all(
     [language, ...fallbackLanguages(language)].flatMap((lng) =>
@@ -71,5 +77,4 @@ export async function switchLanguage(language: Language) {
         }),
     ),
   )
-  await i18next.changeLanguage(language)
 }

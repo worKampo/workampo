@@ -333,7 +333,7 @@ describe('choosing the language before signing in', () => {
     await initI18n(['es-ES'])
   })
 
-  it.fails('@id:access-94-1 the select shows the active language and offers each one in its own language', async () => {
+  it('@id:access-94-1 the select shows the active language and offers each one in its own language', async () => {
     renderApp({ path: '/login', answer: signInApi })
 
     const select = await languageSelect()
@@ -350,7 +350,7 @@ describe('choosing the language before signing in', () => {
     ])
   })
 
-  it.fails('@id:access-94-1 choosing «Español» switches the page, keeps the email and the focus, and keeps the choice', async () => {
+  it('@id:access-94-1 choosing «Español» switches the page, keeps the email and the focus, and keeps the choice', async () => {
     renderApp({ path: '/login', answer: signInApi })
     const email = await screen.findByRole('textbox')
     await userEvent.type(email, 'ana@example.com')
@@ -366,13 +366,13 @@ describe('choosing the language before signing in', () => {
     await waitFor(() => expect(document.title).toBe('Entrar · worKampo'))
   })
 
-  it.fails('@id:access-94-1 the tab is titled in the language of the page', async () => {
+  it('@id:access-94-1 the tab is titled in the language of the page', async () => {
     renderApp({ path: '/login', answer: signInApi })
 
     await waitFor(() => expect(document.title).toBe('Sign in · worKampo'))
   })
 
-  it.fails('@id:access-94-1 while the texts load the select is busy and the page keeps its language', async () => {
+  it('@id:access-94-1 while the texts load the select is busy and the page keeps its language', async () => {
     const load = held()
     texts.gate = (language) => (language === 'ca' ? load.promise : undefined)
     renderApp({ path: '/login', answer: signInApi })
@@ -387,7 +387,7 @@ describe('choosing the language before signing in', () => {
     expect((await languageSelect('Idioma')).getAttribute('aria-busy')).not.toBe('true')
   })
 
-  it.fails('@id:access-94-1 of several quick changes the last one wins', async () => {
+  it('@id:access-94-1 of several quick changes the last one wins', async () => {
     const catalan = held()
     texts.gate = (language) => (language === 'ca' ? catalan.promise : undefined)
     renderApp({ path: '/login', answer: signInApi })
@@ -405,7 +405,7 @@ describe('choosing the language before signing in', () => {
     expect(shownOption(await languageSelect('Idioma'))).toBe('Español')
   })
 
-  it.fails('@id:access-94-1 texts that fail to load leave the previous language, an alert, and no cookie', async () => {
+  it('@id:access-94-1 texts that fail to load leave the previous language, an alert, and no cookie', async () => {
     texts.gate = (language) =>
       language === 'ca' ? Promise.reject(new Error('offline')) : undefined
     renderApp({ path: '/login', answer: signInApi })
@@ -419,7 +419,7 @@ describe('choosing the language before signing in', () => {
     expect(document.cookie).not.toContain(LANGUAGE_COOKIE)
   })
 
-  it.fails('@id:access-94-1 a browser that refuses the cookie still switches for this visit, without an alert', async () => {
+  it('@id:access-94-1 a browser that refuses the cookie still switches for this visit, without an alert', async () => {
     vi.spyOn(document, 'cookie', 'set').mockImplementation(() => {
       throw new DOMException('The operation is insecure.', 'SecurityError')
     })
@@ -431,7 +431,7 @@ describe('choosing the language before signing in', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
-  it.fails('@id:access-94-1 the email field keeps the first focus, with the select before it', async () => {
+  it('@id:access-94-1 the email field keeps the first focus, with the select before it', async () => {
     renderApp({ path: '/login', answer: signInApi })
     const email = await screen.findByRole('textbox')
     const select = await languageSelect()
@@ -442,7 +442,7 @@ describe('choosing the language before signing in', () => {
     expect(document.activeElement).toBe(select)
   })
 
-  it.fails('@id:access-94-1 on the code screen choosing «Español» keeps the typed code', async () => {
+  it('@id:access-94-1 on the code screen choosing «Español» keeps the typed code', async () => {
     renderApp({ path: '/login', answer: signInApi })
     await userEvent.type(await screen.findByRole('textbox'), 'ana@example.com')
     await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
@@ -456,7 +456,7 @@ describe('choosing the language before signing in', () => {
     await waitFor(() => expect(document.title).toBe('Revisa tu email · worKampo'))
   })
 
-  it.fails('@id:access-94-5 with the browser in French the select shows «English»', async () => {
+  it('@id:access-94-5 with the browser in French the select shows «English»', async () => {
     await initI18n(['fr-FR'])
     renderApp({ path: '/login', answer: signInApi })
 

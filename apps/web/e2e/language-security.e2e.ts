@@ -6,8 +6,6 @@ import { enterCode, newEmail, validCode } from '../../../e2e/support/acceptance-
 
 test.use({ locale: 'en-US' })
 
-const NEEDS_SELECT = 'needs the language select of the sign-in screens'
-const NEEDS_MENU = 'needs the language group of the user menu'
 const COMPANY = 'Northwind Logistics'
 
 async function signInInEnglish(page: Page, email: string) {
@@ -61,7 +59,6 @@ for (const value of ['fr', 'ES', '%3Cscript%3E'])
     context,
     baseURL,
   }) => {
-    test.fail(true, NEEDS_SELECT)
     if (!baseURL) throw new Error('no baseURL')
     const errors = consoleErrors(page)
     const patches = patchesOfMe(page)
@@ -83,7 +80,6 @@ for (const value of ['fr', 'ES', '%3Cscript%3E'])
 test('R10 after choosing Spanish and signing out, /login is in the browser language without a reload', async ({
   page,
 }) => {
-  test.fail(true, NEEDS_MENU)
   await signInInEnglish(page, newEmail())
   await expect(page.getByLabel('Company name')).toBeVisible()
   const slug = `e2e-northwind-${crypto.randomUUID().slice(0, 8)}`
@@ -95,7 +91,6 @@ test('R10 after choosing Spanish and signing out, /login is in the browser langu
   await page.goto(`/c/${slug}`)
   await expect(page.getByRole('heading', { name: `Welcome to ${COMPANY}` })).toBeVisible()
   await page.getByRole('button', { name: /E2E/ }).click()
-  // An assertion, not the click's wait: a timeout is not the failure test.fail() expects.
   await expect(page.getByRole('menuitemradio', { name: 'Español' })).toBeVisible()
   await page.getByRole('menuitemradio', { name: 'Español' }).click()
   await expect(page.getByRole('heading', { name: `Bienvenido a ${COMPANY}` })).toBeVisible()
