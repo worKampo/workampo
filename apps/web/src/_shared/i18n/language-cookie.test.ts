@@ -1,10 +1,7 @@
 // @vitest-environment-options {"jsdom":{"url":"https://app.test/"}}
 // jsdom keeps a __Host- cookie only on an https page; on http it drops it without a word.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-
-// The module does not exist yet: a static import would fail the whole file instead of each test.
-const MODULE = './language-cookie'
-const load = () => import(/* @vite-ignore */ MODULE)
+import { deleteLanguageCookie, readLanguageCookie, writeLanguageCookie } from './language-cookie'
 
 const NAME = '__Host-lang'
 
@@ -27,8 +24,7 @@ function lastWrite(set: { mock: { lastCall?: [string] | undefined } }) {
 }
 
 describe('writeLanguageCookie', () => {
-  it.fails('R5 writes __Host-lang for one year, Secure, Path=/, SameSite=Lax, with no Domain and no HttpOnly', async () => {
-    const { writeLanguageCookie } = await load()
+  it('R5 writes __Host-lang for one year, Secure, Path=/, SameSite=Lax, with no Domain and no HttpOnly', () => {
     const set = vi.spyOn(document, 'cookie', 'set')
 
     writeLanguageCookie('ca')
@@ -45,8 +41,7 @@ describe('writeLanguageCookie', () => {
 })
 
 describe('deleteLanguageCookie', () => {
-  it.fails('R5 expires the same cookie at once', async () => {
-    const { deleteLanguageCookie, writeLanguageCookie } = await load()
+  it('R5 expires the same cookie at once', () => {
     writeLanguageCookie('es')
     const set = vi.spyOn(document, 'cookie', 'set')
 
@@ -60,25 +55,19 @@ describe('deleteLanguageCookie', () => {
 })
 
 describe('readLanguageCookie', () => {
-  it.fails('R6 reads a language of the list, among other cookies', async () => {
-    const { readLanguageCookie } = await load()
-
+  it('R6 reads a language of the list, among other cookies', () => {
     expect(readLanguageCookie(`${NAME}=es`)).toBe('es')
     expect(readLanguageCookie(`a=1; ${NAME}=ca; b=2`)).toBe('ca')
   })
 
-  it.fails('R6 any other value, or a cookie of another name, counts as absent', async () => {
-    const { readLanguageCookie } = await load()
-
+  it('R6 any other value, or a cookie of another name, counts as absent', () => {
     for (const value of ['<script>', 'es;x', 'ES', '../../x', 'es%0D%0A', '', 'fr'])
       expect(readLanguageCookie(`${NAME}=${encodeURIComponent(value)}`), value).toBeUndefined()
     for (const cookies of ['', 'lang=es', `x${NAME}=es`, `${NAME}2=es`])
       expect(readLanguageCookie(cookies), cookies).toBeUndefined()
   })
 
-  it.fails('R6 reads the page cookies by default', async () => {
-    const { readLanguageCookie, writeLanguageCookie } = await load()
-
+  it('R6 reads the page cookies by default', () => {
     writeLanguageCookie('ca')
 
     expect(readLanguageCookie()).toBe('ca')

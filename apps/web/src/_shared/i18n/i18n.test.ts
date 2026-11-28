@@ -1,8 +1,7 @@
 // @vitest-environment-options {"jsdom":{"url":"https://app.test/"}}
 // jsdom keeps a __Host- cookie only on an https page; on http it drops it without a word.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import * as i18nModule from './i18n'
-import { fallbackLng, initI18n } from './i18n'
+import { browserLanguage, fallbackLng, initI18n, switchLanguage } from './i18n'
 
 // Texts load through the real loader unless a test makes a language's load fail.
 const texts = vi.hoisted(() => ({ failing: undefined as string | undefined }))
@@ -15,9 +14,6 @@ vi.mock('@workampo/i18n/load-namespace', async (original) => {
         : real.loadNamespace(request),
   }
 })
-
-// @ts-expect-error not implemented yet (#94)
-const { browserLanguage, switchLanguage } = i18nModule
 
 // Tests plant and clear the cookie by hand, as another tab or an old visit would have left it.
 function setCookie(text: string) {
@@ -57,7 +53,7 @@ describe('the language after start', () => {
     setCookie('__Host-lang=; Secure; Path=/; Max-Age=0')
   })
 
-  it.fails('@id:access-94-6 <html lang> follows every change of language', async () => {
+  it('@id:access-94-6 <html lang> follows every change of language', async () => {
     const i18n = await initI18n(['es-ES'])
 
     await i18n.changeLanguage('en')
@@ -66,7 +62,7 @@ describe('the language after start', () => {
     expect(document.documentElement.lang).toBe('ca')
   })
 
-  it.fails('@id:access-94-2 starts in the language of a valid cookie and still knows the browser one', async () => {
+  it('@id:access-94-2 starts in the language of a valid cookie and still knows the browser one', async () => {
     setCookie('__Host-lang=es; Secure; Path=/')
 
     const i18n = await initI18n(['en-US'])
@@ -76,7 +72,7 @@ describe('the language after start', () => {
     expect(browserLanguage()).toBe('en')
   })
 
-  it.fails('@id:access-94-1 switchLanguage loads the texts of the language, then switches to it', async () => {
+  it('@id:access-94-1 switchLanguage loads the texts of the language, then switches to it', async () => {
     const i18n = await initI18n(['en-US'])
 
     await switchLanguage('ca')
@@ -87,7 +83,7 @@ describe('the language after start', () => {
   })
 
   // i18next switches even when the load fails: the page would mix languages.
-  it.fails('@id:access-94-1 switchLanguage to a language whose texts fail keeps the current one and throws', async () => {
+  it('@id:access-94-1 switchLanguage to a language whose texts fail keeps the current one and throws', async () => {
     const i18n = await initI18n(['es-ES'])
     texts.failing = 'ca'
 

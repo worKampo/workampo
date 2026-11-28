@@ -1,0 +1,42 @@
+import type { QueryClient } from '@tanstack/react-query'
+import { saveMyLanguage } from '@workampo/app-core/access/session/update-me'
+import type { ApiClient } from '@workampo/app-core/api-client'
+import type { Language } from '@workampo/i18n'
+import i18next from 'i18next'
+import { browserLanguage, switchLanguage } from '../_shared/i18n/i18n'
+import { deleteLanguageCookie, readLanguageCookie } from '../_shared/i18n/language-cookie'
+
+type Me = { language?: Language | null } | null
+
+// For the router's guards: the account's choice, then the company's default, then the choice made
+// before signing in, then the browser (ADR-0047). A choice made before signing in moves to the account.
+export async function syncLanguage(
+  context: { queryClient: QueryClient; apiClient: ApiClient },
+  { me, companyDefault }: { me: Me; companyDefault?: Language | undefined },
+) {
+  const cookie = readLanguageCookie()
+  const copied = me && cookie ? await copyToAccount(context, cookie) : undefined
+  const language = copied ?? me?.language ?? companyDefault ?? cookie ?? browserLanguage()
+  if (language === i18next.language) return
+
+  try {
+    await switchLanguage(language)
+  } catch {
+    // Texts that fail to load keep the page in its current language.
+  }
+}
+
+// The cookie stays when the copy fails, so the next guard tries again.
+async function copyToAccount(
+  { queryClient, apiClient }: { queryClient: QueryClient; apiClient: ApiClient },
+  language: Language,
+) {
+  try {
+    await saveMyLanguage({ client: apiClient, queryClient }, language)
+  } catch {
+    return undefined
+  }
+  deleteLanguageCookie()
+
+  return language
+}

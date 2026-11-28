@@ -98,20 +98,24 @@ function setCookie(text: string) {
   document.cookie = text
 }
 
-// Signed in as Ana without a saved language and without companies; PATCH /api/me answers `patch`.
+// Signed in as Ana without a saved language and without companies; PATCH /api/me answers `patch`,
+// and GET /api/me then has what a successful PATCH saved, as the API does.
 function copyApi({
   patch = (language: unknown) => Response.json({ ...ANA, language }),
   sent = [],
 }: Partial<{ patch: (language: unknown) => Response; sent: unknown[] }> = {}) {
   const signedIn = homeApi([])
+  let saved = ANA
   return async (request: Request) => {
     const { pathname } = new URL(request.url)
     if (pathname !== '/api/me') return signedIn(request)
-    if (request.method !== 'PATCH') return Response.json(ANA)
+    if (request.method !== 'PATCH') return Response.json(saved)
     const body = await request.json<{ language?: unknown }>()
     sent.push(body)
+    const answer = patch(body.language)
+    if (answer.ok) saved = await answer.clone().json()
 
-    return patch(body.language)
+    return answer
   }
 }
 
@@ -128,7 +132,7 @@ describe('the start, /, with a language chosen before signing in', () => {
     await initI18n(['es-ES'])
   })
 
-  it.fails('@id:access-94-2 R7 copies the cookie to my account, deletes it, and stays in Spanish', async () => {
+  it('@id:access-94-2 R7 copies the cookie to my account, deletes it, and stays in Spanish', async () => {
     setCookie(`${LANGUAGE_COOKIE}=es; Secure; Path=/`)
     const sent: unknown[] = []
     renderApp({ path: '/', answer: copyApi({ sent }) })
@@ -138,7 +142,7 @@ describe('the start, /, with a language chosen before signing in', () => {
     expect(document.cookie).not.toContain(LANGUAGE_COOKIE)
   })
 
-  it.fails('@id:access-94-2 R7 a copy that fails keeps the cookie for the next try and still shows Spanish', async () => {
+  it('@id:access-94-2 R7 a copy that fails keeps the cookie for the next try and still shows Spanish', async () => {
     setCookie(`${LANGUAGE_COOKIE}=es; Secure; Path=/`)
     const sent: unknown[] = []
     renderApp({

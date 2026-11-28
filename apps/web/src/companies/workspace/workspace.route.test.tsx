@@ -656,14 +656,14 @@ describe('the company language', () => {
     await initI18n(['es-ES'])
   })
 
-  it.fails('@id:access-94-4 without a saved language the company default wins over the browser', async () => {
+  it('@id:access-94-4 without a saved language the company default wins over the browser', async () => {
     renderApp({ path: '/c/northwind', answer: languageApi({ defaultLanguage: 'es' }) })
 
     expect(await screen.findByText(HOME)).toBeTruthy()
     expect(document.documentElement.lang).toBe('es')
   })
 
-  it.fails('@id:access-94-3 my saved language wins over the company default', async () => {
+  it('@id:access-94-3 my saved language wins over the company default', async () => {
     renderApp({
       path: '/c/northwind',
       answer: languageApi({ language: 'ca', defaultLanguage: 'es' }),
@@ -673,7 +673,7 @@ describe('the company language', () => {
     expect(document.documentElement.lang).toBe('ca')
   })
 
-  it.fails('@id:access-94-4 a cookie whose copy failed loses to the company default', async () => {
+  it('@id:access-94-4 a cookie whose copy failed loses to the company default', async () => {
     setCookie(`${LANGUAGE_COOKIE}=ca; Secure; Path=/`)
     renderApp({
       path: '/c/northwind',

@@ -1,8 +1,9 @@
-import { LANGUAGES } from '@workampo/i18n'
+import { LANGUAGES, type Language } from '@workampo/i18n'
 import { loadNamespace } from '@workampo/i18n/load-namespace'
-import { FALLBACKS, resolveLanguage } from '@workampo/i18n/resolve-language'
+import { FALLBACKS, fallbackLanguages, resolveLanguage } from '@workampo/i18n/resolve-language'
 import i18next, { type BackendModule } from 'i18next'
 import { initReactI18next } from 'react-i18next'
+import { readLanguageCookie } from './language-cookie'
 
 // Catalan falls back to Spanish before English, the same chain the API uses (ADR-0047).
 export const fallbackLng = {
@@ -23,9 +24,20 @@ const onDemand: BackendModule = {
   },
 }
 
+// Every change, the start included, reaches <html lang>.
+i18next.on('languageChanged', (language) => {
+  document.documentElement.lang = language
+})
+
+let browser: Language = 'en'
+
+// Kept from the start: the guards fall back to it once no account or cookie picks a language.
+export const browserLanguage = () => browser
+
 // No detector plugin: our own order of ADR-0047 picks the language.
 export async function initI18n(preferences: readonly string[]) {
-  const lng = resolveLanguage(preferences)
+  browser = resolveLanguage(preferences)
+  const lng = readLanguageCookie() ?? browser
 
   await i18next
     .use(onDemand)
@@ -38,7 +50,26 @@ export async function initI18n(preferences: readonly string[]) {
       defaultNS: 'access',
       interpolation: { escapeValue: false },
     })
-  document.documentElement.lang = lng
 
   return i18next
+}
+
+// i18next switches even when a load fails, which would mix languages: every text the page uses
+// loads first, and a failure throws before anything changes.
+export async function switchLanguage(language: Language) {
+  const namespaces = [i18next.options.ns ?? []].flat()
+  await Promise.all(
+    [language, ...fallbackLanguages(language)].flatMap((lng) =>
+      namespaces
+        .filter((namespace) => !i18next.hasResourceBundle(lng, namespace))
+        .map(async (namespace) => {
+          i18next.addResourceBundle(
+            lng,
+            namespace,
+            await loadNamespace({ language: lng, namespace }),
+          )
+        }),
+    ),
+  )
+  await i18next.changeLanguage(language)
 }

@@ -3,6 +3,7 @@ import { meQueryOptions, replaceSession } from '@workampo/app-core/access/me'
 import { companyContextQueryOptions } from '@workampo/app-core/companies/workspace/read-context'
 import { errorKeyOf } from '@workampo/app-core/errors'
 import { RouteLoader, rootRoute } from '../../_shared/router/root-route'
+import { syncLanguage } from '../../access/language'
 
 const companyRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -16,11 +17,14 @@ const companyRoute = createRoute({
     if (!me) throw redirect({ to: '/login', search: { returnTo: location.href } })
   },
   // Loaded here rather than on mount: the router fetches once, while the page's query would retry a 404.
+  // The language is synced here, not in beforeLoad, because the company default arrives with the context.
   loader: async ({ context, params, location }) => {
     try {
-      await context.queryClient.ensureQueryData(
+      const company = await context.queryClient.ensureQueryData(
         companyContextQueryOptions(context.apiClient, params.slug),
       )
+      const me = await context.queryClient.ensureQueryData(meQueryOptions(context.apiClient))
+      await syncLanguage(context, { me, companyDefault: company.defaultLanguage })
     } catch (error) {
       if (errorKeyOf(error) === 'companies:errors.not_found') throw notFound()
       // The session expired while me was still cached: the guard let the person in.
