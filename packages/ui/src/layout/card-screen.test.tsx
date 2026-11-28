@@ -30,13 +30,9 @@ it('CardScreen without focusTitle keeps the default outline of the h1', () => {
   expect(screen.getByRole('heading', { level: 1 }).className).not.toMatch(/outline-none/)
 })
 
-it.fails('CardScreen header puts its content in the page header after the logo, not in the card', () => {
+it('CardScreen header puts its content in the page header after the logo, not in the card', () => {
   render(
-    <CardScreen
-      title="Sign in"
-      // @ts-expect-error not implemented yet (#94)
-      header={<select aria-label="Language" />}
-    >
+    <CardScreen title="Sign in" header={<select aria-label="Language" />}>
       form
     </CardScreen>,
   )

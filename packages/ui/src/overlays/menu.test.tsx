@@ -1,11 +1,12 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import * as menu from './menu'
 import {
   Menu,
   MenuContent,
   MenuHeader,
   MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
   MenuScope,
   MenuSeparator,
   MenuTrigger,
@@ -135,9 +136,6 @@ it('@id:companies-196-1 the shell learns when a menu inside it opens and closes'
   expect(onOpenChange.mock.calls).toEqual([[true], [false]])
 })
 
-// @ts-expect-error not implemented yet (#94)
-const { MenuRadioGroup, MenuRadioItem } = menu
-
 const LANGUAGES = [
   { value: 'en', name: 'English' },
   { value: 'es', name: 'Español' },
@@ -172,7 +170,7 @@ async function renderLanguageMenu({
   return screen.findByRole('menu')
 }
 
-it.fails('@id:access-94-3 the radio group has a visible label and one menuitemradio per option, checked and with its lang', async () => {
+it('@id:access-94-3 the radio group has a visible label and one menuitemradio per option, checked and with its lang', async () => {
   await renderLanguageMenu()
 
   const group = screen.getByRole('group', { name: 'Idioma' })
@@ -185,7 +183,7 @@ it.fails('@id:access-94-3 the radio group has a visible label and one menuitemra
   expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Cerrar sesión'])
 })
 
-it.fails('@id:access-94-3 choosing an option reports its value', async () => {
+it('@id:access-94-3 choosing an option reports its value', async () => {
   const onValueChange = vi.fn()
   await renderLanguageMenu({ onValueChange })
 
@@ -194,7 +192,7 @@ it.fails('@id:access-94-3 choosing an option reports its value', async () => {
   expect(onValueChange).toHaveBeenCalledWith('en')
 })
 
-it.fails('@id:access-94-3 a busy option is aria-busy and aria-disabled, keeps the menu open and does not report again', async () => {
+it('@id:access-94-3 a busy option is aria-busy and aria-disabled, keeps the menu open and does not report again', async () => {
   const onValueChange = vi.fn()
   await renderLanguageMenu({ onValueChange, busy: 'en' })
   const item = screen.getByRole('menuitemradio', { name: 'English' })
@@ -208,7 +206,7 @@ it.fails('@id:access-94-3 a busy option is aria-busy and aria-disabled, keeps th
 })
 
 // docs/design/components.md, "Popover and menu": 44 px items on touch screens.
-it.fails('items and radio items are 44 px tall on a coarse pointer', async () => {
+it('items and radio items are 44 px tall on a coarse pointer', async () => {
   await renderLanguageMenu()
 
   for (const item of [

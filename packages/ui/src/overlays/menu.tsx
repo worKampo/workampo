@@ -7,6 +7,7 @@ import {
   type RefObject,
   useContext,
   useEffect,
+  useId,
   useRef,
   useState,
 } from 'react'
@@ -113,6 +114,12 @@ export function MenuHeader({ className, ...props }: ComponentProps<typeof Dropdo
   )
 }
 
+const itemClassName = cx(
+  'flex h-9 cursor-default items-center gap-2 rounded-lg px-2.5 text-body text-text-1 outline-none select-none pointer-coarse:h-11',
+  'data-highlighted:bg-surface-hover data-highlighted:text-text',
+  'data-disabled:cursor-not-allowed data-disabled:text-text-3',
+)
+
 // A busy item is disabled so a second select cannot run its action again; the menu stays open.
 export function MenuItem({
   className,
@@ -124,14 +131,61 @@ export function MenuItem({
     <DropdownMenu.Item
       disabled={disabled || busy}
       aria-busy={busy || undefined}
-      className={cx(
-        'flex h-9 cursor-default items-center gap-2 rounded-lg px-2.5 text-body text-text-1 outline-none select-none',
-        'data-highlighted:bg-surface-hover data-highlighted:text-text',
-        'data-disabled:cursor-not-allowed data-disabled:text-text-3',
-        className,
-      )}
+      className={cx(itemClassName, className)}
       {...props}
     />
+  )
+}
+
+export function MenuRadioGroup({
+  label,
+  ...props
+}: ComponentProps<typeof DropdownMenu.RadioGroup> & { label: ReactNode }) {
+  const labelId = useId()
+
+  return (
+    <>
+      <DropdownMenu.Label id={labelId} className="px-2.5 py-1.5 text-xs font-medium text-text-2">
+        {label}
+      </DropdownMenu.Label>
+      <DropdownMenu.RadioGroup aria-labelledby={labelId} {...props} />
+    </>
+  )
+}
+
+export function MenuRadioItem({
+  className,
+  busy = false,
+  disabled,
+  children,
+  ...props
+}: ComponentProps<typeof DropdownMenu.RadioItem> & { busy?: boolean }) {
+  return (
+    <DropdownMenu.RadioItem
+      disabled={disabled || busy}
+      aria-busy={busy || undefined}
+      className={cx(itemClassName, className)}
+      {...props}
+    >
+      {/* The empty box keeps the unchecked labels aligned with the checked one. */}
+      <span aria-hidden="true" className="size-4 shrink-0">
+        <DropdownMenu.ItemIndicator>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            className="size-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="m3.5 8.5 3 3 6-7" />
+          </svg>
+        </DropdownMenu.ItemIndicator>
+      </span>
+      {children}
+    </DropdownMenu.RadioItem>
   )
 }
 

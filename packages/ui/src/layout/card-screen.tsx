@@ -7,9 +7,12 @@ import { Card } from '../content/card'
 export function CardScreen({
   title,
   focusTitle = false,
+  header,
   children,
 }: {
   title: ReactNode
+  // Page-level controls to the right of the logo, such as the language switch.
+  header?: ReactNode
   // Moves the focus to the h1 on mount, for screens reached without a task to start (system pages).
   focusTitle?: boolean
   children: ReactNode
@@ -22,8 +25,9 @@ export function CardScreen({
 
   return (
     <div className="min-h-screen bg-chrome px-4 py-6 sm:py-16">
-      <header className="mx-auto mb-6 max-w-sm">
+      <header className="mx-auto mb-6 flex max-w-sm flex-wrap items-center justify-between gap-3">
         <Logo />
+        {header}
       </header>
       <main className="mx-auto max-w-sm">
         <Card className="flex flex-col gap-5">
