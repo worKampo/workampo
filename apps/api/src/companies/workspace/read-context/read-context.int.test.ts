@@ -14,7 +14,13 @@ async function newSession() {
   return { token, userId: id }
 }
 
-async function createCompany(token: string, name = 'Northwind Logistics') {
+async function createCompany(
+  token: string,
+  {
+    name = 'Northwind Logistics',
+    defaultLanguage = 'es',
+  }: { name?: string; defaultLanguage?: 'en' | 'es' } = {},
+) {
   const slug = `northwind-${crypto.randomUUID().slice(0, 8)}`
   const response = await exports.default.fetch(`${ORIGIN}/api/companies`, {
     method: 'POST',
@@ -23,7 +29,7 @@ async function createCompany(token: string, name = 'Northwind Logistics') {
       Cookie: `__Host-session=${token}`,
       'Idempotency-Key': crypto.randomUUID(),
     },
-    body: JSON.stringify({ name, slug, defaultLanguage: 'es', userName: 'Ana' }),
+    body: JSON.stringify({ name, slug, defaultLanguage, userName: 'Ana' }),
   })
   expect(response.status).toBe(201)
 
@@ -83,7 +89,7 @@ describe('GET /api/t/:slug/', () => {
   it('@id:companies-90-1 gives a long unicode name back exactly', async () => {
     const { token } = await newSession()
     const name = 'Cooperativa Agrícola Ñandú <b>Ελλάδα</b> 日本 — Sociedad Limitada Unipersonal'
-    const company = await createCompany(token, name)
+    const company = await createCompany(token, { name })
 
     expect(await (await context(token, company.slug)).json()).toMatchObject({ name })
   })
@@ -141,5 +147,20 @@ describe('GET /api/t/:slug/', () => {
 
     expect(foreign.status).toBe(404)
     expect(await foreign.text()).toBe(await missing.text())
+  })
+
+  // Both on the one local shard, with different defaults: a read by anything but the tenant shows.
+  it.fails('@id:access-94-4 R8 gives each member the default language of their own company', async () => {
+    const ana = await newSession()
+    const anaCompany = await createCompany(ana.token, { defaultLanguage: 'es' })
+    const bea = await newSession()
+    const beaCompany = await createCompany(bea.token, { name: 'Sol Bakery', defaultLanguage: 'en' })
+
+    expect(await (await context(ana.token, anaCompany.slug)).json()).toMatchObject({
+      defaultLanguage: 'es',
+    })
+    expect(await (await context(bea.token, beaCompany.slug)).json()).toMatchObject({
+      defaultLanguage: 'en',
+    })
   })
 })

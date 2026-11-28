@@ -28,3 +28,18 @@ it('@id:access-96-2 a new sign-in drops the company data of the previous session
   expect(queryClient.getQueryData(companyKey)).toBeUndefined()
   expect(queryClient.getQueryData(ME_QUERY_KEY)).toEqual(user)
 })
+
+// POST /api/sessions answers only id and email: the saved language comes from /api/me.
+it.fails('@id:access-94-3 after a code sign-in me holds the language saved in the account', async () => {
+  const me = { id: 'u1', email: 'ana@example.com', name: 'Ana', language: 'en' }
+  const { wrapper, queryClient } = hookWrapper(({ method, url }) =>
+    method === 'GET' && new URL(url).pathname === '/api/me'
+      ? Response.json(me)
+      : Response.json({ user: { id: me.id, email: me.email } }, { status: 201 }),
+  )
+  const { result } = renderHook(() => useVerifyCode(), { wrapper })
+
+  await act(() => result.current.mutateAsync({ email: me.email, code: '424242' }))
+
+  expect(queryClient.getQueryData(ME_QUERY_KEY)).toEqual(me)
+})
