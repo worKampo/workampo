@@ -32,6 +32,8 @@ it('@id:access-94-3 useUpdateMe sends the language to PATCH /api/me and caches t
 it('@id:access-94-2 saveMyLanguage, for the router guards, saves and caches the same way', async () => {
   const { client, sent } = fakeApi(answerWithLanguage)
   const queryClient = new QueryClient()
+  // The guards save after reading me, so it is always cached.
+  queryClient.setQueryData(ME_QUERY_KEY, ANA)
 
   await saveMyLanguage({ client, queryClient }, 'es')
 
@@ -52,6 +54,20 @@ it('@id:access-94-3 a late answer after the session changed does not bring the p
   const { result } = renderHook(() => useUpdateMe(), { wrapper })
 
   await act(() => result.current.mutateAsync({ language: 'en' }))
+
+  expect(queryClient.getQueryData(ME_QUERY_KEY)).toEqual(BEA)
+})
+
+it('@id:access-94-2 saveMyLanguage does not bring the previous account back after the session changed', async () => {
+  const BEA = { id: 'u2', email: 'bea@example.com', name: 'Bea', language: null }
+  const queryClient = new QueryClient()
+  queryClient.setQueryData(ME_QUERY_KEY, ANA)
+  const { client } = fakeApi((sent) => {
+    queryClient.setQueryData(ME_QUERY_KEY, BEA)
+    return answerWithLanguage(sent)
+  })
+
+  await saveMyLanguage({ client, queryClient }, 'es')
 
   expect(queryClient.getQueryData(ME_QUERY_KEY)).toEqual(BEA)
 })

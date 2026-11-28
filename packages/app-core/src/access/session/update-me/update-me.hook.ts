@@ -13,10 +13,7 @@ export function useUpdateMe() {
 
   return useMutation({
     mutationFn: (input: { language: Language }) => updateMe(client, input),
-    onSuccess: (me) => {
-      const cached = queryClient.getQueryData<Awaited<ReturnType<typeof getMe>>>(ME_QUERY_KEY)
-      if (cached?.id === me.id) queryClient.setQueryData(ME_QUERY_KEY, me)
-    },
+    onSuccess: (me) => keepIfSameAccount(queryClient, me),
   })
 }
 
@@ -25,5 +22,10 @@ export async function saveMyLanguage(
   { client, queryClient }: { client: ApiClient; queryClient: QueryClient },
   language: Language,
 ) {
-  queryClient.setQueryData(ME_QUERY_KEY, await updateMe(client, { language }))
+  keepIfSameAccount(queryClient, await updateMe(client, { language }))
+}
+
+function keepIfSameAccount(queryClient: QueryClient, me: Awaited<ReturnType<typeof updateMe>>) {
+  const cached = queryClient.getQueryData<Awaited<ReturnType<typeof getMe>>>(ME_QUERY_KEY)
+  if (cached?.id === me.id) queryClient.setQueryData(ME_QUERY_KEY, me)
 }

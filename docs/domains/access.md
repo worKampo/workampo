@@ -155,7 +155,7 @@ Rule: La sesión es nueva en cada entrada, dura 30 días y se revoca al salir
     Then vuelvo a /login
 
 @issue(#96)
-Rule: Las pantallas de entrada son nuestras, sin contraseña y en el idioma del navegador
+Rule: Las pantallas de entrada son nuestras, sin contraseña y en el idioma elegido o, si no hay, en el del navegador
 
   @id:access-96-16
   Example: /login y la pantalla de código no cargan nada de otro origen ni piden contraseña
@@ -210,6 +210,7 @@ Rule: Elijo el idioma de la interfaz y la app lo recuerda
   @id:access-94-5
   Example: Con un idioma del navegador que no tenemos /login está en inglés
     Given mi cuenta no tiene idioma elegido y no estoy en una empresa
+    And no he elegido idioma en /login
     And mi navegador pide francés
     When abro /login
     Then la página está en inglés
