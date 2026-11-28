@@ -547,6 +547,7 @@ const ISSUE_15 = {
   state: 'OPEN',
 }
 const BRANCH_15 = 'feature/15-invitar-por-email-a-los-miembros'
+const MASTER_SHA = 'f00dfeed00000000000000000000000000000000'
 const refinementComment = (date) => ({
   id: 901,
   user: { login: 'workampo-agents[bot]', type: 'Bot' },
@@ -586,6 +587,8 @@ function startIo(overrides = {}, options = {}) {
       'gh issue develop': '',
       'git ls-remote': '',
       'git fetch': '',
+      'git rev-parse origin/master': `${MASTER_SHA}
+`,
       'git switch': '',
       'git cat-file': new Error('missing'),
       'git add': '',
@@ -629,7 +632,7 @@ test('start branches from master without linking it to the issue, writes and com
   start({ numbers: [15] }, CONFIG, io)
   assert.deepEqual(writeCalls(io), [
     'git fetch https://github.com/worKampo/workampo.git refs/heads/master:refs/remotes/origin/master',
-    `git switch --no-track -c ${BRANCH_15} origin/master`,
+    `git switch --no-track -c ${BRANCH_15} ${MASTER_SHA}`,
     'git add -- .work/PROGRESS.md',
     'git commit -m chore: start ticket 15\n\nRefs: #15\nPRD: #12',
     'gh project item-add 1 --owner worKampo --format json --url https://github.com/worKampo/workampo/issues/15',
@@ -684,7 +687,7 @@ test('start: S goes to Build, bugs to bugfix/, the parent comes from the sub-iss
   const writes = writeCalls(io)
   assert.deepEqual(writes.slice(0, 2), [
     'git fetch origin refs/heads/master:refs/remotes/origin/master',
-    'git switch --no-track -c bugfix/15-invitar-por-email-a-los-miembros origin/master',
+    `git switch --no-track -c bugfix/15-invitar-por-email-a-los-miembros ${MASTER_SHA}`,
   ])
 
   // The person's re-run also reuses a branch pushed from elsewhere since the last fetch.
@@ -749,7 +752,7 @@ test('start --dry-run prints every action, writes nothing and never prints the t
   assert.deepEqual(writeCalls(io), [])
   assert.deepEqual(io.writes, {})
   const out = io.output.join('\n')
-  assert.match(out, /Would run: git switch --no-track -c feature\/15-.* origin\/master\n/)
+  assert.match(out, new RegExp(`Would run: git switch --no-track -c feature/15-.* ${MASTER_SHA}\n`))
   assert.ok(!out.includes('gh issue develop'))
   assert.match(out, /Would run: git fetch https:\/\/github\.com\/worKampo\/workampo\.git /)
   assert.match(out, /Would write \.work\/PROGRESS\.md:\n# Progress/)
@@ -849,6 +852,22 @@ test('start stops on a later master commit to a named path, read from the real g
     ':(glob)**/work.test.mjs',
   ])
   assert.deepEqual(startedWrites(io), [])
+})
+
+test('start branches from the exact master commit the refinement check saw, fetching once', async () => {
+  const io = startIo({
+    'gh issue view 15': { ...ISSUE_15, body: 'Changes `scripts/work/work.mjs`.' },
+  })
+  await start({ numbers: [15] }, CONFIG, io)
+  const lines = io.calls.map((call) => call.join(' '))
+  const fetches = lines.filter((c) => c.startsWith('git fetch'))
+  assert.deepEqual(fetches, ['git fetch origin refs/heads/master:refs/remotes/origin/master'])
+  const fetchAt = lines.indexOf(fetches[0])
+  const revParseAt = lines.indexOf('git rev-parse origin/master')
+  const logAt = lines.findIndex((c) => c.startsWith('git log'))
+  assert.ok(fetchAt < revParseAt && revParseAt < logAt, lines.join('\n'))
+  assert.ok(lines[logAt].includes(` ${MASTER_SHA} -- `), lines[logAt])
+  assert.ok(lines.includes(`git switch --no-track -c ${BRANCH_15} ${MASTER_SHA}`))
 })
 
 test('start stops without a "Refinement" comment and says so', async () => {

@@ -852,16 +852,20 @@ function fetchRef({ ref, config, io, act }) {
   return token ? gitWithToken(fetchArgs, token, act) : act('git', fetchArgs)
 }
 
-// One `git log` record per commit: a "commit <sha> <date>" line, then the files it touches.
-function masterCommitsSince({ since, paths, config, io, act }) {
-  if (!paths.length) return []
+// The exact commit, so the refinement check and the new branch see the same master.
+function fetchMaster({ config, io, act }) {
   fetchRef({ ref: 'refs/heads/master', config, io, act })
+  return io.run('git', ['rev-parse', 'origin/master']).trim()
+}
+
+// One `git log` record per commit: a "commit <sha> <date>" line, then the files it touches.
+function masterCommitsSince({ since, paths, base, io }) {
   const log = io.run('git', [
     'log',
     `--since=${since.toISOString()}`,
     '--name-only',
     '--format=commit %H %cI',
-    'origin/master',
+    base,
     '--',
     ...paths.map(pathspec),
   ])
@@ -874,19 +878,16 @@ function masterCommitsSince({ since, paths, config, io, act }) {
   return commits
 }
 
+// Returns the master commit it checked, or null when it fetched nothing.
 function checkRefinement({ issue, args, config, io }) {
   const act = actor(args, io)
   const comments = readComments(io, config.github.repository, issue.number)
   const authors = trustedAuthors(config)
   const found = findRefinement(comments, authors)
-  const laterCommits = found
-    ? masterCommitsSince({
-        since: refinementDate(found),
-        paths: namedPaths(issue.body),
-        config,
-        io,
-        act,
-      })
+  const paths = found ? namedPaths(issue.body) : []
+  const base = paths.length ? fetchMaster({ config, io, act }) : null
+  const laterCommits = base
+    ? masterCommitsSince({ since: refinementDate(found), paths, base, io })
     : []
   const result = refinementAge({
     comments,
@@ -905,7 +906,7 @@ function checkRefinement({ issue, args, config, io }) {
         `Review:\n${list(result.check)}\nIf something changed, update the ticket and confirm with the person; ${goOn}.`,
     )
   }
-  if (!args.refinedOk) return
+  if (!args.refinedOk) return base
   const today = io.now().toISOString().slice(0, 10)
   const body = result.comment.body.replace(
     /^## Refinement(?: \(\d{4}-\d{2}-\d{2}\))?/,
@@ -923,6 +924,7 @@ function checkRefinement({ issue, args, config, io }) {
     ],
     { input: body },
   )
+  return base
 }
 
 export function start(args, config, io) {
@@ -953,10 +955,10 @@ export function start(args, config, io) {
         act('git', ['switch', branch])
       } else {
         // Only a new branch: re-running start on a started ticket resumes it.
-        checkRefinement({ issue, args, config, io })
-        fetchRef({ ref: 'refs/heads/master', config, io, act })
+        const base =
+          checkRefinement({ issue, args, config, io }) ?? fetchMaster({ config, io, act })
         // --no-track: the ticket branch must never pull from master; the person's push sets its upstream.
-        act('git', ['switch', '--no-track', '-c', branch, 'origin/master'])
+        act('git', ['switch', '--no-track', '-c', branch, base])
       }
     }
   }
