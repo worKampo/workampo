@@ -2,9 +2,9 @@
 
 Ticket #194 tamano-del-logo-de-la-cabecera-en-las · Branch: feature/194-tamano-del-logo-de-la-cabecera-en-las
 Step: Build › Verify done
-Done in this step: logo at 40 px (bcec86c); Work log
+Done in this step: the person checked it locally (2026-11-28)
 In progress: —
-Next: the person's local check, then pnpm work pr
-Waiting for human: local check
+Next: review round 1 of the PR
+Waiting for human: —
 Open questions: —
 Updated: 2026-11-28 18:00
