@@ -10,6 +10,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
+import { connect } from 'node:net'
 import { homedir } from 'node:os'
 import { dirname, join, sep } from 'node:path'
 import { createInterface } from 'node:readline/promises'
@@ -1181,6 +1182,18 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         (response) => response.ok,
         () => false,
       ),
+    // localhost with Node's autoSelectFamily tries both IPv4 and IPv6 listeners.
+    isListening: (port) =>
+      new Promise((done) => {
+        const socket = connect({ port, host: 'localhost', timeout: 1000 })
+        const finish = (isOpen) => {
+          socket.destroy()
+          done(isOpen)
+        }
+        socket.once('connect', () => finish(true))
+        socket.once('error', () => finish(false))
+        socket.once('timeout', () => finish(false))
+      }),
     sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
     spawnDetached: (command, commandArgs, { cwd, log, env }) => {
       mkdirSync(dirname(log), { recursive: true })

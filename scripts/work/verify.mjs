@@ -4,13 +4,15 @@ import { fileURLToPath } from 'node:url'
 import { LOCAL_DATABASES } from '../db/seed.mjs'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
-const VERIFY_URL = 'http://127.0.0.1:8787'
+const VERIFY_PORT = 8787
+const VERIFY_URL = `http://127.0.0.1:${VERIFY_PORT}`
 const VERIFY_PERSIST = '.wrangler/verify'
 const VERIFY_LOG = '.wrangler/verify.log'
 const VITE_LOG = '.wrangler/verify-web.log'
 // shortcut: Vite's default port, fixed with --strictPort, so --live refuses when it is taken; make
 // it configurable if two checks or another dev server ever need it at once.
-const VITE_URL = 'http://localhost:5173'
+const VITE_PORT = 5173
+const VITE_URL = `http://localhost:${VITE_PORT}`
 const NEEDS_FULL_RUN = /^(pnpm-lock\.yaml|packages\/db\/migrations\/.*)$/
 const SEEDED_MARKER = '.seeded'
 const TICKET_MARKER = '.ticket'
@@ -111,11 +113,13 @@ export async function verify(args, config, io) {
     throw new Error(
       `No complete database from a previous run to keep: run pnpm work verify ${number} --fresh-data.`,
     )
-  if (!args.dryRun && (await io.isServing(health)))
-    throw new Error(`Something already answers on ${VERIFY_URL}: stop it before verifying again.`)
-  if (!args.dryRun && args.live && (await io.isServing(VITE_URL)))
+  // Any listener, not only one answering 2xx: the checkout and --fresh-data would run before the
+  // port clash shows up.
+  if (!args.dryRun && (await io.isListening(VERIFY_PORT)))
+    throw new Error(`Something already listens on ${VERIFY_URL}: stop it before verifying again.`)
+  if (!args.dryRun && args.live && (await io.isListening(VITE_PORT)))
     throw new Error(
-      `Something already answers on ${VITE_URL}: --live needs Vite on port 5173, stop it first.`,
+      `Something already listens on ${VITE_URL}: --live needs Vite on port ${VITE_PORT}, stop it first.`,
     )
 
   checkOut({ ref: fetchBranch(branch, io, work), dir, act, io })
@@ -173,7 +177,7 @@ export async function verify(args, config, io) {
   }
   if (!args.dryRun) io.writeFile(join(persist, TICKET_MARKER), JSON.stringify({ number, branch }))
 
-  const dev = [wrangler, 'dev', '--local', '--ip', '127.0.0.1', '--port', '8787']
+  const dev = [wrangler, 'dev', '--local', '--ip', '127.0.0.1', '--port', String(VERIFY_PORT)]
   dev.push('--persist-to', persist)
   // Started through `pnpm work`, npm_execpath is pnpm's own script: Node cannot spawn pnpm.cmd without a shell.
   const [pnpm, ...pnpmArgs] = io.env.npm_execpath ? ['node', io.env.npm_execpath] : ['pnpm']

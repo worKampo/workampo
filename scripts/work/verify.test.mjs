@@ -46,11 +46,13 @@ const commentsOf = (items) => (args) =>
  * applied: migration names in the kept database, answered to `wrangler d1 execute`.
  * changed: files that differ between the folder and the pushed branch (--pull).
  * serving: answers of isServing in order, then `after`.
+ * listening: ports isListening reports as taken.
  * running: the ticket marker of the last full run, or null when there is none.
  */
 function verifyIo({
-  serving = [false, false, true],
+  serving = [false, true],
   after = false,
+  listening = [],
   folder = false,
   database = 'none',
   running = { number: 9, branch: BRANCH },
@@ -132,6 +134,7 @@ function verifyIo({
       }),
     remove: (path) => io.removed.push(slashes(path)),
     isServing: async () => (answers.length > 0 ? answers.shift() : after),
+    isListening: async (port) => listening.includes(port),
     sleep: async () => {},
     spawnDetached: (command, args, options) => {
       io.spawned.push([command, ...args, options.cwd].map(slashes))
@@ -309,7 +312,7 @@ test('verify --keep-data: a migration that fails on the kept data says to use --
 })
 
 test('verify --live also starts the web dev server in the background, with its log and stop hint', async () => {
-  const io = verifyIo({ serving: [false, false], after: true })
+  const io = verifyIo({ serving: [], after: true })
   await verify({ numbers: [9], freshData: true, live: true }, CONFIG, io)
   const spawned = io.spawned.map((s) => s.join(' '))
   assert.equal(spawned.length, 2, spawned.join('\n'))
@@ -405,20 +408,23 @@ test('verify: refuses without a branch or with the port taken', async () => {
     /no branch yet: pnpm work start 9/,
   )
 
-  const busy = verifyIo({ serving: [true] })
-  await assert.rejects(
-    verify({ numbers: [9], freshData: true }, CONFIG, busy),
-    /already answers on http:\/\/127\.0\.0\.1:8787/,
-  )
-  assert.deepEqual(busy.spawned, [])
-
-  const viteBusy = verifyIo({ serving: [false, true] })
-  await assert.rejects(
-    verify({ numbers: [9], freshData: true, live: true }, CONFIG, viteBusy),
-    /already answers on http:\/\/localhost:5173: --live needs Vite on port 5173/,
-  )
-  assert.deepEqual(viteBusy.spawned, [])
-  assert.deepEqual(viteBusy.removed, [])
+  // Listeners that do not answer HTTP 2xx count too: the check stops before any git, pnpm or delete.
+  for (const [flags, port, message] of [
+    [{}, 8787, /already listens on http:\/\/127\.0\.0\.1:8787/],
+    [
+      { live: true },
+      5173,
+      /already listens on http:\/\/localhost:5173: --live needs Vite on port 5173/,
+    ],
+  ]) {
+    const busy = verifyIo({ folder: true, database: 'seeded', listening: [port] })
+    await assert.rejects(verify({ numbers: [9], freshData: true, ...flags }, CONFIG, busy), message)
+    assert.ok(
+      !joined(busy).some((c) => /^(git (worktree|-C|fetch)|pnpm|node)/.test(c)),
+      joined(busy).join('\n'),
+    )
+    assert.deepEqual([busy.spawned, busy.removed], [[], []])
+  }
 })
 
 test('verify --dry-run only prints', async () => {
@@ -433,7 +439,7 @@ test('verify --dry-run only prints', async () => {
 })
 
 test('verify: stops wrangler dev when it does not answer in time', async () => {
-  const io = verifyIo({ serving: [false] })
+  const io = verifyIo({ serving: [] })
   const run = io.run
   const stops = []
   io.run = (command, args, options) => {
@@ -447,7 +453,7 @@ test('verify: stops wrangler dev when it does not answer in time', async () => {
   )
   assert.deepEqual(stops, ['4242'])
 
-  const stuck = verifyIo({ serving: [false] })
+  const stuck = verifyIo({ serving: [] })
   await assert.rejects(verify({ numbers: [9], freshData: true }, CONFIG, stuck), (error) => {
     assert.doesNotMatch(error.message, /was stopped/)
     assert.match(error.message, /could not be stopped: stop process 4242 with kill 4242/)
@@ -457,7 +463,7 @@ test('verify: stops wrangler dev when it does not answer in time', async () => {
 
 test('verify: the branch install, migrations, seed and servers run without credentials', async () => {
   for (const flags of [{ freshData: true }, { keepData: true }, { freshData: true, live: true }]) {
-    const io = verifyIo({ folder: true, database: 'seeded', serving: [false, false], after: true })
+    const io = verifyIo({ folder: true, database: 'seeded', serving: [], after: true })
     Object.assign(io.env, {
       GH_TOKEN: 'g',
       BOARD_TOKEN: 'b',
