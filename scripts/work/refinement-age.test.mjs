@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { refinementAge } from './refinement-age.mjs'
+import { namedPaths, pathspec, refinementAge } from './refinement-age.mjs'
 import { trustedAuthors } from './work.mjs'
 
 const AUTHORS = trustedAuthors({
@@ -95,4 +95,36 @@ test('the date is the last edit of the comment, else its creation', async () => 
 
   const neverEdited = refinement('2026-10-01T09:00:00Z', null)
   assert.equal((await age([neverEdited])).ok, false)
+})
+
+test('only repo-relative tokens are paths: no URLs, absolute or parent paths, globs or placeholders', () => {
+  const body = [
+    '`../workampo-verify`',
+    '`/api`',
+    '`/assets`',
+    '`http://localhost:8787`',
+    '`.github/**`',
+    '`apps/<app>/x.ts`',
+    '`{a,b}.md`',
+    '`scripts/work/work.mjs`',
+    '`docs/adr/`',
+    '`work.test.mjs`',
+  ].join(' ')
+  assert.deepEqual(namedPaths(body), ['scripts/work/work.mjs', 'docs/adr/', 'work.test.mjs'])
+  assert.deepEqual(namedPaths(body).map(pathspec), [
+    'scripts/work/work.mjs',
+    'docs/adr/',
+    ':(glob)**/work.test.mjs',
+  ])
+})
+
+test('a bare file name matches that name in any folder, and only that name', async () => {
+  const comment = refinement('2026-11-10T09:00:00Z')
+  const body = 'Tests in `work.test.mjs`.'
+  const at = (file) => [{ sha: 'abc1234def', date: '2026-11-12T08:00:00Z', files: [file] }]
+  const deep = await age([comment], at('scripts/work/work.test.mjs'), body)
+  assert.equal(deep.ok, false)
+  assert.match(deep.reasons.join('\n'), /scripts\/work\/work\.test\.mjs/)
+  assert.equal((await age([comment], at('scripts/work/verify.test.mjs'), body)).ok, true)
+  assert.equal((await age([comment], at('scripts/work/my-work.test.mjs'), body)).ok, true)
 })

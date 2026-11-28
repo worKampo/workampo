@@ -22,14 +22,28 @@ export function refinementDate(comment) {
   return new Date(comment.updated_at ?? comment.created_at)
 }
 
-// Backticked tokens with a slash or a file extension; a folder covers the files under it.
+// Backticked repo-relative tokens with a slash or a file extension; a folder covers the files under
+// it, a bare file name (no slash) matches that name in any folder. URLs, absolute or parent paths,
+// globs and placeholders are not repo paths: git log rejects some of them.
+const NOT_A_REPO_PATH = /^(\/|\.\.\/)|:\/\/|[*<>{}]/
 export function namedPaths(body) {
   const tokens = [...(body ?? '').matchAll(/`([^`\s]+)`/g)].map((m) => m[1])
-  return [...new Set(tokens.filter((t) => t.includes('/') || /\.[A-Za-z0-9]+$/.test(t)))]
+  return [
+    ...new Set(
+      tokens.filter(
+        (t) => !NOT_A_REPO_PATH.test(t) && (t.includes('/') || /\.[A-Za-z0-9]+$/.test(t)),
+      ),
+    ),
+  ]
 }
 
+// The git pathspec of a named path: a bare file name matches in any folder.
+export const pathspec = (path) => (path.includes('/') ? path : `:(glob)**/${path}`)
+
 const covers = (path, file) =>
-  file === path || file.startsWith(path.endsWith('/') ? path : `${path}/`)
+  path.includes('/')
+    ? file === path || file.startsWith(path.endsWith('/') ? path : `${path}/`)
+    : file.split('/').at(-1) === path
 
 export function refinementAge({ comments, trustedAuthors, body, now, laterCommits }) {
   const comment = findRefinement(comments, trustedAuthors)

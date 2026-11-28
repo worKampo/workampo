@@ -794,6 +794,63 @@ test('start stops on an old refinement before creating the branch or moving the 
   assert.deepEqual(io.writes, {})
 })
 
+test('start on a ticket whose branch exists resumes it without the refinement check', async () => {
+  const readsComments = (io) =>
+    io.calls.some((call) => call.join(' ').includes('issues/15/comments'))
+  const local = startIo({
+    ...withComments([OLD_REFINEMENT]),
+    'git for-each-ref': `${BRANCH_15}\n`,
+    [`git show ${BRANCH_15}:.work/PROGRESS.md`]: PROGRESS,
+    [`git cat-file -e ${BRANCH_15}:.work/PROGRESS.md`]: '',
+  })
+  await start({ numbers: [15] }, CONFIG, local)
+  assert.ok(!readsComments(local))
+  assert.ok(startedWrites(local).includes(`git switch ${BRANCH_15}`))
+
+  const remote = startIo({
+    ...withComments([OLD_REFINEMENT]),
+    'git ls-remote': `abc\trefs/heads/${BRANCH_15}\n`,
+  })
+  await start({ numbers: [15] }, CONFIG, remote)
+  assert.ok(!readsComments(remote))
+  assert.ok(startedWrites(remote).includes(`git switch ${BRANCH_15}`))
+})
+
+test('start stops on a later master commit to a named path, read from the real git log format', async () => {
+  const log = [
+    'commit 1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 2026-11-12T08:00:00+01:00',
+    '',
+    'apps/web/src/x.ts',
+    '',
+    'commit 2222222bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 2026-11-11T08:00:00+01:00',
+    '',
+    'scripts/work/work.test.mjs',
+    'README.md',
+    '',
+  ].join('\n')
+  const io = startIo({
+    'gh issue view 15': {
+      ...ISSUE_15,
+      body: 'Changes `scripts/work/work.mjs`, tests in `work.test.mjs`, served at `/api`.',
+    },
+    'git log': log,
+  })
+  await assert.rejects(
+    async () => start({ numbers: [15] }, CONFIG, io),
+    (error) => {
+      assert.match(error.message, /master commit 2222222 touches scripts\/work\/work\.test\.mjs\./)
+      assert.doesNotMatch(error.message, /1111111|README/)
+      return true
+    },
+  )
+  const gitLog = io.calls.find((call) => call[1] === 'log')
+  assert.deepEqual(gitLog.slice(gitLog.indexOf('--') + 1), [
+    'scripts/work/work.mjs',
+    ':(glob)**/work.test.mjs',
+  ])
+  assert.deepEqual(startedWrites(io), [])
+})
+
 test('start stops without a "Refinement" comment and says so', async () => {
   const stranger = { ...RECENT_REFINEMENT, user: { login: 'someone', type: 'User' } }
   const io = startIo(withComments([stranger]))

@@ -46,12 +46,14 @@ const commentsOf = (items) => (args) =>
  * applied: migration names in the kept database, answered to `wrangler d1 execute`.
  * changed: files that differ between the folder and the pushed branch (--pull).
  * serving: answers of isServing in order, then `after`.
+ * running: the ticket marker of the last full run, or null when there is none.
  */
 function verifyIo({
   serving = [false, false, true],
   after = false,
   folder = false,
   database = 'none',
+  running = { number: 9, branch: BRANCH },
   applied = { global: GLOBAL, shard: SHARD },
   changed = '',
   comments = {},
@@ -114,6 +116,8 @@ function verifyIo({
       return folder
     },
     readFile: (path) => {
+      if (running && slashes(path).endsWith('.wrangler/verify/.ticket'))
+        return JSON.stringify(running)
       throw Object.assign(new Error(`ENOENT: ${path}`), { code: 'ENOENT' })
     },
     writeFile: (path, text) => {
@@ -254,24 +258,17 @@ test('verify --keep-data: keeps the database, applies only missing migrations an
   assert.match(io.output.join('\n'), /only new migrations are applied, no seed/)
 })
 
-test('verify --keep-data with no complete database from a previous run starts a fresh one', async () => {
-  const unseeded = verifyIo({
-    folder: true,
-    database: 'unseeded',
-    applied: { global: [], shard: [] },
-  })
-  await verify({ numbers: [9], keepData: true }, CONFIG, unseeded)
-  assert.equal(unseeded.removed.length, 1)
-  assert.ok(joined(unseeded).some((c) => c.includes('scripts/db/seed.mjs')))
-  assert.ok(Object.keys(unseeded.writes).some((path) => path.endsWith('.wrangler/verify/.seeded')))
-
-  const none = verifyIo({ folder: true, database: 'none', applied: { global: [], shard: [] } })
-  await verify({ numbers: [9], keepData: true }, CONFIG, none)
-  assert.ok(joined(none).some((c) => c.includes('scripts/db/seed.mjs')))
-  assert.match(
-    none.output.join('\n'),
-    /No complete database from a previous run: starting a fresh one/,
-  )
+test('verify --keep-data with no complete database from a previous run refuses and says to use --fresh-data', async () => {
+  for (const database of ['unseeded', 'none']) {
+    const io = verifyIo({ folder: true, database, applied: { global: [], shard: [] } })
+    await assert.rejects(verify({ numbers: [9], keepData: true }, CONFIG, io), (error) => {
+      assert.match(error.message, /No complete database/)
+      assert.match(error.message, /pnpm work verify 9 --fresh-data/)
+      return true
+    })
+    const beyondBranchLookup = joined(io).filter((c) => !/^git (for-each-ref|show) /.test(c))
+    assert.deepEqual([beyondBranchLookup, io.removed, io.spawned, io.writes], [[], [], [], {}])
+  }
 })
 
 test('verify --keep-data refuses a kept database with migrations the branch does not have', async () => {
@@ -351,6 +348,31 @@ test('verify --pull updates the folder only: no install, build, migration, seed 
   )
   assert.deepEqual([io.removed, io.spawned, io.writes], [[], [], {}])
   assert.doesNotMatch(said(io), /pnpm work verify 9 --(fresh|keep)-data/)
+})
+
+test('verify --pull refuses when the running check is another ticket or unknown', async () => {
+  for (const running of [
+    { number: 12, branch: 'feature/12-invite-by-email' },
+    { number: 9, branch: 'feature/9-old-name' },
+    null,
+  ]) {
+    const io = verifyIo({ folder: true, database: 'seeded', serving: [true], after: true, running })
+    await assert.rejects(verify({ numbers: [9], pull: true }, CONFIG, io), (error) => {
+      assert.match(error.message, running ? new RegExp(`#${running.number} on`) : /unknown/)
+      assert.match(error.message, /pnpm work verify 9 --fresh-data or --keep-data/)
+      return true
+    })
+    assert.ok(!joined(io).some((c) => / checkout | clean /.test(c)))
+  }
+})
+
+test('a full verify run records its ticket and branch for --pull', async () => {
+  const io = verifyIo({ folder: true, database: 'seeded' })
+  await verify({ numbers: [9], keepData: true }, CONFIG, io)
+  const marker = Object.entries(io.writes).find(([path]) =>
+    path.endsWith('apps/api/.wrangler/verify/.ticket'),
+  )
+  assert.deepEqual(JSON.parse(marker[1]), { number: 9, branch: BRANCH })
 })
 
 test('verify --pull warns to run verify again when the lockfile or the migrations changed', async () => {

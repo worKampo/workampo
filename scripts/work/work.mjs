@@ -15,7 +15,13 @@ import { dirname, join, sep } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parse } from 'yaml'
-import { findRefinement, namedPaths, refinementAge, refinementDate } from './refinement-age.mjs'
+import {
+  findRefinement,
+  namedPaths,
+  pathspec,
+  refinementAge,
+  refinementDate,
+} from './refinement-age.mjs'
 import { checkReviewArgs, REVIEW_HELP, review } from './review.mjs'
 import { checkVerifyArgs, VERIFY_HELP, verify } from './verify.mjs'
 
@@ -857,7 +863,7 @@ function masterCommitsSince({ since, paths, config, io, act }) {
     '--format=commit %H %cI',
     'origin/master',
     '--',
-    ...paths,
+    ...paths.map(pathspec),
   ])
   const commits = []
   for (const line of log.split(/\r?\n/)) {
@@ -930,7 +936,6 @@ export function start(args, config, io) {
     throw new Error(
       `#${number} has no size: label: the person confirms size:S, size:M or size:L first (ADR-0052).`,
     )
-  checkRefinement({ issue, args, config, io })
   const parent = parentOf(issue, config, io)
   const existing = readBranches(io).get(number)?.branch
   const branch = existing ?? branchName(issue)
@@ -947,6 +952,8 @@ export function start(args, config, io) {
         fetchRef({ ref, config, io, act })
         act('git', ['switch', branch])
       } else {
+        // Only a new branch: re-running start on a started ticket resumes it.
+        checkRefinement({ issue, args, config, io })
         fetchRef({ ref: 'refs/heads/master', config, io, act })
         // --no-track: the ticket branch must never pull from master; the person's push sets its upstream.
         act('git', ['switch', '--no-track', '-c', branch, 'origin/master'])

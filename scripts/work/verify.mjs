@@ -12,6 +12,7 @@ const VITE_LOG = '.wrangler/verify-web.log'
 const VITE_URL = 'http://localhost:5173'
 const NEEDS_FULL_RUN = /^(pnpm-lock\.yaml|packages\/db\/migrations\/.*)$/
 const SEEDED_MARKER = '.seeded'
+const TICKET_MARKER = '.ticket'
 const WRANGLER = 'node_modules/wrangler/bin/wrangler.js'
 const MIGRATIONS = join('packages', 'db', 'migrations')
 const SERVE_TRIES = 60
@@ -99,24 +100,27 @@ export async function verify(args, config, io) {
   const branch = work.readBranches(io).get(number)?.branch
   if (!branch) throw new Error(`#${number} has no branch yet: pnpm work start ${number}`)
   if (args.pull) return pull({ number, branch, act, io, work })
+
+  const dir = verifyDir()
+  const apiDir = join(dir, 'apps', 'api')
+  const persist = join(apiDir, VERIFY_PERSIST)
+  const seeded = join(persist, SEEDED_MARKER)
+  // The database choice is always the person's: --keep-data never falls back to a fresh one.
+  if (args.keepData && !io.exists(seeded))
+    throw new Error(
+      `No complete database from a previous run to keep: run pnpm work verify ${number} --fresh-data.`,
+    )
   if (!args.dryRun && (await io.isServing(health)))
     throw new Error(`Something already answers on ${VERIFY_URL}: stop it before verifying again.`)
 
-  const dir = verifyDir()
   checkOut({ ref: fetchBranch(branch, io, work), dir, act, io })
 
-  const apiDir = join(dir, 'apps', 'api')
   const wrangler = join(apiDir, WRANGLER)
-  const persist = join(apiDir, VERIFY_PERSIST)
   const branchEnv = withoutCredentials(io.env)
   const visible = (cwd) => ({ cwd, isVisible: true, env: branchEnv })
   act('pnpm', ['install'], visible(dir))
 
-  // --keep-data reuses the previous run's database only if its seed finished; otherwise it starts fresh.
-  const seeded = join(persist, SEEDED_MARKER)
-  const keepsData = Boolean(args.keepData) && io.exists(seeded)
-  if (args.keepData && !keepsData)
-    io.log('No complete database from a previous run: starting a fresh one.')
+  const keepsData = Boolean(args.keepData)
   if (keepsData && !args.dryRun)
     refuseUnknownMigrations({
       number,
@@ -161,6 +165,7 @@ export async function verify(args, config, io) {
     act('node', [join('scripts', 'db', 'seed.mjs'), '--persist-to', persist], visible(dir))
     if (!args.dryRun) io.writeFile(seeded, `${new Date().toISOString()}\n`)
   }
+  if (!args.dryRun) io.writeFile(join(persist, TICKET_MARKER), JSON.stringify({ number, branch }))
 
   const dev = [wrangler, 'dev', '--local', '--ip', '127.0.0.1', '--port', '8787']
   dev.push('--persist-to', persist)
@@ -248,6 +253,13 @@ async function pull({ number, branch, act, io, work }) {
       `Nothing answers on ${VERIFY_URL}: start the check with pnpm work verify ${number} --fresh-data or --keep-data.`,
     )
   const dir = verifyDir()
+  const running = runningTicket(dir, io)
+  if (running?.number !== number || running.branch !== branch) {
+    const what = running ? `#${running.number} on ${running.branch}` : 'of an unknown ticket'
+    throw new Error(
+      `The running check is ${what}: --pull only updates the same ticket's branch. Run pnpm work verify ${number} --fresh-data or --keep-data.`,
+    )
+  }
   const ref = fetchBranch(branch, io, work)
   const changed = io
     .run('git', ['-C', dir, 'diff', '--name-only', 'HEAD', ref])
@@ -260,6 +272,15 @@ async function pull({ number, branch, act, io, work }) {
   checkOut({ ref, dir, act, io })
   io.log(`${dir} is on ${ref}: wrangler reloads the API, and Vite the SPA with --live.`)
   io.log('Without --live the SPA is the built one: only the API code was refreshed.')
+}
+
+// Written by the last full run, so --pull never puts another ticket's code on its database.
+function runningTicket(dir, io) {
+  try {
+    return JSON.parse(io.readFile(join(dir, 'apps', 'api', VERIFY_PERSIST, TICKET_MARKER)))
+  } catch {
+    return null
+  }
 }
 
 // A kept database ahead of the branch (another ticket's migrations) would run this branch's code on a
