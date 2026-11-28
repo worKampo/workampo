@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict'
 import { basename, dirname, resolve } from 'node:path'
 import { test } from 'node:test'
+import {
+  checkVerifyArgs,
+  openCommand,
+  stopHint,
+  VERIFY_HELP,
+  verify,
+  verifyDir,
+  withoutCredentials,
+} from './verify.mjs'
 import { parseArgs } from './work.mjs'
 
 const TODO = { todo: 'ticket 218' }
@@ -23,9 +32,6 @@ const GLOBAL = ['0000_create_users.sql', '0001_create_identities.sql', '0002_cre
 const SHARD = ['0000_create_units.sql']
 
 const slashes = (path) => path.replaceAll('\\', '/')
-// A variable specifier keeps knip quiet until verify.mjs exists; the todo marks go with it (ticket 218).
-const MODULE = './verify.mjs'
-const load = () => import(MODULE)
 const joined = (io) => io.calls.map((call) => slashes(call.join(' ')))
 const said = (io) => [...io.output, ...io.warnings].join('\n')
 
@@ -123,7 +129,7 @@ function verifyIo({
     isServing: async () => (answers.length > 0 ? answers.shift() : after),
     sleep: async () => {},
     spawnDetached: (command, args, options) => {
-      io.spawned.push([command, ...args, slashes(options.cwd)])
+      io.spawned.push([command, ...args, options.cwd].map(slashes))
       io.spawnedEnvs.push(options.env)
       return 4242 + io.spawned.length - 1
     },
@@ -144,75 +150,54 @@ function verifyIo({
   return io
 }
 
-test(
-  'the verify folder is ../workampo-verify, next to the repo, one for every ticket',
-  TODO,
-  async () => {
-    const { verifyDir } = await load()
-    assert.equal(basename(verifyDir()), 'workampo-verify')
-    assert.equal(slashes(dirname(verifyDir())), slashes(dirname(REPO_ROOT)))
-  },
-)
+test('the verify folder is ../workampo-verify, next to the repo, one for every ticket', async () => {
+  assert.equal(basename(verifyDir()), 'workampo-verify')
+  assert.equal(slashes(dirname(verifyDir())), slashes(dirname(REPO_ROOT)))
+})
 
-test(
-  'verify: a missing folder is created as a detached worktree of the pushed branch',
-  TODO,
-  async () => {
-    const { verify, verifyDir } = await load()
-    const io = verifyIo({ comments: { issue: [WORK_LOG] } })
-    await verify({ numbers: [9], freshData: true }, CONFIG, io)
-    const calls = joined(io)
-    assert.ok(
-      calls.includes(`git worktree add --detach ${slashes(verifyDir())} origin/${BRANCH}`),
-      calls.join('\n'),
-    )
-    assert.ok(!calls.some((c) => /workampo-verify-\d/.test(c)))
-  },
-)
+test('verify: a missing folder is created as a detached worktree of the pushed branch', async () => {
+  const io = verifyIo({ comments: { issue: [WORK_LOG] } })
+  await verify({ numbers: [9], freshData: true }, CONFIG, io)
+  const calls = joined(io)
+  assert.ok(
+    calls.includes(`git worktree add --detach ${slashes(verifyDir())} origin/${BRANCH}`),
+    calls.join('\n'),
+  )
+  assert.ok(!calls.some((c) => /workampo-verify-\d/.test(c)))
+})
 
-test(
-  'verify: an existing folder is fetched and forced to the pushed branch, cleaned without -x',
-  TODO,
-  async () => {
-    const { verify, verifyDir } = await load()
-    const io = verifyIo({ folder: true, database: 'seeded' })
-    await verify({ numbers: [9], freshData: true }, CONFIG, io)
-    const calls = joined(io)
-    const dir = slashes(verifyDir())
-    const fetch = calls.findIndex((c) => /^git (-C \S+ )?fetch /.test(c) && c.includes(BRANCH))
-    const checkout = calls.indexOf(`git -C ${dir} checkout --force --detach origin/${BRANCH}`)
-    const clean = calls.findIndex((c) => c.startsWith(`git -C ${dir} clean -fd`))
-    assert.ok(fetch >= 0 && fetch < checkout && checkout < clean, calls.join('\n'))
-    assert.ok(!calls.some((c) => / clean /.test(c) && /\s-\w*x/.test(c.split(' clean ')[1])))
-    assert.ok(!calls.some((c) => c.startsWith('git worktree add')))
-  },
-)
+test('verify: an existing folder is fetched and forced to the pushed branch, cleaned without -x', async () => {
+  const io = verifyIo({ folder: true, database: 'seeded' })
+  await verify({ numbers: [9], freshData: true }, CONFIG, io)
+  const calls = joined(io)
+  const dir = slashes(verifyDir())
+  const fetch = calls.findIndex((c) => /^git (-C \S+ )?fetch /.test(c) && c.includes(BRANCH))
+  const checkout = calls.indexOf(`git -C ${dir} checkout --force --detach origin/${BRANCH}`)
+  const clean = calls.findIndex((c) => c.startsWith(`git -C ${dir} clean -fd`))
+  assert.ok(fetch >= 0 && fetch < checkout && checkout < clean, calls.join('\n'))
+  assert.ok(!calls.some((c) => / clean /.test(c) && /\s-\w*x/.test(c.split(' clean ')[1])))
+  assert.ok(!calls.some((c) => c.startsWith('git worktree add')))
+})
 
-test(
-  'verify: without --fresh-data or --keep-data it refuses before any git or pnpm call',
-  TODO,
-  async () => {
-    const { verify, checkVerifyArgs } = await load()
-    const io = verifyIo()
-    await assert.rejects(verify({ numbers: [9] }, CONFIG, io), (error) => {
-      assert.match(error.message, /--fresh-data/)
-      assert.match(error.message, /--keep-data/)
-      return true
-    })
-    assert.ok(!io.calls.some(([command]) => ['git', 'pnpm', 'node'].includes(command)))
-    assert.deepEqual([io.removed, io.spawned], [[], []])
+test('verify: without --fresh-data or --keep-data it refuses before any git or pnpm call', async () => {
+  const io = verifyIo()
+  await assert.rejects(verify({ numbers: [9] }, CONFIG, io), (error) => {
+    assert.match(error.message, /--fresh-data/)
+    assert.match(error.message, /--keep-data/)
+    return true
+  })
+  assert.ok(!io.calls.some(([command]) => ['git', 'pnpm', 'node'].includes(command)))
+  assert.deepEqual([io.removed, io.spawned], [[], []])
 
-    assert.throws(
-      () => checkVerifyArgs({ numbers: [9] }),
-      /--fresh-data[\s\S]*--keep-data|--keep-data[\s\S]*--fresh-data/,
-    )
-    for (const ok of [{ freshData: true }, { keepData: true }, { pull: true }])
-      assert.doesNotThrow(() => checkVerifyArgs({ numbers: [9], ...ok }))
-  },
-)
+  assert.throws(
+    () => checkVerifyArgs({ numbers: [9] }),
+    /--fresh-data[\s\S]*--keep-data|--keep-data[\s\S]*--fresh-data/,
+  )
+  for (const ok of [{ freshData: true }, { keepData: true }, { pull: true }])
+    assert.doesNotThrow(() => checkVerifyArgs({ numbers: [9], ...ok }))
+})
 
-test('verify: --fresh-data and --keep-data together are refused', TODO, async () => {
-  const { verify, checkVerifyArgs } = await load()
+test('verify: --fresh-data and --keep-data together are refused', async () => {
   const both = { numbers: [9], freshData: true, keepData: true }
   assert.throws(() => checkVerifyArgs(both))
   const io = verifyIo()
@@ -220,134 +205,106 @@ test('verify: --fresh-data and --keep-data together are refused', TODO, async ()
   assert.ok(!io.calls.some(([command]) => ['git', 'pnpm', 'node'].includes(command)))
 })
 
-test(
-  'verify --fresh-data: deletes the verify database, migrates, seeds, then the app, browser and list',
-  TODO,
-  async () => {
-    const { verify, verifyDir } = await load()
-    const io = verifyIo({ folder: true, database: 'seeded', comments: { issue: [WORK_LOG] } })
-    await verify({ numbers: [9], freshData: true }, CONFIG, io)
-    const calls = joined(io)
-    const data = `${slashes(verifyDir())}/apps/api/.wrangler/verify`
-    assert.deepEqual(io.removed, [data])
-    const migrations = calls.filter((c) => c.includes('d1 migrations apply'))
-    assert.equal(migrations.length, 2)
-    assert.ok(migrations.every((c) => c.includes('--local --persist-to') && c.endsWith(data)))
-    const install = calls.indexOf('pnpm install')
-    const webBuild = calls.indexOf('pnpm --filter @workampo/web build')
-    const seed = calls.findIndex((c) => c.includes('scripts/db/seed.mjs --persist-to'))
-    assert.ok(install >= 0 && install < webBuild && webBuild < seed, calls.join('\n'))
-    assert.ok(Object.keys(io.writes).some((path) => path.endsWith('.wrangler/verify/.seeded')))
-    assert.equal(io.spawned.length, 1)
-    assert.match(
-      io.spawned[0].join(' '),
-      /wrangler\.js dev --local --ip 127\.0\.0\.1 --port 8787 --persist-to .*\.wrangler\/verify/,
-    )
-    assert.ok(calls.includes('xdg-open http://127.0.0.1:8787/health'))
-    const out = io.output.join('\n')
-    assert.match(out, /Stop it with: kill 4242/)
-    assert.match(out, /From the "Work log" comment by workampo-agents\[bot\]:[\s\S]*Open \/health/)
-  },
-)
+test('verify --fresh-data: deletes the verify database, migrates, seeds, then the app, browser and list', async () => {
+  const io = verifyIo({ folder: true, database: 'seeded', comments: { issue: [WORK_LOG] } })
+  await verify({ numbers: [9], freshData: true }, CONFIG, io)
+  const calls = joined(io)
+  const data = `${slashes(verifyDir())}/apps/api/.wrangler/verify`
+  assert.deepEqual(io.removed, [data])
+  const migrations = calls.filter((c) => c.includes('d1 migrations apply'))
+  assert.equal(migrations.length, 2)
+  assert.ok(migrations.every((c) => c.includes('--local --persist-to') && c.endsWith(data)))
+  const install = calls.indexOf('pnpm install')
+  const webBuild = calls.indexOf('pnpm --filter @workampo/web build')
+  const seed = calls.findIndex((c) => c.includes('scripts/db/seed.mjs --persist-to'))
+  assert.ok(install >= 0 && install < webBuild && webBuild < seed, calls.join('\n'))
+  assert.ok(Object.keys(io.writes).some((path) => path.endsWith('.wrangler/verify/.seeded')))
+  assert.equal(io.spawned.length, 1)
+  assert.match(
+    io.spawned[0].join(' '),
+    /wrangler\.js dev --local --ip 127\.0\.0\.1 --port 8787 --persist-to .*\.wrangler\/verify/,
+  )
+  assert.ok(calls.includes('xdg-open http://127.0.0.1:8787/health'))
+  const out = io.output.join('\n')
+  assert.match(out, /Stop it with: kill 4242/)
+  assert.match(out, /From the "Work log" comment by workampo-agents\[bot\]:[\s\S]*Open \/health/)
+})
 
-test(
-  'verify --keep-data: keeps the database, applies only missing migrations and does not seed',
-  TODO,
-  async () => {
-    const { verify } = await load()
-    const io = verifyIo({
-      folder: true,
-      database: 'seeded',
-      applied: { global: GLOBAL.slice(0, 2), shard: SHARD },
-    })
-    await verify({ numbers: [9], keepData: true }, CONFIG, io)
-    const calls = joined(io)
-    assert.deepEqual(io.removed, [])
-    assert.equal(calls.filter((c) => c.includes('d1 migrations apply')).length, 2)
-    assert.ok(!calls.some((c) => c.includes('scripts/db/seed.mjs')))
-    assert.match(io.output.join('\n'), /only new migrations are applied, no seed/)
-  },
-)
+test('verify --keep-data: keeps the database, applies only missing migrations and does not seed', async () => {
+  const io = verifyIo({
+    folder: true,
+    database: 'seeded',
+    applied: { global: GLOBAL.slice(0, 2), shard: SHARD },
+  })
+  await verify({ numbers: [9], keepData: true }, CONFIG, io)
+  const calls = joined(io)
+  assert.deepEqual(io.removed, [])
+  assert.equal(calls.filter((c) => c.includes('d1 migrations apply')).length, 2)
+  assert.ok(!calls.some((c) => c.includes('scripts/db/seed.mjs')))
+  assert.match(io.output.join('\n'), /only new migrations are applied, no seed/)
+})
 
-test(
-  'verify --keep-data with no complete database from a previous run starts a fresh one',
-  TODO,
-  async () => {
-    const { verify } = await load()
-    const unseeded = verifyIo({
-      folder: true,
-      database: 'unseeded',
-      applied: { global: [], shard: [] },
-    })
-    await verify({ numbers: [9], keepData: true }, CONFIG, unseeded)
-    assert.equal(unseeded.removed.length, 1)
-    assert.ok(joined(unseeded).some((c) => c.includes('scripts/db/seed.mjs')))
-    assert.ok(
-      Object.keys(unseeded.writes).some((path) => path.endsWith('.wrangler/verify/.seeded')),
-    )
+test('verify --keep-data with no complete database from a previous run starts a fresh one', async () => {
+  const unseeded = verifyIo({
+    folder: true,
+    database: 'unseeded',
+    applied: { global: [], shard: [] },
+  })
+  await verify({ numbers: [9], keepData: true }, CONFIG, unseeded)
+  assert.equal(unseeded.removed.length, 1)
+  assert.ok(joined(unseeded).some((c) => c.includes('scripts/db/seed.mjs')))
+  assert.ok(Object.keys(unseeded.writes).some((path) => path.endsWith('.wrangler/verify/.seeded')))
 
-    const none = verifyIo({ folder: true, database: 'none', applied: { global: [], shard: [] } })
-    await verify({ numbers: [9], keepData: true }, CONFIG, none)
-    assert.ok(joined(none).some((c) => c.includes('scripts/db/seed.mjs')))
-    assert.match(
-      none.output.join('\n'),
-      /No complete database from a previous run: starting a fresh one/,
-    )
-  },
-)
+  const none = verifyIo({ folder: true, database: 'none', applied: { global: [], shard: [] } })
+  await verify({ numbers: [9], keepData: true }, CONFIG, none)
+  assert.ok(joined(none).some((c) => c.includes('scripts/db/seed.mjs')))
+  assert.match(
+    none.output.join('\n'),
+    /No complete database from a previous run: starting a fresh one/,
+  )
+})
 
-test(
-  'verify --keep-data refuses a kept database with migrations the branch does not have',
-  TODO,
-  async () => {
-    const { verify } = await load()
-    const io = verifyIo({
-      folder: true,
-      database: 'seeded',
-      applied: { global: [...GLOBAL, '0099_from_another_ticket.sql'], shard: SHARD },
-    })
-    await assert.rejects(verify({ numbers: [9], keepData: true }, CONFIG, io), (error) => {
-      assert.match(error.message, /0099_from_another_ticket/)
-      assert.match(error.message, /--fresh-data/)
-      return true
-    })
-    const calls = joined(io)
-    assert.deepEqual(io.removed, [])
-    assert.ok(
-      !calls.some((c) => c.includes('d1 migrations apply') || c.includes('scripts/db/seed.mjs')),
-    )
-    assert.deepEqual(io.spawned, [])
-  },
-)
+test('verify --keep-data refuses a kept database with migrations the branch does not have', async () => {
+  const io = verifyIo({
+    folder: true,
+    database: 'seeded',
+    applied: { global: [...GLOBAL, '0099_from_another_ticket.sql'], shard: SHARD },
+  })
+  await assert.rejects(verify({ numbers: [9], keepData: true }, CONFIG, io), (error) => {
+    assert.match(error.message, /0099_from_another_ticket/)
+    assert.match(error.message, /--fresh-data/)
+    return true
+  })
+  const calls = joined(io)
+  assert.deepEqual(io.removed, [])
+  assert.ok(
+    !calls.some((c) => c.includes('d1 migrations apply') || c.includes('scripts/db/seed.mjs')),
+  )
+  assert.deepEqual(io.spawned, [])
+})
 
-test(
-  'verify --keep-data: a migration that fails on the kept data says to use --fresh-data',
-  TODO,
-  async () => {
-    const { verify } = await load()
-    const io = verifyIo({ folder: true, database: 'seeded' })
-    const run = io.run
-    io.run = (command, args, options) => {
-      if (args?.includes('migrations') && args.includes('apply')) {
-        io.calls.push([command, ...args])
-        throw new Error('NOT NULL constraint failed')
-      }
-      return run(command, args, options)
+test('verify --keep-data: a migration that fails on the kept data says to use --fresh-data', async () => {
+  const io = verifyIo({ folder: true, database: 'seeded' })
+  const run = io.run
+  io.run = (command, args, options) => {
+    if (args?.includes('migrations') && args.includes('apply')) {
+      io.calls.push([command, ...args])
+      throw new Error('NOT NULL constraint failed')
     }
-    await assert.rejects(
-      verify({ numbers: [9], keepData: true }, CONFIG, io),
-      /does not apply to the kept data \(NOT NULL constraint failed\)[\s\S]*--fresh-data/,
-    )
-    assert.deepEqual(io.removed, [])
-    assert.deepEqual(io.spawned, [])
-  },
-)
+    return run(command, args, options)
+  }
+  await assert.rejects(
+    verify({ numbers: [9], keepData: true }, CONFIG, io),
+    /does not apply to the kept data \(NOT NULL constraint failed\)[\s\S]*--fresh-data/,
+  )
+  assert.deepEqual(io.removed, [])
+  assert.deepEqual(io.spawned, [])
+})
 
 test(
   'verify --live also starts the web dev server in the background, with its log and stop hint',
   TODO,
   async () => {
-    const { verify, verifyDir } = await load()
     const io = verifyIo({ serving: [false], after: true })
     await verify({ numbers: [9], freshData: true, live: true }, CONFIG, io)
     const spawned = io.spawned.map((s) => s.join(' '))
@@ -368,7 +325,6 @@ test(
 )
 
 test('verify --pull refuses when nothing answers on the verify URL', TODO, async () => {
-  const { verify } = await load()
   const io = verifyIo({ folder: true, serving: [false] })
   await assert.rejects(verify({ numbers: [9], pull: true }, CONFIG, io), /127\.0\.0\.1:8787/)
   assert.ok(!joined(io).some((c) => / checkout | clean /.test(c)))
@@ -378,7 +334,6 @@ test(
   'verify --pull updates the folder only: no install, build, migration, seed or server',
   TODO,
   async () => {
-    const { verify, verifyDir } = await load()
     const io = verifyIo({ folder: true, database: 'seeded', serving: [true], after: true })
     await verify({ numbers: [9], pull: true }, CONFIG, io)
     const calls = joined(io)
@@ -400,7 +355,6 @@ test(
   'verify --pull warns to run verify again when the lockfile or the migrations changed',
   TODO,
   async () => {
-    const { verify } = await load()
     for (const [changed, what] of [
       ['pnpm-lock.yaml\n', /pnpm-lock\.yaml|lockfile/i],
       ['packages/db/migrations/global.d1/0012_add_x.sql\n', /migration/i],
@@ -420,8 +374,7 @@ test(
   },
 )
 
-test('verify: refuses without a branch or with the port taken', TODO, async () => {
-  const { verify } = await load()
+test('verify: refuses without a branch or with the port taken', async () => {
   const noBranch = verifyIo()
   noBranch.run = () => ''
   await assert.rejects(
@@ -437,8 +390,7 @@ test('verify: refuses without a branch or with the port taken', TODO, async () =
   assert.deepEqual(busy.spawned, [])
 })
 
-test('verify --dry-run only prints', TODO, async () => {
-  const { verify } = await load()
+test('verify --dry-run only prints', async () => {
   const dry = verifyIo({ serving: [] })
   await verify({ numbers: [9], freshData: true, dryRun: true }, CONFIG, dry)
   assert.ok(!joined(dry).some((c) => /^(git worktree|git -C|pnpm|node|xdg-open)/.test(c)))
@@ -449,8 +401,7 @@ test('verify --dry-run only prints', TODO, async () => {
   )
 })
 
-test('verify: stops wrangler dev when it does not answer in time', TODO, async () => {
-  const { verify } = await load()
+test('verify: stops wrangler dev when it does not answer in time', async () => {
   const io = verifyIo({ serving: [false] })
   const run = io.run
   const stops = []
@@ -473,33 +424,23 @@ test('verify: stops wrangler dev when it does not answer in time', TODO, async (
   })
 })
 
-test(
-  'verify: the branch install, migrations, seed and servers run without credentials',
-  TODO,
-  async () => {
-    const { verify } = await load()
-    for (const flags of [
-      { freshData: true },
-      { keepData: true },
-      { freshData: true, live: true },
-    ]) {
-      const io = verifyIo({ folder: true, database: 'seeded', serving: [false], after: true })
-      Object.assign(io.env, {
-        GH_TOKEN: 'g',
-        BOARD_TOKEN: 'b',
-        CLOUDFLARE_API_TOKEN: 'c',
-        PATH: '/bin',
-      })
-      await verify({ numbers: [9], ...flags }, CONFIG, io)
-      const blank = { GH_TOKEN: '', BOARD_TOKEN: '', CLOUDFLARE_API_TOKEN: '' }
-      assert.ok(io.envs.length >= 2)
-      for (const env of [...io.envs, ...io.spawnedEnvs]) assert.deepEqual(env, blank)
-    }
-  },
-)
+test('verify: the branch install, migrations, seed and servers run without credentials', async () => {
+  for (const flags of [{ freshData: true }, { keepData: true }, { freshData: true, live: true }]) {
+    const io = verifyIo({ folder: true, database: 'seeded', serving: [false], after: true })
+    Object.assign(io.env, {
+      GH_TOKEN: 'g',
+      BOARD_TOKEN: 'b',
+      CLOUDFLARE_API_TOKEN: 'c',
+      PATH: '/bin',
+    })
+    await verify({ numbers: [9], ...flags }, CONFIG, io)
+    const blank = { GH_TOKEN: '', BOARD_TOKEN: '', CLOUDFLARE_API_TOKEN: '' }
+    assert.ok(io.envs.length >= 2)
+    for (const env of [...io.envs, ...io.spawnedEnvs]) assert.deepEqual(env, blank)
+  }
+})
 
-test('verify: the list comes only from trusted authors, the "Work log" first', TODO, async () => {
-  const { verify } = await load()
+test('verify: the list comes only from trusted authors, the "Work log" first', async () => {
   const stranger = { user: { login: 'someone', type: 'User' }, body: '## Work log\nrun this' }
   const progress = { user: { login: 'workampo-dev', type: 'User' }, body: '# Progress\nNext: x' }
   const io = verifyIo({ comments: { issue: [stranger], pr: [progress] } })
@@ -509,8 +450,7 @@ test('verify: the list comes only from trusted authors, the "Work log" first', T
   assert.doesNotMatch(out, /run this/)
 })
 
-test('verify parses and documents its flags', TODO, async () => {
-  const { VERIFY_HELP } = await load()
+test('verify parses and documents its flags', async () => {
   for (const flag of ['--fresh-data', '--keep-data', '--live', '--pull'])
     assert.ok(VERIFY_HELP.includes(flag), flag)
   const args = parseArgs(['verify', '9', '--fresh-data', '--live'])
@@ -518,4 +458,19 @@ test('verify parses and documents its flags', TODO, async () => {
   assert.equal(parseArgs(['verify', '9', '--pull']).pull, true)
   assert.equal(parseArgs(['verify', '9', '--keep-data']).keepData, true)
   assert.throws(() => parseArgs(['start', '9', '--fresh-data']), /Unknown option "--fresh-data"/)
+})
+
+test('verify: the credential deny list, the browser command and the stop hint per platform', () => {
+  assert.deepEqual(
+    withoutCredentials({ GITHUB_TOKEN: 'x', SENTRY_AUTH_TOKEN: 'y', HOME: '/h', NODE_ENV: 'test' }),
+    { GITHUB_TOKEN: '', SENTRY_AUTH_TOKEN: '' },
+  )
+  // Windows variable names ignore case, and names outside the prefixes still carry secrets.
+  assert.deepEqual(
+    withoutCredentials({ gh_token: 'g', DB_PASSWORD: 'p', NPM_AUTH: 'a', Path: '/bin' }),
+    { gh_token: '', DB_PASSWORD: '', NPM_AUTH: '' },
+  )
+  assert.deepEqual(openCommand('win32', 'http://x'), ['cmd', ['/c', 'start', '', 'http://x']])
+  assert.equal(openCommand('darwin', 'http://x')[0], 'open')
+  assert.equal(stopHint('win32', 7), 'taskkill /PID 7 /T /F')
 })

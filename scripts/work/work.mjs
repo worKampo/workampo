@@ -15,8 +15,8 @@ import { dirname, join, sep } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parse } from 'yaml'
-import { LOCAL_DATABASES } from '../db/seed.mjs'
 import { checkReviewArgs, REVIEW_HELP, review } from './review.mjs'
+import { checkVerifyArgs, VERIFY_HELP, verify } from './verify.mjs'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const BRANCH_TICKET = /^(?:feature|bugfix|hotfix)\/(\d+)-/
@@ -37,11 +37,12 @@ const PLAN_FILE = '.work/plan.md'
 const TASKS_FILE = '.work/tasks.md'
 const SPECS_DIR = 'docs/domains'
 const SLUG_MAX = 40
-export const VERIFY_URL = 'http://127.0.0.1:8787'
-const VERIFY_PERSIST = '.wrangler/verify'
-const VERIFY_LOG = '.wrangler/verify.log'
-const SEEDED_MARKER = '.seeded'
-const WRANGLER = 'node_modules/wrangler/bin/wrangler.js'
+const VERIFY_FLAGS = {
+  '--fresh-data': 'freshData',
+  '--keep-data': 'keepData',
+  '--live': 'live',
+  '--pull': 'pull',
+}
 
 export const HELP = `Usage: pnpm work <command> [args]
 
@@ -53,10 +54,7 @@ export const HELP = `Usage: pnpm work <command> [args]
                           On a ticket branch: pnpm check, @wip to @issue, remove .work/, push, open the PR
   close <n> [--learning "<text>"] [--dry-run]
                           Close the issue as completed and move the card to Done
-  verify <n> [--keep-data] [--dry-run]
-                          Worktree of the ticket's branch, fresh local database, app running,
-                          browser open, and the verification list. --keep-data keeps the
-                          previous run's database and applies only new migrations
+${VERIFY_HELP}
 ${REVIEW_HELP}
 
 Issue numbers are written 15 or #15.`
@@ -88,7 +86,8 @@ export function parseArgs(argv) {
       args[VALUE_OPTIONS[option]] = value
     } else if (arg === '--json') args.json = true
     else if (arg === '--dry-run') args.dryRun = true
-    else if (arg === '--keep-data' && command === 'verify') args.keepData = true
+    else if (Object.hasOwn(VERIFY_FLAGS, arg) && command === 'verify')
+      args[VERIFY_FLAGS[arg]] = true
     else if (arg === '--wait' && command === 'review') args.wait = true
     else if (arg.startsWith('-')) throw new Error(`Unknown option "${arg}".\n\n${HELP}`)
     else args.numbers.push(parseIssueNumber(arg))
@@ -108,6 +107,7 @@ export function parseArgs(argv) {
   for (const [option, key] of Object.entries(VALUE_OPTIONS))
     if (key in args && !allowed.includes(key)) throw new Error(`${command} takes no ${option}.`)
   if (command === 'review') checkReviewArgs(args)
+  if (command === 'verify') checkVerifyArgs(args)
   return args
 }
 
@@ -159,7 +159,7 @@ export function readComments(io, repository, number) {
     .map((line) => JSON.parse(line))
 }
 
-function isHeadedBy(comment, heading, authors) {
+export function isHeadedBy(comment, heading, authors) {
   const firstLine = (comment.body ?? '').split('\n')[0]
   const { login, type } = comment.user ?? {}
   return authors.some((a) => a.login === login && a.type === type) && heading.test(firstLine)
@@ -167,13 +167,12 @@ function isHeadedBy(comment, heading, authors) {
 
 const PROGRESS_HEADING = /^\s*#{1,6}\s*Progress\s*$/
 const PLAN_HEADING = /^\s*#{1,6}\s*Plan\s*$/
-const WORK_LOG_HEADING = /^\s*#{1,6}\s*Work log\s*$/
 
 export function latestProgress(comments, authors) {
   return (comments ?? []).findLast((c) => isHeadedBy(c, PROGRESS_HEADING, authors)) ?? null
 }
 
-function progressSource(comment, where) {
+export function progressSource(comment, where) {
   return `From the "Progress" comment by ${commentAuthor(comment)} on ${where}`
 }
 
@@ -327,7 +326,7 @@ export function inboxLines(items) {
     : ['Nothing waits for you.']
 }
 
-function tryRun(io, command, args) {
+export function tryRun(io, command, args) {
   try {
     return io.run(command, args)
   } catch {
@@ -414,11 +413,11 @@ export function assertIdentity(config, io) {
     throw new Error(`Refusing to act under this identity:\n- ${problems.join('\n- ')}`)
 }
 
-function ghJson(io, args) {
+export function ghJson(io, args) {
   return JSON.parse(io.run('gh', args))
 }
 
-function readBranches(io) {
+export function readBranches(io) {
   const branches = new Map()
   const refs = io
     .run('git', ['for-each-ref', '--format=%(refname:short)', 'refs/heads', 'refs/remotes/origin'])
@@ -721,11 +720,11 @@ export function closeComment(learning) {
 
 const removalMessage = (number) => `chore: remove ticket ${number} temporaries before the PR`
 
-function shown(arg) {
+export function shown(arg) {
   return /[\s"']/.test(arg) ? JSON.stringify(arg) : arg
 }
 
-function actor(args, io) {
+export function actor(args, io) {
   return (command, commandArgs, options) => {
     if (!args.dryRun) return io.run(command, commandArgs, options)
     io.log(`Would run: ${[command, ...commandArgs].map(shown).join(' ')}`)
@@ -1038,168 +1037,6 @@ export function close(args, config, io) {
       closeComment(args.learning),
     ])
   moveCard(issue.url, 'Done', args, config, io)
-}
-
-// Outside the repo but inside its parent folder, so the per-folder git identity still applies.
-export function verifyDir(number) {
-  return join(ROOT, '..', `workampo-verify-${number}`)
-}
-
-export function openCommand(platform, url) {
-  if (platform === 'win32') return ['cmd', ['/c', 'start', '', url]]
-  return [platform === 'darwin' ? 'open' : 'xdg-open', [url]]
-}
-
-export function stopHint(platform, pid) {
-  return platform === 'win32' ? `taskkill /PID ${pid} /T /F` : `kill ${pid}`
-}
-
-// The verification package lives in the issue's "Work log" (ADR-0020); until it exists,
-// the PR's "Progress" comment is the closest thing.
-export function verificationList(issueComments, prComments, authors) {
-  const workLog = (issueComments ?? []).findLast((c) => isHeadedBy(c, WORK_LOG_HEADING, authors))
-  if (workLog)
-    return `From the "Work log" comment by ${commentAuthor(workLog)}:\n\n${workLog.body.trim()}`
-  const progress = latestProgress(prComments, authors)
-  if (progress) return `${progressSource(progress, 'the PR')}:\n\n${progress.body.trim()}`
-  return 'No "Work log" or "Progress" comment with a verification list yet.'
-}
-
-const SERVE_TRIES = 60
-
-async function waitUntilServing(url, io) {
-  for (let i = 0; i < SERVE_TRIES; i++) {
-    if (await io.isServing(url)) return true
-    await io.sleep(1000)
-  }
-  return false
-}
-
-// verify runs the branch's own install scripts, seed and app: none of them gets a credential.
-// Blank, not removed, because run() and spawnDetached() merge env over process.env.
-// shortcut: a deny list; an allow list would also cut the system variables pnpm and wrangler need on
-// Windows. Case-insensitive because Windows variable names are.
-const CREDENTIAL =
-  /^(GH|GITHUB|BOARD|CLOUDFLARE|SENTRY|UPTIMEROBOT)_|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|PRIVATE|_AUTH|_KEY$/i
-export function withoutCredentials(env) {
-  return Object.fromEntries(
-    Object.keys(env)
-      .filter((key) => CREDENTIAL.test(key))
-      .map((key) => [key, '']),
-  )
-}
-
-export async function verify(args, config, io) {
-  const [number] = args.numbers
-  const repo = config.github.repository
-  const act = actor(args, io)
-  const health = `${VERIFY_URL}/health`
-  const branch = readBranches(io).get(number)?.branch
-  if (!branch) throw new Error(`#${number} has no branch yet: pnpm work start ${number}`)
-  if (!args.dryRun && (await io.isServing(health)))
-    throw new Error(`Something already answers on ${VERIFY_URL}: stop it before verifying again.`)
-
-  tryRun(io, 'git', ['fetch', 'origin', branch])
-  const isPushed = tryRun(io, 'git', ['rev-parse', '--verify', '--quiet', `origin/${branch}`])
-  const ref = isPushed ? `origin/${branch}` : branch
-  const dir = verifyDir(number)
-  // Detached, so the branch can stay checked out in the main working tree.
-  if (io.exists(dir)) {
-    // `git switch` carries local edits along, and the app would run them instead of the PR.
-    if (io.run('git', ['-C', dir, 'status', '--porcelain', '--untracked-files=all']).trim())
-      throw new Error(
-        `${dir} has local changes: inspect them with git -C ${dir} status, then discard them or remove the worktree (git worktree remove --force ${dir}).`,
-      )
-    act('git', ['-C', dir, 'switch', '--detach', ref])
-  } else act('git', ['worktree', 'add', '--detach', dir, ref])
-
-  const apiDir = join(dir, 'apps', 'api')
-  const wrangler = join(apiDir, WRANGLER)
-  const persist = join(apiDir, VERIFY_PERSIST)
-  const branchEnv = withoutCredentials(io.env)
-  const visible = (cwd) => ({ cwd, isVisible: true, env: branchEnv })
-  act('pnpm', ['install'], visible(dir))
-  // The Worker serves the built SPA (ADR-0073), as in production.
-  act('pnpm', ['--filter', '@workampo/web', 'build'], visible(dir))
-  // --keep-data reuses the previous run's database only if its seed finished; otherwise it starts fresh.
-  const seeded = join(persist, SEEDED_MARKER)
-  const keepsData = Boolean(args.keepData) && io.exists(seeded)
-  if (args.keepData && !keepsData)
-    io.log('No complete database from a previous run: starting a fresh one.')
-
-  if (keepsData) io.log(`Keeping ${persist}: only new migrations are applied, no seed.`)
-  else if (args.dryRun) io.log(`Would remove ${persist}`)
-  else io.remove(persist)
-
-  for (const db of Object.values(LOCAL_DATABASES))
-    applyMigrations({
-      act,
-      keepsData,
-      args: [wrangler, 'd1', 'migrations', 'apply', db, '--local', '--persist-to', persist],
-      options: visible(apiDir),
-    })
-
-  if (!keepsData) {
-    act('node', [join('scripts', 'db', 'seed.mjs'), '--persist-to', persist], visible(dir))
-    if (!args.dryRun)
-      io.writeFile(
-        seeded,
-        `${new Date().toISOString()}
-`,
-      )
-  }
-
-  const dev = [wrangler, 'dev', '--local', '--ip', '127.0.0.1', '--port', '8787']
-  dev.push('--persist-to', persist)
-  const [openFile, openArgs] = openCommand(io.platform, health)
-  if (args.dryRun) {
-    io.log(`Would start in the background: ${['node', ...dev].map(shown).join(' ')}`)
-    io.log(`Would run: ${[openFile, ...openArgs].map(shown).join(' ')}`)
-  } else {
-    const log = join(apiDir, VERIFY_LOG)
-    const pid = io.spawnDetached('node', dev, { cwd: apiDir, log, env: branchEnv })
-    if (!(await waitUntilServing(health, io))) {
-      const hint = stopHint(io.platform, pid)
-      const [stop, ...stopArgs] = hint.split(' ')
-      const isStopped = tryRun(io, stop, stopArgs) !== null
-      const notServing = `wrangler dev did not answer after ${SERVE_TRIES} tries 1 s apart`
-      throw new Error(
-        isStopped
-          ? `${notServing} and was stopped: see ${log}`
-          : `${notServing} and could not be stopped: stop process ${pid} with ${hint}; see ${log}`,
-      )
-    }
-    io.log(`App running at ${VERIFY_URL} (log: ${log}).`)
-    io.log(`Stop it with: ${stopHint(io.platform, pid)}`)
-    if (tryRun(io, openFile, openArgs) === null) io.warn(`Open ${health} in the browser.`)
-  }
-
-  const [open] = ghJson(io, [
-    'pr',
-    'list',
-    '--repo',
-    repo,
-    '--head',
-    branch,
-    '--state',
-    'open',
-    '--json',
-    'number',
-  ])
-  const prComments = open ? readComments(io, repo, open.number) : []
-  const list = verificationList(readComments(io, repo, number), prComments, trustedAuthors(config))
-  io.log(`\n${list}`)
-}
-
-function applyMigrations({ act, keepsData, args, options }) {
-  try {
-    act('node', args, options)
-  } catch (error) {
-    if (!keepsData) throw error
-    throw new Error(
-      `A new migration does not apply to the kept data (${error.message}). Run pnpm work verify without --keep-data to start from a fresh database.`,
-    )
-  }
 }
 
 // Started through `pnpm work`, npm_execpath is pnpm's own script: Node cannot spawn pnpm.cmd without a shell.

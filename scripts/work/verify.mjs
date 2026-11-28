@@ -1,0 +1,242 @@
+// `pnpm work verify <n>`: the person's local check of a ticket (docs/procedures/work.md#verify).
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { LOCAL_DATABASES } from '../db/seed.mjs'
+
+const ROOT = fileURLToPath(new URL('../../', import.meta.url))
+const VERIFY_URL = 'http://127.0.0.1:8787'
+const VERIFY_PERSIST = '.wrangler/verify'
+const VERIFY_LOG = '.wrangler/verify.log'
+const SEEDED_MARKER = '.seeded'
+const WRANGLER = 'node_modules/wrangler/bin/wrangler.js'
+const MIGRATIONS = join('packages', 'db', 'migrations')
+const SERVE_TRIES = 60
+const WORK_LOG_HEADING = /^\s*#{1,6}\s*Work log\s*$/
+
+export const VERIFY_HELP = `  verify <n> --fresh-data | --keep-data [--live] [--dry-run]
+                          The ticket's pushed branch in ../workampo-verify, its database, the app
+                          on port 8787, the browser and the verification list. --fresh-data starts
+                          a new seeded database; --keep-data keeps the previous one and applies only
+                          new migrations; --live adds Vite's dev server with HMR
+  verify <n> --pull       Update a running check to the code pushed on the branch`
+
+// Called by parseArgs, so a missing database choice fails before anything runs.
+export function checkVerifyArgs({ freshData, keepData, pull }) {
+  if (pull) {
+    if (freshData || keepData)
+      throw new Error('--pull keeps the running database: it takes no --fresh-data or --keep-data.')
+    return
+  }
+  if (freshData && keepData) throw new Error('verify takes --fresh-data or --keep-data, not both.')
+  if (!(freshData || keepData))
+    throw new Error(
+      'verify needs --fresh-data (a new seeded database) or --keep-data (the previous one, with only new migrations applied).',
+    )
+}
+
+// Outside the repo but inside its parent folder, so the per-folder git identity still applies.
+export function verifyDir() {
+  return join(ROOT, '..', 'workampo-verify')
+}
+
+export function openCommand(platform, url) {
+  if (platform === 'win32') return ['cmd', ['/c', 'start', '', url]]
+  return [platform === 'darwin' ? 'open' : 'xdg-open', [url]]
+}
+
+export function stopHint(platform, pid) {
+  return platform === 'win32' ? `taskkill /PID ${pid} /T /F` : `kill ${pid}`
+}
+
+// The verification package lives in the issue's "Work log" (ADR-0020); until it exists,
+// the PR's "Progress" comment is the closest thing.
+function verificationList({ issueComments, prComments, authors, work }) {
+  const workLog = (issueComments ?? []).findLast((c) =>
+    work.isHeadedBy(c, WORK_LOG_HEADING, authors),
+  )
+  if (workLog)
+    return `From the "Work log" comment by ${work.commentAuthor(workLog)}:\n\n${workLog.body.trim()}`
+  const progress = work.latestProgress(prComments, authors)
+  if (progress) return `${work.progressSource(progress, 'the PR')}:\n\n${progress.body.trim()}`
+  return 'No "Work log" or "Progress" comment with a verification list yet.'
+}
+
+async function waitUntilServing(url, io) {
+  for (let i = 0; i < SERVE_TRIES; i++) {
+    if (await io.isServing(url)) return true
+    await io.sleep(1000)
+  }
+  return false
+}
+
+// verify runs the branch's own install scripts, seed and app: none of them gets a credential.
+// Blank, not removed, because run() and spawnDetached() merge env over process.env.
+// shortcut: a deny list; an allow list would also cut the system variables pnpm and wrangler need on
+// Windows. Case-insensitive because Windows variable names are.
+const CREDENTIAL =
+  /^(GH|GITHUB|BOARD|CLOUDFLARE|SENTRY|UPTIMEROBOT)_|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|PRIVATE|_AUTH|_KEY$/i
+export function withoutCredentials(env) {
+  return Object.fromEntries(
+    Object.keys(env)
+      .filter((key) => CREDENTIAL.test(key))
+      .map((key) => [key, '']),
+  )
+}
+
+export async function verify(args, config, io) {
+  checkVerifyArgs(args)
+  if (args.pull) throw new Error('verify --pull is not available yet.')
+  // Loaded on call: work.mjs imports this module to parse and dispatch, and a static cycle breaks
+  // whichever module loads first.
+  const work = await import('./work.mjs')
+  const [number] = args.numbers
+  const repo = config.github.repository
+  const act = work.actor(args, io)
+  const health = `${VERIFY_URL}/health`
+  const branch = work.readBranches(io).get(number)?.branch
+  if (!branch) throw new Error(`#${number} has no branch yet: pnpm work start ${number}`)
+  if (!args.dryRun && (await io.isServing(health)))
+    throw new Error(`Something already answers on ${VERIFY_URL}: stop it before verifying again.`)
+
+  const dir = verifyDir()
+  checkOut({ branch, dir, act, io, work })
+
+  const apiDir = join(dir, 'apps', 'api')
+  const wrangler = join(apiDir, WRANGLER)
+  const persist = join(apiDir, VERIFY_PERSIST)
+  const branchEnv = withoutCredentials(io.env)
+  const visible = (cwd) => ({ cwd, isVisible: true, env: branchEnv })
+  act('pnpm', ['install'], visible(dir))
+
+  // --keep-data reuses the previous run's database only if its seed finished; otherwise it starts fresh.
+  const seeded = join(persist, SEEDED_MARKER)
+  const keepsData = Boolean(args.keepData) && io.exists(seeded)
+  if (args.keepData && !keepsData)
+    io.log('No complete database from a previous run: starting a fresh one.')
+  if (keepsData && !args.dryRun)
+    refuseUnknownMigrations({
+      number,
+      dir,
+      io,
+      appliedIn: (db) =>
+        io.run(
+          'node',
+          [
+            wrangler,
+            'd1',
+            'execute',
+            db,
+            '--local',
+            '--persist-to',
+            persist,
+            '--json',
+            '--command',
+            'SELECT name FROM d1_migrations',
+          ],
+          { cwd: apiDir, env: branchEnv },
+        ),
+    })
+
+  // The Worker serves the built SPA (ADR-0073), as in production.
+  act('pnpm', ['--filter', '@workampo/web', 'build'], visible(dir))
+
+  if (keepsData) io.log(`Keeping ${persist}: only new migrations are applied, no seed.`)
+  else if (args.dryRun) io.log(`Would remove ${persist}`)
+  else io.remove(persist)
+
+  for (const db of Object.values(LOCAL_DATABASES))
+    applyMigrations({
+      act,
+      keepsData,
+      number,
+      args: [wrangler, 'd1', 'migrations', 'apply', db, '--local', '--persist-to', persist],
+      options: visible(apiDir),
+    })
+
+  if (!keepsData) {
+    act('node', [join('scripts', 'db', 'seed.mjs'), '--persist-to', persist], visible(dir))
+    if (!args.dryRun) io.writeFile(seeded, `${new Date().toISOString()}\n`)
+  }
+
+  const dev = [wrangler, 'dev', '--local', '--ip', '127.0.0.1', '--port', '8787']
+  dev.push('--persist-to', persist)
+  const [openFile, openArgs] = openCommand(io.platform, health)
+  if (args.dryRun) {
+    io.log(`Would start in the background: ${['node', ...dev].map(work.shown).join(' ')}`)
+    io.log(`Would run: ${[openFile, ...openArgs].map(work.shown).join(' ')}`)
+  } else {
+    const log = join(apiDir, VERIFY_LOG)
+    const pid = io.spawnDetached('node', dev, { cwd: apiDir, log, env: branchEnv })
+    if (!(await waitUntilServing(health, io))) {
+      const hint = stopHint(io.platform, pid)
+      const [stop, ...stopArgs] = hint.split(' ')
+      const isStopped = work.tryRun(io, stop, stopArgs) !== null
+      const notServing = `wrangler dev did not answer after ${SERVE_TRIES} tries 1 s apart`
+      throw new Error(
+        isStopped
+          ? `${notServing} and was stopped: see ${log}`
+          : `${notServing} and could not be stopped: stop process ${pid} with ${hint}; see ${log}`,
+      )
+    }
+    io.log(`App running at ${VERIFY_URL} (log: ${log}).`)
+    io.log(`Stop it with: ${stopHint(io.platform, pid)}`)
+    if (work.tryRun(io, openFile, openArgs) === null) io.warn(`Open ${health} in the browser.`)
+  }
+
+  const [open] = work.ghJson(io, [
+    'pr',
+    'list',
+    '--repo',
+    repo,
+    '--head',
+    branch,
+    '--state',
+    'open',
+    '--json',
+    'number',
+  ])
+  const list = verificationList({
+    issueComments: work.readComments(io, repo, number),
+    prComments: open ? work.readComments(io, repo, open.number) : [],
+    authors: work.trustedAuthors(config),
+    work,
+  })
+  io.log(`\n${list}`)
+}
+
+// One shared folder, detached so the branch can stay checked out in the main working tree.
+function checkOut({ branch, dir, act, io, work }) {
+  work.tryRun(io, 'git', ['fetch', 'origin', branch])
+  const isPushed = work.tryRun(io, 'git', ['rev-parse', '--verify', '--quiet', `origin/${branch}`])
+  const ref = isPushed ? `origin/${branch}` : branch
+  if (!io.exists(dir)) return act('git', ['worktree', 'add', '--detach', dir, ref])
+  // The folder is for testing, not editing: local changes are dropped so the app runs the pushed code.
+  act('git', ['-C', dir, 'checkout', '--force', '--detach', ref])
+  // Never -x: it would delete the kept database in .wrangler/ and node_modules.
+  act('git', ['-C', dir, 'clean', '-fd'])
+}
+
+// A kept database ahead of the branch (another ticket's migrations) would run this branch's code on a
+// schema it does not know; starting fresh is the person's call, never taken here.
+function refuseUnknownMigrations({ number, dir, io, appliedIn }) {
+  const unknown = Object.entries(LOCAL_DATABASES).flatMap(([kind, db]) => {
+    const branchMigrations = new Set(io.list(join(dir, MIGRATIONS, `${kind}.d1`)))
+    const [{ results }] = JSON.parse(appliedIn(db))
+    return results.map((row) => row.name).filter((name) => !branchMigrations.has(name))
+  })
+  if (unknown.length)
+    throw new Error(
+      `The kept database has migrations this branch does not have: ${unknown.join(', ')}. Run pnpm work verify ${number} --fresh-data to start from a fresh database.`,
+    )
+}
+
+function applyMigrations({ act, keepsData, number, args, options }) {
+  try {
+    act('node', args, options)
+  } catch (error) {
+    if (!keepsData) throw error
+    throw new Error(
+      `A new migration does not apply to the kept data (${error.message}). Run pnpm work verify ${number} --fresh-data to start from a fresh database.`,
+    )
+  }
+}
