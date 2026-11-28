@@ -393,7 +393,8 @@ export function NavItem({
       className={cx(
         'flex h-9 items-center gap-3 rounded-lg text-body hover:bg-nav-hover hover:text-text max-lg:h-11',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui',
-        current ? 'bg-nav-active font-semibold text-text' : 'text-text-1',
+        // Forced colours drop the active background; the outline keeps the current page visible (ticket 208).
+        current ? 'bg-nav-active font-semibold text-text forced-colors:outline' : 'text-text-1',
         rail ? 'w-10 justify-center' : 'w-full px-2.5',
         className,
       )}

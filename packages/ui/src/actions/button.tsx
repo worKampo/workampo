@@ -28,6 +28,8 @@ export function buttonClassName({ variant = 'primary', size = 'default' }: Butto
     'inline-flex items-center justify-center gap-2 rounded-lg text-body font-medium',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui',
     'disabled:cursor-not-allowed disabled:bg-muted disabled:text-text-3',
+    // Busy keeps its colours and focus (fading reads as disabled) and draws a spinner in CSS (ticket 208).
+    'aria-busy:cursor-progress aria-busy:before:size-4 aria-busy:before:shrink-0 aria-busy:before:animate-spin aria-busy:before:rounded-full aria-busy:before:border-2 aria-busy:before:border-current aria-busy:before:border-e-transparent motion-reduce:aria-busy:before:animate-none',
     VARIANTS[variant],
     SIZES[size],
   )

@@ -568,3 +568,14 @@ it('@id:companies-92-9 a cut user name shows whole in a tooltip', async () => {
 
   expect((await screen.findByRole('tooltip')).textContent).toBe(LONG_NAME)
 })
+
+it('the current item is outlined in forced colours, which drop its background (ticket 208)', async () => {
+  await renderShell()
+
+  const nav = within(screen.getByRole('navigation'))
+
+  expect(nav.getByRole('link', { name: 'Inicio' }).className.split(/\s+/)).toContain(
+    'forced-colors:outline',
+  )
+  expect(nav.getByRole('link', { name: 'Otra' }).className).not.toContain('forced-colors:outline')
+})

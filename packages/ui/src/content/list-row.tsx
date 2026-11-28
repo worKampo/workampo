@@ -6,7 +6,7 @@ export function CardList({ className, ...props }: ComponentProps<'ul'>) {
   return (
     <ul
       className={cx(
-        'divide-y divide-muted overflow-hidden rounded-xl border border-border bg-surface',
+        'divide-y divide-muted overflow-hidden rounded-xl border border-card-border bg-surface',
         className,
       )}
       {...props}

@@ -6,7 +6,7 @@ The visual language, components, patterns and copy rules for every user interfac
 
 | Principle | Rule |
 |---|---|
-| Grey chrome, white surfaces | The shell (sidebar, topbar, page background) is grey `--chrome`. Content sits on white `--surface` islands (cards, tables, drawers, dialogs). In dark mode the chrome is black and surfaces are near-black. |
+| Grey chrome, white surfaces | The shell (sidebar, topbar, page background) is grey `--chrome`. Content sits on white `--surface` islands (cards, tables, drawers, dialogs). In dark mode the chrome is a warm dark grey (`#1b1b1d`) and surfaces are one step lighter (`#232326`), with the drawer a step above them; fields are white in light mode, everywhere. `scripts/design/token-contrast.test.mjs` checks text at 4.5:1 and field borders at 3:1 on every background, in both themes (ticket 208). |
 | Ink is the accent | Primary buttons, focus rings, selected states and progress use ink (`--ui`). The only other colour with a role is `--commercial` for a business moment, one per screen ([patterns](patterns.md#commercial-emphasis-adr-0070), ADR-0070). Marketing pages use the logo palette freely ([patterns](patterns.md#marketing-pages-adr-0070)). |
 | Colour only for meaning | Green `--pos`, blue `--info`, red `--neg` mark state (badges, banners, charts). Amber `--warn-*` is reserved for staff sessions and warnings; sky `--commercial` for business moments. Never colour for decoration in the app. |
 | Inverted feedback | Toast, tooltip and save bar use ink background with inverted text. |

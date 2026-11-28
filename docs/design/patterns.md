@@ -37,7 +37,7 @@ Backoffice: same shell and style. Company button shows the product with a STAFF 
 - **Short windows**: the company row and the user stay fixed and the middle (Search, Notifications, the nav and the future foot rows) scrolls.
 - **Safe areas**: `apps/web/index.html` sets `viewport-fit=cover`, so `env(safe-area-inset-*)` has a value. The topbar adds the top inset and both sides, the page both sides, and the side menu the top, the start side and the bottom one under the user.
 - **Tab order on desktop**: "Skip to content", company, collapse or pin, Search, Notifications, the nav, the user and the page.
-- **Background**: flat `--chrome` in light and dark, the main column too, so the whole page is grey in light and black in dark. Cards, tables, panels and popovers sit on `--surface`.
+- **Background**: flat `--chrome` in light and dark, the main column too, so the whole page is grey in light and warm dark grey in dark. Cards, tables, panels and popovers sit on `--surface`.
 - **Areas**: the area tree selector (ticket 73, [ADR-0072](../adr/0072-organization-units-and-scoped-roles.md)) is not in the shell. It goes in the head of each page scoped to a unit; company pages do not show it. The sidebar stays the company's.
 - **Long names**: one line with an ellipsis. In the expanded sidebar the tooltip of the company and user names appears only when the text is cut, on hover and on focus; the accessible name is always the full one. Every name has `dir="auto"`.
 - **Accepted departures from the mockup**: no chevron on the company button and no icon on "Sign out".

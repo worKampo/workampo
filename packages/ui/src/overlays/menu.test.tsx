@@ -241,3 +241,13 @@ it('@id:companies-92-5 ArrowUp opens on the last item when it is a radio item', 
     expect(document.activeElement).toBe(screen.getByRole('menuitemradio', { name: 'Català' })),
   )
 })
+
+it('the checked option is outlined in forced colours, where the check mark alone may not stand out (ticket 208)', async () => {
+  await renderLanguageMenu()
+
+  const checked = screen.getByRole('menuitemradio', { name: 'Español' })
+
+  expect(checked.getAttribute('aria-checked')).toBe('true')
+  const classes = checked.className.split(/\s+/)
+  expect(classes).toContain('forced-colors:aria-checked:outline-solid')
+})
