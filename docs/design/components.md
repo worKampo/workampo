@@ -247,7 +247,7 @@ Custom (`Page` in `packages/ui/src/layout/`). A page inside the app shell: its `
 
 Custom (`CardScreen` in `packages/ui/src/layout/`). The layout of the [card screens](patterns.md#public-pages-and-auth): sign in and its code, choose and create a company, accept an invitation, return from checkout.
 
-- Anatomy: a page header with the worKampo logo (later the company's), then one `Card` with the screen's `h1` title and its task; nothing else on the page.
+- Anatomy: a page header with the worKampo logo (later the company's): the colour mark at 40 px with the name at 18 px (ticket 194), then one `Card` with the screen's `h1` title and its task; nothing else on the page.
 - Header slot: `header` renders at the right of the logo, outside the card, in a row that wraps (`flex-wrap`) on a 200 % zoom. The sign-in and code pages put the [language selector](patterns.md#public-pages-and-auth) there; `SystemPage` does not use it.
 - Sizes: `--chrome` background at every size; header and card 384 px wide at most, centred; padding 24 at the top on phone and 64 from 640 px; 16 px from the screen edges on phone, where the card keeps its border and radius and sits at the top so the keyboard does not cover it.
 - Accessibility: the header is the `banner` landmark and the card sits in `main`; the title is the page's only `h1`.
