@@ -57,7 +57,7 @@ const corsHeaders = (response: Response) =>
   [...response.headers.keys()].filter((name) => name.startsWith('access-control-allow-'))
 
 describe('PATCH /api/me', () => {
-  it.fails('@id:access-94-3 saves a language of the list and GET /api/me gives it back', async () => {
+  it('@id:access-94-3 saves a language of the list and GET /api/me gives it back', async () => {
     const { token, userId } = await newSession()
 
     const response = await patchJson(token, { language: 'es' })
@@ -73,7 +73,7 @@ describe('PATCH /api/me', () => {
     expect(await languageOf(userId)).toBe('es')
   })
 
-  it.fails('R12 GET and PATCH answer exactly id, email, name and language', async () => {
+  it('R12 GET and PATCH answer exactly id, email, name and language', async () => {
     const { token } = await newSession()
 
     const read = await (await me(token)).json<object>()
@@ -83,7 +83,7 @@ describe('PATCH /api/me', () => {
     expect(Object.keys(written).sort()).toEqual(['email', 'id', 'language', 'name'])
   })
 
-  it.fails('R12 logs nothing', async () => {
+  it('R12 logs nothing', async () => {
     const logs = (['log', 'info', 'warn', 'error'] as const).map((method) =>
       vi.spyOn(console, method).mockImplementation(() => {}),
     )
@@ -97,7 +97,7 @@ describe('PATCH /api/me', () => {
   })
 
   for (const language of ['fr', 'ES', 'es-ES', '../en', '', 123, null])
-    it.fails(`R1 the language ${JSON.stringify(language)} answers 400 and changes nothing`, async () => {
+    it(`R1 the language ${JSON.stringify(language)} answers 400 and changes nothing`, async () => {
       const { token, userId } = await newSession()
 
       await expectProblem(await patchJson(token, { language }), {
@@ -107,7 +107,7 @@ describe('PATCH /api/me', () => {
       expect(await languageOf(userId)).toBeNull()
     })
 
-  it.fails('R1 an empty body or a field of more answers 400 and changes nothing', async () => {
+  it('R1 an empty body or a field of more answers 400 and changes nothing', async () => {
     const { token, userId } = await newSession()
 
     for (const body of [{}, { language: 'es', theme: 'dark' }])
@@ -118,7 +118,7 @@ describe('PATCH /api/me', () => {
     expect(await languageOf(userId)).toBeNull()
   })
 
-  it.fails('R2 changes only the account of the session, and a userId in the body is refused', async () => {
+  it('R2 changes only the account of the session, and a userId in the body is refused', async () => {
     const ana = await newSession()
     const bea = await newSession()
 
@@ -132,7 +132,7 @@ describe('PATCH /api/me', () => {
     expect(await languageOf(bea.userId)).toBeNull()
   })
 
-  it.fails('R3 without a session, with a made-up one or a signed-out one answers 401 and changes nothing', async () => {
+  it('R3 without a session, with a made-up one or a signed-out one answers 401 and changes nothing', async () => {
     const { token, userId } = await newSession()
     const signedOut = await exports.default.fetch(`${ORIGIN}/api/sessions/current`, {
       method: 'DELETE',
@@ -148,7 +148,7 @@ describe('PATCH /api/me', () => {
     expect(await languageOf(userId)).toBeNull()
   })
 
-  it.fails('R4 a body that is not JSON answers 400 and changes nothing', async () => {
+  it('R4 a body that is not JSON answers 400 and changes nothing', async () => {
     const { token, userId } = await newSession()
 
     for (const [contentType, body] of [
@@ -165,7 +165,7 @@ describe('PATCH /api/me', () => {
     expect(await languageOf(userId)).toBeNull()
   })
 
-  it.fails('R4 malformed JSON answers 400 api.malformed_json and changes nothing', async () => {
+  it('R4 malformed JSON answers 400 api.malformed_json and changes nothing', async () => {
     const { token, userId } = await newSession()
 
     await expectProblem(await patchMe({ token, body: '{"language":' }), {

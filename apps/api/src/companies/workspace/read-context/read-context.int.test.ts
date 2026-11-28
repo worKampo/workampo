@@ -83,6 +83,7 @@ describe('GET /api/t/:slug/', () => {
       name: 'Northwind Logistics',
       slug: company.slug,
       role: 'owner',
+      defaultLanguage: 'es',
     })
   })
 
@@ -150,7 +151,7 @@ describe('GET /api/t/:slug/', () => {
   })
 
   // Both on the one local shard, with different defaults: a read by anything but the tenant shows.
-  it.fails('@id:access-94-4 R8 gives each member the default language of their own company', async () => {
+  it('@id:access-94-4 R8 gives each member the default language of their own company', async () => {
     const ana = await newSession()
     const anaCompany = await createCompany(ana.token, { defaultLanguage: 'es' })
     const bea = await newSession()
