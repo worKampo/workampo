@@ -552,6 +552,14 @@ const ISSUE_15 = {
   state: 'OPEN',
 }
 const BRANCH_15 = 'feature/15-invitar-por-email-a-los-miembros'
+const refinementComment = (date) => ({
+  id: 901,
+  user: { login: 'workampo-agents[bot]', type: 'Bot' },
+  body: `## Refinement (${date.slice(0, 10)})\n\n**Resultado:** Ready`,
+  created_at: date,
+  updated_at: date,
+})
+const RECENT_REFINEMENT = refinementComment('2026-11-10T09:00:00Z')
 const WRITE_CALLS = [
   'git switch',
   'git fetch',
@@ -588,6 +596,9 @@ function startIo(overrides = {}, options = {}) {
       'git add': '',
       'git commit': '',
       'git push': '',
+      // A recent refinement and no later master commit, so the refinement-age check passes.
+      [COMMENTS]: commentsOf([{ number: 15, comments: [RECENT_REFINEMENT] }]),
+      'git log': '',
       ...overrides,
     },
     options,
@@ -754,6 +765,81 @@ test('start --dry-run prints every action, writes nothing and never prints the t
     /Would run: GIT_CONFIG_VALUE_0=<GH_TOKEN header> git push https:\/\/github\.com\/worKampo/,
   )
   assert.ok(!out.includes(TOKEN))
+})
+
+const REFINEMENT_TODO = { todo: 'ticket 218' }
+const OLD_REFINEMENT = refinementComment('2026-11-03T10:00:00Z')
+const withComments = (comments) => ({
+  [COMMENTS]: commentsOf([{ number: 15, comments }]),
+})
+const startedWrites = (io) =>
+  writeCalls(io).filter((c) => /^(git switch|git add|git commit|git push|gh project)/.test(c))
+const patchCall = (io) =>
+  io.calls.find((call) => call.includes('PATCH') && call.join(' ').includes('issues/comments/901'))
+
+test(
+  'start reads the refinement and starts as today when it is recent with no later commit',
+  REFINEMENT_TODO,
+  async () => {
+    const io = startIo()
+    await start({ numbers: [15] }, CONFIG, io)
+    assert.ok(io.calls.some((call) => call.join(' ').includes('issues/15/comments')))
+    assert.ok(startedWrites(io).some((c) => c.startsWith('git switch')))
+    assert.equal(patchCall(io), undefined)
+  },
+)
+
+test(
+  'start stops on an old refinement before creating the branch or moving the card',
+  REFINEMENT_TODO,
+  async () => {
+    const io = startIo(withComments([OLD_REFINEMENT]))
+    await assert.rejects(
+      async () => start({ numbers: [15] }, CONFIG, io),
+      (error) => {
+        assert.match(error.message, /15 days/)
+        assert.match(error.message, /Definition of Ready/)
+        assert.match(error.message, /--refined-ok/)
+        return true
+      },
+    )
+    assert.deepEqual(startedWrites(io), [])
+    assert.deepEqual(io.writes, {})
+  },
+)
+
+test('start stops without a "Refinement" comment and says so', REFINEMENT_TODO, async () => {
+  const stranger = { ...RECENT_REFINEMENT, user: { login: 'someone', type: 'User' } }
+  const io = startIo(withComments([stranger]))
+  await assert.rejects(async () => start({ numbers: [15] }, CONFIG, io), /no "Refinement" comment/i)
+  assert.deepEqual(startedWrites(io), [])
+})
+
+test(
+  'start --refined-ok goes on after the review and dates the "Refinement" comment today',
+  REFINEMENT_TODO,
+  async () => {
+    const io = startIo({ ...withComments([OLD_REFINEMENT]), 'gh api': '{}' })
+    await start({ numbers: [15], refinedOk: true }, CONFIG, io)
+    const patch = patchCall(io)
+    assert.ok(patch, io.calls.map((call) => call.join(' ')).join('\n'))
+    assert.equal(patch[0], 'gh')
+    assert.match([...patch, ...io.inputs].join('\n'), /## Refinement \(2026-11-18\)/)
+    assert.ok(startedWrites(io).some((c) => c.startsWith('git switch')))
+  },
+)
+
+test('start --refined-ok --dry-run only prints the comment update', REFINEMENT_TODO, async () => {
+  const io = startIo({ ...withComments([OLD_REFINEMENT]), 'gh api': '{}' })
+  await start({ numbers: [15], refinedOk: true, dryRun: true }, CONFIG, io)
+  assert.equal(patchCall(io), undefined)
+  assert.deepEqual(writeCalls(io), [])
+  assert.match(io.output.join('\n'), /Would[^\n]*issues\/comments\/901/)
+})
+
+test('start parses --refined-ok, which only start takes', REFINEMENT_TODO, () => {
+  assert.equal(parseArgs(['start', '15', '--refined-ok']).refinedOk, true)
+  assert.throws(() => parseArgs(['verify', '15', '--refined-ok']), /Unknown option "--refined-ok"/)
 })
 
 test('a failed push never shows the token or its header', () => {
