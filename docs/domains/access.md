@@ -174,6 +174,49 @@ Rule: Las pantallas de entrada son nuestras, sin contraseña y en el idioma del 
     Given el smoke de staging crea un código para su usuario con la API de WorkOS
     When lo escribe en la pantalla de código
     Then entra con sesión, sin usar ninguna contraseña
+
+@wip(#94)
+Rule: Elijo el idioma de la interfaz y la app lo recuerda
+
+  @id:access-94-1
+  Example: Cambiar el idioma en /login no pierde el email escrito
+    Given estoy en /login en inglés
+    When elijo "Español"
+    Then la página pasa a español sin perder el email que había escrito
+
+  @id:access-94-2
+  Example: El idioma elegido antes de entrar se guarda en la cuenta
+    Given elegí "Español" en /login
+    When entro
+    Then mi cuenta guarda "es" como idioma
+    And la app está en español
+
+  @id:access-94-3
+  Example: El idioma elegido en el menú de usuario sigue en otro navegador
+    Given tengo sesión
+    When elijo "English" en mi menú de usuario
+    Then la app pasa a inglés
+    And al entrar desde otro navegador sigue en inglés
+
+  @id:access-94-4
+  Example: Sin idioma elegido manda el idioma por defecto de la empresa
+    Given mi cuenta no tiene idioma elegido
+    And la empresa tiene "es" por defecto
+    And mi navegador pide inglés
+    When abro la empresa
+    Then la app está en español
+
+  @id:access-94-5
+  Example: Con un idioma del navegador que no tenemos /login está en inglés
+    Given mi cuenta no tiene idioma elegido y no estoy en una empresa
+    And mi navegador pide francés
+    When abro /login
+    Then la página está en inglés
+
+  @id:access-94-6
+  Example: El documento declara el idioma de la app
+    Given la app está en español
+    Then el documento declara lang="es"
 ```
 
 ## Terms
