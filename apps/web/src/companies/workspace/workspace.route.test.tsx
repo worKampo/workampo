@@ -618,6 +618,24 @@ describe('the language group of the user menu', () => {
     expect(screen.getByText('Bienvenido a Northwind Logistics')).toBeTruthy()
   })
 
+  it('@id:access-94-3 signing out while the choice saves keeps the language of the page', async () => {
+    const saving = held<Response>()
+    const api = languageApi({ patch: () => saving.promise })
+    const { router } = await openHome((request) =>
+      request.method === 'DELETE' ? new Response(null, { status: 204 }) : api(request),
+    )
+    const { menu } = await openAccountMenu(/Ana/)
+
+    await userEvent.click(within(menu).getByRole('menuitemradio', { name: 'English' }))
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Cerrar sesión' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+    saving.release(Response.json({ ...ANA, language: 'en' }))
+    // The late save has nothing to wait on that shows; give it time to settle.
+    await new Promise((resolve) => setTimeout(resolve, 100))
+
+    expect(document.documentElement.lang).toBe('es')
+  })
+
   // Catalan, since es and en are each other's chain and already loaded.
   it('@id:access-94-3 texts that fail to load save nothing, change nothing and say so in the menu', async () => {
     texts.gate = (language) =>
@@ -682,6 +700,23 @@ describe('the company language', () => {
 
     expect(await screen.findByText('Et donem la benvinguda a Northwind Logistics')).toBeTruthy()
     expect(document.documentElement.lang).toBe('ca')
+  })
+
+  it('@id:access-94-2 a me without its language, as the sign-in leaves when GET /api/me fails, keeps the cookie and saves nothing', async () => {
+    setCookie(`${LANGUAGE_COOKIE}=ca; Secure; Path=/`)
+    const sent: unknown[] = []
+    const api = languageApi({ sent })
+    renderApp({
+      path: '/c/northwind',
+      answer: (request) =>
+        new URL(request.url).pathname === '/api/me' && request.method === 'GET'
+          ? Response.json(ANA)
+          : api(request),
+    })
+
+    expect(await screen.findByText(HOME)).toBeTruthy()
+    expect(sent).toEqual([])
+    expect(document.cookie).toContain(`${LANGUAGE_COOKIE}=ca`)
   })
 
   it('@id:access-94-4 a cookie whose copy failed loses to the company default', async () => {

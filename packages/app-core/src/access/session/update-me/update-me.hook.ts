@@ -3,16 +3,20 @@ import type { Language } from '@workampo/i18n'
 import type { ApiClient } from '../../../_shared/api-client'
 import { useApiClient } from '../../../_shared/api-client-context'
 import { ME_QUERY_KEY } from '../../_api/query-keys'
-import { updateMe } from '../../_api/session.api'
+import { type getMe, updateMe } from '../../_api/session.api'
 
-// Same session, so only me changes: never replaceSession.
+// Same session, so only me changes: never replaceSession. A late answer after a sign-out or another
+// sign-in must not bring the previous account back.
 export function useUpdateMe() {
   const client = useApiClient()
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: (input: { language: Language }) => updateMe(client, input),
-    onSuccess: (me) => queryClient.setQueryData(ME_QUERY_KEY, me),
+    onSuccess: (me) => {
+      const cached = queryClient.getQueryData<Awaited<ReturnType<typeof getMe>>>(ME_QUERY_KEY)
+      if (cached?.id === me.id) queryClient.setQueryData(ME_QUERY_KEY, me)
+    },
   })
 }
 

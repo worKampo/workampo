@@ -11,13 +11,14 @@ type Me = { language?: Language | null } | null
 // For the router's guards: the account's choice, then the company's default, then the choice made
 // before signing in, then the browser (ADR-0047). A choice made before signing in moves to an account
 // that has none; an account that has one keeps it, so a cookie left on a shared browser never overwrites it.
+// A me without `language` (the sign-in's fallback when GET /api/me fails) is unknown, not none: no copy.
 export async function syncLanguage(
   context: { queryClient: QueryClient; apiClient: ApiClient },
   { me, companyDefault }: { me: Me; companyDefault?: Language | undefined },
 ) {
   const cookie = readLanguageCookie()
   if (me?.language && cookie) deleteLanguageCookie()
-  const copied = me && !me.language && cookie ? await copyToAccount(context, cookie) : undefined
+  const copied = me?.language === null && cookie ? await copyToAccount(context, cookie) : undefined
   const language = copied ?? me?.language ?? companyDefault ?? cookie ?? browserLanguage()
   if (language === i18next.language) return
 

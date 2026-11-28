@@ -187,6 +187,7 @@ Rule: Elijo el idioma de la interfaz y la app lo recuerda
   @id:access-94-2
   Example: El idioma elegido antes de entrar se guarda en la cuenta
     Given elegí "Español" en /login
+    And mi cuenta no tiene idioma guardado
     When entro
     Then mi cuenta guarda "es" como idioma
     And la app está en español

@@ -40,3 +40,18 @@ it('@id:access-94-2 saveMyLanguage, for the router guards, saves and caches the 
   ])
   expect(queryClient.getQueryData(ME_QUERY_KEY)).toEqual({ ...ANA, language: 'es' })
 })
+
+it('@id:access-94-3 a late answer after the session changed does not bring the previous account back', async () => {
+  const BEA = { id: 'u2', email: 'bea@example.com', name: 'Bea', language: null }
+  const { wrapper, queryClient } = hookWrapper((sent) => {
+    // Another sign-in lands while the save is on its way.
+    queryClient.setQueryData(ME_QUERY_KEY, BEA)
+    return answerWithLanguage(sent)
+  })
+  queryClient.setQueryData(ME_QUERY_KEY, ANA)
+  const { result } = renderHook(() => useUpdateMe(), { wrapper })
+
+  await act(() => result.current.mutateAsync({ language: 'en' }))
+
+  expect(queryClient.getQueryData(ME_QUERY_KEY)).toEqual(BEA)
+})

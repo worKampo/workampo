@@ -215,3 +215,29 @@ it('items and radio items are 44 px tall on a coarse pointer', async () => {
   ])
     expect(item.className).toMatch(/(^| )pointer-coarse:h-11( |$)/)
 })
+
+it('@id:companies-92-5 ArrowUp opens on the last item when it is a radio item', async () => {
+  render(
+    <Menu>
+      <MenuTrigger>Ana</MenuTrigger>
+      <MenuContent>
+        <MenuItem>Profile</MenuItem>
+        <MenuRadioGroup label="Idioma" value="es">
+          {LANGUAGES.map(({ value, name }) => (
+            <MenuRadioItem key={value} value={value}>
+              {name}
+            </MenuRadioItem>
+          ))}
+        </MenuRadioGroup>
+      </MenuContent>
+    </Menu>,
+  )
+  const trigger = screen.getByRole('button', { name: 'Ana' })
+  trigger.focus()
+
+  fireEvent.keyDown(trigger, { key: 'ArrowUp' })
+
+  await waitFor(() =>
+    expect(document.activeElement).toBe(screen.getByRole('menuitemradio', { name: 'Català' })),
+  )
+})

@@ -1,7 +1,9 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { createLink, getRouteApi, Outlet, useNavigate } from '@tanstack/react-router'
-import { useMe } from '@workampo/app-core/access/me'
+import { meQueryOptions, useMe } from '@workampo/app-core/access/me'
 import { useSignOut } from '@workampo/app-core/access/session/sign-out'
 import { useUpdateMe } from '@workampo/app-core/access/session/update-me'
+import { useApiClient } from '@workampo/app-core/api-client-context'
 import { useCompanyContext } from '@workampo/app-core/companies/workspace/read-context'
 import { errorKeyOf } from '@workampo/app-core/errors'
 import { LANGUAGE_NAMES, LANGUAGES, type Language } from '@workampo/i18n'
@@ -178,6 +180,8 @@ function useLanguageChoice() {
   const { i18n } = useTranslation()
   const { data: me } = useMe()
   const updateMe = useUpdateMe()
+  const queryClient = useQueryClient()
+  const meKey = meQueryOptions(useApiClient()).queryKey
   const [pending, setPending] = useState<Language>()
   const [error, setError] = useState<unknown>()
 
@@ -189,7 +193,8 @@ function useLanguageChoice() {
     try {
       await loadLanguage(language)
       await updateMe.mutateAsync({ language })
-      await i18n.changeLanguage(language)
+      // A sign-out or another account while saving: the page is no longer that account's.
+      if (queryClient.getQueryData(meKey)?.id === me?.id) await i18n.changeLanguage(language)
     } catch (failure) {
       setError(failure)
     }

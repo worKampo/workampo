@@ -91,7 +91,7 @@ export function MenuContent({
           menu.focusLast.current = false
           event.preventDefault()
           const items = event.currentTarget.querySelectorAll<HTMLElement>(
-            '[role="menuitem"]:not([data-disabled])',
+            '[role="menuitem"]:not([data-disabled]), [role="menuitemradio"]:not([data-disabled])',
           )
           items[items.length - 1]?.focus()
         }}
