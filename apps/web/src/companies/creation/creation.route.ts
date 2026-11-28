@@ -1,6 +1,7 @@
 import { createLazyRoute, createRoute, redirect } from '@tanstack/react-router'
 import { meQueryOptions } from '@workampo/app-core/access/me'
 import { rootRoute } from '../../_shared/router/root-route'
+import { syncLanguage } from '../../access/language'
 
 export const newCompanyRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -10,6 +11,7 @@ export const newCompanyRoute = createRoute({
   beforeLoad: async ({ context, location }) => {
     const me = await context.queryClient.fetchQuery(meQueryOptions(context.apiClient))
     if (!me) throw redirect({ to: '/login', search: { returnTo: location.href } })
+    await syncLanguage(context, { me })
   },
 }).lazy(() =>
   import('./new-company/new-company.page').then(({ NewCompanyPage }) =>

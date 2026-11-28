@@ -170,6 +170,7 @@ describe('POST /api/companies', () => {
       name: valid.name,
       slug,
       role: 'owner',
+      defaultLanguage: valid.defaultLanguage,
     })
   })
 

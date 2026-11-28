@@ -6,6 +6,9 @@
     "unexpected": "Something went wrong. Try again."
   },
   "sign_out": "Sign out",
+  "language": {
+    "label": "Language"
+  },
   "system_pages": {
     "not_found": {
       "title": "Page not found",

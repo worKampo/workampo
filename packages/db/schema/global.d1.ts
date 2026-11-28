@@ -17,6 +17,8 @@ export const users = sqliteTable(
     email: text().notNull(),
     // Null until the user gives one.
     name: text(),
+    // Null until the user picks one; the company default applies meanwhile.
+    language: text({ enum: ['en', 'es', 'ca'] }),
     createdAt: text().notNull(),
     updatedAt: text().notNull(),
   },

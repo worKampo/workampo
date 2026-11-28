@@ -1,10 +1,13 @@
 import { useNavigate } from '@tanstack/react-router'
 import { Button } from '@workampo/ui/actions'
 import { Text } from '@workampo/ui/content'
+import { Banner } from '@workampo/ui/feedback'
 import { Field, Form, Input } from '@workampo/ui/forms'
 import { CardScreen } from '@workampo/ui/layout'
 import { Trans, useTranslation } from 'react-i18next'
+import { useDocumentTitle } from '../../../_shared/document-title/document-title'
 import { RouterTextLink } from '../../../_shared/router/router-text-link'
+import { LanguageSelect, useLanguageSelect } from '../language-select'
 import { useCodePage } from './code.hook'
 
 export function CodeForm({ email, returnTo }: { email: string; returnTo?: string | undefined }) {
@@ -14,9 +17,12 @@ export function CodeForm({ email, returnTo }: { email: string; returnTo?: string
     email,
     onSignedIn: () => (returnTo ? navigate({ href: returnTo }) : navigate({ to: '/' })),
   })
+  const language = useLanguageSelect()
+  useDocumentTitle(t('code.title'))
 
   return (
-    <CardScreen title={t('code.title')}>
+    <CardScreen title={t('code.title')} header={<LanguageSelect {...language.select} />}>
+      {language.failed && <Banner variant="negative">{t('common:errors.unexpected')}</Banner>}
       <Text>
         <Trans
           t={t}

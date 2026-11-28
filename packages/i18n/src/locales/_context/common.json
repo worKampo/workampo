@@ -8,6 +8,10 @@
   "sign_out": {
     "_screen": "Button that ends the session; the same text wherever it appears."
   },
+  "language": {
+    "label": "Accessible name of the language picker on the sign-in screens; the options are language names, always written in their own language.",
+    "_screen": "The interface language picker: on the sign-in screens and in the account menu."
+  },
   "system_pages": {
     "not_found": {
       "title": "Heading of the 404 page; also the browser tab title before ' · worKampo'.",

@@ -30,3 +30,7 @@ The legal texts are written or reviewed by a lawyer. This decision settles where
 ## More information
 
 Related: [ADR-0063](0063-eu-data-residency.md).
+
+## Updates
+
+- 2026-11-28 (the person, issue 94): `__Host-lang` is a technical personalisation cookie the person sets by choosing a language before sign-in, kept 1 year ([ADR-0047](0047-i18n-from-the-start.md#updates)). It needs no banner; the lawyer confirms it and it goes into the cookie policy of PRD #15.

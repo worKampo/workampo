@@ -76,6 +76,7 @@ it('@id:companies-90-8 /api/me says an account without a name has none', async (
     id: expect.any(String),
     email: expect.any(String),
     name: null,
+    language: null,
   })
 })
 

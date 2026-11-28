@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { fallbackLanguages, resolveLanguage } from './resolve-language'
+import { LANGUAGES } from './index'
+import { fallbackLanguages, isLanguage, resolveLanguage } from './resolve-language'
 
 describe('@id:access-96-17 resolveLanguage', () => {
   it('a browser that asks for Spanish gets Spanish', () => {
@@ -28,6 +29,39 @@ describe('@id:access-96-17 resolveLanguage', () => {
     expect(resolveLanguage('fr-FR,fr;q=0.9,es;q=0.8,en;q=0.7')).toBe('es')
     expect(resolveLanguage('en;q=0.5, ca-ES')).toBe('ca')
     expect(resolveLanguage('*')).toBe('en')
+  })
+})
+
+describe('resolveLanguage with hostile preferences', () => {
+  it('drops a weight that is not a number or not above zero', () => {
+    expect(resolveLanguage('es;q=abc')).toBe('en')
+    expect(resolveLanguage('es;q=-1')).toBe('en')
+    expect(resolveLanguage('es;q=0, ca;q=0.1')).toBe('ca')
+  })
+
+  it('returns a supported language for a weight far above 1', () => {
+    expect(LANGUAGES).toContain(resolveLanguage('en;q=0.5, es;q=1e9'))
+  })
+
+  it('never takes a path or a made-up tag for a language', () => {
+    expect(resolveLanguage('../es')).toBe('en')
+    expect(resolveLanguage(['../es', '<script>es'])).toBe('en')
+  })
+
+  it('returns a supported language for 4000 entries without throwing', () => {
+    const header = Array.from({ length: 4000 }, (_, i) => `x${i};q=0.${i % 10}`).join(',')
+
+    expect(LANGUAGES).toContain(resolveLanguage(header))
+    expect(LANGUAGES).toContain(resolveLanguage(header.split(',')))
+  })
+})
+
+describe('isLanguage', () => {
+  // The one check of a stored language, such as the cookie's.
+  it('accepts only a code of LANGUAGES, exactly', () => {
+    for (const code of LANGUAGES) expect(isLanguage(code)).toBe(true)
+    for (const value of ['ES', 'es-ES', 'fr', '', '<script>', '../es', 'es;x', 'es\r\n'])
+      expect(isLanguage(value)).toBe(false)
   })
 })
 

@@ -3,6 +3,7 @@ import { meQueryOptions } from '@workampo/app-core/access/me'
 import { type AccessErrorCode, isAccessErrorCode } from '@workampo/domain/access/errors'
 import { safeReturnTo } from '@workampo/domain/access/sign-in/return-to'
 import { rootRoute } from '../../_shared/router/root-route'
+import { syncLanguage } from '../language'
 
 declare module '@tanstack/react-router' {
   // The email reaches the code screen in memory: personal data never goes in a URL (@id:access-96-1).
@@ -28,6 +29,8 @@ export const loginRoute = createRoute({
   beforeLoad: async ({ context, search }) => {
     const me = await context.queryClient.ensureQueryData(meQueryOptions(context.apiClient))
     if (me) throw search.returnTo ? redirect({ href: search.returnTo }) : redirect({ to: '/' })
+    // Also after signing out: the page no longer follows the account that left.
+    await syncLanguage(context, { me })
   },
 }).lazy(() =>
   import('./login/login.page').then(({ LoginPage }) =>

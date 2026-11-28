@@ -4,6 +4,7 @@ import { myCompaniesQueryOptions } from '@workampo/app-core/companies/selection/
 import { entryDestination } from '@workampo/domain/companies/selection/entry-destination'
 import { inAppPath } from '../../_shared/router/in-app-path'
 import { rootRoute } from '../../_shared/router/root-route'
+import { syncLanguage } from '../language'
 
 // No page: / only sends the person where they start (@id:companies-91-7).
 export const homeRoute = createRoute({
@@ -13,6 +14,7 @@ export const homeRoute = createRoute({
     const me = await context.queryClient.ensureQueryData(meQueryOptions(context.apiClient))
     // No returnTo: / is where everyone lands anyway (@id:companies-91-8).
     if (!me) throw redirect({ to: '/login' })
+    await syncLanguage(context, { me })
     // Fetched, not read from the cache: a company created a moment ago must count.
     const destination = entryDestination(
       await context.queryClient.fetchQuery(myCompaniesQueryOptions(context.apiClient)),

@@ -28,3 +28,4 @@ See Decision.
 ## Updates
 
 - 2026-11-23 (the person, ticket 135): the i18n library is decided in [ADR-0073](0073-frontend-stack-and-rate-limiting.md): i18next.
+- 2026-11-28 (the person, issue 94): the SPA resolves the language in the browser, so where the order says `Accept-Language` it uses `navigator.languages`. Before sign-in an explicit choice is kept in the technical cookie `__Host-lang` (`Secure`, `Path=/`, no `Domain`, `SameSite=Lax`, 1 year; only a code of `LANGUAGES`, anything else counts as absent) and comes after the company default in the order; after sign-in the SPA copies it to the account with `PATCH /api/me` and deletes it. With a session the choice goes only to the account; after sign-out `/login` follows the browser again. The account preference cannot go back to "automatic" (no `null`).

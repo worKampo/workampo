@@ -3,6 +3,7 @@ import { meQueryOptions, replaceSession } from '@workampo/app-core/access/me'
 import { myCompaniesQueryOptions } from '@workampo/app-core/companies/selection/list-my-companies'
 import { errorKeyOf } from '@workampo/app-core/errors'
 import { rootRoute } from '../../_shared/router/root-route'
+import { syncLanguage } from '../../access/language'
 
 export const companyPickerRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -11,6 +12,7 @@ export const companyPickerRoute = createRoute({
   beforeLoad: async ({ context, location }) => {
     const me = await context.queryClient.ensureQueryData(meQueryOptions(context.apiClient))
     if (!me) throw redirect({ to: '/login', search: { returnTo: location.href } })
+    await syncLanguage(context, { me })
   },
   loader: async ({ context, location }) => {
     try {
