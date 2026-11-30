@@ -21,7 +21,7 @@ shadcn `Button`. Height 36 / 44, small 32 / 40, padding 0 16 (small 0 12), radiu
 |---|---|---|---|
 | Primary | `--ui` fill, `--on-ui` text; hover `--ui-hover` | `default` | The one main action of a view |
 | Secondary | Transparent, 1 px `--border-hard`, `--text-1b`; hover border and text `--text` | `outline` | Other actions, Cancel |
-| Ghost | Transparent, underlined `--text-1` | `link` | Low-weight inline actions: Discard, Save view |
+| Ghost | Transparent, underlined `--text-1` | `link` | Low-weight inline actions: Discard |
 | Quiet | Transparent; hover `--nav-hover` | `ghost` | Toolbar and row actions, icon buttons in chrome |
 | Subtle | Transparent, 1 px transparent border; hover 1 px `--border-hard` like Secondary; on touch (no hover) always a soft 1 px `--border` | new `subtle` | Icon-only actions inside content, like copying the error reference |
 | Danger | `--neg` fill, `--on-neg` text | `destructive` | Final confirm of a destructive action |
@@ -61,10 +61,10 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 |---|---|---|
 | Checkbox | `Checkbox` | 16 px, ink when checked. Each one has an accessible name ("Select Marc Puig", "Select all") |
 | Choice card | `RadioGroup` item as a card | Padding 12, radius 12, `--border`; selected: `--text` border + 1 px ring |
-| Switch | `Switch` | 36 × 20 track, 13 px thumb. Off: 1.5 px `--field-border` outline and thumb. On: `--ui` track, `--on-ui` thumb. Label next to it, state not conveyed by colour alone |
+| Switch | `Switch` | 36 × 20 track, 13 px thumb. Off: 1.5 px `--field-border` outline and thumb. On: `--ui` track, `--on-ui` thumb. `role="switch"`, label next to it and «Activado» / «Desactivado» beside it, so the state is not conveyed by colour alone (ticket 209) |
 | Segmented | `ToggleGroup` (`type="single"`) | Padding 2 inside a `--border` box, radius 8; segments 28 high, 12 px; selected: `--surface`, `--border-hard`, small shadow, weight 600. `aria-pressed` on each |
 | Tabs | `Tabs` | 36 high, 13 px, bottom border `--border`; selected: 2 px `--text` underline, weight 600. `role="tablist"` / `tab` / `aria-selected`; scrolls horizontally on narrow screens |
-| Filter chip | `Toggle` | 32 high, pill, `--border`, `--surface`; selected: `--text` border, `--muted` fill, `aria-pressed="true"`. "Filters" chip on touch uses `--chrome-control` |
+| Filters button | secondary `Button` + `Popover` (bottom sheet on touch) | Not built yet; PRD #11 builds it. An icon and the summary of the active filters, plus a × icon button «Quitar filtros» while any is active. The form inside has checkbox groups with each option's count and a primary «Ver N miembros». Behaviour: [patterns](patterns.md#lists) (ticket 209, 2026-11-28, replacing the filter chips) |
 | Tag | custom | 24 high pill, `--muted`; a 20 px remove button with `aria-label="Remove …"`; error variant `--neg-bg` / `--neg` (e.g. an invalid email) |
 
 ## Content
@@ -75,14 +75,14 @@ shadcn `Card`.
 
 - Card: `--surface`, 1 px `--card-border` (14 % ink in light, 10 % white in dark), radius 12. Padding 20 (16 on phone); with a header: head 16 16 8, body 0 16 16. `heading` titles a card inside a page with an `h2` (weight 600 `--text`) 12 above its content.
 - Description list: `DescriptionList` (content family), a `<dl>` of term (`--text-2`) and details (`--text`) side by side, 13 px, gap 12, wrapping on a narrow screen; `dir` fixes the details' direction (`ltr` for an address).
-- Stat (KPI): card with padding 16, label in meta, value 24/32 weight 600. When the KPI filters the list below, it is a `<button>` with `aria-pressed`; pressed shows a `--text` border + 1 px ring. The group has `aria-label="Summary, click to filter"`. A KPI that does not filter is a plain card.
-- KPI grid: 4 columns on desktop, 2 on touch, gap 16 / 12.
+- Stat (KPI): card with padding 16, label in meta, value 24/32 weight 600. When the KPIs filter the list below, the group is a `radiogroup` under the foldable «Cifras» title and each KPI a `radio`, none checked at first; the checked one is filled and bold. A KPI that does not filter is a plain card, or a link when it belongs to another page ([patterns](patterns.md#lists); ticket 209, 2026-11-28, replacing `aria-pressed` buttons).
+- KPI grid: 4 columns on desktop, gap 16. No KPI cards below 1024 px (ticket 209, replacing 2 columns on touch).
 
 ### Badges and small marks
 
 | Component | shadcn | Spec |
 |---|---|---|
-| Badge | `Badge` | Pill, padding 2 8, 12/16 weight 500, a 6 px dot in the text colour + text. Variants: `pos` (Active), `info` (Invited), `neg` (Failed), neutral `--muted` (Suspended), `plain` without dot (roles: Owner, Admin) |
+| Badge | `Badge` | Pill, padding 2 8, 12/16 weight 500, a 6 px dot in the text colour + text. Variants: `pos` (Active), `info` (Invited, «Pendiente»), `warn` («Caduca pronto»), `neg` (Failed, «Caducada»), neutral `--muted` («Suspendido»), `plain` without dot (roles: Owner, Admin). Which status gets colour: [patterns](patterns.md#feedback-and-status-colour) |
 | Edited pill | custom | 18 high pill, `--muted`, 11 px weight 600, 6 px `--warn-dot` dot. Only next to a saved view that has unsaved changes |
 | Kbd | `Kbd` | 11/16, min width 16, 1 px `--border-hard` with 2 px bottom, radius 4, `--text-2` |
 | Count | custom | 20 high pill, `--neg` with `--on-neg` text, 11 px weight 600; a dot in the rail and the topbar bell. Notifications only: red here means "unread", never "error" ([patterns](patterns.md#navigation)). The accessible name carries the number ("Notifications, 3 unread") |
@@ -111,7 +111,7 @@ shadcn `Card`.
 
 ### Tables and card lists
 
-shadcn `Table` on desktop; a card list on touch with the same rows.
+shadcn `Table` on desktop; a card list on touch with the same rows. Not built yet, nor the table menu, bulk bar and pager below: PRD #11 builds them from these rules (ticket 209).
 
 | Part | Spec |
 |---|---|
@@ -120,18 +120,27 @@ shadcn `Table` on desktop; a card list on touch with the same rows.
 | Cell | Padding 8 12, top border `--muted`; row hover `--surface-hover`; selected row `--muted` |
 | Numbers | Right aligned, `--text`, tabular |
 | Person cell | Avatar + name (weight 500 `--text`) + secondary line (12/16 `--text-2`); the name links to the record |
+| Row | The whole row opens the record's drawer, with hover; the name stays the link, for keyboard and new tab (ticket 209) |
 | Actions column | 56 wide, a quiet small icon button `aria-label="Actions for {name}"` opening a menu; header text visually hidden |
-| Selection | First column with checkboxes and "Select all" |
-| Card list (touch) | `<ul>`, `--surface`, 1 px `--card-border`, radius 12; each `<li>` padding 12: checkbox, avatar + name line, then badges and meta, row actions as a `…` icon button |
+| Selection | First column with checkboxes; the header one is named «Seleccionar todos», with the tooltip «Quitar selección» while rows are chosen. On touch each checkbox has a 44 px touch area (ticket 209) |
+| Card list (touch) | `<ul>`, `--surface`, 1 px `--card-border`, radius 12; each `<li>` padding 12: checkbox, avatar + name line, then badges and meta, row actions as a `…` icon button. The whole card opens the record (ticket 209) |
+
+### Table menu
+
+A quiet icon button «…» with a tooltip at the end of the list's toolbar, opening a [menu](#popover-and-menu): «Guardar vista…», «Exportar CSV», «Columnas visibles», «Densidad» and «Restablecer vista», disabled while the view has no changes (ticket 209).
 | Row link | `CardList` + `ListRowLink` (content family; `createLink(ListRowLink)` for routes): the whole row is the link, for lists that only open a record (the company picker). Flex, gap 12, min height 56, padding 12, hover `--surface-hover`, inset focus outline; leading slot (avatar), title (weight 500 `--text`), secondary line (12/16 `--text-2`, `aria-hidden`, so the link name is the title), decorative chevron `--text-3`. Rows divided by `--muted` |
 
 ### Bulk bar
 
-Custom. Appears above the list when rows are selected: `--muted` background, radius 12, padding 8 12 8 16. Left: "2 selected" (weight 500); right: secondary small buttons for the bulk actions and a quiet "Clear selection". `role="region"` with `aria-label="Bulk actions"`.
+Custom. Appears above the list when rows are selected: `--muted` background, radius 12, padding 8 12 8 16. Left: «N seleccionados» (weight 500, `role="status"`) and, once the whole page is chosen, «Seleccionar los 214»; right: secondary small buttons for the bulk actions. No «Quitar selección» here: the header checkbox clears it (ticket 209, replacing the quiet "Clear selection"). `role="region"` with `aria-label="Bulk actions"`. Rules: [patterns](patterns.md#lists).
 
 ### Pager
 
-shadcn `Pagination`, reduced. Left: result count in `--text-2` with `aria-live="polite"` ("Showing 1–6 of 6"); right: Previous / Next secondary small buttons, disabled at the ends.
+shadcn `Pagination`, numbered ([ADR-0078](../adr/0078-api-urls-contracts-and-behaviour.md) 2; ticket 209, 2026-11-28, replacing Previous / Next only).
+
+- Desktop: the count in `--text-2` with `aria-live="polite"` («1–50 de 214»), the «Filas: 50» select (25, 50 or 100), the page numbers (current one `aria-current="page"`) and previous / next arrows, icon-only with a tooltip, disabled at the ends.
+- Touch: «Página 2 de 5» and the two arrows, 44 px.
+- One page only: just the count.
 
 ## Feedback
 
@@ -158,7 +167,7 @@ Two variants are built:
 
 ### Empty state
 
-shadcn `Empty`. Centred column, gap 12, padding 56 16, 1 px **dashed** `--border-hard`, radius 12, `--surface`. The **logo mark in ink** (below) at 40 px, `h2`/`h3` title, one paragraph `--text-2` (max 360 px), one action. Copy rules in [content.md](content.md#empty-states).
+shadcn `Empty`. Centred column, gap 12, padding 56 16, 1 px **dashed** `--border-hard`, radius 12, `--surface`. An icon of the context in a soft `--muted` circle, `h2`/`h3` title (ticket 209, 2026-11-28, replacing the logo mark; the logo is for entry and system screens), one paragraph `--text-2` (max 360 px), one action. Copy rules in [content.md](content.md#empty-states).
 
 ### Skeleton
 
@@ -186,7 +195,7 @@ Custom (`ErrorReference` in `packages/ui`, feedback family). The [error referenc
 
 ### Drawer
 
-shadcn `Sheet` (`side="right"`). Width min(480 px, 100 %), full width on phone. `--drawer` background, left border, `--shadow-drawer`, over the `--scrim`. Head (padding 24 24 16, bottom border): title, meta, close button. Body (padding 24, gap 24, scrolls). Foot (padding 16 24, top border): actions. Phone: side padding 16. `role="dialog"`, `aria-modal`, `aria-labelledby` the title; focus moves in on open and returns to the trigger on close; Esc closes (with the unsaved-changes guard).
+shadcn `Sheet` (`side="right"`). Not built yet; PRD #11 builds the edit drawer (ticket 209). Width min(480 px, 100 %): 480 on desktop and tablet, full width on phone. `--drawer` background, in light greyer than the page, with the fields in white (`--field-bg`); left border, `--shadow-drawer`, over the `--scrim`. Head (padding 24 24 16, bottom border): title, meta, previous and next record as icon buttons with a tooltip («Miembro anterior», «Miembro siguiente»), close button named «Cerrar». Body (padding 24, gap 24, scrolls). Foot (padding 16 24, top border): actions. Phone: side padding 16. `role="dialog"`, `aria-modal`, `aria-labelledby` the title; focus moves in on open and returns to the trigger on close; Esc closes (with the unsaved-changes guard, [patterns](patterns.md#drawers-vs-dialogs)).
 
 ### Dialog
 
@@ -216,9 +225,9 @@ Ink background (`--text`) with `--bg` text, so they read as system feedback in b
 
 | Component | shadcn | Spec |
 |---|---|---|
-| Toast | `Sonner` | Bottom centre, 24 from the bottom, max width 440, padding 12 16, radius 12, `--shadow-float`. One line + optional action ("Undo", underlined, weight 600). `role="status"`. Not for errors that need action: use a banner or inline error |
+| Toast | `Sonner` | Not built yet; PRD #11 builds it (ticket 209). Bottom centre, 24 from the bottom, max width 440, padding 12 16, radius 12, `--shadow-float`. An icon (success: a `--pos` check; error: a `--neg` icon; partial failure: `--warn`, [patterns](patterns.md#feedback-and-status-colour)), one line + optional action ("Undo", underlined, weight 600). `role="status"`. Not for errors that need action: use a banner or inline error |
 | Tooltip | `Tooltip` | 12/16, padding 6 8, radius 8, below the trigger with 6 px gap. None in the shell's rail, which unfolds with the names. Shown on hover and keyboard focus, after 300 ms. Mandatory on icon-only buttons; text equals the `aria-label`. For a cut name, it shows the full text only when the text is cut (the shell's company name) |
-| Save bar | custom | Sticky 16 above the bottom of the page, centred, padding 12 12 12 16, radius 12, `--shadow-float`. "2 unsaved changes" + Discard (outlined in `--bg`) + Save (filled `--bg`, text `--text`). `role="region"`, `aria-label="Unsaved changes"` |
+| Save bar | custom | Sticky 16 above the bottom of the page, centred, padding 12 12 12 16, radius 12, `--shadow-float`. "2 unsaved changes" + Discard (outlined in `--bg`) + Save (filled `--bg`, text `--text`). `role="region"`, `aria-label="Unsaved changes"`. Settings no longer use it: they save at once or in a drawer (ticket 209, [patterns](patterns.md#forms)) |
 
 ## Layout
 
@@ -243,7 +252,7 @@ Custom (`SkipLink` in `packages/ui/src/layout/`). The first focusable element of
 
 ### Page
 
-Custom (`Page` in `packages/ui/src/layout/`). A page inside the app shell: its `h1` (20 px weight 600 `--text`, `dir="auto"`, breaking long names anywhere) and its content stacked 24 apart; `align="start"` keeps the content at its own width (a lone action).
+Custom (`Page` in `packages/ui/src/layout/`). A page inside the app shell: its `h1` (20 px weight 600 `--text`, `dir="auto"`, breaking long names anywhere) and its content stacked 24 apart; `align="start"` keeps the content at its own width (a lone action). The [page head](patterns.md#page-head) of ticket 209 (26 / 24 px title, meta line, actions) is not built yet.
 
 ### Card screen
 
@@ -278,4 +287,4 @@ Custom (`SystemPage` in `packages/ui/src/layout/`). The [system pages](patterns.
 
 ### Logo mark in ink
 
-Custom (`LogoMark` in `packages/ui`, brand family; `size` in px, `bead` for the app loader). The minimal logo (`logo-mono-*.svg` in [brand/](brand/)) inlined as an SVG filled with `currentColor` on `--text`, so it follows the theme: the circle with the K, the arc and the dot cut out. Sizes: 40 px in empty states, 48 px in the app loader. Decorative: `aria-hidden="true"`, the text next to it carries the meaning. Never in colour inside the app: no orange dot, which would read as a warning (`--warn`) or a notification.
+Custom (`LogoMark` in `packages/ui`, brand family; `size` in px, `bead` for the app loader). The minimal logo (`logo-mono-*.svg` in [brand/](brand/)) inlined as an SVG filled with `currentColor` on `--text`, so it follows the theme: the circle with the K, the arc and the dot cut out. Size: 48 px in the app loader; no longer in empty states (ticket 209). Decorative: `aria-hidden="true"`, the text next to it carries the meaning. Never in colour inside the app: no orange dot, which would read as a warning (`--warn`) or a notification.

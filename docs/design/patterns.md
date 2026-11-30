@@ -59,45 +59,49 @@ Shell accessibility (lessons from the previous project's UI audit):
 ## Navigation
 
 - **Settings** opens its first page. Settings pages have a **subnav**: General, Members & roles, Billing. Desktop: a 200 px column left of the content (gap 32). Touch: a horizontal, scrollable row above the content. The sidebar keeps Settings as current on every settings page.
-- **Breadcrumb** only on second-level pages (`Settings / Members & roles`), above the `h1`. Never on top-level pages (Home, Public page).
+- **Breadcrumb** only on second-level pages (`Settings / Members & roles`, «Áreas / Nueva área»), above the `h1`. Never on top-level pages (Home, Public page). Each crumb is a link; a crumb that leads to no page is never shown (ticket 209).
 - **My account** (profile, language, theme, sessions) is reached only from the **user button** at the bottom of the sidebar or the side menu, through a menu: My account, Sign out. It is not in the main nav. Until My account ships, the menu is the [MVP one](#app-shell), and the language is chosen there, in its «Idioma» group.
 - **Notifications**: on desktop, a nav item under Search with the unread count, named "Notifications, 3 unread"; its panel opens to the right of the sidebar, as a popover. In the rail, an icon with a dot. On tablet and phone, the topbar bell with a dot opens a full-height sheet. Tabs Unread / All, "Mark all as read", each item links to the related page. New notifications are not announced live: only the number changes.
 - **Unread count and dot**: `--neg` with the number in `--on-neg` (AA), since `--ui` is black or white and does not stand out. Red on a badge means only "unread", never "error"; if the two ever clash, a `--badge` token that points to `--neg` today.
-- **Collapsible sections** (when the nav has them): only first-level items have an icon (Home, Search, Notifications and each section), since the rail shows only icons; inner items are text only, indented to the section's text. A section is a button with `aria-expanded` and a chevron at its end; it does not navigate. Several can be open; the one holding the current page opens by itself, and each remembers whether it was open. A collapsed section holding the current page gets the active mark. The rail shows only first-level icons and unfolds with the sections on hover; on touch, tapping a section's icon unfolds the rail with that section open. Whether a section can also have its own page is decided with the first real section.
+- **Collapsible sections** (when the nav has them): only first-level items have an icon (Home, Search, Notifications and each section), since the rail shows only icons; inner items are text only, indented to the section's text. A section is a button with `aria-expanded` and a chevron at its end; it does not navigate. Several can be open. Each remembers whether it was open in `localStorage`, one entry per section, like the pinned or collapsed sidebar: it lasts across sessions in the same browser and for every company. The section holding the current page always opens, even if it was closed, and goes back to its stored state when the user leaves that page. The side menu of tablet and phone uses the same state (the person, 2026-11-28, ticket 209). A collapsed section holding the current page gets the active mark. The rail shows only first-level icons and unfolds with the sections on hover; on touch, tapping a section's icon unfolds the rail with that section open. Whether a section can also have its own page is decided with the first real section.
 - **Command palette** on every app and backoffice screen (see components).
 - Every navigation is a real link (`<a href>`): open in new tab and back/forward must work.
 
 ## Page head
 
-`h1` on the left with an optional meta line under it ("6 people · 4 seats left on your plan"); actions on the right.
+`h1` of 26 px (24 on touch) on the left with a meta line under it («5 personas · 3 plazas libres en tu plan»); actions on the right (ticket 209).
 
-- **One primary** text button (Invite members).
-- **Secondary page actions are icon-only** secondary buttons with a tooltip (Export CSV, Copy invite link).
-- On phone the actions wrap under the title.
+- **One primary** button with a short verb and an icon («+ Invitar»); the drawer or page it opens carries the full title («Invitar miembros»).
+- **Secondary page actions are icon-only** secondary buttons with a tooltip (Copy invite link). Export lives in the [table menu](#lists), not in the head (ticket 209).
+- On touch the actions go under the title, at their own width, never stretched.
 
 ## Lists
 
-Order on the page: KPIs → saved view row → toolbar → bulk bar (when selecting) → table / card list → pager.
+Order on the page: figures → views → toolbar → bulk bar (while selecting) → table or cards → pager (ticket 209). The table, pager, filters, table menu and edit drawer are not built yet: PRD #11 builds them from these rules.
 
 | Part | Rule |
 |---|---|
-| KPIs that filter | KPI cards are buttons; pressing one applies its saved view (Members, Owners and admins, Pending invitations). A KPI that is not a filter is a plain card. |
-| Saved views | A views button ("All members ▾") opens a menu of views. When the user changes filters or search, show the **Edited** pill and a ghost **Save view** button. Choosing a view resets filters and selection. |
-| Search + filter chips | Search input (max 320 px) and filter chips in a wrapping toolbar. Chips are toggles (`aria-pressed`). |
-| Filters on touch | A single "Filters" chip (with the active count) opens a **bottom sheet** with the chips, "Clear" and "Show N members". |
+| Figures | The KPIs above the list, titled «Cifras». On desktop the whole title is the button that folds them; the state is remembered per person and they never fold by themselves. They work as a choice (`radiogroup`, none chosen at first; the chosen one filled and bold) that applies its view. A figure of another page is a link («Invitaciones pendientes · Ver invitaciones»). Below 1024 px there are no figure cards (ticket 209, replacing pressed KPI buttons). |
+| Views | The predefined views always exist. On touch the views button is always there, the only way to them; its menu splits «Predefinidas» and «Guardadas», with their counts. On desktop the row of views shows only when a saved one exists. Changing filters or search shows the **Edited** pill next to the view; «Guardar vista…» is in the table menu (ticket 209, replacing the ghost Save view button). Choosing a view resets filters and selection. |
+| Toolbar | Search (max 320 px), the Filters button and, at its end, the table menu, wrapping. |
+| Filters | One button with an icon and a summary of what is active («Filtros: Miembro, Activo»; «Filtros (3)» with more than two) and a × that clears them all. It opens a form (popover on desktop, bottom sheet on touch) with groups of checkboxes and the count of each option. «Ver N miembros» applies it; Esc or a click outside drops what was not applied (ticket 209, replacing the filter chips and the touch «Filters» chip). |
+| Table menu | A «…» icon button at the end of the toolbar: «Guardar vista…», «Exportar CSV», «Columnas visibles», «Densidad» and «Restablecer vista» (disabled with no changes). |
 | Rendering | Desktop: table. Touch: card list with the same data and actions. |
-| Selection | Checkboxes per row + select all; the bulk bar appears while any row is selected. |
-| No results | Empty state "No members match" with "Clear filters"; distinct from the first-use empty state. |
-| URL state | View, search, page and sort live in the URL: `?view=&q=&page=&sort=`. Reload, back and shared links restore the same list. Default values are omitted from the URL. An open drawer is also in the URL so it can be shared. |
+| Rows | The name is a link and the whole row opens the record's drawer, with hover. On touch the whole card opens the record. |
+| Selection | Checkboxes in line; the header one is always «Seleccionar todos», and its tooltip says «Quitar selección» while rows are chosen (no «Quitar selección» in the bulk bar). After choosing the whole page, «Seleccionar los 214» chooses every result. Changing filters or view clears the selection. The [bulk bar](components.md#bulk-bar) shows while any row is chosen; bulk actions run in batches of 50 ([ADR-0078](../adr/0078-api-urls-contracts-and-behaviour.md) 9.2). |
+| Pager | [Pager](components.md#pager): numbered pages with a rows selector on desktop, «Página 2 de 5» on touch ([ADR-0078](../adr/0078-api-urls-contracts-and-behaviour.md) 2). |
+| No results | Empty state "No members match" with «Quitar filtros», or «Borrar búsqueda y filtros» when a search is active too; distinct from the first-use empty state. |
+| URL state | View, search, page, page size and sort live in the URL: `?view=&q=&page=&pageSize=&sort=`. Reload, back and shared links restore the same list. Default values are omitted from the URL. An open drawer is also in the URL so it can be shared. |
 
 ## Forms
 
 - **Labels above** the field; help text under the field, linked with `aria-describedby`.
 - Group related fields in a card with an `h2`; two columns on wide screens via an auto-fit grid (min 240 px), one column on phone.
 - **Validation**: on blur for format errors, on submit for everything. Error under the field (what is wrong and how to fix it), `aria-invalid`. On submit with errors: a negative banner at the top with a **summary** linking to each field, and focus moves to it. A short form on a Card screen has no summary: focus moves to the first field with an error.
-- **Submit button** stays enabled; it shows a busy state while saving and prevents double submit.
-- **Edit-in-place settings** (General, Public page): no Save button per section. Any change shows the inverted **save bar** ("N unsaved changes · Discard · Save"). Leaving the page with unsaved changes asks for confirmation. Success: toast; failure: banner + field errors, edits kept.
-- **Create flows** (Create company, Invite members): normal form with a primary submit and Cancel.
+- **Submit button** stays enabled and in ink; while saving it is the [busy button](components.md#buttons) with «Guardando…» and prevents double submit (ticket 209).
+- **Settings** are grouped cards made for reading: one card per section, rows divided by a line. A row with a chevron is a link that opens a drawer for that group. A standalone control (switch or select) saves at once, with «Activado» / «Desactivado» next to it; one with consequences asks for confirmation first (ticket 209, 2026-11-28, replacing edit-in-place settings with a save bar).
+- **Create and edit in a drawer**: most forms, creating and editing, go in a [drawer](#drawers-vs-dialogs). On save it closes and updates the list it came from without losing page, filters or scroll position; the new or changed row is highlighted for a moment and a toast confirms. A long form may be a page with sections instead (ticket 209, 2026-11-28, replacing editing in the page). Card screens (Create company) keep their form with a primary submit.
+- **Errors in a drawer**: a field's error stays on the field, with an icon, and its help does not disappear. Unlike a page form, the summary goes at the bottom, next to the buttons, only with several errors or a server failure («No se han podido guardar los cambios. Comprueba la conexión y vuelve a intentarlo.») (ticket 209).
 
 ## Drawers vs dialogs
 
@@ -110,6 +114,11 @@ Order on the page: KPIs → saved view row → toolbar → bulk bar (when select
 
 Never stack a drawer on a drawer; a dialog may open over a drawer (e.g. remove member). On phone the drawer is full width and the dialog is a bottom sheet. The touch filters sheet is a dialog.
 
+The edit drawer ([component](components.md#drawer); not built yet, PRD #11 builds it; ticket 209):
+
+- «Miembro anterior» and «Miembro siguiente» in its head move between records without closing it.
+- Closing it with changes asks «¿Descartar los cambios?» with «Seguir editando» and «Descartar» (danger, red).
+
 ## Destructive actions
 
 - Destructive settings live in a **danger zone** at the bottom of the page or drawer: a card with `--neg-border` borders, each row = title, consequence text, **danger outline** button.
@@ -117,6 +126,7 @@ Never stack a drawer on a drawer; a dialog may open over a drawer (e.g. remove m
 - The confirmation dialog states **what is lost and what is not** ("Marc loses access immediately… His account and other companies are not affected").
 - **Irreversible** or high-impact actions (remove member, delete company) require typing **DELETE**: field labelled "Type DELETE to confirm"; the **danger** button stays disabled until it matches exactly.
 - Reversible actions use a toast with Undo instead of a confirmation.
+- The last step of anything that cannot be undone is a filled red **danger** button (ticket 209).
 
 ## Screen states
 
@@ -125,16 +135,27 @@ Every screen specifies these states (D31 Specify):
 | State | Pattern |
 |---|---|
 | Ready | Normal content |
-| Empty (first use) | Empty state explaining what will appear and the action to create the first item |
-| Empty (no results) | Empty state with Clear filters |
-| Loading | Skeleton of the real layout, after ~300 ms; no full-page spinners. The only exception is the app loader (components), while there is no layout yet |
-| Error | Negative banner (or the error page) saying what failed and what to do, with Retry; data already loaded stays visible |
-| No access | Explain that the user's role cannot see it and who can grant access; never a blank page |
+| Empty (first use) | Empty state explaining what will appear and the action to create the first item; it looks different from no results. Its icon is one of the context in a soft circle ([component](components.md#empty-state); ticket 209) |
+| Empty (no results) | Empty state with «Quitar filtros» ([lists](#lists)) |
+| Loading | Skeleton with the shape of the real page, after ~300 ms; no full-page spinners. The only exception is the app loader (components), while there is no layout yet |
+| Error | Negative banner (or the error page) saying what failed and what to do, with «Reintentar»; data already loaded stays visible |
+| Offline | Amber, distinct from the red error (ticket 209) |
+| No access | A lock, an explanation that the user's role cannot see it and who can grant access, and «Volver a Inicio» (ticket 209); never a blank page |
 | Long data / unicode | Names truncate with ellipsis and full text in a tooltip or the detail; RTL and long words do not break the layout |
 
 **System pages** (centred card on `--chrome`, same layout as auth pages, with a link home; no logo in the card, the header already has the colour logo; the code as a meta line "Error 404" under the text; component: [SystemPage](components.md#system-page)): 404 Page not found, 403 No access, 500 Something went wrong, Maintenance (with expected end time when known). The 500 page shows the error reference id.
 
 **Error reference**: 500 pages and unexpected-error banners show a short reference id ("Reference: 7F3K-92QD") with a copy button. The same id is in the server logs and Sentry so support can find the event; it contains no personal data.
+
+The worKampo logo is only for entry and system screens (card screens, system pages, the app loader); empty states inside the app use the context icon (ticket 209, 2026-11-28, replacing the logo mark in empty states).
+
+## Feedback and status colour
+
+Rules for the [toast](components.md#inverted-surfaces-toast-tooltip-save-bar) and the [badges](components.md#badges-and-small-marks) (ticket 209):
+
+- Success toast with a green check; error toast with a red icon.
+- A bulk action that fails in part shows in amber, and what failed stays selected.
+- Statuses with colour: «Pendiente» blue, «Caduca pronto» amber, «Caducada» red. «Sin plazas libres» is an amber icon with «Ampliar plan». «Suspendido», roles and navigation have no colour.
 
 ## New version available (D59)
 
@@ -168,12 +189,20 @@ When staff enters a company ("Enter as"):
 - The workspace button shows "Viewing as staff" instead of the role.
 - The backoffice shows the active session too. Amber is used for nothing else in the app except warnings.
 
+## Accessibility
+
+On top of WCAG 2.2 AA ([README](README.md#principles)) and the [shell's rules](#app-shell) (ticket 209):
+
+- Logical properties (`margin-inline-start`, `inset-inline-end`), so right-to-left works; directional arrows (pager, chevrons, back) flip in RTL.
+- Real markup: `h1` and `h2`, buttons that act and links that go, `th scope`, switches with `role="switch"`, dialogs and drawers named and described, close buttons named «Cerrar».
+- On touch: 44 px targets and 16 px field text; list checkboxes have a 44 px touch area.
+
 ## Responsive
 
 | Device | Width | Behaviour |
 |---|---|---|
 | Desktop | ≥ 1024 | Sidebar (or rail), tables, centred dialogs, right drawers, 36 px controls |
-| Tablet | 834 (design width) | **Same as phone**: topbar + side menu, no sidebar or rail, card lists, Filters sheet, 44 px controls |
+| Tablet | 834 (design width) | **Same as phone**: topbar + side menu, no sidebar or rail, card lists, Filters sheet, 44 px controls; the drawer is 480 px over the touch layout (ticket 209) |
 | Phone | 420 (design width) | Same as tablet plus: bottom-sheet dialogs, full-width drawers, tighter page padding, hidden secondary header links |
 
 In Tailwind, `lg:` (1024) is the single layout breakpoint; below it the touch layout applies. Content still adapts fluidly inside each range (`grid-cols` auto-fit, wrapping toolbars). Public pages (Astro) follow the same breakpoints.
