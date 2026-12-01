@@ -31,6 +31,10 @@ date: 2026-11-10
   5. When the Expand ticket is closed, the orchestrator opens the linked Migrate and Contract tickets.
   6. Migrations always in sequence in `tasks.md`; critical zone (test designer and security reviewer mandatory).
 
+## Updates
+
+- 2026-12-01 (the person, ticket 224): one documented exception, the rename of the core's tables to `core_…` ([ADR-0079](0079-modules.md), ticket 226): during that one deploy window the previous version still reads the old names. Accepted because there are no customers yet; after it, this ADR applies strictly.
+
 ## Consequences
 
 See Decision.

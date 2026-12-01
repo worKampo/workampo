@@ -12,9 +12,10 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 
 | ADR | Title | Status |
 |---|---|---|
-| [ADR-0001](0001-generic-saas-base.md) | Product: generic SaaS base | accepted |
+| [ADR-0001](0001-generic-saas-base.md) | Product: generic SaaS base | accepted, partly replaced by ADR-0079 |
 | [ADR-0002](0002-v1-scope-web-and-d1.md) | Scope of v1: web + D1 | accepted |
 | [ADR-0003](0003-documentation-in-the-repo.md) | Documentation in the repo | accepted |
+| [ADR-0079](0079-modules.md) | One product with modules | accepted |
 
 ## Tenancy, routing and session
 

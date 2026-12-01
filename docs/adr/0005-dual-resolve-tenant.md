@@ -24,6 +24,10 @@ workers.dev does not support wildcard subdomains (verified) and no free Cloudfla
 - **Why**: workers.dev does not support wildcard subdomains (verified) and no free Cloudflare hostname does.
 - workers.dev is on the Public Suffix List: cookies are not shared between Workers, so production and staging stay isolated without doing anything.
 
+## Updates
+
+- 2026-12-01 (the person, ticket 224): routes now carry the module after the company ([ADR-0079](0079-modules.md)): `/c/{slug}/{module}/…` in path mode and `{slug}{TENANT_HOST_SUFFIX}/app/{module}/…` in subdomain mode, behind the `/app` that `tenantUrl()` already adds; the core keeps its paths. `tenantUrl()` stays the only way to build them.
+
 ## Consequences
 
 See Decision.
