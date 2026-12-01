@@ -1090,7 +1090,8 @@ export function pr(args, config, io) {
     const labels = prLabels(issue).map((label) => `--label ${quoted(label)}`)
     io.log(
       [
-        'Open the PR with your account (PowerShell, in the project folder):',
+        'Open the PR with your account (PowerShell):',
+        `  cd ${quoted(ROOT.replace(/[\\/]+$/, ''))}`,
         `  gh pr create --repo ${repo} --base master --head ${quoted(branch)} --title ${quoted(prTitle(issue, args.title))} --body-file ${quoted(path)} ${labels.join(' ')}`,
         'Then comment "@coderabbitai review" on it: with fewer than 10 stars the repo gets no automatic review.',
         'And run pnpm work pr again: it posts the Plan and Progress comments and moves the card to Review.',
