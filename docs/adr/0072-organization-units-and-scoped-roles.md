@@ -45,6 +45,10 @@ This supersedes:
 - In ADR-0054: roles and permissions only in code with no tables, one role per member for the whole company, the three-role matrix (`viewer` is added) and "custom roles only with their own ADR" (this ADR sets their shape). The staff roles of the backoffice ([ADR-0050](0050-enter-as-staff-impersonation.md)) stay apart, and role changes still take effect on the next request.
 - In ADR-0053, "What goes in each database": `members` keeps no role, and the role is read from the shard, so a request that checks a permission reads the shard too.
 
+## Updates
+
+- 2026-12-01 (the person, ticket 224): permission keys carry their module (`core.members.invite`, [ADR-0079](0079-modules.md)). The prefix lands before any key is stored in a table (ticket 227), so "a key is immutable" holds. Roles mix actions of any module; those of a module that is off do not count.
+
 ## Consequences
 
 - Every permission check reads the shard; pages that show a company's data already did. The backoffice lists companies with their main contact from `DB_GLOBAL`, and opens a shard only for one company's detail.
