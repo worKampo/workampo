@@ -57,6 +57,7 @@ From [ADR-0048](adr/0048-separate-backoffice-worker-and-account-limits.md).
 | Requests                   | 100,000 a day     | Account, all Workers | Shared by environments, smoke and monitor (about 600 a day). Static Assets requests do not count; `run_worker_first` matches do    |
 | D1 databases               | 10                | Account              | 4                                                                                                                                  |
 | D1 database size           | 500 MB            | Each database        | empty                                                                                                                              |
+| D1 Time Travel             | Last 7 days       | Each database        | Always on, no cost: restore to any minute of the window (30 days on Workers Paid; Cloudflare docs, checked 2026-12-01). Older needs an export |
 | KV writes                  | 1,000 a day       | Account              | none yet                                                                                                                           |
 | Cron triggers              | 5                 | Account              | 0                                                                                                                                  |
 | Subrequests and D1 queries | 50 per invocation | Request              | not reached                                                                                                                        |
