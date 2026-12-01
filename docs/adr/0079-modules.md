@@ -15,7 +15,7 @@ related: [1, 5, 6, 9, 10, 33, 53, 54, 65, 72, 76, 78]
 ### 1. Product
 
 1. **One brand, one sign-in, one shell.** A module is a part of the single product, never a product of its own: the word is "module".
-2. **Routes carry the module** after the company: `/c/{slug}/{module}/…` in the web and `/api/t/{slug}/{module}/…` in the API. The core keeps today's paths, with no module segment, so its routes do not change ([ADR-0078](0078-api-urls-contracts-and-behaviour.md), rule 1 of URLs).
+2. **Routes carry the module** after the company: `/c/{slug}/{module}/…` in the web and `/api/t/{slug}/{module}/…` in the API. The core keeps today's paths, with no module segment, so its routes do not change ([ADR-0078](0078-api-urls-contracts-and-behaviour.md), rule 1 of URLs). So the two spaces never meet, a module's id may not be one of the core's first segments (`members`, `units`, `settings`…): the module registry fails at startup, and in its test, on a clash.
 3. **A company turns modules on or off**; the core is always on. Inside a module, its features work as flags per company (`<module>.<feature>`). Two kinds of flags share the mechanism and stay apart: *contracted* (what the company has, for as long as its plan) and *release* (temporary, to try something with a few companies or to turn it off if it fails).
 4. **One check decides**: an action is allowed when its module is on, its feature is on and the member's role allows it. It is a pure function in `packages/domain`, like `can()` ([ADR-0072](0072-organization-units-and-scoped-roles.md)); the API decides and the interface only shows or hides.
 
@@ -57,7 +57,7 @@ related: [1, 5, 6, 9, 10, 33, 53, 54, 65, 72, 76, 78]
    - **the core**: what a company of any line of work would use (people, units, roles, files, tags, contacts);
    - **a base module**: what several modules of one line of work share. It is a normal module with its own prefix; turning on a module turns on the base modules it declares, and a base module cannot be turned off while a module that needs it is on. It does not know who uses it. A base module depends only on the core, never on another base module, until a real case says otherwise;
    - **the module itself**: what only one module uses. It becomes a base module when a second module needs it.
-6. dependency-cruiser checks rules 1 to 4: a module imports only `packages/`, the public part of `modules/_core/` and the public part of the base modules it declares, and inside a module `client/` never imports `api/` or `db/`.
+6. **Two checks enforce rules 1 to 4.** dependency-cruiser checks the imports: a module imports only `packages/`, the public part of `modules/_core/` and the public part of the base modules it declares, so its queries can only use its own Drizzle tables; and inside a module `client/` never imports `api/` or `db/`. Imports cannot see raw SQL, so a check over each module's code fails on SQL that names a table with another module's prefix, or the core's.
 7. **Roles are one per company and mix actions of any module**; the actions of a module that is off do not count.
 
 ### 5. Data
