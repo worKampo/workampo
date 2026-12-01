@@ -1081,17 +1081,19 @@ export function pr(args, config, io) {
   else if (io.env.GH_TOKEN) {
     // CodeRabbit skips a PR opened by a bot (ticket 130): the person opens it with their own gh.
     const path = join(tmpdir(), `workampo-pr-${number}.md`)
-    const body = prBody({ number, parent, summary })
-    if (args.dryRun) io.log(`Would write the PR body to ${path}`)
-    else io.writeFile(path, body)
+    // A run without --body-file keeps the body an earlier run wrote, summary included.
+    if (!summary && io.exists(path)) io.log(`Keeping the PR body in ${path}.`)
+    else if (args.dryRun) io.log(`Would write the PR body to ${path}`)
+    else io.writeFile(path, prBody({ number, parent, summary }))
     // PowerShell ends a single-quoted string at any of these quotes; doubling one keeps it.
     const quoted = (text) => `'${text.replace(/['‘-‛]/g, '$&$&')}'`
-    const labels = prLabels(issue).map((label) => `--label ${label}`)
+    const labels = prLabels(issue).map((label) => `--label ${quoted(label)}`)
     io.log(
       [
-        'Open the PR with your account, so CodeRabbit reviews it (PowerShell, in the project folder):',
-        `  gh pr create --repo ${repo} --base master --head ${branch} --title ${quoted(prTitle(issue, args.title))} --body-file ${quoted(path)} ${labels.join(' ')}`,
-        'Then run pnpm work pr again: it posts the Plan and Progress comments and moves the card to Review.',
+        'Open the PR with your account (PowerShell, in the project folder):',
+        `  gh pr create --repo ${repo} --base master --head ${quoted(branch)} --title ${quoted(prTitle(issue, args.title))} --body-file ${quoted(path)} ${labels.join(' ')}`,
+        'Then comment "@coderabbitai review" on it: with fewer than 10 stars the repo gets no automatic review.',
+        'And run pnpm work pr again: it posts the Plan and Progress comments and moves the card to Review.',
       ].join('\n'),
     )
     return

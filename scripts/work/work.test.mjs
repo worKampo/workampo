@@ -1164,11 +1164,26 @@ test('pr with the agents token leaves the PR to the person: body outside the rep
   const out = io.output.join('\n')
   assert.ok(
     out.includes(
-      `gh pr create --repo worKampo/workampo --base master --head ${BRANCH_15} --title 'feat(companies): invite o''clock' --body-file '${path.replaceAll('/', sep)}' --label size:M --label type:feature --label area:companies`,
+      `gh pr create --repo worKampo/workampo --base master --head '${BRANCH_15}' --title 'feat(companies): invite o''clock' --body-file '${path.replaceAll('/', sep)}' --label 'size:M' --label 'type:feature' --label 'area:companies'`,
     ),
   )
-  assert.match(out, /then run pnpm work pr again/i)
+  assert.match(out, /comment "@coderabbitai review"/)
+  assert.match(out, /run pnpm work pr again/i)
   assert.ok(!out.includes(TOKEN))
+})
+
+test('pr with the agents token keeps an earlier body when run again without --body-file', () => {
+  const io = prIo(
+    {},
+    {
+      env: { GH_TOKEN: TOKEN },
+      files: { 'docs/domains/companies.md': SPEC, 'workampo-pr-15.md': 'x' },
+    },
+  )
+  pr({ numbers: [] }, CONFIG, io)
+
+  assert.ok(!Object.keys(io.writes).some((name) => name.endsWith('workampo-pr-15.md')))
+  assert.match(io.output.join('\n'), /Keeping the PR body in .*workampo-pr-15\.md/)
 })
 
 test('pr with the agents token never adopts a PR from a fork with the same branch name', () => {
