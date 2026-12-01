@@ -4,6 +4,14 @@
     "typecheck": {
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/e2e/support/**"]
     },
+    "@workampo/app-core#typecheck": {
+      "dependsOn": ["@workampo/api#typecheck"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/e2e/support/**"]
+    },
+    "@workampo/web#typecheck": {
+      "dependsOn": ["@workampo/api#typecheck"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/e2e/support/**"]
+    },
     "lint": {},
     "test": {
       "dependsOn": ["^build"]
