@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - packages/*
+  - modules/*
 
 # D58: skip versions published less than three days ago.
 minimumReleaseAge: 4320

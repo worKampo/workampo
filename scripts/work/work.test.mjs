@@ -988,17 +988,17 @@ function prIo(overrides = {}, options = {}) {
       ...overrides,
     },
     {
-      files: { 'docs/domains/companies.md': SPEC, 'docs/domains/access.md': 'Rule: x' },
+      files: { 'modules/_core/docs/companies.md': SPEC, 'modules/_core/docs/access.md': 'Rule: x' },
       ...options,
     },
   )
 }
 
 test('pr: @wip becomes @issue in the specs of a domain folder too', () => {
-  const io = prIo({}, { files: { 'docs/domains/companies/team.md': SPEC } })
+  const io = prIo({}, { files: { 'modules/_core/docs/companies/team.md': SPEC } })
   pr({ numbers: [] }, CONFIG, io)
-  assert.ok(Object.keys(io.writes)[0].endsWith('docs/domains/companies/team.md'))
-  assert.ok(writeCalls(io).includes('git add -- docs/domains/companies/team.md'))
+  assert.ok(Object.keys(io.writes)[0].endsWith('modules/_core/docs/companies/team.md'))
+  assert.ok(writeCalls(io).includes('git add -- modules/_core/docs/companies/team.md'))
 })
 
 test('pr: check, @issue, temporaries removed in one commit, push, PR with body and labels, Plan and Progress comments', () => {
@@ -1007,11 +1007,11 @@ test('pr: check, @issue, temporaries removed in one commit, push, PR with body a
   assert.deepEqual(Object.entries(io.writes), [
     [Object.keys(io.writes)[0], 'Rule: invite @issue(#15)\nRule: other @issue(#3)'],
   ])
-  assert.ok(Object.keys(io.writes)[0].endsWith('docs/domains/companies.md'))
+  assert.ok(Object.keys(io.writes)[0].endsWith('modules/_core/docs/companies.md'))
   const writes = writeCalls(io)
   assert.deepEqual(writes.slice(0, 4), [
     'git rm -r -q -- .work',
-    'git add -- docs/domains/companies.md',
+    'git add -- modules/_core/docs/companies.md',
     'git commit -m chore: remove ticket 15 temporaries before the PR\n\nRefs: #15\nPRD: #12',
     `git push -u origin ${BRANCH_15}`,
   ])
@@ -1036,7 +1036,7 @@ test('pr: check, @issue, temporaries removed in one commit, push, PR with body a
 test('pr uses --title and --body-file and refuses off a ticket branch or with changes', () => {
   const io = prIo(
     {},
-    { files: { 'docs/domains/companies.md': SPEC, 'summary.md': 'Adds invitations.' } },
+    { files: { 'modules/_core/docs/companies.md': SPEC, 'summary.md': 'Adds invitations.' } },
   )
   const readFile = io.readFile
   let readAt
@@ -1081,7 +1081,7 @@ test('pr again after it opened the PR does not commit, open or comment twice', (
         },
       ]),
     },
-    { files: { 'docs/domains/companies.md': 'Rule: invite @issue(#15)' } },
+    { files: { 'modules/_core/docs/companies.md': 'Rule: invite @issue(#15)' } },
   )
   pr({ numbers: [] }, CONFIG, io)
   assert.deepEqual(writeCalls(io), [`git push -u origin ${BRANCH_15}`])
@@ -1102,7 +1102,7 @@ test('pr again after it opened the PR does not commit, open or comment twice', (
         },
       ]),
     },
-    { files: { 'docs/domains/companies.md': 'Rule: invite @issue(#15)' } },
+    { files: { 'modules/_core/docs/companies.md': 'Rule: invite @issue(#15)' } },
   )
   pr({ numbers: [] }, CONFIG, partial)
   assert.deepEqual(writeCalls(partial).filter((c) => c.startsWith('gh pr comment')).length, 2)
@@ -1118,11 +1118,11 @@ test('pr again after the removal commit reads the summary in .work/ from history
       'git show abc123^:.work/tasks.md': TASKS,
       'git show abc123^:.work/summary.md': 'Adds invitations.',
     },
-    { files: { 'docs/domains/companies.md': 'Rule: invite @issue(#15)' } },
+    { files: { 'modules/_core/docs/companies.md': 'Rule: invite @issue(#15)' } },
   )
   pr({ numbers: [], bodyFile: './.work/summary.md' }, CONFIG, io)
   assert.match(io.inputs[0], /## Summary\n\nAdds invitations\.\n$/)
-  const missing = prIo({}, { files: { 'docs/domains/companies.md': SPEC } })
+  const missing = prIo({}, { files: { 'modules/_core/docs/companies.md': SPEC } })
   assert.throws(() => pr({ numbers: [], bodyFile: 'nowhere.md' }, CONFIG, missing))
 })
 
@@ -1132,7 +1132,10 @@ test('pr --dry-run writes nothing', () => {
   assert.deepEqual(writeCalls(io), [])
   assert.deepEqual(io.writes, {})
   const out = io.output.join('\n')
-  assert.match(out, /Would replace @wip\(#15\) with @issue\(#15\) in docs\/domains\/companies\.md/)
+  assert.match(
+    out,
+    /Would replace @wip\(#15\) with @issue\(#15\) in modules\/_core\/docs\/companies\.md/,
+  )
   assert.match(out, /Would run: gh pr create /)
   assert.match(out, /Would run: gh pr comment /)
 
@@ -1178,7 +1181,7 @@ test('pr with the agents token keeps an earlier body when run again without --bo
     {},
     {
       env: { GH_TOKEN: TOKEN },
-      files: { 'docs/domains/companies.md': SPEC, 'workampo-pr-15.md': 'x' },
+      files: { 'modules/_core/docs/companies.md': SPEC, 'workampo-pr-15.md': 'x' },
     },
   )
   pr({ numbers: [] }, CONFIG, io)
@@ -1191,7 +1194,7 @@ test('pr with the agents token keeps an earlier body when run again without --bo
     {
       env: { GH_TOKEN: TOKEN },
       files: {
-        'docs/domains/companies.md': SPEC,
+        'modules/_core/docs/companies.md': SPEC,
         'workampo-pr-15.md': 'x',
         'summary.md': 'Adds invitations.',
       },
@@ -1234,7 +1237,7 @@ test('pr with the agents token adopts a PR the person opened: comments and the c
     },
     {
       env: { GH_TOKEN: TOKEN },
-      files: { 'docs/domains/companies.md': 'Rule: invite @issue(#15)' },
+      files: { 'modules/_core/docs/companies.md': 'Rule: invite @issue(#15)' },
     },
   )
   pr({ numbers: [] }, CONFIG, io)

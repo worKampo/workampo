@@ -4,9 +4,6 @@
     ".": {
       "entry": ["scripts/**/*.mjs", "scripts/**/*.d.mts", ".claude/hooks/*.mjs"]
     },
-    "packages/i18n": {
-      "ignoreDependencies": ["i18next"]
-    },
     "apps/web": {
       "ignoreDependencies": ["tailwindcss"]
     },

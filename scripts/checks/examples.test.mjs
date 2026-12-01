@@ -7,17 +7,17 @@ import { check } from './examples.mjs'
 import { context, failure } from './test-support.mjs'
 
 const SPEC = [
-  'head:docs/domains/README.md:65:  @id:library-99-1',
-  'head:docs/domains/companies.md:12:    @slow @id:companies-15-1',
-  'head:docs/domains/public-site.md:8:    @id:public-site-20-1',
+  'head:modules/_core/docs/README.md:65:  @id:library-99-1',
+  'head:modules/_core/docs/companies.md:12:    @slow @id:companies-15-1',
+  'head:modules/_core/docs/public-site.md:8:    @id:public-site-20-1',
 ].join('\n')
 
 function run(tests, file, spec = SPEC) {
   const ctx = context({
     env: { VERIFICATION_FILE: file },
     routes: [
-      [/^git grep .* -- docs\/domains$/, spec],
-      [/^git grep .* -- apps packages$/, tests],
+      [/^git grep .* -- modules\/_core\/docs$/, spec],
+      [/^git grep .* -- apps packages modules$/, tests],
     ],
   })
   return check(ctx)
@@ -36,7 +36,7 @@ test('passes when every example has a test, and writes the matrix', () => {
     assert.match(matrix, /^## Verification\n\nVerified commit: head\n/)
     assert.match(
       matrix,
-      /\| `companies-15-1` \| docs\/domains\/companies.md:12 \| apps\/api\/src\/companies\/slug.test.ts \|/,
+      /\| `companies-15-1` \| modules\/_core\/docs\/companies.md:12 \| apps\/api\/src\/companies\/slug.test.ts \|/,
     )
     assert.doesNotMatch(matrix, /library-99-1/)
   } finally {
@@ -49,7 +49,7 @@ test('fails on an example without test and a test of a missing example', () => {
     "head:packages/domain/x.test.ts:9:it('@id:companies-15-1 @id:companies-15-9', () => {"
   const { errors } = run(tests)
   assert.deepEqual(errors, [
-    'docs/domains/public-site.md:8: example @id:public-site-20-1 has no test',
+    'modules/_core/docs/public-site.md:8: example @id:public-site-20-1 has no test',
     'packages/domain/x.test.ts:9: cites @id:companies-15-9, which no living spec has',
   ])
 })
@@ -66,11 +66,11 @@ test('a malformed @id in a spec or a test fails', () => {
   ].join('\n')
   const spec = [
     SPEC,
-    'head:docs/domains/README.md:47:| `@id:<domain>-<issue>-<n>` | On each example |',
-    'head:docs/domains/companies.md:20:    @id:companies-15-x',
+    'head:modules/_core/docs/README.md:47:| `@id:<domain>-<issue>-<n>` | On each example |',
+    'head:modules/_core/docs/companies.md:20:    @id:companies-15-x',
   ].join('\n')
   assert.deepEqual(run(tests, undefined, spec).errors, [
-    'docs/domains/companies.md:20: malformed @id:companies-15-x',
+    'modules/_core/docs/companies.md:20: malformed @id:companies-15-x',
     'packages/domain/y.test.ts:3: malformed @id:companies-<issue>-<n>',
     'packages/domain/y.test.ts:3: malformed @id:Companies-15-1',
   ])
@@ -81,6 +81,6 @@ test('an @id with a valid prefix and a bad suffix is malformed and cites nothing
     "head:packages/domain/x.test.ts:9:it('@id:companies-15-1é @id:public-site-20-1 t', () => {"
   assert.deepEqual(run(tests).errors, [
     'packages/domain/x.test.ts:9: malformed @id:companies-15-1é',
-    'docs/domains/companies.md:12: example @id:companies-15-1 has no test',
+    'modules/_core/docs/companies.md:12: example @id:companies-15-1 has no test',
   ])
 })

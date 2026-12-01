@@ -1,10 +1,10 @@
 // What a package publishes (code conventions, "Names"): named entries only, and no barrels.
 
-// The entry of each packages/ui family and the API's contract are the only files that re-export.
-const REEXPORTERS = [/^packages\/ui\/src\/([^/]+)\/\1\.ts$/, /^apps\/api\/src\/contract\.ts$/]
+// The entry of each packages/ui family is the only file that re-exports.
+const REEXPORTERS = [/^packages\/ui\/src\/([^/]+)\/\1\.ts$/]
 
 export function exportPatternErrors({ path, text }) {
-  if (!/^(apps|packages)\/[^/]+\/package\.json$/.test(path)) return []
+  if (!/^(apps|packages|modules)\/[^/]+\/package\.json$/.test(path)) return []
   const exports = JSON.parse(text).exports ?? {}
   const keys = typeof exports === 'string' ? ['.'] : Object.keys(exports)
 
@@ -15,7 +15,9 @@ export function exportPatternErrors({ path, text }) {
 
 export function reexportErrors({ path, text }) {
   if (
-    !/^(apps|packages)\/[^/]+\/src\/.+\.tsx?$/.test(path) ||
+    !/^(?:(?:apps|packages)\/[^/]+\/src|modules\/[^/]+\/(?:api|client|domain|web))\/.+\.tsx?$/.test(
+      path,
+    ) ||
     REEXPORTERS.some((r) => r.test(path))
   )
     return []

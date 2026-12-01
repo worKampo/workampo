@@ -1,4 +1,4 @@
-// Scaffolds apps/api/src/<domain>/<feature>/<use-case>/<use-case>.int.test.ts and never overwrites (ADR-0029).
+// Scaffolds modules/_core/api/<domain>/<feature>/<use-case>/<use-case>.int.test.ts and never overwrites (ADR-0029).
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -21,7 +21,7 @@ export function newTest(path, root = ROOT) {
   if (parts.length !== 3) throw new Error(`"${path}" is not <domain>/<feature>/<use-case>`)
   for (const part of parts) if (!KEBAB.test(part)) throw new Error(`"${part}" is not kebab-case`)
   const [domain, , useCase] = parts
-  const file = join(root, 'apps/api/src', ...parts, `${useCase}.int.test.ts`)
+  const file = join(root, 'modules/_core/api', ...parts, `${useCase}.int.test.ts`)
   if (existsSync(file)) throw new Error(`${file} already exists`)
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, template(domain))

@@ -1,6 +1,6 @@
-import { avatarColourSlot, avatarInitials } from '@workampo/domain/_shared/avatar'
 import { useState } from 'react'
 import { cx } from '../_shared/cx'
+import { avatarColourSlot, avatarInitials } from './avatar-initials'
 
 // Whole class names, so Tailwind finds them; the order is the palette slot.
 const COLOURS = [

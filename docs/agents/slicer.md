@@ -12,7 +12,7 @@ Slice the vision into PRDs (roadmap) and an approved PRD into tickets, in a deba
 
 ## Receives
 
-- The approved PRD (issue body), the [vision](../product/vision.md), the living specs of the touched domains ([domains](../domains/README.md)), [learnings](../learnings.md).
+- The approved PRD (issue body), the [vision](../product/vision.md), the living specs of the touched domains ([domains](../../modules/_core/docs/README.md)), [learnings](../learnings.md).
 - In later rounds, the person's objections as relayed by the orchestrator.
 
 ## Delivers

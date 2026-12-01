@@ -8,24 +8,33 @@ module.exports = {
       to: { circular: true },
     },
     {
-      name: 'packages-not-from-apps',
+      name: 'packages-and-modules-not-from-apps',
+      comment: 'The apps mount the modules, never the reverse, not even as types (ADR-0079).',
       severity: 'error',
-      comment: 'packages/app-core may import the API route type for hc, as a type only (ADR-0073).',
-      from: { path: '^packages/' },
-      to: { path: '^apps/', dependencyTypesNot: ['type-only'] },
-    },
-    {
-      name: 'packages-not-from-apps-even-as-types',
-      severity: 'error',
-      from: { path: '^packages/', pathNot: '^packages/app-core/' },
+      from: { path: '^(packages|modules)/' },
       to: { path: '^apps/' },
     },
     {
-      name: 'app-core-has-no-dom',
-      comment:
-        'packages/app-core is shared with the mobile app: no react-dom, nothing of apps/web (ADR-0057).',
+      name: 'packages-not-from-modules',
+      comment: 'packages/ has no business: it never imports a module (ADR-0079).',
       severity: 'error',
-      from: { path: '^packages/app-core/', pathNot: '\\.test\\.ts$' },
+      from: { path: '^packages/' },
+      to: { path: '^modules/' },
+    },
+    {
+      name: 'clients-not-from-api-or-db',
+      comment:
+        "The SPA and a module's client/ or web/ never bundle server code: from api/ only the route type, never db/ (ADR-0079).",
+      severity: 'error',
+      from: { path: '^(apps/web/src|modules/[^/]+/(client|web))/' },
+      to: { path: '^modules/[^/]+/(api|db)/', dependencyTypesNot: ['type-only'] },
+    },
+    {
+      name: 'client-has-no-dom',
+      comment:
+        'modules/_core/client is shared with the mobile app: no react-dom, nothing of apps/web (ADR-0057).',
+      severity: 'error',
+      from: { path: '^modules/_core/client/', pathNot: '\\.test\\.ts$' },
       // Nor the router: the mobile app has its own navigation.
       to: {
         path: [
@@ -37,12 +46,16 @@ module.exports = {
     },
     {
       name: 'domain-is-pure',
-      comment: 'packages/domain has no I/O and no frameworks (D57).',
+      comment: 'modules/_core/domain has no I/O and no frameworks (D57).',
       severity: 'error',
-      from: { path: '^packages/domain/' },
+      from: { path: '^modules/_core/domain/' },
       to: {
         // Unresolved specifiers keep their bare name, so match both forms.
-        path: ['^apps/', '(^|node_modules/)(hono|drizzle-orm|react|react-dom)(/|$)'],
+        path: [
+          '^apps/',
+          '^modules/[^/]+/(api|db|web|client)/',
+          '(^|node_modules/)(hono|drizzle-orm|react|react-dom)(/|$)',
+        ],
         dependencyTypesNot: ['type-only'],
       },
     },
@@ -62,6 +75,20 @@ module.exports = {
       to: { path: '^$1/$2/src/[^_/][^/]*/.+/', pathNot: '^$1/$2/src/$3/' },
     },
     {
+      name: 'shared-not-from-domains-in-a-module',
+      comment: "A module layer's _shared/ imports no domain of that layer (D53, ADR-0079).",
+      severity: 'error',
+      from: { path: '^modules/([^/]+)/([^/]+)/_shared/' },
+      to: { path: '^modules/$1/$2/[^_][^/]*/' },
+    },
+    {
+      name: 'no-domain-internals-in-a-module',
+      comment: 'Inside a module layer a domain only uses the top-level files of another (D53).',
+      severity: 'error',
+      from: { path: '^modules/([^/]+)/([^/]+)/([^_/][^/]*)/' },
+      to: { path: '^modules/$1/$2/[^_/][^/]*/.+/', pathNot: '^modules/$1/$2/$3/' },
+    },
+    {
       name: 'identity-provider-seam',
       comment:
         'Only _shared/identity/ picks and uses an identity provider implementation (ADR-0071).',
@@ -69,19 +96,21 @@ module.exports = {
       // Tests and their helpers may use the fake's fixed fixtures.
       from: {
         pathNot: [
-          '^apps/api/src/_shared/identity/',
-          '^apps/api/src/_shared/testing/',
+          '^modules/_core/api/_shared/identity/',
+          '^modules/_core/api/_shared/testing/',
           '\\.test\\.tsx?$',
         ],
       },
-      to: { path: '^apps/api/src/_shared/identity/(workos|fake)-' },
+      to: { path: '^modules/_core/api/_shared/identity/(workos|fake)-' },
     },
     {
       name: 'error-tracking-seam',
       comment:
         'Only the sentry-* files of _shared/error-tracking/ import a Sentry package (ADR-0053).',
       severity: 'error',
-      from: { pathNot: '^apps/[^/]+/src/_shared/error-tracking/sentry-[^/]+\\.ts$' },
+      from: {
+        pathNot: '^(apps/[^/]+/src|modules/[^/]+/api)/_shared/error-tracking/sentry-[^/]+\\.ts$',
+      },
       to: { path: '(^|node_modules/)@sentry/' },
     },
     {
@@ -91,8 +120,11 @@ module.exports = {
       severity: 'error',
       // Only a feature's route file: the domain's only gathers routes.
       from: {
-        path: '^apps/web/src/',
-        pathNot: ['^apps/web/src/[^/]+/[^/]+/[^/]+\\.route\\.ts$', '\\.test\\.tsx?$'],
+        path: '^(apps/web/src|modules/[^/]+/web)/',
+        pathNot: [
+          '^(apps/web/src|modules/[^/]+/web)/[^/]+/[^/]+/[^/]+\\.route\\.ts$',
+          '\\.test\\.tsx?$',
+        ],
       },
       to: { path: '\\.page\\.tsx$', dependencyTypesNot: ['type-only'] },
     },
@@ -100,13 +132,13 @@ module.exports = {
       name: 'pages-loaded-lazily',
       comment: 'Even its own route file imports a page only with import() (ADR-0073 point 4).',
       severity: 'error',
-      from: { path: '^apps/web/src/', pathNot: '\\.test\\.tsx?$' },
+      from: { path: '^(apps/web/src|modules/[^/]+/web)/', pathNot: '\\.test\\.tsx?$' },
       to: { path: '\\.page\\.tsx$', dynamic: false, dependencyTypesNot: ['type-only'] },
     },
     {
       name: 'pages-only-from-their-own-route',
       severity: 'error',
-      from: { path: '^(apps/web/src/[^/]+/[^/]+)/[^/]+\\.route\\.ts$' },
+      from: { path: '^((?:apps/web/src|modules/[^/]+/web)/[^/]+/[^/]+)/[^/]+\\.route\\.ts$' },
       to: {
         path: '\\.page\\.tsx$',
         pathNot: ['^$1/[^/]+\\.page\\.tsx$', '^$1/[^/]+/[^/]+\\.page\\.tsx$'],
@@ -119,26 +151,26 @@ module.exports = {
       severity: 'error',
       from: { path: '^(.+)/[^/]+$', pathNot: '\\.test\\.tsx?$' },
       to: {
-        path: '^apps/web/src/[^_/][^/]*/[^/]+/[^/]+/[^/.]+\\.tsx$',
+        path: '^(apps/web/src|modules/[^/]+/web)/[^_/][^/]*/[^/]+/[^/]+/[^/.]+\\.tsx$',
         // Only its own folder: a component is no one else's, not even its feature route's.
         pathNot: '^$1/[^/]+$',
       },
     },
     {
-      name: 'apps-call-the-api-through-app-core',
+      name: 'pages-call-the-api-through-the-client',
       comment:
-        'Pages and their pieces use hooks; only app-core talks to the API (the person, 2026-11-24).',
+        "Pages and their pieces use hooks; only a module's client/ talks to the API (the person, 2026-11-24).",
       severity: 'error',
-      from: { path: '^apps/web/src/' },
+      from: { path: '^(apps/web/src|modules/[^/]+/web)/' },
       to: { path: '(^|node_modules/)hono(/|$)' },
     },
     {
       name: 'only-api-files-use-the-client',
       comment:
-        "In app-core only the .api.ts files and the client's own module use hc (the person, 2026-11-24).",
+        "In client/ only the .api.ts files and the client's own module use hc (the person, 2026-11-24).",
       severity: 'error',
       from: {
-        path: '^packages/app-core/src/',
+        path: '^modules/_core/client/',
         pathNot: ['\\.api\\.ts$', '/_shared/api-client\\.ts$', '/_shared/testing/'],
       },
       to: { path: '(^|node_modules/)hono/(dist/)?client' },
@@ -148,13 +180,13 @@ module.exports = {
       comment:
         'A file that uses a provider says so in its name, even when it is the only one (the person, 2026-11-24).',
       severity: 'error',
-      from: { path: '^(apps|packages)/', pathNot: ['(^|/|\\.)d1[-.]', '\\.test\\.ts$'] },
+      from: { path: '^(apps|packages|modules)/', pathNot: ['(^|/|\\.)d1[-.]', '\\.test\\.ts$'] },
       // D1 is SQLite: its schema, its Drizzle dialect and its client (ADR-0077).
       to: {
         path: [
-          '^apps/[^/]+/src/_shared/db/d1-',
+          '^(apps/[^/]+/src|modules/[^/]+/api)/_shared/db/d1-',
           '(^|node_modules/)drizzle-orm/(d1|sqlite-core)(/|$)',
-          '^packages/db/schema/[^/]+\\.d1\\.ts$',
+          '^modules/[^/]+/db/schema/[^/]+\\.d1\\.ts$',
         ],
       },
     },
@@ -163,13 +195,16 @@ module.exports = {
       comment: 'Only repos and _shared/db/ touch Drizzle or the database client (ADR-0053).',
       severity: 'error',
       from: {
-        path: '^apps/[^/]+/src/',
-        pathNot: ['\\.repo\\.ts$', '^apps/[^/]+/src/_shared/db/'],
+        path: '^(apps/[^/]+/src|modules/[^/]+/api)/',
+        pathNot: ['\\.repo\\.ts$', '^(apps/[^/]+/src|modules/[^/]+/api)/_shared/db/'],
       },
       // The neutral errors repos throw are what logic may know of the database (ADR-0077).
       to: {
-        path: ['(^|node_modules/)drizzle-orm(/|$)', '^apps/[^/]+/src/_shared/db/'],
-        pathNot: '^apps/[^/]+/src/_shared/db/[^/]+-error\\.ts$',
+        path: [
+          '(^|node_modules/)drizzle-orm(/|$)',
+          '^(apps/[^/]+/src|modules/[^/]+/api)/_shared/db/',
+        ],
+        pathNot: '^(apps/[^/]+/src|modules/[^/]+/api)/_shared/db/[^/]+-error\\.ts$',
       },
     },
     {

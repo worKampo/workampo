@@ -39,8 +39,8 @@ test('a folder with more than 8 code files fails; tests do not count', () => {
 })
 
 test('an app-core hook folder needs its API use case twin; hooks at the domain root are exempt', () => {
-  const app = 'packages/app-core/src'
-  const api = 'apps/api/src'
+  const app = 'modules/_core/client'
+  const api = 'modules/_core/api'
 
   assert.equal(
     rules.hookMirrorErrors([`${app}/companies/creation/new-company/new-company.hook.ts`]).length,
@@ -70,15 +70,15 @@ test('an app-core hook folder needs its API use case twin; hooks at the domain r
 test('repos live only in _repo/ and API clients only in _api/; _shared/ is out', () => {
   assert.equal(rules.layerFolderErrors(['apps/api/src/access/data/member.d1.repo.ts']).length, 1)
   assert.deepEqual(rules.layerFolderErrors(['apps/api/src/access/_repo/member.d1.repo.ts']), [])
-  assert.equal(rules.layerFolderErrors(['packages/app-core/src/access/data/me.api.ts']).length, 1)
+  assert.equal(rules.layerFolderErrors(['modules/_core/client/access/data/me.api.ts']).length, 1)
   assert.equal(
-    rules.layerFolderErrors(['packages/app-core/src/access/data/me.api.test.ts']).length,
+    rules.layerFolderErrors(['modules/_core/client/access/data/me.api.test.ts']).length,
     1,
   )
   assert.deepEqual(
     rules.layerFolderErrors([
-      'packages/app-core/src/access/_api/me.api.ts',
-      'packages/app-core/src/access/_api/me.api.test.ts',
+      'modules/_core/client/access/_api/me.api.ts',
+      'modules/_core/client/access/_api/me.api.test.ts',
     ]),
     [],
   )
@@ -105,6 +105,20 @@ test('c.env variables are read only in env.ts and the deploy metadata; passing c
   assert.deepEqual(rawEnvErrors({ path: 'apps/api/src/index.ts', text: 'c.env.ENVIRONMENT' }), [])
 })
 
+// Ticket 225: after the move these rules matched no file and stayed green; a module's layers count.
+test('the API and view rules reach the layers of a module', () => {
+  const route = 'modules/_core/api/access/session/me/me.route.ts'
+  const page = 'modules/_core/web/access/sign-in/login/login.page.tsx'
+
+  assert.equal(
+    rawEnvErrors({ path: route, text: 'if (c.env.RATE_LIMIT_WINDOW_SECONDS)' }).length,
+    1,
+  )
+  assert.equal(databaseBindingErrors({ path: route, text: 'db.batch([a])' }).length, 1)
+  assert.equal(handwrittenTextErrors({ path: page, text: '<Text>Sign in</Text>' }).length, 1)
+  assert.equal(pageClassErrors({ path: page, text: '<form className="flex">' }).length, 1)
+})
+
 test('database bindings and batch() only in repos and _shared/db/', () => {
   const logic = 'apps/api/src/access/sign-in/complete-sign-in.logic.ts'
 
@@ -123,7 +137,7 @@ test("a provider's host is named only in its adapter", () => {
   const text = "fetch('https://api.workos.com/user_management')"
 
   assert.deepEqual(
-    providerHostErrors({ path: 'apps/api/src/_shared/identity/workos-provider.ts', text }),
+    providerHostErrors({ path: 'modules/_core/api/_shared/identity/workos-provider.ts', text }),
     [],
   )
   assert.equal(providerHostErrors({ path: 'apps/api/src/access/x.logic.ts', text }).length, 1)
@@ -158,12 +172,12 @@ test('exports name each entry, and only family entries and the contract re-expor
     [],
   )
   assert.equal(
-    reexportErrors({ path: 'packages/app-core/src/access/x.ts', text: "export { y } from './y'" })
+    reexportErrors({ path: 'modules/_core/client/access/x.ts', text: "export { y } from './y'" })
       .length,
     1,
   )
   assert.equal(
-    reexportErrors({ path: 'packages/app-core/src/access/x.ts', text: "export * as y from './y'" })
+    reexportErrors({ path: 'modules/_core/client/access/x.ts', text: "export * as y from './y'" })
       .length,
     1,
   )

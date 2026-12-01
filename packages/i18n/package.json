@@ -4,7 +4,6 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./load-namespace": "./src/load-namespace.ts",
     "./resolve-language": "./src/resolve-language.ts"
   },
   "scripts": {
@@ -12,13 +11,8 @@
     "lint": "biome check .",
     "test": "vitest run"
   },
-  "peerDependencies": {
-    "i18next": "^27.2.2"
-  },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",
-    "@workampo/domain": "workspace:*",
-    "i18next": "27.2.2",
     "typescript": "6.0.3",
     "vitest": "5.1.0"
   }

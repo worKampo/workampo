@@ -137,9 +137,9 @@ test('an issue that does not exist is null, other gh failures throw', () => {
 test('git grep without matches is empty', () => {
   const ctx = context({ routes: [[/^git grep/, failure(1)]] })
   assert.deepEqual(ctx.grep('@id:', ['apps']), [])
-  const hit = context({ routes: [[/^git grep/, 'head:docs/domains/a.md:3:  @id:a-1-1\n']] })
-  assert.deepEqual(hit.grep('@id:', ['docs/domains']), [
-    { file: 'docs/domains/a.md', line: 3, text: '  @id:a-1-1' },
+  const hit = context({ routes: [[/^git grep/, 'head:modules/_core/docs/a.md:3:  @id:a-1-1\n']] })
+  assert.deepEqual(hit.grep('@id:', ['modules/_core/docs']), [
+    { file: 'modules/_core/docs/a.md', line: 3, text: '  @id:a-1-1' },
   ])
 })
 

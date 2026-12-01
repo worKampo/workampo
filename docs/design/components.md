@@ -90,7 +90,7 @@ shadcn `Card`.
 
 ### Avatars
 
-`Avatar` in `packages/ui` (content family). The company logo in the shell is the `company` avatar, with the initials palette, as in the company picker. Initials and colour come from `packages/domain/src/_shared/avatar.ts`, so web, mobile and emails agree.
+`Avatar` in `packages/ui` (content family). The company logo in the shell is the `company` avatar, with the initials palette, as in the company picker. Initials and colour come from `packages/ui/src/content/avatar-initials.ts`, so web, mobile and emails agree.
 
 ```tsx
 <Avatar kind="person" name={user.name ?? user.email} />

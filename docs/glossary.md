@@ -92,7 +92,7 @@ A group of tasks after which `pnpm check` must be green; the first wave is the f
 
 ### living spec
 
-`docs/domains/<domain>.md`: the current behaviour of a domain, always up to date. See [`docs/domains/README.md`](domains/README.md). [ADR-0024](adr/0024-vision-domains-prds-and-tickets.md).
+`modules/_core/docs/<domain>.md`: the current behaviour of a domain, always up to date. See [`modules/_core/docs/README.md`](../modules/_core/docs/README.md). [ADR-0024](adr/0024-vision-domains-prds-and-tickets.md).
 
 ### change spec
 
