@@ -20,3 +20,7 @@ Agents work on the repository and need limits on identity, privilege, credential
 ## Consequences
 
 Copilot review is ruled out (it is not in the free plan).
+
+## Updates
+
+- 2026-12-01 (the person, ticket 130): CodeRabbit's free plan does not review PRs opened by a bot, and Gemini Code Assist for an organization goes through Google Cloud. The person opens each PR with the `gh pr create` command that `pnpm work pr` prints; agents still act only as the App and never use the person's `gh`. How: [cycle](../process/cycle.md#pr-review).
