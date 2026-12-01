@@ -435,6 +435,26 @@ test('review: says the CodeQL alerts were not read when the App cannot read them
   )
 })
 
+test('review: a CodeRabbit review limit is reported, so a later push is not taken for reviewed', async () => {
+  const io = fakeIo(
+    prResponses({
+      issueComments: [
+        {
+          id: 5,
+          user: CODERABBIT,
+          body: '> ## Review limit reached\n> Next included review available in 41 minutes.',
+        },
+      ],
+    }),
+  )
+
+  await review({ numbers: [7] }, CONFIG, io)
+
+  const report = io.output.join('\n')
+  assert.match(report, /CodeRabbit reached its free review limit/)
+  assert.doesNotMatch(report, /41 minutes/)
+})
+
 test('review: a rate-limit 403 does not blame the permission', async () => {
   const responses = prResponses()
   responses[`gh api ${REPO}/code-scanning/alerts?ref=refs/pull/7/merge&state=open`] = () => {
@@ -445,6 +465,7 @@ test('review: a rate-limit 403 does not blame the permission', async () => {
   await review({ numbers: [7] }, CONFIG, io)
 
   assert.doesNotMatch(io.output.join('\n'), /needs the permission/)
+  assert.match(io.output.join('\n'), /CodeQL alerts not read: no analysis of this PR yet/)
 })
 
 test('review: a skipped notice is not reported once CodeRabbit has reviewed', async () => {

@@ -61,13 +61,14 @@ export async function review(args, config, io) {
   const pull = `repos/${repository}/pulls/${number}`
   const reviews = ghList(io, { path: `${pull}/reviews` }).filter(isCodeRabbit)
   const comments = ghList(io, { path: `${pull}/comments` })
-  // CodeRabbit says "Review skipped" in its summary comment when the PR's author is a bot.
+  // CodeRabbit's summary comment says when it did not review: "Review skipped" (a bot opened the
+  // PR) or "Review limit reached" (the free plan's quota; its next review comes later).
+  const notes = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
+    .filter(isCodeRabbit)
+    .flatMap((c) => visibleLines(c.body ?? ''))
   const isSkipped =
-    !reviews.length &&
-    (check.isSkipped ||
-      ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
-        .filter(isCodeRabbit)
-        .some((c) => visibleLines(c.body ?? '').some((line) => /Review skipped/i.test(line))))
+    !reviews.length && (check.isSkipped || notes.some((line) => /Review skipped/i.test(line)))
+  const isLimited = notes.some((line) => /Review limit reached/i.test(line))
   const alerts = openAlerts(io, { repository, number })
 
   // The same identities as trustedAuthors() in work.mjs, which imports this module.
@@ -88,6 +89,7 @@ export async function review(args, config, io) {
       reviewers,
       trusted,
       isSkipped,
+      isLimited,
       alerts,
     }),
   )
@@ -203,7 +205,17 @@ function reviewChecks(io, { repository, number }) {
   return { sha, pending, isSkipped }
 }
 
-function reviewReport({ number, sha, reviews, comments, reviewers, trusted, isSkipped, alerts }) {
+function reviewReport({
+  number,
+  sha,
+  reviews,
+  comments,
+  reviewers,
+  trusted,
+  isSkipped,
+  isLimited,
+  alerts,
+}) {
   const rounds = reviews.length
   const threads = unansweredThreads(comments, { reviewers, trusted })
   const latest = reviews.at(-1)
@@ -216,6 +228,10 @@ function reviewReport({ number, sha, reviews, comments, reviewers, trusted, isSk
   if (isSkipped)
     lines.push(
       'CodeRabbit skipped this PR: no review yet, so this is not a clean round. A PR opened by a bot is never reviewed; the person opens it (docs/process/cycle.md).',
+    )
+  if (isLimited)
+    lines.push(
+      'CodeRabbit reached its free review limit: the latest push is not reviewed. Ask again with @coderabbitai review when its comment says the limit reset.',
     )
   if (rounds >= MAX_ROUNDS)
     lines.push(
