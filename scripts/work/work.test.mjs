@@ -1184,6 +1184,23 @@ test('pr with the agents token keeps an earlier body when run again without --bo
 
   assert.ok(!Object.keys(io.writes).some((name) => name.endsWith('workampo-pr-15.md')))
   assert.match(io.output.join('\n'), /Keeping the PR body in .*workampo-pr-15\.md/)
+
+  const rewrite = prIo(
+    {},
+    {
+      env: { GH_TOKEN: TOKEN },
+      files: {
+        'docs/domains/companies.md': SPEC,
+        'workampo-pr-15.md': 'x',
+        'summary.md': 'Adds invitations.',
+      },
+    },
+  )
+  pr({ numbers: [], bodyFile: 'summary.md' }, CONFIG, rewrite)
+  const [, body] = Object.entries(rewrite.writes).find(([name]) =>
+    name.endsWith('workampo-pr-15.md'),
+  )
+  assert.match(body, /## Summary\n\nAdds invitations\.\n$/)
 })
 
 test('pr with the agents token never adopts a PR from a fork with the same branch name', () => {
