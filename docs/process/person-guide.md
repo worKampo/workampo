@@ -13,7 +13,7 @@ Qué abre y qué hace la persona en cada etapa. Los tres momentos: [cycle](cycle
 |---|---|
 | Backlog → Ready | Momento 1, en el issue del PRD o del ticket: aprueba el PRD, el slicing y los ejemplos; confirma el `size:` |
 | Define / Build | Nada, salvo una parada obligatoria ([cycle](cycle.md#mandatory-stops)) |
-| Review | Momento 2, en la PR: Conversation (comentarios de CodeRabbit) → Checks → Files changed → comprobación local con `pnpm work verify <n>` ([work](../procedures/work.md#verify)) → abre la PR con el comando de `pnpm work pr` y comenta `@coderabbitai review` → con el CI en verde, «Squash and merge › Bypass requirements» ([branching](branching.md)) |
+| Review | Momento 2: comprobación local con `pnpm work verify <n>` ([work](../procedures/work.md#verify)) → abre la PR con el comando que imprime `pnpm work pr` y comenta `@coderabbitai review` → en la PR: Conversation (comentarios de CodeRabbit) → Checks → Files changed → con el CI en verde, «Squash and merge › Bypass requirements» ([branching](branching.md)) |
 | Staging | Lee el comentario "Staging verification" y prueba en staging los casos marcados "Only verifiable in staging" antes de aprobar producción (llega con el ticket 3, #7) |
 | Release | Momento 3: "Review deployments" en el run del workflow de deploy y aprueba `prod` (llega con el ticket 3, #7) |
 | Done | Se cierra solo tras una ventana de observación limpia de 24 horas. Si no sale limpia, sigue abierto: la persona lo cierra con `pnpm work close <n>` solo si es una falsa alarma; un fallo real sigue [ADR-0039](../adr/0039-operations-and-incidents.md) ([deploy](../runbooks/deploy.md#release-observation-window)) |

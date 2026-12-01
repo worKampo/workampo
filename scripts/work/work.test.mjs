@@ -1167,7 +1167,7 @@ test('pr with the agents token leaves the PR to the person: body outside the rep
       `gh pr create --repo worKampo/workampo --base master --head '${BRANCH_15}' --title 'feat(companies): invite o''clock' --body-file '${path.replaceAll('/', sep)}' --label 'size:M' --label 'type:feature' --label 'area:companies'`,
     ),
   )
-  assert.match(out, /^ {2}cd '.+'$/m)
+  assert.match(out, /^ {2}cd -LiteralPath '.+[\\/]'$/m)
   assert.match(out, /comment "@coderabbitai review"/)
   assert.match(out, /run pnpm work pr again/i)
   assert.ok(!out.includes(TOKEN))
