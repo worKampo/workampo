@@ -435,6 +435,18 @@ test('review: says the CodeQL alerts were not read when the App cannot read them
   )
 })
 
+test('review: a rate-limit 403 does not blame the permission', async () => {
+  const responses = prResponses()
+  responses[`gh api ${REPO}/code-scanning/alerts?ref=refs/pull/7/merge&state=open`] = () => {
+    throw new Error('HTTP 403: API rate limit exceeded')
+  }
+  const io = fakeIo(responses)
+
+  await review({ numbers: [7] }, CONFIG, io)
+
+  assert.doesNotMatch(io.output.join('\n'), /needs the permission/)
+})
+
 test('review: a skipped notice is not reported once CodeRabbit has reviewed', async () => {
   const io = fakeIo(
     prResponses({ issueComments: [{ id: 5, user: CODERABBIT, body: '## Review skipped' }] }),

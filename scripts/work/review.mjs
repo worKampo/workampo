@@ -105,7 +105,8 @@ function openAlerts(io, { repository, number }) {
       return `${a.number} ${path ?? '?'}:${line ?? '?'} · ${severity} · ${a.rule?.id ?? '?'}`
     })
   } catch (error) {
-    return /\b403\b|not accessible/i.test(error.message)
+    // Only the permission error: a rate limit is a 403 too.
+    return /Resource not accessible by integration/i.test(error.message)
       ? "CodeQL alerts not read: the agents' App needs the permission Code scanning alerts: read."
       : 'CodeQL alerts not read: no analysis of this PR yet, or GitHub failed. Check the CodeQL check.'
   }
