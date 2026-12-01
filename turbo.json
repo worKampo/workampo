@@ -4,7 +4,7 @@
     "typecheck": {
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/e2e/support/**"]
     },
-    "@workampo/app-core#typecheck": {
+    "@workampo/core#typecheck": {
       "dependsOn": ["@workampo/api#typecheck"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/e2e/support/**"]
     },

@@ -10,10 +10,11 @@ Each line is `- ` followed by one glob in backticks, then a dash and the reason.
 
 - `packages/db/migrations/**` - schema and data migrations ([ADR-0033](../adr/0033-expand-contract-migrations.md)).
 - `modules/_core/api/_shared/identity/**` - identity providers and login (the session lives under `modules/_core/api/access/**`).
-- `apps/*/src/_shared/rate-limit/**` - limits on sign-in codes and attempts and on company creation.
+- `modules/_core/api/_shared/rate-limit/**` - limits on sign-in codes and attempts and on company creation.
 - `modules/_core/api/_shared/tenancy/**` - tenant resolution and the shard client, the base of isolation.
 - `modules/_core/api/companies/require-member.middleware.ts` - the membership check on every company route (isolation).
 - `modules/_core/api/companies/_repo/member.d1.repo.ts` - the one query that decides company access (isolation).
+- `modules/_core/api/_shared/http/create-app.ts` - the CSRF, body-limit and error chain in front of every route, and the mount of the core's routes.
 - `modules/_core/api/companies/workspace/workspace.router.ts` - mounts every company route behind the membership check (isolation).
 - `modules/_core/api/_shared/db/d1-shard-db.ts` - the only reader of the shard bindings, fails closed on an unknown one (isolation).
 - `apps/api/e2e/acceptance/isolation.e2e.ts` - the suite that proves a foreign session gets 404 on every company route.
@@ -22,7 +23,7 @@ Each line is `- ` followed by one glob in backticks, then a dash and the reason.
 - `modules/_core/domain/access/sign-in/return-to.ts` - the rule that keeps returnTo inside worKampo (open redirect).
 - `modules/_core/api/companies/selection/**` - my companies, filtered like `requireMember` (isolation).
 - `modules/_core/api/access/**` - tenant isolation, permissions and the session (the web's screens are not critical; the person, 2026-11-23).
-- `apps/*/src/billing/**` - billing.
+- `modules/*/api/billing/**` - billing.
 - `scripts/github/app-token.mjs` - mints the agents' App token.
 - `scripts/cloudflare/**` - provisions Cloudflare resources and secrets.
 - `scripts/deploy/**` - deploys every Worker, with its migrations, version and minimum client version.

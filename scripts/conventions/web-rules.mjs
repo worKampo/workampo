@@ -1,7 +1,7 @@
 // Rules of the views that a type or an import cannot express (ADR-0047, ADR-0066, code conventions).
 
 const isTest = (path) => /\.test\.tsx?$|\/_shared\/testing\//.test(path)
-const WEB_VIEW = /^apps\/web\/src\/.+\.tsx$/
+const WEB_VIEW = /^(apps\/web\/src|modules\/[^/]+\/web)\/.+\.tsx$/
 
 // Every visible text comes from packages/i18n: JSX text that starts with a letter is written by hand.
 export function handwrittenTextErrors({ path, text }) {

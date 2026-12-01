@@ -105,6 +105,20 @@ test('c.env variables are read only in env.ts and the deploy metadata; passing c
   assert.deepEqual(rawEnvErrors({ path: 'apps/api/src/index.ts', text: 'c.env.ENVIRONMENT' }), [])
 })
 
+// Ticket 225: after the move these rules matched no file and stayed green; a module's layers count.
+test('the API and view rules reach the layers of a module', () => {
+  const route = 'modules/_core/api/access/session/me/me.route.ts'
+  const page = 'modules/_core/web/access/sign-in/login/login.page.tsx'
+
+  assert.equal(
+    rawEnvErrors({ path: route, text: 'if (c.env.RATE_LIMIT_WINDOW_SECONDS)' }).length,
+    1,
+  )
+  assert.equal(databaseBindingErrors({ path: route, text: 'db.batch([a])' }).length, 1)
+  assert.equal(handwrittenTextErrors({ path: page, text: '<Text>Sign in</Text>' }).length, 1)
+  assert.equal(pageClassErrors({ path: page, text: '<form className="flex">' }).length, 1)
+})
+
 test('database bindings and batch() only in repos and _shared/db/', () => {
   const logic = 'apps/api/src/access/sign-in/complete-sign-in.logic.ts'
 

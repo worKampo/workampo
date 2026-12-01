@@ -8,17 +8,10 @@ module.exports = {
       to: { circular: true },
     },
     {
-      name: 'packages-not-from-apps',
+      name: 'packages-and-modules-not-from-apps',
+      comment: 'The apps mount the modules, never the reverse, not even as types (ADR-0079).',
       severity: 'error',
-      comment:
-        'modules/_core/client may import the API route type for hc, as a type only (ADR-0073).',
       from: { path: '^(packages|modules)/' },
-      to: { path: '^apps/', dependencyTypesNot: ['type-only'] },
-    },
-    {
-      name: 'packages-not-from-apps-even-as-types',
-      severity: 'error',
-      from: { path: '^(packages|modules)/', pathNot: '^modules/_core/client/' },
       to: { path: '^apps/' },
     },
     {
@@ -29,15 +22,15 @@ module.exports = {
       to: { path: '^modules/' },
     },
     {
-      name: 'client-not-from-api-or-db',
+      name: 'clients-not-from-api-or-db',
       comment:
-        "A module's client/ is shared with the mobile app: from api/ only the route type, never db/ (ADR-0079).",
+        "The SPA and a module's client/ or web/ never bundle server code: from api/ only the route type, never db/ (ADR-0079).",
       severity: 'error',
-      from: { path: '^modules/([^/]+)/client/' },
-      to: { path: '^modules/$1/(api|db)/', dependencyTypesNot: ['type-only'] },
+      from: { path: '^(apps/web/src|modules/[^/]+/(client|web))/' },
+      to: { path: '^modules/[^/]+/(api|db)/', dependencyTypesNot: ['type-only'] },
     },
     {
-      name: 'app-core-has-no-dom',
+      name: 'client-has-no-dom',
       comment:
         'modules/_core/client is shared with the mobile app: no react-dom, nothing of apps/web (ADR-0057).',
       severity: 'error',
@@ -58,7 +51,11 @@ module.exports = {
       from: { path: '^modules/_core/domain/' },
       to: {
         // Unresolved specifiers keep their bare name, so match both forms.
-        path: ['^apps/', '(^|node_modules/)(hono|drizzle-orm|react|react-dom)(/|$)'],
+        path: [
+          '^apps/',
+          '^modules/[^/]+/(api|db|web|client)/',
+          '(^|node_modules/)(hono|drizzle-orm|react|react-dom)(/|$)',
+        ],
         dependencyTypesNot: ['type-only'],
       },
     },
@@ -76,6 +73,20 @@ module.exports = {
       severity: 'error',
       from: { path: '^(apps|packages)/([^/]+)/src/([^_/][^/]*)/' },
       to: { path: '^$1/$2/src/[^_/][^/]*/.+/', pathNot: '^$1/$2/src/$3/' },
+    },
+    {
+      name: 'shared-not-from-domains-in-a-module',
+      comment: "A module layer's _shared/ imports no domain of that layer (D53, ADR-0079).",
+      severity: 'error',
+      from: { path: '^modules/([^/]+)/([^/]+)/_shared/' },
+      to: { path: '^modules/$1/$2/[^_][^/]*/' },
+    },
+    {
+      name: 'no-domain-internals-in-a-module',
+      comment: 'Inside a module layer a domain only uses the top-level files of another (D53).',
+      severity: 'error',
+      from: { path: '^modules/([^/]+)/([^/]+)/([^_/][^/]*)/' },
+      to: { path: '^modules/$1/$2/[^_/][^/]*/.+/', pathNot: '^modules/$1/$2/$3/' },
     },
     {
       name: 'identity-provider-seam',
@@ -146,9 +157,9 @@ module.exports = {
       },
     },
     {
-      name: 'apps-call-the-api-through-app-core',
+      name: 'pages-call-the-api-through-the-client',
       comment:
-        'Pages and their pieces use hooks; only app-core talks to the API (the person, 2026-11-24).',
+        "Pages and their pieces use hooks; only a module's client/ talks to the API (the person, 2026-11-24).",
       severity: 'error',
       from: { path: '^(apps/web/src|modules/[^/]+/web)/' },
       to: { path: '(^|node_modules/)hono(/|$)' },
@@ -156,7 +167,7 @@ module.exports = {
     {
       name: 'only-api-files-use-the-client',
       comment:
-        "In app-core only the .api.ts files and the client's own module use hc (the person, 2026-11-24).",
+        "In client/ only the .api.ts files and the client's own module use hc (the person, 2026-11-24).",
       severity: 'error',
       from: {
         path: '^modules/_core/client/',
