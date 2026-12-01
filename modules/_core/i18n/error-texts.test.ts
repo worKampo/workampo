@@ -1,6 +1,6 @@
 import { ERROR_CODES } from '@workampo/core/domain/errors'
+import { LANGUAGES, resources } from '@workampo/i18n'
 import { expect, it } from 'vitest'
-import { LANGUAGES, resources } from './index'
 
 it('every error code of every domain has its text in every language', () => {
   for (const language of LANGUAGES)

@@ -1,7 +1,7 @@
 import { createLazyRoute, createRoute, redirect } from '@tanstack/react-router'
-import { meQueryOptions, replaceSession } from '@workampo/app-core/access/me'
-import { myCompaniesQueryOptions } from '@workampo/app-core/companies/selection/list-my-companies'
-import { errorKeyOf } from '@workampo/app-core/errors'
+import { meQueryOptions, replaceSession } from '@workampo/core/client/access/me'
+import { myCompaniesQueryOptions } from '@workampo/core/client/companies/selection/list-my-companies'
+import { errorKeyOf } from '@workampo/core/client/errors'
 import { rootRoute } from '../../_shared/router/root-route'
 import { syncLanguage } from '../../access/language'
 

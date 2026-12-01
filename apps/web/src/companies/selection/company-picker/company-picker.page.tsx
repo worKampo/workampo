@@ -1,6 +1,6 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useMe } from '@workampo/app-core/access/me'
-import { useSignOut } from '@workampo/app-core/access/session/sign-out'
+import { useMe } from '@workampo/core/client/access/me'
+import { useSignOut } from '@workampo/core/client/access/session/sign-out'
 import { buttonClassName } from '@workampo/ui/actions'
 import { Avatar, CardList, ListRowLink, Text } from '@workampo/ui/content'
 import { CardScreen } from '@workampo/ui/layout'

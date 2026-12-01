@@ -8,7 +8,7 @@ Rules an implementer applies. Why: [ADR-0053](../adr/0053-code-conventions.md) (
 - The same domain and feature folders everywhere, with identical feature names in every package and app (the person, 2026-11-22). A domain holds its use cases, `errors.ts` and, in the API and app-core, its layer folder. The use case is the unit, in business language (`verify-code`, `invite-member`); the endpoint is the technical term for the HTTP route its `.route.ts` exposes (the person, 2026-11-24).
 - A folder starts with `_` only for a layer the whole domain shares: `_repo/` (the API's repos), `_api/` (app-core's `hc` calls and `query-keys.ts`), and `_shared/` across domains; without the `_`, `repo/` would read as one more feature beside `creation/`. What belongs to one use case or one page lives in its folder, labelled by its suffix (`new-company.page.tsx`, `new-company.hook.ts`, `new-company-form.tsx`); never a folder per type such as `_hook/` or `_form/`. A hook the whole domain uses sits at the domain's root (`me.hook.ts`) (the person, 2026-11-25).
 - `_shared/` holds code no single domain owns: `http/problem-json.ts`, `ids/`, the adapters and technical capabilities such as `rate-limit/`, which keep their own repo beside them (`rate-limit.d1.repo.ts`), outside the `_repo/` rule (the person, 2026-11-23, 2026-11-25); `tenancy/` reads the `shards` row and gives the company shard client. It imports no domain.
-- Pure core, with no I/O and shared by the API, the web and the mobile app, goes in `modules/_core/domain/<domain>/`: Zod schemas, rules, permissions (`can`), error codes and values (`Email`, `Slug`, `Money`). `apps/api` keeps routes, use cases and repos; `apps/web` keeps pages and their page hooks; `packages/app-core` keeps what the clients share.
+- Pure core, with no I/O and shared by the API, the web and the mobile app, goes in `modules/_core/domain/<domain>/`: Zod schemas, rules, permissions (`can`), error codes and values (`Email`, `Slug`, `Money`). `apps/api` keeps routes, use cases and repos; `apps/web` keeps pages and their page hooks; `modules/_core/client` keeps what the clients share.
 - A domain imports only the top-level files of another domain, never its internals.
 - Internal packages by name (`@workampo/â€¦`); no barrel files that re-export everything; no cycles.
 - A folder with more than 8 code files, tests not counted, is split into subfolders by feature or use case (the person, 2026-11-23).
@@ -24,7 +24,7 @@ modules/_core/domain/                 pure core: no Hono, Drizzle, React, fetch 
   access/errors.ts                   what the whole domain shares (errors, types, values)
   access/sign-in/email.ts            a pure rule or value of a feature, email.test.ts beside it
 
-packages/app-core/src/               what the web and the mobile app share; no DOM, no router
+modules/_core/client/                what the web and the mobile app share; no DOM, no router
   _shared/api-client.ts              the hc client; api-client-context.ts and api-error.ts beside it, testing/ for test helpers
   access/_api/sign-in.api.ts         the hc calls of a resource
   access/_api/query-keys.ts          every query key of the domain
@@ -130,8 +130,8 @@ Why and the guides behind each rule: [ADR-0078](../adr/0078-api-urls-contracts-a
 The web and the mobile app mirror the API: the view, its logic and the data are apart at a glance.
 
 - **Page**: the root of a URL is `<page>.page.tsx` in the web and `<page>.screen.tsx` in the mobile app, in a folder with the page's name; only UI and what belongs to its platform (focus, keyboard, `<Navigate>`). Its pieces are components without a role suffix (`code-form.tsx`) in the same folder; if several pages of the feature use one it moves to the feature's root, across domains to `_shared/components/`, and generic ones to `packages/ui` (dependency-cruiser keeps a page's pieces in its folder).
-- **Page hook** `<page>/<page>.hook.ts` in the app, beside its page (`apps/web/src/access/sign-in/code/code.hook.ts`, `useCodePage`): combines use-case hooks, the form and the page's rules (what resets, which message shows, when it is done), and returns i18n keys, not texts. It may use the router and the DOM. Only when the page has logic of its own. It moves to `packages/app-core` only when a second app uses it almost as it is, like a component's promotion (the person, 2026-11-25).
-- **Use-case hook** `<use-case>/<use-case>.hook.ts` in `packages/app-core`, mirroring the API's use case (`verify-code/verify-code.hook.ts`): wraps one call (query or mutation, keys, invalidation), with its `queryOptions` if the router needs them; it never knows a page, the router or the DOM (dependency-cruiser). Its form schema beside it: `<use-case>.form.ts`.
+- **Page hook** `<page>/<page>.hook.ts` in the app, beside its page (`apps/web/src/access/sign-in/code/code.hook.ts`, `useCodePage`): combines use-case hooks, the form and the page's rules (what resets, which message shows, when it is done), and returns i18n keys, not texts. It may use the router and the DOM. Only when the page has logic of its own. It moves to `modules/_core/client` only when a second app uses it almost as it is, like a component's promotion (the person, 2026-11-25).
+- **Use-case hook** `<use-case>/<use-case>.hook.ts` in `modules/_core/client`, mirroring the API's use case (`verify-code/verify-code.hook.ts`): wraps one call (query or mutation, keys, invalidation), with its `queryOptions` if the router needs them; it never knows a page, the router or the DOM (dependency-cruiser). Its form schema beside it: `<use-case>.form.ts`.
 - **Data** `<domain>/_api/<resource>.api.ts`: the `hc` calls, and `query-keys.ts` beside them. Only these files and the client's own module use `hc`; the apps never import `hono` (dependency-cruiser).
 3. Moving between screens goes through typed URLs (`navigate({ to: '/login/code' })`, `<Link to>`), never by importing another screen.
 4. Data never passes between screens by import: through the app-core query cache or the URL; router history state only for values that must stay out of the URL, such as the sign-in email.
@@ -139,7 +139,7 @@ The web and the mobile app mirror the API: the view, its logic and the data are 
 
 ## Names
 
-A file is not named only by its kind when that name repeats in other folders: `sign-in.api.ts`, `me.hook.ts`, `sign-in.router.ts`, not `api.ts`, `hook.ts`, `router.ts` (the person, 2026-11-22). Exception: `errors.ts` at the root of a domain keeps one fixed name in every domain, and so does `query-keys.ts` in each domain's `_api/` in `packages/app-core`: every TanStack Query key of the domain lives there, and hooks import keys from it, never from another hook (the person, 2026-11-22).
+A file is not named only by its kind when that name repeats in other folders: `sign-in.api.ts`, `me.hook.ts`, `sign-in.router.ts`, not `api.ts`, `hook.ts`, `router.ts` (the person, 2026-11-22). Exception: `errors.ts` at the root of a domain keeps one fixed name in every domain, and so does `query-keys.ts` in each domain's `_api/` in `modules/_core/client`: every TanStack Query key of the domain lives there, and hooks import keys from it, never from another hook (the person, 2026-11-22).
 
 - The suffix after the dot says the type of what is inside, always in the singular, not how many: `.page`, `.screen`, `.hook`, `.api`, `.form`, `.route`, `.router`, `.logic`, `.repo`, `.cookie`, `.middleware`, `.contract`, `.test` (the person, 2026-11-24).
 - A file that uses a provider names it, even when it is the only one: services, engines and infrastructure we could change (database, identity, email, payments, error tracking, analytics, storage, Cloudflare's own APIs), not the base frameworks used directly (Hono, React, TanStack, Drizzle, Zod, i18next). `user.d1.repo.ts`, `cloudflare-request-origin.ts`, `sentry-error-tracking.ts`; dependency-cruiser checks it for D1 (the person, 2026-11-24).
@@ -177,7 +177,7 @@ Use one name end to end: living-spec rule (`@id:companies-15-1`) â†’ use case â†
 - One error class per domain, with its code: `AccessError(code)` in `apps/api/src/access/errors.ts`, which also holds each code's HTTP status (the person, 2026-11-22).
 - Adapters throw neutral errors of their capability (`InvalidCodeError`, never an `access.*` code); the use case translates them into the domain's error (the person, 2026-11-22).
 - The union of every domain's codes is `modules/_core/domain/errors.ts`; the API, app-core and the texts' test read it (the person, 2026-11-22).
-- The web and the mobile app call the API only through the hooks of `packages/app-core`, never `fetch` or the `hc` client in a screen. Every failure reaches them as an `ApiError` with a domain code (`_shared/api-error.ts`); a screen only turns it into its text with `errorKeyOf`, from the public entry `@workampo/app-core/errors` (the person, 2026-11-23).
+- The web and the mobile app call the API only through the hooks of `modules/_core/client`, never `fetch` or the `hc` client in a screen. Every failure reaches them as an `ApiError` with a domain code (`_shared/api-error.ts`); a screen only turns it into its text with `errorKeyOf`, from the public entry `@workampo/app-core/errors` (the person, 2026-11-23).
 - Translate to HTTP in one place, `_shared/http/problem-json.ts`: `problem+json` (RFC 9457) with a stable `code` the interface translates.
 
 ## Data access
@@ -261,11 +261,11 @@ Use one name end to end: living-spec rule (`@id:companies-15-1`) â†’ use case â†
   - Translations load per language and namespace on demand; never import a locale file statically in the web.
   - The initial JS of `/login` and of the signed-in shell stays under the budget the web check enforces.
 - Where state lives (the person, 2026-11-22; [ADR-0073](../adr/0073-frontend-stack-and-rate-limiting.md) point 5):
-  - Server data: only the TanStack Query cache of `packages/app-core`; never copied into context or `useState`.
+  - Server data: only the TanStack Query cache of `modules/_core/client`; never copied into context or `useState`.
   - Shareable or restorable state (company, filters, search, page, sort, open drawer): the URL.
   - UI state: local `useState`, lifted only as far as needed. Form state: react-hook-form in its screen.
   - Context: only rarely-changing app-wide values not from the server (router, query and i18n providers, theme, toast queue), in `apps/web/src/_shared/providers/` with a one-line why. Exception: `packages/app-core/src/_shared/` defines the contexts of its own dependency injection (the API client); each app mounts their providers in its `_shared/providers/app-providers.tsx`.
-  - Shared or persisted client state: a Zustand store in `packages/app-core` with injected storage, versioned with a migration; never personal data, tokens or server data. No other global state library without an ADR.
+  - Shared or persisted client state: a Zustand store in `modules/_core/client` with injected storage, versioned with a migration; never personal data, tokens or server data. No other global state library without an ADR.
 
 | Level | Where | Rule |
 |---|---|---|

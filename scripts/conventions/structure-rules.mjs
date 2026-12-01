@@ -15,11 +15,16 @@ export const isCode = (path) =>
 
 const isTest = (path) => /\.(test|int\.test)\.(ts|tsx|mjs)$/.test(path)
 
-// Inside src/ only _shared/, one folder per domain and the files that gather every domain.
+// Inside src/, or a module's layer, only _shared/, one folder per domain and the files that gather
+// every domain.
 export function srcLayoutErrors({ files, domains }) {
   return files
-    .map((path) => path.match(/^((?:apps|packages)\/[^/]+)\/src\/([^/]+)(\/)?/))
-    .filter((m) => m && !OWN_LAYOUT.includes(m[1]))
+    .map((path) =>
+      path.match(
+        /^((?:apps|packages)\/[^/]+\/src|modules\/[^/]+\/(?:api|client|domain|web))\/([^/]+)(\/)?/,
+      ),
+    )
+    .filter((m) => m && !OWN_LAYOUT.some((own) => m[1] === `${own}/src`))
     .filter(([path, , first, isFolder]) => {
       if (isFolder) return first !== '_shared' && !domains.includes(first)
       const base = first.replace(/\.(test|int\.test)\.(ts|tsx)$/, '.$2').replace(/\.tsx?$/, '')
@@ -30,7 +35,7 @@ export function srcLayoutErrors({ files, domains }) {
     })
     .map(
       ([path, pkg, first]) =>
-        `${path}: ${pkg}/src/ holds only _shared/, a domain folder or a file gathering every domain, not "${first}"`,
+        `${path}: ${pkg}/ holds only _shared/, a domain folder or a file gathering every domain, not "${first}"`,
     )
 }
 
@@ -49,7 +54,8 @@ export function folderSizeErrors(files) {
     )
 }
 
-const APP_CORE = 'packages/app-core/src/'
+const APP_CORE = 'modules/_core/client/'
+const API_SRC = 'apps/api/src/'
 
 // A use-case hook calls one API route, so its folder mirrors the route's folder in apps/api.
 export function hookMirrorErrors(files) {
@@ -66,12 +72,12 @@ export function hookMirrorErrors(files) {
       .filter(
         (dir) =>
           !files.some(
-            (path) => posix.dirname(path) === `apps/api/src/${dir}` && path.endsWith('.route.ts'),
+            (path) => posix.dirname(path) === `${API_SRC}${dir}` && path.endsWith('.route.ts'),
           ),
       )
       .map(
         (dir) =>
-          `${APP_CORE}${dir}/: a use-case hook folder needs apps/api/src/${dir}/; a page hook belongs in apps/web`,
+          `${APP_CORE}${dir}/: a use-case hook folder needs ${API_SRC}${dir}/; a page hook belongs in apps/web`,
       )
   )
 }
@@ -83,7 +89,11 @@ const LAYER_FOLDERS = [
 
 export function layerFolderErrors(files) {
   return files
-    .filter((path) => /^(?:apps|packages)\/[^/]+\/src\/(?!_shared\/)[^/]+\//.test(path))
+    .filter((path) =>
+      /^(?:(?:apps|packages)\/[^/]+\/src|modules\/[^/]+\/(?:api|client|domain|web))\/(?!_shared\/)[^/]+\//.test(
+        path,
+      ),
+    )
     .flatMap((path) => {
       const rule = LAYER_FOLDERS.find(([pattern]) => pattern.test(path))
       if (!rule || posix.basename(posix.dirname(path)) === rule[1]) return []

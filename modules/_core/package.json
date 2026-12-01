@@ -3,7 +3,37 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./domain/*": "./domain/*.ts"
+    "./domain/_shared/api-errors": "./domain/_shared/api-errors.ts",
+    "./domain/_shared/choose-provider": "./domain/_shared/choose-provider.ts",
+    "./domain/_shared/client-version": "./domain/_shared/client-version.ts",
+    "./domain/_shared/identity": "./domain/_shared/identity.ts",
+    "./domain/access/errors": "./domain/access/errors.ts",
+    "./domain/access/session/session": "./domain/access/session/session.ts",
+    "./domain/access/sign-in/email": "./domain/access/sign-in/email.ts",
+    "./domain/access/sign-in/linking": "./domain/access/sign-in/linking.ts",
+    "./domain/access/sign-in/return-to": "./domain/access/sign-in/return-to.ts",
+    "./domain/access/sign-in/sign-in-code": "./domain/access/sign-in/sign-in-code.ts",
+    "./domain/companies/creation/create-company": "./domain/companies/creation/create-company.ts",
+    "./domain/companies/selection/entry-destination": "./domain/companies/selection/entry-destination.ts",
+    "./domain/_shared/slug": "./domain/_shared/slug.ts",
+    "./domain/errors": "./domain/errors.ts",
+    "./client/api-client": "./client/_shared/api-client.ts",
+    "./client/api-client-context": "./client/_shared/api-client-context.ts",
+    "./client/api-error": "./client/_shared/api-error.ts",
+    "./client/errors": "./client/_shared/error-key.ts",
+    "./client/session-expiry": "./client/_shared/session-expiry.ts",
+    "./client/access/me": "./client/access/me.hook.ts",
+    "./client/access/session/sign-out": "./client/access/session/sign-out/sign-out.hook.ts",
+    "./client/access/session/update-me": "./client/access/session/update-me/update-me.hook.ts",
+    "./client/access/sign-in/start-code": "./client/access/sign-in/start-code/start-code.hook.ts",
+    "./client/access/sign-in/start-code/form": "./client/access/sign-in/start-code/start-code.form.ts",
+    "./client/access/sign-in/verify-code": "./client/access/sign-in/verify-code/verify-code.hook.ts",
+    "./client/access/sign-in/verify-code/form": "./client/access/sign-in/verify-code/verify-code.form.ts",
+    "./client/companies/creation/check-slug": "./client/companies/creation/check-slug/check-slug.hook.ts",
+    "./client/companies/creation/create-company": "./client/companies/creation/create-company/create-company.hook.ts",
+    "./client/companies/creation/create-company/form": "./client/companies/creation/create-company/create-company.form.ts",
+    "./client/companies/selection/list-my-companies": "./client/companies/selection/list-my-companies/list-my-companies.hook.ts",
+    "./client/companies/workspace/read-context": "./client/companies/workspace/read-context/read-context.hook.ts"
   },
   "scripts": {
     "typecheck": "tsc",
@@ -11,10 +41,20 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@workampo/i18n": "workspace:*",
+    "hono": "4.13.18",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",
+    "@cloudflare/workers-types": "5.20261112.1",
+    "@tanstack/react-query": "5.108.0",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.3.0",
+    "jsdom": "31.0.1",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
     "typescript": "6.0.3",
     "vitest": "5.1.0"
   }

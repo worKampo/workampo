@@ -10,22 +10,23 @@ module.exports = {
     {
       name: 'packages-not-from-apps',
       severity: 'error',
-      comment: 'packages/app-core may import the API route type for hc, as a type only (ADR-0073).',
-      from: { path: '^packages/' },
+      comment:
+        'modules/_core/client may import the API route type for hc, as a type only (ADR-0073).',
+      from: { path: '^(packages|modules)/' },
       to: { path: '^apps/', dependencyTypesNot: ['type-only'] },
     },
     {
       name: 'packages-not-from-apps-even-as-types',
       severity: 'error',
-      from: { path: '^packages/', pathNot: '^packages/app-core/' },
+      from: { path: '^(packages|modules)/', pathNot: '^modules/_core/client/' },
       to: { path: '^apps/' },
     },
     {
       name: 'app-core-has-no-dom',
       comment:
-        'packages/app-core is shared with the mobile app: no react-dom, nothing of apps/web (ADR-0057).',
+        'modules/_core/client is shared with the mobile app: no react-dom, nothing of apps/web (ADR-0057).',
       severity: 'error',
-      from: { path: '^packages/app-core/', pathNot: '\\.test\\.ts$' },
+      from: { path: '^modules/_core/client/', pathNot: '\\.test\\.ts$' },
       // Nor the router: the mobile app has its own navigation.
       to: {
         path: [
@@ -138,7 +139,7 @@ module.exports = {
         "In app-core only the .api.ts files and the client's own module use hc (the person, 2026-11-24).",
       severity: 'error',
       from: {
-        path: '^packages/app-core/src/',
+        path: '^modules/_core/client/',
         pathNot: ['\\.api\\.ts$', '/_shared/api-client\\.ts$', '/_shared/testing/'],
       },
       to: { path: '(^|node_modules/)hono/(dist/)?client' },

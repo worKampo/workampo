@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
-import { saveMyLanguage } from '@workampo/app-core/access/session/update-me'
-import type { ApiClient } from '@workampo/app-core/api-client'
+import { saveMyLanguage } from '@workampo/core/client/access/session/update-me'
+import type { ApiClient } from '@workampo/core/client/api-client'
 import type { Language } from '@workampo/i18n'
 import i18next from 'i18next'
 import { browserLanguage, switchLanguage } from '../_shared/i18n/i18n'

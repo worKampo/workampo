@@ -20,7 +20,7 @@ worKampo: a multi-tenant SaaS base on Cloudflare (Workers, D1, KV). Profile with
 | ----------------------- | --------------------------------------------------------------------- |
 | `apps/api/`             | Hono API on a Worker: `/health`, access (sign-in, sessions)           |
 | `apps/web/`             | The SPA (Vite, React, TanStack Router), served by the API Worker      |
-| `packages/app-core/`    | What the apps share except the views: API client, hooks, form schemas |
+| `modules/_core/client/` | What the apps share except the views: API client, hooks, form schemas |
 | `packages/db/`          | Drizzle schema, migrations, seeds and backfills                       |
 | `modules/_core/domain/` | Pure core: business rules, no I/O, no frameworks                      |
 | `packages/i18n/`        | Texts per language and domain, language resolution                    |

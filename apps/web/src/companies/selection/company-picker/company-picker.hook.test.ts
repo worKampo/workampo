@@ -1,5 +1,5 @@
 import { renderHook, waitFor } from '@testing-library/react'
-import { replaceSession } from '@workampo/app-core/access/me'
+import { replaceSession } from '@workampo/core/client/access/me'
 import { describe, expect, it } from 'vitest'
 import { hookWrapper, problem, type Sent } from '../../../_shared/testing/hook-wrapper'
 import { useCompanyPicker } from './company-picker.hook'

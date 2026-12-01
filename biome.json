@@ -26,7 +26,7 @@
   },
   "overrides": [
     {
-      "includes": ["packages/app-core/**", "!**/*.test.ts"],
+      "includes": ["modules/_core/client/**", "!**/*.test.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -34,10 +34,10 @@
               "level": "error",
               "options": {
                 "deniedGlobals": {
-                  "window": "packages/app-core is shared with the mobile app: no browser globals.",
-                  "document": "packages/app-core is shared with the mobile app: no browser globals.",
+                  "window": "modules/_core/client is shared with the mobile app: no browser globals.",
+                  "document": "modules/_core/client is shared with the mobile app: no browser globals.",
                   "localStorage": "Inject the storage (ADR-0073 point 5).",
-                  "navigator": "packages/app-core is shared with the mobile app: no browser globals."
+                  "navigator": "modules/_core/client is shared with the mobile app: no browser globals."
                 }
               }
             }

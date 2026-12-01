@@ -39,7 +39,7 @@ test('a folder with more than 8 code files fails; tests do not count', () => {
 })
 
 test('an app-core hook folder needs its API use case twin; hooks at the domain root are exempt', () => {
-  const app = 'packages/app-core/src'
+  const app = 'modules/_core/client'
   const api = 'apps/api/src'
 
   assert.equal(
@@ -70,15 +70,15 @@ test('an app-core hook folder needs its API use case twin; hooks at the domain r
 test('repos live only in _repo/ and API clients only in _api/; _shared/ is out', () => {
   assert.equal(rules.layerFolderErrors(['apps/api/src/access/data/member.d1.repo.ts']).length, 1)
   assert.deepEqual(rules.layerFolderErrors(['apps/api/src/access/_repo/member.d1.repo.ts']), [])
-  assert.equal(rules.layerFolderErrors(['packages/app-core/src/access/data/me.api.ts']).length, 1)
+  assert.equal(rules.layerFolderErrors(['modules/_core/client/access/data/me.api.ts']).length, 1)
   assert.equal(
-    rules.layerFolderErrors(['packages/app-core/src/access/data/me.api.test.ts']).length,
+    rules.layerFolderErrors(['modules/_core/client/access/data/me.api.test.ts']).length,
     1,
   )
   assert.deepEqual(
     rules.layerFolderErrors([
-      'packages/app-core/src/access/_api/me.api.ts',
-      'packages/app-core/src/access/_api/me.api.test.ts',
+      'modules/_core/client/access/_api/me.api.ts',
+      'modules/_core/client/access/_api/me.api.test.ts',
     ]),
     [],
   )
@@ -158,12 +158,12 @@ test('exports name each entry, and only family entries and the contract re-expor
     [],
   )
   assert.equal(
-    reexportErrors({ path: 'packages/app-core/src/access/x.ts', text: "export { y } from './y'" })
+    reexportErrors({ path: 'modules/_core/client/access/x.ts', text: "export { y } from './y'" })
       .length,
     1,
   )
   assert.equal(
-    reexportErrors({ path: 'packages/app-core/src/access/x.ts', text: "export * as y from './y'" })
+    reexportErrors({ path: 'modules/_core/client/access/x.ts', text: "export * as y from './y'" })
       .length,
     1,
   )

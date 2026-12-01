@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { createRootRouteWithContext } from '@tanstack/react-router'
-import type { ApiClient } from '@workampo/app-core/api-client'
+import type { ApiClient } from '@workampo/core/client/api-client'
 import { AppLoader } from '@workampo/ui/feedback'
 import { useTranslation } from 'react-i18next'
 import type { LocationPort, ReloadStorage } from '../new-version/reload-on-navigation'

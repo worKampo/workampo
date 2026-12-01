@@ -114,9 +114,6 @@ importers:
       '@tanstack/react-router':
         specifier: 1.170.46
         version: 1.170.46(react-dom@19.1.10(react@19.1.10))(react@19.1.10)
-      '@workampo/app-core':
-        specifier: workspace:*
-        version: link:../../packages/app-core
       '@workampo/core':
         specifier: workspace:*
         version: link:../../modules/_core
@@ -196,34 +193,15 @@ importers:
 
   modules/_core:
     dependencies:
-      zod:
-        specifier: 4.6.7
-        version: 4.6.7
-    devDependencies:
-      '@biomejs/biome':
-        specifier: 2.6.7
-        version: 2.6.7
-      typescript:
-        specifier: 6.0.3
-        version: 6.0.3
-      vitest:
-        specifier: 5.1.0
-        version: 5.1.0(@opentelemetry/api@1.10.0)(jsdom@31.0.1)(vite@8.3.8(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-
-  packages/app-core:
-    dependencies:
-      '@workampo/api':
-        specifier: workspace:*
-        version: link:../../apps/api
-      '@workampo/core':
-        specifier: workspace:*
-        version: link:../../modules/_core
       '@workampo/i18n':
         specifier: workspace:*
-        version: link:../i18n
+        version: link:../../packages/i18n
       hono:
         specifier: 4.13.18
         version: 4.13.18
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
     devDependencies:
       '@biomejs/biome':
         specifier: 2.6.7
@@ -274,9 +252,6 @@ importers:
       '@biomejs/biome':
         specifier: 2.6.7
         version: 2.6.7
-      '@workampo/core':
-        specifier: workspace:*
-        version: link:../../modules/_core
       i18next:
         specifier: 27.2.2
         version: 27.2.2(typescript@6.0.3)

@@ -1,5 +1,5 @@
 import { type ErrorComponentProps, Link } from '@tanstack/react-router'
-import { ApiError } from '@workampo/app-core/api-error'
+import { ApiError } from '@workampo/core/client/api-error'
 import { Button, buttonClassName } from '@workampo/ui/actions'
 import { Text } from '@workampo/ui/content'
 import { SystemPage } from '@workampo/ui/layout'

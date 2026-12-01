@@ -1,4 +1,4 @@
-import { errorKeyOf } from '@workampo/app-core/errors'
+import { errorKeyOf } from '@workampo/core/client/errors'
 import { Button } from '@workampo/ui/actions'
 import { Text } from '@workampo/ui/content'
 import { useTranslation } from 'react-i18next'

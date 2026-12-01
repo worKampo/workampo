@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useStartCodeSignIn } from '@workampo/app-core/access/sign-in/start-code'
-import { useVerifyCode } from '@workampo/app-core/access/sign-in/verify-code'
-import { verifyCodeFormSchema } from '@workampo/app-core/access/sign-in/verify-code/form'
-import { errorKey, errorKeyOf } from '@workampo/app-core/errors'
+import { useStartCodeSignIn } from '@workampo/core/client/access/sign-in/start-code'
+import { useVerifyCode } from '@workampo/core/client/access/sign-in/verify-code'
+import { verifyCodeFormSchema } from '@workampo/core/client/access/sign-in/verify-code/form'
+import { errorKey, errorKeyOf } from '@workampo/core/client/errors'
 import { useForm } from 'react-hook-form'
 
 // The code page checks a code or sends a new one; each clears the other's error.

@@ -1,5 +1,5 @@
 import { getRouteApi, Link, useLocation } from '@tanstack/react-router'
-import { useCompanyContext } from '@workampo/app-core/companies/workspace/read-context'
+import { useCompanyContext } from '@workampo/core/client/companies/workspace/read-context'
 import { buttonClassName } from '@workampo/ui/actions'
 import { Card, DescriptionList, Text } from '@workampo/ui/content'
 import { Page } from '@workampo/ui/layout'

@@ -16,7 +16,13 @@ export function handwrittenTextErrors({ path, text }) {
 
 // Sizes, colours and shadows come from the tokens and the Tailwind scale, never `-[…]`.
 export function arbitraryValueErrors({ path, text }) {
-  if (!/^(apps|packages)\/[^/]+\/src\/.+\.(tsx?|css)$/.test(path) || isTest(path)) return []
+  if (
+    !/^(?:(?:apps|packages)\/[^/]+\/src|modules\/[^/]+\/(?:api|client|domain|web))\/.+\.(tsx?|css)$/.test(
+      path,
+    ) ||
+    isTest(path)
+  )
+    return []
   const found = text.match(/[\w:]+-\[[^\]\s]+\]/)
 
   return found

@@ -1,5 +1,5 @@
 import { createLazyRoute, createRoute, redirect } from '@tanstack/react-router'
-import { meQueryOptions } from '@workampo/app-core/access/me'
+import { meQueryOptions } from '@workampo/core/client/access/me'
 import { type AccessErrorCode, isAccessErrorCode } from '@workampo/core/domain/access/errors'
 import { safeReturnTo } from '@workampo/core/domain/access/sign-in/return-to'
 import { rootRoute } from '../../_shared/router/root-route'

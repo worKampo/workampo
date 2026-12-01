@@ -1,4 +1,4 @@
-import { useMyCompanies } from '@workampo/app-core/companies/selection/list-my-companies'
+import { useMyCompanies } from '@workampo/core/client/companies/selection/list-my-companies'
 import { useMemo } from 'react'
 
 // The API orders by the raw name; the picker orders the page as people of `language` read it.

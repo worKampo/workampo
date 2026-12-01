@@ -48,7 +48,7 @@ export function databaseBindingErrors({ path, text }) {
 }
 
 export function providerHostErrors({ path, text }) {
-  if (!/^(apps|packages)\//.test(path) || isTest(path)) return []
+  if (!/^(apps|packages|modules)\//.test(path) || isTest(path)) return []
 
   return Object.entries(PROVIDER_HOSTS)
     .filter(([host, home]) => text.includes(host) && !path.startsWith(home))

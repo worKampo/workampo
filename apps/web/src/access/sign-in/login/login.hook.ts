@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useStartCodeSignIn } from '@workampo/app-core/access/sign-in/start-code'
-import { startCodeFormSchema } from '@workampo/app-core/access/sign-in/start-code/form'
-import { errorKey, errorKeyOf } from '@workampo/app-core/errors'
+import { useStartCodeSignIn } from '@workampo/core/client/access/sign-in/start-code'
+import { startCodeFormSchema } from '@workampo/core/client/access/sign-in/start-code/form'
+import { errorKey, errorKeyOf } from '@workampo/core/client/errors'
 import type { AccessErrorCode } from '@workampo/core/domain/access/errors'
 import { useForm } from 'react-hook-form'
 

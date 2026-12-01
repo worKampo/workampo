@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { createApiClient } from '@workampo/app-core/api-client'
-import { ApiClientProvider } from '@workampo/app-core/api-client-context'
+import { createApiClient } from '@workampo/core/client/api-client'
+import { ApiClientProvider } from '@workampo/core/client/api-client-context'
 import { createElement, type ReactNode } from 'react'
 
 export type Sent = { method: string; url: string; headers: Headers; body: unknown }
