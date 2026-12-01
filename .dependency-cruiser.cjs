@@ -22,6 +22,21 @@ module.exports = {
       to: { path: '^apps/' },
     },
     {
+      name: 'packages-not-from-modules',
+      comment: 'packages/ has no business: it never imports a module (ADR-0079).',
+      severity: 'error',
+      from: { path: '^packages/' },
+      to: { path: '^modules/' },
+    },
+    {
+      name: 'client-not-from-api-or-db',
+      comment:
+        "A module's client/ is shared with the mobile app: from api/ only the route type, never db/ (ADR-0079).",
+      severity: 'error',
+      from: { path: '^modules/([^/]+)/client/' },
+      to: { path: '^modules/$1/(api|db)/', dependencyTypesNot: ['type-only'] },
+    },
+    {
       name: 'app-core-has-no-dom',
       comment:
         'modules/_core/client is shared with the mobile app: no react-dom, nothing of apps/web (ADR-0057).',
