@@ -17,6 +17,10 @@ Agents work on the repository and need limits on identity, privilege, credential
 - **AI review in CI**: every PR gets an automatic AI review that applies `REVIEW.md` ([ADR-0015](0015-agent-context-multi-tool.md)), in addition to the human one and the Verify step reviewers. **Decided (2026-11-12): CodeRabbit on its free plan**, which covers public repos ([ADR-0043](0043-public-repo.md)); it is installed as a GitHub app after the repo is created ("Working foundation" ticket 2), without touching CI. It comments and proposes; it does not approve or block, except for a finding from the "No entra" list ([ADR-0043](0043-public-repo.md)). Alternative or complement: Claude Code Action with the token of a personal Claude subscription (`claude setup-token`), never with a work subscription.
 - **Irreversible actions** (deleting data, purges, production configuration changes): always with explicit confirmation from the person.
 
+## Updates
+
+- 2026-12-01 (the person, ticket 130): CodeRabbit's free plan does not review PRs opened by a bot, and Gemini Code Assist for an organization goes through Google Cloud. The person opens each PR with the `gh pr create` command that `pnpm work pr` prints; agents still act only as the App and never use the person's `gh`. How: [cycle](../process/cycle.md#pr-review).
+
 ## Consequences
 
 Copilot review is ruled out (it is not in the free plan).

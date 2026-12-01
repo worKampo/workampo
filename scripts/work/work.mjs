@@ -11,7 +11,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { connect } from 'node:net'
-import { homedir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import { dirname, join, sep } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -60,7 +60,8 @@ export const HELP = `Usage: pnpm work <command> [args]
   start <n> [--refined-ok] [--dry-run]
                           Check the refinement's age, create the ticket's branch and .work/PROGRESS.md, move the card
   pr [--title "<title>"] [--body-file <summary.md>] [--dry-run]
-                          On a ticket branch: pnpm check, @wip to @issue, remove .work/, push, open the PR
+                          On a ticket branch: pnpm check, @wip to @issue, remove .work/, push, open the PR;
+                          with the agents' token, print the person's command to open it, then run pr again
   close <n> [--learning "<text>"] [--dry-run]
                           Close the issue as completed and move the card to Done
 ${VERIFY_HELP}
@@ -1063,7 +1064,8 @@ export function pr(args, config, io) {
   }
   push(branch, args, config, io)
 
-  const [open] = ghJson(io, [
+  // --head matches a fork's branch of the same name too, and anyone can open one on a public repo.
+  const open = ghJson(io, [
     'pr',
     'list',
     '--repo',
@@ -1073,10 +1075,29 @@ export function pr(args, config, io) {
     '--state',
     'open',
     '--json',
-    'url,number',
-  ])
+    'url,number,isCrossRepository',
+  ]).find((p) => !p.isCrossRepository)
   if (open) io.log(`PR already open: ${open.url}`)
-  else {
+  else if (io.env.GH_TOKEN) {
+    // CodeRabbit skips a PR opened by a bot (ticket 130): the person opens it with their own gh.
+    const path = join(tmpdir(), `workampo-pr-${number}.md`)
+    // A run without --body-file keeps the body an earlier run wrote, summary included.
+    if (!summary && io.exists(path)) io.log(`Keeping the PR body in ${path}.`)
+    else if (args.dryRun) io.log(`Would write the PR body to ${path}`)
+    else io.writeFile(path, prBody({ number, parent, summary }))
+    // PowerShell ends a single-quoted string at any of these quotes; doubling one keeps it.
+    const quoted = (text) => `'${text.replace(/['‘-‛]/g, '$&$&')}'`
+    const labels = prLabels(issue).map((label) => `--label ${quoted(label)}`)
+    io.log(
+      [
+        'Open the PR with your account (PowerShell, in the project folder):',
+        `  gh pr create --repo ${repo} --base master --head ${quoted(branch)} --title ${quoted(prTitle(issue, args.title))} --body-file ${quoted(path)} ${labels.join(' ')}`,
+        'Then comment "@coderabbitai review" on it: with fewer than 10 stars the repo gets no automatic review.',
+        'And run pnpm work pr again: it posts the Plan and Progress comments and moves the card to Review.',
+      ].join('\n'),
+    )
+    return
+  } else {
     const labels = prLabels(issue).flatMap((label) => ['--label', label])
     const url = act(
       'gh',

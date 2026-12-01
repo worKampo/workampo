@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { join, sep } from 'node:path'
 import { test } from 'node:test'
 import {
   activeTickets,
@@ -1126,7 +1127,7 @@ test('pr again after the removal commit reads the summary in .work/ from history
 })
 
 test('pr --dry-run writes nothing', () => {
-  const io = prIo({}, { env: { GH_TOKEN: TOKEN } })
+  const io = prIo()
   pr({ numbers: [], dryRun: true }, CONFIG, io)
   assert.deepEqual(writeCalls(io), [])
   assert.deepEqual(io.writes, {})
@@ -1134,7 +1135,114 @@ test('pr --dry-run writes nothing', () => {
   assert.match(out, /Would replace @wip\(#15\) with @issue\(#15\) in docs\/domains\/companies\.md/)
   assert.match(out, /Would run: gh pr create /)
   assert.match(out, /Would run: gh pr comment /)
+
+  const agent = prIo({}, { env: { GH_TOKEN: TOKEN } })
+  pr({ numbers: [], dryRun: true }, CONFIG, agent)
+  assert.deepEqual(writeCalls(agent), [])
+  assert.deepEqual(agent.writes, {})
+  const agentOut = agent.output.join('\n')
+  assert.match(agentOut, /Would write the PR body to .*workampo-pr-15\.md/)
+  assert.ok(!agentOut.includes(TOKEN))
+})
+
+// CodeRabbit skips PRs opened by a bot (ticket 130): with the agents' token the person opens it.
+test('pr with the agents token leaves the PR to the person: body outside the repo, their command, nothing posted', () => {
+  const io = prIo({}, { env: { GH_TOKEN: TOKEN } })
+  pr({ numbers: [], title: "feat(companies): invite o'clock" }, CONFIG, io)
+
+  const writes = writeCalls(io)
+  assert.ok(!writes.some((c) => c.startsWith('gh pr create')))
+  assert.ok(!writes.some((c) => c.startsWith('gh pr comment')))
+  assert.ok(!io.calls.some((c) => c[0] === 'gh' && c[1] === 'project'))
+  assert.ok(writes.includes(`git push https://github.com/worKampo/workampo.git ${BRANCH_15}`))
+
+  const [path, body] = Object.entries(io.writes).find(([name]) =>
+    name.endsWith('workampo-pr-15.md'),
+  )
+  assert.ok(path.startsWith(slashes(tmpdir())))
+  assert.match(body, /^PRD #12\nTicket #15\n\n## Summary\n/)
+  const out = io.output.join('\n')
+  assert.ok(
+    out.includes(
+      `gh pr create --repo worKampo/workampo --base master --head '${BRANCH_15}' --title 'feat(companies): invite o''clock' --body-file '${path.replaceAll('/', sep)}' --label 'size:M' --label 'type:feature' --label 'area:companies'`,
+    ),
+  )
+  assert.match(out, /comment "@coderabbitai review"/)
+  assert.match(out, /run pnpm work pr again/i)
   assert.ok(!out.includes(TOKEN))
+})
+
+test('pr with the agents token keeps an earlier body when run again without --body-file', () => {
+  const io = prIo(
+    {},
+    {
+      env: { GH_TOKEN: TOKEN },
+      files: { 'docs/domains/companies.md': SPEC, 'workampo-pr-15.md': 'x' },
+    },
+  )
+  pr({ numbers: [] }, CONFIG, io)
+
+  assert.ok(!Object.keys(io.writes).some((name) => name.endsWith('workampo-pr-15.md')))
+  assert.match(io.output.join('\n'), /Keeping the PR body in .*workampo-pr-15\.md/)
+
+  const rewrite = prIo(
+    {},
+    {
+      env: { GH_TOKEN: TOKEN },
+      files: {
+        'docs/domains/companies.md': SPEC,
+        'workampo-pr-15.md': 'x',
+        'summary.md': 'Adds invitations.',
+      },
+    },
+  )
+  pr({ numbers: [], bodyFile: 'summary.md' }, CONFIG, rewrite)
+  const [, body] = Object.entries(rewrite.writes).find(([name]) =>
+    name.endsWith('workampo-pr-15.md'),
+  )
+  assert.match(body, /## Summary\n\nAdds invitations\.\n$/)
+})
+
+test('pr with the agents token never adopts a PR from a fork with the same branch name', () => {
+  const io = prIo(
+    {
+      'gh pr list': [
+        { url: 'https://github.com/someone/workampo/pull/1', number: 51, isCrossRepository: true },
+      ],
+    },
+    { env: { GH_TOKEN: TOKEN } },
+  )
+  pr({ numbers: [], title: 'feat: ‘x’' }, CONFIG, io)
+
+  assert.ok(!writeCalls(io).some((c) => c.startsWith('gh pr comment')))
+  const out = io.output.join('\n')
+  assert.doesNotMatch(out, /PR already open/)
+  assert.match(out, /--title 'feat: ‘‘x’’'/)
+})
+
+test('pr with the agents token adopts a PR the person opened: comments and the card, no new PR', () => {
+  const io = prIo(
+    {
+      'git cat-file -e HEAD:': new Error('missing'),
+      'git log -1 --format=%H': 'abc123\n',
+      'git show abc123^:.work/PROGRESS.md': PROGRESS,
+      'git show abc123^:.work/plan.md': PLAN,
+      'git show abc123^:.work/tasks.md': TASKS,
+      'gh pr list': [{ url: 'https://github.com/worKampo/workampo/pull/50', number: 50 }],
+      [COMMENTS]: commentsOf([{ number: 50, comments: [] }]),
+    },
+    {
+      env: { GH_TOKEN: TOKEN },
+      files: { 'docs/domains/companies.md': 'Rule: invite @issue(#15)' },
+    },
+  )
+  pr({ numbers: [] }, CONFIG, io)
+
+  const writes = writeCalls(io)
+  assert.ok(!writes.some((c) => c.startsWith('gh pr create')))
+  assert.equal(writes.filter((c) => c.startsWith('gh pr comment')).length, 2)
+  assert.match(io.output.join('\n'), /PR already open/)
+  assert.ok(io.calls.some((c) => c[0] === 'gh' && c[1] === 'project'))
 })
 
 test('close: completed with the learning, idempotent, and --dry-run writes nothing', () => {

@@ -61,6 +61,15 @@ export async function review(args, config, io) {
   const pull = `repos/${repository}/pulls/${number}`
   const reviews = ghList(io, { path: `${pull}/reviews` }).filter(isCodeRabbit)
   const comments = ghList(io, { path: `${pull}/comments` })
+  // CodeRabbit's summary comment says when it did not review: "Review skipped" (a bot opened the
+  // PR) or "Review limit reached" (the free plan's quota; its next review comes later).
+  const notes = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
+    .filter(isCodeRabbit)
+    .flatMap((c) => visibleLines(c.body ?? ''))
+  const isSkipped =
+    !reviews.length && (check.isSkipped || notes.some((line) => /Review skipped/i.test(line)))
+  const isLimited = notes.some((line) => /Review limit reached/i.test(line))
+  const alerts = openAlerts(io, { repository, number })
 
   // The same identities as trustedAuthors() in work.mjs, which imports this module.
   const trusted = [config.github.account, `${config.github.agentsApp.name}[bot]`]
@@ -71,7 +80,38 @@ export async function review(args, config, io) {
     { login: config.github.account, type: 'User', name: 'you' },
   ]
 
-  io.log(reviewReport({ number, sha: check.sha, reviews, comments, reviewers, trusted }))
+  io.log(
+    reviewReport({
+      number,
+      sha: check.sha,
+      reviews,
+      comments,
+      reviewers,
+      trusted,
+      isSkipped,
+      isLimited,
+      alerts,
+    }),
+  )
+}
+
+// Every open alert of the PR, not only those CodeQL posts as a thread on a diff line; a string
+// saying why when they cannot be read.
+function openAlerts(io, { repository, number }) {
+  try {
+    return ghList(io, {
+      path: `repos/${repository}/code-scanning/alerts?ref=refs/pull/${number}/merge&state=open`,
+    }).map((a) => {
+      const { path, start_line: line } = a.most_recent_instance?.location ?? {}
+      const severity = a.rule?.security_severity_level ?? a.rule?.severity ?? '?'
+      return `${a.number} ${path ?? '?'}:${line ?? '?'} · ${severity} · ${a.rule?.id ?? '?'}`
+    })
+  } catch (error) {
+    // Only the permission error: a rate limit is a 403 too.
+    return /Resource not accessible by integration/i.test(error.message)
+      ? "CodeQL alerts not read: the agents' App needs the permission Code scanning alerts: read."
+      : 'CodeQL alerts not read: no analysis of this PR yet, or GitHub failed. Check the CodeQL check.'
+  }
 }
 
 // A thread is answered when its last reply by the project's own identities is the agents App's:
@@ -160,10 +200,22 @@ function reviewChecks(io, { repository, number }) {
     isPending(CODEQL.name, { isRequired: false }) && CODEQL.name,
   ].filter(Boolean)
 
-  return { sha, pending }
+  const isSkipped = runs.find((r) => r.name === CODERABBIT.name)?.conclusion === 'skipped'
+
+  return { sha, pending, isSkipped }
 }
 
-function reviewReport({ number, sha, reviews, comments, reviewers, trusted }) {
+function reviewReport({
+  number,
+  sha,
+  reviews,
+  comments,
+  reviewers,
+  trusted,
+  isSkipped,
+  isLimited,
+  alerts,
+}) {
   const rounds = reviews.length
   const threads = unansweredThreads(comments, { reviewers, trusted })
   const latest = reviews.at(-1)
@@ -173,6 +225,14 @@ function reviewReport({ number, sha, reviews, comments, reviewers, trusted }) {
     `PR #${number} · head ${sha.slice(0, 7)} · CodeRabbit round ${rounds} (limit ${MAX_ROUNDS})`,
   ]
 
+  if (isSkipped)
+    lines.push(
+      'CodeRabbit skipped this PR: no review yet, so this is not a clean round. A PR opened by a bot is never reviewed; the person opens it (docs/process/cycle.md).',
+    )
+  if (isLimited)
+    lines.push(
+      'CodeRabbit reached its free review limit: the latest push is not reviewed. Ask again with @coderabbitai review when its comment says the limit reset.',
+    )
   if (rounds >= MAX_ROUNDS)
     lines.push(
       `Limit of ${MAX_ROUNDS} rounds reached (ADR-0020): what is left after this round goes to an issue with a milestone.`,
@@ -190,6 +250,12 @@ function reviewReport({ number, sha, reviews, comments, reviewers, trusted }) {
       : 'Nothing in the latest review body.',
   )
   for (const f of findings) lines.push(`  ${f}`)
+  lines.push('')
+  if (typeof alerts === 'string') lines.push(alerts)
+  else {
+    lines.push(alerts.length ? `Open CodeQL alerts (${alerts.length}):` : 'No open CodeQL alerts.')
+    for (const a of alerts) lines.push(`  ${a}`)
+  }
   lines.push(
     '',
     `Answer each thread: pnpm work review ${number} --reply <id> --commit <sha> --text "<what changed>"`,
@@ -216,8 +282,12 @@ function failedChecks(body) {
 function visibleLines(markdown) {
   const text = markdown
     .replace(/<!-- ai-agent-prompt:start -->[\s\S]*?<!-- ai-agent-prompt:end -->/g, '')
-    // A fence closes only at a line of the same character at least as long (CommonMark).
-    .replace(/^[ \t>]*((`|~)\2{2,})[^\n]*\n[\s\S]*?^[ \t>]*\1\2*[ \t]*$/gm, '')
+    // A fence closes only at a line of the same character at least as long, indented at most
+    // three spaces (CommonMark); `>` prefixes are quoted lines.
+    .replace(
+      /^(?:>[ \t]?)* {0,3}((`|~)\2{2,})[^\n]*\n[\s\S]*?^(?:>[ \t]?)* {0,3}\1\2*[ \t]*$/gm,
+      '',
+    )
     // A space, not '', so removing a tag can never join its neighbours into a new one.
     .replace(/<!--[\s\S]*?-->/g, ' ')
     .replace(/<[^>]*>/g, ' ')

@@ -11,6 +11,8 @@ M and L:
 - End of Tasks (step 4): spec and scenarios contain exactly the approved examples.
 - Verify (step 6): the diff against the spec.
 
+Any size: in every PR review round, the diff against the spec, as the reviewer that joins CodeRabbit ([cycle](../process/cycle.md#pr-review), the person, 2026-12-01, ticket 130).
+
 ## Receives
 
 The approved examples from the issue, the UI section, the living-spec diff, `.work/tasks.md`, and the diff (`git diff master...HEAD`). Never the implementer's reasoning or summary.
