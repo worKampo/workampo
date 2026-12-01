@@ -1,4 +1,4 @@
-import { slugProblem } from '@workampo/domain/_shared/slug'
+import { slugProblem } from '@workampo/core/domain/_shared/slug'
 import { companyRepo } from '../../_repo/company.d1.repo'
 import { CompaniesError } from '../../errors'
 

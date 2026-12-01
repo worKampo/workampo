@@ -1,5 +1,5 @@
 import { zValidator } from '@hono/zod-validator'
-import { startCodeSignInSchema } from '@workampo/domain/access/sign-in/sign-in-code'
+import { startCodeSignInSchema } from '@workampo/core/domain/access/sign-in/sign-in-code'
 import { resolveLanguage } from '@workampo/i18n/resolve-language'
 import { Hono } from 'hono'
 import type { AppEnv } from '../../../_shared/http/app-env'

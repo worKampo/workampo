@@ -1,4 +1,4 @@
-import { isClientVersion } from '@workampo/domain/_shared/client-version'
+import { isClientVersion } from '@workampo/core/domain/_shared/client-version'
 import { createMiddleware } from 'hono/factory'
 import { tagClientVersion } from '../error-tracking/sentry-error-tracking'
 import type { AppEnv } from '../http/app-env'

@@ -1,4 +1,4 @@
-import { isSessionValid } from '@workampo/domain/access/session/session'
+import { isSessionValid } from '@workampo/core/domain/access/session/session'
 import { createMiddleware } from 'hono/factory'
 import type { AppEnv } from '../_shared/http/app-env'
 import { problemJson } from '../_shared/http/problem-json'

@@ -1,4 +1,4 @@
-import { ERROR_CODES } from '@workampo/domain/errors'
+import { ERROR_CODES } from '@workampo/core/domain/errors'
 import { expect, it } from 'vitest'
 import { LANGUAGES, resources } from './index'
 

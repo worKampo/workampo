@@ -1,4 +1,4 @@
-import { safeReturnTo } from '@workampo/domain/access/sign-in/return-to'
+import { safeReturnTo } from '@workampo/core/domain/access/sign-in/return-to'
 import { randomToken } from '../../../_shared/crypto/random-token'
 import type { IdentityProvider } from '../../../_shared/identity/identity-provider'
 

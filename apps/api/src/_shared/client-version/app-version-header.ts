@@ -1,4 +1,4 @@
-import { isBelowMinimum, isBuildDate } from '@workampo/domain/_shared/client-version'
+import { isBelowMinimum, isBuildDate } from '@workampo/core/domain/_shared/client-version'
 import { createMiddleware } from 'hono/factory'
 import type { AppEnv } from '../http/app-env'
 

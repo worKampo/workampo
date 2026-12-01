@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { avatarColourSlot, avatarInitials } from './avatar'
+import { avatarColourSlot, avatarInitials } from './avatar-initials'
 
 describe('avatarInitials', () => {
   it('E2 a name gives the first letters of its first and last word, or two of a single word', () => {

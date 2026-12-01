@@ -1,4 +1,4 @@
-import type { VerifiedIdentity } from '@workampo/domain/_shared/identity'
+import type { VerifiedIdentity } from '@workampo/core/domain/_shared/identity'
 import { z } from 'zod'
 import type { RequestOrigin } from '../http/request-origin'
 import {

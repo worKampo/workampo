@@ -1,4 +1,4 @@
-import type { ErrorCode } from '@workampo/domain/errors'
+import type { ErrorCode } from '@workampo/core/domain/errors'
 import { ApiError } from './api-error'
 
 // Generic, so the conditional distributes over each code; on the bare union it would pair every domain with every reason.

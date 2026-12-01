@@ -37,9 +37,9 @@ module.exports = {
     },
     {
       name: 'domain-is-pure',
-      comment: 'packages/domain has no I/O and no frameworks (D57).',
+      comment: 'modules/_core/domain has no I/O and no frameworks (D57).',
       severity: 'error',
-      from: { path: '^packages/domain/' },
+      from: { path: '^modules/_core/domain/' },
       to: {
         // Unresolved specifiers keep their bare name, so match both forms.
         path: ['^apps/', '(^|node_modules/)(hono|drizzle-orm|react|react-dom)(/|$)'],

@@ -1,4 +1,4 @@
-import { ERROR_REFERENCE } from '@workampo/domain/_shared/api-errors'
+import { ERROR_REFERENCE } from '@workampo/core/domain/_shared/api-errors'
 import { Hono } from 'hono'
 import { expect, it, vi } from 'vitest'
 import { apiOnError } from './api-behaviour'

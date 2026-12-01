@@ -1,4 +1,4 @@
-import { safeReturnTo } from '@workampo/domain/access/sign-in/return-to'
+import { safeReturnTo } from '@workampo/core/domain/access/sign-in/return-to'
 import { Hono } from 'hono'
 import type { AppEnv } from '../../../_shared/http/app-env'
 import { requestOrigin } from '../../../_shared/http/cloudflare-request-origin'

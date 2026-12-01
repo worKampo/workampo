@@ -1,4 +1,4 @@
-import { isBuildDate, isClientVersion } from '@workampo/domain/_shared/client-version'
+import { isBuildDate, isClientVersion } from '@workampo/core/domain/_shared/client-version'
 import { createMiddleware } from 'hono/factory'
 import { z } from 'zod'
 

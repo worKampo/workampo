@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { SLUG_MAX } from '@workampo/domain/_shared/slug'
+import { SLUG_MAX } from '@workampo/core/domain/_shared/slug'
 import { LANGUAGES } from '@workampo/i18n'
 import { Button, buttonClassName } from '@workampo/ui/actions'
 import { Banner } from '@workampo/ui/feedback'

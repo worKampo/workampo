@@ -27,7 +27,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@workampo/domain": "workspace:*",
+    "@workampo/core": "workspace:*",
     "@workampo/i18n": "workspace:*",
     "hono": "4.13.18"
   },

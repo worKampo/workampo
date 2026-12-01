@@ -59,12 +59,12 @@ importers:
       '@sentry/hono':
         specifier: 11.12.0
         version: 11.12.0(@cloudflare/workers-types@5.20261112.1)(@sentry/cloudflare@11.12.0(@cloudflare/workers-types@5.20261112.1)(vite@8.3.8(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(wrangler@4.161.0(@cloudflare/workers-types@5.20261112.1)))(hono@4.13.18)
+      '@workampo/core':
+        specifier: workspace:*
+        version: link:../../modules/_core
       '@workampo/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@workampo/domain':
-        specifier: workspace:*
-        version: link:../../packages/domain
       '@workampo/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
@@ -117,9 +117,9 @@ importers:
       '@workampo/app-core':
         specifier: workspace:*
         version: link:../../packages/app-core
-      '@workampo/domain':
+      '@workampo/core':
         specifier: workspace:*
-        version: link:../../packages/domain
+        version: link:../../modules/_core
       '@workampo/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
@@ -194,14 +194,30 @@ importers:
         specifier: 4.161.0
         version: 4.161.0(@cloudflare/workers-types@5.20261112.1)
 
+  modules/_core:
+    dependencies:
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@biomejs/biome':
+        specifier: 2.6.7
+        version: 2.6.7
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: 5.1.0
+        version: 5.1.0(@opentelemetry/api@1.10.0)(jsdom@31.0.1)(vite@8.3.8(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+
   packages/app-core:
     dependencies:
       '@workampo/api':
         specifier: workspace:*
         version: link:../../apps/api
-      '@workampo/domain':
+      '@workampo/core':
         specifier: workspace:*
-        version: link:../domain
+        version: link:../../modules/_core
       '@workampo/i18n':
         specifier: workspace:*
         version: link:../i18n
@@ -253,30 +269,14 @@ importers:
         specifier: 0.31.11
         version: 0.31.11
 
-  packages/domain:
-    dependencies:
-      zod:
-        specifier: 4.6.7
-        version: 4.6.7
-    devDependencies:
-      '@biomejs/biome':
-        specifier: 2.6.7
-        version: 2.6.7
-      typescript:
-        specifier: 6.0.3
-        version: 6.0.3
-      vitest:
-        specifier: 5.1.0
-        version: 5.1.0(@opentelemetry/api@1.10.0)(jsdom@31.0.1)(vite@8.3.8(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-
   packages/i18n:
     devDependencies:
       '@biomejs/biome':
         specifier: 2.6.7
         version: 2.6.7
-      '@workampo/domain':
+      '@workampo/core':
         specifier: workspace:*
-        version: link:../domain
+        version: link:../../modules/_core
       i18next:
         specifier: 27.2.2
         version: 27.2.2(typescript@6.0.3)
@@ -298,9 +298,6 @@ importers:
       '@radix-ui/react-tooltip':
         specifier: 1.4.1
         version: 1.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.1.10(react@19.1.10))(react@19.1.10)
-      '@workampo/domain':
-        specifier: workspace:*
-        version: link:../domain
     devDependencies:
       '@biomejs/biome':
         specifier: 2.6.7

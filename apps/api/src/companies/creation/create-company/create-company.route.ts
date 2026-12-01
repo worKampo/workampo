@@ -1,6 +1,6 @@
 import { zValidator } from '@hono/zod-validator'
-import { slugProblem } from '@workampo/domain/_shared/slug'
-import { makeCreateCompanySchema } from '@workampo/domain/companies/creation/create-company'
+import { slugProblem } from '@workampo/core/domain/_shared/slug'
+import { makeCreateCompanySchema } from '@workampo/core/domain/companies/creation/create-company'
 import { LANGUAGES, type Language } from '@workampo/i18n'
 import { Hono } from 'hono'
 import { z } from 'zod'

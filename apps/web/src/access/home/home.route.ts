@@ -1,7 +1,7 @@
 import { createRoute, redirect } from '@tanstack/react-router'
 import { meQueryOptions } from '@workampo/app-core/access/me'
 import { myCompaniesQueryOptions } from '@workampo/app-core/companies/selection/list-my-companies'
-import { entryDestination } from '@workampo/domain/companies/selection/entry-destination'
+import { entryDestination } from '@workampo/core/domain/companies/selection/entry-destination'
 import { inAppPath } from '../../_shared/router/in-app-path'
 import { rootRoute } from '../../_shared/router/root-route'
 import { syncLanguage } from '../language'

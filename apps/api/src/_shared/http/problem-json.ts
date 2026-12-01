@@ -1,4 +1,4 @@
-import type { ErrorCode } from '@workampo/domain/errors'
+import type { ErrorCode } from '@workampo/core/domain/errors'
 
 // A domain error with its stable code and HTTP status; each domain's errors.ts extends it.
 export class ProblemError extends Error {

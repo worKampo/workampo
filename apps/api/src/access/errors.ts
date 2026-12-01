@@ -1,4 +1,4 @@
-import type { AccessErrorCode } from '@workampo/domain/access/errors'
+import type { AccessErrorCode } from '@workampo/core/domain/access/errors'
 import { ProblemError } from '../_shared/http/problem-json'
 
 // invalid_state and google_failed reach the person as a redirect from the Google callback.

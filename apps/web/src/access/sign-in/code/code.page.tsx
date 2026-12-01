@@ -1,5 +1,5 @@
 import { Navigate, useRouter } from '@tanstack/react-router'
-import { safeReturnTo } from '@workampo/domain/access/sign-in/return-to'
+import { safeReturnTo } from '@workampo/core/domain/access/sign-in/return-to'
 import { useState } from 'react'
 import { CodeForm } from './code-form'
 

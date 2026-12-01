@@ -8,17 +8,17 @@ Rules an implementer applies. Why: [ADR-0053](../adr/0053-code-conventions.md) (
 - The same domain and feature folders everywhere, with identical feature names in every package and app (the person, 2026-11-22). A domain holds its use cases, `errors.ts` and, in the API and app-core, its layer folder. The use case is the unit, in business language (`verify-code`, `invite-member`); the endpoint is the technical term for the HTTP route its `.route.ts` exposes (the person, 2026-11-24).
 - A folder starts with `_` only for a layer the whole domain shares: `_repo/` (the API's repos), `_api/` (app-core's `hc` calls and `query-keys.ts`), and `_shared/` across domains; without the `_`, `repo/` would read as one more feature beside `creation/`. What belongs to one use case or one page lives in its folder, labelled by its suffix (`new-company.page.tsx`, `new-company.hook.ts`, `new-company-form.tsx`); never a folder per type such as `_hook/` or `_form/`. A hook the whole domain uses sits at the domain's root (`me.hook.ts`) (the person, 2026-11-25).
 - `_shared/` holds code no single domain owns: `http/problem-json.ts`, `ids/`, the adapters and technical capabilities such as `rate-limit/`, which keep their own repo beside them (`rate-limit.d1.repo.ts`), outside the `_repo/` rule (the person, 2026-11-23, 2026-11-25); `tenancy/` reads the `shards` row and gives the company shard client. It imports no domain.
-- Pure core, with no I/O and shared by the API, the web and the mobile app, goes in `packages/domain/<domain>/`: Zod schemas, rules, permissions (`can`), error codes and values (`Email`, `Slug`, `Money`). `apps/api` keeps routes, use cases and repos; `apps/web` keeps pages and their page hooks; `packages/app-core` keeps what the clients share.
+- Pure core, with no I/O and shared by the API, the web and the mobile app, goes in `modules/_core/domain/<domain>/`: Zod schemas, rules, permissions (`can`), error codes and values (`Email`, `Slug`, `Money`). `apps/api` keeps routes, use cases and repos; `apps/web` keeps pages and their page hooks; `packages/app-core` keeps what the clients share.
 - A domain imports only the top-level files of another domain, never its internals.
 - Internal packages by name (`@workampo/â€¦`); no barrel files that re-export everything; no cycles.
 - A folder with more than 8 code files, tests not counted, is split into subfolders by feature or use case (the person, 2026-11-23).
 - The root of a package or app holds only configuration, generated files and the folders an external tool reads as they are (`migrations/`, `seed/`, `backfills/`, `public/`, `e2e/`, `test/` setup) (the person, 2026-11-22). Everything our code imports, code or data such as translations and styles, lives in `src/`. Two written exceptions (the person, 2026-11-24): `packages/ui/src/styles/`, the tokens and CSS every family uses; and `packages/i18n/src/`, a one-purpose package whose "domains" are the JSON files of `locales/`, so its few modules sit at the root of `src/`. `packages/db` keeps `schema/` at its root, a folder drizzle-kit reads; one schema per engine, the engine in the name ([ADR-0077](../adr/0077-database-engines-behind-the-repos.md)).
-- The root of `src/` also holds the files that gather every domain, because `_shared/` may not import domains: `apps/web/src/route-tree.ts` (the person, 2026-11-22), `apps/api/src/index.ts` and `contract.ts`, and `packages/domain/src/errors.ts` with the union of every domain's error codes (the person, 2026-11-23).
+- The root of `src/` also holds the files that gather every domain, because `_shared/` may not import domains: `apps/web/src/route-tree.ts` (the person, 2026-11-22), `apps/api/src/index.ts` and `contract.ts`, and `modules/_core/domain/errors.ts` with the union of every domain's error codes (the person, 2026-11-23).
 
 One example per kind of file, with the domain `access` and its features `sign-in` and `session`; tests sit beside their file:
 
 ```
-packages/domain/src/                 pure core: no Hono, Drizzle, React, fetch or apps/
+modules/_core/domain/                 pure core: no Hono, Drizzle, React, fetch or apps/
   errors.ts                          union of every domain's error codes
   _shared/identity.ts                types several domains share (the identity seam)
   access/errors.ts                   what the whole domain shares (errors, types, values)
@@ -176,7 +176,7 @@ Use one name end to end: living-spec rule (`@id:companies-15-1`) â†’ use case â†
 
 - One error class per domain, with its code: `AccessError(code)` in `apps/api/src/access/errors.ts`, which also holds each code's HTTP status (the person, 2026-11-22).
 - Adapters throw neutral errors of their capability (`InvalidCodeError`, never an `access.*` code); the use case translates them into the domain's error (the person, 2026-11-22).
-- The union of every domain's codes is `packages/domain/src/errors.ts`; the API, app-core and the texts' test read it (the person, 2026-11-22).
+- The union of every domain's codes is `modules/_core/domain/errors.ts`; the API, app-core and the texts' test read it (the person, 2026-11-22).
 - The web and the mobile app call the API only through the hooks of `packages/app-core`, never `fetch` or the `hc` client in a screen. Every failure reaches them as an `ApiError` with a domain code (`_shared/api-error.ts`); a screen only turns it into its text with `errorKeyOf`, from the public entry `@workampo/app-core/errors` (the person, 2026-11-23).
 - Translate to HTTP in one place, `_shared/http/problem-json.ts`: `problem+json` (RFC 9457) with a stable `code` the interface translates.
 
@@ -238,7 +238,7 @@ Use one name end to end: living-spec rule (`@id:companies-15-1`) â†’ use case â†
 ## Permissions
 
 - Actions are born in code with their scope (company or unit) and an immutable key; roles and what they allow live in the database; assignments tie a member, a role and a unit ([ADR-0072](../adr/0072-organization-units-and-scoped-roles.md)) (the person, 2026-11-23).
-- Effective permissions are the union of the active assignments on the unit and its ancestors, computed on each request and never stored. `can(member, action, unit)` is a pure function in `packages/domain`; the API loads the data and decides, the interface uses the same function only to show or hide. A company-scope action is checked on the root.
+- Effective permissions are the union of the active assignments on the unit and its ancestors, computed on each request and never stored. `can(member, action, unit)` is a pure function in `modules/_core/domain`; the API loads the data and decides, the interface uses the same function only to show or hide. A company-scope action is checked on the root.
 
 ## External dependencies
 

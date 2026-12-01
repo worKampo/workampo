@@ -1,4 +1,4 @@
-import type { ErrorCode } from '@workampo/domain/errors'
+import type { ErrorCode } from '@workampo/core/domain/errors'
 import { ProblemError } from '../_shared/http/problem-json'
 
 type CompaniesErrorCode = Extract<ErrorCode, `companies.${string}`>

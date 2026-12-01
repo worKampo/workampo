@@ -1,4 +1,4 @@
-import { slugSchema } from '@workampo/domain/_shared/slug'
+import { slugSchema } from '@workampo/core/domain/_shared/slug'
 
 const PATH_SLUG = /^\/(?:api\/t|c)\/([^/]+)(?:\/|$)/
 

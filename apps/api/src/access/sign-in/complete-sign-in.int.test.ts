@@ -1,5 +1,5 @@
 import { env } from 'cloudflare:workers'
-import type { VerifiedIdentity } from '@workampo/domain/_shared/identity'
+import type { VerifiedIdentity } from '@workampo/core/domain/_shared/identity'
 import { describe, expect, it } from 'vitest'
 import { AccessError } from '../errors'
 import { hashSessionToken } from '../session/session-token.logic'
