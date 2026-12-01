@@ -79,6 +79,8 @@ The worKampo logo marks the platform, never a customer company: inside a company
 
 The full kit, with every size and variant, lives outside the repo; add a file here only when a screen needs it.
 
+The web serves copies of the favicon and app icons from `apps/web/public/` (`favicon.svg`, `favicon-16.png`, `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`), linked from `index.html` and `manifest.webmanifest`. A change to one of them here is copied there too.
+
 ## Files
 
 | File | Content |
