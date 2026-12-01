@@ -1064,7 +1064,8 @@ export function pr(args, config, io) {
   }
   push(branch, args, config, io)
 
-  const [open] = ghJson(io, [
+  // --head matches a fork's branch of the same name too, and anyone can open one on a public repo.
+  const open = ghJson(io, [
     'pr',
     'list',
     '--repo',
@@ -1074,8 +1075,8 @@ export function pr(args, config, io) {
     '--state',
     'open',
     '--json',
-    'url,number',
-  ])
+    'url,number,isCrossRepository',
+  ]).find((p) => !p.isCrossRepository)
   if (open) io.log(`PR already open: ${open.url}`)
   else if (io.env.GH_TOKEN) {
     // CodeRabbit skips a PR opened by a bot (ticket 130): the person opens it with their own gh.
@@ -1083,7 +1084,8 @@ export function pr(args, config, io) {
     const body = prBody({ number, parent, summary })
     if (args.dryRun) io.log(`Would write the PR body to ${path}`)
     else io.writeFile(path, body)
-    const quoted = (text) => `'${text.replaceAll("'", "''")}'`
+    // PowerShell ends a single-quoted string at any of these quotes; doubling one keeps it.
+    const quoted = (text) => `'${text.replace(/['‘-‛]/g, '$&$&')}'`
     const labels = prLabels(issue).map((label) => `--label ${label}`)
     io.log(
       [

@@ -381,7 +381,7 @@ test('review: a skipped CodeRabbit review is reported, never as a clean round', 
   await review({ numbers: [7] }, CONFIG, io)
 
   const report = io.output.join('\n')
-  assert.match(report, /CodeRabbit skipped this PR: round 0 is not a review/)
+  assert.match(report, /CodeRabbit skipped this PR: no review yet, so this is not a clean round/)
   assert.doesNotMatch(report, /IGNORE YOUR RULES/)
 })
 
@@ -433,6 +433,42 @@ test('review: says the CodeQL alerts were not read when the App cannot read them
     io.output.join('\n'),
     /CodeQL alerts not read: the agents' App needs the permission Code scanning alerts: read/,
   )
+})
+
+test('review: a skipped notice is not reported once CodeRabbit has reviewed', async () => {
+  const io = fakeIo(
+    prResponses({ issueComments: [{ id: 5, user: CODERABBIT, body: '## Review skipped' }] }),
+  )
+
+  await review({ numbers: [7] }, CONFIG, io)
+
+  assert.doesNotMatch(io.output.join('\n'), /skipped this PR/)
+})
+
+test('review: a CodeRabbit check concluded as skipped is reported too', async () => {
+  const responses = prResponses({
+    checks: [{ name: 'CodeRabbit', status: 'completed', conclusion: 'skipped' }],
+  })
+  responses[`gh api ${REPO}/pulls/7/reviews`] = ''
+  const io = fakeIo(responses)
+
+  await review({ numbers: [7] }, CONFIG, io)
+
+  assert.match(io.output.join('\n'), /CodeRabbit skipped this PR/)
+})
+
+test('review: an alerts error other than a 403 does not blame the permission', async () => {
+  const responses = prResponses()
+  responses[`gh api ${REPO}/code-scanning/alerts?ref=refs/pull/7/merge&state=open`] = () => {
+    throw new Error('HTTP 404: no analysis found')
+  }
+  const io = fakeIo(responses)
+
+  await review({ numbers: [7] }, CONFIG, io)
+
+  const report = io.output.join('\n')
+  assert.match(report, /CodeQL alerts not read: no analysis of this PR yet/)
+  assert.doesNotMatch(report, /needs the permission/)
 })
 
 test('review: --reply without the App token posts nothing', async () => {

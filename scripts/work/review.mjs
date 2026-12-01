@@ -64,9 +64,10 @@ export async function review(args, config, io) {
   // CodeRabbit says "Review skipped" in its summary comment when the PR's author is a bot.
   const isSkipped =
     !reviews.length &&
-    ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
-      .filter(isCodeRabbit)
-      .some((c) => visibleLines(c.body ?? '').some((line) => /Review skipped/i.test(line)))
+    (check.isSkipped ||
+      ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
+        .filter(isCodeRabbit)
+        .some((c) => visibleLines(c.body ?? '').some((line) => /Review skipped/i.test(line))))
   const alerts = openAlerts(io, { repository, number })
 
   // The same identities as trustedAuthors() in work.mjs, which imports this module.
@@ -92,8 +93,8 @@ export async function review(args, config, io) {
   )
 }
 
-// Every open alert of the PR, not only those CodeQL posts as a thread on a diff line; null when
-// the App lacks the permission to read them.
+// Every open alert of the PR, not only those CodeQL posts as a thread on a diff line; a string
+// saying why when they cannot be read.
 function openAlerts(io, { repository, number }) {
   try {
     return ghList(io, {
@@ -103,8 +104,10 @@ function openAlerts(io, { repository, number }) {
       const severity = a.rule?.security_severity_level ?? a.rule?.severity ?? '?'
       return `${a.number} ${path ?? '?'}:${line ?? '?'} · ${severity} · ${a.rule?.id ?? '?'}`
     })
-  } catch {
-    return null
+  } catch (error) {
+    return /\b403\b|not accessible/i.test(error.message)
+      ? "CodeQL alerts not read: the agents' App needs the permission Code scanning alerts: read."
+      : 'CodeQL alerts not read: no analysis of this PR yet, or GitHub failed. Check the CodeQL check.'
   }
 }
 
@@ -194,7 +197,9 @@ function reviewChecks(io, { repository, number }) {
     isPending(CODEQL.name, { isRequired: false }) && CODEQL.name,
   ].filter(Boolean)
 
-  return { sha, pending }
+  const isSkipped = runs.find((r) => r.name === CODERABBIT.name)?.conclusion === 'skipped'
+
+  return { sha, pending, isSkipped }
 }
 
 function reviewReport({ number, sha, reviews, comments, reviewers, trusted, isSkipped, alerts }) {
@@ -209,7 +214,7 @@ function reviewReport({ number, sha, reviews, comments, reviewers, trusted, isSk
 
   if (isSkipped)
     lines.push(
-      'CodeRabbit skipped this PR: round 0 is not a review. A PR opened by a bot is never reviewed; the person opens it (docs/process/cycle.md).',
+      'CodeRabbit skipped this PR: no review yet, so this is not a clean round. A PR opened by a bot is never reviewed; the person opens it (docs/process/cycle.md).',
     )
   if (rounds >= MAX_ROUNDS)
     lines.push(
@@ -229,13 +234,11 @@ function reviewReport({ number, sha, reviews, comments, reviewers, trusted, isSk
   )
   for (const f of findings) lines.push(`  ${f}`)
   lines.push('')
-  if (alerts === null)
-    lines.push(
-      "CodeQL alerts not read: the agents' App needs the permission Code scanning alerts: read.",
-    )
-  else
+  if (typeof alerts === 'string') lines.push(alerts)
+  else {
     lines.push(alerts.length ? `Open CodeQL alerts (${alerts.length}):` : 'No open CodeQL alerts.')
-  for (const a of alerts ?? []) lines.push(`  ${a}`)
+    for (const a of alerts) lines.push(`  ${a}`)
+  }
   lines.push(
     '',
     `Answer each thread: pnpm work review ${number} --reply <id> --commit <sha> --text "<what changed>"`,

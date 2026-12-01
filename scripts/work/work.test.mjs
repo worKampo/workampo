@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { tmpdir } from 'node:os'
 import { join, sep } from 'node:path'
 import { test } from 'node:test'
 import {
@@ -1158,7 +1159,7 @@ test('pr with the agents token leaves the PR to the person: body outside the rep
   const [path, body] = Object.entries(io.writes).find(([name]) =>
     name.endsWith('workampo-pr-15.md'),
   )
-  assert.ok(!path.includes('/workampo/'))
+  assert.ok(path.startsWith(slashes(tmpdir())))
   assert.match(body, /^PRD #12\nTicket #15\n\n## Summary\n/)
   const out = io.output.join('\n')
   assert.ok(
@@ -1168,6 +1169,23 @@ test('pr with the agents token leaves the PR to the person: body outside the rep
   )
   assert.match(out, /then run pnpm work pr again/i)
   assert.ok(!out.includes(TOKEN))
+})
+
+test('pr with the agents token never adopts a PR from a fork with the same branch name', () => {
+  const io = prIo(
+    {
+      'gh pr list': [
+        { url: 'https://github.com/someone/workampo/pull/1', number: 51, isCrossRepository: true },
+      ],
+    },
+    { env: { GH_TOKEN: TOKEN } },
+  )
+  pr({ numbers: [], title: 'feat: ‘x’' }, CONFIG, io)
+
+  assert.ok(!writeCalls(io).some((c) => c.startsWith('gh pr comment')))
+  const out = io.output.join('\n')
+  assert.doesNotMatch(out, /PR already open/)
+  assert.match(out, /--title 'feat: ‘‘x’’'/)
 })
 
 test('pr with the agents token adopts a PR the person opened: comments and the card, no new PR', () => {
