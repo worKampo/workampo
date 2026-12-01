@@ -19,8 +19,8 @@ afterEach(cleanup)
 const texts = vi.hoisted(() => ({
   gate: (_language: string): Promise<void> | undefined => undefined,
 }))
-vi.mock('@workampo/i18n/load-namespace', async (original) => {
-  const real = await original<typeof import('@workampo/i18n/load-namespace')>()
+vi.mock('@workampo/core/i18n/load-namespace', async (original) => {
+  const real = await original<typeof import('@workampo/core/i18n/load-namespace')>()
   return {
     loadNamespace: async (request: { language: string; namespace: string }) => {
       await texts.gate(request.language)

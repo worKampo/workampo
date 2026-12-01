@@ -4,14 +4,14 @@
     ".": {
       "entry": ["scripts/**/*.mjs", "scripts/**/*.d.mts", ".claude/hooks/*.mjs"]
     },
-    "packages/i18n": {
-      "ignoreDependencies": ["i18next"]
-    },
     "apps/web": {
       "ignoreDependencies": ["tailwindcss"]
     },
     "apps/api": {
       "ignoreDependencies": ["@workampo/web"]
+    },
+    "modules/_core": {
+      "ignoreDependencies": ["i18next"]
     }
   }
 }

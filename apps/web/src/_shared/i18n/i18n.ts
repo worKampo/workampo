@@ -1,5 +1,5 @@
+import { loadNamespace } from '@workampo/core/i18n/load-namespace'
 import { LANGUAGES, type Language } from '@workampo/i18n'
-import { loadNamespace } from '@workampo/i18n/load-namespace'
 import { FALLBACKS, fallbackLanguages, resolveLanguage } from '@workampo/i18n/resolve-language'
 import i18next, { type BackendModule } from 'i18next'
 import { initReactI18next } from 'react-i18next'

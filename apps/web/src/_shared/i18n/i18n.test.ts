@@ -5,8 +5,8 @@ import { browserLanguage, fallbackLng, initI18n, switchLanguage } from './i18n'
 
 // Texts load through the real loader unless a test makes a language's load fail.
 const texts = vi.hoisted(() => ({ failing: undefined as string | undefined }))
-vi.mock('@workampo/i18n/load-namespace', async (original) => {
-  const real = await original<typeof import('@workampo/i18n/load-namespace')>()
+vi.mock('@workampo/core/i18n/load-namespace', async (original) => {
+  const real = await original<typeof import('@workampo/core/i18n/load-namespace')>()
   return {
     loadNamespace: (request: { language: string; namespace: string }) =>
       request.language === texts.failing

@@ -107,7 +107,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
   const readText = (file) => readFileSync(join(dir, file), 'utf8')
   const texts = translationTexts(
-    fileURLToPath(new URL('../../packages/i18n/src/locales', import.meta.url)),
+    fileURLToPath(new URL('../../modules/_core/i18n/locales', import.meta.url)),
   )
   const errors = budgetErrors({ manifest, gzipSize, readText, texts })
   for (const error of errors) console.error(error)

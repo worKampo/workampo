@@ -33,12 +33,17 @@
     "./client/companies/creation/create-company": "./client/companies/creation/create-company/create-company.hook.ts",
     "./client/companies/creation/create-company/form": "./client/companies/creation/create-company/create-company.form.ts",
     "./client/companies/selection/list-my-companies": "./client/companies/selection/list-my-companies/list-my-companies.hook.ts",
-    "./client/companies/workspace/read-context": "./client/companies/workspace/read-context/read-context.hook.ts"
+    "./client/companies/workspace/read-context": "./client/companies/workspace/read-context/read-context.hook.ts",
+    "./i18n/load-namespace": "./i18n/load-namespace.ts",
+    "./i18n/resources": "./i18n/resources.ts"
   },
   "scripts": {
     "typecheck": "tsc",
     "lint": "biome check .",
     "test": "vitest run"
+  },
+  "peerDependencies": {
+    "i18next": "^27.2.2"
   },
   "dependencies": {
     "@workampo/i18n": "workspace:*",
@@ -52,6 +57,7 @@
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@types/react": "19.3.0",
+    "i18next": "27.2.2",
     "jsdom": "31.0.1",
     "react": "19.1.10",
     "react-dom": "19.1.10",
