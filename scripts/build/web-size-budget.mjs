@@ -11,14 +11,14 @@ import { gzipSync } from 'node:zlib'
 export const BUDGETS = [
   {
     name: '/login',
-    screen: 'src/access/sign-in/login/login.page.tsx',
+    screen: '../../modules/_core/web/access/sign-in/login/login.page.tsx',
     namespaces: ['common', 'access'],
     maxBytes: 172_700,
   },
   {
     name: 'signed-in shell',
     // Where / lands a person with several companies; / itself has no page.
-    screen: 'src/companies/selection/company-picker/company-picker.page.tsx',
+    screen: '../../modules/_core/web/companies/selection/company-picker/company-picker.page.tsx',
     namespaces: ['common', 'access', 'companies'],
     maxBytes: 136_800,
   },

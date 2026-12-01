@@ -94,8 +94,11 @@ module.exports = {
       severity: 'error',
       // Only a feature's route file: the domain's only gathers routes.
       from: {
-        path: '^apps/web/src/',
-        pathNot: ['^apps/web/src/[^/]+/[^/]+/[^/]+\\.route\\.ts$', '\\.test\\.tsx?$'],
+        path: '^(apps/web/src|modules/[^/]+/web)/',
+        pathNot: [
+          '^(apps/web/src|modules/[^/]+/web)/[^/]+/[^/]+/[^/]+\\.route\\.ts$',
+          '\\.test\\.tsx?$',
+        ],
       },
       to: { path: '\\.page\\.tsx$', dependencyTypesNot: ['type-only'] },
     },
@@ -103,13 +106,13 @@ module.exports = {
       name: 'pages-loaded-lazily',
       comment: 'Even its own route file imports a page only with import() (ADR-0073 point 4).',
       severity: 'error',
-      from: { path: '^apps/web/src/', pathNot: '\\.test\\.tsx?$' },
+      from: { path: '^(apps/web/src|modules/[^/]+/web)/', pathNot: '\\.test\\.tsx?$' },
       to: { path: '\\.page\\.tsx$', dynamic: false, dependencyTypesNot: ['type-only'] },
     },
     {
       name: 'pages-only-from-their-own-route',
       severity: 'error',
-      from: { path: '^(apps/web/src/[^/]+/[^/]+)/[^/]+\\.route\\.ts$' },
+      from: { path: '^((?:apps/web/src|modules/[^/]+/web)/[^/]+/[^/]+)/[^/]+\\.route\\.ts$' },
       to: {
         path: '\\.page\\.tsx$',
         pathNot: ['^$1/[^/]+\\.page\\.tsx$', '^$1/[^/]+/[^/]+\\.page\\.tsx$'],
@@ -122,7 +125,7 @@ module.exports = {
       severity: 'error',
       from: { path: '^(.+)/[^/]+$', pathNot: '\\.test\\.tsx?$' },
       to: {
-        path: '^apps/web/src/[^_/][^/]*/[^/]+/[^/]+/[^/.]+\\.tsx$',
+        path: '^(apps/web/src|modules/[^/]+/web)/[^_/][^/]*/[^/]+/[^/]+/[^/.]+\\.tsx$',
         // Only its own folder: a component is no one else's, not even its feature route's.
         pathNot: '^$1/[^/]+$',
       },
@@ -132,7 +135,7 @@ module.exports = {
       comment:
         'Pages and their pieces use hooks; only app-core talks to the API (the person, 2026-11-24).',
       severity: 'error',
-      from: { path: '^apps/web/src/' },
+      from: { path: '^(apps/web/src|modules/[^/]+/web)/' },
       to: { path: '(^|node_modules/)hono(/|$)' },
     },
     {

@@ -9,9 +9,6 @@
     },
     "apps/api": {
       "ignoreDependencies": ["@workampo/web"]
-    },
-    "modules/_core": {
-      "ignoreDependencies": ["i18next"]
     }
   }
 }

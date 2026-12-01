@@ -52,7 +52,7 @@ Main column: max 880 px, padding 24 and 32 at the sides, 64 at the bottom, gap 2
 Shell accessibility (lessons from the previous project's UI audit):
 
 - A **"Skip to content"** link is the first focusable element and jumps to `<main id="content" tabindex="-1">`.
-- Every page sets a **unique `<title>`**: `{page} · {company} · worKampo` (public pages: `{page} · worKampo`). Each page gives its name with `useDocumentTitle(page)` (`apps/web/src/_shared/document-title/`) and the shell adds the company.
+- Every page sets a **unique `<title>`**: `{page} · {company} · worKampo` (public pages: `{page} · worKampo`). Each page gives its name with `useDocumentTitle(page)` (`modules/_core/web/_shared/document-title/`) and the shell adds the company.
 - Controls revealed on hover (row actions, copy buttons) also appear on **`:focus-within`**, and are **always visible on touch** devices.
 - Sticky table columns and headers have an **opaque background**, so scrolled content never shows through.
 

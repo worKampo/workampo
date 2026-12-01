@@ -5,7 +5,7 @@
 | T3  | Texts into `modules/_core/i18n/`; the engine stays in `packages/i18n`                                            | T2         | modules/_core/, packages/i18n/, importers of resources                                             | M    | max   | done   |
 | T4  | Schema and seeds into `modules/_core/db/`; migrations stay in `packages/db`                                      | T3         | modules/_core/, packages/db/, apps/api/                                                            | M    | max   | done   |
 | T5  | `apps/api/src` (except the entry) into `modules/_core/api/`                                                      | T4         | modules/_core/, apps/api/                                                                          | L    | max   | done   |
-| T6  | `apps/web/src` (except the entry) into `modules/_core/web/`                                                      | T5         | modules/_core/, apps/web/                                                                          | L    | max   | todo   |
+| T6  | `apps/web/src` (except the entry) into `modules/_core/web/`                                                      | T5         | modules/_core/, apps/web/                                                                          | L    | max   | done   |
 | T7  | Living specs into `modules/_core/docs/`; scripts, checks, dependency-cruiser rules and docs follow the new paths | T6         | modules/_core/docs/, docs/, scripts/, .dependency-cruiser.cjs, knip.json, AGENTS.md                | M    | max   | todo   |
 
 Waves: 1 → T1 · 2 → T2 · 3 → T3 · 4 → T4 · 5 → T5 · 6 → T6 · 7 → T7

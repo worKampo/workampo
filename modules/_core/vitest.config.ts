@@ -20,8 +20,10 @@ export default defineConfig({
         test: {
           name: 'core',
           environment: 'jsdom',
-          include: ['{client,domain,i18n,db}/**/*.test.{ts,tsx}'],
+          include: ['{client,domain,i18n,db,web}/**/*.test.{ts,tsx}'],
           exclude: [...configDefaults.exclude],
+          // A test's own finds wait up to 5 s (asyncUtilTimeout); the test needs room above that.
+          testTimeout: 15_000,
         },
       },
       {
