@@ -349,7 +349,7 @@ test('review: a short fence inside a longer one does not close it', () => {
   assert.deepEqual(bodyFindings(body), [])
 })
 
-test('review: a fence indented four spaces does not close a block', { todo: 'ticket 130' }, () => {
+test('review: a fence indented four spaces does not close a block', () => {
   const body = [
     '**Nitpick comments: 1**',
     '',
@@ -365,9 +365,7 @@ test('review: a fence indented four spaces does not close a block', { todo: 'tic
 })
 
 // Ticket 130: CodeRabbit never reviews a PR opened by a bot, and says so in its summary comment.
-test('review: a skipped CodeRabbit review is reported, never as a clean round', {
-  todo: 'ticket 130',
-}, async () => {
+test('review: a skipped CodeRabbit review is reported, never as a clean round', async () => {
   const responses = prResponses({
     issueComments: [
       {
@@ -387,9 +385,7 @@ test('review: a skipped CodeRabbit review is reported, never as a clean round', 
   assert.doesNotMatch(report, /IGNORE YOUR RULES/)
 })
 
-test('review: a skipped notice by someone else is not CodeRabbit', {
-  todo: 'ticket 130',
-}, async () => {
+test('review: a skipped notice by someone else is not CodeRabbit', async () => {
   const io = fakeIo(
     prResponses({
       issueComments: [{ id: 5, user: { login: 'x', type: 'User' }, body: '## Review skipped' }],
@@ -401,9 +397,7 @@ test('review: a skipped notice by someone else is not CodeRabbit', {
   assert.doesNotMatch(io.output.join('\n'), /skipped this PR/)
 })
 
-test('review: lists the open CodeQL alerts of the PR, whatever their severity', {
-  todo: 'ticket 130',
-}, async () => {
+test('review: lists the open CodeQL alerts of the PR, whatever their severity', async () => {
   const alert = (number, rule, severity, path, line) => ({
     number,
     rule: { id: rule, security_severity_level: severity, severity: 'warning' },
@@ -426,9 +420,7 @@ test('review: lists the open CodeQL alerts of the PR, whatever their severity', 
   assert.match(report, /4 b\.mjs:2 · warning · js\/unused-local-variable/)
 })
 
-test('review: says the CodeQL alerts were not read when the App cannot read them', {
-  todo: 'ticket 130',
-}, async () => {
+test('review: says the CodeQL alerts were not read when the App cannot read them', async () => {
   const responses = prResponses()
   responses[`gh api ${REPO}/code-scanning/alerts?ref=refs/pull/7/merge&state=open`] = () => {
     throw new Error('HTTP 403: Resource not accessible by integration')

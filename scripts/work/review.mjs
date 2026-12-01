@@ -61,6 +61,13 @@ export async function review(args, config, io) {
   const pull = `repos/${repository}/pulls/${number}`
   const reviews = ghList(io, { path: `${pull}/reviews` }).filter(isCodeRabbit)
   const comments = ghList(io, { path: `${pull}/comments` })
+  // CodeRabbit says "Review skipped" in its summary comment when the PR's author is a bot.
+  const isSkipped =
+    !reviews.length &&
+    ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
+      .filter(isCodeRabbit)
+      .some((c) => visibleLines(c.body ?? '').some((line) => /Review skipped/i.test(line)))
+  const alerts = openAlerts(io, { repository, number })
 
   // The same identities as trustedAuthors() in work.mjs, which imports this module.
   const trusted = [config.github.account, `${config.github.agentsApp.name}[bot]`]
@@ -71,7 +78,34 @@ export async function review(args, config, io) {
     { login: config.github.account, type: 'User', name: 'you' },
   ]
 
-  io.log(reviewReport({ number, sha: check.sha, reviews, comments, reviewers, trusted }))
+  io.log(
+    reviewReport({
+      number,
+      sha: check.sha,
+      reviews,
+      comments,
+      reviewers,
+      trusted,
+      isSkipped,
+      alerts,
+    }),
+  )
+}
+
+// Every open alert of the PR, not only those CodeQL posts as a thread on a diff line; null when
+// the App lacks the permission to read them.
+function openAlerts(io, { repository, number }) {
+  try {
+    return ghList(io, {
+      path: `repos/${repository}/code-scanning/alerts?ref=refs/pull/${number}/merge&state=open`,
+    }).map((a) => {
+      const { path, start_line: line } = a.most_recent_instance?.location ?? {}
+      const severity = a.rule?.security_severity_level ?? a.rule?.severity ?? '?'
+      return `${a.number} ${path ?? '?'}:${line ?? '?'} · ${severity} · ${a.rule?.id ?? '?'}`
+    })
+  } catch {
+    return null
+  }
 }
 
 // A thread is answered when its last reply by the project's own identities is the agents App's:
@@ -163,7 +197,7 @@ function reviewChecks(io, { repository, number }) {
   return { sha, pending }
 }
 
-function reviewReport({ number, sha, reviews, comments, reviewers, trusted }) {
+function reviewReport({ number, sha, reviews, comments, reviewers, trusted, isSkipped, alerts }) {
   const rounds = reviews.length
   const threads = unansweredThreads(comments, { reviewers, trusted })
   const latest = reviews.at(-1)
@@ -173,6 +207,10 @@ function reviewReport({ number, sha, reviews, comments, reviewers, trusted }) {
     `PR #${number} · head ${sha.slice(0, 7)} · CodeRabbit round ${rounds} (limit ${MAX_ROUNDS})`,
   ]
 
+  if (isSkipped)
+    lines.push(
+      'CodeRabbit skipped this PR: round 0 is not a review. A PR opened by a bot is never reviewed; the person opens it (docs/process/cycle.md).',
+    )
   if (rounds >= MAX_ROUNDS)
     lines.push(
       `Limit of ${MAX_ROUNDS} rounds reached (ADR-0020): what is left after this round goes to an issue with a milestone.`,
@@ -190,6 +228,14 @@ function reviewReport({ number, sha, reviews, comments, reviewers, trusted }) {
       : 'Nothing in the latest review body.',
   )
   for (const f of findings) lines.push(`  ${f}`)
+  lines.push('')
+  if (alerts === null)
+    lines.push(
+      "CodeQL alerts not read: the agents' App needs the permission Code scanning alerts: read.",
+    )
+  else
+    lines.push(alerts.length ? `Open CodeQL alerts (${alerts.length}):` : 'No open CodeQL alerts.')
+  for (const a of alerts ?? []) lines.push(`  ${a}`)
   lines.push(
     '',
     `Answer each thread: pnpm work review ${number} --reply <id> --commit <sha> --text "<what changed>"`,
@@ -216,8 +262,12 @@ function failedChecks(body) {
 function visibleLines(markdown) {
   const text = markdown
     .replace(/<!-- ai-agent-prompt:start -->[\s\S]*?<!-- ai-agent-prompt:end -->/g, '')
-    // A fence closes only at a line of the same character at least as long (CommonMark).
-    .replace(/^[ \t>]*((`|~)\2{2,})[^\n]*\n[\s\S]*?^[ \t>]*\1\2*[ \t]*$/gm, '')
+    // A fence closes only at a line of the same character at least as long, indented at most
+    // three spaces (CommonMark); `>` prefixes are quoted lines.
+    .replace(
+      /^(?:>[ \t]?)* {0,3}((`|~)\2{2,})[^\n]*\n[\s\S]*?^(?:>[ \t]?)* {0,3}\1\2*[ \t]*$/gm,
+      '',
+    )
     // A space, not '', so removing a tag can never join its neighbours into a new one.
     .replace(/<!--[\s\S]*?-->/g, ' ')
     .replace(/<[^>]*>/g, ' ')
