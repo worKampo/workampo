@@ -1,4 +1,4 @@
-import { assignments } from '@workampo/db/schema/shard.d1'
+import { assignments } from '@workampo/core/db/schema/shard.d1'
 import { and, eq } from 'drizzle-orm'
 import { shardClient } from '../../_shared/tenancy/shard.d1.repo'
 

@@ -149,13 +149,13 @@ module.exports = {
       comment:
         'A file that uses a provider says so in its name, even when it is the only one (the person, 2026-11-24).',
       severity: 'error',
-      from: { path: '^(apps|packages)/', pathNot: ['(^|/|\\.)d1[-.]', '\\.test\\.ts$'] },
+      from: { path: '^(apps|packages|modules)/', pathNot: ['(^|/|\\.)d1[-.]', '\\.test\\.ts$'] },
       // D1 is SQLite: its schema, its Drizzle dialect and its client (ADR-0077).
       to: {
         path: [
           '^apps/[^/]+/src/_shared/db/d1-',
           '(^|node_modules/)drizzle-orm/(d1|sqlite-core)(/|$)',
-          '^packages/db/schema/[^/]+\\.d1\\.ts$',
+          '^modules/[^/]+/db/schema/[^/]+\\.d1\\.ts$',
         ],
       },
     },

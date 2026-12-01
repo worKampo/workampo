@@ -1,4 +1,4 @@
-import { shards } from '@workampo/db/schema/global.d1'
+import { shards } from '@workampo/core/db/schema/global.d1'
 import { eq } from 'drizzle-orm'
 import { globalDb } from '../db/d1-global-db'
 import { shardDb } from '../db/d1-shard-db'

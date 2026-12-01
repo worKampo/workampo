@@ -62,9 +62,6 @@ importers:
       '@workampo/core':
         specifier: workspace:*
         version: link:../../modules/_core
-      '@workampo/db':
-        specifier: workspace:*
-        version: link:../../packages/db
       '@workampo/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
@@ -196,6 +193,9 @@ importers:
       '@workampo/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      drizzle-orm:
+        specifier: 0.45.4
+        version: 0.45.4(@cloudflare/workers-types@5.20261112.1)(@opentelemetry/api@1.10.0)
       hono:
         specifier: 4.13.18
         version: 4.13.18
@@ -241,10 +241,6 @@ importers:
         version: 5.1.0(@opentelemetry/api@1.10.0)(jsdom@31.0.1)(vite@8.3.8(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
   packages/db:
-    dependencies:
-      drizzle-orm:
-        specifier: 0.45.4
-        version: 0.45.4(@cloudflare/workers-types@5.20261112.1)(@opentelemetry/api@1.10.0)
     devDependencies:
       drizzle-kit:
         specifier: 0.31.11

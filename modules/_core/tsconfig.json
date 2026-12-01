@@ -7,6 +7,6 @@
     // moves it into modules/_core/api/ (task T5) and this goes.
     "paths": { "@workampo/api/contract": ["../../apps/api/src/contract.ts"] }
   },
-  "include": ["domain", "client", "i18n", "../../apps/api/worker-configuration.d.ts"],
+  "include": ["domain", "client", "i18n", "db", "../../apps/api/worker-configuration.d.ts"],
   "exclude": ["node_modules"]
 }

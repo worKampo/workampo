@@ -1,4 +1,4 @@
-import { users } from '@workampo/db/schema/global.d1'
+import { users } from '@workampo/core/db/schema/global.d1'
 import type { Language } from '@workampo/i18n'
 import { eq } from 'drizzle-orm'
 import { globalDb } from '../../_shared/db/d1-global-db'

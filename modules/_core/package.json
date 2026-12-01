@@ -35,7 +35,9 @@
     "./client/companies/selection/list-my-companies": "./client/companies/selection/list-my-companies/list-my-companies.hook.ts",
     "./client/companies/workspace/read-context": "./client/companies/workspace/read-context/read-context.hook.ts",
     "./i18n/load-namespace": "./i18n/load-namespace.ts",
-    "./i18n/resources": "./i18n/resources.ts"
+    "./i18n/resources": "./i18n/resources.ts",
+    "./db/schema/global.d1": "./db/schema/global.d1.ts",
+    "./db/schema/shard.d1": "./db/schema/shard.d1.ts"
   },
   "scripts": {
     "typecheck": "tsc",
@@ -47,6 +49,7 @@
   },
   "dependencies": {
     "@workampo/i18n": "workspace:*",
+    "drizzle-orm": "0.45.4",
     "hono": "4.13.18",
     "zod": "4.6.7"
   },

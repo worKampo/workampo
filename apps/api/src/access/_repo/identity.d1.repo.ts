@@ -1,5 +1,5 @@
+import { identities, users } from '@workampo/core/db/schema/global.d1'
 import type { VerifiedIdentity } from '@workampo/core/domain/_shared/identity'
-import { identities, users } from '@workampo/db/schema/global.d1'
 import { and, eq } from 'drizzle-orm'
 import { globalDb } from '../../_shared/db/d1-global-db'
 

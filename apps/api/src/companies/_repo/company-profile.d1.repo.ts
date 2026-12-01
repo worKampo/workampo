@@ -1,4 +1,4 @@
-import { companyProfiles } from '@workampo/db/schema/shard.d1'
+import { companyProfiles } from '@workampo/core/db/schema/shard.d1'
 import { eq } from 'drizzle-orm'
 import { shardClient } from '../../_shared/tenancy/shard.d1.repo'
 

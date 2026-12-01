@@ -1,4 +1,4 @@
-import { companies, members } from '@workampo/db/schema/global.d1'
+import { companies, members } from '@workampo/core/db/schema/global.d1'
 import { and, count, eq, inArray } from 'drizzle-orm'
 import { globalDb } from '../../_shared/db/d1-global-db'
 

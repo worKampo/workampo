@@ -1,5 +1,5 @@
-import { companies, members, users } from '@workampo/db/schema/global.d1'
-import { assignments, type companyProfiles } from '@workampo/db/schema/shard.d1'
+import { companies, members, users } from '@workampo/core/db/schema/global.d1'
+import { assignments, type companyProfiles } from '@workampo/core/db/schema/shard.d1'
 import { and, eq, isNull } from 'drizzle-orm'
 import { globalDb } from '../../_shared/db/d1-global-db'
 import { rethrowUniqueViolation } from '../../_shared/db/unique-violation-error'
