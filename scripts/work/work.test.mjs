@@ -1125,7 +1125,7 @@ test('pr again after the removal commit reads the summary in .work/ from history
   assert.throws(() => pr({ numbers: [], bodyFile: 'nowhere.md' }, CONFIG, missing))
 })
 
-test('pr --dry-run writes nothing', { todo: 'ticket 130' }, () => {
+test('pr --dry-run writes nothing', () => {
   const io = prIo()
   pr({ numbers: [], dryRun: true }, CONFIG, io)
   assert.deepEqual(writeCalls(io), [])
@@ -1145,9 +1145,7 @@ test('pr --dry-run writes nothing', { todo: 'ticket 130' }, () => {
 })
 
 // CodeRabbit skips PRs opened by a bot (ticket 130): with the agents' token the person opens it.
-test('pr with the agents token leaves the PR to the person: body outside the repo, their command, nothing posted', {
-  todo: 'ticket 130',
-}, () => {
+test('pr with the agents token leaves the PR to the person: body outside the repo, their command, nothing posted', () => {
   const io = prIo({}, { env: { GH_TOKEN: TOKEN } })
   pr({ numbers: [], title: "feat(companies): invite o'clock" }, CONFIG, io)
 
@@ -1155,7 +1153,7 @@ test('pr with the agents token leaves the PR to the person: body outside the rep
   assert.ok(!writes.some((c) => c.startsWith('gh pr create')))
   assert.ok(!writes.some((c) => c.startsWith('gh pr comment')))
   assert.ok(!io.calls.some((c) => c[0] === 'gh' && c[1] === 'project'))
-  assert.ok(writes.includes(`git push -u origin ${BRANCH_15}`))
+  assert.ok(writes.includes(`git push https://github.com/worKampo/workampo.git ${BRANCH_15}`))
 
   const [path, body] = Object.entries(io.writes).find(([name]) =>
     name.endsWith('workampo-pr-15.md'),
@@ -1172,9 +1170,7 @@ test('pr with the agents token leaves the PR to the person: body outside the rep
   assert.ok(!out.includes(TOKEN))
 })
 
-test('pr with the agents token adopts a PR the person opened: comments and the card, no new PR', {
-  todo: 'ticket 130',
-}, () => {
+test('pr with the agents token adopts a PR the person opened: comments and the card, no new PR', () => {
   const io = prIo(
     {
       'git cat-file -e HEAD:': new Error('missing'),

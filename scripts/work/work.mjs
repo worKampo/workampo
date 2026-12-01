@@ -11,7 +11,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { connect } from 'node:net'
-import { homedir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import { dirname, join, sep } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -60,7 +60,8 @@ export const HELP = `Usage: pnpm work <command> [args]
   start <n> [--refined-ok] [--dry-run]
                           Check the refinement's age, create the ticket's branch and .work/PROGRESS.md, move the card
   pr [--title "<title>"] [--body-file <summary.md>] [--dry-run]
-                          On a ticket branch: pnpm check, @wip to @issue, remove .work/, push, open the PR
+                          On a ticket branch: pnpm check, @wip to @issue, remove .work/, push, open the PR;
+                          with the agents' token, print the person's command to open it, then run pr again
   close <n> [--learning "<text>"] [--dry-run]
                           Close the issue as completed and move the card to Done
 ${VERIFY_HELP}
@@ -1076,7 +1077,23 @@ export function pr(args, config, io) {
     'url,number',
   ])
   if (open) io.log(`PR already open: ${open.url}`)
-  else {
+  else if (io.env.GH_TOKEN) {
+    // CodeRabbit skips a PR opened by a bot (ticket 130): the person opens it with their own gh.
+    const path = join(tmpdir(), `workampo-pr-${number}.md`)
+    const body = prBody({ number, parent, summary })
+    if (args.dryRun) io.log(`Would write the PR body to ${path}`)
+    else io.writeFile(path, body)
+    const quoted = (text) => `'${text.replaceAll("'", "''")}'`
+    const labels = prLabels(issue).map((label) => `--label ${label}`)
+    io.log(
+      [
+        'Open the PR with your account, so CodeRabbit reviews it (PowerShell, in the project folder):',
+        `  gh pr create --repo ${repo} --base master --head ${branch} --title ${quoted(prTitle(issue, args.title))} --body-file ${quoted(path)} ${labels.join(' ')}`,
+        'Then run pnpm work pr again: it posts the Plan and Progress comments and moves the card to Review.',
+      ].join('\n'),
+    )
+    return
+  } else {
     const labels = prLabels(issue).flatMap((label) => ['--label', label])
     const url = act(
       'gh',
