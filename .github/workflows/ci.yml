@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 jobs:
-  # The job id is the required status check in .github/rulesets/master.json.
+  # The job id is the required status check in .github/rulesets/master-checks.json.
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
