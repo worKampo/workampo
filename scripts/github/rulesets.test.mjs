@@ -40,9 +40,7 @@ test('the check, linear history, no deletion and no force push on master have no
   assert.ok(checks.parameters.required_status_checks.some((c) => c.context === 'check'))
 })
 
-test('the person can skip only the approval, as repository or organization admin', {
-  todo: 'ticket 230',
-}, () => {
+test('the person can skip only the approval, as repository or organization admin', () => {
   const master = rulesets.find((r) => r.name === 'master')
   assert.deepEqual(types(master), ['pull_request'])
   assert.deepEqual(master.bypass_actors.map((a) => a.actor_type).toSorted(), [
