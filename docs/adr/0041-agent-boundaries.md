@@ -20,6 +20,7 @@ Agents work on the repository and need limits on identity, privilege, credential
 ## Updates
 
 - 2026-12-01 (the person, ticket 130): CodeRabbit's free plan does not review PRs opened by a bot, and Gemini Code Assist for an organization goes through Google Cloud. The person opens each PR with the `gh pr create` command that `pnpm work pr` prints; agents still act only as the App and never use the person's `gh`. How: [cycle](../process/cycle.md#pr-review).
+- 2026-12-01 (the person, ticket 230): the person cannot approve the PRs they open, so they merge them with a ruleset bypass that skips only the approval: `.github/rulesets/master.json` keeps the approval with a pull-request-only bypass for the repository and organization admin, and `.github/rulesets/master-checks.json` holds the required check, linear history, no deletion and no force push, with no bypass for anyone. No App bypasses either, so the agents still cannot merge to `master`; `scripts/github/rulesets.test.mjs` checks it.
 
 ## Consequences
 

@@ -27,10 +27,11 @@ feature|bugfix|hotfix/<issue>-<slug>  <- desde master
 - Autor con el email *noreply* de la cuenta del proyecto.
 - Ninguna PR llega a `master` con `@wip` ni con `.work/PROGRESS.md`, `.work/plan.md` o `.work/tasks.md`.
 - Un push nuevo descarta la aprobación (el ruleset exige aprobación posterior al último push): la persona aprueba otra vez.
+- Desde el ticket 130 la persona abre las PR, y GitHub no deja aprobar la propia: las mergea con «Bypass requirements», que solo salta la aprobación del ruleset `master`. El ruleset `master-checks` (CI verde, historial lineal, sin borrado ni force push) no tiene excepción para nadie, y ninguna App la tiene en ninguno (la persona, 2026-12-01, ticket 230).
 
 ## Merge
 
-- `master` protegida: PR obligatoria, CI verde, rama al día, aprobación humana.
+- `master` protegida: PR obligatoria, CI verde, rama al día, aprobación humana o, en una PR de la persona, su excepción.
 - **Squash merge**: un ticket, un commit, un revert.
 - Features grandes o arriesgadas van tras un feature flag: desplegar no es activar.
 
