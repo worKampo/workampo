@@ -73,11 +73,14 @@ The worKampo logo marks the platform, never a customer company: inside a company
 | File in [brand/](brand/) | Where |
 |---|---|
 | `logo-color.svg` | Platform header and sidebar, next to the name "worKampo" in IBM Plex Sans: landing, sign in, company picker, create company, system pages, backoffice. Transparent, with the K cut out, so it works on light and dark |
-| `logo-color-16.png`, `logo-color-32.png` | Favicon |
-| `logo-icon-light-180.png`, `-192.png`, `-512.png` | App icon (iOS, Android, PWA) and GitHub avatars |
+| `logo-minimal-adaptive.svg` | Favicon: the minimal mark in one colour on transparent, ink in light mode and white in dark, after the browser's theme (the tab bar is the browser's). The full logo loses its detail at 16 px |
+| `logo-minimal-icon.svg` | App icon (iOS, Android, PWA): the minimal mark on sky, with the white K, the green line and the orange dot. Opaque, because home screens fill or mask transparency |
+| `logo-icon-light-180.png`, `-192.png`, `-512.png` | GitHub avatars |
 | `logo-mono-black.svg`, `logo-mono-white.svg` | The "Made with worKampo" mark in the footer of a company's public page, light and dark. Their shape, inlined in ink, is the logo mark of the app loader ([components](components.md#logo-mark-in-ink)) |
 
 The full kit, with every size and variant, lives outside the repo; add a file here only when a screen needs it.
+
+The web serves the favicon and app icons from `apps/web/public/`, linked from `index.html` and `manifest.webmanifest`: `favicon.svg` is a copy of `logo-minimal-adaptive.svg`, `favicon-16.png` and `favicon-32.png` its ink version (a PNG has one colour), and `apple-touch-icon.png` (180), `icon-192.png` and `icon-512.png` are `logo-minimal-icon.svg` rendered at those sizes. A change to either SVG here is copied and rendered there too.
 
 ## Files
 
