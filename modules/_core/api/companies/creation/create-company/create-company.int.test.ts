@@ -1,7 +1,7 @@
 import { env, exports } from 'cloudflare:workers'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createApp } from '../../../_shared/http/create-app'
 import { me, newEmail, newIp, sessionToken, signIn } from '../../../_shared/testing/api-requests'
-import { app } from '../../../index'
 
 const ORIGIN = 'https://app.test'
 const valid = { name: 'Northwind Logistics', defaultLanguage: 'es', userName: 'Ana' }
@@ -54,7 +54,7 @@ function post(
   }
 
   return bindings
-    ? app.request(`${ORIGIN}/api/companies`, init, bindings)
+    ? createApp().request(`${ORIGIN}/api/companies`, init, bindings)
     : exports.default.fetch(`${ORIGIN}/api/companies`, init)
 }
 

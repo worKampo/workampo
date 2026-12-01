@@ -174,7 +174,7 @@ Use one name end to end: living-spec rule (`@id:companies-15-1`) â†’ use case â†
 
 ## Errors
 
-- One error class per domain, with its code: `AccessError(code)` in `apps/api/src/access/errors.ts`, which also holds each code's HTTP status (the person, 2026-11-22).
+- One error class per domain, with its code: `AccessError(code)` in `modules/_core/api/access/errors.ts`, which also holds each code's HTTP status (the person, 2026-11-22).
 - Adapters throw neutral errors of their capability (`InvalidCodeError`, never an `access.*` code); the use case translates them into the domain's error (the person, 2026-11-22).
 - The union of every domain's codes is `modules/_core/domain/errors.ts`; the API, app-core and the texts' test read it (the person, 2026-11-22).
 - The web and the mobile app call the API only through the hooks of `modules/_core/client`, never `fetch` or the `hc` client in a screen. Every failure reaches them as an `ApiError` with a domain code (`_shared/api-error.ts`); a screen only turns it into its text with `errorKeyOf`, from the public entry `@workampo/app-core/errors` (the person, 2026-11-23).

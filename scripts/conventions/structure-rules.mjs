@@ -55,7 +55,7 @@ export function folderSizeErrors(files) {
 }
 
 const APP_CORE = 'modules/_core/client/'
-const API_SRC = 'apps/api/src/'
+const API_SRC = 'modules/_core/api/'
 
 // A use-case hook calls one API route, so its folder mirrors the route's folder in apps/api.
 export function hookMirrorErrors(files) {

@@ -1,42 +1,13 @@
-import { Hono } from 'hono'
-import { csrf } from 'hono/csrf'
-import { versionHeaders } from './_shared/client-version/app-version-header'
-import { clientVersionLog } from './_shared/client-version/client-version-log'
-import { deployedSha, versionId } from './_shared/client-version/cloudflare-version'
-import { parsedEnv } from './_shared/env'
-import { errorTracking } from './_shared/error-tracking/sentry-error-tracking'
 import {
-  apiBodyLimit,
-  apiNotFound,
-  apiOnError,
-  apiResponseHeaders,
-} from './_shared/http/api-behaviour'
-import type { AppEnv } from './_shared/http/app-env'
-import { mountProviderPages } from './_shared/identity/provider-registry'
-import { deleteExpiredCounters } from './_shared/rate-limit/delete-expired-counters'
-import { accessRouter } from './access/access.router'
-import { companiesRouter } from './companies/companies.router'
+  deployedSha,
+  versionId,
+} from '@workampo/core/api/_shared/client-version/cloudflare-version'
+import { parsedEnv } from '@workampo/core/api/_shared/env'
+import type { AppEnv } from '@workampo/core/api/_shared/http/app-env'
+import { createApp } from '@workampo/core/api/_shared/http/create-app'
+import { deleteExpiredCounters } from '@workampo/core/api/_shared/rate-limit/delete-expired-counters'
 
-export const app = new Hono<AppEnv>()
-
-app.use(errorTracking(app))
-app.use(clientVersionLog)
-app.use(versionHeaders)
-// A foreign page can only send a simple POST without a preflight: csrf() checks its Origin on form
-// content types. DELETE, PUT and JSON bodies need a preflight our API never grants.
-// First, so the answers of csrf() and parsedEnv carry the headers too.
-app.use('/api/*', apiResponseHeaders)
-app.on('POST', '/api/*', csrf())
-app.use('/api/*', parsedEnv)
-app.use('/api/*', apiBodyLimit)
-app.notFound(apiNotFound)
-app.onError(apiOnError)
-mountProviderPages(app)
-
-const api = app.route('/api', accessRouter).route('/api', companiesRouter)
-
-// The typed contract of hc (ADR-0019); clients import it as a type only.
-export type AppType = typeof api
+export const app = createApp()
 
 // Deploy metadata comes from the raw bindings, so /health answers even when the configuration fails to parse.
 app.get('/health', (c) =>

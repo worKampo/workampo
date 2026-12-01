@@ -70,19 +70,21 @@ module.exports = {
       // Tests and their helpers may use the fake's fixed fixtures.
       from: {
         pathNot: [
-          '^apps/api/src/_shared/identity/',
-          '^apps/api/src/_shared/testing/',
+          '^modules/_core/api/_shared/identity/',
+          '^modules/_core/api/_shared/testing/',
           '\\.test\\.tsx?$',
         ],
       },
-      to: { path: '^apps/api/src/_shared/identity/(workos|fake)-' },
+      to: { path: '^modules/_core/api/_shared/identity/(workos|fake)-' },
     },
     {
       name: 'error-tracking-seam',
       comment:
         'Only the sentry-* files of _shared/error-tracking/ import a Sentry package (ADR-0053).',
       severity: 'error',
-      from: { pathNot: '^apps/[^/]+/src/_shared/error-tracking/sentry-[^/]+\\.ts$' },
+      from: {
+        pathNot: '^(apps/[^/]+/src|modules/[^/]+/api)/_shared/error-tracking/sentry-[^/]+\\.ts$',
+      },
       to: { path: '(^|node_modules/)@sentry/' },
     },
     {
@@ -153,7 +155,7 @@ module.exports = {
       // D1 is SQLite: its schema, its Drizzle dialect and its client (ADR-0077).
       to: {
         path: [
-          '^apps/[^/]+/src/_shared/db/d1-',
+          '^(apps/[^/]+/src|modules/[^/]+/api)/_shared/db/d1-',
           '(^|node_modules/)drizzle-orm/(d1|sqlite-core)(/|$)',
           '^modules/[^/]+/db/schema/[^/]+\\.d1\\.ts$',
         ],
@@ -164,13 +166,16 @@ module.exports = {
       comment: 'Only repos and _shared/db/ touch Drizzle or the database client (ADR-0053).',
       severity: 'error',
       from: {
-        path: '^apps/[^/]+/src/',
-        pathNot: ['\\.repo\\.ts$', '^apps/[^/]+/src/_shared/db/'],
+        path: '^(apps/[^/]+/src|modules/[^/]+/api)/',
+        pathNot: ['\\.repo\\.ts$', '^(apps/[^/]+/src|modules/[^/]+/api)/_shared/db/'],
       },
       // The neutral errors repos throw are what logic may know of the database (ADR-0077).
       to: {
-        path: ['(^|node_modules/)drizzle-orm(/|$)', '^apps/[^/]+/src/_shared/db/'],
-        pathNot: '^apps/[^/]+/src/_shared/db/[^/]+-error\\.ts$',
+        path: [
+          '(^|node_modules/)drizzle-orm(/|$)',
+          '^(apps/[^/]+/src|modules/[^/]+/api)/_shared/db/',
+        ],
+        pathNot: '^(apps/[^/]+/src|modules/[^/]+/api)/_shared/db/[^/]+-error\\.ts$',
       },
     },
     {

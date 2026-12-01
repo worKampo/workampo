@@ -12,9 +12,9 @@ test('writes the template and refuses to overwrite', () => {
     assert.ok(
       file.endsWith(
         join(
-          'apps',
+          'modules',
+          '_core',
           'api',
-          'src',
           'companies',
           'invitations',
           'invite-member',

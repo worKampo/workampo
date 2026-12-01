@@ -40,7 +40,7 @@ test('a folder with more than 8 code files fails; tests do not count', () => {
 
 test('an app-core hook folder needs its API use case twin; hooks at the domain root are exempt', () => {
   const app = 'modules/_core/client'
-  const api = 'apps/api/src'
+  const api = 'modules/_core/api'
 
   assert.equal(
     rules.hookMirrorErrors([`${app}/companies/creation/new-company/new-company.hook.ts`]).length,
@@ -123,7 +123,7 @@ test("a provider's host is named only in its adapter", () => {
   const text = "fetch('https://api.workos.com/user_management')"
 
   assert.deepEqual(
-    providerHostErrors({ path: 'apps/api/src/_shared/identity/workos-provider.ts', text }),
+    providerHostErrors({ path: 'modules/_core/api/_shared/identity/workos-provider.ts', text }),
     [],
   )
   assert.equal(providerHostErrors({ path: 'apps/api/src/access/x.logic.ts', text }).length, 1)

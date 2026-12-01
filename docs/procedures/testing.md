@@ -4,7 +4,7 @@ Strategy and layers: [ADR-0029](../adr/0029-testing-strategy.md). Test designer:
 
 ## `pnpm test:new <domain>/<feature>/<use-case>`
 
-Creates `apps/api/src/<domain>/<feature>/<use-case>/<use-case>.int.test.ts` (every part in kebab-case), beside the use case it tests with one `it.fails` test against `/health`. It never overwrites a file. Then:
+Creates `modules/_core/api/<domain>/<feature>/<use-case>/<use-case>.int.test.ts` (every part in kebab-case), beside the use case it tests with one `it.fails` test against `/health`. It never overwrites a file. Then:
 
 1. Replace the title with `@id:<domain>-<issue>-<n> <example text>`, the id from [living specs](living-specs.md).
 2. Replace the body with the example's steps and expectation.

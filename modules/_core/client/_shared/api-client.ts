@@ -1,4 +1,4 @@
-import type { AppType } from '@workampo/api/contract'
+import type { AppType } from '@workampo/core/api/contract'
 import { hc } from 'hono/client'
 
 // fetch is injected: the web passes the browser's, the mobile app its own, tests a fake.

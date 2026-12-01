@@ -2,11 +2,16 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     // fetch and Response from the Workers types: no DOM lib in client/, as the mobile app has none.
-    "types": ["@cloudflare/workers-types"],
-    // shortcut: the API's route type is read by path while apps/api/src still holds it; ticket 225
-    // moves it into modules/_core/api/ (task T5) and this goes.
-    "paths": { "@workampo/api/contract": ["../../apps/api/src/contract.ts"] }
+    "types": ["@cloudflare/workers-types", "@cloudflare/vitest-plugin/types"]
   },
-  "include": ["domain", "client", "i18n", "db", "../../apps/api/worker-configuration.d.ts"],
+  "include": [
+    "domain",
+    "client",
+    "i18n",
+    "db",
+    "api",
+    "vitest.config.ts",
+    "../../apps/api/worker-configuration.d.ts"
+  ],
   "exclude": ["node_modules"]
 }

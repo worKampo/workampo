@@ -3,9 +3,7 @@
   "compilerOptions": {
     "lib": ["es2024", "dom", "dom.iterable"],
     "jsx": "react-jsx",
-    "types": ["vite/client", "@cloudflare/workers-types"],
-    // shortcut: as in modules/_core/tsconfig.json, until ticket 225 task T5 moves the route type.
-    "paths": { "@workampo/api/contract": ["../api/src/contract.ts"] }
+    "types": ["vite/client", "@cloudflare/workers-types"]
   },
   "include": [
     "src",

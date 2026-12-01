@@ -1,20 +1,26 @@
 import { createExecutionContext, waitOnExecutionContext } from 'cloudflare:test'
 import { env, exports } from 'cloudflare:workers'
+import { clientVersionLog } from '@workampo/core/api/_shared/client-version/client-version-log'
+import { parsedEnv, parseEnv } from '@workampo/core/api/_shared/env'
+import { errorTracking } from '@workampo/core/api/_shared/error-tracking/sentry-error-tracking'
+import { apiOnError, apiResponseHeaders } from '@workampo/core/api/_shared/http/api-behaviour'
+import type { AppEnv } from '@workampo/core/api/_shared/http/app-env'
+import {
+  me,
+  newEmail,
+  newIp,
+  sessionToken,
+  signIn,
+} from '@workampo/core/api/_shared/testing/api-requests'
+import { AccessError } from '@workampo/core/api/access/errors'
+import { requireSession } from '@workampo/core/api/access/require-session.middleware'
+import { CompaniesError } from '@workampo/core/api/companies/errors'
+import { requireMember } from '@workampo/core/api/companies/require-member.middleware'
 import { ERROR_REFERENCE } from '@workampo/core/domain/_shared/api-errors'
 import { ACCESS_ERROR_CODES } from '@workampo/core/domain/access/errors'
 import { ERROR_CODES } from '@workampo/core/domain/errors'
 import { Hono } from 'hono'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
-import { clientVersionLog } from './_shared/client-version/client-version-log'
-import { parsedEnv, parseEnv } from './_shared/env'
-import { errorTracking } from './_shared/error-tracking/sentry-error-tracking'
-import { apiOnError, apiResponseHeaders } from './_shared/http/api-behaviour'
-import type { AppEnv } from './_shared/http/app-env'
-import { me, newEmail, newIp, sessionToken, signIn } from './_shared/testing/api-requests'
-import { AccessError } from './access/errors'
-import { requireSession } from './access/require-session.middleware'
-import { CompaniesError } from './companies/errors'
-import { requireMember } from './companies/require-member.middleware'
 import { app } from './index'
 
 afterEach(() => {

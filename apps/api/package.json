@@ -2,9 +2,6 @@
   "name": "@workampo/api",
   "private": true,
   "type": "module",
-  "exports": {
-    "./contract": "./src/contract.ts"
-  },
   "scripts": {
     "dev": "wrangler dev",
     "build": "wrangler deploy --dry-run --env prod --outdir dist && node ../../scripts/build/no-fake-provider.mjs dist",
@@ -15,13 +12,7 @@
   },
   "dependencies": {
     "@workampo/core": "workspace:*",
-    "@workampo/i18n": "workspace:*",
-    "@sentry/cloudflare": "11.12.0",
-    "@sentry/hono": "11.12.0",
-    "hono": "4.13.18",
-    "zod": "4.6.7",
-    "drizzle-orm": "0.45.4",
-    "@hono/zod-validator": "0.9.1"
+    "hono": "4.13.18"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",
