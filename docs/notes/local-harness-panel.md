@@ -22,7 +22,7 @@
 | View | What it shows | Where it comes from |
 |---|---|---|
 | By PRD | Tickets, PRs, versions in production (SHA and date), "Outcome review" if it had a hypothesis, and the learnings it left | Sub-issues, PRs, "Release verification" and "Outcome review" comments ([ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md)) |
-| By spec rule | Why the rule is the way it is: the issues that changed it, with their intent and approved examples | `@issue(#n)` and `git log` of `docs/domains/` ([ADR-0042](../adr/0042-traceability.md), [ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md)) |
+| By spec rule | Why the rule is the way it is: the issues that changed it, with their intent and approved examples | `@issue(#n)` and `git log` of `modules/_core/docs/` ([ADR-0042](../adr/0042-traceability.md), [ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md)) |
 | Timeline | Deployments, decisions (ADRs) and learnings by date | Deployment workflow, `docs/adr/`, `docs/learnings.md` |
 | How the process went | Per ticket: size, rounds, stops and time of each moment | "Work log" comments ([ADR-0040](../adr/0040-process-metrics-and-monthly-review.md)) |
 

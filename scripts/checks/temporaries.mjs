@@ -1,7 +1,8 @@
 // No `.work/` file and no `@wip(` in the living specs of what reaches master (ADR-0052).
 export const name = 'Temporaries'
 
-const isSpec = (file) => file.startsWith('docs/domains/') && file !== 'docs/domains/README.md'
+const isSpec = (file) =>
+  file.startsWith('modules/_core/docs/') && file !== 'modules/_core/docs/README.md'
 
 export function temporaryErrors(tree, wipHits) {
   return [
@@ -13,5 +14,5 @@ export function temporaryErrors(tree, wipHits) {
 }
 
 export function check(ctx) {
-  return { errors: temporaryErrors(ctx.tree(), ctx.grep('@wip[(]', ['docs/domains'])) }
+  return { errors: temporaryErrors(ctx.tree(), ctx.grep('@wip[(]', ['modules/_core/docs'])) }
 }

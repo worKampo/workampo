@@ -4,7 +4,7 @@ Rules an implementer applies. Why: [ADR-0053](../adr/0053-code-conventions.md) (
 
 ## Layout
 
-- Inside each package's and app's `src/` there are only `_shared/` and one folder per domain (same names as [`docs/domains/`](../domains/README.md); per family in `packages/ui`), so the tree reads the same however many domains there are (the person, 2026-11-23). No technical-layer folders (`controllers/`, `services/`).
+- Inside each package's and app's `src/` there are only `_shared/` and one folder per domain (same names as [`modules/_core/docs/`](../../modules/_core/docs/README.md); per family in `packages/ui`), so the tree reads the same however many domains there are (the person, 2026-11-23). No technical-layer folders (`controllers/`, `services/`).
 - The same domain and feature folders everywhere, with identical feature names in every package and app (the person, 2026-11-22). A domain holds its use cases, `errors.ts` and, in the API and app-core, its layer folder. The use case is the unit, in business language (`verify-code`, `invite-member`); the endpoint is the technical term for the HTTP route its `.route.ts` exposes (the person, 2026-11-24).
 - A folder starts with `_` only for a layer the whole domain shares: `_repo/` (the API's repos), `_api/` (app-core's `hc` calls and `query-keys.ts`), and `_shared/` across domains; without the `_`, `repo/` would read as one more feature beside `creation/`. What belongs to one use case or one page lives in its folder, labelled by its suffix (`new-company.page.tsx`, `new-company.hook.ts`, `new-company-form.tsx`); never a folder per type such as `_hook/` or `_form/`. A hook the whole domain uses sits at the domain's root (`me.hook.ts`) (the person, 2026-11-25).
 - `_shared/` holds code no single domain owns: `http/problem-json.ts`, `ids/`, the adapters and technical capabilities such as `rate-limit/`, which keep their own repo beside them (`rate-limit.d1.repo.ts`), outside the `_repo/` rule (the person, 2026-11-23, 2026-11-25); `tenancy/` reads the `shards` row and gives the company shard client. It imports no domain.
@@ -39,18 +39,21 @@ packages/ui/src/                     per component family, mirroring the heading
   forms/forms.ts                     the family's entry, @workampo/ui/forms
   forms/input.tsx                    a component, input.test.tsx beside it
 
-packages/i18n/src/                   its modules at the root (written exception)
-  load-namespace.ts                  a module
+modules/_core/i18n/                  the core's texts
+  load-namespace.ts                  loads a namespace's file, beside the files
   locales/<lang>/access.json         texts grouped by screen, plus `errors`
   locales/_context/access.json       context for translators
 
-packages/db/                         drizzle-kit's folders at the root
-  schema/global.d1.ts                one schema per engine
+modules/_core/db/schema/global.d1.ts  the core's tables, one schema per engine
+
+packages/db/                         drizzle-kit's folders at the root: each database's history
   migrations/global.d1/0007_create_members.sql
   seed/global/0001-access.sql
 
-apps/api/src/
-  index.ts, contract.ts              gather every domain
+apps/api/src/index.ts                the Worker: createApp(), /health and the cron
+
+modules/_core/api/
+  contract.ts                        the core's routes (coreApi) and AppType
   _shared/http/problem-json.ts       code no domain owns
   _shared/rate-limit/rate-limit.d1.repo.ts   a capability's own repo, beside it
   access/access.router.ts            lists the features
@@ -66,8 +69,9 @@ apps/api/src/
       start-code.logic.ts            logic
       start-code.int.test.ts         the use case's test
 
-apps/web/src/
-  main.tsx                           entry
+apps/web/src/main.tsx                entry
+
+modules/_core/web/
   route-tree.ts                      gathers the domains' routes
   _shared/components/sign-out-button.tsx   knows the app, not a domain
   access/access.route.ts             gathers its features' routes

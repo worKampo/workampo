@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Quién puede entrar y cómo: inicio de sesión, sesión, códigos de un solo uso y acceso del personal de soporte a una empresa («Enter as»: motivo, duración y auditoría). Sustituye al antiguo `auth` y a parte de `backoffice` ([ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md)).
+Quién puede entrar y cómo: inicio de sesión, sesión, códigos de un solo uso y acceso del personal de soporte a una empresa («Enter as»: motivo, duración y auditoría). Sustituye al antiguo `auth` y a parte de `backoffice` ([ADR-0052](../../../docs/adr/0052-living-specs-only-and-flow-by-size.md)).
 
 ## Rules
 
@@ -223,9 +223,9 @@ Rule: Elijo el idioma de la interfaz y la app lo recuerda
 
 ## Terms
 
-- [user](../glossary.md#user)
-- [staff](../glossary.md#staff)
-- [company](../glossary.md#company)
+- [user](../../../docs/glossary.md#user)
+- [staff](../../../docs/glossary.md#staff)
+- [company](../../../docs/glossary.md#company)
 
 ## Out of scope
 

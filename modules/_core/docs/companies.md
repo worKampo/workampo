@@ -2,7 +2,7 @@
 
 ## Purpose
 
-El ciclo de vida de la empresa y todo lo que la compone: slug, ajustes, miembros y roles, invitaciones, propiedad y borrado. Una empresa es un tenant ([ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md), [vision](../product/vision.md)).
+El ciclo de vida de la empresa y todo lo que la compone: slug, ajustes, miembros y roles, invitaciones, propiedad y borrado. Una empresa es un tenant ([ADR-0052](../../../docs/adr/0052-living-specs-only-and-flow-by-size.md), [vision](../../../docs/product/vision.md)).
 
 ## Rules
 
@@ -309,16 +309,16 @@ Rule: La app se puede usar con teclado y lector de pantalla desde que carga
 
 ## Terms
 
-- [company](../glossary.md#company)
-- [tenant](../glossary.md#tenant)
-- [slug](../glossary.md#slug)
-- [user](../glossary.md#user)
-- [membership](../glossary.md#membership)
-- [role](../glossary.md#role)
-- [staff](../glossary.md#staff)
-- [unit](../glossary.md#unit)
-- [assignment](../glossary.md#assignment)
-- [main contact](../glossary.md#main-contact)
+- [company](../../../docs/glossary.md#company)
+- [tenant](../../../docs/glossary.md#tenant)
+- [slug](../../../docs/glossary.md#slug)
+- [user](../../../docs/glossary.md#user)
+- [membership](../../../docs/glossary.md#membership)
+- [role](../../../docs/glossary.md#role)
+- [staff](../../../docs/glossary.md#staff)
+- [unit](../../../docs/glossary.md#unit)
+- [assignment](../../../docs/glossary.md#assignment)
+- [main contact](../../../docs/glossary.md#main-contact)
 
 ## Out of scope
 

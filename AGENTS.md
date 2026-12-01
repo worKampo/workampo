@@ -16,18 +16,19 @@ Rules from the machine's other projects do not apply here. Work items are GitHub
 
 worKampo: a multi-tenant SaaS base on Cloudflare (Workers, D1, KV). Profile with accounts, environments, services and where secrets live: [project.yaml](project.yaml). Vision and roadmap: [docs/product/vision.md](docs/product/vision.md).
 
-| Path                    | What                                                                                |
-| ----------------------- | ----------------------------------------------------------------------------------- |
-| `apps/api/`             | Hono API on a Worker: `/health`, access (sign-in, sessions)                         |
-| `apps/web/`             | The SPA (Vite, React, TanStack Router), served by the API Worker                    |
-| `modules/_core/client/` | What the apps share except the views: API client, hooks, form schemas               |
-| `packages/db/`          | Migrations, seeds and backfills of each database; the schema is each module's `db/` |
-| `modules/_core/domain/` | Pure core: business rules, no I/O, no frameworks                                    |
-| `packages/i18n/`        | Texts per language and domain, language resolution                                  |
-| `packages/ui/`          | Design system: tokens, styles and components by family                              |
-| `scripts/github/`       | Repo setup and the App token                                                        |
-| `scripts/project/`      | `project.yaml` validation                                                           |
-| `docs/`                 | ADRs, process, domains, agents, design                                              |
+| Path                    | What                                                                                                                                         |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/api/`             | The API Worker: mounts the modules' routes, `/health` and the cron                                                                           |
+| `apps/web/`             | The SPA (Vite, React, TanStack Router), served by the API Worker: mounts the modules                                                         |
+| `modules/_core/`        | The core module ([ADR-0079](docs/adr/0079-modules.md)): `api/`, `client/`, `domain/`, `i18n/`, `db/`, `web/` and its living specs in `docs/` |
+| `modules/_core/client/` | What the apps share except the views: API client, hooks, form schemas                                                                        |
+| `packages/db/`          | Migrations, seeds and backfills of each database; the schema is each module's `db/`                                                          |
+| `modules/_core/domain/` | Pure core: business rules, no I/O, no frameworks                                                                                             |
+| `packages/i18n/`        | The languages and language resolution; the texts are each module's `i18n/`                                                                   |
+| `packages/ui/`          | Design system: tokens, styles and components by family                                                                                       |
+| `scripts/github/`       | Repo setup and the App token                                                                                                                 |
+| `scripts/project/`      | `project.yaml` validation                                                                                                                    |
+| `docs/`                 | ADRs, process, agents, design                                                                                                                |
 
 ## 4. Commands
 
@@ -53,7 +54,7 @@ Pre-commit runs gitleaks and `pnpm check`. Never skip it, except the documented 
 - Ticket lifecycle, the person's three moments and the mandatory stops: [docs/process/cycle.md](docs/process/cycle.md). Branches and merges: [docs/process/branching.md](docs/process/branching.md).
 - The orchestrator (the main session) follows [docs/agents/orchestrator.md](docs/agents/orchestrator.md); roles and levels: [docs/agents/](docs/agents/README.md) and [docs/agents/routing.md](docs/agents/routing.md).
 - Every new issue, idea or finding gets a milestone: `MVP` or `Post-MVP`; split it when only part of it is essential. Nothing is dropped, only planned after the MVP ([vision](docs/product/vision.md#mvp)).
-- Behaviour lives in the living specs of [docs/domains/](docs/domains/README.md); terms in [`docs/glossary.md`](docs/glossary.md).
+- Behaviour lives in the living specs of [modules/_core/docs/](modules/_core/docs/README.md); terms in [`docs/glossary.md`](docs/glossary.md).
 - Code: [docs/process/code-conventions.md](docs/process/code-conventions.md). Reviews: [`docs/process/review.md`](docs/process/review.md).
 - Every decision and its why: [docs/adr/README.md](docs/adr/README.md). `D53` in older text means ADR-0053. Read the relevant ADR before changing anything; a new decision is a new ADR, only with the person's approval.
 - Traceability formats (branch names, trailers, PR body): [docs/procedures/traceability.md](docs/procedures/traceability.md). Tools: [refinement](docs/procedures/refinement.md) (Backlog to Ready), [work](docs/procedures/work.md), [planning](docs/procedures/planning.md), [living specs](docs/procedures/living-specs.md), [testing](docs/procedures/testing.md); critical zones that force `size:L`: [critical-paths](docs/procedures/critical-paths.md).

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 // The folders of pnpm-workspace.yaml.
-const WORKSPACE_DIRS = ['apps', 'packages']
+const WORKSPACE_DIRS = ['apps', 'packages', 'modules']
 const WEB_DIR = 'apps/web'
 const VERSION = /^[0-9a-f]{12}$/
 const BUILD_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/

@@ -56,8 +56,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     .split('\n')
     // ls-files -c still lists a tracked file deleted in the working tree.
     .filter((path) => path && existsSync(`${ROOT}${path}`))
-  // The domains are the living specs' files (docs/domains/<domain>.md).
-  const domains = readdirSync(new URL('../../docs/domains', import.meta.url))
+  // The domains are the living specs' files (modules/_core/docs/<domain>.md).
+  const domains = readdirSync(new URL('../../modules/_core/docs', import.meta.url))
     .filter((name) => name.endsWith('.md') && name !== 'README.md')
     .map((name) => name.replace(/\.md$/, ''))
   const errors = conventionErrors({

@@ -43,7 +43,7 @@ const VALUE_OPTIONS = {
 const PROGRESS_FILE = '.work/PROGRESS.md'
 const PLAN_FILE = '.work/plan.md'
 const TASKS_FILE = '.work/tasks.md'
-const SPECS_DIR = 'docs/domains'
+const SPECS_DIR = 'modules/_core/docs'
 const SLUG_MAX = 40
 const VERIFY_FLAGS = {
   '--fresh-data': 'freshData',

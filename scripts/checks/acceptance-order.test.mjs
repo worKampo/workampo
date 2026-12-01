@@ -9,7 +9,7 @@ const none = () => false
 
 test('passes when scenarios come first, after docs and .work/ only', () => {
   const commits = [
-    commit('d1', ['docs/domains/companies.md', '.work/tasks.md']),
+    commit('d1', ['modules/_core/docs/companies.md', '.work/tasks.md']),
     commit('a1', [SCENARIO]),
     commit('c1', ['apps/web/src/x.tsx']),
   ]

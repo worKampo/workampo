@@ -37,7 +37,7 @@ export function assignIds(text, domain) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const check = process.argv.includes('--check')
-  const dir = fileURLToPath(new URL('../../docs/domains/', import.meta.url))
+  const dir = fileURLToPath(new URL('../../modules/_core/docs/', import.meta.url))
   const files = readdirSync(dir, { recursive: true }).filter(
     (f) => f.endsWith('.md') && f !== 'README.md',
   )
@@ -47,7 +47,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const result = assignIds(readFileSync(path, 'utf8'), basename(file, '.md'))
     if (!result.missing.length) continue
     problems.push(
-      ...result.missing.map((line) => `docs/domains/${file}:${line}: example without @id`),
+      ...result.missing.map((line) => `modules/_core/docs/${file}:${line}: example without @id`),
     )
     if (!check) writeFileSync(path, result.text)
   }

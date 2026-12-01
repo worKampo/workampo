@@ -13,8 +13,8 @@ const ctxWith = (tree, grep) =>
 
 test('passes without .work/ and with @wip only in the README', () => {
   const ctx = ctxWith(
-    ['docs/domains/companies.md', 'scripts/work/work.mjs'],
-    'head:docs/domains/README.md:44:| `@wip(#n)` | On the `Rule:` |\n',
+    ['modules/_core/docs/companies.md', 'scripts/work/work.mjs'],
+    'head:modules/_core/docs/README.md:44:| `@wip(#n)` | On the `Rule:` |\n',
   )
   assert.deepEqual(check(ctx).errors, [])
 })
@@ -22,11 +22,11 @@ test('passes without .work/ and with @wip only in the README', () => {
 test('fails on a kept .work/ file and an @wip rule', () => {
   const ctx = ctxWith(
     ['.work/plan.md', 'apps/api/src/index.ts'],
-    'head:docs/domains/companies.md:7:  @wip(#9)\n',
+    'head:modules/_core/docs/companies.md:7:  @wip(#9)\n',
   )
   assert.deepEqual(check(ctx).errors, [
     '.work/plan.md must be deleted',
-    'docs/domains/companies.md:7: @wip must become @issue',
+    'modules/_core/docs/companies.md:7: @wip must become @issue',
   ])
 })
 
