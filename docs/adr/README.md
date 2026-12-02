@@ -3,6 +3,8 @@
 Every architectural and process decision of worKampo, one file per decision ([MADR](https://adr.github.io/madr/) format, in English).
 
 - **Numbering**: `ADR-NNNN` keeps the number of the former decision `DNN`. Older text, labels and comments that cite `D53` mean [ADR-0053](0053-code-conventions.md).
+- **Header**: frontmatter `status`, `date`, `related: [N, …]` and, when the decision is about one module, `module: <id>`; without `module:` it is about the platform or the core. Every module shares this one list and its numbering, so cross-references keep working (the person, 2026-12-02).
+- **Index by module**: ADRs without `module:` stay in the topic sections below; a module's ADRs go in a `## Module <id>` section after them, created with its first ADR (the person, 2026-12-02).
 - **Gaps**: 0046, 0055 and 0061 were deferred proposals and live as [notes](#notes).
 - **Changing a decision**: a new ADR that supersedes the old one (`status: superseded by ADR-NNNN`). Accepted ADRs are not rewritten. When the new ADR replaces only some points, the old one stays `accepted`, its index row says "partly replaced by ADR-NNNN" and a dated Update in it names the points (decided by the person on 2026-11-24).
 - **Small adjustments** (a file moves, a pending check is resolved, a detail is decided within the decision): a dated note in an `## Updates` section of the ADR, approved by the person. If the adjustment reverses or replaces what the ADR decided, it is a new ADR instead (decided by the person on 2026-11-18).

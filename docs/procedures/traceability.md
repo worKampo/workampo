@@ -22,7 +22,7 @@ Exact formats so every piece can be navigated in both directions. Why: [ADR-0042
 | Commit on `master` (squash) | PR title + the PR number GitHub adds, e.g. `feat(members): invite members by email (#40)`; body with the trailers |
 | Living spec | One tag per `Rule:`: `@wip(#n)` on the branch, `@issue(#n)` on `master` (last issue that changed it) ([ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md)) |
 | Example ↔ test | `@id:<domain>-<issue>-<n>` (e.g. `@id:companies-15-1`), assigned by `pnpm specs:ids`, cited by its test |
-| ADR | Frontmatter `related: [12, 15]` |
+| ADR | Frontmatter `related: [12, 15]`, and `module: <id>` when it is about one module ([ADR index](../adr/README.md)) |
 | Help and changelog | Frontmatter not visible to the user: `ticket: 15` |
 | Migration | Header `-- ticket: #15` |
 | Feature flag | Registry entry with `ticket: 15` |
