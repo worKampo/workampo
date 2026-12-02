@@ -7,7 +7,12 @@ import {
   routerErrors,
 } from './api-rules.mjs'
 import { conventionErrors } from './conventions.mjs'
-import { exportPatternErrors, reexportErrors } from './package-rules.mjs'
+import {
+  exportPatternErrors,
+  moduleExportKeyErrors,
+  reexportErrors,
+  selfImportErrors,
+} from './package-rules.mjs'
 import * as rules from './structure-rules.mjs'
 import { arbitraryValueErrors, handwrittenTextErrors, pageClassErrors } from './web-rules.mjs'
 
@@ -191,6 +196,34 @@ test('exports name each entry, and only family entries and the contract re-expor
     }).length,
     1,
   )
+})
+
+test("a module's export keys are their paths under src/, and the module never imports itself", () => {
+  const pkg = (exports) => ({
+    path: 'modules/_core/package.json',
+    text: JSON.stringify({ name: '@workampo/core', exports }),
+  })
+
+  assert.deepEqual(
+    moduleExportKeyErrors(pkg({ './app/web/route-tree': './src/app/web/route-tree.ts' })),
+    [],
+  )
+  assert.equal(
+    moduleExportKeyErrors(pkg({ './client/errors': './src/app/use-cases/_shared/error-key.ts' }))
+      .length,
+    1,
+  )
+
+  const texts = {
+    'modules/_core/package.json': pkg({}).text,
+    'modules/_core/src/app/web/a.tsx': "import { x } from '@workampo/core/domain/errors'",
+    'modules/_core/src/app/web/b.ts': "import { x } from '#domain/errors'",
+    'apps/web/src/main.tsx': "import { x } from '@workampo/core/domain/errors'",
+  }
+  const errors = selfImportErrors({ files: Object.keys(texts), read: (path) => texts[path] })
+
+  assert.equal(errors.length, 1)
+  assert.match(errors[0], /^modules\/_core\/src\/app\/web\/a\.tsx:/)
 })
 
 test('the whole run gathers every rule', () => {

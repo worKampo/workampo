@@ -133,6 +133,7 @@ module.exports = {
         pathNot: [
           '^modules/_core/src/server/use-cases/_shared/identity/',
           '^modules/_core/src/server/use-cases/_shared/testing/',
+          '^apps/api/test/',
           '\\.test\\.tsx?$',
         ],
       },
