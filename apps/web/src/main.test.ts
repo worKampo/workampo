@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import headers from '../../public/_headers?raw'
+import headers from '../public/_headers?raw'
 
 it('@id:access-96-16 every page has a strict same-origin CSP and no-sniff', () => {
   const page = headersFor('/*')

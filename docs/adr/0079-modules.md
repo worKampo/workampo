@@ -76,6 +76,7 @@ related: [1, 5, 6, 9, 10, 33, 53, 54, 65, 72, 76, 78]
 ## Updates
 
 - 2026-12-02 (the person, ticket 235): a module's code lives in `src/`, grouped by where it runs: `domain/` and `i18n/` serve every layer; `server/use-cases/` (was `api/`) and `server/db/` (was `db/`) run only in the Worker; `app/use-cases/` (was `client/`) and `app/web/` (was `web/`) run only in the clients, and `bo/` or `mobile/` join `app/` when they arrive. Point 2's layer list reads with these paths. `use-cases/` on both sides gives the two halves of a use case one path. Inside a module the layers import each other through its private `#` aliases in `package.json` (`#domain`, `#i18n`, `#server`, `#app`); its `exports` are its public surface toward the apps and the other modules (point 4.2), each key the file's path under `src/`. Migrations and seeds stay as decided.
+- 2026-12-02 (the person, ticket 236): one ADR list for every module, no folder per module. An ADR about a module says so with `module: <id>` in its frontmatter, and the index groups those under `## Module <id>` ([ADR index](README.md)).
 
 ## Consequences
 

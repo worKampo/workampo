@@ -1,8 +1,10 @@
+import type { z } from 'zod'
+import type { makeCreateCompanySchema } from '#domain/companies/creation/create-company'
 import type { ApiClient } from '../../_shared/api-client'
 import { send } from '../../_shared/api-error'
 
 type SlugRoute = ApiClient['api']['t'][':slug']
-type CreateCompanyInput = { name: string; slug: string; defaultLanguage: string; userName?: string }
+type CreateCompanyInput = z.input<ReturnType<typeof makeCreateCompanySchema>>
 
 // biome-ignore lint/complexity/useMaxParams: the key is a header, kept apart from the body it guards.
 export async function createCompany(
