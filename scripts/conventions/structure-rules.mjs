@@ -21,7 +21,7 @@ export function srcLayoutErrors({ files, domains }) {
   return files
     .map((path) =>
       path.match(
-        /^((?:apps|packages)\/[^/]+\/src|modules\/[^/]+\/(?:api|client|domain|web))\/([^/]+)(\/)?/,
+        /^((?:apps|packages)\/[^/]+\/src|modules\/[^/]+\/src\/(?:server\/use-cases|app\/use-cases|domain|app\/web))\/([^/]+)(\/)?/,
       ),
     )
     .filter((m) => m && !OWN_LAYOUT.some((own) => m[1] === `${own}/src`))
@@ -54,10 +54,10 @@ export function folderSizeErrors(files) {
     )
 }
 
-const APP_CORE = 'modules/_core/client/'
-const API_SRC = 'modules/_core/api/'
+const APP_CORE = 'modules/_core/src/app/use-cases/'
+const API_SRC = 'modules/_core/src/server/use-cases/'
 
-// A use-case hook calls one API route, so its folder mirrors the route's folder in apps/api.
+// A use-case hook calls one API route, so its folder mirrors the route's folder in server/use-cases.
 export function hookMirrorErrors(files) {
   const hookDirs = new Set(
     files
@@ -77,7 +77,7 @@ export function hookMirrorErrors(files) {
       )
       .map(
         (dir) =>
-          `${APP_CORE}${dir}/: a use-case hook folder needs ${API_SRC}${dir}/; a page hook belongs in apps/web`,
+          `${APP_CORE}${dir}/: a use-case hook folder needs ${API_SRC}${dir}/; a page hook belongs in app/web`,
       )
   )
 }
@@ -90,7 +90,7 @@ const LAYER_FOLDERS = [
 export function layerFolderErrors(files) {
   return files
     .filter((path) =>
-      /^(?:(?:apps|packages)\/[^/]+\/src|modules\/[^/]+\/(?:api|client|domain|web))\/(?!_shared\/)[^/]+\//.test(
+      /^(?:(?:apps|packages)\/[^/]+\/src|modules\/[^/]+\/src\/(?:server\/use-cases|app\/use-cases|domain|app\/web))\/(?!_shared\/)[^/]+\//.test(
         path,
       ),
     )

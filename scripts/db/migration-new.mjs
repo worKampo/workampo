@@ -1,4 +1,4 @@
-// Schema SQL comes from modules/_core/db/schema/<kind>.d1.ts, never by hand (ADR-0044, ADR-0077).
+// Schema SQL comes from modules/_core/src/server/db/schema/<kind>.d1.ts, never by hand (ADR-0044, ADR-0077).
 //   node scripts/db/migration-new.mjs --global|--shard [--data] <verb_object>
 import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'

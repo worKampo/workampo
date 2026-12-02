@@ -1,15 +1,14 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    // fetch and Response from the Workers types: no DOM lib in client/, as the mobile app has none.
+    // fetch and Response from the Workers types: no DOM lib in app/use-cases/, as the mobile app has none.
     "types": ["@cloudflare/workers-types", "@cloudflare/vitest-plugin/types"]
   },
   "include": [
-    "domain",
-    "client",
-    "i18n",
-    "db",
-    "api",
+    "src/domain",
+    "src/i18n",
+    "src/server",
+    "src/app/use-cases",
     "vitest.config.ts",
     "../../apps/api/worker-configuration.d.ts"
   ],

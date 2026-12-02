@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-// The same text as FAKE_PROVIDER_MARK in modules/_core/api/_shared/identity/fake-identities.ts.
+// The same text as FAKE_PROVIDER_MARK in modules/_core/src/server/use-cases/_shared/identity/fake-identities.ts.
 export const FAKE_PROVIDER_MARK = 'workampo-fake-identity-provider'
 
 export function assertNoFakeProvider(dir) {

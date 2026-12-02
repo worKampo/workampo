@@ -15,7 +15,7 @@ export function exportPatternErrors({ path, text }) {
 
 export function reexportErrors({ path, text }) {
   if (
-    !/^(?:(?:apps|packages)\/[^/]+\/src|modules\/[^/]+\/(?:api|client|domain|web))\/.+\.tsx?$/.test(
+    !/^(?:(?:apps|packages)\/[^/]+\/src|modules\/[^/]+\/src\/(?:server\/use-cases|app\/use-cases|domain|app\/web))\/.+\.tsx?$/.test(
       path,
     ) ||
     REEXPORTERS.some((r) => r.test(path))

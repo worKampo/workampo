@@ -11,14 +11,15 @@ import { gzipSync } from 'node:zlib'
 export const BUDGETS = [
   {
     name: '/login',
-    screen: '../../modules/_core/web/access/sign-in/login/login.page.tsx',
+    screen: '../../modules/_core/src/app/web/access/sign-in/login/login.page.tsx',
     namespaces: ['common', 'access'],
     maxBytes: 172_700,
   },
   {
     name: 'signed-in shell',
     // Where / lands a person with several companies; / itself has no page.
-    screen: '../../modules/_core/web/companies/selection/company-picker/company-picker.page.tsx',
+    screen:
+      '../../modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     namespaces: ['common', 'access', 'companies'],
     maxBytes: 136_800,
   },
@@ -107,7 +108,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
   const readText = (file) => readFileSync(join(dir, file), 'utf8')
   const texts = translationTexts(
-    fileURLToPath(new URL('../../modules/_core/i18n/locales', import.meta.url)),
+    fileURLToPath(new URL('../../modules/_core/src/i18n/locales', import.meta.url)),
   )
   const errors = budgetErrors({ manifest, gzipSize, readText, texts })
   for (const error of errors) console.error(error)
