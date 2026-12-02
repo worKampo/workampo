@@ -73,6 +73,10 @@ related: [1, 5, 6, 9, 10, 33, 53, 54, 65, 72, 76, 78]
 2. **With the first module**: the registry of modules and features per company, `requireModule` after `requireMember` (404 when the module is off), the single check of 1.4, the `module:` labels, the per-module table registry and the private repository, before any code of a module enters the public one.
 3. **With growth or real traffic**: Workers Paid, a database per module, and a Worker per module if the bundle asks for it.
 
+## Updates
+
+- 2026-12-02 (the person, ticket 235): a module's code lives in `src/`, grouped by where it runs: `domain/` and `i18n/` serve every layer; `server/use-cases/` (was `api/`) and `server/db/` (was `db/`) run only in the Worker; `app/use-cases/` (was `client/`) and `app/web/` (was `web/`) run only in the clients, and `bo/` or `mobile/` join `app/` when they arrive. Point 2's layer list reads with these paths. `use-cases/` on both sides gives the two halves of a use case one path. Inside a module the layers import each other through its private `#` aliases in `package.json` (`#domain`, `#i18n`, `#server`, `#app`); its `exports` are its public surface toward the apps and the other modules (point 4.2), each key the file's path under `src/`. Migrations and seeds stay as decided.
+
 ## Consequences
 
 - One move ticket now instead of a larger migration later; every ticket after it writes its code in its module.
