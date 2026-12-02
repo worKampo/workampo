@@ -3,7 +3,7 @@ import { createElement, type ReactNode } from 'react'
 import { ApiClientProvider } from '../api-client-context'
 import { fakeApi, type Sent } from './fake-api'
 
-// What renderHook needs to run an app-core hook: a fresh query cache and the fake API.
+// What renderHook needs to run a hook of any app layer: a fresh query cache and the fake API.
 export function hookWrapper(answer: (sent: Sent) => Response) {
   const { client, sent } = fakeApi(answer)
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })

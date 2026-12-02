@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { hookWrapper, problem, type Sent } from '../../../_shared/testing/hook-wrapper'
+import { problem, type Sent } from '#app/use-cases/_shared/testing/fake-api'
+import { hookWrapper } from '#app/use-cases/_shared/testing/hook-wrapper'
 import { useNewCompanyPage } from './new-company.hook'
 
 type Field = 'name' | 'slug' | 'defaultLanguage' | 'userName'
