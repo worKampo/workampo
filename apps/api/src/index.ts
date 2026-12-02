@@ -1,11 +1,11 @@
 import {
   deployedSha,
   versionId,
-} from '@workampo/core/api/_shared/client-version/cloudflare-version'
-import { parsedEnv } from '@workampo/core/api/_shared/env'
-import type { AppEnv } from '@workampo/core/api/_shared/http/app-env'
-import { createApp } from '@workampo/core/api/_shared/http/create-app'
-import { deleteExpiredCounters } from '@workampo/core/api/_shared/rate-limit/delete-expired-counters'
+} from '@workampo/core/server/use-cases/_shared/client-version/cloudflare-version'
+import { parsedEnv } from '@workampo/core/server/use-cases/_shared/env'
+import type { AppEnv } from '@workampo/core/server/use-cases/_shared/http/app-env'
+import { createApp } from '@workampo/core/server/use-cases/_shared/http/create-app'
+import { deleteExpiredCounters } from '@workampo/core/server/use-cases/_shared/rate-limit/delete-expired-counters'
 
 export const app = createApp()
 

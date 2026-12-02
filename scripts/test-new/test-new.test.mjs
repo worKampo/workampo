@@ -14,7 +14,9 @@ test('writes the template and refuses to overwrite', () => {
         join(
           'modules',
           '_core',
-          'api',
+          'src',
+          'server',
+          'use-cases',
           'companies',
           'invitations',
           'invite-member',

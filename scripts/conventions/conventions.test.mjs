@@ -7,7 +7,12 @@ import {
   routerErrors,
 } from './api-rules.mjs'
 import { conventionErrors } from './conventions.mjs'
-import { exportPatternErrors, reexportErrors } from './package-rules.mjs'
+import {
+  exportPatternErrors,
+  moduleExportKeyErrors,
+  reexportErrors,
+  selfImportErrors,
+} from './package-rules.mjs'
 import * as rules from './structure-rules.mjs'
 import { arbitraryValueErrors, handwrittenTextErrors, pageClassErrors } from './web-rules.mjs'
 
@@ -39,8 +44,8 @@ test('a folder with more than 8 code files fails; tests do not count', () => {
 })
 
 test('an app-core hook folder needs its API use case twin; hooks at the domain root are exempt', () => {
-  const app = 'modules/_core/client'
-  const api = 'modules/_core/api'
+  const app = 'modules/_core/src/app/use-cases'
+  const api = 'modules/_core/src/server/use-cases'
 
   assert.equal(
     rules.hookMirrorErrors([`${app}/companies/creation/new-company/new-company.hook.ts`]).length,
@@ -70,15 +75,18 @@ test('an app-core hook folder needs its API use case twin; hooks at the domain r
 test('repos live only in _repo/ and API clients only in _api/; _shared/ is out', () => {
   assert.equal(rules.layerFolderErrors(['apps/api/src/access/data/member.d1.repo.ts']).length, 1)
   assert.deepEqual(rules.layerFolderErrors(['apps/api/src/access/_repo/member.d1.repo.ts']), [])
-  assert.equal(rules.layerFolderErrors(['modules/_core/client/access/data/me.api.ts']).length, 1)
   assert.equal(
-    rules.layerFolderErrors(['modules/_core/client/access/data/me.api.test.ts']).length,
+    rules.layerFolderErrors(['modules/_core/src/app/use-cases/access/data/me.api.ts']).length,
+    1,
+  )
+  assert.equal(
+    rules.layerFolderErrors(['modules/_core/src/app/use-cases/access/data/me.api.test.ts']).length,
     1,
   )
   assert.deepEqual(
     rules.layerFolderErrors([
-      'modules/_core/client/access/_api/me.api.ts',
-      'modules/_core/client/access/_api/me.api.test.ts',
+      'modules/_core/src/app/use-cases/access/_api/me.api.ts',
+      'modules/_core/src/app/use-cases/access/_api/me.api.test.ts',
     ]),
     [],
   )
@@ -107,8 +115,8 @@ test('c.env variables are read only in env.ts and the deploy metadata; passing c
 
 // Ticket 225: after the move these rules matched no file and stayed green; a module's layers count.
 test('the API and view rules reach the layers of a module', () => {
-  const route = 'modules/_core/api/access/session/me/me.route.ts'
-  const page = 'modules/_core/web/access/sign-in/login/login.page.tsx'
+  const route = 'modules/_core/src/server/use-cases/access/session/me/me.route.ts'
+  const page = 'modules/_core/src/app/web/access/sign-in/login/login.page.tsx'
 
   assert.equal(
     rawEnvErrors({ path: route, text: 'if (c.env.RATE_LIMIT_WINDOW_SECONDS)' }).length,
@@ -137,7 +145,10 @@ test("a provider's host is named only in its adapter", () => {
   const text = "fetch('https://api.workos.com/user_management')"
 
   assert.deepEqual(
-    providerHostErrors({ path: 'modules/_core/api/_shared/identity/workos-provider.ts', text }),
+    providerHostErrors({
+      path: 'modules/_core/src/server/use-cases/_shared/identity/workos-provider.ts',
+      text,
+    }),
     [],
   )
   assert.equal(providerHostErrors({ path: 'apps/api/src/access/x.logic.ts', text }).length, 1)
@@ -172,14 +183,54 @@ test('exports name each entry, and only family entries and the contract re-expor
     [],
   )
   assert.equal(
-    reexportErrors({ path: 'modules/_core/client/access/x.ts', text: "export { y } from './y'" })
-      .length,
+    reexportErrors({
+      path: 'modules/_core/src/app/use-cases/access/x.ts',
+      text: "export { y } from './y'",
+    }).length,
     1,
   )
   assert.equal(
-    reexportErrors({ path: 'modules/_core/client/access/x.ts', text: "export * as y from './y'" })
+    reexportErrors({
+      path: 'modules/_core/src/app/use-cases/access/x.ts',
+      text: "export * as y from './y'",
+    }).length,
+    1,
+  )
+})
+
+test("a module's export keys are their paths under src/, and the module never imports itself", () => {
+  const pkg = (exports) => ({
+    path: 'modules/_core/package.json',
+    text: JSON.stringify({ name: '@workampo/core', exports }),
+  })
+
+  assert.deepEqual(
+    moduleExportKeyErrors(pkg({ './app/web/route-tree': './src/app/web/route-tree.ts' })),
+    [],
+  )
+  assert.equal(
+    moduleExportKeyErrors(pkg({ './client/errors': './src/app/use-cases/_shared/error-key.ts' }))
       .length,
     1,
+  )
+
+  const texts = {
+    'modules/_core/package.json': pkg({}).text,
+    'modules/_core/src/app/web/a.tsx': "import { x } from '@workampo/core/domain/errors'",
+    'modules/_core/src/app/web/b.ts': "import { x } from '#domain/errors'",
+    'modules/_core/src/app/web/c.ts': "const m = await import('@workampo/core/app/web/route-tree')",
+    'modules/_core/src/app/web/d.test.ts': "vi.mock('@workampo/core/domain/errors')",
+    'apps/web/src/main.tsx': "import { x } from '@workampo/core/domain/errors'",
+  }
+  const errors = selfImportErrors({ files: Object.keys(texts), read: (path) => texts[path] })
+
+  assert.deepEqual(
+    errors.map((error) => error.split(':')[0]),
+    [
+      'modules/_core/src/app/web/a.tsx',
+      'modules/_core/src/app/web/c.ts',
+      'modules/_core/src/app/web/d.test.ts',
+    ],
   )
 })
 

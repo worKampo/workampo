@@ -9,7 +9,12 @@ import {
   rawEnvErrors,
   routerErrors,
 } from './api-rules.mjs'
-import { exportPatternErrors, reexportErrors } from './package-rules.mjs'
+import {
+  exportPatternErrors,
+  moduleExportKeyErrors,
+  reexportErrors,
+  selfImportErrors,
+} from './package-rules.mjs'
 import {
   folderSizeErrors,
   hookMirrorErrors,
@@ -29,6 +34,7 @@ const PER_FILE = [
   arbitraryValueErrors,
   pageClassErrors,
   exportPatternErrors,
+  moduleExportKeyErrors,
   reexportErrors,
 ]
 
@@ -40,6 +46,7 @@ export function conventionErrors({ files, read, domains }) {
     ...folderSizeErrors(files),
     ...hookMirrorErrors(files),
     ...layerFolderErrors(files),
+    ...selfImportErrors({ files, read }),
     ...scanned.flatMap((path) => {
       const text = read(path)
 

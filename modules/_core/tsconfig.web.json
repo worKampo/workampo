@@ -1,11 +1,11 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    // The web layer runs in the browser; client/, domain/ and api/ have no DOM (tsconfig.json).
+    // app/web/ runs in the browser; the other layers have no DOM (tsconfig.json).
     "lib": ["es2024", "dom", "dom.iterable"],
     "jsx": "react-jsx",
     "types": ["vite/client", "@cloudflare/workers-types"]
   },
-  "include": ["web", "i18n/i18next.d.ts", "../../apps/api/worker-configuration.d.ts"],
+  "include": ["src/app/web", "src/i18n/i18next.d.ts", "../../apps/api/worker-configuration.d.ts"],
   "exclude": ["node_modules"]
 }

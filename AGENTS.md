@@ -16,19 +16,19 @@ Rules from the machine's other projects do not apply here. Work items are GitHub
 
 worKampo: a multi-tenant SaaS base on Cloudflare (Workers, D1, KV). Profile with accounts, environments, services and where secrets live: [project.yaml](project.yaml). Vision and roadmap: [docs/product/vision.md](docs/product/vision.md).
 
-| Path                    | What                                                                                                                                         |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/api/`             | The API Worker: mounts the modules' routes, `/health` and the cron                                                                           |
-| `apps/web/`             | The SPA (Vite, React, TanStack Router), served by the API Worker: mounts the modules                                                         |
-| `modules/_core/`        | The core module ([ADR-0079](docs/adr/0079-modules.md)): `api/`, `client/`, `domain/`, `i18n/`, `db/`, `web/` and its living specs in `docs/` |
-| `modules/_core/client/` | What the apps share except the views: API client, hooks, form schemas                                                                        |
-| `packages/db/`          | Migrations, seeds and backfills of each database; the schema is each module's `db/`                                                          |
-| `modules/_core/domain/` | Pure core: business rules, no I/O, no frameworks                                                                                             |
-| `packages/i18n/`        | The languages and language resolution; the texts are each module's `i18n/`                                                                   |
-| `packages/ui/`          | Design system: tokens, styles and components by family                                                                                       |
-| `scripts/github/`       | Repo setup and the App token                                                                                                                 |
-| `scripts/project/`      | `project.yaml` validation                                                                                                                    |
-| `docs/`                 | ADRs, process, agents, design                                                                                                                |
+| Path                               | What                                                                                                                                                                                                              |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/api/`                        | The API Worker: mounts the modules' routes, `/health` and the cron                                                                                                                                                |
+| `apps/web/`                        | The SPA (Vite, React, TanStack Router), served by the API Worker: mounts the modules                                                                                                                              |
+| `modules/_core/`                   | The core module ([ADR-0079](docs/adr/0079-modules.md)): its code in `src/` by where it runs (`domain/`, `i18n/`, `server/use-cases/`, `server/db/`, `app/use-cases/`, `app/web/`) and its living specs in `docs/` |
+| `modules/_core/src/app/use-cases/` | What the apps share except the views: API client, hooks, form schemas                                                                                                                                             |
+| `packages/db/`                     | Migrations, seeds and backfills of each database; the schema is each module's `src/server/db/`                                                                                                                    |
+| `modules/_core/src/domain/`        | Pure core: business rules, no I/O, no frameworks                                                                                                                                                                  |
+| `packages/i18n/`                   | The languages and language resolution; the texts are each module's `src/i18n/`                                                                                                                                    |
+| `packages/ui/`                     | Design system: tokens, styles and components by family                                                                                                                                                            |
+| `scripts/github/`                  | Repo setup and the App token                                                                                                                                                                                      |
+| `scripts/project/`                 | `project.yaml` validation                                                                                                                                                                                         |
+| `docs/`                            | ADRs, process, agents, design                                                                                                                                                                                     |
 
 ## 4. Commands
 

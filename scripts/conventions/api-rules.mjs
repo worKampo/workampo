@@ -1,17 +1,19 @@
 // Rules of the API that are not imports, so dependency-cruiser cannot see them (ADR-0053, ADR-0075, ADR-0077).
 
-const API = /^(apps\/api\/src|modules\/[^/]+\/api)\//
+const API = /^(apps\/api\/src|modules\/[^/]+\/src\/server\/use-cases)\//
 const isTest = (path) => /\.(test|int\.test)\.ts$|\/_shared\/testing\/|\/e2e\//.test(path)
 
 // Each provider called over HTTP names its host only in its adapter.
-const PROVIDER_HOSTS = { 'api.workos.com': 'modules/_core/api/_shared/identity/workos-' }
+const PROVIDER_HOSTS = {
+  'api.workos.com': 'modules/_core/src/server/use-cases/_shared/identity/workos-',
+}
 
 // Only the deploy metadata is read from the raw bindings, so /health answers even when the
 // configuration fails to parse; every other variable comes from the parsed env.
 const RAW_ENV_READERS = [
-  'modules/_core/api/_shared/env.ts',
+  'modules/_core/src/server/use-cases/_shared/env.ts',
   'apps/api/src/index.ts',
-  'modules/_core/api/_shared/client-version/app-version-header.ts',
+  'modules/_core/src/server/use-cases/_shared/client-version/app-version-header.ts',
 ]
 
 // A router only lists: methods live in the use cases' .route.ts.
