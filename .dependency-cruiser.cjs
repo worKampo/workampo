@@ -31,6 +31,7 @@ module.exports = {
     },
     {
       name: 'app-types-only-from-the-contract',
+      comment: 'Even as types, app/ knows of server/ only the contract (ADR-0079).',
       severity: 'error',
       from: { path: '^(apps/web/src|modules/[^/]+/src/app)/' },
       to: {

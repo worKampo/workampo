@@ -218,12 +218,20 @@ test("a module's export keys are their paths under src/, and the module never im
     'modules/_core/package.json': pkg({}).text,
     'modules/_core/src/app/web/a.tsx': "import { x } from '@workampo/core/domain/errors'",
     'modules/_core/src/app/web/b.ts': "import { x } from '#domain/errors'",
+    'modules/_core/src/app/web/c.ts': "const m = await import('@workampo/core/app/web/route-tree')",
+    'modules/_core/src/app/web/d.test.ts': "vi.mock('@workampo/core/domain/errors')",
     'apps/web/src/main.tsx': "import { x } from '@workampo/core/domain/errors'",
   }
   const errors = selfImportErrors({ files: Object.keys(texts), read: (path) => texts[path] })
 
-  assert.equal(errors.length, 1)
-  assert.match(errors[0], /^modules\/_core\/src\/app\/web\/a\.tsx:/)
+  assert.deepEqual(
+    errors.map((error) => error.split(':')[0]),
+    [
+      'modules/_core/src/app/web/a.tsx',
+      'modules/_core/src/app/web/c.ts',
+      'modules/_core/src/app/web/d.test.ts',
+    ],
+  )
 })
 
 test('the whole run gathers every rule', () => {

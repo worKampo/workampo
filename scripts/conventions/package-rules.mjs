@@ -33,7 +33,8 @@ export function selfImportErrors({ files, read }) {
     .flatMap((pkgPath) => {
       const dir = pkgPath.slice(0, -'package.json'.length)
       const name = JSON.parse(read(pkgPath)).name
-      const own = new RegExp(`from ['"]${name}/`)
+      // Static, dynamic and side-effect imports, and vi.mock of one.
+      const own = new RegExp(`(from\\s+|import\\s*\\(\\s*|mock\\(\\s*|import\\s+)['"]${name}/`)
 
       return files
         .filter((path) => path.startsWith(dir) && /\.tsx?$/.test(path) && own.test(read(path)))
