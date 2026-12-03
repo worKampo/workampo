@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { compatPlan, newMigrations } from './backward-compat.mjs'
+import { compatPlan, newMigrations, runBaseTests } from './backward-compat.mjs'
 
 const GLOBAL = 'packages/db/migrations/global.d1'
 const SHARD = 'packages/db/migrations/shard.d1'
@@ -66,4 +66,52 @@ test('the exception counts only as a header, never in the body', () => {
     compatPlan([file], () => text),
     { action: 'run' },
   )
+})
+
+// Records what the runner does; `failOn` makes the first command containing it throw.
+function fakeIo(failOn) {
+  const steps = []
+  return {
+    steps,
+    io: {
+      run: (command, args) => {
+        const line = [command, ...args].join(' ')
+        steps.push(line)
+        if (failOn && line.includes(failOn)) throw new Error(`failed: ${line}`)
+      },
+      tempDir: () => 'tmp/compat',
+      remove: (path) => steps.push(`remove ${path.replaceAll('\\', '/')}`),
+      copy: (from, to) => steps.push(`copy ${from} ${to.replaceAll('\\', '/')}`),
+      migrations: 'branch-migrations',
+    },
+  }
+}
+
+test("the base's D1 suites run against the branch's migrations, then the worktree goes", () => {
+  const { io, steps } = fakeIo()
+  runBaseTests('base-sha', io)
+  assert.deepEqual(steps, [
+    'git worktree add --detach tmp/compat base-sha',
+    'remove tmp/compat/packages/db/migrations',
+    'copy branch-migrations tmp/compat/packages/db/migrations',
+    'pnpm install --frozen-lockfile --prefer-offline',
+    'pnpm --filter @workampo/core exec vitest run --project core-api',
+    'pnpm --filter @workampo/api exec vitest run',
+    'git worktree remove --force tmp/compat',
+    'remove tmp/compat',
+  ])
+})
+
+test('a failing base test fails the run and still removes the worktree', () => {
+  const { io, steps } = fakeIo('--project core-api')
+  assert.throws(() => runBaseTests('base-sha', io), /core-api/)
+  assert.ok(steps.includes('git worktree remove --force tmp/compat'))
+  assert.equal(steps.at(-1), 'remove tmp/compat')
+  assert.ok(!steps.some((line) => line.includes('@workampo/api')))
+})
+
+test('a failed worktree add reports its own error and removes only the temp dir', () => {
+  const { io, steps } = fakeIo('worktree add')
+  assert.throws(() => runBaseTests('base-sha', io), /worktree add/)
+  assert.deepEqual(steps, ['git worktree add --detach tmp/compat base-sha', 'remove tmp/compat'])
 })

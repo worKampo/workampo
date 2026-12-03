@@ -42,24 +42,37 @@ function run(command, args, options = {}) {
   return execFileSync(file, fileArgs, { cwd: ROOT, encoding: 'utf8', ...options })
 }
 
-function runBaseTests(base) {
-  const dir = mkdtempSync(join(tmpdir(), 'backward-compat-'))
+const realIo = {
+  run,
+  tempDir: () => mkdtempSync(join(tmpdir(), 'backward-compat-')),
+  remove: (path) => rmSync(path, { recursive: true, force: true }),
+  copy: (from, to) => cpSync(from, to, { recursive: true }),
+  migrations: join(ROOT, MIGRATIONS),
+}
+
+// Throws when the base's tests fail against `io.migrations`.
+export function runBaseTests(base, io = realIo) {
+  const dir = io.tempDir()
   const visible = { cwd: dir, stdio: 'inherit' }
+  let added = false
   try {
-    run('git', ['worktree', 'add', '--detach', dir, base], { stdio: 'inherit' })
-    rmSync(join(dir, MIGRATIONS), { recursive: true, force: true })
-    cpSync(join(ROOT, MIGRATIONS), join(dir, MIGRATIONS), { recursive: true })
-    run('pnpm', ['install', '--frozen-lockfile', '--prefer-offline'], visible)
+    io.run('git', ['worktree', 'add', '--detach', dir, base], { stdio: 'inherit' })
+    added = true
+    io.remove(join(dir, MIGRATIONS))
+    io.copy(io.migrations, join(dir, MIGRATIONS))
+    io.run('pnpm', ['install', '--frozen-lockfile', '--prefer-offline'], visible)
     // Only the suites that read D1, and Vitest directly: worktrees share turbo's cache, and the
     // migrations are no input of these tests, so turbo would replay the base's old result.
-    run(
+    io.run(
       'pnpm',
       ['--filter', '@workampo/core', 'exec', 'vitest', 'run', '--project', 'core-api'],
       visible,
     )
-    run('pnpm', ['--filter', '@workampo/api', 'exec', 'vitest', 'run'], visible)
+    io.run('pnpm', ['--filter', '@workampo/api', 'exec', 'vitest', 'run'], visible)
   } finally {
-    run('git', ['worktree', 'remove', '--force', dir], { stdio: 'inherit' })
+    // A failed `worktree add` leaves nothing to remove, and its error is the one to report.
+    if (added) io.run('git', ['worktree', 'remove', '--force', dir], { stdio: 'inherit' })
+    io.remove(dir)
   }
 }
 
