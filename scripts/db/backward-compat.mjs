@@ -48,9 +48,11 @@ function runBaseTests(base) {
     rmSync(join(dir, MIGRATIONS), { recursive: true, force: true })
     cpSync(join(ROOT, MIGRATIONS), join(dir, MIGRATIONS), { recursive: true })
     run('pnpm', ['install', '--frozen-lockfile', '--prefer-offline'], visible)
+    // Worktrees share turbo's cache and the migrations are no input of these tests: without
+    // --force turbo replays the base's old result.
     run(
       'pnpm',
-      ['turbo', 'run', 'test', '--filter=@workampo/core', '--filter=@workampo/api'],
+      ['turbo', 'run', 'test', '--force', '--filter=@workampo/core', '--filter=@workampo/api'],
       visible,
     )
   } finally {
