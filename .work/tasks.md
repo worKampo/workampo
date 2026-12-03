@@ -4,6 +4,6 @@
 | T2  | `db:lint-migrations` in `pnpm check`                                  | T1         | scripts/db/lint-migrations.mjs, scripts/db/lint-migrations.test.mjs, package.json                              | M    | max      | done   |
 | T3  | `check:pr`: applied migrations untouched, contract issue released     | T2         | scripts/checks/migrations.mjs, scripts/checks/migrations.test.mjs, scripts/checks/pr.mjs                       | M    | max      | done   |
 | T4  | Backward-compatibility test in `check:ci`                             | T3         | scripts/db/backward-compat.mjs, scripts/db/backward-compat.test.mjs, package.json                              | M    | max      | done   |
-| T5  | Docs: ADR-0033 Update, `db-migrations.md` procedure, traceability     | T4         | docs/adr/0033-expand-contract-migrations.md, docs/procedures/db-migrations.md, docs/procedures/traceability.md | S    | standard | todo   |
+| T5  | Docs: ADR-0033 Update, `db-migrations.md` procedure, traceability     | T4         | docs/adr/0033-expand-contract-migrations.md, docs/procedures/db-migrations.md, docs/procedures/traceability.md | S    | standard | done   |
 
 Waves: 1 → T1 · 2 → T2 · 3 → T3 · 4 → T4 · 5 → T5

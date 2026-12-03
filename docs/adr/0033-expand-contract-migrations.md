@@ -34,6 +34,7 @@ date: 2026-11-10
 ## Updates
 
 - 2026-12-01 (the person, ticket 224): one documented exception, the rename of the core's tables to `core_…` ([ADR-0079](0079-modules.md), ticket 226): during that one deploy window the previous version still reads the old names. Accepted because there are no customers yet; after it, this ADR applies strictly.
+- 2026-12-03 (the person, ticket 138): rules 1 to 3 exist, as described in the [migrations procedure](../procedures/db-migrations.md). The folders are `global.d1/` and `shard.d1/`, and each migration touches one table. Rule 1: `pnpm db:lint-migrations`, in `pnpm check`. Rule 2 and the CI half of rule 1: `pnpm check:pr`, where "in production with its observation window passed" means the Migrate issue is closed as completed. Rule 3: `pnpm db:backward-compat`, in `check:ci`, runs the base's D1 suites. An exception of this list is written `-- contract: ADR-0033 exception`; the lint accepts it only while its ticket is named here, and the backward-compatibility test skips it.
 
 ## Consequences
 

@@ -54,6 +54,7 @@ Run in CI on every PR (`.github/workflows/traceability.yml`) by `pnpm check:pr`,
 | Author | Every commit has the project's *noreply* email (see the [bootstrap](../process/bootstrap.md)) |
 | Emails in the diff | None except the project's noreply and the test domains of [review](../process/review.md#no-entra) |
 | `paid-plan` marks | Format `paid-plan(<ADR>)` |
+| Migrations | A `.sql` already on `master` is not edited, deleted or renamed; the issue of a `-- contract: #M` header is closed as completed ([migrations](db-migrations.md)) |
 | Duplicated `.tsx` | jscpd; warning only |
 
 ### Learned in practice
