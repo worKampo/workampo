@@ -231,8 +231,6 @@ test('@id:companies-90-11 sending the same request again completes a half-create
     'shard-1-local',
     `DELETE FROM core_assignments WHERE tenant_id = '${company.id}'; DELETE FROM core_company_profiles WHERE tenant_id = '${company.id}'; DELETE FROM core_units WHERE tenant_id = '${company.id}'`,
   )
-  expect((await api.get(`/api/t/${body.slug}/`)).status()).toBe(404)
-
   const again = await createCompany(api, { body, key })
 
   expect(again).toEqual(company)
@@ -242,6 +240,22 @@ test('@id:companies-90-11 sending the same request again completes a half-create
     `SELECT (SELECT COUNT(*) FROM core_units WHERE tenant_id = '${company.id}') + (SELECT COUNT(*) FROM core_assignments WHERE tenant_id = '${company.id}') + (SELECT COUNT(*) FROM core_company_profiles WHERE tenant_id = '${company.id}') AS n`,
   )
   expect(counts).toEqual([{ n: 3 }])
+})
+
+test('@id:companies-161-1 opening a half-created company completes it for its creator', async () => {
+  test.skip(isStaging, 'the half-created company is made in the local database')
+  const api = await signedIn()
+  const body = bodyFor(`e2e-sin-clave-${random()}`, { defaultLanguage: 'en' })
+  const company = await createCompany(api, { body })
+  await sql(
+    'shard-1-local',
+    `DELETE FROM core_assignments WHERE tenant_id = '${company.id}'; DELETE FROM core_company_profiles WHERE tenant_id = '${company.id}'; DELETE FROM core_units WHERE tenant_id = '${company.id}'`,
+  )
+
+  const opened = await api.get(`/api/t/${body.slug}/`)
+
+  expect(opened.status()).toBe(200)
+  expect(await opened.json()).toMatchObject({ role: 'owner', defaultLanguage: 'en' })
 })
 
 test('@id:companies-90-11 the same key with another body is refused and changes nothing', async () => {

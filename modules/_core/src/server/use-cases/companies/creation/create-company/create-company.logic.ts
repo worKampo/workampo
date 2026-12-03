@@ -107,6 +107,7 @@ async function createInGlobal(
       userName: body.userName,
       idempotencyKey: request.idempotencyKey,
       bodyHash,
+      defaultLanguage: body.defaultLanguage,
       at: now.toISOString(),
     })
   } catch (error) {

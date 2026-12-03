@@ -194,6 +194,22 @@ describe('POST /api/companies', () => {
     ).toEqual({ default_language: 'es' })
   })
 
+  it('@id:companies-161-1 keeps the chosen default language with the creation request too', async () => {
+    const { token } = await newSession()
+
+    const company = await (
+      await post(token, { body: { ...valid, slug: newSlug(), defaultLanguage: 'en' } })
+    ).json<Company>()
+
+    expect(
+      await env.DB_GLOBAL.prepare(
+        'SELECT default_language FROM core_company_creation_requests WHERE tenant_id = ?',
+      )
+        .bind(company.id)
+        .first(),
+    ).toEqual({ default_language: 'en' })
+  })
+
   it('@id:companies-90-1 keeps a long unicode name as sent, in NFC', async () => {
     const { token } = await newSession()
     const name = `Coöperativa Ñandú 日本 ${'é'.repeat(60)}`.slice(0, 80)
@@ -433,7 +449,7 @@ describe('POST /api/companies when the same slug or request arrives twice', () =
       ),
       env.DB_SHARD_1.prepare('DELETE FROM core_units WHERE tenant_id = ?').bind(first.id),
     ])
-    expect((await context(token, body.slug)).status).toBe(404)
+    expect(await shardRows(first.id)).toEqual({ units: 0, assignments: 0, profiles: 0 })
 
     const again = await post(token, { body: body, key })
 

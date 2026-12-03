@@ -19,6 +19,7 @@ export type GlobalCreation = {
   userName?: string | undefined
   idempotencyKey: string
   bodyHash: string
+  defaultLanguage: ShardCreation['defaultLanguage']
   at: string
 }
 
@@ -64,6 +65,7 @@ export async function commitGlobalCreation(env: Env, writes: GlobalCreation) {
         userId,
         idempotencyKey: writes.idempotencyKey,
         bodyHash: writes.bodyHash,
+        defaultLanguage: writes.defaultLanguage,
         tenantId: company.id,
         createdAt: at,
       }),

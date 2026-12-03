@@ -6,4 +6,6 @@ import { readContext } from './read-context.logic'
 
 export const readContextRoute = new Hono<
   AppEnv & { Variables: AppEnv['Variables'] & SessionVariables & CompanyVariables }
->().get('/', async (c) => c.json(await readContext(c.env, c.var.company)))
+>().get('/', async (c) =>
+  c.json(await readContext(c.env, { company: c.var.company, userId: c.var.session.userId })),
+)

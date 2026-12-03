@@ -127,6 +127,16 @@ Rule: Una empresa se crea una sola vez, aunque se envíe a la vez o se repita la
     Then la empresa queda completa una sola vez
     And entro en ella como propietario
 
+@issue(#161)
+Rule: Una empresa a medias se completa cuando quien la creó la abre, aunque ya no tenga la misma petición
+
+  @id:companies-161-1
+  Example: Abrir una empresa a medias la completa para quien la creó
+    Given creé la empresa "sol" en inglés pero su parte en el shard no llegó a escribirse
+    And ya no tengo la misma petición, porque recargué la página
+    When abro /c/sol
+    Then entro en ella como propietario, con el inglés como idioma de la empresa
+
 @issue(#93)
 Rule: Solo sus miembros entran en una empresa, y para el resto es como si no existiera
 

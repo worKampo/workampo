@@ -148,6 +148,13 @@
       "when": 1796296252954,
       "tag": "0020_rename_company_creation_requests_to_core_company_creation_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1796307756658,
+      "tag": "0021_add_company_creation_requests_default_language",
+      "breakpoints": true
     }
   ]
 }
