@@ -22,7 +22,7 @@ function inRepo(path) {
 // .work/ holds the branch temporaries: it exists only while a ticket is in progress, never on master.
 const isTemporary = (path) => /^(\.\/)?\.work\//.test(path)
 
-export function missingPaths(text, fileDir, root = ROOT) {
+export function missingPaths(text, { fileDir, root = ROOT }) {
   const missing = []
   for (const [, target] of text.matchAll(/\]\(([^)\s]+)\)/g)) {
     const path = target.split('#')[0]
@@ -57,9 +57,9 @@ function agentFiles() {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const problems = agentFiles().flatMap((file) =>
-    missingPaths(readFileSync(join(ROOT, file), 'utf8'), dirname(join(ROOT, file))).map(
-      (p) => `${relative(ROOT, join(ROOT, file))}: ${p}`,
-    ),
+    missingPaths(readFileSync(join(ROOT, file), 'utf8'), {
+      fileDir: dirname(join(ROOT, file)),
+    }).map((p) => `${relative(ROOT, join(ROOT, file))}: ${p}`),
   )
   if (problems.length) {
     console.error(`Agent context names paths that do not exist:\n- ${problems.join('\n- ')}`)

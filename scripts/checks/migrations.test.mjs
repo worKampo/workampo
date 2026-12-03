@@ -8,7 +8,7 @@ const NEW = `${GLOBAL}/0012_drop_users_name.sql`
 const CONTRACT = '-- ticket: #60\n-- contract: #50\nALTER TABLE `users` DROP COLUMN `name`;'
 
 // files: [{ status, paths, text }]; text is what `git show head:<last path>` returns.
-function ctxWith(files, issues = {}, { branch = 'feature/226-core-prefix', adr = '' } = {}) {
+function ctxWith(files, { issues = {}, branch = 'feature/226-core-prefix', adr = '' } = {}) {
   const calls = []
   const ctx = context({
     calls,
@@ -69,7 +69,7 @@ const closedBy = (login) => ({ state: 'closed', state_reason: 'completed', close
 test('a contraction passes when the project closed its Migrate issue as completed', () => {
   for (const login of RELEASERS) {
     const { ctx } = ctxWith([{ status: 'A', paths: [NEW], text: CONTRACT }], {
-      50: closedBy(login),
+      issues: { 50: closedBy(login) },
     })
     assert.deepEqual(errorsOf(ctx), [], login)
   }
@@ -81,7 +81,9 @@ test('a contraction fails while its Migrate issue is open, not planned or closed
     { ...closedBy('github-actions[bot]'), state_reason: 'not_planned' },
     closedBy('someone-else'),
   ]) {
-    const { ctx } = ctxWith([{ status: 'A', paths: [NEW], text: CONTRACT }], { 50: issue })
+    const { ctx } = ctxWith([{ status: 'A', paths: [NEW], text: CONTRACT }], {
+      issues: { 50: issue },
+    })
     const errors = errorsOf(ctx)
     assert.equal(errors.length, 1, JSON.stringify(issue))
     assert.match(errors[0], /#50/)
@@ -98,11 +100,9 @@ const EXCEPTION_TEXT = [
 const GRANTED = '## Updates\n\n- In force: `ADR-0033 exception: ticket 226`.\n'
 
 test("the ADR-0033 exception passes on its ticket's branch when master grants it", () => {
-  const { ctx, calls } = ctxWith(
-    [{ status: 'A', paths: [EXCEPTION_FILE], text: EXCEPTION_TEXT }],
-    {},
-    { adr: GRANTED },
-  )
+  const { ctx, calls } = ctxWith([{ status: 'A', paths: [EXCEPTION_FILE], text: EXCEPTION_TEXT }], {
+    adr: GRANTED,
+  })
   assert.deepEqual(errorsOf(ctx), [])
   assert.ok(!calls.some((line) => line.startsWith('gh ')), calls.join('\n'))
 })
@@ -114,7 +114,6 @@ test('the ADR-0033 exception fails on another branch or when only the PR grants 
   ]) {
     const { ctx } = ctxWith(
       [{ status: 'A', paths: [EXCEPTION_FILE], text: EXCEPTION_TEXT }],
-      {},
       options,
     )
     const errors = errorsOf(ctx)

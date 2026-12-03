@@ -63,13 +63,11 @@ export function check(ctx) {
   const contracts = entries
     .filter(({ status }) => status === 'A')
     .flatMap(({ paths: [file] }) => contractOf(file, ctx.showFile(file) ?? '') || [])
-    .flatMap((contract) =>
-      contract.contract === EXCEPTION
-        ? exceptionErrors(contract, ctx)
-        : /^#\d+$/.test(contract.contract)
-          ? releaseErrors(contract, ctx)
-          : [],
-    )
+    .flatMap((contract) => {
+      if (contract.contract === EXCEPTION) return exceptionErrors(contract, ctx)
+      if (/^#\d+$/.test(contract.contract)) return releaseErrors(contract, ctx)
+      return []
+    })
 
   return { errors: [...edits, ...contracts] }
 }

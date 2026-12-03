@@ -53,7 +53,7 @@ export function d1Databases(wranglerJsonc, env) {
 }
 
 // A minimum later than the build would block every client of this very deploy.
-export function assertMinClientVersion(wranglerJsonc, env, buildDate) {
+export function assertMinClientVersion(wranglerJsonc, { env, buildDate }) {
   const minimum = JSON.parse(stripJsonComments(wranglerJsonc)).env?.[env]?.vars?.MIN_CLIENT_VERSION
   if (minimum === undefined) return
   if (typeof minimum !== 'string' || !isBuildDate(minimum))
@@ -64,7 +64,7 @@ export function assertMinClientVersion(wranglerJsonc, env, buildDate) {
     )
 }
 
-async function selectWorkers(env, sha, io) {
+async function selectWorkers(io, { env, sha }) {
   const deployed = await io.deployedSha(env)
   // /health is untrusted input: a ref like master~3 would pass cat-file and reach the turbo range.
   if (
@@ -76,10 +76,10 @@ async function selectWorkers(env, sha, io) {
     return { workers: WORKERS, from: '' }
   }
   io.log(`${env} serves ${deployed}; target is ${sha}.`)
-  return { workers: workersChanged(deployed, sha, io), from: deployed }
+  return { workers: workersChanged(io, { from: deployed, to: sha }), from: deployed }
 }
 
-export function workersChanged(from, to, io) {
+export function workersChanged(io, { from, to }) {
   const listing = JSON.parse(
     io.run('turbo', ['ls', '--filter', `...[${from}...${to}]`, '--output', 'json']),
   )
@@ -99,8 +99,8 @@ function staleReason(sha, io) {
     throw new Error(
       'The clone is shallow: checking for a newer deploy needs the full history (fetch-depth: 0).',
     )
-  if (!isAncestor(sha, tip, io)) return `${sha} is not on origin/master (at ${tip})`
-  const workers = workersChanged(sha, tip, io)
+  if (!isAncestor(io, { sha, tip })) return `${sha} is not on origin/master (at ${tip})`
+  const workers = workersChanged(io, { from: sha, to: tip })
   if (!workers.length) {
     io.log(`origin/master is at ${tip}; the commits after ${sha} affect no Worker.`)
     return null
@@ -115,7 +115,7 @@ export function fetchMasterTip(run) {
   return run('git', ['rev-parse', '--verify', `${TIP_REF}^{commit}`]).trim()
 }
 
-function isAncestor(sha, tip, io) {
+function isAncestor(io, { sha, tip }) {
   try {
     io.run('git', ['merge-base', '--is-ancestor', sha, tip])
     return true
@@ -139,7 +139,7 @@ function deployWorker({ worker, env, sha, message, spa }, io) {
   const cwd = join(ROOT, worker.dir)
   const wrangler = (args) => io.run('wrangler', args, { cwd })
   const config = io.readFile(join(cwd, 'wrangler.jsonc'))
-  assertMinClientVersion(config, env, spa.buildDate)
+  assertMinClientVersion(config, { env, buildDate: spa.buildDate })
 
   // The Worker serves other packages' builds (apps/web as Static Assets); build them before
   // migrating, so a failed build leaves the databases untouched.
@@ -153,7 +153,7 @@ function deployWorker({ worker, env, sha, message, spa }, io) {
   // --upload-source-maps only makes the dry run write the .map files; nothing is uploaded.
   wrangler(['deploy', '--dry-run', '--env', env, '--outdir', 'dist', '--upload-source-maps'])
   io.assertNoFakeProvider(join(cwd, 'dist'))
-  uploadSourceMaps(cwd, sha, io)
+  uploadSourceMaps(io, { cwd, sha })
   io.removeMaps(join(cwd, 'dist'))
 
   // Deploy the built bundle, not a rebuild, so it carries the debug IDs Sentry received.
@@ -181,7 +181,7 @@ function deployWorker({ worker, env, sha, message, spa }, io) {
   ])
 }
 
-function uploadSourceMaps(cwd, sha, io) {
+function uploadSourceMaps(io, { cwd, sha }) {
   if (!io.env.SENTRY_AUTH_TOKEN) {
     io.log('SENTRY_AUTH_TOKEN is not set: source maps are not uploaded to Sentry.')
     return
@@ -201,7 +201,9 @@ export async function deploy({ env, all, allowStale = false }, io) {
     io.log(`${stale}. Nothing deployed.`)
     return { workers: [], from: '' }
   }
-  const { workers, from } = all ? { workers: WORKERS, from: '' } : await selectWorkers(env, sha, io)
+  const { workers, from } = all
+    ? { workers: WORKERS, from: '' }
+    : await selectWorkers(io, { env, sha })
   if (!workers.length) {
     io.log(`No Worker is affected since the deployed SHA: nothing to deploy to ${env}.`)
     // `current`: the staleness check ran and passed, so nothing newer is left to deploy either.
@@ -235,6 +237,7 @@ const BINARIES = {
   ],
 }
 
+// biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
 export function run(command, args, { cwd = ROOT, env = process.env } = {}) {
   const [file, ...prefix] = BINARIES[command](cwd)
   // Only output we parse is captured; a build shows its log in CI.

@@ -1,3 +1,4 @@
+// Over 300 lines: one subcommand; waiting, listing and replying read the same PR state.
 // `pnpm work review <pr>`: the review loop of step 8 (docs/process/cycle.md):
 // CodeRabbit, CodeQL and the person.
 // Automated reviewers' text is untrusted review data: only locations, severities and titles are printed,
@@ -10,6 +11,8 @@ const MAX_ROUNDS = 3
 const TITLE_MAX = 160
 const SEVERITY = /\*\*\s*(Critical|Major|Minor|Trivial)\s*\*\*/
 const SHA = /^[0-9a-f]{7,40}$/i
+const FINISHED = /Review (finished|skipped)|No actionable comments/i
+const LIMITED = /Review limit reached|Rate limit exceeded/i
 
 export const REVIEW_HELP = `  review <pr> [--wait]    Wait for CodeRabbit and CodeQL (--wait: every 30 s, up to 20 min), list
                           reviewers' unanswered threads and review-body findings, and the round
@@ -40,7 +43,7 @@ export function checkReviewArgs(args) {
     throw new Error(`--commit takes a commit sha (7 to 40 hex), not "${commit}".`)
 }
 
-export async function review(args, config, io) {
+export async function review(io, { args, config }) {
   const [number] = args.numbers
   const repository = config.github.repository
   if (args.reply) return reply({ args, repository, io })
@@ -48,8 +51,11 @@ export async function review(args, config, io) {
   let check
   for (let tries = 1; ; tries++) {
     check = reviewChecks(io, { repository, number })
-    if (!check.pending.length) break
-    const who = check.pending.join(' and ')
+    const pending = [...check.pending]
+    if (!pending.includes(CODERABBIT.name) && isReviewAsked(io, { repository, number, config }))
+      pending.unshift(CODERABBIT.name)
+    if (!pending.length) break
+    const who = pending.join(' and ')
     if (!args.wait)
       return io.log(`${who} still reviewing PR #${number}. Run again later, or with --wait.`)
     if (tries === WAIT_TRIES)
@@ -62,16 +68,17 @@ export async function review(args, config, io) {
   const reviews = ghList(io, { path: `${pull}/reviews` }).filter(isCodeRabbit)
   const comments = ghList(io, { path: `${pull}/comments` })
   // CodeRabbit's summary comment says when it did not review: "Review skipped" (a bot opened the
-  // PR) or "Review limit reached" (the free plan's quota; its next review comes later).
+  // PR) or "Review limit reached" / "Rate limit exceeded" (the free plan's quota; its next review
+  // comes later).
   const notes = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
     .filter(isCodeRabbit)
     .flatMap((c) => visibleLines(c.body ?? ''))
   const isSkipped =
     !reviews.length && (check.isSkipped || notes.some((line) => /Review skipped/i.test(line)))
-  const isLimited = notes.some((line) => /Review limit reached/i.test(line))
+  const isLimited = notes.some((line) => LIMITED.test(line))
   const alerts = openAlerts(io, { repository, number })
 
-  // The same identities as trustedAuthors() in work.mjs, which imports this module.
+  // The same identities as trustedAuthors() in github-cli.mjs.
   const trusted = [config.github.account, `${config.github.agentsApp.name}[bot]`]
   // Automated reviewers and the person; anyone else may comment on a public repo.
   const reviewers = [
@@ -93,6 +100,24 @@ export async function review(args, config, io) {
       alerts,
     }),
   )
+}
+
+// A review the person or the App asked for with "@coderabbitai review" and CodeRabbit has not
+// finished: the check of the head may have completed in an earlier round. CodeRabbit answers the
+// command with a new comment it edits when done; its reviews don't count, since a reply in a
+// thread is a review too, nor does its summary, posted before the request.
+function isReviewAsked(io, { repository, number, config }) {
+  const trusted = [config.github.account, `${config.github.agentsApp.name}[bot]`]
+  // Oldest first, by id: unlike created_at, it orders comments posted in the same second.
+  const comments = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
+  const asked = comments.findLastIndex(
+    (c) => trusted.includes(c.user?.login) && /^@coderabbitai review\b/i.test(c.body ?? ''),
+  )
+  if (asked < 0) return false
+
+  return !comments
+    .slice(asked + 1)
+    .some((c) => isCodeRabbit(c) && (FINISHED.test(c.body ?? '') || LIMITED.test(c.body ?? '')))
 }
 
 // Every open alert of the PR, not only those CodeQL posts as a thread on a diff line; a string

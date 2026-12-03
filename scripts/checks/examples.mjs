@@ -25,7 +25,7 @@ function malformed(hits) {
   )
 }
 
-export function verificationMatrix(specHits, testHits, headSha) {
+export function verificationMatrix({ specHits, testHits, headSha }) {
   const specHitsOnly = specHits.filter((hit) => hit.file !== 'modules/_core/docs/README.md')
   const specs = index(specHitsOnly)
   const tests = index(testHits)
@@ -54,14 +54,14 @@ export function verificationMatrix(specHits, testHits, headSha) {
 }
 
 export function check(ctx) {
-  const { errors, markdown } = verificationMatrix(
-    ctx.grep('@id:', ['modules/_core/docs']),
+  const { errors, markdown } = verificationMatrix({
+    specHits: ctx.grep('@id:', ['modules/_core/docs']),
     // A module's docs/ holds its living specs, not tests.
-    ctx
+    testHits: ctx
       .grep('@id:', ['apps', 'packages', 'modules'])
       .filter((hit) => !/^modules\/[^/]+\/docs\//.test(hit.file)),
-    ctx.env.HEAD_SHA,
-  )
+    headSha: ctx.env.HEAD_SHA,
+  })
   if (ctx.env.VERIFICATION_FILE) writeFileSync(ctx.env.VERIFICATION_FILE, markdown)
   return { errors }
 }

@@ -46,15 +46,6 @@
       }
     },
     {
-      "includes": ["scripts/**", "commitlint.config.mjs"],
-      "linter": {
-        "rules": {
-          "style": { "noNestedTernary": "off" },
-          "complexity": { "useMaxParams": "off" }
-        }
-      }
-    },
-    {
       "includes": ["apps/*/src/index.ts", "**/*.config.ts"],
       "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
     }

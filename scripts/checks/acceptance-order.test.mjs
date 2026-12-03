@@ -4,27 +4,38 @@ import { acceptanceErrors, check, isReopenCandidate } from './acceptance-order.m
 import { context, failure, issueJson, logOf } from './test-support.mjs'
 
 const SCENARIO = 'apps/api/e2e/acceptance/invite.e2e.ts'
-const commit = (sha, files, reopens = [], isMerge = false) => ({ sha, files, reopens, isMerge })
+const commit = (sha, { files, reopens = [], isMerge = false }) => ({
+  sha,
+  files,
+  reopens,
+  isMerge,
+})
 const none = () => false
 
 test('passes when scenarios come first, after docs and .work/ only', () => {
   const commits = [
-    commit('d1', ['modules/_core/docs/companies.md', '.work/tasks.md']),
-    commit('a1', [SCENARIO]),
-    commit('c1', ['apps/web/src/x.tsx']),
+    commit('d1', { files: ['modules/_core/docs/companies.md', '.work/tasks.md'] }),
+    commit('a1', { files: [SCENARIO] }),
+    commit('c1', { files: ['apps/web/src/x.tsx'] }),
   ]
   assert.deepEqual(acceptanceErrors(commits, none), [])
 })
 
 test('fails when a scenario changes after code, saying how to reopen', () => {
-  const commits = [commit('c1aaaaaaa', ['apps/web/src/x.tsx']), commit('a1aaaaaaa', [SCENARIO])]
+  const commits = [
+    commit('c1aaaaaaa', { files: ['apps/web/src/x.tsx'] }),
+    commit('a1aaaaaaa', { files: [SCENARIO] }),
+  ]
   const [error] = acceptanceErrors(commits, none)
   assert.match(error, /a1aaaaa touches e2e\/acceptance\/ after c1aaaaa/)
   assert.match(error, /Reopen: <comment-id>/)
 })
 
 test('a mixed commit before any code fails and counts as code', () => {
-  const commits = [commit('m1', [SCENARIO, 'apps/web/src/x.tsx']), commit('a2', [SCENARIO])]
+  const commits = [
+    commit('m1', { files: [SCENARIO, 'apps/web/src/x.tsx'] }),
+    commit('a2', { files: [SCENARIO] }),
+  ]
   const errors = acceptanceErrors(commits, none)
   assert.equal(errors.length, 2)
   assert.match(errors[0], /^m1 mixes e2e\/acceptance\/ with other paths/)
@@ -34,27 +45,32 @@ test('a mixed commit before any code fails and counts as code', () => {
 test('a late scenario commit needs a trusted Reopen id, each id usable once', () => {
   const trusted = (id) => id === '42'
   const late = (reopens) => [
-    commit('a1', [SCENARIO]),
-    commit('c1', ['apps/web/src/x.tsx']),
-    commit('a2', [SCENARIO], reopens),
+    commit('a1', { files: [SCENARIO] }),
+    commit('c1', { files: ['apps/web/src/x.tsx'] }),
+    commit('a2', { files: [SCENARIO], reopens }),
   ]
   assert.deepEqual(acceptanceErrors(late(['42']), trusted), [])
   assert.equal(acceptanceErrors(late(['7']), trusted).length, 1)
   assert.equal(acceptanceErrors(late([]), trusted).length, 1)
-  const reused = [...late(['42']), commit('a3', [SCENARIO], ['42'])]
+  const reused = [...late(['42']), commit('a3', { files: [SCENARIO], reopens: ['42'] })]
   assert.match(acceptanceErrors(reused, trusted)[0], /^a3 /)
 })
 
 test('a mixed commit after code fails even with a trusted Reopen; a merge needs only the Reopen', () => {
   const trusted = (id) => id === '42'
-  const after = (late) => [commit('a1', [SCENARIO]), commit('c1', ['apps/web/src/x.tsx']), late]
+  const after = (late) => [
+    commit('a1', { files: [SCENARIO] }),
+    commit('c1', { files: ['apps/web/src/x.tsx'] }),
+    late,
+  ]
   const mixed = acceptanceErrors(
-    after(commit('m2', [SCENARIO, 'apps/web/src/y.tsx'], ['42'])),
+    after(commit('m2', { files: [SCENARIO, 'apps/web/src/y.tsx'], reopens: ['42'] })),
     trusted,
   )
   assert.equal(mixed.length, 1)
   assert.match(mixed[0], /^m2 mixes e2e\/acceptance\/ with other paths/)
-  const merge = (reopens) => commit('g1', [SCENARIO, 'apps/web/src/y.tsx'], reopens, true)
+  const merge = (reopens) =>
+    commit('g1', { files: [SCENARIO, 'apps/web/src/y.tsx'], reopens, isMerge: true })
   assert.deepEqual(acceptanceErrors(after(merge(['42'])), trusted), [])
   assert.match(
     acceptanceErrors(after(merge([])), trusted)[0],
@@ -73,11 +89,11 @@ test('only a plain user comment starting with /reopen-acceptance is a candidate'
   )
 })
 
-function ctxWith(comments, permissions, reopens = ['100']) {
+function ctxWith(comments, { permissions, reopens = ['100'] }) {
   const commits = [
-    commit('a1', [SCENARIO]),
-    commit('c1', ['apps/web/src/x.tsx']),
-    commit('a2', [SCENARIO], reopens),
+    commit('a1', { files: [SCENARIO] }),
+    commit('c1', { files: ['apps/web/src/x.tsx'] }),
+    commit('a2', { files: [SCENARIO], reopens }),
   ]
   return context({
     routes: [
@@ -104,17 +120,24 @@ const reopen = (login, extra = {}) => ({
 })
 
 test('a Reopen trailer naming an admin reopen comment passes through gh', () => {
-  assert.deepEqual(check(ctxWith([reopen('owner')], { owner: 'admin\n' })).errors, [])
+  assert.deepEqual(
+    check(ctxWith([reopen('owner')], { permissions: { owner: 'admin\n' } })).errors,
+    [],
+  )
 })
 
 test('a reopen by a non-admin, an app or a bot, or an unknown id does not count', () => {
   const cases = [
-    ctxWith([reopen('writer')], { writer: 'write\n' }),
-    ctxWith([reopen('stranger')], { stranger: failure(1, 'HTTP 404') }),
-    ctxWith([reopen('owner', { performed_via_github_app: { id: 1 } })], { owner: 'admin\n' }),
-    ctxWith([reopen('bot', { user: { login: 'bot', type: 'Bot' } })], { bot: 'admin\n' }),
-    ctxWith([reopen('owner', { body: 'looks fine' })], { owner: 'admin\n' }),
-    ctxWith([reopen('owner')], { owner: 'admin\n' }, ['101']),
+    ctxWith([reopen('writer')], { permissions: { writer: 'write\n' } }),
+    ctxWith([reopen('stranger')], { permissions: { stranger: failure(1, 'HTTP 404') } }),
+    ctxWith([reopen('owner', { performed_via_github_app: { id: 1 } })], {
+      permissions: { owner: 'admin\n' },
+    }),
+    ctxWith([reopen('bot', { user: { login: 'bot', type: 'Bot' } })], {
+      permissions: { bot: 'admin\n' },
+    }),
+    ctxWith([reopen('owner', { body: 'looks fine' })], { permissions: { owner: 'admin\n' } }),
+    ctxWith([reopen('owner')], { permissions: { owner: 'admin\n' }, reopens: ['101'] }),
   ]
   for (const ctx of cases) assert.equal(check(ctx).errors.length, 1)
 })

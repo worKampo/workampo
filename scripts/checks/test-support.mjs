@@ -15,6 +15,7 @@ export function failure(status, stderr = '') {
 
 // routes: [[RegExp over "file arg arg…", output string or function(args, options)], …]
 export function fakeRun(routes, calls = []) {
+  // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
   return (file, args, options) => {
     const line = [file, ...args].join(' ')
     calls.push(line)

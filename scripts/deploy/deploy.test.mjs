@@ -1,3 +1,4 @@
+// Over 300 lines: every case drives one fake deploy (fakeIo); the deploy is a critical path kept whole.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
@@ -63,6 +64,7 @@ function fakeIo({
     removeMaps: (dir) => calls.push({ command: 'removeMaps', args: [dir] }),
     assertNoFakeProvider: (dir) => calls.push({ command: 'assertNoFakeProvider', args: [dir] }),
     deployedSha: async () => deployed,
+    // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
     run: (command, args, options) => {
       calls.push({ command, args, options })
       if (command === 'git' && args[0] === 'rev-parse' && args[1] === '--verify') return `${tip}\n`

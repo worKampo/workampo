@@ -33,7 +33,7 @@ export const CHECKS = [
 ]
 const REQUIRED_ENV = ['BASE_SHA', 'HEAD_SHA', 'HEAD_REF', 'GH_REPO']
 
-export function runChecks(checks, ctx, log = console.log) {
+export function runChecks(checks, { ctx, log = console.log }) {
   let failed = 0
   for (const { name, check } of checks) {
     let result
@@ -59,7 +59,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   const project = parse(readFileSync(new URL('../../project.yaml', import.meta.url), 'utf8'))
   const ctx = createContext({ env: process.env, commitEmail: project.github.commitEmail })
-  const failed = runChecks(CHECKS, ctx)
+  const failed = runChecks(CHECKS, { ctx })
   if (failed) {
     console.error(`${failed} check(s) failed`)
     process.exit(1)

@@ -1,3 +1,4 @@
+// Over 300 lines: one scheduled job; its signals, verdict and GitHub calls are judged together.
 // Judges the 24-hour observation window of each prod deploy and closes its tickets when clean.
 // Usage: observation-check.mjs [--dry-run]
 import { execFileSync } from 'node:child_process'
@@ -6,7 +7,9 @@ import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parse } from 'yaml'
 import { messagesLogArgs, parseRefs } from '../smoke/verification-comment.mjs'
-import { closeComment, moveCard, readComments, trustedAuthors } from '../work/work.mjs'
+import { moveCard } from '../work/board.mjs'
+import { closeComment } from '../work/close/close.mjs'
+import { readComments, trustedAuthors } from '../work/github-cli.mjs'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const WINDOW_MS = 24 * 60 * 60 * 1000
@@ -63,7 +66,7 @@ const isClean = (verdict) => verdict.body.startsWith(CLEAN_HEADING)
 // 'judge', 'close' (a clean verdict whose close failed: retried) or 'skip'. events: the issue's
 // timeline events. A reopen or a verdict needing the person after the clean one makes the
 // ticket hers, so it is not closed again; a reopen before the verdict does not.
-export function ticketAction(issue, comments, sha, authors, events = []) {
+export function ticketAction(issue, { comments, sha, authors, events = [] }) {
   if (issue.state !== 'open') return 'skip'
   const verdicts = comments.filter(
     (c) =>
@@ -110,7 +113,7 @@ export function uptimeSignal(result, healthUrl) {
 
 // descends(sha): the commit contains deploy.sha. A redeploy of an older SHA (a rollback) is a
 // later deploy, but not a newer release.
-export function healthSignal(result, deploy, descends) {
+export function healthSignal(result, { deploy, descends }) {
   if (result.error) return { ok: false, text: `could not be read: ${result.error}` }
   if (result.sha === deploy.sha) return { ok: true, text: `prod serves ${deploy.sha}` }
   if (deploy.newerShas.includes(result.sha) && descends(result.sha))
@@ -182,7 +185,7 @@ export function uptimeRange(deploy) {
   return `${Math.floor(start / 1000)}_${Math.floor(end / 1000)}`
 }
 
-export async function readSentry(env, deploy, get = fetchJson) {
+export async function readSentry(env, { deploy, get = fetchJson }) {
   if (!env.SENTRY_READ_TOKEN) return { missing: 'SENTRY_READ_TOKEN' }
   if (!env.SENTRY_ORG) return { missing: 'SENTRY_ORG' }
   const query = sentryQuery(deploy)
@@ -222,6 +225,7 @@ export async function readHealth(healthUrl) {
     : { error: 'no sha in the body' }
 }
 
+// biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
 function run(command, args, { input, env } = {}) {
   return execFileSync(command, args, {
     cwd: ROOT,
@@ -295,9 +299,9 @@ async function main(argv, env) {
     throw new Error('The checkout is shallow: check out the full history (fetch-depth: 0).')
   const actionFor = (number, sha) => {
     const issue = ghJson([`repos/${repository}/issues/${number}`])
-    const comments = readComments(io, repository, number)
+    const comments = readComments(io, { repository, number })
     const events = ghLines([`repos/${repository}/issues/${number}/events?per_page=100`])
-    return { issue, action: ticketAction(issue, comments, sha, authors, events) }
+    return { issue, action: ticketAction(issue, { comments, sha, authors, events }) }
   }
   const close = (issue) => {
     run('gh', [
@@ -311,7 +315,7 @@ async function main(argv, env) {
       '--comment',
       closeComment(),
     ])
-    moveCard(issue.html_url, 'Done', { dryRun: false }, config, io)
+    moveCard(io, { issueUrl: issue.html_url, column: 'Done', args: { dryRun: false }, config })
   }
   const attempt = (number, action) => {
     try {
@@ -346,9 +350,12 @@ async function main(argv, env) {
     }
 
     const signals = {
-      sentry: sentrySignal(await readSentry(env, deploy), deploy.sha),
+      sentry: sentrySignal(await readSentry(env, { deploy }), deploy.sha),
       uptime: uptimeSignal(await readUptime(env, deploy), healthUrl),
-      health: healthSignal(await readHealth(healthUrl), deploy, descendsFrom(deploy.sha)),
+      health: healthSignal(await readHealth(healthUrl), {
+        deploy,
+        descends: descendsFrom(deploy.sha),
+      }),
     }
     const body = buildComment(deploy, signals)
     const isClean = judge(signals)

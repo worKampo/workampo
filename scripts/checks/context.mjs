@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 const BRANCH = /^(feature|bugfix|hotfix)\/(\d+)-[a-z0-9-]+$/
 const RENOVATE_EMAIL = /^\d+\+renovate\[bot\]@users\.noreply\.github\.com$/
 
+// biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
 export const defaultRun = (file, args, options = {}) =>
   execFileSync(file, args, {
     encoding: 'utf8',
@@ -80,7 +81,7 @@ export function parseAddedLines(diff, file) {
   return added
 }
 
-export function isRenovateRun(ref, commits, prAuthor) {
+export function isRenovateRun({ ref, commits, prAuthor }) {
   return (
     prAuthor === 'renovate[bot]' &&
     !!ref?.startsWith('renovate/') &&
@@ -183,7 +184,10 @@ export function createContext({ env, run = defaultRun, commitEmail }) {
         return null
       }
     },
-    isRenovate: () => once('renovate', () => isRenovateRun(ref, ctx.commits(), env.PR_AUTHOR)),
+    isRenovate: () =>
+      once('renovate', () =>
+        isRenovateRun({ ref, commits: ctx.commits(), prAuthor: env.PR_AUTHOR }),
+      ),
     issue: () =>
       once('issue', () => {
         if (!ticket) return null

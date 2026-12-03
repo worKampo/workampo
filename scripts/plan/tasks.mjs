@@ -8,6 +8,7 @@ const cells = (line) =>
 
 function parseDeps(cell) {
   const ids = new Set()
+  // biome-ignore lint/complexity/useMaxParams: String.prototype.replace passes the match and then each capture group.
   const rest = cell.replace(/T(\d+)\s*[–-]\s*T(\d+)/g, (_, from, to) => {
     for (let n = Number(from); n <= Number(to); n++) ids.add(`T${n}`)
     return ''

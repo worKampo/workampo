@@ -1,6 +1,7 @@
 // Conventional commits plus `Refs: #<ticket>` in every commit (ADR-0042). `pnpm check:pr` sets TICKET.
 import { parseRefs } from './scripts/smoke/verification-comment.mjs'
 
+// biome-ignore lint/complexity/useMaxParams: commitlint calls a rule as (parsed, when, value).
 export function refsTicket(parsed, when = 'always', ticket = '') {
   if (!ticket) return [true]
   const raw = parsed.raw ?? ''

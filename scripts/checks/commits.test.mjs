@@ -25,7 +25,7 @@ test('the local rule rejects a Refs trailer of another ticket and names it', () 
   assert.equal(refsTicket({ raw: 'feat: x\n\nRefs: #9\nRefs: #12\n' }, 'never', '9')[0], true)
 })
 
-function commitlint(ref, authors, outcome) {
+function commitlint({ ref, authors, outcome }) {
   const env = []
   const ctx = context({
     env: { HEAD_REF: ref },
@@ -44,16 +44,24 @@ function commitlint(ref, authors, outcome) {
 }
 
 test('passes the branch ticket to commitlint', () => {
-  const { result, ticket } = commitlint('feature/9-x', [{ sha: 'h1' }], () => '')
+  const { result, ticket } = commitlint({
+    ref: 'feature/9-x',
+    authors: [{ sha: 'h1' }],
+    outcome: () => '',
+  })
   assert.deepEqual(result.errors, [])
   assert.equal(ticket, '9')
 })
 
 test('reports commitlint output on failure', () => {
-  const { result } = commitlint('feature/9-x', [{ sha: 'h1' }], () => {
-    const error = new Error('exit 1')
-    error.stdout = '✖   every commit needs the trailer "Refs: #9" [refs-ticket]\n'
-    throw error
+  const { result } = commitlint({
+    ref: 'feature/9-x',
+    authors: [{ sha: 'h1' }],
+    outcome: () => {
+      const error = new Error('exit 1')
+      error.stdout = '✖   every commit needs the trailer "Refs: #9" [refs-ticket]\n'
+      throw error
+    },
   })
   assert.match(result.errors[0], /Refs: #9/)
 })
@@ -75,7 +83,7 @@ test('keeps the subject and the problems of commitlint output', () => {
 
 test('Renovate is linted without the Refs rule', () => {
   const bot = { sha: 'r1', email: RENOVATE, name: 'renovate[bot]' }
-  const { ticket } = commitlint('renovate/all-minor', [bot], () => '')
+  const { ticket } = commitlint({ ref: 'renovate/all-minor', authors: [bot], outcome: () => '' })
   assert.equal(ticket, '')
 })
 

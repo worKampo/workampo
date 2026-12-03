@@ -90,5 +90,5 @@ test('warns once when the list has no jurisdiction field', () => {
 test('checkJurisdictions accepts eu without warning', () => {
   const [resource] = RESOURCES
   const existing = new Map([[`d1:${resource.name}`, { id: 'x', entry: { jurisdiction: 'eu' } }]])
-  checkJurisdictions([resource], existing, () => assert.fail('no warning expected'))
+  checkJurisdictions([resource], { existing, warn: () => assert.fail('no warning expected') })
 })

@@ -297,7 +297,7 @@ Biome keeps blank lines but never adds them; apply this by hand (the person, 202
 
 ## Code shape
 
-Rules of the person (2026-11-22). Biome enforces 3, 4 and 6 (`noUselessElse`, `useMaxParams` with `max: 2`, `noNestedTernary`); in `scripts/`, whose older tooling predates them, only 3 applies; the rest is by hand.
+Rules of the person (2026-11-22). Biome enforces 3, 4 and 6 (`noUselessElse`, `useMaxParams` with `max: 2`, `noNestedTernary`); the rest is by hand.
 
 1. **File order**: imports, constants, then what the file exports, then its private helpers.
    ```ts

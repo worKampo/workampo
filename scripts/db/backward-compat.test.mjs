@@ -29,7 +29,7 @@ test('new migrations are the added .sql files under packages/db/migrations', asy
 const GRANTED = '## Updates\n\n- In force: `ADR-0033 exception: ticket 226`.\n'
 
 test('without new migrations the compat test is skipped', async () => {
-  const plan = compatPlan([], () => assert.fail('reads no file'))
+  const plan = compatPlan([], { readText: () => assert.fail('reads no file') })
   assert.equal(plan.action, 'skip')
   assert.equal(typeof plan.reason, 'string')
   assert.ok(plan.reason.length > 0)
@@ -42,7 +42,12 @@ test('an excepted migration beside one without the exception fails the plan', ()
       '-- ticket: #226\n-- contract: ADR-0033 exception\nALTER TABLE `users` RENAME TO `core_users`;',
   }
   assert.throws(
-    () => compatPlan(Object.keys(texts), (path) => texts[path], GRANTED, 226),
+    () =>
+      compatPlan(Object.keys(texts), {
+        readText: (path) => texts[path],
+        baseAdr0033: GRANTED,
+        branchTicket: 226,
+      }),
     /0012_add_users_title\.sql/,
   )
 })
@@ -53,19 +58,30 @@ test('new migrations all with the ADR-0033 exception skip it with a notice', asy
       '-- ticket: #226\n-- contract: ADR-0033 exception\nALTER TABLE `users` RENAME TO `core_users`;',
   }
   const read = (path) => texts[path]
-  const plan = compatPlan(Object.keys(texts), read, GRANTED, 226)
+  const plan = compatPlan(Object.keys(texts), {
+    readText: read,
+    baseAdr0033: GRANTED,
+    branchTicket: 226,
+  })
   assert.equal(plan.action, 'skip')
   assert.match(plan.reason, /exception/i)
   assert.match(plan.reason, /0013_rename_users\.sql/)
   // A trailing space is still the header.
   const spaced = (path) => read(path).replace('exception\n', 'exception \n')
-  assert.equal(compatPlan(Object.keys(texts), spaced, GRANTED, 226).action, 'skip')
+  assert.equal(
+    compatPlan(Object.keys(texts), { readText: spaced, baseAdr0033: GRANTED, branchTicket: 226 })
+      .action,
+    'skip',
+  )
   // Not granted by the base, or on another ticket's branch: the test runs.
   for (const [adr, ticket] of [
     ['## Updates\n\n- Nothing.\n', 226],
     [GRANTED, 300],
   ])
-    assert.deepEqual(compatPlan(Object.keys(texts), read, adr, ticket), { action: 'run' })
+    assert.deepEqual(
+      compatPlan(Object.keys(texts), { readText: read, baseAdr0033: adr, branchTicket: ticket }),
+      { action: 'run' },
+    )
 })
 
 test('new migrations without the exception run the compat test', async () => {
@@ -74,10 +90,9 @@ test('new migrations without the exception run the compat test', async () => {
     [`${SHARD}/0003_drop_units_name.sql`]:
       '-- ticket: #61\n-- contract: #50\nALTER TABLE `units` DROP COLUMN `name`;',
   }
-  assert.deepEqual(
-    compatPlan(Object.keys(texts), (path) => texts[path]),
-    { action: 'run' },
-  )
+  assert.deepEqual(compatPlan(Object.keys(texts), { readText: (path) => texts[path] }), {
+    action: 'run',
+  })
 })
 
 test('the exception counts only as a header, never in the body', () => {
@@ -88,7 +103,7 @@ test('the exception counts only as a header, never in the body', () => {
     '-- contract: ADR-0033 exception',
   ].join('\n')
   assert.deepEqual(
-    compatPlan([file], () => text, GRANTED, 60),
+    compatPlan([file], { readText: () => text, baseAdr0033: GRANTED, branchTicket: 60 }),
     { action: 'run' },
   )
 })

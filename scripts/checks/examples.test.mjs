@@ -12,7 +12,7 @@ const SPEC = [
   'head:modules/_core/docs/public-site.md:8:    @id:public-site-20-1',
 ].join('\n')
 
-function run(tests, file, spec = SPEC) {
+function run(tests, { file, spec = SPEC } = {}) {
   const ctx = context({
     env: { VERIFICATION_FILE: file },
     routes: [
@@ -31,7 +31,7 @@ test('passes when every example has a test, and writes the matrix', () => {
       "head:apps/api/src/companies/slug.test.ts:5:it('taken slug @id:companies-15-1', () => {",
       "head:apps/api/e2e/acceptance/landing.e2e.ts:3:test('@id:public-site-20-1', () => {",
     ].join('\n')
-    assert.deepEqual(run(tests, file).errors, [])
+    assert.deepEqual(run(tests, { file }).errors, [])
     const matrix = readFileSync(file, 'utf8')
     assert.match(matrix, /^## Verification\n\nVerified commit: head\n/)
     assert.match(
@@ -69,7 +69,7 @@ test('a malformed @id in a spec or a test fails', () => {
     'head:modules/_core/docs/README.md:47:| `@id:<domain>-<issue>-<n>` | On each example |',
     'head:modules/_core/docs/companies.md:20:    @id:companies-15-x',
   ].join('\n')
-  assert.deepEqual(run(tests, undefined, spec).errors, [
+  assert.deepEqual(run(tests, { spec }).errors, [
     'modules/_core/docs/companies.md:20: malformed @id:companies-15-x',
     'packages/domain/y.test.ts:3: malformed @id:companies-<issue>-<n>',
     'packages/domain/y.test.ts:3: malformed @id:Companies-15-1',

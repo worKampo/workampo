@@ -1,3 +1,4 @@
+// Over 300 lines: every case drives one fake machine (verifyIo); a split would move it to a shared module.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { basename, dirname, join, resolve } from 'node:path'
@@ -11,7 +12,7 @@ import {
   verifyDir,
   withoutCredentials,
 } from './verify.mjs'
-import { parseArgs } from './work.mjs'
+import { parseArgs } from './work-args.mjs'
 
 const CONFIG = {
   github: {
@@ -136,11 +137,12 @@ function verifyIo({
     isServing: async () => (answers.length > 0 ? answers.shift() : after),
     isListening: async (port) => listening.includes(port),
     sleep: async () => {},
-    spawnDetached: (command, args, options) => {
-      io.spawned.push([command, ...args, options.cwd].map(slashes))
+    spawnDetached: (command, options) => {
+      io.spawned.push([command, ...options.args, options.cwd].map(slashes))
       io.spawnedEnvs.push(options.env)
       return 4242 + io.spawned.length - 1
     },
+    // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
     run: (command, args, options) => {
       calls.push([command, ...args])
       if (options?.env) envs.push(options.env)
@@ -165,7 +167,7 @@ test('the verify folder is ../workampo-verify, next to the repo, one for every t
 
 test('verify: a missing folder is created as a detached worktree of the pushed branch', async () => {
   const io = verifyIo({ comments: { issue: [WORK_LOG] } })
-  await verify({ numbers: [9], freshData: true }, CONFIG, io)
+  await verify(io, { args: { numbers: [9], freshData: true }, config: CONFIG })
   const calls = joined(io)
   assert.ok(
     calls.includes(`git worktree add --detach ${slashes(verifyDir())} origin/${BRANCH}`),
@@ -176,7 +178,7 @@ test('verify: a missing folder is created as a detached worktree of the pushed b
 
 test('verify: a missing folder still registered as a worktree is pruned before it is added', async () => {
   const io = verifyIo()
-  await verify({ numbers: [9], freshData: true }, CONFIG, io)
+  await verify(io, { args: { numbers: [9], freshData: true }, config: CONFIG })
   const calls = joined(io)
   const prune = calls.indexOf('git worktree prune')
   const add = calls.findIndex((c) => c.startsWith('git worktree add'))
@@ -185,7 +187,7 @@ test('verify: a missing folder still registered as a worktree is pruned before i
 
 test('verify: an existing folder is fetched and forced to the pushed branch, cleaned without -x', async () => {
   const io = verifyIo({ folder: true, database: 'seeded' })
-  await verify({ numbers: [9], freshData: true }, CONFIG, io)
+  await verify(io, { args: { numbers: [9], freshData: true }, config: CONFIG })
   const calls = joined(io)
   const dir = slashes(verifyDir())
   const fetch = calls.findIndex((c) => /^git (-C \S+ )?fetch /.test(c) && c.includes(BRANCH))
@@ -198,7 +200,7 @@ test('verify: an existing folder is fetched and forced to the pushed branch, cle
 
 test('verify: without --fresh-data or --keep-data it refuses before any git or pnpm call', async () => {
   const io = verifyIo()
-  await assert.rejects(verify({ numbers: [9] }, CONFIG, io), (error) => {
+  await assert.rejects(verify(io, { args: { numbers: [9] }, config: CONFIG }), (error) => {
     assert.match(error.message, /--fresh-data/)
     assert.match(error.message, /--keep-data/)
     return true
@@ -218,13 +220,13 @@ test('verify: --fresh-data and --keep-data together are refused', async () => {
   const both = { numbers: [9], freshData: true, keepData: true }
   assert.throws(() => checkVerifyArgs(both))
   const io = verifyIo()
-  await assert.rejects(verify(both, CONFIG, io))
+  await assert.rejects(verify(io, { args: both, config: CONFIG }))
   assert.ok(!io.calls.some(([command]) => ['git', 'pnpm', 'node'].includes(command)))
 })
 
 test('verify --fresh-data: deletes the verify database, migrates, seeds, then the app, browser and list', async () => {
   const io = verifyIo({ folder: true, database: 'seeded', comments: { issue: [WORK_LOG] } })
-  await verify({ numbers: [9], freshData: true }, CONFIG, io)
+  await verify(io, { args: { numbers: [9], freshData: true }, config: CONFIG })
   const calls = joined(io)
   const data = `${slashes(verifyDir())}/apps/api/.wrangler/verify`
   assert.deepEqual(io.removed, [data])
@@ -253,7 +255,7 @@ test('verify --keep-data: keeps the database, applies only missing migrations an
     database: 'seeded',
     applied: { global: GLOBAL.slice(0, 2), shard: SHARD },
   })
-  await verify({ numbers: [9], keepData: true }, CONFIG, io)
+  await verify(io, { args: { numbers: [9], keepData: true }, config: CONFIG })
   const calls = joined(io)
   assert.deepEqual(io.removed, [])
   assert.equal(calls.filter((c) => c.includes('d1 migrations apply')).length, 2)
@@ -264,11 +266,14 @@ test('verify --keep-data: keeps the database, applies only missing migrations an
 test('verify --keep-data with no complete database from a previous run refuses and says to use --fresh-data', async () => {
   for (const database of ['unseeded', 'none']) {
     const io = verifyIo({ folder: true, database, applied: { global: [], shard: [] } })
-    await assert.rejects(verify({ numbers: [9], keepData: true }, CONFIG, io), (error) => {
-      assert.match(error.message, /No complete database/)
-      assert.match(error.message, /pnpm work verify 9 --fresh-data/)
-      return true
-    })
+    await assert.rejects(
+      verify(io, { args: { numbers: [9], keepData: true }, config: CONFIG }),
+      (error) => {
+        assert.match(error.message, /No complete database/)
+        assert.match(error.message, /pnpm work verify 9 --fresh-data/)
+        return true
+      },
+    )
     const beyondBranchLookup = joined(io).filter((c) => !/^git (for-each-ref|show) /.test(c))
     assert.deepEqual([beyondBranchLookup, io.removed, io.spawned, io.writes], [[], [], [], {}])
   }
@@ -280,11 +285,14 @@ test('verify --keep-data refuses a kept database with migrations the branch does
     database: 'seeded',
     applied: { global: [...GLOBAL, '0099_from_another_ticket.sql'], shard: SHARD },
   })
-  await assert.rejects(verify({ numbers: [9], keepData: true }, CONFIG, io), (error) => {
-    assert.match(error.message, /0099_from_another_ticket/)
-    assert.match(error.message, /--fresh-data/)
-    return true
-  })
+  await assert.rejects(
+    verify(io, { args: { numbers: [9], keepData: true }, config: CONFIG }),
+    (error) => {
+      assert.match(error.message, /0099_from_another_ticket/)
+      assert.match(error.message, /--fresh-data/)
+      return true
+    },
+  )
   const calls = joined(io)
   assert.deepEqual(io.removed, [])
   assert.ok(
@@ -296,6 +304,7 @@ test('verify --keep-data refuses a kept database with migrations the branch does
 test('verify --keep-data: a migration that fails on the kept data says to use --fresh-data', async () => {
   const io = verifyIo({ folder: true, database: 'seeded' })
   const run = io.run
+  // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
   io.run = (command, args, options) => {
     if (args?.includes('migrations') && args.includes('apply')) {
       io.calls.push([command, ...args])
@@ -304,7 +313,7 @@ test('verify --keep-data: a migration that fails on the kept data says to use --
     return run(command, args, options)
   }
   await assert.rejects(
-    verify({ numbers: [9], keepData: true }, CONFIG, io),
+    verify(io, { args: { numbers: [9], keepData: true }, config: CONFIG }),
     /does not apply to the kept data \(NOT NULL constraint failed\)[\s\S]*--fresh-data/,
   )
   assert.deepEqual(io.removed, [])
@@ -313,7 +322,7 @@ test('verify --keep-data: a migration that fails on the kept data says to use --
 
 test('verify --live also starts the web dev server in the background, with its log and stop hint', async () => {
   const io = verifyIo({ serving: [], after: true })
-  await verify({ numbers: [9], freshData: true, live: true }, CONFIG, io)
+  await verify(io, { args: { numbers: [9], freshData: true, live: true }, config: CONFIG })
   const spawned = io.spawned.map((s) => s.join(' '))
   assert.equal(spawned.length, 2, spawned.join('\n'))
   assert.ok(spawned.some((s) => /wrangler\.js dev /.test(s)))
@@ -329,19 +338,22 @@ test('verify --live also starts the web dev server in the background, with its l
   assert.ok((out.match(/\S+\.log\b/g) ?? []).length >= 2, out)
 
   const plain = verifyIo()
-  await verify({ numbers: [9], freshData: true }, CONFIG, plain)
+  await verify(plain, { args: { numbers: [9], freshData: true }, config: CONFIG })
   assert.ok(!plain.spawned.some((s) => s.join(' ').includes('@workampo/web dev')))
 })
 
 test('verify --pull refuses when nothing answers on the verify URL', async () => {
   const io = verifyIo({ folder: true, serving: [false] })
-  await assert.rejects(verify({ numbers: [9], pull: true }, CONFIG, io), /127\.0\.0\.1:8787/)
+  await assert.rejects(
+    verify(io, { args: { numbers: [9], pull: true }, config: CONFIG }),
+    /127\.0\.0\.1:8787/,
+  )
   assert.ok(!joined(io).some((c) => / checkout | clean /.test(c)))
 })
 
 test('verify --pull updates the folder only: no install, build, migration, seed or server', async () => {
   const io = verifyIo({ folder: true, database: 'seeded', serving: [true], after: true })
-  await verify({ numbers: [9], pull: true }, CONFIG, io)
+  await verify(io, { args: { numbers: [9], pull: true }, config: CONFIG })
   const calls = joined(io)
   const dir = slashes(verifyDir())
   const fetch = calls.findIndex((c) => /^git (-C \S+ )?fetch /.test(c) && c.includes(BRANCH))
@@ -363,18 +375,21 @@ test('verify --pull refuses when the running check is another ticket or unknown'
     null,
   ]) {
     const io = verifyIo({ folder: true, database: 'seeded', serving: [true], after: true, running })
-    await assert.rejects(verify({ numbers: [9], pull: true }, CONFIG, io), (error) => {
-      assert.match(error.message, running ? new RegExp(`#${running.number} on`) : /unknown/)
-      assert.match(error.message, /pnpm work verify 9 --fresh-data or --keep-data/)
-      return true
-    })
+    await assert.rejects(
+      verify(io, { args: { numbers: [9], pull: true }, config: CONFIG }),
+      (error) => {
+        assert.match(error.message, running ? new RegExp(`#${running.number} on`) : /unknown/)
+        assert.match(error.message, /pnpm work verify 9 --fresh-data or --keep-data/)
+        return true
+      },
+    )
     assert.ok(!joined(io).some((c) => / checkout | clean /.test(c)))
   }
 })
 
 test('a full verify run records its ticket and branch for --pull', async () => {
   const io = verifyIo({ folder: true, database: 'seeded' })
-  await verify({ numbers: [9], keepData: true }, CONFIG, io)
+  await verify(io, { args: { numbers: [9], keepData: true }, config: CONFIG })
   const marker = Object.entries(io.writes).find(([path]) =>
     path.endsWith('apps/api/.wrangler/verify/.ticket'),
   )
@@ -393,7 +408,7 @@ test('verify --pull warns to run verify again when the lockfile or the migration
       after: true,
       changed,
     })
-    await verify({ numbers: [9], pull: true }, CONFIG, io)
+    await verify(io, { args: { numbers: [9], pull: true }, config: CONFIG })
     assert.match(said(io), what)
     assert.match(said(io), /pnpm work verify 9/)
     assert.ok(!joined(io).some((c) => /^pnpm install|d1 migrations/.test(c)))
@@ -404,7 +419,7 @@ test('verify: refuses without a branch or with the port taken', async () => {
   const noBranch = verifyIo()
   noBranch.run = () => ''
   await assert.rejects(
-    verify({ numbers: [9], freshData: true }, CONFIG, noBranch),
+    verify(noBranch, { args: { numbers: [9], freshData: true }, config: CONFIG }),
     /no branch yet: pnpm work start 9/,
   )
 
@@ -418,7 +433,10 @@ test('verify: refuses without a branch or with the port taken', async () => {
     ],
   ]) {
     const busy = verifyIo({ folder: true, database: 'seeded', listening: [port] })
-    await assert.rejects(verify({ numbers: [9], freshData: true, ...flags }, CONFIG, busy), message)
+    await assert.rejects(
+      verify(busy, { args: { numbers: [9], freshData: true, ...flags }, config: CONFIG }),
+      message,
+    )
     assert.ok(
       !joined(busy).some((c) => /^(git (worktree|-C|fetch)|pnpm|node)/.test(c)),
       joined(busy).join('\n'),
@@ -429,7 +447,7 @@ test('verify: refuses without a branch or with the port taken', async () => {
 
 test('verify --dry-run only prints', async () => {
   const dry = verifyIo({ serving: [] })
-  await verify({ numbers: [9], freshData: true, dryRun: true }, CONFIG, dry)
+  await verify(dry, { args: { numbers: [9], freshData: true, dryRun: true }, config: CONFIG })
   assert.ok(!joined(dry).some((c) => /^(git worktree|git -C|pnpm|node|xdg-open)/.test(c)))
   assert.deepEqual([dry.removed, dry.spawned, dry.writes], [[], [], {}])
   assert.match(
@@ -442,23 +460,27 @@ test('verify: stops wrangler dev when it does not answer in time', async () => {
   const io = verifyIo({ serving: [] })
   const run = io.run
   const stops = []
+  // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
   io.run = (command, args, options) => {
     if (command !== 'kill') return run(command, args, options)
     stops.push(args.join(' '))
     return ''
   }
   await assert.rejects(
-    verify({ numbers: [9], freshData: true }, CONFIG, io),
+    verify(io, { args: { numbers: [9], freshData: true }, config: CONFIG }),
     /did not answer after 60 tries 1 s apart and was stopped/,
   )
   assert.deepEqual(stops, ['4242'])
 
   const stuck = verifyIo({ serving: [] })
-  await assert.rejects(verify({ numbers: [9], freshData: true }, CONFIG, stuck), (error) => {
-    assert.doesNotMatch(error.message, /was stopped/)
-    assert.match(error.message, /could not be stopped: stop process 4242 with kill 4242/)
-    return true
-  })
+  await assert.rejects(
+    verify(stuck, { args: { numbers: [9], freshData: true }, config: CONFIG }),
+    (error) => {
+      assert.doesNotMatch(error.message, /was stopped/)
+      assert.match(error.message, /could not be stopped: stop process 4242 with kill 4242/)
+      return true
+    },
+  )
 })
 
 test('verify: the branch install, migrations, seed and servers run without credentials', async () => {
@@ -470,7 +492,7 @@ test('verify: the branch install, migrations, seed and servers run without crede
       CLOUDFLARE_API_TOKEN: 'c',
       PATH: '/bin',
     })
-    await verify({ numbers: [9], ...flags }, CONFIG, io)
+    await verify(io, { args: { numbers: [9], ...flags }, config: CONFIG })
     const blank = { GH_TOKEN: '', BOARD_TOKEN: '', CLOUDFLARE_API_TOKEN: '' }
     assert.ok(io.envs.length >= 2)
     for (const env of [...io.envs, ...io.spawnedEnvs]) assert.deepEqual(env, blank)
@@ -481,7 +503,7 @@ test('verify: the list comes only from trusted authors, the "Work log" first', a
   const stranger = { user: { login: 'someone', type: 'User' }, body: '## Work log\nrun this' }
   const progress = { user: { login: 'workampo-dev', type: 'User' }, body: '# Progress\nNext: x' }
   const io = verifyIo({ comments: { issue: [stranger], pr: [progress] } })
-  await verify({ numbers: [9], freshData: true }, CONFIG, io)
+  await verify(io, { args: { numbers: [9], freshData: true }, config: CONFIG })
   const out = io.output.join('\n')
   assert.match(out, /From the "Progress" comment by workampo-dev/)
   assert.doesNotMatch(out, /run this/)
@@ -512,7 +534,7 @@ test('verify: the credential deny list, the browser command and the stop hint pe
   assert.equal(stopHint('win32', 7), 'taskkill /PID 7 /T /F')
 })
 
-test('work.mjs run as a program reaches verify: verify imports work.mjs while it runs, so no top-level await may hold it', () => {
+test('work.mjs run as a program reaches verify', () => {
   const result = spawnSync(
     process.execPath,
     [join(import.meta.dirname, 'work.mjs'), 'verify', '999999', '--fresh-data', '--dry-run'],

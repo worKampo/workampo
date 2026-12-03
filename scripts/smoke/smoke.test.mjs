@@ -75,8 +75,17 @@ test('buildComment titles stg and prod and includes the PR when known', () => {
 })
 
 test('checkHealth accepts only 200, status ok and the expected sha', () => {
-  assert.equal(checkHealth(200, { status: 'ok', sha: 'abc' }, 'abc').ok, true)
-  assert.equal(checkHealth(200, { status: 'ok', sha: 'old' }, 'abc').ok, false)
-  assert.equal(checkHealth(503, { status: 'ok', sha: 'abc' }, 'abc').ok, false)
-  assert.equal(checkHealth(200, null, 'abc').ok, false)
+  assert.equal(
+    checkHealth({ status: 200, body: { status: 'ok', sha: 'abc' }, expectedSha: 'abc' }).ok,
+    true,
+  )
+  assert.equal(
+    checkHealth({ status: 200, body: { status: 'ok', sha: 'old' }, expectedSha: 'abc' }).ok,
+    false,
+  )
+  assert.equal(
+    checkHealth({ status: 503, body: { status: 'ok', sha: 'abc' }, expectedSha: 'abc' }).ok,
+    false,
+  )
+  assert.equal(checkHealth({ status: 200, body: null, expectedSha: 'abc' }).ok, false)
 })
