@@ -8,18 +8,27 @@ import { main, ROOT } from './d1.mjs'
 export const EXCEPTION = 'ADR-0033 exception'
 const TICKET = /^-- ticket: #(\d+)\s*$/
 const CONTRACT = /^-- contract: (#\d+|ADR-0033 exception)\s*$/
-const NAME = '[`"]?(\\w+)'
+// An optional `main.` schema, then the table.
+const NAME = '(?:[`"]?main[`"]?\\.)?[`"]?(\\w+)'
 const TABLE_STATEMENTS = [
   `CREATE\\s+TABLE\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?${NAME}`,
   `ALTER\\s+TABLE\\s+${NAME}`,
   `DROP\\s+TABLE\\s+(?:IF\\s+EXISTS\\s+)?${NAME}`,
   `CREATE\\s+(?:UNIQUE\\s+)?INDEX\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?[\`"]?\\w+[\`"]?\\s+ON\\s+${NAME}`,
-  `INSERT\\s+(?:OR\\s+\\w+\\s+)?INTO\\s+${NAME}`,
+  `(?:INSERT(?:\\s+OR\\s+\\w+)?|REPLACE)\\s+INTO\\s+${NAME}`,
   // Anchored to a statement start: a foreign key's `ON UPDATE no action` is not one.
   `(?:^|;)\\s*UPDATE\\s+${NAME}`,
   `DELETE\\s+FROM\\s+${NAME}`,
 ].map((source) => new RegExp(source, 'gim'))
-const CONTRACTIONS = [/\bDROP\s+TABLE\b/i, /\bDROP\s+COLUMN\b/i, /\bRENAME\b/i, /__new_\w/]
+// SQLite's `ALTER TABLE t DROP c` needs no COLUMN keyword.
+const CONTRACTIONS = [
+  /\bDROP\s+TABLE\b/i,
+  /\bALTER\s+TABLE\s+\S+\s+DROP\b/i,
+  /\bRENAME\b/i,
+  /__new_\w/,
+]
+// Comments and string literals never count as statements.
+const NOT_SQL = /\/\*[\s\S]*?\*\/|--[^\n]*|'(?:[^']|'')*'/g
 const UNIQUE_INDEX = new RegExp(
   `CREATE\\s+UNIQUE\\s+INDEX\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?[\`"]?\\w+[\`"]?\\s+ON\\s+${NAME}`,
   'gi',
@@ -46,7 +55,7 @@ export function headersOf(text) {
 function lintOne({ text }, adr0033) {
   const lines = text.split('\n')
   const headers = headersOf(text)
-  const sql = lines.filter((line) => !line.trimStart().startsWith('--')).join('\n')
+  const sql = text.replace(NOT_SQL, (match) => (match.startsWith("'") ? "''" : ' '))
   const errors = []
 
   const ticket = TICKET.exec(lines[0])?.[1]

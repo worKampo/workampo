@@ -101,10 +101,35 @@ test('a migration that names two tables fails', async () => {
     await assertFails(sql(['-- ticket: #96'], CREATE_USERS, second))
 })
 
+test('comments and string literals are not statements', async () => {
+  await assertPasses(
+    sql(
+      ['-- ticket: #96'],
+      "INSERT INTO `users` (`id`, `email`) VALUES ('Rename later', 'drop table x');",
+      'ALTER TABLE `users` ADD `x` text; -- drop column y later',
+      '/* DROP TABLE old */',
+    ),
+  )
+})
+
+test('a schema prefix or REPLACE INTO still names the table', async () => {
+  await assertFails(
+    sql(
+      ['-- ticket: #96'],
+      'ALTER TABLE main.users ADD `x` text;',
+      'ALTER TABLE main.units ADD `y` text;',
+    ),
+  )
+  await assertFails(
+    sql(['-- ticket: #96'], CREATE_USERS, "REPLACE INTO `units` (`id`) VALUES ('u');"),
+  )
+})
+
 test('a contraction without a contract header fails', async () => {
   for (const statements of [
     ['DROP TABLE `users`;'],
     ['ALTER TABLE `users` DROP COLUMN `name`;'],
+    ['ALTER TABLE `users` DROP `name`;'],
     ['ALTER TABLE `users` RENAME COLUMN `name` TO `display_name`;'],
     ['ALTER TABLE `users` RENAME TO `people`;'],
     REBUILD,
