@@ -1,10 +1,10 @@
 # Progress
 
 Ticket #138 comprobaciones-de-migraciones-que · Branch: feature/138-comprobaciones-de-migraciones-que
-Step: Define › Tasks
-Done in this step: Discover and Specify (the approved body of #138 and its Refinement comment, 2026-12-02); Design (.work/plan.md); .work/tasks.md checked
-In progress: T1 failing tests (test designer subagent)
-Next: commit T1, then wave 2 (T2 lint-migrations)
+Step: Build › Verify
+Done in this step: T1-T5 committed; compat run probed locally on a scratch branch (never pushed): 35 core-api files and 38 api tests green against a new migration
+In progress: spec reviewer and security reviewer subagents (round 1)
+Next: fix their findings as tasks, then the Work log with the verification package, then pnpm work pr
 Waiting for human: —
-Open questions: —
-Updated: 2026-12-03 08:45
+Open questions: turbo cache/--affected may skip core and api tests in a PR that only adds a data migration (pre-existing; raise with the person)
+Updated: 2026-12-03 10:30

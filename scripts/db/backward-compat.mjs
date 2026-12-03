@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url'
 import { parseNameStatus } from '../checks/context.mjs'
 import { isMigration } from '../checks/migrations.mjs'
 import { main, ROOT } from './d1.mjs'
-import { EXCEPTION } from './lint-migrations.mjs'
+import { EXCEPTION, headersOf } from './lint-migrations.mjs'
 
 const MIGRATIONS = join('packages', 'db', 'migrations')
 
@@ -22,7 +22,9 @@ export function newMigrations(entries) {
 export function compatPlan(files, readText) {
   if (!files.length)
     return { action: 'skip', reason: 'No new migration: backward compatibility skipped.' }
-  const excepted = files.filter((file) => readText(file).includes(`-- contract: ${EXCEPTION}`))
+  const excepted = files.filter((file) =>
+    headersOf(readText(file)).includes(`-- contract: ${EXCEPTION}`),
+  )
   if (excepted.length)
     return {
       action: 'skip',

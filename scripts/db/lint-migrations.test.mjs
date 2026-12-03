@@ -10,15 +10,16 @@ const ADR = `# ADR-0033: Expand/contract migrations
 
 ## Decision
 
-- An old note about ticket 7.
+- An old note: \`ADR-0033 exception: ticket 7\`.
 
 ## Updates
 
 - 2026-12-01 (the person, ticket 224): one exception, the rename of the tables (ticket 226).
+- 2026-12-03 (the person, ticket 138): in force \`ADR-0033 exception: ticket 226\`.
 
 ## Consequences
 
-- Nothing for ticket 8.
+- Nothing for \`ADR-0033 exception: ticket 8\`.
 `
 
 const CREATE_USERS =
@@ -70,7 +71,7 @@ test('a migration touches one table, with its indexes and data', async () => {
       CREATE_USERS,
       'CREATE UNIQUE INDEX `uq_users__email` ON `users` (`email`);',
       'CREATE INDEX `idx_users__id` ON `users` (`id`);',
-      "INSERT INTO `users` (`id`, `email`) VALUES ('u1', 'a@b.c') ON CONFLICT DO NOTHING;",
+      "INSERT INTO `users` (`id`, `email`) VALUES ('u1', 'a@example.com') ON CONFLICT DO NOTHING;",
       "UPDATE `users` SET `email` = 'x' WHERE `id` = 'u1';",
       "DELETE FROM `users` WHERE `id` = 'u2';",
     ),
@@ -138,15 +139,16 @@ test('a contract header without a contraction fails', async () => {
   )
 })
 
-test('the ADR-0033 exception needs its ticket named in the "Updates" section', async () => {
+test('the ADR-0033 exception needs its marker in the "Updates" section', async () => {
   const exception = (ticket) =>
     sql(
       [`-- ticket: #${ticket}`, '-- contract: ADR-0033 exception'],
       'ALTER TABLE `users` RENAME TO `core_users`;',
     )
   await assertPasses(exception(226))
-  // Ticket 7 and 8 are named outside "Updates"; 22 is only a prefix of 226.
-  for (const ticket of [7, 8, 22, 999]) await assertFails(exception(ticket))
+  // 7 and 8 have the marker outside "Updates"; 22 is only a prefix of 226; 224 and 138 are
+  // named in "Updates" without the marker.
+  for (const ticket of [7, 8, 22, 138, 224, 999]) await assertFails(exception(ticket))
   await assertFails(exception(226), ADR.replace('## Updates', '## Notes'))
 })
 
@@ -158,7 +160,7 @@ test('the real ADR-0033 accepts the exception for ticket 226 only', async () => 
       'ALTER TABLE `users` RENAME TO `core_users`;',
     )
   await assertPasses(exception(226), adr)
-  await assertFails(exception(999), adr)
+  for (const ticket of [138, 224, 999]) await assertFails(exception(ticket), adr)
 })
 
 test('errors name the database and the file', async () => {

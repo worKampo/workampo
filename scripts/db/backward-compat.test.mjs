@@ -54,3 +54,16 @@ test('new migrations without the exception run the compat test', async () => {
     { action: 'run' },
   )
 })
+
+test('the exception counts only as a header, never in the body', () => {
+  const file = `${GLOBAL}/0012_add_users_title.sql`
+  const text = [
+    '-- ticket: #60',
+    'ALTER TABLE `users` ADD `t` text;',
+    '-- contract: ADR-0033 exception',
+  ].join('\n')
+  assert.deepEqual(
+    compatPlan([file], () => text),
+    { action: 'run' },
+  )
+})

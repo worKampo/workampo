@@ -8,11 +8,13 @@ const NEW = `${GLOBAL}/0012_drop_users_name.sql`
 const CONTRACT = '-- ticket: #60\n-- contract: #50\nALTER TABLE `users` DROP COLUMN `name`;'
 
 // files: [{ status, paths, text }]; text is what `git show head:<last path>` returns.
-function ctxWith(files, issues = {}) {
+function ctxWith(files, issues = {}, { branch = 'feature/226-core-prefix', adr = '' } = {}) {
   const calls = []
   const ctx = context({
     calls,
+    env: { HEAD_REF: branch },
     routes: [
+      [/^git show base:docs\/adr\/0033-expand-contract-migrations\.md$/, adr],
       [
         /^git diff --name-status -z/,
         `${files.flatMap((f) => [f.status, ...f.paths]).join('\0')}\0`,
@@ -82,12 +84,36 @@ test('a contraction fails while its Migrate issue is open or was not planned', a
   }
 })
 
-test('the ADR-0033 exception is left to the lint and reads no issue', async () => {
-  const text =
-    '-- ticket: #226\n-- contract: ADR-0033 exception\nALTER TABLE `users` RENAME TO `core_users`;'
-  const { ctx, calls } = ctxWith([
-    { status: 'A', paths: [`${GLOBAL}/0012_rename_users.sql`], text },
-  ])
-  assert.deepEqual(await errorsOf(ctx), [])
+const EXCEPTION_FILE = `${GLOBAL}/0012_rename_users.sql`
+const EXCEPTION_TEXT = [
+  '-- ticket: #226',
+  '-- contract: ADR-0033 exception',
+  'ALTER TABLE `users` RENAME TO `core_users`;',
+].join('\n')
+const GRANTED = '## Updates\n\n- In force: `ADR-0033 exception: ticket 226`.\n'
+
+test("the ADR-0033 exception passes on its ticket's branch when master grants it", () => {
+  const { ctx, calls } = ctxWith(
+    [{ status: 'A', paths: [EXCEPTION_FILE], text: EXCEPTION_TEXT }],
+    {},
+    { adr: GRANTED },
+  )
+  assert.deepEqual(errorsOf(ctx), [])
   assert.ok(!calls.some((line) => line.startsWith('gh ')), calls.join('\n'))
+})
+
+test('the ADR-0033 exception fails on another branch or when only the PR grants it', () => {
+  for (const options of [
+    { branch: 'feature/300-other', adr: GRANTED },
+    { adr: '## Updates\n\n- 2026-12-01 (the person, ticket 226): no marker.\n' },
+  ]) {
+    const { ctx } = ctxWith(
+      [{ status: 'A', paths: [EXCEPTION_FILE], text: EXCEPTION_TEXT }],
+      {},
+      options,
+    )
+    const errors = errorsOf(ctx)
+    assert.equal(errors.length, 1, JSON.stringify(options))
+    assert.match(errors[0], /0012_rename_users\.sql/)
+  }
 })

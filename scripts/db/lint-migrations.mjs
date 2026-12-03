@@ -30,15 +30,22 @@ const CREATE_TABLE = new RegExp(TABLE_STATEMENTS[0].source, 'gi')
 const table = (name) => name.replace(/^__new_/, '')
 const namesOf = (regex, sql) => [...sql.matchAll(regex)].map((match) => table(match[1]))
 
-function updatesNamesTicket(adr0033, ticket) {
+// Only this marker grants it: every Update names its own ticket, so a bare "ticket N" would not do.
+export function exceptionGranted(adr0033, ticket) {
   const updates = adr0033.split(/^## /m).find((section) => /^Updates\s*\n/.test(section))
-  return updates !== undefined && new RegExp(`\\bticket ${ticket}\\b`).test(updates)
+  return updates !== undefined && new RegExp(`${EXCEPTION}: ticket ${ticket}\\b`).test(updates)
+}
+
+// The comment lines before the first statement.
+export function headersOf(text) {
+  const lines = text.split('\n')
+  const firstStatement = lines.findIndex((line) => !line.startsWith('--'))
+  return firstStatement === -1 ? lines : lines.slice(0, firstStatement)
 }
 
 function lintOne({ text }, adr0033) {
   const lines = text.split('\n')
-  const firstStatement = lines.findIndex((line) => !line.startsWith('--'))
-  const headers = firstStatement === -1 ? lines : lines.slice(0, firstStatement)
+  const headers = headersOf(text)
   const sql = lines.filter((line) => !line.trimStart().startsWith('--')).join('\n')
   const errors = []
 
@@ -60,8 +67,8 @@ function lintOne({ text }, adr0033) {
   else if (contracts && !contract)
     errors.push('a contraction needs "-- contract: #<issue of the Migrate step>" (ADR-0033)')
   else if (contract && !contracts) errors.push('"-- contract:" on a migration with no contraction')
-  else if (contract === EXCEPTION && ticket && !updatesNamesTicket(adr0033, ticket))
-    errors.push(`the exception needs "ticket ${ticket}" in the Updates of ADR-0033`)
+  else if (contract === EXCEPTION && ticket && !exceptionGranted(adr0033, ticket))
+    errors.push(`the exception needs "${EXCEPTION}: ticket ${ticket}" in the Updates of ADR-0033`)
 
   return errors
 }
