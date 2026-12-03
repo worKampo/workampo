@@ -109,7 +109,7 @@ function newIdentity(overrides: Partial<VerifiedIdentity> = {}): VerifiedIdentit
 }
 
 async function countUsers(email: string) {
-  const row = await env.DB_GLOBAL.prepare('SELECT COUNT(*) AS n FROM users WHERE email = ?')
+  const row = await env.DB_GLOBAL.prepare('SELECT COUNT(*) AS n FROM core_users WHERE email = ?')
     .bind(email)
     .first<{ n: number }>()
 
@@ -118,7 +118,7 @@ async function countUsers(email: string) {
 
 async function identityUser({ provider, subject }: VerifiedIdentity) {
   const row = await env.DB_GLOBAL.prepare(
-    'SELECT user_id FROM identities WHERE provider = ? AND subject = ?',
+    'SELECT user_id FROM core_identities WHERE provider = ? AND subject = ?',
   )
     .bind(provider, subject)
     .first<{ user_id: string }>()
@@ -127,7 +127,7 @@ async function identityUser({ provider, subject }: VerifiedIdentity) {
 }
 
 async function sessionOf(token: string) {
-  return env.DB_GLOBAL.prepare('SELECT user_id, revoked_at FROM sessions WHERE token_hash = ?')
+  return env.DB_GLOBAL.prepare('SELECT user_id, revoked_at FROM core_sessions WHERE token_hash = ?')
     .bind(await hashSessionToken(token))
     .first()
 }

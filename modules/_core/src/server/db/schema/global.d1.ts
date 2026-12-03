@@ -10,7 +10,7 @@ import {
 } from 'drizzle-orm/sqlite-core'
 
 export const users = sqliteTable(
-  'users',
+  'core_users',
   {
     id: text().primaryKey(),
     // Lowercase and verified by the identity provider.
@@ -22,11 +22,11 @@ export const users = sqliteTable(
     createdAt: text().notNull(),
     updatedAt: text().notNull(),
   },
-  (table) => [uniqueIndex('uq_users__email').on(table.email)],
+  (table) => [uniqueIndex('uq_core_users__email').on(table.email)],
 )
 
 export const identities = sqliteTable(
-  'identities',
+  'core_identities',
   {
     provider: text({ enum: ['workos'] }).notNull(),
     // The user's id at the provider.
@@ -38,13 +38,13 @@ export const identities = sqliteTable(
   },
   (table) => [
     primaryKey({ columns: [table.provider, table.subject] }),
-    index('idx_identities__user_id').on(table.userId),
+    index('idx_core_identities__user_id').on(table.userId),
     check('identities_provider', sql`${table.provider} IN ('workos')`),
   ],
 )
 
 export const sessions = sqliteTable(
-  'sessions',
+  'core_sessions',
   {
     id: text().primaryKey(),
     userId: text()
@@ -57,13 +57,13 @@ export const sessions = sqliteTable(
     revokedAt: text(),
   },
   (table) => [
-    uniqueIndex('uq_sessions__token_hash').on(table.tokenHash),
-    index('idx_sessions__user_id').on(table.userId),
+    uniqueIndex('uq_core_sessions__token_hash').on(table.tokenHash),
+    index('idx_core_sessions__user_id').on(table.userId),
   ],
 )
 
 export const rateLimitCounters = sqliteTable(
-  'rate_limit_counters',
+  'core_rate_limit_counters',
   {
     // '<purpose>:<subject kind>:<sha256 hex>'
     key: text().notNull(),
@@ -73,13 +73,13 @@ export const rateLimitCounters = sqliteTable(
   },
   (table) => [
     primaryKey({ columns: [table.key, table.windowStartedAt] }),
-    index('idx_rate_limit_counters__expires_at').on(table.expiresAt),
+    index('idx_core_rate_limit_counters__expires_at').on(table.expiresAt),
   ],
 )
 
 // Where each company's data lives. Never credentials: the binding is resolved from the Worker's env.
 export const shards = sqliteTable(
-  'shards',
+  'core_shards',
   {
     id: text().primaryKey(),
     engine: text({ enum: ['d1'] }).notNull(),
@@ -87,13 +87,13 @@ export const shards = sqliteTable(
     createdAt: text().notNull(),
   },
   (table) => [
-    uniqueIndex('uq_shards__binding_name').on(table.bindingName),
+    uniqueIndex('uq_core_shards__binding_name').on(table.bindingName),
     check('shards_engine', sql`${table.engine} IN ('d1')`),
   ],
 )
 
 export const companies = sqliteTable(
-  'companies',
+  'core_companies',
   {
     id: text().primaryKey(),
     // A 'deleting' company keeps its slug taken until the purge removes the row.
@@ -108,15 +108,15 @@ export const companies = sqliteTable(
     updatedBy: text().notNull(),
   },
   (table) => [
-    uniqueIndex('uq_companies__slug').on(table.slug),
-    index('idx_companies__shard_id').on(table.shardId),
+    uniqueIndex('uq_core_companies__slug').on(table.slug),
+    index('idx_core_companies__shard_id').on(table.shardId),
     check('companies_status', sql`${table.status} IN ('active', 'trialing', 'deleting')`),
   ],
 )
 
 // No role here: roles are assignments in the shard, scoped to a unit.
 export const members = sqliteTable(
-  'members',
+  'core_members',
   {
     id: text().primaryKey(),
     tenantId: text()
@@ -131,14 +131,14 @@ export const members = sqliteTable(
     updatedBy: text().notNull(),
   },
   (table) => [
-    uniqueIndex('uq_members__tenant_id_user_id').on(table.tenantId, table.userId),
-    index('idx_members__user_id').on(table.userId),
+    uniqueIndex('uq_core_members__tenant_id_user_id').on(table.tenantId, table.userId),
+    index('idx_core_members__user_id').on(table.userId),
     check('members_status', sql`${table.status} IN ('active', 'suspended', 'leaving')`),
   ],
 )
 
 export const companyContacts = sqliteTable(
-  'company_contacts',
+  'core_company_contacts',
   {
     tenantId: text()
       .notNull()
@@ -151,14 +151,14 @@ export const companyContacts = sqliteTable(
   },
   (table) => [
     primaryKey({ columns: [table.tenantId, table.topic, table.userId] }),
-    index('idx_company_contacts__user_id').on(table.userId),
+    index('idx_core_company_contacts__user_id').on(table.userId),
     check('company_contacts_topic', sql`${table.topic} IN ('main')`),
   ],
 )
 
 // Not `idempotency_keys`: that name belongs to the shard.
 export const companyCreationRequests = sqliteTable(
-  'company_creation_requests',
+  'core_company_creation_requests',
   {
     userId: text()
       .notNull()
@@ -173,6 +173,6 @@ export const companyCreationRequests = sqliteTable(
   },
   (table) => [
     primaryKey({ columns: [table.userId, table.idempotencyKey] }),
-    index('idx_company_creation_requests__tenant_id').on(table.tenantId),
+    index('idx_core_company_creation_requests__tenant_id').on(table.tenantId),
   ],
 )

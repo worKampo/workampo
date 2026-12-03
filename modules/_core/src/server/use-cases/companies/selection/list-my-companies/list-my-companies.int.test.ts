@@ -45,10 +45,10 @@ async function addCompany(
   const id = crypto.randomUUID()
   await env.DB_GLOBAL.batch([
     env.DB_GLOBAL.prepare(
-      "INSERT INTO companies (id, slug, name, shard_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'shard-1', ?, ?, ?, ?)",
+      "INSERT INTO core_companies (id, slug, name, shard_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'shard-1', ?, ?, ?, ?)",
     ).bind(id, slug, name, status, AT, AT, userId),
     env.DB_GLOBAL.prepare(
-      'INSERT INTO members (id, tenant_id, user_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO core_members (id, tenant_id, user_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?)',
     ).bind(crypto.randomUUID(), id, userId, memberStatus, AT, AT, userId),
   ])
 

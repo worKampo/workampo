@@ -50,7 +50,7 @@ describe('hitRateLimit', () => {
     await hit({ subject: email, at: new Date('2030-01-01T00:30:00.000Z') })
 
     const { results } = await env.DB_GLOBAL.prepare(
-      'SELECT key, count, expires_at FROM rate_limit_counters WHERE window_started_at = ?',
+      'SELECT key, count, expires_at FROM core_rate_limit_counters WHERE window_started_at = ?',
     )
       .bind('2030-01-01T00:00:00.000Z')
       .all()

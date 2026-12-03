@@ -85,6 +85,69 @@
       "when": 1795869380545,
       "tag": "0011_add_users_language",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1796296239286,
+      "tag": "0012_rename_users_to_core_users",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1796296240556,
+      "tag": "0013_rename_identities_to_core_identities",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1796296241781,
+      "tag": "0014_rename_sessions_to_core_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1796296243118,
+      "tag": "0015_rename_rate_limit_counters_to_core_rate_limit_counters",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1796296244676,
+      "tag": "0016_rename_shards_to_core_shards",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1796296246764,
+      "tag": "0017_rename_companies_to_core_companies",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1796296249984,
+      "tag": "0018_rename_members_to_core_members",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1796296251662,
+      "tag": "0019_rename_company_contacts_to_core_company_contacts",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1796296252954,
+      "tag": "0020_rename_company_creation_requests_to_core_company_creation_requests",
+      "breakpoints": true
     }
   ]
 }

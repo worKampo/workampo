@@ -12,14 +12,18 @@ it('@id:access-96-8 a linked identity signs in to the same account with a code',
   expect(second.status).toBe(201)
   const { user } = await second.json<{ user: { id: string } }>()
   expect(user.id).toBe((await first.json<{ user: { id: string } }>()).user.id)
-  expect(await rows('SELECT id FROM users WHERE email = ?', 'linked@example.com')).toHaveLength(1)
+  expect(
+    await rows('SELECT id FROM core_users WHERE email = ?', 'linked@example.com'),
+  ).toHaveLength(1)
 })
 
 it('@id:access-96-9 an identity without a verified email answers 403', async () => {
   const response = await signIn({ email: 'unverified@example.com' })
 
   await expectProblem(response, { status: 403, code: 'access.email_not_verified' })
-  expect(await rows('SELECT id FROM users WHERE email = ?', 'unverified@example.com')).toEqual([])
+  expect(await rows('SELECT id FROM core_users WHERE email = ?', 'unverified@example.com')).toEqual(
+    [],
+  )
 })
 
 it('@id:access-96-10 a new identity with the email of another account answers 409 and links nothing', async () => {
@@ -28,9 +32,11 @@ it('@id:access-96-10 a new identity with the email of another account answers 40
   const response = await signIn({ email: 'taken@example.com' })
 
   await expectProblem(response, { status: 409, code: 'access.contact_support' })
-  expect(await rows('SELECT id FROM users WHERE email = ?', 'taken@example.com')).toHaveLength(1)
+  expect(await rows('SELECT id FROM core_users WHERE email = ?', 'taken@example.com')).toHaveLength(
+    1,
+  )
   expect(
-    await rows('SELECT user_id FROM identities WHERE subject = ?', 'fake|taken@example.com'),
+    await rows('SELECT user_id FROM core_identities WHERE subject = ?', 'fake|taken@example.com'),
   ).toEqual([])
 })
 
@@ -41,13 +47,15 @@ it('@id:access-96-11 a new verified email is saved in the account on sign-in', a
 
   expect(response.status).toBe(201)
   expect(await response.json()).toMatchObject({ user: { email: 'renamed.new@example.com' } })
-  expect(await rows('SELECT id FROM users WHERE email = ?', 'renamed.old@example.com')).toEqual([])
+  expect(
+    await rows('SELECT id FROM core_users WHERE email = ?', 'renamed.old@example.com'),
+  ).toEqual([])
 })
 
 it('@id:access-96-12 a new verified email of another account answers 409 and changes nothing', async () => {
   await insertLinkedUser({ email: 'linked@example.com', subject: 'fake|linked' })
   await insertLinkedUser({ email: 'clash@example.com', subject: 'fake|clash' })
-  const users = 'SELECT * FROM users WHERE email IN (?, ?) ORDER BY email'
+  const users = 'SELECT * FROM core_users WHERE email IN (?, ?) ORDER BY email'
   const before = await rows(users, 'linked@example.com', 'clash@example.com')
 
   const response = await signIn({ email: 'clash@example.com' })
@@ -61,10 +69,10 @@ async function insertLinkedUser({ email, subject }: { email: string; subject: st
 
   await env.DB_GLOBAL.batch([
     env.DB_GLOBAL.prepare(
-      'INSERT OR IGNORE INTO users (id, email, created_at, updated_at) VALUES (?, ?, ?, ?)',
+      'INSERT OR IGNORE INTO core_users (id, email, created_at, updated_at) VALUES (?, ?, ?, ?)',
     ).bind(crypto.randomUUID(), email, at, at),
     env.DB_GLOBAL.prepare(
-      "INSERT OR IGNORE INTO identities (provider, subject, user_id, created_at) SELECT 'workos', ?, id, ? FROM users WHERE email = ?",
+      "INSERT OR IGNORE INTO core_identities (provider, subject, user_id, created_at) SELECT 'workos', ?, id, ? FROM core_users WHERE email = ?",
     ).bind(subject, at, email),
   ])
 }

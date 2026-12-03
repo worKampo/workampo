@@ -73,7 +73,7 @@ async function createCompany(token: string) {
 }
 
 const setCompanyStatus = (company: Company, status: string) =>
-  env.DB_GLOBAL.prepare('UPDATE companies SET status = ? WHERE id = ?')
+  env.DB_GLOBAL.prepare('UPDATE core_companies SET status = ? WHERE id = ?')
     .bind(status, company.id)
     .run()
 
@@ -81,7 +81,7 @@ const setMemberStatus = (
   company: Company,
   { userId, status }: { userId: string; status: string },
 ) =>
-  env.DB_GLOBAL.prepare('UPDATE members SET status = ? WHERE tenant_id = ? AND user_id = ?')
+  env.DB_GLOBAL.prepare('UPDATE core_members SET status = ? WHERE tenant_id = ? AND user_id = ?')
     .bind(status, company.id, userId)
     .run()
 
@@ -95,7 +95,7 @@ describe('requireMember', () => {
     const { token, userId } = await newSession()
     const company = await createCompany(token)
     const member = await env.DB_GLOBAL.prepare(
-      'SELECT id FROM members WHERE tenant_id = ? AND user_id = ?',
+      'SELECT id FROM core_members WHERE tenant_id = ? AND user_id = ?',
     )
       .bind(company.id, userId)
       .first<{ id: string }>()

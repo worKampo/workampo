@@ -46,7 +46,7 @@ const patchJson = (token: string | undefined, body: unknown) =>
   patchMe({ token, body: JSON.stringify(body) })
 
 async function languageOf(userId: string) {
-  const row = await env.DB_GLOBAL.prepare('SELECT language FROM users WHERE id = ?')
+  const row = await env.DB_GLOBAL.prepare('SELECT language FROM core_users WHERE id = ?')
     .bind(userId)
     .first<{ language: string | null }>()
 

@@ -46,7 +46,7 @@ async function addMember(company: Company, assignments: { role: string; unitId?:
   const person = await newSession()
   const memberId = crypto.randomUUID()
   await env.DB_GLOBAL.prepare(
-    "INSERT INTO members (id, tenant_id, user_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', ?, ?, ?)",
+    "INSERT INTO core_members (id, tenant_id, user_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', ?, ?, ?)",
   )
     .bind(memberId, company.id, person.userId, AT, AT, person.userId)
     .run()
