@@ -6,10 +6,12 @@ type Request = { tenantId: string; shardId: string; status: string }
 
 const KEEP_MS = 7 * 24 * 60 * 60 * 1000 // the person, 2026-12-03 (#162)
 const LIVE = ['active', 'trialing']
-// D1's free plan allows 50 queries per invocation and 100 bound parameters per query.
-// shortcut: at most 500 old requests looked at per day; page across runs if creations outgrow it.
+// paid-plan(ADR-0056): D1 Free allows 50 queries per cron run, shared with deleteExpiredCounters,
+// and 100 bound parameters per query: pages of 50 and a budget of 40 queries; every run starts over,
+// so some 500 old half-created companies (10 pages with one shard) would hide the rows after them.
+// Upgrade: on Workers Paid, raise QUERY_BUDGET or loop until the pages run out.
 const PAGE = 50
-const MAX_PAGES = 10
+const QUERY_BUDGET = 40
 
 // A request older than 7 days no longer serves a retry. One of a half-created company stays:
 // it is what lets its creator complete it (#161). The daily cron runs this.
@@ -17,11 +19,18 @@ export async function purgeCreationRequests(env: Env, now: Date) {
   const before = new Date(now.getTime() - KEEP_MS).toISOString()
   const requests = companyCreationRequestRepo(env)
   let after = ''
+  let used = 0
 
-  for (let page = 0; page < MAX_PAGES; page++) {
+  while (used < QUERY_BUDGET) {
     const old = await requests.listOlderThan({ before, after, limit: PAGE })
+    // Each shard costs its query plus, the first time in an isolate, the lookup of its binding.
+    const shards = new Set(old.map(({ shardId }) => shardId)).size
+    used += 1
+    if (used + 2 * shards + 1 > QUERY_BUDGET) return
     const done = await completeOrGone(env, old)
+    used += 2 * shards
     if (done.length) await requests.deleteOlderThan({ tenantIds: done, before })
+    used += 1
     const last = old.at(-1)
     if (!last || old.length < PAGE) return
     after = last.tenantId
