@@ -99,8 +99,10 @@ export async function review(io, { args, config }) {
   )
 }
 
-// A review the person or the App asked for with "@coderabbitai review" after CodeRabbit's last
-// review or notice: the check of the head may have completed in an earlier round.
+// A review the person or the App asked for with "@coderabbitai review" and CodeRabbit has not
+// finished: the check of the head may have completed in an earlier round. CodeRabbit answers the
+// command with a new comment it edits when done; its reviews don't count, since a reply in a
+// thread is a review too, nor does its summary, posted before the request.
 function isReviewAsked(io, { repository, number, config }) {
   const trusted = [config.github.account, `${config.github.agentsApp.name}[bot]`]
   const comments = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
@@ -109,19 +111,13 @@ function isReviewAsked(io, { repository, number, config }) {
     .at(-1)
   if (!asked) return false
 
-  const answered = [
-    ...ghList(io, { path: `repos/${repository}/pulls/${number}/reviews` })
-      .filter(isCodeRabbit)
-      .map((r) => r.submitted_at),
-    ...comments
-      .filter(isCodeRabbit)
-      .filter((c) =>
-        /Review (finished|skipped|limit reached)|No actionable comments/i.test(c.body ?? ''),
-      )
-      .map((c) => c.updated_at ?? c.created_at),
-  ]
-
-  return !answered.some((at) => at && at > asked.created_at)
+  // Timestamps have one-second resolution: an answer in the same second as the request counts.
+  return !comments.some(
+    (c) =>
+      isCodeRabbit(c) &&
+      c.created_at >= asked.created_at &&
+      /Review (finished|skipped|limit reached)|No actionable comments/i.test(c.body ?? ''),
+  )
 }
 
 // Every open alert of the PR, not only those CodeQL posts as a thread on a diff line; a string

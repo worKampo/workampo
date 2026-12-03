@@ -225,6 +225,56 @@ test('review: --wait waits for CodeRabbit to answer a review asked after its las
   assert.match(io.output.join('\n'), /CodeRabbit still reviewing PR #7/)
 })
 
+const request = (login, at) => ({
+  id: 8,
+  user: { login, type: login.endsWith('[bot]') ? 'Bot' : 'User' },
+  created_at: at,
+  body: '@coderabbitai review',
+})
+const finished = (at) => ({
+  id: 9,
+  user: CODERABBIT,
+  created_at: at,
+  updated_at: '2026-12-03T10:03:00Z',
+  body: 'Action performed\n\nReview finished.',
+})
+
+for (const [name, comments, reviews, isWaiting] of [
+  ['an untrusted request is ignored', [request('someone', '2026-12-03T10:00:00Z')], [], false],
+  [
+    'an answer in the same second as the request counts',
+    [request('workampo-dev', '2026-12-03T10:00:00Z'), finished('2026-12-03T10:00:00Z')],
+    [],
+    false,
+  ],
+  [
+    'only the last request counts',
+    [
+      request('workampo-dev', '2026-12-03T09:00:00Z'),
+      finished('2026-12-03T09:00:05Z'),
+      request('workampo-agents[bot]', '2026-12-03T10:00:00Z'),
+    ],
+    [],
+    true,
+  ],
+  [
+    'a CodeRabbit reply in a thread after the request is not the answer',
+    [request('workampo-dev', '2026-12-03T10:00:00Z')],
+    [{ id: 2, user: CODERABBIT, submitted_at: '2026-12-03T10:01:00Z', body: '' }],
+    true,
+  ],
+])
+  test(`review: a review request, ${name}`, async () => {
+    const responses = prResponses()
+    responses[`gh api ${REPO}/pulls/7/reviews`] = lines(reviews)
+    responses[`gh api ${REPO}/issues/7/comments`] = lines(comments)
+    const io = fakeIo(responses)
+
+    await review(io, { args: { numbers: [7] }, config: CONFIG })
+
+    assert.equal(/CodeRabbit still reviewing PR #7/.test(io.output.join('\n')), isWaiting)
+  })
+
 test('review: --wait gives up after 20 minutes', async () => {
   const io = fakeIo(prResponses({ checks: [{ name: 'CodeRabbit', status: 'queued' }] }))
 
