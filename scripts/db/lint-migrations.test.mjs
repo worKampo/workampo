@@ -112,6 +112,32 @@ test('comments and string literals are not statements', async () => {
   )
 })
 
+test('an UPDATE after a WITH clause or with OR still names its table', async () => {
+  for (const second of [
+    "WITH d AS (SELECT 'x' AS t)\nUPDATE units SET t = (SELECT t FROM d);",
+    "UPDATE OR IGNORE units SET t = 'x';",
+  ])
+    await assertFails(sql(['-- ticket: #96'], "UPDATE users SET t = 'x';", second))
+})
+
+test('blank lines may separate the headers', async () => {
+  await assertPasses(sql(['-- ticket: #96', '', '-- contract: #50'], 'DROP TABLE `users`;'))
+})
+
+test('a quoted identifier with "--" is no comment', async () => {
+  await assertFails(sql(['-- ticket: #96'], 'ALTER TABLE "users--archive" DROP COLUMN name;'))
+})
+
+test('a unique index after CREATE TABLE IF NOT EXISTS is a contraction', async () => {
+  await assertFails(
+    sql(
+      ['-- ticket: #96'],
+      'CREATE TABLE IF NOT EXISTS users (id text, email text);',
+      'CREATE UNIQUE INDEX uq_users_email ON users(email);',
+    ),
+  )
+})
+
 test('a schema prefix or REPLACE INTO still names the table', async () => {
   await assertFails(
     sql(
@@ -136,6 +162,17 @@ test('bracketed, quoted or schema-qualified names are still read', async () => {
   ])
     await assertFails(sql(['-- ticket: #96'], index))
   await assertFails(sql(['-- ticket: #96'], 'ALTER TABLE "my users" DROP COLUMN x;'))
+})
+
+test('a renamed table keeps being one table under its new name', async () => {
+  await assertPasses(
+    sql(
+      ['-- ticket: #226', '-- contract: ADR-0033 exception'],
+      'ALTER TABLE `users` RENAME TO `core_users`;',
+      'DROP INDEX `uq_users__email`;',
+      'CREATE UNIQUE INDEX `uq_core_users__email` ON `core_users` (`email`);',
+    ),
+  )
 })
 
 test('a column named like a keyword is no contraction', async () => {

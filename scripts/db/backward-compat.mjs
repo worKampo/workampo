@@ -6,30 +6,41 @@ import { cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { parseNameStatus } from '../checks/context.mjs'
+import { branchTicket, parseNameStatus } from '../checks/context.mjs'
 import { isMigration } from '../checks/migrations.mjs'
 import { main, ROOT } from './d1.mjs'
 import { EXCEPTION, exceptionGranted, headersOf } from './lint-migrations.mjs'
 
 const MIGRATIONS = join('packages', 'db', 'migrations')
 
+// Git may pair a new migration with a deleted one as a rename: its new path is new too.
 export function newMigrations(entries) {
   return entries
-    .filter(({ status, paths }) => status === 'A' && isMigration(paths[0]))
-    .map(({ paths }) => paths[0])
+    .filter(({ status, paths }) => 'AR'.includes(status) && isMigration(paths.at(-1)))
+    .map(({ paths }) => paths.at(-1))
 }
 
-// An exception ADR-0033 does not grant runs the test: it fails closed even outside `check:ci`.
-export function compatPlan(files, readText, adr0033) {
+// Skips only for the base's grant to this branch's own ticket; anything else runs the test, so it
+// fails closed even outside `check:ci`.
+export function compatPlan(files, readText, baseAdr0033, branchTicket) {
   if (!files.length)
     return { action: 'skip', reason: 'No new migration: backward compatibility skipped.' }
   const excepted = files.filter((file) => {
-    const headers = headersOf(readText(file))
-    const ticket = /^-- ticket: #(\d+)/.exec(headers[0] ?? '')?.[1]
+    const headers = headersOf(readText(file)).map((line) => line.trim())
+    const ticket = Number(/^-- ticket: #(\d+)/.exec(headers[0] ?? '')?.[1])
     return (
-      headers.includes(`-- contract: ${EXCEPTION}`) && exceptionGranted(adr0033, Number(ticket))
+      headers.includes(`-- contract: ${EXCEPTION}`) &&
+      ticket === branchTicket &&
+      exceptionGranted(baseAdr0033, ticket)
     )
   })
+  // The excepted migration breaks the base by design, so the others cannot be tested beside it.
+  if (excepted.length && excepted.length < files.length)
+    throw new Error(
+      `The ${EXCEPTION} skips the test only when every new migration has it: move ${files
+        .filter((file) => !excepted.includes(file))
+        .join(', ')} to another PR.`,
+    )
   if (excepted.length)
     return {
       action: 'skip',
@@ -91,11 +102,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
     // CI checks out with full history, so origin/master exists; without it this fails loudly.
     const base = run('git', ['merge-base', 'origin/master', 'HEAD']).trim()
     const entries = parseNameStatus(run('git', ['diff', '--name-status', '-z', base, 'HEAD']))
-    const read = (file) => readFileSync(join(ROOT, file), 'utf8')
+    // On a pull_request run HEAD is a detached merge commit: the branch comes from Actions.
+    const branch =
+      process.env.GITHUB_HEAD_REF || run('git', ['rev-parse', '--abbrev-ref', 'HEAD']).trim()
     const plan = compatPlan(
       newMigrations(entries),
-      read,
-      read('docs/adr/0033-expand-contract-migrations.md'),
+      (file) => readFileSync(join(ROOT, file), 'utf8'),
+      run('git', ['show', `${base}:docs/adr/0033-expand-contract-migrations.md`]),
+      branchTicket(branch),
     )
     if (plan.action === 'skip') return console.log(plan.reason)
     runBaseTests(base)

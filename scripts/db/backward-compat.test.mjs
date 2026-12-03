@@ -16,10 +16,12 @@ test('new migrations are the added .sql files under packages/db/migrations', asy
     { status: 'D', paths: [`${GLOBAL}/0010_add_users_name.sql`] },
     { status: 'A', paths: ['scripts/db/fixtures/seed.sql'] },
     { status: 'A', paths: [`${GLOBAL}/README.md`] },
+    { status: 'R', paths: [`${GLOBAL}/0009_x.sql`, `${GLOBAL}/0013_add_users_role.sql`] },
   ]
   assert.deepEqual(newMigrations(entries), [
     `${GLOBAL}/0012_add_users_title.sql`,
     `${SHARD}/0003_create_teams.sql`,
+    `${GLOBAL}/0013_add_users_role.sql`,
   ])
   assert.deepEqual(newMigrations([]), [])
 })
@@ -33,21 +35,37 @@ test('without new migrations the compat test is skipped', async () => {
   assert.ok(plan.reason.length > 0)
 })
 
-test('a new migration with the ADR-0033 exception skips it with a notice', async () => {
+test('an excepted migration beside one without the exception fails the plan', () => {
   const texts = {
     [`${GLOBAL}/0012_add_users_title.sql`]: '-- ticket: #226\nALTER TABLE `users` ADD `t` text;',
     [`${GLOBAL}/0013_rename_users.sql`]:
       '-- ticket: #226\n-- contract: ADR-0033 exception\nALTER TABLE `users` RENAME TO `core_users`;',
   }
+  assert.throws(
+    () => compatPlan(Object.keys(texts), (path) => texts[path], GRANTED, 226),
+    /0012_add_users_title\.sql/,
+  )
+})
+
+test('new migrations all with the ADR-0033 exception skip it with a notice', async () => {
+  const texts = {
+    [`${GLOBAL}/0013_rename_users.sql`]:
+      '-- ticket: #226\n-- contract: ADR-0033 exception\nALTER TABLE `users` RENAME TO `core_users`;',
+  }
   const read = (path) => texts[path]
-  const plan = compatPlan(Object.keys(texts), read, GRANTED)
+  const plan = compatPlan(Object.keys(texts), read, GRANTED, 226)
   assert.equal(plan.action, 'skip')
   assert.match(plan.reason, /exception/i)
   assert.match(plan.reason, /0013_rename_users\.sql/)
-  // Not granted: the test runs.
-  assert.deepEqual(compatPlan(Object.keys(texts), read, '## Updates\n\n- Nothing.\n'), {
-    action: 'run',
-  })
+  // A trailing space is still the header.
+  const spaced = (path) => read(path).replace('exception\n', 'exception \n')
+  assert.equal(compatPlan(Object.keys(texts), spaced, GRANTED, 226).action, 'skip')
+  // Not granted by the base, or on another ticket's branch: the test runs.
+  for (const [adr, ticket] of [
+    ['## Updates\n\n- Nothing.\n', 226],
+    [GRANTED, 300],
+  ])
+    assert.deepEqual(compatPlan(Object.keys(texts), read, adr, ticket), { action: 'run' })
 })
 
 test('new migrations without the exception run the compat test', async () => {
@@ -70,7 +88,7 @@ test('the exception counts only as a header, never in the body', () => {
     '-- contract: ADR-0033 exception',
   ].join('\n')
   assert.deepEqual(
-    compatPlan([file], () => text, GRANTED),
+    compatPlan([file], () => text, GRANTED, 60),
     { action: 'run' },
   )
 })

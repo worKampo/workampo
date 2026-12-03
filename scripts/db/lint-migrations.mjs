@@ -18,8 +18,8 @@ const TABLE_STATEMENTS = [
   `DROP\\s+TABLE\\s+(?:IF\\s+EXISTS\\s+)?${NAME}`,
   `CREATE\\s+(?:UNIQUE\\s+)?${INDEX_ON}`,
   `(?:INSERT(?:\\s+OR\\s+\\w+)?|REPLACE)\\s+INTO\\s+${NAME}`,
-  // Anchored to a statement start: a foreign key's `ON UPDATE no action` is not one.
-  `(?:^|;)\\s*UPDATE\\s+${NAME}`,
+  // Anchored to a statement start or a `WITH` clause's end: a foreign key's `ON UPDATE` is not one.
+  `(?:^|;|\\))\\s*UPDATE\\s+(?:OR\\s+\\w+\\s+)?${NAME}`,
   `DELETE\\s+FROM\\s+${NAME}`,
 ].map((source) => new RegExp(source, 'gim'))
 // Read with identifiers masked, so a column named `rename` is no keyword. SQLite's
@@ -27,10 +27,14 @@ const TABLE_STATEMENTS = [
 const CONTRACTIONS = [/\bDROP\s+TABLE\b/i, /\bALTER\s+TABLE\s+\S+\s+DROP\b/i, /\bRENAME\b/i]
 const QUOTED = /`[^`]+`|"[^"]+"|\[[^\]]+\]/g
 const REBUILD = /__new_\w/
-// Comments and string literals never count as statements.
-const NOT_SQL = /\/\*[\s\S]*?\*\/|--[^\n]*|'(?:[^']|'')*'/g
+// Comments and string literals never count as statements; a quoted identifier is kept whole, so
+// `"users--archive"` is no comment.
+const NOT_SQL =
+  /(`(?:[^`]|``)*`|"(?:[^"]|"")*"|\[[^\]]*\])|\/\*[\s\S]*?\*\/|--[^\n]*|'(?:[^']|'')*'/g
 const UNIQUE_INDEX = new RegExp(`CREATE\\s+UNIQUE\\s+${INDEX_ON}`, 'gi')
-const CREATE_TABLE = new RegExp(TABLE_STATEMENTS[0].source, 'gi')
+// `IF NOT EXISTS` may meet an existing table: only an unconditional create makes it new.
+const CREATE_TABLE = new RegExp(`CREATE\\s+TABLE\\s+(?!IF\\s+NOT\\s+EXISTS\\b)${NAME}`, 'gi')
+const RENAME_TABLE = new RegExp(`ALTER\\s+TABLE\\s+${NAME}\\s+RENAME\\s+TO\\s+${NAME}`, 'gi')
 
 // Drizzle rebuilds a table through `__new_<table>`: still that table.
 const table = (name) => name.replace(/^[`"[]|[`"\]]$/g, '').replace(/^__new_/, '')
@@ -42,23 +46,33 @@ export function exceptionGranted(adr0033, ticket) {
   return updates !== undefined && new RegExp(`${EXCEPTION}: ticket ${ticket}\\b`).test(updates)
 }
 
-// The comment lines before the first statement.
+// The comment lines before the first statement; blank lines may separate them.
 export function headersOf(text) {
   const lines = text.split('\n')
-  const firstStatement = lines.findIndex((line) => !line.startsWith('--'))
+  const firstStatement = lines.findIndex((line) => line.trim() && !line.startsWith('--'))
   return firstStatement === -1 ? lines : lines.slice(0, firstStatement)
 }
 
 function lintOne({ text }, adr0033) {
   const lines = text.split('\n')
   const headers = headersOf(text)
-  const sql = text.replace(NOT_SQL, (match) => (match.startsWith("'") ? "''" : ' '))
+  const sql = text.replace(NOT_SQL, (match, quoted) =>
+    quoted ? match : match.startsWith("'") ? "''" : ' ',
+  )
   const errors = []
 
   const ticket = TICKET.exec(lines[0])?.[1]
   if (!ticket) errors.push('the first line must be "-- ticket: #<issue>"')
 
-  const tables = new Set(TABLE_STATEMENTS.flatMap((regex) => namesOf(regex, sql)))
+  // A renamed table is still the one table: its new name maps back to the old one.
+  const renamed = new Map(
+    [...sql.matchAll(RENAME_TABLE)].map(([, from, to]) => [table(to), table(from)]),
+  )
+  const tables = new Set(
+    TABLE_STATEMENTS.flatMap((regex) => namesOf(regex, sql)).map(
+      (name) => renamed.get(name) ?? name,
+    ),
+  )
   if (tables.size > 1) errors.push(`one table per migration, found ${[...tables].join(', ')}`)
 
   const created = new Set(namesOf(CREATE_TABLE, sql))
