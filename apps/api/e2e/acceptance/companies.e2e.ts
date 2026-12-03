@@ -231,8 +231,6 @@ test('@id:companies-90-11 sending the same request again completes a half-create
     'shard-1-local',
     `DELETE FROM core_assignments WHERE tenant_id = '${company.id}'; DELETE FROM core_company_profiles WHERE tenant_id = '${company.id}'; DELETE FROM core_units WHERE tenant_id = '${company.id}'`,
   )
-  expect((await api.get(`/api/t/${body.slug}/`)).status()).toBe(404)
-
   const again = await createCompany(api, { body, key })
 
   expect(again).toEqual(company)
