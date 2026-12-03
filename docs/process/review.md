@@ -30,6 +30,7 @@ From [ADR-0032](../adr/0032-security-reviewer.md). Mandatory in critical zones a
 - Secrets out of code, logs and errors.
 - Headers: CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`.
 - No personal data in logs, Sentry, telemetry or analytics.
+- A diff to the migration guard itself (the "Updates" of ADR-0033, `scripts/db/lint-migrations.mjs`, `scripts/db/backward-compat.mjs`, `scripts/checks/migrations.mjs`, the `check*` scripts of `package.json`) is reviewed as a change to a security control: the PR runs its own version of these checks.
 
 ### API checklist
 

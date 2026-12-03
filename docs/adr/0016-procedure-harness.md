@@ -28,6 +28,7 @@ Repeated work should not depend on manual steps or on one tool. Each procedure i
 | `pnpm plan:sync` | — | writes the tasks of `tasks.md` as a checklist in the issue ([ADR-0034](0034-prds-slicing-and-ticket-format.md)) |
 | `pnpm db:migration:new --global\|--shard [--data]` | `db-migrations.md` | new migration: schema (wraps `drizzle-kit generate`) or reference data (`--data`, wraps `drizzle-kit generate --custom`); adds the headers of [ADR-0033](0033-expand-contract-migrations.md) and [ADR-0042](0042-traceability.md) ([ADR-0044](0044-migrations-reference-data-seeds-and-backfills.md)) |
 | `pnpm db:lint-migrations` | `db-migrations.md` | blocks unauthorized contractions ([ADR-0033](0033-expand-contract-migrations.md)) |
+| `pnpm db:backward-compat` | `db-migrations.md` | runs the base's D1 tests against a PR's new migrations, in `check:ci` ([ADR-0033](0033-expand-contract-migrations.md)) |
 | `pnpm test:new` | `testing.md` | integration test template with seed and mocked `fetch` ([ADR-0029](0029-testing-strategy.md)) |
 | `pnpm e2e` | `e2e.md` | runs the E2E tests against `wrangler dev` ([ADR-0029](0029-testing-strategy.md)) |
 | `pnpm e2e:new` | `e2e.md` | Playwright template with `data-testid` and fake login ([ADR-0029](0029-testing-strategy.md)) |

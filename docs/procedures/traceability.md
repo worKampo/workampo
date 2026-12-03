@@ -40,7 +40,7 @@ No hand-written version constants: the version is the commit SHA; the `version` 
 
 ## CI checks
 
-Run in CI on every PR (`.github/workflows/traceability.yml`) by `pnpm check:pr`, one script per check in [`scripts/checks/`](../../scripts/checks/pr.mjs). Locally they need the PR's environment variables, so they run in CI only.
+Run in CI on every PR (`.github/workflows/traceability.yml`) by `pnpm check:pr`, one script per check in [`scripts/checks/`](../../scripts/checks/pr.mjs). Locally they need the PR's environment variables, so they run in CI only. Its job, `check-pr`, is a required check of `master`.
 
 | Check | Rule |
 |---|---|
@@ -54,9 +54,10 @@ Run in CI on every PR (`.github/workflows/traceability.yml`) by `pnpm check:pr`,
 | Author | Every commit has the project's *noreply* email (see the [bootstrap](../process/bootstrap.md)) |
 | Emails in the diff | None except the project's noreply and the test domains of [review](../process/review.md#no-entra) |
 | `paid-plan` marks | Format `paid-plan(<ADR>)` |
+| Migrations | A `.sql` already on `master` is not edited, deleted or renamed; the issue of a `-- contract: #M` header is closed as completed ([migrations](db-migrations.md)) |
 | Duplicated `.tsx` | jscpd; warning only |
 
 ### Learned in practice
 
-- **Renovate**: branches `renovate/*` and the Renovate App identity are excluded from the branch-name and author checks.
+- **Renovate**: branches `renovate/*` and the Renovate App identity are excluded from the branch-name and author checks. Only while every commit is Renovate's: to update such a branch, use Renovate's own rebase, never a local merge, or the required `check-pr` blocks it.
 - **Author check in squash merges**: GitHub sets the `master` commit author to whoever opened the PR, so the check looks at the PR's commits, not at the resulting `master` commit.

@@ -11,6 +11,7 @@ import { createContext } from './context.mjs'
 import * as duplication from './duplication.mjs'
 import * as emails from './emails.mjs'
 import * as examples from './examples.mjs'
+import * as migrations from './migrations.mjs'
 import * as paidPlan from './paid-plan.mjs'
 import * as prBody from './pr-body.mjs'
 import * as size from './size.mjs'
@@ -28,6 +29,7 @@ export const CHECKS = [
   emails,
   paidPlan,
   duplication,
+  migrations,
 ]
 const REQUIRED_ENV = ['BASE_SHA', 'HEAD_SHA', 'HEAD_REF', 'GH_REPO']
 
