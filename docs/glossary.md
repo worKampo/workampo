@@ -14,7 +14,7 @@ A person with an account; one user can belong to several companies. [ADR-0054](a
 
 ### membership
 
-The link between a user and a company, with its status, in `DB_GLOBAL` (`members`). It carries no role: roles are [assignments](#assignment) in the shard. [ADR-0054](adr/0054-roles-and-permissions.md), [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
+The link between a user and a company, with its status, in `DB_GLOBAL` (`core_members`). It carries no role: roles are [assignments](#assignment) in the shard. [ADR-0054](adr/0054-roles-and-permissions.md), [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
 
 ### role
 
@@ -30,7 +30,7 @@ A role given to a member on a unit, kept in the shard; the owner holds it on the
 
 ### main contact
 
-The member the company is addressed through; data in `company_contacts`, not a role, and it grants no permission. [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
+The member the company is addressed through; data in `core_company_contacts`, not a role, and it grants no permission. [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
 
 ### staff
 

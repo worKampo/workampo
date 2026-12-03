@@ -46,13 +46,13 @@ async function addMember(company: Company, assignments: { role: string; unitId?:
   const person = await newSession()
   const memberId = crypto.randomUUID()
   await env.DB_GLOBAL.prepare(
-    "INSERT INTO members (id, tenant_id, user_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', ?, ?, ?)",
+    "INSERT INTO core_members (id, tenant_id, user_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', ?, ?, ?)",
   )
     .bind(memberId, company.id, person.userId, AT, AT, person.userId)
     .run()
   for (const { role, unitId = company.id } of assignments)
     await env.DB_SHARD_1.prepare(
-      'INSERT INTO assignments (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      'INSERT INTO core_assignments (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
     )
       .bind(crypto.randomUUID(), company.id, memberId, role, unitId, AT)
       .run()
@@ -63,7 +63,7 @@ async function addMember(company: Company, assignments: { role: string; unitId?:
 async function addChildUnit(company: Company) {
   const id = crypto.randomUUID()
   await env.DB_SHARD_1.prepare(
-    "INSERT INTO units (id, tenant_id, parent_id, name, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'Almacén', 'department', ?, '{}', 1, ?, ?, ?)",
+    "INSERT INTO core_units (id, tenant_id, parent_id, name, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'Almacén', 'department', ?, '{}', 1, ?, ?, ?)",
   )
     .bind(id, company.id, company.id, `${company.id}/${id}/`, AT, AT, company.id)
     .run()
@@ -126,7 +126,7 @@ describe('GET /api/t/:slug/', () => {
     const child = await addChildUnit(company)
     const unassigned = await addMember(company, [])
     const onlyChild = await addMember(company, [{ role: 'owner', unitId: child }])
-    await env.DB_SHARD_1.prepare('DELETE FROM assignments WHERE tenant_id = ? AND unit_id = ?')
+    await env.DB_SHARD_1.prepare('DELETE FROM core_assignments WHERE tenant_id = ? AND unit_id = ?')
       .bind(company.id, company.id)
       .run()
 

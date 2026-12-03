@@ -50,7 +50,7 @@ async function sessionOf(userId: string, { createdAgoMs = 0, isRevoked = false }
   const token = newSessionToken()
   const createdAt = new Date(Date.now() - createdAgoMs)
   await env.DB_GLOBAL.prepare(
-    "INSERT INTO users (id, email, created_at, updated_at) VALUES (?, ?, '2026-01-01', '2026-01-01')",
+    "INSERT INTO core_users (id, email, created_at, updated_at) VALUES (?, ?, '2026-01-01', '2026-01-01')",
   )
     .bind(userId, `${userId}@example.com`)
     .run()

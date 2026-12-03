@@ -83,7 +83,9 @@ it('@id:companies-90-8 /api/me says an account without a name has none', async (
 it('@id:companies-90-9 /api/me gives the name of an account that has one', async () => {
   const token = sessionToken(await signIn({ email: newEmail() }))
   const { id } = await (await me(token)).json<{ id: string }>()
-  await env.DB_GLOBAL.prepare("UPDATE users SET name = 'Ana Núñez' WHERE id = ?").bind(id).run()
+  await env.DB_GLOBAL.prepare("UPDATE core_users SET name = 'Ana Núñez' WHERE id = ?")
+    .bind(id)
+    .run()
 
   const response = await me(token)
 
@@ -105,10 +107,10 @@ async function insertSession({ token, createdAt }: { token: string; createdAt: D
 
   await env.DB_GLOBAL.batch([
     env.DB_GLOBAL.prepare(
-      'INSERT INTO users (id, email, created_at, updated_at) VALUES (?, ?, ?, ?)',
+      'INSERT INTO core_users (id, email, created_at, updated_at) VALUES (?, ?, ?, ?)',
     ).bind(userId, `new-${userId}@example.com`, at, at),
     env.DB_GLOBAL.prepare(
-      'INSERT INTO sessions (id, user_id, token_hash, created_at, expires_at, revoked_at) VALUES (?, ?, ?, ?, ?, NULL)',
+      'INSERT INTO core_sessions (id, user_id, token_hash, created_at, expires_at, revoked_at) VALUES (?, ?, ?, ?, ?, NULL)',
     ).bind(crypto.randomUUID(), userId, await sha256Hex(token), at, expiresAt),
   ])
 }

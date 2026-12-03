@@ -72,7 +72,7 @@ export async function expectProblem(
 }
 
 export async function countUsers(email: string) {
-  const row = await env.DB_GLOBAL.prepare('SELECT COUNT(*) AS n FROM users WHERE email = ?')
+  const row = await env.DB_GLOBAL.prepare('SELECT COUNT(*) AS n FROM core_users WHERE email = ?')
     .bind(email)
     .first<{ n: number }>()
 

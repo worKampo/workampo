@@ -69,7 +69,7 @@ async function expectProblem(
 
 // Rows of `table` whose `column` is `value`, in the database that holds the table.
 async function count(table: string, [column, value]: [string, unknown]) {
-  const db = ['units', 'assignments', 'company_profiles'].includes(table)
+  const db = ['core_units', 'core_assignments', 'core_company_profiles'].includes(table)
     ? env.DB_SHARD_1
     : env.DB_GLOBAL
   const row = await db
@@ -80,14 +80,14 @@ async function count(table: string, [column, value]: [string, unknown]) {
   return row?.n
 }
 
-const companiesWithSlug = (slug: string) => count('companies', ['slug', slug])
-const companiesOf = (userId: string) => count('members', ['user_id', userId])
+const companiesWithSlug = (slug: string) => count('core_companies', ['slug', slug])
+const companiesOf = (userId: string) => count('core_members', ['user_id', userId])
 
 async function shardRows(tenantId: string) {
   return {
-    units: await count('units', ['tenant_id', tenantId]),
-    assignments: await count('assignments', ['tenant_id', tenantId]),
-    profiles: await count('company_profiles', ['tenant_id', tenantId]),
+    units: await count('core_units', ['tenant_id', tenantId]),
+    assignments: await count('core_assignments', ['tenant_id', tenantId]),
+    profiles: await count('core_company_profiles', ['tenant_id', tenantId]),
   }
 }
 
@@ -114,17 +114,21 @@ describe('POST /api/companies', () => {
     })
     expect(new URL(company.url).pathname).toBe(`/c/${slug}/`)
     expect(
-      await env.DB_GLOBAL.prepare('SELECT slug, name, shard_id, status FROM companies WHERE id = ?')
+      await env.DB_GLOBAL.prepare(
+        'SELECT slug, name, shard_id, status FROM core_companies WHERE id = ?',
+      )
         .bind(company.id)
         .first(),
     ).toEqual({ slug, name: valid.name, shard_id: 'shard-1', status: 'active' })
     expect(
-      await env.DB_GLOBAL.prepare('SELECT user_id, status FROM members WHERE tenant_id = ?')
+      await env.DB_GLOBAL.prepare('SELECT user_id, status FROM core_members WHERE tenant_id = ?')
         .bind(company.id)
         .all(),
     ).toMatchObject({ results: [{ user_id: userId, status: 'active' }] })
     expect(
-      await env.DB_GLOBAL.prepare('SELECT topic, user_id FROM company_contacts WHERE tenant_id = ?')
+      await env.DB_GLOBAL.prepare(
+        'SELECT topic, user_id FROM core_company_contacts WHERE tenant_id = ?',
+      )
         .bind(company.id)
         .all(),
     ).toMatchObject({ results: [{ topic: 'main', user_id: userId }] })
@@ -138,7 +142,7 @@ describe('POST /api/companies', () => {
 
     expect(
       await env.DB_SHARD_1.prepare(
-        'SELECT id, parent_id, name, kind, path, is_active FROM units WHERE tenant_id = ?',
+        'SELECT id, parent_id, name, kind, path, is_active FROM core_units WHERE tenant_id = ?',
       )
         .bind(company.id)
         .all(),
@@ -154,12 +158,12 @@ describe('POST /api/companies', () => {
         },
       ],
     })
-    const member = await env.DB_GLOBAL.prepare('SELECT id FROM members WHERE tenant_id = ?')
+    const member = await env.DB_GLOBAL.prepare('SELECT id FROM core_members WHERE tenant_id = ?')
       .bind(company.id)
       .first<{ id: string }>()
     expect(
       await env.DB_SHARD_1.prepare(
-        'SELECT member_id, role_key, unit_id FROM assignments WHERE tenant_id = ?',
+        'SELECT member_id, role_key, unit_id FROM core_assignments WHERE tenant_id = ?',
       )
         .bind(company.id)
         .all(),
@@ -183,7 +187,7 @@ describe('POST /api/companies', () => {
 
     expect(
       await env.DB_SHARD_1.prepare(
-        'SELECT default_language FROM company_profiles WHERE tenant_id = ?',
+        'SELECT default_language FROM core_company_profiles WHERE tenant_id = ?',
       )
         .bind(company.id)
         .first(),
@@ -227,7 +231,9 @@ describe('POST /api/companies', () => {
 
   it('@id:companies-90-9 an account that has a name keeps it, whatever is sent', async () => {
     const { token, userId } = await newSession()
-    await env.DB_GLOBAL.prepare("UPDATE users SET name = 'Ana' WHERE id = ?").bind(userId).run()
+    await env.DB_GLOBAL.prepare("UPDATE core_users SET name = 'Ana' WHERE id = ?")
+      .bind(userId)
+      .run()
 
     const withName = await post(token, { body: { ...valid, slug: newSlug(), userName: 'Otra' } })
     const { userName: _, ...withoutName } = valid
@@ -254,7 +260,7 @@ describe('POST /api/companies', () => {
   it('@id:companies-90-3 the slug of a company being deleted stays taken', async () => {
     const slug = newSlug()
     await post((await newSession()).token, { body: { ...valid, slug } })
-    await env.DB_GLOBAL.prepare("UPDATE companies SET status = 'deleting' WHERE slug = ?")
+    await env.DB_GLOBAL.prepare("UPDATE core_companies SET status = 'deleting' WHERE slug = ?")
       .bind(slug)
       .run()
 
@@ -406,12 +412,12 @@ describe('POST /api/companies when the same slug or request arrives twice', () =
     expect(answers.map((a) => a.status).sort()).toEqual([201, 409])
     const loser = answers.find((a) => a.status === 409)
     if (loser) await expectProblem(loser, { status: 409, code: 'companies.slug_taken' })
-    const company = await env.DB_GLOBAL.prepare('SELECT id FROM companies WHERE slug = ?')
+    const company = await env.DB_GLOBAL.prepare('SELECT id FROM core_companies WHERE slug = ?')
       .bind(slug)
       .first<{ id: string }>()
     expect(await companiesWithSlug(slug)).toBe(1)
-    expect(await count('members', ['tenant_id', company?.id])).toBe(1)
-    expect(await count('company_contacts', ['tenant_id', company?.id])).toBe(1)
+    expect(await count('core_members', ['tenant_id', company?.id])).toBe(1)
+    expect(await count('core_company_contacts', ['tenant_id', company?.id])).toBe(1)
   })
 
   it('@id:companies-90-11 a half-created company is completed once by the same request', async () => {
@@ -421,9 +427,11 @@ describe('POST /api/companies when the same slug or request arrives twice', () =
     const first = await (await post(token, { body: body, key })).json<Company>()
     // The shard batch never landed: only the global rows stay.
     await env.DB_SHARD_1.batch([
-      env.DB_SHARD_1.prepare('DELETE FROM assignments WHERE tenant_id = ?').bind(first.id),
-      env.DB_SHARD_1.prepare('DELETE FROM company_profiles WHERE tenant_id = ?').bind(first.id),
-      env.DB_SHARD_1.prepare('DELETE FROM units WHERE tenant_id = ?').bind(first.id),
+      env.DB_SHARD_1.prepare('DELETE FROM core_assignments WHERE tenant_id = ?').bind(first.id),
+      env.DB_SHARD_1.prepare('DELETE FROM core_company_profiles WHERE tenant_id = ?').bind(
+        first.id,
+      ),
+      env.DB_SHARD_1.prepare('DELETE FROM core_units WHERE tenant_id = ?').bind(first.id),
     ])
     expect((await context(token, body.slug)).status).toBe(404)
 
@@ -455,7 +463,9 @@ describe('POST /api/companies when the same slug or request arrives twice', () =
     const key = crypto.randomUUID()
     const body = { ...valid, slug: newSlug() }
     const first = await (await post(token, { body: body, key })).json<Company>()
-    await env.DB_SHARD_1.prepare('DELETE FROM assignments WHERE tenant_id = ?').bind(first.id).run()
+    await env.DB_SHARD_1.prepare('DELETE FROM core_assignments WHERE tenant_id = ?')
+      .bind(first.id)
+      .run()
 
     const again = await post(token, { body: body, key })
 

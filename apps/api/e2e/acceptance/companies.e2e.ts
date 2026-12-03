@@ -104,7 +104,7 @@ test('@id:companies-90-1 creating a company makes me its owner and main contact'
   expect(
     await sql(
       'global-local',
-      `SELECT topic, user_id FROM company_contacts WHERE tenant_id = '${company.id}'`,
+      `SELECT topic, user_id FROM core_company_contacts WHERE tenant_id = '${company.id}'`,
     ),
   ).toEqual([{ topic: 'main', user_id: me.id }])
 })
@@ -170,7 +170,7 @@ test('@id:companies-90-7 the chosen language is the company default', async () =
   expect(
     await sql(
       'shard-1-local',
-      `SELECT default_language FROM company_profiles WHERE tenant_id = '${company.id}'`,
+      `SELECT default_language FROM core_company_profiles WHERE tenant_id = '${company.id}'`,
     ),
   ).toEqual([{ default_language: 'es' }])
 })
@@ -229,7 +229,7 @@ test('@id:companies-90-11 sending the same request again completes a half-create
   // The shard part never landed: only the global rows stay.
   await sql(
     'shard-1-local',
-    `DELETE FROM assignments WHERE tenant_id = '${company.id}'; DELETE FROM company_profiles WHERE tenant_id = '${company.id}'; DELETE FROM units WHERE tenant_id = '${company.id}'`,
+    `DELETE FROM core_assignments WHERE tenant_id = '${company.id}'; DELETE FROM core_company_profiles WHERE tenant_id = '${company.id}'; DELETE FROM core_units WHERE tenant_id = '${company.id}'`,
   )
   expect((await api.get(`/api/t/${body.slug}/`)).status()).toBe(404)
 
@@ -239,7 +239,7 @@ test('@id:companies-90-11 sending the same request again completes a half-create
   expect(await (await api.get(`/api/t/${body.slug}/`)).json()).toMatchObject({ role: 'owner' })
   const counts = await sql<{ n: number }>(
     'shard-1-local',
-    `SELECT (SELECT COUNT(*) FROM units WHERE tenant_id = '${company.id}') + (SELECT COUNT(*) FROM assignments WHERE tenant_id = '${company.id}') + (SELECT COUNT(*) FROM company_profiles WHERE tenant_id = '${company.id}') AS n`,
+    `SELECT (SELECT COUNT(*) FROM core_units WHERE tenant_id = '${company.id}') + (SELECT COUNT(*) FROM core_assignments WHERE tenant_id = '${company.id}') + (SELECT COUNT(*) FROM core_company_profiles WHERE tenant_id = '${company.id}') AS n`,
   )
   expect(counts).toEqual([{ n: 3 }])
 })

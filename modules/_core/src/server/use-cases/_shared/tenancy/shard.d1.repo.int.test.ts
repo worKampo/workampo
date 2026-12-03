@@ -10,7 +10,7 @@ function refusal(shardId: string) {
 async function insertShard(bindingName: string) {
   const id = `shard-test-${crypto.randomUUID()}`
   await env.DB_GLOBAL.prepare(
-    "INSERT INTO shards (id, engine, binding_name, created_at) VALUES (?, 'd1', ?, '2026-11-24T00:00:00.000Z')",
+    "INSERT INTO core_shards (id, engine, binding_name, created_at) VALUES (?, 'd1', ?, '2026-11-24T00:00:00.000Z')",
   )
     .bind(id, bindingName)
     .run()
@@ -20,7 +20,7 @@ async function insertShard(bindingName: string) {
 
 describe('shardClient', () => {
   it('@id:companies-90-1 the migrations leave shard-1 on the d1 engine and DB_SHARD_1, with no credentials', async () => {
-    const rows = await env.DB_GLOBAL.prepare('SELECT * FROM shards').all()
+    const rows = await env.DB_GLOBAL.prepare('SELECT * FROM core_shards').all()
 
     expect(rows.results).toEqual([
       { id: 'shard-1', engine: 'd1', binding_name: 'DB_SHARD_1', created_at: expect.any(String) },
@@ -47,7 +47,7 @@ describe('shardClient', () => {
 
   it('@id:companies-90-12 a shard engine other than d1 cannot be stored', async () => {
     const writing = env.DB_GLOBAL.prepare(
-      "INSERT INTO shards (id, engine, binding_name, created_at) VALUES ('shard-pg', 'postgres', 'DB_SHARD_2', '2026-11-24T00:00:00.000Z')",
+      "INSERT INTO core_shards (id, engine, binding_name, created_at) VALUES ('shard-pg', 'postgres', 'DB_SHARD_2', '2026-11-24T00:00:00.000Z')",
     ).run()
 
     await expect(writing).rejects.toThrow(/CHECK/)
