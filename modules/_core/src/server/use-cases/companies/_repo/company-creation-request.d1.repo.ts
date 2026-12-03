@@ -1,4 +1,4 @@
-import { and, eq, inArray } from 'drizzle-orm'
+import { and, asc, eq, gt, inArray, lt } from 'drizzle-orm'
 import { companies, companyCreationRequests, members } from '#server/db/schema/global.d1'
 import { globalDb } from '../../_shared/db/d1-global-db'
 
@@ -47,6 +47,35 @@ export function companyCreationRequestRepo(env: { DB_GLOBAL: D1Database }) {
           ),
         )
         .get(),
+
+    // Requests made before `before`, in pages by company id, with what the purge needs to judge them.
+    listOlderThan: ({ before, after, limit }: { before: string; after: string; limit: number }) =>
+      db
+        .select({
+          tenantId: companyCreationRequests.tenantId,
+          shardId: companies.shardId,
+          status: companies.status,
+        })
+        .from(companyCreationRequests)
+        .innerJoin(companies, eq(companies.id, companyCreationRequests.tenantId))
+        .where(
+          and(
+            lt(companyCreationRequests.createdAt, before),
+            gt(companyCreationRequests.tenantId, after),
+          ),
+        )
+        .orderBy(asc(companyCreationRequests.tenantId))
+        .limit(limit),
+
+    deleteOlderThan: ({ tenantIds, before }: { tenantIds: string[]; before: string }) =>
+      db
+        .delete(companyCreationRequests)
+        .where(
+          and(
+            inArray(companyCreationRequests.tenantId, tenantIds),
+            lt(companyCreationRequests.createdAt, before),
+          ),
+        ),
 
     create: (request: typeof companyCreationRequests.$inferInsert) =>
       db.insert(companyCreationRequests).values(request),

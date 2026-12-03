@@ -33,6 +33,7 @@
     "./server/use-cases/_shared/http/create-app": "./src/server/use-cases/_shared/http/create-app.ts",
     "./server/use-cases/_shared/identity/fake-identities": "./src/server/use-cases/_shared/identity/fake-identities.ts",
     "./server/use-cases/_shared/rate-limit/delete-expired-counters": "./src/server/use-cases/_shared/rate-limit/delete-expired-counters.ts",
+    "./server/use-cases/companies/creation/purge-creation-requests/purge-creation-requests.logic": "./src/server/use-cases/companies/creation/purge-creation-requests/purge-creation-requests.logic.ts",
     "./server/use-cases/access/errors": "./src/server/use-cases/access/errors.ts",
     "./server/use-cases/access/require-session.middleware": "./src/server/use-cases/access/require-session.middleware.ts",
     "./server/use-cases/companies/errors": "./src/server/use-cases/companies/errors.ts",

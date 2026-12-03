@@ -48,7 +48,7 @@ async function hasRequest(company: Company) {
     .first())
 }
 
-it.fails('removes only the requests over 7 days whose company is complete or no longer live', async () => {
+it('removes only the requests over 7 days whose company is complete or no longer live', async () => {
   const oldComplete = await createCompany({ daysAgo: 8 })
   const oldHalf = await createCompany({ daysAgo: 30 })
   await loseShardPart(oldHalf)
@@ -68,7 +68,7 @@ it.fails('removes only the requests over 7 days whose company is complete or no 
   expect(await hasRequest(recent)).toBe(true)
 })
 
-it.fails('a second run changes nothing', async () => {
+it('a second run changes nothing', async () => {
   const oldComplete = await createCompany({ daysAgo: 8 })
 
   await purgeCreationRequests(env, NOW)

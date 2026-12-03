@@ -6,6 +6,7 @@ import { parsedEnv } from '@workampo/core/server/use-cases/_shared/env'
 import type { AppEnv } from '@workampo/core/server/use-cases/_shared/http/app-env'
 import { createApp } from '@workampo/core/server/use-cases/_shared/http/create-app'
 import { deleteExpiredCounters } from '@workampo/core/server/use-cases/_shared/rate-limit/delete-expired-counters'
+import { purgeCreationRequests } from '@workampo/core/server/use-cases/companies/creation/purge-creation-requests/purge-creation-requests.logic'
 
 export const app = createApp()
 
@@ -29,6 +30,7 @@ export default {
   // The Worker's one daily cron (ADR-0048).
   // biome-ignore lint/complexity/useMaxParams: the signature is the Workers scheduled() contract.
   scheduled(_controller, env, ctx) {
-    ctx.waitUntil(deleteExpiredCounters(env, new Date()))
+    const now = new Date()
+    ctx.waitUntil(Promise.all([deleteExpiredCounters(env, now), purgeCreationRequests(env, now)]))
   },
 } satisfies ExportedHandler<AppEnv['Bindings']>
