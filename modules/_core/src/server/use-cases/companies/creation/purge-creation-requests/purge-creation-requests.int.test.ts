@@ -70,9 +70,14 @@ it('removes only the requests over 7 days whose company is complete or no longer
 
 it('a second run changes nothing', async () => {
   const oldComplete = await createCompany({ daysAgo: 8 })
+  const oldHalf = await createCompany({ daysAgo: 30 })
+  await loseShardPart(oldHalf)
+  const recent = await createCompany({ daysAgo: 6 })
 
   await purgeCreationRequests(env, NOW)
   await purgeCreationRequests(env, NOW)
 
   expect(await hasRequest(oldComplete)).toBe(false)
+  expect(await hasRequest(oldHalf)).toBe(true)
+  expect(await hasRequest(recent)).toBe(true)
 })
