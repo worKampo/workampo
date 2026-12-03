@@ -4,6 +4,7 @@ import { render } from '@testing-library/react'
 import { createApiClient } from '#app/use-cases/_shared/api-client'
 import { shouldRetry } from '#app/use-cases/_shared/error-key'
 import { watchSessionExpiry } from '#app/use-cases/_shared/session-expiry'
+import { coreMenu, type MenuSection } from '../../menu'
 import { routeTree } from '../../route-tree'
 import type { LocationPort, ReloadStorage } from '../new-version/reload-on-navigation'
 import { createVersionWatch, type Timers } from '../new-version/version-watch'
@@ -29,6 +30,7 @@ export function renderApp({
   storage = memoryStorage(),
   location = recordingLocation().location,
   timers = manualTimers().timers,
+  menu = [coreMenu],
 }: {
   path: string
   answer: (request: Request) => Response | Promise<Response>
@@ -37,6 +39,7 @@ export function renderApp({
   storage?: ReloadStorage
   location?: LocationPort
   timers?: Timers
+  menu?: MenuSection[]
 }) {
   const versionWatch = createVersionWatch({ ownVersion: version, ownBuildDate: buildDate, timers })
   const apiClient = createApiClient({
@@ -48,7 +51,7 @@ export function renderApp({
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: shouldRetry } } })
   const router = createAppRouter({
     routeTree,
-    context: { queryClient, apiClient, versionWatch, browser: { location, storage } },
+    context: { queryClient, apiClient, versionWatch, menu, browser: { location, storage } },
     history: createMemoryHistory({ initialEntries: [path] }),
   })
   watchSessionExpiry(queryClient, () => router.invalidate())

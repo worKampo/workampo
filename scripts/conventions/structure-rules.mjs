@@ -5,7 +5,7 @@ const MAX_CODE_FILES = 8
 // shortcut: scripts/checks/ predates the rule, until issue 113 orders scripts/.
 const TOO_BIG_UNTIL_LATER = { 'scripts/checks': 'issue 113' }
 // Files at the root of src/ that gather every domain, since _shared/ may not import domains.
-const GATHERERS = ['route-tree.ts', 'index.ts', 'contract.ts', 'errors.ts', 'main.tsx']
+const GATHERERS = ['route-tree.ts', 'menu.tsx', 'index.ts', 'contract.ts', 'errors.ts', 'main.tsx']
 // Packages whose src/ has its own written exception: families plus styles/, and a one-purpose package.
 const OWN_LAYOUT = ['packages/ui', 'packages/i18n']
 

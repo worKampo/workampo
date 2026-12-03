@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "imports": {
+    "#module": "./module.ts",
     "#domain/*": "./src/domain/*.ts",
     "#i18n/*": "./src/i18n/*.ts",
     "#server/*": "./src/server/*.ts",
@@ -18,6 +19,7 @@
     "./app/web/_shared/new-version/watched-fetch": "./src/app/web/_shared/new-version/watched-fetch.ts",
     "./app/web/_shared/providers/app-providers": "./src/app/web/_shared/providers/app-providers.tsx",
     "./app/web/_shared/router/create-app-router": "./src/app/web/_shared/router/create-app-router.ts",
+    "./app/web/menu": "./src/app/web/menu.tsx",
     "./app/web/route-tree": "./src/app/web/route-tree.ts",
     "./domain/_shared/api-errors": "./src/domain/_shared/api-errors.ts",
     "./domain/access/errors": "./src/domain/access/errors.ts",
