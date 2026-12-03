@@ -14,11 +14,11 @@ export const database = 'shard' // or 'global'; shard runs on every DB_SHARD_<n>
 
 // At most `limit` rows with an `id`, ordered by id, after `after` (a SQL literal, NULL on the first batch).
 export function select(limit: number, after: string) {
-  return `SELECT id, email FROM members WHERE email_normalized IS NULL AND (${after} IS NULL OR id > ${after}) ORDER BY id LIMIT ${limit}`
+  return `SELECT id, email FROM core_members WHERE email_normalized IS NULL AND (${after} IS NULL OR id > ${after}) ORDER BY id LIMIT ${limit}`
 }
 
 export function apply(rows: { id: string; email: string }[]) {
-  return rows.map((r) => `UPDATE members SET email_normalized = ${sqlLiteral(r.email.toLowerCase())} WHERE id = ${sqlLiteral(r.id)}`)
+  return rows.map((r) => `UPDATE core_members SET email_normalized = ${sqlLiteral(r.email.toLowerCase())} WHERE id = ${sqlLiteral(r.id)}`)
 }
 ```
 
