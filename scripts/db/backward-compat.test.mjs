@@ -24,6 +24,8 @@ test('new migrations are the added .sql files under packages/db/migrations', asy
   assert.deepEqual(newMigrations([]), [])
 })
 
+const GRANTED = '## Updates\n\n- In force: `ADR-0033 exception: ticket 226`.\n'
+
 test('without new migrations the compat test is skipped', async () => {
   const plan = compatPlan([], () => assert.fail('reads no file'))
   assert.equal(plan.action, 'skip')
@@ -37,10 +39,15 @@ test('a new migration with the ADR-0033 exception skips it with a notice', async
     [`${GLOBAL}/0013_rename_users.sql`]:
       '-- ticket: #226\n-- contract: ADR-0033 exception\nALTER TABLE `users` RENAME TO `core_users`;',
   }
-  const plan = compatPlan(Object.keys(texts), (path) => texts[path])
+  const read = (path) => texts[path]
+  const plan = compatPlan(Object.keys(texts), read, GRANTED)
   assert.equal(plan.action, 'skip')
   assert.match(plan.reason, /exception/i)
   assert.match(plan.reason, /0013_rename_users\.sql/)
+  // Not granted: the test runs.
+  assert.deepEqual(compatPlan(Object.keys(texts), read, '## Updates\n\n- Nothing.\n'), {
+    action: 'run',
+  })
 })
 
 test('new migrations without the exception run the compat test', async () => {
@@ -63,7 +70,7 @@ test('the exception counts only as a header, never in the body', () => {
     '-- contract: ADR-0033 exception',
   ].join('\n')
   assert.deepEqual(
-    compatPlan([file], () => text),
+    compatPlan([file], () => text, GRANTED),
     { action: 'run' },
   )
 })
@@ -114,4 +121,17 @@ test('a failed worktree add reports its own error and removes only the temp dir'
   const { io, steps } = fakeIo('worktree add')
   assert.throws(() => runBaseTests('base-sha', io), /worktree add/)
   assert.deepEqual(steps, ['git worktree add --detach tmp/compat base-sha', 'remove tmp/compat'])
+})
+
+test('a failed worktree removal does not hide the failing test', () => {
+  const { io, steps } = fakeIo('--project core-api')
+  const failingRemove = {
+    ...io,
+    run: (command, args) => {
+      if (args.includes('remove')) throw new Error('locked')
+      return io.run(command, args)
+    },
+  }
+  assert.throws(() => runBaseTests('base-sha', failingRemove), /core-api/)
+  assert.equal(steps.at(-1), 'remove tmp/compat')
 })

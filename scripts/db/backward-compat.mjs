@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url'
 import { parseNameStatus } from '../checks/context.mjs'
 import { isMigration } from '../checks/migrations.mjs'
 import { main, ROOT } from './d1.mjs'
-import { EXCEPTION, headersOf } from './lint-migrations.mjs'
+import { EXCEPTION, exceptionGranted, headersOf } from './lint-migrations.mjs'
 
 const MIGRATIONS = join('packages', 'db', 'migrations')
 
@@ -19,12 +19,17 @@ export function newMigrations(entries) {
     .map(({ paths }) => paths[0])
 }
 
-export function compatPlan(files, readText) {
+// An exception ADR-0033 does not grant runs the test: it fails closed even outside `check:ci`.
+export function compatPlan(files, readText, adr0033) {
   if (!files.length)
     return { action: 'skip', reason: 'No new migration: backward compatibility skipped.' }
-  const excepted = files.filter((file) =>
-    headersOf(readText(file)).includes(`-- contract: ${EXCEPTION}`),
-  )
+  const excepted = files.filter((file) => {
+    const headers = headersOf(readText(file))
+    const ticket = /^-- ticket: #(\d+)/.exec(headers[0] ?? '')?.[1]
+    return (
+      headers.includes(`-- contract: ${EXCEPTION}`) && exceptionGranted(adr0033, Number(ticket))
+    )
+  })
   if (excepted.length)
     return {
       action: 'skip',
@@ -70,8 +75,13 @@ export function runBaseTests(base, io = realIo) {
     )
     io.run('pnpm', ['--filter', '@workampo/api', 'exec', 'vitest', 'run'], visible)
   } finally {
-    // A failed `worktree add` leaves nothing to remove, and its error is the one to report.
-    if (added) io.run('git', ['worktree', 'remove', '--force', dir], { stdio: 'inherit' })
+    // A failed `worktree add` leaves nothing to remove; a failed removal (a Windows file lock)
+    // must not hide the error that ended the run.
+    try {
+      if (added) io.run('git', ['worktree', 'remove', '--force', dir], { stdio: 'inherit' })
+    } catch (error) {
+      console.error(`Could not remove the worktree ${dir}: ${error.message}`)
+    }
     io.remove(dir)
   }
 }
@@ -81,8 +91,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
     // CI checks out with full history, so origin/master exists; without it this fails loudly.
     const base = run('git', ['merge-base', 'origin/master', 'HEAD']).trim()
     const entries = parseNameStatus(run('git', ['diff', '--name-status', '-z', base, 'HEAD']))
-    const plan = compatPlan(newMigrations(entries), (file) =>
-      readFileSync(join(ROOT, file), 'utf8'),
+    const read = (file) => readFileSync(join(ROOT, file), 'utf8')
+    const plan = compatPlan(
+      newMigrations(entries),
+      read,
+      read('docs/adr/0033-expand-contract-migrations.md'),
     )
     if (plan.action === 'skip') return console.log(plan.reason)
     runBaseTests(base)

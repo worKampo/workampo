@@ -1,10 +1,10 @@
 # Progress
 
 Ticket #138 comprobaciones-de-migraciones-que · Branch: feature/138-comprobaciones-de-migraciones-que
-Step: Build › Verify
-Done in this step: T1-T5 committed; compat run probed locally on a scratch branch (never pushed): 35 core-api files and 38 api tests green against a new migration
-In progress: spec reviewer and security reviewer subagents (round 1)
-Next: fix their findings as tasks, then the Work log with the verification package, then pnpm work pr
+Step: Build › Verify (round 2)
+Done in this step: T1-T10 committed. Round 1 (spec + security reviewers) fixed in T6-T10. Compat run probed locally: good migration → base green (251 core-api + 38 api); renaming users.email → 114 base tests fail, worktree removed
+In progress: round-2 reviewer subagent
+Next: fix round 2, Work log with the verification package, pnpm work pr
 Waiting for human: —
-Open questions: turbo cache/--affected may skip core and api tests in a PR that only adds a data migration (pre-existing; raise with the person)
-Updated: 2026-12-03 10:30
+Open questions: for the person: make check-pr a required check?; turbo --affected may skip core/api tests on data-only migrations (pre-existing, new issue?)
+Updated: 2026-12-03 12:40

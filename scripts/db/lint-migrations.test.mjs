@@ -125,6 +125,23 @@ test('a schema prefix or REPLACE INTO still names the table', async () => {
   )
 })
 
+test('bracketed, quoted or schema-qualified names are still read', async () => {
+  await assertFails(sql(['-- ticket: #96'], 'CREATE TABLE [a](id);', 'CREATE TABLE [b](id);'))
+  await assertFails(sql(['-- ticket: #96'], 'CREATE TABLE "t-a"(id);', 'CREATE TABLE "t-b"(id);'))
+  for (const index of [
+    'CREATE UNIQUE INDEX uq ON [users](email);',
+    'CREATE UNIQUE INDEX main.uq ON users(email);',
+    'CREATE UNIQUE INDEX "main"."uq" ON "users"(email);',
+    'CREATE UNIQUE INDEX "uq-x" ON users(email);',
+  ])
+    await assertFails(sql(['-- ticket: #96'], index))
+  await assertFails(sql(['-- ticket: #96'], 'ALTER TABLE "my users" DROP COLUMN x;'))
+})
+
+test('a column named like a keyword is no contraction', async () => {
+  await assertPasses(sql(['-- ticket: #96'], 'ALTER TABLE `users` ADD `rename` text;'))
+})
+
 test('a contraction without a contract header fails', async () => {
   for (const statements of [
     ['DROP TABLE `users`;'],

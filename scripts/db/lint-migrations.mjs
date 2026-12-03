@@ -8,35 +8,32 @@ import { main, ROOT } from './d1.mjs'
 export const EXCEPTION = 'ADR-0033 exception'
 const TICKET = /^-- ticket: #(\d+)\s*$/
 const CONTRACT = /^-- contract: (#\d+|ADR-0033 exception)\s*$/
-// An optional `main.` schema, then the table.
-const NAME = '(?:[`"]?main[`"]?\\.)?[`"]?(\\w+)'
+// SQLite quotes an identifier with backticks, double quotes or brackets; a schema may precede it.
+const IDENT = '(?:`[^`]+`|"[^"]+"|\\[[^\\]]+\\]|\\w+)'
+const NAME = `(?:${IDENT}\\.)?(${IDENT})`
+const INDEX_ON = `INDEX\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?(?:${IDENT}\\.)?${IDENT}\\s+ON\\s+${NAME}`
 const TABLE_STATEMENTS = [
   `CREATE\\s+TABLE\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?${NAME}`,
   `ALTER\\s+TABLE\\s+${NAME}`,
   `DROP\\s+TABLE\\s+(?:IF\\s+EXISTS\\s+)?${NAME}`,
-  `CREATE\\s+(?:UNIQUE\\s+)?INDEX\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?[\`"]?\\w+[\`"]?\\s+ON\\s+${NAME}`,
+  `CREATE\\s+(?:UNIQUE\\s+)?${INDEX_ON}`,
   `(?:INSERT(?:\\s+OR\\s+\\w+)?|REPLACE)\\s+INTO\\s+${NAME}`,
   // Anchored to a statement start: a foreign key's `ON UPDATE no action` is not one.
   `(?:^|;)\\s*UPDATE\\s+${NAME}`,
   `DELETE\\s+FROM\\s+${NAME}`,
 ].map((source) => new RegExp(source, 'gim'))
-// SQLite's `ALTER TABLE t DROP c` needs no COLUMN keyword.
-const CONTRACTIONS = [
-  /\bDROP\s+TABLE\b/i,
-  /\bALTER\s+TABLE\s+\S+\s+DROP\b/i,
-  /\bRENAME\b/i,
-  /__new_\w/,
-]
+// Read with identifiers masked, so a column named `rename` is no keyword. SQLite's
+// `ALTER TABLE t DROP c` needs no COLUMN keyword.
+const CONTRACTIONS = [/\bDROP\s+TABLE\b/i, /\bALTER\s+TABLE\s+\S+\s+DROP\b/i, /\bRENAME\b/i]
+const QUOTED = /`[^`]+`|"[^"]+"|\[[^\]]+\]/g
+const REBUILD = /__new_\w/
 // Comments and string literals never count as statements.
 const NOT_SQL = /\/\*[\s\S]*?\*\/|--[^\n]*|'(?:[^']|'')*'/g
-const UNIQUE_INDEX = new RegExp(
-  `CREATE\\s+UNIQUE\\s+INDEX\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?[\`"]?\\w+[\`"]?\\s+ON\\s+${NAME}`,
-  'gi',
-)
+const UNIQUE_INDEX = new RegExp(`CREATE\\s+UNIQUE\\s+${INDEX_ON}`, 'gi')
 const CREATE_TABLE = new RegExp(TABLE_STATEMENTS[0].source, 'gi')
 
 // Drizzle rebuilds a table through `__new_<table>`: still that table.
-const table = (name) => name.replace(/^__new_/, '')
+const table = (name) => name.replace(/^[`"[]|[`"\]]$/g, '').replace(/^__new_/, '')
 const namesOf = (regex, sql) => [...sql.matchAll(regex)].map((match) => table(match[1]))
 
 // Only this marker grants it: every Update names its own ticket, so a bare "ticket N" would not do.
@@ -66,7 +63,8 @@ function lintOne({ text }, adr0033) {
 
   const created = new Set(namesOf(CREATE_TABLE, sql))
   const contracts =
-    CONTRACTIONS.some((regex) => regex.test(sql)) ||
+    REBUILD.test(sql) ||
+    CONTRACTIONS.some((regex) => regex.test(sql.replace(QUOTED, 'x'))) ||
     namesOf(UNIQUE_INDEX, sql).some((name) => !created.has(name))
 
   const contractLines = headers.filter((line) => line.startsWith('-- contract:'))
