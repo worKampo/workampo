@@ -27,7 +27,7 @@ const CREATE_USERS =
 
 const sql = (headers, ...statements) =>
   [...headers, statements.join('\n--> statement-breakpoint\n')].join('\n')
-const migration = (text, file = '0012_x.sql', kind = 'global') => ({ kind, file, text })
+const migration = (text, { file = '0012_x.sql', kind = 'global' } = {}) => ({ kind, file, text })
 const lint = (migrations, adr = ADR) => lintMigrations(migrations, adr)
 const lintOne = (text, adr) => lint([migration(text)], adr)
 
@@ -244,8 +244,11 @@ test('the real ADR-0033 accepts the exception for ticket 226 only', async () => 
 
 test('errors name the database and the file', async () => {
   const errors = await lint([
-    migration(sql(['-- ticket: #90'], CREATE_USERS), '0000_create_users.sql', 'shard'),
-    migration('DROP TABLE `users`;', '0001_drop_users.sql', 'shard'),
+    migration(sql(['-- ticket: #90'], CREATE_USERS), {
+      file: '0000_create_users.sql',
+      kind: 'shard',
+    }),
+    migration('DROP TABLE `users`;', { file: '0001_drop_users.sql', kind: 'shard' }),
   ])
   assert.ok(errors.length > 0)
   for (const error of errors) {
@@ -260,7 +263,7 @@ test("the repository's migrations pass", async () => {
     return readdirSync(dir)
       .filter((file) => file.endsWith('.sql'))
       .sort()
-      .map((file) => migration(readFileSync(new URL(file, dir), 'utf8'), file, kind))
+      .map((file) => migration(readFileSync(new URL(file, dir), 'utf8'), { file, kind }))
   })
   assert.ok(migrations.length > 0)
   const adr = readFileSync(new URL('docs/adr/0033-expand-contract-migrations.md', ROOT), 'utf8')

@@ -1,3 +1,4 @@
+// Over 300 lines: every case drives one fake set of GitHub and git calls; a split would move it out.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { messagesLogArgs } from '../smoke/verification-comment.mjs'

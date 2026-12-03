@@ -47,7 +47,7 @@ function listExisting(run) {
 const keyOf = ({ kind, name }) => `${kind}:${name}`
 
 // A reused resource outside the EU would silently break data residency; it cannot be moved, only recreated.
-export function checkJurisdictions(resources, existing, warn) {
+export function checkJurisdictions(resources, { existing, warn }) {
   const unverified = []
   for (const resource of resources) {
     const { entry } = existing.get(keyOf(resource))
@@ -67,8 +67,7 @@ export function provision(run, warn = console.warn) {
   let existing = listExisting(run)
   checkJurisdictions(
     RESOURCES.filter((r) => existing.has(keyOf(r))),
-    existing,
-    warn,
+    { existing, warn },
   )
   const missing = RESOURCES.filter((r) => !existing.has(keyOf(r)))
   for (const resource of missing) run(createArgs(resource))

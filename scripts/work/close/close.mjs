@@ -7,10 +7,10 @@ export function closeComment(learning) {
     .join('\n\n')
 }
 
-export function close(args, config, io) {
+export function close(io, { args, config }) {
   assertIdentity(config, io)
   const [number] = args.numbers
-  const issue = viewIssue(number, 'number,url,state', config, io)
+  const issue = viewIssue(io, { number, fields: 'number,url,state', config })
   if (issue.state === 'CLOSED') io.log(`#${number} is already closed.`)
   else
     actor(args, io)('gh', [
@@ -24,5 +24,5 @@ export function close(args, config, io) {
       '--comment',
       closeComment(args.learning),
     ])
-  moveCard(issue.url, 'Done', args, config, io)
+  moveCard(io, { issueUrl: issue.url, column: 'Done', args, config })
 }

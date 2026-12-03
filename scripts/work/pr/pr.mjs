@@ -23,6 +23,10 @@ const PLAN_FILE = '.work/plan.md'
 const TASKS_FILE = '.work/tasks.md'
 const SPECS_DIR = 'modules/_core/docs'
 const PLAN_HEADING = /^\s*#{1,6}\s*Plan\s*$/
+const TYPE_BY_LABEL = [
+  ['type:feature', 'feat'],
+  ['type:bug', 'fix'],
+]
 
 export function trailers(number, parent) {
   return [`Refs: #${number}`, parent && `PRD: #${parent}`].filter(Boolean).join('\n')
@@ -34,11 +38,7 @@ export function tagIssue(text, number) {
 
 export function prTitle(issue, title) {
   if (title) return title
-  const type = hasLabel(issue, 'type:feature')
-    ? 'feat'
-    : hasLabel(issue, 'type:bug')
-      ? 'fix'
-      : 'chore'
+  const type = TYPE_BY_LABEL.find(([label]) => hasLabel(issue, label))?.[1] ?? 'chore'
   const subject = issue.title.trim().replace(/\.$/, '')
   return `${type}: ${subject[0].toLowerCase()}${subject.slice(1)}`
 }
@@ -86,20 +86,19 @@ const removalMessage = (number) => `chore: remove ticket ${number} temporaries b
 function readTemporaries(number, io) {
   const files = [PROGRESS_FILE, PLAN_FILE, TASKS_FILE]
   const isInHead = files.some(
-    (file) => tryRun(io, 'git', ['cat-file', '-e', `HEAD:${file}`]) !== null,
+    (file) => tryRun(io, { command: 'git', args: ['cat-file', '-e', `HEAD:${file}`] }) !== null,
   )
   const removal = isInHead
     ? null
-    : tryRun(io, 'git', [
-        'log',
-        '-1',
-        '--format=%H',
-        '--fixed-strings',
-        '--grep',
-        removalMessage(number),
-      ])?.trim()
-  const ref = isInHead ? 'HEAD' : removal ? `${removal}^` : null
-  const read = (file) => (ref ? tryRun(io, 'git', ['show', `${ref}:${file}`]) : null)
+    : tryRun(io, {
+        command: 'git',
+        args: ['log', '-1', '--format=%H', '--fixed-strings', '--grep', removalMessage(number)],
+      })?.trim()
+  let ref = null
+  if (isInHead) ref = 'HEAD'
+  else if (removal) ref = `${removal}^`
+  const read = (file) =>
+    ref ? tryRun(io, { command: 'git', args: ['show', `${ref}:${file}`] }) : null
   return {
     isInHead,
     read,
@@ -109,7 +108,7 @@ function readTemporaries(number, io) {
   }
 }
 
-function readSummary(path, saved, io) {
+function readSummary(io, { path, saved }) {
   try {
     return io.readFile(path)
   } catch (error) {
@@ -119,7 +118,7 @@ function readSummary(path, saved, io) {
   }
 }
 
-function tagSpecs(number, args, io) {
+function tagSpecs(io, { number, args }) {
   const changed = []
   // Recursive: a large domain becomes a folder of specs.
   for (const entry of io.list(join(ROOT, SPECS_DIR), { recursive: true })) {
@@ -137,7 +136,7 @@ function tagSpecs(number, args, io) {
   return changed
 }
 
-export function pr(args, config, io) {
+export function pr(io, { args, config }) {
   assertIdentity(config, io)
   const repo = config.github.repository
   const act = actor(args, io)
@@ -146,20 +145,20 @@ export function pr(args, config, io) {
   if (!number) throw new Error(`"${branch}" is not a ticket branch: pnpm work resume <n> first.`)
   if (io.run('git', ['status', '--porcelain']).trim())
     throw new Error('There are uncommitted changes: commit or stash them before the PR.')
-  const issue = viewIssue(number, 'number,title,url,labels,body', config, io)
-  const parent = parentOf(issue, config, io)
+  const issue = viewIssue(io, { number, fields: 'number,title,url,labels,body', config })
+  const parent = parentOf(io, { issue, config })
   act('pnpm', ['check'], { isVisible: true })
   const saved = readTemporaries(number, io)
   // Before .work/ goes: the summary may live there, or only in history on a retry after the removal.
-  const summary = args.bodyFile ? readSummary(args.bodyFile, saved, io) : null
+  const summary = args.bodyFile ? readSummary(io, { path: args.bodyFile, saved }) : null
 
-  const specs = tagSpecs(number, args, io)
+  const specs = tagSpecs(io, { number, args })
   if (saved.isInHead || specs.length) {
     if (saved.isInHead) act('git', ['rm', '-r', '-q', '--', '.work'])
     if (specs.length) act('git', ['add', '--', ...specs])
     act('git', ['commit', '-m', `${removalMessage(number)}\n\n${trailers(number, parent)}`])
   }
-  push(branch, args, config, io)
+  push(io, { branch, args, config })
 
   // --head matches a fork's branch of the same name too, and anyone can open one on a public repo.
   const open = ghJson(io, [
@@ -221,13 +220,13 @@ export function pr(args, config, io) {
     if (url) io.log(`PR opened: ${url.trim()}`)
   }
 
-  const comments = open ? readComments(io, repo, open.number) : []
+  const comments = open ? readComments(io, { repository: repo, number: open.number }) : []
   const authors = trustedAuthors(config)
   const comment = (body) =>
     act('gh', ['pr', 'comment', branch, '--repo', repo, '--body-file', '-'], { input: body })
-  if (saved.plan && !comments.some((c) => isHeadedBy(c, PLAN_HEADING, authors)))
+  if (saved.plan && !comments.some((c) => isHeadedBy(c, { heading: PLAN_HEADING, authors })))
     comment(`# Plan\n\n${saved.plan.trim()}\n`)
   if (saved.progress && !latestProgress(comments, authors))
     comment(progressComment(saved.progress, saved.tasks))
-  moveCard(issue.url, 'Review', args, config, io)
+  moveCard(io, { issueUrl: issue.url, column: 'Review', args, config })
 }

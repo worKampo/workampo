@@ -80,7 +80,7 @@ function masterTip() {
   return tip
 }
 
-const gh = (args, input, env) =>
+const gh = (args, { input, env } = {}) =>
   execFileSync('gh', args, {
     cwd: ROOT,
     env,
@@ -102,7 +102,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const config = parse(readFileSync(join(ROOT, 'project.yaml'), 'utf8'))
     const { repository } = config.github
     const ghIo = {
-      run: (_, args, options) => gh(args, undefined, options?.env),
+      // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
+      run: (_, args, options) => gh(args, { env: options?.env }),
       log: console.log,
       warn: console.error,
       env: process.env,
@@ -114,16 +115,20 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       run,
       authors: observationAuthors(config),
       issue: (number) => JSON.parse(gh(['api', `repos/${repository}/issues/${number}`])),
-      comments: (number) => readComments(ghIo, repository, number),
+      comments: (number) => readComments(ghIo, { repository, number }),
       masterTip,
       ticketCommits,
-      affectsWorker: (commit) => workersChanged(`${commit}^1`, commit, { run }).length > 0,
+      affectsWorker: (commit) =>
+        workersChanged({ run }, { from: `${commit}^1`, to: commit }).length > 0,
       comment: (number, body) =>
-        gh(['issue', 'comment', String(number), '--repo', repository, '--body-file', '-'], body),
+        gh(['issue', 'comment', String(number), '--repo', repository, '--body-file', '-'], {
+          input: body,
+        }),
       close: (number, reason) =>
         gh(['issue', 'close', String(number), '--repo', repository, '--reason', reason]),
       // moveCard only warns when the job has no BOARD_TOKEN: the ticket is closed anyway.
-      moveToDone: (_, url) => moveCard(url, 'Done', { dryRun: false }, config, ghIo),
+      moveToDone: (_, url) =>
+        moveCard(ghIo, { issueUrl: url, column: 'Done', args: { dryRun: false }, config }),
       log: console.log,
       warn: console.error,
     })

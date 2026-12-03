@@ -11,7 +11,7 @@ test('close: completed with the learning, idempotent, and --dry-run writes nothi
     'gh issue close': '',
   }
   const io = fakeIo(responses)
-  close({ numbers: [15], learning: 'Check X first' }, CONFIG, io)
+  close(io, { args: { numbers: [15], learning: 'Check X first' }, config: CONFIG })
   const [closing] = io.calls.filter((c) => c[1] === 'issue' && c[2] === 'close')
   assert.deepEqual(closing.slice(0, 7), [
     'gh',
@@ -30,11 +30,11 @@ test('close: completed with the learning, idempotent, and --dry-run writes nothi
     ...responses,
     'gh issue view 15': { number: 15, url: ISSUE_15.url, state: 'CLOSED' },
   })
-  close({ numbers: [15] }, CONFIG, again)
+  close(again, { args: { numbers: [15] }, config: CONFIG })
   assert.ok(!writeCalls(again).some((c) => c.startsWith('gh issue close')))
 
   const dry = fakeIo(responses)
-  close({ numbers: [15], dryRun: true }, CONFIG, dry)
+  close(dry, { args: { numbers: [15], dryRun: true }, config: CONFIG })
   assert.deepEqual(writeCalls(dry), [])
   assert.match(
     dry.output.join('\n'),

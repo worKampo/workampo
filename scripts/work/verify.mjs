@@ -1,3 +1,4 @@
+// Over 300 lines: one subcommand; its steps share the folder, the database and the servers of one check.
 // `pnpm work verify <n>`: the person's local check of a ticket (docs/procedures/work.md#verify).
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -61,7 +62,7 @@ export function stopHint(platform, pid) {
 // the PR's "Progress" comment is the closest thing.
 function verificationList({ issueComments, prComments, authors, work }) {
   const workLog = (issueComments ?? []).findLast((c) =>
-    work.isHeadedBy(c, WORK_LOG_HEADING, authors),
+    work.isHeadedBy(c, { heading: WORK_LOG_HEADING, authors }),
   )
   if (workLog)
     return `From the "Work log" comment by ${work.commentAuthor(workLog)}:\n\n${workLog.body.trim()}`
@@ -92,7 +93,7 @@ export function withoutCredentials(env) {
   )
 }
 
-export async function verify(args, config, io) {
+export async function verify(io, { args, config }) {
   checkVerifyArgs(args)
   const [number] = args.numbers
   const repo = config.github.repository
@@ -120,7 +121,7 @@ export async function verify(args, config, io) {
       `Something already listens on ${VITE_URL}: --live needs Vite on port ${VITE_PORT}, stop it first.`,
     )
 
-  checkOut({ ref: fetchBranch(branch, io, work), dir, act, io })
+  checkOut({ ref: fetchBranch(io, { branch, work }), dir, act, io })
 
   const wrangler = join(apiDir, WRANGLER)
   const branchEnv = withoutCredentials(io.env)
@@ -193,7 +194,7 @@ export async function verify(args, config, io) {
     if (!(await waitUntilServing(health, io))) {
       const hint = stopHint(io.platform, pid)
       const [stop, ...stopArgs] = hint.split(' ')
-      const isStopped = work.tryRun(io, stop, stopArgs) !== null
+      const isStopped = work.tryRun(io, { command: stop, args: stopArgs }) !== null
       const notServing = `wrangler dev did not answer after ${SERVE_TRIES} tries 1 s apart`
       throw new Error(
         isStopped
@@ -211,7 +212,8 @@ export async function verify(args, config, io) {
       if (!(await waitUntilServing(VITE_URL, io)))
         io.warn(`Vite did not answer yet: see ${viteLog}`)
     }
-    if (work.tryRun(io, openFile, openArgs) === null) io.warn(`Open ${page} in the browser.`)
+    if (work.tryRun(io, { command: openFile, args: openArgs }) === null)
+      io.warn(`Open ${page} in the browser.`)
   }
 
   const [open] = work.ghJson(io, [
@@ -227,17 +229,20 @@ export async function verify(args, config, io) {
     'number',
   ])
   const list = verificationList({
-    issueComments: work.readComments(io, repo, number),
-    prComments: open ? work.readComments(io, repo, open.number) : [],
+    issueComments: work.readComments(io, { repository: repo, number }),
+    prComments: open ? work.readComments(io, { repository: repo, number: open.number }) : [],
     authors: work.trustedAuthors(config),
     work,
   })
   io.log(`\n${list}`)
 }
 
-function fetchBranch(branch, io, work) {
-  work.tryRun(io, 'git', ['fetch', 'origin', branch])
-  const isPushed = work.tryRun(io, 'git', ['rev-parse', '--verify', '--quiet', `origin/${branch}`])
+function fetchBranch(io, { branch, work }) {
+  work.tryRun(io, { command: 'git', args: ['fetch', 'origin', branch] })
+  const isPushed = work.tryRun(io, {
+    command: 'git',
+    args: ['rev-parse', '--verify', '--quiet', `origin/${branch}`],
+  })
   return isPushed ? `origin/${branch}` : branch
 }
 
@@ -268,7 +273,7 @@ async function pull({ number, branch, act, io, work }) {
       `The running check is ${what}: --pull only updates the same ticket's branch. Run pnpm work verify ${number} --fresh-data or --keep-data.`,
     )
   }
-  const ref = fetchBranch(branch, io, work)
+  const ref = fetchBranch(io, { branch, work })
   const changed = io
     .run('git', ['-C', dir, 'diff', '--name-only', 'HEAD', ref])
     .split('\n')

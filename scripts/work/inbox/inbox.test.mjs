@@ -5,7 +5,7 @@ import { buildInbox } from './inbox.mjs'
 
 test('inbox: unapproved PRs, waiting deployments, "Persona" and "Waiting for human"', () => {
   const runs = [{ name: 'Deploy', head_sha: 'abcdef1234', html_url: 'https://github.com/r/1' }]
-  const items = buildInbox(data(), runs, 'workampo-dev')
+  const items = buildInbox(data(), { runs, account: 'workampo-dev' })
   assert.deepEqual(
     items.map((item) => item.text),
     [

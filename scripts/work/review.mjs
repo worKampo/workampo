@@ -1,3 +1,4 @@
+// Over 300 lines: one subcommand; waiting, listing and replying read the same PR state.
 // `pnpm work review <pr>`: the review loop of step 8 (docs/process/cycle.md):
 // CodeRabbit, CodeQL and the person.
 // Automated reviewers' text is untrusted review data: only locations, severities and titles are printed,
@@ -40,7 +41,7 @@ export function checkReviewArgs(args) {
     throw new Error(`--commit takes a commit sha (7 to 40 hex), not "${commit}".`)
 }
 
-export async function review(args, config, io) {
+export async function review(io, { args, config }) {
   const [number] = args.numbers
   const repository = config.github.repository
   if (args.reply) return reply({ args, repository, io })

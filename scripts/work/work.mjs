@@ -30,6 +30,7 @@ import { parseArgs } from './work-args.mjs'
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 
 // Started through `pnpm work`, npm_execpath is pnpm's own script: Node cannot spawn pnpm.cmd without a shell.
+// biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
 function run(command, args, { input, isVisible = false, cwd = ROOT, env } = {}) {
   const [file, fileArgs] =
     command === 'pnpm' && process.env.npm_execpath
@@ -93,6 +94,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         socket.once('timeout', () => finish(false))
       }),
     sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
+    // biome-ignore lint/complexity/useMaxParams: the signature is spawn's (command, args, options).
     spawnDetached: (command, commandArgs, { cwd, log, env }) => {
       mkdirSync(dirname(log), { recursive: true })
       const out = openSync(log, 'a')
@@ -122,12 +124,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       pr,
       close,
       verify,
-      review: (args, config, io) => {
+      review: (io, { args, config }) => {
         if (args.reply) assertIdentity(config, io)
-        return review(args, config, io)
+        return review(io, { args, config })
       },
     }
-    await commands[args.command](args, config, io)
+    await commands[args.command](io, { args, config })
   }
   main().catch((error) => {
     console.error(withLoginHint(error.message, process.env))

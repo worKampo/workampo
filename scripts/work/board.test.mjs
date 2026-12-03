@@ -7,18 +7,18 @@ test('moveCard uses BOARD_TOKEN for every board call when the job has one', () =
   const url = 'https://github.com/worKampo/workampo/issues/15'
   const env = { GH_TOKEN: 'workflow-token', BOARD_TOKEN: 'board-token' }
   const io = fakeIo(BOARD_API, { env })
-  moveCard(url, 'Done', {}, CONFIG, io)
+  moveCard(io, { issueUrl: url, column: 'Done', args: {}, config: CONFIG })
   assert.equal(io.calls.length, 4)
   assert.equal(io.envs.length, 4)
   assert.ok(io.envs.every((e) => e.GH_TOKEN === 'board-token'))
   assert.deepEqual(io.warnings, [])
 
   const without = fakeIo(BOARD_API, { env: { GH_TOKEN: 'workflow-token' } })
-  moveCard(url, 'Done', {}, CONFIG, without)
+  moveCard(without, { issueUrl: url, column: 'Done', args: {}, config: CONFIG })
   assert.deepEqual(without.envs, [])
 
   const denied = fakeIo({ ...BOARD_API, 'gh project view': new Error('HTTP 403') }, { env })
-  moveCard(url, 'Done', {}, CONFIG, denied)
+  moveCard(denied, { issueUrl: url, column: 'Done', args: {}, config: CONFIG })
   assert.match(denied.warnings[0], /board App .*Set the card to Done by hand/)
 })
 

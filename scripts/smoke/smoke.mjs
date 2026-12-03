@@ -5,7 +5,7 @@ const TIMEOUT_MS = 3 * 60 * 1000
 const RETRY_DELAY_MS = 10 * 1000
 const REQUEST_TIMEOUT_MS = 10 * 1000
 
-export function checkHealth(status, body, expectedSha) {
+export function checkHealth({ status, body, expectedSha }) {
   if (status !== 200) return { ok: false, reason: `status ${status}` }
   if (body?.status !== 'ok')
     return { ok: false, reason: `status field is ${JSON.stringify(body?.status)}` }
@@ -21,7 +21,7 @@ async function attempt(url, expectedSha) {
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     })
     const body = await response.json().catch(() => null)
-    return checkHealth(response.status, body, expectedSha)
+    return checkHealth({ status: response.status, body, expectedSha })
   } catch (error) {
     return { ok: false, reason: `request failed: ${error.message}` }
   }

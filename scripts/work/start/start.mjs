@@ -71,7 +71,7 @@ function fetchRef({ ref, config, io, act }) {
   const refspec = `${ref}:${ref.replace('refs/heads/', 'refs/remotes/origin/')}`
   const fetchArgs = ['fetch', remoteOf(config, io), refspec]
   const token = io.env.GH_TOKEN
-  return token ? gitWithToken(fetchArgs, token, act) : act('git', fetchArgs)
+  return token ? gitWithToken(act, { gitArgs: fetchArgs, token }) : act('git', fetchArgs)
 }
 
 // The exact commit, so the refinement check and the new branch see the same master.
@@ -103,7 +103,7 @@ function masterCommitsSince({ since, paths, base, io }) {
 // Returns the master commit it checked, or null when it fetched nothing.
 function checkRefinement({ issue, args, config, io }) {
   const act = actor(args, io)
-  const comments = readComments(io, config.github.repository, issue.number)
+  const comments = readComments(io, { repository: config.github.repository, number: issue.number })
   const authors = trustedAuthors(config)
   const found = findRefinement(comments, authors)
   const paths = found ? namedPaths(issue.body) : []
@@ -149,18 +149,18 @@ function checkRefinement({ issue, args, config, io }) {
   return base
 }
 
-export function start(args, config, io) {
+export function start(io, { args, config }) {
   assertIdentity(config, io)
   const [number] = args.numbers
   const act = actor(args, io)
-  const issue = viewIssue(number, 'number,title,url,labels,body,state', config, io)
+  const issue = viewIssue(io, { number, fields: 'number,title,url,labels,body,state', config })
   if (issue.state !== 'OPEN') throw new Error(`#${number} is closed.`)
   const size = sizeOf(issue.labels)
   if (size === '?')
     throw new Error(
       `#${number} has no size: label: the person confirms size:S, size:M or size:L first (ADR-0052).`,
     )
-  const parent = parentOf(issue, config, io)
+  const parent = parentOf(io, { issue, config })
   const existing = readBranches(io).get(number)?.branch
   const branch = existing ?? branchName(issue)
   const current = io.run('git', ['branch', '--show-current']).trim()
@@ -184,7 +184,8 @@ export function start(args, config, io) {
       }
     }
   }
-  if (refHas(io, branch, PROGRESS_FILE)) io.log(`${PROGRESS_FILE} is already on ${branch}.`)
+  if (refHas(io, { branch, file: PROGRESS_FILE }))
+    io.log(`${PROGRESS_FILE} is already on ${branch}.`)
   else {
     const text = progressText({
       number,
@@ -199,7 +200,7 @@ export function start(args, config, io) {
     act('git', ['add', '--', PROGRESS_FILE])
     act('git', ['commit', '-m', `chore: start ticket ${number}\n\n${trailers(number, parent)}`])
   }
-  moveCard(issue.url, size === 'S' ? 'Build' : 'Define', args, config, io)
-  push(branch, args, config, io)
+  moveCard(io, { issueUrl: issue.url, column: size === 'S' ? 'Build' : 'Define', args, config })
+  push(io, { branch, args, config })
   io.log(`#${number} started on ${branch}.`)
 }

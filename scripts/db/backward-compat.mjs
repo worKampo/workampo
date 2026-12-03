@@ -22,7 +22,7 @@ export function newMigrations(entries) {
 
 // Skips only for the base's grant to this branch's own ticket; anything else runs the test, so it
 // fails closed even outside `check:ci`.
-export function compatPlan(files, readText, baseAdr0033, branchTicket) {
+export function compatPlan(files, { readText, baseAdr0033, branchTicket }) {
   if (!files.length)
     return { action: 'skip', reason: 'No new migration: backward compatibility skipped.' }
   const excepted = files.filter((file) => {
@@ -50,6 +50,7 @@ export function compatPlan(files, readText, baseAdr0033, branchTicket) {
 }
 
 // Started through `pnpm check:ci`, npm_execpath is pnpm's own script: Node cannot spawn pnpm.cmd without a shell.
+// biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
 function run(command, args, options = {}) {
   const [file, fileArgs] =
     command === 'pnpm' && process.env.npm_execpath
@@ -105,12 +106,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
     // On a pull_request run HEAD is a detached merge commit: the branch comes from Actions.
     const branch =
       process.env.GITHUB_HEAD_REF || run('git', ['rev-parse', '--abbrev-ref', 'HEAD']).trim()
-    const plan = compatPlan(
-      newMigrations(entries),
-      (file) => readFileSync(join(ROOT, file), 'utf8'),
-      run('git', ['show', `${base}:docs/adr/0033-expand-contract-migrations.md`]),
-      branchTicket(branch),
-    )
+    const plan = compatPlan(newMigrations(entries), {
+      readText: (file) => readFileSync(join(ROOT, file), 'utf8'),
+      baseAdr0033: run('git', ['show', `${base}:docs/adr/0033-expand-contract-migrations.md`]),
+      branchTicket: branchTicket(branch),
+    })
     if (plan.action === 'skip') return console.log(plan.reason)
     runBaseTests(base)
     console.log('Backward compatibility ok: the base passes with the new migrations.')

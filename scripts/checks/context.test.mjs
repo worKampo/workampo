@@ -113,16 +113,25 @@ test('added lines come from one diff per file named by the -z listing', () => {
 
 test('Renovate needs its branch, every commit by its bot and the bot as PR author', () => {
   const bot = { sha: 'r1', email: RENOVATE, name: 'renovate[bot]' }
-  const ctx = (ref, commits, prAuthor = 'renovate[bot]') =>
+  const ctx = ({ ref, commits, prAuthor = 'renovate[bot]' }) =>
     context({
       env: { HEAD_REF: ref, PR_AUTHOR: prAuthor },
       routes: [[/^git log/, logOf(commits)]],
     })
-  assert.equal(ctx('renovate/all-minor', [bot]).isRenovate(), true)
-  assert.equal(ctx('renovate/all-minor', [bot, { sha: 'h1' }]).isRenovate(), false)
-  assert.equal(ctx('feature/9-x', [bot]).isRenovate(), false)
-  assert.equal(ctx('renovate/all-minor', [bot], 'mallory').isRenovate(), false)
-  assert.equal(ctx('renovate/all-minor', [bot], null).isRenovate(), false)
+  assert.equal(ctx({ ref: 'renovate/all-minor', commits: [bot] }).isRenovate(), true)
+  assert.equal(
+    ctx({ ref: 'renovate/all-minor', commits: [bot, { sha: 'h1' }] }).isRenovate(),
+    false,
+  )
+  assert.equal(ctx({ ref: 'feature/9-x', commits: [bot] }).isRenovate(), false)
+  assert.equal(
+    ctx({ ref: 'renovate/all-minor', commits: [bot], prAuthor: 'mallory' }).isRenovate(),
+    false,
+  )
+  assert.equal(
+    ctx({ ref: 'renovate/all-minor', commits: [bot], prAuthor: null }).isRenovate(),
+    false,
+  )
 })
 
 test('an issue that does not exist is null, other gh failures throw', () => {

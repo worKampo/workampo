@@ -25,7 +25,7 @@ export function trustedAuthors(config) {
 }
 
 // REST serves the comments of issues and PRs alike; `gh ... --json comments` hides the author type.
-export function readComments(io, repository, number) {
+export function readComments(io, { repository, number }) {
   const lines = io.run('gh', [
     'api',
     `repos/${repository}/issues/${number}/comments`,
@@ -39,7 +39,7 @@ export function readComments(io, repository, number) {
     .map((line) => JSON.parse(line))
 }
 
-export function isHeadedBy(comment, heading, authors) {
+export function isHeadedBy(comment, { heading, authors }) {
   const firstLine = (comment.body ?? '').split('\n')[0]
   const { login, type } = comment.user ?? {}
   return authors.some((a) => a.login === login && a.type === type) && heading.test(firstLine)
@@ -48,14 +48,16 @@ export function isHeadedBy(comment, heading, authors) {
 const PROGRESS_HEADING = /^\s*#{1,6}\s*Progress\s*$/
 
 export function latestProgress(comments, authors) {
-  return (comments ?? []).findLast((c) => isHeadedBy(c, PROGRESS_HEADING, authors)) ?? null
+  return (
+    (comments ?? []).findLast((c) => isHeadedBy(c, { heading: PROGRESS_HEADING, authors })) ?? null
+  )
 }
 
 export function progressSource(comment, where) {
   return `From the "Progress" comment by ${commentAuthor(comment)} on ${where}`
 }
 
-export function tryRun(io, command, args) {
+export function tryRun(io, { command, args }) {
   try {
     return io.run(command, args)
   } catch {
@@ -67,25 +69,23 @@ export function tryRun(io, command, args) {
 export function checkIdentity(config, io) {
   const { commitEmail, account, repository } = config.github
   const problems = []
-  const email = tryRun(io, 'git', ['config', 'user.email'])?.trim() ?? ''
+  const email = tryRun(io, { command: 'git', args: ['config', 'user.email'] })?.trim() ?? ''
   if (email !== commitEmail)
     problems.push(
       `git user.email is ${email ? `"${email}"` : 'not set'}, not the project's noreply. Fix: git config user.email "${commitEmail}" (docs/process/bootstrap.md)`,
     )
   if (io.env.GH_TOKEN) {
     // Only an installation token can list the installation's repositories.
-    const repos = tryRun(io, 'gh', [
-      'api',
-      '/installation/repositories',
-      '--jq',
-      '[.repositories[].full_name]',
-    ])
+    const repos = tryRun(io, {
+      command: 'gh',
+      args: ['api', '/installation/repositories', '--jq', '[.repositories[].full_name]'],
+    })
     if (!repos || !JSON.parse(repos).includes(repository))
       problems.push(
         `GH_TOKEN is not a token of the agents' App for ${repository}. Fix: GH_TOKEN=$(node scripts/github/app-token.mjs), or unset GH_TOKEN to use the gh login`,
       )
   } else {
-    const login = tryRun(io, 'gh', ['api', 'user', '--jq', '.login'])?.trim()
+    const login = tryRun(io, { command: 'gh', args: ['api', 'user', '--jq', '.login'] })?.trim()
     const dir = personGhConfigDir(io.env, homedir())
     if (login !== account)
       problems.push(
@@ -159,7 +159,7 @@ export function readBranches(io) {
     if (!number || branches.has(number)) continue
     branches.set(number, {
       branch,
-      progress: tryRun(io, 'git', ['show', `${ref}:${PROGRESS_FILE}`]),
+      progress: tryRun(io, { command: 'git', args: ['show', `${ref}:${PROGRESS_FILE}`] }),
     })
   }
   return branches
@@ -170,6 +170,7 @@ export function shown(arg) {
 }
 
 export function actor(args, io) {
+  // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
   return (command, commandArgs, options) => {
     if (!args.dryRun) return io.run(command, commandArgs, options)
     io.log(`Would run: ${[command, ...commandArgs].map(shown).join(' ')}`)
@@ -178,7 +179,7 @@ export function actor(args, io) {
   }
 }
 
-export function viewIssue(number, fields, config, io) {
+export function viewIssue(io, { number, fields, config }) {
   return ghJson(io, [
     'issue',
     'view',
@@ -190,13 +191,16 @@ export function viewIssue(number, fields, config, io) {
   ])
 }
 
-export function parentOf(issue, config, io) {
-  const fromApi = tryRun(io, 'gh', [
-    'api',
-    `repos/${config.github.repository}/issues/${issue.number}/parent`,
-    '--jq',
-    '.number',
-  ])?.trim()
+export function parentOf(io, { issue, config }) {
+  const fromApi = tryRun(io, {
+    command: 'gh',
+    args: [
+      'api',
+      `repos/${config.github.repository}/issues/${issue.number}/parent`,
+      '--jq',
+      '.number',
+    ],
+  })?.trim()
   if (fromApi) return Number(fromApi)
   const fromBody = (issue.body ?? '').match(/^PRD #(\d+)/m)
   return fromBody ? Number(fromBody[1]) : null
@@ -214,7 +218,7 @@ export function pushEnv(token) {
 }
 
 // A git call over HTTPS with the App token in its environment; its error never shows the token.
-export function gitWithToken(gitArgs, token, run) {
+export function gitWithToken(run, { gitArgs, token }) {
   const env = pushEnv(token)
   try {
     return run('git', gitArgs, { env })
@@ -224,11 +228,11 @@ export function gitWithToken(gitArgs, token, run) {
   }
 }
 
-export function push(branch, args, config, io) {
+export function push(io, { branch, args, config }) {
   const token = io.env.GH_TOKEN
   if (!token) return actor(args, io)('git', ['push', '-u', 'origin', branch])
   const url = `https://github.com/${config.github.repository}.git`
   if (args.dryRun)
     return io.log(`Would run: GIT_CONFIG_VALUE_0=<GH_TOKEN header> git push ${url} ${branch}`)
-  gitWithToken(['push', url, branch], token, io.run)
+  gitWithToken(io.run, { gitArgs: ['push', url, branch], token })
 }

@@ -153,6 +153,7 @@ export function fakeIo(responses, { env = {}, files = {} } = {}) {
           if (slashes(dir).endsWith(parts.slice(0, i).join('/'))) return [parts.slice(i).join('/')]
         return []
       }),
+    // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
     run: (command, args, options) => {
       calls.push([command, ...args])
       if (options?.input) inputs.push(options.input)

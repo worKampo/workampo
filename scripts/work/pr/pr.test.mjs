@@ -1,3 +1,4 @@
+// Over 300 lines: every case builds on prIo; a split would move it to a shared module.
 import assert from 'node:assert/strict'
 import { tmpdir } from 'node:os'
 import { sep } from 'node:path'
@@ -100,14 +101,14 @@ function prIo(overrides = {}, options = {}) {
 
 test('pr: @wip becomes @issue in the specs of a domain folder too', () => {
   const io = prIo({}, { files: { 'modules/_core/docs/companies/team.md': SPEC } })
-  pr({ numbers: [] }, CONFIG, io)
+  pr(io, { args: { numbers: [] }, config: CONFIG })
   assert.ok(Object.keys(io.writes)[0].endsWith('modules/_core/docs/companies/team.md'))
   assert.ok(writeCalls(io).includes('git add -- modules/_core/docs/companies/team.md'))
 })
 
 test('pr: check, @issue, temporaries removed in one commit, push, PR with body and labels, Plan and Progress comments', () => {
   const io = prIo()
-  pr({ numbers: [] }, CONFIG, io)
+  pr(io, { args: { numbers: [] }, config: CONFIG })
   assert.deepEqual(Object.entries(io.writes), [
     [Object.keys(io.writes)[0], 'Rule: invite @issue(#15)\nRule: other @issue(#3)'],
   ])
@@ -148,7 +149,10 @@ test('pr uses --title and --body-file and refuses off a ticket branch or with ch
     if (path === 'summary.md') readAt = io.calls.length
     return readFile(path)
   }
-  pr({ numbers: [], title: 'feat(companies): invite', bodyFile: 'summary.md' }, CONFIG, io)
+  pr(io, {
+    args: { numbers: [], title: 'feat(companies): invite', bodyFile: 'summary.md' },
+    config: CONFIG,
+  })
   assert.ok(readAt <= io.calls.findIndex((c) => c[1] === 'rm' || c[1] === 'commit'))
   assert.match(
     writeCalls(io).find((c) => c.startsWith('gh pr create')),
@@ -157,11 +161,16 @@ test('pr uses --title and --body-file and refuses off a ticket branch or with ch
   assert.match(io.inputs[0], /## Summary\n\nAdds invitations\.\n$/)
 
   assert.throws(
-    () => pr({ numbers: [] }, CONFIG, prIo({ 'git branch --show-current': 'master\n' })),
+    () =>
+      pr(prIo({ 'git branch --show-current': 'master\n' }), {
+        args: { numbers: [] },
+        config: CONFIG,
+      }),
     /not a ticket branch/,
   )
   assert.throws(
-    () => pr({ numbers: [] }, CONFIG, prIo({ 'git status --porcelain': ' M a\n' })),
+    () =>
+      pr(prIo({ 'git status --porcelain': ' M a\n' }), { args: { numbers: [] }, config: CONFIG }),
     /uncommitted/,
   )
 })
@@ -187,7 +196,7 @@ test('pr again after it opened the PR does not commit, open or comment twice', (
     },
     { files: { 'modules/_core/docs/companies.md': 'Rule: invite @issue(#15)' } },
   )
-  pr({ numbers: [] }, CONFIG, io)
+  pr(io, { args: { numbers: [] }, config: CONFIG })
   assert.deepEqual(writeCalls(io), [`git push -u origin ${BRANCH_15}`])
   assert.match(io.output.join('\n'), /PR already open/)
 
@@ -208,7 +217,7 @@ test('pr again after it opened the PR does not commit, open or comment twice', (
     },
     { files: { 'modules/_core/docs/companies.md': 'Rule: invite @issue(#15)' } },
   )
-  pr({ numbers: [] }, CONFIG, partial)
+  pr(partial, { args: { numbers: [] }, config: CONFIG })
   assert.deepEqual(writeCalls(partial).filter((c) => c.startsWith('gh pr comment')).length, 2)
 })
 
@@ -224,15 +233,17 @@ test('pr again after the removal commit reads the summary in .work/ from history
     },
     { files: { 'modules/_core/docs/companies.md': 'Rule: invite @issue(#15)' } },
   )
-  pr({ numbers: [], bodyFile: './.work/summary.md' }, CONFIG, io)
+  pr(io, { args: { numbers: [], bodyFile: './.work/summary.md' }, config: CONFIG })
   assert.match(io.inputs[0], /## Summary\n\nAdds invitations\.\n$/)
   const missing = prIo({}, { files: { 'modules/_core/docs/companies.md': SPEC } })
-  assert.throws(() => pr({ numbers: [], bodyFile: 'nowhere.md' }, CONFIG, missing))
+  assert.throws(() =>
+    pr(missing, { args: { numbers: [], bodyFile: 'nowhere.md' }, config: CONFIG }),
+  )
 })
 
 test('pr --dry-run writes nothing', () => {
   const io = prIo()
-  pr({ numbers: [], dryRun: true }, CONFIG, io)
+  pr(io, { args: { numbers: [], dryRun: true }, config: CONFIG })
   assert.deepEqual(writeCalls(io), [])
   assert.deepEqual(io.writes, {})
   const out = io.output.join('\n')
@@ -244,7 +255,7 @@ test('pr --dry-run writes nothing', () => {
   assert.match(out, /Would run: gh pr comment /)
 
   const agent = prIo({}, { env: { GH_TOKEN: TOKEN } })
-  pr({ numbers: [], dryRun: true }, CONFIG, agent)
+  pr(agent, { args: { numbers: [], dryRun: true }, config: CONFIG })
   assert.deepEqual(writeCalls(agent), [])
   assert.deepEqual(agent.writes, {})
   const agentOut = agent.output.join('\n')
@@ -255,7 +266,7 @@ test('pr --dry-run writes nothing', () => {
 // CodeRabbit skips PRs opened by a bot (ticket 130): with the agents' token the person opens it.
 test('pr with the agents token leaves the PR to the person: body outside the repo, their command, nothing posted', () => {
   const io = prIo({}, { env: { GH_TOKEN: TOKEN } })
-  pr({ numbers: [], title: "feat(companies): invite o'clock" }, CONFIG, io)
+  pr(io, { args: { numbers: [], title: "feat(companies): invite o'clock" }, config: CONFIG })
 
   const writes = writeCalls(io)
   assert.ok(!writes.some((c) => c.startsWith('gh pr create')))
@@ -288,7 +299,7 @@ test('pr with the agents token keeps an earlier body when run again without --bo
       files: { 'modules/_core/docs/companies.md': SPEC, 'workampo-pr-15.md': 'x' },
     },
   )
-  pr({ numbers: [] }, CONFIG, io)
+  pr(io, { args: { numbers: [] }, config: CONFIG })
 
   assert.ok(!Object.keys(io.writes).some((name) => name.endsWith('workampo-pr-15.md')))
   assert.match(io.output.join('\n'), /Keeping the PR body in .*workampo-pr-15\.md/)
@@ -304,7 +315,7 @@ test('pr with the agents token keeps an earlier body when run again without --bo
       },
     },
   )
-  pr({ numbers: [], bodyFile: 'summary.md' }, CONFIG, rewrite)
+  pr(rewrite, { args: { numbers: [], bodyFile: 'summary.md' }, config: CONFIG })
   const [, body] = Object.entries(rewrite.writes).find(([name]) =>
     name.endsWith('workampo-pr-15.md'),
   )
@@ -320,7 +331,7 @@ test('pr with the agents token never adopts a PR from a fork with the same branc
     },
     { env: { GH_TOKEN: TOKEN } },
   )
-  pr({ numbers: [], title: 'feat: ‘x’' }, CONFIG, io)
+  pr(io, { args: { numbers: [], title: 'feat: ‘x’' }, config: CONFIG })
 
   assert.ok(!writeCalls(io).some((c) => c.startsWith('gh pr comment')))
   const out = io.output.join('\n')
@@ -344,7 +355,7 @@ test('pr with the agents token adopts a PR the person opened: comments and the c
       files: { 'modules/_core/docs/companies.md': 'Rule: invite @issue(#15)' },
     },
   )
-  pr({ numbers: [] }, CONFIG, io)
+  pr(io, { args: { numbers: [] }, config: CONFIG })
 
   const writes = writeCalls(io)
   assert.ok(!writes.some((c) => c.startsWith('gh pr create')))

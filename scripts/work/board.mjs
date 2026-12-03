@@ -83,13 +83,12 @@ export function buildTicket(number, data) {
   const item = data.board?.find((i) => boardIssueNumber(i, data.repository) === number)
   const prComment = pr && latestProgress(pr.comments, data.authors)
   const issueComment = latestProgress(issue?.comments, data.authors)
-  const [progressText, source] = prComment
-    ? [prComment.body, progressSource(prComment, `PR #${pr.number}`)]
-    : branch?.progress
-      ? [branch.progress, PROGRESS_FILE]
-      : issueComment
-        ? [issueComment.body, progressSource(issueComment, `issue #${number}`)]
-        : [null, null]
+  let [progressText, source] = [null, null]
+  if (prComment)
+    [progressText, source] = [prComment.body, progressSource(prComment, `PR #${pr.number}`)]
+  else if (branch?.progress) [progressText, source] = [branch.progress, PROGRESS_FILE]
+  else if (issueComment)
+    [progressText, source] = [issueComment.body, progressSource(issueComment, `issue #${number}`)]
   const progress = progressText ? parseProgress(progressText) : {}
   return {
     number,
@@ -190,7 +189,8 @@ export function collect(config, io) {
     io.warn(`Board not read (${boardFix(io.env)}); using issues, PRs and branches only.`)
   }
   // One request per open issue and PR; fine at this project's size.
-  for (const item of [...issues, ...prs]) item.comments = readComments(io, repository, item.number)
+  for (const item of [...issues, ...prs])
+    item.comments = readComments(io, { repository, number: item.number })
   return {
     repository,
     authors: trustedAuthors(config),
@@ -201,7 +201,7 @@ export function collect(config, io) {
   }
 }
 
-export function ensureIssue(number, data, io) {
+export function ensureIssue(io, { number, data }) {
   if (data.issues.some((issue) => issue.number === number)) return
   try {
     const issue = ghJson(io, [
@@ -213,7 +213,7 @@ export function ensureIssue(number, data, io) {
       '--json',
       'number,title,url,labels,body',
     ])
-    issue.comments = readComments(io, data.repository, number)
+    issue.comments = readComments(io, { repository: data.repository, number })
     data.issues.push(issue)
   } catch {
     throw new Error(`Issue #${number} not found in ${data.repository}.`)
@@ -226,10 +226,11 @@ function boardIo(io) {
   const token = io.env?.BOARD_TOKEN
   if (!token) return io
   const env = { ...io.env, GH_TOKEN: token }
+  // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
   return { ...io, run: (command, args, options) => io.run(command, args, { ...options, env }) }
 }
 
-export function moveCard(issueUrl, column, args, config, io) {
+export function moveCard(io, { issueUrl, column, args, config }) {
   if (args.dryRun) return io.log(`Would move the board card to ${column}.`)
   const project = config.github.board.match(/\/projects\/(\d+)/)[1]
   const owner = ['--owner', config.github.organization, '--format', 'json']

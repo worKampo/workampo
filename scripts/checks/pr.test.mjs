@@ -16,8 +16,7 @@ test('prints one line per check, fails on errors, not on warnings', () => {
         },
       },
     ],
-    {},
-    (line) => lines.push(line),
+    { ctx: {}, log: (line) => lines.push(line) },
   )
   assert.equal(failed, 2)
   assert.deepEqual(lines, [

@@ -56,9 +56,10 @@ export function headersOf(text) {
 function lintOne({ text }, adr0033) {
   const lines = text.split('\n')
   const headers = headersOf(text)
-  const sql = text.replace(NOT_SQL, (match, quoted) =>
-    quoted ? match : match.startsWith("'") ? "''" : ' ',
-  )
+  const sql = text.replace(NOT_SQL, (match, quoted) => {
+    if (quoted) return match
+    return match.startsWith("'") ? "''" : ' '
+  })
   const errors = []
 
   const ticket = TICKET.exec(lines[0])?.[1]

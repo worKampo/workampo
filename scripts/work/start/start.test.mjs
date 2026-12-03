@@ -1,3 +1,4 @@
+// Over 300 lines: every case builds on startIo; a split would move it to a shared module.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { pushEnv } from '../github-cli.mjs'
@@ -70,20 +71,23 @@ test('slug and branch name: ascii kebab-case, at most 40 chars, bugfix/ for type
 
 test('start refuses an issue without size: or closed, before writing anything', () => {
   const unsized = startIo({ 'gh issue view 15': { ...ISSUE_15, labels: [] } })
-  assert.throws(() => start({ numbers: [15] }, CONFIG, unsized), /no size: label/)
+  assert.throws(() => start(unsized, { args: { numbers: [15] }, config: CONFIG }), /no size: label/)
   assert.deepEqual(writeCalls(unsized), [])
 
   const closed = startIo({ 'gh issue view 15': { ...ISSUE_15, state: 'CLOSED' } })
-  assert.throws(() => start({ numbers: [15] }, CONFIG, closed), /closed/)
+  assert.throws(() => start(closed, { args: { numbers: [15] }, config: CONFIG }), /closed/)
 
   const wrongUser = startIo({ 'gh api user': 'someone\n' })
-  assert.throws(() => start({ numbers: [15] }, CONFIG, wrongUser), /Refusing to act/)
+  assert.throws(
+    () => start(wrongUser, { args: { numbers: [15] }, config: CONFIG }),
+    /Refusing to act/,
+  )
   assert.deepEqual(writeCalls(wrongUser), [])
 })
 
 test('start branches from master without linking it to the issue, writes and commits PROGRESS.md, moves the card, pushes with the App token', () => {
   const io = startIo({}, { env: { GH_TOKEN: TOKEN } })
-  start({ numbers: [15] }, CONFIG, io)
+  start(io, { args: { numbers: [15] }, config: CONFIG })
   assert.deepEqual(writeCalls(io), [
     'git fetch https://github.com/worKampo/workampo.git refs/heads/master:refs/remotes/origin/master',
     `git switch --no-track -c ${BRANCH_15} ${MASTER_SHA}`,
@@ -101,7 +105,7 @@ test('start branches from master without linking it to the issue, writes and com
     { 'git ls-remote': `abc\trefs/heads/${BRANCH_15}\n` },
     { env: { GH_TOKEN: TOKEN } },
   )
-  start({ numbers: [15] }, CONFIG, rerun)
+  start(rerun, { args: { numbers: [15] }, config: CONFIG })
   assert.deepEqual(writeCalls(rerun).slice(0, 2), [
     `git fetch https://github.com/worKampo/workampo.git refs/heads/${BRANCH_15}:refs/remotes/origin/${BRANCH_15}`,
     `git switch ${BRANCH_15}`,
@@ -137,7 +141,7 @@ test('start: S goes to Build, bugs to bugfix/, the parent comes from the sub-iss
     },
     'gh api repos/worKampo/workampo/issues/15/parent': '7\n',
   })
-  start({ numbers: [15] }, CONFIG, io)
+  start(io, { args: { numbers: [15] }, config: CONFIG })
   const writes = writeCalls(io)
   assert.deepEqual(writes.slice(0, 2), [
     'git fetch origin refs/heads/master:refs/remotes/origin/master',
@@ -146,7 +150,7 @@ test('start: S goes to Build, bugs to bugfix/, the parent comes from the sub-iss
 
   // The person's re-run also reuses a branch pushed from elsewhere since the last fetch.
   const rerun = startIo({ 'git ls-remote': `abc\trefs/heads/${BRANCH_15}\n` })
-  start({ numbers: [15] }, CONFIG, rerun)
+  start(rerun, { args: { numbers: [15] }, config: CONFIG })
   assert.deepEqual(writeCalls(rerun).slice(0, 2), [
     `git fetch origin refs/heads/${BRANCH_15}:refs/remotes/origin/${BRANCH_15}`,
     `git switch ${BRANCH_15}`,
@@ -180,7 +184,7 @@ test('start again on an existing branch does not create it or PROGRESS.md twice'
     'git branch --show-current': `${BRANCH_15}\n`,
     [`git cat-file -e ${BRANCH_15}:.work/PROGRESS.md`]: '',
   })
-  start({ numbers: [15] }, CONFIG, io)
+  start(io, { args: { numbers: [15] }, config: CONFIG })
   const writes = writeCalls(io)
   assert.ok(
     !writes.some((c) => /^(gh issue develop|git switch|git commit|git add)/.test(c)),
@@ -195,14 +199,14 @@ test('start again on an existing branch does not create it or PROGRESS.md twice'
     [`git cat-file -e origin/${BRANCH_15}:.work/PROGRESS.md`]: '',
     'git switch': '',
   })
-  start({ numbers: [15] }, CONFIG, elsewhere)
+  start(elsewhere, { args: { numbers: [15] }, config: CONFIG })
   assert.equal(writeCalls(elsewhere)[0], `git switch ${BRANCH_15}`)
   assert.ok(!writeCalls(elsewhere).some((c) => c.startsWith('gh issue develop')))
 })
 
 test('start --dry-run prints every action, writes nothing and never prints the token', () => {
   const io = startIo({}, { env: { GH_TOKEN: TOKEN } })
-  start({ numbers: [15], dryRun: true }, CONFIG, io)
+  start(io, { args: { numbers: [15], dryRun: true }, config: CONFIG })
   assert.deepEqual(writeCalls(io), [])
   assert.deepEqual(io.writes, {})
   const out = io.output.join('\n')
@@ -230,7 +234,7 @@ const patchCall = (io) =>
 
 test('start reads the refinement and starts as today when it is recent with no later commit', async () => {
   const io = startIo()
-  await start({ numbers: [15] }, CONFIG, io)
+  await start(io, { args: { numbers: [15] }, config: CONFIG })
   assert.ok(io.calls.some((call) => call.join(' ').includes('issues/15/comments')))
   assert.ok(startedWrites(io).some((c) => c.startsWith('git switch')))
   assert.equal(patchCall(io), undefined)
@@ -239,7 +243,7 @@ test('start reads the refinement and starts as today when it is recent with no l
 test('start stops on an old refinement before creating the branch or moving the card', async () => {
   const io = startIo(withComments([OLD_REFINEMENT]))
   await assert.rejects(
-    async () => start({ numbers: [15] }, CONFIG, io),
+    async () => start(io, { args: { numbers: [15] }, config: CONFIG }),
     (error) => {
       assert.match(error.message, /15 days/)
       assert.match(error.message, /Definition of Ready/)
@@ -260,7 +264,7 @@ test('start on a ticket whose branch exists resumes it without the refinement ch
     [`git show ${BRANCH_15}:.work/PROGRESS.md`]: PROGRESS,
     [`git cat-file -e ${BRANCH_15}:.work/PROGRESS.md`]: '',
   })
-  await start({ numbers: [15] }, CONFIG, local)
+  await start(local, { args: { numbers: [15] }, config: CONFIG })
   assert.ok(!readsComments(local))
   assert.ok(startedWrites(local).includes(`git switch ${BRANCH_15}`))
 
@@ -268,7 +272,7 @@ test('start on a ticket whose branch exists resumes it without the refinement ch
     ...withComments([OLD_REFINEMENT]),
     'git ls-remote': `abc\trefs/heads/${BRANCH_15}\n`,
   })
-  await start({ numbers: [15] }, CONFIG, remote)
+  await start(remote, { args: { numbers: [15] }, config: CONFIG })
   assert.ok(!readsComments(remote))
   assert.ok(startedWrites(remote).includes(`git switch ${BRANCH_15}`))
 })
@@ -293,7 +297,7 @@ test('start stops on a later master commit to a named path, read from the real g
     'git log': log,
   })
   await assert.rejects(
-    async () => start({ numbers: [15] }, CONFIG, io),
+    async () => start(io, { args: { numbers: [15] }, config: CONFIG }),
     (error) => {
       assert.match(error.message, /master commit 2222222 touches scripts\/work\/work\.test\.mjs\./)
       assert.doesNotMatch(error.message, /1111111|README/)
@@ -312,7 +316,7 @@ test('start branches from the exact master commit the refinement check saw, fetc
   const io = startIo({
     'gh issue view 15': { ...ISSUE_15, body: 'Changes `scripts/work/work.mjs`.' },
   })
-  await start({ numbers: [15] }, CONFIG, io)
+  await start(io, { args: { numbers: [15] }, config: CONFIG })
   const lines = io.calls.map((call) => call.join(' '))
   const fetches = lines.filter((c) => c.startsWith('git fetch'))
   assert.deepEqual(fetches, ['git fetch origin refs/heads/master:refs/remotes/origin/master'])
@@ -327,13 +331,16 @@ test('start branches from the exact master commit the refinement check saw, fetc
 test('start stops without a "Refinement" comment and says so', async () => {
   const stranger = { ...RECENT_REFINEMENT, user: { login: 'someone', type: 'User' } }
   const io = startIo(withComments([stranger]))
-  await assert.rejects(async () => start({ numbers: [15] }, CONFIG, io), /no "Refinement" comment/i)
+  await assert.rejects(
+    async () => start(io, { args: { numbers: [15] }, config: CONFIG }),
+    /no "Refinement" comment/i,
+  )
   assert.deepEqual(startedWrites(io), [])
 })
 
 test('start --refined-ok goes on after the review and dates the "Refinement" comment today', async () => {
   const io = startIo({ ...withComments([OLD_REFINEMENT]), 'gh api': '{}' })
-  await start({ numbers: [15], refinedOk: true }, CONFIG, io)
+  await start(io, { args: { numbers: [15], refinedOk: true }, config: CONFIG })
   const patch = patchCall(io)
   assert.ok(patch, io.calls.map((call) => call.join(' ')).join('\n'))
   assert.equal(patch[0], 'gh')
@@ -343,7 +350,7 @@ test('start --refined-ok goes on after the review and dates the "Refinement" com
 
 test('start --refined-ok --dry-run only prints the comment update', async () => {
   const io = startIo({ ...withComments([OLD_REFINEMENT]), 'gh api': '{}' })
-  await start({ numbers: [15], refinedOk: true, dryRun: true }, CONFIG, io)
+  await start(io, { args: { numbers: [15], refinedOk: true, dryRun: true }, config: CONFIG })
   assert.equal(patchCall(io), undefined)
   assert.deepEqual(writeCalls(io), [])
   assert.match(io.output.join('\n'), /Would[^\n]*issues\/comments\/901/)
@@ -358,7 +365,7 @@ test('a failed push never shows the token or its header', () => {
     { env: { GH_TOKEN: TOKEN } },
   )
   assert.throws(
-    () => start({ numbers: [15] }, CONFIG, io),
+    () => start(io, { args: { numbers: [15] }, config: CONFIG }),
     (error) => !error.message.includes(TOKEN) && !error.message.includes(encoded),
   )
 })

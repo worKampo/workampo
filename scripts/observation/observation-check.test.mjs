@@ -1,3 +1,4 @@
+// Over 300 lines: the tests follow observation-check.mjs one to one, which stays whole (see its first line).
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -43,7 +44,7 @@ function signalsFor({
   return {
     sentry: sentrySignal(sentry, deploy.sha),
     uptime: uptimeSignal(uptime, HEALTH),
-    health: healthSignal(health, deploy, (sha) => sha === 'ccc'),
+    health: healthSignal(health, { deploy, descends: (sha) => sha === 'ccc' }),
   }
 }
 
@@ -153,31 +154,34 @@ test('a missing token is not checked and the window is not clean', () => {
 test('/health serving a newer release is fine; an older, rolled back or unknown SHA is not', () => {
   assert.equal(judge(signalsFor({ health: { sha: 'ccc' } })), true)
   const rollback = { ...deploy, newerShas: ['aaa'] }
-  assert.equal(healthSignal({ sha: 'aaa' }, rollback, () => false).ok, false)
+  assert.equal(healthSignal({ sha: 'aaa' }, { deploy: rollback, descends: () => false }).ok, false)
   assert.equal(judge(signalsFor({ health: { sha: 'aaa' } })), false)
   assert.equal(judge(signalsFor({ health: { error: 'HTTP 503' } })), false)
 })
 
 const OPEN = { state: 'open', state_reason: null }
-const needsPerson = (login, type, sha = 'bbb') => ({
+const needsPerson = (login, { type, sha = 'bbb' }) => ({
   user: { login, type },
   body: `## Observation window: needs the person\n${marker(sha)}`,
 })
 
 test('a marker from a trusted author marks the window as judged', () => {
   const authors = observationAuthors(config)
-  const action = (comment) => ticketAction(OPEN, [comment], 'bbb', authors)
-  assert.equal(action(needsPerson('github-actions[bot]', 'Bot')), 'skip')
-  assert.equal(action(needsPerson('workampo-agents[bot]', 'Bot')), 'skip')
-  assert.equal(action(needsPerson('workampo-dev', 'User')), 'skip')
-  assert.equal(action(needsPerson('github-actions[bot]', 'Bot', 'aaa')), 'judge')
-  assert.equal(ticketAction({ state: 'closed' }, [], 'bbb', authors), 'skip')
+  const action = (comment) => ticketAction(OPEN, { comments: [comment], sha: 'bbb', authors })
+  assert.equal(action(needsPerson('github-actions[bot]', { type: 'Bot' })), 'skip')
+  assert.equal(action(needsPerson('workampo-agents[bot]', { type: 'Bot' })), 'skip')
+  assert.equal(action(needsPerson('workampo-dev', { type: 'User' })), 'skip')
+  assert.equal(action(needsPerson('github-actions[bot]', { type: 'Bot', sha: 'aaa' })), 'judge')
+  assert.equal(ticketAction({ state: 'closed' }, { comments: [], sha: 'bbb', authors }), 'skip')
 })
 
 test('a marker from an untrusted author is ignored', () => {
   const authors = observationAuthors(config)
-  const comments = [needsPerson('stranger', 'User'), needsPerson('github-actions[bot]', 'User')]
-  assert.equal(ticketAction(OPEN, comments, 'bbb', authors), 'judge')
+  const comments = [
+    needsPerson('stranger', { type: 'User' }),
+    needsPerson('github-actions[bot]', { type: 'User' }),
+  ]
+  assert.equal(ticketAction(OPEN, { comments, sha: 'bbb', authors }), 'judge')
 })
 
 test('a clean verdict on a ticket still open retries the close, unless reopened after it', () => {
@@ -189,13 +193,23 @@ test('a clean verdict on a ticket still open retries the close, unless reopened 
   }
   const REOPENED = { state: 'open', state_reason: 'reopened' }
   const reopenedAt = (created_at) => [{ event: 'reopened', created_at }]
-  assert.equal(ticketAction(OPEN, [clean], 'bbb', authors), 'close')
+  assert.equal(ticketAction(OPEN, { comments: [clean], sha: 'bbb', authors }), 'close')
   assert.equal(
-    ticketAction(REOPENED, [clean], 'bbb', authors, reopenedAt('2026-11-20T11:00:00Z')),
+    ticketAction(REOPENED, {
+      comments: [clean],
+      sha: 'bbb',
+      authors,
+      events: reopenedAt('2026-11-20T11:00:00Z'),
+    }),
     'skip',
   )
   assert.equal(
-    ticketAction(REOPENED, [clean], 'bbb', authors, reopenedAt('2026-11-20T09:00:00Z')),
+    ticketAction(REOPENED, {
+      comments: [clean],
+      sha: 'bbb',
+      authors,
+      events: reopenedAt('2026-11-20T09:00:00Z'),
+    }),
     'close',
   )
 })
@@ -208,12 +222,12 @@ test('a later verdict needing the person stops the retried close of a clean one'
     created_at: '2026-11-20T10:30:00Z',
   }
   const later = {
-    ...needsPerson('github-actions[bot]', 'Bot', 'ccc'),
+    ...needsPerson('github-actions[bot]', { type: 'Bot', sha: 'ccc' }),
     created_at: '2026-11-21T10:30:00Z',
   }
   const earlier = { ...later, created_at: '2026-11-19T10:30:00Z' }
-  assert.equal(ticketAction(OPEN, [clean, later], 'bbb', authors), 'skip')
-  assert.equal(ticketAction(OPEN, [earlier, clean], 'bbb', authors), 'close')
+  assert.equal(ticketAction(OPEN, { comments: [clean, later], sha: 'bbb', authors }), 'skip')
+  assert.equal(ticketAction(OPEN, { comments: [earlier, clean], sha: 'bbb', authors }), 'close')
 })
 
 test('Sentry and UptimeRobot read the deploy window, not one relative to the run', () => {
@@ -287,18 +301,24 @@ test('a prod environment with no events in Sentry has no new issues; a 404 witho
   const env = { SENTRY_READ_TOKEN: 't', SENTRY_ORG: 'o' }
   const fake = (...responses) => {
     const urls = []
-    return { urls, get: async (url) => (urls.push(url), responses.shift()) }
+    return {
+      urls,
+      get: async (url) => {
+        urls.push(url)
+        return responses.shift()
+      },
+    }
   }
 
   const noEnv = fake({ error: 'HTTP 404' }, { body: [{ shortId: 'X-1' }] })
-  assert.deepEqual(await readSentry(env, deploy, noEnv.get), { issues: [] })
+  assert.deepEqual(await readSentry(env, { deploy, get: noEnv.get }), { issues: [] })
   assert.ok(noEnv.urls[0].includes('environment=prod'))
   assert.ok(!noEnv.urls[1].includes('environment='))
 
   const badOrg = fake({ error: 'HTTP 404' }, { error: 'HTTP 404' })
-  assert.deepEqual(await readSentry(env, deploy, badOrg.get), { error: 'HTTP 404' })
+  assert.deepEqual(await readSentry(env, { deploy, get: badOrg.get }), { error: 'HTTP 404' })
 
   const down = fake({ error: 'HTTP 500' })
-  assert.deepEqual(await readSentry(env, deploy, down.get), { error: 'HTTP 500' })
+  assert.deepEqual(await readSentry(env, { deploy, get: down.get }), { error: 'HTTP 500' })
   assert.equal(down.urls.length, 1)
 })

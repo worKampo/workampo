@@ -2,9 +2,9 @@ import { activeTickets, buildTicket, collect, ensureIssue, statusLine } from '..
 import { PROGRESS_FILE, tryRun } from '../github-cli.mjs'
 import { parseIssueNumber } from '../work-args.mjs'
 
-export function refHas(io, branch, file) {
+export function refHas(io, { branch, file }) {
   return [branch, `origin/${branch}`].some(
-    (ref) => tryRun(io, 'git', ['cat-file', '-e', `${ref}:${file}`]) !== null,
+    (ref) => tryRun(io, { command: 'git', args: ['cat-file', '-e', `${ref}:${file}`] }) !== null,
   )
 }
 
@@ -29,7 +29,7 @@ export function resumeSummary(ticket, extraFiles) {
   ].join('\n')
 }
 
-export async function resume(args, config, io) {
+export async function resume(io, { args, config }) {
   if (io.run('git', ['status', '--porcelain']).trim())
     throw new Error('There are uncommitted changes: commit or stash them before resuming.')
   const data = collect(config, io)
@@ -41,7 +41,7 @@ export async function resume(args, config, io) {
     if (!io.isInteractive) return io.log('\nRun: pnpm work resume <n>')
     number = parseIssueNumber(await io.prompt('Ticket to resume: '))
   }
-  ensureIssue(number, data, io)
+  ensureIssue(io, { number, data })
   const ticket = buildTicket(number, data)
   if (!ticket.branch) throw new Error(`#${number} has no branch yet: pnpm work start ${number}`)
   const current = io.run('git', ['branch', '--show-current']).trim()
@@ -50,7 +50,7 @@ export async function resume(args, config, io) {
     else io.run('git', ['switch', ticket.branch])
   }
   const extraFiles = ['.work/tasks.md', '.work/plan.md'].filter((file) =>
-    refHas(io, ticket.branch, file),
+    refHas(io, { branch: ticket.branch, file }),
   )
   io.log(resumeSummary(ticket, extraFiles))
 }

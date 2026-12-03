@@ -15,14 +15,14 @@ const AGENTS = { login: 'workampo-agents[bot]', type: 'Bot' }
 const BODY =
   'Changes `scripts/work/work.mjs` › `verify`, `README.md` and the ADRs in `docs/adr/`. Runs `pnpm check` with `--keep-data`.'
 
-const refinement = (created, updated = created, user = AGENTS) => ({
+const refinement = (created, { updated = created, user = AGENTS } = {}) => ({
   id: 901,
   user,
   body: '## Refinement (2026-11-10)\n\n**Resultado:** Ready',
   created_at: created,
   updated_at: updated,
 })
-const age = (comments, laterCommits = [], body = BODY) =>
+const age = (comments, { laterCommits = [], body = BODY } = {}) =>
   refinementAge({ comments, trustedAuthors: AUTHORS, body, now: NOW, laterCommits })
 const assertReview = (result) => {
   assert.equal(result.ok, false)
@@ -41,7 +41,7 @@ test('a refinement under 14 days with no later commit on a named path is ok', as
 
   const unnamed = { sha: 'f00d123', date: '2026-11-12T08:00:00Z', files: ['apps/web/src/x.ts'] }
   const before = { sha: 'beef456', date: '2026-11-09T08:00:00Z', files: ['README.md'] }
-  assert.equal((await age([comment], [unnamed, before])).ok, true)
+  assert.equal((await age([comment], { laterCommits: [unnamed, before] })).ok, true)
 })
 
 test('a refinement of 14 or 15 days stops and says what to review', async () => {
@@ -58,7 +58,7 @@ test('a later master commit on a path the body names stops, naming commit and pa
   const named = [
     { sha: 'abc1234def', date: '2026-11-12T08:00:00Z', files: ['scripts/work/work.mjs'] },
   ]
-  const result = await age([comment], named)
+  const result = await age([comment], { laterCommits: named })
   assertReview(result)
   const reasons = result.reasons.join('\n')
   assert.match(reasons, /abc1234/)
@@ -67,18 +67,21 @@ test('a later master commit on a path the body names stops, naming commit and pa
   // A bare file name counts by its extension; a folder covers the files under it.
   for (const file of ['README.md', 'docs/adr/0020-ticket-lifecycle.md']) {
     const later = [{ sha: 'abc1234def', date: '2026-11-12T08:00:00Z', files: [file] }]
-    assert.equal((await age([comment], later)).ok, false, file)
+    assert.equal((await age([comment], { laterCommits: later })).ok, false, file)
   }
 })
 
 test('backticked tokens without a slash or an extension are not paths', async () => {
   const comment = refinement('2026-11-10T09:00:00Z')
   const later = [{ sha: 'abc1234def', date: '2026-11-12T08:00:00Z', files: ['verify', 'pnpm'] }]
-  assert.equal((await age([comment], later, 'Run `verify` with `pnpm`.')).ok, true)
+  assert.equal(
+    (await age([comment], { laterCommits: later, body: 'Run `verify` with `pnpm`.' })).ok,
+    true,
+  )
 })
 
 test('without a "Refinement" comment by a trusted author it stops and says so', async () => {
-  const stranger = refinement('2026-11-10T09:00:00Z', undefined, { login: 'someone', type: 'User' })
+  const stranger = refinement('2026-11-10T09:00:00Z', { user: { login: 'someone', type: 'User' } })
   const other = { ...refinement('2026-11-10T09:00:00Z'), body: '## Work log\n- [ ] a' }
   const result = await age([stranger, other])
   assert.equal(result.ok, false)
@@ -87,13 +90,13 @@ test('without a "Refinement" comment by a trusted author it stops and says so', 
 })
 
 test('the date is the last edit of the comment, else its creation', async () => {
-  const edited = refinement('2026-10-01T09:00:00Z', '2026-11-10T09:00:00Z')
+  const edited = refinement('2026-10-01T09:00:00Z', { updated: '2026-11-10T09:00:00Z' })
   const beforeEdit = [
     { sha: 'abc1234def', date: '2026-11-08T08:00:00Z', files: ['scripts/work/work.mjs'] },
   ]
-  assert.equal((await age([edited], beforeEdit)).ok, true)
+  assert.equal((await age([edited], { laterCommits: beforeEdit })).ok, true)
 
-  const neverEdited = refinement('2026-10-01T09:00:00Z', null)
+  const neverEdited = refinement('2026-10-01T09:00:00Z', { updated: null })
   assert.equal((await age([neverEdited])).ok, false)
 })
 
@@ -122,11 +125,17 @@ test('a bare file name matches that name in any folder, and only that name', asy
   const comment = refinement('2026-11-10T09:00:00Z')
   const body = 'Tests in `work.test.mjs`.'
   const at = (file) => [{ sha: 'abc1234def', date: '2026-11-12T08:00:00Z', files: [file] }]
-  const deep = await age([comment], at('scripts/work/work.test.mjs'), body)
+  const deep = await age([comment], { laterCommits: at('scripts/work/work.test.mjs'), body })
   assert.equal(deep.ok, false)
   assert.match(deep.reasons.join('\n'), /scripts\/work\/work\.test\.mjs/)
-  assert.equal((await age([comment], at('scripts/work/verify.test.mjs'), body)).ok, true)
-  assert.equal((await age([comment], at('scripts/work/my-work.test.mjs'), body)).ok, true)
+  assert.equal(
+    (await age([comment], { laterCommits: at('scripts/work/verify.test.mjs'), body })).ok,
+    true,
+  )
+  assert.equal(
+    (await age([comment], { laterCommits: at('scripts/work/my-work.test.mjs'), body })).ok,
+    true,
+  )
 })
 
 test('a leading ./ is dropped, so both spellings match the file git lists', async () => {
@@ -139,7 +148,7 @@ test('a leading ./ is dropped, so both spellings match the file git lists', asyn
     { sha: 'abc1234def', date: '2026-11-12T08:00:00Z', files: ['scripts/work/work.mjs'] },
   ]
   for (const body of ['`./scripts/work/work.mjs`', '`scripts/work/work.mjs`']) {
-    const result = await age([comment], commits, body)
+    const result = await age([comment], { laterCommits: commits, body })
     assert.equal(result.ok, false, body)
     assert.match(result.reasons.join('\n'), /touches scripts\/work\/work\.mjs/)
   }

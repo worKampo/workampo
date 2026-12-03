@@ -24,7 +24,7 @@ const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 
 export function help(io, config) {
   const lines = [HELP]
-  const branch = tryRun(io, 'git', ['branch', '--show-current'])?.trim()
+  const branch = tryRun(io, { command: 'git', args: ['branch', '--show-current'] })?.trim()
   const number = ticketFromBranch(branch)
   if (number) {
     let progress = io.exists(join(ROOT, PROGRESS_FILE))
@@ -36,7 +36,7 @@ export function help(io, config) {
       try {
         const { number: pr } = JSON.parse(io.run('gh', ['pr', 'view', branch, '--json', 'number']))
         comment = latestProgress(
-          readComments(io, config.github.repository, pr),
+          readComments(io, { repository: config.github.repository, number: pr }),
           trustedAuthors(config),
         )
       } catch {}
@@ -54,7 +54,7 @@ export function help(io, config) {
   io.log(lines.join('\n'))
 }
 
-export function status(args, config, io) {
+export function status(io, { args, config }) {
   const data = collect(config, io)
   if (!args.numbers.length) {
     const tickets = activeTickets(data)
@@ -62,7 +62,7 @@ export function status(args, config, io) {
     io.log(tickets.length ? tickets.map(statusLine).join('\n') : 'Nothing in progress.')
     return
   }
-  for (const number of args.numbers) ensureIssue(number, data, io)
+  for (const number of args.numbers) ensureIssue(io, { number, data })
   const tickets = args.numbers.map((number) => buildTicket(number, data))
   if (args.json) return io.log(JSON.stringify({ boardRead: !!data.board, tickets }, null, 2))
   const body = (number) => data.issues.find((issue) => issue.number === number).body

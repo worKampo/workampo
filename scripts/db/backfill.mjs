@@ -63,7 +63,7 @@ export function assertAllowed(env, processEnv) {
   else assertInActions(processEnv, `A backfill on ${env}`)
 }
 
-function runOn(db, backfill, { env, batch, after, dryRun }, io) {
+function runOn(io, { db, backfill, options: { env, batch, after, dryRun } }) {
   const totals = { batches: 0, rows: 0 }
   let cursor = after
   for (;;) {
@@ -100,7 +100,7 @@ export async function backfill(options, io) {
     `${options.name} on ${options.env}${options.dryRun ? ' (dry run)' : ''}: ${module.description}`,
   )
   const summary = {}
-  for (const db of dbs) summary[db] = runOn(db, module, options, io)
+  for (const db of dbs) summary[db] = runOn(io, { db, backfill: module, options })
   for (const [db, { batches, rows }] of Object.entries(summary))
     io.log(`Done on ${db}: ${batches} batches, ${rows} rows.`)
   return summary
