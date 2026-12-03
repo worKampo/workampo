@@ -248,6 +248,21 @@ for (const [name, comments, reviews, isWaiting] of [
     false,
   ],
   [
+    'an answer listed before it in the same second does not count',
+    [finished('2026-12-03T10:00:00Z'), request('workampo-agents[bot]', '2026-12-03T10:00:00Z')],
+    [],
+    true,
+  ],
+  [
+    'a rate limit notice ends it',
+    [
+      request('workampo-dev', '2026-12-03T10:00:00Z'),
+      { ...finished('2026-12-03T10:00:05Z'), body: '## Rate limit exceeded' },
+    ],
+    [],
+    false,
+  ],
+  [
     'only the last request counts',
     [
       request('workampo-dev', '2026-12-03T09:00:00Z'),

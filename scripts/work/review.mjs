@@ -11,6 +11,8 @@ const MAX_ROUNDS = 3
 const TITLE_MAX = 160
 const SEVERITY = /\*\*\s*(Critical|Major|Minor|Trivial)\s*\*\*/
 const SHA = /^[0-9a-f]{7,40}$/i
+const FINISHED = /Review (finished|skipped)|No actionable comments/i
+const LIMITED = /Review limit reached|Rate limit exceeded/i
 
 export const REVIEW_HELP = `  review <pr> [--wait]    Wait for CodeRabbit and CodeQL (--wait: every 30 s, up to 20 min), list
                           reviewers' unanswered threads and review-body findings, and the round
@@ -66,13 +68,14 @@ export async function review(io, { args, config }) {
   const reviews = ghList(io, { path: `${pull}/reviews` }).filter(isCodeRabbit)
   const comments = ghList(io, { path: `${pull}/comments` })
   // CodeRabbit's summary comment says when it did not review: "Review skipped" (a bot opened the
-  // PR) or "Review limit reached" (the free plan's quota; its next review comes later).
+  // PR) or "Review limit reached" / "Rate limit exceeded" (the free plan's quota; its next review
+  // comes later).
   const notes = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
     .filter(isCodeRabbit)
     .flatMap((c) => visibleLines(c.body ?? ''))
   const isSkipped =
     !reviews.length && (check.isSkipped || notes.some((line) => /Review skipped/i.test(line)))
-  const isLimited = notes.some((line) => /Review limit reached/i.test(line))
+  const isLimited = notes.some((line) => LIMITED.test(line))
   const alerts = openAlerts(io, { repository, number })
 
   // The same identities as trustedAuthors() in github-cli.mjs.
@@ -105,19 +108,16 @@ export async function review(io, { args, config }) {
 // thread is a review too, nor does its summary, posted before the request.
 function isReviewAsked(io, { repository, number, config }) {
   const trusted = [config.github.account, `${config.github.agentsApp.name}[bot]`]
+  // Oldest first, by id: unlike created_at, it orders comments posted in the same second.
   const comments = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
-  const asked = comments
-    .filter((c) => trusted.includes(c.user?.login) && /^@coderabbitai review\b/i.test(c.body ?? ''))
-    .at(-1)
-  if (!asked) return false
-
-  // Timestamps have one-second resolution: an answer in the same second as the request counts.
-  return !comments.some(
-    (c) =>
-      isCodeRabbit(c) &&
-      c.created_at >= asked.created_at &&
-      /Review (finished|skipped|limit reached)|No actionable comments/i.test(c.body ?? ''),
+  const asked = comments.findLastIndex(
+    (c) => trusted.includes(c.user?.login) && /^@coderabbitai review\b/i.test(c.body ?? ''),
   )
+  if (asked < 0) return false
+
+  return !comments
+    .slice(asked + 1)
+    .some((c) => isCodeRabbit(c) && (FINISHED.test(c.body ?? '') || LIMITED.test(c.body ?? '')))
 }
 
 // Every open alert of the PR, not only those CodeQL posts as a thread on a diff line; a string
