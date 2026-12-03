@@ -71,6 +71,67 @@ async function addChildUnit(company: Company) {
   return id
 }
 
+// The shard batch never landed: only the global rows stay.
+async function loseShardPart(company: Company) {
+  await env.DB_SHARD_1.batch(
+    ['core_assignments', 'core_company_profiles', 'core_units'].map((table) =>
+      env.DB_SHARD_1.prepare(`DELETE FROM ${table} WHERE tenant_id = ?`).bind(company.id),
+    ),
+  )
+}
+
+async function shardRows(company: Company) {
+  return env.DB_SHARD_1.prepare(
+    'SELECT (SELECT COUNT(*) FROM core_units WHERE tenant_id = ?1) AS units, (SELECT COUNT(*) FROM core_assignments WHERE tenant_id = ?1) AS assignments, (SELECT COUNT(*) FROM core_company_profiles WHERE tenant_id = ?1) AS profiles',
+  )
+    .bind(company.id)
+    .first()
+}
+
+describe('GET /api/t/:slug/ of a half-created company', () => {
+  it('@id:companies-161-1 completes it once for its creator, with the language chosen', async () => {
+    const { token } = await newSession()
+    const company = await createCompany(token, { defaultLanguage: 'en' })
+    await loseShardPart(company)
+
+    const first = await context(token, company.slug)
+    const again = await context(token, company.slug)
+
+    expect(first.status).toBe(200)
+    expect(await first.json()).toMatchObject({ role: 'owner', defaultLanguage: 'en' })
+    expect(again.status).toBe(200)
+    expect(await shardRows(company)).toEqual({ units: 1, assignments: 1, profiles: 1 })
+  })
+
+  it('@id:companies-161-1 a request kept before the language uses the default one', async () => {
+    const { token } = await newSession()
+    const company = await createCompany(token, { defaultLanguage: 'es' })
+    await loseShardPart(company)
+    await env.DB_GLOBAL.prepare(
+      'UPDATE core_company_creation_requests SET default_language = NULL WHERE tenant_id = ?',
+    )
+      .bind(company.id)
+      .run()
+
+    expect(await (await context(token, company.slug)).json()).toMatchObject({
+      role: 'owner',
+      defaultLanguage: 'en',
+    })
+  })
+
+  it('@id:companies-161-1 another member gets 404 and completes nothing', async () => {
+    const { token } = await newSession()
+    const company = await createCompany(token)
+    const other = await addMember(company, [])
+    await loseShardPart(company)
+
+    const response = await context(other.token, company.slug)
+
+    expect(response.status).toBe(404)
+    expect(await shardRows(company)).toEqual({ units: 0, assignments: 0, profiles: 0 })
+  })
+})
+
 describe('GET /api/t/:slug/', () => {
   it('@id:companies-90-1 gives the owner the name, the slug and the owner role, nothing else', async () => {
     const { token } = await newSession()

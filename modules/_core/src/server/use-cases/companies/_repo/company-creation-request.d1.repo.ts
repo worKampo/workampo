@@ -35,6 +35,19 @@ export function companyCreationRequestRepo(env: { DB_GLOBAL: D1Database }) {
         )
         .get(),
 
+    // The request that created this company for this user, whichever key it used.
+    findByTenant: ({ userId, tenantId }: { userId: string; tenantId: string }) =>
+      db
+        .select({ defaultLanguage: companyCreationRequests.defaultLanguage })
+        .from(companyCreationRequests)
+        .where(
+          and(
+            eq(companyCreationRequests.userId, userId),
+            eq(companyCreationRequests.tenantId, tenantId),
+          ),
+        )
+        .get(),
+
     create: (request: typeof companyCreationRequests.$inferInsert) =>
       db.insert(companyCreationRequests).values(request),
   }

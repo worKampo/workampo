@@ -449,7 +449,7 @@ describe('POST /api/companies when the same slug or request arrives twice', () =
       ),
       env.DB_SHARD_1.prepare('DELETE FROM core_units WHERE tenant_id = ?').bind(first.id),
     ])
-    expect((await context(token, body.slug)).status).toBe(404)
+    expect(await shardRows(first.id)).toEqual({ units: 0, assignments: 0, profiles: 0 })
 
     const again = await post(token, { body: body, key })
 
