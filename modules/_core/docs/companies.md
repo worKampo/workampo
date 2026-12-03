@@ -127,7 +127,7 @@ Rule: Una empresa se crea una sola vez, aunque se envíe a la vez o se repita la
     Then la empresa queda completa una sola vez
     And entro en ella como propietario
 
-@wip(#161)
+@issue(#161)
 Rule: Una empresa a medias se completa cuando quien la creó la abre, aunque ya no tenga la misma petición
 
   @id:companies-161-1
