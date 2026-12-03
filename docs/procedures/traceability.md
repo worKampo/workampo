@@ -59,5 +59,5 @@ Run in CI on every PR (`.github/workflows/traceability.yml`) by `pnpm check:pr`,
 
 ### Learned in practice
 
-- **Renovate**: branches `renovate/*` and the Renovate App identity are excluded from the branch-name and author checks.
+- **Renovate**: branches `renovate/*` and the Renovate App identity are excluded from the branch-name and author checks. Only while every commit is Renovate's: to update such a branch, use Renovate's own rebase, never a local merge, or the required `check-pr` blocks it.
 - **Author check in squash merges**: GitHub sets the `master` commit author to whoever opened the PR, so the check looks at the PR's commits, not at the resulting `master` commit.

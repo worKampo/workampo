@@ -77,8 +77,8 @@ export function runBaseTests(base, io = realIo) {
     io.remove(join(dir, MIGRATIONS))
     io.copy(io.migrations, join(dir, MIGRATIONS))
     io.run('pnpm', ['install', '--frozen-lockfile', '--prefer-offline'], visible)
-    // Only the suites that read D1, and Vitest directly: worktrees share turbo's cache, and the
-    // migrations are no input of these tests, so turbo would replay the base's old result.
+    // Only the suites that read D1, and Vitest directly: worktrees share turbo's cache, so turbo
+    // could replay a result cached from another checkout.
     io.run(
       'pnpm',
       ['--filter', '@workampo/core', 'exec', 'vitest', 'run', '--project', 'core-api'],
