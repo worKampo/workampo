@@ -261,6 +261,19 @@ describe('the company shell', () => {
     for (const link of current) expect(link.textContent).toContain('Inicio')
   })
 
+  // ADR-0079: the app mounts each module's menu section; the shell writes no entry of its own.
+  it.fails('shows the menu sections the app mounts', async () => {
+    const probe = { module: 'probe', Items: () => <a href="/c/northwind/probe">Probe</a> }
+    // The cast goes with the menu option of renderApp.
+    renderApp({ path: '/c/northwind', answer: shellApi(), menu: [probe] } as Parameters<
+      typeof renderApp
+    >[0])
+    await screen.findByText(HOME)
+
+    const [nav] = screen.getAllByRole('navigation')
+    expect(within(nav as HTMLElement).getByRole('link', { name: 'Probe' })).toBeTruthy()
+  })
+
   it('@id:companies-92-2 renders nothing that does not exist yet', async () => {
     await openHome()
 
