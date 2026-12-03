@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { check, name } from './migrations.mjs'
 import { context } from './test-support.mjs'
 
-const TODO = { todo: 'ticket 138' }
-// A variable specifier keeps knip quiet until migrations.mjs exists; the todo marks go with it (ticket 138).
-const MODULE = './migrations.mjs'
 const GLOBAL = 'packages/db/migrations/global.d1'
 const NEW = `${GLOBAL}/0012_drop_users_name.sql`
 const CONTRACT = '-- ticket: #60\n-- contract: #50\nALTER TABLE `users` DROP COLUMN `name`;'
@@ -30,15 +28,14 @@ function ctxWith(files, issues = {}) {
   })
   return { ctx, calls }
 }
-const errorsOf = (ctx) => import(MODULE).then(({ check }) => check(ctx).errors)
+const errorsOf = (ctx) => check(ctx).errors
 
-test('exports the check name', TODO, async () => {
-  const { name } = await import(MODULE)
+test('exports the check name', async () => {
   assert.equal(typeof name, 'string')
   assert.ok(name.length > 0)
 })
 
-test('editing, deleting or renaming an applied migration fails', TODO, async () => {
+test('editing, deleting or renaming an applied migration fails', async () => {
   for (const entry of [
     { status: 'M', paths: [`${GLOBAL}/0003_x.sql`] },
     { status: 'D', paths: [`${GLOBAL}/0003_x.sql`] },
@@ -51,7 +48,7 @@ test('editing, deleting or renaming an applied migration fails', TODO, async () 
   }
 })
 
-test('meta/, other .sql files and added migrations are not edits', TODO, async () => {
+test('meta/, other .sql files and added migrations are not edits', async () => {
   const { ctx } = ctxWith([
     { status: 'M', paths: [`${GLOBAL}/meta/_journal.json`] },
     { status: 'A', paths: [`${GLOBAL}/meta/0012_snapshot.json`] },
@@ -65,14 +62,14 @@ test('meta/, other .sql files and added migrations are not edits', TODO, async (
   assert.deepEqual(await errorsOf(ctx), [])
 })
 
-test('a contraction passes when its Migrate issue is closed as completed', TODO, async () => {
+test('a contraction passes when its Migrate issue is closed as completed', async () => {
   const { ctx } = ctxWith([{ status: 'A', paths: [NEW], text: CONTRACT }], {
     50: { state: 'closed', state_reason: 'completed' },
   })
   assert.deepEqual(await errorsOf(ctx), [])
 })
 
-test('a contraction fails while its Migrate issue is open or was not planned', TODO, async () => {
+test('a contraction fails while its Migrate issue is open or was not planned', async () => {
   for (const issue of [
     { state: 'open', state_reason: null },
     { state: 'closed', state_reason: 'not_planned' },
@@ -85,7 +82,7 @@ test('a contraction fails while its Migrate issue is open or was not planned', T
   }
 })
 
-test('the ADR-0033 exception is left to the lint and reads no issue', TODO, async () => {
+test('the ADR-0033 exception is left to the lint and reads no issue', async () => {
   const text =
     '-- ticket: #226\n-- contract: ADR-0033 exception\nALTER TABLE `users` RENAME TO `core_users`;'
   const { ctx, calls } = ctxWith([

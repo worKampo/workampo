@@ -32,6 +32,6 @@ test('prints one line per check, fails on errors, not on warnings', () => {
 })
 
 test('runs every check module', () => {
-  assert.equal(CHECKS.length, 11)
+  assert.equal(CHECKS.length, 12)
   for (const { name, check } of CHECKS) assert.ok(name && typeof check === 'function')
 })
