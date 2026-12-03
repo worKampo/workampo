@@ -1,0 +1,189 @@
+import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
+import { test } from 'node:test'
+
+const TODO = { todo: 'ticket 138' }
+// A variable specifier keeps knip quiet until lint-migrations.mjs exists; the todo marks go with it (ticket 138).
+const MODULE = './lint-migrations.mjs'
+const ROOT = new URL('../../', import.meta.url)
+
+const ADR = `# ADR-0033: Expand/contract migrations
+
+## Decision
+
+- An old note about ticket 7.
+
+## Updates
+
+- 2026-12-01 (the person, ticket 224): one exception, the rename of the tables (ticket 226).
+
+## Consequences
+
+- Nothing for ticket 8.
+`
+
+const CREATE_USERS =
+  'CREATE TABLE `users` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`email` text NOT NULL\n);'
+
+const sql = (headers, ...statements) =>
+  [...headers, statements.join('\n--> statement-breakpoint\n')].join('\n')
+const migration = (text, file = '0012_x.sql', kind = 'global') => ({ kind, file, text })
+const lint = (migrations, adr = ADR) =>
+  import(MODULE).then(({ lintMigrations }) => lintMigrations(migrations, adr))
+const lintOne = (text, adr) => lint([migration(text)], adr)
+
+async function assertFails(text, adr) {
+  const errors = await lintOne(text, adr)
+  assert.ok(errors.length > 0, `expected an error for:\n${text}`)
+  for (const error of errors) {
+    assert.match(error, /global/)
+    assert.match(error, /0012_x\.sql/)
+  }
+}
+const assertPasses = async (text, adr) => assert.deepEqual(await lintOne(text, adr), [])
+
+const REBUILD = [
+  'PRAGMA foreign_keys=OFF;',
+  'CREATE TABLE `__new_users` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`email` text NOT NULL\n);',
+  'INSERT INTO `__new_users`("id", "email") SELECT "id", "email" FROM `users`;',
+  'DROP TABLE `users`;',
+  'ALTER TABLE `__new_users` RENAME TO `users`;',
+  'PRAGMA foreign_keys=ON;',
+  'CREATE UNIQUE INDEX `uq_users__email` ON `users` (`email`);',
+]
+
+test('every migration starts with a well-formed ticket header', TODO, async () => {
+  await assertPasses(sql(['-- ticket: #96'], CREATE_USERS))
+  for (const headers of [
+    [],
+    ['-- ticket: 96'],
+    ['-- ticket #96'],
+    ['-- ticket: #'],
+    ['-- ticket: #abc'],
+    ['-- a comment', '-- ticket: #96'],
+  ])
+    await assertFails(sql(headers, CREATE_USERS))
+})
+
+test('a migration touches one table, with its indexes and data', TODO, async () => {
+  await assertPasses(
+    sql(
+      ['-- ticket: #96'],
+      CREATE_USERS,
+      'CREATE UNIQUE INDEX `uq_users__email` ON `users` (`email`);',
+      'CREATE INDEX `idx_users__id` ON `users` (`id`);',
+      "INSERT INTO `users` (`id`, `email`) VALUES ('u1', 'a@b.c') ON CONFLICT DO NOTHING;",
+      "UPDATE `users` SET `email` = 'x' WHERE `id` = 'u1';",
+      "DELETE FROM `users` WHERE `id` = 'u2';",
+    ),
+  )
+  await assertPasses(sql(['-- ticket: #96'], 'ALTER TABLE `users` ADD `name` text;'))
+})
+
+test('a foreign key or a constraint does not name a second table', TODO, async () => {
+  await assertPasses(
+    sql(
+      ['-- ticket: #96'],
+      'CREATE TABLE `sessions` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`user_id` text NOT NULL,\n\tFOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE no action,\n\tCONSTRAINT "sessions_id" CHECK("sessions"."id" <> \'\')\n);',
+      'CREATE INDEX `idx_sessions__user_id` ON `sessions` (`user_id`);',
+    ),
+  )
+})
+
+test('a migration that names two tables fails', TODO, async () => {
+  for (const second of [
+    'CREATE TABLE `sessions` (\n\t`id` text PRIMARY KEY NOT NULL\n);',
+    'ALTER TABLE `sessions` ADD `name` text;',
+    'CREATE INDEX `idx_sessions__id` ON `sessions` (`id`);',
+    "INSERT INTO `sessions` (`id`) VALUES ('s1');",
+    "UPDATE `sessions` SET `id` = 's2';",
+    "DELETE FROM `sessions` WHERE `id` = 's1';",
+  ])
+    await assertFails(sql(['-- ticket: #96'], CREATE_USERS, second))
+})
+
+test('a contraction without a contract header fails', TODO, async () => {
+  for (const statements of [
+    ['DROP TABLE `users`;'],
+    ['ALTER TABLE `users` DROP COLUMN `name`;'],
+    ['ALTER TABLE `users` RENAME COLUMN `name` TO `display_name`;'],
+    ['ALTER TABLE `users` RENAME TO `people`;'],
+    REBUILD,
+    ['CREATE UNIQUE INDEX `uq_users__email` ON `users` (`email`);'],
+  ])
+    await assertFails(sql(['-- ticket: #96'], ...statements))
+})
+
+test('a unique index in the same file as its table is not a contraction', TODO, async () => {
+  await assertPasses(
+    sql(
+      ['-- ticket: #96'],
+      CREATE_USERS,
+      'CREATE UNIQUE INDEX `uq_users__email` ON `users` (`email`);',
+    ),
+  )
+})
+
+test('a contraction with "-- contract: #M" passes locally', TODO, async () => {
+  const headers = ['-- ticket: #96', '-- contract: #50']
+  await assertPasses(sql(headers, 'ALTER TABLE `users` DROP COLUMN `name`;'))
+  await assertPasses(sql(headers, 'DROP TABLE `users`;'))
+  await assertPasses(sql(headers, 'CREATE UNIQUE INDEX `uq_users__email` ON `users` (`email`);'))
+  // The rebuild names `__new_users` and `users`: still one table.
+  await assertPasses(sql(headers, ...REBUILD))
+})
+
+test('a contract header without a contraction fails', TODO, async () => {
+  await assertFails(sql(['-- ticket: #96', '-- contract: #50'], CREATE_USERS))
+  await assertFails(
+    sql(['-- ticket: #96', '-- contract: #50'], 'ALTER TABLE `users` ADD `x` text;'),
+  )
+})
+
+test('the ADR-0033 exception needs its ticket named in the "Updates" section', TODO, async () => {
+  const exception = (ticket) =>
+    sql(
+      [`-- ticket: #${ticket}`, '-- contract: ADR-0033 exception'],
+      'ALTER TABLE `users` RENAME TO `core_users`;',
+    )
+  await assertPasses(exception(226))
+  // Ticket 7 and 8 are named outside "Updates"; 22 is only a prefix of 226.
+  for (const ticket of [7, 8, 22, 999]) await assertFails(exception(ticket))
+  await assertFails(exception(226), ADR.replace('## Updates', '## Notes'))
+})
+
+test('the real ADR-0033 accepts the exception for ticket 226 only', TODO, async () => {
+  const adr = readFileSync(new URL('docs/adr/0033-expand-contract-migrations.md', ROOT), 'utf8')
+  const exception = (ticket) =>
+    sql(
+      [`-- ticket: #${ticket}`, '-- contract: ADR-0033 exception'],
+      'ALTER TABLE `users` RENAME TO `core_users`;',
+    )
+  await assertPasses(exception(226), adr)
+  await assertFails(exception(999), adr)
+})
+
+test('errors name the database and the file', TODO, async () => {
+  const errors = await lint([
+    migration(sql(['-- ticket: #90'], CREATE_USERS), '0000_create_users.sql', 'shard'),
+    migration('DROP TABLE `users`;', '0001_drop_users.sql', 'shard'),
+  ])
+  assert.ok(errors.length > 0)
+  for (const error of errors) {
+    assert.match(error, /shard/)
+    assert.match(error, /0001_drop_users\.sql/)
+  }
+})
+
+test("the repository's migrations pass", TODO, async () => {
+  const migrations = ['global', 'shard'].flatMap((kind) => {
+    const dir = new URL(`packages/db/migrations/${kind}.d1/`, ROOT)
+    return readdirSync(dir)
+      .filter((file) => file.endsWith('.sql'))
+      .sort()
+      .map((file) => migration(readFileSync(new URL(file, dir), 'utf8'), file, kind))
+  })
+  assert.equal(migrations.length, 15)
+  const adr = readFileSync(new URL('docs/adr/0033-expand-contract-migrations.md', ROOT), 'utf8')
+  assert.deepEqual(await lint(migrations, adr), [])
+})
