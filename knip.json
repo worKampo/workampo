@@ -7,8 +7,11 @@
     "apps/web": {
       "ignoreDependencies": ["tailwindcss"]
     },
+    "modules/_core": {
+      "ignoreDependencies": ["@workampo/db"]
+    },
     "apps/api": {
-      "ignoreDependencies": ["@workampo/web"]
+      "ignoreDependencies": ["@workampo/db", "@workampo/web"]
     }
   }
 }

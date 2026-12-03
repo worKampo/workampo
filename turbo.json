@@ -16,6 +16,14 @@
     "test": {
       "dependsOn": ["^build"]
     },
+    "@workampo/core#test": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/db/migrations/**"]
+    },
+    "@workampo/api#test": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/db/migrations/**"]
+    },
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**"],
