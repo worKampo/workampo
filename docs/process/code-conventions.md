@@ -9,6 +9,7 @@ Rules an implementer applies. Why: [ADR-0053](../adr/0053-code-conventions.md) (
 - A folder starts with `_` only for a layer the whole domain shares: `_repo/` (the API's repos), `_api/` (the client's `hc` calls and `query-keys.ts`), and `_shared/` across domains; without the `_`, `repo/` would read as one more feature beside `creation/`. What belongs to one use case or one page lives in its folder, labelled by its suffix (`new-company.page.tsx`, `new-company.hook.ts`, `new-company-form.tsx`); never a folder per type such as `_hook/` or `_form/`. A hook the whole domain uses sits at the domain's root (`me.hook.ts`) (the person, 2026-11-25).
 - `_shared/` holds code no single domain owns: `http/problem-json.ts`, `ids/`, the adapters and technical capabilities such as `rate-limit/`, which keep their own repo beside them (`rate-limit.d1.repo.ts`), outside the `_repo/` rule (the person, 2026-11-23, 2026-11-25); `tenancy/` reads the `core_shards` row and gives the company shard client. It imports no domain.
 - Pure core, with no I/O and shared by the API, the web and the mobile app, goes in `modules/_core/src/domain/<domain>/`: Zod schemas, rules, permissions (`can`), error codes and values (`Email`, `Slug`, `Money`). A module's code lives in `src/` by where it runs (ADR-0079, the person, 2026-12-02): `domain/` and `i18n/` serve every layer; `server/` runs only in the Worker (`use-cases/` with routes, logic and repos, `db/` with the schema); `app/` runs only in the clients (`use-cases/` with what every app shares, `web/` with pages and their page hooks; later `bo/` and `mobile/`). A use case runs in `server/use-cases/<domain>/<feature>/<use-case>/`; `app/use-cases/` holds its client side under the same path: hook, form and call. `domain/` imports no layer; `i18n/` imports neither `server/` nor `app/`; `server/` never imports `app/`; `app/` imports from `server/` only the contract's types; `app/use-cases/` imports no app. `_shared/` means the same in every layer: what the domains of that layer share. The apps only mount the modules.
+- A module declares its id in `module.ts` at its root, as plain data the API and the web both read ([ADR-0079](../adr/0079-modules.md)). Its part of the company menu is `src/app/web/menu.tsx`, a `MenuSection` with its entries; `apps/web` mounts every module's section, in order, through the router context, and the shell writes no entry of its own (the person, 2026-12-03).
 - A domain imports only the top-level files of another domain, never its internals.
 - Internal packages by name (`@workampo/…`); no barrel files that re-export everything; no cycles.
 - A folder with more than 8 code files, tests not counted, is split into subfolders by feature or use case (the person, 2026-11-23).
@@ -73,6 +74,7 @@ apps/web/src/main.tsx                entry
 
 modules/_core/src/app/web/
   route-tree.ts                      gathers the domains' routes
+  menu.tsx                           the module's menu section: the domains' entries
   _shared/components/sign-out-button.tsx   knows the app, not a domain
   access/access.route.ts             gathers its features' routes
   access/sign-in/
