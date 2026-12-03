@@ -40,7 +40,7 @@ No hand-written version constants: the version is the commit SHA; the `version` 
 
 ## CI checks
 
-Run in CI on every PR (`.github/workflows/traceability.yml`) by `pnpm check:pr`, one script per check in [`scripts/checks/`](../../scripts/checks/pr.mjs). Locally they need the PR's environment variables, so they run in CI only.
+Run in CI on every PR (`.github/workflows/traceability.yml`) by `pnpm check:pr`, one script per check in [`scripts/checks/`](../../scripts/checks/pr.mjs). Locally they need the PR's environment variables, so they run in CI only. Its job, `check-pr`, is a required check of `master`.
 
 | Check | Rule |
 |---|---|

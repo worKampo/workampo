@@ -63,7 +63,10 @@ test('the check, linear history, no deletion and no force push on master have no
   // The id is GitHub Actions': without it, anyone able to post a status named "check" passes it.
   const { parameters } = ruleOf('required_status_checks')
   assert.equal(parameters.strict_required_status_checks_policy, true)
-  assert.deepEqual(parameters.required_status_checks, [{ context: 'check', integration_id: 15368 }])
+  assert.deepEqual(parameters.required_status_checks, [
+    { context: 'check', integration_id: 15368 },
+    { context: 'check-pr', integration_id: 15368 },
+  ])
 })
 
 test('the person can skip only the approval', () => {

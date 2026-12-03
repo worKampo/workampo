@@ -21,7 +21,7 @@ Comment lines at the top of the file, before the first statement:
 |---|---|
 | `-- ticket: #N` | Always, first line |
 | `-- contract: #M` | The migration contracts (drops or renames a table or column, rebuilds a table, adds a unique index to an existing table); `#M` is the issue of its Migrate step |
-| `-- contract: ADR-0033 exception` | A contraction ADR-0033 accepts as an exception: valid only on the branch of ticket `N` of this file, and while the "Updates" of ADR-0033 on `master` carry the marker `ADR-0033 exception: ticket N` |
+| `-- contract: ADR-0033 exception` | A contraction ADR-0033 accepts as an exception: valid only on the branch of ticket `N` of this file, and while the "Updates" of ADR-0033 on `master` carry the marker `ADR-0033 exception: ticket N`; the marker stays after the merge, because the lint reads every migration again |
 
 A `-- contract:` header on a migration that does not contract is an error too.
 
