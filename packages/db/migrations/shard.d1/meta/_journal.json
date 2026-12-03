@@ -22,6 +22,27 @@
       "when": 1795554181178,
       "tag": "0002_create_company_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796296794875,
+      "tag": "0003_rename_units_to_core_units",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796296796134,
+      "tag": "0004_rename_assignments_to_core_assignments",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796296797327,
+      "tag": "0005_rename_company_profiles_to_core_company_profiles",
+      "breakpoints": true
     }
   ]
 }

@@ -20,6 +20,14 @@ it('every table and index of DB_GLOBAL carries the core prefix', async () => {
   expect(await unprefixed(env.DB_GLOBAL)).toEqual([])
 })
 
-it.fails('every table and index of a shard carries the core prefix', async () => {
+it('every table and index of a shard carries the core prefix', async () => {
   expect(await unprefixed(env.DB_SHARD_1)).toEqual([])
+})
+
+// The rename recreates the indexes by hand: one root per company, any number of children.
+it('the unique index of a company root unit stays partial after the rename', async () => {
+  const index = await env.DB_SHARD_1.prepare(
+    "SELECT sql FROM sqlite_master WHERE name = 'uq_core_units__tenant_id'",
+  ).first<{ sql: string }>()
+  expect(index?.sql).toMatch(/WHERE "core_units"\."parent_id" IS NULL$/)
 })
