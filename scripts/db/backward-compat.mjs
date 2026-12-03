@@ -48,13 +48,14 @@ function runBaseTests(base) {
     rmSync(join(dir, MIGRATIONS), { recursive: true, force: true })
     cpSync(join(ROOT, MIGRATIONS), join(dir, MIGRATIONS), { recursive: true })
     run('pnpm', ['install', '--frozen-lockfile', '--prefer-offline'], visible)
-    // Worktrees share turbo's cache and the migrations are no input of these tests: without
-    // --force turbo replays the base's old result.
+    // Only the suites that read D1, and Vitest directly: worktrees share turbo's cache, and the
+    // migrations are no input of these tests, so turbo would replay the base's old result.
     run(
       'pnpm',
-      ['turbo', 'run', 'test', '--force', '--filter=@workampo/core', '--filter=@workampo/api'],
+      ['--filter', '@workampo/core', 'exec', 'vitest', 'run', '--project', 'core-api'],
       visible,
     )
+    run('pnpm', ['--filter', '@workampo/api', 'exec', 'vitest', 'run'], visible)
   } finally {
     run('git', ['worktree', 'remove', '--force', dir], { stdio: 'inherit' })
   }
