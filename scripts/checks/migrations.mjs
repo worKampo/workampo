@@ -1,5 +1,7 @@
 // Applied migrations are never edited, and a contraction waits for its Migrate step in production
 // (ADR-0033). The headers themselves are checked by `pnpm db:lint-migrations`.
+import { readFileSync } from 'node:fs'
+import { parse } from 'yaml'
 import { EXCEPTION, exceptionGranted, headersOf } from '../db/lint-migrations.mjs'
 
 export const name = 'Migrations'
@@ -29,13 +31,27 @@ function exceptionErrors({ file, ticket }, ctx) {
     : [`${file}: master's ADR-0033 grants no "${EXCEPTION}: ticket ${ticket}"`]
 }
 
+// The observation window closes with the workflow token, `pnpm work close` with the agents' App,
+// and the person by hand; on a public repo anyone else may open and close an issue.
+const project = parse(readFileSync(new URL('../../project.yaml', import.meta.url), 'utf8'))
+export const RELEASERS = [
+  'github-actions[bot]',
+  `${project.github.agentsApp.name}[bot]`,
+  project.github.account,
+]
+
 function releaseErrors({ file, contract }, ctx) {
   const issue = contract.slice(1)
-  // Closed as completed: the observation window (or `pnpm work close`) released it.
-  const { state, state_reason } = JSON.parse(ctx.gh(['api', `repos/${ctx.repo}/issues/${issue}`]))
-  return state === 'closed' && state_reason === 'completed'
+  const { state, state_reason, closed_by } = JSON.parse(
+    ctx.gh(['api', `repos/${ctx.repo}/issues/${issue}`]),
+  )
+  const released =
+    state === 'closed' && state_reason === 'completed' && RELEASERS.includes(closed_by?.login)
+  return released
     ? []
-    : [`${file}: its Migrate step #${issue} is not closed as completed, so not released (ADR-0033)`]
+    : [
+        `${file}: its Migrate step #${issue} is not closed as completed by the project, so not released (ADR-0033)`,
+      ]
 }
 
 export function check(ctx) {
