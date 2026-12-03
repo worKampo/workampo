@@ -1324,13 +1324,13 @@ test('the Progress comment of a new PR is at the review step, whatever PROGRESS.
   const comment = progressComment(progress, '| ID | Task |\n| T1 | a |')
 
   assert.match(comment, /^Step: Deliver › Pull request$/m)
-  assert.match(comment, /^Next: review rounds with pnpm work review <pr> --wait/m)
+  assert.match(comment, /^Next: review rounds with `pnpm work review <pr> --wait`/m)
   assert.doesNotMatch(comment, /Define › Discover/)
   assert.match(comment, /## Tasks\n\n\| ID \| Task \|/)
 })
 
 // GitHub reads a bare <pr> as an HTML tag and hides it.
-test('progressComment: the review command is code, so GitHub shows <pr>', { todo: 'T2' }, () => {
+test('progressComment: the review command is code, so GitHub shows <pr>', () => {
   const comment = progressComment('Step: x\nNext: y\n', '')
 
   assert.match(comment, /^Next: review rounds with `pnpm work review <pr> --wait`/m)

@@ -48,8 +48,11 @@ export async function review(args, config, io) {
   let check
   for (let tries = 1; ; tries++) {
     check = reviewChecks(io, { repository, number })
-    if (!check.pending.length) break
-    const who = check.pending.join(' and ')
+    const pending = [...check.pending]
+    if (!pending.includes(CODERABBIT.name) && isReviewAsked(io, { repository, number, config }))
+      pending.unshift(CODERABBIT.name)
+    if (!pending.length) break
+    const who = pending.join(' and ')
     if (!args.wait)
       return io.log(`${who} still reviewing PR #${number}. Run again later, or with --wait.`)
     if (tries === WAIT_TRIES)
@@ -93,6 +96,31 @@ export async function review(args, config, io) {
       alerts,
     }),
   )
+}
+
+// A review the person or the App asked for with "@coderabbitai review" after CodeRabbit's last
+// review or notice: the check of the head may have completed in an earlier round.
+function isReviewAsked(io, { repository, number, config }) {
+  const trusted = [config.github.account, `${config.github.agentsApp.name}[bot]`]
+  const comments = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
+  const asked = comments
+    .filter((c) => trusted.includes(c.user?.login) && /^@coderabbitai review\b/i.test(c.body ?? ''))
+    .at(-1)
+  if (!asked) return false
+
+  const answered = [
+    ...ghList(io, { path: `repos/${repository}/pulls/${number}/reviews` })
+      .filter(isCodeRabbit)
+      .map((r) => r.submitted_at),
+    ...comments
+      .filter(isCodeRabbit)
+      .filter((c) =>
+        /Review (finished|skipped|limit reached)|No actionable comments/i.test(c.body ?? ''),
+      )
+      .map((c) => c.updated_at ?? c.created_at),
+  ]
+
+  return !answered.some((at) => at && at > asked.created_at)
 }
 
 // Every open alert of the PR, not only those CodeQL posts as a thread on a diff line; a string

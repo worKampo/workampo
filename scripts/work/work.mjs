@@ -717,7 +717,7 @@ export function progressComment(progress, tasks) {
     .replace(/^Step: .*$/m, 'Step: Deliver › Pull request')
     .replace(
       /^Next: .*$/m,
-      'Next: review rounds with pnpm work review <pr> --wait (docs/process/cycle.md#pr-review)',
+      'Next: review rounds with `pnpm work review <pr> --wait` (docs/process/cycle.md#pr-review)',
     )
 
   return `${atReview}${table.length ? `\n\n## Tasks\n\n${table.join('\n')}` : ''}\n`

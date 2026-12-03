@@ -192,9 +192,7 @@ test('review: --wait re-checks every 30 s until the check completes', async () =
 })
 
 // The check of the head completed in an earlier round: a review asked for since then is waited for.
-test('review: --wait waits for CodeRabbit to answer a review asked after its last one', {
-  todo: 'T2',
-}, async () => {
+test('review: --wait waits for CodeRabbit to answer a review asked after its last one', async () => {
   const asked = {
     id: 8,
     user: { login: 'workampo-dev', type: 'User' },
