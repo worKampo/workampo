@@ -166,6 +166,9 @@ export const companyCreationRequests = sqliteTable(
     idempotencyKey: text().notNull(),
     // SHA-256 hex of the normalized body: the same key with another body is a conflict.
     bodyHash: text().notNull(),
+    // The form's default language, so a lost shard part can be completed without the request (#161).
+    // Null on requests made before it was kept.
+    defaultLanguage: text({ enum: ['en', 'es', 'ca'] }),
     tenantId: text()
       .notNull()
       .references(() => companies.id),
