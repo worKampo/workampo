@@ -91,14 +91,14 @@ async function shardRows(company: Company) {
 describe('GET /api/t/:slug/ of a half-created company', () => {
   it('@id:companies-161-1 completes it once for its creator, with the language chosen', async () => {
     const { token } = await newSession()
-    const company = await createCompany(token, { defaultLanguage: 'en' })
+    const company = await createCompany(token, { defaultLanguage: 'es' })
     await loseShardPart(company)
 
     const first = await context(token, company.slug)
     const again = await context(token, company.slug)
 
     expect(first.status).toBe(200)
-    expect(await first.json()).toMatchObject({ role: 'owner', defaultLanguage: 'en' })
+    expect(await first.json()).toMatchObject({ role: 'owner', defaultLanguage: 'es' })
     expect(again.status).toBe(200)
     expect(await shardRows(company)).toEqual({ units: 1, assignments: 1, profiles: 1 })
   })
