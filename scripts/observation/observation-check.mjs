@@ -6,7 +6,9 @@ import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parse } from 'yaml'
 import { messagesLogArgs, parseRefs } from '../smoke/verification-comment.mjs'
-import { closeComment, moveCard, readComments, trustedAuthors } from '../work/work.mjs'
+import { moveCard } from '../work/board.mjs'
+import { closeComment } from '../work/close/close.mjs'
+import { readComments, trustedAuthors } from '../work/github-cli.mjs'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const WINDOW_MS = 24 * 60 * 60 * 1000

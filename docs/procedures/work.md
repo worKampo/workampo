@@ -1,6 +1,6 @@
 # Procedure: `pnpm work`
 
-One entry for the ticket cycle. Why: [ADR-0020](../adr/0020-ticket-lifecycle.md), [ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md). Code: [`scripts/work/work.mjs`](../../scripts/work/work.mjs).
+One entry for the ticket cycle. Why: [ADR-0020](../adr/0020-ticket-lifecycle.md), [ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md). Code: [`scripts/work/`](../../scripts/work/), one file or folder per command; the entry is `work.mjs`.
 
 Issue numbers are written `15` or `#15`; docs use the form without `#`. Commands that write take `--dry-run`, which prints what they would run, and are safe to repeat.
 

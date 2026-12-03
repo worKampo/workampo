@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { bodyFindings, checkReviewArgs, review, unansweredThreads } from './review.mjs'
-import { parseArgs } from './work.mjs'
+import { parseArgs } from './work-args.mjs'
 
 const CONFIG = {
   github: {

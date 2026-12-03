@@ -2,6 +2,7 @@
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { LOCAL_DATABASES } from '../db/seed.mjs'
+import * as work from './github-cli.mjs'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const VERIFY_PORT = 8787
@@ -93,9 +94,6 @@ export function withoutCredentials(env) {
 
 export async function verify(args, config, io) {
   checkVerifyArgs(args)
-  // Loaded on call: work.mjs imports this module to parse and dispatch, and a static cycle breaks
-  // whichever module loads first.
-  const work = await import('./work.mjs')
   const [number] = args.numbers
   const repo = config.github.repository
   const act = work.actor(args, io)

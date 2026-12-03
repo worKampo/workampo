@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { trustedAuthors } from './github-cli.mjs'
 import { namedPaths, pathspec, refinementAge } from './refinement-age.mjs'
-import { trustedAuthors } from './work.mjs'
 
 const AUTHORS = trustedAuthors({
   github: {

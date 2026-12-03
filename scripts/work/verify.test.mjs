@@ -11,7 +11,7 @@ import {
   verifyDir,
   withoutCredentials,
 } from './verify.mjs'
-import { parseArgs } from './work.mjs'
+import { parseArgs } from './work-args.mjs'
 
 const CONFIG = {
   github: {
@@ -512,7 +512,7 @@ test('verify: the credential deny list, the browser command and the stop hint pe
   assert.equal(stopHint('win32', 7), 'taskkill /PID 7 /T /F')
 })
 
-test('work.mjs run as a program reaches verify: verify imports work.mjs while it runs, so no top-level await may hold it', () => {
+test('work.mjs run as a program reaches verify', () => {
   const result = spawnSync(
     process.execPath,
     [join(import.meta.dirname, 'work.mjs'), 'verify', '999999', '--fresh-data', '--dry-run'],

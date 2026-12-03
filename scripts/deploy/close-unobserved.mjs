@@ -8,7 +8,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parse } from 'yaml'
 import { observationAuthors } from '../observation/observation-check.mjs'
 import { messagesLogArgs, parseRefs, postComments } from '../smoke/verification-comment.mjs'
-import { moveCard, readComments } from '../work/work.mjs'
+import { moveCard } from '../work/board.mjs'
+import { readComments } from '../work/github-cli.mjs'
 import { fetchMasterTip, run, workersChanged } from './deploy.mjs'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))

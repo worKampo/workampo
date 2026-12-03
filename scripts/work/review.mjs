@@ -74,7 +74,7 @@ export async function review(args, config, io) {
   const isLimited = notes.some((line) => /Review limit reached/i.test(line))
   const alerts = openAlerts(io, { repository, number })
 
-  // The same identities as trustedAuthors() in work.mjs, which imports this module.
+  // The same identities as trustedAuthors() in github-cli.mjs.
   const trusted = [config.github.account, `${config.github.agentsApp.name}[bot]`]
   // Automated reviewers and the person; anyone else may comment on a public repo.
   const reviewers = [
