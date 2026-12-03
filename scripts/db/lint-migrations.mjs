@@ -1,0 +1,94 @@
+// Headers, one table per migration and contractions behind `-- contract:` (ADR-0033).
+//   node scripts/db/lint-migrations.mjs
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { main, ROOT } from './d1.mjs'
+
+export const EXCEPTION = 'ADR-0033 exception'
+const TICKET = /^-- ticket: #(\d+)\s*$/
+const CONTRACT = /^-- contract: (#\d+|ADR-0033 exception)\s*$/
+const NAME = '[`"]?(\\w+)'
+const TABLE_STATEMENTS = [
+  `CREATE\\s+TABLE\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?${NAME}`,
+  `ALTER\\s+TABLE\\s+${NAME}`,
+  `DROP\\s+TABLE\\s+(?:IF\\s+EXISTS\\s+)?${NAME}`,
+  `CREATE\\s+(?:UNIQUE\\s+)?INDEX\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?[\`"]?\\w+[\`"]?\\s+ON\\s+${NAME}`,
+  `INSERT\\s+(?:OR\\s+\\w+\\s+)?INTO\\s+${NAME}`,
+  // Anchored to a statement start: a foreign key's `ON UPDATE no action` is not one.
+  `(?:^|;)\\s*UPDATE\\s+${NAME}`,
+  `DELETE\\s+FROM\\s+${NAME}`,
+].map((source) => new RegExp(source, 'gim'))
+const CONTRACTIONS = [/\bDROP\s+TABLE\b/i, /\bDROP\s+COLUMN\b/i, /\bRENAME\b/i, /__new_\w/]
+const UNIQUE_INDEX = new RegExp(
+  `CREATE\\s+UNIQUE\\s+INDEX\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?[\`"]?\\w+[\`"]?\\s+ON\\s+${NAME}`,
+  'gi',
+)
+const CREATE_TABLE = new RegExp(TABLE_STATEMENTS[0].source, 'gi')
+
+// Drizzle rebuilds a table through `__new_<table>`: still that table.
+const table = (name) => name.replace(/^__new_/, '')
+const namesOf = (regex, sql) => [...sql.matchAll(regex)].map((match) => table(match[1]))
+
+function updatesNamesTicket(adr0033, ticket) {
+  const updates = adr0033.split(/^## /m).find((section) => /^Updates\s*\n/.test(section))
+  return updates !== undefined && new RegExp(`\\bticket ${ticket}\\b`).test(updates)
+}
+
+function lintOne({ text }, adr0033) {
+  const lines = text.split('\n')
+  const firstStatement = lines.findIndex((line) => !line.startsWith('--'))
+  const headers = firstStatement === -1 ? lines : lines.slice(0, firstStatement)
+  const sql = lines.filter((line) => !line.trimStart().startsWith('--')).join('\n')
+  const errors = []
+
+  const ticket = TICKET.exec(lines[0])?.[1]
+  if (!ticket) errors.push('the first line must be "-- ticket: #<issue>"')
+
+  const tables = new Set(TABLE_STATEMENTS.flatMap((regex) => namesOf(regex, sql)))
+  if (tables.size > 1) errors.push(`one table per migration, found ${[...tables].join(', ')}`)
+
+  const created = new Set(namesOf(CREATE_TABLE, sql))
+  const contracts =
+    CONTRACTIONS.some((regex) => regex.test(sql)) ||
+    namesOf(UNIQUE_INDEX, sql).some((name) => !created.has(name))
+
+  const contractLines = headers.filter((line) => line.startsWith('-- contract:'))
+  const contract = contractLines.length === 1 ? CONTRACT.exec(contractLines[0])?.[1] : undefined
+  if (contractLines.length && !contract)
+    errors.push(`one "-- contract: #<Migrate issue>" or "-- contract: ${EXCEPTION}" header`)
+  else if (contracts && !contract)
+    errors.push('a contraction needs "-- contract: #<issue of the Migrate step>" (ADR-0033)')
+  else if (contract && !contracts) errors.push('"-- contract:" on a migration with no contraction')
+  else if (contract === EXCEPTION && ticket && !updatesNamesTicket(adr0033, ticket))
+    errors.push(`the exception needs "ticket ${ticket}" in the Updates of ADR-0033`)
+
+  return errors
+}
+
+export function lintMigrations(migrations, adr0033) {
+  return migrations.flatMap((migration) =>
+    lintOne(migration, adr0033).map((error) => `${migration.kind}.d1/${migration.file}: ${error}`),
+  )
+}
+
+function readMigrations() {
+  return ['global', 'shard'].flatMap((kind) => {
+    const dir = join(ROOT, 'packages', 'db', 'migrations', `${kind}.d1`)
+    return readdirSync(dir)
+      .filter((file) => file.endsWith('.sql'))
+      .sort()
+      .map((file) => ({ kind, file, text: readFileSync(join(dir, file), 'utf8') }))
+  })
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+  await main(() => {
+    const adr = readFileSync(
+      join(ROOT, 'docs', 'adr', '0033-expand-contract-migrations.md'),
+      'utf8',
+    )
+    const errors = lintMigrations(readMigrations(), adr)
+    if (errors.length) throw new Error(errors.join('\n'))
+    console.log('Migrations ok.')
+  })
