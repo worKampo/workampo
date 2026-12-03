@@ -5,8 +5,10 @@ export const name = 'Migrations'
 const MIGRATION = /^packages\/db\/migrations\/[^/]+\.d1\/[^/]+\.sql$/
 const CONTRACT = /^-- contract: #(\d+)\s*$/m
 
+export const isMigration = (path) => MIGRATION.test(path)
+
 export function check(ctx) {
-  const entries = ctx.nameStatus().filter(({ paths }) => paths.some((p) => MIGRATION.test(p)))
+  const entries = ctx.nameStatus().filter(({ paths }) => paths.some(isMigration))
   const edits = entries
     .filter(({ status }) => status !== 'A')
     .map(({ paths }) => `${paths[0]}: a migration on master is never edited, deleted or renamed`)

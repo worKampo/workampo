@@ -1,15 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-const TODO = { todo: 'ticket 138' }
-// A variable specifier keeps knip quiet until backward-compat.mjs exists; the todo marks go with it (ticket 138).
-const MODULE = './backward-compat.mjs'
+import { compatPlan, newMigrations } from './backward-compat.mjs'
+
 const GLOBAL = 'packages/db/migrations/global.d1'
 const SHARD = 'packages/db/migrations/shard.d1'
-const load = () => import(MODULE)
 
-test('new migrations are the added .sql files under packages/db/migrations', TODO, async () => {
-  const { newMigrations } = await load()
+test('new migrations are the added .sql files under packages/db/migrations', async () => {
   const entries = [
     { status: 'A', paths: [`${GLOBAL}/0012_add_users_title.sql`] },
     { status: 'A', paths: [`${SHARD}/0003_create_teams.sql`] },
@@ -27,16 +24,14 @@ test('new migrations are the added .sql files under packages/db/migrations', TOD
   assert.deepEqual(newMigrations([]), [])
 })
 
-test('without new migrations the compat test is skipped', TODO, async () => {
-  const { compatPlan } = await load()
+test('without new migrations the compat test is skipped', async () => {
   const plan = compatPlan([], () => assert.fail('reads no file'))
   assert.equal(plan.action, 'skip')
   assert.equal(typeof plan.reason, 'string')
   assert.ok(plan.reason.length > 0)
 })
 
-test('a new migration with the ADR-0033 exception skips it with a notice', TODO, async () => {
-  const { compatPlan } = await load()
+test('a new migration with the ADR-0033 exception skips it with a notice', async () => {
   const texts = {
     [`${GLOBAL}/0012_add_users_title.sql`]: '-- ticket: #226\nALTER TABLE `users` ADD `t` text;',
     [`${GLOBAL}/0013_rename_users.sql`]:
@@ -48,8 +43,7 @@ test('a new migration with the ADR-0033 exception skips it with a notice', TODO,
   assert.match(plan.reason, /0013_rename_users\.sql/)
 })
 
-test('new migrations without the exception run the compat test', TODO, async () => {
-  const { compatPlan } = await load()
+test('new migrations without the exception run the compat test', async () => {
   const texts = {
     [`${GLOBAL}/0012_add_users_title.sql`]: '-- ticket: #60\nALTER TABLE `users` ADD `t` text;',
     [`${SHARD}/0003_drop_units_name.sql`]:
