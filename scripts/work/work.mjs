@@ -94,8 +94,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         socket.once('timeout', () => finish(false))
       }),
     sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
-    // biome-ignore lint/complexity/useMaxParams: the signature is spawn's (command, args, options).
-    spawnDetached: (command, commandArgs, { cwd, log, env }) => {
+    spawnDetached: (command, { args: commandArgs, cwd, log, env }) => {
       mkdirSync(dirname(log), { recursive: true })
       const out = openSync(log, 'a')
       const child = spawn(command, commandArgs, {

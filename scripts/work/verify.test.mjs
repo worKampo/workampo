@@ -137,9 +137,8 @@ function verifyIo({
     isServing: async () => (answers.length > 0 ? answers.shift() : after),
     isListening: async (port) => listening.includes(port),
     sleep: async () => {},
-    // biome-ignore lint/complexity/useMaxParams: the signature is spawn's (command, args, options).
-    spawnDetached: (command, args, options) => {
-      io.spawned.push([command, ...args, options.cwd].map(slashes))
+    spawnDetached: (command, options) => {
+      io.spawned.push([command, ...options.args, options.cwd].map(slashes))
       io.spawnedEnvs.push(options.env)
       return 4242 + io.spawned.length - 1
     },

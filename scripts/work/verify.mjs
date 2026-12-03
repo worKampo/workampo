@@ -190,7 +190,7 @@ export async function verify(io, { args, config }) {
     io.log(`Would run: ${[openFile, ...openArgs].map(work.shown).join(' ')}`)
   } else {
     const log = join(apiDir, VERIFY_LOG)
-    const pid = io.spawnDetached('node', dev, { cwd: apiDir, log, env: branchEnv })
+    const pid = io.spawnDetached('node', { args: dev, cwd: apiDir, log, env: branchEnv })
     if (!(await waitUntilServing(health, io))) {
       const hint = stopHint(io.platform, pid)
       const [stop, ...stopArgs] = hint.split(' ')
@@ -206,7 +206,7 @@ export async function verify(io, { args, config }) {
     io.log(`Stop it with: ${stopHint(io.platform, pid)}`)
     if (args.live) {
       const viteLog = join(apiDir, VITE_LOG)
-      const vitePid = io.spawnDetached(pnpm, vite, { cwd: dir, log: viteLog, env: branchEnv })
+      const vitePid = io.spawnDetached(pnpm, { args: vite, cwd: dir, log: viteLog, env: branchEnv })
       io.log(`SPA with HMR at ${VITE_URL} (log: ${viteLog}).`)
       io.log(`Stop Vite with: ${stopHint(io.platform, vitePid)}`)
       if (!(await waitUntilServing(VITE_URL, io)))
