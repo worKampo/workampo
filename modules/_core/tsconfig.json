@@ -9,6 +9,7 @@
     "src/i18n",
     "src/server",
     "src/app/use-cases",
+    "module.ts",
     "vitest.config.ts",
     "../../apps/api/worker-configuration.d.ts"
   ],

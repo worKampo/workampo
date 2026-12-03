@@ -25,6 +25,7 @@ test('src/ holds only _shared/, domains and the files that gather them', () => {
     'apps/api/src/index.ts',
     'apps/api/src/index.int.test.ts',
     'apps/web/src/route-tree.ts',
+    'modules/_core/src/app/web/menu.tsx',
     'packages/i18n/src/load-namespace.ts',
     'packages/ui/src/styles/tokens.css',
   ]

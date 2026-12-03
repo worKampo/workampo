@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
 import { problem, renderApp, sessionEndsAfterFirstMe } from '../../_shared/testing/render-app'
+import { coreMenu } from '../../menu'
 
 // The first visit downloads the lazy screen and its translations; under a busy check that is slow.
 configure({ asyncUtilTimeout: 5000 })
@@ -259,6 +260,17 @@ describe('the company shell', () => {
       .filter((link) => link.getAttribute('aria-current') === 'page')
     expect(current.length).toBeGreaterThan(0)
     for (const link of current) expect(link.textContent).toContain('Inicio')
+  })
+
+  // ADR-0079: the app mounts each module's menu section; the shell writes no entry of its own.
+  it('shows the menu sections the app mounts, in order', async () => {
+    const probe = { module: 'probe', Items: () => <a href="/c/northwind/probe">Probe</a> }
+    renderApp({ path: '/c/northwind', answer: shellApi(), menu: [coreMenu, probe] })
+    await screen.findByText(HOME)
+
+    const [nav] = screen.getAllByRole('navigation')
+    const links = within(nav as HTMLElement).getAllByRole('link')
+    expect(links.map((link) => link.textContent)).toEqual(['Inicio', 'Probe'])
   })
 
   it('@id:companies-92-2 renders nothing that does not exist yet', async () => {

@@ -9,6 +9,7 @@ import { createVersionWatch } from '@workampo/core/app/web/_shared/new-version/v
 import { watchedFetch } from '@workampo/core/app/web/_shared/new-version/watched-fetch'
 import { AppProviders } from '@workampo/core/app/web/_shared/providers/app-providers'
 import { createAppRouter } from '@workampo/core/app/web/_shared/router/create-app-router'
+import { coreMenu } from '@workampo/core/app/web/menu'
 import { routeTree } from '@workampo/core/app/web/route-tree'
 import { createRoot } from 'react-dom/client'
 
@@ -38,6 +39,7 @@ const router = createAppRouter({
     queryClient,
     apiClient,
     versionWatch,
+    menu: [coreMenu],
     browser: {
       location: window.location,
       // Read on each call: a blocked storage throws even on access, and the reload code catches it.

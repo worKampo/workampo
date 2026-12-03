@@ -3,6 +3,7 @@ import { createRootRouteWithContext } from '@tanstack/react-router'
 import { AppLoader } from '@workampo/ui/feedback'
 import { useTranslation } from 'react-i18next'
 import type { ApiClient } from '#app/use-cases/_shared/api-client'
+import type { MenuSection } from '../../menu'
 import type { LocationPort, ReloadStorage } from '../new-version/reload-on-navigation'
 import type { VersionWatch } from '../new-version/version-watch'
 import { ErrorPage, NotFoundPage } from '../system-pages/system-pages'
@@ -15,6 +16,8 @@ export type RouterContext = {
   versionWatch: VersionWatch
   // The page's own location and sessionStorage, injected so tests can record a reload.
   browser: { location: LocationPort; storage: ReloadStorage }
+  // The menu sections of the mounted modules, in order (ADR-0079).
+  menu: MenuSection[]
 }
 
 // Shown only where there is no layout yet: the root and a company (docs/design/patterns.md, "App shell").

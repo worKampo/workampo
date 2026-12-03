@@ -51,6 +51,7 @@ function useRail() {
 export function CompanyShell() {
   const { t } = useTranslation('companies')
   const { slug } = workspaceRoute.useParams()
+  const { menu } = workspaceRoute.useRouteContext()
   const { data: company } = useCompanyContext(slug)
   const [collapsed, setCollapsed] = useRail()
   const signOut = useSignOut()
@@ -84,16 +85,9 @@ export function CompanyShell() {
             meta={t(`shell.roles.${company.role}`)}
           />
         }
-        nav={
-          <RouterNavItem
-            to="/c/$slug"
-            params={{ slug }}
-            icon={<HomeIcon />}
-            label={t('shell.home')}
-            activeOptions={{ exact: true }}
-            activeProps={{ current: true }}
-          />
-        }
+        nav={menu.map(({ module, Items }) => (
+          <Items key={module} slug={slug} NavLink={RouterNavItem} />
+        ))}
         user={<AccountMenu signOut={signOut} />}
         topbar={<TopbarCompany avatar={avatar} name={company.name} />}
       >
@@ -202,22 +196,4 @@ function useLanguageChoice() {
   }
 
   return { pending, error, choose }
-}
-
-function HomeIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      width={16}
-      height={16}
-    >
-      <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
-    </svg>
-  )
 }
