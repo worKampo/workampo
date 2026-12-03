@@ -191,6 +191,41 @@ test('review: --wait re-checks every 30 s until the check completes', async () =
   assert.match(io.output.at(-1), /CodeRabbit round 2/)
 })
 
+// The check of the head completed in an earlier round: a review asked for since then is waited for.
+test('review: --wait waits for CodeRabbit to answer a review asked after its last one', {
+  todo: 'T2',
+}, async () => {
+  const asked = {
+    id: 8,
+    user: { login: 'workampo-dev', type: 'User' },
+    created_at: '2026-12-03T10:00:00Z',
+    body: '@coderabbitai review',
+  }
+  const ack = (body) => ({
+    id: 9,
+    user: CODERABBIT,
+    created_at: '2026-12-03T10:00:05Z',
+    updated_at: '2026-12-03T10:03:00Z',
+    body,
+  })
+  const answers = [
+    [asked, ack('Revisaré los cambios del PR.')],
+    [asked, ack('Revisaré los cambios del PR.\n\nReview finished.')],
+  ]
+  const responses = prResponses()
+  responses[`gh api ${REPO}/pulls/7/reviews`] = lines([
+    { id: 1, user: CODERABBIT, submitted_at: '2026-12-02T09:00:00Z', body: 'first' },
+  ])
+  responses[`gh api ${REPO}/issues/7/comments`] = () =>
+    lines(answers.length > 1 ? answers.shift() : answers[0])
+  const io = fakeIo(responses)
+
+  await review({ numbers: [7], wait: true }, CONFIG, io)
+
+  assert.deepEqual(io.sleeps, [30_000])
+  assert.match(io.output.join('\n'), /CodeRabbit still reviewing PR #7/)
+})
+
 test('review: --wait gives up after 20 minutes', async () => {
   const io = fakeIo(prResponses({ checks: [{ name: 'CodeRabbit', status: 'queued' }] }))
 
