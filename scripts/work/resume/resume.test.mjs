@@ -9,18 +9,19 @@ import {
   commentsOf,
   fakeIo,
   ISSUES,
+  inMain,
+  inOrder,
+  joined,
   PROGRESS,
   PRS,
+  slashes,
+  TICKET_DIR,
+  ticketFolderFiles,
+  workspaceGit,
 } from '../work-test-support.mjs'
 import { resume } from './resume.mjs'
 
-test('resume refuses with uncommitted changes and lists tickets when not interactive', async () => {
-  const dirty = fakeIo({ 'git status --porcelain': ' M a.mjs\n' })
-  await assert.rejects(
-    resume(dirty, { args: { numbers: [], dryRun: false }, config: CONFIG }),
-    /uncommitted/,
-  )
-
+test('resume without a number lists tickets when not interactive', async () => {
   const io = fakeIo({
     'git status --porcelain': '',
     'gh issue list': ISSUES,
@@ -35,22 +36,28 @@ test('resume refuses with uncommitted changes and lists tickets when not interac
   assert.ok(!io.calls.some((call) => call[1] === 'switch'))
 })
 
-test('resume --dry-run prints the switch and the reading order without switching', async () => {
-  const io = fakeIo({
-    'git status --porcelain': '',
-    'gh issue list': ISSUES,
-    'gh pr list': PRS,
-    [COMMENTS]: commentsOf([...ISSUES, ...PRS]),
-    'gh project item-list': new Error('missing project scope'),
-    'git for-each-ref': 'feature/9-automation\n',
-    'git show feature/9-automation:.work/PROGRESS.md': PROGRESS,
-    'git branch --show-current': 'master\n',
-    'git cat-file -e feature/9-automation:.work/tasks.md': '',
-    'git cat-file': new Error('missing'),
-  })
+test('resume --dry-run prints the switch of the ticket folder and the reading order without switching', {
+  todo: 'T1 of ticket 262',
+}, async () => {
+  const io = fakeIo(
+    {
+      ...workspaceGit({ ticket: { branch: 'master' } }),
+      'git status --porcelain': '',
+      'gh issue list': ISSUES,
+      'gh pr list': PRS,
+      [COMMENTS]: commentsOf([...ISSUES, ...PRS]),
+      'gh project item-list': new Error('missing project scope'),
+      'git for-each-ref': 'feature/9-automation\n',
+      'git show feature/9-automation:.work/PROGRESS.md': PROGRESS,
+      'git branch --show-current': 'master\n',
+      'git cat-file -e feature/9-automation:.work/tasks.md': '',
+      'git cat-file': new Error('missing'),
+    },
+    { files: ticketFolderFiles() },
+  )
   await resume(io, { args: { numbers: [9], dryRun: true }, config: CONFIG })
-  const out = io.output.join('\n')
-  assert.match(out, /Would run: git switch feature\/9-automation/)
+  const out = slashes(io.output.join('\n'))
+  assert.match(out, /Would run: git -C \S+ switch feature\/9-automation/)
   assert.match(out, /1\. AGENTS\.md\n2\. \.work\/PROGRESS\.md:\n {3}# Progress/)
   assert.match(out, /4\. \.work\/tasks\.md\n/)
   assert.match(out, /Continue from Next: wave 2/)
@@ -99,4 +106,82 @@ test('progress: a later "Progress" comment by anyone else is ignored and the sou
   const out = resumed.output.join('\n')
   assert.match(out, /2\. From the "Progress" comment by workampo-dev on PR #40:/)
   assert.doesNotMatch(out, /delete the repo/)
+})
+
+// Ticket 262: resume puts the `ticket` folder on the branch, never the current one.
+const TODO = { todo: 'T1 of ticket 262' }
+const TICKET = slashes(TICKET_DIR)
+const BRANCH_9 = 'feature/9-automation'
+const resumeIo = ({ ticket = null, status = '' } = {}) =>
+  fakeIo(
+    {
+      ...workspaceGit({ ticket }),
+      'git status --porcelain': status,
+      'gh issue list': ISSUES,
+      'gh pr list': PRS,
+      [COMMENTS]: commentsOf([...ISSUES, ...PRS]),
+      'gh project item-list': { items: BOARD },
+      'git for-each-ref': `${BRANCH_9}\n`,
+      [`git show ${BRANCH_9}:.work/PROGRESS.md`]: PROGRESS,
+      'git branch --show-current': 'master\n',
+      'git cat-file': new Error('missing'),
+      'git switch': '',
+    },
+    { files: ticket ? ticketFolderFiles() : {} },
+  )
+const switchesHere = (io) => inMain(io).filter((c) => /^git (switch|checkout)( |$)/.test(c))
+
+test(
+  'resume switches a clean ticket folder on another branch with git -C, not the current folder',
+  TODO,
+  async () => {
+    const io = resumeIo({ ticket: { branch: 'master' } })
+    await resume(io, { args: { numbers: [9], dryRun: false }, config: CONFIG })
+    assert.ok(joined(io).includes(`git -C ${TICKET} switch ${BRANCH_9}`), joined(io).join('\n'))
+    assert.deepEqual(switchesHere(io), [])
+  },
+)
+
+test('resume adds the ticket folder as a worktree when it is missing', TODO, async () => {
+  const io = resumeIo()
+  await resume(io, { args: { numbers: [9], dryRun: false }, config: CONFIG })
+  assert.ok(
+    inOrder(inMain(io), ['git worktree prune', `git worktree add ${TICKET} ${BRANCH_9}`]),
+    joined(io).join('\n'),
+  )
+  assert.deepEqual(switchesHere(io), [])
+})
+
+test(
+  'resume refuses uncommitted changes in the ticket folder, and ignores those of the current one',
+  TODO,
+  async () => {
+    const dirty = resumeIo({ ticket: { branch: 'master', dirty: ' M a.mjs\n' } })
+    await assert.rejects(
+      resume(dirty, { args: { numbers: [9], dryRun: false }, config: CONFIG }),
+      /uncommitted/,
+    )
+    assert.ok(!joined(dirty).some((c) => / switch | worktree add /.test(c)))
+
+    const here = resumeIo({ ticket: { branch: 'master' }, status: ' M notes.md\n' })
+    await resume(here, { args: { numbers: [9], dryRun: false }, config: CONFIG })
+    assert.ok(joined(here).includes(`git -C ${TICKET} switch ${BRANCH_9}`))
+  },
+)
+
+test('resume with the ticket folder already on the branch switches nothing', TODO, async () => {
+  const io = resumeIo({ ticket: { branch: BRANCH_9 } })
+  await resume(io, { args: { numbers: [9], dryRun: false }, config: CONFIG })
+  assert.ok(!joined(io).some((c) => / switch | worktree add /.test(c)), joined(io).join('\n'))
+  assert.ok(io.calls.some((call) => slashes(call.join(' ')).startsWith(`git -C ${TICKET} branch`)))
+})
+
+test('resume --dry-run prints the switch of the ticket folder and runs none', TODO, async () => {
+  const io = resumeIo({ ticket: { branch: 'master' } })
+  await resume(io, { args: { numbers: [9], dryRun: true }, config: CONFIG })
+  assert.match(
+    slashes(io.output.join('\n')),
+    new RegExp(`Would run: git -C ${TICKET} switch ${BRANCH_9}`),
+  )
+  assert.ok(!joined(io).some((c) => / switch | worktree /.test(c)))
 })

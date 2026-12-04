@@ -130,3 +130,85 @@ test('wikilinks: ignored inside a fence nested in a list item', () => {
   const doc = { path: 'a.md', text: '- Step\n\n    ```toml\n    [[ok]]\n    ```' }
   assert.deepEqual(wikilinks(doc), [])
 })
+
+// Ticket 262: no machine path or local folder name in a tracked file (ADR-0043).
+// Every string the real rule rejects is built from parts, so this file passes it.
+const TODO = { todo: 'T1 of ticket 262' }
+const loadLocalPaths = async () => (await import('./check-docs.mjs')).localPaths
+const PROTO = ['..', 'prototype'].join('/')
+const OLD_VERIFY = ['workampo', 'verify'].join('-')
+const PROFILE = `name: x\nworkspace:\n  ticket: ../tkt-work\n  prototype: ${PROTO}\n  reference: ../old-code\n`
+const pathsRepo = (docs = {}) => repo({ 'project.yaml': PROFILE, ...docs })
+const lineOf = async (text, path = 'docs/x/a.md') => {
+  const localPaths = await loadLocalPaths()
+  return localPaths({ path, text }, pathsRepo()).map((p) => p.line)
+}
+const drive = (letter, rest) => `${letter}:${rest}`
+
+for (const [name, text] of [
+  ['a drive letter with a backslash', `Run it in ${drive('C', '\\Dev\\x')}.`],
+  ['a drive letter with a slash', `(${drive('d', '/work/x')})`],
+  ['a macOS home', `See ${['', 'Users', 'someone', 'x'].join('/')}`],
+  ['a Linux home', `cd ${['', 'home', 'someone', ''].join('/')}`],
+  ['a Linux home with a unicode name', `cd ${['', 'home', 'josé', 'x'].join('/')}`],
+  ['a workspace default path', 'the folder ../tkt-work next to it'],
+  ['a workspace default path with backslashes', 'cd ..\\tkt-work'],
+  ['a default equal to its logical name, as a path', `open ${PROTO}/index.html`],
+  ['a default folder name that differs from its logical name', 'the tkt-work folder'],
+  ['the former verify folder name', `in ${OLD_VERIFY} now`],
+])
+  test(`localPaths: flags ${name}`, TODO, async () => {
+    assert.deepEqual(await lineOf(`ok\n${text}`), [2])
+  })
+
+for (const [name, text] of [
+  ['URLs', 'https://example.com/a and http://localhost:8787/health and https://github.com/x/y.git'],
+  [
+    'a URL with a path that names a home',
+    `https://example.com${['', 'home', 'someone', ''].join('/')}`,
+  ],
+  ['the user profile variable', '%USERPROFILE%\\.workampo\\github-app.pem'],
+  ['the App key folder under home', '~/.workampo/github-app.pem'],
+  ['the logical names', 'The `ticket` folder, the `prototype` and the `reference` folders.'],
+  ['the local file name', 'Set it in workspace.local.yaml.'],
+  ['a file and line', 'scripts/work/verify.mjs:12 and a:b, D1: the database'],
+  ['repo-relative paths', 'apps/api/.wrangler/verify and ../../packages/ui'],
+])
+  test(`localPaths: does not flag ${name}`, TODO, async () => {
+    assert.deepEqual(await lineOf(text), [])
+  })
+
+test(
+  'localPaths: reads any tracked text file through check, code included, and skips binaries',
+  TODO,
+  async () => {
+    const code = `const dir = '${OLD_VERIFY}'\n`
+    const docs = {
+      'scripts/x.mjs': code,
+      'docs/x/b.png': `\u0000PNG ${OLD_VERIFY}`,
+    }
+    const problems = check(['scripts/x.mjs', 'docs/x/b.png'], pathsRepo(docs))
+    assert.equal(problems.length, 1, problems.join('\n'))
+    assert.match(problems[0], /^scripts\/x\.mjs:1: /)
+  },
+)
+
+test('localPaths: project.yaml, the check itself and .work/ are exempt', TODO, async () => {
+  const text = `${OLD_VERIFY} ../tkt-work`
+  const docs = {
+    'project.yaml': `${PROFILE}# ${text}\n`,
+    'scripts/docs/check-docs.mjs': text,
+    '.work/plan.md': text,
+    'docs/x/c.md': text,
+  }
+  const repoWith = repo(docs)
+  const problems = check(
+    ['project.yaml', 'scripts/docs/check-docs.mjs', '.work/plan.md', 'docs/x/c.md'],
+    repoWith,
+  )
+  assert.ok(problems.length >= 1)
+  assert.ok(
+    problems.every((p) => p.startsWith('docs/x/c.md:')),
+    problems.join('\n'),
+  )
+})

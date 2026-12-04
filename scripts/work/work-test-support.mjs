@@ -1,4 +1,12 @@
+import { resolve } from 'node:path'
 import { trustedAuthors } from './github-cli.mjs'
+
+// Fake defaults of project.yaml `workspace:`: never the real folder names, which the local-path check rejects.
+export const WORKSPACE = {
+  ticket: '../wip-folder',
+  prototype: '../design-proto',
+  reference: '../old-project',
+}
 
 export const CONFIG = {
   github: {
@@ -9,7 +17,15 @@ export const CONFIG = {
     commitEmail: '1+workampo-dev@users.noreply.github.com',
     agentsApp: { name: 'workampo-agents' },
   },
+  workspace: WORKSPACE,
 }
+
+// The main folder (the one that holds the git common dir) and the `ticket` folder of CONFIG.
+export const MAIN = resolve('/dev/repo-main')
+export const TICKET_DIR = resolve(MAIN, WORKSPACE.ticket)
+export const COMMON_DIR = 'git rev-parse --path-format=absolute --git-common-dir'
+// Answers COMMON_DIR the way git does on every platform: forward slashes, a trailing newline.
+export const commonDirAt = (main = MAIN) => ({ [COMMON_DIR]: `${slashes(main)}/.git\n` })
 
 export const PROGRESS = `# Progress
 
@@ -124,9 +140,11 @@ export function fakeIo(responses, { env = {}, files = {} } = {}) {
   const output = []
   const warnings = []
   const writes = {}
+  const options = []
   const io = {
     env,
     calls,
+    options,
     inputs,
     envs,
     output,
@@ -154,13 +172,15 @@ export function fakeIo(responses, { env = {}, files = {} } = {}) {
         return []
       }),
     // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
-    run: (command, args, options) => {
+    run: (command, args, runOptions) => {
       calls.push([command, ...args])
-      if (options?.input) inputs.push(options.input)
-      if (options?.env) envs.push(options.env)
-      const key = [command, ...args].join(' ')
+      options.push(runOptions ?? {})
+      if (runOptions?.input) inputs.push(runOptions.input)
+      if (runOptions?.env) envs.push(runOptions.env)
+      // Slashes ignored, so a `git -C <dir>` key matches on Windows and POSIX alike.
+      const key = slashes([command, ...args].join(' '))
       const match = Object.keys(responses)
-        .filter((prefix) => key.startsWith(prefix))
+        .filter((prefix) => key.startsWith(slashes(prefix)))
         .sort((a, b) => b.length - a.length)[0]
       if (match === undefined) throw new Error(`unexpected ${key}`)
       let value = responses[match]
@@ -218,3 +238,55 @@ const WRITE_CALLS = [
 ]
 export const writeCalls = (io) =>
   io.calls.map((call) => call.join(' ')).filter((c) => WRITE_CALLS.some((w) => c.startsWith(w)))
+
+/**
+ * git answers of the main folder and the `ticket` folder (TICKET_DIR), keyed on `git -C <dir>`.
+ * ticket: null when the folder is missing (every `git -C` there fails), else its branch and status.
+ * Any other `git -C <main>` call (fetch, merge-base, merge) succeeds with no output.
+ */
+export function workspaceGit({ mainBranch = 'master', mainStatus = '', ticket = null } = {}) {
+  const main = slashes(MAIN)
+  const dir = slashes(TICKET_DIR)
+  return {
+    ...commonDirAt(),
+    [`git -C ${main}`]: '',
+    [`git -C ${main} branch --show-current`]: `${mainBranch}\n`,
+    [`git -C ${main} status --porcelain`]: mainStatus,
+    [`git -C ${dir}`]: ticket ? '' : new Error(`fatal: cannot change to '${dir}'`),
+    ...(ticket && {
+      [`git -C ${dir} branch --show-current`]: `${ticket.branch}\n`,
+      [`git -C ${dir} status --porcelain`]: ticket.dirty ?? '',
+    }),
+    'git worktree': '',
+    'git branch --no-track': '',
+    'pnpm install': '',
+  }
+}
+
+// fakeIo `files` that make the `ticket` folder exist.
+export const ticketFolderFiles = () => ({
+  [slashes(TICKET_DIR)]: '',
+  [`${slashes(TICKET_DIR)}/.git`]: 'gitdir: ../repo-main/.git/worktrees/wip-folder\n',
+})
+
+// Calls as text with slashes normalized.
+export const joined = (io) => io.calls.map((call) => slashes(call.join(' ')))
+
+// Calls as text with `-C <main folder>` dropped: there or in the current folder is the same here.
+export const inMain = (io) =>
+  joined(io).map((line) => line.replace(`git -C ${slashes(MAIN)} `, 'git '))
+
+// Whether `expected` appears in `lines` in this order, other lines between allowed.
+export function inOrder(lines, expected) {
+  let at = 0
+  for (const line of lines) if (line === expected[at]) at++
+  return at === expected.length
+}
+
+// The `-C`, `--dir` or cwd a call ran in, slashes normalized.
+export function ranIn(io, index) {
+  const call = io.calls[index]
+  const flag = call.findIndex((arg) => arg === '-C' || arg === '--dir')
+  const dir = flag >= 0 ? call[flag + 1] : io.options[index]?.cwd
+  return dir === undefined ? undefined : slashes(String(dir))
+}

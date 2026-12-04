@@ -53,3 +53,12 @@ test('write commands parse their options', () => {
   assert.equal(parseArgs(['close', '15', '--learning', '-1 retry']).learning, '-1 retry')
   assert.throws(() => parseArgs(['close', '15', '--json=1']), /Unknown option "--json=1"/)
 })
+
+test('sync takes no issue numbers, only --dry-run', { todo: 'T1 of ticket 262' }, () => {
+  const args = parseArgs(['sync'])
+  assert.equal(args.command, 'sync')
+  assert.deepEqual(args.numbers, [])
+  assert.equal(parseArgs(['sync', '--dry-run']).dryRun, true)
+  assert.throws(() => parseArgs(['sync', '3']), /no issue numbers/)
+  assert.throws(() => parseArgs(['sync', '--keep-data']), /Unknown option "--keep-data"/)
+})
