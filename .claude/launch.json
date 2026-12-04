@@ -2,12 +2,6 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "docs",
-      "runtimeExecutable": "node",
-      "runtimeArgs": ["scripts/workspace/serve.mjs", "--dir", "docs", "--port", "8765"],
-      "port": 8765
-    },
-    {
       "name": "prototype",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["prototype"],
