@@ -55,10 +55,11 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | ADR | Title | Status |
 |---|---|---|
 | [ADR-0020](0020-ticket-lifecycle.md) | Ticket lifecycle | accepted (closing of tickets with no Worker change superseded by ADR-0068; refinement at creation and `pnpm work verify` updated 2026-11-28; ticket folder 2026-12-04, ADR-0081) |
-| [ADR-0021](0021-orchestrator-and-subagents.md) | Orchestrator and subagents | accepted, partly replaced by ADR-0080, completed by ADR-0081 |
-| [ADR-0022](0022-model-and-effort-by-complexity.md) | Model and effort by complexity | accepted, partly replaced by ADR-0080 |
+| [ADR-0021](0021-orchestrator-and-subagents.md) | Orchestrator and subagents | accepted, partly replaced by ADR-0080 and ADR-0082, completed by ADR-0081 |
+| [ADR-0022](0022-model-and-effort-by-complexity.md) | Model and effort by complexity | accepted, partly replaced by ADR-0080 and ADR-0082 |
 | [ADR-0080](0080-agent-harness.md) | Agent harness: three typed subagents, repo skills and the acceptance hook for all | accepted |
 | [ADR-0081](0081-coordinator-and-ticket-folder.md) | Coordinator session, one clean context per ticket, the ticket folder and logical folder names | accepted |
+| [ADR-0082](0082-less-context-per-ticket.md) | Less context per ticket: delegated Build, a session per phase, the orchestrator's level by size and `pnpm work` always as the App | accepted |
 | [ADR-0023](0023-branching-and-deployment.md) | Branching and deployment | accepted |
 | [ADR-0024](0024-vision-domains-prds-and-tickets.md) | Vision, domains, PRDs and tickets | accepted |
 | [ADR-0025](0025-user-help-with-starlight.md) | User help with Starlight | accepted |

@@ -1,6 +1,6 @@
 # Orchestrator
 
-The main session of a ticket, not a subagent. Why: [ADR-0021](../adr/0021-orchestrator-and-subagents.md), [ADR-0020](../adr/0020-ticket-lifecycle.md), [ADR-0081](../adr/0081-coordinator-and-ticket-folder.md). Level: by the ticket's size ([routing](routing.md#default-level)).
+The main session of a ticket, not a subagent. Why: [ADR-0021](../adr/0021-orchestrator-and-subagents.md), [ADR-0020](../adr/0020-ticket-lifecycle.md), [ADR-0081](../adr/0081-coordinator-and-ticket-folder.md), [ADR-0082](../adr/0082-less-context-per-ticket.md). Level: by the ticket's size ([routing](routing.md#default-level)).
 
 ## Coordinator and ticket orchestrator
 
@@ -59,7 +59,7 @@ Design UI is never skipped for a new complete flow or a new public page. When co
 
 ## When to launch a subagent
 
-In M and L, Build is the `implementer`'s: the orchestrator launches each task of `.work/tasks.md`, checks its return and commits, but does not edit code itself; it still writes `docs/` and `.work/`. In S it may implement itself. Every other subagent, only when the work needs it:
+In M and L, Build is the `implementer`'s: the orchestrator launches each task of `.work/tasks.md`, checks its return and commits, but does not edit code itself; it still writes `docs/`, and `.work/` until `pnpm work pr` removes it. After that, a finding of the PR review becomes a task in that round's entry of the "Work log" ([loops](#loops)), and its brief carries it to the `implementer`; `.work/` is never written again. In S it may implement itself. Every other subagent, only when the work needs it:
 
 1. **An information barrier**: the test designer must not see the implementation; a reviewer must not see the reasoning behind the diff ([ADR-0030](../adr/0030-test-designer.md), [ADR-0021](../adr/0021-orchestrator-and-subagents.md)).
 2. **Heavy context**: broad searches, walking the app in a browser, large logs.
