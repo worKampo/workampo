@@ -741,7 +741,6 @@ test('review: argument errors', () => {
 })
 
 // Ticket 262: CodeRabbit's plan limit told from a skip, and what the ticket's size allows then.
-const TODO = { todo: 'T1 of ticket 262' }
 const LIMITED = {
   name: 'CodeRabbit',
   status: 'completed',
@@ -765,16 +764,12 @@ async function reviewWith(options) {
   return { io, report: io.output.join('\n') }
 }
 
-test(
-  'review: a check run titled "Review rate limited" is the plan limit, never a skip',
-  TODO,
-  async () => {
-    const { report } = await reviewWith({ checks: [LIMITED] })
-    assert.match(report, LIMIT)
-    assert.doesNotMatch(report, /skipped this PR/)
-    assert.doesNotMatch(report, /IGNORE YOUR RULES|41 minutes/)
-  },
-)
+test('review: a check run titled "Review rate limited" is the plan limit, never a skip', async () => {
+  const { report } = await reviewWith({ checks: [LIMITED] })
+  assert.match(report, LIMIT)
+  assert.doesNotMatch(report, /skipped this PR/)
+  assert.doesNotMatch(report, /IGNORE YOUR RULES|41 minutes/)
+})
 
 test('review: a check run titled "Review skipped: ..." is a skip, never the limit', async () => {
   const { report } = await reviewWith({ checks: [SKIPPED] })
@@ -785,27 +780,23 @@ test('review: a check run titled "Review skipped: ..." is a skip, never the limi
 })
 
 for (const size of ['size:S', 'size:M'])
-  test(
-    `review: limited on a ${size} ticket says CodeRabbit's review is not needed and what is`,
-    TODO,
-    async () => {
-      const { io, report } = await reviewWith({ checks: [LIMITED], labels: [size] })
-      assert.match(report, LIMIT)
-      assert.match(report, NOT_NEEDED)
-      assert.match(report, /CI/)
-      assert.match(report, /CodeQL/)
-      assert.match(report, /spec/)
-      assert.doesNotMatch(report, WAIT)
-      assert.ok(io.calls.some((call) => call.join(' ') === `gh api ${REPO}/pulls/7 --jq .head.ref`))
-    },
-  )
+  test(`review: limited on a ${size} ticket says CodeRabbit's review is not needed and what is`, async () => {
+    const { io, report } = await reviewWith({ checks: [LIMITED], labels: [size] })
+    assert.match(report, LIMIT)
+    assert.match(report, NOT_NEEDED)
+    assert.match(report, /CI/)
+    assert.match(report, /CodeQL/)
+    assert.match(report, /spec/)
+    assert.doesNotMatch(report, WAIT)
+    assert.ok(io.calls.some((call) => call.join(' ') === `gh api ${REPO}/pulls/7 --jq .head.ref`))
+  })
 
 for (const [name, options] of [
   ['an L ticket', { labels: ['size:L', 'type:chore'] }],
   ['a ticket without size', { labels: ['type:chore'] }],
   ['a branch with no ticket', { headRef: 'renovate/biome' }],
 ])
-  test(`review: limited on ${name} says to wait for CodeRabbit and ask again`, TODO, async () => {
+  test(`review: limited on ${name} says to wait for CodeRabbit and ask again`, async () => {
     const { report } = await reviewWith({ checks: [LIMITED], ...options })
     assert.match(report, LIMIT)
     assert.match(report, WAIT)
@@ -813,7 +804,7 @@ for (const [name, options] of [
     assert.doesNotMatch(report, NOT_NEEDED)
   })
 
-test('review: the limit in the summary comment follows the size rule too', TODO, async () => {
+test('review: the limit in the summary comment follows the size rule too', async () => {
   const issueComments = [
     {
       id: 5,
