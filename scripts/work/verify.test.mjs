@@ -6,12 +6,14 @@ import { test } from 'node:test'
 import {
   checkVerifyArgs,
   openCommand,
+  RUN_HELP,
+  run,
   stopHint,
   VERIFY_HELP,
   verify,
   withoutCredentials,
 } from './verify.mjs'
-import { parseArgs } from './work-args.mjs'
+import { HELP, parseArgs } from './work-args.mjs'
 import { CONFIG, MAIN, slashes, TICKET_DIR } from './work-test-support.mjs'
 
 const BRANCH = 'feature/9-automation'
@@ -633,4 +635,73 @@ test('work.mjs run as a program reaches verify', () => {
 
   assert.equal(result.status, 1)
   assert.match(result.stderr, /#999999 has no branch yet/)
+})
+
+// `pnpm work run`: the same check on whatever the ticket folder holds, with no ticket.
+const runArgs = (flags) => ({ args: { command: 'run', numbers: [], ...flags }, config: CONFIG })
+
+test('run: on master with no branch it serves the folder on port 8787 and says which commit', async () => {
+  const io = verifyIo({ folderBranch: '', pushed: false })
+  await run(io, runArgs({ freshData: true }))
+  const calls = joined(io)
+  assert.ok(!calls.some((c) => /^git (\S+ )*(fetch|ls-remote)|^gh /.test(c)), calls.join('\n'))
+  assert.deepEqual(movesFolder(io), [])
+  assert.deepEqual(io.removed, [DATA])
+  assert.ok(io.spawned[0].includes('8787'), io.spawned[0].join(' '))
+  assert.match(io.output.join('\n'), /at abc1230 on no branch\./)
+  assert.deepEqual(io.warnings, [])
+  // Not a ticket's check: verify --pull refuses it.
+  assert.deepEqual(JSON.parse(io.writes[`${DATA}/.ticket`]), { branch: '', commit: HEAD })
+})
+
+test('run: uncommitted changes are served too, with a warning', async () => {
+  const io = verifyIo({ database: 'seeded', dirty: ' M apps/api/src/x.ts\n' })
+  await run(io, runArgs({ keepData: true }))
+  assert.equal(io.spawned.length, 1)
+  assert.match(said(io), /uncommitted changes: they are served too/)
+  assert.match(io.output.join('\n'), /on feature\/9-automation, with uncommitted changes\./)
+})
+
+test('run: the refusals it shares with verify stop it before touching anything', async () => {
+  assert.throws(() => checkVerifyArgs({ command: 'run' }), /run needs --fresh-data/)
+  const cases = [
+    [{}, {}, /run needs --fresh-data/],
+    [{}, { freshData: true, keepData: true }, /run takes --fresh-data or --keep-data/],
+    [{ listening: [8787] }, { freshData: true }, /already listens on http:\/\/127\.0\.0\.1:8787/],
+    [{ listening: [5173] }, { freshData: true, live: true }, /localhost:5173/],
+    [{ database: 'unseeded' }, { keepData: true }, /run pnpm work run --fresh-data/],
+    [{ folder: false }, { freshData: true }, /No ticket folder/],
+  ]
+  for (const [state, flags, message] of cases) {
+    const io = verifyIo(state)
+    await assert.rejects(run(io, runArgs(flags)), message)
+    untouched(io)
+  }
+})
+
+test('run: the install, migrations, seed and servers run without credentials', async () => {
+  const io = verifyIo({ serving: [], after: true })
+  Object.assign(io.env, { GH_TOKEN: 'g', SENTRY_AUTH_TOKEN: 's', PATH: '/bin' })
+  await run(io, runArgs({ freshData: true, live: true }))
+  assert.equal(io.spawned.length, 2)
+  for (const env of [...io.envs, ...io.spawnedEnvs])
+    assert.deepEqual(env, { GH_TOKEN: '', SENTRY_AUTH_TOKEN: '' })
+})
+
+test('verify --pull refuses a check started by run', async () => {
+  const running = { branch: BRANCH, commit: HEAD }
+  const io = verifyIo({ database: 'seeded', serving: [true], after: true, running })
+  await assert.rejects(
+    verify(io, { args: { numbers: [9], pull: true }, config: CONFIG }),
+    /The running check is pnpm work run, not a ticket/,
+  )
+})
+
+test('run parses and documents its flags: no ticket number, no --pull', () => {
+  assert.ok(HELP.includes(RUN_HELP))
+  const args = parseArgs(['run', '--keep-data', '--live'])
+  assert.deepEqual([args.command, args.keepData, args.live], ['run', true, true])
+  assert.throws(() => parseArgs(['run', '9', '--fresh-data']), /run takes no issue numbers/)
+  assert.throws(() => parseArgs(['run', '--pull']), /Unknown option "--pull"/)
+  assert.throws(() => parseArgs(['run']), /run needs --fresh-data/)
 })

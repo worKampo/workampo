@@ -1,5 +1,6 @@
-// Over 300 lines: one subcommand; its steps share the folder, the database and the servers of one check.
+// Over 300 lines: two subcommands of one check; they share the folder, the database and the servers.
 // `pnpm work verify <n>`: the person's local check of a ticket (docs/procedures/work.md#verify).
+// `pnpm work run`: the same check on whatever the ticket folder holds (docs/procedures/work.md#run).
 import { join } from 'node:path'
 import { LOCAL_DATABASES } from '../db/seed.mjs'
 import { workspaceFolder } from '../workspace/workspace.mjs'
@@ -29,17 +30,22 @@ export const VERIFY_HELP = `  verify <n> --fresh-data | --keep-data [--live] [--
                           new migrations; --live adds Vite's dev server with HMR
   verify <n> --pull       Check that a running check serves the code pushed on the branch`
 
+export const RUN_HELP = `  run --fresh-data | --keep-data [--live] [--dry-run]
+                          The same check as verify on whatever the ticket folder holds, with no
+                          ticket: any branch or commit, uncommitted changes included (it warns)`
+
 // Called by parseArgs, so a missing database choice fails before anything runs.
-export function checkVerifyArgs({ freshData, keepData, pull }) {
+export function checkVerifyArgs({ command = 'verify', freshData, keepData, pull }) {
   if (pull) {
     if (freshData || keepData)
       throw new Error('--pull keeps the running database: it takes no --fresh-data or --keep-data.')
     return
   }
-  if (freshData && keepData) throw new Error('verify takes --fresh-data or --keep-data, not both.')
+  if (freshData && keepData)
+    throw new Error(`${command} takes --fresh-data or --keep-data, not both.`)
   if (!(freshData || keepData))
     throw new Error(
-      'verify needs --fresh-data (a new seeded database) or --keep-data (the previous one, with only new migrations applied).',
+      `${command} needs --fresh-data (a new seeded database) or --keep-data (the previous one, with only new migrations applied).`,
     )
 }
 
@@ -90,9 +96,6 @@ export function withoutCredentials(env) {
 export async function verify(io, { args, config }) {
   checkVerifyArgs(args)
   const [number] = args.numbers
-  const repo = config.github.repository
-  const act = work.actor(args, io)
-  const health = `${VERIFY_URL}/health`
   const branch = work.readBranches(io).get(number)?.branch
   if (!branch) throw new Error(`#${number} has no branch yet: pnpm work start ${number}`)
   // The `ticket` folder, where the ticket is worked (ADR-0081): never created, switched or reset here.
@@ -100,15 +103,36 @@ export async function verify(io, { args, config }) {
   if (args.pull) return pull({ number, branch, dir, io, work })
 
   checkFolder({ number, branch, dir, io })
-  const apiDir = join(dir, 'apps', 'api')
-  const persist = join(apiDir, VERIFY_PERSIST)
-  const seeded = join(persist, SEEDED_MARKER)
+  const again = `pnpm work verify ${number}`
+  await refuseToServe(io, { args, dir, again })
+  const commit = checkPushed({ branch, dir, io, work, dryRun: args.dryRun })
+  await serve(io, { args, dir, commit, again, mark: { number, branch, commit } })
+  printList(io, { number, branch, config })
+}
+
+// No ticket: the folder as it is, at any commit, on a branch or none, with uncommitted changes.
+export async function run(io, { args, config }) {
+  checkVerifyArgs({ ...args, command: 'run' })
+  const dir = workspaceFolder('ticket', { config, io })
+  if (!io.exists(dir))
+    throw new Error(`No ticket folder at ${dir}: pnpm work start <n> creates it.`)
+  const commit = io.run('git', ['-C', dir, 'rev-parse', 'HEAD']).trim()
+  const branch = io.run('git', ['-C', dir, 'branch', '--show-current']).trim()
+  const dirty = io.run('git', ['-C', dir, 'status', '--porcelain', '--untracked-files=all']).trim()
+  const serves = `${dir} at ${commit.slice(0, 7)} on ${branch || 'no branch'}`
+  const again = 'pnpm work run'
+  await refuseToServe(io, { args, dir, again })
+  if (dirty) io.warn(`${serves} has uncommitted changes: they are served too.`)
+  await serve(io, { args, dir, again, mark: { branch, commit } })
+  io.log(`Serving ${serves}${dirty ? ', with uncommitted changes' : ''}.`)
+}
+
+// Before touching anything, also before verify's fetch.
+async function refuseToServe(io, { args, dir, again }) {
   // The database choice is always the person's: --keep-data never falls back to a fresh one.
-  if (args.keepData && !io.exists(seeded))
-    throw new Error(
-      `No complete database from a previous run to keep: run pnpm work verify ${number} --fresh-data.`,
-    )
-  // Any listener, not only one answering 2xx: the checkout and --fresh-data would run before the
+  if (args.keepData && !io.exists(join(dir, 'apps', 'api', VERIFY_PERSIST, SEEDED_MARKER)))
+    throw new Error(`No complete database from a previous run to keep: run ${again} --fresh-data.`)
+  // Any listener, not only one answering 2xx: the install and --fresh-data would run before the
   // port clash shows up.
   if (!args.dryRun && (await io.isListening(VERIFY_PORT)))
     throw new Error(`Something already listens on ${VERIFY_URL}: stop it before verifying again.`)
@@ -116,8 +140,16 @@ export async function verify(io, { args, config }) {
     throw new Error(
       `Something already listens on ${VITE_URL}: --live needs Vite on port ${VITE_PORT}, stop it first.`,
     )
+}
 
-  const commit = checkPushed({ branch, dir, io, work, dryRun: args.dryRun })
+// From the install to the open browser. With `commit`, the servers start only if the folder
+// is still at it with nothing uncommitted. `again` is the command the refusals suggest.
+async function serve(io, { args, dir, commit, again, mark }) {
+  const act = work.actor(args, io)
+  const health = `${VERIFY_URL}/health`
+  const apiDir = join(dir, 'apps', 'api')
+  const persist = join(apiDir, VERIFY_PERSIST)
+  const seeded = join(persist, SEEDED_MARKER)
 
   const wrangler = join(apiDir, WRANGLER)
   const branchEnv = withoutCredentials(io.env)
@@ -128,7 +160,7 @@ export async function verify(io, { args, config }) {
   const keepsData = Boolean(args.keepData)
   if (keepsData && !args.dryRun)
     refuseUnknownMigrations({
-      number,
+      again,
       dir,
       io,
       appliedIn: (db) =>
@@ -161,7 +193,7 @@ export async function verify(io, { args, config }) {
     applyMigrations({
       act,
       keepsData,
-      number,
+      again,
       args: [wrangler, 'd1', 'migrations', 'apply', db, '--local', '--persist-to', persist],
       options: visible(apiDir),
     })
@@ -171,9 +203,8 @@ export async function verify(io, { args, config }) {
     if (!args.dryRun) io.writeFile(seeded, `${new Date().toISOString()}\n`)
   }
   // The install, the build and the seed take a while: an edit meanwhile would run unpushed code.
-  checkUnchanged({ dir, commit, io })
-  if (!args.dryRun)
-    io.writeFile(join(persist, TICKET_MARKER), JSON.stringify({ number, branch, commit }))
+  if (commit) checkUnchanged({ dir, commit, io })
+  if (!args.dryRun) io.writeFile(join(persist, TICKET_MARKER), JSON.stringify(mark))
 
   const dev = [wrangler, 'dev', '--local', '--ip', '127.0.0.1', '--port', String(VERIFY_PORT)]
   dev.push('--persist-to', persist)
@@ -214,7 +245,10 @@ export async function verify(io, { args, config }) {
     if (work.tryRun(io, { command: openFile, args: openArgs }) === null)
       io.warn(`Open ${page} in the browser.`)
   }
+}
 
+function printList(io, { number, branch, config }) {
+  const repo = config.github.repository
   const [open] = work.ghJson(io, [
     'pr',
     'list',
@@ -297,7 +331,9 @@ async function pull({ number, branch, dir, io, work }) {
     )
   const running = runningTicket(dir, io)
   if (running?.number !== number || running.branch !== branch) {
-    const what = running ? `#${running.number} on ${running.branch}` : 'of an unknown ticket'
+    let what = 'of an unknown ticket'
+    if (running?.number) what = `#${running.number} on ${running.branch}`
+    else if (running) what = 'pnpm work run, not a ticket'
     throw new Error(
       `The running check is ${what}: --pull only updates the same ticket's branch. Run pnpm work verify ${number} --fresh-data or --keep-data.`,
     )
@@ -333,7 +369,7 @@ function runningTicket(dir, io) {
 
 // A kept database ahead of the branch (another ticket's migrations) would run this branch's code on a
 // schema it does not know; starting fresh is the person's call, never taken here.
-function refuseUnknownMigrations({ number, dir, io, appliedIn }) {
+function refuseUnknownMigrations({ again, dir, io, appliedIn }) {
   const unknown = Object.entries(LOCAL_DATABASES).flatMap(([kind, db]) => {
     const branchMigrations = new Set(io.list(join(dir, MIGRATIONS, `${kind}.d1`)))
     const [{ results }] = JSON.parse(appliedIn(db))
@@ -341,17 +377,17 @@ function refuseUnknownMigrations({ number, dir, io, appliedIn }) {
   })
   if (unknown.length)
     throw new Error(
-      `The kept database has migrations this branch does not have: ${unknown.join(', ')}. Run pnpm work verify ${number} --fresh-data to start from a fresh database.`,
+      `The kept database has migrations this branch does not have: ${unknown.join(', ')}. Run ${again} --fresh-data to start from a fresh database.`,
     )
 }
 
-function applyMigrations({ act, keepsData, number, args, options }) {
+function applyMigrations({ act, keepsData, again, args, options }) {
   try {
     act('node', args, options)
   } catch (error) {
     if (!keepsData) throw error
     throw new Error(
-      `A new migration does not apply to the kept data (${error.message}). Run pnpm work verify ${number} --fresh-data to start from a fresh database.`,
+      `A new migration does not apply to the kept data (${error.message}). Run ${again} --fresh-data to start from a fresh database.`,
     )
   }
 }
