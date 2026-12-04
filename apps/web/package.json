@@ -13,6 +13,7 @@
   "dependencies": {
     "@tanstack/react-query": "5.108.0",
     "@workampo/core": "workspace:*",
+    "@workampo/i18n": "workspace:*",
     "@workampo/ui": "workspace:*",
     "react": "19.1.10",
     "react-dom": "19.1.10",

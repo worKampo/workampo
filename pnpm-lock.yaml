@@ -93,6 +93,9 @@ importers:
       '@workampo/core':
         specifier: workspace:*
         version: link:../../modules/_core
+      '@workampo/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
       '@workampo/ui':
         specifier: workspace:*
         version: link:../../packages/ui
