@@ -1,6 +1,6 @@
 # Docs
 
-What goes in each folder of `docs/`. Agents start at [`AGENTS.md`](../AGENTS.md), people at [`README.md`](../README.md). The behaviour of each domain lives outside this folder, in the living specs of [`modules/_core/docs/`](../modules/_core/docs/README.md).
+What goes in each folder of `docs/`. Agents start at [`AGENTS.md`](../AGENTS.md), people at [`README.md`](../README.md) and the person at the [person guide](process/person-guide.md). The behaviour of each domain lives outside this folder, in the living specs of [`modules/_core/docs/`](../modules/_core/docs/README.md).
 
 ## Folders
 
