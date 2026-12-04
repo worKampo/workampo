@@ -54,7 +54,7 @@ test('write commands parse their options', () => {
   assert.throws(() => parseArgs(['close', '15', '--json=1']), /Unknown option "--json=1"/)
 })
 
-test('sync takes no issue numbers, only --dry-run', { todo: 'T1 of ticket 262' }, () => {
+test('sync takes no issue numbers, only --dry-run', () => {
   const args = parseArgs(['sync'])
   assert.equal(args.command, 'sync')
   assert.deepEqual(args.numbers, [])

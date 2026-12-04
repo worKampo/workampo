@@ -1,7 +1,18 @@
 import { checkReviewArgs, REVIEW_HELP } from './review.mjs'
 import { checkVerifyArgs, VERIFY_HELP } from './verify.mjs'
 
-const COMMANDS = ['help', 'status', 'inbox', 'resume', 'start', 'pr', 'close', 'verify', 'review']
+const COMMANDS = [
+  'help',
+  'status',
+  'inbox',
+  'resume',
+  'start',
+  'pr',
+  'close',
+  'sync',
+  'verify',
+  'review',
+]
 const VALUE_OPTIONS = {
   '--title': 'title',
   '--body-file': 'bodyFile',
@@ -30,7 +41,9 @@ export const HELP = `Usage: pnpm work <command> [args]
                           On a ticket branch: pnpm check, @wip to @issue, remove .work/, push, open the PR;
                           with the agents' token, print the person's command to open it, then run pr again
   close <n> [--learning "<text>"] [--dry-run]
-                          Close the issue as completed and move the card to Done
+                          Close the issue as completed, move the card to Done, then sync
+  sync [--dry-run]        Fast-forward the main folder's master to origin/master, only when it is
+                          clean and on master; otherwise change nothing and say why
 ${VERIFY_HELP}
 ${REVIEW_HELP}
 
@@ -72,7 +85,7 @@ export function parseArgs(argv) {
   }
   if (command === 'resume' && args.numbers.length > 1)
     throw new Error('resume takes at most one issue number.')
-  if (['inbox', 'pr'].includes(command) && args.numbers.length)
+  if (['inbox', 'pr', 'sync'].includes(command) && args.numbers.length)
     throw new Error(`${command} takes no issue numbers.`)
   if (['start', 'close', 'verify', 'review'].includes(command) && args.numbers.length !== 1)
     throw new Error(`${command} takes one issue number.`)

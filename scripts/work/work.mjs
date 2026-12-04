@@ -24,6 +24,7 @@ import { resume } from './resume/resume.mjs'
 import { review } from './review.mjs'
 import { start } from './start/start.mjs'
 import { help, status } from './status/status.mjs'
+import { syncMaster } from './sync/sync.mjs'
 import { verify } from './verify.mjs'
 import { parseArgs } from './work-args.mjs'
 
@@ -122,6 +123,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       start,
       pr,
       close,
+      sync: syncMaster,
       verify,
       review: (io, { args, config }) => {
         if (args.reply) assertIdentity(config, io)
