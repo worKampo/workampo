@@ -188,7 +188,7 @@ export function pr(io, { args, config }) {
       [
         'Open the PR with your account (PowerShell):',
         // -LiteralPath: brackets in a path are wildcards to PowerShell. ROOT keeps its trailing
-        // separator, so a drive root stays C:\ and not the current folder of that drive.
+        // separator, so a drive root stays the drive root and not the current folder of that drive.
         `  cd -LiteralPath ${quoted(ROOT)}`,
         `  gh pr create --repo ${repo} --base master --head ${quoted(branch)} --title ${quoted(prTitle(issue, args.title))} --body-file ${quoted(path)} ${labels.join(' ')}`,
         'Then comment "@coderabbitai review" on it: with fewer than 10 stars the repo gets no automatic review.',

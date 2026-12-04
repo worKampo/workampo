@@ -37,3 +37,40 @@ test('a commit email that is not text is reported, not thrown', () => {
 
   assert.ok(errors.some((e) => e.startsWith('github.commitEmail')))
 })
+
+// Ticket 262: the `workspace` section, the default folder of each logical name.
+const WORKSPACE_BLOCK =
+  'workspace:\n  ticket: ../wip-a\n  prototype: ../proto-b\n  reference: ../ref-c\n'
+const withoutWorkspace = valid.replace(/^workspace:\n(?:[ \t]+.*\n?|#.*\n?|\n)*/m, '')
+const withWorkspace = (block) => `${withoutWorkspace.trimEnd()}\n\n${block}`
+
+test('workspace: a section with the three names as relative paths is valid', () => {
+  assert.deepEqual(validate(withWorkspace(WORKSPACE_BLOCK)), [])
+})
+
+test('workspace: the section is required', () => {
+  const errors = validate(withoutWorkspace)
+  assert.ok(
+    errors.some((e) => e.includes('workspace')),
+    errors.join('\n'),
+  )
+})
+
+for (const [name, block] of [
+  ['a missing name', 'workspace:\n  ticket: ../wip-a\n  prototype: ../proto-b\n'],
+  ['an unknown name', `${WORKSPACE_BLOCK}  extra: ../x\n`],
+  ['a non-string', WORKSPACE_BLOCK.replace('../wip-a', '3')],
+  ['a leading slash', WORKSPACE_BLOCK.replace('../wip-a', '/srv/wip')],
+  ['a leading backslash', WORKSPACE_BLOCK.replace('../wip-a', "'\\wip'")],
+  ['a drive letter', WORKSPACE_BLOCK.replace('../wip-a', `'${['D', ':'].join('')}/wip'`)],
+  ['a home path', WORKSPACE_BLOCK.replace('../wip-a', '~/wip')],
+  ['an empty path', WORKSPACE_BLOCK.replace('../wip-a', "''")],
+])
+  test(`workspace: ${name} is rejected`, () => {
+    const errors = validate(withWorkspace(block))
+    // On the field, as `github.commitEmail`, not a root "Unrecognized key".
+    assert.ok(
+      errors.some((e) => e.startsWith('workspace')),
+      errors.join('\n'),
+    )
+  })

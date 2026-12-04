@@ -40,3 +40,7 @@ Levels per subagent: [routing](../agents/routing.md). The orchestrator works at 
 - On a new machine nothing of the user's is turned off until its `.claude/settings.local.json` lists it; a plugin or skill added later loads until it is listed. Plugins synced from the person's Claude account cannot be turned off from the settings.
 - The `**/.claude/rules/**` exclusion would also hide a future `.claude/rules/` of the repo: change the glob before adding one.
 - Without subagent support, nobody but the person can write `e2e/acceptance/` through the file tools.
+
+## Updates
+
+- 2026-12-04 (the person, ticket 262): the sessions of the harness start inside the repo: the coordinator in the main folder on `master`, each ticket in the `ticket` folder; what exists only in one tool goes in its adapter, and process rules live in the repo, not in a session's memory ([ADR-0081](0081-coordinator-and-ticket-folder.md)).

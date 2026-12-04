@@ -1,11 +1,10 @@
 // Over 300 lines: one subcommand; its steps share the folder, the database and the servers of one check.
 // `pnpm work verify <n>`: the person's local check of a ticket (docs/procedures/work.md#verify).
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { LOCAL_DATABASES } from '../db/seed.mjs'
+import { workspaceFolder } from '../workspace/workspace.mjs'
 import * as work from './github-cli.mjs'
 
-const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const VERIFY_PORT = 8787
 const VERIFY_URL = `http://127.0.0.1:${VERIFY_PORT}`
 const VERIFY_PERSIST = '.wrangler/verify'
@@ -24,11 +23,11 @@ const SERVE_TRIES = 60
 const WORK_LOG_HEADING = /^\s*#{1,6}\s*Work log\s*$/
 
 export const VERIFY_HELP = `  verify <n> --fresh-data | --keep-data [--live] [--dry-run]
-                          The ticket's pushed branch in ../workampo-verify, its database, the app
+                          The ticket's pushed commit in the ticket folder, its database, the app
                           on port 8787, the browser and the verification list. --fresh-data starts
                           a new seeded database; --keep-data keeps the previous one and applies only
                           new migrations; --live adds Vite's dev server with HMR
-  verify <n> --pull       Update a running check to the code pushed on the branch`
+  verify <n> --pull       Check that a running check serves the code pushed on the branch`
 
 // Called by parseArgs, so a missing database choice fails before anything runs.
 export function checkVerifyArgs({ freshData, keepData, pull }) {
@@ -42,11 +41,6 @@ export function checkVerifyArgs({ freshData, keepData, pull }) {
     throw new Error(
       'verify needs --fresh-data (a new seeded database) or --keep-data (the previous one, with only new migrations applied).',
     )
-}
-
-// Outside the repo but inside its parent folder, so the per-folder git identity still applies.
-export function verifyDir() {
-  return join(ROOT, '..', 'workampo-verify')
 }
 
 export function openCommand(platform, url) {
@@ -101,9 +95,11 @@ export async function verify(io, { args, config }) {
   const health = `${VERIFY_URL}/health`
   const branch = work.readBranches(io).get(number)?.branch
   if (!branch) throw new Error(`#${number} has no branch yet: pnpm work start ${number}`)
-  if (args.pull) return pull({ number, branch, act, io, work })
+  // The `ticket` folder, where the ticket is worked (ADR-0081): never created, switched or reset here.
+  const dir = workspaceFolder('ticket', { config, io })
+  if (args.pull) return pull({ number, branch, dir, io, work })
 
-  const dir = verifyDir()
+  checkFolder({ number, branch, dir, io })
   const apiDir = join(dir, 'apps', 'api')
   const persist = join(apiDir, VERIFY_PERSIST)
   const seeded = join(persist, SEEDED_MARKER)
@@ -121,7 +117,7 @@ export async function verify(io, { args, config }) {
       `Something already listens on ${VITE_URL}: --live needs Vite on port ${VITE_PORT}, stop it first.`,
     )
 
-  checkOut({ ref: fetchBranch(io, { branch, work }), dir, act, io })
+  const commit = checkPushed({ branch, dir, io, work, dryRun: args.dryRun })
 
   const wrangler = join(apiDir, WRANGLER)
   const branchEnv = withoutCredentials(io.env)
@@ -174,7 +170,10 @@ export async function verify(io, { args, config }) {
     act('node', [join('scripts', 'db', 'seed.mjs'), '--persist-to', persist], visible(dir))
     if (!args.dryRun) io.writeFile(seeded, `${new Date().toISOString()}\n`)
   }
-  if (!args.dryRun) io.writeFile(join(persist, TICKET_MARKER), JSON.stringify({ number, branch }))
+  // The install, the build and the seed take a while: an edit meanwhile would run unpushed code.
+  checkUnchanged({ dir, commit, io })
+  if (!args.dryRun)
+    io.writeFile(join(persist, TICKET_MARKER), JSON.stringify({ number, branch, commit }))
 
   const dev = [wrangler, 'dev', '--local', '--ip', '127.0.0.1', '--port', String(VERIFY_PORT)]
   dev.push('--persist-to', persist)
@@ -237,35 +236,65 @@ export async function verify(io, { args, config }) {
   io.log(`\n${list}`)
 }
 
-function fetchBranch(io, { branch, work }) {
-  work.tryRun(io, { command: 'git', args: ['fetch', 'origin', branch] })
-  const isPushed = work.tryRun(io, {
-    command: 'git',
-    args: ['rev-parse', '--verify', '--quiet', `origin/${branch}`],
-  })
-  return isPushed ? `origin/${branch}` : branch
+// The folder as start left it: on the ticket's branch with nothing uncommitted. Read-only.
+function checkFolder({ number, branch, dir, io }) {
+  if (!io.exists(dir))
+    throw new Error(
+      `No ticket folder at ${dir}: pnpm work start ${number} creates it on the branch.`,
+    )
+  const current = io.run('git', ['-C', dir, 'branch', '--show-current']).trim()
+  if (current !== branch)
+    throw new Error(
+      `The ticket folder ${dir} is on ${current || 'a detached HEAD'}, not ${branch}: pnpm work start ${number} puts it there.`,
+    )
+  if (io.run('git', ['-C', dir, 'status', '--porcelain', '--untracked-files=all']).trim())
+    throw new Error(
+      `The ticket folder ${dir} has uncommitted changes: commit and push them, so the check runs the pushed code.`,
+    )
 }
 
-// One shared folder, detached so the branch can stay checked out in the main working tree.
-function checkOut({ ref, dir, act, io }) {
-  if (!io.exists(dir)) {
-    // A folder deleted by hand stays registered, and `worktree add` refuses a registered path.
-    act('git', ['worktree', 'prune'])
-    return act('git', ['worktree', 'add', '--detach', dir, ref])
-  }
-  // The folder is for testing, not editing: local changes are dropped so the app runs the pushed code.
-  act('git', ['-C', dir, 'checkout', '--force', '--detach', ref])
-  // Never -x: it would delete the kept database in .wrangler/ and node_modules.
-  act('git', ['-C', dir, 'clean', '-fd'])
+// Still the checked commit with nothing uncommitted, before the servers start on it.
+function checkUnchanged({ dir, commit, io }) {
+  const head = io.run('git', ['-C', dir, 'rev-parse', 'HEAD']).trim()
+  const dirty = io.run('git', ['-C', dir, 'status', '--porcelain', '--untracked-files=all']).trim()
+  if (head !== commit || dirty)
+    throw new Error(
+      `The ticket folder ${dir} changed while verify ran (${head === commit ? 'uncommitted changes: an edit, or the install rewrote a tracked file' : `now at ${head.slice(0, 7)}`}): commit and push, then run it again.`,
+    )
 }
 
-// Code only: the running servers reload it, the database is not touched.
-async function pull({ number, branch, act, io, work }) {
+// The person checks exactly what was pushed: HEAD must be origin/<branch>. Returns that commit.
+// A failed fetch stops it: a cached origin/<branch> may name a branch that is no longer pushed. A
+// dry run fetches nothing and compares with the last fetched one.
+function checkPushed({ branch, dir, io, work, dryRun }) {
+  const fetch = ['fetch', 'origin', branch]
+  if (dryRun) io.log(`Would run: git ${fetch.join(' ')} (comparing with the last fetched one)`)
+  else if (work.tryRun(io, { command: 'git', args: fetch }) === null)
+    throw new Error(
+      `Could not fetch origin/${branch}: check the network and that the branch is pushed, then run it again.`,
+    )
+  const pushed = work
+    .tryRun(io, {
+      command: 'git',
+      args: ['-C', dir, 'rev-parse', '--verify', '--quiet', `origin/${branch}`],
+    })
+    ?.trim()
+  if (!pushed)
+    throw new Error(`${branch} is not pushed: push it first, so the check runs the pushed code.`)
+  const head = io.run('git', ['-C', dir, 'rev-parse', 'HEAD']).trim()
+  if (head !== pushed)
+    throw new Error(
+      `The ticket folder is at ${head.slice(0, 7)} but origin/${branch} is at ${pushed.slice(0, 7)}: push (or pull) first, so the check runs the pushed code.`,
+    )
+  return head
+}
+
+// Nothing to check out: the servers run the ticket folder itself and reload it; the database is not touched.
+async function pull({ number, branch, dir, io, work }) {
   if (!(await io.isServing(`${VERIFY_URL}/health`)))
     throw new Error(
       `Nothing answers on ${VERIFY_URL}: start the check with pnpm work verify ${number} --fresh-data or --keep-data.`,
     )
-  const dir = verifyDir()
   const running = runningTicket(dir, io)
   if (running?.number !== number || running.branch !== branch) {
     const what = running ? `#${running.number} on ${running.branch}` : 'of an unknown ticket'
@@ -273,17 +302,23 @@ async function pull({ number, branch, act, io, work }) {
       `The running check is ${what}: --pull only updates the same ticket's branch. Run pnpm work verify ${number} --fresh-data or --keep-data.`,
     )
   }
-  const ref = fetchBranch(io, { branch, work })
-  const changed = io
-    .run('git', ['-C', dir, 'diff', '--name-only', 'HEAD', ref])
-    .split('\n')
-    .filter((path) => NEEDS_FULL_RUN.test(path.trim()))
+  checkFolder({ number, branch, dir, io })
+  const head = checkPushed({ branch, dir, io, work })
+  // Since the full run's commit: those changes need an install or a migration.
+  const changed = running.commit
+    ? io
+        .run('git', ['-C', dir, 'diff', '--name-only', running.commit, 'HEAD'])
+        .split('\n')
+        .map((path) => path.trim())
+        .filter((path) => NEEDS_FULL_RUN.test(path))
+    : []
   if (changed.length)
     io.warn(
-      `${changed.join(', ')} changed, and --pull does not install or migrate: run pnpm work verify ${number} again with --keep-data or --fresh-data.`,
+      `${changed.join(', ')} changed since the full run, and --pull does not install or migrate: run pnpm work verify ${number} again with --keep-data or --fresh-data.`,
     )
-  checkOut({ ref, dir, act, io })
-  io.log(`${dir} is on ${ref}: wrangler reloads the API, and Vite the SPA with --live.`)
+  io.log(
+    `${dir} is on ${branch} at ${head.slice(0, 7)}, the pushed commit: wrangler reloads the API, and Vite the SPA with --live.`,
+  )
   io.log('Without --live the SPA is the built one: only the API code was refreshed.')
 }
 

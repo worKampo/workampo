@@ -1,0 +1,71 @@
+// The `ticket` folder (ADR-0081): one linked worktree reused by every ticket. start and resume put it
+// on the ticket's branch; the main folder is never switched (docs/procedures/work.md#the-ticket-folder).
+import { join, resolve } from 'node:path'
+import { mainFolder, workspaceFolder } from '../../workspace/workspace.mjs'
+
+// Refuses before anything changes: git checks out a branch in one worktree only, and switching a
+// folder with uncommitted changes would carry them to another ticket.
+export function ticketFolderState(io, { branch, config }) {
+  const dir = workspaceFolder('ticket', { config, io })
+  const main = mainFolder(io)
+  if (io.run('git', ['-C', main, 'branch', '--show-current']).trim() === branch)
+    throw new Error(
+      `The main folder is on ${branch}: switch the main folder to master first (git switch master there); the ticket is worked in ${dir}.`,
+    )
+  if (!io.exists(dir)) return { dir, current: null }
+  refuseUnlessLinkedWorktree(io, { dir, main })
+  const current = io.run('git', ['-C', dir, 'branch', '--show-current']).trim()
+  if (
+    current !== branch &&
+    io.run('git', ['-C', dir, 'status', '--porcelain', '--untracked-files=all']).trim()
+  )
+    throw new Error(
+      `The ticket folder ${dir} has uncommitted changes on ${current || 'a detached HEAD'}: commit or stash them there first.`,
+    )
+  return { dir, current }
+}
+
+const samePath = (a, b) => {
+  const [x, y] = [resolve(a), resolve(b)]
+  return process.platform === 'win32' ? x.toLowerCase() === y.toLowerCase() : x === y
+}
+
+// A link to the main folder, or a folder of another repo, passes every path check: git says which
+// worktree the folder really is. Only a linked worktree of this repo is switched.
+function refuseUnlessLinkedWorktree(io, { dir, main }) {
+  const refuse = () =>
+    new Error(
+      `The ticket folder ${dir} is not a linked worktree of this repo (it is the main folder, a link to it, another repo or no repo): fix workspace.ticket (docs/procedures/work.md#the-ticket-folder).`,
+    )
+  let answer
+  try {
+    answer = io.run('git', [
+      '-C',
+      dir,
+      'rev-parse',
+      '--path-format=absolute',
+      '--git-common-dir',
+      '--git-dir',
+    ])
+  } catch {
+    // A plain folder: git finds no repo there.
+    throw refuse()
+  }
+  const [common, gitDir] = answer.trim().split(/\r?\n/)
+  const mainCommon = join(main, '.git')
+  if (!common || !gitDir || !samePath(common, mainCommon) || samePath(gitDir, mainCommon))
+    throw refuse()
+}
+
+// Another branch can need another node_modules, and pnpm 10 asks before purging it: with no TTY it
+// aborts. The install also runs when the folder is already on the branch: a failed one is redone.
+export function putOnBranch({ dir, current }, { branch, act }) {
+  const switches = current !== branch
+  if (current === null) {
+    // A folder deleted by hand stays registered, and `worktree add` refuses a registered path.
+    act('git', ['worktree', 'prune'])
+    act('git', ['worktree', 'add', dir, branch])
+  } else if (switches) act('git', ['-C', dir, 'switch', branch])
+  act('pnpm', ['install', '--config.confirm-modules-purge=false'], { cwd: dir, isVisible: true })
+  return switches
+}

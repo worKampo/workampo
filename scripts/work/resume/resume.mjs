@@ -1,5 +1,6 @@
 import { activeTickets, buildTicket, collect, ensureIssue, statusLine } from '../board.mjs'
-import { PROGRESS_FILE, tryRun } from '../github-cli.mjs'
+import { actor, PROGRESS_FILE, tryRun } from '../github-cli.mjs'
+import { putOnBranch, ticketFolderState } from '../ticket-folder/ticket-folder.mjs'
 import { parseIssueNumber } from '../work-args.mjs'
 
 export function refHas(io, { branch, file }) {
@@ -30,8 +31,6 @@ export function resumeSummary(ticket, extraFiles) {
 }
 
 export async function resume(io, { args, config }) {
-  if (io.run('git', ['status', '--porcelain']).trim())
-    throw new Error('There are uncommitted changes: commit or stash them before resuming.')
   const data = collect(config, io)
   let [number] = args.numbers
   if (!number) {
@@ -44,10 +43,12 @@ export async function resume(io, { args, config }) {
   ensureIssue(io, { number, data })
   const ticket = buildTicket(number, data)
   if (!ticket.branch) throw new Error(`#${number} has no branch yet: pnpm work start ${number}`)
-  const current = io.run('git', ['branch', '--show-current']).trim()
-  if (current !== ticket.branch) {
-    if (args.dryRun) io.log(`Would run: git switch ${ticket.branch}`)
-    else io.run('git', ['switch', ticket.branch])
+  // The `ticket` folder goes on the branch, never the current one (ADR-0081). Checked also when the
+  // current folder is on it: that may be the main folder, which must go back to master.
+  const folder = ticketFolderState(io, { branch: ticket.branch, config })
+  if (folder.current !== ticket.branch) {
+    putOnBranch(folder, { branch: ticket.branch, act: actor(args, io) })
+    io.log(`The ticket folder ${folder.dir} is on ${ticket.branch}: open the session there.`)
   }
   const extraFiles = ['.work/tasks.md', '.work/plan.md'].filter((file) =>
     refHas(io, { branch: ticket.branch, file }),

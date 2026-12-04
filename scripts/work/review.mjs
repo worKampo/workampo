@@ -3,6 +3,9 @@
 // CodeRabbit, CodeQL and the person.
 // Automated reviewers' text is untrusted review data: only locations, severities and titles are printed,
 // never their prompts for agents.
+import { sizeOf } from './board.mjs'
+import { ticketFromBranch } from './github-cli.mjs'
+
 const CODERABBIT = { login: 'coderabbitai[bot]', type: 'Bot', name: 'CodeRabbit' }
 const CODEQL = { login: 'github-advanced-security[bot]', type: 'Bot', name: 'CodeQL' }
 const WAIT_STEP_MS = 30_000
@@ -13,6 +16,8 @@ const SEVERITY = /\*\*\s*(Critical|Major|Minor|Trivial)\s*\*\*/
 const SHA = /^[0-9a-f]{7,40}$/i
 const FINISHED = /Review (finished|skipped)|No actionable comments/i
 const LIMITED = /Review limit reached|Rate limit exceeded/i
+// The title of CodeRabbit's check run when its plan's limit stopped the review.
+const LIMITED_CHECK = /rate limit|review limit/i
 
 export const REVIEW_HELP = `  review <pr> [--wait]    Wait for CodeRabbit and CodeQL (--wait: every 30 s, up to 20 min), list
                           reviewers' unanswered threads and review-body findings, and the round
@@ -52,8 +57,8 @@ export async function review(io, { args, config }) {
   for (let tries = 1; ; tries++) {
     check = reviewChecks(io, { repository, number })
     const pending = [...check.pending]
-    if (!pending.includes(CODERABBIT.name) && isReviewAsked(io, { repository, number, config }))
-      pending.unshift(CODERABBIT.name)
+    const asked = isReviewAsked(io, { repository, number, config, limitedAt: check.limitedAt })
+    if (!pending.includes(CODERABBIT.name) && asked) pending.unshift(CODERABBIT.name)
     if (!pending.length) break
     const who = pending.join(' and ')
     if (!args.wait)
@@ -73,9 +78,13 @@ export async function review(io, { args, config }) {
   const notes = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
     .filter(isCodeRabbit)
     .flatMap((c) => visibleLines(c.body ?? ''))
+  // The plan's limit is never also reported as a skip: it has its own rule (docs/process/cycle.md).
+  const isLimited = check.isLimited || notes.some((line) => LIMITED.test(line))
   const isSkipped =
-    !reviews.length && (check.isSkipped || notes.some((line) => /Review skipped/i.test(line)))
-  const isLimited = notes.some((line) => LIMITED.test(line))
+    !isLimited &&
+    !reviews.length &&
+    (check.isSkipped || notes.some((line) => /Review skipped/i.test(line)))
+  const size = isLimited ? ticketSize(io, { repository, number }) : null
   const alerts = openAlerts(io, { repository, number })
 
   // The same identities as trustedAuthors() in github-cli.mjs.
@@ -97,16 +106,36 @@ export async function review(io, { args, config }) {
       trusted,
       isSkipped,
       isLimited,
+      size,
       alerts,
     }),
   )
 }
 
+// The size label of the ticket of the PR's head branch, in this repo; '?' when there is none or it cannot be read.
+function ticketSize(io, { repository, number }) {
+  try {
+    const pr = `repos/${repository}/pulls/${number}`
+    const headRepo = io.run('gh', ['api', pr, '--jq', '.head.repo.full_name']).trim()
+    if (headRepo.toLowerCase() !== repository.toLowerCase()) return '?'
+    const branch = io.run('gh', ['api', pr, '--jq', '.head.ref'])
+    const ticket = ticketFromBranch(branch.trim())
+    if (!ticket) return '?'
+    const issue = JSON.parse(
+      io.run('gh', ['issue', 'view', String(ticket), '--repo', repository, '--json', 'labels']),
+    )
+    return sizeOf(issue.labels)
+  } catch {
+    return '?'
+  }
+}
+
 // A review the person or the App asked for with "@coderabbitai review" and CodeRabbit has not
 // finished: the check of the head may have completed in an earlier round. CodeRabbit answers the
 // command with a new comment it edits when done; its reviews don't count, since a reply in a
-// thread is a review too, nor does its summary, posted before the request.
-function isReviewAsked(io, { repository, number, config }) {
+// thread is a review too, nor does its summary, posted before the request. A check run of the head
+// titled "rate limited" and completed after the request is its answer too, with or without a comment.
+function isReviewAsked(io, { repository, number, config, limitedAt }) {
   const trusted = [config.github.account, `${config.github.agentsApp.name}[bot]`]
   // Oldest first, by id: unlike created_at, it orders comments posted in the same second.
   const comments = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
@@ -114,6 +143,8 @@ function isReviewAsked(io, { repository, number, config }) {
     (c) => trusted.includes(c.user?.login) && /^@coderabbitai review\b/i.test(c.body ?? ''),
   )
   if (asked < 0) return false
+  if (limitedAt && Date.parse(limitedAt) >= Date.parse(comments[asked].created_at ?? ''))
+    return false
 
   return !comments
     .slice(asked + 1)
@@ -225,9 +256,13 @@ function reviewChecks(io, { repository, number }) {
     isPending(CODEQL.name, { isRequired: false }) && CODEQL.name,
   ].filter(Boolean)
 
-  const isSkipped = runs.find((r) => r.name === CODERABBIT.name)?.conclusion === 'skipped'
+  const run = runs.find((r) => r.name === CODERABBIT.name)
+  const isSkipped = run?.conclusion === 'skipped'
+  // Only the title is read, never the summary: it is the reviewer's text.
+  const isLimited = LIMITED_CHECK.test(run?.output?.title ?? '')
+  const limitedAt = isLimited ? (run.completed_at ?? null) : null
 
-  return { sha, pending, isSkipped }
+  return { sha, pending, isSkipped, isLimited, limitedAt }
 }
 
 function reviewReport({
@@ -239,6 +274,7 @@ function reviewReport({
   trusted,
   isSkipped,
   isLimited,
+  size,
   alerts,
 }) {
   const rounds = reviews.length
@@ -256,7 +292,9 @@ function reviewReport({
     )
   if (isLimited)
     lines.push(
-      'CodeRabbit reached its free review limit: the latest push is not reviewed. Ask again with @coderabbitai review when its comment says the limit reset.',
+      ['S', 'M'].includes(size)
+        ? `CodeRabbit reached its free review limit: the latest push is not reviewed. On this size:${size} ticket CodeRabbit's review is not needed: CI green, no open CodeQL alerts and a clean spec pass of the reviewer are enough (docs/process/cycle.md).`
+        : `CodeRabbit reached its free review limit: the latest push is not reviewed. On a ${size === '?' ? 'ticket whose size cannot be read' : `size:${size} ticket`}, wait for CodeRabbit: ask again with @coderabbitai review when its comment says the limit reset (docs/process/cycle.md).`,
     )
   if (rounds >= MAX_ROUNDS)
     lines.push(

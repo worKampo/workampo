@@ -1,0 +1,42 @@
+---
+status: accepted
+date: 2026-12-04
+related: [20, 21, 41, 43, 45, 80]
+---
+
+# ADR-0081: Coordinator session, one clean context per ticket, the ticket folder and logical folder names
+
+## Context
+
+Debated with the person on 2026-12-04, after the review of the agent harness (ticket 260); ticket 262.
+
+- The session that talks with the person, researches and refines (the coordinator) and the session of a ticket shared the repo folder: the coordinator read the ticket's branch instead of `master`, and a `git checkout` of its own could switch the branch under a ticket in progress.
+- A session that does not start inside the repo loads none of its agents, skills, hooks or settings ([ADR-0080](0080-agent-harness.md), seen in ticket 260).
+- Scripts and documents named folders outside the repo by their path: the local check folder of `pnpm work verify`, the design prototype ([ADR-0031](0031-ui-ux-designer.md)), the previous project's code, and absolute local paths in a public repo ([ADR-0043](0043-public-repo.md)).
+- No script brought the main folder's `master` up to date: it stayed on the branch of the last ticket.
+- Some process rules lived only in the coordinator's memory, outside the repo, so another agent or another machine would not follow them.
+
+## Decision
+
+Approved by the person on 2026-12-04 in PR #267 (ticket 262). Completes [ADR-0021](0021-orchestrator-and-subagents.md) (who talks to the person) and [ADR-0080](0080-agent-harness.md) (the harness lives in the repo).
+
+1. **Two roles talk with the person**:
+   - The **coordinator**: conversation, research, debate, refinement, creating tickets, and the review before the PR of the tickets that touch process, ADRs, `AGENTS.md` or `docs/`, or that come out of one of its debates. It never implements.
+   - The **ticket orchestrator**: the cycle of one ticket ([ADR-0020](0020-ticket-lifecycle.md)), as in ADR-0021.
+2. **One clean context per ticket**: the ticket orchestrator starts with `pnpm work start <n>` and resumes from `.work/PROGRESS.md` or the "Progress" comment and the issue. One ticket at a time per folder.
+3. **Folders**:
+   - The coordinator works in the repo's main folder, always on `master`, reading only. `pnpm work close` (after the merge) and `pnpm work sync` (on request) fast-forward its `master` to `origin/master`, only when it is clean and on `master`; they never merge, reset or discard.
+   - One fixed **ticket folder** (logical name `ticket`), a linked worktree reused by every ticket: `pnpm work start` puts it on the ticket's branch (creating it if missing), the ticket orchestrator works there and `pnpm work verify` runs there without changing its branch. It replaces the separate verify folder, so the disk use stays the same.
+   - One folder per ticket, to work tickets in parallel, later, when there is disk for it.
+4. **Logical folder names**: `project.yaml` has a `workspace` section with the logical names (`ticket`, `prototype`, `reference`) and their default path, relative to the main folder ([ADR-0045](0045-project-profile.md)). A git-ignored `workspace.local.yaml` in the main folder overrides them on one machine. Scripts and documents use the logical name, never a path or a local folder name; `pnpm check` fails on absolute machine paths and local folder names in any tracked file.
+5. **Tool-specific rules go in the tool's adapter**: what exists only in one tool (in Claude Code, opening the ticket as a child session of the coordinator; the desktop app's PR watching) goes in its adapter (`CLAUDE.md` or a skill), never in `docs/process/`.
+6. **Process rules live in the repo**: a rule of how work is done goes into `docs/` or `AGENTS.md`; a session's memory keeps only conversation preferences.
+
+## Consequences
+
+- The coordinator always sees `master`, and no command of its own can switch a ticket's branch.
+- Moving or renaming a folder is one line in the local file, not a change to scripts or documents.
+- `pnpm work verify` no longer resets a folder of its own: it refuses when the `ticket` folder has uncommitted changes or its commit is not the pushed one, so the person checks exactly what was pushed. The database there survives between tickets, so `--keep-data` works across them.
+- The ticket folder is a worktree of the same repository: the per-folder git identity of its parent folder must also cover it ([bootstrap](../process/bootstrap.md)). The default path keeps it next to the main folder.
+- One-time step on each machine with the former verify folder: move it to the `ticket` folder's path with `git worktree move` and reinstall ([work](../procedures/work.md#the-ticket-folder)).
+- Working two tickets at once needs the per-ticket folders of point 3; until then, one ticket at a time.

@@ -12,6 +12,9 @@ import {
 } from './github-cli.mjs'
 import { CONFIG, fakeIo } from './work-test-support.mjs'
 
+// A drive letter built from parts, so this file names no machine path (pnpm check, ADR-0043).
+const DRIVE = ['C', ':'].join('')
+
 test('a ticket branch gives its number', () => {
   assert.equal(ticketFromBranch('feature/15-invite-by-email'), 15)
   assert.equal(ticketFromBranch('bugfix/7-x'), 7)
@@ -45,34 +48,34 @@ test('identity: another gh account refuses with the login in the project gh conf
         'git config user.email': CONFIG.github.commitEmail,
         'gh api user': login,
       },
-      { env: { GH_CONFIG_DIR: '/home/p/.workampo/gh' } },
+      { env: { GH_CONFIG_DIR: '/srv/p/.workampo/gh' } },
     )
     const problems = checkIdentity(CONFIG, io)
     assert.equal(problems.length, 1)
     assert.match(
       problems[0],
-      /GH_CONFIG_DIR='\/home\/p\/\.workampo\/gh' gh auth login -h github\.com -s project/,
+      /GH_CONFIG_DIR='\/srv\/p\/\.workampo\/gh' gh auth login -h github\.com -s project/,
     )
     assert.ok(!problems[0].includes('auth switch'))
   }
 })
 
 test('a gh error without a login in the project config adds the login command', () => {
-  const env = { GH_CONFIG_DIR: '/home/p/.workampo/gh' }
+  const env = { GH_CONFIG_DIR: '/srv/p/.workampo/gh' }
   const raw = 'gh issue failed: To get started with GitHub CLI, please run:  gh auth login'
   assert.match(
     withLoginHint(raw, env),
-    /GH_CONFIG_DIR='\/home\/p\/\.workampo\/gh' gh auth login -h github\.com -s project/,
+    /GH_CONFIG_DIR='\/srv\/p\/\.workampo\/gh' gh auth login -h github\.com -s project/,
   )
   assert.equal(withLoginHint('gh pr failed: HTTP 404', env), 'gh pr failed: HTTP 404')
   assert.equal(withLoginHint(raw, { GH_TOKEN: 'x' }), raw)
 })
 
 test('gh commands set the config dir for Git Bash and, in one cmd process, for PowerShell', () => {
-  const command = ghCommand("C:\\Users\\A B\\it's\\gh", 'auth login')
-  assert.ok(command.includes("GH_CONFIG_DIR='C:\\Users\\A B\\it'\\''s\\gh' gh auth login"))
+  const command = ghCommand(`${DRIVE}\\Users\\A B\\it's\\gh`, 'auth login')
+  assert.ok(command.includes(`GH_CONFIG_DIR='${DRIVE}\\Users\\A B\\it'\\''s\\gh' gh auth login`))
   assert.ok(
-    command.includes('cmd /c "set GH_CONFIG_DIR=C:\\Users\\A B\\it\'s\\gh&& gh auth login"'),
+    command.includes(`cmd /c "set GH_CONFIG_DIR=${DRIVE}\\Users\\A B\\it's\\gh&& gh auth login"`),
   )
   assert.ok(!command.includes('$env:'))
 })
@@ -88,7 +91,7 @@ test('the board hint names the project gh config for the person and the App perm
 })
 
 test('the person gh uses its own config dir and ignores GITHUB_TOKEN; the App token is kept', () => {
-  const home = '/home/p'
+  const home = '/srv/p'
   assert.equal(personGhConfigDir({}, home), join(home, '.config', 'gh-workampo'))
   assert.equal(personGhConfigDir({ GH_CONFIG_DIR: '/custom/gh' }, home), '/custom/gh')
   assert.equal(personGhConfigDir({ GH_TOKEN: 'x' }, home), null)

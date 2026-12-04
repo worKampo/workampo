@@ -2,7 +2,7 @@
 
 > Status: reference · 2026-11-13 · expires when every row has been rewritten by the ticket that needs it. From the section "Reutilizable del proyecto anterior" of the former decisions log. Reference only: it is rewritten inside the cycle of [ADR-0020](../adr/0020-ticket-lifecycle.md), never copied as is.
 
-Previous project: `C:\Dev\SaaS\reference\wecampo\`. Paths are relative to `wecampo-monorepo-master/`.
+Previous project: the `reference` folder ([logical name](../procedures/work.md#the-ticket-folder) in `project.yaml`). Paths are relative to its monorepo's root folder.
 
 | What | Where | When and how |
 |---|---|---|

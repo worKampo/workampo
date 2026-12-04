@@ -54,7 +54,7 @@ The repo is **public**, in the free `worKampo` organization.
 ## Consequences
 
 - **License: none.** Without a `LICENSE` file, the code is visible but all rights are reserved (it is not open source). Opening it (FSL, MIT…) would be a separate decision.
-- Repo **`worKampo/workampo`** (decided 2026-11-13). Locally it lives at `C:\Dev\SaaS\workampo\`, inside the umbrella folder `C:\Dev\SaaS\` (no git), next to `prototype\` (canvas viewer, outside the repo). `docs/` moves into the repo in ticket 1.
+- Repo **`worKampo/workampo`** (decided 2026-11-13). Locally it lives in a folder next to the design prototype (canvas viewer, outside the repo, logical name `prototype`). `docs/` moves into the repo in ticket 1.
 - GitHub **secret scanning and push protection** enabled, plus gitleaks in pre-commit ([ADR-0032](0032-security-reviewer.md)).
 - **Issues and PRs are public too**: never personal data of customers or users (GDPR, [ADR-0027](0027-legal-and-data-protection.md)). Bugs link to Sentry instead of copying data.
 - **Vulnerabilities**: reported through GitHub *private vulnerability reporting*, never in a public issue (`security.txt` will say so, [ADR-0032](0032-security-reviewer.md)).
@@ -63,3 +63,4 @@ The repo is **public**, in the free `worKampo` organization.
 ## Updates
 
 - 2026-11-24 (the person, ticket 148): the allowed emails are the one list in [review](../process/review.md#no-entra): the project's own *noreply* (no other GitHub account's) and the test domains `*.test`, `*.example`, `example.com` and `example.org`. The "No entra" list lives in `AGENTS.md` and `docs/process/review.md`.
+- 2026-12-04 (the person, ticket 262): the local paths of the Consequences are replaced by logical folder names; no versioned file names an absolute machine path or a local folder name, and `pnpm check` fails on one ([ADR-0081](0081-coordinator-and-ticket-folder.md)).

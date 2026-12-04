@@ -9,11 +9,12 @@ Issue numbers are written `15` or `#15`; docs use the form without `#`. Commands
 | `pnpm work` | Help; on a ticket branch, also the "Next" line of its progress |
 | `pnpm work status [n…] [--json]` | What is in progress; with numbers, the detail of those tickets |
 | `pnpm work inbox [--json]` | Only what waits for the person: PRs to review, deployments to approve, tickets waiting on them |
-| `pnpm work resume [n]` | Switch to the ticket's branch and print the reading order of [progress](progress.md); refuses with uncommitted changes |
-| `pnpm work start <n> [--refined-ok]` | Refuses without a `size:` label, or when the refinement is old ([start](#start)). Creates the branch from an up-to-date `master` (`feature/<n>-<slug>`, or `bugfix/` for `type:bug`), never with `gh issue develop` ([ADR-0067](../adr/0067-ticket-branches-not-linked.md)), commits `.work/PROGRESS.md`, pushes, moves the card to Build (S) or Define (M, L) |
+| `pnpm work resume [n]` | Put the `ticket` folder on the ticket's branch ([the ticket folder](#the-ticket-folder)) and print the reading order of [progress](progress.md); refuses with uncommitted changes in that folder |
+| `pnpm work start <n> [--refined-ok]` | Refuses without a `size:` label, or when the refinement is old ([start](#start)). Creates the branch from an up-to-date `master` (`feature/<n>-<slug>`, or `bugfix/` for `type:bug`), never with `gh issue develop` ([ADR-0067](../adr/0067-ticket-branches-not-linked.md)), puts the `ticket` folder on it ([the ticket folder](#the-ticket-folder)), commits `.work/PROGRESS.md` there, pushes, moves the card to Build (S) or Define (M, L). The main folder stays as it is |
 | `pnpm work pr [--title "<t>"] [--body-file <f>]` | On a ticket branch: runs `pnpm check`, turns `@wip(#n)` into `@issue(#n)`, removes `.work/` in one commit, pushes, opens the PR (`PRD #`, `Ticket #`, `type:` `area:` `size:` labels), posts the "Plan" and "Progress" comments, moves the card to Review. With the agents' token (`GH_TOKEN`) it does not open it: it writes the body to `workampo-pr-<n>.md` in the system's temp folder and prints the `gh pr create` command, with the same title and labels, that the person runs in the project folder with their account, since CodeRabbit skips PRs opened by a bot, and then the person comments `@coderabbitai review` (a repo with fewer than 10 stars gets no automatic review). A run without `--body-file` keeps a body written before. Run again once it is open, it posts the comments and moves the card |
-| `pnpm work close <n> [--learning "<text>"]` | Closes the issue as completed with a comment (and the proposed learning), moves the card to Done. An unknown option fails; a learning that starts with `--` goes as `--learning=<text>` |
-| `pnpm work verify <n> --fresh-data\|--keep-data [--live]` | Local check of moment 2 in the shared folder `../workampo-verify` ([verify](#verify)); `--pull` updates a running check to the pushed code |
+| `pnpm work close <n> [--learning "<text>"]` | Closes the issue as completed with a comment (and the proposed learning), moves the card to Done, then brings the main folder's `master` up to date ([close and sync](#close-and-sync)). An unknown option fails; a learning that starts with `--` goes as `--learning=<text>` |
+| `pnpm work sync` | Fast-forwards the main folder's `master` to `origin/master` ([close and sync](#close-and-sync)) |
+| `pnpm work verify <n> --fresh-data\|--keep-data [--live]` | Local check of moment 2 in the `ticket` folder, on the pushed commit ([verify](#verify)); `--pull` updates a running check |
 | `pnpm work review <pr> [--wait]` | Step 8 ([review](#review)): says whether CodeRabbit or CodeQL is still reviewing (`--wait` re-checks every 30 s, up to 20 min), then lists its unanswered threads and the findings of its latest review body, and the round |
 | `pnpm work review <pr> --reply <id> --commit <sha> --text "<t>"` | Answers the thread "Fixed in <sha>: <t>"; refuses if the commit is not on the PR on GitHub. `--not-applicable "<reason>"` instead answers "Not applicable: <reason>" |
 
@@ -42,15 +43,43 @@ Before creating the branch, `pnpm work start <n>` checks that the ticket's refin
 
 It says which of the three applies and what to review: that the [Definition of Ready](../process/definition-of-ready.md) still holds, that the files and docs of the "Context" still say the same, and that the size still fits. After that review, `pnpm work start <n> --refined-ok` goes on and updates the comment's date. If something changed, the ticket is updated and the person confirms before starting. Code: [`scripts/work/refinement-age.mjs`](../../scripts/work/refinement-age.mjs).
 
+## The ticket folder
+
+Folders outside the repo have a logical name ([ADR-0081](../adr/0081-coordinator-and-ticket-folder.md)). Scripts and docs use the name, never a path or a folder name. Code: [`scripts/workspace/workspace.mjs`](../../scripts/workspace/workspace.mjs).
+
+| Name | What |
+|---|---|
+| `ticket` | The one folder where tickets are worked and checked: a linked worktree of the repo, reused by every ticket |
+| `prototype` | The design prototype viewer ([ADR-0031](../adr/0031-ui-ux-designer.md)), served by `pnpm prototype` |
+| `reference` | The previous project's code, read-only ([reuse note](../notes/reuse-from-previous-project.md)) |
+
+- **Defaults** in the `workspace` section of [`project.yaml`](../../project.yaml), each a path relative to the repo's main folder (the folder of the main worktree, also when a command runs in the `ticket` folder). `pnpm check` validates them.
+- **Another path on one machine**: `workspace.local.yaml` in the main folder, git-ignored, with only the names that change. A relative path, from the main folder, to a folder outside it; an unknown name, an absolute path, a path into the main folder or a segment ending in a dot or a space is an error that names the file:
+
+  ```yaml
+  workspace:
+    ticket: ../another-folder
+  ```
+
+- Keep the `ticket` folder inside the folder covered by the per-folder git identity ([bootstrap](../process/bootstrap.md)): the default path, next to the main folder, is.
+- `pnpm work start` and `resume` put it on the ticket's branch: if it is missing they create it with `git worktree add`; if it is on another branch with uncommitted changes they refuse, else they `git switch`. Then `pnpm install`, since another branch can need another `node_modules`; `start` runs it also when the folder is already on the branch, so a failed install is redone. They refuse while the main folder is on that branch (git checks out a branch in one worktree only), and when the folder is not a linked worktree of this repo (the main folder through a link, or another repo).
+- `pnpm check` fails when a tracked file names an absolute machine path or a local folder name: a drive-letter path, a path inside a home folder (under `Users` or `home`), a `workspace` path, or a folder name that differs from its logical name ([`scripts/docs/check-docs.mjs`](../../scripts/docs/check-docs.mjs)). The paths come from `project.yaml` and, on the person's machine, from the local file too, so the pre-commit also catches those; CI has only the defaults. `project.yaml` may name its own folders, never a machine path.
+
+**Once per machine, after the merge of ticket 262** and before the next `pnpm work start`: the former verify folder becomes the `ticket` folder, so the disk use stays the same. From the main folder:
+
+1. `git worktree list`, to see the former verify folder's path.
+2. `git worktree move <former verify folder> <ticket folder>`, with the `ticket` folder's path from `project.yaml` (or the local file).
+3. `pnpm install --force` in the new folder: pnpm's links still point at the old path ([learnings](../learnings.md#general)).
+
 ## Verify
 
 `pnpm work verify <n> --fresh-data | --keep-data [--live]` prepares the person's local check of a ticket. Code: [`scripts/work/verify.mjs`](../../scripts/work/verify.mjs).
 
 1. Refuses if the ticket has no branch, if something already listens on `http://127.0.0.1:8787` (one check at a time), or if neither `--fresh-data` nor `--keep-data` is given: it stops before touching anything and says to choose one.
-2. Uses one shared folder, `../workampo-verify`, next to the repo folder. If it is missing, it is created as a detached worktree of the branch (from `origin` if it was pushed). If it exists, it fetches and puts it on the branch's pushed code with `git checkout --force` and `git clean -fd`, never `-x`, so `node_modules` and the kept database survive. The folder is for testing, not for editing: any change there is lost on the next run. The branch stays checked out in the main folder.
+2. Runs in the [`ticket` folder](#the-ticket-folder), where the ticket is worked, and never creates it nor changes its branch. Before touching anything it refuses when the folder is missing (`pnpm work start <n>` creates it), is on another branch, has uncommitted changes, or its commit is not the one pushed on the branch (`git fetch`, then `HEAD` against `origin/<branch>`; a failed fetch also refuses, and `--dry-run` fetches nothing): the person checks exactly what was pushed. Before writing the `.ticket` mark and starting the servers it checks again that the folder is still at that commit with nothing uncommitted.
 3. `pnpm install` there, builds the SPA (`apps/web/dist`, which the Worker serves), then the database in `apps/api/.wrangler/verify`:
    - **`--fresh-data`** deletes it, applies the migrations and runs the seed.
-   - **`--keep-data`** keeps the previous one, so a fix can be checked on the data already created, and applies only the migrations not yet applied. It keeps a database only if its seed finished (a `.seeded` mark written after the seed); otherwise, or with no previous database, it refuses before touching anything and says to run with `--fresh-data`: the database choice is always explicit. It also refuses, without starting a new database on its own, when the kept database has migrations the branch does not have, or when a new migration does not apply to the kept data; it then says to run with `--fresh-data`.
+   - **`--keep-data`** keeps the previous one, also from another ticket (the folder and its git-ignored database stay between tickets), so a fix can be checked on the data already created, and applies only the migrations not yet applied. It keeps a database only if its seed finished (a `.seeded` mark written after the seed); otherwise, or with no previous database, it refuses before touching anything and says to run with `--fresh-data`: the database choice is always explicit. It also refuses, without starting a new database on its own, when the kept database has migrations the branch does not have, or when a new migration does not apply to the kept data; it then says to run with `--fresh-data`.
 
    These steps and the app run the branch's own code, so they get no credential environment variables: every `GH_*`, `GITHUB_*`, `BOARD_*`, `CLOUDFLARE_*`, `SENTRY_*` and `UPTIMEROBOT_*` variable, and any name with `TOKEN`, `SECRET`, `PASSWORD`, `PASSWD`, `CREDENTIAL`, `PRIVATE` or `_AUTH`, or ending in `_KEY`, in any case, is blanked. It is a deny list: an allow list would also cut the system variables pnpm and wrangler need on Windows. Only environment variables are cleared: the processes can still read files the user can read, such as local credential stores.
 4. Starts `wrangler dev` in the background on port 8787 (log: `apps/api/.wrangler/verify.log`), waits for `/health` and opens it in the browser.
@@ -58,9 +87,17 @@ It says which of the three applies and what to review: that the [Definition of R
 
 **`--live`** also starts Vite's dev server with HMR, which proxies `/api` to `wrangler dev`, and opens the SPA there (log: `apps/api/.wrangler/verify-web.log`). Vite runs with `--strictPort` on `http://localhost:5173`: if something already listens there, `--live` refuses before touching anything. It does not go through the Worker (no CSP headers) nor measure the bundle, so the last pass before the PR is a normal `verify`, on the built SPA.
 
-**`pnpm work verify <n> --pull`**, with a check running, updates the folder to the code pushed on the same branch: no install, build, migration or restart, and the database is not touched. It refuses when the running check is another ticket or branch: each full run records its ticket and branch in a `.ticket` mark next to `.seeded`, and `--pull` compares them. Vite reloads the SPA (with `--live`) and wrangler restarts the API. It warns when the lockfile or the migrations changed, since those need a full run. Without `--live` the SPA stays the built one, so only the API code changes.
+**`pnpm work verify <n> --pull`**, with a check running, checks that the running servers serve the code pushed on the same branch: the servers run the `ticket` folder itself, so nothing is checked out, installed, built, migrated or restarted, and the database is not touched. It refuses when the running check is another ticket or branch (each full run records its ticket, branch and commit in a `.ticket` mark next to `.seeded`), and with the same refusals as step 2 (uncommitted or unpushed code). Vite reloads the SPA (with `--live`) and wrangler restarts the API. It warns when the lockfile or the migrations changed since the full run's commit, since those need a full run. Without `--live` the SPA stays the built one, so only the API code changes.
 
 It prints the command that stops the servers: `taskkill /PID <pid> /T /F` on Windows, `kill <pid>` elsewhere. The folder stays for the next ticket.
+
+## Close and sync
+
+`pnpm work close <n>`, after the merge, and `pnpm work sync`, on request (the coordinator runs it before researching or reviewing), bring the main folder's `master` up to date. Code: [`scripts/work/sync/sync.mjs`](../../scripts/work/sync/sync.mjs).
+
+- Only when the main folder is on `master` with no uncommitted changes, and only a fast-forward to `origin/master` (`--no-overwrite-ignore`: an ignored local file where master adds one stops it; fetched first: with `GH_TOKEN` over HTTPS with the token header, else from `origin`).
+- Otherwise it changes nothing and says why: another branch, uncommitted changes, or a local `master` with commits `origin/master` does not have. It never merges, resets, stashes or discards.
+- `close` does it also when the issue was already closed; `--dry-run` prints the commands.
 
 ## Review
 
@@ -68,7 +105,7 @@ It prints the command that stops the servers: `taskkill /PID <pid> /T /F` on Win
 
 - **Waiting**: it reads the check runs named `CodeRabbit` and `CodeQL` on the PR's head commit (or commit statuses of those names). Not completed counts as still reviewing; a missing `CodeRabbit` too, a missing `CodeQL` not (not every change runs it): without `--wait` it says so and exits 0; with `--wait` it re-checks every 30 s and fails after 20 minutes.
 - **Listing**: only the reviewers' own comments count: CodeRabbit (`coderabbitai[bot]`), CodeQL (`github-advanced-security[bot]`) and the person's account; anyone else may comment on a public repo. A thread is listed until the agents' App replies, and again when the person replies after it, as `<id> <path>:<line> · <reviewer> · <severity> · <title>`. A new reviewer is one more entry in the reviewers list of `scripts/work/review.mjs`. From the latest CodeRabbit review body it lists each item of its sections ("Nitpick comments", "Outside diff range comments", "Minor comments"…) and the names of the failed pre-merge checks. The reviewers' prompts for agents, code blocks and HTML are never printed.
-- **Round**: the number of CodeRabbit reviews on the PR; from the third it warns that what is left goes to an issue with a milestone. With no review and a CodeRabbit comment saying "Review skipped" (a PR opened by a bot), it says so: round 0 is then not a review. When CodeRabbit's comment says "Review limit reached" (the free plan's quota for public repos), it says the latest push is not reviewed: ask again with `@coderabbitai review` once the limit resets.
+- **Round**: the number of CodeRabbit reviews on the PR; from the third it warns that what is left goes to an issue with a milestone. With no review and a CodeRabbit comment saying "Review skipped" (a PR opened by a bot), it says so: round 0 is then not a review. When CodeRabbit did not review because of its plan's limit (its check run titled "Review rate limited", or its comment saying "Review limit reached" or "Rate limit exceeded"), it says so instead of "skipped", and what follows from the ticket's size ([cycle](../process/cycle.md#pr-review)): in S or M, CodeRabbit's review is not needed (CI green, no open CodeQL alerts and a clean `spec` pass are enough); in L, or when the size cannot be read from the head branch's ticket, wait for CodeRabbit and ask again with `@coderabbitai review` once the limit resets.
 - **CodeQL alerts**: every open alert of the PR's merge ref, also those CodeQL does not post as a thread on a diff line, as `<number> <path>:<line> · <severity> · <rule>`. It needs the App permission "Code scanning alerts: read"; without it the report says the alerts were not read.
 - **Replying**: `--reply` with `--commit` posts only if the sha (7 to 40 hex) starts one of the PR's commits on GitHub, so a reply never cites a commit that failed or was not pushed. A reply needs the agents' App token in `GH_TOKEN`, so it never goes out as the person; without it nothing is posted. It never resolves the thread. `--dry-run` prints the reply instead.
 

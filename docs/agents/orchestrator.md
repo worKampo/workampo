@@ -1,6 +1,15 @@
 # Orchestrator
 
-The main session, not a subagent. Why: [ADR-0021](../adr/0021-orchestrator-and-subagents.md), [ADR-0020](../adr/0020-ticket-lifecycle.md). Level: `max` ([routing](routing.md)).
+The main session of a ticket, not a subagent. Why: [ADR-0021](../adr/0021-orchestrator-and-subagents.md), [ADR-0020](../adr/0020-ticket-lifecycle.md), [ADR-0081](../adr/0081-coordinator-and-ticket-folder.md). Level: `max` ([routing](routing.md)).
+
+## Coordinator and ticket orchestrator
+
+Two sessions talk with the person, each with its own folder ([sessions and folders](../process/cycle.md#sessions-and-folders)):
+
+- **The coordinator** converses, researches, debates, refines ([refinement](../procedures/refinement.md)) and creates tickets. It works in the repo's main folder, always on `master`, reading only, and runs `pnpm work sync` before researching or reviewing. It never implements, never switches a branch and never works a ticket's cycle. Before the PR of a ticket that touches process, ADRs, `AGENTS.md` or `docs/`, or that came out of one of its debates, it reviews the diff (`git diff master...<branch>`) and returns findings; it passes the adjustments the person approves to the ticket's session. Every context gap it finds goes into the repo (an ADR, [cycle](../process/cycle.md), [learnings](../learnings.md)) so the next ticket's session reads it on its own: it never writes it itself; it passes it to the open ticket's session, which commits it in that ticket, or, with no ticket open, makes it a ticket. After a merge it names the next ticket of the board in one line (number, title, `size:` label or "no size", refined or not) and does not start it until the person says so.
+- **The ticket orchestrator** (the rest of this file) runs the cycle of one ticket in one clean context, in the `ticket` folder: it starts with `pnpm work start <n>` and resumes from `.work/PROGRESS.md` or the "Progress" comment and the issue. In the tickets above, it stops once `pnpm work pr` has prepared the PR, before the person opens it, and says that the coordinator reviews the diff first.
+
+Folders outside the repo are named by their logical name in `project.yaml` (`ticket`, `prototype`, `reference`), never by a path or a folder name ([work](../procedures/work.md#the-ticket-folder)).
 
 ## What it owns
 

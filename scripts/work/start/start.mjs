@@ -1,15 +1,15 @@
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { hasLabel, moveCard, sizeOf } from '../board.mjs'
 import {
   actor,
   assertIdentity,
-  gitWithToken,
+  fetchRef,
   PROGRESS_FILE,
   parentOf,
   push,
   readBranches,
   readComments,
+  remoteOf,
   trustedAuthors,
   viewIssue,
 } from '../github-cli.mjs'
@@ -22,8 +22,8 @@ import {
   refinementDate,
 } from '../refinement-age.mjs'
 import { refHas } from '../resume/resume.mjs'
+import { putOnBranch, ticketFolderState } from '../ticket-folder/ticket-folder.mjs'
 
-const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 const SLUG_MAX = 40
 
 export function slugify(title) {
@@ -59,19 +59,6 @@ Waiting for human: —
 Open questions: —
 Updated: ${updated}
 `
-}
-
-// The App works over HTTPS: origin is the person's SSH remote.
-function remoteOf(config, io) {
-  return io.env.GH_TOKEN ? `https://github.com/${config.github.repository}.git` : 'origin'
-}
-
-// Explicit refspecs: a narrowed remote.origin.fetch would leave origin/* stale.
-function fetchRef({ ref, config, io, act }) {
-  const refspec = `${ref}:${ref.replace('refs/heads/', 'refs/remotes/origin/')}`
-  const fetchArgs = ['fetch', remoteOf(config, io), refspec]
-  const token = io.env.GH_TOKEN
-  return token ? gitWithToken(act, { gitArgs: fetchArgs, token }) : act('git', fetchArgs)
 }
 
 // The exact commit, so the refinement check and the new branch see the same master.
@@ -163,27 +150,30 @@ export function start(io, { args, config }) {
   const parent = parentOf(io, { issue, config })
   const existing = readBranches(io).get(number)?.branch
   const branch = existing ?? branchName(issue)
-  const current = io.run('git', ['branch', '--show-current']).trim()
-  if (current !== branch) {
-    if (io.run('git', ['status', '--porcelain']).trim())
-      throw new Error('There are uncommitted changes: commit or stash them before starting.')
-    // Never gh issue develop: GitHub closes an issue whose linked branch is merged, before the
-    // observation window that closes a ticket (ADR-0020).
-    if (existing) act('git', ['switch', branch])
-    else {
-      const ref = `refs/heads/${branch}`
-      if (io.run('git', ['ls-remote', remoteOf(config, io), ref]).trim()) {
-        fetchRef({ ref, config, io, act })
-        act('git', ['switch', branch])
-      } else {
-        // Only a new branch: re-running start on a started ticket resumes it.
-        const base =
-          checkRefinement({ issue, args, config, io }) ?? fetchMaster({ config, io, act })
-        // --no-track: the ticket branch must never pull from master; the person's push sets its upstream.
-        act('git', ['switch', '--no-track', '-c', branch, base])
-      }
+  // The main folder stays as it is: the ticket is worked in the `ticket` folder (ADR-0081).
+  const folder = ticketFolderState(io, { branch, config })
+  // Never gh issue develop: GitHub closes an issue whose linked branch is merged, before the
+  // observation window that closes a ticket (ADR-0020). `git branch`, never `switch -c`: it
+  // creates the branch without checking it out here.
+  // --no-track: the ticket branch must never pull from master; the person's push sets its upstream.
+  if (existing) {
+    if (!hasLocalBranch(io, branch)) {
+      // The last fetched origin/<branch> may be old: the folder starts on the pushed code.
+      fetchRef({ ref: `refs/heads/${branch}`, config, io, act })
+      act('git', ['branch', '--no-track', branch, `origin/${branch}`])
+    }
+  } else {
+    const ref = `refs/heads/${branch}`
+    if (io.run('git', ['ls-remote', remoteOf(config, io), ref]).trim()) {
+      fetchRef({ ref, config, io, act })
+      act('git', ['branch', '--no-track', branch, `origin/${branch}`])
+    } else {
+      // Only a new branch: re-running start on a started ticket resumes it.
+      const base = checkRefinement({ issue, args, config, io }) ?? fetchMaster({ config, io, act })
+      act('git', ['branch', '--no-track', branch, base])
     }
   }
+  putOnBranch(folder, { branch, act })
   if (refHas(io, { branch, file: PROGRESS_FILE }))
     io.log(`${PROGRESS_FILE} is already on ${branch}.`)
   else {
@@ -195,12 +185,29 @@ export function start(io, { args, config }) {
       size,
       updated: io.now().toISOString().slice(0, 16).replace('T', ' '),
     })
-    if (args.dryRun) io.log(`Would write ${PROGRESS_FILE}:\n${text}`)
-    else io.writeFile(join(ROOT, PROGRESS_FILE), text)
-    act('git', ['add', '--', PROGRESS_FILE])
-    act('git', ['commit', '-m', `chore: start ticket ${number}\n\n${trailers(number, parent)}`])
+    const path = join(folder.dir, PROGRESS_FILE)
+    if (args.dryRun) io.log(`Would write ${path}:\n${text}`)
+    else io.writeFile(path, text)
+    act('git', ['-C', folder.dir, 'add', '--', PROGRESS_FILE])
+    act('git', [
+      '-C',
+      folder.dir,
+      'commit',
+      '-m',
+      `chore: start ticket ${number}\n\n${trailers(number, parent)}`,
+    ])
   }
   moveCard(io, { issueUrl: issue.url, column: size === 'S' ? 'Build' : 'Define', args, config })
   push(io, { branch, args, config })
-  io.log(`#${number} started on ${branch}.`)
+  io.log(
+    `#${number} started on ${branch} in the ticket folder ${folder.dir}: open its session there.`,
+  )
+}
+
+// readBranches merges local and origin/ refs; `git branch` needs to know if the local one exists.
+function hasLocalBranch(io, branch) {
+  return io
+    .run('git', ['for-each-ref', '--format=%(refname:short)', `refs/heads/${branch}`])
+    .split(/\r?\n/)
+    .includes(branch)
 }

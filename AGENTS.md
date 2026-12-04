@@ -4,9 +4,10 @@ Context for any coding agent working in this repo. People start with [`README.md
 
 ## 1. Start here
 
-1. If `.work/PROGRESS.md` exists on the branch, or the branch's open PR has a "Progress" comment, read it first and continue from its "Next" line. Reading order and format: [docs/procedures/progress.md](docs/procedures/progress.md).
-2. Then the issue of the ticket (`Ticket #N`), then `.work/tasks.md` and `.work/plan.md` if they exist.
-3. Read [docs/learnings.md](docs/learnings.md): the "General" section and the section of every domain the ticket touches.
+1. Which session you are: the coordinator (main folder, `master`, reads, refines, reviews; never implements) or a ticket's orchestrator (the `ticket` folder, one ticket per clean context): [sessions and folders](docs/process/cycle.md#sessions-and-folders).
+2. If `.work/PROGRESS.md` exists on the branch, or the branch's open PR has a "Progress" comment, read it first and continue from its "Next" line. Reading order and format: [docs/procedures/progress.md](docs/procedures/progress.md).
+3. Then the issue of the ticket (`Ticket #N`), then `.work/tasks.md` and `.work/plan.md` if they exist.
+4. Read [docs/learnings.md](docs/learnings.md): the "General" section and the section of every domain the ticket touches.
 
 ## 2. This repo's rules win
 
@@ -38,11 +39,13 @@ worKampo: a multi-tenant SaaS base on Cloudflare (Workers, D1, KV). Profile with
 | `pnpm check`                                    | Typecheck, lint, tests, architecture rules, unused code, `project.yaml`, the paths named by this file, and the links of the markdown files and the ADR headers. The only definition of done of a task or a wave; a ticket's is the [Definition of Done](docs/process/definition-of-done.md) |
 | `pnpm --filter @workampo/api dev`               | API locally with `wrangler dev`                                                                                                                                                                                                                                                             |
 | `pnpm work`                                     | Ticket cycle: `status`, `inbox`, `resume`, `start`, `pr`, `review`, `close`; numbers as `15` or `#15` ([work](docs/procedures/work.md))                                                                                                                                                     |
-| `pnpm work verify <n>`                          | The person's local check in `../workampo-verify`: `--fresh-data` or `--keep-data` required, app on port 8787; `--live` adds Vite HMR, `--pull` updates a running check ([work](docs/procedures/work.md#verify))                                                                             |
+| `pnpm work sync`                                | Fast-forward the main folder's `master` to `origin/master` (also done by `pnpm work close`); never merges or discards ([work](docs/procedures/work.md#close-and-sync))                                                                                                                      |
+| `pnpm work verify <n>`                          | The person's local check in the `ticket` folder, on the pushed commit: `--fresh-data` or `--keep-data` required, app on port 8787; `--live` adds Vite HMR, `--pull` updates a running check ([work](docs/procedures/work.md#verify))                                                        |
 | `pnpm work review <pr>`                         | Step 8: waits for CodeRabbit and CodeQL (`--wait`), lists the reviewers' unanswered threads and the round; `--reply <id> --commit <sha>` answers a thread only with a pushed commit ([work](docs/procedures/work.md#review))                                                                |
 | `pnpm plan:check`, `plan:sync`                  | Validate `.work/tasks.md`; write it as the issue checklist ([planning](docs/procedures/planning.md))                                                                                                                                                                                        |
 | `pnpm specs:ids`, `test:new`                    | Assign `@id`s to examples; scaffold an integration test ([living specs](docs/procedures/living-specs.md), [testing](docs/procedures/testing.md))                                                                                                                                            |
 | `pnpm debt`                                     | List `paid-plan(...)` marks                                                                                                                                                                                                                                                                 |
+| `pnpm prototype`                                | Serve the `prototype` folder (logical name in `project.yaml`) on port 8770                                                                                                                                                                                                                  |
 | `pnpm check:pr`                                 | Traceability checks of a PR; CI runs it on every PR ([traceability](docs/procedures/traceability.md#ci-checks))                                                                                                                                                                             |
 | `pnpm e2e`                                      | Playwright suites of the apps against a local `wrangler dev` ([testing](docs/procedures/testing.md#acceptance-scenarios))                                                                                                                                                                   |
 | `pnpm db:seed`, `db:backfill`                   | Local seed; batched backfills ([seeds](docs/procedures/seeds.md), [backfills](docs/procedures/backfills.md))                                                                                                                                                                                |
@@ -70,7 +73,7 @@ Pre-commit runs gitleaks and `pnpm check`. Never skip it, except the documented 
 
 ## 7. Language
 
-Code, identifiers, comments, commits, PR titles, tests, this file, agents, procedures and ADRs in English. Conversation with the person, process docs and living specs may be in Spanish ([ADR-0036](docs/adr/0036-language-and-glossary.md)).
+Code, identifiers, comments, commits, PR titles, tests, this file, agents, procedures and ADRs in English. Conversation with the person, process docs and living specs may be in Spanish ([ADR-0036](docs/adr/0036-language-and-glossary.md)). Console commands for the person: the `cd` to the folder in its own block, the commands in a separate one.
 
 ## 8. No entra (public repo)
 

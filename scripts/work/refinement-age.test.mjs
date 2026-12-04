@@ -102,7 +102,7 @@ test('the date is the last edit of the comment, else its creation', async () => 
 
 test('only repo-relative tokens are paths: no URLs, absolute or parent paths, globs or placeholders', () => {
   const body = [
-    '`../workampo-verify`',
+    '`../outside-folder`',
     '`/api`',
     '`/assets`',
     '`http://localhost:8787`',

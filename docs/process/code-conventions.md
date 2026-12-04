@@ -2,6 +2,10 @@
 
 Rules an implementer applies. Why: [ADR-0053](../adr/0053-code-conventions.md) (also [ADR-0054](../adr/0054-roles-and-permissions.md), [ADR-0057](../adr/0057-ready-for-a-mobile-app.md)). Enforced by `pnpm check`: [`.dependency-cruiser.cjs`](../../.dependency-cruiser.cjs) (boundaries, cycles, purity) [`biome.json`](../../biome.json) (format, lint, no `export default`) and [`scripts/conventions/`](../../scripts/conventions/conventions.mjs) (the rules that are not imports: `src/` layout, folder size, routers that only list, `c.env` reads, database bindings, provider hosts, handwritten texts, arbitrary values, page classes, export patterns and re-exports, export keys equal to their paths and no module importing its own package, page hooks kept out of `app/use-cases` by mirroring the API's use cases, `.repo.ts` only in `_repo/` and `.api.ts` only in `_api/`). Do not restate those rules in code review.
 
+## A new rule
+
+When the person states a preference about generated code or texts, it becomes a rule of the whole project (the person, 2026-11-22): fix the code at hand, write the rule where it belongs with "(the person, <date>)" ([ADR-0053](../adr/0053-code-conventions.md) and this file for code, [content](../design/content.md) for texts, a new ADR for a new decision), add an automated check when one can catch it, and check the existing code against it.
+
 ## Layout
 
 - Inside each package's and app's `src/` there are only `_shared/` and one folder per domain (same names as [`modules/_core/docs/`](../../modules/_core/docs/README.md); per family in `packages/ui`), so the tree reads the same however many domains there are (the person, 2026-11-23). No technical-layer folders (`controllers/`, `services/`).
