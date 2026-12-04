@@ -4,4 +4,4 @@ description: Use as /ticket <n>, the whole brief of a ticket's session: do ticke
 ---
 Run `pnpm work start <n>`, or `pnpm work resume <n>` if the ticket's branch exists. Read AGENTS.md section 1 and the "Quién abre cada sesión" bullet of "Sessions and folders" in `docs/process/cycle.md`, and follow them; they are the source of truth. The issue of the ticket is the brief: anything not in it is not asked.
 
-Stop before the PR when the coordinator must review it. Speak Spanish with the person and copy verbatim every command they must run. When `pnpm work close <n>` is done, only say the ticket is finished: never name or propose the next ticket.
+Stop before the PR when the coordinator must review it. Speak Spanish with the person and copy verbatim every command they must run, and the text they must comment on the PR (`@coderabbitai review`) alone in its own code block, to copy it with one click. When `pnpm work close <n>` is done, only say the ticket is finished: never name or propose the next ticket.
