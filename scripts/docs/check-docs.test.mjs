@@ -26,6 +26,8 @@ test('slugs headings like GitHub', () => {
   assert.equal(slug('`pnpm work` and [links](x.md)'), 'pnpm-work-and-links')
   assert.equal(slug('Definición de «Ready»'), 'definición-de-ready')
   assert.equal(slug('Flow by size: S, M & L'), 'flow-by-size-s-m--l')
+  assert.equal(slug('Press <kbd>Esc</kbd>'), 'press-esc')
+  assert.equal(slug('<<b>b>Odd</b>'), 'bodd')
 })
 
 test('anchors number repeated headings and skip code and frontmatter', () => {

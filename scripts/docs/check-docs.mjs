@@ -58,7 +58,8 @@ export function slug(heading) {
   const text = heading
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/<[^>]+>/g, '')
-    .replace(/`/g, '')
+    // A nested or unclosed tag leaves a stray bracket: drop every one, so no tag can survive.
+    .replace(/[<>`]/g, '')
   return text
     .toLowerCase()
     .replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, '')
