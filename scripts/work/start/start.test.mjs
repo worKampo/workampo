@@ -85,7 +85,11 @@ function startIo(overrides = {}, { ticket = null, mainBranch = 'master', ...opti
       'git log': '',
       ...overrides,
     },
-    { ...options, files: { ...(ticket ? ticketFolderFiles() : {}), ...options.files } },
+    {
+      env: { GH_TOKEN: TOKEN },
+      ...options,
+      files: { ...(ticket ? ticketFolderFiles() : {}), ...options.files },
+    },
   )
 }
 
@@ -108,7 +112,7 @@ test('start refuses an issue without size: or closed, before writing anything', 
   const closed = startIo({ 'gh issue view 15': { ...ISSUE_15, state: 'CLOSED' } })
   assert.throws(() => start(closed, { args: { numbers: [15] }, config: CONFIG }), /closed/)
 
-  const wrongUser = startIo({ 'gh api user': 'someone\n' })
+  const wrongUser = startIo({ 'gh api /installation/repositories': '["other/repo"]' })
   assert.throws(
     () => start(wrongUser, { args: { numbers: [15] }, config: CONFIG }),
     /Refusing to act/,
@@ -243,7 +247,7 @@ test('start with uncommitted changes in the current folder still starts: only th
   assert.deepEqual(switchesMain(io), [])
 })
 
-test('start: S goes to Build, bugs to bugfix/, the parent comes from the sub-issue API, the person pushes to origin', () => {
+test('start: S goes to Build, bugs to bugfix/, the parent comes from the sub-issue API', () => {
   const io = startIo({
     'gh issue view 15': {
       ...ISSUE_15,
@@ -256,7 +260,7 @@ test('start: S goes to Build, bugs to bugfix/, the parent comes from the sub-iss
   const writes = effects(io)
   assert.ok(
     inOrder(writes, [
-      'git fetch origin refs/heads/master:refs/remotes/origin/master',
+      'git fetch https://github.com/worKampo/workampo.git refs/heads/master:refs/remotes/origin/master',
       `git branch --no-track bugfix/15-invitar-por-email-a-los-miembros ${MASTER_SHA}`,
       `git worktree add ${TICKET} bugfix/15-invitar-por-email-a-los-miembros`,
     ]),
@@ -268,7 +272,7 @@ test('start: S goes to Build, bugs to bugfix/, the parent comes from the sub-iss
   start(rerun, { args: { numbers: [15] }, config: CONFIG })
   assert.ok(
     inOrder(effects(rerun), [
-      `git fetch origin refs/heads/${BRANCH_15}:refs/remotes/origin/${BRANCH_15}`,
+      `git fetch https://github.com/worKampo/workampo.git refs/heads/${BRANCH_15}:refs/remotes/origin/${BRANCH_15}`,
       `git branch --no-track ${BRANCH_15} origin/${BRANCH_15}`,
     ]),
     effects(rerun).join('\n'),
@@ -287,7 +291,9 @@ test('start: S goes to Build, bugs to bugfix/, the parent comes from the sub-iss
   )
   assert.ok(
     writes.some((c) =>
-      /^git (-C \S+ )?push -u origin bugfix\/15-invitar-por-email-a-los-miembros$/.test(c),
+      /^git (-C \S+ )?push https:\/\/github\.com\/worKampo\/workampo\.git bugfix\/15-invitar-por-email-a-los-miembros$/.test(
+        c,
+      ),
     ),
     writes.join('\n'),
   )
@@ -482,7 +488,9 @@ test('start branches from the exact master commit the refinement check saw, fetc
   await start(io, { args: { numbers: [15] }, config: CONFIG })
   const lines = inMain(io)
   const fetches = lines.filter((c) => c.startsWith('git fetch'))
-  assert.deepEqual(fetches, ['git fetch origin refs/heads/master:refs/remotes/origin/master'])
+  assert.deepEqual(fetches, [
+    'git fetch https://github.com/worKampo/workampo.git refs/heads/master:refs/remotes/origin/master',
+  ])
   const fetchAt = lines.indexOf(fetches[0])
   const revParseAt = lines.indexOf('git rev-parse origin/master')
   const logAt = lines.findIndex((c) => c.startsWith('git log'))
@@ -540,9 +548,7 @@ const afterRead = (io) =>
     ?.split('\n')
     .map((line) => line.trim()) ?? []
 
-test('start prints the reading of its size and domain as line ranges, under "Read:" after its last line', {
-  todo: 'ticket 268',
-}, () => {
+test('start prints the reading of its size and domain as line ranges, under "Read:" after its last line', () => {
   const io = startIo({}, { env: { GH_TOKEN: TOKEN }, files: READING_FILES })
   start(io, { args: { numbers: [15] }, config: CONFIG })
   const out = said(io)
@@ -553,9 +559,7 @@ test('start prints the reading of its size and domain as line ranges, under "Rea
   assert.ok(!lines.some((line) => line.startsWith('docs/learnings.md') && /access/.test(line)))
 })
 
-test('start for an S ticket with no area label prints only the reading every size has', {
-  todo: 'ticket 268',
-}, () => {
+test('start for an S ticket with no area label prints only the reading every size has', () => {
   const issue = { ...ISSUE_15, labels: [{ name: 'size:S' }, { name: 'type:feature' }] }
   const io = startIo(
     { 'gh issue view 15': issue },
@@ -566,9 +570,7 @@ test('start for an S ticket with no area label prints only the reading every siz
   assert.deepEqual(lines.sort(), [...READING_ALL_SIZES].sort())
 })
 
-test('start ignores an area label with no section in the learnings and a missing section in a doc', {
-  todo: 'ticket 268',
-}, () => {
+test('start ignores an area label with no section in the learnings and a missing section in a doc', () => {
   const issue = { ...ISSUE_15, labels: [{ name: 'size:M' }, { name: 'area:billing' }] }
   const files = { ...READING_FILES, 'docs/agents/orchestrator.md': '# Orchestrator\n## Waves\nw\n' }
   const io = startIo({ 'gh issue view 15': issue }, { env: { GH_TOKEN: TOKEN }, files })
@@ -580,15 +582,13 @@ test('start ignores an area label with no section in the learnings and a missing
 })
 
 // reading.mjs is pure: a section runs from its heading to the line before the next heading of the same or higher level.
-const READING = '../reading.mjs'
+const READING = '../reading/reading.mjs'
 const readingFor = async (input) => {
   const { readingFor: read } = await import(READING)
   return read({ readFile: (path) => READING_FILES[path], ...input })
 }
 
-test('readingFor: line ranges of the sections every size reads, the M and L ones, and the area', {
-  todo: 'ticket 268',
-}, async () => {
+test('readingFor: line ranges of the sections every size reads, the M and L ones, and the area', async () => {
   const small = await readingFor({ size: 'S', areas: [] })
   assert.deepEqual([...small].sort(), [...READING_ALL_SIZES].sort())
   for (const size of ['M', 'L']) {
@@ -601,9 +601,7 @@ test('readingFor: line ranges of the sections every size reads, the M and L ones
   }
 })
 
-test('readingFor: an area without a section adds nothing and a missing section is skipped', {
-  todo: 'ticket 268',
-}, async () => {
+test('readingFor: an area without a section adds nothing and a missing section is skipped', async () => {
   const none = await readingFor({ size: 'S', areas: ['billing'] })
   assert.deepEqual([...none].sort(), [...READING_ALL_SIZES].sort())
   const lines = await readingFor({

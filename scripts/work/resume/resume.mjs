@@ -1,5 +1,6 @@
 import { activeTickets, buildTicket, collect, ensureIssue, statusLine } from '../board.mjs'
 import { actor, PROGRESS_FILE, tryRun } from '../github-cli.mjs'
+import { readingBlock } from '../reading/reading.mjs'
 import { putOnBranch, ticketFolderState } from '../ticket-folder/ticket-folder.mjs'
 import { parseIssueNumber } from '../work-args.mjs'
 
@@ -53,5 +54,6 @@ export async function resume(io, { args, config }) {
   const extraFiles = ['.work/tasks.md', '.work/plan.md'].filter((file) =>
     refHas(io, { branch: ticket.branch, file }),
   )
-  io.log(resumeSummary(ticket, extraFiles))
+  const labels = data.issues.find((issue) => issue.number === number)?.labels
+  io.log(`${resumeSummary(ticket, extraFiles)}\n\n${readingBlock(io, labels)}`)
 }

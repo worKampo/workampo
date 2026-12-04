@@ -14,6 +14,7 @@ import {
   viewIssue,
 } from '../github-cli.mjs'
 import { trailers } from '../pr/pr.mjs'
+import { readingBlock } from '../reading/reading.mjs'
 import {
   findRefinement,
   namedPaths,
@@ -164,7 +165,7 @@ export function start(io, { args, config }) {
     }
   } else {
     const ref = `refs/heads/${branch}`
-    if (io.run('git', ['ls-remote', remoteOf(config, io), ref]).trim()) {
+    if (io.run('git', ['ls-remote', remoteOf(config), ref]).trim()) {
       fetchRef({ ref, config, io, act })
       act('git', ['branch', '--no-track', branch, `origin/${branch}`])
     } else {
@@ -202,6 +203,7 @@ export function start(io, { args, config }) {
   io.log(
     `#${number} started on ${branch} in the ticket folder ${folder.dir}: open its session there.`,
   )
+  io.log(readingBlock(io, issue.labels))
 }
 
 // readBranches merges local and origin/ refs; `git branch` needs to know if the local one exists.

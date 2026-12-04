@@ -244,9 +244,7 @@ test('resume refuses a ticket folder where git finds no repo, naming workspace.t
 })
 
 // Ticket 268: resume prints what to read for the ticket's size and domains, as line ranges, in its summary.
-test('resume prints the reading of the ticket size and area as line ranges under "Read:"', {
-  todo: 'ticket 268',
-}, async () => {
+test('resume prints the reading of the ticket size and area as line ranges under "Read:"', async () => {
   const issues = ISSUES.map((issue) =>
     issue.number === 9
       ? { ...issue, labels: [...issue.labels, { name: 'area:companies' }] }
