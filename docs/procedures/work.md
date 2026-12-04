@@ -54,7 +54,7 @@ Folders outside the repo have a logical name ([ADR-0081](../adr/0081-coordinator
 | `reference` | The previous project's code, read-only ([reuse note](../notes/reuse-from-previous-project.md)) |
 
 - **Defaults** in the `workspace` section of [`project.yaml`](../../project.yaml), each a path relative to the repo's main folder (the folder of the main worktree, also when a command runs in the `ticket` folder). `pnpm check` validates them.
-- **Another path on one machine**: `workspace.local.yaml` in the main folder, git-ignored, with only the names that change. A relative path, from the main folder; an unknown name or an absolute path is an error that names the file:
+- **Another path on one machine**: `workspace.local.yaml` in the main folder, git-ignored, with only the names that change. A relative path, from the main folder, to a folder outside it; an unknown name, an absolute path, a path into the main folder or a segment ending in a dot or a space is an error that names the file:
 
   ```yaml
   workspace:
@@ -62,8 +62,8 @@ Folders outside the repo have a logical name ([ADR-0081](../adr/0081-coordinator
   ```
 
 - Keep the `ticket` folder inside the folder covered by the per-folder git identity ([bootstrap](../process/bootstrap.md)): the default path, next to the main folder, is.
-- `pnpm work start` and `resume` put it on the ticket's branch: if it is missing they create it with `git worktree add`; if it is on another branch with uncommitted changes they refuse, else they `git switch`. Then `pnpm install`, since another branch can need another `node_modules`. They refuse while the main folder is on that branch: git checks out a branch in one worktree only.
-- `pnpm check` fails when a tracked file names an absolute machine path or a local folder name: a drive-letter path, a path inside a home folder (under `Users` or `home`), a `workspace` default path, or a default folder name that differs from its logical name ([`scripts/docs/check-docs.mjs`](../../scripts/docs/check-docs.mjs)).
+- `pnpm work start` and `resume` put it on the ticket's branch: if it is missing they create it with `git worktree add`; if it is on another branch with uncommitted changes they refuse, else they `git switch`. Then `pnpm install`, since another branch can need another `node_modules`; `start` runs it also when the folder is already on the branch, so a failed install is redone. They refuse while the main folder is on that branch (git checks out a branch in one worktree only), and when the folder is not a linked worktree of this repo (the main folder through a link, or another repo).
+- `pnpm check` fails when a tracked file names an absolute machine path or a local folder name: a drive-letter path, a path inside a home folder (under `Users` or `home`), a `workspace` path, or a folder name that differs from its logical name ([`scripts/docs/check-docs.mjs`](../../scripts/docs/check-docs.mjs)). The paths come from `project.yaml` and, on the person's machine, from the local file too, so the pre-commit also catches those; CI has only the defaults. `project.yaml` may name its own folders, never a machine path.
 
 **Once per machine, after the merge of ticket 262** and before the next `pnpm work start`: the former verify folder becomes the `ticket` folder, so the disk use stays the same. From the main folder:
 
@@ -76,7 +76,7 @@ Folders outside the repo have a logical name ([ADR-0081](../adr/0081-coordinator
 `pnpm work verify <n> --fresh-data | --keep-data [--live]` prepares the person's local check of a ticket. Code: [`scripts/work/verify.mjs`](../../scripts/work/verify.mjs).
 
 1. Refuses if the ticket has no branch, if something already listens on `http://127.0.0.1:8787` (one check at a time), or if neither `--fresh-data` nor `--keep-data` is given: it stops before touching anything and says to choose one.
-2. Runs in the [`ticket` folder](#the-ticket-folder), where the ticket is worked, and never creates it nor changes its branch. Before touching anything it refuses when the folder is missing (`pnpm work start <n>` creates it), is on another branch, has uncommitted changes, or its commit is not the one pushed on the branch (`git fetch`, then `HEAD` against `origin/<branch>`): the person checks exactly what was pushed.
+2. Runs in the [`ticket` folder](#the-ticket-folder), where the ticket is worked, and never creates it nor changes its branch. Before touching anything it refuses when the folder is missing (`pnpm work start <n>` creates it), is on another branch, has uncommitted changes, or its commit is not the one pushed on the branch (`git fetch`, then `HEAD` against `origin/<branch>`; a failed fetch also refuses, and `--dry-run` fetches nothing): the person checks exactly what was pushed. Before writing the `.ticket` mark and starting the servers it checks again that the folder is still at that commit with nothing uncommitted.
 3. `pnpm install` there, builds the SPA (`apps/web/dist`, which the Worker serves), then the database in `apps/api/.wrangler/verify`:
    - **`--fresh-data`** deletes it, applies the migrations and runs the seed.
    - **`--keep-data`** keeps the previous one, also from another ticket (the folder and its git-ignored database stay between tickets), so a fix can be checked on the data already created, and applies only the migrations not yet applied. It keeps a database only if its seed finished (a `.seeded` mark written after the seed); otherwise, or with no previous database, it refuses before touching anything and says to run with `--fresh-data`: the database choice is always explicit. It also refuses, without starting a new database on its own, when the kept database has migrations the branch does not have, or when a new migration does not apply to the kept data; it then says to run with `--fresh-data`.
@@ -95,7 +95,7 @@ It prints the command that stops the servers: `taskkill /PID <pid> /T /F` on Win
 
 `pnpm work close <n>`, after the merge, and `pnpm work sync`, on request (the coordinator runs it before researching or reviewing), bring the main folder's `master` up to date. Code: [`scripts/work/sync/sync.mjs`](../../scripts/work/sync/sync.mjs).
 
-- Only when the main folder is on `master` with no uncommitted changes, and only a fast-forward to `origin/master` (fetched first: with `GH_TOKEN` over HTTPS with the token header, else from `origin`).
+- Only when the main folder is on `master` with no uncommitted changes, and only a fast-forward to `origin/master` (`--no-overwrite-ignore`: an ignored local file where master adds one stops it; fetched first: with `GH_TOKEN` over HTTPS with the token header, else from `origin`).
 - Otherwise it changes nothing and says why: another branch, uncommitted changes, or a local `master` with commits `origin/master` does not have. It never merges, resets, stashes or discards.
 - `close` does it also when the issue was already closed; `--dry-run` prints the commands.
 
