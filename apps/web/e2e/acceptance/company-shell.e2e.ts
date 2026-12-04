@@ -1,4 +1,5 @@
 import { type APIRequestContext, expect, type Page, test } from '@playwright/test'
+import { APP_NAME } from '@workampo/i18n'
 import {
   newEmail,
   SESSION_COOKIE,
@@ -189,7 +190,7 @@ test('@id:companies-92-10 the first focus skips to the content and the tab names
   await page.keyboard.press('Tab')
 
   await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused()
-  await expect(page).toHaveTitle('Inicio · Northwind Logistics · worKampo')
+  await expect(page).toHaveTitle(`Inicio · Northwind Logistics · ${APP_NAME}`)
 })
 
 test('@id:companies-92-11 a slow load shows the app loader, still with reduced motion', async ({

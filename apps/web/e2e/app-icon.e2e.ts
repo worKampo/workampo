@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { APP_NAME } from '@workampo/i18n'
 
 // Ticket 216: the app icon in the tab, bookmarks and home screen, served by the Worker's assets.
 // Not an acceptance scenario: it cites no @id.
@@ -21,7 +22,12 @@ test('index.html links the icons and the manifest, and each one is served with i
 
   const manifestResponse = await page.request.get('/manifest.webmanifest')
   expect(manifestResponse.status()).toBe(200)
-  const manifest = (await manifestResponse.json()) as { icons: { src: string }[] }
+  const manifest = (await manifestResponse.json()) as {
+    name: string
+    short_name: string
+    icons: { src: string }[]
+  }
+  expect([manifest.name, manifest.short_name]).toEqual([APP_NAME, APP_NAME])
   const files = [...links.slice(0, -1), ...manifest.icons.map((icon) => icon.src)]
 
   for (const file of files) {

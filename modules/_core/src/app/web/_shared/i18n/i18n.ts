@@ -1,4 +1,4 @@
-import { LANGUAGES, type Language } from '@workampo/i18n'
+import { APP_NAME, LANGUAGES, type Language } from '@workampo/i18n'
 import { FALLBACKS, fallbackLanguages, resolveLanguage } from '@workampo/i18n/resolve-language'
 import i18next, { type BackendModule } from 'i18next'
 import { initReactI18next } from 'react-i18next'
@@ -48,7 +48,7 @@ export async function initI18n(preferences: readonly string[]) {
       supportedLngs: [...LANGUAGES],
       ns: ['common'],
       defaultNS: 'access',
-      interpolation: { escapeValue: false },
+      interpolation: { escapeValue: false, defaultVariables: { appName: APP_NAME } },
     })
 
   return i18next

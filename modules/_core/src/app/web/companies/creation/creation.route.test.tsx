@@ -1,5 +1,6 @@
 import { cleanup, configure, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { APP_NAME } from '@workampo/i18n'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
 import { problem, renderApp } from '../../_shared/testing/render-app'
@@ -310,9 +311,11 @@ describe('the polished creation screen', () => {
     renderApp({ path: '/', answer: companiesApi({ name: 'Ana' }) })
 
     await nameField()
-    const intro = screen.getByText(/^Una empresa es el espacio de tu equipo en worKampo/)
+    const intro = screen.getByText(
+      new RegExp(`^Una empresa es el espacio de tu equipo en ${APP_NAME}`),
+    )
     expect(intro.textContent).toBe(
-      'Una empresa es el espacio de tu equipo en worKampo, con su propia dirección. Serás su propietario y más adelante podrás invitar a tu equipo.',
+      `Una empresa es el espacio de tu equipo en ${APP_NAME}, con su propia dirección. Serás su propietario y más adelante podrás invitar a tu equipo.`,
     )
     const form = document.querySelector('form')
     expect(form?.contains(intro)).toBe(false)

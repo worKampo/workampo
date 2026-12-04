@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>worKampo</title>
+    <title>%APP_NAME%</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
@@ -13,20 +13,27 @@
   </head>
   <body class="bg-background font-sans text-text antialiased">
     <div id="root">
-      <div class="app-loader app-loader-delayed" role="status" aria-label="worKampo">
-        <svg viewBox="0 0 1024 1024" width="48" height="48" aria-hidden="true">
+      <div class="app-loader app-loader-delayed" role="status" aria-label="%APP_NAME%">
+        <svg viewBox="0 0 1024 1024" width="96" height="96" aria-hidden="true">
           <defs>
             <mask id="app-loader-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
               <rect width="1024" height="1024" fill="white" />
               <path d="M355 0 H442 V390 L535 265 H627 L508 428 L640 618 L535 606 L442 478 V630 H355 Z" fill="black" />
               <circle cx="512" cy="1290" r="663" fill="none" stroke="black" stroke-width="42" />
-              <circle cx="720" cy="512" r="94" fill="black" />
-              <circle class="app-loader-bead" cx="512" cy="627" r="46" fill="black" />
             </mask>
+            <clipPath id="app-loader-clip">
+              <circle cx="512" cy="512" r="340" />
+            </clipPath>
           </defs>
-          <circle cx="512" cy="512" r="340" fill="currentColor" mask="url(#app-loader-mask)" />
-          <circle cx="720" cy="512" r="72" fill="currentColor" />
+          <g mask="url(#app-loader-mask)">
+            <g clip-path="url(#app-loader-clip)">
+              <rect width="1024" height="1024" fill="#4AACDF" />
+              <circle cx="512" cy="1290" r="642" fill="#42843C" />
+            </g>
+          </g>
+          <circle cx="720" cy="512" r="72" fill="#F2760A" />
         </svg>
+        <span class="app-loader-bar" aria-hidden="true"></span>
       </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>

@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { APP_NAME } from '@workampo/i18n'
 
 // Ticket 93: the root's 404 and 500 in a real browser, from the entry bundle. Not an acceptance
 // scenario: it cites no @id (docs/design/components.md, "System page" and "Error reference").
@@ -42,7 +43,7 @@ test('SystemPage E1 a path that does not exist shows the 404 with a fixed way ho
   await expect(page.getByRole('heading', NOT_FOUND)).toBeFocused()
   await expect(page.getByText('Error 404')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute('href', '/')
-  await expect(page).toHaveTitle('Página no encontrada · worKampo')
+  await expect(page).toHaveTitle(`Página no encontrada · ${APP_NAME}`)
 })
 
 test('X1 X2 a hostile path and query are not echoed, and home stays /', async ({ page }) => {
@@ -75,7 +76,7 @@ test('SystemPage E2 a server failure shows the 500 with the reference, which cop
   await page.goto('/')
 
   await expect(page.getByRole('heading', FAILED)).toBeVisible(AFTER_RETRIES)
-  await expect(page).toHaveTitle('Algo ha ido mal · worKampo')
+  await expect(page).toHaveTitle(`Algo ha ido mal · ${APP_NAME}`)
   await expect(page.getByText(`Referencia: ${REFERENCE}`)).toBeVisible()
   const copy = page.getByRole('button', { name: 'Copiar la referencia' })
   await copy.click()

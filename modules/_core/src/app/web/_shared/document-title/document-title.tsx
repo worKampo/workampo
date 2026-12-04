@@ -1,6 +1,5 @@
+import { APP_NAME } from '@workampo/i18n'
 import { createContext, type ReactNode, useContext, useEffect } from 'react'
-
-const APP_NAME = 'worKampo'
 
 const CompanyContext = createContext<string | undefined>(undefined)
 

@@ -1,14 +1,10 @@
 import { useId } from 'react'
 
-type LogoMarkProps = {
-  size: number
-  /** The app loader's bead, cut into the arc; styles.css animates it. */
-  bead?: boolean
-}
-
-// docs/design/brand/logo-mono-*.svg in currentColor, so it follows the theme; the text next to it carries the meaning.
-export function LogoMark({ size, bead = false }: LogoMarkProps) {
-  const mask = `${useId()}-mask`
+// docs/design/brand/logo-color.svg inline: transparent with the K cut out, so it works on light and dark.
+export function LogoMark({ size }: { size: number }) {
+  const id = useId()
+  const mask = `${id}-mask`
+  const clip = `${id}-clip`
 
   return (
     <svg viewBox="0 0 1024 1024" width={size} height={size} aria-hidden="true">
@@ -20,12 +16,18 @@ export function LogoMark({ size, bead = false }: LogoMarkProps) {
             fill="black"
           />
           <circle cx="512" cy="1290" r="663" fill="none" stroke="black" strokeWidth="42" />
-          <circle cx="720" cy="512" r="94" fill="black" />
-          {bead && <circle className="app-loader-bead" cx="512" cy="627" r="46" fill="black" />}
         </mask>
+        <clipPath id={clip}>
+          <circle cx="512" cy="512" r="340" />
+        </clipPath>
       </defs>
-      <circle cx="512" cy="512" r="340" fill="currentColor" mask={`url(#${mask})`} />
-      <circle cx="720" cy="512" r="72" fill="currentColor" />
+      <g mask={`url(#${mask})`}>
+        <g clipPath={`url(#${clip})`}>
+          <rect width="1024" height="1024" fill="#4AACDF" />
+          <circle cx="512" cy="1290" r="642" fill="#42843C" />
+        </g>
+      </g>
+      <circle cx="720" cy="512" r="72" fill="#F2760A" />
     </svg>
   )
 }

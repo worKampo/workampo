@@ -1,12 +1,14 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { APP_NAME } from '@workampo/i18n'
 import { defineConfig } from 'vitest/config'
+import { brandName } from '../../scripts/build/brand-name.mjs'
 import { buildVersion } from '../../scripts/build/spa-version.mjs'
 
 // Every build carries a real version (R8); dev and vitest run as 'dev'.
 export default defineConfig(({ command }) => ({
   ...(command === 'build' && { define: defineVersion() }),
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), brandName(APP_NAME)],
   // The size budget reads which chunks each screen needs (scripts/build/web-size-budget.mjs).
   // The router in one chunk: split across the lazy screens that share it, it gzips worse.
   build: {

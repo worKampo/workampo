@@ -1,4 +1,5 @@
 import { expect, type Page, type Response, test } from '@playwright/test'
+import { APP_NAME } from '@workampo/i18n'
 import { signInWithCode } from '../../../e2e/support/acceptance-support'
 
 // Ticket 95: a new version of the web client in a real browser (docs/design/patterns.md, "New
@@ -202,7 +203,7 @@ test('E6 R10 a minimum later than my build shows the blocking dialog, which relo
   const dialog = page.getByRole('alertdialog', DIALOG)
   await expect(dialog).toBeVisible()
   await expect(
-    dialog.getByText('Hay una versión nueva de worKampo y esta ya no se puede usar.'),
+    dialog.getByText(`Hay una versión nueva de ${APP_NAME} y esta ya no se puede usar.`),
   ).toBeVisible()
   await expect(dialog.getByRole('button')).toHaveCount(1)
   await expect(dialog.getByRole('button', { name: 'Recargar' })).toBeFocused()
