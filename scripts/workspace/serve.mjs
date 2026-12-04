@@ -67,7 +67,13 @@ export function resolveRequest(root, urlPath) {
   if (path.startsWith('//') || /[\\\0]/.test(path)) return null
   const segments = path.split('/').filter(Boolean)
   if (segments.some((s) => s === '..' || s === '.' || s.includes(':'))) return null
-  const realRoot = realpathSync.native(root)
+  let realRoot
+  try {
+    realRoot = realpathSync.native(root)
+  } catch {
+    // The root is gone for now (a rebuild): 404 until it is back.
+    return null
+  }
   const target = resolve(realRoot, ...segments)
   if (!isInside(realRoot, target)) return null
   // The real path, symlinks followed, must still be inside.
@@ -94,36 +100,62 @@ function rootFrom(argv) {
   return { root: workspaceFolder(folder, { config, io }), port }
 }
 
+const text = (response, { status, body }) =>
+  response.writeHead(status, { 'Content-Type': 'text/plain; charset=utf-8' }).end(body)
+
+function answer({ root, port }, { request, response }) {
+  response.setHeader('X-Content-Type-Options', 'nosniff')
+  // Only this machine's names: a DNS-rebinding page sends its own Host.
+  const hosts = [`${HOST}:${port}`, `localhost:${port}`]
+  if (!hosts.includes((request.headers.host ?? '').toLowerCase()))
+    return text(response, { status: 421, body: 'Wrong host' })
+  if (!['GET', 'HEAD'].includes(request.method ?? '')) {
+    response.writeHead(405, { Allow: 'GET, HEAD' }).end()
+    return
+  }
+  let pathname
+  try {
+    pathname = new URL(request.url ?? '/', 'http://x').pathname
+  } catch {
+    // `//%` is a URL with a broken authority.
+    return text(response, { status: 400, body: 'Bad request' })
+  }
+  const file = resolveRequest(root, pathname)
+  if (!file) return text(response, { status: 404, body: 'Not found' })
+  response.writeHead(200, {
+    'Content-Type': TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream',
+    'Cache-Control': 'no-store',
+  })
+  if (request.method === 'HEAD') response.end()
+  else
+    createReadStream(file)
+      .on('error', () => response.destroy())
+      .pipe(response)
+}
+
+/** Serves `root` on 127.0.0.1:`port` (0: any free port); resolves with the listening server. */
+export function serve(root, port) {
+  const server = createServer((request, response) => {
+    try {
+      answer({ root, port: server.address().port }, { request, response })
+    } catch {
+      // One request's failure never stops the server.
+      if (!response.headersSent) text(response, { status: 500, body: 'Error' })
+      else response.destroy()
+    }
+  })
+  return new Promise((done, fail) => {
+    server.once('error', fail)
+    server.listen(port, HOST, () => done(server))
+  })
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const { root, port } = rootFrom(process.argv.slice(2))
     if (!existsSync(root)) throw new Error(`Nothing to serve: ${root} does not exist.`)
-    const hosts = new Set([`${HOST}:${port}`, `localhost:${port}`])
-    createServer((request, response) => {
-      response.setHeader('X-Content-Type-Options', 'nosniff')
-      if (!hosts.has((request.headers.host ?? '').toLowerCase())) {
-        response.writeHead(421, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Wrong host')
-        return
-      }
-      if (!['GET', 'HEAD'].includes(request.method ?? '')) {
-        response.writeHead(405, { Allow: 'GET, HEAD' }).end()
-        return
-      }
-      const file = resolveRequest(root, new URL(request.url ?? '/', 'http://x').pathname)
-      if (!file) {
-        response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found')
-        return
-      }
-      response.writeHead(200, {
-        'Content-Type': TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream',
-        'Cache-Control': 'no-store',
-      })
-      if (request.method === 'HEAD') response.end()
-      else
-        createReadStream(file)
-          .on('error', () => response.destroy())
-          .pipe(response)
-    }).listen(port, HOST, () => console.log(`Serving ${root} at http://${HOST}:${port}/`))
+    await serve(root, port)
+    console.log(`Serving ${root} at http://${HOST}:${port}/`)
   } catch (error) {
     console.error(error.message)
     process.exit(1)

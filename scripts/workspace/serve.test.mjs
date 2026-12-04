@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { request as httpRequest } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, before, test } from 'node:test'
-import { resolveRequest } from './serve.mjs'
+import { resolveRequest, serve } from './serve.mjs'
 
 // A real folder: outside/secret.txt next to root/, which holds index.html, a.txt, sub/index.html and café.txt.
 let base
@@ -89,4 +90,50 @@ test('serve: a directory link (a junction on Windows) that points out of the roo
   symlinkSync(outside, join(root, 'linkdir'), 'junction')
   assert.equal(await resolveRequest(root, '/linkdir/secret.txt'), null)
   assert.equal(await resolveRequest(root, '/linkdir'), null)
+})
+
+// The server itself, over HTTP: one bad request never stops it.
+const get = (port, { path, headers = {} }) =>
+  new Promise((done, fail) => {
+    const request = httpRequest({ host: '127.0.0.1', port, path, headers }, (response) => {
+      let body = ''
+      response.on('data', (chunk) => {
+        body += chunk
+      })
+      response.on('end', () => done({ status: response.statusCode, body }))
+    })
+    request.on('error', fail)
+    request.end()
+  })
+
+test('serve: a URL that cannot be parsed is a 400 and the server keeps answering', async () => {
+  const server = await serve(root, 0)
+  try {
+    const { port } = server.address()
+    assert.equal((await get(port, { path: '//%' })).status, 400)
+    assert.deepEqual(await get(port, { path: '/a.txt' }), { status: 200, body: 'a' })
+  } finally {
+    server.close()
+  }
+})
+
+test('serve: another Host is a 421; localhost and 127.0.0.1 are served', async () => {
+  const server = await serve(root, 0)
+  try {
+    const { port } = server.address()
+    assert.equal(
+      (await get(port, { path: '/a.txt', headers: { Host: `evil.example:${port}` } })).status,
+      421,
+    )
+    assert.equal(
+      (await get(port, { path: '/a.txt', headers: { Host: `localhost:${port}` } })).status,
+      200,
+    )
+  } finally {
+    server.close()
+  }
+})
+
+test('serve: a root that is gone is a 404, not a crash', () => {
+  assert.equal(resolveRequest(join(base, 'gone'), '/a.txt'), null)
 })

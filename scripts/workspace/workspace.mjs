@@ -17,7 +17,7 @@ const relativePath = z
   .min(1)
   .refine((path) => !ABSOLUTE.test(path), 'must be a path relative to the main folder')
   .refine(
-    (path) => !path.split(/[/]/).some(TRAILING),
+    (path) => !path.split(/[\\/]/).some(TRAILING),
     'a segment ends in a dot or a space (only .. may)',
   )
 

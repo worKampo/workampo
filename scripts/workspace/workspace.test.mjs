@@ -109,6 +109,7 @@ const BAD_LOCAL = [
   ['only spaces', 'ticket: "  "', /ticket/],
   ['a segment with a trailing dot', 'ticket: ../wip.', /ticket/],
   ['a segment with a trailing space', 'ticket: "../wip "', /ticket/],
+  ['a trailing dot before a backslash', String.raw`ticket: '..\wip.\sub'`, /ticket/],
 ]
 
 for (const [name, line, field] of BAD_LOCAL)
