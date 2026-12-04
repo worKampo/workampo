@@ -1,4 +1,5 @@
 import { cleanup, renderHook } from '@testing-library/react'
+import { APP_NAME } from '@workampo/i18n'
 import type { ReactNode } from 'react'
 import { afterEach, expect, it } from 'vitest'
 import { DocumentTitleProvider, useDocumentTitle } from './document-title'
@@ -12,13 +13,13 @@ it('@id:companies-92-10 inside a company the title names the page, the company a
 
   renderHook(() => useDocumentTitle('Inicio'), { wrapper })
 
-  expect(document.title).toBe('Inicio · Northwind Logistics · worKampo')
+  expect(document.title).toBe(`Inicio · Northwind Logistics · ${APP_NAME}`)
 })
 
 it('@id:companies-92-10 outside a company the title names the page and the app', () => {
   renderHook(() => useDocumentTitle('Elige una empresa'))
 
-  expect(document.title).toBe('Elige una empresa · worKampo')
+  expect(document.title).toBe(`Elige una empresa · ${APP_NAME}`)
 })
 
 it('@id:companies-92-10 the title follows the page', () => {
@@ -28,5 +29,5 @@ it('@id:companies-92-10 the title follows the page', () => {
 
   rerender({ page: 'No encontramos esta página' })
 
-  expect(document.title).toBe('No encontramos esta página · worKampo')
+  expect(document.title).toBe(`No encontramos esta página · ${APP_NAME}`)
 })

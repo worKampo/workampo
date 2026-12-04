@@ -37,7 +37,7 @@
     },
     "dialog": {
       "title": "Recarrega per continuar",
-      "body": "Hi ha una versió nova de worKampo i aquesta ja no es pot fer servir.",
+      "body": "Hi ha una versió nova de {{appName}} i aquesta ja no es pot fer servir.",
       "reload": "Recarrega"
     }
   }

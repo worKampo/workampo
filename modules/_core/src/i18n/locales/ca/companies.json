@@ -1,7 +1,7 @@
 {
   "new_company": {
     "title": "Crear empresa",
-    "intro": "Una empresa és l'espai del teu equip a worKampo, amb la seva pròpia adreça. En seràs el propietari i més endavant hi podràs convidar el teu equip.",
+    "intro": "Una empresa és l'espai del teu equip a {{appName}}, amb la seva pròpia adreça. En seràs el propietari i més endavant hi podràs convidar el teu equip.",
     "name": "Nom de l'empresa",
     "name_required": "Escriu el nom de l'empresa.",
     "url": "URL de l'empresa",

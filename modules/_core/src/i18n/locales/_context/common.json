@@ -14,12 +14,12 @@
   },
   "system_pages": {
     "not_found": {
-      "title": "Heading of the 404 page; also the browser tab title before ' · worKampo'.",
+      "title": "Heading of the 404 page; also the browser tab title before ' · ' and the app name.",
       "body": "One sentence under the 404 heading: the address may be wrong or the page moved.",
       "code": "Meta line of the 404 page; keep the number 404."
     },
     "error": {
-      "title": "Heading of the 500 page; also the browser tab title before ' · worKampo'.",
+      "title": "Heading of the 500 page; also the browser tab title before ' · ' and the app name.",
       "body": "One sentence under the 500 heading: the failure is ours, try again later. Do not promise that we already know about it.",
       "code": "Meta line of the 500 page; keep the number 500.",
       "retry": "Primary action of the 500 page: reloads the page."

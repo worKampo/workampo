@@ -37,7 +37,7 @@
     },
     "dialog": {
       "title": "Reload to continue",
-      "body": "There's a new version of worKampo and this one can no longer be used.",
+      "body": "There's a new version of {{appName}} and this one can no longer be used.",
       "reload": "Reload"
     }
   }

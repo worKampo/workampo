@@ -1,7 +1,7 @@
 {
   "new_company": {
     "title": "Create company",
-    "intro": "A company is your team's space in worKampo, with its own address. You will be its owner, and later you will be able to invite your team.",
+    "intro": "A company is your team's space in {{appName}}, with its own address. You will be its owner, and later you will be able to invite your team.",
     "name": "Company name",
     "name_required": "Enter the company name.",
     "url": "Company URL",

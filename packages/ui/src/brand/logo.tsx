@@ -1,3 +1,4 @@
+import { APP_NAME } from '@workampo/i18n'
 import { useId } from 'react'
 
 // docs/design/brand/logo-color.svg inline, next to the name; the name carries the meaning.
@@ -30,7 +31,7 @@ export function Logo() {
         </g>
         <circle cx="720" cy="512" r="72" fill="#F2760A" />
       </svg>
-      worKampo
+      {APP_NAME}
     </span>
   )
 }
