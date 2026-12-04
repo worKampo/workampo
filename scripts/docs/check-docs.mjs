@@ -15,6 +15,9 @@ const ADR_FILE = /^docs\/adr\/(\d{4})-[^/]+\.md$/
 // The values ADR_INDEX allows in `status:`; "superseded by" names the ADR that replaces it.
 const ADR_STATUS = /^(proposed|accepted|superseded by ADR-\d{4})$/
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
+// A real calendar day: 2026-02-31 rolls over to March, so the round trip differs.
+const isDate = (text) =>
+  ISO_DATE.test(text) && new Date(`${text}T00:00:00Z`).toISOString().startsWith(text)
 
 const toPosix = (path) => path.split(sep).join('/')
 
@@ -33,7 +36,8 @@ export function parse(text) {
       lines.push('')
       continue
     }
-    const marker = line.match(/^ {0,3}(`{3,}|~{3,})/)?.[1]
+    // Any indent: a fence nested in a list item is still code.
+    const marker = line.match(/^\s*(`{3,}|~{3,})/)?.[1]
     if (fence) {
       if (marker && marker[0] === fence[0] && marker.length >= fence.length) fence = null
       lines.push('')
@@ -183,7 +187,7 @@ export function adrHeader(doc, { read }) {
       line: 1,
       message: `ADR status "${fields.status ?? ''}" is not proposed, accepted or superseded by ADR-NNNN`,
     })
-  if (!ISO_DATE.test(fields.date ?? '') || Number.isNaN(Date.parse(fields.date)))
+  if (!isDate(fields.date ?? ''))
     problems.push({ line: 1, message: `ADR date "${fields.date ?? ''}" is not YYYY-MM-DD` })
   const indexed = indexStatuses(read(ADR_INDEX)).get(number)
   if (indexed === undefined)

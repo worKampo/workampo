@@ -117,3 +117,14 @@ test('links: a link to a git-ignored file fails, since it is not in the file set
     { line: 1, message: 'link to a missing file .dev.vars' },
   ])
 })
+
+test('ADR header: an impossible calendar date is reported', () => {
+  assert.deepEqual(adr('docs/adr/0001-a.md', '---\nstatus: accepted\ndate: 2026-02-31\n---'), [
+    { line: 1, message: 'ADR date "2026-02-31" is not YYYY-MM-DD' },
+  ])
+})
+
+test('wikilinks: ignored inside a fence nested in a list item', () => {
+  const doc = { path: 'a.md', text: '- Step\n\n    ```toml\n    [[ok]]\n    ```' }
+  assert.deepEqual(wikilinks(doc), [])
+})
