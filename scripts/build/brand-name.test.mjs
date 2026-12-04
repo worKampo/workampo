@@ -12,7 +12,9 @@ test('no locale text nor index.html writes the app name by hand', () => {
     ...globSync('modules/*/src/i18n/locales/**/*.json', { cwd: ROOT }),
   ]
 
-  const named = files.filter((file) => readFileSync(new URL(file, ROOT), 'utf8').includes(APP_NAME))
+  const named = files.filter((file) =>
+    readFileSync(new URL(file, ROOT), 'utf8').toLowerCase().includes(APP_NAME.toLowerCase()),
+  )
 
   assert.ok(files.length > 1)
   assert.deepEqual(named, [])

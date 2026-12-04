@@ -81,6 +81,7 @@
 @media (prefers-reduced-motion: reduce) {
   .app-loader-bar {
     display: none;
+    animation: none;
   }
 }
 

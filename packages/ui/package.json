@@ -21,10 +21,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@workampo/i18n": "workspace:*",
     "@fontsource/ibm-plex-sans": "5.3.0",
     "@radix-ui/react-dropdown-menu": "2.2.1",
-    "@radix-ui/react-tooltip": "1.4.1"
+    "@radix-ui/react-tooltip": "1.4.1",
+    "@workampo/i18n": "workspace:*"
   },
   "peerDependencies": {
     "react": "^19.1.10"

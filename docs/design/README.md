@@ -76,7 +76,7 @@ The worKampo logo marks the platform, never a customer company: inside a company
 | `logo-minimal-adaptive.svg` | Favicon: the minimal mark in one colour on transparent, ink in light mode and white in dark, after the browser's theme (the tab bar is the browser's). The full logo loses its detail at 16 px |
 | `logo-minimal-icon.svg` | App icon (iOS, Android, PWA): the minimal mark on sky, with the white K, the green line and the orange dot. Opaque, because home screens fill or mask transparency |
 | `logo-icon-light-180.png`, `-192.png`, `-512.png` | GitHub avatars |
-| `logo-mono-black.svg`, `logo-mono-white.svg` | The "Made with worKampo" mark in the footer of a company's public page, light and dark. |
+| `logo-mono-black.svg`, `logo-mono-white.svg` | The "Made with worKampo" mark in the footer of a company's public page, light and dark |
 
 The full kit, with every size and variant, lives outside the repo; add a file here only when a screen needs it.
 

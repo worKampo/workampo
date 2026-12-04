@@ -1,5 +1,6 @@
 import { createRoute } from '@tanstack/react-router'
 import { act, cleanup, configure, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { APP_NAME } from '@workampo/i18n'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../i18n/i18n'
 import { type RouterContext, rootRoute } from '../router/root-route'
@@ -145,7 +146,7 @@ describe('the minimum-version dialog', () => {
 
     const dialog = await screen.findByRole('alertdialog', DIALOG)
     expect(
-      within(dialog).getByText('Hay una versión nueva de worKampo y esta ya no se puede usar.'),
+      within(dialog).getByText(`Hay una versión nueva de ${APP_NAME} y esta ya no se puede usar.`),
     ).toBeTruthy()
     expect(
       within(dialog)
