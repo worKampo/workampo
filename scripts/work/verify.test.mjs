@@ -21,6 +21,7 @@ const HEAD = 'abc1230000000000000000000000000000000000'
 const OLDER = 'def4560000000000000000000000000000000000'
 const TICKET = slashes(TICKET_DIR)
 const DATA = `${TICKET}/apps/api/.wrangler/verify`
+const MARK = `${slashes(MAIN)}/.git/workampo-check.json`
 const WORK_LOG = {
   user: { login: 'workampo-agents[bot]', type: 'Bot' },
   body: '## Work log\n- [ ] Open /health',
@@ -48,7 +49,7 @@ const commentsOf = (items) => (args) =>
  * changed: files that differ between the mark's commit and HEAD (--pull).
  * serving: answers of isServing in order, then `after`.
  * listening: ports isListening reports as taken.
- * running: the ticket mark of the last full run, or null when there is none.
+ * running: the check mark of the last full run (in the shared git folder), or null when there is none.
  * toplevel: the folder `pnpm work run` is launched from.
  */
 function verifyIo({
@@ -64,7 +65,7 @@ function verifyIo({
   remote = HEAD,
   pushed = true,
   database = 'none',
-  running = { number: 9, branch: BRANCH, commit: OLDER },
+  running = { number: 9, branch: BRANCH, commit: OLDER, dir: TICKET },
   applied = { global: GLOBAL, shard: SHARD },
   changed = '',
   comments = {},
@@ -158,8 +159,7 @@ function verifyIo({
       return false
     },
     readFile: (path) => {
-      if (folder && running && slashes(path).endsWith('.wrangler/verify/.ticket'))
-        return JSON.stringify(running)
+      if (running && slashes(path) === MARK) return JSON.stringify(running)
       throw Object.assign(new Error(`ENOENT: ${path}`), { code: 'ENOENT' })
     },
     writeFile: (path, text) => {
@@ -266,7 +266,7 @@ test('verify: an edit in the ticket folder while it runs stops it before the mar
     verify(io, { args: { numbers: [9], keepData: true }, config: CONFIG }),
     /changed while verify ran \(uncommitted changes: an edit, or the install rewrote a tracked file\)/,
   )
-  assert.ok(!Object.keys(io.writes ?? {}).some((path) => path.endsWith('.ticket')))
+  assert.ok(!Object.keys(io.writes ?? {}).some((path) => path.endsWith('workampo-check.json')))
   assert.deepEqual(io.spawned, [])
 })
 
@@ -336,16 +336,17 @@ test('verify --keep-data: keeps the database, applies only missing migrations an
 test('verify --keep-data keeps the database of another ticket: the mark is not a refusal', async () => {
   const io = verifyIo({
     database: 'seeded',
-    running: { number: 12, branch: 'feature/12-invite-by-email', commit: OLDER },
+    running: { number: 12, branch: 'feature/12-invite-by-email', commit: OLDER, dir: TICKET },
   })
   await verify(io, { args: { numbers: [9], keepData: true }, config: CONFIG })
   assert.deepEqual(io.removed, [])
   assert.ok(!joined(io).some((c) => c.includes('scripts/db/seed.mjs')))
   assert.equal(io.spawned.length, 1)
-  assert.deepEqual(JSON.parse(io.writes[`${DATA}/.ticket`]), {
+  assert.deepEqual(JSON.parse(io.writes[MARK]), {
     number: 9,
     branch: BRANCH,
     commit: HEAD,
+    dir: TICKET_DIR,
   })
   assert.deepEqual(movesFolder(io), [])
 })
@@ -466,8 +467,8 @@ for (const [name, state, message] of [
 
 test('verify --pull refuses when the running check is another ticket or unknown', async () => {
   for (const running of [
-    { number: 12, branch: 'feature/12-invite-by-email', commit: OLDER },
-    { number: 9, branch: 'feature/9-old-name', commit: OLDER },
+    { number: 12, branch: 'feature/12-invite-by-email', commit: OLDER, dir: TICKET },
+    { number: 9, branch: 'feature/9-old-name', commit: OLDER, dir: TICKET },
     null,
   ]) {
     const io = verifyIo({ database: 'seeded', serving: [true], after: true, running })
@@ -486,10 +487,11 @@ test('verify --pull refuses when the running check is another ticket or unknown'
 test('a full verify run records its ticket, branch and commit for --pull', async () => {
   const io = verifyIo({ database: 'seeded' })
   await verify(io, { args: { numbers: [9], keepData: true }, config: CONFIG })
-  assert.deepEqual(JSON.parse(io.writes[`${DATA}/.ticket`]), {
+  assert.deepEqual(JSON.parse(io.writes[MARK]), {
     number: 9,
     branch: BRANCH,
     commit: HEAD,
+    dir: TICKET_DIR,
   })
 })
 
@@ -654,7 +656,7 @@ test('run: on master with no branch it serves the folder on port 8787 and says w
   assert.match(io.output.join('\n'), /at abc1230 on no branch\./)
   assert.deepEqual(io.warnings, [])
   // Not a ticket's check: verify --pull refuses it.
-  assert.deepEqual(JSON.parse(io.writes[`${DATA}/.ticket`]), { branch: '', commit: HEAD })
+  assert.deepEqual(JSON.parse(io.writes[MARK]), { branch: '', commit: HEAD, dir: TICKET_DIR })
 })
 
 test('run: launched from the main folder it serves that folder with its own database', async () => {
@@ -663,7 +665,7 @@ test('run: launched from the main folder it serves that folder with its own data
   await run(io, runArgs({ freshData: true }))
   assert.deepEqual(io.removed, [`${main}/apps/api/.wrangler/verify`])
   assert.ok(io.spawned[0].at(-1).startsWith(`${main}/`), io.spawned[0].join(' '))
-  assert.ok(io.writes[`${main}/apps/api/.wrangler/verify/.ticket`])
+  assert.equal(slashes(JSON.parse(io.writes[MARK]).dir), main)
   assert.ok(!joined(io).some((c) => c.includes(TICKET)), joined(io).join('\n'))
   assert.match(io.output.join('\n'), /at abc1230 on master\./)
 })
@@ -702,7 +704,7 @@ test('run: the install, migrations, seed and servers run without credentials', a
 })
 
 test('verify --pull refuses a check started by run', async () => {
-  const running = { branch: BRANCH, commit: HEAD }
+  const running = { branch: BRANCH, commit: HEAD, dir: TICKET }
   const io = verifyIo({ database: 'seeded', serving: [true], after: true, running })
   await assert.rejects(
     verify(io, { args: { numbers: [9], pull: true }, config: CONFIG }),
@@ -717,4 +719,14 @@ test('run parses and documents its flags: no ticket number, no --pull', () => {
   assert.throws(() => parseArgs(['run', '9', '--fresh-data']), /run takes no issue numbers/)
   assert.throws(() => parseArgs(['run', '--pull']), /Unknown option "--pull"/)
   assert.throws(() => parseArgs(['run']), /run needs --fresh-data/)
+})
+
+test('verify --pull refuses a running check of another folder, even with a matching mark in the ticket folder', async () => {
+  // A verify 9 was stopped, then run started from the main folder on the same port.
+  const running = { branch: 'master', commit: HEAD, dir: slashes(MAIN) }
+  const io = verifyIo({ database: 'seeded', serving: [true], after: true, running })
+  await assert.rejects(
+    verify(io, { args: { numbers: [9], pull: true }, config: CONFIG }),
+    /The running check is of .+, not the ticket folder/,
+  )
 })

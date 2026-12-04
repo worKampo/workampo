@@ -17,7 +17,7 @@ const VITE_PORT = 5173
 const VITE_URL = `http://localhost:${VITE_PORT}`
 const NEEDS_FULL_RUN = /^(pnpm-lock\.yaml|packages\/db\/migrations\/.*)$/
 const SEEDED_MARKER = '.seeded'
-const TICKET_MARKER = '.ticket'
+const CHECK_MARK = 'workampo-check.json'
 const WRANGLER = 'node_modules/wrangler/bin/wrangler.js'
 const MIGRATIONS = join('packages', 'db', 'migrations')
 const SERVE_TRIES = 60
@@ -204,7 +204,7 @@ async function serve(io, { args, dir, commit, again, mark }) {
   }
   // The install, the build and the seed take a while: an edit meanwhile would run unpushed code.
   if (commit) checkUnchanged({ dir, commit, io })
-  if (!args.dryRun) io.writeFile(join(persist, TICKET_MARKER), JSON.stringify(mark))
+  if (!args.dryRun) io.writeFile(checkMark(io), JSON.stringify({ ...mark, dir }))
 
   const dev = [wrangler, 'dev', '--local', '--ip', '127.0.0.1', '--port', String(VERIFY_PORT)]
   dev.push('--persist-to', persist)
@@ -329,10 +329,12 @@ async function pull({ number, branch, dir, io, work }) {
     throw new Error(
       `Nothing answers on ${VERIFY_URL}: start the check with pnpm work verify ${number} --fresh-data or --keep-data.`,
     )
-  const running = runningTicket(dir, io)
-  if (running?.number !== number || running.branch !== branch) {
+  const running = runningCheck(io)
+  const isHere = Boolean(running?.dir) && resolve(running.dir) === resolve(dir)
+  if (!isHere || running.number !== number || running.branch !== branch) {
     let what = 'of an unknown ticket'
-    if (running?.number) what = `#${running.number} on ${running.branch}`
+    if (running?.dir && !isHere) what = `of ${running.dir}, not the ticket folder`
+    else if (running?.number) what = `#${running.number} on ${running.branch}`
     else if (running) what = 'pnpm work run, not a ticket'
     throw new Error(
       `The running check is ${what}: --pull only updates the same ticket's branch. Run pnpm work verify ${number} --fresh-data or --keep-data.`,
@@ -358,10 +360,17 @@ async function pull({ number, branch, dir, io, work }) {
   io.log('Without --live the SPA is the built one: only the API code was refreshed.')
 }
 
-// Written by the last full run, so --pull never puts another ticket's code on its database.
-function runningTicket(dir, io) {
+// One mark for the one check on port 8787, written by the last full verify or run and naming its
+// folder, so --pull never takes another folder's server or another ticket's database for its own. It
+// lives in the git folder the main and ticket folders share: a mark in each folder could go stale.
+function checkMark(io) {
+  const common = io.run('git', ['rev-parse', '--path-format=absolute', '--git-common-dir']).trim()
+  return join(common, CHECK_MARK)
+}
+
+function runningCheck(io) {
   try {
-    return JSON.parse(io.readFile(join(dir, 'apps', 'api', VERIFY_PERSIST, TICKET_MARKER)))
+    return JSON.parse(io.readFile(checkMark(io)))
   } catch {
     return null
   }
