@@ -312,7 +312,7 @@ describe('the company shell', () => {
       within(menu)
         .getAllByRole('menuitem')
         .map((item) => item.textContent),
-    ).toEqual(['Cerrar sesión'])
+    ).toEqual(['Cerrar sesión', 'Novedades'])
     await userEvent.click(within(menu).getByRole('menuitem', { name: 'Cerrar sesión' }))
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
@@ -743,5 +743,72 @@ describe('the company language', () => {
 
     expect(await screen.findByText(HOME)).toBeTruthy()
     expect(document.documentElement.lang).toBe('es')
+  })
+})
+
+describe('the web version in the account menu', () => {
+  const VERSION = '3fa9c1e07b2d'
+  const BUILD_DATE = '2026-12-04T09:30:00Z'
+
+  async function openMenu() {
+    renderApp({
+      path: '/c/northwind',
+      answer: shellApi(),
+      version: VERSION,
+      buildDate: BUILD_DATE,
+    })
+    await screen.findByText(HOME)
+    return (await openAccountMenu(/Ana/)).menu
+  }
+
+  afterEach(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
+  })
+
+  it('@id:companies-266-1 shows the version with its date in the language of the app', async () => {
+    const menu = await openMenu()
+
+    const line = within(menu).getByRole('menuitem', { name: /Versión del/ })
+    expect(line.textContent).toContain('Versión del 4 dic 2026 · 3fa9c1e07b2d')
+  })
+
+  it('@id:companies-266-2 copies the whole version and says so', async () => {
+    const writeText = vi.fn(async () => {})
+    const menu = await openMenu()
+    // setup() installs its own clipboard; the stub goes after it.
+    const user = userEvent.setup()
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+
+    await user.click(within(menu).getByRole('menuitem', { name: /Versión del/ }))
+
+    expect(writeText).toHaveBeenCalledWith(VERSION)
+    await waitFor(() => expect(within(menu).getByRole('status').textContent).toBe('Copiada'))
+  })
+
+  it('@id:companies-266-2 says so when the browser refuses to copy', async () => {
+    const menu = await openMenu()
+    const user = userEvent.setup()
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
+
+    await user.click(within(menu).getByRole('menuitem', { name: /Versión del/ }))
+
+    expect((await within(menu).findByRole('alert')).textContent).toContain('No se ha podido copiar')
+  })
+
+  it('@id:companies-266-3 «Novedades» opens the public changelog in another tab', async () => {
+    const menu = await openMenu()
+
+    const link = within(menu).getByRole('menuitem', { name: 'Novedades' })
+    expect(link.getAttribute('href')).toBe('/es/docs/changelog')
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.getAttribute('rel')).toContain('noopener')
+  })
+
+  it('shows no version line when the build has no date', async () => {
+    renderApp({ path: '/c/northwind', answer: shellApi() })
+    await screen.findByText(HOME)
+    const { menu } = await openAccountMenu(/Ana/)
+
+    expect(within(menu).queryByText(/Versión del/)).toBeNull()
   })
 })

@@ -60,6 +60,13 @@
     "pin": "Pin side menu",
     "open_nav": "Open menu",
     "close_nav": "Close menu",
-    "nav_dialog": "Menu"
+    "nav_dialog": "Menu",
+    "version": {
+      "line": "Version of {{date}} · {{version}}",
+      "copy": "Copy the version",
+      "copied": "Copied",
+      "copy_failed": "Could not copy. Select the version and copy it.",
+      "whats_new": "What’s new"
+    }
   }
 }

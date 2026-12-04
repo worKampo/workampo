@@ -212,6 +212,7 @@ shadcn `Popover`, `DropdownMenu`. `--surface`, 1 px `--border`, radius 12, `--sh
 - Keyboard: Enter, Space or ↓ open on the first item, ↑ on the last; arrows, Home, End and typeahead move; Esc closes and returns the focus to the trigger.
 - Header: a non-interactive label (`MenuHeader`, weight 500 `--text`), such as the name and email of the user menu.
 - Radio group: `MenuRadioGroup` has a visible label (weight 500 `--text-2`) that names the `group`; each `MenuRadioItem` is a `menuitemradio` with `aria-checked`, passes its `lang` through and shows a 16 px check on the chosen one. It takes `busy` like `MenuItem`.
+- Quiet item: `quiet` sets it in 12 px `--text-2`, for the small print at the end of the menu (the web version and «Novedades» of the user menu, ticket 266).
 - Busy item: `busy` disables the item (`aria-busy`) so a second select cannot run the action again; the menu stays open and the trigger shows `aria-busy`.
 - Inline error: a failed action shows its message inside the menu with `role="alert"`, and the item can be selected again.
 

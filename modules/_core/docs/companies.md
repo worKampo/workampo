@@ -315,6 +315,29 @@ Rule: La app se puede usar con teclado y lector de pantalla desde que carga
     Given la app tarda más de 300 ms en tener el layout
     Then veo el cargador de la app
     And con movimiento reducido el cargador no se anima
+
+@wip(#266)
+Rule: El menú de usuario dice qué versión de la web tiene cargada el navegador
+
+  @id:companies-266-1
+  Example: El menú de usuario muestra la versión de la web
+    Given la web cargada es la versión "3fa9c1e07b2d" del 4 de diciembre de 2026
+    And la app está en español
+    When abro mi menú de usuario
+    Then veo "Versión del 4 dic 2026 · 3fa9c1e07b2d"
+
+  @id:companies-266-2
+  Example: La versión se copia con un clic
+    Given tengo abierto mi menú de usuario
+    When elijo copiar la versión
+    Then el portapapeles tiene "3fa9c1e07b2d"
+    And veo que se ha copiado
+
+  @id:companies-266-3
+  Example: Novedades abre el changelog
+    Given tengo abierto mi menú de usuario
+    When elijo "Novedades"
+    Then se abre la página de novedades del sitio público en otra pestaña
 ```
 
 ## Terms

@@ -60,6 +60,13 @@
     "pin": "Fixa el menú lateral",
     "open_nav": "Obre el menú",
     "close_nav": "Tanca el menú",
-    "nav_dialog": "Menú"
+    "nav_dialog": "Menú",
+    "version": {
+      "line": "Versió del {{date}} · {{version}}",
+      "copy": "Copia la versió",
+      "copied": "Copiada",
+      "copy_failed": "No s’ha pogut copiar. Selecciona la versió i copia-la.",
+      "whats_new": "Novetats"
+    }
   }
 }
