@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import {
   BOARD_API,
   CONFIG,
-  fakeIo,
+  fakeIo as fakeBareIo,
   IDENTITY,
   ISSUE_15,
   joined,
@@ -13,6 +13,9 @@ import {
   writeCalls,
 } from '../work-test-support.mjs'
 import { close } from './close.mjs'
+
+// pnpm work always holds the App token by the time a command runs.
+const fakeIo = (responses) => fakeBareIo(responses, { env: { GH_TOKEN: 'x' } })
 
 const FF = `git -C ${slashes(MAIN)} merge --ff-only --no-overwrite-ignore origin/master`
 const responses = {

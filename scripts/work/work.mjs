@@ -11,13 +11,12 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { connect } from 'node:net'
-import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parse } from 'yaml'
 import { close } from './close/close.mjs'
-import { assertIdentity, usePersonGh, withLoginHint } from './github-cli.mjs'
+import { assertIdentity, ensureAppToken } from './github-cli.mjs'
 import { inbox } from './inbox/inbox.mjs'
 import { pr } from './pr/pr.mjs'
 import { resume } from './resume/resume.mjs'
@@ -63,7 +62,6 @@ async function prompt(question) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  usePersonGh(process.env, homedir())
   const io = {
     run,
     prompt,
@@ -131,10 +129,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         return review(io, { args, config })
       },
     }
+    if (!['help', 'run'].includes(args.command)) ensureAppToken(io)
     await commands[args.command](io, { args, config })
   }
   main().catch((error) => {
-    console.error(withLoginHint(error.message, process.env))
+    console.error(error.message)
     process.exit(1)
   })
 }
