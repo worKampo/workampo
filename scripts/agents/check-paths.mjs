@@ -39,8 +39,8 @@ export function missingPaths(text, { fileDir, root = ROOT }) {
   return missing
 }
 
-// A thin adapter is only a pointer: it must name the document in docs/ it adapts.
-export const pointsToDoc = (text) => /`docs\/[^`\s]+\.md`/.test(text)
+// A thin adapter is only a pointer: it must name one concrete document in docs/, never a glob.
+export const pointsToDoc = (text) => /`docs\/[^`\s*?<>$]+\.md`/.test(text)
 
 const adapterFiles = () => [
   ...dir('.claude/agents', '.md'),

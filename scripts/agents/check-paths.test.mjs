@@ -36,4 +36,6 @@ test('an adapter must name the document it adapts', () => {
   assert.equal(pointsToDoc('Read `docs/agents/reviewer.md` and follow it.'), true)
   assert.equal(pointsToDoc('Read docs/agents/reviewer.md and follow it.'), false)
   assert.equal(pointsToDoc('You are the reviewer.'), false)
+  assert.equal(pointsToDoc('Read `docs/procedures/*.md`.'), false)
+  assert.equal(pointsToDoc('Read `docs/<name>.md`.'), false)
 })
