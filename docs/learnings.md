@@ -26,6 +26,7 @@ Short lessons that agents must not relearn. Why this file: [ADR-0052](adr/0052-l
 - Asking the person to type a secret in Windows PowerShell 5 · use `$secret = [System.Net.NetworkCredential]::new('', (Read-Host -AsSecureString 'Secret')).Password` and pass `$secret` on, so it is never echoed, never `Read-Host -MaskInput` · `-MaskInput` exists only in PowerShell 7; in 5 it fails and the secret was printed and pasted in chat, so it had to be rotated · ticket 96.
 - Choosing an email for a test against WorkOS Staging · use a `*.test` domain, not `example.com` · WorkOS reserves `example.com` for SSO and answers `sso_required` · [PR #123](https://github.com/worKampo/workampo/pull/123).
 - Writing a commit message with trailers (`Refs`, `Reopen`, `Co-Authored-By`) · put every trailer together in the one final paragraph · git reads trailers only from the last paragraph, so a `Reopen` above a separate `Co-Authored-By` paragraph is invisible to the Acceptance order check (commitlint reads `Refs` from the raw text and hides the problem) · ticket 96.
+- Fixing a CodeQL "incomplete multi-character sanitization" alert · drop the regex that strips tags (for example split on `<` and keep what follows each `>`); cleaning the leftovers afterwards is not enough · CodeQL flags the stripping regex itself, so the first fix left the alert open · [PR #264](https://github.com/worKampo/workampo/pull/264).
 
 ## access
 
