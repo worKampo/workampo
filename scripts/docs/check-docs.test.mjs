@@ -133,7 +133,6 @@ test('wikilinks: ignored inside a fence nested in a list item', () => {
 
 // Ticket 262: no machine path or local folder name in a tracked file (ADR-0043).
 // Every string the real rule rejects is built from parts, so this file passes it.
-const TODO = { todo: 'T1 of ticket 262' }
 const loadLocalPaths = async () => (await import('./check-docs.mjs')).localPaths
 const PROTO = ['..', 'prototype'].join('/')
 const OLD_VERIFY = ['workampo', 'verify'].join('-')
@@ -157,7 +156,7 @@ for (const [name, text] of [
   ['a default folder name that differs from its logical name', 'the tkt-work folder'],
   ['the former verify folder name', `in ${OLD_VERIFY} now`],
 ])
-  test(`localPaths: flags ${name}`, TODO, async () => {
+  test(`localPaths: flags ${name}`, async () => {
     assert.deepEqual(await lineOf(`ok\n${text}`), [2])
   })
 
@@ -174,26 +173,22 @@ for (const [name, text] of [
   ['a file and line', 'scripts/work/verify.mjs:12 and a:b, D1: the database'],
   ['repo-relative paths', 'apps/api/.wrangler/verify and ../../packages/ui'],
 ])
-  test(`localPaths: does not flag ${name}`, TODO, async () => {
+  test(`localPaths: does not flag ${name}`, async () => {
     assert.deepEqual(await lineOf(text), [])
   })
 
-test(
-  'localPaths: reads any tracked text file through check, code included, and skips binaries',
-  TODO,
-  async () => {
-    const code = `const dir = '${OLD_VERIFY}'\n`
-    const docs = {
-      'scripts/x.mjs': code,
-      'docs/x/b.png': `\u0000PNG ${OLD_VERIFY}`,
-    }
-    const problems = check(['scripts/x.mjs', 'docs/x/b.png'], pathsRepo(docs))
-    assert.equal(problems.length, 1, problems.join('\n'))
-    assert.match(problems[0], /^scripts\/x\.mjs:1: /)
-  },
-)
+test('localPaths: reads any tracked text file through check, code included, and skips binaries', async () => {
+  const code = `const dir = '${OLD_VERIFY}'\n`
+  const docs = {
+    'scripts/x.mjs': code,
+    'docs/x/b.png': `\u0000PNG ${OLD_VERIFY}`,
+  }
+  const problems = check(['scripts/x.mjs', 'docs/x/b.png'], pathsRepo(docs))
+  assert.equal(problems.length, 1, problems.join('\n'))
+  assert.match(problems[0], /^scripts\/x\.mjs:1: /)
+})
 
-test('localPaths: project.yaml, the check itself and .work/ are exempt', TODO, async () => {
+test('localPaths: project.yaml, the check itself and .work/ are exempt', async () => {
   const text = `${OLD_VERIFY} ../tkt-work`
   const docs = {
     'project.yaml': `${PROFILE}# ${text}\n`,

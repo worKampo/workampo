@@ -63,7 +63,7 @@ Folders outside the repo have a logical name ([ADR-0081](../adr/0081-coordinator
 
 - Keep the `ticket` folder inside the folder covered by the per-folder git identity ([bootstrap](../process/bootstrap.md)): the default path, next to the main folder, is.
 - `pnpm work start` and `resume` put it on the ticket's branch: if it is missing they create it with `git worktree add`; if it is on another branch with uncommitted changes they refuse, else they `git switch`. Then `pnpm install`, since another branch can need another `node_modules`. They refuse while the main folder is on that branch: git checks out a branch in one worktree only.
-- `pnpm check` fails when a tracked file names an absolute machine path or a local folder name: a drive-letter path, a home folder path (`/Users/<name>`, `/home/<name>`), a `workspace` default path, or a default folder name that differs from its logical name ([`scripts/docs/check-docs.mjs`](../../scripts/docs/check-docs.mjs)).
+- `pnpm check` fails when a tracked file names an absolute machine path or a local folder name: a drive-letter path, a path inside a home folder (under `Users` or `home`), a `workspace` default path, or a default folder name that differs from its logical name ([`scripts/docs/check-docs.mjs`](../../scripts/docs/check-docs.mjs)).
 
 **Once per machine, after the merge of ticket 262** and before the next `pnpm work start`: the former verify folder becomes the `ticket` folder, so the disk use stays the same. From the main folder:
 

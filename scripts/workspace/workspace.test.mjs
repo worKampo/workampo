@@ -96,7 +96,7 @@ const BAD_LOCAL = [
   ['a list', 'ticket: [../a]', /ticket/],
   ['a drive letter with a backslash', `ticket: '${DRIVE}\\work\\wip'`, /ticket/],
   ['a drive letter with a slash', `ticket: '${DRIVE}/work/wip'`, /ticket/],
-  ['a lowercase drive letter', `ticket: 'd:/wip'`, /ticket/],
+  ['a lowercase drive letter', `ticket: '${['d', ':'].join('')}/wip'`, /ticket/],
   ['a leading slash', 'ticket: /srv/wip', /ticket/],
   ['a leading backslash', `ticket: '\\wip'`, /ticket/],
   ['a network share', `ticket: '\\\\server\\share'`, /ticket/],

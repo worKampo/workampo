@@ -1,11 +1,13 @@
 // Fails when a versioned markdown file links to a file or heading that does not exist, uses a
-// [[wikilink]], or an ADR has no valid frontmatter or disagrees with the ADR index.
+// [[wikilink]], or an ADR has no valid frontmatter or disagrees with the ADR index; and when any
+// tracked text file names an absolute machine path or a local folder name (ADR-0043, ADR-0081).
 // Offline by design: external URLs are never fetched. Each rule is one function that takes a
 // parsed document and returns its problems, so a new rule is one more entry in RULES.
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { parse as parseYaml } from 'yaml'
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url))
 const ADR_DIR = 'docs/adr'
@@ -206,15 +208,67 @@ export function adrHeader(doc, { read }) {
   return problems
 }
 
-export const RULES = [brokenLinks, wikilinks, adrHeader]
+// A drive letter not inside a word or URL (`https:/` has a letter before the colon), or a home folder.
+const MACHINE_PATH = [
+  /(?<![\p{L}\p{N}_])[A-Za-z]:[\\/]/u,
+  /(?<![\p{L}\p{N}_.:/-])\/(?:Users|home)\/[^\s/'"`]+/u,
+]
+// The former verify folder; built from parts so this file does not name it.
+const FORMER_FOLDERS = [['workampo', 'verify'].join('-')]
+// project.yaml defines the defaults; this file names the former folder.
+const LOCAL_PATH_EXEMPT = new Set(['project.yaml', 'scripts/docs/check-docs.mjs'])
 
-/** Runs every rule on every markdown file; returns `path:line: message` lines. */
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const asWord = (name) => new RegExp(`(?<![\\w-])${escapeRegExp(name)}(?![\\w-])`)
+
+/** The local names the rule forbids: workspace default paths, and folder names that are not their logical name. */
+function localNames(read) {
+  let workspace = {}
+  try {
+    workspace = parseYaml(read('project.yaml') ?? '')?.workspace ?? {}
+  } catch {
+    // project-check reports a broken profile; this rule then checks only machine paths.
+  }
+  const patterns = FORMER_FOLDERS.map(asWord)
+  for (const [name, path] of Object.entries(workspace)) {
+    if (typeof path !== 'string') continue
+    for (const form of new Set([path, path.replaceAll('/', '\\'), path.replaceAll('\\', '/')]))
+      patterns.push(new RegExp(escapeRegExp(form)))
+    const folder = path.split(/[\\/]/).filter(Boolean).at(-1)
+    if (folder && folder !== name && folder !== '..') patterns.push(asWord(folder))
+  }
+  return patterns
+}
+
+/** Rule: no absolute machine path nor local folder name, in any tracked text file, code included. */
+export function localPaths(doc, { read }) {
+  if (LOCAL_PATH_EXEMPT.has(doc.path)) return []
+  const patterns = [...MACHINE_PATH, ...localNames(read)]
+  const problems = []
+  for (const [i, line] of doc.text.split(/\r?\n/).entries())
+    if (patterns.some((pattern) => pattern.test(line)))
+      problems.push({
+        line: i + 1,
+        message:
+          'a machine path or local folder name: use the logical name (docs/procedures/work.md)',
+      })
+  return problems
+}
+
+export const RULES = [brokenLinks, wikilinks, adrHeader]
+const FILE_RULES = [localPaths]
+
+/** Runs the markdown rules on markdown files and the file rules on every text file; returns `path:line: message` lines. */
 export function check(paths, { files, read }) {
   return paths.flatMap((path) => {
-    const doc = { path, text: read(path) }
-    return RULES.flatMap((rule) => rule(doc, { files, read })).map(
-      (p) => `${path}:${p.line}: ${p.message}`,
-    )
+    if (isTemporary(path)) return []
+    const doc = { path, text: read(path) ?? '' }
+    // A NUL byte: a binary file, not text.
+    if (doc.text.includes('\0')) return []
+    const rules = [...(path.endsWith('.md') ? RULES : []), ...FILE_RULES]
+    return rules
+      .flatMap((rule) => rule(doc, { files, read }))
+      .map((p) => `${path}:${p.line}: ${p.message}`)
   })
 }
 
@@ -239,11 +293,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (!cache.has(path)) cache.set(path, readFileSync(join(ROOT, path), 'utf8'))
     return cache.get(path)
   }
-  const markdown = [...files].filter((f) => f.endsWith('.md') && !isTemporary(f)).sort()
-  const problems = check(markdown, { files, read })
+  const paths = [...files].filter((f) => !isTemporary(f)).sort()
+  const problems = check(paths, { files, read })
   if (problems.length) {
-    console.error(`Docs with broken links or headers:\n- ${problems.join('\n- ')}`)
+    console.error(
+      `Files with broken links, ADR headers or local paths:\n- ${problems.join('\n- ')}`,
+    )
     process.exit(1)
   }
-  console.log(`docs ok (${markdown.length} markdown files)`)
+  const markdown = paths.filter((f) => f.endsWith('.md')).length
+  console.log(`docs ok (${markdown} markdown files, ${paths.length} files checked for local paths)`)
 }
