@@ -1,10 +1,10 @@
 # Progress
 
 Ticket #269 pnpm-work-run-probar-la-carpeta-de · Branch: feature/269-pnpm-work-run-probar-la-carpeta-de
-Step: Build › Verify
-Done in this step: T1, T2, T3; pnpm check green; local smoke of pnpm work run --keep-data on a detached HEAD with an uncommitted file
-In progress: reviewer spec pass
-Next: Work log with the reduced verification package, then pnpm work pr; stop before the person opens it (the coordinator reviews the diff)
-Waiting for human: —
+Step: Deliver › Pull request
+Done in this step: T1 to T5; pnpm check green; reviewer spec passes 1 (fixed in T4) and 2 (clean); Work log posted
+In progress: —
+Next: the coordinator reviews git diff master...feature/269-pnpm-work-run-probar-la-carpeta-de; then the person opens the PR with the command pnpm work pr printed and comments @coderabbitai review
+Waiting for human: coordinator review of the diff before the PR is opened
 Open questions: —
-Updated: 2026-12-04 20:30
+Updated: 2026-12-04 21:20
