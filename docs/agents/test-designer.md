@@ -6,7 +6,7 @@ Write the tests before any implementation exists, so that a misunderstanding sha
 
 ## When
 
-- Tasks (step 4), M and L. Its work is the first wave of `.work/tasks.md`.
+- Tasks (step 4), M and L. Its work is the first wave of `.work/tasks.md`. Always a subagent: only it may write `e2e/acceptance/`, and a project hook lets through only `agent_type` `test-designer` ([ADR-0080](../adr/0080-agent-harness.md)).
 - S hotfix that touches a critical-zone path.
 - Again when the person reopens a scenario with `/reopen-acceptance`, or re-approves examples at stop 1.
 

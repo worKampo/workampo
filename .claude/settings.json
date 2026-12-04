@@ -19,9 +19,15 @@
             "type": "command",
             "command": "node",
             "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/no-entra.mjs"]
+          },
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-acceptance.mjs"]
           }
         ]
       }
     ]
-  }
+  },
+  "claudeMdExcludes": ["**/.claude/CLAUDE.md", "**/.claude/rules/**"]
 }

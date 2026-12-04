@@ -1,39 +1,34 @@
 # Routing
 
-Level per role and per task. Why: [ADR-0022](../adr/0022-model-and-effort-by-complexity.md). This is the only file that names models: to change a model, edit the table below and the `model:` line of the adapters in `.claude/agents/`.
+Level of the orchestrator, the three subagents and searches. Why: [ADR-0022](../adr/0022-model-and-effort-by-complexity.md), [ADR-0080](../adr/0080-agent-harness.md). This is the only file that names models: to change a model, edit the tables below and the `model:` and `effort:` lines of the adapters in `.claude/agents/`.
 
 ## Levels
 
 | Level | Model today | Claude Code `model` | Effort | Use |
 |---|---|---|---|---|
-| fast | Haiku 5.5 | `haiku` | low | Read-only searches, run `pnpm check` and summarize |
-| standard | Sonnet 5.5 | `sonnet` | medium | Well-specified task, small plans, normal review |
-| max | Opus 5.5 | `opus` | high | Design decisions, cross-cutting plans, debugging after the 2nd failure |
+| fast | Haiku 5.5 | `haiku` | `low` | Read-only searches, run `pnpm check` and summarize |
+| standard | Sonnet 5.5 | `sonnet` | `medium` | Well-specified task, normal review |
+| max | Opus 5.5 | `opus` | `high` | Design decisions, cross-cutting plans, security, debugging after the 2nd failure |
 
 ## Always max
 
-Any task that touches auth/session, isolation between companies, migrations, billing or secrets runs at `max`, whatever the role default or the `Level` column says.
+Any task that touches auth/session, isolation between companies, migrations, billing or secrets runs at `max`, whatever the default or the `Level` column says.
 
-## Default level per role
+## Default level
 
-| Role | Default | Raised to `max` when |
+| Who | Default | Raised to `max` when |
 |---|---|---|
-| orchestrator | max | — |
-| slicer | max | — |
-| security-reviewer | max | — |
-| researcher | fast | Escalation only |
-| ui-ux-designer | standard | New complete flow ([ADR-0031](../adr/0031-ui-ux-designer.md)) |
-| planner | standard | `.work/plan.md` in L (cross-cutting plan) |
-| test-designer | standard | Critical zone ([ADR-0030](../adr/0030-test-designer.md)) |
-| implementer | standard | `Level` column says `max` |
-| writer | standard | Escalation only |
-| spec-reviewer | standard | Escalation only |
-| verifier | standard | Escalation only |
+| orchestrator (main session) and its skills | max | — |
+| [test-designer](test-designer.md) | standard | Critical zone ([ADR-0030](../adr/0030-test-designer.md)) |
+| [reviewer](reviewer.md), `spec` and `ui` passes | standard | Escalation only |
+| [reviewer](reviewer.md), `security` pass | max | — |
+| [implementer](implementer.md) | standard | `Level` column says `max` |
+| Searches: the tool's own `Explore` agent | fast | Escalation only |
 
 ## Per task
 
-- The `Level` column of `.work/tasks.md` overrides the role default for that task (except "Always max"). S tickets have no `.work/tasks.md`: role default plus "Always max".
-- The adapter's `model:` is the default. For another level, pass that model when launching the subagent. If the tool cannot set effort per subagent, the model alone carries the level.
+- The `Level` column of `.work/tasks.md` overrides the default for a delegated task (except "Always max"). S tickets have no `.work/tasks.md`: default plus "Always max".
+- The adapter's `model:` and `effort:` are the default. For another level, pass that model (and effort, when the tool takes it) when launching the subagent.
 
 ## Escalation
 

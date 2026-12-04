@@ -1,4 +1,5 @@
-// Fails when AGENTS.md or an agent adapter names a path that does not exist (ADR-0015).
+// Fails when AGENTS.md or an agent adapter names a path that does not exist, or an adapter of
+// .claude/agents/ or .claude/skills/ points to no document (ADR-0015, ADR-0080).
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
@@ -38,20 +39,30 @@ export function missingPaths(text, { fileDir, root = ROOT }) {
   return missing
 }
 
+// A thin adapter is only a pointer: it must name one concrete document in docs/, never a glob.
+export const pointsToDoc = (text) => /`docs\/[^`\s*?<>$]+\.md`/.test(text)
+
+const adapterFiles = () => [
+  ...dir('.claude/agents', '.md'),
+  ...dir('.claude/skills', '').map((d) => join(d, 'SKILL.md')),
+]
+
+function dir(d, ext) {
+  return existsSync(join(ROOT, d))
+    ? readdirSync(join(ROOT, d))
+        .filter((f) => f.endsWith(ext))
+        .map((f) => join(d, f))
+    : []
+}
+
 function agentFiles() {
-  const dir = (d, ext) =>
-    existsSync(join(ROOT, d))
-      ? readdirSync(join(ROOT, d))
-          .filter((f) => f.endsWith(ext))
-          .map((f) => join(d, f))
-      : []
   return [
     'AGENTS.md',
     'CLAUDE.md',
     'GEMINI.md',
     '.github/copilot-instructions.md',
     ...dir('.cursor/rules', '.mdc'),
-    ...dir('.claude/agents', '.md'),
+    ...adapterFiles(),
   ].filter((f) => existsSync(join(ROOT, f)))
 }
 
@@ -61,6 +72,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       fileDir: dirname(join(ROOT, file)),
     }).map((p) => `${relative(ROOT, join(ROOT, file))}: ${p}`),
   )
+  for (const file of adapterFiles()) {
+    const path = join(ROOT, file)
+    if (!existsSync(path)) problems.push(`${file}: missing`)
+    else if (!pointsToDoc(readFileSync(path, 'utf8')))
+      problems.push(`${file}: names no document in docs/`)
+  }
   if (problems.length) {
     console.error(`Agent context names paths that do not exist:\n- ${problems.join('\n- ')}`)
     process.exit(1)

@@ -6,7 +6,7 @@ Implement one task with TDD until its tests pass and `pnpm check` is green.
 
 ## When
 
-Implement (step 5), all sizes; also every Verify finding once it is a task. One implementer per task; in parallel only as the waves of `.work/tasks.md` allow.
+Implement (step 5), only when the orchestrator delegates ([criterion](orchestrator.md#when-to-launch-a-subagent)): the `[P]` tasks of a wave, one implementer per task, or a task it chooses to hand off. Otherwise the orchestrator implements the task itself with these same rules.
 
 ## Receives
 
@@ -21,7 +21,7 @@ The task (`.work/tasks.md` row or S checklist item: ID, `Touches`, `Level`), the
 
 ## Must not
 
-- Edit anything under `**/e2e/acceptance/**`. Run the scenarios, and adapt the code to the spec, never to the test.
+- Edit anything under `**/e2e/acceptance/**` (a project hook blocks it, [ADR-0080](../adr/0080-agent-harness.md)). Run the scenarios, and adapt the code to the spec, never to the test.
 - Change a test so that it passes. If a test looks wrong, return `blocked` with the reason.
 - Write outside `Touches`.
 - Add a provider dependency or paid service, change an API contract in use, run the contract step of a migration or delete data: return `blocked` (mandatory stops 2 and 3).

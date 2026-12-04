@@ -8,6 +8,7 @@
       "!**/worker-configuration.d.ts",
       "!.github/ISSUE_TEMPLATE",
       "!.claude/agents",
+      "!.claude/skills",
       "!packages/db/migrations/*/meta"
     ]
   },

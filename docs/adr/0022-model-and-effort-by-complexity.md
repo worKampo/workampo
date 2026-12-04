@@ -23,6 +23,10 @@ Different tasks need different models and effort levels. The level is chosen per
 - Automatic escalation: a `failed` / `blocked` result retries one level up; it escalates to the person after `max` is exhausted.
 - The level is only used for routing: it is not recorded in the checklist or measured. Table and rules in `docs/agents/routing.md` (a single place to change models).
 
+## Updates
+
+- 2026-12-04 (ticket 260): the levels per role are replaced by the levels of the three subagents and of searches in [ADR-0080](0080-agent-harness.md); the orchestrator works at `max`.
+
 ## Consequences
 
 See Decision.

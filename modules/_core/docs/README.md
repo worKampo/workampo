@@ -54,7 +54,7 @@ Design-system components (`packages/ui`) are not a domain: their rules and examp
 
 1. The examples are approved in the issue (moment 1, [ADR-0020](../../../docs/adr/0020-ticket-lifecycle.md)).
 2. On the branch they are edited directly in the spec, marked `@wip(#n)`; the PR diff is the change spec ([ADR-0024](../../../docs/adr/0024-vision-domains-prds-and-tickets.md)).
-3. The spec reviewer checks that it matches what was approved.
+3. The `spec` pass of the reviewer checks that it matches what was approved.
 
 Every ticket that changes or clarifies behaviour updates the spec of its domain in the same PR, in every size. Examples come from the ticket format of [ADR-0034](../../../docs/adr/0034-prds-slicing-and-ticket-format.md): Gherkin, no Cucumber.
 

@@ -1,7 +1,7 @@
 # Visión del producto
 
 > Estado: borrador. Nombre: **workampo**. Sin dominio propio en esta etapa (`*.workampo.workers.dev`); `workampo.com` aparece en los ejemplos como dominio futuro.
-> Este documento es la entrada del slicer para crear PRDs. Todo PRD hereda lo que dice aquí sin repetirlo.
+> Este documento es la entrada del [troceado](../procedures/slice-prd.md) para crear PRDs. Todo PRD hereda lo que dice aquí sin repetirlo.
 
 ## Visión
 

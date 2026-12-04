@@ -54,6 +54,10 @@ One concept should be both the product document and the grouper of tickets. In a
 - **Definition of Ready** (`docs/process/definition-of-ready.md`): capability, value and at least one example; slicing of its PRD approved (if it has a PRD); dependencies resolved or planned; size confirmed (`size:` label, [ADR-0052](0052-living-specs-only-and-flow-by-size.md)).
 - **Definition of Done** (`docs/process/definition-of-done.md`): clean observation window of the Release (includes `pnpm check`, Verify, Document, moment 2, Staging and moment 3).
 
+## Updates
+
+- 2026-12-04 (ticket 260): slicing is the orchestrator's procedure `docs/procedures/slice-prd.md`, at `max` ([ADR-0080](0080-agent-harness.md)).
+
 ## Consequences
 
 - The user-story format is discarded.
