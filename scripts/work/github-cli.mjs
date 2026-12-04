@@ -228,6 +228,19 @@ export function gitWithToken(run, { gitArgs, token }) {
   }
 }
 
+// The App works over HTTPS: origin is the person's SSH remote.
+export function remoteOf(config, io) {
+  return io.env.GH_TOKEN ? `https://github.com/${config.github.repository}.git` : 'origin'
+}
+
+// Explicit refspecs: a narrowed remote.origin.fetch would leave origin/* stale.
+export function fetchRef({ ref, config, io, act }) {
+  const refspec = `${ref}:${ref.replace('refs/heads/', 'refs/remotes/origin/')}`
+  const fetchArgs = ['fetch', remoteOf(config, io), refspec]
+  const token = io.env.GH_TOKEN
+  return token ? gitWithToken(act, { gitArgs: fetchArgs, token }) : act('git', fetchArgs)
+}
+
 export function push(io, { branch, args, config }) {
   const token = io.env.GH_TOKEN
   if (!token) return actor(args, io)('git', ['push', '-u', 'origin', branch])

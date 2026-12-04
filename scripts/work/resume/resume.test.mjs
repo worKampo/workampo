@@ -36,9 +36,7 @@ test('resume without a number lists tickets when not interactive', async () => {
   assert.ok(!io.calls.some((call) => call[1] === 'switch'))
 })
 
-test('resume --dry-run prints the switch of the ticket folder and the reading order without switching', {
-  todo: 'T1 of ticket 262',
-}, async () => {
+test('resume --dry-run prints the switch of the ticket folder and the reading order without switching', async () => {
   const io = fakeIo(
     {
       ...workspaceGit({ ticket: { branch: 'master' } }),
@@ -109,7 +107,6 @@ test('progress: a later "Progress" comment by anyone else is ignored and the sou
 })
 
 // Ticket 262: resume puts the `ticket` folder on the branch, never the current one.
-const TODO = { todo: 'T1 of ticket 262' }
 const TICKET = slashes(TICKET_DIR)
 const BRANCH_9 = 'feature/9-automation'
 const resumeIo = ({ ticket = null, status = '' } = {}) =>
@@ -131,18 +128,14 @@ const resumeIo = ({ ticket = null, status = '' } = {}) =>
   )
 const switchesHere = (io) => inMain(io).filter((c) => /^git (switch|checkout)( |$)/.test(c))
 
-test(
-  'resume switches a clean ticket folder on another branch with git -C, not the current folder',
-  TODO,
-  async () => {
-    const io = resumeIo({ ticket: { branch: 'master' } })
-    await resume(io, { args: { numbers: [9], dryRun: false }, config: CONFIG })
-    assert.ok(joined(io).includes(`git -C ${TICKET} switch ${BRANCH_9}`), joined(io).join('\n'))
-    assert.deepEqual(switchesHere(io), [])
-  },
-)
+test('resume switches a clean ticket folder on another branch with git -C, not the current folder', async () => {
+  const io = resumeIo({ ticket: { branch: 'master' } })
+  await resume(io, { args: { numbers: [9], dryRun: false }, config: CONFIG })
+  assert.ok(joined(io).includes(`git -C ${TICKET} switch ${BRANCH_9}`), joined(io).join('\n'))
+  assert.deepEqual(switchesHere(io), [])
+})
 
-test('resume adds the ticket folder as a worktree when it is missing', TODO, async () => {
+test('resume adds the ticket folder as a worktree when it is missing', async () => {
   const io = resumeIo()
   await resume(io, { args: { numbers: [9], dryRun: false }, config: CONFIG })
   assert.ok(
@@ -152,31 +145,27 @@ test('resume adds the ticket folder as a worktree when it is missing', TODO, asy
   assert.deepEqual(switchesHere(io), [])
 })
 
-test(
-  'resume refuses uncommitted changes in the ticket folder, and ignores those of the current one',
-  TODO,
-  async () => {
-    const dirty = resumeIo({ ticket: { branch: 'master', dirty: ' M a.mjs\n' } })
-    await assert.rejects(
-      resume(dirty, { args: { numbers: [9], dryRun: false }, config: CONFIG }),
-      /uncommitted/,
-    )
-    assert.ok(!joined(dirty).some((c) => / switch | worktree add /.test(c)))
+test('resume refuses uncommitted changes in the ticket folder, and ignores those of the current one', async () => {
+  const dirty = resumeIo({ ticket: { branch: 'master', dirty: ' M a.mjs\n' } })
+  await assert.rejects(
+    resume(dirty, { args: { numbers: [9], dryRun: false }, config: CONFIG }),
+    /uncommitted/,
+  )
+  assert.ok(!joined(dirty).some((c) => / switch | worktree add /.test(c)))
 
-    const here = resumeIo({ ticket: { branch: 'master' }, status: ' M notes.md\n' })
-    await resume(here, { args: { numbers: [9], dryRun: false }, config: CONFIG })
-    assert.ok(joined(here).includes(`git -C ${TICKET} switch ${BRANCH_9}`))
-  },
-)
+  const here = resumeIo({ ticket: { branch: 'master' }, status: ' M notes.md\n' })
+  await resume(here, { args: { numbers: [9], dryRun: false }, config: CONFIG })
+  assert.ok(joined(here).includes(`git -C ${TICKET} switch ${BRANCH_9}`))
+})
 
-test('resume with the ticket folder already on the branch switches nothing', TODO, async () => {
+test('resume with the ticket folder already on the branch switches nothing', async () => {
   const io = resumeIo({ ticket: { branch: BRANCH_9 } })
   await resume(io, { args: { numbers: [9], dryRun: false }, config: CONFIG })
   assert.ok(!joined(io).some((c) => / switch | worktree add /.test(c)), joined(io).join('\n'))
   assert.ok(io.calls.some((call) => slashes(call.join(' ')).startsWith(`git -C ${TICKET} branch`)))
 })
 
-test('resume --dry-run prints the switch of the ticket folder and runs none', TODO, async () => {
+test('resume --dry-run prints the switch of the ticket folder and runs none', async () => {
   const io = resumeIo({ ticket: { branch: 'master' } })
   await resume(io, { args: { numbers: [9], dryRun: true }, config: CONFIG })
   assert.match(

@@ -25,7 +25,6 @@ import {
 } from '../work-test-support.mjs'
 import { progressText, slugify, start } from './start.mjs'
 
-const TODO = { todo: 'T1 of ticket 262' }
 const MASTER_SHA = 'f00dfeed00000000000000000000000000000000'
 const TICKET = slashes(TICKET_DIR)
 // What start changes, with `-C <main folder>` dropped (inMain): `-C <ticket folder>` stays visible.
@@ -48,7 +47,10 @@ const refinementComment = (date) => ({
 })
 const RECENT_REFINEMENT = refinementComment('2026-11-10T09:00:00Z')
 
-const commitMessage = (io) => io.calls.find((call) => call[1] === 'commit')?.[3]
+const commitMessage = (io) => {
+  const call = io.calls.find((c) => c[0] === 'git' && c.includes('commit'))
+  return call?.[call.indexOf('-m') + 1]
+}
 
 /**
  * ticket: the `ticket` folder, null when missing, else { branch, dirty }. mainBranch: the main folder's branch.
@@ -110,53 +112,50 @@ test('start refuses an issue without size: or closed, before writing anything', 
   assert.deepEqual(writeCalls(wrongUser), [])
 })
 
-test(
-  'start creates the branch from master without switching, adds the ticket folder on it, commits PROGRESS.md there, moves the card, pushes with the App token',
-  TODO,
-  () => {
-    const io = startIo({}, { env: { GH_TOKEN: TOKEN } })
-    start(io, { args: { numbers: [15] }, config: CONFIG })
-    const done = effects(io)
-    assert.ok(
-      inOrder(done, [
-        'git fetch https://github.com/worKampo/workampo.git refs/heads/master:refs/remotes/origin/master',
-        `git branch --no-track ${BRANCH_15} ${MASTER_SHA}`,
-        'git worktree prune',
-        `git worktree add ${TICKET} ${BRANCH_15}`,
-        `git -C ${TICKET} add -- .work/PROGRESS.md`,
-        `git -C ${TICKET} commit -m chore: start ticket 15\n\nRefs: #15\nPRD: #12`,
-        `git push https://github.com/worKampo/workampo.git ${BRANCH_15}`,
-      ]),
-      done.join('\n'),
-    )
-    assert.ok(
-      inOrder(done, [
-        'gh project item-add 1 --owner worKampo --format json --url https://github.com/worKampo/workampo/issues/15',
-        'gh project item-edit --id I1 --project-id P1 --field-id F1 --single-select-option-id O-Define',
-      ]),
-    )
-    assert.deepEqual(switchesMain(io), [])
-    assert.ok(!done.some((c) => / switch /.test(c)), done.join('\n'))
-    assert.ok(!done.some((c) => c.startsWith('gh issue develop')))
+test('start creates the branch from master without switching, adds the ticket folder on it, commits PROGRESS.md there, moves the card, pushes with the App token', () => {
+  const io = startIo({}, { env: { GH_TOKEN: TOKEN } })
+  start(io, { args: { numbers: [15] }, config: CONFIG })
+  const done = effects(io)
+  assert.ok(
+    inOrder(done, [
+      'git fetch https://github.com/worKampo/workampo.git refs/heads/master:refs/remotes/origin/master',
+      `git branch --no-track ${BRANCH_15} ${MASTER_SHA}`,
+      'git worktree prune',
+      `git worktree add ${TICKET} ${BRANCH_15}`,
+      `git -C ${TICKET} add -- .work/PROGRESS.md`,
+      `git -C ${TICKET} commit -m chore: start ticket 15\n\nRefs: #15\nPRD: #12`,
+      `git push https://github.com/worKampo/workampo.git ${BRANCH_15}`,
+    ]),
+    done.join('\n'),
+  )
+  assert.ok(
+    inOrder(done, [
+      'gh project item-add 1 --owner worKampo --format json --url https://github.com/worKampo/workampo/issues/15',
+      'gh project item-edit --id I1 --project-id P1 --field-id F1 --single-select-option-id O-Define',
+    ]),
+  )
+  assert.deepEqual(switchesMain(io), [])
+  assert.ok(!done.some((c) => / switch /.test(c)), done.join('\n'))
+  assert.ok(!done.some((c) => c.startsWith('gh issue develop')))
 
-    // The fetch and the push carry the token in their environment, never in argv.
-    const lines = joined(io)
-    for (const index of [
-      lines.findIndex((c) => c.startsWith('git fetch https://')),
-      lines.findIndex((c) => /^git (-C \S+ )?push https:\/\//.test(c)),
-    ])
-      assert.deepEqual(io.options[index].env, pushEnv(TOKEN))
-    assert.ok(!io.calls.flat().some((arg) => arg.includes(TOKEN)))
+  // The fetch and the push carry the token in their environment, never in argv.
+  const lines = joined(io)
+  for (const index of [
+    lines.findIndex((c) => c.startsWith('git fetch https://')),
+    lines.findIndex((c) => /^git (-C \S+ )?push https:\/\//.test(c)),
+  ])
+    assert.deepEqual(io.options[index].env, pushEnv(TOKEN))
+  assert.ok(!io.calls.flat().some((arg) => arg.includes(TOKEN)))
 
-    // pnpm install runs in the ticket folder, after it is on the branch.
-    const install = installAt(io)
-    assert.ok(install > lines.findIndex((c) => c.startsWith('git worktree add')), lines.join('\n'))
-    assert.equal(ranIn(io, install), TICKET)
+  // pnpm install runs in the ticket folder, after it is on the branch.
+  const install = installAt(io)
+  assert.ok(install > lines.findIndex((c) => c.startsWith('git worktree add')), lines.join('\n'))
+  assert.equal(ranIn(io, install), TICKET)
 
-    assert.deepEqual(Object.keys(io.writes), [`${TICKET}/.work/PROGRESS.md`])
-    assert.equal(
-      io.writes[`${TICKET}/.work/PROGRESS.md`],
-      `# Progress
+  assert.deepEqual(Object.keys(io.writes), [`${TICKET}/.work/PROGRESS.md`])
+  assert.equal(
+    io.writes[`${TICKET}/.work/PROGRESS.md`],
+    `# Progress
 
 PRD #12 · Ticket #15 invitar-por-email-a-los-miembros · Branch: ${BRANCH_15}
 Step: Define › Discover
@@ -167,54 +166,45 @@ Waiting for human: —
 Open questions: —
 Updated: 2026-11-18 10:42
 `,
-    )
-    // It says where the ticket's session opens.
-    assert.ok(slashes(said(io)).includes(TICKET), said(io))
-    assert.ok(!said(io).includes(TOKEN))
-  },
-)
+  )
+  // It says where the ticket's session opens.
+  assert.ok(slashes(said(io)).includes(TICKET), said(io))
+  assert.ok(!said(io).includes(TOKEN))
+})
 
-test(
-  'start reuses a branch pushed but not local: fetches it and creates it from origin without switching',
-  TODO,
-  () => {
-    const rerun = startIo(
-      { 'git ls-remote': `abc\trefs/heads/${BRANCH_15}\n` },
-      { env: { GH_TOKEN: TOKEN } },
-    )
-    start(rerun, { args: { numbers: [15] }, config: CONFIG })
-    const done = effects(rerun)
-    assert.ok(
-      inOrder(done, [
-        `git fetch https://github.com/worKampo/workampo.git refs/heads/${BRANCH_15}:refs/remotes/origin/${BRANCH_15}`,
-        `git branch --no-track ${BRANCH_15} origin/${BRANCH_15}`,
-        `git worktree add ${TICKET} ${BRANCH_15}`,
-      ]),
-      done.join('\n'),
-    )
-    assert.deepEqual(switchesMain(rerun), [])
-    assert.ok(!done.some((c) => c.startsWith('gh issue develop')))
-  },
-)
+test('start reuses a branch pushed but not local: fetches it and creates it from origin without switching', () => {
+  const rerun = startIo(
+    { 'git ls-remote': `abc\trefs/heads/${BRANCH_15}\n` },
+    { env: { GH_TOKEN: TOKEN } },
+  )
+  start(rerun, { args: { numbers: [15] }, config: CONFIG })
+  const done = effects(rerun)
+  assert.ok(
+    inOrder(done, [
+      `git fetch https://github.com/worKampo/workampo.git refs/heads/${BRANCH_15}:refs/remotes/origin/${BRANCH_15}`,
+      `git branch --no-track ${BRANCH_15} origin/${BRANCH_15}`,
+      `git worktree add ${TICKET} ${BRANCH_15}`,
+    ]),
+    done.join('\n'),
+  )
+  assert.deepEqual(switchesMain(rerun), [])
+  assert.ok(!done.some((c) => c.startsWith('gh issue develop')))
+})
 
-test(
-  'start refuses when the main folder is on the ticket branch, before changing anything',
-  TODO,
-  () => {
-    const io = startIo({}, { mainBranch: BRANCH_15 })
-    assert.throws(
-      () => start(io, { args: { numbers: [15] }, config: CONFIG }),
-      /switch the main folder to master first/,
-    )
-    assert.deepEqual(
-      effects(io).filter((c) => !c.startsWith('git fetch')),
-      [],
-    )
-    assert.deepEqual(io.writes, {})
-  },
-)
+test('start refuses when the main folder is on the ticket branch, before changing anything', () => {
+  const io = startIo({}, { mainBranch: BRANCH_15 })
+  assert.throws(
+    () => start(io, { args: { numbers: [15] }, config: CONFIG }),
+    /switch the main folder to master first/,
+  )
+  assert.deepEqual(
+    effects(io).filter((c) => !c.startsWith('git fetch')),
+    [],
+  )
+  assert.deepEqual(io.writes, {})
+})
 
-test('start refuses a ticket folder on another branch with uncommitted changes', TODO, () => {
+test('start refuses a ticket folder on another branch with uncommitted changes', () => {
   const io = startIo({}, { ticket: { branch: 'feature/12-invite-by-email', dirty: ' M a.mjs\n' } })
   assert.throws(() => start(io, { args: { numbers: [15] }, config: CONFIG }), /uncommitted/)
   const done = effects(io)
@@ -225,104 +215,92 @@ test('start refuses a ticket folder on another branch with uncommitted changes',
   assert.deepEqual(io.writes, {})
 })
 
-test(
-  'start switches a clean ticket folder on another branch with git -C, never adding a worktree',
-  TODO,
-  () => {
-    const io = startIo({}, { ticket: { branch: 'feature/12-invite-by-email' } })
-    start(io, { args: { numbers: [15] }, config: CONFIG })
-    const done = effects(io)
-    assert.ok(
-      inOrder(done, [
-        `git branch --no-track ${BRANCH_15} ${MASTER_SHA}`,
-        `git -C ${TICKET} switch ${BRANCH_15}`,
-        `git -C ${TICKET} add -- .work/PROGRESS.md`,
-      ]),
-      done.join('\n'),
-    )
-    assert.ok(!done.some((c) => c.startsWith('git worktree add')))
-    assert.deepEqual(switchesMain(io), [])
-    assert.equal(ranIn(io, installAt(io)), TICKET)
-  },
-)
+test('start switches a clean ticket folder on another branch with git -C, never adding a worktree', () => {
+  const io = startIo({}, { ticket: { branch: 'feature/12-invite-by-email' } })
+  start(io, { args: { numbers: [15] }, config: CONFIG })
+  const done = effects(io)
+  assert.ok(
+    inOrder(done, [
+      `git branch --no-track ${BRANCH_15} ${MASTER_SHA}`,
+      `git -C ${TICKET} switch ${BRANCH_15}`,
+      `git -C ${TICKET} add -- .work/PROGRESS.md`,
+    ]),
+    done.join('\n'),
+  )
+  assert.ok(!done.some((c) => c.startsWith('git worktree add')))
+  assert.deepEqual(switchesMain(io), [])
+  assert.equal(ranIn(io, installAt(io)), TICKET)
+})
 
-test(
-  'start with uncommitted changes in the current folder still starts: only the ticket folder counts',
-  TODO,
-  () => {
-    const io = startIo({ 'git status --porcelain': ' M notes.md\n' })
-    start(io, { args: { numbers: [15] }, config: CONFIG })
-    assert.ok(effects(io).includes(`git worktree add ${TICKET} ${BRANCH_15}`))
-    assert.deepEqual(switchesMain(io), [])
-  },
-)
+test('start with uncommitted changes in the current folder still starts: only the ticket folder counts', () => {
+  const io = startIo({ 'git status --porcelain': ' M notes.md\n' })
+  start(io, { args: { numbers: [15] }, config: CONFIG })
+  assert.ok(effects(io).includes(`git worktree add ${TICKET} ${BRANCH_15}`))
+  assert.deepEqual(switchesMain(io), [])
+})
 
-test(
-  'start: S goes to Build, bugs to bugfix/, the parent comes from the sub-issue API, the person pushes to origin',
-  TODO,
-  () => {
-    const io = startIo({
-      'gh issue view 15': {
-        ...ISSUE_15,
-        body: '',
-        labels: [{ name: 'size:S' }, { name: 'type:bug' }],
-      },
-      'gh api repos/worKampo/workampo/issues/15/parent': '7\n',
-    })
-    start(io, { args: { numbers: [15] }, config: CONFIG })
-    const writes = effects(io)
-    assert.ok(
-      inOrder(writes, [
-        'git fetch origin refs/heads/master:refs/remotes/origin/master',
-        `git branch --no-track bugfix/15-invitar-por-email-a-los-miembros ${MASTER_SHA}`,
-        `git worktree add ${TICKET} bugfix/15-invitar-por-email-a-los-miembros`,
-      ]),
-      writes.join('\n'),
-    )
+test('start: S goes to Build, bugs to bugfix/, the parent comes from the sub-issue API, the person pushes to origin', () => {
+  const io = startIo({
+    'gh issue view 15': {
+      ...ISSUE_15,
+      body: '',
+      labels: [{ name: 'size:S' }, { name: 'type:bug' }],
+    },
+    'gh api repos/worKampo/workampo/issues/15/parent': '7\n',
+  })
+  start(io, { args: { numbers: [15] }, config: CONFIG })
+  const writes = effects(io)
+  assert.ok(
+    inOrder(writes, [
+      'git fetch origin refs/heads/master:refs/remotes/origin/master',
+      `git branch --no-track bugfix/15-invitar-por-email-a-los-miembros ${MASTER_SHA}`,
+      `git worktree add ${TICKET} bugfix/15-invitar-por-email-a-los-miembros`,
+    ]),
+    writes.join('\n'),
+  )
 
-    // The person's re-run also reuses a branch pushed from elsewhere since the last fetch.
-    const rerun = startIo({ 'git ls-remote': `abc\trefs/heads/${BRANCH_15}\n` })
-    start(rerun, { args: { numbers: [15] }, config: CONFIG })
-    assert.ok(
-      inOrder(effects(rerun), [
-        `git fetch origin refs/heads/${BRANCH_15}:refs/remotes/origin/${BRANCH_15}`,
-        `git branch --no-track ${BRANCH_15} origin/${BRANCH_15}`,
-      ]),
-      effects(rerun).join('\n'),
-    )
-    assert.deepEqual(switchesMain(rerun), [])
-    assert.ok(!writes.some((c) => c.startsWith('gh issue develop')))
-    assert.match(commitMessage(io), /Refs: #15\nPRD: #7$/)
-    assert.match(
-      io.writes[`${TICKET}/.work/PROGRESS.md`] ?? '',
-      /^PRD #7 · Ticket #15 .*\nStep: Build › Implement$/m,
-    )
-    assert.ok(
-      writes.includes(
-        'gh project item-edit --id I1 --project-id P1 --field-id F1 --single-select-option-id O-Build',
-      ),
-    )
-    assert.ok(
-      writes.some((c) =>
-        /^git (-C \S+ )?push -u origin bugfix\/15-invitar-por-email-a-los-miembros$/.test(c),
-      ),
-      writes.join('\n'),
-    )
-    assert.equal(
-      progressText({
-        number: 3,
-        slug: 'x',
-        branch: 'feature/3-x',
-        parent: null,
-        size: 'S',
-        updated: 'u',
-      }).split('\n')[2],
-      'Ticket #3 x · Branch: feature/3-x',
-    )
-  },
-)
+  // The person's re-run also reuses a branch pushed from elsewhere since the last fetch.
+  const rerun = startIo({ 'git ls-remote': `abc\trefs/heads/${BRANCH_15}\n` })
+  start(rerun, { args: { numbers: [15] }, config: CONFIG })
+  assert.ok(
+    inOrder(effects(rerun), [
+      `git fetch origin refs/heads/${BRANCH_15}:refs/remotes/origin/${BRANCH_15}`,
+      `git branch --no-track ${BRANCH_15} origin/${BRANCH_15}`,
+    ]),
+    effects(rerun).join('\n'),
+  )
+  assert.deepEqual(switchesMain(rerun), [])
+  assert.ok(!writes.some((c) => c.startsWith('gh issue develop')))
+  assert.match(commitMessage(io), /Refs: #15\nPRD: #7$/)
+  assert.match(
+    io.writes[`${TICKET}/.work/PROGRESS.md`] ?? '',
+    /^PRD #7 · Ticket #15 .*\nStep: Build › Implement$/m,
+  )
+  assert.ok(
+    writes.includes(
+      'gh project item-edit --id I1 --project-id P1 --field-id F1 --single-select-option-id O-Build',
+    ),
+  )
+  assert.ok(
+    writes.some((c) =>
+      /^git (-C \S+ )?push -u origin bugfix\/15-invitar-por-email-a-los-miembros$/.test(c),
+    ),
+    writes.join('\n'),
+  )
+  assert.equal(
+    progressText({
+      number: 3,
+      slug: 'x',
+      branch: 'feature/3-x',
+      parent: null,
+      size: 'S',
+      updated: 'u',
+    }).split('\n')[2],
+    'Ticket #3 x · Branch: feature/3-x',
+  )
+})
 
-test('start again on an existing branch with the ticket folder on it changes nothing', TODO, () => {
+test('start again on an existing branch with the ticket folder on it changes nothing', () => {
   const io = startIo(
     {
       'git for-each-ref': `${BRANCH_15}\n`,
@@ -343,33 +321,29 @@ test('start again on an existing branch with the ticket folder on it changes not
   assert.match(io.output.join('\n'), /already on/)
 })
 
-test(
-  'start again on a branch only on origin with PROGRESS.md creates it locally and puts the ticket folder on it',
-  TODO,
-  () => {
-    const elsewhere = startIo(
-      {
-        'git for-each-ref': `origin/${BRANCH_15}\n`,
-        [`git show origin/${BRANCH_15}:.work/PROGRESS.md`]: PROGRESS,
-        [`git cat-file -e origin/${BRANCH_15}:.work/PROGRESS.md`]: '',
-      },
-      { ticket: { branch: 'master' } },
-    )
-    start(elsewhere, { args: { numbers: [15] }, config: CONFIG })
-    const done = effects(elsewhere)
-    assert.ok(
-      inOrder(done, [
-        `git branch --no-track ${BRANCH_15} origin/${BRANCH_15}`,
-        `git -C ${TICKET} switch ${BRANCH_15}`,
-      ]),
-      done.join('\n'),
-    )
-    assert.ok(!done.some((c) => /commit|gh issue develop/.test(c)))
-    assert.deepEqual(switchesMain(elsewhere), [])
-  },
-)
+test('start again on a branch only on origin with PROGRESS.md creates it locally and puts the ticket folder on it', () => {
+  const elsewhere = startIo(
+    {
+      'git for-each-ref': `origin/${BRANCH_15}\n`,
+      [`git show origin/${BRANCH_15}:.work/PROGRESS.md`]: PROGRESS,
+      [`git cat-file -e origin/${BRANCH_15}:.work/PROGRESS.md`]: '',
+    },
+    { ticket: { branch: 'master' } },
+  )
+  start(elsewhere, { args: { numbers: [15] }, config: CONFIG })
+  const done = effects(elsewhere)
+  assert.ok(
+    inOrder(done, [
+      `git branch --no-track ${BRANCH_15} origin/${BRANCH_15}`,
+      `git -C ${TICKET} switch ${BRANCH_15}`,
+    ]),
+    done.join('\n'),
+  )
+  assert.ok(!done.some((c) => /commit|gh issue develop/.test(c)))
+  assert.deepEqual(switchesMain(elsewhere), [])
+})
 
-test('start --dry-run prints every action, writes nothing and never prints the token', TODO, () => {
+test('start --dry-run prints every action, writes nothing and never prints the token', () => {
   const io = startIo({}, { env: { GH_TOKEN: TOKEN } })
   start(io, { args: { numbers: [15], dryRun: true }, config: CONFIG })
   assert.deepEqual(writeCalls(io), [])
@@ -409,17 +383,13 @@ const createsBranch = (io) => startedWrites(io).some((c) => c.startsWith('git br
 const patchCall = (io) =>
   io.calls.find((call) => call.includes('PATCH') && call.join(' ').includes('issues/comments/901'))
 
-test(
-  'start reads the refinement and starts as today when it is recent with no later commit',
-  TODO,
-  async () => {
-    const io = startIo()
-    await start(io, { args: { numbers: [15] }, config: CONFIG })
-    assert.ok(io.calls.some((call) => call.join(' ').includes('issues/15/comments')))
-    assert.ok(createsBranch(io), startedWrites(io).join('\n'))
-    assert.equal(patchCall(io), undefined)
-  },
-)
+test('start reads the refinement and starts as today when it is recent with no later commit', async () => {
+  const io = startIo()
+  await start(io, { args: { numbers: [15] }, config: CONFIG })
+  assert.ok(io.calls.some((call) => call.join(' ').includes('issues/15/comments')))
+  assert.ok(createsBranch(io), startedWrites(io).join('\n'))
+  assert.equal(patchCall(io), undefined)
+})
 
 test('start stops on an old refinement before creating the branch or moving the card', async () => {
   const io = startIo(withComments([OLD_REFINEMENT]))
@@ -436,34 +406,30 @@ test('start stops on an old refinement before creating the branch or moving the 
   assert.deepEqual(io.writes, {})
 })
 
-test(
-  'start on a ticket whose branch exists resumes it without the refinement check',
-  TODO,
-  async () => {
-    const readsComments = (io) =>
-      io.calls.some((call) => call.join(' ').includes('issues/15/comments'))
-    const local = startIo({
-      ...withComments([OLD_REFINEMENT]),
-      'git for-each-ref': `${BRANCH_15}\n`,
-      [`git show ${BRANCH_15}:.work/PROGRESS.md`]: PROGRESS,
-      [`git cat-file -e ${BRANCH_15}:.work/PROGRESS.md`]: '',
-    })
-    await start(local, { args: { numbers: [15] }, config: CONFIG })
-    assert.ok(!readsComments(local))
-    assert.ok(startedWrites(local).includes(`git worktree add ${TICKET} ${BRANCH_15}`))
-    assert.ok(!createsBranch(local))
+test('start on a ticket whose branch exists resumes it without the refinement check', async () => {
+  const readsComments = (io) =>
+    io.calls.some((call) => call.join(' ').includes('issues/15/comments'))
+  const local = startIo({
+    ...withComments([OLD_REFINEMENT]),
+    'git for-each-ref': `${BRANCH_15}\n`,
+    [`git show ${BRANCH_15}:.work/PROGRESS.md`]: PROGRESS,
+    [`git cat-file -e ${BRANCH_15}:.work/PROGRESS.md`]: '',
+  })
+  await start(local, { args: { numbers: [15] }, config: CONFIG })
+  assert.ok(!readsComments(local))
+  assert.ok(startedWrites(local).includes(`git worktree add ${TICKET} ${BRANCH_15}`))
+  assert.ok(!createsBranch(local))
 
-    const remote = startIo({
-      ...withComments([OLD_REFINEMENT]),
-      'git ls-remote': `abc\trefs/heads/${BRANCH_15}\n`,
-    })
-    await start(remote, { args: { numbers: [15] }, config: CONFIG })
-    assert.ok(!readsComments(remote))
-    assert.ok(
-      startedWrites(remote).includes(`git branch --no-track ${BRANCH_15} origin/${BRANCH_15}`),
-    )
-  },
-)
+  const remote = startIo({
+    ...withComments([OLD_REFINEMENT]),
+    'git ls-remote': `abc\trefs/heads/${BRANCH_15}\n`,
+  })
+  await start(remote, { args: { numbers: [15] }, config: CONFIG })
+  assert.ok(!readsComments(remote))
+  assert.ok(
+    startedWrites(remote).includes(`git branch --no-track ${BRANCH_15} origin/${BRANCH_15}`),
+  )
+})
 
 test('start stops on a later master commit to a named path, read from the real git log format', async () => {
   const log = [
@@ -500,25 +466,21 @@ test('start stops on a later master commit to a named path, read from the real g
   assert.deepEqual(startedWrites(io), [])
 })
 
-test(
-  'start branches from the exact master commit the refinement check saw, fetching once',
-  TODO,
-  async () => {
-    const io = startIo({
-      'gh issue view 15': { ...ISSUE_15, body: 'Changes `scripts/work/work.mjs`.' },
-    })
-    await start(io, { args: { numbers: [15] }, config: CONFIG })
-    const lines = inMain(io)
-    const fetches = lines.filter((c) => c.startsWith('git fetch'))
-    assert.deepEqual(fetches, ['git fetch origin refs/heads/master:refs/remotes/origin/master'])
-    const fetchAt = lines.indexOf(fetches[0])
-    const revParseAt = lines.indexOf('git rev-parse origin/master')
-    const logAt = lines.findIndex((c) => c.startsWith('git log'))
-    assert.ok(fetchAt < revParseAt && revParseAt < logAt, lines.join('\n'))
-    assert.ok(lines[logAt].includes(` ${MASTER_SHA} -- `), lines[logAt])
-    assert.ok(lines.includes(`git branch --no-track ${BRANCH_15} ${MASTER_SHA}`), lines.join('\n'))
-  },
-)
+test('start branches from the exact master commit the refinement check saw, fetching once', async () => {
+  const io = startIo({
+    'gh issue view 15': { ...ISSUE_15, body: 'Changes `scripts/work/work.mjs`.' },
+  })
+  await start(io, { args: { numbers: [15] }, config: CONFIG })
+  const lines = inMain(io)
+  const fetches = lines.filter((c) => c.startsWith('git fetch'))
+  assert.deepEqual(fetches, ['git fetch origin refs/heads/master:refs/remotes/origin/master'])
+  const fetchAt = lines.indexOf(fetches[0])
+  const revParseAt = lines.indexOf('git rev-parse origin/master')
+  const logAt = lines.findIndex((c) => c.startsWith('git log'))
+  assert.ok(fetchAt < revParseAt && revParseAt < logAt, lines.join('\n'))
+  assert.ok(lines[logAt].includes(` ${MASTER_SHA} -- `), lines[logAt])
+  assert.ok(lines.includes(`git branch --no-track ${BRANCH_15} ${MASTER_SHA}`), lines.join('\n'))
+})
 
 test('start stops without a "Refinement" comment and says so', async () => {
   const stranger = { ...RECENT_REFINEMENT, user: { login: 'someone', type: 'User' } }
@@ -530,19 +492,15 @@ test('start stops without a "Refinement" comment and says so', async () => {
   assert.deepEqual(startedWrites(io), [])
 })
 
-test(
-  'start --refined-ok goes on after the review and dates the "Refinement" comment today',
-  TODO,
-  async () => {
-    const io = startIo({ ...withComments([OLD_REFINEMENT]), 'gh api': '{}' })
-    await start(io, { args: { numbers: [15], refinedOk: true }, config: CONFIG })
-    const patch = patchCall(io)
-    assert.ok(patch, io.calls.map((call) => call.join(' ')).join('\n'))
-    assert.equal(patch[0], 'gh')
-    assert.match([...patch, ...io.inputs].join('\n'), /## Refinement \(2026-11-18\)/)
-    assert.ok(createsBranch(io))
-  },
-)
+test('start --refined-ok goes on after the review and dates the "Refinement" comment today', async () => {
+  const io = startIo({ ...withComments([OLD_REFINEMENT]), 'gh api': '{}' })
+  await start(io, { args: { numbers: [15], refinedOk: true }, config: CONFIG })
+  const patch = patchCall(io)
+  assert.ok(patch, io.calls.map((call) => call.join(' ')).join('\n'))
+  assert.equal(patch[0], 'gh')
+  assert.match([...patch, ...io.inputs].join('\n'), /## Refinement \(2026-11-18\)/)
+  assert.ok(createsBranch(io))
+})
 
 test('start --refined-ok --dry-run only prints the comment update', async () => {
   const io = startIo({ ...withComments([OLD_REFINEMENT]), 'gh api': '{}' })
