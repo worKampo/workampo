@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-04
 related: [15, 16, 21, 22, 30, 31, 32, 34, 43, 58]
 ---
@@ -17,6 +17,8 @@ Real use in worKampo sessions: 271 subagent launches between 2026-11-09 and 2026
 - Claude Code (documentation checked for version 2.1.289): a `PreToolUse` hook's input carries `agent_type` when it fires inside a subagent or a session started with `--agent`, and not in a plain main session; hooks of the project settings also run inside subagents. Project settings `enabledPlugins`, `skillOverrides` (per skill name; not plugin skills) and `claudeMdExcludes` (globs on absolute paths) turn off what comes from the user's `~/.claude/`.
 
 ## Decision
+
+Approved by the person on 2026-12-04 (ticket 260).
 
 1. **Criterion**: the orchestrator does the work of each step itself, with a skill. It launches a subagent only for (a) an information barrier, (b) work that would load its context heavily (broad searches, walking the app in a browser, large logs), (c) `[P]` tasks in parallel, or (d) mechanical work for a cheaper model.
 2. **Three subagents**, always launched with their type (`subagent_type`), never as `general-purpose` with a role brief:
