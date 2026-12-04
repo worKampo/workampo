@@ -49,6 +49,8 @@ export function prLabels(issue) {
     .filter((name) => /^(type|area|size):/.test(name))
 }
 
+const PLACEHOLDER = '<!-- Filled by the agent:'
+
 export function prBody({ number, parent, summary }) {
   // The heading is ours: a summary that starts with its own would show it twice.
   // Only the heading and the blank lines after it go: the first line's indentation stays.
@@ -61,7 +63,7 @@ export function prBody({ number, parent, summary }) {
 
 ## Summary
 
-${text || '<!-- Filled by the agent: pnpm work pr --body-file <summary.md> -->'}
+${text || `${PLACEHOLDER} pnpm work pr --body-file <summary.md> -->`}
 `
 }
 
@@ -147,18 +149,9 @@ export function pr(io, { args, config }) {
     throw new Error('There are uncommitted changes: commit or stash them before the PR.')
   const issue = viewIssue(io, { number, fields: 'number,title,url,labels,body', config })
   const parent = parentOf(io, { issue, config })
-  act('pnpm', ['check'], { isVisible: true })
   const saved = readTemporaries(number, io)
   // Before .work/ goes: the summary may live there, or only in history on a retry after the removal.
   const summary = args.bodyFile ? readSummary(io, { path: args.bodyFile, saved }) : null
-
-  const specs = tagSpecs(io, { number, args })
-  if (saved.isInHead || specs.length) {
-    if (saved.isInHead) act('git', ['rm', '-r', '-q', '--', '.work'])
-    if (specs.length) act('git', ['add', '--', ...specs])
-    act('git', ['commit', '-m', `${removalMessage(number)}\n\n${trailers(number, parent)}`])
-  }
-  push(io, { branch, args, config })
 
   // --head matches a fork's branch of the same name too, and anyone can open one on a public repo.
   const open = ghJson(io, [
@@ -173,12 +166,26 @@ export function pr(io, { args, config }) {
     '--json',
     'url,number,isCrossRepository',
   ]).find((p) => !p.isCrossRepository)
+  // CodeRabbit skips a PR opened by a bot (ticket 130): the person opens it with their own gh.
+  const path = join(tmpdir(), `workampo-pr-${number}.md`)
+  // A run without --body-file keeps the body an earlier run wrote, summary included.
+  const isKept = !summary && io.exists(path)
+  // Ticket 268: refuse before any commit or push, or the branch loses .work/ and has no PR.
+  if (!open && (isKept ? io.readFile(path).includes(PLACEHOLDER) : !summary))
+    throw new Error('The PR summary is empty: pass --body-file <summary.md>.')
+  act('pnpm', ['check'], { isVisible: true })
+
+  const specs = tagSpecs(io, { number, args })
+  if (saved.isInHead || specs.length) {
+    if (saved.isInHead) act('git', ['rm', '-r', '-q', '--', '.work'])
+    if (specs.length) act('git', ['add', '--', ...specs])
+    act('git', ['commit', '-m', `${removalMessage(number)}\n\n${trailers(number, parent)}`])
+  }
+  push(io, { branch, args, config })
+
   if (open) io.log(`PR already open: ${open.url}`)
-  else if (io.env.GH_TOKEN) {
-    // CodeRabbit skips a PR opened by a bot (ticket 130): the person opens it with their own gh.
-    const path = join(tmpdir(), `workampo-pr-${number}.md`)
-    // A run without --body-file keeps the body an earlier run wrote, summary included.
-    if (!summary && io.exists(path)) io.log(`Keeping the PR body in ${path}.`)
+  else {
+    if (isKept) io.log(`Keeping the PR body in ${path}.`)
     else if (args.dryRun) io.log(`Would write the PR body to ${path}`)
     else io.writeFile(path, prBody({ number, parent, summary }))
     // PowerShell ends a single-quoted string at any of these quotes; doubling one keeps it.
@@ -196,28 +203,6 @@ export function pr(io, { args, config }) {
       ].join('\n'),
     )
     return
-  } else {
-    const labels = prLabels(issue).flatMap((label) => ['--label', label])
-    const url = act(
-      'gh',
-      [
-        'pr',
-        'create',
-        '--repo',
-        repo,
-        '--base',
-        'master',
-        '--head',
-        branch,
-        '--title',
-        prTitle(issue, args.title),
-        '--body-file',
-        '-',
-        ...labels,
-      ],
-      { input: prBody({ number, parent, summary }) },
-    )
-    if (url) io.log(`PR opened: ${url.trim()}`)
   }
 
   const comments = open ? readComments(io, { repository: repo, number: open.number }) : []
