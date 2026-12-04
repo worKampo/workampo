@@ -15,6 +15,10 @@ import {
   MAIN,
   PROGRESS,
   PRS,
+  READING_ALL_SIZES,
+  READING_COMPANIES,
+  READING_FILES,
+  READING_M_EXTRA,
   slashes,
   TICKET_DIR,
   ticketFolderFiles,
@@ -237,4 +241,41 @@ test('resume refuses a ticket folder where git finds no repo, naming workspace.t
     /not a linked worktree[\s\S]*workspace\.ticket/,
   )
   assert.ok(!joined(plain).some((c) => / switch | worktree add |pnpm install/.test(c)))
+})
+
+// Ticket 268: resume prints what to read for the ticket's size and domains, as line ranges, in its summary.
+test('resume prints the reading of the ticket size and area as line ranges under "Read:"', {
+  todo: 'ticket 268',
+}, async () => {
+  const issues = ISSUES.map((issue) =>
+    issue.number === 9
+      ? { ...issue, labels: [...issue.labels, { name: 'area:companies' }] }
+      : issue,
+  )
+  const io = fakeIo(
+    {
+      ...workspaceGit({ ticket: { branch: BRANCH_9 } }),
+      'git status --porcelain': '',
+      'gh issue list': issues,
+      'gh pr list': PRS,
+      [COMMENTS]: commentsOf([...issues, ...PRS]),
+      'gh project item-list': { items: BOARD },
+      'git for-each-ref': `${BRANCH_9}\n`,
+      [`git show ${BRANCH_9}:.work/PROGRESS.md`]: PROGRESS,
+      'git branch --show-current': 'master\n',
+      'git cat-file': new Error('missing'),
+    },
+    { files: { ...ticketFolderFiles(), ...READING_FILES } },
+  )
+  await resume(io, { args: { numbers: [9], dryRun: false }, config: CONFIG })
+  const out = io.output.join('\n')
+  const lines =
+    out
+      .split('Read:')[1]
+      ?.split('\n')
+      .map((line) => line.trim()) ?? []
+  // Size L: the lines of every size and the ones of M and L, then the area's.
+  for (const line of [...READING_ALL_SIZES, ...READING_M_EXTRA, READING_COMPANIES])
+    assert.ok(lines.includes(line), `${line} in ${out}`)
+  assert.ok(out.indexOf('Read:') > out.indexOf('Continue from Next'), out)
 })

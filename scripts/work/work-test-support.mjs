@@ -131,6 +131,88 @@ export const commentsOf = (items) => (args) =>
     .map((comment) => JSON.stringify(comment))
     .join('\n')
 
+// Serves `gh api graphql` for the comments of issues and PRs: one document per query, whose kind is
+// read from the query text (`pullRequests(` or `issues(`), one page, no `--jq`. Authors come as GraphQL
+// gives them: `__typename` is Bot, User, Mannequin..., and a bot's login has no `[bot]` suffix.
+export const GRAPHQL = 'gh api graphql'
+export const graphqlComment = ({ id, login, type, body }) => ({
+  databaseId: id,
+  url: `https://github.com/worKampo/workampo/issues/1#issuecomment-${id}`,
+  createdAt: '2026-11-18T10:00:00Z',
+  body,
+  author: { __typename: type, login },
+})
+export const graphqlComments =
+  ({ issues = [], prs = [] }) =>
+  (args) => {
+    const kind = args.join(' ').includes('pullRequests(') ? 'pullRequests' : 'issues'
+    const nodes = (kind === 'issues' ? issues : prs).map((item) => ({
+      number: item.number,
+      comments: { nodes: item.comments ?? [], pageInfo: { hasNextPage: false, endCursor: null } },
+    }))
+    return {
+      data: {
+        repository: { [kind]: { nodes, pageInfo: { hasNextPage: false, endCursor: null } } },
+      },
+    }
+  }
+
+// Docs of the reading lines of start and resume (ticket 268). Line numbers, for the size M with area:companies:
+// cycle.md Flow by size 5-8 (the ### belongs to it), Steps 3-4, Mandatory stops 9-10, Loops 11-12, PR review 13-14.
+const lines = (...text) => `${text.join('\n')}\n`
+export const READING_FILES = {
+  'docs/process/cycle.md': lines(
+    '# Cycle',
+    '',
+    '## Steps',
+    'step text',
+    '## Flow by size',
+    'flow text',
+    '### Detail',
+    'more',
+    '## Mandatory stops',
+    'stops',
+    '## Loops',
+    'loops',
+    '## PR review',
+    'review',
+  ),
+  'docs/procedures/work.md': lines('# Work', '## Verify', 'v', '## Review', 'r', 'r2'),
+  'docs/learnings.md': lines(
+    '# Learnings',
+    '## General',
+    'g',
+    '## access',
+    'a',
+    '## companies',
+    'c',
+  ),
+  'docs/agents/orchestrator.md': lines(
+    '# Orchestrator',
+    '## When to launch a subagent',
+    'x',
+    '## Waves',
+    'w',
+    '## Brief',
+    'b',
+  ),
+}
+export const READING_ALL_SIZES = [
+  'docs/process/cycle.md:5-8 Flow by size',
+  'docs/process/cycle.md:9-10 Mandatory stops',
+  'docs/process/cycle.md:13-14 PR review',
+  'docs/procedures/work.md:4-6 Review',
+  'docs/learnings.md:2-3 General',
+]
+export const READING_M_EXTRA = [
+  'docs/process/cycle.md:3-4 Steps',
+  'docs/process/cycle.md:11-12 Loops',
+  'docs/agents/orchestrator.md:2-3 When to launch a subagent',
+  'docs/agents/orchestrator.md:4-5 Waves',
+  'docs/agents/orchestrator.md:6-7 Brief',
+]
+export const READING_COMPANIES = 'docs/learnings.md:6-7 companies'
+
 export const slashes = (path) => path.replaceAll('\\', '/')
 
 export function fakeIo(responses, { env = {}, files = {} } = {}) {

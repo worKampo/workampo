@@ -66,6 +66,12 @@ test('PR title by type, body with PRD and ticket, close comment', () => {
 })
 
 const SPEC = 'Rule: invite @wip(#15)\nRule: other @issue(#3)'
+// A real summary, so the person's command is printed (ticket 268).
+const WITH_SUMMARY = {
+  'modules/_core/docs/companies.md': SPEC,
+  'modules/_core/docs/access.md': 'Rule: x',
+  'summary.md': 'Adds invitations.',
+}
 const PLAN = 'PRD #12 · Ticket #15\n\nDesign.'
 const TASKS = '# Tasks\n\n| ID | Task |\n| --- | --- |\n| T1 | Do it |\n\nWaves: 1'
 
@@ -254,8 +260,8 @@ test('pr --dry-run writes nothing', () => {
   assert.match(out, /Would run: gh pr create /)
   assert.match(out, /Would run: gh pr comment /)
 
-  const agent = prIo({}, { env: { GH_TOKEN: TOKEN } })
-  pr(agent, { args: { numbers: [], dryRun: true }, config: CONFIG })
+  const agent = prIo({}, { env: { GH_TOKEN: TOKEN }, files: WITH_SUMMARY })
+  pr(agent, { args: { numbers: [], dryRun: true, bodyFile: 'summary.md' }, config: CONFIG })
   assert.deepEqual(writeCalls(agent), [])
   assert.deepEqual(agent.writes, {})
   const agentOut = agent.output.join('\n')
@@ -265,8 +271,11 @@ test('pr --dry-run writes nothing', () => {
 
 // CodeRabbit skips PRs opened by a bot (ticket 130): with the agents' token the person opens it.
 test('pr with the agents token leaves the PR to the person: body outside the repo, their command, nothing posted', () => {
-  const io = prIo({}, { env: { GH_TOKEN: TOKEN } })
-  pr(io, { args: { numbers: [], title: "feat(companies): invite o'clock" }, config: CONFIG })
+  const io = prIo({}, { env: { GH_TOKEN: TOKEN }, files: WITH_SUMMARY })
+  pr(io, {
+    args: { numbers: [], title: "feat(companies): invite o'clock", bodyFile: 'summary.md' },
+    config: CONFIG,
+  })
 
   const writes = writeCalls(io)
   assert.ok(!writes.some((c) => c.startsWith('gh pr create')))
@@ -329,9 +338,9 @@ test('pr with the agents token never adopts a PR from a fork with the same branc
         { url: 'https://github.com/someone/workampo/pull/1', number: 51, isCrossRepository: true },
       ],
     },
-    { env: { GH_TOKEN: TOKEN } },
+    { env: { GH_TOKEN: TOKEN }, files: WITH_SUMMARY },
   )
-  pr(io, { args: { numbers: [], title: 'feat: ‘x’' }, config: CONFIG })
+  pr(io, { args: { numbers: [], title: 'feat: ‘x’', bodyFile: 'summary.md' }, config: CONFIG })
 
   assert.ok(!writeCalls(io).some((c) => c.startsWith('gh pr comment')))
   const out = io.output.join('\n')
@@ -386,4 +395,44 @@ test('progressComment: the review command is code, so GitHub shows <pr>', () => 
   const comment = progressComment('Step: x\nNext: y\n', '')
 
   assert.match(comment, /^Next: review rounds with `pnpm work review <pr> --wait`/m)
+})
+
+// Ticket 268: the person's command is never printed with the placeholder summary.
+const PLACEHOLDER = /--body-file <summary.md>/
+const printsCreate = (io) => io.output.some((line) => line.includes('gh pr create'))
+
+test('pr with the agents token and no summary refuses and prints no gh pr create', {
+  todo: 'ticket 268',
+}, () => {
+  const io = prIo({}, { env: { GH_TOKEN: TOKEN } })
+  assert.throws(() => pr(io, { args: { numbers: [] }, config: CONFIG }), PLACEHOLDER)
+  assert.equal(printsCreate(io), false)
+})
+
+test('pr with the agents token refuses a kept body whose summary is still the placeholder', {
+  todo: 'ticket 268',
+}, () => {
+  const kept = prBody({ number: 15, parent: 12 })
+  const io = prIo(
+    {},
+    {
+      env: { GH_TOKEN: TOKEN },
+      files: { 'modules/_core/docs/companies.md': SPEC, 'workampo-pr-15.md': kept },
+    },
+  )
+  assert.throws(() => pr(io, { args: { numbers: [] }, config: CONFIG }), PLACEHOLDER)
+  assert.equal(printsCreate(io), false)
+
+  const real = prIo(
+    {},
+    {
+      env: { GH_TOKEN: TOKEN },
+      files: {
+        'modules/_core/docs/companies.md': SPEC,
+        'workampo-pr-15.md': prBody({ number: 15, parent: 12, summary: 'Adds invitations.' }),
+      },
+    },
+  )
+  pr(real, { args: { numbers: [] }, config: CONFIG })
+  assert.equal(printsCreate(real), true)
 })
