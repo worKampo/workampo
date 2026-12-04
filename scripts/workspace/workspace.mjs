@@ -1,7 +1,7 @@
 // Folders outside the repo by logical name (ADR-0081): the defaults live in project.yaml's
 // `workspace` section, and a git-ignored workspace.local.yaml in the main folder overrides them.
 // Every path is relative to the main folder, so it resolves the same from the ticket folder.
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, relative, resolve, sep } from 'node:path'
 import { parse } from 'yaml'
 import { z } from 'zod'
 
@@ -10,10 +10,16 @@ export const LOCAL_FILE = 'workspace.local.yaml'
 
 // A drive letter, a leading slash or backslash (also a network share) or a home path.
 const ABSOLUTE = /^(?:[A-Za-z]:|[\\/]|~)/
+// Windows drops a trailing dot or space from a segment, so `.. ` or `x.` would name another folder.
+const TRAILING = (segment) => segment !== '..' && /[. ]$/.test(segment)
 const relativePath = z
   .string()
   .min(1)
   .refine((path) => !ABSOLUTE.test(path), 'must be a path relative to the main folder')
+  .refine(
+    (path) => !path.split(/[/]/).some(TRAILING),
+    'a segment ends in a dot or a space (only .. may)',
+  )
 
 const names = (path) => Object.fromEntries(WORKSPACE_NAMES.map((name) => [name, path]))
 export const workspaceSchema = z.object(names(relativePath)).strict()
@@ -48,8 +54,20 @@ export function workspaceFolders({ config, io }) {
   if (!defaults.success)
     throw new Error(`project.yaml is invalid: ${problems(defaults.error, 'workspace')}`)
   const main = mainFolder(io)
-  const paths = { ...defaults.data, ...localOverrides(main, io) }
-  return Object.fromEntries(WORKSPACE_NAMES.map((name) => [name, resolve(main, paths[name])]))
+  const overrides = localOverrides(main, io)
+  const paths = { ...defaults.data, ...overrides }
+  return Object.fromEntries(
+    WORKSPACE_NAMES.map((name) => {
+      const folder = resolve(main, paths[name])
+      // Inside the repo, start would switch the main folder and the server would serve .git.
+      const rel = relative(main, folder)
+      if (rel === '' || !(rel === '..' || rel.startsWith(`..${sep}`)))
+        throw new Error(
+          `${name in overrides ? LOCAL_FILE : 'project.yaml'}: workspace.${name} must be outside the main folder, not ${paths[name]}.`,
+        )
+      return [name, folder]
+    }),
+  )
 }
 
 export function workspaceFolder(name, { config, io }) {

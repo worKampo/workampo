@@ -221,8 +221,16 @@ const LOCAL_PATH_EXEMPT = new Set(['project.yaml', 'scripts/docs/check-docs.mjs'
 const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const asWord = (name) => new RegExp(`(?<![\\w-])${escapeRegExp(name)}(?![\\w-])`)
 
+// Read once per run: project.yaml is the same for every file.
+const namesByRead = new WeakMap()
+
 /** The local names the rule forbids: workspace default paths, and folder names that are not their logical name. */
 function localNames(read) {
+  if (!namesByRead.has(read)) namesByRead.set(read, readLocalNames(read))
+  return namesByRead.get(read)
+}
+
+function readLocalNames(read) {
   let workspace = {}
   try {
     workspace = parseYaml(read('project.yaml') ?? '')?.workspace ?? {}

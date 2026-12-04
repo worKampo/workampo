@@ -112,10 +112,13 @@ export async function review(io, { args, config }) {
   )
 }
 
-// The size label of the ticket of the PR's head branch; '?' when there is none or it cannot be read.
+// The size label of the ticket of the PR's head branch, in this repo; '?' when there is none or it cannot be read.
 function ticketSize(io, { repository, number }) {
   try {
-    const branch = io.run('gh', ['api', `repos/${repository}/pulls/${number}`, '--jq', '.head.ref'])
+    const pr = `repos/${repository}/pulls/${number}`
+    const headRepo = io.run('gh', ['api', pr, '--jq', '.head.repo.full_name']).trim()
+    if (headRepo.toLowerCase() !== repository.toLowerCase()) return '?'
+    const branch = io.run('gh', ['api', pr, '--jq', '.head.ref'])
     const ticket = ticketFromBranch(branch.trim())
     if (!ticket) return '?'
     const issue = JSON.parse(

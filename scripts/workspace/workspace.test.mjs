@@ -102,6 +102,13 @@ const BAD_LOCAL = [
   ['a network share', `ticket: '\\\\server\\share'`, /ticket/],
   ['a home path', 'ticket: ~/wip', /ticket/],
   ['the bare home', 'ticket: "~"', /ticket/],
+  ['the main folder', 'ticket: .', /ticket/],
+  ['the main folder with a slash', 'ticket: ./', /ticket/],
+  ['a folder inside the repo', 'ticket: apps', /ticket/],
+  ['a path back into the repo', 'ticket: ../repo-main/apps', /ticket/],
+  ['only spaces', 'ticket: "  "', /ticket/],
+  ['a segment with a trailing dot', 'ticket: ../wip.', /ticket/],
+  ['a segment with a trailing space', 'ticket: "../wip "', /ticket/],
 ]
 
 for (const [name, line, field] of BAD_LOCAL)
@@ -127,6 +134,8 @@ for (const [name, value] of [
   ['a drive letter', `${DRIVE}\\wip`],
   ['a home path', '~/wip'],
   ['a number', 3],
+  ['the main folder', '.'],
+  ['a folder inside the repo', 'apps'],
 ])
   test(`workspace: a default with ${name} is an error naming project.yaml`, () => {
     const config = { ...CONFIG, workspace: { ...WORKSPACE, ticket: value } }

@@ -245,7 +245,7 @@ function checkFolder({ number, branch, dir, io }) {
     throw new Error(
       `The ticket folder ${dir} is on ${current || 'a detached HEAD'}, not ${branch}: pnpm work start ${number} puts it there.`,
     )
-  if (io.run('git', ['-C', dir, 'status', '--porcelain']).trim())
+  if (io.run('git', ['-C', dir, 'status', '--porcelain', '--untracked-files=all']).trim())
     throw new Error(
       `The ticket folder ${dir} has uncommitted changes: commit and push them, so the check runs the pushed code.`,
     )
@@ -253,7 +253,8 @@ function checkFolder({ number, branch, dir, io }) {
 
 // The person checks exactly what was pushed: HEAD must be origin/<branch>. Returns that commit.
 function checkPushed({ branch, dir, io, work }) {
-  work.tryRun(io, { command: 'git', args: ['fetch', 'origin', branch] })
+  if (work.tryRun(io, { command: 'git', args: ['fetch', 'origin', branch] }) === null)
+    io.warn(`Could not fetch origin/${branch}: comparing with the last fetched one.`)
   const pushed = work
     .tryRun(io, {
       command: 'git',

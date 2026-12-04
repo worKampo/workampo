@@ -140,11 +140,13 @@ function prResponses({
   issueComments = [],
   alerts = '',
   headRef = 'feature/9-automation',
+  headRepo = 'worKampo/workampo',
   labels = ['size:M', 'type:chore'],
 } = {}) {
   return {
     [`gh api ${REPO}/pulls/7 --jq .head.sha`]: `${HEAD}\n`,
     [`gh api ${REPO}/pulls/7 --jq .head.ref`]: `${headRef}\n`,
+    [`gh api ${REPO}/pulls/7 --jq .head.repo.full_name`]: `${headRepo}\n`,
     [`gh api ${REPO}/issues/9`]: ticketIssue(labels),
     'gh issue view 9': ticketIssue(labels),
     [`gh api ${REPO}/commits/${HEAD}/check-runs`]: lines(checks),
@@ -795,6 +797,7 @@ for (const [name, options] of [
   ['an L ticket', { labels: ['size:L', 'type:chore'] }],
   ['a ticket without size', { labels: ['type:chore'] }],
   ['a branch with no ticket', { headRef: 'renovate/biome' }],
+  ['an S ticket branch of a fork', { labels: ['size:S'], headRepo: 'someone/workampo' }],
 ])
   test(`review: limited on ${name} says to wait for CodeRabbit and ask again`, async () => {
     const { report } = await reviewWith({ checks: [LIMITED], ...options })

@@ -75,14 +75,18 @@ test('serve: a path that escapes the root, absolute, a drive, a NUL or a malform
   for (const path of ESCAPES) assert.equal(await resolveRequest(root, path), null, path)
 })
 
-test('serve: a symlink that points out of the root is null', async (t) => {
+test('serve: a file symlink that points out of the root is null', async (t) => {
   try {
     symlinkSync(join(outside, 'secret.txt'), join(root, 'link.txt'), 'file')
-    symlinkSync(outside, join(root, 'linkdir'), 'junction')
   } catch (error) {
-    t.skip(`symlinks cannot be created here (${error.code})`)
+    t.skip(`file symlinks cannot be created here (${error.code})`)
     return
   }
   assert.equal(await resolveRequest(root, '/link.txt'), null)
+})
+
+test('serve: a directory link (a junction on Windows) that points out of the root is null', async () => {
+  symlinkSync(outside, join(root, 'linkdir'), 'junction')
   assert.equal(await resolveRequest(root, '/linkdir/secret.txt'), null)
+  assert.equal(await resolveRequest(root, '/linkdir'), null)
 })

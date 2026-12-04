@@ -1,6 +1,7 @@
 // A static server for a local folder: `pnpm prototype` serves the `prototype` folder (ADR-0081),
 // `.claude/launch.json` the repo's docs. Local files only, so it binds 127.0.0.1, answers GET and
-// HEAD, and serves nothing outside its root: no `..`, no encoded escape, no symlink out, no listing.
+// HEAD, answers only its own Host (no DNS rebinding), and serves nothing outside its root: no `..`,
+// no encoded escape, no symlink out, no listing.
 // node scripts/workspace/serve.mjs --folder <logical name> | --dir <repo path> [--port <n>]
 import { execFileSync } from 'node:child_process'
 import { createReadStream, existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
@@ -43,8 +44,14 @@ function realFile(root, path) {
     return null
   }
   if (!isInside(root, real)) return null
-  if (statSync(real).isDirectory()) return realFile(root, join(real, 'index.html'))
-  return statSync(real).isFile() ? real : null
+  let stats
+  try {
+    stats = statSync(real)
+  } catch {
+    return null
+  }
+  if (stats.isDirectory()) return realFile(root, join(real, 'index.html'))
+  return stats.isFile() ? real : null
 }
 
 /** The file a request path serves inside `root`, or null (escape, malformed, missing, no index.html). */
@@ -91,8 +98,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     const { root, port } = rootFrom(process.argv.slice(2))
     if (!existsSync(root)) throw new Error(`Nothing to serve: ${root} does not exist.`)
+    const hosts = new Set([`${HOST}:${port}`, `localhost:${port}`])
     createServer((request, response) => {
       response.setHeader('X-Content-Type-Options', 'nosniff')
+      if (!hosts.has((request.headers.host ?? '').toLowerCase())) {
+        response.writeHead(421, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Wrong host')
+        return
+      }
       if (!['GET', 'HEAD'].includes(request.method ?? '')) {
         response.writeHead(405, { Allow: 'GET, HEAD' }).end()
         return
@@ -107,7 +119,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         'Cache-Control': 'no-store',
       })
       if (request.method === 'HEAD') response.end()
-      else createReadStream(file).pipe(response)
+      else
+        createReadStream(file)
+          .on('error', () => response.destroy())
+          .pipe(response)
     }).listen(port, HOST, () => console.log(`Serving ${root} at http://${HOST}:${port}/`))
   } catch (error) {
     console.error(error.message)

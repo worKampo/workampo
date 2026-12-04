@@ -13,7 +13,10 @@ export function ticketFolderState(io, { branch, config }) {
     )
   if (!io.exists(dir)) return { dir, current: null }
   const current = io.run('git', ['-C', dir, 'branch', '--show-current']).trim()
-  if (current !== branch && io.run('git', ['-C', dir, 'status', '--porcelain']).trim())
+  if (
+    current !== branch &&
+    io.run('git', ['-C', dir, 'status', '--porcelain', '--untracked-files=all']).trim()
+  )
     throw new Error(
       `The ticket folder ${dir} has uncommitted changes on ${current || 'a detached HEAD'}: commit or stash them there first.`,
     )
