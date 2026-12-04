@@ -203,7 +203,7 @@ export function start(io, { args, config }) {
   io.log(
     `#${number} started on ${branch} in the ticket folder ${folder.dir}: open its session there.`,
   )
-  io.log(readingBlock(io, issue.labels))
+  io.log(readingBlock(io, { labels: issue.labels, dir: folder.dir }))
 }
 
 // readBranches merges local and origin/ refs; `git branch` needs to know if the local one exists.

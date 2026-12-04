@@ -1,8 +1,6 @@
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { sizeOf } from '../board.mjs'
 
-const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 const EVERY_SIZE = [
   ['docs/process/cycle.md', ['Flow by size', 'Mandatory stops', 'PR review']],
   ['docs/procedures/work.md', ['Review']],
@@ -50,7 +48,7 @@ export function readingFor({ size, areas, readFile }) {
 }
 
 // The block `start` and `resume` print: what the session reads, by the ticket's size and areas.
-export function readingBlock(io, labels) {
+export function readingBlock(io, { labels, dir }) {
   const areas = (labels ?? [])
     .map((label) => label.name)
     .filter((name) => name.startsWith('area:'))
@@ -58,7 +56,7 @@ export function readingBlock(io, labels) {
   const lines = readingFor({
     size: sizeOf(labels),
     areas,
-    readFile: (path) => io.readFile(join(ROOT, path)),
+    readFile: (path) => io.readFile(join(dir, path)),
   })
   return `Read:\n${lines.map((line) => `  ${line}`).join('\n')}`
 }

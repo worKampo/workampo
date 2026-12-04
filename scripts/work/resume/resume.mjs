@@ -55,5 +55,5 @@ export async function resume(io, { args, config }) {
     refHas(io, { branch: ticket.branch, file }),
   )
   const labels = data.issues.find((issue) => issue.number === number)?.labels
-  io.log(`${resumeSummary(ticket, extraFiles)}\n\n${readingBlock(io, labels)}`)
+  io.log(`${resumeSummary(ticket, extraFiles)}\n\n${readingBlock(io, { labels, dir: folder.dir })}`)
 }
