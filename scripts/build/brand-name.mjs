@@ -7,9 +7,9 @@ export function brandName(name) {
   let root = ''
   const manifest = () =>
     JSON.stringify({
+      ...JSON.parse(readFileSync(join(root, 'manifest.template.json'), 'utf8')),
       name,
       short_name: name,
-      ...JSON.parse(readFileSync(join(root, 'manifest.template.json'), 'utf8')),
     })
 
   return {
