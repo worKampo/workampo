@@ -48,4 +48,4 @@ function run(command, args) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url))
-  process.exit(quietCheck(STEPS, { run, log: console.log }))
+  process.exitCode = quietCheck(STEPS, { run, log: console.log })
