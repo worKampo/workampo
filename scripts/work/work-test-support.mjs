@@ -131,32 +131,6 @@ export const commentsOf = (items) => (args) =>
     .map((comment) => JSON.stringify(comment))
     .join('\n')
 
-// Serves `gh api graphql` for the comments of issues and PRs: one document per query, whose kind is
-// read from the query text (`pullRequests(` or `issues(`), one page, no `--jq`. Authors come as GraphQL
-// gives them: `__typename` is Bot, User, Mannequin..., and a bot's login has no `[bot]` suffix.
-export const GRAPHQL = 'gh api graphql'
-export const graphqlComment = ({ id, login, type, body }) => ({
-  databaseId: id,
-  url: `https://github.com/worKampo/workampo/issues/1#issuecomment-${id}`,
-  createdAt: '2026-11-18T10:00:00Z',
-  body,
-  author: { __typename: type, login },
-})
-export const graphqlComments =
-  ({ issues = [], prs = [] }) =>
-  (args) => {
-    const kind = args.join(' ').includes('pullRequests(') ? 'pullRequests' : 'issues'
-    const nodes = (kind === 'issues' ? issues : prs).map((item) => ({
-      number: item.number,
-      comments: { nodes: item.comments ?? [], pageInfo: { hasNextPage: false, endCursor: null } },
-    }))
-    return {
-      data: {
-        repository: { [kind]: { nodes, pageInfo: { hasNextPage: false, endCursor: null } } },
-      },
-    }
-  }
-
 // Docs of the reading lines of start and resume (ticket 268). Line numbers, for the size M with area:companies:
 // cycle.md Flow by size 5-8 (the ### belongs to it), Steps 3-4, Mandatory stops 9-10, Loops 11-12, PR review 13-14.
 const lines = (...text) => `${text.join('\n')}\n`
