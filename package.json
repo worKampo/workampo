@@ -14,6 +14,7 @@
     "prepare": "node scripts/git/prepare.mjs && lefthook install --force",
     "deploy": "node scripts/deploy/deploy.mjs",
     "work": "node scripts/work/work.mjs",
+    "prototype": "node scripts/workspace/serve.mjs --folder prototype --port 8770",
     "plan:check": "node scripts/plan/plan-check.mjs",
     "plan:sync": "node scripts/plan/sync.mjs",
     "specs:ids": "node scripts/specs/ids.mjs",
