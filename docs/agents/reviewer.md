@@ -11,7 +11,7 @@ One launch per pass, in parallel:
 | Pass | When | Level |
 |---|---|---|
 | `spec` | M and L at the end of Tasks (spec and scenarios) and in Verify; any size in every PR review round ([cycle](../process/cycle.md#pr-review)) | `standard` |
-| `security` | L, critical zones, S hotfixes on a critical-zone path, rendered company-written content | always `max` |
+| `security` | L, critical zones, S hotfixes on a critical-zone path, rendered company-written content | always `max`: the adapter's default is `standard`, so pass the `max` model and effort at launch |
 | `ui` | Verify, when the ticket designed its interface in Specify ([design UI](../procedures/design-ui.md)) | `standard` |
 
 ## Receives
@@ -23,7 +23,7 @@ The pass name, the approved examples from the issue, the UI and Security section
 Findings in the [return format](orchestrator.md#return), each with type (failure, adjustment within scope, scope change; [loops](../process/cycle.md#loops)), example ID or threat, `file:line`, expected and found.
 
 - **spec**:
-  - The living-spec diff holds exactly the approved examples, under `@wip(#n)`, each with its `@id`.
+  - The living-spec diff holds exactly the approved examples, each with its `@id`, under `@wip(#n)` before the PR and `@issue(#n)` once `pnpm work pr` has opened it ([living specs](../procedures/living-specs.md)).
   - Exactly one acceptance scenario per approved example, saying the same as the example. An example without a scenario or a test is a failure. Run the ticket's with `pnpm e2e -- --grep` on their `@id`s; the whole suite is CI's ([testing](../procedures/testing.md#acceptance-scenarios)).
   - No test cites a missing example; the diff contradicts no example. A case the examples do not cover, with two reasonable outcomes, is stop 1: report it as an open question.
   - If the behaviour of a domain changed, its living spec changed.

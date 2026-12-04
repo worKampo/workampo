@@ -118,7 +118,7 @@ Then:
 
 ## Release observation window
 
-After the prod deploy a verifier reviews new Sentry errors, Worker metrics and the SLOs; a clean window lets the ticket close ([ADR-0020](../adr/0020-ticket-lifecycle.md)). ADR-0020 sends the length of the window to this runbook: **24 hours** from the prod deploy (decided by the person on 2026-11-17; revisit in the monthly review once there is real traffic). Contract migrations also wait one window ([ADR-0033](../adr/0033-expand-contract-migrations.md)).
+After the prod deploy a scheduled check reviews new Sentry errors, Worker metrics and the SLOs; a clean window lets the ticket close ([ADR-0020](../adr/0020-ticket-lifecycle.md)). ADR-0020 sends the length of the window to this runbook: **24 hours** from the prod deploy (decided by the person on 2026-11-17; revisit in the monthly review once there is real traffic). Contract migrations also wait one window ([ADR-0033](../adr/0033-expand-contract-migrations.md)).
 
 ### How it is checked
 

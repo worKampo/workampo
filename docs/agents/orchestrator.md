@@ -36,6 +36,7 @@ Ticket cycle ([ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md)):
 | 3. Design | [plan and tasks](../procedures/plan-tasks.md) (`.work/plan.md`) | — | — | Yes |
 | 4. Tasks | [plan and tasks](../procedures/plan-tasks.md) (`.work/tasks.md`) | — (issue checklist) | Yes | Yes |
 | 4. Tasks | [test-designer](test-designer.md) subagent | Hotfix on a critical-zone path | Yes | Yes |
+| 4. Tasks | [reviewer](reviewer.md) subagent: `spec`, on the living spec and scenarios | — | Yes | Yes |
 | 5. Implement | The orchestrator; [implementer](implementer.md) subagents for `[P]` tasks | Yes | Yes | Yes |
 | 6. Verify | [reviewer](reviewer.md) subagents: `spec` | — | Yes | Yes |
 | 6. Verify | [reviewer](reviewer.md): `ui` | — | If it designed in Specify | Same as M |
@@ -108,4 +109,4 @@ Agents act on GitHub only as the App `workampo-agents`, with the token and the p
 
 ## Without subagent support
 
-Run the subagents' work in sequence in this session: read `docs/agents/<name>.md`, work only inside its brief and limits, and write its return before moving on. As a reviewer, read only the spec and the diff, not the earlier implementation notes. The acceptance hook still blocks `e2e/acceptance/`: without a `test-designer` subagent, the person writes or approves those files.
+Run the subagents' work in sequence in this session: read `docs/agents/<name>.md`, work only inside its brief and limits, and write its return before moving on. As a reviewer, read only the spec and the diff, not the earlier implementation notes. The acceptance hook still blocks `e2e/acceptance/`: without a `test-designer` subagent, the person writes those files.

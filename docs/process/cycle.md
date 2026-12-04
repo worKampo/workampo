@@ -23,7 +23,7 @@ Once pasos para el agente. S y M acortan el camino ([Flow by size](#flow-by-size
 | Define | 1. Discover | Orchestrator, con búsquedas `Explore`; en un PRD, [troceado](../procedures/slice-prd.md) | Intención en el issue (momento 1) |
 | | 2. Specify | Orchestrator (+ [diseño de UI](../procedures/design-ui.md), [threat model](../procedures/threat-model.md) si aplica) | Ejemplos Gherkin numerados en el issue (momento 1) |
 | | 3. Design | Orchestrator, [plan y tasks](../procedures/plan-tasks.md) (solo L) | `.work/plan.md` temporal en la rama |
-| | 4. Tasks | Orchestrator + subagente test designer | Diff de la living spec (`@wip(#n)`), escenarios protegidos, `.work/tasks.md` con tests `it.fails` en la primera wave |
+| | 4. Tasks | Orchestrator + subagente test designer; al final, pasada spec del reviewer | Diff de la living spec (`@wip(#n)`), escenarios protegidos, `.work/tasks.md` con tests `it.fails` en la primera wave |
 | Build | 5. Implement | Orchestrator; subagentes implementer para las tasks `[P]` (TDD, un commit por task, waves) | Commits; `pnpm check` verde por wave |
 | | 6. Verify | Subagentes reviewer (pasadas spec, + ui, security) y [paquete de verificación](../procedures/verify-package.md) | Hallazgos y rondas en "Work log"; paquete de verificación |
 | | 7. Document | Orchestrator, [document](../procedures/document.md) | Ayuda, changelog y capturas si el cambio es visible |
@@ -86,7 +86,7 @@ El agente para y pregunta solo en estos cinco casos; todo lo demás lo decide y 
 | Cambio de alcance | Issue nuevo | Issue nuevo |
 | Fallo de entorno | Se corrige la configuración sin tocar código y se anota en el runbook | Igual |
 
-Ventana de observación en Release: un verifier programado revisa Sentry, métricas de Worker y SLOs. Limpia, el ticket pasa a Close sin intervención; si no, se avisa a la persona ([ADR-0039](../adr/0039-operations-and-incidents.md)). Duración: 24 horas desde el despliegue a producción ([runbook de deploy](../runbooks/deploy.md#release-observation-window)).
+Ventana de observación en Release: una comprobación programada revisa Sentry, métricas de Worker y SLOs. Limpia, el ticket pasa a Close sin intervención; si no, se avisa a la persona ([ADR-0039](../adr/0039-operations-and-incidents.md)). Duración: 24 horas desde el despliegue a producción ([runbook de deploy](../runbooks/deploy.md#release-observation-window)).
 
 ## PR review
 

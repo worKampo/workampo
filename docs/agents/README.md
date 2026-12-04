@@ -19,5 +19,5 @@ Every subagent and the orchestrator ([ADR-0058](../adr/0058-agent-and-repo-tooli
   2. Context7: `npx ctx7@latest library <name> "<question>"`, then `npx ctx7@latest docs <id> "<question>"`.
   3. Web search.
 - **`gh` CLI** for issues, PRs and CI, with the agents' GitHub App token ([GitHub identity](orchestrator.md#github-identity)).
-- **Read-only** except implementer and test designer. In the reviewer, Bash runs only commands that change nothing: `gh` reads, `git log`, `git diff`, `pnpm check`.
+- **Writes files**: the orchestrator (also when it implements a task itself), the implementer and the test designer. The reviewer is read-only; its Bash runs only commands that change nothing: `gh` reads, `git log`, `git diff`, `pnpm check`.
 - Never secrets or customer data in a query ([ADR-0043](../adr/0043-public-repo.md)).
