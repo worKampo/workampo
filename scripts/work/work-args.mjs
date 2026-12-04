@@ -1,5 +1,5 @@
 import { checkReviewArgs, REVIEW_HELP } from './review.mjs'
-import { checkVerifyArgs, VERIFY_HELP } from './verify.mjs'
+import { checkVerifyArgs, RUN_HELP, VERIFY_HELP } from './verify.mjs'
 
 const COMMANDS = [
   'help',
@@ -11,6 +11,7 @@ const COMMANDS = [
   'close',
   'sync',
   'verify',
+  'run',
   'review',
 ]
 const VALUE_OPTIONS = {
@@ -45,6 +46,7 @@ export const HELP = `Usage: pnpm work <command> [args]
   sync [--dry-run]        Fast-forward the main folder's master to origin/master, only when it is
                           clean and on master; otherwise change nothing and say why
 ${VERIFY_HELP}
+${RUN_HELP}
 ${REVIEW_HELP}
 
 Issue numbers are written 15 or #15.`
@@ -78,6 +80,8 @@ export function parseArgs(argv) {
     else if (arg === '--dry-run') args.dryRun = true
     else if (Object.hasOwn(VERIFY_FLAGS, arg) && command === 'verify')
       args[VERIFY_FLAGS[arg]] = true
+    else if (Object.hasOwn(VERIFY_FLAGS, arg) && arg !== '--pull' && command === 'run')
+      args[VERIFY_FLAGS[arg]] = true
     else if (arg === '--wait' && command === 'review') args.wait = true
     else if (arg === '--refined-ok' && command === 'start') args.refinedOk = true
     else if (arg.startsWith('-')) throw new Error(`Unknown option "${arg}".\n\n${HELP}`)
@@ -85,7 +89,7 @@ export function parseArgs(argv) {
   }
   if (command === 'resume' && args.numbers.length > 1)
     throw new Error('resume takes at most one issue number.')
-  if (['inbox', 'pr', 'sync'].includes(command) && args.numbers.length)
+  if (['inbox', 'pr', 'sync', 'run'].includes(command) && args.numbers.length)
     throw new Error(`${command} takes no issue numbers.`)
   if (['start', 'close', 'verify', 'review'].includes(command) && args.numbers.length !== 1)
     throw new Error(`${command} takes one issue number.`)
@@ -98,6 +102,6 @@ export function parseArgs(argv) {
   for (const [option, key] of Object.entries(VALUE_OPTIONS))
     if (key in args && !allowed.includes(key)) throw new Error(`${command} takes no ${option}.`)
   if (command === 'review') checkReviewArgs(args)
-  if (command === 'verify') checkVerifyArgs(args)
+  if (['verify', 'run'].includes(command)) checkVerifyArgs(args)
   return args
 }

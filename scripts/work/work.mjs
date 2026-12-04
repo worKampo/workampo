@@ -25,7 +25,7 @@ import { review } from './review.mjs'
 import { start } from './start/start.mjs'
 import { help, status } from './status/status.mjs'
 import { syncMaster } from './sync/sync.mjs'
-import { verify } from './verify.mjs'
+import { run as runCheck, verify } from './verify.mjs'
 import { parseArgs } from './work-args.mjs'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
@@ -125,6 +125,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       close,
       sync: syncMaster,
       verify,
+      run: runCheck,
       review: (io, { args, config }) => {
         if (args.reply) assertIdentity(config, io)
         return review(io, { args, config })
