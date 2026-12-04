@@ -1,7 +1,11 @@
+---
+status: accepted
+date: 2026-11-11
+---
+
 # ADR-0066: Design system: neutral chrome, ink accent, IBM Plex Sans
 
-- Status: accepted (2026-11-12).
-- Date: 2026-11-11
+- Accepted on 2026-11-12.
 - Confirmed with it: skeletons after ~300 ms, format validation on blur, Undo toast for reversible actions, amber usage bar at 80 %, IBM Plex Sans self-hosted (nothing from third parties on `/login`, D32).
 
 ## Context and problem statement
