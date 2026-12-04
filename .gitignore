@@ -14,5 +14,8 @@ test-results/
 
 .claude/settings.local.json
 
+# Local paths of the workspace folders (ADR-0081)
+workspace.local.yaml
+
 # Editor folders (Obsidian vaults opened on docs/)
 .obsidian/

@@ -21,6 +21,13 @@ documents:
   review: docs/process/review.md
   glossary: docs/glossary.md
 
+# Folders outside the repo by logical name (ADR-0081): paths relative to the main folder of the repo.
+# workspace.local.yaml (git-ignored, in the main folder) overrides them on one machine (docs/procedures/work.md).
+workspace:
+  ticket: ../workampo-wip
+  prototype: ../prototype
+  reference: ../reference
+
 cloudflare:
   accountId: d162a227436461d3e6f71c30b0e0f290
   subdomain: workampo.workers.dev

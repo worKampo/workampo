@@ -39,17 +39,16 @@ test('a commit email that is not text is reported, not thrown', () => {
 })
 
 // Ticket 262: the `workspace` section, the default folder of each logical name.
-const TODO = { todo: 'T1 of ticket 262' }
 const WORKSPACE_BLOCK =
   'workspace:\n  ticket: ../wip-a\n  prototype: ../proto-b\n  reference: ../ref-c\n'
 const withoutWorkspace = valid.replace(/^workspace:\n(?:[ \t]+.*\n?|#.*\n?|\n)*/m, '')
 const withWorkspace = (block) => `${withoutWorkspace.trimEnd()}\n\n${block}`
 
-test('workspace: a section with the three names as relative paths is valid', TODO, () => {
+test('workspace: a section with the three names as relative paths is valid', () => {
   assert.deepEqual(validate(withWorkspace(WORKSPACE_BLOCK)), [])
 })
 
-test('workspace: the section is required', TODO, () => {
+test('workspace: the section is required', () => {
   const errors = validate(withoutWorkspace)
   assert.ok(
     errors.some((e) => e.includes('workspace')),
@@ -67,7 +66,7 @@ for (const [name, block] of [
   ['a home path', WORKSPACE_BLOCK.replace('../wip-a', '~/wip')],
   ['an empty path', WORKSPACE_BLOCK.replace('../wip-a', "''")],
 ])
-  test(`workspace: ${name} is rejected`, TODO, () => {
+  test(`workspace: ${name} is rejected`, () => {
     const errors = validate(withWorkspace(block))
     // On the field, as `github.commitEmail`, not a root "Unrecognized key".
     assert.ok(

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
 import { z } from 'zod'
 import { findNoEntra } from '../lib/no-entra.mjs'
+import { workspaceSchema } from '../workspace/workspace.mjs'
 
 const url = z.url()
 const environment = z.object({
@@ -25,6 +26,7 @@ export const schema = z
       agentsApp: z.object({ name: z.string(), appId: z.number().int() }),
     }),
     documents: z.record(z.string(), z.string()),
+    workspace: workspaceSchema,
     cloudflare: z.object({ accountId: z.string().regex(/^[0-9a-f]{32}$/), subdomain: z.string() }),
     environments: z.object({ local: environment, stg: environment, prod: environment }).strict(),
     services: z.array(z.object({ name: z.string(), purpose: z.string(), admin: url })),
