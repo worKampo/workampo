@@ -15,6 +15,7 @@ Issue numbers are written `15` or `#15`; docs use the form without `#`. Commands
 | `pnpm work close <n> [--learning "<text>"]` | Closes the issue as completed with a comment (and the proposed learning), moves the card to Done, then brings the main folder's `master` up to date ([close and sync](#close-and-sync)). An unknown option fails; a learning that starts with `--` goes as `--learning=<text>` |
 | `pnpm work sync` | Fast-forwards the main folder's `master` to `origin/master` ([close and sync](#close-and-sync)) |
 | `pnpm work verify <n> --fresh-data\|--keep-data [--live]` | Local check of moment 2 in the `ticket` folder, on the pushed commit ([verify](#verify)); `--pull` updates a running check |
+| `pnpm work run --fresh-data\|--keep-data [--live]` | The same check on whatever the `ticket` folder holds, with no ticket: any commit, branch or none, uncommitted changes included ([run](#run)) |
 | `pnpm work review <pr> [--wait]` | Step 8 ([review](#review)): says whether CodeRabbit or CodeQL is still reviewing (`--wait` re-checks every 30 s, up to 20 min), then lists its unanswered threads and the findings of its latest review body, and the round |
 | `pnpm work review <pr> --reply <id> --commit <sha> --text "<t>"` | Answers the thread "Fixed in <sha>: <t>"; refuses if the commit is not on the PR on GitHub. `--not-applicable "<reason>"` instead answers "Not applicable: <reason>" |
 
@@ -87,9 +88,19 @@ Folders outside the repo have a logical name ([ADR-0081](../adr/0081-coordinator
 
 **`--live`** also starts Vite's dev server with HMR, which proxies `/api` to `wrangler dev`, and opens the SPA there (log: `apps/api/.wrangler/verify-web.log`). Vite runs with `--strictPort` on `http://localhost:5173`: if something already listens there, `--live` refuses before touching anything. It does not go through the Worker (no CSP headers) nor measure the bundle, so the last pass before the PR is a normal `verify`, on the built SPA.
 
-**`pnpm work verify <n> --pull`**, with a check running, checks that the running servers serve the code pushed on the same branch: the servers run the `ticket` folder itself, so nothing is checked out, installed, built, migrated or restarted, and the database is not touched. It refuses when the running check is another ticket or branch (each full run records its ticket, branch and commit in a `.ticket` mark next to `.seeded`), and with the same refusals as step 2 (uncommitted or unpushed code). Vite reloads the SPA (with `--live`) and wrangler restarts the API. It warns when the lockfile or the migrations changed since the full run's commit, since those need a full run. Without `--live` the SPA stays the built one, so only the API code changes.
+**`pnpm work verify <n> --pull`**, with a check running, checks that the running servers serve the code pushed on the same branch: the servers run the `ticket` folder itself, so nothing is checked out, installed, built, migrated or restarted, and the database is not touched. It refuses when the running check is another ticket or branch, or a [`run`](#run) (each full run records its ticket, branch and commit in a `.ticket` mark next to `.seeded`), and with the same refusals as step 2 (uncommitted or unpushed code). Vite reloads the SPA (with `--live`) and wrangler restarts the API. It warns when the lockfile or the migrations changed since the full run's commit, since those need a full run. Without `--live` the SPA stays the built one, so only the API code changes.
 
 It prints the command that stops the servers: `taskkill /PID <pid> /T /F` on Windows, `kill <pid>` elsewhere. The folder stays for the next ticket.
+
+## Run
+
+`pnpm work run --fresh-data | --keep-data [--live]` runs the same check as [verify](#verify) on whatever the [`ticket` folder](#the-ticket-folder) holds: a ticket's branch, `master` or any commit, also with no branch. It is not tied to a ticket, so it is a command of its own and not an option of `verify`, which is a ticket's check of moment 2 (the person, 2026-12-04). Code: `run` in [`scripts/work/verify.mjs`](../../scripts/work/verify.mjs), which shares its steps with `verify`.
+
+- **No ticket**: it takes no issue number, does not look at the branch, runs no `git fetch` and does not require the code to be pushed. Uncommitted changes are served too, with a warning.
+- **The same steps as `verify`**: `pnpm install`, the SPA build, the database in `apps/api/.wrangler/verify` (the same one, so `--keep-data` works across `run` and `verify`), the app on port 8787 and, with `--live`, Vite with HMR on port 5173; then the command that stops the servers.
+- **The same refusals, before touching anything**: the database choice is required, `--keep-data` needs a complete database, and it refuses when port 8787 (or 5173 with `--live`) is taken or the folder is missing. No credential environment variable reaches the install, the seed or the app (step 3 of [verify](#verify)).
+- **No verification list**, since there is no ticket: it prints the commit it serves, the branch or "no branch", and whether there are uncommitted changes.
+- **No `--pull`**: the servers already run the folder itself, so wrangler and Vite (with `--live`) reload what changes in it. Its `.ticket` mark names no ticket, so `verify <n> --pull` refuses it.
 
 ## Close and sync
 
