@@ -112,7 +112,7 @@ export function buildTicket(number, data) {
 }
 
 // Without the board, branches with a ticket number stand in for the Define and Build columns.
-export function activeTickets(data) {
+function activeNumbers(data) {
   const numbers = new Set(data.prs.map((pr) => ticketFromBranch(pr.headRefName)))
   if (data.board) {
     for (const item of data.board)
@@ -122,7 +122,18 @@ export function activeTickets(data) {
   return [...numbers]
     .filter((n) => data.issues.some((issue) => issue.number === n))
     .sort((a, b) => a - b)
-    .map((n) => buildTicket(n, data))
+}
+
+export const activeTickets = (data) => activeNumbers(data).map((n) => buildTicket(n, data))
+
+// Comments cost one request each, so only the tickets in progress (and a ticket asked for by number)
+// get theirs: the issue's and its PR's. A read item keeps its list; an unread one has none.
+export function loadComments(io, { data, number }) {
+  const issue = data.issues.find((i) => i.number === number)
+  const pr = data.prs.find((p) => ticketFromBranch(p.headRefName) === number)
+  for (const item of [issue, pr])
+    if (item && !item.comments)
+      item.comments = readComments(io, { repository: data.repository, number: item.number })
 }
 
 export function statusLine(ticket) {
@@ -184,14 +195,14 @@ export function collect(config, io) {
       'json',
       '--limit',
       '500',
+      // Closed issues stay on the board; the server drops them, which saves over a second.
+      '--query',
+      'is:open',
     ]).items
   } catch {
     io.warn(`Board not read (${boardFix(io.env)}); using issues, PRs and branches only.`)
   }
-  // One request per open issue and PR; fine at this project's size.
-  for (const item of [...issues, ...prs])
-    item.comments = readComments(io, { repository, number: item.number })
-  return {
+  const data = {
     repository,
     authors: trustedAuthors(config),
     issues,
@@ -199,10 +210,16 @@ export function collect(config, io) {
     board,
     branches: readBranches(io),
   }
+  for (const number of activeNumbers(data)) loadComments(io, { data, number })
+  return data
 }
 
 export function ensureIssue(io, { number, data }) {
-  if (data.issues.some((issue) => issue.number === number)) return
+  if (!data.issues.some((issue) => issue.number === number)) fetchIssue(io, { number, data })
+  loadComments(io, { data, number })
+}
+
+function fetchIssue(io, { number, data }) {
   try {
     const issue = ghJson(io, [
       'issue',
@@ -213,7 +230,6 @@ export function ensureIssue(io, { number, data }) {
       '--json',
       'number,title,url,labels,body',
     ])
-    issue.comments = readComments(io, { repository: data.repository, number })
     data.issues.push(issue)
   } catch {
     throw new Error(`Issue #${number} not found in ${data.repository}.`)
