@@ -26,6 +26,7 @@ Different tasks need different models and effort levels. The level is chosen per
 ## Updates
 
 - 2026-12-04 (ticket 260): the levels per role are replaced by the levels of the three subagents and of searches in [ADR-0080](0080-agent-harness.md); the orchestrator works at `max`.
+- 2026-12-04 (the person, ticket 268): the orchestrator's level follows the ticket's size: `standard` for an S ticket with no critical path, `max` for M, L and critical paths ([routing](../agents/routing.md#default-level)). It is set when the ticket's session opens.
 
 ## Consequences
 

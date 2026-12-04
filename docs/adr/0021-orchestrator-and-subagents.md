@@ -24,6 +24,7 @@ Ticket work is split between one orchestrator that talks to the person and subag
 
 - 2026-12-04 (ticket 260): the list of roles is replaced by [ADR-0080](0080-agent-harness.md): three subagents (`test-designer`, `reviewer`, `implementer`) launched with their type; the rest of the work is the orchestrator's, with skills of `docs/procedures/`.
 - 2026-12-04 (the person, ticket 262): two roles talk with the person, the coordinator (conversation, research, refinement, tickets, review before the PR of process tickets; it never implements) and the ticket orchestrator of this ADR, one clean context per ticket in the `ticket` folder ([ADR-0081](0081-coordinator-and-ticket-folder.md)).
+- 2026-12-04 (the person, ticket 268): in M and L the Build is the `implementer`'s, one subagent per task of `.work/tasks.md`; the orchestrator launches, checks and commits but does not edit code (in S it may implement). The orchestrator works one clean context per phase in M and L: a new session after the tasks are approved and after the PR is prepared, resumed with `pnpm work resume` ([cycle](../process/cycle.md#sessions-and-folders)).
 
 ## Consequences
 

@@ -18,12 +18,14 @@ Any task that touches auth/session, isolation between companies, migrations, bil
 
 | Who | Default | Raised to `max` when |
 |---|---|---|
-| orchestrator (main session) and its skills | max | — |
+| orchestrator (main session) and its skills | By size: `standard` for an S ticket that touches no critical path; `max` for M, L and any critical path ([critical paths](../procedures/critical-paths.md)) | The ticket is raised to M or L, or touches a critical path |
 | [test-designer](test-designer.md) | standard | Critical zone ([ADR-0030](../adr/0030-test-designer.md)) |
 | [reviewer](reviewer.md), `spec` and `ui` passes | standard | Escalation only |
 | [reviewer](reviewer.md), `security` pass | max | — |
 | [implementer](implementer.md) | standard | `Level` column says `max` |
 | Searches: the tool's own `Explore` agent | fast | Escalation only |
+
+The orchestrator's level is set when its session opens, for the ticket and for each later phase ([cycle](../process/cycle.md#sessions-and-folders)). How each tool applies it lives in that tool's adapter (Claude Code: `CLAUDE.md`), never in a session's memory ([ADR-0081](../adr/0081-coordinator-and-ticket-folder.md)).
 
 ## Per task
 

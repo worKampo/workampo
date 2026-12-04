@@ -1,13 +1,14 @@
 # Orchestrator
 
-The main session of a ticket, not a subagent. Why: [ADR-0021](../adr/0021-orchestrator-and-subagents.md), [ADR-0020](../adr/0020-ticket-lifecycle.md), [ADR-0081](../adr/0081-coordinator-and-ticket-folder.md). Level: `max` ([routing](routing.md)).
+The main session of a ticket, not a subagent. Why: [ADR-0021](../adr/0021-orchestrator-and-subagents.md), [ADR-0020](../adr/0020-ticket-lifecycle.md), [ADR-0081](../adr/0081-coordinator-and-ticket-folder.md). Level: by the ticket's size ([routing](routing.md#default-level)).
 
 ## Coordinator and ticket orchestrator
 
 Two sessions talk with the person, each with its own folder ([sessions and folders](../process/cycle.md#sessions-and-folders)):
 
 - **The coordinator** converses, researches, debates, refines ([refinement](../procedures/refinement.md)) and creates tickets. It works in the repo's main folder, always on `master`, reading only, and runs `pnpm work sync` before researching or reviewing. It never implements, never switches a branch and never works a ticket's cycle. Before the PR of a ticket that touches process, ADRs, `AGENTS.md` or `docs/`, or that came out of one of its debates, it reviews the diff (`git diff master...<branch>`) and returns findings; it passes the adjustments the person approves to the ticket's session. Every context gap it finds goes into the repo (an ADR, [cycle](../process/cycle.md), [learnings](../learnings.md)) so the next ticket's session reads it on its own: it never writes it itself; it passes it to the open ticket's session, which commits it in that ticket, or, with no ticket open, makes it a ticket. After a merge it names the next ticket of the board in one line (number, title, `size:` label or "no size", refined or not) and does not start it until the person says so.
-- **The ticket orchestrator** (the rest of this file) runs the cycle of one ticket in one clean context, in the `ticket` folder: it starts with `pnpm work start <n>` and resumes from `.work/PROGRESS.md` or the "Progress" comment and the issue. In the tickets above, it stops once `pnpm work pr` has prepared the PR, before the person opens it, and says that the coordinator reviews the diff first.
+- **The ticket orchestrator** (the rest of this file) runs the cycle of one ticket in the `ticket` folder, one clean context per phase: it starts with `pnpm work start <n>` and resumes from `.work/PROGRESS.md` or the "Progress" comment and the issue. In the tickets above, it stops once `pnpm work pr` has prepared the PR, before the person opens it, and says that the coordinator reviews the diff first.
+- **A clean context per phase** in M and L ([sessions and folders](../process/cycle.md#sessions-and-folders)): with the tasks approved (end of Tasks) and with the PR prepared (`pnpm work pr` done), the session updates `.work/PROGRESS.md` (its "Next" line names the next phase), commits and pushes it, and stops. The next phase starts in a new session with `pnpm work resume <n>`. It is a fixed step, not an automatic compaction.
 
 Folders outside the repo are named by their logical name in `project.yaml` (`ticket`, `prototype`, `reference`), never by a path or a folder name ([work](../procedures/work.md#the-ticket-folder)).
 
@@ -46,7 +47,7 @@ Ticket cycle ([ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md)):
 | 4. Tasks | [plan and tasks](../procedures/plan-tasks.md) (`.work/tasks.md`) | — (issue checklist) | Yes | Yes |
 | 4. Tasks | [test-designer](test-designer.md) subagent | Hotfix on a critical-zone path | Yes | Yes |
 | 4. Tasks | [reviewer](reviewer.md) subagent: `spec`, on the living spec and scenarios | — | Yes | Yes |
-| 5. Implement | The orchestrator; [implementer](implementer.md) subagents for `[P]` tasks | Yes | Yes | Yes |
+| 5. Implement | [implementer](implementer.md) subagents, one per task of `.work/tasks.md`; in S the orchestrator may do it itself | Yes | Yes | Yes |
 | 6. Verify | [reviewer](reviewer.md) subagents: `spec` | — | Yes | Yes |
 | 6. Verify | [reviewer](reviewer.md): `ui` | — | If it designed in Specify | Same as M |
 | 6. Verify | [reviewer](reviewer.md): `security` | Same as Specify | Same as Specify | Yes |
@@ -58,7 +59,7 @@ Design UI is never skipped for a new complete flow or a new public page. When co
 
 ## When to launch a subagent
 
-Only when the work needs it:
+In M and L, Build is the `implementer`'s: the orchestrator launches each task of `.work/tasks.md`, checks its return and commits, but does not edit code itself; it still writes `docs/` and `.work/`. In S it may implement itself. Every other subagent, only when the work needs it:
 
 1. **An information barrier**: the test designer must not see the implementation; a reviewer must not see the reasoning behind the diff ([ADR-0030](../adr/0030-test-designer.md), [ADR-0021](../adr/0021-orchestrator-and-subagents.md)).
 2. **Heavy context**: broad searches, walking the app in a browser, large logs.
@@ -112,9 +113,14 @@ Open questions: <or "none">
 - **Implement ↔ Verify**: at most 3 rounds for failures against the spec, then stop 5. Every finding becomes a task before it is fixed. Classification and destinations: [loops](../process/cycle.md#loops).
 - **PR review**: each comment of a reviewer (CodeRabbit, CodeQL, the person) or CI is a Verify finding. Run the loop of [PR review](../process/cycle.md#pr-review) without waiting for the person.
 
+## Commands for the person
+
+- Every command the person must run reaches them: the final message of the turn copies it literally, in its own `powershell` block, with the `cd` to its folder in a separate block. A command left only in a tool's output is not seen.
+- Never ask the person to run a command that acts as the App (`pnpm work pr` once the PR is open, `pnpm work review`): when the person says they opened the PR and asked for the review, the session runs `pnpm work pr` itself ("Plan" and "Progress" comments, card to Review) and goes on with `pnpm work review <pr> --wait`. Run by the person, its comments would come out as the person.
+
 ## GitHub identity
 
-Agents act on GitHub only as the App `workampo-agents`, with the token and the push of [`AGENTS.md`](../../AGENTS.md#6-github-identity) ([ADR-0041](../adr/0041-agent-boundaries.md), [ADR-0064](../adr/0064-local-secrets.md)). The token lasts 1 hour: ask for a new one when it expires, and never print, log or store it. Check `git config user.email` before the first commit.
+Agents act on GitHub only as the App `workampo-agents`, with the token and the push of [`AGENTS.md`](../../AGENTS.md#6-github-identity) ([ADR-0041](../adr/0041-agent-boundaries.md), [ADR-0064](../adr/0064-local-secrets.md)). `pnpm work` gets the token itself when `GH_TOKEN` is missing and stops if it cannot, never falling back to `origin` or the person's `gh` ([work](../procedures/work.md#identity)). The token lasts 1 hour: ask for a new one when it expires, and never print, log or store it. Check `git config user.email` before the first commit.
 
 ## Without subagent support
 
