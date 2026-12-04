@@ -47,7 +47,11 @@ function run(command, args, { input, isVisible = false, cwd = ROOT, env } = {}) 
       maxBuffer: 64 * 1024 * 1024,
     })
   } catch (error) {
-    const detail = error.stderr?.toString().trim() || error.message
+    // A captured command may write its cause to stdout; a visible one has none captured.
+    const detail =
+      error.stderr?.toString().trim() ||
+      (!isVisible && error.stdout?.toString().trim()) ||
+      error.message
     throw new Error(`${command} ${args[0]} failed: ${detail}`)
   }
 }
