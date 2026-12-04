@@ -57,8 +57,8 @@ export async function review(io, { args, config }) {
   for (let tries = 1; ; tries++) {
     check = reviewChecks(io, { repository, number })
     const pending = [...check.pending]
-    if (!pending.includes(CODERABBIT.name) && isReviewAsked(io, { repository, number, config }))
-      pending.unshift(CODERABBIT.name)
+    const asked = isReviewAsked(io, { repository, number, config, limitedAt: check.limitedAt })
+    if (!pending.includes(CODERABBIT.name) && asked) pending.unshift(CODERABBIT.name)
     if (!pending.length) break
     const who = pending.join(' and ')
     if (!args.wait)
@@ -133,8 +133,9 @@ function ticketSize(io, { repository, number }) {
 // A review the person or the App asked for with "@coderabbitai review" and CodeRabbit has not
 // finished: the check of the head may have completed in an earlier round. CodeRabbit answers the
 // command with a new comment it edits when done; its reviews don't count, since a reply in a
-// thread is a review too, nor does its summary, posted before the request.
-function isReviewAsked(io, { repository, number, config }) {
+// thread is a review too, nor does its summary, posted before the request. A check run of the head
+// titled "rate limited" and completed after the request is its answer too, with or without a comment.
+function isReviewAsked(io, { repository, number, config, limitedAt }) {
   const trusted = [config.github.account, `${config.github.agentsApp.name}[bot]`]
   // Oldest first, by id: unlike created_at, it orders comments posted in the same second.
   const comments = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
@@ -142,6 +143,8 @@ function isReviewAsked(io, { repository, number, config }) {
     (c) => trusted.includes(c.user?.login) && /^@coderabbitai review\b/i.test(c.body ?? ''),
   )
   if (asked < 0) return false
+  if (limitedAt && Date.parse(limitedAt) >= Date.parse(comments[asked].created_at ?? ''))
+    return false
 
   return !comments
     .slice(asked + 1)
@@ -257,8 +260,9 @@ function reviewChecks(io, { repository, number }) {
   const isSkipped = run?.conclusion === 'skipped'
   // Only the title is read, never the summary: it is the reviewer's text.
   const isLimited = LIMITED_CHECK.test(run?.output?.title ?? '')
+  const limitedAt = isLimited ? (run.completed_at ?? null) : null
 
-  return { sha, pending, isSkipped, isLimited }
+  return { sha, pending, isSkipped, isLimited, limitedAt }
 }
 
 function reviewReport({

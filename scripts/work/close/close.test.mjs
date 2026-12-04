@@ -14,7 +14,7 @@ import {
 } from '../work-test-support.mjs'
 import { close } from './close.mjs'
 
-const FF = `git -C ${slashes(MAIN)} merge --ff-only origin/master`
+const FF = `git -C ${slashes(MAIN)} merge --ff-only --no-overwrite-ignore origin/master`
 const responses = {
   ...IDENTITY,
   ...BOARD_API,
@@ -91,6 +91,6 @@ test('close --dry-run does not fetch or merge in the main folder', async () => {
   assert.ok(!joined(io).some((c) => /^git (-C \S+ )?(fetch|merge) /.test(c)))
   assert.match(
     slashes(io.output.join('\n')),
-    /Would run: git -C \S+ merge --ff-only origin\/master/,
+    /Would run: git -C \S+ merge --ff-only --no-overwrite-ignore origin\/master/,
   )
 })

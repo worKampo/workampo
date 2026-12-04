@@ -332,8 +332,13 @@ test('start again on a branch only on origin with PROGRESS.md creates it locally
   )
   start(elsewhere, { args: { numbers: [15] }, config: CONFIG })
   const done = effects(elsewhere)
+  const fetch = done.find((c) =>
+    c.endsWith(` refs/heads/${BRANCH_15}:refs/remotes/origin/${BRANCH_15}`),
+  )
+  assert.ok(fetch?.startsWith('git fetch '), done.join('\n'))
   assert.ok(
     inOrder(done, [
+      fetch,
       `git branch --no-track ${BRANCH_15} origin/${BRANCH_15}`,
       `git -C ${TICKET} switch ${BRANCH_15}`,
     ]),

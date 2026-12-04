@@ -13,14 +13,14 @@ import {
 import { syncMaster } from './sync.mjs'
 
 const main = slashes(MAIN)
-const FF = `git -C ${main} merge --ff-only origin/master`
+const FF = `git -C ${main} merge --ff-only --no-overwrite-ignore origin/master`
 const ANCESTOR = `git -C ${main} merge-base --is-ancestor HEAD origin/master`
 const said = (io) => [...io.output, ...io.warnings].join('\n')
 const fetches = (io) => joined(io).filter((c) => /^git (-C \S+ )?fetch /.test(c))
 // Never anything that can lose or rewrite the person's work in the main folder.
 const destructive = (io) =>
   joined(io).filter((c) =>
-    / (merge(?! --ff-only origin\/master$)(?!-base)|reset|stash|rebase|checkout|switch|clean|pull)( |$)/.test(
+    / (merge(?! --ff-only --no-overwrite-ignore origin\/master$)(?!-base)|reset|stash|rebase|checkout|switch|clean|pull)( |$)/.test(
       c,
     ),
   )
@@ -44,7 +44,7 @@ test('sync: a clean master fast-forwards to origin/master after checking it is a
 test('sync: uncommitted changes in the main folder change nothing and say why', async () => {
   const io = syncIo({ mainStatus: ' M docs/x.md\n?? notes.txt\n' })
   await syncMaster(io, { args: { numbers: [] }, config: CONFIG })
-  assert.ok(!joined(io).some((c) => c.includes(' merge')), joined(io).join('\n'))
+  assert.ok(!joined(io).some((c) => c.includes(' merge ')), joined(io).join('\n'))
   assert.deepEqual(fetches(io), [])
   assert.match(said(io), /uncommitted|changes/i)
   assert.deepEqual(destructive(io), [])
@@ -57,7 +57,7 @@ for (const [name, mainBranch] of [
   test(`sync: the main folder on ${name} changes nothing and says why`, async () => {
     const io = syncIo({ mainBranch })
     await syncMaster(io, { args: { numbers: [] }, config: CONFIG })
-    assert.ok(!joined(io).some((c) => c.includes(' merge')), joined(io).join('\n'))
+    assert.ok(!joined(io).some((c) => c.includes(' merge ')), joined(io).join('\n'))
     assert.match(said(io), /master/)
     if (mainBranch) assert.match(said(io), /feature\/9-automation/)
     assert.deepEqual(destructive(io), [])
@@ -116,10 +116,10 @@ test('sync --dry-run fetches and merges nothing and prints the fast-forward', as
   const io = syncIo({}, { env: { GH_TOKEN: TOKEN } })
   await syncMaster(io, { args: { numbers: [], dryRun: true }, config: CONFIG })
   assert.deepEqual(fetches(io), [])
-  assert.ok(!joined(io).some((c) => c.includes(' merge')))
+  assert.ok(!joined(io).some((c) => c.includes(' merge ')))
   assert.match(
     slashes(io.output.join('\n')),
-    /Would run: git -C \S+ merge --ff-only origin\/master/,
+    /Would run: git -C \S+ merge --ff-only --no-overwrite-ignore origin\/master/,
   )
   assert.ok(!io.output.join('\n').includes(TOKEN))
 })

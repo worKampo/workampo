@@ -23,13 +23,14 @@ export function syncMaster(io, { args, config }) {
     return left(`could not fetch master (${error.message})`)
   }
 
-  const merge = ['-C', main, 'merge', '--ff-only', 'origin/master']
-  if (args.dryRun) return act('git', merge)
+  // A merge overwrites ignored files by default: a local ignored file where master adds one stops it.
+  const merge = ['-C', main, 'merge', '--ff-only', '--no-overwrite-ignore', 'origin/master']
+  // Read-only, so a dry run says it too.
   try {
     io.run('git', ['-C', main, 'merge-base', '--is-ancestor', 'HEAD', 'origin/master'])
   } catch {
     return left('has commits origin/master does not have (diverged), so it cannot fast-forward')
   }
   act('git', merge)
-  io.log(`The main folder ${main} is on origin/master.`)
+  if (!args.dryRun) io.log(`The main folder ${main} is on origin/master.`)
 }

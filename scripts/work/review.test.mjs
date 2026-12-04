@@ -831,3 +831,27 @@ test('review: a limit check run that is not CodeRabbit is ignored', async () => 
   assert.doesNotMatch(report, LIMIT)
   assert.doesNotMatch(report, NOT_NEEDED)
 })
+
+test('review: a limited check completed after the request answers it, with no CodeRabbit comment', async () => {
+  const asked = request('workampo-dev', '2026-12-03T10:00:00Z')
+  const after = { ...LIMITED, completed_at: '2026-12-03T10:01:00Z' }
+  const responses = prResponses({ checks: [after], labels: ['size:L'] })
+  responses[`gh api ${REPO}/pulls/7/reviews`] = ''
+  responses[`gh api ${REPO}/issues/7/comments`] = lines([asked])
+  const io = fakeIo(responses)
+  await review(io, { args: { numbers: [7], wait: true }, config: CONFIG })
+  assert.deepEqual(io.sleeps, [])
+  assert.match(io.output.join('\n'), LIMIT)
+  assert.match(io.output.join('\n'), WAIT)
+})
+
+test('review: a limited check from before the request does not answer it', async () => {
+  const asked = request('workampo-dev', '2026-12-03T10:00:00Z')
+  const before = { ...LIMITED, completed_at: '2026-12-03T09:00:00Z' }
+  const responses = prResponses({ checks: [before], labels: ['size:L'] })
+  responses[`gh api ${REPO}/pulls/7/reviews`] = ''
+  responses[`gh api ${REPO}/issues/7/comments`] = lines([asked])
+  const io = fakeIo(responses)
+  await review(io, { args: { numbers: [7] }, config: CONFIG })
+  assert.match(io.output.join('\n'), /CodeRabbit still reviewing PR #7/)
+})

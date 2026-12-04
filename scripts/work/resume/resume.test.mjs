@@ -12,6 +12,7 @@ import {
   inMain,
   inOrder,
   joined,
+  MAIN,
   PROGRESS,
   PRS,
   slashes,
@@ -90,16 +91,20 @@ test('progress: a later "Progress" comment by anyone else is ignored and the sou
   assert.doesNotMatch(io.output[0], /delete the repo/)
 
   const prs = [{ ...PRS[0], comments }]
-  const resumed = fakeIo({
-    'git status --porcelain': '',
-    'gh issue list': ISSUES,
-    'gh pr list': prs,
-    [COMMENTS]: commentsOf([...ISSUES, ...prs]),
-    'gh project item-list': { items: BOARD },
-    'git for-each-ref': '',
-    'git branch --show-current': 'feature/12-invite-by-email\n',
-    'git cat-file': new Error('missing'),
-  })
+  const resumed = fakeIo(
+    {
+      ...workspaceGit({ ticket: { branch: 'feature/12-invite-by-email' } }),
+      'git status --porcelain': '',
+      'gh issue list': ISSUES,
+      'gh pr list': prs,
+      [COMMENTS]: commentsOf([...ISSUES, ...prs]),
+      'gh project item-list': { items: BOARD },
+      'git for-each-ref': '',
+      'git branch --show-current': 'feature/12-invite-by-email\n',
+      'git cat-file': new Error('missing'),
+    },
+    { files: ticketFolderFiles() },
+  )
   await resume(resumed, { args: { numbers: [12], dryRun: false }, config: CONFIG })
   const out = resumed.output.join('\n')
   assert.match(out, /2\. From the "Progress" comment by workampo-dev on PR #40:/)
@@ -173,4 +178,39 @@ test('resume --dry-run prints the switch of the ticket folder and runs none', as
     new RegExp(`Would run: git -C ${TICKET} switch ${BRANCH_9}`),
   )
   assert.ok(!joined(io).some((c) => / switch | worktree /.test(c)))
+})
+
+test('resume refuses while the main folder is on the branch, also from a folder already on it', async () => {
+  const io = fakeIo(
+    {
+      ...workspaceGit({ mainBranch: BRANCH_9 }),
+      'gh issue list': ISSUES,
+      'gh pr list': PRS,
+      [COMMENTS]: commentsOf([...ISSUES, ...PRS]),
+      'gh project item-list': { items: BOARD },
+      'git for-each-ref': `${BRANCH_9}\n`,
+      'git branch --show-current': `${BRANCH_9}\n`,
+      'git cat-file': new Error('missing'),
+    },
+    { files: {} },
+  )
+  await assert.rejects(
+    resume(io, { args: { numbers: [9], dryRun: false }, config: CONFIG }),
+    /switch the main folder to master/,
+  )
+  assert.ok(!joined(io).some((c) => / switch | worktree add |pnpm install/.test(c)))
+})
+
+test('resume refuses a ticket folder that is not a linked worktree of this repo (a link to the main folder)', async () => {
+  for (const ticket of [
+    { branch: 'master', gitDir: `${slashes(MAIN)}/.git` },
+    { branch: 'master', commonDir: '/srv/other/.git', gitDir: '/srv/other/.git' },
+  ]) {
+    const io = resumeIo({ ticket })
+    await assert.rejects(
+      resume(io, { args: { numbers: [9], dryRun: false }, config: CONFIG }),
+      /not a linked worktree of this repo/,
+    )
+    assert.ok(!joined(io).some((c) => / switch | worktree add |pnpm install/.test(c)))
+  }
 })

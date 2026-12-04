@@ -117,7 +117,7 @@ export async function verify(io, { args, config }) {
       `Something already listens on ${VITE_URL}: --live needs Vite on port ${VITE_PORT}, stop it first.`,
     )
 
-  const commit = checkPushed({ branch, dir, io, work })
+  const commit = checkPushed({ branch, dir, io, work, dryRun: args.dryRun })
 
   const wrangler = join(apiDir, WRANGLER)
   const branchEnv = withoutCredentials(io.env)
@@ -170,6 +170,8 @@ export async function verify(io, { args, config }) {
     act('node', [join('scripts', 'db', 'seed.mjs'), '--persist-to', persist], visible(dir))
     if (!args.dryRun) io.writeFile(seeded, `${new Date().toISOString()}\n`)
   }
+  // The install, the build and the seed take a while: an edit meanwhile would run unpushed code.
+  checkUnchanged({ dir, commit, io })
   if (!args.dryRun)
     io.writeFile(join(persist, TICKET_MARKER), JSON.stringify({ number, branch, commit }))
 
@@ -251,10 +253,26 @@ function checkFolder({ number, branch, dir, io }) {
     )
 }
 
+// Still the checked commit with nothing uncommitted, before the servers start on it.
+function checkUnchanged({ dir, commit, io }) {
+  const head = io.run('git', ['-C', dir, 'rev-parse', 'HEAD']).trim()
+  const dirty = io.run('git', ['-C', dir, 'status', '--porcelain', '--untracked-files=all']).trim()
+  if (head !== commit || dirty)
+    throw new Error(
+      `The ticket folder ${dir} changed while verify ran (${head === commit ? 'uncommitted changes' : `now at ${head.slice(0, 7)}`}): commit and push, then run it again.`,
+    )
+}
+
 // The person checks exactly what was pushed: HEAD must be origin/<branch>. Returns that commit.
-function checkPushed({ branch, dir, io, work }) {
-  if (work.tryRun(io, { command: 'git', args: ['fetch', 'origin', branch] }) === null)
-    io.warn(`Could not fetch origin/${branch}: comparing with the last fetched one.`)
+// A failed fetch stops it: a cached origin/<branch> may name a branch that is no longer pushed. A
+// dry run fetches nothing and compares with the last fetched one.
+function checkPushed({ branch, dir, io, work, dryRun }) {
+  const fetch = ['fetch', 'origin', branch]
+  if (dryRun) io.log(`Would run: git ${fetch.join(' ')} (comparing with the last fetched one)`)
+  else if (work.tryRun(io, { command: 'git', args: fetch }) === null)
+    throw new Error(
+      `Could not fetch origin/${branch}: check the network and that the branch is pushed, then run it again.`,
+    )
   const pushed = work
     .tryRun(io, {
       command: 'git',

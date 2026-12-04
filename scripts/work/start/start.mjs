@@ -157,8 +157,11 @@ export function start(io, { args, config }) {
   // creates the branch without checking it out here.
   // --no-track: the ticket branch must never pull from master; the person's push sets its upstream.
   if (existing) {
-    if (!hasLocalBranch(io, branch))
+    if (!hasLocalBranch(io, branch)) {
+      // The last fetched origin/<branch> may be old: the folder starts on the pushed code.
+      fetchRef({ ref: `refs/heads/${branch}`, config, io, act })
       act('git', ['branch', '--no-track', branch, `origin/${branch}`])
+    }
   } else {
     const ref = `refs/heads/${branch}`
     if (io.run('git', ['ls-remote', remoteOf(config, io), ref]).trim()) {

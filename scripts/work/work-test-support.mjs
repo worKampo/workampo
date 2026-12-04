@@ -242,19 +242,24 @@ export const writeCalls = (io) =>
 /**
  * git answers of the main folder and the `ticket` folder (TICKET_DIR), keyed on `git -C <dir>`.
  * ticket: null when the folder is missing (its branch and status cannot be read; once
- * `worktree add` creates it, other commands there succeed), else its branch and status.
+ * `worktree add` creates it, other commands there succeed), else its branch and status, and
+ * `ticket.gitDir` the git dir it reports (default: a linked worktree of the main folder's repo).
  * Any other `git -C <main>` call (fetch, merge-base, merge) succeeds with no output.
  */
 export function workspaceGit({ mainBranch = 'master', mainStatus = '', ticket = null } = {}) {
   const main = slashes(MAIN)
   const dir = slashes(TICKET_DIR)
   const missing = new Error(`fatal: cannot change to '${dir}'`)
+  const gitDir = ticket?.gitDir ?? `${main}/.git/worktrees/wip-folder`
   return {
     ...commonDirAt(),
     [`git -C ${main}`]: '',
     [`git -C ${main} branch --show-current`]: `${mainBranch}\n`,
     [`git -C ${main} status --porcelain`]: mainStatus,
     [`git -C ${dir}`]: '',
+    [`git -C ${dir} rev-parse --path-format=absolute --git-common-dir`]: ticket
+      ? `${ticket.commonDir ?? `${main}/.git`}\n${gitDir}\n`
+      : missing,
     [`git -C ${dir} branch --show-current`]: ticket ? `${ticket.branch}\n` : missing,
     [`git -C ${dir} status --porcelain`]: ticket ? (ticket.dirty ?? '') : missing,
     'git worktree': '',

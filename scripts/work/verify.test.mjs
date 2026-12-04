@@ -55,6 +55,8 @@ function verifyIo({
   folder = true,
   folderBranch = BRANCH,
   dirty = '',
+  dirtyLater = null,
+  fetchFails = false,
   head = HEAD,
   remote = HEAD,
   pushed = true,
@@ -74,8 +76,11 @@ function verifyIo({
     ...SHARD.map((name) => `${TICKET}/packages/db/migrations/shard.d1/${name}`),
   ]
   const remoteRef = (arg) => arg.replace(/^refs\/remotes\//, '') === `origin/${BRANCH}`
+  let statuses = 0
   const git = (args) => {
     const line = slashes(args.join(' '))
+    if (/(^| )fetch /.test(line) && fetchFails)
+      throw new Error('fatal: unable to access the remote')
     if (line.includes('--git-common-dir')) return `${slashes(MAIN)}/.git\n`
     if (line.startsWith(`-C ${TICKET}`) && !folder)
       throw new Error(`fatal: cannot change to '${TICKET}': No such file or directory`)
@@ -84,7 +89,8 @@ function verifyIo({
       throw new Error(`fatal: couldn't find remote ref ${BRANCH}`)
     if (/(^| )ls-remote /.test(line)) return pushed ? `${remote}\trefs/heads/${BRANCH}\n` : ''
     if (line.includes('branch --show-current')) return `${folderBranch}\n`
-    if (line.includes('status --porcelain')) return dirty
+    if (line.includes('status --porcelain'))
+      return ++statuses > 1 && dirtyLater !== null ? dirtyLater : dirty
     if (line.includes('worktree list'))
       return folder
         ? `worktree ${slashes(MAIN)}\nHEAD ${OLDER}\nbranch refs/heads/master\n\nworktree ${TICKET}\nHEAD ${head}\nbranch refs/heads/${folderBranch}\n`
@@ -229,6 +235,35 @@ for (const [name, state, message] of [
       untouched(io)
     }
   })
+
+test('verify: a failed fetch refuses before any install, even when a cached origin/<branch> matches', async () => {
+  const io = verifyIo({ database: 'seeded', fetchFails: true })
+  await assert.rejects(
+    verify(io, { args: { numbers: [9], keepData: true }, config: CONFIG }),
+    /Could not fetch origin\/feature\/9-automation/,
+  )
+  untouched(io)
+})
+
+test('verify --dry-run fetches nothing and says it compares with the last fetched branch', async () => {
+  const io = verifyIo({ database: 'seeded' })
+  await verify(io, { args: { numbers: [9], keepData: true, dryRun: true }, config: CONFIG })
+  assert.ok(!joined(io).some((c) => / fetch /.test(` ${c}`)), joined(io).join('\n'))
+  assert.match(
+    said(io),
+    /Would run: git fetch origin feature\/9-automation \(comparing with the last fetched one\)/,
+  )
+})
+
+test('verify: an edit in the ticket folder while it runs stops it before the mark and the servers', async () => {
+  const io = verifyIo({ database: 'seeded', dirtyLater: ' M apps/api/src/x.ts\n' })
+  await assert.rejects(
+    verify(io, { args: { numbers: [9], keepData: true }, config: CONFIG }),
+    /changed while verify ran \(uncommitted changes\)/,
+  )
+  assert.ok(!Object.keys(io.writes ?? {}).some((path) => path.endsWith('.ticket')))
+  assert.deepEqual(io.spawned, [])
+})
 
 test('verify: without --fresh-data or --keep-data it refuses before any git or pnpm call', async () => {
   const io = verifyIo()
