@@ -391,6 +391,15 @@ test('pr with the agents token and no summary refuses and prints no gh pr create
   assert.ok(!io.calls.some((c) => c[0] === 'pnpm'))
 })
 
+test('pr refuses a whitespace-only --body-file before any change', () => {
+  const io = prIo({}, { env: { GH_TOKEN: TOKEN }, files: { 'summary.md': ' \n\t\n' } })
+  assert.throws(() => pr(io, { args: WITH, config: CONFIG }), PLACEHOLDER)
+  assert.equal(printsCreate(io), false)
+  assert.deepEqual(writeCalls(io), [])
+  assert.ok(!io.calls.some((c) => c[0] === 'pnpm' || (c[0] === 'git' && c[1] === 'commit')))
+  assert.ok(!io.calls.some((c) => c[0] === 'git' && c[1] === 'push'))
+})
+
 test('pr with the agents token refuses a kept body whose summary is still the placeholder', () => {
   const kept = prBody({ number: 15, parent: 12 })
   const io = prIo(

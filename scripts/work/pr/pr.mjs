@@ -51,13 +51,14 @@ export function prLabels(issue) {
 
 const PLACEHOLDER = '<!-- Filled by the agent:'
 
+// The heading is ours: a summary that starts with its own would show it twice.
+// Only the heading and the blank lines after it go: the first line's indentation stays.
+// A heading has at most 3 leading spaces; with 4 it is a line of a code block and stays.
+const summaryText = (summary) =>
+  summary?.replace(/^(?:[ \t]*\r?\n)*[ ]{0,3}## Summary[ \t]*(\r?\n[ \t]*)*\r?\n/, '').trimEnd()
+
 export function prBody({ number, parent, summary }) {
-  // The heading is ours: a summary that starts with its own would show it twice.
-  // Only the heading and the blank lines after it go: the first line's indentation stays.
-  // A heading has at most 3 leading spaces; with 4 it is a line of a code block and stays.
-  const text = summary
-    ?.replace(/^(?:[ \t]*\r?\n)*[ ]{0,3}## Summary[ \t]*(\r?\n[ \t]*)*\r?\n/, '')
-    .trimEnd()
+  const text = summaryText(summary)
 
   return `${parent ? `PRD #${parent}` : 'PRD: none'}\nTicket #${number}
 
@@ -171,7 +172,9 @@ export function pr(io, { args, config }) {
   // A run without --body-file keeps the body an earlier run wrote, summary included.
   const isKept = !summary && io.exists(path)
   // Ticket 268: refuse before any commit or push, or the branch loses .work/ and has no PR.
-  if (!open && (isKept ? io.readFile(path).includes(PLACEHOLDER) : !summary))
+  const text = summaryText(summary)
+  const isEmpty = !text?.trim() || text.includes(PLACEHOLDER)
+  if (!open && (isKept ? io.readFile(path).includes(PLACEHOLDER) : isEmpty))
     throw new Error('The PR summary is empty: pass --body-file <summary.md>.')
   act('pnpm', ['check'], { isVisible: true })
 
