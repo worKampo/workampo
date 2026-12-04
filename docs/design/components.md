@@ -179,7 +179,7 @@ shadcn `Progress`. Progress 8 high radius 4; compact usage bar (sidebar "Members
 
 ### App loader
 
-Custom (`AppLoader` in `packages/ui`, feedback family). The logo mark in ink, 48 px, centred on `--bg`, with a bead cut into the arc that slides along it and back (1.6 s, ease-in-out). Only while there is no layout to draw yet: the first load, after sign-in and when switching company; it appears after about 300 ms. Inside a screen, a skeleton. `role="status"` with `aria-label="Loading"`. With `prefers-reduced-motion` the bead stays still at the top of the arc. `apps/web/index.html` has a static copy of its markup in `#root`, shown before the bundle runs; its styles are the `app-loader` classes in `styles.css`, not inline, because of the CSP ([patterns](patterns.md#app-shell)). Only that copy waits 300 ms in CSS (`app-loader-delayed`), also with reduced motion; the React one is delayed by `pendingMs`. The static copy's `aria-label` is "worKampo", because static HTML cannot be translated.
+Custom (`AppLoader` in `packages/ui`, feedback family). The [logo mark](#logo-mark) in colour, 96 px, centred on `--bg`, with a thin bar under it (2 px by 64 px, `--muted-foreground`) that grows from left to right and starts again (1.6 s, ease-in-out); it is decorative (`aria-hidden`). Only while there is no layout to draw yet: the first load, after sign-in and when switching company; it appears after about 300 ms. Inside a screen, a skeleton. `role="status"` with `aria-label="Loading"`. With `prefers-reduced-motion` there is no bar, only the logo (ticket 238). `apps/web/index.html` has a static copy of its markup in `#root`, shown before the bundle runs; its styles are the `app-loader` classes in `styles.css`, not inline, because of the CSP ([patterns](patterns.md#app-shell)). Only that copy waits 300 ms in CSS (`app-loader-delayed`), also with reduced motion; the React one is delayed by `pendingMs`. The static copy's `aria-label` is the app name, because static HTML cannot be translated; the build writes it there ([Brand](README.md#brand)).
 
 ### Error reference
 
@@ -285,6 +285,6 @@ Custom (`SystemPage` in `packages/ui/src/layout/`). The [system pages](patterns.
 
 ## Brand
 
-### Logo mark in ink
+### Logo mark
 
-Custom (`LogoMark` in `packages/ui`, brand family; `size` in px, `bead` for the app loader). The minimal logo (`logo-mono-*.svg` in [brand/](brand/)) inlined as an SVG filled with `currentColor` on `--text`, so it follows the theme: the circle with the K, the arc and the dot cut out. Size: 48 px in the app loader; no longer in empty states (ticket 209). Decorative: `aria-hidden="true"`, the text next to it carries the meaning. Never in colour inside the app: no orange dot, which would read as a warning (`--warn`) or a notification.
+Custom (`LogoMark` in `packages/ui`, brand family; `size` in px). The colour logo (`logo-color.svg` in [brand/](brand/)) inlined as an SVG: transparent with the K cut out, so it works on light and dark. Sizes: 40 px in the `Logo`, next to the name, and 96 px in the [app loader](#app-loader) (ticket 238); no longer in empty states (ticket 209). Decorative: `aria-hidden="true"`, the text next to it or the loader's label carries the meaning. Only in those platform moments: inside a company's screens its orange dot would read as a warning (`--warn`) or a notification.
