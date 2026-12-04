@@ -55,11 +55,13 @@ export function parse(text) {
 
 /** GitHub's anchor for a heading text (github-slugger). */
 export function slug(heading) {
+  // HTML tags give no text: keep only what lies outside angle brackets. The slug is matched
+  // against links, never rendered, and the character filter below drops any bracket left.
   const text = heading
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/<[^>]+>/g, '')
-    // A nested or unclosed tag leaves a stray bracket: drop every one, so no tag can survive.
-    .replace(/[<>`]/g, '')
+    .split('<')
+    .map((part, i) => (i === 0 ? part : part.slice(part.indexOf('>') + 1)))
+    .join('')
   return text
     .toLowerCase()
     .replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, '')
