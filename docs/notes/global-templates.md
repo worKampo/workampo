@@ -1,6 +1,6 @@
 # Global templates copied to each company
 
-> Status: proposal, not decided, from proposal P-1 of the former decisions log (2026-11-13). The next step is decided with an ADR by the first PRD that needs it (probably the public page).
+> Status: proposal · 2026-11-13 · decided with an ADR by the first PRD that needs it (probably the public page). From proposal P-1 of the former decisions log.
 
 - **Idea**: starting content in `DB_GLOBAL` that each company receives and customizes in its shard. Candidates: sections and themes of the public page ([ADR-0004](../adr/0004-landings-rendered-in-the-worker.md)), texts of emails and notifications, default values of settings, catalogs of a vertical, onboarding lists. It does not apply to roles ([ADR-0054](../adr/0054-roles-and-permissions.md)).
 - **Three types that are not mixed**:

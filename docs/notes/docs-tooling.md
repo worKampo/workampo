@@ -1,6 +1,6 @@
 # Documentation tooling
 
-> Status: deferred, from decision D46 of the former decisions log. Proposal for the future, not part of the PRD "Working foundation". It is picked up when the volume of documentation justifies it.
+> Status: deferred · 2026-11-17 · picked up when the volume of documentation justifies it. From decision D46 of the former decisions log; not part of the PRD "Working foundation".
 
 - **Obsidian** as an optional reader and editor for the person: open the repo (or `docs/`) as a vault; graph view, Properties over the frontmatter, Bases for filtered tables (e.g. ADRs by status), backlinks, native Mermaid.
   - Standard markdown links with relative paths, **never `[[wikilinks]]`** (GitHub, Starlight and agents do not understand them).

@@ -1,6 +1,6 @@
 # Working on multiple machines
 
-> Status: deferred, from decision D55 of the former decisions log. Proposal for the future (2026-11-14), not part of the PRD "Working foundation". It is picked up before starting to work on a second machine. It only covers the person on several machines; another developer joining is out of scope.
+> Status: deferred · 2026-11-14 · picked up before starting to work on a second machine. From decision D55 of the former decisions log; not part of the PRD "Working foundation". It only covers the person on several machines; another developer joining is out of scope.
 
 - **Principle**: a new machine is ready with a single script and almost no secrets on disk.
 
