@@ -316,7 +316,7 @@ Rule: La app se puede usar con teclado y lector de pantalla desde que carga
     Then veo el cargador de la app
     And con movimiento reducido el cargador no se anima
 
-@wip(#266)
+@issue(#266)
 Rule: El menú de usuario dice qué versión de la web tiene cargada el navegador
 
   @id:companies-266-1
