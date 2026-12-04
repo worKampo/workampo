@@ -45,3 +45,7 @@ The system needs defined service levels, monitoring, an incident process and a s
 See Decision.
 
 - **2026-11-17**: monitor chosen: UptimeRobot Free (commercial use allowed, 5-minute checks, email alerts). It receives only the public `/health` URLs and the alert email. It is added to the sub-processor list.
+
+## Updates
+
+- 2026-12-04 (ticket 249): the postmortem template moved to [`docs/process/templates/postmortem.md`](../process/templates/postmortem.md), beside the other templates of the cycle ([docs index](../README.md)).
