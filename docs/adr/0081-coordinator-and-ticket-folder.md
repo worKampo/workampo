@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-04
 related: [20, 21, 41, 43, 45, 80]
 ---
@@ -18,7 +18,7 @@ Debated with the person on 2026-12-04, after the review of the agent harness (ti
 
 ## Decision
 
-Proposed on 2026-12-04 (ticket 262), pending the person's approval in the PR. Completes [ADR-0021](0021-orchestrator-and-subagents.md) (who talks to the person) and [ADR-0080](0080-agent-harness.md) (the harness lives in the repo).
+Approved by the person on 2026-12-04 in PR #267 (ticket 262). Completes [ADR-0021](0021-orchestrator-and-subagents.md) (who talks to the person) and [ADR-0080](0080-agent-harness.md) (the harness lives in the repo).
 
 1. **Two roles talk with the person**:
    - The **coordinator**: conversation, research, debate, refinement, creating tickets, and the review before the PR of the tickets that touch process, ADRs, `AGENTS.md` or `docs/`, or that come out of one of its debates. It never implements.

@@ -58,7 +58,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0021](0021-orchestrator-and-subagents.md) | Orchestrator and subagents | accepted, partly replaced by ADR-0080, completed by ADR-0081 |
 | [ADR-0022](0022-model-and-effort-by-complexity.md) | Model and effort by complexity | accepted, partly replaced by ADR-0080 |
 | [ADR-0080](0080-agent-harness.md) | Agent harness: three typed subagents, repo skills and the acceptance hook for all | accepted |
-| [ADR-0081](0081-coordinator-and-ticket-folder.md) | Coordinator session, one clean context per ticket, the ticket folder and logical folder names | proposed |
+| [ADR-0081](0081-coordinator-and-ticket-folder.md) | Coordinator session, one clean context per ticket, the ticket folder and logical folder names | accepted |
 | [ADR-0023](0023-branching-and-deployment.md) | Branching and deployment | accepted |
 | [ADR-0024](0024-vision-domains-prds-and-tickets.md) | Vision, domains, PRDs and tickets | accepted |
 | [ADR-0025](0025-user-help-with-starlight.md) | User help with Starlight | accepted |
