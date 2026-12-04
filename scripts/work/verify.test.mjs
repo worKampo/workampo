@@ -49,6 +49,7 @@ const commentsOf = (items) => (args) =>
  * serving: answers of isServing in order, then `after`.
  * listening: ports isListening reports as taken.
  * running: the ticket mark of the last full run, or null when there is none.
+ * toplevel: the folder `pnpm work run` is launched from.
  */
 function verifyIo({
   serving = [false, true],
@@ -67,6 +68,7 @@ function verifyIo({
   applied = { global: GLOBAL, shard: SHARD },
   changed = '',
   comments = {},
+  toplevel = TICKET,
 } = {}) {
   const calls = []
   const envs = []
@@ -84,6 +86,7 @@ function verifyIo({
     if (/(^| )fetch /.test(line) && fetchFails)
       throw new Error('fatal: unable to access the remote')
     if (line.includes('--git-common-dir')) return `${slashes(MAIN)}/.git\n`
+    if (line.includes('--show-toplevel')) return `${toplevel}\n`
     if (line.startsWith(`-C ${TICKET}`) && !folder)
       throw new Error(`fatal: cannot change to '${TICKET}': No such file or directory`)
     if (line.startsWith('for-each-ref')) return `${BRANCH}\n`
@@ -637,7 +640,7 @@ test('work.mjs run as a program reaches verify', () => {
   assert.match(result.stderr, /#999999 has no branch yet/)
 })
 
-// `pnpm work run`: the same check on whatever the ticket folder holds, with no ticket.
+// `pnpm work run`: the same check on the folder it is launched from, with no ticket.
 const runArgs = (flags) => ({ args: { command: 'run', numbers: [], ...flags }, config: CONFIG })
 
 test('run: on master with no branch it serves the folder on port 8787 and says which commit', async () => {
@@ -652,6 +655,17 @@ test('run: on master with no branch it serves the folder on port 8787 and says w
   assert.deepEqual(io.warnings, [])
   // Not a ticket's check: verify --pull refuses it.
   assert.deepEqual(JSON.parse(io.writes[`${DATA}/.ticket`]), { branch: '', commit: HEAD })
+})
+
+test('run: launched from the main folder it serves that folder with its own database', async () => {
+  const main = slashes(MAIN)
+  const io = verifyIo({ toplevel: main, folderBranch: 'master', database: 'seeded' })
+  await run(io, runArgs({ freshData: true }))
+  assert.deepEqual(io.removed, [`${main}/apps/api/.wrangler/verify`])
+  assert.ok(io.spawned[0].at(-1).startsWith(`${main}/`), io.spawned[0].join(' '))
+  assert.ok(io.writes[`${main}/apps/api/.wrangler/verify/.ticket`])
+  assert.ok(!joined(io).some((c) => c.includes(TICKET)), joined(io).join('\n'))
+  assert.match(io.output.join('\n'), /at abc1230 on master\./)
 })
 
 test('run: uncommitted changes are served too, with a warning', async () => {
@@ -670,7 +684,6 @@ test('run: the refusals it shares with verify stop it before touching anything',
     [{ listening: [8787] }, { freshData: true }, /already listens on http:\/\/127\.0\.0\.1:8787/],
     [{ listening: [5173] }, { freshData: true, live: true }, /localhost:5173/],
     [{ database: 'unseeded' }, { keepData: true }, /run pnpm work run --fresh-data/],
-    [{ folder: false }, { freshData: true }, /No ticket folder/],
   ]
   for (const [state, flags, message] of cases) {
     const io = verifyIo(state)

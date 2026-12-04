@@ -1,7 +1,7 @@
-// Over 300 lines: two subcommands of one check; they share the folder, the database and the servers.
+// Over 300 lines: two subcommands of one check; they share its steps, the database and the servers.
 // `pnpm work verify <n>`: the person's local check of a ticket (docs/procedures/work.md#verify).
-// `pnpm work run`: the same check on whatever the ticket folder holds (docs/procedures/work.md#run).
-import { join } from 'node:path'
+// `pnpm work run`: the same check on the folder it is launched from, as it is (docs/procedures/work.md#run).
+import { join, resolve } from 'node:path'
 import { LOCAL_DATABASES } from '../db/seed.mjs'
 import { workspaceFolder } from '../workspace/workspace.mjs'
 import * as work from './github-cli.mjs'
@@ -31,8 +31,9 @@ export const VERIFY_HELP = `  verify <n> --fresh-data | --keep-data [--live] [--
   verify <n> --pull       Check that a running check serves the code pushed on the branch`
 
 export const RUN_HELP = `  run --fresh-data | --keep-data [--live] [--dry-run]
-                          The same check as verify on whatever the ticket folder holds, with no
-                          ticket: any branch or commit, uncommitted changes included (it warns)`
+                          The same check as verify on the folder it is launched from, as it is, with
+                          no ticket: the ticket folder at any commit, or the main folder's master;
+                          uncommitted changes included (it warns). Each folder has its database`
 
 // Called by parseArgs, so a missing database choice fails before anything runs.
 export function checkVerifyArgs({ command = 'verify', freshData, keepData, pull }) {
@@ -110,18 +111,17 @@ export async function verify(io, { args, config }) {
   printList(io, { number, branch, config })
 }
 
-// No ticket: the folder as it is, at any commit, on a branch or none, with uncommitted changes.
-export async function run(io, { args, config }) {
+// No ticket: the folder it is launched from, as it is (the ticket folder, or the main folder's
+// master), at any commit, on a branch or none, with uncommitted changes. Each folder has its database.
+export async function run(io, { args }) {
   checkVerifyArgs({ ...args, command: 'run' })
-  const dir = workspaceFolder('ticket', { config, io })
-  if (!io.exists(dir))
-    throw new Error(`No ticket folder at ${dir}: pnpm work start <n> creates it.`)
+  const dir = resolve(io.run('git', ['rev-parse', '--show-toplevel']).trim())
+  const again = 'pnpm work run'
+  await refuseToServe(io, { args, dir, again })
   const commit = io.run('git', ['-C', dir, 'rev-parse', 'HEAD']).trim()
   const branch = io.run('git', ['-C', dir, 'branch', '--show-current']).trim()
   const dirty = io.run('git', ['-C', dir, 'status', '--porcelain', '--untracked-files=all']).trim()
   const serves = `${dir} at ${commit.slice(0, 7)} on ${branch || 'no branch'}`
-  const again = 'pnpm work run'
-  await refuseToServe(io, { args, dir, again })
   if (dirty) io.warn(`${serves} has uncommitted changes: they are served too.`)
   await serve(io, { args, dir, again, mark: { branch, commit } })
   io.log(`Serving ${serves}${dirty ? ', with uncommitted changes' : ''}.`)
