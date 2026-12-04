@@ -84,7 +84,7 @@ Open questions: <or "none">
 ## Loops
 
 - **Implement ↔ Verify**: at most 3 rounds for failures against the spec, then stop 5. Every finding becomes a task before it is fixed. Classification and destinations: [loops](../process/cycle.md#loops).
-- **PR review**: each comment of a reviewer (CodeRabbit, CodeQL, the person) or CI is a Verify finding. Run the loop of [PR review](../process/cycle.md#pr-review) without waiting for the person, up to 3 rounds.
+- **PR review**: each comment of a reviewer (CodeRabbit, CodeQL, the person) or CI is a Verify finding. Run the loop of [PR review](../process/cycle.md#pr-review) without waiting for the person.
 
 ## GitHub identity
 

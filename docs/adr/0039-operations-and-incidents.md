@@ -21,7 +21,7 @@ The system needs defined service levels, monitoring, an incident process and a s
 | 2 | Important functionality broken for many users | Same day → `hotfix/` |
 | 3 | Minor error or one with a workaround | `bugfix/`, normal cycle |
 
-- **Process**: detect → mitigate (flag or rollback) → fix → **blameless postmortem** for SEV1 and SEV2 (`docs/process/postmortem-template.md`: timeline, impact, root cause, what worked, actions with an issue). The actions enter as tickets and the learnings go to `docs/learnings.md` ([ADR-0052](0052-living-specs-only-and-flow-by-size.md)), or directly to an automatic check, `AGENTS.md` or the procedures.
+- **Process**: detect → mitigate (flag or rollback) → fix → **blameless postmortem** for SEV1 and SEV2 (`docs/process/postmortem-template.md`, moved, see Updates: timeline, impact, root cause, what worked, actions with an issue). The actions enter as tickets and the learnings go to `docs/learnings.md` ([ADR-0052](0052-living-specs-only-and-flow-by-size.md)), or directly to an automatic check, `AGENTS.md` or the procedures.
 - **Runbooks** in `docs/runbooks/`: deployment, rollback, D1 restore, secret rotation, domain purchase ([ADR-0014](0014-buying-a-domain-is-a-config-change.md)).
 - **"System health" page in the backoffice** ("Staff backoffice" PRD): the health of the whole system in one place, per environment. Initial elements:
 
