@@ -26,6 +26,7 @@ Different tasks need different models and effort levels. The level is chosen per
 ## Updates
 
 - 2026-12-04 (ticket 260): the levels per role are replaced by the levels of the three subagents and of searches in [ADR-0080](0080-agent-harness.md); the orchestrator works at `max`.
+- 2026-12-04 (the person, ticket 268): partly replaced by [ADR-0082](0082-less-context-per-ticket.md): the orchestrator's level follows the ticket's size, and the coordinator works at `max`.
 
 ## Consequences
 

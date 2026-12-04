@@ -26,8 +26,9 @@ Same format and always overwritten; only the place changes with the phase ([ADR-
 2. `.work/PROGRESS.md`, or the PR "Progress" comment if the branch has an open PR
 3. The issue
 4. `.work/tasks.md` and `.work/plan.md`, if they exist
+5. The line ranges under "Read:", by the ticket's size and domains
 
-Then continue from "Next". `pnpm work resume` prints this summary ([work](work.md)).
+Then continue from "Next". `pnpm work resume` prints this summary, and `pnpm work start` the ranges of step 5 ([work](work.md#start)).
 
 ## Format
 

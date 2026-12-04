@@ -87,12 +87,6 @@ test('sync: with GH_TOKEN it fetches over HTTPS with the token in the environmen
   assert.ok(joined(io).includes(FF))
 })
 
-test('sync: without GH_TOKEN it fetches from origin', async () => {
-  const io = syncIo()
-  await syncMaster(io, { args: { numbers: [] }, config: CONFIG })
-  assert.match(fetches(io)[0] ?? '', /fetch origin .*master/)
-})
-
 test('sync: a failed fetch merges nothing and never shows the token', async () => {
   const env = pushEnv(TOKEN)
   const failing = Object.assign(new Error(`fatal: ${TOKEN} ${env.GIT_CONFIG_VALUE_0}`), {

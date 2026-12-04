@@ -635,7 +635,8 @@ test('work.mjs run as a program reaches verify', () => {
   const result = spawnSync(
     process.execPath,
     [join(import.meta.dirname, 'work.mjs'), 'verify', '999999', '--fresh-data', '--dry-run'],
-    { encoding: 'utf8', timeout: 30_000 },
+    // A set GH_TOKEN skips app-token.mjs: CI has no App key, and the test must not need one.
+    { encoding: 'utf8', timeout: 30_000, env: { ...process.env, GH_TOKEN: 'test-token' } },
   )
 
   assert.equal(result.status, 1)

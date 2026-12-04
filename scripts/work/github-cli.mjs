@@ -1,5 +1,5 @@
-import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const BRANCH_TICKET = /^(?:feature|bugfix|hotfix)\/(\d+)-/
 
@@ -67,73 +67,52 @@ export function tryRun(io, { command, args }) {
 
 // Returns what is wrong, each with the command that fixes it; empty when the identity is right.
 export function checkIdentity(config, io) {
-  const { commitEmail, account, repository } = config.github
+  const { commitEmail, repository } = config.github
   const problems = []
   const email = tryRun(io, { command: 'git', args: ['config', 'user.email'] })?.trim() ?? ''
   if (email !== commitEmail)
     problems.push(
       `git user.email is ${email ? `"${email}"` : 'not set'}, not the project's noreply. Fix: git config user.email "${commitEmail}" (docs/process/bootstrap.md)`,
     )
-  if (io.env.GH_TOKEN) {
-    // Only an installation token can list the installation's repositories.
-    const repos = tryRun(io, {
-      command: 'gh',
-      args: ['api', '/installation/repositories', '--jq', '[.repositories[].full_name]'],
-    })
-    if (!repos || !JSON.parse(repos).includes(repository))
-      problems.push(
-        `GH_TOKEN is not a token of the agents' App for ${repository}. Fix: GH_TOKEN=$(node scripts/github/app-token.mjs), or unset GH_TOKEN to use the gh login`,
-      )
-  } else {
-    const login = tryRun(io, { command: 'gh', args: ['api', 'user', '--jq', '.login'] })?.trim()
-    const dir = personGhConfigDir(io.env, homedir())
-    if (login !== account)
-      problems.push(
-        `gh (config ${dir}) is logged in as ${login || 'nobody'}, not ${account}. Fix: log in as ${account} in that config, without switching the global gh account: ${loginCommand(dir)}`,
-      )
-  }
+  // Only an installation token can list the installation's repositories.
+  const repos = io.env.GH_TOKEN
+    ? tryRun(io, {
+        command: 'gh',
+        args: ['api', '/installation/repositories', '--jq', '[.repositories[].full_name]'],
+      })
+    : null
+  if (!repos || !JSON.parse(repos).includes(repository))
+    problems.push(
+      `GH_TOKEN is not a token of the agents' App for ${repository}. Fix: GH_TOKEN=$(node scripts/github/app-token.mjs)`,
+    )
   return problems
-}
-
-// The same gh command for Git Bash and for PowerShell or cmd, against one config dir. On Windows the variable
-// and gh.exe run in one cmd process: a gh shell function in the profile may set and remove GH_CONFIG_DIR itself.
-export function ghCommand(dir, args) {
-  const bash = `'${dir.replaceAll("'", "'\\''")}'`
-  return `GH_CONFIG_DIR=${bash} gh ${args} (PowerShell or cmd: cmd /c "set GH_CONFIG_DIR=${dir}&& gh ${args}") (docs/process/bootstrap.md)`
-}
-
-function loginCommand(dir) {
-  return ghCommand(dir, 'auth login -h github.com -s project')
-}
-
-// Read-only commands skip checkIdentity, so a config without a login surfaces as gh's own error.
-export function withLoginHint(message, env) {
-  if (env.GH_TOKEN || !message.includes('gh auth login')) return message
-  return `${message}\nThe project gh config has no login. Fix: ${loginCommand(personGhConfigDir(env, homedir()))}`
 }
 
 export function boardFix(env = {}) {
   if (env.BOARD_TOKEN)
     return 'the board App needs the organization permission Projects: Read and write'
   if (env.GITHUB_ACTIONS) return 'the job has no BOARD_TOKEN from the board App (ADR-0069)'
-  return env.GH_TOKEN
-    ? "the agents' App needs the organization permission Projects: Read and write"
-    : `gh needs the project scope in its config: ${ghCommand(personGhConfigDir(env, homedir()), 'auth refresh -s project')}`
+  return "the agents' App needs the organization permission Projects: Read and write"
 }
 
-// The person's gh keeps its own config, so the machine's global gh account is never used or switched.
-// Same folder as the bootstrap's gh shell functions, so both share one login.
-export function personGhConfigDir(env, home) {
-  if (env.GH_TOKEN) return null
-  return env.GH_CONFIG_DIR || join(home, '.config', 'gh-workampo')
-}
+const APP_TOKEN_SCRIPT = join(
+  fileURLToPath(new URL('../../', import.meta.url)),
+  'scripts/github/app-token.mjs',
+)
 
-// gh prefers GITHUB_TOKEN over the stored login, so another account's token would win in the person's path.
-export function usePersonGh(env, home) {
-  const dir = personGhConfigDir(env, home)
-  if (!dir) return
-  env.GH_CONFIG_DIR = dir
-  delete env.GITHUB_TOKEN
+// pnpm work acts only as the agents' App (ADR-0041): no fallback to the person's SSH key or gh login.
+export function ensureAppToken(io) {
+  if (io.env.GH_TOKEN) return
+  let token = ''
+  let cause = 'app-token.mjs printed nothing'
+  try {
+    token = io.run('node', [APP_TOKEN_SCRIPT]).trim()
+  } catch (error) {
+    cause = error.message
+  }
+  if (!token)
+    throw new Error(`pnpm work acts as the agents' App and could not get its token: ${cause}`)
+  io.env.GH_TOKEN = token
 }
 
 export function assertIdentity(config, io) {
@@ -229,23 +208,22 @@ export function gitWithToken(run, { gitArgs, token }) {
 }
 
 // The App works over HTTPS: origin is the person's SSH remote.
-export function remoteOf(config, io) {
-  return io.env.GH_TOKEN ? `https://github.com/${config.github.repository}.git` : 'origin'
+export function remoteOf(config) {
+  return `https://github.com/${config.github.repository}.git`
 }
 
 // Explicit refspecs: a narrowed remote.origin.fetch would leave origin/* stale.
 export function fetchRef({ ref, config, io, act }) {
   const refspec = `${ref}:${ref.replace('refs/heads/', 'refs/remotes/origin/')}`
-  const fetchArgs = ['fetch', remoteOf(config, io), refspec]
-  const token = io.env.GH_TOKEN
-  return token ? gitWithToken(act, { gitArgs: fetchArgs, token }) : act('git', fetchArgs)
+  return gitWithToken(act, {
+    gitArgs: ['fetch', remoteOf(config), refspec],
+    token: io.env.GH_TOKEN,
+  })
 }
 
 export function push(io, { branch, args, config }) {
-  const token = io.env.GH_TOKEN
-  if (!token) return actor(args, io)('git', ['push', '-u', 'origin', branch])
-  const url = `https://github.com/${config.github.repository}.git`
+  const url = remoteOf(config)
   if (args.dryRun)
     return io.log(`Would run: GIT_CONFIG_VALUE_0=<GH_TOKEN header> git push ${url} ${branch}`)
-  gitWithToken(io.run, { gitArgs: ['push', url, branch], token })
+  gitWithToken(io.run, { gitArgs: ['push', url, branch], token: io.env.GH_TOKEN })
 }

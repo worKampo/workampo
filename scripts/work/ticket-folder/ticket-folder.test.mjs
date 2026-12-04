@@ -32,3 +32,15 @@ test('putOnBranch: a missing folder is pruned and added as a worktree, then inst
     'pnpm install --config.confirm-modules-purge=false',
   ])
 })
+
+// Ticket 268: the install's output is captured (a failure still throws with the detail), not printed.
+test('putOnBranch: pnpm install is not visible', () => {
+  const options = []
+  // biome-ignore lint/complexity/useMaxParams: act keeps io.run's (file, args, options).
+  const act = (command, _args, option) => {
+    if (command === 'pnpm') options.push(option ?? {})
+  }
+  putOnBranch({ dir: 'wip', current: BRANCH }, { branch: BRANCH, act })
+  assert.equal(options.length, 1)
+  assert.notEqual(options[0].isVisible, true)
+})

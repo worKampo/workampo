@@ -66,6 +66,6 @@ export function putOnBranch({ dir, current }, { branch, act }) {
     act('git', ['worktree', 'prune'])
     act('git', ['worktree', 'add', dir, branch])
   } else if (switches) act('git', ['-C', dir, 'switch', branch])
-  act('pnpm', ['install', '--config.confirm-modules-purge=false'], { cwd: dir, isVisible: true })
+  act('pnpm', ['install', '--config.confirm-modules-purge=false'], { cwd: dir })
   return switches
 }
