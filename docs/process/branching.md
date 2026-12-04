@@ -15,17 +15,13 @@ feature|bugfix|hotfix/<issue>-<slug>  <- desde master
 
 ## Branch name
 
-- Formato `<tipo>/<issue>-<slug>`, validado en CI con `^(feature|bugfix|hotfix)/\d+-[a-z0-9-]+$`; el número debe ser un issue abierto.
-- Ejemplo: `feature/15-invite-by-email`.
+- Formato `<tipo>/<issue>-<slug>` sobre un issue abierto; la regex que valida CI y un ejemplo: [traceability](../procedures/traceability.md#formats-by-piece).
 - La crea `pnpm work start <n>` desde `master` al día ([work](../procedures/work.md)). Sin `gh issue develop`: una rama enlazada en *Development* hace que GitHub cierre la issue al mergear, antes de la ventana de observación ([ADR-0067](../adr/0067-ticket-branches-not-linked.md)).
 
 ## Pull requests
 
 - Solo hay CI en PRs (`on: pull_request`); empieza con `pnpm work pr` ([work](../procedures/work.md)).
-- Título conventional commit; cuerpo con `Ticket #N` (y `PRD #N` si tiene padre); mismos labels `type:` y `area:` que el ticket.
-- Commits con conventional commit y trailer `Refs: #<ticket>` (y `PRD: #N`, `Task: Tn`). Nunca `Closes #N`: el ticket lo cierra el orchestrator tras la ventana de observación limpia.
-- Autor con el email *noreply* de la cuenta del proyecto.
-- Ninguna PR llega a `master` con `@wip` ni con `.work/PROGRESS.md`, `.work/plan.md` o `.work/tasks.md`.
+- Título, cuerpo, labels, commits, trailers, autor y lo que no llega a `master`: formatos y comprobaciones de CI en [traceability](../procedures/traceability.md). Nunca una palabra de cierre antes de `#n`: el ticket lo cierra el orchestrator tras la ventana de observación limpia.
 - Un push nuevo descarta la aprobación (el ruleset exige aprobación posterior al último push): la persona aprueba otra vez.
 - Desde el ticket 130 la persona abre las PR, y GitHub no deja aprobar la propia: las mergea con «Bypass requirements», que solo salta la aprobación del ruleset `master`. El ruleset `master-checks` (CI verde, historial lineal, sin borrado ni force push) no tiene excepción para nadie, y ninguna App la tiene en ninguno. La aprobación tiene que ser de un code owner, la cuenta del proyecto (`.github/CODEOWNERS`): una App puede aprobar una PR que no abrió, pero nunca es code owner. Con permisos de administración, la persona puede editar o desactivar los propios rulesets; los cambios van por `.github/rulesets/` y `scripts/github/setup-repo.sh` (la persona, 2026-12-01, ticket 230).
 
