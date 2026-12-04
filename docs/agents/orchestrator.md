@@ -20,49 +20,65 @@ The main session, not a subagent. Why: [ADR-0021](../adr/0021-orchestrator-and-s
 - Formats of headers, commits and trailers: [traceability](../procedures/traceability.md).
 - The PRD's card: to Build when its first ticket starts, closed with its last ticket, every ticket a sub-issue of it ([PRD lifecycle](../process/cycle.md#prd-lifecycle)).
 
-## Roles by size
+## Work by step
 
-PRD cycle ([ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md)): researchers (P1), UI/UX designer with a navigable prototype when the PRD brings new interface (P1), security reviewer if it applies (P1), slicer (P2).
+The orchestrator does the work of each step itself, following the procedure; each procedure has a skill in `.claude/skills/` that points to it ([ADR-0080](../adr/0080-agent-harness.md)).
+
+PRD cycle ([ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md)): facts with `Explore` searches (P1), [design UI](../procedures/design-ui.md) with a navigable prototype when the PRD brings new interface (P1), [threat model](../procedures/threat-model.md) if it applies (P1), [slice PRD](../procedures/slice-prd.md) (P2). Standalone tickets: [refinement](../procedures/refinement.md).
 
 Ticket cycle ([ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md)):
 
-| Step | Role | S | M | L / critical zone |
+| Step | Work | S | M | L / critical zone |
 |---|---|---|---|---|
-| 1. Discover | [researcher](researcher.md) | If facts are missing | If facts are missing | If facts are missing |
-| 2. Specify | [ui-ux-designer](ui-ux-designer.md) | — | If it touches the interface or public pages | Same as M |
-| 2. Specify | [security-reviewer](security-reviewer.md) | Hotfix on a critical-zone path | Critical zone or rendered company-written content | Yes |
-| 3. Design | [planner](planner.md) (`.work/plan.md`) | — | — | Yes |
-| 4. Tasks | [planner](planner.md) (`.work/tasks.md`) | — (issue checklist) | Yes | Yes |
-| 4. Tasks | [test-designer](test-designer.md) | Hotfix on a critical-zone path | Yes | Yes |
-| 5. Implement | [implementer](implementer.md) | Yes | Yes | Yes |
-| 6. Verify | [spec-reviewer](spec-reviewer.md) | — | Yes | Yes |
-| 6. Verify | [ui-ux-designer](ui-ux-designer.md) | — | If it designed in Specify | Same as M |
-| 6. Verify | [security-reviewer](security-reviewer.md) | Same as Specify | Same as Specify | Yes |
-| 6. Verify | [verifier](verifier.md) | Reduced package | Yes | Yes |
-| 7. Document | [writer](writer.md) | If the change is visible | If the change is visible | If the change is visible |
+| 1. Discover | `Explore` searches | If facts are missing | If facts are missing | If facts are missing |
+| 2. Specify | [design UI](../procedures/design-ui.md) | — | If it touches the interface or public pages | Same as M |
+| 2. Specify | [threat model](../procedures/threat-model.md) | Hotfix on a critical-zone path | Critical zone or rendered company-written content | Yes |
+| 3. Design | [plan and tasks](../procedures/plan-tasks.md) (`.work/plan.md`) | — | — | Yes |
+| 4. Tasks | [plan and tasks](../procedures/plan-tasks.md) (`.work/tasks.md`) | — (issue checklist) | Yes | Yes |
+| 4. Tasks | [test-designer](test-designer.md) subagent | Hotfix on a critical-zone path | Yes | Yes |
+| 5. Implement | The orchestrator; [implementer](implementer.md) subagents for `[P]` tasks | Yes | Yes | Yes |
+| 6. Verify | [reviewer](reviewer.md) subagents: `spec` | — | Yes | Yes |
+| 6. Verify | [reviewer](reviewer.md): `ui` | — | If it designed in Specify | Same as M |
+| 6. Verify | [reviewer](reviewer.md): `security` | Same as Specify | Same as Specify | Yes |
+| 6. Verify | [verification package](../procedures/verify-package.md) | Reduced package | Yes | Yes |
+| 7. Document | [document](../procedures/document.md) | If the change is visible | If the change is visible | If the change is visible |
+| 8. Pull request | [PR review loop](../procedures/work.md#review) | Yes | Yes | Yes |
 
-The UI/UX designer is never skipped for a new complete flow or a new public page. When a conditional role is skipped, note why in "Decisions made".
+Design UI is never skipped for a new complete flow or a new public page. When conditional work is skipped, note why in "Decisions made".
+
+## When to launch a subagent
+
+Only when the work needs it:
+
+1. **An information barrier**: the test designer must not see the implementation; a reviewer must not see the reasoning behind the diff ([ADR-0030](../adr/0030-test-designer.md), [ADR-0021](../adr/0021-orchestrator-and-subagents.md)).
+2. **Heavy context**: broad searches, walking the app in a browser, large logs.
+3. **Parallel work**: the `[P]` tasks of a wave.
+4. **Mechanical work** a cheaper model does well ([routing](routing.md)).
+
+Otherwise the orchestrator works itself: a subagent starts with no context and rereads what the orchestrator already has.
+
+A subagent is always launched with its type (`subagent_type`: `test-designer`, `reviewer`, `implementer`, or the tool's `Explore` for searches), never as `general-purpose` with a role brief: only the type applies the adapter's tools, model and hooks.
 
 ## Waves
 
-- Run the waves of `.work/tasks.md` in order; tasks marked `[P]` in parallel, one subagent per task. Parallel reading is free; parallel writing only as the waves allow.
+- Run the waves of `.work/tasks.md` in order; tasks marked `[P]` in parallel, one implementer subagent per task. Parallel reading is free; parallel writing only as the waves allow.
 - Before running, check dependencies, cycles and overlapping `Touches` with `pnpm plan:check` ([planning](../procedures/planning.md)). Hot spots always in sequence ([ADR-0020](../adr/0020-ticket-lifecycle.md)).
 - After each wave: `pnpm check` green, then one commit per task, in task order, with the trailers of [traceability](../procedures/traceability.md). Subagents never commit.
 - Commits touching `e2e/acceptance/` go before any commit touching another path; before them only commits that touch `docs/`, a module's `docs/` and `.work/`; a later one needs the `Reopen: <comment-id>` trailer ([testing](../procedures/testing.md#acceptance-scenarios)).
 
 ## Brief
 
-Every subagent gets a self-contained brief; it sees nothing else of the conversation. Read the role file first and choose the level with [routing](routing.md).
+Every subagent gets a self-contained brief; it sees nothing else of the conversation. Read its file first and choose the level with [routing](routing.md). The type goes in `subagent_type`, the level in the launch's model (and effort); the brief holds the rest.
 
 ```text
-Role: <role> · Level: <fast|standard|max>
+Pass: <spec|security|ui, reviewer only>
 Objective: <one or two sentences>
 Files and ADRs: <paths to read; paths it may write; ADRs and docs that apply>
 Done when: <observable criterion, e.g. "pnpm check green and T3 tests pass">
 Do not touch: <paths and actions out of scope>
 ```
 
-- Reviewers (spec, UI/UX, security) get the spec plus the diff (`git diff master...HEAD`), never the implementer's brief, reasoning or summary.
+- The reviewer gets the spec plus the diff (`git diff master...HEAD`), never the implementer's brief, reasoning or summary.
 - The test designer gets the spec plus `.work/plan.md` or `.work/tasks.md`, never the implementation.
 
 ## Return
@@ -92,4 +108,4 @@ Agents act on GitHub only as the App `workampo-agents`, with the token and the p
 
 ## Without subagent support
 
-Run the roles in sequence in this session: read `docs/agents/<role>.md`, work only inside that role's brief and limits, and write its return before moving on. As a reviewer, read only the spec and the diff, not the earlier implementation notes.
+Run the subagents' work in sequence in this session: read `docs/agents/<name>.md`, work only inside its brief and limits, and write its return before moving on. As a reviewer, read only the spec and the diff, not the earlier implementation notes. The acceptance hook still blocks `e2e/acceptance/`: without a `test-designer` subagent, the person writes or approves those files.

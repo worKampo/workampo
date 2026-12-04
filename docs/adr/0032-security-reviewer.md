@@ -22,6 +22,10 @@ Security needs its own reviewer, with a fixed checklist and automatic checks in 
 - **Mandatory, cannot be skipped**: critical zones and any company-written content that gets rendered. Elsewhere, suggested.
 - **Automatic in CI** (critical findings break CI): CodeQL ([ADR-0058](0058-agent-and-repo-tooling.md)), gitleaks (pre-commit and CI), `pnpm audit`, Renovate for versions and Dependabot security alerts (§41, [ADR-0058](0058-agent-and-repo-tooling.md)), headers integration test.
 
+## Updates
+
+- 2026-12-04 (ticket 260): the threat model is the orchestrator's procedure `docs/procedures/threat-model.md`; the review is the `security` pass of the reviewer subagent, always `max` ([ADR-0080](0080-agent-harness.md)).
+
 ## Consequences
 
 - **Deferred** (before opening to real customers): external pentest, `security.txt`, periodic audit.

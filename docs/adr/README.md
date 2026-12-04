@@ -55,8 +55,9 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | ADR | Title | Status |
 |---|---|---|
 | [ADR-0020](0020-ticket-lifecycle.md) | Ticket lifecycle | accepted (closing of tickets with no Worker change superseded by ADR-0068; refinement at creation and `pnpm work verify` updated 2026-11-28) |
-| [ADR-0021](0021-orchestrator-and-subagents.md) | Orchestrator and subagents | accepted |
-| [ADR-0022](0022-model-and-effort-by-complexity.md) | Model and effort by complexity | accepted |
+| [ADR-0021](0021-orchestrator-and-subagents.md) | Orchestrator and subagents | accepted, partly replaced by ADR-0080 |
+| [ADR-0022](0022-model-and-effort-by-complexity.md) | Model and effort by complexity | accepted, partly replaced by ADR-0080 |
+| [ADR-0080](0080-agent-harness.md) | Agent harness: three typed subagents, repo skills and the acceptance hook for all | proposed |
 | [ADR-0023](0023-branching-and-deployment.md) | Branching and deployment | accepted |
 | [ADR-0024](0024-vision-domains-prds-and-tickets.md) | Vision, domains, PRDs and tickets | accepted |
 | [ADR-0025](0025-user-help-with-starlight.md) | User help with Starlight | accepted |
@@ -65,10 +66,10 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0028](0028-images-in-documentation.md) | Images in documentation | accepted |
 | [ADR-0029](0029-testing-strategy.md) | Testing strategy | accepted (partly replaced by ADR-0076) |
 | [ADR-0030](0030-test-designer.md) | Test designer | accepted (partly replaced by ADR-0076) |
-| [ADR-0031](0031-ui-ux-designer.md) | UI/UX designer: interface, accessibility and SEO | accepted |
-| [ADR-0032](0032-security-reviewer.md) | Security reviewer | accepted |
+| [ADR-0031](0031-ui-ux-designer.md) | UI/UX designer: interface, accessibility and SEO | accepted, partly replaced by ADR-0080 |
+| [ADR-0032](0032-security-reviewer.md) | Security reviewer | accepted, partly replaced by ADR-0080 |
 | [ADR-0033](0033-expand-contract-migrations.md) | Expand/contract migrations | accepted |
-| [ADR-0034](0034-prds-slicing-and-ticket-format.md) | PRDs, slicing and ticket format | accepted |
+| [ADR-0034](0034-prds-slicing-and-ticket-format.md) | PRDs, slicing and ticket format | accepted, partly replaced by ADR-0080 |
 | [ADR-0035](0035-technical-work-and-bootstrap-prd.md) | Technical work and bootstrap PRD | accepted |
 | [ADR-0036](0036-language-and-glossary.md) | Language and glossary | accepted |
 | [ADR-0037](0037-roadmap-board-and-wip-limit.md) | Roadmap, board and work-in-progress limit | accepted |

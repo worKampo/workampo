@@ -28,6 +28,7 @@ Whoever designs the tests must not be whoever implements (same reason as the ind
 
 - 2026-11-18: a `/reopen-acceptance` comment by the person opens a new segment for the commit-order check: acceptance commits come first within each segment. A segment is marked by the commit's trailer `Reopen: <comment-id>` naming that comment, one commit per comment, not by time: commit dates are set by whoever commits (decided in issue #27).
 - 2026-11-24 (the person, ticket 148): which commits may come before the acceptance ones is replaced by [ADR-0076](0076-test-placement-after-the-reorganisation.md): any that touch only `docs/` and `.work/`.
+- 2026-12-04 (ticket 260): a project hook blocks `e2e/acceptance/` for every agent but the `test-designer` subagent, the orchestrator included ([ADR-0080](0080-agent-harness.md)).
 
 ## Consequences
 

@@ -20,6 +20,10 @@ Ticket work is split between one orchestrator that talks to the person and subag
 - **The orchestrator** is not a subagent: its rules (moments, stops, loops, `PROGRESS.md`, assignments) live in `docs/agents/orchestrator.md`, linked from `AGENTS.md`.
 - Agent permission limits: [ADR-0041](0041-agent-boundaries.md).
 
+## Updates
+
+- 2026-12-04 (ticket 260): the list of roles is replaced by [ADR-0080](0080-agent-harness.md): three subagents (`test-designer`, `reviewer`, `implementer`) launched with their type; the rest of the work is the orchestrator's, with skills of `docs/procedures/`.
+
 ## Consequences
 
 See Decision.

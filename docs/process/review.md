@@ -1,6 +1,6 @@
 # Review policy
 
-Applied by the spec reviewer, the security reviewer and the AI review in CI (CodeRabbit reads this file through [`.coderabbit.yaml`](../../.coderabbit.yaml)). Why: [ADR-0015](../adr/0015-agent-context-multi-tool.md).
+Applied by the [reviewer](../agents/reviewer.md) subagent, one pass per launch, and the AI review in CI (CodeRabbit reads this file through [`.coderabbit.yaml`](../../.coderabbit.yaml)). Why: [ADR-0015](../adr/0015-agent-context-multi-tool.md).
 
 Findings neither approve nor block: the person approves. One exception: a finding from the "No entra" list is a failure that must be resolved before the PR moves on.
 

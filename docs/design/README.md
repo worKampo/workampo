@@ -53,7 +53,7 @@ Placeholders such as `[YOUR PRICE]` in the canvas are undecided content, not cop
 | PRD (prototype) | Prototypes reuse the tokens, components and shell from here, so they look like the product. |
 | Specify | The UI section in the issue, next to the intent (D52), states the **UI change level** (below), lists every screen state from [patterns.md](patterns.md#screen-states) and names the components from [components.md](components.md). Anything not covered here is level 3. The person approves it in moment 1 (D20), together with the examples. |
 | Implement | `tokens.css` is the single source of tokens: apps import it from `packages/ui`, never copy or override it per app. shadcn components are adapted as described in `components.md`, and apps use only scale classes, no arbitrary Tailwind values (D53). |
-| Verify | The UI/UX designer checks screenshots (light/dark × desktop/phone) against the approved screenshots in the issue and these docs, and fills the matrix in the issue's "Work log" comment. A deviation is either fixed or proposed as a change to these docs in the same PR. |
+| Verify | The `ui` pass of the [reviewer](../agents/reviewer.md) checks screenshots (light/dark × desktop/phone) against the approved screenshots in the issue and these docs, and fills the matrix in the issue's "Work log" comment. A deviation is either fixed or proposed as a change to these docs in the same PR. |
 
 ### UI change levels (D31)
 

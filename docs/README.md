@@ -9,8 +9,8 @@ What goes in each folder of `docs/`. Agents start at [`AGENTS.md`](../AGENTS.md)
 | [`adr/`](adr/README.md) | One decision per file and its why. A changed decision is a new ADR |
 | [`product/`](product/vision.md) | Vision, MVP and roadmap |
 | [`process/`](process/cycle.md) | Rules and the cycle: what happens, in what order and who decides, and the templates the cycle copies (`templates/`) |
-| [`procedures/`](procedures/work.md) | How to use the repo's tools: a command, or the exact format of a file or text that a script reads or checks |
-| [`agents/`](agents/README.md) | One brief per role, and the levels |
+| [`procedures/`](procedures/work.md) | How to use the repo's tools: a command, or the exact format of a file or text that a script reads or checks; and how the orchestrator does a step, each with its skill in `.claude/skills/` ([ADR-0080](adr/0080-agent-harness.md)) |
+| [`agents/`](agents/README.md) | The orchestrator, the three subagents and the levels |
 | [`design/`](design/README.md) | Visual language, components, patterns, copy and brand |
 | [`runbooks/`](runbooks/deploy.md) | Operations steps: deploy, rollback, finding an error |
 | `notes/` | Proposals, deferred ideas and references that are not a decision yet |

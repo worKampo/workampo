@@ -38,6 +38,10 @@ How a screen looks is part of what is asked for, so what is visible is approved 
 - **When**: the orchestrator activates it if the ticket touches the interface or public pages, or skips it with the reason in "Decisions made" ([ADR-0020](0020-ticket-lifecycle.md)). **It is not skipped** in new complete flows or new public pages.
 - Level `standard`; `max` in new complete flows.
 
+## Updates
+
+- 2026-12-04 (ticket 260): the design is the orchestrator's procedure `docs/procedures/design-ui.md`; the review is the `ui` pass of the reviewer subagent ([ADR-0080](0080-agent-harness.md)).
+
 ## Consequences
 
 - **Deferred**: visual regression.

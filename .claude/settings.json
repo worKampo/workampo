@@ -19,9 +19,48 @@
             "type": "command",
             "command": "node",
             "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/no-entra.mjs"]
+          },
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-acceptance.mjs"]
           }
         ]
       }
     ]
+  },
+  "claudeMdExcludes": ["**/.claude/CLAUDE.md", "**/.claude/rules/**"],
+  "enabledPlugins": {
+    "context7@claude-plugins-official": false,
+    "frontend-design@claude-plugins-official": false,
+    "superpowers@claude-plugins-official": false,
+    "code-review@claude-plugins-official": false,
+    "commit-commands@claude-plugins-official": false,
+    "security-guidance@claude-plugins-official": false,
+    "hookify@claude-plugins-official": false,
+    "skill-creator@claude-plugins-official": false,
+    "claude-code-setup@claude-plugins-official": false,
+    "sentry@claude-plugins-official": false,
+    "csharp-lsp@claude-plugins-official": false,
+    "typescript-lsp@claude-plugins-official": false,
+    "aikido@claude-plugins-official": false,
+    "postman@claude-plugins-official": false,
+    "warp@claude-code-warp": false,
+    "ponytail@ponytail": false
+  },
+  "skillOverrides": {
+    "codebase-design": "off",
+    "domain-modeling": "off",
+    "find-bugs": "off",
+    "graphify": "off",
+    "grill-me": "off",
+    "grill-with-docs": "off",
+    "grilling": "off",
+    "handoff": "off",
+    "improve-codebase-architecture": "off",
+    "prompt-rewriter": "off",
+    "security-review": "off",
+    "show-me": "off",
+    "synced": "off"
   }
 }
