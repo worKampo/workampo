@@ -1,5 +1,5 @@
 // Fails when a versioned markdown file links to a file or heading that does not exist, uses a
-// [[wikilink]], or an ADR has no valid frontmatter or disagrees with the ADR index (ticket 263).
+// [[wikilink]], or an ADR has no valid frontmatter or disagrees with the ADR index.
 // Offline by design: external URLs are never fetched. Each rule is one function that takes a
 // parsed document and returns its problems, so a new rule is one more entry in RULES.
 import { execFileSync } from 'node:child_process'
