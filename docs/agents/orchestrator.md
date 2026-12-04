@@ -116,7 +116,7 @@ Open questions: <or "none">
 ## Commands for the person
 
 - Every command the person must run reaches them: the final message of the turn copies it literally, in its own `powershell` block, with the `cd` to its folder in a separate block. A command left only in a tool's output is not seen.
-- Never ask the person to run a command that acts as the App (`pnpm work pr` once the PR is open, `pnpm work review`): when the person says they opened the PR and asked for the review, the session runs `pnpm work pr` itself ("Plan" and "Progress" comments, card to Review) and goes on with `pnpm work review <pr> --wait`. Run by the person, its comments would come out as the person.
+- Never ask the person to run a command that acts as the App (`pnpm work pr` once the PR is open, `pnpm work review`): when the person says they opened the PR and asked for the review, the session runs `pnpm work pr` itself ("Plan" and "Progress" comments, card to Review) and goes on with `pnpm work review <pr> --wait`. The person's only steps on the PR are opening it and commenting `@coderabbitai review`; the session runs everything else.
 
 ## GitHub identity
 
