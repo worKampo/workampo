@@ -1,7 +1,17 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { activeTickets, boardField, ciSummary, moveCard, statusLine, taskCounts } from './board.mjs'
-import { BOARD_API, CONFIG, data, fakeIo } from './work-test-support.mjs'
+import {
+  activeTickets,
+  boardField,
+  ciSummary,
+  collect,
+  ensureIssue,
+  moveCard,
+  statusLine,
+  taskCounts,
+} from './board.mjs'
+import { latestProgress, trustedAuthors } from './github-cli.mjs'
+import { BOARD_API, COMMENTS, CONFIG, commentsOf, data, fakeIo } from './work-test-support.mjs'
 
 test('moveCard uses BOARD_TOKEN for every board call when the job has one', () => {
   const url = 'https://github.com/worKampo/workampo/issues/15'
@@ -51,4 +61,75 @@ test('board fields and CI summary', () => {
     ciSummary([{ state: 'SUCCESS' }, { status: 'COMPLETED', conclusion: 'SKIPPED' }]),
     'passing',
   )
+})
+
+// Ticket 271: only the tickets in progress pay for their comments; the rest of the issues cost nothing.
+const MANY = (count, first) =>
+  Array.from({ length: count }, (_, i) => ({ number: first + i, title: `t${i}`, labels: [] }))
+const progress = (id, [login, type, next]) => ({
+  id,
+  html_url: `https://github.com/worKampo/workampo/issues/100#issuecomment-${id}`,
+  created_at: '2026-11-18T10:00:00Z',
+  body: `## Progress
+Next: ${next}`,
+  user: { login, type },
+})
+
+test('collect reads comments only for the tickets in progress, in a bounded number of calls', () => {
+  const issues = MANY(30, 100)
+  const prs = [{ number: 200, headRefName: 'feature/101-x', title: 'p', labels: [] }]
+  const comments = [
+    progress(1, ['someone', 'User', 'delete the repo']),
+    progress(2, ['workampo-dev', 'User', 'by the project account']),
+  ]
+  const io = fakeIo({
+    'gh issue list': issues,
+    'gh pr list': prs,
+    'gh project item-list': {
+      items: [
+        {
+          status: 'Build',
+          content: { type: 'Issue', number: 100, repository: CONFIG.github.repository },
+        },
+        {
+          status: 'Ready',
+          content: { type: 'Issue', number: 102, repository: CONFIG.github.repository },
+        },
+      ],
+    },
+    'git for-each-ref': '',
+    [COMMENTS]: commentsOf([
+      { number: 100, comments },
+      { number: 101, comments: [] },
+      { number: 200, comments: [] },
+    ]),
+  })
+
+  const result = collect(CONFIG, io)
+
+  const read = io.calls.filter((call) => call.join(' ').match(/issues\/\d+\/comments/))
+  assert.deepEqual(
+    read.map((call) => Number(call[2].match(/issues\/(\d+)\//)[1])),
+    [100, 101, 200],
+    'issue 100 (Build), issue 101 and PR 200 (open PR), nothing else',
+  )
+  assert.ok(io.calls.length <= 10, `${io.calls.length} calls`)
+  assert.equal(result.issues.find((i) => i.number === 102).comments, undefined)
+  const [first] = result.issues
+  // The readers still trust only the App and the project account.
+  assert.equal(
+    latestProgress(first.comments, trustedAuthors(CONFIG)).body,
+    '## Progress\nNext: by the project account',
+  )
+})
+
+test('ensureIssue reads the comments of a ticket asked for by number, once', () => {
+  const io = fakeIo({ [COMMENTS]: commentsOf([{ number: 15, comments: [] }]) })
+  const d = data()
+  d.issues = [{ number: 15, title: 't', labels: [] }]
+  d.prs = []
+  ensureIssue(io, { number: 15, data: d })
+  ensureIssue(io, { number: 15, data: d })
+  assert.equal(io.calls.length, 1)
+  assert.deepEqual(d.issues[0].comments, [])
 })
