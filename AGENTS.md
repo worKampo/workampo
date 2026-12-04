@@ -62,7 +62,7 @@ Pre-commit runs gitleaks and `pnpm check`. Never skip it, except the documented 
 
 ## 6. GitHub identity
 
-- Agents act on GitHub only as the App `workampo-agents`: `GH_TOKEN=$(node scripts/github/app-token.mjs) gh …`. Push with the token in an HTTP header passed through the environment, never in the URL nor in `-c` (the process list shows arguments): `T=$(node scripts/github/app-token.mjs) && [ -n "$T" ] && GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$T" | base64 | tr -d '\n')" git push https://github.com/worKampo/workampo.git <branch>` (`pnpm work` does the same).
+- Agents act on GitHub only as the App `workampo-agents` (`github.agentsApp` in `project.yaml`; commits use `github.commitEmail`): `GH_TOKEN=$(node scripts/github/app-token.mjs) gh …`. Push with the token in an HTTP header passed through the environment, never in the URL nor in `-c` (the process list shows arguments): `T=$(node scripts/github/app-token.mjs) && [ -n "$T" ] && GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$T" | base64 | tr -d '\n')" git push https://github.com/worKampo/workampo.git <branch>` (`pnpm work` does the same).
 - Never the person's `gh` login or SSH key. Never read `~/.workampo/` (the App key; denied in `.claude/settings.json`).
 - Agents cannot merge, approve, push to `master`, force push, approve deployments or write `/reopen-acceptance`: the rulesets require the person ([ADR-0041](docs/adr/0041-agent-boundaries.md)).
 - Agents do not open PRs: the person does, with the command `pnpm work pr` prints, since CodeRabbit skips PRs opened by a bot.

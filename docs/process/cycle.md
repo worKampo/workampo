@@ -57,7 +57,7 @@ Un PRD en el tablero (la persona, 2026-12-01). Sus pasos P1 a P3: [ADR-0034](../
 - Todo ticket de un PRD es su sub-issue; no basta con «PRD #N» en el cuerpo. El tablero agrupa por padre y `pnpm work` lee el PRD del padre del ticket (`PRD #N` en la PR, trailer `PRD:`); la línea «PRD #N» del cuerpo solo es su respaldo cuando falta el padre.
 - El PRD pasa a Build cuando empieza su primer ticket y sigue en Build mientras tenga algún ticket abierto.
 - Se cierra con su último ticket y pasa a Done, con el comentario "Outcome review" si tiene hipótesis.
-- Lo hace el orchestrator en el tablero: al empezar el primer ticket, mueve el PRD a Build y añade como sub-issue el ticket que solo lo nombra en el cuerpo; al cerrar el último, cierra el PRD. Ningún script mueve todavía la tarjeta de un PRD.
+- Lo hace el orchestrator en el tablero: al empezar el primer ticket, mueve el PRD a Build y añade como sub-issue el ticket que solo lo nombra en el cuerpo; al cerrar el último, cierra el PRD. Si el último lo cerró el workflow de la ventana de observación, la siguiente sesión del orchestrator que encuentre el PRD en Build sin tickets abiertos lo cierra con `gh issue close <n>` como la App. Ningún script mueve todavía la tarjeta de un PRD.
 
 ## Mandatory stops
 
