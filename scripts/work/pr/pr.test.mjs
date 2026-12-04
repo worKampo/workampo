@@ -277,7 +277,8 @@ test('pr with the agents token leaves the PR to the person: body outside the rep
   )
   assert.match(out, /^ {2}cd -LiteralPath '.+[\\/]'$/m)
   assert.match(out, /comment "@coderabbitai review"/)
-  assert.match(out, /run pnpm work pr again/i)
+  // The person never runs a command that comments as the App (ticket 268).
+  assert.match(out, /the session, never you, runs pnpm work pr again/)
   assert.ok(!out.includes(TOKEN))
 })
 

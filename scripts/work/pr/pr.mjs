@@ -199,7 +199,7 @@ export function pr(io, { args, config }) {
         `  cd -LiteralPath ${quoted(ROOT)}`,
         `  gh pr create --repo ${repo} --base master --head ${quoted(branch)} --title ${quoted(prTitle(issue, args.title))} --body-file ${quoted(path)} ${labels.join(' ')}`,
         'Then comment "@coderabbitai review" on it: with fewer than 10 stars the repo gets no automatic review.',
-        'And run pnpm work pr again: it posts the Plan and Progress comments and moves the card to Review.',
+        'Then tell the session the PR is open: the session, never you, runs pnpm work pr again (Plan and Progress comments as the App, card to Review).',
       ].join('\n'),
     )
     return
