@@ -28,7 +28,7 @@ worKampo: a multi-tenant SaaS base on Cloudflare (Workers, D1, KV). Profile with
 | `packages/ui/`                     | Design system: tokens, styles and components by family                                                                                                                                                            |
 | `scripts/github/`                  | Repo setup and the App token                                                                                                                                                                                      |
 | `scripts/project/`                 | `project.yaml` validation                                                                                                                                                                                         |
-| `docs/`                            | ADRs, process, agents, design                                                                                                                                                                                     |
+| `docs/`                            | What goes where: [docs/README.md](docs/README.md)                                                                                                                                                                 |
 
 ## 4. Commands
 
