@@ -49,6 +49,16 @@ Clasificación (la primera que aplica gana):
 
 El agente puede subir el tamaño en cualquier momento; bajarlo solo lo decide la persona. CI falla si el diff toca rutas críticas y el label no es `size:L`.
 
+## PRD lifecycle
+
+Un PRD en el tablero (la persona, 2026-12-01). Sus pasos P1 a P3: [ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md); las columnas: [ADR-0037](../adr/0037-roadmap-board-and-wip-limit.md).
+
+- Escribir el PRD (P1), trocearlo (P2) y crear sus tickets (P3) pasa en su issue, sin rama ni PR, mientras está en Backlog o Ready.
+- Todo ticket de un PRD es su sub-issue; no basta con «PRD #N» en el cuerpo. El tablero agrupa por padre y `pnpm work` lee el PRD del padre del ticket (`PRD #N` en la PR, trailer `PRD:`); la línea «PRD #N» del cuerpo solo es su respaldo cuando falta el padre.
+- El PRD pasa a Build cuando empieza su primer ticket y sigue en Build mientras tenga algún ticket abierto.
+- Se cierra con su último ticket y pasa a Done, con el comentario "Outcome review" si tiene hipótesis.
+- Lo hace el orchestrator en el tablero: al empezar el primer ticket, mueve el PRD a Build y añade como sub-issue el ticket que solo lo nombra en el cuerpo; al cerrar el último, cierra el PRD. Ningún script mueve todavía la tarjeta de un PRD.
+
 ## Mandatory stops
 
 El agente para y pregunta solo en estos cinco casos; todo lo demás lo decide y lo anota en "Decisions made" del paquete.
