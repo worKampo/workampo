@@ -214,3 +214,27 @@ test('resume refuses a ticket folder that is not a linked worktree of this repo 
     assert.ok(!joined(io).some((c) => / switch | worktree add |pnpm install/.test(c)))
   }
 })
+
+test('resume refuses a ticket folder where git finds no repo, naming workspace.ticket', async () => {
+  const plain = fakeIo(
+    {
+      ...workspaceGit({ ticket: { branch: 'master' } }),
+      [`git -C ${TICKET} rev-parse --path-format=absolute --git-common-dir`]: new Error(
+        'fatal: not a git repository',
+      ),
+      'gh issue list': ISSUES,
+      'gh pr list': PRS,
+      [COMMENTS]: commentsOf([...ISSUES, ...PRS]),
+      'gh project item-list': { items: BOARD },
+      'git for-each-ref': `${BRANCH_9}\n`,
+      'git branch --show-current': 'master\n',
+      'git cat-file': new Error('missing'),
+    },
+    { files: ticketFolderFiles() },
+  )
+  await assert.rejects(
+    resume(plain, { args: { numbers: [9], dryRun: false }, config: CONFIG }),
+    /not a linked worktree[\s\S]*workspace\.ticket/,
+  )
+  assert.ok(!joined(plain).some((c) => / switch | worktree add |pnpm install/.test(c)))
+})

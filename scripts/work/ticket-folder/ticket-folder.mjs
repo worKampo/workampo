@@ -33,15 +33,28 @@ const samePath = (a, b) => {
 // A link to the main folder, or a folder of another repo, passes every path check: git says which
 // worktree the folder really is. Only a linked worktree of this repo is switched.
 function refuseUnlessLinkedWorktree(io, { dir, main }) {
-  const [common, gitDir] = io
-    .run('git', ['-C', dir, 'rev-parse', '--path-format=absolute', '--git-common-dir', '--git-dir'])
-    .trim()
-    .split(/\r?\n/)
+  const refuse = () =>
+    new Error(
+      `The ticket folder ${dir} is not a linked worktree of this repo (it is the main folder, a link to it, another repo or no repo): fix workspace.ticket (docs/procedures/work.md#the-ticket-folder).`,
+    )
+  let answer
+  try {
+    answer = io.run('git', [
+      '-C',
+      dir,
+      'rev-parse',
+      '--path-format=absolute',
+      '--git-common-dir',
+      '--git-dir',
+    ])
+  } catch {
+    // A plain folder: git finds no repo there.
+    throw refuse()
+  }
+  const [common, gitDir] = answer.trim().split(/\r?\n/)
   const mainCommon = join(main, '.git')
   if (!common || !gitDir || !samePath(common, mainCommon) || samePath(gitDir, mainCommon))
-    throw new Error(
-      `The ticket folder ${dir} is not a linked worktree of this repo (it is the main folder, a link to it, or another repo): fix workspace.ticket (docs/procedures/work.md#the-ticket-folder).`,
-    )
+    throw refuse()
 }
 
 // Another branch can need another node_modules, and pnpm 10 asks before purging it: with no TTY it

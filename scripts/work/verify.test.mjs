@@ -259,7 +259,7 @@ test('verify: an edit in the ticket folder while it runs stops it before the mar
   const io = verifyIo({ database: 'seeded', dirtyLater: ' M apps/api/src/x.ts\n' })
   await assert.rejects(
     verify(io, { args: { numbers: [9], keepData: true }, config: CONFIG }),
-    /changed while verify ran \(uncommitted changes\)/,
+    /changed while verify ran \(uncommitted changes: an edit, or the install rewrote a tracked file\)/,
   )
   assert.ok(!Object.keys(io.writes ?? {}).some((path) => path.endsWith('.ticket')))
   assert.deepEqual(io.spawned, [])

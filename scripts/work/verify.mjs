@@ -259,7 +259,7 @@ function checkUnchanged({ dir, commit, io }) {
   const dirty = io.run('git', ['-C', dir, 'status', '--porcelain', '--untracked-files=all']).trim()
   if (head !== commit || dirty)
     throw new Error(
-      `The ticket folder ${dir} changed while verify ran (${head === commit ? 'uncommitted changes' : `now at ${head.slice(0, 7)}`}): commit and push, then run it again.`,
+      `The ticket folder ${dir} changed while verify ran (${head === commit ? 'uncommitted changes: an edit, or the install rewrote a tracked file' : `now at ${head.slice(0, 7)}`}): commit and push, then run it again.`,
     )
 }
 
