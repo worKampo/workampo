@@ -215,30 +215,44 @@ const MACHINE_PATH = [
 ]
 // The former verify folder; built from parts so this file does not name it.
 const FORMER_FOLDERS = [['workampo', 'verify'].join('-')]
-// project.yaml defines the defaults; this file names the former folder.
-const LOCAL_PATH_EXEMPT = new Set(['project.yaml', 'scripts/docs/check-docs.mjs'])
+// This file names the former folder; project.yaml defines the defaults, so only machine paths there.
+const LOCAL_PATH_EXEMPT = new Set(['scripts/docs/check-docs.mjs'])
+const LOCAL_NAMES_EXEMPT = new Set(['project.yaml'])
+const LOCAL_FILE = 'workspace.local.yaml'
 
 const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const asWord = (name) => new RegExp(`(?<![\\w-])${escapeRegExp(name)}(?![\\w-])`)
 
-// Read once per run: project.yaml is the same for every file.
+// Read once per run: project.yaml and the local file are the same for every file.
 const namesByRead = new WeakMap()
 
-/** The local names the rule forbids: workspace default paths, and folder names that are not their logical name. */
-function localNames(read) {
-  if (!namesByRead.has(read)) namesByRead.set(read, readLocalNames(read))
+/**
+ * The local names the rule forbids: the workspace paths of project.yaml and of the person's
+ * git-ignored local file (only on their machine, so the pre-commit sees them and CI does not), and
+ * folder names that are not their logical name.
+ */
+function localNames(read, readLocal) {
+  if (!namesByRead.has(read)) namesByRead.set(read, readLocalNames(read, readLocal))
   return namesByRead.get(read)
 }
 
-function readLocalNames(read) {
-  let workspace = {}
+const workspaceOf = (text) => {
   try {
-    workspace = parseYaml(read('project.yaml') ?? '')?.workspace ?? {}
+    const workspace = parseYaml(text ?? '')?.workspace
+    return workspace && typeof workspace === 'object' ? workspace : {}
   } catch {
-    // project-check reports a broken profile; this rule then checks only machine paths.
+    // project-check and the workspace commands report a broken file; machine paths are still checked.
+    return {}
   }
+}
+
+function readLocalNames(read, readLocal) {
+  const entries = [
+    ...Object.entries(workspaceOf(read('project.yaml'))),
+    ...Object.entries(workspaceOf(readLocal?.())),
+  ]
   const patterns = FORMER_FOLDERS.map(asWord)
-  for (const [name, path] of Object.entries(workspace)) {
+  for (const [name, path] of entries) {
     if (typeof path !== 'string') continue
     for (const form of new Set([path, path.replaceAll('/', '\\'), path.replaceAll('\\', '/')]))
       patterns.push(new RegExp(escapeRegExp(form)))
@@ -249,9 +263,10 @@ function readLocalNames(read) {
 }
 
 /** Rule: no absolute machine path nor local folder name, in any tracked text file, code included. */
-export function localPaths(doc, { read }) {
+export function localPaths(doc, { read, readLocal }) {
   if (LOCAL_PATH_EXEMPT.has(doc.path)) return []
-  const patterns = [...MACHINE_PATH, ...localNames(read)]
+  const names = LOCAL_NAMES_EXEMPT.has(doc.path) ? [] : localNames(read, readLocal)
+  const patterns = [...MACHINE_PATH, ...names]
   const problems = []
   for (const [i, line] of doc.text.split(/\r?\n/).entries())
     if (patterns.some((pattern) => pattern.test(line)))
@@ -267,7 +282,7 @@ export const RULES = [brokenLinks, wikilinks, adrHeader]
 const FILE_RULES = [localPaths]
 
 /** Runs the markdown rules on markdown files and the file rules on every text file; returns `path:line: message` lines. */
-export function check(paths, { files, read }) {
+export function check(paths, { files, read, readLocal }) {
   return paths.flatMap((path) => {
     if (isTemporary(path)) return []
     const doc = { path, text: read(path) ?? '' }
@@ -275,7 +290,7 @@ export function check(paths, { files, read }) {
     if (doc.text.includes('\0')) return []
     const rules = [...(path.endsWith('.md') ? RULES : []), ...FILE_RULES]
     return rules
-      .flatMap((rule) => rule(doc, { files, read }))
+      .flatMap((rule) => rule(doc, { files, read, readLocal }))
       .map((p) => `${path}:${p.line}: ${p.message}`)
   })
 }
@@ -294,6 +309,24 @@ function repoFiles() {
   return new Set(out.split('\0').filter((f) => f && existsSync(join(ROOT, f))))
 }
 
+// The person's local file lives in the main folder, also when this runs in the ticket folder.
+function readLocalFile() {
+  try {
+    const common = execFileSync(
+      'git',
+      ['rev-parse', '--path-format=absolute', '--git-common-dir'],
+      {
+        cwd: ROOT,
+        encoding: 'utf8',
+      },
+    )
+    const path = join(dirname(common.trim()), LOCAL_FILE)
+    return existsSync(path) ? readFileSync(path, 'utf8') : null
+  } catch {
+    return null
+  }
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const files = repoFiles()
   const cache = new Map()
@@ -302,7 +335,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     return cache.get(path)
   }
   const paths = [...files].filter((f) => !isTemporary(f)).sort()
-  const problems = check(paths, { files, read })
+  const problems = check(paths, { files, read, readLocal: readLocalFile })
   if (problems.length) {
     console.error(
       `Files with broken links, ADR headers or local paths:\n- ${problems.join('\n- ')}`,

@@ -188,7 +188,25 @@ test('localPaths: reads any tracked text file through check, code included, and 
   assert.match(problems[0], /^scripts\/x\.mjs:1: /)
 })
 
-test('localPaths: project.yaml, the check itself and .work/ are exempt', async () => {
+test('localPaths: project.yaml may name its folders but not a machine path', () => {
+  const home = ['', 'home', 'someone', 'repo'].join('/')
+  const ok = check(['project.yaml'], pathsRepo({ 'project.yaml': `${PROFILE}# ${OLD_VERIFY}\n` }))
+  assert.deepEqual(ok, [])
+  const bad = check(['project.yaml'], pathsRepo({ 'project.yaml': `${PROFILE}# ${home}\n` }))
+  assert.equal(bad.length, 1, bad.join('\n'))
+  assert.match(bad[0], /^project\.yaml:\d+: /)
+})
+
+test('localPaths: the folder names of the local file are flagged too, when the file exists', () => {
+  const docs = { 'docs/x/d.md': 'the my-own-wip folder\n' }
+  const withLocal = (text) => ({ ...pathsRepo(docs), readLocal: () => text })
+  assert.equal(check(['docs/x/d.md'], withLocal('workspace:\n  ticket: ../my-own-wip\n')).length, 1)
+  assert.deepEqual(check(['docs/x/d.md'], withLocal(null)), [])
+  assert.deepEqual(check(['docs/x/d.md'], pathsRepo(docs)), [])
+  assert.deepEqual(check(['docs/x/d.md'], withLocal('workspace: [unclosed\n')), [])
+})
+
+test('localPaths: the check itself and .work/ are exempt; project.yaml only from its folder names', async () => {
   const text = `${OLD_VERIFY} ../tkt-work`
   const docs = {
     'project.yaml': `${PROFILE}# ${text}\n`,
