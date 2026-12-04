@@ -4,7 +4,8 @@ import { LogoMark } from '../brand/logo-mark'
 export function AppLoader({ label }: { label: string }) {
   return (
     <div className="app-loader" role="status" aria-label={label}>
-      <LogoMark size={48} bead />
+      <LogoMark size={96} />
+      <span className="app-loader-bar" aria-hidden="true" />
     </div>
   )
 }

@@ -2,7 +2,7 @@ import { render } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import { LogoMark } from './logo-mark'
 
-it.fails('@id:companies-92-11 LogoMark is the decorative colour logo of the size asked, unique in the page', () => {
+it('@id:companies-92-11 LogoMark is the decorative colour logo of the size asked, unique in the page', () => {
   const { container } = render(
     <>
       <LogoMark size={96} />

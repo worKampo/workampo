@@ -38,14 +38,14 @@
 /* A device with a mouse; touch screens (hover: none) keep the rail's «Desplegar» button. */
 @custom-variant can-hover (@media (hover: hover));
 
-/* App loader: plain classes, not utilities, so the static markup in index.html can use them. The bead rides
-   the arc (centre 512 1290, radius 663) from end to end. */
+/* App loader: plain classes, not utilities, so the static markup in index.html can use them. */
 .app-loader {
   display: grid;
-  place-items: center;
+  place-content: center;
+  justify-items: center;
+  gap: 1.5rem;
   min-height: 100dvh;
   background: var(--bg);
-  color: var(--text);
 }
 
 /* Only the static copy waits 300 ms: the router already delays its own copy with pendingMs. The wait is
@@ -54,10 +54,12 @@
   animation: app-loader-wait 300ms;
 }
 
-.app-loader-bead {
-  transform-box: view-box;
-  transform-origin: 512px 1290px;
-  animation: app-loader-bead 800ms ease-in-out infinite alternate;
+.app-loader-bar {
+  width: 4rem;
+  height: 2px;
+  background: var(--muted-foreground);
+  transform-origin: left;
+  animation: app-loader-bar 1.6s ease-in-out infinite;
 }
 
 @keyframes app-loader-wait {
@@ -67,18 +69,18 @@
   }
 }
 
-@keyframes app-loader-bead {
+@keyframes app-loader-bar {
   from {
-    transform: rotate(-25.7deg);
+    transform: scaleX(0);
   }
   to {
-    transform: rotate(25.7deg);
+    transform: scaleX(1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-loader-bead {
-    animation: none;
+  .app-loader-bar {
+    display: none;
   }
 }
 
