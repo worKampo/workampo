@@ -128,7 +128,7 @@ A 1-3 line entry in `docs/learnings.md`: when it applies, rule, why, link. GitHu
 
 ### Definition of Ready / Done
 
-Ready: capability, value, one example, slicing approved, dependencies resolved or planned, size confirmed. Done: clean observation window of the release. GitHub: board columns Ready and Done. [ADR-0034](adr/0034-prds-slicing-and-ticket-format.md).
+The checklists a ticket meets to enter Ready ([definition of ready](process/definition-of-ready.md)) and to be Done ([definition of done](process/definition-of-done.md)). GitHub: board columns Ready and Done. [ADR-0034](adr/0034-prds-slicing-and-ticket-format.md).
 
 ## Delivery
 
