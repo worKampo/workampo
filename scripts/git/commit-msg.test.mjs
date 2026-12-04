@@ -29,9 +29,11 @@ test('the branch is read even before its first commit, and a detached HEAD gives
   const { join } = await import('node:path')
   const { execFileSync } = await import('node:child_process')
   const dir = mkdtempSync(join(tmpdir(), 'commit-msg-'))
+  // Inside a git hook GIT_DIR and GIT_INDEX_FILE point at the real repo, not at dir.
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')))
   // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
-  const inRepo = (file, args, options) => execFileSync(file, args, { ...options, cwd: dir })
-  execFileSync('git', ['init', '-q', '-b', 'feature/198-first-commit'], { cwd: dir })
+  const inRepo = (file, args, options) => execFileSync(file, args, { ...options, cwd: dir, env })
+  execFileSync('git', ['init', '-q', '-b', 'feature/198-first-commit'], { cwd: dir, env })
 
   assert.equal(currentBranch(inRepo), 'feature/198-first-commit')
   assert.equal(
