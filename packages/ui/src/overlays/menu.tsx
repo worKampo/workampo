@@ -12,6 +12,7 @@ import {
   useState,
 } from 'react'
 import { cx } from '../_shared/cx'
+import { Tooltip } from './tooltip'
 
 // Radix opens on ArrowDown but not ArrowUp; the WAI-ARIA menu button opens on the last item with it.
 type MenuContextValue = { focusLast: RefObject<boolean>; open: () => void }
@@ -260,58 +261,159 @@ export function MenuIcon({ name }: { name: MenuIconName }) {
   )
 }
 
+// Inside a `row` group the options are segments of one line, not menu lines.
+const RowContext = createContext(false)
+
+// `row`: the icon and the visible label on the left, the options as a segmented control on the right.
 export function MenuRadioGroup({
   label,
+  row = false,
+  icon,
+  children,
   ...props
-}: ComponentProps<typeof DropdownMenu.RadioGroup> & { label: ReactNode }) {
+}: ComponentProps<typeof DropdownMenu.RadioGroup> & {
+  label: ReactNode
+  row?: boolean
+  icon?: ReactNode
+}) {
   const labelId = useId()
 
+  if (!row)
+    return (
+      <>
+        <DropdownMenu.Label id={labelId} className="px-2.5 py-1.5 text-xs font-medium text-text-2">
+          {label}
+        </DropdownMenu.Label>
+        <DropdownMenu.RadioGroup aria-labelledby={labelId} {...props}>
+          {children}
+        </DropdownMenu.RadioGroup>
+      </>
+    )
+
   return (
-    <>
-      <DropdownMenu.Label id={labelId} className="px-2.5 py-1.5 text-xs font-medium text-text-2">
+    <DropdownMenu.RadioGroup
+      aria-labelledby={labelId}
+      className="flex min-h-9 items-center gap-2 px-2.5 text-body text-text-1 pointer-coarse:min-h-11"
+      {...props}
+    >
+      {icon}
+      <DropdownMenu.Label id={labelId} className="grow">
         {label}
       </DropdownMenu.Label>
-      <DropdownMenu.RadioGroup aria-labelledby={labelId} {...props} />
-    </>
+      <div className="inline-flex gap-0.5 rounded-lg border border-border bg-muted p-0.5">
+        <RowContext value>{children}</RowContext>
+      </div>
+    </DropdownMenu.RadioGroup>
   )
 }
+
+// ← → move inside the segments of the same group, wrapping; ↑ ↓ go through every option one by one, as the
+// menu's lines (Radix moves focus on a timer, so it is done here to stay in step with the key).
+function moveInRow(event: KeyboardEvent<HTMLElement>) {
+  const here = event.currentTarget
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    const segments = [...(here.parentElement?.children ?? [])] as HTMLElement[]
+    const next = segments.indexOf(here) + (event.key === 'ArrowRight' ? 1 : -1)
+    event.preventDefault()
+    segments[(next + segments.length) % segments.length]?.focus()
+  } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    const items = [
+      ...(here
+        .closest('[role="menu"]')
+        ?.querySelectorAll<HTMLElement>(
+          '[role="menuitem"]:not([data-disabled]), [role="menuitemradio"]:not([data-disabled])',
+        ) ?? []),
+    ]
+    event.preventDefault()
+    items[items.indexOf(here) + (event.key === 'ArrowDown' ? 1 : -1)]?.focus()
+  }
+}
+
+const spinner = (
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 16 16"
+    className="size-3 shrink-0 animate-spin motion-reduce:animate-none"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+  >
+    <path d="M8 2a6 6 0 1 0 6 6" strokeLinecap="round" />
+  </svg>
+)
 
 export function MenuRadioItem({
   className,
   busy = false,
   disabled,
   children,
+  tooltip,
+  onSelect,
+  onKeyDown,
   ...props
-}: ComponentProps<typeof DropdownMenu.RadioItem> & { busy?: boolean }) {
-  return (
+}: ComponentProps<typeof DropdownMenu.RadioItem> & { busy?: boolean; tooltip?: string }) {
+  const row = useContext(RowContext)
+  const item = (
     <DropdownMenu.RadioItem
       disabled={disabled || busy}
       aria-busy={busy || undefined}
       // Forced colours drop the check mark's contrast cues; the outline marks the chosen option (ticket 208).
       // outline-solid, not outline: itemClassName's outline-none sets the outline style to none.
-      className={cx(itemClassName, 'forced-colors:aria-checked:outline-solid', className)}
+      className={cx(
+        row
+          ? cx(
+              'inline-flex h-7 min-w-8 cursor-default items-center justify-center gap-1.5 rounded-md px-2 text-xs text-text-2 outline-none select-none',
+              'pointer-coarse:h-9 pointer-coarse:min-w-10',
+              'data-highlighted:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui',
+              'aria-checked:border aria-checked:border-border-hard aria-checked:bg-surface aria-checked:font-semibold aria-checked:text-text aria-checked:shadow-sm',
+              'data-disabled:cursor-progress',
+            )
+          : itemClassName,
+        'forced-colors:aria-checked:outline-solid',
+        className,
+      )}
+      onSelect={(event) => {
+        // The settings are changed with the menu open.
+        if (row) event.preventDefault()
+        onSelect?.(event)
+      }}
+      onKeyDown={(event) => {
+        onKeyDown?.(event)
+        if (row && !event.defaultPrevented) moveInRow(event)
+      }}
       {...props}
     >
-      {/* The empty box keeps the unchecked labels aligned with the checked one. */}
-      <span aria-hidden="true" className="size-4 shrink-0">
-        <DropdownMenu.ItemIndicator>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 16 16"
-            className="size-4"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="m3.5 8.5 3 3 6-7" />
-          </svg>
-        </DropdownMenu.ItemIndicator>
-      </span>
-      {children}
+      {row ? (
+        <>
+          {busy && spinner}
+          {children}
+        </>
+      ) : (
+        <>
+          {/* The empty box keeps the unchecked labels aligned with the checked one. */}
+          <span aria-hidden="true" className="size-4 shrink-0">
+            <DropdownMenu.ItemIndicator>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 16 16"
+                className="size-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="m3.5 8.5 3 3 6-7" />
+              </svg>
+            </DropdownMenu.ItemIndicator>
+          </span>
+          {children}
+        </>
+      )}
     </DropdownMenu.RadioItem>
   )
+
+  return tooltip ? <Tooltip content={tooltip}>{item}</Tooltip> : item
 }
 
 export function MenuSeparator({

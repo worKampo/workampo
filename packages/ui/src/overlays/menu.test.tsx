@@ -338,7 +338,7 @@ async function renderRowMenu({
 
 const focused = () => document.activeElement?.getAttribute('aria-label')
 
-it.fails('@id:companies-279-1 a row group is a labelled group of menuitemradio options named by their language, showing their code', async () => {
+it('@id:companies-279-1 a row group is a labelled group of menuitemradio options named by their language, showing their code', async () => {
   await renderRowMenu()
 
   const group = screen.getByRole('group', { name: 'Idioma' })
@@ -352,7 +352,7 @@ it.fails('@id:companies-279-1 a row group is a labelled group of menuitemradio o
   expect(group.className).toMatch(/(^| )(flex|inline-flex|grid)( |$)/)
 })
 
-it.fails('@id:companies-279-1 ArrowDown goes through every option, ArrowLeft and ArrowRight move inside the group', async () => {
+it('@id:companies-279-1 ArrowDown goes through every option, ArrowLeft and ArrowRight move inside the group', async () => {
   await renderRowMenu()
   const english = screen.getByRole('menuitemradio', { name: 'English' })
   english.focus()
@@ -372,7 +372,7 @@ it.fails('@id:companies-279-1 ArrowDown goes through every option, ArrowLeft and
   expect(focused()).toBe('English')
 })
 
-it.fails('@id:companies-279-1 arrows never leave the group sideways', async () => {
+it('@id:companies-279-1 arrows never leave the group sideways', async () => {
   await renderRowMenu()
   const catalan = screen.getByRole('menuitemradio', { name: 'Català' })
   catalan.focus()
@@ -388,7 +388,7 @@ it.fails('@id:companies-279-1 arrows never leave the group sideways', async () =
   expect(screen.getByRole('group', { name: 'Tema' }).contains(document.activeElement)).toBe(true)
 })
 
-it.fails('@id:companies-279-1 Enter and Space choose an option and the menu stays open', async () => {
+it('@id:companies-279-1 Enter and Space choose an option and the menu stays open', async () => {
   const onLanguage = vi.fn()
   await renderRowMenu({ onLanguage })
   const english = screen.getByRole('menuitemradio', { name: 'English' })
@@ -404,7 +404,7 @@ it.fails('@id:companies-279-1 Enter and Space choose an option and the menu stay
   expect(screen.getByRole('menu')).toBeTruthy()
 })
 
-it.fails('@id:companies-279-1 a focused option shows a tooltip equal to its name', async () => {
+it('@id:companies-279-1 a focused option shows a tooltip equal to its name', async () => {
   await renderRowMenu()
 
   fireEvent.focus(screen.getByRole('menuitemradio', { name: 'Como el sistema' }))
@@ -412,7 +412,7 @@ it.fails('@id:companies-279-1 a focused option shows a tooltip equal to its name
   expect((await screen.findByRole('tooltip')).textContent).toBe('Como el sistema')
 })
 
-it.fails('@id:companies-279-1 a busy option of a row group is aria-busy, shows a spinner and keeps the menu open', async () => {
+it('@id:companies-279-1 a busy option of a row group is aria-busy, shows a spinner and keeps the menu open', async () => {
   const onLanguage = vi.fn()
   await renderRowMenu({ onLanguage, busy: 'en' })
   const english = screen.getByRole('menuitemradio', { name: 'English' })
