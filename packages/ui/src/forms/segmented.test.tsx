@@ -35,7 +35,7 @@ async function renderSegmented({
   )
 }
 
-it.fails('@id:companies-279-1 is a radio group named by its label, one radio per option with its name and lang', async () => {
+it('@id:companies-279-1 is a radio group named by its label, one radio per option with its name and lang', async () => {
   await renderSegmented()
 
   const group = screen.getByRole('radiogroup', { name: 'Idioma' })
@@ -56,7 +56,7 @@ it.fails('@id:companies-279-1 is a radio group named by its label, one radio per
   for (const radio of radios) expect(group.contains(radio)).toBe(true)
 })
 
-it.fails('@id:companies-279-1 choosing an option reports its value, and the checked one reports nothing', async () => {
+it('@id:companies-279-1 choosing an option reports its value, and the checked one reports nothing', async () => {
   const onValueChange = vi.fn()
   await renderSegmented({ onValueChange })
 
@@ -68,7 +68,7 @@ it.fails('@id:companies-279-1 choosing an option reports its value, and the chec
 })
 
 // jsdom has no Tab order: the tab stop is the one radio with tabindex 0, the checked one.
-it.fails('@id:access-279-1 the checked option is the only tab stop and arrows move and choose', async () => {
+it('@id:access-279-1 the checked option is the only tab stop and arrows move and choose', async () => {
   const onValueChange = vi.fn()
   await renderSegmented({ onValueChange })
   const stops = screen
@@ -87,7 +87,7 @@ it.fails('@id:access-279-1 the checked option is the only tab stop and arrows mo
   expect(onValueChange).toHaveBeenLastCalledWith('ca')
 })
 
-it.fails('@id:companies-279-1 a busy option shows a spinner state, is aria-busy and aria-disabled and does not report again', async () => {
+it('@id:companies-279-1 a busy option shows a spinner state, is aria-busy and aria-disabled and does not report again', async () => {
   const onValueChange = vi.fn()
   await renderSegmented({ onValueChange, busy: 'en' })
   const english = screen.getByRole('radio', { name: 'English' })
@@ -100,7 +100,7 @@ it.fails('@id:companies-279-1 a busy option shows a spinner state, is aria-busy 
   expect(screen.getByRole('radio', { name: 'Español' }).getAttribute('aria-busy')).not.toBe('true')
 })
 
-it.fails('a focused option shows a tooltip equal to its accessible name', async () => {
+it('a focused option shows a tooltip equal to its accessible name', async () => {
   await renderSegmented()
 
   fireEvent.focus(screen.getByRole('radio', { name: 'Català' }))
@@ -109,7 +109,7 @@ it.fails('a focused option shows a tooltip equal to its accessible name', async 
   expect(tooltip.textContent).toBe('Català')
 })
 
-it.fails('options are 40 x 36 on a coarse pointer', async () => {
+it('options are 40 x 36 on a coarse pointer', async () => {
   await renderSegmented()
 
   for (const radio of screen.getAllByRole('radio')) {
@@ -118,7 +118,7 @@ it.fails('options are 40 x 36 on a coarse pointer', async () => {
   }
 })
 
-it.fails('the group follows the value it is given', async () => {
+it('the group follows the value it is given', async () => {
   const { Segmented } = await load()
   const { rerender } = render(
     <Segmented label="Idioma" value="es" onValueChange={() => {}} options={LANGUAGES} />,
