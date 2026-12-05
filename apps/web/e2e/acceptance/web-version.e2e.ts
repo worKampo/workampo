@@ -10,7 +10,7 @@ const DATE = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeZone: '
   new Date(buildDate),
 )
 
-async function openUserMenu(page: Page) {
+async function openAboutMenu(page: Page) {
   await signInWithCode(page, newEmail())
   const slug = `e2e-version-${crypto.randomUUID().slice(0, 8)}`
   const created = await page.request.post('/api/companies', {
@@ -19,20 +19,26 @@ async function openUserMenu(page: Page) {
   })
   expect(created.status()).toBe(201)
   await page.goto(`/c/${slug}`)
-  await page.getByRole('button', { name: /E2E/ }).click()
+  await page.getByRole('button', { name: 'Sobre worKampo' }).click()
 }
 
-test('@id:companies-266-1 the user menu shows the version of the web', async ({ page }) => {
-  await openUserMenu(page)
+test('@id:companies-266-1 «Sobre worKampo» shows the version of the web, not the user menu', async ({
+  page,
+}) => {
+  await openAboutMenu(page)
 
   await expect(
     page.getByRole('menuitem', { name: `Versión del ${DATE} · ${version}` }),
   ).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: /E2E/ }).click()
+  await expect(page.getByRole('menuitem', { name: 'Cerrar sesión' })).toBeVisible()
+  await expect(page.getByText(/Versión del/)).toHaveCount(0)
 })
 
 test('@id:companies-266-2 the version is copied with one click', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  await openUserMenu(page)
+  await openAboutMenu(page)
 
   await page.getByRole('menuitem', { name: /Versión del/ }).click()
 
@@ -44,7 +50,7 @@ test('@id:companies-266-3 «Novedades» opens the public changelog in another ta
   page,
   context,
 }) => {
-  await openUserMenu(page)
+  await openAboutMenu(page)
 
   const [tab] = await Promise.all([
     context.waitForEvent('page'),
