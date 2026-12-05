@@ -20,6 +20,7 @@ import {
   ticketAction,
   uptimeRange,
   uptimeSignal,
+  verdictStep,
 } from './observation-check.mjs'
 
 const config = { github: { account: 'workampo-dev', agentsApp: { name: 'workampo-agents' } } }
@@ -261,6 +262,16 @@ test('a closed ticket with a verdict for the SHA is skipped, never closed or reo
     const events = [{ event: 'reopened', created_at: '2026-11-20T09:00:00Z' }]
     assert.equal(ticketAction(CLOSED, { comments, sha: 'bbb', authors, events }), 'skip')
   }
+})
+
+test('the verdict closes only a ticket still open on the read just before acting', () => {
+  const judged = (issue) => ({ issue, action: 'judge' })
+  assert.equal(verdictStep(judged(OPEN), true), 'close')
+  // Open when the window was read, closed by the person meanwhile: commented, never closed again.
+  assert.equal(verdictStep(judged(CLOSED), true), 'comment')
+  assert.equal(verdictStep(judged(OPEN), false), 'comment')
+  assert.equal(verdictStep({ issue: OPEN, action: 'skip' }, true), 'skip')
+  assert.equal(verdictStep({ issue: OPEN, action: 'close' }, true), 'skip')
 })
 
 test('a window that is not clean says a failure is a new bug ticket (ADR-0083)', () => {

@@ -83,6 +83,13 @@ export function ticketAction(issue, { comments, sha, authors, events = [] }) {
   return 'close'
 }
 
+// 'close', 'comment' or 'skip' for a judged ticket, from { issue, action } read again just before
+// acting: the person may have closed or judged it while the signals were read.
+export function verdictStep({ issue, action }, isClean) {
+  if (action !== 'judge') return 'skip'
+  return isClean && issue.state === 'open' ? 'close' : 'comment'
+}
+
 const notChecked = (variable) => ({ ok: false, text: `not checked: ${variable} is not set` })
 
 // Only ids and links: Sentry titles can carry user data, and the issue is public.
@@ -361,26 +368,27 @@ async function main(argv, env) {
     const body = buildComment(deploy, signals)
     const isClean = judge(signals)
 
+    const verdict = isClean ? 'clean' : 'needs the person'
     for (const issue of toJudge) {
       const { number } = issue
-      const closes = isClean && issue.state === 'open'
-      console.log(
-        `#${number} (${deploy.sha}): ${isClean ? 'clean' : 'needs the person'}${closes ? ', closing' : ''}`,
-      )
       if (isDryRun) {
+        const closes = verdictStep({ issue, action: 'judge' }, isClean) === 'close'
+        console.log(`#${number} (${deploy.sha}): ${verdict}${closes ? ', closing' : ''}`)
         console.log(body)
         continue
       }
       attempt(number, () => {
-        // Another run or the person may have acted while the signals were read.
-        if (actionFor(number, deploy.sha).action !== 'judge') {
+        const current = actionFor(number, deploy.sha)
+        const step = verdictStep(current, isClean)
+        if (step === 'skip') {
           console.log(`#${number} (${deploy.sha}): changed meanwhile, left as it is`)
           return
         }
+        console.log(`#${number} (${deploy.sha}): ${verdict}${step === 'close' ? ', closing' : ''}`)
         run('gh', ['issue', 'comment', String(number), '--repo', repository, '--body-file', '-'], {
           input: body,
         })
-        if (closes) close(issue)
+        if (step === 'close') close(current.issue)
       })
     }
   }
