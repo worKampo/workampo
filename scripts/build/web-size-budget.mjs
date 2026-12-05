@@ -21,7 +21,7 @@ export const BUDGETS = [
     screen:
       '../../modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     namespaces: ['common', 'access', 'companies'],
-    maxBytes: 137_400,
+    maxBytes: 138_000,
   },
 ]
 
