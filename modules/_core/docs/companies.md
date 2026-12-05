@@ -340,6 +340,14 @@ Rule: «Sobre worKampo» dice qué versión de la web tiene cargada el navegador
     When elijo "Novedades"
     Then se abre la página de novedades del sitio público en otra pestaña
 
+  @id:companies-266-4
+  Example: La copia falla y la versión se puede seleccionar
+    Given tengo abierto «Sobre worKampo»
+    And el navegador no deja usar el portapapeles
+    When elijo la versión
+    Then veo un aviso de error de la app que dice "No se ha podido copiar. Selecciona la versión y cópiala."
+    And el menú sigue abierto con la versión "3fa9c1e07b2d" como texto que puedo seleccionar
+
 ```
 
 ## Terms
