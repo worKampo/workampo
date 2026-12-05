@@ -53,14 +53,18 @@ for file in .github/rulesets/*.json; do
   fi
 done
 
-echo "Environments: stg, and prod with the person as required reviewer"
+echo "Environments: stg, and prod with the person as required reviewer, deploying only from master"
 gh api -X PUT "repos/$REPO/environments/stg" --silent
 person_id=$(gh api "users/$PERSON" --jq .id)
 gh api -X PUT "repos/$REPO/environments/prod" --silent --input - <<JSON
 {
   "reviewers": [{ "type": "User", "id": $person_id }],
-  "deployment_branch_policy": { "protected_branches": true, "custom_branch_policies": false }
+  "deployment_branch_policy": { "protected_branches": false, "custom_branch_policies": true }
 }
 JSON
+# A dispatch from another branch would run that branch's deploy.yml: prod accepts only master.
+if ! gh api "repos/$REPO/environments/prod/deployment-branch-policies" --jq '.branch_policies[].name' | grep -qx master; then
+  gh api -X POST "repos/$REPO/environments/prod/deployment-branch-policies" --silent -f name=master -f type=branch
+fi
 
 echo "Done. Revoke the token now."

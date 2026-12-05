@@ -18,7 +18,7 @@ The person launches production when a batch is worth it: at least when each PRD 
 
 1. Actions → `deploy` → «Run workflow», branch `master`. The job `prod` runs only on `master` and on this trigger.
 2. Its first step checks that the push run of `deploy.yml` for that SHA concluded `success` (staging deployed and its smoke green); otherwise it fails and deploys nothing. Staging and its smoke stay the gate: launch it on the `master` tip once its staging run is green.
-3. The job waits for the person's approval on the `prod` Environment, then runs `node scripts/deploy/deploy.mjs prod` (only the Workers changed since what prod serves), the read-only smoke and the "Release verification" comment.
+3. The job waits for the person's approval on the `prod` Environment, which accepts deployments only from `master` (its deployment branch policy, set by `scripts/github/setup-repo.sh`: a dispatch from another branch would run that branch's `deploy.yml`), then runs `node scripts/deploy/deploy.mjs prod` (only the Workers changed since what prod serves), the read-only smoke and the "Release verification" comment.
 4. Then the observation window judges that batch ([below](#release-observation-window)).
 
 `deploy-all.yml` stays the recovery path: every Worker, no diff. The normal batch is `deploy.yml` by hand.
