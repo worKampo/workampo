@@ -255,6 +255,8 @@
   --text-body: 13px;
   --text-body--line-height: 20px;
   /* Person avatar initials, docs/design/components.md (Avatars). */
+  /* Toast width: 440 at most, and never past the visible width minus 16 on each side. */
+  --container-toast: min(27.5rem, calc(100vw - 2rem));
   --text-avatar: 11px;
   --text-avatar-lg: 15px;
 

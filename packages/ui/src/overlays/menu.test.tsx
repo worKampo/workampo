@@ -255,7 +255,7 @@ it('the checked option is outlined in forced colours, where the check mark alone
   expect(classes).toContain('forced-colors:aria-checked:outline-solid')
 })
 
-it('@id:companies-266-3 a link item opens in its own tab without handing over the opener', async () => {
+it('E1 a link item opens in its own tab without handing over the opener', async () => {
   render(
     <Menu>
       <MenuTrigger aria-label="Sobre">Sobre</MenuTrigger>

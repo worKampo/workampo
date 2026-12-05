@@ -1,4 +1,5 @@
-import { type ComponentProps, type ReactNode, useEffect, useRef } from 'react'
+import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { cx } from '../_shared/cx'
 
 // The icon takes the tone of the opposite theme (the -inverted tokens): the surface is inverted, ink on a light page.
@@ -10,6 +11,16 @@ const TONES = {
     glyph: 'M12 7v6M12 16.5h.01',
   },
 } as const
+
+// The open modal dialog, if any (the side menu on a phone): what is outside it is inert, so a toast
+// mounted outside would not be announced nor could its close button be used.
+function modalDialog() {
+  try {
+    return document.querySelector('dialog:modal')
+  } catch {
+    return null // A browser or jsdom with no :modal.
+  }
+}
 
 // docs/design/components.md, "Inverted surfaces". A popover, so it sits in the top layer, above the modal side
 // menu too; where the browser has no popover API it is a fixed element. Role status or alert announces it
@@ -29,6 +40,7 @@ export function Toast({
 }) {
   const element = useRef<HTMLDivElement>(null)
   const { role, icon, glyph } = TONES[tone]
+  const [host] = useState(modalDialog)
 
   useEffect(() => {
     const toast = element.current
@@ -42,13 +54,13 @@ export function Toast({
     }
   }, [])
 
-  return (
+  const toast = (
     <div
       ref={element}
       popover="manual"
       role={role}
       className={cx(
-        'fixed inset-x-4 top-auto bottom-6 mx-auto my-0 flex w-max max-w-110 items-center gap-2.5 overflow-visible rounded-xl border-0 bg-text px-4 py-3 text-sm text-bg shadow-(--shadow-float) mb-safe',
+        'fixed inset-x-4 top-auto bottom-6 mx-auto my-0 flex w-max max-w-toast items-center gap-2.5 overflow-visible rounded-xl border-0 bg-text px-4 py-3 text-sm text-bg shadow-(--shadow-float) mb-safe',
         className,
       )}
       {...props}
@@ -91,4 +103,6 @@ export function Toast({
       )}
     </div>
   )
+
+  return host ? createPortal(toast, host) : toast
 }

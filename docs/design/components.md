@@ -221,6 +221,8 @@ shadcn `Popover`, `DropdownMenu`. `--surface`, 1 px `--border`, radius 12, `--sh
 - Busy item: `busy` disables the item (`aria-busy`) so a second select cannot run the action again; the menu stays open and the trigger shows `aria-busy`.
 - Inline error: a failed action shows its message inside the menu with `role="alert"`, and the item can be selected again.
 
+- **E1 link item.** A `MenuLink` opens its destination in its own tab without handing over the opener, and a `disabled` item with a `MenuTag` is announced as unavailable.
+
 ### Command palette
 
 shadcn `Command` inside a `Dialog`. Opened with Ctrl K (Cmd K on macOS), or the Search item of the sidebar or the side menu. Panel max width 600, radius 12, `--shadow-modal`, 96 px from the top (12 px on phone). Input 52 high, 15 px, search icon at the left, placeholder "Search pages, members, actions…". Groups with overline headings: Pages, Actions (actions can show their shortcut as kbd). Footer hint: "↑↓ to move · Enter to open · Esc to close". First result highlighted. `role="dialog"`, `aria-label="Command palette"`.
@@ -236,6 +238,14 @@ Ink background (`--text`) with `--bg` text, so they read as system feedback in b
 | Save bar | custom | Sticky 16 above the bottom of the page, centred, padding 12 12 12 16, radius 12, `--shadow-float`. "2 unsaved changes" + Discard (outlined in `--bg`) + Save (filled `--bg`, text `--text`). `role="region"`, `aria-label="Unsaved changes"`. Settings no longer use it: they save at once or in a drawer (ticket 209, [patterns](patterns.md#forms)) |
 
 ## Layout
+
+Toast examples:
+
+- **E1 success.** A `role="status"` line with no close button.
+- **E2 error.** A `role="alert"` line with a close button.
+- **E3 top layer.** It is shown as a popover, above the page.
+- **E4 inside a modal.** With a modal dialog open (the side menu on a phone), it is mounted inside that dialog, so it is announced and its close button works.
+- **E5 width.** It is never wider than 440 px nor than the visible width minus 16 px on each side; a longer text wraps.
 
 ### App shell
 

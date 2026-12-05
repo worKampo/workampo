@@ -5,7 +5,7 @@ import { Toast } from './toast'
 // jsdom keeps a popover closed (hidden) without the popover API, so the roles are asked with hidden.
 const HIDDEN = { hidden: true }
 
-it('@id:companies-266-2 a success toast is a status with no close button', () => {
+it('E1 a success toast is a status with no close button', () => {
   render(
     <Toast tone="success" closeLabel="Cerrar aviso" onClose={() => {}}>
       Versión copiada
@@ -16,7 +16,7 @@ it('@id:companies-266-2 a success toast is a status with no close button', () =>
   expect(screen.queryByRole('button', HIDDEN)).toBeNull()
 })
 
-it('an error toast is an alert with a close button', () => {
+it('E2 an error toast is an alert with a close button', () => {
   const onClose = vi.fn()
   render(
     <Toast tone="error" closeLabel="Cerrar aviso" onClose={onClose}>
@@ -29,7 +29,7 @@ it('an error toast is an alert with a close button', () => {
   expect(onClose).toHaveBeenCalledOnce()
 })
 
-it('goes to the top layer where the browser has popovers', () => {
+it('E3 goes to the top layer where the browser has popovers', () => {
   const showPopover = vi.fn()
   // jsdom has no popover API.
   Object.defineProperty(HTMLElement.prototype, 'showPopover', {
@@ -46,4 +46,22 @@ it('goes to the top layer where the browser has popovers', () => {
   )
 
   expect(showPopover).toHaveBeenCalledOnce()
+})
+
+it('E4 goes inside the open modal dialog, so it is not inert', () => {
+  const dialog = document.createElement('dialog')
+  document.body.append(dialog)
+  // jsdom has no :modal; the dialog stands for the open modal one.
+  const query = vi.spyOn(document, 'querySelector').mockReturnValue(dialog)
+  onTestFinished(() => {
+    query.mockRestore()
+    dialog.remove()
+  })
+  render(
+    <Toast tone="error" closeLabel="Cerrar aviso" onClose={() => {}}>
+      Hecho
+    </Toast>,
+  )
+
+  expect(dialog.querySelector('[role="alert"]')).not.toBeNull()
 })

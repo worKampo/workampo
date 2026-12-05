@@ -64,6 +64,29 @@ describe('the toast of the app', () => {
     expect(screen.queryByRole('status', HIDDEN)).toBeNull()
   })
 
+  it('stays while the focus is on it even after the pointer leaves', () => {
+    renderToast('error')
+    const alert = screen.getByRole('alert', HIDDEN)
+
+    fireEvent.pointerEnter(alert)
+    fireEvent.focus(alert)
+    fireEvent.pointerLeave(alert)
+    act(() => vi.advanceTimersByTime(60_000))
+
+    expect(screen.getByRole('alert', HIDDEN)).toBeTruthy()
+  })
+
+  it('a toast closed while held does not hold the next one', () => {
+    renderToast('success')
+    fireEvent.pointerEnter(screen.getByRole('status', HIDDEN))
+    fireEvent.keyDown(window, { key: 'Escape' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hecho' }))
+    act(() => vi.advanceTimersByTime(4000))
+
+    expect(screen.queryByRole('status', HIDDEN)).toBeNull()
+  })
+
   it('a new toast replaces the shown one', () => {
     renderToast('success')
     act(() => vi.advanceTimersByTime(3000))

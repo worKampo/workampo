@@ -11,6 +11,7 @@ import {
 import { useTranslation } from 'react-i18next'
 
 type Message = { tone: 'success' | 'error'; text: string }
+type Shown = Message & { id: number }
 
 const SHOWN_MS = { success: 4000, error: 8000 }
 const ToastContext = createContext<((message: Message) => void) | undefined>(undefined)
@@ -20,29 +21,39 @@ const ToastContext = createContext<((message: Message) => void) | undefined>(und
 // shortcut: after a hold the whole time runs again, not what was left of it; change it if a toast needs to be read slowly.
 export function ToastProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation('common')
-  const [shown, setShown] = useState<(Message & { id: number }) | undefined>()
-  const [held, setHeld] = useState(false)
+  const [shown, setShown] = useState<Shown | undefined>()
+  // Pointer and focus hold the toast separately: it goes only when neither is on it.
+  const [pointerOn, setPointerOn] = useState(false)
+  const [focusOn, setFocusOn] = useState(false)
+  const held = pointerOn || focusOn
+  // The hold belongs to the toast shown, so a new one or none starts from nothing.
+  const reset = useCallback((next: (previous: Shown | undefined) => Shown | undefined) => {
+    setPointerOn(false)
+    setFocusOn(false)
+    setShown(next)
+  }, [])
   const show = useCallback(
-    (message: Message) => setShown((previous) => ({ ...message, id: (previous?.id ?? 0) + 1 })),
-    [],
+    (message: Message) => reset((previous) => ({ ...message, id: (previous?.id ?? 0) + 1 })),
+    [reset],
   )
+  const hide = useCallback(() => reset(() => undefined), [reset])
 
   const id = shown?.id
   const tone = shown?.tone
   useEffect(() => {
     if (id === undefined || tone === undefined || held) return
-    const timer = setTimeout(() => setShown(undefined), SHOWN_MS[tone])
+    const timer = setTimeout(hide, SHOWN_MS[tone])
     return () => clearTimeout(timer)
-  }, [id, tone, held])
+  }, [id, tone, held, hide])
 
   useEffect(() => {
     if (id === undefined) return
     const close = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setShown(undefined)
+      if (event.key === 'Escape') hide()
     }
     window.addEventListener('keydown', close)
     return () => window.removeEventListener('keydown', close)
-  }, [id])
+  }, [id, hide])
 
   const value = useMemo(() => show, [show])
 
@@ -54,11 +65,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           key={shown.id}
           tone={shown.tone}
           closeLabel={t('toast.close')}
-          onClose={() => setShown(undefined)}
-          onPointerEnter={() => setHeld(true)}
-          onPointerLeave={() => setHeld(false)}
-          onFocus={() => setHeld(true)}
-          onBlur={() => setHeld(false)}
+          onClose={hide}
+          onPointerEnter={() => setPointerOn(true)}
+          onPointerLeave={() => setPointerOn(false)}
+          onFocus={() => setFocusOn(true)}
+          onBlur={() => setFocusOn(false)}
         >
           {shown.text}
         </Toast>
