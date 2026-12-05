@@ -1,6 +1,4 @@
 // Whether a ticket's refinement still holds when it starts (docs/procedures/work.md#start).
-const MAX_DAYS = 14
-const DAY_MS = 24 * 60 * 60 * 1000
 const HEADING = '## Refinement'
 const CHECK = [
   'The Definition of Ready (docs/process/definition-of-ready.md) still holds.',
@@ -46,7 +44,7 @@ const covers = (path, file) =>
     ? file === path || file.startsWith(path.endsWith('/') ? path : `${path}/`)
     : file.split('/').at(-1) === path
 
-export function refinementAge({ comments, trustedAuthors, body, now, laterCommits }) {
+export function refinementAge({ comments, trustedAuthors, body, laterCommits }) {
   const comment = findRefinement(comments, trustedAuthors)
   if (!comment)
     return {
@@ -57,8 +55,6 @@ export function refinementAge({ comments, trustedAuthors, body, now, laterCommit
     }
   const date = refinementDate(comment)
   const reasons = []
-  const days = Math.floor((now - date) / DAY_MS)
-  if (days >= MAX_DAYS) reasons.push(`The refinement is ${days} days old (${MAX_DAYS} at most).`)
   const paths = namedPaths(body)
   for (const commit of laterCommits) {
     if (new Date(commit.date) <= date) continue

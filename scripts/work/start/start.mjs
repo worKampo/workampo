@@ -103,7 +103,6 @@ function checkRefinement({ issue, args, config, io }) {
     comments,
     trustedAuthors: authors,
     body: issue.body,
-    now: io.now(),
     laterCommits,
   })
   if (!(result.ok || (args.refinedOk && result.comment))) {
