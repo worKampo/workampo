@@ -18,6 +18,7 @@ function unmergedPr(io, { number, config }) {
     config.github.repository,
     '--state',
     'all',
+    // shortcut: a ticket whose PR is older than the newest 200 reads as having none, raise the limit then.
     '--limit',
     '200',
     '--json',

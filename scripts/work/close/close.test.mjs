@@ -137,3 +137,15 @@ test('close: an already closed ticket keeps the learning as a comment and is not
   assert.ok(calls.some((c) => /^gh issue comment 15 .*Proposed learning: Check X first/.test(c)))
   assert.ok(joined(io).includes(FF))
 })
+
+test('close: the newest PR of the ticket decides, an older closed one does not block', () => {
+  const io = fakeIo({
+    ...responses,
+    'gh pr list': [
+      { number: 30, state: 'CLOSED', url: 'u30', headRefName: 'bugfix/15-x' },
+      { number: 42, state: 'MERGED', url: 'u42', headRefName: 'bugfix/15-x' },
+    ],
+  })
+  close(io, { args: { numbers: [15] }, config: CONFIG })
+  assert.ok(writeCalls(io).some((c) => c.startsWith('gh issue close')))
+})
