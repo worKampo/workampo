@@ -8,22 +8,29 @@ export function closeComment(learning) {
     .join('\n\n')
 }
 
+const PR_LIMIT = 1000
+
 // The newest PR of the ticket's branch decides: a ticket with a PR closes only once it is merged.
 // A ticket with no PR (closed by the person after a false alarm) closes as always.
 function unmergedPr(io, { number, config }) {
-  const prs = ghJson(io, [
+  const all = ghJson(io, [
     'pr',
     'list',
     '--repo',
     config.github.repository,
     '--state',
     'all',
-    // shortcut: a ticket whose PR is older than the newest 200 reads as having none, raise the limit then.
     '--limit',
-    '200',
+    String(PR_LIMIT),
     '--json',
     'number,state,url,headRefName',
-  ]).filter((pr) => ticketFromBranch(pr.headRefName) === number)
+  ])
+  const prs = all.filter((pr) => ticketFromBranch(pr.headRefName) === number)
+  // A full page with no PR of the ticket may have cut it off: not knowing is not "no PR".
+  if (!prs.length && all.length >= PR_LIMIT)
+    throw new Error(
+      `#${number} is not closed: its PR is not among the newest ${PR_LIMIT}, so its state cannot be checked.`,
+    )
   const latest = prs.sort((a, b) => b.number - a.number)[0]
   return latest && latest.state !== 'MERGED' ? latest : null
 }

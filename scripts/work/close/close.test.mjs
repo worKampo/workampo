@@ -149,3 +149,15 @@ test('close: the newest PR of the ticket decides, an older closed one does not b
   close(io, { args: { numbers: [15] }, config: CONFIG })
   assert.ok(writeCalls(io).some((c) => c.startsWith('gh issue close')))
 })
+
+test('close: a full page of PRs with none of the ticket is not read as no PR', () => {
+  const page = Array.from({ length: 1000 }, (_, i) => ({
+    number: i + 1,
+    state: 'MERGED',
+    url: `u${i}`,
+    headRefName: 'feature/99-other',
+  }))
+  const io = fakeIo({ ...responses, 'gh pr list': page })
+  assert.throws(() => close(io, { args: { numbers: [15] }, config: CONFIG }), /cannot be checked/)
+  assert.deepEqual(writeCalls(io), [])
+})

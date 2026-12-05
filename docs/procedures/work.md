@@ -113,7 +113,7 @@ It prints the command that stops the servers: `taskkill /PID <pid> /T /F` on Win
 
 - Only when the main folder is on `master` with no uncommitted changes, and only a fast-forward to `origin/master` (`--no-overwrite-ignore`: an ignored local file where master adds one stops it; fetched first: with `GH_TOKEN` over HTTPS with the token header, else from `origin`).
 - Otherwise it changes nothing and says why: another branch, uncommitted changes, or a local `master` with commits `origin/master` does not have. It never merges, resets, stashes or discards.
-- `close` does it also when the issue was already closed (the staging job closes tickets in pre-launch mode; the session runs `close` after the merge only for the learning and this update, or when the person accepts a false alarm); `--dry-run` prints the commands.
+- `close` does it also when the issue was already closed (the staging job closes tickets in pre-launch mode; the session runs `close` only once the issue is closed, for the learning and this update, or when the person accepts a false alarm); `--dry-run` prints the commands.
 
 ## Review
 
