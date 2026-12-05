@@ -35,3 +35,7 @@ feature|bugfix|hotfix/<issue>-<slug>  ← from master
 - A failed smoke on staging is reverted on `master` if it is not fixed right away.
 - A failure in production means turning the flag off or rolling back the Worker, then a `hotfix/` that passes through staging again.
 - Per-PR previews are deferred.
+
+## Updates
+
+- 2026-12-05 (the person, ticket 281): until launch, [ADR-0083](0083-pre-launch-mode.md) (pre-launch mode) replaces the production deploy per merge: a merge deploys to staging only, and the person launches the production job by hand, at least when each PRD closes and always before launch. At its exit it comes back.

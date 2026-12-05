@@ -54,13 +54,14 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 
 | ADR | Title | Status |
 |---|---|---|
-| [ADR-0020](0020-ticket-lifecycle.md) | Ticket lifecycle | accepted (closing of tickets with no Worker change superseded by ADR-0068; refinement at creation and `pnpm work verify` updated 2026-11-28; ticket folder 2026-12-04, ADR-0081) |
+| [ADR-0020](0020-ticket-lifecycle.md) | Ticket lifecycle | accepted (closing of tickets with no Worker change superseded by ADR-0068; refinement at creation and `pnpm work verify` updated 2026-11-28; ticket folder 2026-12-04, ADR-0081; partly replaced by ADR-0083 until launch) |
 | [ADR-0021](0021-orchestrator-and-subagents.md) | Orchestrator and subagents | accepted, partly replaced by ADR-0080 and ADR-0082, completed by ADR-0081 |
 | [ADR-0022](0022-model-and-effort-by-complexity.md) | Model and effort by complexity | accepted, partly replaced by ADR-0080 and ADR-0082 |
 | [ADR-0080](0080-agent-harness.md) | Agent harness: three typed subagents, repo skills and the acceptance hook for all | accepted |
 | [ADR-0081](0081-coordinator-and-ticket-folder.md) | Coordinator session, one clean context per ticket, the ticket folder and logical folder names | accepted |
 | [ADR-0082](0082-less-context-per-ticket.md) | Less context per ticket: delegated Build, a session per phase, the orchestrator's level by size and `pnpm work` always as the App | accepted |
-| [ADR-0023](0023-branching-and-deployment.md) | Branching and deployment | accepted |
+| [ADR-0083](0083-pre-launch-mode.md) | Pre-launch mode until the first real users | accepted |
+| [ADR-0023](0023-branching-and-deployment.md) | Branching and deployment | accepted, partly replaced by ADR-0083 until launch |
 | [ADR-0024](0024-vision-domains-prds-and-tickets.md) | Vision, domains, PRDs and tickets | accepted |
 | [ADR-0025](0025-user-help-with-starlight.md) | User help with Starlight | accepted |
 | [ADR-0026](0026-user-changelog.md) | User changelog | accepted |
@@ -79,7 +80,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0039](0039-operations-and-incidents.md) | Operations and incidents | accepted |
 | [ADR-0040](0040-process-metrics-and-monthly-review.md) | Process metrics and monthly review | accepted |
 | [ADR-0041](0041-agent-boundaries.md) | Agent boundaries | accepted |
-| [ADR-0042](0042-traceability.md) | Traceability between pieces | accepted (Branch and PR rows superseded by ADR-0067) |
+| [ADR-0042](0042-traceability.md) | Traceability between pieces | accepted (Branch and PR rows superseded by ADR-0067; two `check:pr` checks warn under ADR-0083 until launch) |
 | [ADR-0043](0043-public-repo.md) | Public repo | accepted |
 | [ADR-0044](0044-migrations-reference-data-seeds-and-backfills.md) | Migrations, reference data, seeds and backfills | accepted (partly replaced by ADR-0074) |
 | [ADR-0045](0045-project-profile.md) | Project profile (`project.yaml`) | accepted |
@@ -117,7 +118,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0065](0065-zero-spend-and-free-tier-limits.md) | Zero spend and free-tier limits | accepted |
 | [ADR-0066](0066-design-system.md) | Design system: neutral chrome, ink accent, IBM Plex Sans | accepted (sole ink accent, brand colour and public-page themes superseded by ADR-0070) |
 | [ADR-0067](0067-ticket-branches-not-linked.md) | Ticket branches are not linked to the issue | accepted |
-| [ADR-0068](0068-close-tickets-without-a-release.md) | Close tickets whose merge deploys no Worker | accepted |
+| [ADR-0068](0068-close-tickets-without-a-release.md) | Close tickets whose merge deploys no Worker | accepted, extended to every ticket by ADR-0083 until launch |
 | [ADR-0069](0069-board-app-in-ci.md) | A board-only GitHub App moves cards from CI | accepted |
 | [ADR-0070](0070-colour-commercial-emphasis-and-marketing.md) | Colour for business moments and free rein on marketing pages | accepted |
 | [ADR-0071](0071-identity-providers.md) | Identity providers as plug-ins; WorkOS for the MVP | accepted |

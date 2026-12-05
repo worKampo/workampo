@@ -53,3 +53,4 @@ See Decision.
 ## Updates
 
 - 2026-11-19: the Branch and PR rows and the *Development* step of the navigation are superseded by [ADR-0067](0067-ticket-branches-not-linked.md): branches are no longer linked with `gh issue develop`.
+- 2026-12-05 (the person, ticket 281): until launch, [ADR-0083](0083-pre-launch-mode.md) (pre-launch mode) turns two `check:pr` checks into warnings: the acceptance order (and its `Reopen:` trailer) and the format of the PR body. commitlint, the `Refs:` trailer and the branch name stay blocking. At its exit they fail again.

@@ -111,6 +111,7 @@ The eleven named steps still exist for the agent. The table is the full path (L 
 - 2026-12-01 (the person, ticket 130): CodeRabbit skips every PR opened by the agents' App, and a seat for it is paid. The person opens the PR with the command `pnpm work pr` prints, so CodeRabbit's free plan reviews it; the rounds go on as before. In every round a reviewer subagent also reads the spec and the diff, and a skipped CodeRabbit round is never a clean one. How: [cycle](../process/cycle.md#pr-review).
 - 2026-12-04 (the person, ticket 249): CodeRabbit refuses a second review round on this repo, so the merge bar of a PR is its first round answered, the fixes pushed and CI green. The cap of 3 rounds stays for the agent's own reviewer subagent. How: [cycle](../process/cycle.md#pr-review).
 - 2026-12-04 (the person, ticket 262): the shared folder of `pnpm work verify` is the `ticket` folder where the ticket is worked; `verify` no longer switches or resets it and refuses uncommitted or unpushed code ([ADR-0081](0081-coordinator-and-ticket-folder.md)).
+- 2026-12-05 (the person, ticket 281): until launch, [ADR-0083](0083-pre-launch-mode.md) (pre-launch mode) replaces these points: moment 3 per ticket and the observation window per ticket go away, a ticket closes when its staging deploy is green, the reviewer subagent runs one round in an S ticket outside the critical zones, and `pnpm work start` no longer stops for a refinement older than 14 days. At its exit they come back.
 
 ## Consequences
 
