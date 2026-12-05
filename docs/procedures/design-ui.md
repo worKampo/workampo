@@ -18,9 +18,9 @@ Intent, examples, [docs/design](../design/README.md), and a screenshot of the cu
 
 The UI section of the issue:
 
-- Proposed interface change level (0–3) and the pattern it uses; the person confirms the level with the size. In S the mockup is made at any level of change, because the approval is what is mandatory.
+- Proposed interface change level (0–3) and the pattern it uses; the person confirms the level with the size.
 - Flow, and every state: empty, loading, error, no permissions, long data/unicode, mobile.
-- From level 2, a mockup as HTML with all states (before and after when a screen changes), stored in the prototype outside the repo.
+- From level 1 (a ticket that touches the interface, in every size), a mockup as HTML with all states (before and after when a screen changes), stored in the prototype outside the repo.
 - Level 3 adds the proposed pattern or component with its why, and a task for the change to `patterns.md` or `components.md`.
 
 ## Never

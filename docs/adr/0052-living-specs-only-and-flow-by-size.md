@@ -48,7 +48,7 @@ Adopted on 2026-11-12 (formerly proposal P-2). [ADR-0016](0016-procedure-harness
 
 | Size | Examples | Agent path | Automatic review |
 |---|---|---|---|
-| **S** | Bounded bug, text, visual tweak, hotfix | Moment 1 is the issue itself; issue → branch → PR, with the tasks as the issue's checklist; a bug starts with its regression test | CI, CodeRabbit and a reduced verification package from the verifier |
+| **S** | Bounded bug, text, visual tweak, hotfix | Moment 1 is the issue itself; if it touches the interface, design UI with mockup and the person's approval before implementing; issue → branch → PR, with the tasks as the issue's checklist; a bug starts with its regression test | CI, CodeRabbit and a reduced verification package from the verifier |
 | **M** | Normal feature, without touching data model, API contracts or migrations (if it does, it becomes L) | No Design and no `plan.md` (the plan fits in `tasks.md`): approved examples → living spec and acceptance scenarios → tasks → PR | + test designer, protected scenarios (mandatory), spec reviewer and UI/UX if applicable |
 | **L / critical zone** | Session, isolation, billing, migrations, secrets | The eleven steps of [ADR-0020](0020-ticket-lifecycle.md), with `plan.md` | + Security section and security reviewer, `max` level ([ADR-0022](0022-model-and-effort-by-complexity.md)) |
 
