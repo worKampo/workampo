@@ -793,7 +793,7 @@ describe('«Sobre worKampo»', () => {
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
   })
 
-  it('says so when the browser refuses to copy', async () => {
+  it('@id:companies-266-4 says so when the browser refuses to copy and leaves the version to select', async () => {
     const menu = await openAboutMenu()
     const user = userEvent.setup()
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
@@ -804,6 +804,8 @@ describe('«Sobre worKampo»', () => {
     expect((await screen.findByRole('alert', { hidden: true })).textContent).toContain(
       'No se ha podido copiar',
     )
+    // The menu stays open, with the version as plain text to select.
+    expect(within(menu).getByText(VERSION, { exact: true }).getAttribute('role')).toBeNull()
   })
 
   it('@id:companies-266-3 «Novedades» opens the public changelog in another tab', async () => {

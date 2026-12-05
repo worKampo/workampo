@@ -29,8 +29,23 @@ export function MenuScope({ children, ...scope }: MenuScopeValue & { children: R
   return <MenuScopeContext value={scope}>{children}</MenuScopeContext>
 }
 
-export function Menu({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false)
+// Uncontrolled unless `open` is given: an owner that must close the menu after an async action, or keep it open
+// when the action fails, controls it.
+export function Menu({
+  children,
+  open: controlled,
+  onOpenChange: changed,
+}: {
+  children: ReactNode
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}) {
+  const [inner, setInner] = useState(false)
+  const open = controlled ?? inner
+  const setOpen = (next: boolean) => {
+    setInner(next)
+    changed?.(next)
+  }
   const focusLast = useRef(false)
   const { onOpenChange } = useContext(MenuScopeContext)
 
@@ -169,6 +184,16 @@ export function MenuLink({
         <MenuIcon name="external" />
       </a>
     </DropdownMenu.Item>
+  )
+}
+
+// Text inside a menu that can be selected with the pointer to copy it; it is not an item and takes no focus.
+export function MenuText({ className, ...props }: ComponentProps<'p'>) {
+  return (
+    <p
+      className={cx('m-0 px-2.5 py-1.5 text-xs break-all text-text-2 select-text', className)}
+      {...props}
+    />
   )
 }
 

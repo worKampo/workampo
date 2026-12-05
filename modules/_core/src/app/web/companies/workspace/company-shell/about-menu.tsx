@@ -9,8 +9,10 @@ import {
   MenuLink,
   MenuSeparator,
   MenuTag,
+  MenuText,
   MenuTrigger,
 } from '@workampo/ui/overlays'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '../../../_shared/toast/toast'
 
@@ -28,13 +30,18 @@ export function AboutMenu() {
   const { versionWatch } = workspaceRoute.useRouteContext()
   const { ownVersion, ownBuildDate } = versionWatch
   const toast = useToast()
+  const [open, setOpen] = useState(false)
+  // After a failed copy the menu stays open with the version as text to select by hand.
+  const [copyFailed, setCopyFailed] = useState(false)
 
-  // The menu closes on select; the result is a toast of the app, outside it.
+  // The result is a toast of the app, outside the menu; it closes on success and stays open on failure.
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(ownVersion)
+      setOpen(false)
       toast({ tone: 'success', text: t('shell.about.copied') })
     } catch {
+      setCopyFailed(true)
       // No clipboard (insecure context, old browser) lands here too, as a TypeError.
       toast({ tone: 'error', text: t('shell.about.copy_failed') })
     }
@@ -52,7 +59,13 @@ export function AboutMenu() {
   )
 
   return (
-    <Menu>
+    <Menu
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next)
+        if (!next) setCopyFailed(false)
+      }}
+    >
       <MenuTrigger asChild>
         <AboutButton label={t('shell.about.trigger')} />
       </MenuTrigger>
@@ -73,7 +86,8 @@ export function AboutMenu() {
             <MenuItem
               quiet
               aria-description={t('shell.about.copy')}
-              onSelect={() => {
+              onSelect={(event) => {
+                event.preventDefault()
                 void copy()
               }}
             >
@@ -86,6 +100,7 @@ export function AboutMenu() {
               })}
               <MenuIcon name="copy" />
             </MenuItem>
+            {copyFailed && <MenuText>{ownVersion}</MenuText>}
           </>
         )}
       </MenuContent>

@@ -11,6 +11,7 @@ export {
   MenuRadioItem,
   MenuSeparator,
   MenuTag,
+  MenuText,
   MenuTrigger,
 } from './menu'
 export { Tooltip } from './tooltip'
