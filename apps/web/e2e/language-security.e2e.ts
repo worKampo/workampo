@@ -68,7 +68,7 @@ for (const value of ['fr', 'ES', '%3Cscript%3E'])
 
     await page.goto('/login')
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-    await expect(page.getByRole('radio', { name: 'English' })).toBeChecked()
+    await expect(page.getByRole('combobox', { name: 'Language' })).toHaveValue('en')
     await signInInEnglish(page, newEmail())
 
     await expect(page.getByLabel('Company name')).toBeVisible()
