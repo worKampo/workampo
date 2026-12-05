@@ -48,7 +48,7 @@ export function AccountMenu({ signOut }: { signOut: ReturnType<typeof useSignOut
           avatar={<Avatar kind="person" name={name} />}
           name={me.name ?? undefined}
           email={me.email}
-          aria-busy={signOut.isPending || !!language.pending || undefined}
+          aria-busy={signOut.isPending || undefined}
         />
       </MenuTrigger>
       <MenuContent aria-label={t('companies:shell.account_menu')}>

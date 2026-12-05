@@ -409,6 +409,7 @@ export function MenuRadioItem({
   ...props
 }: ComponentProps<typeof DropdownMenu.RadioItem> & { busy?: boolean; tooltip?: string }) {
   const row = useContext(RowContext)
+  const { container } = useContext(MenuScopeContext)
   const item = (
     <DropdownMenu.RadioItem
       disabled={disabled || busy}
@@ -470,7 +471,7 @@ export function MenuRadioItem({
   )
 
   return tooltip ? (
-    <Tooltip content={tooltip} side={row ? 'top' : undefined} hideOnTouch>
+    <Tooltip content={tooltip} side={row ? 'top' : undefined} hideOnTouch container={container}>
       {item}
     </Tooltip>
   ) : (

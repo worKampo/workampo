@@ -442,6 +442,30 @@ it('a header with an avatar shows the name and the secondary line, each followin
   expect(screen.getByText('ana@example.com').getAttribute('dir')).toBe('auto')
 })
 
+it('a row option tooltip portals into the scope container, so a modal dialog shows it', async () => {
+  const dialog = document.body.appendChild(document.createElement('dialog'))
+  dialog.open = true
+  onTestFinished(() => dialog.remove())
+  render(
+    <MenuScope container={dialog}>
+      <Menu open>
+        <MenuTrigger>Ana</MenuTrigger>
+        <MenuContent>
+          <MenuRadioGroup label="Tema" value="system" {...row}>
+            <MenuRadioItem value="light" aria-label="Claro" {...{ tooltip: 'Claro' }}>
+              light
+            </MenuRadioItem>
+          </MenuRadioGroup>
+        </MenuContent>
+      </Menu>
+    </MenuScope>,
+  )
+
+  fireEvent.focus(await screen.findByRole('menuitemradio', { name: 'Claro' }))
+
+  expect(dialog.contains(await screen.findByRole('tooltip'))).toBe(true)
+})
+
 it('a row option opens its tooltip above it and a busy one keeps its label', async () => {
   await renderRowMenu({ busy: 'en' })
 

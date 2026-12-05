@@ -9,6 +9,7 @@ export function Tooltip({
   disabled = false,
   forceOpen = false,
   hideOnTouch = false,
+  container,
   children,
 }: {
   content: ReactNode
@@ -19,6 +20,8 @@ export function Tooltip({
   forceOpen?: boolean
   // A tap focuses the trigger and would open it; on a coarse pointer there is no tooltip.
   hideOnTouch?: boolean
+  // Where it portals (default body); inside a modal dialog it must be the dialog's own container.
+  container?: HTMLElement | null | undefined
   children: ReactNode
 }) {
   // Controlled, so a tooltip re-enabled while hovered does not pop up without a new interaction.
@@ -32,7 +35,7 @@ export function Tooltip({
         onOpenChange={(next) => setOpen(!disabled && next)}
       >
         <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
-        <TooltipPrimitive.Portal>
+        <TooltipPrimitive.Portal container={container}>
           <TooltipPrimitive.Content
             side={side}
             sideOffset={6}
