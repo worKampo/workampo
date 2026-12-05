@@ -44,13 +44,30 @@ test('a refinement under 14 days with no later commit on a named path is ok', as
   assert.equal((await age([comment], { laterCommits: [unnamed, before] })).ok, true)
 })
 
-test('a refinement of 14 or 15 days stops and says what to review', async () => {
-  const result = await age([refinement('2026-11-03T10:00:00Z')])
-  assertReview(result)
-  assert.match(result.reasons.join('\n'), /15 days/)
-  assert.equal(result.comment.id, 901)
+test('a refinement 14, 15 or 100 days old with no later commit on a named path is ok (ADR-0083)', {
+  todo: 'ticket 281',
+}, async () => {
+  for (const created of ['2026-11-04T09:00:00Z', '2026-11-03T10:00:00Z', '2026-08-10T10:00:00Z']) {
+    const comment = refinement(created)
+    assert.deepEqual(await age([comment]), { ok: true, comment }, created)
+  }
+  const unnamed = { sha: 'f00d123', date: '2026-11-12T08:00:00Z', files: ['apps/web/src/x.ts'] }
+  assert.equal(
+    (await age([refinement('2026-08-10T10:00:00Z')], { laterCommits: [unnamed] })).ok,
+    true,
+  )
+})
 
-  assertReview(await age([refinement('2026-11-04T09:00:00Z')]))
+test('an old refinement followed by a master commit on a named path stops for the commit only', {
+  todo: 'ticket 281',
+}, async () => {
+  const later = [
+    { sha: 'abc1234def', date: '2026-11-12T08:00:00Z', files: ['scripts/work/work.mjs'] },
+  ]
+  const result = await age([refinement('2026-08-10T10:00:00Z')], { laterCommits: later })
+  assertReview(result)
+  assert.equal(result.comment.id, 901)
+  assert.deepEqual(result.reasons, ['master commit abc1234 touches scripts/work/work.mjs.'])
 })
 
 test('a later master commit on a path the body names stops, naming commit and path', async () => {
@@ -95,9 +112,17 @@ test('the date is the last edit of the comment, else its creation', async () => 
     { sha: 'abc1234def', date: '2026-11-08T08:00:00Z', files: ['scripts/work/work.mjs'] },
   ]
   assert.equal((await age([edited], { laterCommits: beforeEdit })).ok, true)
+})
 
+test('without an edit the date is the creation: a later named commit after it stops', {
+  todo: 'ticket 281',
+}, async () => {
   const neverEdited = refinement('2026-10-01T09:00:00Z', { updated: null })
-  assert.equal((await age([neverEdited])).ok, false)
+  assert.equal((await age([neverEdited])).ok, true)
+  const later = [
+    { sha: 'abc1234def', date: '2026-10-02T08:00:00Z', files: ['scripts/work/work.mjs'] },
+  ]
+  assert.equal((await age([neverEdited], { laterCommits: later })).ok, false)
 })
 
 test('only repo-relative tokens are paths: no URLs, absolute or parent paths, globs or placeholders', () => {

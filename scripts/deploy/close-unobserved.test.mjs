@@ -83,15 +83,20 @@ const commented = (calls) => calls.filter((c) => c.command === 'comment').map((c
 const closed = (calls) => calls.filter((c) => c.command === 'close').map((c) => c.number)
 const sorted = (numbers) => [...numbers].sort((a, b) => a - b)
 
-test('E1: a docs-only merge comments and closes its ticket as completed', async () => {
+// ADR-0083: a green staging deploy and smoke close every open ticket of the merge, Worker or not.
+test('E1: a merge comments, naming ADR-0083, and closes its ticket as completed', {
+  todo: 'ticket 281',
+}, async () => {
   const { io, calls } = fakeIo()
   assert.deepEqual(await closeUnobserved({ sha: SHA, from: FROM }, io), [])
 
   assert.deepEqual(calls.find((c) => c.command === 'git').args, messagesLogArgs(SHA, FROM))
   const comment = calls.find((c) => c.command === 'comment')
   assert.equal(comment.number, 50)
-  assert.ok(comment.body.includes(TEXT), comment.body)
-  assert.ok(comment.body.includes(MARKER), comment.body)
+  assert.match(comment.body, /ADR-0083/)
+  assert.match(comment.body, /staging/i)
+  assert.ok(comment.body.includes(SHA), comment.body)
+  assert.ok(!comment.body.includes(TEXT), comment.body)
   assert.deepEqual(
     calls.filter((c) => c.command === 'close'),
     [{ command: 'close', number: 50, reason: 'completed' }],
@@ -117,57 +122,23 @@ test('E1: with no previous SHA only the merge commit is read', async () => {
   assert.deepEqual(closed(calls), [50])
 })
 
-test('E2: a ticket whose commit in the range affects a Worker stays open', async () => {
+test('E2: a ticket whose commits affected a Worker closes too, without reading Worker history', {
+  todo: 'ticket 281',
+}, async () => {
   const { io, calls } = fakeIo({
-    issues: { 51: OPEN },
-    log: 'feat: x\n\nRefs: #51\n',
-    workerCommits: [SHA],
+    log: 'feat: x\n\nRefs: #51\n\ndocs: y\n\nRefs: #50\n',
+    issues: { 50: OPEN, 51: OPEN },
+    history: { 50: [OLD, SHA], 51: [LATER, SHA] },
+    workerCommits: [SHA, OLD, LATER],
+    failing: { masterTip: true, affectsWorker: [50, 51] },
   })
   assert.deepEqual(await closeUnobserved({ sha: SHA, from: FROM }, io), [])
-  assert.deepEqual(commented(calls), [])
-  assert.deepEqual(closed(calls), [])
-})
-
-test('E3: an earlier Worker commit on master keeps the ticket open; the rest close', async () => {
-  const { io, calls } = fakeIo({
-    log: 'docs: x\n\nRefs: #50\nRefs: #52\n',
-    issues: { 50: OPEN, 52: OPEN },
-    history: { 50: [SHA], 52: [OLD, SHA] },
-    workerCommits: [OLD],
-  })
-  assert.deepEqual(await closeUnobserved({ sha: SHA, from: FROM }, io), [])
-  // History is read up to the tip of master, which can be past the merge.
-  for (const c of calls.filter((c) => c.command === 'ticketCommits')) assert.equal(c.tip, TIP)
-  assert.deepEqual(commented(calls), [50])
-  assert.deepEqual(closed(calls), [50])
-})
-
-test('E3: a later Worker commit on master naming the ticket keeps it open', async () => {
-  const { io, calls } = fakeIo({
-    issues: { 50: OPEN },
-    history: { 50: [LATER, SHA] },
-    workerCommits: [LATER],
-  })
-  assert.deepEqual(await closeUnobserved({ sha: SHA, from: FROM }, io), [])
-  assert.deepEqual(commented(calls), [])
-  assert.deepEqual(closed(calls), [])
-})
-
-test('E3: a master tip that cannot be fetched fails and closes nothing', async () => {
-  const { io, calls } = fakeIo({ failing: { masterTip: true } })
-  await assert.rejects(closeUnobserved({ sha: SHA, from: FROM }, io), /masterTip failed/)
-  assert.deepEqual(closed(calls), [])
-})
-
-test('E3: a failing Worker check keeps the ticket open and is reported', async () => {
-  const { io, calls } = fakeIo({
-    log: 'docs: x\n\nRefs: #50\nRefs: #52\n',
-    issues: { 50: OPEN, 52: OPEN },
-    history: { 50: [SHA], 52: [OLD] },
-    failing: { affectsWorker: [52] },
-  })
-  assert.deepEqual(await closeUnobserved({ sha: SHA, from: FROM }, io), [52])
-  assert.deepEqual(closed(calls), [50])
+  assert.deepEqual(sorted(commented(calls)), [50, 51])
+  assert.deepEqual(sorted(closed(calls)), [50, 51])
+  assert.deepEqual(
+    calls.filter((c) => c.command === 'ticketCommits' || c.command === 'affectsWorker'),
+    [],
+  )
 })
 
 test('E5: an already-closed ticket gets no comment and no close', async () => {
@@ -177,11 +148,30 @@ test('E5: an already-closed ticket gets no comment and no close', async () => {
   assert.deepEqual(closed(calls), [])
 })
 
-test('idempotent: the marker already on an open ticket closes it without a second comment', async () => {
-  const { io, calls } = fakeIo({ comments: { 50: [{ user: BOT, body: `${TEXT}\n\n${MARKER}` }] } })
+test('idempotent: its own comment already on an open ticket closes it without a second comment', {
+  todo: 'ticket 281',
+}, async () => {
+  // The first run's comment, whatever its marker, is what a retry finds.
+  const first = fakeIo()
+  await closeUnobserved({ sha: SHA, from: FROM }, first.io)
+  const body = first.calls.find((c) => c.command === 'comment').body
+  assert.match(body, /ADR-0083/)
+  const { io, calls } = fakeIo({ comments: { 50: [{ user: BOT, body }] } })
   assert.deepEqual(await closeUnobserved({ sha: SHA, from: FROM }, io), [])
   assert.deepEqual(commented(calls), [])
   assert.deepEqual(closed(calls), [50])
+})
+
+test('the comment of another merge does not count: the ticket gets this merge comment', {
+  todo: 'ticket 281',
+}, async () => {
+  const first = fakeIo()
+  await closeUnobserved({ sha: OLD, from: FROM }, first.io)
+  const body = first.calls.find((c) => c.command === 'comment').body
+  assert.match(body, /ADR-0083/)
+  const { io, calls } = fakeIo({ comments: { 50: [{ user: BOT, body }] } })
+  assert.deepEqual(await closeUnobserved({ sha: SHA, from: FROM }, io), [])
+  assert.deepEqual(commented(calls), [50])
 })
 
 test('a marker from an untrusted author is ignored: the comment is posted, then the close', async () => {
@@ -296,7 +286,9 @@ test('parseArgs refuses anything that is not a full SHA, before it reaches git',
     assert.throws(() => parseArgs(argv), /Usage/, JSON.stringify(argv))
 })
 
-test('a closed ticket moves its board card to Done; a skipped or failed one does not', async () => {
+test('a closed ticket moves its board card to Done, Worker or not; a skipped or failed one does not', {
+  todo: 'ticket 281',
+}, async () => {
   const { io, calls } = fakeIo({
     log: 'docs: x\n\nRefs: #50\nRefs: #51\nRefs: #54\nRefs: #55\nRefs: #56\n',
     issues: { 50: OPEN, 51: OPEN, 54: CLOSED, 55: OPEN, 56: OPEN },
@@ -307,7 +299,11 @@ test('a closed ticket moves its board card to Done; a skipped or failed one does
   assert.deepEqual(sorted(await closeUnobserved({ sha: SHA, from: FROM }, io)), [55, 56])
   assert.deepEqual(
     calls.filter((c) => c.command === 'moveToDone'),
-    [{ command: 'moveToDone', number: 50, url: 'https://github.com/o/r/issues/50' }],
+    [50, 51].map((number) => ({
+      command: 'moveToDone',
+      number,
+      url: `https://github.com/o/r/issues/${number}`,
+    })),
   )
   // The card moves only after the close.
   assert.ok(
