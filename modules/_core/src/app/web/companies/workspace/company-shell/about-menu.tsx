@@ -40,8 +40,12 @@ export function AboutMenu() {
     }
   }
 
-  const soon = (key: 'help' | 'report' | 'privacy' | 'terms') => (
+  const soon = (
+    key: 'help' | 'report' | 'privacy' | 'terms',
+    icon: 'book' | 'flag' | 'lock' | 'document',
+  ) => (
     <MenuItem disabled>
+      <MenuIcon name={icon} />
       {t(`shell.about.${key}`)}
       <MenuTag>{t('shell.about.soon')}</MenuTag>
     </MenuItem>
@@ -53,13 +57,15 @@ export function AboutMenu() {
         <AboutButton label={t('shell.about.trigger')} />
       </MenuTrigger>
       <MenuContent aria-label={t('shell.about.menu')}>
-        {soon('help')}
-        <MenuLink href={changelogPath(i18n.language)}>{t('shell.about.news')}</MenuLink>
-        {soon('report')}
+        {soon('help', 'book')}
+        <MenuLink icon="spark" href={changelogPath(i18n.language)}>
+          {t('shell.about.news')}
+        </MenuLink>
+        {soon('report', 'flag')}
         <MenuSeparator />
         <MenuLabel>{t('shell.about.legal')}</MenuLabel>
-        {soon('privacy')}
-        {soon('terms')}
+        {soon('privacy', 'lock')}
+        {soon('terms', 'document')}
         {/* A build with no date (the dev server) has no version worth copying. */}
         {ownBuildDate && (
           <>

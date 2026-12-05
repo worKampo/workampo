@@ -153,8 +153,9 @@ export function MenuLabel({ className, ...props }: ComponentProps<typeof Dropdow
 export function MenuLink({
   className,
   children,
+  icon,
   ...props
-}: Omit<ComponentProps<'a'>, 'target' | 'rel'>) {
+}: Omit<ComponentProps<'a'>, 'target' | 'rel'> & { icon?: MenuIconName }) {
   return (
     <DropdownMenu.Item asChild>
       <a
@@ -163,6 +164,7 @@ export function MenuLink({
         className={cx(itemClassName, className)}
         {...props}
       >
+        {icon && <MenuIcon name={icon} />}
         <span className="min-w-0 grow truncate">{children}</span>
         <MenuIcon name="external" />
       </a>
@@ -188,13 +190,35 @@ const ICON_PATHS = {
     </>
   ),
   check: <path d="m5 12 5 5 9-10" />,
+  book: (
+    <>
+      <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" />
+      <path d="M19 17H6a2 2 0 0 0-2 2" />
+    </>
+  ),
+  spark: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />,
+  flag: <path d="M5 21V4M5 4h12l-2 4 2 4H5" />,
+  lock: (
+    <>
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </>
+  ),
+  document: (
+    <>
+      <path d="M7 3h7l5 5v13H7z" />
+      <path d="M14 3v5h5" />
+    </>
+  ),
   external: (
     <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
   ),
 }
 
-// The trailing icon of an item, after its text.
-export function MenuIcon({ name }: { name: keyof typeof ICON_PATHS }) {
+type MenuIconName = keyof typeof ICON_PATHS
+
+// The icon of an item: before its text for what the item is, after it for what it does.
+export function MenuIcon({ name }: { name: MenuIconName }) {
   return (
     <svg
       aria-hidden="true"
