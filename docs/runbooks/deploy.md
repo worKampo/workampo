@@ -17,8 +17,8 @@ Pre-launch mode ([ADR-0083](../adr/0083-pre-launch-mode.md)): a merge deploys to
 The person launches production when a batch is worth it: at least when each PRD closes, and always before launch. The longer production lags, the more changes one deploy carries and the harder a failure is to bisect.
 
 1. Actions → `deploy` → «Run workflow», branch `master`. The job `prod` runs only on `master` and on this trigger.
-2. Its first step checks that the push run of `deploy.yml` for that SHA concluded `success` (staging deployed and its smoke green); otherwise it fails and deploys nothing. Staging and its smoke stay the gate: launch it on the `master` tip once its staging run is green.
-3. The job waits for the person's approval on the `prod` Environment, which accepts deployments only from `master` (its deployment branch policy, set by `scripts/github/setup-repo.sh`: a dispatch from another branch would run that branch's `deploy.yml`), then runs `node scripts/deploy/deploy.mjs prod` (only the Workers changed since what prod serves), the read-only smoke and the "Release verification" comment.
+2. The job first waits for the person's approval on the `prod` Environment, which accepts deployments only from `master` (its deployment branch policy, set by `scripts/github/setup-repo.sh`: a dispatch from another branch would run that branch's `deploy.yml`). GitHub asks for it before any step runs, so the approval can come for a SHA whose staging is not green: that run then fails at the next step and deploys nothing.
+3. Its first step checks that the push run of `deploy.yml` for that SHA concluded `success` (staging deployed and its smoke green); otherwise it fails and deploys nothing. Staging and its smoke stay the gate: launch it on the `master` tip once its staging run is green. Then it runs `node scripts/deploy/deploy.mjs prod` (only the Workers changed since what prod serves), the read-only smoke and the "Release verification" comment.
 4. Then the observation window judges that batch ([below](#release-observation-window)).
 
 `deploy-all.yml` stays the recovery path: every Worker, no diff. The normal batch is `deploy.yml` by hand.
