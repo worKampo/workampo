@@ -57,11 +57,17 @@ export function AccountMenu({ signOut }: { signOut: ReturnType<typeof useSignOut
         </MenuHeader>
         <MenuSeparator />
         <MenuItem disabled>
+          <MenuIcon name="person" />
           {t('companies:shell.account.my_account')}
           <MenuTag>{t('companies:shell.about.soon')}</MenuTag>
         </MenuItem>
         <MenuSeparator />
-        <MenuRadioGroup row label={t('common:language.label')} value={i18n.language}>
+        <MenuRadioGroup
+          row
+          icon={<MenuIcon name="globe" />}
+          label={t('common:language.label')}
+          value={i18n.language}
+        >
           {LANGUAGES.map((option) => (
             <MenuRadioItem
               key={option}
@@ -89,6 +95,7 @@ export function AccountMenu({ signOut }: { signOut: ReturnType<typeof useSignOut
             })
           }}
         >
+          <MenuIcon name="logout" />
           {t('common:sign_out')}
         </MenuItem>
       </MenuContent>

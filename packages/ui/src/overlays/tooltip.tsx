@@ -1,5 +1,6 @@
 import * as TooltipPrimitive from '@radix-ui/react-tooltip'
 import { type ReactNode, useState } from 'react'
+import { cx } from '../_shared/cx'
 
 // docs/design/components.md, "Inverted surfaces": ink background, 12/16, padding 6 8, radius 8, 6 px gap.
 export function Tooltip({
@@ -7,6 +8,7 @@ export function Tooltip({
   side = 'bottom',
   disabled = false,
   forceOpen = false,
+  hideOnTouch = false,
   children,
 }: {
   content: ReactNode
@@ -15,6 +17,8 @@ export function Tooltip({
   disabled?: boolean
   // Holds it open whatever the trigger does, e.g. to confirm a click that Radix would close it on.
   forceOpen?: boolean
+  // A tap focuses the trigger and would open it; on a coarse pointer there is no tooltip.
+  hideOnTouch?: boolean
   children: ReactNode
 }) {
   // Controlled, so a tooltip re-enabled while hovered does not pop up without a new interaction.
@@ -32,7 +36,10 @@ export function Tooltip({
           <TooltipPrimitive.Content
             side={side}
             sideOffset={6}
-            className="z-50 max-w-xs rounded-lg bg-text px-2 py-1.5 text-xs text-bg"
+            className={cx(
+              'z-50 max-w-xs rounded-lg bg-text px-2 py-1.5 text-xs text-bg',
+              hideOnTouch && 'pointer-coarse:hidden',
+            )}
           >
             {content}
           </TooltipPrimitive.Content>

@@ -130,3 +130,19 @@ it('the group follows the value it is given', async () => {
     expect(screen.getByRole('radio', { name: 'Català' }).getAttribute('aria-checked')).toBe('true'),
   )
 })
+
+it('a focused option opens its tooltip above it', async () => {
+  await renderSegmented()
+
+  fireEvent.focus(screen.getByRole('radio', { name: 'Català' }))
+
+  expect((await screen.findAllByText('Català')).some((el) => el.closest('[data-side="top"]'))).toBe(
+    true,
+  )
+})
+
+it('a busy option keeps its label in the DOM and its accessible name', async () => {
+  await renderSegmented({ busy: 'ca' })
+
+  expect(screen.getByRole('radio', { name: 'Català' }).textContent).toBe('CA')
+})

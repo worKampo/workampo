@@ -59,7 +59,7 @@ export function Segmented({
         const checked = option.value === value
         const isBusy = option.value === busy
         return (
-          <Tooltip key={option.value} content={option.name}>
+          <Tooltip key={option.value} content={option.name} side="top" hideOnTouch>
             {/* biome-ignore lint/a11y/useSemanticElements: a button styled as a radio; an input cannot show the spinner */}
             <button
               type="button"
@@ -73,14 +73,14 @@ export function Segmented({
               onClick={() => choose(option.value)}
               onKeyDown={(event) => onKeyDown(event, index)}
               className={cx(
-                'inline-flex h-7 min-w-8 items-center justify-center gap-1.5 rounded-md px-2 text-xs text-text-2',
+                'group relative inline-flex h-7 min-w-8 items-center justify-center gap-1.5 rounded-md px-2 text-xs text-text-2',
                 'pointer-coarse:h-9 pointer-coarse:min-w-10',
                 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui',
                 'aria-checked:border aria-checked:border-border-hard aria-checked:bg-surface aria-checked:font-semibold aria-checked:text-text aria-checked:shadow-sm',
-                'aria-busy:cursor-progress aria-busy:before:size-3 aria-busy:before:shrink-0 aria-busy:before:animate-spin aria-busy:before:rounded-full aria-busy:before:border-2 aria-busy:before:border-current aria-busy:before:border-e-transparent motion-reduce:aria-busy:before:animate-none',
+                'aria-busy:cursor-progress aria-busy:text-text-3 aria-busy:before:absolute aria-busy:before:size-3 aria-busy:before:animate-spin aria-busy:before:rounded-full aria-busy:before:border-2 aria-busy:before:border-current aria-busy:before:border-e-transparent motion-reduce:aria-busy:before:animate-none',
               )}
             >
-              {option.label}
+              <span className="group-aria-busy:opacity-0">{option.label}</span>
             </button>
           </Tooltip>
         )

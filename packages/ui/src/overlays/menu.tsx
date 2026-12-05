@@ -112,7 +112,7 @@ export function MenuContent({
           items[items.length - 1]?.focus()
         }}
         className={cx(
-          'z-50 min-w-50 rounded-xl border border-border bg-surface p-1 shadow-(--shadow-pop)',
+          'z-50 min-w-50 max-w-(--radix-dropdown-menu-content-available-width) rounded-xl border border-border bg-surface p-1 shadow-(--shadow-pop)',
           className,
         )}
         {...props}
@@ -142,7 +142,7 @@ export function MenuHeader({
       {avatar ? (
         <>
           {avatar}
-          <div className="min-w-0">
+          <div className="w-0 min-w-0 grow">
             <div dir="auto" className="truncate">
               {children}
             </div>
@@ -279,6 +279,19 @@ const ICON_PATHS = {
       <path d="M14 3v5h5" />
     </>
   ),
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z" />
+    </>
+  ),
+  person: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 20a8 8 0 0 1 16 0" />
+    </>
+  ),
+  logout: <path d="M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M15 8l4 4-4 4M19 12H9" />,
   external: (
     <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
   ),
@@ -376,7 +389,7 @@ const spinner = (
   <svg
     aria-hidden="true"
     viewBox="0 0 16 16"
-    className="size-3 shrink-0 animate-spin motion-reduce:animate-none"
+    className="absolute size-3 animate-spin motion-reduce:animate-none"
     fill="none"
     stroke="currentColor"
     strokeWidth="2"
@@ -405,11 +418,11 @@ export function MenuRadioItem({
       className={cx(
         row
           ? cx(
-              'inline-flex h-7 min-w-8 cursor-default items-center justify-center gap-1.5 rounded-md px-2 text-xs text-text-2 outline-none select-none',
+              'group relative inline-flex h-7 min-w-8 cursor-default items-center justify-center gap-1.5 rounded-md px-2 text-xs text-text-2 outline-none select-none',
               'pointer-coarse:h-9 pointer-coarse:min-w-10',
               'data-highlighted:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui',
               'aria-checked:border aria-checked:border-border-hard aria-checked:bg-surface aria-checked:font-semibold aria-checked:text-text aria-checked:shadow-sm',
-              'data-disabled:cursor-progress',
+              'data-disabled:cursor-progress data-disabled:text-text-3',
             )
           : itemClassName,
         'forced-colors:aria-checked:outline-solid',
@@ -429,7 +442,7 @@ export function MenuRadioItem({
       {row ? (
         <>
           {busy && spinner}
-          {children}
+          <span className="group-aria-busy:opacity-0">{children}</span>
         </>
       ) : (
         <>
@@ -456,7 +469,13 @@ export function MenuRadioItem({
     </DropdownMenu.RadioItem>
   )
 
-  return tooltip ? <Tooltip content={tooltip}>{item}</Tooltip> : item
+  return tooltip ? (
+    <Tooltip content={tooltip} side={row ? 'top' : undefined} hideOnTouch>
+      {item}
+    </Tooltip>
+  ) : (
+    item
+  )
 }
 
 export function MenuSeparator({

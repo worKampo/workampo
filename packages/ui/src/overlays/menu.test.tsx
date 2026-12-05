@@ -441,3 +441,12 @@ it('a header with an avatar shows the name and the secondary line, each followin
   expect((await screen.findByText('Ana Pérez')).getAttribute('dir')).toBe('auto')
   expect(screen.getByText('ana@example.com').getAttribute('dir')).toBe('auto')
 })
+
+it('a row option opens its tooltip above it and a busy one keeps its label', async () => {
+  await renderRowMenu({ busy: 'en' })
+
+  fireEvent.focus(screen.getByRole('menuitemradio', { name: 'Como el sistema' }))
+
+  expect((await screen.findByRole('tooltip')).closest('[data-side="top"]')).not.toBeNull()
+  expect(screen.getByRole('menuitemradio', { name: 'English' }).textContent).toBe('EN')
+})
