@@ -406,12 +406,26 @@ test('start reads the refinement and starts as today when it is recent with no l
   assert.equal(patchCall(io), undefined)
 })
 
-test('start stops on an old refinement before creating the branch or moving the card', async () => {
+test('start goes on with an old refinement and no later commit, without touching the comment (ADR-0083)', async () => {
   const io = startIo(withComments([OLD_REFINEMENT]))
+  await start(io, { args: { numbers: [15] }, config: CONFIG })
+  assert.ok(createsBranch(io), startedWrites(io).join('\n'))
+  assert.equal(patchCall(io), undefined)
+  assert.doesNotMatch(said(io), /days old/)
+})
+
+test('start stops on an old refinement only for a later commit, saying --refined-ok, before any write', async () => {
+  const io = startIo({
+    ...withComments([OLD_REFINEMENT]),
+    'gh issue view 15': { ...ISSUE_15, body: 'Changes `scripts/work/work.mjs`.' },
+    'git log':
+      'commit 2222222bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 2026-11-11T08:00:00+01:00\n\nscripts/work/work.mjs\n',
+  })
   await assert.rejects(
     async () => start(io, { args: { numbers: [15] }, config: CONFIG }),
     (error) => {
-      assert.match(error.message, /15 days/)
+      assert.match(error.message, /master commit 2222222 touches scripts\/work\/work\.mjs\./)
+      assert.doesNotMatch(error.message, /days old/)
       assert.match(error.message, /Definition of Ready/)
       assert.match(error.message, /--refined-ok/)
       return true

@@ -21,7 +21,7 @@ Before creating a ticket for a change the person asks for, the agent looks for a
 
 ## Before starting
 
-`pnpm work start` stops when the "Refinement" comment is missing, older than 14 days, or followed by a `master` commit on a path the issue names; the review it asks for, and `--refined-ok`, are in [work](work.md#start).
+`pnpm work start` stops when the "Refinement" comment is missing or followed by a `master` commit on a path the issue names (until launch a refinement does not expire: [ADR-0083](../adr/0083-pre-launch-mode.md); at its exit the 14-day limit comes back); the review it asks for, and `--refined-ok`, are in [work](work.md#start).
 
 ## Steps
 

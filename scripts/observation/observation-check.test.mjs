@@ -20,6 +20,7 @@ import {
   ticketAction,
   uptimeRange,
   uptimeSignal,
+  verdictStep,
 } from './observation-check.mjs'
 
 const config = { github: { account: 'workampo-dev', agentsApp: { name: 'workampo-agents' } } }
@@ -172,7 +173,6 @@ test('a marker from a trusted author marks the window as judged', () => {
   assert.equal(action(needsPerson('workampo-agents[bot]', { type: 'Bot' })), 'skip')
   assert.equal(action(needsPerson('workampo-dev', { type: 'User' })), 'skip')
   assert.equal(action(needsPerson('github-actions[bot]', { type: 'Bot', sha: 'aaa' })), 'judge')
-  assert.equal(ticketAction({ state: 'closed' }, { comments: [], sha: 'bbb', authors }), 'skip')
 })
 
 test('a marker from an untrusted author is ignored', () => {
@@ -228,6 +228,58 @@ test('a later verdict needing the person stops the retried close of a clean one'
   const earlier = { ...later, created_at: '2026-11-19T10:30:00Z' }
   assert.equal(ticketAction(OPEN, { comments: [clean, later], sha: 'bbb', authors }), 'skip')
   assert.equal(ticketAction(OPEN, { comments: [earlier, clean], sha: 'bbb', authors }), 'close')
+})
+
+// ADR-0083: tickets close on staging, so a prod batch window judges closed tickets too.
+const CLOSED = { state: 'closed', state_reason: 'completed' }
+
+test('a closed ticket with no trusted verdict for the SHA is judged', () => {
+  const authors = observationAuthors(config)
+  const judgeOf = (comments) => ticketAction(CLOSED, { comments, sha: 'bbb', authors })
+  assert.equal(judgeOf([]), 'judge')
+  assert.equal(judgeOf([needsPerson('github-actions[bot]', { type: 'Bot', sha: 'aaa' })]), 'judge')
+  assert.equal(judgeOf([needsPerson('stranger', { type: 'User' })]), 'judge')
+  assert.equal(
+    ticketAction({ state: 'closed', state_reason: null }, { comments: [], sha: 'bbb', authors }),
+    'judge',
+  )
+})
+
+test('a closed ticket with a verdict for the SHA is skipped, never closed or reopened', () => {
+  const authors = observationAuthors(config)
+  const clean = {
+    user: { login: 'github-actions[bot]', type: 'Bot' },
+    body: buildComment(deploy, signalsFor()),
+    created_at: '2026-11-20T10:30:00Z',
+  }
+  const dirty = {
+    ...needsPerson('github-actions[bot]', { type: 'Bot' }),
+    created_at: '2026-11-20T10:30:00Z',
+  }
+  for (const comments of [[clean], [dirty]]) {
+    assert.equal(ticketAction(CLOSED, { comments, sha: 'bbb', authors }), 'skip')
+    // A reopen before the verdict does not make a closed ticket closable again.
+    const events = [{ event: 'reopened', created_at: '2026-11-20T09:00:00Z' }]
+    assert.equal(ticketAction(CLOSED, { comments, sha: 'bbb', authors, events }), 'skip')
+  }
+})
+
+test('the verdict closes only a ticket still open on the read just before acting', () => {
+  const judged = (issue) => ({ issue, action: 'judge' })
+  assert.equal(verdictStep(judged(OPEN), true), 'close')
+  // Open when the window was read, closed by the person meanwhile: commented, never closed again.
+  assert.equal(verdictStep(judged(CLOSED), true), 'comment')
+  assert.equal(verdictStep(judged(OPEN), false), 'comment')
+  assert.equal(verdictStep({ issue: OPEN, action: 'skip' }, true), 'skip')
+  assert.equal(verdictStep({ issue: OPEN, action: 'close' }, true), 'skip')
+})
+
+test('a window that is not clean says a failure is a new bug ticket (ADR-0083)', () => {
+  const body = buildComment(deploy, signalsFor({ health: { error: 'HTTP 503' } }))
+  assert.match(body, /^## Observation window: needs the person\n/)
+  assert.match(body, /ADR-0083/)
+  assert.match(body, /new bug ticket/i)
+  assert.ok(body.endsWith(marker('bbb')))
 })
 
 test('Sentry and UptimeRobot read the deploy window, not one relative to the run', () => {

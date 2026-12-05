@@ -8,13 +8,22 @@ The first deploy ran on 2026-11-17 (PR #29, SHA 78bfcff): staging served the new
 
 `scripts/deploy/deploy.mjs <stg|prod> [--all] [--allow-stale]` is the only way to deploy. CI and people run the same script.
 
-### Automatic
+### Staging, automatic
 
-On every push to `master`, [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml):
+Pre-launch mode ([ADR-0083](../adr/0083-pre-launch-mode.md)): a merge deploys to staging only. On every push to `master`, [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) runs the job `stg` (GitHub Environment `stg`, no approval): `node scripts/deploy/deploy.mjs stg`, then the smoke against `app-stg`, then a "Staging verification" comment on the ticket issue, and then it closes the merge's tickets ([below](#tickets-without-a-release)).
 
-1. Job `stg` (GitHub Environment `stg`, no approval): `node scripts/deploy/deploy.mjs stg`, then the smoke against `app-stg`, then a "Staging verification" comment on the ticket issue.
-2. Job `prod` (GitHub Environment `prod`): waits for the person's approval, then does the same for prod. The comment is "Release verification".
-3. Job `supersede`, once staging is deployed: cancels the older runs of `deploy.yml` still waiting for the prod approval (`scripts/deploy/supersede.mjs`), so only the newest waits, and it carries every earlier commit. It never touches `deploy-all` or `backfill`, which share the `deploy-prod` group, and a failure there only leaves an extra run to approve (issue 158).
+### Production, by hand (batches)
+
+The person launches production when a batch is worth it: at least when each PRD closes, and always before launch. The longer production lags, the more changes one deploy carries and the harder a failure is to bisect.
+
+1. Actions → `deploy` → «Run workflow», branch `master`. The job `prod` runs only on `master` and on this trigger.
+2. The job first waits for the person's approval on the `prod` Environment, which accepts deployments only from `master` (its deployment branch policy, set by `scripts/github/setup-repo.sh`: a dispatch from another branch would run that branch's `deploy.yml`). GitHub asks for it before any step runs, so the approval can come for a SHA whose staging is not green: that run then fails at the next step and deploys nothing.
+3. Its first step checks that the push run of `deploy.yml` for that SHA concluded `success` (staging deployed and its smoke green); otherwise it fails and deploys nothing. Staging and its smoke stay the gate: launch it on the `master` tip once its staging run is green. Then it runs `node scripts/deploy/deploy.mjs prod` (only the Workers changed since what prod serves), the read-only smoke and the "Release verification" comment.
+4. Then the observation window judges that batch ([below](#release-observation-window)).
+
+`deploy-all.yml` stays the recovery path: every Worker, no diff. The normal batch is `deploy.yml` by hand.
+
+At the mode's exit ADR-0083 gets an Update and the production job goes back to running after every staging deploy, with the approval.
 
 ### Manual, all Workers
 
@@ -76,7 +85,7 @@ npx wrangler deployments status --name app
 
 1. Edit `MIN_CLIENT_VERSION` in `env.stg.vars` and `env.prod.vars` of `apps/api/wrangler.jsonc`, in a PR. The value is the UTC ISO date of the oldest build still allowed (`2026-11-27T10:15:00Z`), never later than the date of the build being deployed: the deploy refuses it, and the API would not send it.
 2. The commit and the PR only say that they raise the minimum client version. Details of an unpatched security flaw go to the private advisory, never to the commit, the PR or the issue ([AGENTS.md](../../AGENTS.md#8-no-entra-public-repo)).
-3. The merge deploys it like any change; prod waits for the person's approval.
+3. The merge deploys it to staging like any change; prod gets it with the next batch the person launches ([by hand](#production-by-hand-batches)), and a security fix is worth launching at once.
 
 Without `MIN_CLIENT_VERSION` the deploy goes on and the API sends no `X-Min-Client-Version`.
 
@@ -118,19 +127,19 @@ Then:
 
 ## Release observation window
 
-After the prod deploy a scheduled check reviews new Sentry errors, Worker metrics and the SLOs; a clean window lets the ticket close ([ADR-0020](../adr/0020-ticket-lifecycle.md)). ADR-0020 sends the length of the window to this runbook: **24 hours** from the prod deploy (decided by the person on 2026-11-17; revisit in the monthly review once there is real traffic). Contract migrations also wait one window ([ADR-0033](../adr/0033-expand-contract-migrations.md)).
+After the prod deploy a scheduled check reviews new Sentry errors, Worker metrics and the SLOs; a clean window lets the ticket close ([ADR-0020](../adr/0020-ticket-lifecycle.md)). In pre-launch mode ([ADR-0083](../adr/0083-pre-launch-mode.md)) the tickets of a batch are already closed by staging: the window comments on each of them once and never closes or reopens a closed one; a real failure is a new bug ticket. ADR-0020 sends the length of the window to this runbook: **24 hours** from the prod deploy (decided by the person on 2026-11-17; revisit in the monthly review once there is real traffic). Contract migrations also wait one window ([ADR-0033](../adr/0033-expand-contract-migrations.md)).
 
 ### How it is checked
 
 [`.github/workflows/observation-window.yml`](../../.github/workflows/observation-window.yml) runs every hour (minute 17) and by hand, with `node scripts/observation/observation-check.mjs`. It is a deterministic script, not an AI agent. The scheduled run judges and writes; the manual run is a dry run by default (input `dry_run`, true): it prints the decisions and comments or closes nothing until you untick it. Requests to Sentry and UptimeRobot do not follow redirects, so the API key never goes to another origin; the `/health` read carries no credentials and follows them.
 
 1. Reads every page of the GitHub deployments of the `prod` Environment and of their statuses. A deploy is due when its success status is at least 24 hours old.
-2. Its tickets are the `Refs: #N` trailers of the commits between the previous prod deploy and this one; it needs the full history: on a shallow checkout it fails before judging anything, and if that range is missing it fails for that deploy instead of judging part of it. A ticket that cannot be read is reported and the others go on; the run then ends with an error. It skips a closed ticket and a ticket that already has a comment with `<!-- observation-window:<sha> -->` by the workflow, the agents' App or the project account; if that comment is clean and the ticket is still open (the close failed), it closes it again, unless the ticket was reopened after that comment or a later window left a "needs the person" comment on it. Before commenting it reads the ticket again, and leaves it alone if another run or the person acted while the signals were read.
+2. Its tickets are the `Refs: #N` trailers of the commits between the previous prod deploy and this one; it needs the full history: on a shallow checkout it fails before judging anything, and if that range is missing it fails for that deploy instead of judging part of it. A ticket that cannot be read is reported and the others go on; the run then ends with an error. It judges every ticket, open or closed, that has no comment with `<!-- observation-window:<sha> -->` by the workflow, the agents' App or the project account yet, and skips a closed ticket that has one; if that comment is clean and the ticket is still open (the close failed), it closes it again, unless the ticket was reopened after that comment or a later window left a "needs the person" comment on it. Before commenting it reads the ticket again, and leaves it alone if another run or the person acted while the signals were read.
 3. Three signals:
    - Sentry: issues of the organization whose first release is that SHA, in the `prod` environment, within the window (from the deploy to 24 hours later, whenever the check runs). None is clean.
    - UptimeRobot: the monitor of the prod `/health`. Clean if it is up when the check runs and its uptime over the window is at least 99.9%; a monitor down at that moment leaves the window for the person even if the window itself was clean.
    - `/health` serves that SHA. If prod already serves a newer release (a later deploy whose commit contains that SHA), the window is judged on Sentry and UptimeRobot only. A later deploy of an older SHA, such as a rollback, is not a newer release: the window needs the person.
-4. Clean: comment "Observation window clean" and close the ticket as completed. Otherwise: comment "Observation window: needs the person" with the findings and leave it open. The person reviews them: a false alarm (a signal not read, an issue unrelated to the release) she judges clean and closes with `pnpm work close <n>`; a real failure is not closed as completed: the ticket stays open and follows ADR-0020 (revert or fix) and [ADR-0039](../adr/0039-operations-and-incidents.md).
+4. Clean: comment "Observation window clean" and close the ticket as completed if it is still open. Otherwise: comment "Observation window: needs the person" with the findings; an open ticket stays open, a closed one is not reopened (a real failure is a new bug ticket, ADR-0083). The person reviews them: a false alarm (a signal not read, an issue unrelated to the release) she judges clean and closes with `pnpm work close <n>`; a real failure is not closed as completed: the ticket stays open and follows ADR-0020 (revert or fix) and [ADR-0039](../adr/0039-operations-and-incidents.md).
 
 A missing secret leaves its signal "not checked", and the window is not clean. Sentry issues are listed by id and link only: their titles can carry user data and the issue is public.
 
@@ -140,10 +149,9 @@ GitHub disables a scheduled workflow after 60 days without activity in the repo.
 
 ### Tickets without a release
 
-When the staging deploy of a merge ends green with no Worker affected (docs, process or tooling only), there is no release to observe. `deploy.mjs` then prints the output `observe=none` and the `stg` job runs `node scripts/deploy/close-unobserved.mjs`, which closes the tickets in the merge's `Refs:` trailers as completed with the comment "Sin Workers afectados: nada que observar" ([ADR-0068](../adr/0068-close-tickets-without-a-release.md)).
+In pre-launch mode every ticket closes on staging, Worker or not ([ADR-0083](../adr/0083-pre-launch-mode.md), extending [ADR-0068](../adr/0068-close-tickets-without-a-release.md)). When the staleness check of a staging run passes, `deploy.mjs` prints the output `current=true`; after the deploy and its smoke are green (a red smoke stops the job before), the `stg` job runs `node scripts/deploy/close-unobserved.mjs`, which closes the tickets in the merge's `Refs:` trailers as completed with the comment "Staging y su smoke en verde: se cierra (ADR-0083, modo prelanzamiento)".
 
-- A ticket with any commit on `master` that affected a Worker is not closed this way: it waits for its observation window.
-- A stale run (a later commit on master changes a Worker) closes nothing: its commits travel with the later deploy and its window.
+- A stale run (a later commit on master changes a Worker) closes nothing: its commits travel with the later deploy, whose run closes them.
 - Tickets merged before this existed (#45) are closed by hand with `pnpm work close 45`.
 
 ### Secrets

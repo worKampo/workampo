@@ -76,14 +76,24 @@ function reopenComments(ctx) {
 export function check(ctx) {
   const commits = ctx.commits()
   if (!commits.some((commit) => commit.files.some(isAcceptance))) return { errors: [] }
+  const warnings = []
   let comments
   const trusted = new Map()
   const isTrusted = (id) => {
-    comments ??= reopenComments(ctx)
+    if (!comments) {
+      try {
+        comments = reopenComments(ctx)
+      } catch (error) {
+        comments = new Map()
+        warnings.push(`could not read the comments of #${ctx.ticket}: ${error.message}`)
+      }
+    }
     const comment = comments.get(id)
     if (!comment) return false
     if (!trusted.has(id)) trusted.set(id, isAdmin(ctx, comment.user.login))
     return trusted.get(id)
   }
-  return { errors: acceptanceErrors(commits, isTrusted) }
+  // Pre-launch mode (ADR-0083): everything found is a warning.
+  warnings.unshift(...acceptanceErrors(commits, isTrusted))
+  return { errors: [], warnings }
 }

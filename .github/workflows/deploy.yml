@@ -1,14 +1,17 @@
 name: deploy
 
-# Staging after every merge; production with the same SHA once the person approves the prod Environment (ADR-0013, ADR-0023).
+# Staging after every merge; production only when the person launches it by hand from master, on a SHA
+# whose staging run is green, and approves the prod Environment (ADR-0013, ADR-0023, ADR-0083).
 on:
   push:
     branches: [master]
+  workflow_dispatch:
 
 permissions: {}
 
 jobs:
   stg:
+    if: github.event_name == 'push'
     # One group per environment: two deploys never migrate the same databases at once, a queued one
     # waits instead of cancelling, and a prod job waiting for approval does not hold back staging.
     concurrency:
@@ -23,8 +26,6 @@ jobs:
     permissions:
       contents: read
       issues: write
-    outputs:
-      deployed: ${{ steps.deploy.outputs.deployed }}
     env:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       SENTRY_ORG: ${{ vars.SENTRY_ORG }}
@@ -46,20 +47,22 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-      - if: steps.deploy.outputs.deployed == 'true'
+      # Also when stg already serves this SHA (a re-run after a red smoke): a green run always means a
+      # green smoke for the served SHA, which is what the prod job checks.
+      - if: steps.deploy.outputs.deployed == 'true' || steps.deploy.outputs.from == github.sha
         run: node scripts/smoke/smoke.mjs https://app-stg.workampo.workers.dev "$GITHUB_SHA"
       # Sign-in smoke (@id:access-96-18): a Magic Auth code from the WorkOS API, typed in the real screens.
-      - if: steps.deploy.outputs.deployed == 'true'
+      - if: steps.deploy.outputs.deployed == 'true' || steps.deploy.outputs.from == github.sha
         run: pnpm --filter @workampo/web exec playwright install --with-deps chromium
       # The smoke walks the web's sign-in pages, so it lives in the web's suite.
-      - if: steps.deploy.outputs.deployed == 'true'
+      - if: steps.deploy.outputs.deployed == 'true' || steps.deploy.outputs.from == github.sha
         run: pnpm --filter @workampo/web exec playwright test --grep @smoke
         env:
           E2E_BASE_URL: https://app-stg.workampo.workers.dev
           WORKOS_API_KEY: ${{ secrets.WORKOS_API_KEY }}
       - if: steps.deploy.outputs.deployed == 'true'
         run: node scripts/smoke/verification-comment.mjs stg https://app-stg.workampo.workers.dev "$GITHUB_SHA" "$FROM_SHA"
-        # A failed comment must not block production.
+        # A failed comment must not block closing the tickets.
         continue-on-error: true
         env:
           FROM_SHA: ${{ steps.deploy.outputs.from }}
@@ -67,7 +70,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
       # Board-only App: its token can only move cards; github.token cannot (ADR-0069).
       - id: board
-        if: steps.deploy.outputs.observe == 'none' && vars.BOARD_APP_CLIENT_ID != ''
+        if: steps.deploy.outputs.current == 'true' && vars.BOARD_APP_CLIENT_ID != ''
         # A failed token leaves the card by hand; it must not fail the deploy or the window.
         continue-on-error: true
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
@@ -76,39 +79,19 @@ jobs:
           private-key: ${{ secrets.BOARD_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           permission-organization-projects: write
-      # No Worker affected: no release to observe, so its tickets close here (ADR-0020).
-      - if: steps.deploy.outputs.observe == 'none'
+      # A current run closes the merge's tickets once staging and its smoke are green, Worker or not;
+      # a red smoke fails the job before this step and closes nothing (ADR-0083).
+      - if: steps.deploy.outputs.current == 'true'
         run: node scripts/deploy/close-unobserved.mjs "$GITHUB_SHA" "$FROM_SHA"
         env:
           FROM_SHA: ${{ steps.deploy.outputs.from }}
           GH_TOKEN: ${{ github.token }}
           BOARD_TOKEN: ${{ steps.board.outputs.token }}
 
-  # The older runs still waiting for the prod approval carry fewer commits than this one: cancel
-  # them so only the newest waits (issue 158). The stg group is FIFO, so by now they all wait.
-  supersede:
-    needs: stg
-    if: needs.stg.outputs.deployed == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    # A run left waiting only costs one more approval; it must not stop this deploy.
-    continue-on-error: true
-    permissions:
-      actions: write
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: node scripts/deploy/supersede.mjs
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-
+  # Launched by hand from master (ADR-0083); production computes its own diff, so one run deploys
+  # every merge since the last prod deploy.
   prod:
-    needs: stg
-    # Nothing new in staging means nothing to approve; a lagging prod catches up on the next deploy.
-    if: needs.stg.outputs.deployed == 'true'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
     concurrency:
       group: deploy-prod
       cancel-in-progress: false
@@ -119,6 +102,8 @@ jobs:
       name: prod
       url: https://app.workampo.workers.dev
     permissions:
+      # Only to read the staging run of this SHA (first step).
+      actions: read
       contents: read
       issues: write
       # Only to mark this run's own deployment when nothing was deployed (last step).
@@ -129,6 +114,13 @@ jobs:
       SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
       SENTRY_DSN: ${{ vars.SENTRY_DSN }}
     steps:
+      # Staging and its smoke stay the gate: only a SHA whose push run succeeded reaches production.
+      - run: |
+          state=$(gh run list --repo "$GH_REPO" --workflow deploy.yml --commit "$GITHUB_SHA" --event push --branch master --limit 1 --json status,conclusion --jq '.[] | "\(.status) \(.conclusion)"')
+          [ "$state" = 'completed success' ] || { echo "::error::The staging run of $GITHUB_SHA is not green (${state:-no run}): production deploys only a SHA whose push run of deploy.yml succeeded"; exit 1; }
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -139,7 +131,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Same SHA as staging; production computes its own diff against what it serves (ADR-0060).
+      # Same SHA as the green staging run; production computes its own diff against what it serves (ADR-0060).
       - id: deploy
         run: node scripts/deploy/deploy.mjs prod
         env:

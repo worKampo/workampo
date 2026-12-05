@@ -10,7 +10,7 @@ One launch per pass, in parallel:
 
 | Pass | When | Level |
 |---|---|---|
-| `spec` | M and L at the end of Tasks (spec and scenarios) and in Verify; any size in every PR review round ([cycle](../process/cycle.md#pr-review)) | `standard` |
+| `spec` | M and L at the end of Tasks (spec and scenarios) and in Verify; any size in every PR review round ([cycle](../process/cycle.md#pr-review)); in [pre-launch mode](../process/cycle.md#pre-launch-mode), one round in an S ticket outside the critical zones | `standard` |
 | `security` | L, critical zones, S hotfixes on a critical-zone path, rendered company-written content | always `max`: the adapter's default is `standard`, so pass the `max` model and effort at launch |
 | `ui` | Verify, when the ticket designed its interface in Specify ([design UI](../procedures/design-ui.md)) | `standard` |
 

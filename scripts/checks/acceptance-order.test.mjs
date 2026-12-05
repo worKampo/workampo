@@ -14,7 +14,9 @@ const none = () => false
 
 test('passes when scenarios come first, after docs and .work/ only', () => {
   const commits = [
-    commit('d1', { files: ['modules/_core/docs/companies.md', '.work/tasks.md'] }),
+    commit('d1', {
+      files: ['modules/_core/docs/companies.md', '.work/tasks.md'],
+    }),
     commit('a1', { files: [SCENARIO] }),
     commit('c1', { files: ['apps/web/src/x.tsx'] }),
   ]
@@ -64,13 +66,22 @@ test('a mixed commit after code fails even with a trusted Reopen; a merge needs 
     late,
   ]
   const mixed = acceptanceErrors(
-    after(commit('m2', { files: [SCENARIO, 'apps/web/src/y.tsx'], reopens: ['42'] })),
+    after(
+      commit('m2', {
+        files: [SCENARIO, 'apps/web/src/y.tsx'],
+        reopens: ['42'],
+      }),
+    ),
     trusted,
   )
   assert.equal(mixed.length, 1)
   assert.match(mixed[0], /^m2 mixes e2e\/acceptance\/ with other paths/)
   const merge = (reopens) =>
-    commit('g1', { files: [SCENARIO, 'apps/web/src/y.tsx'], reopens, isMerge: true })
+    commit('g1', {
+      files: [SCENARIO, 'apps/web/src/y.tsx'],
+      reopens,
+      isMerge: true,
+    })
   assert.deepEqual(acceptanceErrors(after(merge(['42'])), trusted), [])
   assert.match(
     acceptanceErrors(after(merge([])), trusted)[0],
@@ -79,12 +90,18 @@ test('a mixed commit after code fails even with a trusted Reopen; a merge needs 
 })
 
 test('only a plain user comment starting with /reopen-acceptance is a candidate', () => {
-  const ok = { body: '/reopen-acceptance\nscenario 2 was wrong', user: { type: 'User' } }
+  const ok = {
+    body: '/reopen-acceptance\nscenario 2 was wrong',
+    user: { type: 'User' },
+  }
   assert.equal(isReopenCandidate(ok), true)
   assert.equal(isReopenCandidate({ ...ok, body: 'please /reopen-acceptance' }), false)
   assert.equal(isReopenCandidate({ ...ok, user: { type: 'Bot' } }), false)
   assert.equal(
-    isReopenCandidate({ ...ok, performed_via_github_app: { slug: 'workampo-agents' } }),
+    isReopenCandidate({
+      ...ok,
+      performed_via_github_app: { slug: 'workampo-agents' },
+    }),
     false,
   )
 })
@@ -126,20 +143,32 @@ test('a Reopen trailer naming an admin reopen comment passes through gh', () => 
   )
 })
 
-test('a reopen by a non-admin, an app or a bot, or an unknown id does not count', () => {
+test('a reopen by a non-admin, an app or a bot, or an unknown id does not count: one warning, no error (ADR-0083)', () => {
   const cases = [
     ctxWith([reopen('writer')], { permissions: { writer: 'write\n' } }),
-    ctxWith([reopen('stranger')], { permissions: { stranger: failure(1, 'HTTP 404') } }),
+    ctxWith([reopen('stranger')], {
+      permissions: { stranger: failure(1, 'HTTP 404') },
+    }),
     ctxWith([reopen('owner', { performed_via_github_app: { id: 1 } })], {
       permissions: { owner: 'admin\n' },
     }),
     ctxWith([reopen('bot', { user: { login: 'bot', type: 'Bot' } })], {
       permissions: { bot: 'admin\n' },
     }),
-    ctxWith([reopen('owner', { body: 'looks fine' })], { permissions: { owner: 'admin\n' } }),
-    ctxWith([reopen('owner')], { permissions: { owner: 'admin\n' }, reopens: ['101'] }),
+    ctxWith([reopen('owner', { body: 'looks fine' })], {
+      permissions: { owner: 'admin\n' },
+    }),
+    ctxWith([reopen('owner')], {
+      permissions: { owner: 'admin\n' },
+      reopens: ['101'],
+    }),
   ]
-  for (const ctx of cases) assert.equal(check(ctx).errors.length, 1)
+  for (const ctx of cases) {
+    const result = check(ctx)
+    assert.deepEqual(result.errors, [])
+    assert.equal(result.warnings.length, 1)
+    assert.match(result.warnings[0], /^a2 touches e2e\/acceptance\/ after c1/)
+  }
 })
 
 test('does not call gh when no commit touches e2e/acceptance/', () => {
@@ -150,4 +179,40 @@ test('does not call gh when no commit touches e2e/acceptance/', () => {
   })
   assert.deepEqual(check(ctx).errors, [])
   assert.equal(calls.filter((call) => call.startsWith('gh')).length, 0)
+})
+
+test('a commit mixing scenarios and code is a warning, never an error (ADR-0083)', () => {
+  const ctx = context({
+    routes: [
+      [/^git log/, logOf([{ sha: 'm1', files: [SCENARIO, 'apps/web/src/x.tsx'] }])],
+      [/^gh api .*issues\/9 /, issueJson()],
+    ],
+  })
+  const result = check(ctx)
+  assert.deepEqual(result.errors, [])
+  assert.equal(result.warnings.length, 1)
+  assert.match(result.warnings[0], /^m1 mixes e2e\/acceptance\/ with other paths/)
+})
+
+test('a failed read of the reopen comments is a warning, not a thrown error (ADR-0083)', () => {
+  const failing = context({
+    routes: [
+      [
+        /^git log/,
+        logOf([
+          { sha: 'a1', files: [SCENARIO] },
+          { sha: 'c1', files: ['apps/web/src/x.tsx'] },
+          { sha: 'a2', files: [SCENARIO], reopens: ['100'] },
+        ]),
+      ],
+      [/^gh api .*issues\/9 /, issueJson()],
+      [/^gh api --paginate .*issues\/9\/comments/, failure(1, 'HTTP 502')],
+    ],
+  })
+  let result
+  assert.doesNotThrow(() => {
+    result = check(failing)
+  })
+  assert.deepEqual(result.errors, [])
+  assert.ok(result.warnings.length >= 1, JSON.stringify(result))
 })

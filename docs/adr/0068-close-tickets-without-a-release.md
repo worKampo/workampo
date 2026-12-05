@@ -24,3 +24,7 @@ related: [43, 45, 46]
 - Process, docs and tooling tickets close at the end of the staging deploy, with no manual step.
 - Tickets merged before this existed (#45) are closed by hand with `pnpm work close`.
 - How it runs and how to check it: [deploy runbook](../runbooks/deploy.md#tickets-without-a-release).
+
+## Updates
+
+- 2026-12-05 (the person, ticket 281): until launch, [ADR-0083](0083-pre-launch-mode.md) (pre-launch mode) extends this close to every ticket, Worker or not: it closes when its staging deploy and smoke are green. At its exit, tickets that change a Worker wait for their observation window again.

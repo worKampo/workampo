@@ -45,17 +45,19 @@ Run in CI on every PR (`.github/workflows/traceability.yml`) by `pnpm check:pr`,
 | Check | Rule |
 |---|---|
 | Branch | Name matches the regex and the number is an open issue |
-| Commits | commitlint: conventional commit and `Refs: #<ticket of the branch>` in every commit, and no other `Refs:` (a merge with no Worker affected closes every ticket it names, #46). Every message of the range, merges and `fixup!` included, has no closing keyword before `#n` (commitlint skips those commits, GitHub does not) |
-| PR body and labels | `Ticket #N` (and `PRD #N` if the ticket has a parent); `type:` and `area:` labels; no closing keyword before `#n` |
+| Commits | commitlint: conventional commit and `Refs: #<ticket of the branch>` in every commit, and no other `Refs:` (the staging deploy closes every ticket a merge names: #46; in pre-launch mode, Worker or not). Every message of the range, merges and `fixup!` included, has no closing keyword before `#n` (commitlint skips those commits, GitHub does not) |
+| PR body and labels | `Ticket #N` (and `PRD #N` if the ticket has a parent), a warning in pre-launch mode; `type:` and `area:` labels; no closing keyword before `#n` |
 | Size | `size:` label on the issue; `size:L` if the diff touches a path of [critical-paths](critical-paths.md) |
 | Temporaries | No `@wip`, `.work/PROGRESS.md`, `.work/plan.md` or `.work/tasks.md` in what reaches `master` |
 | Examples | Every living-spec example has a test (by `@id`) and no test cites a missing example; CI then publishes the "Verification" comment |
-| Acceptance order | In topological order, never by date: commits touching `e2e/acceptance/` come before the first code commit; a later one needs a `Reopen: <comment-id>` trailer naming an unused `/reopen-acceptance` comment by an admin user on the issue ([testing](testing.md#acceptance-scenarios)) |
+| Acceptance order | In topological order, never by date: commits touching `e2e/acceptance/` come before the first code commit; a later one needs a `Reopen: <comment-id>` trailer naming an unused `/reopen-acceptance` comment by an admin user on the issue ([testing](testing.md#acceptance-scenarios)). A warning in pre-launch mode |
 | Author | Every commit has the project's *noreply* email (see the [bootstrap](../process/bootstrap.md)) |
 | Emails in the diff | None except the project's noreply and the test domains of [review](../process/review.md#no-entra) |
 | `paid-plan` marks | Format `paid-plan(<ADR>)` |
 | Migrations | A `.sql` already on `master` is not edited, deleted or renamed; the issue of a `-- contract: #M` header is closed as completed ([migrations](db-migrations.md)) |
 | Duplicated `.tsx` | jscpd; warning only |
+
+**Pre-launch mode** ([ADR-0083](../adr/0083-pre-launch-mode.md), until launch): Acceptance order and the `Ticket #N` and `PRD #N` lines of the PR body report a warning instead of failing; the PR title is not checked by CI. commitlint, `Refs:` and the branch name stay blocking, because the close depends on them; so do the closing keyword, which would close the ticket at the merge, before its staging deploy, and the `type:`/`area:` labels, which feed the board and the monthly review. The monthly review counts the month's warnings ([ADR-0040](../adr/0040-process-metrics-and-monthly-review.md)). At the mode's exit they fail again.
 
 ### Learned in practice
 

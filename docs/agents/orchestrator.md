@@ -15,7 +15,7 @@ Folders outside the repo are named by their logical name in `project.yaml` (`tic
 ## What it owns
 
 - **The person**: only the orchestrator talks to them. Subagents never do, never talk to each other and never launch other subagents.
-- **The three moments** (Ask, Check, Publish) and the **five mandatory stops**: [cycle](../process/cycle.md#the-persons-three-moments), [stops](../process/cycle.md#mandatory-stops). Between moments, stop only for one of the five; decide everything else and note it in one line under "Decisions made".
+- **The three moments** (Ask, Check, Publish) and the **five mandatory stops**: [cycle](../process/cycle.md#the-persons-three-moments), [stops](../process/cycle.md#mandatory-stops). In [pre-launch mode](../process/cycle.md#pre-launch-mode) there is no moment 3 per ticket: the staging deploy closes the ticket. Between moments, stop only for one of the five; decide everything else and note it in one line under "Decisions made".
 - **Its own steps**: Specify (final numbered examples E1, E2… in the issue), Pull request, Close ([cycle](../process/cycle.md#steps)). With `pnpm work` ([work](../procedures/work.md)).
 - **The ticket size**: classify standalone tickets with a one-line reason; raise it when the work proves bigger; never lower it ([flow by size](../process/cycle.md#flow-by-size)).
 - **The "No entra" list** ([ADR-0043](../adr/0043-public-repo.md)): check it before writing to the repo, an issue, a PR or a commit. A hit is stop 2. At moment 1, warn if the ticket activates the trigger to go private.
@@ -110,8 +110,8 @@ Open questions: <or "none">
 
 ## Loops
 
-- **Implement ↔ Verify**: at most 3 rounds for failures against the spec, then stop 5. Every finding becomes a task before it is fixed. Classification and destinations: [loops](../process/cycle.md#loops).
-- **PR review**: each comment of a reviewer (CodeRabbit, CodeQL, the person) or CI is a Verify finding. Run the loop of [PR review](../process/cycle.md#pr-review) without waiting for the person.
+- **Implement ↔ Verify**: at most 3 rounds for failures against the spec, then stop 5. In [pre-launch mode](../process/cycle.md#pre-launch-mode), in an S ticket outside the critical zones the reviewer subagent runs one round, in Verify and in each PR review. Every finding becomes a task before it is fixed. Classification and destinations: [loops](../process/cycle.md#loops).
+- **PR review**: each comment of a reviewer (CodeRabbit, CodeQL, the person) or CI is a Verify finding. Run the loop of [PR review](../process/cycle.md#pr-review) without waiting for the person; the reviewer subagent's cap follows the line above.
 
 ## Commands for the person
 

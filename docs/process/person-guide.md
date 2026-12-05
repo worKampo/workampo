@@ -18,6 +18,8 @@ Qué abre y qué hace la persona en cada etapa. Los tres momentos: [cycle](cycle
 | Release | Momento 3: "Review deployments" en el run del workflow de deploy y aprueba `prod` |
 | Done | Se cierra solo tras una ventana de observación limpia de 24 horas. Si no sale limpia, sigue abierto: la persona lo cierra con `pnpm work close <n>` solo si es una falsa alarma; un fallo real sigue [ADR-0039](../adr/0039-operations-and-incidents.md) ([deploy](../runbooks/deploy.md#release-observation-window)) |
 
+En [modo prelanzamiento](cycle.md#pre-launch-mode) (hasta el lanzamiento, [ADR-0083](../adr/0083-pre-launch-mode.md)) cambian tres filas: en Staging, probar es opcional y cuando la persona quiera; Release no es por ticket: la persona lanza producción por lotes (Actions › Deploy › «Run workflow» sobre `master`, y aprueba `prod`; [runbook de deploy](../runbooks/deploy.md)), al menos al cerrar cada PRD y siempre antes del lanzamiento; y Done llega con el deploy a staging en verde, que cierra el ticket. Un fallo en la ventana de observación de un lote es un ticket de bug nuevo.
+
 Las PR las abre la persona (ticket 130) y GitHub no deja aprobar la propia: se mergean con «Bypass requirements», que solo salta la aprobación; sin el CI en verde no se puede mergear (ticket 230).
 
 ## Not kept open
@@ -34,4 +36,4 @@ Las PR las abre la persona (ticket 130) y GitHub no deja aprobar la propia: se m
 
 - Diario: tablero "Me toca" y notificaciones.
 - Lunes: PRs de Renovate.
-- Mensual: Security y Scorecard (junto a la revisión de 15 minutos de [ADR-0040](../adr/0040-process-metrics-and-monthly-review.md)).
+- Mensual: Security y Scorecard (junto a la revisión de 15 minutos de [ADR-0040](../adr/0040-process-metrics-and-monthly-review.md)); en modo prelanzamiento, la revisión cuenta también los avisos de `check:pr` del mes.
