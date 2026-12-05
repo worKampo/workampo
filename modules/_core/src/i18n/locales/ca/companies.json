@@ -73,7 +73,7 @@
       "terms": "Condicions",
       "version": "Versió del {{date}} · {{version}}",
       "copy": "Copia la versió",
-      "copied": "Copiada",
+      "copied": "Versió copiada",
       "copy_failed": "No s’ha pogut copiar. Selecciona la versió i copia-la."
     }
   }

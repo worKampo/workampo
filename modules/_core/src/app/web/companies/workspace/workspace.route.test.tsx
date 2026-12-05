@@ -788,7 +788,9 @@ describe('«Sobre worKampo»', () => {
     await user.click(within(menu).getByRole('menuitem', { name: /Versión del/ }))
 
     expect(writeText).toHaveBeenCalledWith(VERSION)
-    await waitFor(() => expect(within(menu).getByRole('status').textContent).toBe('Copiada'))
+    // The result is a toast of the app, outside the closed menu.
+    expect((await screen.findByText('Versión copiada')).closest('[role="status"]')).toBeTruthy()
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
   })
 
   it('says so when the browser refuses to copy', async () => {
@@ -798,7 +800,10 @@ describe('«Sobre worKampo»', () => {
 
     await user.click(within(menu).getByRole('menuitem', { name: /Versión del/ }))
 
-    expect((await within(menu).findByRole('alert')).textContent).toContain('No se ha podido copiar')
+    // jsdom keeps the popover closed (hidden): no popover API.
+    expect((await screen.findByRole('alert', { hidden: true })).textContent).toContain(
+      'No se ha podido copiar',
+    )
   })
 
   it('@id:companies-266-3 «Novedades» opens the public changelog in another tab', async () => {

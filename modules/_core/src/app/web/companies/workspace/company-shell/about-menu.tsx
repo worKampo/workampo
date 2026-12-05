@@ -1,10 +1,8 @@
 import { getRouteApi } from '@tanstack/react-router'
-import { Text } from '@workampo/ui/content'
 import { AboutButton } from '@workampo/ui/layout'
 import {
   Menu,
   MenuContent,
-  MenuHeader,
   MenuIcon,
   MenuItem,
   MenuLabel,
@@ -13,11 +11,10 @@ import {
   MenuTag,
   MenuTrigger,
 } from '@workampo/ui/overlays'
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useToast } from '../../../_shared/toast/toast'
 
 const workspaceRoute = getRouteApi('/c/$slug')
-const COPIED_MS = 2000
 
 // Public pages carry the language in the path, English at the root (ADR-0047, ADR-0026).
 // shortcut: the path is written here, not read from the public site's config, which does not exist yet; replace it when apps/marketing ships.
@@ -25,26 +22,21 @@ const changelogPath = (language: string) =>
   language === 'en' ? '/docs/changelog' : `/${language}/docs/changelog`
 
 // «Sobre worKampo»: what is of the platform, not of the account or the company. Items whose page does not exist
-// yet are disabled with a tag; the version, always last, copies on select.
+// yet are disabled with a tag; the version, always last, copies on select and says so in a toast.
 export function AboutMenu() {
   const { t, i18n } = useTranslation('companies')
   const { versionWatch } = workspaceRoute.useRouteContext()
   const { ownVersion, ownBuildDate } = versionWatch
-  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const toast = useToast()
 
-  useEffect(() => {
-    if (state !== 'copied') return
-    const timer = setTimeout(() => setState('idle'), COPIED_MS)
-    return () => clearTimeout(timer)
-  }, [state])
-
+  // The menu closes on select; the result is a toast of the app, outside it.
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(ownVersion)
-      setState('copied')
+      toast({ tone: 'success', text: t('shell.about.copied') })
     } catch {
       // No clipboard (insecure context, old browser) lands here too, as a TypeError.
-      setState('failed')
+      toast({ tone: 'error', text: t('shell.about.copy_failed') })
     }
   }
 
@@ -75,9 +67,7 @@ export function AboutMenu() {
             <MenuItem
               quiet
               aria-description={t('shell.about.copy')}
-              onSelect={(event) => {
-                // The menu stays open, to show that it was copied.
-                event.preventDefault()
+              onSelect={() => {
                 void copy()
               }}
             >
@@ -88,17 +78,9 @@ export function AboutMenu() {
                 }).format(new Date(ownBuildDate)),
                 version: ownVersion,
               })}
-              <MenuIcon name={state === 'copied' ? 'check' : 'copy'} />
-              <span role="status">{state === 'copied' ? t('shell.about.copied') : ''}</span>
+              <MenuIcon name="copy" />
             </MenuItem>
           </>
-        )}
-        {state === 'failed' && (
-          <MenuHeader>
-            <Text role="alert" size="xs" tone="negative">
-              {t('shell.about.copy_failed')}
-            </Text>
-          </MenuHeader>
         )}
       </MenuContent>
     </Menu>

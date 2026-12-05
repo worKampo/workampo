@@ -40,5 +40,8 @@
       "body": "Hi ha una versió nova de {{appName}} i aquesta ja no es pot fer servir.",
       "reload": "Recarrega"
     }
+  },
+  "toast": {
+    "close": "Tanca l’avís"
   }
 }

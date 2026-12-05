@@ -73,7 +73,7 @@
       "terms": "Términos",
       "version": "Versión del {{date}} · {{version}}",
       "copy": "Copiar la versión",
-      "copied": "Copiada",
+      "copied": "Versión copiada",
       "copy_failed": "No se ha podido copiar. Selecciona la versión y cópiala."
     }
   }

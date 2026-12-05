@@ -40,5 +40,8 @@
       "body": "There's a new version of {{appName}} and this one can no longer be used.",
       "reload": "Reload"
     }
+  },
+  "toast": {
+    "close": "Close notice"
   }
 }

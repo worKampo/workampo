@@ -332,7 +332,7 @@ Rule: «Sobre worKampo» dice qué versión de la web tiene cargada el navegador
     Given tengo abierto «Sobre worKampo»
     When elijo la versión
     Then el portapapeles tiene "3fa9c1e07b2d"
-    And veo que se ha copiado
+    And veo un aviso de la app, fuera del menú, que dice que se ha copiado
 
   @id:companies-266-3
   Example: Novedades abre el changelog

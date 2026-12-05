@@ -62,6 +62,9 @@
   --neg: #a82217;
   --neg-bg: rgba(168, 34, 23, 0.06);
   --neg-border: rgba(168, 34, 23, 0.24);
+  /* on an inverted surface (the toast): the other theme's tones */
+  --pos-inverted: #5cd39a;
+  --neg-inverted: #f5938c;
   --on-neg: #ffffff;
   --info: #2c48a8;
   --info-bg: rgba(53, 87, 199, 0.07);
@@ -202,6 +205,8 @@
   --neg: #f5938c;
   --neg-bg: rgba(245, 147, 140, 0.09);
   --neg-border: rgba(245, 147, 140, 0.26);
+  --pos-inverted: #0b6b3f;
+  --neg-inverted: #a82217;
   --on-neg: #1a0503;
   --info: #a9befa;
   --info-bg: rgba(126, 156, 245, 0.1);
@@ -295,6 +300,8 @@
   --color-neg: var(--neg);
   --color-neg-bg: var(--neg-bg);
   --color-neg-border: var(--neg-border);
+  --color-pos-inverted: var(--pos-inverted);
+  --color-neg-inverted: var(--neg-inverted);
   --color-on-neg: var(--on-neg);
   --color-info: var(--info);
   --color-info-bg: var(--info-bg);
