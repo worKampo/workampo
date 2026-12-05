@@ -114,7 +114,7 @@ jobs:
     steps:
       # Staging and its smoke stay the gate: only a SHA whose push run succeeded reaches production.
       - run: |
-          state=$(gh run list --repo "$GH_REPO" --workflow deploy.yml --commit "$GITHUB_SHA" --event push --limit 1 --json status,conclusion --jq '.[] | "\(.status) \(.conclusion)"')
+          state=$(gh run list --repo "$GH_REPO" --workflow deploy.yml --commit "$GITHUB_SHA" --event push --branch master --limit 1 --json status,conclusion --jq '.[] | "\(.status) \(.conclusion)"')
           [ "$state" = 'completed success' ] || { echo "::error::The staging run of $GITHUB_SHA is not green (${state:-no run}): production deploys only a SHA whose push run of deploy.yml succeeded"; exit 1; }
         env:
           GH_TOKEN: ${{ github.token }}
