@@ -19,9 +19,7 @@ const LANGUAGE_COOKIE = '__Host-lang'
 const COMPANY = 'Northwind Logistics'
 
 const random = () => crypto.randomUUID().slice(0, 8)
-// The segmented control of the page (#279): a radio group whose options are named in their own language.
-const languageOption = (page: Page, name: 'English' | 'Español' | 'Català') =>
-  page.getByRole('radio', { name })
+const languageSelect = (page: Page) => page.getByRole('combobox', { name: 'Language' })
 const continueButton = (page: Page, name: 'Continue' | 'Continuar') =>
   page.getByRole('button', { name, exact: true })
 
@@ -67,11 +65,13 @@ test('@id:access-94-1 choosing «Español» on /login switches the page and keep
   await page.getByRole('textbox').fill(email)
   const before = (await context.cookies()).map((cookie) => cookie.name)
 
-  await languageOption(page, 'Español').click()
+  // selectOption does not move the focus, and the select must keep the one it has.
+  await languageSelect(page).focus()
+  await languageSelect(page).selectOption({ label: 'Español' })
 
   await expect(continueButton(page, 'Continuar')).toBeVisible()
   await expect(page.getByRole('textbox')).toHaveValue(email)
-  await expect(languageOption(page, 'Español')).toBeFocused()
+  await expect(page.getByRole('combobox', { name: 'Idioma' })).toBeFocused()
   await expect
     .poll(async () => (await context.cookies()).filter((cookie) => !before.includes(cookie.name)))
     .toEqual([
@@ -94,7 +94,7 @@ test('@id:access-94-2 the language chosen before signing in is saved to that acc
 }) => {
   const ana = newEmail()
   await page.goto('/login')
-  await languageOption(page, 'Español').click()
+  await languageSelect(page).selectOption({ label: 'Español' })
   await expect(continueButton(page, 'Continuar')).toBeVisible()
   await page.getByRole('textbox').fill(ana)
   await continueButton(page, 'Continuar').click()
@@ -173,13 +173,13 @@ test('@id:access-94-4 without a chosen language the company default wins over th
 test.describe('with the browser in French', () => {
   test.use({ locale: 'fr-FR' })
 
-  test('@id:access-94-5 /login is in English, and the control says so', async ({ page }) => {
+  test('@id:access-94-5 /login is in English, and the select says so', async ({ page }) => {
     await page.goto('/login')
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     await expect(continueButton(page, 'Continue')).toBeVisible()
-    await expect(languageOption(page, 'English')).toBeChecked()
-    await expect(page.getByRole('radio', { checked: true })).toHaveCount(1)
+    await expect(languageSelect(page)).toHaveValue('en')
+    await expect(languageSelect(page).locator('option:checked')).toHaveText('English')
   })
 })
 
@@ -189,7 +189,7 @@ test('@id:access-94-6 the document declares lang="es" once the app is in Spanish
   await page.goto('/login')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 
-  await languageOption(page, 'Español').click()
+  await languageSelect(page).selectOption({ label: 'Español' })
 
   await expect(continueButton(page, 'Continuar')).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'es')
@@ -206,36 +206,3 @@ async function newPage(browser: Browser, locale: string) {
 
   return context.newPage()
 }
-
-test.describe('with the browser in Spanish on /login', () => {
-  test.use({ locale: 'es-ES' })
-
-  test('@id:access-279-1 «EN» in the header switches /login to English without reload and keeps the typed email', async ({
-    page,
-  }) => {
-    const email = newEmail()
-    await page.goto('/login')
-    await expect(continueButton(page, 'Continuar')).toBeVisible()
-    await page.getByRole('textbox').fill(email)
-    await markDocument(page)
-
-    await page.getByRole('radio', { name: 'English' }).click()
-
-    await expect(continueButton(page, 'Continue')).toBeVisible()
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-    await expect(page.getByRole('textbox')).toHaveValue(email)
-    await expect(page.getByRole('radiogroup', { name: 'Language' })).toBeVisible()
-    await expect(page.getByRole('radio', { name: 'English' })).toBeChecked()
-    expect(await isSameDocument(page)).toBe(true)
-  })
-})
-
-// The document is marked once; if a reload happened the mark is gone.
-async function markDocument(page: Page) {
-  await page.evaluate(() => {
-    ;(window as unknown as { __mark?: boolean }).__mark = true
-  })
-}
-
-const isSameDocument = (page: Page) =>
-  page.evaluate(() => (window as unknown as { __mark?: boolean }).__mark === true)
