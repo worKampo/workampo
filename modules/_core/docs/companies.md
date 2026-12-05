@@ -348,7 +348,7 @@ Rule: «Sobre worKampo» dice qué versión de la web tiene cargada el navegador
     Then veo un aviso de error de la app que dice "No se ha podido copiar. Selecciona la versión y cópiala."
     And el menú sigue abierto con la versión "3fa9c1e07b2d" como texto que puedo seleccionar
 
-@wip(#279)
+@issue(#279)
 Rule: En mi menú de usuario cambio el idioma y el tema en una línea cada uno, y los avisos de esos cambios salen fuera del menú
 
   @id:companies-279-1
