@@ -121,12 +121,42 @@ export function MenuContent({
   )
 }
 
-export function MenuHeader({ className, ...props }: ComponentProps<typeof DropdownMenu.Label>) {
+// Not an item: who the menu is for. With `avatar` and `secondary` it lays out the avatar, the name (the
+// children) and a quieter line such as the email, each on one truncated line that follows its own direction.
+export function MenuHeader({
+  className,
+  avatar,
+  secondary,
+  children,
+  ...props
+}: ComponentProps<typeof DropdownMenu.Label> & { avatar?: ReactNode; secondary?: ReactNode }) {
   return (
     <DropdownMenu.Label
-      className={cx('px-2.5 py-2 text-body font-medium text-text', className)}
+      className={cx(
+        'px-2.5 py-2 text-body font-medium text-text',
+        !!avatar && 'flex items-center gap-2.5',
+        className,
+      )}
       {...props}
-    />
+    >
+      {avatar ? (
+        <>
+          {avatar}
+          <div className="min-w-0">
+            <div dir="auto" className="truncate">
+              {children}
+            </div>
+            {secondary && (
+              <div dir="auto" className="truncate text-xs font-normal text-text-2">
+                {secondary}
+              </div>
+            )}
+          </div>
+        </>
+      ) : (
+        children
+      )}
+    </DropdownMenu.Label>
   )
 }
 
@@ -209,6 +239,19 @@ export function MenuTag({ className, ...props }: ComponentProps<'span'>) {
 }
 
 const ICON_PATHS = {
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" />
+    </>
+  ),
+  moon: <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" />,
+  monitor: (
+    <>
+      <rect x="3" y="4" width="18" height="12" rx="2" />
+      <path d="M8 20h8M12 16v4" />
+    </>
+  ),
   copy: (
     <>
       <rect x="9" y="9" width="11" height="11" rx="2" />

@@ -326,7 +326,7 @@ describe('the company shell', () => {
     expect(screen.getByRole('menu')).toBeTruthy()
   })
 
-  it.fails('@id:companies-92-5 a sign-out that fails says so in the toast, not in the menu, and can be tried again', async () => {
+  it('@id:companies-92-5 a sign-out that fails says so in the toast, not in the menu, and can be tried again', async () => {
     let calls = 0
     const { router } = await openHome(
       shellApi({
@@ -539,7 +539,7 @@ describe('the language group of the user menu', () => {
     await initI18n(['es-ES'])
   })
 
-  it.fails('@id:access-94-3 is a line of three options named in their own language, showing their code', async () => {
+  it('@id:access-94-3 is a line of three options named in their own language, showing their code', async () => {
     await openHome(languageApi())
 
     const { menu } = await openAccountMenu(/Ana/)
@@ -641,7 +641,7 @@ describe('the language group of the user menu', () => {
   })
 
   // Catalan, since es and en are each other's chain and already loaded.
-  it.fails('@id:access-94-3 texts that fail to load save nothing, change nothing and say so in the toast', async () => {
+  it('@id:access-94-3 texts that fail to load save nothing, change nothing and say so in the toast', async () => {
     texts.gate = (language) =>
       language === 'ca' ? Promise.reject(new Error('offline')) : undefined
     const sent: unknown[] = []
@@ -655,7 +655,7 @@ describe('the language group of the user menu', () => {
     expectSpanishUnchanged(menu)
   })
 
-  it.fails('@id:access-94-3 a save that fails changes nothing and says so in the toast', async () => {
+  it('@id:access-94-3 a save that fails changes nothing and says so in the toast', async () => {
     await openHome(languageApi({ patch: () => new Response('down', { status: 503 }) }))
     const { menu } = await openAccountMenu(/Ana/)
 
@@ -703,7 +703,7 @@ describe('the user menu of #279', () => {
     }
   }
 
-  it.fails('@id:companies-92-5 shows the header, «Mi cuenta» disabled, language, theme and «Cerrar sesión», in that order', async () => {
+  it('@id:companies-92-5 shows the header, «Mi cuenta» disabled, language, theme and «Cerrar sesión», in that order', async () => {
     stubSystem()
     await openHome(shellApi({ name: 'Ana Pérez' }))
 
@@ -737,7 +737,7 @@ describe('the user menu of #279', () => {
     ])
   })
 
-  it.fails('@id:companies-279-1 «CA» switches to Catalan with the menu open and the focus on it', async () => {
+  it('@id:companies-279-1 «CA» switches to Catalan with the menu open and the focus on it', async () => {
     stubSystem()
     const sent: unknown[] = []
     await openHome(languageApi({ sent }))
@@ -751,10 +751,12 @@ describe('the user menu of #279', () => {
     expect(catalan.textContent).toBe('CA')
     expect(catalan.getAttribute('aria-checked')).toBe('true')
     expect(document.activeElement).toBe(catalan)
-    expect(screen.queryByRole('status', { hidden: true })).toBeNull()
+    // The shell's empty new-version live region is also a status: only a notice with text counts.
+    const notices = screen.queryAllByRole('status', { hidden: true })
+    expect(notices.filter((notice) => notice.textContent?.trim())).toEqual([])
   })
 
-  it.fails('@id:companies-279-2 «Reintentar» in the toast asks for the same language again', async () => {
+  it('@id:companies-279-2 «Reintentar» in the toast asks for the same language again', async () => {
     stubSystem()
     const sent: unknown[] = []
     let calls = 0
@@ -779,7 +781,7 @@ describe('the user menu of #279', () => {
     expect(sent).toEqual([{ language: 'en' }, { language: 'en' }])
   })
 
-  it.fails('@id:companies-279-3 «Oscuro» applies at once and is kept in the browser, with the menu open', async () => {
+  it('@id:companies-279-3 «Oscuro» applies at once and is kept in the browser, with the menu open', async () => {
     stubSystem()
     await openHome(languageApi())
     const { menu } = await openAccountMenu(/Ana/)
@@ -794,7 +796,7 @@ describe('the user menu of #279', () => {
     expect(screen.getByText(HOME)).toBeTruthy()
   })
 
-  it.fails('@id:companies-279-4 «Como el sistema» is the default and follows the system', async () => {
+  it('@id:companies-279-4 «Como el sistema» is the default and follows the system', async () => {
     const setSystemDark = stubSystem()
     await openHome(languageApi())
     const { menu } = await openAccountMenu(/Ana/)
@@ -806,7 +808,7 @@ describe('the user menu of #279', () => {
     await waitFor(() => expect(document.documentElement.classList.contains('dark')).toBe(true))
   })
 
-  it.fails('a browser that refuses storage still changes the theme for this visit', async () => {
+  it('a browser that refuses storage still changes the theme for this visit', async () => {
     stubSystem()
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('The operation is insecure.', 'SecurityError')

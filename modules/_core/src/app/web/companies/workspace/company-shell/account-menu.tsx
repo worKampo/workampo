@@ -1,0 +1,157 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
+import { LANGUAGE_NAMES, LANGUAGES, type Language } from '@workampo/i18n'
+import { Avatar } from '@workampo/ui/content'
+import { UserButton } from '@workampo/ui/layout'
+import {
+  Menu,
+  MenuContent,
+  MenuHeader,
+  MenuIcon,
+  MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuTag,
+  MenuTrigger,
+} from '@workampo/ui/overlays'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useApiClient } from '#app/use-cases/_shared/api-client-context'
+import { errorKeyOf } from '#app/use-cases/_shared/error-key'
+import { meQueryOptions, useMe } from '#app/use-cases/access/me.hook'
+import type { useSignOut } from '#app/use-cases/access/session/sign-out/sign-out.hook'
+import { useUpdateMe } from '#app/use-cases/access/session/update-me/update-me.hook'
+import { loadLanguage } from '../../../_shared/i18n/i18n'
+import { type Theme, useTheme } from '../../../_shared/theme/theme.hook'
+import { useToast } from '../../../_shared/toast/toast'
+
+const THEMES = ['light', 'dark', 'system'] as const
+const THEME_ICONS = { light: 'sun', dark: 'moon', system: 'monitor' } as const
+
+// AppShell renders it in the sidebar or the side menu; the shell owns the sign-out so its state survives the switch.
+export function AccountMenu({ signOut }: { signOut: ReturnType<typeof useSignOut> }) {
+  const { t, i18n } = useTranslation(['companies', 'access', 'api', 'common'])
+  const navigate = useNavigate()
+  const toast = useToast()
+  const { data: me } = useMe()
+  const language = useLanguageChoice()
+
+  if (!me) return null
+
+  const name = me.name ?? me.email
+
+  return (
+    <Menu>
+      <MenuTrigger asChild>
+        <UserButton
+          avatar={<Avatar kind="person" name={name} />}
+          name={me.name ?? undefined}
+          email={me.email}
+          aria-busy={signOut.isPending || !!language.pending || undefined}
+        />
+      </MenuTrigger>
+      <MenuContent aria-label={t('companies:shell.account_menu')}>
+        <MenuHeader avatar={<Avatar kind="person" name={name} />} secondary={me.name && me.email}>
+          {name}
+        </MenuHeader>
+        <MenuSeparator />
+        <MenuItem disabled>
+          {t('companies:shell.account.my_account')}
+          <MenuTag>{t('companies:shell.about.soon')}</MenuTag>
+        </MenuItem>
+        <MenuSeparator />
+        <MenuRadioGroup row label={t('common:language.label')} value={i18n.language}>
+          {LANGUAGES.map((option) => (
+            <MenuRadioItem
+              key={option}
+              value={option}
+              lang={option}
+              aria-label={LANGUAGE_NAMES[option]}
+              tooltip={LANGUAGE_NAMES[option]}
+              busy={language.pending === option}
+              onSelect={() => language.choose(option)}
+            >
+              {option.toUpperCase()}
+            </MenuRadioItem>
+          ))}
+        </MenuRadioGroup>
+        <ThemeRow />
+        <MenuSeparator />
+        <MenuItem
+          busy={signOut.isPending}
+          onSelect={(event) => {
+            // The menu stays open while signing out, to show the busy state; a failure goes to the toast.
+            event.preventDefault()
+            signOut.mutate(undefined, {
+              onSuccess: () => navigate({ to: '/login' }),
+              onError: (error) => toast({ tone: 'error', text: t(errorKeyOf(error)) }),
+            })
+          }}
+        >
+          {t('common:sign_out')}
+        </MenuItem>
+      </MenuContent>
+    </Menu>
+  )
+}
+
+// Its own component so the theme hook runs only while the menu is open; the page script keeps the theme otherwise.
+function ThemeRow() {
+  const { t } = useTranslation('companies')
+  const { theme, setTheme } = useTheme()
+
+  return (
+    <MenuRadioGroup
+      row
+      icon={<MenuIcon name={THEME_ICONS[theme]} />}
+      label={t('shell.account.theme.label')}
+      value={theme}
+      onValueChange={(next) => setTheme(next as Theme)}
+    >
+      {THEMES.map((option) => (
+        <MenuRadioItem
+          key={option}
+          value={option}
+          aria-label={t(`shell.account.theme.${option}`)}
+          tooltip={t(`shell.account.theme.${option}`)}
+        >
+          <MenuIcon name={THEME_ICONS[option]} />
+        </MenuRadioItem>
+      ))}
+    </MenuRadioGroup>
+  )
+}
+
+// With a session the choice goes only to the account, never to the cookie. All or nothing: the
+// texts load and the account saves before the app switches; a failure goes back to the previous option.
+function useLanguageChoice() {
+  const { t, i18n } = useTranslation('companies')
+  const { data: me } = useMe()
+  const updateMe = useUpdateMe()
+  const queryClient = useQueryClient()
+  const toast = useToast()
+  const meKey = meQueryOptions(useApiClient()).queryKey
+  const [pending, setPending] = useState<Language>()
+
+  const choose = async (language: Language) => {
+    // Against the account, not the screen: a language shown by the company's default is saved too.
+    if (language === me?.language || pending) return
+    setPending(language)
+    try {
+      await loadLanguage(language)
+      await updateMe.mutateAsync({ language })
+      // A sign-out or another account while saving: the page is no longer that account's.
+      if (queryClient.getQueryData(meKey)?.id === me?.id) await i18n.changeLanguage(language)
+    } catch {
+      toast({
+        tone: 'error',
+        text: t('shell.account.language_failed'),
+        action: { label: t('shell.account.retry'), onAction: () => void choose(language) },
+      })
+    }
+    setPending(undefined)
+  }
+
+  return { pending, choose }
+}

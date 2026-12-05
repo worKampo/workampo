@@ -61,6 +61,17 @@
     "open_nav": "Obre el menú",
     "close_nav": "Tanca el menú",
     "nav_dialog": "Menú",
+    "account": {
+      "my_account": "El meu compte",
+      "retry": "Torna-ho a provar",
+      "language_failed": "No s’ha pogut canviar l’idioma",
+      "theme": {
+        "label": "Tema",
+        "light": "Clar",
+        "dark": "Fosc",
+        "system": "Com el sistema"
+      }
+    },
     "about": {
       "trigger": "Sobre {{appName}}",
       "menu": "Informació de {{appName}}",

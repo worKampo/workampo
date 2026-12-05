@@ -18,14 +18,15 @@ export function useTheme() {
   const [theme, setThemeState] = useState<Theme>(readTheme)
 
   useEffect(() => {
-    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    // jsdom has no matchMedia: without it the system counts as light.
+    const media = window.matchMedia?.('(prefers-color-scheme: dark)')
     const apply = () =>
       document.documentElement.classList.toggle(
         'dark',
-        theme === 'dark' || (theme === 'system' && media.matches),
+        theme === 'dark' || (theme === 'system' && !!media?.matches),
       )
     apply()
-    if (theme !== 'system') return
+    if (theme !== 'system' || !media) return
     media.addEventListener('change', apply)
     return () => media.removeEventListener('change', apply)
   }, [theme])

@@ -425,3 +425,19 @@ it('@id:companies-279-1 a busy option of a row group is aria-busy, shows a spinn
   expect(onLanguage).not.toHaveBeenCalled()
   expect(screen.getByRole('menu')).toBeTruthy()
 })
+
+it('a header with an avatar shows the name and the secondary line, each following its own direction', async () => {
+  render(
+    <Menu open>
+      <MenuTrigger>Ana</MenuTrigger>
+      <MenuContent>
+        <MenuHeader avatar={<i>A</i>} secondary="ana@example.com">
+          Ana Pérez
+        </MenuHeader>
+      </MenuContent>
+    </Menu>,
+  )
+
+  expect((await screen.findByText('Ana Pérez')).getAttribute('dir')).toBe('auto')
+  expect(screen.getByText('ana@example.com').getAttribute('dir')).toBe('auto')
+})

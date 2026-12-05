@@ -61,6 +61,17 @@
     "open_nav": "Open menu",
     "close_nav": "Close menu",
     "nav_dialog": "Menu",
+    "account": {
+      "my_account": "My account",
+      "retry": "Retry",
+      "language_failed": "Could not change the language",
+      "theme": {
+        "label": "Theme",
+        "light": "Light",
+        "dark": "Dark",
+        "system": "Like the system"
+      }
+    },
     "about": {
       "trigger": "About {{appName}}",
       "menu": "{{appName}} information",
