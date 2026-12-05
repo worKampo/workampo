@@ -79,7 +79,7 @@ async function selectWorkers(io, { env, sha }) {
   return { workers: workersChanged(io, { from: deployed, to: sha }), from: deployed }
 }
 
-export function workersChanged(io, { from, to }) {
+function workersChanged(io, { from, to }) {
   const listing = JSON.parse(
     io.run('turbo', ['ls', '--filter', `...[${from}...${to}]`, '--output', 'json']),
   )
@@ -110,7 +110,7 @@ function staleReason(sha, io) {
 
 // The tip is what this fetch brought, read from a ref of its own: a separate ls-remote could see a
 // newer tip than the fetch, and another fetch in the job can overwrite FETCH_HEAD.
-export function fetchMasterTip(run) {
+function fetchMasterTip(run) {
   run('git', ['fetch', '--no-tags', 'origin', `+refs/heads/master:${TIP_REF}`])
   return run('git', ['rev-parse', '--verify', `${TIP_REF}^{commit}`]).trim()
 }
@@ -201,13 +201,14 @@ export async function deploy({ env, all, allowStale = false }, io) {
     io.log(`${stale}. Nothing deployed.`)
     return { workers: [], from: '' }
   }
+  // `current`: the staleness check ran and passed, so this run's tickets can close after its smoke.
+  const current = !allowStale
   const { workers, from } = all
     ? { workers: WORKERS, from: '' }
     : await selectWorkers(io, { env, sha })
   if (!workers.length) {
     io.log(`No Worker is affected since the deployed SHA: nothing to deploy to ${env}.`)
-    // `current`: the staleness check ran and passed, so nothing newer is left to deploy either.
-    return { workers, from, current: !allowStale }
+    return { workers, from, current }
   }
   // Computed once, so the web build and every Worker carry the same version (R8: invalid throws).
   const spa = buildVersion({ env: io.env, run: io.run })
@@ -216,13 +217,13 @@ export async function deploy({ env, all, allowStale = false }, io) {
     io.log(`Deploying ${worker.package} to ${env} (${message}, SPA ${spa.version}).`)
     deployWorker({ worker, env, sha, message, spa }, io)
   }
-  return { workers, from }
+  return { workers, from, current }
 }
 
 // The workflow skips the smoke and the comment when nothing was deployed;
-// observe=none marks a current run with no release to observe.
+// current=true lets it close the run's tickets once staging and its smoke are green (ADR-0083).
 export function githubOutput({ workers, from, current }) {
-  return `deployed=${workers.length > 0}\nfrom=${from}\n${current ? 'observe=none\n' : ''}`
+  return `deployed=${workers.length > 0}\nfrom=${from}\n${current ? 'current=true\n' : ''}`
 }
 
 const require = createRequire(import.meta.url)

@@ -139,7 +139,11 @@ test('unreachable /health and --all deploy everything without asking turbo', asy
     [{ affected: [] }, true],
   ]) {
     const { io, calls } = fakeIo(options)
-    assert.deepEqual(await deploy({ env: 'stg', all }, io), { workers: WORKERS, from: '' })
+    assert.deepEqual(await deploy({ env: 'stg', all }, io), {
+      workers: WORKERS,
+      from: '',
+      current: true,
+    })
     assert.equal(calls.filter((c) => c.command === 'turbo' && c.args[0] === 'ls').length, 0)
   }
 })
@@ -148,7 +152,11 @@ test('a /health sha that is not a full lowercase SHA counts as no deployed SHA',
   const bad = ['master~3', DEPLOYED.toUpperCase(), 'ffffff', 123, `${DEPLOYED}\n`, {}, '']
   for (const deployed of bad) {
     const { io, calls } = fakeIo({ deployed })
-    assert.deepEqual(await deploy({ env: 'stg', all: false }, io), { workers: WORKERS, from: '' })
+    assert.deepEqual(await deploy({ env: 'stg', all: false }, io), {
+      workers: WORKERS,
+      from: '',
+      current: true,
+    })
     assert.equal(calls.filter((c) => c.command === 'turbo' && c.args[0] === 'ls').length, 0)
     assert.equal(calls.filter((c) => c.args.includes('cat-file')).length, 0)
   }
@@ -185,6 +193,7 @@ test('a real deploy migrates, builds, strips maps and deploys, always with --env
   assert.deepEqual(await deploy({ env: 'prod', all: false }, io), {
     workers: WORKERS,
     from: DEPLOYED,
+    current: true,
   })
 
   const wrangler = calls.filter((c) => c.command === 'wrangler').map((c) => c.args)
@@ -234,7 +243,11 @@ const deploysOf = (calls) => calls.filter((c) => c.command === 'wrangler' && c.a
 
 test('HEAD at the tip of master deploys without asking turbo about later commits', async () => {
   const { io, calls } = fakeIo()
-  assert.deepEqual(await deploy({ env: 'prod', all: true }, io), { workers: WORKERS, from: '' })
+  assert.deepEqual(await deploy({ env: 'prod', all: true }, io), {
+    workers: WORKERS,
+    from: '',
+    current: true,
+  })
   assert.ok(calls.some((c) => c.args[0] === 'fetch'))
   assert.ok(!calls.some((c) => ['ls-remote', 'merge-base'].includes(c.args[0])))
   // With --all nothing asks turbo which Workers changed; a later-commit query would show up here.
@@ -247,6 +260,7 @@ test('later commits on master that affect no Worker do not make the run stale', 
   assert.deepEqual(await deploy({ env: 'prod', all: false }, io), {
     workers: WORKERS,
     from: DEPLOYED,
+    current: true,
   })
   // The tip is read from the ref this fetch wrote, never from a separate ls-remote.
   assert.deepEqual(calls.find((c) => c.args[0] === 'fetch').args, [
@@ -308,6 +322,7 @@ test('--allow-stale deploys even when a later commit affects a Worker', async ()
   assert.deepEqual(await deploy({ env: 'prod', all: true, allowStale: true }, io), {
     workers: WORKERS,
     from: '',
+    current: false,
   })
   assert.ok(!calls.some((c) => ['ls-remote', 'fetch'].includes(c.args[0])))
   assert.equal(calls.filter((c) => c.command === 'wrangler').length, 3)
@@ -317,9 +332,7 @@ const githubOutputOf = async (options, io) => githubOutput(await deploy(options,
 
 // ADR-0083: a current run (the staleness check ran and passed) closes its tickets on staging,
 // whether it deployed a Worker or not.
-test('--allow-stale skips the staleness check, so it never outputs current=true', {
-  todo: 'ticket 281',
-}, async () => {
+test('--allow-stale skips the staleness check, so it never outputs current=true', async () => {
   for (const [options, deployed] of [
     [{ affected: [] }, false],
     [{}, true],
@@ -332,9 +345,7 @@ test('--allow-stale skips the staleness check, so it never outputs current=true'
   }
 })
 
-test('E1: a current run with no Worker affected outputs current=true', {
-  todo: 'ticket 281',
-}, async () => {
+test('E1: a current run with no Worker affected outputs current=true', async () => {
   const { io } = fakeIo({ affected: [] })
   assert.equal(
     await githubOutputOf({ env: 'stg', all: false }, io),
@@ -342,9 +353,7 @@ test('E1: a current run with no Worker affected outputs current=true', {
   )
 })
 
-test('E1: later master commits that affect no Worker keep the run current', {
-  todo: 'ticket 281',
-}, async () => {
+test('E1: later master commits that affect no Worker keep the run current', async () => {
   const { io } = fakeIo({ affected: [], tip: TIP, affectedAfter: [] })
   assert.equal(
     await githubOutputOf({ env: 'stg', all: false }, io),
@@ -352,9 +361,7 @@ test('E1: later master commits that affect no Worker keep the run current', {
   )
 })
 
-test('E2: a current run that deploys a Worker also outputs current=true', {
-  todo: 'ticket 281',
-}, async () => {
+test('E2: a current run that deploys a Worker also outputs current=true', async () => {
   for (const [options, all, from] of [
     [{}, false, DEPLOYED],
     [{ deployed: null }, false, ''],
@@ -370,7 +377,7 @@ test('E2: a current run that deploys a Worker also outputs current=true', {
   }
 })
 
-test('no run outputs the old observe=none', { todo: 'ticket 281' }, async () => {
+test('no run outputs the old observe=none', async () => {
   const { io } = fakeIo({ affected: [] })
   assert.doesNotMatch(await githubOutputOf({ env: 'stg', all: false }, io), /observe=/)
   assert.equal(

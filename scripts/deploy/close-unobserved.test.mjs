@@ -10,7 +10,7 @@ const OLD = 'dddddddddddddddddddddddddddddddddddddddd'
 const TIP = 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
 const LATER = 'cccccccccccccccccccccccccccccccccccccccc'
 const TEXT = 'Sin Workers afectados: nada que observar'
-const MARKER = `<!-- no-workers:${SHA} -->`
+const MARKER = `<!-- adr-0083-staging:${SHA} -->`
 const OPEN = { state: 'open' }
 const CLOSED = { state: 'closed' }
 const BOT = { login: 'github-actions[bot]', type: 'Bot' }
@@ -84,9 +84,7 @@ const closed = (calls) => calls.filter((c) => c.command === 'close').map((c) => 
 const sorted = (numbers) => [...numbers].sort((a, b) => a - b)
 
 // ADR-0083: a green staging deploy and smoke close every open ticket of the merge, Worker or not.
-test('E1: a merge comments, naming ADR-0083, and closes its ticket as completed', {
-  todo: 'ticket 281',
-}, async () => {
+test('E1: a merge comments, naming ADR-0083, and closes its ticket as completed', async () => {
   const { io, calls } = fakeIo()
   assert.deepEqual(await closeUnobserved({ sha: SHA, from: FROM }, io), [])
 
@@ -122,9 +120,7 @@ test('E1: with no previous SHA only the merge commit is read', async () => {
   assert.deepEqual(closed(calls), [50])
 })
 
-test('E2: a ticket whose commits affected a Worker closes too, without reading Worker history', {
-  todo: 'ticket 281',
-}, async () => {
+test('E2: a ticket whose commits affected a Worker closes too, without reading Worker history', async () => {
   const { io, calls } = fakeIo({
     log: 'feat: x\n\nRefs: #51\n\ndocs: y\n\nRefs: #50\n',
     issues: { 50: OPEN, 51: OPEN },
@@ -148,9 +144,7 @@ test('E5: an already-closed ticket gets no comment and no close', async () => {
   assert.deepEqual(closed(calls), [])
 })
 
-test('idempotent: its own comment already on an open ticket closes it without a second comment', {
-  todo: 'ticket 281',
-}, async () => {
+test('idempotent: its own comment already on an open ticket closes it without a second comment', async () => {
   // The first run's comment, whatever its marker, is what a retry finds.
   const first = fakeIo()
   await closeUnobserved({ sha: SHA, from: FROM }, first.io)
@@ -162,9 +156,7 @@ test('idempotent: its own comment already on an open ticket closes it without a 
   assert.deepEqual(closed(calls), [50])
 })
 
-test('the comment of another merge does not count: the ticket gets this merge comment', {
-  todo: 'ticket 281',
-}, async () => {
+test('the comment of another merge does not count: the ticket gets this merge comment', async () => {
   const first = fakeIo()
   await closeUnobserved({ sha: OLD, from: FROM }, first.io)
   const body = first.calls.find((c) => c.command === 'comment').body
@@ -286,9 +278,7 @@ test('parseArgs refuses anything that is not a full SHA, before it reaches git',
     assert.throws(() => parseArgs(argv), /Usage/, JSON.stringify(argv))
 })
 
-test('a closed ticket moves its board card to Done, Worker or not; a skipped or failed one does not', {
-  todo: 'ticket 281',
-}, async () => {
+test('a closed ticket moves its board card to Done, Worker or not; a skipped or failed one does not', async () => {
   const { io, calls } = fakeIo({
     log: 'docs: x\n\nRefs: #50\nRefs: #51\nRefs: #54\nRefs: #55\nRefs: #56\n',
     issues: { 50: OPEN, 51: OPEN, 54: CLOSED, 55: OPEN, 56: OPEN },
