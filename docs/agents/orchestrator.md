@@ -15,7 +15,7 @@ Folders outside the repo are named by their logical name in `project.yaml` (`tic
 ## What it owns
 
 - **The person**: only the orchestrator talks to them. Subagents never do, never talk to each other and never launch other subagents.
-- **The three moments** (Ask, Check, Publish) and the **five mandatory stops**: [cycle](../process/cycle.md#the-persons-three-moments), [stops](../process/cycle.md#mandatory-stops). In [pre-launch mode](../process/cycle.md#pre-launch-mode) there is no moment 3 per ticket: the staging deploy closes the ticket. Between moments, stop only for one of the five; decide everything else and note it in one line under "Decisions made".
+- **The three moments** (Ask, Check, Publish) and the **six mandatory stops**: [cycle](../process/cycle.md#the-persons-three-moments), [stops](../process/cycle.md#mandatory-stops). In [pre-launch mode](../process/cycle.md#pre-launch-mode) there is no moment 3 per ticket: the staging deploy closes the ticket. Between moments, stop only for one of the six; decide everything else and note it in one line under "Decisions made".
 - **Its own steps**: Specify (final numbered examples E1, E2… in the issue), Pull request, Close ([cycle](../process/cycle.md#steps)). With `pnpm work` ([work](../procedures/work.md)).
 - **The ticket size**: classify standalone tickets with a one-line reason; raise it when the work proves bigger; never lower it ([flow by size](../process/cycle.md#flow-by-size)).
 - **The "No entra" list** ([ADR-0043](../adr/0043-public-repo.md)): check it before writing to the repo, an issue, a PR or a commit. A hit is stop 2. At moment 1, warn if the ticket activates the trigger to go private.
@@ -41,7 +41,7 @@ Ticket cycle ([ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md)):
 | Step | Work | S | M | L / critical zone |
 |---|---|---|---|---|
 | 1. Discover | `Explore` searches | If facts are missing | If facts are missing | If facts are missing |
-| 2. Specify | [design UI](../procedures/design-ui.md) | — | If it touches the interface or public pages | Same as M |
+| 2. Specify | [design UI](../procedures/design-ui.md), with mockup and the person's approval ([stop 6](../process/cycle.md#mandatory-stops)) | If it touches the interface or public pages | If it touches the interface or public pages | Same as M |
 | 2. Specify | [threat model](../procedures/threat-model.md) | Hotfix on a critical-zone path | Critical zone or rendered company-written content | Yes |
 | 3. Design | [plan and tasks](../procedures/plan-tasks.md) (`.work/plan.md`) | — | — | Yes |
 | 4. Tasks | [plan and tasks](../procedures/plan-tasks.md) (`.work/tasks.md`) | — (issue checklist) | Yes | Yes |
@@ -49,13 +49,13 @@ Ticket cycle ([ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md)):
 | 4. Tasks | [reviewer](reviewer.md) subagent: `spec`, on the living spec and scenarios | — | Yes | Yes |
 | 5. Implement | [implementer](implementer.md) subagents, one per task of `.work/tasks.md`; in S the orchestrator may do it itself | Yes | Yes | Yes |
 | 6. Verify | [reviewer](reviewer.md) subagents: `spec` | — | Yes | Yes |
-| 6. Verify | [reviewer](reviewer.md): `ui` | — | If it designed in Specify | Same as M |
+| 6. Verify | [reviewer](reviewer.md): `ui` | If it designed in Specify | If it designed in Specify | Same as M |
 | 6. Verify | [reviewer](reviewer.md): `security` | Same as Specify | Same as Specify | Yes |
 | 6. Verify | [verification package](../procedures/verify-package.md) | Reduced package | Yes | Yes |
 | 7. Document | [document](../procedures/document.md) | If the change is visible | If the change is visible | If the change is visible |
 | 8. Pull request | [PR review loop](../procedures/work.md#review) | Yes | Yes | Yes |
 
-Design UI is never skipped for a new complete flow or a new public page. When conditional work is skipped, note why in "Decisions made".
+Design UI is never skipped for a ticket that touches the interface, whatever its size, and the person's approval of its mockup comes before any implementation. When conditional work is skipped, note why in "Decisions made".
 
 ## When to launch a subagent
 

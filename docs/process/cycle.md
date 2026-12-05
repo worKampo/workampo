@@ -53,7 +53,7 @@ Once pasos para el agente. S y M acortan el camino ([Flow by size](#flow-by-size
 | Stage | Step | Responsable | Resultado |
 |---|---|---|---|
 | Define | 1. Discover | Orchestrator, con búsquedas `Explore`; en un PRD, [troceado](../procedures/slice-prd.md) | Intención en el issue (momento 1) |
-| | 2. Specify | Orchestrator (+ [diseño de UI](../procedures/design-ui.md), [threat model](../procedures/threat-model.md) si aplica) | Ejemplos Gherkin numerados en el issue (momento 1) |
+| | 2. Specify | Orchestrator (+ [diseño de UI](../procedures/design-ui.md) con mockup y aprobación de la persona en todo ticket que toque la UI, también en S; [threat model](../procedures/threat-model.md) si aplica) | Ejemplos Gherkin numerados en el issue (momento 1) |
 | | 3. Design | Orchestrator, [plan y tasks](../procedures/plan-tasks.md) (solo L) | `.work/plan.md` temporal en la rama |
 | | 4. Tasks | Orchestrator + subagente test designer; al final, pasada spec del reviewer | Diff de la living spec (`@wip(#n)`), escenarios protegidos, `.work/tasks.md` con tests `it.fails` en la primera wave |
 | Build | 5. Implement | Subagentes implementer, uno por task (TDD, waves); el orchestrator los lanza, revisa su resultado y hace un commit por task sin editar código. En S puede implementar él | Commits; `pnpm check` verde por wave |
@@ -72,8 +72,8 @@ El tamaño (`size:S|M|L` en el issue, confirmado por la persona) decide cuánto 
 
 | Size | Camino | Revisión automática |
 |---|---|---|
-| S | El momento 1 es el propio issue; issue → rama → PR, tasks como checklist del issue; un bug empieza por su test de regresión | CI, CodeRabbit y paquete de verificación reducido; + pasada security del reviewer si toca una zona crítica o contenido escrito por empresas que se renderiza ([ADR-0032](../adr/0032-security-reviewer.md)) |
-| M | Sin Design ni `.work/plan.md` (el plan cabe en `.work/tasks.md`): ejemplos aprobados → living spec y escenarios → tasks → PR | + test designer (escenarios protegidos), pasada spec del reviewer, diseño de UI y pasada ui si aplica |
+| S | El momento 1 es el propio issue; si toca la UI, antes de implementar, diseño de UI con mockup y aprobación de la persona (parada 6); issue → rama → PR, tasks como checklist del issue; un bug empieza por su test de regresión | CI, CodeRabbit y paquete de verificación reducido; pasada ui del reviewer si diseñó la UI; + pasada security del reviewer si toca una zona crítica o contenido escrito por empresas que se renderiza ([ADR-0032](../adr/0032-security-reviewer.md)) |
+| M | Sin Design ni `.work/plan.md` (el plan cabe en `.work/tasks.md`): ejemplos aprobados → living spec y escenarios → tasks → PR | + test designer (escenarios protegidos), pasada spec del reviewer, diseño de UI (con su parada 6) y pasada ui si toca la UI |
 | L / zona crítica | Los once pasos, con `.work/plan.md` | + sección Security y pasada security del reviewer, nivel `max` |
 
 Clasificación (la primera que aplica gana):
@@ -95,13 +95,14 @@ Un PRD en el tablero (la persona, 2026-12-01). Sus pasos P1 a P3: [ADR-0034](../
 
 ## Mandatory stops
 
-El agente para y pregunta solo en estos cinco casos; todo lo demás lo decide y lo anota en "Decisions made" del paquete.
+El agente para y pregunta solo en estos seis casos; todo lo demás lo decide y lo anota en "Decisions made" del paquete.
 
 1. Ambigüedad que cambia el comportamiento, o la implementación contradice un ejemplo o diseño aprobado.
 2. Algo irreversible: paso contract de una migración, borrar datos, cambiar un contrato de API en uso, publicar algo de la lista "No entra".
 3. Coste o proveedor nuevo (dependencia de proveedor o servicio de pago).
 4. Zona crítica no cubierta por la spec.
 5. Atascado: tras 3 rondas del bucle Implement ↔ Verify o al agotar el presupuesto de intentos.
+6. Diseño de UI sin aprobar: todo ticket que toca la UI (pantallas, componentes, textos visibles, estados), de cualquier tamaño, para tras `design-ui` con su mockup hasta que la persona lo aprueba; sin esa aprobación no se implementa (la persona, 2026-12-05).
 
 ## Loops
 

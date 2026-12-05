@@ -26,7 +26,7 @@ Before creating a ticket for a change the person asks for, the agent looks for a
 ## Steps
 
 1. **Read the issue in context**: the ADRs it touches, the code and docs it would change, its dependencies ("blocked by") and whether it still applies. An issue that no longer applies is proposed for closing, with why.
-2. **Check the [Definition of Ready](../process/definition-of-ready.md)**, one line per item, as met, missing or not applicable.
+2. **Check the [Definition of Ready](../process/definition-of-ready.md)**, one line per item, as met, missing or not applicable. Include the "Toca la UI" line: say whether the ticket touches the UI (screens, components, visible texts, states); if it does, its session designs it with a mockup and stops for the person's approval before implementing, in every size ([cycle](../process/cycle.md#mandatory-stops), stop 6).
 3. **Propose the size** with the three questions of ADR-0052, in order, and one line of why. A `size:` label already on the issue is checked again, not trusted.
 4. **Look for a split**: an MVP part and a Post-MVP part, several independent capabilities, or a scope that deserves its own PRD. Propose the split; nothing is dropped ([vision](../product/vision.md#mvp)).
 5. **Write what is missing** that the agent can write: a first Gherkin example, the "Done when" of a chore, the timebox of a spike. The person approves it with the size.
@@ -58,6 +58,7 @@ One per refinement, in the issue, in Spanish:
 - [ ] Tamaño confirmado por la persona: propuesto arriba
 - [x] Milestone MVP
 - [x] Label area:platform
+- [x] Toca la UI: sí | no (pantallas, componentes, textos visibles, estados)
 
 **Propuesto** (a aprobar): <example, "Done when", split…>
 

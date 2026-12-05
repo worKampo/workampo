@@ -108,7 +108,7 @@ One of the three points where the person intervenes, the same for every size: 1 
 
 ### mandatory stop
 
-One of the five cases where the agent must stop and ask between moments: behaviour ambiguity, irreversible action, new cost or provider, uncovered critical zone, stuck. [ADR-0020](adr/0020-ticket-lifecycle.md).
+One of the six cases where the agent must stop and ask between moments: behaviour ambiguity, irreversible action, new cost or provider, uncovered critical zone, stuck, UI design not yet approved. [ADR-0020](adr/0020-ticket-lifecycle.md).
 
 ### verification package
 
