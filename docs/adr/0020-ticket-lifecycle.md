@@ -42,6 +42,7 @@ The eleven named steps still exist for the agent. The table is the full path (L 
   3. **New cost or provider**: a provider dependency ([ADR-0053](0053-code-conventions.md)) or a paid service.
   4. **Uncovered critical zone**: session, isolation, billing or secrets, when the spec says nothing.
   5. **Stuck**: after 3 rounds of the Implement ↔ Verify loop, or when its attempt budget runs out; it stops with a report (where it is blocked and what it tried).
+  6. **UI design not approved** (2026-12-05, ticket 277): a ticket that touches the interface stops after its mockup until the person approves it; see Updates.
 
   Everything else is decided by the agent and noted in "Decisions made" of the verification package.
 - **Verification package** (published by the orchestrator in the "Work log" comment on reaching moment 2):
@@ -60,7 +61,7 @@ The eleven named steps still exist for the agent. The table is the full path (L 
 - **PR review (step 8)**: each CodeRabbit or CI comment is classified as a Verify finding: failure or adjustment → new checkbox in the issue checklist → Implement → Verify; scope change → new issue. The agent resolves it before moment 2.
 - **Implement ↔ Verify loop**: maximum 3 iterations for failures against the spec; after that, stop 5. Rounds opened by the person at moment 2 do not count, but they are recorded in the "Work log" comment.
 - **Failing tests**: the unit and integration tests of the first wave are committed as expected failures (Vitest `it.fails`), so `pnpm check` and pre-commit stay green; the implementer removes the mark when implementing. Acceptance scenarios (`e2e/acceptance/`, [ADR-0030](0030-test-designer.md)) do not run in pre-commit nor count for the per-wave green; they must be green in `pnpm work pr` and in CI.
-- **UI and Security**: the UI/UX designer (states and flow; M and L) and the security reviewer (threat model; L and critical zones) write their sections in Specify, before moment 1, in the issue next to the intent. In Design (L only), `plan.md` collects only the technical items that follow from them (e.g. headers, validations); they do not reopen the spec.
+- **UI and Security**: the UI/UX designer (states and flow; every ticket that touches the interface, S included) and the security reviewer (threat model; L and critical zones) write their sections in Specify, before moment 1, in the issue next to the intent. In Design (L only), `plan.md` collects only the technical items that follow from them (e.g. headers, validations); they do not reopen the spec.
 - **Several tickets at once**: the agent can carry several in parallel worktrees within the work-in-progress limit ([ADR-0037](0037-roadmap-board-and-wip-limit.md)); the person checks them in batches.
 - **Format of `tasks.md`**:
   ```markdown
@@ -119,3 +120,4 @@ The eleven named steps still exist for the agent. The table is the full path (L 
 - Rounds opened by the person at moment 2 do not count toward the Implement ↔ Verify limit of 3.
 - If the test list turns out long, the ticket was too big: the slicer cuts finer and it becomes a learning.
 - 2026-11-23 (the person, ticket 135): the review rounds of a PR (CodeRabbit, CodeQL and other automated reviewers) also stop at 3; what is left goes to an issue with a milestone, except an open CodeQL alert or a "No entra" finding ([review](../process/review.md#no-entra)), which are fixed first ([cycle](../process/cycle.md#pr-review)).
+- 2026-12-05 (the person, ticket 277): [ADR-0084](0084-ui-design-approval-in-every-ticket.md) adds a sixth mandatory stop, **UI design not approved**, and the UI/UX designer step covers every ticket that touches the interface, S included ([cycle](../process/cycle.md#mandatory-stops)).

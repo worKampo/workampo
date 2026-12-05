@@ -37,6 +37,6 @@ The orchestrator's level is set when its session opens, for the ticket and for e
 
 1. A `failed` or `blocked` result: retry the same brief one level up (fast → standard → max).
 2. Still `failed` or `blocked` at `max`: go to the person with stop 5 ([cycle](../process/cycle.md#mandatory-stops)): where it is stuck and what was tried.
-3. A `blocked` whose cause is a mandatory stop 1–4 goes to the person at once; a stronger model does not resolve it.
+3. A `blocked` whose cause is a mandatory stop 1–4 or 6 goes to the person at once; a stronger model does not resolve it.
 
 The level is only for routing: it is not recorded in the issue checklist nor measured.

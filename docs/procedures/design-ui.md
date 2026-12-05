@@ -5,7 +5,8 @@ Design flow and every state of a change to the interface: accessibility (WCAG 2.
 ## When
 
 - PRD cycle, P1: navigable prototype, recommended when the PRD brings new interface.
-- Specify (step 2), M and L, when the ticket touches the interface or public pages. Never skipped for a new complete flow or a new public page; when skipped, say why in "Decisions made".
+- Specify (step 2), in S, M and L, when the ticket touches the interface or public pages in a way a user can see: screens, components, visible texts or states (the refinement says whether it does; a change with no visible effect, such as a canonical URL, does not trigger it). Mandatory, whatever the size ([ADR-0084](../adr/0084-ui-design-approval-in-every-ticket.md)).
+- The orchestrator stops after the mockup and waits for the person's approval: it is [stop 6](../process/cycle.md#mandatory-stops) and nothing is implemented without it. In S the UI section goes in the issue like in M and L; a later change that contradicts the approved mockup is stop 1.
 
 Level `standard`; `max` for a new complete flow ([routing](../agents/routing.md)).
 
@@ -19,7 +20,7 @@ The UI section of the issue:
 
 - Proposed interface change level (0–3) and the pattern it uses; the person confirms the level with the size.
 - Flow, and every state: empty, loading, error, no permissions, long data/unicode, mobile.
-- From level 2, a mockup as HTML with all states (before and after when a screen changes), stored in the prototype outside the repo.
+- From level 1 (a ticket that touches the interface, in every size), a mockup as HTML with all states (before and after when a screen changes), stored in the prototype outside the repo.
 - Level 3 adds the proposed pattern or component with its why, and a task for the change to `patterns.md` or `components.md`.
 
 ## Never
