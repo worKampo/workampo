@@ -68,7 +68,7 @@ it('@id:companies-279-1 choosing an option reports its value, and the checked on
 })
 
 // jsdom has no Tab order: the tab stop is the one radio with tabindex 0, the checked one.
-it('@id:access-279-1 the checked option is the only tab stop and arrows move and choose', async () => {
+it('the checked option is the only tab stop and arrows move and choose', async () => {
   const onValueChange = vi.fn()
   await renderSegmented({ onValueChange })
   const stops = screen

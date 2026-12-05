@@ -25,6 +25,7 @@ function fakeSystem(dark: boolean) {
 
 beforeEach(() => {
   root.classList.remove('dark')
+  root.removeAttribute('data-theme')
   localStorage.clear()
 })
 afterEach(() => {
@@ -100,6 +101,24 @@ describe('the theme choice', () => {
     const { result } = await renderTheme()
 
     act(() => result.current.setTheme('dark'))
+
+    expect(result.current.theme).toBe('dark')
+    expect(root.classList.contains('dark')).toBe(true)
+  })
+
+  it('a browser that refuses storage keeps the choice when the menu opens again', async () => {
+    fakeSystem(false)
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('The operation is insecure.', 'SecurityError')
+    })
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('The operation is insecure.', 'SecurityError')
+    })
+    const first = await renderTheme()
+    act(() => first.result.current.setTheme('dark'))
+    first.unmount()
+
+    const { result } = await renderTheme()
 
     expect(result.current.theme).toBe('dark')
     expect(root.classList.contains('dark')).toBe(true)

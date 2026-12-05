@@ -682,6 +682,7 @@ describe('the user menu of #279', () => {
     texts.gate = () => undefined
     vi.unstubAllGlobals()
     document.documentElement.classList.remove('dark')
+    document.documentElement.removeAttribute('data-theme')
     localStorage.clear()
     setCookie(`${LANGUAGE_COOKIE}=; Secure; Path=/; Max-Age=0`)
     await initI18n(['es-ES'])

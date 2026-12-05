@@ -27,6 +27,7 @@ function runThemeScript() {
 
 beforeEach(() => {
   root.classList.remove('dark')
+  root.removeAttribute('data-theme')
   localStorage.clear()
 })
 afterEach(() => {
@@ -81,5 +82,21 @@ describe('theme.js before the first paint', () => {
     expect(root.classList.contains('dark')).toBe(false)
     // The script must have read the storage for this to mean anything about a browser refusing it.
     expect(Storage.prototype.getItem).toHaveBeenCalledWith(THEME_KEY)
+  })
+
+  it('a choice kept on the page survives a system change when the browser refuses storage', () => {
+    const setSystemDark = fakeSystem(false)
+    root.dataset.theme = 'dark'
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('The operation is insecure.', 'SecurityError')
+    })
+
+    runThemeScript()
+    setSystemDark(false)
+    setSystemDark(true)
+
+    expect(root.classList.contains('dark')).toBe(true)
+    setSystemDark(false)
+    expect(root.classList.contains('dark')).toBe(true)
   })
 })

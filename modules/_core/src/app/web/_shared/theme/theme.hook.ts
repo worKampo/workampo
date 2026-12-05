@@ -4,7 +4,13 @@ export type Theme = 'light' | 'dark' | 'system'
 
 const THEME_KEY = 'workampo:theme'
 
+const isTheme = (value: unknown): value is Theme =>
+  value === 'light' || value === 'dark' || value === 'system'
+
+// The page (<html data-theme>) first, because it outlives a refusing storage; then storage; else «system».
 function readTheme(): Theme {
+  const onPage = document.documentElement.dataset.theme
+  if (isTheme(onPage)) return onPage
   try {
     const kept = localStorage.getItem(THEME_KEY)
     return kept === 'light' || kept === 'dark' ? kept : 'system'
@@ -13,7 +19,8 @@ function readTheme(): Theme {
   }
 }
 
-// Reads and changes the theme choice; the choice lasts the visit even if the browser refuses to store it.
+// Reads and changes the theme choice; it is kept in storage and on <html data-theme>, so it lasts the visit
+// even if the browser refuses to store it.
 export function useTheme() {
   const [theme, setThemeState] = useState<Theme>(readTheme)
 
@@ -33,6 +40,7 @@ export function useTheme() {
 
   const setTheme = (next: Theme) => {
     setThemeState(next)
+    document.documentElement.dataset.theme = next
     try {
       localStorage.setItem(THEME_KEY, next)
     } catch {}
