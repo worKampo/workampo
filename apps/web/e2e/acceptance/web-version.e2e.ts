@@ -61,3 +61,21 @@ test('@id:companies-266-3 «Novedades» opens the public changelog in another ta
   // The tab can be handed over while it still loads.
   await expect.poll(() => new URL(tab.url()).pathname).toBe('/es/docs/changelog')
 })
+
+test('@id:companies-266-4 a failed copy leaves the version selectable in the open menu', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
+  })
+  await openAboutMenu(page)
+
+  await page.getByRole('menuitem', { name: /Versión del/ }).click()
+
+  await expect(
+    page
+      .getByRole('alert')
+      .filter({ hasText: 'No se ha podido copiar. Selecciona la versión y cópiala.' }),
+  ).toBeVisible()
+  await expect(page.getByRole('menu').getByText(version, { exact: true })).toBeVisible()
+})
