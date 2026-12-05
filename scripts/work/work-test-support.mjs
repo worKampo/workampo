@@ -287,6 +287,7 @@ const WRITE_CALLS = [
   'git push',
   'gh issue develop',
   'gh issue close',
+  'gh issue comment',
   'gh pr create',
   'gh pr comment',
   'gh project item-add',

@@ -25,7 +25,15 @@ const responses = {
   'git fetch': '',
   'gh issue view 15': { number: 15, url: ISSUE_15.url, state: 'OPEN' },
   'gh issue close': '',
+  'gh issue comment': '',
+  'gh pr list': [
+    { number: 40, state: 'MERGED', url: 'u40', headRefName: 'feature/15-x' },
+    { number: 41, state: 'OPEN', url: 'u41', headRefName: 'feature/99-other' },
+  ],
 }
+const pr15 = (state) => ({
+  'gh pr list': [{ number: 42, state, url: 'https://x/pull/42', headRefName: 'bugfix/15-x' }],
+})
 
 test('close: completed with the learning, idempotent, and --dry-run writes nothing', () => {
   const io = fakeIo(responses)
@@ -96,4 +104,36 @@ test('close --dry-run does not fetch or merge in the main folder', async () => {
     slashes(io.output.join('\n')),
     /Would run: git -C \S+ merge --ff-only --no-overwrite-ignore origin\/master/,
   )
+})
+
+test('close: a ticket whose PR is open or closed unmerged is left open, its card unmoved', () => {
+  for (const state of ['OPEN', 'CLOSED']) {
+    const io = fakeIo({ ...responses, ...pr15(state) })
+    assert.throws(
+      () => close(io, { args: { numbers: [15] }, config: CONFIG }),
+      /pull\/42.*not merged/,
+    )
+    assert.deepEqual(writeCalls(io), [])
+  }
+})
+
+test('close: a merged PR, or none at all, lets the ticket close', () => {
+  for (const prs of [pr15('MERGED'), { 'gh pr list': [] }]) {
+    const io = fakeIo({ ...responses, ...prs })
+    close(io, { args: { numbers: [15] }, config: CONFIG })
+    assert.ok(writeCalls(io).some((c) => c.startsWith('gh issue close')))
+  }
+})
+
+test('close: an already closed ticket keeps the learning as a comment and is not closed again', () => {
+  const io = fakeIo({
+    ...responses,
+    'gh issue view 15': { number: 15, url: ISSUE_15.url, state: 'CLOSED' },
+    ...pr15('OPEN'),
+  })
+  close(io, { args: { numbers: [15], learning: 'Check X first' }, config: CONFIG })
+  const calls = writeCalls(io)
+  assert.ok(!calls.some((c) => c.startsWith('gh issue close')))
+  assert.ok(calls.some((c) => /^gh issue comment 15 .*Proposed learning: Check X first/.test(c)))
+  assert.ok(joined(io).includes(FF))
 })
