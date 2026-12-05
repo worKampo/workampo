@@ -232,9 +232,7 @@ test('a later verdict needing the person stops the retried close of a clean one'
 // ADR-0083: tickets close on staging, so a prod batch window judges closed tickets too.
 const CLOSED = { state: 'closed', state_reason: 'completed' }
 
-test('a closed ticket with no trusted verdict for the SHA is judged', {
-  todo: 'ticket 281',
-}, () => {
+test('a closed ticket with no trusted verdict for the SHA is judged', () => {
   const authors = observationAuthors(config)
   const judgeOf = (comments) => ticketAction(CLOSED, { comments, sha: 'bbb', authors })
   assert.equal(judgeOf([]), 'judge')
@@ -246,9 +244,7 @@ test('a closed ticket with no trusted verdict for the SHA is judged', {
   )
 })
 
-test('a closed ticket with a verdict for the SHA is skipped, never closed or reopened', {
-  todo: 'ticket 281',
-}, () => {
+test('a closed ticket with a verdict for the SHA is skipped, never closed or reopened', () => {
   const authors = observationAuthors(config)
   const clean = {
     user: { login: 'github-actions[bot]', type: 'Bot' },
@@ -267,9 +263,7 @@ test('a closed ticket with a verdict for the SHA is skipped, never closed or reo
   }
 })
 
-test('a window that is not clean says a failure is a new bug ticket (ADR-0083)', {
-  todo: 'ticket 281',
-}, () => {
+test('a window that is not clean says a failure is a new bug ticket (ADR-0083)', () => {
   const body = buildComment(deploy, signalsFor({ health: { error: 'HTTP 503' } }))
   assert.match(body, /^## Observation window: needs the person\n/)
   assert.match(body, /ADR-0083/)

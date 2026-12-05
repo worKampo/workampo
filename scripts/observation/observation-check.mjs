@@ -1,5 +1,6 @@
 // Over 300 lines: one scheduled job; its signals, verdict and GitHub calls are judged together.
-// Judges the 24-hour observation window of each prod deploy and closes its tickets when clean.
+// Judges the 24-hour observation window of each prod deploy: comments on every ticket of the batch
+// and closes the ones still open when clean (ADR-0083: tickets usually close on staging first).
 // Usage: observation-check.mjs [--dry-run]
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -64,10 +65,10 @@ const CLEAN_HEADING = '## Observation window clean'
 const isClean = (verdict) => verdict.body.startsWith(CLEAN_HEADING)
 
 // 'judge', 'close' (a clean verdict whose close failed: retried) or 'skip'. events: the issue's
-// timeline events. A reopen or a verdict needing the person after the clean one makes the
-// ticket hers, so it is not closed again; a reopen before the verdict does not.
+// timeline events. A closed ticket is judged once and never closed or reopened. A reopen or a
+// verdict needing the person after the clean one makes an open ticket hers, so it is not closed
+// again; a reopen before the verdict does not.
 export function ticketAction(issue, { comments, sha, authors, events = [] }) {
-  if (issue.state !== 'open') return 'skip'
   const verdicts = comments.filter(
     (c) =>
       (c.body ?? '').includes(MARKER_PREFIX) &&
@@ -75,7 +76,7 @@ export function ticketAction(issue, { comments, sha, authors, events = [] }) {
   )
   const verdict = verdicts.find((c) => c.body.includes(marker(sha)))
   if (!verdict) return 'judge'
-  if (!isClean(verdict)) return 'skip'
+  if (issue.state !== 'open' || !isClean(verdict)) return 'skip'
   const isLater = (time) => time > verdict.created_at
   if (verdicts.some((c) => isLater(c.created_at) && !isClean(c))) return 'skip'
   if (events.some((e) => e.event === 'reopened' && isLater(e.created_at))) return 'skip'
@@ -146,8 +147,8 @@ export function buildComment(deploy, signals) {
     `- /health: ${signals.health.text}`,
     '',
     isClean
-      ? 'Closing the ticket.'
-      : 'Left open: review the findings. A false alarm (a signal not read, an unrelated issue): close with `pnpm work close <n>`. A real failure: follow ADR-0020 (revert or fix) and ADR-0039; the ticket stays open.',
+      ? 'Closing the ticket if it is still open.'
+      : 'Review the findings. A false alarm (a signal not read, an unrelated issue): close an open ticket with `pnpm work close <n>`. A real failure is a new bug ticket (ADR-0083): follow ADR-0020 (revert or fix) and ADR-0039; this ticket is not reopened.',
     '',
     marker(deploy.sha),
   ].join('\n')
@@ -345,7 +346,7 @@ async function main(argv, env) {
         if (!isDryRun) close(issue)
       })
     if (!toJudge.length) {
-      console.log(`${deploy.sha}: no open, unjudged ticket.`)
+      console.log(`${deploy.sha}: no unjudged ticket.`)
       continue
     }
 
@@ -362,7 +363,10 @@ async function main(argv, env) {
 
     for (const issue of toJudge) {
       const { number } = issue
-      console.log(`#${number} (${deploy.sha}): ${isClean ? 'clean, closing' : 'needs the person'}`)
+      const closes = isClean && issue.state === 'open'
+      console.log(
+        `#${number} (${deploy.sha}): ${isClean ? 'clean' : 'needs the person'}${closes ? ', closing' : ''}`,
+      )
       if (isDryRun) {
         console.log(body)
         continue
@@ -376,7 +380,7 @@ async function main(argv, env) {
         run('gh', ['issue', 'comment', String(number), '--repo', repository, '--body-file', '-'], {
           input: body,
         })
-        if (isClean) close(issue)
+        if (closes) close(issue)
       })
     }
   }
