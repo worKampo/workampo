@@ -15,7 +15,7 @@ import {
   MenuTag,
   MenuTrigger,
 } from '@workampo/ui/overlays'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApiClient } from '#app/use-cases/_shared/api-client-context'
 import { errorKeyOf } from '#app/use-cases/_shared/error-key'
@@ -141,9 +141,13 @@ function useLanguageChoice() {
   const meKey = meQueryOptions(useApiClient()).queryKey
   const [pending, setPending] = useState<Language>()
 
+  // The toast's «Reintentar» keeps an old `choose` whose `pending` is stale: the lock must be a ref.
+  const saving = useRef(false)
+
   const choose = async (language: Language) => {
     // Against the account, not the screen: a language shown by the company's default is saved too.
-    if (language === me?.language || pending) return
+    if (language === me?.language || saving.current) return
+    saving.current = true
     setPending(language)
     try {
       await loadLanguage(language)
@@ -157,6 +161,7 @@ function useLanguageChoice() {
         action: { label: t('shell.account.retry'), onAction: () => void choose(language) },
       })
     }
+    saving.current = false
     setPending(undefined)
   }
 

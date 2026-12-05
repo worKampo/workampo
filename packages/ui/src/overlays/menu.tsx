@@ -373,15 +373,17 @@ function moveInRow(event: KeyboardEvent<HTMLElement>) {
     event.preventDefault()
     segments[(next + segments.length) % segments.length]?.focus()
   } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    // `here` may be busy (disabled): find it among all the items, then step to the next enabled one.
     const items = [
       ...(here
         .closest('[role="menu"]')
-        ?.querySelectorAll<HTMLElement>(
-          '[role="menuitem"]:not([data-disabled]), [role="menuitemradio"]:not([data-disabled])',
-        ) ?? []),
+        ?.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemradio"]') ?? []),
     ]
+    const step = event.key === 'ArrowDown' ? 1 : -1
+    let next = items.indexOf(here) + step
+    while (items[next]?.hasAttribute('data-disabled')) next += step
     event.preventDefault()
-    items[items.indexOf(here) + (event.key === 'ArrowDown' ? 1 : -1)]?.focus()
+    items[next]?.focus()
   }
 }
 
@@ -421,7 +423,7 @@ export function MenuRadioItem({
           ? cx(
               'group relative inline-flex h-7 min-w-8 cursor-default items-center justify-center gap-1.5 rounded-md px-2 text-xs text-text-2 outline-none select-none',
               'pointer-coarse:h-9 pointer-coarse:min-w-10',
-              'data-highlighted:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui',
+              'data-highlighted:bg-surface-hover focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ui',
               'aria-checked:border aria-checked:border-border-hard aria-checked:bg-surface aria-checked:font-semibold aria-checked:text-text aria-checked:shadow-sm',
               'data-disabled:cursor-progress data-disabled:text-text-3',
             )

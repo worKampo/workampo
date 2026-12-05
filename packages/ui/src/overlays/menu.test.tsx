@@ -426,6 +426,27 @@ it('@id:companies-279-1 a busy option of a row group is aria-busy, shows a spinn
   expect(screen.getByRole('menu')).toBeTruthy()
 })
 
+it('ArrowDown and ArrowUp leave a busy option for the next and previous ones, not for the ends', async () => {
+  await renderRowMenu({ busy: 'es' })
+  const spanish = screen.getByRole('menuitemradio', { name: 'Español' })
+  spanish.focus()
+
+  fireEvent.keyDown(spanish, { key: 'ArrowDown' })
+  expect(focused()).toBe('Català')
+
+  spanish.focus()
+  fireEvent.keyDown(spanish, { key: 'ArrowUp' })
+  expect(focused()).toBe('English')
+})
+
+it('the focus ring of a row option shows: outline-none must not win over focus-visible', async () => {
+  await renderRowMenu()
+
+  const classes = screen.getByRole('menuitemradio', { name: 'English' }).className.split(/\s+/)
+
+  expect(classes).toContain('focus-visible:outline-solid')
+})
+
 it('a header with an avatar shows the name and the secondary line, each following its own direction', async () => {
   render(
     <Menu open>

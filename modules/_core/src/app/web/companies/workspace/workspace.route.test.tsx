@@ -782,6 +782,34 @@ describe('the user menu of #279', () => {
     expect(sent).toEqual([{ language: 'en' }, { language: 'en' }])
   })
 
+  it('«Reintentar» while another language is saving does not send a second request', async () => {
+    stubSystem()
+    const sent: unknown[] = []
+    let release = () => {}
+    await openHome(
+      languageApi({
+        sent,
+        patch: (body) =>
+          body.language === 'en'
+            ? new Response('down', { status: 503 })
+            : new Promise((resolve) => {
+                release = () => resolve(Response.json({ ...ANA, ...body }))
+              }),
+      }),
+    )
+    const { menu } = await openAccountMenu(/Ana/)
+    await userEvent.click(within(menu).getByRole('menuitemradio', { name: 'English' }))
+    const toast = await expectLanguageToast(menu)
+    await userEvent.click(within(menu).getByRole('menuitemradio', { name: 'Català' }))
+    await waitFor(() => expect(sent).toEqual([{ language: 'en' }, { language: 'ca' }]))
+
+    await userEvent.click(within(toast).getByRole('button', { name: 'Reintentar', hidden: true }))
+
+    expect(sent).toEqual([{ language: 'en' }, { language: 'ca' }])
+    release()
+    await waitFor(() => expect(document.documentElement.lang).toBe('ca'))
+  })
+
   it('@id:companies-279-3 «Oscuro» applies at once and is kept in the browser, with the menu open', async () => {
     stubSystem()
     await openHome(languageApi())
