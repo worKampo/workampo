@@ -41,7 +41,7 @@ How a screen looks is part of what is asked for, so what is visible is approved 
 ## Updates
 
 - 2026-12-04 (ticket 260): the design is the orchestrator's procedure `docs/procedures/design-ui.md`; the review is the `ui` pass of the reviewer subagent ([ADR-0080](0080-agent-harness.md)).
-- 2026-12-05 (the person, ticket 277): every ticket that touches the interface, of any size and level 1 or above, makes the mockup and waits for the person's approval before anything is implemented ([ADR-0052](0052-living-specs-only-and-flow-by-size.md), Updates). A level-1 change is no longer approved by description alone.
+- 2026-12-05 (the person, ticket 277): [ADR-0084](0084-ui-design-approval-in-every-ticket.md) replaces three points: the UI section is not only for M and L, the designer step is never skipped for a ticket that touches the interface, and level 1 has a mockup of the changed state instead of a description only.
 
 ## Consequences
 

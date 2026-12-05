@@ -47,7 +47,7 @@ export function progressText({ number, slug, branch, parent, size, updated }) {
   const step = size === 'S' ? 'Build › Implement' : 'Define › Discover'
   const next =
     size === 'S'
-      ? "implement the issue's checklist (docs/process/cycle.md)"
+      ? "if the Refinement says it touches the UI, design UI and wait for the person's approval (stop 6), then implement the issue's checklist (docs/process/cycle.md)"
       : 'Discover: research the intent, then Specify (docs/process/cycle.md)'
   return `# Progress
 

@@ -5,7 +5,7 @@ Design flow and every state of a change to the interface: accessibility (WCAG 2.
 ## When
 
 - PRD cycle, P1: navigable prototype, recommended when the PRD brings new interface.
-- Specify (step 2), in S, M and L, when the ticket touches the interface or public pages: screens, components, visible texts or states (the refinement says whether it does). Mandatory, whatever the size (the person, 2026-12-05).
+- Specify (step 2), in S, M and L, when the ticket touches the interface or public pages in a way a user can see: screens, components, visible texts or states (the refinement says whether it does; a change with no visible effect, such as a canonical URL, does not trigger it). Mandatory, whatever the size ([ADR-0084](../adr/0084-ui-design-approval-in-every-ticket.md)).
 - The orchestrator stops after the mockup and waits for the person's approval: it is [stop 6](../process/cycle.md#mandatory-stops) and nothing is implemented without it. In S the UI section goes in the issue like in M and L; a later change that contradicts the approved mockup is stop 1.
 
 Level `standard`; `max` for a new complete flow ([routing](../agents/routing.md)).
