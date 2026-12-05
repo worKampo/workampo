@@ -62,9 +62,20 @@ gh api -X PUT "repos/$REPO/environments/prod" --silent --input - <<JSON
   "deployment_branch_policy": { "protected_branches": false, "custom_branch_policies": true }
 }
 JSON
-# A dispatch from another branch would run that branch's deploy.yml: prod accepts only master.
-if ! gh api "repos/$REPO/environments/prod/deployment-branch-policies" --jq '.branch_policies[].name' | grep -qx master; then
-  gh api -X POST "repos/$REPO/environments/prod/deployment-branch-policies" --silent -f name=master -f type=branch
-fi
+# A dispatch from another branch would run that branch's deploy.yml: prod's only policy is the branch master.
+policies="repos/$REPO/environments/prod/deployment-branch-policies"
+# Read first, not in a process substitution, so a failed list stops the script (set -e).
+list=$(gh api "$policies?per_page=100" --jq '.branch_policies[] | "\(.id) \(.name) \(.type)"')
+has_master=''
+while read -r id name type; do
+  [ -n "$id" ] || continue
+  if [ "$type" = branch ] && [ "$name" = master ]; then
+    has_master=1
+  else
+    echo "prod: remove deployment policy $name ($type)"
+    gh api -X DELETE "$policies/$id" --silent
+  fi
+done <<<"$list"
+[ -n "$has_master" ] || gh api -X POST "$policies" --silent -f name=master -f type=branch
 
 echo "Done. Revoke the token now."
