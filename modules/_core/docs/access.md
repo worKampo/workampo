@@ -219,6 +219,18 @@ Rule: Elijo el idioma de la interfaz y la app lo recuerda
   Example: El documento declara el idioma de la app
     Given la app está en español
     Then el documento declara lang="es"
+
+@wip(#279)
+Rule: En la entrada elijo el idioma con el mismo selector que en la app, sin perder lo escrito
+
+  @id:access-279-1
+  Example: Cambiar el idioma en la entrada sin perder el email escrito
+    Given estoy en la página de entrada en español
+    And he escrito mi email
+    When elijo "EN" en la cabecera
+    Then la página pasa a inglés sin recargar
+    And mi email sigue escrito
+
 ```
 
 ## Terms

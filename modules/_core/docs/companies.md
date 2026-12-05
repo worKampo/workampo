@@ -348,6 +348,37 @@ Rule: «Sobre worKampo» dice qué versión de la web tiene cargada el navegador
     Then veo un aviso de error de la app que dice "No se ha podido copiar. Selecciona la versión y cópiala."
     And el menú sigue abierto con la versión "3fa9c1e07b2d" como texto que puedo seleccionar
 
+@wip(#279)
+Rule: En mi menú de usuario cambio el idioma y el tema en una línea cada uno, y los avisos de esos cambios salen fuera del menú
+
+  @id:companies-279-1
+  Example: Cambiar el idioma con un clic en el menú de usuario
+    Given la app está en español
+    When abro mi menú de usuario y elijo "CA"
+    Then la app pasa a catalán sin recargar
+    And el menú sigue abierto con "CA" marcado
+
+  @id:companies-279-2
+  Example: Un fallo al cambiar el idioma sale en un toast y no cambia nada
+    Given la app está en español
+    And guardar el idioma en mi cuenta falla
+    When abro mi menú de usuario y elijo "EN"
+    Then la app sigue en español con "ES" marcado
+    And veo un aviso fuera del menú: "No se pudo cambiar el idioma"
+
+  @id:companies-279-3
+  Example: El tema elegido se recuerda en el mismo navegador
+    Given el tema es "Como el sistema" y el sistema está en claro
+    When abro mi menú de usuario y elijo "Oscuro"
+    Then la app pasa a oscuro al instante
+    And al volver a abrir la app en ese navegador sigue en oscuro desde el primer pintado
+
+  @id:companies-279-4
+  Example: Con "Como el sistema" el tema sigue al sistema
+    Given el tema es "Como el sistema"
+    When el sistema pasa de claro a oscuro
+    Then la app pasa a oscuro
+
 ```
 
 ## Terms
