@@ -1,10 +1,10 @@
 # Progress
 
 Ticket #279 menu-de-usuario-idioma-y-tema-en-una · Branch: feature/279-menu-de-usuario-idioma-y-tema-en-una
-Step: Define › Tasks
-Done in this step: UI section from the approved mockup with the person's two decisions (2026-12-05); .work/tasks.md; T1 (living spec, failing tests, acceptance scenarios)
+Step: Build › Implement · wave 2 of 6
+Done in this step: Tasks closed: T1 committed (living spec, failing tests, acceptance scenarios); reviewer spec pass clean; checklist synced to the issue
 In progress: —
-Next: pnpm plan:sync, reviewer spec pass, then stop at the end-of-Tasks cut; Build starts with wave 2 (T2 [P] T3 [P] T4)
+Next: wave 2 → T2 [P] T3 [P] T4, one implementer each (.work/tasks.md), then pnpm check and one commit per task
 Waiting for human: —
 Open questions: —
-Updated: 2026-12-05 20:30
+Updated: 2026-12-05 20:50

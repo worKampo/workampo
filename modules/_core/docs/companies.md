@@ -378,7 +378,6 @@ Rule: En mi menú de usuario cambio el idioma y el tema en una línea cada uno, 
     Given el tema es "Como el sistema"
     When el sistema pasa de claro a oscuro
     Then la app pasa a oscuro
-
 ```
 
 ## Terms

@@ -230,7 +230,6 @@ Rule: En la entrada elijo el idioma con el mismo selector que en la app, sin per
     When elijo "EN" en la cabecera
     Then la página pasa a inglés sin recargar
     And mi email sigue escrito
-
 ```
 
 ## Terms
