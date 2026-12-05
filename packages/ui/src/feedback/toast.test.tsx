@@ -73,7 +73,7 @@ function actionProps(onAction: () => void) {
   return { action: { label: 'Reintentar', onAction } }
 }
 
-it.fails('@id:companies-279-2 an error toast with an action shows its button before the close button', () => {
+it('@id:companies-279-2 an error toast with an action shows its button before the close button', () => {
   const onAction = vi.fn()
   render(
     <Toast tone="error" closeLabel="Cerrar aviso" onClose={() => {}} {...actionProps(onAction)}>

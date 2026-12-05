@@ -114,7 +114,7 @@ function ActionTrigger({ onAction }: { onAction: () => void }) {
 }
 
 describe('the toast with an action', () => {
-  it.fails('@id:companies-279-2 shows the action beside the text and running it closes the toast', () => {
+  it('@id:companies-279-2 shows the action beside the text and running it closes the toast', () => {
     const onAction = vi.fn()
     render(
       <ToastProvider>
@@ -131,7 +131,7 @@ describe('the toast with an action', () => {
     expect(screen.queryByRole('alert', HIDDEN)).toBeNull()
   })
 
-  it.fails('@id:companies-279-2 an error with an action still goes away after 8 s and keeps its close button', () => {
+  it('@id:companies-279-2 an error with an action still goes away after 8 s and keeps its close button', () => {
     render(
       <ToastProvider>
         <ActionTrigger onAction={() => {}} />

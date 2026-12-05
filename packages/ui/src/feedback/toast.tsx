@@ -29,6 +29,7 @@ export function Toast({
   tone,
   closeLabel,
   onClose,
+  action,
   className,
   children,
   ...props
@@ -36,6 +37,7 @@ export function Toast({
   tone: keyof typeof TONES
   closeLabel: string
   onClose: () => void
+  action?: { label: string; onAction: () => void } | undefined
   children: ReactNode
 }) {
   const element = useRef<HTMLDivElement>(null)
@@ -81,6 +83,15 @@ export function Toast({
       <span dir="auto" className="min-w-0">
         {children}
       </span>
+      {action && (
+        <button
+          type="button"
+          onClick={action.onAction}
+          className="shrink-0 rounded-md px-1.5 py-0.5 font-medium underline underline-offset-2 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bg"
+        >
+          {action.label}
+        </button>
+      )}
       {tone === 'error' && (
         <button
           type="button"
