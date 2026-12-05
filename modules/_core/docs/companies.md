@@ -286,7 +286,7 @@ Rule: El menú se adapta al dispositivo y se maneja con teclado
   Example: En el escritorio el menú se recorre con Tab de arriba abajo
     Given estoy en escritorio con el sidebar desplegado
     When recorro el sidebar con Tab
-    Then el orden es empresa, plegar, navegación y usuario
+    Then el orden es empresa, plegar, navegación, «Sobre worKampo» y usuario
 
 @issue(#92)
 Rule: Los nombres del menú se leen siempre completos

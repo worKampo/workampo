@@ -274,7 +274,7 @@ test('@id:companies-196-2 on a phone the side menu holds the company, the naviga
   expect(user.y).toBeGreaterThanOrEqual(nav.y + nav.height)
 })
 
-test('@id:companies-196-3 on a desktop Tab goes through the company, folding, the navigation and the user', async ({
+test('@id:companies-196-3 on a desktop Tab goes through the company, folding, the navigation, «Sobre worKampo» and the user', async ({
   page,
 }) => {
   await openOwnCompany(page)
@@ -285,6 +285,7 @@ test('@id:companies-196-3 on a desktop Tab goes through the company, folding, th
     page.getByRole('link', { name: /Northwind Logistics/ }),
     page.getByRole('button', { name: 'Plegar menú lateral' }),
     page.getByRole('navigation').getByRole('link', { name: 'Inicio' }),
+    page.getByRole('button', { name: 'Sobre worKampo' }),
     page.getByRole('button', { name: /E2E/ }),
   ]) {
     await page.keyboard.press('Tab')
