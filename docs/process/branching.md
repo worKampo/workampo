@@ -13,6 +13,8 @@ feature|bugfix|hotfix/<issue>-<slug>  <- desde master
   -> ventana de observación limpia -> Close
 ```
 
+En [modo prelanzamiento](cycle.md#pre-launch-mode) ([ADR-0083](../adr/0083-pre-launch-mode.md)) el camino acaba antes: el deploy a staging con su smoke en verde cierra el ticket (Close), y producción va por lotes, cuando la persona lanza a mano el job de producción de `deploy.yml`; la ventana de observación juzga cada lote.
+
 ## Branch name
 
 - Formato `<tipo>/<issue>-<slug>` sobre un issue abierto; la regex que valida CI y un ejemplo: [traceability](../procedures/traceability.md#formats-by-piece).
@@ -21,7 +23,7 @@ feature|bugfix|hotfix/<issue>-<slug>  <- desde master
 ## Pull requests
 
 - Solo hay CI en PRs (`on: pull_request`); empieza con `pnpm work pr` ([work](../procedures/work.md)).
-- Título, cuerpo, labels, commits, trailers, autor y lo que no llega a `master`: formatos y comprobaciones de CI en [traceability](../procedures/traceability.md). Nunca una palabra de cierre antes de `#n`: el ticket lo cierra el orchestrator tras la ventana de observación limpia.
+- Título, cuerpo, labels, commits, trailers, autor y lo que no llega a `master`: formatos y comprobaciones de CI en [traceability](../procedures/traceability.md). Nunca una palabra de cierre antes de `#n`: el ticket lo cierra el orchestrator tras la ventana de observación limpia (en modo prelanzamiento, el job de staging tras su smoke).
 - Un push nuevo descarta la aprobación (el ruleset exige aprobación posterior al último push): la persona aprueba otra vez.
 - Desde el ticket 130 la persona abre las PR, y GitHub no deja aprobar la propia: las mergea con «Bypass requirements», que solo salta la aprobación del ruleset `master`. El ruleset `master-checks` (CI verde, historial lineal, sin borrado ni force push) no tiene excepción para nadie, y ninguna App la tiene en ninguno. La aprobación tiene que ser de un code owner, la cuenta del proyecto (`.github/CODEOWNERS`): una App puede aprobar una PR que no abrió, pero nunca es code owner. Con permisos de administración, la persona puede editar o desactivar los propios rulesets; los cambios van por `.github/rulesets/` y `scripts/github/setup-repo.sh` (la persona, 2026-12-01, ticket 230).
 

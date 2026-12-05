@@ -40,11 +40,10 @@ The error names the command that fixes each problem. Pushes with a token go to `
 
 Before creating the branch, `pnpm work start <n>` checks that the ticket's refinement still holds ([refinement](refinement.md#before-starting)). It reads the date of the issue's "Refinement" comment (its last edit, else its creation) and stops when:
 
-- there is no "Refinement" comment;
-- the comment is older than 14 days; or
+- there is no "Refinement" comment; or
 - a `master` commit after that date touches a path the issue body names.
 
-It says which of the three applies and what to review: that the [Definition of Ready](../process/definition-of-ready.md) still holds, that the files and docs of the "Context" still say the same, and that the size still fits. After that review, `pnpm work start <n> --refined-ok` goes on and updates the comment's date. If something changed, the ticket is updated and the person confirms before starting. Code: [`scripts/work/refinement-age.mjs`](../../scripts/work/refinement-age.mjs).
+Until launch the comment's age alone never stops it ([ADR-0083](../adr/0083-pre-launch-mode.md), pre-launch mode). It says which of the two applies and what to review: that the [Definition of Ready](../process/definition-of-ready.md) still holds, that the files and docs of the "Context" still say the same, and that the size still fits. After that review, `pnpm work start <n> --refined-ok` goes on and updates the comment's date. If something changed, the ticket is updated and the person confirms before starting. Code: [`scripts/work/refinement-age.mjs`](../../scripts/work/refinement-age.mjs).
 
 At the end, `start` and `resume` print under "Read:" what the session reads, as line ranges (`path:start-end Section`) instead of whole files: the sections of `cycle.md`, `work.md` and `orchestrator.md` that the ticket's size needs, the "General" section of `learnings.md` and the section of each `area:` label that has one. Code: [`scripts/work/reading/reading.mjs`](../../scripts/work/reading/reading.mjs).
 
@@ -126,4 +125,4 @@ It prints the command that stops the servers: `taskkill /PID <pid> /T /F` on Win
 - **CodeQL alerts**: every open alert of the PR's merge ref, also those CodeQL does not post as a thread on a diff line, as `<number> <path>:<line> · <severity> · <rule>`. It needs the App permission "Code scanning alerts: read"; without it the report says the alerts were not read.
 - **Replying**: `--reply` with `--commit` posts only if the sha (7 to 40 hex) starts one of the PR's commits on GitHub, so a reply never cites a commit that failed or was not pushed. A reply needs the agents' App token in `GH_TOKEN`, so it never goes out as the person; without it nothing is posted. It never resolves the thread. `--dry-run` prints the reply instead.
 
-The observation window that closes tickets after the prod deploy is not part of `pnpm work`: [deploy runbook](../runbooks/deploy.md#release-observation-window).
+The observation window that closes tickets after the prod deploy is not part of `pnpm work`: [deploy runbook](../runbooks/deploy.md#release-observation-window). In pre-launch mode ([ADR-0083](../adr/0083-pre-launch-mode.md)) the staging job closes them and the window only comments on each production batch.
