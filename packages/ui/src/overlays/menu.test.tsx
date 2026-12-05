@@ -280,3 +280,148 @@ it('E1 a link item opens in its own tab without handing over the opener', async 
   expect(soon.textContent).toContain('Próximamente')
   expect(screen.getByText('Legal').getAttribute('role')).not.toBe('menuitem')
 })
+
+// First wave of #279: the row layout does not exist yet, so its props go through spreads (no excess-property
+// check). T5 writes them as plain props and the `it.fails` as `it`. Contract: `MenuRadioGroup row` lays its
+// options in a line with a visible label on the left; a `MenuRadioItem` shows its code, `aria-label` is its
+// name and its `tooltip` equals that name.
+const row = { row: true }
+const THEMES = [
+  { value: 'light', name: 'Claro' },
+  { value: 'dark', name: 'Oscuro' },
+  { value: 'system', name: 'Como el sistema' },
+]
+
+async function renderRowMenu({
+  onLanguage = () => {},
+  onTheme = () => {},
+  busy,
+}: {
+  onLanguage?: (value: string) => void
+  onTheme?: (value: string) => void
+  busy?: string
+} = {}) {
+  render(
+    <Menu>
+      <MenuTrigger>Ana</MenuTrigger>
+      <MenuContent>
+        <MenuRadioGroup label="Idioma" value="es" onValueChange={onLanguage} {...row}>
+          {LANGUAGES.map(({ value, name }) => (
+            <MenuRadioItem
+              key={value}
+              value={value}
+              lang={value}
+              aria-label={name}
+              busy={busy === value}
+              {...{ tooltip: name }}
+            >
+              {value.toUpperCase()}
+            </MenuRadioItem>
+          ))}
+        </MenuRadioGroup>
+        <MenuRadioGroup label="Tema" value="system" onValueChange={onTheme} {...row}>
+          {THEMES.map(({ value, name }) => (
+            <MenuRadioItem key={value} value={value} aria-label={name} {...{ tooltip: name }}>
+              {value}
+            </MenuRadioItem>
+          ))}
+        </MenuRadioGroup>
+        <MenuSeparator />
+        <MenuItem>Cerrar sesión</MenuItem>
+      </MenuContent>
+    </Menu>,
+  )
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Ana' }), { key: 'Enter' })
+
+  return screen.findByRole('menu')
+}
+
+const focused = () => document.activeElement?.getAttribute('aria-label')
+
+it.fails('@id:companies-279-1 a row group is a labelled group of menuitemradio options named by their language, showing their code', async () => {
+  await renderRowMenu()
+
+  const group = screen.getByRole('group', { name: 'Idioma' })
+  const items = screen.getAllByRole('menuitemradio', { name: /English|Español|Català/ })
+  expect(items.map((item) => item.textContent)).toEqual(['EN', 'ES', 'CA'])
+  expect(items.map((item) => item.getAttribute('lang'))).toEqual(['en', 'es', 'ca'])
+  expect(items.map((item) => item.getAttribute('aria-checked'))).toEqual(['false', 'true', 'false'])
+  for (const item of items) expect(group.contains(item)).toBe(true)
+  expect(screen.getByRole('group', { name: 'Tema' })).toBeTruthy()
+  expect(group.className).not.toMatch(/(^| )flex-col( |$)/)
+  expect(group.className).toMatch(/(^| )(flex|inline-flex|grid)( |$)/)
+})
+
+it.fails('@id:companies-279-1 ArrowDown goes through every option, ArrowLeft and ArrowRight move inside the group', async () => {
+  await renderRowMenu()
+  const english = screen.getByRole('menuitemradio', { name: 'English' })
+  english.focus()
+
+  fireEvent.keyDown(english, { key: 'ArrowDown' })
+  expect(focused()).toBe('Español')
+  fireEvent.keyDown(document.activeElement as Element, { key: 'ArrowDown' })
+  expect(focused()).toBe('Català')
+  fireEvent.keyDown(document.activeElement as Element, { key: 'ArrowDown' })
+  expect(focused()).toBe('Claro')
+
+  fireEvent.keyDown(screen.getByRole('menuitemradio', { name: 'Español' }), { key: 'ArrowRight' })
+  expect(focused()).toBe('Català')
+  fireEvent.keyDown(document.activeElement as Element, { key: 'ArrowLeft' })
+  expect(focused()).toBe('Español')
+  fireEvent.keyDown(document.activeElement as Element, { key: 'ArrowLeft' })
+  expect(focused()).toBe('English')
+})
+
+it.fails('@id:companies-279-1 arrows never leave the group sideways', async () => {
+  await renderRowMenu()
+  const catalan = screen.getByRole('menuitemradio', { name: 'Català' })
+  catalan.focus()
+
+  fireEvent.keyDown(catalan, { key: 'ArrowRight' })
+
+  const group = screen.getByRole('group', { name: 'Idioma' })
+  expect(group.contains(document.activeElement)).toBe(true)
+  const dark = screen.getByRole('menuitemradio', { name: 'Oscuro' })
+  fireEvent.keyDown(dark, { key: 'ArrowLeft' })
+  fireEvent.keyDown(document.activeElement as Element, { key: 'ArrowLeft' })
+  fireEvent.keyDown(document.activeElement as Element, { key: 'ArrowLeft' })
+  expect(screen.getByRole('group', { name: 'Tema' }).contains(document.activeElement)).toBe(true)
+})
+
+it.fails('@id:companies-279-1 Enter and Space choose an option and the menu stays open', async () => {
+  const onLanguage = vi.fn()
+  await renderRowMenu({ onLanguage })
+  const english = screen.getByRole('menuitemradio', { name: 'English' })
+  english.focus()
+
+  fireEvent.keyDown(english, { key: 'Enter' })
+  fireEvent.keyDown(english, { key: ' ' })
+
+  expect(onLanguage).toHaveBeenCalledTimes(2)
+  expect(screen.getByRole('menu')).toBeTruthy()
+  // Neither the pointer closes it: the settings are changed with the menu open.
+  fireEvent.click(screen.getByRole('menuitemradio', { name: 'Català' }))
+  expect(screen.getByRole('menu')).toBeTruthy()
+})
+
+it.fails('@id:companies-279-1 a focused option shows a tooltip equal to its name', async () => {
+  await renderRowMenu()
+
+  fireEvent.focus(screen.getByRole('menuitemradio', { name: 'Como el sistema' }))
+
+  expect((await screen.findByRole('tooltip')).textContent).toBe('Como el sistema')
+})
+
+it.fails('@id:companies-279-1 a busy option of a row group is aria-busy, shows a spinner and keeps the menu open', async () => {
+  const onLanguage = vi.fn()
+  await renderRowMenu({ onLanguage, busy: 'en' })
+  const english = screen.getByRole('menuitemradio', { name: 'English' })
+
+  fireEvent.click(english)
+
+  expect(english.getAttribute('aria-busy')).toBe('true')
+  expect(english.getAttribute('aria-disabled')).toBe('true')
+  expect(english.querySelector('svg, [role="progressbar"]')).not.toBeNull()
+  expect(onLanguage).not.toHaveBeenCalled()
+  expect(screen.getByRole('menu')).toBeTruthy()
+})

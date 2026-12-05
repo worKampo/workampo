@@ -308,11 +308,6 @@ describe('the company shell', () => {
     const { menu } = await openAccountMenu(/Ana/)
     expect(within(menu).getByText('Ana')).toBeTruthy()
     expect(within(menu).getByText('ana@example.com')).toBeTruthy()
-    expect(
-      within(menu)
-        .getAllByRole('menuitem')
-        .map((item) => item.textContent),
-    ).toEqual(['Cerrar sesión'])
     await userEvent.click(within(menu).getByRole('menuitem', { name: 'Cerrar sesión' }))
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
@@ -331,7 +326,7 @@ describe('the company shell', () => {
     expect(screen.getByRole('menu')).toBeTruthy()
   })
 
-  it('@id:companies-92-5 a sign-out that fails says so inside the menu and can be tried again', async () => {
+  it.fails('@id:companies-92-5 a sign-out that fails says so in the toast, not in the menu, and can be tried again', async () => {
     let calls = 0
     const { router } = await openHome(
       shellApi({
@@ -345,9 +340,11 @@ describe('the company shell', () => {
     const { menu } = await openAccountMenu(/Ana/)
     await userEvent.click(within(menu).getByRole('menuitem', { name: 'Cerrar sesión' }))
 
-    expect((await within(menu).findByRole('alert')).textContent).toBe(
-      'Algo ha fallado. Vuelve a intentarlo.',
-    )
+    const toast = await screen.findByRole('alert', { hidden: true })
+    expect(toast.textContent).toContain('Algo ha fallado. Vuelve a intentarlo.')
+    expect(menu.contains(toast)).toBe(false)
+    expect(within(menu).queryByRole('alert')).toBeNull()
+    expect(screen.getByRole('menu')).toBeTruthy()
     const item = within(menu).getByRole('menuitem', { name: 'Cerrar sesión' })
     expect(item.getAttribute('aria-disabled')).not.toBe('true')
     await userEvent.click(item)
@@ -542,31 +539,26 @@ describe('the language group of the user menu', () => {
     await initI18n(['es-ES'])
   })
 
-  it('@id:access-94-3 sits between the header and «Cerrar sesión», each language in its own one', async () => {
+  it.fails('@id:access-94-3 is a line of three options named in their own language, showing their code', async () => {
     await openHome(languageApi())
 
     const { menu } = await openAccountMenu(/Ana/)
 
     const group = within(menu).getByRole('group', { name: 'Idioma' })
+    expect(within(menu).getByText('Idioma')).toBeTruthy()
     const items = within(group).getAllByRole('menuitemradio')
-    expect(items.map((item) => item.textContent)).toEqual(['English', 'Español', 'Català'])
+    expect(items.map((item) => item.textContent)).toEqual(['EN', 'ES', 'CA'])
+    expect(items.map((item) => item.getAttribute('aria-label'))).toEqual([
+      'English',
+      'Español',
+      'Català',
+    ])
     expect(items.map((item) => item.getAttribute('lang'))).toEqual(['en', 'es', 'ca'])
     expect(items.map((item) => item.getAttribute('aria-checked'))).toEqual([
       'false',
       'true',
       'false',
     ])
-    const [before, after] = within(menu).getAllByRole('separator')
-    const signOut = within(menu).getByRole('menuitem', { name: 'Cerrar sesión' })
-    expect(within(menu).getByText('ana@example.com').compareDocumentPosition(group)).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    )
-    for (const [first, second] of [
-      [before, group],
-      [group, after],
-      [after, signOut],
-    ])
-      expect(first?.compareDocumentPosition(second as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 
   it('@id:access-94-3 choosing «English» saves it to my account and switches with the menu open on it', async () => {
@@ -649,7 +641,7 @@ describe('the language group of the user menu', () => {
   })
 
   // Catalan, since es and en are each other's chain and already loaded.
-  it('@id:access-94-3 texts that fail to load save nothing, change nothing and say so in the menu', async () => {
+  it.fails('@id:access-94-3 texts that fail to load save nothing, change nothing and say so in the toast', async () => {
     texts.gate = (language) =>
       language === 'ca' ? Promise.reject(new Error('offline')) : undefined
     const sent: unknown[] = []
@@ -658,23 +650,175 @@ describe('the language group of the user menu', () => {
 
     await userEvent.click(within(menu).getByRole('menuitemradio', { name: 'Català' }))
 
-    expect((await within(menu).findByRole('alert')).textContent).toBe(
-      'Algo ha fallado. Vuelve a intentarlo.',
-    )
+    await expectLanguageToast(menu)
     expect(sent).toEqual([])
     expectSpanishUnchanged(menu)
   })
 
-  it('@id:access-94-3 a save that fails changes nothing and says so in the menu', async () => {
+  it.fails('@id:access-94-3 a save that fails changes nothing and says so in the toast', async () => {
     await openHome(languageApi({ patch: () => new Response('down', { status: 503 }) }))
     const { menu } = await openAccountMenu(/Ana/)
 
     await userEvent.click(within(menu).getByRole('menuitemradio', { name: 'English' }))
 
-    expect((await within(menu).findByRole('alert')).textContent).toBe(
-      'Algo ha fallado. Vuelve a intentarlo.',
-    )
+    await expectLanguageToast(menu)
     expectSpanishUnchanged(menu)
+  })
+})
+
+// E2 of #279: the notice is the shared toast, outside the menu, which stays open.
+async function expectLanguageToast(menu: HTMLElement) {
+  const toast = await screen.findByRole('alert', { hidden: true })
+  expect(toast.textContent).toContain('No se pudo cambiar el idioma')
+  expect(menu.contains(toast)).toBe(false)
+  expect(within(menu).queryByRole('alert')).toBeNull()
+  expect(screen.getByRole('menu')).toBeTruthy()
+
+  return toast
+}
+
+describe('the user menu of #279', () => {
+  afterEach(async () => {
+    texts.gate = () => undefined
+    vi.unstubAllGlobals()
+    document.documentElement.classList.remove('dark')
+    localStorage.clear()
+    setCookie(`${LANGUAGE_COOKIE}=; Secure; Path=/; Max-Age=0`)
+    await initI18n(['es-ES'])
+  })
+
+  // jsdom has no matchMedia: a system that is light, which the returned function can turn dark.
+  function stubSystem() {
+    const listeners = new Set<() => void>()
+    const media = {
+      matches: false,
+      addEventListener: (_type: string, listener: () => void) => listeners.add(listener),
+      removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener),
+    }
+    vi.stubGlobal('matchMedia', () => media)
+
+    return (dark: boolean) => {
+      media.matches = dark
+      for (const listener of listeners) listener()
+    }
+  }
+
+  it.fails('@id:companies-92-5 shows the header, «Mi cuenta» disabled, language, theme and «Cerrar sesión», in that order', async () => {
+    stubSystem()
+    await openHome(shellApi({ name: 'Ana Pérez' }))
+
+    const { menu } = await openAccountMenu(/Ana Pérez/)
+
+    const header = within(menu).getByText('Ana Pérez')
+    expect(header.getAttribute('dir')).toBe('auto')
+    expect(within(menu).getByText('ana@example.com').getAttribute('dir')).toBe('auto')
+    expect(within(menu).queryByRole('menuitem', { name: /Ana Pérez/ })).toBeNull()
+    const account = within(menu).getByRole('menuitem', { name: /Mi cuenta/ })
+    expect(account.getAttribute('aria-disabled')).toBe('true')
+    expect(account.textContent).toContain('Próximamente')
+    expect(account.getAttribute('href')).toBeNull()
+    const language = within(menu).getByRole('group', { name: 'Idioma' })
+    const theme = within(menu).getByRole('group', { name: 'Tema' })
+    const signOut = within(menu).getByRole('menuitem', { name: 'Cerrar sesión' })
+    const order = [header, account, language, theme, signOut]
+    for (const [first, second] of order.slice(1).map((node, i) => [order[i], node]))
+      expect(first?.compareDocumentPosition(second as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(within(menu).getAllByRole('separator')).toHaveLength(3)
+    const themes = within(theme).getAllByRole('menuitemradio')
+    expect(themes.map((item) => item.getAttribute('aria-label'))).toEqual([
+      'Claro',
+      'Oscuro',
+      'Como el sistema',
+    ])
+    expect(themes.map((item) => item.getAttribute('aria-checked'))).toEqual([
+      'false',
+      'false',
+      'true',
+    ])
+  })
+
+  it.fails('@id:companies-279-1 «CA» switches to Catalan with the menu open and the focus on it', async () => {
+    stubSystem()
+    const sent: unknown[] = []
+    await openHome(languageApi({ sent }))
+    const { menu } = await openAccountMenu(/Ana/)
+
+    await userEvent.click(within(menu).getByRole('menuitemradio', { name: 'Català' }))
+
+    await waitFor(() => expect(document.documentElement.lang).toBe('ca'))
+    expect(sent).toEqual([{ language: 'ca' }])
+    const catalan = within(screen.getByRole('menu')).getByRole('menuitemradio', { name: 'Català' })
+    expect(catalan.textContent).toBe('CA')
+    expect(catalan.getAttribute('aria-checked')).toBe('true')
+    expect(document.activeElement).toBe(catalan)
+    expect(screen.queryByRole('status', { hidden: true })).toBeNull()
+  })
+
+  it.fails('@id:companies-279-2 «Reintentar» in the toast asks for the same language again', async () => {
+    stubSystem()
+    const sent: unknown[] = []
+    let calls = 0
+    await openHome(
+      languageApi({
+        sent,
+        patch: (body) =>
+          calls++ === 0
+            ? new Response('down', { status: 503 })
+            : Response.json({ ...ANA, ...body }),
+      }),
+    )
+    const { menu } = await openAccountMenu(/Ana/)
+    await userEvent.click(within(menu).getByRole('menuitemradio', { name: 'English' }))
+    const toast = await expectLanguageToast(menu)
+    expectSpanishUnchanged(menu)
+    expect(within(toast).getByRole('button', { name: 'Cerrar aviso', hidden: true })).toBeTruthy()
+
+    await userEvent.click(within(toast).getByRole('button', { name: 'Reintentar', hidden: true }))
+
+    expect(await screen.findByText('Welcome to Northwind Logistics')).toBeTruthy()
+    expect(sent).toEqual([{ language: 'en' }, { language: 'en' }])
+  })
+
+  it.fails('@id:companies-279-3 «Oscuro» applies at once and is kept in the browser, with the menu open', async () => {
+    stubSystem()
+    await openHome(languageApi())
+    const { menu } = await openAccountMenu(/Ana/)
+
+    await userEvent.click(within(menu).getByRole('menuitemradio', { name: 'Oscuro' }))
+
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
+    expect(localStorage.getItem('workampo:theme')).toBe('dark')
+    const dark = within(screen.getByRole('menu')).getByRole('menuitemradio', { name: 'Oscuro' })
+    expect(dark.getAttribute('aria-checked')).toBe('true')
+    expect(screen.queryByRole('alert', { hidden: true })).toBeNull()
+    expect(screen.getByText(HOME)).toBeTruthy()
+  })
+
+  it.fails('@id:companies-279-4 «Como el sistema» is the default and follows the system', async () => {
+    const setSystemDark = stubSystem()
+    await openHome(languageApi())
+    const { menu } = await openAccountMenu(/Ana/)
+    const system = within(menu).getByRole('menuitemradio', { name: 'Como el sistema' })
+    expect(system.getAttribute('aria-checked')).toBe('true')
+
+    setSystemDark(true)
+
+    await waitFor(() => expect(document.documentElement.classList.contains('dark')).toBe(true))
+  })
+
+  it.fails('a browser that refuses storage still changes the theme for this visit', async () => {
+    stubSystem()
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('The operation is insecure.', 'SecurityError')
+    })
+    await openHome(languageApi())
+    const { menu } = await openAccountMenu(/Ana/)
+
+    await userEvent.click(within(menu).getByRole('menuitemradio', { name: 'Oscuro' }))
+
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
+    expect(screen.queryByRole('alert', { hidden: true })).toBeNull()
+    expect(within(screen.getByRole('menu')).getByRole('group', { name: 'Tema' })).toBeTruthy()
   })
 })
 

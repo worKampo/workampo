@@ -65,3 +65,28 @@ it('E4 goes inside the open modal dialog, so it is not inert', () => {
 
   expect(dialog.querySelector('[role="alert"]')).not.toBeNull()
 })
+
+// First wave of #279: the optional action does not exist yet, so it is passed through a spread
+// (no excess-property check); T3 writes it as a plain prop and the `it.fails` as `it`.
+// Contract: `action={{ label, onAction }}`, a button next to the text, before the close button.
+function actionProps(onAction: () => void) {
+  return { action: { label: 'Reintentar', onAction } }
+}
+
+it.fails('@id:companies-279-2 an error toast with an action shows its button before the close button', () => {
+  const onAction = vi.fn()
+  render(
+    <Toast tone="error" closeLabel="Cerrar aviso" onClose={() => {}} {...actionProps(onAction)}>
+      No se pudo cambiar el idioma
+    </Toast>,
+  )
+
+  const buttons = screen.getAllByRole('button', { hidden: true })
+  expect(buttons.map((button) => button.getAttribute('aria-label') ?? button.textContent)).toEqual([
+    'Reintentar',
+    'Cerrar aviso',
+  ])
+  fireEvent.click(screen.getByRole('button', { name: 'Reintentar', hidden: true }))
+  expect(onAction).toHaveBeenCalledOnce()
+  expect(screen.getByRole('alert', HIDDEN).textContent).toContain('No se pudo cambiar el idioma')
+})
