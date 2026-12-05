@@ -60,6 +60,21 @@
     "pin": "Fixa el menú lateral",
     "open_nav": "Obre el menú",
     "close_nav": "Tanca el menú",
-    "nav_dialog": "Menú"
+    "nav_dialog": "Menú",
+    "about": {
+      "trigger": "Sobre {{appName}}",
+      "menu": "Informació de {{appName}}",
+      "soon": "Aviat",
+      "help": "Ajuda",
+      "news": "Novetats",
+      "report": "Informa d’un problema",
+      "legal": "Legal",
+      "privacy": "Privacitat",
+      "terms": "Condicions",
+      "version": "Versió del {{date}} · {{version}}",
+      "copy": "Copia la versió",
+      "copied": "Versió copiada",
+      "copy_failed": "No s’ha pogut copiar. Selecciona la versió i copia-la."
+    }
   }
 }

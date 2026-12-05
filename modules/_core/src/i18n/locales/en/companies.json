@@ -60,6 +60,21 @@
     "pin": "Pin side menu",
     "open_nav": "Open menu",
     "close_nav": "Close menu",
-    "nav_dialog": "Menu"
+    "nav_dialog": "Menu",
+    "about": {
+      "trigger": "About {{appName}}",
+      "menu": "{{appName}} information",
+      "soon": "Soon",
+      "help": "Help",
+      "news": "What’s new",
+      "report": "Report a problem",
+      "legal": "Legal",
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "version": "Version of {{date}} · {{version}}",
+      "copy": "Copy the version",
+      "copied": "Version copied",
+      "copy_failed": "Could not copy. Select the version and copy it."
+    }
   }
 }

@@ -51,6 +51,7 @@ export function createVersionWatch({
 
   return {
     ownVersion,
+    ownBuildDate,
     observe(headers: Headers) {
       const served = headers.get('X-App-Version')
       if (served !== null) setPending(newVersionServed(ownVersion, served))

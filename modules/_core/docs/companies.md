@@ -286,7 +286,7 @@ Rule: El menú se adapta al dispositivo y se maneja con teclado
   Example: En el escritorio el menú se recorre con Tab de arriba abajo
     Given estoy en escritorio con el sidebar desplegado
     When recorro el sidebar con Tab
-    Then el orden es empresa, plegar, navegación y usuario
+    Then el orden es empresa, plegar, navegación, «Sobre worKampo» y usuario
 
 @issue(#92)
 Rule: Los nombres del menú se leen siempre completos
@@ -315,6 +315,39 @@ Rule: La app se puede usar con teclado y lector de pantalla desde que carga
     Given la app tarda más de 300 ms en tener el layout
     Then veo el cargador de la app
     And con movimiento reducido el cargador no se anima
+
+@issue(#266)
+Rule: «Sobre worKampo» dice qué versión de la web tiene cargada el navegador, fuera del menú de usuario, que es solo de la cuenta
+
+  @id:companies-266-1
+  Example: «Sobre worKampo» muestra la versión de la web
+    Given la web cargada es la versión "3fa9c1e07b2d" del 4 de diciembre de 2026
+    And la app está en español
+    When abro «Sobre worKampo», encima de mi usuario en el menú lateral
+    Then veo "Versión del 4 dic 2026 · 3fa9c1e07b2d"
+    And mi menú de usuario no muestra la versión
+
+  @id:companies-266-2
+  Example: La versión se copia con un clic
+    Given tengo abierto «Sobre worKampo»
+    When elijo la versión
+    Then el portapapeles tiene "3fa9c1e07b2d"
+    And veo un aviso de la app, fuera del menú, que dice que se ha copiado
+
+  @id:companies-266-3
+  Example: Novedades abre el changelog
+    Given tengo abierto «Sobre worKampo»
+    When elijo "Novedades"
+    Then se abre la página de novedades del sitio público en otra pestaña
+
+  @id:companies-266-4
+  Example: La copia falla y la versión se puede seleccionar
+    Given tengo abierto «Sobre worKampo»
+    And el navegador no deja usar el portapapeles
+    When elijo la versión
+    Then veo un aviso de error de la app que dice "No se ha podido copiar. Selecciona la versión y cópiala."
+    And el menú sigue abierto con la versión "3fa9c1e07b2d" como texto que puedo seleccionar
+
 ```
 
 ## Terms

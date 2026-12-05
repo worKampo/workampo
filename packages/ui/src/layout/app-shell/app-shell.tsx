@@ -500,7 +500,7 @@ export function UserButton({
       {...props}
     >
       {avatar}
-      <span className={rail ? 'sr-only' : 'flex min-w-0 flex-col'}>
+      <span className={rail ? 'sr-only' : 'flex min-w-0 grow flex-col'}>
         <span ref={nameRef} dir="auto" className="truncate text-body font-medium text-text">
           {name ?? email}
         </span>
@@ -510,6 +510,7 @@ export function UserButton({
           </span>
         )}
       </span>
+      {!rail && <ChevronUpIcon />}
     </button>
   )
 
@@ -517,6 +518,37 @@ export function UserButton({
     <Tooltip content={name ?? email} side="top" disabled={rail || !cut}>
       {button}
     </Tooltip>
+  )
+}
+
+// The platform's entry of the sidebar foot, above the account button: a menu about the app, not about the
+// person or the company. The rail keeps the icon; the label is then only for assistive technology.
+export function AboutButton({
+  label,
+  className,
+  ...props
+}: Omit<ComponentProps<'button'>, 'children'> & { label: string }) {
+  const { rail } = useContext(PlaceContext)
+
+  return (
+    <button
+      type="button"
+      className={cx(
+        'flex items-center gap-2.5 rounded-lg text-start text-text-2 hover:bg-nav-hover hover:text-text',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui',
+        'aria-expanded:bg-nav-hover aria-expanded:text-text',
+        rail ? 'size-11 shrink-0 justify-center' : 'h-11 w-full px-2',
+        className,
+      )}
+      {...props}
+    >
+      <svg aria-hidden="true" {...svg} className="size-5 shrink-0">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5M12 8h.01" />
+      </svg>
+      <span className={rail ? 'sr-only' : 'min-w-0 grow truncate text-body'}>{label}</span>
+      {!rail && <ChevronUpIcon />}
+    </button>
   )
 }
 
@@ -560,6 +592,15 @@ const svg = {
   strokeLinejoin: 'round',
   className: 'size-5',
 } as const
+
+// The mark of a button that opens a menu above it.
+function ChevronUpIcon() {
+  return (
+    <svg aria-hidden="true" {...svg} className="size-4 shrink-0 text-text-2">
+      <path d="m6 15 6-6 6 6" />
+    </svg>
+  )
+}
 
 function MenuIcon() {
   return (

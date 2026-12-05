@@ -29,8 +29,23 @@ export function MenuScope({ children, ...scope }: MenuScopeValue & { children: R
   return <MenuScopeContext value={scope}>{children}</MenuScopeContext>
 }
 
-export function Menu({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false)
+// Uncontrolled unless `open` is given: an owner that must close the menu after an async action, or keep it open
+// when the action fails, controls it.
+export function Menu({
+  children,
+  open: controlled,
+  onOpenChange: changed,
+}: {
+  children: ReactNode
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}) {
+  const [inner, setInner] = useState(false)
+  const open = controlled ?? inner
+  const setOpen = (next: boolean) => {
+    setInner(next)
+    changed?.(next)
+  }
   const focusLast = useRef(false)
   const { onOpenChange } = useContext(MenuScopeContext)
 
@@ -121,19 +136,127 @@ const itemClassName = cx(
 )
 
 // A busy item is disabled so a second select cannot run its action again; the menu stays open.
+// `quiet` is for the small print at the end of a menu, such as the app's version.
 export function MenuItem({
   className,
   busy = false,
+  quiet = false,
   disabled,
   ...props
-}: ComponentProps<typeof DropdownMenu.Item> & { busy?: boolean }) {
+}: ComponentProps<typeof DropdownMenu.Item> & { busy?: boolean; quiet?: boolean }) {
   return (
     <DropdownMenu.Item
       disabled={disabled || busy}
       aria-busy={busy || undefined}
-      className={cx(itemClassName, className)}
+      className={cx(itemClassName, quiet && 'text-xs text-text-2', className)}
       {...props}
     />
+  )
+}
+
+// A group's name inside a menu, not an item: «Legal».
+export function MenuLabel({ className, ...props }: ComponentProps<typeof DropdownMenu.Label>) {
+  return (
+    <DropdownMenu.Label
+      className={cx('px-2.5 py-1.5 text-xs font-medium text-text-2', className)}
+      {...props}
+    />
+  )
+}
+
+// An item that is a link to another site: it opens in its own tab, so the app keeps its state.
+export function MenuLink({
+  className,
+  children,
+  icon,
+  ...props
+}: Omit<ComponentProps<'a'>, 'target' | 'rel'> & { icon?: MenuIconName }) {
+  return (
+    <DropdownMenu.Item asChild>
+      <a
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cx(itemClassName, className)}
+        {...props}
+      >
+        {icon && <MenuIcon name={icon} />}
+        <span className="min-w-0 grow truncate">{children}</span>
+        <MenuIcon name="external" />
+      </a>
+    </DropdownMenu.Item>
+  )
+}
+
+// Text inside a menu that can be selected with the pointer to copy it; it is not an item and takes no focus.
+export function MenuText({ className, ...props }: ComponentProps<'p'>) {
+  return (
+    <p
+      className={cx('m-0 px-2.5 py-1.5 text-xs break-all text-text-2 select-text', className)}
+      {...props}
+    />
+  )
+}
+
+// The mark of an item that is not there yet; the item itself is disabled.
+export function MenuTag({ className, ...props }: ComponentProps<'span'>) {
+  return (
+    <span
+      className={cx('ms-auto rounded-md bg-surface-hover px-1.5 text-xs text-text-2', className)}
+      {...props}
+    />
+  )
+}
+
+const ICON_PATHS = {
+  copy: (
+    <>
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M5 15V6a2 2 0 0 1 2-2h8" />
+    </>
+  ),
+  check: <path d="m5 12 5 5 9-10" />,
+  book: (
+    <>
+      <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" />
+      <path d="M19 17H6a2 2 0 0 0-2 2" />
+    </>
+  ),
+  spark: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />,
+  flag: <path d="M5 21V4M5 4h12l-2 4 2 4H5" />,
+  lock: (
+    <>
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </>
+  ),
+  document: (
+    <>
+      <path d="M7 3h7l5 5v13H7z" />
+      <path d="M14 3v5h5" />
+    </>
+  ),
+  external: (
+    <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+  ),
+}
+
+type MenuIconName = keyof typeof ICON_PATHS
+
+// The icon of an item: before its text for what the item is, after it for what it does.
+export function MenuIcon({ name }: { name: MenuIconName }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className={cx('size-4 shrink-0', name === 'check' && 'text-pos')}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {ICON_PATHS[name]}
+    </svg>
   )
 }
 

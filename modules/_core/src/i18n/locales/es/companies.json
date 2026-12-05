@@ -60,6 +60,21 @@
     "pin": "Fijar menú lateral",
     "open_nav": "Abrir menú",
     "close_nav": "Cerrar menú",
-    "nav_dialog": "Menú"
+    "nav_dialog": "Menú",
+    "about": {
+      "trigger": "Sobre {{appName}}",
+      "menu": "Información de {{appName}}",
+      "soon": "Próximamente",
+      "help": "Ayuda",
+      "news": "Novedades",
+      "report": "Informar de un problema",
+      "legal": "Legal",
+      "privacy": "Privacidad",
+      "terms": "Términos",
+      "version": "Versión del {{date}} · {{version}}",
+      "copy": "Copiar la versión",
+      "copied": "Versión copiada",
+      "copy_failed": "No se ha podido copiar. Selecciona la versión y cópiala."
+    }
   }
 }

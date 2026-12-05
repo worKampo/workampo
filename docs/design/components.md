@@ -212,8 +212,17 @@ shadcn `Popover`, `DropdownMenu`. `--surface`, 1 px `--border`, radius 12, `--sh
 - Keyboard: Enter, Space or ↓ open on the first item, ↑ on the last; arrows, Home, End and typeahead move; Esc closes and returns the focus to the trigger.
 - Header: a non-interactive label (`MenuHeader`, weight 500 `--text`), such as the name and email of the user menu.
 - Radio group: `MenuRadioGroup` has a visible label (weight 500 `--text-2`) that names the `group`; each `MenuRadioItem` is a `menuitemradio` with `aria-checked`, passes its `lang` through and shows a 16 px check on the chosen one. It takes `busy` like `MenuItem`.
+- Quiet item: `quiet` sets it in 12 px `--text-2`, for small print inside a menu (the version of «Sobre worKampo», ticket 266).
+- Group label: `MenuLabel`, 12 px weight 500 `--text-2`, names a group of items («Legal»); it is not an item and takes no focus.
+- Link item: `MenuLink`, an item that is a link to another site. It opens in its own tab (`target="_blank"`, `rel="noopener noreferrer"`) and ends with the external-link icon, so the SPA keeps its state.
+- Text to select: `MenuText`, 12 px `--text-2`, plain text the pointer can select (a version after a failed copy); not an item, no focus. `Menu` is uncontrolled unless it gets `open` and `onOpenChange`, for an owner that closes it after an async action or keeps it open when the action fails.
+- Not there yet: a `disabled` item with a `MenuTag` («Próximamente») at its end, in `--text-3`. An accepted exception to the rule of few disabled controls (the person, ticket 266): the menu shows its whole structure and the tag says why an item does nothing. It takes no focus and has no link.
+- Icons: `MenuIcon` (`book`, `spark`, `flag`, `lock`, `document` before the text of an item that opens a page or area; `copy`, `check`, `external` after it), 16 px. An item that copies a value (the version) swaps `copy` for `check` in `--pos` and announces the result in a `role="status"` text.
+- About button: `AboutButton` (layout family), the platform's row of the sidebar foot: information icon (circle with an «i»), label and an up chevron, 44 px, `--text-2`, highlighted while its menu is open. In the rail it is the icon only, with the label for assistive technology. `UserButton` has the same chevron: both open a menu above them, and the rail drops it. No separator between the two rows (the person, ticket 266).
 - Busy item: `busy` disables the item (`aria-busy`) so a second select cannot run the action again; the menu stays open and the trigger shows `aria-busy`.
 - Inline error: a failed action shows its message inside the menu with `role="alert"`, and the item can be selected again.
+
+- **E1 link item.** A `MenuLink` opens its destination in its own tab without handing over the opener, and a `disabled` item with a `MenuTag` is announced as unavailable.
 
 ### Command palette
 
@@ -225,11 +234,19 @@ Ink background (`--text`) with `--bg` text, so they read as system feedback in b
 
 | Component | shadcn | Spec |
 |---|---|---|
-| Toast | `Sonner` | Not built yet; PRD #11 builds it (ticket 209). Bottom centre, 24 from the bottom, max width 440, padding 12 16, radius 12, `--shadow-float`. An icon (success: a `--pos` check; error: a `--neg` icon; partial failure: `--warn`, [patterns](patterns.md#feedback-and-status-colour)), one line + optional action ("Undo", underlined, weight 600). `role="status"`. Not for errors that need action: use a banner or inline error |
+| Toast | custom (`Toast` in `packages/ui`, feedback family; the app's `ToastProvider` and `useToast`, ticket 266) | Built in ticket 266 with a popover, so it sits above the modal side menu. One at a time: a new one replaces the shown one. A success goes after 4 s, an error after 8 s with a close button; hovering or focusing it holds it, Esc closes it, no motion. Success is `role="status"`, error `role="alert"`; the icon takes the tone of the opposite theme. Bottom centre, 24 from the bottom, max width 440, padding 12 16, radius 12, `--shadow-float`. An icon (success: a `--pos` check; error: a `--neg` icon; partial failure: `--warn`, [patterns](patterns.md#feedback-and-status-colour)), one line + optional action ("Undo", underlined, weight 600). `role="status"`. Not for errors that need action: use a banner or inline error |
 | Tooltip | `Tooltip` | 12/16, padding 6 8, radius 8, below the trigger with 6 px gap. None in the shell's rail, which unfolds with the names. Shown on hover and keyboard focus, after 300 ms. Mandatory on icon-only buttons; text equals the `aria-label`. For a cut name, it shows the full text only when the text is cut (the shell's company name) |
 | Save bar | custom | Sticky 16 above the bottom of the page, centred, padding 12 12 12 16, radius 12, `--shadow-float`. "2 unsaved changes" + Discard (outlined in `--bg`) + Save (filled `--bg`, text `--text`). `role="region"`, `aria-label="Unsaved changes"`. Settings no longer use it: they save at once or in a drawer (ticket 209, [patterns](patterns.md#forms)) |
 
 ## Layout
+
+Toast examples:
+
+- **E1 success.** A `role="status"` line with no close button.
+- **E2 error.** A `role="alert"` line with a close button.
+- **E3 top layer.** It is shown as a popover, above the page.
+- **E4 inside a modal.** With a modal dialog open (the side menu on a phone), it is mounted inside that dialog, so it is announced and its close button works.
+- **E5 width.** It is never wider than 440 px nor than the visible width minus 16 px on each side; a longer text wraps.
 
 ### App shell
 
