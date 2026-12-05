@@ -42,7 +42,8 @@ test('@id:companies-266-2 the version is copied with one click', async ({ page, 
 
   await page.getByRole('menuitem', { name: /Versión del/ }).click()
 
-  await expect(page.getByRole('status').filter({ hasText: 'Copiada' })).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'Versión copiada' })).toBeVisible()
+  await expect(page.getByRole('menu')).toHaveCount(0)
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(version)
 })
 
