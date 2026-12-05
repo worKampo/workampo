@@ -58,5 +58,6 @@ test('@id:companies-266-3 «Novedades» opens the public changelog in another ta
     page.getByRole('menuitem', { name: 'Novedades' }).click(),
   ])
 
-  expect(new URL(tab.url()).pathname).toBe('/es/docs/changelog')
+  // The tab can be handed over while it still loads.
+  await expect.poll(() => new URL(tab.url()).pathname).toBe('/es/docs/changelog')
 })
