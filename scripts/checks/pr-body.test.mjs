@@ -26,9 +26,7 @@ test('a ticket without parent needs no PRD', () => {
   assert.deepEqual(check(ctx).errors, [])
 })
 
-test('a missing Ticket or PRD line warns; a missing label still fails (ADR-0083)', {
-  todo: 'ticket 281',
-}, () => {
+test('a missing Ticket or PRD line warns; a missing label still fails (ADR-0083)', () => {
   const ctx = context({
     env: { PR_BODY: 'Ticket #90', PR_LABELS: 'type:chore' },
     routes: routes('4\n'),
@@ -41,16 +39,17 @@ test('a missing Ticket or PRD line warns; a missing label still fails (ADR-0083)
   ])
 })
 
-test('a body with only the Ticket and PRD lines missing passes with warnings', {
-  todo: 'ticket 281',
-}, () => {
-  const ctx = context({ env: { PR_BODY: '', PR_LABELS: labels }, routes: routes('4\n') })
+test('a body with only the Ticket and PRD lines missing passes with warnings', () => {
+  const ctx = context({
+    env: { PR_BODY: '', PR_LABELS: labels },
+    routes: routes('4\n'),
+  })
   const result = check(ctx)
   assert.deepEqual(result.errors, [])
   assert.equal(result.warnings.length, 2)
 })
 
-test('a complete body has no warnings', { todo: 'ticket 281' }, () => {
+test('a complete body has no warnings', () => {
   const ctx = context({
     env: { PR_BODY: 'PRD #4 · Ticket #9', PR_LABELS: labels },
     routes: routes('4\n'),
@@ -71,7 +70,10 @@ test('Renovate only needs the labels', () => {
 
 test('fails when the body closes an issue with a closing keyword', () => {
   const ctx = context({
-    env: { PR_BODY: 'Ticket #9\n- [ ] After the merge the stg run closes #9', PR_LABELS: labels },
+    env: {
+      PR_BODY: 'Ticket #9\n- [ ] After the merge the stg run closes #9',
+      PR_LABELS: labels,
+    },
     routes: routes(failure(1, 'HTTP 404')),
   })
   assert.deepEqual(check(ctx).errors, [
