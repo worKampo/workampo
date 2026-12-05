@@ -96,3 +96,53 @@ describe('the toast of the app', () => {
     expect(screen.getAllByRole('status', HIDDEN)).toHaveLength(1)
   })
 })
+
+// First wave of #279: the action does not exist yet, so the message goes through a variable (no
+// excess-property check); T3 types it. Contract: `toast({ tone, text, action: { label, onAction } })`.
+function ActionTrigger({ onAction }: { onAction: () => void }) {
+  const toast = useToast()
+  const message = {
+    tone: 'error' as const,
+    text: 'No se pudo cambiar el idioma',
+    action: { label: 'Reintentar', onAction },
+  }
+  return (
+    <button type="button" onClick={() => toast(message)}>
+      Abrir
+    </button>
+  )
+}
+
+describe('the toast with an action', () => {
+  it('@id:companies-279-2 shows the action beside the text and running it closes the toast', () => {
+    const onAction = vi.fn()
+    render(
+      <ToastProvider>
+        <ActionTrigger onAction={onAction} />
+      </ToastProvider>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir' }))
+
+    const alert = screen.getByRole('alert', HIDDEN)
+    expect(alert.textContent).toContain('No se pudo cambiar el idioma')
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar', hidden: true }))
+
+    expect(onAction).toHaveBeenCalledOnce()
+    expect(screen.queryByRole('alert', HIDDEN)).toBeNull()
+  })
+
+  it('@id:companies-279-2 an error with an action still goes away after 8 s and keeps its close button', () => {
+    render(
+      <ToastProvider>
+        <ActionTrigger onAction={() => {}} />
+      </ToastProvider>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir' }))
+
+    expect(screen.getByRole('button', { name: 'Reintentar', hidden: true })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Cerrar aviso', hidden: true })).toBeTruthy()
+    act(() => vi.advanceTimersByTime(8000))
+
+    expect(screen.queryByRole('alert', HIDDEN)).toBeNull()
+  })
+})

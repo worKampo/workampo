@@ -1,29 +1,13 @@
-import { useQueryClient } from '@tanstack/react-query'
-import { createLink, getRouteApi, Outlet, useNavigate } from '@tanstack/react-router'
-import { LANGUAGE_NAMES, LANGUAGES, type Language } from '@workampo/i18n'
-import { Avatar, Text } from '@workampo/ui/content'
-import { AppShell, CompanyLink, NavItem, TopbarCompany, UserButton } from '@workampo/ui/layout'
-import {
-  Menu,
-  MenuContent,
-  MenuHeader,
-  MenuItem,
-  MenuRadioGroup,
-  MenuRadioItem,
-  MenuSeparator,
-  MenuTrigger,
-} from '@workampo/ui/overlays'
+import { createLink, getRouteApi, Outlet } from '@tanstack/react-router'
+import { Avatar } from '@workampo/ui/content'
+import { AppShell, CompanyLink, NavItem, TopbarCompany } from '@workampo/ui/layout'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useApiClient } from '#app/use-cases/_shared/api-client-context'
-import { errorKeyOf } from '#app/use-cases/_shared/error-key'
-import { meQueryOptions, useMe } from '#app/use-cases/access/me.hook'
 import { useSignOut } from '#app/use-cases/access/session/sign-out/sign-out.hook'
-import { useUpdateMe } from '#app/use-cases/access/session/update-me/update-me.hook'
 import { useCompanyContext } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
 import { DocumentTitleProvider } from '../../../_shared/document-title/document-title'
-import { loadLanguage } from '../../../_shared/i18n/i18n'
 import { AboutMenu } from './about-menu'
+import { AccountMenu } from './account-menu'
 
 const workspaceRoute = getRouteApi('/c/$slug')
 const RouterCompanyLink = createLink(CompanyLink)
@@ -101,105 +85,4 @@ export function CompanyShell() {
       </AppShell>
     </DocumentTitleProvider>
   )
-}
-
-// AppShell renders it in the sidebar or the side menu; the shell owns the sign-out so its state survives the switch.
-function AccountMenu({ signOut }: { signOut: ReturnType<typeof useSignOut> }) {
-  const { t, i18n } = useTranslation(['companies', 'access', 'api', 'common'])
-  const navigate = useNavigate()
-  const { data: me } = useMe()
-  const language = useLanguageChoice()
-
-  if (!me) return null
-
-  const error = signOut.error ?? language.error
-
-  return (
-    <Menu>
-      <MenuTrigger asChild>
-        <UserButton
-          avatar={<Avatar kind="person" name={me.name ?? me.email} />}
-          name={me.name ?? undefined}
-          email={me.email}
-          aria-busy={signOut.isPending || !!language.pending || undefined}
-        />
-      </MenuTrigger>
-      <MenuContent aria-label={t('companies:shell.account_menu')}>
-        <MenuHeader>
-          <span dir="auto">{me.name ?? me.email}</span>
-          {me.name && (
-            <Text dir="auto" size="xs" tone="muted">
-              {me.email}
-            </Text>
-          )}
-        </MenuHeader>
-        <MenuSeparator />
-        <MenuRadioGroup label={t('common:language.label')} value={i18n.language}>
-          {LANGUAGES.map((option) => (
-            <MenuRadioItem
-              key={option}
-              value={option}
-              lang={option}
-              busy={language.pending === option}
-              onSelect={(event) => {
-                // The menu stays open, to show the busy option and then the new language.
-                event.preventDefault()
-                language.choose(option)
-              }}
-            >
-              {LANGUAGE_NAMES[option]}
-            </MenuRadioItem>
-          ))}
-        </MenuRadioGroup>
-        <MenuSeparator />
-        <MenuItem
-          busy={signOut.isPending}
-          onSelect={(event) => {
-            // The menu stays open while signing out, to show the busy state or the error.
-            event.preventDefault()
-            signOut.mutate(undefined, { onSuccess: () => navigate({ to: '/login' }) })
-          }}
-        >
-          {t('common:sign_out')}
-        </MenuItem>
-        {error ? (
-          <MenuHeader>
-            <Text role="alert" tone="negative">
-              {t(errorKeyOf(error))}
-            </Text>
-          </MenuHeader>
-        ) : null}
-      </MenuContent>
-    </Menu>
-  )
-}
-
-// With a session the choice goes only to the account, never to the cookie. All or nothing: the
-// texts load and the account saves before the app switches.
-function useLanguageChoice() {
-  const { i18n } = useTranslation()
-  const { data: me } = useMe()
-  const updateMe = useUpdateMe()
-  const queryClient = useQueryClient()
-  const meKey = meQueryOptions(useApiClient()).queryKey
-  const [pending, setPending] = useState<Language>()
-  const [error, setError] = useState<unknown>()
-
-  const choose = async (language: Language) => {
-    // Against the account, not the screen: a language shown by the company's default is saved too.
-    if (language === me?.language || pending) return
-    setPending(language)
-    setError(undefined)
-    try {
-      await loadLanguage(language)
-      await updateMe.mutateAsync({ language })
-      // A sign-out or another account while saving: the page is no longer that account's.
-      if (queryClient.getQueryData(meKey)?.id === me?.id) await i18n.changeLanguage(language)
-    } catch (failure) {
-      setError(failure)
-    }
-    setPending(undefined)
-  }
-
-  return { pending, error, choose }
 }

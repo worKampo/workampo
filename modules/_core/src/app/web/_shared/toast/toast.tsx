@@ -10,7 +10,11 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 
-type Message = { tone: 'success' | 'error'; text: string }
+type Message = {
+  tone: 'success' | 'error'
+  text: string
+  action?: { label: string; onAction: () => void }
+}
 type Shown = Message & { id: number }
 
 const SHOWN_MS = { success: 4000, error: 8000 }
@@ -66,6 +70,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           tone={shown.tone}
           closeLabel={t('toast.close')}
           onClose={hide}
+          action={
+            shown.action && {
+              label: shown.action.label,
+              onAction: () => {
+                hide()
+                shown.action?.onAction()
+              },
+            }
+          }
           onPointerEnter={() => setPointerOn(true)}
           onPointerLeave={() => setPointerOn(false)}
           onFocus={() => setFocusOn(true)}
