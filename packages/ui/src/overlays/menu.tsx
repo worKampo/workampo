@@ -139,6 +139,78 @@ export function MenuItem({
   )
 }
 
+// A group's name inside a menu, not an item: «Legal».
+export function MenuLabel({ className, ...props }: ComponentProps<typeof DropdownMenu.Label>) {
+  return (
+    <DropdownMenu.Label
+      className={cx('px-2.5 py-1.5 text-xs font-medium text-text-2', className)}
+      {...props}
+    />
+  )
+}
+
+// An item that is a link to another site: it opens in its own tab, so the app keeps its state.
+export function MenuLink({
+  className,
+  children,
+  ...props
+}: Omit<ComponentProps<'a'>, 'target' | 'rel'>) {
+  return (
+    <DropdownMenu.Item asChild>
+      <a
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cx(itemClassName, className)}
+        {...props}
+      >
+        <span className="min-w-0 grow truncate">{children}</span>
+        <MenuIcon name="external" />
+      </a>
+    </DropdownMenu.Item>
+  )
+}
+
+// The mark of an item that is not there yet; the item itself is disabled.
+export function MenuTag({ className, ...props }: ComponentProps<'span'>) {
+  return (
+    <span
+      className={cx('ms-auto rounded-md bg-surface-hover px-1.5 text-xs text-text-2', className)}
+      {...props}
+    />
+  )
+}
+
+const ICON_PATHS = {
+  copy: (
+    <>
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M5 15V6a2 2 0 0 1 2-2h8" />
+    </>
+  ),
+  check: <path d="m5 12 5 5 9-10" />,
+  external: (
+    <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+  ),
+}
+
+// The trailing icon of an item, after its text.
+export function MenuIcon({ name }: { name: keyof typeof ICON_PATHS }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className={cx('size-4 shrink-0', name === 'check' && 'text-pos')}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {ICON_PATHS[name]}
+    </svg>
+  )
+}
+
 export function MenuRadioGroup({
   label,
   ...props

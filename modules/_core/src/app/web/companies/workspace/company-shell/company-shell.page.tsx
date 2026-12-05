@@ -23,7 +23,7 @@ import { useUpdateMe } from '#app/use-cases/access/session/update-me/update-me.h
 import { useCompanyContext } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
 import { DocumentTitleProvider } from '../../../_shared/document-title/document-title'
 import { loadLanguage } from '../../../_shared/i18n/i18n'
-import { WebVersion } from './web-version'
+import { AboutMenu } from './about-menu'
 
 const workspaceRoute = getRouteApi('/c/$slug')
 const RouterCompanyLink = createLink(CompanyLink)
@@ -89,7 +89,12 @@ export function CompanyShell() {
         nav={menu.map(({ module, Items }) => (
           <Items key={module} slug={slug} NavLink={RouterNavItem} />
         ))}
-        user={<AccountMenu signOut={signOut} />}
+        user={
+          <>
+            <AboutMenu />
+            <AccountMenu signOut={signOut} />
+          </>
+        }
         topbar={<TopbarCompany avatar={avatar} name={company.name} />}
       >
         <Outlet />
@@ -157,7 +162,6 @@ function AccountMenu({ signOut }: { signOut: ReturnType<typeof useSignOut> }) {
         >
           {t('common:sign_out')}
         </MenuItem>
-        <WebVersion />
         {error ? (
           <MenuHeader>
             <Text role="alert" tone="negative">

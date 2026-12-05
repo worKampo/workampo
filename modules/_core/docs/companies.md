@@ -317,27 +317,29 @@ Rule: La app se puede usar con teclado y lector de pantalla desde que carga
     And con movimiento reducido el cargador no se anima
 
 @issue(#266)
-Rule: El menú de usuario dice qué versión de la web tiene cargada el navegador
+Rule: «Sobre worKampo» dice qué versión de la web tiene cargada el navegador, fuera del menú de usuario, que es solo de la cuenta
 
   @id:companies-266-1
-  Example: El menú de usuario muestra la versión de la web
+  Example: «Sobre worKampo» muestra la versión de la web
     Given la web cargada es la versión "3fa9c1e07b2d" del 4 de diciembre de 2026
     And la app está en español
-    When abro mi menú de usuario
+    When abro «Sobre worKampo», encima de mi usuario en el menú lateral
     Then veo "Versión del 4 dic 2026 · 3fa9c1e07b2d"
+    And mi menú de usuario no muestra la versión
 
   @id:companies-266-2
   Example: La versión se copia con un clic
-    Given tengo abierto mi menú de usuario
-    When elijo copiar la versión
+    Given tengo abierto «Sobre worKampo»
+    When elijo la versión
     Then el portapapeles tiene "3fa9c1e07b2d"
     And veo que se ha copiado
 
   @id:companies-266-3
   Example: Novedades abre el changelog
-    Given tengo abierto mi menú de usuario
+    Given tengo abierto «Sobre worKampo»
     When elijo "Novedades"
     Then se abre la página de novedades del sitio público en otra pestaña
+
 ```
 
 ## Terms

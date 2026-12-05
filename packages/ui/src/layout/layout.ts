@@ -1,4 +1,5 @@
 export {
+  AboutButton,
   AppShell,
   type AppShellLabels,
   CompanyLink,

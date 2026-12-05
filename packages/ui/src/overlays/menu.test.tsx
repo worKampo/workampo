@@ -5,10 +5,13 @@ import {
   MenuContent,
   MenuHeader,
   MenuItem,
+  MenuLabel,
+  MenuLink,
   MenuRadioGroup,
   MenuRadioItem,
   MenuScope,
   MenuSeparator,
+  MenuTag,
   MenuTrigger,
 } from './menu'
 
@@ -250,4 +253,30 @@ it('the checked option is outlined in forced colours, where the check mark alone
   expect(checked.getAttribute('aria-checked')).toBe('true')
   const classes = checked.className.split(/\s+/)
   expect(classes).toContain('forced-colors:aria-checked:outline-solid')
+})
+
+it('@id:companies-266-3 a link item opens in its own tab without handing over the opener', async () => {
+  render(
+    <Menu>
+      <MenuTrigger aria-label="Sobre">Sobre</MenuTrigger>
+      <MenuContent>
+        <MenuLabel>Legal</MenuLabel>
+        <MenuLink href="/es/docs/changelog">Novedades</MenuLink>
+        <MenuItem disabled>
+          Ayuda
+          <MenuTag>Próximamente</MenuTag>
+        </MenuItem>
+      </MenuContent>
+    </Menu>,
+  )
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Sobre' }), { key: 'Enter' })
+
+  const link = await screen.findByRole('menuitem', { name: 'Novedades' })
+  expect(link.getAttribute('href')).toBe('/es/docs/changelog')
+  expect(link.getAttribute('target')).toBe('_blank')
+  expect(link.getAttribute('rel')).toBe('noopener noreferrer')
+  const soon = screen.getByRole('menuitem', { name: /Ayuda/ })
+  expect(soon.getAttribute('aria-disabled')).toBe('true')
+  expect(soon.textContent).toContain('Próximamente')
+  expect(screen.getByText('Legal').getAttribute('role')).not.toBe('menuitem')
 })

@@ -312,7 +312,7 @@ describe('the company shell', () => {
       within(menu)
         .getAllByRole('menuitem')
         .map((item) => item.textContent),
-    ).toEqual(['Cerrar sesión', 'Novedades'])
+    ).toEqual(['Cerrar sesión'])
     await userEvent.click(within(menu).getByRole('menuitem', { name: 'Cerrar sesión' }))
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
@@ -746,35 +746,41 @@ describe('the company language', () => {
   })
 })
 
-describe('the web version in the account menu', () => {
+describe('«Sobre worKampo»', () => {
   const VERSION = '3fa9c1e07b2d'
   const BUILD_DATE = '2026-12-04T09:30:00Z'
 
-  async function openMenu() {
+  async function openAboutMenu(options: { buildDate?: string } = { buildDate: BUILD_DATE }) {
     renderApp({
       path: '/c/northwind',
       answer: shellApi(),
       version: VERSION,
-      buildDate: BUILD_DATE,
+      ...(options.buildDate && { buildDate: options.buildDate }),
     })
     await screen.findByText(HOME)
-    return (await openAccountMenu(/Ana/)).menu
+    const [about] = await screen.findAllByRole('button', { name: 'Sobre worKampo' })
+    if (!about) throw new Error('no «Sobre worKampo» button')
+    about.focus()
+    await userEvent.keyboard('{Enter}')
+    return screen.findByRole('menu')
   }
 
   afterEach(() => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
   })
 
-  it('@id:companies-266-1 shows the version with its date in the language of the app', async () => {
-    const menu = await openMenu()
+  it('@id:companies-266-1 the platform menu shows the version of the web, away from the account menu', async () => {
+    const menu = await openAboutMenu()
 
     const line = within(menu).getByRole('menuitem', { name: /Versión del/ })
     expect(line.textContent).toContain('Versión del 4 dic 2026 · 3fa9c1e07b2d')
+    const { menu: account } = await openAccountMenu(/Ana/)
+    expect(within(account).queryByText(/Versión del|Novedades/)).toBeNull()
   })
 
   it('@id:companies-266-2 copies the whole version and says so', async () => {
     const writeText = vi.fn(async () => {})
-    const menu = await openMenu()
+    const menu = await openAboutMenu()
     // setup() installs its own clipboard; the stub goes after it.
     const user = userEvent.setup()
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
@@ -785,8 +791,8 @@ describe('the web version in the account menu', () => {
     await waitFor(() => expect(within(menu).getByRole('status').textContent).toBe('Copiada'))
   })
 
-  it('@id:companies-266-2 says so when the browser refuses to copy', async () => {
-    const menu = await openMenu()
+  it('says so when the browser refuses to copy', async () => {
+    const menu = await openAboutMenu()
     const user = userEvent.setup()
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
 
@@ -796,7 +802,7 @@ describe('the web version in the account menu', () => {
   })
 
   it('@id:companies-266-3 «Novedades» opens the public changelog in another tab', async () => {
-    const menu = await openMenu()
+    const menu = await openAboutMenu()
 
     const link = within(menu).getByRole('menuitem', { name: 'Novedades' })
     expect(link.getAttribute('href')).toBe('/es/docs/changelog')
@@ -804,11 +810,20 @@ describe('the web version in the account menu', () => {
     expect(link.getAttribute('rel')).toContain('noopener')
   })
 
+  it('marks what does not exist yet as disabled', async () => {
+    const menu = await openAboutMenu()
+
+    for (const name of [/Ayuda/, /Informar de un problema/, /Privacidad/, /Términos/]) {
+      const item = within(menu).getByRole('menuitem', { name })
+      expect(item.getAttribute('aria-disabled')).toBe('true')
+      expect(item.textContent).toContain('Próximamente')
+    }
+  })
+
   it('shows no version line when the build has no date', async () => {
-    renderApp({ path: '/c/northwind', answer: shellApi() })
-    await screen.findByText(HOME)
-    const { menu } = await openAccountMenu(/Ana/)
+    const menu = await openAboutMenu({})
 
     expect(within(menu).queryByText(/Versión del/)).toBeNull()
+    expect(within(menu).getByRole('menuitem', { name: 'Novedades' })).toBeTruthy()
   })
 })

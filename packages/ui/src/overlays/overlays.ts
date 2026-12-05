@@ -3,10 +3,14 @@ export {
   Menu,
   MenuContent,
   MenuHeader,
+  MenuIcon,
   MenuItem,
+  MenuLabel,
+  MenuLink,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
+  MenuTag,
   MenuTrigger,
 } from './menu'
 export { Tooltip } from './tooltip'

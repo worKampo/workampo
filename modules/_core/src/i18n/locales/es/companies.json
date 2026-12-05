@@ -61,12 +61,20 @@
     "open_nav": "Abrir menú",
     "close_nav": "Cerrar menú",
     "nav_dialog": "Menú",
-    "version": {
-      "line": "Versión del {{date}} · {{version}}",
+    "about": {
+      "trigger": "Sobre {{appName}}",
+      "menu": "Información de {{appName}}",
+      "soon": "Próximamente",
+      "help": "Ayuda",
+      "news": "Novedades",
+      "report": "Informar de un problema",
+      "legal": "Legal",
+      "privacy": "Privacidad",
+      "terms": "Términos",
+      "version": "Versión del {{date}} · {{version}}",
       "copy": "Copiar la versión",
       "copied": "Copiada",
-      "copy_failed": "No se ha podido copiar. Selecciona la versión y cópiala.",
-      "whats_new": "Novedades"
+      "copy_failed": "No se ha podido copiar. Selecciona la versión y cópiala."
     }
   }
 }
