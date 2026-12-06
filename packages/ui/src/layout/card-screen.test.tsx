@@ -7,10 +7,14 @@ import { CardScreen } from './card-screen'
 // `actions` (the bar's right), `legal` (the footer's text) and `brand` (what the bar's left shows instead of the worKampo logo, e.g. the company on the checkout return) are spread so these compile before they exist.
 const parts = (extra: { actions?: ReactNode; legal?: ReactNode; brand?: ReactNode }) => extra
 
+// The logo's name is split in two weights («wor» + <b>Kampo</b>), so Testing Library's own-text match cannot find it.
+const logoIn = (container: HTMLElement) =>
+  within(container).getAllByText((_, el) => el?.textContent === 'worKampo')[0] as HTMLElement
+
 const follows = (a: Node, b: Node) =>
   a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
 
-it.fails('CardScreen has the bar (banner) with the logo and its actions, the card in main and the footer (contentinfo)', () => {
+it('CardScreen has the bar (banner) with the logo and its actions, the card in main and the footer (contentinfo)', () => {
   render(
     <CardScreen
       title="Sign in"
@@ -24,7 +28,7 @@ it.fails('CardScreen has the bar (banner) with the logo and its actions, the car
   const main = screen.getByRole('main')
   const footer = screen.getByRole('contentinfo')
   const heading = screen.getByRole('heading', { level: 1, name: 'Sign in' })
-  expect(within(banner).getByText('worKampo')).toBeTruthy()
+  expect(logoIn(banner)).toBeTruthy()
   expect(within(banner).getByRole('combobox', { name: 'Language' })).toBeTruthy()
   expect(main.contains(heading)).toBe(true)
   expect(main.textContent).toContain('form')
@@ -38,7 +42,7 @@ it.fails('CardScreen has the bar (banner) with the logo and its actions, the car
   expect(follows(main, footer)).toBeTruthy()
 })
 
-it.fails('CardScreen keeps the logo out of the card, which has the title and the task only', () => {
+it('CardScreen keeps the logo out of the card, which has the title and the task only', () => {
   render(<CardScreen title="Sign in">form</CardScreen>)
 
   const card = document.querySelector('[data-slot="card"]')
@@ -48,7 +52,7 @@ it.fails('CardScreen keeps the logo out of the card, which has the title and the
   expect(card?.contains(screen.getByRole('banner'))).toBe(false)
 })
 
-it.fails('CardScreen puts nothing at the right of the bar without actions, and no slot under the card', () => {
+it('CardScreen puts nothing at the right of the bar without actions, and no slot under the card', () => {
   render(<CardScreen title="Sign in">form</CardScreen>)
 
   const banner = screen.getByRole('banner')
@@ -60,7 +64,7 @@ it.fails('CardScreen puts nothing at the right of the bar without actions, and n
   expect(screen.getByRole('main').lastElementChild?.contains(card)).toBe(true)
 })
 
-it.fails('CardScreen centres the card between bar and footer and, when it does not fit, starts at the top (safe center)', () => {
+it('CardScreen centres the card between bar and footer and, when it does not fit, starts at the top (safe center)', () => {
   render(<CardScreen title="Sign in">form</CardScreen>)
 
   const main = screen.getByRole('main')
@@ -70,7 +74,7 @@ it.fails('CardScreen centres the card between bar and footer and, when it does n
   expect(main.className).toMatch(/items-center/)
 })
 
-it.fails('CardScreen fills the screen on the chrome background, the footer at the bottom', () => {
+it('CardScreen fills the screen on the chrome background, the footer at the bottom', () => {
   render(<CardScreen title="Sign in">form</CardScreen>)
 
   const page = screen.getByRole('main').parentElement
@@ -105,7 +109,7 @@ it('CardScreen without focusTitle keeps the default outline of the h1', () => {
   expect(screen.getByRole('heading', { level: 1 }).className).not.toMatch(/outline-none/)
 })
 
-it.fails('CardScreen with a brand shows it at the left of the bar, in place of the worKampo logo', () => {
+it('CardScreen with a brand shows it at the left of the bar, in place of the worKampo logo', () => {
   render(
     <CardScreen
       title="Pago recibido"
@@ -118,7 +122,7 @@ it.fails('CardScreen with a brand shows it at the left of the bar, in place of t
   const banner = screen.getByRole('banner')
   expect(within(banner).getByText('Northwind Logistics')).toBeTruthy()
   expect(within(banner).getByTestId('company-avatar')).toBeTruthy()
-  expect(screen.queryByText('worKampo')).toBeNull()
+  expect(screen.queryAllByText((_, el) => el?.textContent === 'worKampo')).toHaveLength(0)
   // The company is in the bar only, never inside the card.
   expect(document.querySelector('[data-slot="card"]')?.textContent).not.toContain('Northwind')
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
@@ -127,5 +131,14 @@ it.fails('CardScreen with a brand shows it at the left of the bar, in place of t
 it('CardScreen without a brand shows the worKampo logo in the bar', () => {
   render(<CardScreen title="Sign in">form</CardScreen>)
 
-  expect(screen.getByText('worKampo')).toBeTruthy()
+  expect(logoIn(screen.getByRole('banner'))).toBeTruthy()
+})
+
+it('CardScreen logo name has «wor» in normal weight and «Kampo» in a heavier one', () => {
+  render(<CardScreen title="Sign in">form</CardScreen>)
+
+  const kampo = within(screen.getByRole('banner')).getByText('Kampo')
+  const wor = within(screen.getByRole('banner')).getByText('wor')
+  expect(kampo.className).toMatch(/(^|\s)font-semibold(\s|$)/)
+  expect(wor.className).not.toMatch(/font-(semibold|bold|medium)/)
 })

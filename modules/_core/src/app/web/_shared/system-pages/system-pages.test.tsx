@@ -72,9 +72,13 @@ function statusIcon(heading: HTMLElement) {
 // Ticket 280, round 6: the bar holds the logo and nothing else; the footer is text, with no links yet.
 const YEAR = new Date().getFullYear()
 
+// The logo's name is split in two weights («wor» + <b>Kampo</b>), so Testing Library's own-text match cannot find it.
+const logoIn = (container: HTMLElement) =>
+  within(container).getAllByText((_, el) => el?.textContent === 'worKampo')[0] as HTMLElement
+
 function expectBareBarAndFooter() {
   const banner = screen.getByRole('banner')
-  expect(within(banner).getByText('worKampo')).toBeTruthy()
+  expect(logoIn(banner)).toBeTruthy()
   expect(within(banner).queryByRole('combobox')).toBeNull()
   expect(within(banner).queryByRole('button')).toBeNull()
   expect(within(banner).queryByRole('link')).toBeNull()
@@ -103,7 +107,7 @@ describe('the root 404', () => {
     await waitFor(() => expect(router.state.location.pathname).not.toBe('/no-existe'))
   })
 
-  it.fails('@id:companies-280-3 the 404 has its decorative icon in the info colour, only the logo in the bar and the legal footer', async () => {
+  it('@id:companies-280-3 the 404 has its decorative icon in the info colour, only the logo in the bar and the legal footer', async () => {
     renderApp({ path: '/no-existe', answer: me })
 
     const heading = await screen.findByRole('heading', NOT_FOUND)
@@ -180,7 +184,7 @@ describe('the root 500', () => {
     expect(home.getAttribute('href')).toBe('/')
   }, 15_000)
 
-  it.fails('@id:companies-280-3 the 500 has its decorative icon in the negative colour, the bare bar and the legal footer', async () => {
+  it('@id:companies-280-3 the 500 has its decorative icon in the negative colour, the bare bar and the legal footer', async () => {
     renderApp({
       path: '/c/northwind',
       answer: failingCompany(() => problem({ status: 500, code: 'api.unexpected' })),

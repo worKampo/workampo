@@ -17,6 +17,7 @@ export function SystemPage({
   code,
   reference,
   actions,
+  legal,
 }: {
   status?: keyof typeof STATUS
   title: ReactNode
@@ -24,6 +25,8 @@ export function SystemPage({
   code: ReactNode
   reference?: ReactNode
   actions: ReactNode
+  // The footer text.
+  legal?: ReactNode
 }) {
   const { tint, glyph } = STATUS[status]
 
@@ -31,6 +34,7 @@ export function SystemPage({
     <CardScreen
       title={title}
       focusTitle
+      legal={legal}
       titleIcon={
         <span
           className={cx('flex size-10 shrink-0 items-center justify-center rounded-full', tint)}

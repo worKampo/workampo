@@ -317,6 +317,10 @@ function held() {
 const shownOption = (select: HTMLElement) =>
   within(select).getByRole('option', { selected: true }).textContent
 
+// The logo's name is split in two weights («wor» + <b>Kampo</b>), so Testing Library's own-text match cannot find it.
+const logoIn = (container: HTMLElement) =>
+  within(container).getAllByText((_, el) => el?.textContent === 'worKampo')[0] as HTMLElement
+
 const languageSelect = (name: 'Language' | 'Idioma' = 'Language') =>
   screen.findByRole('combobox', { name })
 
@@ -405,16 +409,16 @@ describe('choosing the language before signing in', () => {
     expect(shownOption(await languageSelect('Idioma'))).toBe('Español')
   })
 
-  it.fails('@id:access-280-1 the language select is in the top bar, after the logo and before the card', async () => {
+  it('@id:access-280-1 the language select is in the top bar, after the logo and before the card', async () => {
     renderApp({ path: '/login', answer: signInApi })
 
     const select = await languageSelect()
 
     const banner = screen.getByRole('banner')
-    expect(within(banner).getByText('worKampo')).toBeTruthy()
+    expect(logoIn(banner)).toBeTruthy()
     expect(banner.contains(select)).toBe(true)
     expect(screen.getByRole('main').contains(select)).toBe(false)
-    const logo = within(banner).getByText('worKampo')
+    const logo = logoIn(banner)
     const heading = screen.getByRole('heading', { level: 1 })
     const follows = (a: Node, b: Node) =>
       a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
@@ -477,7 +481,7 @@ describe('choosing the language before signing in', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
-  it.fails('@id:access-280-1 the email field keeps the first focus, and the select, in the bar, comes before it in the tab order', async () => {
+  it('@id:access-280-1 the email field keeps the first focus, and the select, in the bar, comes before it in the tab order', async () => {
     renderApp({ path: '/login', answer: signInApi })
     const email = await screen.findByRole('textbox')
     const select = await languageSelect()
@@ -530,14 +534,14 @@ describe('the legal footer before signing in', () => {
     expect(screen.getByRole('main').contains(footer)).toBe(false)
   }
 
-  it.fails('@id:access-280-2 the sign-in screen ends with the notice that continuing accepts the terms', async () => {
+  it('@id:access-280-2 the sign-in screen ends with the notice that continuing accepts the terms', async () => {
     renderApp({ path: '/login', answer: signInApi })
     await screen.findByRole('textbox')
 
     expectLegalFooter()
   })
 
-  it.fails('@id:access-280-2 the code screen has the same footer and the language select in the bar', async () => {
+  it('@id:access-280-2 the code screen has the same footer and the language select in the bar', async () => {
     renderApp({ path: '/login', answer: signInApi })
     await userEvent.type(await screen.findByRole('textbox'), 'ana@example.com')
     await userEvent.click(screen.getByRole('button', { name: 'Continuar' }))

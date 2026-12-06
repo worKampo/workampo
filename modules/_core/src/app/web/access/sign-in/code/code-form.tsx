@@ -6,6 +6,7 @@ import { Field, Form, Input } from '@workampo/ui/forms'
 import { CardScreen } from '@workampo/ui/layout'
 import { Trans, useTranslation } from 'react-i18next'
 import { useDocumentTitle } from '../../../_shared/document-title/document-title'
+import { useLegalText } from '../../../_shared/legal-footer/legal-text'
 import { RouterTextLink } from '../../../_shared/router/router-text-link'
 import { LanguageSelect, useLanguageSelect } from '../language-select'
 import { useCodePage } from './code.hook'
@@ -18,10 +19,15 @@ export function CodeForm({ email, returnTo }: { email: string; returnTo?: string
     onSignedIn: () => (returnTo ? navigate({ href: returnTo }) : navigate({ to: '/' })),
   })
   const language = useLanguageSelect()
+  const legal = useLegalText(true)
   useDocumentTitle(t('code.title'))
 
   return (
-    <CardScreen title={t('code.title')} footer={<LanguageSelect {...language.select} />}>
+    <CardScreen
+      title={t('code.title')}
+      actions={<LanguageSelect {...language.select} />}
+      legal={legal}
+    >
       {language.failed && <Banner variant="negative">{t('common:errors.unexpected')}</Banner>}
       <Text>
         <Trans

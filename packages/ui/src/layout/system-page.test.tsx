@@ -33,7 +33,7 @@ describe('SystemPage', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   })
 
-  it.fails('@id:companies-280-3 the bar (banner) has the logo and nothing at its right, and the page has a footer, outside the card', async () => {
+  it('@id:companies-280-3 the bar (banner) has the logo and nothing at its right, and the page has a footer, outside the card', async () => {
     const { main } = await renderNotFound()
 
     const banner = screen.getByRole('banner')

@@ -6,6 +6,7 @@ import { Field, Form, Input } from '@workampo/ui/forms'
 import { CardScreen } from '@workampo/ui/layout'
 import { useTranslation } from 'react-i18next'
 import { useDocumentTitle } from '../../../_shared/document-title/document-title'
+import { useLegalText } from '../../../_shared/legal-footer/legal-text'
 import { LanguageSelect, useLanguageSelect } from '../language-select'
 import { useLoginPage } from './login.hook'
 
@@ -21,10 +22,15 @@ export function LoginPage() {
       navigate({ to: '/login/code', state: { signInEmail: email, signInReturnTo: returnTo } }),
   })
   const language = useLanguageSelect()
+  const legal = useLegalText(true)
   useDocumentTitle(t('login.title'))
 
   return (
-    <CardScreen title={t('login.title')} footer={<LanguageSelect {...language.select} />}>
+    <CardScreen
+      title={t('login.title')}
+      actions={<LanguageSelect {...language.select} />}
+      legal={legal}
+    >
       {language.failed && <Banner variant="negative">{t('common:errors.unexpected')}</Banner>}
       <Text tone="muted">{t('login.subtitle')}</Text>
       <Form onSubmit={page.submit}>

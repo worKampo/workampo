@@ -12,6 +12,11 @@
     "label": "Accessible name of the language picker on the sign-in screens; the options are language names, always written in their own language.",
     "_screen": "The interface language picker: on the sign-in screens and in the account menu."
   },
+  "legal": {
+    "signed_in": "Footer of the card screens and system pages: copyright with the current year, then the names «Terms» and «Privacy» as plain text (no links until the legal pages exist), separated by middle dots. {{year}} is the current year, {{appName}} the product name.",
+    "accepting": "Footer of the sign-in screens: copyright with the year, then a sentence saying that continuing accepts the terms of use and the privacy policy; those two names are plain text for now. {{year}} is the current year, {{appName}} the product name.",
+    "_screen": "The legal footer under every card screen and system page."
+  },
   "system_pages": {
     "not_found": {
       "title": "Heading of the 404 page; also the browser tab title before ' · ' and the app name.",

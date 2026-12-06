@@ -6,6 +6,7 @@ import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '#app/use-cases/_shared/api-error'
 import { useDocumentTitle } from '../document-title/document-title'
+import { useLegalText } from '../legal-footer/legal-text'
 import { useReloadAfterChunkError } from '../new-version/chunk-reload'
 
 // A fixed destination: never built from returnTo or anything else in the URL.
@@ -22,6 +23,7 @@ function HomeLink() {
 export function NotFoundPage() {
   const { t } = useTranslation('common')
   useDocumentTitle(t('system_pages.not_found.title'))
+  const legal = useLegalText()
 
   return (
     <SystemPage
@@ -30,6 +32,7 @@ export function NotFoundPage() {
       body={t('system_pages.not_found.body')}
       code={t('system_pages.not_found.code')}
       actions={<HomeLink />}
+      legal={legal}
     />
   )
 }
@@ -90,6 +93,7 @@ function Reference({ reference }: { reference: string }) {
 export function ErrorPage({ error }: ErrorComponentProps) {
   const { t } = useTranslation('common')
   useDocumentTitle(t('system_pages.error.title'))
+  const legal = useLegalText()
   const isReloading = useReloadAfterChunkError(error)
   const reference = error instanceof ApiError ? error.reference : undefined
   if (isReloading) return null
@@ -106,6 +110,7 @@ export function ErrorPage({ error }: ErrorComponentProps) {
           <HomeLink />
         </>
       }
+      legal={legal}
     />
   )
 }
