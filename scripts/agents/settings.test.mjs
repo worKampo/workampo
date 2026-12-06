@@ -39,6 +39,11 @@ const DENIED = [
   'echo a; gh pr create',
   'cat f.md | gh issue edit 5 --body-file -',
   "gh api graphql -f query='mutation { addBlockedBy(input: {}) { clientMutationId } }'",
+  "gh api repos/o/r/issues/15/comments -f body='a comment'",
+  'gh api repos/o/r/issues/15/comments -F body=@c.md',
+  'gh api repos/o/r/issues/15/labels --field labels[]=size:M',
+  'gh api repos/o/r/issues/15/labels --raw-field labels[]=size:M',
+  'gh api repos/o/r/issues/15 --input body.json',
   "GH_TOKEN=$(node scripts/github/app-token.mjs) gh api graphql -f query='mutation { addBlockedBy(input: {}) { clientMutationId } }'",
 ]
 const ALLOWED = [
@@ -50,6 +55,7 @@ const ALLOWED = [
   'grep -rn "gh issue create" docs',
   'gh issue list --state open',
   "gh api graphql -f query='query { viewer { login } }'",
+  "gh api repos/o/r/issues --paginate --jq '.[] | .number'",
 ]
 
 for (const tool of ['Bash', 'PowerShell'])

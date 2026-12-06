@@ -152,6 +152,8 @@ export function actor(args, io) {
   // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
   return (command, commandArgs, options) => {
     if (!args.dryRun) return io.run(command, commandArgs, options)
+    // --json prints only the result object.
+    if (args.json) return ''
     io.log(`Would run: ${[command, ...commandArgs].map(shown).join(' ')}`)
     if (options?.input) io.log(options.input)
     return ''

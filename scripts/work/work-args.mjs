@@ -129,8 +129,11 @@ export function parseArgs(argv) {
     else if (arg === '--replace' && args.subcommand === 'comment') args.replace = true
     else if (arg === '--refined-ok' && command === 'start') args.refinedOk = true
     else if (arg.startsWith('-')) throw new Error(`Unknown option "${arg}".\n\n${HELP}`)
-    else if (command === 'board' && !/^#?\d+$/.test(arg)) args.column = arg
-    else args.numbers.push(parseIssueNumber(arg))
+    else if (command === 'board' && !/^#?\d+$/.test(arg)) {
+      if (args.column)
+        throw new Error(`board move takes one column, got "${args.column}" and "${arg}".`)
+      args.column = arg
+    } else args.numbers.push(parseIssueNumber(arg))
   }
   if (command === 'resume' && args.numbers.length > 1)
     throw new Error('resume takes at most one issue number.')
@@ -165,6 +168,8 @@ export function parseArgs(argv) {
       throw new Error('issue comment takes no --label nor --remove-label.')
     if (args.subcommand === 'create' && args.removeLabels.length)
       throw new Error('issue create takes no --remove-label.')
+    const both = args.labels.filter((label) => args.removeLabels.includes(label))
+    if (both.length) throw new Error(`--label and --remove-label both name ${both.join(', ')}.`)
     if (
       args.subcommand === 'edit' &&
       !ISSUE_OPTIONS.edit.some((key) => args[key] !== undefined) &&

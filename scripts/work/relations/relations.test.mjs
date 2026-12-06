@@ -14,11 +14,12 @@ const handle = async (run, { args, responses }) => {
 }
 
 // block
-const block = (args, blockedBy = '[12]') =>
+const BLOCKED_BY = `gh api --paginate repos/${R}/issues/15/dependencies/blocked_by`
+const block = (args, blockedBy = '12\n') =>
   handle(blockVerb, {
     args: { numbers: [15], by: 9, ...args },
     responses: {
-      [`${API}/issues/15/dependencies/blocked_by`]: blockedBy,
+      [BLOCKED_BY]: blockedBy,
       [`${API}/issues/9 --jq .id`]: '555\n',
       'gh api -X POST': '{}',
     },
@@ -28,15 +29,16 @@ test('block: reads the blockers, resolves the id of m and posts the dependency',
   const { io, error } = await block({ json: true })
   assert.equal(error, null)
   assert.deepEqual(gh(io), [
-    `${API}/issues/15/dependencies/blocked_by --jq [.[].number]`,
+    `${BLOCKED_BY} --jq .[].number`,
     `${API}/issues/9 --jq .id`,
     `gh api -X POST repos/${R}/issues/15/dependencies/blocked_by -F issue_id=555`,
   ])
   assert.deepEqual(io.output, [JSON.stringify({ number: 15, blockedBy: 9, added: true })])
 })
 
-test('block: already linked writes nothing', async () => {
-  const { io, error } = await block({ json: true }, '[9,12]')
+test('block: already linked writes nothing, on any page of the blockers', async () => {
+  // --paginate --jq prints one number per line across the pages.
+  const { io, error } = await block({ json: true }, '3\n7\n12\n9\n')
   assert.equal(error, null)
   assert.equal(gh(io).length, 1)
   assert.deepEqual(writeCalls(io), [])
@@ -53,6 +55,14 @@ test('block: --dry-run writes nothing', async () => {
   const { io, error } = await block({ dryRun: true })
   assert.equal(error, null)
   assert.deepEqual(writeCalls(io), [])
+})
+
+test('block: --dry-run --json prints only the object it would return', async () => {
+  const { io, error } = await block({ dryRun: true, json: true })
+  assert.equal(error, null)
+  assert.deepEqual(io.output, [
+    JSON.stringify({ number: 15, blockedBy: 9, added: true, dryRun: true }),
+  ])
 })
 
 // sub-issue

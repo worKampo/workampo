@@ -6,8 +6,10 @@ function refuse(problems) {
   if (problems.length) throw new Error(`Refused:\n- ${problems.join('\n- ')}`)
 }
 
+// --dry-run prints its "Would run" lines, or with --json the object it would return.
 function report(io, { args, data, line }) {
-  if (!args.dryRun) io.log(args.json ? JSON.stringify(data) : line)
+  if (args.json) io.log(JSON.stringify(args.dryRun ? { ...data, dryRun: true } : data))
+  else if (!args.dryRun) io.log(line)
 }
 
 export function block(io, { args, config }) {
@@ -15,9 +17,17 @@ export function block(io, { args, config }) {
   const [number] = args.numbers
   const by = args.by
   refuse(number === by ? [`#${number} cannot block itself`] : [])
-  const blockers = JSON.parse(
-    gh(io, ['api', `${repo}/issues/${number}/dependencies/blocked_by`, '--jq', '[.[].number]']),
-  )
+  // One number per line across every page.
+  const blockers = gh(io, [
+    'api',
+    '--paginate',
+    `${repo}/issues/${number}/dependencies/blocked_by`,
+    '--jq',
+    '.[].number',
+  ])
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(Number)
   const added = !blockers.includes(by)
   if (added) {
     const id = gh(io, ['api', `${repo}/issues/${by}`, '--jq', '.id'])

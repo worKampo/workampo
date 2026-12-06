@@ -19,6 +19,11 @@
       "Bash(gh api *-X*)",
       "Bash(gh api *--method*)",
       "Bash(gh api graphql *mutation*)",
+      "Bash(gh api *repos/* -f *)",
+      "Bash(gh api *repos/* -F *)",
+      "Bash(gh api *repos/* --field*)",
+      "Bash(gh api *repos/* --raw-field*)",
+      "Bash(gh api *repos/* --input*)",
       "PowerShell(gh issue create*)",
       "PowerShell(gh issue edit*)",
       "PowerShell(gh issue comment*)",
@@ -26,7 +31,12 @@
       "PowerShell(gh project *)",
       "PowerShell(gh api *-X*)",
       "PowerShell(gh api *--method*)",
-      "PowerShell(gh api graphql *mutation*)"
+      "PowerShell(gh api graphql *mutation*)",
+      "PowerShell(gh api *repos/* -f *)",
+      "PowerShell(gh api *repos/* -F *)",
+      "PowerShell(gh api *repos/* --field*)",
+      "PowerShell(gh api *repos/* --raw-field*)",
+      "PowerShell(gh api *repos/* --input*)"
     ]
   },
   "hooks": {

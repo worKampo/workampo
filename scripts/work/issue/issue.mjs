@@ -28,8 +28,10 @@ function refuse(problems) {
   if (problems.length) throw new Error(`Refused:\n- ${problems.join('\n- ')}`)
 }
 
+// --dry-run prints its "Would run" lines, or with --json the object it would return.
 function report(io, { args, data, line }) {
-  io.log(args.json ? JSON.stringify(data) : line)
+  if (args.json) io.log(JSON.stringify(args.dryRun ? { ...data, dryRun: true } : data))
+  else if (!args.dryRun) io.log(line)
 }
 
 const optional = (flag, value) => (value === undefined ? [] : [flag, value])
@@ -60,8 +62,8 @@ export function issueCreate(io, { args, config }) {
     args.milestone,
     ...each('--label', args.labels),
   ])
-  const url = out.trim().split(/\s+/).at(-1)
-  const number = args.dryRun ? '<new>' : Number(url.match(/\/issues\/(\d+)$/)?.[1])
+  const url = args.dryRun ? null : out.trim().split(/\s+/).at(-1)
+  const number = args.dryRun ? null : Number(url.match(/\/issues\/(\d+)$/)?.[1])
   if (!args.dryRun && !Number.isFinite(number))
     throw new Error(`gh issue create printed no issue URL: ${out.trim()}`)
   if (args.refinementFile)
@@ -69,7 +71,7 @@ export function issueCreate(io, { args, config }) {
       act('gh', [
         'issue',
         'comment',
-        String(number),
+        String(number ?? '<new>'),
         '--repo',
         repo,
         '--body-file',
@@ -80,7 +82,6 @@ export function issueCreate(io, { args, config }) {
         `Created #${number} (${url}) but its refinement comment failed: ${error.message}`,
       )
     }
-  if (args.dryRun) return
   report(io, { args, data: { number, url }, line: `Created #${number}: ${url}` })
 }
 
@@ -109,16 +110,16 @@ export function issueComment(io, { args, config }) {
     ])
     url = old.html_url
   } else
-    url = act('gh', [
-      'issue',
-      'comment',
-      String(number),
-      '--repo',
-      repo,
-      '--body-file',
-      args.bodyFile,
-    ]).trim()
-  if (args.dryRun) return
+    url =
+      act('gh', [
+        'issue',
+        'comment',
+        String(number),
+        '--repo',
+        repo,
+        '--body-file',
+        args.bodyFile,
+      ]).trim() || null
   const replaced = Boolean(old)
   report(io, {
     args,
@@ -156,7 +157,12 @@ export function issueEdit(io, { args, config }) {
   const result = {
     title: args.title ?? current.title,
     body: args.bodyFile ? io.readFile(args.bodyFile) : current.body,
-    labels: [...current.labels.map((l) => l.name).filter((n) => !dropped.includes(n)), ...added],
+    labels: [
+      ...new Set([
+        ...current.labels.map((l) => l.name).filter((n) => !dropped.includes(n)),
+        ...added,
+      ]),
+    ],
   }
   refuse([
     ...(args.title === undefined ? [] : textProblems('title', args.title)),
@@ -176,7 +182,6 @@ export function issueEdit(io, { args, config }) {
     ...each('--add-label', added),
     ...each('--remove-label', dropped),
   ])
-  if (args.dryRun) return
   const url = out.trim() || `https://github.com/${repo}/issues/${number}`
   report(io, { args, data: { number, url }, line: `Edited #${number}: ${url}` })
 }

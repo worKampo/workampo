@@ -273,3 +273,23 @@ test('issue edit: --dry-run reads but writes nothing', async () => {
   assert.deepEqual(gh(io), [VIEW])
   assert.deepEqual(writeCalls(io), [])
 })
+
+test('issue edit: a label the issue already has is not counted twice', async () => {
+  const { io, error } = await edit({ labels: ['size:S'], json: true })
+  assert.equal(error, null)
+  assert.equal(writeCalls(io).length, 1)
+})
+
+test('--dry-run --json prints only the object each issue verb would return', async () => {
+  const dry = { dryRun: true, json: true }
+  const outputs = [
+    (await create({ ...dry, refinementFile: 'refine.md' })).io.output,
+    (await talk(dry)).io.output,
+    (await talk({ ...dry, replace: true }, [comment(2)])).io.output,
+    (await edit({ ...dry, labels: ['size:M'] })).io.output,
+  ]
+  for (const output of outputs) {
+    assert.equal(output.length, 1, output.join('\n'))
+    assert.equal(JSON.parse(output[0]).dryRun, true)
+  }
+})

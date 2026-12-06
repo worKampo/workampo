@@ -145,6 +145,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       },
     }
     if (!['help', 'run'].includes(args.command)) ensureAppToken(io)
+    // A GH_TOKEN already set is not trusted: the write verbs check it is the App's.
+    if (['issue', 'board', 'block', 'sub-issue'].includes(args.command) && !args.dryRun)
+      assertIdentity(config, io)
     await commands[args.command](io, { args, config })
   }
   main().catch((error) => {

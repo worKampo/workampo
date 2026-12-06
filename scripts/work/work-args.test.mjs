@@ -121,6 +121,10 @@ test('issue comment and issue edit take one number', () => {
   assert.throws(() => parseArgs(['issue', 'comment', '--body-file', 'c.md']), /one issue number/)
   assert.throws(() => parseArgs(['issue', 'edit', '15', '--replace']), /replace/)
   assert.throws(() => parseArgs(['issue', 'edit', '15', '--json']), /nothing to edit/)
+  assert.throws(
+    () => parseArgs(['issue', 'edit', '15', '--label', 'size:S', '--remove-label', 'size:S']),
+    /both name size:S/,
+  )
 })
 
 test('board move takes a number and a column', () => {
@@ -131,6 +135,8 @@ test('board move takes a number and a column', () => {
   )
   assert.throws(() => parseArgs(['board', 'move', '15']), /column/)
   assert.throws(() => parseArgs(['board', 'move', 'Review']), /one issue number/)
+  assert.throws(() => parseArgs(['board', 'move', '15', 'Nowhere', 'Review']), /one column/)
+  assert.equal(parseArgs(['board', 'move', '15', 'In review']).column, 'In review')
 })
 
 test('block takes a number and --by, sub-issue takes the PRD and the number', () => {
