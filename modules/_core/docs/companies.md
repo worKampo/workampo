@@ -380,20 +380,20 @@ Rule: En mi menú de usuario cambio el idioma y el tema en una línea cada uno, 
     Then la app pasa a oscuro
 
 @wip(#280)
-Rule: Con sesión, las pantallas fuera de una empresa muestran mi cuenta debajo de la tarjeta, y desde ella cambio idioma o tema o cierro sesión
+Rule: Con sesión, las pantallas fuera de una empresa muestran mi avatar arriba a la derecha, y desde él cambio idioma o tema o cierro sesión
 
   @id:companies-280-1
-  Example: Con sesión, la cuenta va debajo de la tarjeta y abre el menú de usuario
+  Example: Con sesión, el avatar abre el menú de usuario
     Given he entrado como "ana@example.com" y no estoy en ninguna empresa
     When abro el selector de empresas
-    Then debajo de la tarjeta veo mi cuenta "ana@example.com"
-    When la pulso
-    Then se abre el menú de usuario con el idioma, el tema y "Cerrar sesión"
+    Then arriba a la derecha veo mi avatar
+    When lo pulso
+    Then se abre el menú de usuario con mi email, el idioma, el tema y "Cerrar sesión"
 
   @id:companies-280-2
   Example: Cerrar sesión desde el selector de empresas
     Given he entrado y estoy en el selector de empresas
-    When abro mi cuenta y elijo "Cerrar sesión"
+    When abro mi avatar y elijo "Cerrar sesión"
     Then vuelvo a la página de entrada
 
 @wip(#280)
@@ -403,17 +403,18 @@ Rule: Las páginas de sistema no muestran ni idioma ni cuenta, y dicen con su ic
   Example: Las páginas de sistema no muestran ni idioma ni cuenta
     Given abro una dirección que no existe
     Then veo "Página no encontrada" con su icono junto al título
-    And no hay nada debajo de la tarjeta
+    And arriba a la derecha no hay nada
 
 @wip(#280)
-Rule: Una tarjeta que no cabe en la ventana empieza arriba y la página hace scroll entera
+Rule: Una tarjeta que no cabe en la ventana empieza arriba y la página hace scroll entera hasta el pie
 
   @id:companies-280-4
   Example: Una tarjeta que no cabe empieza arriba
     Given una ventana de poca altura
     When abro crear empresa
-    Then el logo se ve entero arriba
-    And la página hace scroll hasta mi cuenta
+    Then la barra y el principio de la tarjeta se ven enteros
+    And la página hace scroll hasta el pie
+
 ```
 
 ## Terms

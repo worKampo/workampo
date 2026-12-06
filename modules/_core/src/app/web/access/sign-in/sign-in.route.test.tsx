@@ -405,24 +405,27 @@ describe('choosing the language before signing in', () => {
     expect(shownOption(await languageSelect('Idioma'))).toBe('Español')
   })
 
-  it('@id:access-280-1 the language select is in main, under the card, with the logo above it and no banner', async () => {
+  it.fails('@id:access-280-1 the language select is in the top bar, after the logo and before the card', async () => {
     renderApp({ path: '/login', answer: signInApi })
 
     const select = await languageSelect()
 
-    expect(screen.queryByRole('banner')).toBeNull()
-    expect(screen.getByRole('main').contains(select)).toBe(true)
-    const logo = screen.getByText('worKampo')
+    const banner = screen.getByRole('banner')
+    expect(within(banner).getByText('worKampo')).toBeTruthy()
+    expect(banner.contains(select)).toBe(true)
+    expect(screen.getByRole('main').contains(select)).toBe(false)
+    const logo = within(banner).getByText('worKampo')
     const heading = screen.getByRole('heading', { level: 1 })
     const follows = (a: Node, b: Node) =>
       a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
-    expect(follows(logo, heading)).toBeTruthy()
-    expect(follows(heading, select)).toBeTruthy()
-    // The Card carries `data-slot="card"` (T3): the select is after it, outside it.
+    expect(follows(logo, select)).toBeTruthy()
+    expect(follows(select, heading)).toBeTruthy()
+    // The Card carries `data-slot="card"`: the select is outside it, before its task.
     const card = document.querySelector('[data-slot="card"]')
     expect(card?.contains(heading)).toBe(true)
     expect(card?.contains(select)).toBe(false)
-    expect(follows(screen.getByRole('textbox'), select)).toBeTruthy()
+    expect(screen.getByRole('main').getElementsByTagName('select')).toHaveLength(0)
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   })
 
   it('@id:access-280-1 the initial focus stays on the first field, not on the language select', async () => {
@@ -474,15 +477,13 @@ describe('choosing the language before signing in', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
-  it('@id:access-94-1 the email field keeps the first focus, with the select after the card', async () => {
+  it.fails('@id:access-280-1 the email field keeps the first focus, and the select, in the bar, comes before it in the tab order', async () => {
     renderApp({ path: '/login', answer: signInApi })
     const email = await screen.findByRole('textbox')
     const select = await languageSelect()
     await waitFor(() => expect(document.activeElement).toBe(email))
 
-    await userEvent.tab()
-    await userEvent.tab()
-    await userEvent.tab()
+    await userEvent.tab({ shift: true })
 
     expect(document.activeElement).toBe(select)
   })
@@ -509,5 +510,42 @@ describe('choosing the language before signing in', () => {
 
     expect(shownOption(select)).toBe('English')
     expect(document.documentElement.lang).toBe('en')
+  })
+})
+
+// The footer of the screens before a session, in Spanish (ticket 280, round 6).
+describe('the legal footer before signing in', () => {
+  const YEAR = new Date().getFullYear()
+  const LEGAL = `© ${YEAR} worKampo · Al continuar, aceptas los Términos y la Política de privacidad.`
+
+  beforeEach(async () => {
+    await initI18n(['es-ES'])
+  })
+
+  function expectLegalFooter() {
+    const footer = screen.getByRole('contentinfo')
+    expect(footer.textContent?.replace(/\s+/g, ' ').trim()).toBe(LEGAL)
+    // «Términos» and «Política de privacidad» are text until the legal pages exist.
+    expect(within(footer).queryAllByRole('link')).toHaveLength(0)
+    expect(screen.getByRole('main').contains(footer)).toBe(false)
+  }
+
+  it.fails('@id:access-280-2 the sign-in screen ends with the notice that continuing accepts the terms', async () => {
+    renderApp({ path: '/login', answer: signInApi })
+    await screen.findByRole('textbox')
+
+    expectLegalFooter()
+  })
+
+  it.fails('@id:access-280-2 the code screen has the same footer and the language select in the bar', async () => {
+    renderApp({ path: '/login', answer: signInApi })
+    await userEvent.type(await screen.findByRole('textbox'), 'ana@example.com')
+    await userEvent.click(screen.getByRole('button', { name: 'Continuar' }))
+    await screen.findByRole('button', { name: 'Reenviar código' })
+
+    expectLegalFooter()
+    expect(
+      within(screen.getByRole('banner')).getByRole('combobox', { name: 'Idioma' }),
+    ).toBeTruthy()
   })
 })

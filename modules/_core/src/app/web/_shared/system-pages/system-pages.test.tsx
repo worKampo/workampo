@@ -1,5 +1,5 @@
 import { createRoute } from '@tanstack/react-router'
-import { cleanup, configure, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, configure, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../i18n/i18n'
@@ -69,6 +69,22 @@ function statusIcon(heading: HTMLElement) {
   return { icon, classes: classes.join(' ') }
 }
 
+// Ticket 280, round 6: the bar holds the logo and nothing else; the footer is text, with no links yet.
+const YEAR = new Date().getFullYear()
+
+function expectBareBarAndFooter() {
+  const banner = screen.getByRole('banner')
+  expect(within(banner).getByText('worKampo')).toBeTruthy()
+  expect(within(banner).queryByRole('combobox')).toBeNull()
+  expect(within(banner).queryByRole('button')).toBeNull()
+  expect(within(banner).queryByRole('link')).toBeNull()
+  const footer = screen.getByRole('contentinfo')
+  expect(footer.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+    `© ${YEAR} worKampo · Términos · Privacidad`,
+  )
+  expect(within(footer).queryAllByRole('link')).toHaveLength(0)
+}
+
 describe('the root 404', () => {
   it('SystemPage E1 a path that does not exist shows «Página no encontrada» and leads home', async () => {
     const { router } = renderApp({ path: '/no-existe', answer: me })
@@ -87,7 +103,7 @@ describe('the root 404', () => {
     await waitFor(() => expect(router.state.location.pathname).not.toBe('/no-existe'))
   })
 
-  it('SystemPage E1 ticket 280: the 404 has its decorative icon in the info colour and nothing under the card', async () => {
+  it.fails('@id:companies-280-3 the 404 has its decorative icon in the info colour, only the logo in the bar and the legal footer', async () => {
     renderApp({ path: '/no-existe', answer: me })
 
     const heading = await screen.findByRole('heading', NOT_FOUND)
@@ -99,7 +115,7 @@ describe('the root 404', () => {
     // I am signed in here, and the page still offers neither language nor account.
     expect(screen.queryByRole('combobox')).toBeNull()
     expect(screen.queryByRole('button', { name: /ana@example\.com/ })).toBeNull()
-    expect(screen.queryByRole('banner')).toBeNull()
+    expectBareBarAndFooter()
   })
 
   it('X2 «Ir al inicio» is always /, whatever returnTo says', async () => {
@@ -164,7 +180,7 @@ describe('the root 500', () => {
     expect(home.getAttribute('href')).toBe('/')
   }, 15_000)
 
-  it('SystemPage E2 ticket 280: the 500 has its decorative icon in the negative colour', async () => {
+  it.fails('@id:companies-280-3 the 500 has its decorative icon in the negative colour, the bare bar and the legal footer', async () => {
     renderApp({
       path: '/c/northwind',
       answer: failingCompany(() => problem({ status: 500, code: 'api.unexpected' })),
@@ -177,6 +193,7 @@ describe('the root 500', () => {
     expect(classes).toMatch(/neg/)
     expect(classes).not.toMatch(/info/)
     expect(screen.queryByRole('combobox')).toBeNull()
+    expectBareBarAndFooter()
   }, 15_000)
 
   it('W1 decision 3: a network failure shows no reference, no message and no stack', async () => {

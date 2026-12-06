@@ -221,14 +221,23 @@ Rule: Elijo el idioma de la interfaz y la app lo recuerda
     Then el documento declara lang="es"
 
 @wip(#280)
-Rule: Las pantallas de entrada son una columna centrada: el logo, la tarjeta y, debajo, el idioma
+Rule: Las pantallas de entrada tienen una barra arriba con el logo a la izquierda y el idioma a la derecha, la tarjeta en el centro y un pie legal
 
   @id:access-280-1
-  Example: Sin sesión, el idioma va debajo de la tarjeta
+  Example: Sin sesión, el idioma va arriba a la derecha
     Given no he entrado
     When abro la página de entrada
-    Then veo el logo encima de la tarjeta y el selector de idioma debajo
-    And no hay cabecera
+    Then veo el logo arriba a la izquierda y el selector de idioma arriba a la derecha
+    And la tarjeta está en el centro
+
+  @id:access-280-2
+  Example: Antes de entrar, el pie avisa de los términos
+    Given no he entrado
+    When abro la página de entrada
+    Then el pie dice "© 2026 worKampo · Al continuar, aceptas los Términos y la Política de privacidad."
+    When he entrado y abro el selector de empresas
+    Then el pie dice "© 2026 worKampo · Términos · Privacidad"
+
 ```
 
 ## Terms

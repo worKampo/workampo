@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
 import { SystemPage } from './system-page'
@@ -33,17 +33,23 @@ describe('SystemPage', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   })
 
-  it('E1 ticket 280: the colour logo is above the card inside main and there is no banner', async () => {
+  it.fails('@id:companies-280-3 the bar (banner) has the logo and nothing at its right, and the page has a footer, outside the card', async () => {
     const { main } = await renderNotFound()
 
-    expect(screen.queryByRole('banner')).toBeNull()
-    expect(main.textContent).toContain('worKampo')
-    const logo = screen.getByText('worKampo')
-    const heading = screen.getByRole('heading', { level: 1 })
-    expect(logo.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const banner = screen.getByRole('banner')
+    expect(banner.textContent).toBe('worKampo')
+    expect(within(banner).queryByRole('combobox')).toBeNull()
+    expect(within(banner).queryByRole('button')).toBeNull()
+    expect(main.contains(banner)).toBe(false)
+    const footer = screen.getByRole('contentinfo')
+    expect(main.contains(footer)).toBe(false)
+    expect(banner.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(main.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // The logo is not inside the card.
+    expect(document.querySelector('[data-slot="card"]')?.textContent).not.toContain('worKampo')
   })
 
-  it('ticket 280: a decorative status icon sits before the title, which stays the only h1', async () => {
+  it('@id:companies-280-3 a decorative status icon sits before the title, which stays the only h1', async () => {
     const { heading } = await renderNotFound()
 
     const icon = heading.parentElement?.querySelector('svg')
@@ -56,12 +62,9 @@ describe('SystemPage', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   })
 
-  it('ticket 280: the slot under the card is empty but keeps its 44 px, with no language nor account', async () => {
-    const { main } = await renderNotFound()
+  it('@id:companies-280-3 no language nor account anywhere, and the only buttons are the actions', async () => {
+    await renderNotFound()
 
-    const slot = main.lastElementChild
-    expect(slot?.textContent).toBe('')
-    expect(slot?.className).toMatch(/(^|\s)(min-)?h-11(\s|$)/)
     expect(screen.queryByRole('combobox')).toBeNull()
     expect(screen.queryByRole('button')).toBeNull()
   })

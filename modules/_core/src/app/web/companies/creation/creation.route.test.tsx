@@ -1,4 +1,4 @@
-import { cleanup, configure, screen, waitFor } from '@testing-library/react'
+import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { APP_NAME } from '@workampo/i18n'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
@@ -262,15 +262,21 @@ describe('creating a company', () => {
     expect(created).toEqual([])
   })
 
-  it('@id:companies-280-4 the creation screen has the account under the card, after its form, and no banner', async () => {
+  it.fails('@id:companies-280-4 the creation screen has the avatar in the top bar, before its form, and the legal footer after it', async () => {
     renderApp({ path: '/companies/new', answer: companiesApi({ name: 'Ana' }) })
 
     const button = await screen.findByRole('button', { name: 'Crear empresa' })
 
-    const account = screen.getByRole('button', { name: /ana@example\.com/ })
-    expect(account.getAttribute('aria-haspopup')).toBe('menu')
-    expect(button.compareDocumentPosition(account) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(screen.queryByRole('banner')).toBeNull()
+    const banner = screen.getByRole('banner')
+    const avatar = within(banner).getByRole('button', { name: /ana@example\.com/ })
+    expect(avatar.getAttribute('aria-haspopup')).toBe('menu')
+    expect(screen.getByRole('main').contains(avatar)).toBe(false)
+    expect(avatar.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const footer = screen.getByRole('contentinfo')
+    expect(button.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(footer.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      `© ${new Date().getFullYear()} worKampo · Términos · Privacidad`,
+    )
   })
 
   it('@id:companies-91-5 "Volver a mis empresas" reads as clickable: a secondary button, not a quiet one', async () => {
