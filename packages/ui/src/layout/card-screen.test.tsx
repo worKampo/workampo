@@ -49,8 +49,9 @@ it.fails('CardScreen footer renders under the card, after its task, not inside t
   const form = screen.getByText('form')
 
   expect(form.compareDocumentPosition(select) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  // The card is the title's container: the slot is a sibling of it, not a descendant.
-  const card = screen.getByRole('heading', { level: 1 }).closest('div')
+  // The Card carries `data-slot="card"` (T3): the slot is outside it, the task inside.
+  const card = document.querySelector('[data-slot="card"]')
+  expect(card?.contains(form)).toBe(true)
   expect(card?.contains(select)).toBe(false)
 })
 

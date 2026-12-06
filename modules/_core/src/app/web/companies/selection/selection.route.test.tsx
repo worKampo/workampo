@@ -84,6 +84,28 @@ describe('the company picker, /companies', () => {
     expect(create.compareDocumentPosition(account) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
+  it.fails('@id:companies-280-1 while the account loads the slot is there, empty and 44 px high, with no account button', async () => {
+    renderApp({
+      path: '/companies',
+      answer: (request) =>
+        new URL(request.url).pathname === '/api/me'
+          ? new Promise<Response>(() => {})
+          : pickerApi()(request),
+    })
+
+    const card = await waitFor(() => {
+      const found = document.querySelector('[data-slot="card"]')
+      if (!found) throw new Error('the card is not there yet')
+      return found
+    })
+
+    const slot = screen.getByRole('main').lastElementChild
+    expect(card.contains(slot)).toBe(false)
+    expect(slot?.className).toMatch(/(^|\s)(min-)?h-11(\s|$)/)
+    expect(slot?.textContent).toBe('')
+    expect(screen.queryByRole('button', { name: /@/ })).toBeNull()
+  })
+
   it.fails('@id:companies-280-1 the account opens the user menu with language, theme and «Cerrar sesión», without «Mi cuenta»', async () => {
     renderApp({ path: '/companies', answer: pickerApi() })
 

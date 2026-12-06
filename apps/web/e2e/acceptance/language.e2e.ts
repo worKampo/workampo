@@ -108,10 +108,9 @@ test('@id:access-94-2 the language chosen before signing in is saved to that acc
   await expect(page.getByLabel('Nombre de la empresa')).toBeVisible()
   await expect.poll(() => languageCookie(context)).toBeUndefined()
 
-  // Outside a company the account under the card offers «Cerrar sesión» (@id:companies-280-2).
-  await page.getByRole('button', { name: new RegExp(ana) }).click()
-  await page.getByRole('menuitem', { name: 'Cerrar sesión' }).click()
-  await expect(page).toHaveURL(/\/login$/)
+  // Before a company exists no screen offers «Cerrar sesión»: the session ends as the menu ends it.
+  expect((await page.request.delete('/api/sessions/current')).status()).toBe(204)
+  await page.goto('/login')
   await expect(continueButton(page, 'Continue')).toBeVisible()
   const bea = newEmail()
   await signInInEnglish(page, bea)

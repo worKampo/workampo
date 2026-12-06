@@ -15,6 +15,8 @@ async function box(locator: Locator) {
 }
 
 const logoOf = (page: Page) => page.getByRole('main').getByText('worKampo', { exact: true })
+// The Card of the card screen: T3 gives it `data-slot="card"`.
+const cardOf = (page: Page) => page.locator('[data-slot="card"]')
 const title = (page: Page) => page.getByRole('heading', { level: 1 })
 const accountOf = (page: Page, email: string) =>
   page.getByRole('button', { name: new RegExp(email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) })
@@ -22,11 +24,11 @@ const accountOf = (page: Page, email: string) =>
 // Luminance contrast of two `rgb(r, g, b)` strings (WCAG 1.4.11).
 function contrast(a: string, b: string) {
   const luminance = (color: string) => {
-    const channels = color
-      .match(/[\d.]+/g)
-      ?.slice(0, 3)
-      .map(Number)
-    if (channels?.length !== 3) throw new Error(`not an rgb colour: ${color}`)
+    const channels = (color.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number)
+    expect(
+      channels,
+      `"${color}" is not an rgb() colour: the contrast check reads rgb only`,
+    ).toHaveLength(3)
     const [r = 0, g = 0, bl = 0] = channels.map((c) => {
       const v = c / 255
       return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
@@ -47,8 +49,17 @@ test('@id:access-280-1 without a session the language goes under the card, with 
   const logo = await box(logoOf(page))
   const heading = await box(title(page))
   const language = await box(page.getByRole('combobox', { name: 'Idioma' }))
-  expect(logo.y + logo.height).toBeLessThanOrEqual(heading.y)
-  expect(language.y).toBeGreaterThan(heading.y + heading.height)
+  const card = await box(cardOf(page))
+  expect(logo.y + logo.height).toBeLessThanOrEqual(card.y)
+  expect(heading.y).toBeGreaterThanOrEqual(card.y)
+  expect(language.y).toBeGreaterThanOrEqual(card.y + card.height)
+  await expect(cardOf(page).getByRole('combobox')).toHaveCount(0)
+  // The block fits, so it is centred: the logo's top and the slot's bottom are as far from the edges.
+  const { height } = page.viewportSize() ?? { height: 720 }
+  const slotBottom = await page.evaluate(
+    () => document.querySelector('main')?.lastElementChild?.getBoundingClientRect().bottom ?? 0,
+  )
+  expect(Math.abs(logo.y - (height - slotBottom))).toBeLessThanOrEqual(4)
   await expect(page.getByRole('banner')).toHaveCount(0)
   await expect(page.getByRole('main').getByRole('combobox', { name: 'Idioma' })).toBeVisible()
   // One column: the logo, the card and the language share the page's vertical axis.
@@ -59,7 +70,8 @@ test('@id:access-280-1 without a session the language goes under the card, with 
   await expect(page.getByRole('textbox')).toBeFocused()
 })
 
-test('@id:access-280-1 a field alternates with its container: grey on the white card, with a border of 3:1', async ({
+// Not an example: the Context rule of fields that alternate with their container (ticket 280).
+test('a field alternates with its container: grey on the white card, with a border of 3:1', async ({
   page,
 }) => {
   await page.goto('/login')

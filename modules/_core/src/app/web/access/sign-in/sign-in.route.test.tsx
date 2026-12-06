@@ -418,8 +418,11 @@ describe('choosing the language before signing in', () => {
       a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
     expect(follows(logo, heading)).toBeTruthy()
     expect(follows(heading, select)).toBeTruthy()
-    // The card is the title's container; the select is outside it.
-    expect(heading.closest('div')?.contains(select)).toBe(false)
+    // The Card carries `data-slot="card"` (T3): the select is after it, outside it.
+    const card = document.querySelector('[data-slot="card"]')
+    expect(card?.contains(heading)).toBe(true)
+    expect(card?.contains(select)).toBe(false)
+    expect(follows(screen.getByRole('textbox'), select)).toBeTruthy()
   })
 
   it('@id:access-280-1 the initial focus stays on the first field, not on the language select', async () => {
@@ -442,6 +445,21 @@ describe('choosing the language before signing in', () => {
     expect(shownOption(select)).toBe('English')
     expect(screen.getByRole('button', { name: 'Continue' })).toBeTruthy()
     expect(document.cookie).not.toContain(LANGUAGE_COOKIE)
+  })
+
+  it.fails('@id:access-280-1 the failure of the language shows the alert inside the card, above the form', async () => {
+    texts.gate = (language) =>
+      language === 'ca' ? Promise.reject(new Error('offline')) : undefined
+    renderApp({ path: '/login', answer: signInApi })
+
+    await userEvent.selectOptions(await languageSelect(), 'ca')
+
+    const alert = await screen.findByRole('alert')
+    const card = document.querySelector('[data-slot="card"]')
+    expect(card?.contains(alert)).toBe(true)
+    expect(
+      alert.compareDocumentPosition(screen.getByRole('textbox')) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
   })
 
   it('@id:access-94-1 a browser that refuses the cookie still switches for this visit, without an alert', async () => {
