@@ -9,11 +9,10 @@ import {
   fakeIo,
   ISSUES,
   PRS,
-  TODO,
 } from '../work-test-support.mjs'
 import { buildInbox, inbox } from './inbox.mjs'
 
-test('inbox --json: compact items of kind, text and url', TODO, () => {
+test('inbox --json: compact items of kind, text and url', () => {
   const io = fakeIo({
     'gh issue list': ISSUES,
     'gh pr list': PRS,

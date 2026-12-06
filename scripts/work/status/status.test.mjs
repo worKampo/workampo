@@ -10,11 +10,9 @@ import {
   ISSUES,
   PROGRESS,
   PRS,
-  TODO,
 } from '../work-test-support.mjs'
 import { help, status } from './status.mjs'
 
-// Ticket 291: a short, compact --json an agent can read without paying for the progress text.
 const KEYS = [
   'branch',
   'column',
@@ -38,7 +36,7 @@ const board = () =>
     [COMMENTS]: commentsOf(ISSUES),
   })
 
-test('status --json: compact, with exactly the listed ticket keys', TODO, () => {
+test('status --json: compact, with exactly the listed ticket keys', () => {
   for (const numbers of [[], [12]]) {
     const io = board()
     status(io, { args: { numbers, json: true, dryRun: false }, config: CONFIG })
@@ -52,7 +50,7 @@ test('status --json: compact, with exactly the listed ticket keys', TODO, () => 
   }
 })
 
-test('status --json: pr is its number and CI summary, or null', TODO, () => {
+test('status --json: pr is its number and CI summary, or null', () => {
   const io = board()
   status(io, { args: { numbers: [], json: true, dryRun: false }, config: CONFIG })
   const { tickets } = JSON.parse(io.output[0])
@@ -84,7 +82,7 @@ test('help shows the next step from .work/PROGRESS.md or the PR "Progress" comme
   assert.doesNotMatch(master.output[0], /Ticket #/)
 })
 
-test('status --json: boardRead is false when the board cannot be read', TODO, () => {
+test('status --json: boardRead is false when the board cannot be read', () => {
   const io = fakeIo({
     'gh issue list': ISSUES,
     'gh pr list': PRS,
