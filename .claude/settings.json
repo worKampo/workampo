@@ -8,7 +8,26 @@
     "OTEL_LOG_TOOL_CONTENT": "0"
   },
   "permissions": {
-    "deny": ["Read(~/.workampo/**)", "Edit(~/.workampo/**)"]
+    "deny": [
+      "Read(~/.workampo/**)",
+      "Edit(~/.workampo/**)",
+      "Bash(gh issue create*)",
+      "Bash(gh issue edit*)",
+      "Bash(gh issue comment*)",
+      "Bash(gh pr create*)",
+      "Bash(gh project *)",
+      "Bash(gh api *-X*)",
+      "Bash(gh api *--method*)",
+      "Bash(gh api graphql *mutation*)",
+      "PowerShell(gh issue create*)",
+      "PowerShell(gh issue edit*)",
+      "PowerShell(gh issue comment*)",
+      "PowerShell(gh pr create*)",
+      "PowerShell(gh project *)",
+      "PowerShell(gh api *-X*)",
+      "PowerShell(gh api *--method*)",
+      "PowerShell(gh api graphql *mutation*)"
+    ]
   },
   "hooks": {
     "PreToolUse": [

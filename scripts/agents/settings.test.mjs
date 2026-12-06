@@ -53,9 +53,7 @@ const ALLOWED = [
 ]
 
 for (const tool of ['Bash', 'PowerShell'])
-  test(`${tool} deny rule: the gh writes are denied, the reads and pnpm work are not`, {
-    todo: 'ticket 291',
-  }, () => {
+  test(`${tool} deny rule: the gh writes are denied, the reads and pnpm work are not`, {}, () => {
     for (const command of DENIED) assert.ok(denied(tool, command), `${tool}: ${command}`)
     for (const command of ALLOWED) assert.ok(!denied(tool, command), `${tool}: ${command}`)
   })
