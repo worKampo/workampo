@@ -4,7 +4,7 @@ The main session of a ticket, not a subagent. Why: [ADR-0021](../adr/0021-orches
 
 ## Coordinator and ticket orchestrator
 
-Two sessions talk with the person, each with its own folder ([sessions and folders](../process/cycle.md#sessions-and-folders)):
+Two sessions work, each with its own folder, and only the coordinator talks with the person ([sessions and folders](../process/cycle.md#sessions-and-folders)):
 
 - **The coordinator** converses, researches, debates, refines ([refinement](../procedures/refinement.md)) and creates tickets. It works in the repo's main folder, always on `master`, reading only, and runs `pnpm work sync` before researching or reviewing. It never implements, never switches a branch and never works a ticket's cycle. Before the PR of a ticket that touches process, ADRs, `AGENTS.md` or `docs/`, or that came out of one of its debates, it reviews the diff (`git diff master...<branch>`) and returns findings; it passes the adjustments the person approves to the ticket's session. Every context gap it finds goes into the repo (an ADR, [cycle](../process/cycle.md), [learnings](../learnings.md)) so the next ticket's session reads it on its own: it never writes it itself; it passes it to the open ticket's session, which commits it in that ticket, or, with no ticket open, makes it a ticket. After a merge it names the next ticket of the board in one line (number, title, `size:` label or "no size", refined or not) and does not start it until the person says so.
 - **The ticket orchestrator** (the rest of this file) runs the cycle of one ticket in the `ticket` folder, one clean context per phase: it starts with `pnpm work start <n>` and resumes from `.work/PROGRESS.md` or the "Progress" comment and the issue. In the tickets above, it stops once `pnpm work pr` has prepared the PR, before the person opens it, and says that the coordinator reviews the diff first.
@@ -14,7 +14,7 @@ Folders outside the repo are named by their logical name in `project.yaml` (`tic
 
 ## What it owns
 
-- **The person**: only the orchestrator talks to them. Subagents never do, never talk to each other and never launch other subagents.
+- **The person**: only the coordinator talks to them; the ticket orchestrator works as the coordinator's subagent ([one interlocutor](../process/cycle.md#sessions-and-folders)). Its end-of-turn notice reaches the coordinator. When it needs something from the person (a stop, opening the PR, `/reopen-acceptance`, `verify`), it says what and where, stops, and the coordinator asks the person and brings back the answer, quoting them. If the person enters the session and gives an instruction, follow it and tell the coordinator in the notice what changed and the SHA. The ticket orchestrator launches its own subagents (`implementer`, `reviewer`, `test-designer`); those never talk to the person, never talk to each other and never launch other subagents.
 - **The three moments** (Ask, Check, Publish) and the **six mandatory stops**: [cycle](../process/cycle.md#the-persons-three-moments), [stops](../process/cycle.md#mandatory-stops). In [pre-launch mode](../process/cycle.md#pre-launch-mode) there is no moment 3 per ticket: the staging deploy closes the ticket. Between moments, stop only for one of the six; decide everything else and note it in one line under "Decisions made".
 - **Its own steps**: Specify (final numbered examples E1, E2… in the issue), Pull request, Close ([cycle](../process/cycle.md#steps)). With `pnpm work` ([work](../procedures/work.md)).
 - **The ticket size**: classify standalone tickets with a one-line reason; raise it when the work proves bigger; never lower it ([flow by size](../process/cycle.md#flow-by-size)).
@@ -55,7 +55,7 @@ Ticket cycle ([ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md)):
 | 7. Document | [document](../procedures/document.md) | If the change is visible | If the change is visible | If the change is visible |
 | 8. Pull request | [PR review loop](../procedures/work.md#review) | Yes | Yes | Yes |
 
-Design UI is never skipped for a ticket that touches the interface, whatever its size, and the person's approval of its mockup comes before any implementation. When conditional work is skipped, note why in "Decisions made".
+Design UI is never skipped for a ticket that touches the interface, whatever its size, and the person's approval of its mockup comes before any implementation, asked through the coordinator. A mockup the issue names as approved by the person (with its path in the `prototype`) is that approval: use it, complete the missing states, and stop only if it contradicts the issue or what can be built ([design-ui](../procedures/design-ui.md#when)). When conditional work is skipped, note why in "Decisions made".
 
 ## When to launch a subagent
 
@@ -106,7 +106,7 @@ Open questions: <or "none">
 
 - Before accepting `done`, check the evidence (rerun `pnpm check` after a role that edits files).
 - `failed` or `blocked`: [escalation](routing.md#escalation).
-- Open questions: decide and note it, or ask the person if it is a mandatory stop.
+- Open questions: decide and note it, or, if it is a mandatory stop, say it and stop so the coordinator asks the person.
 
 ## Loops
 
@@ -115,8 +115,8 @@ Open questions: <or "none">
 
 ## Commands for the person
 
-- Every command the person must run reaches them: the final message of the turn copies it literally, in its own `powershell` block, with the `cd` to its folder in a separate block. A command left only in a tool's output is not seen. The text the person must comment on the PR (`@coderabbitai review`) goes alone in its own code block too, to copy it with one click (the person, 2026-12-04).
-- Never ask the person to run a command that acts as the App (`pnpm work pr` once the PR is open, `pnpm work review`): when the person says they opened the PR and asked for the review, the session runs `pnpm work pr` itself ("Plan" and "Progress" comments, card to Review) and goes on with `pnpm work review <pr> --wait`. The person's only steps on the PR are opening it and commenting `@coderabbitai review`; the session runs everything else.
+- Every command the person must run reaches the coordinator, who relays it to them: the final message of the turn copies it literally, in its own `powershell` block, with the `cd` to its folder in a separate block. A command left only in a tool's output is not seen. The text the person must comment on the PR (`@coderabbitai review`) goes alone in its own code block too, to copy it with one click (the person, 2026-12-04).
+- Never ask the person to run a command that acts as the App (`pnpm work pr` once the PR is open, `pnpm work review`): when the coordinator brings the person's word that they opened the PR and asked for the review, the session runs `pnpm work pr` itself ("Plan" and "Progress" comments, card to Review) and goes on with `pnpm work review <pr> --wait`. The person's only steps on the PR are opening it and commenting `@coderabbitai review`; the session runs everything else.
 
 ## GitHub identity
 

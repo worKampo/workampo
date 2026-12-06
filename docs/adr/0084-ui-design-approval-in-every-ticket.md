@@ -29,6 +29,10 @@ Option 3.
 
 Replaces only: the "M and L" limit and the "skipped with the reason" option of the UI design in ADR-0052 and ADR-0031, and the "no mockup" of level 1 in ADR-0031. Everything else in both stays.
 
+## Updates
+
+- 2026-12-05 (the person, ticket 287): a mockup that the issue names as approved by the person, with its path in the `prototype`, meets stop 6 for the changes it covers. The mockup is often made and approved in the debate with the coordinator before the ticket exists (`screens/user-menu.html` for #279, `screens/card-screens.html` for #280), and the session redoing it would stop the person for something already approved. The session uses that mockup for the UI section of the issue, completes the missing states itself with the patterns of the design system, and asks only when the mockup contradicts the change the issue describes, or what can be built (stop 1). The stop stays for changes no mockup covers. The "Toca la UI" line of the "Refinement" and of the Definition of Ready also says "mockup aprobado: <ruta>" when there is one. See [design-ui](../procedures/design-ui.md#when).
+
 ## Consequences
 
 - Good: the person sees a visible change before it exists, in S too.
