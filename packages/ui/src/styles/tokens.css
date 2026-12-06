@@ -24,6 +24,7 @@
 
   /* fields */
   --field-bg: #ffffff;
+  --field-bg-on-surface: #f3f3f4;
   --field-border: #8a8a90;
   --field-hover-border: #5e5e64;
   --field-focus: #ffffff;
@@ -172,7 +173,8 @@
   --nav-active: rgba(255, 255, 255, 0.08);
   --nav-mark: rgba(255, 255, 255, 0.32);
 
-  --field-bg: #1a1a1d;
+  --field-bg: #232326;
+  --field-bg-on-surface: #1b1b1d;
   --field-border: #78787e;
   --field-hover-border: #9a9aa0;
   --field-focus: #111113;
@@ -371,4 +373,10 @@
   --color-sidebar-ring: var(--sidebar-ring);
 
   /* shadows are not mapped: --shadow-* here would shadow our own names. Use shadow-(--shadow-pop). */
+}
+
+/* Fields alternate with their container (ticket 280): --field-bg is for the grey page and the drawer,
+   the card (a white surface) sets the other one. The border stays, it is the field's 3:1 boundary. */
+[data-slot="card"] {
+  --field-bg: var(--field-bg-on-surface);
 }
