@@ -1,10 +1,10 @@
 # Progress
 
 Ticket #287 la-sesion-del-ticket-no-rehace-un-mockup · Branch: feature/287-la-sesion-del-ticket-no-rehace-un-mockup
-Step: Build › Implement
-Done in this step: —
+Step: Deliver › Pull request
+Done in this step: all "Done when" items of the issue edited in one commit (8430f82); `pnpm check` green.
 In progress: —
-Next: if the Refinement says it touches the UI, design UI and wait for the person's approval (stop 6), then implement the issue's checklist (docs/process/cycle.md)
-Waiting for human: —
+Next: the coordinator reviews `git diff master...<branch>`; then the person opens the PR and comments `@coderabbitai review`
+Waiting for human: coordinator review before the PR is opened
 Open questions: —
-Updated: 2026-12-06 10:24
+Updated: 2026-12-06 11:35
