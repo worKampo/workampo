@@ -1,15 +1,73 @@
 import { render, screen } from '@testing-library/react'
+import type { ReactNode } from 'react'
 import { expect, it } from 'vitest'
 import { CardScreen } from './card-screen'
 
-it('CardScreen puts the logo in a page header and the task in a card under the main landmark', () => {
+// docs/design/components.md, "Card screen" (ticket 280).
+// `footer` is the slot under the card; the prop is spread so these compile before it exists.
+const underCard = (footer: ReactNode) => ({ footer })
+
+it.fails('CardScreen puts the logo, the card and the slot in one column inside main, with no banner', () => {
+  render(
+    <CardScreen title="Sign in" {...underCard(<span>slot</span>)}>
+      form
+    </CardScreen>,
+  )
+
+  const main = screen.getByRole('main')
+  const logo = screen.getByText('worKampo')
+  const heading = screen.getByRole('heading', { level: 1, name: 'Sign in' })
+  const slot = screen.getByText('slot')
+
+  expect(screen.queryByRole('banner')).toBeNull()
+  expect(main.contains(logo)).toBe(true)
+  expect(main.contains(slot)).toBe(true)
+  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+  expect(main.textContent).toContain('form')
+  expect(logo.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(heading.compareDocumentPosition(slot) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+})
+
+it.fails('CardScreen centres the column and, when it does not fit, starts at the top (safe center)', () => {
   render(<CardScreen title="Sign in">form</CardScreen>)
 
   const main = screen.getByRole('main')
+  const page = [main, main.parentElement]
 
-  expect(screen.getByRole('banner').textContent).toContain('worKampo')
-  expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeTruthy()
-  expect(main.textContent).toContain('form')
+  expect(page.some((node) => /justify-center-safe/.test(node?.className ?? ''))).toBe(true)
+  expect(page.some((node) => /items-center/.test(node?.className ?? ''))).toBe(true)
+})
+
+it.fails('CardScreen footer renders under the card, after its task, not inside the card', () => {
+  render(
+    <CardScreen title="Sign in" {...underCard(<select aria-label="Language" />)}>
+      form
+    </CardScreen>,
+  )
+
+  const select = screen.getByRole('combobox', { name: 'Language' })
+  const form = screen.getByText('form')
+
+  expect(form.compareDocumentPosition(select) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  // The card is the title's container: the slot is a sibling of it, not a descendant.
+  const card = screen.getByRole('heading', { level: 1 }).closest('div')
+  expect(card?.contains(select)).toBe(false)
+})
+
+it.fails('CardScreen keeps the height of its slot when it is empty, so the block does not move', () => {
+  const { unmount } = render(<CardScreen title="Sign in">form</CardScreen>)
+  const empty = screen.getByRole('main').lastElementChild
+  expect(empty?.className).toMatch(/(^|\s)(min-)?h-11(\s|$)/)
+  expect(empty?.textContent).toBe('')
+  unmount()
+
+  render(
+    <CardScreen title="Sign in" {...underCard(<span>slot</span>)}>
+      form
+    </CardScreen>,
+  )
+
+  expect(screen.getByText('slot').parentElement?.className).toMatch(/(^|\s)(min-)?h-11(\s|$)/)
 })
 
 it('CardScreen focusTitle focuses the h1 without a focus ring, since it is not interactive', () => {
@@ -28,22 +86,4 @@ it('CardScreen without focusTitle keeps the default outline of the h1', () => {
   render(<CardScreen title="Sign in">form</CardScreen>)
 
   expect(screen.getByRole('heading', { level: 1 }).className).not.toMatch(/outline-none/)
-})
-
-it('CardScreen header puts its content in the page header after the logo, not in the card', () => {
-  render(
-    <CardScreen title="Sign in" header={<select aria-label="Language" />}>
-      form
-    </CardScreen>,
-  )
-
-  const banner = screen.getByRole('banner')
-  const select = screen.getByRole('combobox', { name: 'Language' })
-  const logo = screen.getByText('worKampo')
-
-  expect(banner.contains(select)).toBe(true)
-  expect(screen.getByRole('main').contains(select)).toBe(false)
-  expect(logo.compareDocumentPosition(select) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  // At 200 % zoom the header has no room for both on one line.
-  expect(banner.className).toMatch(/flex-wrap/)
 })

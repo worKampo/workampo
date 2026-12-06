@@ -40,12 +40,14 @@ test('@id:access-96-13 the session cookie is __Host-, HttpOnly, Secure and SameS
 test('@id:access-96-14 signing out revokes the session', async ({ page, request }) => {
   await signInWithCode(page, newEmail())
   const token = await sessionToken(page)
-  // A new account lands on the creation form; the sign-out button is on the picker.
+  // A new account lands on the creation form; the sign-out is in the picker's account menu.
   await expect(page).toHaveURL(/\/companies\/new$/)
   await page.getByRole('link', { name: 'Volver a mis empresas' }).click()
   await expect(page).toHaveURL(/\/companies$/)
 
-  await page.getByRole('button', { name: 'Cerrar sesión' }).click()
+  // Ticket 280: outside a company the account under the card offers the sign-out.
+  await page.getByRole('button', { name: /@example\.com/ }).click()
+  await page.getByRole('menuitem', { name: 'Cerrar sesión' }).click()
 
   await expectSignedOut(page)
   const me = await request.get('/api/me', { headers: { Cookie: `${SESSION_COOKIE}=${token}` } })

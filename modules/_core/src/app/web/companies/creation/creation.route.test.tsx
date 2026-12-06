@@ -262,6 +262,27 @@ describe('creating a company', () => {
     expect(created).toEqual([])
   })
 
+  it.fails('@id:companies-280-4 the creation screen has the account under the card, after its form, and no banner', async () => {
+    renderApp({ path: '/companies/new', answer: companiesApi({ name: 'Ana' }) })
+
+    const button = await screen.findByRole('button', { name: 'Crear empresa' })
+
+    const account = screen.getByRole('button', { name: /ana@example\.com/ })
+    expect(account.getAttribute('aria-haspopup')).toBe('menu')
+    expect(button.compareDocumentPosition(account) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.queryByRole('banner')).toBeNull()
+  })
+
+  it.fails('@id:companies-91-5 "Volver a mis empresas" reads as clickable: a secondary button, not a quiet one', async () => {
+    renderApp({ path: '/companies/new', answer: companiesApi({ name: 'Ana' }) })
+    await nameField()
+
+    const back = screen.getByRole('link', { name: 'Volver a mis empresas' })
+
+    expect(back.className).toMatch(/border-border-hard/)
+    expect(back.className).not.toMatch(/hover:bg-nav-hover/)
+  })
+
   it('@id:companies-91-5 the creation form does not apply the destination: it stays with one company or more', async () => {
     const { router } = renderApp({
       path: '/companies/new',

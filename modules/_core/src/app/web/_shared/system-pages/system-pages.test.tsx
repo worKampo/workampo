@@ -61,6 +61,14 @@ const me = (request: Request) =>
     ? Response.json({ id: 'u1', email: 'ana@example.com', name: 'Ana' })
     : problem({ status: 404, code: 'api.not_found' })
 
+// Ticket 280: the decorative icon of the title, and the classes of it and of its tinted circle.
+function statusIcon(heading: HTMLElement) {
+  const icon = heading.parentElement?.querySelector('svg') ?? null
+  const classes = [icon, icon?.parentElement].map((node) => node?.getAttribute('class') ?? '')
+
+  return { icon, classes: classes.join(' ') }
+}
+
 describe('the root 404', () => {
   it('SystemPage E1 a path that does not exist shows «Página no encontrada» and leads home', async () => {
     const { router } = renderApp({ path: '/no-existe', answer: me })
@@ -77,6 +85,21 @@ describe('the root 404', () => {
 
     await userEvent.click(screen.getByRole('link', { name: 'Ir al inicio' }))
     await waitFor(() => expect(router.state.location.pathname).not.toBe('/no-existe'))
+  })
+
+  it.fails('SystemPage E1 ticket 280: the 404 has its decorative icon in the info colour and nothing under the card', async () => {
+    renderApp({ path: '/no-existe', answer: me })
+
+    const heading = await screen.findByRole('heading', NOT_FOUND)
+
+    const { icon, classes } = statusIcon(heading)
+    expect(icon?.getAttribute('aria-hidden')).toBe('true')
+    expect(classes).toMatch(/info/)
+    expect(classes).not.toMatch(/neg/)
+    // I am signed in here, and the page still offers neither language nor account.
+    expect(screen.queryByRole('combobox')).toBeNull()
+    expect(screen.queryByRole('button', { name: /ana@example\.com/ })).toBeNull()
+    expect(screen.queryByRole('banner')).toBeNull()
   })
 
   it('X2 «Ir al inicio» is always /, whatever returnTo says', async () => {
@@ -139,6 +162,21 @@ describe('the root 500', () => {
     const home = screen.getByRole('link', { name: 'Ir al inicio' })
     expect(document.activeElement).toBe(home)
     expect(home.getAttribute('href')).toBe('/')
+  }, 15_000)
+
+  it.fails('SystemPage E2 ticket 280: the 500 has its decorative icon in the negative colour', async () => {
+    renderApp({
+      path: '/c/northwind',
+      answer: failingCompany(() => problem({ status: 500, code: 'api.unexpected' })),
+    })
+
+    const heading = await screen.findByRole('heading', FAILED, AFTER_RETRIES)
+
+    const { icon, classes } = statusIcon(heading)
+    expect(icon?.getAttribute('aria-hidden')).toBe('true')
+    expect(classes).toMatch(/neg/)
+    expect(classes).not.toMatch(/info/)
+    expect(screen.queryByRole('combobox')).toBeNull()
   }, 15_000)
 
   it('W1 decision 3: a network failure shows no reference, no message and no stack', async () => {

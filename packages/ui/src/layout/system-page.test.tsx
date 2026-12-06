@@ -33,11 +33,37 @@ describe('SystemPage', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   })
 
-  it('E1 decision 7: the colour logo is in the header and there is no logo inside the card', async () => {
+  it.fails('E1 ticket 280: the colour logo is above the card inside main and there is no banner', async () => {
     const { main } = await renderNotFound()
 
-    expect(screen.getByRole('banner').textContent).toContain('worKampo')
-    expect(main.querySelector('svg')).toBeNull()
+    expect(screen.queryByRole('banner')).toBeNull()
+    expect(main.textContent).toContain('worKampo')
+    const logo = screen.getByText('worKampo')
+    const heading = screen.getByRole('heading', { level: 1 })
+    expect(logo.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it.fails('ticket 280: a decorative status icon sits before the title, which stays the only h1', async () => {
+    const { heading } = await renderNotFound()
+
+    const icon = heading.parentElement?.querySelector('svg')
+    expect(icon).toBeTruthy()
+    expect(icon?.getAttribute('aria-hidden')).toBe('true')
+    expect(icon?.getAttribute('role')).toBeNull()
+    expect(icon?.compareDocumentPosition(heading)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    // The title says what happened: the icon adds no text to it.
+    expect(heading.textContent).toBe('Página no encontrada')
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+  })
+
+  it.fails('ticket 280: the slot under the card is empty but keeps its 44 px, with no language nor account', async () => {
+    const { main } = await renderNotFound()
+
+    const slot = main.lastElementChild
+    expect(slot?.textContent).toBe('')
+    expect(slot?.className).toMatch(/(^|\s)(min-)?h-11(\s|$)/)
+    expect(screen.queryByRole('combobox')).toBeNull()
+    expect(screen.queryByRole('button')).toBeNull()
   })
 
   it('the title takes the focus on mount, by code only', async () => {

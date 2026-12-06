@@ -219,6 +219,16 @@ Rule: Elijo el idioma de la interfaz y la app lo recuerda
   Example: El documento declara el idioma de la app
     Given la app está en español
     Then el documento declara lang="es"
+
+@wip(#280)
+Rule: Las pantallas de entrada son una columna centrada: el logo, la tarjeta y, debajo, el idioma
+
+  @id:access-280-1
+  Example: Sin sesión, el idioma va debajo de la tarjeta
+    Given no he entrado
+    When abro la página de entrada
+    Then veo el logo encima de la tarjeta y el selector de idioma debajo
+    And no hay cabecera
 ```
 
 ## Terms

@@ -405,6 +405,31 @@ describe('choosing the language before signing in', () => {
     expect(shownOption(await languageSelect('Idioma'))).toBe('Español')
   })
 
+  it.fails('@id:access-280-1 the language select is in main, under the card, with the logo above it and no banner', async () => {
+    renderApp({ path: '/login', answer: signInApi })
+
+    const select = await languageSelect()
+
+    expect(screen.queryByRole('banner')).toBeNull()
+    expect(screen.getByRole('main').contains(select)).toBe(true)
+    const logo = screen.getByText('worKampo')
+    const heading = screen.getByRole('heading', { level: 1 })
+    const follows = (a: Node, b: Node) =>
+      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
+    expect(follows(logo, heading)).toBeTruthy()
+    expect(follows(heading, select)).toBeTruthy()
+    // The card is the title's container; the select is outside it.
+    expect(heading.closest('div')?.contains(select)).toBe(false)
+  })
+
+  it('@id:access-280-1 the initial focus stays on the first field, not on the language select', async () => {
+    renderApp({ path: '/login', answer: signInApi })
+
+    const field = await screen.findByRole('textbox')
+
+    await waitFor(() => expect(document.activeElement).toBe(field))
+  })
+
   it('@id:access-94-1 texts that fail to load leave the previous language, an alert, and no cookie', async () => {
     texts.gate = (language) =>
       language === 'ca' ? Promise.reject(new Error('offline')) : undefined

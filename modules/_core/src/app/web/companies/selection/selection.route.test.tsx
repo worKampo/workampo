@@ -1,4 +1,4 @@
-import { cleanup, configure, screen, waitFor } from '@testing-library/react'
+import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
@@ -72,13 +72,101 @@ describe('the company picker, /companies', () => {
     expect(screen.queryByText(ROLE)).toBeNull()
   })
 
-  it('@id:companies-91-2 says who I am signed in as and lets me sign out', async () => {
+  it.fails('@id:companies-280-1 shows my account under the card and no longer «Has entrado como» nor a sign-out button', async () => {
     renderApp({ path: '/companies', answer: pickerApi() })
 
-    await screen.findByRole('link', { name: /Northwind/ })
-    expect(document.body.textContent).toContain('Has entrado como')
-    expect(screen.getByText(/ana@example\.com/)).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeTruthy()
+    const create = await screen.findByRole('link', { name: 'Crear una empresa nueva' })
+    expect(document.body.textContent).not.toContain('Has entrado como')
+    expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull()
+    expect(screen.queryByRole('banner')).toBeNull()
+    const account = screen.getByRole('button', { name: /ana@example\.com/ })
+    expect(account.getAttribute('aria-haspopup')).toBe('menu')
+    expect(create.compareDocumentPosition(account) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it.fails('@id:companies-280-1 the account opens the user menu with language, theme and «Cerrar sesión», without «Mi cuenta»', async () => {
+    renderApp({ path: '/companies', answer: pickerApi() })
+
+    await userEvent.click(await screen.findByRole('button', { name: /ana@example\.com/ }))
+
+    const menu = await screen.findByRole('menu')
+    expect(within(menu).getByRole('group', { name: 'Idioma' })).toBeTruthy()
+    expect(within(menu).getByRole('group', { name: 'Tema' })).toBeTruthy()
+    expect(within(menu).getByRole('menuitem', { name: 'Cerrar sesión' })).toBeTruthy()
+    expect(within(menu).queryByText(/Mi cuenta/)).toBeNull()
+  })
+
+  it.fails('@id:companies-280-1 an account without a name shows its email only, once, in the menu header', async () => {
+    renderApp({
+      path: '/companies',
+      answer: (request) =>
+        new URL(request.url).pathname === '/api/me'
+          ? Response.json({ id: 'u1', email: 'ana@example.com', name: null })
+          : pickerApi()(request),
+    })
+
+    await userEvent.click(await screen.findByRole('button', { name: /ana@example\.com/ }))
+
+    const menu = await screen.findByRole('menu')
+    expect(within(menu).getAllByText('ana@example.com')).toHaveLength(1)
+  })
+
+  it.fails('@id:companies-280-1 a long email is cut inside the pill, read in its own direction, and whole in the menu', async () => {
+    const email = `ana@${'a'.repeat(50)}.${'b'.repeat(50)}.example.com`
+    renderApp({
+      path: '/companies',
+      answer: (request) =>
+        new URL(request.url).pathname === '/api/me'
+          ? Response.json({ id: 'u1', email, name: 'Ana' })
+          : pickerApi()(request),
+    })
+
+    const account = await screen.findByRole('button', { name: new RegExp(email) })
+
+    const text = within(account).getByText(email)
+    expect(text.getAttribute('dir')).toBe('auto')
+    expect(text.className).toMatch(/truncate/)
+    await userEvent.click(account)
+    expect(within(await screen.findByRole('menu')).getByText(email)).toBeTruthy()
+  })
+
+  it.fails('@id:companies-280-2 «Cerrar sesión» in the account menu signs out and leads to /login', async () => {
+    const asked: string[] = []
+    const api = pickerApi()
+    const { router } = renderApp({
+      path: '/companies',
+      answer: (request) => {
+        asked.push(`${request.method} ${new URL(request.url).pathname}`)
+        return api(request)
+      },
+    })
+
+    await userEvent.click(await screen.findByRole('button', { name: /ana@example\.com/ }))
+    await userEvent.click(
+      within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Cerrar sesión' }),
+    )
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+    expect(asked).toContain('DELETE /api/sessions/current')
+  })
+
+  it.fails('@id:access-96-14 a sign-out that fails says so in the toast and lets the person try again', async () => {
+    const api = pickerApi()
+    renderApp({
+      path: '/companies',
+      answer: (request) =>
+        request.method === 'DELETE' ? new Response('down', { status: 503 }) : api(request),
+    })
+    await userEvent.click(await screen.findByRole('button', { name: /ana@example\.com/ }))
+    const menu = await screen.findByRole('menu')
+
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Cerrar sesión' }))
+
+    const toast = await screen.findByRole('alert', { hidden: true })
+    expect(toast.textContent).toContain('Algo ha fallado. Vuelve a intentarlo.')
+    expect(within(menu).queryByRole('alert')).toBeNull()
+    const item = within(menu).getByRole('menuitem', { name: 'Cerrar sesión' })
+    expect(item.getAttribute('aria-disabled')).not.toBe('true')
   })
 
   it('@id:companies-91-2 each company links to the url the API gives', async () => {
