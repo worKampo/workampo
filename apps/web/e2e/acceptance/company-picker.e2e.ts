@@ -54,7 +54,10 @@ test('@id:companies-91-2 with several companies I see the picker, in alphabetica
   await signInWithCode(page, IN_THREE)
 
   await expect(page).toHaveURL(/\/companies$/)
-  // Who I am is the account under the card (@id:companies-280-1), not a line of the card.
+  // The URL changes before the lazy screen mounts: wait for the new screen, not the old one.
+  await expect(page.getByRole('link', { name: 'Crear una empresa nueva' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Sol Bakery/ })).toBeVisible()
+  // Who I am is the avatar in the top bar (@id:companies-280-1), not a line of the card.
   await expect(page.getByText(/Has entrado como/)).toHaveCount(0)
   expect(await pickerNames(page, SEEDED)).toEqual(SEEDED)
   for (const slug of ['clinica-norte', 'northwind', 'sol-bakery'])

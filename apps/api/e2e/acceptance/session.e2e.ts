@@ -45,8 +45,11 @@ test('@id:access-96-14 signing out revokes the session', async ({ page, request 
   await page.getByRole('link', { name: 'Volver a mis empresas' }).click()
   await expect(page).toHaveURL(/\/companies$/)
 
-  // Ticket 280: outside a company the account under the card offers the sign-out.
-  await page.getByRole('button', { name: /@example\.com/ }).click()
+  // Ticket 280: outside a company the avatar in the top bar offers the sign-out.
+  await page
+    .getByRole('banner')
+    .getByRole('button', { name: /@example\.com/ })
+    .click()
   await page.getByRole('menuitem', { name: 'Cerrar sesión' }).click()
 
   await expectSignedOut(page)
