@@ -9,9 +9,9 @@ Issue numbers are written `15` or `#15`; docs use the form without `#`. Commands
 | `pnpm work` | Help; on a ticket branch, also the "Next" line of its progress |
 | `pnpm work status [n…] [--json]` | What is in progress; with numbers, the detail of those tickets. `--json` prints one short line: number, title, size, column, step, next, waiting, questions, tasks, branch and PR |
 | `pnpm work inbox [--json]` | Only what waits for the person: PRs to review, deployments to approve, tickets waiting on them |
-| `pnpm work issue create --title "<t>" --body-file <f> --milestone <m> --label <l>… [--refinement-file <f>]` | Creates an issue ([GitHub writes](#github-writes)); refuses without `MVP` or `Post-MVP` or without exactly one `size:` label (a note or a PRD has none); with `--refinement-file`, posts it as its first comment |
+| `pnpm work issue create --title "<t>" --body-file <f> --milestone <m> --label <l>… [--refinement-file <f>]` | Creates an issue ([GitHub writes](#github-writes)); refuses without `MVP` or `Post-MVP` or without exactly one `size:` label (a note or a PRD has none); with `--refinement-file`, posts it as its first comment, and the firm ticket may have no `size:` yet: its size is only proposed until the person confirms it ([refinement](refinement.md#firm-ticket-or-note)); never two |
 | `pnpm work issue comment <n> --body-file <f> [--replace]` | Comments the issue; `--replace` edits the App's newest comment with the same first line (the "Work log", a "Refinement" outcome), or posts it when there is none |
-| `pnpm work issue edit <n> [--title "<t>"] [--body-file <f>] [--milestone <m>] [--label <l>…] [--remove-label <l>…]` | Edits the issue; a new `size:` label removes the others; refuses a result without milestone or `size:` |
+| `pnpm work issue edit <n> [--title "<t>"] [--body-file <f>] [--milestone <m>] [--label <l>…] [--remove-label <l>…]` | Edits the issue; a new `size:` label removes the others; refuses a result without milestone, or without `size:` when the issue had one |
 | `pnpm work board move <n> <column>` | Moves the card; refuses a column the board does not have |
 | `pnpm work block <n> --by <m>` | Marks `n` as blocked by `m`; nothing when it already is |
 | `pnpm work sub-issue <prd> <n>` | Adds `n` as a sub-issue of the PRD; refuses when `n` has another parent |

@@ -78,6 +78,13 @@ test('issue create: refuses no size label and two size labels', async () => {
   refuses(await create({ labels: ['size:S', 'size:M'] }), /size:/)
 })
 
+test('issue create: a firm ticket with its refinement waits for the size, never two', async () => {
+  const firm = await create({ labels: ['type:chore'], refinementFile: 'refine.md' })
+  assert.equal(firm.error, null)
+  assert.equal(writeCalls(firm.io).length, 2)
+  refuses(await create({ labels: ['size:S', 'size:M'], refinementFile: 'refine.md' }), /size:/)
+})
+
 test('issue create: a note and a PRD need no size label', async () => {
   const note = await create({ bodyFile: 'note.md', labels: [] })
   assert.equal(note.error, null)
@@ -264,7 +271,12 @@ test('issue edit: the note and PRD exceptions are judged on the resulting title 
   const bare = view({ labels: [] })
   assert.equal((await edit({ bodyFile: 'note.md' }, bare)).error, null)
   assert.equal((await edit({ title: '[PRD] Team' }, bare)).error, null)
-  refuses(await edit({ title: 'plain' }, bare), /size:/)
+})
+
+test('issue edit: a ticket still waiting for its size may be edited without one', async () => {
+  const bare = view({ labels: [] })
+  assert.equal((await edit({ title: 'plain' }, bare)).error, null)
+  refuses(await edit({ labels: ['size:S', 'size:M'] }, bare), /size:/)
 })
 
 test('issue edit: --dry-run reads but writes nothing', async () => {

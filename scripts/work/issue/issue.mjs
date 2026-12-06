@@ -15,10 +15,13 @@ function milestoneProblems(milestone) {
     : [`milestone "${milestone}" is not ${MILESTONES.join(' or ')}`]
 }
 
-function sizeProblems({ title, body, labels }) {
+// pending: a firm ticket whose proposed size waits for the person's confirmation (refinement),
+// so it may have no size: yet, never two.
+function sizeProblems({ title, body, labels, pending = false }) {
   const sizes = sizeOf(labels)
-  return needsSize({ title, body }) && sizes.length !== 1
-    ? [`exactly one size: label is needed, found ${sizes.length}`]
+  if (sizes.length > 1) return [`exactly one size: label is needed, found ${sizes.length}`]
+  return needsSize({ title, body }) && !sizes.length && !pending
+    ? ['exactly one size: label is needed, found 0']
     : []
 }
 
@@ -43,7 +46,12 @@ export function issueCreate(io, { args, config }) {
   const refinement = args.refinementFile && io.readFile(args.refinementFile)
   refuse([
     ...milestoneProblems(args.milestone),
-    ...sizeProblems({ title: args.title, body, labels: args.labels }),
+    ...sizeProblems({
+      title: args.title,
+      body,
+      labels: args.labels,
+      pending: refinement !== undefined,
+    }),
     ...textProblems('title', args.title),
     ...textProblems('body', body),
     ...(refinement === undefined ? [] : textProblems('refinement', refinement)),
@@ -168,7 +176,11 @@ export function issueEdit(io, { args, config }) {
     ...(args.title === undefined ? [] : textProblems('title', args.title)),
     ...(args.bodyFile ? textProblems('body', result.body) : []),
     ...milestoneProblems(args.milestone ?? current.milestone?.title),
-    ...sizeProblems(result),
+    // A ticket still waiting for its size may stay without one; one that has a size keeps it.
+    ...sizeProblems({
+      ...result,
+      pending: !sizeOf(current.labels.map((l) => l.name)).length,
+    }),
   ])
   const out = actor(args, io)('gh', [
     'issue',
