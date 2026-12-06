@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { type ReactNode, useState } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../overlays/menu'
-import { AppShell, CompanyLink, NavItem, TopbarCompany, UserButton } from './app-shell'
+import { AccountPill, AppShell, CompanyLink, NavItem, TopbarCompany, UserButton } from './app-shell'
 
 const LABELS = {
   skipToContent: 'Saltar al contenido',
@@ -567,6 +567,38 @@ it('@id:companies-92-9 a cut user name shows whole in a tooltip', async () => {
   fireEvent.focus(screen.getByRole('button', { name: new RegExp(LONG_NAME) }))
 
   expect((await screen.findByRole('tooltip')).textContent).toBe(LONG_NAME)
+})
+
+it('@id:companies-280-1 the account pill is a 44 px button, at most the card wide, with the email cut in its own direction', () => {
+  render(<AccountPill avatar={null} email="ana@northwind.test" />)
+
+  const pill = screen.getByRole('button', { name: /ana@northwind\.test/ })
+  expect(pill.className).toMatch(/(^|\s)h-11(\s|$)/)
+  expect(pill.className).toMatch(/(^|\s)max-w-sm(\s|$)/)
+  const email = within(pill).getByText('ana@northwind.test')
+  expect(email.getAttribute('dir')).toBe('auto')
+  expect(email.className).toMatch(/truncate/)
+})
+
+it('@id:companies-280-1 the account pill opens its menu above and the email shows whole in a tooltip when cut', async () => {
+  layOutText({ cut: true })
+  render(
+    <Menu>
+      <MenuTrigger asChild>
+        <AccountPill avatar={null} email="ana@northwind.test" />
+      </MenuTrigger>
+      <MenuContent side="top">
+        <MenuItem>Salir</MenuItem>
+      </MenuContent>
+    </Menu>,
+  )
+  const pill = screen.getByRole('button', { name: /ana@northwind\.test/ })
+
+  expect(pill.getAttribute('aria-haspopup')).toBe('menu')
+  fireEvent.focus(pill)
+  expect((await screen.findByRole('tooltip')).textContent).toBe('ana@northwind.test')
+  fireEvent.keyDown(pill, { key: 'ArrowDown' })
+  expect((await screen.findByRole('menu')).getAttribute('data-side')).toBe('top')
 })
 
 it('the current item has an edge mark and no background; others show a softer mark on hover (ticket 215)', async () => {

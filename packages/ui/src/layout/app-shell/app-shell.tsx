@@ -521,6 +521,38 @@ export function UserButton({
   )
 }
 
+// The account button under a card screen's card (outside any shell): avatar and email, 44 px, at most the
+// card's width. The email is cut with an ellipsis and read whole in a tooltip; its menu opens above it.
+export function AccountPill({
+  avatar,
+  email,
+  className,
+  ...props
+}: Omit<ComponentProps<'button'>, 'children'> & { avatar: ReactNode; email: string }) {
+  const [cut, emailRef] = useIsCut()
+
+  return (
+    <Tooltip content={email} side="bottom" disabled={!cut}>
+      <button
+        type="button"
+        className={cx(
+          'flex h-11 w-full max-w-sm items-center gap-2.5 rounded-lg px-2 text-start text-text-1 hover:bg-nav-hover',
+          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui',
+          'aria-busy:cursor-progress aria-busy:opacity-60 aria-expanded:bg-nav-hover',
+          className,
+        )}
+        {...props}
+      >
+        {avatar}
+        <span ref={emailRef} dir="auto" className="min-w-0 grow truncate text-body text-text">
+          {email}
+        </span>
+        <ChevronUpIcon />
+      </button>
+    </Tooltip>
+  )
+}
+
 // The platform's entry of the sidebar foot, above the account button: a menu about the app, not about the
 // person or the company. The rail keeps the icon; the label is then only for assistive technology.
 export function AboutButton({

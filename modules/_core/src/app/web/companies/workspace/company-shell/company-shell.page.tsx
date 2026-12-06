@@ -5,9 +5,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSignOut } from '#app/use-cases/access/session/sign-out/sign-out.hook'
 import { useCompanyContext } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
+import { AccountMenu } from '../../../_shared/account-menu/account-menu'
 import { DocumentTitleProvider } from '../../../_shared/document-title/document-title'
 import { AboutMenu } from './about-menu'
-import { AccountMenu } from './account-menu'
 
 const workspaceRoute = getRouteApi('/c/$slug')
 const RouterCompanyLink = createLink(CompanyLink)
