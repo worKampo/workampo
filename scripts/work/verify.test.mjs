@@ -296,7 +296,7 @@ test('verify: --fresh-data and --keep-data together are refused', async () => {
   assert.ok(!io.calls.some(([command]) => ['git', 'pnpm', 'node'].includes(command)))
 })
 
-test('verify --fresh-data: deletes the verify database, migrates, seeds, then the app, browser and list', async () => {
+test('verify --fresh-data: deletes the verify database, migrates, seeds, then the app, its URL and list', async () => {
   const io = verifyIo({ database: 'seeded', comments: { issue: [WORK_LOG] } })
   await verify(io, { args: { numbers: [9], freshData: true }, config: CONFIG })
   const calls = joined(io)
@@ -314,10 +314,45 @@ test('verify --fresh-data: deletes the verify database, migrates, seeds, then th
     io.spawned[0].join(' '),
     /wrangler\.js dev --local --ip 127\.0\.0\.1 --port 8787 --persist-to .*\.wrangler\/verify/,
   )
-  assert.ok(calls.includes('xdg-open http://127.0.0.1:8787/health'))
+  assert.ok(!calls.some((c) => c.startsWith('xdg-open')), 'no browser by default')
   const out = io.output.join('\n')
+  assert.match(out, /Open the app at http:\/\/127\.0\.0\.1:8787\/$/m)
   assert.match(out, /Stop it with: kill 4242/)
   assert.match(out, /From the "Work log" comment by workampo-agents\[bot\]:[\s\S]*Open \/health/)
+})
+
+test('verify and run: --open opens the app, never /health; --live opens Vite', async () => {
+  const opened = (io) => joined(io).filter((c) => c.startsWith('xdg-open'))
+  const cases = [
+    [
+      { open: true },
+      ['xdg-open http://127.0.0.1:8787/'],
+      /Open the app at http:\/\/127\.0\.0\.1:8787\/$/m,
+    ],
+    [
+      { open: true, live: true },
+      ['xdg-open http://localhost:5173'],
+      /Open the app at http:\/\/localhost:5173$/m,
+    ],
+    [{ live: true }, [], /Open the app at http:\/\/localhost:5173$/m],
+  ]
+  for (const [flags, expected, printed] of cases) {
+    const io = verifyIo({ serving: [], after: true })
+    await verify(io, { args: { numbers: [9], freshData: true, ...flags }, config: CONFIG })
+    assert.deepEqual(opened(io), expected)
+    assert.match(io.output.join('\n'), printed)
+
+    const again = verifyIo({ serving: [], after: true })
+    await run(again, runArgs({ freshData: true, ...flags }))
+    assert.deepEqual(opened(again), expected)
+    assert.match(again.output.join('\n'), printed)
+  }
+  const dry = verifyIo({ serving: [] })
+  await verify(dry, {
+    args: { numbers: [9], freshData: true, dryRun: true, open: true },
+    config: CONFIG,
+  })
+  assert.match(dry.output.join('\n'), /Would run: xdg-open http:\/\/127\.0\.0\.1:8787\/$/m)
 })
 
 test('verify --keep-data: keeps the database, applies only missing migrations and does not seed', async () => {
@@ -607,11 +642,13 @@ test('verify: the list comes only from trusted authors, the "Work log" first', a
 })
 
 test('verify parses and documents its flags', () => {
-  for (const flag of ['--fresh-data', '--keep-data', '--live', '--pull'])
+  for (const flag of ['--fresh-data', '--keep-data', '--live', '--open', '--pull'])
     assert.ok(VERIFY_HELP.includes(flag), flag)
   const args = parseArgs(['verify', '9', '--fresh-data', '--live'])
   assert.deepEqual([args.freshData, args.live], [true, true])
   assert.equal(parseArgs(['verify', '9', '--pull']).pull, true)
+  assert.equal(parseArgs(['verify', '9', '--keep-data', '--open']).open, true)
+  assert.equal(parseArgs(['verify', '9', '--keep-data']).open, undefined)
   assert.equal(parseArgs(['verify', '9', '--keep-data']).keepData, true)
   assert.throws(() => parseArgs(['start', '9', '--fresh-data']), /Unknown option "--fresh-data"/)
 })
@@ -715,8 +752,9 @@ test('verify --pull refuses a check started by run', async () => {
 
 test('run parses and documents its flags: no ticket number, no --pull', () => {
   assert.ok(HELP.includes(RUN_HELP))
-  const args = parseArgs(['run', '--keep-data', '--live'])
-  assert.deepEqual([args.command, args.keepData, args.live], ['run', true, true])
+  const args = parseArgs(['run', '--keep-data', '--live', '--open'])
+  assert.deepEqual([args.command, args.keepData, args.live, args.open], ['run', true, true, true])
+  assert.ok(RUN_HELP.includes('--open'))
   assert.throws(() => parseArgs(['run', '9', '--fresh-data']), /run takes no issue numbers/)
   assert.throws(() => parseArgs(['run', '--pull']), /Unknown option "--pull"/)
   assert.throws(() => parseArgs(['run']), /run needs --fresh-data/)

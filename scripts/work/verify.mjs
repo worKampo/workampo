@@ -23,14 +23,15 @@ const MIGRATIONS = join('packages', 'db', 'migrations')
 const SERVE_TRIES = 60
 const WORK_LOG_HEADING = /^\s*#{1,6}\s*Work log\s*$/
 
-export const VERIFY_HELP = `  verify <n> --fresh-data | --keep-data [--live] [--dry-run]
+export const VERIFY_HELP = `  verify <n> --fresh-data | --keep-data [--live] [--open] [--dry-run]
                           The ticket's pushed commit in the ticket folder, its database, the app
-                          on port 8787, the browser and the verification list. --fresh-data starts
-                          a new seeded database; --keep-data keeps the previous one and applies only
-                          new migrations; --live adds Vite's dev server with HMR
+                          on port 8787 and the verification list; prints the app's URL. --fresh-data
+                          starts a new seeded database; --keep-data keeps the previous one and applies
+                          only new migrations; --live adds Vite's dev server with HMR; --open opens
+                          the app's URL in the browser
   verify <n> --pull       Check that a running check serves the code pushed on the branch`
 
-export const RUN_HELP = `  run --fresh-data | --keep-data [--live] [--dry-run]
+export const RUN_HELP = `  run --fresh-data | --keep-data [--live] [--open] [--dry-run]
                           The same check as verify on the folder it is launched from, as it is, with
                           no ticket: the ticket folder at any commit, or the main folder's master;
                           uncommitted changes included (it warns). Each folder has its database`
@@ -142,7 +143,7 @@ async function refuseToServe(io, { args, dir, again }) {
     )
 }
 
-// From the install to the open browser. With `commit`, the servers start only if the folder
+// From the install to the app's URL. With `commit`, the servers start only if the folder
 // is still at it with nothing uncommitted. `again` is the command the refusals suggest.
 async function serve(io, { args, dir, commit, again, mark }) {
   const act = work.actor(args, io)
@@ -211,13 +212,14 @@ async function serve(io, { args, dir, commit, again, mark }) {
   // Started through `pnpm work`, npm_execpath is pnpm's own script: Node cannot spawn pnpm.cmd without a shell.
   const [pnpm, ...pnpmArgs] = io.env.npm_execpath ? ['node', io.env.npm_execpath] : ['pnpm']
   const vite = [...pnpmArgs, '--filter', '@workampo/web', 'dev', '--strictPort']
-  const page = args.live ? VITE_URL : health
+  // The app's own page, never /health: that one only tells the script the app is up.
+  const page = args.live ? VITE_URL : `${VERIFY_URL}/`
   const [openFile, openArgs] = openCommand(io.platform, page)
   if (args.dryRun) {
     io.log(`Would start in the background: ${['node', ...dev].map(work.shown).join(' ')}`)
     if (args.live)
       io.log(`Would start in the background: ${[pnpm, ...vite].map(work.shown).join(' ')}`)
-    io.log(`Would run: ${[openFile, ...openArgs].map(work.shown).join(' ')}`)
+    if (args.open) io.log(`Would run: ${[openFile, ...openArgs].map(work.shown).join(' ')}`)
   } else {
     const log = join(apiDir, VERIFY_LOG)
     const pid = io.spawnDetached('node', { args: dev, cwd: apiDir, log, env: branchEnv })
@@ -242,7 +244,8 @@ async function serve(io, { args, dir, commit, again, mark }) {
       if (!(await waitUntilServing(VITE_URL, io)))
         io.warn(`Vite did not answer yet: see ${viteLog}`)
     }
-    if (work.tryRun(io, { command: openFile, args: openArgs }) === null)
+    io.log(`Open the app at ${page}`)
+    if (args.open && work.tryRun(io, { command: openFile, args: openArgs }) === null)
       io.warn(`Open ${page} in the browser.`)
   }
 }

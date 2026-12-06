@@ -41,6 +41,7 @@ const VERIFY_FLAGS = {
   '--fresh-data': 'freshData',
   '--keep-data': 'keepData',
   '--live': 'live',
+  '--open': 'open',
   '--pull': 'pull',
 }
 
