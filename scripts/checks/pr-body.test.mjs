@@ -1,7 +1,43 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { CLOSING_HINT } from '../lib/closing-keywords.mjs'
 import { check } from './pr-body.mjs'
 import { context, failure, issueJson, logOf, RENOVATE } from './test-support.mjs'
+
+// The title is read too: PR_TITLE, else the API by PR_NUMBER, else nothing.
+const CLOSING_TITLE = 'feat: invite, closes #9'
+const titleError = `the title closes #9 with a closing keyword: ${CLOSING_HINT}`
+const TITLE_API = 'gh api repos/worKampo/workampo/pulls/77 --jq .title'
+const withTitle = (env, calls = []) =>
+  check(
+    context({
+      env: { PR_BODY: 'PRD #4 · Ticket #9', PR_LABELS: 'type:chore,area:platform', ...env },
+      routes: [
+        [/^gh api repos\/worKampo\/workampo\/pulls\/77 --jq \.title/, `${CLOSING_TITLE}\n`],
+        [/^git log/, logOf([{ sha: 'h1' }])],
+        [/^gh api .*issues\/9\/parent/, '4\n'],
+        [/^gh api .*issues\/9 /, issueJson()],
+      ],
+      calls,
+    }),
+  )
+
+test('a closing keyword in PR_TITLE is an error; a clean title and PR_TITLE over PR_NUMBER pass', () => {
+  assert.deepEqual(withTitle({ PR_TITLE: CLOSING_TITLE }).errors, [titleError])
+  assert.deepEqual(withTitle({ PR_TITLE: 'feat: invite by email' }).errors, [])
+  const calls = []
+  assert.deepEqual(withTitle({ PR_TITLE: 'feat: ok', PR_NUMBER: '77' }, calls).errors, [])
+  assert.ok(!calls.includes(TITLE_API), calls.join('\n'))
+})
+
+test('the title is read from the API when only PR_NUMBER is set, and not at all with neither', () => {
+  const calls = []
+  assert.deepEqual(withTitle({ PR_NUMBER: '77' }, calls).errors, [titleError])
+  assert.ok(calls.includes(TITLE_API), calls.join('\n'))
+  const none = []
+  assert.deepEqual(withTitle({}, none).errors, [])
+  assert.ok(!none.includes(TITLE_API))
+})
 
 const routes = (parent) => [
   [/^git log/, logOf([{ sha: 'h1' }])],
@@ -79,4 +115,18 @@ test('fails when the body closes an issue with a closing keyword', () => {
   assert.deepEqual(check(ctx).errors, [
     'the body closes #9 with a closing keyword: GitHub would close it at the merge; write "ticket N" instead',
   ])
+})
+
+test('a Renovate PR with a closing keyword in PR_TITLE fails on the title', () => {
+  const bot = { sha: 'r1', email: RENOVATE, name: 'renovate[bot]' }
+  const ctx = context({
+    env: {
+      HEAD_REF: 'renovate/all-minor',
+      PR_BODY: '',
+      PR_LABELS: 'type:chore,area:platform',
+      PR_TITLE: 'chore(deps): update x, closes #9',
+    },
+    routes: [[/^git log/, logOf([bot])]],
+  })
+  assert.deepEqual(check(ctx).errors, [titleError])
 })

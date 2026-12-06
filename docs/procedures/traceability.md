@@ -7,7 +7,7 @@ Exact formats so every piece can be navigated in both directions. Why: [ADR-0042
 - Universal identifier: the GitHub issue number. PRD `#12`, ticket `#15`, task `#15/T3`. No other numbering.
 - In text, **with a space**: `PRD #12`, `Ticket #15`. In trailers: `PRD: #12`, `Refs: #15`.
 - Issue titles: PRDs carry the prefix `[PRD] Team`; tickets do not.
-- **Never a closing keyword** (`close`, `fix`, `resolve` and their forms) before `#n` in commits, PR titles or PR bodies, not even in a sentence like "the stg run closes #54": GitHub closes the issue at the merge and its card stays put. The ticket is closed in Close, after the observation window ([ADR-0020](../adr/0020-ticket-lifecycle.md)) or by ADR-0068. Use `Refs:` and "ticket N". Once the PR is open, `gh pr view <n> --json closingIssuesReferences` must list none. CI rejects it in commits and PR bodies; the PR title is checked by hand.
+- **Never a closing keyword** (`close`, `fix`, `resolve` and their forms) before `#n` in commits, PR titles or PR bodies, not even in a sentence like "the stg run closes #54": GitHub closes the issue at the merge and its card stays put. The ticket is closed in Close, after the observation window ([ADR-0020](../adr/0020-ticket-lifecycle.md)) or by ADR-0068. Use `Refs:` and "ticket N". Once the PR is open, `gh pr view <n> --json closingIssuesReferences` must list none. CI rejects it in commits, PR bodies and PR titles, and the `pnpm work` verbs refuse it in issues and comments.
 
 ## Formats by piece
 
@@ -46,7 +46,7 @@ Run in CI on every PR (`.github/workflows/traceability.yml`) by `pnpm check:pr`,
 |---|---|
 | Branch | Name matches the regex and the number is an open issue |
 | Commits | commitlint: conventional commit and `Refs: #<ticket of the branch>` in every commit, and no other `Refs:` (the staging deploy closes every ticket a merge names: #46; in pre-launch mode, Worker or not). Every message of the range, merges and `fixup!` included, has no closing keyword before `#n` (commitlint skips those commits, GitHub does not) |
-| PR body and labels | `Ticket #N` (and `PRD #N` if the ticket has a parent), a warning in pre-launch mode; `type:` and `area:` labels; no closing keyword before `#n` |
+| PR body and labels | `Ticket #N` (and `PRD #N` if the ticket has a parent), a warning in pre-launch mode; `type:` and `area:` labels; no closing keyword before `#n` in the body nor in the title (`PR_TITLE`, or read with `PR_NUMBER`), Renovate PRs included |
 | Size | `size:` label on the issue; `size:L` if the diff touches a path of [critical-paths](critical-paths.md) |
 | Temporaries | No `@wip`, `.work/PROGRESS.md`, `.work/plan.md` or `.work/tasks.md` in what reaches `master` |
 | Examples | Every living-spec example has a test (by `@id`) and no test cites a missing example; CI then publishes the "Verification" comment |
@@ -57,7 +57,7 @@ Run in CI on every PR (`.github/workflows/traceability.yml`) by `pnpm check:pr`,
 | Migrations | A `.sql` already on `master` is not edited, deleted or renamed; the issue of a `-- contract: #M` header is closed as completed ([migrations](db-migrations.md)) |
 | Duplicated `.tsx` | jscpd; warning only |
 
-**Pre-launch mode** ([ADR-0083](../adr/0083-pre-launch-mode.md), until launch): Acceptance order and the `Ticket #N` and `PRD #N` lines of the PR body report a warning instead of failing; the PR title is not checked by CI. commitlint, `Refs:` and the branch name stay blocking, because the close depends on them; so do the closing keyword, which would close the ticket at the merge, before its staging deploy, and the `type:`/`area:` labels, which feed the board and the monthly review. The monthly review counts the month's warnings ([ADR-0040](../adr/0040-process-metrics-and-monthly-review.md)). At the mode's exit they fail again.
+**Pre-launch mode** ([ADR-0083](../adr/0083-pre-launch-mode.md), until launch): Acceptance order and the `Ticket #N` and `PRD #N` lines of the PR body report a warning instead of failing. commitlint, `Refs:` and the branch name stay blocking, because the close depends on them; so do the closing keyword, in the body and in the title, which would close the ticket at the merge, before its staging deploy, and the `type:`/`area:` labels, which feed the board and the monthly review. The monthly review counts the month's warnings ([ADR-0040](../adr/0040-process-metrics-and-monthly-review.md)). At the mode's exit they fail again.
 
 ### Learned in practice
 

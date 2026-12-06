@@ -41,5 +41,5 @@ export function inbox(io, { args, config }) {
     `repos/${config.github.repository}/actions/runs?status=waiting`,
   ]).workflow_runs
   const items = buildInbox(data, { runs, account: config.github.account })
-  io.log(args.json ? JSON.stringify(items, null, 2) : inboxLines(items).join('\n'))
+  io.log(args.json ? JSON.stringify(items) : inboxLines(items).join('\n'))
 }

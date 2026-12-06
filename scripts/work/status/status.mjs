@@ -20,6 +20,26 @@ import {
 } from '../github-cli.mjs'
 import { HELP } from '../work-args.mjs'
 
+const KEYS = [
+  'number',
+  'title',
+  'size',
+  'column',
+  'step',
+  'next',
+  'waitingForHuman',
+  'openQuestions',
+  'done',
+  'total',
+  'branch',
+]
+const short = (t) => ({
+  ...Object.fromEntries(KEYS.map((k) => [k, t[k]])),
+  pr: t.pr && { number: t.pr.number, ci: t.pr.ci },
+})
+const json = (data, tickets) =>
+  JSON.stringify({ boardRead: !!data.board, tickets: tickets.map(short) })
+
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 
 export function help(io, config) {
@@ -58,13 +78,13 @@ export function status(io, { args, config }) {
   const data = collect(config, io)
   if (!args.numbers.length) {
     const tickets = activeTickets(data)
-    if (args.json) return io.log(JSON.stringify({ boardRead: !!data.board, tickets }, null, 2))
+    if (args.json) return io.log(json(data, tickets))
     io.log(tickets.length ? tickets.map(statusLine).join('\n') : 'Nothing in progress.')
     return
   }
   for (const number of args.numbers) ensureIssue(io, { number, data })
   const tickets = args.numbers.map((number) => buildTicket(number, data))
-  if (args.json) return io.log(JSON.stringify({ boardRead: !!data.board, tickets }, null, 2))
+  if (args.json) return io.log(json(data, tickets))
   const body = (number) => data.issues.find((issue) => issue.number === number).body
   io.log(tickets.map((t) => statusDetail(t, body(t.number))).join('\n\n'))
 }

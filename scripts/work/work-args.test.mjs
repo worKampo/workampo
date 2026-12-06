@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { parseArgs, parseIssueNumber } from './work-args.mjs'
+import { HELP, parseArgs, parseIssueNumber } from './work-args.mjs'
 
 test('issue numbers take 15 and #15', () => {
   assert.equal(parseIssueNumber('15'), 15)
@@ -61,4 +61,103 @@ test('sync takes no issue numbers, only --dry-run', () => {
   assert.equal(parseArgs(['sync', '--dry-run']).dryRun, true)
   assert.throws(() => parseArgs(['sync', '3']), /no issue numbers/)
   assert.throws(() => parseArgs(['sync', '--keep-data']), /Unknown option "--keep-data"/)
+})
+
+// Ticket 291: the verbs through which agents write to GitHub.
+
+test('issue create parses its options', () => {
+  const args = parseArgs([
+    'issue',
+    'create',
+    '--title',
+    't',
+    '--body-file',
+    'b.md',
+    '--milestone',
+    'MVP',
+    '--label',
+    'size:M',
+    '--label',
+    'type:chore',
+    '--refinement-file',
+    'r.md',
+    '--json',
+  ])
+  assert.equal(args.command, 'issue')
+  assert.equal(args.subcommand, 'create')
+  assert.deepEqual(args.numbers, [])
+  assert.deepEqual(args.labels, ['size:M', 'type:chore'])
+  assert.deepEqual(
+    [args.title, args.bodyFile, args.milestone, args.refinementFile, args.json],
+    ['t', 'b.md', 'MVP', 'r.md', true],
+  )
+  assert.throws(() => parseArgs(['issue', 'create', '15']), /no issue numbers/)
+  assert.throws(() => parseArgs(['issue']), /create|comment|edit/)
+  assert.throws(() => parseArgs(['issue', 'delete', '15']), /Unknown/)
+})
+
+test('issue comment and issue edit take one number', () => {
+  const comment = parseArgs(['issue', 'comment', '#15', '--body-file', 'c.md', '--replace'])
+  assert.deepEqual(
+    [comment.command, comment.subcommand, comment.numbers, comment.bodyFile, comment.replace],
+    ['issue', 'comment', [15], 'c.md', true],
+  )
+  const edit = parseArgs([
+    'issue',
+    'edit',
+    '15',
+    '--label',
+    'size:M',
+    '--remove-label',
+    'size:S',
+    '--milestone',
+    'MVP',
+    '--dry-run',
+  ])
+  assert.deepEqual(edit.numbers, [15])
+  assert.deepEqual(edit.labels, ['size:M'])
+  assert.deepEqual(edit.removeLabels, ['size:S'])
+  assert.equal(edit.dryRun, true)
+  assert.throws(() => parseArgs(['issue', 'comment', '--body-file', 'c.md']), /one issue number/)
+  assert.throws(() => parseArgs(['issue', 'edit', '15', '--replace']), /replace/)
+  assert.throws(() => parseArgs(['issue', 'edit', '15', '--json']), /nothing to edit/)
+  assert.throws(
+    () => parseArgs(['issue', 'edit', '15', '--label', 'size:S', '--remove-label', 'size:S']),
+    /both name size:S/,
+  )
+})
+
+test('board move takes a number and a column', () => {
+  const args = parseArgs(['board', 'move', '15', 'Review', '--json'])
+  assert.deepEqual(
+    [args.command, args.subcommand, args.numbers, args.column, args.json],
+    ['board', 'move', [15], 'Review', true],
+  )
+  assert.throws(() => parseArgs(['board', 'move', '15']), /column/)
+  assert.throws(() => parseArgs(['board', 'move', 'Review']), /one issue number/)
+  assert.throws(() => parseArgs(['board', 'move', '15', 'Nowhere', 'Review']), /one column/)
+  assert.equal(parseArgs(['board', 'move', '15', 'In review']).column, 'In review')
+})
+
+test('block takes a number and --by, sub-issue takes the PRD and the number', () => {
+  const block = parseArgs(['block', '15', '--by', '9'])
+  assert.deepEqual([block.command, block.numbers, block.by], ['block', [15], 9])
+  assert.equal(parseArgs(['block', '15', '--by', '#9']).by, 9)
+  assert.throws(() => parseArgs(['block', '15']), /--by/)
+  assert.throws(() => parseArgs(['block', '15', '--by', 'x']), /15 or #15/)
+  const sub = parseArgs(['sub-issue', '4', '15', '--dry-run'])
+  assert.deepEqual([sub.command, sub.numbers, sub.dryRun], ['sub-issue', [4, 15], true])
+  assert.throws(() => parseArgs(['sub-issue', '4']), /two issue numbers|PRD/)
+})
+
+test('the help lists the new verbs', () => {
+  for (const verb of [
+    'issue create',
+    'issue comment',
+    'issue edit',
+    'board move',
+    'block',
+    'sub-issue',
+  ])
+    assert.match(HELP, new RegExp(verb), verb)
 })

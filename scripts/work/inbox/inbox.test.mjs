@@ -1,7 +1,33 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { data } from '../work-test-support.mjs'
-import { buildInbox } from './inbox.mjs'
+import {
+  BOARD,
+  COMMENTS,
+  CONFIG,
+  commentsOf,
+  data,
+  fakeIo,
+  ISSUES,
+  PRS,
+} from '../work-test-support.mjs'
+import { buildInbox, inbox } from './inbox.mjs'
+
+test('inbox --json: compact items of kind, text and url', () => {
+  const io = fakeIo({
+    'gh issue list': ISSUES,
+    'gh pr list': PRS,
+    'gh project item-list': { items: BOARD },
+    'git for-each-ref': '',
+    [COMMENTS]: commentsOf(ISSUES),
+    'gh api repos/worKampo/workampo/actions/runs': { workflow_runs: [] },
+  })
+  inbox(io, { args: { numbers: [], json: true, dryRun: false }, config: CONFIG })
+  assert.equal(io.output.length, 1)
+  assert.ok(!io.output[0].includes('\n'), 'one line, no indentation')
+  const items = JSON.parse(io.output[0])
+  assert.ok(items.length > 0)
+  for (const item of items) assert.deepEqual(Object.keys(item), ['kind', 'text', 'url'])
+})
 
 test('inbox: unapproved PRs, waiting deployments, "Persona" and "Waiting for human"', () => {
   const runs = [{ name: 'Deploy', head_sha: 'abcdef1234', html_url: 'https://github.com/r/1' }]

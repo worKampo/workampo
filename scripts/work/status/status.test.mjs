@@ -1,8 +1,62 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { nextStep } from '../board.mjs'
-import { COMMENTS, CONFIG, commentsOf, fakeIo, PROGRESS, PRS } from '../work-test-support.mjs'
-import { help } from './status.mjs'
+import {
+  BOARD,
+  COMMENTS,
+  CONFIG,
+  commentsOf,
+  fakeIo,
+  ISSUES,
+  PROGRESS,
+  PRS,
+} from '../work-test-support.mjs'
+import { help, status } from './status.mjs'
+
+const KEYS = [
+  'branch',
+  'column',
+  'done',
+  'next',
+  'number',
+  'openQuestions',
+  'pr',
+  'size',
+  'step',
+  'title',
+  'total',
+  'waitingForHuman',
+]
+const board = () =>
+  fakeIo({
+    'gh issue list': ISSUES,
+    'gh pr list': PRS,
+    'gh project item-list': { items: BOARD },
+    'git for-each-ref': '',
+    [COMMENTS]: commentsOf(ISSUES),
+  })
+
+test('status --json: compact, with exactly the listed ticket keys', () => {
+  for (const numbers of [[], [12]]) {
+    const io = board()
+    status(io, { args: { numbers, json: true, dryRun: false }, config: CONFIG })
+    assert.equal(io.output.length, 1)
+    assert.ok(!io.output[0].includes('\n'), 'one line, no indentation')
+    const out = JSON.parse(io.output[0])
+    assert.deepEqual(Object.keys(out).sort(), ['boardRead', 'tickets'])
+    assert.equal(out.boardRead, true)
+    assert.ok(out.tickets.length > 0)
+    for (const ticket of out.tickets) assert.deepEqual(Object.keys(ticket).sort(), KEYS)
+  }
+})
+
+test('status --json: pr is its number and CI summary, or null', () => {
+  const io = board()
+  status(io, { args: { numbers: [], json: true, dryRun: false }, config: CONFIG })
+  const { tickets } = JSON.parse(io.output[0])
+  assert.deepEqual(tickets.find((t) => t.number === 12).pr, { number: 40, ci: 'passing' })
+  assert.equal(tickets.find((t) => t.number === 9).pr, null)
+})
 
 test('help shows the next step from .work/PROGRESS.md or the PR "Progress" comment', () => {
   assert.equal(nextStep(PROGRESS), 'wave 2 (T2, T5)')
@@ -26,4 +80,17 @@ test('help shows the next step from .work/PROGRESS.md or the PR "Progress" comme
   const master = fakeIo({ 'git branch --show-current': 'master\n' })
   help(master, CONFIG)
   assert.doesNotMatch(master.output[0], /Ticket #/)
+})
+
+test('status --json: boardRead is false when the board cannot be read', () => {
+  const io = fakeIo({
+    'gh issue list': ISSUES,
+    'gh pr list': PRS,
+    'gh project item-list': new Error('HTTP 403'),
+    'git for-each-ref': '',
+    [COMMENTS]: commentsOf(ISSUES),
+  })
+  status(io, { args: { numbers: [], json: true, dryRun: false }, config: CONFIG })
+  assert.ok(!io.output[0].includes('\n'))
+  assert.equal(JSON.parse(io.output[0]).boardRead, false)
 })

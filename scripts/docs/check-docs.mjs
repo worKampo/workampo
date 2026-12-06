@@ -327,13 +327,16 @@ function readLocalFile() {
   }
 }
 
+const cache = new Map()
+const read = (path) => {
+  if (!cache.has(path)) cache.set(path, readFileSync(join(ROOT, path), 'utf8'))
+  return cache.get(path)
+}
+// The readers localPaths takes, on this repo: its files and the person's local file.
+export const repoReaders = { read, readLocal: readLocalFile }
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const files = repoFiles()
-  const cache = new Map()
-  const read = (path) => {
-    if (!cache.has(path)) cache.set(path, readFileSync(join(ROOT, path), 'utf8'))
-    return cache.get(path)
-  }
   const paths = [...files].filter((f) => !isTemporary(f)).sort()
   const problems = check(paths, { files, read, readLocal: readLocalFile })
   if (problems.length) {
