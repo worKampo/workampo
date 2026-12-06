@@ -1,4 +1,4 @@
-import { cleanup, configure, screen, waitFor } from '@testing-library/react'
+import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
@@ -57,6 +57,12 @@ async function companyLinks(names: string[]) {
     .filter(Boolean)
 }
 
+// The avatar in the top bar: a button whose accessible name includes the email.
+const avatarOf = (name: RegExp) =>
+  waitFor(() => within(screen.getByRole('banner')).getByRole('button', { name }))
+
+const YEAR = new Date().getFullYear()
+
 describe('the company picker, /companies', () => {
   it('@id:companies-91-2 lists my companies in alphabetical order, with name and address, and no role', async () => {
     renderApp({ path: '/companies', answer: pickerApi() })
@@ -72,13 +78,106 @@ describe('the company picker, /companies', () => {
     expect(screen.queryByText(ROLE)).toBeNull()
   })
 
-  it('@id:companies-91-2 says who I am signed in as and lets me sign out', async () => {
+  it('@id:companies-280-1 the avatar is the only control at the right of the top bar, with no «Has entrado como» nor a sign-out button in the card', async () => {
     renderApp({ path: '/companies', answer: pickerApi() })
 
-    await screen.findByRole('link', { name: /Northwind/ })
-    expect(document.body.textContent).toContain('Has entrado como')
-    expect(screen.getByText(/ana@example\.com/)).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeTruthy()
+    const create = await screen.findByRole('link', { name: 'Crear una empresa nueva' })
+
+    expect(document.body.textContent).not.toContain('Has entrado como')
+    expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull()
+    const avatar = within(screen.getByRole('banner')).getByRole('button', {
+      name: /ana@example\.com/,
+    })
+    expect(avatar.getAttribute('aria-haspopup')).toBe('menu')
+    expect(within(screen.getByRole('banner')).queryByRole('combobox')).toBeNull()
+    // The bar comes before the card in the tab order and in the page.
+    expect(avatar.compareDocumentPosition(create) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.getByRole('main').contains(avatar)).toBe(false)
+  })
+
+  it('@id:companies-280-1 the avatar opens the user menu downwards, with the email, language, theme and «Cerrar sesión», without «Mi cuenta»', async () => {
+    renderApp({ path: '/companies', answer: pickerApi() })
+
+    await userEvent.click(await avatarOf(/ana@example\.com/))
+
+    const menu = await screen.findByRole('menu')
+    expect(menu.getAttribute('data-side')).toBe('bottom')
+    expect(within(menu).getByText('ana@example.com')).toBeTruthy()
+    expect(within(menu).getByRole('group', { name: 'Idioma' })).toBeTruthy()
+    expect(within(menu).getByRole('group', { name: 'Tema' })).toBeTruthy()
+    expect(within(menu).getByRole('menuitem', { name: 'Cerrar sesión' })).toBeTruthy()
+    expect(within(menu).queryByText(/Mi cuenta/)).toBeNull()
+  })
+
+  it('@id:companies-280-1 an account without a name shows its email only, once, in the menu header', async () => {
+    renderApp({
+      path: '/companies',
+      answer: (request) =>
+        new URL(request.url).pathname === '/api/me'
+          ? Response.json({ id: 'u1', email: 'ana@example.com', name: null })
+          : pickerApi()(request),
+    })
+
+    await userEvent.click(await avatarOf(/ana@example\.com/))
+
+    const menu = await screen.findByRole('menu')
+    expect(within(menu).getAllByText('ana@example.com')).toHaveLength(1)
+  })
+
+  it('@id:companies-280-1 a long email is in the name of the avatar, cut with an ellipsis in the menu header and read in its own direction', async () => {
+    const email = `ana@${'a'.repeat(50)}.${'b'.repeat(50)}.example.com`
+    renderApp({
+      path: '/companies',
+      answer: (request) =>
+        new URL(request.url).pathname === '/api/me'
+          ? Response.json({ id: 'u1', email, name: 'Ana' })
+          : pickerApi()(request),
+    })
+
+    await userEvent.click(await avatarOf(new RegExp(email)))
+
+    const text = within(await screen.findByRole('menu')).getByText(email)
+    expect(text.getAttribute('dir')).toBe('auto')
+    expect(text.className).toMatch(/truncate/)
+  })
+
+  it('@id:companies-280-2 «Cerrar sesión» in the account menu signs out and leads to /login', async () => {
+    const asked: string[] = []
+    const api = pickerApi()
+    const { router } = renderApp({
+      path: '/companies',
+      answer: (request) => {
+        asked.push(`${request.method} ${new URL(request.url).pathname}`)
+        return api(request)
+      },
+    })
+
+    await userEvent.click(await avatarOf(/ana@example\.com/))
+    await userEvent.click(
+      within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Cerrar sesión' }),
+    )
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+    expect(asked).toContain('DELETE /api/sessions/current')
+  })
+
+  it('@id:access-96-14 a sign-out that fails says so in the toast and lets the person try again', async () => {
+    const api = pickerApi()
+    renderApp({
+      path: '/companies',
+      answer: (request) =>
+        request.method === 'DELETE' ? new Response('down', { status: 503 }) : api(request),
+    })
+    await userEvent.click(await avatarOf(/ana@example\.com/))
+    const menu = await screen.findByRole('menu')
+
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Cerrar sesión' }))
+
+    const toast = await screen.findByRole('alert', { hidden: true })
+    expect(toast.textContent).toContain('Algo ha fallado. Vuelve a intentarlo.')
+    expect(within(menu).queryByRole('alert')).toBeNull()
+    const item = within(menu).getByRole('menuitem', { name: 'Cerrar sesión' })
+    expect(item.getAttribute('aria-disabled')).not.toBe('true')
   })
 
   it('@id:companies-91-2 each company links to the url the API gives', async () => {
@@ -112,7 +211,12 @@ describe('the company picker, /companies', () => {
     })
 
     await screen.findByRole('link', { name: /Northwind/ })
-    expect(document.body.textContent).toContain('<img src=x onerror=alert(1)>@example.com')
+    await userEvent.click(await avatarOf(/onerror=alert\(1\)/))
+    expect(
+      within(await screen.findByRole('menu')).getByText(
+        /<img src=x onerror=alert\(1\)>@example.com/,
+      ),
+    ).toBeTruthy()
     expect(document.querySelector('img[src="x"]')).toBeNull()
   })
 
@@ -180,5 +284,18 @@ describe('the company picker, /companies', () => {
     expect(await screen.findByRole('button', { name: 'Continuar' })).toBeTruthy()
     expect(router.state.location.pathname).toBe('/login')
     expect(router.state.location.search).toEqual({ returnTo: '/companies' })
+  })
+
+  it('@id:access-280-2 with a session the footer says «© year worKampo · Términos · Privacidad», as text', async () => {
+    renderApp({ path: '/companies', answer: pickerApi() })
+    await screen.findByRole('link', { name: 'Crear una empresa nueva' })
+
+    const footer = screen.getByRole('contentinfo')
+
+    expect(footer.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      `© ${YEAR} worKampo · Términos · Privacidad`,
+    )
+    expect(within(footer).queryAllByRole('link')).toHaveLength(0)
+    expect(screen.getByRole('main').contains(footer)).toBe(false)
   })
 })

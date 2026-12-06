@@ -1,6 +1,8 @@
 {
   "login": {
     "title": "Entrar",
+    "subtitle": "Escribe tu email y te enviaremos un código. La primera vez, esto crea tu cuenta.",
+    "email_placeholder": "nombre@example.com",
     "email_label": "Email",
     "continue": "Continuar",
     "or": "o",

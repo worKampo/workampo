@@ -106,7 +106,7 @@ export function NewCompanyForm() {
         </Field>
       )}
       <FormActions>
-        <Link to="/companies" className={buttonClassName({ variant: 'quiet' })}>
+        <Link to="/companies" className={buttonClassName({ variant: 'secondary' })}>
           {t('new_company.back_to_companies')}
         </Link>
         {/* Not disabled: a disabled button drops the focus; the hook ignores a second submit. */}

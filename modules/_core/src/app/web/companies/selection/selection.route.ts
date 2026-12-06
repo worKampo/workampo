@@ -27,7 +27,10 @@ export const companyPickerRoute = createRoute({
     }
   },
 }).lazy(() =>
-  import('./company-picker/company-picker.page').then(({ CompanyPickerPage }) =>
+  Promise.all([
+    import('./company-picker/company-picker.page'),
+    import('../../_shared/account-menu/card-screen-account').then((m) => m.preloadAccountMenu()),
+  ]).then(([{ CompanyPickerPage }]) =>
     createLazyRoute('/companies')({ component: CompanyPickerPage }),
   ),
 )

@@ -34,9 +34,8 @@
     "too_many_creations": "Rate limit on creating companies; do not give the limit or the wait time."
   },
   "company_picker": {
-    "_screen": "The company picker (/companies): the person's companies to choose from, who is signed in, a way to create a new company and to sign out.",
+    "_screen": "The company picker (/companies): the person's companies to choose from, and a way to create a new company.",
     "title": "Heading of the picker; a short invitation to choose.",
-    "signed_in_as": "Says which account is signed in; {{email}} is the account email, rendered as plain text.",
     "create": "Link to the create-company screen."
   },
   "shell": {

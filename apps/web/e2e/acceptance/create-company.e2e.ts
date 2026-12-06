@@ -99,7 +99,8 @@ test('@id:companies-90-6 the form has no terms checkbox', async ({ page }) => {
   await openForm(page)
 
   await expect(page.getByRole('checkbox')).toHaveCount(0)
-  await expect(page.getByText(/términos|condiciones|DPA/i)).toHaveCount(0)
+  // The legal footer is outside main and the form asks to accept none.
+  await expect(page.getByRole('main').getByText(/términos|condiciones|DPA/i)).toHaveCount(0)
 })
 
 test('@id:companies-90-7 the chosen default language is sent with the company', async ({

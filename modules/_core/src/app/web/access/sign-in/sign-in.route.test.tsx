@@ -317,6 +317,10 @@ function held() {
 const shownOption = (select: HTMLElement) =>
   within(select).getByRole('option', { selected: true }).textContent
 
+// The logo's name is split in two weights («wor» + <b>Kampo</b>), so Testing Library's own-text match cannot find it.
+const logoIn = (container: HTMLElement) =>
+  within(container).getAllByText((_, el) => el?.textContent === 'worKampo')[0] as HTMLElement
+
 const languageSelect = (name: 'Language' | 'Idioma' = 'Language') =>
   screen.findByRole('combobox', { name })
 
@@ -405,6 +409,37 @@ describe('choosing the language before signing in', () => {
     expect(shownOption(await languageSelect('Idioma'))).toBe('Español')
   })
 
+  it('@id:access-280-1 the language select is in the top bar, after the logo and before the card', async () => {
+    renderApp({ path: '/login', answer: signInApi })
+
+    const select = await languageSelect()
+
+    const banner = screen.getByRole('banner')
+    expect(logoIn(banner)).toBeTruthy()
+    expect(banner.contains(select)).toBe(true)
+    expect(screen.getByRole('main').contains(select)).toBe(false)
+    const logo = logoIn(banner)
+    const heading = screen.getByRole('heading', { level: 1 })
+    const follows = (a: Node, b: Node) =>
+      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
+    expect(follows(logo, select)).toBeTruthy()
+    expect(follows(select, heading)).toBeTruthy()
+    // The Card carries `data-slot="card"`: the select is outside it, before its task.
+    const card = document.querySelector('[data-slot="card"]')
+    expect(card?.contains(heading)).toBe(true)
+    expect(card?.contains(select)).toBe(false)
+    expect(screen.getByRole('main').getElementsByTagName('select')).toHaveLength(0)
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+  })
+
+  it('@id:access-280-1 the initial focus stays on the first field, not on the language select', async () => {
+    renderApp({ path: '/login', answer: signInApi })
+
+    const field = await screen.findByRole('textbox')
+
+    await waitFor(() => expect(document.activeElement).toBe(field))
+  })
+
   it('@id:access-94-1 texts that fail to load leave the previous language, an alert, and no cookie', async () => {
     texts.gate = (language) =>
       language === 'ca' ? Promise.reject(new Error('offline')) : undefined
@@ -419,6 +454,21 @@ describe('choosing the language before signing in', () => {
     expect(document.cookie).not.toContain(LANGUAGE_COOKIE)
   })
 
+  it('@id:access-280-1 the failure of the language shows the alert inside the card, above the form', async () => {
+    texts.gate = (language) =>
+      language === 'ca' ? Promise.reject(new Error('offline')) : undefined
+    renderApp({ path: '/login', answer: signInApi })
+
+    await userEvent.selectOptions(await languageSelect(), 'ca')
+
+    const alert = await screen.findByRole('alert')
+    const card = document.querySelector('[data-slot="card"]')
+    expect(card?.contains(alert)).toBe(true)
+    expect(
+      alert.compareDocumentPosition(screen.getByRole('textbox')) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
   it('@id:access-94-1 a browser that refuses the cookie still switches for this visit, without an alert', async () => {
     vi.spyOn(document, 'cookie', 'set').mockImplementation(() => {
       throw new DOMException('The operation is insecure.', 'SecurityError')
@@ -431,7 +481,7 @@ describe('choosing the language before signing in', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
-  it('@id:access-94-1 the email field keeps the first focus, with the select before it', async () => {
+  it('@id:access-280-1 the email field keeps the first focus, and the select, in the bar, comes before it in the tab order', async () => {
     renderApp({ path: '/login', answer: signInApi })
     const email = await screen.findByRole('textbox')
     const select = await languageSelect()
@@ -464,5 +514,42 @@ describe('choosing the language before signing in', () => {
 
     expect(shownOption(select)).toBe('English')
     expect(document.documentElement.lang).toBe('en')
+  })
+})
+
+// The footer of the screens before a session, in Spanish (ticket 280, round 6).
+describe('the legal footer before signing in', () => {
+  const YEAR = new Date().getFullYear()
+  const LEGAL = `© ${YEAR} worKampo · Al continuar, aceptas los Términos y la Política de privacidad.`
+
+  beforeEach(async () => {
+    await initI18n(['es-ES'])
+  })
+
+  function expectLegalFooter() {
+    const footer = screen.getByRole('contentinfo')
+    expect(footer.textContent?.replace(/\s+/g, ' ').trim()).toBe(LEGAL)
+    // «Términos» and «Política de privacidad» are text until the legal pages exist.
+    expect(within(footer).queryAllByRole('link')).toHaveLength(0)
+    expect(screen.getByRole('main').contains(footer)).toBe(false)
+  }
+
+  it('@id:access-280-2 the sign-in screen ends with the notice that continuing accepts the terms', async () => {
+    renderApp({ path: '/login', answer: signInApi })
+    await screen.findByRole('textbox')
+
+    expectLegalFooter()
+  })
+
+  it('@id:access-280-2 the code screen has the same footer and the language select in the bar', async () => {
+    renderApp({ path: '/login', answer: signInApi })
+    await userEvent.type(await screen.findByRole('textbox'), 'ana@example.com')
+    await userEvent.click(screen.getByRole('button', { name: 'Continuar' }))
+    await screen.findByRole('button', { name: 'Reenviar código' })
+
+    expectLegalFooter()
+    expect(
+      within(screen.getByRole('banner')).getByRole('combobox', { name: 'Idioma' }),
+    ).toBeTruthy()
   })
 })

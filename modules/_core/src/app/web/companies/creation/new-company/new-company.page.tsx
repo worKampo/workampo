@@ -1,13 +1,22 @@
 import { Text } from '@workampo/ui/content'
 import { CardScreen } from '@workampo/ui/layout'
 import { useTranslation } from 'react-i18next'
+import { useSignOut } from '#app/use-cases/access/session/sign-out/sign-out.hook'
+import { CardScreenAccount } from '../../../_shared/account-menu/card-screen-account'
+import { useLegalText } from '../../../_shared/legal-footer/legal-text'
 import { NewCompanyForm } from './new-company-form'
 
 export function NewCompanyPage() {
   const { t } = useTranslation('companies')
+  const signOut = useSignOut()
+  const legal = useLegalText()
 
   return (
-    <CardScreen title={t('new_company.title')}>
+    <CardScreen
+      title={t('new_company.title')}
+      actions={<CardScreenAccount signOut={signOut} />}
+      legal={legal}
+    >
       <Text>{t('new_company.intro')}</Text>
       <NewCompanyForm />
     </CardScreen>

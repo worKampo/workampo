@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { LANGUAGE_NAMES, LANGUAGES, type Language } from '@workampo/i18n'
 import { Avatar } from '@workampo/ui/content'
-import { UserButton } from '@workampo/ui/layout'
+import { AccountAvatarButton, AccountAvatarSlot, UserButton } from '@workampo/ui/layout'
 import {
   Menu,
   MenuContent,
@@ -22,46 +22,70 @@ import { errorKeyOf } from '#app/use-cases/_shared/error-key'
 import { meQueryOptions, useMe } from '#app/use-cases/access/me.hook'
 import type { useSignOut } from '#app/use-cases/access/session/sign-out/sign-out.hook'
 import { useUpdateMe } from '#app/use-cases/access/session/update-me/update-me.hook'
-import { loadLanguage } from '../../../_shared/i18n/i18n'
-import { type Theme, useTheme } from '../../../_shared/theme/theme.hook'
-import { useToast } from '../../../_shared/toast/toast'
+import { loadLanguage } from '../i18n/i18n'
+import { type Theme, useTheme } from '../theme/theme.hook'
+import { useToast } from '../toast/toast'
 
 const THEMES = ['light', 'dark', 'system'] as const
 const THEME_ICONS = { light: 'sun', dark: 'moon', system: 'monitor' } as const
 
-// AppShell renders it in the sidebar or the side menu; the shell owns the sign-out so its state survives the switch.
-export function AccountMenu({ signOut }: { signOut: ReturnType<typeof useSignOut> }) {
+// In the shell (sidebar or side menu, which owns the sign-out) it is the sidebar button with «Mi cuenta».
+// `bar` is the card screens' avatar at the end of the top bar: its menu opens downwards, with no «Mi cuenta» (no company there).
+export function AccountMenu({
+  signOut,
+  bar = false,
+  myAccount = !bar,
+}: {
+  signOut: ReturnType<typeof useSignOut>
+  bar?: boolean
+  myAccount?: boolean
+}) {
   const { t, i18n } = useTranslation(['companies', 'access', 'api', 'common'])
   const navigate = useNavigate()
   const toast = useToast()
   const { data: me } = useMe()
   const language = useLanguageChoice()
 
-  if (!me) return null
+  if (!me) return bar ? <AccountAvatarSlot /> : null
 
   const name = me.name ?? me.email
 
   return (
     <Menu>
       <MenuTrigger asChild>
-        <UserButton
-          avatar={<Avatar kind="person" name={name} />}
-          name={me.name ?? undefined}
-          email={me.email}
-          aria-busy={signOut.isPending || undefined}
-        />
+        {bar ? (
+          <AccountAvatarButton
+            avatar={<Avatar kind="person" name={name} />}
+            email={me.email}
+            aria-busy={signOut.isPending || undefined}
+          />
+        ) : (
+          <UserButton
+            avatar={<Avatar kind="person" name={name} />}
+            name={me.name ?? undefined}
+            email={me.email}
+            aria-busy={signOut.isPending || undefined}
+          />
+        )}
       </MenuTrigger>
-      <MenuContent aria-label={t('companies:shell.account_menu')}>
+      <MenuContent
+        {...(bar && { className: 'w-68' })}
+        aria-label={t('companies:shell.account_menu')}
+      >
         <MenuHeader avatar={<Avatar kind="person" name={name} />} secondary={me.name && me.email}>
           {name}
         </MenuHeader>
         <MenuSeparator />
-        <MenuItem disabled>
-          <MenuIcon name="person" />
-          {t('companies:shell.account.my_account')}
-          <MenuTag>{t('companies:shell.about.soon')}</MenuTag>
-        </MenuItem>
-        <MenuSeparator />
+        {myAccount && (
+          <>
+            <MenuItem disabled>
+              <MenuIcon name="person" />
+              {t('companies:shell.account.my_account')}
+              <MenuTag>{t('companies:shell.about.soon')}</MenuTag>
+            </MenuItem>
+            <MenuSeparator />
+          </>
+        )}
         <MenuRadioGroup
           row
           icon={<MenuIcon name="globe" />}

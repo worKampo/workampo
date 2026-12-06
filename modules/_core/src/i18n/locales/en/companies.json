@@ -40,7 +40,6 @@
   },
   "company_picker": {
     "title": "Choose a company",
-    "signed_in_as": "You are signed in as {{email}}",
     "create": "Create a new company"
   },
   "shell": {

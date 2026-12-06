@@ -1,6 +1,8 @@
 {
   "login": {
     "title": "Entra",
+    "subtitle": "Escriu el teu correu i t'enviarem un codi. La primera vegada, això crea el teu compte.",
+    "email_placeholder": "nom@example.com",
     "email_label": "Adreça electrònica",
     "continue": "Continua",
     "or": "o",

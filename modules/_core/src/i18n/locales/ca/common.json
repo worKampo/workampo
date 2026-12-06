@@ -9,6 +9,10 @@
   "language": {
     "label": "Idioma"
   },
+  "legal": {
+    "signed_in": "© {{year}} {{appName}} · Termes · Privacitat",
+    "accepting": "© {{year}} {{appName}} · En continuar, acceptes els Termes i la Política de privacitat."
+  },
   "system_pages": {
     "not_found": {
       "title": "Pàgina no trobada",

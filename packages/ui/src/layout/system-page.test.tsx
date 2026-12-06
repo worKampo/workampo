@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
 import { SystemPage } from './system-page'
@@ -33,11 +33,44 @@ describe('SystemPage', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   })
 
-  it('E1 decision 7: the colour logo is in the header and there is no logo inside the card', async () => {
+  it('@id:companies-280-3 the bar (banner) has the logo and nothing at its right, and the page has a footer, outside the card', async () => {
     const { main } = await renderNotFound()
 
-    expect(screen.getByRole('banner').textContent).toContain('worKampo')
-    expect(main.querySelector('svg')).toBeNull()
+    const banner = screen.getByRole('banner')
+    expect(banner.textContent).toBe('worKampo')
+    expect(within(banner).queryByRole('combobox')).toBeNull()
+    expect(within(banner).queryByRole('button')).toBeNull()
+    expect(main.contains(banner)).toBe(false)
+    const footer = screen.getByRole('contentinfo')
+    expect(main.contains(footer)).toBe(false)
+    expect(banner.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(main.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // The logo is not inside the card.
+    expect(document.querySelector('[data-slot="card"]')?.textContent).not.toContain('worKampo')
+  })
+
+  it('@id:companies-280-3 a decorative status icon sits before the title, which stays the only h1', async () => {
+    const { heading } = await renderNotFound()
+
+    const icon = heading.parentElement?.querySelector('svg')
+    expect(icon).toBeTruthy()
+    expect(icon?.getAttribute('aria-hidden')).toBe('true')
+    expect(icon?.getAttribute('role')).toBeNull()
+    expect(icon?.getAttribute('class')).toContain('size-5')
+    expect(icon?.getAttribute('stroke-width')).toBe('1.75')
+    expect(icon?.getAttribute('fill')).toBe('none')
+    expect(icon?.querySelector('path')).toBeTruthy()
+    expect(icon?.compareDocumentPosition(heading)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    // The title says what happened: the icon adds no text to it.
+    expect(heading.textContent).toBe('Página no encontrada')
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+  })
+
+  it('@id:companies-280-3 no language nor account anywhere, and the only buttons are the actions', async () => {
+    await renderNotFound()
+
+    expect(screen.queryByRole('combobox')).toBeNull()
+    expect(screen.queryByRole('button')).toBeNull()
   })
 
   it('the title takes the focus on mount, by code only', async () => {

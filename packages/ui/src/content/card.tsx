@@ -10,6 +10,7 @@ export function Card({
 }: ComponentProps<'div'> & { heading?: ReactNode }) {
   return (
     <div
+      data-slot="card"
       className={cx(
         'rounded-xl border border-card-border bg-surface p-4 sm:p-5',
         heading !== undefined && 'flex flex-col gap-3',

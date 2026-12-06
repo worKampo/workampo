@@ -2,7 +2,14 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { type ReactNode, useState } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../overlays/menu'
-import { AppShell, CompanyLink, NavItem, TopbarCompany, UserButton } from './app-shell'
+import {
+  AccountAvatarButton,
+  AppShell,
+  CompanyLink,
+  NavItem,
+  TopbarCompany,
+  UserButton,
+} from './app-shell'
 
 const LABELS = {
   skipToContent: 'Saltar al contenido',
@@ -582,4 +589,12 @@ it('the current item has an edge mark and no background; others show a softer ma
   )
   expect(other).not.toContain('after:border-e-3')
   for (const classes of [current, other]) expect(classes.join(' ')).not.toMatch(/(^| )(hover:)?bg-/)
+})
+
+it('the account avatar is sized 28 px inside its round button', () => {
+  render(
+    <AccountAvatarButton avatar={<span data-testid="av" className="size-8" />} email="a@b.test" />,
+  )
+
+  expect(screen.getByTestId('av').parentElement?.className).toContain('[&>*]:size-7')
 })

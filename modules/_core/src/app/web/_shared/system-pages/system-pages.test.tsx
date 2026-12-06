@@ -1,5 +1,5 @@
 import { createRoute } from '@tanstack/react-router'
-import { cleanup, configure, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, configure, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../i18n/i18n'
@@ -61,6 +61,34 @@ const me = (request: Request) =>
     ? Response.json({ id: 'u1', email: 'ana@example.com', name: 'Ana' })
     : problem({ status: 404, code: 'api.not_found' })
 
+// Ticket 280: the decorative icon of the title, and the classes of it and of its tinted circle.
+function statusIcon(heading: HTMLElement) {
+  const icon = heading.parentElement?.querySelector('svg') ?? null
+  const classes = [icon, icon?.parentElement].map((node) => node?.getAttribute('class') ?? '')
+
+  return { icon, classes: classes.join(' ') }
+}
+
+// Ticket 280, round 6: the bar holds the logo and nothing else; the footer is text, with no links yet.
+const YEAR = new Date().getFullYear()
+
+// The logo's name is split in two weights («wor» + <b>Kampo</b>), so Testing Library's own-text match cannot find it.
+const logoIn = (container: HTMLElement) =>
+  within(container).getAllByText((_, el) => el?.textContent === 'worKampo')[0] as HTMLElement
+
+function expectBareBarAndFooter() {
+  const banner = screen.getByRole('banner')
+  expect(logoIn(banner)).toBeTruthy()
+  expect(within(banner).queryByRole('combobox')).toBeNull()
+  expect(within(banner).queryByRole('button')).toBeNull()
+  expect(within(banner).queryByRole('link')).toBeNull()
+  const footer = screen.getByRole('contentinfo')
+  expect(footer.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+    `© ${YEAR} worKampo · Términos · Privacidad`,
+  )
+  expect(within(footer).queryAllByRole('link')).toHaveLength(0)
+}
+
 describe('the root 404', () => {
   it('SystemPage E1 a path that does not exist shows «Página no encontrada» and leads home', async () => {
     const { router } = renderApp({ path: '/no-existe', answer: me })
@@ -77,6 +105,21 @@ describe('the root 404', () => {
 
     await userEvent.click(screen.getByRole('link', { name: 'Ir al inicio' }))
     await waitFor(() => expect(router.state.location.pathname).not.toBe('/no-existe'))
+  })
+
+  it('@id:companies-280-3 the 404 has its decorative icon in the info colour, only the logo in the bar and the legal footer', async () => {
+    renderApp({ path: '/no-existe', answer: me })
+
+    const heading = await screen.findByRole('heading', NOT_FOUND)
+
+    const { icon, classes } = statusIcon(heading)
+    expect(icon?.getAttribute('aria-hidden')).toBe('true')
+    expect(classes).toMatch(/info/)
+    expect(classes).not.toMatch(/neg/)
+    // I am signed in here, and the page still offers neither language nor account.
+    expect(screen.queryByRole('combobox')).toBeNull()
+    expect(screen.queryByRole('button', { name: /ana@example\.com/ })).toBeNull()
+    expectBareBarAndFooter()
   })
 
   it('X2 «Ir al inicio» is always /, whatever returnTo says', async () => {
@@ -139,6 +182,22 @@ describe('the root 500', () => {
     const home = screen.getByRole('link', { name: 'Ir al inicio' })
     expect(document.activeElement).toBe(home)
     expect(home.getAttribute('href')).toBe('/')
+  }, 15_000)
+
+  it('@id:companies-280-3 the 500 has its decorative icon in the negative colour, the bare bar and the legal footer', async () => {
+    renderApp({
+      path: '/c/northwind',
+      answer: failingCompany(() => problem({ status: 500, code: 'api.unexpected' })),
+    })
+
+    const heading = await screen.findByRole('heading', FAILED, AFTER_RETRIES)
+
+    const { icon, classes } = statusIcon(heading)
+    expect(icon?.getAttribute('aria-hidden')).toBe('true')
+    expect(classes).toMatch(/neg/)
+    expect(classes).not.toMatch(/info/)
+    expect(screen.queryByRole('combobox')).toBeNull()
+    expectBareBarAndFooter()
   }, 15_000)
 
   it('W1 decision 3: a network failure shows no reference, no message and no stack', async () => {

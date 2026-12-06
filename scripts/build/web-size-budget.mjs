@@ -8,12 +8,14 @@ import { gzipSync } from 'node:zlib'
 
 // Gzip bytes: the first measurement with the startup translations (2026-11-22: 157,023 and
 // 120,692) plus about 10 %. Raise one only on purpose, in its own commit that says why.
+// Ticket 280 raised them for the sign-in card of the mockup (subtitle, «o» separator, Google icon) and the card screens' logo and slot.
+// Ticket 280 round 6 raised them for the card screens' top bar and legal footer.
 export const BUDGETS = [
   {
     name: '/login',
     screen: '../../modules/_core/src/app/web/access/sign-in/login/login.page.tsx',
     namespaces: ['common', 'access'],
-    maxBytes: 172_700,
+    maxBytes: 174_300,
   },
   {
     name: 'signed-in shell',
@@ -21,7 +23,7 @@ export const BUDGETS = [
     screen:
       '../../modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     namespaces: ['common', 'access', 'companies'],
-    maxBytes: 138_000,
+    maxBytes: 139_600,
   },
 ]
 

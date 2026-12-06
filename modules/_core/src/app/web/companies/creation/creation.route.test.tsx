@@ -1,4 +1,4 @@
-import { cleanup, configure, screen, waitFor } from '@testing-library/react'
+import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { APP_NAME } from '@workampo/i18n'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
@@ -178,7 +178,8 @@ describe('creating a company', () => {
     await nameField()
 
     expect(screen.queryAllByRole('checkbox')).toEqual([])
-    expect(screen.queryByText(/términos|condiciones|DPA/i)).toBeNull()
+    // The legal footer is outside main and may name the terms; the form asks to accept none.
+    expect(within(screen.getByRole('main')).queryByText(/términos|condiciones|DPA/i)).toBeNull()
   })
 
   it('@id:companies-90-7 the chosen default language is sent', async () => {
@@ -260,6 +261,33 @@ describe('creating a company', () => {
     expect(await screen.findByRole('link', { name: 'Crear una empresa nueva' })).toBeTruthy()
     expect(router.state.location.pathname).toBe('/companies')
     expect(created).toEqual([])
+  })
+
+  it('@id:companies-280-4 the creation screen has the avatar in the top bar, before its form, and the legal footer after it', async () => {
+    renderApp({ path: '/companies/new', answer: companiesApi({ name: 'Ana' }) })
+
+    const button = await screen.findByRole('button', { name: 'Crear empresa' })
+
+    const banner = screen.getByRole('banner')
+    const avatar = within(banner).getByRole('button', { name: /ana@example\.com/ })
+    expect(avatar.getAttribute('aria-haspopup')).toBe('menu')
+    expect(screen.getByRole('main').contains(avatar)).toBe(false)
+    expect(avatar.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const footer = screen.getByRole('contentinfo')
+    expect(button.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(footer.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      `© ${new Date().getFullYear()} worKampo · Términos · Privacidad`,
+    )
+  })
+
+  it('@id:companies-91-5 "Volver a mis empresas" reads as clickable: a secondary button, not a quiet one', async () => {
+    renderApp({ path: '/companies/new', answer: companiesApi({ name: 'Ana' }) })
+    await nameField()
+
+    const back = screen.getByRole('link', { name: 'Volver a mis empresas' })
+
+    expect(back.className).toMatch(/border-border-hard/)
+    expect(back.className).not.toMatch(/hover:bg-nav-hover/)
   })
 
   it('@id:companies-91-5 the creation form does not apply the destination: it stays with one company or more', async () => {

@@ -378,6 +378,43 @@ Rule: En mi menú de usuario cambio el idioma y el tema en una línea cada uno, 
     Given el tema es "Como el sistema"
     When el sistema pasa de claro a oscuro
     Then la app pasa a oscuro
+
+@issue(#280)
+Rule: Con sesión, las pantallas fuera de una empresa muestran mi avatar arriba a la derecha, y desde él cambio idioma o tema o cierro sesión
+
+  @id:companies-280-1
+  Example: Con sesión, el avatar abre el menú de usuario
+    Given he entrado como "ana@example.com" y no estoy en ninguna empresa
+    When abro el selector de empresas
+    Then arriba a la derecha veo mi avatar
+    When lo pulso
+    Then se abre el menú de usuario con mi email, el idioma, el tema y "Cerrar sesión"
+
+  @id:companies-280-2
+  Example: Cerrar sesión desde el selector de empresas
+    Given he entrado y estoy en el selector de empresas
+    When abro mi avatar y elijo "Cerrar sesión"
+    Then vuelvo a la página de entrada
+
+@issue(#280)
+Rule: Las páginas de sistema no muestran ni idioma ni cuenta, y dicen con su icono qué ha pasado
+
+  @id:companies-280-3
+  Example: Las páginas de sistema no muestran ni idioma ni cuenta
+    Given abro una dirección que no existe
+    Then veo "Página no encontrada" con su icono junto al título
+    And arriba a la derecha no hay nada
+
+@issue(#280)
+Rule: Una tarjeta que no cabe en la ventana empieza arriba y la página hace scroll entera hasta el pie
+
+  @id:companies-280-4
+  Example: Una tarjeta que no cabe empieza arriba
+    Given una ventana de poca altura
+    When abro crear empresa
+    Then la barra y el principio de la tarjeta se ven enteros
+    And la página hace scroll hasta el pie
+
 ```
 
 ## Terms
