@@ -46,6 +46,7 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 | Hover | Border `--field-hover-border` |
 | Focus | Background `--field-focus`, no outline, ring `--shadow-focus` (`0 0 0 1px --ui, 0 0 0 4px --focus-halo`) |
 | Error | Border `--neg`; message below in 12/16 `--neg` with an icon; `aria-invalid="true"` and `aria-describedby` to the message |
+| Container | A field alternates with its container (ticket 280): `--field-bg` grey on a white surface (a card, a drawer), white on grey (`--chrome`), always with its 1 px `--field-border`, which keeps the field's boundary at 3:1 (WCAG 1.4.11) |
 | Help | 12/16 `--text-2`, linked with `aria-describedby` |
 | Hint and status | `Field` has a fixed `hint`, always shown and not live, and under it one live status line: error, else `success` (`--pos` with an `aria-hidden` check), else help. `aria-describedby` lists the status first, then the hint |
 | Required | No mark: required fields carry `required` and `aria-required`. When a form has an optional field, that one says «(opcional)» in its label |
@@ -256,7 +257,7 @@ Custom (`AppShell` in `packages/ui/src/layout/app-shell/`); the side menu is a n
 
 - `CompanyLink`: avatar, name (13/16 weight 600) and role in meta; a 44 px link. The name is cut with an ellipsis and gets a tooltip only when cut.
 - `NavItem`: 36 / 44 high, radius 8, 16 px icon and label, icon in `--text-2`; no background, at rest, on hover or current. Current: label weight 600, label and icon in `--text`, `aria-current="page"`, and a 3 × 16 px `--ui` mark flush with the edge of the sidebar, the rail or the side menu, outside the item's padding and rounded inwards. Hover: the same mark in `--nav-mark` (ink at 28 % in light, white at 32 % in dark). In the rail, a 40 px square with the label visually hidden. Routers wrap it (`createLink(NavItem)`). Only navigation items work this way: the collapse button, the company and the user are buttons and keep their `--nav-hover` background (ticket 215).
-- `UserButton`: avatar, name and email; with no name the email takes its place, without a second line. A 44 px square with the avatar in the rail; `aria-busy` while signing out. Last in the sidebar and the side menu; its menu opens upwards there and in the rail, which unfolds while it is open.
+- `UserButton`: avatar, name and email; with no name the email takes its place, without a second line. A 44 px square with the avatar in the rail; `aria-busy` while signing out. Last in the sidebar and the side menu; its menu opens upwards there and in the rail, which unfolds while it is open. On the [card screens](#card-screen) with a session it is a pill under the card (ticket 280): avatar, email and chevron, 36 px high (44 on touch), as wide as its content up to the card's width, the email cut with «…» and whole in a tooltip; its menu opens upwards, centred on it.
 - `TopbarCompany`: avatar and name in the topbar, not a focus stop.
 - Collapse button: a quiet icon button in the company row, one button that changes with the state: «Plegar menú lateral» on the pinned sidebar, «Fijar menú lateral» on the floating rail. With `hover: none`, «Desplegar menú lateral» under the company avatar in the rail.
 - Pinned sidebar and rail: the page's own `--chrome`, no border, and `--shadow-sidebar`, a medium blur of about 20 px at its end edge (`--shadow-sidebar-rtl` in RTL; ticket 215). The main column leaves at least 24 px between that edge and its content.
@@ -277,14 +278,14 @@ Custom (`Page` in `packages/ui/src/layout/`). A page inside the app shell: its `
 
 Custom (`CardScreen` in `packages/ui/src/layout/`). The layout of the [card screens](patterns.md#public-pages-and-auth): sign in and its code, choose and create a company, accept an invitation, return from checkout.
 
-- Anatomy: a page header with the worKampo logo (later the company's): the colour mark at 40 px with the name at 18 px (ticket 194), then one `Card` with the screen's `h1` title and its task; nothing else on the page.
-- Header slot: `header` renders at the right of the logo, outside the card, in a row that wraps (`flex-wrap`) on a 200 % zoom. The sign-in and code pages put the [language selector](patterns.md#public-pages-and-auth) there; `SystemPage` does not use it.
-- Sizes: `--chrome` background at every size; header and card 384 px wide at most, centred; padding 24 at the top on phone and 64 from 640 px; 16 px from the screen edges on phone, where the card keeps its border and radius and sits at the top so the keyboard does not cover it.
-- Accessibility: the header is the `banner` landmark and the card sits in `main`; the title is the page's only `h1`.
+- Anatomy (ticket 280): one column, centred vertically and horizontally: the worKampo logo (the colour mark at 36 px with the name at 20 px), 28 px, one `Card` 384 px wide at most with a thin border, 20 px padding and the screen's `h1` title at 24 px bold, then its task; 16 px, and a slot 44 px high and 384 px wide at most. No header and no sidebar.
+- Slot: `footer` renders under the card, centred; it keeps its height when empty. The sign-in and code pages put the [language selector](patterns.md#public-pages-and-auth) there, the screens with a session the account and its menu; `SystemPage` leaves it empty.
+- Sizes: `--chrome` background at full height; 32 px of padding top and bottom (24 on phone) and 16 px from the screen edges. When the column does not fit it starts at the top and the page scrolls (`justify-content: safe center`).
+- Accessibility: no `banner` landmark; logo, card and slot sit in `main`, the title is the page's only `h1`, and the tab order is the card, then the slot.
 
 ### System page
 
-Custom (`SystemPage` in `packages/ui/src/layout/`). The [system pages](patterns.md#screen-states) (404, 500) on the `CardScreen` layout, outside the shell: `--chrome` background at full height, the colour logo in the header and the 384 px card. Inside the card, no logo (ticket 93, decision 7): the `h1`, the text in `--text-2`, the meta line («Error 404», «Error 500») with the reference under it on a 500, and the actions stacked at full width. No language selector: at the root the app does not know whether there is a session. Texts come as props; the web's pages and the root's `errorComponent` and `notFoundComponent` are in the entry bundle, never `lazy()`, so a failed code load still paints its own 500.
+Custom (`SystemPage` in `packages/ui/src/layout/`). The [system pages](patterns.md#screen-states) (404, 500) on the `CardScreen` layout, outside the shell: `--chrome` background at full height, the colour logo above the 384 px card and the empty slot under it. Inside the card, no logo (ticket 93, decision 7): the `h1` with a status icon at its left (40 px, in a circle tinted with the [status colour](patterns.md#feedback-and-status-colour) of what happened, `aria-hidden`; ticket 280), the text in `--text-2`, the meta line («Error 404», «Error 500») with the reference under it on a 500, and the actions stacked at full width. No language selector nor account: at the root the app does not know whether there is a session. Texts come as props; the web's pages and the root's `errorComponent` and `notFoundComponent` are in the entry bundle, never `lazy()`, so a failed code load still paints its own 500.
 
 ```tsx
 <SystemPage
