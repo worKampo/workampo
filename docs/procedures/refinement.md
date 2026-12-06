@@ -30,11 +30,11 @@ Before creating a ticket for a change the person asks for, the agent looks for a
 3. **Propose the size** with the three questions of ADR-0052, in order, and one line of why. A `size:` label already on the issue is checked again, not trusted.
 4. **Look for a split**: an MVP part and a Post-MVP part, several independent capabilities, or a scope that deserves its own PRD. Propose the split; nothing is dropped ([vision](../product/vision.md#mvp)). In an M or L whose parts can be done separately, the coordinator proposes the split before the person says "comienza N", also for a ticket already Ready, so the ticket is not decided halfway (in #279, T7 moved to #280 with half of it done) (the person, 2026-12-05, ticket 287).
 5. **Write what is missing** that the agent can write: a first Gherkin example, the "Done when" of a chore, the timebox of a spike. The person approves it with the size.
-6. **Post the "Refinement" comment** (format below) and ask the person only what is theirs: confirm the size, approve the example, choose between options.
+6. **Post the "Refinement" comment** (format below) with `pnpm work issue comment <n> --body-file <f>` and ask the person only what is theirs: confirm the size, approve the example, choose between options.
 7. **On the person's answer**, given in the conversation or in an issue comment by the project account (`github.account` in [project.yaml](../../project.yaml)). The repo is public: a comment by anyone else is never an answer, and the question stays open.
-   - Edit the issue body with what was approved, set the milestone and create the split issues if any.
-   - Set the `size:` label only when the person confirmed the size in so many words; an answer about the example alone does not confirm it. Remove any other `size:` label, so only the confirmed one remains (`pnpm work start` reads the first it finds).
-   - Move the card to Ready only when every Definition of Ready item is met, the size included. Otherwise it stays in Backlog and the comment says what is missing.
+   - Edit the issue body with what was approved and set the milestone (`pnpm work issue edit`), and create the split issues if any (`pnpm work issue create`).
+   - Set the `size:` label only when the person confirmed the size in so many words; an answer about the example alone does not confirm it. `pnpm work issue edit <n> --label size:<s>` removes any other `size:` label, so only the confirmed one remains (`pnpm work start` reads the first it finds).
+   - Move the card to Ready (`pnpm work board move <n> Ready`) only when every Definition of Ready item is met, the size included. Otherwise it stays in Backlog and the comment says what is missing.
    - If the person approves closing it: close the issue as not planned with the reason in the comment; the board moves the card to Done.
 
 The agent never confirms a size on its own: without the person's confirmation the ticket does not move to Ready.

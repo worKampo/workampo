@@ -7,8 +7,14 @@ Issue numbers are written `15` or `#15`; docs use the form without `#`. Commands
 | Command | What |
 |---|---|
 | `pnpm work` | Help; on a ticket branch, also the "Next" line of its progress |
-| `pnpm work status [n…] [--json]` | What is in progress; with numbers, the detail of those tickets |
+| `pnpm work status [n…] [--json]` | What is in progress; with numbers, the detail of those tickets. `--json` prints one short line: number, title, size, column, step, next, waiting, questions, tasks, branch and PR |
 | `pnpm work inbox [--json]` | Only what waits for the person: PRs to review, deployments to approve, tickets waiting on them |
+| `pnpm work issue create --title "<t>" --body-file <f> --milestone <m> --label <l>… [--refinement-file <f>]` | Creates an issue ([GitHub writes](#github-writes)); refuses without `MVP` or `Post-MVP` or without exactly one `size:` label (a note or a PRD has none); with `--refinement-file`, posts it as its first comment |
+| `pnpm work issue comment <n> --body-file <f> [--replace]` | Comments the issue; `--replace` edits the App's newest comment with the same first line (the "Work log", a "Refinement" outcome), or posts it when there is none |
+| `pnpm work issue edit <n> [--title "<t>"] [--body-file <f>] [--milestone <m>] [--label <l>…] [--remove-label <l>…]` | Edits the issue; a new `size:` label removes the others; refuses a result without milestone or `size:` |
+| `pnpm work board move <n> <column>` | Moves the card; refuses a column the board does not have |
+| `pnpm work block <n> --by <m>` | Marks `n` as blocked by `m`; nothing when it already is |
+| `pnpm work sub-issue <prd> <n>` | Adds `n` as a sub-issue of the PRD; refuses when `n` has another parent |
 | `pnpm work resume [n]` | Put the `ticket` folder on the ticket's branch ([the ticket folder](#the-ticket-folder)) and print the reading order of [progress](progress.md); refuses with uncommitted changes in that folder |
 | `pnpm work start <n> [--refined-ok]` | Refuses without a `size:` label, or when the refinement is old ([start](#start)). Creates the branch from an up-to-date `master` (`feature/<n>-<slug>`, or `bugfix/` for `type:bug`), never with `gh issue develop` ([ADR-0067](../adr/0067-ticket-branches-not-linked.md)), puts the `ticket` folder on it ([the ticket folder](#the-ticket-folder)), commits `.work/PROGRESS.md` there, pushes, moves the card to Build (S) or Define (M, L). The main folder stays as it is |
 | `pnpm work pr [--title "<t>"] [--body-file <f>]` | On a ticket branch: runs `pnpm check`, turns `@wip(#n)` into `@issue(#n)`, removes `.work/` in one commit, pushes and prepares the PR (`PRD #`, `Ticket #`, `type:` `area:` `size:` labels). It does not open it: it writes the body to `workampo-pr-<n>.md` in the system's temp folder and prints the `gh pr create` command, with the same title and labels, that the person runs in the project folder with their account, since CodeRabbit skips PRs opened by a bot, and then the person comments `@coderabbitai review` (a repo with fewer than 10 stars gets no automatic review). A run without `--body-file` keeps a body written before. While the body's summary is still the placeholder, it stops without printing the command and asks for `--body-file <summary.md>`. Run again once it is open (by the session, never by the person), it posts the "Plan" and "Progress" comments and moves the card to Review |
@@ -18,6 +24,12 @@ Issue numbers are written `15` or `#15`; docs use the form without `#`. Commands
 | `pnpm work run --fresh-data\|--keep-data [--live]` | The same check on the folder it is launched from, as it is, with no ticket: the `ticket` folder at any commit, branch or none, or the main folder's `master`; uncommitted changes included ([run](#run)) |
 | `pnpm work review <pr> [--wait]` | Step 8 ([review](#review)): says whether CodeRabbit or CodeQL is still reviewing (`--wait` re-checks every 30 s, up to 20 min), then lists its unanswered threads and the findings of its latest review body, and the round |
 | `pnpm work review <pr> --reply <id> --commit <sha> --text "<t>"` | Answers the thread "Fixed in <sha>: <t>"; refuses if the commit is not on the PR on GitHub. `--not-applicable "<reason>"` instead answers "Not applicable: <reason>" |
+
+## GitHub writes
+
+The agents create, edit and comment issues, move cards, mark "blocked by" and add sub-issues only with these verbs, never with `gh` or a temporary script: the deny rules of `.claude/settings.json` stop `gh issue create`, `gh issue edit`, `gh issue comment`, `gh pr create`, `gh project`, and `gh api` with a method or a GraphQL mutation. Reads with `gh` (`gh issue view`, `gh pr view`, `gh api` without a method) stay allowed. Other writes (`gh issue close`, `gh pr comment`) are not denied. The rule is a guardrail for the usual command, not a boundary: that stays the App token and the rulesets ([ADR-0041](../adr/0041-agent-boundaries.md)).
+
+Every verb acts as the App, takes `--dry-run` and `--json` (one compact JSON object), and refuses a title, body or comment with a closing keyword before `#n` ([traceability](traceability.md)), a machine path or a local folder name, or an item of the "No entra" list: it names every problem and writes nothing.
 
 ## Identity
 
