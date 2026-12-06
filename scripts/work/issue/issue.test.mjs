@@ -120,6 +120,14 @@ test('issue create: an output without an issue URL throws before the refinement 
   )
 })
 
+test('issue create: a failed refinement comment still names the created issue', async () => {
+  const { error } = await exec('issueCreate', {
+    args: { ...CREATE, refinementFile: 'refine.md' },
+    responses: { ...CREATE_GH, 'gh issue comment': new Error('HTTP 502') },
+  })
+  assert.match(error.message, /Created #77 .*HTTP 502/)
+})
+
 // issue comment
 const bot = { login: 'workampo-agents[bot]', type: 'Bot' }
 const comment = (id, { user = bot, body = '## Work log\nold' } = {}) => ({

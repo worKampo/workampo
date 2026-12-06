@@ -65,15 +65,21 @@ export function issueCreate(io, { args, config }) {
   if (!args.dryRun && !Number.isFinite(number))
     throw new Error(`gh issue create printed no issue URL: ${out.trim()}`)
   if (args.refinementFile)
-    act('gh', [
-      'issue',
-      'comment',
-      String(number),
-      '--repo',
-      repo,
-      '--body-file',
-      args.refinementFile,
-    ])
+    try {
+      act('gh', [
+        'issue',
+        'comment',
+        String(number),
+        '--repo',
+        repo,
+        '--body-file',
+        args.refinementFile,
+      ])
+    } catch (error) {
+      throw new Error(
+        `Created #${number} (${url}) but its refinement comment failed: ${error.message}`,
+      )
+    }
   if (args.dryRun) return
   report(io, { args, data: { number, url }, line: `Created #${number}: ${url}` })
 }

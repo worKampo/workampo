@@ -120,6 +120,7 @@ test('issue comment and issue edit take one number', () => {
   assert.equal(edit.dryRun, true)
   assert.throws(() => parseArgs(['issue', 'comment', '--body-file', 'c.md']), /one issue number/)
   assert.throws(() => parseArgs(['issue', 'edit', '15', '--replace']), /replace/)
+  assert.throws(() => parseArgs(['issue', 'edit', '15', '--json']), /nothing to edit/)
 })
 
 test('board move takes a number and a column', () => {

@@ -165,6 +165,14 @@ export function parseArgs(argv) {
       throw new Error('issue comment takes no --label nor --remove-label.')
     if (args.subcommand === 'create' && args.removeLabels.length)
       throw new Error('issue create takes no --remove-label.')
+    if (
+      args.subcommand === 'edit' &&
+      !ISSUE_OPTIONS.edit.some((key) => args[key] !== undefined) &&
+      !(args.labels.length + args.removeLabels.length)
+    )
+      throw new Error(
+        'issue edit has nothing to edit: give --title, --body-file, --milestone or a label.',
+      )
   }
   const allowed =
     command === 'issue'
