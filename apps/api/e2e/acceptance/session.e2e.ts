@@ -52,6 +52,8 @@ test('@id:access-96-14 signing out revokes the session', async ({ page, request 
     .click()
   await page.getByRole('menuitem', { name: 'Cerrar sesión' }).click()
 
+  // The menu navigates only once DELETE /api/sessions/current succeeded.
+  await expect(page).toHaveURL(/\/login$/)
   await expectSignedOut(page)
   const me = await request.get('/api/me', { headers: { Cookie: `${SESSION_COOKIE}=${token}` } })
   expect(me.status()).toBe(401)
