@@ -541,6 +541,7 @@ export function AccountAvatarButton({
           'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full pointer-coarse:h-11 pointer-coarse:w-11 hover:bg-nav-hover',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui',
           'aria-busy:cursor-progress aria-busy:opacity-60 aria-expanded:bg-nav-hover',
+          '[&>*]:size-7',
           className,
         )}
         {...props}

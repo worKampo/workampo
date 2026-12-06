@@ -5,8 +5,24 @@ import { CardScreen } from './card-screen'
 
 // Tinted circle and glyph by status; add `warning` here when a page needs it.
 const STATUS = {
-  negative: { tint: 'bg-neg-bg text-neg', glyph: 'M12 8v5M12 16h.01' },
-  info: { tint: 'bg-info-bg text-info', glyph: 'M12 11v5M12 8h.01' },
+  negative: {
+    tint: 'bg-neg-bg text-neg',
+    glyph: (
+      <>
+        <path d="M12 3.5 2.8 19.5h18.4z" />
+        <path d="M12 10v4.5M12 17.2v.1" />
+      </>
+    ),
+  },
+  info: {
+    tint: 'bg-info-bg text-info',
+    glyph: (
+      <>
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="m15.5 8.5-2 5-5 2 2-5z" />
+      </>
+    ),
+  },
 }
 
 // docs/design/components.md, "System page".
@@ -42,15 +58,14 @@ export function SystemPage({
           <svg
             viewBox="0 0 24 24"
             aria-hidden="true"
-            className="size-6"
+            className="size-5"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.5"
+            strokeWidth="1.75"
             strokeLinecap="round"
             strokeLinejoin="round"
           >
-            <circle cx="12" cy="12" r="9" />
-            <path d={glyph} />
+            {glyph}
           </svg>
         </span>
       }

@@ -56,6 +56,10 @@ describe('SystemPage', () => {
     expect(icon).toBeTruthy()
     expect(icon?.getAttribute('aria-hidden')).toBe('true')
     expect(icon?.getAttribute('role')).toBeNull()
+    expect(icon?.getAttribute('class')).toContain('size-5')
+    expect(icon?.getAttribute('stroke-width')).toBe('1.75')
+    expect(icon?.getAttribute('fill')).toBe('none')
+    expect(icon?.querySelector('path')).toBeTruthy()
     expect(icon?.compareDocumentPosition(heading)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     // The title says what happened: the icon adds no text to it.
     expect(heading.textContent).toBe('Página no encontrada')
