@@ -220,7 +220,7 @@ Rule: Elijo el idioma de la interfaz y la app lo recuerda
     Given la app está en español
     Then el documento declara lang="es"
 
-@wip(#280)
+@issue(#280)
 Rule: Las pantallas de entrada tienen una barra arriba con el logo a la izquierda y el idioma a la derecha, la tarjeta en el centro y un pie legal
 
   @id:access-280-1

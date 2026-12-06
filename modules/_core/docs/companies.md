@@ -379,7 +379,7 @@ Rule: En mi menú de usuario cambio el idioma y el tema en una línea cada uno, 
     When el sistema pasa de claro a oscuro
     Then la app pasa a oscuro
 
-@wip(#280)
+@issue(#280)
 Rule: Con sesión, las pantallas fuera de una empresa muestran mi avatar arriba a la derecha, y desde él cambio idioma o tema o cierro sesión
 
   @id:companies-280-1
@@ -396,7 +396,7 @@ Rule: Con sesión, las pantallas fuera de una empresa muestran mi avatar arriba 
     When abro mi avatar y elijo "Cerrar sesión"
     Then vuelvo a la página de entrada
 
-@wip(#280)
+@issue(#280)
 Rule: Las páginas de sistema no muestran ni idioma ni cuenta, y dicen con su icono qué ha pasado
 
   @id:companies-280-3
@@ -405,7 +405,7 @@ Rule: Las páginas de sistema no muestran ni idioma ni cuenta, y dicen con su ic
     Then veo "Página no encontrada" con su icono junto al título
     And arriba a la derecha no hay nada
 
-@wip(#280)
+@issue(#280)
 Rule: Una tarjeta que no cabe en la ventana empieza arriba y la página hace scroll entera hasta el pie
 
   @id:companies-280-4
