@@ -14,6 +14,9 @@ const COMMANDS = [
   'run',
   'review',
   'issue',
+  'board',
+  'block',
+  'sub-issue',
 ]
 const ISSUE_OPTIONS = {
   create: ['title', 'bodyFile', 'milestone', 'refinementFile'],
@@ -30,6 +33,7 @@ const VALUE_OPTIONS = {
   '--not-applicable': 'notApplicable',
   '--milestone': 'milestone',
   '--refinement-file': 'refinementFile',
+  '--by': 'by',
 }
 const LIST_OPTIONS = { '--label': 'labels', '--remove-label': 'removeLabels' }
 
@@ -63,6 +67,12 @@ ${REVIEW_HELP}
                           Comment on an issue; --replace edits the App's newest comment with the same first line
   issue edit <n> [--title "<t>"] [--body-file <f>] [--milestone <m>] [--label <l>…] [--remove-label <l>…] [--json] [--dry-run]
                           Edit an issue; a new size: label replaces the old ones
+  board move <n> <column> [--json] [--dry-run]
+                          Move the issue's card to a column of the board's Status field
+  block <n> --by <m> [--json] [--dry-run]
+                          Mark #n as blocked by #m (nothing is written when it already is)
+  sub-issue <prd> <n> [--json] [--dry-run]
+                          Make #n a sub-issue of the PRD (refused when it has another parent)
 
 Issue numbers are written 15 or #15.`
 
@@ -88,6 +98,10 @@ export function parseArgs(argv) {
           : 'issue needs a subcommand: create, comment or edit.',
       )
     Object.assign(args, { subcommand, labels: [], removeLabels: [] })
+  }
+  if (command === 'board') {
+    if (rest.shift() !== 'move') throw new Error('board needs a subcommand: move.')
+    args.subcommand = 'move'
   }
   for (let i = 0; i < rest.length; i++) {
     const arg = rest[i]
@@ -115,6 +129,7 @@ export function parseArgs(argv) {
     else if (arg === '--replace' && args.subcommand === 'comment') args.replace = true
     else if (arg === '--refined-ok' && command === 'start') args.refinedOk = true
     else if (arg.startsWith('-')) throw new Error(`Unknown option "${arg}".\n\n${HELP}`)
+    else if (command === 'board' && !/^#?\d+$/.test(arg)) args.column = arg
     else args.numbers.push(parseIssueNumber(arg))
   }
   if (command === 'resume' && args.numbers.length > 1)
@@ -123,6 +138,17 @@ export function parseArgs(argv) {
     throw new Error(`${command} takes no issue numbers.`)
   if (['start', 'close', 'verify', 'review'].includes(command) && args.numbers.length !== 1)
     throw new Error(`${command} takes one issue number.`)
+  if (command === 'board') {
+    if (args.numbers.length !== 1) throw new Error('board move takes one issue number.')
+    if (!args.column) throw new Error('board move needs a column.')
+  }
+  if (command === 'block') {
+    if (args.numbers.length !== 1) throw new Error('block takes one issue number.')
+    if (!args.by) throw new Error('block needs --by <issue number>.')
+    args.by = parseIssueNumber(args.by)
+  }
+  if (command === 'sub-issue' && args.numbers.length !== 2)
+    throw new Error('sub-issue takes two issue numbers: the PRD and the issue.')
   if (command === 'issue') {
     const one = args.subcommand !== 'create'
     if (args.numbers.length !== (one ? 1 : 0))
@@ -146,6 +172,7 @@ export function parseArgs(argv) {
       : ({
           pr: ['title', 'bodyFile'],
           close: ['learning'],
+          block: ['by'],
           review: ['reply', 'commit', 'text', 'notApplicable'],
         }[command] ?? [])
   for (const [option, key] of Object.entries(VALUE_OPTIONS))

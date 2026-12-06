@@ -368,4 +368,3 @@ export async function refusal(fn) {
 
 // Built from parts so this file passes the local-path check of docs.
 export const WIN_PATH = ['C', '\\Dev\\x'].join(':')
-export const TODO = { todo: 'ticket 291' }

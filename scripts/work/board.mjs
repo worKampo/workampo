@@ -246,17 +246,40 @@ function boardIo(io) {
   return { ...io, run: (command, args, options) => io.run(command, args, { ...options, env }) }
 }
 
+// True when the card moved; false when the board could not be updated (a warning says how to fix it).
+// A column that is not an option of Status is a refusal, not a warning.
 export function moveCard(io, { issueUrl, column, args, config }) {
-  if (args.dryRun) return io.log(`Would move the board card to ${column}.`)
+  if (args.dryRun) {
+    io.log(`Would move the board card to ${column}.`)
+    return false
+  }
   const project = config.github.board.match(/\/projects\/(\d+)/)[1]
   const owner = ['--owner', config.github.organization, '--format', 'json']
   const board = boardIo(io)
+  const notUpdated = () => {
+    io.warn(
+      `Board not updated (${boardFix(io.env)}). Set the card to ${column} by hand: ${config.github.board}`,
+    )
+    return false
+  }
+  let projectId
+  let status
   try {
-    const projectId = ghJson(board, ['project', 'view', project, ...owner]).id
-    const status = ghJson(board, ['project', 'field-list', project, ...owner]).fields.find(
+    projectId = ghJson(board, ['project', 'view', project, ...owner]).id
+    status = ghJson(board, ['project', 'field-list', project, ...owner]).fields.find(
       (field) => field.name === 'Status',
     )
-    const option = status.options.find((o) => o.name === column)
+    if (!status) return notUpdated()
+  } catch {
+    return notUpdated()
+  }
+  const option = status.options.find((o) => o.name === column)
+  if (!option)
+    throw new Error(
+      `Refused:
+- "${column}" is not a column of the board: ${status.options.map((o) => o.name).join(', ')}`,
+    )
+  try {
     // item-add returns the existing item when the issue is already on the board.
     const item = ghJson(board, ['project', 'item-add', project, ...owner, '--url', issueUrl])
     board.run('gh', [
@@ -272,9 +295,8 @@ export function moveCard(io, { issueUrl, column, args, config }) {
       option.id,
     ])
     io.log(`Board card moved to ${column}.`)
+    return true
   } catch {
-    io.warn(
-      `Board not updated (${boardFix(io.env)}). Set the card to ${column} by hand: ${config.github.board}`,
-    )
+    return notUpdated()
   }
 }

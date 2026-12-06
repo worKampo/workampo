@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { HELP, parseArgs, parseIssueNumber } from './work-args.mjs'
-import { TODO } from './work-test-support.mjs'
 
 test('issue numbers take 15 and #15', () => {
   assert.equal(parseIssueNumber('15'), 15)
@@ -123,7 +122,7 @@ test('issue comment and issue edit take one number', () => {
   assert.throws(() => parseArgs(['issue', 'edit', '15', '--replace']), /replace/)
 })
 
-test('board move takes a number and a column', TODO, () => {
+test('board move takes a number and a column', () => {
   const args = parseArgs(['board', 'move', '15', 'Review', '--json'])
   assert.deepEqual(
     [args.command, args.subcommand, args.numbers, args.column, args.json],
@@ -133,7 +132,7 @@ test('board move takes a number and a column', TODO, () => {
   assert.throws(() => parseArgs(['board', 'move', 'Review']), /one issue number/)
 })
 
-test('block takes a number and --by, sub-issue takes the PRD and the number', TODO, () => {
+test('block takes a number and --by, sub-issue takes the PRD and the number', () => {
   const block = parseArgs(['block', '15', '--by', '9'])
   assert.deepEqual([block.command, block.numbers, block.by], ['block', [15], 9])
   assert.equal(parseArgs(['block', '15', '--by', '#9']).by, 9)
@@ -144,7 +143,7 @@ test('block takes a number and --by, sub-issue takes the PRD and the number', TO
   assert.throws(() => parseArgs(['sub-issue', '4']), /two issue numbers|PRD/)
 })
 
-test('the help lists the new verbs', TODO, () => {
+test('the help lists the new verbs', () => {
   for (const verb of [
     'issue create',
     'issue comment',

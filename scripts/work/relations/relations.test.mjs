@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { CONFIG, fakeIo, refusal, TODO, writeCalls } from '../work-test-support.mjs'
+import { CONFIG, fakeIo, refusal, writeCalls } from '../work-test-support.mjs'
+import { block as blockVerb, subIssue } from './relations.mjs'
 
 const R = CONFIG.github.repository
 const API = `gh api repos/${R}`
 const gh = (io) => io.calls.map((call) => call.join(' '))
-const handle = async (name, { args, responses }) => {
+const handle = async (run, { args, responses }) => {
   const io = fakeIo(responses)
-  // Non-literal specifier keeps knip quiet until the module exists; T5 restores a plain import.
-  const run = (await import(new URL('./relations.mjs', import.meta.url).href))[name]
   const full = { numbers: [], json: false, dryRun: false, ...args }
   const error = await refusal(() => run(io, { args: full, config: CONFIG }))
   return { io, error }
@@ -16,7 +15,7 @@ const handle = async (name, { args, responses }) => {
 
 // block
 const block = (args, blockedBy = '[12]') =>
-  handle('block', {
+  handle(blockVerb, {
     args: { numbers: [15], by: 9, ...args },
     responses: {
       [`${API}/issues/15/dependencies/blocked_by`]: blockedBy,
@@ -25,7 +24,7 @@ const block = (args, blockedBy = '[12]') =>
     },
   })
 
-test('block: reads the blockers, resolves the id of m and posts the dependency', TODO, async () => {
+test('block: reads the blockers, resolves the id of m and posts the dependency', async () => {
   const { io, error } = await block({ json: true })
   assert.equal(error, null)
   assert.deepEqual(gh(io), [
@@ -36,7 +35,7 @@ test('block: reads the blockers, resolves the id of m and posts the dependency',
   assert.deepEqual(io.output, [JSON.stringify({ number: 15, blockedBy: 9, added: true })])
 })
 
-test('block: already linked writes nothing', TODO, async () => {
+test('block: already linked writes nothing', async () => {
   const { io, error } = await block({ json: true }, '[9,12]')
   assert.equal(error, null)
   assert.equal(gh(io).length, 1)
@@ -44,13 +43,13 @@ test('block: already linked writes nothing', TODO, async () => {
   assert.deepEqual(io.output, [JSON.stringify({ number: 15, blockedBy: 9, added: false })])
 })
 
-test('block: an issue cannot block itself', TODO, async () => {
+test('block: an issue cannot block itself', async () => {
   const { io, error } = await block({ by: 15 })
   assert.ok(error, 'expected a refusal')
   assert.deepEqual(io.calls, [])
 })
 
-test('block: --dry-run writes nothing', TODO, async () => {
+test('block: --dry-run writes nothing', async () => {
   const { io, error } = await block({ dryRun: true })
   assert.equal(error, null)
   assert.deepEqual(writeCalls(io), [])
@@ -59,7 +58,7 @@ test('block: --dry-run writes nothing', TODO, async () => {
 // sub-issue
 const noParent = Object.assign(new Error('HTTP 404'), { stderr: 'HTTP 404' })
 const sub = (args, parent = noParent) =>
-  handle('subIssue', {
+  handle(subIssue, {
     args: { numbers: [4, 15], ...args },
     responses: {
       [`${API}/issues/15/parent --jq .number`]: parent,
@@ -68,7 +67,7 @@ const sub = (args, parent = noParent) =>
     },
   })
 
-test('sub-issue: with no parent it resolves the id of n and posts to the PRD', TODO, async () => {
+test('sub-issue: with no parent it resolves the id of n and posts to the PRD', async () => {
   const { io, error } = await sub({ json: true })
   assert.equal(error, null)
   assert.deepEqual(gh(io), [
@@ -79,21 +78,21 @@ test('sub-issue: with no parent it resolves the id of n and posts to the PRD', T
   assert.deepEqual(io.output, [JSON.stringify({ prd: 4, number: 15, added: true })])
 })
 
-test('sub-issue: already under the same PRD writes nothing', TODO, async () => {
+test('sub-issue: already under the same PRD writes nothing', async () => {
   const { io, error } = await sub({ json: true }, '4\n')
   assert.equal(error, null)
   assert.deepEqual(writeCalls(io), [])
   assert.deepEqual(io.output, [JSON.stringify({ prd: 4, number: 15, added: false })])
 })
 
-test('sub-issue: another parent is refused and named', TODO, async () => {
+test('sub-issue: another parent is refused and named', async () => {
   const { io, error } = await sub({}, '7\n')
   assert.ok(error, 'expected a refusal')
   assert.match(error.message, /#7/)
   assert.deepEqual(writeCalls(io), [])
 })
 
-test('sub-issue: --dry-run writes nothing', TODO, async () => {
+test('sub-issue: --dry-run writes nothing', async () => {
   const { io, error } = await sub({ dryRun: true })
   assert.equal(error, null)
   assert.deepEqual(writeCalls(io), [])

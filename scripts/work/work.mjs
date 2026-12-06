@@ -15,11 +15,13 @@ import { dirname, join } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parse } from 'yaml'
+import { boardMove } from './board-move/board-move.mjs'
 import { close } from './close/close.mjs'
 import { assertIdentity, ensureAppToken } from './github-cli.mjs'
 import { inbox } from './inbox/inbox.mjs'
 import { issueComment, issueCreate, issueEdit } from './issue/issue.mjs'
 import { pr } from './pr/pr.mjs'
+import { block, subIssue } from './relations/relations.mjs'
 import { resume } from './resume/resume.mjs'
 import { review } from './review.mjs'
 import { start } from './start/start.mjs'
@@ -134,6 +136,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
           io,
           context,
         ),
+      board: boardMove,
+      block,
+      'sub-issue': subIssue,
       review: (io, { args, config }) => {
         if (args.reply) assertIdentity(config, io)
         return review(io, { args, config })
