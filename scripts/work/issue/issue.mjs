@@ -62,6 +62,8 @@ export function issueCreate(io, { args, config }) {
   ])
   const url = out.trim().split(/\s+/).at(-1)
   const number = args.dryRun ? '<new>' : Number(url.match(/\/issues\/(\d+)$/)?.[1])
+  if (!args.dryRun && !Number.isFinite(number))
+    throw new Error(`gh issue create printed no issue URL: ${out.trim()}`)
   if (args.refinementFile)
     act('gh', [
       'issue',
@@ -83,12 +85,10 @@ export function issueComment(io, { args, config }) {
   const act = actor(args, io)
   const firstLine = (text) => (text ?? '').split('\n')[0].trim()
   const bot = `${config.github.agentsApp.name}[bot]`
+  const wanted = firstLine(io.readFile(args.bodyFile))
   const old = args.replace
     ? readComments(io, { repository: repo, number }).findLast(
-        (c) =>
-          c.user?.login === bot &&
-          c.user.type === 'Bot' &&
-          firstLine(c.body) === firstLine(io.readFile(args.bodyFile)),
+        (c) => c.user?.login === bot && c.user.type === 'Bot' && firstLine(c.body) === wanted,
       )
     : undefined
   let url

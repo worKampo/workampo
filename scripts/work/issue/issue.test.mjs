@@ -108,6 +108,18 @@ test('issue create: --dry-run writes nothing', async () => {
   assert.match(io.output.join('\n'), /Would run: gh issue create/)
 })
 
+test('issue create: an output without an issue URL throws before the refinement comment', async () => {
+  const { io, error } = await exec('issueCreate', {
+    args: { ...CREATE, refinementFile: 'refine.md' },
+    responses: { ...CREATE_GH, 'gh issue create': 'something odd\n' },
+  })
+  assert.match(error.message, /something odd/)
+  assert.deepEqual(
+    gh(io).filter((c) => c.startsWith('gh issue comment')),
+    [],
+  )
+})
+
 // issue comment
 const bot = { login: 'workampo-agents[bot]', type: 'Bot' }
 const comment = (id, { user = bot, body = '## Work log\nold' } = {}) => ({

@@ -247,8 +247,8 @@ function boardIo(io) {
 }
 
 // True when the card moved; false when the board could not be updated (a warning says how to fix it).
-// A column that is not an option of Status is a refusal, not a warning.
-export function moveCard(io, { issueUrl, column, args, config }) {
+// A column that is not an option of Status warns, or is a refusal when `strict` (pnpm work board move).
+export function moveCard(io, { issueUrl, column, args, config, strict = false }) {
   if (args.dryRun) {
     io.log(`Would move the board card to ${column}.`)
     return false
@@ -274,11 +274,12 @@ export function moveCard(io, { issueUrl, column, args, config }) {
     return notUpdated()
   }
   const option = status.options.find((o) => o.name === column)
-  if (!option)
-    throw new Error(
-      `Refused:
-- "${column}" is not a column of the board: ${status.options.map((o) => o.name).join(', ')}`,
-    )
+  if (!option) {
+    const columns = status.options.map((o) => o.name).join(', ')
+    if (strict) throw new Error(`Refused:\n- "${column}" is not a column of the board: ${columns}`)
+    io.warn(`Board not updated: "${column}" is not a column of the board (${columns}).`)
+    return false
+  }
   try {
     // item-add returns the existing item when the issue is already on the board.
     const item = ghJson(board, ['project', 'item-add', project, ...owner, '--url', issueUrl])

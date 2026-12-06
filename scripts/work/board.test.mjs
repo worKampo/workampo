@@ -32,6 +32,16 @@ test('moveCard uses BOARD_TOKEN for every board call when the job has one', () =
   assert.match(denied.warnings[0], /board App .*Set the card to Done by hand/)
 })
 
+test('moveCard with an unknown column warns and returns false unless strict', () => {
+  const url = 'https://github.com/worKampo/workampo/issues/15'
+  const io = fakeIo(BOARD_API)
+  const base = { issueUrl: url, column: 'Nope', args: {}, config: CONFIG }
+  assert.equal(moveCard(io, base), false)
+  assert.match(io.warnings[0], /"Nope" is not a column/)
+  assert.ok(!io.calls.some((call) => call.join(' ').includes('item-add')))
+  assert.throws(() => moveCard(fakeIo(BOARD_API), { ...base, strict: true }), /not a column/)
+})
+
 test('status: one line per ticket in Define, Build or Review', () => {
   const lines = activeTickets(data()).map(statusLine)
   assert.deepEqual(lines, [
