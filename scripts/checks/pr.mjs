@@ -1,5 +1,5 @@
 // Traceability checks of a pull request (ADR-0042, ADR-0030, ADR-0052): `pnpm check:pr`.
-// Env: BASE_SHA, HEAD_SHA, HEAD_REF, PR_BODY, PR_LABELS, PR_AUTHOR (Renovate exemption), GH_TOKEN, GH_REPO, optional VERIFICATION_FILE.
+// Env: BASE_SHA, HEAD_SHA, HEAD_REF, PR_BODY, PR_TITLE (else read by PR_NUMBER), PR_NUMBER, PR_LABELS, PR_AUTHOR (Renovate exemption), GH_TOKEN, GH_REPO, optional VERIFICATION_FILE.
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'

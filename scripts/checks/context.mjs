@@ -188,6 +188,13 @@ export function createContext({ env, run = defaultRun, commitEmail }) {
       once('renovate', () =>
         isRenovateRun({ ref, commits: ctx.commits(), prAuthor: env.PR_AUTHOR }),
       ),
+    // PR_TITLE, else the API by PR_NUMBER, else no title (the workflow cannot be changed to pass it).
+    title: () =>
+      once('title', () => {
+        if (env.PR_TITLE !== undefined) return env.PR_TITLE
+        if (!env.PR_NUMBER) return ''
+        return gh(['api', `repos/${repo}/pulls/${env.PR_NUMBER}`, '--jq', '.title']).trim()
+      }),
     issue: () =>
       once('issue', () => {
         if (!ticket) return null
