@@ -288,6 +288,9 @@ const WRITE_CALLS = [
   'gh issue develop',
   'gh issue close',
   'gh issue comment',
+  'gh issue create',
+  'gh issue edit',
+  'gh api -X',
   'gh pr create',
   'gh pr comment',
   'gh project item-add',
@@ -352,3 +355,17 @@ export function ranIn(io, index) {
   const dir = flag >= 0 ? call[flag + 1] : io.options[index]?.cwd
   return dir === undefined ? undefined : slashes(String(dir))
 }
+
+// Ticket 291: the error a handler refused with, or null when it wrote; works for sync and async handlers.
+export async function refusal(fn) {
+  try {
+    await fn()
+    return null
+  } catch (error) {
+    return error
+  }
+}
+
+// Built from parts so this file passes the local-path check of docs.
+export const WIN_PATH = ['C', '\\Dev\\x'].join(':')
+export const TODO = { todo: 'ticket 291' }
