@@ -78,7 +78,7 @@ describe('the company picker, /companies', () => {
     expect(screen.queryByText(ROLE)).toBeNull()
   })
 
-  it.fails('@id:companies-280-1 the avatar is the only control at the right of the top bar, with no «Has entrado como» nor a sign-out button in the card', async () => {
+  it('@id:companies-280-1 the avatar is the only control at the right of the top bar, with no «Has entrado como» nor a sign-out button in the card', async () => {
     renderApp({ path: '/companies', answer: pickerApi() })
 
     const create = await screen.findByRole('link', { name: 'Crear una empresa nueva' })
@@ -95,7 +95,7 @@ describe('the company picker, /companies', () => {
     expect(screen.getByRole('main').contains(avatar)).toBe(false)
   })
 
-  it.fails('@id:companies-280-1 the avatar opens the user menu downwards, with the email, language, theme and «Cerrar sesión», without «Mi cuenta»', async () => {
+  it('@id:companies-280-1 the avatar opens the user menu downwards, with the email, language, theme and «Cerrar sesión», without «Mi cuenta»', async () => {
     renderApp({ path: '/companies', answer: pickerApi() })
 
     await userEvent.click(await avatarOf(/ana@example\.com/))
@@ -109,7 +109,7 @@ describe('the company picker, /companies', () => {
     expect(within(menu).queryByText(/Mi cuenta/)).toBeNull()
   })
 
-  it.fails('@id:companies-280-1 an account without a name shows its email only, once, in the menu header', async () => {
+  it('@id:companies-280-1 an account without a name shows its email only, once, in the menu header', async () => {
     renderApp({
       path: '/companies',
       answer: (request) =>
@@ -124,7 +124,7 @@ describe('the company picker, /companies', () => {
     expect(within(menu).getAllByText('ana@example.com')).toHaveLength(1)
   })
 
-  it.fails('@id:companies-280-1 a long email is in the name of the avatar, cut with an ellipsis in the menu header and read in its own direction', async () => {
+  it('@id:companies-280-1 a long email is in the name of the avatar, cut with an ellipsis in the menu header and read in its own direction', async () => {
     const email = `ana@${'a'.repeat(50)}.${'b'.repeat(50)}.example.com`
     renderApp({
       path: '/companies',
@@ -141,7 +141,7 @@ describe('the company picker, /companies', () => {
     expect(text.className).toMatch(/truncate/)
   })
 
-  it.fails('@id:companies-280-2 «Cerrar sesión» in the account menu signs out and leads to /login', async () => {
+  it('@id:companies-280-2 «Cerrar sesión» in the account menu signs out and leads to /login', async () => {
     const asked: string[] = []
     const api = pickerApi()
     const { router } = renderApp({
@@ -161,7 +161,7 @@ describe('the company picker, /companies', () => {
     expect(asked).toContain('DELETE /api/sessions/current')
   })
 
-  it.fails('@id:access-96-14 a sign-out that fails says so in the toast and lets the person try again', async () => {
+  it('@id:access-96-14 a sign-out that fails says so in the toast and lets the person try again', async () => {
     const api = pickerApi()
     renderApp({
       path: '/companies',
@@ -197,7 +197,7 @@ describe('the company picker, /companies', () => {
     expect(document.querySelector('[onerror]')).toBeNull()
   })
 
-  it.fails('@id:companies-91-2 an email with markup is shown as text', async () => {
+  it('@id:companies-91-2 an email with markup is shown as text', async () => {
     renderApp({
       path: '/companies',
       answer: (request) =>
@@ -286,7 +286,7 @@ describe('the company picker, /companies', () => {
     expect(router.state.location.search).toEqual({ returnTo: '/companies' })
   })
 
-  it.fails('@id:access-280-2 with a session the footer says «© year worKampo · Términos · Privacidad», as text', async () => {
+  it('@id:access-280-2 with a session the footer says «© year worKampo · Términos · Privacidad», as text', async () => {
     renderApp({ path: '/companies', answer: pickerApi() })
     await screen.findByRole('link', { name: 'Crear una empresa nueva' })
 

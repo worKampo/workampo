@@ -178,7 +178,8 @@ describe('creating a company', () => {
     await nameField()
 
     expect(screen.queryAllByRole('checkbox')).toEqual([])
-    expect(screen.queryByText(/términos|condiciones|DPA/i)).toBeNull()
+    // The legal footer is outside main and may name the terms; the form asks to accept none.
+    expect(within(screen.getByRole('main')).queryByText(/términos|condiciones|DPA/i)).toBeNull()
   })
 
   it('@id:companies-90-7 the chosen default language is sent', async () => {
@@ -262,7 +263,7 @@ describe('creating a company', () => {
     expect(created).toEqual([])
   })
 
-  it.fails('@id:companies-280-4 the creation screen has the avatar in the top bar, before its form, and the legal footer after it', async () => {
+  it('@id:companies-280-4 the creation screen has the avatar in the top bar, before its form, and the legal footer after it', async () => {
     renderApp({ path: '/companies/new', answer: companiesApi({ name: 'Ana' }) })
 
     const button = await screen.findByRole('button', { name: 'Crear empresa' })

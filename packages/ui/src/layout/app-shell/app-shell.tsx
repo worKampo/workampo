@@ -521,22 +521,24 @@ export function UserButton({
   )
 }
 
-// The account button under a card screen's card (outside any shell): avatar and email, 44 px, at most the
-// card's width. The email is cut with an ellipsis and read whole in a tooltip; its menu opens above it.
-export function AccountPill({
+// The account button at the end of a card screen's top bar (outside any shell): the avatar alone, round, 36 px
+// (44 on touch). The email is its accessible name and its tooltip; its menu opens downwards.
+export function AccountAvatarButton({
   avatar,
   email,
   className,
   ...props
-}: Omit<ComponentProps<'button'>, 'children'> & { avatar: ReactNode; email: string }) {
-  const [cut, emailRef] = useIsCut()
-
+}: Omit<ComponentProps<'button'>, 'children' | 'aria-label'> & {
+  avatar: ReactNode
+  email: string
+}) {
   return (
-    <Tooltip content={email} side="bottom" disabled={!cut}>
+    <Tooltip content={email} side="bottom">
       <button
         type="button"
+        aria-label={email}
         className={cx(
-          'inline-flex h-9 max-w-full items-center gap-2.5 rounded-full pe-2.5 ps-1 text-start pointer-coarse:h-11 text-text-1 hover:bg-nav-hover',
+          'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full pointer-coarse:h-11 pointer-coarse:w-11 hover:bg-nav-hover',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui',
           'aria-busy:cursor-progress aria-busy:opacity-60 aria-expanded:bg-nav-hover',
           className,
@@ -544,10 +546,6 @@ export function AccountPill({
         {...props}
       >
         {avatar}
-        <span ref={emailRef} dir="auto" className="min-w-0 grow truncate text-body text-text">
-          {email}
-        </span>
-        <ChevronUpIcon />
       </button>
     </Tooltip>
   )

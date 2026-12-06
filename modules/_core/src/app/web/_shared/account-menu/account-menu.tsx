@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { LANGUAGE_NAMES, LANGUAGES, type Language } from '@workampo/i18n'
 import { Avatar } from '@workampo/ui/content'
-import { AccountPill, UserButton } from '@workampo/ui/layout'
+import { AccountAvatarButton, UserButton } from '@workampo/ui/layout'
 import {
   Menu,
   MenuContent,
@@ -30,15 +30,15 @@ const THEMES = ['light', 'dark', 'system'] as const
 const THEME_ICONS = { light: 'sun', dark: 'moon', system: 'monitor' } as const
 
 // In the shell (AppShell's sidebar or side menu, which owns the sign-out so its state survives the switch) it is
-// the sidebar button with «Mi cuenta»; `pill` is the card screens' one under the card, which opens upwards and
-// has no «Mi cuenta»: there is no company there.
+// the sidebar button with «Mi cuenta»; `bar` is the card screens' one, an avatar at the end of the top bar whose menu opens
+// downwards and has no «Mi cuenta»: there is no company there.
 export function AccountMenu({
   signOut,
-  pill = false,
-  myAccount = !pill,
+  bar = false,
+  myAccount = !bar,
 }: {
   signOut: ReturnType<typeof useSignOut>
-  pill?: boolean
+  bar?: boolean
   myAccount?: boolean
 }) {
   const { t, i18n } = useTranslation(['companies', 'access', 'api', 'common'])
@@ -54,8 +54,8 @@ export function AccountMenu({
   return (
     <Menu>
       <MenuTrigger asChild>
-        {pill ? (
-          <AccountPill
+        {bar ? (
+          <AccountAvatarButton
             avatar={<Avatar kind="person" name={name} />}
             email={me.email}
             aria-busy={signOut.isPending || undefined}
@@ -70,7 +70,7 @@ export function AccountMenu({
         )}
       </MenuTrigger>
       <MenuContent
-        {...(pill && { side: 'top', align: 'center' })}
+        {...(bar && { className: 'w-68' })}
         aria-label={t('companies:shell.account_menu')}
       >
         <MenuHeader avatar={<Avatar kind="person" name={name} />} secondary={me.name && me.email}>

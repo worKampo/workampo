@@ -40,7 +40,7 @@ async function openMenu(props: object) {
 }
 
 describe('the account menu', () => {
-  it.fails('@id:companies-280-1 in the top bar it opens downwards, with email, language, theme and sign-out but no «Mi cuenta»', async () => {
+  it('@id:companies-280-1 in the top bar it opens downwards, with email, language, theme and sign-out but no «Mi cuenta»', async () => {
     me.value = { ...me.value, name: 'Ana' }
     const menu = await openMenu(inBar)
 
@@ -53,7 +53,7 @@ describe('the account menu', () => {
     expect(within(menu).queryByText(/Mi cuenta/)).toBeNull()
   })
 
-  it.fails('@id:companies-280-1 in the top bar the trigger is the avatar alone: a round 36 px button (44 on touch) named with the email', async () => {
+  it('@id:companies-280-1 in the top bar the trigger is the avatar alone: a round 36 px button (44 on touch) named with the email', async () => {
     me.value = { ...me.value, name: 'Ana' }
     render(<AccountMenu signOut={signOut} {...inBar} />)
 
@@ -69,7 +69,7 @@ describe('the account menu', () => {
     expect(avatar.textContent).not.toContain('ana@example.com')
   })
 
-  it.fails('@id:companies-280-1 the avatar shows the email whole in a tooltip', async () => {
+  it('@id:companies-280-1 the avatar shows the email whole in a tooltip', async () => {
     render(<AccountMenu signOut={signOut} {...inBar} />)
 
     fireEvent.focus(await screen.findByRole('button', { name: /ana@example\.com/ }))

@@ -9,7 +9,7 @@ const load = () => import('./account-menu').then(({ AccountMenu }) => AccountMen
 const LazyMenu = lazy(() => load().then((component) => ({ default: component })))
 let loaded: Menu | undefined
 
-// The routes await it with their page, so the pill renders with the card, with no Suspense tick.
+// The routes await it with their page, so the avatar renders with the card, with no Suspense tick.
 export const preloadAccountMenu = () =>
   load().then((component) => {
     loaded = component
@@ -20,7 +20,7 @@ export function CardScreenAccount({ signOut }: { signOut: ReturnType<typeof useS
 
   return (
     <Suspense fallback={null}>
-      <Menu pill signOut={signOut} />
+      <Menu bar signOut={signOut} />
     </Suspense>
   )
 }
