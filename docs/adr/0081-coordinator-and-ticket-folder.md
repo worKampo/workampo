@@ -32,6 +32,10 @@ Approved by the person on 2026-12-04 in PR #267 (ticket 262). Completes [ADR-002
 5. **Tool-specific rules go in the tool's adapter**: what exists only in one tool (in Claude Code, opening the ticket as a child session of the coordinator; the desktop app's PR watching) goes in its adapter (`CLAUDE.md` or a skill), never in `docs/process/`.
 6. **Process rules live in the repo**: a rule of how work is done goes into `docs/` or `AGENTS.md`; a session's memory keeps only conversation preferences.
 
+## Updates
+
+- 2026-12-05 (the person, ticket 287): point 1 changes. **One role talks with the person: the coordinator.** In #279 the person got lost between sessions: some changes went to the ticket's session and others to the coordinator, messages crossed, and an M ticket is three sessions in a row. Now the ticket's session works as a subagent of the coordinator: its end-of-turn notice reaches the coordinator, and what it needs from the person (a stop, opening the PR, `/reopen-acceptance`, `verify`) it says and stops; the coordinator asks the person in one line (what and where) and takes the answer back to the session, quoting the person. The person may enter any ticket's session to see what happens and intervene; the session follows what the person says and tells the coordinator in its notice (what changed and the SHA), and the coordinator reviews only that delta. When a stop needs a real conversation (three failed rounds, a long design doubt), the coordinator tells the person to talk in that session, and the person goes back to the coordinator afterwards. The coordinator does not repeat progress notices: it talks to the person when a phase ends, when the person must do or decide something, and when the ticket ends. Subagents still do not talk to the person ([ADR-0021](0021-orchestrator-and-subagents.md)). Details: [sessions and folders](../process/cycle.md#sessions-and-folders).
+
 ## Consequences
 
 - The coordinator always sees `master`, and no command of its own can switch a ticket's branch.
