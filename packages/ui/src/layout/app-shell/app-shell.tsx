@@ -552,6 +552,13 @@ export function AccountAvatarButton({
   )
 }
 
+// The empty place of AccountAvatarButton while the account loads, so the bar does not move when it arrives.
+export function AccountAvatarSlot() {
+  return (
+    <span aria-hidden="true" className="h-9 w-9 shrink-0 pointer-coarse:h-11 pointer-coarse:w-11" />
+  )
+}
+
 // The platform's entry of the sidebar foot, above the account button: a menu about the app, not about the
 // person or the company. The rail keeps the icon; the label is then only for assistive technology.
 export function AboutButton({

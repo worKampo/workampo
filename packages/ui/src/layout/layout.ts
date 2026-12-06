@@ -1,6 +1,7 @@
 export {
   AboutButton,
   AccountAvatarButton,
+  AccountAvatarSlot,
   AppShell,
   type AppShellLabels,
   CompanyLink,

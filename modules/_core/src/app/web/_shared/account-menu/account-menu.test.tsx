@@ -6,6 +6,7 @@ import { AccountMenu } from './account-menu'
 
 const me = vi.hoisted(() => ({
   value: { id: 'u1', email: 'ana@example.com', name: 'Ana' as string | null },
+  loading: false,
 }))
 
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }))
@@ -13,7 +14,7 @@ vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ getQueryData:
 vi.mock('#app/use-cases/_shared/api-client-context', () => ({ useApiClient: () => ({}) }))
 vi.mock('#app/use-cases/access/me.hook', () => ({
   meQueryOptions: () => ({ queryKey: ['me'] }),
-  useMe: () => ({ data: me.value }),
+  useMe: () => ({ data: me.loading ? undefined : me.value }),
 }))
 vi.mock('#app/use-cases/access/session/update-me/update-me.hook', () => ({
   useUpdateMe: () => ({ mutateAsync: vi.fn() }),
@@ -67,6 +68,19 @@ describe('the account menu', () => {
     expect(avatar.className).toMatch(/(^|\s)rounded-full(\s|$)/)
     // The email is in its name, not painted beside it.
     expect(avatar.textContent).not.toContain('ana@example.com')
+  })
+
+  it('@id:companies-280-1 while the account loads the bar keeps the avatar place, empty and hidden', () => {
+    me.loading = true
+    const { container } = render(<AccountMenu signOut={signOut} {...inBar} />)
+    me.loading = false
+
+    const slot = container.querySelector('[aria-hidden="true"]')
+    expect(slot?.className).toMatch(/(^|\s)h-9(\s|$)/)
+    expect(slot?.className).toMatch(/(^|\s)w-9(\s|$)/)
+    expect(slot?.className).toMatch(/(^|\s)pointer-coarse:h-11(\s|$)/)
+    expect(slot?.className).toMatch(/(^|\s)pointer-coarse:w-11(\s|$)/)
+    expect(slot?.textContent).toBe('')
   })
 
   it('@id:companies-280-1 the avatar shows the email whole in a tooltip', async () => {
