@@ -67,7 +67,7 @@ Once pasos para el agente. S y M acortan el camino ([Flow by size](#flow-by-size
 | | 10. Release | Deploy a producción, smoke de solo lectura, ventana de observación | Comentario "Release verification"; en modo prelanzamiento, por lotes y lanzado a mano |
 | Learn | 11. Close | El job de staging (modo prelanzamiento) o la ventana de observación cierran el issue; el orchestrator lanza `pnpm work close` solo con el issue ya cerrado, para el aprendizaje y poner al día `master` | Issue cerrado; aprendizaje propuesto si lo hay |
 
-Con la persona solo habla la coordinadora ([un solo interlocutor](#sessions-and-folders)); los subagentes no hablan con ella ni entre sí ni lanzan otros ([ADR-0021](../adr/0021-orchestrator-and-subagents.md)).
+Con la persona solo habla la coordinadora ([un solo interlocutor](#sessions-and-folders)); la sesión del ticket lanza sus propios subagentes (`implementer`, `reviewer`, `test-designer`), y estos no hablan con la persona ni con la coordinadora ni entre sí ni lanzan otros ([ADR-0021](../adr/0021-orchestrator-and-subagents.md)).
 
 ## Flow by size
 
@@ -105,7 +105,7 @@ El agente para y pregunta solo en estos seis casos (la sesión del ticket lo dic
 3. Coste o proveedor nuevo (dependencia de proveedor o servicio de pago).
 4. Zona crítica no cubierta por la spec.
 5. Atascado: tras 3 rondas del bucle Implement ↔ Verify o al agotar el presupuesto de intentos.
-6. Diseño de UI sin aprobar: todo ticket que toca la UI (pantallas, componentes, textos visibles, estados), de cualquier tamaño, para tras `design-ui` con su mockup hasta que la persona lo aprueba; sin esa aprobación no se implementa (la persona, 2026-12-05). Un mockup que el issue nombra como aprobado por la persona, con su ruta en el `prototype`, cumple esta parada: la sesión no lo rehace ni pregunta por él, completa ella los estados que falten y solo para si el mockup contradice el cambio del issue o lo que se puede construir (parada 1) ([design-ui](../procedures/design-ui.md#when), la persona, 2026-12-05).
+6. Diseño de UI sin aprobar: todo ticket que toca la UI (pantallas, componentes, textos visibles, estados), de cualquier tamaño, para tras `design-ui` con su mockup hasta que la persona lo aprueba; sin esa aprobación no se implementa (la persona, 2026-12-05). Un mockup que el issue nombra como aprobado por la persona, con su ruta en el `prototype`, cumple esta parada para los cambios que cubre: la sesión no lo rehace ni pregunta por él, completa ella los estados que falten y solo para si el mockup contradice el cambio del issue o lo que se puede construir (parada 1). Un cambio de UI que ningún mockup aprobado cubre, como una segunda pantalla, sigue la parada entera ([design-ui](../procedures/design-ui.md#when), la persona, 2026-12-05).
 
 ## Loops
 
