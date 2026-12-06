@@ -6,10 +6,10 @@ import {
   commentsOf,
   fakeIo,
   refusal,
-  TODO,
   WIN_PATH,
   writeCalls,
 } from '../work-test-support.mjs'
+import { issueComment, issueCreate, issueEdit } from './issue.mjs'
 
 const R = CONFIG.github.repository
 const URL = `https://github.com/${R}/issues/77`
@@ -26,8 +26,7 @@ const gh = (io) => io.calls.map((call) => call.join(' '))
 const exec = async (name, { args, responses = {} }) => {
   const io = fakeIo(responses, { files: FILES })
   const full = { numbers: [], json: false, dryRun: false, ...args }
-  // Non-literal specifier keeps knip quiet until the module exists; T4 restores a plain import.
-  const run = (await import(new URL('./issue.mjs', import.meta.url).href))[name]
+  const run = { issueCreate, issueComment, issueEdit }[name]
   const error = await refusal(() => run(io, { args: full, config: CONFIG }))
   return { io, error }
 }
@@ -51,7 +50,7 @@ const CREATE_GH = {
 const create = (args) => exec('issueCreate', { args: { ...CREATE, ...args }, responses: CREATE_GH })
 const CLOSES_5 = /closes #5 with a closing keyword/
 
-test('issue create: one gh call, then the refinement comment', TODO, async () => {
+test('issue create: one gh call, then the refinement comment', async () => {
   const { io, error } = await create({ refinementFile: 'refine.md', json: true })
   assert.equal(error, null)
   assert.deepEqual(gh(io), [
@@ -61,29 +60,25 @@ test('issue create: one gh call, then the refinement comment', TODO, async () =>
   assert.deepEqual(io.output, [JSON.stringify({ number: 77, url: URL })])
 })
 
-test(
-  'issue create: without a refinement it makes one call and prints a short line',
-  TODO,
-  async () => {
-    const { io, error } = await create({})
-    assert.equal(error, null)
-    assert.equal(gh(io).length, 1)
-    assert.equal(io.output.length, 1)
-    assert.match(io.output[0], /77/)
-  },
-)
+test('issue create: without a refinement it makes one call and prints a short line', async () => {
+  const { io, error } = await create({})
+  assert.equal(error, null)
+  assert.equal(gh(io).length, 1)
+  assert.equal(io.output.length, 1)
+  assert.match(io.output[0], /77/)
+})
 
-test('issue create: refuses a missing or wrong milestone', TODO, async () => {
+test('issue create: refuses a missing or wrong milestone', async () => {
   refuses(await create({ milestone: undefined }), /milestone/)
   refuses(await create({ milestone: 'Later' }), /milestone/)
 })
 
-test('issue create: refuses no size label and two size labels', TODO, async () => {
+test('issue create: refuses no size label and two size labels', async () => {
   refuses(await create({ labels: ['type:chore'] }), /size:/)
   refuses(await create({ labels: ['size:S', 'size:M'] }), /size:/)
 })
 
-test('issue create: a note and a PRD need no size label', TODO, async () => {
+test('issue create: a note and a PRD need no size label', async () => {
   const note = await create({ bodyFile: 'note.md', labels: [] })
   assert.equal(note.error, null)
   assert.equal(gh(note.io).length, 1)
@@ -92,21 +87,21 @@ test('issue create: a note and a PRD need no size label', TODO, async () => {
   assert.equal(gh(prd.io).length, 1)
 })
 
-test('issue create: refuses a write-rule problem in title, body or refinement', TODO, async () => {
+test('issue create: refuses a write-rule problem in title, body or refinement', async () => {
   refuses(await create({ title: 'feat: closes #5' }), CLOSES_5)
   refuses(await create({ bodyFile: 'closing.md' }), CLOSES_5)
   refuses(await create({ refinementFile: 'closing.md' }), CLOSES_5)
   refuses(await create({ bodyFile: 'path.md' }), /./)
 })
 
-test('issue create: a refusal names every problem', TODO, async () => {
+test('issue create: a refusal names every problem', async () => {
   const result = await create({ title: 'feat: closes #5', milestone: 'Later', labels: [] })
   refuses(result, CLOSES_5)
   assert.match(result.error.message, /milestone/)
   assert.match(result.error.message, /size:/)
 })
 
-test('issue create: --dry-run writes nothing', TODO, async () => {
+test('issue create: --dry-run writes nothing', async () => {
   const { io, error } = await create({ dryRun: true, refinementFile: 'refine.md' })
   assert.equal(error, null)
   assert.deepEqual(writeCalls(io), [])
@@ -133,7 +128,7 @@ const talk = (args, list = []) =>
     responses: comments(list),
   })
 
-test('issue comment: without --replace it posts and prints the comment URL', TODO, async () => {
+test('issue comment: without --replace it posts and prints the comment URL', async () => {
   const { io, error } = await talk({ json: true })
   assert.equal(error, null)
   assert.deepEqual(gh(io), [`gh issue comment 15 --repo ${R} --body-file log.md`])
@@ -142,31 +137,27 @@ test('issue comment: without --replace it posts and prints the comment URL', TOD
   ])
 })
 
-test(
-  'issue comment --replace: edits only the newest bot comment with the same first line',
-  TODO,
-  async () => {
-    const list = [
-      comment(1),
-      comment(2),
-      comment(3, { body: '## Other\nx' }),
-      comment(4, { user: { login: 'workampo-agents', type: 'User' } }),
-      comment(5, { user: { login: 'someone', type: 'User' } }),
-      comment(6, { user: { login: 'other-app[bot]', type: 'Bot' } }),
-    ]
-    const { io, error } = await talk({ replace: true, json: true }, list)
-    assert.equal(error, null)
-    assert.deepEqual(gh(io), [
-      `gh api repos/${R}/issues/15/comments --paginate --jq .[]`,
-      `gh api -X PATCH repos/${R}/issues/comments/2 -F body=@log.md`,
-    ])
-    assert.deepEqual(io.output, [
-      JSON.stringify({ number: 15, url: `${COMMENT_URL}2`, replaced: true }),
-    ])
-  },
-)
+test('issue comment --replace: edits only the newest bot comment with the same first line', async () => {
+  const list = [
+    comment(1),
+    comment(2),
+    comment(3, { body: '## Other\nx' }),
+    comment(4, { user: { login: 'workampo-agents', type: 'User' } }),
+    comment(5, { user: { login: 'someone', type: 'User' } }),
+    comment(6, { user: { login: 'other-app[bot]', type: 'Bot' } }),
+  ]
+  const { io, error } = await talk({ replace: true, json: true }, list)
+  assert.equal(error, null)
+  assert.deepEqual(gh(io), [
+    `gh api repos/${R}/issues/15/comments --paginate --jq .[]`,
+    `gh api -X PATCH repos/${R}/issues/comments/2 -F body=@log.md`,
+  ])
+  assert.deepEqual(io.output, [
+    JSON.stringify({ number: 15, url: `${COMMENT_URL}2`, replaced: true }),
+  ])
+})
 
-test('issue comment --replace: posts a new comment when no bot comment matches', TODO, async () => {
+test('issue comment --replace: posts a new comment when no bot comment matches', async () => {
   const list = [
     comment(4, { user: { login: 'workampo-agents', type: 'User' } }),
     comment(5, { user: { login: 'someone', type: 'User' } }),
@@ -180,16 +171,12 @@ test('issue comment --replace: posts a new comment when no bot comment matches',
   assert.equal(JSON.parse(io.output[0]).replaced, false)
 })
 
-test(
-  'issue comment: refuses a closing keyword or a machine path, with no write',
-  TODO,
-  async () => {
-    refuses(await talk({ bodyFile: 'closing.md' }), CLOSES_5)
-    refuses(await talk({ bodyFile: 'path.md', replace: true }, [comment(1)]), /./)
-  },
-)
+test('issue comment: refuses a closing keyword or a machine path, with no write', async () => {
+  refuses(await talk({ bodyFile: 'closing.md' }), CLOSES_5)
+  refuses(await talk({ bodyFile: 'path.md', replace: true }, [comment(1)]), /./)
+})
 
-test('issue comment: --dry-run writes nothing', TODO, async () => {
+test('issue comment: --dry-run writes nothing', async () => {
   const plain = await talk({ dryRun: true })
   assert.equal(plain.error, null)
   assert.deepEqual(writeCalls(plain.io), [])
@@ -213,24 +200,20 @@ const edit = (args, issue = view()) =>
   })
 const VIEW = `gh issue view 15 --repo ${R} --json title,body,labels,milestone`
 
-test(
-  'issue edit: adding a size label removes the other size labels in the same call',
-  TODO,
-  async () => {
-    const issue = view({ labels: [{ name: 'size:S' }, { name: 'size:L' }, { name: 'type:chore' }] })
-    const { io, error } = await edit({ labels: ['size:M'], json: true }, issue)
-    assert.equal(error, null)
-    assert.deepEqual(gh(io), [
-      VIEW,
-      `gh issue edit 15 --repo ${R} --add-label size:M --remove-label size:S --remove-label size:L`,
-    ])
-    assert.deepEqual(io.output, [
-      JSON.stringify({ number: 15, url: `https://github.com/${R}/issues/15` }),
-    ])
-  },
-)
+test('issue edit: adding a size label removes the other size labels in the same call', async () => {
+  const issue = view({ labels: [{ name: 'size:S' }, { name: 'size:L' }, { name: 'type:chore' }] })
+  const { io, error } = await edit({ labels: ['size:M'], json: true }, issue)
+  assert.equal(error, null)
+  assert.deepEqual(gh(io), [
+    VIEW,
+    `gh issue edit 15 --repo ${R} --add-label size:M --remove-label size:S --remove-label size:L`,
+  ])
+  assert.deepEqual(io.output, [
+    JSON.stringify({ number: 15, url: `https://github.com/${R}/issues/15` }),
+  ])
+})
 
-test('issue edit: title, body, milestone and labels go in one call', TODO, async () => {
+test('issue edit: title, body, milestone and labels go in one call', async () => {
   const { io, error } = await edit({
     title: 'New title',
     bodyFile: 'body.md',
@@ -245,34 +228,26 @@ test('issue edit: title, body, milestone and labels go in one call', TODO, async
   ])
 })
 
-test('issue edit: refuses a write-rule problem in the new title or body', TODO, async () => {
+test('issue edit: refuses a write-rule problem in the new title or body', async () => {
   refuses(await edit({ title: 'it closes #5' }), CLOSES_5)
   refuses(await edit({ bodyFile: 'closing.md' }), CLOSES_5)
   refuses(await edit({ bodyFile: 'path.md' }), /./)
 })
 
-test(
-  'issue edit: refuses a result with no milestone, a wrong one, or no size label',
-  TODO,
-  async () => {
-    refuses(await edit({ title: 'x' }, view({ milestone: null })), /milestone/)
-    refuses(await edit({ milestone: 'Later' }), /milestone/)
-    refuses(await edit({ removeLabels: ['size:S'] }), /size:/)
-  },
-)
+test('issue edit: refuses a result with no milestone, a wrong one, or no size label', async () => {
+  refuses(await edit({ title: 'x' }, view({ milestone: null })), /milestone/)
+  refuses(await edit({ milestone: 'Later' }), /milestone/)
+  refuses(await edit({ removeLabels: ['size:S'] }), /size:/)
+})
 
-test(
-  'issue edit: the note and PRD exceptions are judged on the resulting title and body',
-  TODO,
-  async () => {
-    const bare = view({ labels: [] })
-    assert.equal((await edit({ bodyFile: 'note.md' }, bare)).error, null)
-    assert.equal((await edit({ title: '[PRD] Team' }, bare)).error, null)
-    refuses(await edit({ title: 'plain' }, bare), /size:/)
-  },
-)
+test('issue edit: the note and PRD exceptions are judged on the resulting title and body', async () => {
+  const bare = view({ labels: [] })
+  assert.equal((await edit({ bodyFile: 'note.md' }, bare)).error, null)
+  assert.equal((await edit({ title: '[PRD] Team' }, bare)).error, null)
+  refuses(await edit({ title: 'plain' }, bare), /size:/)
+})
 
-test('issue edit: --dry-run reads but writes nothing', TODO, async () => {
+test('issue edit: --dry-run reads but writes nothing', async () => {
   const { io, error } = await edit({ labels: ['size:M'], dryRun: true })
   assert.equal(error, null)
   assert.deepEqual(gh(io), [VIEW])

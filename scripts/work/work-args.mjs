@@ -13,7 +13,13 @@ const COMMANDS = [
   'verify',
   'run',
   'review',
+  'issue',
 ]
+const ISSUE_OPTIONS = {
+  create: ['title', 'bodyFile', 'milestone', 'refinementFile'],
+  comment: ['bodyFile'],
+  edit: ['title', 'bodyFile', 'milestone'],
+}
 const VALUE_OPTIONS = {
   '--title': 'title',
   '--body-file': 'bodyFile',
@@ -22,7 +28,10 @@ const VALUE_OPTIONS = {
   '--commit': 'commit',
   '--text': 'text',
   '--not-applicable': 'notApplicable',
+  '--milestone': 'milestone',
+  '--refinement-file': 'refinementFile',
 }
+const LIST_OPTIONS = { '--label': 'labels', '--remove-label': 'removeLabels' }
 
 const VERIFY_FLAGS = {
   '--fresh-data': 'freshData',
@@ -48,6 +57,12 @@ export const HELP = `Usage: pnpm work <command> [args]
 ${VERIFY_HELP}
 ${RUN_HELP}
 ${REVIEW_HELP}
+  issue create --title "<t>" --body-file <f> --milestone <MVP|Post-MVP> --label <l>… [--refinement-file <f>] [--json] [--dry-run]
+                          Open an issue as the agents' App, checking the write rules
+  issue comment <n> --body-file <f> [--replace] [--json] [--dry-run]
+                          Comment on an issue; --replace edits the App's newest comment with the same first line
+  issue edit <n> [--title "<t>"] [--body-file <f>] [--milestone <m>] [--label <l>…] [--remove-label <l>…] [--json] [--dry-run]
+                          Edit an issue; a new size: label replaces the old ones
 
 Issue numbers are written 15 or #15.`
 
@@ -64,6 +79,16 @@ export function parseArgs(argv) {
   const command = ['-h', '--help'].includes(first) ? 'help' : first
   if (!COMMANDS.includes(command)) throw new Error(`Unknown command "${command}".\n\n${HELP}`)
   const args = { command, numbers: [], json: false, dryRun: false }
+  if (command === 'issue') {
+    const subcommand = rest.shift()
+    if (!Object.hasOwn(ISSUE_OPTIONS, subcommand ?? ''))
+      throw new Error(
+        subcommand
+          ? `Unknown issue subcommand "${subcommand}": use create, comment or edit.`
+          : 'issue needs a subcommand: create, comment or edit.',
+      )
+    Object.assign(args, { subcommand, labels: [], removeLabels: [] })
+  }
   for (let i = 0; i < rest.length; i++) {
     const arg = rest[i]
     const eq = arg.indexOf('=')
@@ -76,6 +101,10 @@ export function parseArgs(argv) {
       if (value === undefined || (inline === undefined && value.startsWith('--')))
         throw new Error(`${option} needs a value (write ${option}=<value> if it starts with --).`)
       args[VALUE_OPTIONS[option]] = value
+    } else if (Object.hasOwn(LIST_OPTIONS, arg) && command === 'issue') {
+      const value = rest[++i]
+      if (value === undefined || value.startsWith('--')) throw new Error(`${arg} needs a value.`)
+      args[LIST_OPTIONS[arg]].push(value)
     } else if (arg === '--json') args.json = true
     else if (arg === '--dry-run') args.dryRun = true
     else if (Object.hasOwn(VERIFY_FLAGS, arg) && command === 'verify')
@@ -83,6 +112,7 @@ export function parseArgs(argv) {
     else if (Object.hasOwn(VERIFY_FLAGS, arg) && arg !== '--pull' && command === 'run')
       args[VERIFY_FLAGS[arg]] = true
     else if (arg === '--wait' && command === 'review') args.wait = true
+    else if (arg === '--replace' && args.subcommand === 'comment') args.replace = true
     else if (arg === '--refined-ok' && command === 'start') args.refinedOk = true
     else if (arg.startsWith('-')) throw new Error(`Unknown option "${arg}".\n\n${HELP}`)
     else args.numbers.push(parseIssueNumber(arg))
@@ -93,12 +123,31 @@ export function parseArgs(argv) {
     throw new Error(`${command} takes no issue numbers.`)
   if (['start', 'close', 'verify', 'review'].includes(command) && args.numbers.length !== 1)
     throw new Error(`${command} takes one issue number.`)
+  if (command === 'issue') {
+    const one = args.subcommand !== 'create'
+    if (args.numbers.length !== (one ? 1 : 0))
+      throw new Error(
+        one
+          ? `issue ${args.subcommand} takes one issue number.`
+          : 'issue create takes no issue numbers.',
+      )
+    if (args.subcommand === 'create' && !(args.title && args.bodyFile))
+      throw new Error('issue create needs --title and --body-file.')
+    if (args.subcommand === 'comment' && !args.bodyFile)
+      throw new Error('issue comment needs --body-file.')
+    if (args.subcommand === 'comment' && args.labels.length + args.removeLabels.length)
+      throw new Error('issue comment takes no --label nor --remove-label.')
+    if (args.subcommand === 'create' && args.removeLabels.length)
+      throw new Error('issue create takes no --remove-label.')
+  }
   const allowed =
-    {
-      pr: ['title', 'bodyFile'],
-      close: ['learning'],
-      review: ['reply', 'commit', 'text', 'notApplicable'],
-    }[command] ?? []
+    command === 'issue'
+      ? ISSUE_OPTIONS[args.subcommand]
+      : ({
+          pr: ['title', 'bodyFile'],
+          close: ['learning'],
+          review: ['reply', 'commit', 'text', 'notApplicable'],
+        }[command] ?? [])
   for (const [option, key] of Object.entries(VALUE_OPTIONS))
     if (key in args && !allowed.includes(key)) throw new Error(`${command} takes no ${option}.`)
   if (command === 'review') checkReviewArgs(args)

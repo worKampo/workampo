@@ -66,7 +66,7 @@ test('sync takes no issue numbers, only --dry-run', () => {
 
 // Ticket 291: the verbs through which agents write to GitHub.
 
-test('issue create parses its options', TODO, () => {
+test('issue create parses its options', () => {
   const args = parseArgs([
     'issue',
     'create',
@@ -97,7 +97,7 @@ test('issue create parses its options', TODO, () => {
   assert.throws(() => parseArgs(['issue', 'delete', '15']), /Unknown/)
 })
 
-test('issue comment and issue edit take one number', TODO, () => {
+test('issue comment and issue edit take one number', () => {
   const comment = parseArgs(['issue', 'comment', '#15', '--body-file', 'c.md', '--replace'])
   assert.deepEqual(
     [comment.command, comment.subcommand, comment.numbers, comment.bodyFile, comment.replace],

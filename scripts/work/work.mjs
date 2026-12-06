@@ -18,6 +18,7 @@ import { parse } from 'yaml'
 import { close } from './close/close.mjs'
 import { assertIdentity, ensureAppToken } from './github-cli.mjs'
 import { inbox } from './inbox/inbox.mjs'
+import { issueComment, issueCreate, issueEdit } from './issue/issue.mjs'
 import { pr } from './pr/pr.mjs'
 import { resume } from './resume/resume.mjs'
 import { review } from './review.mjs'
@@ -128,6 +129,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       sync: syncMaster,
       verify,
       run: runCheck,
+      issue: (io, context) =>
+        ({ create: issueCreate, comment: issueComment, edit: issueEdit })[args.subcommand](
+          io,
+          context,
+        ),
       review: (io, { args, config }) => {
         if (args.reply) assertIdentity(config, io)
         return review(io, { args, config })
