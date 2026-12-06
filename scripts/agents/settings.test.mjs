@@ -38,6 +38,8 @@ const DENIED = [
   'pnpm check && gh issue comment 5 --body x',
   'echo a; gh pr create',
   'cat f.md | gh issue edit 5 --body-file -',
+  "gh api graphql -f query='mutation { addBlockedBy(input: {}) { clientMutationId } }'",
+  "GH_TOKEN=$(node scripts/github/app-token.mjs) gh api graphql -f query='mutation { addBlockedBy(input: {}) { clientMutationId } }'",
 ]
 const ALLOWED = [
   'gh issue view 5 --json body',
@@ -47,6 +49,7 @@ const ALLOWED = [
   'pnpm work block 15 --by 9',
   'grep -rn "gh issue create" docs',
   'gh issue list --state open',
+  "gh api graphql -f query='query { viewer { login } }'",
 ]
 
 for (const tool of ['Bash', 'PowerShell'])

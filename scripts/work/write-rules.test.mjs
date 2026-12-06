@@ -4,8 +4,17 @@ import { CLOSING_HINT } from '../lib/closing-keywords.mjs'
 import { TODO, WIN_PATH } from './work-test-support.mjs'
 
 // Non-literal specifier keeps knip quiet until the module exists; T2 restores a plain import.
-const writeProblems = async (text) =>
-  (await import(new URL('./write-rules.mjs', import.meta.url).href)).writeProblems(text)
+const PROFILE = (ticket) => `name: x
+workspace:
+  ticket: ${ticket}
+`
+// Fakes of the readers localPaths takes: the repo's project.yaml, and the person's local file.
+const fakeFiles = (local) => ({
+  read: (path) => (path === 'project.yaml' ? PROFILE('../tkt-work') : undefined),
+  readLocal: () => local,
+})
+const writeProblems = async (text, files = fakeFiles(undefined)) =>
+  (await import(new URL('./write-rules.mjs', import.meta.url).href)).writeProblems(text, files)
 const SECRET = ['ghp', 'A1b2'.repeat(9)].join('_')
 const EMAIL = ['someone', 'gmail.com'].join('@')
 
@@ -33,3 +42,16 @@ test('writeProblems: names every problem of a text', TODO, async () => {
   const problems = await writeProblems(`fixes #3 and #4, in ${WIN_PATH}, ${EMAIL}`)
   assert.ok(problems.length >= 4, problems.join('\n'))
 })
+
+test(
+  'writeProblems: a folder name from the profile or the local file is a problem, its logical name is not',
+  TODO,
+  async () => {
+    assert.equal((await writeProblems('open the tkt-work folder')).length, 1)
+    assert.equal(
+      (await writeProblems('open the loc-work folder', fakeFiles(PROFILE('../loc-work')))).length,
+      1,
+    )
+    assert.deepEqual(await writeProblems('open the `ticket` folder'), [])
+  },
+)

@@ -83,3 +83,16 @@ test('help shows the next step from .work/PROGRESS.md or the PR "Progress" comme
   help(master, CONFIG)
   assert.doesNotMatch(master.output[0], /Ticket #/)
 })
+
+test('status --json: boardRead is false when the board cannot be read', TODO, () => {
+  const io = fakeIo({
+    'gh issue list': ISSUES,
+    'gh pr list': PRS,
+    'gh project item-list': new Error('HTTP 403'),
+    'git for-each-ref': '',
+    [COMMENTS]: commentsOf(ISSUES),
+  })
+  status(io, { args: { numbers: [], json: true, dryRun: false }, config: CONFIG })
+  assert.ok(!io.output[0].includes('\n'))
+  assert.equal(JSON.parse(io.output[0]).boardRead, false)
+})

@@ -125,3 +125,17 @@ test('fails when the body closes an issue with a closing keyword', () => {
     'the body closes #9 with a closing keyword: GitHub would close it at the merge; write "ticket N" instead',
   ])
 })
+
+test('a Renovate PR with a closing keyword in PR_TITLE fails on the title', TODO, () => {
+  const bot = { sha: 'r1', email: RENOVATE, name: 'renovate[bot]' }
+  const ctx = context({
+    env: {
+      HEAD_REF: 'renovate/all-minor',
+      PR_BODY: '',
+      PR_LABELS: 'type:chore,area:platform',
+      PR_TITLE: 'chore(deps): update x, closes #9',
+    },
+    routes: [[/^git log/, logOf([bot])]],
+  })
+  assert.deepEqual(check(ctx).errors, [titleError])
+})

@@ -53,3 +53,14 @@ test('board move: --dry-run writes nothing', TODO, async () => {
   assert.equal(error, null)
   assert.deepEqual(writeCalls(io), [])
 })
+
+test(
+  'board move: --dry-run --json says moved false and reads nothing from the board',
+  TODO,
+  async () => {
+    const { io, error } = await move({ dryRun: true, json: true })
+    assert.equal(error, null)
+    assert.ok(!io.calls.some((call) => call[1] === 'project'), 'no gh project call')
+    assert.equal(io.output.at(-1), JSON.stringify({ number: 15, column: 'Review', moved: false }))
+  },
+)
