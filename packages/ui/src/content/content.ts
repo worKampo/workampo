@@ -1,5 +1,6 @@
 export { Avatar } from './avatar'
 export { Card } from './card'
 export { DescriptionList } from './description-list'
+export { LabelledDivider } from './labelled-divider'
 export { CardList, ListRowLink } from './list-row'
 export { Text } from './text'

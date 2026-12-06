@@ -14,7 +14,10 @@ export const newCompanyRoute = createRoute({
     await syncLanguage(context, { me })
   },
 }).lazy(() =>
-  import('./new-company/new-company.page').then(({ NewCompanyPage }) =>
+  Promise.all([
+    import('./new-company/new-company.page'),
+    import('../../_shared/account-menu/card-screen-account').then((m) => m.preloadAccountMenu()),
+  ]).then(([{ NewCompanyPage }]) =>
     createLazyRoute('/companies/new')({ component: NewCompanyPage }),
   ),
 )

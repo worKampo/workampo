@@ -1,6 +1,8 @@
 {
   "login": {
     "title": "Sign in",
+    "subtitle": "Type your email and we'll send you a code. The first time, this creates your account.",
+    "email_placeholder": "name@example.com",
     "email_label": "Email",
     "continue": "Continue",
     "or": "or",

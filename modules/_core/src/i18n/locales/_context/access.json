@@ -1,6 +1,8 @@
 {
   "login": {
     "_screen": "The sign-in screen (/login): a card asking for the email to send a sign-in code to, and a link to sign in with Google. There is no password anywhere in the product.",
+    "subtitle": "One sentence under the title: type your email, we send a code, and the first time this creates the account.",
+    "email_placeholder": "Example address shown inside the empty email field; keep it an obviously fake address at example.com.",
     "continue": "Button that sends the code. Short.",
     "google": "Link that goes to Google sign-in."
   },

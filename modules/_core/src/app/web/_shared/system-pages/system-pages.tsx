@@ -25,6 +25,7 @@ export function NotFoundPage() {
 
   return (
     <SystemPage
+      status="info"
       title={t('system_pages.not_found.title')}
       body={t('system_pages.not_found.body')}
       code={t('system_pages.not_found.code')}

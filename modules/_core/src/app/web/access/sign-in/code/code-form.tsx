@@ -21,7 +21,7 @@ export function CodeForm({ email, returnTo }: { email: string; returnTo?: string
   useDocumentTitle(t('code.title'))
 
   return (
-    <CardScreen title={t('code.title')} header={<LanguageSelect {...language.select} />}>
+    <CardScreen title={t('code.title')} footer={<LanguageSelect {...language.select} />}>
       {language.failed && <Banner variant="negative">{t('common:errors.unexpected')}</Banner>}
       <Text>
         <Trans

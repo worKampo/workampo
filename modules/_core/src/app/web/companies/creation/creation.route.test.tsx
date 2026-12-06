@@ -262,7 +262,7 @@ describe('creating a company', () => {
     expect(created).toEqual([])
   })
 
-  it.fails('@id:companies-280-4 the creation screen has the account under the card, after its form, and no banner', async () => {
+  it('@id:companies-280-4 the creation screen has the account under the card, after its form, and no banner', async () => {
     renderApp({ path: '/companies/new', answer: companiesApi({ name: 'Ana' }) })
 
     const button = await screen.findByRole('button', { name: 'Crear empresa' })
@@ -273,7 +273,7 @@ describe('creating a company', () => {
     expect(screen.queryByRole('banner')).toBeNull()
   })
 
-  it.fails('@id:companies-91-5 "Volver a mis empresas" reads as clickable: a secondary button, not a quiet one', async () => {
+  it('@id:companies-91-5 "Volver a mis empresas" reads as clickable: a secondary button, not a quiet one', async () => {
     renderApp({ path: '/companies/new', answer: companiesApi({ name: 'Ana' }) })
     await nameField()
 

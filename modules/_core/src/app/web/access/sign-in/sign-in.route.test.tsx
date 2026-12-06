@@ -405,7 +405,7 @@ describe('choosing the language before signing in', () => {
     expect(shownOption(await languageSelect('Idioma'))).toBe('Español')
   })
 
-  it.fails('@id:access-280-1 the language select is in main, under the card, with the logo above it and no banner', async () => {
+  it('@id:access-280-1 the language select is in main, under the card, with the logo above it and no banner', async () => {
     renderApp({ path: '/login', answer: signInApi })
 
     const select = await languageSelect()
@@ -447,7 +447,7 @@ describe('choosing the language before signing in', () => {
     expect(document.cookie).not.toContain(LANGUAGE_COOKIE)
   })
 
-  it.fails('@id:access-280-1 the failure of the language shows the alert inside the card, above the form', async () => {
+  it('@id:access-280-1 the failure of the language shows the alert inside the card, above the form', async () => {
     texts.gate = (language) =>
       language === 'ca' ? Promise.reject(new Error('offline')) : undefined
     renderApp({ path: '/login', answer: signInApi })
@@ -474,13 +474,15 @@ describe('choosing the language before signing in', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
-  it('@id:access-94-1 the email field keeps the first focus, with the select before it', async () => {
+  it('@id:access-94-1 the email field keeps the first focus, with the select after the card', async () => {
     renderApp({ path: '/login', answer: signInApi })
     const email = await screen.findByRole('textbox')
     const select = await languageSelect()
     await waitFor(() => expect(document.activeElement).toBe(email))
 
-    await userEvent.tab({ shift: true })
+    await userEvent.tab()
+    await userEvent.tab()
+    await userEvent.tab()
 
     expect(document.activeElement).toBe(select)
   })

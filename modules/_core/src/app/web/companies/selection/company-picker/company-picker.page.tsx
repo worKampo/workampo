@@ -1,26 +1,22 @@
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
 import { buttonClassName } from '@workampo/ui/actions'
-import { Avatar, CardList, ListRowLink, Text } from '@workampo/ui/content'
+import { Avatar, CardList, ListRowLink } from '@workampo/ui/content'
 import { CardScreen } from '@workampo/ui/layout'
 import { useTranslation } from 'react-i18next'
-import { useMe } from '#app/use-cases/access/me.hook'
 import { useSignOut } from '#app/use-cases/access/session/sign-out/sign-out.hook'
-import { SignOutButton } from '../../../_shared/components/sign-out-button'
+import { CardScreenAccount } from '../../../_shared/account-menu/card-screen-account'
 import { inAppPath } from '../../../_shared/router/in-app-path'
 import { RouterListRowLink } from '../../../_shared/router/router-list-row-link'
 import { useCompanyPicker } from './company-picker.hook'
 
 export function CompanyPickerPage() {
   const { t, i18n } = useTranslation('companies')
-  const navigate = useNavigate()
   const signOut = useSignOut()
-  const { data: me } = useMe()
   const { companies } = useCompanyPicker(i18n.language)
 
-  // Names and the email go through JSX only: React escapes them, so markup stays text.
+  // Names go through JSX only: React escapes them, so markup stays text.
   return (
-    <CardScreen title={t('company_picker.title')}>
-      {me && <Text tone="muted">{t('company_picker.signed_in_as', { email: me.email })}</Text>}
+    <CardScreen title={t('company_picker.title')} footer={<CardScreenAccount signOut={signOut} />}>
       <CardList>
         {companies?.map((company) => (
           <li key={company.slug}>
@@ -31,10 +27,6 @@ export function CompanyPickerPage() {
       <Link to="/companies/new" className={buttonClassName()}>
         {t('company_picker.create')}
       </Link>
-      <SignOutButton
-        state={signOut}
-        onSignOut={() => signOut.mutate(undefined, { onSuccess: () => navigate({ to: '/login' }) })}
-      />
     </CardScreen>
   )
 }

@@ -40,7 +40,6 @@
   },
   "company_picker": {
     "title": "Tria una empresa",
-    "signed_in_as": "Has entrat com a {{email}}",
     "create": "Crear una empresa nova"
   },
   "shell": {

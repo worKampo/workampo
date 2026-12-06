@@ -87,7 +87,7 @@ describe('the root 404', () => {
     await waitFor(() => expect(router.state.location.pathname).not.toBe('/no-existe'))
   })
 
-  it.fails('SystemPage E1 ticket 280: the 404 has its decorative icon in the info colour and nothing under the card', async () => {
+  it('SystemPage E1 ticket 280: the 404 has its decorative icon in the info colour and nothing under the card', async () => {
     renderApp({ path: '/no-existe', answer: me })
 
     const heading = await screen.findByRole('heading', NOT_FOUND)
@@ -164,7 +164,7 @@ describe('the root 500', () => {
     expect(home.getAttribute('href')).toBe('/')
   }, 15_000)
 
-  it.fails('SystemPage E2 ticket 280: the 500 has its decorative icon in the negative colour', async () => {
+  it('SystemPage E2 ticket 280: the 500 has its decorative icon in the negative colour', async () => {
     renderApp({
       path: '/c/northwind',
       answer: failingCompany(() => problem({ status: 500, code: 'api.unexpected' })),
