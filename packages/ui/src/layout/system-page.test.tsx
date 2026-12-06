@@ -33,7 +33,7 @@ describe('SystemPage', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   })
 
-  it.fails('E1 ticket 280: the colour logo is above the card inside main and there is no banner', async () => {
+  it('E1 ticket 280: the colour logo is above the card inside main and there is no banner', async () => {
     const { main } = await renderNotFound()
 
     expect(screen.queryByRole('banner')).toBeNull()
@@ -43,7 +43,7 @@ describe('SystemPage', () => {
     expect(logo.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it.fails('ticket 280: a decorative status icon sits before the title, which stays the only h1', async () => {
+  it('ticket 280: a decorative status icon sits before the title, which stays the only h1', async () => {
     const { heading } = await renderNotFound()
 
     const icon = heading.parentElement?.querySelector('svg')
@@ -56,7 +56,7 @@ describe('SystemPage', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   })
 
-  it.fails('ticket 280: the slot under the card is empty but keeps its 44 px, with no language nor account', async () => {
+  it('ticket 280: the slot under the card is empty but keeps its 44 px, with no language nor account', async () => {
     const { main } = await renderNotFound()
 
     const slot = main.lastElementChild

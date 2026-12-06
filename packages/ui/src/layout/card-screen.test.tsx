@@ -7,7 +7,7 @@ import { CardScreen } from './card-screen'
 // `footer` is the slot under the card; the prop is spread so these compile before it exists.
 const underCard = (footer: ReactNode) => ({ footer })
 
-it.fails('CardScreen puts the logo, the card and the slot in one column inside main, with no banner', () => {
+it('CardScreen puts the logo, the card and the slot in one column inside main, with no banner', () => {
   render(
     <CardScreen title="Sign in" {...underCard(<span>slot</span>)}>
       form
@@ -28,7 +28,7 @@ it.fails('CardScreen puts the logo, the card and the slot in one column inside m
   expect(heading.compareDocumentPosition(slot) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })
 
-it.fails('CardScreen centres the column and, when it does not fit, starts at the top (safe center)', () => {
+it('CardScreen centres the column and, when it does not fit, starts at the top (safe center)', () => {
   render(<CardScreen title="Sign in">form</CardScreen>)
 
   const main = screen.getByRole('main')
@@ -38,7 +38,7 @@ it.fails('CardScreen centres the column and, when it does not fit, starts at the
   expect(page.some((node) => /items-center/.test(node?.className ?? ''))).toBe(true)
 })
 
-it.fails('CardScreen footer renders under the card, after its task, not inside the card', () => {
+it('CardScreen footer renders under the card, after its task, not inside the card', () => {
   render(
     <CardScreen title="Sign in" {...underCard(<select aria-label="Language" />)}>
       form
@@ -55,7 +55,7 @@ it.fails('CardScreen footer renders under the card, after its task, not inside t
   expect(card?.contains(select)).toBe(false)
 })
 
-it.fails('CardScreen keeps the height of its slot when it is empty, so the block does not move', () => {
+it('CardScreen keeps the height of its slot when it is empty, so the block does not move', () => {
   const { unmount } = render(<CardScreen title="Sign in">form</CardScreen>)
   const empty = screen.getByRole('main').lastElementChild
   expect(empty?.className).toMatch(/(^|\s)(min-)?h-11(\s|$)/)
