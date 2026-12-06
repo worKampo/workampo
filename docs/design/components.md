@@ -46,7 +46,7 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 | Hover | Border `--field-hover-border` |
 | Focus | Background `--field-focus`, no outline, ring `--shadow-focus` (`0 0 0 1px --ui, 0 0 0 4px --focus-halo`) |
 | Error | Border `--neg`; message below in 12/16 `--neg` with an icon; `aria-invalid="true"` and `aria-describedby` to the message |
-| Container | A field alternates with its container (ticket 280): `--field-bg` grey on a white surface (a card, a drawer), white on grey (`--chrome`), always with its 1 px `--field-border`, which keeps the field's boundary at 3:1 (WCAG 1.4.11) |
+| Container | A field alternates with its container (ticket 280): grey (`--field-bg-on-surface`) on a white surface (a card), white (`--field-bg`) on grey (`--chrome`, the drawer), always with its 1 px `--field-border`, which keeps the field's boundary at 3:1 (WCAG 1.4.11) |
 | Help | 12/16 `--text-2`, linked with `aria-describedby` |
 | Hint and status | `Field` has a fixed `hint`, always shown and not live, and under it one live status line: error, else `success` (`--pos` with an `aria-hidden` check), else help. `aria-describedby` lists the status first, then the hint |
 | Required | No mark: required fields carry `required` and `aria-required`. When a form has an optional field, that one says «(opcional)» in its label |
@@ -88,6 +88,7 @@ shadcn `Card`.
 | Kbd | `Kbd` | 11/16, min width 16, 1 px `--border-hard` with 2 px bottom, radius 4, `--text-2` |
 | Count | custom | 20 high pill, `--neg` with `--on-neg` text, 11 px weight 600; a dot in the rail and the topbar bell. Notifications only: red here means "unread", never "error" ([patterns](patterns.md#navigation)). The accessible name carries the number ("Notifications, 3 unread") |
 | Staff tag | custom | "STAFF", 11 px weight 600, radius 4, 1 px `--border-hard`. Backoffice workspace button |
+| Labelled divider | custom (`LabelledDivider`, content family) | A 1 px `--border` line, a short label in 13 px `--text-2`, another line, 12 px apart; the lines are `aria-hidden`, the label is read once. Between two ways to do the same thing, such as the email and Google on the sign-in card («o», ticket 280) |
 
 ### Avatars
 

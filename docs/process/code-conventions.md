@@ -79,7 +79,7 @@ apps/web/src/main.tsx                entry
 modules/_core/src/app/web/
   route-tree.ts                      gathers the domains' routes
   menu.tsx                           the module's menu section: the domains' entries
-  _shared/components/sign-out-button.tsx   knows the app, not a domain
+  _shared/account-menu/account-menu.tsx    knows the app, not a domain
   access/access.route.ts             gathers its features' routes
   access/sign-in/
     sign-in.route.ts                 URLs of the feature
