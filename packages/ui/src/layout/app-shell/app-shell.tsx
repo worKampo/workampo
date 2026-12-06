@@ -536,7 +536,7 @@ export function AccountPill({
       <button
         type="button"
         className={cx(
-          'flex h-11 w-full max-w-sm items-center gap-2.5 rounded-lg px-2 text-start text-text-1 hover:bg-nav-hover',
+          'inline-flex h-9 max-w-full items-center gap-2.5 rounded-full pe-2.5 ps-1 text-start pointer-coarse:h-11 text-text-1 hover:bg-nav-hover',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui',
           'aria-busy:cursor-progress aria-busy:opacity-60 aria-expanded:bg-nav-hover',
           className,

@@ -38,9 +38,9 @@ export function CardScreen({
 
   return (
     <div className="flex min-h-screen justify-center-safe bg-chrome px-4 py-6 sm:py-8">
-      <main className="flex w-full max-w-sm flex-col items-center justify-center-safe gap-4">
+      <main className="flex w-full max-w-sm flex-col items-center justify-center-safe">
         <Logo />
-        <Card className="flex w-full flex-col gap-4">
+        <Card className="mt-7 flex w-full flex-col gap-4 p-5">
           {titleIcon ? (
             <div className="flex items-center gap-3">
               {titleIcon}
@@ -51,7 +51,7 @@ export function CardScreen({
           )}
           {children}
         </Card>
-        <div className="flex h-11 w-full items-center justify-center">{footer}</div>
+        <div className="mt-4 flex h-11 w-full items-center justify-center">{footer}</div>
       </main>
     </div>
   )

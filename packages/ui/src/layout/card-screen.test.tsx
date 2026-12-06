@@ -88,3 +88,15 @@ it('CardScreen without focusTitle keeps the default outline of the h1', () => {
 
   expect(screen.getByRole('heading', { level: 1 }).className).not.toMatch(/outline-none/)
 })
+
+it('CardScreen spaces the logo 28 px from the card, the card 16 px from the slot, and pads the card 20 px', () => {
+  render(<CardScreen title="Sign in">form</CardScreen>)
+
+  const main = screen.getByRole('main')
+  const card = document.querySelector('[data-slot="card"]')
+  expect(main.className).not.toMatch(/(^|\s)gap-/)
+  expect(card?.className).toMatch(/(^|\s)mt-7(\s|$)/)
+  expect(card?.className).toMatch(/(^|\s)p-5(\s|$)/)
+  expect(main.lastElementChild?.className).toMatch(/(^|\s)mt-4(\s|$)/)
+  expect(screen.getByText('worKampo').className).toMatch(/(^|\s)gap-3(\s|$)/)
+})
