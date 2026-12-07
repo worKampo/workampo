@@ -19,7 +19,11 @@ const LANGUAGE_COOKIE = '__Host-lang'
 const COMPANY = 'Northwind Logistics'
 
 const random = () => crypto.randomUUID().slice(0, 8)
-const languageSelect = (page: Page) => page.getByRole('combobox', { name: 'Language' })
+// The sign-in language is a radio group of the top bar (#304): each option is named in its own language.
+const languageGroup = (page: Page, name: 'Language' | 'Idioma' = 'Language') =>
+  page.getByRole('radiogroup', { name })
+const languageOption = (page: Page, name: 'English' | 'Español' | 'Català') =>
+  page.getByRole('radio', { name, exact: true })
 const continueButton = (page: Page, name: 'Continue' | 'Continuar') =>
   page.getByRole('button', { name, exact: true })
 
@@ -65,13 +69,13 @@ test('@id:access-94-1 choosing «Español» on /login switches the page and keep
   await page.getByRole('textbox').fill(email)
   const before = (await context.cookies()).map((cookie) => cookie.name)
 
-  // selectOption does not move the focus, and the select must keep the one it has.
-  await languageSelect(page).focus()
-  await languageSelect(page).selectOption({ label: 'Español' })
+  await languageOption(page, 'Español').click()
 
   await expect(continueButton(page, 'Continuar')).toBeVisible()
   await expect(page.getByRole('textbox')).toHaveValue(email)
-  await expect(page.getByRole('combobox', { name: 'Idioma' })).toBeFocused()
+  await expect(languageGroup(page, 'Idioma')).toBeVisible()
+  await expect(languageOption(page, 'Español')).toHaveAttribute('aria-checked', 'true')
+  await expect(languageOption(page, 'Español')).toBeFocused()
   await expect
     .poll(async () => (await context.cookies()).filter((cookie) => !before.includes(cookie.name)))
     .toEqual([
@@ -94,7 +98,7 @@ test('@id:access-94-2 the language chosen before signing in is saved to that acc
 }) => {
   const ana = newEmail()
   await page.goto('/login')
-  await languageSelect(page).selectOption({ label: 'Español' })
+  await languageOption(page, 'Español').click()
   await expect(continueButton(page, 'Continuar')).toBeVisible()
   await page.getByRole('textbox').fill(ana)
   await continueButton(page, 'Continuar').click()
@@ -173,13 +177,16 @@ test('@id:access-94-4 without a chosen language the company default wins over th
 test.describe('with the browser in French', () => {
   test.use({ locale: 'fr-FR' })
 
-  test('@id:access-94-5 /login is in English, and the select says so', async ({ page }) => {
+  test('@id:access-94-5 /login is in English, and the language control says so', async ({
+    page,
+  }) => {
     await page.goto('/login')
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     await expect(continueButton(page, 'Continue')).toBeVisible()
-    await expect(languageSelect(page)).toHaveValue('en')
-    await expect(languageSelect(page).locator('option:checked')).toHaveText('English')
+    await expect(languageOption(page, 'English')).toHaveAttribute('aria-checked', 'true')
+    await expect(languageOption(page, 'Español')).toHaveAttribute('aria-checked', 'false')
+    await expect(languageOption(page, 'Català')).toHaveAttribute('aria-checked', 'false')
   })
 })
 
@@ -189,10 +196,43 @@ test('@id:access-94-6 the document declares lang="es" once the app is in Spanish
   await page.goto('/login')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 
-  await languageSelect(page).selectOption({ label: 'Español' })
+  await languageOption(page, 'Español').click()
 
   await expect(continueButton(page, 'Continuar')).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+})
+
+test.describe('with the browser in Spanish on /login', () => {
+  test.use({ locale: 'es-ES' })
+
+  test('@id:access-304-1 «EN» at the right of the top bar switches /login to English without a reload and keeps the email', async ({
+    page,
+  }) => {
+    const email = newEmail()
+    await page.goto('/login')
+    await expect(continueButton(page, 'Continuar')).toBeVisible()
+    await page.getByRole('textbox').fill(email)
+    // A reload would clear the marker: it is still there once the page is in English.
+    await page.evaluate(() => {
+      ;(window as unknown as { __noReload: boolean }).__noReload = true
+    })
+    const group = languageGroup(page, 'Idioma')
+    await expect(page.getByRole('banner').getByRole('radiogroup', { name: 'Idioma' })).toBeVisible()
+    await expect(page.getByRole('combobox')).toHaveCount(0)
+    await expect(group.getByRole('radio')).toHaveText(['EN', 'ES', 'CA'])
+    await expect(languageOption(page, 'Español')).toHaveAttribute('aria-checked', 'true')
+
+    await group.getByRole('radio', { name: 'English', exact: true }).click()
+
+    await expect(continueButton(page, 'Continue')).toBeVisible()
+    await expect(page.getByRole('textbox')).toHaveValue(email)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(languageGroup(page, 'Language')).toBeVisible()
+    await expect(languageOption(page, 'English')).toHaveAttribute('aria-checked', 'true')
+    expect(
+      await page.evaluate(() => (window as unknown as { __noReload?: boolean }).__noReload),
+    ).toBe(true)
+  })
 })
 
 // A second browser of its own: contexts made by hand take neither test.use() nor the baseURL.
