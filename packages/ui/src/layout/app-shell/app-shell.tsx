@@ -308,14 +308,10 @@ function SearchRow({
 }: Pick<Slots, 'search' | 'notifications'> & { rail?: boolean }) {
   if (!(search || notifications)) return null
 
-  return rail ? (
-    <div className="flex w-full flex-col items-center gap-1">
-      {search}
-      {notifications}
-    </div>
-  ) : (
-    <div className="flex w-full items-center gap-1">
-      <div className="min-w-0 grow">{search}</div>
+  // One tree in both modes, so a focused search is not remounted when the rail unfolds on keyboard focus.
+  return (
+    <div className={cx('flex w-full gap-1', rail ? 'flex-col items-center' : 'items-center')}>
+      <div className={rail ? undefined : 'min-w-0 grow'}>{search}</div>
       {notifications}
     </div>
   )

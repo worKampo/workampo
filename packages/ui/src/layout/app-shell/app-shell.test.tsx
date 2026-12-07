@@ -450,7 +450,24 @@ it('@id:companies-313-2 the rail stacks the two icons', async () => {
   const bell = sidebar.getByRole('button', { name: 'Notificaciones' })
 
   expect(bell.parentElement?.className).toContain('flex-col')
-  expect(bell.parentElement).toBe(sidebar.getByRole('button', { name: 'Buscar' }).parentElement)
+  expect(bell.parentElement).toBe(
+    sidebar.getByRole('button', { name: 'Buscar' }).parentElement?.parentElement,
+  )
+})
+
+it('@id:companies-313-2 the search stays the same element, focused, when the rail unfolds', async () => {
+  await renderShell({
+    collapsed: true,
+    search: <button type="button">Buscar</button>,
+    notifications: <button type="button">Notificaciones</button>,
+  })
+  const search = within(rail()).getByRole('button', { name: 'Buscar' })
+
+  tabTo(search)
+
+  expect(floating()).toBe(true)
+  expect(within(rail()).getByRole('button', { name: 'Buscar' })).toBe(search)
+  expect(document.activeElement).toBe(search)
 })
 
 it('draws no row while neither slot is filled (ticket 313)', async () => {

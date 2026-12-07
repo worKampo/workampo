@@ -48,7 +48,7 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 | Line | `--field-line` is the lightest grey that reaches 3:1 (WCAG 1.4.11) on white, the drawer and the page grey: `#8c8c91` light, `#78787e` dark |
 | Hover | The bottom border goes to 2 px (the border plus `--shadow-field-hover`) in `--field-hover-border` |
 | Focus | The bottom border at 2 px in `--ui` (`--shadow-field-focus`); no outline, no ring, no change of fill |
-| Error | The bottom border at 2 px in `--neg` (`--shadow-field-error`), which wins over hover and focus; message below in 12/16 `--neg` with an icon; `aria-invalid="true"` and `aria-describedby` to the message |
+| Error | The bottom border at 2 px in `--neg` (`--shadow-field-error`), which wins over hover and focus, and while the field is focused the line goes `--neg` on the four sides, so its focus shows; message below in 12/16 `--neg` with an icon; `aria-invalid="true"` and `aria-describedby` to the message |
 | Disabled | No fill, a dashed 1 px `--border` and `--text-3` text; no hover |
 | Container | The fill is the same on white, on the page and in a card. The light drawer is grey, so its fields are white (`--surface`, set on `[data-slot="drawer"]`), as in dark the drawer is lighter and its fields darker. A table's search is white (`--surface`) because it sits on the page grey and is an invitation to type |
 | Help | 12/16 `--text-2`, linked with `aria-describedby` |

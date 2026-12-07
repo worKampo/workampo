@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { Toast } from './toast'
 
@@ -64,6 +64,32 @@ it('E4 goes inside the open modal dialog, so it is not inert', () => {
   )
 
   expect(dialog.querySelector('[role="alert"]')).not.toBeNull()
+})
+
+it('an info toast inside an open modal is its own status, and goes back to the page when the modal closes (ticket 313)', async () => {
+  const dialog = document.createElement('dialog')
+  document.body.append(dialog)
+  // jsdom has no :modal; the dialog stands for the open modal one while it is in the page.
+  const query = vi
+    .spyOn(document, 'querySelector')
+    .mockImplementation(() => (dialog.isConnected ? dialog : null))
+  onTestFinished(() => {
+    query.mockRestore()
+    dialog.remove()
+  })
+  const { container } = render(
+    <Toast tone="info" action={{ label: 'Recargar', onAction: () => {} }}>
+      Hay una versión nueva
+    </Toast>,
+  )
+
+  expect(dialog.querySelector('[role="status"]')).not.toBeNull()
+  expect(container.firstElementChild).toBeNull()
+
+  dialog.remove()
+
+  await waitFor(() => expect(container.firstElementChild?.getAttribute('role')).toBe('none'))
+  expect(container.textContent).toContain('Hay una versión nueva')
 })
 
 // First wave of #279: the optional action does not exist yet, so it is passed through a spread

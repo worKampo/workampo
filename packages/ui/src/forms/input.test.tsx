@@ -47,4 +47,12 @@ describe('Input', () => {
     expect(className).toContain('hover:border-b-field-hover-border')
     expect(className).toContain('aria-invalid:border-b-neg')
   })
+
+  it('shows its focus in error too: the line goes red on the four sides', () => {
+    render(<Input aria-label="Email" />)
+
+    expect(screen.getByRole('textbox', { name: 'Email' }).className).toContain(
+      'focus:aria-invalid:border-neg',
+    )
+  })
 })
