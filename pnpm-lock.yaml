@@ -87,9 +87,6 @@ importers:
 
   apps/web:
     dependencies:
-      '@tanstack/react-query':
-        specifier: 5.108.0
-        version: 5.108.0(@types/react@19.3.0)(react@19.1.10)
       '@workampo/core':
         specifier: workspace:*
         version: link:../../modules/_core

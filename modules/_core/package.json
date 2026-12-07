@@ -12,6 +12,7 @@
   "exports": {
     "./app/use-cases/_shared/api-client": "./src/app/use-cases/_shared/api-client.ts",
     "./app/use-cases/_shared/error-key": "./src/app/use-cases/_shared/error-key.ts",
+    "./app/use-cases/_shared/query-client": "./src/app/use-cases/_shared/query-client.ts",
     "./app/use-cases/_shared/session-expiry": "./src/app/use-cases/_shared/session-expiry.ts",
     "./app/web/_shared/i18n/i18n": "./src/app/web/_shared/i18n/i18n.ts",
     "./app/web/_shared/new-version/new-version-prompts": "./src/app/web/_shared/new-version/new-version-prompts.tsx",

@@ -1,7 +1,6 @@
 import '@workampo/ui/styles.css'
-import { QueryClient } from '@tanstack/react-query'
 import { createApiClient } from '@workampo/core/app/use-cases/_shared/api-client'
-import { shouldRetry } from '@workampo/core/app/use-cases/_shared/error-key'
+import { createQueryClient } from '@workampo/core/app/use-cases/_shared/query-client'
 import { watchSessionExpiry } from '@workampo/core/app/use-cases/_shared/session-expiry'
 import { initI18n } from '@workampo/core/app/web/_shared/i18n/i18n'
 import { preloadNewVersionNotices } from '@workampo/core/app/web/_shared/new-version/new-version-prompts'
@@ -19,7 +18,7 @@ void import('zod/v4/core').then(({ config }) => config({ jitless: true }))
 
 await initI18n(navigator.languages)
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: shouldRetry } } })
+const queryClient = createQueryClient()
 const versionWatch = createVersionWatch({
   ownVersion: import.meta.env.VITE_APP_VERSION ?? 'dev',
   ownBuildDate: import.meta.env.VITE_APP_BUILD_DATE,
