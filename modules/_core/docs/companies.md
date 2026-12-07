@@ -415,7 +415,7 @@ Rule: Una tarjeta que no cabe en la ventana empieza arriba y la página hace scr
     Then la barra y el principio de la tarjeta se ven enteros
     And la página hace scroll hasta el pie
 
-@wip(#315)
+@issue(#315)
 Rule: Cada pantalla fuera de una empresa nombra la pestaña con el título de la pantalla
 
   @id:companies-315-1
