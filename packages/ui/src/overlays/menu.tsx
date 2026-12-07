@@ -232,7 +232,7 @@ export function MenuText({ className, ...props }: ComponentProps<'p'>) {
 export function MenuTag({ className, ...props }: ComponentProps<'span'>) {
   return (
     <span
-      className={cx('ms-auto rounded-md bg-surface-hover px-1.5 text-xs text-text-2', className)}
+      className={cx('ms-auto rounded-lg bg-surface-hover px-1.5 text-xs text-text-2', className)}
       {...props}
     />
   )
@@ -391,7 +391,7 @@ const spinner = (
   <svg
     aria-hidden="true"
     viewBox="0 0 16 16"
-    className="absolute size-3 animate-spin motion-reduce:animate-none"
+    className="absolute size-3 animate-spin text-info motion-reduce:animate-none"
     fill="none"
     stroke="currentColor"
     strokeWidth="2"

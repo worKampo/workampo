@@ -198,7 +198,7 @@ export function Segmented({
               'pointer-coarse:h-9 pointer-coarse:min-w-10',
               'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui',
               'aria-checked:border aria-checked:border-border-hard aria-checked:bg-surface aria-checked:font-semibold aria-checked:text-text aria-checked:shadow-sm',
-              'aria-busy:cursor-progress aria-busy:text-text-3 aria-busy:before:absolute aria-busy:before:size-3 aria-busy:before:animate-spin aria-busy:before:rounded-full aria-busy:before:border-2 aria-busy:before:border-current aria-busy:before:border-e-transparent motion-reduce:aria-busy:before:animate-none',
+              'aria-busy:cursor-progress aria-busy:text-text-3 aria-busy:before:absolute aria-busy:before:size-3 aria-busy:before:animate-spin aria-busy:before:rounded-full aria-busy:before:border-2 aria-busy:before:border-info aria-busy:before:border-e-transparent motion-reduce:aria-busy:before:animate-none',
             )}
           >
             <span className="group-aria-busy:opacity-0">{option.label}</span>

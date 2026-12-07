@@ -348,3 +348,12 @@ it('unmounting during a press leaves no window listener', async () => {
     tracker.restore()
   }
 })
+
+it('the busy option draws its spinner in blue and does not change its label colour (ticket 313)', async () => {
+  await renderSegmented({ busy: 'ca' })
+
+  const { className } = screen.getByRole('radio', { name: 'Català' })
+
+  expect(className).toContain('aria-busy:before:border-info')
+  expect(className).not.toContain('aria-busy:before:border-current')
+})

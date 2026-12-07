@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { Toast } from './toast'
 
@@ -66,6 +66,32 @@ it('E4 goes inside the open modal dialog, so it is not inert', () => {
   expect(dialog.querySelector('[role="alert"]')).not.toBeNull()
 })
 
+it('an info toast inside an open modal is its own status, and goes back to the page when the modal closes (ticket 313)', async () => {
+  const dialog = document.createElement('dialog')
+  document.body.append(dialog)
+  // jsdom has no :modal; the dialog stands for the open modal one while it is in the page.
+  const query = vi
+    .spyOn(document, 'querySelector')
+    .mockImplementation(() => (dialog.isConnected ? dialog : null))
+  onTestFinished(() => {
+    query.mockRestore()
+    dialog.remove()
+  })
+  const { container } = render(
+    <Toast tone="info" action={{ label: 'Recargar', onAction: () => {} }}>
+      Hay una versión nueva
+    </Toast>,
+  )
+
+  expect(dialog.querySelector('[role="status"]')).not.toBeNull()
+  expect(container.firstElementChild).toBeNull()
+
+  dialog.remove()
+
+  await waitFor(() => expect(container.firstElementChild?.getAttribute('role')).toBe('none'))
+  expect(container.textContent).toContain('Hay una versión nueva')
+})
+
 // First wave of #279: the optional action does not exist yet, so it is passed through a spread
 // (no excess-property check); T3 writes it as a plain prop and the `it.fails` as `it`.
 // Contract: `action={{ label, onAction }}`, a button next to the text, before the close button.
@@ -89,4 +115,20 @@ it('@id:companies-279-2 an error toast with an action shows its button before th
   fireEvent.click(screen.getByRole('button', { name: 'Reintentar', hidden: true }))
   expect(onAction).toHaveBeenCalledOnce()
   expect(screen.getByRole('alert', HIDDEN).textContent).toContain('No se pudo cambiar el idioma')
+})
+
+it('an info toast is the ink toast of the new version: no role of its own, its action and no close button (ticket 313)', () => {
+  const onAction = vi.fn()
+  const { container } = render(
+    <Toast tone="info" action={{ label: 'Recargar', onAction }}>
+      Hay una versión nueva
+    </Toast>,
+  )
+
+  const toast = container.firstElementChild as HTMLElement
+  expect(toast.getAttribute('role')).toBe('none')
+  expect(toast.className).toContain('bg-text')
+  expect(screen.getAllByRole('button', HIDDEN)).toHaveLength(1)
+  fireEvent.click(screen.getByRole('button', { name: 'Recargar', hidden: true }))
+  expect(onAction).toHaveBeenCalledOnce()
 })

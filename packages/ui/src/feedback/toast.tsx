@@ -10,6 +10,13 @@ const TONES = {
     icon: 'text-neg-inverted',
     glyph: 'M12 7v6M12 16.5h.01',
   },
+  // Neither a result nor an alarm: something the page offers (the new version, ticket 313). It takes the ink
+  // of the text, the reload glyph, and no role of its own: its owner puts it inside a status that is always there.
+  info: {
+    role: 'none',
+    icon: 'text-bg',
+    glyph: 'M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5',
+  },
 } as const
 
 // The open modal dialog, if any (the side menu on a phone): what is outside it is inert, so a toast
@@ -22,9 +29,30 @@ function modalDialog() {
   }
 }
 
+// Follows the open modal: the toast goes into it while it is open and back to the page when it closes
+// (the side menu closes with the toast still showing).
+function useModalHost() {
+  const [host, setHost] = useState(modalDialog)
+
+  useEffect(() => {
+    const update = () => setHost(modalDialog())
+    const observer = new MutationObserver(update)
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['open'],
+    })
+    update()
+    return () => observer.disconnect()
+  }, [])
+
+  return host
+}
+
 // docs/design/components.md, "Inverted surfaces". A popover, so it sits in the top layer, above the modal side
 // menu too; where the browser has no popover API it is a fixed element. Role status or alert announces it
-// without moving the focus. The error has a close button; the owner closes the success itself.
+// without moving the focus. The error has a close button; the owner closes the success itself, and the info one stays until its action is taken.
 export function Toast({
   tone,
   closeLabel,
@@ -34,16 +62,19 @@ export function Toast({
   children,
   ...props
 }: Omit<ComponentProps<'div'>, 'role'> & {
-  tone: keyof typeof TONES
-  closeLabel: string
-  onClose: () => void
   action?: { label: string; onAction: () => void } | undefined
   children: ReactNode
-}) {
+} & (
+    | { tone: 'success' | 'info'; closeLabel?: string; onClose?: () => void }
+    | { tone: 'error'; closeLabel: string; onClose: () => void }
+  )) {
   const element = useRef<HTMLDivElement>(null)
-  const { role, icon, glyph } = TONES[tone]
-  const [host] = useState(modalDialog)
+  const { icon, glyph } = TONES[tone]
+  const host = useModalHost()
+  // Outside a modal the owner's status announces the info toast; inside one it is out of that status, so it is its own.
+  const role = tone === 'info' && host ? 'status' : TONES[tone].role
 
+  // Again when the host changes: a new place is a new element.
   useEffect(() => {
     const toast = element.current
     toast?.showPopover?.()
@@ -54,7 +85,7 @@ export function Toast({
         // Already gone with its element.
       }
     }
-  }, [])
+  }, [host])
 
   const toast = (
     <div

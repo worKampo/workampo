@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react'
 import { cx } from '../_shared/cx'
+import { groupBox } from './field-box'
 
 // docs/design/components.md, "Input group": one box, so focus and error styles go on the group.
 export function InputGroup({
@@ -10,10 +11,8 @@ export function InputGroup({
   return (
     <div
       className={cx(
-        'flex h-9 w-full items-center rounded-lg border border-field-border bg-field-bg text-body',
-        'pointer-coarse:h-11 pointer-coarse:text-base hover:border-field-hover-border',
-        'focus-within:bg-field-focus focus-within:shadow-(--shadow-focus)',
-        'has-aria-invalid:border-neg',
+        groupBox,
+        'flex h-9 w-full items-center text-body pointer-coarse:h-11 pointer-coarse:text-base',
         className,
       )}
     >

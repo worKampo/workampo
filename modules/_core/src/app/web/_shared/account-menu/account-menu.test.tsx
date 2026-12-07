@@ -1,4 +1,4 @@
-import { cleanup, configure, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, configure, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { initI18n } from '../i18n/i18n'
@@ -30,7 +30,7 @@ afterEach(cleanup)
 
 const signOut = { isPending: false, mutate: vi.fn() } as never
 
-// `bar` is the card screens' top bar (ticket 280, round 6): the trigger is the avatar alone and the menu opens downwards.
+// `bar` is the card screens' top bar (ticket 280, round 6): the trigger shows who signed in (ticket 313) and the menu opens downwards.
 // Spread so these compile before the prop exists.
 const inBar = { bar: true }
 
@@ -54,41 +54,37 @@ describe('the account menu', () => {
     expect(within(menu).queryByText(/Mi cuenta/)).toBeNull()
   })
 
-  it('@id:companies-280-1 in the top bar the trigger is the avatar alone: a round 36 px button (44 on touch) named with the email', async () => {
+  it('@id:companies-313-3 in the top bar the trigger shows who signed in: avatar, name and email, 44 px high', async () => {
     me.value = { ...me.value, name: 'Ana' }
     render(<AccountMenu signOut={signOut} {...inBar} />)
 
-    const avatar = await screen.findByRole('button', { name: /ana@example\.com/ })
+    const trigger = await screen.findByRole('button', { name: /Ana/ })
 
-    expect(avatar.getAttribute('aria-haspopup')).toBe('menu')
-    expect(avatar.className).toMatch(/(^|\s)h-9(\s|$)/)
-    expect(avatar.className).toMatch(/(^|\s)w-9(\s|$)/)
-    expect(avatar.className).toMatch(/(^|\s)pointer-coarse:h-11(\s|$)/)
-    expect(avatar.className).toMatch(/(^|\s)pointer-coarse:w-11(\s|$)/)
-    expect(avatar.className).toMatch(/(^|\s)rounded-full(\s|$)/)
-    // The email is in its name, not painted beside it.
-    expect(avatar.textContent).not.toContain('ana@example.com')
+    expect(trigger.getAttribute('aria-haspopup')).toBe('menu')
+    expect(trigger.className).toMatch(/(^|\s)h-11(\s|$)/)
+    expect(trigger.textContent).toContain('Ana')
+    expect(trigger.textContent).toContain('ana@example.com')
   })
 
-  it('@id:companies-280-1 while the account loads the bar keeps the avatar place, empty and hidden', () => {
+  it('@id:companies-313-3 in the top bar the trigger is round and only the avatar on a phone', async () => {
+    me.value = { ...me.value, name: 'Ana' }
+    render(<AccountMenu signOut={signOut} {...inBar} />)
+
+    const trigger = await screen.findByRole('button', { name: /Ana/ })
+
+    expect(trigger.className).toMatch(/(^|\s)max-sm:w-11(\s|$)/)
+    expect(trigger.className).toMatch(/(^|\s)max-sm:rounded-full(\s|$)/)
+  })
+
+  it('@id:companies-313-3 while the account loads the bar keeps the place of the button, empty and hidden', () => {
     me.loading = true
     const { container } = render(<AccountMenu signOut={signOut} {...inBar} />)
     me.loading = false
 
     const slot = container.querySelector('[aria-hidden="true"]')
-    expect(slot?.className).toMatch(/(^|\s)h-9(\s|$)/)
-    expect(slot?.className).toMatch(/(^|\s)w-9(\s|$)/)
-    expect(slot?.className).toMatch(/(^|\s)pointer-coarse:h-11(\s|$)/)
-    expect(slot?.className).toMatch(/(^|\s)pointer-coarse:w-11(\s|$)/)
+    expect(slot?.className).toMatch(/(^|\s)h-11(\s|$)/)
+    expect(slot?.className).toMatch(/(^|\s)w-11(\s|$)/)
     expect(slot?.textContent).toBe('')
-  })
-
-  it('@id:companies-280-1 the avatar shows the email whole in a tooltip', async () => {
-    render(<AccountMenu signOut={signOut} {...inBar} />)
-
-    fireEvent.focus(await screen.findByRole('button', { name: /ana@example\.com/ }))
-
-    expect((await screen.findByRole('tooltip')).textContent).toBe('ana@example.com')
   })
 
   it('@id:companies-280-1 without a name the menu shows the email once', async () => {

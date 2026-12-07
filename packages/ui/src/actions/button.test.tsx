@@ -63,3 +63,35 @@ it('a busy button keeps its ink and focus and draws a spinner that stops with re
   expect(classes).toContain('aria-busy:before:animate-spin')
   expect(classes).toContain('motion-reduce:aria-busy:before:animate-none')
 })
+
+it('a busy button draws its spinner in blue, except on ink and red where blue does not show (ticket 313)', () => {
+  render(
+    <>
+      <Button variant="secondary" aria-busy>
+        Secondary
+      </Button>
+      <Button aria-busy>Primary</Button>
+      <Button variant="danger" aria-busy>
+        Danger
+      </Button>
+    </>,
+  )
+
+  const classes = (name: string) => screen.getByRole('button', { name }).className.split(/\s+/)
+
+  expect(classes('Secondary')).toContain('aria-busy:before:border-info')
+  expect(classes('Primary')).toContain('aria-busy:before:border-current')
+  expect(classes('Primary')).not.toContain('aria-busy:before:border-info')
+  expect(classes('Danger')).toContain('aria-busy:before:border-current')
+})
+
+it('a secondary icon button has no border with a mouse, shows it on hover and while its menu is open, and keeps it on touch (ticket 313)', () => {
+  render(<Button variant="secondary" size="icon" aria-label="Filtros" />)
+
+  const classes = screen.getByRole('button', { name: 'Filtros' }).className.split(/\s+/)
+
+  expect(classes).toContain('border-transparent')
+  expect(classes).toContain('hover:border-border-hard')
+  expect(classes).toContain('aria-expanded:border-border-hard')
+  expect(classes).toContain('pointer-coarse:border-border-hard')
+})

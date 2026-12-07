@@ -262,7 +262,7 @@ Use one name end to end: living-spec rule (`@id:companies-15-1`) â†’ use case â†
 
 - All CSS lives in `packages/ui/src/styles/`; apps import `@workampo/ui/styles.css` (the person, 2026-11-22).
 - Typography through `Text` and `TextLink` of `packages/ui`; screens carry no typography classes (the person, 2026-11-22). Nor layout classes: a form is `Form` of `packages/ui` (fields 16 px apart, the browser's validation off) (the person, 2026-11-23).
-- Styles: only tokens ([`packages/ui/src/styles/tokens.css`](../../packages/ui/src/styles/tokens.css)) and Tailwind scale classes; no arbitrary values (`text-[20px]`), in `packages/ui` either: a size or shadow the scale lacks becomes a token (`text-body`, `--shadow-focus`) (the person, 2026-11-23). What `packages/ui` uses inside, such as `cx`, lives in its `src/_shared/`.
+- Styles: only tokens ([`packages/ui/src/styles/tokens.css`](../../packages/ui/src/styles/tokens.css)) and Tailwind scale classes; no arbitrary values (`text-[20px]`), in `packages/ui` either: a size or shadow the scale lacks becomes a token (`text-body`, `--shadow-field-focus`) (the person, 2026-11-23). What `packages/ui` uses inside, such as `cx`, lives in its `src/_shared/`.
 - Texts through i18n keys, never literals ([ADR-0047](../adr/0047-i18n-from-the-start.md)).
 - Search `packages/ui` and [`docs/design/components.md`](../design/components.md) before creating a component.
 - Load only what a screen needs (the person, 2026-11-22; [ADR-0073](../adr/0073-frontend-stack-and-rate-limiting.md) point 4):

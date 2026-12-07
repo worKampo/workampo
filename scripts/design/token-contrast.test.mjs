@@ -46,7 +46,24 @@ function contrast(tokens, [front, back]) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
 }
 
-const BACKGROUNDS = ['bg', 'chrome', 'surface', 'surface-hover', 'drawer', 'field-bg']
+// The field fill is translucent in light: it is checked over each surface a field can sit on (the light drawer
+// gives its fields --surface instead, which is already a background here). --text-3 is the disabled text, and a
+// disabled field has no fill, so it is not checked on the fill.
+const FIELD_ON = ['bg', 'chrome', 'surface']
+const BACKGROUNDS = [
+  'bg',
+  'chrome',
+  'surface',
+  'surface-hover',
+  'drawer',
+  ...FIELD_ON.map((base) => `field-on-${base}`),
+]
+const hex = (rgb) => `#${rgb.map((c) => Math.round(c).toString(16).padStart(2, '0')).join('')}`
+
+for (const tokens of Object.values(themes))
+  for (const base of FIELD_ON)
+    tokens[`field-on-${base}`] = hex(over(parse(tokens['field-bg']), parse(tokens[base])))
+
 const TEXT = ['text', 'text-1', 'text-1b', 'text-2', 'text-3']
 
 test('the contrast formula gives 21:1 for black on white', () => {
@@ -57,17 +74,33 @@ for (const [theme, tokens] of Object.entries(themes)) {
   describe(`${theme} theme`, () => {
     for (const back of BACKGROUNDS) {
       test(`text tokens on --${back} reach 4.5:1`, () => {
-        for (const text of TEXT) {
+        for (const text of TEXT.filter((t) => !(back.startsWith('field-on-') && t === 'text-3'))) {
           const ratio = contrast(tokens, [text, back])
           assert.ok(ratio >= 4.5, `--${text} on --${back}: ${ratio.toFixed(2)}`)
         }
       })
 
-      test(`--field-border on --${back} reaches 3:1`, () => {
+      // The line is told apart from what is around the field, not from its own fill.
+      test(`--field-border on --${back} reaches 3:1`, {
+        skip: back.startsWith('field-on-'),
+      }, () => {
         const ratio = contrast(tokens, ['field-border', back])
         assert.ok(ratio >= 3, `--field-border on --${back}: ${ratio.toFixed(2)}`)
       })
+
+      // The line is told apart from what is around the field, not from its own fill.
+      test(`--field-line on --${back} reaches 3:1`, { skip: back.startsWith('field-on-') }, () => {
+        const ratio = contrast(tokens, ['field-line', back])
+        assert.ok(ratio >= 3, `--field-line on --${back}: ${ratio.toFixed(2)}`)
+      })
     }
+
+    test('--info, the colour of every spinner, reaches 7:1 on the page and the surfaces', () => {
+      for (const back of ['bg', 'chrome', 'surface']) {
+        const ratio = contrast(tokens, ['info', back])
+        assert.ok(ratio >= 7, `--info on --${back}: ${ratio.toFixed(2)}`)
+      }
+    })
 
     test('--on-ui on --ui reaches 4.5:1', () => {
       assert.ok(contrast(tokens, ['on-ui', 'ui']) >= 4.5)

@@ -1,15 +1,17 @@
 import type { ComponentProps } from 'react'
 import { cx } from '../_shared/cx'
 
-// docs/design/components.md, "Buttons": 36 / 44 high, small 32 / 40, icon-only 32 / 44, 13 px weight 500, radius 8.
+// docs/design/components.md, "Buttons": 36 / 44 high, small 32 / 40, icon-only 32 / 44, 13 px weight 500, radius 6.
 const VARIANTS = {
-  primary: 'bg-ui text-on-ui hover:bg-ui-hover',
-  secondary: 'border border-border-hard text-text-1b hover:border-text hover:text-text',
-  ghost: 'text-text-1 underline underline-offset-4',
-  quiet: 'hover:bg-nav-hover',
+  // The spinner is --info (blue: it means "working"), except on ink and red, where blue does not show: there it follows the text.
+  primary: 'bg-ui text-on-ui hover:bg-ui-hover aria-busy:before:border-current',
+  secondary:
+    'border border-border-hard text-text-1b hover:border-text hover:text-text aria-busy:before:border-info',
+  ghost: 'text-text-1 underline underline-offset-4 aria-busy:before:border-info',
+  quiet: 'hover:bg-nav-hover aria-busy:before:border-info',
   subtle:
-    'border border-transparent text-text-1 hover:border-border-hard hover:text-text pointer-coarse:border-border',
-  danger: 'bg-neg text-on-neg',
+    'border border-transparent text-text-1 hover:border-border-hard hover:text-text aria-expanded:border-border-hard pointer-coarse:border-border aria-busy:before:border-info',
+  danger: 'bg-neg text-on-neg aria-busy:before:border-current',
 }
 
 const SIZES = {
@@ -17,6 +19,11 @@ const SIZES = {
   small: 'h-8 px-3 pointer-coarse:h-10',
   icon: 'size-8 pointer-coarse:size-11',
 }
+
+// A secondary icon button carries no border on a screen with a mouse: it shows on hover and while its menu is open.
+// Touch has no hover, so it keeps the border (ticket 313).
+const SECONDARY_ICON =
+  'border border-transparent text-text-1b hover:border-border-hard hover:text-text aria-expanded:border-border-hard pointer-coarse:border-border-hard aria-busy:before:border-info'
 
 type ButtonStyle = {
   variant?: keyof typeof VARIANTS | undefined
@@ -29,8 +36,8 @@ export function buttonClassName({ variant = 'primary', size = 'default' }: Butto
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui',
     'disabled:cursor-not-allowed disabled:bg-muted disabled:text-text-3',
     // Busy keeps its colours and focus (fading reads as disabled) and draws a spinner in CSS (ticket 208).
-    'aria-busy:cursor-progress aria-busy:before:size-4 aria-busy:before:shrink-0 aria-busy:before:animate-spin aria-busy:before:rounded-full aria-busy:before:border-2 aria-busy:before:border-current aria-busy:before:border-e-transparent motion-reduce:aria-busy:before:animate-none',
-    VARIANTS[variant],
+    'aria-busy:cursor-progress aria-busy:before:size-4 aria-busy:before:shrink-0 aria-busy:before:animate-spin aria-busy:before:rounded-full aria-busy:before:border-2 aria-busy:before:border-e-transparent motion-reduce:aria-busy:before:animate-none',
+    variant === 'secondary' && size === 'icon' ? SECONDARY_ICON : VARIANTS[variant],
     SIZES[size],
   )
 }

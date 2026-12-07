@@ -51,6 +51,6 @@ describe('Select', () => {
 
     expect(select.getAttribute('aria-invalid')).toBe('true')
     expect(select.getAttribute('aria-describedby')).toBe(screen.getByText('Pick a language').id)
-    expect(select.className).toContain('aria-invalid:border-neg')
+    expect(select.className).toContain('aria-invalid:border-b-neg')
   })
 })

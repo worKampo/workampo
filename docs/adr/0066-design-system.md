@@ -89,3 +89,4 @@ The values live in `packages/ui/styles/tokens.css`; components, patterns and cop
 ## Updates
 
 - 2026-11-23 (the person, ticket 131): the code of `packages/domain`, `packages/app-core` and `packages/ui` moved into their `src/`; paths above such as `packages/ui/styles/tokens.css` now read `packages/ui/src/styles/tokens.css`.
+- 2026-12-07 (the person, ticket 313): [ADR-0085](0085-smaller-radii-and-softer-fields.md) replaces some points. The radius scale (8 px controls, 12 px for modals and other overlays), the text fields' 1 px border that changes colour on hover and focus with the focus fill and ring, and the grey-on-white alternation of fields and containers are replaced; so is the colour of spinners (ink to blue, `--info`), and the new-version notice moves from a blue banner to an ink toast. The rest of this ADR stays.

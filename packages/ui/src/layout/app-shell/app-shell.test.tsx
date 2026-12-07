@@ -1,9 +1,9 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { type ReactNode, useState } from 'react'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../overlays/menu'
 import {
-  AccountAvatarButton,
+  AccountBarButton,
   AppShell,
   CompanyLink,
   NavItem,
@@ -405,7 +405,7 @@ for (const [pointerType, folds] of [
   })
 }
 
-it('@id:companies-196-2 the side menu holds the search and ends with the user, with no notifications', async () => {
+it('@id:companies-313-1 the side menu holds the search and the notifications in one row and ends with the user', async () => {
   await renderShell({
     search: <button type="button">Buscar</button>,
     notifications: <button type="button">Notificaciones</button>,
@@ -414,11 +414,66 @@ it('@id:companies-196-2 the side menu holds the search and ends with the user, w
   fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
 
   const dialog = await screen.findByRole('dialog', { name: 'Menú' })
-  expect(within(dialog).getByRole('button', { name: 'Buscar' })).toBeTruthy()
-  expect(within(dialog).queryByRole('button', { name: 'Notificaciones' })).toBeNull()
+  const search = within(dialog).getByRole('button', { name: 'Buscar' })
+  const bell = within(dialog).getByRole('button', { name: 'Notificaciones' })
+  expect(bell.parentElement?.className).toContain('items-center')
+  expect(bell.parentElement?.className).not.toContain('flex-col')
+  expect(search.parentElement?.parentElement).toBe(bell.parentElement)
   const stops = [...dialog.querySelectorAll<HTMLElement>('a[href], button')]
   expect(stops.at(-1)?.textContent).toBe('Ana')
-  expect(precedes(within(dialog).getByRole('navigation'), stops.at(-1) as HTMLElement)).toBe(true)
+  expect(precedes(bell, within(dialog).getByRole('navigation'))).toBe(true)
+})
+
+it('@id:companies-313-1 the sidebar puts the search, which grows, and the bell at its right in one row', async () => {
+  await renderShell({
+    search: <button type="button">Buscar</button>,
+    notifications: <button type="button">Notificaciones</button>,
+  })
+  const sidebar = within(rail())
+
+  const search = sidebar.getByRole('button', { name: 'Buscar' })
+  const bell = sidebar.getByRole('button', { name: 'Notificaciones' })
+
+  expect(bell.parentElement?.className).not.toContain('flex-col')
+  expect(search.parentElement?.parentElement).toBe(bell.parentElement)
+  expect(search.parentElement?.className).toContain('grow')
+})
+
+it('@id:companies-313-2 the rail stacks the two icons', async () => {
+  await renderShell({
+    collapsed: true,
+    search: <button type="button">Buscar</button>,
+    notifications: <button type="button">Notificaciones</button>,
+  })
+  const sidebar = within(rail())
+
+  const bell = sidebar.getByRole('button', { name: 'Notificaciones' })
+
+  expect(bell.parentElement?.className).toContain('flex-col')
+  expect(bell.parentElement).toBe(
+    sidebar.getByRole('button', { name: 'Buscar' }).parentElement?.parentElement,
+  )
+})
+
+it('@id:companies-313-2 the search stays the same element, focused, when the rail unfolds', async () => {
+  await renderShell({
+    collapsed: true,
+    search: <button type="button">Buscar</button>,
+    notifications: <button type="button">Notificaciones</button>,
+  })
+  const search = within(rail()).getByRole('button', { name: 'Buscar' })
+
+  tabTo(search)
+
+  expect(floating()).toBe(true)
+  expect(within(rail()).getByRole('button', { name: 'Buscar' })).toBe(search)
+  expect(document.activeElement).toBe(search)
+})
+
+it('draws no row while neither slot is filled (ticket 313)', async () => {
+  await renderShell()
+
+  expect(rail().querySelector('nav')?.previousElementSibling).toBeNull()
 })
 
 it('@id:companies-196-2 the topbar holds the company and then the notifications, with no account button', async () => {
@@ -591,10 +646,56 @@ it('the current item has an edge mark and no background; others show a softer ma
   for (const classes of [current, other]) expect(classes.join(' ')).not.toMatch(/(^| )(hover:)?bg-/)
 })
 
-it('the account avatar is sized 28 px inside its round button', () => {
-  render(
-    <AccountAvatarButton avatar={<span data-testid="av" className="size-8" />} email="a@b.test" />,
-  )
+describe('the account button of a card screen (ticket 313)', () => {
+  const avatar = <span data-testid="av" aria-hidden="true" />
 
-  expect(screen.getByTestId('av').parentElement?.className).toContain('[&>*]:size-7')
+  it('@id:companies-313-3 shows the avatar, the name, the email and a chevron, 44 px high', () => {
+    render(<AccountBarButton avatar={avatar} name="Ana Reposo" email="ana@example.test" />)
+
+    const button = screen.getByRole('button', { name: /Ana Reposo/ })
+
+    expect(button.textContent).toContain('Ana Reposo')
+    expect(button.textContent).toContain('ana@example.test')
+    expect(button.querySelector('svg')?.className.baseVal).toContain('size-4')
+    expect(button.className.split(/\s+/)).toContain('h-11')
+    expect(button.className.split(/\s+/)).toContain('rounded-xl')
+  })
+
+  it('@id:companies-313-3 with no name the email takes its place, once', () => {
+    render(<AccountBarButton avatar={avatar} name={undefined} email="ana@example.test" />)
+
+    const button = screen.getByRole('button', { name: 'ana@example.test' })
+
+    expect(button.textContent).toBe('ana@example.test')
+  })
+
+  it('@id:companies-313-3 a cut email shows the name and the email whole in a tooltip, and a button that fits shows none', async () => {
+    const view = render(<AccountBarButton avatar={avatar} name="Ana" email="ana@example.test" />)
+    layOutText({ cut: false })
+    fireEvent.focus(screen.getByRole('button', { name: /Ana/ }))
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    view.unmount()
+
+    layOutText({ cut: true })
+    render(<AccountBarButton avatar={avatar} name="Ana" email="ana@example.test" />)
+    fireEvent.focus(screen.getByRole('button', { name: /Ana/ }))
+
+    const tooltip = await screen.findByRole('tooltip')
+    expect([...tooltip.children].map((line) => line.textContent)).toEqual([
+      'Ana',
+      'ana@example.test',
+    ])
+  })
+
+  it('@id:companies-313-3 on a phone only the avatar shows: the text is for assistive technology and the button is round and 44 px', () => {
+    render(<AccountBarButton avatar={avatar} name="Ana Reposo" email="ana@example.test" />)
+
+    const button = screen.getByRole('button', { name: /Ana Reposo/ })
+    const classes = button.className.split(/\s+/)
+
+    expect(screen.getByText('Ana Reposo').parentElement?.className).toContain('max-sm:sr-only')
+    expect(button.querySelector('svg')?.className.baseVal).toContain('max-sm:hidden')
+    expect(classes).toContain('max-sm:w-11')
+    expect(classes).toContain('max-sm:rounded-full')
+  })
 })

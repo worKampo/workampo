@@ -25,7 +25,7 @@ describe('Input', () => {
     expect(input.getAttribute('aria-describedby')).toBe(
       screen.getByText('The code is not valid').id,
     )
-    expect(input.className).toContain('aria-invalid:border-neg')
+    expect(input.className).toContain('aria-invalid:border-b-neg')
   })
 
   it('can be disabled', () => {
@@ -34,6 +34,25 @@ describe('Input', () => {
     const input = screen.getByRole('textbox', { name: 'Email' }) as HTMLInputElement
 
     expect(input.disabled).toBe(true)
-    expect(input.className).toContain('disabled:bg-muted')
+    expect(input.className).toContain('disabled:border-dashed')
+  })
+
+  it('picks out only the bottom line, in the line colour on the four sides', () => {
+    render(<Input aria-label="Email" />)
+
+    const { className } = screen.getByRole('textbox', { name: 'Email' })
+
+    expect(className).toContain('border-field-line')
+    expect(className).toContain('focus:not-aria-invalid:border-b-ui')
+    expect(className).toContain('hover:border-b-field-hover-border')
+    expect(className).toContain('aria-invalid:border-b-neg')
+  })
+
+  it('shows its focus in error too: the line goes red on the four sides', () => {
+    render(<Input aria-label="Email" />)
+
+    expect(screen.getByRole('textbox', { name: 'Email' }).className).toContain(
+      'focus:aria-invalid:border-neg',
+    )
   })
 })
