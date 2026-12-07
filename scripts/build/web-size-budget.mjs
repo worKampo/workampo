@@ -10,13 +10,13 @@ import { gzipSync } from 'node:zlib'
 // 120,692) plus about 10 %. Raise one only on purpose, in its own commit that says why.
 // Ticket 280 raised them for the sign-in card of the mockup (subtitle, «o» separator, Google icon) and the card screens' logo and slot.
 // Ticket 280 round 6 raised them for the card screens' top bar and legal footer.
-// Ticket 304 raised /login for the sign-in language as the segmented control, whose tooltips bring the tooltip chunk.
+// Ticket 304 raised /login for the sign-in language as the segmented control: its tooltip loads on first use, what stays in the initial JS is the control and the loading of it (174,358).
 export const BUDGETS = [
   {
     name: '/login',
     screen: '../../modules/_core/src/app/web/access/sign-in/login/login.page.tsx',
     namespaces: ['common', 'access'],
-    maxBytes: 213_000,
+    maxBytes: 191_800,
   },
   {
     name: 'signed-in shell',
