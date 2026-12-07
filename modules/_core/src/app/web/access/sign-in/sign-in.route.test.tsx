@@ -1,6 +1,6 @@
 // @vitest-environment-options {"jsdom":{"url":"https://app.test/"}}
 // jsdom keeps a __Host- cookie only on an https page; on http it drops it without a word.
-import { cleanup, configure, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, configure, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
@@ -384,6 +384,11 @@ describe('choosing the language before signing in', () => {
     const email = await screen.findByRole('textbox')
     await userEvent.type(email, 'ana@example.com')
     await languageGroup()
+    // The tooltip's arrival replaces the buttons: wait for it, as a hand does before it reaches the option.
+    await userEvent.hover(optionOf('Español'))
+    await waitFor(() => expect(optionOf('Español').hasAttribute('data-state')).toBe(true), {
+      timeout: 5000,
+    })
 
     await userEvent.click(optionOf('Español'))
 
@@ -542,7 +547,8 @@ describe('choosing the language before signing in', () => {
     await languageGroup()
 
     for (const name of ['English', 'Español', 'Català'] as const) {
-      fireEvent.focus(optionOf(name))
+      // A real focus: the tooltip's arrival gives the focused option back its focus, which opens it.
+      act(() => optionOf(name).focus())
 
       expect((await screen.findByRole('tooltip')).textContent).toBe(name)
       fireEvent.blur(optionOf(name))

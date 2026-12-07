@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 
 // First wave of #279: the file does not exist yet, so it is imported by a variable path and a missing
@@ -103,7 +103,7 @@ it('@id:companies-279-1 a busy option shows a spinner state, is aria-busy and ar
 it('a focused option shows a tooltip equal to its accessible name', async () => {
   await renderSegmented()
 
-  fireEvent.focus(screen.getByRole('radio', { name: 'Català' }))
+  act(() => screen.getByRole('radio', { name: 'Català' }).focus())
 
   const tooltip = await screen.findByRole('tooltip')
   expect(tooltip.textContent).toBe('Català')
@@ -134,7 +134,7 @@ it('the group follows the value it is given', async () => {
 it('a focused option opens its tooltip above it', async () => {
   await renderSegmented()
 
-  fireEvent.focus(screen.getByRole('radio', { name: 'Català' }))
+  act(() => screen.getByRole('radio', { name: 'Català' }).focus())
 
   expect((await screen.findAllByText('Català')).some((el) => el.closest('[data-side="top"]'))).toBe(
     true,
@@ -145,4 +145,24 @@ it('a busy option keeps its label in the DOM and its accessible name', async () 
   await renderSegmented({ busy: 'ca' })
 
   expect(screen.getByRole('radio', { name: 'Català' }).textContent).toBe('CA')
+})
+
+it('focus stays on the option when the tooltip arrives', async () => {
+  await renderSegmented()
+  act(() => screen.getByRole('radio', { name: 'Català' }).focus())
+
+  await screen.findByRole('tooltip')
+
+  expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Català' }))
+  expect(
+    screen.getAllByRole('radio').filter((radio) => radio.getAttribute('tabindex') === '0'),
+  ).toEqual([screen.getByRole('radio', { name: 'Español' })])
+})
+
+it('the tooltip does not open before any pointer or focus', async () => {
+  await renderSegmented()
+
+  await new Promise((resolve) => setTimeout(resolve, 50))
+
+  expect(screen.queryByRole('tooltip')).toBeNull()
 })
