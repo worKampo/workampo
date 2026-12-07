@@ -28,7 +28,7 @@ Findings in the [return format](orchestrator.md#return), each with type (failure
   - No test cites a missing example; the diff contradicts no example. A case the examples do not cover, with two reasonable outcomes, is stop 1: report it as an open question.
   - If the behaviour of a domain changed, its living spec changed.
 - **security**: a matrix for the "Work log": each threat of the Security section and each item of the [security checklist](../process/review.md#security-checklist) → ok, finding or not applicable. In L also the "No entra" list ([ADR-0043](../adr/0043-public-repo.md)). Exploitable details of an unpatched vulnerability are marked private, never written for an issue or PR.
-- **ui**: a matrix: each screen and state × light/dark × desktop/mobile → ok or finding, plus accessibility and SEO checks, against the approved mockup and [docs/design](../design/README.md). What it could not check, listed. A change that contradicts the approved mockup is stop 1.
+- **ui**: a matrix: each screen and state × light/dark × desktop/mobile → ok or finding, plus accessibility and SEO checks, against the approved mockup and [docs/design](../design/README.md); the screenshots of the orchestrator's [comparison with the prototype](../procedures/verify-package.md#comparison-with-the-prototype) are a source of that matrix, which does not repeat the comparison. What it could not check, listed. A change that contradicts the approved mockup is stop 1.
 
 Every pass: nothing from the "No entra" list.
 

@@ -6,6 +6,11 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["prototype"],
       "port": 8770
+    },
+    {
+      "name": "app",
+      "url": "http://localhost:8787",
+      "port": 8787
     }
   ]
 }
