@@ -238,7 +238,7 @@ Rule: Las pantallas de entrada tienen una barra arriba con el logo a la izquierd
     When he entrado y abro el selector de empresas
     Then el pie dice "© 2026 worKampo · Términos · Privacidad"
 
-@wip(#304)
+@issue(#304)
 Rule: En la entrada el idioma se elige arriba a la derecha con un control segmentado, y si fallan los textos el aviso sale en el toast
 
   @id:access-304-1
