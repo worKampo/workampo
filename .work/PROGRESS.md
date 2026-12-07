@@ -1,10 +1,10 @@
 # Progress
 
 Ticket #316 sin-red-las-acciones-que-guardan-se · Branch: bugfix/316-sin-red-las-acciones-que-guardan-se
-Step: Build › Implement
-Done in this step: —
+Step: Build › Verify done (S)
+Done in this step: fix committed (96caf5d); pnpm check green; E1-E3 walked offline in the browser; spec pass of the reviewer clean
 In progress: —
-Next: if the Refinement says it touches the UI, design UI and wait for the person's approval (stop 6), then implement the issue's checklist (docs/process/cycle.md)
-Waiting for human: —
+Next: pnpm work pr with a summary (--body-file), the person opens the PR and comments @coderabbitai review, then pnpm work review <pr> --wait
+Waiting for human: opening the PR
 Open questions: —
-Updated: 2026-12-07 15:57
+Updated: 2026-12-07 17:20
