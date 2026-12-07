@@ -2,6 +2,7 @@ import {
   Fragment,
   type KeyboardEvent,
   type ReactNode,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -67,9 +68,23 @@ export function Segmented({
   }, [Tooltip])
 
   // A press in progress (pointer down, Space or Enter held) must not lose its element to the swap: its click
-  // would go to a button that is no longer there. The swap waits for the release.
-  const pressing = useRef(false)
+  // would go to a button that is no longer there. The swap waits until neither press is in progress.
+  // The pointer press ends only with pointerup or pointercancel (a focus move does not end it); the keyboard
+  // press ends with keyup or blur.
+  const pointerPressing = useRef(false)
+  const keyPressing = useRef(false)
   const pending = useRef<TooltipComponent | undefined>(undefined)
+  const endPointerPress = useRef<(() => void) | undefined>(undefined)
+  const swapTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+
+  useEffect(
+    () => () => {
+      endPointerPress.current?.()
+      pending.current = undefined
+      clearTimeout(swapTimer.current)
+    },
+    [],
+  )
 
   const apply = (loaded: TooltipComponent) => {
     const group = groupRef.current
@@ -79,18 +94,37 @@ export function Segmented({
     setTooltip(() => loaded)
   }
 
-  const release = () => {
-    pressing.current = false
+  const swapIfIdle = () => {
     const loaded = pending.current
+    if (!loaded || pointerPressing.current || keyPressing.current) return
     pending.current = undefined
     // After the click that ends the press.
-    if (loaded) setTimeout(() => apply(loaded), 0)
+    swapTimer.current = setTimeout(() => apply(loaded), 0)
   }
 
   const press = () => {
-    pressing.current = true
-    window.addEventListener('pointerup', release, { once: true })
-    window.addEventListener('pointercancel', release, { once: true })
+    endPointerPress.current?.()
+    pointerPressing.current = true
+    const end = () => {
+      window.removeEventListener('pointerup', end)
+      window.removeEventListener('pointercancel', end)
+      endPointerPress.current = undefined
+      pointerPressing.current = false
+      swapIfIdle()
+    }
+    endPointerPress.current = () => {
+      window.removeEventListener('pointerup', end)
+      window.removeEventListener('pointercancel', end)
+      endPointerPress.current = undefined
+      pointerPressing.current = false
+    }
+    window.addEventListener('pointerup', end)
+    window.addEventListener('pointercancel', end)
+  }
+
+  const endKeyPress = () => {
+    keyPressing.current = false
+    swapIfIdle()
   }
 
   const warm = () => {
@@ -98,8 +132,8 @@ export function Segmented({
     // A failed load is silent: the control works without tooltips.
     loadTooltip().then(
       (loaded) => {
-        if (pressing.current) pending.current = loaded
-        else apply(loaded)
+        pending.current = loaded
+        swapIfIdle()
       },
       () => {},
     )
@@ -134,10 +168,10 @@ export function Segmented({
       onFocus={warm}
       onPointerDown={press}
       onKeyDown={(event) => {
-        if (event.key === ' ' || event.key === 'Enter') pressing.current = true
+        if (event.key === ' ' || event.key === 'Enter') keyPressing.current = true
       }}
-      onKeyUp={release}
-      onBlur={release}
+      onKeyUp={endKeyPress}
+      onBlur={endKeyPress}
       className={cx(
         'inline-flex gap-0.5 rounded-lg border border-border bg-muted p-0.5',
         className,

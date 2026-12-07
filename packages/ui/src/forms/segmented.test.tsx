@@ -243,3 +243,108 @@ it('a failed tooltip load raises no unhandled rejection and the control keeps wo
     vi.resetModules()
   }
 })
+
+// The tooltip import resolves when the test says so. Fresh module per test (the cache is module-level).
+async function renderWithGatedTooltipImport(onValueChange: (value: string) => void) {
+  vi.resetModules()
+  let open: () => void = () => {}
+  const gate = new Promise<void>((resolve) => {
+    open = resolve
+  })
+  vi.doMock('../overlays/tooltip', async () => {
+    await gate
+    return await vi.importActual('../overlays/tooltip')
+  })
+  await renderSegmented({ onValueChange })
+  return open
+}
+
+it('a pointer press survives the blur of the focused option: the click is not lost to the swap', async () => {
+  const onValueChange = vi.fn()
+  const open = await renderWithGatedTooltipImport(onValueChange)
+  try {
+    const spanish = screen.getByRole('radio', { name: 'Español' })
+    const catalan = screen.getByRole('radio', { name: 'Català' })
+    act(() => spanish.focus())
+
+    fireEvent.pointerDown(catalan)
+    act(() => catalan.focus())
+    fireEvent.blur(spanish)
+    open()
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    expect(screen.getByRole('radio', { name: 'Català' })).toBe(catalan)
+
+    fireEvent.pointerUp(catalan)
+    fireEvent.click(catalan)
+
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('ca')
+    expect(await screen.findByRole('tooltip')).not.toBeNull()
+  } finally {
+    vi.doUnmock('../overlays/tooltip')
+    vi.resetModules()
+  }
+})
+
+function trackPressListeners() {
+  const live = new Set<unknown>()
+  const isPress = (type: string) => type === 'pointerup' || type === 'pointercancel'
+  const add = window.addEventListener.bind(window)
+  const remove = window.removeEventListener.bind(window)
+  const addSpy = vi.spyOn(window, 'addEventListener').mockImplementation((...args: unknown[]) => {
+    const [type, listener] = args as [string, EventListener]
+    if (isPress(type)) live.add(`${type}`.concat(String(listenerId(listener))))
+    add(...(args as Parameters<typeof add>))
+  })
+  const removeSpy = vi
+    .spyOn(window, 'removeEventListener')
+    .mockImplementation((...args: unknown[]) => {
+      const [type, listener] = args as [string, EventListener]
+      if (isPress(type)) live.delete(`${type}`.concat(String(listenerId(listener))))
+      remove(...(args as Parameters<typeof remove>))
+    })
+  return {
+    live,
+    restore: () => {
+      addSpy.mockRestore()
+      removeSpy.mockRestore()
+    },
+  }
+}
+const ids = new WeakMap<object, number>()
+let lastId = 0
+function listenerId(listener: unknown): number {
+  const key = listener as object
+  if (!ids.has(key)) ids.set(key, ++lastId)
+  return ids.get(key) as number
+}
+
+it('ending a press removes both window listeners, whichever event ended it', async () => {
+  await renderSegmented()
+  const tracker = trackPressListeners()
+  try {
+    const group = screen.getByRole('radiogroup', { name: 'Idioma' })
+    for (const end of ['pointerUp', 'pointerCancel'] as const) {
+      fireEvent.pointerDown(group)
+      fireEvent[end](window)
+      expect([...tracker.live]).toEqual([])
+    }
+  } finally {
+    tracker.restore()
+  }
+})
+
+it('unmounting during a press leaves no window listener', async () => {
+  const { Segmented } = await load()
+  const { unmount } = render(
+    <Segmented label="Idioma" value="es" onValueChange={() => {}} options={LANGUAGES} />,
+  )
+  const tracker = trackPressListeners()
+  try {
+    fireEvent.pointerDown(screen.getByRole('radiogroup', { name: 'Idioma' }))
+    unmount()
+    expect([...tracker.live]).toEqual([])
+  } finally {
+    tracker.restore()
+  }
+})
