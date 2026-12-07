@@ -11,6 +11,7 @@ import { gzipSync } from 'node:zlib'
 // Ticket 280 raised them for the sign-in card of the mockup (subtitle, «o» separator, Google icon) and the card screens' logo and slot.
 // Ticket 280 round 6 raised them for the card screens' top bar and legal footer.
 // Ticket 304 raised /login for the sign-in language as the segmented control: its tooltip loads on first use, what stays in the initial JS is the control and the loading of it (174,358).
+// Ticket 313 raised the signed-in shell for the card screens' account button (avatar, name, email, chevron) and the shell's search row (139,662).
 export const BUDGETS = [
   {
     name: '/login',
@@ -24,7 +25,7 @@ export const BUDGETS = [
     screen:
       '../../modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     namespaces: ['common', 'access', 'companies'],
-    maxBytes: 139_600,
+    maxBytes: 140_000,
   },
 ]
 
