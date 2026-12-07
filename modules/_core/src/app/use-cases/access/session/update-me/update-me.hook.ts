@@ -12,6 +12,8 @@ export function useUpdateMe() {
   const queryClient = useQueryClient()
 
   return useMutation({
+    // Offline the request runs and fails at once, so the menu can say so; the default would wait for the network.
+    networkMode: 'always',
     mutationFn: (input: { language: Language }) => updateMe(client, input),
     onSuccess: (me) => keepIfSameAccount(queryClient, me),
   })
