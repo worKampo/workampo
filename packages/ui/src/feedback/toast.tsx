@@ -75,7 +75,6 @@ export function Toast({
   const role = tone === 'info' && host ? 'status' : TONES[tone].role
 
   // Again when the host changes: a new place is a new element.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: host is the trigger, not a value read.
   useEffect(() => {
     const toast = element.current
     toast?.showPopover?.()

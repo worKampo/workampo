@@ -535,7 +535,8 @@ export function UserButton({
 
 // The account button at the end of a card screen's top bar (outside any shell): avatar, name, email and a chevron
 // down, 44 px high with an 8 px radius (the person, 2026-12-07: "8 px, como el prototype"); with no name the email takes its place. On a phone only the avatar stays,
-// round and 44 px, and the text is then only its accessible name. Its menu opens downwards.
+// round and 44 px, and the text is then only its accessible name. Its menu opens downwards. When the name or the email is
+// cut, the tooltip shows both whole.
 export function AccountBarButton({
   avatar,
   name,
@@ -547,7 +548,8 @@ export function AccountBarButton({
   name: string | undefined
   email: string
 }) {
-  const [cut, nameRef] = useIsCut()
+  const [nameCut, nameRef] = useIsCut()
+  const [emailCut, emailRef] = useIsCut()
 
   const button = (
     <button
@@ -571,7 +573,7 @@ export function AccountBarButton({
           {name ?? email}
         </span>
         {name && (
-          <span dir="auto" className="truncate text-xs leading-4 text-text-2">
+          <span ref={emailRef} dir="auto" className="truncate text-xs leading-4 text-text-2">
             {email}
           </span>
         )}
@@ -583,7 +585,20 @@ export function AccountBarButton({
   )
 
   return (
-    <Tooltip content={name ?? email} side="bottom" disabled={!cut}>
+    <Tooltip
+      content={
+        name ? (
+          <>
+            <span className="block">{name}</span>
+            <span className="block">{email}</span>
+          </>
+        ) : (
+          email
+        )
+      }
+      side="bottom"
+      disabled={!(nameCut || emailCut)}
+    >
       {button}
     </Tooltip>
   )

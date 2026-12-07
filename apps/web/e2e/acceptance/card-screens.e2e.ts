@@ -101,28 +101,16 @@ test('a field alternates with its container: grey on the white card, with a bord
   expect(contrast(colours.border, colours.surface)).toBeGreaterThanOrEqual(3)
 })
 
-test('@id:companies-280-1 with a session my avatar is at the right of the top bar and opens the user menu downwards', async ({
+test('@id:companies-280-1 with a session the account button at the right of the top bar opens the user menu', async ({
   page,
 }) => {
   await signInWithCode(page, IN_THREE)
   await expect(page).toHaveURL(/\/companies$/)
   await expect(page.getByRole('link', { name: 'Crear una empresa nueva' })).toBeVisible()
 
-  const avatar = avatarOf(page, IN_THREE)
-  await expect(avatar).toBeVisible()
-  await expect(avatar).toHaveAttribute('aria-haspopup', 'menu')
-  await expect(page.getByText(/Has entrado como/)).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toHaveCount(0)
-  await expect(bar(page).getByRole('radiogroup')).toHaveCount(0)
-  const { width } = page.viewportSize() ?? { width: 1280 }
-  const banner = await box(bar(page))
-  const button = await box(avatar)
-  expect(button.x + button.width).toBeGreaterThan(width / 2)
-  expect(button.width).toBe(36)
-  expect(button.height).toBe(36)
-  expect(button.y + button.height).toBeLessThanOrEqual(banner.y + banner.height)
-
-  await avatar.click()
+  const button = avatarOf(page, IN_THREE)
+  await expect(button).toHaveAttribute('aria-haspopup', 'menu')
+  await button.click()
 
   const menu = page.getByRole('menu')
   await expect(menu).toBeVisible()
@@ -131,25 +119,89 @@ test('@id:companies-280-1 with a session my avatar is at the right of the top ba
   await expect(menu.getByRole('group', { name: 'Tema' })).toBeVisible()
   await expect(menu.getByRole('menuitem', { name: 'Cerrar sesión' })).toBeVisible()
   await expect(menu.getByRole('menuitem', { name: /Mi cuenta/ })).toHaveCount(0)
-  const opened = await box(menu)
-  expect(opened.y).toBeGreaterThanOrEqual(button.y + button.height - 1)
 })
 
-test('@id:companies-280-1 a very long email is whole in the avatar tooltip and name, and cut in the menu header', async ({
+test('@id:companies-313-3 the account button is 44 px high, says who signed in at the right of the bar and opens the menu downwards', async ({
+  page,
+}) => {
+  await signInWithCode(page, IN_THREE)
+  await expect(page).toHaveURL(/\/companies$/)
+  await expect(page.getByRole('link', { name: 'Crear una empresa nueva' })).toBeVisible()
+
+  const button = avatarOf(page, IN_THREE)
+  await expect(button).toBeVisible()
+  await expect(button).toHaveAttribute('aria-haspopup', 'menu')
+  // The fake sign-in has no name: the email is the one visible line, beside the avatar.
+  await expect(button.getByText(IN_THREE, { exact: true })).toBeVisible()
+  await expect(page.getByText(/Has entrado como/)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toHaveCount(0)
+  await expect(bar(page).getByRole('radiogroup')).toHaveCount(0)
+  const { width } = page.viewportSize() ?? { width: 1280 }
+  const banner = await box(bar(page))
+  const placed = await box(button)
+  expect(placed.x + placed.width).toBeGreaterThan(width / 2)
+  expect(placed.x + placed.width).toBeLessThanOrEqual(width)
+  expect(placed.height).toBe(44)
+  expect(placed.width).toBeGreaterThan(44)
+  expect(placed.y).toBeGreaterThanOrEqual(banner.y)
+  expect(placed.y + placed.height).toBeLessThanOrEqual(banner.y + banner.height)
+
+  await button.click()
+
+  const menu = page.getByRole('menu')
+  await expect(menu).toBeVisible()
+  await expect(menu.getByText(IN_THREE)).toBeVisible()
+  const opened = await box(menu)
+  expect(opened.y).toBeGreaterThanOrEqual(placed.y + placed.height - 1)
+})
+
+test.describe('on a phone', () => {
+  test('@id:companies-313-3 the account button shows only the 44 px round avatar and keeps the email as its name', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await signInWithCode(page, IN_THREE)
+    await expect(page).toHaveURL(/\/companies$/)
+    await expect(page.getByRole('link', { name: 'Crear una empresa nueva' })).toBeVisible()
+
+    const button = avatarOf(page, IN_THREE)
+    await expect(button).toBeVisible()
+    await expect(button).toHaveAccessibleName(new RegExp(IN_THREE))
+    const placed = await box(button)
+    expect(placed.width).toBe(44)
+    expect(placed.height).toBe(44)
+    expect(placed.x + placed.width).toBeLessThanOrEqual(375)
+    // The text is for assistive technology only: it takes no room.
+    const text = await box(button.getByText(IN_THREE, { exact: true }))
+    expect(text.width).toBeLessThanOrEqual(1)
+    expect(text.height).toBeLessThanOrEqual(1)
+  })
+})
+
+test('@id:companies-313-3 a very long email is cut in the button, whole in its tooltip, and cut in the menu header', async ({
   page,
 }) => {
   const email = `ana@${'a'.repeat(50)}.${'b'.repeat(50)}.example.com`
   await signInWithCode(page, email)
   await expect(page).toHaveURL(/\/companies/)
-  const avatar = avatarOf(page, email)
-  await expect(avatar).toBeVisible()
+  const button = avatarOf(page, email)
+  await expect(button).toBeVisible()
 
-  // The bar does not grow with the email: the avatar stays a 36 px circle.
-  expect((await box(avatar)).width).toBe(36)
-  await avatar.hover()
+  // The bar does not grow with the email: the button does not push it wider than the window.
+  const { width } = page.viewportSize() ?? { width: 1280 }
+  const placed = await box(button)
+  expect(placed.x + placed.width).toBeLessThanOrEqual(width)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  // The email is cut in the button: its text overflows its own box.
+  const cut = await button
+    .getByText(email, { exact: true })
+    .evaluate((node) => node.scrollWidth > node.clientWidth)
+  expect(cut).toBe(true)
+
+  await button.hover()
   await expect(page.getByRole('tooltip')).toHaveText(email)
 
-  await avatar.click()
+  await button.click()
   const header = page.getByRole('menu').getByText(email)
   await expect(header).toBeVisible()
   expect((await box(header)).width).toBeLessThanOrEqual(272)

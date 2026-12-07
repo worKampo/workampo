@@ -669,6 +669,24 @@ describe('the account button of a card screen (ticket 313)', () => {
     expect(button.textContent).toBe('ana@example.test')
   })
 
+  it('@id:companies-313-3 a cut email shows the name and the email whole in a tooltip, and a button that fits shows none', async () => {
+    const view = render(<AccountBarButton avatar={avatar} name="Ana" email="ana@example.test" />)
+    layOutText({ cut: false })
+    fireEvent.focus(screen.getByRole('button', { name: /Ana/ }))
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    view.unmount()
+
+    layOutText({ cut: true })
+    render(<AccountBarButton avatar={avatar} name="Ana" email="ana@example.test" />)
+    fireEvent.focus(screen.getByRole('button', { name: /Ana/ }))
+
+    const tooltip = await screen.findByRole('tooltip')
+    expect([...tooltip.children].map((line) => line.textContent)).toEqual([
+      'Ana',
+      'ana@example.test',
+    ])
+  })
+
   it('@id:companies-313-3 on a phone only the avatar shows: the text is for assistive technology and the button is round and 44 px', () => {
     render(<AccountBarButton avatar={avatar} name="Ana Reposo" email="ana@example.test" />)
 
