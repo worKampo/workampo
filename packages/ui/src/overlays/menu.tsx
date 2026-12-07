@@ -232,7 +232,7 @@ export function MenuText({ className, ...props }: ComponentProps<'p'>) {
 export function MenuTag({ className, ...props }: ComponentProps<'span'>) {
   return (
     <span
-      className={cx('ms-auto rounded-md bg-surface-hover px-1.5 text-xs text-text-2', className)}
+      className={cx('ms-auto rounded-lg bg-surface-hover px-1.5 text-xs text-text-2', className)}
       {...props}
     />
   )

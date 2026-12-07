@@ -38,7 +38,7 @@ export function NewVersionPrompts() {
   return (
     <>
       {/* Always present, so screen readers announce the notice when it appears; no box of its own,
-          so the floating notice inside is what shows. */}
+          so the toast inside is what shows. */}
       <div role="status" className="contents">
         {noticeDue && !held && !outdated && (
           <Suspense>

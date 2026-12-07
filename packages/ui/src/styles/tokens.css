@@ -29,7 +29,6 @@
   --field-line: #8c8c91;
   --field-border: #8a8a90;
   --field-hover-border: #5e5e64;
-  --focus-halo: rgba(17, 17, 17, 0.1);
 
   /* lines */
   --muted: rgba(17, 17, 17, 0.055);
@@ -121,7 +120,6 @@
   --shadow-float: 0 12px 28px -12px rgba(0, 0, 0, 0.4);
   --shadow-sidebar: 2px 0 0 rgba(0, 0, 0, 0.03), 8px 0 24px -10px rgba(0, 0, 0, 0.22);
   --shadow-sidebar-rtl: -2px 0 0 rgba(0, 0, 0, 0.03), -8px 0 24px -10px rgba(0, 0, 0, 0.22);
-  --shadow-focus: 0 0 0 1px var(--ui), 0 0 0 4px var(--focus-halo);
   /* the field's bottom line thickens from 1 to 2 px on hover, focus and error: the border plus this inset line */
   --shadow-field-hover: inset 0 -1px 0 var(--field-hover-border);
   --shadow-field-focus: inset 0 -1px 0 var(--ui);
@@ -182,7 +180,6 @@
   --field-line: #78787e;
   --field-border: #78787e;
   --field-hover-border: #9a9aa0;
-  --focus-halo: rgba(255, 255, 255, 0.14);
 
   --muted: rgba(255, 255, 255, 0.07);
   --line: rgba(255, 255, 255, 0.18);
@@ -288,7 +285,6 @@
   --color-field-line: var(--field-line);
   --color-field-border: var(--field-border);
   --color-field-hover-border: var(--field-hover-border);
-  --color-focus-halo: var(--focus-halo);
   --color-line: var(--line);
   --color-card-border: var(--card-border);
   --color-border-hard: var(--border-hard);
@@ -381,7 +377,8 @@
   /* shadows are not mapped: --shadow-* here would shadow our own names. Use shadow-(--shadow-pop). */
 }
 
-/* The light drawer is grey, so its fields go white (--surface), as in dark the drawer is lighter and the fields darker. */
+/* The light drawer is grey, so its fields go white (--surface), as in dark the drawer is lighter and the fields darker.
+   The drawer and the table search do not exist yet (PRD #11): this waits for the drawer to set its data-slot. */
 :root:not(.dark) [data-slot="drawer"] {
   --field-bg: var(--surface);
 }
