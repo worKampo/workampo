@@ -1,7 +1,6 @@
 import { useNavigate } from '@tanstack/react-router'
 import { Button } from '@workampo/ui/actions'
 import { Text } from '@workampo/ui/content'
-import { Banner } from '@workampo/ui/feedback'
 import { Field, Form, Input } from '@workampo/ui/forms'
 import { CardScreen } from '@workampo/ui/layout'
 import { Trans, useTranslation } from 'react-i18next'
@@ -23,12 +22,7 @@ export function CodeForm({ email, returnTo }: { email: string; returnTo?: string
   useDocumentTitle(t('code.title'))
 
   return (
-    <CardScreen
-      title={t('code.title')}
-      actions={<LanguageSelect {...language.select} />}
-      legal={legal}
-    >
-      {language.failed && <Banner variant="negative">{t('common:errors.unexpected')}</Banner>}
+    <CardScreen title={t('code.title')} actions={<LanguageSelect {...language} />} legal={legal}>
       <Text>
         <Trans
           t={t}

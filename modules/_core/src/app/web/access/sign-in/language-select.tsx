@@ -1,16 +1,17 @@
 import { LANGUAGE_NAMES, LANGUAGES, type Language } from '@workampo/i18n'
 import { isLanguage } from '@workampo/i18n/resolve-language'
-import { Select } from '@workampo/ui/forms'
+import { Segmented } from '@workampo/ui/forms'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { loadLanguage } from '../../_shared/i18n/i18n'
 import { writeLanguageCookie } from '../../_shared/i18n/language-cookie'
+import { useToast } from '../../_shared/toast/toast'
 
 // Without a session the choice lives in the cookie; the account takes it after sign-in.
 export function useLanguageSelect() {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation('companies')
+  const toast = useToast()
   const [pending, setPending] = useState<Language>()
-  const [failed, setFailed] = useState(false)
   const latest = useRef(0)
 
   // Of several quick changes only the last switches: an earlier load that ends later is dropped.
@@ -22,38 +23,37 @@ export function useLanguageSelect() {
       if (change !== latest.current) return
       await i18n.changeLanguage(language)
       writeLanguageCookie(language)
-      setFailed(false)
     } catch {
       if (change !== latest.current) return
-      setFailed(true)
+      toast({
+        tone: 'error',
+        text: t('shell.account.language_failed'),
+        action: { label: t('shell.account.retry'), onAction: () => void choose(language) },
+      })
     }
     setPending(undefined)
   }
 
-  return { failed, select: { value: pending ?? i18n.language, busy: !!pending, choose } }
+  return { value: i18n.resolvedLanguage ?? i18n.language, busy: pending, choose }
 }
 
-export function LanguageSelect({
-  value,
-  busy,
-  choose,
-}: ReturnType<typeof useLanguageSelect>['select']) {
+export function LanguageSelect({ value, busy, choose }: ReturnType<typeof useLanguageSelect>) {
   const { t } = useTranslation('common')
 
   return (
-    <Select
-      aria-label={t('language.label')}
-      aria-busy={busy || undefined}
+    <Segmented
+      label={t('language.label')}
       value={value}
-      onChange={(event) => {
-        if (isLanguage(event.target.value)) choose(event.target.value)
+      {...(busy ? { busy } : {})}
+      onValueChange={(next) => {
+        if (isLanguage(next)) choose(next)
       }}
-    >
-      {LANGUAGES.map((language) => (
-        <option key={language} value={language} lang={language}>
-          {LANGUAGE_NAMES[language]}
-        </option>
-      ))}
-    </Select>
+      options={LANGUAGES.map((language) => ({
+        value: language,
+        name: LANGUAGE_NAMES[language],
+        label: language.toUpperCase(),
+        lang: language,
+      }))}
+    />
   )
 }
