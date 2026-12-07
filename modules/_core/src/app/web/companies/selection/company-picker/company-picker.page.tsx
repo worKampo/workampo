@@ -5,6 +5,7 @@ import { CardScreen } from '@workampo/ui/layout'
 import { useTranslation } from 'react-i18next'
 import { useSignOut } from '#app/use-cases/access/session/sign-out/sign-out.hook'
 import { CardScreenAccount } from '../../../_shared/account-menu/card-screen-account'
+import { useDocumentTitle } from '../../../_shared/document-title/document-title'
 import { useLegalText } from '../../../_shared/legal-footer/legal-text'
 import { inAppPath } from '../../../_shared/router/in-app-path'
 import { RouterListRowLink } from '../../../_shared/router/router-list-row-link'
@@ -15,6 +16,7 @@ export function CompanyPickerPage() {
   const signOut = useSignOut()
   const legal = useLegalText()
   const { companies } = useCompanyPicker(i18n.language)
+  useDocumentTitle(t('company_picker.title'))
 
   // Names go through JSX only: React escapes them, so markup stays text.
   return (

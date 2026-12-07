@@ -64,6 +64,12 @@ const avatarOf = (name: RegExp) =>
 const YEAR = new Date().getFullYear()
 
 describe('the company picker, /companies', () => {
+  it('@id:companies-315-1 the tab is titled with the screen', async () => {
+    renderApp({ path: '/companies', answer: pickerApi() })
+
+    await waitFor(() => expect(document.title).toBe('Elige una empresa · worKampo'))
+  })
+
   it('@id:companies-91-2 lists my companies in alphabetical order, with name and address, and no role', async () => {
     renderApp({ path: '/companies', answer: pickerApi() })
 

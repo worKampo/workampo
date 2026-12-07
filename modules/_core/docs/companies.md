@@ -415,6 +415,17 @@ Rule: Una tarjeta que no cabe en la ventana empieza arriba y la página hace scr
     Then la barra y el principio de la tarjeta se ven enteros
     And la página hace scroll hasta el pie
 
+@issue(#315)
+Rule: Cada pantalla fuera de una empresa nombra la pestaña con el título de la pantalla
+
+  @id:companies-315-1
+  Example: Cada pantalla fuera de una empresa nombra la pestaña
+    Given he entrado y no estoy en ninguna empresa
+    When abro el selector de empresas
+    Then el título de la pestaña es "Elige una empresa · worKampo"
+    When abro crear empresa
+    Then el título de la pestaña es "Crear empresa · worKampo"
+
 ```
 
 ## Terms
