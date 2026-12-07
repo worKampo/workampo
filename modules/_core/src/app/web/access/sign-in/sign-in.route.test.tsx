@@ -1,6 +1,6 @@
 // @vitest-environment-options {"jsdom":{"url":"https://app.test/"}}
 // jsdom keeps a __Host- cookie only on an https page; on http it drops it without a word.
-import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, configure, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
@@ -313,16 +313,37 @@ function held() {
   return { promise, release }
 }
 
-// The option the select shows.
-const shownOption = (select: HTMLElement) =>
-  within(select).getByRole('option', { selected: true }).textContent
+// The sign-in language is the radio group of the top bar (#304); each option is named in its own language.
+// It is looked up once the first field is there, so a missing group fails at once, not after a wait.
+async function languageGroup(name: 'Language' | 'Idioma' = 'Language') {
+  await screen.findByRole('textbox')
+
+  return screen.getByRole('radiogroup', { name })
+}
+
+type LanguageName = 'English' | 'Español' | 'Català'
+const optionOf = (name: LanguageName) => screen.getByRole('radio', { name })
+const checkedOptions = () =>
+  screen
+    .getAllByRole('radio')
+    .filter((radio) => radio.getAttribute('aria-checked') === 'true')
+    .map((radio) => radio.getAttribute('aria-label'))
 
 // The logo's name is split in two weights («wor» + <b>Kampo</b>), so Testing Library's own-text match cannot find it.
 const logoIn = (container: HTMLElement) =>
   within(container).getAllByText((_, el) => el?.textContent === 'worKampo')[0] as HTMLElement
 
-const languageSelect = (name: 'Language' | 'Idioma' = 'Language') =>
-  screen.findByRole('combobox', { name })
+// The failure notice is the toast (#304): outside the card, with «Reintentar», and no banner in the card.
+async function expectLanguageToast() {
+  const toast = await screen.findByRole('alert', { hidden: true })
+  expect(toast.textContent).toContain('No se pudo cambiar el idioma')
+  const card = document.querySelector('[data-slot="card"]')
+  expect(card?.contains(toast)).toBe(false)
+  expect(card?.querySelector('[role="alert"]')).toBeNull()
+  expect(within(toast).getByRole('button', { name: 'Reintentar', hidden: true })).toBeTruthy()
+
+  return toast
+}
 
 // Catalan is the one language these tests have not loaded: es and en are each other's chain.
 describe('choosing the language before signing in', () => {
@@ -337,35 +358,45 @@ describe('choosing the language before signing in', () => {
     await initI18n(['es-ES'])
   })
 
-  it('@id:access-94-1 the select shows the active language and offers each one in its own language', async () => {
+  it('@id:access-280-1 the control is a radio group with each language in its own language, the active one checked', async () => {
     renderApp({ path: '/login', answer: signInApi })
 
-    const select = await languageSelect()
+    const group = await languageGroup()
 
-    expect(shownOption(select)).toBe('English')
+    const radios = within(group).getAllByRole('radio')
     expect(
-      within(select)
-        .getAllByRole('option')
-        .map((option) => ({ text: option.textContent, lang: option.getAttribute('lang') })),
+      radios.map((radio) => ({
+        name: radio.getAttribute('aria-label'),
+        lang: radio.getAttribute('lang'),
+        text: radio.textContent,
+      })),
     ).toEqual([
-      { text: 'English', lang: 'en' },
-      { text: 'Español', lang: 'es' },
-      { text: 'Català', lang: 'ca' },
+      { name: 'English', lang: 'en', text: 'EN' },
+      { name: 'Español', lang: 'es', text: 'ES' },
+      { name: 'Català', lang: 'ca', text: 'CA' },
     ])
+    expect(checkedOptions()).toEqual(['English'])
+    expect(screen.queryByRole('combobox')).toBeNull()
   })
 
   it('@id:access-94-1 choosing «Español» switches the page, keeps the email and the focus, and keeps the choice', async () => {
     renderApp({ path: '/login', answer: signInApi })
     const email = await screen.findByRole('textbox')
     await userEvent.type(email, 'ana@example.com')
-    const select = await languageSelect()
-    select.focus()
+    await languageGroup()
+    // The tooltip's arrival replaces the buttons: wait for it, as a hand does before it reaches the option.
+    await userEvent.hover(optionOf('Español'))
+    await waitFor(() => expect(optionOf('Español').hasAttribute('data-state')).toBe(true), {
+      timeout: 5000,
+    })
 
-    await userEvent.selectOptions(select, 'es')
+    await userEvent.click(optionOf('Español'))
 
     expect(await screen.findByRole('button', { name: 'Continuar' })).toBeTruthy()
     expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('ana@example.com')
-    expect(document.activeElement).toBe(await languageSelect('Idioma'))
+    expect(await languageGroup('Idioma')).toBeTruthy()
+    expect(checkedOptions()).toEqual(['Español'])
+    expect(document.activeElement).toBe(optionOf('Español'))
     expect(document.cookie).toContain(`${LANGUAGE_COOKIE}=es`)
     await waitFor(() => expect(document.title).toBe('Entrar · worKampo'))
   })
@@ -376,29 +407,49 @@ describe('choosing the language before signing in', () => {
     await waitFor(() => expect(document.title).toBe('Sign in · worKampo'))
   })
 
-  it('@id:access-94-1 while the texts load the select is busy and the page keeps its language', async () => {
+  it('@id:access-94-1 while the texts load the chosen option is busy, the previous one stays checked and the page keeps its language', async () => {
     const load = held()
     texts.gate = (language) => (language === 'ca' ? load.promise : undefined)
     renderApp({ path: '/login', answer: signInApi })
-    const select = await languageSelect()
+    await languageGroup()
 
-    await userEvent.selectOptions(select, 'ca')
+    await userEvent.click(optionOf('Català'))
 
-    await waitFor(() => expect(select.getAttribute('aria-busy')).toBe('true'))
+    await waitFor(() => expect(optionOf('Català').getAttribute('aria-busy')).toBe('true'))
+    expect(checkedOptions()).toEqual(['English'])
     expect(screen.getByRole('button', { name: 'Continue' })).toBeTruthy()
+    expect(document.cookie).not.toContain(LANGUAGE_COOKIE)
     load.release()
     expect(await screen.findByRole('button', { name: 'Continua' })).toBeTruthy()
-    expect((await languageSelect('Idioma')).getAttribute('aria-busy')).not.toBe('true')
+    await waitFor(() => expect(document.title).toBe('Entra · worKampo'))
+    expect(checkedOptions()).toEqual(['Català'])
+    expect(optionOf('Català').getAttribute('aria-busy')).not.toBe('true')
+    expect(document.activeElement).toBe(optionOf('Català'))
+    expect(document.documentElement.lang).toBe('ca')
   })
 
-  it('@id:access-94-1 of several quick changes the last one wins', async () => {
+  it('@id:access-94-1 the arrow keys move and choose', async () => {
+    renderApp({ path: '/login', answer: signInApi })
+    await languageGroup()
+    optionOf('English').focus()
+
+    await userEvent.keyboard('{ArrowRight}')
+
+    expect(await screen.findByRole('button', { name: 'Continuar' })).toBeTruthy()
+    expect(checkedOptions()).toEqual(['Español'])
+    expect(document.activeElement).toBe(optionOf('Español'))
+    expect(document.cookie).toContain(`${LANGUAGE_COOKIE}=es`)
+  })
+
+  it('@id:access-94-1 of several quick changes with the arrows the last one wins', async () => {
     const catalan = held()
     texts.gate = (language) => (language === 'ca' ? catalan.promise : undefined)
     renderApp({ path: '/login', answer: signInApi })
-    const select = await languageSelect()
+    await languageGroup()
+    optionOf('English').focus()
 
-    await userEvent.selectOptions(select, 'ca')
-    await userEvent.selectOptions(select, 'es')
+    // English → Català (held) → Español: the later choice does not wait for the earlier one.
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}')
     expect(await screen.findByRole('button', { name: 'Continuar' })).toBeTruthy()
     catalan.release()
     await catalan.promise
@@ -406,33 +457,71 @@ describe('choosing the language before signing in', () => {
     // Once Catalan has loaded, a change that did not lose to the later one would show here.
     await waitFor(() => expect(document.cookie).toContain(`${LANGUAGE_COOKIE}=es`))
     expect(screen.getByRole('button', { name: 'Continuar' })).toBeTruthy()
-    expect(shownOption(await languageSelect('Idioma'))).toBe('Español')
+    expect(checkedOptions()).toEqual(['Español'])
   })
 
-  it('@id:access-280-1 the language select is in the top bar, after the logo and before the card', async () => {
+  it('@id:access-94-1 of several quick changes with the pointer the last one wins', async () => {
+    const catalan = held()
+    texts.gate = (language) => (language === 'ca' ? catalan.promise : undefined)
+    renderApp({ path: '/login', answer: signInApi })
+    await languageGroup()
+
+    await userEvent.click(optionOf('Català'))
+    await userEvent.click(optionOf('Español'))
+    expect(await screen.findByRole('button', { name: 'Continuar' })).toBeTruthy()
+    catalan.release()
+    await catalan.promise
+
+    await waitFor(() => expect(document.cookie).toContain(`${LANGUAGE_COOKIE}=es`))
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeTruthy()
+    expect(checkedOptions()).toEqual(['Español'])
+  })
+
+  it('@id:access-94-1 going back to the checked option while another one loads cancels that load', async () => {
+    const catalan = held()
+    texts.gate = (language) => (language === 'ca' ? catalan.promise : undefined)
+    renderApp({ path: '/login', answer: signInApi })
+    await languageGroup()
+    await userEvent.click(optionOf('Español'))
+    expect(await screen.findByRole('button', { name: 'Continuar' })).toBeTruthy()
+    optionOf('Español').focus()
+
+    await userEvent.keyboard('{ArrowRight}')
+    await waitFor(() => expect(optionOf('Català').getAttribute('aria-busy')).toBe('true'))
+    await userEvent.click(optionOf('Español'))
+    catalan.release()
+    await catalan.promise
+
+    await waitFor(() => expect(optionOf('Català').getAttribute('aria-busy')).not.toBe('true'))
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeTruthy()
+    expect(checkedOptions()).toEqual(['Español'])
+    expect(document.cookie).not.toContain(`${LANGUAGE_COOKIE}=ca`)
+  })
+
+  it('@id:access-280-1 the language control is in the top bar, after the logo and before the card', async () => {
     renderApp({ path: '/login', answer: signInApi })
 
-    const select = await languageSelect()
+    const group = await languageGroup()
 
     const banner = screen.getByRole('banner')
     expect(logoIn(banner)).toBeTruthy()
-    expect(banner.contains(select)).toBe(true)
-    expect(screen.getByRole('main').contains(select)).toBe(false)
+    expect(banner.contains(group)).toBe(true)
+    expect(screen.getByRole('main').contains(group)).toBe(false)
     const logo = logoIn(banner)
     const heading = screen.getByRole('heading', { level: 1 })
     const follows = (a: Node, b: Node) =>
       a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
-    expect(follows(logo, select)).toBeTruthy()
-    expect(follows(select, heading)).toBeTruthy()
-    // The Card carries `data-slot="card"`: the select is outside it, before its task.
+    expect(follows(logo, group)).toBeTruthy()
+    expect(follows(group, heading)).toBeTruthy()
+    // The Card carries `data-slot="card"`: the control is outside it, before its task.
     const card = document.querySelector('[data-slot="card"]')
     expect(card?.contains(heading)).toBe(true)
-    expect(card?.contains(select)).toBe(false)
+    expect(card?.contains(group)).toBe(false)
     expect(screen.getByRole('main').getElementsByTagName('select')).toHaveLength(0)
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   })
 
-  it('@id:access-280-1 the initial focus stays on the first field, not on the language select', async () => {
+  it('@id:access-280-1 the initial focus stays on the first field, not on the language control', async () => {
     renderApp({ path: '/login', answer: signInApi })
 
     const field = await screen.findByRole('textbox')
@@ -440,33 +529,52 @@ describe('choosing the language before signing in', () => {
     await waitFor(() => expect(document.activeElement).toBe(field))
   })
 
-  it('@id:access-94-1 texts that fail to load leave the previous language, an alert, and no cookie', async () => {
-    texts.gate = (language) =>
-      language === 'ca' ? Promise.reject(new Error('offline')) : undefined
+  it('@id:access-280-1 the checked option, in the bar, is the tab stop right before the first field', async () => {
     renderApp({ path: '/login', answer: signInApi })
-    const select = await languageSelect()
+    const email = await screen.findByRole('textbox')
+    await languageGroup()
+    await waitFor(() => expect(document.activeElement).toBe(email))
 
-    await userEvent.selectOptions(select, 'ca')
+    await userEvent.tab({ shift: true })
 
-    expect((await screen.findByRole('alert')).textContent).toBe('Something went wrong. Try again.')
-    expect(shownOption(select)).toBe('English')
-    expect(screen.getByRole('button', { name: 'Continue' })).toBeTruthy()
-    expect(document.cookie).not.toContain(LANGUAGE_COOKIE)
+    expect(document.activeElement).toBe(optionOf('English'))
+    // Only the checked option is in the tab order; the arrows reach the others.
+    expect(
+      screen
+        .getAllByRole('radio')
+        .filter((radio) => radio.tabIndex === 0)
+        .map((radio) => radio.getAttribute('aria-label')),
+    ).toEqual(['English'])
+    expect(optionOf('Español').tabIndex).toBe(-1)
+    expect(optionOf('Català').tabIndex).toBe(-1)
   })
 
-  it('@id:access-280-1 the failure of the language shows the alert inside the card, above the form', async () => {
-    texts.gate = (language) =>
-      language === 'ca' ? Promise.reject(new Error('offline')) : undefined
+  it('@id:access-304-1 choosing «EN» on a Spanish /login keeps the email and switches to English', async () => {
+    await initI18n(['es-ES'])
     renderApp({ path: '/login', answer: signInApi })
+    await userEvent.type(await screen.findByRole('textbox'), 'ana@example.com')
+    await languageGroup('Idioma')
 
-    await userEvent.selectOptions(await languageSelect(), 'ca')
+    await userEvent.click(optionOf('English'))
 
-    const alert = await screen.findByRole('alert')
-    const card = document.querySelector('[data-slot="card"]')
-    expect(card?.contains(alert)).toBe(true)
-    expect(
-      alert.compareDocumentPosition(screen.getByRole('textbox')) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Continue' })).toBeTruthy()
+    expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('ana@example.com')
+    expect(await languageGroup('Language')).toBeTruthy()
+    expect(checkedOptions()).toEqual(['English'])
+  })
+
+  it('@id:access-304-1 each option shows a tooltip equal to its name in its own language', async () => {
+    renderApp({ path: '/login', answer: signInApi })
+    await languageGroup()
+
+    for (const name of ['English', 'Español', 'Català'] as const) {
+      // A real focus: the tooltip's arrival gives the focused option back its focus, which opens it.
+      act(() => optionOf(name).focus())
+
+      expect((await screen.findByRole('tooltip')).textContent).toBe(name)
+      fireEvent.blur(optionOf(name))
+      await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull())
+    }
   })
 
   it('@id:access-94-1 a browser that refuses the cookie still switches for this visit, without an alert', async () => {
@@ -474,22 +582,12 @@ describe('choosing the language before signing in', () => {
       throw new DOMException('The operation is insecure.', 'SecurityError')
     })
     renderApp({ path: '/login', answer: signInApi })
+    await languageGroup()
 
-    await userEvent.selectOptions(await languageSelect(), 'es')
+    await userEvent.click(optionOf('Español'))
 
     expect(await screen.findByRole('button', { name: 'Continuar' })).toBeTruthy()
-    expect(screen.queryByRole('alert')).toBeNull()
-  })
-
-  it('@id:access-280-1 the email field keeps the first focus, and the select, in the bar, comes before it in the tab order', async () => {
-    renderApp({ path: '/login', answer: signInApi })
-    const email = await screen.findByRole('textbox')
-    const select = await languageSelect()
-    await waitFor(() => expect(document.activeElement).toBe(email))
-
-    await userEvent.tab({ shift: true })
-
-    expect(document.activeElement).toBe(select)
+    expect(screen.queryByRole('alert', { hidden: true })).toBeNull()
   })
 
   it('@id:access-94-1 on the code screen choosing «Español» keeps the typed code', async () => {
@@ -498,22 +596,90 @@ describe('choosing the language before signing in', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
     await screen.findByRole('button', { name: 'Resend code' })
     await userEvent.type(screen.getByRole('textbox'), '4242')
+    await languageGroup()
 
-    await userEvent.selectOptions(await languageSelect(), 'es')
+    await userEvent.click(optionOf('Español'))
 
     expect(await screen.findByRole('button', { name: 'Reenviar código' })).toBeTruthy()
     expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('4242')
+    expect(checkedOptions()).toEqual(['Español'])
+    expect(document.activeElement).toBe(optionOf('Español'))
     await waitFor(() => expect(document.title).toBe('Revisa tu email · worKampo'))
   })
 
-  it('@id:access-94-5 with the browser in French the select shows «English»', async () => {
+  it('@id:access-94-5 with the browser in French «English» is the checked option', async () => {
     await initI18n(['fr-FR'])
     renderApp({ path: '/login', answer: signInApi })
 
-    const select = await languageSelect()
+    await languageGroup()
 
-    expect(shownOption(select)).toBe('English')
+    expect(checkedOptions()).toEqual(['English'])
     expect(document.documentElement.lang).toBe('en')
+  })
+
+  it('@id:access-94-5 with the browser in Catalan «Català» is the checked option', async () => {
+    await initI18n(['ca-ES'])
+    renderApp({ path: '/login', answer: signInApi })
+
+    await screen.findByRole('textbox')
+
+    expect(checkedOptions()).toEqual(['Català'])
+  })
+
+  describe('with the texts failing to load, on a page in Spanish', () => {
+    beforeEach(async () => {
+      await initI18n(['es-ES'])
+    })
+
+    it('@id:access-94-1 the previous language stays checked, no cookie is written and the error toast shows with «Reintentar»', async () => {
+      texts.gate = (language) =>
+        language === 'ca' ? Promise.reject(new Error('offline')) : undefined
+      renderApp({ path: '/login', answer: signInApi })
+      await languageGroup('Idioma')
+
+      await userEvent.click(optionOf('Català'))
+
+      await expectLanguageToast()
+      expect(checkedOptions()).toEqual(['Español'])
+      expect(optionOf('Català').getAttribute('aria-busy')).not.toBe('true')
+      expect(screen.getByRole('button', { name: 'Continuar' })).toBeTruthy()
+      expect(document.cookie).not.toContain(LANGUAGE_COOKIE)
+    })
+
+    it('@id:access-94-1 «Reintentar» asks for the same language again', async () => {
+      let calls = 0
+      texts.gate = (language) =>
+        language === 'ca' && calls++ === 0 ? Promise.reject(new Error('offline')) : undefined
+      renderApp({ path: '/login', answer: signInApi })
+      await languageGroup('Idioma')
+      await userEvent.click(optionOf('Català'))
+      const toast = await expectLanguageToast()
+
+      await userEvent.click(within(toast).getByRole('button', { name: 'Reintentar', hidden: true }))
+
+      expect(await screen.findByRole('button', { name: 'Continua' })).toBeTruthy()
+      expect(checkedOptions()).toEqual(['Català'])
+      expect(document.cookie).toContain(`${LANGUAGE_COOKIE}=ca`)
+    })
+
+    it('@id:access-94-1 on the code screen the same failure shows the toast and keeps the typed code', async () => {
+      texts.gate = (language) =>
+        language === 'ca' ? Promise.reject(new Error('offline')) : undefined
+      renderApp({ path: '/login', answer: signInApi })
+      await userEvent.type(await screen.findByRole('textbox'), 'ana@example.com')
+      await userEvent.click(screen.getByRole('button', { name: 'Continuar' }))
+      await screen.findByRole('button', { name: 'Reenviar código' })
+      await userEvent.type(screen.getByRole('textbox'), '4242')
+      await languageGroup('Idioma')
+
+      await userEvent.click(optionOf('Català'))
+
+      await expectLanguageToast()
+      expect(checkedOptions()).toEqual(['Español'])
+      expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('4242')
+      expect(screen.getByRole('button', { name: 'Reenviar código' })).toBeTruthy()
+      expect(document.cookie).not.toContain(LANGUAGE_COOKIE)
+    })
   })
 })
 
@@ -541,7 +707,7 @@ describe('the legal footer before signing in', () => {
     expectLegalFooter()
   })
 
-  it('@id:access-280-2 the code screen has the same footer and the language select in the bar', async () => {
+  it('@id:access-280-2 the code screen has the same footer and the language control in the bar', async () => {
     renderApp({ path: '/login', answer: signInApi })
     await userEvent.type(await screen.findByRole('textbox'), 'ana@example.com')
     await userEvent.click(screen.getByRole('button', { name: 'Continuar' }))
@@ -549,7 +715,7 @@ describe('the legal footer before signing in', () => {
 
     expectLegalFooter()
     expect(
-      within(screen.getByRole('banner')).getByRole('combobox', { name: 'Idioma' }),
+      within(screen.getByRole('banner')).getByRole('radiogroup', { name: 'Idioma' }),
     ).toBeTruthy()
   })
 })

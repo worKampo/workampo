@@ -56,7 +56,7 @@ test('@id:access-280-1 without a session the logo is at the left of the top bar,
   const { width } = page.viewportSize() ?? { width: 1280 }
   const banner = await box(bar(page))
   const logo = await box(logoOf(page))
-  const language = await box(bar(page).getByRole('combobox', { name: 'Idioma' }))
+  const language = await box(bar(page).getByRole('radiogroup', { name: 'Idioma' }))
   const card = await box(cardOf(page))
   const foot = await box(footer(page))
   expect(logo.x).toBeLessThan(width / 2)
@@ -64,7 +64,7 @@ test('@id:access-280-1 without a session the logo is at the left of the top bar,
   expect(logo.y + logo.height).toBeLessThanOrEqual(banner.y + banner.height)
   expect(language.y + language.height).toBeLessThanOrEqual(banner.y + banner.height)
   expect(banner.y + banner.height).toBeLessThanOrEqual(card.y)
-  await expect(page.getByRole('main').getByRole('combobox')).toHaveCount(0)
+  await expect(page.getByRole('main').getByRole('radiogroup')).toHaveCount(0)
   // The card fits, so it is centred between the bar and the footer, and on the page's axis.
   const above = card.y - (banner.y + banner.height)
   const below = foot.y - (card.y + card.height)
@@ -73,7 +73,7 @@ test('@id:access-280-1 without a session the logo is at the left of the top bar,
   // The first field keeps the initial focus; the tab order is the bar, the card, the footer.
   await expect(page.getByRole('textbox')).toBeFocused()
   await page.keyboard.press('Shift+Tab')
-  await expect(bar(page).getByRole('combobox', { name: 'Idioma' })).toBeFocused()
+  await expect(bar(page).getByRole('radio', { name: 'Español', exact: true })).toBeFocused()
 })
 
 // Not an example: the Context rule of fields that alternate with their container (ticket 280).
@@ -113,7 +113,7 @@ test('@id:companies-280-1 with a session my avatar is at the right of the top ba
   await expect(avatar).toHaveAttribute('aria-haspopup', 'menu')
   await expect(page.getByText(/Has entrado como/)).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toHaveCount(0)
-  await expect(bar(page).getByRole('combobox')).toHaveCount(0)
+  await expect(bar(page).getByRole('radiogroup')).toHaveCount(0)
   const { width } = page.viewportSize() ?? { width: 1280 }
   const banner = await box(bar(page))
   const button = await box(avatar)
@@ -191,7 +191,7 @@ test('@id:companies-280-3 a system page shows its icon beside the title and noth
     }
     expect(beside).toHaveLength(1)
     await expect(logoOf(page)).toBeVisible()
-    await expect(page.getByRole('combobox')).toHaveCount(0)
+    await expect(page.getByRole('radiogroup')).toHaveCount(0)
     await expect(bar(page).getByRole('button')).toHaveCount(0)
     await expect(page.getByRole('button', { name: new RegExp(IN_THREE) })).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'Ir al inicio' })).toBeVisible()

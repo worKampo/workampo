@@ -157,7 +157,7 @@ function ThemeRow() {
 // With a session the choice goes only to the account, never to the cookie. All or nothing: the
 // texts load and the account saves before the app switches; a failure goes back to the previous option.
 function useLanguageChoice() {
-  const { t, i18n } = useTranslation('companies')
+  const { t, i18n } = useTranslation('common')
   const { data: me } = useMe()
   const updateMe = useUpdateMe()
   const queryClient = useQueryClient()
@@ -181,8 +181,8 @@ function useLanguageChoice() {
     } catch {
       toast({
         tone: 'error',
-        text: t('shell.account.language_failed'),
-        action: { label: t('shell.account.retry'), onAction: () => void choose(language) },
+        text: t('language.failed'),
+        action: { label: t('language.retry'), onAction: () => void choose(language) },
       })
     }
     saving.current = false

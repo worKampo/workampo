@@ -238,6 +238,16 @@ Rule: Las pantallas de entrada tienen una barra arriba con el logo a la izquierd
     When he entrado y abro el selector de empresas
     Then el pie dice "© 2026 worKampo · Términos · Privacidad"
 
+@issue(#304)
+Rule: En la entrada el idioma se elige arriba a la derecha con un control segmentado, y si fallan los textos el aviso sale en el toast
+
+  @id:access-304-1
+  Example: Cambiar el idioma en la entrada sin perder el email escrito
+    Given estoy en la página de entrada en español
+    And he escrito mi email
+    When elijo "EN" arriba a la derecha
+    Then la página pasa a inglés sin recargar
+    And mi email sigue escrito
 ```
 
 ## Terms

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 
 // First wave of #279: the file does not exist yet, so it is imported by a variable path and a missing
@@ -100,10 +100,19 @@ it('@id:companies-279-1 a busy option shows a spinner state, is aria-busy and ar
   expect(screen.getByRole('radio', { name: 'Español' }).getAttribute('aria-busy')).not.toBe('true')
 })
 
+it('choosing the checked option while another one is busy reports it, so the pending change can be superseded', async () => {
+  const onValueChange = vi.fn()
+  await renderSegmented({ onValueChange, busy: 'ca' })
+
+  fireEvent.click(screen.getByRole('radio', { name: 'Español' }))
+
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith('es')
+})
+
 it('a focused option shows a tooltip equal to its accessible name', async () => {
   await renderSegmented()
 
-  fireEvent.focus(screen.getByRole('radio', { name: 'Català' }))
+  act(() => screen.getByRole('radio', { name: 'Català' }).focus())
 
   const tooltip = await screen.findByRole('tooltip')
   expect(tooltip.textContent).toBe('Català')
@@ -134,7 +143,7 @@ it('the group follows the value it is given', async () => {
 it('a focused option opens its tooltip above it', async () => {
   await renderSegmented()
 
-  fireEvent.focus(screen.getByRole('radio', { name: 'Català' }))
+  act(() => screen.getByRole('radio', { name: 'Català' }).focus())
 
   expect((await screen.findAllByText('Català')).some((el) => el.closest('[data-side="top"]'))).toBe(
     true,
@@ -145,4 +154,197 @@ it('a busy option keeps its label in the DOM and its accessible name', async () 
   await renderSegmented({ busy: 'ca' })
 
   expect(screen.getByRole('radio', { name: 'Català' }).textContent).toBe('CA')
+})
+
+it('focus stays on the option when the tooltip arrives', async () => {
+  await renderSegmented()
+  act(() => screen.getByRole('radio', { name: 'Català' }).focus())
+
+  await screen.findByRole('tooltip')
+
+  expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Català' }))
+  expect(
+    screen.getAllByRole('radio').filter((radio) => radio.getAttribute('tabindex') === '0'),
+  ).toEqual([screen.getByRole('radio', { name: 'Español' })])
+})
+
+it('the tooltip does not open before any pointer or focus', async () => {
+  await renderSegmented()
+
+  await new Promise((resolve) => setTimeout(resolve, 50))
+
+  expect(screen.queryByRole('tooltip')).toBeNull()
+})
+
+// The tooltip import fails once (offline), then works. The module-level cache needs a fresh module per test.
+async function renderWithFailingTooltipImport() {
+  vi.resetModules()
+  let calls = 0
+  vi.doMock('../overlays/tooltip', async () => {
+    calls += 1
+    if (calls === 1) throw new Error('Failed to fetch dynamically imported module')
+    return await vi.importActual('../overlays/tooltip')
+  })
+  await renderSegmented()
+  return () => calls
+}
+
+it('a failed tooltip load is tried again on the next focus, and the tooltip then shows', async () => {
+  const calls = await renderWithFailingTooltipImport()
+  try {
+    act(() => screen.getByRole('radio', { name: 'Català' }).focus())
+    await waitFor(() => expect(calls()).toBe(1))
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(screen.queryByRole('tooltip')).toBeNull()
+
+    act(() => screen.getByRole('radio', { name: 'English' }).focus())
+    fireEvent.pointerEnter(screen.getByRole('radiogroup', { name: 'Idioma' }))
+
+    expect((await screen.findByRole('tooltip')).textContent).toBe('English')
+    expect(calls()).toBe(2)
+  } finally {
+    vi.doUnmock('../overlays/tooltip')
+    vi.resetModules()
+  }
+})
+
+it('a failed tooltip load raises no unhandled rejection and the control keeps working', async () => {
+  // The UI package has no Node types; the test runs in Node.
+  const nodeProcess = (
+    globalThis as unknown as {
+      process: {
+        on(event: string, listener: (reason: unknown) => void): void
+        off(event: string, listener: (reason: unknown) => void): void
+      }
+    }
+  ).process
+  const unhandled: unknown[] = []
+  const onUnhandled = (reason: unknown) => unhandled.push(reason)
+  nodeProcess.on('unhandledRejection', onUnhandled)
+  const onValueChange = vi.fn()
+  vi.resetModules()
+  vi.doMock('../overlays/tooltip', () => {
+    throw new Error('Failed to fetch dynamically imported module')
+  })
+  try {
+    const { Segmented } = await load()
+    render(
+      <Segmented label="Idioma" value="es" onValueChange={onValueChange} options={LANGUAGES} />,
+    )
+    act(() => screen.getByRole('radio', { name: 'Català' }).focus())
+    await new Promise((resolve) => setTimeout(resolve, 50))
+
+    expect(unhandled).toEqual([])
+    fireEvent.click(screen.getByRole('radio', { name: 'Català' }))
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('ca')
+  } finally {
+    nodeProcess.off('unhandledRejection', onUnhandled)
+    vi.doUnmock('../overlays/tooltip')
+    vi.resetModules()
+  }
+})
+
+// The tooltip import resolves when the test says so. Fresh module per test (the cache is module-level).
+async function renderWithGatedTooltipImport(onValueChange: (value: string) => void) {
+  vi.resetModules()
+  let open: () => void = () => {}
+  const gate = new Promise<void>((resolve) => {
+    open = resolve
+  })
+  vi.doMock('../overlays/tooltip', async () => {
+    await gate
+    return await vi.importActual('../overlays/tooltip')
+  })
+  await renderSegmented({ onValueChange })
+  return open
+}
+
+it('a pointer press survives the blur of the focused option: the click is not lost to the swap', async () => {
+  const onValueChange = vi.fn()
+  const open = await renderWithGatedTooltipImport(onValueChange)
+  try {
+    const spanish = screen.getByRole('radio', { name: 'Español' })
+    const catalan = screen.getByRole('radio', { name: 'Català' })
+    act(() => spanish.focus())
+
+    fireEvent.pointerDown(catalan)
+    act(() => catalan.focus())
+    fireEvent.blur(spanish)
+    open()
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    expect(screen.getByRole('radio', { name: 'Català' })).toBe(catalan)
+
+    fireEvent.pointerUp(catalan)
+    fireEvent.click(catalan)
+
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('ca')
+    expect(await screen.findByRole('tooltip')).not.toBeNull()
+  } finally {
+    vi.doUnmock('../overlays/tooltip')
+    vi.resetModules()
+  }
+})
+
+function trackPressListeners() {
+  const live = new Set<unknown>()
+  const isPress = (type: string) => type === 'pointerup' || type === 'pointercancel'
+  const add = window.addEventListener.bind(window)
+  const remove = window.removeEventListener.bind(window)
+  const addSpy = vi.spyOn(window, 'addEventListener').mockImplementation((...args: unknown[]) => {
+    const [type, listener] = args as [string, EventListener]
+    if (isPress(type)) live.add(`${type}`.concat(String(listenerId(listener))))
+    add(...(args as Parameters<typeof add>))
+  })
+  const removeSpy = vi
+    .spyOn(window, 'removeEventListener')
+    .mockImplementation((...args: unknown[]) => {
+      const [type, listener] = args as [string, EventListener]
+      if (isPress(type)) live.delete(`${type}`.concat(String(listenerId(listener))))
+      remove(...(args as Parameters<typeof remove>))
+    })
+  return {
+    live,
+    restore: () => {
+      addSpy.mockRestore()
+      removeSpy.mockRestore()
+    },
+  }
+}
+const ids = new WeakMap<object, number>()
+let lastId = 0
+function listenerId(listener: unknown): number {
+  const key = listener as object
+  if (!ids.has(key)) ids.set(key, ++lastId)
+  return ids.get(key) as number
+}
+
+it('ending a press removes both window listeners, whichever event ended it', async () => {
+  await renderSegmented()
+  const tracker = trackPressListeners()
+  try {
+    const group = screen.getByRole('radiogroup', { name: 'Idioma' })
+    for (const end of ['pointerUp', 'pointerCancel'] as const) {
+      fireEvent.pointerDown(group)
+      fireEvent[end](window)
+      expect([...tracker.live]).toEqual([])
+    }
+  } finally {
+    tracker.restore()
+  }
+})
+
+it('unmounting during a press leaves no window listener', async () => {
+  const { Segmented } = await load()
+  const { unmount } = render(
+    <Segmented label="Idioma" value="es" onValueChange={() => {}} options={LANGUAGES} />,
+  )
+  const tracker = trackPressListeners()
+  try {
+    fireEvent.pointerDown(screen.getByRole('radiogroup', { name: 'Idioma' }))
+    unmount()
+    expect([...tracker.live]).toEqual([])
+  } finally {
+    tracker.restore()
+  }
 })

@@ -1,10 +1,12 @@
-import { QueryClient } from '@tanstack/react-query'
+import { onlineManager, QueryClient } from '@tanstack/react-query'
 import { act, renderHook } from '@testing-library/react'
-import { expect, it } from 'vitest'
+import { afterEach, expect, it } from 'vitest'
 import { fakeApi } from '../../../_shared/testing/fake-api'
 import { hookWrapper } from '../../../_shared/testing/hook-wrapper'
 import { ME_QUERY_KEY } from '../../_api/query-keys'
 import { saveMyLanguage, useUpdateMe } from './update-me.hook'
+
+afterEach(() => onlineManager.setOnline(true))
 
 const ANA = { id: 'u1', email: 'ana@example.com', name: 'Ana', language: null }
 // Another domain's key, written by hand: access does not import companies' internals.
@@ -70,4 +72,22 @@ it('@id:access-94-2 saveMyLanguage does not bring the previous account back afte
   await saveMyLanguage({ client, queryClient }, 'es')
 
   expect(queryClient.getQueryData(ME_QUERY_KEY)).toEqual(BEA)
+})
+
+it('useUpdateMe offline runs the request and fails at once instead of waiting for the network', async () => {
+  onlineManager.setOnline(false)
+  const { wrapper } = hookWrapper(() => {
+    throw new TypeError('Failed to fetch')
+  })
+  const { result } = renderHook(() => useUpdateMe(), { wrapper })
+
+  const outcome = await Promise.race([
+    result.current.mutateAsync({ language: 'en' }).then(
+      () => 'saved',
+      () => 'failed',
+    ),
+    new Promise((resolve) => setTimeout(() => resolve('hung'), 500)),
+  ])
+
+  expect(outcome).toBe('failed')
 })

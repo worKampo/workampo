@@ -1,7 +1,6 @@
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { Button, buttonClassName } from '@workampo/ui/actions'
 import { LabelledDivider, Text } from '@workampo/ui/content'
-import { Banner } from '@workampo/ui/feedback'
 import { Field, Form, Input } from '@workampo/ui/forms'
 import { CardScreen } from '@workampo/ui/layout'
 import { useTranslation } from 'react-i18next'
@@ -26,12 +25,7 @@ export function LoginPage() {
   useDocumentTitle(t('login.title'))
 
   return (
-    <CardScreen
-      title={t('login.title')}
-      actions={<LanguageSelect {...language.select} />}
-      legal={legal}
-    >
-      {language.failed && <Banner variant="negative">{t('common:errors.unexpected')}</Banner>}
+    <CardScreen title={t('login.title')} actions={<LanguageSelect {...language} />} legal={legal}>
       <Text tone="muted">{t('login.subtitle')}</Text>
       <Form onSubmit={page.submit}>
         <Field label={t('login.email_label')} error={page.messageKey && t(page.messageKey)}>

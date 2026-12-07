@@ -10,6 +10,8 @@
   },
   "language": {
     "label": "Accessible name of the language picker on the sign-in screens; the options are language names, always written in their own language.",
+    "failed": "Error toast when changing the interface language fails, on the sign-in screens and in the user menu.",
+    "retry": "Action of that toast: tries the language change again.",
     "_screen": "The interface language picker: on the sign-in screens and in the account menu."
   },
   "legal": {

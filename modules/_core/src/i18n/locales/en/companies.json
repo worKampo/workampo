@@ -62,8 +62,6 @@
     "nav_dialog": "Menu",
     "account": {
       "my_account": "My account",
-      "retry": "Retry",
-      "language_failed": "Could not change the language",
       "theme": {
         "label": "Theme",
         "light": "Light",
