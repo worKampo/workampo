@@ -641,6 +641,7 @@ describe('the account button of a card screen (ticket 313)', () => {
     expect(button.textContent).toContain('ana@example.test')
     expect(button.querySelector('svg')?.className.baseVal).toContain('size-4')
     expect(button.className.split(/\s+/)).toContain('h-11')
+    expect(button.className.split(/\s+/)).toContain('rounded-xl')
   })
 
   it('@id:companies-313-3 with no name the email takes its place, once', () => {

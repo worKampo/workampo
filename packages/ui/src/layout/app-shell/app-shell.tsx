@@ -538,7 +538,7 @@ export function UserButton({
 }
 
 // The account button at the end of a card screen's top bar (outside any shell): avatar, name, email and a chevron
-// down, 44 px high, like UserButton; with no name the email takes its place. On a phone only the avatar stays,
+// down, 44 px high with an 8 px radius (the person, 2026-12-07: "8 px, como el prototype"); with no name the email takes its place. On a phone only the avatar stays,
 // round and 44 px, and the text is then only its accessible name. Its menu opens downwards.
 export function AccountBarButton({
   avatar,
@@ -557,7 +557,7 @@ export function AccountBarButton({
     <button
       type="button"
       className={cx(
-        'flex h-11 shrink-0 items-center gap-2 rounded-lg ps-1.5 pe-2 text-start text-text-1 hover:bg-nav-hover',
+        'flex h-11 shrink-0 items-center gap-2 rounded-xl ps-1.5 pe-2 text-start text-text-1 hover:bg-nav-hover',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui',
         'aria-busy:cursor-progress aria-busy:opacity-60 aria-expanded:bg-nav-hover',
         'max-sm:w-11 max-sm:justify-center max-sm:rounded-full max-sm:p-0',
