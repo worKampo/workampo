@@ -106,7 +106,9 @@ export function Segmented({
   }
 
   const choose = (next: string) => {
-    if (next !== value && next !== busy) onValueChange(next)
+    // The checked option is reported only while another one is busy: that returns to it and cancels the load.
+    if (next === busy) return
+    if (next !== value || busy !== undefined) onValueChange(next)
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {

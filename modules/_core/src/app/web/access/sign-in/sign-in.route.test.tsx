@@ -477,6 +477,27 @@ describe('choosing the language before signing in', () => {
     expect(checkedOptions()).toEqual(['Español'])
   })
 
+  it('@id:access-94-1 going back to the checked option while another one loads cancels that load', async () => {
+    const catalan = held()
+    texts.gate = (language) => (language === 'ca' ? catalan.promise : undefined)
+    renderApp({ path: '/login', answer: signInApi })
+    await languageGroup()
+    await userEvent.click(optionOf('Español'))
+    expect(await screen.findByRole('button', { name: 'Continuar' })).toBeTruthy()
+    optionOf('Español').focus()
+
+    await userEvent.keyboard('{ArrowRight}')
+    await waitFor(() => expect(optionOf('Català').getAttribute('aria-busy')).toBe('true'))
+    await userEvent.click(optionOf('Español'))
+    catalan.release()
+    await catalan.promise
+
+    await waitFor(() => expect(optionOf('Català').getAttribute('aria-busy')).not.toBe('true'))
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeTruthy()
+    expect(checkedOptions()).toEqual(['Español'])
+    expect(document.cookie).not.toContain(`${LANGUAGE_COOKIE}=ca`)
+  })
+
   it('@id:access-280-1 the language control is in the top bar, after the logo and before the card', async () => {
     renderApp({ path: '/login', answer: signInApi })
 

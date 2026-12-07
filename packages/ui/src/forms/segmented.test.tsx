@@ -100,6 +100,15 @@ it('@id:companies-279-1 a busy option shows a spinner state, is aria-busy and ar
   expect(screen.getByRole('radio', { name: 'Español' }).getAttribute('aria-busy')).not.toBe('true')
 })
 
+it('choosing the checked option while another one is busy reports it, so the pending change can be superseded', async () => {
+  const onValueChange = vi.fn()
+  await renderSegmented({ onValueChange, busy: 'ca' })
+
+  fireEvent.click(screen.getByRole('radio', { name: 'Español' }))
+
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith('es')
+})
+
 it('a focused option shows a tooltip equal to its accessible name', async () => {
   await renderSegmented()
 
