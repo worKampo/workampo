@@ -16,7 +16,7 @@ One launch per pass, in parallel:
 
 ## Receives
 
-The pass name, the approved examples from the issue, the UI and Security sections, the living-spec diff, `.work/tasks.md`, and the diff (`git diff master...HEAD`); for `ui`, screenshots of the implementation. Never the implementer's or the orchestrator's reasoning or summary.
+The pass name, the approved examples from the issue, the UI and Security sections, the living-spec diff, `.work/tasks.md`, and the diff (`git diff master...HEAD`); for `ui`, screenshots of the implementation and, when the ticket has an approved mockup, the screenshots of the `prototype` side of the [comparison](../procedures/verify-package.md#comparison-with-the-prototype), which is finished before the `ui` pass is launched. Never the implementer's or the orchestrator's reasoning or summary.
 
 ## Delivers
 
