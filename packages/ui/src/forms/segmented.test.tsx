@@ -166,3 +166,71 @@ it('the tooltip does not open before any pointer or focus', async () => {
 
   expect(screen.queryByRole('tooltip')).toBeNull()
 })
+
+// The tooltip import fails once (offline), then works. The module-level cache needs a fresh module per test.
+async function renderWithFailingTooltipImport() {
+  vi.resetModules()
+  let calls = 0
+  vi.doMock('../overlays/tooltip', async () => {
+    calls += 1
+    if (calls === 1) throw new Error('Failed to fetch dynamically imported module')
+    return await vi.importActual('../overlays/tooltip')
+  })
+  await renderSegmented()
+  return () => calls
+}
+
+it('a failed tooltip load is tried again on the next focus, and the tooltip then shows', async () => {
+  const calls = await renderWithFailingTooltipImport()
+  try {
+    act(() => screen.getByRole('radio', { name: 'Català' }).focus())
+    await waitFor(() => expect(calls()).toBe(1))
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(screen.queryByRole('tooltip')).toBeNull()
+
+    act(() => screen.getByRole('radio', { name: 'English' }).focus())
+    fireEvent.pointerEnter(screen.getByRole('radiogroup', { name: 'Idioma' }))
+
+    expect((await screen.findByRole('tooltip')).textContent).toBe('English')
+    expect(calls()).toBe(2)
+  } finally {
+    vi.doUnmock('../overlays/tooltip')
+    vi.resetModules()
+  }
+})
+
+it('a failed tooltip load raises no unhandled rejection and the control keeps working', async () => {
+  // The UI package has no Node types; the test runs in Node.
+  const nodeProcess = (
+    globalThis as unknown as {
+      process: {
+        on(event: string, listener: (reason: unknown) => void): void
+        off(event: string, listener: (reason: unknown) => void): void
+      }
+    }
+  ).process
+  const unhandled: unknown[] = []
+  const onUnhandled = (reason: unknown) => unhandled.push(reason)
+  nodeProcess.on('unhandledRejection', onUnhandled)
+  const onValueChange = vi.fn()
+  vi.resetModules()
+  vi.doMock('../overlays/tooltip', () => {
+    throw new Error('Failed to fetch dynamically imported module')
+  })
+  try {
+    const { Segmented } = await load()
+    render(
+      <Segmented label="Idioma" value="es" onValueChange={onValueChange} options={LANGUAGES} />,
+    )
+    act(() => screen.getByRole('radio', { name: 'Català' }).focus())
+    await new Promise((resolve) => setTimeout(resolve, 50))
+
+    expect(unhandled).toEqual([])
+    fireEvent.click(screen.getByRole('radio', { name: 'Català' }))
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('ca')
+  } finally {
+    nodeProcess.off('unhandledRejection', onUnhandled)
+    vi.doUnmock('../overlays/tooltip')
+    vi.resetModules()
+  }
+})

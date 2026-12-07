@@ -14,10 +14,17 @@ type TooltipComponent = typeof import('../overlays/tooltip').Tooltip
 let loadedTooltip: TooltipComponent | undefined
 let loadingTooltip: Promise<TooltipComponent> | undefined
 function loadTooltip(): Promise<TooltipComponent> {
-  loadingTooltip ??= import('../overlays/tooltip').then((module) => {
-    loadedTooltip = module.Tooltip
-    return module.Tooltip
-  })
+  loadingTooltip ??= import('../overlays/tooltip').then(
+    (module) => {
+      loadedTooltip = module.Tooltip
+      return module.Tooltip
+    },
+    (error: unknown) => {
+      // A failed load (offline) is not kept: the next pointer or focus tries again.
+      loadingTooltip = undefined
+      throw error
+    },
+  )
   return loadingTooltip
 }
 
@@ -88,10 +95,14 @@ export function Segmented({
 
   const warm = () => {
     if (Tooltip) return
-    void loadTooltip().then((loaded) => {
-      if (pressing.current) pending.current = loaded
-      else apply(loaded)
-    })
+    // A failed load is silent: the control works without tooltips.
+    loadTooltip().then(
+      (loaded) => {
+        if (pressing.current) pending.current = loaded
+        else apply(loaded)
+      },
+      () => {},
+    )
   }
 
   const choose = (next: string) => {
