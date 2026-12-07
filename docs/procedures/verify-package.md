@@ -39,7 +39,7 @@ The person should not be the first to see that the app does not look like the ap
 
 In the package, in Spanish, with:
 
-- The screenshots of each pair (the `prototype` and the app), by screen, size and theme.
+- The screenshots of each pair (the `prototype` and the app), by screen, size and theme. They are kept in `workampo-prototype-<n>` inside the system's temporary folder (like the PR body that `pnpm work pr` writes, see [work](work.md)), a file per image named `<screen>-<size>-<theme>-prototype.png` and `…-app.png`: outside the repo and outside the issue, with no new logical folder. The package names the full path, so the person opens them at moment 2. They show only test data (the sample data of the `prototype` and what was created in the local database for the comparison), never production data or real customer data.
 - What was fixed, with its commit.
 - What remains different, each with its screenshot and its reason (decision to debate, or expected by design), for the person to decide at the end, in moment 2. The ones the person decides to change become a task or an issue as the [loops](../process/cycle.md#loops) say.
 
