@@ -1,8 +1,7 @@
-import { QueryClient } from '@tanstack/react-query'
 import { createMemoryHistory } from '@tanstack/react-router'
 import { render } from '@testing-library/react'
 import { createApiClient } from '#app/use-cases/_shared/api-client'
-import { shouldRetry } from '#app/use-cases/_shared/error-key'
+import { createQueryClient } from '#app/use-cases/_shared/query-client'
 import { watchSessionExpiry } from '#app/use-cases/_shared/session-expiry'
 import { coreMenu, type MenuSection } from '../../menu'
 import { routeTree } from '../../route-tree'
@@ -47,8 +46,8 @@ export function renderApp({
     clientVersion: version,
     fetch: watchedFetch(async (input, init) => answer(new Request(input, init)), versionWatch),
   })
-  // As main.tsx: a 4xx is final, so an expired session shows at once.
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: shouldRetry } } })
+  // As main.tsx.
+  const queryClient = createQueryClient()
   const router = createAppRouter({
     routeTree,
     context: { queryClient, apiClient, versionWatch, menu, browser: { location, storage } },
