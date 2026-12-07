@@ -7,7 +7,9 @@
   },
   "sign_out": "Cerrar sesión",
   "language": {
-    "label": "Idioma"
+    "label": "Idioma",
+    "failed": "No se pudo cambiar el idioma",
+    "retry": "Reintentar"
   },
   "legal": {
     "signed_in": "© {{year}} {{appName}} · Términos · Privacidad",

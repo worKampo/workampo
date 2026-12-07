@@ -9,7 +9,7 @@ import { useToast } from '../../_shared/toast/toast'
 
 // Without a session the choice lives in the cookie; the account takes it after sign-in.
 export function useLanguageSelect() {
-  const { t, i18n } = useTranslation('companies')
+  const { t, i18n } = useTranslation('common')
   const toast = useToast()
   const [pending, setPending] = useState<Language>()
   const latest = useRef(0)
@@ -27,8 +27,8 @@ export function useLanguageSelect() {
       if (change !== latest.current) return
       toast({
         tone: 'error',
-        text: t('shell.account.language_failed'),
-        action: { label: t('shell.account.retry'), onAction: () => void choose(language) },
+        text: t('language.failed'),
+        action: { label: t('language.retry'), onAction: () => void choose(language) },
       })
     }
     setPending(undefined)
