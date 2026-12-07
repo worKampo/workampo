@@ -1,10 +1,10 @@
 # Progress
 
 Ticket #323 cada-ticket-de-ui-se-compara-con-el · Branch: feature/323-cada-ticket-de-ui-se-compara-con-el
-Step: Build › Implement
-Done in this step: —
+Step: Deliver › Pull request
+Done in this step: verify-package.md comparison section, reviewer ui pass source, launch.json app configuration; pnpm check green
 In progress: —
-Next: if the Refinement says it touches the UI, design UI and wait for the person's approval (stop 6), then implement the issue's checklist (docs/process/cycle.md)
+Next: coordinator reviews git diff master...<branch>; then the person opens the PR with the command pnpm work pr prints
 Waiting for human: —
 Open questions: —
-Updated: 2026-12-07 20:49
+Updated: 2026-12-07
