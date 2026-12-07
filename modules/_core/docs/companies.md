@@ -426,7 +426,7 @@ Rule: Cada pantalla fuera de una empresa nombra la pestaña con el título de la
     When abro crear empresa
     Then el título de la pestaña es "Crear empresa · worKampo"
 
-@wip(#313)
+@issue(#313)
 Rule: Buscar y Notificaciones comparten una fila del sidebar, y el botón de cuenta de las pantallas de tarjeta dice quién ha entrado
 
   @id:companies-313-1
