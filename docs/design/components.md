@@ -15,7 +15,7 @@ General rules:
 
 ### Buttons
 
-shadcn `Button`. Height 36 / 44, small 32 / 40, padding 0 16 (small 0 12), radius 8, 13 px weight 500, gap 8 between icon and label.
+shadcn `Button`. Height 36 / 44, small 32 / 40, padding 0 16 (small 0 12), radius 6, 13 px weight 500, gap 8 between icon and label.
 
 | Variant | Look | shadcn variant | Use |
 |---|---|---|---|
@@ -28,10 +28,12 @@ shadcn `Button`. Height 36 / 44, small 32 / 40, padding 0 16 (small 0 12), radiu
 | Danger outline | `--neg-border` border, `--neg` text; hover fills `--neg` | new `destructive-outline` | Opens a destructive flow (Remove member…) |
 | Icon-only | Square 32 / 44, any variant | `size="icon"` | Secondary page actions and row menus |
 
+**Icon buttons** (ticket 313, the person, 2026-12-06): on a screen with a mouse a secondary icon button has no border and no background; the 1 px `--border-hard` shows on hover and while the menu it opens is open (`aria-expanded`). On tablet and phone, with no hover, it always has the border. The Filters button follows the same rule while no filter is active. The `subtle` variant shows the same border while its menu is open.
+
 - Icon-only buttons always have `aria-label` and a tooltip with the same text.
 - One primary per view. Discard (drop unsaved edits) is not Cancel (close without acting).
 - A link that navigates is an `<a>` styled as a button, never a button inside a link.
-- Busy (`aria-busy`): the button keeps its variant colours and its focus, with a 16 px spinner before the label and `cursor: progress`; it never fades (`opacity`), which reads as disabled. The spinner does not turn with reduced motion. A second press is ignored by the caller, not by disabling the button (ticket 208).
+- Busy (`aria-busy`): the button keeps its variant colours and its focus, with a 16 px spinner before the label and `cursor: progress`; it never fades (`opacity`), which reads as disabled. The spinner is `--info` (blue says «working», [patterns](patterns.md#feedback-and-status-colour)), except in the primary and danger buttons, where blue does not show on ink or red: there it takes the text colour. The spinner does not turn with reduced motion. A second press is ignored by the caller, not by disabling the button (ticket 208).
 
 ## Forms
 
@@ -42,18 +44,20 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 | Part | Spec |
 |---|---|
 | Label | Above the field, 12/16 weight 500 `--text-1`, gap 6 |
-| Input, select | 36 / 44, padding 0 12, radius 8, 1 px `--field-border`, background `--field-bg`, text 13 px (16 px on touch to avoid zoom on iOS) |
-| Hover | Border `--field-hover-border` |
-| Focus | Background `--field-focus`, no outline, ring `--shadow-focus` (`0 0 0 1px --ui, 0 0 0 4px --focus-halo`) |
-| Error | Border `--neg`; message below in 12/16 `--neg` with an icon; `aria-invalid="true"` and `aria-describedby` to the message |
-| Container | A field alternates with its container (ticket 280): grey (`--field-bg-on-surface`) on a white surface (a card), white (`--field-bg`) on grey (`--chrome`, the drawer), always with its 1 px `--field-border`, which keeps the field's boundary at 3:1 (WCAG 1.4.11) |
+| Input, select | 36 / 44, padding 0 12, radius 6, 1 px `--field-line` on the four sides, background `--field-bg` (a soft tint: `#1111110e` in light, `#1a1a1d` in dark), text 13 px (16 px on touch to avoid zoom on iOS). The fill never changes, and neither do the sides and the top border: only the bottom border is picked out (ticket 313, the person, 2026-12-06) |
+| Line | `--field-line` is the lightest grey that reaches 3:1 (WCAG 1.4.11) on white, the drawer and the page grey: `#8c8c91` light, `#78787e` dark |
+| Hover | The bottom border goes to 2 px (the border plus `--shadow-field-hover`) in `--field-hover-border` |
+| Focus | The bottom border at 2 px in `--ui` (`--shadow-field-focus`); no outline, no ring, no change of fill |
+| Error | The bottom border at 2 px in `--neg` (`--shadow-field-error`), which wins over hover and focus; message below in 12/16 `--neg` with an icon; `aria-invalid="true"` and `aria-describedby` to the message |
+| Disabled | No fill, a dashed 1 px `--border` and `--text-3` text; no hover |
+| Container | The fill is the same on white, on the page and in a card. The light drawer is grey, so its fields are white (`--surface`, set on `[data-slot="drawer"]`), as in dark the drawer is lighter and its fields darker. A table's search is white (`--surface`) because it sits on the page grey and is an invitation to type |
 | Help | 12/16 `--text-2`, linked with `aria-describedby` |
 | Hint and status | `Field` has a fixed `hint`, always shown and not live, and under it one live status line: error, else `success` (`--pos` with an `aria-hidden` check), else help. `aria-describedby` lists the status first, then the hint |
 | Required | No mark: required fields carry `required` and `aria-required`. When a form has an optional field, that one says «(opcional)» in its label |
 | Textarea | Min height 88, padding 8 12, line height 1.5, vertical resize |
 | Select | Chevron at the right, padding-right 32 |
-| Input group | One bordered box with a prefix (`--text-2`, e.g. a URL base) and the input; the focus ring goes on the group (`:focus-within`) and `aria-invalid` on the input turns the group border `--neg`. The prefix is `aria-hidden` and `dir="ltr"`; clicking it focuses the input |
-| Search | Input with a 16 px icon at left 12, padding-left 36, background `--chrome-control`; label visually hidden |
+| Input group | One bordered box with a prefix (`--text-2`, e.g. a URL base) and the input; the bottom line of hover and focus goes on the group (`:focus-within`) and `aria-invalid` on the input turns the group's bottom line `--neg`. The prefix is `aria-hidden` and `dir="ltr"`; clicking it focuses the input |
+| Search | Input with a 16 px icon at left 12, padding-left 36; a table's search is white (`--surface`); label visually hidden |
 | Form | `Form` stacks its fields and actions 16 px apart and turns off the browser's validation; our messages show the errors. When it opens, its first field takes the focus, since the form is the page's task (the person, 2026-11-25); a form that is not, such as a list's filters, opts out with `focusFirstField={false}`. One form per screen takes the focus: with two, the one that is not the screen's task opts out, or the last one shown would win. `FormActions` holds its buttons right-aligned, secondary then primary, 8 px apart, wrapping on a narrow screen |
 
 ### Choice controls
@@ -61,9 +65,9 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 | Component | shadcn | Spec |
 |---|---|---|
 | Checkbox | `Checkbox` | 16 px, ink when checked. Each one has an accessible name ("Select Marc Puig", "Select all") |
-| Choice card | `RadioGroup` item as a card | Padding 12, radius 12, `--border`; selected: `--text` border + 1 px ring |
+| Choice card | `RadioGroup` item as a card | Padding 12, radius 8, `--border`; selected: `--text` border + 1 px ring |
 | Switch | `Switch` | 36 × 20 track, 13 px thumb. Off: 1.5 px `--field-border` outline and thumb. On: `--ui` track, `--on-ui` thumb. `role="switch"`, label next to it and «Activado» / «Desactivado» beside it, so the state is not conveyed by colour alone (ticket 209) |
-| Segmented | `Segmented` in `packages/ui` (forms family), own radio group (ticket 279) | Padding 2 inside a `--border` box, radius 8; segments 28 high, 12 px; selected: `--surface`, `--border-hard`, small shadow, weight 600. Radio-group semantics, not `aria-pressed`: `role="radiogroup"` with `radio` options and `aria-checked`; Tab enters on the checked option, arrows move and choose. Each option has `name` (its accessible name), `label` (what shows) and an optional `lang`. One tooltip per option equal to its accessible name (hover and focus after 300 ms, none on touch). The tooltip loads on the first pointer or focus over the group, so it stays out of the screen's first load (ticket 304); the focused option keeps its focus when it arrives, and a press in progress is not interrupted. The busy option shows a spinner and `aria-busy`; choosing the checked option while another one is busy returns to it and cancels that change (ticket 304). On touch screens segments are 40 × 36. Rule: a segmented control while there are up to 5 options; beyond that, the `Select` |
+| Segmented | `Segmented` in `packages/ui` (forms family), own radio group (ticket 279) | Padding 2 inside a `--border` box, radius 6; segments 28 high, radius 4, 12 px; selected: `--surface`, `--border-hard`, small shadow, weight 600. Radio-group semantics, not `aria-pressed`: `role="radiogroup"` with `radio` options and `aria-checked`; Tab enters on the checked option, arrows move and choose. Each option has `name` (its accessible name), `label` (what shows) and an optional `lang`. One tooltip per option equal to its accessible name (hover and focus after 300 ms, none on touch). The tooltip loads on the first pointer or focus over the group, so it stays out of the screen's first load (ticket 304); the focused option keeps its focus when it arrives, and a press in progress is not interrupted. The busy option shows a spinner in `--info` and `aria-busy`, and its text does not change colour; choosing the checked option while another one is busy returns to it and cancels that change (ticket 304). On touch screens segments are 40 × 36. Rule: a segmented control while there are up to 5 options; beyond that, the `Select` |
 | Tabs | `Tabs` | 36 high, 13 px, bottom border `--border`; selected: 2 px `--text` underline, weight 600. `role="tablist"` / `tab` / `aria-selected`; scrolls horizontally on narrow screens |
 | Filters button | secondary `Button` + `Popover` (bottom sheet on touch) | Not built yet; PRD #11 builds it. An icon and the summary of the active filters, plus a × icon button «Quitar filtros» while any is active. The form inside has checkbox groups with each option's count and a primary «Ver N miembros». Behaviour: [patterns](patterns.md#lists) (ticket 209, 2026-11-28, replacing the filter chips) |
 | Tag | custom | 24 high pill, `--muted`; a 20 px remove button with `aria-label="Remove …"`; error variant `--neg-bg` / `--neg` (e.g. an invalid email) |
@@ -74,7 +78,7 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 
 shadcn `Card`.
 
-- Card: `--surface`, 1 px `--card-border` (14 % ink in light, 10 % white in dark), radius 12. Padding 20 (16 on phone); with a header: head 16 16 8, body 0 16 16. `heading` titles a card inside a page with an `h2` (weight 600 `--text`) 12 above its content.
+- Card: `--surface`, 1 px `--card-border` (14 % ink in light, 10 % white in dark), radius 8. Padding 20 (16 on phone); with a header: head 16 16 8, body 0 16 16. `heading` titles a card inside a page with an `h2` (weight 600 `--text`) 12 above its content.
 - Description list: `DescriptionList` (content family), a `<dl>` of term (`--text-2`) and details (`--text`) side by side, 13 px, gap 12, wrapping on a narrow screen; `dir` fixes the details' direction (`ltr` for an address).
 - Stat (KPI): card with padding 16, label in meta, value 24/32 weight 600. When the KPIs filter the list below, the group is a `radiogroup` under the foldable «Cifras» title and each KPI a `radio`, none checked at first; the checked one is filled and bold. A KPI that does not filter is a plain card, or a link when it belongs to another page ([patterns](patterns.md#lists); ticket 209, 2026-11-28, replacing `aria-pressed` buttons).
 - KPI grid: 4 columns on desktop, gap 16. No KPI cards below 1024 px (ticket 209, replacing 2 columns on touch).
@@ -101,7 +105,7 @@ shadcn `Card`.
 
 `name` is the name, or the email when there is none yet: the caller chooses. With `src`, the image takes the same size and shape; if it fails, the initials. Uploading photos and logos: ticket 127 (Post-MVP).
 
-- **E1 shape from the kind.** Nobody picks it. Person: circle, 32 (large 48), initials 11 px (large 15). Company: rounded square 32 radius 8 (large 48 radius 12), initials 12 px (large 16). Weight 600.
+- **E1 shape from the kind.** Nobody picks it. Person: circle, 32 (large 48), initials 11 px (large 15). Company: rounded square 32 radius 6 (large 48 radius 8), initials 12 px (large 16). Weight 600.
 - **E2 initials of a name.** The first letter of the first and the last word, or the first two of a single word: "Lucía Ortega" → LO, "Northwind Logistics" → NL, "Sol" → SO. Particles do not count ("María de la Cruz" → MC); accents and ñ stay ("Ñandú Álvarez" → ÑÁ).
 - **E3 no letter first.** Only letters count: "3M España" → ME, "🚀 Rocket" → RO, "R2D2" → RD. No letter at all: a generic person icon on `--muted`.
 - **E4 no name.** The caller passes the email, which gives its first letter ("ana@example.com" → A).
@@ -117,7 +121,7 @@ shadcn `Table` on desktop; a card list on touch with the same rows. Not built ye
 
 | Part | Spec |
 |---|---|
-| Wrapper | `--surface`, 1 px `--border`, radius 12, horizontal scroll if needed |
+| Wrapper | `--surface`, 1 px `--border`, radius 8, horizontal scroll if needed |
 | Header | 40 high, `--table-head`, 12 px weight 500 `--text-2`, `scope="col"` |
 | Cell | Padding 8 12, top border `--muted`; row hover `--surface-hover`; selected row `--muted` |
 | Numbers | Right aligned, `--text`, tabular |
@@ -125,7 +129,7 @@ shadcn `Table` on desktop; a card list on touch with the same rows. Not built ye
 | Row | The whole row opens the record's drawer, with hover; the name stays the link, for keyboard and new tab (ticket 209) |
 | Actions column | 56 wide, a quiet small icon button `aria-label="Actions for {name}"` opening a menu; header text visually hidden |
 | Selection | First column with checkboxes; the header one is named «Seleccionar todos», with the tooltip «Quitar selección» while rows are chosen. On touch each checkbox has a 44 px touch area (ticket 209) |
-| Card list (touch) | `<ul>`, `--surface`, 1 px `--card-border`, radius 12; each `<li>` padding 12: checkbox, avatar + name line, then badges and meta, row actions as a `…` icon button. The whole card opens the record (ticket 209) |
+| Card list (touch) | `<ul>`, `--surface`, 1 px `--card-border`, radius 8; each `<li>` padding 12: checkbox, avatar + name line, then badges and meta, row actions as a `…` icon button. The whole card opens the record (ticket 209) |
 
 ### Table menu
 
@@ -134,7 +138,7 @@ A quiet icon button «…» with a tooltip at the end of the list's toolbar, ope
 
 ### Bulk bar
 
-Custom. Appears above the list when rows are selected: `--muted` background, radius 12, padding 8 12 8 16. Left: «N seleccionados» (weight 500, `role="status"`) and, once the whole page is chosen, «Seleccionar los 214»; right: secondary small buttons for the bulk actions. No «Quitar selección» here: the header checkbox clears it (ticket 209, replacing the quiet "Clear selection"). `role="region"` with `aria-label="Bulk actions"`. Rules: [patterns](patterns.md#lists).
+Custom. Appears above the list when rows are selected: `--muted` background, radius 8, padding 8 12 8 16. Left: «N seleccionados» (weight 500, `role="status"`) and, once the whole page is chosen, «Seleccionar los 214»; right: secondary small buttons for the bulk actions. No «Quitar selección» here: the header checkbox clears it (ticket 209, replacing the quiet "Clear selection"). `role="region"` with `aria-label="Bulk actions"`. Rules: [patterns](patterns.md#lists).
 
 ### Pager
 
@@ -148,7 +152,7 @@ shadcn `Pagination`, numbered ([ADR-0078](../adr/0078-api-urls-contracts-and-beh
 
 ### Banners
 
-shadcn `Alert`. Padding 12 16, radius 12, 1 px border, icon + text (title in weight 600 inline) + optional action on the right.
+shadcn `Alert`. Padding 12 16, radius 8, 1 px border, icon + text (title in weight 600 inline) + optional action on the right.
 
 | Variant | Colours | Role | Use |
 |---|---|---|---|
@@ -165,15 +169,15 @@ Two variants are built:
 
 `strip` modifier: full width, no radius, only a bottom border; used for banners across the top of the main column.
 
-`floating` modifier: fixed at the bottom centre, 24 px from the edge, max width 440, radius 12, `--shadow-float`, opaque background (`--info-bg` over `--surface`). On phone 16 px from the edges plus `env(safe-area-inset-bottom)`. Logical properties for RTL; the action wraps below the text when it does not fit. Used by the [new version notice](patterns.md#new-version-available-d59).
+The banner has no floating variant: the [new version notice](patterns.md#new-version-available-d59) is an ink toast (ticket 313).
 
 ### Empty state
 
-shadcn `Empty`. Centred column, gap 12, padding 56 16, 1 px **dashed** `--border-hard`, radius 12, `--surface`. An icon of the context in a soft `--muted` circle, `h2`/`h3` title (ticket 209, 2026-11-28, replacing the logo mark; the logo is for entry and system screens), one paragraph `--text-2` (max 360 px), one action. Copy rules in [content.md](content.md#empty-states).
+shadcn `Empty`. Centred column, gap 12, padding 56 16, 1 px **dashed** `--border-hard`, radius 8, `--surface`. An icon of the context in a soft `--muted` circle, `h2`/`h3` title (ticket 209, 2026-11-28, replacing the logo mark; the logo is for entry and system screens), one paragraph `--text-2` (max 360 px), one action. Copy rules in [content.md](content.md#empty-states).
 
 ### Skeleton
 
-shadcn `Skeleton`. Blocks shaped like the final content (avatars as circles, text lines at 60–100 % width), gradient `--sk1` → `--sk2`, radius 6, 1.4 s shimmer. The container has `aria-busy="true"` and `aria-label="Loading"`. No animation with `prefers-reduced-motion`.
+shadcn `Skeleton`. Blocks shaped like the final content (avatars as circles, text lines at 60–100 % width), gradient `--sk1` → `--sk2`, radius 4, 1.4 s shimmer; it stays grey, since it is the place of content that is coming, not something working. The container has `aria-busy="true"` and `aria-label="Loading"`. No animation with `prefers-reduced-motion`.
 
 ### Progress and usage bar
 
@@ -181,7 +185,7 @@ shadcn `Progress`. Progress 8 high radius 4; compact usage bar (sidebar "Members
 
 ### App loader
 
-Custom (`AppLoader` in `packages/ui`, feedback family). The [logo mark](#logo-mark) in colour, 96 px, centred on `--bg`, with a thin bar under it (2 px by 64 px, `--muted-foreground`) that grows from left to right and starts again (1.6 s, ease-in-out); it is decorative (`aria-hidden`). Only while there is no layout to draw yet: the first load, after sign-in and when switching company; it appears after about 300 ms. Inside a screen, a skeleton. `role="status"` with `aria-label="Loading"`. With `prefers-reduced-motion` there is no bar, only the logo (ticket 238). `apps/web/index.html` has a static copy of its markup in `#root`, shown before the bundle runs; its styles are the `app-loader` classes in `styles.css`, not inline, because of the CSP ([patterns](patterns.md#app-shell)). Only that copy waits 300 ms in CSS (`app-loader-delayed`), also with reduced motion; the React one is delayed by `pendingMs`. The static copy's `aria-label` is the app name, because static HTML cannot be translated; the build writes it there ([Brand](README.md#brand)).
+Custom (`AppLoader` in `packages/ui`, feedback family). The [logo mark](#logo-mark) in colour, 96 px, centred on `--bg`, with a thin bar under it (2 px by 64 px, `--info`: blue says «working») that grows from left to right and starts again (1.6 s, ease-in-out); it is decorative (`aria-hidden`). Only while there is no layout to draw yet: the first load, after sign-in and when switching company; it appears after about 300 ms. Inside a screen, a skeleton. `role="status"` with `aria-label="Loading"`. With `prefers-reduced-motion` there is no bar, only the logo (ticket 238). `apps/web/index.html` has a static copy of its markup in `#root`, shown before the bundle runs; its styles are the `app-loader` classes in `styles.css`, not inline, because of the CSP ([patterns](patterns.md#app-shell)). Only that copy waits 300 ms in CSS (`app-loader-delayed`), also with reduced motion; the React one is delayed by `pendingMs`. The static copy's `aria-label` is the app name, because static HTML cannot be translated; the build writes it there ([Brand](README.md#brand)).
 
 ### Error reference
 
@@ -197,17 +201,17 @@ Custom (`ErrorReference` in `packages/ui`, feedback family). The [error referenc
 
 ### Drawer
 
-shadcn `Sheet` (`side="right"`). Not built yet; PRD #11 builds the edit drawer (ticket 209). Width min(480 px, 100 %): 480 on desktop and tablet, full width on phone. `--drawer` background, in light greyer than the page, with the fields in white (`--field-bg`); left border, `--shadow-drawer`, over the `--scrim`. Head (padding 24 24 16, bottom border): title, meta, previous and next record as icon buttons with a tooltip («Miembro anterior», «Miembro siguiente»), close button named «Cerrar». Body (padding 24, gap 24, scrolls). Foot (padding 16 24, top border): actions. Phone: side padding 16. `role="dialog"`, `aria-modal`, `aria-labelledby` the title; focus moves in on open and returns to the trigger on close; Esc closes (with the unsaved-changes guard, [patterns](patterns.md#drawers-vs-dialogs)).
+shadcn `Sheet` (`side="right"`). Not built yet; PRD #11 builds the edit drawer (ticket 209). Width min(480 px, 100 %): 480 on desktop and tablet, full width on phone. `--drawer` background, in light greyer than the page, with the fields in white (`--surface`, set by `[data-slot="drawer"]`; in dark the drawer is lighter and the fields darker); left border, `--shadow-drawer`, over the `--scrim`. Head (padding 24 24 16, bottom border): title, meta, previous and next record as icon buttons with a tooltip («Miembro anterior», «Miembro siguiente»), close button named «Cerrar». Body (padding 24, gap 24, scrolls). Foot (padding 16 24, top border): actions. Phone: side padding 16. `role="dialog"`, `aria-modal`, `aria-labelledby` the title; focus moves in on open and returns to the trigger on close; Esc closes (with the unsaved-changes guard, [patterns](patterns.md#drawers-vs-dialogs)).
 
 ### Dialog
 
-shadcn `Dialog` / `AlertDialog` (destructive confirmations). Max width 480 (wide 600), `--surface`, radius 12, `--shadow-modal`, centred over the `--scrim`. Head padding 24 24 0 with title and close; body 16 24 24, gap 16; foot 16 24 with top border, actions right-aligned (secondary, then primary). On phone the same component becomes a **bottom sheet**: anchored to the bottom, full width, top corners 16. Same a11y as the drawer.
+shadcn `Dialog` / `AlertDialog` (destructive confirmations). Max width 480 (wide 600), `--surface`, radius 8, `--shadow-modal`, centred over the `--scrim`. Head padding 24 24 0 with title and close; body 16 24 24, gap 16; foot 16 24 with top border, actions right-aligned (secondary, then primary). On phone the same component becomes a **bottom sheet**: anchored to the bottom, full width, top corners 12. Same a11y as the drawer.
 
 `AlertDialog` in `packages/ui` (overlays family) is built on the native `<dialog>` with `showModal()`, with the same look: Radix's scroll lock injects a `<style>` that the CSP (`style-src 'self'`) blocks. Props `open`, `title`, `description` and `actions`; texts come as props. It closes only through its actions: Esc, the scrim and a click outside do nothing, and it has no close button. `role="alertdialog"`, `aria-modal`, `aria-labelledby` the title and `aria-describedby` the text; the focus goes to the first action and stays trapped. On phone the actions are full width (44 px). No entry animation. Used by the [minimum version dialog](patterns.md#new-version-available-d59).
 
 ### Popover and menu
 
-shadcn `Popover`, `DropdownMenu`. `--surface`, 1 px `--border`, radius 12, `--shadow-pop`, padding 4, min width 200. Menu item: 36 high, padding 0 10, radius 8, 13 px `--text-1`; hover / highlighted `--surface-hover` + `--text`; danger item `--neg`; separator 1 px `--border` with 4 px margin. Radio items (saved views) use `menuitemradio` + `aria-checked`. On touch screens (`pointer: coarse`) every item is 44 high.
+shadcn `Popover`, `DropdownMenu`. `--surface`, 1 px `--border`, radius 8, `--shadow-pop`, padding 4, min width 200. Menu item: 36 high, padding 0 10, radius 6, 13 px `--text-1`; hover / highlighted `--surface-hover` + `--text`; danger item `--neg`; separator 1 px `--border` with 4 px margin. Radio items (saved views) use `menuitemradio` + `aria-checked`. On touch screens (`pointer: coarse`) every item is 44 high.
 
 `Menu` in `packages/ui` (overlays family) wraps the Radix dropdown: `MenuTrigger`, `MenuContent` (aligned to the end, 4 px from the trigger), `MenuHeader`, `MenuItem`, `MenuRadioGroup`, `MenuRadioItem`, `MenuSeparator`. It is non-modal (`modal={false}`): the page behind keeps scrolling, since the modal one's scroll lock injects a `<style>` that the CSP blocks; Esc, a press outside and choosing an item close it.
 
@@ -222,14 +226,14 @@ shadcn `Popover`, `DropdownMenu`. `--surface`, 1 px `--border`, radius 12, `--sh
 - Not there yet: a `disabled` item with a `MenuTag` («Próximamente») at its end, in `--text-3`. An accepted exception to the rule of few disabled controls (the person, ticket 266): the menu shows its whole structure and the tag says why an item does nothing. It takes no focus and has no link.
 - Icons: `MenuIcon` (`book`, `spark`, `flag`, `lock`, `document` before the text of an item that opens a page or area; `globe` for the language row, `person` for «Mi cuenta», `logout` for «Cerrar sesión», `sun`, `moon`, `monitor` for the theme row; `copy`, `check`, `external` after it), 16 px. An item that copies a value (the version) swaps `copy` for `check` in `--pos` and announces the result in a `role="status"` text.
 - About button: `AboutButton` (layout family), the platform's row of the sidebar foot: information icon (circle with an «i»), label and an up chevron, 44 px, `--text-2`, highlighted while its menu is open. In the rail it is the icon only, with the label for assistive technology. `UserButton` has the same chevron: both open a menu above them, and the rail drops it. No separator between the two rows (the person, ticket 266).
-- Busy item: `busy` disables the item (`aria-busy`) so a second select cannot run the action again; the menu stays open and the trigger shows `aria-busy`.
+- Busy item: `busy` disables the item (`aria-busy`) so a second select cannot run the action again, with its spinner in `--info`; the menu stays open and the trigger shows `aria-busy`.
 - No inline error: a failed action of the menu shows its notice in the [toast](#inverted-surfaces-toast-tooltip-save-bar), outside the menu, which stays open; the item can be selected again.
 
 - **E1 link item.** A `MenuLink` opens its destination in its own tab without handing over the opener, and a `disabled` item with a `MenuTag` is announced as unavailable.
 
 ### Command palette
 
-shadcn `Command` inside a `Dialog`. Opened with Ctrl K (Cmd K on macOS), or the Search item of the sidebar or the side menu. Panel max width 600, radius 12, `--shadow-modal`, 96 px from the top (12 px on phone). Input 52 high, 15 px, search icon at the left, placeholder "Search pages, members, actions…". Groups with overline headings: Pages, Actions (actions can show their shortcut as kbd). Footer hint: "↑↓ to move · Enter to open · Esc to close". First result highlighted. `role="dialog"`, `aria-label="Command palette"`.
+shadcn `Command` inside a `Dialog`. Opened with Ctrl K (Cmd K on macOS), or the Search item of the sidebar or the side menu. Panel max width 600, radius 8, `--shadow-modal`, 96 px from the top (12 px on phone). Input 52 high, 15 px, search icon at the left, placeholder "Search pages, members, actions…". Groups with overline headings: Pages, Actions (actions can show their shortcut as kbd). Footer hint: "↑↓ to move · Enter to open · Esc to close". First result highlighted. `role="dialog"`, `aria-label="Command palette"`.
 
 ### Inverted surfaces: toast, tooltip, save bar
 
@@ -237,9 +241,9 @@ Ink background (`--text`) with `--bg` text, so they read as system feedback in b
 
 | Component | shadcn | Spec |
 |---|---|---|
-| Toast | custom (`Toast` in `packages/ui`, feedback family; the app's `ToastProvider` and `useToast`, ticket 266) | Built in ticket 266 with a popover, so it sits above the modal side menu. One at a time: a new one replaces the shown one. A success goes after 4 s, an error after 8 s with a close button; hovering or focusing it holds it, Esc closes it, no motion. Success is `role="status"`, error `role="alert"`; the icon takes the tone of the opposite theme. Bottom centre, 24 from the bottom, max width 440, padding 12 16, radius 12, `--shadow-float`. An icon (success: a `--pos` check; error: a `--neg` icon; partial failure: `--warn`, [patterns](patterns.md#feedback-and-status-colour)), one line + optional action: one text button (`action` with a label and `onAction`, e.g. «Reintentar» or "Undo", underlined, weight 600) before the close button; the error toast with an action lasts 8 s, like any error. Not for errors that need action: use a banner or inline error |
-| Tooltip | `Tooltip` | 12/16, padding 6 8, radius 8, below the trigger with 6 px gap. A segment's tooltip (`Segmented`, the menu's segmented row) opens above it (`side="top"`), so it does not cover the row below, and never on touch (`hideOnTouch`). None in the shell's rail, which unfolds with the names. Shown on hover and keyboard focus, after 300 ms. Mandatory on icon-only buttons; text equals the `aria-label`. For a cut name, it shows the full text only when the text is cut (the shell's company name) |
-| Save bar | custom | Sticky 16 above the bottom of the page, centred, padding 12 12 12 16, radius 12, `--shadow-float`. "2 unsaved changes" + Discard (outlined in `--bg`) + Save (filled `--bg`, text `--text`). `role="region"`, `aria-label="Unsaved changes"`. Settings no longer use it: they save at once or in a drawer (ticket 209, [patterns](patterns.md#forms)) |
+| Toast | custom (`Toast` in `packages/ui`, feedback family; the app's `ToastProvider` and `useToast`, ticket 266) | Built in ticket 266 with a popover, so it sits above the modal side menu. One at a time: a new one replaces the shown one. A success goes after 4 s, an error after 8 s with a close button; hovering or focusing it holds it, Esc closes it, no motion. Success is `role="status"`, error `role="alert"`; the icon takes the tone of the opposite theme. A third tone, `info` (ticket 313), is for something the page offers, neither a result nor an alarm: the reload glyph in the toast's own ink, no role (its owner puts it inside an always-present status), its action as the text button and no close button; the [new version notice](patterns.md#new-version-available-d59) uses it, and it stays until its action is taken. Bottom centre, 24 from the bottom, max width 440, padding 12 16, radius 8, `--shadow-float`. An icon (success: a `--pos` check; error: a `--neg` icon; partial failure: `--warn`, [patterns](patterns.md#feedback-and-status-colour)), one line + optional action: one text button (`action` with a label and `onAction`, e.g. «Reintentar» or "Undo", underlined, weight 600) before the close button; the error toast with an action lasts 8 s, like any error. Not for errors that need action: use a banner or inline error |
+| Tooltip | `Tooltip` | 12/16, padding 6 8, radius 6, below the trigger with 6 px gap. A segment's tooltip (`Segmented`, the menu's segmented row) opens above it (`side="top"`), so it does not cover the row below, and never on touch (`hideOnTouch`). None in the shell's rail, which unfolds with the names. Shown on hover and keyboard focus, after 300 ms. Mandatory on icon-only buttons; text equals the `aria-label`. For a cut name, it shows the full text only when the text is cut (the shell's company name) |
+| Save bar | custom | Sticky 16 above the bottom of the page, centred, padding 12 12 12 16, radius 8, `--shadow-float`. "2 unsaved changes" + Discard (outlined in `--bg`) + Save (filled `--bg`, text `--text`). `role="region"`, `aria-label="Unsaved changes"`. Settings no longer use it: they save at once or in a drawer (ticket 209, [patterns](patterns.md#forms)) |
 
 ## Layout
 
@@ -257,7 +261,7 @@ Toast examples:
 Custom (`AppShell` in `packages/ui/src/layout/app-shell/`); the side menu is a native `<dialog>` with `showModal()`, like `AlertDialog`, because Radix's scroll lock breaks the CSP. Layout and behaviour: [patterns](patterns.md#app-shell). It takes slots (`company`, `nav`, `user`, `topbar`, and optional `search` and `notifications`) and renders them in the sidebar, the rail and the side menu; its pieces read where they are. No piece has a tooltip in the rail: hover unfolds it with the names.
 
 - `CompanyLink`: avatar, name (13/16 weight 600) and role in meta; a 44 px link. The name is cut with an ellipsis and gets a tooltip only when cut.
-- `NavItem`: 36 / 44 high, radius 8, 16 px icon and label, icon in `--text-2`; no background, at rest, on hover or current. Current: label weight 600, label and icon in `--text`, `aria-current="page"`, and a 3 × 16 px `--ui` mark flush with the edge of the sidebar, the rail or the side menu, outside the item's padding and rounded inwards. Hover: the same mark in `--nav-mark` (ink at 28 % in light, white at 32 % in dark). In the rail, a 40 px square with the label visually hidden. Routers wrap it (`createLink(NavItem)`). Only navigation items work this way: the collapse button, the company and the user are buttons and keep their `--nav-hover` background (ticket 215).
+- `NavItem`: 36 / 44 high, radius 6, 16 px icon and label, icon in `--text-2`; no background, at rest, on hover or current. Current: label weight 600, label and icon in `--text`, `aria-current="page"`, and a 3 × 16 px `--ui` mark flush with the edge of the sidebar, the rail or the side menu, outside the item's padding and rounded inwards. Hover: the same mark in `--nav-mark` (ink at 28 % in light, white at 32 % in dark). In the rail, a 40 px square with the label visually hidden. Routers wrap it (`createLink(NavItem)`). Only navigation items work this way: the collapse button, the company and the user are buttons and keep their `--nav-hover` background (ticket 215).
 - `UserButton`: avatar, name and email; with no name the email takes its place, without a second line. A 44 px square with the avatar in the rail; `aria-busy` while signing out. Last in the sidebar and the side menu; its menu opens upwards there and in the rail, which unfolds while it is open. On the [card screens](#card-screen) with a session the account is the avatar alone at the right of the top bar (ticket 280, round 6): a round 36 px button (44 on touch) with a 28 px avatar, highlighted on hover and while its menu is open, its accessible name with the email and the email in a tooltip; its menu, 272 px wide, opens downwards aligned to its end edge, its header with the email cut with «…» (`dir="auto"`).
 - `TopbarCompany`: avatar and name in the topbar, not a focus stop.
 - Collapse button: a quiet icon button in the company row, one button that changes with the state: «Plegar menú lateral» on the pinned sidebar, «Fijar menú lateral» on the floating rail. With `hover: none`, «Desplegar menú lateral» under the company avatar in the rail.
@@ -279,8 +283,8 @@ Custom (`Page` in `packages/ui/src/layout/`). A page inside the app shell: its `
 
 Custom (`CardScreen` in `packages/ui/src/layout/`). The layout of the [card screens](patterns.md#public-pages-and-auth): sign in and its code, choose and create a company, accept an invitation, return from checkout.
 
-- Anatomy (ticket 280, round 6): three rows at full height on `--chrome`. The top bar (`header`), 72 px high (56 on phone), no border, 24 px from the screen edges (16 on phone): the `Logo` at the left (the 36 px mark and the name at 20 px, 30 and 18 on phone, 12 px apart, 10 on phone; the name in `--text-1` with «wor» in weight 400 and «Kampo» in 600) and `actions` at the right. The middle (`main`), which takes the rest: one `Card` 384 px wide at most with a thin border, 12 px radius, 20 px padding and 20 px between its parts, the screen's `h1` title at 20/28 semibold, then its task; centred, with 16 px of padding at the sides and on top (8 on top on phone) and 32 px below (24 on phone). The `footer`: centred, 12/18 `--text-2`, padding 16 24 24, balanced wrapping; once the legal pages exist, their links are underlined in the same colour.
-- Props: `actions` (the language selector without a session, the account avatar with one; none on `SystemPage`) and `legal` (the footer's text). On «volver del pago» the bar shows the company instead of the worKampo logo: its 32 px company avatar and its name, as in the sidebar header, and the company leaves the card (round 6). The account avatar keeps its 36 px place (44 on touch) while it loads.
+- Anatomy (ticket 280, round 6): three rows at full height on `--chrome`. The top bar (`header`), 72 px high (56 on phone), no border, 24 px from the screen edges (16 on phone): the `Logo` at the left (the 36 px mark and the name at 20 px, 30 and 18 on phone, 12 px apart, 10 on phone; the name in `--text-1` with «wor» in weight 400 and «Kampo» in 600) and `actions` at the right. The middle (`main`), which takes the rest: one `Card` 384 px wide at most with a thin border, 8 px radius, 20 px padding and 20 px between its parts, the screen's `h1` title at 20/28 semibold, then its task; centred, with 16 px of padding at the sides and on top (8 on top on phone) and 32 px below (24 on phone). The `footer`: centred, 12/18 `--text-2`, padding 16 24 24, balanced wrapping; once the legal pages exist, their links are underlined in the same colour.
+- Props: `actions` (the language selector without a session, the account button with one; none on `SystemPage`) and `legal` (the footer's text). On «volver del pago» the bar shows the company instead of the worKampo logo: its 32 px company avatar and its name, as in the sidebar header, and the company leaves the card (round 6). The account button keeps its 44 px place while it loads. The button (`AccountBarButton`, ticket 313, the person, 2026-12-07) is not just the avatar: avatar, name and email, and a chevron down, like the sidebar's `UserButton`, 44 px high (`--nav-hover` on hover and while its menu is open); with no name the email takes its place. On a phone only the round 44 px avatar shows, and the name and email stay as its accessible name. Its menu is the same, with no «Mi cuenta».
 - Sizes: when the card does not fit between bar and footer it starts at the top and the page scrolls (`justify-content: safe center`).
 - Accessibility: the bar is the `banner`, the card sits in `main`, the footer is the `contentinfo`; the title is the page's only `h1`, and the tab order is the bar, the card, the footer.
 

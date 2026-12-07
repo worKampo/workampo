@@ -90,3 +90,19 @@ it('@id:companies-279-2 an error toast with an action shows its button before th
   expect(onAction).toHaveBeenCalledOnce()
   expect(screen.getByRole('alert', HIDDEN).textContent).toContain('No se pudo cambiar el idioma')
 })
+
+it('an info toast is the ink toast of the new version: no role of its own, its action and no close button (ticket 313)', () => {
+  const onAction = vi.fn()
+  const { container } = render(
+    <Toast tone="info" action={{ label: 'Recargar', onAction }}>
+      Hay una versión nueva
+    </Toast>,
+  )
+
+  const toast = container.firstElementChild as HTMLElement
+  expect(toast.getAttribute('role')).toBe('none')
+  expect(toast.className).toContain('bg-text')
+  expect(screen.getAllByRole('button', HIDDEN)).toHaveLength(1)
+  fireEvent.click(screen.getByRole('button', { name: 'Recargar', hidden: true }))
+  expect(onAction).toHaveBeenCalledOnce()
+})

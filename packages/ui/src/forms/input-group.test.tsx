@@ -49,6 +49,6 @@ describe('InputGroup', () => {
     expect(group?.contains(input)).toBe(true)
     expect(input.getAttribute('aria-invalid')).toBe('true')
     expect(group?.className).toMatch(/focus-within:/)
-    expect(group?.className).toMatch(/border-neg/)
+    expect(group?.className).toMatch(/border-b-neg/)
   })
 })

@@ -57,7 +57,7 @@
 .app-loader-bar {
   width: 4rem;
   height: 2px;
-  background: var(--muted-foreground);
+  background: var(--info);
   transform-origin: left;
   animation: app-loader-bar 1.6s ease-in-out infinite;
 }

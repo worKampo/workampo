@@ -426,6 +426,28 @@ Rule: Cada pantalla fuera de una empresa nombra la pestaña con el título de la
     When abro crear empresa
     Then el título de la pestaña es "Crear empresa · worKampo"
 
+@wip(#313)
+Rule: Buscar y Notificaciones comparten una fila del sidebar, y el botón de cuenta de las pantallas de tarjeta dice quién ha entrado
+
+  @id:companies-313-1
+  Example: Buscar y Notificaciones en una fila
+    Given el sidebar está desplegado
+    And Buscar y Notificaciones ocupan sus huecos de la shell
+    Then veo Buscar como un campo que crece y, a su derecha, la campana de Notificaciones
+
+  @id:companies-313-2
+  Example: En el rail, la campana va debajo de la lupa
+    Given el sidebar está plegado
+    And Buscar y Notificaciones ocupan sus huecos de la shell
+    Then veo la lupa y debajo la campana
+
+  @id:companies-313-3
+  Example: El botón de cuenta dice quién ha entrado
+    Given he entrado y estoy en el selector de empresas
+    Then arriba a la derecha veo mi avatar, mi nombre y mi email
+    When lo abro en el móvil
+    Then solo veo mi avatar
+
 ```
 
 ## Terms

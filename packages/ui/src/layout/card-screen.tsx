@@ -16,7 +16,7 @@ export function CardScreen({
   title: ReactNode
   // Decorative element before the h1 (system pages); the caller marks it aria-hidden.
   titleIcon?: ReactNode
-  // The bar's right: the language select without a session, the account avatar with one.
+  // The bar's right: the language selector without a session, the account button with one.
   actions?: ReactNode
   // The footer text.
   legal?: ReactNode

@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { LANGUAGE_NAMES, LANGUAGES, type Language } from '@workampo/i18n'
 import { Avatar } from '@workampo/ui/content'
-import { AccountAvatarButton, AccountAvatarSlot, UserButton } from '@workampo/ui/layout'
+import { AccountBarButton, AccountBarSlot, UserButton } from '@workampo/ui/layout'
 import {
   Menu,
   MenuContent,
@@ -30,7 +30,7 @@ const THEMES = ['light', 'dark', 'system'] as const
 const THEME_ICONS = { light: 'sun', dark: 'moon', system: 'monitor' } as const
 
 // In the shell (sidebar or side menu, which owns the sign-out) it is the sidebar button with «Mi cuenta».
-// `bar` is the card screens' avatar at the end of the top bar: its menu opens downwards, with no «Mi cuenta» (no company there).
+// `bar` is the card screens' account button at the end of the top bar: its menu opens downwards, with no «Mi cuenta» (no company there).
 export function AccountMenu({
   signOut,
   bar = false,
@@ -46,7 +46,7 @@ export function AccountMenu({
   const { data: me } = useMe()
   const language = useLanguageChoice()
 
-  if (!me) return bar ? <AccountAvatarSlot /> : null
+  if (!me) return bar ? <AccountBarSlot /> : null
 
   const name = me.name ?? me.email
 
@@ -54,8 +54,9 @@ export function AccountMenu({
     <Menu>
       <MenuTrigger asChild>
         {bar ? (
-          <AccountAvatarButton
+          <AccountBarButton
             avatar={<Avatar kind="person" name={name} />}
+            name={me.name ?? undefined}
             email={me.email}
             aria-busy={signOut.isPending || undefined}
           />

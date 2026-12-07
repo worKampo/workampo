@@ -23,11 +23,12 @@
   --nav-mark: rgba(17, 17, 17, 0.28);
 
   /* fields */
-  --field-bg: #ffffff;
-  --field-bg-on-surface: #f3f3f4;
+  /* a soft fill on white, the page and the card; the light drawer is grey and sets --surface instead (below) */
+  --field-bg: rgba(17, 17, 17, 0.055);
+  /* the four sides of a field: the lightest grey that reaches 3:1 on white, the drawer and the page (WCAG 1.4.11) */
+  --field-line: #8c8c91;
   --field-border: #8a8a90;
   --field-hover-border: #5e5e64;
-  --field-focus: #ffffff;
   --focus-halo: rgba(17, 17, 17, 0.1);
 
   /* lines */
@@ -121,10 +122,14 @@
   --shadow-sidebar: 2px 0 0 rgba(0, 0, 0, 0.03), 8px 0 24px -10px rgba(0, 0, 0, 0.22);
   --shadow-sidebar-rtl: -2px 0 0 rgba(0, 0, 0, 0.03), -8px 0 24px -10px rgba(0, 0, 0, 0.22);
   --shadow-focus: 0 0 0 1px var(--ui), 0 0 0 4px var(--focus-halo);
+  /* the field's bottom line thickens from 1 to 2 px on hover, focus and error: the border plus this inset line */
+  --shadow-field-hover: inset 0 -1px 0 var(--field-hover-border);
+  --shadow-field-focus: inset 0 -1px 0 var(--ui);
+  --shadow-field-error: inset 0 -1px 0 var(--neg);
   --scrim: rgba(0, 0, 0, 0.36);
 
   /* shadcn mapping */
-  --radius: 0.5rem; /* 8px: rounded-lg = controls, rounded-xl = cards and overlays (12px) */
+  --radius: 0.375rem; /* 6px: rounded-lg = controls, rounded-xl = cards and overlays (8px), rounded-md = inner pieces (4px) */
   /* the body is grey chrome, like the sidebar and the shell's main column */
   --background: var(--chrome);
   --foreground: var(--text);
@@ -173,11 +178,10 @@
   --nav-active: rgba(255, 255, 255, 0.08);
   --nav-mark: rgba(255, 255, 255, 0.32);
 
-  --field-bg: #232326;
-  --field-bg-on-surface: #1b1b1d;
+  --field-bg: #1a1a1d;
+  --field-line: #78787e;
   --field-border: #78787e;
   --field-hover-border: #9a9aa0;
-  --field-focus: #111113;
   --focus-halo: rgba(255, 255, 255, 0.14);
 
   --muted: rgba(255, 255, 255, 0.07);
@@ -265,7 +269,9 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 2px);
+  /* the phone's bottom sheet */
+  --radius-2xl: calc(var(--radius) + 6px);
 
   --color-bg: var(--bg);
   --color-chrome: var(--chrome);
@@ -279,9 +285,9 @@
   --color-nav-active: var(--nav-active);
   --color-nav-mark: var(--nav-mark);
   --color-field-bg: var(--field-bg);
+  --color-field-line: var(--field-line);
   --color-field-border: var(--field-border);
   --color-field-hover-border: var(--field-hover-border);
-  --color-field-focus: var(--field-focus);
   --color-focus-halo: var(--focus-halo);
   --color-line: var(--line);
   --color-card-border: var(--card-border);
@@ -375,8 +381,7 @@
   /* shadows are not mapped: --shadow-* here would shadow our own names. Use shadow-(--shadow-pop). */
 }
 
-/* Fields alternate with their container (ticket 280): --field-bg is for the grey page and the drawer,
-   the card (a white surface) sets the other one. The border stays, it is the field's 3:1 boundary. */
-[data-slot="card"] {
-  --field-bg: var(--field-bg-on-surface);
+/* The light drawer is grey, so its fields go white (--surface), as in dark the drawer is lighter and the fields darker. */
+:root:not(.dark) [data-slot="drawer"] {
+  --field-bg: var(--surface);
 }

@@ -99,9 +99,26 @@ describe('the notice of a new version', () => {
     const status = notice.closest('[role="status"]')
     expect(status).not.toBeNull()
     expect(statuses).toContain(status)
-    expect(within(status as HTMLElement).getByRole('button', { name: 'Recargar' })).toBeTruthy()
+    // jsdom keeps a popover closed (hidden): the roles are asked with hidden.
+    expect(
+      within(status as HTMLElement).getByRole('button', { name: 'Recargar', hidden: true }),
+    ).toBeTruthy()
     expect(status?.contains(document.activeElement)).toBe(false)
-    expect(within(status as HTMLElement).queryByRole('button', { name: /cerrar/i })).toBeNull()
+    expect(
+      within(status as HTMLElement).queryByRole('button', { name: /cerrar/i, hidden: true }),
+    ).toBeNull()
+  })
+
+  it('E4 (ticket 313) is an ink toast, not the blue banner, with its text button', async () => {
+    const app = visit({ path: '/v/0', served: { 'X-App-Version': NEW } })
+    await app.settled()
+    await app.pass(NOTICE_AFTER)
+
+    const toast = (await screen.findByText(NOTICE)).closest('[popover]')
+
+    expect(toast?.className).toContain('bg-text')
+    expect(toast?.className).not.toContain('bg-info-bg')
+    expect(toast?.querySelector('svg')).not.toBeNull()
   })
 
   it('E5 «Recargar» reloads the page where it is', async () => {
@@ -109,7 +126,7 @@ describe('the notice of a new version', () => {
     await app.settled()
     await app.pass(NOTICE_AFTER)
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Recargar' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Recargar', hidden: true }))
 
     expect(app.reloads.count).toBe(1)
     expect(app.assigned).toEqual([])

@@ -391,7 +391,7 @@ const spinner = (
   <svg
     aria-hidden="true"
     viewBox="0 0 16 16"
-    className="absolute size-3 animate-spin motion-reduce:animate-none"
+    className="absolute size-3 animate-spin text-info motion-reduce:animate-none"
     fill="none"
     stroke="currentColor"
     strokeWidth="2"

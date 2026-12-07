@@ -120,9 +120,8 @@ export function AppShell({
                   <CloseIcon />
                 </button>
               </div>
-              {/* Notifications are the topbar bell here. */}
               <div className={cx(navScroll, '-mx-3 px-3')}>
-                {slots.search}
+                <SearchRow search={slots.search} notifications={slots.notifications} />
                 <nav aria-label={labels.navigation} className="flex flex-col gap-1">
                   {slots.nav}
                 </nav>
@@ -282,12 +281,7 @@ function Sidebar({
                 rail ? 'items-center self-stretch -mx-2 px-2' : '-mx-3 px-3',
               )}
             >
-              {(search || notifications) && (
-                <div className="flex w-full flex-col items-center gap-1">
-                  {search}
-                  {notifications}
-                </div>
-              )}
+              <SearchRow search={search} notifications={notifications} rail={rail} />
               <nav
                 aria-label={labels.navigation}
                 className="flex w-full flex-col items-center gap-1"
@@ -302,6 +296,28 @@ function Sidebar({
         </MenuScope>
       </PlaceContext>
     </aside>
+  )
+}
+
+// Search and notifications share one row: search, which grows, and the bell at its right. The rail stacks the two icons.
+// The slots are the features' own (their PRDs); the shell only lays them out, and draws nothing while both are empty.
+function SearchRow({
+  search,
+  notifications,
+  rail = false,
+}: Pick<Slots, 'search' | 'notifications'> & { rail?: boolean }) {
+  if (!(search || notifications)) return null
+
+  return rail ? (
+    <div className="flex w-full flex-col items-center gap-1">
+      {search}
+      {notifications}
+    </div>
+  ) : (
+    <div className="flex w-full items-center gap-1">
+      <div className="min-w-0 grow">{search}</div>
+      {notifications}
+    </div>
   )
 }
 
@@ -521,42 +537,65 @@ export function UserButton({
   )
 }
 
-// The account button at the end of a card screen's top bar (outside any shell): the avatar alone, round, 36 px
-// (44 on touch). The email is its accessible name and its tooltip; its menu opens downwards.
-export function AccountAvatarButton({
+// The account button at the end of a card screen's top bar (outside any shell): avatar, name, email and a chevron
+// down, 44 px high, like UserButton; with no name the email takes its place. On a phone only the avatar stays,
+// round and 44 px, and the text is then only its accessible name. Its menu opens downwards.
+export function AccountBarButton({
   avatar,
+  name,
   email,
   className,
   ...props
-}: Omit<ComponentProps<'button'>, 'children' | 'aria-label'> & {
+}: Omit<ComponentProps<'button'>, 'children' | 'name'> & {
   avatar: ReactNode
+  name: string | undefined
   email: string
 }) {
-  return (
-    <Tooltip content={email} side="bottom">
-      <button
-        type="button"
-        aria-label={email}
-        className={cx(
-          'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full pointer-coarse:h-11 pointer-coarse:w-11 hover:bg-nav-hover',
-          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui',
-          'aria-busy:cursor-progress aria-busy:opacity-60 aria-expanded:bg-nav-hover',
-          '[&>*]:size-7',
-          className,
+  const [cut, nameRef] = useIsCut()
+
+  const button = (
+    <button
+      type="button"
+      className={cx(
+        'flex h-11 shrink-0 items-center gap-2 rounded-lg ps-1.5 pe-2 text-start text-text-1 hover:bg-nav-hover',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui',
+        'aria-busy:cursor-progress aria-busy:opacity-60 aria-expanded:bg-nav-hover',
+        'max-sm:w-11 max-sm:justify-center max-sm:rounded-full max-sm:p-0',
+        className,
+      )}
+      {...props}
+    >
+      {avatar}
+      <span className="flex max-w-50 min-w-0 flex-col max-sm:sr-only">
+        <span
+          ref={nameRef}
+          dir="auto"
+          className="truncate text-body leading-4 font-semibold text-text"
+        >
+          {name ?? email}
+        </span>
+        {name && (
+          <span dir="auto" className="truncate text-xs leading-4 text-text-2">
+            {email}
+          </span>
         )}
-        {...props}
-      >
-        {avatar}
-      </button>
+      </span>
+      <svg aria-hidden="true" {...svg} className="size-4 shrink-0 text-text-2 max-sm:hidden">
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </button>
+  )
+
+  return (
+    <Tooltip content={name ?? email} side="bottom" disabled={!cut}>
+      {button}
     </Tooltip>
   )
 }
 
-// The empty place of AccountAvatarButton while the account loads, so the bar does not move when it arrives.
-export function AccountAvatarSlot() {
-  return (
-    <span aria-hidden="true" className="h-9 w-9 shrink-0 pointer-coarse:h-11 pointer-coarse:w-11" />
-  )
+// The empty place of AccountBarButton while the account loads, so the bar does not move when it arrives.
+export function AccountBarSlot() {
+  return <span aria-hidden="true" className="h-11 w-11 shrink-0" />
 }
 
 // The platform's entry of the sidebar foot, above the account button: a menu about the app, not about the

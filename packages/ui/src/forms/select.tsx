@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react'
 import { cx } from '../_shared/cx'
+import { controlBox } from './field-box'
 
 // docs/design/components.md, "Fields": same box as Input, chevron at the right, padding-right 32.
 export function Select({ className, children, ...props }: ComponentProps<'select'>) {
@@ -7,10 +8,8 @@ export function Select({ className, children, ...props }: ComponentProps<'select
     <div className="relative">
       <select
         className={cx(
-          'h-9 w-full appearance-none rounded-lg border border-field-border bg-field-bg pr-8 pl-3 text-body text-text',
-          'pointer-coarse:h-11 pointer-coarse:text-base hover:border-field-hover-border',
-          'focus:bg-field-focus focus:shadow-(--shadow-focus) focus:outline-none',
-          'aria-invalid:border-neg disabled:cursor-not-allowed disabled:bg-muted disabled:text-text-3',
+          controlBox,
+          'h-9 w-full appearance-none pr-8 pl-3 text-body text-text pointer-coarse:h-11 pointer-coarse:text-base',
           className,
         )}
         {...props}
