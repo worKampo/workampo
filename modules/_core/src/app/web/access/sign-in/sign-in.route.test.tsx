@@ -1,6 +1,6 @@
 // @vitest-environment-options {"jsdom":{"url":"https://app.test/"}}
 // jsdom keeps a __Host- cookie only on an https page; on http it drops it without a word.
-import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, configure, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
@@ -358,7 +358,7 @@ describe('choosing the language before signing in', () => {
     await initI18n(['es-ES'])
   })
 
-  it.fails('@id:access-304-1 the control is a radio group with each language in its own language, the active one checked', async () => {
+  it.fails('@id:access-280-1 the control is a radio group with each language in its own language, the active one checked', async () => {
     renderApp({ path: '/login', answer: signInApi })
 
     const group = await languageGroup()
@@ -512,6 +512,42 @@ describe('choosing the language before signing in', () => {
     await userEvent.tab({ shift: true })
 
     expect(document.activeElement).toBe(optionOf('English'))
+    // Only the checked option is in the tab order; the arrows reach the others.
+    expect(
+      screen
+        .getAllByRole('radio')
+        .filter((radio) => radio.tabIndex === 0)
+        .map((radio) => radio.getAttribute('aria-label')),
+    ).toEqual(['English'])
+    expect(optionOf('Español').tabIndex).toBe(-1)
+    expect(optionOf('Català').tabIndex).toBe(-1)
+  })
+
+  it.fails('@id:access-304-1 choosing «EN» on a Spanish /login keeps the email and switches to English', async () => {
+    await initI18n(['es-ES'])
+    renderApp({ path: '/login', answer: signInApi })
+    await userEvent.type(await screen.findByRole('textbox'), 'ana@example.com')
+    await languageGroup('Idioma')
+
+    await userEvent.click(optionOf('English'))
+
+    expect(await screen.findByRole('button', { name: 'Continue' })).toBeTruthy()
+    expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('ana@example.com')
+    expect(await languageGroup('Language')).toBeTruthy()
+    expect(checkedOptions()).toEqual(['English'])
+  })
+
+  it.fails('@id:access-304-1 each option shows a tooltip equal to its name in its own language', async () => {
+    renderApp({ path: '/login', answer: signInApi })
+    await languageGroup()
+
+    for (const name of ['English', 'Español', 'Català'] as const) {
+      fireEvent.focus(optionOf(name))
+
+      expect((await screen.findByRole('tooltip')).textContent).toBe(name)
+      fireEvent.blur(optionOf(name))
+      await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull())
+    }
   })
 
   it.fails('@id:access-94-1 a browser that refuses the cookie still switches for this visit, without an alert', async () => {
