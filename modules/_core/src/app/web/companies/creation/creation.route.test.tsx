@@ -89,6 +89,12 @@ async function typeSlug(slug: string) {
 }
 
 describe('creating a company', () => {
+  it('@id:companies-315-1 the tab is titled with the screen', async () => {
+    renderApp({ path: '/companies/new', answer: companiesApi() })
+
+    await waitFor(() => expect(document.title).toBe('Crear empresa · worKampo'))
+  })
+
   it('@id:companies-90-1 creating the company leads to its home', async () => {
     const created: Created[] = []
     const { router } = renderApp({ path: '/companies/new', answer: companiesApi({ created }) })
