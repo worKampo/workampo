@@ -18,7 +18,8 @@ import {
   TOKEN,
   writeCalls,
 } from '../work-test-support.mjs'
-import { pr, prBody, progressComment, prTitle, tagIssue } from './pr.mjs'
+import { pr } from './pr.mjs'
+import { prBody, progressComment, prTitle, tagIssue } from './pr-text.mjs'
 
 test('@wip(#n) becomes @issue(#n) only for the ticket', () => {
   assert.equal(
