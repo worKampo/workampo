@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { fakeApi, problem } from '../../_shared/testing/fake-api'
-import { checkSlug, createCompany, getCompanyContext, listMyCompanies } from './companies.api'
+import {
+  checkSlug,
+  createCompany,
+  getCompanyAddress,
+  getCompanyContext,
+  listMyCompanies,
+} from './companies.api'
 
 const company = {
   id: '01940000-0000-7000-8000-000000000201',
@@ -77,6 +83,15 @@ describe('companies api', () => {
       status: 404,
       code: 'companies.not_found',
     })
+  })
+})
+
+describe('company address api', () => {
+  it('@id:companies-328-2 reads what goes before and after the slug of a company address', async () => {
+    const { client, sent } = fakeApi(() => Response.json({ before: 'app.test/c/', after: '' }))
+
+    expect(await getCompanyAddress(client)).toEqual({ before: 'app.test/c/', after: '' })
+    expect(sent[0]).toMatchObject({ method: 'GET', url: 'https://app.test/api/companies/address' })
   })
 })
 

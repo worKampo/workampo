@@ -1,10 +1,12 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { LANGUAGES } from '@workampo/i18n'
 import { Button, buttonClassName } from '@workampo/ui/actions'
 import { Banner } from '@workampo/ui/feedback'
-import { Field, Form, FormActions, Input, InputGroup, Select } from '@workampo/ui/forms'
+import { Field, Form, FormActions, Input, Segmented } from '@workampo/ui/forms'
+import { Controller, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { useCompanyAddress } from '#app/use-cases/companies/creation/address/address.hook'
 import { SLUG_MAX } from '#domain/_shared/slug'
+import { LANGUAGE_OPTIONS } from '../../../_shared/i18n/language-options'
 import { inAppPath } from '../../../_shared/router/in-app-path'
 import { useNewCompanyPage } from './new-company.hook'
 
@@ -15,9 +17,6 @@ const SLUG_MESSAGES = {
   invalid: { success: undefined, error: 'new_company.invalid_format' },
   checking: { success: undefined, error: undefined },
 } as const
-
-// The path every company URL shares; the host varies by environment, so it is elided.
-const SLUG_PREFIX = '…/c/'
 
 export function NewCompanyForm() {
   const { t, i18n } = useTranslation(['companies', 'access', 'api', 'common'])
@@ -31,8 +30,9 @@ export function NewCompanyForm() {
     },
   })
   const slugMessage = SLUG_MESSAGES[page.slugStatus ?? 'checking']
-  const languageNames = new Intl.DisplayNames(i18n.resolvedLanguage, { type: 'language' })
   const errors = page.fieldErrorKeys
+  const address = useCompanyAddress().data
+  const slug = useWatch({ control: page.form.control, name: 'slug' })
   const slugError = errors.slug ?? (slugMessage.error && `companies:${slugMessage.error}`)
 
   return (
@@ -57,13 +57,13 @@ export function NewCompanyForm() {
       </Field>
       <Field
         label={t('new_company.url')}
+        {...(address ? { address: { before: address.before, slug, after: address.after } } : {})}
         hint={t('new_company.url_hint')}
         success={slugMessage.success && t(slugMessage.success)}
         error={slugError && t(slugError)}
       >
         {(control) => (
-          <InputGroup
-            prefix={SLUG_PREFIX}
+          <Input
             required
             aria-required
             spellCheck={false}
@@ -76,19 +76,23 @@ export function NewCompanyForm() {
           />
         )}
       </Field>
-      <Field
-        label={t('new_company.language')}
-        help={t('new_company.language_hint')}
-        error={errors.defaultLanguage && t(errors.defaultLanguage)}
-      >
-        {(control) => (
-          <Select {...control} {...page.form.register('defaultLanguage')}>
-            {LANGUAGES.map((language) => (
-              <option key={language} value={language}>
-                {capitalize(languageNames.of(language) ?? language, i18n.resolvedLanguage)}
-              </option>
-            ))}
-          </Select>
+      <Field label={t('new_company.language')} help={t('new_company.language_hint')} group>
+        {() => (
+          <Controller
+            control={page.form.control}
+            name="defaultLanguage"
+            render={({ field }) => (
+              <Segmented
+                label={t('new_company.language')}
+                value={field.value}
+                onValueChange={(next) => {
+                  const chosen = LANGUAGE_OPTIONS.find((option) => option.value === next)
+                  if (chosen) field.onChange(chosen.value)
+                }}
+                options={LANGUAGE_OPTIONS}
+              />
+            )}
+          />
         )}
       </Field>
       {page.askUserName && (
@@ -120,9 +124,4 @@ export function NewCompanyForm() {
       </FormActions>
     </Form>
   )
-}
-
-// Intl gives language names in lowercase in Spanish and Catalan («español»); a list item starts with a capital.
-function capitalize(text: string, locale: string | undefined) {
-  return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1)
 }

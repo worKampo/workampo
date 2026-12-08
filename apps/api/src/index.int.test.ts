@@ -240,8 +240,9 @@ it('the answer of csrf() also carries no-store and nosniff', async () => {
 const ORIGIN = 'https://app.test'
 const METHODS = ['GET', 'POST', 'PATCH', 'DELETE']
 const BINARY_SINGLETONS = ['logo', 'avatar']
-// Last segments that name a thing rather than a collection: singletons, aliases, collection checks.
-const SINGLETONS_AND_ALIASES = ['me', 'current', 'availability', ...BINARY_SINGLETONS]
+// Last segments that name a thing rather than a collection: singletons, aliases, collection reads
+// (`availability` checks a slug, `address` gives what surrounds one).
+const SINGLETONS_AND_ALIASES = ['me', 'current', 'availability', 'address', ...BINARY_SINGLETONS]
 // Action verbs (ADR-0078 rule 2.7), POST only; listed, since a verb may end in s (enable-writes).
 const ACTIONS = ['resend', 'move', 'deactivate', 'enable-writes', 'accept']
 const PARAM_EXCEPTIONS = [':slug', ':token', ':provider']

@@ -33,6 +33,8 @@ function companiesApi({
     if (pathname === '/api/me') return Response.json({ id: 'u1', email: 'ana@example.com', name })
     if (pathname === '/api/companies' && request.method === 'GET')
       return Response.json({ items: [], total: 0 })
+    if (pathname === '/api/companies/address')
+      return Response.json({ before: 'app.test/c/', after: '' })
     if (pathname === '/api/companies/availability') {
       const slug = searchParams.get('slug') ?? ''
       return Response.json({ available: !taken.includes(slug) })
@@ -193,7 +195,7 @@ describe('creating a company', () => {
     renderApp({ path: '/companies/new', answer: companiesApi({ name: 'Ana', created }) })
 
     await userEvent.type(await nameField(), 'Northwind Logistics')
-    await userEvent.selectOptions(screen.getByLabelText('Idioma por defecto'), 'Español')
+    await userEvent.click(screen.getByRole('radio', { name: 'Español' }))
     await screen.findByText(/^Disponible/)
     await userEvent.click(createButton())
 
@@ -358,21 +360,32 @@ describe('the polished creation screen', () => {
     ).toBeTruthy()
   })
 
-  it('@id:companies-166-2 the URL has the …/c/ prefix and a fixed hint before any error', async () => {
+  it('@id:companies-328-2 the URL has no prefix and the address below follows what I type', async () => {
     renderApp({ path: '/companies/new', answer: companiesApi({ name: 'Ana' }) })
 
     await nameField()
-    const prefix = screen.getByText('…/c/')
     const hint = screen.getByText(
       'Minúsculas, números y guiones; algunos nombres están reservados.',
     )
-    expect(prefix.getAttribute('aria-hidden')).toBe('true')
-    expect(prefix.getAttribute('dir')).toBe('ltr')
-    expect(
-      prefix.compareDocumentPosition(slugField()) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
+    expect(screen.queryByText('…/c/')).toBeNull()
+    // Only the label comes before the input: no group around it holds a prefix.
+    expect(slugField().previousElementSibling?.tagName).toBe('LABEL')
     expect(slugField().getAttribute('aria-invalid')).toBeNull()
-    expect(describedBy(slugField()).at(-1)).toBe(hint.id)
+    expect(describedBy(slugField())).toContain(hint.id)
+
+    await typeSlug('northwind')
+    const address = await screen.findByText(
+      (_, element) => element?.tagName === 'P' && element.textContent === 'app.test/c/northwind',
+    )
+    expect(address.getAttribute('dir')).toBe('ltr')
+    expect(address.querySelector('strong')?.textContent).toBe('northwind')
+    expect(describedBy(slugField())).toContain(address.id)
+    expect(
+      slugField().compareDocumentPosition(address) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+
+    await typeSlug('northwind-sur')
+    await waitFor(() => expect(address.querySelector('strong')?.textContent).toBe('northwind-sur'))
 
     await typeSlug('ab')
     await waitFor(() => expect(slugField().getAttribute('aria-invalid')).toBe('true'))

@@ -25,6 +25,12 @@ export async function checkSlug(client: ApiClient, slug: string) {
   return await response.json()
 }
 
+export async function getCompanyAddress(client: ApiClient) {
+  const response = await send(() => client.api.companies.address.$get())
+
+  return await response.json()
+}
+
 export async function getCompanyContext(client: ApiClient, slug: string) {
   // hc drops the route's trailing slash under its typed `index` key; the empty key keeps it.
   const route = (client.api.t[':slug'] as unknown as Record<'', SlugRoute['index']>)['']
