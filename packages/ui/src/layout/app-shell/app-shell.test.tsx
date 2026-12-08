@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { type ReactNode, useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../overlays/menu'
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../overlays/overlays'
 import {
   AccountBarButton,
   AppShell,

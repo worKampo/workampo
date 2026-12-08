@@ -1,19 +1,17 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import {
-  Menu,
-  MenuContent,
-  MenuHeader,
-  MenuItem,
-  MenuLabel,
-  MenuLink,
-  MenuRadioGroup,
-  MenuRadioItem,
-  MenuScope,
-  MenuSeparator,
-  MenuTag,
-  MenuTrigger,
-} from './menu'
+import { MenuItem } from './item/menu-item'
+import { MenuLink } from './item/menu-link'
+import { Menu } from './menu'
+import { MenuContent } from './menu-content'
+import { MenuScope } from './menu-scope'
+import { MenuTrigger } from './menu-trigger'
+import { MenuHeader } from './parts/menu-header'
+import { MenuLabel } from './parts/menu-label'
+import { MenuSeparator } from './parts/menu-separator'
+import { MenuTag } from './parts/menu-tag'
+import { MenuRadioGroup } from './radio/menu-radio-group'
+import { MenuRadioItem } from './radio/menu-radio-item'
 
 async function renderAccountMenu({ onSignOut = () => {}, busy = false } = {}) {
   render(

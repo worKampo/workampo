@@ -10,7 +10,7 @@ import {
   useState,
 } from 'react'
 import { cx } from '../../_shared/cx'
-import { MenuScope } from '../../overlays/menu'
+import { MenuScope } from '../../overlays/overlays'
 import { Tooltip } from '../../overlays/tooltip'
 import { SkipLink } from '../skip-link'
 

@@ -1,17 +1,16 @@
 export { AlertDialog } from './alert-dialog'
-export {
-  Menu,
-  MenuContent,
-  MenuHeader,
-  MenuIcon,
-  MenuItem,
-  MenuLabel,
-  MenuLink,
-  MenuRadioGroup,
-  MenuRadioItem,
-  MenuSeparator,
-  MenuTag,
-  MenuText,
-  MenuTrigger,
-} from './menu'
+export { MenuIcon } from './menu/item/menu-icon'
+export { MenuItem } from './menu/item/menu-item'
+export { MenuLink } from './menu/item/menu-link'
+export { Menu } from './menu/menu'
+export { MenuContent } from './menu/menu-content'
+export { MenuScope } from './menu/menu-scope'
+export { MenuTrigger } from './menu/menu-trigger'
+export { MenuHeader } from './menu/parts/menu-header'
+export { MenuLabel } from './menu/parts/menu-label'
+export { MenuSeparator } from './menu/parts/menu-separator'
+export { MenuTag } from './menu/parts/menu-tag'
+export { MenuText } from './menu/parts/menu-text'
+export { MenuRadioGroup } from './menu/radio/menu-radio-group'
+export { MenuRadioItem } from './menu/radio/menu-radio-item'
 export { Tooltip } from './tooltip'
