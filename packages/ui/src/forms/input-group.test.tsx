@@ -51,4 +51,55 @@ describe('InputGroup', () => {
     expect(group?.className).toMatch(/focus-within:/)
     expect(group?.className).toMatch(/border-b-neg/)
   })
+
+  it('hover picks out the bottom line of the whole group, unless it is disabled or read-only', () => {
+    const { prefix } = renderUrl()
+    const className = prefix.parentElement?.className ?? ''
+
+    expect(className).toContain(
+      'not-focus-within:not-has-aria-invalid:not-has-disabled:not-has-read-only-input:hover:border-b-field-hover-border',
+    )
+  })
+
+  it('disabled has no fill, a dashed line and muted text on the whole group', () => {
+    render(<InputGroup prefix="…/c/" aria-label="URL" disabled />)
+
+    const group = screen.getByText('…/c/').parentElement
+
+    expect(group?.className).toContain('has-disabled:border-dashed')
+    expect(group?.className).toContain('has-disabled:bg-transparent')
+    expect(group?.className).toContain('has-disabled:text-text-3')
+    expect((screen.getByRole('textbox', { name: 'URL' }) as HTMLInputElement).disabled).toBe(true)
+  })
+
+  it('read-only has no fill and a solid line on the whole group, and the text can be selected', () => {
+    render(<InputGroup prefix="…/c/" aria-label="URL" readOnly defaultValue="acme" />)
+
+    const group = screen.getByText('…/c/').parentElement
+    const input = screen.getByRole('textbox', { name: 'URL' }) as HTMLInputElement
+
+    expect(input.readOnly).toBe(true)
+    expect(input.value).toBe('acme')
+    expect(group?.className).toContain('has-read-only-input:bg-transparent')
+    expect(group?.className).toContain('has-read-only-input:border-x-border')
+    expect(group?.className).not.toContain('has-read-only-input:border-dashed')
+  })
+
+  it('read-only keeps the focus and error lines of an editable group', () => {
+    render(<InputGroup prefix="…/c/" aria-label="URL" readOnly />)
+
+    const className = screen.getByText('…/c/').parentElement?.className ?? ''
+
+    expect(className).toContain('focus-within:not-has-aria-invalid:border-b-ui')
+    expect(className).toContain('has-aria-invalid:border-b-neg')
+  })
+
+  it('the default cursor of read-only goes only on an enabled input, so a disabled group keeps not-allowed', () => {
+    render(<InputGroup prefix="…/c/" aria-label="URL" disabled />)
+
+    const className = screen.getByRole('textbox', { name: 'URL' }).className
+
+    expect(className).toContain('read-only-input:cursor-default')
+    expect(className).not.toMatch(/(?:^|\s)read-only:cursor-default/)
+  })
 })

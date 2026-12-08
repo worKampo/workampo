@@ -53,4 +53,15 @@ describe('Select', () => {
     expect(select.getAttribute('aria-describedby')).toBe(screen.getByText('Pick a language').id)
     expect(select.className).toContain('aria-invalid:border-b-neg')
   })
+
+  it('keeps the editable look: the fill, the line and the hover are not those of a read-only input', () => {
+    render(<Select aria-label="Language">{options}</Select>)
+
+    const { className } = screen.getByRole('combobox', { name: 'Language' })
+
+    expect(className).toContain('bg-field-bg')
+    expect(className).toContain('border-field-line')
+    expect(className).toContain('hover:border-b-field-hover-border')
+    expect(className).not.toMatch(/(?:^|\s)read-only-input:/)
+  })
 })

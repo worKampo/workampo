@@ -5,6 +5,10 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:is(.dark *));
+/* Only an input is read-only: an enabled `select` always matches `:read-only`. `:where` adds no specificity, so the focus and error lines of an editable field still win. */
+@custom-variant read-only-input (&:where(input:read-only:enabled));
+/* A box that holds an editable-looking input that is read-only: `:has(:read-only)` alone would match the prefix, which is not editable. */
+@custom-variant has-read-only-input (&:has(:where(input:read-only:enabled)));
 
 :root {
   color-scheme: light;
