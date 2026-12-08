@@ -1,10 +1,10 @@
 # Progress
 
 Ticket #294 archivos-cortos-y-de-un-solo-tipo-limite · Branch: feature/294-archivos-cortos-y-de-un-solo-tipo-limite
-Step: Define › Tasks done (cut of M: the tasks are approved)
-Done in this step: refinement reviewed and confirmed by the person (issue comment, scope edited by the coordinator; inline icons outside app-shell and menu are i#346), `.work/tasks.md` (10 tasks, 4 waves), T1 (failing tests: `{ todo }` in conventions.test.mjs, `it.fails` in toast.hook.test.ts), spec pass of the reviewer clean after its five test cases were added
+Step: Deliver › Pull request prepared (cut of M: `pnpm work pr` done)
+Done in this step: Build T2–T11 (one commit per task); Verify: spec pass of the reviewer, round 1 with no blocking findings, nit 1 fixed as T11 (`unfold`), nit 2 (`MenuScope` in the overlays barrel) kept by decision; full `pnpm e2e` green locally (web 119, api 47); Document: no visible change, so no help, changelog or living-spec gap; verification package in the issue's "Work log"
 In progress: —
-Next: Build › Implement, new session at max: `pnpm work resume 294`, wave 2 (T2 [P] T3 [P] T4 [P] T5 [P] T6 [P] T7) by implementers; the unmarking of T1's tests is in the notes of `.work/tasks.md`
-Waiting for human: —
+Next: Deliver › PR review, new session at max once the person has opened the PR and commented `@coderabbitai review`: `pnpm work pr`, then `pnpm work resume 294`, then `pnpm work review <pr> --wait` in the background
+Waiting for human: open the PR with the `gh pr create` command printed by `pnpm work pr`, and comment `@coderabbitai review`
 Open questions: —
-Updated: 2026-12-08 19:05
+Updated: 2026-12-08 20:30
