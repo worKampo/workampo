@@ -63,12 +63,6 @@ Rule: El formulario de crear empresa explica qué es una empresa, guía la URL y
     Given entro sin ninguna empresa
     Then veo, encima del formulario, qué es una empresa y que seré su propietario
 
-  @id:companies-166-2
-  Example: La URL muestra su prefijo y una ayuda antes de cualquier error
-    Given escribo la URL de la empresa
-    Then veo el prefijo de la dirección (…/c/) delante del campo
-    And veo la ayuda "Minúsculas, números y guiones; algunos nombres están reservados" antes de cualquier error
-
   @id:companies-166-3
   Example: Una URL libre se muestra disponible como estado positivo
     Given la URL está libre
@@ -83,6 +77,35 @@ Rule: El formulario de crear empresa explica qué es una empresa, guía la URL y
   Example: Un fallo general del servidor sale en un aviso negativo encima del formulario
     Given el servidor rechaza la creación por un fallo general, no porque la URL esté ocupada
     Then el error se muestra en un aviso negativo encima del formulario, con role alert
+
+@wip(#328)
+Rule: El campo de la URL lleva solo el slug y debajo muestra la dirección completa de la app de la empresa
+
+  @id:companies-328-1
+  Example: El campo de la URL no lleva prefijo
+    Given abro Crear empresa
+    Then el campo de la URL no tiene ningún prefijo delante
+    And escribo en él solo el slug
+
+  @id:companies-328-2
+  Example: Debajo veo la dirección completa mientras escribo
+    Given escribo "northwind" en el campo de la URL
+    Then debajo veo la dirección completa de la app de la empresa, con "northwind" en negrita
+    When cambio el slug a "northwind-sur"
+    Then la dirección de debajo cambia a la vez, con "northwind-sur" en negrita
+
+  @id:companies-328-3
+  Example: La ayuda y el estado siguen como hasta ahora
+    Given escribo una URL libre
+    Then veo la ayuda "Minúsculas, números y guiones; algunos nombres están reservados"
+    And "Disponible" se muestra en verde, como estado positivo
+
+  @id:companies-328-4
+  Example: El idioma por defecto se elige con el selector de idioma común
+    Given abro Crear empresa con la app en español
+    Then el idioma por defecto es el control segmentado EN · ES · CA con ES marcado
+    When elijo CA
+    Then la empresa se crea con el catalán como idioma por defecto
 
 @issue(#90)
 Rule: El formulario pide solo el nombre, la URL, el idioma por defecto y, si falta, el nombre de la persona
