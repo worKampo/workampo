@@ -11,7 +11,7 @@ import { observationAuthors } from '../observation/tickets.mjs'
 import { messagesLogArgs, parseRefs, postComments } from '../smoke/verification-comment.mjs'
 import { moveCard } from '../work/board/move-card.mjs'
 import { readComments } from '../work/github-cli.mjs'
-import { run } from './deploy.mjs'
+import { run } from './run.mjs'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const USAGE = 'Usage: node scripts/deploy/close-unobserved.mjs <sha> [<from>]'
