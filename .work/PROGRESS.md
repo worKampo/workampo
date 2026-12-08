@@ -1,10 +1,10 @@
 # Progress
 
 Ticket #296 tests-cortos-400-lineas-por-archivo-de · Branch: feature/296-tests-cortos-400-lineas-por-archivo-de
-Step: Build › Implement
-Done in this step: Tasks done: refinement reviewed (size:L, the person 2026-12-08), Security section, .work/plan.md, .work/tasks.md; wave 1 committed: T1 acceptance split (6a787d4, first code-path commit), T2 failing rule tests marked to flip (62543cb, 85a715d, 6781c22); reviewer spec pass: 1 finding, fixed
-In progress: —
-Next: Implement wave 2 (T3 to T8, implementers in parallel), then wave 3 (T9 to T14) and wave 4 (T15); recount the PR's files before pnpm work pr (stop over 100)
+Step: Build › Verify
+Done in this step: Implement done: waves 2-4, T3 to T15 committed (2b67b88..747b351); every split keeps its test names as a set and in count (checked by the orchestrator against the runner's lists); T5 widened srcLayoutErrors for a gatherer's split tests, T10 taught api-rules isTest the .test-support.ts files; PR at 75 files
+In progress: Verify: reviewer spec and security passes
+Next: Verify (reviewer spec + security, verification package), Document (none visible), then pnpm work pr and stop at the PR-prepared cut
 Waiting for human: —
 Open questions: —
-Updated: 2026-12-08 23:40
+Updated: 2026-12-09 00:30
