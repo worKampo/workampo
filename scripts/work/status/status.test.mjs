@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { nextStep } from '../board.mjs'
+import { nextStep } from '../board/ticket-fields.mjs'
+import { fakeIo } from '../test-support/fake-io.mjs'
 import {
   BOARD,
   COMMENTS,
   CONFIG,
   commentsOf,
-  fakeIo,
   ISSUES,
   PROGRESS,
   PRS,
-} from '../work-test-support.mjs'
+} from '../test-support/fixtures.mjs'
 import { help, status } from './status.mjs'
 
 const KEYS = [

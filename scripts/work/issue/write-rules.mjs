@@ -1,4 +1,5 @@
-import { localPaths, repoReaders } from '../../docs/check-docs.mjs'
+import { repoReaders } from '../../docs/check-docs.mjs'
+import { localPaths } from '../../docs/local-paths.mjs'
 import { CLOSING_HINT, closingRefs } from '../../lib/closing-keywords.mjs'
 import { findNoEntra } from '../../lib/no-entra.mjs'
 

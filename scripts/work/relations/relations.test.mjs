@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { CONFIG, fakeIo, refusal, writeCalls } from '../work-test-support.mjs'
+import { fakeIo, writeCalls } from '../test-support/fake-io.mjs'
+import { CONFIG } from '../test-support/fixtures.mjs'
+import { refusal } from '../work-test-support.mjs'
 import { block as blockVerb, subIssue } from './relations.mjs'
 
 const R = CONFIG.github.repository

@@ -5,20 +5,18 @@ import { sep } from 'node:path'
 import { test } from 'node:test'
 import { closeComment } from '../close/close.mjs'
 import { progressText } from '../start/start.mjs'
+import { fakeIo, IDENTITY, TOKEN, writeCalls } from '../test-support/fake-io.mjs'
 import {
   BRANCH_15,
   COMMENTS,
   CONFIG,
   commentsOf,
-  fakeIo,
-  IDENTITY,
   ISSUE_15,
   PROGRESS,
-  slashes,
-  TOKEN,
-  writeCalls,
-} from '../work-test-support.mjs'
-import { pr, prBody, progressComment, prTitle, tagIssue } from './pr.mjs'
+} from '../test-support/fixtures.mjs'
+import { slashes } from '../work-test-support.mjs'
+import { pr } from './pr.mjs'
+import { prBody, progressComment, prTitle, tagIssue } from './pr-text.mjs'
 
 test('@wip(#n) becomes @issue(#n) only for the ticket', () => {
   assert.equal(

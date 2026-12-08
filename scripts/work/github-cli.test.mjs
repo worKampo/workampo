@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import * as identity from './github/identity.mjs'
+import * as pushing from './github/push.mjs'
 import * as cli from './github-cli.mjs'
-import { CONFIG, fakeIo, slashes } from './work-test-support.mjs'
+import { fakeIo } from './test-support/fake-io.mjs'
+import { CONFIG } from './test-support/fixtures.mjs'
+import { slashes } from './work-test-support.mjs'
 
-const { boardFix, checkIdentity, ticketFromBranch } = cli
+const { ticketFromBranch } = cli
+const { boardFix, checkIdentity } = identity
 
 test('a ticket branch gives its number', () => {
   assert.equal(ticketFromBranch('feature/15-invite-by-email'), 15)
@@ -72,14 +77,14 @@ const noOrigin = (io) =>
 
 test('ensureAppToken leaves a GH_TOKEN that is already set', () => {
   const io = fakeIo({}, { env: { GH_TOKEN: 'ghs_set' } })
-  cli.ensureAppToken(io)
+  identity.ensureAppToken(io)
   assert.equal(io.env.GH_TOKEN, 'ghs_set')
   assert.deepEqual(io.calls, [])
 })
 
 test('ensureAppToken without GH_TOKEN runs app-token.mjs and sets the trimmed output', () => {
   const io = fakeIo({ node: 'ghs_fresh\n' })
-  cli.ensureAppToken(io)
+  identity.ensureAppToken(io)
   assert.equal(io.env.GH_TOKEN, 'ghs_fresh')
   assert.equal(io.calls.length, 1)
   assert.equal(io.calls[0][0], 'node')
@@ -90,7 +95,7 @@ test('ensureAppToken that cannot get a token throws, without sending the person 
   for (const answer of [new Error('no key'), '', '\n']) {
     const io = fakeIo({ node: answer })
     assert.throws(
-      () => cli.ensureAppToken(io),
+      () => identity.ensureAppToken(io),
       (error) =>
         /pnpm work acts as the agents' App/.test(error.message) &&
         /token/.test(error.message) &&
@@ -104,19 +109,19 @@ test('ensureAppToken that cannot get a token throws, without sending the person 
 test('remote, fetch and push use the https URL, never origin, even with no GH_TOKEN in the environment', () => {
   const url = `https://github.com/${CONFIG.github.repository}.git`
   const token = fakeIo({}, { env: { GH_TOKEN: 'x' } })
-  assert.equal(cli.remoteOf(CONFIG, token), url)
+  assert.equal(pushing.remoteOf(CONFIG, token), url)
 
   const bare = fakeIo({ 'git ': '' })
   try {
-    assert.equal(cli.remoteOf(CONFIG, bare), url)
+    assert.equal(pushing.remoteOf(CONFIG, bare), url)
   } catch {
     // Throwing without a token is allowed; answering origin is not.
   }
   const ref = 'refs/heads/master'
   const act = (...call) => bare.run(...call)
   for (const call of [
-    () => cli.fetchRef({ ref, config: CONFIG, io: bare, act }),
-    () => cli.push(bare, { branch: 'feature/1-x', args: {}, config: CONFIG }),
+    () => pushing.fetchRef({ ref, config: CONFIG, io: bare, act }),
+    () => pushing.push(bare, { branch: 'feature/1-x', args: {}, config: CONFIG }),
   ])
     try {
       call()

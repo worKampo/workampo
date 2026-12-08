@@ -2,7 +2,7 @@
 // fails at commit time and not only in check:pr, where fixing it means rewriting history (#198).
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { branchTicket } from '../checks/context.mjs'
+import { branchTicket } from '../checks/context/context.mjs'
 
 const CLI = fileURLToPath(new URL('../../node_modules/@commitlint/cli/cli.js', import.meta.url))
 

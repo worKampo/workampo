@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { fakeIo } from '../test-support/fake-io.mjs'
 import {
   BOARD,
   COMMENTS,
   CONFIG,
   commentsOf,
   data,
-  fakeIo,
   ISSUES,
   PRS,
-} from '../work-test-support.mjs'
+} from '../test-support/fixtures.mjs'
 import { buildInbox, inbox } from './inbox.mjs'
 
 test('inbox --json: compact items of kind, text and url', () => {

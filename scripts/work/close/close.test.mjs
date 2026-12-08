@@ -1,17 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import {
-  BOARD_API,
-  CONFIG,
-  fakeIo as fakeBareIo,
-  IDENTITY,
-  ISSUE_15,
-  joined,
-  MAIN,
-  slashes,
-  workspaceGit,
-  writeCalls,
-} from '../work-test-support.mjs'
+import { BOARD_API, fakeIo as fakeBareIo, IDENTITY, writeCalls } from '../test-support/fake-io.mjs'
+import { CONFIG, ISSUE_15 } from '../test-support/fixtures.mjs'
+import { joined, MAIN, slashes, workspaceGit } from '../work-test-support.mjs'
 import { close } from './close.mjs'
 
 // pnpm work always holds the App token by the time a command runs.

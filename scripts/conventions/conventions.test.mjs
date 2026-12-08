@@ -48,10 +48,9 @@ test('a folder with more than 8 code files fails; tests do not count', () => {
     [],
   )
   assert.match(rules.folderSizeErrors(folder('b', { count: 9 }))[0], /^b\/: 9 code files/)
-  assert.deepEqual(
-    rules.folderSizeErrors(folder('scripts/checks', { count: 14, suffix: '.mjs' })),
-    [],
-  )
+  const checks = rules.folderSizeErrors(folder('scripts/checks', { count: 14, suffix: '.mjs' }))
+  assert.equal(checks.length, 1)
+  assert.match(checks[0], /^scripts\/checks\/: 14 code files/)
 })
 
 test('an app-core hook folder needs its API use case twin; hooks at the domain root are exempt', () => {
@@ -258,7 +257,7 @@ test('the whole run gathers every rule', () => {
 
 const lines = (count) => Array.from({ length: count }, (_, i) => `const a${i} = ${i}`).join('\n')
 
-test('a code file of apps, modules or packages has at most 200 lines', () => {
+test('a code file of apps, modules, packages or scripts has at most 200 lines', () => {
   const path = 'modules/_core/src/app/web/_shared/toast/toast.tsx'
 
   assert.deepEqual(fileLengthErrors({ path, text: lines(200) }), [])
@@ -270,10 +269,16 @@ test('a code file of apps, modules or packages has at most 200 lines', () => {
   assert.deepEqual(fileLengthErrors({ path: 'packages/x/src/a.contract.ts', text: lines(300) }), [])
   assert.deepEqual(fileLengthErrors({ path: 'apps/web/src/a.test.tsx', text: lines(300) }), [])
   assert.deepEqual(fileLengthErrors({ path: 'packages/ui/src/env.d.ts', text: lines(300) }), [])
-  assert.deepEqual(
-    fileLengthErrors({ path: 'scripts/conventions/conventions.mjs', text: lines(300) }),
-    [],
-  )
+  assert.deepEqual(fileLengthErrors({ path: 'scripts/x/y.test.mjs', text: lines(300) }), [])
+  assert.deepEqual(fileLengthErrors({ path: 'scripts/x/y.d.ts', text: lines(300) }), [])
+  assert.deepEqual(fileLengthErrors({ path: 'scripts/x/y.mjs', text: lines(200) }), [])
+  assert.deepEqual(fileLengthErrors({ path: 'scripts/x/y.mjs', text: `${lines(200)}\n` }), [])
+  const scriptErrors = fileLengthErrors({
+    path: 'scripts/conventions/conventions.mjs',
+    text: lines(300),
+  })
+  assert.equal(scriptErrors.length, 1)
+  assert.ok(scriptErrors[0].startsWith('scripts/conventions/conventions.mjs'))
 })
 
 test('a .tsx exports one component; a ui family may export more', () => {

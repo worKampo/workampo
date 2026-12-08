@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { adrHeader, anchors, brokenLinks, check, slug, wikilinks } from './check-docs.mjs'
+import { adrHeader } from './adr-header.mjs'
+import { check } from './check-docs.mjs'
+import { anchors, brokenLinks, slug, wikilinks } from './links.mjs'
 
 const INDEX = [
   '| ADR | Title | Status |',
@@ -133,7 +135,7 @@ test('wikilinks: ignored inside a fence nested in a list item', () => {
 
 // Ticket 262: no machine path or local folder name in a tracked file (ADR-0043).
 // Every string the real rule rejects is built from parts, so this file passes it.
-const loadLocalPaths = async () => (await import('./check-docs.mjs')).localPaths
+const loadLocalPaths = async () => (await import('./local-paths.mjs')).localPaths
 const PROTO = ['..', 'prototype'].join('/')
 const OLD_VERIFY = ['workampo', 'verify'].join('-')
 const PROFILE = `name: x\nworkspace:\n  ticket: ../tkt-work\n  prototype: ${PROTO}\n  reference: ../old-code\n`
@@ -210,13 +212,13 @@ test('localPaths: the check itself and .work/ are exempt; project.yaml only from
   const text = `${OLD_VERIFY} ../tkt-work`
   const docs = {
     'project.yaml': `${PROFILE}# ${text}\n`,
-    'scripts/docs/check-docs.mjs': text,
+    'scripts/docs/local-paths.mjs': text,
     '.work/plan.md': text,
     'docs/x/c.md': text,
   }
   const repoWith = repo(docs)
   const problems = check(
-    ['project.yaml', 'scripts/docs/check-docs.mjs', '.work/plan.md', 'docs/x/c.md'],
+    ['project.yaml', 'scripts/docs/local-paths.mjs', '.work/plan.md', 'docs/x/c.md'],
     repoWith,
   )
   assert.ok(problems.length >= 1)

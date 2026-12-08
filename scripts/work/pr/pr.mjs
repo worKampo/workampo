@@ -1,86 +1,38 @@
 import { tmpdir } from 'node:os'
 import { join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { hasLabel, moveCard } from '../board.mjs'
+import { moveCard } from '../board/move-card.mjs'
+import { assertIdentity } from '../github/identity.mjs'
+import { push } from '../github/push.mjs'
 import {
   actor,
-  assertIdentity,
   ghJson,
   isHeadedBy,
   latestProgress,
   PROGRESS_FILE,
   parentOf,
-  push,
   readComments,
   ticketFromBranch,
   trustedAuthors,
   tryRun,
   viewIssue,
 } from '../github-cli.mjs'
+import {
+  PLACEHOLDER,
+  prBody,
+  prLabels,
+  progressComment,
+  prTitle,
+  summaryText,
+  tagIssue,
+  trailers,
+} from './pr-text.mjs'
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 const PLAN_FILE = '.work/plan.md'
 const TASKS_FILE = '.work/tasks.md'
 const SPECS_DIR = 'modules/_core/docs'
 const PLAN_HEADING = /^\s*#{1,6}\s*Plan\s*$/
-const TYPE_BY_LABEL = [
-  ['type:feature', 'feat'],
-  ['type:bug', 'fix'],
-]
-
-export function trailers(number, parent) {
-  return [`Refs: #${number}`, parent && `PRD: #${parent}`].filter(Boolean).join('\n')
-}
-
-export function tagIssue(text, number) {
-  return text.replaceAll(`@wip(#${number})`, `@issue(#${number})`)
-}
-
-export function prTitle(issue, title) {
-  if (title) return title
-  const type = TYPE_BY_LABEL.find(([label]) => hasLabel(issue, label))?.[1] ?? 'chore'
-  const subject = issue.title.trim().replace(/\.$/, '')
-  return `${type}: ${subject[0].toLowerCase()}${subject.slice(1)}`
-}
-
-export function prLabels(issue) {
-  return (issue.labels ?? [])
-    .map((label) => label.name)
-    .filter((name) => /^(type|area|size):/.test(name))
-}
-
-const PLACEHOLDER = '<!-- Filled by the agent:'
-
-// The heading is ours: a summary that starts with its own would show it twice.
-// Only the heading and the blank lines after it go: the first line's indentation stays.
-// A heading has at most 3 leading spaces; with 4 it is a line of a code block and stays.
-const summaryText = (summary) =>
-  summary?.replace(/^(?:[ \t]*\r?\n)*[ ]{0,3}## Summary[ \t]*(\r?\n[ \t]*)*\r?\n/, '').trimEnd()
-
-export function prBody({ number, parent, summary }) {
-  const text = summaryText(summary)
-
-  return `${parent ? `PRD #${parent}` : 'PRD: none'}\nTicket #${number}
-
-## Summary
-
-${text || `${PLACEHOLDER} pnpm work pr --body-file <summary.md> -->`}
-`
-}
-
-// Opening the PR is step 8 whatever step .work/PROGRESS.md was last left at.
-export function progressComment(progress, tasks) {
-  const table = (tasks ?? '').split(/\r?\n/).filter((line) => line.startsWith('|'))
-  const atReview = progress
-    .trim()
-    .replace(/^Step: .*$/m, 'Step: Deliver › Pull request')
-    .replace(
-      /^Next: .*$/m,
-      'Next: review rounds with `pnpm work review <pr> --wait` (docs/process/cycle.md#pr-review)',
-    )
-
-  return `${atReview}${table.length ? `\n\n## Tasks\n\n${table.join('\n')}` : ''}\n`
-}
 
 const removalMessage = (number) => `chore: remove ticket ${number} temporaries before the PR`
 

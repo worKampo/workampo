@@ -1,15 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { pushEnv } from '../github-cli.mjs'
-import {
-  CONFIG,
-  fakeIo,
-  joined,
-  MAIN,
-  slashes,
-  TOKEN,
-  workspaceGit,
-} from '../work-test-support.mjs'
+import { pushEnv } from '../github/push.mjs'
+import { fakeIo, TOKEN } from '../test-support/fake-io.mjs'
+import { CONFIG } from '../test-support/fixtures.mjs'
+import { joined, MAIN, slashes, workspaceGit } from '../work-test-support.mjs'
 import { syncMaster } from './sync.mjs'
 
 const main = slashes(MAIN)

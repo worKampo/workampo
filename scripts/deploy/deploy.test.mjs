@@ -1,15 +1,10 @@
 // Over 300 lines: every case drives one fake deploy (fakeIo); the deploy is a critical path kept whole.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import {
-  affectedWorkers,
-  d1Databases,
-  deploy,
-  deployMessage,
-  githubOutput,
-  parseArgs,
-  WORKERS,
-} from './deploy.mjs'
+import { deploy, githubOutput, parseArgs } from './deploy.mjs'
+import { affectedWorkers, WORKERS } from './stale.mjs'
+import { deployMessage } from './worker.mjs'
+import { d1Databases } from './wrangler-config.mjs'
 
 const SHA = 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678'
 const DEPLOYED = 'ffffffffffffffffffffffffffffffffffffffff'

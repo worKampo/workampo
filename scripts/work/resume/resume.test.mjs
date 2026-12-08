@@ -2,23 +2,27 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { latestProgress, trustedAuthors } from '../github-cli.mjs'
 import { help } from '../status/status.mjs'
+import { fakeIo } from '../test-support/fake-io.mjs'
 import {
   BOARD,
   COMMENTS,
   CONFIG,
   commentsOf,
-  fakeIo,
   ISSUES,
-  inMain,
-  inOrder,
-  joined,
-  MAIN,
   PROGRESS,
   PRS,
+} from '../test-support/fixtures.mjs'
+import {
   READING_ALL_SIZES,
   READING_COMPANIES,
   READING_FILES,
   READING_M_EXTRA,
+} from '../test-support/reading.mjs'
+import {
+  inMain,
+  inOrder,
+  joined,
+  MAIN,
   slashes,
   TICKET_DIR,
   ticketFolderFiles,

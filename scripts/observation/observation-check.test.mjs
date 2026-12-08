@@ -1,27 +1,13 @@
-// Over 300 lines: the tests follow observation-check.mjs one to one, which stays whole (see its first line).
+// Over 300 lines: the tests of the five files of scripts/observation/, kept whole since a test file is not code.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { test } from 'node:test'
-import {
-  buildComment,
-  fetchJson,
-  healthSignal,
-  judge,
-  marker,
-  NOTHING_DEPLOYED,
-  observationAuthors,
-  pendingDeploys,
-  readHealth,
-  readSentry,
-  sentryQuery,
-  sentrySignal,
-  successTime,
-  ticketAction,
-  uptimeRange,
-  uptimeSignal,
-  verdictStep,
-} from './observation-check.mjs'
+import { pendingDeploys } from './deploys.mjs'
+import { NOTHING_DEPLOYED, successTime } from './observation-check.mjs'
+import { buildComment, healthSignal, judge, sentrySignal, uptimeSignal } from './signals.mjs'
+import { fetchJson, readHealth, readSentry, sentryQuery, uptimeRange } from './sources.mjs'
+import { marker, observationAuthors, ticketAction, verdictStep } from './tickets.mjs'
 
 const config = { github: { account: 'workampo-dev', agentsApp: { name: 'workampo-agents' } } }
 const HEALTH = 'https://app.example.com/health'

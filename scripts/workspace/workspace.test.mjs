@@ -1,15 +1,9 @@
 import assert from 'node:assert/strict'
 import { join, resolve } from 'node:path'
 import { test } from 'node:test'
-import {
-  COMMON_DIR,
-  CONFIG,
-  commonDirAt,
-  fakeIo,
-  MAIN,
-  slashes,
-  WORKSPACE,
-} from '../work/work-test-support.mjs'
+import { fakeIo } from '../work/test-support/fake-io.mjs'
+import { CONFIG, WORKSPACE } from '../work/test-support/fixtures.mjs'
+import { COMMON_DIR, commonDirAt, MAIN, slashes } from '../work/work-test-support.mjs'
 import {
   LOCAL_FILE,
   mainFolder,

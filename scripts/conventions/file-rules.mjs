@@ -5,6 +5,7 @@ import { isCode } from './structure-rules.mjs'
 const MAX_LINES = 200
 const MAX_PRIVATE_COMPONENTS = 2
 const IN_SCOPE = /^(?:apps|modules|packages)\//
+const LENGTH_SCOPE = /^(?:apps|modules|packages|scripts)\//
 
 const inScope = (path) => IN_SCOPE.test(path) && isCode(path)
 const isTsx = (path) => inScope(path) && path.endsWith('.tsx')
@@ -18,7 +19,7 @@ const pascalCase = (base) =>
     .join('')
 
 export function fileLengthErrors({ path, text }) {
-  if (!inScope(path)) return []
+  if (!(LENGTH_SCOPE.test(path) && isCode(path))) return []
   const count = text.replace(/\n$/, '').split('\n').length
 
   return count > MAX_LINES

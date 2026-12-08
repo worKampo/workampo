@@ -1,5 +1,5 @@
-import { checkReviewArgs, REVIEW_HELP } from './review.mjs'
-import { checkVerifyArgs, RUN_HELP, VERIFY_HELP } from './verify.mjs'
+import { checkReviewArgs, REVIEW_HELP } from './review/review.mjs'
+import { checkVerifyArgs, RUN_HELP, VERIFY_HELP } from './verify/verify.mjs'
 
 const COMMANDS = [
   'help',
