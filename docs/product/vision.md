@@ -49,8 +49,9 @@ Lo imprescindible para que los primeros clientes prueben la herramienta. Vive en
 | **Marketing site, help and legal** (PRD #15) | Landing y textos legales (RGPD, cookies) |
 | **Account deletion and data rights** (PRD #16) | Borrar la cuenta y exportar los datos |
 | **Backups and recovery** (PRD #17) | Entero |
+| **Staff backoffice** (PRD #14) | Su corte MVP, el de #331, #332 y #335 a #344: acceso y página Personal del backoffice (alta por invitación, [ADR-0088](../adr/0088-backoffice-staff-joins-by-invitation-with-a-role.md)), empresas con revisión, suspensión, traspaso, «Entrar como» de solo lectura y exportación a petición, usuarios con bloqueo y salud del sistema |
 
-De plataforma entran los casos límite del despliegue y de la ventana de observación (#36), las alertas de Sentry (#48) y el check de palabras de cierre con `verify` sin credenciales (#57). En Post-MVP: Plans and billing (#13), Company public site (#12), Staff backoffice (#14), Global templates (#21), las mejoras del proceso (#18, #19, #20, #27, #32, #34), la guía de marca fuera del código (#60) y los spikes #22, #24 y #25. La lista viva es el milestone [Post-MVP](https://github.com/worKampo/workampo/milestone/2).
+De plataforma entran los casos límite del despliegue y de la ventana de observación (#36), las alertas de Sentry (#48) y el check de palabras de cierre con `verify` sin credenciales (#57). En Post-MVP: Plans and billing (#13), Company public site (#12), el resto de Staff backoffice (#14, lo que no está en la tabla de arriba), Global templates (#21), las mejoras del proceso (#18, #19, #20, #27, #32, #34), la guía de marca fuera del código (#60) y los spikes #22, #24 y #25. La lista viva es el milestone [Post-MVP](https://github.com/worKampo/workampo/milestone/2).
 
 ## Roadmap (Now / Next / Later)
 

@@ -34,7 +34,7 @@ The member the company is addressed through; data in `core_company_contacts`, no
 
 ### staff
 
-The platform team, separate from company roles; enters a company through "Enter as". [ADR-0050](adr/0050-enter-as-staff-impersonation.md).
+The platform team, separate from company roles; it has two roles, Administrator and Support, joins by invitation from a page of the backoffice and enters a company through "Enter as". [ADR-0088](adr/0088-backoffice-staff-joins-by-invitation-with-a-role.md), [ADR-0050](adr/0050-enter-as-staff-impersonation.md).
 
 ### tenant
 

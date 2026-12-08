@@ -30,9 +30,13 @@ In the previous project the permission catalog lived in the database, synced fro
 - **Always at least one owner**: there can be several. The rule is checked in the domain and the write goes in a single `batch()` that checks it again; if two owners remove each other's role at the same time, one gets `companies.last_owner`. The sole owner cannot leave or delete their account without transferring ownership first ([ADR-0027](0027-legal-and-data-protection.md)).
 - **Role changes take effect instantly**: the role is read from the database on every request, together with the membership that is already loaded when resolving the company. Never from the JWT or a session cache.
 - **Interface**: what the role does not allow does not appear. Disabled with a tooltip only when the reason is not the role (sole owner) or in a read-only staff session ([ADR-0050](0050-enter-as-staff-impersonation.md)). A whole page without permission shows the "No access" state (`docs/design/patterns.md`).
-- **Staff**: its own table in `DB_GLOBAL` (`staff_members`), separate from company roles. A single role for now, `admin`; `support` is added when the first support person joins. Staff additions and removals are done by the person with a script (🧑), with no screen.
+- **Staff**: its own table in `DB_GLOBAL` (`staff_members`), separate from company roles. A single role for now, `admin`; `support` is added when the first support person joins. Staff additions and removals are done by the person with a script (🧑), with no screen. *Replaced on 2026-12-08 by [ADR-0088](0088-backoffice-staff-joins-by-invitation-with-a-role.md): two roles, `admin` and `support`, and additions by invitation from a page of the backoffice.*
 - **Staff in "Enter as"** ([ADR-0050](0050-enter-as-staff-impersonation.md)): in read-only mode they see the same as an owner. With write enabled they act as an owner except for a list of forbidden actions: deleting the company, transferring ownership and changing plan or payment. Everything is recorded in the audit of [ADR-0050](0050-enter-as-staff-impersonation.md).
 
 ## Consequences
 
 See Decision.
+
+## Updates
+
+- 2026-12-08 (the person, ticket 331): the Staff point of the Decision (a single `admin` role and additions and removals by a script) is replaced by [ADR-0088](0088-backoffice-staff-joins-by-invitation-with-a-role.md): two roles, `admin` and `support`, and additions by invitation from a page of the backoffice. The rest of this ADR stays.

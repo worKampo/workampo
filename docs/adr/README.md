@@ -97,7 +97,8 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0051](0051-stripe-checkout-and-customer-portal.md) | Billing with Stripe Checkout and Customer Portal | accepted |
 | [ADR-0052](0052-living-specs-only-and-flow-by-size.md) | Only living specs in `master`, and flow by size | accepted (`pnpm work verify` updated 2026-11-28; ticket folder 2026-12-04, ADR-0081; UI design in S partly replaced by ADR-0084) |
 | [ADR-0053](0053-code-conventions.md) | Code conventions | accepted (partly replaced by ADR-0075, role in `members` superseded by ADR-0072) |
-| [ADR-0054](0054-roles-and-permissions.md) | Roles and permissions | accepted (roles in code only, one role per member for the whole company and the three-role matrix superseded by ADR-0072) |
+| [ADR-0054](0054-roles-and-permissions.md) | Roles and permissions | accepted (roles in code only, one role per member for the whole company and the three-role matrix superseded by ADR-0072; the Staff point partly replaced by ADR-0088) |
+| [ADR-0088](0088-backoffice-staff-joins-by-invitation-with-a-role.md) | The backoffice staff joins by invitation, with a role | accepted (replaces the Staff point of ADR-0054) |
 
 ## Delivery, tooling and data
 
