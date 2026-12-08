@@ -62,6 +62,9 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 | Search | Input with a 16 px icon at left 12, padding-left 36; a table's search is white (`--surface`); label visually hidden |
 | Form | `Form` stacks its fields and actions 16 px apart and turns off the browser's validation; our messages show the errors. When it opens, its first field takes the focus, since the form is the page's task (the person, 2026-11-25); a form that is not, such as a list's filters, opts out with `focusFirstField={false}`. One form per screen takes the focus: with two, the one that is not the screen's task opts out, or the last one shown would win. `FormActions` holds its buttons right-aligned, secondary then primary, 8 px apart, wrapping on a narrow screen |
 
+- **E1 address line.** `Field` with `address={{ before, slug, after }}` shows under its control, before the hint, the full address in 12/16 `--text-2` with the slug in bold, `dir="ltr"`, linked to the control in `aria-describedby` after the status and the hint (ticket 328).
+- **E2 group.** `Field` with `group` is for a control that is a radio group, not an input: its label is text (`aria-hidden`), not a `label` pointing at nothing, and the group names itself (ticket 328).
+
 ### Choice controls
 
 | Component | shadcn | Spec |
@@ -73,6 +76,8 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 | Tabs | `Tabs` | 36 high, 13 px, bottom border `--border`; selected: 2 px `--text` underline, weight 600. `role="tablist"` / `tab` / `aria-selected`; scrolls horizontally on narrow screens |
 | Filters button | secondary `Button` + `Popover` (bottom sheet on touch) | Not built yet; PRD #11 builds it. An icon and the summary of the active filters, plus a × icon button «Quitar filtros» while any is active. The form inside has checkbox groups with each option's count and a primary «Ver N miembros». Behaviour: [patterns](patterns.md#lists) (ticket 209, 2026-11-28, replacing the filter chips) |
 | Tag | custom | 24 high pill, `--muted`; a 20 px remove button with `aria-label="Remove …"`; error variant `--neg-bg` / `--neg` (e.g. an invalid email) |
+
+- **E1 described group.** `Segmented` forwards `aria-describedby` to its radio group, so a help text can describe it (ticket 328).
 
 ## Content
 

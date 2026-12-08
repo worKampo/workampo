@@ -3,20 +3,27 @@ import { cx } from '../_shared/cx'
 
 type ControlProps = { id: string; 'aria-invalid'?: true; 'aria-describedby'?: string }
 
-// The label, a fixed hint, the status (error, success or help) and the ids that tie them to the control.
+// The label, the address an input makes, a fixed hint, the status (error, success or help) and the ids
+// that tie them to the control. `address` is the full address under a slug field, with the slug in bold
+// (docs/design/components.md, "Address field"). `group` is for a control that names itself, such as a
+// radiogroup: the label is text, not a `label` that would point at nothing.
 export function Field({
   label,
+  address,
   hint,
   help,
   success,
   error,
+  group,
   children,
 }: {
   label: ReactNode
+  address?: { before: string; slug: string; after: string }
   hint?: ReactNode
   help?: ReactNode
   success?: ReactNode
   error?: ReactNode
+  group?: boolean
   children: (control: ControlProps) => ReactNode
 }) {
   const id = useId()
@@ -24,19 +31,45 @@ export function Field({
   const message = error || success || help
   const messageId = `${id}-message`
   const hintId = `${id}-hint`
-  const describedBy = [message && messageId, hint && hintId].filter(Boolean).join(' ')
+  const addressId = `${id}-address`
+  const describedBy = [message && messageId, hint && hintId, address && addressId]
+    .filter(Boolean)
+    .join(' ')
   const positive = !error && Boolean(success)
+  const control = children({
+    id,
+    ...(error ? { 'aria-invalid': true } : {}),
+    ...(describedBy ? { 'aria-describedby': describedBy } : {}),
+  })
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-xs leading-4 font-medium text-text-1">
-        {label}
-      </label>
-      {children({
-        id,
-        ...(error ? { 'aria-invalid': true } : {}),
-        ...(describedBy ? { 'aria-describedby': describedBy } : {}),
-      })}
+      {group ? (
+        <span aria-hidden="true" className="text-xs leading-4 font-medium text-text-1">
+          {label}
+        </span>
+      ) : (
+        <label htmlFor={id} className="text-xs leading-4 font-medium text-text-1">
+          {label}
+        </label>
+      )}
+      {group ? (
+        // The group is as wide as its options, not as the column.
+        <div className="flex">{control}</div>
+      ) : (
+        control
+      )}
+      {address && (
+        <p
+          id={addressId}
+          dir="ltr"
+          className="text-xs leading-4 text-text-2 [overflow-wrap:anywhere]"
+        >
+          {address.before}
+          <strong className="font-bold text-text">{address.slug}</strong>
+          {address.after}
+        </p>
+      )}
       {hint && (
         <p id={hintId} className="text-xs leading-4 text-text-2">
           {hint}

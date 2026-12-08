@@ -33,6 +33,8 @@ function companiesApi({
     if (pathname === '/api/me') return Response.json({ id: 'u1', email: 'ana@example.com', name })
     if (pathname === '/api/companies' && request.method === 'GET')
       return Response.json({ items: [], total: 0 })
+    if (pathname === '/api/companies/address')
+      return Response.json({ before: 'app.test/c/', after: '' })
     if (pathname === '/api/companies/availability') {
       const slug = searchParams.get('slug') ?? ''
       return Response.json({ available: !taken.includes(slug) })
@@ -193,11 +195,26 @@ describe('creating a company', () => {
     renderApp({ path: '/companies/new', answer: companiesApi({ name: 'Ana', created }) })
 
     await userEvent.type(await nameField(), 'Northwind Logistics')
-    await userEvent.selectOptions(screen.getByLabelText('Idioma por defecto'), 'Español')
+    await userEvent.click(screen.getByRole('radio', { name: 'Español' }))
     await screen.findByText(/^Disponible/)
     await userEvent.click(createButton())
 
     await waitFor(() => expect(created[0]?.body).toMatchObject({ defaultLanguage: 'es' }))
+  })
+
+  it('@id:companies-328-4 the language is the EN · ES · CA selector, on ES, and the one I choose is sent', async () => {
+    const created: Created[] = []
+    renderApp({ path: '/companies/new', answer: companiesApi({ name: 'Ana', created }) })
+
+    await userEvent.type(await nameField(), 'Northwind Logistics')
+    const radios = screen.getAllByRole('radio')
+    expect(radios.map((radio) => radio.textContent)).toEqual(['EN', 'ES', 'CA'])
+    expect(screen.getByRole('radio', { name: 'Español' }).getAttribute('aria-checked')).toBe('true')
+    await userEvent.click(screen.getByRole('radio', { name: 'Català' }))
+    await screen.findByText(/^Disponible/)
+    await userEvent.click(createButton())
+
+    await waitFor(() => expect(created[0]?.body).toMatchObject({ defaultLanguage: 'ca' }))
   })
 
   it('@id:companies-90-8 an account without a name is asked for it and sends it', async () => {
@@ -358,25 +375,83 @@ describe('the polished creation screen', () => {
     ).toBeTruthy()
   })
 
-  it('@id:companies-166-2 the URL has the …/c/ prefix and a fixed hint before any error', async () => {
+  it('@id:companies-328-1 the URL field holds only the slug, with no prefix in front', async () => {
     renderApp({ path: '/companies/new', answer: companiesApi({ name: 'Ana' }) })
 
     await nameField()
-    const prefix = screen.getByText('…/c/')
     const hint = screen.getByText(
       'Minúsculas, números y guiones; algunos nombres están reservados.',
     )
-    expect(prefix.getAttribute('aria-hidden')).toBe('true')
-    expect(prefix.getAttribute('dir')).toBe('ltr')
-    expect(
-      prefix.compareDocumentPosition(slugField()) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
+    expect(screen.queryByText('…/c/')).toBeNull()
+    // Only the label comes before the input: no group around it holds a prefix.
+    expect(slugField().previousElementSibling?.tagName).toBe('LABEL')
     expect(slugField().getAttribute('aria-invalid')).toBeNull()
-    expect(describedBy(slugField()).at(-1)).toBe(hint.id)
+    expect(describedBy(slugField())).toContain(hint.id)
+
+    await typeSlug('northwind')
+    expect((slugField() as HTMLInputElement).value).toBe('northwind')
+  })
+
+  it('@id:companies-328-2 the address below follows what I type', async () => {
+    renderApp({ path: '/companies/new', answer: companiesApi({ name: 'Ana' }) })
+
+    await nameField()
+    const hint = screen.getByText(
+      'Minúsculas, números y guiones; algunos nombres están reservados.',
+    )
+
+    await typeSlug('northwind')
+    const address = await screen.findByText(
+      (_, element) => element?.tagName === 'P' && element.textContent === 'app.test/c/northwind',
+    )
+    expect(address.getAttribute('dir')).toBe('ltr')
+    expect(address.querySelector('strong')?.textContent).toBe('northwind')
+    expect(describedBy(slugField())).toContain(address.id)
+    expect(
+      slugField().compareDocumentPosition(address) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+
+    await typeSlug('northwind-sur')
+    await waitFor(() => expect(address.querySelector('strong')?.textContent).toBe('northwind-sur'))
 
     await typeSlug('ab')
     await waitFor(() => expect(slugField().getAttribute('aria-invalid')).toBe('true'))
     expect(hint.isConnected).toBe(true)
+  })
+
+  it('@id:companies-328-2 the address line is there on the first render, with the slug still empty', async () => {
+    renderApp({ path: '/companies/new', answer: companiesApi({ name: 'Ana' }) })
+
+    await nameField()
+
+    // Read at once, not awaited: the route's loader had it before the form rendered.
+    const address = screen.getByText(
+      (_, element) => element?.tagName === 'P' && element.textContent === 'app.test/c/',
+    )
+    expect(address.querySelector('strong')?.textContent).toBe('')
+  })
+
+  it('@id:companies-328-2 without the address the form still opens, with no line, and does not read it again', async () => {
+    const answer = companiesApi({ name: 'Ana' })
+    let reads = 0
+    renderApp({
+      path: '/companies/new',
+      answer: (request) => {
+        if (new URL(request.url).pathname !== '/api/companies/address') return answer(request)
+        reads += 1
+        // The first read fails; a second one would work and make the line jump in.
+        return reads === 1 ? problem({ status: 500, code: 'api.internal' }) : answer(request)
+      },
+    })
+
+    await nameField()
+    await typeSlug('northwind')
+    await screen.findByText(/^Disponible/)
+
+    expect(reads).toBe(1)
+    expect(
+      screen.queryByText((_, element) => element?.textContent === 'app.test/c/northwind'),
+    ).toBeNull()
   })
 
   it('@id:companies-166-3 a free URL shows "Disponible" as the positive state', async () => {

@@ -56,6 +56,23 @@ it('@id:companies-279-1 is a radio group named by its label, one radio per optio
   for (const radio of radios) expect(group.contains(radio)).toBe(true)
 })
 
+it('E1 links the group to the text that describes it', async () => {
+  const { Segmented } = await load()
+  render(
+    <Segmented
+      label="Idioma"
+      aria-describedby="help"
+      value="es"
+      onValueChange={() => {}}
+      options={LANGUAGES}
+    />,
+  )
+
+  expect(screen.getByRole('radiogroup', { name: 'Idioma' }).getAttribute('aria-describedby')).toBe(
+    'help',
+  )
+})
+
 it('@id:companies-279-1 choosing an option reports its value, and the checked one reports nothing', async () => {
   const onValueChange = vi.fn()
   await renderSegmented({ onValueChange })

@@ -2,6 +2,7 @@
 export const companyContextQueryKey = (slug: string) => ['companies', 'context', slug] as const
 export const slugAvailabilityQueryKey = (slug: string) =>
   ['companies', 'slug-availability', slug] as const
+export const companyAddressQueryKey = ['companies', 'address'] as const
 export const myCompaniesQueryPrefix = ['companies', 'mine'] as const
 export const myCompaniesQueryKey = (page: number, pageSize: number) =>
   [...myCompaniesQueryPrefix, page, pageSize] as const

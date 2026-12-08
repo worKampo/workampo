@@ -1,10 +1,11 @@
-import { LANGUAGE_NAMES, LANGUAGES, type Language } from '@workampo/i18n'
+import type { Language } from '@workampo/i18n'
 import { isLanguage } from '@workampo/i18n/resolve-language'
 import { Segmented } from '@workampo/ui/forms'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { loadLanguage } from '../../_shared/i18n/i18n'
 import { writeLanguageCookie } from '../../_shared/i18n/language-cookie'
+import { LANGUAGE_OPTIONS } from '../../_shared/i18n/language-options'
 import { useToast } from '../../_shared/toast/toast'
 
 // Without a session the choice lives in the cookie; the account takes it after sign-in.
@@ -48,12 +49,7 @@ export function LanguageSelect({ value, busy, choose }: ReturnType<typeof useLan
       onValueChange={(next) => {
         if (isLanguage(next)) choose(next)
       }}
-      options={LANGUAGES.map((language) => ({
-        value: language,
-        name: LANGUAGE_NAMES[language],
-        label: language.toUpperCase(),
-        lang: language,
-      }))}
+      options={LANGUAGE_OPTIONS}
     />
   )
 }

@@ -87,7 +87,7 @@ const urlField = ({
 )
 
 describe('Field hint and success', () => {
-  it('@id:companies-166-2 shows a fixed hint, outside the live region, that the input links', () => {
+  it('@id:companies-328-3 shows a fixed hint, outside the live region, that the input links', () => {
     const { container } = render(urlField())
 
     const hint = screen.getByText('Lowercase letters, numbers and hyphens')
@@ -97,7 +97,7 @@ describe('Field hint and success', () => {
     expect(screen.getByLabelText('URL').getAttribute('aria-describedby')).toBe(hint.id)
   })
 
-  it('@id:companies-166-2 keeps the hint when an error arrives, linking the status first', () => {
+  it('@id:companies-328-3 keeps the hint when an error arrives, linking the status first', () => {
     render(urlField({ error: 'Not valid' }))
 
     const hint = screen.getByText('Lowercase letters, numbers and hyphens')
@@ -128,5 +128,46 @@ describe('Field hint and success', () => {
     expect(region()).toBe('Available')
     rerender(urlField({ help: 'Checking' }))
     expect(region()).toBe('Checking')
+  })
+
+  it('E1 shows the address under the control, slug in bold, and links it to the control', () => {
+    render(
+      <Field
+        label="URL"
+        hint="Lowercase"
+        address={{ before: 'app.test/c/', slug: 'northwind', after: '' }}
+      >
+        {(props) => <Input {...props} />}
+      </Field>,
+    )
+
+    const input = screen.getByLabelText('URL')
+    const address = screen.getByText(
+      (_, element) => element?.textContent === 'app.test/c/northwind',
+    )
+
+    expect(address.getAttribute('dir')).toBe('ltr')
+    expect(address.querySelector('strong')?.textContent).toBe('northwind')
+    expect(input.getAttribute('aria-describedby')?.split(' ')).toContain(address.id)
+    expect(input.compareDocumentPosition(address) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(
+      address.compareDocumentPosition(screen.getByText('Lowercase')) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('E2 a group names itself: its label is text, not a label pointing at nothing', () => {
+    const { container } = render(
+      <Field label="Default language" help="Shown to your team" group>
+        {() => <div role="radiogroup" aria-label="Default language" />}
+      </Field>,
+    )
+
+    expect(container.querySelector('label')).toBeNull()
+    expect(
+      screen.getByText('Default language', { selector: 'span' }).getAttribute('aria-hidden'),
+    ).toBe('true')
+    expect(screen.getByRole('radiogroup', { name: 'Default language' })).toBeTruthy()
+    expect(screen.getByText('Shown to your team')).toBeTruthy()
   })
 })
