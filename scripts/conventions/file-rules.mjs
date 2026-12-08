@@ -26,22 +26,27 @@ export function fileLengthErrors({ path, text }) {
     : []
 }
 
+// Names in `export { A, B as C }` lists: the local name (A, B) or the exported one (A, C).
+function listExports(text, side) {
+  const names = []
+  for (const m of text.matchAll(/^export\s*\{([^}]*)\}/gm))
+    for (const item of m[1].split(',')) {
+      const part = item.trim().split(/\s+as\s+/)
+      const name = side === 'local' ? part[0] : part.pop()
+      if (name && !item.trim().startsWith('type ')) names.push(name)
+    }
+
+  return names
+}
+
 function exportedComponents(text) {
   const names = []
   for (const m of text.matchAll(
     /^export\s+(?:default\s+)?(?:async\s+)?(?:function\*?|const|class)\s+([A-Za-z_$][\w$]*)/gm,
   ))
     names.push(m[1])
-  for (const m of text.matchAll(/^export\s*\{([^}]*)\}/gm))
-    for (const item of m[1].split(',')) {
-      const name = item
-        .trim()
-        .split(/\s+as\s+/)
-        .pop()
-      if (name && !item.trim().startsWith('type ')) names.push(name)
-    }
 
-  return names.filter(isComponentName)
+  return [...names, ...listExports(text, 'exported')].filter(isComponentName)
 }
 
 export function componentExportErrors({ path, text }) {
@@ -64,9 +69,10 @@ const PRIVATE_CONST =
 
 export function privateComponentErrors({ path, text }) {
   if (!isTsx(path)) return []
+  const listed = listExports(text, 'local')
   const names = [...text.matchAll(PRIVATE_FUNCTION), ...text.matchAll(PRIVATE_CONST)]
     .map((m) => m[1])
-    .filter(isComponentName)
+    .filter((name) => isComponentName(name) && !listed.includes(name))
   if (names.length <= MAX_PRIVATE_COMPONENTS) return []
 
   return [

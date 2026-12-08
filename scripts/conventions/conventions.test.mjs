@@ -333,6 +333,21 @@ test('a .tsx has at most two components that are not exported; icons count', () 
   )
 })
 
+test('a component exported through a list is not private', () => {
+  const path = 'packages/ui/src/layout/x.tsx'
+  const three = 'function Panel() {}\nfunction LeafA() {}\nfunction LeafB() {}\n'
+  assert.deepEqual(privateComponentErrors({ path, text: `${three}export {\n  Panel,\n}\n` }), [])
+  assert.deepEqual(
+    privateComponentErrors({
+      path,
+      text: `${three}export {\n  type Props,\n  Panel as Alias,\n}\n`,
+    }),
+    [],
+  )
+  const four = `${three}function LeafC() {}\nexport { LeafC }\n`
+  assert.equal(privateComponentErrors({ path, text: four }).length, 1)
+})
+
 test('rules 2 and 3 skip scripts/ and test files', () => {
   const two = 'export function A() {}\nexport function B() {}'
   const three = 'function A() {}\nfunction B() {}\nfunction C() {}'
