@@ -130,7 +130,7 @@ describe('Field hint and success', () => {
     expect(region()).toBe('Checking')
   })
 
-  it('@id:companies-328-2 shows the address under the control, slug in bold, and links it to the control', () => {
+  it('E1 shows the address under the control, slug in bold, and links it to the control', () => {
     render(
       <Field
         label="URL"
@@ -156,7 +156,7 @@ describe('Field hint and success', () => {
     ).toBeTruthy()
   })
 
-  it('@id:companies-328-4 a group names itself: its label is text, not a label pointing at nothing', () => {
+  it('E2 a group names itself: its label is text, not a label pointing at nothing', () => {
     const { container } = render(
       <Field label="Default language" help="Shown to your team" group>
         {() => <div role="radiogroup" aria-label="Default language" />}

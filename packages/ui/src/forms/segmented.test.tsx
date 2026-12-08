@@ -56,7 +56,7 @@ it('@id:companies-279-1 is a radio group named by its label, one radio per optio
   for (const radio of radios) expect(group.contains(radio)).toBe(true)
 })
 
-it('@id:companies-328-4 links the group to the text that describes it', async () => {
+it('E1 links the group to the text that describes it', async () => {
   const { Segmented } = await load()
   render(
     <Segmented
