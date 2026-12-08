@@ -256,8 +256,6 @@ test('the whole run gathers every rule', () => {
   assert.equal(errors.length, 1)
 })
 
-// Ticket 294: rules 1-3 of the file checks; the whole run reports them from T10.
-const TODO = { todo: 'issue 294' }
 const lines = (count) => Array.from({ length: count }, (_, i) => `const a${i} = ${i}`).join('\n')
 
 test('a code file of apps, modules or packages has at most 200 lines', () => {
@@ -345,7 +343,7 @@ test('rules 2 and 3 skip scripts/ and test files', () => {
   }
 })
 
-test('the whole run reports rules 1 to 3', TODO, () => {
+test('the whole run reports rules 1 to 3', () => {
   const texts = {
     'apps/web/src/_shared/long.ts': lines(201),
     'apps/web/src/_shared/two.tsx': 'export function A() {}\nexport function B() {}',

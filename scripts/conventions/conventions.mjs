@@ -9,6 +9,7 @@ import {
   rawEnvErrors,
   routerErrors,
 } from './api-rules.mjs'
+import { componentExportErrors, fileLengthErrors, privateComponentErrors } from './file-rules.mjs'
 import {
   exportPatternErrors,
   moduleExportKeyErrors,
@@ -36,6 +37,9 @@ const PER_FILE = [
   exportPatternErrors,
   moduleExportKeyErrors,
   reexportErrors,
+  fileLengthErrors,
+  componentExportErrors,
+  privateComponentErrors,
 ]
 
 export function conventionErrors({ files, read, domains }) {
