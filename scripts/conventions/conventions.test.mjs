@@ -273,6 +273,7 @@ test('a code file of apps, modules or packages has at most 200 lines', () => {
   assert.deepEqual(fileLengthErrors({ path: 'apps/web/src/a.test.tsx', text: lines(300) }), [])
   assert.deepEqual(fileLengthErrors({ path: 'packages/ui/src/env.d.ts', text: lines(300) }), [])
   assert.deepEqual(fileLengthErrors({ path: 'scripts/x/y.test.mjs', text: lines(300) }), [])
+  assert.deepEqual(fileLengthErrors({ path: 'scripts/x/y.d.ts', text: lines(300) }), [])
   assert.deepEqual(fileLengthErrors({ path: 'scripts/x/y.mjs', text: lines(200) }), [])
   assert.deepEqual(fileLengthErrors({ path: 'scripts/x/y.mjs', text: `${lines(200)}\n` }), [])
   // T1 of #295: flips when the rule covers scripts/ (T12: replace assert.throws with the inner body)
