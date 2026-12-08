@@ -1,4 +1,5 @@
-import { buildTicket, collect, isSet } from '../board.mjs'
+import { isSet } from '../board/ticket-fields.mjs'
+import { buildTicket, collect } from '../board.mjs'
 import { ghJson } from '../github-cli.mjs'
 
 function isApprovedBy(pr, account) {

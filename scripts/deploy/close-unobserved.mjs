@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parse } from 'yaml'
 import { observationAuthors } from '../observation/observation-check.mjs'
 import { messagesLogArgs, parseRefs, postComments } from '../smoke/verification-comment.mjs'
-import { moveCard } from '../work/board.mjs'
+import { moveCard } from '../work/board/move-card.mjs'
 import { readComments } from '../work/github-cli.mjs'
 import { run } from './deploy.mjs'
 

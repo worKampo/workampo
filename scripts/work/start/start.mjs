@@ -1,5 +1,6 @@
 import { join } from 'node:path'
-import { hasLabel, moveCard, sizeOf } from '../board.mjs'
+import { moveCard } from '../board/move-card.mjs'
+import { hasLabel, sizeOf } from '../board/ticket-fields.mjs'
 import { assertIdentity } from '../github/identity.mjs'
 import { fetchRef, push, remoteOf } from '../github/push.mjs'
 import {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { nextStep } from '../board.mjs'
+import { nextStep } from '../board/ticket-fields.mjs'
 import {
   BOARD,
   COMMENTS,

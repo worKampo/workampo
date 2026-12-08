@@ -1,4 +1,4 @@
-import { moveCard } from '../board.mjs'
+import { moveCard } from '../board/move-card.mjs'
 import { assertIdentity } from '../github/identity.mjs'
 import { actor, ghJson, ticketFromBranch, viewIssue } from '../github-cli.mjs'
 import { syncMaster } from '../sync/sync.mjs'

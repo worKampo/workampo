@@ -1,4 +1,4 @@
-import { moveCard } from '../board.mjs'
+import { moveCard } from '../board/move-card.mjs'
 import { viewIssue } from '../github-cli.mjs'
 
 export function boardMove(io, { args, config }) {

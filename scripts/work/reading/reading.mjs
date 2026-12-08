@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { sizeOf } from '../board.mjs'
+import { sizeOf } from '../board/ticket-fields.mjs'
 
 const EVERY_SIZE = [
   ['docs/process/cycle.md', ['Flow by size', 'Mandatory stops', 'PR review']],

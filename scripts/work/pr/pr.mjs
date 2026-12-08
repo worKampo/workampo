@@ -1,7 +1,8 @@
 import { tmpdir } from 'node:os'
 import { join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { hasLabel, moveCard } from '../board.mjs'
+import { moveCard } from '../board/move-card.mjs'
+import { hasLabel } from '../board/ticket-fields.mjs'
 import { assertIdentity } from '../github/identity.mjs'
 import { push } from '../github/push.mjs'
 import {

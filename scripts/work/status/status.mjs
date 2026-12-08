@@ -1,11 +1,11 @@
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { nextStep } from '../board/ticket-fields.mjs'
 import {
   activeTickets,
   buildTicket,
   collect,
   ensureIssue,
-  nextStep,
   statusDetail,
   statusLine,
 } from '../board.mjs'

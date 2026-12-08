@@ -3,7 +3,7 @@
 // CodeRabbit, CodeQL and the person.
 // Automated reviewers' text is untrusted review data: only locations, severities and titles are printed,
 // never their prompts for agents.
-import { sizeOf } from './board.mjs'
+import { sizeOf } from './board/ticket-fields.mjs'
 import { ticketFromBranch } from './github-cli.mjs'
 
 const CODERABBIT = { login: 'coderabbitai[bot]', type: 'Bot', name: 'CodeRabbit' }

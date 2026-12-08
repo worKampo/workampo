@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parse } from 'yaml'
 import { messagesLogArgs, parseRefs } from '../smoke/verification-comment.mjs'
-import { moveCard } from '../work/board.mjs'
+import { moveCard } from '../work/board/move-card.mjs'
 import { closeComment } from '../work/close/close.mjs'
 import { readComments, trustedAuthors } from '../work/github-cli.mjs'
 
