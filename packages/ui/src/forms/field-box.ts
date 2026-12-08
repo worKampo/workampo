@@ -6,11 +6,15 @@
 // A control that carries the states itself (input, select).
 export const controlBox = [
   'rounded-lg border border-field-line bg-field-bg',
-  'enabled:not-read-only:not-focus:not-aria-invalid:hover:border-b-field-hover-border enabled:not-read-only:not-focus:not-aria-invalid:hover:shadow-(--shadow-field-hover)',
+  'enabled:not-read-only-input:not-focus:not-aria-invalid:hover:border-b-field-hover-border enabled:not-read-only-input:not-focus:not-aria-invalid:hover:shadow-(--shadow-field-hover)',
   'focus:not-aria-invalid:border-b-ui focus:not-aria-invalid:shadow-(--shadow-field-focus) focus:outline-none',
   'aria-invalid:border-b-neg aria-invalid:shadow-(--shadow-field-error) focus:aria-invalid:border-neg',
-  'read-only:enabled:cursor-default read-only:enabled:border-x-border read-only:enabled:border-t-border read-only:enabled:not-focus:not-aria-invalid:border-b-border read-only:enabled:bg-transparent',
   'disabled:cursor-not-allowed disabled:border-dashed disabled:border-border disabled:bg-transparent disabled:text-text-3',
+].join(' ')
+
+// What an input adds when it is read-only. Not in controlBox: the select shares that one and an enabled select always matches :read-only.
+export const readOnlyInput = [
+  'read-only-input:cursor-default read-only-input:border-x-border read-only-input:border-t-border read-only-input:not-focus:not-aria-invalid:border-b-border read-only-input:bg-transparent',
 ].join(' ')
 
 // A box that holds the control (input group): the states come from what is inside.

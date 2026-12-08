@@ -64,10 +64,10 @@ describe('Input', () => {
 
     expect(input.readOnly).toBe(true)
     expect(input.value).toBe('cmp_7F3K92QD')
-    expect(className).toContain('read-only:enabled:bg-transparent')
-    expect(className).toContain('read-only:enabled:border-x-border')
+    expect(className).toContain('read-only-input:bg-transparent')
+    expect(className).toContain('read-only-input:border-x-border')
     expect(className).toContain(
-      'enabled:not-read-only:not-focus:not-aria-invalid:hover:border-b-field-hover-border',
+      'enabled:not-read-only-input:not-focus:not-aria-invalid:hover:border-b-field-hover-border',
     )
     expect(className).not.toContain('read-only:border-dashed')
   })
@@ -77,7 +77,7 @@ describe('Input', () => {
 
     const { className } = screen.getByRole('textbox', { name: 'Id' })
 
-    expect(className).toContain('read-only:enabled:not-focus:not-aria-invalid:border-b-border')
+    expect(className).toContain('read-only-input:not-focus:not-aria-invalid:border-b-border')
     expect(className).toContain('focus:not-aria-invalid:border-b-ui')
     expect(className).toContain('aria-invalid:border-b-neg')
   })

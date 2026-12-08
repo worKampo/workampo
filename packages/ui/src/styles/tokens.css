@@ -6,6 +6,8 @@
 
 @custom-variant dark (&:is(.dark *));
 /* A box that holds an editable-looking input that is read-only: `:has(:read-only)` alone would match the prefix, which is not editable. */
+/* Only an input is read-only: an enabled `select` always matches `:read-only`. */
+@custom-variant read-only-input (&:is(input:read-only:enabled));
 @custom-variant has-read-only-input (&:has(input:read-only:enabled));
 
 :root {
