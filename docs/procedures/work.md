@@ -89,7 +89,7 @@ Folders outside the repo have a logical name ([ADR-0081](../adr/0081-coordinator
 
 ## Verify
 
-`pnpm work verify <n> --fresh-data | --keep-data [--live] [--open]` prepares the person's local check of a ticket. Code: [`scripts/work/verify.mjs`](../../scripts/work/verify.mjs).
+`pnpm work verify <n> --fresh-data | --keep-data [--live] [--open]` prepares the person's local check of a ticket. Code: [`scripts/work/verify/verify.mjs`](../../scripts/work/verify/verify.mjs).
 
 1. Refuses if the ticket has no branch, if something already listens on `http://127.0.0.1:8787` (one check at a time), or if neither `--fresh-data` nor `--keep-data` is given: it stops before touching anything and says to choose one.
 2. Runs in the [`ticket` folder](#the-ticket-folder), where the ticket is worked, and never creates it nor changes its branch. Before touching anything it refuses when the folder is missing (`pnpm work start <n>` creates it), is on another branch, has uncommitted changes, or its commit is not the one pushed on the branch (`git fetch`, then `HEAD` against `origin/<branch>`; a failed fetch also refuses, and `--dry-run` fetches nothing): the person checks exactly what was pushed. Before writing the check mark and starting the servers it checks again that the folder is still at that commit with nothing uncommitted.
@@ -109,7 +109,7 @@ It prints the command that stops the servers: `taskkill /PID <pid> /T /F` on Win
 
 ## Run
 
-`pnpm work run --fresh-data | --keep-data [--live] [--open]` runs the same check as [verify](#verify) on the folder it is launched from, as it is: in the [`ticket` folder](#the-ticket-folder), the ticket in progress or whatever it holds (any commit, also with no branch); in the main folder, its `master`, to try `master` while the `ticket` folder is busy. It is not tied to a ticket, so it is a command of its own and not an option of `verify`, which is a ticket's check of moment 2 (the person, 2026-12-04). Code: `run` in [`scripts/work/verify.mjs`](../../scripts/work/verify.mjs), which shares its steps with `verify`.
+`pnpm work run --fresh-data | --keep-data [--live] [--open]` runs the same check as [verify](#verify) on the folder it is launched from, as it is: in the [`ticket` folder](#the-ticket-folder), the ticket in progress or whatever it holds (any commit, also with no branch); in the main folder, its `master`, to try `master` while the `ticket` folder is busy. It is not tied to a ticket, so it is a command of its own and not an option of `verify`, which is a ticket's check of moment 2 (the person, 2026-12-04). Code: `run` in [`scripts/work/verify/verify.mjs`](../../scripts/work/verify/verify.mjs), which shares its steps with `verify`.
 
 - **No ticket**: it takes no issue number, does not look at the branch, runs no `git fetch` and does not require the code to be pushed. Uncommitted changes are served too, with a warning.
 - **The same steps as `verify`**: `pnpm install`, the SPA build, the database in `apps/api/.wrangler/verify`, the app on port 8787 and, with `--live`, Vite with HMR on port 5173; then the app's URL (opened only with `--open`) and the command that stops the servers.

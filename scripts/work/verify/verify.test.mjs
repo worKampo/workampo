@@ -3,18 +3,10 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import {
-  checkVerifyArgs,
-  openCommand,
-  RUN_HELP,
-  run,
-  stopHint,
-  VERIFY_HELP,
-  verify,
-  withoutCredentials,
-} from './verify.mjs'
-import { HELP, parseArgs } from './work-args.mjs'
-import { CONFIG, MAIN, slashes, TICKET_DIR } from './work-test-support.mjs'
+import { HELP, parseArgs } from '../work-args.mjs'
+import { CONFIG, MAIN, slashes, TICKET_DIR } from '../work-test-support.mjs'
+import { openCommand, stopHint, withoutCredentials } from './serve.mjs'
+import { checkVerifyArgs, RUN_HELP, run, VERIFY_HELP, verify } from './verify.mjs'
 
 const BRANCH = 'feature/9-automation'
 const HEAD = 'abc1230000000000000000000000000000000000'
@@ -671,7 +663,7 @@ test('verify: the credential deny list, the browser command and the stop hint pe
 test('work.mjs run as a program reaches verify', () => {
   const result = spawnSync(
     process.execPath,
-    [join(import.meta.dirname, 'work.mjs'), 'verify', '999999', '--fresh-data', '--dry-run'],
+    [join(import.meta.dirname, '..', 'work.mjs'), 'verify', '999999', '--fresh-data', '--dry-run'],
     // A set GH_TOKEN skips app-token.mjs: CI has no App key, and the test must not need one.
     { encoding: 'utf8', timeout: 30_000, env: { ...process.env, GH_TOKEN: 'test-token' } },
   )
