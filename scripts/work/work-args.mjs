@@ -1,4 +1,4 @@
-import { checkReviewArgs, REVIEW_HELP } from './review.mjs'
+import { checkReviewArgs, REVIEW_HELP } from './review/review.mjs'
 import { checkVerifyArgs, RUN_HELP, VERIFY_HELP } from './verify.mjs'
 
 const COMMANDS = [

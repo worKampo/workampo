@@ -1,8 +1,10 @@
 // Over 300 lines: every case drives one fake GitHub (fakeIo, prResponses); a split would move it to a shared module.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { bodyFindings, checkReviewArgs, review, unansweredThreads } from './review.mjs'
-import { parseArgs } from './work-args.mjs'
+import { parseArgs } from '../work-args.mjs'
+import { bodyFindings } from './findings.mjs'
+import { checkReviewArgs, review } from './review.mjs'
+import { unansweredThreads } from './threads.mjs'
 
 const CONFIG = {
   github: {
