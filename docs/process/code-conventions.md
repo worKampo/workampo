@@ -18,7 +18,7 @@ When the person states a preference about generated code or texts, it becomes a 
 - Internal packages by name (`@workampo/…`); no barrel files that re-export everything; no cycles.
 - A folder with more than 8 code files, tests not counted, is split into subfolders by feature or use case (the person, 2026-11-23).
 - The root of a package or app holds only configuration, generated files and the folders an external tool reads as they are (`migrations/`, `seed/`, `backfills/`, `public/`, `e2e/`, `test/` setup) (the person, 2026-11-22). Everything our code imports, code or data such as translations and styles, lives in `src/`. Two written exceptions (the person, 2026-11-24): `packages/ui/src/styles/`, the tokens and CSS every family uses; and `packages/i18n/src/`, a one-purpose package whose "domains" are the JSON files of `locales/`, so its few modules sit at the root of `src/`. `packages/db` keeps `schema/` at its root, a folder drizzle-kit reads; one schema per engine, the engine in the name ([ADR-0077](../adr/0077-database-engines-behind-the-repos.md)).
-- The root of `src/` also holds the files that gather every domain, because `_shared/` may not import domains: `modules/_core/src/app/web/route-tree.ts` (the person, 2026-11-22), `modules/_core/src/app/web/menu.tsx` with the module's menu section (the person, 2026-12-03), `apps/api/src/index.ts`, `modules/_core/src/server/use-cases/contract.ts`, and `modules/_core/src/domain/errors.ts` with the union of every domain's error codes (the person, 2026-11-23).
+- The root of `src/` also holds the files that gather every domain, because `_shared/` may not import domains: `modules/_core/src/app/web/route-tree.ts` (the person, 2026-11-22), `modules/_core/src/app/web/menu.tsx` with the module's menu section (the person, 2026-12-03), `apps/api/src/index.ts`, `modules/_core/src/server/use-cases/contract.ts`, and `modules/_core/src/domain/errors.ts` with the union of every domain's error codes (the person, 2026-11-23). Beside each, its tests, split by part when long (`index.routes.int.test.ts`), and at most one support file (`index.test-support.ts`).
 
 One example per kind of file, with the domain `access` and its features `sign-in` and `session`; tests sit beside their file:
 
@@ -104,7 +104,7 @@ Entry, logic and data are apart at a glance; the role goes after a dot, as in `.
 
 ### API URLs and contracts (ADR-0078)
 
-Why and the guides behind each rule: [ADR-0078](../adr/0078-api-urls-contracts-and-behaviour.md). "Check" is tested over `app.routes` in `apps/api/src/index.int.test.ts`: the paths and methods, and each route's answer without a session, from a non-member and without `Idempotency-Key`, and the statuses of the domain errors; "review" is in [review](review.md).
+Why and the guides behind each rule: [ADR-0078](../adr/0078-api-urls-contracts-and-behaviour.md). "Check" is tested over `app.routes` in `apps/api/src/index.routes.int.test.ts`: the paths and methods, and each route's answer without a session, from a non-member and without `Idempotency-Key`; the statuses of the domain errors, in `apps/api/src/index.errors.int.test.ts`; "review" is in [review](review.md).
 
 | Topic | Rule | Example | Checked by |
 |---|---|---|---|

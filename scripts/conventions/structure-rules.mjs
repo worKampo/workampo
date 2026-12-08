@@ -25,7 +25,11 @@ export function srcLayoutErrors({ files, domains }) {
     .filter((m) => m && !OWN_LAYOUT.some((own) => m[1] === `${own}/src`))
     .filter(([path, , first, isFolder]) => {
       if (isFolder) return first !== '_shared' && !domains.includes(first)
-      const base = first.replace(/\.(test|int\.test)\.(ts|tsx)$/, '.$2').replace(/\.tsx?$/, '')
+      // A gatherer's test may be split by part (index.routes.int.test.ts), with one support file.
+      const base = first
+        .replace(/(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)?\.(?:test|int\.test)\.(ts|tsx)$/, '.$1')
+        .replace(/\.test-support\.(ts|tsx)$/, '.$1')
+        .replace(/\.tsx?$/, '')
 
       return (
         !GATHERERS.some((g) => g.replace(/\.tsx?$/, '') === base) || !(isCode(path) || isTest(path))
