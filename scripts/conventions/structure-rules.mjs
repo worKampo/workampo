@@ -2,8 +2,6 @@
 import { posix } from 'node:path'
 
 const MAX_CODE_FILES = 8
-// shortcut: scripts/checks/ predates the rule, until issue 113 orders scripts/.
-const TOO_BIG_UNTIL_LATER = { 'scripts/checks': 'issue 113' }
 // Files at the root of src/ that gather every domain, since _shared/ may not import domains.
 const GATHERERS = ['route-tree.ts', 'menu.tsx', 'index.ts', 'contract.ts', 'errors.ts', 'main.tsx']
 // Packages whose src/ has its own written exception: families plus styles/, and a one-purpose package.
@@ -47,7 +45,7 @@ export function folderSizeErrors(files) {
   }
 
   return [...counts]
-    .filter(([dir, count]) => count > MAX_CODE_FILES && !TOO_BIG_UNTIL_LATER[dir])
+    .filter(([dir, count]) => count > MAX_CODE_FILES)
     .map(
       ([dir, count]) =>
         `${dir}/: ${count} code files, more than ${MAX_CODE_FILES}; split it into subfolders by feature or use case`,
