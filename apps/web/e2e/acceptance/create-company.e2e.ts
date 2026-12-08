@@ -187,9 +187,24 @@ test('@id:companies-328-1 the URL field has no prefix in front of it', async ({ 
   await openForm(page)
 
   await expect(page.getByText('…/c/')).toHaveCount(0)
-  // No group around the input: nothing sits before it in its box.
-  const before = await slugField(page).evaluate((el) => el.previousElementSibling?.tagName ?? null)
-  expect(before).toBeNull()
+  // No group around the input: only its label comes before it, and its parent has no box of its own.
+  const shape = await slugField(page).evaluate((el) => {
+    const previous = el.previousElementSibling
+    const parent = el.parentElement
+    const parentStyle = parent ? getComputedStyle(parent) : null
+    return {
+      previous: previous?.tagName === 'LABEL' ? previous.textContent?.trim() : null,
+      hiddenBefore: [...(parent?.children ?? [])]
+        .slice(0, [...(parent?.children ?? [])].indexOf(el))
+        .some(
+          (sibling) => sibling.matches('[aria-hidden]') || sibling.querySelector('[aria-hidden]'),
+        ),
+      parentBorder: parentStyle ? Number.parseFloat(parentStyle.borderTopWidth) : null,
+    }
+  })
+  expect(shape.previous).toBe('URL de la empresa')
+  expect(shape.hiddenBefore).toBe(false)
+  expect(shape.parentBorder).toBe(0)
   await slugField(page).fill('northwind')
   await expect(slugField(page)).toHaveValue('northwind')
 })
