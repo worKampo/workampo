@@ -24,7 +24,7 @@ for (const kind of KINDS) {
       const errors = rules.testFileLengthErrors({ path, text: lines(401) })
       assert.equal(errors.length, 1)
       assert.ok(errors[0].startsWith(path))
-      assert.match(own[0], /401 lines, more than 400; split it by scenario/)
+      assert.match(errors[0], /401 lines, more than 400; split it by scenario/)
     })
   })
 }
