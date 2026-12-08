@@ -77,13 +77,14 @@ export function NewCompanyForm() {
         )}
       </Field>
       <Field label={t('new_company.language')} help={t('new_company.language_hint')} group>
-        {() => (
+        {(control) => (
           <Controller
             control={page.form.control}
             name="defaultLanguage"
             render={({ field }) => (
               <Segmented
                 label={t('new_company.language')}
+                aria-describedby={control['aria-describedby']}
                 value={field.value}
                 onValueChange={(next) => {
                   const chosen = LANGUAGE_OPTIONS.find((option) => option.value === next)

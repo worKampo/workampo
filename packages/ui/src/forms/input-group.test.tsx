@@ -15,7 +15,7 @@ function renderUrl(error?: string) {
 }
 
 describe('InputGroup', () => {
-  it('@id:companies-166-2 puts a decorative left-to-right prefix before the input', () => {
+  it('puts a decorative left-to-right prefix before the input', () => {
     const { input, prefix } = renderUrl()
 
     expect(prefix.getAttribute('aria-hidden')).toBe('true')
@@ -24,7 +24,7 @@ describe('InputGroup', () => {
     expect(input.getAttribute('aria-describedby')).toBeNull()
   })
 
-  it('@id:companies-166-2 clicking the prefix focuses the input', () => {
+  it('clicking the prefix focuses the input', () => {
     const { input, prefix } = renderUrl()
 
     fireEvent.mouseDown(prefix)
@@ -33,7 +33,7 @@ describe('InputGroup', () => {
     expect(document.activeElement).toBe(input)
   })
 
-  it('@id:companies-166-2 clicking the prefix focuses the input when the caller passes its own ref', () => {
+  it('clicking the prefix focuses the input when the caller passes its own ref', () => {
     const ref = createRef<HTMLInputElement>()
     render(<InputGroup prefix="…/c/" aria-label="URL" ref={ref} />)
 
@@ -42,7 +42,7 @@ describe('InputGroup', () => {
     expect(document.activeElement).toBe(ref.current)
   })
 
-  it('@id:companies-166-2 draws the focus ring on the group, and the error border with aria-invalid', () => {
+  it('draws the focus ring on the group, and the error border with aria-invalid', () => {
     const { input, prefix } = renderUrl('Not valid')
     const group = prefix.parentElement
 

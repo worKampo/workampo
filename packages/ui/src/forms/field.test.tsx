@@ -87,7 +87,7 @@ const urlField = ({
 )
 
 describe('Field hint and success', () => {
-  it('@id:companies-166-2 shows a fixed hint, outside the live region, that the input links', () => {
+  it('@id:companies-328-3 shows a fixed hint, outside the live region, that the input links', () => {
     const { container } = render(urlField())
 
     const hint = screen.getByText('Lowercase letters, numbers and hyphens')
@@ -97,7 +97,7 @@ describe('Field hint and success', () => {
     expect(screen.getByLabelText('URL').getAttribute('aria-describedby')).toBe(hint.id)
   })
 
-  it('@id:companies-166-2 keeps the hint when an error arrives, linking the status first', () => {
+  it('@id:companies-328-3 keeps the hint when an error arrives, linking the status first', () => {
     render(urlField({ error: 'Not valid' }))
 
     const hint = screen.getByText('Lowercase letters, numbers and hyphens')

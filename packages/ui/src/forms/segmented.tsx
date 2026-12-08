@@ -47,6 +47,7 @@ export function Segmented({
   onValueChange,
   busy,
   className,
+  'aria-describedby': describedBy,
 }: {
   label: string
   options: SegmentedOption[]
@@ -54,6 +55,7 @@ export function Segmented({
   onValueChange: (value: string) => void
   busy?: string
   className?: string
+  'aria-describedby'?: string | undefined
 }) {
   const groupRef = useRef<HTMLDivElement>(null)
   const [Tooltip, setTooltip] = useState<TooltipComponent | undefined>(() => loadedTooltip)
@@ -163,6 +165,7 @@ export function Segmented({
     <div
       role="radiogroup"
       aria-label={label}
+      aria-describedby={describedBy}
       ref={groupRef}
       onPointerEnter={warm}
       onFocus={warm}
