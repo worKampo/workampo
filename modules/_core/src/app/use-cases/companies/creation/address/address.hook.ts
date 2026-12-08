@@ -14,6 +14,8 @@ export function companyAddressQueryOptions(client: ApiClient) {
   })
 }
 
+// Reads what the route's loader cached and never fetches: when the loader's read failed, the form
+// shows no line instead of one that jumps in after a second read.
 export function useCompanyAddress() {
-  return useQuery(companyAddressQueryOptions(useApiClient()))
+  return useQuery({ ...companyAddressQueryOptions(useApiClient()), enabled: false })
 }
