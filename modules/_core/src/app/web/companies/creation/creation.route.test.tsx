@@ -392,6 +392,34 @@ describe('the polished creation screen', () => {
     expect(hint.isConnected).toBe(true)
   })
 
+  it('@id:companies-328-2 the address line is there on the first render, with the slug still empty', async () => {
+    renderApp({ path: '/companies/new', answer: companiesApi({ name: 'Ana' }) })
+
+    await nameField()
+
+    // Read at once, not awaited: the route's loader had it before the form rendered.
+    const address = screen.getByText(
+      (_, element) => element?.tagName === 'P' && element.textContent === 'app.test/c/',
+    )
+    expect(address.querySelector('strong')?.textContent).toBe('')
+  })
+
+  it('@id:companies-328-2 without the address the form still opens and creates, with no line', async () => {
+    const answer = companiesApi({ name: 'Ana' })
+    renderApp({
+      path: '/companies/new',
+      answer: (request) =>
+        new URL(request.url).pathname === '/api/companies/address'
+          ? problem({ status: 500, code: 'api.internal' })
+          : answer(request),
+    })
+
+    await nameField()
+
+    expect(slugField()).toBeTruthy()
+    expect(screen.queryByText((_, element) => element?.textContent === 'app.test/c/')).toBeNull()
+  })
+
   it('@id:companies-166-3 a free URL shows "Disponible" as the positive state', async () => {
     renderApp({ path: '/companies/new', answer: companiesApi({ name: 'Ana' }) })
 

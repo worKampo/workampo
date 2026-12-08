@@ -1,5 +1,6 @@
 import { createLazyRoute, createRoute, redirect } from '@tanstack/react-router'
 import { meQueryOptions } from '#app/use-cases/access/me.hook'
+import { companyAddressQueryOptions } from '#app/use-cases/companies/creation/address/address.hook'
 import { rootRoute } from '../../_shared/router/root-route'
 import { syncLanguage } from '../../access/language'
 
@@ -12,6 +13,14 @@ export const newCompanyRoute = createRoute({
     const me = await context.queryClient.fetchQuery(meQueryOptions(context.apiClient))
     if (!me) throw redirect({ to: '/login', search: { returnTo: location.href } })
     await syncLanguage(context, { me })
+  },
+  // The address line is there on the first paint (@id:companies-328-2). Without it the form still
+  // works: the line just does not show, so a failed read never blocks creating a company, and it is
+  // not retried here, which would hold the screen back.
+  loader: async ({ context }) => {
+    await context.queryClient
+      .ensureQueryData({ ...companyAddressQueryOptions(context.apiClient), retry: false })
+      .catch(() => undefined)
   },
 }).lazy(() =>
   Promise.all([
