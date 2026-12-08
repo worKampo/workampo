@@ -1,0 +1,74 @@
+import { BOARD_API, fakeIo, IDENTITY, TOKEN } from '../test-support/fake-io.mjs'
+import { COMMENTS, commentsOf, ISSUE_15 } from '../test-support/fixtures.mjs'
+import {
+  inMain,
+  joined,
+  slashes,
+  TICKET_DIR,
+  ticketFolderFiles,
+  workspaceGit,
+} from '../work-test-support.mjs'
+
+export const MASTER_SHA = 'f00dfeed00000000000000000000000000000000'
+export const TICKET = slashes(TICKET_DIR)
+// What start changes, with `-C <main folder>` dropped (inMain): `-C <ticket folder>` stays visible.
+const EFFECT =
+  /^(git (-C \S+ )?(switch|checkout|fetch|add|commit|push|branch --no-track|worktree (add|prune))|gh (issue develop|project item-)|pnpm (-C \S+ |--dir \S+ )?install)/
+export const effects = (io) => inMain(io).filter((c) => EFFECT.test(c))
+// A switch or checkout in the main folder (or the current one): start must never do it.
+export const switchesMain = (io) => inMain(io).filter((c) => /^git (switch|checkout)( |$)/.test(c))
+export const installAt = (io) =>
+  joined(io).findIndex((c) =>
+    /^pnpm (-C \S+ |--dir \S+ )?install --config\.confirm-modules-purge=false$/.test(c),
+  )
+export const said = (io) => [...io.output, ...io.warnings].join('\n')
+export const refinementComment = (date) => ({
+  id: 901,
+  user: { login: 'workampo-agents[bot]', type: 'Bot' },
+  body: `## Refinement (${date.slice(0, 10)})\n\n**Resultado:** Ready`,
+  created_at: date,
+  updated_at: date,
+})
+export const RECENT_REFINEMENT = refinementComment('2026-11-10T09:00:00Z')
+
+export const commitMessage = (io) => {
+  const call = io.calls.find((c) => c[0] === 'git' && c.includes('commit'))
+  return call?.[call.indexOf('-m') + 1]
+}
+
+/**
+ * ticket: the `ticket` folder, null when missing, else { branch, dirty }. mainBranch: the main folder's branch.
+ */
+export function startIo(overrides = {}, { ticket = null, mainBranch = 'master', ...options } = {}) {
+  return fakeIo(
+    {
+      ...IDENTITY,
+      ...BOARD_API,
+      ...workspaceGit({ mainBranch, ticket }),
+      'gh issue view 15': ISSUE_15,
+      'gh api repos/worKampo/workampo/issues/15/parent': new Error('HTTP 404'),
+      'git for-each-ref': '',
+      'git branch --show-current': 'master\n',
+      'git status --porcelain': '',
+      'gh issue develop': '',
+      'git ls-remote': '',
+      'git fetch': '',
+      'git rev-parse origin/master': `${MASTER_SHA}
+`,
+      'git switch': '',
+      'git cat-file': new Error('missing'),
+      'git add': '',
+      'git commit': '',
+      'git push': '',
+      // A recent refinement and no later master commit, so the refinement-age check passes.
+      [COMMENTS]: commentsOf([{ number: 15, comments: [RECENT_REFINEMENT] }]),
+      'git log': '',
+      ...overrides,
+    },
+    {
+      env: { GH_TOKEN: TOKEN },
+      ...options,
+      files: { ...(ticket ? ticketFolderFiles() : {}), ...options.files },
+    },
+  )
+}
