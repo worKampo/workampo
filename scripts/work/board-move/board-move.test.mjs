@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { BOARD_API, CONFIG, fakeIo, ISSUE_15, refusal, writeCalls } from '../work-test-support.mjs'
+import { BOARD_API, fakeIo, writeCalls } from '../test-support/fake-io.mjs'
+import { CONFIG, ISSUE_15 } from '../test-support/fixtures.mjs'
+import { refusal } from '../work-test-support.mjs'
 import { boardMove } from './board-move.mjs'
 
 const move = async (args, responses = {}) => {

@@ -3,7 +3,9 @@ import { test } from 'node:test'
 import * as identity from './github/identity.mjs'
 import * as pushing from './github/push.mjs'
 import * as cli from './github-cli.mjs'
-import { CONFIG, fakeIo, slashes } from './work-test-support.mjs'
+import { fakeIo } from './test-support/fake-io.mjs'
+import { CONFIG } from './test-support/fixtures.mjs'
+import { slashes } from './work-test-support.mjs'
 
 const { ticketFromBranch } = cli
 const { boardFix, checkIdentity } = identity

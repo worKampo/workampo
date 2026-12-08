@@ -2,30 +2,30 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { pushEnv } from '../github/push.mjs'
+import { BOARD_API, fakeIo, IDENTITY, TOKEN, writeCalls } from '../test-support/fake-io.mjs'
 import {
-  BOARD_API,
   BRANCH_15,
   COMMENTS,
   CONFIG,
   commentsOf,
-  fakeIo,
-  IDENTITY,
   ISSUE_15,
-  inMain,
-  inOrder,
-  joined,
   PROGRESS,
+} from '../test-support/fixtures.mjs'
+import {
   READING_ALL_SIZES,
   READING_COMPANIES,
   READING_FILES,
   READING_M_EXTRA,
+} from '../test-support/reading.mjs'
+import {
+  inMain,
+  inOrder,
+  joined,
   ranIn,
   slashes,
   TICKET_DIR,
-  TOKEN,
   ticketFolderFiles,
   workspaceGit,
-  writeCalls,
 } from '../work-test-support.mjs'
 import { progressText, slugify, start } from './start.mjs'
 

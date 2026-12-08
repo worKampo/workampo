@@ -4,7 +4,8 @@ import { moveCard } from './board/move-card.mjs'
 import { ciSummary, taskCounts } from './board/ticket-fields.mjs'
 import { activeTickets, boardField, collect, ensureIssue, statusLine } from './board.mjs'
 import { latestProgress, trustedAuthors } from './github-cli.mjs'
-import { BOARD_API, COMMENTS, CONFIG, commentsOf, data, fakeIo } from './work-test-support.mjs'
+import { BOARD_API, fakeIo } from './test-support/fake-io.mjs'
+import { COMMENTS, CONFIG, commentsOf, data } from './test-support/fixtures.mjs'
 
 test('moveCard uses BOARD_TOKEN for every board call when the job has one', () => {
   const url = 'https://github.com/worKampo/workampo/issues/15'
