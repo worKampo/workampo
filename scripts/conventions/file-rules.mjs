@@ -32,7 +32,8 @@ function listExports(text, side) {
   for (const m of text.matchAll(/^export\s*\{([^}]*)\}/gm))
     for (const item of m[1].split(',')) {
       const part = item.trim().split(/\s+as\s+/)
-      const name = side === 'local' ? part[0] : part.pop()
+      const exported = part.at(-1)
+      const name = side === 'local' || exported === 'default' ? part[0] : exported
       if (name && !item.trim().startsWith('type ')) names.push(name)
     }
 

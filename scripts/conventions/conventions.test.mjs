@@ -348,6 +348,16 @@ test('a component exported through a list is not private', () => {
   assert.equal(privateComponentErrors({ path, text: four }).length, 1)
 })
 
+test('a component exported as default counts as exported, not private', () => {
+  const path = 'modules/_core/src/app/web/x.tsx'
+  const text =
+    'function Panel() {}\nfunction Other() {}\nexport { Panel as default }\nexport function Extra() {}\n'
+  const errors = componentExportErrors({ path, text })
+  assert.equal(errors.length, 1)
+  assert.ok(errors[0].includes('exports 2 components (Extra, Panel)'))
+  assert.deepEqual(privateComponentErrors({ path, text }), [])
+})
+
 test('rules 2 and 3 skip scripts/ and test files', () => {
   const two = 'export function A() {}\nexport function B() {}'
   const three = 'function A() {}\nfunction B() {}\nfunction C() {}'
