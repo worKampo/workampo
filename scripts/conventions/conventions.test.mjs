@@ -254,3 +254,115 @@ test('the whole run gathers every rule', () => {
 
   assert.equal(errors.length, 1)
 })
+
+// Ticket 294: rules 1-3 of the file checks. `file-rules.mjs` does not exist yet, so each test is a
+// todo that loads it inside; the implementer imports it statically and drops `{ todo }`.
+const TODO = { todo: 'issue 294' }
+const RULES_MODULE = './file-rules.mjs'
+const lines = (count) => Array.from({ length: count }, (_, i) => `const a${i} = ${i}`).join('\n')
+
+test('a code file of apps, modules or packages has at most 200 lines', TODO, async () => {
+  const { fileLengthErrors } = await import(RULES_MODULE)
+  const path = 'modules/_core/src/app/web/_shared/toast/toast.tsx'
+
+  assert.deepEqual(fileLengthErrors({ path, text: lines(200) }), [])
+  const errors = fileLengthErrors({ path, text: lines(201) })
+  assert.equal(errors.length, 1)
+  assert.ok(errors[0].startsWith(path))
+  assert.deepEqual(fileLengthErrors({ path, text: `${lines(200)}\n` }), [])
+  assert.deepEqual(fileLengthErrors({ path: 'apps/web/e2e/a.e2e.ts', text: lines(300) }), [])
+  assert.deepEqual(fileLengthErrors({ path: 'packages/x/src/a.contract.ts', text: lines(300) }), [])
+  assert.deepEqual(fileLengthErrors({ path: 'apps/web/src/a.test.tsx', text: lines(300) }), [])
+  assert.deepEqual(fileLengthErrors({ path: 'packages/ui/src/env.d.ts', text: lines(300) }), [])
+  assert.deepEqual(
+    fileLengthErrors({ path: 'scripts/conventions/conventions.mjs', text: lines(300) }),
+    [],
+  )
+})
+
+test('a .tsx exports one component; a ui family may export more', TODO, async () => {
+  const { componentExportErrors } = await import(RULES_MODULE)
+  const two = 'export function A() {}\nexport const B = () => null'
+
+  const path = 'modules/_core/src/app/web/_shared/x/x.tsx'
+  assert.equal(componentExportErrors({ path, text: two }).length, 1)
+  assert.ok(componentExportErrors({ path, text: two })[0].startsWith(path))
+  assert.deepEqual(
+    componentExportErrors({
+      path,
+      text: 'export function A() {}\nexport function useA() {}\nexport type T = 1\nexport const LIMIT = 3',
+    }),
+    [],
+  )
+
+  const family = 'export function MenuRadioGroup() {}\nexport function MenuRadioItem() {}'
+  assert.deepEqual(
+    componentExportErrors({ path: 'packages/ui/src/overlays/menu/menu-radio.tsx', text: family }),
+    [],
+  )
+  const outside = 'export function CardList() {}\nexport function ListRowLink() {}'
+  assert.equal(
+    componentExportErrors({ path: 'packages/ui/src/content/list-row.tsx', text: outside }).length,
+    1,
+  )
+  assert.equal(
+    componentExportErrors({ path: 'apps/web/src/menu-radio.tsx', text: family }).length,
+    1,
+  )
+})
+
+test('a .tsx has at most two components that are not exported; icons count', TODO, async () => {
+  const { privateComponentErrors } = await import(RULES_MODULE)
+  const path = 'packages/ui/src/layout/x.tsx'
+  const helpers = 'function format() {}\nconst LIMIT = 3\nconst helper = () => 1'
+
+  const three = `function A() {}\nfunction B() {}\nfunction CloseIcon() {}\n${helpers}`
+  assert.equal(privateComponentErrors({ path, text: three }).length, 1)
+  assert.ok(privateComponentErrors({ path, text: three })[0].startsWith(path))
+  assert.deepEqual(
+    privateComponentErrors({
+      path,
+      text: `function A() {}\nfunction CloseIcon() {}\nexport function C() {}\n${helpers}`,
+    }),
+    [],
+  )
+
+  const arrows =
+    'const A = () => null\nconst B = memo(() => null)\nconst C = forwardRef(() => null)'
+  assert.equal(privateComponentErrors({ path, text: `${arrows}\n${helpers}` }).length, 1)
+  assert.deepEqual(
+    privateComponentErrors({
+      path,
+      text: `const A = () => null\nconst B = memo(() => null)\n${helpers}`,
+    }),
+    [],
+  )
+})
+
+test('rules 2 and 3 skip scripts/ and test files', TODO, async () => {
+  const { componentExportErrors, privateComponentErrors } = await import(RULES_MODULE)
+  const two = 'export function A() {}\nexport function B() {}'
+  const three = 'function A() {}\nfunction B() {}\nfunction C() {}'
+
+  for (const path of ['scripts/x/x.tsx', 'apps/web/src/x.test.tsx']) {
+    assert.deepEqual(componentExportErrors({ path, text: two }), [])
+    assert.deepEqual(privateComponentErrors({ path, text: three }), [])
+  }
+})
+
+test('the whole run reports rules 1 to 3', TODO, async () => {
+  const texts = {
+    'apps/web/src/_shared/long.ts': lines(201),
+    'apps/web/src/_shared/two.tsx': 'export function A() {}\nexport function B() {}',
+    'apps/web/src/_shared/three.tsx': 'function A() {}\nfunction B() {}\nfunction C() {}',
+  }
+  const errors = conventionErrors({
+    files: Object.keys(texts),
+    read: (path) => texts[path],
+    domains: DOMAINS,
+  })
+
+  for (const path of Object.keys(texts)) {
+    assert.equal(errors.filter((error) => error.startsWith(path)).length, 1, path)
+  }
+})
