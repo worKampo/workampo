@@ -1,7 +1,8 @@
 // Rules of the API that are not imports, so dependency-cruiser cannot see them (ADR-0053, ADR-0075, ADR-0077).
 
 const API = /^(apps\/api\/src|modules\/[^/]+\/src\/server\/use-cases)\//
-const isTest = (path) => /\.(test|int\.test)\.ts$|\/_shared\/testing\/|\/e2e\//.test(path)
+const isTest = (path) =>
+  /\.(test|int\.test|test-support)\.ts$|\/_shared\/testing\/|\/e2e\//.test(path)
 
 // Each provider called over HTTP names its host only in its adapter.
 const PROVIDER_HOSTS = {

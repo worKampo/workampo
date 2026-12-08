@@ -3,9 +3,12 @@ import { posix } from 'node:path'
 import { isCode } from './structure-rules.mjs'
 
 const MAX_LINES = 200
+const MAX_TEST_LINES = 400
 const MAX_PRIVATE_COMPONENTS = 2
 const IN_SCOPE = /^(?:apps|modules|packages)\//
 const LENGTH_SCOPE = /^(?:apps|modules|packages|scripts)\//
+
+const TEST_FILE = /\.(?:test\.(?:tsx?|mjs)|e2e\.ts|contract\.ts)$/
 
 const inScope = (path) => IN_SCOPE.test(path) && isCode(path)
 const isTsx = (path) => inScope(path) && path.endsWith('.tsx')
@@ -24,6 +27,15 @@ export function fileLengthErrors({ path, text }) {
 
   return count > MAX_LINES
     ? [`${path}: ${count} lines, more than ${MAX_LINES}; split it by responsibility`]
+    : []
+}
+
+export function testFileLengthErrors({ path, text }) {
+  if (!(LENGTH_SCOPE.test(path) && TEST_FILE.test(path))) return []
+  const count = text.replace(/\n$/, '').split('\n').length
+
+  return count > MAX_TEST_LINES
+    ? [`${path}: ${count} lines, more than ${MAX_TEST_LINES}; split it by scenario`]
     : []
 }
 

@@ -18,7 +18,7 @@ When the person states a preference about generated code or texts, it becomes a 
 - Internal packages by name (`@workampo/…`); no barrel files that re-export everything; no cycles.
 - A folder with more than 8 code files, tests not counted, is split into subfolders by feature or use case (the person, 2026-11-23).
 - The root of a package or app holds only configuration, generated files and the folders an external tool reads as they are (`migrations/`, `seed/`, `backfills/`, `public/`, `e2e/`, `test/` setup) (the person, 2026-11-22). Everything our code imports, code or data such as translations and styles, lives in `src/`. Two written exceptions (the person, 2026-11-24): `packages/ui/src/styles/`, the tokens and CSS every family uses; and `packages/i18n/src/`, a one-purpose package whose "domains" are the JSON files of `locales/`, so its few modules sit at the root of `src/`. `packages/db` keeps `schema/` at its root, a folder drizzle-kit reads; one schema per engine, the engine in the name ([ADR-0077](../adr/0077-database-engines-behind-the-repos.md)).
-- The root of `src/` also holds the files that gather every domain, because `_shared/` may not import domains: `modules/_core/src/app/web/route-tree.ts` (the person, 2026-11-22), `modules/_core/src/app/web/menu.tsx` with the module's menu section (the person, 2026-12-03), `apps/api/src/index.ts`, `modules/_core/src/server/use-cases/contract.ts`, and `modules/_core/src/domain/errors.ts` with the union of every domain's error codes (the person, 2026-11-23).
+- The root of `src/` also holds the files that gather every domain, because `_shared/` may not import domains: `modules/_core/src/app/web/route-tree.ts` (the person, 2026-11-22), `modules/_core/src/app/web/menu.tsx` with the module's menu section (the person, 2026-12-03), `apps/api/src/index.ts`, `modules/_core/src/server/use-cases/contract.ts`, and `modules/_core/src/domain/errors.ts` with the union of every domain's error codes (the person, 2026-11-23). Beside each, its tests, split by part when long (`index.routes.int.test.ts`), and at most one support file (`index.test-support.ts`).
 
 One example per kind of file, with the domain `access` and its features `sign-in` and `session`; tests sit beside their file:
 
@@ -104,7 +104,7 @@ Entry, logic and data are apart at a glance; the role goes after a dot, as in `.
 
 ### API URLs and contracts (ADR-0078)
 
-Why and the guides behind each rule: [ADR-0078](../adr/0078-api-urls-contracts-and-behaviour.md). "Check" is tested over `app.routes` in `apps/api/src/index.int.test.ts`: the paths and methods, and each route's answer without a session, from a non-member and without `Idempotency-Key`, and the statuses of the domain errors; "review" is in [review](review.md).
+Why and the guides behind each rule: [ADR-0078](../adr/0078-api-urls-contracts-and-behaviour.md). "Check" is tested over `app.routes` in `apps/api/src/index.routes.int.test.ts`: the paths and methods, and each route's answer without a session, from a non-member and without `Idempotency-Key`; the statuses of the domain errors, in `apps/api/src/index.errors.int.test.ts`; "review" is in [review](review.md).
 
 | Topic | Rule | Example | Checked by |
 |---|---|---|---|
@@ -345,30 +345,34 @@ Rules of the person (2026-11-22). Biome enforces 3, 4 and 6 (`noUselessElse`, `u
 
 ## Short files of one kind
 
-Rules of the person (2026-12-06) so that a file does not grow with code of different kinds and can be followed at a glance. They apply to `apps/`, `modules/` and `packages/`; rule 1 also to `scripts/`, the code of the tools. `pnpm check` enforces 1, 2 and the count of 3 (`fileLengthErrors`, `componentExportErrors`, `privateComponentErrors` in [`scripts/conventions/file-rules.mjs`](../../scripts/conventions/file-rules.mjs)), with no list of exceptions; the rest is by hand.
+Rules of the person (2026-12-06) so that a file does not grow with code of different kinds and can be followed at a glance. They apply to `apps/`, `modules/` and `packages/`; rules 1 and 2 also to `scripts/`, the code of the tools. `pnpm check` enforces 1, 2, 3 and the count of 4 (`fileLengthErrors`, `testFileLengthErrors`, `componentExportErrors`, `privateComponentErrors` in [`scripts/conventions/file-rules.mjs`](../../scripts/conventions/file-rules.mjs)), with no list of exceptions; the rest is by hand.
 
-1. **A code file has at most 200 lines.** Tests, `.d.ts` and generated files do not count (the same filter as the folder size). A file that does not fit is split by part, into a folder when its own folder is full.
+1. **A code file has at most 200 lines.** Tests have their own limit (rule 2); `.d.ts` and generated files do not count (the same filter as the folder size). A file that does not fit is split by part, into a folder when its own folder is full.
    ```text
    packages/ui/src/overlays/menu.tsx (491 lines) → overlays/menu/ with parts/, item/ and radio/, one file per part
    packages/ui/src/layout/app-shell/app-shell.tsx (725 lines) → app-shell/ with sidebar/, side-menu/, items/ and icons/
    ```
-2. **A `.tsx` exports one component.** The one exception is a compound family of `packages/ui` that is a single API: every exported name starts with the file's name in PascalCase, always within rule 1; when it does not fit, the family becomes a folder with one file per part.
+2. **A test file has at most 400 lines.** It is split by scenario or by what it tests, never by line count; each new file keeps the original's name and suffix. Setup that two or more of them share goes to one `<original>.test-support.<ext>` beside them: it is code, so at most 200 lines and it counts toward the folder's code files; when it does not fit, a `test-support/` folder. The limit is double the code one because a test reads top to bottom as one scenario, with its setup and expectations.
+   ```text
+   workspace.route.test.tsx → workspace.route.home.test.tsx, workspace.route.shell.test.tsx, workspace.route.test-support.ts
+   ```
+3. **A `.tsx` exports one component.** The one exception is a compound family of `packages/ui` that is a single API: every exported name starts with the file's name in PascalCase, always within rule 1; when it does not fit, the family becomes a folder with one file per part.
    ```ts
    // packages/ui/src/forms/form.tsx: one family, one API
    export function Form() { … }
    export function FormActions() { … }
    // system-pages.tsx exported NotFoundPage and ErrorPage: now not-found-page.tsx and error-page.tsx
    ```
-3. **At most two private components per file**, and only when that file alone uses them; otherwise they go to a sibling file. Icons count, and they are never inline in a component: they go to the icons file of their folder or family.
+4. **At most two private components per file**, and only when that file alone uses them; otherwise they go to a sibling file. Icons count, and they are never inline in a component: they go to the icons file of their folder or family.
    ```tsx
    // packages/ui/src/layout/app-shell/items/about-button.tsx
    {AppShellIcons.about}   // from icons/app-shell-icons.tsx, not <svg viewBox="0 0 16 16">…</svg> inline
    ```
-4. **One kind of code per file**: the `.tsx` renders; stateful logic that grows goes to a named hook; a calculation with no state or effects is a pure function in a sibling `.ts`, not a hook; constants and types another file uses go to their own file.
+5. **One kind of code per file**: the `.tsx` renders; stateful logic that grows goes to a named hook; a calculation with no state or effects is a pure function in a sibling `.ts`, not a hook; constants and types another file uses go to their own file.
    ```text
    segmented.tsx renders · segmented.hook.ts swaps in the tooltip · load-tooltip.ts loads it on demand · avatar-initials.ts computes the initials
    ```
-5. **Logic above the JSX is pulled out by concept, not by volume.** Each hook does one thing and its name says it (`useRailPeek`, not `useSidebarLogic`). Pull it out when there are two or more effects, when the logic above is already as long as the JSX, or when it deserves its own test; a toggle or a lone `useState` stays. First in the same file, below the component; it moves to `<component>.hook.ts` when it grows or has its own test. A hook that returns many unrelated things is a catch-all and does not count. Models: `useRail` ([`company-shell.page.tsx`](../../modules/_core/src/app/web/companies/workspace/company-shell/company-shell.page.tsx)), `useLanguageChoice` ([`account-menu.tsx`](../../modules/_core/src/app/web/_shared/account-menu/account-menu.tsx)), `useIsCut` and `useLastInput` (`packages/ui/src/layout/app-shell/`), `useRailPeek` (`sidebar.hook.ts`: whether the rail floats on hover, focus, Esc or an open menu, and its handlers) and `useToastLifecycle` (`toast.hook.ts`, with its test). The limit: [`AboutMenu`](../../modules/_core/src/app/web/companies/workspace/company-shell/about-menu.tsx) keeps `copy()` with `open` and `copyFailed` inline; a `useCopyVersion()` would hold one effect-free handler and two flags only that menu reads, so it does not pay.
+6. **Logic above the JSX is pulled out by concept, not by volume.** Each hook does one thing and its name says it (`useRailPeek`, not `useSidebarLogic`). Pull it out when there are two or more effects, when the logic above is already as long as the JSX, or when it deserves its own test; a toggle or a lone `useState` stays. First in the same file, below the component; it moves to `<component>.hook.ts` when it grows or has its own test. A hook that returns many unrelated things is a catch-all and does not count. Models: `useRail` ([`company-shell.page.tsx`](../../modules/_core/src/app/web/companies/workspace/company-shell/company-shell.page.tsx)), `useLanguageChoice` ([`account-menu.tsx`](../../modules/_core/src/app/web/_shared/account-menu/account-menu.tsx)), `useIsCut` and `useLastInput` (`packages/ui/src/layout/app-shell/`), `useRailPeek` (`sidebar.hook.ts`: whether the rail floats on hover, focus, Esc or an open menu, and its handlers) and `useToastLifecycle` (`toast.hook.ts`, with its test). The limit: [`AboutMenu`](../../modules/_core/src/app/web/companies/workspace/company-shell/about-menu.tsx) keeps `copy()` with `open` and `copyFailed` inline; a `useCopyVersion()` would hold one effect-free handler and two flags only that menu reads, so it does not pay.
    ```tsx
    // packages/ui/src/layout/app-shell/sidebar/sidebar.tsx: it renders; the peek state lives in sidebar.hook.ts
    const peek = useRailPeek(collapsed)
