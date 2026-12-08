@@ -6,7 +6,8 @@ import type { ApiClient } from '#app/use-cases/_shared/api-client'
 import type { MenuSection } from '../../menu'
 import type { LocationPort, ReloadStorage } from '../new-version/reload-on-navigation'
 import type { VersionWatch } from '../new-version/version-watch'
-import { ErrorPage, NotFoundPage } from '../system-pages/system-pages'
+import { ErrorPage } from '../system-pages/error-page'
+import { NotFoundPage } from '../system-pages/not-found-page'
 import { RootLayout } from './root-layout'
 
 // Guards read the session through the same cache and client as the screens.
