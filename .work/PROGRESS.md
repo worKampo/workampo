@@ -1,10 +1,10 @@
 # Progress
 
 Ticket #295 archivos-cortos-tambien-en-scripts-200 · Branch: feature/295-archivos-cortos-tambien-en-scripts-200
-Step: Define › Discover (stopped)
-Done in this step: refinement reviewed against master fc25b60 (same eleven files, scripts/checks with 17 code files, i#291 and i#294 closed); found that splitting scripts/deploy/deploy.mjs touches a critical path (scripts/deploy/**), so the Size check needs size:L
-In progress: —
-Next: with the person's answer on the size, either raise to size:L (plan.md, Security section, security pass) or move deploy.mjs to its own L ticket; then Tasks. Plan sketch: keep each entry path (workflows call deploy.mjs and observation-check.mjs; package.json calls checks/quiet-check, knip, pr), parts in a folder beside it; scripts/work already has 8 code files, so no new file at its root; rule extension and removal of TOO_BIG_UNTIL_LATER last
-Waiting for human: size decision (refinement says to stop if the plan exceeds M)
-Open questions: L for the whole ticket, or deploy.mjs split in a separate L ticket
-Updated: 2026-12-08 21:40
+Step: Define › Tasks
+Done in this step: size:L applied (the person, 2026-12-08, «Todo a L»); Security section written in the issue; .work/plan.md (layout of every split, entry paths kept) and .work/tasks.md (T1-T12, seven waves, plan:check ok)
+In progress: T1 (test designer, failing tests of the rule over scripts/)
+Next: commit T1, spec pass of the reviewer on the tasks, plan:sync, then wave 2 (T2)
+Waiting for human: —
+Open questions: —
+Updated: 2026-12-08 22:30
