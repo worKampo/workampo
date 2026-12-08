@@ -9,7 +9,12 @@ import {
   rawEnvErrors,
   routerErrors,
 } from './api-rules.mjs'
-import { componentExportErrors, fileLengthErrors, privateComponentErrors } from './file-rules.mjs'
+import {
+  componentExportErrors,
+  fileLengthErrors,
+  privateComponentErrors,
+  testFileLengthErrors,
+} from './file-rules.mjs'
 import {
   exportPatternErrors,
   moduleExportKeyErrors,
@@ -38,6 +43,7 @@ const PER_FILE = [
   moduleExportKeyErrors,
   reexportErrors,
   fileLengthErrors,
+  testFileLengthErrors,
   componentExportErrors,
   privateComponentErrors,
 ]

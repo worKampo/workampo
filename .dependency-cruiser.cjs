@@ -272,8 +272,16 @@ module.exports = {
       comment:
         'Production code never imports a test, an e2e scenario or a contract suite (ADR-0029).',
       severity: 'error',
-      from: { pathNot: ['\\.(test|e2e|contract)\\.tsx?$', '/_shared/testing/', '/e2e/', '/test/'] },
-      to: { path: '\\.(test|e2e|contract)\\.tsx?$' },
+      from: {
+        pathNot: [
+          '\\.(test|e2e|contract)\\.tsx?$',
+          '\\.test-support\\.tsx?$',
+          '/_shared/testing/',
+          '/e2e/',
+          '/test/',
+        ],
+      },
+      to: { path: ['\\.(test|e2e|contract)\\.tsx?$', '\\.test-support\\.tsx?$'] },
     },
   ],
   options: {
