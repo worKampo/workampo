@@ -24,7 +24,7 @@ for (const kind of KINDS) {
       const errors = rules.testFileLengthErrors({ path, text: lines(401) })
       assert.equal(errors.length, 1)
       assert.ok(errors[0].startsWith(path))
-      assert.match(errors[0], /401 lines, more than 400; split it by scenario/)
+      assert.match(own[0], /401 lines, more than 400; split it by scenario/)
     })
   })
 }
@@ -68,7 +68,7 @@ test('a test file outside apps, modules, packages and scripts gets nothing', () 
 })
 
 test('the whole run reports a test file of 401 lines', () => {
-  const path = 'apps/web/src/a.test.tsx'
+  const path = 'scripts/work/a.test.mjs'
   const errors = conventionErrors({
     files: [path],
     read: () => lines(401),
@@ -77,7 +77,8 @@ test('the whole run reports a test file of 401 lines', () => {
 
   // T2 of #296: flips in T15 (replace assert.throws with its body)
   assert.throws(() => {
-    assert.equal(errors.filter((error) => error.startsWith(path)).length, 1)
-    assert.match(errors[0], /401 lines, more than 400; split it by scenario/)
+    const own = errors.filter((error) => error.startsWith(path))
+    assert.equal(own.length, 1)
+    assert.match(own[0], /401 lines, more than 400; split it by scenario/)
   })
 })
