@@ -4,16 +4,18 @@ import { useTranslation } from 'react-i18next'
 
 // Lazy to keep them out of the entry bundle; main.tsx preloads them, so they are in memory before a
 // later deploy removes the old files. If they still fail, the chunk error reaches the root and E4 reloads.
-const loadNotices = () => import('./new-version-notices')
+const loadNotice = () => import('./new-version-notice')
+const loadDialog = () => import('./outdated-dialog')
 const NewVersionNotice = lazy(() =>
-  loadNotices().then(({ NewVersionNotice }) => ({ default: NewVersionNotice })),
+  loadNotice().then(({ NewVersionNotice }) => ({ default: NewVersionNotice })),
 )
 const OutdatedDialog = lazy(() =>
-  loadNotices().then(({ OutdatedDialog }) => ({ default: OutdatedDialog })),
+  loadDialog().then(({ OutdatedDialog }) => ({ default: OutdatedDialog })),
 )
 
 export function preloadNewVersionNotices() {
-  loadNotices().catch(() => {})
+  loadNotice().catch(() => {})
+  loadDialog().catch(() => {})
 }
 
 // After the screen, so it is the last stop in the tab order; never on the 404 or 500 (E5, E6).

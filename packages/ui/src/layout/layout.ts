@@ -1,14 +1,12 @@
-export {
-  AboutButton,
-  AccountBarButton,
-  AccountBarSlot,
-  AppShell,
-  type AppShellLabels,
-  CompanyLink,
-  NavItem,
-  TopbarCompany,
-  UserButton,
-} from './app-shell/app-shell'
+export { AppShell } from './app-shell/app-shell'
+export type { AppShellLabels } from './app-shell/app-shell.types'
+export { AboutButton } from './app-shell/items/about-button'
+export { AccountBarButton } from './app-shell/items/account-bar-button'
+export { AccountBarSlot } from './app-shell/items/account-bar-slot'
+export { CompanyLink } from './app-shell/items/company-link'
+export { NavItem } from './app-shell/items/nav-item'
+export { TopbarCompany } from './app-shell/items/topbar-company'
+export { UserButton } from './app-shell/items/user-button'
 export { CardScreen } from './card-screen'
 export { Page } from './page'
 export { SkipLink } from './skip-link'

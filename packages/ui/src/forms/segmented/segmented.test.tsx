@@ -197,10 +197,10 @@ it('the tooltip does not open before any pointer or focus', async () => {
 async function renderWithFailingTooltipImport() {
   vi.resetModules()
   let calls = 0
-  vi.doMock('../overlays/tooltip', async () => {
+  vi.doMock('../../overlays/tooltip', async () => {
     calls += 1
     if (calls === 1) throw new Error('Failed to fetch dynamically imported module')
-    return await vi.importActual('../overlays/tooltip')
+    return await vi.importActual('../../overlays/tooltip')
   })
   await renderSegmented()
   return () => calls
@@ -220,7 +220,7 @@ it('a failed tooltip load is tried again on the next focus, and the tooltip then
     expect((await screen.findByRole('tooltip')).textContent).toBe('English')
     expect(calls()).toBe(2)
   } finally {
-    vi.doUnmock('../overlays/tooltip')
+    vi.doUnmock('../../overlays/tooltip')
     vi.resetModules()
   }
 })
@@ -240,7 +240,7 @@ it('a failed tooltip load raises no unhandled rejection and the control keeps wo
   nodeProcess.on('unhandledRejection', onUnhandled)
   const onValueChange = vi.fn()
   vi.resetModules()
-  vi.doMock('../overlays/tooltip', () => {
+  vi.doMock('../../overlays/tooltip', () => {
     throw new Error('Failed to fetch dynamically imported module')
   })
   try {
@@ -256,7 +256,7 @@ it('a failed tooltip load raises no unhandled rejection and the control keeps wo
     expect(onValueChange).toHaveBeenCalledExactlyOnceWith('ca')
   } finally {
     nodeProcess.off('unhandledRejection', onUnhandled)
-    vi.doUnmock('../overlays/tooltip')
+    vi.doUnmock('../../overlays/tooltip')
     vi.resetModules()
   }
 })
@@ -268,9 +268,9 @@ async function renderWithGatedTooltipImport(onValueChange: (value: string) => vo
   const gate = new Promise<void>((resolve) => {
     open = resolve
   })
-  vi.doMock('../overlays/tooltip', async () => {
+  vi.doMock('../../overlays/tooltip', async () => {
     await gate
-    return await vi.importActual('../overlays/tooltip')
+    return await vi.importActual('../../overlays/tooltip')
   })
   await renderSegmented({ onValueChange })
   return open
@@ -298,7 +298,7 @@ it('a pointer press survives the blur of the focused option: the click is not lo
     expect(onValueChange).toHaveBeenCalledExactlyOnceWith('ca')
     expect(await screen.findByRole('tooltip')).not.toBeNull()
   } finally {
-    vi.doUnmock('../overlays/tooltip')
+    vi.doUnmock('../../overlays/tooltip')
     vi.resetModules()
   }
 })

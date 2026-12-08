@@ -1,0 +1,50 @@
+import { type ComponentProps, type ReactNode, useContext } from 'react'
+import { cx } from '../../../_shared/cx'
+import { PlaceContext } from '../place-context'
+
+// A link of the navigation; routers wrap it (TanStack Router: createLink(NavItem)).
+export function NavItem({
+  icon,
+  label,
+  current = false,
+  href,
+  className,
+  onClick,
+  ...props
+}: Omit<ComponentProps<'a'>, 'children'> & { icon: ReactNode; label: string; current?: boolean }) {
+  const { rail, onNavigate } = useContext(PlaceContext)
+
+  return (
+    <a
+      href={href}
+      aria-current={current ? 'page' : undefined}
+      onClick={(event) => {
+        onClick?.(event)
+        onNavigate?.()
+      }}
+      className={cx(
+        'flex h-9 items-center gap-3 rounded-lg text-body hover:text-text max-lg:h-11',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui',
+        // No background: a mark at the panel's edge (navScroll positions it; flex centres it). A border, not a
+        // fill, so forced colours keep it; only shown ones get one, since forced colours paint transparent borders.
+        'after:absolute after:end-0 after:h-4 after:rounded-s-xs',
+        current
+          ? 'font-semibold text-text after:border-e-3 after:border-ui'
+          : 'text-text-1 hover:after:border-e-3 hover:after:border-nav-mark',
+        rail ? 'w-10 justify-center' : 'w-full px-2.5',
+        className,
+      )}
+      {...props}
+    >
+      <span
+        className={cx(
+          'flex size-4 shrink-0 items-center justify-center',
+          !current && 'text-text-2',
+        )}
+      >
+        {icon}
+      </span>
+      <span className={rail ? 'sr-only' : 'truncate'}>{label}</span>
+    </a>
+  )
+}

@@ -5,7 +5,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../i18n/i18n'
 import { rootRoute } from '../router/root-route'
 import { problem, renderApp } from '../testing/render-app'
-import { PlainReference } from './system-pages'
+import { PlainReference } from './plain-reference'
 
 // Ticket 93: the root's 404 and 500 (docs/design/components.md, "System page" and "Error reference").
 configure({ asyncUtilTimeout: 5000 })

@@ -1,18 +1,5 @@
 import { type ComponentProps, type ReactNode, useId } from 'react'
-import { cx } from '../_shared/cx'
-
-// docs/design/components.md, "Tables and card lists": a bordered card whose rows divide it.
-export function CardList({ className, ...props }: ComponentProps<'ul'>) {
-  return (
-    <ul
-      className={cx(
-        'divide-y divide-muted overflow-hidden rounded-xl border border-card-border bg-surface',
-        className,
-      )}
-      {...props}
-    />
-  )
-}
+import { cx } from '../../_shared/cx'
 
 // A whole row that opens a record; routers wrap it (TanStack Router: createLink(ListRowLink)).
 // The secondary line stays out of the link name but describes it: a description may point at hidden text.

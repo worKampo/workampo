@@ -1,6 +1,6 @@
 # Code conventions
 
-Rules an implementer applies. Why: [ADR-0053](../adr/0053-code-conventions.md) (also [ADR-0054](../adr/0054-roles-and-permissions.md), [ADR-0057](../adr/0057-ready-for-a-mobile-app.md)). Enforced by `pnpm check`: [`.dependency-cruiser.cjs`](../../.dependency-cruiser.cjs) (boundaries, cycles, purity) [`biome.json`](../../biome.json) (format, lint, no `export default`) and [`scripts/conventions/`](../../scripts/conventions/conventions.mjs) (the rules that are not imports: `src/` layout, folder size, routers that only list, `c.env` reads, database bindings, provider hosts, handwritten texts, arbitrary values, page classes, export patterns and re-exports, export keys equal to their paths and no module importing its own package, page hooks kept out of `app/use-cases` by mirroring the API's use cases, `.repo.ts` only in `_repo/` and `.api.ts` only in `_api/`). Do not restate those rules in code review.
+Rules an implementer applies. Why: [ADR-0053](../adr/0053-code-conventions.md) (also [ADR-0054](../adr/0054-roles-and-permissions.md), [ADR-0057](../adr/0057-ready-for-a-mobile-app.md)). Enforced by `pnpm check`: [`.dependency-cruiser.cjs`](../../.dependency-cruiser.cjs) (boundaries, cycles, purity) [`biome.json`](../../biome.json) (format, lint, no `export default`) and [`scripts/conventions/`](../../scripts/conventions/conventions.mjs) (the rules that are not imports: `src/` layout, folder size, file length, one component per `.tsx` and private components, routers that only list, `c.env` reads, database bindings, provider hosts, handwritten texts, arbitrary values, page classes, export patterns and re-exports, export keys equal to their paths and no module importing its own package, page hooks kept out of `app/use-cases` by mirroring the API's use cases, `.repo.ts` only in `_repo/` and `.api.ts` only in `_api/`). Do not restate those rules in code review.
 
 ## A new rule
 
@@ -341,6 +341,38 @@ Rules of the person (2026-11-22). Biome enforces 3, 4 and 6 (`noUselessElse`, `u
 6. **No nested ternaries**: a ternary picks between two cases; more cases use early-return `if`s or a lookup map.
    ```ts
    const STATUS_BY_CODE = { 'access.invalid_code': 400, 'access.too_many_attempts': 429 }
+   ```
+
+## Short files of one kind
+
+Rules of the person (2026-12-06) so that a file does not grow with code of different kinds and can be followed at a glance. They apply to `apps/`, `modules/` and `packages/`; `scripts/` is not checked yet. `pnpm check` enforces 1, 2 and the count of 3 (`fileLengthErrors`, `componentExportErrors`, `privateComponentErrors` in [`scripts/conventions/file-rules.mjs`](../../scripts/conventions/file-rules.mjs)), with no list of exceptions; the rest is by hand.
+
+1. **A code file has at most 200 lines.** Tests, `.d.ts` and generated files do not count (the same filter as the folder size). A file that does not fit is split by part, into a folder when its own folder is full.
+   ```text
+   packages/ui/src/overlays/menu.tsx (491 lines) → overlays/menu/ with parts/, item/ and radio/, one file per part
+   packages/ui/src/layout/app-shell/app-shell.tsx (725 lines) → app-shell/ with sidebar/, side-menu/, items/ and icons/
+   ```
+2. **A `.tsx` exports one component.** The one exception is a compound family of `packages/ui` that is a single API: every exported name starts with the file's name in PascalCase, always within rule 1; when it does not fit, the family becomes a folder with one file per part.
+   ```ts
+   // packages/ui/src/forms/form.tsx: one family, one API
+   export function Form() { … }
+   export function FormActions() { … }
+   // system-pages.tsx exported NotFoundPage and ErrorPage: now not-found-page.tsx and error-page.tsx
+   ```
+3. **At most two private components per file**, and only when that file alone uses them; otherwise they go to a sibling file. Icons count, and they are never inline in a component: they go to the icons file of their folder or family.
+   ```tsx
+   // packages/ui/src/layout/app-shell/items/about-button.tsx
+   {AppShellIcons.about}   // from icons/app-shell-icons.tsx, not <svg viewBox="0 0 16 16">…</svg> inline
+   ```
+4. **One kind of code per file**: the `.tsx` renders; stateful logic that grows goes to a named hook; a calculation with no state or effects is a pure function in a sibling `.ts`, not a hook; constants and types another file uses go to their own file.
+   ```text
+   segmented.tsx renders · segmented.hook.ts swaps in the tooltip · load-tooltip.ts loads it on demand · avatar-initials.ts computes the initials
+   ```
+5. **Logic above the JSX is pulled out by concept, not by volume.** Each hook does one thing and its name says it (`useRailPeek`, not `useSidebarLogic`). Pull it out when there are two or more effects, when the logic above is already as long as the JSX, or when it deserves its own test; a toggle or a lone `useState` stays. First in the same file, below the component; it moves to `<component>.hook.ts` when it grows or has its own test. A hook that returns many unrelated things is a catch-all and does not count. Models: `useRail` ([`company-shell.page.tsx`](../../modules/_core/src/app/web/companies/workspace/company-shell/company-shell.page.tsx)), `useLanguageChoice` ([`account-menu.tsx`](../../modules/_core/src/app/web/_shared/account-menu/account-menu.tsx)), `useIsCut` and `useLastInput` (`packages/ui/src/layout/app-shell/`), `useRailPeek` (`sidebar.hook.ts`: whether the rail floats on hover, focus, Esc or an open menu, and its handlers) and `useToastLifecycle` (`toast.hook.ts`, with its test). The limit: [`AboutMenu`](../../modules/_core/src/app/web/companies/workspace/company-shell/about-menu.tsx) keeps `copy()` with `open` and `copyFailed` inline; a `useCopyVersion()` would hold one effect-free handler and two flags only that menu reads, so it does not pay.
+   ```tsx
+   // packages/ui/src/layout/app-shell/sidebar/sidebar.tsx: it renders; the peek state lives in sidebar.hook.ts
+   const peek = useRailPeek(collapsed)
+   return <aside {...peek.handlers}>…</aside>
    ```
 
 ## Logs and comments

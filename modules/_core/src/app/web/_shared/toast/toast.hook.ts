@@ -1,0 +1,51 @@
+import { useCallback, useEffect, useState } from 'react'
+
+export type Message = {
+  tone: 'success' | 'error'
+  text: string
+  action?: { label: string; onAction: () => void }
+}
+export type Shown = Message & { id: number }
+
+const SHOWN_MS = { success: 4000, error: 8000 }
+
+// The lifecycle of the toast shown: one at a time, a new one replaces it.
+// Pointer and focus hold it; Esc closes it.
+// shortcut: after a hold the whole time runs again, not what was left of it; change it if a toast needs to be read slowly.
+export function useToastLifecycle() {
+  const [shown, setShown] = useState<Shown | undefined>()
+  // Pointer and focus hold the toast separately: it goes only when neither is on it.
+  const [pointerOn, setPointerOn] = useState(false)
+  const [focusOn, setFocusOn] = useState(false)
+  const held = pointerOn || focusOn
+  // The hold belongs to the toast shown, so a new one or none starts from nothing.
+  const reset = useCallback((next: (previous: Shown | undefined) => Shown | undefined) => {
+    setPointerOn(false)
+    setFocusOn(false)
+    setShown(next)
+  }, [])
+  const show = useCallback(
+    (message: Message) => reset((previous) => ({ ...message, id: (previous?.id ?? 0) + 1 })),
+    [reset],
+  )
+  const hide = useCallback(() => reset(() => undefined), [reset])
+
+  const id = shown?.id
+  const tone = shown?.tone
+  useEffect(() => {
+    if (id === undefined || tone === undefined || held) return
+    const timer = setTimeout(hide, SHOWN_MS[tone])
+    return () => clearTimeout(timer)
+  }, [id, tone, held, hide])
+
+  useEffect(() => {
+    if (id === undefined) return
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') hide()
+    }
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [id, hide])
+
+  return { shown, show, hide, setPointerOn, setFocusOn }
+}
