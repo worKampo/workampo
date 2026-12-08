@@ -29,4 +29,11 @@ describe('field fill and line', () => {
     for (const state of ['hover', 'focus', 'error'])
       expect(css).toContain(`--shadow-field-${state}: inset 0 -1px 0 var(--`)
   })
+
+  it('the read-only variants add no specificity, so the focus and error lines of an editable field still win', () => {
+    expect(css).toContain('@custom-variant read-only-input (&:where(input:read-only:enabled));')
+    expect(css).toContain(
+      '@custom-variant has-read-only-input (&:has(:where(input:read-only:enabled)));',
+    )
+  })
 })

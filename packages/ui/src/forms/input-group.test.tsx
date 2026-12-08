@@ -93,4 +93,13 @@ describe('InputGroup', () => {
     expect(className).toContain('focus-within:not-has-aria-invalid:border-b-ui')
     expect(className).toContain('has-aria-invalid:border-b-neg')
   })
+
+  it('the default cursor of read-only goes only on an enabled input, so a disabled group keeps not-allowed', () => {
+    render(<InputGroup prefix="…/c/" aria-label="URL" disabled />)
+
+    const className = screen.getByRole('textbox', { name: 'URL' }).className
+
+    expect(className).toContain('read-only-input:cursor-default')
+    expect(className).not.toMatch(/(?:^|\s)read-only:cursor-default/)
+  })
 })
