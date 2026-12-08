@@ -3,7 +3,8 @@
 // is and said: it never merges, resets, stashes or discards (docs/procedures/work.md#close-and-sync).
 
 import { mainFolder } from '../../workspace/workspace.mjs'
-import { actor, fetchRef } from '../github-cli.mjs'
+import { fetchRef } from '../github/push.mjs'
+import { actor } from '../github-cli.mjs'
 
 export function syncMaster(io, { args, config }) {
   const act = actor(args, io)

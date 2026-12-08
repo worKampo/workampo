@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { ensureAppToken } from '../work/github-cli.mjs'
+import { ensureAppToken } from '../work/github/identity.mjs'
 import { parseTasks } from './tasks.mjs'
 
 const START = '<!-- tasks:start -->'

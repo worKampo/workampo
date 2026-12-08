@@ -1,15 +1,13 @@
 import { join } from 'node:path'
 import { hasLabel, moveCard, sizeOf } from '../board.mjs'
+import { assertIdentity } from '../github/identity.mjs'
+import { fetchRef, push, remoteOf } from '../github/push.mjs'
 import {
   actor,
-  assertIdentity,
-  fetchRef,
   PROGRESS_FILE,
   parentOf,
-  push,
   readBranches,
   readComments,
-  remoteOf,
   trustedAuthors,
   viewIssue,
 } from '../github-cli.mjs'

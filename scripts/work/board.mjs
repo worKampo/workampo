@@ -1,5 +1,5 @@
+import { boardFix } from './github/identity.mjs'
 import {
-  boardFix,
   ghJson,
   latestProgress,
   PROGRESS_FILE,

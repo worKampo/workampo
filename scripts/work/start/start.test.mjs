@@ -1,7 +1,7 @@
 // Over 300 lines: every case builds on startIo; a split would move it to a shared module.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { pushEnv } from '../github-cli.mjs'
+import { pushEnv } from '../github/push.mjs'
 import {
   BOARD_API,
   BRANCH_15,

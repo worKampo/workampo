@@ -2,15 +2,15 @@ import { tmpdir } from 'node:os'
 import { join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { hasLabel, moveCard } from '../board.mjs'
+import { assertIdentity } from '../github/identity.mjs'
+import { push } from '../github/push.mjs'
 import {
   actor,
-  assertIdentity,
   ghJson,
   isHeadedBy,
   latestProgress,
   PROGRESS_FILE,
   parentOf,
-  push,
   readComments,
   ticketFromBranch,
   trustedAuthors,

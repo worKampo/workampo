@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { pushEnv } from '../github-cli.mjs'
+import { pushEnv } from '../github/push.mjs'
 import {
   CONFIG,
   fakeIo,

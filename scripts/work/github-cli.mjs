@@ -1,6 +1,3 @@
-import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-
 const BRANCH_TICKET = /^(?:feature|bugfix|hotfix)\/(\d+)-/
 
 export const PROGRESS_FILE = '.work/PROGRESS.md'
@@ -63,62 +60,6 @@ export function tryRun(io, { command, args }) {
   } catch {
     return null
   }
-}
-
-// Returns what is wrong, each with the command that fixes it; empty when the identity is right.
-export function checkIdentity(config, io) {
-  const { commitEmail, repository } = config.github
-  const problems = []
-  const email = tryRun(io, { command: 'git', args: ['config', 'user.email'] })?.trim() ?? ''
-  if (email !== commitEmail)
-    problems.push(
-      `git user.email is ${email ? `"${email}"` : 'not set'}, not the project's noreply. Fix: git config user.email "${commitEmail}" (docs/process/bootstrap.md)`,
-    )
-  // Only an installation token can list the installation's repositories.
-  const repos = io.env.GH_TOKEN
-    ? tryRun(io, {
-        command: 'gh',
-        args: ['api', '/installation/repositories', '--jq', '[.repositories[].full_name]'],
-      })
-    : null
-  if (!repos || !JSON.parse(repos).includes(repository))
-    problems.push(
-      `GH_TOKEN is not a token of the agents' App for ${repository}. Fix: GH_TOKEN=$(node scripts/github/app-token.mjs)`,
-    )
-  return problems
-}
-
-export function boardFix(env = {}) {
-  if (env.BOARD_TOKEN)
-    return 'the board App needs the organization permission Projects: Read and write'
-  if (env.GITHUB_ACTIONS) return 'the job has no BOARD_TOKEN from the board App (ADR-0069)'
-  return "the agents' App needs the organization permission Projects: Read and write"
-}
-
-const APP_TOKEN_SCRIPT = join(
-  fileURLToPath(new URL('../../', import.meta.url)),
-  'scripts/github/app-token.mjs',
-)
-
-// pnpm work acts only as the agents' App (ADR-0041): no fallback to the person's SSH key or gh login.
-export function ensureAppToken(io) {
-  if (io.env.GH_TOKEN) return
-  let token = ''
-  let cause = 'app-token.mjs printed nothing'
-  try {
-    token = io.run('node', [APP_TOKEN_SCRIPT]).trim()
-  } catch (error) {
-    cause = error.message
-  }
-  if (!token)
-    throw new Error(`pnpm work acts as the agents' App and could not get its token: ${cause}`)
-  io.env.GH_TOKEN = token
-}
-
-export function assertIdentity(config, io) {
-  const problems = checkIdentity(config, io)
-  if (problems.length)
-    throw new Error(`Refusing to act under this identity:\n- ${problems.join('\n- ')}`)
 }
 
 export function ghJson(io, args) {
@@ -185,47 +126,4 @@ export function parentOf(io, { issue, config }) {
   if (fromApi) return Number(fromApi)
   const fromBody = (issue.body ?? '').match(/^PRD #(\d+)/m)
   return fromBody ? Number(fromBody[1]) : null
-}
-
-// The App token travels only in the environment of the push (GIT_CONFIG_*), never in argv,
-// a remote, a log or an error message: argv is visible to every process on the machine.
-export function pushEnv(token) {
-  const basic = Buffer.from(`x-access-token:${token}`).toString('base64')
-  return {
-    GIT_CONFIG_COUNT: '1',
-    GIT_CONFIG_KEY_0: 'http.https://github.com/.extraheader',
-    GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${basic}`,
-  }
-}
-
-// A git call over HTTPS with the App token in its environment; its error never shows the token.
-export function gitWithToken(run, { gitArgs, token }) {
-  const env = pushEnv(token)
-  try {
-    return run('git', gitArgs, { env })
-  } catch (error) {
-    const secrets = [token, env.GIT_CONFIG_VALUE_0.split(' ').at(-1)]
-    throw new Error(secrets.reduce((text, s) => text.replaceAll(s, '***'), error.message))
-  }
-}
-
-// The App works over HTTPS: origin is the person's SSH remote.
-export function remoteOf(config) {
-  return `https://github.com/${config.github.repository}.git`
-}
-
-// Explicit refspecs: a narrowed remote.origin.fetch would leave origin/* stale.
-export function fetchRef({ ref, config, io, act }) {
-  const refspec = `${ref}:${ref.replace('refs/heads/', 'refs/remotes/origin/')}`
-  return gitWithToken(act, {
-    gitArgs: ['fetch', remoteOf(config), refspec],
-    token: io.env.GH_TOKEN,
-  })
-}
-
-export function push(io, { branch, args, config }) {
-  const url = remoteOf(config)
-  if (args.dryRun)
-    return io.log(`Would run: GIT_CONFIG_VALUE_0=<GH_TOKEN header> git push ${url} ${branch}`)
-  gitWithToken(io.run, { gitArgs: ['push', url, branch], token: io.env.GH_TOKEN })
 }
