@@ -2,14 +2,12 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { type ReactNode, useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../overlays/overlays'
-import {
-  AccountBarButton,
-  AppShell,
-  CompanyLink,
-  NavItem,
-  TopbarCompany,
-  UserButton,
-} from './app-shell'
+import { AppShell } from './app-shell'
+import { AccountBarButton } from './items/account-bar-button'
+import { CompanyLink } from './items/company-link'
+import { NavItem } from './items/nav-item'
+import { TopbarCompany } from './items/topbar-company'
+import { UserButton } from './items/user-button'
 
 const LABELS = {
   skipToContent: 'Saltar al contenido',
