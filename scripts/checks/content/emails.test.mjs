@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { EMAIL } from '../context/test-support.mjs'
 import { emailErrors } from './emails.mjs'
-import { EMAIL } from './test-support.mjs'
 
 const at = '@'
 const line = (text) => ({ file: 'a.ts', line: 3, text })

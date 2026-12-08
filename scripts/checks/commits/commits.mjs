@@ -1,11 +1,11 @@
 // commitlint over BASE..HEAD with commitlint.config.mjs; TICKET drives its `Refs:` rule.
 import { fileURLToPath } from 'node:url'
 import { stripVTControlCharacters } from 'node:util'
-import { CLOSING_HINT, closingRefs } from '../lib/closing-keywords.mjs'
+import { CLOSING_HINT, closingRefs } from '../../lib/closing-keywords.mjs'
 
 export const name = 'Commits'
-const ROOT = fileURLToPath(new URL('../..', import.meta.url))
-const CLI = fileURLToPath(new URL('../../node_modules/@commitlint/cli/cli.js', import.meta.url))
+const ROOT = fileURLToPath(new URL('../../..', import.meta.url))
+const CLI = fileURLToPath(new URL('../../../node_modules/@commitlint/cli/cli.js', import.meta.url))
 
 // Keeps each failing commit's subject and its problems, not the echoed message bodies.
 export function summarize(output) {

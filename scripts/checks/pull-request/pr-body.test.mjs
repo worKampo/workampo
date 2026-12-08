@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { CLOSING_HINT } from '../lib/closing-keywords.mjs'
+import { CLOSING_HINT } from '../../lib/closing-keywords.mjs'
+import { context, failure, issueJson, logOf, RENOVATE } from '../context/test-support.mjs'
 import { check } from './pr-body.mjs'
-import { context, failure, issueJson, logOf, RENOVATE } from './test-support.mjs'
 
 // The title is read too: PR_TITLE, else the API by PR_NUMBER, else nothing.
 const CLOSING_TITLE = 'feat: invite, closes #9'

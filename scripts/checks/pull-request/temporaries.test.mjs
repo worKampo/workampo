@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { context, failure } from '../context/test-support.mjs'
 import { check } from './temporaries.mjs'
-import { context, failure } from './test-support.mjs'
 
 const ctxWith = (tree, grep) =>
   context({

@@ -5,8 +5,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const name = 'Duplicated .tsx'
-const ROOT = fileURLToPath(new URL('../..', import.meta.url))
-const CLI = fileURLToPath(new URL('../../node_modules/jscpd/run-jscpd.js', import.meta.url))
+const ROOT = fileURLToPath(new URL('../../..', import.meta.url))
+const CLI = fileURLToPath(new URL('../../../node_modules/jscpd/run-jscpd.js', import.meta.url))
 
 export function duplicationWarnings(report) {
   const where = (f) => `${f.name.replaceAll('\\', '/')}:${f.start}-${f.end}`

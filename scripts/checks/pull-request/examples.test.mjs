@@ -3,8 +3,8 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { context, failure } from '../context/test-support.mjs'
 import { check } from './examples.mjs'
-import { context, failure } from './test-support.mjs'
 
 const SPEC = [
   'head:modules/_core/docs/README.md:65:  @id:library-99-1',

@@ -3,8 +3,8 @@ import { writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { context, failure } from '../context/test-support.mjs'
 import { check } from './duplication.mjs'
-import { context, failure } from './test-support.mjs'
 
 const clone = {
   firstFile: { name: 'apps\\web\\src\\a.tsx', start: 1, end: 13 },

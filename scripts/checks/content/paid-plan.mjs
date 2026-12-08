@@ -1,5 +1,5 @@
 // Added `paid-plan` marks cite a decision (ADR-0056), with the format of `pnpm debt`.
-import { findMarks } from '../debt/debt.mjs'
+import { findMarks } from '../../debt/debt.mjs'
 
 export const name = 'paid-plan marks'
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { context, EMAIL, logOf, RENOVATE } from '../context/test-support.mjs'
 import { check } from './author.mjs'
-import { context, EMAIL, logOf, RENOVATE } from './test-support.mjs'
 
 const other = ['someone', 'example.com'].join('@')
 const ctxWith = (ref, commits) =>

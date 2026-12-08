@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { context, failure, issueJson, logOf, RENOVATE } from '../context/test-support.mjs'
 import { check } from './branch.mjs'
-import { context, failure, issueJson, logOf, RENOVATE } from './test-support.mjs'
 
 const commits = [[/^git log/, logOf([{ sha: 'h1' }])]]
 

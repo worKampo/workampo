@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { refsTicket } from '../../commitlint.config.mjs'
+import { refsTicket } from '../../../commitlint.config.mjs'
+import { context, logOf, RENOVATE } from '../context/test-support.mjs'
 import { check, closingErrors, summarize } from './commits.mjs'
-import { context, logOf, RENOVATE } from './test-support.mjs'
 
 test('the local rule wants Refs: #<ticket> as a line', () => {
   assert.equal(refsTicket({ raw: 'feat: x\n\nRefs: #9\n' }, 'always', '9')[0], true)

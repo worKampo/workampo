@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { context, failure, issueJson, logOf } from '../context/test-support.mjs'
 import { acceptanceErrors, check, isReopenCandidate } from './acceptance-order.mjs'
-import { context, failure, issueJson, logOf } from './test-support.mjs'
 
 const SCENARIO = 'apps/api/e2e/acceptance/invite.e2e.ts'
 const commit = (sha, { files, reopens = [], isMerge = false }) => ({

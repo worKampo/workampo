@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { context } from '../context/test-support.mjs'
 import { check, name, RELEASERS } from './migrations.mjs'
-import { context } from './test-support.mjs'
 
 const GLOBAL = 'packages/db/migrations/global.d1'
 const NEW = `${GLOBAL}/0012_drop_users_name.sql`

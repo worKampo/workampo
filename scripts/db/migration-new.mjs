@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { branchTicket } from '../checks/context.mjs'
+import { branchTicket } from '../checks/context/context.mjs'
 import { main, ROOT } from './d1.mjs'
 
 const DB_DIR = join(ROOT, 'packages', 'db')

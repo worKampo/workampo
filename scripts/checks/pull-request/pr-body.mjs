@@ -1,6 +1,6 @@
 // `Ticket #N`, `PRD #M` when the ticket has a parent, `type:` / `area:` labels (ADR-0042), and no
 // GitHub closing keyword before an issue number, in the body or the title (ticket 291).
-import { CLOSING_HINT, closingRefs } from '../lib/closing-keywords.mjs'
+import { CLOSING_HINT, closingRefs } from '../../lib/closing-keywords.mjs'
 
 export const name = 'PR body and labels'
 

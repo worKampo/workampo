@@ -2,7 +2,7 @@
 // (ADR-0033). The headers themselves are checked by `pnpm db:lint-migrations`.
 import { readFileSync } from 'node:fs'
 import { parse } from 'yaml'
-import { EXCEPTION, exceptionGranted, headersOf } from '../db/lint-migrations.mjs'
+import { EXCEPTION, exceptionGranted, headersOf } from '../../db/lint-migrations.mjs'
 
 export const name = 'Migrations'
 
@@ -33,7 +33,7 @@ function exceptionErrors({ file, ticket }, ctx) {
 
 // The observation window closes with the workflow token, `pnpm work close` with the agents' App,
 // and the person by hand; on a public repo anyone else may open and close an issue.
-const project = parse(readFileSync(new URL('../../project.yaml', import.meta.url), 'utf8'))
+const project = parse(readFileSync(new URL('../../../project.yaml', import.meta.url), 'utf8'))
 export const RELEASERS = [
   'github-actions[bot]',
   `${project.github.agentsApp.name}[bot]`,

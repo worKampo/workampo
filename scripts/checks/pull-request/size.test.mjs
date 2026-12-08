@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { context, failure, issueJson, logOf, RENOVATE } from '../context/test-support.mjs'
 import { check, parseCriticalPaths } from './size.mjs'
-import { context, failure, issueJson, logOf, RENOVATE } from './test-support.mjs'
 
 const CRITICAL =
   '# Critical paths\n\n- `packages/db/migrations/**`\n- `apps/*/src/_shared/auth/**`\n'
