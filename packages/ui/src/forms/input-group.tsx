@@ -30,7 +30,7 @@ export function InputGroup({
         {prefix}
       </span>
       <input
-        className="h-full min-w-0 flex-1 rounded-r-lg bg-transparent pr-3 text-text focus:outline-none"
+        className="h-full min-w-0 flex-1 rounded-r-lg bg-transparent pr-3 text-text read-only:cursor-default focus:outline-none"
         {...props}
       />
     </div>

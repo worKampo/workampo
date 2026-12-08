@@ -55,4 +55,30 @@ describe('Input', () => {
       'focus:aria-invalid:border-neg',
     )
   })
+
+  it('read-only has no fill and a solid line, keeps the text and ignores hover', () => {
+    render(<Input aria-label="Id" readOnly defaultValue="cmp_7F3K92QD" />)
+
+    const input = screen.getByRole('textbox', { name: 'Id' }) as HTMLInputElement
+    const { className } = input
+
+    expect(input.readOnly).toBe(true)
+    expect(input.value).toBe('cmp_7F3K92QD')
+    expect(className).toContain('read-only:enabled:bg-transparent')
+    expect(className).toContain('read-only:enabled:border-x-border')
+    expect(className).toContain(
+      'enabled:not-read-only:not-focus:not-aria-invalid:hover:border-b-field-hover-border',
+    )
+    expect(className).not.toContain('read-only:border-dashed')
+  })
+
+  it('read-only keeps the focus and error lines of an editable field', () => {
+    render(<Input aria-label="Id" readOnly />)
+
+    const { className } = screen.getByRole('textbox', { name: 'Id' })
+
+    expect(className).toContain('read-only:enabled:not-focus:not-aria-invalid:border-b-border')
+    expect(className).toContain('focus:not-aria-invalid:border-b-ui')
+    expect(className).toContain('aria-invalid:border-b-neg')
+  })
 })

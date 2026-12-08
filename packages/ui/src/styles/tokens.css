@@ -5,6 +5,8 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:is(.dark *));
+/* A box that holds an editable-looking input that is read-only: `:has(:read-only)` alone would match the prefix, which is not editable. */
+@custom-variant has-read-only-input (&:has(input:read-only:enabled));
 
 :root {
   color-scheme: light;
