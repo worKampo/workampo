@@ -155,6 +155,8 @@ test('database bindings and batch() only in repos and _shared/db/', () => {
     }),
     [],
   )
+  const support = 'modules/_core/src/server/use-cases/x/x.test-support.ts'
+  assert.deepEqual(databaseBindingErrors({ path: support, text: 'env.DB_GLOBAL' }), [])
 })
 
 test("a provider's host is named only in its adapter", () => {
