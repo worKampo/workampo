@@ -21,12 +21,12 @@ Decided by the person on 2026-12-08. It replaces the Staff point of ADR-0054 (th
 3. **The link belongs to the backoffice host** (ADR-0048): `…/invite/<token>` opens the backoffice login, never the app's. A company token is worth nothing in the backoffice and a staff token is worth nothing in the app.
 4. **Accepting is signing in**: the invited person enters with that email and its one-time code (WorkOS, [ADR-0071](0071-identity-providers.md)), and the backoffice session of [ADR-0008](0008-own-session-in-d1-host-only-cookie.md) is created. With any other email the invitation is not accepted, and the screen says which email it is for.
 5. **No email of its own in the MVP**: the invitation ends in a link that the Administrator copies and passes on through a channel they trust. It can be **renewed** (the previous link stops working at once) or **cancelled**.
-6. **Changing a role and removing someone take effect at once.** Removing closes that person's backoffice sessions; a role change applies on the next request, because the role is read from `staff_members` and not carried in the session (the reason ADR-0054 gives for not trusting a role in the token).
+6. **Changing a role and removing someone take effect at once.** Removing closes all that person's sessions, the backoffice ones and any open "Enter as" session ([ADR-0050](0050-enter-as-staff-impersonation.md)), which is revoked in the same step; a role change applies on the next request, because the role is read from `staff_members` and not carried in the session (the reason ADR-0054 gives for not trusting a role in the token).
 7. **Controls**:
    - nobody changes their own role or removes themselves;
    - the last Administrator cannot be removed or demoted;
    - every action (invite, renew, cancel, change role, remove) asks for a **reason** and is recorded in the staff history, in `audit_events` with the staff person as `actor_id` ([ADR-0053](0053-code-conventions.md)).
-8. **The first Administrator** is created by a script, once, when an environment is first set up. It is the only addition without an invitation; every later one goes through the page.
+8. **The first Administrator** is created by a script, once, when an environment is first set up. It is the only addition without an invitation; every later one goes through the page. The controls of point 7 keep the page from leaving the staff without an Administrator, so the script is also the way back only if that happens by a manual edit of the database: the person with access to the environment runs it, never the backoffice.
 9. **Cloudflare Access** in front of the backoffice stays to be assessed in PRD #14, as ADR-0048 says; this decision does not depend on it.
 
 ## Consequences
@@ -34,5 +34,5 @@ Decided by the person on 2026-12-08. It replaces the Staff point of ADR-0054 (th
 - Good: giving someone access is one action of an Administrator, with no script and no deploy, and every change leaves a reason and an author.
 - Good: the invitation can only be used on the backoffice host and by its email, so a leaked company link or a link sent to the wrong person gives no access.
 - Bad: with no email of its own, the Administrator carries the link; if it is lost, they renew it.
-- Bad: a script still exists for the first Administrator; if the last one is removed by hand in the database, the script is the way back.
+- Bad: a script still exists for the first Administrator; it is also the recovery path if the last one is removed by a manual edit of the database (point 8).
 - Neutral: the page, the table, the token's storage and the screens' states are the work of the feature ticket of PRD #14; the living specs of the backoffice are written there.
