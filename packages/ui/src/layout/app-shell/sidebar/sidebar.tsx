@@ -28,7 +28,7 @@ export function Sidebar({
 
   // One button that changes with the state, so the focus stays on it when the user folds or pins.
   const buttons = {
-    expand: { label: labels.expand, icon: AppShellIcons.panel, act: peek.peek },
+    expand: { label: labels.expand, icon: AppShellIcons.panel, act: peek.unfold },
     pin: { label: labels.pin, icon: AppShellIcons.pin, act: () => onCollapsedChange(false) },
     collapse: {
       label: labels.collapse,

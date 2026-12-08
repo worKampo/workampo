@@ -87,7 +87,7 @@ export function useRailPeek(collapsed: boolean) {
     handlers,
     onMenuOpenChange,
     // «Desplegar»: opens the rail over the page.
-    peek: () => setHovered(true),
+    unfold: () => setHovered(true),
     // Folded under the mouse, the rail stays open until the mouse leaves.
     settle: () => {
       window.clearTimeout(timer.current)
