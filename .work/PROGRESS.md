@@ -1,10 +1,10 @@
 # Progress
 
 Ticket #331 adr-el-personal-del-backoffice-entra-por · Branch: feature/331-adr-el-personal-del-backoffice-entra-por
-Step: Build › Implement
-Done in this step: —
+Step: PR · prepared, waiting for the coordinator's review of `git diff master...HEAD`
+Done in this step: ADR-0086, ADR-0054 Staff point and Update, ADR index row, glossary entry; `pnpm check` green
 In progress: —
-Next: if the Refinement says it touches the UI, design UI and wait for the person's approval (stop 6), then implement the issue's checklist (docs/process/cycle.md)
-Waiting for human: —
+Next: after the coordinator's review, the person opens the PR with the command `pnpm work pr` printed; then `pnpm work pr` again and the review round
+Waiting for human: coordinator review, then the person opens the PR
 Open questions: —
-Updated: 2026-12-08 16:17
+Updated: 2026-12-08 17:25
