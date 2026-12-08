@@ -4,7 +4,7 @@ date: 2026-12-08
 related: [7, 8, 48, 50, 53, 54, 71, 72]
 ---
 
-# ADR-0086: The backoffice staff joins by invitation, with a role
+# ADR-0088: The backoffice staff joins by invitation, with a role
 
 ## Context
 
