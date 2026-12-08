@@ -78,7 +78,7 @@ Rule: El formulario de crear empresa explica qué es una empresa, guía la URL y
     Given el servidor rechaza la creación por un fallo general, no porque la URL esté ocupada
     Then el error se muestra en un aviso negativo encima del formulario, con role alert
 
-@wip(#328)
+@issue(#328)
 Rule: El campo de la URL lleva solo el slug y debajo muestra la dirección completa de la app de la empresa
 
   @id:companies-328-1
