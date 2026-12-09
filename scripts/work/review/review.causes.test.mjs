@@ -114,6 +114,15 @@ test('review: a "Too many files" notice without a count still says the limit is 
   assert.match(report, /at most 100 reviewable files/)
 })
 
+test('review: a "Too many files" notice with a count not above the limit is treated as no count', async () => {
+  const notice = '> ## Review skipped\n>\n> Too many files!\n>\n> Only 50 files reviewed'
+  const report = await reviewWith({ comments: [comment(notice)] })
+  assert.match(report, FILES_SAID)
+  assert.match(report, /more than 100 files/)
+  assert.doesNotMatch(report, /-\d+ over/)
+  assert.doesNotMatch(report, /50 files/)
+})
+
 test('review: the limit with "available in 41 minutes" says when CodeRabbit can be asked again, from the comment time', async () => {
   const report = await reviewWith({ comments: [comment(`${LIMIT}\n> ${INJECTION}`)], labels: L })
   assert.match(report, LIMIT_SAID)

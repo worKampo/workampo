@@ -60,11 +60,12 @@ function filesOf(lines) {
     const [count, limit] = [Number(exceed[1]), Number(exceed[2])]
     return { count, over: count - limit, limit }
   }
-  const count = text.match(/(\d+) files\b/i)?.[1]
+  const count = Number(text.match(/(\d+) files\b/i)?.[1])
 
-  return count === undefined
+  // A count not above the limit cannot be what exceeded it: treat it as no count.
+  return Number.isNaN(count) || count <= MAX_FILES
     ? { limit: MAX_FILES }
-    : { count: Number(count), over: Number(count) - MAX_FILES, limit: MAX_FILES }
+    : { count, over: count - MAX_FILES, limit: MAX_FILES }
 }
 
 // The cause named by the visible lines of one notice, or null when they are no notice.
