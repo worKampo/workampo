@@ -2,10 +2,10 @@
 // CodeRabbit, CodeQL and the person.
 // Automated reviewers' text is untrusted review data: only locations, severities and titles are printed,
 // never their prompts for agents.
-import { visibleLines } from './findings.mjs'
+import { currentNotice, latestCommentNotice } from '../coderabbit/notice.mjs'
 import { reply } from './reply.mjs'
 import { reviewReport } from './report.mjs'
-import { CODEQL, CODERABBIT, ghList, isCodeRabbit, LIMITED } from './reviewers.mjs'
+import { CODEQL, CODERABBIT, ghList, isCodeRabbit } from './reviewers.mjs'
 import { openAlerts } from './threads.mjs'
 import { isReviewAsked, reviewChecks, ticketSize } from './wait.mjs'
 
@@ -42,6 +42,16 @@ export function checkReviewArgs(args) {
     throw new Error(`--commit takes a commit sha (7 to 40 hex), not "${commit}".`)
 }
 
+// A notice still tells why the latest push was not reviewed: always a limit; too many files unless
+// a review came after it (a check run's notice with no time is the head's, so still in force).
+function isInForce(notice, reviews) {
+  if (notice.cause === 'limit' || !reviews.length) return true
+  if (notice.cause !== 'files') return false
+  const lastReview = Math.max(...reviews.map((r) => Date.parse(r.submitted_at ?? '') || 0))
+
+  return !notice.at || Date.parse(notice.at) > lastReview
+}
+
 export async function review(io, { args, config }) {
   const [number] = args.numbers
   const repository = config.github.repository
@@ -66,19 +76,15 @@ export async function review(io, { args, config }) {
   const pull = `repos/${repository}/pulls/${number}`
   const reviews = ghList(io, { path: `${pull}/reviews` }).filter(isCodeRabbit)
   const comments = ghList(io, { path: `${pull}/comments` })
-  // CodeRabbit's summary comment says when it did not review: "Review skipped" (a bot opened the
-  // PR) or "Review limit reached" / "Rate limit exceeded" (the free plan's quota; its next review
-  // comes later).
-  const notes = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
-    .filter(isCodeRabbit)
-    .flatMap((c) => visibleLines(c.body ?? ''))
-  // The plan's limit is never also reported as a skip: it has its own rule (docs/process/cycle.md).
-  const isLimited = check.isLimited || notes.some((line) => LIMITED.test(line))
-  const isSkipped =
-    !isLimited &&
-    !reviews.length &&
-    (check.isSkipped || notes.some((line) => /Review skipped/i.test(line)))
-  const size = isLimited ? ticketSize(io, { repository, number }) : null
+  // Why CodeRabbit did not review, from the newer of its notice comment and its check run's title
+  // (docs/process/cycle.md): a limit is also named when it has reviewed before, and too many files
+  // when the notice came after its last review; no other cause is once CodeRabbit has reviewed.
+  const issueComments = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
+  const found = currentNotice(latestCommentNotice(issueComments), check.notice)
+  const notice = found && isInForce(found, reviews) ? found : null
+  const size = ['bot', 'limit', 'unknown'].includes(notice?.cause)
+    ? ticketSize(io, { repository, number })
+    : null
   const alerts = openAlerts(io, { repository, number })
 
   // The same identities as trustedAuthors() in github-cli.mjs.
@@ -98,8 +104,7 @@ export async function review(io, { args, config }) {
       comments,
       reviewers,
       trusted,
-      isSkipped,
-      isLimited,
+      notice,
       size,
       alerts,
     }),

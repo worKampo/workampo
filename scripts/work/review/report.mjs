@@ -1,4 +1,5 @@
 // `pnpm work review`: the text printed for the person.
+import { noticeLines } from '../coderabbit/notice-report.mjs'
 import { bodyFindings } from './findings.mjs'
 import { unansweredThreads } from './threads.mjs'
 
@@ -11,8 +12,7 @@ export function reviewReport({
   comments,
   reviewers,
   trusted,
-  isSkipped,
-  isLimited,
+  notice,
   size,
   alerts,
 }) {
@@ -25,16 +25,7 @@ export function reviewReport({
     `PR #${number} · head ${sha.slice(0, 7)} · CodeRabbit round ${rounds} (limit ${MAX_ROUNDS})`,
   ]
 
-  if (isSkipped)
-    lines.push(
-      'CodeRabbit skipped this PR: no review yet, so this is not a clean round. A PR opened by a bot is never reviewed; the person opens it (docs/process/cycle.md).',
-    )
-  if (isLimited)
-    lines.push(
-      ['S', 'M'].includes(size)
-        ? `CodeRabbit reached its free review limit: the latest push is not reviewed. On this size:${size} ticket CodeRabbit's review is not needed: CI green, no open CodeQL alerts and a clean spec pass of the reviewer are enough (docs/process/cycle.md).`
-        : `CodeRabbit reached its free review limit: the latest push is not reviewed. On a ${size === '?' ? 'ticket whose size cannot be read' : `size:${size} ticket`}, wait for CodeRabbit: ask again with @coderabbitai review when its comment says the limit reset (docs/process/cycle.md).`,
-    )
+  if (notice) lines.push(...noticeLines(notice, size))
   if (rounds >= MAX_ROUNDS)
     lines.push(
       `Limit of ${MAX_ROUNDS} rounds reached (ADR-0020): what is left after this round goes to an issue with a milestone.`,

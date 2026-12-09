@@ -2,7 +2,7 @@
 export const CODERABBIT = { login: 'coderabbitai[bot]', type: 'Bot', name: 'CodeRabbit' }
 export const CODEQL = { login: 'github-advanced-security[bot]', type: 'Bot', name: 'CodeQL' }
 export const FINISHED = /Review (finished|skipped)|No actionable comments/i
-export const LIMITED = /Review limit reached|Rate limit exceeded/i
+export const LIMITED = /Review limit reached|Rate limit exceeded|Review rate limited/i
 
 export function isCodeRabbit(item) {
   return isAuthor(item, CODERABBIT)
