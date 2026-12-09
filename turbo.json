@@ -2,15 +2,15 @@
   "$schema": "https://turborepo.com/schema.json",
   "tasks": {
     "typecheck": {
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/e2e/support/**"]
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/e2e/support/**", "$TURBO_ROOT$/modules/*/e2e/**"]
     },
     "@workampo/core#typecheck": {
       "dependsOn": ["@workampo/api#typecheck"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/e2e/support/**"]
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/e2e/support/**", "$TURBO_ROOT$/modules/*/e2e/**"]
     },
     "@workampo/web#typecheck": {
       "dependsOn": ["@workampo/api#typecheck"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/e2e/support/**"]
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/e2e/support/**", "$TURBO_ROOT$/modules/*/e2e/**"]
     },
     "lint": {},
     "test": {

@@ -8,6 +8,8 @@
     "test",
     "e2e",
     "../../e2e/support",
+    "../../modules/*/e2e/acceptance/api",
+    "../../modules/*/e2e/api",
     "vitest.config.ts",
     "playwright.config.ts",
     "worker-configuration.d.ts"

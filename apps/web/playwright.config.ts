@@ -20,7 +20,6 @@ const deployedUrl = process.env.E2E_BASE_URL
 const spa = deployedUrl ? undefined : buildVersion({ env: process.env })
 
 export default defineConfig({
-  testDir: 'e2e',
   testMatch: '**/*.e2e.ts',
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
@@ -31,7 +30,17 @@ export default defineConfig({
     ignoreHTTPSErrors: !deployedUrl,
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // The app's own suites (e2e/) and every module's scenarios (modules/*/e2e/acceptance/web/ and
+  // modules/*/e2e/web/), as two projects so only those two folders are scanned. The cwd stays the app.
+  projects: [
+    { name: 'chromium', testDir: 'e2e', use: { ...devices['Desktop Chrome'] } },
+    {
+      name: 'chromium-modules',
+      testDir: '../../modules',
+      testMatch: ['*/e2e/acceptance/web/**/*.e2e.ts', '*/e2e/web/**/*.e2e.ts'],
+      use: { ...devices['Desktop Chrome'] },
+    },
+  ],
   ...(!deployedUrl && {
     webServer: {
       command: [
