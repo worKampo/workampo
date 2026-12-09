@@ -241,14 +241,17 @@ module.exports = {
           '^(apps/[^/]+/src|modules/[^/]+/src/server/use-cases)/_shared/db/',
         ],
       },
-      // The neutral errors repos throw are what logic may know of the database (ADR-0077).
+      // What logic may know of the database: the neutral errors repos throw (ADR-0077) and the neutral
+      // type of the bindings, GlobalDbEnv.
       to: {
         path: [
           '(^|node_modules/)drizzle-orm(/|$)',
           '^(apps/[^/]+/src|modules/[^/]+/src/server/use-cases)/_shared/db/',
         ],
-        pathNot:
+        pathNot: [
           '^(apps/[^/]+/src|modules/[^/]+/src/server/use-cases)/_shared/db/[^/]+-error\\.ts$',
+          '^(apps/[^/]+/src|modules/[^/]+/src/server/use-cases)/_shared/db/global-db-env\\.ts$',
+        ],
       },
     },
     {

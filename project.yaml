@@ -63,6 +63,9 @@ services:
   - name: UptimeRobot
     purpose: Uptime of /health
     admin: https://dashboard.uptimerobot.com
+  - name: WorkOS
+    purpose: Identity provider of the MVP (ADR-0071)
+    admin: https://dashboard.workos.com
 
 secrets:
   - name: GitHub App private key (workampo-agents)

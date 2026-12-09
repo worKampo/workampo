@@ -1,7 +1,8 @@
+import type { GlobalDbEnv } from '../../../_shared/db/global-db-env'
 import { companyCreationRequestRepo } from '../../_repo/company-creation-request.d1.repo'
 import { unitRepo } from '../../_repo/unit.d1.repo'
 
-type Env = { DB_GLOBAL: D1Database }
+type Env = GlobalDbEnv
 type Request = { tenantId: string; shardId: string; status: string }
 
 const KEEP_MS = 7 * 24 * 60 * 60 * 1000 // the person, 2026-12-03 (#162)

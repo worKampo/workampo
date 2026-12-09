@@ -1,4 +1,5 @@
 import { resolveLanguage } from '@workampo/i18n/resolve-language'
+import type { GlobalDbEnv } from '../../../_shared/db/global-db-env'
 import { newId } from '../../../_shared/ids/uuid'
 import { assignmentRepo } from '../../_repo/assignment.d1.repo'
 import { commitShardCreation } from '../../_repo/company-creation.d1.repo'
@@ -12,7 +13,7 @@ type Company = CompanyVariables['company']
 const ROLES_BY_STRENGTH = ['owner', 'admin', 'member', 'viewer'] as const
 
 export async function readContext(
-  env: { DB_GLOBAL: D1Database },
+  env: GlobalDbEnv,
   { company, userId }: { company: Company; userId: string },
 ) {
   const context = (await read(env, company)) ?? (await completeForCreator(env, { company, userId }))
@@ -21,10 +22,7 @@ export async function readContext(
   return context
 }
 
-async function read(
-  env: { DB_GLOBAL: D1Database },
-  { tenantId, slug, name, shardId, memberId }: Company,
-) {
+async function read(env: GlobalDbEnv, { tenantId, slug, name, shardId, memberId }: Company) {
   // The root unit's id is the company's id.
   const assigned = await (await assignmentRepo(env, shardId)).rolesOnUnit({
     tenantId,
@@ -46,7 +44,7 @@ async function read(
 // A creation whose shard part never landed is finished by its creator opening it, key or not (#161).
 // commitShardCreation skips a company that has its root, so nothing removed since comes back.
 async function completeForCreator(
-  env: { DB_GLOBAL: D1Database },
+  env: GlobalDbEnv,
   { company, userId }: { company: Company; userId: string },
 ) {
   const request = await companyCreationRequestRepo(env).findByTenant({

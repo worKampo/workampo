@@ -50,6 +50,22 @@ export function databaseBindingErrors({ path, text }) {
     : []
 }
 
+// The D1Database type only in repos and _shared/db/, in any code file of apps, modules and packages;
+// logic names GlobalDbEnv. _shared/rate-limit/ stays out on purpose: it is a critical path whose limit
+// is built on D1 (ADR-0073), and a change of database redoes it with its repo. The _shared/ folders
+// count only at the root of an app's src/ or a module's use-cases/; the generated Worker types too.
+const DATABASE_TYPE_SCOPE = /^(apps|modules|packages)\/.*\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/
+const DATABASE_TYPE_EXEMPT =
+  /\.repo\.ts$|^(apps\/[^/]+\/src|modules\/[^/]+\/src\/server\/use-cases)\/_shared\/(db|rate-limit)\/|^apps\/api\/worker-configuration\.d\.ts$/
+
+export function databaseTypeErrors({ path, text }) {
+  if (!DATABASE_TYPE_SCOPE.test(path) || DATABASE_TYPE_EXEMPT.test(path)) return []
+
+  return /\bD1Database\b/.test(text)
+    ? [`${path}: D1Database outside a repo; take GlobalDbEnv from _shared/db/global-db-env`]
+    : []
+}
+
 export function providerHostErrors({ path, text }) {
   if (!/^(apps|packages|modules)\//.test(path) || isTest(path)) return []
 

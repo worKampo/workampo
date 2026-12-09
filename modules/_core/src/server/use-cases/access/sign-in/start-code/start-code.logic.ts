@@ -1,4 +1,5 @@
 import type { Language } from '@workampo/i18n'
+import type { GlobalDbEnv } from '../../../_shared/db/global-db-env'
 import type { RequestOrigin } from '../../../_shared/http/request-origin'
 import type { IdentityProvider } from '../../../_shared/identity/identity-provider'
 import { hitRateLimit } from '../../../_shared/rate-limit/rate-limit'
@@ -9,7 +10,7 @@ type Limits = { perEmail: number; perIp: number; windowSeconds: number }
 
 // Answers the same whether the account exists or not, so it cannot be used to find accounts.
 export async function startCodeSignIn(
-  env: { DB_GLOBAL: D1Database },
+  env: GlobalDbEnv,
   {
     provider,
     limits,

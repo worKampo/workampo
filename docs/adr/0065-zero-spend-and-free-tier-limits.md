@@ -23,3 +23,11 @@ Preliminary stages should cost nothing until there are real customers. The free 
 - Production with real traffic will probably require Workers Paid ($5/month); to be decided with data.
 - Rate limiting is deferred.
 - Pending check: ⚠ verify whether Queues is included in the free plan before using it.
+
+## Updates
+
+- 2026-12-09 (the person, ticket 293): signs to reconsider a provider. Reconsidering means writing a new ADR that supersedes the one that chose it, or only its points about that provider while the old one stays `accepted` ([ADR index](README.md)). [ADR-0053](0053-code-conventions.md)'s capability adapters and [ADR-0077](0077-database-engines-behind-the-repos.md)'s repos keep that change small, and it is never a reaction to one bad day. Each is a reason to open that discussion:
+  - **Limits**: a database nearing its size cap (D1: 500 MB per database on Free), the daily rows written or read, the number of databases, or Workers CPU time per request (10 ms on Free) and requests per day (100,000 on Free), in a regular month and not in a peak.
+  - **Price or terms**: a change of the plan's price, of its limits or of its conditions of use, or a feature we depend on moving to a more expensive plan.
+  - **Region or capability**: a customer needs data in a region the provider lacks, or a capability it does not offer (for example a Postgres engine for a shard, [ADR-0010](0010-shard-1-from-v1.md)).
+  - **When it is looked at**: in the monthly review ([ADR-0040](0040-process-metrics-and-monthly-review.md)), one question per provider listed under `services` in `project.yaml`: is any of these signs close in a regular month? A sign that is close becomes an issue with the milestone that fits, which opens that discussion.

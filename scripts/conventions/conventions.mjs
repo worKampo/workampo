@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import {
   databaseBindingErrors,
+  databaseTypeErrors,
   providerHostErrors,
   rawEnvErrors,
   routerErrors,
@@ -35,6 +36,7 @@ const PER_FILE = [
   routerErrors,
   rawEnvErrors,
   databaseBindingErrors,
+  databaseTypeErrors,
   providerHostErrors,
   handwrittenTextErrors,
   arbitraryValueErrors,

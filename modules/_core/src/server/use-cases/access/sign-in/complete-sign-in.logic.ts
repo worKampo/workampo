@@ -2,6 +2,7 @@ import type { VerifiedIdentity } from '#domain/_shared/identity'
 import { sessionExpiresAt } from '#domain/access/session/session'
 import { normalizeEmail } from '#domain/access/sign-in/email'
 import { decideSignIn, type SignInDecision } from '#domain/access/sign-in/linking'
+import type { GlobalDbEnv } from '../../_shared/db/global-db-env'
 import { UniqueViolationError } from '../../_shared/db/unique-violation-error'
 import { newId } from '../../_shared/ids/uuid'
 import { identityRepo } from '../_repo/identity.d1.repo'
@@ -10,7 +11,7 @@ import { userRepo } from '../_repo/user.d1.repo'
 import { AccessError } from '../errors'
 import { hashSessionToken, newSessionToken } from '../session/session-token.logic'
 
-type Env = { DB_GLOBAL: D1Database }
+type Env = GlobalDbEnv
 type SignIn = { identity: VerifiedIdentity; previousSessionToken?: string | undefined }
 type User = { id: string; email: string }
 
