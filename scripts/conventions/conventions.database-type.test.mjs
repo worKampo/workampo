@@ -27,3 +27,29 @@ test('the neutral type is fine anywhere', () => {
     [],
   )
 })
+
+test('rejected in any code file of apps, modules and packages', () => {
+  for (const path of [
+    'apps/web/src/main.tsx',
+    'modules/_core/src/app/use-cases/client.ts',
+    'modules/_core/src/domain/rules.ts',
+    'modules/_core/src/server/db/schema.ts',
+    'packages/ui/src/index.ts',
+    `${DB}/access/_shared/db/x.ts`,
+  ]) {
+    assert.equal(databaseTypeErrors({ path, text }).length, 1, path)
+  }
+})
+
+test('exemptions are anchored and files that are not code are ignored', () => {
+  for (const path of [
+    'modules/_core/src/server/db/user.d1.repo.ts',
+    `${DB}/_shared/db/x.ts`,
+    `${DB}/_shared/rate-limit/x.ts`,
+    'apps/api/src/_shared/db/x.ts',
+    'apps/api/worker-configuration.d.ts',
+    'packages/ui/README.md',
+  ]) {
+    assert.deepEqual(databaseTypeErrors({ path, text }), [], path)
+  }
+})
