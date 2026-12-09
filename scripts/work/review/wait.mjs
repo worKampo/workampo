@@ -1,6 +1,8 @@
 // `pnpm work review`: what to wait for: the reviewers' check runs, a review asked for and the
 // ticket's size.
+
 import { sizeOf } from '../board/ticket-fields.mjs'
+import { checkNotice } from '../coderabbit/notice.mjs'
 import { ticketFromBranch } from '../github-cli.mjs'
 import { CODEQL, CODERABBIT, FINISHED, ghList, isCodeRabbit, LIMITED } from './reviewers.mjs'
 
@@ -72,10 +74,9 @@ export function reviewChecks(io, { repository, number }) {
   ].filter(Boolean)
 
   const run = runs.find((r) => r.name === CODERABBIT.name)
-  const isSkipped = run?.conclusion === 'skipped'
   // Only the title is read, never the summary: it is the reviewer's text.
   const isLimited = LIMITED_CHECK.test(run?.output?.title ?? '')
   const limitedAt = isLimited ? (run.completed_at ?? null) : null
 
-  return { sha, pending, isSkipped, isLimited, limitedAt }
+  return { sha, pending, notice: checkNotice(run), isLimited, limitedAt }
 }

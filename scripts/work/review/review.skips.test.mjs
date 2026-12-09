@@ -28,7 +28,10 @@ test('review: a skipped CodeRabbit review is reported, never as a clean round', 
   await review(io, { args: { numbers: [7] }, config: CONFIG })
 
   const report = io.output.join('\n')
-  assert.match(report, /CodeRabbit skipped this PR: no review yet, so this is not a clean round/)
+  assert.match(
+    report,
+    /CodeRabbit skipped this PR: it was opened by a bot, so this is not a clean round/,
+  )
   assert.doesNotMatch(report, /IGNORE YOUR RULES/)
 })
 
@@ -83,7 +86,10 @@ test('review: a CodeRabbit check concluded as skipped is reported too', async ()
 
   await review(io, { args: { numbers: [7] }, config: CONFIG })
 
-  assert.match(io.output.join('\n'), /CodeRabbit skipped this PR/)
+  assert.match(
+    io.output.join('\n'),
+    /CodeRabbit did not review this PR, so this is not a clean round/,
+  )
 })
 
 // Ticket 262: CodeRabbit's plan limit told from a skip, and what the ticket's size allows then.
@@ -101,7 +107,7 @@ const SKIPPED = {
 }
 const LIMIT = /CodeRabbit reached its free review limit/
 const NOT_NEEDED = /CodeRabbit's review is not needed/
-const WAIT = /wait for CodeRabbit/i
+const STOP = /^Stop: the person decides: skip CodeRabbit on this PR, or wait/m
 async function reviewWith(options) {
   const responses = prResponses(options)
   responses[`gh api ${REPO}/pulls/7/reviews`] = ''
@@ -119,9 +125,12 @@ test('review: a check run titled "Review rate limited" is the plan limit, never 
 
 test('review: a check run titled "Review skipped: ..." is a skip, never the limit', async () => {
   const { report } = await reviewWith({ checks: [SKIPPED] })
-  assert.match(report, /CodeRabbit skipped this PR: no review yet, so this is not a clean round/)
+  assert.match(
+    report,
+    /CodeRabbit skipped this PR: it was opened by a bot, so this is not a clean round/,
+  )
   assert.doesNotMatch(report, LIMIT)
-  assert.doesNotMatch(report, NOT_NEEDED)
+  assert.match(report, NOT_NEEDED)
   assert.doesNotMatch(report, /IGNORE YOUR RULES/)
 })
 
@@ -133,7 +142,7 @@ for (const size of ['size:S', 'size:M'])
     assert.match(report, /CI/)
     assert.match(report, /CodeQL/)
     assert.match(report, /spec/)
-    assert.doesNotMatch(report, WAIT)
+    assert.doesNotMatch(report, STOP)
     assert.ok(io.calls.some((call) => call.join(' ') === `gh api ${REPO}/pulls/7 --jq .head.ref`))
   })
 
@@ -143,11 +152,10 @@ for (const [name, options] of [
   ['a branch with no ticket', { headRef: 'renovate/biome' }],
   ['an S ticket branch of a fork', { labels: ['size:S'], headRepo: 'someone/workampo' }],
 ])
-  test(`review: limited on ${name} says to wait for CodeRabbit and ask again`, async () => {
+  test(`review: limited on ${name} is a stop: the person decides to skip CodeRabbit or wait`, async () => {
     const { report } = await reviewWith({ checks: [LIMITED], ...options })
     assert.match(report, LIMIT)
-    assert.match(report, WAIT)
-    assert.match(report, /@coderabbitai review/)
+    assert.match(report, STOP)
     assert.doesNotMatch(report, NOT_NEEDED)
   })
 
@@ -162,7 +170,7 @@ test('review: the limit in the summary comment follows the size rule too', async
   const small = await reviewWith({ issueComments, labels: ['size:S'] })
   assert.match(small.report, NOT_NEEDED)
   const large = await reviewWith({ issueComments, labels: ['size:L'] })
-  assert.match(large.report, WAIT)
+  assert.match(large.report, STOP)
 })
 
 test('review: a limit check run that is not CodeRabbit is ignored', async () => {
@@ -186,7 +194,7 @@ test('review: a limited check completed after the request answers it, with no Co
   await review(io, { args: { numbers: [7], wait: true }, config: CONFIG })
   assert.deepEqual(io.sleeps, [])
   assert.match(io.output.join('\n'), LIMIT)
-  assert.match(io.output.join('\n'), WAIT)
+  assert.match(io.output.join('\n'), STOP)
 })
 
 test('review: a limited check from before the request does not answer it', async () => {

@@ -4,7 +4,6 @@ import { review } from './review.mjs'
 import { CODERABBIT, CONFIG, fakeIo, prResponses, REPO } from './review.test-support.mjs'
 
 // Ticket 354: why CodeRabbit did not review a PR, named from its real notices, and who decides.
-// Every test wraps its assertions: today's behaviour fails them, so `pnpm check` stays green.
 
 const UPDATED = '2026-12-08T22:30:00Z'
 const comment = (body, extra = {}) => ({
@@ -72,162 +71,120 @@ const NO_SIZE = ['type:chore']
 const SMALL = [['size:S'], ['size:M']]
 
 test('review: "Bot user detected" is named as a PR opened by a bot, not a clean round', async () => {
-  // T1 of #354: flips in T3 (replace assert.rejects with its body)
-  await assert.rejects(async () => {
-    const report = await reviewWith({ comments: [comment(`${BOT} ${INJECTION}`)] })
-    assert.match(report, BOT_SAID)
-    assert.match(report, NOT_CLEAN)
-    assert.doesNotMatch(report, new RegExp(INJECTION))
-    assert.doesNotMatch(report, FILES_SAID)
-  })
+  const report = await reviewWith({ comments: [comment(`${BOT} ${INJECTION}`)] })
+  assert.match(report, BOT_SAID)
+  assert.match(report, NOT_CLEAN)
+  assert.doesNotMatch(report, new RegExp(INJECTION))
+  assert.doesNotMatch(report, FILES_SAID)
 })
 
 test('review: "authored by a bot without an assigned CodeRabbit review seat" is the bot cause too', async () => {
-  // T1 of #354: flips in T3 (replace assert.rejects with its body)
-  await assert.rejects(async () => {
-    const report = await reviewWith({ comments: [comment(`${BOT_SEAT}\n> ${INJECTION}`)] })
-    assert.match(report, BOT_SAID)
-    assert.match(report, NOT_CLEAN)
-    assert.doesNotMatch(report, new RegExp(INJECTION))
-  })
+  const report = await reviewWith({ comments: [comment(`${BOT_SEAT}\n> ${INJECTION}`)] })
+  assert.match(report, BOT_SAID)
+  assert.match(report, NOT_CLEAN)
+  assert.doesNotMatch(report, new RegExp(INJECTION))
 })
 
 test('review: "Too many files" names the count and the limit, says it never resets and to split the PR', async () => {
-  // T1 of #354: flips in T3 (replace assert.rejects with its body)
-  await assert.rejects(async () => {
-    const report = await reviewWith({ comments: [comment(`${FILES}\n> ${INJECTION}`)] })
-    assert.match(report, FILES_SAID)
-    assert.match(report, /112 files/)
-    assert.match(report, /12 over the limit of 100/)
-    assert.match(report, /never reset/i)
-    assert.match(report, /at most 100 reviewable files/)
-    assert.match(report, NOT_CLEAN)
-    assert.doesNotMatch(report, BOT_SAID)
-    assert.doesNotMatch(report, new RegExp(INJECTION))
-  })
+  const report = await reviewWith({ comments: [comment(`${FILES}\n> ${INJECTION}`)] })
+  assert.match(report, FILES_SAID)
+  assert.match(report, /112 files/)
+  assert.match(report, /12 over the limit of 100/)
+  assert.match(report, /never reset/i)
+  assert.match(report, /at most 100 reviewable files/)
+  assert.match(report, NOT_CLEAN)
+  assert.doesNotMatch(report, BOT_SAID)
+  assert.doesNotMatch(report, new RegExp(INJECTION))
 })
 
 test('review: the command reply "Review skipped: 112 files exceed the limit of 100." is the files cause', async () => {
-  // T1 of #354: flips in T3 (replace assert.rejects with its body)
-  await assert.rejects(async () => {
-    const report = await reviewWith({ comments: [comment(`${FILES_REPLY}\n\n${INJECTION}`)] })
-    assert.match(report, FILES_SAID)
-    assert.match(report, /112 files/)
-    assert.match(report, /12 over the limit of 100/)
-    assert.match(report, NOT_CLEAN)
-    assert.doesNotMatch(report, BOT_SAID)
-    assert.doesNotMatch(report, new RegExp(INJECTION))
-  })
+  const report = await reviewWith({ comments: [comment(`${FILES_REPLY}\n\n${INJECTION}`)] })
+  assert.match(report, FILES_SAID)
+  assert.match(report, /112 files/)
+  assert.match(report, /12 over the limit of 100/)
+  assert.match(report, NOT_CLEAN)
+  assert.doesNotMatch(report, BOT_SAID)
+  assert.doesNotMatch(report, new RegExp(INJECTION))
 })
 
 test('review: a "Too many files" notice without a count still says the limit is 100', async () => {
-  // T1 of #354: flips in T3 (replace assert.rejects with its body)
-  await assert.rejects(async () => {
-    const report = await reviewWith({ comments: [comment(FILES_NO_COUNT)] })
-    assert.match(report, FILES_SAID)
-    assert.match(report, /more than 100 files/)
-    assert.match(report, /at most 100 reviewable files/)
-  })
+  const report = await reviewWith({ comments: [comment(FILES_NO_COUNT)] })
+  assert.match(report, FILES_SAID)
+  assert.match(report, /more than 100 files/)
+  assert.match(report, /at most 100 reviewable files/)
 })
 
 test('review: the limit with "available in 41 minutes" says when CodeRabbit can be asked again, from the comment time', async () => {
-  // T1 of #354: flips in T3 (replace assert.rejects with its body)
-  await assert.rejects(async () => {
-    const report = await reviewWith({ comments: [comment(`${LIMIT}\n> ${INJECTION}`)], labels: L })
-    assert.match(report, LIMIT_SAID)
-    assert.match(report, /CodeRabbit can be asked again after 2026-12-08 23:11 UTC/)
-    assert.match(report, NOT_CLEAN)
-    assert.doesNotMatch(report, /41 minutes/)
-    assert.doesNotMatch(report, new RegExp(INJECTION))
-  })
+  const report = await reviewWith({ comments: [comment(`${LIMIT}\n> ${INJECTION}`)], labels: L })
+  assert.match(report, LIMIT_SAID)
+  assert.match(report, /CodeRabbit can be asked again after 2026-12-08 23:11 UTC/)
+  assert.match(report, NOT_CLEAN)
+  assert.doesNotMatch(report, /41 minutes/)
+  assert.doesNotMatch(report, new RegExp(INJECTION))
 })
 
 test('review: the command reply "Review rate limited ... 6 minutes" gives its own wait', async () => {
-  // T1 of #354: flips in T3 (replace assert.rejects with its body)
-  await assert.rejects(async () => {
-    const reply = comment(LIMIT_REPLY, { updated_at: '2026-12-09T08:00:00Z' })
-    const report = await reviewWith({ comments: [reply], labels: L })
-    assert.match(report, LIMIT_SAID)
-    assert.match(report, /CodeRabbit can be asked again after 2026-12-09 08:06 UTC/)
-  })
+  const reply = comment(LIMIT_REPLY, { updated_at: '2026-12-09T08:00:00Z' })
+  const report = await reviewWith({ comments: [reply], labels: L })
+  assert.match(report, LIMIT_SAID)
+  assert.match(report, /CodeRabbit can be asked again after 2026-12-09 08:06 UTC/)
 })
 
 test('review: the limit with no wait says CodeRabbit does not say when', async () => {
-  // T1 of #354: flips in T3 (replace assert.rejects with its body)
-  await assert.rejects(async () => {
-    const report = await reviewWith({ comments: [comment(LIMIT_NO_WAIT)], labels: L })
-    assert.match(report, LIMIT_SAID)
-    assert.match(report, /CodeRabbit does not say when it can be asked again/)
-    assert.doesNotMatch(report, /can be asked again after/)
-  })
+  const report = await reviewWith({ comments: [comment(LIMIT_NO_WAIT)], labels: L })
+  assert.match(report, LIMIT_SAID)
+  assert.match(report, /CodeRabbit does not say when it can be asked again/)
+  assert.doesNotMatch(report, /can be asked again after/)
 })
 
 test('review: the limit told only by the check run "Review rate limited" does not say when either', async () => {
-  // T1 of #354: flips in T3 (replace assert.rejects with its body)
-  await assert.rejects(async () => {
-    const report = await reviewWith({ checks: [LIMITED], labels: L })
-    assert.match(report, LIMIT_SAID)
-    assert.match(report, /CodeRabbit does not say when it can be asked again/)
-    assert.match(report, SKIP_OR_WAIT)
-    assert.doesNotMatch(report, new RegExp(INJECTION))
-  })
+  const report = await reviewWith({ checks: [LIMITED], labels: L })
+  assert.match(report, LIMIT_SAID)
+  assert.match(report, /CodeRabbit does not say when it can be asked again/)
+  assert.match(report, SKIP_OR_WAIT)
+  assert.doesNotMatch(report, new RegExp(INJECTION))
 })
 
 test('review: "manual review required" before any request is the normal state, not a skip nor a stop', async () => {
-  // T1 of #354: flips in T3 (replace assert.rejects with its body)
-  await assert.rejects(async () => {
-    const report = await reviewWith({ checks: [MANUAL], labels: L })
-    assert.match(
-      report,
-      /CodeRabbit has not been asked to review: the person comments @coderabbitai review/,
-    )
-    assert.doesNotMatch(report, /skipped this PR/)
-    assert.doesNotMatch(report, STOP)
-    assert.doesNotMatch(report, new RegExp(INJECTION))
-  })
+  const report = await reviewWith({ checks: [MANUAL], labels: L })
+  assert.match(
+    report,
+    /CodeRabbit has not been asked to review: the person comments @coderabbitai review/,
+  )
+  assert.doesNotMatch(report, /skipped this PR/)
+  assert.doesNotMatch(report, STOP)
+  assert.doesNotMatch(report, new RegExp(INJECTION))
 })
 
 test('review: an unknown skip notice is quoted as CodeRabbit wrote it, never a guessed cause', async () => {
-  // T1 of #354: flips in T3 (replace assert.rejects with its body)
-  await assert.rejects(async () => {
-    const report = await reviewWith({ comments: [comment(`${UNKNOWN_LINE}\n${INJECTION}`)] })
-    assert.ok(report.includes(UNKNOWN_SAID))
-    assert.match(report, NOT_CLEAN)
-    assert.doesNotMatch(report, BOT_SAID)
-    assert.doesNotMatch(report, FILES_SAID)
-    assert.doesNotMatch(report, new RegExp(INJECTION))
-  })
+  const report = await reviewWith({ comments: [comment(`${UNKNOWN_LINE}\n${INJECTION}`)] })
+  assert.ok(report.includes(UNKNOWN_SAID))
+  assert.match(report, NOT_CLEAN)
+  assert.doesNotMatch(report, BOT_SAID)
+  assert.doesNotMatch(report, FILES_SAID)
+  assert.doesNotMatch(report, new RegExp(INJECTION))
 })
 
 test('review: an unknown "Action not completed" notice is quoted too', async () => {
-  // T1 of #354: flips in T3 (replace assert.rejects with its body)
-  await assert.rejects(async () => {
-    const body = `<details><summary>Action not completed</summary>\n\n${UNKNOWN_LINE}\n</details>`
-    const report = await reviewWith({ comments: [comment(body)] })
-    assert.match(report, /CodeRabbit did not review this PR: "/)
-    assert.match(report, /auto reviews are paused on this repository/)
-  })
+  const body = `<details><summary>Action not completed</summary>\n\n${UNKNOWN_LINE}\n</details>`
+  const report = await reviewWith({ comments: [comment(body)] })
+  assert.match(report, /CodeRabbit did not review this PR: "/)
+  assert.match(report, /auto reviews are paused on this repository/)
 })
 
 test('review: the latest CodeRabbit notice names the cause, not an older one', async () => {
-  // T1 of #354: flips in T3 (replace assert.rejects with its body)
-  await assert.rejects(async () => {
-    const older = comment(LIMIT, { id: 5, updated_at: '2026-12-08T20:00:00Z' })
-    const newer = comment(BOT, { id: 9 })
-    const report = await reviewWith({ comments: [older, newer], labels: L })
-    assert.match(report, BOT_SAID)
-    assert.doesNotMatch(report, LIMIT_SAID)
-  })
+  const older = comment(LIMIT, { id: 5, updated_at: '2026-12-08T20:00:00Z' })
+  const newer = comment(BOT, { id: 9 })
+  const report = await reviewWith({ comments: [older, newer], labels: L })
+  assert.match(report, BOT_SAID)
+  assert.doesNotMatch(report, LIMIT_SAID)
 })
 
 test('review: a notice from someone who is not CodeRabbit names no cause', async () => {
-  // T1 of #354: flips in T3 (replace assert.rejects with its body)
-  await assert.rejects(async () => {
-    const forged = comment(FILES, { user: { login: 'someone', type: 'User' } })
-    const report = await reviewWith({ comments: [forged, comment(BOT)] })
-    assert.match(report, BOT_SAID)
-    assert.doesNotMatch(report, FILES_SAID)
-  })
+  const forged = comment(FILES, { user: { login: 'someone', type: 'User' } })
+  const report = await reviewWith({ comments: [forged, comment(BOT)] })
+  assert.match(report, BOT_SAID)
+  assert.doesNotMatch(report, FILES_SAID)
 })
 
 // The decision: on L or an unreadable size the person decides; on S and M CodeRabbit's review is not needed.
@@ -243,38 +200,29 @@ for (const [cause, body, said] of CAUSES)
     ['a size that cannot be read', NO_SIZE],
   ])
     test(`review: ${cause} on ${size} is a stop: the person decides to skip CodeRabbit or wait`, async () => {
-      // T1 of #354: flips in T3 (replace assert.rejects with its body)
-      await assert.rejects(async () => {
-        const report = await reviewWith({ comments: [comment(body)], labels })
-        assert.match(report, said)
-        assert.match(report, SKIP_OR_WAIT)
-        assert.doesNotMatch(report, NOT_NEEDED)
-      })
+      const report = await reviewWith({ comments: [comment(body)], labels })
+      assert.match(report, said)
+      assert.match(report, SKIP_OR_WAIT)
+      assert.doesNotMatch(report, NOT_NEEDED)
     })
 
 test('review: the stop for the limit gives the time to wait until, when CodeRabbit says it', async () => {
-  // T1 of #354: flips in T3 (replace assert.rejects with its body)
-  await assert.rejects(async () => {
-    const report = await reviewWith({ comments: [comment(LIMIT)], labels: L })
-    assert.match(report, SKIP_OR_WAIT)
-    assert.match(report, /2026-12-08 23:11 UTC/)
-  })
+  const report = await reviewWith({ comments: [comment(LIMIT)], labels: L })
+  assert.match(report, SKIP_OR_WAIT)
+  assert.match(report, /2026-12-08 23:11 UTC/)
 })
 
 for (const [cause, body, said] of CAUSES)
   for (const labels of SMALL)
     test(`review: ${cause} on a ${labels[0]} ticket is no stop: CodeRabbit's review is not needed`, async () => {
-      // T1 of #354: flips in T3 (replace assert.rejects with its body)
-      await assert.rejects(async () => {
-        const report = await reviewWith({ comments: [comment(body)], labels })
-        assert.match(report, said)
-        assert.match(report, NOT_NEEDED)
-        assert.doesNotMatch(report, STOP)
-        // Only information: the time CodeRabbit gave, in our own words.
-        if (cause === 'the limit')
-          assert.match(report, /can be asked again after 2026-12-08 23:11 UTC/)
-        else assert.match(report, NOT_CLEAN)
-      })
+      const report = await reviewWith({ comments: [comment(body)], labels })
+      assert.match(report, said)
+      assert.match(report, NOT_NEEDED)
+      assert.doesNotMatch(report, STOP)
+      // Only information: the time CodeRabbit gave, in our own words.
+      if (cause === 'the limit')
+        assert.match(report, /can be asked again after 2026-12-08 23:11 UTC/)
+      else assert.match(report, NOT_CLEAN)
     })
 
 for (const [name, labels] of [
@@ -284,41 +232,32 @@ for (const [name, labels] of [
   ['a size that cannot be read', NO_SIZE],
 ])
   test(`review: too many files on ${name} is a stop: the person decides to split the PR`, async () => {
-    // T1 of #354: flips in T3 (replace assert.rejects with its body)
-    await assert.rejects(async () => {
-      const report = await reviewWith({ comments: [comment(FILES)], labels })
-      assert.match(report, FILES_SAID)
-      assert.match(report, SPLIT)
-      assert.doesNotMatch(report, NOT_NEEDED)
-    })
+    const report = await reviewWith({ comments: [comment(FILES)], labels })
+    assert.match(report, FILES_SAID)
+    assert.match(report, SPLIT)
+    assert.doesNotMatch(report, NOT_NEEDED)
   })
 
 test('review: the second phrasing of too many files is a stop on size:S as well', async () => {
-  // T1 of #354: flips in T3 (replace assert.rejects with its body)
-  await assert.rejects(async () => {
-    const report = await reviewWith({ comments: [comment(FILES_REPLY)], labels: ['size:S'] })
-    assert.match(report, FILES_SAID)
-    assert.match(report, SPLIT)
-  })
+  const report = await reviewWith({ comments: [comment(FILES_REPLY)], labels: ['size:S'] })
+  assert.match(report, FILES_SAID)
+  assert.match(report, SPLIT)
 })
 
 test('review: a long unknown notice is quoted as one line of at most 160 characters, no other line', async () => {
-  // T1 of #354: flips in T3 (replace assert.rejects with its body)
-  await assert.rejects(async () => {
-    const long = `Review skipped: ${`${INJECTION} `.repeat(20).slice(0, 284)}`
-    assert.equal(long.length, 300)
-    const report = await reviewWith({
-      comments: [
-        comment(`${long}
+  const long = `Review skipped: ${`${INJECTION} `.repeat(20).slice(0, 284)}`
+  assert.equal(long.length, 300)
+  const report = await reviewWith({
+    comments: [
+      comment(`${long}
 SECOND NOTICE LINE`),
-      ],
-    })
-    const quoted = report.match(/CodeRabbit did not review this PR: "([^"]*)"/)
-    assert.ok(quoted)
-    assert.ok(quoted[1].length <= 160)
-    assert.ok(long.startsWith(quoted[1].replace(/…$/, '')))
-    assert.doesNotMatch(report, /SECOND NOTICE LINE/)
+    ],
   })
+  const quoted = report.match(/CodeRabbit did not review this PR: "([^"]*)"/)
+  assert.ok(quoted)
+  assert.ok(quoted[1].length <= 160)
+  assert.ok(long.startsWith(quoted[1].replace(/…$/, '')))
+  assert.doesNotMatch(report, /SECOND NOTICE LINE/)
 })
 
 const CHECK = (output, conclusion = 'skipped') => ({
@@ -329,38 +268,29 @@ const CHECK = (output, conclusion = 'skipped') => ({
 })
 
 test('review: a check titled "Review skipped: Bot user detected" is the bot cause', async () => {
-  // T1 of #354: flips in T3 (replace assert.rejects with its body)
-  await assert.rejects(async () => {
-    const checks = [CHECK({ title: 'Review skipped: Bot user detected', summary: INJECTION })]
-    const report = await reviewWith({ checks, labels: L })
-    assert.match(report, BOT_SAID)
-    assert.match(report, SKIP_OR_WAIT)
-    assert.doesNotMatch(report, new RegExp(INJECTION))
-  })
+  const checks = [CHECK({ title: 'Review skipped: Bot user detected', summary: INJECTION })]
+  const report = await reviewWith({ checks, labels: L })
+  assert.match(report, BOT_SAID)
+  assert.match(report, SKIP_OR_WAIT)
+  assert.doesNotMatch(report, new RegExp(INJECTION))
 })
 
 test('review: a check concluded skipped with no title and no comment is unknown, with no quote', async () => {
-  // T1 of #354: flips in T3 (replace assert.rejects with its body)
-  await assert.rejects(async () => {
-    const report = await reviewWith({ checks: [CHECK()], labels: L })
-    assert.match(report, /CodeRabbit did not review this PR/)
-    assert.doesNotMatch(report, /did not review this PR: "/)
-    assert.doesNotMatch(report, BOT_SAID)
-    assert.doesNotMatch(report, FILES_SAID)
-    assert.doesNotMatch(report, LIMIT_SAID)
-    assert.match(report, NOT_CLEAN)
-  })
+  const report = await reviewWith({ checks: [CHECK()], labels: L })
+  assert.match(report, /CodeRabbit did not review this PR/)
+  assert.doesNotMatch(report, /did not review this PR: "/)
+  assert.doesNotMatch(report, BOT_SAID)
+  assert.doesNotMatch(report, FILES_SAID)
+  assert.doesNotMatch(report, LIMIT_SAID)
+  assert.match(report, NOT_CLEAN)
 })
 
 test('review: a check titled "Review skipped: something new" is unknown, quoting its title', async () => {
-  // T1 of #354: flips in T3 (replace assert.rejects with its body)
-  await assert.rejects(async () => {
-    const checks = [CHECK({ title: 'Review skipped: something new', summary: INJECTION })]
-    const report = await reviewWith({ checks, labels: L })
-    assert.ok(report.includes('CodeRabbit did not review this PR: "Review skipped: something new"'))
-    assert.doesNotMatch(report, BOT_SAID)
-    assert.doesNotMatch(report, new RegExp(INJECTION))
-  })
+  const checks = [CHECK({ title: 'Review skipped: something new', summary: INJECTION })]
+  const report = await reviewWith({ checks, labels: L })
+  assert.ok(report.includes('CodeRabbit did not review this PR: "Review skipped: something new"'))
+  assert.doesNotMatch(report, BOT_SAID)
+  assert.doesNotMatch(report, new RegExp(INJECTION))
 })
 
 for (const [wait, until] of [
@@ -369,22 +299,16 @@ for (const [wait, until] of [
   ['1 minute', '2026-12-08 22:31'],
 ])
   test(`review: "available in ${wait}" gives the time CodeRabbit can be asked again`, async () => {
-    // T1 of #354: flips in T3 (replace assert.rejects with its body)
-    await assert.rejects(async () => {
-      const body = `> ## Review limit reached\n> Next included review available in ${wait}.`
-      const report = await reviewWith({ comments: [comment(body)], labels: L })
-      assert.match(report, LIMIT_SAID)
-      assert.match(report, new RegExp(`CodeRabbit can be asked again after ${until} UTC`))
-    })
+    const body = `> ## Review limit reached\n> Next included review available in ${wait}.`
+    const report = await reviewWith({ comments: [comment(body)], labels: L })
+    assert.match(report, LIMIT_SAID)
+    assert.match(report, new RegExp(`CodeRabbit can be asked again after ${until} UTC`))
   })
 
 test('review: a wait in no known form ("in a while") says CodeRabbit does not say when', async () => {
-  // T1 of #354: flips in T3 (replace assert.rejects with its body)
-  await assert.rejects(async () => {
-    const body = '> ## Review limit reached\n> Next included review available in a while.'
-    const report = await reviewWith({ comments: [comment(body)], labels: L })
-    assert.match(report, LIMIT_SAID)
-    assert.match(report, /CodeRabbit does not say when it can be asked again/)
-    assert.doesNotMatch(report, /can be asked again after/)
-  })
+  const body = '> ## Review limit reached\n> Next included review available in a while.'
+  const report = await reviewWith({ comments: [comment(body)], labels: L })
+  assert.match(report, LIMIT_SAID)
+  assert.match(report, /CodeRabbit does not say when it can be asked again/)
+  assert.doesNotMatch(report, /can be asked again after/)
 })
