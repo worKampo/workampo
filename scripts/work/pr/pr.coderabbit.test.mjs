@@ -83,6 +83,15 @@ const afterCreate = (io) => {
   const lines = io.output.join('\n').split('\n')
   return lines[lines.findIndex((line) => line.includes('gh pr create')) + 1]
 }
+function assertNoReviewableWarning(io) {
+  const out = io.output.join('\n')
+  const warning = afterCreate(io)
+  assert.ok(warning.startsWith(WILL_NOT))
+  assert.match(warning, /no reviewable file/)
+  assert.match(warning, /path_filters/)
+  assert.match(warning, /without CodeRabbit/)
+  assert.doesNotMatch(out, /Then comment "@coderabbitai review"/)
+}
 const limitComment = (extra = {}) => ({
   id: 5,
   user: CODERABBIT,
@@ -181,7 +190,7 @@ test('pr with no reviewable file left warns right after the gh pr create line th
     const io = prIo({ changed: EXCLUDED })
     pr(io, { args: WITH, config: CONFIG })
     assert.equal(printsCreate(io), true)
-    assert.ok(afterCreate(io).startsWith(WILL_NOT))
+    assertNoReviewableWarning(io)
   })
 })
 
@@ -190,7 +199,89 @@ test('pr with only .work/ files changed is no reviewable file either', () => {
   assert.throws(() => {
     const io = prIo({ changed: ['.work/tasks.md', '.work/plan.md'] })
     pr(io, { args: WITH, config: CONFIG })
-    assert.ok(afterCreate(io).startsWith(WILL_NOT))
+    assertNoReviewableWarning(io)
+  })
+})
+
+test('pr with an empty diff (0 files) gives the same warning', () => {
+  // T2 of #354: flips in T4 (replace assert.throws with its body)
+  assert.throws(() => {
+    const io = prIo({ changed: [] })
+    pr(io, { args: WITH, config: CONFIG })
+    assertNoReviewableWarning(io)
+  })
+})
+
+test('pr with no reviewable file and the review limit on gives both warnings beside the command', () => {
+  // T2 of #354: flips in T4 (replace assert.throws with its body)
+  assert.throws(() => {
+    const io = prIo({ changed: EXCLUDED, recent: [limitComment()] })
+    pr(io, { args: WITH, config: CONFIG })
+    const lines = io.output.join('\n').split('\n')
+    const at = lines.findIndex((line) => line.includes('gh pr create'))
+    const warnings = lines.filter((line) => line.startsWith(WILL_NOT))
+    assert.equal(warnings.length, 2)
+    assert.ok(lines[at + 1].startsWith(WILL_NOT) && lines[at + 2].startsWith(WILL_NOT))
+    assert.ok(warnings.some((line) => /no reviewable file/.test(line)))
+    assert.ok(warnings.some((line) => /until 2026-11-18 11:11 UTC.*PR #321/.test(line)))
+  })
+})
+
+test('pr --dry-run only prints the fetch, still reads the diff and still refuses over 100', () => {
+  // T2 of #354: flips in T4 (replace assert.throws with its body)
+  assert.throws(() => {
+    const dry = { ...WITH, dryRun: true }
+    const io = prIo({ changed: sources(100) })
+    pr(io, { args: dry, config: CONFIG })
+    assert.match(
+      io.output.join('\n'),
+      /Would run: git fetch .*refs\/heads\/master:refs\/remotes\/origin\/master/,
+    )
+    assert.equal(named(io, FETCH), -1)
+    assert.ok(named(io, DIFF) >= 0)
+    assert.ok(!io.output.join('\n').includes(TOKEN))
+    const over = prIo({ changed: sources(101) })
+    assert.throws(() => pr(over, { args: dry, config: CONFIG }), /101 reviewable files/)
+    assert.equal(named(over, FETCH), -1)
+  })
+})
+
+test('pr counts only the files that match a path_filters pattern without "!"', () => {
+  // T2 of #354: flips in T4 (replace assert.throws with its body)
+  assert.throws(() => {
+    const yaml =
+      'reviews:\n  path_filters:\n    - "src/**"\n    - "!**/worker-configuration.d.ts"\n'
+    const inSrc = (count) => Array.from({ length: count }, (_, i) => `src/file${i}.mjs`)
+    const outside = Array.from({ length: 30 }, (_, i) => `docs/file${i}.md`)
+    const withYaml = (io) => {
+      const readFile = io.readFile
+      io.readFile = (path) => (path.endsWith('.coderabbit.yaml') ? yaml : readFile(path))
+      return io
+    }
+    const io = withYaml(
+      prIo({ changed: [...inSrc(100), ...outside, 'src/worker-configuration.d.ts'] }),
+    )
+    pr(io, { args: WITH, config: CONFIG })
+    assert.equal(printsCreate(io), true)
+    assert.ok(named(io, DIFF) >= 0)
+    const over = withYaml(prIo({ changed: [...inSrc(101), ...outside] }))
+    assert.throws(() => pr(over, { args: WITH, config: CONFIG }), /101 reviewable files/)
+    const none = withYaml(prIo({ changed: outside }))
+    pr(none, { args: WITH, config: CONFIG })
+    assertNoReviewableWarning(none)
+  })
+})
+
+test('pr excludes a worker-configuration.d.ts at the root with **/worker-configuration.d.ts', () => {
+  // T2 of #354: flips in T4 (replace assert.throws with its body)
+  assert.throws(() => {
+    const io = prIo({ changed: [...sources(100), 'worker-configuration.d.ts'] })
+    pr(io, { args: WITH, config: CONFIG })
+    assert.ok(named(io, DIFF) >= 0)
+    assert.equal(printsCreate(io), true)
+    const only = prIo({ changed: ['worker-configuration.d.ts'] })
+    pr(only, { args: WITH, config: CONFIG })
+    assertNoReviewableWarning(only)
   })
 })
 
