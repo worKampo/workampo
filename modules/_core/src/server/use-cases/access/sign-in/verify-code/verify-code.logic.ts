@@ -1,3 +1,4 @@
+import type { GlobalDbEnv } from '../../../_shared/db/global-db-env'
 import type { RequestOrigin } from '../../../_shared/http/request-origin'
 import type { IdentityProvider } from '../../../_shared/identity/identity-provider'
 import { InvalidCodeError } from '../../../_shared/identity/identity-provider'
@@ -9,7 +10,7 @@ type Limits = { perEmail: number; windowSeconds: number }
 
 // The code arm of sign-in, symmetric with Google's: limit, verify with the provider, sign in.
 export async function completeCodeSignIn(
-  env: { DB_GLOBAL: D1Database },
+  env: GlobalDbEnv,
   {
     provider,
     limits,

@@ -1,4 +1,5 @@
 import { sha256Hex } from '../../../_shared/crypto/sha256-hex'
+import type { GlobalDbEnv } from '../../../_shared/db/global-db-env'
 import { UniqueViolationError } from '../../../_shared/db/unique-violation-error'
 import { newId } from '../../../_shared/ids/uuid'
 import { hitRateLimit } from '../../../_shared/rate-limit/rate-limit'
@@ -12,7 +13,7 @@ import {
 import { companyCreationRequestRepo } from '../../_repo/company-creation-request.d1.repo'
 import { CompaniesError } from '../../errors'
 
-type Env = { DB_GLOBAL: D1Database }
+type Env = GlobalDbEnv
 type Limits = { perUser: number; perIp: number; windowSeconds: number }
 type CreationRequest = {
   userId: string

@@ -1,3 +1,4 @@
+import type { GlobalDbEnv } from '../../../_shared/db/global-db-env'
 import type { RequestOrigin } from '../../../_shared/http/request-origin'
 import type { IdentityProvider } from '../../../_shared/identity/identity-provider'
 import { AccessError } from '../../errors'
@@ -12,7 +13,7 @@ type GoogleAnswer = {
 
 // Google's answer comes back through the browser: it counts only with the state this browser holds.
 export async function completeGoogleSignIn(
-  env: { DB_GLOBAL: D1Database },
+  env: GlobalDbEnv,
   {
     provider,
     expectedState,

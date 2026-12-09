@@ -193,7 +193,7 @@ Use one name end to end: living-spec rule (`@id:companies-15-1`) â†’ use case â†
 ## Data access
 
 - Always through the domain's `_repo/<table>.d1.repo.ts`; explicit columns, never `SELECT *`; every list has a maximum page size; no queries in a loop.
-- Repos receive the company's database client from `_shared/tenancy/` once the company shard exists (today `_shared/db/d1-global-db.ts`); never use the D1 binding directly.
+- Repos receive the company's database client from `_shared/tenancy/` once the company shard exists (today `_shared/db/d1-global-db.ts`); never use the D1 binding directly. Logic and routes name the bindings by the type `GlobalDbEnv` of `_shared/db/global-db-env.ts`, never `D1Database`: that type lives only in repos, in `_shared/db/` and in `_shared/rate-limit/` (a critical path whose limit is built on D1 on purpose, [ADR-0073](../adr/0073-frontend-stack-and-rate-limiting.md)), so a change of engine touches the repos and `_shared/db/`. `pnpm check` rejects it.
 - Drizzle builder only; no SQLite-specific SQL (`strftime`, JSON functions, `ROWID`, `AUTOINCREMENT`). If unavoidable, isolate it and comment why.
 - Split long lists (many parameters, big `batch()`) inside the repo (D1 limits).
 - Text search through a normalized lowercase column, not `COLLATE NOCASE`; escape `LIKE` wildcards. Alphabetical order by the normalized column.

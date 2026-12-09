@@ -50,6 +50,17 @@ export function databaseBindingErrors({ path, text }) {
     : []
 }
 
+// The D1Database type only in repos and _shared/db/; logic names GlobalDbEnv. _shared/rate-limit/ stays
+// out on purpose: it is a critical path whose limit is built on D1 (ADR-0073), and a change of
+// database redoes it with its repo.
+export function databaseTypeErrors({ path, text }) {
+  if (!API.test(path) || /\.repo\.ts$|\/_shared\/(db|rate-limit)\//.test(path)) return []
+
+  return /\bD1Database\b/.test(text)
+    ? [`${path}: D1Database outside a repo; take GlobalDbEnv from _shared/db/global-db-env`]
+    : []
+}
+
 export function providerHostErrors({ path, text }) {
   if (!/^(apps|packages|modules)\//.test(path) || isTest(path)) return []
 
