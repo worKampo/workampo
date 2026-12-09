@@ -1,0 +1,119 @@
+app-icon.e2e.ts › index.html links the icons and the manifest, and each one is served with its type
+card-screens.e2e.ts › @id:access-280-1 without a session the logo is at the left of the top bar, the language at its right and the card in the centre
+card-screens.e2e.ts › @id:access-280-2 before signing in the footer asks to accept the terms, and with a session it only lists them
+card-screens.e2e.ts › @id:companies-280-1 with a session the account button at the right of the top bar opens the user menu
+card-screens.e2e.ts › @id:companies-280-2 signing out from the picker with the avatar leads to the sign-in page
+card-screens.e2e.ts › @id:companies-280-3 a system page shows its icon beside the title and nothing at the right of the bar, with or without a session
+card-screens.e2e.ts › @id:companies-313-3 a very long email is cut in the button, whole in its tooltip, and cut in the menu header
+card-screens.e2e.ts › @id:companies-313-3 the account button is 44 px high, says who signed in at the right of the bar and opens the menu downwards
+card-screens.e2e.ts › a field alternates with its container: grey on the white card, with a border of 3:1
+card-screens.e2e.ts › on a phone › @id:companies-313-3 the account button shows only the 44 px round avatar and keeps the email as its name
+card-screens.e2e.ts › with a window of little height › @id:companies-280-4 a card that does not fit starts at the top, with the bar whole, and the page scrolls to the footer
+company-home.e2e.ts › @id:companies-90-1 a long name with unicode and markup is shown as text
+company-home.e2e.ts › @id:companies-90-1 the home of my company welcomes me with its name
+company-home.e2e.ts › @id:companies-90-12 another company shows the same system 404 as one that does not exist
+company-home.e2e.ts › @id:companies-90-13 without a session a company page leads to /login
+company-picker.e2e.ts › @id:companies-91-1 with only one company, signing in leads to it
+company-picker.e2e.ts › @id:companies-91-2 with several companies I see the picker, in alphabetical order and without my role
+company-picker.e2e.ts › @id:companies-91-3 without any company, signing in leads to the creation form
+company-picker.e2e.ts › @id:companies-91-4 choosing a company in the picker leads to it
+company-picker.e2e.ts › @id:companies-91-5 from the picker I reach the creation form and come back
+company-picker.e2e.ts › @id:companies-91-6 a suspended membership is not in the picker and its company answers 404
+company-picker.e2e.ts › @id:companies-91-7 with a session, / leads where signing in leads
+company-picker.e2e.ts › @id:companies-91-8 without a session, / leads to /login
+company-shell.e2e.ts › @id:companies-196-1 hovering the folded rail unfolds it over the page, and pinning it pushes the page
+company-shell.e2e.ts › @id:companies-196-2 on a phone the side menu holds the company, the navigation and my user at the bottom
+company-shell.e2e.ts › @id:companies-196-3 on a desktop Tab goes through the company, folding, the navigation, «Sobre worKampo» and the user
+company-shell.e2e.ts › @id:companies-92-1 the home shows the side menu with the company, my role and «Inicio» as current
+company-shell.e2e.ts › @id:companies-92-10 the first focus skips to the content and the tab names the page and the company
+company-shell.e2e.ts › @id:companies-92-11 a slow load shows the app loader, still with reduced motion
+company-shell.e2e.ts › @id:companies-92-2 the menu shows nothing that does not exist yet
+company-shell.e2e.ts › @id:companies-92-3 «Tus direcciones» shows the app address only
+company-shell.e2e.ts › @id:companies-92-4 the company button leads to choose another one
+company-shell.e2e.ts › @id:companies-92-5 signing out from the user menu revokes the session and leads to /login
+company-shell.e2e.ts › @id:companies-92-6 on a phone the side menu opens over the page and Esc closes it, back on the menu button
+company-shell.e2e.ts › @id:companies-92-7 on a desktop the folded menu is a bar of icons, each keeping its name
+company-shell.e2e.ts › @id:companies-92-8 an account without a name shows its email on the user button
+company-shell.e2e.ts › @id:companies-92-9 a long company name is cut with an ellipsis and read whole in a tooltip
+create-company.e2e.ts › @id:companies-90-1 creating the first company leads to its home
+create-company.e2e.ts › @id:companies-90-10 of two people sending the same URL at once, the other sees it is not available
+create-company.e2e.ts › @id:companies-90-2 the proposed URL comes from the name without accents and is available
+create-company.e2e.ts › @id:companies-90-3 a URL another company has is not available
+create-company.e2e.ts › @id:companies-90-4 a reserved URL cannot be used
+create-company.e2e.ts › @id:companies-90-5 the URL "-norte" has an invalid format
+create-company.e2e.ts › @id:companies-90-5 the URL "ab" has an invalid format
+create-company.e2e.ts › @id:companies-90-5 the URL "mi--empresa" has an invalid format
+create-company.e2e.ts › @id:companies-90-5 the URL "norte-stg" has an invalid format
+create-company.e2e.ts › @id:companies-90-6 the form has no terms checkbox
+create-company.e2e.ts › @id:companies-90-7 the chosen default language is sent with the company
+create-company.e2e.ts › @id:companies-90-8 an account without a name gives it when creating
+create-company.e2e.ts › @id:companies-90-9 an account with a name is not asked for it
+create-company.screen.e2e.ts › @id:companies-166-1 without a company I see what a company is above the form
+create-company.screen.e2e.ts › @id:companies-166-3 a free URL shows "Disponible" in the positive colour
+create-company.screen.e2e.ts › @id:companies-166-4 while creating, the button keeps focus and says "Creando…"
+create-company.screen.e2e.ts › @id:companies-166-5 a server rejection shows in a negative banner above the form
+create-company.screen.e2e.ts › @id:companies-328-1 the URL field has no prefix in front of it
+create-company.screen.e2e.ts › @id:companies-328-2 below the field I see the full address, with the slug in bold, while I type
+create-company.screen.e2e.ts › @id:companies-328-3 the help and the positive status stay as before
+create-company.screen.e2e.ts › @id:companies-328-4 the default language is chosen with the shared segmented selector
+csp-overlays.e2e.ts › on a narrow desktop window › the account menu opens from the side menu, usable and with no CSP error
+csp-overlays.e2e.ts › on a narrow desktop window › the side menu opens with no CSP error, keeps the focus in and the page behind still
+csp-overlays.e2e.ts › on a phone › the account menu opens from the side menu, usable and with no CSP error
+csp-overlays.e2e.ts › on a phone › the side menu opens with no CSP error, keeps the focus in and the page behind still
+csp-overlays.e2e.ts › validating a form raises no CSP violation
+google-sign-in.e2e.ts › @id:access-96-6 Google confirms and I come back signed in
+google-sign-in.e2e.ts › @id:access-96-7 a state my browser did not generate creates no session
+language-security.e2e.ts › R10 after choosing Spanish and signing out, /login is in the browser language without a reload
+language-security.e2e.ts › R6 a language cookie "%3Cscript%3E" counts as absent and never reaches the account
+language-security.e2e.ts › R6 a language cookie "ES" counts as absent and never reaches the account
+language-security.e2e.ts › R6 a language cookie "fr" counts as absent and never reaches the account
+language.e2e.ts › @id:access-94-1 choosing «Español» on /login switches the page and keeps the typed email
+language.e2e.ts › @id:access-94-2 the language chosen before signing in is saved to that account only
+language.e2e.ts › @id:access-94-4 without a chosen language the company default wins over the browser
+language.e2e.ts › @id:access-94-6 the document declares lang="es" once the app is in Spanish
+language.e2e.ts › with the browser in French › @id:access-94-5 /login is in English, and the language control says so
+language.e2e.ts › with the browser in Spanish on /login › @id:access-304-1 «EN» at the right of the top bar switches /login to English without a reload and keeps the email
+language.e2e.ts › with the browser in Spanish › @id:access-94-3 «English» in the user menu switches the app and follows me to another browser
+new-version.e2e.ts › E1 R10 with a new version the next navigation reloads at its destination, once
+new-version.e2e.ts › E2 E7 every call carries my build version, the API serves the same one, and navigating stays in the page
+new-version.e2e.ts › E4 a screen whose code fails to load reloads once, then shows the 500 without a reference
+new-version.e2e.ts › E5 R10 30 minutes after a new version shows, the notice offers to reload
+new-version.e2e.ts › E6 R10 a minimum later than my build shows the blocking dialog, which reloads on its button
+new-version.e2e.ts › R9 index.html revalidates on / and a deep route, and a hashed asset is immutable
+new-version.e2e.ts › on a phone › E6 the dialog is a bottom sheet with a full-width 44 px button
+return-to.e2e.ts › @id:access-91-1 a page with its query comes back whole
+return-to.e2e.ts › @id:access-91-1 signing in with a code comes back to the page I opened
+return-to.e2e.ts › @id:access-91-1 the way back survives choosing another email on the code screen
+return-to.e2e.ts › @id:access-91-2 signing in with Google comes back to the page I opened
+return-to.e2e.ts › @id:access-91-3 a way back to another site is ignored when signing in with Google
+return-to.e2e.ts › @id:access-91-3 a way back to another site is ignored when signing in with a code
+return-to.e2e.ts › @id:access-91-3 the way back "//otro-sitio.example.com" is ignored
+return-to.e2e.ts › @id:access-91-3 the way back "/\otro-sitio.example.com" is ignored
+return-to.e2e.ts › @id:access-91-3 the way back "/login" is ignored
+return-to.e2e.ts › @id:access-91-4 signed in, /login goes on to the page asked for without signing in again
+shell-layout.e2e.ts › in dark the page and the sidebar share one background
+shell-layout.e2e.ts › in light the page and the sidebar share one background
+shell-layout.e2e.ts › on a desktop-wide touch screen › «Desplegar menú lateral» sits under the company, floats the rail and a chosen item folds it
+shell-layout.e2e.ts › on a short window the company and the user stay in view and the middle scrolls
+shell-layout.e2e.ts › the current item is marked by its tint, weight, text colour and aria-current, with no shadow
+shell-layout.e2e.ts › the viewport covers the safe areas
+shell-layout.e2e.ts › with reduced motion the rail floats with no transition
+sign-in-code.e2e.ts › @id:access-96-1 requesting a code leads to the code screen and the answer does not contain it
+sign-in-code.e2e.ts › @id:access-96-2 the right code of an email without an account creates it and signs in
+sign-in-code.e2e.ts › @id:access-96-3 a wrong or expired code does not sign in
+sign-in-screens.e2e.ts › @id:access-96-16 /login and the code screen load nothing from another origin and ask for no password
+sign-in-screens.e2e.ts › @id:access-96-17 with the browser in Spanish /login is in Spanish
+sign-in-screens.e2e.ts › @id:access-96-18 the staging smoke signs in with a code created by the WorkOS API
+system-pages.e2e.ts › SystemPage E1 a path that does not exist shows the 404 with a fixed way home
+system-pages.e2e.ts › SystemPage E2 a server failure shows the 500 with the reference, which copies
+system-pages.e2e.ts › SystemPage E2 «Reintentar» reloads the page
+system-pages.e2e.ts › X1 X2 a hostile path and query are not echoed, and home stays /
+system-pages.e2e.ts › on a phone › SystemPage E3 the page fills the screen, without the shell, with 44 px controls
+user-menu.e2e.ts › @id:companies-279-1 one click on «CA» in the user menu switches the app to Catalan, menu open
+user-menu.e2e.ts › @id:companies-279-2 a failed save of the language shows a toast outside the menu and changes nothing
+user-menu.e2e.ts › @id:companies-279-3 the chosen theme applies at once and is there from the first paint on the next visit
+user-menu.e2e.ts › @id:companies-279-4 with «Como el sistema» the app follows the system theme
+web-version.e2e.ts › @id:companies-266-1 «Sobre worKampo» shows the version of the web, not the user menu
+web-version.e2e.ts › @id:companies-266-2 the version is copied with one click
+web-version.e2e.ts › @id:companies-266-3 «Novedades» opens the public changelog in another tab
+web-version.e2e.ts › @id:companies-266-4 a failed copy leaves the version selectable in the open menu

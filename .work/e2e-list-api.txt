@@ -1,0 +1,47 @@
+companies.e2e.ts › @id:companies-161-1 opening a half-created company completes it for its creator
+companies.e2e.ts › @id:companies-90-1 a form post from another origin or without the key writes nothing
+companies.e2e.ts › @id:companies-90-1 creating a company makes me its owner and main contact
+companies.e2e.ts › @id:companies-90-10 two people sending the same slug at once create only one company
+companies.e2e.ts › @id:companies-90-11 sending the same request again completes a half-created company once
+companies.e2e.ts › @id:companies-90-11 the same key with another body is refused and changes nothing
+companies.e2e.ts › @id:companies-90-12 another company answers like one that does not exist
+companies.e2e.ts › @id:companies-90-12 creating a company and checking a slug need a session
+companies.e2e.ts › @id:companies-90-2 a free slug is available
+companies.e2e.ts › @id:companies-90-3 a slug another company has is not available and cannot be created
+companies.e2e.ts › @id:companies-90-4 a reserved slug is refused by the check and by the creation
+companies.e2e.ts › @id:companies-90-5 the slug "-norte" has an invalid format for the check and the creation
+companies.e2e.ts › @id:companies-90-5 the slug "ab" has an invalid format for the check and the creation
+companies.e2e.ts › @id:companies-90-5 the slug "mi--empresa" has an invalid format for the check and the creation
+companies.e2e.ts › @id:companies-90-5 the slug "norte-stg" has an invalid format for the check and the creation
+companies.e2e.ts › @id:companies-90-7 the chosen language is the company default
+companies.e2e.ts › @id:companies-90-8 an account without a name cannot create a company without giving one
+companies.e2e.ts › @id:companies-90-8 an account without a name keeps the one given when creating
+companies.e2e.ts › @id:companies-90-9 an account that has a name keeps it
+health.e2e.ts › GET /health answers 200 with status ok
+isolation.e2e.ts › @id:companies-90-12 GET /api/t/:slug/ answers another company, a missing one and an invalid slug with the same 404
+isolation.e2e.ts › @id:companies-90-12 GET /api/t/:slug/ answers the same 401 without a session, whatever the company
+isolation.e2e.ts › @id:companies-90-12 GET /api/t/:slug/ never takes the company from a header or the query
+isolation.e2e.ts › @id:companies-90-12 the app registers routes under /api/t/:slug
+linking.e2e.ts › @id:access-96-10 a new identity with the email of another account neither signs in nor links
+linking.e2e.ts › @id:access-96-11 a new verified email is saved in the account on sign-in
+linking.e2e.ts › @id:access-96-12 a new verified email that belongs to another account changes nothing
+linking.e2e.ts › @id:access-96-8 a linked identity signs in to the same account
+linking.e2e.ts › @id:access-96-9 an identity without a verified email does not sign in
+my-companies.e2e.ts › @id:companies-91-1 with only one company the list holds just it
+my-companies.e2e.ts › @id:companies-91-2 pages with page and pageSize; a pageSize over 100 is capped and a bad page refused
+my-companies.e2e.ts › @id:companies-91-2 the list comes from the session alone: two people, and ?userId= ignored
+my-companies.e2e.ts › @id:companies-91-2 the list has my three companies by name, each with name, slug and url only
+my-companies.e2e.ts › @id:companies-91-2 the list needs a session and is never cached
+my-companies.e2e.ts › @id:companies-91-3 without any company the list is empty
+my-companies.e2e.ts › @id:companies-91-6 a suspended membership is not listed and its company answers 404
+rate-limits.e2e.ts › @id:access-96-4 after too many attempts the code is not checked
+rate-limits.e2e.ts › @id:access-96-5 after too many requests no other code is sent
+return-to.e2e.ts › @id:access-91-2 Google comes back to the page I opened, which never goes to Google
+return-to.e2e.ts › @id:access-91-3 Google ignores the way back "//otro-sitio.example.com" and comes back to /
+return-to.e2e.ts › @id:access-91-3 Google ignores the way back "/\otro-sitio.example.com" and comes back to /
+return-to.e2e.ts › @id:access-91-3 Google ignores the way back "/api/me" and comes back to /
+return-to.e2e.ts › @id:access-91-3 Google ignores the way back "/login" and comes back to /
+return-to.e2e.ts › @id:access-91-3 Google ignores the way back "https://otro-sitio.example.com" and comes back to /
+session.e2e.ts › @id:access-96-13 the session cookie is __Host-, HttpOnly, Secure and SameSite=Lax and replaces the previous one
+session.e2e.ts › @id:access-96-14 signing out revokes the session
+session.e2e.ts › @id:access-96-15 a session older than 30 days is no longer valid
