@@ -17,6 +17,7 @@ import {
   tryRun,
   viewIssue,
 } from '../github-cli.mjs'
+import { countReviewable, reviewWarnings } from './pr-coderabbit.mjs'
 import {
   PLACEHOLDER,
   prBody,
@@ -128,6 +129,8 @@ export function pr(io, { args, config }) {
   const isEmpty = !text?.trim() || text.includes(PLACEHOLDER)
   if (!open && (isKept ? io.readFile(path).includes(PLACEHOLDER) : isEmpty))
     throw new Error('The PR summary is empty: pass --body-file <summary.md>.')
+  // Ticket 354: a PR over CodeRabbit's file limit is refused here too, before check, commit or push.
+  const reviewable = open ? null : countReviewable(io, { act, config })
   act('pnpm', ['check'], { isVisible: true })
 
   const specs = tagSpecs(io, { number, args })
@@ -146,6 +149,7 @@ export function pr(io, { args, config }) {
     // PowerShell ends a single-quoted string at any of these quotes; doubling one keeps it.
     const quoted = (text) => `'${text.replace(/['‘-‛]/g, '$&$&')}'`
     const labels = prLabels(issue).map((label) => `--label ${quoted(label)}`)
+    const warnings = reviewWarnings(io, { files: reviewable, config })
     io.log(
       [
         'Open the PR with your account (PowerShell):',
@@ -153,7 +157,12 @@ export function pr(io, { args, config }) {
         // separator, so a drive root stays the drive root and not the current folder of that drive.
         `  cd -LiteralPath ${quoted(ROOT)}`,
         `  gh pr create --repo ${repo} --base master --head ${quoted(branch)} --title ${quoted(prTitle(issue, args.title))} --body-file ${quoted(path)} ${labels.join(' ')}`,
-        'Then comment "@coderabbitai review" on it: with fewer than 10 stars the repo gets no automatic review.',
+        ...warnings,
+        ...(reviewable.length
+          ? [
+              'Then comment "@coderabbitai review" on it: with fewer than 10 stars the repo gets no automatic review.',
+            ]
+          : []),
         'Then tell the session the PR is open: the session, never you, runs pnpm work pr again (Plan and Progress comments as the App, card to Review).',
       ].join('\n'),
     )

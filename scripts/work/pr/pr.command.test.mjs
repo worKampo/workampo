@@ -2,17 +2,11 @@ import assert from 'node:assert/strict'
 import { tmpdir } from 'node:os'
 import { sep } from 'node:path'
 import { test } from 'node:test'
-import { fakeIo, IDENTITY, TOKEN, writeCalls } from '../test-support/fake-io.mjs'
-import {
-  BRANCH_15,
-  COMMENTS,
-  CONFIG,
-  commentsOf,
-  ISSUE_15,
-  PROGRESS,
-} from '../test-support/fixtures.mjs'
+import { fakeIo, TOKEN, writeCalls } from '../test-support/fake-io.mjs'
+import { BRANCH_15, COMMENTS, CONFIG, commentsOf, PROGRESS } from '../test-support/fixtures.mjs'
 import { slashes } from '../work-test-support.mjs'
 import { pr } from './pr.mjs'
+import { FETCH, prResponses } from './pr.test-support.mjs'
 import { prBody } from './pr-text.mjs'
 
 const SPEC = 'Rule: invite @wip(#15)\nRule: other @issue(#3)'
@@ -28,27 +22,7 @@ const TASKS = '# Tasks\n\n| ID | Task |\n| --- | --- |\n| T1 | Do it |\n\nWaves:
 
 function prIo(overrides = {}, options = {}) {
   return fakeIo(
-    {
-      ...IDENTITY,
-      'git branch --show-current': `${BRANCH_15}\n`,
-      'git status --porcelain': '',
-      'gh issue view 15': ISSUE_15,
-      'gh api repos/worKampo/workampo/issues/15/parent': '12\n',
-      'pnpm check': '',
-      'git cat-file -e HEAD:': '',
-      'git show HEAD:.work/PROGRESS.md': PROGRESS,
-      'git show HEAD:.work/plan.md': PLAN,
-      'git show HEAD:.work/tasks.md': TASKS,
-      'git rm': '',
-      'git add': '',
-      'git commit': '',
-      'git push': '',
-      'gh pr list': [],
-      'gh pr create': 'https://github.com/worKampo/workampo/pull/50\n',
-      'gh pr comment': '',
-      'gh project': new Error('missing project scope'),
-      ...overrides,
-    },
+    { ...prResponses({ plan: PLAN, tasks: TASKS }), ...overrides },
     {
       env: { GH_TOKEN: TOKEN },
       files: { 'modules/_core/docs/companies.md': SPEC, 'modules/_core/docs/access.md': 'Rule: x' },
@@ -76,6 +50,7 @@ test('pr: check, @issue, temporaries removed in one commit, push, the person ope
     'Rule: invite @issue(#15)\nRule: other @issue(#3)',
   )
   assert.deepEqual(writeCalls(io), [
+    FETCH,
     'git rm -r -q -- .work',
     'git add -- modules/_core/docs/companies.md',
     'git commit -m chore: remove ticket 15 temporaries before the PR\n\nRefs: #15\nPRD: #12',
