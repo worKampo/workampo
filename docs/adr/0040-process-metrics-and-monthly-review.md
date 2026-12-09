@@ -18,3 +18,7 @@ The process needs measurement without new tools, and a recurring ritual to revie
 ## Consequences
 
 See Decision.
+
+## Updates
+
+- 2026-12-09 (the person, ticket 293): the monthly review also asks, for each provider under `services` in `project.yaml`, whether a sign to reconsider it is close ([ADR-0065](0065-zero-spend-and-free-tier-limits.md), Updates).

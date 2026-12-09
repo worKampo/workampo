@@ -79,7 +79,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0037](0037-roadmap-board-and-wip-limit.md) | Roadmap, board and work-in-progress limit | accepted |
 | [ADR-0038](0038-product-analytics.md) | Product analytics | accepted |
 | [ADR-0039](0039-operations-and-incidents.md) | Operations and incidents | accepted |
-| [ADR-0040](0040-process-metrics-and-monthly-review.md) | Process metrics and monthly review | accepted |
+| [ADR-0040](0040-process-metrics-and-monthly-review.md) | Process metrics and monthly review | accepted (provider check added 2026-12-09) |
 | [ADR-0041](0041-agent-boundaries.md) | Agent boundaries | accepted |
 | [ADR-0042](0042-traceability.md) | Traceability between pieces | accepted (Branch and PR rows superseded by ADR-0067; two `check:pr` checks warn under ADR-0083 until launch) |
 | [ADR-0043](0043-public-repo.md) | Public repo | accepted |
@@ -117,7 +117,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 
 | ADR | Title | Status |
 |---|---|---|
-| [ADR-0065](0065-zero-spend-and-free-tier-limits.md) | Zero spend and free-tier limits | accepted |
+| [ADR-0065](0065-zero-spend-and-free-tier-limits.md) | Zero spend and free-tier limits | accepted (signs to reconsider a provider added 2026-12-09) |
 | [ADR-0066](0066-design-system.md) | Design system: neutral chrome, ink accent, IBM Plex Sans | accepted, partly replaced by ADR-0085 (sole ink accent, brand colour and public-page themes superseded by ADR-0070) |
 | [ADR-0067](0067-ticket-branches-not-linked.md) | Ticket branches are not linked to the issue | accepted |
 | [ADR-0068](0068-close-tickets-without-a-release.md) | Close tickets whose merge deploys no Worker | accepted, extended to every ticket by ADR-0083 until launch |
