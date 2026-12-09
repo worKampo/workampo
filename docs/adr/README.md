@@ -69,7 +69,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0027](0027-legal-and-data-protection.md) | Legal and data protection | accepted |
 | [ADR-0028](0028-images-in-documentation.md) | Images in documentation | accepted |
 | [ADR-0029](0029-testing-strategy.md) | Testing strategy | accepted (partly replaced by ADR-0076) |
-| [ADR-0030](0030-test-designer.md) | Test designer | accepted (partly replaced by ADR-0076; acceptance hook updated by ADR-0080) |
+| [ADR-0030](0030-test-designer.md) | Test designer | accepted (partly replaced by ADR-0076; acceptance hook updated by ADR-0080; scenarios in the modules 2026-12-09, ADR-0076) |
 | [ADR-0031](0031-ui-ux-designer.md) | UI/UX designer: interface, accessibility and SEO | accepted, partly replaced by ADR-0080 and ADR-0084 |
 | [ADR-0032](0032-security-reviewer.md) | Security reviewer | accepted, partly replaced by ADR-0080 |
 | [ADR-0033](0033-expand-contract-migrations.md) | Expand/contract migrations | accepted |
