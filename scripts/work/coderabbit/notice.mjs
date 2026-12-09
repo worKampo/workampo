@@ -97,16 +97,29 @@ export function latestCommentNotice(comments) {
   return null
 }
 
-// The notice a check run of CodeRabbit tells with its title (never its summary); a check concluded
-// as skipped with no title is an unknown notice with no quote.
+// The notice a check run of CodeRabbit tells with its title (never its summary), with the time the
+// run completed; a check concluded as skipped with no known cause is an unknown notice, quoting its
+// title when it has one.
 export function checkNotice(run) {
   const title = (run?.output?.title ?? '').trim()
   const lines = title ? [title] : []
-  const notice = noticeOfLines(lines)
-  if (notice) return notice
-  if (run?.conclusion === 'skipped' && !title) return { cause: 'unknown', quote: null }
+  const known = noticeOfLines(lines)
+  const notice =
+    known ??
+    (run?.conclusion === 'skipped'
+      ? { cause: 'unknown', quote: title ? quote(title) : null }
+      : null)
 
-  return null
+  return notice && { ...notice, at: run.completed_at ?? null }
+}
+
+// The notice in force between CodeRabbit's newest notice comment and the head's check run: the
+// newer of the two, the comment when the check gives no time.
+export function currentNotice(comment, check) {
+  if (!comment || !check) return comment ?? check
+  const [commentAt, checkAt] = [Date.parse(comment.at ?? ''), Date.parse(check.at ?? '')]
+
+  return checkAt > commentAt || Number.isNaN(commentAt) ? check : comment
 }
 
 // When a limit notice says CodeRabbit can be asked again, or null.

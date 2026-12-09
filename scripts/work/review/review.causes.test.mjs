@@ -54,13 +54,13 @@ const FILES_SAID = /CodeRabbit skipped this PR: too many files/
 const LIMIT_SAID = /CodeRabbit reached its free review limit/
 const UNKNOWN_SAID = `CodeRabbit did not review this PR: "${UNKNOWN_LINE}"`
 
-async function reviewWith({ comments = [], checks, labels }) {
+async function reviewWith({ comments = [], checks, labels, reviews = [] }) {
   const responses = prResponses({
     issueComments: comments,
     ...(checks && { checks }),
     ...(labels && { labels }),
   })
-  responses[`gh api ${REPO}/pulls/7/reviews`] = ''
+  responses[`gh api ${REPO}/pulls/7/reviews`] = reviews.map((r) => JSON.stringify(r)).join('\n')
   const io = fakeIo(responses)
   await review(io, { args: { numbers: [7] }, config: CONFIG })
   return io.output.join('\n')
@@ -320,4 +320,67 @@ test('review: a wait in no known form ("in a while") says CodeRabbit does not sa
   assert.match(report, LIMIT_SAID)
   assert.match(report, /CodeRabbit does not say when it can be asked again/)
   assert.doesNotMatch(report, /can be asked again after/)
+})
+
+test('review: a check run "Review rate limited ... in 6 minutes" gives the time from when it completed', async () => {
+  const check = CHECK({ title: LIMIT_REPLY }, 'neutral')
+  const report = await reviewWith({
+    checks: [{ ...check, completed_at: '2026-12-09T08:00:00Z' }],
+    labels: L,
+  })
+  assert.match(report, LIMIT_SAID)
+  assert.match(report, /CodeRabbit can be asked again after 2026-12-09 08:06 UTC/)
+})
+
+test('review: a check concluded skipped with a title of no known cause is unknown, quoting it', async () => {
+  const report = await reviewWith({
+    checks: [CHECK({ title: 'Automatic reviews are disabled', summary: INJECTION })],
+    labels: L,
+  })
+  assert.ok(report.includes('CodeRabbit did not review this PR: "Automatic reviews are disabled"'))
+  assert.match(report, SKIP_OR_WAIT)
+  assert.doesNotMatch(report, new RegExp(INJECTION))
+})
+
+const FILES_CHECK = {
+  ...CHECK({ title: 'Review skipped: 112 files exceed the limit of 100.' }),
+  completed_at: '2026-12-09T09:00:00Z',
+}
+
+for (const labels of SMALL)
+  test(`review: on ${labels[0]} the head check's too many files wins over an older limit comment`, async () => {
+    const old = comment(LIMIT, { updated_at: '2026-12-08T22:30:00Z' })
+    const report = await reviewWith({ comments: [old], checks: [FILES_CHECK], labels })
+    assert.match(report, FILES_SAID)
+    assert.match(report, SPLIT)
+    assert.doesNotMatch(report, LIMIT_SAID)
+    assert.doesNotMatch(report, NOT_NEEDED)
+  })
+
+test('review: a limit comment newer than the head check is still the notice in force', async () => {
+  const newer = comment(LIMIT, { updated_at: '2026-12-09T10:00:00Z' })
+  const report = await reviewWith({ comments: [newer], checks: [FILES_CHECK], labels: L })
+  assert.match(report, LIMIT_SAID)
+  assert.doesNotMatch(report, FILES_SAID)
+})
+
+const EARLIER_REVIEW = {
+  id: 1,
+  user: CODERABBIT,
+  body: 'first',
+  submitted_at: '2026-12-08T20:00:00Z',
+}
+
+test('review: too many files on a PR CodeRabbit reviewed before is still named, with the split stop', async () => {
+  const report = await reviewWith({ checks: [FILES_CHECK], reviews: [EARLIER_REVIEW], labels: L })
+  assert.match(report, FILES_SAID)
+  assert.match(report, SPLIT)
+  assert.match(report, NOT_CLEAN)
+})
+
+test('review: a too many files comment older than the last CodeRabbit review is no longer named', async () => {
+  const old = comment(FILES, { updated_at: '2026-12-08T19:00:00Z' })
+  const report = await reviewWith({ comments: [old], reviews: [EARLIER_REVIEW], labels: L })
+  assert.doesNotMatch(report, FILES_SAID)
+  assert.doesNotMatch(report, SPLIT)
 })
