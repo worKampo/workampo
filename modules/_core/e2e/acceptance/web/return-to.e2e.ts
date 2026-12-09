@@ -3,7 +3,7 @@ import {
   newEmail,
   signInWithCodeAt,
   signInWithGoogle,
-} from '../../../../e2e/support/acceptance-support'
+} from '../../../../../e2e/support/acceptance-support'
 
 test.use({ locale: 'es-ES' })
 

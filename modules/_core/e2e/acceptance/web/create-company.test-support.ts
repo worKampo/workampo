@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { newEmail, signInWithCode } from '../../../../e2e/support/acceptance-support'
+import { newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
 
 // Companies that tests create carry e2e- and a random part, so runs never step on each other (ADR-0029).
 export const random = () => crypto.randomUUID().slice(0, 8)
