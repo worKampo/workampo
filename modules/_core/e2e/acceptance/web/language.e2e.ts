@@ -11,7 +11,7 @@ import {
   newEmail,
   signInWithCode,
   validCode,
-} from '../../../../e2e/support/acceptance-support'
+} from '../../../../../e2e/support/acceptance-support'
 
 test.use({ locale: 'en-US' })
 

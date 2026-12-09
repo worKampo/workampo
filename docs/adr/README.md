@@ -69,7 +69,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0027](0027-legal-and-data-protection.md) | Legal and data protection | accepted |
 | [ADR-0028](0028-images-in-documentation.md) | Images in documentation | accepted |
 | [ADR-0029](0029-testing-strategy.md) | Testing strategy | accepted (partly replaced by ADR-0076) |
-| [ADR-0030](0030-test-designer.md) | Test designer | accepted (partly replaced by ADR-0076; acceptance hook updated by ADR-0080) |
+| [ADR-0030](0030-test-designer.md) | Test designer | accepted (partly replaced by ADR-0076; acceptance hook updated by ADR-0080; scenarios in the modules 2026-12-09, ADR-0076) |
 | [ADR-0031](0031-ui-ux-designer.md) | UI/UX designer: interface, accessibility and SEO | accepted, partly replaced by ADR-0080 and ADR-0084 |
 | [ADR-0032](0032-security-reviewer.md) | Security reviewer | accepted, partly replaced by ADR-0080 |
 | [ADR-0033](0033-expand-contract-migrations.md) | Expand/contract migrations | accepted |
@@ -128,7 +128,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0073](0073-frontend-stack-and-rate-limiting.md) | Frontend stack of the SPA and rate limiting on D1 | accepted |
 | [ADR-0074](0074-seeds-in-sql.md) | Seeds in SQL | accepted (replaces ADR-0044's seed format) |
 | [ADR-0075](0075-api-entry-logic-and-data.md) | API layout with entry, logic and data apart | accepted (replaces the API names of ADR-0053's Update of 2026-11-23) |
-| [ADR-0076](0076-test-placement-after-the-reorganisation.md) | Where tests live after the reorganisation | accepted (replaces test placement in ADR-0029 and pre-acceptance commits in ADR-0030) |
+| [ADR-0076](0076-test-placement-after-the-reorganisation.md) | Where tests live after the reorganisation | accepted (replaces test placement in ADR-0029 and pre-acceptance commits in ADR-0030; E2E placement partly replaced by ADR-0079, 2026-12-09) |
 | [ADR-0077](0077-database-engines-behind-the-repos.md) | Database engines behind the repos | accepted |
 | [ADR-0078](0078-api-urls-contracts-and-behaviour.md) | API URLs, contracts and behaviour | accepted |
 | [ADR-0085](0085-smaller-radii-and-softer-fields.md) | Smaller radii, soft text fields with a bottom line, blue for work in progress and the new-version notice as a toast | accepted |

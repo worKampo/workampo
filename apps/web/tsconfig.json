@@ -9,6 +9,8 @@
     "src",
     "e2e",
     "../../e2e/support",
+    "../../modules/*/e2e/acceptance/web",
+    "../../modules/*/e2e/web",
     "playwright.config.ts",
     "vite.config.ts",
     "../../modules/_core/src/i18n/i18next.d.ts",
