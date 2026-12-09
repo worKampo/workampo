@@ -271,3 +271,25 @@ test('pr with the PR already open runs none of these checks and still posts the 
   assert.equal(named(io, DIFF), -1)
   assert.doesNotMatch(io.output.join('\n'), new RegExp(WILL_NOT))
 })
+
+test('pr keeps a path git would quote: a non-ASCII worker-configuration.d.ts is still excluded', () => {
+  const io = prIo({ changed: [...sources(100), 'apps/café/worker-configuration.d.ts'] })
+  pr(io, { args: WITH, config: CONFIG })
+  assert.ok(io.calls.some((call) => call.join(' ') === DIFF))
+  assert.equal(printsCreate(io), true)
+})
+
+test('pr reads only the comments of the last day, and finds a limit notice on their second page', () => {
+  const others = Array.from({ length: 100 }, (_, i) => ({
+    id: 100 + i,
+    user: { login: `someone${i}`, type: 'User' },
+    updated_at: '2026-11-18T10:41:00Z',
+    body: 'A comment.',
+  }))
+  const io = prIo({ overrides: { [`${RECENT}1`]: others, [`${RECENT}2`]: [limitComment()] } })
+  pr(io, { args: WITH, config: CONFIG })
+  assert.ok(named(io, `${RECENT}2`) >= 0)
+  assert.equal(named(io, `${RECENT}3`), -1)
+  assert.match(afterCreate(io), /until 2026-11-18 11:11 UTC/)
+  assert.match(afterCreate(io), /PR #321/)
+})

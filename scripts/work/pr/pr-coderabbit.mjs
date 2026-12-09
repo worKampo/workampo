@@ -10,6 +10,10 @@ import { tryRun } from '../github-cli.mjs'
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 const WILL_NOT = 'CodeRabbit will not review this PR'
 const WORK_DIR = /^\.work\//
+const PER_PAGE = 100
+const MAX_PAGES = 10
+const RECENT_MS = 24 * 60 * 60_000
+const RECENT_QUERY = `sort=updated&direction=desc&per_page=${PER_PAGE}`
 
 function configText(io) {
   try {
@@ -23,8 +27,9 @@ function configText(io) {
 export function countReviewable(io, { act, config }) {
   fetchRef({ ref: 'refs/heads/master', config, io, act })
   const changed = io
-    .run('git', ['diff', '--name-only', 'origin/master...HEAD'])
-    .split(/\r?\n/)
+    // NUL-separated, so a path git would quote (non-ASCII, spaces) keeps its real name.
+    .run('git', ['diff', '--name-only', '-z', 'origin/master...HEAD'])
+    .split('\0')
     .filter((file) => file && !WORK_DIR.test(file))
   const files = reviewableFiles(changed, configText(io))
   if (files.length > MAX_FILES)
@@ -35,19 +40,37 @@ export function countReviewable(io, { act, config }) {
   return files
 }
 
+// The repo's comments updated in the last day, newest first, page by page: a review limit's wait is
+// minutes or hours, so a notice still in force is among them. Null when GitHub cannot be read.
+function recentComments(io, repository) {
+  const since = new Date(io.now().getTime() - RECENT_MS).toISOString().replace(/\.\d+Z$/, 'Z')
+  const comments = []
+  for (let page = 1; page <= MAX_PAGES; page++) {
+    const raw = tryRun(io, {
+      command: 'gh',
+      args: [
+        'api',
+        `repos/${repository}/issues/comments?${RECENT_QUERY}&since=${since}&page=${page}`,
+      ],
+    })
+    let batch
+    try {
+      batch = JSON.parse(raw ?? '')
+    } catch {
+      return null
+    }
+    if (!Array.isArray(batch)) return null
+    comments.push(...batch)
+    if (batch.length < PER_PAGE) break
+  }
+
+  return comments
+}
+
 // The newest limit notice of CodeRabbit that gives a wait and has not passed: { until, pr } or null.
 function activeLimit(io, repository) {
-  const raw = tryRun(io, {
-    command: 'gh',
-    args: ['api', `repos/${repository}/issues/comments?sort=updated&direction=desc&per_page=100`],
-  })
-  let comments
-  try {
-    comments = JSON.parse(raw ?? '[]')
-  } catch {
-    return null
-  }
-  if (!Array.isArray(comments)) return null
+  const comments = recentComments(io, repository)
+  if (!comments) return null
   const waits = comments
     .map((comment) => ({ comment, notice: latestCommentNotice([comment]) }))
     .filter(({ notice }) => notice?.cause === 'limit' && limitUntil(notice))

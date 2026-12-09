@@ -6,8 +6,9 @@ import { BRANCH_15, ISSUE_15, PROGRESS } from '../test-support/fixtures.mjs'
 export const REPO = 'repos/worKampo/workampo'
 export const FETCH =
   'git fetch https://github.com/worKampo/workampo.git refs/heads/master:refs/remotes/origin/master'
-export const DIFF = 'git diff --name-only origin/master...HEAD'
-export const RECENT = `gh api ${REPO}/issues/comments?sort=updated&direction=desc&per_page=100`
+export const DIFF = 'git diff --name-only -z origin/master...HEAD'
+// The first page and the next: a key is a prefix, so `${RECENT}` answers every page alike.
+export const RECENT = `gh api ${REPO}/issues/comments?sort=updated&direction=desc&per_page=100&since=2026-11-17T10:42:00Z&page=`
 export const YAML = `language: es-ES
 reviews:
   path_filters:
@@ -26,7 +27,7 @@ export function prResponses({ plan, tasks, changed = sources(3), recent = [] }) 
     'gh issue view 15': ISSUE_15,
     [`gh api ${REPO}/issues/15/parent`]: '12\n',
     [FETCH]: '',
-    [DIFF]: `${changed.join('\n')}\n`,
+    [DIFF]: changed.map((file) => `${file}\0`).join(''),
     [RECENT]: recent,
     'pnpm check': '',
     'git cat-file -e HEAD:': '',
