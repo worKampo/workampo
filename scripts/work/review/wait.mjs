@@ -29,9 +29,11 @@ export function ticketSize(io, { repository, number }) {
 
 // A review the person or the App asked for with "@coderabbitai review" and CodeRabbit has not
 // finished: the check of the head may have completed in an earlier round. CodeRabbit answers the
-// command with a new comment it edits when done; its reviews don't count, since a reply in a
-// thread is a review too, nor does its summary, posted before the request. A check run of the head
-// titled "rate limited" and completed after the request is its answer too, with or without a comment.
+// command by submitting a review and editing its summary, or with a new comment (the older way, or
+// a notice). Its answer is a review with a body submitted after the request: an empty one is a
+// reply in a thread, which is a review too, and its summary, posted before the request, is not an
+// answer. A check run of the head titled "rate limited" and completed after the request is its
+// answer too, with or without a comment.
 export function isReviewAsked(io, { repository, number, config, limitedAt }) {
   const trusted = [config.github.account, `${config.github.agentsApp.name}[bot]`]
   // Oldest first, by id: unlike created_at, it orders comments posted in the same second.
@@ -42,6 +44,12 @@ export function isReviewAsked(io, { repository, number, config, limitedAt }) {
   if (asked < 0) return false
   if (limitedAt && Date.parse(limitedAt) >= Date.parse(comments[asked].created_at ?? ''))
     return false
+
+  const askedAt = Date.parse(comments[asked].created_at ?? '')
+  const submitted = ghList(io, { path: `repos/${repository}/pulls/${number}/reviews` }).some(
+    (r) => isCodeRabbit(r) && (r.body ?? '').trim() && Date.parse(r.submitted_at ?? '') >= askedAt,
+  )
+  if (submitted) return false
 
   return !comments
     .slice(asked + 1)
