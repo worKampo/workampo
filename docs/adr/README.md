@@ -65,7 +65,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0083](0083-pre-launch-mode.md) | Pre-launch mode until the first real users | accepted |
 | [ADR-0084](0084-ui-design-approval-in-every-ticket.md) | Every ticket that touches the UI gets a mockup and the person's approval | accepted |
 | [ADR-0023](0023-branching-and-deployment.md) | Branching and deployment | accepted, partly replaced by ADR-0083 until launch |
-| [ADR-0024](0024-vision-domains-prds-and-tickets.md) | Vision, domains, PRDs and tickets | accepted |
+| [ADR-0024](0024-vision-domains-prds-and-tickets.md) | Vision, domains, PRDs and tickets | accepted, partly replaced by ADR-0091 (no standalone issues) |
 | [ADR-0025](0025-user-help-with-starlight.md) | User help with Starlight | accepted |
 | [ADR-0026](0026-user-changelog.md) | User changelog | accepted |
 | [ADR-0027](0027-legal-and-data-protection.md) | Legal and data protection | accepted |
@@ -75,10 +75,11 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0031](0031-ui-ux-designer.md) | UI/UX designer: interface, accessibility and SEO | accepted, partly replaced by ADR-0080 and ADR-0084 |
 | [ADR-0032](0032-security-reviewer.md) | Security reviewer | accepted, partly replaced by ADR-0080 |
 | [ADR-0033](0033-expand-contract-migrations.md) | Expand/contract migrations | accepted |
-| [ADR-0034](0034-prds-slicing-and-ticket-format.md) | PRDs, slicing and ticket format | accepted, partly replaced by ADR-0080 |
-| [ADR-0035](0035-technical-work-and-bootstrap-prd.md) | Technical work and bootstrap PRD | accepted |
+| [ADR-0034](0034-prds-slicing-and-ticket-format.md) | PRDs, slicing and ticket format | accepted, partly replaced by ADR-0080 and ADR-0091 (every issue has a parent PRD; PRD order) |
+| [ADR-0035](0035-technical-work-and-bootstrap-prd.md) | Technical work and bootstrap PRD | accepted, partly replaced by ADR-0091 (no standalone chore) |
 | [ADR-0036](0036-language-and-glossary.md) | Language and glossary | accepted |
-| [ADR-0037](0037-roadmap-board-and-wip-limit.md) | Roadmap, board and work-in-progress limit | accepted |
+| [ADR-0037](0037-roadmap-board-and-wip-limit.md) | Roadmap, board and work-in-progress limit | accepted, partly replaced by ADR-0091 (the roadmap follows the PRD chain) |
+| [ADR-0091](0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md) | Every issue has a parent PRD, and PRDs are done in order | accepted (changes ADR-0034, ADR-0035 and ADR-0037) |
 | [ADR-0038](0038-product-analytics.md) | Product analytics | accepted |
 | [ADR-0039](0039-operations-and-incidents.md) | Operations and incidents | accepted |
 | [ADR-0040](0040-process-metrics-and-monthly-review.md) | Process metrics and monthly review | accepted (provider check added 2026-12-09) |

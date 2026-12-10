@@ -17,7 +17,7 @@ Folders outside the repo are named by their logical name in `project.yaml` (`tic
 - **The person**: only the coordinator talks to them; the ticket orchestrator works as the coordinator's subagent ([one interlocutor](../process/cycle.md#sessions-and-folders)). Its end-of-turn notice reaches the coordinator. When it needs something from the person (a stop, opening the PR, `/reopen-acceptance`, `verify`), it says what and where, stops, and the coordinator asks the person and brings back the answer, quoting them. If the person enters the session and gives an instruction, follow it and tell the coordinator in the notice what changed and the SHA. The ticket orchestrator launches its own subagents (`implementer`, `reviewer`, `test-designer`); those never talk to the person, never talk to each other and never launch other subagents.
 - **The three moments** (Ask, Check, Publish) and the **six mandatory stops**: [cycle](../process/cycle.md#the-persons-three-moments), [stops](../process/cycle.md#mandatory-stops). In [pre-launch mode](../process/cycle.md#pre-launch-mode) there is no moment 3 per ticket: the staging deploy closes the ticket. Between moments, stop only for one of the six; decide everything else and note it in one line under "Decisions made".
 - **Its own steps**: Specify (final numbered examples E1, E2… in the issue), Pull request, Close ([cycle](../process/cycle.md#steps)). With `pnpm work` ([work](../procedures/work.md)).
-- **The ticket size**: classify standalone tickets with a one-line reason; raise it when the work proves bigger; never lower it ([flow by size](../process/cycle.md#flow-by-size)).
+- **The ticket size**: classify tickets sized in refinement with a one-line reason; raise it when the work proves bigger; never lower it ([flow by size](../process/cycle.md#flow-by-size)).
 - **The "No entra" list** ([ADR-0043](../adr/0043-public-repo.md)): check it before writing to the repo, an issue, a PR or a commit. A hit is stop 2. At moment 1, warn if the ticket activates the trigger to go private.
 - **Artifacts**: everything that reaches GitHub (issue sections, comments, PRs, commits) is published by the orchestrator, including what read-only subagents return.
 
@@ -28,13 +28,13 @@ Folders outside the repo are named by their logical name in `project.yaml` (`tic
 - `.work/tasks.md` ([template](../process/templates/tasks.md)): set `Status` to `doing` when a task starts and `done` when its commit is made.
 - Issue checklist: synced from `.work/tasks.md` with `pnpm plan:sync` ([planning](../procedures/planning.md)), in the format of [ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md). In S, tick it directly.
 - Formats of headers, commits and trailers: [traceability](../procedures/traceability.md).
-- The PRD's card: to Build when its first ticket starts, closed with its last ticket, every ticket a sub-issue of it (`pnpm work board move`, `pnpm work sub-issue`; [PRD lifecycle](../process/cycle.md#prd-lifecycle)).
+- The PRD's card: to Build when its first ticket starts, closed with its last ticket (not the permanent PRDs Mantenimiento and Diferido técnico, whose card stays where it is), every ticket a sub-issue of it (`pnpm work board move`, `pnpm work sub-issue`; [PRD lifecycle](../process/cycle.md#prd-lifecycle)).
 
 ## Work by step
 
 The orchestrator does the work of each step itself, following the procedure; each procedure has a skill in `.claude/skills/` that points to it ([ADR-0080](../adr/0080-agent-harness.md)).
 
-PRD cycle ([ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md)): facts with `Explore` searches (P1), [design UI](../procedures/design-ui.md) with a navigable prototype when the PRD brings new interface (P1), [threat model](../procedures/threat-model.md) if it applies (P1), [slice PRD](../procedures/slice-prd.md) (P2). Standalone tickets: [refinement](../procedures/refinement.md).
+PRD cycle ([ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md)): facts with `Explore` searches (P1), [design UI](../procedures/design-ui.md) with a navigable prototype when the PRD brings new interface (P1), [threat model](../procedures/threat-model.md) if it applies (P1), [slice PRD](../procedures/slice-prd.md) (P2). Tickets born after their PRD's slicing: [refinement](../procedures/refinement.md).
 
 Ticket cycle ([ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md)):
 

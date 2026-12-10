@@ -2,7 +2,7 @@
 
 Takes an issue, one that waits in Backlog or a firm one just created, and decides whether it moves to **Ready** or stays in **Backlog** with what it is missing. Why: [ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md) (ticket format and Definition of Ready), [ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md) (size), [ADR-0037](../adr/0037-roadmap-board-and-wip-limit.md) (board).
 
-Refinement never moves a ticket to Define: Define is the first stage of an M or L ticket once `pnpm work start` runs ([cycle](../process/cycle.md)). Tickets of a PRD are refined in its slicing (P2); this procedure is for standalone issues (chores, bugs, spikes, features without a PRD) and for PRD tickets that changed since their slicing.
+Refinement never moves a ticket to Define: Define is the first stage of an M or L ticket once `pnpm work start` runs ([cycle](../process/cycle.md)). Tickets of a PRD are refined in its slicing (P2); this procedure is for issues born after that slicing (a bug, a chore of a technical PRD, a note that became concrete) and for PRD tickets that changed since it. Every issue has a parent PRD and a position in it ([ADR-0091](../adr/0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)): there are no standalone issues.
 
 ## When
 
@@ -12,8 +12,12 @@ When a firm ticket is created, in the same step (decided by the person on 2026-1
 
 Decided by the person on 2026-11-28 (ticket 218).
 
-- **Firm ticket**: its "Done when" or its examples can already be written and no design decision is left open. It is born refined: the agent creates it with Capability, Value, Context and "Done when" or examples, and posts the "Refinement" comment (Definition of Ready and proposed size) in the same step. The person confirms the size in the same message in which the ticket is presented; with their "yes" it moves to Ready (step 7). The agent never confirms the size ([ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md)).
-- **Note**: anything else, kept for later and refined when it becomes concrete. No new label: its body opens with "Pendiente de refinar: …" and what is left to decide, and it has no `size:` label and no "Refinement" comment. On the board, notes are the cards with no size.
+- **Firm ticket**: its "Done when" or its examples can already be written and no design decision is left open. It is created as a sub-issue of its PRD, in its position ([how the position is set until ticket 392](#the-prd-of-a-new-issue)), and refined in the same step: the agent creates it with Capability, Value, Context and "Done when" or examples, and posts the "Refinement" comment (Definition of Ready and proposed size) in the same step. The person confirms the size in the same message in which the ticket is presented; with their "yes" it moves to Ready (step 7). The agent never confirms the size ([ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md)).
+- **Note**: anything else, kept for later and refined when it becomes concrete. It is also a sub-issue of a PRD: the one it would belong to, or "Diferido técnico" (PRD #390) when it is technical and not important now. No new label: its body opens with "Pendiente de refinar: …" and what is left to decide, and it has no `size:` label and no "Refinement" comment. On the board, notes are the cards with no size.
+
+## The PRD of a new issue
+
+Before creating an issue, the agent looks for its parent PRD ([slice-prd](slice-prd.md#when)): the product or technical PRD it belongs to, "Mantenimiento" (PRD #384) when it is urgent (a failure in production, a finding of a review), or "Diferido técnico" (PRD #390) when it is technical and not important now. If none fits, a PRD is missing and it is proposed to the person before the issue exists. The position in the PRD is the one of its logical order, and no ticket may depend on something that comes after it: that other thing moves up or the tickets are reordered. Until `pnpm work` places it (`issue create --parent`, `sub-issue --after`, ticket 392), the agent says the position in the comment and the coordinator places it.
 
 ## A requested change
 
@@ -53,7 +57,7 @@ One per refinement, in the issue, in Spanish:
 **Definition of Ready**
 - [x] Capacidad y valor
 - [ ] Al menos un ejemplo: propuesto abajo
-- [x] Slicing de su PRD aprobado: no aplica (sin PRD)
+- [x] Slicing de su PRD aprobado: PRD #N, posición 3 de 8 (en Mantenimiento o Diferido técnico, «sin posición: PRD #n»); ninguna dependencia hacia un ticket posterior
 - [x] Dependencias: ninguna
 - [ ] Tamaño confirmado por la persona: propuesto arriba
 - [x] Milestone MVP

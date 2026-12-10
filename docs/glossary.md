@@ -76,7 +76,7 @@ Comment added when closing a PRD that had a hypothesis, with the result and the 
 
 ### ticket
 
-One branch, one PR, one commit; its intent is the issue body and its change spec is the living-spec diff. GitHub: issue (sub-issue of the PRD, or standalone). [ADR-0024](adr/0024-vision-domains-prds-and-tickets.md).
+One branch, one PR, one commit; its intent is the issue body and its change spec is the living-spec diff. GitHub: issue (always a sub-issue of a PRD, [ADR-0091](adr/0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)). [ADR-0024](adr/0024-vision-domains-prds-and-tickets.md).
 
 ### ticket size (S/M/L)
 

@@ -47,6 +47,10 @@ docs/learnings.md            ← learnings (D52)
 - **Two kinds of spec**: **living spec** (`docs/domains/<domain>.md`, the current behavior, always up to date) and **change spec** (the diff of the living spec in the ticket's PR, with `@wip(#n)` rules: what changed; the why is in the issue; frozen from its approval, [ADR-0020](0020-ticket-lifecycle.md)).
 - **Documentation rule** (Tasks step, [ADR-0020](0020-ticket-lifecycle.md)): every ticket that changes or clarifies current behavior updates the living spec of its domains **in the same PR**. The spec reviewer checks it. It also applies in S.
 
+## Updates
+
+- 2026-12-10 (ticket 391): there is no standalone issue. A ticket is always a sub-issue of a PRD; a `chore` or `spike` comes from slicing or from a technical PRD, and a bug of a closed PRD goes to PRD Mantenimiento; "with or without a PRD" reads "always with a PRD". A PRD may also be permanent (Mantenimiento, Diferido técnico) and is then never closed. This replaces the three points of the table that allowed it ([ADR-0091](0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)).
+
 ## Consequences
 
 See Decision.

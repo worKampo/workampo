@@ -43,7 +43,7 @@ La persona interviene tres veces, igual en todos los tamaños. Entre momentos el
 
 | Moment | Cuándo | Qué hace la persona | Dónde |
 |---|---|---|---|
-| 1. Ask | PRD y slicing; en tickets sueltos, al crear el issue | Aprueba el PRD, la lista de tickets con su tamaño y los ejemplos (E1, E2…) de todos a la vez | Issue del PRD o del ticket |
+| 1. Ask | PRD y slicing; en tickets nacidos después del slicing de su PRD, al crear el issue | Aprueba el PRD, la lista de tickets con su tamaño y los ejemplos (E1, E2…) de todos a la vez | Issue del PRD o del ticket |
 | 2. Check | PR abierta, CI verde y reviews atendidas | Sigue la lista de pruebas en local (`pnpm work verify <n>`, [work](../procedures/work.md#verify)), mira el código señalado; aprueba la PR (merge) o devuelve hallazgos | PR; paquete en el comentario "Work log" del issue |
 | 3. Publish | Smoke de staging verde | Prueba en staging solo lo marcado "Only verifiable in staging" y promueve a producción | Comentario "Staging verification"; aprobación de `prod` |
 
@@ -98,8 +98,8 @@ Un PRD en el tablero (la persona, 2026-12-01). Sus pasos P1 a P3: [ADR-0034](../
 - Escribir el PRD (P1), trocearlo (P2) y crear sus tickets (P3) pasa en su issue, sin rama ni PR, mientras está en Backlog o Ready.
 - Todo ticket de un PRD es su sub-issue; no basta con «PRD #N» en el cuerpo. El tablero agrupa por padre y `pnpm work` lee el PRD del padre del ticket (`PRD #N` en la PR, trailer `PRD:`); la línea «PRD #N» del cuerpo solo es su respaldo cuando falta el padre.
 - El PRD pasa a Build cuando empieza su primer ticket y sigue en Build mientras tenga algún ticket abierto.
-- Se cierra con su último ticket y pasa a Done, con el comentario "Outcome review" si tiene hipótesis.
-- Lo hace el orchestrator en el tablero: al empezar el primer ticket, mueve el PRD a Build (`pnpm work board move <prd> Build`) y añade como sub-issue el ticket que solo lo nombra en el cuerpo (`pnpm work sub-issue <prd> <n>`); al cerrar el último, cierra el PRD y mueve su tarjeta a Done (`pnpm work board move <prd> Done`). Si el último lo cerró un workflow (el job de staging o la ventana de observación), la siguiente sesión del orchestrator que encuentre el PRD en Build sin tickets abiertos lo cierra con `gh issue close <n>` como la App y mueve su tarjeta igual.
+- Se cierra con su último ticket y pasa a Done (salvo los PRD permanentes, Mantenimiento y Diferido técnico: no se cierran ni cambian de columna al acabar sus tickets, [ADR-0091](../adr/0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)), con el comentario "Outcome review" si tiene hipótesis.
+- Lo hace el orchestrator en el tablero: al empezar el primer ticket, mueve el PRD a Build (`pnpm work board move <prd> Build`) y añade como sub-issue el ticket que solo lo nombra en el cuerpo (`pnpm work sub-issue <prd> <n>`); al cerrar el último, cierra el PRD y mueve su tarjeta a Done (`pnpm work board move <prd> Done`). Si el último lo cerró un workflow (el job de staging o la ventana de observación), la siguiente sesión del orchestrator que encuentre un PRD no permanente en Build sin tickets abiertos lo cierra con `gh issue close <n>` como la App y mueve su tarjeta igual.
 
 ## Mandatory stops
 
