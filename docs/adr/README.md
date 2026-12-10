@@ -19,7 +19,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0003](0003-documentation-in-the-repo.md) | Documentation in the repo | accepted |
 | [ADR-0079](0079-modules.md) | One product with modules | accepted (partly replaced by ADR-0089: where the schema is declared, 2026-12-10; server platform in `packages/`, ADR-0090) |
 | [ADR-0089](0089-module-seams.md) | The seams of a business module over the core | accepted |
-| [ADR-0090](0090-server-platform-package-and-shared-repos.md) | The server platform in `packages/server` and the shared repos in `_shared/_repo/` | accepted (changes ADR-0053, ADR-0075 and ADR-0079; applied by tickets 367, 393 and 368; cut of 367, 2026-12-10) |
+| [ADR-0090](0090-server-platform-package-and-shared-repos.md) | The server platform in `packages/server` and the shared repos in `_shared/_repo/` | accepted (changes ADR-0053, ADR-0075 and ADR-0079; applied by ticket 367, cut on 2026-12-10; tickets 393 and 368 pending) |
 
 ## Tenancy, routing and session
 
