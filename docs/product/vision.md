@@ -41,7 +41,7 @@ Lo imprescindible para que los primeros clientes prueben la herramienta. Vive en
 
 **Ninguna idea se queda fuera del proyecto, solo fuera del MVP.** Todo lo nuevo (una idea, una issue, un hallazgo) se captura como issue y se clasifica en uno de los dos milestones. Si solo una parte es imprescindible, se parte: esa parte va al MVP y el resto a Post-MVP, enlazadas entre sí. Una issue sin milestone está sin clasificar (salvo el Dependency Dashboard de Renovate, #2).
 
-El orden de la tabla es el de la cadena de «blocked by» entre PRD en GitHub, y dentro de cada PRD el de sus sub-issues: **GitHub manda; este documento es su espejo, no otra fuente** ([ADR-0091](../adr/0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)). Toda issue tiene un PRD padre. Va un PRD por delante: cuando la implementación entra en uno, el siguiente tiene hechos su P1 y su P2 y sus tickets en Ready.
+El orden de la tabla es el de la cadena de «blocked by» entre PRD en GitHub, y dentro de cada PRD el de sus sub-issues: **GitHub manda; este documento es su espejo, no otra fuente** ([ADR-0091](../adr/0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)). Toda issue tiene un PRD padre. Va un PRD por delante: cuando la implementación entra en uno, el siguiente tiene hechos su P1 y su P2 y sus tickets en Ready; el que va después se trocea solo entonces (de uno en uno).
 
 | # | PRD | En el MVP |
 |---|---|---|

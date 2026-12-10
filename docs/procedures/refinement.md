@@ -57,7 +57,7 @@ One per refinement, in the issue, in Spanish:
 **Definition of Ready**
 - [x] Capacidad y valor
 - [ ] Al menos un ejemplo: propuesto abajo
-- [x] Slicing de su PRD aprobado: PRD #N, posición 3 de 8 (en Mantenimiento o Diferido técnico, «sin posición»); ninguna dependencia hacia un ticket posterior
+- [x] Slicing de su PRD aprobado: PRD #N, posición 3 de 8 (en Mantenimiento o Diferido técnico, «sin posición: PRD #n»); ninguna dependencia hacia un ticket posterior
 - [x] Dependencias: ninguna
 - [ ] Tamaño confirmado por la persona: propuesto arriba
 - [x] Milestone MVP

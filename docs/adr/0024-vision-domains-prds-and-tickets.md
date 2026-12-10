@@ -49,7 +49,7 @@ docs/learnings.md            ← learnings (D52)
 
 ## Updates
 
-- 2026-12-10 (ticket 391): there is no standalone issue. A ticket is always a sub-issue of a PRD; a `chore` or `spike` comes from slicing or from a technical PRD, and a bug of a closed PRD goes to PRD Mantenimiento. This replaces the three points of the table that allowed it ([ADR-0091](0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)).
+- 2026-12-10 (ticket 391): there is no standalone issue. A ticket is always a sub-issue of a PRD; a `chore` or `spike` comes from slicing or from a technical PRD, and a bug of a closed PRD goes to PRD Mantenimiento; "with or without a PRD" reads "always with a PRD". A PRD may also be permanent (Mantenimiento, Diferido técnico) and is then never closed. This replaces the three points of the table that allowed it ([ADR-0091](0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)).
 
 ## Consequences
 
