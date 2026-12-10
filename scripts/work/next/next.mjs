@@ -5,16 +5,15 @@ import { readSubIssues } from '../order/sub-issues.mjs'
 const QUERY =
   'query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { issue(number: $number) { title projectItems(first: 20) { nodes { project { number } fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } } } } } } }'
 
-// The heads of the chain: the ordered open PRDs of MVP (else Post-MVP) with no open blocker.
-function headPrds(io, config) {
+// The ordered open PRDs of MVP (else Post-MVP), each with its open blockers, by number.
+function chainPrds(io, config) {
   const unordered = config.work.unorderedPrds
   const open = readOpenPrds(io, { config }).filter((p) => !unordered.includes(p.number))
   const of = (milestone) => open.filter((p) => p.milestone?.title === milestone)
   const pool = of('MVP').length ? of('MVP') : of('Post-MVP')
   return pool
-    .filter((p) => !readOpenBlockers(io, { config, number: p.number }).length)
-    .map((p) => p.number)
-    .sort((a, b) => a - b)
+    .map((p) => ({ prd: p.number, by: readOpenBlockers(io, { config, number: p.number }) }))
+    .sort((a, b) => a.prd - b.prd)
 }
 
 // The board column of an issue: { title, column } (column '' with no card), or throws when unreadable.
@@ -49,10 +48,21 @@ function report(io, { args, found, said }) {
 }
 
 export async function next(io, { args, config }) {
-  const heads = headPrds(io, config)
+  const chain = chainPrds(io, config)
+  const heads = chain.filter((p) => !p.by.length).map((p) => p.prd)
   if (!heads.length) {
-    report(io, { args, found: { prd: null, number: null }, said: 'No ordered PRD is open.' })
-    return
+    if (!chain.length)
+      return report(io, {
+        args,
+        found: { prd: null, number: null },
+        said: 'No ordered PRD is open.',
+      })
+    const names = chain.map((p) => `#${p.prd} by ${p.by.map((n) => `#${n}`).join(', ')}`)
+    return report(io, {
+      args,
+      found: { prd: null, number: null, blocked: chain },
+      said: `every open ordered PRD is blocked: ${names.join('; ')}`,
+    })
   }
   if (heads.length > 1)
     io.warn(

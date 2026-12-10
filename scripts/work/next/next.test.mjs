@@ -150,3 +150,23 @@ test('next with the board unreadable warns and prints the ticket with the column
   )
   assert.ok(joined(io).some((call) => call.includes('graphql')))
 })
+
+test('next says when every open ordered PRD is blocked, naming the blockers', async () => {
+  const blocked = orderResponses({
+    openPrds: [prd(10), prd(11), prd(384)],
+    blockedBy: { 10: [9], 11: [10, 8] },
+  })
+  const text = await runNext(blocked)
+  const said = text.output.join('\n')
+  assert.match(said, /every open ordered PRD is blocked: #10 by #9; #11 by #10, #8/)
+  assert.doesNotMatch(said, /No ordered PRD is open/)
+  const json = await runNext(blocked, { json: true })
+  assert.deepEqual(printed(json), {
+    prd: null,
+    number: null,
+    blocked: [
+      { prd: 10, by: [9] },
+      { prd: 11, by: [10, 8] },
+    ],
+  })
+})
