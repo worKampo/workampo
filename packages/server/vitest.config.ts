@@ -30,7 +30,5 @@ export default defineConfig({
         },
       },
     ],
-    // No integration test lives here yet: the workers project must not fail the run for that.
-    passWithNoTests: true,
   },
 })

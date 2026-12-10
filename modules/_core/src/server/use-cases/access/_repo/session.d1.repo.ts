@@ -1,6 +1,6 @@
+import { globalDb } from '@workampo/server/db/d1-global-db'
 import { and, eq, isNull } from 'drizzle-orm'
 import { sessions } from '#server/db/schema/global.d1'
-import { globalDb } from '../../_shared/db/d1-global-db'
 
 // Queries are returned unawaited where a caller may put them in one batch() with other writes.
 export function sessionRepo(env: { DB_GLOBAL: D1Database }) {

@@ -1,5 +1,5 @@
+import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import type { RequestOrigin } from '@workampo/server/http/request-origin'
-import type { GlobalDbEnv } from '../../../_shared/db/global-db-env'
 import type { IdentityProvider } from '../../../_shared/identity/identity-provider'
 import { AccessError } from '../../errors'
 import { completeSignIn } from '../complete-sign-in.logic'

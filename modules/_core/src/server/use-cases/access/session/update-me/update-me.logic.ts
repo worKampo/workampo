@@ -1,5 +1,5 @@
 import type { Language } from '@workampo/i18n'
-import type { GlobalDbEnv } from '../../../_shared/db/global-db-env'
+import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { userRepo } from '../../_repo/user.d1.repo'
 import { AccessError } from '../../errors'
 

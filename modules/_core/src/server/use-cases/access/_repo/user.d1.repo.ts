@@ -1,7 +1,7 @@
 import type { Language } from '@workampo/i18n'
+import { globalDb } from '@workampo/server/db/d1-global-db'
 import { eq } from 'drizzle-orm'
 import { users } from '#server/db/schema/global.d1'
-import { globalDb } from '../../_shared/db/d1-global-db'
 
 // Writes come back unawaited so a use case can put them in one batch() with other writes.
 export function userRepo(env: { DB_GLOBAL: D1Database }) {

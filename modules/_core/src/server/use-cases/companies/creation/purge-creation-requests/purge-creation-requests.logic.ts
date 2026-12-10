@@ -1,4 +1,4 @@
-import type { GlobalDbEnv } from '../../../_shared/db/global-db-env'
+import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { companyCreationRequestRepo } from '../../_repo/company-creation-request.d1.repo'
 import { unitRepo } from '../../_repo/unit.d1.repo'
 

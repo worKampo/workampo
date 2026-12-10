@@ -1,5 +1,5 @@
+import { globalDb } from '@workampo/server/db/d1-global-db'
 import { companyContacts } from '#server/db/schema/global.d1'
-import { globalDb } from '../../_shared/db/d1-global-db'
 
 // Writes come back unawaited so the company creation can put them in its batch().
 export function companyContactRepo(env: { DB_GLOBAL: D1Database }) {

@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers'
+import { globalDb } from '@workampo/server/db/d1-global-db'
 import { expect, it } from 'vitest'
 import { users } from '#server/db/schema/global.d1'
-import { globalDb } from './d1-global-db'
 
 it('every test starts from DB_GLOBAL with the migrations applied', async () => {
   const db = globalDb(env)
