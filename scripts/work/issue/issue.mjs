@@ -78,9 +78,9 @@ export function issueCreate(io, { args, config }) {
         `Created #${number} (${url}) but placing it under #${args.parent} failed: ${error.message}`,
       )
     }
-  else if (!isPrd(args.labels) && !args.dryRun)
+  else if (!isPrd(args.labels))
     io.warn(
-      `#${number} has no parent PRD: place it with pnpm work sub-issue <prd> ${number} --after <m> (ADR-0091)`,
+      `${number === null ? 'the new issue' : `#${number}`} has no parent PRD: place it with pnpm work sub-issue <prd> ${number ?? '<n>'} --after <m> (ADR-0091)`,
     )
   const where =
     args.parent === undefined

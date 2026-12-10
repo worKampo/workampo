@@ -123,3 +123,14 @@ test('issue create --parent --dry-run reads the siblings, prints the create and 
     new RegExp(`Would run: gh api -X PATCH repos/${R}/issues/4/sub_issues/priority .*<new>`),
   )
 })
+
+test('issue create --dry-run without --parent warns too, without a number', async () => {
+  const plain = await create({ dryRun: true })
+  assert.equal(plain.error, null)
+  assert.match(
+    plain.io.warnings.join('\n'),
+    /the new issue has no parent PRD: place it with pnpm work sub-issue <prd> <n> --after <m> \(ADR-0091\)/,
+  )
+  const prd = await create({ title: '[PRD] Team', labels: ['type:prd'], dryRun: true })
+  assert.deepEqual(prd.io.warnings, [])
+})
