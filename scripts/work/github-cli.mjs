@@ -113,16 +113,27 @@ export function viewIssue(io, { number, fields, config }) {
   ])
 }
 
-export function parentOf(io, { issue, config }) {
-  const fromApi = tryRun(io, {
-    command: 'gh',
-    args: [
-      'api',
-      `repos/${config.github.repository}/issues/${issue.number}/parent`,
-      '--jq',
-      '.number',
-    ],
-  })?.trim()
+// GitHub answers 404 when an issue has no parent: any other failure is not "no parent".
+const isNotFound = (error) => /\b404\b|Not Found/i.test(`${error.message} ${error.stderr ?? ''}`)
+
+/**
+ * The PRD of an issue: its GitHub parent, else the body's "PRD #N", else null. A read that fails
+ * stays "no parent" unless `strict`: then only a 404 means that and any other failure throws.
+ */
+export function parentOf(io, { issue, config, strict = false }) {
+  let fromApi = null
+  try {
+    fromApi = io
+      .run('gh', [
+        'api',
+        `repos/${config.github.repository}/issues/${issue.number}/parent`,
+        '--jq',
+        '.number',
+      ])
+      ?.trim()
+  } catch (error) {
+    if (strict && !isNotFound(error)) throw error
+  }
   if (fromApi) return Number(fromApi)
   const fromBody = (issue.body ?? '').match(/^PRD #(\d+)/m)
   return fromBody ? Number(fromBody[1]) : null

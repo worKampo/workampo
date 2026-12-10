@@ -60,7 +60,12 @@ export function start(io, { args, config }) {
     throw new Error(
       `#${number} has no size: label: the person confirms size:S, size:M or size:L first (ADR-0052).`,
     )
-  const parent = parentOf(io, { issue, config })
+  let parent
+  try {
+    parent = parentOf(io, { issue, config, strict: true })
+  } catch (error) {
+    throw new Error(`Refused: the order of #${number} cannot be checked: ${error.message}`)
+  }
   const existing = readBranches(io).get(number)?.branch
   const branch = existing ?? branchName(issue)
   // The main folder stays as it is: the ticket is worked in the `ticket` folder (ADR-0081).

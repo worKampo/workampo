@@ -266,3 +266,35 @@ test('start --out-of-order with nothing out of order posts no comment and says i
   )
   assert.match(said(io), /#15 is in order: --out-of-order is not needed/)
 })
+
+test('start refuses when the parent PRD cannot be read, other than with a 404', async () => {
+  for (const failure of [new Error('HTTP 502'), new Error('HTTP 401: Bad credentials')]) {
+    const { io, error } = await run({ [PARENT]: failure, ...withBody('PRD #12\n\nIntent') })
+    assert.ok(error, 'expected a refusal')
+    assert.match(error.message, /Refused: the order of #15 cannot be checked: .*(502|401)/)
+    assert.deepEqual(writeCalls(io), [])
+    assert.deepEqual(effects(io), [])
+  }
+  const notFound = Object.assign(new Error('Command failed'), {
+    stderr: 'gh: Not Found (HTTP 404)',
+  })
+  const orphan = await run({ [PARENT]: notFound, ...withBody('PRD #12\n\nIntent') })
+  assert.equal(orphan.error, null)
+  assert.ok(createsBranch(orphan.io))
+})
+
+test('start warns when the ticket is not a sub-issue of its PRD, and still checks the PRD', async () => {
+  const stray = await run(orderResponses({ subIssues: { 12: [sub(13), sub(14)] } }))
+  assert.equal(stray.error, null)
+  assert.match(
+    stray.io.warnings.join('\n'),
+    /#15 is not a sub-issue of PRD #12: its place is not checked; place it with pnpm work sub-issue 12 15 --after <m> \(ADR-0091\)/,
+  )
+  assert.ok(createsBranch(stray.io))
+  const blocked = await run(
+    orderResponses({ subIssues: { 12: [sub(13)] }, blockedBy: { 12: [7] } }),
+  )
+  assert.match(refused(blocked), /- PRD #12 is blocked by #7 \(open\)/)
+  const placed = await run(orderResponses({ subIssues: { 12: [sub(15)] } }))
+  assert.doesNotMatch(placed.io.warnings.join('\n'), /not a sub-issue/)
+})

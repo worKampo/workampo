@@ -16,6 +16,10 @@ function orderProblems(io, { number, parent, config }) {
       problems.push(`PRD #${parent} is blocked by #${m} (open)`)
     const subs = readSubIssues(io, { config, prd: parent })
     const at = subs.findIndex((s) => s.number === number)
+    if (at === -1)
+      io.warn(
+        `#${number} is not a sub-issue of PRD #${parent}: its place is not checked; place it with pnpm work sub-issue ${parent} ${number} --after <m> (ADR-0091)`,
+      )
     const earlier = subs.slice(0, Math.max(at, 0)).filter((s) => s.state === 'open')
     if (earlier.length)
       problems.push(
