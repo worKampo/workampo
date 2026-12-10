@@ -17,7 +17,8 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0001](0001-generic-saas-base.md) | Product: generic SaaS base | accepted, partly replaced by ADR-0079 |
 | [ADR-0002](0002-v1-scope-web-and-d1.md) | Scope of v1: web + D1 | accepted |
 | [ADR-0003](0003-documentation-in-the-repo.md) | Documentation in the repo | accepted |
-| [ADR-0079](0079-modules.md) | One product with modules | accepted |
+| [ADR-0079](0079-modules.md) | One product with modules | accepted (the seams of a module, ADR-0089, 2026-12-10) |
+| [ADR-0089](0089-module-seams.md) | The seams of a business module over the core | accepted |
 
 ## Tenancy, routing and session
 
@@ -124,7 +125,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0069](0069-board-app-in-ci.md) | A board-only GitHub App moves cards from CI | accepted |
 | [ADR-0070](0070-colour-commercial-emphasis-and-marketing.md) | Colour for business moments and free rein on marketing pages | accepted |
 | [ADR-0071](0071-identity-providers.md) | Identity providers as plug-ins; WorkOS for the MVP | accepted |
-| [ADR-0072](0072-organization-units-and-scoped-roles.md) | Organization units in a tree and roles scoped to a branch | accepted |
+| [ADR-0072](0072-organization-units-and-scoped-roles.md) | Organization units in a tree and roles scoped to a branch | accepted (a module's permissions declared by the module, ADR-0089, 2026-12-10) |
 | [ADR-0073](0073-frontend-stack-and-rate-limiting.md) | Frontend stack of the SPA and rate limiting on D1 | accepted |
 | [ADR-0074](0074-seeds-in-sql.md) | Seeds in SQL | accepted (replaces ADR-0044's seed format) |
 | [ADR-0075](0075-api-entry-logic-and-data.md) | API layout with entry, logic and data apart | accepted (replaces the API names of ADR-0053's Update of 2026-11-23) |
