@@ -4,5 +4,6 @@ declare namespace Cloudflare {
   interface Env {
     DB_GLOBAL: D1Database
     DB_SHARD_1: D1Database
+    LANDINGS: KVNamespace
   }
 }

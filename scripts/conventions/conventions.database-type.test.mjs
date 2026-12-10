@@ -124,3 +124,25 @@ test('_shared/db/ is no longer exempt from the database binding rule', () => {
     assert.equal(databaseBindingErrors({ path, text: 'db.batch([a])' }).length, 1, path)
   }
 })
+
+test('the database binding rule covers the other families of packages/server', () => {
+  for (const path of ['packages/server/src/http/x.ts', 'packages/server/src/crypto/db/x.ts']) {
+    assert.equal(
+      databaseBindingErrors({ path, text: 'env.DB_SHARD_1.prepare(sql)' }).length,
+      1,
+      path,
+    )
+    assert.equal(databaseBindingErrors({ path, text: 'db.batch([a])' }).length, 1, path)
+  }
+})
+
+test('the D1 clients of packages/server/src/db/, tests and paths outside src/ are not flagged', () => {
+  for (const path of [
+    `${SERVER_DB}/d1-shard-db.ts`,
+    `${SERVER_DB}/d1-global-db.ts`,
+    'packages/server/src/http/x.test.ts',
+    'packages/server/db/x.ts',
+  ]) {
+    assert.deepEqual(databaseBindingErrors({ path, text: 'env.DB_SHARD_1.batch([a])' }), [], path)
+  }
+})

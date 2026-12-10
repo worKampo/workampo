@@ -21,6 +21,8 @@ export default defineConfig({
               compatibilityDate: '2026-11-10',
               compatibilityFlags: ['nodejs_compat'],
               d1Databases: ['DB_GLOBAL', 'DB_SHARD_1'],
+              // A binding that exists and is not a database, as in apps/api/wrangler.jsonc.
+              kvNamespaces: ['LANDINGS'],
             },
           }),
         ],

@@ -235,9 +235,10 @@ module.exports = {
       comment:
         'Only repos and the D1 clients of packages/server/src/db/ touch Drizzle or the database client (ADR-0053).',
       severity: 'error',
+      // packages/server/src/ is the platform the API's logic shares; only its db/ family is the client.
       from: {
-        path: '^(apps/[^/]+/src|modules/[^/]+/src/server/use-cases)/',
-        pathNot: ['\\.repo\\.ts$'],
+        path: '^(apps/[^/]+/src|modules/[^/]+/src/server/use-cases|packages/server/src)/',
+        pathNot: ['\\.repo\\.ts$', '^packages/server/src/db/'],
       },
       // What logic may know of the database: the neutral errors repos throw (ADR-0077) and the neutral
       // type of the bindings, GlobalDbEnv.

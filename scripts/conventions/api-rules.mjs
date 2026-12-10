@@ -38,9 +38,14 @@ export function rawEnvErrors({ path, text }) {
   return read ? [`${path}: c.env.${read[1]} read outside env.ts; take it from c.var.env`] : []
 }
 
-// The database bindings and batch() only in repos.
+// The database bindings and batch() only in repos and the D1 clients of packages/server/src/db/. The
+// platform's other families (packages/server/src/) count as the API they serve.
+const DATABASE_BINDING_SCOPE = /^packages\/server\/src\//
+const DATABASE_BINDING_EXEMPT = /\.repo\.ts$|^packages\/server\/src\/db\//
+
 export function databaseBindingErrors({ path, text }) {
-  if (!API.test(path) || isTest(path) || /\.repo\.ts$/.test(path)) return []
+  const inScope = API.test(path) || DATABASE_BINDING_SCOPE.test(path)
+  if (!inScope || isTest(path) || DATABASE_BINDING_EXEMPT.test(path)) return []
   const use = text.match(/\benv\.(DB_[A-Z0-9_]+)|\.batch\(/)
 
   return use
