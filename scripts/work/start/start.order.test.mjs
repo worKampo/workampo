@@ -167,14 +167,24 @@ test('start: an unordered PRD skips only the sub-issue order (Mantenimiento star
   })
 })
 
-test('start: an unordered PRD keeps its own blockers', async () => {
+test('start: an unordered PRD ignores its own blockers and sub-issues, reading neither', async () => {
   // T1 of #392: flips in T3 (replace assert.rejects with its body)
   await assert.rejects(async () => {
     const responses = {
       ...under(384),
-      ...orderResponses({ blockedBy: { 384: [7] }, subIssues: { 384: [sub(15)] } }),
+      ...orderResponses({
+        blockedBy: { 384: [7] },
+        subIssues: { 384: [sub(200), sub(15)] },
+      }),
     }
-    assert.match(refused(await run(responses)), /- PRD #384 is blocked by #7 \(open\)/)
+    const { io, error } = await run(responses)
+    assert.equal(error, null)
+    assert.ok(createsBranch(io))
+    const reads = joined(io).filter((c) => /issues\/384\/(dependencies|sub_issues)/.test(c))
+    assert.deepEqual(reads, [])
+    // The ticket's own blockers still count.
+    const own = await run({ ...under(384), ...orderResponses({ blockedBy: { 15: [9] } }) })
+    assert.match(refused(own), /- #15 is blocked by #9 \(open\)/)
   })
 })
 

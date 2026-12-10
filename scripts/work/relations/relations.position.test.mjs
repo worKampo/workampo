@@ -184,3 +184,17 @@ test('sub-issue --after --dry-run writes nothing and prints the add and the move
     ])
   })
 })
+
+test('sub-issue --first on an empty PRD only adds the issue', async () => {
+  // T1 of #392: flips in T2 (replace assert.rejects with its body)
+  await assert.rejects(async () => {
+    const { io, error } = await place({ args: { first: true, json: true }, children: '' })
+    assert.equal(error, null)
+    assert.deepEqual(writeCalls(io), [
+      `gh api -X POST repos/${R}/issues/4/sub_issues -F sub_issue_id=115`,
+    ])
+    assert.deepEqual(io.output, [
+      JSON.stringify({ prd: 4, number: 15, added: true, moved: false, first: true }),
+    ])
+  })
+})

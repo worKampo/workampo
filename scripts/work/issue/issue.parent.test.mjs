@@ -128,3 +128,25 @@ test('issue create without --parent warns, but not for a PRD nor with a parent, 
     assert.deepEqual(parented.io.warnings, [])
   })
 })
+
+test('issue create --parent --dry-run reads the siblings, prints the create and the placing, writes nothing', async () => {
+  // T1 of #392: flips in T5 (replace assert.rejects with its body)
+  await assert.rejects(async () => {
+    const { io, error } = await create({ parent: 4, after: 7, dryRun: true })
+    assert.equal(error, null)
+    assert.deepEqual(writeCalls(io), [])
+    const calls = io.calls.map((call) => call.join(' '))
+    assert.ok(calls.some((c) => c.startsWith(`gh api --paginate repos/${R}/issues/4/sub_issues`)))
+    assert.ok(!calls.some((c) => c.includes('issues/77')), 'nothing reads the new issue')
+    const text = io.output.join('\n')
+    assert.match(text, /Would run: gh issue create/)
+    assert.match(
+      text,
+      new RegExp(`Would run: gh api -X POST repos/${R}/issues/4/sub_issues .*<new>`),
+    )
+    assert.match(
+      text,
+      new RegExp(`Would run: gh api -X PATCH repos/${R}/issues/4/sub_issues/priority .*<new>`),
+    )
+  })
+})
