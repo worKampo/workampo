@@ -81,22 +81,16 @@ const withWork = (block) => `${withoutWork.trimEnd()}\n\n${block}`
 const WORK_BLOCK = 'work:\n  unorderedPrds: [384, 390]\n'
 
 test('work: unorderedPrds with positive integers is valid', () => {
-  // T1 of #392: flips in T2 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.deepEqual(validate(withWork(WORK_BLOCK)), [])
-    assert.deepEqual(validate(withWork('work:\n  unorderedPrds: []\n')), [])
-  })
+  assert.deepEqual(validate(withWork(WORK_BLOCK)), [])
+  assert.deepEqual(validate(withWork('work:\n  unorderedPrds: []\n')), [])
 })
 
 test('work: the section is required', () => {
-  // T1 of #392: flips in T2 (replace assert.throws with its body)
-  assert.throws(() => {
-    const errors = validate(withoutWork)
-    assert.ok(
-      errors.some((e) => e.startsWith('work')),
-      errors.join('\n'),
-    )
-  })
+  const errors = validate(withoutWork)
+  assert.ok(
+    errors.some((e) => e.startsWith('work')),
+    errors.join('\n'),
+  )
 })
 
 for (const [name, block] of [
@@ -109,12 +103,9 @@ for (const [name, block] of [
   ['an unknown key', `${WORK_BLOCK}  extra: 1\n`],
 ])
   test(`work: ${name} is rejected`, () => {
-    // T1 of #392: flips in T2 (replace assert.throws with its body)
-    assert.throws(() => {
-      const errors = validate(withWork(block))
-      assert.ok(
-        errors.some((e) => e.startsWith('work')),
-        errors.join('\n'),
-      )
-    })
+    const errors = validate(withWork(block))
+    assert.ok(
+      errors.some((e) => e.startsWith('work')),
+      errors.join('\n'),
+    )
   })
