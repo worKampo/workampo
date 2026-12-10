@@ -18,7 +18,8 @@ export function reviewReport({
 }) {
   const rounds = reviews.length
   const threads = unansweredThreads(comments, { reviewers, trusted })
-  const latest = reviews.at(-1)
+  // A reply in a thread is an empty review: the findings are in the latest one with a body.
+  const latest = reviews.findLast((r) => (r.body ?? '').trim())
   const findings = latest ? bodyFindings(latest.body ?? '') : []
   // The head whose review checks finished: a push after it is not in this report.
   const lines = [

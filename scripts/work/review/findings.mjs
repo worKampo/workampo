@@ -75,11 +75,14 @@ function actionableFindings(body) {
 }
 
 function plainText(html) {
-  return html
-    .replace(/<[^>]*>/g, '')
-    .replace(/&(amp|lt|gt|quot|#39);/g, (_, name) => ENTITIES[name])
-    .replace(/\s+/g, ' ')
-    .trim()
+  return (
+    html
+      // A space, not '', so removing a tag can never join its neighbours into a new one.
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/&(amp|lt|gt|quot|#39);/g, (_, name) => ENTITIES[name])
+      .replace(/\s+/g, ' ')
+      .trim()
+  )
 }
 
 function failedChecks(body) {

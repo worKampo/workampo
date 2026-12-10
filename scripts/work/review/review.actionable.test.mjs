@@ -210,3 +210,39 @@ test('review: a review submitted after the request ends the wait only once the C
   assert.deepEqual(io.sleeps, [30_000])
   assert.match(io.output.at(-1), /CodeRabbit round 1/)
 })
+
+test('review: the findings are those of the latest review with a body, not of a later empty reply in a thread', async () => {
+  const io = scenario({
+    reviews: [
+      submitted('2026-12-09T21:03:19Z'),
+      { ...submitted('2026-12-09T21:10:00Z', ''), id: 4 },
+    ],
+  })
+
+  await review(io, { args: { numbers: [7] }, config: CONFIG })
+
+  const report = io.output.join('\n')
+  assert.match(report, /From the latest review body \(3\):/)
+  assert.match(report, /Actionable comments: docs\/adr\/0076/)
+})
+
+test('review: a later review with a body and no findings does not bring back those of an earlier round', async () => {
+  const io = scenario({
+    reviews: [
+      submitted('2026-12-09T21:03:19Z'),
+      { ...submitted('2026-12-09T21:30:00Z', 'Nothing to say.'), id: 4 },
+    ],
+  })
+
+  await review(io, { args: { numbers: [7] }, config: CONFIG })
+
+  assert.match(io.output.join('\n'), /Nothing in the latest review body\./)
+})
+
+test('findings: removing a tag never joins its neighbours', () => {
+  const item = '<li><div><strong>Fix a<i>b</i>c.</strong></div></li>'
+
+  assert.deepEqual(bodyFindings(body(group('Minor', [item]))), [
+    'Actionable comments: ? · Minor · Fix a b c.',
+  ])
+})
