@@ -1,5 +1,5 @@
 import { BOARD_API, fakeIo, IDENTITY, TOKEN } from '../test-support/fake-io.mjs'
-import { COMMENTS, commentsOf, ISSUE_15 } from '../test-support/fixtures.mjs'
+import { COMMENTS, CONFIG, commentsOf, ISSUE_15 } from '../test-support/fixtures.mjs'
 import {
   inMain,
   joined,
@@ -36,6 +36,51 @@ export const commitMessage = (io) => {
   return call?.[call.indexOf('-m') + 1]
 }
 
+// Ticket 392: the reads of the order check, served as the jq filters of the Notes would print them.
+const R = CONFIG.github.repository
+export const sub = (number, state = 'open') => ({ number, id: 1000 + number, state })
+export const prd = (number, milestone = 'MVP') => ({
+  number,
+  title: `[PRD] Number ${number}`,
+  milestone: { title: milestone },
+})
+export const ORDER_PRDS = [prd(12), prd(384), prd(390, 'Post-MVP')]
+/**
+ * blockedBy: { <issue>: [open blocker numbers] } (an Error value makes that read fail);
+ * subIssues: { <prd>: [sub(n, state), ...] } in order; openPrds: what `gh issue list --label type:prd` prints;
+ * milestones: { <prd>: title } over the ones of openPrds. By default #15 is the first sub-issue of PRD #12.
+ */
+export function orderResponses({
+  blockedBy = {},
+  subIssues = { 12: [sub(15)] },
+  openPrds = ORDER_PRDS,
+  milestones = {},
+} = {}) {
+  const titles = {
+    ...Object.fromEntries(openPrds.map((p) => [p.number, p.milestone?.title ?? ''])),
+    ...milestones,
+  }
+  const paginated = ([, , path]) => {
+    const [, number, what] =
+      path.match(/issues\/(\d+)\/(dependencies\/blocked_by|sub_issues)$/) ?? []
+    if (what === 'sub_issues')
+      return (subIssues[number] ?? []).map((s) => JSON.stringify(s)).join('\n')
+    const value = blockedBy[number] ?? []
+    if (value instanceof Error) return value
+    return value.map((n) => `${n}\n`).join('')
+  }
+  return {
+    [`gh api --paginate repos/${R}/issues/`]: paginated,
+    ...Object.fromEntries(
+      Object.entries(titles).map(([number, title]) => [
+        `gh api repos/${R}/issues/${number} --jq .milestone.title`,
+        `${title}\n`,
+      ]),
+    ),
+    [`gh issue list --repo ${R} --label type:prd`]: openPrds,
+  }
+}
+
 /**
  * ticket: the `ticket` folder, null when missing, else { branch, dirty }. mainBranch: the main folder's branch.
  */
@@ -63,6 +108,7 @@ export function startIo(overrides = {}, { ticket = null, mainBranch = 'master', 
       // A recent refinement and no later master commit, so the refinement-age check passes.
       [COMMENTS]: commentsOf([{ number: 15, comments: [RECENT_REFINEMENT] }]),
       'git log': '',
+      ...orderResponses(),
       ...overrides,
     },
     {

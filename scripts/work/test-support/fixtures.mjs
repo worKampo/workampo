@@ -17,6 +17,7 @@ export const CONFIG = {
     agentsApp: { name: 'workampo-agents' },
   },
   workspace: WORKSPACE,
+  work: { unorderedPrds: [384, 390] },
 }
 
 export const PROGRESS = `# Progress

@@ -74,3 +74,47 @@ for (const [name, block] of [
       errors.join('\n'),
     )
   })
+
+// Ticket 392: the `work` section, the PRDs whose sub-issues have no order (ADR-0091).
+const withoutWork = valid.replace(/^work:\n(?:[ \t]+.*\n?|#.*\n?|\n)*/m, '')
+const withWork = (block) => `${withoutWork.trimEnd()}\n\n${block}`
+const WORK_BLOCK = 'work:\n  unorderedPrds: [384, 390]\n'
+
+test('work: unorderedPrds with positive integers is valid', () => {
+  // T1 of #392: flips in T2 (replace assert.throws with its body)
+  assert.throws(() => {
+    assert.deepEqual(validate(withWork(WORK_BLOCK)), [])
+    assert.deepEqual(validate(withWork('work:\n  unorderedPrds: []\n')), [])
+  })
+})
+
+test('work: the section is required', () => {
+  // T1 of #392: flips in T2 (replace assert.throws with its body)
+  assert.throws(() => {
+    const errors = validate(withoutWork)
+    assert.ok(
+      errors.some((e) => e.startsWith('work')),
+      errors.join('\n'),
+    )
+  })
+})
+
+for (const [name, block] of [
+  ['a missing list', 'work:\n  other: 1\n'],
+  ['a string instead of a list', 'work:\n  unorderedPrds: "384"\n'],
+  ['a string in the list', 'work:\n  unorderedPrds: [384, "390"]\n'],
+  ['a 0 in the list', 'work:\n  unorderedPrds: [384, 0]\n'],
+  ['a negative number', 'work:\n  unorderedPrds: [-3]\n'],
+  ['a decimal', 'work:\n  unorderedPrds: [1.5]\n'],
+  ['an unknown key', `${WORK_BLOCK}  extra: 1\n`],
+])
+  test(`work: ${name} is rejected`, () => {
+    // T1 of #392: flips in T2 (replace assert.throws with its body)
+    assert.throws(() => {
+      const errors = validate(withWork(block))
+      assert.ok(
+        errors.some((e) => e.startsWith('work')),
+        errors.join('\n'),
+      )
+    })
+  })
