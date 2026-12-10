@@ -29,6 +29,10 @@ Technical work needs a defined way in, and the first PRD has to be built while t
 - **Recurring tasks**: runbook in `docs/runbooks/` + a scheduled Action that opens the issue when it is due (cron rule of [ADR-0048](0048-separate-backoffice-worker-and-account-limits.md)).
 - **Backups**: today Time Travel (7 days). The "Backups and recovery" PRD is mandatory before opening to real customers, together with the pentest ([ADR-0032](0032-security-reviewer.md)).
 
+## Updates
+
+- 2026-12-10 (ticket 391): the case "Small standalone technical item → standalone `chore`" no longer exists: that item goes into the technical PRD it belongs to, or into the PRD "Diferido técnico" ([ADR-0091](0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)). "Required by a feature" and "Platform with a measurable goal" stay as they are.
+
 ## Consequences
 
 - The bootstrap exceptions apply only to the "Working foundation" PRD.

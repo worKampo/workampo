@@ -18,6 +18,10 @@ The project needs a roadmap, a board and a limit on work in progress that suit c
 - PRDs are shown in the view grouped by parent, with the progress of their sub-issues.
 - **What is in progress** is visible on the board and in `pnpm work status` ([ADR-0052](0052-living-specs-only-and-flow-by-size.md)), never in `master`. S tickets go from Ready to Build without Define. `pnpm work` moves the cards up to Review; the deployment workflow moves them to Staging, Release and Done.
 
+## Updates
+
+- 2026-12-10 (ticket 391): the roadmap is no longer "ordered by value and risk": it follows the chain of PRDs fixed by "blocked by" in GitHub, and the board's Ready column follows that order; the vision is a mirror of it ([ADR-0091](0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)). The limit of 1 PRD in slicing fits going one PRD ahead: when the implementation enters a PRD, the next one is the one in slicing.
+
 ## Consequences
 
 See Decision.

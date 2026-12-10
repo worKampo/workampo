@@ -57,6 +57,7 @@ One concept should be both the product document and the grouper of tickets. In a
 ## Updates
 
 - 2026-12-04 (ticket 260): slicing is the orchestrator's procedure `docs/procedures/slice-prd.md`, at `max` ([ADR-0080](0080-agent-harness.md)).
+- 2026-12-10 (ticket 391): every issue has a parent PRD, so "slicing of its PRD approved (if it has a PRD)" of the Definition of Ready is always required, with the ticket's position in its PRD; PRDs are done in order and a technical PRD has a short P1 (no user examples). The rule and its why are in [ADR-0091](0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md).
 
 ## Consequences
 

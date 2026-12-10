@@ -7,7 +7,8 @@ Slice the vision into PRDs (roadmap) and an approved PRD into tickets, in a deba
 - PRD cycle, step P2 Slice, before any ticket exists.
 - Again when a ticket's test list turns out long: cut it finer.
 - Again when a ticket's PR would pass 100 reviewable files (the estimate in [Tasks](plan-tasks.md#produces), or `pnpm work pr` refusing): cut it into tickets whose PRs have at most 100 each, every one closed by its own PR and staging smoke ([rule](../process/cycle.md#flow-by-size)).
-- Not in standalone tickets: those are sized in [refinement](refinement.md).
+- Again when a new issue has no PRD it fits: look for its PRD before creating it ([ADR-0091](../adr/0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)); if none fits, slice a new one with this procedure. There are no standalone issues.
+- Not in tickets born after their PRD's slicing: those are sized in [refinement](refinement.md).
 
 ## Reads
 
@@ -24,7 +25,15 @@ A ticket map in the PRD issue. Per ticket:
 
 Once the person approves the map, create each ticket with its ["Refinement" comment](refinement.md#refinement-comment), so `pnpm work start` can check its age ([work](work.md#start)).
 
-Walking skeleton first; then slices by flow step, data variation, role or operation, ordered by value and risk.
+Walking skeleton first; then slices by flow step, data variation, role or operation, ordered by value and risk. The order of the tickets is the order of the PRD's sub-issues in GitHub, and no ticket depends on one that comes after it.
+
+## Technical PRD
+
+A PRD of `area:platform` (code structure, the harness, the launch) has a short P1: problem, scope and order, with no user examples or prototype. Its P2 is the list of its tickets in order, each a chore or a product ticket that fits it, with size and "Done when". The permanent PRDs, "Mantenimiento" and "Diferido técnico", have no P1 beyond their purpose and no order ([ADR-0091](../adr/0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)).
+
+## One PRD ahead
+
+When the implementation enters a PRD, slice the next one in the chain: its P1 and P2 done and its tickets in Ready.
 
 ## Never
 
