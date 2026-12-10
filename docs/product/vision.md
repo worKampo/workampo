@@ -73,7 +73,7 @@ Hecho: **Working foundation** (PRD #4), cerrado el 2026-11-20; **Access and firs
 | # | PRD | Problema que resuelve | Dominios |
 |---|---|---|---|
 | 1 | **Estructura del código** (PRD #379) | La plataforma del servidor está repartida; lo que se construya antes de ordenarla habrá que moverlo | `platform` (apoyo) |
-| 2 | **Harness y flujo** (PRD #380) | Fricciones del ciclo que se repiten en cada ticket; issues sueltas, sin PRD ni orden | `platform` (apoyo) |
+| 2 | **Harness y flujo** (PRD #380) | Fricciones del ciclo que se repiten en cada ticket; hasta el 2026-12-10 había issues sin PRD ni orden | `platform` (apoyo) |
 | 3 | **Patrones de la app** (PRD #381) | Las pantallas comparten piezas que, hechas en la primera feature que las usa, quedarían a su medida | `platform`, `content` (apoyo) |
 | 4 | **Organization structure and scoped roles** (PRD #71) | Una empresa es plana: no refleja su estructura interna ni da acceso solo a una parte | `companies`, `access` |
 | 5 | **Team** (PRD #11) | Una empresa tiene un solo usuario | `companies`, `access` |
