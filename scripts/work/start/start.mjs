@@ -9,6 +9,7 @@ import { readingBlock } from '../reading/reading.mjs'
 import { refHas } from '../resume/resume.mjs'
 import { putOnBranch, ticketFolderState } from '../ticket-folder/ticket-folder.mjs'
 
+import { checkOrder } from './order-check.mjs'
 import { checkRefinement, fetchMaster } from './refinement-check.mjs'
 
 const SLUG_MAX = 40
@@ -81,7 +82,9 @@ export function start(io, { args, config }) {
       act('git', ['branch', '--no-track', branch, `origin/${branch}`])
     } else {
       // Only a new branch: re-running start on a started ticket resumes it.
+      const commentOrder = checkOrder(io, { number, parent, args, config, act })
       const base = checkRefinement({ issue, args, config, io }) ?? fetchMaster({ config, io, act })
+      commentOrder()
       act('git', ['branch', '--no-track', branch, base])
     }
   }

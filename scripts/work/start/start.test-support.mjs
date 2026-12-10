@@ -96,6 +96,7 @@ export function startIo(overrides = {}, { ticket = null, mainBranch = 'master', 
       'git branch --show-current': 'master\n',
       'git status --porcelain': '',
       'gh issue develop': '',
+      'gh issue comment': '',
       'git ls-remote': '',
       'git fetch': '',
       'git rev-parse origin/master': `${MASTER_SHA}
