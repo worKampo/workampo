@@ -90,9 +90,14 @@ function linkText(item) {
     .find((inner) => !/^\s*<code>[^<]*<\/code>\s*$/.test(inner))
 }
 
-// A title with no tag around it comes before the link around the place.
+// A title with no tag around it comes before the link around the place. Split on `<` and keep
+// what follows each `>`, so a comment or tag is dropped without a regex that strips them.
 function textBeforePlace(item) {
-  return item.replace(/<!--[\s\S]*?-->/g, '').split(/\(?\s*<a\s[^>]*>\s*<code>/)[0]
+  return item
+    .split(/\(?\s*<a\s[^>]*>\s*<code>/)[0]
+    .split('<')
+    .map((part, i) => (i === 0 ? part : part.slice(part.indexOf('>') + 1)))
+    .join(' ')
 }
 
 function placeOf(item) {
