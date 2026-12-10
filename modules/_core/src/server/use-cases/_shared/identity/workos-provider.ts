@@ -1,6 +1,6 @@
+import type { RequestOrigin } from '@workampo/server/http/request-origin'
 import { z } from 'zod'
 import type { VerifiedIdentity } from '#domain/_shared/identity'
-import type { RequestOrigin } from '../http/request-origin'
 import {
   type IdentityProvider,
   InvalidCodeError,

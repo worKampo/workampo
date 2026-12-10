@@ -6,12 +6,19 @@
     "./crypto/error-reference": "./src/crypto/error-reference.ts",
     "./crypto/random-token": "./src/crypto/random-token.ts",
     "./crypto/sha256-hex": "./src/crypto/sha256-hex.ts",
-    "./crypto/uuid": "./src/crypto/uuid.ts"
+    "./crypto/uuid": "./src/crypto/uuid.ts",
+    "./http/cloudflare-request-origin": "./src/http/cloudflare-request-origin.ts",
+    "./http/page-query": "./src/http/page-query.ts",
+    "./http/request-origin": "./src/http/request-origin.ts"
   },
   "scripts": {
     "typecheck": "tsc",
     "lint": "biome check .",
     "test": "vitest run"
+  },
+  "dependencies": {
+    "hono": "4.13.18",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",
