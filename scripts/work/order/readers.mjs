@@ -23,21 +23,26 @@ export function readMilestone(io, { config, prd }) {
     .trim()
 }
 
-/** The open PRDs: [{ number, title, milestone: { title } | null }]. */
+/**
+ * The open PRDs: [{ number, title, milestone: { title } | null }]. Every page is read, so a long
+ * list is never cut silently; the issues endpoint also lists pull requests, which are dropped.
+ */
 export function readOpenPrds(io, { config }) {
   const out = io.run('gh', [
-    'issue',
-    'list',
-    '--repo',
-    repo(config),
-    '--label',
-    'type:prd',
-    '--state',
-    'open',
-    '--limit',
-    '200',
-    '--json',
-    'number,title,milestone',
+    'api',
+    '--paginate',
+    `repos/${repo(config)}/issues?labels=type:prd&state=open&per_page=100`,
+    '--jq',
+    '.[]',
   ])
-  return JSON.parse(out || '[]')
+  return out
+    .split(/\r?\n/)
+    .filter((line) => line.trim())
+    .map((line) => JSON.parse(line))
+    .filter((issue) => !issue.pull_request)
+    .map(({ number, title, milestone }) => ({
+      number,
+      title,
+      milestone: milestone ? { title: milestone.title } : null,
+    }))
 }

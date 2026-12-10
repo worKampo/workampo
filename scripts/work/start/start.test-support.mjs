@@ -47,7 +47,7 @@ export const prd = (number, milestone = 'MVP') => ({
 export const ORDER_PRDS = [prd(12), prd(384), prd(390, 'Post-MVP')]
 /**
  * blockedBy: { <issue>: [open blocker numbers] } (an Error value makes that read fail);
- * subIssues: { <prd>: [sub(n, state), ...] } in order; openPrds: what `gh issue list --label type:prd` prints;
+ * subIssues: { <prd>: [sub(n, state), ...] } in order; openPrds: the open `type:prd` issues the paginated issues read prints, one per line;
  * milestones: { <prd>: title } over the ones of openPrds. By default #15 is the first sub-issue of PRD #12.
  */
 export function orderResponses({
@@ -77,7 +77,7 @@ export function orderResponses({
         `${title}\n`,
       ]),
     ),
-    [`gh issue list --repo ${R} --label type:prd`]: openPrds,
+    [`gh api --paginate repos/${R}/issues?`]: openPrds.map((p) => JSON.stringify(p)).join('\n'),
   }
 }
 
