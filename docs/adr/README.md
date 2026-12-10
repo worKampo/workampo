@@ -65,7 +65,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0083](0083-pre-launch-mode.md) | Pre-launch mode until the first real users | accepted |
 | [ADR-0084](0084-ui-design-approval-in-every-ticket.md) | Every ticket that touches the UI gets a mockup and the person's approval | accepted |
 | [ADR-0023](0023-branching-and-deployment.md) | Branching and deployment | accepted, partly replaced by ADR-0083 until launch |
-| [ADR-0024](0024-vision-domains-prds-and-tickets.md) | Vision, domains, PRDs and tickets | accepted |
+| [ADR-0024](0024-vision-domains-prds-and-tickets.md) | Vision, domains, PRDs and tickets | accepted, partly replaced by ADR-0091 (no standalone issues) |
 | [ADR-0025](0025-user-help-with-starlight.md) | User help with Starlight | accepted |
 | [ADR-0026](0026-user-changelog.md) | User changelog | accepted |
 | [ADR-0027](0027-legal-and-data-protection.md) | Legal and data protection | accepted |

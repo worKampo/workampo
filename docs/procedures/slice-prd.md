@@ -33,7 +33,7 @@ A PRD of `area:platform` (code structure, the harness, the launch) has a short P
 
 ## One PRD ahead
 
-When the implementation enters a PRD, slice the next one in the chain: its P1 and P2 done and its tickets in Ready.
+The PRD in slicing is always the next one of the chain. Finish it before the implementation enters the PRD that precedes it: by that moment its P1 and P2 are done and its tickets are in Ready.
 
 ## Never
 

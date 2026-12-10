@@ -3,7 +3,7 @@
 Un ticket pasa de Backlog a Ready cuando cumple todo. Fuente: [ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md), [ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md).
 
 - [ ] Capability, value y al menos un ejemplo (Gherkin, E1…).
-- [ ] Slicing de su PRD aprobado, siempre: toda issue tiene un PRD padre ([ADR-0091](../adr/0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)); el comentario «Refinement» dice su posición en él («3 de 8 en PRD #381») y ningún ticket depende de otro que va después.
+- [ ] Slicing de su PRD aprobado, siempre: todo ticket tiene un PRD padre (un PRD no lo tiene; [ADR-0091](../adr/0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)); el comentario «Refinement» dice su posición en él («3 de 8 en PRD #381») y ningún ticket depende de otro que va después. En los PRD permanentes, Mantenimiento (#384) y Diferido técnico (#390), que no tienen orden, el slicing es el propio PRD y el comentario dice «sin posición: PRD #384» en vez de un número.
 - [ ] Dependencias ("blocked by" nativo de GitHub) resueltas o planificadas.
 - [ ] Tamaño confirmado por la persona (label `size:S|M|L`); sin él no pasa a Ready y `pnpm work start` no arranca ([work](../procedures/work.md)).
 - [ ] Dice si toca la UI (pantallas, componentes, textos visibles, estados): línea «Toca la UI» del comentario «Refinement». Si la toca, la sesión del ticket hace el diseño de UI con mockup y para hasta que la persona lo aprueba, en S también ([cycle](cycle.md#mandatory-stops)); si el issue ya nombra un mockup aprobado por la persona, la línea dice «mockup aprobado: <ruta en el `prototype`>» y la sesión no lo rehace ([design-ui](../procedures/design-ui.md#when)).

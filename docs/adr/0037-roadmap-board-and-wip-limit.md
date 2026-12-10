@@ -20,7 +20,7 @@ The project needs a roadmap, a board and a limit on work in progress that suit c
 
 ## Updates
 
-- 2026-12-10 (ticket 391): the roadmap is no longer "ordered by value and risk": it follows the chain of PRDs fixed by "blocked by" in GitHub, and the board's Ready column follows that order; the vision is a mirror of it ([ADR-0091](0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)). The limit of 1 PRD in slicing fits going one PRD ahead: when the implementation enters a PRD, the next one is the one in slicing.
+- 2026-12-10 (ticket 391): the roadmap is no longer "ordered by value and risk": it follows the chain of PRDs fixed by "blocked by" in GitHub, and the board's Ready column follows that order; the vision is a mirror of it ([ADR-0091](0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)). The limit of 1 PRD in slicing fits going one PRD ahead: the PRD in slicing is always the next one, and by the moment the implementation enters a PRD its slicing is done (P1, P2 and its tickets in Ready).
 
 ## Consequences
 

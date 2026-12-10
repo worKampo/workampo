@@ -28,7 +28,7 @@ Folders outside the repo are named by their logical name in `project.yaml` (`tic
 - `.work/tasks.md` ([template](../process/templates/tasks.md)): set `Status` to `doing` when a task starts and `done` when its commit is made.
 - Issue checklist: synced from `.work/tasks.md` with `pnpm plan:sync` ([planning](../procedures/planning.md)), in the format of [ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md). In S, tick it directly.
 - Formats of headers, commits and trailers: [traceability](../procedures/traceability.md).
-- The PRD's card: to Build when its first ticket starts, closed with its last ticket, every ticket a sub-issue of it (`pnpm work board move`, `pnpm work sub-issue`; [PRD lifecycle](../process/cycle.md#prd-lifecycle)).
+- The PRD's card: to Build when its first ticket starts, closed with its last ticket (not the permanent PRDs Mantenimiento and Diferido técnico), every ticket a sub-issue of it (`pnpm work board move`, `pnpm work sub-issue`; [PRD lifecycle](../process/cycle.md#prd-lifecycle)).
 
 ## Work by step
 
