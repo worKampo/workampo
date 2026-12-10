@@ -17,8 +17,9 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0001](0001-generic-saas-base.md) | Product: generic SaaS base | accepted, partly replaced by ADR-0079 |
 | [ADR-0002](0002-v1-scope-web-and-d1.md) | Scope of v1: web + D1 | accepted |
 | [ADR-0003](0003-documentation-in-the-repo.md) | Documentation in the repo | accepted |
-| [ADR-0079](0079-modules.md) | One product with modules | accepted (partly replaced by ADR-0089: where the schema is declared, 2026-12-10) |
+| [ADR-0079](0079-modules.md) | One product with modules | accepted (partly replaced by ADR-0089: where the schema is declared, 2026-12-10; server platform in `packages/`, ADR-0090) |
 | [ADR-0089](0089-module-seams.md) | The seams of a business module over the core | accepted |
+| [ADR-0090](0090-server-platform-package-and-shared-repos.md) | The server platform in `packages/server` and the shared repos in `_shared/_repo/` | accepted (changes ADR-0053, ADR-0075 and ADR-0079; applied by tickets 367 and 368) |
 
 ## Tenancy, routing and session
 
@@ -97,7 +98,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0050](0050-enter-as-staff-impersonation.md) | "Enter as" (staff impersonation) | accepted |
 | [ADR-0051](0051-stripe-checkout-and-customer-portal.md) | Billing with Stripe Checkout and Customer Portal | accepted |
 | [ADR-0052](0052-living-specs-only-and-flow-by-size.md) | Only living specs in `master`, and flow by size | accepted (`pnpm work verify` updated 2026-11-28; ticket folder 2026-12-04, ADR-0081; UI design in S partly replaced by ADR-0084) |
-| [ADR-0053](0053-code-conventions.md) | Code conventions | accepted (partly replaced by ADR-0075 and ADR-0089, role in `members` superseded by ADR-0072) |
+| [ADR-0053](0053-code-conventions.md) | Code conventions | accepted (partly replaced by ADR-0075, ADR-0089 and ADR-0090, role in `members` superseded by ADR-0072) |
 | [ADR-0054](0054-roles-and-permissions.md) | Roles and permissions | accepted (roles in code only, one role per member for the whole company and the three-role matrix superseded by ADR-0072; the Staff point partly replaced by ADR-0088) |
 | [ADR-0088](0088-backoffice-staff-joins-by-invitation-with-a-role.md) | The backoffice staff joins by invitation, with a role | accepted (replaces the Staff point of ADR-0054) |
 
@@ -128,7 +129,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0072](0072-organization-units-and-scoped-roles.md) | Organization units in a tree and roles scoped to a branch | accepted (partly replaced by ADR-0089: a module's permissions are declared by the module, 2026-12-10) |
 | [ADR-0073](0073-frontend-stack-and-rate-limiting.md) | Frontend stack of the SPA and rate limiting on D1 | accepted |
 | [ADR-0074](0074-seeds-in-sql.md) | Seeds in SQL | accepted (replaces ADR-0044's seed format) |
-| [ADR-0075](0075-api-entry-logic-and-data.md) | API layout with entry, logic and data apart | accepted (replaces the API names of ADR-0053's Update of 2026-11-23) |
+| [ADR-0075](0075-api-entry-logic-and-data.md) | API layout with entry, logic and data apart | accepted (replaces the API names of ADR-0053's Update of 2026-11-23; repos in `_shared/_repo/` too, ADR-0090) |
 | [ADR-0076](0076-test-placement-after-the-reorganisation.md) | Where tests live after the reorganisation | accepted (replaces test placement in ADR-0029 and pre-acceptance commits in ADR-0030; E2E placement partly replaced by ADR-0079, 2026-12-09) |
 | [ADR-0077](0077-database-engines-behind-the-repos.md) | Database engines behind the repos | accepted |
 | [ADR-0078](0078-api-urls-contracts-and-behaviour.md) | API URLs, contracts and behaviour | accepted |

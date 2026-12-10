@@ -1,0 +1,73 @@
+---
+status: accepted
+date: 2026-12-10
+related: [53, 71, 73, 75, 77, 79, 89]
+---
+
+# ADR-0090: The server platform in `packages/server` and the shared repos in `_shared/_repo/`
+
+## Context
+
+The core's `modules/_core/src/server/use-cases/_shared/` holds code of very different nature: the HTTP plumbing (`http/`, `env.ts`, `client-version/`), the providers (`error-tracking/`, `identity/`), utilities (`crypto/`, `ids/`, `pagination/`), the D1 clients (`db/`), test helpers (`testing/`) and two capabilities with their own repo (`tenancy/`, `rate-limit/`). Most of it is technical and has nothing to do with the core's business, yet a second module ([ADR-0079](0079-modules.md)) could only reach it by depending on the core. And [ADR-0053](0053-code-conventions.md)'s Updates of 2026-11-23 and 2026-11-25 left an exception to the rule that a repo lives in its domain's `_repo/`: the technical capabilities keep their repo beside them (`rate-limit.d1.repo.ts`, `shard.d1.repo.ts`).
+
+The person reviewed it on 2026-12-09 (ticket 364). They began by moving the schema and every repo together into `server/db/`, and changed it: «lo relativo a _repo se queda como esta ahora dentro de cada domain / y cuando haga falta hacemos a nivel de module un _repo con queries compartidas». They also said not to apply it yet: «no digo hacerlo ahora», «despues volvemos a pulir y en otra vuelta lo aplicamos». This ADR writes the decision down; the code moves in two later tickets (point 7).
+
+## Decision
+
+Decided by the person (2026-12-09, ticket 364).
+
+### 1. The technical platform goes to `packages/server`
+
+1. **A new package, `packages/server`** (`@workampo/server`), holds what is technical in the whole project and runs in the Worker: `http/` (including `problem-json` and `create-app`), `env.ts`, `client-version/`, `error-tracking/` (Sentry), `crypto/`, `ids/`, `pagination/`, the D1 clients (`d1-global-db`, `d1-shard-db`, `unique-violation-error`, `global-db-env`) and `testing/`.
+2. **The name says where the code runs**, as `src/server/` of each module does ([ADR-0079](0079-modules.md)). Discarded: `api-kit`, `platform` (it clashes with the label `area:platform`), `worker` and `runtime`.
+3. **The D1 clients live here**, because it is where they run; `packages/db` keeps migrations, seeds and backfills, and each module's `src/server/db/` keeps only its schema ([ADR-0077](0077-database-engines-behind-the-repos.md)).
+4. **It imports no module**: a module takes the platform from `packages/`, never from the core, for anything technical. dependency-cruiser fails when `packages/server` imports `modules/`.
+5. **A module's `_shared/` is then only its own logic and data**: `tenancy/` and `rate-limit/` (logic only, point 3), `_repo/` (point 3) and what a module needs that no domain owns. The folders listed in point 1 leave it.
+6. The rule of [code conventions](../process/code-conventions.md) «no technical-layer folders» (`controllers/`, `services/`) stays for modules, apps and `packages/ui`. It does not apply to `packages/server`, whose folders are technical capabilities by nature.
+
+### 2. `identity/` goes to the `access` domain
+
+The contract of the login provider, WorkOS, the fake provider of the local bundle and the choice between them ([ADR-0071](0071-identity-providers.md)) move from `_shared/identity/` to `use-cases/access/identity/`. It is part of how a person gets in, not platform, and only `access/sign-in` uses it. It sits at the domain level, not inside `sign-in/`, because the provider will also touch sessions and accounts (ticket 69). The tests of `apps/api` import it from the new path.
+
+### 3. Every repo lives in a `_repo/`
+
+1. **A `.repo.ts` exists only in `<domain>/_repo/` or in `use-cases/_shared/_repo/`, with no exception.** The exception for technical capabilities (`_shared/rate-limit/`, `_shared/tenancy/`) is removed; the repos of each domain stay in `<domain>/_repo/` as they are ([ADR-0053](0053-code-conventions.md), Updates of 2026-11-25; [ADR-0075](0075-api-entry-logic-and-data.md)).
+2. **`_shared/_repo/` is the module's `_repo/`**: inside `use-cases/` there are only `_shared/` and one folder per domain, and `_shared/` has its `_repo/` like any domain. It has two uses:
+   - **Tables that no domain owns** (`core_shards`, the counters of the rate limit): it reads and writes them. `_shared/tenancy/shard.d1.repo.ts` becomes `_shared/_repo/shard.d1.repo.ts`, and `_shared/rate-limit/rate-limit.d1.repo.ts` becomes `_shared/_repo/rate-limit-counter.d1.repo.ts`: one repo per table, named for the table.
+   - **Queries that cross domains** (reports): read only, and inside one database; between `DB_GLOBAL` and a shard there is no JOIN, so that is composed in the logic. They enter when two domains or a report need them, never ahead of time. Writing a domain's tables stays that domain's.
+3. **`tenancy/` and `rate-limit/` keep their logic in `_shared/`** and call their repos in `_shared/_repo/`.
+4. **dependency-cruiser:** a domain imports only its own `_repo/` and `_shared/_repo/`. The conventions check ([`scripts/conventions/`](../../scripts/conventions/)) loses the exception for `_shared/`.
+
+### 4. What does not change
+
+- The repos of `access/` and `companies/` stay where they are, and the critical-zone file `companies/_repo/member.d1.repo.ts` does not move.
+- Where the schema is declared ([ADR-0089](0089-module-seams.md)) and each database's migrations stay as decided.
+- The names of files and folders (`<table>.d1.repo.ts`, `<use-case>/`) follow [ADR-0075](0075-api-entry-logic-and-data.md).
+
+### 5. Changes to earlier decisions
+
+Each one carries a dated Update that points here:
+
+- **[ADR-0053](0053-code-conventions.md):** `_shared/` no longer holds the technical capabilities or their repos.
+- **[ADR-0075](0075-api-entry-logic-and-data.md):** repos are in `<domain>/_repo/` or `_shared/_repo/`; only repos and the D1 clients of `@workampo/server` touch Drizzle.
+- **[ADR-0079](0079-modules.md):** `packages/` also keeps the server platform (point 2.5), so what is platform and what is core changes.
+
+### 6. Critical paths
+
+The moves touch critical zones (`_shared/identity/**`, `_shared/rate-limit/**`, `_shared/tenancy/**`, `_shared/http/create-app.ts`, `_shared/db/d1-shard-db.ts`), so the two tickets that move them are `size:L` and `docs/procedures/critical-paths.md` and `scripts/build/no-fake-provider.mjs` point to the new paths in the same ticket as the move.
+
+### 7. When it is applied
+
+Not in the ticket of this ADR: it moves no code. [Code conventions](../process/code-conventions.md) (Layout and Data access) states the new rule marked as pending until both tickets land, in this order:
+
+1. Ticket 367: `packages/server` with the platform of point 1 and its dependency-cruiser rule.
+2. Ticket 368: `identity/` to `access/identity/`, the shared repos to `_shared/_repo/`, and the removal of the exception in `scripts/conventions/` and in code conventions.
+
+Ticket 364 follows both and closes when they are done.
+
+## Consequences
+
+- A module takes the server platform from `packages/` and its business from the core, and `use-cases/_shared/` stops mixing HTTP, providers, utilities, D1 clients and tests.
+- The rule for repos is the same at every level: a `.repo.ts` is in `<something>/_repo/`, never beside its capability.
+- The moves mean many changed imports (about 54 files of `_shared/` with their tests and about 94 that import them), split in two tickets to stay under 100 reviewable files per PR ([cycle](../process/cycle.md#flow-by-size)).
+- Until both tickets land, the repo has two states: the decision is written and the code is the old one. The marks in code conventions say which is which, and the Updates name the points that change.
