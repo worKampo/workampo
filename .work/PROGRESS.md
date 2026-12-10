@@ -1,10 +1,10 @@
 # Progress
 
 PRD #380 · Ticket #391 adr-toda-issue-con-prd-padre-prd · Branch: feature/391-adr-toda-issue-con-prd-padre-prd
-Step: Build › Implement
-Done in this step: —
+Step: Verify › PR prepared
+Done in this step: ADR-0091, Updates in ADR-0034/0035/0037, vision, AGENTS, DoR, refinement, slice-prd; pnpm check green; work log posted
 In progress: —
-Next: if the Refinement says it touches the UI, design UI and wait for the person's approval (stop 6), then implement the issue's checklist (docs/process/cycle.md)
+Next: pnpm work pr --body-file the summary; stop for the coordinator review before the PR is opened
 Waiting for human: —
 Open questions: —
 Updated: 2026-12-10 14:30
