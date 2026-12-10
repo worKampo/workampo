@@ -206,6 +206,20 @@ test('start on an existing branch never checks the order, while a new one with t
     )
 })
 
+test('start on an existing branch resumes even when the parent PRD cannot be read', async () => {
+  const io = startIo({
+    [PARENT]: new Error('HTTP 502'),
+    ...withBody('PRD #12\n\nIntent'),
+    ...BLOCKED,
+    'git for-each-ref': `${BRANCH_15}\n`,
+    [`git show ${BRANCH_15}:.work/PROGRESS.md`]: PROGRESS,
+    [`git cat-file -e ${BRANCH_15}:.work/PROGRESS.md`]: '',
+  })
+  start(io, { args: { numbers: [15] }, config: CONFIG })
+  assert.ok(!joined(io).some((c) => c.includes('/dependencies/blocked_by')))
+  assert.deepEqual(comments(io), [])
+})
+
 test('start refuses when the order cannot be read', async () => {
   const broken = orderResponses({ blockedBy: { 15: new Error('HTTP 502') } })
   const { io, error } = await run(broken)
