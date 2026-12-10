@@ -10,7 +10,7 @@ related: [53, 71, 73, 75, 77, 79, 89]
 
 The core's `modules/_core/src/server/use-cases/_shared/` holds code of very different nature: the HTTP plumbing (`http/`, `env.ts`, `client-version/`), the providers (`error-tracking/`, `identity/`), utilities (`crypto/`, `ids/`, `pagination/`), the D1 clients (`db/`), test helpers (`testing/`) and two capabilities with their own repo (`tenancy/`, `rate-limit/`). Most of it is technical and has nothing to do with the core's business, yet a second module ([ADR-0079](0079-modules.md)) could only reach it by depending on the core. And [ADR-0053](0053-code-conventions.md)'s Updates of 2026-11-23 and 2026-11-25 left an exception to the rule that a repo lives in its domain's `_repo/`: the technical capabilities keep their repo beside them (`rate-limit.d1.repo.ts`, `shard.d1.repo.ts`).
 
-The person reviewed it on 2026-12-09 (ticket 364). They began by moving the schema and every repo together into `server/db/`, and changed it: «lo relativo a _repo se queda como esta ahora dentro de cada domain / y cuando haga falta hacemos a nivel de module un _repo con queries compartidas». They also said not to apply it yet: «no digo hacerlo ahora», «despues volvemos a pulir y en otra vuelta lo aplicamos». This ADR writes the decision down; the code moves in two later tickets (point 7).
+The person reviewed it on 2026-12-09 (ticket 364). They began by moving the schema and every repo together into `server/db/`, and changed it: what concerns `_repo` stays as it is now, inside each domain, and when needed a `_repo` with shared queries is made at module level. They also said not to apply it yet: not now, polish first and apply it in another round (quotes of ticket 364, translated from Spanish). This ADR writes the decision down; the code moves in two later tickets (point 7).
 
 ## Decision
 
@@ -54,7 +54,7 @@ Each one carries a dated Update that points here:
 
 ### 6. Critical paths
 
-The moves touch critical zones (`_shared/identity/**`, `_shared/rate-limit/**`, `_shared/tenancy/**`, `_shared/http/create-app.ts`, `_shared/db/d1-shard-db.ts`), so the two tickets that move them are `size:L` and `docs/procedures/critical-paths.md` and `scripts/build/no-fake-provider.mjs` point to the new paths in the same ticket as the move.
+The moves touch critical zones (`_shared/identity/**`, `_shared/rate-limit/**`, `_shared/tenancy/**`, `_shared/http/create-app.ts`, `_shared/db/d1-shard-db.ts`), so the two tickets that move them are `size:L` and `docs/procedures/critical-paths.md` and `scripts/build/no-fake-provider.mjs` point to the new paths in the same ticket as the move, and so does every dependency-cruiser rule that names a moved path (`identity-provider-seam` names `_shared/identity/`, so ticket 368 points it to `access/identity/` and keeps the limit: only that folder picks a provider).
 
 ### 7. When it is applied
 
