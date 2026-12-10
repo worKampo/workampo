@@ -1,6 +1,6 @@
 import { env, exports } from 'cloudflare:workers'
+import { sha256Hex } from '@workampo/server/crypto/sha256-hex'
 import { expect, it } from 'vitest'
-import { sha256Hex } from '../../_shared/crypto/sha256-hex'
 import { me, newEmail, sessionToken, signIn } from '../../_shared/testing/api-requests'
 
 const DAY_MS = 24 * 60 * 60 * 1000

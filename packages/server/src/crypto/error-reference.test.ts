@@ -1,6 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { ERROR_REFERENCE } from '#domain/_shared/api-errors'
 import { newErrorReference } from './error-reference'
+
+// Crockford base32 has no I, L, O or U.
+const ERROR_REFERENCE = /^[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/
 
 afterEach(() => {
   vi.restoreAllMocks()
