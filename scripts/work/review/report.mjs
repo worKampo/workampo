@@ -18,7 +18,8 @@ export function reviewReport({
 }) {
   const rounds = reviews.length
   const threads = unansweredThreads(comments, { reviewers, trusted })
-  const latest = reviews.at(-1)
+  // A reply in a thread is an empty review: the findings are in the latest one with a body.
+  const latest = reviews.findLast((r) => (r.body ?? '').trim())
   const findings = latest ? bodyFindings(latest.body ?? '') : []
   // The head whose review checks finished: a push after it is not in this report.
   const lines = [
@@ -43,6 +44,11 @@ export function reviewReport({
       : 'Nothing in the latest review body.',
   )
   for (const f of findings) lines.push(`  ${f}`)
+  if (findings.length)
+    lines.push(
+      '  These have no thread id for --reply: answer each with a pushed commit cited in the "Progress" comment,',
+      '  or with why it does not apply (docs/procedures/work.md#review).',
+    )
   lines.push('')
   if (typeof alerts === 'string') lines.push(alerts)
   else {
