@@ -67,7 +67,7 @@ The order of PRDs and tickets is GitHub's ([ADR-0091](../adr/0091-every-issue-ha
 - an earlier sub-issue of its PRD is still open;
 - its PRD is `Post-MVP` while a PRD of the `MVP` milestone is open.
 
-The PRDs without order, Mantenimiento and Diferido técnico, are listed in `work.unorderedPrds` of `project.yaml`: their own blockers and the order of their sub-issues are not read, and they never count as open MVP PRDs. A ticket of Mantenimiento starts at any time; one of Diferido técnico still needs the MVP closed. A ticket with no PRD is started with a warning and only its own blockers count. Re-running `start` on a started ticket never checks the order, and a read that fails refuses.
+The PRDs without order, Mantenimiento and Diferido técnico, are listed in `work.unorderedPrds` of `project.yaml`: their own blockers and the order of their sub-issues are not read, and they never count as open MVP PRDs. The milestone rule still counts for them: a ticket of Mantenimiento (milestone `MVP`) starts at any time; one of Diferido técnico (`Post-MVP`) still needs the MVP closed. A ticket with no PRD is started with a warning and only its own blockers count. Re-running `start` on a started ticket never checks the order, and a read that fails refuses.
 
 To start it on purpose, `pnpm work start <n> --out-of-order "<reason>"` goes on and the App comments the reason and the skipped problems on the issue ("Out of order"); the reason passes the write rules ([GitHub writes](#github-writes)). With nothing out of order, `--out-of-order` writes nothing and says it is not needed.
 
