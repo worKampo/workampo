@@ -18,7 +18,7 @@ The project needs a fixed vocabulary for its product documents and work items, a
 | **Vision** | Living | — | `docs/product/vision.md`: vision, language, global non-functional requirements, roadmap |
 | **Domain** | Permanent | Label `area:<domain>` | `docs/domains/<domain>.md`: **living spec** |
 | **PRD** | Temporary (weeks); closed when its outcome is met | Parent issue, `type:prd`: the PRD is its body | — |
-| **Ticket** | One branch, one PR, one commit | Sub-issue of a PRD; intent in its body | No folder: its **change spec** is the diff of the living spec in the PR |
+| **Ticket** | One branch, one PR, one commit | Sub-issue (or standalone); intent in its body | No folder: its **change spec** is the diff of the living spec in the PR |
 | **Task** | Hours | Checkbox in the ticket's issue | Row of `tasks.md` (temporary on the branch) |
 
 - "PRD" and "ticket" are our own vocabulary over issues and sub-issues; GitHub does not define them.
@@ -28,8 +28,8 @@ The project needs a fixed vocabulary for its product documents and work items, a
 | Type | Where it comes from | Parent PRD? |
 |---|---|---|
 | `feature` | Slicing | Always |
-| `chore`, `spike` | Slicing, or a technical PRD | Only if it comes from slicing |
-| `bug` | Tests, staging, production or users | If its PRD is still open; otherwise in PRD Mantenimiento |
+| `chore`, `spike` | Slicing or standalone | Only if it comes from slicing |
+| `bug` | Tests, staging, production or users | If its PRD is still open; otherwise a standalone issue |
 
 - **The `area:` label is mandatory on every ticket**, with or without a PRD: a domain says which living spec to update; a support label only filters the board.
 ```
