@@ -1,6 +1,6 @@
 import type { Language } from '@workampo/i18n'
+import type { RequestOrigin } from '@workampo/server/http/request-origin'
 import type { VerifiedIdentity } from '#domain/_shared/identity'
-import type { RequestOrigin } from '../http/request-origin'
 
 // Our own seam over the identity provider (ADR-0071): it verifies who the person is, nothing more.
 export type IdentityProvider = {

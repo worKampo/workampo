@@ -1,4 +1,4 @@
-import { sha256Hex } from '../crypto/sha256-hex'
+import { sha256Hex } from '@workampo/server/crypto/sha256-hex'
 import { rateLimitRepo } from './rate-limit.d1.repo'
 import {
   isOverLimit,

@@ -143,7 +143,7 @@ test('the API and view rules reach the layers of a module', () => {
   assert.equal(pageClassErrors({ path: page, text: '<form className="flex">' }).length, 1)
 })
 
-test('database bindings and batch() only in repos and _shared/db/', () => {
+test('database bindings and batch() only in repos', () => {
   const logic = 'apps/api/src/access/sign-in/complete-sign-in.logic.ts'
 
   assert.equal(databaseBindingErrors({ path: logic, text: 'env.DB_GLOBAL.prepare(sql)' }).length, 1)

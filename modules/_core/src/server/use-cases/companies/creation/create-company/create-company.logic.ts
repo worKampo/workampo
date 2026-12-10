@@ -1,7 +1,7 @@
-import { sha256Hex } from '../../../_shared/crypto/sha256-hex'
-import type { GlobalDbEnv } from '../../../_shared/db/global-db-env'
-import { UniqueViolationError } from '../../../_shared/db/unique-violation-error'
-import { newId } from '../../../_shared/ids/uuid'
+import { sha256Hex } from '@workampo/server/crypto/sha256-hex'
+import { newId } from '@workampo/server/crypto/uuid'
+import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import { UniqueViolationError } from '@workampo/server/db/unique-violation-error'
 import { hitRateLimit } from '../../../_shared/rate-limit/rate-limit'
 import { NEW_COMPANY_SHARD_ID } from '../../../_shared/tenancy/placement'
 import {

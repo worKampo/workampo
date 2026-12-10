@@ -1,7 +1,7 @@
+import { globalDb } from '@workampo/server/db/d1-global-db'
 import { and, eq } from 'drizzle-orm'
 import type { VerifiedIdentity } from '#domain/_shared/identity'
 import { identities, users } from '#server/db/schema/global.d1'
-import { globalDb } from '../../_shared/db/d1-global-db'
 
 export function identityRepo(env: { DB_GLOBAL: D1Database }) {
   const db = globalDb(env)

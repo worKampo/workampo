@@ -224,7 +224,7 @@ module.exports = {
       // D1 is SQLite: its schema, its Drizzle dialect and its client (ADR-0077).
       to: {
         path: [
-          '^(apps/[^/]+/src|modules/[^/]+/src/server/use-cases)/_shared/db/d1-',
+          '^packages/server/src/db/d1-',
           '(^|node_modules/)drizzle-orm/(d1|sqlite-core)(/|$)',
           '^modules/[^/]+/src/server/db/schema/[^/]+\\.d1\\.ts$',
         ],
@@ -232,25 +232,21 @@ module.exports = {
     },
     {
       name: 'database-seam',
-      comment: 'Only repos and _shared/db/ touch Drizzle or the database client (ADR-0053).',
+      comment:
+        'Only repos and the D1 clients of packages/server/src/db/ touch Drizzle or the database client (ADR-0053).',
       severity: 'error',
+      // packages/server/src/ is the platform the API's logic shares; only its db/ family is the client.
       from: {
-        path: '^(apps/[^/]+/src|modules/[^/]+/src/server/use-cases)/',
-        pathNot: [
-          '\\.repo\\.ts$',
-          '^(apps/[^/]+/src|modules/[^/]+/src/server/use-cases)/_shared/db/',
-        ],
+        path: '^(apps/[^/]+/src|modules/[^/]+/src/server/use-cases|packages/server/src)/',
+        pathNot: ['\\.repo\\.ts$', '^packages/server/src/db/'],
       },
       // What logic may know of the database: the neutral errors repos throw (ADR-0077) and the neutral
       // type of the bindings, GlobalDbEnv.
       to: {
-        path: [
-          '(^|node_modules/)drizzle-orm(/|$)',
-          '^(apps/[^/]+/src|modules/[^/]+/src/server/use-cases)/_shared/db/',
-        ],
+        path: ['(^|node_modules/)drizzle-orm(/|$)', '^packages/server/src/db/'],
         pathNot: [
-          '^(apps/[^/]+/src|modules/[^/]+/src/server/use-cases)/_shared/db/[^/]+-error\\.ts$',
-          '^(apps/[^/]+/src|modules/[^/]+/src/server/use-cases)/_shared/db/global-db-env\\.ts$',
+          '^packages/server/src/db/[^/]+-error\\.ts$',
+          '^packages/server/src/db/global-db-env\\.ts$',
         ],
       },
     },

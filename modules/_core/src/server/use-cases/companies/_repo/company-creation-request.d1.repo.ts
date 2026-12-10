@@ -1,6 +1,6 @@
+import { globalDb } from '@workampo/server/db/d1-global-db'
 import { and, asc, eq, gt, inArray, lt } from 'drizzle-orm'
 import { companies, companyCreationRequests, members } from '#server/db/schema/global.d1'
-import { globalDb } from '../../_shared/db/d1-global-db'
 
 export function companyCreationRequestRepo(env: { DB_GLOBAL: D1Database }) {
   const db = globalDb(env)

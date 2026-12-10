@@ -1,7 +1,7 @@
+import { newErrorReference } from '@workampo/server/crypto/error-reference'
 import type { Context, MiddlewareHandler } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { HTTPException } from 'hono/http-exception'
-import { newErrorReference } from '../crypto/error-reference'
 import { tagErrorReference } from '../error-tracking/sentry-error-tracking'
 import { windowEnd, windowStart } from '../rate-limit/window'
 import type { AppEnv } from './app-env'

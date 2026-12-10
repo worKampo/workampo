@@ -1,6 +1,6 @@
 import type { Language } from '@workampo/i18n'
-import type { GlobalDbEnv } from '../../../_shared/db/global-db-env'
-import type { RequestOrigin } from '../../../_shared/http/request-origin'
+import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import type { RequestOrigin } from '@workampo/server/http/request-origin'
 import type { IdentityProvider } from '../../../_shared/identity/identity-provider'
 import { hitRateLimit } from '../../../_shared/rate-limit/rate-limit'
 import { AccessError } from '../../errors'

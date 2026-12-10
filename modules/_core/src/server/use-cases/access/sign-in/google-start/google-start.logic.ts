@@ -1,5 +1,5 @@
+import { randomToken } from '@workampo/server/crypto/random-token'
 import { safeReturnTo } from '#domain/access/sign-in/return-to'
-import { randomToken } from '../../../_shared/crypto/random-token'
 import type { IdentityProvider } from '../../../_shared/identity/identity-provider'
 
 const GOOGLE_CALLBACK_PATH = '/api/sessions/google/callback'

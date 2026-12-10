@@ -1,5 +1,5 @@
-import type { GlobalDbEnv } from '../../../_shared/db/global-db-env'
-import type { PageQuery } from '../../../_shared/pagination/page-query'
+import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import type { PageQuery } from '@workampo/server/http/page-query'
 import { memberRepo } from '../../_repo/member.d1.repo'
 
 export async function listMyCompanies(

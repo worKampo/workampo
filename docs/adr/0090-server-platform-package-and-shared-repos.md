@@ -71,3 +71,7 @@ Ticket 364 follows both and closes when they are done.
 - The rule for repos is the same at every level: a `.repo.ts` is in `<something>/_repo/`, never beside its capability.
 - The moves mean many changed imports (about 54 files of `_shared/` with their tests and about 94 that import them), split in two tickets to stay under 100 reviewable files per PR ([cycle](../process/cycle.md#flow-by-size)).
 - Until both tickets land, the repo has two states: the decision is written and the code is the old one. The marks in code conventions say which is which, and the Updates name the points that change.
+
+## Updates
+
+- 2026-12-10 (the person, ticket 367): point 7 is applied in three tickets, not two. Moving all of point 1 at once passed 100 reviewable files ([cycle](../process/cycle.md#flow-by-size)), and `create-app`, `api-behaviour`, `problem-json`, `env.ts`, `client-version/` and `testing/` import the core, which point 1.4 forbids without seams this ADR did not decide. Ticket 367 creates `packages/server` and moves only what imports no module: `crypto/` (with `ids/uuid`), `http/page-query` (was `pagination/`), `http/request-origin`, `http/cloudflare-request-origin` and the D1 clients in `db/`; the tests that check the platform against the core (`d1-global-db.int.test`, `core-prefix.int.test`) move to the core's `server/db/`. Ticket 393 moves the rest of point 1 after its own Update of this ADR, approved by the person, with those seams. Ticket 368 is unchanged.

@@ -8,8 +8,8 @@ declare global {
   }
 }
 
-// server/use-cases/ runs inside the Worker of apps/api, with its bindings and both databases migrated;
-// the other layers run in jsdom. Paths are relative to this file: knip loads it from the repo root.
+// server/use-cases/ and the integration tests of server/db/ run inside the Worker of apps/api, with its
+// bindings and both databases migrated; the other layers run in jsdom. Paths are relative to this file: knip loads it from the repo root.
 const api = `${import.meta.dirname}/../../apps/api`
 const migrationsDir = `${import.meta.dirname}/../../packages/db/migrations`
 
@@ -21,7 +21,7 @@ export default defineConfig({
           name: 'core',
           environment: 'jsdom',
           include: ['src/{domain,i18n,server/db,app}/**/*.test.{ts,tsx}'],
-          exclude: [...configDefaults.exclude],
+          exclude: [...configDefaults.exclude, 'src/server/db/**/*.int.test.ts'],
           // A test's own finds wait up to 5 s (asyncUtilTimeout); the test needs room above that.
           testTimeout: 15_000,
         },
@@ -42,7 +42,7 @@ export default defineConfig({
         ],
         test: {
           name: 'core-api',
-          include: ['src/server/use-cases/**/*.test.ts'],
+          include: ['src/server/use-cases/**/*.test.ts', 'src/server/db/**/*.int.test.ts'],
           setupFiles: [`${api}/test/setup.ts`],
         },
       },

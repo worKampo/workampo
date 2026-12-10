@@ -1,4 +1,4 @@
-import type { GlobalDbEnv } from '../../../_shared/db/global-db-env'
+import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { sessionRepo } from '../../_repo/session.d1.repo'
 import { hashSessionToken } from '../session-token.logic'
 

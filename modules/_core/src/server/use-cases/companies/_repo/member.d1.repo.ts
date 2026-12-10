@@ -1,6 +1,6 @@
+import { globalDb } from '@workampo/server/db/d1-global-db'
 import { and, count, eq, inArray } from 'drizzle-orm'
 import { companies, members } from '#server/db/schema/global.d1'
-import { globalDb } from '../../_shared/db/d1-global-db'
 
 // The one rule of access, shared by requireMember and the list so they cannot drift: an inactive
 // company and a suspended or leaving member find no row.

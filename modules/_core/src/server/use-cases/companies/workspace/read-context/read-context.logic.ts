@@ -1,6 +1,6 @@
 import { resolveLanguage } from '@workampo/i18n/resolve-language'
-import type { GlobalDbEnv } from '../../../_shared/db/global-db-env'
-import { newId } from '../../../_shared/ids/uuid'
+import { newId } from '@workampo/server/crypto/uuid'
+import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { assignmentRepo } from '../../_repo/assignment.d1.repo'
 import { commitShardCreation } from '../../_repo/company-creation.d1.repo'
 import { companyCreationRequestRepo } from '../../_repo/company-creation-request.d1.repo'

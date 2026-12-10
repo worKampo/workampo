@@ -38,9 +38,14 @@ export function rawEnvErrors({ path, text }) {
   return read ? [`${path}: c.env.${read[1]} read outside env.ts; take it from c.var.env`] : []
 }
 
-// The database bindings and batch() only in repos and _shared/db/.
+// The database bindings and batch() only in repos and the D1 clients of packages/server/src/db/. The
+// platform's other families (packages/server/src/) count as the API they serve.
+const DATABASE_BINDING_SCOPE = /^packages\/server\/src\//
+const DATABASE_BINDING_EXEMPT = /\.repo\.ts$|^packages\/server\/src\/db\//
+
 export function databaseBindingErrors({ path, text }) {
-  if (!API.test(path) || isTest(path) || /\.repo\.ts$|\/_shared\/db\//.test(path)) return []
+  const inScope = API.test(path) || DATABASE_BINDING_SCOPE.test(path)
+  if (!inScope || isTest(path) || DATABASE_BINDING_EXEMPT.test(path)) return []
   const use = text.match(/\benv\.(DB_[A-Z0-9_]+)|\.batch\(/)
 
   return use
@@ -50,19 +55,23 @@ export function databaseBindingErrors({ path, text }) {
     : []
 }
 
-// The D1Database type only in repos and _shared/db/, in any code file of apps, modules and packages;
-// logic names GlobalDbEnv. _shared/rate-limit/ stays out on purpose: it is a critical path whose limit
-// is built on D1 (ADR-0073), and a change of database redoes it with its repo. The _shared/ folders
-// count only at the root of an app's src/ or a module's use-cases/; the generated Worker types too.
+// The D1Database type only in repos and the D1 clients of packages/server/src/db/, in any code file of
+// apps, modules and packages; logic names GlobalDbEnv. _shared/rate-limit/ stays out on purpose: it is a
+// critical path whose limit is built on D1 (ADR-0073), and a change of database redoes it with its repo.
+// It counts only at the root of an app's src/ or a module's use-cases/. The generated Worker types and
+// the bindings of packages/server's tests are declarations, so they are out too. A module's db
+// integration tests inspect its own database beside the schema, as _shared/db/ allowed before.
 const DATABASE_TYPE_SCOPE = /^(apps|modules|packages)\/.*\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/
 const DATABASE_TYPE_EXEMPT =
-  /\.repo\.ts$|^(apps\/[^/]+\/src|modules\/[^/]+\/src\/server\/use-cases)\/_shared\/(db|rate-limit)\/|^apps\/api\/worker-configuration\.d\.ts$/
+  /\.repo\.ts$|^packages\/server\/src\/db\/|^(apps\/[^/]+\/src|modules\/[^/]+\/src\/server\/use-cases)\/_shared\/rate-limit\/|^(apps\/api\/worker-configuration|packages\/server\/test\/env)\.d\.ts$|^modules\/[^/]+\/src\/server\/db\/[^/]+\.int\.test\.ts$/
 
 export function databaseTypeErrors({ path, text }) {
   if (!DATABASE_TYPE_SCOPE.test(path) || DATABASE_TYPE_EXEMPT.test(path)) return []
 
   return /\bD1Database\b/.test(text)
-    ? [`${path}: D1Database outside a repo; take GlobalDbEnv from _shared/db/global-db-env`]
+    ? [
+        `${path}: D1Database outside a repo; take GlobalDbEnv from @workampo/server/db/global-db-env`,
+      ]
     : []
 }
 

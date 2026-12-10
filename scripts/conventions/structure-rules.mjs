@@ -4,8 +4,9 @@ import { posix } from 'node:path'
 const MAX_CODE_FILES = 8
 // Files at the root of src/ that gather every domain, since _shared/ may not import domains.
 const GATHERERS = ['route-tree.ts', 'menu.tsx', 'index.ts', 'contract.ts', 'errors.ts', 'main.tsx']
-// Packages whose src/ has its own written exception: families plus styles/, and a one-purpose package.
-const OWN_LAYOUT = ['packages/ui', 'packages/i18n']
+// Packages whose src/ has its own written exception: families plus styles/, a one-purpose package, and
+// the server platform, whose folders are technical capabilities (ADR-0090 point 1).
+const OWN_LAYOUT = ['packages/ui', 'packages/i18n', 'packages/server']
 
 export const isCode = (path) =>
   /\.(ts|tsx|mjs)$/.test(path) &&
