@@ -48,6 +48,7 @@ This supersedes:
 ## Updates
 
 - 2026-12-01 (the person, ticket 224): permission keys carry their module (`core.members.invite`, [ADR-0079](0079-modules.md)). The prefix lands before any key is stored in a table (ticket 227), so "a key is immutable" holds. Roles mix actions of any module; those of a module that is off do not count.
+- 2026-12-10 (the person, ticket 330): the permissions of a module are declared by the module in its `module.ts` and applied by the core, which merges them into the system roles it keeps in memory; a module writes no row of the core, so `role_permissions` holds only `core.*` actions and point 4's migrations grant only the core's ([ADR-0089](0089-module-seams.md), point 9).
 
 ## Consequences
 
