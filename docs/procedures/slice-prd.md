@@ -23,7 +23,7 @@ A ticket map in the PRD issue. Per ticket:
 - Size S/M/L with a one-line reason ([classification](../process/cycle.md#flow-by-size)).
 - Intent and final numbered Gherkin examples (E1, E2…).
 
-Once the person approves the map, create each ticket with its ["Refinement" comment](refinement.md#refinement-comment), so `pnpm work start` can check its age ([work](work.md#start)).
+Once the person approves the map, create each ticket in the map's order with `pnpm work issue create --parent <prd> --after <m>` (`--first` for the first), `m` being the ticket before it, and with its ["Refinement" comment](refinement.md#refinement-comment), so `pnpm work start` can check its age and its order ([work](work.md#start)).
 
 Walking skeleton first; then slices by flow step, data variation, role or operation, ordered by value and risk. The order of the tickets is the order of the PRD's sub-issues in GitHub, and no ticket depends on one that comes after it.
 
