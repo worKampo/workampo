@@ -24,6 +24,7 @@ const block = (args, blockedBy = '12\n') =>
       [BLOCKED_BY]: blockedBy,
       [`${API}/issues/9 --jq .id`]: '555\n',
       'gh api -X POST': '{}',
+      'gh api -X DELETE': '',
     },
   })
 
@@ -108,4 +109,33 @@ test('sub-issue: --dry-run writes nothing', async () => {
   const { io, error } = await sub({ dryRun: true })
   assert.equal(error, null)
   assert.deepEqual(writeCalls(io), [])
+})
+
+// block --remove
+const DELETE = `gh api -X DELETE repos/${R}/issues/15/dependencies/blocked_by/555`
+
+test('block --remove: resolves the id of m and deletes the dependency', async () => {
+  const { io, error } = await block({ remove: true, json: true }, '12\n9\n')
+  assert.equal(error, null)
+  assert.deepEqual(gh(io), [`${BLOCKED_BY} --jq .[].number`, `${API}/issues/9 --jq .id`, DELETE])
+  assert.deepEqual(io.output, [JSON.stringify({ number: 15, blockedBy: 9, removed: true })])
+  const line = await block({ remove: true }, '9\n')
+  assert.deepEqual(line.io.output, ['#15 is no longer blocked by #9'])
+})
+
+test('block --remove: not blocked by m writes nothing', async () => {
+  const { io, error } = await block({ remove: true, json: true }, '12\n')
+  assert.equal(error, null)
+  assert.deepEqual(gh(io), [`${BLOCKED_BY} --jq .[].number`])
+  assert.deepEqual(writeCalls(io), [])
+  assert.deepEqual(io.output, [JSON.stringify({ number: 15, blockedBy: 9, removed: false })])
+  const line = await block({ remove: true }, '12\n')
+  assert.deepEqual(line.io.output, ['#15 was not blocked by #9'])
+})
+
+test('block --remove --dry-run writes nothing and prints the delete', async () => {
+  const { io, error } = await block({ remove: true, dryRun: true }, '9\n')
+  assert.equal(error, null)
+  assert.deepEqual(writeCalls(io), [])
+  assert.match(io.output.join('\n'), new RegExp(`Would run: ${DELETE}`))
 })

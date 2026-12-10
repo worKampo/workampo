@@ -1,35 +1,13 @@
 import { actor, readComments } from '../github-cli.mjs'
-import { writeProblems } from './write-rules.mjs'
-
-const MILESTONES = ['MVP', 'Post-MVP']
-const sizeOf = (labels) => labels.filter((label) => label.startsWith('size:'))
-
-// Notes and PRDs have no size label (refinement: firm ticket or note).
-const needsSize = ({ title, body }) =>
-  !title.startsWith('[PRD]') && !body.startsWith('Pendiente de refinar')
-
-function milestoneProblems(milestone) {
-  if (!milestone) return [`milestone is required: ${MILESTONES.join(' or ')}`]
-  return MILESTONES.includes(milestone)
-    ? []
-    : [`milestone "${milestone}" is not ${MILESTONES.join(' or ')}`]
-}
-
-// pending: a firm ticket whose proposed size waits for the person's confirmation (refinement),
-// so it may have no size: yet, never two.
-function sizeProblems({ title, body, labels, pending = false }) {
-  const sizes = sizeOf(labels)
-  if (sizes.length > 1) return [`exactly one size: label is needed, found ${sizes.length}`]
-  return needsSize({ title, body }) && !sizes.length && !pending
-    ? ['exactly one size: label is needed, found 0']
-    : []
-}
-
-const textProblems = (where, text) => writeProblems(text).map((p) => `${where}: ${p}`)
-
-function refuse(problems) {
-  if (problems.length) throw new Error(`Refused:\n- ${problems.join('\n- ')}`)
-}
+import {
+  isPrd,
+  milestoneProblems,
+  refuse,
+  sizeOf,
+  sizeProblems,
+  textProblems,
+} from './issue-checks.mjs'
+import { placementProblems, placeNew } from './issue-place.mjs'
 
 // --dry-run prints its "Would run" lines, or with --json the object it would return.
 function report(io, { args, data, line }) {
@@ -44,7 +22,9 @@ export function issueCreate(io, { args, config }) {
   const repo = config.github.repository
   const body = io.readFile(args.bodyFile)
   const refinement = args.refinementFile && io.readFile(args.refinementFile)
+  const placing = placementProblems(io, { args, config })
   refuse([
+    ...placing.problems,
     ...milestoneProblems(args.milestone),
     ...sizeProblems({
       title: args.title,
@@ -90,7 +70,27 @@ export function issueCreate(io, { args, config }) {
         `Created #${number} (${url}) but its refinement comment failed: ${error.message}`,
       )
     }
-  report(io, { args, data: { number, url }, line: `Created #${number}: ${url}` })
+  if (args.parent !== undefined)
+    try {
+      placeNew(io, { args, config, number, children: placing.children })
+    } catch (error) {
+      throw new Error(
+        `Created #${number} (${url}) but placing it under #${args.parent} failed: ${error.message}`,
+      )
+    }
+  else if (!isPrd(args.labels))
+    io.warn(
+      `${number === null ? 'the new issue' : `#${number}`} has no parent PRD: place it with pnpm work sub-issue <prd> ${number ?? '<n>'} --after <m> (ADR-0091)`,
+    )
+  const where =
+    args.parent === undefined
+      ? {}
+      : {
+          parent: args.parent,
+          ...(args.first ? { first: true } : {}),
+          ...(args.after === undefined ? {} : { after: args.after }),
+        }
+  report(io, { args, data: { number, url, ...where }, line: `Created #${number}: ${url}` })
 }
 
 export function issueComment(io, { args, config }) {

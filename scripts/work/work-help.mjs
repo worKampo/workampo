@@ -1,0 +1,35 @@
+import { REVIEW_HELP } from './review/review.mjs'
+import { RUN_HELP, VERIFY_HELP } from './verify/verify.mjs'
+
+export const HELP = `Usage: pnpm work <command> [args]
+
+  status [n…] [--json]    What is in progress; with numbers, the detail of those tickets
+  inbox [--json]          Only what waits for the person, with links
+  resume [n] [--dry-run]  Switch to the ticket's branch and print where to continue
+  start <n> [--refined-ok] [--out-of-order "<reason>"] [--dry-run]
+                          Check the refinement's age, create the ticket's branch and .work/PROGRESS.md, move the card
+  pr [--title "<title>"] [--body-file <summary.md>] [--dry-run]
+                          On a ticket branch: pnpm check, @wip to @issue, remove .work/, push, open the PR;
+                          with the agents' token, print the person's command to open it, then run pr again
+  close <n> [--learning "<text>"] [--dry-run]
+                          Close the issue as completed, move the card to Done, then sync
+  sync [--dry-run]        Fast-forward the main folder's master to origin/master, only when it is
+                          clean and on master; otherwise change nothing and say why
+${VERIFY_HELP}
+${RUN_HELP}
+${REVIEW_HELP}
+  issue create --title "<t>" --body-file <f> --milestone <MVP|Post-MVP> --label <l>… [--refinement-file <f>] [--parent <prd>] [--after <m> | --first] [--json] [--dry-run]
+                          Open an issue as the agents' App, checking the write rules
+  issue comment <n> --body-file <f> [--replace] [--json] [--dry-run]
+                          Comment on an issue; --replace edits the App's newest comment with the same first line
+  issue edit <n> [--title "<t>"] [--body-file <f>] [--milestone <m>] [--label <l>…] [--remove-label <l>…] [--json] [--dry-run]
+                          Edit an issue; a new size: label replaces the old ones
+  board move <n> <column> [--json] [--dry-run]
+                          Move the issue's card to a column of the board's Status field
+  block <n> --by <m> [--remove] [--json] [--dry-run]
+                          Mark #n as blocked by #m (nothing is written when it already is); --remove lifts it
+  sub-issue <prd> <n> [--after <m> | --first] [--json] [--dry-run]
+                          Make #n a sub-issue of the PRD, at a position with --after or --first (refused when it has another parent)
+  next [--json]           The next ticket in the agreed order of PRDs and tickets
+
+Issue numbers are written 15 or #15.`

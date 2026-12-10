@@ -9,6 +9,7 @@ import { readingBlock } from '../reading/reading.mjs'
 import { refHas } from '../resume/resume.mjs'
 import { putOnBranch, ticketFolderState } from '../ticket-folder/ticket-folder.mjs'
 
+import { checkOrder } from './order-check.mjs'
 import { checkRefinement, fetchMaster } from './refinement-check.mjs'
 
 const SLUG_MAX = 40
@@ -59,7 +60,7 @@ export function start(io, { args, config }) {
     throw new Error(
       `#${number} has no size: label: the person confirms size:S, size:M or size:L first (ADR-0052).`,
     )
-  const parent = parentOf(io, { issue, config })
+  let parent
   const existing = readBranches(io).get(number)?.branch
   const branch = existing ?? branchName(issue)
   // The main folder stays as it is: the ticket is worked in the `ticket` folder (ADR-0081).
@@ -69,6 +70,7 @@ export function start(io, { args, config }) {
   // creates the branch without checking it out here.
   // --no-track: the ticket branch must never pull from master; the person's push sets its upstream.
   if (existing) {
+    parent = parentOf(io, { issue, config })
     if (!hasLocalBranch(io, branch)) {
       // The last fetched origin/<branch> may be old: the folder starts on the pushed code.
       fetchRef({ ref: `refs/heads/${branch}`, config, io, act })
@@ -77,11 +79,20 @@ export function start(io, { args, config }) {
   } else {
     const ref = `refs/heads/${branch}`
     if (io.run('git', ['ls-remote', remoteOf(config), ref]).trim()) {
+      parent = parentOf(io, { issue, config })
       fetchRef({ ref, config, io, act })
       act('git', ['branch', '--no-track', branch, `origin/${branch}`])
     } else {
-      // Only a new branch: re-running start on a started ticket resumes it.
+      // Only a new branch: re-running start on a started ticket resumes it, so only here a failed
+      // parent read refuses.
+      try {
+        parent = parentOf(io, { issue, config, strict: true })
+      } catch (error) {
+        throw new Error(`Refused: the order of #${number} cannot be checked: ${error.message}`)
+      }
+      const commentOrder = checkOrder(io, { number, parent, args, config, act })
       const base = checkRefinement({ issue, args, config, io }) ?? fetchMaster({ config, io, act })
+      commentOrder()
       act('git', ['branch', '--no-track', branch, base])
     }
   }

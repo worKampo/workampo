@@ -28,6 +28,10 @@ workspace:
   prototype: ../prototype
   reference: ../reference
 
+# PRDs whose sub-issues have no order: Mantenimiento and Diferido técnico (ADR-0091).
+work:
+  unorderedPrds: [384, 390]
+
 cloudflare:
   accountId: d162a227436461d3e6f71c30b0e0f290
   subdomain: workampo.workers.dev
