@@ -70,6 +70,6 @@ One per refinement, in the issue, in Spanish:
 **Para la persona:** <only the decisions that are theirs>
 ```
 
-The line "Revisión antes de la PR" says who reviews the diff before the PR ([cycle](../process/cycle.md#sessions-and-folders)): the product session when the ticket touches process, ADRs, `AGENTS.md` or `docs/` and comes out of one of its debates (the refinement is written by that session, so it knows), the delivery session when it touches them and does not, and "no aplica" when it touches none of them. The coder session copies it in its stop, so it does not have to guess who reviews.
+The line "Revisión antes de la PR" says who reviews the diff before the PR ([cycle](../process/cycle.md#sessions-and-folders)): the product session when the ticket touches process, ADRs, `AGENTS.md` or `docs/` and comes out of one of its debates (the refinement is written by that session, so it knows), the delivery session when it touches them and does not, and "no aplica" when it touches none of them. The coder session copies it in its stop, so it does not have to guess who reviews. The line is the starting point and the final diff rules: if the diff touches those files and the line says "no aplica" or is missing (a refinement older than the line), the coder session says so in its stop and names the delivery session as reviewer, which passes it to the product session when the ticket came out of one of its debates.
 
 The agent applies the person's answer (step 7) and edits the comment's first line with the outcome.
