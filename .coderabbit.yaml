@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
-# AI review on every PR (D41): comments and suggests, never approves or blocks; the person approves.
+# AI review on every PR (ADR-0093): comments and suggests, never approves or blocks; the person approves.
 language: es-ES
 reviews:
   profile: chill

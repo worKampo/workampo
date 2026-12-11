@@ -88,7 +88,7 @@ Whoever designs the tests is not whoever implements: if the same agent writes te
 
 ### 7. The UI/UX designer
 
-How a screen looks is part of what is asked for, so what is visible is approved before implementing (stop 6 of [ADR-0092](0092-ticket-cycle-branches-and-flow-by-size.md)). The design is the orchestrator's procedure [design-ui](../procedures/design-ui.md) and the review is the `ui` pass of the reviewer; neither implements. Prerequisite: `docs/design/` (tokens, components, patterns, tone of the texts; [ADR-0066](0066-design-system.md)).
+How a screen looks is part of what is asked for, so what is visible is approved before implementing (stop 6 of [ADR-0092](0092-ticket-cycle-branches-and-flow-by-size.md)). The design is the orchestrator's procedure [design-ui](../procedures/design-ui.md) and the review is the `ui` pass of the reviewer; neither implements. The design step is never skipped, whatever the size or the level: at level 0 it only records that nothing is visible. Prerequisite: `docs/design/` (tokens, components, patterns, tone of the texts; [ADR-0066](0066-design-system.md)).
 
 | Moment | What it does | Deliverable |
 |---|---|---|

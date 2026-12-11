@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Applies the repository configuration from code (D41, D58): settings, security, rulesets, environments.
+# Applies the repository configuration from code (ADR-0093, D58): settings, security, rulesets, environments.
 # Run by the person (D35) with a one-day fine-grained token, revoked afterwards (D64):
 #   repository worKampo/workampo, permissions Administration: read and write.
 #   GH_TOKEN=<token> bash scripts/github/setup-repo.sh

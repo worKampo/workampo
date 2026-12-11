@@ -1,6 +1,6 @@
 # Design
 
-The visual language, components, patterns and copy rules for every user interface in this repo: the company app and the backoffice (Vite + React SPA, shadcn/ui, Tailwind v4) and the public pages (Astro). It is the prerequisite of the UI/UX designer role (D31).
+The visual language, components, patterns and copy rules for every user interface in this repo: the company app and the backoffice (Vite + React SPA, shadcn/ui, Tailwind v4) and the public pages (Astro). It is the prerequisite of the UI/UX designer role (ADR-0093).
 
 ## Principles
 
@@ -10,9 +10,9 @@ The visual language, components, patterns and copy rules for every user interfac
 | Ink is the accent | Primary buttons, focus rings, selected states and progress use ink (`--ui`). The only other colour with a role is `--commercial` for a business moment, one per screen ([patterns](patterns.md#commercial-emphasis-adr-0070), ADR-0070). Marketing pages use the logo palette freely ([patterns](patterns.md#marketing-pages-adr-0070)). |
 | Colour only for meaning | Green `--pos`, blue `--info`, red `--neg` mark state (badges, banners, charts). Amber `--warn-*` is reserved for staff sessions and warnings; sky `--commercial` for business moments. Never colour for decoration in the app. |
 | Inverted feedback | Toast, tooltip and save bar use ink background with inverted text. |
-| One typeface | IBM Plex Sans 400/500/600, self-hosted in production (no font CDN on `/login`, D32). |
+| One typeface | IBM Plex Sans 400/500/600, self-hosted in production (no font CDN on `/login`, ADR-0093). |
 | Tabular numbers | `font-variant-numeric: tabular-nums` everywhere, so figures align in tables and KPIs. |
-| Accessible by default | WCAG 2.2 AA (D31): visible focus, 44 px targets on touch, labels on every control, `prefers-reduced-motion` and forced colours respected. |
+| Accessible by default | WCAG 2.2 AA (ADR-0093): visible focus, 44 px targets on touch, labels on every control, `prefers-reduced-motion` and forced colours respected. |
 
 ### Type scale
 
@@ -46,7 +46,7 @@ What wins when sources differ:
 
 Placeholders such as `[YOUR PRICE]` in the canvas are undecided content, not copy (see [content.md](content.md)).
 
-## How the docs are used (D31)
+## How the docs are used (ADR-0093)
 
 | Step | Use |
 |---|---|
@@ -55,7 +55,7 @@ Placeholders such as `[YOUR PRICE]` in the canvas are undecided content, not cop
 | Implement | `tokens.css` is the single source of tokens: apps import it from `packages/ui`, never copy or override it per app. shadcn components are adapted as described in `components.md`, and apps use only scale classes, no arbitrary Tailwind values (D53). |
 | Verify | The `ui` pass of the [reviewer](../agents/reviewer.md) checks screenshots (light/dark × desktop/phone) against the approved screenshots in the issue and these docs, and fills the matrix in the issue's "Work log" comment. A deviation is either fixed or proposed as a change to these docs in the same PR. |
 
-### UI change levels (D31)
+### UI change levels (ADR-0093)
 
 | Level | Change | Approved in moment 1 |
 |---|---|---|
