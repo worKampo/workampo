@@ -1,6 +1,6 @@
 name: ci
 
-# Only on PRs: pushing a branch without a PR runs nothing (D13).
+# Only on PRs: pushing a branch without a PR runs nothing (ADR-0092).
 on:
   pull_request:
 
