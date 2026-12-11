@@ -149,7 +149,7 @@ GitHub disables a scheduled workflow after 60 days without activity in the repo.
 
 ### Tickets without a release
 
-In pre-launch mode every ticket closes on staging, Worker or not ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md), points 5 and 7). When the staleness check of a staging run passes, `deploy.mjs` prints the output `current=true`; after the deploy and its smoke are green (a red smoke stops the job before), the `stg` job runs `node scripts/deploy/close-unobserved.mjs`, which closes the tickets in the merge's `Refs:` trailers as completed with the comment "Staging y su smoke en verde: se cierra (ADR-0083, modo prelanzamiento)".
+In pre-launch mode every ticket closes on staging, Worker or not ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md), points 5 and 7). When the staleness check of a staging run passes, `deploy.mjs` prints the output `current=true`; after the deploy and its smoke are green (a red smoke stops the job before), the `stg` job runs `node scripts/deploy/close-unobserved.mjs`, which closes the tickets in the merge's `Refs:` trailers as completed with the comment "Staging y su smoke en verde: se cierra (ADR-0092, modo prelanzamiento)".
 
 - A stale run (a later commit on master changes a Worker) closes nothing: its commits travel with the later deploy, whose run closes them.
 - Tickets merged before this existed (#45) are closed by hand with `pnpm work close 45`.
