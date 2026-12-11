@@ -9,11 +9,17 @@ const INDEX = [
   '|---|---|---|',
   '| [ADR-0001](0001-a.md) | A | accepted |',
   '| [ADR-0002](0002-b.md) | B | accepted (partly replaced by ADR-0003) |',
+].join('\n')
+
+// The archive's own index: the superseded ADRs live in docs/adr/archive/ (ADR-less index rows only here).
+const ARCHIVE_INDEX = [
+  '| ADR | Title | Status |',
+  '|---|---|---|',
   '| [ADR-0003](0003-c.md) | C | superseded by ADR-0004 |',
 ].join('\n')
 
 const repo = (docs) => {
-  const all = { 'docs/adr/README.md': INDEX, ...docs }
+  const all = { 'docs/adr/README.md': INDEX, 'docs/adr/archive/README.md': ARCHIVE_INDEX, ...docs }
   return {
     files: new Set([...Object.keys(all), 'packages/ui/src/styles/tokens.css']),
     read: (path) => all[path],
@@ -89,10 +95,63 @@ test('ADR header: valid status, date and index row pass', () => {
     [],
   )
   assert.deepEqual(
-    adr('docs/adr/0003-c.md', '---\nstatus: superseded by ADR-0004\ndate: 2026-11-10\n---'),
+    adr('docs/adr/archive/0003-c.md', '---\nstatus: superseded by ADR-0004\ndate: 2026-11-10\n---'),
     [],
   )
   assert.deepEqual(adr('docs/adr/README.md', '# Index'), [])
+  assert.deepEqual(adr('docs/adr/archive/README.md', '# Archive'), [])
+})
+
+test('ADR archive: a superseded ADR lives in docs/adr/archive/, and only a superseded one', () => {
+  assert.deepEqual(
+    adr('docs/adr/0003-c.md', '---\nstatus: superseded by ADR-0004\ndate: 2026-11-10\n---'),
+    [
+      {
+        line: 1,
+        message:
+          'ADR-0003 is superseded: move it to docs/adr/archive/ and its row to the archive index',
+      },
+    ],
+  )
+  assert.deepEqual(
+    adr('docs/adr/archive/0001-a.md', '---\nstatus: accepted\ndate: 2026-11-10\n---'),
+    [
+      {
+        line: 1,
+        message:
+          'ADR-0001 is in docs/adr/archive/ but its status is "accepted", not superseded by ADR-NNNN',
+      },
+      { line: 1, message: 'ADR-0001 is archived but still has a row in docs/adr/README.md' },
+      { line: 1, message: 'ADR-0001 has no row in docs/adr/archive/README.md' },
+    ],
+  )
+})
+
+test('ADR archive: an archived ADR has no row in the main index', () => {
+  assert.deepEqual(
+    adr('docs/adr/archive/0001-a.md', '---\nstatus: superseded by ADR-0004\ndate: 2026-11-10\n---'),
+    [
+      { line: 1, message: 'ADR-0001 is archived but still has a row in docs/adr/README.md' },
+      { line: 1, message: 'ADR-0001 has no row in docs/adr/archive/README.md' },
+    ],
+  )
+})
+
+test('ADR archive: the index row of an archived ADR is the archive index, with the same status', () => {
+  assert.deepEqual(
+    adr('docs/adr/archive/0003-c.md', '---\nstatus: superseded by ADR-0005\ndate: 2026-11-10\n---'),
+    [
+      {
+        line: 1,
+        message:
+          'status "superseded by ADR-0005" but docs/adr/archive/README.md says "superseded by ADR-0004"',
+      },
+    ],
+  )
+  assert.deepEqual(
+    adr('docs/adr/archive/0009-z.md', '---\nstatus: superseded by ADR-0004\ndate: 2026-11-10\n---'),
+    [{ line: 1, message: 'ADR-0009 has no row in docs/adr/archive/README.md' }],
+  )
 })
 
 test('ADR header: missing frontmatter, bad status or date are reported', () => {

@@ -7,6 +7,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 - **Index by module**: ADRs without `module:` stay in the topic sections below; a module's ADRs go in a `## Module <id>` section after them, created with its first ADR (the person, 2026-12-02).
 - **Gaps**: 0046, 0055 and 0061 were deferred proposals and live as [notes](#notes).
 - **Changing a decision**: a new ADR that supersedes the old one (`status: superseded by ADR-NNNN`). Accepted ADRs are not rewritten. When the new ADR replaces only some points, the old one stays `accepted`, its index row says "partly replaced by ADR-NNNN" and a dated Update in it names the points (decided by the person on 2026-11-24).
+- **Consolidating** (the person, 2026-12-10; ticket 399): when an ADR has 3 dated Updates or is partly replaced by another, the next ticket that touches it consolidates it first: a new ADR holds everything still in force on the topic (`accepted`, with the earlier ones in its `related`), and the earlier ones become `superseded by ADR-NNNN` and move to the [archive](archive/README.md), keeping their number and their links. Accepted ADRs are still not rewritten. The topics to consolidate and their order: the list in the consolidation ticket, #400.
 - **Small adjustments** (a file moves, a pending check is resolved, a detail is decided within the decision): a dated note in an `## Updates` section of the ADR, approved by the person. If the adjustment reverses or replaces what the ADR decided, it is a new ADR instead (decided by the person on 2026-11-18).
 - **Product vision, language policy, global non-functional requirements and roadmap**: [vision](../product/vision.md).
 
@@ -135,6 +136,10 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0077](0077-database-engines-behind-the-repos.md) | Database engines behind the repos | accepted |
 | [ADR-0078](0078-api-urls-contracts-and-behaviour.md) | API URLs, contracts and behaviour | accepted |
 | [ADR-0085](0085-smaller-radii-and-softer-fields.md) | Smaller radii, soft text fields with a bottom line, blue for work in progress and the new-version notice as a toast | accepted |
+
+## Archive
+
+The superseded ADRs, out of the lists above: [docs/adr/archive/](archive/README.md). Each keeps its number, its file and its links, and `pnpm check` validates its header and its row there as it does for the rest.
 
 ## Notes
 
