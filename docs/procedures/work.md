@@ -138,7 +138,7 @@ It prints the command that stops the servers: `taskkill /PID <pid> /T /F` on Win
 
 ## Close and sync
 
-`pnpm work close <n>`, after the merge, and `pnpm work sync`, on request (the coordinator runs it before researching or reviewing), bring the main folder's `master` up to date. Code: [`scripts/work/sync/sync.mjs`](../../scripts/work/sync/sync.mjs).
+`pnpm work close <n>`, after the merge, and `pnpm work sync`, on request (the product and delivery sessions run it before researching or reviewing), bring the main folder's `master` up to date. Code: [`scripts/work/sync/sync.mjs`](../../scripts/work/sync/sync.mjs).
 
 - Only when the main folder is on `master` with no uncommitted changes, and only a fast-forward to `origin/master` (`--no-overwrite-ignore`: an ignored local file where master adds one stops it; fetched first: with `GH_TOKEN` over HTTPS with the token header, else from `origin`).
 - Otherwise it changes nothing and says why: another branch, uncommitted changes, or a local `master` with commits `origin/master` does not have. It never merges, resets, stashes or discards.

@@ -4,7 +4,7 @@ Context for any coding agent working in this repo. People start with [`README.md
 
 ## 1. Start here
 
-1. Which session you are: the coordinator (main folder, `master`, reads, refines, reviews; never implements) or a ticket's orchestrator (the `ticket` folder, one ticket per clean context): [sessions and folders](docs/process/cycle.md#sessions-and-folders).
+1. Which session you are, one of three ([sessions and folders](docs/process/cycle.md#sessions-and-folders)): the product session (Product manager: UI design, refinement, order of PRDs and tickets, debates; main folder, `master`, reads; never opens a ticket's session nor says "comienza N"), the delivery session (Delivery coordinator: opens and follows the ticket sessions, carries the stops, reviews process tickets; main folder, `master`, reads; never refines nor reorders) or the coder session (Ticket orchestrator: one ticket per clean context, in the `ticket` folder). Neither of the first two implements.
 2. If `.work/PROGRESS.md` exists on the branch, or the branch's open PR has a "Progress" comment, read it first and continue from its "Next" line. Reading order and format: [docs/procedures/progress.md](docs/procedures/progress.md).
 3. Then the issue of the ticket (`Ticket #N`), then `.work/tasks.md` and `.work/plan.md` if they exist.
 4. Read what `pnpm work start` or `pnpm work resume` prints under "Read:": line ranges chosen by the ticket's size and `area:` labels, among them the "General" section of [docs/learnings.md](docs/learnings.md) and the section of every domain the ticket touches. Not those files whole.

@@ -98,7 +98,7 @@ Open questions: —
 Updated: 2026-11-18 10:42
 `,
   )
-  // It says where the ticket's session opens.
+  // It says where the coder session opens.
   assert.ok(slashes(said(io)).includes(TICKET), said(io))
   assert.ok(!said(io).includes(TOKEN))
 })

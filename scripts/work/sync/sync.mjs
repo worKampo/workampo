@@ -1,5 +1,5 @@
 // `pnpm work sync` (and the end of `pnpm work close`): brings the main folder's master up to date
-// for the coordinator (ADR-0081). Only a fast-forward of a clean master; anything else is left as it
+// for the product and delivery sessions (ADR-0081). Only a fast-forward of a clean master; anything else is left as it
 // is and said: it never merges, resets, stashes or discards (docs/procedures/work.md#close-and-sync).
 
 import { mainFolder } from '../../workspace/workspace.mjs'
