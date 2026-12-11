@@ -1,7 +1,10 @@
 // The ADR header rule: frontmatter `status` and `date`, and the index row that agrees with them.
 const ADR_DIR = 'docs/adr'
 const ADR_INDEX = `${ADR_DIR}/README.md`
-const ADR_FILE = /^docs\/adr\/(\d{4})-[^/]+\.md$/
+// The superseded ADRs live in their own folder, with their own index (ADR README, "Consolidating").
+const ARCHIVE_DIR = `${ADR_DIR}/archive`
+const ARCHIVE_INDEX = `${ARCHIVE_DIR}/README.md`
+const ADR_FILE = /^docs\/adr\/(archive\/)?(\d{4})-[^/]+\.md$/
 
 // The values ADR_INDEX allows in `status:`; "superseded by" names the ADR that replaces it.
 const ADR_STATUS = /^(proposed|accepted|superseded by ADR-\d{4})$/
@@ -34,10 +37,13 @@ export function indexStatuses(indexText) {
   return statuses
 }
 
-/** Rule: an ADR has `status` and `date` in its frontmatter, and the index row starts with that status. */
+/** Rule: an ADR has `status` and `date` in its frontmatter, and the index row starts with that status; a superseded ADR is in the archive and only a superseded one. */
 export function adrHeader(doc, { read }) {
-  const number = doc.path.match(ADR_FILE)?.[1]
-  if (!number) return []
+  const file = doc.path.match(ADR_FILE)
+  if (!file) return []
+  const archived = Boolean(file[1])
+  const number = file[2]
+  const index = archived ? ARCHIVE_INDEX : ADR_INDEX
   const fields = frontmatter(doc.text)
   if (!fields) return [{ line: 1, message: 'ADR without frontmatter (status, date)' }]
   const problems = []
@@ -48,16 +54,31 @@ export function adrHeader(doc, { read }) {
     })
   if (!isDate(fields.date ?? ''))
     problems.push({ line: 1, message: `ADR date "${fields.date ?? ''}" is not YYYY-MM-DD` })
-  const indexed = indexStatuses(read(ADR_INDEX)).get(number)
+  const superseded = /^superseded by /.test(fields.status ?? '')
+  if (archived && ADR_STATUS.test(fields.status ?? '') && !superseded)
+    problems.push({
+      line: 1,
+      message: `ADR-${number} is in ${ARCHIVE_DIR}/ but its status is "${fields.status}", not superseded by ADR-NNNN`,
+    })
+  // A superseded ADR outside the archive is reported once, by its placement, not again by its index row.
+  if (!archived && superseded)
+    return [
+      ...problems,
+      {
+        line: 1,
+        message: `ADR-${number} is superseded: move it to ${ARCHIVE_DIR}/ and its row to the archive index`,
+      },
+    ]
+  const indexed = indexStatuses(read(index) ?? '').get(number)
   if (indexed === undefined)
-    problems.push({ line: 1, message: `ADR-${number} has no row in ${ADR_INDEX}` })
+    problems.push({ line: 1, message: `ADR-${number} has no row in ${index}` })
   else if (
     ADR_STATUS.test(fields.status ?? '') &&
     !new RegExp(`^${fields.status}\\b`).test(indexed)
   )
     problems.push({
       line: 1,
-      message: `status "${fields.status}" but ${ADR_INDEX} says "${indexed}"`,
+      message: `status "${fields.status}" but ${index} says "${indexed}"`,
     })
   return problems
 }
