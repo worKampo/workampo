@@ -3,7 +3,7 @@ const repo = (config) => config.github.repository
 
 /** A jq filter that keeps the issues of the configured repository: a number alone is not an identity across repositories. */
 export const inRepository = (config) =>
-  `select(.repository_url | ascii_downcase | endswith("/repos/${repo(config).toLowerCase()}"))`
+  `select((.repository_url // "") | ascii_downcase | endswith("/repos/${repo(config).toLowerCase()}"))`
 
 /** The numbers of the open issues that block an issue. */
 export function readOpenBlockers(io, { config, number }) {

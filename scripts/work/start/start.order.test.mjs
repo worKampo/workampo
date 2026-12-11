@@ -42,7 +42,7 @@ const refused = ({ io, error }) => {
   return error.message
 }
 // The filter that keeps the issues of the configured repository (a number is no identity across repositories).
-const IN_REPO = `select(.repository_url | ascii_downcase | endswith("/repos/${R.toLowerCase()}"))`
+const IN_REPO = `select((.repository_url // "") | ascii_downcase | endswith("/repos/${R.toLowerCase()}"))`
 const BLOCKED = orderResponses({ blockedBy: { 15: [9] } })
 
 test('start reads the order with the read-only calls of the Notes', async () => {
