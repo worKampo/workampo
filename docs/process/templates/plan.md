@@ -1,6 +1,6 @@
 # .work/plan.md template
 
-Only for size L and critical zones. Temporary file on the ticket branch; `pnpm work pr` turns it into a "Plan" comment on the PR ([ADR-0092](../../adr/0092-ticket-cycle-branches-and-flow-by-size.md)). Sections: Design step of [ADR-0092](../../adr/0092-ticket-cycle-branches-and-flow-by-size.md).
+Only for size L and critical zones. Temporary file on the ticket branch; `pnpm work pr` turns it into a "Plan" comment on the PR ([ADR-0092](../../adr/0092-ticket-cycle-branches-and-flow-by-size.md)). Sections: [plan-tasks](../../procedures/plan-tasks.md#produces); the Design step is in [ADR-0092](../../adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ```markdown
 PRD #<n> · Ticket #<n> · Branch: <branch>

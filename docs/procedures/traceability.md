@@ -7,7 +7,7 @@ Exact formats so every piece can be navigated in both directions. Why: [ADR-0092
 - Universal identifier: the GitHub issue number. PRD `#12`, ticket `#15`, task `#15/T3`. No other numbering.
 - In text, **with a space**: `PRD #12`, `Ticket #15`. In trailers: `PRD: #12`, `Refs: #15`.
 - Issue titles: PRDs carry the prefix `[PRD] Team`; tickets do not.
-- **Never a closing keyword** (`close`, `fix`, `resolve` and their forms) before `#n` in commits, PR titles or PR bodies, not even in a sentence like "the stg run closes #54": GitHub closes the issue at the merge and its card stays put. The ticket is closed in Close, after the observation window ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)) or by ADR-0068. Use `Refs:` and "ticket N". Once the PR is open, `gh pr view <n> --json closingIssuesReferences` must list none. CI rejects it in commits, PR bodies and PR titles, and the `pnpm work` verbs refuse it in issues and comments.
+- **Never a closing keyword** (`close`, `fix`, `resolve` and their forms) before `#n` in commits, PR titles or PR bodies, not even in a sentence like "the stg run closes #54": GitHub closes the issue at the merge and its card stays put. The ticket is closed in Close, after the observation window ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)) or, in pre-launch mode, by the staging deploy ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)). Use `Refs:` and "ticket N". Once the PR is open, `gh pr view <n> --json closingIssuesReferences` must list none. CI rejects it in commits, PR bodies and PR titles, and the `pnpm work` verbs refuse it in issues and comments.
 
 ## Formats by piece
 
