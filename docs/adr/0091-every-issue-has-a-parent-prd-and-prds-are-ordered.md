@@ -8,7 +8,7 @@ related: [24, 34, 35, 37, 52, 80]
 
 ## Context
 
-Until now an issue could live outside any PRD: a standalone `chore`, a bug, a note kept for later ([ADR-0035](0035-technical-work-and-bootstrap-prd.md), [refinement](../procedures/refinement.md)). Those issues stayed in Ready for ever, because nothing ranked them against the PRDs, and the real order of the work lived in the product session's head and in the roadmap text of the vision, which nothing checked. The person (2026-12-10) asked that every issue have a parent PRD, that the PRDs be put in order, that each PRD have a logical order of tickets inside, that all the technical work (code reorganisation, harness improvements) come first, and that what is not important go to an independent PRD, deferred to the end.
+Until now an issue could live outside any PRD: a standalone `chore`, a bug, a note kept for later ([ADR-0035](0035-technical-work-and-bootstrap-prd.md), [refinement](../procedures/refinement.md)). Those issues stayed in Ready for ever, because nothing ranked them against the PRDs, and the real order of the work lived in the coordinator's head and in the roadmap text of the vision, which nothing checked. The person (2026-12-10) asked that every issue have a parent PRD, that the PRDs be put in order, that each PRD have a logical order of tickets inside, that all the technical work (code reorganisation, harness improvements) come first, and that what is not important go to an independent PRD, deferred to the end.
 
 ## Decision
 
@@ -35,7 +35,7 @@ Until now an issue could live outside any PRD: a standalone `chore`, a bug, a no
 - Nothing stays in Ready for ever without a place: each issue is in a PRD and in a position.
 - Every PRD closed is a finished block; the roadmap reads from the chain, so an out-of-date vision is a documentation bug, not a second plan.
 - A PRD with few tickets is allowed (a technical one may have two); a ticket that fits no PRD means a PRD is missing, and it is proposed before the ticket is created ([slicing](../procedures/slice-prd.md#when)).
-- Until #392 lands, the order is kept by the refinement and by the product session, not by a check.
+- Until #392 lands, the order is kept by the refinement and by the coordinator, not by a check.
 
 ## More information
 
