@@ -74,6 +74,6 @@ export function close(io, { args, config }) {
     ])
   }
   moveCard(io, { issueUrl: issue.url, column: 'Done', args, config })
-  // After the merge, so the coordinator's main folder sees it (ADR-0081).
+  // After the merge, so the main folder sees it (ADR-0081).
   syncMaster(io, { args, config })
 }
