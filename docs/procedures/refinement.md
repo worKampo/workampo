@@ -38,7 +38,7 @@ Before creating a ticket for a change the person asks for, the agent looks for a
 7. **On the person's answer**, given in the conversation or in an issue comment by the project account (`github.account` in [project.yaml](../../project.yaml)). The repo is public: a comment by anyone else is never an answer, and the question stays open.
    - Edit the issue body with what was approved and set the milestone (`pnpm work issue edit`), and create the split issues if any (`pnpm work issue create`).
    - Set the `size:` label only when the person confirmed the size in so many words; an answer about the example alone does not confirm it. `pnpm work issue edit <n> --label size:<s>` removes any other `size:` label, so only the confirmed one remains (`pnpm work start` reads the first it finds).
-   - Move the card to Ready (`pnpm work board move <n> Ready`) only when every Definition of Ready item is met, the size included. Otherwise it stays in Backlog and the comment says what is missing.
+   - Move the card to Ready (`pnpm work board move <n> Ready`, which leaves it in its place in the order) only when every Definition of Ready item is met, the size included. Otherwise it stays in Backlog and the comment says what is missing.
    - If the person approves closing it: close the issue as not planned with the reason in the comment; the board moves the card to Done.
 
 The agent never confirms a size on its own: without the person's confirmation the ticket does not move to Ready.

@@ -24,8 +24,10 @@ ${REVIEW_HELP}
                           Comment on an issue; --replace edits the App's newest comment with the same first line
   issue edit <n> [--title "<t>"] [--body-file <f>] [--milestone <m>] [--label <l>…] [--remove-label <l>…] [--json] [--dry-run]
                           Edit an issue; a new size: label replaces the old ones
-  board move <n> <column> [--json] [--dry-run]
-                          Move the issue's card to a column of the board's Status field
+  board move <n> <column> [--after <m> | --first] [--json] [--dry-run]
+                          Move the issue's card to a column of the board's Status field; --after puts it right after #m's card, --first first; in Ready or Backlog with neither, it takes its place in the agreed order
+  board sort <Ready|Backlog> [--json] [--dry-run]
+                          Put the column's cards in the agreed order of PRDs and tickets
   block <n> --by <m> [--remove] [--json] [--dry-run]
                           Mark #n as blocked by #m (nothing is written when it already is); --remove lifts it
   sub-issue <prd> <n> [--after <m> | --first] [--json] [--dry-run]

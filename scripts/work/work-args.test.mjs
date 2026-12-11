@@ -161,3 +161,38 @@ test('the help lists the new verbs', () => {
   ])
     assert.match(HELP, new RegExp(verb), verb)
 })
+
+// Ticket 302: board move takes --after and --first; board sort takes a column only.
+test('board move accepts --after <m> and --first', () => {
+  const after = parseArgs(['board', 'move', '15', 'Ready', '--after', '#12'])
+  assert.equal(after.after, 12)
+  assert.equal(parseArgs(['board', 'move', '15', 'Ready', '--first']).first, true)
+})
+
+test('board move refuses --after and --first together', () => {
+  assert.throws(
+    () => parseArgs(['board', 'move', '15', 'Ready', '--after', '12', '--first']),
+    /do not go together/,
+  )
+})
+
+test('board sort takes a column, no numbers and no position', () => {
+  const args = parseArgs(['board', 'sort', 'Ready', '--dry-run'])
+  assert.equal(args.subcommand, 'sort')
+  assert.equal(args.column, 'Ready')
+  assert.throws(() => parseArgs(['board', 'sort']), /needs a column/)
+  assert.throws(() => parseArgs(['board', 'sort', '15', 'Ready']), /takes no issue numbers/)
+  assert.throws(() => parseArgs(['board', 'sort', 'Ready', '--first']), /no --after nor --first/)
+  assert.throws(
+    () => parseArgs(['board', 'sort', 'Ready', '--after', '3']),
+    /no --after nor --first/,
+  )
+})
+
+test('board takes only move or sort', () => {
+  assert.throws(() => parseArgs(['board', 'jump']), /move or sort/)
+})
+
+test('--after on another command is still refused', () => {
+  assert.throws(() => parseArgs(['close', '15', '--after', '3']), /close takes no --after/)
+})

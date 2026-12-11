@@ -16,6 +16,7 @@ import { createInterface } from 'node:readline/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parse } from 'yaml'
 import { boardMove } from './board-move/board-move.mjs'
+import { boardSort } from './board-sort/board-sort.mjs'
 import { close } from './close/close.mjs'
 import { assertIdentity, ensureAppToken } from './github/identity.mjs'
 import { inbox } from './inbox/inbox.mjs'
@@ -138,7 +139,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
           io,
           context,
         ),
-      board: boardMove,
+      board: (io, context) => (args.subcommand === 'sort' ? boardSort : boardMove)(io, context),
       block,
       'sub-issue': subIssue,
       review: (io, { args, config }) => {
