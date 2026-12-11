@@ -8,7 +8,7 @@ related: [20, 31, 52, 80]
 
 ## Context
 
-- [ADR-0052](0052-living-specs-only-and-flow-by-size.md) made the UI design a Specify step only for M and L, and said size does not change how many times it is the person's turn. [ADR-0031](../0031-ui-ux-designer.md) said a level-1 change (a field, a column, a text, a state) is approved by description, with no mockup.
+- [ADR-0052](0052-living-specs-only-and-flow-by-size.md) made the UI design a Specify step only for M and L, and said size does not change how many times it is the person's turn. [ADR-0031](0031-ui-ux-designer.md) said a level-1 change (a field, a column, a text, a state) is approved by description, with no mockup.
 - Ticket #266 (size S) added a line with the version to the user menu. The person saw nothing before it was implemented and did not like it.
 - The person chose (2026-12-05) that the mockup is made in the ticket's session, not in the refinement.
 

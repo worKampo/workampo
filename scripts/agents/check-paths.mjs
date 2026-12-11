@@ -1,5 +1,5 @@
 // Fails when AGENTS.md or an agent adapter names a path that does not exist, or an adapter of
-// .claude/agents/ or .claude/skills/ points to no document (ADR-0015, ADR-0080).
+// .claude/agents/ or .claude/skills/ points to no document (ADR-0015, ADR-0093).
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'

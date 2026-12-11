@@ -30,7 +30,7 @@ Moving from workers.dev to an own domain must not be a rewrite. Without a domain
 | `support@` | Help and replies to notifications |
 | `billing@` | Billing contact and Stripe account email |
 | `privacy@` | Personal data requests ([ADR-0027](0027-legal-and-data-protection.md)) |
-| `security@` | Vulnerability reports, in addition to GitHub private reporting ([ADR-0032](0032-security-reviewer.md)) |
+| `security@` | Vulnerability reports, in addition to GitHub private reporting ([ADR-0032](archive/0032-security-reviewer.md)) |
 | `dmarc@` | DMARC reports |
 | `abuse@`, `postmaster@` | The ones standards expect on every domain |
 

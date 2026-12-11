@@ -56,21 +56,14 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 
 | ADR | Title | Status |
 |---|---|---|
+| [ADR-0093](0093-agents-and-harness.md) | Agents, sessions and the harness | accepted |
 | [ADR-0092](0092-ticket-cycle-branches-and-flow-by-size.md) | The ticket cycle, branches and flow by size | accepted |
-| [ADR-0021](0021-orchestrator-and-subagents.md) | Orchestrator and subagents | accepted, partly replaced by ADR-0080 and ADR-0082, completed by ADR-0081 |
-| [ADR-0022](0022-model-and-effort-by-complexity.md) | Model and effort by complexity | accepted, partly replaced by ADR-0080 and ADR-0082 |
-| [ADR-0080](0080-agent-harness.md) | Agent harness: three typed subagents, repo skills and the acceptance hook for all | accepted |
-| [ADR-0081](0081-coordinator-and-ticket-folder.md) | Coordinator session, one clean context per ticket, the ticket folder and logical folder names | accepted |
-| [ADR-0082](0082-less-context-per-ticket.md) | Less context per ticket: delegated Build, a session per phase, the orchestrator's level by size and `pnpm work` always as the App | accepted |
 | [ADR-0024](0024-vision-domains-prds-and-tickets.md) | Vision, domains, PRDs and tickets | accepted, partly replaced by ADR-0091 (no standalone issues) |
 | [ADR-0025](0025-user-help-with-starlight.md) | User help with Starlight | accepted |
 | [ADR-0026](0026-user-changelog.md) | User changelog | accepted |
 | [ADR-0027](0027-legal-and-data-protection.md) | Legal and data protection | accepted |
 | [ADR-0028](0028-images-in-documentation.md) | Images in documentation | accepted |
 | [ADR-0029](0029-testing-strategy.md) | Testing strategy | accepted (partly replaced by ADR-0076) |
-| [ADR-0030](0030-test-designer.md) | Test designer | accepted (partly replaced by ADR-0076; acceptance hook updated by ADR-0080; scenarios in the modules 2026-12-09, ADR-0076) |
-| [ADR-0031](0031-ui-ux-designer.md) | UI/UX designer: interface, accessibility and SEO | accepted, partly replaced by ADR-0080 and ADR-0092 (a mockup in every ticket that touches the UI) |
-| [ADR-0032](0032-security-reviewer.md) | Security reviewer | accepted, partly replaced by ADR-0080 |
 | [ADR-0033](0033-expand-contract-migrations.md) | Expand/contract migrations | accepted |
 | [ADR-0034](0034-prds-slicing-and-ticket-format.md) | PRDs, slicing and ticket format | accepted, partly replaced by ADR-0080 and ADR-0091 (every issue has a parent PRD; PRD order) |
 | [ADR-0035](0035-technical-work-and-bootstrap-prd.md) | Technical work and bootstrap PRD | accepted, partly replaced by ADR-0091 (no standalone chore) |
@@ -80,7 +73,6 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0038](0038-product-analytics.md) | Product analytics | accepted |
 | [ADR-0039](0039-operations-and-incidents.md) | Operations and incidents | accepted |
 | [ADR-0040](0040-process-metrics-and-monthly-review.md) | Process metrics and monthly review | accepted (provider check added 2026-12-09) |
-| [ADR-0041](0041-agent-boundaries.md) | Agent boundaries | accepted |
 | [ADR-0043](0043-public-repo.md) | Public repo | accepted |
 | [ADR-0044](0044-migrations-reference-data-seeds-and-backfills.md) | Migrations, reference data, seeds and backfills | accepted (partly replaced by ADR-0074) |
 | [ADR-0045](0045-project-profile.md) | Project profile (`project.yaml`) | accepted |

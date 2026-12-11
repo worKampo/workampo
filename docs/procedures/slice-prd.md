@@ -1,6 +1,6 @@
 # Procedure: slice a PRD
 
-Slice the vision into PRDs (roadmap) and an approved PRD into tickets, in a debate with the person. The orchestrator runs it at `max` ([routing](../agents/routing.md)). Rules: [ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md); who does it: [ADR-0080](../adr/0080-agent-harness.md).
+Slice the vision into PRDs (roadmap) and an approved PRD into tickets, in a debate with the person. The orchestrator runs it at `max` ([routing](../agents/routing.md)). Rules: [ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md); who does it: [ADR-0093](../adr/0093-agents-and-harness.md).
 
 ## When
 

@@ -36,7 +36,7 @@ The system needs defined service levels, monitoring, an incident process and a s
 | Deployments and backups | GitHub Actions | Last deployment per environment, age of the last backup |
 
   - Colour thresholds (normal / warning / critical), e.g. a warning at 80 % of any quota, aligned with D26 of the original spec (§26).
-  - Read-only. Read tokens (Cloudflare, Sentry, monitor, GitHub) as secrets of the `bo` Worker, created by the person (🧑, [ADR-0041](0041-agent-boundaries.md)).
+  - Read-only. Read tokens (Cloudflare, Sentry, monitor, GitHub) as secrets of the `bo` Worker, created by the person (🧑, [ADR-0041](archive/0041-agent-boundaries.md)).
   - Data cached for a few minutes: the page must not spend the quota it watches nor exceed 50 subrequests per invocation ([ADR-0048](0048-separate-backoffice-worker-and-account-limits.md)).
   - Reference design: the "System health" screen of the design canvas (Staff backoffice page).
 

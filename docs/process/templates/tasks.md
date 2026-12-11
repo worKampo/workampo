@@ -13,7 +13,7 @@ Waves: 1 → T1 · 2 → T2
 
 Rules:
 - Status: `todo` / `doing` / `done`, updated by the orchestrator when starting and when committing each task.
-- Size: S / M / L. Level: model effort per [ADR-0022](../../adr/0022-model-and-effort-by-complexity.md).
+- Size: S / M / L. Level: model effort per [ADR-0093](../../adr/0093-agents-and-harness.md).
 - Mark parallel tasks `[P]` in the Waves line (`2 → T3 [P] T4`) only if they do not depend on each other and do not touch the same files.
 - Hot spots always in sequence: migrations, `package.json` and lockfile, central route registry, shared configuration.
 - The first wave holds the failing tests (`it.fails`).

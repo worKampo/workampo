@@ -41,4 +41,4 @@ Until now an issue could live outside any PRD: a standalone `chore`, a bug, a no
 
 Decided by the person on 2026-12-10 («quiero que todas tengan prd padre y ordenar prds para implementar», approved with «aplica todo» and «si, adelante»). The map applied to GitHub that day: PRD #379 → #380 → #381 → #71 → #11 → #382 → #16 → #17 → #14 → #15 → #383 in the MVP; #384 Mantenimiento and #390 Diferido técnico permanent.
 
-Related: [ADR-0024](0024-vision-domains-prds-and-tickets.md), [ADR-0034](0034-prds-slicing-and-ticket-format.md), [ADR-0035](0035-technical-work-and-bootstrap-prd.md), [ADR-0037](0037-roadmap-board-and-wip-limit.md), [ADR-0052](archive/0052-living-specs-only-and-flow-by-size.md), [ADR-0080](0080-agent-harness.md).
+Related: [ADR-0024](0024-vision-domains-prds-and-tickets.md), [ADR-0034](0034-prds-slicing-and-ticket-format.md), [ADR-0035](0035-technical-work-and-bootstrap-prd.md), [ADR-0037](0037-roadmap-board-and-wip-limit.md), [ADR-0052](archive/0052-living-specs-only-and-flow-by-size.md), [ADR-0080](archive/0080-agent-harness.md).

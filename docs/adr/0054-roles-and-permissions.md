@@ -11,7 +11,7 @@ In the previous project the permission catalog lived in the database, synced fro
 
 ## Decision
 
-- **Decision** (2026-11-13): fixed roles in code and permissions as a map of actions in code. No `roles`, `permissions` or `role_permissions` tables. **Critical zone** (isolation and access): security reviewer and test designer are mandatory ([ADR-0030](0030-test-designer.md), [ADR-0032](0032-security-reviewer.md)).
+- **Decision** (2026-11-13): fixed roles in code and permissions as a map of actions in code. No `roles`, `permissions` or `role_permissions` tables. **Critical zone** (isolation and access): security reviewer and test designer are mandatory ([ADR-0030](archive/0030-test-designer.md), [ADR-0032](archive/0032-security-reviewer.md)).
 - **Company roles**: `owner`, `admin`, `member`, in `members.role` (text with `CHECK`, [ADR-0053](0053-code-conventions.md)). Custom roles per company only with their own ADR, if a large customer asks for it.
 - **Permissions**: a map in code of action → allowed roles (`'members.invite': ['owner', 'admin']`), in the `companies` domain, and a single function `can(member, action)`. The API is the authority; the interface uses the same function only to show or hide. A unit test walks the whole matrix of roles by actions ([ADR-0029](0029-testing-strategy.md)).
 - **Initial matrix**:

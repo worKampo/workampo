@@ -50,7 +50,7 @@ Adopted on 2026-11-12 (formerly proposal P-2). [ADR-0016](../0016-procedure-harn
 |---|---|---|---|
 | **S** | Bounded bug, text, visual tweak, hotfix | Moment 1 is the issue itself; if it touches the interface, design UI with mockup and the person's approval before implementing; issue → branch → PR, with the tasks as the issue's checklist; a bug starts with its regression test | CI, CodeRabbit and a reduced verification package from the verifier |
 | **M** | Normal feature, without touching data model, API contracts or migrations (if it does, it becomes L) | No Design and no `plan.md` (the plan fits in `tasks.md`): approved examples → living spec and acceptance scenarios → tasks → PR | + test designer, protected scenarios (mandatory), spec reviewer and UI/UX if applicable |
-| **L / critical zone** | Session, isolation, billing, migrations, secrets | The eleven steps of [ADR-0020](0020-ticket-lifecycle.md), with `plan.md` | + Security section and security reviewer, `max` level ([ADR-0022](../0022-model-and-effort-by-complexity.md)) |
+| **L / critical zone** | Session, isolation, billing, migrations, secrets | The eleven steps of [ADR-0020](0020-ticket-lifecycle.md), with `plan.md` | + Security section and security reviewer, `max` level ([ADR-0022](0022-model-and-effort-by-complexity.md)) |
 
 - **Hotfix**: follows the S path, but if it touches a critical-zone path it carries the L reviewers (test designer and security reviewer).
 
@@ -58,7 +58,7 @@ Adopted on 2026-11-12 (formerly proposal P-2). [ADR-0016](../0016-procedure-harn
 
 - **How it is classified**: three questions in order; the first one that applies wins.
   1. Does it touch a critical zone (session, isolation, migrations, billing, secrets), the data model, an API contract or a migration? → **L**.
-  2. Does it add or change business rules (Gherkin examples of the living spec) or introduce a new interface pattern or component (level 3, [ADR-0031](../0031-ui-ux-designer.md))? → **M**.
+  2. Does it add or change business rules (Gherkin examples of the living spec) or introduce a new interface pattern or component (level 3, [ADR-0031](0031-ui-ux-designer.md))? → **M**.
   3. Otherwise → **S**: a bug that restores the behaviour the spec already describes, texts, visual tweaks, chores with no behaviour change.
   - Edge cases: a bug that reveals an unwritten rule is **M** (it must be added to the living spec). Many S changes together are still S: size measures risk and process, not hours.
 - **When**: for the tickets of a PRD, in slicing (P2, [ADR-0034](../0034-prds-slicing-and-ticket-format.md)); for standalone ones (bugs, chores), when the issue is created, with a one-line justification from the agent. The person confirms it: without a confirmed size the ticket does not move to Ready (Definition of Ready, [ADR-0034](../0034-prds-slicing-and-ticket-format.md)) and `pnpm work start` does not start.
@@ -83,9 +83,9 @@ Adopted on 2026-11-12 (formerly proposal P-2). [ADR-0016](../0016-procedure-harn
 | `pnpm work close` | Closes the issue without asking; the agent proposes the learning, if any, in the closing comment | Yes |
 
   - `status` does not create another source of truth: it only reads `PROGRESS.md`, the "Progress" comment, the issue's checklist and the board.
-  - Common rules: repeatable without duplicating anything if cut halfway, `--dry-run`, failures with a clear message, no credentials of their own (they use the `git` and `gh` session, [ADR-0041](../0041-agent-boundaries.md)).
+  - Common rules: repeatable without duplicating anything if cut halfway, `--dry-run`, failures with a clear message, no credentials of their own (they use the `git` and `gh` session, [ADR-0041](0041-agent-boundaries.md)).
   - No commands to move cards or edit tasks by hand: `start`, `pr` and `close` do that, and the deployment workflow moves the cards to Staging, Release and Done ([ADR-0037](../0037-roadmap-board-and-wip-limit.md)).
-  - They are built in chore 5 of "Working foundation" together with `specs:ids`, `plan:check`, `plan:sync`, `db:seed`, `db:backfill` and the CI check of the acceptance scenarios (commit order and `/reopen-acceptance`, [ADR-0030](../0030-test-designer.md)).
+  - They are built in chore 5 of "Working foundation" together with `specs:ids`, `plan:check`, `plan:sync`, `db:seed`, `db:backfill` and the CI check of the acceptance scenarios (commit order and `/reopen-acceptance`, [ADR-0030](0030-test-designer.md)).
 - **Learnings** in `docs/learnings.md` (in English, in `master`):
   - `AGENTS.md` requires reading the general section and that of each domain the ticket touches.
   - Fixed format of 1–3 lines: when it applies · rule · why · link to the PR or issue.
@@ -104,6 +104,6 @@ Ruled out for now: a per-ticket signal, a separate outcome-review step, a retire
 
 - **2026-11-18** (decided by the person): the temporaries (`PROGRESS.md`, `plan.md`, `tasks.md`) live in `.work/`; the CI rule becomes "no `.work/` in what reaches `master`". `GLOSSARY.md` lives at `docs/glossary.md` and the review policy at `docs/process/review.md`.
 - **2026-11-28** (the person, ticket 218): in the commands table, "creates or updates the branch's worktree, resets the local database with the seed" of `pnpm work verify` is superseded: it uses one shared folder, the database is an explicit choice on every run (`--fresh-data` resets it with the seed, `--keep-data` keeps it and applies the missing migrations), `--live` adds Vite with HMR and `--pull` updates a running check to the pushed code. `pnpm work start` also checks the refinement's age. How: [work](../../procedures/work.md#verify).
-- **2026-12-04** (the person, ticket 262): the shared folder of `pnpm work verify` is the `ticket` folder where the ticket is worked; `verify` no longer switches or resets it and refuses uncommitted or unpushed code ([ADR-0081](../0081-coordinator-and-ticket-folder.md)).
+- **2026-12-04** (the person, ticket 262): the shared folder of `pnpm work verify` is the `ticket` folder where the ticket is worked; `verify` no longer switches or resets it and refuses uncommitted or unpushed code ([ADR-0081](0081-coordinator-and-ticket-folder.md)).
 - **2026-12-05** (the person, ticket 277): [ADR-0084](0084-ui-design-approval-in-every-ticket.md) replaces two points: the UI design step is no longer only for M and L (S goes through it too, with the person's approval of the mockup before implementing), and in S that adds a turn of the person, against "the person intervenes the same in all sizes". Seen in ticket 266 (S): a visible line was implemented unseen.
 - **2026-12-10** (the person, ticket 391): there are no standalone tickets: every issue has a parent PRD ([ADR-0091](../0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)). Where this ADR says "standalone", read the tickets born after their PRD's slicing (a bug, a chore of a technical PRD): their size is proposed by the agent when the issue is created, as written here.

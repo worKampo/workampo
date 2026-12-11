@@ -16,7 +16,7 @@ Why (verified on 2026-11-10 in the GitHub documentation):
 | Required reviewers in Environments | ❌ | ✅ | ❌ (Enterprise only) |
 | Actions minutes | ~2,000/month | no cost on standard runners | ~3,000/month |
 
-Only the public repo allows, at no cost, that agents cannot merge or deploy to production without the person ([ADR-0041](0041-agent-boundaries.md)).
+Only the public repo allows, at no cost, that agents cannot merge or deploy to production without the person ([ADR-0041](archive/0041-agent-boundaries.md)).
 
 ## Decision
 
@@ -27,7 +27,7 @@ The repo is **public**, in the free `worKampo` organization.
 
 | Does not enter | Where it goes |
 |---|---|
-| Secrets, tokens, keys, `.dev.vars` | Cloudflare secrets and Environment secrets ([ADR-0041](0041-agent-boundaries.md)) |
+| Secrets, tokens, keys, `.dev.vars` | Cloudflare secrets and Environment secrets ([ADR-0041](archive/0041-agent-boundaries.md)) |
 | Personal data of customers or users, real emails, names of people | Sentry and the database; people, by role ([ADR-0045](0045-project-profile.md)) |
 | Business strategy: unpublished prices, margins, real or potential customers, business metrics, commercial agreements, unannounced product plans | Private repo `worKampo/business` (free: it deploys nothing, needs no rulesets) |
 | Code of the vertical product with its own competitive value (sector rules, calculations, partner integrations) | Activates the trigger (below) |
@@ -55,12 +55,12 @@ The repo is **public**, in the free `worKampo` organization.
 
 - **License: none.** Without a `LICENSE` file, the code is visible but all rights are reserved (it is not open source). Opening it (FSL, MIT…) would be a separate decision.
 - Repo **`worKampo/workampo`** (decided 2026-11-13). Locally it lives in a folder next to the design prototype (canvas viewer, outside the repo, logical name `prototype`). `docs/` moves into the repo in ticket 1.
-- GitHub **secret scanning and push protection** enabled, plus gitleaks in pre-commit ([ADR-0032](0032-security-reviewer.md)).
+- GitHub **secret scanning and push protection** enabled, plus gitleaks in pre-commit ([ADR-0032](archive/0032-security-reviewer.md)).
 - **Issues and PRs are public too**: never personal data of customers or users (GDPR, [ADR-0027](0027-legal-and-data-protection.md)). Bugs link to Sentry instead of copying data.
-- **Vulnerabilities**: reported through GitHub *private vulnerability reporting*, never in a public issue (`security.txt` will say so, [ADR-0032](0032-security-reviewer.md)).
+- **Vulnerabilities**: reported through GitHub *private vulnerability reporting*, never in a public issue (`security.txt` will say so, [ADR-0032](archive/0032-security-reviewer.md)).
 - Design documents (`docs/`) are public; they contain nothing sensitive.
 
 ## Updates
 
 - 2026-11-24 (the person, ticket 148): the allowed emails are the one list in [review](../process/review.md#no-entra): the project's own *noreply* (no other GitHub account's) and the test domains `*.test`, `*.example`, `example.com` and `example.org`. The "No entra" list lives in `AGENTS.md` and `docs/process/review.md`.
-- 2026-12-04 (the person, ticket 262): the local paths of the Consequences are replaced by logical folder names; no versioned file names an absolute machine path or a local folder name, and `pnpm check` fails on one ([ADR-0081](0081-coordinator-and-ticket-folder.md)).
+- 2026-12-04 (the person, ticket 262): the local paths of the Consequences are replaced by logical folder names; no versioned file names an absolute machine path or a local folder name, and `pnpm check` fails on one ([ADR-0081](archive/0081-coordinator-and-ticket-folder.md)).

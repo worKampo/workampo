@@ -1,4 +1,4 @@
-// Folders outside the repo by logical name (ADR-0081): the defaults live in project.yaml's
+// Folders outside the repo by logical name (ADR-0093): the defaults live in project.yaml's
 // `workspace` section, and a git-ignored workspace.local.yaml in the main folder overrides them.
 // Every path is relative to the main folder, so it resolves the same from the ticket folder.
 import { dirname, join, relative, resolve, sep } from 'node:path'

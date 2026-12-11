@@ -107,7 +107,7 @@ Environment variable `SENTRY_DSN` (not a secret: it only lets a client send even
 
 Cloudflare cannot scope a token to one Worker or database, and both environments share one account. The separation between stg and prod is who holds the secret and the person's approval on `prod`, not a Cloudflare boundary. The first deploy worked with exactly these permissions; whether `Account Settings: Read` can be dropped is untested.
 
-The agents' App cannot approve deployments or edit workflows ([ADR-0041](../adr/0041-agent-boundaries.md)).
+The agents' App cannot approve deployments or edit workflows ([ADR-0093](../adr/0093-agents-and-harness.md)).
 
 ## When the smoke fails
 

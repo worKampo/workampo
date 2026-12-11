@@ -28,7 +28,7 @@ Several of these options are chosen when the resource or the account is created 
   - **Workers and Workflows** process in the data center closest to the user (limiting it to the EU is an Enterprise plan feature): Workflow parameters carry only ids, never personal data.
   - **Logs and Sentry**: no personal data in events (ids, not emails), with Sentry data scrubbing enabled.
 - **Privacy policy ([ADR-0027](0027-legal-and-data-protection.md))**: list of subprocessors (Cloudflare, WorkOS, Stripe, Brevo, Sentry and, if chosen, PostHog) with their location and the safeguards for international transfers.
-- **Who checks it**: the provisioning script always creates D1 and R2 with `--jurisdiction eu` and fails without it; the security review ([ADR-0032](0032-security-reviewer.md)) checks that nothing personal goes to KV, to Workflow parameters or to logs.
+- **Who checks it**: the provisioning script always creates D1 and R2 with `--jurisdiction eu` and fails without it; the security review ([ADR-0032](archive/0032-security-reviewer.md)) checks that nothing personal goes to KV, to Workflow parameters or to logs.
 
 ## Consequences
 

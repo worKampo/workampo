@@ -1,4 +1,4 @@
-// The `ticket` folder (ADR-0081): one linked worktree reused by every ticket. start and resume put it
+// The `ticket` folder (ADR-0093): one linked worktree reused by every ticket. start and resume put it
 // on the ticket's branch; the main folder is never switched (docs/procedures/work.md#the-ticket-folder).
 import { join, resolve } from 'node:path'
 import { mainFolder, workspaceFolder } from '../../workspace/workspace.mjs'

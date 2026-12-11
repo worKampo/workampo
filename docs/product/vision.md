@@ -27,10 +27,10 @@ Una base SaaS multitenant sobre Cloudflare sobre la que montar cualquier negocio
 Todos los PRDs y tickets los heredan.
 
 - **Aislamiento entre empresas**: ningún dato de una empresa es accesible desde otra. Comprobado por la suite de aislamiento (D29).
-- **Seguridad**: checklist de D32; zonas críticas siempre con revisión de seguridad.
-- **Accesibilidad**: WCAG 2.2 AA (D31).
+- **Seguridad**: checklist de [ADR-0093](../adr/0093-agents-and-harness.md); zonas críticas siempre con revisión de seguridad.
+- **Accesibilidad**: WCAG 2.2 AA ([ADR-0093](../adr/0093-agents-and-harness.md)).
 - **Internacionalización**: ningún texto visible al usuario en el código; fechas, números y moneda con `Intl` (D47).
-- **SEO**: páginas públicas con Lighthouse ≥ 90 en las cuatro categorías (D31).
+- **SEO**: páginas públicas con Lighthouse ≥ 90 en las cuatro categorías ([ADR-0093](../adr/0093-agents-and-harness.md)).
 - **Protección de datos**: RGPD (D27).
 - **Fiabilidad**: SLOs de D39.
 - **Coste**: cero en desarrollo y beta; producción con tráfico real probablemente en Workers Paid (5 $/mes).

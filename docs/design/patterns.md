@@ -135,7 +135,7 @@ The edit drawer ([component](components.md#drawer); not built yet, PRD #11 build
 
 ## Screen states
 
-Every screen specifies these states (D31 Specify):
+Every screen specifies these states (ADR-0093 Specify):
 
 | State | Pattern |
 |---|---|
@@ -219,7 +219,7 @@ In Tailwind, `lg:` (1024) is the single layout breakpoint; below it the touch la
 - All colours come from tokens; components never hardcode colours. `.dark` on `<html>` switches the token set.
 - **User preference** in My account: Light / Dark / **System** (default). System follows `prefers-color-scheme` and reacts to changes live. The choice is stored per user and applied before first paint to avoid a flash.
 - The app and the backoffice follow the preference above. **Marketing pages and each company's public page are light only**: they do not follow `prefers-color-scheme` (ADR-0070). Forced colours still work.
-- Check both themes in Verify (D31).
+- Check both themes in Verify (ADR-0093).
 
 ## Commercial emphasis (ADR-0070)
 
@@ -248,4 +248,4 @@ The worKampo landing, pricing, the marketing site and help or changelog pages th
   - **The legal footer**: without a session (sign in, code, invitation) «© {year} worKampo · Al continuar, aceptas los Términos y la Política de privacidad.»; with a session and on the system pages «© {year} worKampo · Términos · Privacidad». The year comes from the current date. «Términos» and «Política de privacidad» link to the legal pages; while those do not exist they are plain text, like «Legal» in «Sobre worKampo» (#266). On phone it may wrap to two lines.
   - **Language selector** (`/login` and `/login/code`, tickets 94 and 304): the [segmented control](components.md#choice-controls) EN · ES · CA at the right of the top bar, the same control as the [«Idioma» group](#app-shell) of the user menu: a radio group named «Idioma» for assistive technology only, with no visible label, each option named in its own language with its `lang` (English, Español, Català) and a tooltip equal to that name, in the order of `LANGUAGES`; the active one is checked, also when it comes from the browser. It comes before the card in the tab order: Tab enters the checked option and the arrows move and choose; the initial focus stays on the first field. On choosing, the option is busy (spinner, `aria-busy`) and the checked one stays the previous one while the texts load and the page stays in the old language, with no loader; then the whole screen switches at once without a reload, `<title>` included, the new option is checked, the typed email or code stays, the focus stays on the option, and the choice is saved in the technical cookie `__Host-lang` ([ADR-0047](../adr/0047-i18n-from-the-start.md#updates)). Of several quick changes with the arrows, only the last counts. If the texts fail to load, the previous option stays checked, no cookie is written and the error [toast](components.md#inverted-surfaces-toast-tooltip-save-bar) «No se pudo cambiar el idioma» shows with «Reintentar» (it asks for the same language again), the same text as the user menu; there is no banner in the card. If the cookie cannot be written, the change lasts for the visit, without a notice. On phone it keeps the component's touch height; at 200 % zoom the bar moves it to the next line. System pages have no selector.
   - **Up to 5 languages** (ticket 304): the interface language is a segmented control while there are up to 5 languages; past that it becomes a `Select`, here and in the user menu at once. The company's language in the create-company form is data, not the interface language, and stays a `Select`.
-- **No third-party scripts** (analytics, chat) on `/login` (D32); the font is self-hosted.
+- **No third-party scripts** (analytics, chat) on `/login` (ADR-0093); the font is self-hosted.

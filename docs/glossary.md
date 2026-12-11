@@ -116,7 +116,7 @@ What the orchestrator publishes on reaching moment 2: how to start it, test list
 
 ### protected acceptance scenario
 
-A Playwright end-to-end test per approved example, written before the implementation by someone other than the implementer, and reopened only with `/reopen-acceptance`. [ADR-0030](adr/0030-test-designer.md).
+A Playwright end-to-end test per approved example, written before the implementation by someone other than the implementer, and reopened only with `/reopen-acceptance`. [ADR-0093](adr/0093-agents-and-harness.md).
 
 ### walking skeleton
 

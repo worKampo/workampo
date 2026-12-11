@@ -1,10 +1,10 @@
 # Agents
 
-The orchestrator and the three subagents of the ticket cycle ([ADR-0021](../adr/0021-orchestrator-and-subagents.md), [ADR-0080](../adr/0080-agent-harness.md)); the cycle itself is in [cycle](../process/cycle.md). These files are the source of truth; `.claude/agents/<name>.md` only points here. The rest of the work is the orchestrator's, with the procedures of [docs/procedures/](../procedures/) and their skills in `.claude/skills/`.
+The orchestrator and the three subagents of the ticket cycle ([ADR-0093](../adr/0093-agents-and-harness.md)); the cycle itself is in [cycle](../process/cycle.md). These files are the source of truth; `.claude/agents/<name>.md` only points here. The rest of the work is the orchestrator's, with the procedures of [docs/procedures/](../procedures/) and their skills in `.claude/skills/`.
 
 | File | What it is |
 |---|---|
-| [orchestrator](orchestrator.md) | The main session of a ticket (the coder session): talks to the person, does the work of each step, owns moments, stops, loops, `.work/PROGRESS.md`, waves and briefs; also the product session (refines and designs the UI) and the delivery session (opens and follows the ticket sessions), which never implement ([ADR-0081](../adr/0081-coordinator-and-ticket-folder.md)) |
+| [orchestrator](orchestrator.md) | The main session of a ticket (the coder session): talks to the person, does the work of each step, owns moments, stops, loops, `.work/PROGRESS.md`, waves and briefs; also the product session (refines and designs the UI) and the delivery session (opens and follows the ticket sessions), which never implement ([ADR-0093](../adr/0093-agents-and-harness.md)) |
 | [routing](routing.md) | Levels, models, effort and escalation; the only file that names models |
 | [test-designer](test-designer.md) | Writes the living-spec diff, failing tests and protected acceptance scenarios before any code |
 | [reviewer](reviewer.md) | Reviews the diff against the spec, one pass per launch: `spec`, `security`, `ui` |

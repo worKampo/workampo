@@ -21,7 +21,7 @@ documents:
   review: docs/process/review.md
   glossary: docs/glossary.md
 
-# Folders outside the repo by logical name (ADR-0081): paths relative to the main folder of the repo.
+# Folders outside the repo by logical name (ADR-0093): paths relative to the main folder of the repo.
 # workspace.local.yaml (git-ignored, in the main folder) overrides them on one machine (docs/procedures/work.md).
 workspace:
   ticket: ../workampo-wip
@@ -56,7 +56,7 @@ services:
     purpose: Workers, D1, KV
     admin: https://dash.cloudflare.com
   - name: CodeRabbit
-    purpose: AI review of every PR (ADR-0041)
+    purpose: AI review of every PR (ADR-0093)
     admin: https://app.coderabbit.ai
   - name: Renovate
     purpose: Dependency update PRs (ADR-0058)

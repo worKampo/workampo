@@ -63,7 +63,7 @@ export function start(io, { args, config }) {
   let parent
   const existing = readBranches(io).get(number)?.branch
   const branch = existing ?? branchName(issue)
-  // The main folder stays as it is: the ticket is worked in the `ticket` folder (ADR-0081).
+  // The main folder stays as it is: the ticket is worked in the `ticket` folder (ADR-0093).
   const folder = ticketFolderState(io, { branch, config })
   // Never gh issue develop: GitHub closes an issue whose linked branch is merged, before the
   // observation window that closes a ticket (ADR-0092). `git branch`, never `switch -c`: it
