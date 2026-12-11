@@ -6,7 +6,7 @@ El orchestrator hace el trabajo de cada paso con su procedimiento y lanza un sub
 
 ## Sessions and folders
 
-Tres sesiones trabajan, cada una con su papel, y la persona habla con dos ([ADR-0093](../adr/0093-agents-and-harness.md), sus Updates de 2026-12-05 y 2026-12-10). Los nombres se escriben igual en castellano y en inglés, sin traducir (la persona, 2026-12-10): «sesión product» y «sesión delivery» (`product session`, `delivery session`), con los papeles Product manager y Delivery coordinator; la sesión de un ticket es la «sesión coder» (`coder session`), con el papel Ticket orchestrator. Donde un documento explica cómo trabaja la sesión coder por dentro (los pasos, los subagentes), dice «orchestrator».
+Tres sesiones trabajan, cada una con su papel, y la persona habla con dos ([ADR-0093](../adr/0093-agents-and-harness.md)). Los nombres se escriben igual en castellano y en inglés, sin traducir (la persona, 2026-12-10): «sesión product» y «sesión delivery» (`product session`, `delivery session`), con los papeles Product manager y Delivery coordinator; la sesión de un ticket es la «sesión coder» (`coder session`), con el papel Ticket orchestrator. Donde un documento explica cómo trabaja la sesión coder por dentro (los pasos, los subagentes), dice «orchestrator».
 
 | Sesión (papel) | Qué hace | Qué no hace | Dónde |
 |---|---|---|---|
