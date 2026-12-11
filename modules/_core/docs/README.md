@@ -1,6 +1,6 @@
 # Living specs
 
-One file per domain in `modules/_core/docs/`. It describes the behaviour the product has **today**, and it is updated in the same PR as the code that changes it. The why lives in the ADRs, which are not rewritten ([ADR-0092](../../../docs/adr/0092-ticket-cycle-branches-and-flow-by-size.md), [ADR-0024](../../../docs/adr/0024-vision-domains-prds-and-tickets.md)).
+One file per domain in `modules/_core/docs/`. It describes the behaviour the product has **today**, and it is updated in the same PR as the code that changes it. The why lives in the ADRs, which are not rewritten ([ADR-0092](../../../docs/adr/0092-ticket-cycle-branches-and-flow-by-size.md), [ADR-0094](../../../docs/adr/0094-product-prds-and-order.md)).
 
 ## Domains
 
@@ -53,10 +53,10 @@ Design-system components (`packages/ui`) are not a domain: their rules and examp
 ## Changing a rule
 
 1. The examples are approved in the issue (moment 1, [ADR-0092](../../../docs/adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
-2. On the branch they are edited directly in the spec, marked `@wip(#n)`; the PR diff is the change spec ([ADR-0024](../../../docs/adr/0024-vision-domains-prds-and-tickets.md)).
+2. On the branch they are edited directly in the spec, marked `@wip(#n)`; the PR diff is the change spec ([ADR-0094](../../../docs/adr/0094-product-prds-and-order.md)).
 3. The `spec` pass of the reviewer checks that it matches what was approved.
 
-Every ticket that changes or clarifies behaviour updates the spec of its domain in the same PR, in every size. Examples come from the ticket format of [ADR-0034](../../../docs/adr/0034-prds-slicing-and-ticket-format.md): Gherkin, no Cucumber.
+Every ticket that changes or clarifies behaviour updates the spec of its domain in the same PR, in every size. Examples come from the ticket format of [ADR-0094](../../../docs/adr/0094-product-prds-and-order.md): Gherkin, no Cucumber.
 
 ## Example (illustrative, not a real rule)
 

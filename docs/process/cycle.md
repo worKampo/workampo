@@ -106,12 +106,12 @@ El agente puede subir el tamaño en cualquier momento; bajarlo solo lo decide la
 
 ## PRD lifecycle
 
-Un PRD en el tablero (la persona, 2026-12-01). Sus pasos P1 a P3: [ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md); las columnas: [ADR-0037](../adr/0037-roadmap-board-and-wip-limit.md).
+Un PRD en el tablero (la persona, 2026-12-01). Sus pasos P1 a P3 y las columnas: [ADR-0094](../adr/0094-product-prds-and-order.md).
 
 - Escribir el PRD (P1), trocearlo (P2) y crear sus tickets (P3) pasa en su issue, sin rama ni PR, mientras está en Backlog o Ready.
 - Todo ticket de un PRD es su sub-issue; no basta con «PRD #N» en el cuerpo. El tablero agrupa por padre y `pnpm work` lee el PRD del padre del ticket (`PRD #N` en la PR, trailer `PRD:`); la línea «PRD #N» del cuerpo solo es su respaldo cuando falta el padre.
 - El PRD pasa a Build cuando empieza su primer ticket y sigue en Build mientras tenga algún ticket abierto.
-- Se cierra con su último ticket y pasa a Done (salvo los PRD permanentes, Mantenimiento y Diferido técnico: no se cierran ni cambian de columna al acabar sus tickets, [ADR-0091](../adr/0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)), con el comentario "Outcome review" si tiene hipótesis.
+- Se cierra con su último ticket y pasa a Done (salvo los PRD permanentes, Mantenimiento y Diferido técnico: no se cierran ni cambian de columna al acabar sus tickets, [ADR-0094](../adr/0094-product-prds-and-order.md)), con el comentario "Outcome review" si tiene hipótesis.
 - Lo hace el orchestrator en el tablero: al empezar el primer ticket, mueve el PRD a Build (`pnpm work board move <prd> Build`) y añade como sub-issue el ticket que solo lo nombra en el cuerpo (`pnpm work sub-issue <prd> <n>`); al cerrar el último, cierra el PRD y mueve su tarjeta a Done (`pnpm work board move <prd> Done`). Si el último lo cerró un workflow (el job de staging o la ventana de observación), la siguiente sesión del orchestrator que encuentre un PRD no permanente en Build sin tickets abiertos lo cierra con `gh issue close <n>` como la App y mueve su tarjeta igual.
 
 ## Mandatory stops
@@ -165,8 +165,8 @@ Siempre a la persona, fuera del automatismo: los comentarios que contradicen un 
 
 - Estado actual: `.work/PROGRESS.md` hasta Document; comentario "Progress" de la PR durante la review; comentarios del issue en Staging y Release.
 - Un único comentario "Work log" en el issue recoge saltos de fase, paradas, hallazgos, rondas y el paquete de verificación; se edita con `pnpm work issue comment <n> --body-file <f> --replace`.
-- Varios tickets a la vez: dentro del límite WIP (2 en Build, 1 PRD en slicing, [ADR-0037](../adr/0037-roadmap-board-and-wip-limit.md)).
-- Mientras no existan las piezas de "Working foundation", se aplica el ciclo con las excepciones de [ADR-0035](../adr/0035-technical-work-and-bootstrap-prd.md) ([bootstrap](bootstrap.md)).
+- Varios tickets a la vez: dentro del límite WIP (2 en Build, 1 PRD en slicing, [ADR-0094](../adr/0094-product-prds-and-order.md)).
+- Mientras no existan las piezas de "Working foundation", se aplica el ciclo con las excepciones de [ADR-0094](../adr/0094-product-prds-and-order.md) ([bootstrap](bootstrap.md)).
 
 ## Commands
 

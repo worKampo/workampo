@@ -1,6 +1,6 @@
 # Local harness panel
 
-> Status: deferred · 2026-11-14 · picked up when several tickets run in parallel or it gets hard to see what is where. From decision D61 of the former decisions log; not part of the PRD "Working foundation". Until then: `pnpm work inbox` and the "Waiting on" field of the board ([ADR-0037](../adr/0037-roadmap-board-and-wip-limit.md), [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
+> Status: deferred · 2026-11-14 · picked up when several tickets run in parallel or it gets hard to see what is where. From decision D61 of the former decisions log; not part of the PRD "Working foundation". Until then: `pnpm work inbox` and the "Waiting on" field of the board ([ADR-0094](../adr/0094-product-prds-and-order.md), [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
 
 - **What it is**: `pnpm work ui`, a **local-only** page started with one command. It reads the same sources as `pnpm work` (`gh`, repo files, the `/health` of each Worker, `pnpm work status --json`) and is never deployed. A simple page served by the script itself, with no build and no new dependencies.
 - **Where it is seen** (2026-11-14): the command starts a Node server in `scripts/work/` and opens the browser at `http://127.0.0.1:<port>/?t=<token>`; it exists while the terminal stays open. The port is configurable in `project.yaml` ([ADR-0045](../adr/0045-project-profile.md)). It can also be opened in the browser panel of the Claude app. It is not visible from a phone: for that, use the GitHub board filtered by "Waiting on". On another machine ([multiple machines note](multiple-machines.md)) it is the same command, with nothing to sync.
@@ -21,7 +21,7 @@
 
 | View | What it shows | Where it comes from |
 |---|---|---|
-| By PRD | Tickets, PRs, versions in production (SHA and date), "Outcome review" if it had a hypothesis, and the learnings it left | Sub-issues, PRs, "Release verification" and "Outcome review" comments ([ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md)) |
+| By PRD | Tickets, PRs, versions in production (SHA and date), "Outcome review" if it had a hypothesis, and the learnings it left | Sub-issues, PRs, "Release verification" and "Outcome review" comments ([ADR-0094](../adr/0094-product-prds-and-order.md)) |
 | By spec rule | Why the rule is the way it is: the issues that changed it, with their intent and approved examples | `@issue(#n)` and `git log` of `modules/_core/docs/` ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)) |
 | Timeline | Deployments, decisions (ADRs) and learnings by date | Deployment workflow, `docs/adr/`, `docs/learnings.md` |
 | How the process went | Per ticket: size, rounds, stops and time of each moment | "Work log" comments ([ADR-0040](../adr/0040-process-metrics-and-monthly-review.md)) |

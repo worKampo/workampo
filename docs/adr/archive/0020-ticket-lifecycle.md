@@ -15,7 +15,7 @@ Revised 2026-11-14: **the person intervenes at three moments**, the same for all
 
 | Moment 🧑 | When | What the person does | What they receive |
 |---|---|---|---|
-| **1. Ask** | PRD and slicing ([ADR-0034](../0034-prds-slicing-and-ticket-format.md)); for standalone tickets, when creating the issue | Talks with the agent until everything is concrete. Approves the list of tickets with their size and **the examples of all the tickets at once** | PRD, tickets and, per ticket, intent and numbered Gherkin examples (E1, E2…), plus the UI section (with its level and, from level 2, mockup and screenshots, [ADR-0031](0031-ui-ux-designer.md)) if it applies and the Security section in L and critical zones |
+| **1. Ask** | PRD and slicing ([ADR-0034](0034-prds-slicing-and-ticket-format.md)); for standalone tickets, when creating the issue | Talks with the agent until everything is concrete. Approves the list of tickets with their size and **the examples of all the tickets at once** | PRD, tickets and, per ticket, intent and numbered Gherkin examples (E1, E2…), plus the UI section (with its level and, from level 2, mockup and screenshots, [ADR-0031](0031-ui-ux-designer.md)) if it applies and the Security section in L and critical zones |
 | **2. Check** | PR open, CI green and reviews addressed | Follows the test list locally (`pnpm work verify #n`) and, if they want, looks at the code pointed out. Approves the PR (merge) or returns findings | Verification package in the "Work log" comment of the issue |
 | **3. Publish** | Staging smoke green | Tests in staging only what is marked "Only verifiable in staging" and promotes to production | "Staging verification" comment and release summary |
 
@@ -23,7 +23,7 @@ The eleven named steps still exist for the agent. The table is the full path (L 
 
 | Stage | Step | Responsible | Artifact | Control |
 |---|---|---|---|---|
-| **Define** | 1. **Discover** | Researchers in parallel; in a PRD, the slicer ([ADR-0034](../0034-prds-slicing-and-ticket-format.md)) | Intent in the issue body: Problem · Proposed outcome · Affected users and systems · Constraints · Open questions · Agreements (format of Anthropic's AI-native SDLC playbook, plus the agreements) | 🧑 Moment 1 |
+| **Define** | 1. **Discover** | Researchers in parallel; in a PRD, the slicer ([ADR-0034](0034-prds-slicing-and-ticket-format.md)) | Intent in the issue body: Problem · Proposed outcome · Affected users and systems · Constraints · Open questions · Agreements (format of Anthropic's AI-native SDLC playbook, plus the agreements) | 🧑 Moment 1 |
 | | 2. **Specify** | Orchestrator (+ UI/UX and security if applicable) | Final numbered Gherkin examples (E1, E2…) in the issue; UI section ([ADR-0031](0031-ui-ux-designer.md)) and, in L and critical zones, Security section ([ADR-0032](0032-security-reviewer.md)) in the issue | 🧑 Moment 1 |
 | | 3. **Design** | Planner (L only) | `plan.md` (temporary on the branch): data model, API contracts, migrations, flags, analytics events, risks | Automatic reviewers; what is relevant moves to "Decisions made" |
 | | 4. **Tasks** | Planner + test designer ([ADR-0030](0030-test-designer.md)) | Living-spec diff on the branch (`@wip(#n)`) with the approved examples and their final `@id` (`pnpm specs:ids`, [ADR-0052](0052-living-specs-only-and-flow-by-size.md)); **protected acceptance scenarios** ([ADR-0030](0030-test-designer.md)); `tasks.md` with the failing tests (`it.fails`) as the first wave | `pnpm plan:check`; the spec reviewer checks that the spec and the scenarios contain exactly the approved examples |
@@ -62,7 +62,7 @@ The eleven named steps still exist for the agent. The table is the full path (L 
 - **Implement ↔ Verify loop**: maximum 3 iterations for failures against the spec; after that, stop 5. Rounds opened by the person at moment 2 do not count, but they are recorded in the "Work log" comment.
 - **Failing tests**: the unit and integration tests of the first wave are committed as expected failures (Vitest `it.fails`), so `pnpm check` and pre-commit stay green; the implementer removes the mark when implementing. Acceptance scenarios (`e2e/acceptance/`, [ADR-0030](0030-test-designer.md)) do not run in pre-commit nor count for the per-wave green; they must be green in `pnpm work pr` and in CI.
 - **UI and Security**: the UI/UX designer (states and flow; every ticket that touches the interface, S included) and the security reviewer (threat model; L and critical zones) write their sections in Specify, before moment 1, in the issue next to the intent. In Design (L only), `plan.md` collects only the technical items that follow from them (e.g. headers, validations); they do not reopen the spec.
-- **Several tickets at once**: the agent can carry several in parallel worktrees within the work-in-progress limit ([ADR-0037](../0037-roadmap-board-and-wip-limit.md)); the person checks them in batches.
+- **Several tickets at once**: the agent can carry several in parallel worktrees within the work-in-progress limit ([ADR-0037](0037-roadmap-board-and-wip-limit.md)); the person checks them in batches.
 - **Format of `tasks.md`**:
   ```markdown
   | ID | Task                               | Depends on | Touches                                                                          | Size | Level    | Status |
@@ -88,7 +88,7 @@ The eleven named steps still exist for the agent. The table is the full path (L 
 | Scope change | Something the examples did not contemplate | Back to moment 1 (examples approved again) or a new issue if not essential |
 
   Nothing is fixed without a task.
-- **Document (step 7)**: everything that must go in the same PR as the code is done here. It is checked that the living-spec diff covers all the changed behavior ([ADR-0024](../0024-vision-domains-prds-and-tickets.md)). Help ([ADR-0025](../0025-user-help-with-starlight.md)), changelog ([ADR-0026](../0026-user-changelog.md)) and screenshots ([ADR-0028](../0028-images-in-documentation.md)) are conditional: the orchestrator decides whether the change is visible with those rules and notes it in the package; the person can correct it at moment 2.
+- **Document (step 7)**: everything that must go in the same PR as the code is done here. It is checked that the living-spec diff covers all the changed behavior ([ADR-0024](0024-vision-domains-prds-and-tickets.md)). Help ([ADR-0025](../0025-user-help-with-starlight.md)), changelog ([ADR-0026](../0026-user-changelog.md)) and screenshots ([ADR-0028](../0028-images-in-documentation.md)) are conditional: the orchestrator decides whether the change is visible with those rules and notes it in the package; the person can correct it at moment 2.
 - **Staging and Release (steps 9 and 10)**: the code is already in `master`, so nothing goes back to the ticket branch. Findings are recorded as a comment in the issue:
 
 | Type | In Staging | In Release |
@@ -100,7 +100,7 @@ The eleven named steps still exist for the agent. The table is the full path (L 
 
   - Observation window in Release: a scheduled check launches the verifier, which reviews new errors in Sentry, Worker metrics and SLOs ([ADR-0039](../0039-operations-and-incidents.md)). If it comes out clean, the ticket moves to Close without intervention; if not, the person is notified and the table is followed. Duration set in the deploy runbook.
   - The ticket moves to Close only when the observation window of its Release comes out clean; `pnpm work close` closes it without asking.
-- **Bootstrap**: until the pieces of the "Working foundation" PRD exist (issues, CI, GitHub App, `pnpm work`, `plan:sync`), its tickets apply the cycle with the exceptions of [ADR-0035](../0035-technical-work-and-bootstrap-prd.md). See the [bootstrap](../../process/bootstrap.md).
+- **Bootstrap**: until the pieces of the "Working foundation" PRD exist (issues, CI, GitHub App, `pnpm work`, `plan:sync`), its tickets apply the cycle with the exceptions of [ADR-0035](0035-technical-work-and-bootstrap-prd.md). See the [bootstrap](../../process/bootstrap.md).
 - **Log**: in all sizes, phase jumps, stops, findings, rounds and the verification package are recorded in a single **"Work log"** comment of the issue, which the orchestrator edits (like "Progress"); the example ↔ test matrix is generated by CI in the "Verification" comment of the PR ([ADR-0052](0052-living-specs-only-and-flow-by-size.md)).
 
 ## Updates

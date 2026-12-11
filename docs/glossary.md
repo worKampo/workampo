@@ -6,7 +6,7 @@ One term per concept, grouped as in [ADR-0036](adr/0036-language-and-glossary.md
 
 ### company
 
-A business that uses the product; the unit that owns data and a public landing. Code name: tenant. [ADR-0024](adr/0024-vision-domains-prds-and-tickets.md).
+A business that uses the product; the unit that owns data and a public landing. Code name: tenant. [ADR-0094](adr/0094-product-prds-and-order.md).
 
 ### user
 
@@ -52,7 +52,7 @@ The company's public page, made of sections rendered to HTML in the Worker. [ADR
 
 ### vision
 
-`docs/product/vision.md`: vision, language policy, global non-functional requirements and roadmap; every PRD inherits it. [ADR-0024](adr/0024-vision-domains-prds-and-tickets.md).
+`docs/product/vision.md`: vision, language policy, global non-functional requirements and roadmap; every PRD inherits it. [ADR-0094](adr/0094-product-prds-and-order.md).
 
 ### domain
 
@@ -64,19 +64,19 @@ An `area:` label without a living spec that only filters the board: `platform`, 
 
 ### PRD
 
-Temporary product document and parent of its tickets; closed when its outcome is met. GitHub: parent issue labelled `type:prd`; the PRD is its body. [ADR-0034](adr/0034-prds-slicing-and-ticket-format.md).
+Temporary product document and parent of its tickets; closed when its outcome is met. GitHub: parent issue labelled `type:prd`; the PRD is its body. [ADR-0094](adr/0094-product-prds-and-order.md).
 
 ### hypothesis
 
-Optional PRD statement: "we believe that [change] will make [users] [behavior]; we will know when [metric] reaches [threshold] in [period]". GitHub: section of the PRD issue body. [ADR-0034](adr/0034-prds-slicing-and-ticket-format.md).
+Optional PRD statement: "we believe that [change] will make [users] [behavior]; we will know when [metric] reaches [threshold] in [period]". GitHub: section of the PRD issue body. [ADR-0094](adr/0094-product-prds-and-order.md).
 
 ### outcome review
 
-Comment added when closing a PRD that had a hypothesis, with the result and the decision (continue, adjust or withdraw). GitHub: "Outcome review" comment on the PRD issue. [ADR-0034](adr/0034-prds-slicing-and-ticket-format.md).
+Comment added when closing a PRD that had a hypothesis, with the result and the decision (continue, adjust or withdraw). GitHub: "Outcome review" comment on the PRD issue. [ADR-0094](adr/0094-product-prds-and-order.md).
 
 ### ticket
 
-One branch, one PR, one commit; its intent is the issue body and its change spec is the living-spec diff. GitHub: issue (always a sub-issue of a PRD, [ADR-0091](adr/0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)). [ADR-0024](adr/0024-vision-domains-prds-and-tickets.md).
+One branch, one PR, one commit; its intent is the issue body and its change spec is the living-spec diff. GitHub: issue (always a sub-issue of a PRD). [ADR-0094](adr/0094-product-prds-and-order.md).
 
 ### ticket size (S/M/L)
 
@@ -84,7 +84,7 @@ Risk and process class of a ticket, set by three questions in order and confirme
 
 ### task
 
-A piece of a ticket worth hours, committed one by one. GitHub: checkbox in the ticket's issue (row of `.work/tasks.md` on the branch). [ADR-0024](adr/0024-vision-domains-prds-and-tickets.md).
+A piece of a ticket worth hours, committed one by one. GitHub: checkbox in the ticket's issue (row of `.work/tasks.md` on the branch). [ADR-0094](adr/0094-product-prds-and-order.md).
 
 ### wave
 
@@ -92,11 +92,11 @@ A group of tasks after which `pnpm check` must be green; the first wave is the f
 
 ### living spec
 
-`modules/_core/docs/<domain>.md`: the current behaviour of a domain, always up to date. See [`modules/_core/docs/README.md`](../modules/_core/docs/README.md). [ADR-0024](adr/0024-vision-domains-prds-and-tickets.md).
+`modules/_core/docs/<domain>.md`: the current behaviour of a domain, always up to date. See [`modules/_core/docs/README.md`](../modules/_core/docs/README.md). [ADR-0094](adr/0094-product-prds-and-order.md).
 
 ### change spec
 
-The diff of the living spec in the ticket's PR: what changed; frozen from its approval. GitHub: PR diff. [ADR-0024](adr/0024-vision-domains-prds-and-tickets.md).
+The diff of the living spec in the ticket's PR: what changed; frozen from its approval. GitHub: PR diff. [ADR-0094](adr/0094-product-prds-and-order.md).
 
 ### @wip / @issue / @id
 
@@ -120,7 +120,7 @@ A Playwright end-to-end test per approved example, written before the implementa
 
 ### walking skeleton
 
-The first slice of a PRD: the minimal happy path end to end. [ADR-0034](adr/0034-prds-slicing-and-ticket-format.md).
+The first slice of a PRD: the minimal happy path end to end. [ADR-0094](adr/0094-product-prds-and-order.md).
 
 ### learning
 
@@ -128,7 +128,7 @@ A 1-3 line entry in `docs/learnings.md`: when it applies, rule, why, link. GitHu
 
 ### Definition of Ready / Done
 
-The checklists a ticket meets to enter Ready ([definition of ready](process/definition-of-ready.md)) and to be Done ([definition of done](process/definition-of-done.md)). GitHub: board columns Ready and Done. [ADR-0034](adr/0034-prds-slicing-and-ticket-format.md).
+The checklists a ticket meets to enter Ready ([definition of ready](process/definition-of-ready.md)) and to be Done ([definition of done](process/definition-of-done.md)). GitHub: board columns Ready and Done. [ADR-0094](adr/0094-product-prds-and-order.md).
 
 ## Delivery
 
@@ -146,7 +146,7 @@ The real platform with real services where each merge is deployed automatically 
 
 ### release
 
-A version in production under observation until the window closes. GitHub: board column Release. [ADR-0037](adr/0037-roadmap-board-and-wip-limit.md).
+A version in production under observation until the window closes. GitHub: board column Release. [ADR-0094](adr/0094-product-prds-and-order.md).
 
 ### rollback
 
@@ -174,7 +174,7 @@ Three-step migration pattern (expand, migrate, contract) so that a rollback neve
 
 ### observation window
 
-Period after release that must stay clean before the ticket is closed. It lasts 24 hours (docs/runbooks/deploy.md). GitHub: ticket moves to Done when it closes. [ADR-0034](adr/0034-prds-slicing-and-ticket-format.md).
+Period after release that must stay clean before the ticket is closed. It lasts 24 hours (docs/runbooks/deploy.md). GitHub: ticket moves to Done when it closes. [ADR-0094](adr/0094-product-prds-and-order.md).
 
 ## Operations
 

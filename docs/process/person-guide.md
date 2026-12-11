@@ -1,6 +1,6 @@
 # Person guide
 
-Qué abre y qué hace la persona en cada etapa. Los tres momentos: [cycle](cycle.md). Tablero: [ADR-0037](../adr/0037-roadmap-board-and-wip-limit.md).
+Qué abre y qué hace la persona en cada etapa. Los tres momentos: [cycle](cycle.md). Tablero: [ADR-0094](../adr/0094-product-prds-and-order.md).
 
 ## Two fixed tabs
 

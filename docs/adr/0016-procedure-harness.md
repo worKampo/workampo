@@ -25,7 +25,7 @@ Repeated work should not depend on manual steps or on one tool. Each procedure i
 | — | `critical-paths.md` | critical-zone paths that require `size:L` ([ADR-0052](archive/0052-living-specs-only-and-flow-by-size.md)) |
 | `pnpm specs:ids` | `living-specs.md` | assigns stable `@id`s to the examples of the living specs ([ADR-0052](archive/0052-living-specs-only-and-flow-by-size.md)) |
 | `pnpm plan:check` | `planning.md` | validates dependencies, cycles and overlaps in `tasks.md` ([ADR-0020](archive/0020-ticket-lifecycle.md)) |
-| `pnpm plan:sync` | — | writes the tasks of `tasks.md` as a checklist in the issue ([ADR-0034](0034-prds-slicing-and-ticket-format.md)) |
+| `pnpm plan:sync` | — | writes the tasks of `tasks.md` as a checklist in the issue ([ADR-0034](archive/0034-prds-slicing-and-ticket-format.md)) |
 | `pnpm db:migration:new --global\|--shard [--data]` | `db-migrations.md` | new migration: schema (wraps `drizzle-kit generate`) or reference data (`--data`, wraps `drizzle-kit generate --custom`); adds the headers of [ADR-0033](0033-expand-contract-migrations.md) and [ADR-0042](archive/0042-traceability.md) ([ADR-0044](0044-migrations-reference-data-seeds-and-backfills.md)) |
 | `pnpm db:lint-migrations` | `db-migrations.md` | blocks unauthorized contractions ([ADR-0033](0033-expand-contract-migrations.md)) |
 | `pnpm db:backward-compat` | `db-migrations.md` | runs the base's D1 tests against a PR's new migrations, in `check:ci` ([ADR-0033](0033-expand-contract-migrations.md)) |
@@ -43,7 +43,7 @@ Repeated work should not depend on manual steps or on one tool. Each procedure i
 | — | `REVIEW.md` (root) | PR review policy for human reviewers, agents and AI review ([ADR-0015](0015-agent-context-multi-tool.md)) |
 
 - **`PROGRESS.md`: current state of the work in progress**, so work can stop at any moment and resume.
-  - One per ticket branch (of any size, [ADR-0052](archive/0052-living-specs-only-and-flow-by-size.md)), at the repo root. The cycle of a PRD (P1–P3, [ADR-0034](0034-prds-slicing-and-ticket-format.md)) has no branch: its state goes in a "Progress" comment on the PRD issue. It is **overwritten**: only the current step, no history (history is in git and the issue).
+  - One per ticket branch (of any size, [ADR-0052](archive/0052-living-specs-only-and-flow-by-size.md)), at the repo root. The cycle of a PRD (P1–P3, [ADR-0034](archive/0034-prds-slicing-and-ticket-format.md)) has no branch: its state goes in a "Progress" comment on the PRD issue. It is **overwritten**: only the current step, no history (history is in git and the issue).
   - The orchestrator updates it at every step up to Document (step 7), at the end of each wave and always before stopping. It is committed on the branch so that it survives a change of machine, session or tool.
   - **The state changes place according to the phase**, always with the same format and overwritten:
 

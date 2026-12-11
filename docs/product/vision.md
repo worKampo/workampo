@@ -41,7 +41,7 @@ Lo imprescindible para que los primeros clientes prueben la herramienta. Vive en
 
 **Ninguna idea se queda fuera del proyecto, solo fuera del MVP.** Todo lo nuevo (una idea, una issue, un hallazgo) se captura como issue y se clasifica en uno de los dos milestones. Si solo una parte es imprescindible, se parte: esa parte va al MVP y el resto a Post-MVP, enlazadas entre sí. Una issue sin milestone está sin clasificar (salvo el Dependency Dashboard de Renovate, #2).
 
-El orden de la tabla es el de la cadena de «blocked by» entre PRD en GitHub, y dentro de cada PRD el de sus sub-issues: **GitHub manda; este documento es su espejo, no otra fuente** ([ADR-0091](../adr/0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)). Toda issue tiene un PRD padre. Va un PRD por delante: cuando la implementación entra en uno, el siguiente tiene hechos su P1 y su P2 y sus tickets en Ready; el que va después se trocea solo entonces (de uno en uno).
+El orden de la tabla es el de la cadena de «blocked by» entre PRD en GitHub, y dentro de cada PRD el de sus sub-issues: **GitHub manda; este documento es su espejo, no otra fuente** ([ADR-0094](../adr/0094-product-prds-and-order.md)). Toda issue tiene un PRD padre. Va un PRD por delante: cuando la implementación entra en uno, el siguiente tiene hechos su P1 y su P2 y sus tickets en Ready; el que va después se trocea solo entonces (de uno en uno).
 
 | # | PRD | En el MVP |
 |---|---|---|
@@ -63,7 +63,7 @@ De plataforma entran los casos límite del despliegue y de la ventana de observa
 
 ## Roadmap (Now / Next / Later)
 
-Sin fechas comprometidas. El orden es el de la cadena de PRD de GitHub ([ADR-0091](../adr/0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md), que cambia lo de «por valor y riesgo» de [ADR-0037](../adr/0037-roadmap-board-and-wip-limit.md)); este documento solo la copia. «Next» no es una sección: es el PRD siguiente de la cadena, el primero abierto tras el que se está implementando. Cada fila es un PRD, nombrado por su título; el único identificador es el número de issue ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
+Sin fechas comprometidas. El orden es el de la cadena de PRD de GitHub ([ADR-0094](../adr/0094-product-prds-and-order.md): ya no es «por valor y riesgo»); este documento solo la copia. «Next» no es una sección: es el PRD siguiente de la cadena, el primero abierto tras el que se está implementando. Cada fila es un PRD, nombrado por su título; el único identificador es el número de issue ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
 
 Columna "Dominios": specs vivas que toca el PRD (`access`, `companies`, `billing`, `public-site`); "(apoyo)" marca etiquetas que solo filtran el tablero (`platform`, `content`, `backoffice`), sin spec viva ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
 

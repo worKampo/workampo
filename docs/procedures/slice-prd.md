@@ -1,13 +1,13 @@
 # Procedure: slice a PRD
 
-Slice the vision into PRDs (roadmap) and an approved PRD into tickets, in a debate with the person. The orchestrator runs it at `max` ([routing](../agents/routing.md)). Rules: [ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md); who does it: [ADR-0093](../adr/0093-agents-and-harness.md).
+Slice the vision into PRDs (roadmap) and an approved PRD into tickets, in a debate with the person. The orchestrator runs it at `max` ([routing](../agents/routing.md)). Rules: [ADR-0094](../adr/0094-product-prds-and-order.md); who does it: [ADR-0093](../adr/0093-agents-and-harness.md).
 
 ## When
 
 - PRD cycle, step P2 Slice, before any ticket exists.
 - Again when a ticket's test list turns out long: cut it finer.
 - Again when a ticket's PR would pass 100 reviewable files (the estimate in [Tasks](plan-tasks.md#produces), or `pnpm work pr` refusing): cut it into tickets whose PRs have at most 100 each, every one closed by its own PR and staging smoke ([rule](../process/cycle.md#flow-by-size)).
-- Again when a new issue has no PRD it fits: look for its PRD before creating it ([ADR-0091](../adr/0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)); if none fits, slice a new one with this procedure. There are no standalone issues.
+- Again when a new issue has no PRD it fits: look for its PRD before creating it ([ADR-0094](../adr/0094-product-prds-and-order.md)); if none fits, slice a new one with this procedure. There are no standalone issues.
 - Not in tickets born after their PRD's slicing: those are sized in [refinement](refinement.md).
 
 ## Reads
@@ -29,7 +29,7 @@ Walking skeleton first; then slices by flow step, data variation, role or operat
 
 ## Technical PRD
 
-A PRD of `area:platform` (code structure, the harness, the launch) has a short P1: problem, scope and order, with no user examples or prototype. Its P2 is the list of its tickets in order, each a chore or a product ticket that fits it, with size and "Done when". The permanent PRDs, "Mantenimiento" and "Diferido técnico", have no P1 beyond their purpose and no order ([ADR-0091](../adr/0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)).
+A PRD of `area:platform` (code structure, the harness, the launch) has a short P1: problem, scope and order, with no user examples or prototype. Its P2 is the list of its tickets in order, each a chore or a product ticket that fits it, with size and "Done when". The permanent PRDs, "Mantenimiento" and "Diferido técnico", have no P1 beyond their purpose and no order ([ADR-0094](../adr/0094-product-prds-and-order.md)).
 
 ## One PRD ahead
 

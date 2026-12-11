@@ -7,7 +7,7 @@ date: 2026-11-14
 
 ## Context
 
-Adopted on 2026-11-12 (formerly proposal P-2). [ADR-0016](../0016-procedure-harness.md), [ADR-0020](0020-ticket-lifecycle.md), [ADR-0024](../0024-vision-domains-prds-and-tickets.md), [ADR-0034](../0034-prds-slicing-and-ticket-format.md), [ADR-0036](../0036-language-and-glossary.md), [ADR-0037](../0037-roadmap-board-and-wip-limit.md), [ADR-0040](../0040-process-metrics-and-monthly-review.md) and [ADR-0042](0042-traceability.md) are already aligned with it. Revised on 2026-11-14 with the three moments of [ADR-0020](0020-ticket-lifecycle.md): size no longer changes the person's points of intervention.
+Adopted on 2026-11-12 (formerly proposal P-2). [ADR-0016](../0016-procedure-harness.md), [ADR-0020](0020-ticket-lifecycle.md), [ADR-0024](0024-vision-domains-prds-and-tickets.md), [ADR-0034](0034-prds-slicing-and-ticket-format.md), [ADR-0036](../0036-language-and-glossary.md), [ADR-0037](0037-roadmap-board-and-wip-limit.md), [ADR-0040](../0040-process-metrics-and-monthly-review.md) and [ADR-0042](0042-traceability.md) are already aligned with it. Revised on 2026-11-14 with the three moments of [ADR-0020](0020-ticket-lifecycle.md): size no longer changes the person's points of intervention.
 
 **Problem**: every ticket left a frozen folder in `master` (`intent.md`, `spec.md`, `plan.md`, `tasks.md`, `verification.md`) that goes out of date the next day and nobody rereads; and the cycle weighed the same for a text tweak as for the session.
 
@@ -61,7 +61,7 @@ Adopted on 2026-11-12 (formerly proposal P-2). [ADR-0016](../0016-procedure-harn
   2. Does it add or change business rules (Gherkin examples of the living spec) or introduce a new interface pattern or component (level 3, [ADR-0031](0031-ui-ux-designer.md))? → **M**.
   3. Otherwise → **S**: a bug that restores the behaviour the spec already describes, texts, visual tweaks, chores with no behaviour change.
   - Edge cases: a bug that reveals an unwritten rule is **M** (it must be added to the living spec). Many S changes together are still S: size measures risk and process, not hours.
-- **When**: for the tickets of a PRD, in slicing (P2, [ADR-0034](../0034-prds-slicing-and-ticket-format.md)); for standalone ones (bugs, chores), when the issue is created, with a one-line justification from the agent. The person confirms it: without a confirmed size the ticket does not move to Ready (Definition of Ready, [ADR-0034](../0034-prds-slicing-and-ticket-format.md)) and `pnpm work start` does not start.
+- **When**: for the tickets of a PRD, in slicing (P2, [ADR-0034](0034-prds-slicing-and-ticket-format.md)); for standalone ones (bugs, chores), when the issue is created, with a one-line justification from the agent. The person confirms it: without a confirmed size the ticket does not move to Ready (Definition of Ready, [ADR-0034](0034-prds-slicing-and-ticket-format.md)) and `pnpm work start` does not start.
 - **Where**: issue label `size:S`, `size:M` or `size:L`; it is seen and filtered on the board, and `pnpm work status` and CI read it.
 - **If it changes along the way**:
   - **Raising** it can be done by the agent at any time: if it discovers the ticket touches something from question 1, it changes the label, notes it in "Decisions made" and follows the L path from the step it is at. It only stops if the reason is a mandatory stop of [ADR-0020](0020-ticket-lifecycle.md) (e.g. a critical zone the spec does not cover).
@@ -84,7 +84,7 @@ Adopted on 2026-11-12 (formerly proposal P-2). [ADR-0016](../0016-procedure-harn
 
   - `status` does not create another source of truth: it only reads `PROGRESS.md`, the "Progress" comment, the issue's checklist and the board.
   - Common rules: repeatable without duplicating anything if cut halfway, `--dry-run`, failures with a clear message, no credentials of their own (they use the `git` and `gh` session, [ADR-0041](0041-agent-boundaries.md)).
-  - No commands to move cards or edit tasks by hand: `start`, `pr` and `close` do that, and the deployment workflow moves the cards to Staging, Release and Done ([ADR-0037](../0037-roadmap-board-and-wip-limit.md)).
+  - No commands to move cards or edit tasks by hand: `start`, `pr` and `close` do that, and the deployment workflow moves the cards to Staging, Release and Done ([ADR-0037](0037-roadmap-board-and-wip-limit.md)).
   - They are built in chore 5 of "Working foundation" together with `specs:ids`, `plan:check`, `plan:sync`, `db:seed`, `db:backfill` and the CI check of the acceptance scenarios (commit order and `/reopen-acceptance`, [ADR-0030](0030-test-designer.md)).
 - **Learnings** in `docs/learnings.md` (in English, in `master`):
   - `AGENTS.md` requires reading the general section and that of each domain the ticket touches.
@@ -92,7 +92,7 @@ Adopted on 2026-11-12 (formerly proposal P-2). [ADR-0016](../0016-procedure-harn
   - They enter when closing a ticket (proposed in the closing comment), when an error repeats or after a postmortem. The agent adds the learning to the next PR it opens, and the person sees it at their moment 2; if there is none within a week, it opens a small `docs:` PR.
   - They leave when they become an automatic check (lint, test, CI check) or a line of `AGENTS.md`.
   - Limit of about 100 lines: if exceeded, it is pruned or converted.
-- **Outcomes (outcome-driven, minimal version)**: the PRD may carry a hypothesis in its issue; if it does, an "Outcome review" comment is added when it is closed ([ADR-0034](../0034-prds-slicing-and-ticket-format.md)). None of this goes into the living spec.
+- **Outcomes (outcome-driven, minimal version)**: the PRD may carry a hypothesis in its issue; if it does, an "Outcome review" comment is added when it is closed ([ADR-0034](0034-prds-slicing-and-ticket-format.md)). None of this goes into the living spec.
 - **Ritual**: 15-minute monthly review ([ADR-0040](../0040-process-metrics-and-monthly-review.md)): automatic metrics from GitHub and CI, pruning of `learnings.md` and roadmap.
 - **Traceability** ([ADR-0042](0042-traceability.md)): it relies on issue → branch → PR, the trailers and the `@issue` tags; there is no frontmatter of tickets or PRDs to validate.
 
@@ -106,4 +106,4 @@ Ruled out for now: a per-ticket signal, a separate outcome-review step, a retire
 - **2026-11-28** (the person, ticket 218): in the commands table, "creates or updates the branch's worktree, resets the local database with the seed" of `pnpm work verify` is superseded: it uses one shared folder, the database is an explicit choice on every run (`--fresh-data` resets it with the seed, `--keep-data` keeps it and applies the missing migrations), `--live` adds Vite with HMR and `--pull` updates a running check to the pushed code. `pnpm work start` also checks the refinement's age. How: [work](../../procedures/work.md#verify).
 - **2026-12-04** (the person, ticket 262): the shared folder of `pnpm work verify` is the `ticket` folder where the ticket is worked; `verify` no longer switches or resets it and refuses uncommitted or unpushed code ([ADR-0081](0081-coordinator-and-ticket-folder.md)).
 - **2026-12-05** (the person, ticket 277): [ADR-0084](0084-ui-design-approval-in-every-ticket.md) replaces two points: the UI design step is no longer only for M and L (S goes through it too, with the person's approval of the mockup before implementing), and in S that adds a turn of the person, against "the person intervenes the same in all sizes". Seen in ticket 266 (S): a visible line was implemented unseen.
-- **2026-12-10** (the person, ticket 391): there are no standalone tickets: every issue has a parent PRD ([ADR-0091](../0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)). Where this ADR says "standalone", read the tickets born after their PRD's slicing (a bug, a chore of a technical PRD): their size is proposed by the agent when the issue is created, as written here.
+- **2026-12-10** (the person, ticket 391): there are no standalone tickets: every issue has a parent PRD ([ADR-0091](0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)). Where this ADR says "standalone", read the tickets born after their PRD's slicing (a bug, a chore of a technical PRD): their size is proposed by the agent when the issue is created, as written here.

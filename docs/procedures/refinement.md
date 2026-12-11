@@ -1,8 +1,8 @@
 # Procedure: refinement
 
-Takes an issue, one that waits in Backlog or a firm one just created, and decides whether it moves to **Ready** or stays in **Backlog** with what it is missing. Why: [ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md) (ticket format and Definition of Ready), [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md) (size), [ADR-0037](../adr/0037-roadmap-board-and-wip-limit.md) (board).
+Takes an issue, one that waits in Backlog or a firm one just created, and decides whether it moves to **Ready** or stays in **Backlog** with what it is missing. Why: [ADR-0094](../adr/0094-product-prds-and-order.md) (ticket format, Definition of Ready and board), [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md) (size).
 
-Refinement never moves a ticket to Define: Define is the first stage of an M or L ticket once `pnpm work start` runs ([cycle](../process/cycle.md)). Tickets of a PRD are refined in its slicing (P2); this procedure is for issues born after that slicing (a bug, a chore of a technical PRD, a note that became concrete) and for PRD tickets that changed since it. Every issue has a parent PRD and a position in it ([ADR-0091](../adr/0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)): there are no standalone issues.
+Refinement never moves a ticket to Define: Define is the first stage of an M or L ticket once `pnpm work start` runs ([cycle](../process/cycle.md)). Tickets of a PRD are refined in its slicing (P2); this procedure is for issues born after that slicing (a bug, a chore of a technical PRD, a note that became concrete) and for PRD tickets that changed since it. Every issue has a parent PRD and a position in it ([ADR-0094](../adr/0094-product-prds-and-order.md)): there are no standalone issues.
 
 ## When
 
