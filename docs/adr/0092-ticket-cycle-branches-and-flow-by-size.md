@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-12-11
-related: [16, 21, 33, 34, 37, 39, 43, 44, 56, 60, 80, 81, 91, 399, 400]
+related: [13, 16, 20, 21, 23, 33, 34, 37, 39, 42, 43, 44, 52, 56, 60, 67, 68, 80, 81, 83, 84, 91]
 ---
 
 # ADR-0092: The ticket cycle, branches and flow by size
