@@ -28,7 +28,7 @@ Folders outside the repo are named by their logical name in `project.yaml` (`tic
 - `.work/PROGRESS.md`: follow the [progress procedure](../procedures/progress.md). Update it at every step up to Document, at the end of each wave and always before stopping.
 - **"Work log"**: one comment on the issue, edited in place with `pnpm work issue comment <n> --body-file <f> --replace`: phase jumps, stops, findings, rounds and the verification package.
 - `.work/tasks.md` ([template](../process/templates/tasks.md)): set `Status` to `doing` when a task starts and `done` when its commit is made.
-- Issue checklist: synced from `.work/tasks.md` with `pnpm plan:sync` ([planning](../procedures/planning.md)), in the format of [ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md). In S, tick it directly.
+- Issue checklist: synced from `.work/tasks.md` with `pnpm plan:sync` ([planning](../procedures/planning.md)), in the format of [ADR-0094](../adr/0094-product-prds-and-order.md). In S, tick it directly.
 - Formats of headers, commits and trailers: [traceability](../procedures/traceability.md).
 - The PRD's card: to Build when its first ticket starts, closed with its last ticket (not the permanent PRDs Mantenimiento and Diferido técnico, whose card stays where it is), every ticket a sub-issue of it (`pnpm work board move`, `pnpm work sub-issue`; [PRD lifecycle](../process/cycle.md#prd-lifecycle)).
 
@@ -36,7 +36,7 @@ Folders outside the repo are named by their logical name in `project.yaml` (`tic
 
 The orchestrator does the work of each step itself, following the procedure; each procedure has a skill in `.claude/skills/` that points to it ([ADR-0093](../adr/0093-agents-and-harness.md)).
 
-PRD cycle ([ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md)): facts with `Explore` searches (P1), [design UI](../procedures/design-ui.md) with a navigable prototype when the PRD brings new interface (P1), [threat model](../procedures/threat-model.md) if it applies (P1), [slice PRD](../procedures/slice-prd.md) (P2). Tickets born after their PRD's slicing: [refinement](../procedures/refinement.md).
+PRD cycle ([ADR-0094](../adr/0094-product-prds-and-order.md)): facts with `Explore` searches (P1), [design UI](../procedures/design-ui.md) with a navigable prototype when the PRD brings new interface (P1), [threat model](../procedures/threat-model.md) if it applies (P1), [slice PRD](../procedures/slice-prd.md) (P2). Tickets born after their PRD's slicing: [refinement](../procedures/refinement.md).
 
 Ticket cycle ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)):
 

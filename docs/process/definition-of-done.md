@@ -1,6 +1,6 @@
 # Definition of Done
 
-Un ticket está hecho cuando la ventana de observación de su Release sale limpia. Fuente: [ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md), [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md).
+Un ticket está hecho cuando la ventana de observación de su Release sale limpia. Fuente: [ADR-0094](../adr/0094-product-prds-and-order.md), [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 Esa condición incluye:
 

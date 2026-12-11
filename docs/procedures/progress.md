@@ -18,7 +18,7 @@ Same format and always overwritten; only the place changes with the phase ([ADR-
 | Steps 1-7 (up to Document) | `.work/PROGRESS.md` on the branch |
 | Pull request (step 8) | One **"Progress"** comment on the PR, edited by the orchestrator. `pnpm work pr` copies the content there and deletes the temporary files in the same commit |
 | Staging and Release (steps 9-10) | Issue comments |
-| PRD cycle (P1-P3) | **"Progress"** comment on the PRD issue: a PRD has no branch ([ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md)) |
+| PRD cycle (P1-P3) | **"Progress"** comment on the PRD issue: a PRD has no branch ([ADR-0094](../adr/0094-product-prds-and-order.md)) |
 
 ## Reading order at session start
 
