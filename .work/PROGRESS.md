@@ -1,10 +1,10 @@
 # Progress
 
 PRD #380 · Ticket #421 avisos-entre-las-sesiones-delivery-coder · Branch: feature/421-avisos-entre-las-sesiones-delivery-coder
-Step: Build › Implement
-Done in this step: —
+Step: Pull request › prepared
+Done in this step: E1 to E6 in cycle.md, orchestrator.md, skill ticket, CLAUDE.md, refinement.md, definition-of-ready.md, AGENTS.md point 1, agents README; pnpm check green
 In progress: —
-Next: if the Refinement says it touches the UI, design UI and wait for the person's approval (stop 6), then implement the issue's checklist (docs/process/cycle.md)
-Waiting for human: —
+Next: the product session reviews git diff master...<branch> (Refinement says so); then the person opens the PR with the command pnpm work pr prints and comments @coderabbitai review; then pnpm work review <pr> --wait
+Waiting for human: review of the diff by the product session
 Open questions: —
-Updated: 2026-12-11 15:47
+Updated: 2026-12-11 16:00
