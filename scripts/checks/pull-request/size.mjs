@@ -1,4 +1,4 @@
-// `size:` on the issue, and `size:L` when the diff touches a critical path (ADR-0052).
+// `size:` on the issue, and `size:L` when the diff touches a critical path (ADR-0092).
 import { matchesGlob } from 'node:path/posix'
 
 export const name = 'Size'

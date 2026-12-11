@@ -43,7 +43,7 @@ test('a refinement under 14 days (or any age) with no later commit on a named pa
   assert.equal((await age([comment], { laterCommits: [unnamed, before] })).ok, true)
 })
 
-test('a refinement 14, 15 or 100 days old with no later commit on a named path is ok (ADR-0083)', async () => {
+test('a refinement 14, 15 or 100 days old with no later commit on a named path is ok (ADR-0092)', async () => {
   for (const created of ['2026-11-04T09:00:00Z', '2026-11-03T10:00:00Z', '2026-08-10T10:00:00Z']) {
     const comment = refinement(created)
     assert.deepEqual(await age([comment]), { ok: true, comment }, created)

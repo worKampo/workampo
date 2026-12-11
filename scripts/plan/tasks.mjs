@@ -1,4 +1,4 @@
-// Reads the tasks.md table and its Waves line (ADR-0020).
+// Reads the tasks.md table and its Waves line (ADR-0092).
 const cells = (line) =>
   line
     .replace(/^\s*\|/, '')

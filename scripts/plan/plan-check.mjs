@@ -1,4 +1,4 @@
-// Validates .work/tasks.md: dependencies, cycles, waves and file collisions inside a wave (ADR-0020).
+// Validates .work/tasks.md: dependencies, cycles, waves and file collisions inside a wave (ADR-0092).
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { parseTasks } from './tasks.mjs'

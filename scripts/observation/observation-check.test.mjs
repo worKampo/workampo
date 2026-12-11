@@ -216,7 +216,7 @@ test('a later verdict needing the person stops the retried close of a clean one'
   assert.equal(ticketAction(OPEN, { comments: [earlier, clean], sha: 'bbb', authors }), 'close')
 })
 
-// ADR-0083: tickets close on staging, so a prod batch window judges closed tickets too.
+// ADR-0092: tickets close on staging, so a prod batch window judges closed tickets too.
 const CLOSED = { state: 'closed', state_reason: 'completed' }
 
 test('a closed ticket with no trusted verdict for the SHA is judged', () => {
@@ -260,10 +260,10 @@ test('the verdict closes only a ticket still open on the read just before acting
   assert.equal(verdictStep({ issue: OPEN, action: 'close' }, true), 'skip')
 })
 
-test('a window that is not clean says a failure is a new bug ticket (ADR-0083)', () => {
+test('a window that is not clean says a failure is a new bug ticket (ADR-0092)', () => {
   const body = buildComment(deploy, signalsFor({ health: { error: 'HTTP 503' } }))
   assert.match(body, /^## Observation window: needs the person\n/)
-  assert.match(body, /ADR-0083/)
+  assert.match(body, /ADR-0092/)
   assert.match(body, /new bug ticket/i)
   assert.ok(body.endsWith(marker('bbb')))
 })

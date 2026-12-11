@@ -1,6 +1,6 @@
 name: traceability
 
-# Process and traceability rules on every PR (ADR-0042, ADR-0030, ADR-0052). The checks live in
+# Process and traceability rules on every PR (ADR-0092, ADR-0030, ADR-0092). The checks live in
 # scripts/checks/ so they can change without editing this workflow (the agents' App cannot).
 on:
   pull_request:

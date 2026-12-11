@@ -29,7 +29,7 @@ export function reviewReport({
   if (notice) lines.push(...noticeLines(notice, size))
   if (rounds >= MAX_ROUNDS)
     lines.push(
-      `Limit of ${MAX_ROUNDS} rounds reached (ADR-0020): what is left after this round goes to an issue with a milestone.`,
+      `Limit of ${MAX_ROUNDS} rounds reached (ADR-0092): what is left after this round goes to an issue with a milestone.`,
     )
 
   lines.push(

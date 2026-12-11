@@ -1,5 +1,5 @@
 // Judges the 24-hour observation window of each prod deploy: comments on every ticket of the batch
-// and closes the ones still open when clean (ADR-0083: tickets usually close on staging first).
+// and closes the ones still open when clean (ADR-0092: tickets usually close on staging first).
 // Usage: observation-check.mjs [--dry-run]
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

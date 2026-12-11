@@ -1,4 +1,4 @@
-// Every living-spec example has a test citing its @id and no test cites a missing one (ADR-0052).
+// Every living-spec example has a test citing its @id and no test cites a missing one (ADR-0092).
 import { writeFileSync } from 'node:fs'
 
 export const name = 'Examples and tests'

@@ -95,7 +95,7 @@ test('--allow-stale deploys even when a later commit affects a Worker', async ()
 
 const githubOutputOf = async (options, io) => githubOutput(await deploy(options, io))
 
-// ADR-0083: a current run (the staleness check ran and passed) closes its tickets on staging,
+// ADR-0092: a current run (the staleness check ran and passed) closes its tickets on staging,
 // whether it deployed a Worker or not.
 test('--allow-stale skips the staleness check, so it never outputs current=true', async () => {
   for (const [options, deployed] of [

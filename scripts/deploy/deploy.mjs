@@ -1,4 +1,4 @@
-// The only way to deploy, by hand and from CI (ADR-0013):
+// The only way to deploy, by hand and from CI (ADR-0092):
 //   node scripts/deploy/deploy.mjs <stg|prod> [--all] [--allow-stale]
 // Wrangler reads CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID; source maps need SENTRY_AUTH_TOKEN,
 // SENTRY_ORG and SENTRY_PROJECT. Tokens are only passed to child processes through the environment.
@@ -49,7 +49,7 @@ export async function deploy({ env, all, allowStale = false }, io) {
 }
 
 // The workflow skips the smoke and the comment when nothing was deployed;
-// current=true lets it close the run's tickets once staging and its smoke are green (ADR-0083).
+// current=true lets it close the run's tickets once staging and its smoke are green (ADR-0092).
 export function githubOutput({ workers, from, current }) {
   return `deployed=${workers.length > 0}\nfrom=${from}\n${current ? 'current=true\n' : ''}`
 }

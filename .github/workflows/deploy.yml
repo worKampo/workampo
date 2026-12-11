@@ -1,7 +1,7 @@
 name: deploy
 
 # Staging after every merge; production only when the person launches it by hand from master, on a SHA
-# whose staging run is green, and approves the prod Environment (ADR-0013, ADR-0023, ADR-0083).
+# whose staging run is green, and approves the prod Environment (ADR-0092).
 on:
   push:
     branches: [master]
@@ -80,7 +80,7 @@ jobs:
           owner: ${{ github.repository_owner }}
           permission-organization-projects: write
       # A current run closes the merge's tickets once staging and its smoke are green, Worker or not;
-      # a red smoke fails the job before this step and closes nothing (ADR-0083).
+      # a red smoke fails the job before this step and closes nothing (ADR-0092).
       - if: steps.deploy.outputs.current == 'true'
         run: node scripts/deploy/close-unobserved.mjs "$GITHUB_SHA" "$FROM_SHA"
         env:
@@ -88,7 +88,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BOARD_TOKEN: ${{ steps.board.outputs.token }}
 
-  # Launched by hand from master (ADR-0083); production computes its own diff, so one run deploys
+  # Launched by hand from master (ADR-0092); production computes its own diff, so one run deploys
   # every merge since the last prod deploy.
   prod:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'

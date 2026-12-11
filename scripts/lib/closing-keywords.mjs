@@ -1,6 +1,6 @@
 // GitHub closes an issue named after one of these words when the PR merges or the commit lands on
-// master. Tickets close only through their observation window, ADR-0068, or (pre-launch mode,
-// ADR-0083) the staging job's close after its smoke, never at the merge.
+// master. Tickets close only through their observation window, ADR-0092, or (pre-launch mode,
+// ADR-0092) the staging job's close after its smoke, never at the merge.
 const CLOSING =
   /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b\s*:?\s*(?:[\w.-]+\/[\w.-]+)?#(\d+)\b/gi
 

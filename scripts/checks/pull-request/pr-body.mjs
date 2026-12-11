@@ -1,4 +1,4 @@
-// `Ticket #N`, `PRD #M` when the ticket has a parent, `type:` / `area:` labels (ADR-0042), and no
+// `Ticket #N`, `PRD #M` when the ticket has a parent, `type:` / `area:` labels (ADR-0092), and no
 // GitHub closing keyword before an issue number, in the body or the title (ticket 291).
 import { CLOSING_HINT, closingRefs } from '../../lib/closing-keywords.mjs'
 
@@ -24,7 +24,7 @@ export function bodyErrors({ body, title = '', labels, ticket, parent }) {
 export function check(ctx) {
   // Renovate has no ticket: only its labels are checked.
   const ticket = ctx.isRenovate() ? null : ctx.ticket
-  // Pre-launch mode (ADR-0083): a missing Ticket or PRD line only warns.
+  // Pre-launch mode (ADR-0092): a missing Ticket or PRD line only warns.
   return bodyErrors({
     body: ctx.env.PR_BODY ?? '',
     title: ctx.title(),

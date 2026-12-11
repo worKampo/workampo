@@ -1,4 +1,4 @@
-// Ticket cycle commands (ADR-0052): node scripts/work/work.mjs [command] [args]
+// Ticket cycle commands (ADR-0092): node scripts/work/work.mjs [command] [args]
 // gh and git run as child processes with argument arrays; tokens only travel through the environment.
 import { execFileSync, spawn } from 'node:child_process'
 import {

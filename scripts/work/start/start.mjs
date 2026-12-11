@@ -58,7 +58,7 @@ export function start(io, { args, config }) {
   const size = sizeOf(issue.labels)
   if (size === '?')
     throw new Error(
-      `#${number} has no size: label: the person confirms size:S, size:M or size:L first (ADR-0052).`,
+      `#${number} has no size: label: the person confirms size:S, size:M or size:L first (ADR-0092).`,
     )
   let parent
   const existing = readBranches(io).get(number)?.branch
@@ -66,7 +66,7 @@ export function start(io, { args, config }) {
   // The main folder stays as it is: the ticket is worked in the `ticket` folder (ADR-0081).
   const folder = ticketFolderState(io, { branch, config })
   // Never gh issue develop: GitHub closes an issue whose linked branch is merged, before the
-  // observation window that closes a ticket (ADR-0020). `git branch`, never `switch -c`: it
+  // observation window that closes a ticket (ADR-0092). `git branch`, never `switch -c`: it
   // creates the branch without checking it out here.
   // --no-track: the ticket branch must never pull from master; the person's push sets its upstream.
   if (existing) {

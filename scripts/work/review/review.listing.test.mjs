@@ -269,6 +269,6 @@ test('review: the third CodeRabbit review warns that leftovers go to an issue', 
 
   assert.match(
     io.output.join('\n'),
-    /round 3 \(limit 3\)\nLimit of 3 rounds reached \(ADR-0020\).*issue with a milestone/,
+    /round 3 \(limit 3\)\nLimit of 3 rounds reached \(ADR-0092\).*issue with a milestone/,
   )
 })
