@@ -1,17 +1,17 @@
 # Procedure: `.work/PROGRESS.md`
 
-Current state of the work in progress, so work can stop at any moment (machine, session or tool change) and resume. Why: [ADR-0016](../adr/0016-procedure-harness.md), [ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md).
+Current state of the work in progress, so work can stop at any moment (machine, session or tool change) and resume. Why: [ADR-0016](../adr/0016-procedure-harness.md), [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ## Rules
 
 - One per ticket branch, any size, at the repo root.
 - **Overwritten**: only the current step, no history (history is in git and the issue).
 - The orchestrator updates it at every step up to Document (step 7), at the end of each wave and always before stopping. It is committed on the branch.
-- Never reaches `master`: it is a branch temporary, like `.work/plan.md` and `.work/tasks.md` (CI rejects the PR if any exists, [ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md), [ADR-0042](../adr/0042-traceability.md)).
+- Never reaches `master`: it is a branch temporary, like `.work/plan.md` and `.work/tasks.md` (CI rejects the PR if any exists, [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
 
 ## Where the state lives
 
-Same format and always overwritten; only the place changes with the phase ([ADR-0020](../adr/0020-ticket-lifecycle.md)).
+Same format and always overwritten; only the place changes with the phase ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
 
 | Phase | Where |
 |---|---|

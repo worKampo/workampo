@@ -1,6 +1,6 @@
 # Definition of Done
 
-Un ticket está hecho cuando la ventana de observación de su Release sale limpia. Fuente: [ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md), [ADR-0020](../adr/0020-ticket-lifecycle.md), [ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md).
+Un ticket está hecho cuando la ventana de observación de su Release sale limpia. Fuente: [ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md), [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 Esa condición incluye:
 
@@ -17,4 +17,4 @@ Entonces el workflow de la ventana de observación cierra el issue; la sesión c
 
 ## Pre-launch mode
 
-Hasta el lanzamiento ([ADR-0083](../adr/0083-pre-launch-mode.md), [cycle](cycle.md#pre-launch-mode)), un ticket está hecho cuando su deploy a staging y su smoke acaban en verde, toque un Worker o no: el job de staging lo cierra como completado (la sesión no lo cierra; `pnpm work close` solo deja el aprendizaje y pone al día `master`, con el issue ya cerrado). Valen las casillas hasta "Staging: smoke verde"; el momento 3 y la ventana de observación por ticket no aplican. La ventana corre tras cada deploy a producción por lotes, que la persona lanza a mano; un fallo ahí es un ticket de bug nuevo y el ticket cerrado no se reabre. A la salida del modo vuelve la definición de arriba.
+Hasta el lanzamiento ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md), [cycle](cycle.md#pre-launch-mode)), un ticket está hecho cuando su deploy a staging y su smoke acaban en verde, toque un Worker o no: el job de staging lo cierra como completado (la sesión no lo cierra; `pnpm work close` solo deja el aprendizaje y pone al día `master`, con el issue ya cerrado). Valen las casillas hasta "Staging: smoke verde"; el momento 3 y la ventana de observación por ticket no aplican. La ventana corre tras cada deploy a producción por lotes, que la persona lanza a mano; un fallo ahí es un ticket de bug nuevo y el ticket cerrado no se reabre. A la salida del modo vuelve la definición de arriba.

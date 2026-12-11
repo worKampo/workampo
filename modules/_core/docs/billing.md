@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Planes, límites y flags por plan, pagos, periodo de gracia y cambios de plan. Sustituye al antiguo `billing` y a `flags` ([ADR-0052](../../../docs/adr/0052-living-specs-only-and-flow-by-size.md)).
+Planes, límites y flags por plan, pagos, periodo de gracia y cambios de plan. Sustituye al antiguo `billing` y a `flags` ([ADR-0092](../../../docs/adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
 
 ## Rules
 

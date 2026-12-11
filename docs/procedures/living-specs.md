@@ -1,6 +1,6 @@
 # Procedure: living specs and example ids
 
-Format and tags: [modules/_core/docs/README.md](../../modules/_core/docs/README.md). Why: [ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md).
+Format and tags: [modules/_core/docs/README.md](../../modules/_core/docs/README.md). Why: [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ## Ids: `pnpm specs:ids [--check]`
 

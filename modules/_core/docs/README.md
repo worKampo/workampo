@@ -1,6 +1,6 @@
 # Living specs
 
-One file per domain in `modules/_core/docs/`. It describes the behaviour the product has **today**, and it is updated in the same PR as the code that changes it. The why lives in the ADRs, which are not rewritten ([ADR-0052](../../../docs/adr/0052-living-specs-only-and-flow-by-size.md), [ADR-0024](../../../docs/adr/0024-vision-domains-prds-and-tickets.md)).
+One file per domain in `modules/_core/docs/`. It describes the behaviour the product has **today**, and it is updated in the same PR as the code that changes it. The why lives in the ADRs, which are not rewritten ([ADR-0092](../../../docs/adr/0092-ticket-cycle-branches-and-flow-by-size.md), [ADR-0024](../../../docs/adr/0024-vision-domains-prds-and-tickets.md)).
 
 ## Domains
 
@@ -15,7 +15,7 @@ Support labels (`area:platform`, `area:content`, `area:backoffice`) have no spec
 
 ## Mold
 
-Every spec has these four sections, in this order ([ADR-0052](../../../docs/adr/0052-living-specs-only-and-flow-by-size.md)):
+Every spec has these four sections, in this order ([ADR-0092](../../../docs/adr/0092-ticket-cycle-branches-and-flow-by-size.md)):
 
 | Section      | Content                                                                                  |
 | ------------ | ---------------------------------------------------------------------------------------- |
@@ -38,7 +38,7 @@ When a domain exceeds about 300 lines it becomes a folder (`modules/_core/docs/c
 
 ## Marks
 
-Gherkin tags ([ADR-0052](../../../docs/adr/0052-living-specs-only-and-flow-by-size.md), [ADR-0042](../../../docs/adr/0042-traceability.md)):
+Gherkin tags ([ADR-0092](../../../docs/adr/0092-ticket-cycle-branches-and-flow-by-size.md)):
 
 | Mark                       | Where           | Meaning                                                                                                                                                                                                                                                                                                                                                              |
 | -------------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -52,7 +52,7 @@ Design-system components (`packages/ui`) are not a domain: their rules and examp
 
 ## Changing a rule
 
-1. The examples are approved in the issue (moment 1, [ADR-0020](../../../docs/adr/0020-ticket-lifecycle.md)).
+1. The examples are approved in the issue (moment 1, [ADR-0092](../../../docs/adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
 2. On the branch they are edited directly in the spec, marked `@wip(#n)`; the PR diff is the change spec ([ADR-0024](../../../docs/adr/0024-vision-domains-prds-and-tickets.md)).
 3. The `spec` pass of the reviewer checks that it matches what was approved.
 

@@ -22,7 +22,7 @@ Approved by the person on 2026-12-04 in PR #267 (ticket 262). Completes [ADR-002
 
 1. **Two roles talk with the person**:
    - The **coordinator**: conversation, research, debate, refinement, creating tickets, and the review before the PR of the tickets that touch process, ADRs, `AGENTS.md` or `docs/`, or that come out of one of its debates. It never implements.
-   - The **ticket orchestrator**: the cycle of one ticket ([ADR-0020](0020-ticket-lifecycle.md)), as in ADR-0021.
+   - The **ticket orchestrator**: the cycle of one ticket ([ADR-0020](archive/0020-ticket-lifecycle.md)), as in ADR-0021.
 2. **One clean context per ticket**: the ticket orchestrator starts with `pnpm work start <n>` and resumes from `.work/PROGRESS.md` or the "Progress" comment and the issue. One ticket at a time per folder.
 3. **Folders**:
    - The coordinator works in the repo's main folder, always on `master`, reading only. `pnpm work close` (after the merge) and `pnpm work sync` (on request) fast-forward its `master` to `origin/master`, only when it is clean and on `master`; they never merge, reset or discard.

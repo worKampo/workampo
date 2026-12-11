@@ -1,6 +1,6 @@
 # Definition of Ready
 
-Un ticket pasa de Backlog a Ready cuando cumple todo. Fuente: [ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md), [ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md).
+Un ticket pasa de Backlog a Ready cuando cumple todo. Fuente: [ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md), [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 - [ ] Capability, value y al menos un ejemplo (Gherkin, E1…).
 - [ ] Slicing de su PRD aprobado, siempre: todo ticket tiene un PRD padre (un PRD no lo tiene; [ADR-0091](../adr/0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)); el comentario «Refinement» dice su posición en él («3 de 8 en PRD #381») y ningún ticket depende de otro que va después. En los PRD permanentes, Mantenimiento (#384) y Diferido técnico (#390), que no tienen orden, el slicing es el propio PRD y el comentario dice «sin posición: PRD #384» en vez de un número.

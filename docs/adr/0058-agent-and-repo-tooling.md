@@ -18,7 +18,7 @@ Agents need current documentation before using an external API. The repo is publ
 
 | Tool | Used for | Roles |
 |---|---|---|
-| Official Cloudflare MCPs (documentation, observability, builds) | Workers, D1 and Workflows documentation; logs and metrics in the observation window ([ADR-0020](0020-ticket-lifecycle.md)) | Researcher, verifier |
+| Official Cloudflare MCPs (documentation, observability, builds) | Workers, D1 and Workflows documentation; logs and metrics in the observation window ([ADR-0020](archive/0020-ticket-lifecycle.md)) | Researcher, verifier |
 | Sentry MCP | Errors after the release; context of a bug | Verifier; implementer on bugs |
 | Stripe (MCP or documentation) | Checkout, Portal and webhooks; data in test mode | Researcher; implementer on `billing` |
 | shadcn MCP (official) | Explore and install registry components in `packages/ui`, respecting `components.md` | UI implementer |

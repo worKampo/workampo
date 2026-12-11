@@ -1,6 +1,6 @@
 # .work/tasks.md template
 
-Temporary file on the ticket branch. `pnpm work pr` deletes it when opening the PR; the checklist in the issue becomes the source ([ADR-0052](../../adr/0052-living-specs-only-and-flow-by-size.md)). Format: [ADR-0020](../../adr/0020-ticket-lifecycle.md).
+Temporary file on the ticket branch. `pnpm work pr` deletes it when opening the PR; the checklist in the issue becomes the source ([ADR-0092](../../adr/0092-ticket-cycle-branches-and-flow-by-size.md)). Format: this template.
 
 ```markdown
 | ID | Task                        | Depends on | Touches                       | Size | Level    | Status |

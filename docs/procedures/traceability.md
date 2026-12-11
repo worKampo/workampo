@@ -1,26 +1,26 @@
 # Procedure: traceability formats
 
-Exact formats so every piece can be navigated in both directions. Why: [ADR-0042](../adr/0042-traceability.md).
+Exact formats so every piece can be navigated in both directions. Why: [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ## Identifiers
 
 - Universal identifier: the GitHub issue number. PRD `#12`, ticket `#15`, task `#15/T3`. No other numbering.
 - In text, **with a space**: `PRD #12`, `Ticket #15`. In trailers: `PRD: #12`, `Refs: #15`.
 - Issue titles: PRDs carry the prefix `[PRD] Team`; tickets do not.
-- **Never a closing keyword** (`close`, `fix`, `resolve` and their forms) before `#n` in commits, PR titles or PR bodies, not even in a sentence like "the stg run closes #54": GitHub closes the issue at the merge and its card stays put. The ticket is closed in Close, after the observation window ([ADR-0020](../adr/0020-ticket-lifecycle.md)) or by ADR-0068. Use `Refs:` and "ticket N". Once the PR is open, `gh pr view <n> --json closingIssuesReferences` must list none. CI rejects it in commits, PR bodies and PR titles, and the `pnpm work` verbs refuse it in issues and comments.
+- **Never a closing keyword** (`close`, `fix`, `resolve` and their forms) before `#n` in commits, PR titles or PR bodies, not even in a sentence like "the stg run closes #54": GitHub closes the issue at the merge and its card stays put. The ticket is closed in Close, after the observation window ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)) or, in pre-launch mode, by the staging deploy ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)). Use `Refs:` and "ticket N". Once the PR is open, `gh pr view <n> --json closingIssuesReferences` must list none. CI rejects it in commits, PR bodies and PR titles, and the `pnpm work` verbs refuse it in issues and comments.
 
 ## Formats by piece
 
 | Piece | Format |
 |---|---|
 | Ticket ↔ PRD | Native GitHub sub-issue |
-| Branch | Created from `master` by `pnpm work start`, never with `gh issue develop` ([ADR-0067](../adr/0067-ticket-branches-not-linked.md)); name matches `^(feature\|bugfix\|hotfix)/\d+-[a-z0-9-]+$`, e.g. `feature/15-invite-by-email` |
+| Branch | Created from `master` by `pnpm work start`, never with `gh issue develop` ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)); name matches `^(feature\|bugfix\|hotfix)/\d+-[a-z0-9-]+$`, e.g. `feature/15-invite-by-email` |
 | Task commit | Conventional commit + trailers `Refs: #15` · `PRD: #12` · `Task: T3`, e.g. `feat(members): add POST /invitations` |
 | Reopened acceptance commit | Also the trailer `Reopen: <comment-id>`, the id of the person's `/reopen-acceptance` comment on the issue ([testing](testing.md#acceptance-scenarios)) |
 | PR title | Conventional commit |
 | PR body | `PRD #12` and `Ticket #15` (`PRD: none` if the ticket has no parent); filled by `pnpm work pr`, whose `## Summary` heading the summary file does not repeat. Same `type:` and `area:` labels as the ticket. "Plan", "Progress" and "Verification" are comments |
 | Commit on `master` (squash) | PR title + the PR number GitHub adds, e.g. `feat(members): invite members by email (#40)`; body with the trailers |
-| Living spec | One tag per `Rule:`: `@wip(#n)` on the branch, `@issue(#n)` on `master` (last issue that changed it) ([ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md)) |
+| Living spec | One tag per `Rule:`: `@wip(#n)` on the branch, `@issue(#n)` on `master` (last issue that changed it) ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)) |
 | Example ↔ test | `@id:<domain>-<issue>-<n>` (e.g. `@id:companies-15-1`), assigned by `pnpm specs:ids`, cited by its test |
 | ADR | Frontmatter `related: [12, 15]`, and `module: <id>` when it is about one module ([ADR index](../adr/README.md)) |
 | Help and changelog | Frontmatter not visible to the user: `ticket: 15` |
@@ -57,7 +57,7 @@ Run in CI on every PR (`.github/workflows/traceability.yml`) by `pnpm check:pr`,
 | Migrations | A `.sql` already on `master` is not edited, deleted or renamed; the issue of a `-- contract: #M` header is closed as completed ([migrations](db-migrations.md)) |
 | Duplicated `.tsx` | jscpd; warning only |
 
-**Pre-launch mode** ([ADR-0083](../adr/0083-pre-launch-mode.md), until launch): Acceptance order and the `Ticket #N` and `PRD #N` lines of the PR body report a warning instead of failing. commitlint, `Refs:` and the branch name stay blocking, because the close depends on them; so do the closing keyword, in the body and in the title, which would close the ticket at the merge, before its staging deploy, and the `type:`/`area:` labels, which feed the board and the monthly review. The monthly review counts the month's warnings ([ADR-0040](../adr/0040-process-metrics-and-monthly-review.md)). At the mode's exit they fail again.
+**Pre-launch mode** ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md), until launch): Acceptance order and the `Ticket #N` and `PRD #N` lines of the PR body report a warning instead of failing. commitlint, `Refs:` and the branch name stay blocking, because the close depends on them; so do the closing keyword, in the body and in the title, which would close the ticket at the merge, before its staging deploy, and the `type:`/`area:` labels, which feed the board and the monthly review. The monthly review counts the month's warnings ([ADR-0040](../adr/0040-process-metrics-and-monthly-review.md)). At the mode's exit they fail again.
 
 ### Learned in practice
 

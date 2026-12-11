@@ -56,11 +56,11 @@ The company's public page, made of sections rendered to HTML in the Worker. [ADR
 
 ### domain
 
-A business context with its own rules and vocabulary and a living spec: `access`, `companies`, `billing`, `public-site`. GitHub: label `area:<domain>`. [ADR-0052](adr/0052-living-specs-only-and-flow-by-size.md).
+A business context with its own rules and vocabulary and a living spec: `access`, `companies`, `billing`, `public-site`. GitHub: label `area:<domain>`. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ### support label
 
-An `area:` label without a living spec that only filters the board: `platform`, `content`, `backoffice`. GitHub: labels `area:platform`, `area:content`, `area:backoffice`. [ADR-0052](adr/0052-living-specs-only-and-flow-by-size.md).
+An `area:` label without a living spec that only filters the board: `platform`, `content`, `backoffice`. GitHub: labels `area:platform`, `area:content`, `area:backoffice`. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ### PRD
 
@@ -80,7 +80,7 @@ One branch, one PR, one commit; its intent is the issue body and its change spec
 
 ### ticket size (S/M/L)
 
-Risk and process class of a ticket, set by three questions in order and confirmed by the person; it decides how much work and automatic review precede moment 2. GitHub: label `size:S`, `size:M` or `size:L`. [ADR-0052](adr/0052-living-specs-only-and-flow-by-size.md).
+Risk and process class of a ticket, set by three questions in order and confirmed by the person; it decides how much work and automatic review precede moment 2. GitHub: label `size:S`, `size:M` or `size:L`. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ### task
 
@@ -100,19 +100,19 @@ The diff of the living spec in the ticket's PR: what changed; frozen from its ap
 
 ### @wip / @issue / @id
 
-Gherkin tags of the living spec: `@wip(#n)` rule under construction (never in `master`), `@issue(#n)` last issue that changed the rule, `@id:<domain>-<issue>-<n>` stable identifier of an example. GitHub: issue number `#n`. [ADR-0052](adr/0052-living-specs-only-and-flow-by-size.md).
+Gherkin tags of the living spec: `@wip(#n)` rule under construction (never in `master`), `@issue(#n)` last issue that changed the rule, `@id:<domain>-<issue>-<n>` stable identifier of an example. GitHub: issue number `#n`. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ### moment
 
-One of the three points where the person intervenes, the same for every size: 1 ask (approve examples), 2 check (approve the PR), 3 publish (approve production). [ADR-0020](adr/0020-ticket-lifecycle.md).
+One of the three points where the person intervenes, the same for every size: 1 ask (approve examples), 2 check (approve the PR), 3 publish (approve production). [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ### mandatory stop
 
-One of the six cases where the agent must stop and ask between moments: behaviour ambiguity, irreversible action, new cost or provider, uncovered critical zone, stuck, UI design not yet approved. [ADR-0020](adr/0020-ticket-lifecycle.md).
+One of the six cases where the agent must stop and ask between moments: behaviour ambiguity, irreversible action, new cost or provider, uncovered critical zone, stuck, UI design not yet approved. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ### verification package
 
-What the orchestrator publishes on reaching moment 2: how to start it, test list, what was checked, decisions made, what is not verifiable locally, code worth looking at. GitHub: "Work log" comment on the issue. [ADR-0020](adr/0020-ticket-lifecycle.md).
+What the orchestrator publishes on reaching moment 2: how to start it, test list, what was checked, decisions made, what is not verifiable locally, code worth looking at. GitHub: "Work log" comment on the issue. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ### protected acceptance scenario
 
@@ -124,7 +124,7 @@ The first slice of a PRD: the minimal happy path end to end. [ADR-0034](adr/0034
 
 ### learning
 
-A 1-3 line entry in `docs/learnings.md`: when it applies, rule, why, link. GitHub: proposed in the issue's closing comment. [ADR-0052](adr/0052-living-specs-only-and-flow-by-size.md).
+A 1-3 line entry in `docs/learnings.md`: when it applies, rule, why, link. GitHub: proposed in the issue's closing comment. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ### Definition of Ready / Done
 
@@ -134,15 +134,15 @@ The checklists a ticket meets to enter Ready ([definition of ready](process/defi
 
 ### PR
 
-Pull request: one ticket, squash-merged into `master`; carries the "Plan" and "Verification" comments. GitHub: pull request. [ADR-0042](adr/0042-traceability.md).
+Pull request: one ticket, squash-merged into `master`; carries the "Plan" and "Verification" comments. GitHub: pull request. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ### CI
 
-The automatic checks on every PR (`pnpm check`, traceability, example-to-test matrix). GitHub: GitHub Actions. [ADR-0013](adr/0013-ci-cd-with-github-actions.md).
+The automatic checks on every PR (`pnpm check`, traceability, example-to-test matrix). GitHub: GitHub Actions. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ### staging
 
-The real platform with real services where each merge is deployed automatically before production. [ADR-0023](adr/0023-branching-and-deployment.md).
+The real platform with real services where each merge is deployed automatically before production. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ### release
 
@@ -150,19 +150,19 @@ A version in production under observation until the window closes. GitHub: board
 
 ### rollback
 
-Returning a Worker to a previous version; it does not revert data or schema. GitHub: `wrangler rollback`. [ADR-0013](adr/0013-ci-cd-with-github-actions.md).
+Returning a Worker to a previous version; it does not revert data or schema. GitHub: `wrangler rollback`. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ### revert
 
-Undoing a merge on `master` when staging fails and it is not fixed right away. GitHub: revert of the squash commit. [ADR-0023](adr/0023-branching-and-deployment.md).
+Undoing a merge on `master` when staging fails and it is not fixed right away. GitHub: revert of the squash commit. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ### hotfix
 
-Urgent production fix (SEV1/SEV2) that passes through staging; follows the S path. GitHub: branch `hotfix/<issue>-<slug>`. [ADR-0023](adr/0023-branching-and-deployment.md).
+Urgent production fix (SEV1/SEV2) that passes through staging; follows the S path. GitHub: branch `hotfix/<issue>-<slug>`. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ### bugfix
 
-Fix of a bug that did not reach production or can wait; normal cycle. GitHub: branch `bugfix/<issue>-<slug>`, label `type:bug`. [ADR-0023](adr/0023-branching-and-deployment.md).
+Fix of a bug that did not reach production or can wait; normal cycle. GitHub: branch `bugfix/<issue>-<slug>`, label `type:bug`. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ### feature flag
 

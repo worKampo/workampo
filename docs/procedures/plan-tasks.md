@@ -19,7 +19,7 @@ The issue (intent, approved examples, UI and Security sections), the living spec
   - First wave: the failing tests (test designer).
   - `Touches`: exact paths or folders each task writes.
   - `Level` per [routing](../agents/routing.md), `max` in the "Always max" zones.
-  - Hot spots in sequence; `[P]` only for tasks that do not depend on each other and do not share files ([ADR-0020](../adr/0020-ticket-lifecycle.md)).
+  - Hot spots in sequence; `[P]` only for tasks that do not depend on each other and do not share files ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
   - Manual steps marked 🧑.
   - In its Notes, the PR size estimate: the files the PR will touch, adding up the `Touches`. Over 100 reviewable files, the session stops at the end-of-Tasks cut and proposes the cut into tickets ([rule](../process/cycle.md#flow-by-size), [slice](slice-prd.md#when)).
 

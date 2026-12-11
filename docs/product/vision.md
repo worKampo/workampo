@@ -63,9 +63,9 @@ De plataforma entran los casos límite del despliegue y de la ventana de observa
 
 ## Roadmap (Now / Next / Later)
 
-Sin fechas comprometidas. El orden es el de la cadena de PRD de GitHub ([ADR-0091](../adr/0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md), que cambia lo de «por valor y riesgo» de [ADR-0037](../adr/0037-roadmap-board-and-wip-limit.md)); este documento solo la copia. «Next» no es una sección: es el PRD siguiente de la cadena, el primero abierto tras el que se está implementando. Cada fila es un PRD, nombrado por su título; el único identificador es el número de issue (D42).
+Sin fechas comprometidas. El orden es el de la cadena de PRD de GitHub ([ADR-0091](../adr/0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md), que cambia lo de «por valor y riesgo» de [ADR-0037](../adr/0037-roadmap-board-and-wip-limit.md)); este documento solo la copia. «Next» no es una sección: es el PRD siguiente de la cadena, el primero abierto tras el que se está implementando. Cada fila es un PRD, nombrado por su título; el único identificador es el número de issue ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
 
-Columna "Dominios": specs vivas que toca el PRD (`access`, `companies`, `billing`, `public-site`); "(apoyo)" marca etiquetas que solo filtran el tablero (`platform`, `content`, `backoffice`), sin spec viva (D52).
+Columna "Dominios": specs vivas que toca el PRD (`access`, `companies`, `billing`, `public-site`); "(apoyo)" marca etiquetas que solo filtran el tablero (`platform`, `content`, `backoffice`), sin spec viva ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
 
 Hecho: **Working foundation** (PRD #4), cerrado el 2026-11-20; **Access and first company** (PRD #10).
 

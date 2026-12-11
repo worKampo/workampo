@@ -14,7 +14,7 @@ The product needs to store files (logos, avatars, documents, generated PDFs). It
 **Decision** (2026-11-14): files (logos, avatars, documents, generated PDFs) are stored in **R2**, private, behind the `_shared/storage/` adapter ([ADR-0053](0053-code-conventions.md)). It is built with the first PRD that needs it (probably the company logo in "Access and first company" or "Company public site").
 
 - **Where**:
-  - One bucket per environment: `files-stg` and `files-prod` ([ADR-0013](0013-ci-cd-with-github-actions.md)). R2 does not charge for egress; the free plan includes about 10 GB per month (confirm on the official page).
+  - One bucket per environment: `files-stg` and `files-prod` ([ADR-0013](archive/0013-ci-cd-with-github-actions.md)). R2 does not charge for egress; the free plan includes about 10 GB per month (confirm on the official page).
   - Keys by owner: `t/<tenant_id>/<type>/<file_id>.<ext>` for what belongs to a company; `u/<user_id>/avatar/<file_id>.webp` for what belongs to a person.
   - Metadata in the owner's database ([ADR-0053](0053-code-conventions.md)): `files` table in the shard (name, type, size, `uploaded_by`, `status`); the logo and the avatar, as a reference in `companies` and `users` of `DB_GLOBAL`, because the company selector uses them.
   - Locally and in tests, `wrangler dev` and Vitest simulate R2: no own fake of the adapter is needed.

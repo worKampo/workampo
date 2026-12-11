@@ -2,7 +2,7 @@
 
 ## Purpose
 
-El ciclo de vida de la empresa y todo lo que la compone: slug, ajustes, miembros y roles, invitaciones, propiedad y borrado. Una empresa es un tenant ([ADR-0052](../../../docs/adr/0052-living-specs-only-and-flow-by-size.md), [vision](../../../docs/product/vision.md)).
+El ciclo de vida de la empresa y todo lo que la compone: slug, ajustes, miembros y roles, invitaciones, propiedad y borrado. Una empresa es un tenant ([ADR-0092](../../../docs/adr/0092-ticket-cycle-branches-and-flow-by-size.md), [vision](../../../docs/product/vision.md)).
 
 ## Rules
 

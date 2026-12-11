@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0092
 date: 2026-11-19
 related: [39, 43, 45]
 ---
@@ -12,7 +12,7 @@ related: [39, 43, 45]
 
 ## Decision
 
-- `pnpm work start` creates the branch from an up-to-date `master`, never with `gh issue develop`; a branch already on GitHub is reused. Name and format do not change ([traceability](../procedures/traceability.md)).
+- `pnpm work start` creates the branch from an up-to-date `master`, never with `gh issue develop`; a branch already on GitHub is reused. Name and format do not change ([traceability](../../procedures/traceability.md)).
 - The PR is related to the issue by `Ticket #N` in its body, which GitHub shows in the issue's timeline, not by the *Development* section.
 - This supersedes the Branch and PR rows of ADR-0042 and the *Development* step of its navigation; the rest of ADR-0042 stands.
 

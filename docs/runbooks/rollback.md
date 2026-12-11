@@ -1,6 +1,6 @@
 # Runbook: rollback
 
-Return a Worker to a previous version. Decisions: [ADR-0013](../adr/0013-ci-cd-with-github-actions.md), [ADR-0033](../adr/0033-expand-contract-migrations.md), [ADR-0039](../adr/0039-operations-and-incidents.md). Deploys: [deploy.md](deploy.md).
+Return a Worker to a previous version. Decisions: [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md), [ADR-0033](../adr/0033-expand-contract-migrations.md), [ADR-0039](../adr/0039-operations-and-incidents.md). Deploys: [deploy.md](deploy.md).
 
 Target: the previous version serving in under 5 minutes from the decision.
 

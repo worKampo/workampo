@@ -17,7 +17,7 @@ Agents and people need one place with the data to find their way around the proj
 - **Rules**:
   - Never secrets: only their name and where they live. Public repo ([ADR-0043](0043-public-repo.md)): no emails or personal data; people, by role.
   - No duplicated configuration: what lives in `wrangler.jsonc` (D1/KV IDs) is named and referenced, not copied.
-  - Updated in the same PR that changes the infrastructure or adds a service (Document step, [ADR-0020](0020-ticket-lifecycle.md)); the spec reviewer checks it.
+  - Updated in the same PR that changes the infrastructure or adds a service (Document step, [ADR-0020](archive/0020-ticket-lifecycle.md)); the spec reviewer checks it.
   - `pnpm check` validates its structure with a Zod schema (three environments, URL per environment, nothing shaped like a secret).
 - It is created by ticket 4 of the "Working foundation" PRD and ticket 3 fills in the real data.
 

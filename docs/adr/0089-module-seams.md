@@ -73,7 +73,7 @@ Decided by the person (2026-12-08, ticket 330). It adds to ADR-0079 and ADR-0072
 ### 10. The card on Home
 
 - **The module declares:** one entry card in `module.ts` (its text key, the permission that shows it, its order) and exports its component from the `app/web/` entry: a title, a line of text, a link to its first page and, if it helps, a small summary read from the module's own API.
-- **The core:** shows on the company's Home (`/c/$slug`) the cards of the modules that are on and that the member may see, after the core's own, and loads each as a lazy piece. The Home never reads a module's tables. The design of the card is done, with its mockup and the person's approval, by the ticket that builds it ([ADR-0084](0084-ui-design-approval-in-every-ticket.md)).
+- **The core:** shows on the company's Home (`/c/$slug`) the cards of the modules that are on and that the member may see, after the core's own, and loads each as a lazy piece. The Home never reads a module's tables. The design of the card is done, with its mockup and the person's approval, by the ticket that builds it ([ADR-0084](archive/0084-ui-design-approval-in-every-ticket.md)).
 
 ### 11. What else a module brings: its tests
 

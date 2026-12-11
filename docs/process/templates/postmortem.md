@@ -26,4 +26,4 @@ Una por línea, cada una con su issue.
 Líneas candidatas para `docs/learnings.md`, o el check automático, la línea de `AGENTS.md` o el procedimiento que las sustituye.
 ```
 
-Las acciones entran como tickets; los aprendizajes siguen [ADR-0052](../../adr/0052-living-specs-only-and-flow-by-size.md).
+Las acciones entran como tickets; los aprendizajes siguen [ADR-0092](../../adr/0092-ticket-cycle-branches-and-flow-by-size.md).
