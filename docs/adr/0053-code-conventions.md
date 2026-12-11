@@ -11,7 +11,7 @@ Decided on 2026-11-13. Operational detail lives in `docs/process/code-convention
 
 ## Decision
 
-- **Organization by domain, not by technical layers**: the top level of each app's `src/` is **directly the domains** (the same ones as `docs/domains/`, [ADR-0052](0052-living-specs-only-and-flow-by-size.md)), with no intermediate folder: routes, use cases, data access, schemas and tests together. Shared code goes in **`src/_shared/`**: the underscore sorts it first and marks it as not a domain (the only exception to `kebab-case`). Rule: every folder in `src/` is a domain except `_shared/`. One use case per file.
+- **Organization by domain, not by technical layers**: the top level of each app's `src/` is **directly the domains** (the same ones as `docs/domains/`, [ADR-0052](archive/0052-living-specs-only-and-flow-by-size.md)), with no intermediate folder: routes, use cases, data access, schemas and tests together. Shared code goes in **`src/_shared/`**: the underscore sorts it first and marks it as not a domain (the only exception to `kebab-case`). Rule: every folder in `src/` is a domain except `_shared/`. One use case per file.
   ```
   apps/api/src/
     _shared/
@@ -124,7 +124,7 @@ Decided on 2026-11-13. Operational detail lives in `docs/process/code-convention
 - **Imports**: internal packages by name (`@workampo/…`); no barrel files that re-export everything; no cycles (dependency-cruiser).
 - **Validation and types**: Zod only at the boundaries (API input, forms, environment variables); types inferred from Zod and Drizzle, never duplicated by hand.
 - **Configuration**: bindings and variables typed and validated at startup (`env.ts`); no reading loose variables around the code.
-  - Local secrets only in `.dev.vars` (ignored by git); `.dev.vars.example` is committed with the names and no values. Staging and production secrets with `wrangler secret` and in the GitHub Environments ([ADR-0013](0013-ci-cd-with-github-actions.md)).
+  - Local secrets only in `.dev.vars` (ignored by git); `.dev.vars.example` is committed with the names and no values. Staging and production secrets with `wrangler secret` and in the GitHub Environments ([ADR-0013](archive/0013-ci-cd-with-github-actions.md)).
   - Public configuration per environment in `vars` of `wrangler.jsonc`. No `.env.<environment>` files.
 - **Styles**: only tokens (`packages/ui/styles/tokens.css`) and Tailwind classes from the scale; no arbitrary values (`text-[20px]`) outside `packages/ui`.
 - **UI components: componentize as much as possible, in three levels** (2026-11-13):

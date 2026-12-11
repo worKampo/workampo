@@ -34,7 +34,7 @@ The project handles several kinds of database change and data, each with differe
   - **Statistical profile of production**: a read-only query that returns only aggregate figures, no personal data (members per company with mean, p95 and maximum; name lengths; alphabets; languages; plan mix; size of landing sections). It tunes the volume generator and is reviewed in the monthly review ([ADR-0040](0040-process-metrics-and-monthly-review.md)). It arrives when there are real customers.
   - **Own use**: the person uses staging daily as a customer; that data is kept between deployments until the next manual reset.
   - **Deferred**: anonymized copy of production into staging. Only with an ADR and if the previous layers fall short: free text and JSON are hard to anonymize, it is still processing of personal data (GDPR, DPA) and there is a risk that someone can be re-identified.
-- **Backfill rules**: in batches respecting D1 limits (100,000 rows written/day on Free); idempotent and resumable; logs its run (environment, batches, rows) in the ticket's issue; header `// ticket: #N` ([ADR-0042](0042-traceability.md)).
+- **Backfill rules**: in batches respecting D1 limits (100,000 rows written/day on Free); idempotent and resumable; logs its run (environment, batches, rows) in the ticket's issue; header `// ticket: #N` ([ADR-0042](archive/0042-traceability.md)).
 - **When each piece arrives**: seed and backfill infrastructure, and the manual backfill and staging-reset workflows, in the "Working foundation" PRD; first schema, first reference data and `db:migration:new` in "Access and first company".
 
 ## Consequences

@@ -40,7 +40,6 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 |---|---|---|
 | [ADR-0011](0011-environments-without-extra-domain-cost.md) | Environments without extra domain cost | accepted |
 | [ADR-0012](0012-workers-static-assets-no-pages.md) | Workers + Static Assets, no Pages | accepted |
-| [ADR-0013](0013-ci-cd-with-github-actions.md) | CI/CD with GitHub Actions | accepted (local E2E before the PR replaced by ADR-0020) |
 | [ADR-0014](0014-buying-a-domain-is-a-config-change.md) | Buying a domain = changing configuration | accepted |
 
 ## Development platform
@@ -57,15 +56,12 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 
 | ADR | Title | Status |
 |---|---|---|
-| [ADR-0020](0020-ticket-lifecycle.md) | Ticket lifecycle | accepted (closing of tickets with no Worker change superseded by ADR-0068; refinement at creation and `pnpm work verify` updated 2026-11-28; ticket folder 2026-12-04, ADR-0081; partly replaced by ADR-0083 until launch; sixth stop added by ADR-0084) |
+| [ADR-0092](0092-ticket-cycle-branches-and-flow-by-size.md) | The ticket cycle, branches and flow by size | accepted |
 | [ADR-0021](0021-orchestrator-and-subagents.md) | Orchestrator and subagents | accepted, partly replaced by ADR-0080 and ADR-0082, completed by ADR-0081 |
 | [ADR-0022](0022-model-and-effort-by-complexity.md) | Model and effort by complexity | accepted, partly replaced by ADR-0080 and ADR-0082 |
 | [ADR-0080](0080-agent-harness.md) | Agent harness: three typed subagents, repo skills and the acceptance hook for all | accepted |
 | [ADR-0081](0081-coordinator-and-ticket-folder.md) | Coordinator session, one clean context per ticket, the ticket folder and logical folder names | accepted |
 | [ADR-0082](0082-less-context-per-ticket.md) | Less context per ticket: delegated Build, a session per phase, the orchestrator's level by size and `pnpm work` always as the App | accepted |
-| [ADR-0083](0083-pre-launch-mode.md) | Pre-launch mode until the first real users | accepted |
-| [ADR-0084](0084-ui-design-approval-in-every-ticket.md) | Every ticket that touches the UI gets a mockup and the person's approval | accepted |
-| [ADR-0023](0023-branching-and-deployment.md) | Branching and deployment | accepted, partly replaced by ADR-0083 until launch |
 | [ADR-0024](0024-vision-domains-prds-and-tickets.md) | Vision, domains, PRDs and tickets | accepted, partly replaced by ADR-0091 (no standalone issues) |
 | [ADR-0025](0025-user-help-with-starlight.md) | User help with Starlight | accepted |
 | [ADR-0026](0026-user-changelog.md) | User changelog | accepted |
@@ -73,7 +69,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0028](0028-images-in-documentation.md) | Images in documentation | accepted |
 | [ADR-0029](0029-testing-strategy.md) | Testing strategy | accepted (partly replaced by ADR-0076) |
 | [ADR-0030](0030-test-designer.md) | Test designer | accepted (partly replaced by ADR-0076; acceptance hook updated by ADR-0080; scenarios in the modules 2026-12-09, ADR-0076) |
-| [ADR-0031](0031-ui-ux-designer.md) | UI/UX designer: interface, accessibility and SEO | accepted, partly replaced by ADR-0080 and ADR-0084 |
+| [ADR-0031](0031-ui-ux-designer.md) | UI/UX designer: interface, accessibility and SEO | accepted, partly replaced by ADR-0080 and ADR-0092 (a mockup in every ticket that touches the UI) |
 | [ADR-0032](0032-security-reviewer.md) | Security reviewer | accepted, partly replaced by ADR-0080 |
 | [ADR-0033](0033-expand-contract-migrations.md) | Expand/contract migrations | accepted |
 | [ADR-0034](0034-prds-slicing-and-ticket-format.md) | PRDs, slicing and ticket format | accepted, partly replaced by ADR-0080 and ADR-0091 (every issue has a parent PRD; PRD order) |
@@ -85,7 +81,6 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0039](0039-operations-and-incidents.md) | Operations and incidents | accepted |
 | [ADR-0040](0040-process-metrics-and-monthly-review.md) | Process metrics and monthly review | accepted (provider check added 2026-12-09) |
 | [ADR-0041](0041-agent-boundaries.md) | Agent boundaries | accepted |
-| [ADR-0042](0042-traceability.md) | Traceability between pieces | accepted (Branch and PR rows superseded by ADR-0067; two `check:pr` checks warn under ADR-0083 until launch) |
 | [ADR-0043](0043-public-repo.md) | Public repo | accepted |
 | [ADR-0044](0044-migrations-reference-data-seeds-and-backfills.md) | Migrations, reference data, seeds and backfills | accepted (partly replaced by ADR-0074) |
 | [ADR-0045](0045-project-profile.md) | Project profile (`project.yaml`) | accepted |
@@ -99,7 +94,6 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0049](0049-platform-content.md) | Platform content: mixed model | accepted |
 | [ADR-0050](0050-enter-as-staff-impersonation.md) | "Enter as" (staff impersonation) | accepted |
 | [ADR-0051](0051-stripe-checkout-and-customer-portal.md) | Billing with Stripe Checkout and Customer Portal | accepted |
-| [ADR-0052](0052-living-specs-only-and-flow-by-size.md) | Only living specs in `master`, and flow by size | accepted (`pnpm work verify` updated 2026-11-28; ticket folder 2026-12-04, ADR-0081; UI design in S partly replaced by ADR-0084) |
 | [ADR-0053](0053-code-conventions.md) | Code conventions | accepted (partly replaced by ADR-0075, ADR-0089 and ADR-0090, role in `members` superseded by ADR-0072) |
 | [ADR-0054](0054-roles-and-permissions.md) | Roles and permissions | accepted (roles in code only, one role per member for the whole company and the three-role matrix superseded by ADR-0072; the Staff point partly replaced by ADR-0088) |
 | [ADR-0088](0088-backoffice-staff-joins-by-invitation-with-a-role.md) | The backoffice staff joins by invitation, with a role | accepted (replaces the Staff point of ADR-0054) |
@@ -123,8 +117,6 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 |---|---|---|
 | [ADR-0065](0065-zero-spend-and-free-tier-limits.md) | Zero spend and free-tier limits | accepted (signs to reconsider a provider added 2026-12-09) |
 | [ADR-0066](0066-design-system.md) | Design system: neutral chrome, ink accent, IBM Plex Sans | accepted, partly replaced by ADR-0085 (sole ink accent, brand colour and public-page themes superseded by ADR-0070) |
-| [ADR-0067](0067-ticket-branches-not-linked.md) | Ticket branches are not linked to the issue | accepted |
-| [ADR-0068](0068-close-tickets-without-a-release.md) | Close tickets whose merge deploys no Worker | accepted, extended to every ticket by ADR-0083 until launch |
 | [ADR-0069](0069-board-app-in-ci.md) | A board-only GitHub App moves cards from CI | accepted |
 | [ADR-0070](0070-colour-commercial-emphasis-and-marketing.md) | Colour for business moments and free rein on marketing pages | accepted |
 | [ADR-0071](0071-identity-providers.md) | Identity providers as plug-ins; WorkOS for the MVP | accepted |

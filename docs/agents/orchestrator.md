@@ -1,6 +1,6 @@
 # Orchestrator
 
-The main session of a ticket, not a subagent. Why: [ADR-0021](../adr/0021-orchestrator-and-subagents.md), [ADR-0020](../adr/0020-ticket-lifecycle.md), [ADR-0081](../adr/0081-coordinator-and-ticket-folder.md), [ADR-0082](../adr/0082-less-context-per-ticket.md). Level: by the ticket's size ([routing](routing.md#default-level)).
+The main session of a ticket, not a subagent. Why: [ADR-0021](../adr/0021-orchestrator-and-subagents.md), [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md), [ADR-0081](../adr/0081-coordinator-and-ticket-folder.md), [ADR-0082](../adr/0082-less-context-per-ticket.md). Level: by the ticket's size ([routing](routing.md#default-level)).
 
 ## Coordinator and ticket orchestrator
 
@@ -36,7 +36,7 @@ The orchestrator does the work of each step itself, following the procedure; eac
 
 PRD cycle ([ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md)): facts with `Explore` searches (P1), [design UI](../procedures/design-ui.md) with a navigable prototype when the PRD brings new interface (P1), [threat model](../procedures/threat-model.md) if it applies (P1), [slice PRD](../procedures/slice-prd.md) (P2). Tickets born after their PRD's slicing: [refinement](../procedures/refinement.md).
 
-Ticket cycle ([ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md)):
+Ticket cycle ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)):
 
 | Step | Work | S | M | L / critical zone |
 |---|---|---|---|---|
@@ -73,7 +73,7 @@ A subagent is always launched with its type (`subagent_type`: `test-designer`, `
 ## Waves
 
 - Run the waves of `.work/tasks.md` in order; tasks marked `[P]` in parallel, one implementer subagent per task. Parallel reading is free; parallel writing only as the waves allow.
-- Before running, check dependencies, cycles and overlapping `Touches` with `pnpm plan:check` ([planning](../procedures/planning.md)). Hot spots always in sequence ([ADR-0020](../adr/0020-ticket-lifecycle.md)).
+- Before running, check dependencies, cycles and overlapping `Touches` with `pnpm plan:check` ([planning](../procedures/planning.md)). Hot spots always in sequence ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
 - After each wave: `pnpm check` green, then one commit per task, in task order, with the trailers of [traceability](../procedures/traceability.md). Subagents never commit.
 - Commits touching `e2e/acceptance/` go before any commit touching another path; before them only commits that touch `docs/`, a module's `docs/` and `.work/`; a later one needs the `Reopen: <comment-id>` trailer ([testing](../procedures/testing.md#acceptance-scenarios)).
 

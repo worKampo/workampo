@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0092
 date: 2026-11-13
 ---
 
@@ -33,16 +33,16 @@ Every piece of work (PRD, ticket, task, branch, PR, commit, spec, deployment, in
 | Incident | `sev:*` issue linking the causing PR and the fix tickets | `Caused by #40` · `Fixed by #52` |
 
 - **Never "Closes #15"** in commits or PRs: it would close the ticket on merge, and the ticket is closed in Close, after a clean observation window ([ADR-0020](0020-ticket-lifecycle.md)). Use `Refs:` and the orchestrator closes the issue.
-- **No ticket references in code comments**: `git blame` → commit → PR → issue already leads there. Exceptions: `TODO` always with its issue; `paid-plan(<decision>)` with its decision ([ADR-0056](0056-async-work.md)).
+- **No ticket references in code comments**: `git blame` → commit → PR → issue already leads there. Exceptions: `TODO` always with its issue; `paid-plan(<decision>)` with its decision ([ADR-0056](../0056-async-work.md)).
 - **CI checks it** (it breaks the PR if something is missing):
   - Branch name `^(feature|bugfix|hotfix)/\d+-[a-z0-9-]+$` and the number must be an open issue.
   - commitlint: conventional commit and a `Refs: #<ticket of the branch>` trailer in every commit.
   - PR body with `Ticket #N` (and `PRD #N` if the ticket has a parent) and `type:` and `area:` labels.
   - No `@wip` and no temporary files (`PROGRESS.md`, `plan.md`, `tasks.md`) in what reaches `master` ([ADR-0052](0052-living-specs-only-and-flow-by-size.md)).
   - `size:` label on the issue, and `size:L` if the diff touches critical-zone paths ([ADR-0052](0052-living-specs-only-and-flow-by-size.md)).
-  - Author of every commit with the *noreply* email of the project account: never another account (see the [bootstrap](../process/bootstrap.md)).
+  - Author of every commit with the *noreply* email of the project account: never another account (see the [bootstrap](../../process/bootstrap.md)).
   - Every example of the living specs has a test (by `@id`) and there are no tests of examples that no longer exist; with that, CI publishes the "Verification" comment.
-- **No hand-written version constants** (2026-11-13): the version of each deployment is the commit SHA (in `/health` and in Sentry); the web client also compares the hash of the SPA build ([ADR-0059](0059-web-client-version.md)). The `version` fields of `package.json` are not used.
+- **No hand-written version constants** (2026-11-13): the version of each deployment is the commit SHA (in `/health` and in Sentry); the web client also compares the hash of the SPA build ([ADR-0059](../0059-web-client-version.md)). The `version` fields of `package.json` are not used.
 - **Resulting navigation**: PRD → tickets (sub-issues) → branch and PR (*Development*) → commit on `master` → deployed version and Sentry release; and the other way round, from an error in Sentry or a line of code to the PRD that motivated it.
 - Procedure `docs/procedures/traceability.md` with the exact formats; `pnpm work`, `pnpm plan:sync` and the issue and PR templates fill them in automatically.
 

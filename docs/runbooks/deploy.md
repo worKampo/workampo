@@ -1,6 +1,6 @@
 # Runbook: deploy
 
-How `apps/api` reaches staging and production. Decisions: [ADR-0013](../adr/0013-ci-cd-with-github-actions.md), [ADR-0033](../adr/0033-expand-contract-migrations.md). Environments and URLs: [platform.md](../platform.md). Undo a bad deploy: [rollback.md](rollback.md).
+How `apps/api` reaches staging and production. Decisions: [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md), [ADR-0033](../adr/0033-expand-contract-migrations.md). Environments and URLs: [platform.md](../platform.md). Undo a bad deploy: [rollback.md](rollback.md).
 
 The first deploy ran on 2026-11-17 (PR #29, SHA 78bfcff): staging served the new SHA 1 minute after the merge, and production 40 seconds after the approval.
 
@@ -10,7 +10,7 @@ The first deploy ran on 2026-11-17 (PR #29, SHA 78bfcff): staging served the new
 
 ### Staging, automatic
 
-Pre-launch mode ([ADR-0083](../adr/0083-pre-launch-mode.md)): a merge deploys to staging only. On every push to `master`, [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) runs the job `stg` (GitHub Environment `stg`, no approval): `node scripts/deploy/deploy.mjs stg`, then the smoke against `app-stg`, then a "Staging verification" comment on the ticket issue, and then it closes the merge's tickets ([below](#tickets-without-a-release)).
+Pre-launch mode ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)): a merge deploys to staging only. On every push to `master`, [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) runs the job `stg` (GitHub Environment `stg`, no approval): `node scripts/deploy/deploy.mjs stg`, then the smoke against `app-stg`, then a "Staging verification" comment on the ticket issue, and then it closes the merge's tickets ([below](#tickets-without-a-release)).
 
 ### Production, by hand (batches)
 
@@ -23,7 +23,7 @@ The person launches production when a batch is worth it: at least when each PRD 
 
 `deploy-all.yml` stays the recovery path: every Worker, no diff. The normal batch is `deploy.yml` by hand.
 
-At the mode's exit ADR-0083 gets an Update and the production job goes back to running after every staging deploy, with the approval.
+At the mode's exit ADR-0092 gets an Update and the production job goes back to running after every staging deploy, with the approval.
 
 ### Manual, all Workers
 
@@ -127,7 +127,7 @@ Then:
 
 ## Release observation window
 
-After the prod deploy a scheduled check reviews new Sentry errors, Worker metrics and the SLOs; a clean window lets the ticket close ([ADR-0020](../adr/0020-ticket-lifecycle.md)). In pre-launch mode ([ADR-0083](../adr/0083-pre-launch-mode.md)) the tickets of a batch are already closed by staging: the window comments on each of them once and never closes or reopens a closed one; a real failure is a new bug ticket. ADR-0020 sends the length of the window to this runbook: **24 hours** from the prod deploy (decided by the person on 2026-11-17; revisit in the monthly review once there is real traffic). Contract migrations also wait one window ([ADR-0033](../adr/0033-expand-contract-migrations.md)).
+After the prod deploy a scheduled check reviews new Sentry errors, Worker metrics and the SLOs; a clean window lets the ticket close ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)). In pre-launch mode ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)) the tickets of a batch are already closed by staging: the window comments on each of them once and never closes or reopens a closed one; a real failure is a new bug ticket. ADR-0020 sends the length of the window to this runbook: **24 hours** from the prod deploy (decided by the person on 2026-11-17; revisit in the monthly review once there is real traffic). Contract migrations also wait one window ([ADR-0033](../adr/0033-expand-contract-migrations.md)).
 
 ### How it is checked
 
@@ -139,7 +139,7 @@ After the prod deploy a scheduled check reviews new Sentry errors, Worker metric
    - Sentry: issues of the organization whose first release is that SHA, in the `prod` environment, within the window (from the deploy to 24 hours later, whenever the check runs). None is clean.
    - UptimeRobot: the monitor of the prod `/health`. Clean if it is up when the check runs and its uptime over the window is at least 99.9%; a monitor down at that moment leaves the window for the person even if the window itself was clean.
    - `/health` serves that SHA. If prod already serves a newer release (a later deploy whose commit contains that SHA), the window is judged on Sentry and UptimeRobot only. A later deploy of an older SHA, such as a rollback, is not a newer release: the window needs the person.
-4. Clean: comment "Observation window clean" and close the ticket as completed if it is still open. Otherwise: comment "Observation window: needs the person" with the findings; an open ticket stays open, a closed one is not reopened (a real failure is a new bug ticket, ADR-0083). The person reviews them: a false alarm (a signal not read, an issue unrelated to the release) she judges clean and closes with `pnpm work close <n>`; a real failure is not closed as completed: the ticket stays open and follows ADR-0020 (revert or fix) and [ADR-0039](../adr/0039-operations-and-incidents.md).
+4. Clean: comment "Observation window clean" and close the ticket as completed if it is still open. Otherwise: comment "Observation window: needs the person" with the findings; an open ticket stays open, a closed one is not reopened (a real failure is a new bug ticket, ADR-0092). The person reviews them: a false alarm (a signal not read, an issue unrelated to the release) she judges clean and closes with `pnpm work close <n>`; a real failure is not closed as completed: the ticket stays open and follows ADR-0020 (revert or fix) and [ADR-0039](../adr/0039-operations-and-incidents.md).
 
 A missing secret leaves its signal "not checked", and the window is not clean. Sentry issues are listed by id and link only: their titles can carry user data and the issue is public.
 
@@ -149,7 +149,7 @@ GitHub disables a scheduled workflow after 60 days without activity in the repo.
 
 ### Tickets without a release
 
-In pre-launch mode every ticket closes on staging, Worker or not ([ADR-0083](../adr/0083-pre-launch-mode.md), extending [ADR-0068](../adr/0068-close-tickets-without-a-release.md)). When the staleness check of a staging run passes, `deploy.mjs` prints the output `current=true`; after the deploy and its smoke are green (a red smoke stops the job before), the `stg` job runs `node scripts/deploy/close-unobserved.mjs`, which closes the tickets in the merge's `Refs:` trailers as completed with the comment "Staging y su smoke en verde: se cierra (ADR-0083, modo prelanzamiento)".
+In pre-launch mode every ticket closes on staging, Worker or not ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md), points 5 and 7). When the staleness check of a staging run passes, `deploy.mjs` prints the output `current=true`; after the deploy and its smoke are green (a red smoke stops the job before), the `stg` job runs `node scripts/deploy/close-unobserved.mjs`, which closes the tickets in the merge's `Refs:` trailers as completed with the comment "Staging y su smoke en verde: se cierra (ADR-0083, modo prelanzamiento)".
 
 - A stale run (a later commit on master changes a Worker) closes nothing: its commits travel with the later deploy, whose run closes them.
 - Tickets merged before this existed (#45) are closed by hand with `pnpm work close 45`.

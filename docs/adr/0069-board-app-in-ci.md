@@ -8,7 +8,7 @@ related: [41, 64, 68]
 
 ## Context
 
-Workflows close tickets ([ADR-0068](0068-close-tickets-without-a-release.md) at the end of a staging deploy with no Worker, the observation window of [ADR-0020](0020-ticket-lifecycle.md)) with `github.token`. That token cannot have a permission on an organization board, so the card stays in its column and the job only warns (#45 and #46 after PR #49). Moving it needs a token of a GitHub App with the organization permission Projects. The key of the agents' App lives only on the person's machine ([ADR-0064](0064-local-secrets.md)); a key in CI can mint tokens with every permission of its App, whatever the token is cut down to.
+Workflows close tickets ([ADR-0068](archive/0068-close-tickets-without-a-release.md) at the end of a staging deploy with no Worker, the observation window of [ADR-0020](archive/0020-ticket-lifecycle.md)) with `github.token`. That token cannot have a permission on an organization board, so the card stays in its column and the job only warns (#45 and #46 after PR #49). Moving it needs a token of a GitHub App with the organization permission Projects. The key of the agents' App lives only on the person's machine ([ADR-0064](0064-local-secrets.md)); a key in CI can mint tokens with every permission of its App, whatever the token is cut down to.
 
 ## Decision
 

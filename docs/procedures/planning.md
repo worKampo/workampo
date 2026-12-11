@@ -1,6 +1,6 @@
 # Procedure: planning tools
 
-Check and publish `.work/tasks.md` (format: [ADR-0020](../adr/0020-ticket-lifecycle.md), [ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md)).
+Check and publish `.work/tasks.md` (format: [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md), [ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md)).
 
 ## `pnpm plan:check [file]`
 

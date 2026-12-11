@@ -60,7 +60,7 @@ Placeholders such as `[YOUR PRICE]` in the canvas are undecided content, not cop
 | Level | Change | Approved in moment 1 |
 |---|---|---|
 | 0 | Nothing visible | Nothing |
-| 1 | Within an existing pattern: a field, a column, a text, a state | A description in the issue's UI section naming the pattern, and a mockup of the changed state (since 2026-12-05, [ADR-0084](../adr/0084-ui-design-approval-in-every-ticket.md)) |
+| 1 | Within an existing pattern: a field, a column, a text, a state | A description in the issue's UI section naming the pattern, and a mockup of the changed state (since 2026-12-05, [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)) |
 | 2 | A new screen, or a major change to an existing one, using existing patterns | A mockup with every state (empty, loading, error, no access, phone, dark); for a change, before and after side by side |
 | 3 | A pattern or component that is not in this folder | Level 2 plus the proposed pattern or component and why; the change to `patterns.md` or `components.md` ships in the same PR. The ticket is at least M |
 

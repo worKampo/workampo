@@ -13,7 +13,7 @@ Each Worker version only serves its own static files (Cloudflare documentation, 
 
 **Decision** (2026-11-14): the SPA (app and backoffice) knows which version of the code it is running, detects when another one is deployed and updates without breaking or losing changes.
 
-- **Which version the client compares: the hash of the SPA build**. The Worker identifies itself by the commit SHA ([ADR-0042](0042-traceability.md)), in `/health` and in Sentry. A deployment of `app` that does not change the SPA (e.g. only the corporate website or the help) reloads nobody; as only the affected Workers are deployed ([ADR-0060](0060-deploy-affected-workers-only.md)), a change in the backoffice does not either.
+- **Which version the client compares: the hash of the SPA build**. The Worker identifies itself by the commit SHA ([ADR-0042](archive/0042-traceability.md)), in `/health` and in Sentry. A deployment of `app` that does not change the SPA (e.g. only the corporate website or the help) reloads nobody; as only the affected Workers are deployed ([ADR-0060](0060-deploy-affected-workers-only.md)), a change in the backoffice does not either.
 
 | Piece | Rule |
 |---|---|

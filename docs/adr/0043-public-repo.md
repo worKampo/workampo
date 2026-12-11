@@ -44,7 +44,7 @@ The repo is **public**, in the free `worKampo` organization.
   - CI fails if the diff contains emails that are not from the seed's test domain (`*.test`, `example.com`) nor the project's *noreply*.
 - **Agent alarms**:
   - The "No entra" list lives in `AGENTS.md` and in `REVIEW.md`. Before writing to the repo, an issue, a PR or a commit, the agent checks it.
-  - If something it is asked to include is on the list, it is a **mandatory stop** (stop 2 of [ADR-0020](0020-ticket-lifecycle.md): what is published in a public repo cannot be withdrawn). It stops, says what it is and proposes where it goes.
+  - If something it is asked to include is on the list, it is a **mandatory stop** (stop 2 of [ADR-0020](archive/0020-ticket-lifecycle.md): what is published in a public repo cannot be withdrawn). It stops, says what it is and proposes where it goes.
   - A finding from the list is a failure the orchestrator resolves before moment 2. CI blocks what it detects by itself (secrets, emails, `.map` files). The list is reviewed, via `REVIEW.md`: in L by the security reviewer, in M by the spec reviewer and in S by CodeRabbit and the orchestrator.
   - At moment 1, the orchestrator warns if a ticket activates the trigger ("this ticket introduces vertical code with its own value: D43").
 - **Trigger to go private**: the first paying customer, or the first vertical code with its own competitive value. It is decided with an ADR between:

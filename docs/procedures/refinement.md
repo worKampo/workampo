@@ -1,6 +1,6 @@
 # Procedure: refinement
 
-Takes an issue, one that waits in Backlog or a firm one just created, and decides whether it moves to **Ready** or stays in **Backlog** with what it is missing. Why: [ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md) (ticket format and Definition of Ready), [ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md) (size), [ADR-0037](../adr/0037-roadmap-board-and-wip-limit.md) (board).
+Takes an issue, one that waits in Backlog or a firm one just created, and decides whether it moves to **Ready** or stays in **Backlog** with what it is missing. Why: [ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md) (ticket format and Definition of Ready), [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md) (size), [ADR-0037](../adr/0037-roadmap-board-and-wip-limit.md) (board).
 
 Refinement never moves a ticket to Define: Define is the first stage of an M or L ticket once `pnpm work start` runs ([cycle](../process/cycle.md)). Tickets of a PRD are refined in its slicing (P2); this procedure is for issues born after that slicing (a bug, a chore of a technical PRD, a note that became concrete) and for PRD tickets that changed since it. Every issue has a parent PRD and a position in it ([ADR-0091](../adr/0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md)): there are no standalone issues.
 
@@ -12,7 +12,7 @@ When a firm ticket is created, in the same step (decided by the person on 2026-1
 
 Decided by the person on 2026-11-28 (ticket 218).
 
-- **Firm ticket**: its "Done when" or its examples can already be written and no design decision is left open. It is created as a sub-issue of its PRD, in its position ([how the position is set](#the-prd-of-a-new-issue)), and refined in the same step: the agent creates it with Capability, Value, Context and "Done when" or examples, and posts the "Refinement" comment (Definition of Ready and proposed size) in the same step. The person confirms the size in the same message in which the ticket is presented; with their "yes" it moves to Ready (step 7). The agent never confirms the size ([ADR-0052](../adr/0052-living-specs-only-and-flow-by-size.md)).
+- **Firm ticket**: its "Done when" or its examples can already be written and no design decision is left open. It is created as a sub-issue of its PRD, in its position ([how the position is set](#the-prd-of-a-new-issue)), and refined in the same step: the agent creates it with Capability, Value, Context and "Done when" or examples, and posts the "Refinement" comment (Definition of Ready and proposed size) in the same step. The person confirms the size in the same message in which the ticket is presented; with their "yes" it moves to Ready (step 7). The agent never confirms the size ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
 - **Note**: anything else, kept for later and refined when it becomes concrete. It is also a sub-issue of a PRD: the one it would belong to, or "Diferido técnico" (PRD #390) when it is technical and not important now. No new label: its body opens with "Pendiente de refinar: …" and what is left to decide, and it has no `size:` label and no "Refinement" comment. On the board, notes are the cards with no size.
 
 ## The PRD of a new issue
@@ -25,13 +25,13 @@ Before creating a ticket for a change the person asks for, the agent looks for a
 
 ## Before starting
 
-`pnpm work start` stops when the "Refinement" comment is missing or followed by a `master` commit on a path the issue names (until launch a refinement does not expire: [ADR-0083](../adr/0083-pre-launch-mode.md); at its exit the 14-day limit comes back); the review it asks for, and `--refined-ok`, are in [work](work.md#start).
+`pnpm work start` stops when the "Refinement" comment is missing or followed by a `master` commit on a path the issue names (until launch a refinement does not expire: [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md); at its exit the 14-day limit comes back); the review it asks for, and `--refined-ok`, are in [work](work.md#start).
 
 ## Steps
 
 1. **Read the issue in context**: the ADRs it touches, the code and docs it would change, its dependencies ("blocked by") and whether it still applies. An issue that no longer applies is proposed for closing, with why.
 2. **Check the [Definition of Ready](../process/definition-of-ready.md)**, one line per item, as met, missing or not applicable. Include the "Toca la UI" line: say whether the ticket touches the UI (screens, components, visible texts, states); if it does, its session designs it with a mockup and stops for the person's approval before implementing, in every size ([cycle](../process/cycle.md#mandatory-stops), stop 6). When the mockup was already approved by the person in the debate before the ticket, the line also says "mockup aprobado: <path in the `prototype`>" and the issue names it: the session then uses it and does not redo it ([design-ui](design-ui.md#when)).
-3. **Propose the size** with the three questions of ADR-0052, in order, and one line of why. A `size:` label already on the issue is checked again, not trusted.
+3. **Propose the size** with the three questions of ADR-0092, in order, and one line of why. A `size:` label already on the issue is checked again, not trusted.
 4. **Look for a split**: an MVP part and a Post-MVP part, several independent capabilities, or a scope that deserves its own PRD. Propose the split; nothing is dropped ([vision](../product/vision.md#mvp)). In an M or L whose parts can be done separately, the coordinator proposes the split before the person says "comienza N", also for a ticket already Ready, so the ticket is not decided halfway (in #279, T7 moved to #280 with half of it done) (the person, 2026-12-05, ticket 287).
 5. **Write what is missing** that the agent can write: a first Gherkin example, the "Done when" of a chore, the timebox of a spike. The person approves it with the size.
 6. **Post the "Refinement" comment** (format below) with `pnpm work issue comment <n> --body-file <f>` and ask the person only what is theirs: confirm the size, approve the example, choose between options.

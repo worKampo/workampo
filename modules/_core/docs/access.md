@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Quién puede entrar y cómo: inicio de sesión, sesión, códigos de un solo uso y acceso del personal de soporte a una empresa («Enter as»: motivo, duración y auditoría). Sustituye al antiguo `auth` y a parte de `backoffice` ([ADR-0052](../../../docs/adr/0052-living-specs-only-and-flow-by-size.md)).
+Quién puede entrar y cómo: inicio de sesión, sesión, códigos de un solo uso y acceso del personal de soporte a una empresa («Enter as»: motivo, duración y auditoría). Sustituye al antiguo `auth` y a parte de `backoffice` ([ADR-0092](../../../docs/adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
 
 ## Rules
 

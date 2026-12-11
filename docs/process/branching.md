@@ -1,6 +1,6 @@
 # Branching
 
-Ramas, PRs y despliegue. El porqué: [ADR-0023](../adr/0023-branching-and-deployment.md), [ADR-0013](../adr/0013-ci-cd-with-github-actions.md), [ADR-0042](../adr/0042-traceability.md).
+Ramas, PRs y despliegue. El porqué: [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ## Path
 
@@ -13,12 +13,12 @@ feature|bugfix|hotfix/<issue>-<slug>  <- desde master
   -> ventana de observación limpia -> Close
 ```
 
-En [modo prelanzamiento](cycle.md#pre-launch-mode) ([ADR-0083](../adr/0083-pre-launch-mode.md)) el camino acaba antes: el deploy a staging con su smoke en verde cierra el ticket (Close), y producción va por lotes, cuando la persona lanza a mano el job de producción de `deploy.yml`; la ventana de observación juzga cada lote.
+En [modo prelanzamiento](cycle.md#pre-launch-mode) ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)) el camino acaba antes: el deploy a staging con su smoke en verde cierra el ticket (Close), y producción va por lotes, cuando la persona lanza a mano el job de producción de `deploy.yml`; la ventana de observación juzga cada lote.
 
 ## Branch name
 
 - Formato `<tipo>/<issue>-<slug>` sobre un issue abierto; la regex que valida CI y un ejemplo: [traceability](../procedures/traceability.md#formats-by-piece).
-- La crea `pnpm work start <n>` desde `master` al día ([work](../procedures/work.md)). Sin `gh issue develop`: una rama enlazada en *Development* hace que GitHub cierre la issue al mergear, antes de la ventana de observación ([ADR-0067](../adr/0067-ticket-branches-not-linked.md)).
+- La crea `pnpm work start <n>` desde `master` al día ([work](../procedures/work.md)). Sin `gh issue develop`: una rama enlazada en *Development* hace que GitHub cierre la issue al mergear, antes de la ventana de observación ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
 
 ## Pull requests
 

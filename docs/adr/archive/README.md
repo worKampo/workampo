@@ -8,3 +8,12 @@ The ADRs that a newer one replaces as a whole (`status: superseded by ADR-NNNN`)
 
 | ADR | Title | Status |
 |---|---|---|
+| [ADR-0013](0013-ci-cd-with-github-actions.md) | CI/CD with GitHub Actions | superseded by ADR-0092 |
+| [ADR-0020](0020-ticket-lifecycle.md) | Ticket lifecycle | superseded by ADR-0092 |
+| [ADR-0023](0023-branching-and-deployment.md) | Branching and deployment | superseded by ADR-0092 |
+| [ADR-0042](0042-traceability.md) | Traceability between pieces | superseded by ADR-0092 |
+| [ADR-0052](0052-living-specs-only-and-flow-by-size.md) | Only living specs in `master`, and flow by size | superseded by ADR-0092 |
+| [ADR-0067](0067-ticket-branches-not-linked.md) | Ticket branches are not linked to the issue | superseded by ADR-0092 |
+| [ADR-0068](0068-close-tickets-without-a-release.md) | Close tickets whose merge deploys no Worker | superseded by ADR-0092 |
+| [ADR-0083](0083-pre-launch-mode.md) | Pre-launch mode until the first real users | superseded by ADR-0092 |
+| [ADR-0084](0084-ui-design-approval-in-every-ticket.md) | Every ticket that touches the UI gets a mockup and the person's approval | superseded by ADR-0092 |

@@ -26,5 +26,5 @@ Only this index and the files that every folder uses stay at the root:
 | File | Why it stays here |
 |---|---|
 | [`glossary.md`](glossary.md) | The terms of every folder and of the code ([ADR-0036](adr/0036-language-and-glossary.md)) |
-| [`learnings.md`](learnings.md) | Every agent reads it before any ticket, whatever folder it touches ([`AGENTS.md`](../AGENTS.md#1-start-here), [ADR-0052](adr/0052-living-specs-only-and-flow-by-size.md)) |
+| [`learnings.md`](learnings.md) | Every agent reads it before any ticket, whatever folder it touches ([`AGENTS.md`](../AGENTS.md#1-start-here), [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md)) |
 | [`platform.md`](platform.md) | The current environments, pipelines, alerts and SLOs, which the runbooks link; its path is fixed by [ADR-0035](adr/0035-technical-work-and-bootstrap-prd.md) and [ADR-0039](adr/0039-operations-and-incidents.md) |

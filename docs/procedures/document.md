@@ -4,7 +4,7 @@ Document step (7): everything besides code that must ship in the same PR as the 
 
 ## When
 
-Any size, when the change is visible ([ADR-0020](../adr/0020-ticket-lifecycle.md)). The living-spec coverage check runs in every M and L ticket.
+Any size, when the change is visible ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)). The living-spec coverage check runs in every M and L ticket.
 
 ## Reads
 

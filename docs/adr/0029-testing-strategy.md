@@ -18,7 +18,7 @@ Trophy shape: the bulk are integration tests against the real runtime. TDD is ma
 | Unit | Vitest | Pure logic: slugs, `resolveTenant()` (both modes), Zod, permissions, section rendering | `pnpm check` |
 | **Integration** | Vitest + `@cloudflare/vitest-plugin` | Real requests to the Worker in workerd with local D1/KV, migrations and seed | `pnpm check` |
 | Component | Vitest + Testing Library | Only SPA components with their own logic | `pnpm check` |
-| E2E | Playwright | Critical journeys against `wrangler dev`, with axe ([ADR-0031](0031-ui-ux-designer.md)) | `pnpm e2e`: mandatory in the CI of every PR that touches an app; only those of the affected apps ([ADR-0013](0013-ci-cd-with-github-actions.md)) |
+| E2E | Playwright | Critical journeys against `wrangler dev`, with axe ([ADR-0031](0031-ui-ux-designer.md)) | `pnpm e2e`: mandatory in the CI of every PR that touches an app; only those of the affected apps ([ADR-0013](archive/0013-ci-cd-with-github-actions.md)) |
 | Smoke | Playwright (subset) | Staging: examples of the spec. Production: read-only | CI after every deploy |
 
 - **Where tests live** (2026-11-13): **next to the code they test**, by default. `invite-member.ts` and `invite-member.test.ts` in the same folder; they move and are deleted together, and a module without its test is visible.
@@ -34,7 +34,7 @@ Trophy shape: the bulk are integration tests against the real runtime. TDD is ma
 - **Mandatory isolation suite**: walks every route that has a company using another company's session and requires 404. New routes enter automatically.
 - **Fixed edge cases**: limits, nulls, unicode, concurrency (same slug in parallel), isolation.
 - **External services** (WorkOS, Stripe, Brevo) simulated by intercepting `fetch`; Stripe webhooks with real fixture signatures.
-- **No coverage target in %**: every example of the living spec has at least one test that cites its `@id`; CI checks it and generates the matrix in the PR's "Verification" comment ([ADR-0052](0052-living-specs-only-and-flow-by-size.md)).
+- **No coverage target in %**: every example of the living spec has at least one test that cites its `@id`; CI checks it and generates the matrix in the PR's "Verification" comment ([ADR-0052](archive/0052-living-specs-only-and-flow-by-size.md)).
 - **A single Playwright** for E2E, smoke and screenshots: same seeds and `data-testid` selectors.
 - E2E with retries and traces saved on failure in CI.
 - The API ↔ SPA contract is checked by the build ([ADR-0019](0019-typed-contract-with-hono-rpc.md)).

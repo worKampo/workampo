@@ -17,7 +17,7 @@ Technical work needs a defined way in, and the first PRD has to be built while t
 | Platform with a measurable goal | Platform PRD; its tickets are chores | Backups and recovery: restore any database in < 4 h with loss ≤ 24 h |
 | Small standalone technical item | Standalone `chore` | Tune Renovate, bump Node, add a secret |
 
-- Everything carries the support label `area:platform` (no living spec); `docs/platform.md` describes current environments, pipelines, backups and alerts ([ADR-0052](0052-living-specs-only-and-flow-by-size.md)).
+- Everything carries the support label `area:platform` (no living spec); `docs/platform.md` describes current environments, pipelines, backups and alerts ([ADR-0052](archive/0052-living-specs-only-and-flow-by-size.md)).
 - **PRD "Working foundation"** (the first on the roadmap), five chores; the detail is in its issue, PRD #4: (1) repo, monorepo and `pnpm check` · (2) GitHub as code · (3) deploy to staging and production with minimal observability · (4) context for agents · (5) process automation. Order: 1 → 2 → 4 → 3 → 5.
 - **Bootstrap exceptions** (only in this PRD, while the pieces are missing):
   - Tickets 1 and 2: path S without a prior issue; their issues are created when 2 is finished and filled in with what was done.

@@ -1,6 +1,6 @@
 # Learnings
 
-Short lessons that agents must not relearn. Why this file: [ADR-0052](adr/0052-living-specs-only-and-flow-by-size.md).
+Short lessons that agents must not relearn. Why this file: [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ## Rules
 
