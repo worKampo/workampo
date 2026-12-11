@@ -29,7 +29,7 @@ Issue numbers are written `15` or `#15`; docs use the form without `#`. Commands
 
 ## GitHub writes
 
-The agents create, edit and comment issues, move cards, mark "blocked by" and add sub-issues only with these verbs, never with `gh` or a temporary script: the deny rules of `.claude/settings.json` stop `gh issue create`, `gh issue edit`, `gh issue comment`, `gh pr create`, `gh project`, and `gh api` with a method, a GraphQL mutation, or a body (`-f`, `-F`, `--field`, `--raw-field`, `--input` on a `repos/` path). Reads with `gh` (`gh issue view`, `gh pr view`, `gh api` without a method or a body, a GraphQL query) stay allowed, except `gh project`, denied whole: the board is read with `pnpm work status`. Other writes (`gh issue close`, `gh pr comment`) are not denied. The rule is a guardrail for the usual command, not a boundary: that stays the App token and the rulesets ([ADR-0041](../adr/0041-agent-boundaries.md)).
+The agents create, edit and comment issues, move cards, mark "blocked by" and add sub-issues only with these verbs, never with `gh` or a temporary script: the deny rules of `.claude/settings.json` stop `gh issue create`, `gh issue edit`, `gh issue comment`, `gh pr create`, `gh project`, and `gh api` with a method, a GraphQL mutation, or a body (`-f`, `-F`, `--field`, `--raw-field`, `--input` on a `repos/` path). Reads with `gh` (`gh issue view`, `gh pr view`, `gh api` without a method or a body, a GraphQL query) stay allowed, except `gh project`, denied whole: the board is read with `pnpm work status`. Other writes (`gh issue close`, `gh pr comment`) are not denied. The rule is a guardrail for the usual command, not a boundary: that stays the App token and the rulesets ([ADR-0093](../adr/0093-agents-and-harness.md)).
 
 Every verb acts as the App, takes `--dry-run` and `--json` (one compact JSON object), and refuses a title, body or comment with a closing keyword before `#n` ([traceability](traceability.md)), a machine path or a local folder name, or an item of the "No entra" list: it names every problem and writes nothing.
 
@@ -40,7 +40,7 @@ Everything that writes refuses to run unless:
 - git's `user.email` is the project's noreply address ([bootstrap](../process/bootstrap.md)), and
 - `GH_TOKEN` is an installation token of the agents' App for this repo.
 
-`pnpm work` always acts as the App, whoever launches it ([ADR-0041](../adr/0041-agent-boundaries.md)): when `GH_TOKEN` is missing it gets one with `node scripts/github/app-token.mjs`, and if it cannot, it stops and says so. It never falls back to `origin`, which goes over SSH with the person's key, nor to the person's `gh` login. `help` and `run` need no token.
+`pnpm work` always acts as the App, whoever launches it ([ADR-0093](../adr/0093-agents-and-harness.md)): when `GH_TOKEN` is missing it gets one with `node scripts/github/app-token.mjs`, and if it cannot, it stops and says so. It never falls back to `origin`, which goes over SSH with the person's key, nor to the person's `gh` login. `help` and `run` need no token.
 
 The error names the command that fixes each problem. Pushes with a token go to `https://github.com/<repo>.git`, never to a remote; the token travels as an HTTP header in the environment of that one `git push` (`GIT_CONFIG_*`), never in its arguments, a log or an error.
 
@@ -78,12 +78,12 @@ At the end, `start` and `resume` print under "Read:" what the session reads, as 
 
 ## The ticket folder
 
-Folders outside the repo have a logical name ([ADR-0081](../adr/0081-coordinator-and-ticket-folder.md)). Scripts and docs use the name, never a path or a folder name. Code: [`scripts/workspace/workspace.mjs`](../../scripts/workspace/workspace.mjs).
+Folders outside the repo have a logical name ([ADR-0093](../adr/0093-agents-and-harness.md)). Scripts and docs use the name, never a path or a folder name. Code: [`scripts/workspace/workspace.mjs`](../../scripts/workspace/workspace.mjs).
 
 | Name | What |
 |---|---|
 | `ticket` | The one folder where tickets are worked and checked: a linked worktree of the repo, reused by every ticket |
-| `prototype` | The design prototype viewer ([ADR-0031](../adr/0031-ui-ux-designer.md)), served by `pnpm prototype` |
+| `prototype` | The design prototype viewer ([ADR-0093](../adr/0093-agents-and-harness.md)), served by `pnpm prototype` |
 | `reference` | The previous project's code, read-only ([reuse note](../notes/reuse-from-previous-project.md)) |
 
 - **Defaults** in the `workspace` section of [`project.yaml`](../../project.yaml), each a path relative to the repo's main folder (the folder of the main worktree, also when a command runs in the `ticket` folder). `pnpm check` validates them.

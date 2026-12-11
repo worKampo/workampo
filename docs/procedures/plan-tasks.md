@@ -1,6 +1,6 @@
 # Procedure: plan and tasks
 
-Turn the approved examples into a technical plan and a task list that runs in waves. The orchestrator writes both; why: [ADR-0080](../adr/0080-agent-harness.md).
+Turn the approved examples into a technical plan and a task list that runs in waves. The orchestrator writes both; why: [ADR-0093](../adr/0093-agents-and-harness.md).
 
 ## When
 

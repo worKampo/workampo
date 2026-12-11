@@ -1,6 +1,6 @@
 # Procedure: threat model
 
-Write a light threat model before the work; the [reviewer](../agents/reviewer.md)'s security pass checks the diff against it. The orchestrator runs it at `max` ([routing](../agents/routing.md)). Rules and checklist: [ADR-0032](../adr/0032-security-reviewer.md), [review](../process/review.md#security-checklist); who does it: [ADR-0080](../adr/0080-agent-harness.md).
+Write a light threat model before the work; the [reviewer](../agents/reviewer.md)'s security pass checks the diff against it. The orchestrator runs it at `max` ([routing](../agents/routing.md)). Rules and checklist: [ADR-0093](../adr/0093-agents-and-harness.md), [review](../process/review.md#security-checklist); who does it: [ADR-0093](../adr/0093-agents-and-harness.md).
 
 ## When
 

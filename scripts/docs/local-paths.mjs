@@ -1,5 +1,5 @@
 // The rule against absolute machine paths and local folder names in any tracked text file
-// (ADR-0043, ADR-0081). This file defines the patterns, so it is the one file the rule skips.
+// (ADR-0043, ADR-0093). This file defines the patterns, so it is the one file the rule skips.
 import { parse as parseYaml } from 'yaml'
 
 // A drive letter not inside a word or URL (`https:/` has a letter before the colon), or a home folder.

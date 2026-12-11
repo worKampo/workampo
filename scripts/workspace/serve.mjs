@@ -1,4 +1,4 @@
-// A static server for a local folder: `pnpm prototype` serves the `prototype` folder (ADR-0081),
+// A static server for a local folder: `pnpm prototype` serves the `prototype` folder (ADR-0093),
 // also from `.claude/launch.json`. Local files only, so it binds 127.0.0.1, answers GET and HEAD,
 // answers only its own Host (no DNS rebinding), and serves nothing outside its root: no `..`, no
 // encoded escape, no symlink out, no listing.

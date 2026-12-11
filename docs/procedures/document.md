@@ -1,6 +1,6 @@
 # Procedure: document
 
-Document step (7): everything besides code that must ship in the same PR as the code. The orchestrator runs it; why: [ADR-0080](../adr/0080-agent-harness.md).
+Document step (7): everything besides code that must ship in the same PR as the code. The orchestrator runs it; why: [ADR-0093](../adr/0093-agents-and-harness.md).
 
 ## When
 

@@ -1,6 +1,6 @@
 # Procedure: design the interface
 
-Design flow and every state of a change to the interface: accessibility (WCAG 2.2 AA) and SEO of public pages included. The orchestrator runs it; the review of the implemented interface is the UI pass of the [reviewer](../agents/reviewer.md). Rules: [ADR-0031](../adr/0031-ui-ux-designer.md); design system: [docs/design](../design/README.md); who does it: [ADR-0080](../adr/0080-agent-harness.md).
+Design flow and every state of a change to the interface: accessibility (WCAG 2.2 AA) and SEO of public pages included. The orchestrator runs it; the review of the implemented interface is the UI pass of the [reviewer](../agents/reviewer.md). Rules: [ADR-0093](../adr/0093-agents-and-harness.md); design system: [docs/design](../design/README.md); who does it: [ADR-0093](../adr/0093-agents-and-harness.md).
 
 ## When
 

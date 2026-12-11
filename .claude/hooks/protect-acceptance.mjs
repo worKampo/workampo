@@ -1,5 +1,5 @@
 // PreToolUse for every agent (project settings): only the test designer writes acceptance
-// scenarios (ADR-0030, ADR-0080). Claude Code sets agent_type inside a subagent; the main session has none.
+// scenarios (ADR-0093). Claude Code sets agent_type inside a subagent; the main session has none.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -16,7 +16,7 @@ const raw = input.file_path ?? input.notebook_path ?? ''
 const path = raw ? resolve(raw).replaceAll('\\', '/').toLowerCase() : ''
 if (/(^|\/)e2e[. ]*\/acceptance[. ]*(\/|$)/.test(path) && event.agent_type !== 'test-designer') {
   console.error(
-    `Blocked: ${raw} is a protected acceptance scenario; only the test-designer subagent writes it (ADR-0030).`,
+    `Blocked: ${raw} is a protected acceptance scenario; only the test-designer subagent writes it (ADR-0093).`,
   )
   process.exit(2)
 }

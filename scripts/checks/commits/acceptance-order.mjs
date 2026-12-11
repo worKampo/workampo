@@ -1,4 +1,4 @@
-// Commits touching e2e/acceptance/ come before code (ADR-0030). A later one needs a trailer
+// Commits touching e2e/acceptance/ come before code (ADR-0093). A later one needs a trailer
 // `Reopen: <comment-id>` naming the person's /reopen-acceptance comment on the issue, one commit
 // per comment. A commit mixing scenarios and code fails before and after a reopen; a merge is
 // exempt from that rule, since git lists every file both sides changed, but not from Reopen.

@@ -40,7 +40,7 @@ export async function verify(io, { args, config }) {
   const [number] = args.numbers
   const branch = work.readBranches(io).get(number)?.branch
   if (!branch) throw new Error(`#${number} has no branch yet: pnpm work start ${number}`)
-  // The `ticket` folder, where the ticket is worked (ADR-0081): never created, switched or reset here.
+  // The `ticket` folder, where the ticket is worked (ADR-0093): never created, switched or reset here.
   const dir = workspaceFolder('ticket', { config, io })
   if (args.pull) return pull({ number, branch, dir, io, work })
 

@@ -37,7 +37,7 @@ const APP_TOKEN_SCRIPT = join(
   'scripts/github/app-token.mjs',
 )
 
-// pnpm work acts only as the agents' App (ADR-0041): no fallback to the person's SSH key or gh login.
+// pnpm work acts only as the agents' App (ADR-0093): no fallback to the person's SSH key or gh login.
 export function ensureAppToken(io) {
   if (io.env.GH_TOKEN) return
   let token = ''

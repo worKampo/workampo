@@ -84,7 +84,7 @@ The values live in `packages/ui/styles/tokens.css`; components, patterns and cop
 
 - [`docs/design/`](../design/README.md): tokens, components, patterns, content.
 - Design canvas "SaaS Base · Pantallas" (private): <https://claude.ai/artifact/5b46Drc9rY8rk95LY5XBAi>
-- [ADR-0031](0031-ui-ux-designer.md) (UI/UX designer, accessibility, SEO), [ADR-0047](0047-i18n-from-the-start.md) (internationalisation), [ADR-0050](0050-enter-as-staff-impersonation.md) ("Enter as"), [ADR-0032](0032-security-reviewer.md) (no third-party scripts on `/login`).
+- [ADR-0031](archive/0031-ui-ux-designer.md) (UI/UX designer, accessibility, SEO), [ADR-0047](0047-i18n-from-the-start.md) (internationalisation), [ADR-0050](0050-enter-as-staff-impersonation.md) ("Enter as"), [ADR-0032](archive/0032-security-reviewer.md) (no third-party scripts on `/login`).
 
 ## Updates
 

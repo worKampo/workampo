@@ -44,7 +44,7 @@ export async function resume(io, { args, config }) {
   ensureIssue(io, { number, data })
   const ticket = buildTicket(number, data)
   if (!ticket.branch) throw new Error(`#${number} has no branch yet: pnpm work start ${number}`)
-  // The `ticket` folder goes on the branch, never the current one (ADR-0081). Checked also when the
+  // The `ticket` folder goes on the branch, never the current one (ADR-0093). Checked also when the
   // current folder is on it: that may be the main folder, which must go back to master.
   const folder = ticketFolderState(io, { branch: ticket.branch, config })
   if (folder.current !== ticket.branch) {

@@ -23,13 +23,13 @@ Secrets need a single place to live and as few of them as possible on disk. This
 | Passwords, 2FA and recovery codes of the accounts | Manager |
 | Private key of the agents' GitHub App | `%USERPROFILE%\.workampo\github-app.pem`, outside the repo and with permissions only for the Windows user; copy in the manager. A script uses it to obtain **1-hour installation tokens**, which are the ones the agents use; never a permanent token |
 | Admin tokens (GitHub for rulesets, Cloudflare to create resources) | Nowhere: they are created with a one-day expiry, passed as an environment variable in that terminal, used and revoked. Scripts read them from the variable, fail without it and never print it |
-| Deployment tokens per environment | GitHub Environments ([ADR-0041](0041-agent-boundaries.md)), pasted with `gh secret set --env stg` from standard input, with no intermediate file; in the manager, only their entry (permissions, expiry), without the value |
+| Deployment tokens per environment | GitHub Environments ([ADR-0041](archive/0041-agent-boundaries.md)), pasted with `gh secret set --env stg` from standard input, with no intermediate file; in the manager, only their entry (permissions, expiry), without the value |
 | WorkOS test users on staging | Secrets of the `stg` Environment ([ADR-0029](0029-testing-strategy.md)) |
 | `.dev.vars` | Local, ignored by git, almost empty (login, Stripe and emails are fake locally) |
 | SSH key | One per machine, with passphrase, in the SSH agent |
 
-- **Agents do not read the App key**: "deny" rule in `.claude/settings.json` on `~/.workampo/**`. It is a configuration barrier (the agents use the same Windows user); if it leaked, the damage is bounded by the App's minimum permissions ([ADR-0041](0041-agent-boundaries.md)) and it is rotated.
-- **Never a secret in the Claude chat, in an issue or in a commit** ([ADR-0041](0041-agent-boundaries.md), [ADR-0043](0043-public-repo.md)): if a command asks for a value, the person types it in the terminal. gitleaks and push protection are the safety net.
+- **Agents do not read the App key**: "deny" rule in `.claude/settings.json` on `~/.workampo/**`. It is a configuration barrier (the agents use the same Windows user); if it leaked, the damage is bounded by the App's minimum permissions ([ADR-0041](archive/0041-agent-boundaries.md)) and it is rotated.
+- **Never a secret in the Claude chat, in an issue or in a commit** ([ADR-0041](archive/0041-agent-boundaries.md), [ADR-0043](0043-public-repo.md)): if a command asks for a value, the person types it in the terminal. gitleaks and push protection are the safety net.
 - **Rotation**: the App key, once a year or at any doubt; deployment tokens, with an expiry (e.g. 90 days) and a runbook to renew them.
 
 ## Consequences

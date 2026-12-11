@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
-// Ticket 230: what setup-repo.sh applies to GitHub must keep ADR-0041's guarantees.
+// Ticket 230: what setup-repo.sh applies to GitHub must keep ADR-0093's guarantees.
 const dir = new URL('../../.github/rulesets/', import.meta.url)
 const rulesets = readdirSync(dir)
   .filter((name) => name.endsWith('.json'))

@@ -2,11 +2,11 @@
 
 ## Purpose
 
-Write the tests before any implementation exists, so that a misunderstanding shared by tests and code cannot come out green. Whoever designs the tests is not whoever implements. Rules: [ADR-0030](../adr/0030-test-designer.md), [ADR-0029](../adr/0029-testing-strategy.md).
+Write the tests before any implementation exists, so that a misunderstanding shared by tests and code cannot come out green. Whoever designs the tests is not whoever implements. Rules: [ADR-0093](../adr/0093-agents-and-harness.md), [ADR-0029](../adr/0029-testing-strategy.md).
 
 ## When
 
-- Tasks (step 4), M and L. Its work is the first wave of `.work/tasks.md`. Always a subagent: only it may write `e2e/acceptance/`, and a project hook lets through only `agent_type` `test-designer` ([ADR-0080](../adr/0080-agent-harness.md)).
+- Tasks (step 4), M and L. Its work is the first wave of `.work/tasks.md`. Always a subagent: only it may write `e2e/acceptance/`, and a project hook lets through only `agent_type` `test-designer` ([ADR-0093](../adr/0093-agents-and-harness.md)).
 - S hotfix that touches a critical-zone path.
 - Again when the person reopens a scenario with `/reopen-acceptance`, or re-approves examples at stop 1.
 

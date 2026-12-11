@@ -1,5 +1,5 @@
 // Runs the docs rules over the repo's files: broken links, wikilinks, ADR headers and, on every
-// tracked text file, machine paths and local folder names (ADR-0043, ADR-0081).
+// tracked text file, machine paths and local folder names (ADR-0043, ADR-0093).
 // Offline by design: external URLs are never fetched. Each rule is one function that takes a
 // parsed document and returns its problems, so a new rule is one more entry in RULES.
 import { execFileSync } from 'node:child_process'

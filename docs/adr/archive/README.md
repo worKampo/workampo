@@ -10,10 +10,19 @@ The ADRs that a newer one replaces as a whole (`status: superseded by ADR-NNNN`)
 |---|---|---|
 | [ADR-0013](0013-ci-cd-with-github-actions.md) | CI/CD with GitHub Actions | superseded by ADR-0092 |
 | [ADR-0020](0020-ticket-lifecycle.md) | Ticket lifecycle | superseded by ADR-0092 |
+| [ADR-0021](0021-orchestrator-and-subagents.md) | Orchestrator and subagents | superseded by ADR-0093 |
+| [ADR-0022](0022-model-and-effort-by-complexity.md) | Model and effort by complexity | superseded by ADR-0093 |
 | [ADR-0023](0023-branching-and-deployment.md) | Branching and deployment | superseded by ADR-0092 |
+| [ADR-0030](0030-test-designer.md) | Test designer | superseded by ADR-0093 |
+| [ADR-0031](0031-ui-ux-designer.md) | UI/UX designer: interface, accessibility and SEO | superseded by ADR-0093 |
+| [ADR-0032](0032-security-reviewer.md) | Security reviewer | superseded by ADR-0093 |
+| [ADR-0041](0041-agent-boundaries.md) | Agent boundaries | superseded by ADR-0093 |
 | [ADR-0042](0042-traceability.md) | Traceability between pieces | superseded by ADR-0092 |
 | [ADR-0052](0052-living-specs-only-and-flow-by-size.md) | Only living specs in `master`, and flow by size | superseded by ADR-0092 |
 | [ADR-0067](0067-ticket-branches-not-linked.md) | Ticket branches are not linked to the issue | superseded by ADR-0092 |
 | [ADR-0068](0068-close-tickets-without-a-release.md) | Close tickets whose merge deploys no Worker | superseded by ADR-0092 |
+| [ADR-0080](0080-agent-harness.md) | Agent harness: three typed subagents, repo skills and the acceptance hook for all | superseded by ADR-0093 |
+| [ADR-0081](0081-coordinator-and-ticket-folder.md) | Coordinator session, one clean context per ticket, the ticket folder and logical folder names | superseded by ADR-0093 |
+| [ADR-0082](0082-less-context-per-ticket.md) | Less context per ticket: delegated Build, a session per phase, the orchestrator's level by size and `pnpm work` always as the App | superseded by ADR-0093 |
 | [ADR-0083](0083-pre-launch-mode.md) | Pre-launch mode until the first real users | superseded by ADR-0092 |
 | [ADR-0084](0084-ui-design-approval-in-every-ticket.md) | Every ticket that touches the UI gets a mockup and the person's approval | superseded by ADR-0092 |

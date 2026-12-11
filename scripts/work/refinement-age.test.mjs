@@ -77,7 +77,7 @@ test('a later master commit on a path the body names stops, naming commit and pa
   assert.match(reasons, /scripts\/work\/work\.mjs/)
 
   // A bare file name counts by its extension; a folder covers the files under it.
-  for (const file of ['README.md', 'docs/adr/0020-ticket-lifecycle.md']) {
+  for (const file of ['README.md', 'docs/adr/0092-ticket-cycle-branches-and-flow-by-size.md']) {
     const later = [{ sha: 'abc1234def', date: '2026-11-12T08:00:00Z', files: [file] }]
     assert.equal((await age([comment], { laterCommits: later })).ok, false, file)
   }

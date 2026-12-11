@@ -8,7 +8,7 @@ related: [29, 30, 74, 75, 79]
 
 ## Context
 
-[ADR-0029](0029-testing-strategy.md) put the suites that test the system (isolation, headers) in `apps/<app>/test/` and had the `make<Entity>` factories shared by tests, seed and E2E. [ADR-0030](0030-test-designer.md) allowed, before the acceptance commits of a PR, only commits that touch `docs/**`, `.work/PROGRESS.md`, `.work/plan.md` and `.work/tasks.md`. The code no longer works that way: the suites sit beside the code they cover, seeds are SQL ([ADR-0074](0074-seeds-in-sql.md)), and `scripts/checks/acceptance-order.mjs` accepts any commit that touches only `docs/` and `.work/`.
+[ADR-0029](0029-testing-strategy.md) put the suites that test the system (isolation, headers) in `apps/<app>/test/` and had the `make<Entity>` factories shared by tests, seed and E2E. [ADR-0030](archive/0030-test-designer.md) allowed, before the acceptance commits of a PR, only commits that touch `docs/**`, `.work/PROGRESS.md`, `.work/plan.md` and `.work/tasks.md`. The code no longer works that way: the suites sit beside the code they cover, seeds are SQL ([ADR-0074](0074-seeds-in-sql.md)), and `scripts/checks/acceptance-order.mjs` accepts any commit that touches only `docs/` and `.work/`.
 
 ## Decision
 

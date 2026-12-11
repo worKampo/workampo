@@ -1,6 +1,6 @@
 # Routing
 
-Level of the product and delivery sessions, the orchestrator, the three subagents and searches. Why: [ADR-0022](../adr/0022-model-and-effort-by-complexity.md), [ADR-0080](../adr/0080-agent-harness.md), [ADR-0082](../adr/0082-less-context-per-ticket.md). This is the only file that names models: to change a model, edit the tables below and the `model:` and `effort:` lines of the adapters in `.claude/agents/`.
+Level of the product and delivery sessions, the orchestrator, the three subagents and searches. Why: [ADR-0093](../adr/0093-agents-and-harness.md). This is the only file that names models: to change a model, edit the tables below and the `model:` and `effort:` lines of the adapters in `.claude/agents/`.
 
 ## Levels
 
@@ -20,13 +20,13 @@ Any task that touches auth/session, isolation between companies, migrations, bil
 |---|---|---|
 | product session and delivery session (main folder's sessions) | max: they converse, research, refine, decide and follow the tickets | — |
 | orchestrator (main session) and its skills | By size: `standard` for an S ticket that touches no critical path; `max` for M, L and any critical path ([critical paths](../procedures/critical-paths.md)) | The ticket is raised to M or L, or touches a critical path |
-| [test-designer](test-designer.md) | standard | Critical zone ([ADR-0030](../adr/0030-test-designer.md)) |
+| [test-designer](test-designer.md) | standard | Critical zone ([ADR-0093](../adr/0093-agents-and-harness.md)) |
 | [reviewer](reviewer.md), `spec` and `ui` passes | standard | Escalation only |
 | [reviewer](reviewer.md), `security` pass | max | — |
 | [implementer](implementer.md) | standard | `Level` column says `max` |
 | Searches: the tool's own `Explore` agent | fast | Escalation only |
 
-The orchestrator's level is set when its session opens, for the ticket and for each later phase ([cycle](../process/cycle.md#sessions-and-folders)). When a `standard` session raises the ticket to M or L, or finds a critical path, it updates `.work/PROGRESS.md` (or the "Progress" comment once the PR is open), says so in its final message and stops; the work goes on in a new session at `max` with `pnpm work resume`. How each tool applies it lives in that tool's adapter (Claude Code: `CLAUDE.md`), never in a session's memory ([ADR-0081](../adr/0081-coordinator-and-ticket-folder.md)).
+The orchestrator's level is set when its session opens, for the ticket and for each later phase ([cycle](../process/cycle.md#sessions-and-folders)). When a `standard` session raises the ticket to M or L, or finds a critical path, it updates `.work/PROGRESS.md` (or the "Progress" comment once the PR is open), says so in its final message and stops; the work goes on in a new session at `max` with `pnpm work resume`. How each tool applies it lives in that tool's adapter (Claude Code: `CLAUDE.md`), never in a session's memory ([ADR-0093](../adr/0093-agents-and-harness.md)).
 
 ## Per task
 

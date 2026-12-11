@@ -1,6 +1,6 @@
 # Orchestrator
 
-The main session of a ticket (the coder session), not a subagent. Why: [ADR-0021](../adr/0021-orchestrator-and-subagents.md), [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md), [ADR-0081](../adr/0081-coordinator-and-ticket-folder.md), [ADR-0082](../adr/0082-less-context-per-ticket.md). Level: by the ticket's size ([routing](routing.md#default-level)).
+The main session of a ticket (the coder session), not a subagent. Why: [ADR-0093](../adr/0093-agents-and-harness.md), [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md), [ADR-0093](../adr/0093-agents-and-harness.md). Level: by the ticket's size ([routing](routing.md#default-level)).
 
 ## Sessions: product, delivery and coder
 
@@ -33,7 +33,7 @@ Folders outside the repo are named by their logical name in `project.yaml` (`tic
 
 ## Work by step
 
-The orchestrator does the work of each step itself, following the procedure; each procedure has a skill in `.claude/skills/` that points to it ([ADR-0080](../adr/0080-agent-harness.md)).
+The orchestrator does the work of each step itself, following the procedure; each procedure has a skill in `.claude/skills/` that points to it ([ADR-0093](../adr/0093-agents-and-harness.md)).
 
 PRD cycle ([ADR-0034](../adr/0034-prds-slicing-and-ticket-format.md)): facts with `Explore` searches (P1), [design UI](../procedures/design-ui.md) with a navigable prototype when the PRD brings new interface (P1), [threat model](../procedures/threat-model.md) if it applies (P1), [slice PRD](../procedures/slice-prd.md) (P2). Tickets born after their PRD's slicing: [refinement](../procedures/refinement.md).
 
@@ -62,7 +62,7 @@ Design UI is never skipped for a ticket that touches the interface, whatever its
 
 In M and L, Build is the `implementer`'s: the orchestrator launches each task of `.work/tasks.md`, checks its return and commits, but does not edit code itself; it still writes `docs/`, and `.work/` until `pnpm work pr` removes it. After that, a finding of the PR review becomes a task in that round's entry of the "Work log" ([loops](#loops)), and its brief carries it to the `implementer`; `.work/` is never written again. In S it may implement itself. Every other subagent, only when the work needs it:
 
-1. **An information barrier**: the test designer must not see the implementation; a reviewer must not see the reasoning behind the diff ([ADR-0030](../adr/0030-test-designer.md), [ADR-0021](../adr/0021-orchestrator-and-subagents.md)).
+1. **An information barrier**: the test designer must not see the implementation; a reviewer must not see the reasoning behind the diff ([ADR-0093](../adr/0093-agents-and-harness.md)).
 2. **Heavy context**: broad searches, walking the app in a browser, large logs.
 3. **Parallel work**: the `[P]` tasks of a wave.
 4. **Mechanical work** a cheaper model does well ([routing](routing.md)).
@@ -121,7 +121,7 @@ Open questions: <or "none">
 
 ## GitHub identity
 
-Agents act on GitHub only as the App `workampo-agents`, with the token and the push of [`AGENTS.md`](../../AGENTS.md#6-github-identity) ([ADR-0041](../adr/0041-agent-boundaries.md), [ADR-0064](../adr/0064-local-secrets.md)). `pnpm work` gets the token itself when `GH_TOKEN` is missing and stops if it cannot, never falling back to `origin` or the person's `gh` ([work](../procedures/work.md#identity)). The token lasts 1 hour: ask for a new one when it expires, and never print, log or store it. Check `git config user.email` before the first commit.
+Agents act on GitHub only as the App `workampo-agents`, with the token and the push of [`AGENTS.md`](../../AGENTS.md#6-github-identity) ([ADR-0093](../adr/0093-agents-and-harness.md), [ADR-0064](../adr/0064-local-secrets.md)). `pnpm work` gets the token itself when `GH_TOKEN` is missing and stops if it cannot, never falling back to `origin` or the person's `gh` ([work](../procedures/work.md#identity)). The token lasts 1 hour: ask for a new one when it expires, and never print, log or store it. Check `git config user.email` before the first commit.
 
 ## Without subagent support
 

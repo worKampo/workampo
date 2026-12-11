@@ -1,6 +1,6 @@
 # Procedure: verification package
 
-Check locally, before the person, that the change does what was asked, and prepare the verification package for moment 2. The orchestrator runs it; walking the app in a browser, which loads a lot of context, may go to a subagent ([ADR-0080](../adr/0080-agent-harness.md)).
+Check locally, before the person, that the change does what was asked, and prepare the verification package for moment 2. The orchestrator runs it; walking the app in a browser, which loads a lot of context, may go to a subagent ([ADR-0093](../adr/0093-agents-and-harness.md)).
 
 ## When
 

@@ -12,7 +12,7 @@ One concept should be both the product document and the grouper of tickets. In a
 ## Decision
 
 - **PRD instead of epic**: a single concept is both the product document and the grouper of tickets. What is global lives in the vision and all PRDs inherit it.
-- **"Slicer" role** (`docs/agents/slicer.md`), level `max`. Slices on two levels: vision → PRDs (roadmap) and PRD → tickets. **Mediated debate** ([ADR-0021](0021-orchestrator-and-subagents.md)) in as many rounds as needed.
+- **"Slicer" role** (`docs/agents/slicer.md`), level `max`. Slices on two levels: vision → PRDs (roadmap) and PRD → tickets. **Mediated debate** ([ADR-0021](archive/0021-orchestrator-and-subagents.md)) in as many rounds as needed.
 - **Cycle of a PRD**, before the cycle of each ticket:
 
 | Step | Who | Result | Moment |
@@ -27,7 +27,7 @@ One concept should be both the product document and the grouper of tickets. In a
 - **Hypothesis and outcome review** (outcome-driven in its minimal version, [ADR-0052](archive/0052-living-specs-only-and-flow-by-size.md)): optional hypothesis "We believe that [change] will make [users] [behavior]; we will know when [metric] reaches [threshold] in [period]". If the PRD has one, when closing it an "Outcome review" comment is added with the result and the decision (continue, adjust or withdraw); it feeds the roadmap. Without a hypothesis there is no review.
 - **Slicer rules**: vertical slice (interface, API and data; something visible); **walking skeleton** first (minimal happy path end to end); patterns by flow step, from simple to complex, by data variation, by role, by operation; every ticket deployable on its own (behind a flag if needed) and INVEST; order by value and risk; `chore` only when no vertical slice is possible and justified. PRD requirements do not map one to one to tickets.
 - **Ticket format: capability + examples**. The user story (as a / I want / so that) is discarded: in a generic base almost everything starts with "As an admin…" and the role adds little.
-- **Examples in Gherkin** (`Given` / `When` / `Then`; BDD / Specification by Example practice), **without Cucumber**. They are the ticket's **acceptance criteria**: final and numbered in the issue (E1, E2…, approved at moment 1) → living spec on the branch with its final `@id` (`pnpm specs:ids`, [ADR-0052](archive/0052-living-specs-only-and-flow-by-size.md)) → protected acceptance scenarios and failing tests (test designer, [ADR-0030](0030-test-designer.md)) → each with its test green in the matrix that CI generates ("Verification" comment).
+- **Examples in Gherkin** (`Given` / `When` / `Then`; BDD / Specification by Example practice), **without Cucumber**. They are the ticket's **acceptance criteria**: final and numbered in the issue (E1, E2…, approved at moment 1) → living spec on the branch with its final `@id` (`pnpm specs:ids`, [ADR-0052](archive/0052-living-specs-only-and-flow-by-size.md)) → protected acceptance scenarios and failing tests (test designer, [ADR-0030](archive/0030-test-designer.md)) → each with its test green in the matrix that CI generates ("Verification" comment).
 - **Issue templates** (`.github/ISSUE_TEMPLATE/`, headings in English). All tickets carry an `area:` label (domain or support, [ADR-0024](0024-vision-domains-prds-and-tickets.md)):
 
 | Type | Label | Sections |
@@ -56,7 +56,7 @@ One concept should be both the product document and the grouper of tickets. In a
 
 ## Updates
 
-- 2026-12-04 (ticket 260): slicing is the orchestrator's procedure `docs/procedures/slice-prd.md`, at `max` ([ADR-0080](0080-agent-harness.md)).
+- 2026-12-04 (ticket 260): slicing is the orchestrator's procedure `docs/procedures/slice-prd.md`, at `max` ([ADR-0080](archive/0080-agent-harness.md)).
 - 2026-12-10 (ticket 391): every issue has a parent PRD, so "slicing of its PRD approved (if it has a PRD)" of the Definition of Ready is always required, with the ticket's position in its PRD; PRDs are done in order and a technical PRD has a short P1 (no user examples). A `chore` goes in a technical PRD, and inside a PRD the order of its sub-issues is the order of its tickets, with value and risk deciding that order when the PRD is sliced. The rule and its why are in [ADR-0091](0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md).
 
 ## Consequences
@@ -66,4 +66,4 @@ One concept should be both the product document and the grouper of tickets. In a
 
 ## More information
 
-Related: [ADR-0024](0024-vision-domains-prds-and-tickets.md), [ADR-0030](0030-test-designer.md), [ADR-0052](archive/0052-living-specs-only-and-flow-by-size.md).
+Related: [ADR-0024](0024-vision-domains-prds-and-tickets.md), [ADR-0030](archive/0030-test-designer.md), [ADR-0052](archive/0052-living-specs-only-and-flow-by-size.md).

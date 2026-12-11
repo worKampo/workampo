@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Review the diff against the spec with no stake in how it was built: one pass per launch, from the passes of [review](../process/review.md). Why it is a subagent: the information barrier of [ADR-0021](../adr/0021-orchestrator-and-subagents.md); merged roles: [ADR-0080](../adr/0080-agent-harness.md).
+Review the diff against the spec with no stake in how it was built: one pass per launch, from the passes of [review](../process/review.md). Why it is a subagent: the information barrier of [ADR-0093](../adr/0093-agents-and-harness.md); merged roles: [ADR-0093](../adr/0093-agents-and-harness.md).
 
 ## When
 

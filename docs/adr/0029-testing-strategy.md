@@ -18,7 +18,7 @@ Trophy shape: the bulk are integration tests against the real runtime. TDD is ma
 | Unit | Vitest | Pure logic: slugs, `resolveTenant()` (both modes), Zod, permissions, section rendering | `pnpm check` |
 | **Integration** | Vitest + `@cloudflare/vitest-plugin` | Real requests to the Worker in workerd with local D1/KV, migrations and seed | `pnpm check` |
 | Component | Vitest + Testing Library | Only SPA components with their own logic | `pnpm check` |
-| E2E | Playwright | Critical journeys against `wrangler dev`, with axe ([ADR-0031](0031-ui-ux-designer.md)) | `pnpm e2e`: mandatory in the CI of every PR that touches an app; only those of the affected apps ([ADR-0013](archive/0013-ci-cd-with-github-actions.md)) |
+| E2E | Playwright | Critical journeys against `wrangler dev`, with axe ([ADR-0031](archive/0031-ui-ux-designer.md)) | `pnpm e2e`: mandatory in the CI of every PR that touches an app; only those of the affected apps ([ADR-0013](archive/0013-ci-cd-with-github-actions.md)) |
 | Smoke | Playwright (subset) | Staging: examples of the spec. Production: read-only | CI after every deploy |
 
 - **Where tests live** (2026-11-13): **next to the code they test**, by default. `invite-member.ts` and `invite-member.test.ts` in the same folder; they move and are deleted together, and a module without its test is visible.
@@ -53,7 +53,7 @@ Trophy shape: the bulk are integration tests against the real runtime. TDD is ma
 
 ## More information
 
-Related: [ADR-0030](0030-test-designer.md), [ADR-0031](0031-ui-ux-designer.md).
+Related: [ADR-0030](archive/0030-test-designer.md), [ADR-0031](archive/0031-ui-ux-designer.md).
 
 ## Updates
 

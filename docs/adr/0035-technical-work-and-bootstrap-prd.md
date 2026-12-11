@@ -24,10 +24,10 @@ Technical work needs a defined way in, and the first PRD has to be built while t
   - Until the GitHub App exists (end of ticket 2), the agent only works locally: **the person makes the commits and pushes** and creating the repo is 🧑.
   - Until `pnpm work` and `plan:sync` exist (ticket 5), the temporary files are deleted by hand when the PR is opened and the task checklist of the issues is maintained by hand with the format of [ADR-0034](0034-prds-slicing-and-ticket-format.md).
 - **Configuration as code**: `.github/labels.yml` synced; rulesets applied by script; Cloudflare resources declared in wrangler and created by script. Scripts that need admin permissions (rulesets, Environments, creating Cloudflare resources) are written by the agents and **run by the person** with their token (🧑).
-- **Manual steps** marked 🧑 in `tasks.md` and in the issue's checklist (tokens, WorkOS/Stripe/Brevo accounts, approving environments). The agent never handles credentials ([ADR-0041](0041-agent-boundaries.md)).
+- **Manual steps** marked 🧑 in `tasks.md` and in the issue's checklist (tokens, WorkOS/Stripe/Brevo accounts, approving environments). The agent never handles credentials ([ADR-0041](archive/0041-agent-boundaries.md)).
 - **"Done when" always observable**: "a test PR passes CI", never "CI configured".
 - **Recurring tasks**: runbook in `docs/runbooks/` + a scheduled Action that opens the issue when it is due (cron rule of [ADR-0048](0048-separate-backoffice-worker-and-account-limits.md)).
-- **Backups**: today Time Travel (7 days). The "Backups and recovery" PRD is mandatory before opening to real customers, together with the pentest ([ADR-0032](0032-security-reviewer.md)).
+- **Backups**: today Time Travel (7 days). The "Backups and recovery" PRD is mandatory before opening to real customers, together with the pentest ([ADR-0032](archive/0032-security-reviewer.md)).
 
 ## Updates
 
@@ -40,4 +40,4 @@ Technical work needs a defined way in, and the first PRD has to be built while t
 
 ## More information
 
-Related: [ADR-0034](0034-prds-slicing-and-ticket-format.md), [ADR-0041](0041-agent-boundaries.md).
+Related: [ADR-0034](0034-prds-slicing-and-ticket-format.md), [ADR-0041](archive/0041-agent-boundaries.md).
