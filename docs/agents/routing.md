@@ -1,6 +1,6 @@
 # Routing
 
-Level of the coordinator, the orchestrator, the three subagents and searches. Why: [ADR-0022](../adr/0022-model-and-effort-by-complexity.md), [ADR-0080](../adr/0080-agent-harness.md), [ADR-0082](../adr/0082-less-context-per-ticket.md). This is the only file that names models: to change a model, edit the tables below and the `model:` and `effort:` lines of the adapters in `.claude/agents/`.
+Level of the product and delivery sessions, the orchestrator, the three subagents and searches. Why: [ADR-0022](../adr/0022-model-and-effort-by-complexity.md), [ADR-0080](../adr/0080-agent-harness.md), [ADR-0082](../adr/0082-less-context-per-ticket.md). This is the only file that names models: to change a model, edit the tables below and the `model:` and `effort:` lines of the adapters in `.claude/agents/`.
 
 ## Levels
 
@@ -18,7 +18,7 @@ Any task that touches auth/session, isolation between companies, migrations, bil
 
 | Who | Default | Raised to `max` when |
 |---|---|---|
-| coordinator (main folder's session) | max: it converses, researches, refines and decides | — |
+| product session and delivery session (main folder's sessions) | max: they converse, research, refine, decide and follow the tickets | — |
 | orchestrator (main session) and its skills | By size: `standard` for an S ticket that touches no critical path; `max` for M, L and any critical path ([critical paths](../procedures/critical-paths.md)) | The ticket is raised to M or L, or touches a critical path |
 | [test-designer](test-designer.md) | standard | Critical zone ([ADR-0030](../adr/0030-test-designer.md)) |
 | [reviewer](reviewer.md), `spec` and `ui` passes | standard | Escalation only |

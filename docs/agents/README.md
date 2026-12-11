@@ -4,7 +4,7 @@ The orchestrator and the three subagents of the ticket cycle ([ADR-0021](../adr/
 
 | File | What it is |
 |---|---|
-| [orchestrator](orchestrator.md) | The main session of a ticket: talks to the person, does the work of each step, owns moments, stops, loops, `.work/PROGRESS.md`, waves and briefs; also the coordinator, the session that refines and reviews but never implements ([ADR-0081](../adr/0081-coordinator-and-ticket-folder.md)) |
+| [orchestrator](orchestrator.md) | The main session of a ticket (the coder session): talks to the person, does the work of each step, owns moments, stops, loops, `.work/PROGRESS.md`, waves and briefs; also the product session (refines and designs the UI) and the delivery session (opens and follows the ticket sessions), which never implement ([ADR-0081](../adr/0081-coordinator-and-ticket-folder.md)) |
 | [routing](routing.md) | Levels, models, effort and escalation; the only file that names models |
 | [test-designer](test-designer.md) | Writes the living-spec diff, failing tests and protected acceptance scenarios before any code |
 | [reviewer](reviewer.md) | Reviews the diff against the spec, one pass per launch: `spec`, `security`, `ui` |

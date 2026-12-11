@@ -10,13 +10,13 @@ related: [20, 31, 52, 80]
 
 - [ADR-0052](0052-living-specs-only-and-flow-by-size.md) made the UI design a Specify step only for M and L, and said size does not change how many times it is the person's turn. [ADR-0031](0031-ui-ux-designer.md) said a level-1 change (a field, a column, a text, a state) is approved by description, with no mockup.
 - Ticket #266 (size S) added a line with the version to the user menu. The person saw nothing before it was implemented and did not like it.
-- The person chose (2026-12-05) that the mockup is made in the ticket's session, not in the refinement.
+- The person chose (2026-12-05) that the mockup is made in the coder session, not in the refinement.
 
 ## Considered options
 
 1. **Keep it as it is**: S and level-1 changes reach the person only at moment 2, on the real screen. Cheap, but the dislike comes after the work.
 2. **The mockup in the refinement**: the person sees it before the ticket is Ready. It front-loads design for tickets that may wait weeks, and refinement cannot always tell the final screen.
-3. **The mockup in the ticket's session, with a mandatory stop**: the ticket's session designs the change with a mockup and waits for the person's approval before implementing, in every size.
+3. **The mockup in the coder session, with a mandatory stop**: the coder session designs the change with a mockup and waits for the person's approval before implementing, in every size.
 
 ## Decision
 
