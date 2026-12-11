@@ -1,11 +1,68 @@
-import { moveCard } from '../board/move-card.mjs'
-import { viewIssue } from '../github-cli.mjs'
+import { positionCard, readBoardCards } from '../board/board-cards.mjs'
+import { boardIo, moveCard } from '../board/move-card.mjs'
+import { afterProblems, anchorByRank, isInPlace } from '../board/place.mjs'
+import { actor, viewIssue } from '../github-cli.mjs'
+import { rankOf, readTicketOrder } from '../order/ticket-order.mjs'
+
+// The columns that follow the order of ADR-0091: a card moved there without options takes its place in it.
+export const ORDERED_COLUMNS = ['Ready', 'Backlog']
+
+const where = (after) => (after === null ? 'first' : `after #${after}`)
+
+// Reads the board and decides where the card goes, before anything is written: { projectId, cards,
+// after } (after: an issue number, or null for first), null when nothing is to be placed.
+function planPlace(io, { args, config, number }) {
+  const explicit = args.first || args.after !== undefined
+  if (!explicit && !ORDERED_COLUMNS.includes(args.column)) return null
+  let board
+  try {
+    board = readBoardCards(io, { config })
+  } catch (error) {
+    if (explicit) throw new Error(`Refused: the board cannot be read: ${error.message}`)
+    io.warn(`the card is not placed: the board cannot be read: ${error.message}`)
+    return null
+  }
+  const { cards } = board
+  const base = { number, column: args.column, cards }
+  if (args.after !== undefined) {
+    const problems = afterProblems({ ...base, after: args.after })
+    if (problems.length) throw new Error(`Refused:\n${problems.map((p) => `- ${p}`).join('\n')}`)
+    return { ...board, after: args.after }
+  }
+  if (args.first) return { ...board, after: null }
+  try {
+    const rank = rankOf(readTicketOrder(io, { config }))
+    return { ...board, after: anchorByRank({ ...base, rank }) }
+  } catch (error) {
+    io.warn(`the card is not placed: the order cannot be read: ${error.message}`)
+    return null
+  }
+}
+
+// The card is already in its column: puts it in its place. Returns 'placed', 'in place' or 'not placed'.
+function place(io, { args, config, number, plan }) {
+  const { cards, after } = plan
+  if (isInPlace({ cards, number, column: args.column, after })) return 'in place'
+  try {
+    const itemOf = (list, n) => list.find((card) => card.number === n)?.id
+    // A card new to the board is not in the first read.
+    const itemId = itemOf(cards, number) ?? itemOf(readBoardCards(io, { config }).cards, number)
+    if (!itemId) throw new Error(`#${number} is not on the board`)
+    const afterId = after === null ? null : itemOf(cards, after)
+    positionCard(actor(args, boardIo(io)), { projectId: plan.projectId, itemId, afterId })
+    return 'placed'
+  } catch (error) {
+    io.warn(`the card moved but is not placed: ${error.message}`)
+    return 'not placed'
+  }
+}
 
 export function boardMove(io, { args, config }) {
   const [number] = args.numbers
   const issue = viewIssue(io, { number, fields: 'url', config })
   // --json prints only the result object: moveCard's own lines are muted.
   const quiet = args.json ? { ...io, log: () => {} } : io
+  const plan = planPlace(io, { args, config, number })
   const moved = moveCard(quiet, {
     issueUrl: issue.url,
     column: args.column,
@@ -13,9 +70,20 @@ export function boardMove(io, { args, config }) {
     config,
     strict: true,
   })
+  let placed = null
+  if (plan && args.dryRun)
+    quiet.log(`Would place #${number} ${where(plan.after)} in ${args.column}.`)
+  else if (plan && moved) placed = place(io, { args, config, number, plan })
+  const said = moved ? `card moved to ${args.column}` : 'card not moved'
+  const putAt = placed === 'placed' || placed === 'in place' ? `, ${where(plan.after)}` : ''
   io.log(
     args.json
-      ? JSON.stringify({ number, column: args.column, moved })
-      : `#${number}: ${moved ? `card moved to ${args.column}` : 'card not moved'}`,
+      ? JSON.stringify({
+          number,
+          column: args.column,
+          moved,
+          ...(plan && { placed: placed === 'placed' || placed === 'in place', after: plan.after }),
+        })
+      : `#${number}: ${said}${putAt}${placed === 'in place' ? ' (already in place)' : ''}`,
   )
 }

@@ -77,8 +77,10 @@ export function parseArgs(argv) {
     Object.assign(args, { subcommand, labels: [], removeLabels: [] })
   }
   if (command === 'board') {
-    if (rest.shift() !== 'move') throw new Error('board needs a subcommand: move.')
-    args.subcommand = 'move'
+    const subcommand = rest.shift()
+    if (!['move', 'sort'].includes(subcommand))
+      throw new Error('board needs a subcommand: move or sort.')
+    args.subcommand = subcommand
   }
   for (let i = 0; i < rest.length; i++) {
     const arg = rest[i]
@@ -121,8 +123,14 @@ export function parseArgs(argv) {
   if (['start', 'close', 'verify', 'review'].includes(command) && args.numbers.length !== 1)
     throw new Error(`${command} takes one issue number.`)
   if (command === 'board') {
-    if (args.numbers.length !== 1) throw new Error('board move takes one issue number.')
-    if (!args.column) throw new Error('board move needs a column.')
+    const count = args.subcommand === 'move' ? 1 : 0
+    if (args.numbers.length !== count)
+      throw new Error(
+        count ? 'board move takes one issue number.' : 'board sort takes no issue numbers.',
+      )
+    if (!args.column) throw new Error(`board ${args.subcommand} needs a column.`)
+    if (args.subcommand === 'sort' && (args.after !== undefined || args.first))
+      throw new Error('board sort takes no --after nor --first: it follows the order.')
   }
   if (command === 'block') {
     if (args.numbers.length !== 1) throw new Error('block takes one issue number.')
@@ -167,6 +175,7 @@ export function parseArgs(argv) {
           pr: ['title', 'bodyFile'],
           close: ['learning'],
           block: ['by'],
+          board: ['after'],
           start: ['outOfOrder'],
           'sub-issue': ['after'],
           review: ['reply', 'commit', 'text', 'notApplicable'],

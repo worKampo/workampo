@@ -3,7 +3,7 @@ import { ghJson } from '../github-cli.mjs'
 
 // Workflows close tickets with github.token, which cannot edit an organization board: the card
 // moves with BOARD_TOKEN, a token of the board-only App, when the job has one (ADR-0069).
-function boardIo(io) {
+export function boardIo(io) {
   const token = io.env?.BOARD_TOKEN
   if (!token) return io
   const env = { ...io.env, GH_TOKEN: token }
