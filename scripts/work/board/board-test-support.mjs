@@ -47,8 +47,8 @@ export const ORDER = orderResponses({
     390: [sub(900)],
   },
 })
-// The numbers in that order.
-export const ORDERED = [10, 101, 102, 103, 11, 111, 112, 384, 500, 390, 900]
+// The numbers in that order: Mantenimiento (384) and Diferido técnico (390) are outside it.
+export const ORDERED = [10, 101, 102, 103, 11, 111, 112]
 
 // Answers the reads of the board with `cards` and records nothing else; `pages` serves several in turn.
 export const boardReads = (...pages) => {

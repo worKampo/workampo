@@ -22,7 +22,8 @@ function chainOrder(prds) {
 /**
  * The cards in their agreed order, as a list of issue numbers: the open PRDs outside
  * work.unorderedPrds in the order of their chain (MVP before Post-MVP), each followed by its
- * sub-issues in order; then Mantenimiento and Diferido técnico the same way. Throws when a read fails.
+ * sub-issues in order. The PRDs without order are not in it: their cards, like any other outside
+ * the order, share one rank (last) and keep the board's order. Throws when a read fails.
  */
 export function readTicketOrder(io, { config }) {
   const unordered = config.work.unorderedPrds
@@ -39,13 +40,10 @@ export function readTicketOrder(io, { config }) {
       })),
     ),
   )
-  return [...chain, ...unordered].flatMap((prd) => [
-    prd,
-    ...readSubIssues(io, { config, prd }).map((s) => s.number),
-  ])
+  return chain.flatMap((prd) => [prd, ...readSubIssues(io, { config, prd }).map((s) => s.number)])
 }
 
-/** The rank of an issue in the order; Infinity for one outside it, so it goes last. */
+/** The rank of an issue in the order; Infinity, the same for all, for one outside it, so it goes last. */
 export const rankOf = (order) => {
   const ranks = new Map(order.map((n, i) => [n, i]))
   return (number) => ranks.get(number) ?? Number.POSITIVE_INFINITY

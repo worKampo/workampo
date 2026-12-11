@@ -1,6 +1,10 @@
 // The reads of the order (ADR-0091) besides the sub-issues: written once for start and next.
 const repo = (config) => config.github.repository
 
+/** A jq filter that keeps the issues of the configured repository: a number alone is not an identity across repositories. */
+export const inRepository = (config) =>
+  `select(.repository_url | ascii_downcase | endswith("/repos/${repo(config).toLowerCase()}"))`
+
 /** The numbers of the open issues that block an issue. */
 export function readOpenBlockers(io, { config, number }) {
   return io
@@ -9,7 +13,7 @@ export function readOpenBlockers(io, { config, number }) {
       '--paginate',
       `repos/${repo(config)}/issues/${number}/dependencies/blocked_by`,
       '--jq',
-      '.[] | select(.state == "open") | .number',
+      `.[] | select(.state == "open") | ${inRepository(config)} | .number`,
     ])
     .split(/\r?\n/)
     .filter((line) => line.trim())

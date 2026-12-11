@@ -41,6 +41,8 @@ const refused = ({ io, error }) => {
   assert.deepEqual(io.writes, {})
   return error.message
 }
+// The filter that keeps the issues of the configured repository (a number is no identity across repositories).
+const IN_REPO = `select(.repository_url | ascii_downcase | endswith("/repos/${R.toLowerCase()}"))`
 const BLOCKED = orderResponses({ blockedBy: { 15: [9] } })
 
 test('start reads the order with the read-only calls of the Notes', async () => {
@@ -48,9 +50,9 @@ test('start reads the order with the read-only calls of the Notes', async () => 
   assert.equal(error, null)
   const calls = joined(io)
   for (const call of [
-    `gh api --paginate repos/${R}/issues/15/dependencies/blocked_by --jq .[] | select(.state == "open") | .number`,
-    `gh api --paginate repos/${R}/issues/12/dependencies/blocked_by --jq .[] | select(.state == "open") | .number`,
-    `gh api --paginate repos/${R}/issues/12/sub_issues --jq .[] | {number, id, state}`,
+    `gh api --paginate repos/${R}/issues/15/dependencies/blocked_by --jq .[] | select(.state == "open") | ${IN_REPO} | .number`,
+    `gh api --paginate repos/${R}/issues/12/dependencies/blocked_by --jq .[] | select(.state == "open") | ${IN_REPO} | .number`,
+    `gh api --paginate repos/${R}/issues/12/sub_issues --jq .[] | ${IN_REPO} | {number, id, state}`,
     `gh api repos/${R}/issues/12 --jq .milestone.title`,
     `gh api --paginate repos/${R}/issues?labels=type:prd&state=open&per_page=100 --jq .[]`,
   ])

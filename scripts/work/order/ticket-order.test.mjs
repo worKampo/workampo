@@ -7,7 +7,7 @@ import { fakeIo, writeCalls } from '../test-support/fake-io.mjs'
 import { CONFIG } from '../test-support/fixtures.mjs'
 import { rankOf, readTicketOrder } from './ticket-order.mjs'
 
-test('the order is the chain of PRDs, each with its sub-issues in order, then the PRDs without order', () => {
+test('the order is the chain of PRDs, each with its sub-issues in order; the PRDs without order are left out', () => {
   const io = fakeIo(ORDER)
   assert.deepEqual(readTicketOrder(io, { config: CONFIG }), ORDERED)
   assert.deepEqual(writeCalls(io), [])
@@ -20,7 +20,7 @@ test('MVP PRDs come before Post-MVP ones whatever their numbers', () => {
       subIssues: { 5: [sub(50)], 8: [sub(80)], 384: [], 390: [] },
     }),
   )
-  assert.deepEqual(readTicketOrder(io, { config: CONFIG }), [8, 80, 5, 50, 384, 390])
+  assert.deepEqual(readTicketOrder(io, { config: CONFIG }), [8, 80, 5, 50])
 })
 
 test('a blocker orders its PRD first even with a higher number; free PRDs go by number', () => {
@@ -31,7 +31,7 @@ test('a blocker orders its PRD first even with a higher number; free PRDs go by 
       subIssues: { 10: [], 20: [], 30: [], 384: [], 390: [] },
     }),
   )
-  assert.deepEqual(readTicketOrder(io, { config: CONFIG }), [30, 10, 20, 384, 390])
+  assert.deepEqual(readTicketOrder(io, { config: CONFIG }), [30, 10, 20])
 })
 
 test('a broken chain (a cycle) still orders every PRD, by number', () => {
@@ -42,7 +42,7 @@ test('a broken chain (a cycle) still orders every PRD, by number', () => {
       subIssues: { 1: [], 2: [], 384: [], 390: [] },
     }),
   )
-  assert.deepEqual(readTicketOrder(io, { config: CONFIG }), [1, 2, 384, 390])
+  assert.deepEqual(readTicketOrder(io, { config: CONFIG }), [1, 2])
 })
 
 test('a failed read throws', () => {
@@ -51,6 +51,21 @@ test('a failed read throws', () => {
     [`gh api --paginate repos/${CONFIG.github.repository}/issues?`]: new Error('HTTP 500'),
   })
   assert.throws(() => readTicketOrder(io, { config: CONFIG }), /HTTP 500/)
+})
+
+test('two cards outside the order have the same rank, so the board keeps their relative order', () => {
+  const rank = rankOf(ORDERED)
+  assert.equal(rank(500), rank(900))
+  assert.equal(rank(500), Number.POSITIVE_INFINITY)
+})
+
+test('the reads of blockers and sub-issues keep only the configured repository', () => {
+  const io = fakeIo(ORDER)
+  readTicketOrder(io, { config: CONFIG })
+  const filters = io.calls.map((call) => call.join(' ')).filter((call) => call.includes('--jq'))
+  assert.ok(filters.length > 0)
+  for (const call of filters.filter((c) => /blocked_by|sub_issues/.test(c)))
+    assert.match(call, /endswith\("\/repos\/workampo\/workampo"\)/)
 })
 
 test('rankOf: the position in the order; Infinity outside it', () => {

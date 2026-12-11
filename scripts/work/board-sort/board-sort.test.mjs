@@ -168,3 +168,15 @@ test('--json prints only the result', async () => {
     [{ column: 'Ready', cards: 6, moved: [101, 102], dryRun: true }],
   )
 })
+
+test('cards of the PRDs without order keep the board relative order, whatever the configuration lists', async () => {
+  // 390 is listed after 384 in work.unorderedPrds, and the board has them the other way round.
+  const cards = [
+    [900, 'Ready'],
+    [500, 'Ready'],
+    [101, 'Ready'],
+  ]
+  const { io, error } = await sort('Ready', {}, { 'gh api graphql': page(cards) })
+  assert.equal(error, null)
+  assert.deepEqual(writes(io), [{ item: '101', after: null }])
+})

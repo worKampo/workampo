@@ -8,7 +8,8 @@ import { subIssue } from './relations.mjs'
 
 const R = CONFIG.github.repository
 const API = `gh api repos/${R}`
-const LIST = `gh api --paginate repos/${R}/issues/4/sub_issues --jq .[] | {number, id, state}`
+const IN_REPO = `select(.repository_url | ascii_downcase | endswith("/repos/${R.toLowerCase()}"))`
+const LIST = `gh api --paginate repos/${R}/issues/4/sub_issues --jq .[] | ${IN_REPO} | {number, id, state}`
 const PATCH = `gh api -X PATCH repos/${R}/issues/4/sub_issues/priority`
 const noParent = Object.assign(new Error('HTTP 404'), { stderr: 'HTTP 404' })
 const calls = (io) => io.calls.map((call) => call.join(' '))
