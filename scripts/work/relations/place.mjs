@@ -3,9 +3,10 @@ import { actor } from '../github-cli.mjs'
 const gh = (io, args) => io.run('gh', args).trim()
 
 // The refusals of a position, all before any write: `children` are the PRD's sub-issues in order.
-export function positionProblems({ prd, number, parent, after, children }) {
+export function positionProblems({ prd, number, parent, after, children, move }) {
   const problems = []
-  if (parent && parent !== prd) problems.push(`#${number} already belongs to #${parent}`)
+  if (parent && parent !== prd && !move)
+    problems.push(`#${number} already belongs to #${parent}: to change its PRD, add --move`)
   if (after === number) problems.push(`#${number} cannot go after itself`)
   else if (after !== undefined && !children.some((child) => child.number === after))
     problems.push(`#${after} is not a sub-issue of #${prd}`)
@@ -23,7 +24,15 @@ export function placeSubIssue(io, { args, config, prd, number, parent, children 
     children.find((child) => child.number === number)?.id ??
     gh(io, ['api', `${repo}/issues/${number}`, '--jq', '.id'])
   if (added)
-    act('gh', ['api', '-X', 'POST', `${repo}/issues/${prd}/sub_issues`, '-F', `sub_issue_id=${id}`])
+    act('gh', [
+      'api',
+      '-X',
+      'POST',
+      `${repo}/issues/${prd}/sub_issues`,
+      '-F',
+      `sub_issue_id=${id}`,
+      ...(args.move && parent ? ['-F', 'replace_parent=true'] : []),
+    ])
   const order = added ? [...children, { number, id }] : children
   const at = order.findIndex((child) => child.number === number)
   const inPlace = first ? at === 0 : order[at - 1]?.number === after
