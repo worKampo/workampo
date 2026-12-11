@@ -69,6 +69,11 @@ export function adrHeader(doc, { read }) {
         message: `ADR-${number} is superseded: move it to ${ARCHIVE_DIR}/ and its row to the archive index`,
       },
     ]
+  if (archived && indexStatuses(read(ADR_INDEX) ?? '').has(number))
+    problems.push({
+      line: 1,
+      message: `ADR-${number} is archived but still has a row in ${ADR_INDEX}`,
+    })
   const indexed = indexStatuses(read(index) ?? '').get(number)
   if (indexed === undefined)
     problems.push({ line: 1, message: `ADR-${number} has no row in ${index}` })

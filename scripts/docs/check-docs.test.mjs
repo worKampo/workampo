@@ -121,6 +121,17 @@ test('ADR archive: a superseded ADR lives in docs/adr/archive/, and only a super
         message:
           'ADR-0001 is in docs/adr/archive/ but its status is "accepted", not superseded by ADR-NNNN',
       },
+      { line: 1, message: 'ADR-0001 is archived but still has a row in docs/adr/README.md' },
+      { line: 1, message: 'ADR-0001 has no row in docs/adr/archive/README.md' },
+    ],
+  )
+})
+
+test('ADR archive: an archived ADR has no row in the main index', () => {
+  assert.deepEqual(
+    adr('docs/adr/archive/0001-a.md', '---\nstatus: superseded by ADR-0004\ndate: 2026-11-10\n---'),
+    [
+      { line: 1, message: 'ADR-0001 is archived but still has a row in docs/adr/README.md' },
       { line: 1, message: 'ADR-0001 has no row in docs/adr/archive/README.md' },
     ],
   )
