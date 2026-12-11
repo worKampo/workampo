@@ -1,4 +1,4 @@
-// Prints a one-hour installation token of the agents' GitHub App (ADR-0093, D64), scoped to this repo:
+// Prints a one-hour installation token of the agents' GitHub App (D41, D64), scoped to this repo:
 //   GH_TOKEN=$(node scripts/github/app-token.mjs) gh pr create ...
 // The private key never leaves %USERPROFILE%\.workampo\; this script is the only reader.
 import { createSign } from 'node:crypto'
