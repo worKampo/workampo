@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-12-11
-related: [15, 16, 29, 43, 45, 58, 64, 66, 76, 92, 399, 400]
+related: [15, 16, 21, 22, 29, 30, 31, 32, 41, 43, 45, 58, 64, 66, 76, 80, 81, 82, 92]
 ---
 
 # ADR-0093: Agents, sessions and the harness
