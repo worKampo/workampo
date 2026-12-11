@@ -1,4 +1,4 @@
-// No `.work/` file and no `@wip(` in the living specs of what reaches master (ADR-0052).
+// No `.work/` file and no `@wip(` in the living specs of what reaches master (ADR-0092).
 export const name = 'Temporaries'
 
 const isSpec = (file) =>

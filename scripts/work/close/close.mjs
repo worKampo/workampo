@@ -43,7 +43,7 @@ export function close(io, { args, config }) {
   const act = actor(args, io)
   if (issue.state === 'CLOSED') {
     io.log(`#${number} is already closed.`)
-    // The staging job closes tickets (ADR-0083): the learning must not be lost.
+    // The staging job closes tickets (ADR-0092): the learning must not be lost.
     if (args.learning)
       act('gh', [
         'issue',

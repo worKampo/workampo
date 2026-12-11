@@ -1,6 +1,6 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  // The top level is local only: a deploy without --env must never reach a real Worker (ADR-0013).
+  // The top level is local only: a deploy without --env must never reach a real Worker (ADR-0092).
   "name": "app-local",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-10",

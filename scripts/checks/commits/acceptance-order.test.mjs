@@ -143,7 +143,7 @@ test('a Reopen trailer naming an admin reopen comment passes through gh', () => 
   )
 })
 
-test('a reopen by a non-admin, an app or a bot, or an unknown id does not count: one warning, no error (ADR-0083)', () => {
+test('a reopen by a non-admin, an app or a bot, or an unknown id does not count: one warning, no error (ADR-0092)', () => {
   const cases = [
     ctxWith([reopen('writer')], { permissions: { writer: 'write\n' } }),
     ctxWith([reopen('stranger')], {
@@ -181,7 +181,7 @@ test('does not call gh when no commit touches e2e/acceptance/', () => {
   assert.equal(calls.filter((call) => call.startsWith('gh')).length, 0)
 })
 
-test('a commit mixing scenarios and code is a warning, never an error (ADR-0083)', () => {
+test('a commit mixing scenarios and code is a warning, never an error (ADR-0092)', () => {
   const ctx = context({
     routes: [
       [/^git log/, logOf([{ sha: 'm1', files: [SCENARIO, 'apps/web/src/x.tsx'] }])],
@@ -194,7 +194,7 @@ test('a commit mixing scenarios and code is a warning, never an error (ADR-0083)
   assert.match(result.warnings[0], /^m1 mixes e2e\/acceptance\/ with other paths/)
 })
 
-test('a failed read of the reopen comments is a warning, not a thrown error (ADR-0083)', () => {
+test('a failed read of the reopen comments is a warning, not a thrown error (ADR-0092)', () => {
   const failing = context({
     routes: [
       [

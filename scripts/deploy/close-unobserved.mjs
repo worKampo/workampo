@@ -1,5 +1,5 @@
 // Closes the tickets of a merge once its staging deploy and smoke are green, Worker or not: in
-// pre-launch mode no observation window closes them (ADR-0083, ADR-0068).
+// pre-launch mode no observation window closes them (ADR-0092).
 // Usage: close-unobserved.mjs <sha> [<from>]
 // gh reads GH_TOKEN from the environment; the token never goes in arguments.
 import { execFileSync } from 'node:child_process'
@@ -16,7 +16,7 @@ import { run } from './run.mjs'
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const USAGE = 'Usage: node scripts/deploy/close-unobserved.mjs <sha> [<from>]'
 const FULL_SHA = /^[0-9a-f]{40}$/
-const TEXT = 'Staging y su smoke en verde: se cierra (ADR-0083, modo prelanzamiento)'
+const TEXT = 'Staging y su smoke en verde: se cierra (ADR-0092, modo prelanzamiento)'
 
 const marker = (sha) => `<!-- adr-0083-staging:${sha} -->`
 

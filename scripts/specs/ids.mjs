@@ -1,4 +1,4 @@
-// Gives every example under a `@wip(#n)` rule its `@id:<domain>-<issue>-<n>` (ADR-0052).
+// Gives every example under a `@wip(#n)` rule its `@id:<domain>-<issue>-<n>` (ADR-0092).
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'

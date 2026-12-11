@@ -1,4 +1,4 @@
-// Branch name and open ticket (ADR-0042); Renovate's branches are exempt.
+// Branch name and open ticket (ADR-0092); Renovate's branches are exempt.
 export const name = 'Branch'
 
 export function branchErrors({ ref, ticket, issue }) {

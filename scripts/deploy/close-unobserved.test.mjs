@@ -83,15 +83,15 @@ const commented = (calls) => calls.filter((c) => c.command === 'comment').map((c
 const closed = (calls) => calls.filter((c) => c.command === 'close').map((c) => c.number)
 const sorted = (numbers) => [...numbers].sort((a, b) => a - b)
 
-// ADR-0083: a green staging deploy and smoke close every open ticket of the merge, Worker or not.
-test('E1: a merge comments, naming ADR-0083, and closes its ticket as completed', async () => {
+// ADR-0092: a green staging deploy and smoke close every open ticket of the merge, Worker or not.
+test('E1: a merge comments, naming ADR-0092, and closes its ticket as completed', async () => {
   const { io, calls } = fakeIo()
   assert.deepEqual(await closeUnobserved({ sha: SHA, from: FROM }, io), [])
 
   assert.deepEqual(calls.find((c) => c.command === 'git').args, messagesLogArgs(SHA, FROM))
   const comment = calls.find((c) => c.command === 'comment')
   assert.equal(comment.number, 50)
-  assert.match(comment.body, /ADR-0083/)
+  assert.match(comment.body, /ADR-0092/)
   assert.match(comment.body, /staging/i)
   assert.ok(comment.body.includes(SHA), comment.body)
   assert.ok(!comment.body.includes(TEXT), comment.body)
@@ -149,7 +149,7 @@ test('idempotent: its own comment already on an open ticket closes it without a 
   const first = fakeIo()
   await closeUnobserved({ sha: SHA, from: FROM }, first.io)
   const body = first.calls.find((c) => c.command === 'comment').body
-  assert.match(body, /ADR-0083/)
+  assert.match(body, /ADR-0092/)
   const { io, calls } = fakeIo({ comments: { 50: [{ user: BOT, body }] } })
   assert.deepEqual(await closeUnobserved({ sha: SHA, from: FROM }, io), [])
   assert.deepEqual(commented(calls), [])
@@ -160,7 +160,7 @@ test('the comment of another merge does not count: the ticket gets this merge co
   const first = fakeIo()
   await closeUnobserved({ sha: OLD, from: FROM }, first.io)
   const body = first.calls.find((c) => c.command === 'comment').body
-  assert.match(body, /ADR-0083/)
+  assert.match(body, /ADR-0092/)
   const { io, calls } = fakeIo({ comments: { 50: [{ user: BOT, body }] } })
   assert.deepEqual(await closeUnobserved({ sha: SHA, from: FROM }, io), [])
   assert.deepEqual(commented(calls), [50])

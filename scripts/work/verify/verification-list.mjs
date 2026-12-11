@@ -3,7 +3,7 @@ import * as work from '../github-cli.mjs'
 
 const WORK_LOG_HEADING = /^\s*#{1,6}\s*Work log\s*$/
 
-// The verification package lives in the issue's "Work log" (ADR-0020); until it exists,
+// The verification package lives in the issue's "Work log" (ADR-0092); until it exists,
 // the PR's "Progress" comment is the closest thing.
 function verificationList({ issueComments, prComments, authors, work }) {
   const workLog = (issueComments ?? []).findLast((c) =>

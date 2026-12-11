@@ -37,13 +37,13 @@
   description: Support label, no living spec (D24)
 - name: size:S
   color: "c2e0c6"
-  description: No business rule or new pattern (D52)
+  description: No business rule or new pattern (ADR-0092)
 - name: size:M
   color: "fef2c0"
-  description: Adds or changes business rules or a new UI pattern (D52)
+  description: Adds or changes business rules or a new UI pattern (ADR-0092)
 - name: size:L
   color: "f9d0c4"
-  description: Critical zone, data model, API contract or migration (D52)
+  description: Critical zone, data model, API contract or migration (ADR-0092)
 - name: sev:1
   color: "b60205"
   description: Outage, data loss or leak, broken login, wrong charges (D39)

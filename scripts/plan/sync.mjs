@@ -1,4 +1,4 @@
-// Writes .work/tasks.md as the issue checklist between markers (ADR-0020, ADR-0034), as the agents' App
+// Writes .work/tasks.md as the issue checklist between markers (ADR-0092, ADR-0034), as the agents' App
 // (ADR-0041): GH_TOKEN from the environment, else the App's own token; never the person's gh login.
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'

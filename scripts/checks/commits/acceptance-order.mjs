@@ -93,7 +93,7 @@ export function check(ctx) {
     if (!trusted.has(id)) trusted.set(id, isAdmin(ctx, comment.user.login))
     return trusted.get(id)
   }
-  // Pre-launch mode (ADR-0083): everything found is a warning.
+  // Pre-launch mode (ADR-0092): everything found is a warning.
   warnings.unshift(...acceptanceErrors(commits, isTrusted))
   return { errors: [], warnings }
 }

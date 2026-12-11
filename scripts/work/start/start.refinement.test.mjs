@@ -41,7 +41,7 @@ test('start reads the refinement and starts as today when it is recent with no l
   assert.equal(patchCall(io), undefined)
 })
 
-test('start goes on with an old refinement and no later commit, without touching the comment (ADR-0083)', async () => {
+test('start goes on with an old refinement and no later commit, without touching the comment (ADR-0092)', async () => {
   const io = startIo(withComments([OLD_REFINEMENT]))
   await start(io, { args: { numbers: [15] }, config: CONFIG })
   assert.ok(createsBranch(io), startedWrites(io).join('\n'))

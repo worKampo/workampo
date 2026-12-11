@@ -1,4 +1,4 @@
-// Every commit of the PR is authored with the project's noreply email; Renovate is exempt (ADR-0042).
+// Every commit of the PR is authored with the project's noreply email; Renovate is exempt (ADR-0092).
 export const name = 'Author'
 
 export function authorErrors(commits, commitEmail) {

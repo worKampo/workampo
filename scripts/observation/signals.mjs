@@ -65,7 +65,7 @@ export function buildComment(deploy, signals) {
     '',
     isClean
       ? 'Closing the ticket if it is still open.'
-      : 'Review the findings. A false alarm (a signal not read, an unrelated issue): close an open ticket with `pnpm work close <n>`. A real failure is a new bug ticket (ADR-0083): follow ADR-0020 (revert or fix) and ADR-0039; this ticket is not reopened.',
+      : 'Review the findings. A false alarm (a signal not read, an unrelated issue): close an open ticket with `pnpm work close <n>`. A real failure is a new bug ticket: follow ADR-0092 (revert or fix) and ADR-0039; this ticket is not reopened.',
     '',
     marker(deploy.sha),
   ].join('\n')

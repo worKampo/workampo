@@ -62,7 +62,7 @@ test('a ticket without parent needs no PRD', () => {
   assert.deepEqual(check(ctx).errors, [])
 })
 
-test('a missing Ticket or PRD line warns; a missing label still fails (ADR-0083)', () => {
+test('a missing Ticket or PRD line warns; a missing label still fails (ADR-0092)', () => {
   const ctx = context({
     env: { PR_BODY: 'Ticket #90', PR_LABELS: 'type:chore' },
     routes: routes('4\n'),
