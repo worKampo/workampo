@@ -15,7 +15,7 @@ What goes in each folder of `docs/`. Agents start at [`AGENTS.md`](../AGENTS.md)
 | [`runbooks/`](runbooks/deploy.md) | Operations steps: deploy, rollback, finding an error |
 | `notes/` | Proposals, deferred ideas and references that are not a decision yet |
 
-**Process or procedure**: a document that says what must happen or who decides goes in `process/`; one that says how to run a command or how to write what a script checks goes in `procedures/`. When a document does both, the rule stays in `process/` and links the procedure. [`process/bootstrap.md`](process/bootstrap.md) stays in `process/`: the person's steps before the cycle, under the exceptions of [ADR-0094](adr/0094-product-prds-and-order.md). Procedures are in English; process docs may be in Spanish ([ADR-0036](adr/0036-language-and-glossary.md)).
+**Process or procedure**: a document that says what must happen or who decides goes in `process/`; one that says how to run a command or how to write what a script checks goes in `procedures/`. When a document does both, the rule stays in `process/` and links the procedure. [`process/bootstrap.md`](process/bootstrap.md) stays in `process/`: the person's steps before the cycle, already done and kept as a record. Procedures are in English; process docs may be in Spanish ([ADR-0036](adr/0036-language-and-glossary.md)).
 
 **Notes**: under the title, every note opens with `> Status: <proposal | deferred | reference> · <YYYY-MM-DD> · <when it is picked up or expires>.` A note that gets decided becomes an ADR, or moves to the folder its content belongs to.
 

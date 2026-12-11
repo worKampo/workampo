@@ -166,7 +166,6 @@ Siempre a la persona, fuera del automatismo: los comentarios que contradicen un 
 - Estado actual: `.work/PROGRESS.md` hasta Document; comentario "Progress" de la PR durante la review; comentarios del issue en Staging y Release.
 - Un único comentario "Work log" en el issue recoge saltos de fase, paradas, hallazgos, rondas y el paquete de verificación; se edita con `pnpm work issue comment <n> --body-file <f> --replace`.
 - Varios tickets a la vez: dentro del límite WIP (2 en Build, 1 PRD en slicing, [ADR-0094](../adr/0094-product-prds-and-order.md)).
-- Mientras no existan las piezas de "Working foundation", se aplica el ciclo con las excepciones de [ADR-0094](../adr/0094-product-prds-and-order.md) ([bootstrap](bootstrap.md)).
 
 ## Commands
 
