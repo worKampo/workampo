@@ -6,6 +6,7 @@ export function checkOrderArgs(args) {
     (command === 'issue' && subcommand === 'create') ||
     (command === 'board' && subcommand === 'move')
   if (args.first && !places) throw new Error(`${command} takes no --first.`)
+  if (args.move && command !== 'sub-issue') throw new Error(`${command} takes no --move.`)
   if (args.remove && command !== 'block') throw new Error(`${command} takes no --remove.`)
   if (args.outOfOrder !== undefined && !args.outOfOrder.trim())
     throw new Error('--out-of-order needs a reason.')

@@ -108,6 +108,7 @@ export function parseArgs(argv) {
     else if (arg === '--replace' && args.subcommand === 'comment') args.replace = true
     else if (arg === '--first') args.first = true
     else if (arg === '--remove') args.remove = true
+    else if (arg === '--move') args.move = true
     else if (arg === '--refined-ok' && command === 'start') args.refinedOk = true
     else if (arg.startsWith('-')) throw new Error(`Unknown option "${arg}".\n\n${HELP}`)
     else if (command === 'board' && !/^#?\d+$/.test(arg)) {

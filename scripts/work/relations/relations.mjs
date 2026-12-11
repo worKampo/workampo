@@ -1,4 +1,5 @@
 import { actor } from '../github-cli.mjs'
+import { isPrd } from '../issue/issue-checks.mjs'
 import { readSubIssues } from '../order/sub-issues.mjs'
 import { placeSubIssue, positionProblems } from './place.mjs'
 
@@ -72,6 +73,20 @@ export function block(io, { args, config }) {
   })
 }
 
+const labelsOf = (io, { repo, number }) =>
+  gh(io, ['api', `${repo}/issues/${number}`, '--jq', '[.labels[].name] | join(" ")'])
+    .split(/\s+/)
+    .filter(Boolean)
+
+// --move: the refusals before any write. Only a ticket moves, and only to a PRD (ADR-0094).
+function moveProblems(io, { repo, prd, number }) {
+  const problems = []
+  if (isPrd(labelsOf(io, { repo, number })))
+    problems.push(`#${number} is a PRD: a PRD has no parent`)
+  if (!isPrd(labelsOf(io, { repo, number: prd }))) problems.push(`#${prd} is not a PRD`)
+  return problems
+}
+
 export function subIssue(io, { args, config }) {
   const repo = `repos/${config.github.repository}`
   const [prd, number] = args.numbers
@@ -81,9 +96,15 @@ export function subIssue(io, { args, config }) {
   } catch {
     // An error such as a 404 means the issue has no parent.
   }
+  const move = Boolean(args.move)
+  if (move) refuse(moveProblems(io, { repo, prd, number }))
   if (args.after !== undefined || args.first)
     return positioned(io, { args, config, prd, number, parent })
-  refuse(parent && parent !== prd ? [`#${number} already belongs to #${parent}`] : [])
+  refuse(
+    parent && parent !== prd && !move
+      ? [`#${number} already belongs to #${parent}: to change its PRD, add --move`]
+      : [],
+  )
   const added = parent !== prd
   if (added) {
     const id = gh(io, ['api', `${repo}/issues/${number}`, '--jq', '.id'])
@@ -94,28 +115,40 @@ export function subIssue(io, { args, config }) {
       `${repo}/issues/${prd}/sub_issues`,
       '-F',
       `sub_issue_id=${id}`,
+      ...(move && parent ? ['-F', 'replace_parent=true'] : []),
     ])
   }
   report(io, {
     args,
-    data: { prd, number, added },
-    line: added
-      ? `#${number} is now a sub-issue of #${prd}`
-      : `#${number} was already under #${prd}`,
+    data: { prd, number, added, ...(move ? { from: parent || null } : {}) },
+    line: added ? addedLine({ prd, number, parent, move }) : `#${number} was already under #${prd}`,
   })
+}
+
+function addedLine({ prd, number, parent, move }) {
+  return move && parent
+    ? `#${number} moved from #${parent} to #${prd}`
+    : `#${number} is now a sub-issue of #${prd}`
 }
 
 function positioned(io, { args, config, prd, number, parent }) {
   const children = readSubIssues(io, { config, prd })
-  refuse(positionProblems({ prd, number, parent, after: args.after, children }))
+  refuse(positionProblems({ prd, number, parent, after: args.after, children, move: args.move }))
   const { added, moved } = placeSubIssue(io, { args, config, prd, number, parent, children })
   const where = args.first ? 'first' : `after #${args.after}`
   let line = `#${number} was already ${where} in #${prd}`
-  if (added) line = `#${number} is now a sub-issue of #${prd}, ${where}`
+  if (added) line = `${addedLine({ prd, number, parent, move: args.move })}, ${where}`
   else if (moved) line = `#${number} moved ${where} in #${prd}`
   report(io, {
     args,
-    data: { prd, number, added, moved, ...(args.first ? { first: true } : { after: args.after }) },
+    data: {
+      prd,
+      number,
+      added,
+      moved,
+      ...(args.first ? { first: true } : { after: args.after }),
+      ...(args.move ? { from: parent || null } : {}),
+    },
     line,
   })
 }

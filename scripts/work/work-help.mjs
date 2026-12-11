@@ -30,8 +30,8 @@ ${REVIEW_HELP}
                           Put the column's cards in the agreed order of PRDs and tickets
   block <n> --by <m> [--remove] [--json] [--dry-run]
                           Mark #n as blocked by #m (nothing is written when it already is); --remove lifts it
-  sub-issue <prd> <n> [--after <m> | --first] [--json] [--dry-run]
-                          Make #n a sub-issue of the PRD, at a position with --after or --first (refused when it has another parent)
+  sub-issue <prd> <n> [--move] [--after <m> | --first] [--json] [--dry-run]
+                          Make #n a sub-issue of the PRD, at a position with --after or --first (refused when it has another parent, unless --move changes its PRD)
   next [--json]           The next ticket in the agreed order of PRDs and tickets
 
 Issue numbers are written 15 or #15.`

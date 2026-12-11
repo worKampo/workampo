@@ -103,7 +103,15 @@ test('help lists next and the new options, one line each', () => {
     )
   has(/^ {2}next \[--json\]/)
   has(/^ {2}start <n>.*\[--out-of-order "<reason>"\]/)
-  has(/^ {2}sub-issue <prd> <n> \[--after <m> \| --first\]/)
+  has(/^ {2}sub-issue <prd> <n> \[--move\] \[--after <m> \| --first\]/)
   has(/^ {2}issue create .*\[--parent <prd>\] \[--after <m> \| --first\]/)
   has(/^ {2}block <n> --by <m> \[--remove\]/)
+})
+
+test('--move is a flag of sub-issue only', () => {
+  assert.equal(parseArgs(['sub-issue', '4', '15', '--move']).move, true)
+  assert.equal(parseArgs(['sub-issue', '4', '15', '--move', '--after', '7']).after, 7)
+  assert.equal(parseArgs(['sub-issue', '4', '15']).move, undefined)
+  assert.throws(() => parseArgs(['start', '15', '--move']), /start takes no --move\./)
+  assert.throws(() => parseArgs(['block', '15', '--by', '9', '--move']), /block takes no --move\./)
 })
