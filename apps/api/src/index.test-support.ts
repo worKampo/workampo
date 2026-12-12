@@ -7,9 +7,9 @@ import {
   apiOnError,
   apiResponseHeaders,
 } from '@workampo/core/server/use-cases/_shared/http/api-behaviour'
-import type { AppEnv } from '@workampo/core/server/use-cases/_shared/http/app-env'
 import { requireSession } from '@workampo/core/server/use-cases/access/require-session.middleware'
 import { requireMember } from '@workampo/core/server/use-cases/companies/require-member.middleware'
+import { type AppEnv, parseCoreEnv } from '@workampo/core/server/use-cases/env'
 import { Hono } from 'hono'
 import { expect, vi } from 'vitest'
 import { newEmail, sessionToken, signIn } from '../test/api-requests'
@@ -51,7 +51,7 @@ function failingApp() {
   failing.use(errorTracking(failing))
   failing.use(clientVersionLog)
   failing.use('/api/*', apiResponseHeaders)
-  failing.use('/api/*', parsedEnv)
+  failing.use('/api/*', parsedEnv(parseCoreEnv))
   failing.use('/api/t/:slug/*', requireSession, requireMember)
   failing.get('/api/x', () => {
     throw new Error('secret a@b.test')

@@ -1,6 +1,7 @@
-import type { Bindings, ParsedEnv } from '../env'
+import type { PlatformBindings, PlatformEnv } from '../env'
 
-export type AppEnv = {
-  Bindings: Bindings
-  Variables: { env: ParsedEnv; errorReference?: string }
+// The platform's environment and bindings, merged with a module's.
+export type AppEnv<ModuleEnv extends object = object, ModuleBindings extends object = object> = {
+  Bindings: PlatformBindings & ModuleBindings
+  Variables: { env: PlatformEnv & ModuleEnv; errorReference?: string }
 }

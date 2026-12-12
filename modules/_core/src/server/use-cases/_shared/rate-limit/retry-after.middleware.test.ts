@@ -1,7 +1,6 @@
 import { Hono } from 'hono'
 import { afterEach, expect, it, vi } from 'vitest'
-import type { ParsedEnv } from '../env'
-import type { AppEnv } from '../http/app-env'
+import type { AppEnv, ParsedEnv } from '../../env'
 import { retryAfter } from './retry-after.middleware'
 
 const WINDOW_SECONDS = 900

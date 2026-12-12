@@ -8,7 +8,7 @@ const DOMAINS = ['access']
 // Ticket 393: expected failures until the rules learn the new paths; remove each `todo` when its rule changes.
 const AFTER_393 = { todo: 'ticket 393: the rule changes in T2/T5/T8' }
 
-test('a new root gatherer env.ts of the use cases is accepted, with its test', AFTER_393, () => {
+test('a new root gatherer env.ts of the use cases is accepted, with its test', () => {
   const files = [
     'modules/_core/src/server/use-cases/env.ts',
     'modules/_core/src/server/use-cases/env.test.ts',

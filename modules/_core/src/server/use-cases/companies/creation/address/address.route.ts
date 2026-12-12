@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
-import type { AppEnv } from '../../../_shared/http/app-env'
 import { requireSession } from '../../../access/require-session.middleware'
+import type { AppEnv } from '../../../env'
 import { companyAddress } from './company-address.logic'
 
 export const addressRoute = new Hono<AppEnv>().get('/companies/address', requireSession, (c) => {

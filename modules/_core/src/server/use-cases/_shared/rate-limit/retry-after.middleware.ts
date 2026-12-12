@@ -1,5 +1,5 @@
 import { createMiddleware } from 'hono/factory'
-import type { AppEnv } from '../http/app-env'
+import type { AppEnv } from '../../env'
 import { windowEnd, windowStart } from './window'
 
 // Runs after the route, so the 429 of any domain tells the client when its window ends.

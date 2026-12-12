@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
-import type { AppEnv } from '../_shared/http/app-env'
 import { toProblem } from '../_shared/http/problem-json'
+import type { AppEnv } from '../env'
 import { creationRouter } from './creation/creation.router'
 import { selectionRouter } from './selection/selection.router'
 import { workspaceRouter } from './workspace/workspace.router'

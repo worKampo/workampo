@@ -1,8 +1,8 @@
 import { Hono } from 'hono'
-import type { AppEnv } from './_shared/http/app-env'
 import { retryAfter } from './_shared/rate-limit/retry-after.middleware'
 import { accessRouter } from './access/access.router'
 import { companiesRouter } from './companies/companies.router'
+import type { AppEnv } from './env'
 
 // The core's routes under /api, as apps/api mounts them. app/use-cases imports AppType as a type only,
 // as #server/use-cases/contract: the typed contract of hc (ADR-0019).

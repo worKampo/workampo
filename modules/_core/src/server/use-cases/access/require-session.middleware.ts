@@ -1,7 +1,7 @@
 import { createMiddleware } from 'hono/factory'
 import { isSessionValid } from '#domain/access/session/session'
-import type { AppEnv } from '../_shared/http/app-env'
 import { problemJson } from '../_shared/http/problem-json'
+import type { AppEnv } from '../env'
 import { sessionRepo } from './_repo/session.d1.repo'
 import { readSessionCookie } from './session/session.cookie'
 import { hashSessionToken } from './session/session-token.logic'

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { ParsedEnv } from '../env'
+import type { ParsedEnv } from '../../env'
 import { fakeProvider } from './fake-provider'
 import { identityProvider } from './provider-registry'
 

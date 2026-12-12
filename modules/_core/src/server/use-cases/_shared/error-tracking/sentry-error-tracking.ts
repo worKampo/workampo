@@ -4,7 +4,7 @@ import { deployedSha } from '../client-version/cloudflare-version'
 import type { AppEnv } from '../http/app-env'
 
 // Without SENTRY_DSN (local, tests) the SDK sends nothing.
-export function errorTracking(app: Hono<AppEnv>) {
+export function errorTracking<E extends AppEnv>(app: Hono<E>) {
   return sentry(app, (env) => ({
     dsn: env.SENTRY_DSN,
     environment: env.ENVIRONMENT,

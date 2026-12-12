@@ -1,10 +1,11 @@
 import { env, exports } from 'cloudflare:workers'
 import { Hono } from 'hono'
 import { describe, expect, it } from 'vitest'
-import { type Bindings, type ParsedEnv, parsedEnv } from '../_shared/env'
+import { parsedEnv } from '../_shared/env'
 import { toProblem } from '../_shared/http/problem-json'
 import { me, newEmail, sessionToken, signIn } from '../_shared/testing/api-requests'
 import { requireSession, type SessionVariables } from '../access/require-session.middleware'
+import { type Bindings, type ParsedEnv, parseCoreEnv } from '../env'
 import { requireMember } from './require-member.middleware'
 
 const ORIGIN = 'https://app.test'
@@ -15,7 +16,7 @@ type Variables = SessionVariables & { env: ParsedEnv; company: unknown }
 // The order every company route has: session, then membership, then the route.
 function probeApp() {
   return new Hono<{ Bindings: Bindings; Variables: Variables }>()
-    .use(parsedEnv)
+    .use(parsedEnv(parseCoreEnv))
     .use(requireSession)
     .use('/api/t/:slug/*', requireMember)
     .get('/api/t/:slug/probe', (c) => c.json(c.var.company))

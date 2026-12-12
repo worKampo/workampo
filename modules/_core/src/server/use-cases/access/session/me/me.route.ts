@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import type { AppEnv } from '../../../_shared/http/app-env'
+import type { AppEnv } from '../../../env'
 import { requireSession, type SessionVariables } from '../../require-session.middleware'
 import { readMe } from './me.logic'
 

@@ -22,7 +22,7 @@ export const apiResponseHeaders: MiddlewareHandler<AppEnv> = async (c, next) => 
   c.header('X-Content-Type-Options', 'nosniff')
 }
 
-export function apiNotFound(c: Context<AppEnv>): Response {
+export function apiNotFound<E extends AppEnv>(c: Context<E>): Response {
   const { pathname } = new URL(c.req.url)
 
   return pathname === '/api' || pathname.startsWith('/api/')
@@ -31,7 +31,7 @@ export function apiNotFound(c: Context<AppEnv>): Response {
 }
 
 // Domain routers convert their own errors; this covers what Hono raises before them.
-export function apiOnError(error: Error, c: Context<AppEnv>): Response {
+export function apiOnError<E extends AppEnv>(error: Error, c: Context<E>): Response {
   if (error instanceof HTTPException) {
     return error.status === 400 && error.message.startsWith('Malformed JSON')
       ? problemJson({ code: 'api.malformed_json', status: 400 })
