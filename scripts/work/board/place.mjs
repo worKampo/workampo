@@ -1,4 +1,4 @@
-// Where a card goes in a column (ADR-0091): pure, over the cards in the board's order.
+// Where a card goes in a column (ADR-0094): pure, over the cards in the board's order.
 
 // Not a subtraction: Infinity - Infinity is NaN.
 const compare = (a, b) => Number(a > b) - Number(a < b)

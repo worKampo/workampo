@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Applies the repository configuration from code (ADR-0093, D58): settings, security, rulesets, environments.
-# Run by the person (D35) with a one-day fine-grained token, revoked afterwards (D64):
+# Run by the person (ADR-0094) with a one-day fine-grained token, revoked afterwards (D64):
 #   repository worKampo/workampo, permissions Administration: read and write.
 #   GH_TOKEN=<token> bash scripts/github/setup-repo.sh
 # Idempotent: safe to run again after changing .github/rulesets/*.json.

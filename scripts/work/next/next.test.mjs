@@ -1,4 +1,4 @@
-// Ticket 392: `pnpm work next` prints the next ticket of the PRD chain (ADR-0091).
+// Ticket 392: `pnpm work next` prints the next ticket of the PRD chain (ADR-0094).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { orderResponses, prd, sub } from '../start/start.test-support.mjs'

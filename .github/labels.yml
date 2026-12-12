@@ -1,40 +1,40 @@
 # Synced by .github/workflows/labels.yml: labels not listed here are deleted.
 - name: type:prd
   color: "5319e7"
-  description: Product requirements document; groups its tickets as sub-issues (D34)
+  description: Product requirements document; groups its tickets as sub-issues (ADR-0094)
 - name: type:feature
   color: "0e8a16"
-  description: Vertical slice with Gherkin examples (D34)
+  description: Vertical slice with Gherkin examples (ADR-0094)
 - name: type:bug
   color: "d73a4a"
-  description: Behaviour that differs from the living spec (D34)
+  description: Behaviour that differs from the living spec (ADR-0094)
 - name: type:chore
   color: "c5def5"
-  description: Work with no possible vertical slice (D34)
+  description: Work with no possible vertical slice (ADR-0094)
 - name: type:spike
   color: "fbca04"
-  description: Timeboxed question; outcome is a decision, not code (D34)
+  description: Timeboxed question; outcome is a decision, not code (ADR-0094)
 - name: area:access
   color: "1d76db"
-  description: Domain with living spec (D24)
+  description: Domain with living spec (ADR-0094)
 - name: area:companies
   color: "1d76db"
-  description: Domain with living spec (D24)
+  description: Domain with living spec (ADR-0094)
 - name: area:billing
   color: "1d76db"
-  description: Domain with living spec (D24)
+  description: Domain with living spec (ADR-0094)
 - name: area:public-site
   color: "1d76db"
-  description: Domain with living spec (D24)
+  description: Domain with living spec (ADR-0094)
 - name: area:platform
   color: "bfdadc"
-  description: Support label, no living spec (D24)
+  description: Support label, no living spec (ADR-0094)
 - name: area:content
   color: "bfdadc"
-  description: Support label, no living spec (D24)
+  description: Support label, no living spec (ADR-0094)
 - name: area:backoffice
   color: "bfdadc"
-  description: Support label, no living spec (D24)
+  description: Support label, no living spec (ADR-0094)
 - name: size:S
   color: "c2e0c6"
   description: No business rule or new pattern (ADR-0092)

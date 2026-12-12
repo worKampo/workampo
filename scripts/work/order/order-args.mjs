@@ -1,4 +1,4 @@
-// The cross-checks of the order options (ADR-0091): --out-of-order, --after, --first, --parent, --remove.
+// The cross-checks of the order options (ADR-0094): --out-of-order, --after, --first, --parent, --remove.
 export function checkOrderArgs(args) {
   const { command, subcommand } = args
   const places =

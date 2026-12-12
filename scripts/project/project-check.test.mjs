@@ -75,7 +75,7 @@ for (const [name, block] of [
     )
   })
 
-// Ticket 392: the `work` section, the PRDs whose sub-issues have no order (ADR-0091).
+// Ticket 392: the `work` section, the PRDs whose sub-issues have no order (ADR-0094).
 const withoutWork = valid.replace(/^work:\n(?:[ \t]+.*\n?|#.*\n?|\n)*/m, '')
 const withWork = (block) => `${withoutWork.trimEnd()}\n\n${block}`
 const WORK_BLOCK = 'work:\n  unorderedPrds: [384, 390]\n'

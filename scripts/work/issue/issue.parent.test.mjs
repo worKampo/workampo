@@ -1,4 +1,4 @@
-// Ticket 392: `issue create --parent <prd> [--after <m> | --first]` places the new issue (ADR-0091).
+// Ticket 392: `issue create --parent <prd> [--after <m> | --first]` places the new issue (ADR-0094).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { fakeIo, writeCalls } from '../test-support/fake-io.mjs'
@@ -81,7 +81,7 @@ test('issue create --parent --after: a refused position creates nothing', async 
 test('issue create: a PRD has no parent PRD', async () => {
   const { io, error } = await create({ title: '[PRD] Team', labels: ['type:prd'], parent: 4 })
   assert.ok(error, 'expected a refusal')
-  assert.match(error.message, /a PRD has no parent PRD \(ADR-0091\)/)
+  assert.match(error.message, /a PRD has no parent PRD \(ADR-0094\)/)
   assert.deepEqual(writeCalls(io), [])
 })
 
@@ -98,7 +98,7 @@ test('issue create without --parent warns, but not for a PRD nor with a parent, 
   assert.deepEqual(writeCalls(plain.io), [CREATE_CALL])
   assert.match(
     plain.io.warnings.join('\n'),
-    /#77 has no parent PRD: place it with pnpm work sub-issue <prd> 77 --after <m> \(ADR-0091\)/,
+    /#77 has no parent PRD: place it with pnpm work sub-issue <prd> 77 --after <m> \(ADR-0094\)/,
   )
   const prd = await create({ title: '[PRD] Team', labels: ['type:prd'] })
   assert.equal(prd.error, null)
@@ -129,7 +129,7 @@ test('issue create --dry-run without --parent warns too, without a number', asyn
   assert.equal(plain.error, null)
   assert.match(
     plain.io.warnings.join('\n'),
-    /the new issue has no parent PRD: place it with pnpm work sub-issue <prd> <n> --after <m> \(ADR-0091\)/,
+    /the new issue has no parent PRD: place it with pnpm work sub-issue <prd> <n> --after <m> \(ADR-0094\)/,
   )
   const prd = await create({ title: '[PRD] Team', labels: ['type:prd'], dryRun: true })
   assert.deepEqual(prd.io.warnings, [])

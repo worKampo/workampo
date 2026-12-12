@@ -1,4 +1,4 @@
-// Ticket 392: the arguments and help of the order commands (ADR-0091).
+// Ticket 392: the arguments and help of the order commands (ADR-0094).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { HELP, parseArgs } from './work-args.mjs'

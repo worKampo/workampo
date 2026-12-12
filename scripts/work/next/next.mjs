@@ -1,4 +1,4 @@
-// `pnpm work next`: the next ticket of the PRD chain (ADR-0091), read only.
+// `pnpm work next`: the next ticket of the PRD chain (ADR-0094), read only.
 import { readOpenBlockers, readOpenPrds } from '../order/readers.mjs'
 import { readSubIssues } from '../order/sub-issues.mjs'
 

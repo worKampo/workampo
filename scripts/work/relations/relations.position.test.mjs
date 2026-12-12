@@ -1,4 +1,4 @@
-// Ticket 392: `sub-issue <prd> <n> --after <m> | --first` places the ticket in its position (ADR-0091).
+// Ticket 392: `sub-issue <prd> <n> --after <m> | --first` places the ticket in its position (ADR-0094).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { fakeIo, writeCalls } from '../test-support/fake-io.mjs'

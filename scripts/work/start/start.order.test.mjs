@@ -1,4 +1,4 @@
-// Ticket 392: `start` refuses a ticket that is out of order (ADR-0091) and --out-of-order starts it on purpose.
+// Ticket 392: `start` refuses a ticket that is out of order (ADR-0094) and --out-of-order starts it on purpose.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { writeCalls } from '../test-support/fake-io.mjs'
@@ -181,7 +181,7 @@ test('start with no parent PRD warns, and only the own blockers count', async ()
   assert.equal(ok.error, null)
   assert.match(
     ok.io.warnings.join('\n'),
-    /#15 has no parent PRD: its order is not checked; place it with pnpm work sub-issue <prd> 15 \(ADR-0091\)/,
+    /#15 has no parent PRD: its order is not checked; place it with pnpm work sub-issue <prd> 15 \(ADR-0094\)/,
   )
   assert.ok(createsBranch(ok.io))
   const blocked = await run({ ...orphan, ...BLOCKED })
@@ -304,7 +304,7 @@ test('start warns when the ticket is not a sub-issue of its PRD, and still check
   assert.equal(stray.error, null)
   assert.match(
     stray.io.warnings.join('\n'),
-    /#15 is not a sub-issue of PRD #12: its place is not checked; place it with pnpm work sub-issue 12 15 --after <m> \(ADR-0091\)/,
+    /#15 is not a sub-issue of PRD #12: its place is not checked; place it with pnpm work sub-issue 12 15 --after <m> \(ADR-0094\)/,
   )
   assert.ok(createsBranch(stray.io))
   const blocked = await run(
