@@ -6,7 +6,7 @@ const MAX_CODE_FILES = 8
 const GATHERERS = ['route-tree.ts', 'menu.tsx', 'index.ts', 'contract.ts', 'errors.ts', 'main.tsx']
 // Packages whose src/ has its own written exception: families plus styles/, a one-purpose package, and
 // the server platform, whose folders are technical capabilities (ADR-0090 point 1).
-const OWN_LAYOUT = ['packages/ui', 'packages/i18n', 'packages/server']
+const OWN_LAYOUT = ['packages/ui', 'packages/i18n', 'packages/protocol', 'packages/server']
 
 export const isCode = (path) =>
   /\.(ts|tsx|mjs)$/.test(path) &&

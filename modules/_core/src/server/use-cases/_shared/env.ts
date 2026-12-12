@@ -1,6 +1,6 @@
+import { isBuildDate, isClientVersion } from '@workampo/protocol/client-version'
 import { createMiddleware } from 'hono/factory'
 import { z } from 'zod'
-import { isBuildDate, isClientVersion } from '#domain/_shared/client-version'
 
 const optionalText = z.string().optional()
 const threshold = z.coerce.number().int().positive()

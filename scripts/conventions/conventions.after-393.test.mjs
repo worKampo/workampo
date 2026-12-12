@@ -17,7 +17,7 @@ test('a new root gatherer env.ts of the use cases is accepted, with its test', A
   assert.deepEqual(srcLayoutErrors({ files, domains: DOMAINS }), [])
 })
 
-test('the root of packages/protocol/src/ is accepted: a one-purpose package', AFTER_393, () => {
+test('the root of packages/protocol/src/ is accepted: a one-purpose package', () => {
   const files = [
     'packages/protocol/src/api-errors.ts',
     'packages/protocol/src/client-version.ts',

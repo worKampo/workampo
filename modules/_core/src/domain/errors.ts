@@ -1,4 +1,4 @@
-import { API_ERROR_CODES } from './_shared/api-errors'
+import { API_ERROR_CODES } from '@workampo/protocol/api-errors'
 import { ACCESS_ERROR_CODES } from './access/errors'
 import { COMPANIES_ERROR_CODES } from './companies/errors'
 

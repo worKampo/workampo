@@ -1,4 +1,4 @@
-import { isBelowMinimum, newVersionServed } from '#domain/_shared/client-version'
+import { isBelowMinimum, newVersionServed } from '@workampo/protocol/client-version'
 
 const NOTICE_AFTER_MS = 30 * 60_000
 

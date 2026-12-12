@@ -1,6 +1,6 @@
+import { ERROR_REFERENCE } from '@workampo/protocol/api-errors'
 import { Hono } from 'hono'
 import { expect, it, vi } from 'vitest'
-import { ERROR_REFERENCE } from '#domain/_shared/api-errors'
 import { apiOnError } from './api-behaviour'
 import type { AppEnv } from './app-env'
 

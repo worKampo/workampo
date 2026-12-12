@@ -1,4 +1,4 @@
-import { isErrorReference } from '#domain/_shared/api-errors'
+import { isErrorReference } from '@workampo/protocol/api-errors'
 import { type ErrorCode, isErrorCode } from '#domain/errors'
 
 export type ApiErrorCode = ErrorCode | 'unknown'
