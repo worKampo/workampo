@@ -1,6 +1,7 @@
 import { problemJson } from '@workampo/server/http/problem-json'
 import { createMiddleware } from 'hono/factory'
 import { isSessionValid } from '#domain/access/session/session'
+import type { ErrorCode } from '#domain/errors'
 import type { AppEnv } from '../env'
 import { sessionRepo } from './_repo/session.d1.repo'
 import { readSessionCookie } from './session/session.cookie'
@@ -17,7 +18,7 @@ export const requireSession = createMiddleware<AppEnv & { Variables: SessionVari
       : undefined
 
     if (!session || !isSessionValid(session, new Date()))
-      return problemJson({ code: 'access.unauthenticated', status: 401 })
+      return problemJson({ code: 'access.unauthenticated' satisfies ErrorCode, status: 401 })
 
     c.set('session', { id: session.id, userId: session.userId })
     await next()
