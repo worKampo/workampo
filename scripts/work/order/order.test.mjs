@@ -142,7 +142,9 @@ test('--json gives the same view as data, and the first ticket Ready that is nei
     args: { numbers: [], json: true, dryRun: false },
     config: CONFIG,
   })
-  assert.equal(JSON.parse(nextIo.output.at(-1)).number, ticket.number)
+  const picked = JSON.parse(nextIo.output.at(-1))
+  assert.equal(picked.number, ticket.number)
+  assert.equal(picked.prd, view.shown[0].number)
 })
 
 test('an empty MVP says so; a board that cannot be read warns and shows no phase', async () => {

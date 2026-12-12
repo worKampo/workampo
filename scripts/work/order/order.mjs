@@ -34,7 +34,7 @@ function hasException(io, { config, number }) {
         '--paginate',
         `repos/${config.github.repository}/issues/${number}/comments`,
         '--jq',
-        `.[] | select(.body | contains("${EXCEPTION}")) | .id`,
+        `.[] | select(.body | test("^[# ]*${EXCEPTION}")) | .id`,
       ])
       .trim() !== ''
   )
