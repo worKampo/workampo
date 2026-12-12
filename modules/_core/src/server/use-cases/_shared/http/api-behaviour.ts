@@ -3,7 +3,6 @@ import type { Context, MiddlewareHandler } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { HTTPException } from 'hono/http-exception'
 import { tagErrorReference } from '../error-tracking/sentry-error-tracking'
-import { windowEnd, windowStart } from '../rate-limit/window'
 import type { AppEnv } from './app-env'
 import { problemJson } from './problem-json'
 
@@ -16,18 +15,11 @@ export const apiBodyLimit = bodyLimit({
   onError: () => problemJson({ code: 'api.body_too_large', status: 413 }),
 })
 
-// Runs after the route, so it also sees the 429 of any domain.
 export const apiResponseHeaders: MiddlewareHandler<AppEnv> = async (c, next) => {
   await next()
 
   c.header('Cache-Control', 'no-store')
   c.header('X-Content-Type-Options', 'nosniff')
-  if (c.res.status === 429) {
-    const seconds = c.var.env.RATE_LIMIT_WINDOW_SECONDS
-    const now = new Date()
-    const end = windowEnd(windowStart(now, seconds), seconds)
-    c.header('Retry-After', String(Math.max(1, Math.ceil((end.getTime() - now.getTime()) / 1000))))
-  }
 }
 
 export function apiNotFound(c: Context<AppEnv>): Response {
