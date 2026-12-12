@@ -20,27 +20,53 @@ function chainOrder(prds) {
 }
 
 /**
+ * The open PRDs in the agreed order: { chain, unordered }. chain is [{ number, title, milestone, by }],
+ * by the open blockers, in the order of the chain (MVP before Post-MVP, then any without a milestone, '' as its
+ * milestone); unordered is [{ number, title }], the open work.unorderedPrds. Throws when a read fails.
+ */
+export function readPrdOrder(io, { config }) {
+  const unordered = config.work.unorderedPrds
+  const all = readOpenPrds(io, { config })
+  const open = all.filter((p) => !unordered.includes(p.number))
+  const sets = [
+    ...MILESTONES.map((name) => open.filter((p) => p.milestone?.title === name)),
+    open.filter((p) => !MILESTONES.includes(p.milestone?.title)),
+  ]
+  const chain = sets.flatMap((set) => {
+    const nodes = set.map((p) => ({
+      number: p.number,
+      by: readOpenBlockers(io, { config, number: p.number }),
+    }))
+    return chainOrder(nodes).map((number) => {
+      const { title, milestone } = set.find((p) => p.number === number)
+      return {
+        number,
+        title,
+        milestone: milestone?.title ?? '',
+        by: nodes.find((n) => n.number === number).by,
+      }
+    })
+  })
+  return {
+    chain,
+    unordered: all
+      .filter((p) => unordered.includes(p.number))
+      .map(({ number, title }) => ({ number, title })),
+  }
+}
+
+/**
  * The cards in their agreed order, as a list of issue numbers: the open PRDs outside
  * work.unorderedPrds in the order of their chain (MVP before Post-MVP), each followed by its
  * sub-issues in order. The PRDs without order are not in it: their cards, like any other outside
  * the order, share one rank (last) and keep the board's order. Throws when a read fails.
  */
 export function readTicketOrder(io, { config }) {
-  const unordered = config.work.unorderedPrds
-  const open = readOpenPrds(io, { config }).filter((p) => !unordered.includes(p.number))
-  const sets = [
-    ...MILESTONES.map((name) => open.filter((p) => p.milestone?.title === name)),
-    open.filter((p) => !MILESTONES.includes(p.milestone?.title)),
-  ]
-  const chain = sets.flatMap((set) =>
-    chainOrder(
-      set.map((p) => ({
-        number: p.number,
-        by: readOpenBlockers(io, { config, number: p.number }),
-      })),
-    ),
-  )
-  return chain.flatMap((prd) => [prd, ...readSubIssues(io, { config, prd }).map((s) => s.number)])
+  const { chain } = readPrdOrder(io, { config })
+  return chain.flatMap(({ number: prd }) => [
+    prd,
+    ...readSubIssues(io, { config, prd }).map((s) => s.number),
+  ])
 }
 
 /** The rank of an issue in the order; Infinity, the same for all, for one outside it, so it goes last. */

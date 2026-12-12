@@ -22,6 +22,7 @@ const COMMANDS = [
   'block',
   'sub-issue',
   'next',
+  'order',
 ]
 const ISSUE_OPTIONS = {
   create: ['title', 'bodyFile', 'milestone', 'refinementFile', 'parent', 'after'],
@@ -109,6 +110,8 @@ export function parseArgs(argv) {
     else if (arg === '--first') args.first = true
     else if (arg === '--remove') args.remove = true
     else if (arg === '--move') args.move = true
+    else if (arg === '--all' && command === 'order') args.all = true
+    else if (arg === '--post-mvp' && command === 'order') args.postMvp = true
     else if (arg === '--refined-ok' && command === 'start') args.refinedOk = true
     else if (arg.startsWith('-')) throw new Error(`Unknown option "${arg}".\n\n${HELP}`)
     else if (command === 'board' && !/^#?\d+$/.test(arg)) {
@@ -119,7 +122,7 @@ export function parseArgs(argv) {
   }
   if (command === 'resume' && args.numbers.length > 1)
     throw new Error('resume takes at most one issue number.')
-  if (['inbox', 'pr', 'sync', 'run', 'next'].includes(command) && args.numbers.length)
+  if (['inbox', 'pr', 'sync', 'run', 'next', 'order'].includes(command) && args.numbers.length)
     throw new Error(`${command} takes no issue numbers.`)
   if (['start', 'close', 'verify', 'review'].includes(command) && args.numbers.length !== 1)
     throw new Error(`${command} takes one issue number.`)

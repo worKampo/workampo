@@ -22,6 +22,7 @@ import { assertIdentity, ensureAppToken } from './github/identity.mjs'
 import { inbox } from './inbox/inbox.mjs'
 import { issueComment, issueCreate, issueEdit } from './issue/issue.mjs'
 import { next } from './next/next.mjs'
+import { order } from './order/order.mjs'
 import { pr } from './pr/pr.mjs'
 import { block, subIssue } from './relations/relations.mjs'
 import { resume } from './resume/resume.mjs'
@@ -129,6 +130,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       resume,
       start,
       next,
+      order,
       pr,
       close,
       sync: syncMaster,
