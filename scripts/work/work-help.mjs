@@ -33,5 +33,7 @@ ${REVIEW_HELP}
   sub-issue <prd> <n> [--move] [--after <m> | --first] [--json] [--dry-run]
                           Make #n a sub-issue of the PRD, at a position with --after or --first (refused when it has another parent, unless --move changes its PRD)
   next [--json]           The next ticket in the agreed order of PRDs and tickets
+  order [--all] [--post-mvp] [--json]
+                          The path of the MVP at a glance: the PRD in progress and the next one with their tickets in order, then the chain of the rest; --all prints every MVP PRD whole, --post-mvp the Post-MVP chain
 
 Issue numbers are written 15 or #15.`

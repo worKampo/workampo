@@ -115,3 +115,20 @@ test('--move is a flag of sub-issue only', () => {
   assert.throws(() => parseArgs(['start', '15', '--move']), /start takes no --move\./)
   assert.throws(() => parseArgs(['block', '15', '--by', '9', '--move']), /block takes no --move\./)
 })
+
+test('order takes no issue numbers and the flags --all, --post-mvp and --json; only order takes the first two', () => {
+  assert.deepEqual(parseArgs(['order']), {
+    command: 'order',
+    numbers: [],
+    json: false,
+    dryRun: false,
+  })
+  const args = parseArgs(['order', '--all', '--post-mvp', '--json'])
+  assert.deepEqual([args.all, args.postMvp, args.json], [true, true, true])
+  assert.throws(() => parseArgs(['order', '3']), /order takes no issue numbers/)
+  assert.throws(() => parseArgs(['next', '--all']), /Unknown option "--all"/)
+  assert.throws(() => parseArgs(['status', '--post-mvp']), /Unknown option "--post-mvp"/)
+  assert.ok(
+    HELP.split('\n').some((line) => /^ {2}order \[--all\] \[--post-mvp\] \[--json\]/.test(line)),
+  )
+})
