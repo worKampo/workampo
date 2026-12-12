@@ -147,12 +147,12 @@ test('--json gives the same view as data, and the first ticket Ready that is nei
   assert.equal(picked.prd, view.shown[0].number)
 })
 
-test('an empty MVP says so; a board that cannot be read warns and shows no phase', async () => {
+test('no open PRD says so; a board that cannot be read warns and shows no phase', async () => {
   const none = await printed({
     subIssues: { ...SUBS },
     responses: { [`gh api --paginate repos/${R}/issues?`]: '' },
   })
-  assert.match(none.output.join('\n'), /No hay PRD abiertos en el MVP\./)
+  assert.match(none.output.join('\n'), /No hay PRD abiertos\./)
   const io = await printed({ responses: { 'gh api graphql': new Error('HTTP 502') } })
   assert.match(io.warnings.join('\n'), /the board cannot be read: .*HTTP 502/)
   assert.match(io.output.join('\n'), /^ {4}#101 .* {2}\?$/m)
@@ -164,4 +164,48 @@ test('a failed read throws and prints nothing', () => {
   })
   assert.throws(run, /HTTP 500/)
   assert.deepEqual(io.output, [])
+})
+
+test('a card with no Status shows Backlog, like a ticket with no card', async () => {
+  const io = await printed({ responses: board([100, 'Done'], [101, ''], [102, 'Ready']) })
+  assert.match(io.output.join('\n'), /^ {4}#101 .* {2}Backlog$/m)
+})
+
+test('the exception comment counts only when the person or the App wrote it', async () => {
+  const { io, run } = runOrder()
+  await run()
+  const call = io.calls.find((c) => c.join(' ').includes('issues/11/comments'))
+  const jq = call.at(-1)
+  assert.match(jq, /\.user\.login == "workampo-agents\[bot\]" and \.user\.type == "Bot"/)
+  assert.match(
+    jq,
+    new RegExp(`\\.user\\.login == "${CONFIG.github.account}" and \\.user\\.type == "User"`),
+  )
+})
+
+test('with no open MVP PRD the path is the Post-MVP chain, as in next', async () => {
+  const io = await printed({
+    responses: {
+      [`gh api --paginate repos/${R}/issues?`]: [named('[PRD] Roles', prd(30, 'Post-MVP'))]
+        .map((p) => JSON.stringify(p))
+        .join('\n'),
+    },
+  })
+  assert.match(io.output.join('\n'), /^Post-MVP · PRD #30 Roles \(1\/2\)$/m)
+  assert.match(io.output.join('\n'), /^ {4}#301 /m)
+})
+
+test('a PRD blocked by something outside the path is marked in its header, since next skips it', async () => {
+  const io = await printed({
+    responses: {
+      [`gh api --paginate repos/${R}/issues?`]: [
+        named('[PRD] A', prd(10)),
+        named('[PRD] B', prd(11)),
+      ]
+        .map((p) => JSON.stringify(p))
+        .join('\n'),
+      [`gh api --paginate repos/${R}/issues/10/dependencies/blocked_by`]: '99\n',
+    },
+  })
+  assert.match(io.output.join('\n'), /^MVP · PRD #10 A \(1\/4\) · ⧗ bloqueado por #99$/m)
 })

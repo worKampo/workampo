@@ -20,8 +20,8 @@ function chainOrder(prds) {
 }
 
 /**
- * The open PRDs in the agreed order: { chain, unordered }. chain is [{ number, title, milestone }]
- * in the order of the chain (MVP before Post-MVP, then any without a milestone, '' as its
+ * The open PRDs in the agreed order: { chain, unordered }. chain is [{ number, title, milestone, by }],
+ * by the open blockers, in the order of the chain (MVP before Post-MVP, then any without a milestone, '' as its
  * milestone); unordered is [{ number, title }], the open work.unorderedPrds. Throws when a read fails.
  */
 export function readPrdOrder(io, { config }) {
@@ -32,17 +32,21 @@ export function readPrdOrder(io, { config }) {
     ...MILESTONES.map((name) => open.filter((p) => p.milestone?.title === name)),
     open.filter((p) => !MILESTONES.includes(p.milestone?.title)),
   ]
-  const chain = sets.flatMap((set) =>
-    chainOrder(
-      set.map((p) => ({
-        number: p.number,
-        by: readOpenBlockers(io, { config, number: p.number }),
-      })),
-    ).map((number) => {
+  const chain = sets.flatMap((set) => {
+    const nodes = set.map((p) => ({
+      number: p.number,
+      by: readOpenBlockers(io, { config, number: p.number }),
+    }))
+    return chainOrder(nodes).map((number) => {
       const { title, milestone } = set.find((p) => p.number === number)
-      return { number, title, milestone: milestone?.title ?? '' }
-    }),
-  )
+      return {
+        number,
+        title,
+        milestone: milestone?.title ?? '',
+        by: nodes.find((n) => n.number === number).by,
+      }
+    })
+  })
   return {
     chain,
     unordered: all

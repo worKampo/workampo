@@ -1,6 +1,7 @@
 // `pnpm work order` (ticket 403): the path of the MVP at a glance, read only. The order is the one
 // `start`, `next` and the board use (ADR-0094): readPrdOrder and the order of the sub-issues.
 import { readBoardCards } from '../board/board-cards.mjs'
+import { trustedAuthors } from '../github-cli.mjs'
 import { readOpenBlockers } from './readers.mjs'
 import { readSubIssueCards } from './sub-issues.mjs'
 import { readPrdOrder } from './ticket-order.mjs'
@@ -26,6 +27,15 @@ function readColumns(io, { config }) {
   }
 }
 
+// The jq condition of a comment written by the person or the agents' App: a public repo lets anyone comment.
+const trusted = (config) =>
+  trustedAuthors(config)
+    .map(
+      (a) =>
+        `(.user.login == ${JSON.stringify(a.login)} and .user.type == ${JSON.stringify(a.type)})`,
+    )
+    .join(' or ')
+
 function hasException(io, { config, number }) {
   return (
     io
@@ -34,7 +44,7 @@ function hasException(io, { config, number }) {
         '--paginate',
         `repos/${config.github.repository}/issues/${number}/comments`,
         '--jq',
-        `.[] | select(.body | test("^[# ]*${EXCEPTION}")) | .id`,
+        `.[] | select(.body | test("^[# ]*${EXCEPTION}")) | select(${trusted(config)}) | .id`,
       ])
       .trim() !== ''
   )
@@ -42,7 +52,7 @@ function hasException(io, { config, number }) {
 
 function ticketOf(io, { config, columns, sub }) {
   const closed = sub.state !== 'open'
-  const column = columns ? (columns.get(sub.number) ?? 'Backlog') : null
+  const column = columns ? columns.get(sub.number) || 'Backlog' : null
   const blockedBy =
     closed || sub.blocked === 0 ? [] : readOpenBlockers(io, { config, number: sub.number })
   return {
@@ -63,6 +73,7 @@ function prdView(io, { config, prd, subs, columns }) {
     number: prd.number,
     title: prdName(prd.title),
     milestone: prd.milestone,
+    blockedBy: prd.outsideBlockers,
     closed: tickets.filter((t) => t.closed).length,
     total: tickets.length,
     exception: hasException(io, { config, number: prd.number }),
@@ -87,7 +98,8 @@ function ticketLines(tickets) {
 
 function header(prd, { first }) {
   const exception = prd.exception ? ' · excepción: va antes' : ''
-  return `${first ? `${prd.milestone || 'Sin hito'} · ` : ''}PRD #${prd.number} ${prd.title} (${prd.closed}/${prd.total})${exception}`
+  const blocked = prd.blockedBy.length ? ` · ⧗ bloqueado por ${numbers(prd.blockedBy)}` : ''
+  return `${first ? `${prd.milestone || 'Sin hito'} · ` : ''}PRD #${prd.number} ${prd.title} (${prd.closed}/${prd.total})${exception}${blocked}`
 }
 
 function listOf(open) {
@@ -110,7 +122,7 @@ function render({ shown, rest, restToRefine, post, unordered }) {
     lines.push('Post-MVP:')
     for (const p of post) lines.push(`  PRD #${p.number} ${p.title} (${p.closed}/${p.total})`)
   }
-  if (!shown.length && !post) lines.push('No hay PRD abiertos en el MVP.')
+  if (!shown.length && !post) lines.push('No hay PRD abiertos.')
   if (unordered.length)
     lines.push(
       `Sin orden: ${unordered.map((p) => `PRD #${p.number} ${p.title}: ${listOf(p.open)}`).join(' · ')}`,
@@ -122,16 +134,20 @@ export function order(io, { args, config }) {
   const { chain, unordered } = readPrdOrder(io, { config })
   const mvp = chain.filter((p) => p.milestone === 'MVP')
   const postMvp = chain.filter((p) => p.milestone !== 'MVP')
+  // Like `next`, with no open MVP PRD the path is the Post-MVP chain.
+  const path = mvp.length ? mvp : postMvp
+  const inPath = new Set(path.map((p) => p.number))
+  const withOutside = (p) => ({ ...p, outsideBlockers: p.by.filter((n) => !inPath.has(n)) })
   const columns = readColumns(io, { config })
   const subsOf = (prd) => readSubIssueCards(io, { config, prd: prd.number })
   const full = (prd) => prdView(io, { config, prd, subs: subsOf(prd), columns })
 
   const onlyPost = args.postMvp && !args.all
-  const shownPrds = onlyPost ? [] : mvp.slice(0, args.all ? undefined : SHOWN_PRDS)
-  const restPrds = onlyPost || args.all ? [] : mvp.slice(SHOWN_PRDS)
+  const shownPrds = onlyPost ? [] : path.slice(0, args.all ? undefined : SHOWN_PRDS)
+  const restPrds = onlyPost || args.all ? [] : path.slice(SHOWN_PRDS)
   const restToRefine = restPrds.filter((p) => !subsOf(p).length).map((p) => p.number)
   const view = {
-    shown: shownPrds.map(full),
+    shown: shownPrds.map((p) => full(withOutside(p))),
     rest: restPrds.map((p) => p.number),
     restToRefine,
     post: args.postMvp
