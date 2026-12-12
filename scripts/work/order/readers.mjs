@@ -1,4 +1,4 @@
-// The reads of the order (ADR-0091) besides the sub-issues: written once for start and next.
+// The reads of the order (ADR-0094) besides the sub-issues: written once for start and next.
 const repo = (config) => config.github.repository
 
 /** A jq filter that keeps the issues of the configured repository: a number alone is not an identity across repositories. */

@@ -4,7 +4,7 @@ import { afterProblems, anchorByRank, isInPlace } from '../board/place.mjs'
 import { actor, viewIssue } from '../github-cli.mjs'
 import { rankOf, readTicketOrder } from '../order/ticket-order.mjs'
 
-// The columns that follow the order of ADR-0091: a card moved there without options takes its place in it.
+// The columns that follow the order of ADR-0094: a card moved there without options takes its place in it.
 export const ORDERED_COLUMNS = ['Ready', 'Backlog']
 
 const where = (after) => (after === null ? 'first' : `after #${after}`)

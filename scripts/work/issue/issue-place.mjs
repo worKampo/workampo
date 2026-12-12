@@ -9,7 +9,7 @@ const positioned = (args) => args.after !== undefined || args.first
 // Returns the PRD's sub-issues (only read when a position is asked).
 export function placementProblems(io, { args, config }) {
   if (args.parent === undefined) return { problems: [], children: [] }
-  if (isPrd(args.labels)) return { problems: ['a PRD has no parent PRD (ADR-0091)'], children: [] }
+  if (isPrd(args.labels)) return { problems: ['a PRD has no parent PRD (ADR-0094)'], children: [] }
   if (!positioned(args)) return { problems: [], children: [] }
   const children = readSubIssues(io, { config, prd: args.parent })
   const problems = positionProblems({ prd: args.parent, number: null, after: args.after, children })

@@ -5,7 +5,7 @@ import { ORDERED_COLUMNS } from '../board-move/board-move.mjs'
 import { actor } from '../github-cli.mjs'
 import { rankOf, readTicketOrder } from '../order/ticket-order.mjs'
 
-// `pnpm work board sort <column>`: puts the cards of Ready or Backlog in the order of ADR-0091.
+// `pnpm work board sort <column>`: puts the cards of Ready or Backlog in the order of ADR-0094.
 // Cards of Mantenimiento and Diferido técnico, and any outside the order, go last, as they were.
 export function boardSort(io, { args, config }) {
   const { column } = args

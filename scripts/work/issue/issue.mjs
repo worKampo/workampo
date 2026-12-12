@@ -80,7 +80,7 @@ export function issueCreate(io, { args, config }) {
     }
   else if (!isPrd(args.labels))
     io.warn(
-      `${number === null ? 'the new issue' : `#${number}`} has no parent PRD: place it with pnpm work sub-issue <prd> ${number ?? '<n>'} --after <m> (ADR-0091)`,
+      `${number === null ? 'the new issue' : `#${number}`} has no parent PRD: place it with pnpm work sub-issue <prd> ${number ?? '<n>'} --after <m> (ADR-0094)`,
     )
   const where =
     args.parent === undefined

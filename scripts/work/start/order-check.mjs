@@ -4,7 +4,7 @@ import { readSubIssues } from '../order/sub-issues.mjs'
 
 const list = (numbers) => numbers.map((n) => `#${n}`).join(', ')
 
-// The problems of starting `number` now (ADR-0091); a PRD in work.unorderedPrds is outside the chain.
+// The problems of starting `number` now (ADR-0094); a PRD in work.unorderedPrds is outside the chain.
 function orderProblems(io, { number, parent, config }) {
   const problems = readOpenBlockers(io, { config, number }).map(
     (m) => `#${number} is blocked by #${m} (open)`,
@@ -18,7 +18,7 @@ function orderProblems(io, { number, parent, config }) {
     const at = subs.findIndex((s) => s.number === number)
     if (at === -1)
       io.warn(
-        `#${number} is not a sub-issue of PRD #${parent}: its place is not checked; place it with pnpm work sub-issue ${parent} ${number} --after <m> (ADR-0091)`,
+        `#${number} is not a sub-issue of PRD #${parent}: its place is not checked; place it with pnpm work sub-issue ${parent} ${number} --after <m> (ADR-0094)`,
       )
     const earlier = subs.slice(0, Math.max(at, 0)).filter((s) => s.state === 'open')
     if (earlier.length)
@@ -46,7 +46,7 @@ function orderProblems(io, { number, parent, config }) {
 export function checkOrder(io, { number, parent, args, config, act }) {
   if (!parent)
     io.warn(
-      `#${number} has no parent PRD: its order is not checked; place it with pnpm work sub-issue <prd> ${number} (ADR-0091)`,
+      `#${number} has no parent PRD: its order is not checked; place it with pnpm work sub-issue <prd> ${number} (ADR-0094)`,
     )
   let problems
   try {

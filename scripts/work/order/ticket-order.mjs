@@ -1,4 +1,4 @@
-// The whole order of the board (ADR-0091): every card's rank, from the same reads as `next` and `start`.
+// The whole order of the board (ADR-0094): every card's rank, from the same reads as `next` and `start`.
 import { readOpenBlockers, readOpenPrds } from './readers.mjs'
 import { readSubIssues } from './sub-issues.mjs'
 

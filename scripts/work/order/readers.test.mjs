@@ -1,4 +1,4 @@
-// Ticket 392: the reads of the order never lose issues to a silent cut (ADR-0091).
+// Ticket 392: the reads of the order never lose issues to a silent cut (ADR-0094).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { fakeIo } from '../test-support/fake-io.mjs'
