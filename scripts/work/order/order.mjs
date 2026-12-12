@@ -135,7 +135,7 @@ export function order(io, { args, config }) {
   const mvp = chain.filter((p) => p.milestone === 'MVP')
   const postMvp = chain.filter((p) => p.milestone !== 'MVP')
   // Like `next`, with no open MVP PRD the path is the Post-MVP chain.
-  const path = mvp.length ? mvp : postMvp
+  const path = mvp.length ? mvp : postMvp.filter((p) => p.milestone === 'Post-MVP')
   const inPath = new Set(path.map((p) => p.number))
   const withOutside = (p) => ({ ...p, outsideBlockers: p.by.filter((n) => !inPath.has(n)) })
   const columns = readColumns(io, { config })
@@ -150,17 +150,19 @@ export function order(io, { args, config }) {
     shown: shownPrds.map((p) => full(withOutside(p))),
     rest: restPrds.map((p) => p.number),
     restToRefine,
-    post: args.postMvp
-      ? postMvp.map((p) => {
-          const subs = subsOf(p)
-          return {
-            number: p.number,
-            title: prdName(p.title),
-            closed: subs.filter((s) => s.state !== 'open').length,
-            total: subs.length,
-          }
-        })
-      : null,
+    // With no MVP PRD open, --all already prints the Post-MVP chain whole.
+    post:
+      args.postMvp && !(args.all && !mvp.length)
+        ? postMvp.map((p) => {
+            const subs = subsOf(p)
+            return {
+              number: p.number,
+              title: prdName(p.title),
+              closed: subs.filter((s) => s.state !== 'open').length,
+              total: subs.length,
+            }
+          })
+        : null,
     unordered: unordered.map((p) => ({
       number: p.number,
       title: prdName(p.title),

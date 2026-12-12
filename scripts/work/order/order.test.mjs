@@ -209,3 +209,17 @@ test('a PRD blocked by something outside the path is marked in its header, since
   })
   assert.match(io.output.join('\n'), /^MVP · PRD #10 A \(1\/4\) · ⧗ bloqueado por #99$/m)
 })
+
+test('--all --post-mvp with no open MVP PRD prints the Post-MVP chain once', async () => {
+  const io = await printed({
+    args: { all: true, postMvp: true },
+    responses: {
+      [`gh api --paginate repos/${R}/issues?`]: JSON.stringify(
+        named('[PRD] Roles', prd(30, 'Post-MVP')),
+      ),
+    },
+  })
+  const out = io.output.join('\n')
+  assert.match(out, /^Post-MVP · PRD #30 Roles/m)
+  assert.doesNotMatch(out, /^Post-MVP:$/m)
+})
