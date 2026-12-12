@@ -1,5 +1,6 @@
+import { ProblemError } from '@workampo/server/http/problem-json'
 import type { AccessErrorCode } from '#domain/access/errors'
-import { ProblemError } from '../_shared/http/problem-json'
+import type { ErrorCode } from '#domain/errors'
 
 // invalid_state and google_failed reach the person as a redirect from the Google callback.
 const ACCESS_ERROR_STATUS: Record<AccessErrorCode, number> = {
@@ -16,7 +17,7 @@ const ACCESS_ERROR_STATUS: Record<AccessErrorCode, number> = {
 }
 
 // The one error class of the access domain: the code tells the cases apart.
-export class AccessError extends ProblemError {
+export class AccessError extends ProblemError<ErrorCode> {
   override readonly code: AccessErrorCode
 
   constructor(code: AccessErrorCode, options?: ErrorOptions) {

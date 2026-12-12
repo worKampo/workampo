@@ -1,5 +1,5 @@
+import { ProblemError } from '@workampo/server/http/problem-json'
 import type { ErrorCode } from '#domain/errors'
-import { ProblemError } from '../_shared/http/problem-json'
 
 type CompaniesErrorCode = Extract<ErrorCode, `companies.${string}`>
 
@@ -15,7 +15,7 @@ const COMPANIES_ERROR_STATUS: Record<CompaniesErrorCode, number> = {
 }
 
 // The one error class of the companies domain: the code tells the cases apart.
-export class CompaniesError extends ProblemError {
+export class CompaniesError extends ProblemError<ErrorCode> {
   override readonly code: CompaniesErrorCode
 
   constructor(code: CompaniesErrorCode, options?: ErrorOptions) {

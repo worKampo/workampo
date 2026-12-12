@@ -11,9 +11,18 @@
     "./db/d1-shard-db": "./src/db/d1-shard-db.ts",
     "./db/global-db-env": "./src/db/global-db-env.ts",
     "./db/unique-violation-error": "./src/db/unique-violation-error.ts",
+    "./env/app-env": "./src/env/app-env.ts",
+    "./env/cloudflare-version": "./src/env/cloudflare-version.ts",
+    "./env/env": "./src/env/env.ts",
+    "./error-tracking/sentry-error-tracking": "./src/error-tracking/sentry-error-tracking.ts",
+    "./http/api-behaviour": "./src/http/api-behaviour.ts",
+    "./http/client-version/client-version-log": "./src/http/client-version/client-version-log.ts",
     "./http/cloudflare-request-origin": "./src/http/cloudflare-request-origin.ts",
+    "./http/create-app": "./src/http/create-app.ts",
     "./http/page-query": "./src/http/page-query.ts",
-    "./http/request-origin": "./src/http/request-origin.ts"
+    "./http/problem-json": "./src/http/problem-json.ts",
+    "./http/request-origin": "./src/http/request-origin.ts",
+    "./testing/api-requests": "./src/testing/api-requests.ts"
   },
   "scripts": {
     "typecheck": "tsc",
@@ -21,6 +30,9 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@sentry/cloudflare": "11.12.0",
+    "@sentry/hono": "11.12.0",
+    "@workampo/protocol": "workspace:*",
     "drizzle-orm": "0.45.4",
     "hono": "4.13.18",
     "zod": "4.6.7"

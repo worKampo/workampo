@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
-import type { AppEnv } from '../../_shared/http/app-env'
 import { requireSession } from '../../access/require-session.middleware'
+import type { AppEnv } from '../../env'
 import { requireMember } from '../require-member.middleware'
 import { readContextRoute } from './read-context/read-context.route'
 

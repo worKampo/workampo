@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers'
+import { newEmail, newIp } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
 import type { IdentityProvider } from '../../../_shared/identity/identity-provider'
-import { newEmail, newIp } from '../../../_shared/testing/api-requests'
 import { AccessError } from '../../errors'
 import { startCodeSignIn } from './start-code.logic'
 

@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers'
+import { newEmail } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
-import { newEmail } from '../testing/api-requests'
 import { hitRateLimit } from './rate-limit'
 
 const HOUR = 3600

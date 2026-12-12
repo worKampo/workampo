@@ -1,11 +1,12 @@
 import { env, exports } from 'cloudflare:workers'
-import { ERROR_REFERENCE } from '@workampo/core/domain/_shared/api-errors'
 import { ACCESS_ERROR_CODES } from '@workampo/core/domain/access/errors'
 import { ERROR_CODES } from '@workampo/core/domain/errors'
 import { AccessError } from '@workampo/core/server/use-cases/access/errors'
 import { CompaniesError } from '@workampo/core/server/use-cases/companies/errors'
+import { ERROR_REFERENCE } from '@workampo/protocol/api-errors'
+import { newEmail, newIp } from '@workampo/server/testing/api-requests'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
-import { me, newEmail, newIp } from '../test/api-requests'
+import { me } from '../test/api-requests'
 import { app } from './index'
 import {
   createCompany,

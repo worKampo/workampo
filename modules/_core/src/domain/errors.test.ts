@@ -1,5 +1,5 @@
+import { ERROR_REFERENCE, isErrorReference } from '@workampo/protocol/api-errors'
 import { expect, it } from 'vitest'
-import { ERROR_REFERENCE, isErrorReference } from './_shared/api-errors'
 import { isAccessErrorCode } from './access/errors'
 import { isErrorCode } from './errors'
 

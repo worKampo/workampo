@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers'
+import { expectProblem } from '@workampo/server/testing/api-requests'
 import { expect, it } from 'vitest'
-import { expectProblem, signIn } from '../../_shared/testing/api-requests'
+import { expectNoSession, signIn } from '../access.test-support'
 
 // The emails and subjects come from the fake identity provider (_shared/identity/fake-identities.ts).
 
@@ -21,6 +22,7 @@ it('@id:access-96-9 an identity without a verified email answers 403', async () 
   const response = await signIn({ email: 'unverified@example.com' })
 
   await expectProblem(response, { status: 403, code: 'access.email_not_verified' })
+  expectNoSession(response)
   expect(await rows('SELECT id FROM core_users WHERE email = ?', 'unverified@example.com')).toEqual(
     [],
   )
@@ -32,6 +34,7 @@ it('@id:access-96-10 a new identity with the email of another account answers 40
   const response = await signIn({ email: 'taken@example.com' })
 
   await expectProblem(response, { status: 409, code: 'access.contact_support' })
+  expectNoSession(response)
   expect(await rows('SELECT id FROM core_users WHERE email = ?', 'taken@example.com')).toHaveLength(
     1,
   )
@@ -61,6 +64,7 @@ it('@id:access-96-12 a new verified email of another account answers 409 and cha
   const response = await signIn({ email: 'clash@example.com' })
 
   await expectProblem(response, { status: 409, code: 'access.contact_support' })
+  expectNoSession(response)
   expect(await rows(users, 'linked@example.com', 'clash@example.com')).toEqual(before)
 })
 

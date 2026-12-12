@@ -1,15 +1,8 @@
 import { exports } from 'cloudflare:workers'
 import { FAKE_VALID_CODE } from '@workampo/core/server/use-cases/_shared/identity/fake-identities'
+import { newIp } from '@workampo/server/testing/api-requests'
 
 // The Worker test's own requests: the core keeps its test helpers unexported (the person, 2026-12-02).
-
-export function newEmail() {
-  return `new-${crypto.randomUUID()}@example.com`
-}
-
-export function newIp() {
-  return `2001:db8::${crypto.randomUUID().slice(0, 4)}`
-}
 
 // With the fake provider's valid code.
 export function signIn({ email }: { email: string }) {

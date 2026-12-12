@@ -1,5 +1,5 @@
 import type { Hono } from 'hono'
-import type { AppEnv } from '../http/app-env'
+import type { AppEnv } from '../../env'
 import { FAKE_PROVIDER_MARK } from './fake-identities'
 
 export const FAKE_CONSENT_PATH = '/api/sessions/google/fake-consent'

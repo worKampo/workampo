@@ -1,7 +1,7 @@
 import { createMiddleware } from 'hono/factory'
-import type { AppEnv } from '../_shared/http/app-env'
 import { resolveTenant } from '../_shared/tenancy/resolve-tenant'
 import type { SessionVariables } from '../access/require-session.middleware'
+import type { AppEnv } from '../env'
 import { memberRepo } from './_repo/member.d1.repo'
 import { CompaniesError } from './errors'
 

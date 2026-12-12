@@ -1,6 +1,7 @@
 import { env, exports } from 'cloudflare:workers'
+import { newEmail } from '@workampo/server/testing/api-requests'
 import { expect, it } from 'vitest'
-import { me, newEmail, sessionToken, signIn } from '../../../_shared/testing/api-requests'
+import { me, sessionToken, signIn } from '../../../access/access.test-support'
 import { purgeCreationRequests } from './purge-creation-requests.logic'
 
 const ORIGIN = 'https://app.test'

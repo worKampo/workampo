@@ -1,8 +1,10 @@
 // Rules of the API that are not imports, so dependency-cruiser cannot see them (ADR-0053, ADR-0075, ADR-0077).
 
-const API = /^(apps\/api\/src|modules\/[^/]+\/src\/server\/use-cases)\//
+const API = /^(apps\/api\/src|modules\/[^/]+\/src\/server\/use-cases|packages\/server\/src)\//
 const isTest = (path) =>
-  /\.(test|int\.test|test-support)\.ts$|\/_shared\/testing\/|\/e2e\//.test(path)
+  /\.(test|int\.test|test-support)\.ts$|\/_shared\/testing\/|^packages\/server\/src\/testing\/|\/e2e\//.test(
+    path,
+  )
 
 // Each provider called over HTTP names its host only in its adapter.
 const PROVIDER_HOSTS = {
@@ -12,9 +14,9 @@ const PROVIDER_HOSTS = {
 // Only the deploy metadata is read from the raw bindings, so /health answers even when the
 // configuration fails to parse; every other variable comes from the parsed env.
 const RAW_ENV_READERS = [
-  'modules/_core/src/server/use-cases/_shared/env.ts',
+  'packages/server/src/env/env.ts',
   'apps/api/src/index.ts',
-  'modules/_core/src/server/use-cases/_shared/client-version/app-version-header.ts',
+  'packages/server/src/http/client-version/app-version-header.ts',
 ]
 
 // A router only lists: methods live in the use cases' .route.ts.

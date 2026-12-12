@@ -16,6 +16,20 @@ describe('problemJson', () => {
   })
 })
 
+describe('problemJson with a plain string code', () => {
+  it('carries any code and the reference', async () => {
+    const response = problemJson({ code: 'other.thing', status: 500, reference: 'ref-1' })
+
+    expect(await response.json()).toEqual({
+      type: 'about:blank',
+      title: 'Internal Server Error',
+      status: 500,
+      code: 'other.thing',
+      reference: 'ref-1',
+    })
+  })
+})
+
 describe('toProblem', () => {
   it('translates a domain error', () => {
     const error = new ProblemError({ code: 'access.invalid_code', status: 400 })

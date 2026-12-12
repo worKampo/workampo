@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Bindings } from './env'
-import { parseEnv } from './env'
+import { type Bindings, parseCoreEnv } from './env'
 
 const rateLimits = {
   RATE_LIMIT_CODE_REQUESTS_PER_EMAIL: '3',
@@ -14,9 +13,9 @@ const rateLimits = {
 }
 const bindings = (vars: Record<string, string>) => vars as unknown as Bindings
 
-describe('parseEnv', () => {
+describe('parseCoreEnv', () => {
   it('reads the thresholds as numbers', () => {
-    expect(parseEnv(bindings({ IDENTITY_PROVIDER: 'fake', ...rateLimits }))).toMatchObject({
+    expect(parseCoreEnv(bindings({ IDENTITY_PROVIDER: 'fake', ...rateLimits }))).toMatchObject({
       IDENTITY_PROVIDER: 'fake',
       RATE_LIMIT_CODE_REQUESTS_PER_EMAIL: 3,
       RATE_LIMIT_CODE_REQUESTS_PER_IP: 30,
@@ -26,8 +25,8 @@ describe('parseEnv', () => {
   })
 
   it('uses WorkOS when no provider is named, and then needs its key and client id', () => {
-    expect(() => parseEnv(bindings(rateLimits))).toThrow()
-    const env = parseEnv(
+    expect(() => parseCoreEnv(bindings(rateLimits))).toThrow()
+    const env = parseCoreEnv(
       bindings({ WORKOS_API_KEY: 'test-key', WORKOS_CLIENT_ID: 'test-client', ...rateLimits }),
     )
     expect(env).toMatchObject({ IDENTITY_PROVIDER: 'workos', WORKOS_CLIENT_ID: 'test-client' })
@@ -40,13 +39,13 @@ describe('parseEnv', () => {
       { IDENTITY_PROVIDER: 'fake', ...rateLimits, RATE_LIMIT_CODE_REQUESTS_PER_IP: 'many' },
       { IDENTITY_PROVIDER: 'other', ...rateLimits },
     ])
-      expect(() => parseEnv(bindings(vars))).toThrow()
+      expect(() => parseCoreEnv(bindings(vars))).toThrow()
   })
 
   it('never puts a secret in its error', () => {
     const error = (() => {
       try {
-        parseEnv(bindings({ WORKOS_API_KEY: 'test-secret-value', ...rateLimits }))
+        parseCoreEnv(bindings({ WORKOS_API_KEY: 'test-secret-value', ...rateLimits }))
       } catch (caught) {
         return String(caught)
       }
@@ -56,7 +55,7 @@ describe('parseEnv', () => {
   })
 
   it('@id:companies-90-1 reads the tenancy configuration and the company-create thresholds', () => {
-    expect(parseEnv(bindings({ IDENTITY_PROVIDER: 'fake', ...rateLimits }))).toMatchObject({
+    expect(parseCoreEnv(bindings({ IDENTITY_PROVIDER: 'fake', ...rateLimits }))).toMatchObject({
       TENANT_ROUTING: 'path',
       PUBLIC_BASE_URL: 'https://app.test',
       RATE_LIMIT_COMPANY_CREATES_PER_USER: 4,
@@ -67,11 +66,11 @@ describe('parseEnv', () => {
   it('@id:companies-90-1 needs TENANT_HOST_SUFFIX only in subdomain mode', () => {
     const subdomain = { IDENTITY_PROVIDER: 'fake', ...rateLimits, TENANT_ROUTING: 'subdomain' }
 
-    expect(() => parseEnv(bindings(subdomain))).toThrow()
+    expect(() => parseCoreEnv(bindings(subdomain))).toThrow()
     expect(
-      parseEnv(bindings({ ...subdomain, TENANT_HOST_SUFFIX: '-stg.workampo.test' })),
+      parseCoreEnv(bindings({ ...subdomain, TENANT_HOST_SUFFIX: '-stg.workampo.test' })),
     ).toMatchObject({ TENANT_ROUTING: 'subdomain', TENANT_HOST_SUFFIX: '-stg.workampo.test' })
-    expect(parseEnv(bindings({ IDENTITY_PROVIDER: 'fake', ...rateLimits }))).toMatchObject({
+    expect(parseCoreEnv(bindings({ IDENTITY_PROVIDER: 'fake', ...rateLimits }))).toMatchObject({
       TENANT_ROUTING: 'path',
     })
   })
@@ -84,6 +83,6 @@ describe('parseEnv', () => {
       { IDENTITY_PROVIDER: 'fake', ...rateLimits, RATE_LIMIT_COMPANY_CREATES_PER_IP: '0' },
       { IDENTITY_PROVIDER: 'fake', ...withoutUserLimit },
     ])
-      expect(() => parseEnv(bindings(vars))).toThrow()
+      expect(() => parseCoreEnv(bindings(vars))).toThrow()
   })
 })

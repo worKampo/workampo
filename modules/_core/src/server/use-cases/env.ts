@@ -1,16 +1,10 @@
-import { createMiddleware } from 'hono/factory'
+import type { AppEnv as PlatformAppEnv } from '@workampo/server/env/app-env'
+import type { PlatformEnv } from '@workampo/server/env/env'
 import { z } from 'zod'
-import { isBuildDate, isClientVersion } from '#domain/_shared/client-version'
 
 const optionalText = z.string().optional()
 const threshold = z.coerce.number().int().positive()
-const clientVersion = z.string().refine(isClientVersion).optional()
-const buildDate = z.string().refine(isBuildDate).optional()
 const common = {
-  APP_VERSION: clientVersion,
-  APP_BUILD_DATE: buildDate,
-  MIN_CLIENT_VERSION: buildDate,
-  ENABLE_DEBUG_ERROR: optionalText,
   RATE_LIMIT_CODE_REQUESTS_PER_EMAIL: threshold,
   RATE_LIMIT_CODE_REQUESTS_PER_IP: threshold,
   RATE_LIMIT_CODE_ATTEMPTS_PER_EMAIL: threshold,
@@ -22,17 +16,13 @@ const common = {
   TENANT_HOST_SUFFIX: optionalText,
 }
 
-// Variables and secrets the Worker reads beyond what `wrangler types` generates in Env.
+// Secrets the core reads beyond what `wrangler types` generates in Env.
 const extraVariablesSchema = z.object({
-  APP_VERSION: optionalText,
-  APP_BUILD_DATE: optionalText,
-  GIT_SHA: optionalText,
-  SENTRY_DSN: optionalText,
   WORKOS_API_KEY: optionalText,
   WORKOS_CLIENT_ID: optionalText,
 })
 
-const envSchema = z
+const coreSchema = z
   .discriminatedUnion('IDENTITY_PROVIDER', [
     z.object({ IDENTITY_PROVIDER: z.literal('fake'), ...common }),
     z.object({
@@ -49,17 +39,16 @@ const envSchema = z
 
 export type Bindings = Env & z.input<typeof extraVariablesSchema>
 
-export type ParsedEnv = z.infer<typeof envSchema>
+export type CoreEnv = z.infer<typeof coreSchema>
+
+export type ParsedEnv = PlatformEnv & CoreEnv
+
+export type AppEnv = PlatformAppEnv<CoreEnv, Bindings>
 
 // Only the local vars name a provider; stg and prod fall back to the real one.
-export function parseEnv(bindings: Bindings): ParsedEnv {
-  return envSchema.parse({ ...bindings, IDENTITY_PROVIDER: bindings.IDENTITY_PROVIDER ?? 'workos' })
+export function parseCoreEnv(bindings: Bindings): CoreEnv {
+  return coreSchema.parse({
+    ...bindings,
+    IDENTITY_PROVIDER: bindings.IDENTITY_PROVIDER ?? 'workos',
+  })
 }
-
-// Parsed once per request, for the routes that need the configuration (/health does not).
-export const parsedEnv = createMiddleware<{ Bindings: Bindings; Variables: { env: ParsedEnv } }>(
-  async (c, next) => {
-    c.set('env', parseEnv(c.env))
-    await next()
-  },
-)

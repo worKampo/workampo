@@ -1,14 +1,17 @@
-import {
-  deployedSha,
-  versionId,
-} from '@workampo/core/server/use-cases/_shared/client-version/cloudflare-version'
-import { parsedEnv } from '@workampo/core/server/use-cases/_shared/env'
-import type { AppEnv } from '@workampo/core/server/use-cases/_shared/http/app-env'
-import { createApp } from '@workampo/core/server/use-cases/_shared/http/create-app'
+import { mountProviderPages } from '@workampo/core/server/use-cases/_shared/identity/provider-registry'
 import { deleteExpiredCounters } from '@workampo/core/server/use-cases/_shared/rate-limit/delete-expired-counters'
 import { purgeCreationRequests } from '@workampo/core/server/use-cases/companies/creation/purge-creation-requests/purge-creation-requests.logic'
+import { coreApi } from '@workampo/core/server/use-cases/contract'
+import { type AppEnv, parseCoreEnv } from '@workampo/core/server/use-cases/env'
+import { deployedSha, versionId } from '@workampo/server/env/cloudflare-version'
+import { parsedEnv } from '@workampo/server/env/env'
+import { createApp } from '@workampo/server/http/create-app'
 
-export const app = createApp()
+export const app = createApp({
+  parseEnv: parseCoreEnv,
+  routes: coreApi,
+  pages: [mountProviderPages],
+})
 
 // Deploy metadata comes from the raw bindings, so /health answers even when the configuration fails to parse.
 app.get('/health', (c) =>
@@ -20,7 +23,7 @@ app.get('/health', (c) =>
   }),
 )
 
-app.get('/__debug/error', parsedEnv, (c) => {
+app.get('/__debug/error', parsedEnv(parseCoreEnv), (c) => {
   if (c.var.env.ENABLE_DEBUG_ERROR !== 'true') return c.notFound()
   throw new Error('Debug error to verify error tracking')
 })

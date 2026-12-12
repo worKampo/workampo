@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import type { AppEnv } from '../../_shared/http/app-env'
+import type { AppEnv } from '../../env'
 import { addressRoute } from './address/address.route'
 import { checkSlugRoute } from './check-slug/check-slug.route'
 import { createCompanyRoute } from './create-company/create-company.route'

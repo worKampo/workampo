@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
-import type { AppEnv } from '../../../_shared/http/app-env'
 import type { SessionVariables } from '../../../access/require-session.middleware'
+import type { AppEnv } from '../../../env'
 import type { CompanyVariables } from '../../require-member.middleware'
 import { readContext } from './read-context.logic'
 

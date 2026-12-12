@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { me } from '../../../_shared/testing/api-requests'
+import { me } from '../../../access/access.test-support'
 import {
   type Company,
   companiesOf,

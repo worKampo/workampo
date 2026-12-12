@@ -1,11 +1,10 @@
-import type { ErrorCode } from '#domain/errors'
-
-// A domain error with its stable code and HTTP status; each domain's errors.ts extends it.
-export class ProblemError extends Error {
-  readonly code: ErrorCode
+// A domain error with its stable code and HTTP status; each domain's errors.ts extends it
+// with its own union of codes.
+export class ProblemError<C extends string = string> extends Error {
+  readonly code: C
   readonly status: number
 
-  constructor({ code, status }: { code: ErrorCode; status: number }, options?: ErrorOptions) {
+  constructor({ code, status }: { code: C; status: number }, options?: ErrorOptions) {
     super(code, options)
     this.code = code
     this.status = status
@@ -33,7 +32,7 @@ export function problemJson({
   status,
   reference,
 }: {
-  code: ErrorCode
+  code: string
   status: number
   reference?: string
 }): Response {

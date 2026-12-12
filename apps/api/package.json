@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@workampo/core": "workspace:*",
+    "@workampo/protocol": "workspace:*",
+    "@workampo/server": "workspace:*",
     "hono": "4.13.18"
   },
   "devDependencies": {

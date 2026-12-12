@@ -1,9 +1,9 @@
 import { zValidator } from '@hono/zod-validator'
 import { pageQuerySchema } from '@workampo/server/http/page-query'
 import { Hono } from 'hono'
-import type { AppEnv } from '../../../_shared/http/app-env'
 import { tenantUrl } from '../../../_shared/tenancy/tenant-url'
 import { requireSession } from '../../../access/require-session.middleware'
+import type { AppEnv } from '../../../env'
 import { CompaniesError } from '../../errors'
 import { listMyCompanies } from './list-my-companies.logic'
 
