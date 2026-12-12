@@ -1,6 +1,6 @@
 ---
 name: Feature
-about: Vertical slice with Gherkin examples (D34). Add an area label and, once confirmed, a size label.
+about: Vertical slice with Gherkin examples (ADR-0094). Add an area label and, once confirmed, a size label.
 labels: [type:feature]
 ---
 

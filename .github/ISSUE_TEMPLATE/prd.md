@@ -1,6 +1,6 @@
 ---
 name: PRD
-about: Product requirements document; its tickets become sub-issues (D34)
+about: Product requirements document; its tickets become sub-issues (ADR-0094)
 title: '[PRD] '
 labels: [type:prd]
 ---

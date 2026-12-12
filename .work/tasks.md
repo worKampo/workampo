@@ -1,7 +1,7 @@
 | ID  | Task                                                                                                | Depends on | Touches                                                                                          | Size | Level    | Status |
 | --- | --------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------ | ---- | -------- | ------ |
-| T1  | Repoint ADR-0091 to ADR-0094 in `pnpm work` comments, messages and their tests                      | —          | scripts/work/, scripts/project/project-check.test.mjs                                            | S    | standard | todo   |
-| T2  | Repoint D24, D34, D35 and ADR-0034 to ADR-0094 in labels, issue templates, setup-repo and plan sync | —          | .github/labels.yml, .github/ISSUE_TEMPLATE/, scripts/github/setup-repo.sh, scripts/plan/sync.mjs | S    | standard | todo   |
+| T1  | Repoint ADR-0091 to ADR-0094 in `pnpm work` comments, messages and their tests                      | —          | scripts/work/, scripts/project/project-check.test.mjs                                            | S    | standard | done   |
+| T2  | Repoint D24, D34, D35 and ADR-0034 to ADR-0094 in labels, issue templates, setup-repo and plan sync | —          | .github/labels.yml, .github/ISSUE_TEMPLATE/, scripts/github/setup-repo.sh, scripts/plan/sync.mjs | S    | standard | done   |
 
 Waves: 1 → T1 [P] T2
 

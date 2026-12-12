@@ -1,6 +1,6 @@
 ---
 name: Bug
-about: Behaviour that differs from the living spec (D34). Add an area label and a severity.
+about: Behaviour that differs from the living spec (ADR-0094). Add an area label and a severity.
 labels: [type:bug]
 ---
 
