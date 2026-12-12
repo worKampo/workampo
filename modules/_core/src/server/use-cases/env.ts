@@ -1,6 +1,6 @@
+import type { AppEnv as PlatformAppEnv } from '@workampo/server/env/app-env'
+import type { PlatformEnv } from '@workampo/server/env/env'
 import { z } from 'zod'
-import type { PlatformEnv } from './_shared/env'
-import type { AppEnv as PlatformAppEnv } from './_shared/http/app-env'
 
 const optionalText = z.string().optional()
 const threshold = z.coerce.number().int().positive()

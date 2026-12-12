@@ -1,6 +1,6 @@
 import { env, exports } from 'cloudflare:workers'
+import { newEmail } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
-import { newEmail } from '../../../_shared/testing/api-requests'
 import { me, sessionToken, signIn } from '../../../access/access.test-support'
 
 const ORIGIN = 'https://app.test'

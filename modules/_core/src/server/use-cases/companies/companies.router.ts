@@ -1,5 +1,5 @@
+import { toProblem } from '@workampo/server/http/problem-json'
 import { Hono } from 'hono'
-import { toProblem } from '../_shared/http/problem-json'
 import type { AppEnv } from '../env'
 import { creationRouter } from './creation/creation.router'
 import { selectionRouter } from './selection/selection.router'

@@ -1,6 +1,6 @@
 import { exports } from 'cloudflare:workers'
+import { newIp } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
-import { newIp } from '../test/api-requests'
 import { app } from './index'
 import { createCompany, newSession, ORIGIN } from './index.test-support'
 

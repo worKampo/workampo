@@ -1,4 +1,4 @@
-import type { PlatformBindings } from '../env'
+import type { PlatformBindings } from './env'
 
 // A version created after the deploy (a `wrangler secret put`) has no tag but keeps GIT_SHA.
 export function deployedSha(env: PlatformBindings): string | undefined {

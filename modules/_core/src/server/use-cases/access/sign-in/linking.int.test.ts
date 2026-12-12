@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers'
+import { expectProblem } from '@workampo/server/testing/api-requests'
 import { expect, it } from 'vitest'
-import { expectProblem } from '../../_shared/testing/api-requests'
 import { expectNoSession, signIn } from '../access.test-support'
 
 // The emails and subjects come from the fake identity provider (_shared/identity/fake-identities.ts).

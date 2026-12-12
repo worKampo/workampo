@@ -1,6 +1,6 @@
+import { problemJson } from '@workampo/server/http/problem-json'
 import { createMiddleware } from 'hono/factory'
 import { isSessionValid } from '#domain/access/session/session'
-import { problemJson } from '../_shared/http/problem-json'
 import type { AppEnv } from '../env'
 import { sessionRepo } from './_repo/session.d1.repo'
 import { readSessionCookie } from './session/session.cookie'

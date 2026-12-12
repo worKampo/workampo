@@ -1,7 +1,7 @@
 import { env, exports } from 'cloudflare:workers'
+import { postJson } from '@workampo/server/testing/api-requests'
 import { expect } from 'vitest'
 import { FAKE_VALID_CODE } from '../_shared/identity/fake-identities'
-import { postJson } from '../_shared/testing/api-requests'
 
 // Session helpers of the HTTP integration tests.
 

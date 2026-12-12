@@ -1,4 +1,4 @@
-import type { PlatformBindings, PlatformEnv } from '../env'
+import type { PlatformBindings, PlatformEnv } from './env'
 
 // The platform's environment and bindings, merged with a module's.
 export type AppEnv<ModuleEnv extends object = object, ModuleBindings extends object = object> = {

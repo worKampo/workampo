@@ -1,18 +1,16 @@
 import { createExecutionContext, waitOnExecutionContext } from 'cloudflare:test'
 import { env, exports } from 'cloudflare:workers'
-import { clientVersionLog } from '@workampo/core/server/use-cases/_shared/client-version/client-version-log'
-import { parsedEnv } from '@workampo/core/server/use-cases/_shared/env'
-import { errorTracking } from '@workampo/core/server/use-cases/_shared/error-tracking/sentry-error-tracking'
-import {
-  apiOnError,
-  apiResponseHeaders,
-} from '@workampo/core/server/use-cases/_shared/http/api-behaviour'
 import { requireSession } from '@workampo/core/server/use-cases/access/require-session.middleware'
 import { requireMember } from '@workampo/core/server/use-cases/companies/require-member.middleware'
 import { type AppEnv, parseCoreEnv } from '@workampo/core/server/use-cases/env'
+import { parsedEnv } from '@workampo/server/env/env'
+import { errorTracking } from '@workampo/server/error-tracking/sentry-error-tracking'
+import { apiOnError, apiResponseHeaders } from '@workampo/server/http/api-behaviour'
+import { clientVersionLog } from '@workampo/server/http/client-version/client-version-log'
+import { newEmail } from '@workampo/server/testing/api-requests'
 import { Hono } from 'hono'
 import { expect, vi } from 'vitest'
-import { newEmail, sessionToken, signIn } from '../test/api-requests'
+import { sessionToken, signIn } from '../test/api-requests'
 
 export const ORIGIN = 'https://app.test'
 

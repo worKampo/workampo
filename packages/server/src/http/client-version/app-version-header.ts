@@ -1,6 +1,6 @@
 import { isBelowMinimum, isBuildDate } from '@workampo/protocol/client-version'
 import { createMiddleware } from 'hono/factory'
-import type { AppEnv } from '../http/app-env'
+import type { AppEnv } from '../../env/app-env'
 
 // From the raw bindings, so /health carries them even when the configuration fails to parse.
 export const versionHeaders = createMiddleware<AppEnv>(async (c, next) => {

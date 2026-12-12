@@ -1,11 +1,11 @@
-import { expect, it } from 'vitest'
-import { FAKE_EXPIRED_CODE, FAKE_VALID_CODE } from '../../../_shared/identity/fake-identities'
 import {
   expectProblem as expectProblemOf,
   newEmail,
   newIp,
   postJson,
-} from '../../../_shared/testing/api-requests'
+} from '@workampo/server/testing/api-requests'
+import { expect, it } from 'vitest'
+import { FAKE_EXPIRED_CODE, FAKE_VALID_CODE } from '../../../_shared/identity/fake-identities'
 import { countUsers, expectNoSession, me, sessionCookie } from '../../access.test-support'
 
 // Thresholds are environment variables (AGENTS.md "No entra"): try until the limit shows up.

@@ -1,5 +1,5 @@
+import { toProblem } from '@workampo/server/http/problem-json'
 import { Hono } from 'hono'
-import { toProblem } from '../_shared/http/problem-json'
 import type { AppEnv } from '../env'
 import { sessionRouter } from './session/session.router'
 import { signInRouter } from './sign-in/sign-in.router'

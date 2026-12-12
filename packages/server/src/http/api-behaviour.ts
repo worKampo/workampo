@@ -1,9 +1,9 @@
-import { newErrorReference } from '@workampo/server/crypto/error-reference'
 import type { Context, MiddlewareHandler } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { HTTPException } from 'hono/http-exception'
+import { newErrorReference } from '../crypto/error-reference'
+import type { AppEnv } from '../env/app-env'
 import { tagErrorReference } from '../error-tracking/sentry-error-tracking'
-import type { AppEnv } from './app-env'
 import { problemJson } from './problem-json'
 
 const MAX_BODY_BYTES = 100 * 1024

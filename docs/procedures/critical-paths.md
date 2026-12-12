@@ -14,7 +14,7 @@ Each line is `- ` followed by one glob in backticks, then a dash and the reason.
 - `modules/_core/src/server/use-cases/_shared/tenancy/**` - tenant resolution and the shard client, the base of isolation.
 - `modules/_core/src/server/use-cases/companies/require-member.middleware.ts` - the membership check on every company route (isolation).
 - `modules/_core/src/server/use-cases/companies/_repo/member.d1.repo.ts` - the one query that decides company access (isolation).
-- `modules/_core/src/server/use-cases/_shared/http/create-app.ts` - the CSRF, body-limit and error chain in front of every route, and the mount of the core's routes.
+- `packages/server/src/http/create-app.ts` - the CSRF, body-limit and error chain in front of every route, and the mount of the core's routes.
 - `modules/_core/src/server/use-cases/companies/workspace/workspace.router.ts` - mounts every company route behind the membership check (isolation).
 - `packages/server/src/db/d1-shard-db.ts` - the only reader of the shard bindings, fails closed on an unknown one (isolation).
 - `apps/api/e2e/acceptance/isolation.e2e.ts` - the suite that proves a foreign session gets 404 on every company route.

@@ -1,5 +1,5 @@
 import { env, exports } from 'cloudflare:workers'
-import { parsePlatformEnv as parseEnv } from '@workampo/core/server/use-cases/_shared/env'
+import { parsePlatformEnv as parseEnv } from '@workampo/server/env/env'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 import { app } from './index'
 import { failWith, ORIGIN, parseLine, sentryEvents, spySentry } from './index.test-support'

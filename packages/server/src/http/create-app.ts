@@ -1,12 +1,12 @@
 import { Hono } from 'hono'
 import { csrf } from 'hono/csrf'
 import type { Schema } from 'hono/types'
-import { versionHeaders } from '../client-version/app-version-header'
-import { clientVersionLog } from '../client-version/client-version-log'
-import { parsedEnv } from '../env'
+import type { AppEnv } from '../env/app-env'
+import { parsedEnv } from '../env/env'
 import { errorTracking } from '../error-tracking/sentry-error-tracking'
 import { apiBodyLimit, apiNotFound, apiOnError, apiResponseHeaders } from './api-behaviour'
-import type { AppEnv } from './app-env'
+import { versionHeaders } from './client-version/app-version-header'
+import { clientVersionLog } from './client-version/client-version-log'
 
 type AppParts<
   ModuleEnv extends object,

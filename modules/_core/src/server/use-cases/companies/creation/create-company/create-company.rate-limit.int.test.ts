@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers'
+import { newIp } from '@workampo/server/testing/api-requests'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { newIp } from '../../../_shared/testing/api-requests'
 import {
   companiesOf,
   companiesWithSlug,

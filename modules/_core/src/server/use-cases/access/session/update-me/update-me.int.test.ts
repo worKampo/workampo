@@ -1,6 +1,6 @@
 import { env, exports } from 'cloudflare:workers'
+import { expectProblem as expectProblemOf, newEmail } from '@workampo/server/testing/api-requests'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { expectProblem as expectProblemOf, newEmail } from '../../../_shared/testing/api-requests'
 import { expectNoSession, me, sessionToken, signIn } from '../../access.test-support'
 
 const ORIGIN = 'https://app.test'

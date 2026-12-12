@@ -1,8 +1,8 @@
 import { ERROR_REFERENCE } from '@workampo/protocol/api-errors'
 import { Hono } from 'hono'
 import { expect, it, vi } from 'vitest'
+import type { AppEnv } from '../env/app-env'
 import { apiOnError } from './api-behaviour'
-import type { AppEnv } from './app-env'
 
 it('an unexpected error outside /api keeps the plain 500', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {})

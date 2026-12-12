@@ -1,6 +1,6 @@
+import { ProblemError } from '@workampo/server/http/problem-json'
 import type { AccessErrorCode } from '#domain/access/errors'
 import type { ErrorCode } from '#domain/errors'
-import { ProblemError } from '../_shared/http/problem-json'
 
 // invalid_state and google_failed reach the person as a redirect from the Google callback.
 const ACCESS_ERROR_STATUS: Record<AccessErrorCode, number> = {
