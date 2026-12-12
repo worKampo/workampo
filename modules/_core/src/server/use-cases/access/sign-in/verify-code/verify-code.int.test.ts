@@ -1,17 +1,21 @@
 import { expect, it } from 'vitest'
 import { FAKE_EXPIRED_CODE, FAKE_VALID_CODE } from '../../../_shared/identity/fake-identities'
 import {
-  countUsers,
-  expectProblem,
-  me,
+  expectProblem as expectProblemOf,
   newEmail,
   newIp,
   postJson,
-  sessionCookie,
 } from '../../../_shared/testing/api-requests'
+import { countUsers, expectNoSession, me, sessionCookie } from '../../access.test-support'
 
 // Thresholds are environment variables (AGENTS.md "No entra"): try until the limit shows up.
 const MAX_TRIES = 100
+
+// A domain error: its problem and no session opened.
+async function expectProblem(response: Response, expected: { status: number; code: string }) {
+  await expectProblemOf(response, expected)
+  expectNoSession(response)
+}
 
 it('@id:access-96-1 requesting a code answers 202 without the code', async () => {
   const response = await postJson({ path: '/api/sign-in-codes', body: { email: newEmail() } })

@@ -1,6 +1,7 @@
 import { env, exports } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
-import { newEmail, sessionToken, signIn } from '../../../_shared/testing/api-requests'
+import { newEmail } from '../../../_shared/testing/api-requests'
+import { sessionToken, signIn } from '../../../access/access.test-support'
 
 const ORIGIN = 'https://app.test'
 

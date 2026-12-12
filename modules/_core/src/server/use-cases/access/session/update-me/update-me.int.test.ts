@@ -1,14 +1,15 @@
 import { env, exports } from 'cloudflare:workers'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import {
-  expectProblem,
-  me,
-  newEmail,
-  sessionToken,
-  signIn,
-} from '../../../_shared/testing/api-requests'
+import { expectProblem as expectProblemOf, newEmail } from '../../../_shared/testing/api-requests'
+import { expectNoSession, me, sessionToken, signIn } from '../../access.test-support'
 
 const ORIGIN = 'https://app.test'
+
+// A domain error: its problem and no session opened.
+async function expectProblem(response: Response, expected: { status: number; code: string }) {
+  await expectProblemOf(response, expected)
+  expectNoSession(response)
+}
 
 afterEach(() => {
   vi.restoreAllMocks()
