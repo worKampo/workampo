@@ -66,6 +66,10 @@ An `area:` label without a living spec that only filters the board: `platform`, 
 
 Temporary product document and parent of its tickets; closed when its outcome is met. GitHub: parent issue labelled `type:prd`; the PRD is its body. [ADR-0094](adr/0094-product-prds-and-order.md).
 
+### lane
+
+One of the two orders of tickets that run in parallel, each with at most one ticket in progress: the technical lane (PRDs labelled `lane:technical`) and the product lane (every other PRD). A ticket is in its PRD's lane. GitHub: label `lane:technical` on the PRD. [ADR-0094](adr/0094-product-prds-and-order.md).
+
 ### hypothesis
 
 Optional PRD statement: "we believe that [change] will make [users] [behavior]; we will know when [metric] reaches [threshold] in [period]". GitHub: section of the PRD issue body. [ADR-0094](adr/0094-product-prds-and-order.md).

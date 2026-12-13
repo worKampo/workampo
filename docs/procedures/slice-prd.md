@@ -29,7 +29,7 @@ Walking skeleton first; then slices by flow step, data variation, role or operat
 
 ## Technical PRD
 
-A PRD of `area:platform` (code structure, the harness, the launch) has a short P1: problem, scope and order, with no user examples or prototype. Its P2 is the list of its tickets in order, each a chore or a product ticket that fits it, with size and "Done when". The permanent PRDs, "Mantenimiento" and "Diferido técnico", have no P1 beyond their purpose and no order ([ADR-0094](../adr/0094-product-prds-and-order.md)).
+A PRD of `area:platform` (code structure, the harness, the launch) has a short P1: problem, scope and order, with no user examples or prototype. Its P2 is the list of its tickets in order, each a chore or a product ticket that fits it, with size and "Done when". A technical PRD is created with the label `lane:technical`, which puts it in the technical lane: its own order and one ticket in progress beside the product lane ([work](work.md#lanes)); without it, it is in the product lane. The permanent PRDs, "Mantenimiento" and "Diferido técnico", have no P1 beyond their purpose and no order ([ADR-0094](../adr/0094-product-prds-and-order.md)).
 
 ## One PRD ahead
 
