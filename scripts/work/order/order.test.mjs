@@ -327,3 +327,21 @@ test('order still never writes', async () => {
   assert.ok(at(lines, /^Carril técnico/) >= 0)
   assert.deepEqual(writeCalls(io), [])
 })
+
+test('order: the milestone rule is global, a lane with only Post-MVP PRDs shows none while an MVP PRD is open', async () => {
+  const io = fakeIo({
+    ...orderResponses({
+      openPrds: [
+        named('[PRD] Estructura', technicalPrd(10, 'Post-MVP')),
+        named('[PRD] Landing', prd(12)),
+      ],
+      subIssues: { 10: [t(101)], 12: [t(121)] },
+    }),
+    ...board([101, 'Ready'], [121, 'Ready']),
+    [`gh api --paginate repos/${R}/issues/12/comments`]: '',
+  })
+  await order(io, { args: BASE, config: CONFIG })
+  const out = io.output.join('\n')
+  assert.match(out, /^Carril de producto$/m)
+  assert.doesNotMatch(out, /Carril técnico|PRD #10/)
+})

@@ -13,7 +13,9 @@ function chainPrds({ config, lane, all, blockers }) {
   const laneOf = new Map(all.map((p) => [p.number, laneOfPrd(p)]))
   const open = all.filter((p) => laneOfPrd(p) === lane && !unordered.includes(p.number))
   const of = (milestone) => open.filter((p) => p.milestone?.title === milestone)
-  const pool = of('MVP').length ? of('MVP') : of('Post-MVP')
+  // The milestone rule is global: Post-MVP only when no ordered MVP PRD of either lane is open.
+  const anyMvp = all.some((p) => !unordered.includes(p.number) && p.milestone?.title === 'MVP')
+  const pool = anyMvp ? of('MVP') : of('Post-MVP')
   return pool
     .map((p) => ({
       prd: p.number,

@@ -274,12 +274,25 @@ test('next: a lane whose open PRDs are all blocked names the blockers, per lane'
   assert.equal(lanes.find((l) => l.lane === 'technical').prd, 10)
 })
 
-test('next: the Post-MVP PRDs are used per lane only when the lane has no open MVP PRD', async () => {
+test('next: the milestone rule is global, a lane with only Post-MVP PRDs waits while an MVP PRD is open', async () => {
   const mixed = orderResponses({
-    openPrds: [technicalPrd(10), prd(30, 'Post-MVP')],
+    openPrds: [technicalPrd(10, 'Post-MVP'), prd(30)],
     subIssues: { 10: [sub(101)], 30: [sub(201)] },
   })
   const { lanes } = printed(await runLanes(mixed, { json: true }))
+  assert.deepEqual(
+    lanes.find((l) => l.lane === 'technical'),
+    { lane: 'technical', prd: null, number: null },
+  )
+  assert.equal(lanes.find((l) => l.lane === 'product').prd, 30)
+})
+
+test('next: with no MVP PRD open in either lane, each lane uses its Post-MVP PRDs', async () => {
+  const post = orderResponses({
+    openPrds: [technicalPrd(10, 'Post-MVP'), prd(30, 'Post-MVP')],
+    subIssues: { 10: [sub(101)], 30: [sub(201)] },
+  })
+  const { lanes } = printed(await runLanes(post, { json: true }))
   assert.equal(lanes.find((l) => l.lane === 'technical').prd, 10)
   assert.equal(lanes.find((l) => l.lane === 'product').prd, 30)
 })
