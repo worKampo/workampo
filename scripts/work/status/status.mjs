@@ -69,14 +69,14 @@ function withLanes(io, { tickets, data, config }) {
   const laneOf = (ticket) => {
     const issue = data.issues.find((i) => i.number === ticket.number) ?? { number: ticket.number }
     if (names(issue.labels).includes('type:prd')) return laneOfPrd(issue)
-    const prd = parentOf(io, { issue, config })
+    let prd
     try {
+      // Strict: only a 404 is "no PRD"; any other failure is a warning, never the product lane in silence.
+      prd = parentOf(io, { issue, config, strict: true })
       return readPrdLane(io, { config, prd, openPrds: open })
     } catch (error) {
-      warn(
-        `Aviso: no se pudo leer el carril del PRD #${prd}, #${ticket.number} sale en producto`,
-        error,
-      )
+      const of = prd ? `del PRD #${prd}` : `de #${ticket.number}`
+      warn(`Aviso: no se pudo leer el carril ${of}, #${ticket.number} sale en producto`, error)
       return 'product'
     }
   }

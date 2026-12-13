@@ -147,6 +147,19 @@ test('status --json: a ticket with no PRD is in the product lane', () => {
   assert.equal(JSON.parse(io.output[0]).tickets.find((t) => t.number === 12).lane, 'product')
 })
 
+test('status --json: a parent read that fails other than with a 404 is a warning, never silence', () => {
+  const io = laneBoard(NINE, {
+    overrides: { [`gh api repos/${R}/issues/9/parent`]: new Error('HTTP 500') },
+  })
+  statusOf(io, true)
+  const out = JSON.parse(io.output[0])
+  assert.equal(out.tickets.find((t) => t.number === 9).lane, 'product')
+  assert.ok(
+    out.warnings.some((w) => /no se pudo leer el carril de #9.*500/.test(w)),
+    out.warnings.join('\n'),
+  )
+})
+
 test('status: the tickets in progress are grouped under the technical lane, then the product lane', () => {
   const io = laneBoard({ ...NINE, ticket2: { branch: 'master' } })
   statusOf(io)
