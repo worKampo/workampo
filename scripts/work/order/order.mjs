@@ -2,6 +2,7 @@
 // `start`, `next` and the board use (ADR-0094): readPrdOrder and the order of the sub-issues.
 import { readBoardCards } from '../board/board-cards.mjs'
 import { trustedAuthors } from '../github-cli.mjs'
+import { LANES } from '../lanes/lanes.mjs'
 import { readOpenBlockers } from './readers.mjs'
 import { readSubIssueCards } from './sub-issues.mjs'
 import { readPrdOrder } from './ticket-order.mjs'
@@ -108,21 +109,28 @@ function listOf(open) {
   return `${head.join(', ')}${open.length > LISTED ? `, … (+${open.length - LISTED})` : ''}`
 }
 
-function render({ shown, rest, restToRefine, post, unordered }) {
+const LANE_TITLES = { technical: 'Carril técnico', product: 'Carril de producto' }
+
+function render({ lanes, post, unordered }) {
   const lines = []
-  for (const [i, prd] of shown.entries()) {
-    lines.push(header(prd, { first: i === 0 }), ...ticketLines(prd.tickets))
-  }
-  if (rest.length) {
-    lines.push(
-      `Siguientes PRD: ${rest.map((n) => `#${n}`).join(' → ')}${restToRefine.length ? `  (sin refinar: ${restToRefine.map((n) => `#${n}`).join(', ')})` : ''}`,
-    )
+  for (const { lane, shown, rest, restToRefine } of lanes) {
+    if (!shown.length && !rest.length) continue
+    lines.push(LANE_TITLES[lane])
+    for (const [i, prd] of shown.entries()) {
+      lines.push(header(prd, { first: i === 0 }), ...ticketLines(prd.tickets))
+    }
+    if (rest.length) {
+      lines.push(
+        `Siguientes PRD: ${rest.map((n) => `#${n}`).join(' → ')}${restToRefine.length ? `  (sin refinar: ${restToRefine.map((n) => `#${n}`).join(', ')})` : ''}`,
+      )
+    }
   }
   if (post) {
     lines.push('Post-MVP:')
     for (const p of post) lines.push(`  PRD #${p.number} ${p.title} (${p.closed}/${p.total})`)
   }
-  if (!shown.length && !post) lines.push('No hay PRD abiertos.')
+  if (!lanes.some((l) => l.shown.length || l.rest.length) && !post)
+    lines.push('No hay PRD abiertos.')
   if (unordered.length)
     lines.push(
       `Sin orden: ${unordered.map((p) => `PRD #${p.number} ${p.title}: ${listOf(p.open)}`).join(' · ')}`,
@@ -130,46 +138,63 @@ function render({ shown, rest, restToRefine, post, unordered }) {
   return lines.join('\n')
 }
 
-export function order(io, { args, config }) {
-  const { chain, unordered } = readPrdOrder(io, { config })
+// One lane's MVP path (like `next`: Post-MVP when the lane has no open MVP PRD) and its Post-MVP chain.
+function readLane(io, { config, lane, args, columns }) {
+  const { chain } = readPrdOrder(io, { config, lane })
   const mvp = chain.filter((p) => p.milestone === 'MVP')
   const postMvp = chain.filter((p) => p.milestone !== 'MVP')
-  // Like `next`, with no open MVP PRD the path is the Post-MVP chain.
   const path = mvp.length ? mvp : postMvp.filter((p) => p.milestone === 'Post-MVP')
   const inPath = new Set(path.map((p) => p.number))
   const withOutside = (p) => ({ ...p, outsideBlockers: p.by.filter((n) => !inPath.has(n)) })
-  const columns = readColumns(io, { config })
   const subsOf = (prd) => readSubIssueCards(io, { config, prd: prd.number })
-  const full = (prd) => prdView(io, { config, prd, subs: subsOf(prd), columns })
-
   const onlyPost = args.postMvp && !args.all
   const shownPrds = onlyPost ? [] : path.slice(0, args.all ? undefined : SHOWN_PRDS)
   const restPrds = onlyPost || args.all ? [] : path.slice(SHOWN_PRDS)
-  const restToRefine = restPrds.filter((p) => !subsOf(p).length).map((p) => p.number)
-  const view = {
-    shown: shownPrds.map((p) => full(withOutside(p))),
+  return {
+    lane,
+    shown: shownPrds.map((p) =>
+      prdView(io, { config, prd: withOutside(p), subs: subsOf(p), columns }),
+    ),
     rest: restPrds.map((p) => p.number),
-    restToRefine,
-    // With no MVP PRD open, --all already prints the Post-MVP chain whole.
-    post:
-      args.postMvp && !(args.all && !mvp.length)
-        ? postMvp.map((p) => {
-            const subs = subsOf(p)
-            return {
-              number: p.number,
-              title: prdName(p.title),
-              closed: subs.filter((s) => s.state !== 'open').length,
-              total: subs.length,
-            }
-          })
-        : null,
+    restToRefine: restPrds.filter((p) => !subsOf(p).length).map((p) => p.number),
+    // With no MVP PRD open in the lane, --all already prints its Post-MVP chain whole.
+    post: postMvp.filter((p) => !(args.all && !mvp.length && inPath.has(p.number))),
+    subsOf,
+  }
+}
+
+export function order(io, { args, config }) {
+  const columns = readColumns(io, { config })
+  const lanes = LANES.map((lane) => readLane(io, { config, lane, args, columns }))
+  const { unordered } = readPrdOrder(io, { config })
+  const posts = lanes.flatMap((l) => l.post.map((p) => ({ p, subsOf: l.subsOf })))
+  const view = {
+    lanes: lanes.map(({ lane, shown, rest, restToRefine }) => ({
+      lane,
+      shown,
+      rest,
+      restToRefine,
+    })),
+    post: args.postMvp
+      ? posts.map(({ p, subsOf }) => {
+          const subs = subsOf(p)
+          return {
+            number: p.number,
+            title: prdName(p.title),
+            closed: subs.filter((s) => s.state !== 'open').length,
+            total: subs.length,
+          }
+        })
+      : null,
     unordered: unordered.map((p) => ({
       number: p.number,
       title: prdName(p.title),
-      open: subsOf(p)
+      open: lanes[0]
+        .subsOf(p)
         .filter((s) => s.state === 'open')
         .map((s) => s.number),
     })),
   }
+  if (view.post && args.all && !view.post.length) view.post = null
   io.log(args.json ? JSON.stringify(view) : render(view))
 }

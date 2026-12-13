@@ -16,11 +16,27 @@ test('readOpenPrds reads every page of the open type:prd issues and drops pull r
   const prds = readOpenPrds(io, { config: CONFIG })
   assert.equal(prds.length, 251)
   assert.ok(!prds.some((p) => p.number === 900))
-  assert.deepEqual(prds[0], { number: 1, title: '[PRD] 1', milestone: { title: 'MVP' } })
-  assert.deepEqual(prds.at(-1), { number: 901, title: '[PRD] 901', milestone: null })
+  assert.deepEqual(prds[0], {
+    number: 1,
+    title: '[PRD] 1',
+    milestone: { title: 'MVP' },
+    labels: [],
+  })
+  assert.deepEqual(prds.at(-1), {
+    number: 901,
+    title: '[PRD] 901',
+    milestone: null,
+    labels: [],
+  })
   const call = io.calls[0].join(' ')
   assert.match(call, /--paginate/)
   assert.match(call, /labels=type:prd/)
   assert.match(call, /state=open/)
   assert.ok(!call.includes('--limit'))
+})
+
+test('readOpenPrds returns the label names of each PRD', () => {
+  const text = line(5, { labels: [{ name: 'type:prd' }, { name: 'lane:technical' }] })
+  const io = fakeIo({ [`gh api --paginate repos/${R}/issues?`]: text })
+  assert.deepEqual(readOpenPrds(io, { config: CONFIG })[0].labels, ['type:prd', 'lane:technical'])
 })

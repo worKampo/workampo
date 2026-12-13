@@ -1,18 +1,24 @@
 // `pnpm work next`: the next ticket of the PRD chain (ADR-0094), read only.
+import { LANES, laneOfPrd } from '../lanes/lanes.mjs'
 import { readOpenBlockers, readOpenPrds } from '../order/readers.mjs'
 import { readSubIssues } from '../order/sub-issues.mjs'
 
 const QUERY =
   'query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { issue(number: $number) { title projectItems(first: 20) { nodes { project { number } fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } } } } } } }'
 
-// The ordered open PRDs of MVP (else Post-MVP), each with its open blockers, by number.
-function chainPrds(io, config) {
+// The ordered open PRDs of a lane: MVP, else Post-MVP, each with its open blockers by number. A blocker
+// that is an open PRD of the other lane is ignored (ADR-0094); the milestone is chosen per lane.
+function chainPrds({ config, lane, all, blockers }) {
   const unordered = config.work.unorderedPrds
-  const open = readOpenPrds(io, { config }).filter((p) => !unordered.includes(p.number))
+  const laneOf = new Map(all.map((p) => [p.number, laneOfPrd(p)]))
+  const open = all.filter((p) => laneOfPrd(p) === lane && !unordered.includes(p.number))
   const of = (milestone) => open.filter((p) => p.milestone?.title === milestone)
   const pool = of('MVP').length ? of('MVP') : of('Post-MVP')
   return pool
-    .map((p) => ({ prd: p.number, by: readOpenBlockers(io, { config, number: p.number }) }))
+    .map((p) => ({
+      prd: p.number,
+      by: blockers(p.number).filter((n) => (laneOf.get(n) ?? lane) === lane),
+    }))
     .sort((a, b) => a.prd - b.prd)
 }
 
@@ -42,42 +48,36 @@ function readTitle(io, { config, number }) {
   return io.run('gh', ['api', path, '--jq', '.title']).trim()
 }
 
-function report(io, { args, found, said }) {
-  if (args.json) io.log(JSON.stringify(found))
-  else io.log(said)
-}
+const LANE_NAMES = { technical: 'Technical lane', product: 'Product lane' }
 
-export async function next(io, { args, config }) {
-  const chain = chainPrds(io, config)
+// One lane's answer: { found, said }, with its warnings sent to io.
+function answerLane(io, { config, lane, all, blockers }) {
+  const chain = chainPrds({ config, lane, all, blockers })
   const heads = chain.filter((p) => !p.by.length).map((p) => p.prd)
   if (!heads.length) {
     if (!chain.length)
-      return report(io, {
-        args,
-        found: { prd: null, number: null },
-        said: 'No ordered PRD is open.',
-      })
-    const names = chain.map((p) => `#${p.prd} by ${p.by.map((n) => `#${n}`).join(', ')}`)
-    return report(io, {
-      args,
-      found: { prd: null, number: null, blocked: chain },
+      return { found: { prd: null, number: null }, said: 'No ordered PRD is open.' }
+    // Only the PRDs held by something outside the chain: the others wait for those.
+    const inChain = new Set(chain.map((p) => p.prd))
+    const roots = chain.filter((p) => p.by.some((n) => !inChain.has(n)))
+    const blocked = roots.length ? roots : chain
+    const names = blocked.map((p) => `#${p.prd} by ${p.by.map((n) => `#${n}`).join(', ')}`)
+    return {
+      found: { prd: null, number: null, blocked },
       said: `every open ordered PRD is blocked: ${names.join('; ')}`,
-    })
+    }
   }
   if (heads.length > 1)
     io.warn(
-      `the PRD chain has several heads: ${heads.map((n) => `#${n}`).join(', ')}; fix it with pnpm work block`,
+      `${lane} lane: the PRD chain has several heads: ${heads.map((n) => `#${n}`).join(', ')}; fix it with pnpm work block`,
     )
   const prd = heads[0]
   const first = readSubIssues(io, { config, prd }).find((s) => s.state === 'open')
-  if (!first) {
-    report(io, {
-      args,
+  if (!first)
+    return {
       found: { prd, number: null },
       said: `PRD #${prd} has no open sub-issue: close it (docs/process/cycle.md#prd-lifecycle)`,
-    })
-    return
-  }
+    }
   const number = first.number
   let card
   try {
@@ -85,12 +85,10 @@ export async function next(io, { args, config }) {
   } catch (error) {
     io.warn(`the board cannot be read: ${error.message}`)
     const title = readTitle(io, { config, number })
-    report(io, {
-      args,
+    return {
       found: { prd, number, title, column: null, ready: false },
       said: `Next: #${number} ${title} (PRD #${prd}), column unknown`,
-    })
-    return
+    }
   }
   const { title, column } = card
   const ready = column === 'Ready'
@@ -98,9 +96,23 @@ export async function next(io, { args, config }) {
   if (!ready && (column === 'Backlog' || column === ''))
     said = `#${number} is not refined yet (Backlog): refine it first (PRD #${prd})`
   else if (!ready) said = `#${number} is in ${column} (PRD #${prd}): the next ticket waits for it`
-  report(io, {
-    args,
-    found: { prd, number, title, column: column || 'Backlog', ready },
-    said,
-  })
+  return { found: { prd, number, title, column: column || 'Backlog', ready }, said }
+}
+
+export async function next(io, { args, config }) {
+  const all = readOpenPrds(io, { config })
+  const unordered = config.work.unorderedPrds
+  const by = new Map(
+    all
+      .filter((p) => !unordered.includes(p.number))
+      .map((p) => [p.number, readOpenBlockers(io, { config, number: p.number })]),
+  )
+  const blockers = (number) => by.get(number) ?? []
+  const answers = LANES.map((lane) => ({
+    lane,
+    ...answerLane(io, { config, lane, all, blockers }),
+  }))
+  if (args.json)
+    io.log(JSON.stringify({ lanes: answers.map(({ lane, found }) => ({ lane, ...found })) }))
+  else for (const { lane, said } of answers) io.log(`${LANE_NAMES[lane]}: ${said}`)
 }
