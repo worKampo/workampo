@@ -43,7 +43,7 @@ describe('the company shell', () => {
     for (const link of current) expect(link.textContent).toContain('Inicio')
   })
 
-  // ADR-0079: the app mounts each module's menu section; the shell writes no entry of its own.
+  // ADR-0097: the app mounts each module's menu section; the shell writes no entry of its own.
   it('shows the menu sections the app mounts, in order', async () => {
     const probe = { module: 'probe', Items: () => <a href="/c/northwind/probe">Probe</a> }
     renderApp({ path: '/c/northwind', answer: shellApi(), menu: [coreMenu, probe] })

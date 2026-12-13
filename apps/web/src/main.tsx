@@ -1,15 +1,19 @@
 import '@workampo/ui/styles.css'
-import { createApiClient } from '@workampo/core/app/use-cases/_shared/api-client'
-import { createQueryClient } from '@workampo/core/app/use-cases/_shared/query-client'
-import { watchSessionExpiry } from '@workampo/core/app/use-cases/_shared/session-expiry'
-import { initI18n } from '@workampo/core/app/web/_shared/i18n/i18n'
-import { preloadNewVersionNotices } from '@workampo/core/app/web/_shared/new-version/new-version-prompts'
-import { createVersionWatch } from '@workampo/core/app/web/_shared/new-version/version-watch'
-import { watchedFetch } from '@workampo/core/app/web/_shared/new-version/watched-fetch'
-import { AppProviders } from '@workampo/core/app/web/_shared/providers/app-providers'
-import { createAppRouter } from '@workampo/core/app/web/_shared/router/create-app-router'
-import { coreMenu } from '@workampo/core/app/web/menu'
-import { routeTree } from '@workampo/core/app/web/route-tree'
+import {
+  createApiClient,
+  createQueryClient,
+  watchSessionExpiry,
+} from '@workampo/core/app/use-cases'
+import {
+  AppProviders,
+  coreMenu,
+  createAppRouter,
+  createVersionWatch,
+  initI18n,
+  preloadNewVersionNotices,
+  routeTree,
+  watchedFetch,
+} from '@workampo/core/app/web'
 import { createRoot } from 'react-dom/client'
 
 // zod's first parse probes `new Function`, which script-src 'self' reports as a violation (#199). zod only

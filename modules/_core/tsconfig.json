@@ -6,9 +6,12 @@
   },
   "include": [
     "src/domain",
+    "src/domain.ts",
     "src/i18n",
     "src/server",
+    "src/server.ts",
     "src/app/use-cases",
+    "src/app/use-cases.ts",
     "module.ts",
     "vitest.config.ts",
     "../../apps/api/worker-configuration.d.ts"

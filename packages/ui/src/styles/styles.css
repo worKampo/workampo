@@ -5,7 +5,7 @@
 @import "./tokens.css";
 
 @source "../";
-/* The modules' pages and pieces live outside apps/web, which Tailwind scans on its own (ADR-0079). */
+/* The modules' pages and pieces live outside apps/web, which Tailwind scans on its own (ADR-0097). */
 @source "../../../../modules/*/src/app/web/**/*.{ts,tsx}";
 
 /* The phone's safe areas (notch, gesture area); env() is not a scale value, so each gets a named utility. */

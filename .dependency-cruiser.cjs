@@ -1,4 +1,12 @@
 /** Architecture rules from D53 and D57. */
+
+// A module's layer gates (ADR-0097), the same list as MODULE_GATES in scripts/conventions/package-rules.mjs.
+// Each is the file src/<gate>.ts, beside its layer's folder (src/server.ts beside src/server/), and counts
+// as part of that layer: a rule that names a layer as a target matches its folder or its gate, (/|\.ts$).
+const GATES = ['domain', 'server', 'server/testing', 'app/use-cases', 'app/web']
+// The layer whose folder a gate re-exports from: server/testing's is server/.
+const GATE_LAYERS = [...new Set(GATES.map((gate) => gate.replace(/\/testing$/, '')))]
+
 module.exports = {
   forbidden: [
     {
@@ -9,14 +17,14 @@ module.exports = {
     },
     {
       name: 'packages-and-modules-not-from-apps',
-      comment: 'The apps mount the modules, never the reverse, not even as types (ADR-0079).',
+      comment: 'The apps mount the modules, never the reverse, not even as types (ADR-0097).',
       severity: 'error',
       from: { path: '^(packages|modules)/' },
       to: { path: '^apps/' },
     },
     {
       name: 'packages-not-from-modules',
-      comment: 'packages/ has no business: it never imports a module (ADR-0079).',
+      comment: 'packages/ has no business: it never imports a module (ADR-0097).',
       severity: 'error',
       from: { path: '^packages/' },
       to: { path: '^modules/' },
@@ -24,42 +32,44 @@ module.exports = {
     {
       name: 'app-not-from-server',
       comment:
-        "The SPA and a module's app/ never bundle server code: from server/ only the contract's types (ADR-0079).",
+        "The SPA and a module's app/ never bundle server code, nor its gate: from server/ only the contract's types (ADR-0097).",
       severity: 'error',
       from: { path: '^(apps/web/src|modules/[^/]+/src/app)/' },
-      to: { path: '^modules/[^/]+/src/server/', dependencyTypesNot: ['type-only'] },
+      to: { path: '^modules/[^/]+/src/server(/|\\.ts$)', dependencyTypesNot: ['type-only'] },
     },
     {
       name: 'app-types-only-from-the-contract',
-      comment: 'Even as types, app/ knows of server/ only the contract (ADR-0079).',
+      comment:
+        'Even as types, app/ knows of server/ only the contract; the server/ gate lists more than the contract, so not it (ADR-0097).',
       severity: 'error',
       from: { path: '^(apps/web/src|modules/[^/]+/src/app)/' },
       to: {
-        path: '^modules/[^/]+/src/server/',
+        path: '^modules/[^/]+/src/server(/|\\.ts$)',
         pathNot: '^modules/[^/]+/src/server/use-cases/contract\\.ts$',
       },
     },
     {
       name: 'server-not-from-app',
-      comment: "A module's server/ runs in the Worker and never imports its app/ (ADR-0079).",
+      comment: "A module's server/ runs in the Worker and never imports its app/ (ADR-0097).",
       severity: 'error',
       from: { path: '^modules/[^/]+/src/server/' },
       to: { path: '^modules/[^/]+/src/app/' },
     },
     {
       name: 'i18n-not-from-server-or-app',
-      comment: "A module's texts serve both sides and depend on neither (ADR-0079).",
+      comment: "A module's texts serve both sides and depend on neither (ADR-0097).",
       severity: 'error',
       from: { path: '^modules/[^/]+/src/i18n/' },
-      to: { path: '^modules/[^/]+/src/(server|app)/' },
+      to: { path: '^modules/[^/]+/src/(server|app)(/|\\.ts$)' },
     },
     {
       name: 'use-cases-not-from-views',
       comment:
-        'app/use-cases/ is shared by the web, the backoffice and the mobile app: it imports none of them (ADR-0079).',
+        'app/use-cases/ is shared by the web, the backoffice and the mobile app: it imports none of them (ADR-0097).',
       severity: 'error',
       from: { path: '^modules/[^/]+/src/app/use-cases/' },
-      to: { path: '^modules/[^/]+/src/app/(?!use-cases/)' },
+      // Its own layer's gate, app/use-cases, is allowed; app/web's gate is a view.
+      to: { path: '^modules/[^/]+/src/app/(?!use-cases(/|\\.ts$))' },
     },
     {
       name: 'client-has-no-dom',
@@ -90,10 +100,10 @@ module.exports = {
     {
       name: 'domain-imports-no-layer',
       comment:
-        'Every layer of a module uses its domain/; domain/ uses none of them, not even as types (ADR-0079).',
+        'Every layer of a module uses its domain/; domain/ uses none of them, not even as types (ADR-0097).',
       severity: 'error',
       from: { path: '^modules/[^/]+/src/domain/' },
-      to: { path: '^modules/[^/]+/src/(server|app|i18n)/' },
+      to: { path: '^modules/[^/]+/src/(server|app|i18n)(/|\\.ts$)' },
     },
     {
       name: 'shared-not-from-domains',
@@ -112,7 +122,7 @@ module.exports = {
     },
     {
       name: 'shared-not-from-domains-in-a-module',
-      comment: "A module layer's _shared/ imports no domain of that layer (D53, ADR-0079).",
+      comment: "A module layer's _shared/ imports no domain of that layer (D53, ADR-0097).",
       severity: 'error',
       from: { path: '^modules/([^/]+)/src/(domain|i18n|server/[^/]+|app/[^/]+)/_shared/' },
       to: { path: '^modules/$1/src/$2/[^_][^/]*/' },
@@ -145,6 +155,8 @@ module.exports = {
         pathNot: [
           '^modules/_core/src/server/use-cases/access/identity/',
           '^modules/_core/src/server/use-cases/access/access\\.test-support\\.ts$',
+          // The server/testing gate, which no-tests-in-production keeps out of production code.
+          '^modules/_core/src/server/testing\\.ts$',
           '^apps/api/test/',
           '\\.test\\.tsx?$',
         ],
@@ -167,8 +179,9 @@ module.exports = {
         'A page is imported only, lazily, by its own feature route file: anything else would pull it into its chunk (code conventions).',
       severity: 'error',
       // Only a feature's route file: the domain's only gathers routes.
+      // The app/web gate too: re-exporting a page would put it in the entry chunk.
       from: {
-        path: '^(apps/web/src|modules/[^/]+/src/app/web)/',
+        path: '^(apps/web/src/|modules/[^/]+/src/app/web(/|\\.ts$))',
         pathNot: [
           '^(apps/web/src|modules/[^/]+/src/app/web)/[^/]+/[^/]+/[^/]+\\.route\\.ts$',
           '\\.test\\.tsx?$',
@@ -279,7 +292,7 @@ module.exports = {
     {
       name: 'no-tests-in-production',
       comment:
-        'Production code never imports a test, an e2e scenario or a contract suite (ADR-0029).',
+        "Production code never imports a test, an e2e scenario, a contract suite (ADR-0029) or a module's server/testing gate (ADR-0097).",
       severity: 'error',
       from: {
         pathNot: [
@@ -291,7 +304,40 @@ module.exports = {
           '/test/',
         ],
       },
-      to: { path: ['\\.(test|e2e|contract)\\.tsx?$', '\\.test-support\\.tsx?$'] },
+      to: {
+        path: [
+          '\\.(test|e2e|contract)\\.tsx?$',
+          '\\.test-support\\.tsx?$',
+          '^modules/[^/]+/src/server/testing\\.ts$',
+        ],
+      },
+    },
+    {
+      name: 'gates-only-from-outside',
+      comment:
+        "A module's layer gates are for the apps and the other modules; inside it, its # aliases and direct paths (ADR-0097).",
+      severity: 'error',
+      from: { path: '^modules/([^/]+)/' },
+      to: { path: `^modules/$1/src/(${GATES.join('|')})\\.ts$` },
+    },
+    {
+      name: 'gates-re-export-only-their-layer',
+      comment:
+        "A layer gate re-exports only its own layer's files: no other layer, module or package, so the layer rules above hold through it (ADR-0097).",
+      severity: 'error',
+      // $2 is the gate's layer; the lookahead keeps the match to the gate files themselves.
+      from: {
+        path: `^(?=modules/[^/]+/src/(?:${GATES.join('|')})\\.ts$)modules/([^/]+)/src/(${GATE_LAYERS.join('|')})(?:/testing)?\\.ts$`,
+      },
+      to: { pathNot: '^modules/$1/src/$2/' },
+    },
+    {
+      name: 'gates-export-no-repos',
+      comment:
+        "A layer gate never re-exports a repo: another module would reach the module's data past repos-of-own-domain-or-shared; the Drizzle schema of server/db/ may go out (ADR-0097).",
+      severity: 'error',
+      from: { path: `^modules/[^/]+/src/(${GATES.join('|')})\\.ts$` },
+      to: { path: '\\.repo\\.ts$' },
     },
   ],
   options: {

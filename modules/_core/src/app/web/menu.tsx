@@ -5,9 +5,9 @@ import { useTranslation } from 'react-i18next'
 import { coreModule } from '#module'
 
 // The shell's link, given to each section: the layout stays out of the entry bundle, which mounts the menu.
-export type NavLink = ReturnType<typeof createLink<typeof NavItem>>
+type NavLink = ReturnType<typeof createLink<typeof NavItem>>
 
-// A module's part of the company menu (ADR-0079): apps/web mounts one per module, in order.
+// A module's part of the company menu (ADR-0097): apps/web mounts one per module, in order.
 export type MenuSection = {
   module: string
   Items: ComponentType<{ slug: string; NavLink: NavLink }>

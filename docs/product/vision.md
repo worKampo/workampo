@@ -5,7 +5,7 @@
 
 ## Visión
 
-Una base SaaS multitenant sobre Cloudflare sobre la que montar cualquier negocio: empresas (`companies`), personas (`users`) y membresías (`members`), con una web pública editable por cada empresa. El núcleo no contiene lógica de negocio: la de cada línea de negocio vive en un **módulo** del mismo producto, que cada empresa enciende o apaga ([ADR-0079](../adr/0079-modules.md), 2026-12-01).
+Una base SaaS multitenant sobre Cloudflare sobre la que montar cualquier negocio: empresas (`companies`), personas (`users`) y membresías (`members`), con una web pública editable por cada empresa. El núcleo no contiene lógica de negocio: la de cada línea de negocio vive en un **módulo** del mismo producto, que cada empresa enciende o apaga ([ADR-0097](../adr/0097-modules-code-and-seams.md), 2026-12-01).
 
 ## Política de idioma
 

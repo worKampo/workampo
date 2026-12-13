@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0097
 date: 2026-12-10
 related: [19, 27, 33, 50, 53, 56, 72, 73, 75, 76, 78, 79, 84]
 ---
@@ -10,7 +10,7 @@ related: [19, 27, 33, 50, 53, 56, 72, 73, 75, 76, 78, 79, 84]
 
 [ADR-0079](0079-modules.md) puts each line of work in a module and leaves "the registry of modules and the mounting" for the first module. Reviewing the MVP end to end (2026-12-08), the person decided to fix the seams now, so that a business feature arrives with minimal changes in the common area (company, settings, people, access) and each module knows from the start where its routes, permissions, texts, settings, events and data go. Building them waits for the first module.
 
-Today only the menu is open to modules (`MenuSection`, ticket 227). The rest is missing or implicit, and one point clashes: [ADR-0072](0072-organization-units-and-scoped-roles.md) (point 4) keeps the permissions of the system roles in `role_permissions` rows of the core, written by migrations, while ADR-0079 (point 4.1) says a module writes only its own tables. A module cannot add a migration that writes a core table.
+Today only the menu is open to modules (`MenuSection`, ticket 227). The rest is missing or implicit, and one point clashes: [ADR-0072](../0072-organization-units-and-scoped-roles.md) (point 4) keeps the permissions of the system roles in `role_permissions` rows of the core, written by migrations, while ADR-0079 (point 4.1) says a module writes only its own tables. A module cannot add a migration that writes a core table.
 
 ## Decision
 
@@ -26,22 +26,22 @@ Decided by the person (2026-12-08, ticket 330). It adds to ADR-0079 and ADR-0072
 
 ### 1. API routes
 
-- **The module declares:** a typed Hono sub-app in its `server/` entry, with its routes and the contract of [ADR-0078](0078-api-urls-contracts-and-behaviour.md), typed for RPC ([ADR-0019](0019-typed-contract-with-hono-rpc.md)).
+- **The module declares:** a typed Hono sub-app in its `server/` entry, with its routes and the contract of [ADR-0078](../0078-api-urls-contracts-and-behaviour.md), typed for RPC ([ADR-0019](../0019-typed-contract-with-hono-rpc.md)).
 - **The core:** mounts it at `/api/t/{slug}/<id>/…`, after the company is resolved, `requireMember` and `requireModule` (404 when the module is off for that company, ADR-0079, point 6.2). The segment is the module's id; the module does not choose it. The client of the module (`app/use-cases/`) is typed from its own sub-app.
 
 ### 2. Pages under `/c/$slug`
 
 - **The module declares:** a route tree in its `app/web/` entry, rooted at its id, and its menu section (the seam that already exists).
-- **The core:** mounts the tree at `/c/$slug/<id>/…`, as one lazy chunk per module, so a module's code is not in the entry bundle ([ADR-0073](0073-frontend-stack-and-rate-limiting.md)). A page of a module that is off is not found. The shell shows only the menu sections of the modules that are on, in registry order, the core first.
+- **The core:** mounts the tree at `/c/$slug/<id>/…`, as one lazy chunk per module, so a module's code is not in the entry bundle ([ADR-0073](../0073-frontend-stack-and-rate-limiting.md)). A page of a module that is off is not found. The shell shows only the menu sections of the modules that are on, in registry order, the core first.
 
 ### 3. Texts (namespaces)
 
 - **The module declares:** the list of its namespaces in `module.ts`, each named `<id>-<namespace>` (ADR-0079, table of prefixes), and one file per language and namespace under its `src/i18n/locales/`. The registry fails on two modules declaring the same full name. It exports its own `loadNamespace`, because a bundler needs the path of the files to be static inside the module.
-- **The core:** the engine of `packages/i18n` routes a namespace to the loader of the module whose prefix it carries and loads it when a screen needs it ([ADR-0073](0073-frontend-stack-and-rate-limiting.md), point 4). A test checks that every declared namespace exists in every language.
+- **The core:** the engine of `packages/i18n` routes a namespace to the loader of the module whose prefix it carries and loads it when a screen needs it ([ADR-0073](../0073-frontend-stack-and-rate-limiting.md), point 4). A test checks that every declared namespace exists in every language.
 
 ### 4. Settings per company
 
-- **The module declares:** a section in `module.ts` (its key, its text key, the permission to see it and to change it) and exports its form from the `app/web/` entry. Its values live in its own table, `<id>_settings`, one row per company in the shard, with a `version` column ([ADR-0053](0053-code-conventions.md), concurrency) and defaults declared in its `domain/`: no row means the defaults.
+- **The module declares:** a section in `module.ts` (its key, its text key, the permission to see it and to change it) and exports its form from the `app/web/` entry. Its values live in its own table, `<id>_settings`, one row per company in the shard, with a `version` column ([ADR-0053](../0053-code-conventions.md), concurrency) and defaults declared in its `domain/`: no row means the defaults.
 - **The core:** shows the section inside Empresa › Settings, at `/c/$slug/settings/<id>`, only when the module is on and the member holds the permission. The core stores nothing of a module's settings. A feature flag of the company is not a setting: it lives in the core (ADR-0079, point 1.3).
 
 ### 5. Audit events
@@ -52,16 +52,16 @@ Decided by the person (2026-12-08, ticket 330). It adds to ADR-0079 and ADR-0072
 ### 6. Notification types
 
 - **The module declares:** each type it can raise, as `<module>.<type>`, with its text key, the channels it allows (panel, email), the default of each channel and whether a member can turn it off.
-- **The core:** stores the member's preferences per company and the panel notifications (ADR-0053), delivers by the allowed channels, with email as async work ([ADR-0056](0056-async-work.md)), and exposes the function to raise one: type, member and payload. The preferences screen groups the types by module and lists only the modules that are on. The module stores no notification.
+- **The core:** stores the member's preferences per company and the panel notifications (ADR-0053), delivers by the allowed channels, with email as async work ([ADR-0056](../0056-async-work.md)), and exposes the function to raise one: type, member and payload. The preferences screen groups the types by module and lists only the modules that are on. The module stores no notification.
 
 ### 7. Company deletion and export
 
 - **The module declares:** its tables (the Drizzle schema in its `server/` entry, as ADR-0079 point 5.4 says), and the prefixes of its keys in R2 and KV. Every table carries `tenant_id`. A table that must not go out whole in an export lists its excluded columns.
-- **The core:** walks the graph of the tables in the order of ADR-0079 (point 5.4): the core, each base module, each module, parent before child to create, copy or export, and the reverse to delete, in batches ([ADR-0056](0056-async-work.md)), and purges R2 and KV by prefix ([ADR-0027](0027-legal-and-data-protection.md)). A module runs no deletion of its own. The check of ADR-0079 fails on a cycle, on a prefixed table that is not declared and on a reference to a module that is not declared. A module that is off is walked too.
+- **The core:** walks the graph of the tables in the order of ADR-0079 (point 5.4): the core, each base module, each module, parent before child to create, copy or export, and the reverse to delete, in batches ([ADR-0056](../0056-async-work.md)), and purges R2 and KV by prefix ([ADR-0027](../0027-legal-and-data-protection.md)). A module runs no deletion of its own. The check of ADR-0079 fails on a cycle, on a prefixed table that is not declared and on a reference to a module that is not declared. A module that is off is walked too.
 
 ### 8. Unit kinds and their attributes
 
-- **The module declares:** the kinds of unit it uses, as `<id>.<kind>`, each with its text key, the kinds it can sit under and the validator of its `attributes`, a pure function in its `domain/` ([ADR-0072](0072-organization-units-and-scoped-roles.md), point 2). A kind without a dot is the core's, so the kinds that exist today do not change.
+- **The module declares:** the kinds of unit it uses, as `<id>.<kind>`, each with its text key, the kinds it can sit under and the validator of its `attributes`, a pure function in its `domain/` ([ADR-0072](../0072-organization-units-and-scoped-roles.md), point 2). A kind without a dot is the core's, so the kinds that exist today do not change.
 - **The core:** validates `attributes` with the validator of the kind when a unit is created or edited, and offers only the kinds of the modules that are on. A unit whose module is turned off stays in the tree, with its name and no editable attributes, because the tree is the company's (branches and roles go through it). A module that needs to query an attribute keeps it in its own table keyed by `unit_id`, not in a generated column of the core's table.
 
 ### 9. Permissions
@@ -73,11 +73,11 @@ Decided by the person (2026-12-08, ticket 330). It adds to ADR-0079 and ADR-0072
 ### 10. The card on Home
 
 - **The module declares:** one entry card in `module.ts` (its text key, the permission that shows it, its order) and exports its component from the `app/web/` entry: a title, a line of text, a link to its first page and, if it helps, a small summary read from the module's own API.
-- **The core:** shows on the company's Home (`/c/$slug`) the cards of the modules that are on and that the member may see, after the core's own, and loads each as a lazy piece. The Home never reads a module's tables. The design of the card is done, with its mockup and the person's approval, by the ticket that builds it ([ADR-0084](archive/0084-ui-design-approval-in-every-ticket.md)).
+- **The core:** shows on the company's Home (`/c/$slug`) the cards of the modules that are on and that the member may see, after the core's own, and loads each as a lazy piece. The Home never reads a module's tables. The design of the card is done, with its mockup and the person's approval, by the ticket that builds it ([ADR-0084](0084-ui-design-approval-in-every-ticket.md)).
 
 ### 11. What else a module brings: its tests
 
-A module's E2E go with it, as [ADR-0076](0076-test-placement-after-the-reorganisation.md) decided (Updates, 2026-12-09; the person, 2026-12-10): the acceptance scenarios in `modules/<id>/e2e/acceptance/<app>/` and its other E2E in `modules/<id>/e2e/<app>/`. The apps keep the runners and the isolation suite, which covers the routes of every module.
+A module's E2E go with it, as [ADR-0076](../0076-test-placement-after-the-reorganisation.md) decided (Updates, 2026-12-09; the person, 2026-12-10): the acceptance scenarios in `modules/<id>/e2e/acceptance/<app>/` and its other E2E in `modules/<id>/e2e/<app>/`. The apps keep the runners and the isolation suite, which covers the routes of every module.
 
 ### 12. What is built when
 
