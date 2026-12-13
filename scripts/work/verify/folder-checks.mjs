@@ -1,9 +1,7 @@
 // The ticket folder and the running check: on the branch, unchanged, pushed; --pull and the check's mark.
 import { join, resolve } from 'node:path'
-import { VERIFY_URL } from './addresses.mjs'
 
 const NEEDS_FULL_RUN = /^(pnpm-lock\.yaml|packages\/db\/migrations\/.*)$/
-const CHECK_MARK = 'workampo-check.json'
 
 // The folder as start left it: on the ticket's branch with nothing uncommitted. Read-only.
 export function checkFolder({ number, branch, dir, io }) {
@@ -59,12 +57,12 @@ export function checkPushed({ branch, dir, io, work, dryRun }) {
 }
 
 // Nothing to check out: the servers run the ticket folder itself and reload it; the database is not touched.
-export async function pull({ number, branch, dir, io, work }) {
-  if (!(await io.isServing(`${VERIFY_URL}/health`)))
+export async function pull({ number, branch, dir, io, work, ports }) {
+  if (!(await io.isServing(`${ports.appUrl}/health`)))
     throw new Error(
-      `Nothing answers on ${VERIFY_URL}: start the check with pnpm work verify ${number} --fresh-data or --keep-data.`,
+      `Nothing answers on ${ports.appUrl}: start the check with pnpm work verify ${number} --fresh-data or --keep-data.`,
     )
-  const running = runningCheck(io)
+  const running = runningCheck(io, ports.app)
   const isHere = Boolean(running?.dir) && resolve(running.dir) === resolve(dir)
   if (!isHere || running.number !== number || running.branch !== branch) {
     let what = 'of an unknown ticket'
@@ -95,17 +93,17 @@ export async function pull({ number, branch, dir, io, work }) {
   io.log('Without --live the SPA is the built one: only the API code was refreshed.')
 }
 
-// One mark for the one check on port 8787, written by the last full verify or run and naming its
+// One mark per app port (the one check on it), written by the last full verify or run and naming its
 // folder, so --pull never takes another folder's server or another ticket's database for its own. It
 // lives in the git folder the main and ticket folders share: a mark in each folder could go stale.
-export function checkMark(io) {
+export function checkMark(io, port) {
   const common = io.run('git', ['rev-parse', '--path-format=absolute', '--git-common-dir']).trim()
-  return join(common, CHECK_MARK)
+  return join(common, `workampo-check-${port}.json`)
 }
 
-function runningCheck(io) {
+function runningCheck(io, port) {
   try {
-    return JSON.parse(io.readFile(checkMark(io)))
+    return JSON.parse(io.readFile(checkMark(io, port)))
   } catch {
     return null
   }

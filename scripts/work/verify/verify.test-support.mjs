@@ -6,9 +6,9 @@ export const HEAD = 'abc1230000000000000000000000000000000000'
 export const OLDER = 'def4560000000000000000000000000000000000'
 export const TICKET = slashes(TICKET_DIR)
 export const DATA = `${TICKET}/apps/api/.wrangler/verify`
-export const MARK = `${slashes(MAIN)}/.git/workampo-check.json`
 // Ticket 450: the check mark of an app port (one per port, in the shared git folder), and the second ticket folder.
 export const markOf = (port) => `${slashes(MAIN)}/.git/workampo-check-${port}.json`
+export const MARK = markOf(8787)
 export { TICKET2, TICKET2_DIR }
 export const DATA2 = `${TICKET2}/apps/api/.wrangler/verify`
 export const WORK_LOG = {

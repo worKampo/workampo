@@ -2,7 +2,6 @@
 import { join } from 'node:path'
 import { LOCAL_DATABASES } from '../../db/seed.mjs'
 import * as work from '../github-cli.mjs'
-import { VERIFY_PORT, VERIFY_URL, VITE_PORT, VITE_URL } from './addresses.mjs'
 import { checkMark, checkUnchanged } from './folder-checks.mjs'
 import { applyMigrations, refuseUnknownMigrations } from './migrations.mjs'
 
@@ -45,25 +44,25 @@ export function withoutCredentials(env) {
 }
 
 // Before touching anything, also before verify's fetch.
-export async function refuseToServe(io, { args, dir, again }) {
+export async function refuseToServe(io, { args, dir, again, ports }) {
   // The database choice is always the person's: --keep-data never falls back to a fresh one.
   if (args.keepData && !io.exists(join(dir, 'apps', 'api', VERIFY_PERSIST, SEEDED_MARKER)))
     throw new Error(`No complete database from a previous run to keep: run ${again} --fresh-data.`)
   // Any listener, not only one answering 2xx: the install and --fresh-data would run before the
   // port clash shows up.
-  if (!args.dryRun && (await io.isListening(VERIFY_PORT)))
-    throw new Error(`Something already listens on ${VERIFY_URL}: stop it before verifying again.`)
-  if (!args.dryRun && args.live && (await io.isListening(VITE_PORT)))
+  if (!args.dryRun && (await io.isListening(ports.app)))
+    throw new Error(`Something already listens on ${ports.appUrl}: stop it before verifying again.`)
+  if (!args.dryRun && args.live && (await io.isListening(ports.vite)))
     throw new Error(
-      `Something already listens on ${VITE_URL}: --live needs Vite on port ${VITE_PORT}, stop it first.`,
+      `Something already listens on ${ports.viteUrl}: --live needs Vite on port ${ports.vite}, stop it first.`,
     )
 }
 
 // From the install to the app's URL. With `commit`, the servers start only if the folder
 // is still at it with nothing uncommitted. `again` is the command the refusals suggest.
-export async function serve(io, { args, dir, commit, again, mark }) {
+export async function serve(io, { args, dir, commit, again, mark, ports }) {
   const act = work.actor(args, io)
-  const health = `${VERIFY_URL}/health`
+  const health = `${ports.appUrl}/health`
   const apiDir = join(dir, 'apps', 'api')
   const persist = join(apiDir, VERIFY_PERSIST)
   const seeded = join(persist, SEEDED_MARKER)
@@ -121,15 +120,23 @@ export async function serve(io, { args, dir, commit, again, mark }) {
   }
   // The install, the build and the seed take a while: an edit meanwhile would run unpushed code.
   if (commit) checkUnchanged({ dir, commit, io })
-  if (!args.dryRun) io.writeFile(checkMark(io), JSON.stringify({ ...mark, dir }))
+  if (!args.dryRun) io.writeFile(checkMark(io, ports.app), JSON.stringify({ ...mark, dir }))
 
-  const dev = [wrangler, 'dev', '--local', '--ip', '127.0.0.1', '--port', String(VERIFY_PORT)]
-  dev.push('--persist-to', persist)
+  const dev = [wrangler, 'dev', '--local', '--ip', '127.0.0.1', '--port', String(ports.app)]
+  dev.push('--persist-to', persist, '--inspector-port', String(ports.inspector))
   // Started through `pnpm work`, npm_execpath is pnpm's own script: Node cannot spawn pnpm.cmd without a shell.
   const [pnpm, ...pnpmArgs] = io.env.npm_execpath ? ['node', io.env.npm_execpath] : ['pnpm']
-  const vite = [...pnpmArgs, '--filter', '@workampo/web', 'dev', '--strictPort']
+  const vite = [
+    ...pnpmArgs,
+    '--filter',
+    '@workampo/web',
+    'dev',
+    '--strictPort',
+    '--port',
+    String(ports.vite),
+  ]
   // The app's own page, never /health: that one only tells the script the app is up.
-  const page = args.live ? VITE_URL : `${VERIFY_URL}/`
+  const page = args.live ? ports.viteUrl : `${ports.appUrl}/`
   const [openFile, openArgs] = openCommand(io.platform, page)
   if (args.dryRun) {
     io.log(`Would start in the background: ${['node', ...dev].map(work.shown).join(' ')}`)
@@ -150,14 +157,17 @@ export async function serve(io, { args, dir, commit, again, mark }) {
           : `${notServing} and could not be stopped: stop process ${pid} with ${hint}; see ${log}`,
       )
     }
-    io.log(`App running at ${VERIFY_URL} (log: ${log}).`)
+    io.log(`App running at ${ports.appUrl} (log: ${log}).`)
     io.log(`Stop it with: ${stopHint(io.platform, pid)}`)
     if (args.live) {
+      // Vite's /api proxy reads the app port; slot 0 keeps its default, 8787.
+      const viteEnv =
+        ports.slot > 0 ? { ...branchEnv, WORKAMPO_API_PORT: String(ports.app) } : branchEnv
       const viteLog = join(apiDir, VITE_LOG)
-      const vitePid = io.spawnDetached(pnpm, { args: vite, cwd: dir, log: viteLog, env: branchEnv })
-      io.log(`SPA with HMR at ${VITE_URL} (log: ${viteLog}).`)
+      const vitePid = io.spawnDetached(pnpm, { args: vite, cwd: dir, log: viteLog, env: viteEnv })
+      io.log(`SPA with HMR at ${ports.viteUrl} (log: ${viteLog}).`)
       io.log(`Stop Vite with: ${stopHint(io.platform, vitePid)}`)
-      if (!(await waitUntilServing(VITE_URL, io)))
+      if (!(await waitUntilServing(ports.viteUrl, io)))
         io.warn(`Vite did not answer yet: see ${viteLog}`)
     }
     io.log(`Open the app at ${page}`)

@@ -11,6 +11,11 @@
       "name": "app",
       "url": "http://localhost:8787",
       "port": 8787
+    },
+    {
+      "name": "ticket2",
+      "url": "http://localhost:8788",
+      "port": 8788
     }
   ]
 }
