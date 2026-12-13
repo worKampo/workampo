@@ -7,7 +7,8 @@ const list = (numbers) => numbers.map((n) => `#${n}`).join(', ')
 
 /**
  * Refuses a ticket not yet in any folder while another open ticket of its lane holds a ticket
- * folder (ADR-0093): one ticket per lane. --out-of-order never skips it. `folders` as readFolders.
+ * folder (ADR-0093): one ticket per lane. --out-of-order never skips it. `folders` as readFolders;
+ * `parent` is the PRD number, or a function that reads it, called only when another folder is held.
  */
 export function checkLane(io, { number, parent, folders, config }) {
   const others = folders.filter((folder) => folder.ticket !== null && folder.ticket !== number)
@@ -15,7 +16,8 @@ export function checkLane(io, { number, parent, folders, config }) {
   let held
   try {
     const open = readOpenPrds(io, { config })
-    const lane = readPrdLane(io, { config, prd: parent, openPrds: open })
+    const prd = typeof parent === 'function' ? parent() : parent
+    const lane = readPrdLane(io, { config, prd, openPrds: open })
     held = others
       .filter((folder) => readPrdLane(io, { config, prd: folder.prd, openPrds: open }) === lane)
       .map(

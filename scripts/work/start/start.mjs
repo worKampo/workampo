@@ -76,15 +76,19 @@ export function start(io, { args, config }) {
   else
     try {
       // Only a new branch: re-running start on a started ticket resumes it, so only here a failed
-      // parent read refuses.
+      // parent read refuses the order check.
       parent = parentOf(io, { issue, config, strict: true })
     } catch (error) {
       throw new Error(`Refused: the order of #${number} cannot be checked: ${error.message}`)
     }
+  // A started ticket that enters a folder still passes the lane limit: there the parent is read
+  // strictly, since a failed read must not put it in the product lane.
+  const laneParent =
+    existing || pushed ? () => parentOf(io, { issue, config, strict: true }) : parent
   // The main folder stays as it is: the ticket is worked in a ticket folder (ADR-0093).
   const folder = ticketFolderState(io, {
     branch,
-    folder: chooseSlot(io, { number, parent, branch, config }),
+    folder: chooseSlot(io, { number, parent: laneParent, branch, config }),
   })
   // Never gh issue develop: GitHub closes an issue whose linked branch is merged, before the
   // observation window that closes a ticket (ADR-0092). `git branch`, never `switch -c`: it

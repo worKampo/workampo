@@ -130,6 +130,17 @@ test('start: another open ticket of the same lane in a folder refuses it, naming
   assert.match(nothingDone(result), /#9 of the product lane is in progress in the folder ticket\b/)
 })
 
+test('start: a started ticket entering a folder is refused when its PRD cannot be read', async () => {
+  const result = await go(
+    {
+      [`gh api repos/${CONFIG2.github.repository}/issues/15/parent`]: new Error('HTTP 502'),
+      'git for-each-ref': `${BRANCH_15}\n`,
+    },
+    { ticket: { branch: BRANCH_9 }, occupants: TECH_9 },
+  )
+  assert.match(nothingDone(result), /Refused: the lane of #15 cannot be checked: .*502/)
+})
+
 test('start: --out-of-order does not skip the lane limit', async () => {
   const result = await go(
     {},
