@@ -176,10 +176,10 @@ test('verify: the branch install, migrations, seed and servers run without crede
     await verify(io, { args: { numbers: [9], ...flags }, config: CONFIG })
     const blank = { GH_TOKEN: '', BOARD_TOKEN: '', CLOUDFLARE_API_TOKEN: '' }
     assert.ok(io.envs.length >= 2)
-    // Vite's WORKAMPO_API_PORT (the app port) is the one variable a check adds.
-    const credentials = (env) => ({ ...env, WORKAMPO_API_PORT: undefined })
-    for (const env of [...io.envs, ...io.spawnedEnvs])
-      assert.deepEqual(credentials(env), credentials(blank))
+    // Only Vite's env (the second spawn, with --live) adds WORKAMPO_API_PORT, the app port.
+    const [wrangler, vite] = io.spawnedEnvs
+    for (const env of [...io.envs, wrangler]) assert.deepEqual(env, blank)
+    if (flags.live) assert.deepEqual(vite, { ...blank, WORKAMPO_API_PORT: '8787' })
   }
 })
 
