@@ -1,6 +1,6 @@
 # Procedure: database migrations
 
-How a migration is written and what checks it. Why: [ADR-0033](../adr/0033-expand-contract-migrations.md) (expand/contract), [ADR-0044](../adr/0044-migrations-reference-data-seeds-and-backfills.md) (schema, reference data, seeds, backfills), [ADR-0079](../adr/0079-modules.md) (one history per database).
+How a migration is written and what checks it. Why: [ADR-0033](../adr/0033-expand-contract-migrations.md) (expand/contract), [ADR-0044](../adr/0044-migrations-reference-data-seeds-and-backfills.md) (schema, reference data, seeds, backfills), [ADR-0097](../adr/0097-modules-code-and-seams.md) (one history per database).
 
 ## Writing one
 

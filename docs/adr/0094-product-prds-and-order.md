@@ -19,7 +19,7 @@ GitHub does not define "PRD" or "ticket": they are this project's own words over
 | Concept | Lifetime | In GitHub | In the repo |
 |---|---|---|---|
 | **Vision** | Living | none | `docs/product/vision.md`: vision, language, global non-functional requirements, roadmap |
-| **Living spec** | Permanent | the label `area:<domain>` of a domain | the current behaviour, one file per domain, in the module that owns it ([ADR-0079](0079-modules.md)); it is also the **change spec**: the diff of the living spec in the ticket's PR (the new or changed rules carry `@wip(#n)` on the branch and `@issue(#n)` once the PR is open, [ADR-0092](0092-ticket-cycle-branches-and-flow-by-size.md); the why is in the issue; frozen from its approval) |
+| **Living spec** | Permanent | the label `area:<domain>` of a domain | the current behaviour, one file per domain, in the module that owns it ([ADR-0079](archive/0079-modules.md)); it is also the **change spec**: the diff of the living spec in the ticket's PR (the new or changed rules carry `@wip(#n)` on the branch and `@issue(#n)` once the PR is open, [ADR-0092](0092-ticket-cycle-branches-and-flow-by-size.md); the why is in the issue; frozen from its approval) |
 | **PRD** | Temporary (weeks); closed when its outcome is met | Parent issue `type:prd`: the PRD is its body | none |
 | **Ticket** | One branch, one PR, one commit | Sub-issue of a PRD; intent in its body | no folder |
 | **Task** | Hours | Checkbox in the ticket's issue | row of `tasks.md` (temporary on the branch) |
