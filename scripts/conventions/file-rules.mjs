@@ -98,8 +98,15 @@ export function privateComponentErrors({ path, text }) {
 // the helpers of tests. A component never draws its own icon (rule 4).
 const SVG_FILE = /(?:^|[-/])icons?\.tsx$|\/logo-mark\.tsx$|\.test-support\.tsx$|\/test-support\//
 
+// Block comments, and line comments that start a line or follow a space (not the `//` of a URL).
+const COMMENTS = /\/\*[\s\S]*?\*\/|(?:^|\s)\/\/.*$/gm
+// An `<svg` that starts a JSX element: after an opening bracket or operator, `return` or the start of a line,
+// never inside a word, a string or a text (`an <svg>`, `"<svg>"`).
+const SVG_ELEMENT = /(?:^|[(=?:,{>&|]|\breturn\b)\s*<svg[\s>/]/m
+
 export function inlineIconErrors({ path, text }) {
-  if (!isTsx(path) || SVG_FILE.test(path) || !/<svg[\s>/]/.test(text)) return []
+  if (!isTsx(path) || SVG_FILE.test(path) || !SVG_ELEMENT.test(text.replace(COMMENTS, '')))
+    return []
 
   return [
     `${path}: an <svg> inline in a component; move it to the icons file of its folder or family (rule 4 of "Short files of one kind")`,
