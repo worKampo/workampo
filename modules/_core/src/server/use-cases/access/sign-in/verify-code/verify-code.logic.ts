@@ -1,9 +1,9 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import type { RequestOrigin } from '@workampo/server/http/request-origin'
-import type { IdentityProvider } from '../../../_shared/identity/identity-provider'
-import { InvalidCodeError } from '../../../_shared/identity/identity-provider'
 import { hitRateLimit } from '../../../_shared/rate-limit/rate-limit'
 import { AccessError } from '../../errors'
+import type { IdentityProvider } from '../../identity/identity-provider'
+import { InvalidCodeError } from '../../identity/identity-provider'
 import { completeSignIn } from '../complete-sign-in.logic'
 
 type Limits = { perEmail: number; windowSeconds: number }

@@ -1,5 +1,5 @@
-import { mountProviderPages } from '@workampo/core/server/use-cases/_shared/identity/provider-registry'
 import { deleteExpiredCounters } from '@workampo/core/server/use-cases/_shared/rate-limit/delete-expired-counters'
+import { mountProviderPages } from '@workampo/core/server/use-cases/access/identity/provider-registry'
 import { purgeCreationRequests } from '@workampo/core/server/use-cases/companies/creation/purge-creation-requests/purge-creation-requests.logic'
 import { coreApi } from '@workampo/core/server/use-cases/contract'
 import { type AppEnv, parseCoreEnv } from '@workampo/core/server/use-cases/env'

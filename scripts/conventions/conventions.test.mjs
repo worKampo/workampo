@@ -162,7 +162,7 @@ test("a provider's host is named only in its adapter", () => {
 
   assert.deepEqual(
     providerHostErrors({
-      path: 'modules/_core/src/server/use-cases/_shared/identity/workos-provider.ts',
+      path: 'modules/_core/src/server/use-cases/access/identity/workos-provider.ts',
       text,
     }),
     [],

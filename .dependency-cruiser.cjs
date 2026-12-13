@@ -138,18 +138,18 @@ module.exports = {
     {
       name: 'identity-provider-seam',
       comment:
-        'Only _shared/identity/ picks and uses an identity provider implementation (ADR-0071).',
+        'Only access/identity/ picks and uses an identity provider implementation (ADR-0071).',
       severity: 'error',
       // Tests and their helpers may use the fake's fixed fixtures.
       from: {
         pathNot: [
-          '^modules/_core/src/server/use-cases/_shared/identity/',
+          '^modules/_core/src/server/use-cases/access/identity/',
           '^modules/_core/src/server/use-cases/access/access\\.test-support\\.ts$',
           '^apps/api/test/',
           '\\.test\\.tsx?$',
         ],
       },
-      to: { path: '^modules/_core/src/server/use-cases/_shared/identity/(workos|fake)-' },
+      to: { path: '^modules/_core/src/server/use-cases/access/identity/(workos|fake)-' },
     },
     {
       name: 'error-tracking-seam',

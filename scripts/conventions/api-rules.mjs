@@ -8,7 +8,7 @@ const isTest = (path) =>
 
 // Each provider called over HTTP names its host only in its adapter.
 const PROVIDER_HOSTS = {
-  'api.workos.com': 'modules/_core/src/server/use-cases/_shared/identity/workos-',
+  'api.workos.com': 'modules/_core/src/server/use-cases/access/identity/workos-',
 }
 
 // Only the deploy metadata is read from the raw bindings, so /health answers even when the

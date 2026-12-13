@@ -3,7 +3,7 @@ import { expectProblem } from '@workampo/server/testing/api-requests'
 import { expect, it } from 'vitest'
 import { expectNoSession, signIn } from '../access.test-support'
 
-// The emails and subjects come from the fake identity provider (_shared/identity/fake-identities.ts).
+// The emails and subjects come from the fake identity provider (access/identity/fake-identities.ts).
 
 it('@id:access-96-8 a linked identity signs in to the same account with a code', async () => {
   const first = await signIn({ email: 'linked@example.com' })

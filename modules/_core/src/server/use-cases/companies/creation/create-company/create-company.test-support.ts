@@ -2,7 +2,6 @@ import { env, exports } from 'cloudflare:workers'
 import { createApp } from '@workampo/server/http/create-app'
 import { newEmail, newIp } from '@workampo/server/testing/api-requests'
 import { expect } from 'vitest'
-import { mountProviderPages } from '../../../_shared/identity/provider-registry'
 import { me, sessionToken, signIn } from '../../../access/access.test-support'
 import { coreApi } from '../../../contract'
 import { parseCoreEnv } from '../../../env'
@@ -51,7 +50,7 @@ export function post(
   }
 
   return bindings
-    ? createApp({ parseEnv: parseCoreEnv, routes: coreApi, pages: [mountProviderPages] }).request(
+    ? createApp({ parseEnv: parseCoreEnv, routes: coreApi, pages: [] }).request(
         `${ORIGIN}/api/companies`,
         init,
         bindings,

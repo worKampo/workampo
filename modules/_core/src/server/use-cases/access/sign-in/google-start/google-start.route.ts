@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
-import { identityProvider } from '../../../_shared/identity/provider-registry'
 import type { AppEnv } from '../../../env'
+import { identityProvider } from '../../identity/provider-registry'
 import { setStateCookie } from '../google-state.cookie'
 import { startGoogleSignIn } from './google-start.logic'
 
