@@ -2,8 +2,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { orderResponses, prd, sub } from '../start/start.test-support.mjs'
+import { technicalPrd } from '../start/two-folders.test-support.mjs'
 import { fakeIo, writeCalls } from '../test-support/fake-io.mjs'
 import { CONFIG } from '../test-support/fixtures.mjs'
+import { itFails } from '../test-support/it-fails.mjs'
 import { joined } from '../work-test-support.mjs'
 import { next } from './next.mjs'
 
@@ -169,4 +171,127 @@ test('next says when every open ordered PRD is blocked, naming the blockers', as
       { prd: 11, by: [10, 8] },
     ],
   })
+})
+
+// Ticket 450 decision 8: one result per lane, technical first, each on the chain of its own lane.
+// PRD #10 and #11 are technical (#11 after #10), #20 and #21 product (#21 after #20); #20 is also blocked
+// by the technical #11, which the product lane ignores. #384 is technical and has no order.
+const LANE_PRDS = [technicalPrd(10), technicalPrd(11), prd(20), prd(21), technicalPrd(384)]
+const LANE_CHAIN = { blockedBy: { 11: [10], 21: [20], 20: [11] } }
+const LANE_SUBS = { 10: [sub(101)], 20: [sub(201)], 21: [sub(211)] }
+const runLanes = (overrides = {}, args = {}) =>
+  runNext(
+    {
+      ...orderResponses({
+        openPrds: LANE_PRDS,
+        subIssues: LANE_SUBS,
+        ...LANE_CHAIN,
+      }),
+      [`gh api repos/${R}/issues/201 --jq .title`]: `${TITLE}\n`,
+      ...overrides,
+    },
+    args,
+  )
+const ticket = (lane, { prd: prdNumber, number }) => ({
+  lane,
+  prd: prdNumber,
+  number,
+  title: TITLE,
+  column: 'Ready',
+  ready: true,
+})
+
+itFails(
+  "next --json prints { lanes: [...] }, technical first, each with today's fields",
+  async () => {
+    const io = await runLanes({}, { json: true })
+    assert.deepEqual(printed(io), {
+      lanes: [
+        ticket('technical', { prd: 10, number: 101 }),
+        ticket('product', { prd: 20, number: 201 }),
+      ],
+    })
+  },
+)
+
+itFails('next prints one line per lane, technical first', async () => {
+  const io = await runLanes()
+  const lines = io.output.join('\n').split('\n')
+  const technical = lines.findIndex((line) => /#101\b.*\(PRD #10\)/.test(line))
+  const product = lines.findIndex((line) => /#201\b.*\(PRD #20\)/.test(line))
+  assert.ok(technical >= 0 && product > technical, lines.join('\n'))
+  assert.match(lines[technical], /technical|técnico/i)
+  assert.match(lines[product], /product/i)
+})
+
+itFails(
+  'next: a blocker from the other lane does not block a PRD, one of its own lane does',
+  async () => {
+    const { lanes } = printed(await runLanes({}, { json: true }))
+    // #20 is blocked by the technical #11 and still heads the product lane; #21 waits for #20.
+    assert.equal(lanes.find((l) => l.lane === 'product').prd, 20)
+    assert.equal(lanes.find((l) => l.lane === 'technical').prd, 10)
+  },
+)
+
+itFails('next: no several-heads warning from PRDs that head the other lane', async () => {
+  const io = await runLanes({}, { json: true })
+  assert.equal(printed(io).lanes?.length, 2)
+  assert.deepEqual(io.warnings, [])
+})
+
+itFails('next: a lane with no ordered PRD open says so while the other still answers', async () => {
+  const onlyProduct = orderResponses({
+    openPrds: [prd(20), technicalPrd(384)],
+    subIssues: LANE_SUBS,
+  })
+  const json = printed(await runLanes(onlyProduct, { json: true }))
+  assert.deepEqual(json, {
+    lanes: [
+      { lane: 'technical', prd: null, number: null },
+      ticket('product', { prd: 20, number: 201 }),
+    ],
+  })
+  const text = await runLanes(onlyProduct)
+  assert.match(text.output.join('\n'), /No ordered PRD is open/)
+  assert.match(text.output.join('\n'), /#201/)
+})
+
+itFails('next: a lane whose open PRDs are all blocked names the blockers, per lane', async () => {
+  const blocked = orderResponses({
+    openPrds: LANE_PRDS,
+    subIssues: LANE_SUBS,
+    blockedBy: { 11: [10], 21: [20], 20: [9] },
+  })
+  const { lanes } = printed(await runLanes(blocked, { json: true }))
+  assert.deepEqual(
+    lanes.find((l) => l.lane === 'product'),
+    {
+      lane: 'product',
+      prd: null,
+      number: null,
+      blocked: [{ prd: 20, by: [9] }],
+    },
+  )
+  assert.equal(lanes.find((l) => l.lane === 'technical').prd, 10)
+})
+
+itFails(
+  'next: the Post-MVP PRDs are used per lane only when the lane has no open MVP PRD',
+  async () => {
+    const mixed = orderResponses({
+      openPrds: [technicalPrd(10), prd(30, 'Post-MVP')],
+      subIssues: { 10: [sub(101)], 30: [sub(201)] },
+    })
+    const { lanes } = printed(await runLanes(mixed, { json: true }))
+    assert.equal(lanes.find((l) => l.lane === 'technical').prd, 10)
+    assert.equal(lanes.find((l) => l.lane === 'product').prd, 30)
+  },
+)
+
+itFails('next reads only, as before', async () => {
+  const io = await runLanes({}, { json: true })
+  assert.equal(printed(io).lanes?.length, 2)
+  assert.deepEqual(writeCalls(io), [])
+  assert.ok(joined(io).length > 0)
 })

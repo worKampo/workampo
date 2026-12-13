@@ -1,3 +1,4 @@
+import { TICKET2, TICKET2_DIR } from '../start/two-folders.test-support.mjs'
 import { MAIN, slashes, TICKET_DIR } from '../work-test-support.mjs'
 
 export const BRANCH = 'feature/9-automation'
@@ -6,6 +7,10 @@ export const OLDER = 'def4560000000000000000000000000000000000'
 export const TICKET = slashes(TICKET_DIR)
 export const DATA = `${TICKET}/apps/api/.wrangler/verify`
 export const MARK = `${slashes(MAIN)}/.git/workampo-check.json`
+// Ticket 450: the check mark of an app port (one per port, in the shared git folder), and the second ticket folder.
+export const markOf = (port) => `${slashes(MAIN)}/.git/workampo-check-${port}.json`
+export { TICKET2, TICKET2_DIR }
+export const DATA2 = `${TICKET2}/apps/api/.wrangler/verify`
 export const WORK_LOG = {
   user: { login: 'workampo-agents[bot]', type: 'Bot' },
   body: '## Work log\n- [ ] Open /health',
@@ -32,6 +37,8 @@ const commentsOf = (items) => (args) =>
  * listening: ports isListening reports as taken.
  * running: the check mark of the last full run (in the shared git folder), or null when there is none.
  * toplevel: the folder `pnpm work run` is launched from.
+ * second: the ticket's branch is in the `ticket2` folder (folderBranch there) and `ticket` is on another branch.
+ * markAt: the path the running check mark is served at (default MARK).
  */
 export function verifyIo({
   serving = [false, true],
@@ -51,16 +58,18 @@ export function verifyIo({
   changed = '',
   comments = {},
   toplevel = TICKET,
+  second = false,
+  markAt = MARK,
 } = {}) {
   const calls = []
   const envs = []
   const output = []
   const warnings = []
   const writes = {}
-  const branchMigrations = [
-    ...GLOBAL.map((name) => `${TICKET}/packages/db/migrations/global.d1/${name}`),
-    ...SHARD.map((name) => `${TICKET}/packages/db/migrations/shard.d1/${name}`),
-  ]
+  const branchMigrations = [TICKET, TICKET2].flatMap((root) => [
+    ...GLOBAL.map((name) => `${root}/packages/db/migrations/global.d1/${name}`),
+    ...SHARD.map((name) => `${root}/packages/db/migrations/shard.d1/${name}`),
+  ])
   const remoteRef = (arg) => arg.replace(/^refs\/remotes\//, '') === `origin/${BRANCH}`
   let statuses = 0
   const git = (args) => {
@@ -75,12 +84,13 @@ export function verifyIo({
     if (/(^| )fetch /.test(line) && !pushed)
       throw new Error(`fatal: couldn't find remote ref ${BRANCH}`)
     if (/(^| )ls-remote /.test(line)) return pushed ? `${remote}\trefs/heads/${BRANCH}\n` : ''
-    if (line.includes('branch --show-current')) return `${folderBranch}\n`
+    if (line.includes('branch --show-current'))
+      return second && !line.includes(TICKET2) ? 'feature/12-other\n' : `${folderBranch}\n`
     if (line.includes('status --porcelain'))
       return ++statuses > 1 && dirtyLater !== null ? dirtyLater : dirty
     if (line.includes('worktree list'))
       return folder
-        ? `worktree ${slashes(MAIN)}\nHEAD ${OLDER}\nbranch refs/heads/master\n\nworktree ${TICKET}\nHEAD ${head}\nbranch refs/heads/${folderBranch}\n`
+        ? `worktree ${slashes(MAIN)}\nHEAD ${OLDER}\nbranch refs/heads/master\n\nworktree ${TICKET}\nHEAD ${head}\nbranch refs/heads/${second ? 'feature/12-other' : folderBranch}\n${second ? `\nworktree ${TICKET2}\nHEAD ${head}\nbranch refs/heads/${folderBranch}\n` : ''}`
         : `worktree ${slashes(MAIN)}\nHEAD ${OLDER}\nbranch refs/heads/master\n`
     if (/(^| )rev-parse /.test(line)) {
       const refs = args.slice(args.indexOf('rev-parse') + 1).filter((a) => !a.startsWith('-'))
@@ -137,10 +147,11 @@ export function verifyIo({
       if (p.endsWith('.wrangler/verify/.seeded')) return folder && database === 'seeded'
       if (p.endsWith('.wrangler/verify')) return folder && database !== 'none'
       if (p === TICKET || p.startsWith(`${TICKET}/`)) return folder
+      if (p === TICKET2 || p.startsWith(`${TICKET2}/`)) return folder && second
       return false
     },
     readFile: (path) => {
-      if (running && slashes(path) === MARK) return JSON.stringify(running)
+      if (running && slashes(path) === markAt) return JSON.stringify(running)
       throw Object.assign(new Error(`ENOENT: ${path}`), { code: 'ENOENT' })
     },
     writeFile: (path, text) => {

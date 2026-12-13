@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { nextStep } from '../board/ticket-fields.mjs'
+import { orderResponses, prd } from '../start/start.test-support.mjs'
+import { CONFIG2, foldersOf, technicalPrd } from '../start/two-folders.test-support.mjs'
 import { fakeIo } from '../test-support/fake-io.mjs'
 import {
   BOARD,
@@ -11,6 +13,7 @@ import {
   PROGRESS,
   PRS,
 } from '../test-support/fixtures.mjs'
+import { itFails } from '../test-support/it-fails.mjs'
 import { help, status } from './status.mjs'
 
 const KEYS = [
@@ -94,3 +97,92 @@ test('status --json: boardRead is false when the board cannot be read', () => {
   assert.ok(!io.output[0].includes('\n'))
   assert.equal(JSON.parse(io.output[0]).boardRead, false)
 })
+
+// Ticket 450 decision 10: status groups the tickets by lane and lists the ticket folders.
+// Ticket #9 is under the technical PRD #380, ticket #12 under the product PRD #55.
+const R = CONFIG2.github.repository
+const laneBoard = (folders, { items = BOARD, overrides = {} } = {}) => {
+  const { responses, files } = foldersOf(folders)
+  return fakeIo(
+    {
+      'gh issue list': ISSUES,
+      'gh pr list': PRS,
+      'gh project item-list': { items },
+      'git for-each-ref': '',
+      [COMMENTS]: commentsOf(ISSUES),
+      ...orderResponses({ openPrds: [technicalPrd(380), prd(55)], subIssues: {} }),
+      [`gh api repos/${R}/issues/9/parent`]: '380\n',
+      [`gh api repos/${R}/issues/12/parent`]: '55\n',
+      ...responses,
+      ...overrides,
+    },
+    { files },
+  )
+}
+const NINE = {
+  ticket: { branch: 'feature/9-automation' },
+  occupants: { 9: { state: 'OPEN', prd: 380 } },
+}
+const statusOf = (io, json = false) =>
+  status(io, { args: { numbers: [], json, dryRun: false }, config: CONFIG2 })
+
+itFails(
+  'status --json: each ticket has its lane and the folders say which ticket they hold',
+  () => {
+    const io = laneBoard({ ...NINE, ticket2: { branch: 'master' } })
+    statusOf(io, true)
+    const out = JSON.parse(io.output[0])
+    assert.equal(out.tickets.find((t) => t.number === 9).lane, 'technical')
+    assert.equal(out.tickets.find((t) => t.number === 12).lane, 'product')
+    assert.deepEqual(out.folders, [
+      { name: 'ticket', ticket: 9 },
+      { name: 'ticket2', ticket: null },
+    ])
+    assert.deepEqual(Object.keys(out).sort(), ['boardRead', 'folders', 'tickets'])
+  },
+)
+
+itFails('status --json: a ticket with no PRD is in the product lane', () => {
+  const io = laneBoard(NINE, {
+    overrides: { [`gh api repos/${R}/issues/12/parent`]: new Error('HTTP 404') },
+  })
+  statusOf(io, true)
+  assert.equal(JSON.parse(io.output[0]).tickets.find((t) => t.number === 12).lane, 'product')
+})
+
+itFails(
+  'status: the tickets in progress are grouped under the technical lane, then the product lane',
+  () => {
+    const io = laneBoard({ ...NINE, ticket2: { branch: 'master' } })
+    statusOf(io)
+    const lines = io.output.join('\n').split('\n')
+    const technical = lines.findIndex((l) => /^Carril técnico/.test(l))
+    const product = lines.findIndex((l) => /^Carril de producto/.test(l))
+    assert.ok(technical >= 0 && product > technical, lines.join('\n'))
+    assert.match(lines.slice(technical, product).join('\n'), /#9\b/)
+    assert.doesNotMatch(lines.slice(technical, product).join('\n'), /#12\b/)
+    assert.match(lines.slice(product).join('\n'), /#12\b/)
+  },
+)
+
+itFails('status: a lane with nothing in progress shows a dash', () => {
+  const io = laneBoard(NINE, { items: [BOARD[0]] })
+  statusOf(io)
+  assert.match(io.output.join('\n'), /^Carril de producto[^\n]*\n\s*—/m)
+})
+
+itFails(
+  'status: one line per ticket folder with its name and #N, libre, or what is missing',
+  () => {
+    const free = laneBoard({ ...NINE, ticket2: { branch: 'master' } })
+    statusOf(free)
+    assert.match(free.output.join('\n'), /\bticket\b[^\n]*#9/)
+    assert.match(free.output.join('\n'), /\bticket2\b[^\n]*libre/)
+    const missing = laneBoard(NINE)
+    statusOf(missing)
+    assert.match(
+      missing.output.join('\n'),
+      /\bticket2\b[^\n]*falta: pnpm work start crea la carpeta/,
+    )
+  },
+)
