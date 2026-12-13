@@ -124,6 +124,9 @@ export async function serve(io, { args, dir, commit, again, mark, ports }) {
 
   const dev = [wrangler, 'dev', '--local', '--ip', '127.0.0.1', '--port', String(ports.app)]
   dev.push('--persist-to', persist, '--inspector-port', String(ports.inspector))
+  // The links the API builds (a new company's address) point to this check's own port, as
+  // wrangler.jsonc's localhost:8787 does for slot 0, never to the other folder's check.
+  dev.push('--var', `PUBLIC_BASE_URL:http://localhost:${ports.app}`)
   // Started through `pnpm work`, npm_execpath is pnpm's own script: Node cannot spawn pnpm.cmd without a shell.
   const [pnpm, ...pnpmArgs] = io.env.npm_execpath ? ['node', io.env.npm_execpath] : ['pnpm']
   const vite = [
@@ -160,9 +163,8 @@ export async function serve(io, { args, dir, commit, again, mark, ports }) {
     io.log(`App running at ${ports.appUrl} (log: ${log}).`)
     io.log(`Stop it with: ${stopHint(io.platform, pid)}`)
     if (args.live) {
-      // Vite's /api proxy reads the app port; slot 0 keeps its default, 8787.
-      const viteEnv =
-        ports.slot > 0 ? { ...branchEnv, WORKAMPO_API_PORT: String(ports.app) } : branchEnv
+      // Vite's /api proxy reads the app port, set on every slot: an inherited one never wins.
+      const viteEnv = { ...branchEnv, WORKAMPO_API_PORT: String(ports.app) }
       const viteLog = join(apiDir, VITE_LOG)
       const vitePid = io.spawnDetached(pnpm, { args: vite, cwd: dir, log: viteLog, env: viteEnv })
       io.log(`SPA with HMR at ${ports.viteUrl} (log: ${viteLog}).`)

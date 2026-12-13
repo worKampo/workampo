@@ -60,8 +60,12 @@ test('run: the install, migrations, seed and servers run without credentials', a
   Object.assign(io.env, { GH_TOKEN: 'g', SENTRY_AUTH_TOKEN: 's', PATH: '/bin' })
   await run(io, runArgs({ freshData: true, live: true }))
   assert.equal(io.spawned.length, 2)
+  // Vite's WORKAMPO_API_PORT (the app port) is the one variable a check adds.
   for (const env of [...io.envs, ...io.spawnedEnvs])
-    assert.deepEqual(env, { GH_TOKEN: '', SENTRY_AUTH_TOKEN: '' })
+    assert.deepEqual(
+      { ...env, WORKAMPO_API_PORT: undefined },
+      { GH_TOKEN: '', SENTRY_AUTH_TOKEN: '', WORKAMPO_API_PORT: undefined },
+    )
 })
 
 test('run parses and documents its flags: no ticket number, no --pull', () => {

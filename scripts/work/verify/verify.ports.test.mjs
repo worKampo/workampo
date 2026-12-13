@@ -31,6 +31,7 @@ test('verify: runs in the folder that is on the ticket branch, ticket2 here, on 
   assert.ok(io.spawned[0].at(-1).startsWith(`${TICKET2}/`), io.spawned[0].join(' '))
   assert.match(io.spawned[0].join(' '), /--port 8788\b/)
   assert.match(io.spawned[0].join(' '), /--inspector-port 9230\b/)
+  assert.match(io.spawned[0].join(' '), /--var PUBLIC_BASE_URL:http:\/\/localhost:8788(\s|$)/)
   assert.deepEqual(io.removed, [DATA2])
   assert.match(io.output.join('\n'), /Open the app at http:\/\/127\.0\.0\.1:8788\/$/m)
   assert.ok(!joined(io).some((c) => c.includes(`-C ${TICKET} `)), joined(io).join('\n'))
@@ -42,6 +43,7 @@ test('verify: the folder ticket keeps app 8787 and inspector 9229', async () => 
   assert.ok(io.spawned[0].at(-1).startsWith(`${TICKET}/`))
   assert.match(io.spawned[0].join(' '), /--port 8787\b/)
   assert.match(io.spawned[0].join(' '), /--inspector-port 9229\b/)
+  assert.match(io.spawned[0].join(' '), /--var PUBLIC_BASE_URL:http:\/\/localhost:8787(\s|$)/)
   assert.deepEqual(io.removed, [DATA])
 })
 
@@ -75,6 +77,13 @@ test('verify --live in ticket2: Vite on 5174, its /api proxy pointed at app port
   assert.match(io.spawned[1].join(' '), /5174/)
   assert.equal(io.spawnedEnvs[1].WORKAMPO_API_PORT, '8788')
   assert.match(io.output.join('\n'), /Open the app at http:\/\/localhost:5174$/m)
+})
+
+test('verify --live in ticket sets WORKAMPO_API_PORT to 8787, never an inherited one', async () => {
+  const io = verifyIo({ database: 'seeded', serving: [], after: true })
+  io.env = { WORKAMPO_API_PORT: '8788' }
+  await verifyNine(io, { freshData: true, live: true })
+  assert.equal(io.spawnedEnvs[1].WORKAMPO_API_PORT, '8787')
 })
 
 test('run --live in ticket2 does the same', async () => {
