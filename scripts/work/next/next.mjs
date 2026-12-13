@@ -6,16 +6,24 @@ import { readSubIssues } from '../order/sub-issues.mjs'
 const QUERY =
   'query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { issue(number: $number) { title projectItems(first: 20) { nodes { project { number } fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } } } } } } }'
 
-// The ordered open PRDs of a lane: MVP, else Post-MVP, each with its open blockers by number. A blocker
-// that is an open PRD of the other lane is ignored (ADR-0094); the milestone is chosen per lane.
-function chainPrds({ config, lane, all, blockers }) {
+// The milestone of every lane's chain, a global rule (ADR-0094): Post-MVP only when no ordered MVP
+// PRD of either lane is open.
+function milestoneOf({ config, all }) {
+  const unordered = config.work.unorderedPrds
+  return all.some((p) => !unordered.includes(p.number) && p.milestone?.title === 'MVP')
+    ? 'MVP'
+    : 'Post-MVP'
+}
+
+// The ordered open PRDs of a lane in `milestone`, each with its open blockers by number. A blocker
+// that is an open PRD of the other lane is ignored (ADR-0094).
+function chainPrds({ config, lane, all, milestone, blockers }) {
   const unordered = config.work.unorderedPrds
   const laneOf = new Map(all.map((p) => [p.number, laneOfPrd(p)]))
-  const open = all.filter((p) => laneOfPrd(p) === lane && !unordered.includes(p.number))
-  const of = (milestone) => open.filter((p) => p.milestone?.title === milestone)
-  // The milestone rule is global: Post-MVP only when no ordered MVP PRD of either lane is open.
-  const anyMvp = all.some((p) => !unordered.includes(p.number) && p.milestone?.title === 'MVP')
-  const pool = anyMvp ? of('MVP') : of('Post-MVP')
+  const pool = all.filter(
+    (p) =>
+      laneOfPrd(p) === lane && !unordered.includes(p.number) && p.milestone?.title === milestone,
+  )
   return pool
     .map((p) => ({
       prd: p.number,
@@ -53,8 +61,8 @@ function readTitle(io, { config, number }) {
 const LANE_NAMES = { technical: 'Technical lane', product: 'Product lane' }
 
 // One lane's answer: { found, said }, with its warnings sent to io.
-function answerLane(io, { config, lane, all, blockers }) {
-  const chain = chainPrds({ config, lane, all, blockers })
+function answerLane(io, { config, lane, all, milestone, blockers }) {
+  const chain = chainPrds({ config, lane, all, milestone, blockers })
   const heads = chain.filter((p) => !p.by.length).map((p) => p.prd)
   if (!heads.length) {
     if (!chain.length)
@@ -104,15 +112,17 @@ function answerLane(io, { config, lane, all, blockers }) {
 export async function next(io, { args, config }) {
   const all = readOpenPrds(io, { config })
   const unordered = config.work.unorderedPrds
+  const milestone = milestoneOf({ config, all })
+  // Only the chains' PRDs: a PRD of the other milestone never stops the answer.
   const by = new Map(
     all
-      .filter((p) => !unordered.includes(p.number))
+      .filter((p) => !unordered.includes(p.number) && p.milestone?.title === milestone)
       .map((p) => [p.number, readOpenBlockers(io, { config, number: p.number })]),
   )
   const blockers = (number) => by.get(number) ?? []
   const answers = LANES.map((lane) => ({
     lane,
-    ...answerLane(io, { config, lane, all, blockers }),
+    ...answerLane(io, { config, lane, all, milestone, blockers }),
   }))
   if (args.json)
     io.log(JSON.stringify({ lanes: answers.map(({ lane, found }) => ({ lane, ...found })) }))

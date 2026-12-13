@@ -297,6 +297,14 @@ test('next: with no MVP PRD open in either lane, each lane uses its Post-MVP PRD
   assert.equal(lanes.find((l) => l.lane === 'product').prd, 30)
 })
 
+test('next reads no blockers of a PRD outside the milestone in use, so its failure never stops it', async () => {
+  const io = await runNext({
+    [`gh api repos/${R}/issues/30/dependencies/blocked_by`]: new Error('HTTP 502'),
+  })
+  assert.equal(io.output.at(-1), `Product lane: Next: #101 ${TITLE} (PRD #10)`)
+  assert.ok(!joined(io).some((c) => c.includes('issues/30/dependencies/blocked_by')))
+})
+
 test('next reads only, as before', async () => {
   const io = await runLanes({}, { json: true })
   assert.equal(printed(io).lanes?.length, 2)
