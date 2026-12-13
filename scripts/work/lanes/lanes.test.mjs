@@ -93,6 +93,48 @@ test('readFolders: each folder keeps its name, its path and its branch, ticket f
   )
 })
 
+// Fail closed: a ticket folder whose ticket or PRD cannot be read is never free nor in a lane.
+const readWith = async (folders, overrides) => {
+  const { readFolders } = await lanes()
+  const { responses, files } = foldersOf(folders)
+  const io = fakeIo({ ...responses, ...overrides }, { files })
+  return readFolders(io, { config: CONFIG2 })
+}
+const PARENT_9 = `gh api repos/${CONFIG2.github.repository}/issues/9/parent`
+const ON_9 = { ticket: { branch: 'feature/9-automation' } }
+
+test('readFolders: the PRD of an occupant comes from its parent, a 404 is "no parent"', async () => {
+  const [first] = await readWith({ ...ON_9, occupants: OPEN(9) }, {})
+  assert.equal(first.prd, 384)
+  const [none] = await readWith({ ...ON_9, occupants: { 9: { state: 'OPEN', prd: null } } }, {})
+  assert.equal(none.ticket, 9)
+  assert.equal(none.prd, null)
+})
+
+test('readFolders: a failed read of the occupant PRD is an error, never the product lane', async () => {
+  await assert.rejects(
+    readWith({ ...ON_9, occupants: OPEN(9) }, { [PARENT_9]: new Error('HTTP 502: Bad Gateway') }),
+    (error) => {
+      assert.match(error.message, /^The PRD of #9, in the ticket folder ticket \(/)
+      assert.match(error.message, /\(HTTP 502: Bad Gateway\): its lane is unknown/)
+      return true
+    },
+  )
+})
+
+test('readFolders: a ticket branch whose issue cannot be read names the folder, its branch and what to do', async () => {
+  await assert.rejects(
+    readWith(ON_9, { 'gh issue view 9': new Error('GraphQL: Could not resolve to an issue') }),
+    (error) => {
+      assert.match(error.message, /^The ticket folder ticket \(/)
+      assert.match(error.message, /is on feature\/9-automation, but #9 cannot be read/)
+      assert.match(error.message, /Could not resolve to an issue/)
+      assert.match(error.message, /switch that folder to another branch, or fix the read\.$/)
+      return true
+    },
+  )
+})
+
 // Decision 5: the choice
 const folder = ({ name, dir, ticket = null, branch = ticket ? `feature/${ticket}-x` : null }) => ({
   name,
@@ -131,5 +173,41 @@ test('chooseFolder: none free is refused naming each folder and its ticket', asy
       assert.match(error.message, /\bticket2\b[^\n]*#8/)
       return true
     },
+  )
+})
+
+// The lane of a PRD number, shared by start and status.
+const PRD_API = (number) => `gh api repos/${CONFIG2.github.repository}/issues/${number}`
+
+test('readPrdLane: no PRD is the product lane, with no read', () => {
+  const io = fakeIo({})
+  assert.equal(lanesModule.readPrdLane(io, { config: CONFIG2, prd: null, openPrds: [] }), 'product')
+  assert.deepEqual(io.calls, [])
+})
+
+test('readPrdLane: an open PRD already read gives its lane, with no read', () => {
+  const io = fakeIo({})
+  const openPrds = [TECHNICAL, PRODUCT]
+  assert.equal(lanesModule.readPrdLane(io, { config: CONFIG2, prd: 380, openPrds }), 'technical')
+  assert.equal(lanesModule.readPrdLane(io, { config: CONFIG2, prd: 12, openPrds }), 'product')
+  assert.deepEqual(io.calls, [])
+})
+
+test('readPrdLane: a PRD not among the open ones is read with its own labels', () => {
+  const io = fakeIo({
+    [PRD_API(379)]: '["type:prd","lane:technical"]\n',
+    [PRD_API(11)]: '["type:prd"]\n',
+  })
+  const read = (prd) => lanesModule.readPrdLane(io, { config: CONFIG2, prd, openPrds: [PRODUCT] })
+  assert.equal(read(379), 'technical')
+  assert.equal(read(11), 'product')
+  assert.ok(io.calls.every((call) => call.join(' ').endsWith('--jq [.labels[].name]')))
+})
+
+test('readPrdLane: a failed read throws, so each caller decides to refuse or to warn', () => {
+  const io = fakeIo({ [PRD_API(379)]: new Error('HTTP 502: Bad Gateway') })
+  assert.throws(
+    () => lanesModule.readPrdLane(io, { config: CONFIG2, prd: 379, openPrds: [] }),
+    /HTTP 502/,
   )
 })

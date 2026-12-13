@@ -1,26 +1,9 @@
 import { writeProblems } from '../issue/write-rules.mjs'
-import { laneOfPrd } from '../lanes/lanes.mjs'
+import { laneOfPrd, readPrdLane } from '../lanes/lanes.mjs'
 import { readMilestone, readOpenBlockers, readOpenPrds } from '../order/readers.mjs'
 import { readSubIssues } from '../order/sub-issues.mjs'
 
 const list = (numbers) => numbers.map((n) => `#${n}`).join(', ')
-
-/**
- * The lane of a PRD number (ADR-0094): from the open PRDs already read, else from its own labels (a
- * closed PRD); no PRD is the product lane.
- */
-function prdLane(io, { config, prd, open }) {
-  if (!prd) return 'product'
-  const known = open.find((p) => p.number === prd)
-  if (known) return laneOfPrd(known)
-  const labels = io.run('gh', [
-    'api',
-    `repos/${config.github.repository}/issues/${prd}`,
-    '--jq',
-    '[.labels[].name]',
-  ])
-  return laneOfPrd({ labels: JSON.parse(labels || '[]') })
-}
 
 /**
  * Refuses a ticket not yet in any folder while another open ticket of its lane holds a ticket
@@ -32,9 +15,9 @@ export function checkLane(io, { number, parent, folders, config }) {
   let held
   try {
     const open = readOpenPrds(io, { config })
-    const lane = prdLane(io, { config, prd: parent, open })
+    const lane = readPrdLane(io, { config, prd: parent, openPrds: open })
     held = others
-      .filter((folder) => prdLane(io, { config, prd: folder.prd, open }) === lane)
+      .filter((folder) => readPrdLane(io, { config, prd: folder.prd, openPrds: open }) === lane)
       .map(
         (folder) =>
           `#${folder.ticket} of the ${lane} lane is in progress in the folder ${folder.name}`,
@@ -63,7 +46,9 @@ function orderProblems(io, { number, parent, config }) {
   }
   if (!unordered.includes(parent)) {
     const blockers = readOpenBlockers(io, { config, number: parent })
-    const lane = blockers.length ? prdLane(io, { config, prd: parent, open: openPrds() }) : null
+    const lane = blockers.length
+      ? readPrdLane(io, { config, prd: parent, openPrds: openPrds() })
+      : null
     for (const m of blockers) {
       const blocker = openPrds().find((p) => p.number === m)
       if (blocker && laneOfPrd(blocker) !== lane) continue

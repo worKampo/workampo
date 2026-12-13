@@ -46,7 +46,7 @@ test('status --json: compact, with exactly the listed ticket keys', () => {
     assert.equal(io.output.length, 1)
     assert.ok(!io.output[0].includes('\n'), 'one line, no indentation')
     const out = JSON.parse(io.output[0])
-    assert.deepEqual(Object.keys(out).sort(), ['boardRead', 'folders', 'tickets'])
+    assert.deepEqual(Object.keys(out).sort(), ['boardRead', 'folders', 'tickets', 'warnings'])
     assert.equal(out.boardRead, true)
     assert.ok(out.tickets.length > 0)
     for (const ticket of out.tickets) assert.deepEqual(Object.keys(ticket).sort(), KEYS)
@@ -136,7 +136,7 @@ test('status --json: each ticket has its lane and the folders say which ticket t
     { name: 'ticket', ticket: 9 },
     { name: 'ticket2', ticket: null },
   ])
-  assert.deepEqual(Object.keys(out).sort(), ['boardRead', 'folders', 'tickets'])
+  assert.deepEqual(Object.keys(out).sort(), ['boardRead', 'folders', 'tickets', 'warnings'])
 })
 
 test('status --json: a ticket with no PRD is in the product lane', () => {
@@ -181,4 +181,60 @@ test('status: an existing folder on a detached HEAD is libre, not missing', () =
   const text = io.output.join('\n')
   assert.match(text, /\bticket2\b[^\n]*libre/)
   assert.doesNotMatch(text, /falta/)
+})
+
+const withPrdIssue = () => {
+  const issues = [
+    ...ISSUES,
+    {
+      number: 380,
+      title: '[PRD] Harness y flujo',
+      url: 'https://github.com/worKampo/workampo/issues/380',
+      labels: [{ name: 'type:prd' }, { name: 'lane:technical' }],
+      body: '',
+    },
+  ]
+  const item = { status: 'Build', content: { type: 'Issue', number: 380, repository: R } }
+  return {
+    items: [...BOARD, item],
+    overrides: { 'gh issue list': issues, [COMMENTS]: commentsOf(issues) },
+  }
+}
+
+test('status --json: a PRD in progress takes the lane of its own labels, not its parent', () => {
+  const io = laneBoard(NINE, withPrdIssue())
+  statusOf(io, true)
+  assert.equal(JSON.parse(io.output[0]).tickets.find((t) => t.number === 380).lane, 'technical')
+})
+
+test('status --json: a ticket whose PRD just closed takes the lane from the PRD labels', () => {
+  const io = laneBoard(NINE, {
+    overrides: {
+      ...orderResponses({ openPrds: [prd(55)], subIssues: {} }),
+      [`gh api repos/${R}/issues/380 --jq [.labels[].name]`]: '["type:prd","lane:technical"]',
+    },
+  })
+  statusOf(io, true)
+  const { tickets, warnings } = JSON.parse(io.output[0])
+  assert.equal(tickets.find((t) => t.number === 9).lane, 'technical')
+  assert.deepEqual(warnings, [])
+})
+
+test('status: unreadable PRDs or folders still print, with a visible warning and its reason', () => {
+  const io = laneBoard(NINE, {
+    overrides: {
+      [`gh api --paginate repos/${R}/issues?`]: new Error('HTTP 500\nmore'),
+      'git rev-parse --path-format=absolute --git-common-dir': new Error('fatal: no repo\nmore'),
+    },
+  })
+  statusOf(io)
+  const text = io.output.join('\n')
+  assert.match(text, /#9\b/)
+  assert.match(text, /Aviso: no se pudieron leer los PRD abiertos[^\n]*: HTTP 500$/m)
+  assert.match(text, /Aviso: no se pudieron leer las carpetas de ticket: fatal: no repo$/m)
+  const json = laneBoard(NINE, {
+    overrides: { [`gh api --paginate repos/${R}/issues?`]: new Error('HTTP 500') },
+  })
+  statusOf(json, true)
+  assert.equal(JSON.parse(json.output[0]).warnings.length, 1)
 })
