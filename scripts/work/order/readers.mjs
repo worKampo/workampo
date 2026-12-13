@@ -28,7 +28,7 @@ export function readMilestone(io, { config, prd }) {
 }
 
 /**
- * The open PRDs: [{ number, title, milestone: { title } | null }]. Every page is read, so a long
+ * The open PRDs: [{ number, title, milestone: { title } | null, labels: string[] }]. Every page is read, so a long
  * list is never cut silently; the issues endpoint also lists pull requests, which are dropped.
  */
 export function readOpenPrds(io, { config }) {
@@ -44,9 +44,10 @@ export function readOpenPrds(io, { config }) {
     .filter((line) => line.trim())
     .map((line) => JSON.parse(line))
     .filter((issue) => !issue.pull_request)
-    .map(({ number, title, milestone }) => ({
+    .map(({ number, title, milestone, labels }) => ({
       number,
       title,
       milestone: milestone ? { title: milestone.title } : null,
+      labels: (labels ?? []).map((l) => (typeof l === 'string' ? l : l.name)),
     }))
 }

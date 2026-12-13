@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import { page } from '../board/board-test-support.mjs'
 import { next } from '../next/next.mjs'
 import { orderResponses, prd } from '../start/start.test-support.mjs'
+import { technicalPrd } from '../start/two-folders.test-support.mjs'
 import { fakeIo, writeCalls } from '../test-support/fake-io.mjs'
 import { CONFIG } from '../test-support/fixtures.mjs'
 import { order } from './order.mjs'
@@ -68,6 +69,7 @@ test('it prints the PRD in progress and the next one with their tickets, then th
   const io = await printed()
   const lines = io.output.join('\n').split('\n')
   assert.deepEqual(lines, [
+    'Carril de producto',
     'MVP · PRD #10 Estructura (1/4)',
     '  ✓ #100',
     '    #101  Server package  S  Ready',
@@ -114,7 +116,7 @@ test('--post-mvp prints the Post-MVP chain, one line per PRD, with the PRDs with
 test('--json gives the same view as data, and the first ticket Ready that is neither done nor started is the one next prints', async () => {
   const { io, run } = runOrder({ args: { json: true } })
   await run()
-  const view = JSON.parse(io.output.at(-1))
+  const view = JSON.parse(io.output.at(-1)).lanes.find((l) => l.lane === 'product')
   assert.deepEqual(
     view.shown.map((p) => p.number),
     [10, 11],
@@ -142,7 +144,7 @@ test('--json gives the same view as data, and the first ticket Ready that is nei
     args: { numbers: [], json: true, dryRun: false },
     config: CONFIG,
   })
-  const picked = JSON.parse(nextIo.output.at(-1))
+  const picked = JSON.parse(nextIo.output.at(-1)).lanes.find((l) => l.lane === 'product')
   assert.equal(picked.number, ticket.number)
   assert.equal(picked.prd, view.shown[0].number)
 })
@@ -222,4 +224,124 @@ test('--all --post-mvp with no open MVP PRD prints the Post-MVP chain once', asy
   const out = io.output.join('\n')
   assert.match(out, /^Post-MVP · PRD #30 Roles/m)
   assert.doesNotMatch(out, /^Post-MVP:$/m)
+})
+
+// Ticket 450 decision 9: the MVP path per lane. PRD #10 and #11 are technical (#11 after #10), #12, #13
+// and #14 product, in a chain; #12 is also blocked by the technical #11, which its lane ignores.
+const LANE_PRDS = [
+  named('[PRD] Estructura', technicalPrd(10)),
+  named('[PRD] Harness', technicalPrd(11)),
+  named('[PRD] Landing', prd(12)),
+  named('[PRD] Facturas', prd(13)),
+  named('[PRD] Reportes', prd(14)),
+  named('[PRD] Mantenimiento', technicalPrd(384)),
+  named('[PRD] Diferido técnico', prd(390, 'Post-MVP')),
+]
+const LANE_CHAIN = { blockedBy: { 11: [10], 12: [11], 13: [12], 14: [13] } }
+const LANE_SUBS = {
+  10: [t(101, { title: 'Server package' })],
+  11: [t(111)],
+  12: [t(121)],
+  13: [t(131)],
+  14: [t(141)],
+  384: [t(500)],
+  390: [],
+}
+const LANE_BOARD = board(
+  [101, 'Ready'],
+  [111, 'Ready'],
+  [121, 'Ready'],
+  [131, 'Ready'],
+  [141, 'Ready'],
+)
+const lanesOf = async (chain = {}) => {
+  const io = fakeIo({
+    ...orderResponses({
+      openPrds: LANE_PRDS,
+      subIssues: LANE_SUBS,
+      ...LANE_CHAIN,
+      blockedBy: { ...LANE_CHAIN.blockedBy, ...chain },
+    }),
+    ...LANE_BOARD,
+    [`gh api --paginate repos/${R}/issues/10/comments`]: '',
+    [`gh api --paginate repos/${R}/issues/11/comments`]: '',
+    [`gh api --paginate repos/${R}/issues/12/comments`]: '',
+    [`gh api --paginate repos/${R}/issues/13/comments`]: '',
+  })
+  await order(io, { args: BASE, config: CONFIG })
+  return { io, lines: io.output.join('\n').split('\n') }
+}
+const at = (lines, pattern) => lines.findIndex((line) => pattern.test(line))
+
+test('order prints a header per lane, technical first, with that lane PRDs under it', async () => {
+  const { lines } = await lanesOf()
+  const technical = at(lines, /^Carril técnico/)
+  const product = at(lines, /^Carril de producto/)
+  assert.ok(technical >= 0 && product > technical, lines.join('\n'))
+  const inTechnical = lines.slice(technical, product).join('\n')
+  const inProduct = lines.slice(product).join('\n')
+  assert.match(inTechnical, /^PRD #10 Estructura|^MVP · PRD #10 Estructura/m)
+  assert.match(inTechnical, /^PRD #11 Harness/m)
+  assert.match(inTechnical, /#101 {2}Server package/)
+  assert.doesNotMatch(inTechnical, /PRD #12|PRD #13/)
+  assert.match(inProduct, /^(MVP · )?PRD #12 Landing/m)
+  assert.match(inProduct, /^PRD #13 Facturas/m)
+  assert.doesNotMatch(inProduct, /PRD #10|PRD #11/)
+})
+
+test('order: the chain of a lane ignores the blockers from the other lane', async () => {
+  const { lines } = await lanesOf()
+  assert.ok(at(lines, /^Carril de producto/) >= 0, lines.join('\n'))
+  // #12 is blocked by the technical #11 and still opens the product lane, with no "bloqueado".
+  assert.doesNotMatch(lines.join('\n'), /PRD #12[^\n]*bloqueado/)
+  const crossed = await lanesOf({ 10: [13] })
+  assert.doesNotMatch(crossed.lines.join('\n'), /PRD #10[^\n]*bloqueado/)
+})
+
+test('order: a blocker that is no PRD of the lane still marks the head PRD, as before', async () => {
+  const { lines } = await lanesOf({ 10: [99] })
+  assert.ok(at(lines, /^Carril técnico/) >= 0, lines.join('\n'))
+  assert.match(lines.join('\n'), /^(MVP · )?PRD #10 Estructura \(0\/1\) · ⧗ bloqueado por #99$/m)
+})
+
+test('order: the "Siguientes PRD" chain is per lane', async () => {
+  const { lines } = await lanesOf()
+  const technical = at(lines, /^Carril técnico/)
+  const product = at(lines, /^Carril de producto/)
+  const next = at(lines, /^Siguientes PRD: #14/)
+  assert.ok(next > product, lines.join('\n'))
+  assert.ok(!lines.slice(technical, product).some((line) => /^Siguientes PRD/.test(line)))
+})
+
+test('order: the PRDs without order stay in one line at the end, as today', async () => {
+  const { lines } = await lanesOf()
+  assert.ok(at(lines, /^Carril técnico/) >= 0, lines.join('\n'))
+  const without = lines.filter((line) => /^Sin orden:/.test(line))
+  assert.equal(without.length, 1)
+  assert.equal(lines.at(-1), without[0])
+  assert.match(without[0], /PRD #384 Mantenimiento: #500/)
+})
+
+test('order still never writes', async () => {
+  const { io, lines } = await lanesOf()
+  assert.ok(at(lines, /^Carril técnico/) >= 0)
+  assert.deepEqual(writeCalls(io), [])
+})
+
+test('order: the milestone rule is global, a lane with only Post-MVP PRDs shows none while an MVP PRD is open', async () => {
+  const io = fakeIo({
+    ...orderResponses({
+      openPrds: [
+        named('[PRD] Estructura', technicalPrd(10, 'Post-MVP')),
+        named('[PRD] Landing', prd(12)),
+      ],
+      subIssues: { 10: [t(101)], 12: [t(121)] },
+    }),
+    ...board([101, 'Ready'], [121, 'Ready']),
+    [`gh api --paginate repos/${R}/issues/12/comments`]: '',
+  })
+  await order(io, { args: BASE, config: CONFIG })
+  const out = io.output.join('\n')
+  assert.match(out, /^Carril de producto$/m)
+  assert.doesNotMatch(out, /Carril técnico|PRD #10/)
 })

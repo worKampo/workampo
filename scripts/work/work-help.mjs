@@ -32,8 +32,8 @@ ${REVIEW_HELP}
                           Mark #n as blocked by #m (nothing is written when it already is); --remove lifts it
   sub-issue <prd> <n> [--move] [--after <m> | --first] [--json] [--dry-run]
                           Make #n a sub-issue of the PRD, at a position with --after or --first (refused when it has another parent, unless --move changes its PRD)
-  next [--json]           The next ticket in the agreed order of PRDs and tickets
+  next [--json]           The next ticket of each lane (technical, product) in the agreed order of PRDs and tickets
   order [--all] [--post-mvp] [--json]
-                          The path of the MVP at a glance: the PRD in progress and the next one with their tickets in order, then the chain of the rest; --all prints every MVP PRD whole, --post-mvp the Post-MVP chain
+                          The path of the MVP at a glance, per lane: the PRD in progress and the next one with their tickets in order, then the chain of the rest; --all prints every MVP PRD whole, --post-mvp the Post-MVP chain
 
 Issue numbers are written 15 or #15.`

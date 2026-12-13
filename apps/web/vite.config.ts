@@ -18,7 +18,8 @@ export default defineConfig(({ command }) => ({
     },
   },
   // Development only: the Worker serves the API on the same origin in every environment.
-  server: { proxy: { '/api': 'http://localhost:8787' } },
+  // The app's port is 8787, or the one `pnpm work verify` sets in WORKAMPO_API_PORT for another ticket folder.
+  server: { proxy: { '/api': `http://localhost:${process.env.WORKAMPO_API_PORT ?? 8787}` } },
   // A test's own finds wait up to 5 s (asyncUtilTimeout); the test needs room above that for its
   // first visit, which loads lazy screens and translations, when the whole check runs at once.
   test: { environment: 'jsdom', testTimeout: 15_000 },

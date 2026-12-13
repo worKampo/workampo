@@ -1,4 +1,5 @@
 // The whole order of the board (ADR-0094): every card's rank, from the same reads as `next` and `start`.
+import { laneOfPrd } from '../lanes/lanes.mjs'
 import { readOpenBlockers, readOpenPrds } from './readers.mjs'
 import { readSubIssues } from './sub-issues.mjs'
 
@@ -23,11 +24,14 @@ function chainOrder(prds) {
  * The open PRDs in the agreed order: { chain, unordered }. chain is [{ number, title, milestone, by }],
  * by the open blockers, in the order of the chain (MVP before Post-MVP, then any without a milestone, '' as its
  * milestone); unordered is [{ number, title }], the open work.unorderedPrds. Throws when a read fails.
+ * With `lane`, the chain is that lane's: only its PRDs, and a blocker that is an open PRD of the other
+ * lane is ignored (ADR-0094); `unordered` is the same.
  */
-export function readPrdOrder(io, { config }) {
+export function readPrdOrder(io, { config, lane }) {
   const unordered = config.work.unorderedPrds
   const all = readOpenPrds(io, { config })
-  const open = all.filter((p) => !unordered.includes(p.number))
+  const laneOf = new Map(all.map((p) => [p.number, laneOfPrd(p)]))
+  const open = all.filter((p) => !unordered.includes(p.number) && (!lane || laneOfPrd(p) === lane))
   const sets = [
     ...MILESTONES.map((name) => open.filter((p) => p.milestone?.title === name)),
     open.filter((p) => !MILESTONES.includes(p.milestone?.title)),
@@ -35,7 +39,9 @@ export function readPrdOrder(io, { config }) {
   const chain = sets.flatMap((set) => {
     const nodes = set.map((p) => ({
       number: p.number,
-      by: readOpenBlockers(io, { config, number: p.number }),
+      by: readOpenBlockers(io, { config, number: p.number }).filter(
+        (n) => !lane || (laneOf.get(n) ?? lane) === lane,
+      ),
     }))
     return chainOrder(nodes).map((number) => {
       const { title, milestone } = set.find((p) => p.number === number)

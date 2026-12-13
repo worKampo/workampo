@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { latestProgress, trustedAuthors } from '../github-cli.mjs'
+import { CONFIG2, foldersOf, SETTINGS, TICKET2 } from '../start/two-folders.test-support.mjs'
 import { help } from '../status/status.mjs'
 import { fakeIo } from '../test-support/fake-io.mjs'
 import {
@@ -280,4 +281,90 @@ test('resume prints the reading of the ticket size and area as line ranges under
   for (const line of [...READING_ALL_SIZES, ...READING_M_EXTRA, READING_COMPANIES])
     assert.ok(lines.includes(line), `${line} in ${out}`)
   assert.ok(out.indexOf('Read:') > out.indexOf('Continue from Next'), out)
+})
+
+// Ticket 450: resume on a folder slot. Same rules as start for the folder; the lane is never checked.
+const BRANCH_12 = 'feature/12-invite-by-email'
+const OPEN_12 = { 12: { state: 'OPEN', prd: 4 } }
+const resumeTwo = (folders) => {
+  const { responses, files } = foldersOf(folders)
+  return fakeIo(
+    {
+      'gh issue list': ISSUES,
+      'gh pr list': PRS,
+      [COMMENTS]: commentsOf([...ISSUES, ...PRS]),
+      'gh project item-list': { items: BOARD },
+      'git for-each-ref': `${BRANCH_9}\n`,
+      [`git show ${BRANCH_9}:.work/PROGRESS.md`]: PROGRESS,
+      'git branch --show-current': 'master\n',
+      'git cat-file': new Error('missing'),
+      'git switch': '',
+      ...responses,
+    },
+    { files },
+  )
+}
+const resumeNine = (io) => resume(io, { args: { numbers: [9], dryRun: false }, config: CONFIG2 })
+
+test('resume: with ticket occupied by another ticket it adds ticket2 as a worktree, never touching ticket', async () => {
+  const io = resumeTwo({ ticket: { branch: BRANCH_12 }, occupants: OPEN_12 })
+  await resumeNine(io)
+  assert.ok(
+    inOrder(inMain(io), ['git worktree prune', `git worktree add ${TICKET2} ${BRANCH_9}`]),
+    joined(io).join('\n'),
+  )
+  assert.ok(!joined(io).some((c) => c.includes(`-C ${TICKET} switch`)))
+})
+
+test('resume: the folder already on the branch is used and nothing is switched', async () => {
+  const io = resumeTwo({ ticket: { branch: 'master' }, ticket2: { branch: BRANCH_9 } })
+  await resumeNine(io)
+  assert.ok(!joined(io).some((c) => / switch | worktree add /.test(c)), joined(io).join('\n'))
+  assert.ok(io.calls.some((call) => slashes(call.join(' ')).startsWith(`git -C ${TICKET2} branch`)))
+})
+
+test('resume: run from a free ticket2 it switches that one, not the first free', async () => {
+  const io = resumeTwo({
+    ticket: { branch: 'master' },
+    ticket2: { branch: 'master' },
+    from: TICKET2,
+  })
+  await resumeNine(io)
+  assert.ok(joined(io).includes(`git -C ${TICKET2} switch ${BRANCH_9}`), joined(io).join('\n'))
+  assert.ok(!joined(io).some((c) => c.includes(`-C ${TICKET} switch`)))
+})
+
+test('resume: never checks the lane, a ticket of the same lane in the other folder does not stop it', async () => {
+  const io = resumeTwo({ ticket: { branch: BRANCH_12 }, occupants: OPEN_12 })
+  await resumeNine(io)
+  assert.ok(joined(io).some((c) => c.startsWith(`git worktree add ${TICKET2}`)))
+})
+
+test('resume: with no free folder it is refused naming each folder and its ticket', async () => {
+  const io = resumeTwo({
+    ticket: { branch: BRANCH_12 },
+    ticket2: { branch: 'bugfix/8-fix-login' },
+    occupants: { ...OPEN_12, 8: { state: 'OPEN', prd: 384 } },
+  })
+  await assert.rejects(resumeNine(io), (error) => {
+    assert.match(error.message, /\bticket\b[^\n]*#12/)
+    assert.match(error.message, /\bticket2\b[^\n]*#8/)
+    return true
+  })
+  assert.ok(!joined(io).some((c) => / switch | worktree add |pnpm install/.test(c)))
+})
+
+test('resume: a folder it creates, switches or finds on the branch gets the main settings.local.json', async () => {
+  for (const folders of [{}, { ticket: { branch: 'master' } }, { ticket: { branch: BRANCH_9 } }]) {
+    const io = resumeTwo({ ...folders, settings: SETTINGS })
+    await resumeNine(io)
+    assert.equal(io.writes[`${TICKET}/.claude/settings.local.json`], SETTINGS)
+  }
+})
+
+test('resume: it copies nothing when the main folder has no settings.local.json', async () => {
+  const io = resumeTwo({ ticket: { branch: 'master' } })
+  await resumeNine(io)
+  assert.ok(joined(io).includes(`git -C ${TICKET} switch ${BRANCH_9}`))
+  assert.ok(!Object.keys(io.writes).some((path) => path.endsWith('settings.local.json')))
 })

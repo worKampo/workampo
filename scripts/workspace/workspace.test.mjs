@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import { fakeIo } from '../work/test-support/fake-io.mjs'
 import { CONFIG, WORKSPACE } from '../work/test-support/fixtures.mjs'
 import { COMMON_DIR, commonDirAt, MAIN, slashes } from '../work/work-test-support.mjs'
+import * as workspace from './workspace.mjs'
 import {
   LOCAL_FILE,
   mainFolder,
@@ -22,7 +23,7 @@ const ioWith = (files = {}, main = MAIN) => fakeIo(commonDirAt(main), { files })
 const DRIVE = ['C', ':'].join('')
 
 test('workspace: the logical names and the local file name', () => {
-  assert.deepEqual(WORKSPACE_NAMES, ['ticket', 'prototype', 'reference'])
+  assert.deepEqual(WORKSPACE_NAMES, ['ticket', 'ticket2', 'prototype', 'reference'])
   assert.equal(LOCAL_FILE, 'workspace.local.yaml')
 })
 
@@ -146,4 +147,44 @@ test('workspace: the main folder with spaces and unicode keeps them', () => {
   const main = resolve(join('/dev', 'mi repo ñ', 'main'))
   const io = ioWith({}, main)
   assert.equal(folders(workspaceFolders({ config: CONFIG, io })).ticket, at(WORKSPACE.ticket, main))
+})
+
+// Ticket 450 decision 3: the ticket folders are slots, `ticket` then `ticket2`.
+const SECOND = '../second-wip'
+const CONFIG2 = { ...CONFIG, workspace: { ...WORKSPACE, ticket2: SECOND } }
+
+test('workspace: the ticket folders are ticket then ticket2, one constant', () => {
+  assert.deepEqual(workspace.TICKET_FOLDERS, ['ticket', 'ticket2'])
+  assert.ok(WORKSPACE_NAMES.includes('ticket2'))
+  for (const name of workspace.TICKET_FOLDERS) assert.ok(WORKSPACE_NAMES.includes(name))
+})
+
+test('workspace: the default of ticket2 resolves against the main folder, beside the others', () => {
+  const result = folders(workspaceFolders({ config: CONFIG2, io: ioWith() }))
+  assert.equal(result.ticket2, at(SECOND))
+  assert.equal(result.ticket, at(WORKSPACE.ticket))
+  assert.equal(slashes(workspaceFolder('ticket2', { config: CONFIG2, io: ioWith() })), at(SECOND))
+})
+
+test('workspace: the local file overrides ticket2 like any other name', () => {
+  const io = ioWith(local(['ticket2: ../elsewhere/second']))
+  assert.equal(
+    folders(workspaceFolders({ config: CONFIG2, io })).ticket2,
+    at('../elsewhere/second'),
+  )
+})
+
+test('workspace: ticket2 is checked like ticket (a folder inside the repo is an error)', () => {
+  const valid = ioWith(local(['ticket2: ../fine']))
+  assert.equal(folders(workspaceFolders({ config: CONFIG2, io: valid })).ticket2, at('../fine'))
+  const io = ioWith(local(['ticket2: apps']))
+  assert.throws(() => workspaceFolders({ config: CONFIG2, io }), /ticket2/)
+})
+
+test('workspace: ticket2 on the same folder as ticket is an error naming the file and both names', () => {
+  const io = ioWith(local([`ticket2: ${WORKSPACE.ticket}`]))
+  assert.throws(
+    () => workspaceFolders({ config: CONFIG2, io }),
+    /workspace\.local\.yaml: workspace\.ticket2 is the same folder as workspace\.ticket\b/,
+  )
 })

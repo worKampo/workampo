@@ -12,12 +12,15 @@ import {
 import {
   latestProgress,
   PROGRESS_FILE,
+  parentOf,
   progressSource,
   readComments,
   ticketFromBranch,
   trustedAuthors,
   tryRun,
 } from '../github-cli.mjs'
+import { LANES, laneOfPrd, readFolders, readPrdLane } from '../lanes/lanes.mjs'
+import { readOpenPrds } from '../order/readers.mjs'
 import { HELP } from '../work-args.mjs'
 
 const KEYS = [
@@ -32,13 +35,76 @@ const KEYS = [
   'done',
   'total',
   'branch',
+  'lane',
 ]
 const short = (t) => ({
   ...Object.fromEntries(KEYS.map((k) => [k, t[k]])),
   pr: t.pr && { number: t.pr.number, ci: t.pr.ci },
 })
-const json = (data, tickets) =>
-  JSON.stringify({ boardRead: !!data.board, tickets: tickets.map(short) })
+const json = ({ data, tickets, folders, warnings }) =>
+  JSON.stringify({
+    boardRead: !!data.board,
+    tickets: tickets.map(short),
+    folders: folders.map(({ name, ticket }) => ({ name, ticket })),
+    warnings,
+  })
+
+const LANE_TITLES = { technical: 'Carril técnico', product: 'Carril de producto' }
+const MISSING = 'falta: pnpm work start crea la carpeta'
+
+const reason = (error) => String(error.message).split(/\r?\n/)[0]
+const names = (labels) => (labels ?? []).map((l) => l?.name ?? l)
+
+// The lane of a PRD is its own label; a ticket's is its PRD's, and no PRD is the product lane.
+// A read that fails is a warning and the product lane, never silence.
+function withLanes(io, { tickets, data, config }) {
+  const warnings = []
+  const warn = (what, error) => warnings.push(`${what}: ${reason(error)}`)
+  let open = []
+  try {
+    open = readOpenPrds(io, { config })
+  } catch (error) {
+    warn('Aviso: no se pudieron leer los PRD abiertos, los carriles pueden ser incorrectos', error)
+  }
+  const laneOf = (ticket) => {
+    const issue = data.issues.find((i) => i.number === ticket.number) ?? { number: ticket.number }
+    if (names(issue.labels).includes('type:prd')) return laneOfPrd(issue)
+    let prd
+    try {
+      // Strict: only a 404 is "no PRD"; any other failure is a warning, never the product lane in silence.
+      prd = parentOf(io, { issue, config, strict: true })
+      return readPrdLane(io, { config, prd, openPrds: open })
+    } catch (error) {
+      const of = prd ? `del PRD #${prd}` : `de #${ticket.number}`
+      warn(`Aviso: no se pudo leer el carril ${of}, #${ticket.number} sale en producto`, error)
+      return 'product'
+    }
+  }
+  return { tickets: tickets.map((ticket) => ({ ...ticket, lane: laneOf(ticket) })), warnings }
+}
+
+function readTicketFolders(io, { config, warnings }) {
+  try {
+    return readFolders(io, { config })
+  } catch (error) {
+    warnings.push(`Aviso: no se pudieron leer las carpetas de ticket: ${reason(error)}`)
+    return []
+  }
+}
+
+function folderState(io, { dir, ticket }) {
+  if (ticket) return `#${ticket}`
+  return io.exists(dir) ? 'libre' : MISSING
+}
+
+function lanesText(io, { tickets, folders, warnings }) {
+  const groups = LANES.map((lane) => {
+    const own = tickets.filter((t) => t.lane === lane)
+    return [LANE_TITLES[lane], ...(own.length ? own.map((t) => `  ${statusLine(t)}`) : ['  —'])]
+  })
+  const held = folders.map((folder) => `  ${folder.name}: ${folderState(io, folder)}`)
+  return [...groups.flat(), 'Carpetas de ticket', ...held, ...warnings].join('\n')
+}
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 
@@ -77,14 +143,22 @@ export function help(io, config) {
 export function status(io, { args, config }) {
   const data = collect(config, io)
   if (!args.numbers.length) {
-    const tickets = activeTickets(data)
-    if (args.json) return io.log(json(data, tickets))
-    io.log(tickets.length ? tickets.map(statusLine).join('\n') : 'Nothing in progress.')
+    const lanes = withLanes(io, { tickets: activeTickets(data), data, config })
+    const { warnings } = lanes
+    const folders = readTicketFolders(io, { config, warnings })
+    const { tickets } = lanes
+    if (args.json) return io.log(json({ data, tickets, folders, warnings }))
+    io.log(lanesText(io, { tickets, folders, warnings }))
     return
   }
   for (const number of args.numbers) ensureIssue(io, { number, data })
-  const tickets = args.numbers.map((number) => buildTicket(number, data))
-  if (args.json) return io.log(json(data, tickets))
+  const { tickets, warnings } = withLanes(io, {
+    tickets: args.numbers.map((number) => buildTicket(number, data)),
+    data,
+    config,
+  })
+  const folders = readTicketFolders(io, { config, warnings })
+  if (args.json) return io.log(json({ data, tickets, folders, warnings }))
   const body = (number) => data.issues.find((issue) => issue.number === number).body
-  io.log(tickets.map((t) => statusDetail(t, body(t.number))).join('\n\n'))
+  io.log([...tickets.map((t) => statusDetail(t, body(t.number))), ...warnings].join('\n\n'))
 }

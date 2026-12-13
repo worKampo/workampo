@@ -135,8 +135,13 @@ test('start refuses when the main folder is on the ticket branch, before changin
   assert.deepEqual(io.writes, {})
 })
 
+// The folder's ticket is closed, so the folder is free (an open one would hold it).
+const CLOSED_12 = { 'gh issue view 12': { number: 12, state: 'CLOSED', body: '' } }
+
 test('start refuses a ticket folder on another branch with uncommitted changes', () => {
-  const io = startIo({}, { ticket: { branch: 'feature/12-invite-by-email', dirty: ' M a.mjs\n' } })
+  const io = startIo(CLOSED_12, {
+    ticket: { branch: 'feature/12-invite-by-email', dirty: ' M a.mjs\n' },
+  })
   assert.throws(() => start(io, { args: { numbers: [15] }, config: CONFIG }), /uncommitted/)
   const done = effects(io)
   assert.ok(
@@ -147,7 +152,7 @@ test('start refuses a ticket folder on another branch with uncommitted changes',
 })
 
 test('start switches a clean ticket folder on another branch with git -C, never adding a worktree', () => {
-  const io = startIo({}, { ticket: { branch: 'feature/12-invite-by-email' } })
+  const io = startIo(CLOSED_12, { ticket: { branch: 'feature/12-invite-by-email' } })
   start(io, { args: { numbers: [15] }, config: CONFIG })
   const done = effects(io)
   assert.ok(
