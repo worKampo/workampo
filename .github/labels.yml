@@ -35,6 +35,9 @@
 - name: area:backoffice
   color: "bfdadc"
   description: Support label, no living spec (ADR-0094)
+- name: lane:technical
+  color: "0e8a16"
+  description: PRD of the technical lane; any other PRD is in the product lane (ADR-0094)
 - name: size:S
   color: "c2e0c6"
   description: No business rule or new pattern (ADR-0092)
