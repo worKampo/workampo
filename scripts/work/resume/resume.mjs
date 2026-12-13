@@ -1,7 +1,14 @@
 import { activeTickets, buildTicket, collect, ensureIssue, statusLine } from '../board.mjs'
 import { actor, PROGRESS_FILE, tryRun } from '../github-cli.mjs'
+import { chooseFolder, readFolders } from '../lanes/lanes.mjs'
 import { readingBlock } from '../reading/reading.mjs'
-import { putOnBranch, ticketFolderState } from '../ticket-folder/ticket-folder.mjs'
+import {
+  folderOnBranch,
+  putOnBranch,
+  runFolder,
+  shareLocalSettings,
+  ticketFolderState,
+} from '../ticket-folder/ticket-folder.mjs'
 import { parseIssueNumber } from '../work-args.mjs'
 
 export function refHas(io, { branch, file }) {
@@ -44,13 +51,22 @@ export async function resume(io, { args, config }) {
   ensureIssue(io, { number, data })
   const ticket = buildTicket(number, data)
   if (!ticket.branch) throw new Error(`#${number} has no branch yet: pnpm work start ${number}`)
-  // The `ticket` folder goes on the branch, never the current one (ADR-0093). Checked also when the
-  // current folder is on it: that may be the main folder, which must go back to master.
-  const folder = ticketFolderState(io, { branch: ticket.branch, config })
-  if (folder.current !== ticket.branch) {
-    putOnBranch(folder, { branch: ticket.branch, act: actor(args, io) })
-    io.log(`The ticket folder ${folder.dir} is on ${ticket.branch}: open the session there.`)
+  // A ticket folder goes on the branch, never the current one (ADR-0093): the one already on it, else
+  // the free one it runs from, else the first free one. The lane is never checked: the ticket is
+  // started. Checked also when the current folder is on it: that may be the main folder, which must
+  // go back to master.
+  const branch = ticket.branch
+  const slot =
+    folderOnBranch(io, { branch, config }) ??
+    chooseFolder(readFolders(io, { config }), { branch, from: runFolder(io) })
+  const folder = ticketFolderState(io, { branch, folder: slot })
+  if (folder.current !== branch) {
+    putOnBranch(folder, { branch, act: actor(args, io) })
+    io.log(
+      `The ticket folder ${folder.name} (${folder.dir}) is on ${branch}: open the session there.`,
+    )
   }
+  shareLocalSettings(io, { dir: folder.dir, dryRun: args.dryRun })
   const extraFiles = ['.work/tasks.md', '.work/plan.md'].filter((file) =>
     refHas(io, { branch: ticket.branch, file }),
   )

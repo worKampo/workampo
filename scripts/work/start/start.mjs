@@ -4,12 +4,19 @@ import { hasLabel, sizeOf } from '../board/ticket-fields.mjs'
 import { assertIdentity } from '../github/identity.mjs'
 import { fetchRef, push, remoteOf } from '../github/push.mjs'
 import { actor, PROGRESS_FILE, parentOf, readBranches, viewIssue } from '../github-cli.mjs'
+import { chooseFolder, readFolders } from '../lanes/lanes.mjs'
 import { trailers } from '../pr/pr-text.mjs'
 import { readingBlock } from '../reading/reading.mjs'
 import { refHas } from '../resume/resume.mjs'
-import { putOnBranch, ticketFolderState } from '../ticket-folder/ticket-folder.mjs'
+import {
+  folderOnBranch,
+  putOnBranch,
+  runFolder,
+  shareLocalSettings,
+  ticketFolderState,
+} from '../ticket-folder/ticket-folder.mjs'
 
-import { checkOrder } from './order-check.mjs'
+import { checkLane, checkOrder } from './order-check.mjs'
 import { checkRefinement, fetchMaster } from './refinement-check.mjs'
 
 const SLUG_MAX = 40
@@ -60,43 +67,43 @@ export function start(io, { args, config }) {
     throw new Error(
       `#${number} has no size: label: the person confirms size:S, size:M or size:L first (ADR-0092).`,
     )
-  let parent
   const existing = readBranches(io).get(number)?.branch
   const branch = existing ?? branchName(issue)
-  // The main folder stays as it is: the ticket is worked in the `ticket` folder (ADR-0093).
-  const folder = ticketFolderState(io, { branch, config })
+  const ref = `refs/heads/${branch}`
+  const pushed = !existing && Boolean(io.run('git', ['ls-remote', remoteOf(config), ref]).trim())
+  let parent
+  if (existing || pushed) parent = parentOf(io, { issue, config })
+  else
+    try {
+      // Only a new branch: re-running start on a started ticket resumes it, so only here a failed
+      // parent read refuses.
+      parent = parentOf(io, { issue, config, strict: true })
+    } catch (error) {
+      throw new Error(`Refused: the order of #${number} cannot be checked: ${error.message}`)
+    }
+  // The main folder stays as it is: the ticket is worked in a ticket folder (ADR-0093).
+  const folder = ticketFolderState(io, {
+    branch,
+    folder: chooseSlot(io, { number, parent, branch, config }),
+  })
   // Never gh issue develop: GitHub closes an issue whose linked branch is merged, before the
   // observation window that closes a ticket (ADR-0092). `git branch`, never `switch -c`: it
   // creates the branch without checking it out here.
   // --no-track: the ticket branch must never pull from master; the person's push sets its upstream.
-  if (existing) {
-    parent = parentOf(io, { issue, config })
-    if (!hasLocalBranch(io, branch)) {
+  if (existing || pushed) {
+    if (pushed || !hasLocalBranch(io, branch)) {
       // The last fetched origin/<branch> may be old: the folder starts on the pushed code.
-      fetchRef({ ref: `refs/heads/${branch}`, config, io, act })
+      fetchRef({ ref, config, io, act })
       act('git', ['branch', '--no-track', branch, `origin/${branch}`])
     }
   } else {
-    const ref = `refs/heads/${branch}`
-    if (io.run('git', ['ls-remote', remoteOf(config), ref]).trim()) {
-      parent = parentOf(io, { issue, config })
-      fetchRef({ ref, config, io, act })
-      act('git', ['branch', '--no-track', branch, `origin/${branch}`])
-    } else {
-      // Only a new branch: re-running start on a started ticket resumes it, so only here a failed
-      // parent read refuses.
-      try {
-        parent = parentOf(io, { issue, config, strict: true })
-      } catch (error) {
-        throw new Error(`Refused: the order of #${number} cannot be checked: ${error.message}`)
-      }
-      const commentOrder = checkOrder(io, { number, parent, args, config, act })
-      const base = checkRefinement({ issue, args, config, io }) ?? fetchMaster({ config, io, act })
-      commentOrder()
-      act('git', ['branch', '--no-track', branch, base])
-    }
+    const commentOrder = checkOrder(io, { number, parent, args, config, act })
+    const base = checkRefinement({ issue, args, config, io }) ?? fetchMaster({ config, io, act })
+    commentOrder()
+    act('git', ['branch', '--no-track', branch, base])
   }
   putOnBranch(folder, { branch, act })
+  shareLocalSettings(io, { dir: folder.dir, dryRun: args.dryRun })
   if (refHas(io, { branch, file: PROGRESS_FILE }))
     io.log(`${PROGRESS_FILE} is already on ${branch}.`)
   else {
@@ -123,9 +130,19 @@ export function start(io, { args, config }) {
   moveCard(io, { issueUrl: issue.url, column: size === 'S' ? 'Build' : 'Define', args, config })
   push(io, { branch, args, config })
   io.log(
-    `#${number} started on ${branch} in the ticket folder ${folder.dir}: open its session there.`,
+    `#${number} started on ${branch} in the ticket folder ${folder.name} (${folder.dir}): open its session there.`,
   )
   io.log(readingBlock(io, { labels: issue.labels, dir: folder.dir }))
+}
+
+// The folder already on the branch; else, a ticket not yet in any folder passes the lane limit
+// and takes the folder the command runs from when it is free, else the first free one.
+function chooseSlot(io, { number, parent, branch, config }) {
+  const on = folderOnBranch(io, { branch, config })
+  if (on) return on
+  const folders = readFolders(io, { config })
+  checkLane(io, { number, parent, folders, config })
+  return chooseFolder(folders, { branch, from: runFolder(io) })
 }
 
 // readBranches merges local and origin/ refs; `git branch` needs to know if the local one exists.

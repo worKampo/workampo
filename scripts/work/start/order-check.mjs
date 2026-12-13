@@ -1,19 +1,74 @@
 import { writeProblems } from '../issue/write-rules.mjs'
+import { laneOfPrd } from '../lanes/lanes.mjs'
 import { readMilestone, readOpenBlockers, readOpenPrds } from '../order/readers.mjs'
 import { readSubIssues } from '../order/sub-issues.mjs'
 
 const list = (numbers) => numbers.map((n) => `#${n}`).join(', ')
 
+/**
+ * The lane of a PRD number (ADR-0094): from the open PRDs already read, else from its own labels (a
+ * closed PRD); no PRD is the product lane.
+ */
+function prdLane(io, { config, prd, open }) {
+  if (!prd) return 'product'
+  const known = open.find((p) => p.number === prd)
+  if (known) return laneOfPrd(known)
+  const labels = io.run('gh', [
+    'api',
+    `repos/${config.github.repository}/issues/${prd}`,
+    '--jq',
+    '[.labels[].name]',
+  ])
+  return laneOfPrd({ labels: JSON.parse(labels || '[]') })
+}
+
+/**
+ * Refuses a ticket not yet in any folder while another open ticket of its lane holds a ticket
+ * folder (ADR-0093): one ticket per lane. --out-of-order never skips it. `folders` as readFolders.
+ */
+export function checkLane(io, { number, parent, folders, config }) {
+  const others = folders.filter((folder) => folder.ticket !== null && folder.ticket !== number)
+  if (!others.length) return
+  let held
+  try {
+    const open = readOpenPrds(io, { config })
+    const lane = prdLane(io, { config, prd: parent, open })
+    held = others
+      .filter((folder) => prdLane(io, { config, prd: folder.prd, open }) === lane)
+      .map(
+        (folder) =>
+          `#${folder.ticket} of the ${lane} lane is in progress in the folder ${folder.name}`,
+      )
+  } catch (error) {
+    throw new Error(`Refused: the lane of #${number} cannot be checked: ${error.message}`)
+  }
+  if (held.length)
+    throw new Error(
+      `Refused: ${held.join('; ')}: one ticket per lane, until its issue closes (docs/process/cycle.md). --out-of-order does not skip it.`,
+    )
+}
+
 // The problems of starting `number` now (ADR-0094); a PRD in work.unorderedPrds is outside the chain.
+// The chain is the lane's: a blocker that is an open PRD of the other lane does not count.
 function orderProblems(io, { number, parent, config }) {
   const problems = readOpenBlockers(io, { config, number }).map(
     (m) => `#${number} is blocked by #${m} (open)`,
   )
   if (!parent) return problems
   const unordered = config.work.unorderedPrds
+  let open = null
+  const openPrds = () => {
+    open ??= readOpenPrds(io, { config })
+    return open
+  }
   if (!unordered.includes(parent)) {
-    for (const m of readOpenBlockers(io, { config, number: parent }))
+    const blockers = readOpenBlockers(io, { config, number: parent })
+    const lane = blockers.length ? prdLane(io, { config, prd: parent, open: openPrds() }) : null
+    for (const m of blockers) {
+      const blocker = openPrds().find((p) => p.number === m)
+      if (blocker && laneOfPrd(blocker) !== lane) continue
       problems.push(`PRD #${parent} is blocked by #${m} (open)`)
+    }
     const subs = readSubIssues(io, { config, prd: parent })
     const at = subs.findIndex((s) => s.number === number)
     if (at === -1)
@@ -27,9 +82,10 @@ function orderProblems(io, { number, parent, config }) {
       )
   }
   const milestone = readMilestone(io, { config, prd: parent })
-  const open = readOpenPrds(io, { config })
+  // Global, not per lane: the milestone rule is not part of the chain.
+  const all = openPrds()
   if (milestone === 'Post-MVP') {
-    const mvp = open
+    const mvp = all
       .filter((p) => p.milestone?.title === 'MVP' && !unordered.includes(p.number))
       .map((p) => p.number)
     if (mvp.length)

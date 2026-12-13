@@ -4,7 +4,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { BRANCH_15 } from '../test-support/fixtures.mjs'
-import { itFails } from '../test-support/it-fails.mjs'
 import { inOrder, joined, refusal, slashes, TICKET_DIR } from '../work-test-support.mjs'
 import { start } from './start.mjs'
 import { effects, orderResponses, prd, said, sub, TICKET } from './start.test-support.mjs'
@@ -43,19 +42,16 @@ const TECH_9 = { 9: { state: 'OPEN', prd: 384 } }
 const PRODUCT_9 = { 9: { state: 'OPEN', prd: 13 } }
 
 // Decision 5: which folder
-itFails(
-  'start: with ticket occupied by a ticket of the other lane, ticket 15 goes to a missing ticket2',
-  async () => {
-    const { io, error } = await go({}, { ticket: { branch: BRANCH_9 }, occupants: TECH_9 })
-    assert.equal(error, null)
-    assert.ok(
-      inOrder(effects(io), [`git worktree prune`, `git worktree add ${TICKET2} ${BRANCH_15}`]),
-      effects(io).join('\n'),
-    )
-    assert.ok(!effects(io).some((c) => c.includes(`-C ${TICKET} `)), effects(io).join('\n'))
-    assert.ok(slashes(said(io)).includes(TICKET2), said(io))
-  },
-)
+test('start: with ticket occupied by a ticket of the other lane, ticket 15 goes to a missing ticket2', async () => {
+  const { io, error } = await go({}, { ticket: { branch: BRANCH_9 }, occupants: TECH_9 })
+  assert.equal(error, null)
+  assert.ok(
+    inOrder(effects(io), [`git worktree prune`, `git worktree add ${TICKET2} ${BRANCH_15}`]),
+    effects(io).join('\n'),
+  )
+  assert.ok(!effects(io).some((c) => c.includes(`-C ${TICKET} `)), effects(io).join('\n'))
+  assert.ok(slashes(said(io)).includes(TICKET2), said(io))
+})
 
 test('start: a free ticket whose issue is closed is the first free folder', async () => {
   const { io, error } = await go(
@@ -66,18 +62,15 @@ test('start: a free ticket whose issue is closed is the first free folder', asyn
   assert.ok(effects(io).includes(`git -C ${TICKET} switch ${BRANCH_15}`), effects(io).join('\n'))
 })
 
-itFails(
-  'start: the folder already on the ticket branch is used, even when the other is free',
-  async () => {
-    const { io, error } = await go(
-      {},
-      { ticket: { branch: 'master' }, ticket2: { branch: BRANCH_15 } },
-    )
-    assert.equal(error, null)
-    assert.ok(!added(io).length, added(io).join('\n'))
-    assert.ok(joined(io).some((c) => c.startsWith(`git -C ${TICKET2} add -- .work/PROGRESS.md`)))
-  },
-)
+test('start: the folder already on the ticket branch is used, even when the other is free', async () => {
+  const { io, error } = await go(
+    {},
+    { ticket: { branch: 'master' }, ticket2: { branch: BRANCH_15 } },
+  )
+  assert.equal(error, null)
+  assert.ok(!added(io).length, added(io).join('\n'))
+  assert.ok(joined(io).some((c) => c.startsWith(`git -C ${TICKET2} add -- .work/PROGRESS.md`)))
+})
 
 test('start: a ticket already in a folder is not refused by the lane limit', async () => {
   const { error } = await go(
@@ -87,7 +80,7 @@ test('start: a ticket already in a folder is not refused by the lane limit', asy
   assert.equal(error, null)
 })
 
-itFails('start: run from a free ticket2 it uses that folder, not the first free one', async () => {
+test('start: run from a free ticket2 it uses that folder, not the first free one', async () => {
   const { io, error } = await go(
     {},
     { ticket: { branch: 'master' }, ticket2: { branch: 'master' }, from: TICKET2_DIR },
@@ -97,22 +90,19 @@ itFails('start: run from a free ticket2 it uses that folder, not the first free 
   assert.ok(!effects(io).some((c) => c.includes(`-C ${TICKET} `)))
 })
 
-itFails(
-  'start: run from an occupied ticket folder it uses the first free one instead',
-  async () => {
-    const { io, error } = await go(
-      {},
-      {
-        ticket: { branch: BRANCH_9 },
-        ticket2: { branch: 'master' },
-        from: TICKET_DIR,
-        occupants: TECH_9,
-      },
-    )
-    assert.equal(error, null)
-    assert.ok(effects(io).includes(`git -C ${TICKET2} switch ${BRANCH_15}`), effects(io).join('\n'))
-  },
-)
+test('start: run from an occupied ticket folder it uses the first free one instead', async () => {
+  const { io, error } = await go(
+    {},
+    {
+      ticket: { branch: BRANCH_9 },
+      ticket2: { branch: 'master' },
+      from: TICKET_DIR,
+      occupants: TECH_9,
+    },
+  )
+  assert.equal(error, null)
+  assert.ok(effects(io).includes(`git -C ${TICKET2} switch ${BRANCH_15}`), effects(io).join('\n'))
+})
 
 test('start: a free folder with uncommitted changes is refused, never switched', async () => {
   const result = await go({}, { ticket: { branch: 'master', dirty: ' M a.mjs\n' } })
@@ -120,36 +110,27 @@ test('start: a free folder with uncommitted changes is refused, never switched',
 })
 
 // Decision 5: none free
-itFails(
-  'start: with no free ticket folder it is refused naming each folder and its ticket',
-  async () => {
-    const result = await go(
-      {},
-      {
-        ticket: { branch: BRANCH_9 },
-        ticket2: { branch: BRANCH_8 },
-        occupants: { ...TECH_9, 8: { state: 'OPEN', prd: 380 } },
-      },
-    )
-    const message = nothingDone(result)
-    assert.match(message, /\bticket\b[^\n]*#9/)
-    assert.match(message, /\bticket2\b[^\n]*#8/)
-  },
-)
+test('start: with no free ticket folder it is refused naming each folder and its ticket', async () => {
+  const result = await go(
+    {},
+    {
+      ticket: { branch: BRANCH_9 },
+      ticket2: { branch: BRANCH_8 },
+      occupants: { ...TECH_9, 8: { state: 'OPEN', prd: 380 } },
+    },
+  )
+  const message = nothingDone(result)
+  assert.match(message, /\bticket\b[^\n]*#9/)
+  assert.match(message, /\bticket2\b[^\n]*#8/)
+})
 
 // Decision 6: the lane limit
-itFails(
-  'start: another open ticket of the same lane in a folder refuses it, naming the ticket, lane and folder',
-  async () => {
-    const result = await go({}, { ticket: { branch: BRANCH_9 }, occupants: PRODUCT_9 })
-    assert.match(
-      nothingDone(result),
-      /#9 of the product lane is in progress in the folder ticket\b/,
-    )
-  },
-)
+test('start: another open ticket of the same lane in a folder refuses it, naming the ticket, lane and folder', async () => {
+  const result = await go({}, { ticket: { branch: BRANCH_9 }, occupants: PRODUCT_9 })
+  assert.match(nothingDone(result), /#9 of the product lane is in progress in the folder ticket\b/)
+})
 
-itFails('start: --out-of-order does not skip the lane limit', async () => {
+test('start: --out-of-order does not skip the lane limit', async () => {
   const result = await go(
     {},
     {
@@ -161,7 +142,7 @@ itFails('start: --out-of-order does not skip the lane limit', async () => {
   assert.match(nothingDone(result), /#9 of the product lane is in progress/)
 })
 
-itFails('start: the lane limit names the folder ticket2 when that is the one in use', async () => {
+test('start: the lane limit names the folder ticket2 when that is the one in use', async () => {
   const result = await go(
     {},
     { ticket: { branch: 'master' }, ticket2: { branch: BRANCH_9 }, occupants: PRODUCT_9 },
@@ -169,7 +150,7 @@ itFails('start: the lane limit names the folder ticket2 when that is the one in 
   assert.match(nothingDone(result), /#9 of the product lane is in progress in the folder ticket2/)
 })
 
-itFails('start: a ticket with no PRD is in the product lane', async () => {
+test('start: a ticket with no PRD is in the product lane', async () => {
   const result = await go(
     {
       'gh issue view 15': {
@@ -186,21 +167,18 @@ itFails('start: a ticket with no PRD is in the product lane', async () => {
 })
 
 // Decision 7: the order of the ticket's lane
-itFails(
-  'start: an open blocker of the PRD that is a PRD of the other lane is not an order problem',
-  async () => {
-    const { io, error } = await go(
-      orderResponses({
-        openPrds: PRDS,
-        subIssues: { 12: [sub(15)] },
-        blockedBy: { 12: [380] },
-      }),
-      {},
-    )
-    assert.equal(error, null)
-    assert.ok(effects(io).some((c) => c.startsWith('git branch --no-track')))
-  },
-)
+test('start: an open blocker of the PRD that is a PRD of the other lane is not an order problem', async () => {
+  const { io, error } = await go(
+    orderResponses({
+      openPrds: PRDS,
+      subIssues: { 12: [sub(15)] },
+      blockedBy: { 12: [380] },
+    }),
+    {},
+  )
+  assert.equal(error, null)
+  assert.ok(effects(io).some((c) => c.startsWith('git branch --no-track')))
+})
 
 test('start: an open blocker of the PRD that is a PRD of the same lane is refused', async () => {
   const { error } = await go(
@@ -235,16 +213,13 @@ test('start: the Post-MVP rule stays global: an open MVP PRD of the other lane c
 })
 
 // Decision 12: the local settings
-itFails(
-  'start: a folder it creates gets a copy of the main folder settings.local.json',
-  async () => {
-    const { io, error } = await go({}, { settings: SETTINGS })
-    assert.equal(error, null)
-    assert.equal(io.writes[`${TICKET}/.claude/settings.local.json`], SETTINGS)
-  },
-)
+test('start: a folder it creates gets a copy of the main folder settings.local.json', async () => {
+  const { io, error } = await go({}, { settings: SETTINGS })
+  assert.equal(error, null)
+  assert.equal(io.writes[`${TICKET}/.claude/settings.local.json`], SETTINGS)
+})
 
-itFails('start: a folder it switches gets the copy too', async () => {
+test('start: a folder it switches gets the copy too', async () => {
   const { io } = await go({}, { ticket: { branch: 'master' }, settings: SETTINGS })
   assert.equal(io.writes[`${TICKET}/.claude/settings.local.json`], SETTINGS)
 })

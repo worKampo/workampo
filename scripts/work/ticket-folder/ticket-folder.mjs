@@ -1,28 +1,57 @@
-// The `ticket` folder (ADR-0093): one linked worktree reused by every ticket. start and resume put it
-// on the ticket's branch; the main folder is never switched (docs/procedures/work.md#the-ticket-folder).
+// The ticket folders (ADR-0093): linked worktrees reused by every ticket, used as slots. start and
+// resume put one on the ticket's branch; the main folder is never switched
+// (docs/procedures/work.md#the-ticket-folder).
 import { join, resolve } from 'node:path'
-import { mainFolder, workspaceFolder } from '../../workspace/workspace.mjs'
+import { mainFolder, TICKET_FOLDERS, workspaceFolders } from '../../workspace/workspace.mjs'
+
+/**
+ * The ticket folder already on `branch`, { name, dir }, or null. Only git is read: no issue, so a
+ * folder already on the ticket's branch is found without reading what the other folders hold.
+ */
+export function folderOnBranch(io, { branch, config }) {
+  const dirs = workspaceFolders({ config, io })
+  const name = TICKET_FOLDERS.find((folder) => {
+    const dir = dirs[folder]
+    if (dir === undefined || !io.exists(dir)) return false
+    try {
+      return io.run('git', ['-C', dir, 'branch', '--show-current']).trim() === branch
+    } catch {
+      return false
+    }
+  })
+  return name ? { name, dir: dirs[name] } : null
+}
+
+/** The top folder of the worktree the command runs from, or null outside one. */
+export function runFolder(io) {
+  try {
+    return io.run('git', ['rev-parse', '--show-toplevel']).trim() || null
+  } catch {
+    return null
+  }
+}
 
 // Refuses before anything changes: git checks out a branch in one worktree only, and switching a
-// folder with uncommitted changes would carry them to another ticket.
-export function ticketFolderState(io, { branch, config }) {
-  const dir = workspaceFolder('ticket', { config, io })
+// folder with uncommitted changes would carry them to another ticket. `folder` is the chosen ticket
+// folder, { name, dir }.
+export function ticketFolderState(io, { branch, folder }) {
+  const { name, dir } = folder
   const main = mainFolder(io)
   if (io.run('git', ['-C', main, 'branch', '--show-current']).trim() === branch)
     throw new Error(
       `The main folder is on ${branch}: switch the main folder to master first (git switch master there); the ticket is worked in ${dir}.`,
     )
-  if (!io.exists(dir)) return { dir, current: null }
-  refuseUnlessLinkedWorktree(io, { dir, main })
+  if (!io.exists(dir)) return { name, dir, current: null }
+  refuseUnlessLinkedWorktree(io, { name, dir, main })
   const current = io.run('git', ['-C', dir, 'branch', '--show-current']).trim()
   if (
     current !== branch &&
     io.run('git', ['-C', dir, 'status', '--porcelain', '--untracked-files=all']).trim()
   )
     throw new Error(
-      `The ticket folder ${dir} has uncommitted changes on ${current || 'a detached HEAD'}: commit or stash them there first.`,
+      `The ticket folder ${name} (${dir}) has uncommitted changes on ${current || 'a detached HEAD'}: commit or stash them there first.`,
     )
-  return { dir, current }
+  return { name, dir, current }
 }
 
 /** Two paths name the same folder (Windows paths ignore case, and either slash works). */
@@ -33,10 +62,10 @@ export const samePath = (a, b) => {
 
 // A link to the main folder, or a folder of another repo, passes every path check: git says which
 // worktree the folder really is. Only a linked worktree of this repo is switched.
-function refuseUnlessLinkedWorktree(io, { dir, main }) {
+function refuseUnlessLinkedWorktree(io, { name, dir, main }) {
   const refuse = () =>
     new Error(
-      `The ticket folder ${dir} is not a linked worktree of this repo (it is the main folder, a link to it, another repo or no repo): fix workspace.ticket (docs/procedures/work.md#the-ticket-folder).`,
+      `The ticket folder ${dir} is not a linked worktree of this repo (it is the main folder, a link to it, another repo or no repo): fix workspace.${name} (docs/procedures/work.md#the-ticket-folder).`,
     )
   let answer
   try {
@@ -82,4 +111,13 @@ export function copyLocalSettings(io, { dir, main }) {
   if (!io.exists(source)) return false
   io.writeFile(join(dir, ...LOCAL_SETTINGS), io.readFile(source))
   return true
+}
+
+/** copyLocalSettings from the main folder, or with --dry-run only what it would copy. */
+export function shareLocalSettings(io, { dir, dryRun }) {
+  const main = mainFolder(io)
+  if (!dryRun) return copyLocalSettings(io, { dir, main })
+  if (io.exists(join(main, ...LOCAL_SETTINGS)))
+    io.log(`Would copy ${join(...LOCAL_SETTINGS)} from the main folder to ${dir}.`)
+  return false
 }
