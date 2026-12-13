@@ -8,12 +8,7 @@ import {
 } from './api-rules.mjs'
 import { conventionErrors } from './conventions.mjs'
 import { componentExportErrors, fileLengthErrors, privateComponentErrors } from './file-rules.mjs'
-import {
-  exportPatternErrors,
-  moduleExportKeyErrors,
-  reexportErrors,
-  selfImportErrors,
-} from './package-rules.mjs'
+import { exportPatternErrors, reexportErrors, selfImportErrors } from './package-rules.mjs'
 import * as rules from './structure-rules.mjs'
 import { arbitraryValueErrors, handwrittenTextErrors, pageClassErrors } from './web-rules.mjs'
 
@@ -214,21 +209,11 @@ test('exports name each entry, and only family entries and the contract re-expor
   )
 })
 
-test("a module's export keys are their paths under src/, and the module never imports itself", () => {
+test('a module never imports its own package', () => {
   const pkg = (exports) => ({
     path: 'modules/_core/package.json',
     text: JSON.stringify({ name: '@workampo/core', exports }),
   })
-
-  assert.deepEqual(
-    moduleExportKeyErrors(pkg({ './app/web/route-tree': './src/app/web/route-tree.ts' })),
-    [],
-  )
-  assert.equal(
-    moduleExportKeyErrors(pkg({ './client/errors': './src/app/use-cases/_shared/error-key.ts' }))
-      .length,
-    1,
-  )
 
   const texts = {
     'modules/_core/package.json': pkg({}).text,

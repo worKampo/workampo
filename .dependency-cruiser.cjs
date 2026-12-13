@@ -145,6 +145,8 @@ module.exports = {
         pathNot: [
           '^modules/_core/src/server/use-cases/access/identity/',
           '^modules/_core/src/server/use-cases/access/access\\.test-support\\.ts$',
+          // The server/testing gate, which no-tests-in-production keeps out of production code.
+          '^modules/_core/src/server/testing\\.ts$',
           '^apps/api/test/',
           '\\.test\\.tsx?$',
         ],
@@ -279,7 +281,7 @@ module.exports = {
     {
       name: 'no-tests-in-production',
       comment:
-        'Production code never imports a test, an e2e scenario or a contract suite (ADR-0029).',
+        "Production code never imports a test, an e2e scenario, a contract suite (ADR-0029) or a module's server/testing gate (ADR-0079).",
       severity: 'error',
       from: {
         pathNot: [
@@ -291,7 +293,21 @@ module.exports = {
           '/test/',
         ],
       },
-      to: { path: ['\\.(test|e2e|contract)\\.tsx?$', '\\.test-support\\.tsx?$'] },
+      to: {
+        path: [
+          '\\.(test|e2e|contract)\\.tsx?$',
+          '\\.test-support\\.tsx?$',
+          '^modules/[^/]+/src/server/testing\\.ts$',
+        ],
+      },
+    },
+    {
+      name: 'gates-only-from-outside',
+      comment:
+        "A module's layer gates are for the apps and the other modules; inside it, its # aliases and direct paths (ADR-0079).",
+      severity: 'error',
+      from: { path: '^modules/([^/]+)/' },
+      to: { path: '^modules/$1/src/(domain|server|server/testing|app/use-cases|app/web)\\.ts$' },
     },
   ],
   options: {

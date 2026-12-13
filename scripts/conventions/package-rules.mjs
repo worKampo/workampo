@@ -13,17 +13,42 @@ export function exportPatternErrors({ path, text }) {
     .map((key) => `${path}: exports "${key}" is a pattern; name each entry other packages use`)
 }
 
-// A module's public key is its file's path under src/, so a reader finds the file from the import (ADR-0079).
+// A module's public surface is one gate per layer (ADR-0079), never one entry per file; a new app layer
+// (app/bo, app/mobile) adds its gate here and in gates-only-from-outside of .dependency-cruiser.cjs.
+const MODULE_GATES = ['domain', 'server', 'server/testing', 'app/use-cases', 'app/web']
+const GATE_FILE = new RegExp(`^modules/[^/]+/src/(?:${MODULE_GATES.join('|')})\\.ts$`)
+
+// Each export key is a layer gate, and its file is the key's path under src/, so a reader finds it.
 export function moduleExportKeyErrors({ path, text }) {
   if (!/^modules\/[^/]+\/package\.json$/.test(path)) return []
 
-  return Object.entries(JSON.parse(text).exports ?? {})
-    .filter(
-      ([key, value]) => ![`./src/${key.slice(2)}.ts`, `./src/${key.slice(2)}.tsx`].includes(value),
-    )
-    .map(
-      ([key, value]) => `${path}: exports "${key}" must name its path under src/, not "${value}"`,
-    )
+  return Object.entries(JSON.parse(text).exports ?? {}).flatMap(([key, value]) => {
+    if (!MODULE_GATES.includes(key.slice(2)))
+      return [
+        `${path}: exports "${key}" is not a layer gate; use one of ./${MODULE_GATES.join(', ./')}`,
+      ]
+    if (value !== `./src/${key.slice(2)}.ts`)
+      return [
+        `${path}: exports "${key}" must point to its gate ./src/${key.slice(2)}.ts, not "${value}"`,
+      ]
+
+    return []
+  })
+}
+
+// A gate only re-exports a list written by hand: no export *, nothing defined, nothing else.
+export function moduleGateErrors({ path, text }) {
+  if (!GATE_FILE.test(path)) return []
+
+  const rest = text
+    .replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')
+    .replace(/^export (?:type )?\{[^}]*\} from '[^']+';?$/gm, '')
+
+  return rest.trim()
+    ? [
+        `${path}: a gate only re-exports names it lists (export { a, b } from '…'); it defines nothing`,
+      ]
+    : []
 }
 
 // Inside a module the layers use its # aliases; its package name is for the apps and other modules.

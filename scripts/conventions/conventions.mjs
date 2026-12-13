@@ -19,6 +19,7 @@ import {
 import {
   exportPatternErrors,
   moduleExportKeyErrors,
+  moduleGateErrors,
   reexportErrors,
   selfImportErrors,
 } from './package-rules.mjs'
@@ -43,6 +44,7 @@ const PER_FILE = [
   pageClassErrors,
   exportPatternErrors,
   moduleExportKeyErrors,
+  moduleGateErrors,
   reexportErrors,
   fileLengthErrors,
   testFileLengthErrors,

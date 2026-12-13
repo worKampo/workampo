@@ -1,5 +1,5 @@
 import { exports } from 'cloudflare:workers'
-import { FAKE_VALID_CODE } from '@workampo/core/server/use-cases/access/identity/fake-identities'
+import { FAKE_VALID_CODE } from '@workampo/core/server/testing'
 import { newIp } from '@workampo/server/testing/api-requests'
 
 // The Worker test's own requests: the core keeps its test helpers unexported (the person, 2026-12-02).
