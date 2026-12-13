@@ -1,18 +1,19 @@
 import type { ComponentProps, ReactNode } from 'react'
 import { cx } from '../_shared/cx'
+import { FeedbackIcons } from './feedback-icons'
 
 const VARIANTS = {
   negative: {
     role: 'alert',
     colors: 'border-neg-border bg-neg-bg',
     icon: 'text-neg',
-    glyph: 'M12 8v5M12 16h.01',
+    glyph: FeedbackIcons.bannerNegative,
   },
   info: {
     role: 'status',
     colors: 'border-info-border bg-info-bg',
     icon: 'text-info',
-    glyph: 'M12 11v5M12 8h.01',
+    glyph: FeedbackIcons.bannerInfo,
   },
 }
 
@@ -42,19 +43,7 @@ export function Banner({
       )}
       {...props}
     >
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        className={cx('size-4 shrink-0', !action && 'mt-0.5', tone.icon)}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <circle cx="12" cy="12" r="9" />
-        <path d={tone.glyph} />
-      </svg>
+      {tone.glyph(cx('size-4 shrink-0', !action && 'mt-0.5', tone.icon))}
       <div className="min-w-0 grow">{children}</div>
       {action && <div className="ms-auto shrink-0">{action}</div>}
     </div>

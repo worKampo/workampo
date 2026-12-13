@@ -93,3 +93,15 @@ export function privateComponentErrors({ path, text }) {
     `${path}: ${names.length} components that are not exported (${names.join(', ')}), more than ${MAX_PRIVATE_COMPONENTS}; icons count; move them to their own files`,
   ]
 }
+
+// The files that may hold an `<svg>`: an icons file (`app-shell-icons.tsx`, `menu-icon.tsx`), the logo, and
+// the helpers of tests. A component never draws its own icon (rule 4).
+const SVG_FILE = /(?:^|[-/])icons?\.tsx$|\/logo-mark\.tsx$|\.test-support\.tsx$|\/test-support\//
+
+export function inlineIconErrors({ path, text }) {
+  if (!isTsx(path) || SVG_FILE.test(path) || !/<svg[\s>/]/.test(text)) return []
+
+  return [
+    `${path}: an <svg> inline in a component; move it to the icons file of its folder or family (rule 4 of "Short files of one kind")`,
+  ]
+}

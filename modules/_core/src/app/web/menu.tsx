@@ -3,6 +3,7 @@ import type { NavItem } from '@workampo/ui/layout'
 import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
 import { coreModule } from '#module'
+import { CoreMenuIcons } from './_shared/menu/core-menu-icons'
 
 // The shell's link, given to each section: the layout stays out of the entry bundle, which mounts the menu.
 type NavLink = ReturnType<typeof createLink<typeof NavItem>>
@@ -20,7 +21,7 @@ function CoreItems({ slug, NavLink }: { slug: string; NavLink: NavLink }) {
     <NavLink
       to="/c/$slug"
       params={{ slug }}
-      icon={<HomeIcon />}
+      icon={CoreMenuIcons.home}
       label={t('shell.home')}
       activeOptions={{ exact: true }}
       activeProps={{ current: true }}
@@ -29,21 +30,3 @@ function CoreItems({ slug, NavLink }: { slug: string; NavLink: NavLink }) {
 }
 
 export const coreMenu: MenuSection = { module: coreModule.id, Items: CoreItems }
-
-function HomeIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      width={16}
-      height={16}
-    >
-      <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
-    </svg>
-  )
-}

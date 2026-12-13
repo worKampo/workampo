@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { cx } from '../_shared/cx'
 import { avatarColourSlot, avatarInitials } from './avatar-initials'
+import { ContentIcons } from './content-icons'
 
 // Whole class names, so Tailwind finds them; the order is the palette slot.
 const COLOURS = [
@@ -58,19 +59,7 @@ export function Avatar({
         colour,
       )}
     >
-      {initials ?? (
-        <svg
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          className="size-1/2"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <circle cx="12" cy="8" r="4" />
-          <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
-        </svg>
-      )}
+      {initials ?? ContentIcons.person}
     </span>
   )
 }

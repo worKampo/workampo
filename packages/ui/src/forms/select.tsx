@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react'
 import { cx } from '../_shared/cx'
 import { controlBox } from './field-box'
+import { FormsIcons } from './forms-icons'
 
 // docs/design/components.md, "Fields": same box as Input, chevron at the right, padding-right 32.
 export function Select({ className, children, ...props }: ComponentProps<'select'>) {
@@ -16,18 +17,7 @@ export function Select({ className, children, ...props }: ComponentProps<'select
       >
         {children}
       </select>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 16 16"
-        className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-text-2"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="m4 6 4 4 4-4" />
-      </svg>
+      {FormsIcons.select}
     </div>
   )
 }
