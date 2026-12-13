@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm'
 import { assignments } from '#server/db/schema/shard.d1'
-import { shardClient } from '../../_shared/tenancy/shard.d1.repo'
+import { shardClient } from '../../_shared/_repo/shard.d1.repo'
 
 export async function assignmentRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {
   const db = await shardClient(env, shardId)

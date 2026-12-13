@@ -88,7 +88,7 @@ test('an app-core hook folder needs its API use case twin; hooks at the domain r
   )
 })
 
-test('repos live only in _repo/ and API clients only in _api/; _shared/ is out', () => {
+test('repos live only in _repo/ and API clients only in _api/, in _shared/ too', () => {
   assert.equal(rules.layerFolderErrors(['apps/api/src/access/data/member.d1.repo.ts']).length, 1)
   assert.deepEqual(rules.layerFolderErrors(['apps/api/src/access/_repo/member.d1.repo.ts']), [])
   assert.equal(
@@ -106,10 +106,8 @@ test('repos live only in _repo/ and API clients only in _api/; _shared/ is out',
     ]),
     [],
   )
-  assert.deepEqual(
-    rules.layerFolderErrors(['apps/api/src/_shared/rate-limit/rate-limit.d1.repo.ts']),
-    [],
-  )
+  const inShared = 'apps/api/src/_shared/rate-limit/rate-limit.d1.repo.ts'
+  assert.equal(rules.layerFolderErrors([inShared]).length, 1)
 })
 
 test('a router only chains .route()', () => {

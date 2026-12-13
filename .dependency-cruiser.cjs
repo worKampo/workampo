@@ -125,6 +125,17 @@ module.exports = {
       to: { path: '^modules/$1/src/$2/[^_/][^/]*/.+/', pathNot: '^modules/$1/src/$2/$3/' },
     },
     {
+      name: 'repos-of-own-domain-or-shared',
+      comment:
+        'A domain of use-cases/ imports only the repos of its own _repo/ and of _shared/_repo/ (ADR-0090).',
+      severity: 'error',
+      from: { path: '^modules/([^/]+)/src/server/use-cases/([^/]+)/' },
+      to: {
+        path: '\\.repo\\.ts$',
+        pathNot: '^modules/$1/src/server/use-cases/($2|_shared)/_repo/',
+      },
+    },
+    {
       name: 'identity-provider-seam',
       comment:
         'Only _shared/identity/ picks and uses an identity provider implementation (ADR-0071).',
