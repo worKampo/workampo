@@ -3,7 +3,7 @@ import { rethrowUniqueViolation } from '@workampo/server/db/unique-violation-err
 import { and, eq, isNull } from 'drizzle-orm'
 import { companies, members, users } from '#server/db/schema/global.d1'
 import { assignments, type companyProfiles } from '#server/db/schema/shard.d1'
-import { shardClient } from '../../_shared/tenancy/shard.d1.repo'
+import { shardClient } from '../../_shared/_repo/shard.d1.repo'
 import { companyContactRepo } from './company-contact.d1.repo'
 import { companyCreationRequestRepo } from './company-creation-request.d1.repo'
 import { companyProfileRepo } from './company-profile.d1.repo'

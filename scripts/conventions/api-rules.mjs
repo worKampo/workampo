@@ -8,7 +8,7 @@ const isTest = (path) =>
 
 // Each provider called over HTTP names its host only in its adapter.
 const PROVIDER_HOSTS = {
-  'api.workos.com': 'modules/_core/src/server/use-cases/_shared/identity/workos-',
+  'api.workos.com': 'modules/_core/src/server/use-cases/access/identity/workos-',
 }
 
 // Only the deploy metadata is read from the raw bindings, so /health answers even when the
@@ -59,7 +59,7 @@ export function databaseBindingErrors({ path, text }) {
 
 // The D1Database type only in repos and the D1 clients of packages/server/src/db/, in any code file of
 // apps, modules and packages; logic names GlobalDbEnv. _shared/rate-limit/ stays out on purpose: it is a
-// critical path whose limit is built on D1 (ADR-0073), and a change of database redoes it with its repo.
+// critical path whose limit is built on D1 (ADR-0073), and a change of database redoes that logic too.
 // It counts only at the root of an app's src/ or a module's use-cases/. The generated Worker types and
 // the bindings of packages/server's tests are declarations, so they are out too. A module's db
 // integration tests inspect its own database beside the schema, as _shared/db/ allowed before.

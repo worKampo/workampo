@@ -101,7 +101,7 @@ const LAYER_FOLDERS = [
 export function layerFolderErrors(files) {
   return files
     .filter((path) =>
-      /^(?:(?:apps|packages)\/[^/]+\/src|modules\/[^/]+\/src\/(?:server\/use-cases|app\/use-cases|domain|app\/web))\/(?!_shared\/)[^/]+\//.test(
+      /^(?:(?:apps|packages)\/[^/]+\/src|modules\/[^/]+\/src\/(?:server\/use-cases|app\/use-cases|domain|app\/web))\/[^/]+\//.test(
         path,
       ),
     )

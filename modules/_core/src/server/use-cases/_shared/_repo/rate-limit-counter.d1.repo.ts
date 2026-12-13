@@ -2,7 +2,7 @@ import { globalDb } from '@workampo/server/db/d1-global-db'
 import { lt, sql } from 'drizzle-orm'
 import { rateLimitCounters } from '#server/db/schema/global.d1'
 
-export function rateLimitRepo(env: { DB_GLOBAL: D1Database }) {
+export function rateLimitCounterRepo(env: { DB_GLOBAL: D1Database }) {
   const db = globalDb(env)
 
   return {

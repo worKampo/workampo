@@ -1,5 +1,5 @@
 import { sha256Hex } from '@workampo/server/crypto/sha256-hex'
-import { rateLimitRepo } from './rate-limit.d1.repo'
+import { rateLimitCounterRepo } from '../_repo/rate-limit-counter.d1.repo'
 import {
   isOverLimit,
   type RateLimitPurpose,
@@ -22,7 +22,7 @@ export async function hitRateLimit(
   },
 ): Promise<boolean> {
   const start = windowStart(input.now, input.windowSeconds)
-  const count = await rateLimitRepo(env).increment({
+  const count = await rateLimitCounterRepo(env).increment({
     key: rateLimitKey({
       purpose: input.purpose,
       subjectKind: input.subjectKind,

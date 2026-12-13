@@ -125,20 +125,31 @@ module.exports = {
       to: { path: '^modules/$1/src/$2/[^_/][^/]*/.+/', pathNot: '^modules/$1/src/$2/$3/' },
     },
     {
+      name: 'repos-of-own-domain-or-shared',
+      comment:
+        'A domain of use-cases/ imports only the repos of its own _repo/ and of _shared/_repo/ (ADR-0090).',
+      severity: 'error',
+      from: { path: '^modules/([^/]+)/src/server/use-cases/([^/]+)/' },
+      to: {
+        path: '\\.repo\\.ts$',
+        pathNot: '^modules/$1/src/server/use-cases/($2|_shared)/_repo/',
+      },
+    },
+    {
       name: 'identity-provider-seam',
       comment:
-        'Only _shared/identity/ picks and uses an identity provider implementation (ADR-0071).',
+        'Only access/identity/ picks and uses an identity provider implementation (ADR-0071).',
       severity: 'error',
       // Tests and their helpers may use the fake's fixed fixtures.
       from: {
         pathNot: [
-          '^modules/_core/src/server/use-cases/_shared/identity/',
+          '^modules/_core/src/server/use-cases/access/identity/',
           '^modules/_core/src/server/use-cases/access/access\\.test-support\\.ts$',
           '^apps/api/test/',
           '\\.test\\.tsx?$',
         ],
       },
-      to: { path: '^modules/_core/src/server/use-cases/_shared/identity/(workos|fake)-' },
+      to: { path: '^modules/_core/src/server/use-cases/access/identity/(workos|fake)-' },
     },
     {
       name: 'error-tracking-seam',

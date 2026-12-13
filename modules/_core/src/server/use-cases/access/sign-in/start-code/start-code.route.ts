@@ -3,9 +3,9 @@ import { resolveLanguage } from '@workampo/i18n/resolve-language'
 import { requestOrigin } from '@workampo/server/http/cloudflare-request-origin'
 import { Hono } from 'hono'
 import { startCodeSignInSchema } from '#domain/access/sign-in/sign-in-code'
-import { identityProvider } from '../../../_shared/identity/provider-registry'
 import type { AppEnv } from '../../../env'
 import { AccessError } from '../../errors'
+import { identityProvider } from '../../identity/provider-registry'
 import { startCodeSignIn } from './start-code.logic'
 
 export const startCodeRoute = new Hono<AppEnv>().post(

@@ -9,9 +9,10 @@ Each line is `- ` followed by one glob in backticks, then a dash and the reason.
 ## Paths
 
 - `packages/db/migrations/**` - schema and data migrations ([ADR-0033](../adr/0033-expand-contract-migrations.md)).
-- `modules/_core/src/server/use-cases/_shared/identity/**` - identity providers and login (the session lives under `modules/_core/src/server/use-cases/access/**`).
+- `modules/_core/src/server/use-cases/access/identity/**` - identity providers and login (the session lives under `modules/_core/src/server/use-cases/access/**`).
 - `modules/_core/src/server/use-cases/_shared/rate-limit/**` - limits on sign-in codes and attempts and on company creation.
-- `modules/_core/src/server/use-cases/_shared/tenancy/**` - tenant resolution and the shard client, the base of isolation.
+- `modules/_core/src/server/use-cases/_shared/tenancy/**` - tenant resolution, the base of isolation.
+- `modules/_core/src/server/use-cases/_shared/_repo/**` - the shard client (`core_shards`) and the rate-limit counters, which isolation and the limits are built on.
 - `modules/_core/src/server/use-cases/companies/require-member.middleware.ts` - the membership check on every company route (isolation).
 - `modules/_core/src/server/use-cases/companies/_repo/member.d1.repo.ts` - the one query that decides company access (isolation).
 - `packages/server/src/http/create-app.ts` - the CSRF, body-limit and error chain in front of every route, then a module's pages and routes.
