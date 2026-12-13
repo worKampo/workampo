@@ -12,7 +12,7 @@ const isAcceptance = (file) => /(^|\/)e2e\/acceptance\//.test(file)
 const isAllowedBefore = (file) =>
   isAcceptance(file) ||
   file.startsWith('docs/') ||
-  // A module's living specs (ADR-0079), written before its scenarios like the rest of docs/.
+  // A module's living specs (ADR-0097), written before its scenarios like the rest of docs/.
   /^modules\/[^/]+\/docs\//.test(file) ||
   file.startsWith('.work/')
 

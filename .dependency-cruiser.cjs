@@ -9,14 +9,14 @@ module.exports = {
     },
     {
       name: 'packages-and-modules-not-from-apps',
-      comment: 'The apps mount the modules, never the reverse, not even as types (ADR-0079).',
+      comment: 'The apps mount the modules, never the reverse, not even as types (ADR-0097).',
       severity: 'error',
       from: { path: '^(packages|modules)/' },
       to: { path: '^apps/' },
     },
     {
       name: 'packages-not-from-modules',
-      comment: 'packages/ has no business: it never imports a module (ADR-0079).',
+      comment: 'packages/ has no business: it never imports a module (ADR-0097).',
       severity: 'error',
       from: { path: '^packages/' },
       to: { path: '^modules/' },
@@ -24,14 +24,14 @@ module.exports = {
     {
       name: 'app-not-from-server',
       comment:
-        "The SPA and a module's app/ never bundle server code: from server/ only the contract's types (ADR-0079).",
+        "The SPA and a module's app/ never bundle server code: from server/ only the contract's types (ADR-0097).",
       severity: 'error',
       from: { path: '^(apps/web/src|modules/[^/]+/src/app)/' },
       to: { path: '^modules/[^/]+/src/server/', dependencyTypesNot: ['type-only'] },
     },
     {
       name: 'app-types-only-from-the-contract',
-      comment: 'Even as types, app/ knows of server/ only the contract (ADR-0079).',
+      comment: 'Even as types, app/ knows of server/ only the contract (ADR-0097).',
       severity: 'error',
       from: { path: '^(apps/web/src|modules/[^/]+/src/app)/' },
       to: {
@@ -41,14 +41,14 @@ module.exports = {
     },
     {
       name: 'server-not-from-app',
-      comment: "A module's server/ runs in the Worker and never imports its app/ (ADR-0079).",
+      comment: "A module's server/ runs in the Worker and never imports its app/ (ADR-0097).",
       severity: 'error',
       from: { path: '^modules/[^/]+/src/server/' },
       to: { path: '^modules/[^/]+/src/app/' },
     },
     {
       name: 'i18n-not-from-server-or-app',
-      comment: "A module's texts serve both sides and depend on neither (ADR-0079).",
+      comment: "A module's texts serve both sides and depend on neither (ADR-0097).",
       severity: 'error',
       from: { path: '^modules/[^/]+/src/i18n/' },
       to: { path: '^modules/[^/]+/src/(server|app)/' },
@@ -56,7 +56,7 @@ module.exports = {
     {
       name: 'use-cases-not-from-views',
       comment:
-        'app/use-cases/ is shared by the web, the backoffice and the mobile app: it imports none of them (ADR-0079).',
+        'app/use-cases/ is shared by the web, the backoffice and the mobile app: it imports none of them (ADR-0097).',
       severity: 'error',
       from: { path: '^modules/[^/]+/src/app/use-cases/' },
       to: { path: '^modules/[^/]+/src/app/(?!use-cases/)' },
@@ -90,7 +90,7 @@ module.exports = {
     {
       name: 'domain-imports-no-layer',
       comment:
-        'Every layer of a module uses its domain/; domain/ uses none of them, not even as types (ADR-0079).',
+        'Every layer of a module uses its domain/; domain/ uses none of them, not even as types (ADR-0097).',
       severity: 'error',
       from: { path: '^modules/[^/]+/src/domain/' },
       to: { path: '^modules/[^/]+/src/(server|app|i18n)/' },
@@ -112,7 +112,7 @@ module.exports = {
     },
     {
       name: 'shared-not-from-domains-in-a-module',
-      comment: "A module layer's _shared/ imports no domain of that layer (D53, ADR-0079).",
+      comment: "A module layer's _shared/ imports no domain of that layer (D53, ADR-0097).",
       severity: 'error',
       from: { path: '^modules/([^/]+)/src/(domain|i18n|server/[^/]+|app/[^/]+)/_shared/' },
       to: { path: '^modules/$1/src/$2/[^_][^/]*/' },
@@ -281,7 +281,7 @@ module.exports = {
     {
       name: 'no-tests-in-production',
       comment:
-        "Production code never imports a test, an e2e scenario, a contract suite (ADR-0029) or a module's server/testing gate (ADR-0079).",
+        "Production code never imports a test, an e2e scenario, a contract suite (ADR-0029) or a module's server/testing gate (ADR-0097).",
       severity: 'error',
       from: {
         pathNot: [
@@ -304,7 +304,7 @@ module.exports = {
     {
       name: 'gates-only-from-outside',
       comment:
-        "A module's layer gates are for the apps and the other modules; inside it, its # aliases and direct paths (ADR-0079).",
+        "A module's layer gates are for the apps and the other modules; inside it, its # aliases and direct paths (ADR-0097).",
       severity: 'error',
       from: { path: '^modules/([^/]+)/' },
       to: { path: '^modules/$1/src/(domain|server|server/testing|app/use-cases|app/web)\\.ts$' },

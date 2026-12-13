@@ -15,7 +15,7 @@ async function unprefixed(db: D1Database) {
     .map(({ name }) => name)
 }
 
-// ADR-0079: the core's tables carry `core_`, and their indexes name the table.
+// ADR-0097: the core's tables carry `core_`, and their indexes name the table.
 it('every table and index of DB_GLOBAL carries the core prefix', async () => {
   expect(await unprefixed(env.DB_GLOBAL)).toEqual([])
 })

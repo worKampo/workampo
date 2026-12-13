@@ -17,7 +17,7 @@ export type RouterContext = {
   versionWatch: VersionWatch
   // The page's own location and sessionStorage, injected so tests can record a reload.
   browser: { location: LocationPort; storage: ReloadStorage }
-  // The menu sections of the mounted modules, in order (ADR-0079).
+  // The menu sections of the mounted modules, in order (ADR-0097).
   menu: MenuSection[]
 }
 

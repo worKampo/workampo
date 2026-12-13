@@ -1,4 +1,4 @@
-// The server/ gate of @workampo/core (ADR-0079): what the apps and other modules may use, listed by hand.
+// The server/ gate of @workampo/core (ADR-0097): what the apps and other modules may use, listed by hand.
 // Test fixtures go through server/testing, which production code never imports.
 export { deleteExpiredCounters } from './server/use-cases/_shared/rate-limit/delete-expired-counters'
 export { AccessError } from './server/use-cases/access/errors'
