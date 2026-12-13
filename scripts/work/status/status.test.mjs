@@ -174,3 +174,11 @@ test('status: one line per ticket folder with its name and #N, libre, or what is
   statusOf(missing)
   assert.match(missing.output.join('\n'), /\bticket2\b[^\n]*falta: pnpm work start crea la carpeta/)
 })
+
+test('status: an existing folder on a detached HEAD is libre, not missing', () => {
+  const io = laneBoard({ ...NINE, ticket2: { branch: '' } })
+  statusOf(io)
+  const text = io.output.join('\n')
+  assert.match(text, /\bticket2\b[^\n]*libre/)
+  assert.doesNotMatch(text, /falta/)
+})

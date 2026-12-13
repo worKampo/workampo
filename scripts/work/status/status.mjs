@@ -64,19 +64,17 @@ function withLanes(io, { tickets, data, config }) {
   })
 }
 
-function folderState(branch, ticket) {
+function folderState(io, { dir, ticket }) {
   if (ticket) return `#${ticket}`
-  return branch === null ? MISSING : 'libre'
+  return io.exists(dir) ? 'libre' : MISSING
 }
 
-function lanesText(tickets, folders) {
+function lanesText(io, { tickets, folders }) {
   const groups = LANES.map((lane) => {
     const own = tickets.filter((t) => t.lane === lane)
     return [LANE_TITLES[lane], ...(own.length ? own.map((t) => `  ${statusLine(t)}`) : ['  —'])]
   })
-  const held = folders.map(
-    ({ name, branch, ticket }) => `  ${name}: ${folderState(branch, ticket)}`,
-  )
+  const held = folders.map((folder) => `  ${folder.name}: ${folderState(io, folder)}`)
   return [...groups.flat(), 'Carpetas de ticket', ...held].join('\n')
 }
 
@@ -123,7 +121,7 @@ export function status(io, { args, config }) {
   if (!args.numbers.length) {
     const tickets = withLanes(io, { tickets: activeTickets(data), data, config })
     if (args.json) return io.log(json({ data, tickets, folders }))
-    io.log(lanesText(tickets, folders))
+    io.log(lanesText(io, { tickets, folders }))
     return
   }
   for (const number of args.numbers) ensureIssue(io, { number, data })
