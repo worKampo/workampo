@@ -69,18 +69,31 @@ export function workspaceFolders({ config, io }) {
   const main = mainFolder(io)
   const overrides = localOverrides(main, io)
   const paths = { ...defaults.data, ...overrides }
-  return Object.fromEntries(
+  const source = (name) => (name in overrides ? LOCAL_FILE : 'project.yaml')
+  const folders = Object.fromEntries(
     WORKSPACE_NAMES.filter((name) => paths[name] !== undefined).map((name) => {
       const folder = resolve(main, paths[name])
       // Inside the repo, start would switch the main folder and the server would serve .git.
       const rel = relative(main, folder)
       if (rel === '' || !(rel === '..' || rel.startsWith(`..${sep}`)))
         throw new Error(
-          `${name in overrides ? LOCAL_FILE : 'project.yaml'}: workspace.${name} must be outside the main folder, not ${paths[name]}.`,
+          `${source(name)}: workspace.${name} must be outside the main folder, not ${paths[name]}.`,
         )
       return [name, folder]
     }),
   )
+  // Each ticket folder is one slot with its own ports: two names on one folder would give it two.
+  const seen = new Map()
+  for (const name of TICKET_FOLDERS.filter((n) => folders[n] !== undefined)) {
+    const key = process.platform === 'win32' ? folders[name].toLowerCase() : folders[name]
+    const other = seen.get(key)
+    if (other)
+      throw new Error(
+        `${source(name)}: workspace.${name} is the same folder as workspace.${other} (${paths[name]}): each ticket folder needs its own.`,
+      )
+    seen.set(key, name)
+  }
+  return folders
 }
 
 export function workspaceFolder(name, { config, io }) {

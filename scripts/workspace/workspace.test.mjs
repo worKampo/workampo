@@ -180,3 +180,11 @@ test('workspace: ticket2 is checked like ticket (a folder inside the repo is an 
   const io = ioWith(local(['ticket2: apps']))
   assert.throws(() => workspaceFolders({ config: CONFIG2, io }), /ticket2/)
 })
+
+test('workspace: ticket2 on the same folder as ticket is an error naming the file and both names', () => {
+  const io = ioWith(local([`ticket2: ${WORKSPACE.ticket}`]))
+  assert.throws(
+    () => workspaceFolders({ config: CONFIG2, io }),
+    /workspace\.local\.yaml: workspace\.ticket2 is the same folder as workspace\.ticket\b/,
+  )
+})
