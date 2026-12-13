@@ -14,7 +14,7 @@ export function exportPatternErrors({ path, text }) {
 }
 
 // A module's public surface is one gate per layer (ADR-0097), never one entry per file; a new app layer
-// (app/bo, app/mobile) adds its gate here and in gates-only-from-outside of .dependency-cruiser.cjs.
+// (app/bo, app/mobile) adds its gate here and in the GATES constant of .dependency-cruiser.cjs.
 const MODULE_GATES = ['domain', 'server', 'server/testing', 'app/use-cases', 'app/web']
 const GATE_FILE = new RegExp(`^modules/[^/]+/src/(?:${MODULE_GATES.join('|')})\\.ts$`)
 
