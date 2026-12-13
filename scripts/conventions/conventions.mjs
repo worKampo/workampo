@@ -13,6 +13,7 @@ import {
 import {
   componentExportErrors,
   fileLengthErrors,
+  inlineIconErrors,
   privateComponentErrors,
   testFileLengthErrors,
 } from './file-rules.mjs'
@@ -50,6 +51,7 @@ const PER_FILE = [
   testFileLengthErrors,
   componentExportErrors,
   privateComponentErrors,
+  inlineIconErrors,
 ]
 
 export function conventionErrors({ files, read, domains }) {

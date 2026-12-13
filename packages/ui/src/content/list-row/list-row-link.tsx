@@ -1,5 +1,6 @@
 import { type ComponentProps, type ReactNode, useId } from 'react'
 import { cx } from '../../_shared/cx'
+import { ContentIcons } from '../content-icons'
 
 // A whole row that opens a record; routers wrap it (TanStack Router: createLink(ListRowLink)).
 // The secondary line stays out of the link name but describes it: a description may point at hidden text.
@@ -40,18 +41,7 @@ export function ListRowLink({
           </span>
         )}
       </span>
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        className="size-4 shrink-0 text-text-3"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M9 6l6 6-6 6" />
-      </svg>
+      {ContentIcons.chevron}
     </a>
   )
 }

@@ -1,5 +1,6 @@
 import { type ReactNode, useId } from 'react'
 import { cx } from '../_shared/cx'
+import { FormsIcons } from './forms-icons'
 
 type ControlProps = { id: string; 'aria-invalid'?: true; 'aria-describedby'?: string }
 
@@ -89,34 +90,8 @@ export function Field({
         )}
       >
         {/* The state is never told by colour alone (WCAG 1.4.1). */}
-        {Boolean(error) && (
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 16 16"
-            className="size-3.5 shrink-0"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          >
-            <circle cx="8" cy="8" r="6" />
-            <path d="M8 5v3.5M8 11h.01" />
-          </svg>
-        )}
-        {positive && (
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 16 16"
-            className="size-3.5 shrink-0"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="m3.5 8.5 3 3 6-7" />
-          </svg>
-        )}
+        {Boolean(error) && FormsIcons.error}
+        {positive && FormsIcons.positive}
         {message}
       </p>
     </div>

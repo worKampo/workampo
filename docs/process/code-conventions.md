@@ -354,7 +354,7 @@ Rules of the person (2026-11-22). Biome enforces 3, 4 and 6 (`noUselessElse`, `u
 
 ## Short files of one kind
 
-Rules of the person (2026-12-06) so that a file does not grow with code of different kinds and can be followed at a glance. They apply to `apps/`, `modules/` and `packages/`; rules 1 and 2 also to `scripts/`, the code of the tools. `pnpm check` enforces 1, 2, 3 and the count of 4 (`fileLengthErrors`, `testFileLengthErrors`, `componentExportErrors`, `privateComponentErrors` in [`scripts/conventions/file-rules.mjs`](../../scripts/conventions/file-rules.mjs)), with no list of exceptions; the rest is by hand.
+Rules of the person (2026-12-06) so that a file does not grow with code of different kinds and can be followed at a glance. They apply to `apps/`, `modules/` and `packages/`; rules 1 and 2 also to `scripts/`, the code of the tools. `pnpm check` enforces 1, 2, 3, the count of 4 and that no `<svg>` is inline outside an icons file, the logo or a test helper (`fileLengthErrors`, `testFileLengthErrors`, `componentExportErrors`, `privateComponentErrors`, `inlineIconErrors` in [`scripts/conventions/file-rules.mjs`](../../scripts/conventions/file-rules.mjs)), with no list of exceptions; the rest is by hand.
 
 1. **A code file has at most 200 lines.** Tests have their own limit (rule 2); `.d.ts` and generated files do not count (the same filter as the folder size). A file that does not fit is split by part, into a folder when its own folder is full.
    ```text

@@ -1,22 +1,15 @@
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { cx } from '../_shared/cx'
+import { FeedbackIcons } from './feedback-icons'
 
 // The icon takes the tone of the opposite theme (the -inverted tokens): the surface is inverted, ink on a light page.
 const TONES = {
-  success: { role: 'status', icon: 'text-pos-inverted', glyph: 'm5 12 5 5 9-10' },
-  error: {
-    role: 'alert',
-    icon: 'text-neg-inverted',
-    glyph: 'M12 7v6M12 16.5h.01',
-  },
+  success: { role: 'status', icon: 'text-pos-inverted', glyph: FeedbackIcons.toastSuccess },
+  error: { role: 'alert', icon: 'text-neg-inverted', glyph: FeedbackIcons.toastError },
   // Neither a result nor an alarm: something the page offers (the new version, ticket 313). It takes the ink
   // of the text, the reload glyph, and no role of its own: its owner puts it inside a status that is always there.
-  info: {
-    role: 'none',
-    icon: 'text-bg',
-    glyph: 'M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5',
-  },
+  info: { role: 'none', icon: 'text-bg', glyph: FeedbackIcons.toastInfo },
 } as const
 
 // The open modal dialog, if any (the side menu on a phone): what is outside it is inert, so a toast
@@ -98,19 +91,7 @@ export function Toast({
       )}
       {...props}
     >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        className={cx('size-4.5 shrink-0', icon)}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        {tone === 'error' && <circle cx="12" cy="12" r="9" />}
-        <path d={glyph} />
-      </svg>
+      {glyph(cx('size-4.5 shrink-0', icon))}
       <span dir="auto" className="min-w-0">
         {children}
       </span>
@@ -130,17 +111,7 @@ export function Toast({
           onClick={onClose}
           className="grid size-6 shrink-0 place-items-center rounded-md opacity-70 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bg"
         >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="size-4"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          >
-            <path d="M18 6 6 18M6 6l12 12" />
-          </svg>
+          {FeedbackIcons.toastClose}
         </button>
       )}
     </div>

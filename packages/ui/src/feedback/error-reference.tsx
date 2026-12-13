@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '../actions/button'
 import { Text } from '../content/text'
 import { Tooltip } from '../overlays/tooltip'
+import { FeedbackIcons } from './feedback-icons'
 
 type Labels = {
   // The whole line, with the reference in it: «Referencia: 7F3K-92QD».
@@ -51,7 +52,7 @@ export function ErrorReference({ reference, labels }: { reference: string; label
         </Text>
         <Tooltip content={copied ? labels.copied : labels.copy} forceOpen={copied}>
           <Button variant="subtle" size="icon" aria-label={labels.copy} onClick={copy}>
-            {copied ? <CheckIcon /> : <CopyIcon />}
+            {copied ? FeedbackIcons.copied : FeedbackIcons.copy}
           </Button>
         </Tooltip>
       </div>
@@ -72,30 +73,4 @@ function splitAround(line: string, reference: string): [string, string] {
   const at = line.indexOf(reference)
   if (at === -1) return [`${line} `, '']
   return [line.slice(0, at), line.slice(at + reference.length)]
-}
-
-const ICON = {
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.5,
-  strokeLinecap: 'round',
-  strokeLinejoin: 'round',
-} as const
-
-function CopyIcon() {
-  return (
-    <svg {...ICON} aria-hidden="true" className="size-4">
-      <rect x="9" y="9" width="11" height="11" rx="2" />
-      <path d="M5 15V6a2 2 0 0 1 2-2h8" />
-    </svg>
-  )
-}
-
-function CheckIcon() {
-  return (
-    <svg {...ICON} aria-hidden="true" className="size-4 text-pos">
-      <path d="m5 12 5 5 9-10" />
-    </svg>
-  )
 }

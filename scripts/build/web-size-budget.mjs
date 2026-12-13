@@ -13,6 +13,7 @@ import { gzipSync } from 'node:zlib'
 // Ticket 304 raised /login for the sign-in language as the segmented control: its tooltip loads on first use, what stays in the initial JS is the control and the loading of it (174,358).
 // Ticket 313 raised the signed-in shell for the card screens' account button (avatar, name, email, chevron) and the shell's search row (139,662).
 // Ticket 328 raised the signed-in shell for the creation route's loader, which caches the company address before the screen renders so its line does not jump in (140,108).
+// Ticket 346 raised the signed-in shell for the icons files: the toast's icons now sit in a chunk of their own, with the rest of the feedback family's, which the toast pulls in whole (140,706; 140,297 before).
 export const BUDGETS = [
   {
     name: '/login',
@@ -26,7 +27,7 @@ export const BUDGETS = [
     screen:
       '../../modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     namespaces: ['common', 'access', 'companies'],
-    maxBytes: 140_500,
+    maxBytes: 141_000,
   },
 ]
 
