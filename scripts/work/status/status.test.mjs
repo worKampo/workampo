@@ -13,13 +13,13 @@ import {
   PROGRESS,
   PRS,
 } from '../test-support/fixtures.mjs'
-import { itFails } from '../test-support/it-fails.mjs'
 import { help, status } from './status.mjs'
 
 const KEYS = [
   'branch',
   'column',
   'done',
+  'lane',
   'next',
   'number',
   'openQuestions',
@@ -46,7 +46,7 @@ test('status --json: compact, with exactly the listed ticket keys', () => {
     assert.equal(io.output.length, 1)
     assert.ok(!io.output[0].includes('\n'), 'one line, no indentation')
     const out = JSON.parse(io.output[0])
-    assert.deepEqual(Object.keys(out).sort(), ['boardRead', 'tickets'])
+    assert.deepEqual(Object.keys(out).sort(), ['boardRead', 'folders', 'tickets'])
     assert.equal(out.boardRead, true)
     assert.ok(out.tickets.length > 0)
     for (const ticket of out.tickets) assert.deepEqual(Object.keys(ticket).sort(), KEYS)
@@ -126,23 +126,20 @@ const NINE = {
 const statusOf = (io, json = false) =>
   status(io, { args: { numbers: [], json, dryRun: false }, config: CONFIG2 })
 
-itFails(
-  'status --json: each ticket has its lane and the folders say which ticket they hold',
-  () => {
-    const io = laneBoard({ ...NINE, ticket2: { branch: 'master' } })
-    statusOf(io, true)
-    const out = JSON.parse(io.output[0])
-    assert.equal(out.tickets.find((t) => t.number === 9).lane, 'technical')
-    assert.equal(out.tickets.find((t) => t.number === 12).lane, 'product')
-    assert.deepEqual(out.folders, [
-      { name: 'ticket', ticket: 9 },
-      { name: 'ticket2', ticket: null },
-    ])
-    assert.deepEqual(Object.keys(out).sort(), ['boardRead', 'folders', 'tickets'])
-  },
-)
+test('status --json: each ticket has its lane and the folders say which ticket they hold', () => {
+  const io = laneBoard({ ...NINE, ticket2: { branch: 'master' } })
+  statusOf(io, true)
+  const out = JSON.parse(io.output[0])
+  assert.equal(out.tickets.find((t) => t.number === 9).lane, 'technical')
+  assert.equal(out.tickets.find((t) => t.number === 12).lane, 'product')
+  assert.deepEqual(out.folders, [
+    { name: 'ticket', ticket: 9 },
+    { name: 'ticket2', ticket: null },
+  ])
+  assert.deepEqual(Object.keys(out).sort(), ['boardRead', 'folders', 'tickets'])
+})
 
-itFails('status --json: a ticket with no PRD is in the product lane', () => {
+test('status --json: a ticket with no PRD is in the product lane', () => {
   const io = laneBoard(NINE, {
     overrides: { [`gh api repos/${R}/issues/12/parent`]: new Error('HTTP 404') },
   })
@@ -150,39 +147,30 @@ itFails('status --json: a ticket with no PRD is in the product lane', () => {
   assert.equal(JSON.parse(io.output[0]).tickets.find((t) => t.number === 12).lane, 'product')
 })
 
-itFails(
-  'status: the tickets in progress are grouped under the technical lane, then the product lane',
-  () => {
-    const io = laneBoard({ ...NINE, ticket2: { branch: 'master' } })
-    statusOf(io)
-    const lines = io.output.join('\n').split('\n')
-    const technical = lines.findIndex((l) => /^Carril técnico/.test(l))
-    const product = lines.findIndex((l) => /^Carril de producto/.test(l))
-    assert.ok(technical >= 0 && product > technical, lines.join('\n'))
-    assert.match(lines.slice(technical, product).join('\n'), /#9\b/)
-    assert.doesNotMatch(lines.slice(technical, product).join('\n'), /#12\b/)
-    assert.match(lines.slice(product).join('\n'), /#12\b/)
-  },
-)
+test('status: the tickets in progress are grouped under the technical lane, then the product lane', () => {
+  const io = laneBoard({ ...NINE, ticket2: { branch: 'master' } })
+  statusOf(io)
+  const lines = io.output.join('\n').split('\n')
+  const technical = lines.findIndex((l) => /^Carril técnico/.test(l))
+  const product = lines.findIndex((l) => /^Carril de producto/.test(l))
+  assert.ok(technical >= 0 && product > technical, lines.join('\n'))
+  assert.match(lines.slice(technical, product).join('\n'), /#9\b/)
+  assert.doesNotMatch(lines.slice(technical, product).join('\n'), /#12\b/)
+  assert.match(lines.slice(product).join('\n'), /#12\b/)
+})
 
-itFails('status: a lane with nothing in progress shows a dash', () => {
-  const io = laneBoard(NINE, { items: [BOARD[0]] })
+test('status: a lane with nothing in progress shows a dash', () => {
+  const io = laneBoard(NINE, { items: [BOARD[0]], overrides: { 'gh pr list': [] } })
   statusOf(io)
   assert.match(io.output.join('\n'), /^Carril de producto[^\n]*\n\s*—/m)
 })
 
-itFails(
-  'status: one line per ticket folder with its name and #N, libre, or what is missing',
-  () => {
-    const free = laneBoard({ ...NINE, ticket2: { branch: 'master' } })
-    statusOf(free)
-    assert.match(free.output.join('\n'), /\bticket\b[^\n]*#9/)
-    assert.match(free.output.join('\n'), /\bticket2\b[^\n]*libre/)
-    const missing = laneBoard(NINE)
-    statusOf(missing)
-    assert.match(
-      missing.output.join('\n'),
-      /\bticket2\b[^\n]*falta: pnpm work start crea la carpeta/,
-    )
-  },
-)
+test('status: one line per ticket folder with its name and #N, libre, or what is missing', () => {
+  const free = laneBoard({ ...NINE, ticket2: { branch: 'master' } })
+  statusOf(free)
+  assert.match(free.output.join('\n'), /\bticket\b[^\n]*#9/)
+  assert.match(free.output.join('\n'), /\bticket2\b[^\n]*libre/)
+  const missing = laneBoard(NINE)
+  statusOf(missing)
+  assert.match(missing.output.join('\n'), /\bticket2\b[^\n]*falta: pnpm work start crea la carpeta/)
+})

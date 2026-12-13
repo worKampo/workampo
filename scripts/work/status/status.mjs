@@ -12,12 +12,15 @@ import {
 import {
   latestProgress,
   PROGRESS_FILE,
+  parentOf,
   progressSource,
   readComments,
   ticketFromBranch,
   trustedAuthors,
   tryRun,
 } from '../github-cli.mjs'
+import { LANES, laneOfPrd, readFolders } from '../lanes/lanes.mjs'
+import { readOpenPrds } from '../order/readers.mjs'
 import { HELP } from '../work-args.mjs'
 
 const KEYS = [
@@ -32,13 +35,50 @@ const KEYS = [
   'done',
   'total',
   'branch',
+  'lane',
 ]
 const short = (t) => ({
   ...Object.fromEntries(KEYS.map((k) => [k, t[k]])),
   pr: t.pr && { number: t.pr.number, ci: t.pr.ci },
 })
-const json = (data, tickets) =>
-  JSON.stringify({ boardRead: !!data.board, tickets: tickets.map(short) })
+const json = ({ data, tickets, folders }) =>
+  JSON.stringify({
+    boardRead: !!data.board,
+    tickets: tickets.map(short),
+    folders: folders.map(({ name, ticket }) => ({ name, ticket })),
+  })
+
+const LANE_TITLES = { technical: 'Carril técnico', product: 'Carril de producto' }
+const MISSING = 'falta: pnpm work start crea la carpeta'
+
+// The lane of each ticket is its PRD's: a PRD that cannot be read, or no PRD, is the product lane.
+function withLanes(io, { tickets, data, config }) {
+  let prds = []
+  try {
+    prds = readOpenPrds(io, { config })
+  } catch {}
+  return tickets.map((ticket) => {
+    const issue = data.issues.find((i) => i.number === ticket.number) ?? { number: ticket.number }
+    const prd = prds.find((p) => p.number === parentOf(io, { issue, config }))
+    return { ...ticket, lane: laneOfPrd(prd) }
+  })
+}
+
+function folderState(branch, ticket) {
+  if (ticket) return `#${ticket}`
+  return branch === null ? MISSING : 'libre'
+}
+
+function lanesText(tickets, folders) {
+  const groups = LANES.map((lane) => {
+    const own = tickets.filter((t) => t.lane === lane)
+    return [LANE_TITLES[lane], ...(own.length ? own.map((t) => `  ${statusLine(t)}`) : ['  —'])]
+  })
+  const held = folders.map(
+    ({ name, branch, ticket }) => `  ${name}: ${folderState(branch, ticket)}`,
+  )
+  return [...groups.flat(), 'Carpetas de ticket', ...held].join('\n')
+}
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 
@@ -76,15 +116,23 @@ export function help(io, config) {
 
 export function status(io, { args, config }) {
   const data = collect(config, io)
+  let folders = []
+  try {
+    folders = readFolders(io, { config })
+  } catch {}
   if (!args.numbers.length) {
-    const tickets = activeTickets(data)
-    if (args.json) return io.log(json(data, tickets))
-    io.log(tickets.length ? tickets.map(statusLine).join('\n') : 'Nothing in progress.')
+    const tickets = withLanes(io, { tickets: activeTickets(data), data, config })
+    if (args.json) return io.log(json({ data, tickets, folders }))
+    io.log(lanesText(tickets, folders))
     return
   }
   for (const number of args.numbers) ensureIssue(io, { number, data })
-  const tickets = args.numbers.map((number) => buildTicket(number, data))
-  if (args.json) return io.log(json(data, tickets))
+  const tickets = withLanes(io, {
+    tickets: args.numbers.map((number) => buildTicket(number, data)),
+    data,
+    config,
+  })
+  if (args.json) return io.log(json({ data, tickets, folders }))
   const body = (number) => data.issues.find((issue) => issue.number === number).body
   io.log(tickets.map((t) => statusDetail(t, body(t.number))).join('\n\n'))
 }
