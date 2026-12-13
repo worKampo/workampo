@@ -1,6 +1,7 @@
 // Ticket 450 decision 11: each ticket folder checks on its own ports, so two local checks never collide.
 // Slot 0 (ticket and the main folder): app 8787, Vite 5173, inspector 9229. Slot 1 (ticket2): 8788, 5174, 9230.
 import assert from 'node:assert/strict'
+import { test } from 'node:test'
 import { CONFIG2 } from '../start/two-folders.test-support.mjs'
 import { itFails } from '../test-support/it-fails.mjs'
 import { MAIN, slashes } from '../work-test-support.mjs'
@@ -157,14 +158,11 @@ itFails('verify --pull in ticket2 reads the mark of port 8788', async () => {
   assert.ok(diff.includes(OLDER))
 })
 
-itFails(
-  'verify --pull in ticket2 does not read the mark of port 8787, the other folder check',
-  async () => {
-    const running = { number: 9, branch: BRANCH, commit: OLDER, dir: TICKET2_DIR }
-    const io = verifyIo({ ...SECOND, serving: [true], after: true, running, markAt: markOf(8787) })
-    await assert.rejects(verifyNine(io, { pull: true }), /unknown/)
-  },
-)
+test('verify --pull in ticket2 does not read the mark of port 8787, the other folder check', async () => {
+  const running = { number: 9, branch: BRANCH, commit: OLDER, dir: TICKET2_DIR }
+  const io = verifyIo({ ...SECOND, serving: [true], after: true, running, markAt: markOf(8787) })
+  await assert.rejects(verifyNine(io, { pull: true }), /unknown/)
+})
 
 itFails('verify --pull in ticket reads the mark of port 8787', async () => {
   const running = { number: 9, branch: BRANCH, commit: OLDER, dir: TICKET }

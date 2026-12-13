@@ -25,7 +25,8 @@ export function ticketFolderState(io, { branch, config }) {
   return { dir, current }
 }
 
-const samePath = (a, b) => {
+/** Two paths name the same folder (Windows paths ignore case, and either slash works). */
+export const samePath = (a, b) => {
   const [x, y] = [resolve(a), resolve(b)]
   return process.platform === 'win32' ? x.toLowerCase() === y.toLowerCase() : x === y
 }
@@ -68,4 +69,17 @@ export function putOnBranch({ dir, current }, { branch, act }) {
   } else if (switches) act('git', ['-C', dir, 'switch', branch])
   act('pnpm', ['install', '--config.confirm-modules-purge=false'], { cwd: dir })
   return switches
+}
+
+const LOCAL_SETTINGS = ['.claude', 'settings.local.json']
+
+/**
+ * A ticket folder gets the main folder's git-ignored `.claude/settings.local.json`, so it never has
+ * its own: copied again on every start or resume, a change in the main folder reaches it then.
+ */
+export function copyLocalSettings(io, { dir, main }) {
+  const source = join(main, ...LOCAL_SETTINGS)
+  if (!io.exists(source)) return false
+  io.writeFile(join(dir, ...LOCAL_SETTINGS), io.readFile(source))
+  return true
 }

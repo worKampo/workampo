@@ -376,7 +376,7 @@ itFails(
   },
 )
 
-itFails('resume: it copies nothing when the main folder has no settings.local.json', async () => {
+test('resume: it copies nothing when the main folder has no settings.local.json', async () => {
   const io = resumeTwo({ ticket: { branch: 'master' } })
   await resumeNine(io)
   assert.ok(joined(io).includes(`git -C ${TICKET} switch ${BRANCH_9}`))

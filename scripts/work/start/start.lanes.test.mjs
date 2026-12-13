@@ -2,6 +2,7 @@
 // refuses a second ticket of the same lane and checks the order inside the ticket's lane only.
 // Written before the code: every test is expected to fail until it exists.
 import assert from 'node:assert/strict'
+import { test } from 'node:test'
 import { BRANCH_15 } from '../test-support/fixtures.mjs'
 import { itFails } from '../test-support/it-fails.mjs'
 import { inOrder, joined, refusal, slashes, TICKET_DIR } from '../work-test-support.mjs'
@@ -56,7 +57,7 @@ itFails(
   },
 )
 
-itFails('start: a free ticket whose issue is closed is the first free folder', async () => {
+test('start: a free ticket whose issue is closed is the first free folder', async () => {
   const { io, error } = await go(
     {},
     { ticket: { branch: BRANCH_9 }, occupants: { 9: { state: 'CLOSED', prd: 384 } } },
@@ -78,7 +79,7 @@ itFails(
   },
 )
 
-itFails('start: a ticket already in a folder is not refused by the lane limit', async () => {
+test('start: a ticket already in a folder is not refused by the lane limit', async () => {
   const { error } = await go(
     {},
     { ticket: { branch: BRANCH_9 }, ticket2: { branch: BRANCH_15 }, occupants: PRODUCT_9 },
@@ -113,7 +114,7 @@ itFails(
   },
 )
 
-itFails('start: a free folder with uncommitted changes is refused, never switched', async () => {
+test('start: a free folder with uncommitted changes is refused, never switched', async () => {
   const result = await go({}, { ticket: { branch: 'master', dirty: ' M a.mjs\n' } })
   assert.match(nothingDone(result), /uncommitted/)
 })
@@ -201,7 +202,7 @@ itFails(
   },
 )
 
-itFails('start: an open blocker of the PRD that is a PRD of the same lane is refused', async () => {
+test('start: an open blocker of the PRD that is a PRD of the same lane is refused', async () => {
   const { error } = await go(
     orderResponses({
       openPrds: PRDS,
@@ -213,31 +214,25 @@ itFails('start: an open blocker of the PRD that is a PRD of the same lane is ref
   assert.match(error?.message ?? '', /- PRD #12 is blocked by #13 \(open\)/)
 })
 
-itFails(
-  'start: an open blocker of the PRD that is no PRD at all is still an order problem',
-  async () => {
-    const { error } = await go(
-      orderResponses({ openPrds: PRDS, subIssues: { 12: [sub(15)] }, blockedBy: { 12: [7] } }),
-      {},
-    )
-    assert.match(error?.message ?? '', /- PRD #12 is blocked by #7 \(open\)/)
-  },
-)
+test('start: an open blocker of the PRD that is no PRD at all is still an order problem', async () => {
+  const { error } = await go(
+    orderResponses({ openPrds: PRDS, subIssues: { 12: [sub(15)] }, blockedBy: { 12: [7] } }),
+    {},
+  )
+  assert.match(error?.message ?? '', /- PRD #12 is blocked by #7 \(open\)/)
+})
 
-itFails(
-  'start: the Post-MVP rule stays global: an open MVP PRD of the other lane counts',
-  async () => {
-    const openPrds = [technicalPrd(380), prd(20, 'Post-MVP')]
-    const { error } = await go(
-      {
-        'gh api repos/worKampo/workampo/issues/15/parent': '20\n',
-        ...orderResponses({ openPrds, subIssues: { 20: [sub(15)] } }),
-      },
-      {},
-    )
-    assert.match(error?.message ?? '', /- PRD #20 is Post-MVP while MVP PRDs are open: #380$/m)
-  },
-)
+test('start: the Post-MVP rule stays global: an open MVP PRD of the other lane counts', async () => {
+  const openPrds = [technicalPrd(380), prd(20, 'Post-MVP')]
+  const { error } = await go(
+    {
+      'gh api repos/worKampo/workampo/issues/15/parent': '20\n',
+      ...orderResponses({ openPrds, subIssues: { 20: [sub(15)] } }),
+    },
+    {},
+  )
+  assert.match(error?.message ?? '', /- PRD #20 is Post-MVP while MVP PRDs are open: #380$/m)
+})
 
 // Decision 12: the local settings
 itFails(
@@ -254,7 +249,7 @@ itFails('start: a folder it switches gets the copy too', async () => {
   assert.equal(io.writes[`${TICKET}/.claude/settings.local.json`], SETTINGS)
 })
 
-itFails('start: with no settings.local.json in the main folder it writes none', async () => {
+test('start: with no settings.local.json in the main folder it writes none', async () => {
   const { io, error } = await go({}, { ticket: { branch: 'master' } })
   assert.equal(error, null)
   assert.ok(effects(io).includes(`git -C ${TICKET} switch ${BRANCH_15}`))

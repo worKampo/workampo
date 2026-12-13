@@ -25,6 +25,7 @@ documents:
 # workspace.local.yaml (git-ignored, in the main folder) overrides them on one machine (docs/procedures/work.md).
 workspace:
   ticket: ../workampo-wip
+  ticket2: ../workampo-wip2
   prototype: ../prototype
   reference: ../reference
 

@@ -5,7 +5,11 @@ import { dirname, join, relative, resolve, sep } from 'node:path'
 import { parse } from 'yaml'
 import { z } from 'zod'
 
-export const WORKSPACE_NAMES = ['ticket', 'prototype', 'reference']
+export const WORKSPACE_NAMES = ['ticket', 'ticket2', 'prototype', 'reference']
+// The ticket folders are slots, in this order: a third one is one more name here and in project.yaml.
+export const TICKET_FOLDERS = ['ticket', 'ticket2']
+// Only the first ticket folder is required: a config without the others has one slot.
+const OPTIONAL = new Set(TICKET_FOLDERS.slice(1))
 export const LOCAL_FILE = 'workspace.local.yaml'
 
 // A drive letter, a leading slash or backslash (also a network share) or a home path.
@@ -22,7 +26,16 @@ const relativePath = z
   )
 
 const names = (path) => Object.fromEntries(WORKSPACE_NAMES.map((name) => [name, path]))
-export const workspaceSchema = z.object(names(relativePath)).strict()
+export const workspaceSchema = z
+  .object(
+    Object.fromEntries(
+      WORKSPACE_NAMES.map((name) => [
+        name,
+        OPTIONAL.has(name) ? relativePath.optional() : relativePath,
+      ]),
+    ),
+  )
+  .strict()
 const localSchema = z.object({ workspace: z.object(names(relativePath.optional())).strict() })
 
 function problems(error, prefix) {
@@ -57,7 +70,7 @@ export function workspaceFolders({ config, io }) {
   const overrides = localOverrides(main, io)
   const paths = { ...defaults.data, ...overrides }
   return Object.fromEntries(
-    WORKSPACE_NAMES.map((name) => {
+    WORKSPACE_NAMES.filter((name) => paths[name] !== undefined).map((name) => {
       const folder = resolve(main, paths[name])
       // Inside the repo, start would switch the main folder and the server would serve .git.
       const rel = relative(main, folder)
@@ -73,5 +86,10 @@ export function workspaceFolders({ config, io }) {
 export function workspaceFolder(name, { config, io }) {
   if (!WORKSPACE_NAMES.includes(name))
     throw new Error(`"${name}" is not a workspace name: ${WORKSPACE_NAMES.join(', ')}.`)
-  return workspaceFolders({ config, io })[name]
+  const folder = workspaceFolders({ config, io })[name]
+  if (folder === undefined)
+    throw new Error(
+      `workspace.${name} is not set: add it to project.yaml or ${LOCAL_FILE} (docs/procedures/work.md).`,
+    )
+  return folder
 }

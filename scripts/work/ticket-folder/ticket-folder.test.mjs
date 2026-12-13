@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { SETTINGS, TICKET2 } from '../start/two-folders.test-support.mjs'
 import { fakeIo } from '../test-support/fake-io.mjs'
-import { itFails } from '../test-support/it-fails.mjs'
 import { MAIN, slashes, TICKET_DIR } from '../work-test-support.mjs'
 import * as folder from './ticket-folder.mjs'
 import { putOnBranch } from './ticket-folder.mjs'
@@ -54,31 +53,28 @@ test('putOnBranch: pnpm install is not visible', () => {
 const MAIN_SETTINGS = `${slashes(MAIN)}/.claude/settings.local.json`
 const copying = (files) => fakeIo({}, { files })
 
-itFails(
-  'copyLocalSettings: copies the main folder settings.local.json into the ticket folder',
-  () => {
-    const io = copying({ [MAIN_SETTINGS]: SETTINGS })
-    folder.copyLocalSettings(io, { dir: TICKET_DIR, main: MAIN })
-    assert.deepEqual(io.writes, {
-      [`${slashes(TICKET_DIR)}/.claude/settings.local.json`]: SETTINGS,
-    })
-  },
-)
+test('copyLocalSettings: copies the main folder settings.local.json into the ticket folder', () => {
+  const io = copying({ [MAIN_SETTINGS]: SETTINGS })
+  folder.copyLocalSettings(io, { dir: TICKET_DIR, main: MAIN })
+  assert.deepEqual(io.writes, {
+    [`${slashes(TICKET_DIR)}/.claude/settings.local.json`]: SETTINGS,
+  })
+})
 
-itFails('copyLocalSettings: a changed file is copied again over the old one', () => {
+test('copyLocalSettings: a changed file is copied again over the old one', () => {
   const old = `${slashes(TICKET_DIR)}/.claude/settings.local.json`
   const io = copying({ [MAIN_SETTINGS]: SETTINGS, [old]: '{}' })
   folder.copyLocalSettings(io, { dir: TICKET_DIR, main: MAIN })
   assert.equal(io.writes[old], SETTINGS)
 })
 
-itFails('copyLocalSettings: writes nothing when the main folder has none', () => {
+test('copyLocalSettings: writes nothing when the main folder has none', () => {
   const io = copying({})
   folder.copyLocalSettings(io, { dir: TICKET_DIR, main: MAIN })
   assert.deepEqual(io.writes, {})
 })
 
-itFails('copyLocalSettings: works for ticket2 as for ticket', () => {
+test('copyLocalSettings: works for ticket2 as for ticket', () => {
   const io = copying({ [MAIN_SETTINGS]: SETTINGS })
   folder.copyLocalSettings(io, { dir: TICKET2, main: MAIN })
   assert.deepEqual(Object.keys(io.writes), [`${TICKET2}/.claude/settings.local.json`])
