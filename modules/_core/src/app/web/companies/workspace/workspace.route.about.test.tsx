@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
 import { renderApp } from '../../_shared/testing/render-app'
+import { coreMenu } from '../../menu'
 import { HOME, openAccountMenu, shellApi } from './workspace.route.test-support'
 
 // The first visit downloads the lazy screen and its translations; under a busy check that is slow.
@@ -85,6 +86,43 @@ describe('«Sobre worKampo»', () => {
     expect(link.getAttribute('href')).toBe('/es/docs/changelog')
     expect(link.getAttribute('target')).toBe('_blank')
     expect(link.getAttribute('rel')).toContain('noopener')
+  })
+
+  // Ticket #446: «Sobre worKampo» is the ⓘ of the top row, and its menu opens downwards.
+  it.fails('@id:companies-266-1 the ⓘ is in the top row of the menu before the list, not in the foot, and its menu opens downwards', async () => {
+    const probe = { module: 'probe', Items: () => <a href="/c/northwind/probe">Probe</a> }
+    renderApp({
+      path: '/c/northwind',
+      answer: shellApi(),
+      version: VERSION,
+      buildDate: BUILD_DATE,
+      menu: [coreMenu, probe],
+    })
+    await screen.findByText(HOME)
+    const [nav] = screen.getAllByRole('navigation')
+    const menu = within(nav as HTMLElement)
+    const about = menu.getByRole('button', { name: 'Sobre worKampo' })
+
+    expect(about.compareDocumentPosition(menu.getByRole('link', { name: 'Probe' }))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+    about.focus()
+    await userEvent.keyboard('{Enter}')
+    expect((await screen.findByRole('menu')).getAttribute('data-side')).toBe('bottom')
+  })
+
+  it.fails('@id:companies-266-1 Ayuda has the «?» of the help of the page and Novedades a megaphone; ✦ is left for the AI', async () => {
+    const menu = await openAboutMenu()
+    const SPARK = 'M12 3l1.8 5.2'
+    const BOOK = 'M4 5a2 2 0 0 1 2-2h13'
+    const icon = (name: RegExp) =>
+      within(menu).getByRole('menuitem', { name }).querySelector('svg')?.innerHTML ?? ''
+
+    expect(icon(/Ayuda/)).toContain('<circle')
+    expect(icon(/Ayuda/)).not.toContain(BOOK)
+    expect(icon(/Novedades/)).not.toContain(SPARK)
+    expect(icon(/Novedades/).length).toBeGreaterThan(0)
+    expect(menu.innerHTML).not.toContain(SPARK)
   })
 
   it('marks what does not exist yet as disabled', async () => {

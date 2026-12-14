@@ -42,6 +42,24 @@ describe('motion tokens and entrances (#310)', () => {
     expect(tokens).toMatch(/--ease-out:\s*cubic-bezier\(\s*0?\.2\s*,\s*0\s*,\s*0\s*,\s*1\s*\);/)
   })
 
+  // Ticket #446: the first token of «what opens inside the page» (the options of a menu section),
+  // about 150 ms. It is found by its role, not its name: a duration token that is not the older three,
+  // and the motion rule names it.
+  it.fails('tokens.css defines the token of what opens inside the page, about 150 ms, and the motion rule names it', () => {
+    const durations = [...tokens.matchAll(/(--motion-[\w-]+):\s*(\d+)ms;/g)].map((match) => ({
+      name: match[1] ?? '',
+      ms: Number(match[2]),
+    }))
+    const inside = durations.filter(
+      ({ name }) => !['--motion-fast', '--motion-unfold', '--motion-slow'].includes(name),
+    )
+
+    expect(inside.length).toBeGreaterThanOrEqual(1)
+    for (const { ms } of inside) expect(Math.abs(ms - 150)).toBeLessThanOrEqual(30)
+    const rule = readFileSync('../../docs/design/patterns.md', 'utf8')
+    for (const { name } of inside) expect(rule).toContain(name)
+  })
+
   it('the keyframes have the effects of the rule, whatever they are called', () => {
     expect(
       some((body) => /opacity/.test(body) && !/transform|translate|scale|clip-path/.test(body)),
@@ -62,7 +80,7 @@ describe('motion tokens and entrances (#310)', () => {
     expect(animationDeclarations.length).toBeGreaterThanOrEqual(1)
     for (const { value } of animationDeclarations) {
       expect(value).not.toMatch(/(^|[\s(])[\d.]+m?s\b/)
-      expect(value).toMatch(/var\(--motion-(fast|unfold|slow)\)/)
+      expect(value).toMatch(/var\(--motion-(fast|unfold|slow|section)\)/)
       expect(value).toContain('var(--ease-out)')
     }
   })

@@ -19,25 +19,30 @@ export function workspaceApi(companies: Record<string, string>, asked: string[] 
 }
 
 // The shell's API: me (with or without a name), the context of `northwind`, and a sign-out that
-// answers with `signOut`. `context` overrides the context's answer.
+// answers with `signOut`. `context` overrides the context's answer; `id` is who is signed in and
+// `company` the name of Northwind (a name a company chose, so it may be anything).
 export function shellApi({
+  id = 'u1',
+  company = 'Northwind Logistics',
   name = 'Ana',
   signOut = () => new Response(null, { status: 204 }),
   context,
   asked = [],
 }: Partial<{
+  id: string
+  company: string
   name: string | null
   signOut: () => Response | Promise<Response>
   context: () => Response | Promise<Response>
   asked: string[]
 }> = {}) {
-  const companies = workspaceApi({ northwind: 'Northwind Logistics' })
+  const companies = workspaceApi({ northwind: company })
   return (request: Request) => {
     const { pathname } = new URL(request.url)
     asked.push(`${request.method} ${pathname}`)
     if (request.method === 'DELETE') return signOut()
     if (pathname === '/api/me')
-      return Response.json({ id: 'u1', email: 'ana@example.com', ...(name ? { name } : {}) })
+      return Response.json({ id, email: 'ana@example.com', ...(name ? { name } : {}) })
     if (pathname === '/api/t/northwind/' && context) return context()
 
     return companies(request)
@@ -45,6 +50,9 @@ export function shellApi({
 }
 
 export const HOME = 'Bienvenido a Northwind Logistics'
+// The key of the menu's memory in the browser for Ana in Northwind (ticket #446).
+export const MENU_KEY = 'workampo:menu:app:northwind:u1'
+export const OLD_SIDEBAR_KEY = 'workampo:sidebar'
 export const NORTHWIND = { name: 'Northwind Logistics', slug: 'northwind', role: 'owner' }
 
 export async function openHome(answer = shellApi()) {

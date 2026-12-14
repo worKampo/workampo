@@ -45,11 +45,12 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-it('@id:companies-92-7 folding asks for the rail', async () => {
+// Ticket #446: the header button is «Soltar menú lateral», no longer «Plegar menú lateral».
+it.fails('@id:companies-92-7 releasing the menu asks for the rail', async () => {
   const onCollapsedChange = vi.fn()
-  await renderShell({ onCollapsedChange })
+  await renderShell({ planned: true, onCollapsedChange })
 
-  fireEvent.click(screen.getByRole('button', { name: LABELS.collapse }))
+  fireEvent.click(screen.getByRole('button', { name: LABELS.unpin }))
 
   expect(onCollapsedChange).toHaveBeenCalledWith(true)
 })
@@ -127,10 +128,10 @@ it('@id:companies-196-1 a touch on the rail never floats it', async () => {
   expect(floating()).toBe(false)
 })
 
-it('@id:companies-196-1 «Fijar» pins the floating rail, and leaving it then folds nothing', async () => {
+it.fails('@id:companies-196-1 «Fijar» pins the floating rail, which then offers «Soltar», and leaving it folds nothing', async () => {
   vi.useFakeTimers()
   const onCollapsedChange = vi.fn()
-  await renderShell({ collapsed: true, onCollapsedChange })
+  await renderShell({ planned: true, collapsed: true, onCollapsedChange })
   fireEvent.pointerEnter(rail(), { pointerType: 'mouse' })
   wait(DELAY)
 
@@ -139,7 +140,7 @@ it('@id:companies-196-1 «Fijar» pins the floating rail, and leaving it then fo
   wait(DELAY * 3)
 
   expect(onCollapsedChange.mock.calls).toEqual([[false]])
-  expect(screen.getByRole('button', { name: LABELS.collapse })).toBeTruthy()
+  expect(screen.getByRole('button', { name: LABELS.unpin })).toBeTruthy()
   expect(floating()).toBe(false)
 })
 
@@ -168,13 +169,13 @@ it('@id:companies-196-1 Esc folds the rail, which stays folded while the focus s
   expect(floating()).toBe(true)
 })
 
-it('@id:companies-196-1 a mouse click on «Plegar» keeps the focus on the button, yet the rail folds 300 ms after the mouse leaves', async () => {
+it.fails('@id:companies-196-1 a mouse click on «Soltar» keeps the focus on the button, yet the rail folds 300 ms after the mouse leaves', async () => {
   vi.useFakeTimers()
   const onCollapsedChange = vi.fn()
-  await renderShell({ onCollapsedChange })
+  await renderShell({ planned: true, onCollapsedChange })
   fireEvent.pointerEnter(rail(), { pointerType: 'mouse' })
 
-  clickWithMouse(screen.getByRole('button', { name: LABELS.collapse }))
+  clickWithMouse(screen.getByRole('button', { name: LABELS.unpin }))
   expect(onCollapsedChange).toHaveBeenCalledWith(true)
   // The mouse is still on the rail: it floats, and the same button now offers to pin.
   expect(document.activeElement).toBe(screen.getByRole('button', { name: LABELS.pin }))
