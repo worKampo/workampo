@@ -7,6 +7,7 @@ import {
   fakeIo,
   HEAD,
   lines,
+  NOW,
   prResponses,
   REPO,
   request,
@@ -22,18 +23,31 @@ async function backupRun({
   reviews = [],
   inline = [],
   prLabels = [],
+  labels,
   wait = false,
-  checkRuns,
+  extra = {},
+  advance = false,
 }) {
-  const responses = prResponses({ checks, issueComments: comments, prLabels })
-  responses[`gh api ${REPO}/pulls/7/reviews`] =
-    typeof reviews === 'function' ? () => lines(reviews()) : lines(reviews)
+  // checks and reviews may be functions of the number of sleeps so far (one poll each).
+  const responses = prResponses({
+    checks: [],
+    issueComments: comments,
+    prLabels,
+    ...(labels && { labels }),
+  })
+  const at = (value, io) => lines(typeof value === 'function' ? value(io.sleeps.length) : value)
+  let io
+  responses[`gh api ${REPO}/commits/${HEAD}/check-runs`] = () => at(checks, io)
+  responses[`gh api ${REPO}/pulls/7/reviews`] = () => at(reviews, io)
   responses[`gh api ${REPO}/pulls/7/comments`] = lines(inline)
-  if (checkRuns) responses[`gh api ${REPO}/commits/${HEAD}/check-runs`] = checkRuns
-  const io = fakeIo(responses)
+  responses[`gh api --method POST ${REPO}/pulls/7/comments/301/replies`] = '{}'
+  io = fakeIo(responses)
+  // The clock moves 30 s with each sleep, so a long wait crosses the 30 minutes.
+  if (advance) io.now = () => new Date(Date.parse(NOW) + io.sleeps.length * 30_000)
   let error
   try {
-    await review(io, { args: { numbers: [7], ...(wait && { wait }) }, config: CONFIG })
+    const args = { numbers: [7], ...(wait && { wait }), ...extra }
+    await review(io, { args, config: CONFIG })
   } catch (caught) {
     error = caught
   }
@@ -210,6 +224,56 @@ test('review: E3 too many files: no AI reviewer, the person decides, Sourcery is
     assert.ok(report.split('\n').includes(NO_AI))
     assert.match(report, /^Stop: the person decides:.*split the PR/m)
     assert.match(report, DECIDES)
+    assert.doesNotMatch(report, NO_SOURCERY)
+  })
+})
+
+const FAILED = { name: 'CodeRabbit', status: 'completed', conclusion: 'failure' }
+
+test('review: a failed CodeRabbit check but a review with body after the request: nothing about Sourcery', async () => {
+  const reviews = [{ id: 1, user: CODERABBIT, submitted_at: '2026-12-14T11:30:00Z', body: 'ok' }]
+  const { report } = await backupRun({ comments: [askedAt(OVERDUE)], checks: [FAILED], reviews })
+
+  assert.doesNotMatch(report, NO_SOURCERY)
+})
+
+test('review: a failed CodeRabbit check with no request and no CodeRabbit review is proposed', async () => {
+  const { report, error } = await backupRun({ checks: [FAILED], wait: true })
+
+  // T1 of #469: flips in T2 (replace assert.throws with its body)
+  assert.throws(() => {
+    assert.equal(error, undefined)
+    assert.match(report, /CodeRabbit's check failed/)
+    proposes(report)
+  })
+})
+
+test('review: the clock is re-read on every poll: a request 25 minutes old turns into the proposal during --wait', async () => {
+  const { report, error, io } = await backupRun({
+    comments: [askedAt('2026-12-14T11:35:00Z')],
+    wait: true,
+    advance: true,
+  })
+
+  // T1 of #469: flips in T2 (replace assert.throws with its body)
+  assert.throws(() => {
+    assert.equal(error, undefined)
+    assert.ok(io.sleeps.length >= 9 && io.sleeps.length <= 12)
+    assert.match(report, /CodeRabbit has not answered the review asked at 2026-12-14 11:35 UTC/)
+    proposes(report)
+  })
+})
+
+test('review: E3 too many files with --wait ends the wait with the no-AI-reviewer decision, no Sourcery', async () => {
+  const files = notice(
+    '> ## Review skipped\n>\n> Too many files!\n>\n> This PR contains 112 files, which is 12 over the limit of 100.',
+  )
+  const { report, error } = await backupRun({ comments: [askedAt(OVERDUE), files], wait: true })
+
+  // T1 of #469: flips in T2 (replace assert.throws with its body)
+  assert.throws(() => {
+    assert.equal(error, undefined)
+    assert.ok(report.split('\n').includes(NO_AI))
     assert.doesNotMatch(report, NO_SOURCERY)
   })
 })

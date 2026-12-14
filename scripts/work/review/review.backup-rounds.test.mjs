@@ -6,6 +6,7 @@ import {
   fakeIo,
   HEAD,
   lines,
+  NOW,
   prResponses,
   REPO,
   request,
@@ -26,18 +27,31 @@ async function backupRun({
   reviews = [],
   inline = [],
   prLabels = [],
+  labels,
   wait = false,
-  checkRuns,
+  extra = {},
+  advance = false,
 }) {
-  const responses = prResponses({ checks, issueComments: comments, prLabels })
-  responses[`gh api ${REPO}/pulls/7/reviews`] =
-    typeof reviews === 'function' ? () => lines(reviews()) : lines(reviews)
+  // checks and reviews may be functions of the number of sleeps so far (one poll each).
+  const responses = prResponses({
+    checks: [],
+    issueComments: comments,
+    prLabels,
+    ...(labels && { labels }),
+  })
+  const at = (value, io) => lines(typeof value === 'function' ? value(io.sleeps.length) : value)
+  let io
+  responses[`gh api ${REPO}/commits/${HEAD}/check-runs`] = () => at(checks, io)
+  responses[`gh api ${REPO}/pulls/7/reviews`] = () => at(reviews, io)
   responses[`gh api ${REPO}/pulls/7/comments`] = lines(inline)
-  if (checkRuns) responses[`gh api ${REPO}/commits/${HEAD}/check-runs`] = checkRuns
-  const io = fakeIo(responses)
+  responses[`gh api --method POST ${REPO}/pulls/7/comments/301/replies`] = '{}'
+  io = fakeIo(responses)
+  // The clock moves 30 s with each sleep, so a long wait crosses the 30 minutes.
+  if (advance) io.now = () => new Date(Date.parse(NOW) + io.sleeps.length * 30_000)
   let error
   try {
-    await review(io, { args: { numbers: [7], ...(wait && { wait }) }, config: CONFIG })
+    const args = { numbers: [7], ...(wait && { wait }), ...extra }
+    await review(io, { args, config: CONFIG })
   } catch (caught) {
     error = caught
   }
@@ -58,6 +72,8 @@ const ASK = 'Stop: the person asks Sourcery, the backup reviewer (one round):'
 const LABEL = 'gh pr edit 7 --repo worKampo/workampo --add-label sourcery-review'
 const THREAD =
   /301 scripts\/work\/review\/wait\.mjs:42 · Sourcery · Medium · Wait for the check before reading the reviews/
+// Nothing of Sourcery's text beyond location, severity and title is ever printed.
+const PRIVATE = /Detail\.|Hey - I've found|SOURCERY SUMMARY|HIDDEN SOURCERY/
 const ASKED_CODERABBIT = askedAt(OVERDUE)
 const CODERABBIT_DONE = {
   name: 'CodeRabbit',
@@ -126,16 +142,16 @@ test('review: E1 --wait waits for Sourcery every 30 s and fails after 20 minutes
 })
 
 test('review: E1 --wait waits for Sourcery even when CodeRabbit is overdue, and then lists its threads without its prompt', async () => {
-  const states = [SOURCERY_RUNNING, SOURCERY_RUNNING, sourceryCheck()]
-  // Sourcery's review appears with its check: not before.
-  const submitted = () => (states.length === 0 ? [sourceryReview('2026-12-14T11:55:00Z')] : [])
+  // Sourcery runs for two polls; its review appears with its check, not before.
+  const checks = (polls) => [CODERABBIT_DONE, polls < 2 ? SOURCERY_RUNNING : sourceryCheck()]
+  const reviews = (polls) => (polls < 2 ? [] : [sourceryReview('2026-12-14T11:55:00Z')])
   const { error, io, report } = await backupRun({
     comments: [ASKED_CODERABBIT],
     prLabels: ['sourcery-review'],
     wait: true,
-    reviews: submitted,
+    checks,
+    reviews,
     inline: [SOURCERY_INLINE],
-    checkRuns: () => lines([CODERABBIT_DONE, states.shift() ?? sourceryCheck()]),
   })
 
   // T1 of #469: flips in T2 (replace assert.throws with its body)
@@ -145,6 +161,7 @@ test('review: E1 --wait waits for Sourcery even when CodeRabbit is overdue, and 
     assert.match(report, THREAD)
     assert.doesNotMatch(report, new RegExp(SOURCERY_PROMPT))
     assert.doesNotMatch(report, /Prompt for AI Agents|```/)
+    assert.doesNotMatch(report, PRIVATE)
   })
 })
 
@@ -158,6 +175,7 @@ test('review: Sourcery asked and its check not completed after a review without 
   // T1 of #469: flips in T2 (replace assert.throws with its body)
   assert.throws(() => {
     assert.match(report, STILL)
+    assert.doesNotMatch(report, PRIVATE)
   })
 })
 
@@ -191,6 +209,7 @@ test('review: E4 a Sourcery review with body exists: it reviewed, its one round,
     assert.ok(!report.includes(LABEL))
     assert.ok(!report.split('\n').includes('@sourcery-ai review'))
     assert.match(report, THREAD)
+    assert.doesNotMatch(report, PRIVATE)
   })
 })
 
@@ -216,6 +235,122 @@ test('review: a Sourcery check concluded skipped names it, is not a clean round 
         ),
     )
     assert.doesNotMatch(report, STILL)
-    assert.doesNotMatch(report, /SOURCERY SUMMARY/)
+    assert.doesNotMatch(report, PRIVATE)
+    assert.ok(!report.includes(LABEL))
+    assert.ok(!report.split('\n').includes('@sourcery-ai review'))
+  })
+})
+
+const done = [CODERABBIT_DONE, sourceryCheck()]
+const REVIEWED = [sourceryReview('2026-12-14T11:55:00Z')]
+const APP = { login: 'workampo-agents[bot]', type: 'Bot' }
+const OTHER = {
+  ...SOURCERY_INLINE,
+  id: 303,
+  path: 'a.mjs',
+  line: 3,
+  body: '**🟠 High · Check the id**\n\nDetail.',
+}
+
+test('review: a Sourcery thread answered by the App leaves the list; the others stay', async () => {
+  const reply = { id: 302, in_reply_to_id: 301, user: APP }
+  const { report } = await backupRun({
+    comments: [ASKED_CODERABBIT],
+    checks: done,
+    reviews: REVIEWED,
+    inline: [SOURCERY_INLINE, reply, OTHER],
+  })
+
+  // T1 of #469: flips in T2 (replace assert.throws with its body)
+  assert.throws(() => {
+    assert.match(report, /303 a\.mjs:3 · Sourcery · High · Check the id$/m)
+    assert.doesNotMatch(report, THREAD)
+    assert.doesNotMatch(report, PRIVATE)
+  })
+})
+
+test('review: a comment by sourcery-ai[bot] that is not of type Bot is not listed', async () => {
+  const impostor = { ...OTHER, id: 304, user: { login: 'sourcery-ai[bot]', type: 'User' } }
+  const { report } = await backupRun({
+    comments: [ASKED_CODERABBIT],
+    checks: done,
+    reviews: REVIEWED,
+    inline: [SOURCERY_INLINE, impostor],
+  })
+
+  // T1 of #469: flips in T2 (replace assert.throws with its body)
+  assert.throws(() => {
+    assert.match(report, THREAD)
+    assert.doesNotMatch(report, /^304 /m)
+  })
+})
+
+test('review: --reply on a Sourcery thread posts "Fixed in" on that thread', async () => {
+  const extra = { reply: '301', commit: 'C0F6638', text: 'the check is awaited' }
+  const { io, error } = await backupRun({
+    comments: [ASKED_CODERABBIT],
+    checks: done,
+    reviews: REVIEWED,
+    inline: [SOURCERY_INLINE],
+    extra,
+  })
+
+  // Guard: already green today, it must stay so.
+  assert.equal(error, undefined)
+  const posts = io.calls.filter((call) => call.includes('POST'))
+  assert.equal(posts.length, 1)
+  assert.ok(posts[0].includes(`${REPO}/pulls/7/comments/301/replies`))
+  assert.equal(posts[0].at(-1), 'body=Fixed in C0F6638: the check is awaited')
+})
+
+test('review: E4 CodeRabbit overdue but Sourcery reviewed: its not-a-clean-round line, no Stop, no proposal', async () => {
+  const { report } = await backupRun({
+    comments: [ASKED_CODERABBIT],
+    checks: done,
+    reviews: REVIEWED,
+  })
+
+  // T1 of #469: flips in T2 (replace assert.throws with its body)
+  assert.throws(() => {
+    assert.match(report, /CodeRabbit has not answered the review asked at 2026-12-14 11:20 UTC/)
+    assert.match(report, /not a clean round/)
+    assert.match(report, /its one round/)
+    assert.doesNotMatch(report, /^Stop:/m)
+    assert.ok(!report.includes(LABEL))
+    assert.ok(!report.split('\n').includes('@sourcery-ai review'))
+  })
+})
+
+test('review: a Sourcery check completed success after the request, with no review body and no label, counts as reviewed', async () => {
+  const completed = { ...sourceryCheck(), completed_at: '2026-12-14T11:50:00Z' }
+  const { report, error } = await backupRun({
+    comments: [ASKED_CODERABBIT],
+    checks: [CODERABBIT_DONE, completed],
+    wait: true,
+  })
+
+  // T1 of #469: flips in T2 (replace assert.throws with its body)
+  assert.throws(() => {
+    assert.equal(error, undefined)
+    assert.match(report, /Sourcery, the backup reviewer, reviewed this PR \(its one round\)/)
+    assert.doesNotMatch(report, STILL)
+    assert.doesNotMatch(report, /^Stop:/m)
+  })
+})
+
+test('review: a long multi-line Sourcery check title is quoted on one line of at most 160 characters', async () => {
+  const title = `⏭️ Skipped: ${'x'.repeat(300)}\nSECOND TITLE LINE`
+  const { report } = await backupRun({
+    comments: [ASKED_CODERABBIT],
+    prLabels: ['sourcery-review'],
+    checks: [CODERABBIT_DONE, sourceryCheck('skipped', title)],
+  })
+
+  // T1 of #469: flips in T2 (replace assert.throws with its body)
+  assert.throws(() => {
+    const quoted = report.match(/Sourcery skipped this PR: "([^"\n]*)"/)
+    assert.ok(quoted)
+    assert.ok(quoted[1].length <= 160)
+    assert.doesNotMatch(report, /SECOND TITLE LINE/)
   })
 })
