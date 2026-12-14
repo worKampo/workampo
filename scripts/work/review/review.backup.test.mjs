@@ -11,6 +11,8 @@ import {
   prResponses,
   REPO,
   request,
+  sourceryCheck,
+  sourceryReview,
 } from './review.test-support.mjs'
 
 const askedAt = (at, login = 'workampo-dev') => request(login, at)
@@ -179,10 +181,6 @@ const notice = (body) => ({
 
 for (const [cause, body] of [
   ['a bot', '> ## Review skipped\n>\n> Bot user detected.'],
-  [
-    'the limit',
-    "> ## Review limit reached\n>\n> You've used all free OSS reviews for now.\n> Next included review available in 41 minutes.",
-  ],
   ['an unknown notice', 'Review skipped: auto reviews are paused on this repository.'],
 ])
   test(`review: asked and overdue, but the cause is ${cause}: today's lines, no Sourcery`, async () => {
@@ -193,6 +191,67 @@ for (const [cause, body] of [
     assert.match(report, /CodeRabbit (skipped|reached|did not review)/)
     assert.doesNotMatch(report, NO_SOURCERY)
   })
+
+// E5: the plan limit proposes Sourcery at once, on any size, with no 30-minute wait.
+const LIMIT = `> ## Review limit reached\n>\n> You've used all free OSS reviews for now.\n> Next included review available in 41 minutes.`
+const LIMIT_CHECK = {
+  name: 'CodeRabbit',
+  status: 'completed',
+  conclusion: 'neutral',
+  output: { title: 'Review rate limited', summary: 'LIMIT SUMMARY' },
+}
+const LIMIT_SAID = /CodeRabbit reached its free review limit/
+const SIZE_LINES = /not needed|skip CodeRabbit/
+
+for (const size of ['size:M', 'size:L'])
+  test(`review: E5 the limit comment on ${size} proposes Sourcery at once, keeping the cause line`, async () => {
+    const { report, error } = await backupRun({
+      comments: [notice(LIMIT)],
+      labels: [size, 'type:chore'],
+      wait: true,
+    })
+
+    // T1 of #469: flips in T2 (replace assert.throws with its body)
+    assert.throws(() => {
+      assert.equal(error, undefined)
+      assert.match(report, LIMIT_SAID)
+      assert.match(report, /CodeRabbit can be asked again after 2026-12-14 12:02 UTC/)
+      assert.match(report, NOT_CLEAN)
+      assert.ok(report.includes(ASK))
+      proposes(report)
+      assert.doesNotMatch(report, SIZE_LINES)
+    })
+  })
+
+test('review: E5 the limit told only by the check run "Review rate limited" proposes Sourcery too', async () => {
+  const { report } = await backupRun({ checks: [LIMIT_CHECK], labels: ['size:S', 'type:chore'] })
+
+  // T1 of #469: flips in T2 (replace assert.throws with its body)
+  assert.throws(() => {
+    assert.match(report, LIMIT_SAID)
+    proposes(report)
+    assert.doesNotMatch(report, SIZE_LINES)
+    assert.doesNotMatch(report, /LIMIT SUMMARY/)
+  })
+})
+
+test('review: E5 the limit with a Sourcery review already there proposes nothing again', async () => {
+  const { report } = await backupRun({
+    comments: [notice(LIMIT)],
+    checks: [{ name: 'CodeRabbit', status: 'completed' }, sourceryCheck()],
+    reviews: [sourceryReview('2026-12-14T11:55:00Z')],
+    labels: ['size:L', 'type:chore'],
+  })
+
+  // T1 of #469: flips in T2 (replace assert.throws with its body)
+  assert.throws(() => {
+    assert.match(report, LIMIT_SAID)
+    assert.match(report, /its one round/)
+    assert.doesNotMatch(report, /^Stop:/m)
+    assert.ok(!report.includes(LABEL))
+    assert.ok(!report.split('\n').includes(COMMAND))
+  })
+})
 
 test('review: E2 CodeRabbit answers in time: nothing about Sourcery', async () => {
   const answered = {
