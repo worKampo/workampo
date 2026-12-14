@@ -28,7 +28,7 @@ Trophy shape: the bulk are integration tests against the real runtime. TDD is ma
 - **Writing tests** (2026-11-13):
   - Test names in English ([ADR-0036](0036-language-and-glossary.md)).
   - No `as any` or forced types in tests.
-  - Provider services are replaced by the **fake version of their adapter** ([ADR-0053](0053-code-conventions.md)), never with `vi.mock('<provider package>')`.
+  - Provider services are replaced by the **fake version of their adapter** ([ADR-0053](archive/0053-code-conventions.md)), never with `vi.mock('<provider package>')`.
   - `make<Entity>(overrides)` factories with fixed UUIDv7 IDs and fixed dates, shared by tests, seed ([ADR-0044](0044-migrations-reference-data-seeds-and-backfills.md)) and E2E.
   - The API is tested by calling the app with an environment injected per test (`app.request(route, init, env)`), including the negative cases (missing or invalid webhook signature).
 - **Mandatory isolation suite**: walks every route that has a company using another company's session and requires 404. New routes enter automatically.

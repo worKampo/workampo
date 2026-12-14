@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { pageQuerySchema } from './page-query'
 
-// Query values reach the route as strings (ADR-0078 rule 5.2).
+// Query values reach the route as strings (ADR-0098 point 9).
 describe('pageQuerySchema', () => {
   it('@id:companies-91-2 defaults to page 1 of 50', () => {
     expect(pageQuerySchema.safeParse({})).toEqual({

@@ -8,7 +8,7 @@ const positiveInteger = z
   .regex(/^[1-9]\d*$/)
   .transform(Number)
 
-// ADR-0078 rule 5.2. Not strict: other query fields are the endpoint's filters, never this schema's.
+// ADR-0098 point 9. Not strict: other query fields are the endpoint's filters, never this schema's.
 export const pageQuerySchema = z.object({
   page: positiveInteger.refine(Number.isSafeInteger).default(1),
   pageSize: positiveInteger.transform((size) => Math.min(size, MAX_PAGE_SIZE)).default(50),

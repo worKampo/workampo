@@ -18,7 +18,7 @@ it('an unexpected error outside /api keeps the plain 500', async () => {
   expect(await response.text()).toBe('Internal Server Error')
 })
 
-// Ticket 93: the error reference of every unexpected failure (ADR-0078 section 6, Update).
+// Ticket 93: the error reference of every unexpected failure (ADR-0098 point 11).
 
 function failingApp() {
   return new Hono<AppEnv>()

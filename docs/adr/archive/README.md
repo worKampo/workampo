@@ -24,8 +24,11 @@ The ADRs that a newer one replaces as a whole (`status: superseded by ADR-NNNN`)
 | [ADR-0041](0041-agent-boundaries.md) | Agent boundaries | superseded by ADR-0093 |
 | [ADR-0042](0042-traceability.md) | Traceability between pieces | superseded by ADR-0092 |
 | [ADR-0052](0052-living-specs-only-and-flow-by-size.md) | Only living specs in `master`, and flow by size | superseded by ADR-0092 |
+| [ADR-0053](0053-code-conventions.md) | Code conventions | superseded by ADR-0098 |
 | [ADR-0067](0067-ticket-branches-not-linked.md) | Ticket branches are not linked to the issue | superseded by ADR-0092 |
 | [ADR-0068](0068-close-tickets-without-a-release.md) | Close tickets whose merge deploys no Worker | superseded by ADR-0092 |
+| [ADR-0075](0075-api-entry-logic-and-data.md) | API layout with entry, logic and data apart | superseded by ADR-0098 |
+| [ADR-0078](0078-api-urls-contracts-and-behaviour.md) | API URLs, contracts and behaviour | superseded by ADR-0098 |
 | [ADR-0079](0079-modules.md) | One product with modules | superseded by ADR-0097 |
 | [ADR-0080](0080-agent-harness.md) | Agent harness: three typed subagents, repo skills and the acceptance hook for all | superseded by ADR-0093 |
 | [ADR-0081](0081-coordinator-and-ticket-folder.md) | Coordinator session, one clean context per ticket, the ticket folder and logical folder names | superseded by ADR-0093 |
@@ -33,4 +36,5 @@ The ADRs that a newer one replaces as a whole (`status: superseded by ADR-NNNN`)
 | [ADR-0083](0083-pre-launch-mode.md) | Pre-launch mode until the first real users | superseded by ADR-0092 |
 | [ADR-0084](0084-ui-design-approval-in-every-ticket.md) | Every ticket that touches the UI gets a mockup and the person's approval | superseded by ADR-0092 |
 | [ADR-0089](0089-module-seams.md) | The seams of a business module over the core | superseded by ADR-0097 |
+| [ADR-0090](0090-server-platform-package-and-shared-repos.md) | The server platform in `packages/server` and the shared repos in `_shared/_repo/` | superseded by ADR-0098 |
 | [ADR-0091](0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md) | Every issue has a parent PRD, and PRDs are done in order | superseded by ADR-0094 |

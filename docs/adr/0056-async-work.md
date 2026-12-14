@@ -17,7 +17,7 @@ On Workers Free the limit that matters is **CPU: 10 ms per invocation**. Waiting
 
 | Work | Pattern | Example |
 |---|---|---|
-| Fast and mostly waiting on I/O (the normal case) | Synchronous | Save settings, invite 50 emails in batches ([ADR-0053](0053-code-conventions.md)) |
+| Fast and mostly waiting on I/O (the normal case) | Synchronous | Save settings, invite 50 emails in batches ([ADR-0053](archive/0053-code-conventions.md)) |
 | Accessory, can be lost | `ctx.waitUntil()` after responding | Sentry, analytics |
 | Long, with several steps or that cannot be lost | Cloudflare **Workflow**: state per step, retries of the failing step, waits | Export or delete a company, import a CSV |
 | Heavy computation | In the browser if possible (read the CSV, shrink the image before uploading it); otherwise Workers Paid ($5/month) with an ADR | Generate a PDF |
@@ -36,7 +36,7 @@ On Workers Free the limit that matters is **CPU: 10 ms per invocation**. Waiting
   // paid-plan(D56): CSV parsed in the browser and sent in batches of 500.
   // Upgrade: on Workers Paid, parse and validate the whole file in a Workflow step.
   ```
-  - **Fixed format**: `paid-plan(<decision>):` which workaround there is and why, and an `Upgrade:` line with what to change when paying. In English, like all comments ([ADR-0053](0053-code-conventions.md)). It is the only debt mark allowed without its own issue: the cited decision serves as the reference.
+  - **Fixed format**: `paid-plan(<decision>):` which workaround there is and why, and an `Upgrade:` line with what to change when paying. In English, like all comments ([ADR-0053](archive/0053-code-conventions.md)). It is the only debt mark allowed without its own issue: the cited decision serves as the reference.
   - **The source is the code**: `pnpm debt` lists all the marks (file, line, decision, workaround and improvement); there is no other list to maintain.
   - **CI** checks the format (existing decision and `Upgrade:` line); a malformed mark breaks `pnpm check`.
   - **Agents** add the mark whenever they implement a workaround for a free limit, and note it in "Decisions made" ([ADR-0020](archive/0020-ticket-lifecycle.md)); the spec reviewer flags a workaround without a mark as a failure.

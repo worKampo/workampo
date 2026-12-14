@@ -11,12 +11,12 @@ The product needs to store files (logos, avatars, documents, generated PDFs). It
 
 ## Decision
 
-**Decision** (2026-11-14): files (logos, avatars, documents, generated PDFs) are stored in **R2**, private, behind the `_shared/storage/` adapter ([ADR-0053](0053-code-conventions.md)). It is built with the first PRD that needs it (probably the company logo in "Access and first company" or "Company public site").
+**Decision** (2026-11-14): files (logos, avatars, documents, generated PDFs) are stored in **R2**, private, behind the `_shared/storage/` adapter ([ADR-0053](archive/0053-code-conventions.md)). It is built with the first PRD that needs it (probably the company logo in "Access and first company" or "Company public site").
 
 - **Where**:
   - One bucket per environment: `files-stg` and `files-prod` ([ADR-0013](archive/0013-ci-cd-with-github-actions.md)). R2 does not charge for egress; the free plan includes about 10 GB per month (confirm on the official page).
   - Keys by owner: `t/<tenant_id>/<type>/<file_id>.<ext>` for what belongs to a company; `u/<user_id>/avatar/<file_id>.webp` for what belongs to a person.
-  - Metadata in the owner's database ([ADR-0053](0053-code-conventions.md)): `files` table in the shard (name, type, size, `uploaded_by`, `status`); the logo and the avatar, as a reference in `companies` and `users` of `DB_GLOBAL`, because the company selector uses them.
+  - Metadata in the owner's database ([ADR-0053](archive/0053-code-conventions.md)): `files` table in the shard (name, type, size, `uploaded_by`, `status`); the logo and the avatar, as a reference in `companies` and `users` of `DB_GLOBAL`, because the company selector uses them.
   - Locally and in tests, `wrangler dev` and Vitest simulate R2: no own fake of the adapter is needed.
 - **Uploading**:
   - Small images and documents (up to about 10 MB), **through the Worker**: session, permission (`can`, [ADR-0054](0054-roles-and-permissions.md)), size and real type (by its first bytes, not by the extension), and storage in R2.
@@ -36,7 +36,7 @@ The product needs to store files (logos, avatars, documents, generated PDFs). It
   - Only allowed types per category: PNG, JPEG, WebP and PDF. **Never SVG or HTML uploaded by users** (they can run code on our domain).
   - When serving: `Content-Type` set by us, `X-Content-Type-Options: nosniff` and `Content-Disposition: attachment` for anything that is not an image.
   - Space per company summed from `files`, for the plan limits (`billing`).
-  - Deletion: when a company is deleted, the Workflow of [ADR-0053](0053-code-conventions.md) empties the `t/<tenant_id>/` prefix; when an account is deleted, `u/<user_id>/` ([ADR-0027](0027-legal-and-data-protection.md)).
+  - Deletion: when a company is deleted, the Workflow of [ADR-0053](archive/0053-code-conventions.md) empties the `t/<tenant_id>/` prefix; when an account is deleted, `u/<user_id>/` ([ADR-0027](0027-legal-and-data-protection.md)).
 - **Libraries**: almost none. The R2 binding; the browser's `canvas` and `createImageBitmap`; `aws4fetch` only with direct uploads to R2; `pdf-lib` only when there are generated PDFs.
 
 ## Consequences

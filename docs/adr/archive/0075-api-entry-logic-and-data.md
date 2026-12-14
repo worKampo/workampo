@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0098
 date: 2026-11-24
 related: [19, 53, 57]
 ---
@@ -19,7 +19,7 @@ Endpoints stay vertical and data goes horizontal (the person, 2026-11-24):
 - The role goes after a dot, as in `.test.ts`.
 - dependency-cruiser enforces it: an entry imports no repo, logic imports no Hono, only repos and `_shared/db/` touch Drizzle.
 
-This replaces the hyphenated `-route.ts`, `-routes.ts` and `-repo.ts` names of the API in ADR-0053's Update of 2026-11-23; the rest of that Update stands. Details in [code conventions](../process/code-conventions.md#api-routing-the-person-2026-11-23).
+This replaces the hyphenated `-route.ts`, `-routes.ts` and `-repo.ts` names of the API in ADR-0053's Update of 2026-11-23; the rest of that Update stands. Details in [code conventions](../../process/code-conventions.md#api-routing-the-person-2026-11-23).
 
 ## Consequences
 
