@@ -32,7 +32,17 @@ function sideDuration(side: string): string {
   return rule.match(/animation-duration:\s*var\((--motion-[\w-]+)\)/)?.[1] ?? ''
 }
 
+// The declarations of a side's rule.
+const sideRule = (side: string) =>
+  css.match(new RegExp(`data-side="${side}"\\]\\s*\\{([^}]*)\\}`))?.[1] ?? ''
+
 describe('menu entrance (#310)', () => {
+  it('the rising side has no clip, so its shadow is not cut while it rises', () => {
+    expect(sideRule('top')).toMatch(/--menu-from-clip:\s*none;/)
+    expect(sideRule('top')).toMatch(/--menu-to-clip:\s*none;/)
+    expect(sideRule('bottom')).toMatch(/--menu-to-clip:\s*inset\(0 round var\(--radius-xl\)\)/)
+  })
+
   it('has one motion-safe animation, whose name does not depend on data-side', async () => {
     const menu = await openMenu()
     const classes = animations(menu)

@@ -116,7 +116,7 @@
     }
     to {
       opacity: 1;
-      clip-path: inset(0 round var(--radius-xl));
+      clip-path: var(--menu-to-clip);
       transform: none;
     }
   }
@@ -143,12 +143,14 @@
     animation-duration: var(--motion-unfold);
     --menu-from-opacity: 0.4;
     --menu-from-clip: inset(0 0 100% 0 round var(--radius-xl));
+    --menu-to-clip: inset(0 round var(--radius-xl));
     --menu-from-transform: none;
   }
   &[data-side="top"] {
     animation-duration: var(--motion-fast);
     --menu-from-opacity: 0;
-    --menu-from-clip: inset(0 round var(--radius-xl));
+    --menu-from-clip: none;
+    --menu-to-clip: none;
     --menu-from-transform: translateY(4px) scale(0.98);
   }
 }

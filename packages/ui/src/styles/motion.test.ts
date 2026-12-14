@@ -50,7 +50,8 @@ describe('motion tokens and entrances (#310)', () => {
     expect(some((body) => /0?\.97/.test(body) && /opacity/.test(body))).toBe(true) // grow
     expect(css).toMatch(/--menu-from-opacity:\s*0?\.4;/) // unfold down, from opacity .4
     expect(css).toMatch(/--menu-from-clip:\s*inset\(0 0 100% 0 round var\(--radius-xl\)\)/)
-    expect(some((body) => /clip-path/.test(body) && /round/.test(body))).toBe(true) // rounded like the menu
+    expect(css).toMatch(/--menu-to-clip:\s*inset\(0 round var\(--radius-xl\)\)/) // rounded like the menu
+    expect(some((body) => /clip-path:\s*var\(--menu-to-clip\)/.test(body))).toBe(true)
     expect(
       some((body) => /translate(X)?\(|translate:/.test(body) && !/translateY/.test(body)),
     ).toBe(true) // slide
