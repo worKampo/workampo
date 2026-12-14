@@ -8,10 +8,17 @@ export const LABELS = {
   openNav: 'Abrir menú',
   closeNav: 'Cerrar menú',
   navDialog: 'Menú',
-  collapse: 'Plegar menú lateral',
+  unpin: 'Soltar menú lateral',
+  shortcut: 'Ctrl \\',
   expand: 'Desplegar menú lateral',
   pin: 'Fijar menú lateral',
 }
+
+export const MEMORY_PREFIX = 'workampo:menu:'
+export const OLD_SIDEBAR_KEY = 'workampo:sidebar'
+
+export const ABOUT = 'Sobre worKampo'
+export const COMPANY_TOOLTIP = 'Northwind Logistics · Propietario'
 
 // jsdom lays nothing out: a text is "cut" when its box is narrower than its content.
 export function layOutText({ cut }: { cut: boolean }) {
@@ -36,12 +43,34 @@ export function tabTo(element: HTMLElement) {
   act(() => element.focus())
 }
 
+// Fake timers forward by `ms`, inside `act`.
+export const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms))
+
+// A browser's mouse click: the pointer goes down before the focus moves.
+export function clickWithMouse(element: HTMLElement) {
+  fireEvent.pointerDown(element, { pointerType: 'mouse', button: 0 })
+  fireEvent.mouseDown(element)
+  act(() => element.focus())
+  fireEvent.pointerUp(element, { pointerType: 'mouse', button: 0 })
+  fireEvent.mouseUp(element)
+  fireEvent.click(element)
+}
+
 export const precedes = (a: Node, b: Node) =>
   Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+
+// The pages the sections hold, in the order of the issue (Empresa).
+export const COMPANY_PAGES = ['Ajustes', 'Estructura', 'Equipo', 'Roles', 'Historial'] as const
 
 export type Options = Partial<{
   collapsed: boolean
   onCollapsedChange: (collapsed: boolean) => void
+  // The «Empresa» section with these pages, and the one that is the current page.
+  section: { pages?: readonly string[]; current?: string }
+  // The memory in the browser of this scope drives `collapsed` and the sections.
+  memoryScope: string
+  // Inicio is not the current page.
+  away: boolean
   name: string
   user: ReactNode
   topbar: ReactNode

@@ -42,6 +42,24 @@ describe('motion tokens and entrances (#310)', () => {
     expect(tokens).toMatch(/--ease-out:\s*cubic-bezier\(\s*0?\.2\s*,\s*0\s*,\s*0\s*,\s*1\s*\);/)
   })
 
+  // Ticket #446: the first token of «what opens inside the page» (the options of a menu section),
+  // about 150 ms. It is found by its role, not its name: a duration token that is not the older three,
+  // and the motion rule names it.
+  it('tokens.css defines the token of what opens inside the page, about 150 ms, and the motion rule names it', () => {
+    const durations = [...tokens.matchAll(/(--motion-[\w-]+):\s*(\d+)ms;/g)].map((match) => ({
+      name: match[1] ?? '',
+      ms: Number(match[2]),
+    }))
+    const inside = durations.filter(
+      ({ name }) => !['--motion-fast', '--motion-unfold', '--motion-slow'].includes(name),
+    )
+
+    expect(inside.length).toBeGreaterThanOrEqual(1)
+    for (const { ms } of inside) expect(Math.abs(ms - 150)).toBeLessThanOrEqual(30)
+    const rule = readFileSync('../../docs/design/patterns.md', 'utf8')
+    for (const { name } of inside) expect(rule).toContain(name)
+  })
+
   it('the keyframes have the effects of the rule, whatever they are called', () => {
     expect(
       some((body) => /opacity/.test(body) && !/transform|translate|scale|clip-path/.test(body)),
@@ -62,7 +80,7 @@ describe('motion tokens and entrances (#310)', () => {
     expect(animationDeclarations.length).toBeGreaterThanOrEqual(1)
     for (const { value } of animationDeclarations) {
       expect(value).not.toMatch(/(^|[\s(])[\d.]+m?s\b/)
-      expect(value).toMatch(/var\(--motion-(fast|unfold|slow)\)/)
+      expect(value).toMatch(/var\(--motion-(fast|unfold|slow|section)\)/)
       expect(value).toContain('var(--ease-out)')
     }
   })
@@ -83,5 +101,23 @@ describe('motion tokens and entrances (#310)', () => {
   it('nothing is animated on close', () => {
     expect(keyframes.length).toBeGreaterThanOrEqual(1)
     expect(css).not.toMatch(/data-\[?state=closed\]?[^{]*\{[^}]*animation/)
+  })
+
+  // Ticket #446: the options of a menu section fold with a transition, only with motion.
+  it('the fold of a menu section transitions with --motion-section, only inside no-preference', () => {
+    const block = css.match(/@media \(prefers-reduced-motion: no-preference\)\s*\{/)
+    expect(block).not.toBeNull()
+    let end = (block?.index ?? 0) + (block?.[0].length ?? 0)
+    let depth = 1
+    while (depth > 0 && end < css.length) {
+      if (css[end] === '{') depth++
+      if (css[end] === '}') depth--
+      end++
+    }
+    const inside = css.slice(block?.index ?? 0, end)
+    const outside = css.replace(inside, '')
+
+    expect(inside).toMatch(/\.nav-section-fold\s*\{[^}]*transition:[^;}]*var\(--motion-section\)/)
+    expect(outside).not.toMatch(/\.nav-section-fold[^{]*\{[^}]*transition/)
   })
 })

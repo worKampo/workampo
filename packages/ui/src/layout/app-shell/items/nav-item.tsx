@@ -11,8 +11,8 @@ export function NavItem({
   className,
   onClick,
   ...props
-}: Omit<ComponentProps<'a'>, 'children'> & { icon: ReactNode; label: string; current?: boolean }) {
-  const { rail, onNavigate } = useContext(PlaceContext)
+}: Omit<ComponentProps<'a'>, 'children'> & { icon?: ReactNode; label: string; current?: boolean }) {
+  const { rail, menu, onNavigate } = useContext(PlaceContext)
 
   return (
     <a
@@ -23,7 +23,8 @@ export function NavItem({
         onNavigate?.()
       }}
       className={cx(
-        'flex h-9 items-center gap-3 rounded-lg text-body hover:text-text max-lg:h-11',
+        'flex items-center gap-3 rounded-lg text-body hover:text-text',
+        menu ? 'h-11' : 'h-9 max-lg:h-11',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui',
         // No background: a mark at the panel's edge (navScroll positions it; flex centres it). A border, not a
         // fill, so forced colours keep it; only shown ones get one, since forced colours paint transparent borders.
@@ -31,19 +32,23 @@ export function NavItem({
         current
           ? 'font-semibold text-text after:border-e-3 after:border-ui'
           : 'text-text-1 hover:after:border-e-3 hover:after:border-nav-mark',
-        rail ? 'w-10 justify-center' : 'w-full px-2.5',
+        rail
+          ? 'w-10 justify-center'
+          : cx('w-full pe-2.5', icon === undefined ? 'ps-9.5' : 'ps-2.5'),
         className,
       )}
       {...props}
     >
-      <span
-        className={cx(
-          'flex size-4 shrink-0 items-center justify-center',
-          !current && 'text-text-2',
-        )}
-      >
-        {icon}
-      </span>
+      {icon !== undefined && (
+        <span
+          className={cx(
+            'flex size-4 shrink-0 items-center justify-center',
+            !current && 'text-text-2',
+          )}
+        >
+          {icon}
+        </span>
+      )}
       <span className={rail ? 'sr-only' : 'truncate'}>{label}</span>
     </a>
   )

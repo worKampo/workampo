@@ -54,9 +54,14 @@
     "main_nav": "Principal",
     "home": "Inici",
     "account_menu": "Menú del teu compte",
-    "collapse": "Plega el menú lateral",
-    "expand": "Desplega el menú lateral",
+    "unpin": "Deixa anar el menú lateral",
     "pin": "Fixa el menú lateral",
+    "expand": "Desplega el menú lateral",
+    "shortcut": "Ctrl \\",
+    "company_tooltip": "<name>{{company}}</name> · {{role}}",
+    "sections": {
+      "company": "Empresa"
+    },
     "open_nav": "Obre el menú",
     "close_nav": "Tanca el menú",
     "nav_dialog": "Menú",

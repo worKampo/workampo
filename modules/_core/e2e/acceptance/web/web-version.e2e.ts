@@ -22,11 +22,21 @@ async function openAboutMenu(page: Page) {
   await page.getByRole('button', { name: 'Sobre worKampo' }).click()
 }
 
-test('@id:companies-266-1 «Sobre worKampo» shows the version of the web, not the user menu', async ({
+test('@id:companies-266-1 «Sobre worKampo» is the ⓘ of the top row, opens downwards and shows the version of the web, not the user menu', async ({
   page,
 }) => {
   await openAboutMenu(page)
 
+  const about = page.getByRole('navigation').getByRole('button', { name: 'Sobre worKampo' })
+  const aboutBox = await about.boundingBox()
+  const menuBox = await page.getByRole('menu').boundingBox()
+  const accountBox = await page.getByRole('button', { name: /E2E/ }).boundingBox()
+  if (!aboutBox || !menuBox || !accountBox) throw new Error('the menu is not laid out')
+  expect(menuBox.y).toBeGreaterThanOrEqual(aboutBox.y + aboutBox.height - 1)
+  expect(aboutBox.y).toBeLessThan(accountBox.y)
+  const menu = page.getByRole('menu')
+  await expect(menu.getByRole('menuitem', { name: /Ayuda/ })).toBeVisible()
+  await expect(menu.getByRole('menuitem', { name: 'Novedades' })).toBeVisible()
   await expect(
     page.getByRole('menuitem', { name: `Versión del ${DATE} · ${version}` }),
   ).toBeVisible()

@@ -26,6 +26,18 @@ export const MenuIcons = {
     </>
   ),
   spark: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />,
+  help: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01" />
+    </>
+  ),
+  megaphone: (
+    <>
+      <path d="M4 10v4a1 1 0 0 0 1 1h2l9 4V5L7 9H5a1 1 0 0 0-1 1z" />
+      <path d="M19 9.5a3.5 3.5 0 0 1 0 5M8 15l1 5h2.5l-1-4.5" />
+    </>
+  ),
   flag: <path d="M5 21V4M5 4h12l-2 4 2 4H5" />,
   lock: (
     <>

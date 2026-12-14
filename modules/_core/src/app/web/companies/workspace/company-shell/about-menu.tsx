@@ -49,7 +49,7 @@ export function AboutMenu() {
 
   const soon = (
     key: 'help' | 'report' | 'privacy' | 'terms',
-    icon: 'book' | 'flag' | 'lock' | 'document',
+    icon: 'help' | 'flag' | 'lock' | 'document',
   ) => (
     <MenuItem disabled>
       <MenuIcon name={icon} />
@@ -70,8 +70,8 @@ export function AboutMenu() {
         <AboutButton label={t('shell.about.trigger')} />
       </MenuTrigger>
       <MenuContent aria-label={t('shell.about.menu')}>
-        {soon('help', 'book')}
-        <MenuLink icon="spark" href={changelogPath(i18n.language)}>
+        {soon('help', 'help')}
+        <MenuLink icon="megaphone" href={changelogPath(i18n.language)}>
           {t('shell.about.news')}
         </MenuLink>
         {soon('report', 'flag')}

@@ -3,6 +3,6 @@ import { createElement } from 'react'
 import type { Options } from './fixtures.test-support'
 import { Shell } from './shell.test-support'
 
-export async function renderShell(options: Options = {}) {
+export function renderShell(options: Options = {}) {
   return render(createElement(Shell, options))
 }

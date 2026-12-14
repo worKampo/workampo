@@ -1,12 +1,18 @@
+export { AccountBarSlot } from './app-shell/account-bar-slot'
 export { AppShell } from './app-shell/app-shell'
 export type { AppShellLabels } from './app-shell/app-shell.types'
 export { AboutButton } from './app-shell/items/about-button'
 export { AccountBarButton } from './app-shell/items/account-bar-button'
-export { AccountBarSlot } from './app-shell/items/account-bar-slot'
 export { CompanyLink } from './app-shell/items/company-link'
+export { HomeLink } from './app-shell/items/home-link'
 export { NavItem } from './app-shell/items/nav-item'
 export { TopbarCompany } from './app-shell/items/topbar-company'
 export { UserButton } from './app-shell/items/user-button'
+export {
+  clearShellMemory,
+  useShellMemory,
+} from './app-shell/memory/use-shell-memory'
+export { NavSection } from './app-shell/sections/nav-section'
 export { CardScreen } from './card-screen'
 export { Page } from './page'
 export { SkipLink } from './skip-link'

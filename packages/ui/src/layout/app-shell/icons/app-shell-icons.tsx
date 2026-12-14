@@ -21,6 +21,12 @@ export const AppShellIcons = {
       <path d="m6 9 6 6 6-6" />
     </svg>
   ),
+  // The end of a menu section's button: it points down and turns when the options are open.
+  chevron: (
+    <svg aria-hidden="true" {...svg} className="size-4 shrink-0 text-text-2">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  ),
   about: (
     <svg aria-hidden="true" {...svg} className="size-5 shrink-0">
       <circle cx="12" cy="12" r="9" />
@@ -47,6 +53,14 @@ export const AppShellIcons = {
     <svg aria-hidden="true" {...svg}>
       <path d="M12 17v5" />
       <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+    </svg>
+  ),
+  // The pinned sidebar's «Soltar»: the pin crossed out.
+  pinOff: (
+    <svg aria-hidden="true" {...svg}>
+      <path d="M12 17v5" />
+      <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+      <path d="m3 3 18 18" />
     </svg>
   ),
 }

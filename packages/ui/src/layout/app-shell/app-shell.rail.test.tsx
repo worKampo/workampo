@@ -45,17 +45,18 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-it('@id:companies-92-7 folding asks for the rail', async () => {
+// Ticket #446: the header button is «Soltar menú lateral», no longer «Plegar menú lateral».
+it('@id:companies-92-7 releasing the menu asks for the rail', async () => {
   const onCollapsedChange = vi.fn()
-  await renderShell({ onCollapsedChange })
+  renderShell({ onCollapsedChange })
 
-  fireEvent.click(screen.getByRole('button', { name: LABELS.collapse }))
+  fireEvent.click(screen.getByRole('button', { name: LABELS.unpin }))
 
   expect(onCollapsedChange).toHaveBeenCalledWith(true)
 })
 
 it('@id:companies-92-7 in the rail the items show no tooltip', async () => {
-  await renderShell({ collapsed: true })
+  renderShell({ collapsed: true })
   const item = within(screen.getByRole('navigation', { name: 'Principal' })).getByRole('link', {
     name: 'Inicio',
   })
@@ -67,7 +68,7 @@ it('@id:companies-92-7 in the rail the items show no tooltip', async () => {
 })
 
 it('@id:companies-92-7 in the rail the company link shows no tooltip', async () => {
-  await renderShell({ collapsed: true })
+  renderShell({ collapsed: true })
 
   fireEvent.focus(companyLink(/Northwind Logistics/))
   await act(async () => {})
@@ -76,7 +77,7 @@ it('@id:companies-92-7 in the rail the company link shows no tooltip', async () 
 })
 
 it('@id:companies-92-7 in the rail the user button shows no tooltip', async () => {
-  await renderShell({
+  renderShell({
     collapsed: true,
     user: <UserButton avatar={null} name={undefined} email="ana@northwind.test" />,
   })
@@ -88,7 +89,7 @@ it('@id:companies-92-7 in the rail the user button shows no tooltip', async () =
 })
 
 it('@id:companies-92-7 in the open sidebar the items show no tooltip', async () => {
-  await renderShell()
+  renderShell()
   const item = within(screen.getByRole('navigation', { name: 'Principal' })).getByRole('link', {
     name: 'Inicio',
   })
@@ -101,7 +102,7 @@ it('@id:companies-92-7 in the open sidebar the items show no tooltip', async () 
 it('@id:companies-196-1 a mouse resting 300 ms on the rail floats it with «Fijar», and leaving folds it 300 ms later', async () => {
   vi.useFakeTimers()
   const onCollapsedChange = vi.fn()
-  await renderShell({ collapsed: true, onCollapsedChange })
+  renderShell({ collapsed: true, onCollapsedChange })
 
   fireEvent.pointerEnter(rail(), { pointerType: 'mouse' })
   wait(DELAY - 1)
@@ -119,7 +120,7 @@ it('@id:companies-196-1 a mouse resting 300 ms on the rail floats it with «Fija
 
 it('@id:companies-196-1 a touch on the rail never floats it', async () => {
   vi.useFakeTimers()
-  await renderShell({ collapsed: true })
+  renderShell({ collapsed: true })
 
   fireEvent.pointerEnter(rail(), { pointerType: 'touch' })
   wait(DELAY * 3)
@@ -127,10 +128,10 @@ it('@id:companies-196-1 a touch on the rail never floats it', async () => {
   expect(floating()).toBe(false)
 })
 
-it('@id:companies-196-1 «Fijar» pins the floating rail, and leaving it then folds nothing', async () => {
+it('@id:companies-196-1 «Fijar» pins the floating rail, which then offers «Soltar», and leaving it folds nothing', async () => {
   vi.useFakeTimers()
   const onCollapsedChange = vi.fn()
-  await renderShell({ collapsed: true, onCollapsedChange })
+  renderShell({ collapsed: true, onCollapsedChange })
   fireEvent.pointerEnter(rail(), { pointerType: 'mouse' })
   wait(DELAY)
 
@@ -139,12 +140,12 @@ it('@id:companies-196-1 «Fijar» pins the floating rail, and leaving it then fo
   wait(DELAY * 3)
 
   expect(onCollapsedChange.mock.calls).toEqual([[false]])
-  expect(screen.getByRole('button', { name: LABELS.collapse })).toBeTruthy()
+  expect(screen.getByRole('button', { name: LABELS.unpin })).toBeTruthy()
   expect(floating()).toBe(false)
 })
 
 it('@id:companies-196-1 the keyboard focus entering the rail floats it at once, and leaving it folds it', async () => {
-  await renderShell({ collapsed: true })
+  renderShell({ collapsed: true })
 
   tabTo(companyLink(/Northwind Logistics/))
   expect(floating()).toBe(true)
@@ -154,7 +155,7 @@ it('@id:companies-196-1 the keyboard focus entering the rail floats it at once, 
 })
 
 it('@id:companies-196-1 Esc folds the rail, which stays folded while the focus stays in it', async () => {
-  await renderShell({ collapsed: true })
+  renderShell({ collapsed: true })
   tabTo(companyLink(/Northwind Logistics/))
   expect(floating()).toBe(true)
 
@@ -168,13 +169,13 @@ it('@id:companies-196-1 Esc folds the rail, which stays folded while the focus s
   expect(floating()).toBe(true)
 })
 
-it('@id:companies-196-1 a mouse click on «Plegar» keeps the focus on the button, yet the rail folds 300 ms after the mouse leaves', async () => {
+it('@id:companies-196-1 a mouse click on «Soltar» keeps the focus on the button, yet the rail folds 300 ms after the mouse leaves', async () => {
   vi.useFakeTimers()
   const onCollapsedChange = vi.fn()
-  await renderShell({ onCollapsedChange })
+  renderShell({ onCollapsedChange })
   fireEvent.pointerEnter(rail(), { pointerType: 'mouse' })
 
-  clickWithMouse(screen.getByRole('button', { name: LABELS.collapse }))
+  clickWithMouse(screen.getByRole('button', { name: LABELS.unpin }))
   expect(onCollapsedChange).toHaveBeenCalledWith(true)
   // The mouse is still on the rail: it floats, and the same button now offers to pin.
   expect(document.activeElement).toBe(screen.getByRole('button', { name: LABELS.pin }))
@@ -186,7 +187,7 @@ it('@id:companies-196-1 a mouse click on «Plegar» keeps the focus on the butto
 
 it('@id:companies-196-1 a menu open inside the rail keeps it floating, and closing it with a click folds it', async () => {
   vi.useFakeTimers()
-  await renderShell({ collapsed: true, user: accountMenu() })
+  renderShell({ collapsed: true, user: accountMenu() })
   fireEvent.pointerEnter(rail(), { pointerType: 'mouse' })
   wait(DELAY)
 
@@ -206,7 +207,7 @@ it('@id:companies-196-1 a menu open inside the rail keeps it floating, and closi
 })
 
 it('@id:companies-196-1 Esc with the account menu open closes only the menu, and a second Esc folds the rail', async () => {
-  await renderShell({ collapsed: true, user: accountMenu() })
+  renderShell({ collapsed: true, user: accountMenu() })
   const account = screen.getByRole('button', { name: 'Ana' })
   tabTo(account)
   fireEvent.keyDown(account, { key: 'Enter' })
@@ -223,7 +224,7 @@ it('@id:companies-196-1 Esc with the account menu open closes only the menu, and
 it('@id:companies-196-1 leaving the page with the rail about to float raises nothing', async () => {
   vi.useFakeTimers()
   const errors = vi.spyOn(console, 'error')
-  const { unmount } = await renderShell({ collapsed: true })
+  const { unmount } = renderShell({ collapsed: true })
   fireEvent.pointerEnter(rail(), { pointerType: 'mouse' })
 
   unmount()
@@ -234,7 +235,7 @@ it('@id:companies-196-1 leaving the page with the rail about to float raises not
 
 it('@id:companies-196-1 on a touch screen «Desplegar» sits under the company and floats the rail, without pinning it', async () => {
   const onCollapsedChange = vi.fn()
-  await renderShell({ collapsed: true, onCollapsedChange })
+  renderShell({ collapsed: true, onCollapsedChange })
   const expand = within(rail()).getByRole('button', { name: LABELS.expand })
   expect(precedes(companyLink(/Northwind Logistics/), expand)).toBe(true)
   expect(precedes(expand, screen.getByRole('navigation'))).toBe(true)
@@ -250,7 +251,7 @@ for (const [pointerType, folds] of [
   ['mouse', false],
 ] as const) {
   it(`@id:companies-196-1 choosing an item with ${pointerType} in the rail «Desplegar» opened ${folds ? 'folds' : 'keeps'} it`, async () => {
-    await renderShell({ collapsed: true })
+    renderShell({ collapsed: true })
     const tap = (element: HTMLElement) => {
       fireEvent.pointerDown(element, { pointerType })
       fireEvent.click(element)

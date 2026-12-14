@@ -1,13 +1,13 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { cx } from '../../_shared/cx'
 import { SkipLink } from '../skip-link'
-import { iconButton, navScroll } from './app-shell.styles'
+import { iconButton, navList } from './app-shell.styles'
 import type { AppShellLabels, Slots } from './app-shell.types'
 import { AppShellIcons } from './icons/app-shell-icons'
 import { PlaceContext } from './place-context'
-import { SearchRow } from './search-row'
 import { SideMenu } from './side-menu/side-menu'
 import { Sidebar } from './sidebar/sidebar'
+import { TopRow } from './top-row'
 
 const LG = '(min-width: 64rem)'
 
@@ -73,7 +73,7 @@ export function AppShell({
         </header>
         {navOpen && (
           <SideMenu label={labels.navDialog} onClose={closeNav} opener={openNav}>
-            <PlaceContext value={{ rail: false, onNavigate: closeNav }}>
+            <PlaceContext value={{ rail: false, menu: true, onNavigate: closeNav }}>
               <div className="flex shrink-0 items-center gap-1">
                 <div className="min-w-0 grow">{slots.company}</div>
                 <button
@@ -85,12 +85,15 @@ export function AppShell({
                   {AppShellIcons.close}
                 </button>
               </div>
-              <div className={cx(navScroll, '-mx-3 px-3')}>
-                <SearchRow search={slots.search} notifications={slots.notifications} />
-                <nav aria-label={labels.navigation} className="flex flex-col gap-1">
-                  {slots.nav}
-                </nav>
-              </div>
+              <nav aria-label={labels.navigation} className="flex min-h-0 grow flex-col gap-4">
+                <TopRow
+                  home={slots.home}
+                  notifications={slots.notifications}
+                  tools={slots.tools}
+                  search={slots.search}
+                />
+                <div className={cx(navList, '-mx-3 px-3')}>{slots.nav}</div>
+              </nav>
               <div className="flex shrink-0 flex-col">{slots.user}</div>
             </PlaceContext>
           </SideMenu>

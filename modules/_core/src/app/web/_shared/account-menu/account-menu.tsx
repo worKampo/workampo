@@ -115,7 +115,9 @@ export function AccountMenu({
             // The menu stays open while signing out, to show the busy state; a failure goes to the toast.
             event.preventDefault()
             signOut.mutate(undefined, {
-              onSuccess: () => navigate({ to: '/login' }),
+              onSuccess: () => {
+                void navigate({ to: '/login' })
+              },
               onError: (error) => toast({ tone: 'error', text: t(errorKeyOf(error)) }),
             })
           }}

@@ -1,50 +1,43 @@
 import { createLink, getRouteApi, Outlet } from '@tanstack/react-router'
 import { Avatar } from '@workampo/ui/content'
-import { AppShell, CompanyLink, NavItem, TopbarCompany } from '@workampo/ui/layout'
-import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import { useSignOut } from '#app/use-cases/access/session/sign-out/sign-out.hook'
+import {
+  AppShell,
+  CompanyLink,
+  HomeLink,
+  NavItem,
+  TopbarCompany,
+  useShellMemory,
+} from '@workampo/ui/layout'
+import { Trans, useTranslation } from 'react-i18next'
+import { useMe } from '#app/use-cases/access/me.hook'
 import { useCompanyContext } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
 import { AccountMenu } from '../../../_shared/account-menu/account-menu'
+import { useAccountSignOut } from '../../../_shared/account-menu/account-sign-out.hook'
 import { DocumentTitleProvider } from '../../../_shared/document-title/document-title'
+import { CompanySection } from '../../../_shared/menu/company-section'
+import { CoreMenuIcons } from '../../../_shared/menu/core-menu-icons'
 import { AboutMenu } from './about-menu'
 
 const workspaceRoute = getRouteApi('/c/$slug')
 const RouterCompanyLink = createLink(CompanyLink)
+const RouterHomeLink = createLink(HomeLink)
 const RouterNavItem = createLink(NavItem)
-
-const SIDEBAR_KEY = 'workampo:sidebar'
-
-// Kept per browser; a browser that refuses storage still folds the menu for this visit.
-function useRail() {
-  const [collapsed, setCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem(SIDEBAR_KEY) === 'rail'
-    } catch {
-      return false
-    }
-  })
-  const change = (next: boolean) => {
-    setCollapsed(next)
-    try {
-      localStorage.setItem(SIDEBAR_KEY, next ? 'rail' : 'expanded')
-    } catch {}
-  }
-  return [collapsed, change] as const
-}
 
 export function CompanyShell() {
   const { t } = useTranslation('companies')
   const { slug } = workspaceRoute.useParams()
   const { menu } = workspaceRoute.useRouteContext()
   const { data: company } = useCompanyContext(slug)
-  const [collapsed, setCollapsed] = useRail()
-  const signOut = useSignOut()
+  const { data: me } = useMe()
+  // Per company and person: another person in the same browser gets their own menu.
+  const memory = useShellMemory(`app:${slug}:${me?.id ?? ''}`)
+  const signOut = useAccountSignOut()
 
   // The loader cached the context before the shell renders.
   if (!company) return null
 
   const avatar = <Avatar kind="company" name={company.name} />
+  const role = t(`shell.roles.${company.role}`)
 
   return (
     <DocumentTitleProvider company={company.name}>
@@ -55,30 +48,54 @@ export function CompanyShell() {
           openNav: t('shell.open_nav'),
           closeNav: t('shell.close_nav'),
           navDialog: t('shell.nav_dialog'),
-          collapse: t('shell.collapse'),
+          unpin: t('shell.unpin'),
+          shortcut: t('shell.shortcut'),
           expand: t('shell.expand'),
           pin: t('shell.pin'),
         }}
-        collapsed={collapsed}
-        onCollapsedChange={setCollapsed}
+        collapsed={memory.collapsed}
+        onCollapsedChange={memory.setCollapsed}
         company={
           <RouterCompanyLink
             to="/companies"
             aria-description={t('shell.switch_company')}
             avatar={avatar}
             name={company.name}
-            meta={t(`shell.roles.${company.role}`)}
+            tooltip={
+              <Trans
+                t={t}
+                i18nKey="shell.company_tooltip"
+                values={{ company: company.name, role }}
+                components={{ name: <bdi /> }}
+              />
+            }
           />
         }
-        nav={menu.map(({ module, Items }) => (
-          <Items key={module} slug={slug} NavLink={RouterNavItem} />
-        ))}
-        user={
+        home={
+          <RouterHomeLink
+            to="/c/$slug"
+            params={{ slug }}
+            icon={CoreMenuIcons.home}
+            label={t('shell.home')}
+            activeOptions={{ exact: true }}
+            activeProps={{ current: true }}
+          />
+        }
+        tools={<AboutMenu />}
+        nav={
           <>
-            <AboutMenu />
-            <AccountMenu signOut={signOut} />
+            <CompanySection
+              slug={slug}
+              role={company.role}
+              open={memory.open.company}
+              onOpenChange={(open) => memory.setOpen('company', open)}
+            />
+            {menu.map(({ module, Items }) => (
+              <Items key={module} slug={slug} NavLink={RouterNavItem} />
+            ))}
           </>
         }
+        user={<AccountMenu signOut={signOut} />}
         topbar={<TopbarCompany avatar={avatar} name={company.name} />}
       >
         <Outlet />

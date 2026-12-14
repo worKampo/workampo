@@ -8,7 +8,7 @@ afterEach(() => {
 })
 
 it('@id:companies-92-10 the skip link is the first stop and leads to the main content', async () => {
-  await renderShell()
+  renderShell()
 
   const [first] = document.querySelectorAll<HTMLElement>('a[href], button')
   const main = screen.getByRole('main')
@@ -21,7 +21,7 @@ it('@id:companies-92-10 the skip link is the first stop and leads to the main co
 })
 
 it('@id:companies-92-1 the navigation is named and only the current item is marked as such', async () => {
-  await renderShell()
+  renderShell()
 
   const nav = screen.getByRole('navigation', { name: 'Principal' })
 
@@ -33,7 +33,7 @@ it('@id:companies-92-1 the navigation is named and only the current item is mark
 })
 
 it('@id:companies-92-1 the current item is marked with no ring and no shadow', async () => {
-  await renderShell()
+  renderShell()
 
   const current = within(screen.getByRole('navigation')).getByRole('link', { name: 'Inicio' })
 
@@ -41,7 +41,7 @@ it('@id:companies-92-1 the current item is marked with no ring and no shadow', a
 })
 
 it('@id:companies-92-1 the current item takes the text colour, not the muted one', async () => {
-  await renderShell()
+  renderShell()
 
   const classes = within(screen.getByRole('navigation'))
     .getByRole('link', { name: 'Inicio' })
@@ -52,7 +52,7 @@ it('@id:companies-92-1 the current item takes the text colour, not the muted one
 })
 
 it('@id:companies-92-6 the menu button opens a modal side menu with the focus on the company', async () => {
-  await renderShell()
+  renderShell()
 
   fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
 
@@ -65,7 +65,7 @@ it('@id:companies-92-6 the menu button opens a modal side menu with the focus on
 // The page behind is inert through showModal, which jsdom lacks: csp-overlays.e2e.ts proves the trap.
 it('@id:companies-92-6 the side menu is a modal dialog, which keeps the focus inside', async () => {
   const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal')
-  await renderShell()
+  renderShell()
 
   fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
 
@@ -75,7 +75,7 @@ it('@id:companies-92-6 the side menu is a modal dialog, which keeps the focus in
 })
 
 it('@id:companies-92-6 Esc closes the side menu and the focus goes back to the menu button', async () => {
-  await renderShell()
+  renderShell()
   const open = screen.getByRole('button', { name: 'Abrir menú' })
   fireEvent.click(open)
   const dialog = await screen.findByRole('dialog', { name: 'Menú' })
@@ -88,7 +88,7 @@ it('@id:companies-92-6 Esc closes the side menu and the focus goes back to the m
 })
 
 it('@id:companies-92-6 a click on the scrim closes the side menu, a click on the panel does not', async () => {
-  await renderShell()
+  renderShell()
   fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
   const dialog = await screen.findByRole('dialog', { name: 'Menú' })
 
@@ -101,7 +101,7 @@ it('@id:companies-92-6 a click on the scrim closes the side menu, a click on the
 })
 
 it('@id:companies-92-6 the close button and choosing an item close the side menu', async () => {
-  await renderShell()
+  renderShell()
   const open = screen.getByRole('button', { name: 'Abrir menú' })
 
   fireEvent.click(open)
@@ -116,10 +116,10 @@ it('@id:companies-92-6 the close button and choosing an item close the side menu
 })
 
 it('the current item has an edge mark and no background; others show a softer mark on hover (ticket 215)', async () => {
-  await renderShell()
+  renderShell({ section: { current: 'Equipo' } })
 
   const nav = within(screen.getByRole('navigation'))
-  const current = nav.getByRole('link', { name: 'Inicio' }).className.split(/\s+/)
+  const current = nav.getByRole('link', { name: 'Equipo' }).className.split(/\s+/)
   const other = nav.getByRole('link', { name: 'Otra' }).className.split(/\s+/)
 
   expect(current).toEqual(expect.arrayContaining(['after:border-e-3', 'after:border-ui']))
