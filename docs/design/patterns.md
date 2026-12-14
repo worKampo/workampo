@@ -28,13 +28,13 @@ Backoffice: same shell and style. Company button shows the product with a STAFF 
 - **Sidebar edge**: the pinned sidebar and the rail share the page's background, with no border; a soft shadow (`--shadow-sidebar`) separates them. The floating rail and the side menu keep their stronger `--shadow-drawer-start`, so the shadow tells how far above the page the menu sits (ticket 215).
 - **Active item**: no background. The label in weight 600, label and icon in `--text`, `aria-current="page"`, and an ink mark of 3 × 16 px flush with the sidebar's edge; hover shows the same mark, softer. The same in inner items, the rail (icons only: the current one in `--text`, the rest grey), the floating rail and the side menu, whose end edge carries the mark. It never relies on colour alone (ticket 215, replacing the tint of ticket 196).
 - **Rail**: icons only. Labels are visually hidden, not removed, so each item keeps its accessible name; no tooltips. An icon navigates with one click, without waiting for the rail to unfold. The choice is stored per browser in `localStorage` (`workampo:sidebar`) and the sidebar starts expanded. Per user arrives with My account (Post-MVP).
-- **The rail unfolds on hover**: after about 300 ms with the mouse over it, it unfolds to 256 px floating over the page, with `--shadow-drawer-start`; the page does not move. It folds 300 ms after the mouse leaves. With reduced motion it appears without animation.
+- **The rail unfolds on hover**: after about 300 ms with the mouse over it, it unfolds to 256 px floating over the page, with `--shadow-drawer-start`; the page does not move. It folds 300 ms after the mouse leaves. With reduced motion it appears without animation, as the [motion rule](#motion) asks; its own timing is an exception the rule keeps.
 - **Pin and collapse**: one button in the company row that changes with the state. On the floating rail it is «Fijar menú lateral»: the sidebar stays expanded and pushes the page. In its place, the pinned sidebar shows «Plegar menú lateral».
 - **Keyboard on the rail**: the rail unfolds when the focus enters it with Tab, and folds when the focus leaves or with Esc. After Esc it stays folded until the focus leaves the rail. Only keyboard focus holds it open: a click leaves the focus inside, yet the rail folds when the mouse leaves.
 - **Held open by its menus**: while the account menu or the notifications panel is open the rail does not fold; it folds when they close. With the account menu open, the first Esc closes only the menu.
 - **Touch screens on desktop** (`hover: none`, such as a landscape iPad): «Desplegar menú lateral» stays visible under the company avatar, the only case with a button. It opens the floating rail with «Fijar» inside, like hover; a tap outside, Esc or choosing an item folds it, as in the side menu. «Fijar» and opening or closing a section do not. With a mouse, choosing an item leaves the rail as it is.
 - **Tablet and phone (< 1024)**: no sidebar, no rail and no collapsed state. **Topbar** 56 px, sticky, on `--chrome`: menu button, company logo + name, the notifications bell when it exists; no avatar. The menu button opens the **side menu**.
-- **Side menu**: 280 px from the start edge, `--shadow-drawer-start`, over the scrim; a modal dialog with exactly the content of the expanded sidebar, with Search and Notifications in one row; the bell also stays in the topbar. «Cerrar menú» sits in the company row, where the collapse button is on desktop; the user is at the bottom, and its account menu opens upwards. On open the focus goes to the company link and stays trapped inside; on close it returns to "Open menu". It closes with Esc, the scrim, the close button, choosing an item, or when the window reaches 1024 px. Controls are 44 px.
+- **Side menu**: 280 px from the start edge, `--shadow-drawer-start`, over the scrim; it slides in from that edge and the scrim fades in ([motion](#motion)); a modal dialog with exactly the content of the expanded sidebar, with Search and Notifications in one row; the bell also stays in the topbar. «Cerrar menú» sits in the company row, where the collapse button is on desktop; the user is at the bottom, and its account menu opens upwards. On open the focus goes to the company link and stays trapped inside; on close it returns to "Open menu". It closes with Esc, the scrim, the close button, choosing an item, or when the window reaches 1024 px. Controls are 44 px.
 - **Short windows**: the company row and the user stay fixed and the middle (Search, Notifications, the nav and the future foot rows) scrolls.
 - **Safe areas**: `apps/web/index.html` sets `viewport-fit=cover`, so `env(safe-area-inset-*)` has a value. The topbar adds the top inset and both sides, the page both sides, and the side menu the top, the start side and the bottom one under the user.
 - **Tab order on desktop**: "Skip to content", company, collapse or pin, Search, Notifications, the nav, «Sobre worKampo», the user and the page.
@@ -123,6 +123,32 @@ The edit drawer ([component](components.md#drawer); not built yet, PRD #11 build
 
 - «Miembro anterior» and «Miembro siguiente» in its head move between records without closing it.
 - Closing it with changes asks «¿Descartar los cambios?» with «Seguir editando» and «Descartar» (danger, red).
+
+## Motion
+
+Everything that opens or closes has an effect, now and in every future screen; nothing moves for a user who asked for reduced motion (the person, 2026-12-07 and 2026-12-12; ticket 310). Every design says what opens or closes and which effect of this rule it takes ([design-ui](../procedures/design-ui.md#produces)).
+
+**What appears over the page** enters once, from where it comes, and does not animate again while it stays open. It leaves at once, with no exit animation, so opening and closing in a row never chains two animations.
+
+| What | Entrance | Duration |
+|---|---|---|
+| A menu that hangs from its button and opens downwards (the account menu of the screens without a sidebar, the company switcher) | Unfolds downwards: clipped from top to bottom, with opacity | `--motion-unfold` |
+| A menu that opens upwards from the foot («Sobre worKampo», the account menu of the sidebar and the side menu), and popovers | Moves 4 px away from its button (a menu above it rises), with opacity and scale from 0.98 | `--motion-fast` |
+| Dialog and command palette, from `sm` | Grows: opacity and scale from 0.97 | `--motion-fast` |
+| Bottom sheets: the dialog on phone, the touch filters | Rise from the bottom edge | `--motion-slow` |
+| Drawers | Slide in from their own side | `--motion-slow` |
+| Side menu of tablet and phone | Slides in from the start edge (from the right in RTL) | `--motion-slow` |
+| Scrim | Opacity | `--motion-slow` |
+
+The direction follows the side the menu really opens on (`data-side`), so a menu that Radix turns for lack of room enters from where it is.
+
+**What opens inside the page** (a section of the side menu, the figures of a table, a branch of a tree) unfolds and folds, pushing what is below, in both directions, about 150 ms. `packages/ui` has none yet; the first one brings its token.
+
+**What does not move**: the content of the page; going from one page to another, where the new page appears at once with no fade or slide, since in a work app instant feels faster and the sidebar and header stay still (the person, 2026-12-12; the backoffice too); toasts; tooltips. The exceptions that already have their rule stay as they are: the [skeleton](components.md#skeleton)'s shimmer, the [app loader](components.md#app-loader)'s bar, the button's spinner and the [rail](#app-shell), which unfolds on hover.
+
+**Reduced motion** (`prefers-reduced-motion: reduce`): nothing moves. Everything appears and goes at once, and neither the skeleton's shimmer nor the loader's bar runs. Components apply their entrance only through `motion-safe:`, and plain `animation` rules sit in `@media (prefers-reduced-motion: no-preference)`.
+
+**Tokens** (`tokens.css`): `--motion-fast` 140 ms, `--motion-unfold` 180 ms, `--motion-slow` 200 ms and the curve `--ease-out` (`cubic-bezier(.2, 0, 0, 1)`), used by every entrance. A component never writes its own time or curve.
 
 ## Destructive actions
 
