@@ -33,9 +33,13 @@ export function backupLines({ backup, notice, number, repository }) {
     )
   if (sourcery.reviewed)
     lines.push('Sourcery, the backup reviewer, reviewed this PR (its one round).')
-  else if (sourcery.skipped !== null) {
-    lines.push(skippedLine(sourcery.skipped))
-    if (notice?.cause !== 'files') lines.push(NO_AI_REVIEWER)
+  else if (sourcery.skipped !== null || sourcery.failed !== null) {
+    lines.push(
+      sourcery.skipped !== null
+        ? skippedLine(sourcery.skipped)
+        : `Sourcery did not review this PR (its check: ${sourcery.failed}), so this is not a clean round.`,
+    )
+    if (needed && notice?.cause !== 'files') lines.push(NO_AI_REVIEWER)
   } else if (needed && !sourcery.asked) lines.push(...proposal({ number, repository }))
 
   return lines
