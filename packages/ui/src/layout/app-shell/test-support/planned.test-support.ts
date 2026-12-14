@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from 'react'
+import type { ShellMemory } from '../memory/use-shell-memory'
 
 // Ticket #446: the pieces the first wave tests before they exist. Each loader imports its module at run
 // time, so a missing module fails only the `it.fails` test that needs it (a static import would stop the
@@ -17,7 +18,12 @@ type HomeLinkProps = {
   current?: boolean
 }
 
-type SectionOption = { href: string; label: string; current?: boolean; onClick?: Stay }
+type SectionOption = {
+  href: string
+  label: string
+  current?: boolean
+  onClick?: Stay
+}
 
 // A section: a button with `aria-expanded` that opens and closes its options and never navigates. `options`
 // are only the ones the person can open: with none, nothing is drawn. `open` is what the person decided
@@ -30,15 +36,6 @@ type NavSectionProps = {
   options: SectionOption[]
   open?: boolean | undefined
   onOpenChange?: (open: boolean) => void
-}
-
-// What the browser remembers of the menu, read synchronously at the first render, under the key
-// `workampo:menu:<scope>`.
-export type ShellMemory = {
-  collapsed: boolean
-  setCollapsed: (collapsed: boolean) => void
-  open: Record<string, boolean>
-  setOpen: (id: string, open: boolean) => void
 }
 
 // The pieces of ticket #446 that `renderShell` loads before drawing the planned shell.
@@ -66,10 +63,5 @@ export async function loadNavSection() {
 }
 
 export async function loadMemory() {
-  const path = '../memory/use-shell-memory'
-  const module: {
-    useShellMemory: (scope: string) => ShellMemory
-    clearShellMemory: () => void
-  } = await import(/* @vite-ignore */ path)
-  return module
+  return await import('../memory/use-shell-memory')
 }

@@ -2,8 +2,7 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { loadMemory, MEMORY_PREFIX, OLD_SIDEBAR_KEY } from './test-support/planned.test-support'
 
-// Ticket #446: what the browser remembers of the menu, per area, company and person. The hook does not
-// exist yet: every test is `it.fails` until it does.
+// Ticket #446: what the browser remembers of the menu, per area, company and person.
 
 const SCOPE = 'app:northwind:u1'
 const KEY = `${MEMORY_PREFIX}${SCOPE}`
@@ -18,14 +17,14 @@ async function open(scope = SCOPE) {
   return renderHook(() => useShellMemory(scope))
 }
 
-it.fails('with nothing saved the menu is pinned and every section is left to the current page', async () => {
+it('with nothing saved the menu is pinned and every section is left to the current page', async () => {
   const { result } = await open()
 
   expect(result.current.collapsed).toBe(false)
   expect(result.current.open).toEqual({})
 })
 
-it.fails('what was saved is read at the first render, so the menu never flashes open', async () => {
+it('what was saved is read at the first render, so the menu never flashes open', async () => {
   localStorage.setItem(KEY, JSON.stringify({ collapsed: true, open: { company: true } }))
   const { useShellMemory } = await loadMemory()
   const seen: boolean[] = []
@@ -37,18 +36,21 @@ it.fails('what was saved is read at the first render, so the menu never flashes 
   expect(seen[0]).toBe(true)
 })
 
-it.fails('releasing the menu is saved under the key of the area, company and person', async () => {
+it('releasing the menu is saved under the key of the area, company and person', async () => {
   const { result } = await open()
 
   act(() => result.current.setCollapsed(true))
 
   expect(result.current.collapsed).toBe(true)
-  expect(JSON.parse(localStorage.getItem(KEY) ?? 'null')).toEqual({ collapsed: true, open: {} })
+  expect(JSON.parse(localStorage.getItem(KEY) ?? 'null')).toEqual({
+    collapsed: true,
+    open: {},
+  })
   expect(localStorage.getItem(OLD_SIDEBAR_KEY)).toBeNull()
   expect(Object.keys(localStorage)).toEqual([KEY])
 })
 
-it.fails('@id:companies-446-5 opening and closing a section is saved as booleans by its id', async () => {
+it('@id:companies-446-5 opening and closing a section is saved as booleans by its id', async () => {
   const { result } = await open()
 
   act(() => result.current.setOpen('company', true))
@@ -61,7 +63,7 @@ it.fails('@id:companies-446-5 opening and closing a section is saved as booleans
   })
 })
 
-it.fails('another person, company or area in the same browser never sees what was saved', async () => {
+it('another person, company or area in the same browser never sees what was saved', async () => {
   localStorage.setItem(KEY, JSON.stringify({ collapsed: true, open: { company: true } }))
 
   for (const scope of ['app:northwind:u2', 'app:sol-bakery:u1', 'bo:northwind:u1']) {
@@ -71,7 +73,7 @@ it.fails('another person, company or area in the same browser never sees what wa
   }
 })
 
-it.fails('clearing removes every key of the menu and the old one, and nothing else', async () => {
+it('clearing removes every key of the menu and the old one, and nothing else', async () => {
   localStorage.setItem(`${MEMORY_PREFIX}app:northwind:u1`, '{"collapsed":true}')
   localStorage.setItem(`${MEMORY_PREFIX}app:sol-bakery:u2`, '{"collapsed":true}')
   localStorage.setItem(`${MEMORY_PREFIX}bo:staff:u3`, '{"collapsed":true}')
@@ -84,7 +86,7 @@ it.fails('clearing removes every key of the menu and the old one, and nothing el
   expect(Object.keys(localStorage)).toEqual(['workampo:theme'])
 })
 
-it.fails('clearing in a browser that refuses storage raises nothing', async () => {
+it('clearing in a browser that refuses storage raises nothing', async () => {
   const { clearShellMemory } = await loadMemory()
   vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
     throw new DOMException('denied', 'SecurityError')
@@ -106,7 +108,7 @@ for (const broken of [
   'true',
   '{"collapsed":"yes","open":[]}',
 ]) {
-  it.fails(`a saved value of ${JSON.stringify(broken)} gives the defaults`, async () => {
+  it(`a saved value of ${JSON.stringify(broken)} gives the defaults`, async () => {
     localStorage.setItem(KEY, broken)
 
     const { result } = await open()
@@ -116,7 +118,7 @@ for (const broken of [
   })
 }
 
-it.fails('unknown keys and values that are not booleans are dropped, and never reach the page as markup', async () => {
+it('unknown keys and values that are not booleans are dropped, and never reach the page as markup', async () => {
   localStorage.setItem(
     KEY,
     '{"collapsed":true,"evil":"<img src=x onerror=alert(1)>","open":{"company":true,"b":"yes","c":1,"__proto__":{"polluted":true},"d":null}}',
@@ -129,7 +131,7 @@ it.fails('unknown keys and values that are not booleans are dropped, and never r
   expect(Reflect.get({}, 'polluted')).toBeUndefined()
 })
 
-it.fails('a browser that refuses to read or write still gives a menu that folds', async () => {
+it('a browser that refuses to read or write still gives a menu that folds', async () => {
   const refuse = () => {
     throw new DOMException('denied', 'SecurityError')
   }

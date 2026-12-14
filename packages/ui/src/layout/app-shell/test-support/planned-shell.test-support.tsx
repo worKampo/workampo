@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import type { ShellMemory } from '../memory/use-shell-memory'
 import type { Options } from './fixtures.test-support'
-import type { Parts, ShellMemory } from './planned.test-support'
+import type { Parts } from './planned.test-support'
 import { PlannedView } from './planned-view.test-support'
 
 function PlainPlannedShell({ parts, ...options }: Options & { parts: Parts }) {

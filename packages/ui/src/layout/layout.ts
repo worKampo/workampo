@@ -7,6 +7,10 @@ export { CompanyLink } from './app-shell/items/company-link'
 export { NavItem } from './app-shell/items/nav-item'
 export { TopbarCompany } from './app-shell/items/topbar-company'
 export { UserButton } from './app-shell/items/user-button'
+export {
+  clearShellMemory,
+  useShellMemory,
+} from './app-shell/memory/use-shell-memory'
 export { CardScreen } from './card-screen'
 export { Page } from './page'
 export { SkipLink } from './skip-link'
