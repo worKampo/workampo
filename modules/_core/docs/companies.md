@@ -237,14 +237,16 @@ Rule: El inicio lleva a donde lleva entrar, y sin sesión a /login
     When abro /
     Then llego a /login
 
-@issue(#92)
-Rule: Dentro de una empresa, el menú muestra la empresa, mi rol y solo lo que ya existe
+@wip(#446)
+Rule: Dentro de una empresa, el menú muestra la empresa sola, mi rol en su tooltip y solo lo que ya existe
 
   @id:companies-92-1
-  Example: El inicio muestra el menú con la empresa, mi rol e «Inicio» como página actual
+  Example: El inicio muestra el menú con la empresa sola e «Inicio» arriba como página actual
     Given soy propietario de "Northwind Logistics" y uso un escritorio
     When abro /c/northwind
-    Then veo el menú lateral con "Northwind Logistics", mi rol "Propietario" y la opción "Inicio" marcada como actual
+    Then veo el menú lateral con "Northwind Logistics" sin mi rol debajo
+    And un tooltip sobre el nombre dice "Northwind Logistics · Propietario"
+    And arriba veo la opción "Inicio" marcada como actual
     And veo "Bienvenido a Northwind Logistics"
 
   @id:companies-92-2
@@ -273,43 +275,43 @@ Rule: Desde el menú cambio de empresa y cierro sesión
     When abro mi menú de usuario y pulso "Cerrar sesión"
     Then mi sesión queda revocada y llego a /login
 
-@issue(#196)
+@wip(#446)
 Rule: El menú se adapta al dispositivo y se maneja con teclado
 
   @id:companies-92-6
   Example: En el móvil el menú lateral se abre sobre la página y se cierra con Esc
     Given uso un móvil
     When pulso el botón de menú
-    Then el menú lateral se abre sobre la página
+    Then el menú lateral se abre sobre la página con «Inicio» en la fila de arriba
     And al pulsar Esc se cierra y el foco vuelve al botón de menú
 
   @id:companies-92-7
-  Example: En el escritorio el menú se pliega a una barra de iconos
+  Example: En el escritorio el menú se suelta a una barra de iconos
     Given uso un escritorio
-    When pliego el menú lateral
+    When suelto el menú lateral con «Soltar menú lateral»
     Then queda una barra de iconos y cada uno conserva su nombre
 
   @id:companies-196-1
-  Example: En el escritorio el menú plegado se despliega al pasar el ratón y se puede fijar
-    Given estoy en escritorio con el sidebar plegado
-    When paso el ratón por el rail
-    Then el rail se despliega sobre la página sin moverla
+  Example: En el escritorio el menú soltado se despliega al pasar el ratón y se puede fijar
+    Given estoy en escritorio con el menú soltado
+    When paso el ratón por la barra de iconos
+    Then la barra se despliega sobre la página sin moverla
     And veo el botón «Fijar menú lateral»
     When lo pulso
-    Then el sidebar queda desplegado y empuja la página
+    Then el menú queda fijo, empuja la página y su botón pasa a ser «Soltar menú lateral»
 
   @id:companies-196-2
-  Example: En el móvil el menú lateral tiene la empresa, la navegación y mi usuario abajo
+  Example: En el móvil el menú lateral tiene la empresa, Inicio, la navegación y mi usuario abajo
     Given estoy en el móvil
     When abro el menú
-    Then veo la empresa, la navegación y mi usuario abajo
+    Then veo la empresa, «Inicio» en la fila de arriba, la navegación y mi usuario abajo
     And la topbar solo tiene el botón de menú y la empresa
 
   @id:companies-196-3
   Example: En el escritorio el menú se recorre con Tab de arriba abajo
-    Given estoy en escritorio con el sidebar desplegado
-    When recorro el sidebar con Tab
-    Then el orden es empresa, plegar, navegación, «Sobre worKampo» y usuario
+    Given estoy en escritorio con el menú fijo
+    When recorro el menú con Tab
+    Then el orden es empresa, «Soltar menú lateral», «Inicio», «Sobre worKampo», la lista y usuario
 
 @issue(#92)
 Rule: Los nombres del menú se leen siempre completos
@@ -339,15 +341,16 @@ Rule: La app se puede usar con teclado y lector de pantalla desde que carga
     Then veo el cargador de la app
     And con movimiento reducido el cargador no se anima
 
-@issue(#266)
+@wip(#446)
 Rule: «Sobre worKampo» dice qué versión de la web tiene cargada el navegador, fuera del menú de usuario, que es solo de la cuenta
 
   @id:companies-266-1
   Example: «Sobre worKampo» muestra la versión de la web
     Given la web cargada es la versión "3fa9c1e07b2d" del 4 de diciembre de 2026
     And la app está en español
-    When abro «Sobre worKampo», encima de mi usuario en el menú lateral
-    Then veo "Versión del 4 dic 2026 · 3fa9c1e07b2d"
+    When abro «Sobre worKampo», el ⓘ junto a «Inicio» en la fila de arriba del menú lateral
+    Then su menú se abre hacia abajo con Ayuda (con el «?» de la ayuda de la página) y Novedades (con un megáfono)
+    And veo "Versión del 4 dic 2026 · 3fa9c1e07b2d"
     And mi menú de usuario no muestra la versión
 
   @id:companies-266-2
@@ -370,6 +373,60 @@ Rule: «Sobre worKampo» dice qué versión de la web tiene cargada el navegador
     When elijo la versión
     Then veo un aviso de error de la app que dice "No se ha podido copiar. Selecciona la versión y cópiala."
     And el menú sigue abierto con la versión "3fa9c1e07b2d" como texto que puedo seleccionar
+
+@wip(#446)
+Rule: Arriba del menú van Inicio y las herramientas, y Empresa solo sale a quien tiene algo dentro
+
+  @id:companies-446-1
+  Example: La fila de arriba
+    Given estoy en Inicio
+    Then arriba del menú veo «Inicio» marcado a la izquierda y ⓘ a la derecha
+    And la lista de debajo no lleva «Inicio»
+
+  @id:companies-446-2
+  Example: Empresa solo para quien tiene algo dentro
+    Given que soy miembro de la empresa
+    Then no veo «Empresa» en el menú
+
+  @id:companies-446-3
+  Example: El orden de una sección
+    Given un menú con la sección «Empresa» y sus páginas de prueba
+    And que soy propietario
+    When abro «Empresa»
+    Then veo Ajustes, Estructura, Equipo, Roles y Historial, en ese orden
+    And solo las que puedo abrir
+
+@wip(#446)
+Rule: El menú se suelta con la chincheta tachada y se fija con la chincheta
+
+  @id:companies-446-4
+  Example: Soltar y fijar
+    Given que el menú está fijo
+    When pulso la chincheta tachada
+    Then el menú se pliega
+    And al pasar el ratón se abre flotando con la chincheta para fijarlo
+
+@wip(#446)
+Rule: Una sección cerrada se asoma con el ratón
+
+  @id:companies-446-5
+  Example: Asomar una sección
+    Given un menú con la sección «Empresa» y sus páginas de prueba
+    And que «Empresa» está cerrada
+    When dejo el ratón encima un momento
+    Then se despliega
+    And al sacar el ratón se pliega
+    And si hago clic se queda abierta, también en la página siguiente
+
+@wip(#446)
+Rule: En el móvil y la tableta el menú lleva la misma fila de arriba y se cierra deslizando
+
+  @id:companies-446-6
+  Example: Inicio en el móvil
+    Given que estoy en el móvil en Inicio
+    When abro el menú
+    Then veo Inicio y «Sobre worKampo» arriba
+    And al deslizar el menú hacia la izquierda se cierra
 
 @issue(#279)
 Rule: En mi menú de usuario cambio el idioma y el tema en una línea cada uno, y los avisos de esos cambios salen fuera del menú
@@ -449,20 +506,22 @@ Rule: Cada pantalla fuera de una empresa nombra la pestaña con el título de la
     When abro crear empresa
     Then el título de la pestaña es "Crear empresa · worKampo"
 
-@issue(#313)
-Rule: Buscar y Notificaciones comparten una fila del sidebar, y el botón de cuenta de las pantallas de tarjeta dice quién ha entrado
+@wip(#446)
+Rule: Inicio, Notificaciones, «Sobre worKampo» y Buscar comparten la fila de arriba del sidebar, y el botón de cuenta de las pantallas de tarjeta dice quién ha entrado
 
   @id:companies-313-1
-  Example: Buscar y Notificaciones en una fila
+  Example: Inicio a la izquierda y las herramientas a la derecha en una fila
     Given el sidebar está desplegado
-    And Buscar y Notificaciones ocupan sus huecos de la shell
-    Then veo Buscar como un campo que crece y, a su derecha, la campana de Notificaciones
+    And Notificaciones y Buscar ocupan sus huecos de la shell
+    Then veo «Inicio» a la izquierda
+    And a su derecha, como iconos y en este orden, la campana de Notificaciones, ⓘ «Sobre worKampo» y la lupa de Buscar
+    And Buscar es un icono, no un campo que crece
 
   @id:companies-313-2
-  Example: En el rail, la campana va debajo de la lupa
+  Example: En el rail, los iconos van en columna
     Given el sidebar está plegado
-    And Buscar y Notificaciones ocupan sus huecos de la shell
-    Then veo la lupa y debajo la campana
+    And Notificaciones y Buscar ocupan sus huecos de la shell
+    Then veo en columna y en este orden Inicio, la campana, ⓘ y la lupa
 
   @id:companies-313-3
   Example: El botón de cuenta dice quién ha entrado
