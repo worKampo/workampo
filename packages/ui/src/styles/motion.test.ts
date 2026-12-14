@@ -35,14 +35,14 @@ const animationDeclarations = [
   .filter(({ value }) => value.trim() !== 'none' && !value.includes('app-loader'))
 
 describe('motion tokens and entrances (#310)', () => {
-  it.fails('tokens.css defines the durations and the curve', () => {
+  it('tokens.css defines the durations and the curve', () => {
     expect(tokens).toMatch(/--motion-fast:\s*140ms;/)
     expect(tokens).toMatch(/--motion-unfold:\s*180ms;/)
     expect(tokens).toMatch(/--motion-slow:\s*200ms;/)
     expect(tokens).toMatch(/--ease-out:\s*cubic-bezier\(\s*0?\.2\s*,\s*0\s*,\s*0\s*,\s*1\s*\);/)
   })
 
-  it.fails('the keyframes have the effects of the rule, whatever they are called', () => {
+  it('the keyframes have the effects of the rule, whatever they are called', () => {
     expect(
       some((body) => /opacity/.test(body) && !/transform|translate|scale|clip-path/.test(body)),
     ).toBe(true) // fade
@@ -57,7 +57,7 @@ describe('motion tokens and entrances (#310)', () => {
     expect(some((body) => /translateY\(\s*100%\s*\)/.test(body))).toBe(true) // sheet rise
   })
 
-  it.fails('every entrance animation takes its duration and curve from the tokens, never a literal time', () => {
+  it('every entrance animation takes its duration and curve from the tokens, never a literal time', () => {
     expect(animationDeclarations.length).toBeGreaterThanOrEqual(1)
     for (const { value } of animationDeclarations) {
       expect(value).not.toMatch(/(^|[\s(])[\d.]+m?s\b/)
@@ -66,7 +66,7 @@ describe('motion tokens and entrances (#310)', () => {
     }
   })
 
-  it.fails('entrance animations run only without reduced motion', () => {
+  it('entrance animations run only without reduced motion', () => {
     expect(animationDeclarations.length).toBeGreaterThanOrEqual(1)
     const noPreference = [
       ...css.matchAll(/@media[^{]*prefers-reduced-motion:\s*no-preference[^{]*\{/g),
@@ -79,7 +79,7 @@ describe('motion tokens and entrances (#310)', () => {
     }
   })
 
-  it.fails('nothing is animated on close', () => {
+  it('nothing is animated on close', () => {
     expect(keyframes.length).toBeGreaterThanOrEqual(1)
     expect(css).not.toMatch(/data-\[?state=closed\]?[^{]*\{[^}]*animation/)
   })

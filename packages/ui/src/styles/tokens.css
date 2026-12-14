@@ -13,6 +13,12 @@
 :root {
   color-scheme: light;
 
+  /* motion (#310): entrances only */
+  --motion-fast: 140ms;
+  --motion-unfold: 180ms;
+  --motion-slow: 200ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+
   /* surfaces */
   --bg: #ffffff;
   --chrome: #f3f3f4;

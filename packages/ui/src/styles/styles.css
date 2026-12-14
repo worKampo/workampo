@@ -85,6 +85,61 @@
   }
 }
 
+/* Motion rule (#310): what opens over the page enters once, never on close. Components apply these with
+   motion-safe:animate-<name>; the duration and the curve come from the tokens. */
+@theme {
+  --animate-fade: fade-in var(--motion-slow) var(--ease-out);
+  --animate-rise: rise-in var(--motion-fast) var(--ease-out);
+  --animate-grow: grow-in var(--motion-fast) var(--ease-out);
+  --animate-unfold: unfold-down var(--motion-unfold) var(--ease-out);
+  --animate-slide: slide-in var(--motion-slow) var(--ease-out);
+  --animate-slide-rtl: slide-in-rtl var(--motion-slow) var(--ease-out);
+  --animate-sheet-rise: sheet-rise var(--motion-slow) var(--ease-out);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px) scale(0.98);
+    }
+  }
+  @keyframes grow-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+  @keyframes unfold-down {
+    from {
+      opacity: 0;
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes slide-in {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes slide-in-rtl {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes sheet-rise {
+    from {
+      transform: translateY(100%);
+    }
+  }
+}
+
 /* A modal <dialog> makes the page inert but still lets it scroll; Radix's scroll lock injects a style
    that the CSP blocks. */
 html:has(dialog:modal) {
