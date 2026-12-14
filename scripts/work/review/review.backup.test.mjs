@@ -117,9 +117,32 @@ test('review: CodeRabbit asked 15 minutes ago is not overdue: no proposal, and -
 
   assert.match(plain.report, /CodeRabbit still reviewing PR #7/)
   assert.doesNotMatch(plain.report, NO_SOURCERY)
-  assert.match(String(waiting.error), /still pending on PR #7 after 20 minutes/)
-  assert.ok(waiting.io.sleeps.length > 0)
+  assert.match(String(waiting.error), /still pending on PR #7 after 31 minutes/)
+  assert.equal(waiting.io.sleeps.length, 61)
   assert.doesNotMatch(waiting.report, NO_SOURCERY)
+})
+
+test('review: E1 --wait started 15 minutes after the request waits past 20 minutes and ends with the proposal', async () => {
+  const { report, error, io } = await backupRun({
+    comments: [askedAt(RECENT)],
+    wait: true,
+    advance: true,
+  })
+
+  assert.equal(error, undefined)
+  assert.equal(io.sleeps.length, 30)
+  proposes(report)
+})
+
+test('review: E1 --wait started at the request still reaches the proposal', async () => {
+  const { report, error } = await backupRun({
+    comments: [askedAt('2026-12-14T12:00:00Z')],
+    wait: true,
+    advance: true,
+  })
+
+  assert.equal(error, undefined)
+  proposes(report)
 })
 
 for (const conclusion of ['failure', 'timed_out', 'cancelled'])
@@ -179,6 +202,18 @@ for (const [cause, body] of [
     assert.match(report, /CodeRabbit (skipped|reached|did not review)/)
     assert.doesNotMatch(report, NO_SOURCERY)
   })
+
+test('review: E1 an unknown notice older than the overdue request answered an earlier one: Sourcery proposed', async () => {
+  const earlier = {
+    ...notice('Review skipped: auto reviews are paused on this repository.'),
+    created_at: '2026-12-14T11:10:00Z',
+    updated_at: '2026-12-14T11:10:00Z',
+  }
+  const { report } = await backupRun({ comments: [earlier, askedAt(OVERDUE)] })
+
+  assert.doesNotMatch(report, /auto reviews are paused/)
+  proposes(report)
+})
 
 // E5: the plan limit proposes Sourcery at once, on any size, with no 30-minute wait.
 const LIMIT = `> ## Review limit reached\n>\n> You've used all free OSS reviews for now.\n> Next included review available in 41 minutes.`

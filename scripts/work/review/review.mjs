@@ -12,10 +12,14 @@ import { isReviewAsked, reviewChecks, ticketSize } from './wait.mjs'
 
 const WAIT_STEP_MS = 30_000
 const WAIT_TRIES = 40
+// An unanswered CodeRabbit request is waited for until it is 30 minutes old (docs/procedures/work.md),
+// so a wait started right after the request reaches the backup proposal instead of failing.
+const REQUEST_WAIT_TRIES = 62
 const SHA = /^[0-9a-f]{7,40}$/i
 
-export const REVIEW_HELP = `  review <pr> [--wait]    Wait for CodeRabbit, CodeQL and Sourcery if asked (--wait: every 30 s, up to 20 min), list
-                          reviewers' unanswered threads and review-body findings, and the round
+export const REVIEW_HELP = `  review <pr> [--wait]    Wait for CodeRabbit, CodeQL and Sourcery if asked (--wait: every 30 s, up to 20 min;
+                          31 min while a CodeRabbit request is unanswered), list reviewers' unanswered
+                          threads and review-body findings, and the round
   review <pr> --reply <comment-id> --commit <sha> --text "<what changed>" [--dry-run]
                           Answer a thread "Fixed in <sha>: <text>"; the commit must be on the PR
   review <pr> --reply <comment-id> --not-applicable "<reason>" [--dry-run]
@@ -81,8 +85,11 @@ export async function review(io, { args, config }) {
     const who = pending.join(' and ')
     if (!args.wait)
       return io.log(`${who} still reviewing PR #${number}. Run again later, or with --wait.`)
-    if (tries === WAIT_TRIES)
-      throw new Error(`${who} still pending on PR #${number} after 20 minutes.`)
+    const limit = asked && pending.includes(CODERABBIT.name) ? REQUEST_WAIT_TRIES : WAIT_TRIES
+    if (tries >= limit)
+      throw new Error(
+        `${who} still pending on PR #${number} after ${Math.round((limit * WAIT_STEP_MS) / 60_000)} minutes.`,
+      )
     if (tries === 1) io.log(`${who} still reviewing PR #${number}; checking every 30 s…`)
     await io.sleep(WAIT_STEP_MS)
   }
@@ -95,8 +102,11 @@ export async function review(io, { args, config }) {
   // when the notice came after its last review; no other cause is once CodeRabbit has reviewed.
   const issueComments = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
   const found = currentNotice(latestCommentNotice(issueComments), check.notice)
-  // "Manual review required" says CodeRabbit was not asked: not so once a request went unanswered.
-  const isStale = found?.cause === 'manual' && backup.down
+  // "Manual review required" says CodeRabbit was not asked: not so once a request went unanswered;
+  // an unknown notice older than that request answered an earlier one, not this one.
+  const isBefore = Date.parse(found?.at ?? '') < Date.parse(backup.askedAt ?? '')
+  const isStale =
+    Boolean(backup.down) && (found?.cause === 'manual' || (found?.cause === 'unknown' && isBefore))
   const notice = found && !isStale && isInForce(found, reviews) ? found : null
   const size = ['bot', 'unknown'].includes(notice?.cause)
     ? ticketSize(io, { repository, number })
