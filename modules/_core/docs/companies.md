@@ -237,7 +237,7 @@ Rule: El inicio lleva a donde lleva entrar, y sin sesión a /login
     When abro /
     Then llego a /login
 
-@wip(#446)
+@issue(#446)
 Rule: Dentro de una empresa, el menú muestra la empresa sola, mi rol en su tooltip y solo lo que ya existe
 
   @id:companies-92-1
@@ -275,7 +275,7 @@ Rule: Desde el menú cambio de empresa y cierro sesión
     When abro mi menú de usuario y pulso "Cerrar sesión"
     Then mi sesión queda revocada y llego a /login
 
-@wip(#446)
+@issue(#446)
 Rule: El menú se adapta al dispositivo y se maneja con teclado
 
   @id:companies-92-6
@@ -341,7 +341,7 @@ Rule: La app se puede usar con teclado y lector de pantalla desde que carga
     Then veo el cargador de la app
     And con movimiento reducido el cargador no se anima
 
-@wip(#446)
+@issue(#446)
 Rule: «Sobre worKampo» dice qué versión de la web tiene cargada el navegador, fuera del menú de usuario, que es solo de la cuenta
 
   @id:companies-266-1
@@ -374,7 +374,7 @@ Rule: «Sobre worKampo» dice qué versión de la web tiene cargada el navegador
     Then veo un aviso de error de la app que dice "No se ha podido copiar. Selecciona la versión y cópiala."
     And el menú sigue abierto con la versión "3fa9c1e07b2d" como texto que puedo seleccionar
 
-@wip(#446)
+@issue(#446)
 Rule: Arriba del menú van Inicio y las herramientas, y Empresa solo sale a quien tiene algo dentro
 
   @id:companies-446-1
@@ -396,7 +396,7 @@ Rule: Arriba del menú van Inicio y las herramientas, y Empresa solo sale a quie
     Then veo Ajustes, Estructura, Equipo, Roles y Historial, en ese orden
     And solo las que puedo abrir
 
-@wip(#446)
+@issue(#446)
 Rule: El menú se suelta con la chincheta tachada y se fija con la chincheta
 
   @id:companies-446-4
@@ -406,7 +406,7 @@ Rule: El menú se suelta con la chincheta tachada y se fija con la chincheta
     Then el menú se pliega
     And al pasar el ratón se abre flotando con la chincheta para fijarlo
 
-@wip(#446)
+@issue(#446)
 Rule: Una sección cerrada se asoma con el ratón
 
   @id:companies-446-5
@@ -418,7 +418,7 @@ Rule: Una sección cerrada se asoma con el ratón
     And al sacar el ratón se pliega
     And si hago clic se queda abierta, también en la página siguiente
 
-@wip(#446)
+@issue(#446)
 Rule: En el móvil y la tableta el menú lleva la misma fila de arriba y se cierra deslizando
 
   @id:companies-446-6
@@ -506,7 +506,7 @@ Rule: Cada pantalla fuera de una empresa nombra la pestaña con el título de la
     When abro crear empresa
     Then el título de la pestaña es "Crear empresa · worKampo"
 
-@wip(#446)
+@issue(#446)
 Rule: Inicio, Notificaciones, «Sobre worKampo» y Buscar comparten la fila de arriba del sidebar, y el botón de cuenta de las pantallas de tarjeta dice quién ha entrado
 
   @id:companies-313-1
