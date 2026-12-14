@@ -1,4 +1,12 @@
-import { type ReactNode, useContext, useEffect, useId, useState } from 'react'
+import {
+  type ReactNode,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { cx } from '../../../_shared/cx'
 import { AppShellIcons } from '../icons/app-shell-icons'
 import { NavItem } from '../items/nav-item'
@@ -37,7 +45,12 @@ export function NavSection({
   const listId = useId()
   const holdsCurrent = options.some((option) => option.current)
   const decided = open ?? holdsCurrent
-  const { peeking, handlers, stop } = useSectionPeek(!decided && !menu)
+  const list = useRef<HTMLDivElement>(null)
+  const { peeking, handlers, stop } = useSectionPeek({
+    closed: !decided && !menu,
+    rail,
+    options: list,
+  })
   const expanded = decided || peeking
   const [lingering, setLingering] = useState(expanded)
 
@@ -60,12 +73,47 @@ export function NavSection({
     return () => window.clearTimeout(timer)
   }, [expanded])
 
+  // The rail link and the header button are the same place: the focus goes to the one that replaces the other.
+  const railLink = useRef<HTMLAnchorElement>(null)
+  const header = useRef<HTMLButtonElement>(null)
+  const focused = useRef(false)
+  const folded = useRef(rail)
+  useLayoutEffect(() => {
+    if (folded.current === rail) return
+    folded.current = rail
+    if (focused.current) (rail ? railLink : header).current?.focus()
+  }, [rail])
+
+  const hasFocus = () => {
+    const active = document.activeElement
+    return (
+      active !== null &&
+      (active === railLink.current || active === header.current || !!list.current?.contains(active))
+    )
+  }
+
+  // A removal does not say where the focus goes: only a blur that leaves the element connected is a real one,
+  // and a move between this section's own controls keeps it.
+  const track = {
+    onFocus: () => {
+      focused.current = true
+    },
+    onBlur: (event: { target: EventTarget }) => {
+      const element = event.target as Element
+      queueMicrotask(() => {
+        if (element.isConnected) focused.current = hasFocus()
+      })
+    },
+  }
+
   const first = options[0]
   if (!first) return null
 
   if (rail)
     return (
       <NavItem
+        ref={railLink}
+        {...track}
         href={first.href}
         onClick={first.onClick}
         icon={icon}
@@ -84,6 +132,8 @@ export function NavSection({
   return (
     <div id={id} {...handlers} className="flex flex-col gap-1">
       <button
+        ref={header}
+        {...track}
         type="button"
         aria-expanded={expanded}
         aria-controls={mounted ? listId : undefined}
@@ -118,6 +168,7 @@ export function NavSection({
       </button>
       {mounted && (
         <div
+          ref={list}
           id={listId}
           inert={!expanded}
           data-open={expanded && entered ? '' : undefined}
@@ -127,6 +178,7 @@ export function NavSection({
             {options.map((option) => (
               <NavItem
                 key={option.href}
+                {...track}
                 href={option.href}
                 onClick={option.onClick}
                 label={option.label}

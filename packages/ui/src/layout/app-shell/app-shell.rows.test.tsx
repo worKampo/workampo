@@ -108,3 +108,15 @@ it('@id:companies-196-2 a folded rail does not reach the side menu', async () =>
   expect(within(dialog).queryByRole('button', { name: LABELS.pin })).toBeNull()
   expect(within(dialog).queryByRole('button', { name: LABELS.expand })).toBeNull()
 })
+
+it('the items of the scrolling list never shrink below their height, in the sidebar and in the side menu', async () => {
+  renderShell({ section: {} })
+  const listOf = (scope: HTMLElement) =>
+    within(scope).getByRole('link', { name: 'Otra' }).parentElement
+
+  expect(listOf(rail())?.className).toContain('*:shrink-0')
+  fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
+  const dialog = await screen.findByRole('dialog', { name: 'Menú' })
+
+  expect(listOf(dialog)?.className).toContain('*:shrink-0')
+})

@@ -1,7 +1,7 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { UserButton } from './items/user-button'
-import { companyLink, layOutText } from './test-support/fixtures.test-support'
+import { ABOUT, companyLink, layOutText } from './test-support/fixtures.test-support'
 import { renderShell } from './test-support/render.test-support'
 
 const LONG_NAME = 'Cooperativa de Transportes y Logística del Noroeste Peninsular, Sociedad Anónima'
@@ -48,4 +48,20 @@ it('@id:companies-92-9 a cut user name shows whole in a tooltip', async () => {
   fireEvent.focus(screen.getByRole('button', { name: new RegExp(LONG_NAME) }))
 
   expect((await screen.findByRole('tooltip')).textContent).toBe(LONG_NAME)
+})
+
+it('@id:companies-446-4 the ⓘ has its tooltip on the sidebar, and none in the side menu, where it would take the Esc that closes it', async () => {
+  renderShell()
+  fireEvent.focus(screen.getByRole('button', { name: ABOUT }))
+  expect((await screen.findByRole('tooltip')).textContent).toBe(ABOUT)
+  cleanup()
+
+  renderShell()
+  fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
+  const dialog = await screen.findByRole('dialog', { name: 'Menú' })
+  const about = within(dialog).getByRole('button', { name: ABOUT })
+  act(() => about.focus())
+  fireEvent.pointerMove(about, { pointerType: 'mouse' })
+
+  expect(screen.queryByRole('tooltip')).toBeNull()
 })

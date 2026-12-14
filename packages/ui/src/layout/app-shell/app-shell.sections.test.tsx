@@ -6,6 +6,7 @@ import {
   LABELS,
   MEMORY_PREFIX,
   rail,
+  tabTo,
   wait,
 } from './test-support/fixtures.test-support'
 import { renderShell } from './test-support/render.test-support'
@@ -280,4 +281,53 @@ it('releasing or pinning the menu adds no animation or transition class: it chan
 
   expect(released.filter((name) => !before.includes(name))).toEqual([])
   expect(pinned.filter((name) => !before.includes(name))).toEqual([])
+})
+
+it('@id:companies-446-5 a peek ends when the sidebar folds to the rail, so it does not come back open', async () => {
+  vi.useFakeTimers()
+  renderShell({ collapsed: true, section: {} })
+  fireEvent.pointerEnter(rail(), { pointerType: 'mouse' })
+  wait(IN)
+  fireEvent.pointerEnter(section(), { pointerType: 'mouse' })
+  wait(IN)
+  expect(expanded()).toBe('true')
+
+  fireEvent.keyDown(section(), { key: 'Escape' })
+  fireEvent.pointerLeave(rail(), { pointerType: 'mouse' })
+  wait(IN)
+  fireEvent.pointerEnter(rail(), { pointerType: 'mouse' })
+  wait(IN)
+
+  expect(expanded()).toBe('false')
+})
+
+it('@id:companies-446-5 while focus is on an option the peek stays after the pointer leaves, and folds when the focus leaves', async () => {
+  vi.useFakeTimers()
+  renderShell({ section: {}, memoryScope: SCOPE })
+  fireEvent.pointerEnter(section(), { pointerType: 'mouse' })
+  wait(IN)
+  const option = screen.getByRole('link', { name: 'Ajustes' })
+  tabTo(option)
+
+  fireEvent.pointerLeave(section(), { pointerType: 'mouse', relatedTarget: document.body })
+  wait(OUT * 4)
+  expect(expanded()).toBe('true')
+  expect(option.isConnected).toBe(true)
+  expect(document.activeElement).toBe(option)
+  tabTo(screen.getByRole('link', { name: 'Otra' }))
+  wait(OUT)
+
+  expect(expanded()).toBe('false')
+  expect(remembered().open).toBeUndefined()
+})
+
+it('@id:companies-446-5 the focus stays on the section when the rail unfolds on it, and goes back to its link when Esc folds it', async () => {
+  renderShell({ collapsed: true, section: {} })
+  const link = within(rail()).getByRole('link', { name: 'Empresa' })
+
+  tabTo(link)
+  expect(document.activeElement).toBe(section())
+
+  fireEvent.keyDown(section(), { key: 'Escape' })
+  expect(document.activeElement).toBe(within(rail()).getByRole('link', { name: 'Empresa' }))
 })

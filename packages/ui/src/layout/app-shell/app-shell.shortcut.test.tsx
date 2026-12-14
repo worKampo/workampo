@@ -168,3 +168,14 @@ it('@id:companies-446-4 the hidden «Soltar» leaves the row on hover devices, a
   expect(name?.className).toContain('can-hover:group-hover/sidebar:pe-10')
   expect(name?.className).toContain('can-hover:group-focus-within/sidebar:pe-10')
 })
+
+it('@id:companies-446-4 holding Ctrl + \\ toggles the menu once: the repeats of the key are ignored', async () => {
+  const onCollapsedChange = vi.fn()
+  renderShell({ onCollapsedChange })
+
+  press(CTRL)
+  press({ ...CTRL, repeat: true })
+  press({ ...CTRL, repeat: true })
+
+  expect(onCollapsedChange).toHaveBeenCalledTimes(1)
+})
