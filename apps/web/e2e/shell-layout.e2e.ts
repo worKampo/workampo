@@ -6,7 +6,8 @@ import { newEmail, signInWithCode } from '../../../e2e/support/acceptance-suppor
 
 test.use({ locale: 'es-ES' })
 
-const SIDEBAR_KEY = 'workampo:sidebar'
+// The menu's memory is per company and person (`workampo:menu:app:<slug>:<id>`).
+const menuKey = (slug: string, id: string) => `workampo:menu:app:${slug}:${id}`
 
 // A new account that owns one company and is inside it, on its home.
 async function openOwnCompany(page: Page, { folded = false } = {}) {
@@ -17,7 +18,14 @@ async function openOwnCompany(page: Page, { folded = false } = {}) {
     data: { name: 'Northwind Logistics', slug, defaultLanguage: 'es', userName: 'E2E' },
   })
   expect(created.status()).toBe(201)
-  if (folded) await page.evaluate((key) => localStorage.setItem(key, 'rail'), SIDEBAR_KEY)
+  if (folded) {
+    const me = await page.request.get('/api/me')
+    const { id } = (await me.json()) as { id: string }
+    await page.evaluate(
+      ([key, value]) => localStorage.setItem(key as string, value as string),
+      [menuKey(slug, id), JSON.stringify({ collapsed: true, open: {} })],
+    )
+  }
   await page.goto(`/c/${slug}`)
   await expect(
     page.getByRole('heading', { name: 'Bienvenido a Northwind Logistics' }),
@@ -45,11 +53,13 @@ test('on a short window the company and the user stay in view and the middle scr
 
   expect(company?.y).toBeLessThan(24)
   expect(user && user.y + user.height).toBeLessThanOrEqual(320)
+  // The navigation holds the top row and the list: only the list inside it scrolls.
   const scrolls = await sidebar.getByRole('navigation').evaluate((nav) => {
-    const aside = nav.closest('aside')
-    for (let node: Element | null = nav; node && node !== aside; node = node.parentElement)
-      if (getComputedStyle(node).overflowY === 'auto') return true
-    return false
+    const lists = [...nav.querySelectorAll('*')].filter(
+      (node) => getComputedStyle(node).overflowY === 'auto',
+    )
+    const top = nav.querySelector('a, button')
+    return lists.length > 0 && !lists.some((list) => top && list.contains(top))
   })
   expect(scrolls).toBe(true)
 })

@@ -5,12 +5,10 @@ import { PlaceContext } from '../place-context'
 import { useIsCut } from './use-is-cut'
 
 // The company button at the top, alone: its name is cut with an ellipsis and its tooltip («name · role») always
-// shows. Without a `tooltip` (the old shell) the name shows only when cut. The rail has none: it unfolds with the names.
+// shows. Without a `tooltip` the name shows only when cut. The rail has none: it unfolds with the names; nor has the side menu, where a tooltip would take the Esc that closes it.
 export function CompanyLink({
   avatar,
   name,
-  /** @deprecated The role is read in the tooltip now; the app drops `meta` in its own ticket. */
-  meta,
   tooltip,
   href,
   className,
@@ -19,10 +17,9 @@ export function CompanyLink({
 }: Omit<ComponentProps<'a'>, 'children'> & {
   avatar: ReactNode
   name: string
-  meta?: string
   tooltip?: string
 }) {
-  const { rail, onNavigate } = useContext(PlaceContext)
+  const { rail, menu, onNavigate } = useContext(PlaceContext)
   const [cut, nameRef] = useIsCut()
 
   const link = (
@@ -45,17 +42,12 @@ export function CompanyLink({
         <span ref={nameRef} dir="auto" className="truncate text-body leading-4 font-semibold">
           {name}
         </span>
-        {meta && (
-          <span dir="auto" className="truncate text-xs text-text-2">
-            {meta}
-          </span>
-        )}
       </span>
     </a>
   )
 
   return (
-    <Tooltip content={tooltip ?? name} side="bottom" disabled={rail || (!tooltip && !cut)}>
+    <Tooltip content={tooltip ?? name} side="bottom" disabled={rail || menu || (!tooltip && !cut)}>
       {link}
     </Tooltip>
   )

@@ -13,8 +13,7 @@ import {
 import { renderShell } from './test-support/render.test-support'
 
 // Ticket #446: the top row of the side menu (Inicio at the start, the tools at the end), the company
-// alone with «name · role» in its tooltip, and what goes with them. The shell they test does not exist
-// yet: each test asks for it with `planned: true` and is marked `it.fails` until the code makes it pass.
+// alone with «name · role» in its tooltip, and what goes with them.
 
 afterEach(() => {
   vi.useRealTimers()
@@ -24,7 +23,7 @@ afterEach(() => {
 const navigation = () => within(screen.getByRole('navigation', { name: 'Principal' }))
 
 it('@id:companies-446-1 «Inicio», marked, comes first in the top row and ⓘ after it in the order of the menu, and the list has no «Inicio»', async () => {
-  await renderShell({ planned: true })
+  renderShell()
   const home = navigation().getByRole('link', { name: 'Inicio' })
   const about = navigation().getByRole('button', { name: ABOUT })
 
@@ -36,7 +35,7 @@ it('@id:companies-446-1 «Inicio», marked, comes first in the top row and ⓘ a
 })
 
 it('@id:companies-446-1 away from its page «Inicio» is a plain link, not marked', async () => {
-  await renderShell({ planned: true, away: true })
+  renderShell({ away: true })
   const home = navigation().getByRole('link', { name: 'Inicio' })
 
   expect(home.getAttribute('aria-current')).toBeNull()
@@ -44,8 +43,7 @@ it('@id:companies-446-1 away from its page «Inicio» is a plain link, not marke
 })
 
 it('@id:companies-446-1 the tools go at the end in order: notifications, ⓘ, search', async () => {
-  await renderShell({
-    planned: true,
+  renderShell({
     notifications: <button type="button">Notificaciones</button>,
     search: <button type="button">Buscar</button>,
   })
@@ -62,14 +60,14 @@ it('@id:companies-446-1 the tools go at the end in order: notifications, ⓘ, se
 })
 
 it('@id:companies-446-1 with no search yet the row holds only «Inicio» and ⓘ', async () => {
-  await renderShell({ planned: true })
+  renderShell()
 
   expect(navigation().queryByRole('button', { name: /buscar/i })).toBeNull()
   expect(navigation().queryByRole('button', { name: /notificaciones/i })).toBeNull()
 })
 
 it('@id:companies-446-1 on the rail the same icons stack in a column and «Inicio» keeps its name', async () => {
-  await renderShell({ planned: true, collapsed: true })
+  renderShell({ collapsed: true })
   const home = within(rail()).getByRole('link', { name: 'Inicio' })
   const about = within(rail()).getByRole('button', { name: ABOUT })
 
@@ -78,7 +76,7 @@ it('@id:companies-446-1 on the rail the same icons stack in a column and «Inici
 })
 
 it('@id:companies-446-1 the icons of the rail show no tooltip but «Inicio» is named for assistive technology', async () => {
-  await renderShell({ planned: true, collapsed: true })
+  renderShell({ collapsed: true })
 
   fireEvent.focus(within(rail()).getByRole('link', { name: 'Inicio' }))
   await act(async () => {})
@@ -87,7 +85,7 @@ it('@id:companies-446-1 the icons of the rail show no tooltip but «Inicio» is 
 })
 
 it('@id:companies-92-1 the company shows alone, with no role under its name', async () => {
-  await renderShell({ planned: true })
+  renderShell()
 
   const company = companyLink(/Northwind Logistics/)
 
@@ -98,7 +96,7 @@ it('@id:companies-92-1 the company shows alone, with no role under its name', as
 
 it('@id:companies-92-1 a tooltip over the company says «name · role», whether or not the name is cut', async () => {
   layOutText({ cut: false })
-  await renderShell({ planned: true })
+  renderShell()
 
   fireEvent.focus(companyLink(/Northwind Logistics/))
 
@@ -108,7 +106,7 @@ it('@id:companies-92-1 a tooltip over the company says «name · role», whether
 it('@id:companies-92-9 a long company name is cut in one line and the tooltip reads name and role whole', async () => {
   const long = 'Cooperativa de Transportes y Logística del Noroeste Peninsular, Sociedad Anónima'
   layOutText({ cut: true })
-  await renderShell({ planned: true, name: long })
+  renderShell({ name: long })
 
   fireEvent.focus(companyLink(new RegExp(long)))
 
@@ -118,7 +116,7 @@ it('@id:companies-92-9 a long company name is cut in one line and the tooltip re
 it('a company name with markup and right-to-left text is shown as text, each in its own direction', async () => {
   const name = '<script>alert(1)</script> شركة الشمال'
   layOutText({ cut: false })
-  await renderShell({ planned: true, name })
+  renderShell({ name })
   const company = companyLink(/شركة الشمال/)
 
   expect(company.textContent).toContain('<script>alert(1)</script>')
@@ -129,7 +127,7 @@ it('a company name with markup and right-to-left text is shown as text, each in 
 })
 
 it('@id:companies-196-3 the sidebar reads company, «Soltar», «Inicio», ⓘ, the list and the user', async () => {
-  await renderShell({ planned: true })
+  renderShell()
   const sidebar = within(rail())
 
   const order = [
@@ -146,7 +144,7 @@ it('@id:companies-196-3 the sidebar reads company, «Soltar», «Inicio», ⓘ, 
 })
 
 it('@id:companies-196-2 the side menu holds the top row at 44 px with «Inicio» and ⓘ before the list and the user', async () => {
-  await renderShell({ planned: true })
+  renderShell()
 
   fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
 
@@ -162,7 +160,7 @@ it('@id:companies-196-2 the side menu holds the top row at 44 px with «Inicio»
 })
 
 it('@id:companies-446-6 on a phone, in Inicio, «Inicio» and ⓘ come first in the order of the menu, before the list and the user', async () => {
-  await renderShell({ planned: true })
+  renderShell()
 
   fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
 
@@ -178,7 +176,7 @@ it('@id:companies-446-6 on a phone, in Inicio, «Inicio» and ⓘ come first in 
 })
 
 it('@id:companies-446-6 the menu of ⓘ opens below its button on a phone', async () => {
-  await renderShell({ planned: true })
+  renderShell()
   fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
   const dialog = await screen.findByRole('dialog', { name: 'Menú' })
 
@@ -190,7 +188,7 @@ it('@id:companies-446-6 the menu of ⓘ opens below its button on a phone', asyn
 
 it('@id:companies-446-1 floating, the rail shows the same row with «Inicio» and its text', async () => {
   vi.useFakeTimers()
-  await renderShell({ planned: true, collapsed: true })
+  renderShell({ collapsed: true })
 
   fireEvent.pointerEnter(rail(), { pointerType: 'mouse' })
   act(() => vi.advanceTimersByTime(300))

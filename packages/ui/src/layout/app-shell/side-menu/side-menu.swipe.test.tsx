@@ -4,8 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { SideMenu } from './side-menu'
 
 // Ticket #446: the side menu of a tablet or phone closes when it is dragged more than 60 px towards its
-// start edge: to the left, to the right in a right-to-left language. The two tests that expect it to stay
-// open pass today and guard the swipe once it exists; the others are `it.fails` until it is built.
+// start edge: to the left, to the right in a right-to-left language. Shorter drags and vertical ones leave it open.
 
 afterEach(() => {
   document.documentElement.removeAttribute('dir')

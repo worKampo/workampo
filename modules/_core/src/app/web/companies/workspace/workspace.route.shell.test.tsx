@@ -32,7 +32,7 @@ describe('the company shell', () => {
   })
 
   // Ticket #446: the company shows alone, its role is in the tooltip, and «Inicio» is in the top row.
-  it.fails('@id:companies-92-1 shows the company alone with «name · role» in its tooltip, and «Inicio» as the current page', async () => {
+  it('@id:companies-92-1 shows the company alone with «name · role» in its tooltip, and «Inicio» as the current page', async () => {
     await openHome()
 
     const [company] = screen.getAllByRole('link', { name: /Northwind Logistics/ })
@@ -48,7 +48,7 @@ describe('the company shell', () => {
     for (const link of current) expect(link.textContent).toContain('Inicio')
   })
 
-  it.fails('@id:companies-446-1 the top row of the menu has «Inicio» marked, then ⓘ, and the list comes after', async () => {
+  it('@id:companies-446-1 the top row of the menu has «Inicio» marked, then ⓘ, and the list comes after', async () => {
     const probe = { module: 'probe', Items: () => <a href="/c/northwind/probe">Probe</a> }
     renderApp({ path: '/c/northwind', answer: shellApi(), menu: [coreMenu, probe] })
     await screen.findByText(HOME)
@@ -172,7 +172,7 @@ describe('the company shell', () => {
     expect(within(menu).getAllByText('ana@example.com')).toHaveLength(1)
   })
 
-  it.fails('@id:companies-92-7 the menu starts pinned, and releasing it is kept for the next visit under the key of the company and the person', async () => {
+  it('@id:companies-92-7 the menu starts pinned, and releasing it is kept for the next visit under the key of the company and the person', async () => {
     await openHome()
 
     await userEvent.click(screen.getByRole('button', { name: 'Soltar menú lateral' }))
@@ -186,7 +186,7 @@ describe('the company shell', () => {
     expect(screen.getByRole('button', { name: 'Desplegar menú lateral' })).toBeTruthy()
   })
 
-  it.fails('a browser that refuses storage still shows and releases the menu', async () => {
+  it('a browser that refuses storage still shows and releases the menu', async () => {
     const refuse = () => {
       throw new DOMException('denied', 'SecurityError')
     }
@@ -200,7 +200,7 @@ describe('the company shell', () => {
     expect(await screen.findByRole('button', { name: 'Desplegar menú lateral' })).toBeTruthy()
   })
 
-  it.fails('@id:companies-196-1 the released menu offers «Fijar menú lateral» on hover, and pinning it is kept', async () => {
+  it('@id:companies-196-1 the released menu offers «Fijar menú lateral» on hover, and pinning it is kept', async () => {
     await openHome()
     await userEvent.click(screen.getByRole('button', { name: 'Soltar menú lateral' }))
 
@@ -211,7 +211,7 @@ describe('the company shell', () => {
     expect(JSON.parse(localStorage.getItem(MENU_KEY) ?? 'null')).toMatchObject({ collapsed: false })
   })
 
-  it.fails("what the menu remembers is Ana's in Northwind: another person in the same browser gets a pinned menu", async () => {
+  it("what the menu remembers is Ana's in Northwind: another person in the same browser gets a pinned menu", async () => {
     localStorage.setItem(MENU_KEY, JSON.stringify({ collapsed: true, open: {} }))
 
     await openHome(shellApi({ id: 'u2' }))
@@ -220,7 +220,7 @@ describe('the company shell', () => {
     expect(screen.queryByRole('button', { name: 'Desplegar menú lateral' })).toBeNull()
   })
 
-  it.fails('the menu opens already released for the person who released it, with no pinned menu in between', async () => {
+  it('the menu opens already released for the person who released it, with no pinned menu in between', async () => {
     localStorage.setItem(MENU_KEY, JSON.stringify({ collapsed: true, open: {} }))
 
     await openHome()
@@ -234,7 +234,7 @@ describe('the company shell', () => {
     'null',
     '{"collapsed":"yes","open":{"company":"yes"},"evil":"<img src=x onerror=alert(1)>"}',
   ])
-    it.fails(`a saved value of ${saved} is ignored and the menu is pinned`, async () => {
+    it(`a saved value of ${saved} is ignored and the menu is pinned`, async () => {
       localStorage.setItem(MENU_KEY, saved)
 
       await openHome()
@@ -243,7 +243,7 @@ describe('the company shell', () => {
       expect(document.querySelector('img')).toBeNull()
     })
 
-  it.fails('signing out leaves no key of the menu in the browser, and nothing else of the browser is touched', async () => {
+  it('signing out leaves no key of the menu in the browser, and nothing else of the browser is touched', async () => {
     localStorage.setItem(MENU_KEY, JSON.stringify({ collapsed: true, open: {} }))
     localStorage.setItem('workampo:menu:app:sol-bakery:u1', '{"collapsed":true}')
     localStorage.setItem(OLD_SIDEBAR_KEY, 'rail')
@@ -270,7 +270,7 @@ describe('the company shell', () => {
     expect(localStorage.getItem(MENU_KEY)).not.toBeNull()
   })
 
-  it.fails('a company name with markup and right-to-left text shows as text, in the menu and in its tooltip', async () => {
+  it('a company name with markup and right-to-left text shows as text, in the menu and in its tooltip', async () => {
     const company = '<script>alert(1)</script> شركة الشمال'
     renderApp({ path: '/c/northwind', answer: shellApi({ company }) })
 

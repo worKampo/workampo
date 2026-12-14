@@ -4,4 +4,4 @@ export const iconButton =
 // The list, the only part of the sidebar that scrolls: each place runs it to its panel's edges, where NavItem draws
 // its mark; -my-1 py-1 keeps room for focus outlines. `.sidebar-scroll` (styles.css) is its thin bar.
 export const navList =
-  'sidebar-scroll relative -my-1 flex min-h-0 grow flex-col gap-1 overflow-y-auto py-1'
+  'sidebar-scroll relative -my-1 flex min-h-0 grow touch-pan-y flex-col gap-1 overflow-y-auto py-1'

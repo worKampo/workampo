@@ -24,14 +24,14 @@ export function HeaderButton({
 }) {
   const mac = isMac()
   const name = {
-    unpin: labels.unpin ?? labels.collapse ?? '',
+    unpin: labels.unpin,
     pin: labels.pin,
     expand: labels.expand,
   }[state]
   const icon = { unpin: AppShellIcons.pinOff, pin: AppShellIcons.pin, expand: AppShellIcons.panel }[
     state
   ]
-  const keys = mac ? '⌘ \\' : (labels.shortcut ?? 'Ctrl \\')
+  const keys = mac ? '⌘ \\' : labels.shortcut
 
   return (
     <Tooltip content={`${name} · ${keys}`} side="bottom" hideOnTouch>

@@ -54,9 +54,14 @@
     "main_nav": "Main",
     "home": "Home",
     "account_menu": "Your account menu",
-    "collapse": "Collapse side menu",
-    "expand": "Expand side menu",
+    "unpin": "Release side menu",
     "pin": "Pin side menu",
+    "expand": "Expand side menu",
+    "shortcut": "Ctrl \\",
+    "company_tooltip": "{{company}} · {{role}}",
+    "sections": {
+      "company": "Company"
+    },
     "open_nav": "Open menu",
     "close_nav": "Close menu",
     "nav_dialog": "Menu",

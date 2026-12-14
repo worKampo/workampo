@@ -8,13 +8,14 @@ export const LABELS = {
   openNav: 'Abrir menú',
   closeNav: 'Cerrar menú',
   navDialog: 'Menú',
-  // Ticket #446: «Plegar menú lateral» goes. `collapse` stays only while the shell still asks for it.
-  collapse: 'Plegar menú lateral',
   unpin: 'Soltar menú lateral',
   shortcut: 'Ctrl \\',
   expand: 'Desplegar menú lateral',
   pin: 'Fijar menú lateral',
 }
+
+export const MEMORY_PREFIX = 'workampo:menu:'
+export const OLD_SIDEBAR_KEY = 'workampo:sidebar'
 
 export const ABOUT = 'Sobre worKampo'
 export const COMPANY_TOOLTIP = 'Northwind Logistics · Propietario'
@@ -58,20 +59,17 @@ export function clickWithMouse(element: HTMLElement) {
 export const precedes = (a: Node, b: Node) =>
   Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
 
-// The pages the sections of #446 hold, in the order of the issue (Empresa).
+// The pages the sections hold, in the order of the issue (Empresa).
 export const COMPANY_PAGES = ['Ajustes', 'Estructura', 'Equipo', 'Roles', 'Historial'] as const
 
 export type Options = Partial<{
   collapsed: boolean
   onCollapsedChange: (collapsed: boolean) => void
-  // The shell of ticket #446: Inicio in the top row, the company alone with its tooltip, the ⓘ stand-in,
-  // «Soltar menú lateral». Without it, the shell as it was. The implementer drops the flag with the old one.
-  planned: boolean
-  // With `planned`: the «Empresa» section with these pages, and the one that is the current page.
+  // The «Empresa» section with these pages, and the one that is the current page.
   section: { pages?: readonly string[]; current?: string }
-  // With `planned`: the memory in the browser of this scope drives `collapsed` and the sections.
+  // The memory in the browser of this scope drives `collapsed` and the sections.
   memoryScope: string
-  // With `planned`: Inicio is not the current page.
+  // Inicio is not the current page.
   away: boolean
   name: string
   user: ReactNode

@@ -18,8 +18,7 @@ afterEach(() => {
 
 // Ticket #446: the row of the tools now starts with «Inicio» and ⓘ; the search is an icon, it no longer grows.
 it('@id:companies-313-1 the side menu holds «Inicio», the notifications, ⓘ and the search in one row and ends with the user', async () => {
-  await renderShell({
-    planned: true,
+  renderShell({
     search: <button type="button">Buscar</button>,
     notifications: <button type="button">Notificaciones</button>,
   })
@@ -40,8 +39,7 @@ it('@id:companies-313-1 the side menu holds «Inicio», the notifications, ⓘ a
 })
 
 it('@id:companies-313-1 the sidebar puts «Inicio» at the start of the row and the tools, the search among them, at its end', async () => {
-  await renderShell({
-    planned: true,
+  renderShell({
     search: <button type="button">Buscar</button>,
     notifications: <button type="button">Notificaciones</button>,
   })
@@ -58,8 +56,7 @@ it('@id:companies-313-1 the sidebar puts «Inicio» at the start of the row and 
 })
 
 it('@id:companies-313-2 the rail stacks the icons of the row', async () => {
-  await renderShell({
-    planned: true,
+  renderShell({
     collapsed: true,
     search: <button type="button">Buscar</button>,
     notifications: <button type="button">Notificaciones</button>,
@@ -74,7 +71,7 @@ it('@id:companies-313-2 the rail stacks the icons of the row', async () => {
 })
 
 it('@id:companies-313-2 the search stays the same element, focused, when the rail unfolds', async () => {
-  await renderShell({
+  renderShell({
     collapsed: true,
     search: <button type="button">Buscar</button>,
     notifications: <button type="button">Notificaciones</button>,
@@ -89,7 +86,7 @@ it('@id:companies-313-2 the search stays the same element, focused, when the rai
 })
 
 it('@id:companies-196-2 the topbar holds the company and then the notifications, with no account button', async () => {
-  await renderShell({
+  renderShell({
     topbar: <TopbarCompany avatar={null} name="Northwind Logistics" />,
     notifications: <button type="button">Notificaciones</button>,
   })
@@ -102,7 +99,7 @@ it('@id:companies-196-2 the topbar holds the company and then the notifications,
 })
 
 it('@id:companies-196-2 a folded rail does not reach the side menu', async () => {
-  await renderShell({ collapsed: true })
+  renderShell({ collapsed: true })
 
   fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
 

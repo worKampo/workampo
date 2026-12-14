@@ -7,11 +7,9 @@ export type AppShellLabels = {
   closeNav: string
   navDialog: string
   /** The header button of the pinned sidebar: «Soltar menú lateral». */
-  unpin?: string
+  unpin: string
   /** The key of the shortcut as text («Ctrl \»); a Mac reads «⌘ \» whatever this says. */
-  shortcut?: string
-  /** @deprecated The old «Plegar» button's name; the app moves to `unpin` and `shortcut` in its own ticket. */
-  collapse?: string
+  shortcut: string
   expand: string
   pin: string
 }

@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { LANGUAGE_NAMES, LANGUAGES, type Language } from '@workampo/i18n'
 import { Avatar } from '@workampo/ui/content'
-import { AccountBarButton, AccountBarSlot, UserButton } from '@workampo/ui/layout'
+import { AccountBarButton, AccountBarSlot, clearShellMemory, UserButton } from '@workampo/ui/layout'
 import {
   Menu,
   MenuContent,
@@ -115,7 +115,10 @@ export function AccountMenu({
             // The menu stays open while signing out, to show the busy state; a failure goes to the toast.
             event.preventDefault()
             signOut.mutate(undefined, {
-              onSuccess: () => navigate({ to: '/login' }),
+              onSuccess: () => {
+                clearShellMemory()
+                void navigate({ to: '/login' })
+              },
               onError: (error) => toast({ tone: 'error', text: t(errorKeyOf(error)) }),
             })
           }}

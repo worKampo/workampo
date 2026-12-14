@@ -89,7 +89,7 @@ describe('«Sobre worKampo»', () => {
   })
 
   // Ticket #446: «Sobre worKampo» is the ⓘ of the top row, and its menu opens downwards.
-  it.fails('@id:companies-266-1 the ⓘ is in the top row of the menu before the list, not in the foot, and its menu opens downwards', async () => {
+  it('@id:companies-266-1 the ⓘ is in the top row of the menu before the list, not in the foot, and its menu opens downwards', async () => {
     const probe = { module: 'probe', Items: () => <a href="/c/northwind/probe">Probe</a> }
     renderApp({
       path: '/c/northwind',
@@ -111,7 +111,7 @@ describe('«Sobre worKampo»', () => {
     expect((await screen.findByRole('menu')).getAttribute('data-side')).toBe('bottom')
   })
 
-  it.fails('@id:companies-266-1 Ayuda has the «?» of the help of the page and Novedades a megaphone; ✦ is left for the AI', async () => {
+  it('@id:companies-266-1 Ayuda has the «?» of the help of the page and Novedades a megaphone; ✦ is left for the AI', async () => {
     const menu = await openAboutMenu()
     const SPARK = 'M12 3l1.8 5.2'
     const BOOK = 'M4 5a2 2 0 0 1 2-2h13'

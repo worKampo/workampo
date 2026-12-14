@@ -14,7 +14,7 @@ afterEach(() => {
 // Ticket #446: the company's tooltip always reads «name · role», cut or not.
 it('@id:companies-92-9 a cut company name is read whole in its tooltip, with the role', async () => {
   layOutText({ cut: true })
-  await renderShell({ planned: true, name: LONG_NAME })
+  renderShell({ name: LONG_NAME })
   const company = companyLink(new RegExp(LONG_NAME))
 
   fireEvent.focus(company)
@@ -24,7 +24,7 @@ it('@id:companies-92-9 a cut company name is read whole in its tooltip, with the
 
 it('@id:companies-92-9 a company name that fits still has its tooltip, with the role', async () => {
   layOutText({ cut: false })
-  await renderShell({ planned: true })
+  renderShell()
   const company = companyLink(/Northwind Logistics/)
 
   fireEvent.focus(company)
@@ -34,14 +34,14 @@ it('@id:companies-92-9 a company name that fits still has its tooltip, with the 
 
 it('@id:companies-92-9 in the open sidebar the user button shows a tooltip only when its name is cut', async () => {
   layOutText({ cut: false })
-  await renderShell({ user: <UserButton avatar={null} name="Ana" email="ana@northwind.test" /> })
+  renderShell({ user: <UserButton avatar={null} name="Ana" email="ana@northwind.test" /> })
   fireEvent.focus(screen.getByRole('button', { name: /Ana/ }))
   expect(screen.queryByRole('tooltip')).toBeNull()
 })
 
 it('@id:companies-92-9 a cut user name shows whole in a tooltip', async () => {
   layOutText({ cut: true })
-  await renderShell({
+  renderShell({
     user: <UserButton avatar={null} name={LONG_NAME} email="ana@northwind.test" />,
   })
 

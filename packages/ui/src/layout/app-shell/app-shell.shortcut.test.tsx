@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { floating, LABELS, rail, wait } from './test-support/fixtures.test-support'
 import { renderShell } from './test-support/render.test-support'
 
-// Ticket #446: the header button (unpin, pin, unfold) and Ctrl + \ . Planned shell, `it.fails` until built.
+// Ticket #446: the header button (unpin, pin, unfold) and Ctrl + \ .
 
 const DELAY = 300
 
@@ -18,7 +18,7 @@ const CTRL = { key: '\\', code: 'Backslash', ctrlKey: true }
 it('@id:companies-446-4 the pinned menu is released with the crossed pin, and floats with the pin to fix it again', async () => {
   vi.useFakeTimers()
   const onCollapsedChange = vi.fn()
-  await renderShell({ planned: true, onCollapsedChange })
+  renderShell({ onCollapsedChange })
 
   fireEvent.click(screen.getByRole('button', { name: LABELS.unpin }))
   expect(onCollapsedChange).toHaveBeenLastCalledWith(true)
@@ -30,13 +30,13 @@ it('@id:companies-446-4 the pinned menu is released with the crossed pin, and fl
 
   expect(onCollapsedChange).toHaveBeenLastCalledWith(false)
   expect(screen.getByRole('button', { name: LABELS.unpin })).toBeTruthy()
-  expect(screen.queryByRole('button', { name: LABELS.collapse })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Plegar menú lateral' })).toBeNull()
 })
 
 it('@id:companies-446-4 the header button has one name per state, and the old «Plegar» is gone', async () => {
-  await renderShell({ planned: true })
+  renderShell()
   expect(screen.getByRole('button', { name: LABELS.unpin })).toBeTruthy()
-  expect(screen.queryByRole('button', { name: LABELS.collapse })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Plegar menú lateral' })).toBeNull()
 
   fireEvent.click(screen.getByRole('button', { name: LABELS.unpin }))
 
@@ -46,7 +46,7 @@ it('@id:companies-446-4 the header button has one name per state, and the old «
 })
 
 it('@id:companies-446-4 the header button names its shortcut for assistive technology and in its tooltip', async () => {
-  await renderShell({ planned: true })
+  renderShell()
   const unpin = screen.getByRole('button', { name: LABELS.unpin })
 
   expect(unpin.getAttribute('aria-keyshortcuts')).toBe('Control+\\')
@@ -58,7 +58,7 @@ it('@id:companies-446-4 the header button names its shortcut for assistive techn
 
 it('@id:companies-446-4 the floating pin names the same shortcut', async () => {
   vi.useFakeTimers()
-  await renderShell({ planned: true, collapsed: true })
+  renderShell({ collapsed: true })
   fireEvent.pointerEnter(rail(), { pointerType: 'mouse' })
   wait(DELAY)
 
@@ -69,7 +69,7 @@ it('@id:companies-446-4 the floating pin names the same shortcut', async () => {
 
 it('@id:companies-446-4 Ctrl + \\ releases the menu and, pressed again, pins it', async () => {
   const onCollapsedChange = vi.fn()
-  await renderShell({ planned: true, onCollapsedChange })
+  renderShell({ onCollapsedChange })
 
   press(CTRL)
   expect(onCollapsedChange.mock.calls).toEqual([[true]])
@@ -80,7 +80,7 @@ it('@id:companies-446-4 Ctrl + \\ releases the menu and, pressed again, pins it'
 
 it('@id:companies-446-4 on a Spanish keyboard the physical key (ç) works, and so does ⌘ on a Mac', async () => {
   const onCollapsedChange = vi.fn()
-  await renderShell({ planned: true, onCollapsedChange })
+  renderShell({ onCollapsedChange })
 
   press({ key: 'ç', code: 'Backslash', ctrlKey: true })
   press({ key: '\\', code: 'Backslash', metaKey: true })
@@ -90,7 +90,7 @@ it('@id:companies-446-4 on a Spanish keyboard the physical key (ç) works, and s
 
 it('@id:companies-446-4 AltGr and the key, which types the backslash, does not fold the menu', async () => {
   const onCollapsedChange = vi.fn()
-  await renderShell({ planned: true, onCollapsedChange })
+  renderShell({ onCollapsedChange })
 
   // Windows reports AltGr as Ctrl + Alt.
   press({ key: '\\', code: 'Backslash', ctrlKey: true, altKey: true })
@@ -101,7 +101,7 @@ it('@id:companies-446-4 AltGr and the key, which types the backslash, does not f
 
 it('@id:companies-446-4 the key alone, or Shift + the key, does not fold the menu', async () => {
   const onCollapsedChange = vi.fn()
-  await renderShell({ planned: true, onCollapsedChange })
+  renderShell({ onCollapsedChange })
 
   press({ key: '\\', code: 'Backslash' })
   press({ key: '|', code: 'Backslash', shiftKey: true })
@@ -112,7 +112,7 @@ it('@id:companies-446-4 the key alone, or Shift + the key, does not fold the men
 
 it('@id:companies-446-4 with the side menu of a phone open, Ctrl + \\ does nothing', async () => {
   const onCollapsedChange = vi.fn()
-  await renderShell({ planned: true, onCollapsedChange })
+  renderShell({ onCollapsedChange })
   fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
   await screen.findByRole('dialog', { name: 'Menú' })
 
@@ -123,7 +123,7 @@ it('@id:companies-446-4 with the side menu of a phone open, Ctrl + \\ does nothi
 
 it('@id:companies-446-4 leaving the page removes the listener', async () => {
   const onCollapsedChange = vi.fn()
-  const { unmount } = await renderShell({ planned: true, onCollapsedChange })
+  const { unmount } = renderShell({ onCollapsedChange })
   press(CTRL)
   expect(onCollapsedChange).toHaveBeenCalledTimes(1)
 
@@ -135,7 +135,7 @@ it('@id:companies-446-4 leaving the page removes the listener', async () => {
 
 it('@id:companies-446-4 with a modal dialog open anywhere on the page, Ctrl + \\ does nothing', async () => {
   const onCollapsedChange = vi.fn()
-  await renderShell({ planned: true, onCollapsedChange })
+  renderShell({ onCollapsedChange })
   // jsdom has no modal dialogs: the page shows one as an open <dialog> that showModal would have opened.
   const dialog = document.createElement('dialog')
   dialog.setAttribute('open', '')
@@ -150,7 +150,7 @@ it('@id:companies-446-4 with a modal dialog open anywhere on the page, Ctrl + \\
 // jsdom reports no Mac: the platform is faked with the getter that the shell reads, `navigator.platform`.
 it('@id:companies-446-4 on a Mac the button reads «⌘ \\» and ⌘ + \\ is its key', async () => {
   vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel')
-  await renderShell({ planned: true })
+  renderShell()
   const unpin = screen.getByRole('button', { name: LABELS.unpin })
 
   expect(unpin.getAttribute('aria-keyshortcuts')).toBe('Meta+\\')

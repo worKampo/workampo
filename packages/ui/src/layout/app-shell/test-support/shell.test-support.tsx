@@ -1,54 +1,46 @@
 import { useState } from 'react'
-import { AppShell } from '../app-shell'
-import { CompanyLink } from '../items/company-link'
-import { NavItem } from '../items/nav-item'
-import { LABELS, type Options } from './fixtures.test-support'
+import { type ShellMemory, useShellMemory } from '../memory/use-shell-memory'
+import type { Options } from './fixtures.test-support'
+import { View } from './view.test-support'
 
-// Links stay on the page: jsdom does not navigate.
-const stay = (event: { preventDefault: () => void }) => event.preventDefault()
-
-// Owns `collapsed` like the page does, so pinning and folding change what the shell shows.
-export function Shell({
-  collapsed: initial = false,
-  onCollapsedChange = () => {},
-  name = 'Northwind Logistics',
-  user = <button type="button">Ana</button>,
-  topbar,
-  search,
-  notifications,
-}: Options) {
-  const [collapsed, setCollapsed] = useState(initial)
-  const icon = <svg aria-hidden="true" />
+// Owns `collapsed` and the sections like the page does, so pinning and folding change what the shell shows.
+function PlainShell(options: Options) {
+  const [collapsed, setCollapsed] = useState(options.collapsed ?? false)
+  const [open, setOpen] = useState<Record<string, boolean>>({})
 
   return (
-    <AppShell
-      labels={LABELS}
+    <View
+      options={options}
       collapsed={collapsed}
       onCollapsedChange={(next) => {
-        onCollapsedChange(next)
+        options.onCollapsedChange?.(next)
         setCollapsed(next)
       }}
-      company={
-        <CompanyLink
-          href="/companies"
-          onClick={stay}
-          avatar={<span aria-hidden="true">NL</span>}
-          name={name}
-          meta="Propietario"
-        />
-      }
-      nav={
-        <>
-          <NavItem href="/c/northwind" onClick={stay} icon={icon} label="Inicio" current />
-          <NavItem href="/c/northwind/x" onClick={stay} icon={icon} label="Otra" />
-        </>
-      }
-      user={user}
-      topbar={topbar}
-      search={search}
-      notifications={notifications}
-    >
-      <p>Contenido</p>
-    </AppShell>
+      open={open}
+      onOpenChange={(id, next) => setOpen((now) => ({ ...now, [id]: next }))}
+    />
   )
+}
+
+function MemoryShell({ scope, ...options }: Options & { scope: string }) {
+  const memory: ShellMemory = useShellMemory(scope)
+
+  return (
+    <View
+      options={options}
+      collapsed={memory.collapsed}
+      onCollapsedChange={(next) => {
+        options.onCollapsedChange?.(next)
+        memory.setCollapsed(next)
+      }}
+      open={memory.open}
+      onOpenChange={memory.setOpen}
+    />
+  )
+}
+
+export function Shell({ memoryScope, ...options }: Options) {
+  if (memoryScope) return <MemoryShell {...options} scope={memoryScope} />
+
+  return <PlainShell {...options} />
 }

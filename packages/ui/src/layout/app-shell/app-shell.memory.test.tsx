@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { loadMemory, MEMORY_PREFIX, OLD_SIDEBAR_KEY } from './test-support/planned.test-support'
+import { clearShellMemory, useShellMemory } from './memory/use-shell-memory'
+import { MEMORY_PREFIX, OLD_SIDEBAR_KEY } from './test-support/fixtures.test-support'
 
 // Ticket #446: what the browser remembers of the menu, per area, company and person.
 
@@ -13,7 +14,6 @@ afterEach(() => {
 })
 
 async function open(scope = SCOPE) {
-  const { useShellMemory } = await loadMemory()
   return renderHook(() => useShellMemory(scope))
 }
 
@@ -26,7 +26,6 @@ it('with nothing saved the menu is pinned and every section is left to the curre
 
 it('what was saved is read at the first render, so the menu never flashes open', async () => {
   localStorage.setItem(KEY, JSON.stringify({ collapsed: true, open: { company: true } }))
-  const { useShellMemory } = await loadMemory()
   const seen: boolean[] = []
 
   renderHook(() => {
@@ -79,7 +78,6 @@ it('clearing removes every key of the menu and the old one, and nothing else', a
   localStorage.setItem(`${MEMORY_PREFIX}bo:staff:u3`, '{"collapsed":true}')
   localStorage.setItem(OLD_SIDEBAR_KEY, 'rail')
   localStorage.setItem('workampo:theme', 'dark')
-  const { clearShellMemory } = await loadMemory()
 
   clearShellMemory()
 
@@ -87,7 +85,6 @@ it('clearing removes every key of the menu and the old one, and nothing else', a
 })
 
 it('clearing in a browser that refuses storage raises nothing', async () => {
-  const { clearShellMemory } = await loadMemory()
   vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
     throw new DOMException('denied', 'SecurityError')
   })

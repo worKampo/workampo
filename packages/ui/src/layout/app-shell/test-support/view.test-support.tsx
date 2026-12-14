@@ -1,46 +1,28 @@
 import { AppShell } from '../app-shell'
 import { CompanyLink } from '../items/company-link'
+import { HomeLink } from '../items/home-link'
 import { NavItem } from '../items/nav-item'
+import { NavSection } from '../sections/nav-section'
 import { About } from './about.test-support'
 import { COMPANY_PAGES, COMPANY_TOOLTIP, LABELS, type Options } from './fixtures.test-support'
-import type { Parts } from './planned.test-support'
 
 // Links stay on the page: jsdom does not navigate.
 const stay = (event: { preventDefault: () => void }) => event.preventDefault()
 
-export type View = {
+type ViewProps = {
   options: Options
-  parts: Parts
   collapsed: boolean
   onCollapsedChange: (collapsed: boolean) => void
   open: Record<string, boolean>
   onOpenChange: (id: string, open: boolean) => void
 }
 
-// The shell of #446. The props it adds go in as an object, so this compiles before the shell has them.
-export function PlannedView({
-  options,
-  parts,
-  collapsed,
-  onCollapsedChange,
-  open,
-  onOpenChange,
-}: View) {
-  const { HomeLink, NavSection } = parts
+// The shell as the app builds it: the company alone with its tooltip, Inicio and ⓘ in the top row.
+export function View({ options, collapsed, onCollapsedChange, open, onOpenChange }: ViewProps) {
   const { name = 'Northwind Logistics', user = <button type="button">Ana</button> } = options
   const icon = <svg aria-hidden="true" />
   const pages = options.section?.pages ?? COMPANY_PAGES
   const current = options.section?.current
-  const home = (
-    <HomeLink
-      href="/c/northwind"
-      onClick={stay}
-      icon={icon}
-      label="Inicio"
-      current={!options.away && !current}
-    />
-  )
-  const added = { home, tools: <About /> }
 
   return (
     <AppShell
@@ -53,11 +35,19 @@ export function PlannedView({
           onClick={stay}
           avatar={<span aria-hidden="true">NL</span>}
           name={name}
-          {...{
-            tooltip: name === 'Northwind Logistics' ? COMPANY_TOOLTIP : `${name} · Propietario`,
-          }}
+          tooltip={name === 'Northwind Logistics' ? COMPANY_TOOLTIP : `${name} · Propietario`}
         />
       }
+      home={
+        <HomeLink
+          href="/c/northwind"
+          onClick={stay}
+          icon={icon}
+          label="Inicio"
+          current={!options.away && !current}
+        />
+      }
+      tools={<About />}
       nav={
         <>
           {options.section && (
@@ -82,7 +72,6 @@ export function PlannedView({
       topbar={options.topbar}
       notifications={options.notifications}
       search={options.search}
-      {...added}
     >
       <p>Contenido</p>
     </AppShell>

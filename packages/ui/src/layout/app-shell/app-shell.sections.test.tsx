@@ -4,10 +4,10 @@ import {
   COMPANY_PAGES,
   clickWithMouse,
   LABELS,
+  MEMORY_PREFIX,
   rail,
   wait,
 } from './test-support/fixtures.test-support'
-import { MEMORY_PREFIX } from './test-support/planned.test-support'
 import { renderShell } from './test-support/render.test-support'
 
 // Ticket #446: the sections of the menu (Empresa and the ones that come), on a section of test pages.
@@ -37,7 +37,7 @@ const bar = (element: HTMLElement) =>
 const remembered = () => JSON.parse(localStorage.getItem(`${MEMORY_PREFIX}${SCOPE}`) ?? '{}')
 
 it('@id:companies-446-3 «Empresa» opens on a click and lists its pages in order', async () => {
-  await renderShell({ planned: true, section: {} })
+  renderShell({ section: {} })
   expect(expanded()).toBe('false')
 
   fireEvent.click(section())
@@ -47,7 +47,7 @@ it('@id:companies-446-3 «Empresa» opens on a click and lists its pages in orde
 })
 
 it('@id:companies-446-3 only the pages the person can open are listed', async () => {
-  await renderShell({ planned: true, section: { pages: ['Ajustes', 'Equipo'] } })
+  renderShell({ section: { pages: ['Ajustes', 'Equipo'] } })
 
   fireEvent.click(section())
 
@@ -55,7 +55,7 @@ it('@id:companies-446-3 only the pages the person can open are listed', async ()
 })
 
 it('@id:companies-446-2 a section with nothing the person can open is not drawn, and the top row stays', async () => {
-  await renderShell({ planned: true, section: { pages: [] } })
+  renderShell({ section: { pages: [] } })
 
   expect(screen.queryByRole('button', { name: 'Empresa' })).toBeNull()
   expect(screen.queryByText('Empresa')).toBeNull()
@@ -63,7 +63,7 @@ it('@id:companies-446-2 a section with nothing the person can open is not drawn,
 })
 
 it('@id:companies-446-3 a section is a button that does not navigate, its options carry only text, and closed they are out of reach', async () => {
-  await renderShell({ planned: true, section: {} })
+  renderShell({ section: {} })
 
   expect(section().tagName).toBe('BUTTON')
   expect(section().hasAttribute('href')).toBe(false)
@@ -77,7 +77,7 @@ it('@id:companies-446-3 a section is a button that does not navigate, its option
 })
 
 it('@id:companies-446-3 the section that holds the current page is open, with the page marked', async () => {
-  await renderShell({ planned: true, section: { current: 'Equipo' } })
+  renderShell({ section: { current: 'Equipo' } })
 
   expect(expanded()).toBe('true')
   expect(screen.getByRole('link', { name: 'Equipo' }).getAttribute('aria-current')).toBe('page')
@@ -86,7 +86,7 @@ it('@id:companies-446-3 the section that holds the current page is open, with th
 })
 
 it('@id:companies-446-5 closed with a click, the section holds the bar of the current page, and opened it goes back to the option', async () => {
-  await renderShell({ planned: true, section: { current: 'Equipo' } })
+  renderShell({ section: { current: 'Equipo' } })
 
   fireEvent.click(section())
 
@@ -98,14 +98,14 @@ it('@id:companies-446-5 closed with a click, the section holds the bar of the cu
 })
 
 it('@id:companies-446-5 a section that holds no current page, closed, has no bar', async () => {
-  await renderShell({ planned: true, section: {} })
+  renderShell({ section: {} })
 
   expect(bar(section())).toBe(false)
 })
 
 it('@id:companies-446-5 a mouse resting 300 ms on a closed section unfolds it, and leaving folds it 250 ms later', async () => {
   vi.useFakeTimers()
-  await renderShell({ planned: true, section: {} })
+  renderShell({ section: {} })
 
   fireEvent.pointerEnter(section(), { pointerType: 'mouse' })
   wait(IN - 1)
@@ -122,7 +122,7 @@ it('@id:companies-446-5 a mouse resting 300 ms on a closed section unfolds it, a
 
 it('@id:companies-446-5 moving from the section to its options keeps it open, and leaving them folds it', async () => {
   vi.useFakeTimers()
-  await renderShell({ planned: true, section: {} })
+  renderShell({ section: {} })
   fireEvent.pointerEnter(section(), { pointerType: 'mouse' })
   wait(IN)
   const option = screen.getByRole('link', { name: 'Ajustes' })
@@ -139,7 +139,7 @@ it('@id:companies-446-5 moving from the section to its options keeps it open, an
 
 it('@id:companies-446-5 a touch or the keyboard focus never peeks', async () => {
   vi.useFakeTimers()
-  await renderShell({ planned: true, section: {} })
+  renderShell({ section: {} })
 
   fireEvent.pointerEnter(section(), { pointerType: 'touch' })
   wait(IN * 3)
@@ -152,7 +152,7 @@ it('@id:companies-446-5 a touch or the keyboard focus never peeks', async () => 
 
 it('@id:companies-446-5 a click on a peeking section leaves it open after the mouse leaves', async () => {
   vi.useFakeTimers()
-  await renderShell({ planned: true, section: {} })
+  renderShell({ section: {} })
   fireEvent.pointerEnter(section(), { pointerType: 'mouse' })
   wait(IN)
   expect(expanded()).toBe('true')
@@ -166,7 +166,7 @@ it('@id:companies-446-5 a click on a peeking section leaves it open after the mo
 
 it('@id:companies-446-5 a closed section with the current page, peeking, moves the bar back to its option', async () => {
   vi.useFakeTimers()
-  await renderShell({ planned: true, section: { current: 'Equipo' } })
+  renderShell({ section: { current: 'Equipo' } })
   clickWithMouse(section())
   expect(bar(section())).toBe(true)
 
@@ -183,7 +183,7 @@ it('@id:companies-446-5 a closed section with the current page, peeking, moves t
 it('@id:companies-446-5 leaving the page while a peek is pending raises nothing', async () => {
   vi.useFakeTimers()
   const errors = vi.spyOn(console, 'error')
-  const { unmount } = await renderShell({ planned: true, section: {} })
+  const { unmount } = renderShell({ section: {} })
   fireEvent.pointerEnter(section(), { pointerType: 'mouse' })
 
   unmount()
@@ -193,26 +193,25 @@ it('@id:companies-446-5 leaving the page while a peek is pending raises nothing'
 })
 
 it('@id:companies-446-5 a click that opens a section is remembered for the next page and the next visit', async () => {
-  const first = await renderShell({ planned: true, section: {}, memoryScope: SCOPE })
+  const first = renderShell({ section: {}, memoryScope: SCOPE })
 
   fireEvent.click(section())
   expect(remembered().open).toEqual({ company: true })
   first.unmount()
-  await renderShell({ planned: true, section: { current: 'Equipo' }, memoryScope: SCOPE })
+  renderShell({ section: { current: 'Equipo' }, memoryScope: SCOPE })
 
   expect(expanded()).toBe('true')
 })
 
 it('@id:companies-446-5 a click that closes the section of the current page is remembered too', async () => {
-  const first = await renderShell({
-    planned: true,
+  const first = renderShell({
     section: { current: 'Equipo' },
     memoryScope: SCOPE,
   })
 
   fireEvent.click(section())
   first.unmount()
-  await renderShell({ planned: true, section: { current: 'Equipo' }, memoryScope: SCOPE })
+  renderShell({ section: { current: 'Equipo' }, memoryScope: SCOPE })
 
   expect(remembered().open).toEqual({ company: false })
   expect(expanded()).toBe('false')
@@ -221,7 +220,7 @@ it('@id:companies-446-5 a click that closes the section of the current page is r
 
 it('@id:companies-446-5 a peek is not saved', async () => {
   vi.useFakeTimers()
-  await renderShell({ planned: true, section: {}, memoryScope: SCOPE })
+  renderShell({ section: {}, memoryScope: SCOPE })
 
   fireEvent.pointerEnter(section(), { pointerType: 'mouse' })
   wait(IN)
@@ -233,7 +232,7 @@ it('@id:companies-446-5 a peek is not saved', async () => {
 })
 
 it('@id:companies-446-3 on the rail a section is a link to its first option', async () => {
-  await renderShell({ planned: true, collapsed: true, section: {} })
+  renderShell({ collapsed: true, section: {} })
 
   const link = within(rail()).getByRole('link', { name: 'Empresa' })
 
@@ -242,7 +241,7 @@ it('@id:companies-446-3 on the rail a section is a link to its first option', as
 })
 
 it('@id:companies-446-3 on the rail the link goes to the first page the person can open', async () => {
-  await renderShell({ planned: true, collapsed: true, section: { pages: ['Equipo', 'Roles'] } })
+  renderShell({ collapsed: true, section: { pages: ['Equipo', 'Roles'] } })
 
   expect(within(rail()).getByRole('link', { name: 'Empresa' }).getAttribute('href')).toBe(
     '/c/northwind/equipo',
@@ -250,7 +249,7 @@ it('@id:companies-446-3 on the rail the link goes to the first page the person c
 })
 
 it('the options unfold and fold with the token of what opens inside the page, and only with motion', async () => {
-  await renderShell({ planned: true, section: { current: 'Equipo' } })
+  renderShell({ section: { current: 'Equipo' } })
   const option = screen.getByRole('link', { name: 'Equipo' })
   const classes: string[] = []
   for (let node = option.parentElement; node && node.tagName !== 'NAV'; node = node.parentElement)
@@ -269,7 +268,7 @@ const motionClasses = (root: HTMLElement) =>
 
 it('releasing or pinning the menu adds no animation or transition class: it changes at once', async () => {
   vi.useFakeTimers()
-  await renderShell({ planned: true })
+  renderShell()
   const before = motionClasses(rail())
 
   fireEvent.click(screen.getByRole('button', { name: LABELS.unpin }))
