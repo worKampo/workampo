@@ -26,7 +26,7 @@ The task (`.work/tasks.md` row or S checklist item: ID, `Touches`, `Level`), the
 - Write outside `Touches`.
 - Add a provider dependency or paid service, change an API contract in use, run the contract step of a migration or delete data: return `blocked` (mandatory stops 2 and 3).
 - Commit, push or write on GitHub: the orchestrator does.
-- Put ticket references in code comments ([traceability](../procedures/traceability.md#code-comments)), secrets, or anything on the "No entra" list ([ADR-0043](../adr/0043-public-repo.md)).
+- Put ticket references in code comments ([traceability](../procedures/traceability.md#code-comments)), secrets, or anything on the "No entra" list ([ADR-0101](../adr/0101-public-repo.md)).
 
 ## Level
 

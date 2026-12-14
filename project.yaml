@@ -69,7 +69,7 @@ services:
     purpose: Uptime of /health
     admin: https://dashboard.uptimerobot.com
   - name: WorkOS
-    purpose: Identity provider of the MVP (ADR-0071)
+    purpose: Identity provider of local and staging, until our own login replaces it (ADR-0100)
     admin: https://dashboard.workos.com
 
 secrets:

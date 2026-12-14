@@ -18,7 +18,6 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0002](0002-v1-scope-web-and-d1.md) | Scope of v1: web + D1 | accepted |
 | [ADR-0003](0003-documentation-in-the-repo.md) | Documentation in the repo | accepted |
 | [ADR-0097](0097-modules-code-and-seams.md) | One product with modules: their code, public gates and seams | accepted |
-| [ADR-0099](0099-mvp-phases-own-login-email-and-public-module-code.md) | The MVP in two phases, our own login before the pilot, email with Brevo and public business-module code | accepted |
 
 ## Tenancy, routing and session
 
@@ -31,6 +30,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0008](0008-own-session-in-d1-host-only-cookie.md) | Own session in D1, host-only cookie | accepted |
 | [ADR-0009](0009-catalog-flags-and-sessions-in-d1.md) | Catalog, flags and sessions only in D1 | accepted |
 | [ADR-0010](0010-shard-1-from-v1.md) | `DB_SHARD_1` from v1 | accepted |
+| [ADR-0100](0100-identity-and-data-residency.md) | Identity and data residency | accepted |
 
 ## Infrastructure and environments
 
@@ -67,7 +67,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0038](0038-product-analytics.md) | Product analytics | accepted |
 | [ADR-0039](0039-operations-and-incidents.md) | Operations and incidents | accepted |
 | [ADR-0040](0040-process-metrics-and-monthly-review.md) | Process metrics and monthly review | accepted (provider check added 2026-12-09) |
-| [ADR-0043](0043-public-repo.md) | Public repo | accepted (partly replaced by ADR-0099) |
+| [ADR-0101](0101-public-repo.md) | Public repo | accepted |
 | [ADR-0044](0044-migrations-reference-data-seeds-and-backfills.md) | Migrations, reference data, seeds and backfills | accepted (partly replaced by ADR-0074) |
 | [ADR-0045](0045-project-profile.md) | Project profile (`project.yaml`) | accepted |
 
@@ -94,7 +94,6 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0059](0059-web-client-version.md) | Web client version | accepted |
 | [ADR-0060](0060-deploy-affected-workers-only.md) | Deploy affected Workers only | accepted |
 | [ADR-0062](0062-files.md) | Files: R2, images and PDFs | accepted |
-| [ADR-0063](0063-eu-data-residency.md) | EU data residency | accepted (WorkOS EU-region check superseded by ADR-0071; partly replaced by ADR-0099) |
 | [ADR-0064](0064-local-secrets.md) | Local secrets | accepted |
 
 ## Cost and design
@@ -105,7 +104,6 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0066](0066-design-system.md) | Design system: neutral chrome, ink accent, IBM Plex Sans | accepted, partly replaced by ADR-0085 (sole ink accent, brand colour and public-page themes superseded by ADR-0070) |
 | [ADR-0069](0069-board-app-in-ci.md) | A board-only GitHub App moves cards from CI | accepted |
 | [ADR-0070](0070-colour-commercial-emphasis-and-marketing.md) | Colour for business moments and free rein on marketing pages | accepted |
-| [ADR-0071](0071-identity-providers.md) | Identity providers as plug-ins; WorkOS for the MVP | accepted (partly replaced by ADR-0099) |
 | [ADR-0072](0072-organization-units-and-scoped-roles.md) | Organization units in a tree and roles scoped to a branch | accepted (partly replaced by ADR-0089: a module's permissions are declared by the module, 2026-12-10) |
 | [ADR-0073](0073-frontend-stack-and-rate-limiting.md) | Frontend stack of the SPA and rate limiting on D1 | accepted |
 | [ADR-0074](0074-seeds-in-sql.md) | Seeds in SQL | accepted (replaces ADR-0044's seed format) |

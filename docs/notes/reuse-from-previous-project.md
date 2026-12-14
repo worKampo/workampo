@@ -17,4 +17,4 @@ Previous project: the `reference` folder ([logical name](../procedures/work.md#t
 | UI audit as an accessibility checklist | `docs/superpowers/specs/2026-05-05-ui-ux-audit-fixes-design.md` | When adapting the components; the main points are already in `docs/design/patterns.md` |
 | TanStack Query client and keys | `apps/bo/src/lib/query-client.ts`, `hooks/use-users.ts` | When deciding server state in the frontend ([ADR-0098](../adr/0098-code-conventions-and-api.md)) |
 
-Not reused: Next.js with OpenNext, server actions as API, AuthKit session, CORS between origins, WorkOS as source of truth, command buses and hand-made injection, tests on in-memory fakes, migrations with manual scripts, openspec tools and `.claude/settings.local.json` (personal paths; never in the repo, [ADR-0043](../adr/0043-public-repo.md)).
+Not reused: Next.js with OpenNext, server actions as API, AuthKit session, CORS between origins, WorkOS as source of truth, command buses and hand-made injection, tests on in-memory fakes, migrations with manual scripts, openspec tools and `.claude/settings.local.json` (personal paths; never in the repo, [ADR-0101](../adr/0101-public-repo.md)).

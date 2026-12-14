@@ -1,4 +1,4 @@
-// The order of ADR-0071. Generic over the key so the order is testable with one real provider.
+// The order of ADR-0100. Generic over the key so the order is testable with one real provider.
 export function chooseProvider<P extends string>(input: {
   companyProvider?: P
   userProviders: readonly P[]

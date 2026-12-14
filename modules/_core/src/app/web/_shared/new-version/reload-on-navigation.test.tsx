@@ -22,7 +22,7 @@ beforeAll(async () => {
 
 afterEach(cleanup)
 
-// Made-up hashes and dates (ADR-0043).
+// Made-up hashes and dates (ADR-0101).
 const OWN = 'a1b2c3d4e5f6'
 const A = '9f8e7d6c5b4a'
 const B = '0a1b2c3d4e5f'

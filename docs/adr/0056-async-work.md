@@ -41,7 +41,7 @@ On Workers Free the limit that matters is **CPU: 10 ms per invocation**. Waiting
   - **CI** checks the format (existing decision and `Upgrade:` line); a malformed mark breaks `pnpm check`.
   - **Agents** add the mark whenever they implement a workaround for a free limit, and note it in "Decisions made" ([ADR-0020](archive/0020-ticket-lifecycle.md)); the spec reviewer flags a workaround without a mark as a failure.
   - **Monthly review** ([ADR-0040](0040-process-metrics-and-monthly-review.md)): number of marks per decision. When moving to a paid plan, its ADR creates a ticket for each affected mark.
-  - What is not in the code (private repo, [ADR-0043](0043-public-repo.md)) keeps its own trigger.
+  - What is not in the code (private repo, [ADR-0043](archive/0043-public-repo.md)) keeps its own trigger.
 
 ## Consequences
 

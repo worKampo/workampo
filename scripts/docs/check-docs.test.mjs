@@ -192,7 +192,7 @@ test('wikilinks: ignored inside a fence nested in a list item', () => {
   assert.deepEqual(wikilinks(doc), [])
 })
 
-// Ticket 262: no machine path or local folder name in a tracked file (ADR-0043).
+// Ticket 262: no machine path or local folder name in a tracked file (ADR-0101).
 // Every string the real rule rejects is built from parts, so this file passes it.
 const loadLocalPaths = async () => (await import('./local-paths.mjs')).localPaths
 const PROTO = ['..', 'prototype'].join('/')

@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-12-11
-related: [16, 24, 34, 35, 37, 39, 40, 79, 91, 92, 93]
+related: [16, 24, 34, 35, 37, 39, 40, 79, 91, 92, 93, 99, 100, 101]
 ---
 
 # ADR-0094: Product documents, PRDs, tickets and their order
@@ -84,3 +84,16 @@ Continuous flow (Kanban), no sprints. **GitHub Projects**, columns by ticket sta
 ## Updates
 
 - 2026-12-13 (the person, ticket 450): **the order is per lane**. PRDs go in two lanes, each with its own order and at most one ticket in progress: the **technical lane** is the PRDs with the label `lane:technical` (today PRD #380, PRD #384 and PRD #390), the **product lane** every other PRD; a ticket is in its PRD's lane, a ticket with no PRD in the product lane. A "blocked by" between PRDs of different lanes is ignored for good, in both directions, by `pnpm work start`, `next` and `order`: the chain of each lane is its PRDs and the blockers inside it. The earlier-sub-issues rule and the milestone rule (no Post-MVP while MVP PRDs are open) are unchanged, and the milestone rule stays global. `start` refuses a ticket when another open ticket of its lane is in a ticket folder; `--out-of-order` skips only the order inside the lane, never that limit. A ticket is in progress until its issue closes, so one whose PR waits for the person keeps its lane. `next` gives one ticket per lane, `order` the path of each lane, `status` what is in progress in each; `board sort` and the board's Ready column keep the single chain. It is a trial for the rest of PRD #380, measured at its end ([cycle](../process/cycle.md#sessions-and-folders)); the WIP limit of point 4 (2 tickets in Build) is unchanged.
+
+- 2026-12-14 (the person, debate with the product session, PRD 380; tickets 473 and 476): **the stages of the product**. The roadmap said the MVP was "what the first customers need to try the tool". Without a business module the platform alone (company, structure, users) lets nobody do anything. The person: "a real MVP with at least one business module" and "Ganado before production; without it there is only company, structure and users, and nobody does anything with that".
+
+  | Stage | What it is |
+  |---|---|
+  | **MVP** (phase 1, the platform) | Company, structure, users, backoffice, web and legal, with our own login |
+  | **MVP phase 2** | The first business module, Ganado: a base PRD and then subordinate PRDs |
+  | **Pilot** | The first real customer, not charged, after both phases |
+  | **Launch** | Customers who pay |
+
+  - Both phases live in the `MVP` milestone, and Ganado goes before "Salida a producción" in the PRD chain (PRD 474 "Login propio" and PRD 475 "Ganado" before PRD 383). Whatever is not in the MVP stays in `Post-MVP`.
+  - Ganado starts with a broad debate with the person, goes on with the slicing into PRDs by topic and then each PRD is cut into tickets. The person: "we must have a spike, a moment of broad debate for Ganado, slice it into PRDs by topic, then each PRD into tickets" and "maybe one base and then others subordinate".
+  - The login, the email and the domain that go with these stages are in [ADR-0100](0100-identity-and-data-residency.md); the public code of the business modules, in [ADR-0101](0101-public-repo.md).

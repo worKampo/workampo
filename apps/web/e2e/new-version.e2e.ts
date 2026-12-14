@@ -10,7 +10,7 @@ test.use({ locale: 'es-ES' })
 
 // Seed (packages/db/seed): linked@example.com is in Clínica Norte, Northwind and Sol Bakery.
 const IN_THREE = 'linked@example.com'
-// Made-up hash and date (ADR-0043).
+// Made-up hash and date (ADR-0101).
 const NEW = '9f8e7d6c5b4a'
 const LATER = '2100-01-01T00:00:00Z'
 const HASH = /^[0-9a-f]{12}$/

@@ -8,7 +8,7 @@ export type SignInDecision =
   | { kind: 'create'; email: string }
   | { kind: 'refuse'; code: 'access.email_not_verified' | 'access.contact_support' }
 
-// A matching email never links on its own: the address may have been handed to someone else (ADR-0071).
+// A matching email never links on its own: the address may have been handed to someone else (ADR-0100).
 export function decideSignIn({
   identity,
   userBySubject,

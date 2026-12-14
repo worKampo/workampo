@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ErrorReference } from './error-reference'
 
-// A made-up reference (ADR-0043).
+// A made-up reference (ADR-0101).
 const REFERENCE = '7F3K-92QD'
 const LABELS = {
   line: `Referencia: ${REFERENCE}`,

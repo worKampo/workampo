@@ -12,7 +12,7 @@ Moving from workers.dev to an own domain must not be a rewrite. Without a domain
 ## Decision
 
 - Moving from workers.dev to an own domain only changes routes, `TENANT_ROUTING` and suffixes. Runbook in `docs/runbooks/`.
-- **When to buy it** (2026-11-14): before having real customers. It is the first real expense and one of the triggers to leave "0 € in preliminary stages", together with making the repo private ([ADR-0043](0043-public-repo.md)). Without a domain, Brevo replaces a `@gmail.com` sender with a `@brevosend.com` address: it arrives, but with a foreign sender and more spam risk. It is good for development, staging and first test users.
+- **When to buy it** (2026-11-14): before having real customers. It is the first real expense and one of the triggers to leave "0 € in preliminary stages", together with making the repo private ([ADR-0043](archive/0043-public-repo.md)). Without a domain, Brevo replaces a `@gmail.com` sender with a `@brevosend.com` address: it arrives, but with a foreign sender and more spam risk. It is good for development, staging and first test users.
 - **Email by stages**:
 
 | Stage | Email | Cost |

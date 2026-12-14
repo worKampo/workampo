@@ -27,7 +27,7 @@ Decided by the person (2026-12-09, ticket 364).
 
 ### 2. `identity/` goes to the `access` domain
 
-The contract of the login provider, WorkOS, the fake provider of the local bundle and the choice between them ([ADR-0071](../0071-identity-providers.md)) move from `_shared/identity/` to `use-cases/access/identity/`. It is part of how a person gets in, not platform, and only `access/sign-in` uses it. It sits at the domain level, not inside `sign-in/`, because the provider will also touch sessions and accounts (ticket 69). The tests of `apps/api` import it from the new path.
+The contract of the login provider, WorkOS, the fake provider of the local bundle and the choice between them ([ADR-0071](0071-identity-providers.md)) move from `_shared/identity/` to `use-cases/access/identity/`. It is part of how a person gets in, not platform, and only `access/sign-in` uses it. It sits at the domain level, not inside `sign-in/`, because the provider will also touch sessions and accounts (ticket 69). The tests of `apps/api` import it from the new path.
 
 ### 3. Every repo lives in a `_repo/`
 

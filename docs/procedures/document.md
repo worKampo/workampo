@@ -19,4 +19,4 @@ The approved examples, the diff, the living-spec diff, the UI section and its ap
 ## Never
 
 - Add or change a rule in the living spec: that is the test designer's diff from approved examples.
-- Use real people or data: seed accounts only ([ADR-0043](../adr/0043-public-repo.md)).
+- Use real people or data: seed accounts only ([ADR-0101](../adr/0101-public-repo.md)).

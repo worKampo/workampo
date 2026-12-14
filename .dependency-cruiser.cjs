@@ -150,7 +150,7 @@ module.exports = {
     {
       name: 'identity-provider-seam',
       comment:
-        'Only access/identity/ picks and uses an identity provider implementation (ADR-0071).',
+        'Only access/identity/ picks and uses an identity provider implementation (ADR-0100).',
       severity: 'error',
       // Tests and their helpers may use the fake's fixed fixtures.
       from: {

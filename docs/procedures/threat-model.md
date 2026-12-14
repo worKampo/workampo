@@ -18,5 +18,5 @@ The Security section of the issue: threat → control → verifiable example, on
 
 ## Never
 
-- Put exploitable details of an unpatched vulnerability in an issue or PR ([ADR-0043](../adr/0043-public-repo.md)): they go to a private advisory.
+- Put exploitable details of an unpatched vulnerability in an issue or PR ([ADR-0101](../adr/0101-public-repo.md)): they go to a private advisory.
 - Read secrets or `~/.workampo/`.

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { manualTimers } from '../testing/render-app'
 import { createVersionWatch } from './version-watch'
 
-// Made-up hashes and dates (ADR-0043).
+// Made-up hashes and dates (ADR-0101).
 const OWN = 'a1b2c3d4e5f6'
 const NEW = '9f8e7d6c5b4a'
 const NEWER = '0a1b2c3d4e5f'

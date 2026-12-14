@@ -14,7 +14,7 @@ beforeAll(async () => {
 
 afterEach(cleanup)
 
-// Made-up hashes (ADR-0043).
+// Made-up hashes (ADR-0101).
 const OWN = 'a1b2c3d4e5f6'
 const NEW = '9f8e7d6c5b4a'
 const MARK = 'workampo:chunk-reload'

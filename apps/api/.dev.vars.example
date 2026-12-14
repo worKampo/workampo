@@ -1,5 +1,5 @@
 # Local secrets for `wrangler dev`. Copy to .dev.vars (ignored by git) and fill in values.
-# Names only here; values never go into the repo (D43, D64).
+# Names only here; values never go into the repo (ADR-0101, ADR-0064).
 
 # fake keeps the local fake provider. To try the real WorkOS locally, set workos and fill in both.
 IDENTITY_PROVIDER=fake

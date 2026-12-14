@@ -35,4 +35,4 @@ npx wrangler tail <app-stg|app> --search 7F3K-92QD
 - Screenshots of the browser's developer tools, request headers or the `cf-ray`.
 - Personal data of other people.
 
-Ask only for the reference, the approximate time and what they were doing. A real reference, `cf-ray` or Sentry event link never goes into issues, PRs or the repo ([ADR-0043](../adr/0043-public-repo.md)); describe the failure by its `code` and release.
+Ask only for the reference, the approximate time and what they were doing. A real reference, `cf-ray` or Sentry event link never goes into issues, PRs or the repo ([ADR-0101](../adr/0101-public-repo.md)); describe the failure by its `code` and release.

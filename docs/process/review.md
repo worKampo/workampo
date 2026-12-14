@@ -69,7 +69,7 @@ CI runs them on every PR (`pnpm check:pr`); formats and checks live in [traceabi
 
 ## No entra
 
-The repo is public ([ADR-0043](../adr/0043-public-repo.md)). None of this enters code, `docs/`, issues, PRs or commit messages. Check the diff and the PR text; a hit is a failure, not a Nit.
+The repo is public ([ADR-0101](../adr/0101-public-repo.md)). None of this enters code, `docs/`, issues, PRs or commit messages. Check the diff and the PR text; a hit is a failure, not a Nit.
 
 | Does not enter                                                                                                                                  | Where it goes                                                                                              |
 | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -82,4 +82,4 @@ The repo is public ([ADR-0043](../adr/0043-public-repo.md)). None of this enters
 
 May be present: identifiers that give no access (Cloudflare Account ID, names of Workers and bindings). Emails allowed, the one list the rest of the docs link to: the project's noreply and the test domains `*.test`, `*.example`, `example.com` and `example.org` (what `scripts/lib/no-entra.mjs` accepts). Any other email is a failure.
 
-Trigger to go private: the first paying customer. The code of the business modules (Ganado the first) stays in this public repo and does not enter this list nor activate the trigger ([ADR-0099](../adr/0099-mvp-phases-own-login-email-and-public-module-code.md)); the person decides by ADR between all-private with GitHub Team and a public base plus a private repo for what is then worth keeping private.
+Trigger to go private: the first paying customer. The code of the business modules (Ganado the first) stays in this public repo and does not enter this list nor activate the trigger ([ADR-0101](../adr/0101-public-repo.md)); the person decides by ADR between all-private with GitHub Team and a public base plus a private repo for what is then worth keeping private.
