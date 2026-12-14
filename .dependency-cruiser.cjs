@@ -1,4 +1,4 @@
-/** Architecture rules from D53 and D57. */
+/** Architecture rules from ADR-0098 and ADR-0057. */
 
 // A module's layer gates (ADR-0097), the same list as MODULE_GATES in scripts/conventions/package-rules.mjs.
 // Each is the file src/<gate>.ts, beside its layer's folder (src/server.ts beside src/server/), and counts
@@ -107,7 +107,8 @@ module.exports = {
     },
     {
       name: 'shared-not-from-domains',
-      comment: 'Everything in src/ is a domain except _shared/, which imports no domain (D53).',
+      comment:
+        'Everything in src/ is a domain except _shared/, which imports no domain (ADR-0098).',
       severity: 'error',
       from: { path: '^(apps|packages)/[^/]+/src/_shared/' },
       // packages/ui's folders are component families, not domains.
@@ -115,21 +116,22 @@ module.exports = {
     },
     {
       name: 'no-domain-internals',
-      comment: 'A domain only uses the top-level files of another domain (D53).',
+      comment: 'A domain only uses the top-level files of another domain (ADR-0098).',
       severity: 'error',
       from: { path: '^(apps|packages)/([^/]+)/src/([^_/][^/]*)/' },
       to: { path: '^$1/$2/src/[^_/][^/]*/.+/', pathNot: '^$1/$2/src/$3/' },
     },
     {
       name: 'shared-not-from-domains-in-a-module',
-      comment: "A module layer's _shared/ imports no domain of that layer (D53, ADR-0097).",
+      comment: "A module layer's _shared/ imports no domain of that layer (ADR-0098, ADR-0097).",
       severity: 'error',
       from: { path: '^modules/([^/]+)/src/(domain|i18n|server/[^/]+|app/[^/]+)/_shared/' },
       to: { path: '^modules/$1/src/$2/[^_][^/]*/' },
     },
     {
       name: 'no-domain-internals-in-a-module',
-      comment: 'Inside a module layer a domain only uses the top-level files of another (D53).',
+      comment:
+        'Inside a module layer a domain only uses the top-level files of another (ADR-0098).',
       severity: 'error',
       from: { path: '^modules/([^/]+)/src/(domain|i18n|server/[^/]+|app/[^/]+)/([^_/][^/]*)/' },
       to: { path: '^modules/$1/src/$2/[^_/][^/]*/.+/', pathNot: '^modules/$1/src/$2/$3/' },
@@ -137,7 +139,7 @@ module.exports = {
     {
       name: 'repos-of-own-domain-or-shared',
       comment:
-        'A domain of use-cases/ imports only the repos of its own _repo/ and of _shared/_repo/ (ADR-0090).',
+        'A domain of use-cases/ imports only the repos of its own _repo/ and of _shared/_repo/ (ADR-0098).',
       severity: 'error',
       from: { path: '^modules/([^/]+)/src/server/use-cases/([^/]+)/' },
       to: {
@@ -166,7 +168,7 @@ module.exports = {
     {
       name: 'error-tracking-seam',
       comment:
-        'Only the sentry-* files of packages/server/src/error-tracking/ import a Sentry package (ADR-0053).',
+        'Only the sentry-* files of packages/server/src/error-tracking/ import a Sentry package (ADR-0098).',
       severity: 'error',
       from: {
         pathNot: '^packages/server/src/error-tracking/sentry-[^/]+\\.ts$',
@@ -256,7 +258,7 @@ module.exports = {
     {
       name: 'database-seam',
       comment:
-        'Only repos and the D1 clients of packages/server/src/db/ touch Drizzle or the database client (ADR-0053).',
+        'Only repos and the D1 clients of packages/server/src/db/ touch Drizzle or the database client (ADR-0098).',
       severity: 'error',
       // packages/server/src/ is the platform the API's logic shares; only its db/ family is the client.
       from: {

@@ -1,4 +1,4 @@
-// Rules of the API that are not imports, so dependency-cruiser cannot see them (ADR-0053, ADR-0075, ADR-0077).
+// Rules of the API that are not imports, so dependency-cruiser cannot see them (ADR-0098, ADR-0077).
 
 const API = /^(apps\/api\/src|modules\/[^/]+\/src\/server\/use-cases|packages\/server\/src)\//
 const isTest = (path) =>

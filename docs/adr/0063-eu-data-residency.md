@@ -19,7 +19,7 @@ Several of these options are chosen when the resource or the account is created 
 | R2 ([ADR-0062](0062-files.md)) | Files | `wrangler r2 bucket create --jurisdiction eu` |
 | Sentry | Errors and traces | Organization in the EU region (Frankfurt), same price on all plans; chosen at creation and not changed. Some account metadata may remain in the US |
 | PostHog (if chosen, [ADR-0038](0038-product-analytics.md)) | Events without personal data | Its EU cloud (verify at sign-up) |
-| WorkOS | Email and name ([ADR-0008](0008-own-session-in-d1-host-only-cookie.md)) | ⚠ No official documentation found on an EU region: confirm with WorkOS before "Access and first company". If there is none, what they receive is already minimal (companies, roles and sessions are in our database) and it is covered by their data processing agreement and the EU standard clauses; the `_shared/auth/` adapter ([ADR-0053](0053-code-conventions.md)) allows changing provider if a customer demands more |
+| WorkOS | Email and name ([ADR-0008](0008-own-session-in-d1-host-only-cookie.md)) | ⚠ No official documentation found on an EU region: confirm with WorkOS before "Access and first company". If there is none, what they receive is already minimal (companies, roles and sessions are in our database) and it is covered by their data processing agreement and the EU standard clauses; the `_shared/auth/` adapter ([ADR-0053](archive/0053-code-conventions.md)) allows changing provider if a customer demands more |
 | Brevo | Recipients' emails | European company |
 | Stripe | Payment data (never passes through us, [ADR-0051](0051-stripe-checkout-and-customer-portal.md)) | Its European subsidiary |
 

@@ -25,7 +25,7 @@ Decided by the person on 2026-12-08. It replaces the Staff point of ADR-0054 (th
 7. **Controls**:
    - nobody changes their own role or removes themselves;
    - the last Administrator cannot be removed or demoted;
-   - every action (invite, renew, cancel, change role, remove) asks for a **reason** and is recorded in the staff history, in `audit_events` with the staff person as `actor_id` ([ADR-0053](0053-code-conventions.md)).
+   - every action (invite, renew, cancel, change role, remove) asks for a **reason** and is recorded in the staff history, in `audit_events` with the staff person as `actor_id` ([ADR-0053](archive/0053-code-conventions.md)).
 8. **The first Administrator** is created by a script, once, when an environment is first set up. It is the only addition without an invitation; every later one goes through the page. The controls of point 7 keep the page from leaving the staff without an Administrator, so the script is also the way back only if that happens by a manual edit of the database: the person with access to the environment runs it, never the backoffice.
 9. **Cloudflare Access** in front of the backoffice stays to be assessed in PRD #14, as ADR-0048 says; this decision does not depend on it.
 

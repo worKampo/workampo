@@ -8,7 +8,7 @@ related: [10, 33, 50, 53, 54, 57, 71]
 
 ## Context
 
-[ADR-0054](0054-roles-and-permissions.md) gives each member one fixed role, from code, for the whole company, and [ADR-0053](0053-code-conventions.md) keeps that role in `members`, in `DB_GLOBAL`. Any platform built on the base needs more: a company has an internal structure (sites, areas, teams…), and people should reach only the part that is theirs, sometimes with different roles in different parts. Later, a company will want its own roles. The person's design notes for a product built on the base proposed an organization tree, per-company roles scoped to branches and an audit of permission changes. The person agreed on what of it belongs to the base and the MVP (PRD 71, 2026-11-21).
+[ADR-0054](0054-roles-and-permissions.md) gives each member one fixed role, from code, for the whole company, and [ADR-0053](archive/0053-code-conventions.md) keeps that role in `members`, in `DB_GLOBAL`. Any platform built on the base needs more: a company has an internal structure (sites, areas, teams…), and people should reach only the part that is theirs, sometimes with different roles in different parts. Later, a company will want its own roles. The person's design notes for a product built on the base proposed an organization tree, per-company roles scoped to branches and an audit of permission changes. The person agreed on what of it belongs to the base and the MVP (PRD 71, 2026-11-21).
 
 ## Decision
 

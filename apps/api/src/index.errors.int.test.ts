@@ -21,7 +21,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-// i#171, ADR-0078 sections 3, 6, 8 and 10.
+// i#171, ADR-0098 points 7, 8, 10 and 11.
 function startCode(
   init: { body?: string; email?: string; ip?: string } = {},
   bindings?: typeof env,
