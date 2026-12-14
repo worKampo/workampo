@@ -44,9 +44,9 @@ The repo is **public**, in the free `worKampo` organization, named `worKampo/wor
   - **No versioned file names an absolute machine path or a local folder name** (the person, 2026-12-04, ticket 262): the paths are logical folder names ([ADR-0093](0093-agents-and-harness.md)), and `pnpm check` fails on one.
 - **Measures**:
   - No `LICENSE`, with a notice in `README.md`: "© worKampo. All rights reserved. The source is visible but not licensed for any use." Without a `LICENSE` file the code is visible but all rights are reserved (it is not open source); opening it (FSL, MIT…) would be a separate decision.
-  - Source maps: the build generates them, they are uploaded to Sentry and deleted before deployment. CI fails if the deployment contains `.map` files.
+  - Source maps: the build generates them, they are uploaded to Sentry and deleted before deployment (when `SENTRY_AUTH_TOKEN` is missing the deploy goes on without uploading them and logs it, so deobfuscation is not available for that release). CI fails if the deployment contains `.map` files.
   - GitHub secret scanning and push protection, plus gitleaks in pre-commit.
-  - CI fails if the diff contains emails that are not from the seed's test domain (`*.test`, `example.com`) nor the project's *noreply*.
+  - CI fails if the diff contains emails that are not from the test domains above (`*.test`, `*.example`, `example.com`, `example.org`) nor the project's *noreply*.
 - **Issues and PRs are public too**: never personal data of customers or users (GDPR, [ADR-0027](0027-legal-and-data-protection.md)). Bugs link to Sentry instead of copying data. Design documents (`docs/`) are public; they contain nothing sensitive.
 - **Vulnerabilities** are reported through GitHub *private vulnerability reporting*, never in a public issue (`security.txt` says so).
 - **Agent alarms**:

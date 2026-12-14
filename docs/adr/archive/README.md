@@ -41,4 +41,4 @@ The ADRs that a newer one replaces as a whole (`status: superseded by ADR-NNNN`)
 | [ADR-0089](0089-module-seams.md) | The seams of a business module over the core | superseded by ADR-0097 |
 | [ADR-0090](0090-server-platform-package-and-shared-repos.md) | The server platform in `packages/server` and the shared repos in `_shared/_repo/` | superseded by ADR-0098 |
 | [ADR-0091](0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md) | Every issue has a parent PRD, and PRDs are done in order | superseded by ADR-0094 |
-| [ADR-0099](0099-mvp-phases-own-login-email-and-public-module-code.md) | The MVP in two phases, our own login before the pilot, email with Brevo and public business-module code | superseded by ADR-0100 |
+| [ADR-0099](0099-mvp-phases-own-login-email-and-public-module-code.md) | The MVP in two phases, our own login before the pilot, email with Brevo and public business-module code | superseded by ADR-0100 (the stages went to ADR-0094 and the public module code to ADR-0101) |

@@ -67,8 +67,14 @@ El orden de la tabla es el de la cadena de «blocked by» entre PRD en GitHub, y
 | 9 | **Staff backoffice (MVP)** (PRD #14) | Su corte MVP, el de #331, #332 y #335 a #344: acceso y página Personal del backoffice (alta por invitación, [ADR-0088](../adr/0088-backoffice-staff-joins-by-invitation-with-a-role.md)), empresas con revisión, suspensión, traspaso, «Entrar como» de solo lectura y exportación a petición, usuarios con bloqueo y salud del sistema |
 | 10 | **Marketing site, help and legal** (PRD #15) | Landing y textos legales (RGPD, cookies) |
 | 11 | **Login propio** (PRD #474) | Entrar con un código por email y con Google, con la sesión y las identidades propias; WorkOS queda solo en local y staging |
-| 12 | **Ganado, MVP fase 2** (siete PRD, de G1 a G7) | El primer módulo de negocio, en los PRD que fijó su debate: **G1** censo base (PRD #475), **G2** manejos básicos como eventos (PRD #478), **G3** reproducción y manejos de temporada (PRD #479), **G4** motor de eventos y planes, de plataforma (PRD #480), **G5** sanidad (PRD #481), **G6** producción mínima (PRD #482) y **G7** libros y exportaciones oficiales mínimos (PRD #483) |
-| 13 | **Salida a producción** (PRD #383) | Entero: observación, deploy robusto, E2E obligatorio, repaso de seguridad, la deuda marcada y consolidar ADR y docs |
+| 12 | **Ganado G1: censo base** (PRD #475) | Primer PRD del módulo de negocio de la fase 2 (el debate de Ganado fijó siete: G1 a G7) |
+| 13 | **Ganado G2: manejos básicos como eventos** (PRD #478) | PRD de Ganado, MVP fase 2 |
+| 14 | **Ganado G3: reproducción y manejos de temporada** (PRD #479) | PRD de Ganado, MVP fase 2 |
+| 15 | **Ganado G4: motor de eventos y planes, de plataforma** (PRD #480) | Parte de plataforma del motor de eventos y planes que usa Ganado |
+| 16 | **Ganado G5: sanidad** (PRD #481) | PRD de Ganado, MVP fase 2 |
+| 17 | **Ganado G6: producción mínima** (PRD #482) | PRD de Ganado, MVP fase 2 |
+| 18 | **Ganado G7: libros y exportaciones oficiales mínimos** (PRD #483) | PRD de Ganado, MVP fase 2 |
+| 19 | **Salida a producción** (PRD #383) | Entero: observación, deploy robusto, E2E obligatorio, repaso de seguridad, la deuda marcada y consolidar ADR y docs |
 
 Hecho: **Access and first company** (PRD #10). Permanente, sin orden ni cierre: **Mantenimiento** (PRD #384), donde entra lo urgente (un fallo en producción, un hallazgo de una revisión) sin esperar a ningún PRD.
 
@@ -96,8 +102,14 @@ Hecho: **Working foundation** (PRD #4), cerrado el 2026-11-20; **Access and firs
 | 9 | **Staff backoffice (MVP)** (PRD #14) | El equipo no puede ver ni gestionar empresas, dar soporte desde dentro ("Enter as", D50) ni ver la salud del sistema | `access`, `companies`, `backoffice` (apoyo) |
 | 10 | **Marketing site, help and legal** (PRD #15) | No hay escaparate, ayuda ni textos legales | `content` (apoyo) |
 | 11 | **Login propio** (PRD #474) | WorkOS procesa los datos en EE. UU. y solo sirve hasta staging: sin login propio no puede entrar ningún usuario real | `access` |
-| 12 | **Ganado, MVP fase 2** (G1 a G7, PRD #475 y #478 a #483) | Con la fase 1 hay empresa, estructura y usuarios, pero nadie hace nada con eso: el primer cliente necesita un módulo de negocio | Los fijó su debate (un módulo, [ADR-0097](../adr/0097-modules-code-and-seams.md)) |
-| 13 | **Salida a producción** (PRD #383) | Antes de los primeros usuarios reales, el piloto, faltan observación, deploy robusto, E2E y repaso de seguridad | `platform` (apoyo) |
+| 12 | **Ganado G1: censo base** (PRD #475) | Con la fase 1 hay empresa, estructura y usuarios, pero nadie hace nada con eso: el primer cliente necesita un módulo de negocio | Los fijó su debate (un módulo, [ADR-0097](../adr/0097-modules-code-and-seams.md)) |
+| 13 | **Ganado G2: manejos básicos como eventos** (PRD #478) | Parte de lo que el primer cliente necesita de Ganado, el módulo de negocio de la fase 2 | Los fijó su debate |
+| 14 | **Ganado G3: reproducción y manejos de temporada** (PRD #479) | Parte de lo que el primer cliente necesita de Ganado, el módulo de negocio de la fase 2 | Los fijó su debate |
+| 15 | **Ganado G4: motor de eventos y planes, de plataforma** (PRD #480) | Parte de lo que el primer cliente necesita de Ganado, el módulo de negocio de la fase 2 | Los fijó su debate |
+| 16 | **Ganado G5: sanidad** (PRD #481) | Parte de lo que el primer cliente necesita de Ganado, el módulo de negocio de la fase 2 | Los fijó su debate |
+| 17 | **Ganado G6: producción mínima** (PRD #482) | Parte de lo que el primer cliente necesita de Ganado, el módulo de negocio de la fase 2 | Los fijó su debate |
+| 18 | **Ganado G7: libros y exportaciones oficiales mínimos** (PRD #483) | Parte de lo que el primer cliente necesita de Ganado, el módulo de negocio de la fase 2 | Los fijó su debate |
+| 19 | **Salida a producción** (PRD #383) | Antes de los primeros usuarios reales, el piloto, faltan observación, deploy robusto, E2E y repaso de seguridad | `platform` (apoyo) |
 
 ### Permanente
 | PRD | Problema que resuelve | Dominios |
