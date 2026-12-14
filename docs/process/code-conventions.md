@@ -214,7 +214,7 @@ Use one name end to end: living-spec rule (`@id:companies-15-1`) â†’ use case â†
 
 - `tenant_id` on every company table; indexes on company tables start with `tenant_id`.
 - Name the table by its glossary concept, after its module's prefix (`core_` for the core, `<id>_` for a module, [ADR-0097](../adr/0097-modules-code-and-seams.md)): `core_members`, not `core_company_users`. Technical link without a name: `<entity>_<entities>`. 1:1 extension: `<entity>_<aspect>` in plural.
-- Which database: `DB_GLOBAL` holds what is needed before knowing the shard or between companies (users, sessions, registry with name and logo, members, invitations, billing, plans, flags, staff); the shard holds what the company creates. Declare each table in `schema/global.d1.ts` or `schema/shard.d1.ts`, one schema per engine ([ADR-0077](../adr/0077-database-engines-behind-the-repos.md)) ([ADR-0098 section](../adr/0098-code-conventions-and-api.md) has the full list).
+- Which database: `DB_GLOBAL` holds what is needed before knowing the shard or between companies (users, sessions, registry with name and logo, members, invitations, billing, plans, flags, staff); the shard holds what the company creates. Declare each table in `schema/global.d1.ts` or `schema/shard.d1.ts`, one schema per engine ([ADR-0077](../adr/0077-database-engines-behind-the-repos.md)) ([ADR-0098 point 5](../adr/0098-code-conventions-and-api.md) has the full list).
 - Deleting a company touches two databases: mark it "being deleted" first, then a Workflow purges the shard, then the global data.
 
 | Topic | Rule |

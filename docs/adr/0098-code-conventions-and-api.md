@@ -13,6 +13,7 @@ Consolidation of the fourth topic of the batch in [ticket 400](https://github.co
 The operational detail (the canonical tree, the exact names, the table of API rules with their "check" marks) lives in [code conventions](../process/code-conventions.md), linked from `AGENTS.md`; whatever can be checked is checked by Biome, dependency-cruiser and `scripts/conventions/` in `pnpm check` ([ADR-0017](0017-verifiable-harness.md)). This ADR keeps the decisions and their why. Where a module's code and docs live, and the seams between modules, are in [ADR-0097](0097-modules-code-and-seams.md).
 
 **State of the code**: everything decided here is applied. ADR-0090 was applied in three tickets: 367 moved to `packages/server` what imports no module, 393 the rest of the platform with its seams (point 3.2) and 368 `identity/` and the shared repos.
+
 ## Decision
 
 ### 1. Organisation by domain, not by technical layer
@@ -86,7 +87,7 @@ A rule is followed end to end with the same name: the living spec rule (`@id:com
 | Booleans | `is_` / `has_` |
 | Instants and dates | `_at` for instants (ISO text in UTC); `_on` for dates without time |
 | `created_at` | On every table, in UTC, set by the app (date defaults differ between engines) |
-| `updated_at`, `updated_by` | On tables people edit, from the first table (filling them in later is impossible); the first time they equal the creation |
+| `updated_at`, `updated_by` | On tables people edit (`updated_by` is the user or the staff person), from the first table (filling them in later is impossible); the first time they equal the creation |
 | Author | No generic `created_by` (it comes from `audit_events`); only authors with a domain name where the product shows them (`invited_by`, `published_by`) |
 | `status` | Only on tables with a lifecycle, with the domain's values and a `CHECK` |
 | Enumerations | Text with a `CHECK` of allowed values, no magic numbers |
@@ -129,7 +130,7 @@ A rule is followed end to end with the same name: the living spec rule (`@id:com
 ### 6. Cross-cutting rules
 
 - **Dates and money**: UTC in the database and the API (ISO 8601); money in integers (minor units) plus the currency; formatting only in the interface with `Intl`.
-- **Errors**: typed domain errors (each domain's `errors.ts`, with the HTTP status of every code declared once), translated to HTTP in one place with `problem+json` ([point 12](#11-the-api-errors)).
+- **Errors**: typed domain errors (each domain's `errors.ts`, with the HTTP status of every code declared once), translated to HTTP in one place with `problem+json` ([point 11](#11-the-api-errors)).
 - **Validation and types**: Zod only at the boundaries (API input, forms, environment variables); types inferred from Zod and Drizzle, never duplicated by hand. **Configuration**: bindings and variables typed and validated at startup (`env.ts`); no loose variable reads around the code. Local secrets only in `.dev.vars` (git-ignored; `.dev.vars.example` committed with the names and no values); staging and production secrets with `wrangler secret` and the GitHub Environments; public configuration per environment in `vars` of `wrangler.jsonc`; no `.env.<environment>` files.
 - **Logs**: structured JSON with request id and company id, no personal data; errors go to Sentry through its adapter, sent with `ctx.waitUntil` so events are not lost ([ADR-0039](0039-operations-and-incidents.md)). **Comments** in English and only for the why; workarounds for free-plan limits carry the `paid-plan` mark ([ADR-0056](0056-async-work.md)).
 - **External dependencies, concentrated in one place**: **provider services and libraries** (WorkOS, Stripe, Brevo, Sentry, analytics, Cloudflare APIs other than the database) always behind **our own adapter per capability**, named for what it does, exposing our types and never the provider's, with a fake for tests, so a version or provider change stays inside its adapter; **base frameworks** (Hono, React, Zod, Drizzle, the router and the frontend state libraries) used directly (UI components only from `packages/ui`, which is their adapter); **utilities** (dates, ids, money, slugs) as own helpers on top of the platform (`Intl`, `crypto`), no library unless needed. dependency-cruiser fixes, per provider package, the only folder that may import it, and every new dependency is classified in the PR as provider (born with an adapter and a rule) or base (with a reason). Adapters live in the module's `_shared/` or in `packages/integrations/` when several apps need them ([ADR-0048](0048-separate-backoffice-worker-and-account-limits.md)).
