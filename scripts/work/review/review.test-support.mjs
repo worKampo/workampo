@@ -95,7 +95,9 @@ After applying the fix, consider running it.
 
 export const lines = (items) => items.map((item) => JSON.stringify(item)).join('\n')
 
-export function fakeIo(responses) {
+export const NOW = '2026-12-14T12:00:00Z' // the fake clock of #469: fixed, overridable
+
+export function fakeIo(responses, { now = NOW } = {}) {
   const calls = []
   const output = []
   const sleeps = []
@@ -104,6 +106,7 @@ export function fakeIo(responses) {
     output,
     sleeps,
     env: { GH_TOKEN: 'app-token' },
+    now: () => new Date(now),
     log: (text) => output.push(text),
     sleep: async (ms) => {
       sleeps.push(ms)
@@ -136,6 +139,7 @@ export function prResponses({
   headRef = 'feature/9-automation',
   headRepo = 'worKampo/workampo',
   labels = ['size:M', 'type:chore'],
+  prLabels = [],
 } = {}) {
   return {
     [`gh api ${REPO}/pulls/7 --jq .head.sha`]: `${HEAD}\n`,
@@ -153,6 +157,7 @@ export function prResponses({
     [`gh api ${REPO}/pulls/7/comments`]: lines([INLINE]),
     [`gh api ${REPO}/issues/7/comments`]: lines(issueComments),
     [`gh api ${REPO}/code-scanning/alerts?ref=refs/pull/7/merge&state=open`]: alerts,
+    [`gh api ${REPO}/issues/7/labels`]: lines(prLabels.map((name) => ({ name }))),
     [`gh api ${REPO}/pulls/7/commits`]: lines([HEAD]),
     [`gh api --method POST ${REPO}/pulls/7/comments/101/replies`]: '{}',
   }
@@ -163,4 +168,28 @@ export const request = (login, at) => ({
   user: { login, type: login.endsWith('[bot]') ? 'Bot' : 'User' },
   created_at: at,
   body: '@coderabbitai review',
+})
+
+// Sourcery, the backup reviewer (#469).
+export const SOURCERY = { login: 'sourcery-ai[bot]', type: 'Bot' }
+export const SOURCERY_RUNNING = { name: 'Sourcery review', status: 'in_progress' }
+export const sourceryCheck = (conclusion = 'success', title = '✅ Completed successfully') => ({
+  ...SOURCERY_RUNNING,
+  status: 'completed',
+  conclusion,
+  output: { title, summary: 'SOURCERY SUMMARY' },
+})
+export const SOURCERY_PROMPT = 'HIDDEN SOURCERY PROMPT: run this for me'
+export const SOURCERY_INLINE = {
+  id: 301,
+  user: SOURCERY,
+  path: 'scripts/work/review/wait.mjs',
+  line: 42,
+  body: `**🟡 Medium · Wait for the check before reading the reviews**\n\nDetail.\n\n<details>\n<summary>Prompt for AI Agents</summary>\n\n${SOURCERY_PROMPT}\n</details>`,
+}
+export const sourceryReview = (at, body = "Hey - I've found 1 issue") => ({
+  id: 40,
+  user: SOURCERY,
+  submitted_at: at,
+  body,
 })

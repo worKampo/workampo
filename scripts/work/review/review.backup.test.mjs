@@ -1,0 +1,215 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { review } from './review.mjs'
+import {
+  CODERABBIT,
+  CONFIG,
+  fakeIo,
+  HEAD,
+  lines,
+  prResponses,
+  REPO,
+  request,
+} from './review.test-support.mjs'
+
+const askedAt = (at, login = 'workampo-dev') => request(login, at)
+
+// A PR whose CodeRabbit review was asked at some time (the fake clock reads 2026-12-14 12:00 UTC):
+// what review() printed and how it ended.
+async function backupRun({
+  comments = [],
+  checks = [{ name: 'CodeRabbit', status: 'completed' }],
+  reviews = [],
+  inline = [],
+  prLabels = [],
+  wait = false,
+  checkRuns,
+}) {
+  const responses = prResponses({ checks, issueComments: comments, prLabels })
+  responses[`gh api ${REPO}/pulls/7/reviews`] =
+    typeof reviews === 'function' ? () => lines(reviews()) : lines(reviews)
+  responses[`gh api ${REPO}/pulls/7/comments`] = lines(inline)
+  if (checkRuns) responses[`gh api ${REPO}/commits/${HEAD}/check-runs`] = checkRuns
+  const io = fakeIo(responses)
+  let error
+  try {
+    await review(io, { args: { numbers: [7], ...(wait && { wait }) }, config: CONFIG })
+  } catch (caught) {
+    error = caught
+  }
+  return { io, error, report: io.output.join('\n') }
+}
+
+// Ticket 469: when CodeRabbit is down or does not answer, review proposes Sourcery, once.
+// T1 of #469: the tests marked inside flip in T2; the others already pass and guard today's lines.
+
+const OVERDUE = '2026-12-14T11:20:00Z' // 40 minutes before the fake now (12:00 UTC)
+const RECENT = '2026-12-14T11:45:00Z' // 15 minutes before
+const NOT_CLEAN = /not a clean round/
+const ASK = 'Stop: the person asks Sourcery, the backup reviewer (one round):'
+const LABEL = 'gh pr edit 7 --repo worKampo/workampo --add-label sourcery-review'
+const COMMAND = '@sourcery-ai review'
+const THEN = 'Then: pnpm work review 7 --wait'
+const DECIDES = /^Stop: the person decides:/m
+const NO_SOURCERY = /Sourcery/
+const NO_AI =
+  'Stop: the person decides: split the PR, or keep it without an AI reviewer: then the person reviews it, with an extra pass of the reviewer subagent.'
+
+const proposes = (report) => {
+  assert.match(report, NOT_CLEAN)
+  assert.ok(report.includes(ASK))
+  const rows = report.split('\n')
+  assert.ok(rows.includes(LABEL), 'the label command alone on its line')
+  assert.ok(rows.includes(COMMAND), 'the comment alone on its line')
+  assert.ok(rows.includes(THEN))
+  assert.ok(rows.indexOf(ASK) < rows.indexOf(LABEL))
+  assert.ok(rows.indexOf(LABEL) < rows.indexOf(COMMAND))
+  assert.ok(rows.indexOf(COMMAND) < rows.indexOf(THEN))
+}
+
+test('review: E1 CodeRabbit asked 40 minutes ago and silent: not a clean round, with the request time and Sourcery to ask', async () => {
+  const { report, error } = await backupRun({ comments: [askedAt(OVERDUE)] })
+
+  // T1 of #469: flips in T2 (replace assert.throws with its body)
+  assert.throws(() => {
+    assert.equal(error, undefined)
+    assert.match(report, /CodeRabbit has not answered the review asked at 2026-12-14 11:20 UTC/)
+    assert.match(report, /30 minutes/)
+    proposes(report)
+  })
+})
+
+test('review: E1 an App request counts as the asker too', async () => {
+  const { report } = await backupRun({
+    comments: [askedAt(OVERDUE, 'workampo-agents[bot]')],
+  })
+
+  // T1 of #469: flips in T2 (replace assert.throws with its body)
+  assert.throws(() => {
+    proposes(report)
+  })
+})
+
+test('review: E1 with --wait the overdue CodeRabbit ends the wait: no 20-minute failure, the proposal printed', async () => {
+  const { report, error, io } = await backupRun({
+    comments: [askedAt(OVERDUE)],
+    wait: true,
+  })
+
+  // T1 of #469: flips in T2 (replace assert.throws with its body)
+  assert.throws(() => {
+    assert.equal(error, undefined)
+    assert.equal(io.sleeps.length, 0)
+    proposes(report)
+  })
+})
+
+test('review: CodeRabbit asked 15 minutes ago is not overdue: no proposal, and --wait keeps waiting', async () => {
+  const plain = await backupRun({ comments: [askedAt(RECENT)] })
+  const waiting = await backupRun({ comments: [askedAt(RECENT)], wait: true })
+
+  assert.match(plain.report, /CodeRabbit still reviewing PR #7/)
+  assert.doesNotMatch(plain.report, NO_SOURCERY)
+  assert.match(String(waiting.error), /still pending on PR #7 after 20 minutes/)
+  assert.ok(waiting.io.sleeps.length > 0)
+  assert.doesNotMatch(waiting.report, NO_SOURCERY)
+})
+
+for (const conclusion of ['failure', 'timed_out', 'cancelled'])
+  test(`review: E1 a CodeRabbit check concluded ${conclusion} is proposed at once, with no 30-minute wait`, async () => {
+    const { report, error } = await backupRun({
+      comments: [askedAt(RECENT)],
+      checks: [{ name: 'CodeRabbit', status: 'completed', conclusion }],
+      wait: true,
+    })
+
+    // T1 of #469: flips in T2 (replace assert.throws with its body)
+    assert.throws(() => {
+      assert.equal(error, undefined)
+      assert.match(report, /CodeRabbit's check failed/)
+      proposes(report)
+    })
+  })
+
+test('review: CodeRabbit not asked yet (manual review required) proposes no Sourcery', async () => {
+  const manual = {
+    name: 'CodeRabbit',
+    status: 'completed',
+    conclusion: 'skipped',
+    output: {
+      title: 'Review skipped: manual review required for this OSS repository',
+    },
+  }
+  const { report } = await backupRun({ checks: [manual] })
+
+  assert.match(report, /CodeRabbit has not been asked to review/)
+  assert.doesNotMatch(report, NO_SOURCERY)
+})
+
+test('review: a review request from an account that is not trusted starts no clock', async () => {
+  const { report } = await backupRun({
+    comments: [askedAt(OVERDUE, 'someone')],
+  })
+
+  assert.doesNotMatch(report, NO_SOURCERY)
+  assert.doesNotMatch(report, NOT_CLEAN)
+})
+
+const notice = (body) => ({
+  id: 5,
+  user: CODERABBIT,
+  created_at: '2026-12-14T11:21:00Z',
+  updated_at: '2026-12-14T11:21:00Z',
+  body,
+})
+
+for (const [cause, body] of [
+  ['a bot', '> ## Review skipped\n>\n> Bot user detected.'],
+  [
+    'the limit',
+    "> ## Review limit reached\n>\n> You've used all free OSS reviews for now.\n> Next included review available in 41 minutes.",
+  ],
+  ['an unknown notice', 'Review skipped: auto reviews are paused on this repository.'],
+])
+  test(`review: asked and overdue, but the cause is ${cause}: today's lines, no Sourcery`, async () => {
+    const { report } = await backupRun({
+      comments: [askedAt(OVERDUE), notice(body)],
+    })
+
+    assert.match(report, /CodeRabbit (skipped|reached|did not review)/)
+    assert.doesNotMatch(report, NO_SOURCERY)
+  })
+
+test('review: E2 CodeRabbit answers in time: nothing about Sourcery', async () => {
+  const answered = {
+    id: 9,
+    user: CODERABBIT,
+    created_at: '2026-12-14T11:20:05Z',
+    updated_at: '2026-12-14T11:30:00Z',
+    body: 'Action performed\n\nReview finished.',
+  }
+  const { report, error } = await backupRun({
+    comments: [askedAt(OVERDUE), answered],
+    checks: [{ name: 'CodeRabbit', status: 'completed', conclusion: 'success' }],
+    wait: true,
+  })
+
+  assert.equal(error, undefined)
+  assert.match(report, /CodeRabbit round/)
+  assert.doesNotMatch(report, NO_SOURCERY)
+})
+
+test('review: E3 too many files: no AI reviewer, the person decides, Sourcery is not proposed', async () => {
+  const files = notice(
+    '> [!WARNING]\n> ## Review skipped\n>\n> Too many files!\n>\n> This PR contains 112 files, which is 12 over the limit of 100.',
+  )
+  const { report } = await backupRun({ comments: [askedAt(OVERDUE), files] })
+
+  // T1 of #469: flips in T2 (replace assert.throws with its body)
+  assert.throws(() => {
+    assert.ok(report.split('\n').includes(NO_AI))
+    assert.match(report, /^Stop: the person decides:.*split the PR/m)
+    assert.match(report, DECIDES)
+    assert.doesNotMatch(report, NO_SOURCERY)
+  })
+})
