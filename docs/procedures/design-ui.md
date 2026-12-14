@@ -21,6 +21,7 @@ The UI section of the issue:
 
 - Proposed interface change level (0–3) and the pattern it uses; the person confirms the level with the size.
 - Flow, and every state: empty, loading, error, no permissions, long data/unicode, mobile.
+- What opens or closes in the screen or component, and the effect of the [motion rule](../design/patterns.md#motion) each one takes (including what does not move); reduced motion moves nothing.
 - From level 1 (a ticket that touches the interface, in every size), a mockup as HTML with all states (before and after when a screen changes), stored in the prototype outside the repo.
 - Level 3 adds the proposed pattern or component with its why, and a task for the change to `patterns.md` or `components.md`.
 

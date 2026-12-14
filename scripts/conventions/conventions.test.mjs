@@ -174,6 +174,17 @@ test('pages carry no handwritten texts, arbitrary values or classes of their own
   assert.equal(handwrittenTextErrors({ path, text: '<Text>Sign in (code)</Text>' }).length, 1)
   assert.equal(arbitraryValueErrors({ path, text: '<a class="text-[13px]">' }).length, 1)
   assert.deepEqual(arbitraryValueErrors({ path, text: 'const xs = list[0]' }), [])
+  assert.deepEqual(
+    arbitraryValueErrors({
+      path,
+      text: '<a class="motion-safe:data-[side=bottom]:animate-unfold aria-[expanded=true]:bg-surface">',
+    }),
+    [],
+  )
+  assert.equal(
+    arbitraryValueErrors({ path, text: '<a class="data-[side=top]:w-[13px]">' }).length,
+    1,
+  )
   assert.equal(pageClassErrors({ path, text: '<form className="flex">' }).length, 1)
   assert.deepEqual(
     pageClassErrors({ path, text: "<a className={buttonClassName({ variant: 'secondary' })}>" }),

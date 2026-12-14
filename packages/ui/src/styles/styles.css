@@ -85,6 +85,76 @@
   }
 }
 
+/* Motion rule (#310): what opens over the page enters once, never on close. Components apply these with
+   motion-safe:animate-<name>; the duration and the curve come from the tokens. */
+@theme {
+  --animate-fade: fade-in var(--motion-slow) var(--ease-out);
+  --animate-menu: menu-in var(--motion-unfold) var(--ease-out);
+  --animate-grow: grow-in var(--motion-fast) var(--ease-out);
+  --animate-slide: slide-in var(--motion-slow) var(--ease-out);
+  --animate-slide-rtl: slide-in-rtl var(--motion-slow) var(--ease-out);
+  --animate-sheet-rise: sheet-rise var(--motion-slow) var(--ease-out);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes grow-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+  /* The menu's one entrance: its name never changes, so Radix turning the menu (data-side) while it is
+     open does not play it again. Each side only sets the values it reads (menu-side below). */
+  @keyframes menu-in {
+    from {
+      opacity: var(--menu-from-opacity);
+      clip-path: var(--menu-from-clip);
+      transform: var(--menu-from-transform);
+    }
+    to {
+      opacity: 1;
+      clip-path: var(--menu-to-clip);
+      transform: none;
+    }
+  }
+  @keyframes slide-in {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes slide-in-rtl {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes sheet-rise {
+    from {
+      transform: translateY(100%);
+    }
+  }
+}
+
+/* What each side of the menu feeds to menu-in: hanging down it unfolds, rising it rises. */
+@utility menu-side {
+  &[data-side="bottom"] {
+    animation-duration: var(--motion-unfold);
+    --menu-from-opacity: 0.4;
+    --menu-from-clip: inset(0 0 100% 0 round var(--radius-xl));
+    --menu-to-clip: inset(0 round var(--radius-xl));
+    --menu-from-transform: none;
+  }
+  &[data-side="top"] {
+    animation-duration: var(--motion-fast);
+    --menu-from-opacity: 0;
+    --menu-from-clip: none;
+    --menu-to-clip: none;
+    --menu-from-transform: translateY(4px) scale(0.98);
+  }
+}
+
 /* A modal <dialog> makes the page inert but still lets it scroll; Radix's scroll lock injects a style
    that the CSP blocks. */
 html:has(dialog:modal) {
