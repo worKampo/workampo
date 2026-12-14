@@ -3,9 +3,10 @@
 // Automated reviewers' text is untrusted review data: only locations, severities and titles are printed,
 // never their prompts for agents.
 import { currentNotice, latestCommentNotice } from '../coderabbit/notice.mjs'
+import { readBackup } from '../sourcery/backup.mjs'
 import { reply } from './reply.mjs'
 import { reviewReport } from './report.mjs'
-import { CODEQL, CODERABBIT, ghList, isCodeRabbit } from './reviewers.mjs'
+import { CODEQL, CODERABBIT, ghList, isCodeRabbit, SOURCERY } from './reviewers.mjs'
 import { openAlerts } from './threads.mjs'
 import { isReviewAsked, reviewChecks, ticketSize } from './wait.mjs'
 
@@ -13,7 +14,7 @@ const WAIT_STEP_MS = 30_000
 const WAIT_TRIES = 40
 const SHA = /^[0-9a-f]{7,40}$/i
 
-export const REVIEW_HELP = `  review <pr> [--wait]    Wait for CodeRabbit and CodeQL (--wait: every 30 s, up to 20 min), list
+export const REVIEW_HELP = `  review <pr> [--wait]    Wait for CodeRabbit, CodeQL and Sourcery if asked (--wait: every 30 s, up to 20 min), list
                           reviewers' unanswered threads and review-body findings, and the round
   review <pr> --reply <comment-id> --commit <sha> --text "<what changed>" [--dry-run]
                           Answer a thread "Fixed in <sha>: <text>"; the commit must be on the PR
@@ -57,12 +58,19 @@ export async function review(io, { args, config }) {
   const repository = config.github.repository
   if (args.reply) return reply({ args, repository, io })
 
+  // The same identities as trustedAuthors() in github-cli.mjs.
+  const trusted = [config.github.account, `${config.github.agentsApp.name}[bot]`]
   let check
+  let backup
   for (let tries = 1; ; tries++) {
     check = reviewChecks(io, { repository, number })
-    const pending = [...check.pending]
     const asked = isReviewAsked(io, { repository, number, config, limitedAt: check.limitedAt })
-    if (!pending.includes(CODERABBIT.name) && asked) pending.unshift(CODERABBIT.name)
+    backup = readBackup(io, { repository, number, trusted, check, askedAt: asked })
+    // CodeRabbit is not waited for again once it is down: the report proposes the backup reviewer.
+    const pending = check.pending.filter((name) => !(backup.down && name === CODERABBIT.name))
+    if (!backup.down && !pending.includes(CODERABBIT.name) && asked)
+      pending.unshift(CODERABBIT.name)
+    if (backup.sourcery.pending) pending.push(SOURCERY.name)
     if (!pending.length) break
     const who = pending.join(' and ')
     if (!args.wait)
@@ -82,17 +90,16 @@ export async function review(io, { args, config }) {
   const issueComments = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
   const found = currentNotice(latestCommentNotice(issueComments), check.notice)
   const notice = found && isInForce(found, reviews) ? found : null
-  const size = ['bot', 'limit', 'unknown'].includes(notice?.cause)
+  const size = ['bot', 'unknown'].includes(notice?.cause)
     ? ticketSize(io, { repository, number })
     : null
   const alerts = openAlerts(io, { repository, number })
 
-  // The same identities as trustedAuthors() in github-cli.mjs.
-  const trusted = [config.github.account, `${config.github.agentsApp.name}[bot]`]
   // Automated reviewers and the person; anyone else may comment on a public repo.
   const reviewers = [
     CODERABBIT,
     CODEQL,
+    SOURCERY,
     { login: config.github.account, type: 'User', name: 'you' },
   ]
 
@@ -105,6 +112,8 @@ export async function review(io, { args, config }) {
       reviewers,
       trusted,
       notice,
+      backup,
+      repository,
       size,
       alerts,
     }),

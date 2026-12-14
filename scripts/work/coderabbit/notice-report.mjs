@@ -1,5 +1,6 @@
 // `pnpm work review`: what is printed when CodeRabbit did not review, and who decides.
 
+import { NO_AI_REVIEWER } from '../sourcery/lines.mjs'
 import { MAX_FILES } from './limit.mjs'
 import { limitUntil } from './notice.mjs'
 
@@ -35,19 +36,20 @@ function causeLine({ notice, until }) {
   }
 }
 
-// The decision: too many files is always the person's (split the PR); bot, limit and an unknown
-// notice are the person's on L or a size that cannot be read, and information on S and M.
-function decisionLine({ notice, size, until }) {
-  if (notice.cause === 'manual') return null
-  if (notice.cause === 'files') return 'Stop: the person decides: split the PR.'
+// The decision: too many files is always the person's (split the PR, or no AI reviewer); bot and
+// an unknown notice are the person's on L or a size that cannot be read, and information on S and
+// M. The limit has no line here: the report proposes the backup reviewer.
+function decisionLine({ notice, size }) {
+  if (notice.cause === 'manual' || notice.cause === 'limit') return null
+  if (notice.cause === 'files') return NO_AI_REVIEWER
   if (['S', 'M'].includes(size))
     return `On this size:${size} ticket CodeRabbit's review is not needed: CI green, no open CodeQL alerts and a clean spec pass of the reviewer are enough ${GUIDE}.`
 
-  return `Stop: the person decides: skip CodeRabbit on this PR, or wait${until ? ` until ${until}` : ''}.`
+  return `Stop: the person decides: skip CodeRabbit on this PR, or wait.`
 }
 
 export function noticeLines(notice, size) {
   const until = limitUntil(notice)
 
-  return [causeLine({ notice, until }), decisionLine({ notice, size, until })].filter(Boolean)
+  return [causeLine({ notice, until }), decisionLine({ notice, size })].filter(Boolean)
 }

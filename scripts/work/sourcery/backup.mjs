@@ -1,0 +1,88 @@
+// `pnpm work review`: the backup reviewer. Sourcery steps in when CodeRabbit is down (it has not
+// answered a review asked 30 minutes ago, or its check failed) or has reached its plan's limit,
+// with one round per PR. What is read here is GitHub's data, never Sourcery's text.
+import { ghList, isCodeRabbit, isSourcery } from '../review/reviewers.mjs'
+
+const WAIT_MS = 30 * 60_000
+const LABEL = 'sourcery-review'
+const ASKS = /^@sourcery(?:-ai|ai) review\b/i
+const CODERABBIT_ASKS = /^@coderabbitai review\b/i
+const ms = (time) => Date.parse(time ?? '')
+const hasBody = (review) => (review.body ?? '').trim() !== ''
+
+// Whether Sourcery was asked (the label, or a trusted comment newer than its last review with a
+// body), answered (a review with a body, or its check completed, after the request) or skipped.
+export function sourceryState({ comments, reviews, labels, run, trusted, requestedAt }) {
+  const own = reviews.filter((r) => isSourcery(r) && hasBody(r))
+  const lastReview = Math.max(0, ...own.map((r) => ms(r.submitted_at) || 0))
+  const comment = comments.findLast(
+    (c) => trusted.includes(c.user?.login) && ASKS.test(c.body ?? ''),
+  )
+  const commentAt = comment ? ms(comment.created_at) : null
+  const since = commentAt ?? requestedAt
+  const after = (time) => since == null || ms(time) >= since
+
+  const isDone = run?.status === 'completed'
+  const reviewed =
+    own.some((r) => after(r.submitted_at)) ||
+    (isDone &&
+      run.conclusion === 'success' &&
+      Number.isFinite(ms(run.completed_at)) &&
+      after(run.completed_at))
+  const skipped = !reviewed && isDone && run.conclusion === 'skipped'
+  const asked = labels.includes(LABEL) || (commentAt !== null && commentAt > lastReview)
+
+  return {
+    asked,
+    reviewed,
+    skipped: skipped ? (run.output?.title ?? '') : null,
+    pending: asked && !reviewed && !isDone,
+  }
+}
+
+// Why CodeRabbit counts as down: its check failed with no review after the latest request, or it
+// has not answered a request older than 30 minutes; null otherwise.
+export function codeRabbitDown({ now, askedAt, isFailed, requestedAt, reviews }) {
+  const reviewed = reviews.some(
+    (r) =>
+      isCodeRabbit(r) && hasBody(r) && (requestedAt == null || ms(r.submitted_at) >= requestedAt),
+  )
+  if (isFailed && !reviewed) return 'failed'
+  if (askedAt && now - ms(askedAt) >= WAIT_MS) return 'overdue'
+
+  return null
+}
+
+// Reads what the decision needs once per poll, after the check runs.
+export function readBackup(io, { repository, number, trusted, check, askedAt }) {
+  const comments = ghList(io, {
+    path: `repos/${repository}/issues/${number}/comments`,
+  })
+  const labels = ghList(io, {
+    path: `repos/${repository}/issues/${number}/labels`,
+  }).map((label) => label.name)
+  const reviews = ghList(io, {
+    path: `repos/${repository}/pulls/${number}/reviews`,
+  })
+  const request = comments.findLast(
+    (c) => trusted.includes(c.user?.login) && CODERABBIT_ASKS.test(c.body ?? ''),
+  )
+  const requestedAt = request ? ms(request.created_at) : null
+  const sourcery = sourceryState({
+    comments,
+    reviews,
+    labels,
+    run: check.sourceryRun,
+    trusted,
+    requestedAt,
+  })
+  const down = codeRabbitDown({
+    now: io.now().getTime(),
+    askedAt,
+    isFailed: check.isFailed,
+    requestedAt,
+    reviews,
+  })
+
+  return { down, askedAt, sourcery }
+}

@@ -51,6 +51,7 @@ const SKIP_OR_WAIT = /^Stop: the person decides:.*skip CodeRabbit on this PR.*\b
 const SPLIT = /^Stop: the person decides:.*split the PR/m
 const BOT_SAID = /CodeRabbit skipped this PR: it was opened by a bot/
 const FILES_SAID = /CodeRabbit skipped this PR: too many files/
+const ASKS_SOURCERY = /^Stop: the person asks Sourcery, the backup reviewer/m
 const LIMIT_SAID = /CodeRabbit reached its free review limit/
 const UNKNOWN_SAID = `CodeRabbit did not review this PR: "${UNKNOWN_LINE}"`
 
@@ -150,7 +151,7 @@ test('review: the limit told only by the check run "Review rate limited" does no
   const report = await reviewWith({ checks: [LIMITED], labels: L })
   assert.match(report, LIMIT_SAID)
   assert.match(report, /CodeRabbit does not say when it can be asked again/)
-  assert.match(report, SKIP_OR_WAIT)
+  assert.match(report, ASKS_SOURCERY)
   assert.doesNotMatch(report, new RegExp(INJECTION))
 })
 
@@ -197,9 +198,9 @@ test('review: a notice from someone who is not CodeRabbit names no cause', async
 })
 
 // The decision: on L or an unreadable size the person decides; on S and M CodeRabbit's review is not needed.
+// The limit is the exception: on any size it proposes the backup reviewer.
 const CAUSES = [
   ['a bot', BOT, BOT_SAID],
-  ['the limit', LIMIT, LIMIT_SAID],
   ['an unknown notice', UNKNOWN_LINE, /CodeRabbit did not review this PR/],
 ]
 
@@ -215,11 +216,20 @@ for (const [cause, body, said] of CAUSES)
       assert.doesNotMatch(report, NOT_NEEDED)
     })
 
-test('review: the stop for the limit gives the time to wait until, when CodeRabbit says it', async () => {
-  const report = await reviewWith({ comments: [comment(LIMIT)], labels: L })
-  assert.match(report, SKIP_OR_WAIT)
-  assert.match(report, /2026-12-08 23:11 UTC/)
-})
+for (const [size, labels] of [
+  ['size:S', ['size:S']],
+  ['size:M', ['size:M']],
+  ['size:L', L],
+  ['a size that cannot be read', NO_SIZE],
+])
+  test(`review: the limit on ${size} gives the time CodeRabbit can be asked again and proposes Sourcery`, async () => {
+    const report = await reviewWith({ comments: [comment(LIMIT)], labels })
+    assert.match(report, LIMIT_SAID)
+    assert.match(report, /can be asked again after 2026-12-08 23:11 UTC/)
+    assert.match(report, ASKS_SOURCERY)
+    assert.doesNotMatch(report, NOT_NEEDED)
+    assert.doesNotMatch(report, SKIP_OR_WAIT)
+  })
 
 for (const [cause, body, said] of CAUSES)
   for (const labels of SMALL)
@@ -228,10 +238,7 @@ for (const [cause, body, said] of CAUSES)
       assert.match(report, said)
       assert.match(report, NOT_NEEDED)
       assert.doesNotMatch(report, STOP)
-      // Only information: the time CodeRabbit gave, in our own words.
-      if (cause === 'the limit')
-        assert.match(report, /can be asked again after 2026-12-08 23:11 UTC/)
-      else assert.match(report, NOT_CLEAN)
+      assert.match(report, NOT_CLEAN)
     })
 
 for (const [name, labels] of [

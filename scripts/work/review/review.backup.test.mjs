@@ -86,13 +86,10 @@ const proposes = (report) => {
 test('review: E1 CodeRabbit asked 40 minutes ago and silent: not a clean round, with the request time and Sourcery to ask', async () => {
   const { report, error } = await backupRun({ comments: [askedAt(OVERDUE)] })
 
-  // T1 of #469: flips in T2 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.equal(error, undefined)
-    assert.match(report, /CodeRabbit has not answered the review asked at 2026-12-14 11:20 UTC/)
-    assert.match(report, /30 minutes/)
-    proposes(report)
-  })
+  assert.equal(error, undefined)
+  assert.match(report, /CodeRabbit has not answered the review asked at 2026-12-14 11:20 UTC/)
+  assert.match(report, /30 minutes/)
+  proposes(report)
 })
 
 test('review: E1 an App request counts as the asker too', async () => {
@@ -100,10 +97,7 @@ test('review: E1 an App request counts as the asker too', async () => {
     comments: [askedAt(OVERDUE, 'workampo-agents[bot]')],
   })
 
-  // T1 of #469: flips in T2 (replace assert.throws with its body)
-  assert.throws(() => {
-    proposes(report)
-  })
+  proposes(report)
 })
 
 test('review: E1 with --wait the overdue CodeRabbit ends the wait: no 20-minute failure, the proposal printed', async () => {
@@ -112,12 +106,9 @@ test('review: E1 with --wait the overdue CodeRabbit ends the wait: no 20-minute 
     wait: true,
   })
 
-  // T1 of #469: flips in T2 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.equal(error, undefined)
-    assert.equal(io.sleeps.length, 0)
-    proposes(report)
-  })
+  assert.equal(error, undefined)
+  assert.equal(io.sleeps.length, 0)
+  proposes(report)
 })
 
 test('review: CodeRabbit asked 15 minutes ago is not overdue: no proposal, and --wait keeps waiting', async () => {
@@ -139,12 +130,9 @@ for (const conclusion of ['failure', 'timed_out', 'cancelled'])
       wait: true,
     })
 
-    // T1 of #469: flips in T2 (replace assert.throws with its body)
-    assert.throws(() => {
-      assert.equal(error, undefined)
-      assert.match(report, /CodeRabbit's check failed/)
-      proposes(report)
-    })
+    assert.equal(error, undefined)
+    assert.match(report, /CodeRabbit's check failed/)
+    proposes(report)
   })
 
 test('review: CodeRabbit not asked yet (manual review required) proposes no Sourcery', async () => {
@@ -211,28 +199,22 @@ for (const size of ['size:M', 'size:L'])
       wait: true,
     })
 
-    // T1 of #469: flips in T2 (replace assert.throws with its body)
-    assert.throws(() => {
-      assert.equal(error, undefined)
-      assert.match(report, LIMIT_SAID)
-      assert.match(report, /CodeRabbit can be asked again after 2026-12-14 12:02 UTC/)
-      assert.match(report, NOT_CLEAN)
-      assert.ok(report.includes(ASK))
-      proposes(report)
-      assert.doesNotMatch(report, SIZE_LINES)
-    })
+    assert.equal(error, undefined)
+    assert.match(report, LIMIT_SAID)
+    assert.match(report, /CodeRabbit can be asked again after 2026-12-14 12:02 UTC/)
+    assert.match(report, NOT_CLEAN)
+    assert.ok(report.includes(ASK))
+    proposes(report)
+    assert.doesNotMatch(report, SIZE_LINES)
   })
 
 test('review: E5 the limit told only by the check run "Review rate limited" proposes Sourcery too', async () => {
   const { report } = await backupRun({ checks: [LIMIT_CHECK], labels: ['size:S', 'type:chore'] })
 
-  // T1 of #469: flips in T2 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.match(report, LIMIT_SAID)
-    proposes(report)
-    assert.doesNotMatch(report, SIZE_LINES)
-    assert.doesNotMatch(report, /LIMIT SUMMARY/)
-  })
+  assert.match(report, LIMIT_SAID)
+  proposes(report)
+  assert.doesNotMatch(report, SIZE_LINES)
+  assert.doesNotMatch(report, /LIMIT SUMMARY/)
 })
 
 test('review: E5 the limit with a Sourcery review already there proposes nothing again', async () => {
@@ -243,14 +225,11 @@ test('review: E5 the limit with a Sourcery review already there proposes nothing
     labels: ['size:L', 'type:chore'],
   })
 
-  // T1 of #469: flips in T2 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.match(report, LIMIT_SAID)
-    assert.match(report, /its one round/)
-    assert.doesNotMatch(report, /^Stop:/m)
-    assert.ok(!report.includes(LABEL))
-    assert.ok(!report.split('\n').includes(COMMAND))
-  })
+  assert.match(report, LIMIT_SAID)
+  assert.match(report, /its one round/)
+  assert.doesNotMatch(report, /^Stop:/m)
+  assert.ok(!report.includes(LABEL))
+  assert.ok(!report.split('\n').includes(COMMAND))
 })
 
 test('review: E2 CodeRabbit answers in time: nothing about Sourcery', async () => {
@@ -278,13 +257,10 @@ test('review: E3 too many files: no AI reviewer, the person decides, Sourcery is
   )
   const { report } = await backupRun({ comments: [askedAt(OVERDUE), files] })
 
-  // T1 of #469: flips in T2 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.ok(report.split('\n').includes(NO_AI))
-    assert.match(report, /^Stop: the person decides:.*split the PR/m)
-    assert.match(report, DECIDES)
-    assert.doesNotMatch(report, NO_SOURCERY)
-  })
+  assert.ok(report.split('\n').includes(NO_AI))
+  assert.match(report, /^Stop: the person decides:.*split the PR/m)
+  assert.match(report, DECIDES)
+  assert.doesNotMatch(report, NO_SOURCERY)
 })
 
 const FAILED = { name: 'CodeRabbit', status: 'completed', conclusion: 'failure' }
@@ -299,12 +275,9 @@ test('review: a failed CodeRabbit check but a review with body after the request
 test('review: a failed CodeRabbit check with no request and no CodeRabbit review is proposed', async () => {
   const { report, error } = await backupRun({ checks: [FAILED], wait: true })
 
-  // T1 of #469: flips in T2 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.equal(error, undefined)
-    assert.match(report, /CodeRabbit's check failed/)
-    proposes(report)
-  })
+  assert.equal(error, undefined)
+  assert.match(report, /CodeRabbit's check failed/)
+  proposes(report)
 })
 
 test('review: the clock is re-read on every poll: a request 25 minutes old turns into the proposal during --wait', async () => {
@@ -314,13 +287,10 @@ test('review: the clock is re-read on every poll: a request 25 minutes old turns
     advance: true,
   })
 
-  // T1 of #469: flips in T2 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.equal(error, undefined)
-    assert.ok(io.sleeps.length >= 9 && io.sleeps.length <= 12)
-    assert.match(report, /CodeRabbit has not answered the review asked at 2026-12-14 11:35 UTC/)
-    proposes(report)
-  })
+  assert.equal(error, undefined)
+  assert.ok(io.sleeps.length >= 9 && io.sleeps.length <= 12)
+  assert.match(report, /CodeRabbit has not answered the review asked at 2026-12-14 11:35 UTC/)
+  proposes(report)
 })
 
 test('review: E3 too many files with --wait ends the wait with the no-AI-reviewer decision, no Sourcery', async () => {
@@ -329,10 +299,7 @@ test('review: E3 too many files with --wait ends the wait with the no-AI-reviewe
   )
   const { report, error } = await backupRun({ comments: [askedAt(OVERDUE), files], wait: true })
 
-  // T1 of #469: flips in T2 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.equal(error, undefined)
-    assert.ok(report.split('\n').includes(NO_AI))
-    assert.doesNotMatch(report, NO_SOURCERY)
-  })
+  assert.equal(error, undefined)
+  assert.ok(report.split('\n').includes(NO_AI))
+  assert.doesNotMatch(report, NO_SOURCERY)
 })

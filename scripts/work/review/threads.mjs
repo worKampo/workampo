@@ -1,4 +1,5 @@
 // `pnpm work review`: the reviewers' unanswered threads and the open CodeQL alerts.
+import { sourceryFinding } from '../sourcery/thread.mjs'
 import { SEVERITY, titleOf, visibleLines } from './findings.mjs'
 import { ghList, isAuthor } from './reviewers.mjs'
 
@@ -38,12 +39,13 @@ export function unansweredThreads(comments, { reviewers, trusted }) {
     .filter(({ reviewer }) => reviewer)
     .map(({ comment: c, reviewer }) => {
       const lines = visibleLines(c.body ?? '')
+      const own = reviewer.name === 'Sourcery' ? sourceryFinding(lines) : null
       return {
         id: c.id,
         by: reviewer.name,
         where: `${c.path}:${c.line ?? c.original_line ?? '?'}`,
-        severity: lines.join('\n').match(SEVERITY)?.[1] ?? '?',
-        title: titleOf(lines),
+        severity: own?.severity ?? lines.join('\n').match(SEVERITY)?.[1] ?? '?',
+        title: own?.title ?? titleOf(lines),
       }
     })
 }

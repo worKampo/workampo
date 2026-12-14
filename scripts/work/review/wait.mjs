@@ -8,6 +8,7 @@ import { CODEQL, CODERABBIT, FINISHED, ghList, isCodeRabbit, LIMITED } from './r
 
 // The title of CodeRabbit's check run when its plan's limit stopped the review.
 const LIMITED_CHECK = /rate limit|review limit/i
+const FAILED = ['failure', 'timed_out', 'cancelled']
 
 // The size label of the ticket of the PR's head branch, in this repo; '?' when there is none or it cannot be read.
 export function ticketSize(io, { repository, number }) {
@@ -33,7 +34,8 @@ export function ticketSize(io, { repository, number }) {
 // a notice). Its answer is a review with a body submitted after the request: an empty one is a
 // reply in a thread, which is a review too, and its summary, posted before the request, is not an
 // answer. A check run of the head titled "rate limited" and completed after the request is its
-// answer too, with or without a comment.
+// answer too, with or without a comment. The time of the request while CodeRabbit has not answered
+// it, else null.
 export function isReviewAsked(io, { repository, number, config, limitedAt }) {
   const trusted = [config.github.account, `${config.github.agentsApp.name}[bot]`]
   // Oldest first, by id: unlike created_at, it orders comments posted in the same second.
@@ -41,19 +43,21 @@ export function isReviewAsked(io, { repository, number, config, limitedAt }) {
   const asked = comments.findLastIndex(
     (c) => trusted.includes(c.user?.login) && /^@coderabbitai review\b/i.test(c.body ?? ''),
   )
-  if (asked < 0) return false
+  if (asked < 0) return null
   if (limitedAt && Date.parse(limitedAt) >= Date.parse(comments[asked].created_at ?? ''))
-    return false
+    return null
 
   const askedAt = Date.parse(comments[asked].created_at ?? '')
   const submitted = ghList(io, { path: `repos/${repository}/pulls/${number}/reviews` }).some(
     (r) => isCodeRabbit(r) && (r.body ?? '').trim() && Date.parse(r.submitted_at ?? '') >= askedAt,
   )
-  if (submitted) return false
+  if (submitted) return null
 
-  return !comments
+  const answered = comments
     .slice(asked + 1)
     .some((c) => isCodeRabbit(c) && (FINISHED.test(c.body ?? '') || LIMITED.test(c.body ?? '')))
+
+  return answered ? null : (comments[asked].created_at ?? null)
 }
 
 // The reviewers whose check on the head is not finished. A missing CodeRabbit check counts as
@@ -85,6 +89,9 @@ export function reviewChecks(io, { repository, number }) {
   // Only the title is read, never the summary: it is the reviewer's text.
   const isLimited = LIMITED_CHECK.test(run?.output?.title ?? '')
   const limitedAt = isLimited ? (run.completed_at ?? null) : null
+  // The service failed: no review will come from this run.
+  const isFailed = FAILED.includes(run?.conclusion)
+  const sourceryRun = runs.find((r) => r.name === 'Sourcery review') ?? null
 
-  return { sha, pending, notice: checkNotice(run), isLimited, limitedAt }
+  return { sha, pending, notice: checkNotice(run), isLimited, limitedAt, isFailed, sourceryRun }
 }
