@@ -115,9 +115,14 @@ Un PRD en el tablero (la persona, 2026-12-01). Sus pasos P1 a P3 y las columnas:
 
 - Escribir el PRD (P1), trocearlo (P2) y crear sus tickets (P3) pasa en su issue, sin rama ni PR, mientras está en Backlog o Ready.
 - Todo ticket de un PRD es su sub-issue; no basta con «PRD #N» en el cuerpo. El tablero agrupa por padre y `pnpm work` lee el PRD del padre del ticket (`PRD #N` en la PR, trailer `PRD:`); la línea «PRD #N» del cuerpo solo es su respaldo cuando falta el padre.
-- El PRD pasa a Build cuando empieza su primer ticket y sigue en Build mientras tenga algún ticket abierto.
+- La tarjeta del PRD sigue a sus tickets, para ver en cada columna el PRD arriba y sus tickets debajo (la persona, 2026-12-11):
+  - **Backlog**: mientras le quede algún ticket abierto sin refinar (en Backlog o sin tarjeta), y mientras se escribe o se trocea (P1 a P3).
+  - **Ready**: cuando todos sus tickets abiertos están en Ready.
+  - **Build**: cuando empieza su primer ticket, y mientras tenga alguno abierto.
+  - **Done**: se cierra con su último ticket.
+  Los PRD permanentes (Mantenimiento y Diferido técnico) no llevan tarjeta.
 - Se cierra con su último ticket y pasa a Done (salvo los PRD permanentes, Mantenimiento y Diferido técnico: no se cierran ni cambian de columna al acabar sus tickets, [ADR-0094](../adr/0094-product-prds-and-order.md)), con el comentario "Outcome review" si tiene hipótesis.
-- Lo hace el orchestrator en el tablero: al empezar el primer ticket, mueve el PRD a Build (`pnpm work board move <prd> Build`) y añade como sub-issue el ticket que solo lo nombra en el cuerpo (`pnpm work sub-issue <prd> <n>`); al cerrar el último, cierra el PRD y mueve su tarjeta a Done (`pnpm work board move <prd> Done`). Si el último lo cerró un workflow (el job de staging o la ventana de observación), la siguiente sesión del orchestrator que encuentre un PRD no permanente en Build sin tickets abiertos lo cierra con `gh issue close <n>` como la App y mueve su tarjeta igual.
+- Lo hace `pnpm work`: `start` mueve el PRD a Build; `board move <n> Ready` mueve también el PRD a Ready cuando ya no le queda ningún ticket abierto fuera de Ready, y `board move <n> Backlog` lo devuelve a Backlog si estaba en Ready (un PRD en Build o más allá no retrocede); `close` del último ticket abierto cierra el PRD como completado y mueve su tarjeta a Done, también cuando el último lo cerró un workflow (el job de staging o la ventana de observación) y `close` se lanza después. Nada de esto toca los PRD de `work.unorderedPrds`. Lo que sigue a mano es añadir como sub-issue el ticket que solo nombra al PRD en el cuerpo (`pnpm work sub-issue <prd> <n>`) y, si el PRD tiene hipótesis, el comentario "Outcome review" al cerrarlo.
 
 ## Mandatory stops
 
