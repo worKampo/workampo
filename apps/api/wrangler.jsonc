@@ -105,7 +105,7 @@
         "MIN_CLIENT_VERSION": "2026-01-01T00:00:00Z",
         "TENANT_ROUTING": "path",
         "PUBLIC_BASE_URL": "https://app.workampo.workers.dev",
-        // WorkOS Staging until our own login replaces it, before the pilot and any real user (ADR-0099).
+        // WorkOS Staging until the first real users (ADR-0071 updates, issue 118); Production is issue 119.
         "WORKOS_CLIENT_ID": "client_01M81TN93VKET6PAFSK3B1QYZJ"
       },
       "kv_namespaces": [{ "binding": "LANDINGS", "id": "5a7de207c19c4283a40ca5e6183612b3" }],
