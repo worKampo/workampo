@@ -103,6 +103,22 @@
   }
 }
 
+.nav-section-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+
+.nav-section-fold[data-open] {
+  grid-template-rows: 1fr;
+}
+
+/* What opens inside the page (a menu section) unfolds and folds, pushing what is below: only with motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .nav-section-fold {
+    transition: grid-template-rows var(--motion-section) var(--ease-out);
+  }
+}
+
 /* Motion rule (#310): what opens over the page enters once, never on close. Components apply these with
    motion-safe:animate-<name>; the duration and the curve come from the tokens. */
 @theme {

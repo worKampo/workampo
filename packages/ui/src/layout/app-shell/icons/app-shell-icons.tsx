@@ -21,6 +21,12 @@ export const AppShellIcons = {
       <path d="m6 9 6 6 6-6" />
     </svg>
   ),
+  // The end of a menu section's button: it points down and turns when the options are open.
+  chevron: (
+    <svg aria-hidden="true" {...svg} className="size-4 shrink-0 text-text-2">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  ),
   about: (
     <svg aria-hidden="true" {...svg} className="size-5 shrink-0">
       <circle cx="12" cy="12" r="9" />

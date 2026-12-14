@@ -11,7 +11,7 @@ export function NavItem({
   className,
   onClick,
   ...props
-}: Omit<ComponentProps<'a'>, 'children'> & { icon: ReactNode; label: string; current?: boolean }) {
+}: Omit<ComponentProps<'a'>, 'children'> & { icon?: ReactNode; label: string; current?: boolean }) {
   const { rail, onNavigate } = useContext(PlaceContext)
 
   return (
@@ -31,19 +31,23 @@ export function NavItem({
         current
           ? 'font-semibold text-text after:border-e-3 after:border-ui'
           : 'text-text-1 hover:after:border-e-3 hover:after:border-nav-mark',
-        rail ? 'w-10 justify-center' : 'w-full px-2.5',
+        rail
+          ? 'w-10 justify-center'
+          : cx('w-full pe-2.5', icon === undefined ? 'ps-9.5' : 'ps-2.5'),
         className,
       )}
       {...props}
     >
-      <span
-        className={cx(
-          'flex size-4 shrink-0 items-center justify-center',
-          !current && 'text-text-2',
-        )}
-      >
-        {icon}
-      </span>
+      {icon !== undefined && (
+        <span
+          className={cx(
+            'flex size-4 shrink-0 items-center justify-center',
+            !current && 'text-text-2',
+          )}
+        >
+          {icon}
+        </span>
+      )}
       <span className={rail ? 'sr-only' : 'truncate'}>{label}</span>
     </a>
   )

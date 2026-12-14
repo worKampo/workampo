@@ -11,7 +11,7 @@ import { MEMORY_PREFIX } from './test-support/planned.test-support'
 import { renderShell } from './test-support/render.test-support'
 
 // Ticket #446: the sections of the menu (Empresa and the ones that come), on a section of test pages.
-// Planned shell, `it.fails` until built. Peek: 300 ms in, 250 ms out, mouse only.
+// Peek: 300 ms in, 250 ms out, mouse only.
 
 const IN = 300
 const OUT = 250
@@ -36,7 +36,7 @@ const bar = (element: HTMLElement) =>
   )
 const remembered = () => JSON.parse(localStorage.getItem(`${MEMORY_PREFIX}${SCOPE}`) ?? '{}')
 
-it.fails('@id:companies-446-3 «Empresa» opens on a click and lists its pages in order', async () => {
+it('@id:companies-446-3 «Empresa» opens on a click and lists its pages in order', async () => {
   await renderShell({ planned: true, section: {} })
   expect(expanded()).toBe('false')
 
@@ -46,7 +46,7 @@ it.fails('@id:companies-446-3 «Empresa» opens on a click and lists its pages i
   expect(optionNames()).toEqual(['Ajustes', 'Estructura', 'Equipo', 'Roles', 'Historial'])
 })
 
-it.fails('@id:companies-446-3 only the pages the person can open are listed', async () => {
+it('@id:companies-446-3 only the pages the person can open are listed', async () => {
   await renderShell({ planned: true, section: { pages: ['Ajustes', 'Equipo'] } })
 
   fireEvent.click(section())
@@ -54,7 +54,7 @@ it.fails('@id:companies-446-3 only the pages the person can open are listed', as
   expect(optionNames()).toEqual(['Ajustes', 'Equipo'])
 })
 
-it.fails('@id:companies-446-2 a section with nothing the person can open is not drawn, and the top row stays', async () => {
+it('@id:companies-446-2 a section with nothing the person can open is not drawn, and the top row stays', async () => {
   await renderShell({ planned: true, section: { pages: [] } })
 
   expect(screen.queryByRole('button', { name: 'Empresa' })).toBeNull()
@@ -62,7 +62,7 @@ it.fails('@id:companies-446-2 a section with nothing the person can open is not 
   expect(screen.getByRole('link', { name: 'Inicio' })).toBeTruthy()
 })
 
-it.fails('@id:companies-446-3 a section is a button that does not navigate, its options carry only text, and closed they are out of reach', async () => {
+it('@id:companies-446-3 a section is a button that does not navigate, its options carry only text, and closed they are out of reach', async () => {
   await renderShell({ planned: true, section: {} })
 
   expect(section().tagName).toBe('BUTTON')
@@ -76,7 +76,7 @@ it.fails('@id:companies-446-3 a section is a button that does not navigate, its 
   await waitFor(() => expect(screen.queryByRole('link', { name: 'Ajustes' })).toBeNull())
 })
 
-it.fails('@id:companies-446-3 the section that holds the current page is open, with the page marked', async () => {
+it('@id:companies-446-3 the section that holds the current page is open, with the page marked', async () => {
   await renderShell({ planned: true, section: { current: 'Equipo' } })
 
   expect(expanded()).toBe('true')
@@ -85,7 +85,7 @@ it.fails('@id:companies-446-3 the section that holds the current page is open, w
   expect(bar(section())).toBe(false)
 })
 
-it.fails('@id:companies-446-5 closed with a click, the section holds the bar of the current page, and opened it goes back to the option', async () => {
+it('@id:companies-446-5 closed with a click, the section holds the bar of the current page, and opened it goes back to the option', async () => {
   await renderShell({ planned: true, section: { current: 'Equipo' } })
 
   fireEvent.click(section())
@@ -97,13 +97,13 @@ it.fails('@id:companies-446-5 closed with a click, the section holds the bar of 
   expect(bar(screen.getByRole('link', { name: 'Equipo' }))).toBe(true)
 })
 
-it.fails('@id:companies-446-5 a section that holds no current page, closed, has no bar', async () => {
+it('@id:companies-446-5 a section that holds no current page, closed, has no bar', async () => {
   await renderShell({ planned: true, section: {} })
 
   expect(bar(section())).toBe(false)
 })
 
-it.fails('@id:companies-446-5 a mouse resting 300 ms on a closed section unfolds it, and leaving folds it 250 ms later', async () => {
+it('@id:companies-446-5 a mouse resting 300 ms on a closed section unfolds it, and leaving folds it 250 ms later', async () => {
   vi.useFakeTimers()
   await renderShell({ planned: true, section: {} })
 
@@ -120,7 +120,7 @@ it.fails('@id:companies-446-5 a mouse resting 300 ms on a closed section unfolds
   expect(expanded()).toBe('false')
 })
 
-it.fails('@id:companies-446-5 moving from the section to its options keeps it open, and leaving them folds it', async () => {
+it('@id:companies-446-5 moving from the section to its options keeps it open, and leaving them folds it', async () => {
   vi.useFakeTimers()
   await renderShell({ planned: true, section: {} })
   fireEvent.pointerEnter(section(), { pointerType: 'mouse' })
@@ -137,7 +137,7 @@ it.fails('@id:companies-446-5 moving from the section to its options keeps it op
   expect(expanded()).toBe('false')
 })
 
-it.fails('@id:companies-446-5 a touch or the keyboard focus never peeks', async () => {
+it('@id:companies-446-5 a touch or the keyboard focus never peeks', async () => {
   vi.useFakeTimers()
   await renderShell({ planned: true, section: {} })
 
@@ -150,7 +150,7 @@ it.fails('@id:companies-446-5 a touch or the keyboard focus never peeks', async 
   expect(expanded()).toBe('false')
 })
 
-it.fails('@id:companies-446-5 a click on a peeking section leaves it open after the mouse leaves', async () => {
+it('@id:companies-446-5 a click on a peeking section leaves it open after the mouse leaves', async () => {
   vi.useFakeTimers()
   await renderShell({ planned: true, section: {} })
   fireEvent.pointerEnter(section(), { pointerType: 'mouse' })
@@ -164,7 +164,7 @@ it.fails('@id:companies-446-5 a click on a peeking section leaves it open after 
   expect(expanded()).toBe('true')
 })
 
-it.fails('@id:companies-446-5 a closed section with the current page, peeking, moves the bar back to its option', async () => {
+it('@id:companies-446-5 a closed section with the current page, peeking, moves the bar back to its option', async () => {
   vi.useFakeTimers()
   await renderShell({ planned: true, section: { current: 'Equipo' } })
   clickWithMouse(section())
@@ -180,7 +180,7 @@ it.fails('@id:companies-446-5 a closed section with the current page, peeking, m
   expect(bar(screen.getByRole('link', { name: 'Equipo' }))).toBe(true)
 })
 
-it.fails('@id:companies-446-5 leaving the page while a peek is pending raises nothing', async () => {
+it('@id:companies-446-5 leaving the page while a peek is pending raises nothing', async () => {
   vi.useFakeTimers()
   const errors = vi.spyOn(console, 'error')
   const { unmount } = await renderShell({ planned: true, section: {} })
@@ -192,7 +192,7 @@ it.fails('@id:companies-446-5 leaving the page while a peek is pending raises no
   expect(errors).not.toHaveBeenCalled()
 })
 
-it.fails('@id:companies-446-5 a click that opens a section is remembered for the next page and the next visit', async () => {
+it('@id:companies-446-5 a click that opens a section is remembered for the next page and the next visit', async () => {
   const first = await renderShell({ planned: true, section: {}, memoryScope: SCOPE })
 
   fireEvent.click(section())
@@ -203,7 +203,7 @@ it.fails('@id:companies-446-5 a click that opens a section is remembered for the
   expect(expanded()).toBe('true')
 })
 
-it.fails('@id:companies-446-5 a click that closes the section of the current page is remembered too', async () => {
+it('@id:companies-446-5 a click that closes the section of the current page is remembered too', async () => {
   const first = await renderShell({
     planned: true,
     section: { current: 'Equipo' },
@@ -219,7 +219,7 @@ it.fails('@id:companies-446-5 a click that closes the section of the current pag
   expect(bar(section())).toBe(true)
 })
 
-it.fails('@id:companies-446-5 a peek is not saved', async () => {
+it('@id:companies-446-5 a peek is not saved', async () => {
   vi.useFakeTimers()
   await renderShell({ planned: true, section: {}, memoryScope: SCOPE })
 
@@ -232,7 +232,7 @@ it.fails('@id:companies-446-5 a peek is not saved', async () => {
   expect(remembered().open ?? {}).toEqual({})
 })
 
-it.fails('@id:companies-446-3 on the rail a section is a link to its first option', async () => {
+it('@id:companies-446-3 on the rail a section is a link to its first option', async () => {
   await renderShell({ planned: true, collapsed: true, section: {} })
 
   const link = within(rail()).getByRole('link', { name: 'Empresa' })
@@ -241,7 +241,7 @@ it.fails('@id:companies-446-3 on the rail a section is a link to its first optio
   expect(within(rail()).queryByRole('button', { name: 'Empresa' })).toBeNull()
 })
 
-it.fails('@id:companies-446-3 on the rail the link goes to the first page the person can open', async () => {
+it('@id:companies-446-3 on the rail the link goes to the first page the person can open', async () => {
   await renderShell({ planned: true, collapsed: true, section: { pages: ['Equipo', 'Roles'] } })
 
   expect(within(rail()).getByRole('link', { name: 'Empresa' }).getAttribute('href')).toBe(
@@ -249,20 +249,16 @@ it.fails('@id:companies-446-3 on the rail the link goes to the first page the pe
   )
 })
 
-it.fails('the options unfold and fold with the token of what opens inside the page, and only with motion', async () => {
+it('the options unfold and fold with the token of what opens inside the page, and only with motion', async () => {
   await renderShell({ planned: true, section: { current: 'Equipo' } })
   const option = screen.getByRole('link', { name: 'Equipo' })
   const classes: string[] = []
   for (let node = option.parentElement; node && node.tagName !== 'NAV'; node = node.parentElement)
     classes.push(...node.className.split(/\s+/))
   const moving = classes.filter((name) => /(^|:)(transition|duration-|animate-|ease-)/.test(name))
-
-  expect(moving.length).toBeGreaterThanOrEqual(1)
+  expect(classes).toContain('nav-section-fold')
   for (const name of moving) expect(name).toContain('motion-safe:')
-  // The token of its role, whatever it is called: one that is not the rule's older three.
-  expect(
-    moving.some((name) => /--motion-/.test(name) && !/--motion-(fast|unfold|slow)\b/.test(name)),
-  ).toBe(true)
+  // The fold's transition is in styles.css, inside prefers-reduced-motion: no-preference, with --motion-section.
 })
 
 const MOVING = /(^|:)(transition|duration-|animate-)/

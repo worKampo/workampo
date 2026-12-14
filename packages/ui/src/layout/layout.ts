@@ -12,6 +12,7 @@ export {
   clearShellMemory,
   useShellMemory,
 } from './app-shell/memory/use-shell-memory'
+export { NavSection } from './app-shell/sections/nav-section'
 export { CardScreen } from './card-screen'
 export { Page } from './page'
 export { SkipLink } from './skip-link'

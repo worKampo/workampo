@@ -102,4 +102,22 @@ describe('motion tokens and entrances (#310)', () => {
     expect(keyframes.length).toBeGreaterThanOrEqual(1)
     expect(css).not.toMatch(/data-\[?state=closed\]?[^{]*\{[^}]*animation/)
   })
+
+  // Ticket #446: the options of a menu section fold with a transition, only with motion.
+  it('the fold of a menu section transitions with --motion-section, only inside no-preference', () => {
+    const block = css.match(/@media \(prefers-reduced-motion: no-preference\)\s*\{/)
+    expect(block).not.toBeNull()
+    let end = (block?.index ?? 0) + (block?.[0].length ?? 0)
+    let depth = 1
+    while (depth > 0 && end < css.length) {
+      if (css[end] === '{') depth++
+      if (css[end] === '}') depth--
+      end++
+    }
+    const inside = css.slice(block?.index ?? 0, end)
+    const outside = css.replace(inside, '')
+
+    expect(inside).toMatch(/\.nav-section-fold\s*\{[^}]*transition:[^;}]*var\(--motion-section\)/)
+    expect(outside).not.toMatch(/\.nav-section-fold[^{]*\{[^}]*transition/)
+  })
 })

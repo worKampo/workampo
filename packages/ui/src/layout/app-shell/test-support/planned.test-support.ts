@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode } from 'react'
 import { HomeLink } from '../items/home-link'
 import type { ShellMemory } from '../memory/use-shell-memory'
+import { NavSection } from '../sections/nav-section'
 
 // Ticket #446: the pieces the first wave tests before they exist. Each loader imports its module at run
 // time, so a missing module fails only the `it.fails` test that needs it (a static import would stop the
@@ -53,12 +54,8 @@ export async function loadHomeLink(): Promise<ComponentType<HomeLinkProps>> {
   return HomeLink
 }
 
-export async function loadNavSection() {
-  const path = '../sections/nav-section'
-  const module: { NavSection: ComponentType<NavSectionProps> } = await import(
-    /* @vite-ignore */ path
-  )
-  return module.NavSection
+export async function loadNavSection(): Promise<ComponentType<NavSectionProps>> {
+  return NavSection
 }
 
 export async function loadMemory() {
