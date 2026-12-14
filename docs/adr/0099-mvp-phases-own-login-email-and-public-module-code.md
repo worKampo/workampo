@@ -10,9 +10,9 @@ related: [14, 27, 43, 63, 65, 71, 94, 97]
 
 Decided by the person in a debate with the product session (2026-12-14, PRD 380). The roadmap until then said the MVP was "what the first customers need to try the tool" and put WorkOS Production before the first real users ([ADR-0071](0071-identity-providers.md)). Three things changed:
 
-- Without a business module the platform alone (company, structure, users) lets nobody do anything. The person: «un mvp de verdad con al menos 1 modulo de negocio», «Ganado antes de produccion, sin eso solo hay empresa, estructura y usuarios, nadie hace nada con eso».
-- WorkOS processes every sign-in in the US. The person: «workos solo sobrevive pruebas hasta staging, ya eso de datos en eeuu es fuerte; va pintando a montar nuestro propio login y por tanto contratar dominio y lo minimo necesario».
-- The first business module, Ganado, is code of a vertical product. The person: its code «sigue publico».
+- Without a business module the platform alone (company, structure, users) lets nobody do anything. The person: "a real MVP with at least one business module" and "Ganado before production; without it there is only company, structure and users, and nobody does anything with that".
+- WorkOS processes every sign-in in the US. The person: "WorkOS only survives testing up to staging; data in the US is a lot already; it is time to build our own login and so to get a domain and the bare minimum".
+- The first business module, Ganado, is code of a vertical product. The person: its code "stays public".
 
 ## Decision
 
@@ -26,7 +26,7 @@ Decided by the person in a debate with the product session (2026-12-14, PRD 380)
    | **Launch** | Customers who pay |
 
    - Both phases live in the `MVP` milestone, and Ganado goes before "Salida a producción" in the PRD chain ([ADR-0094](0094-product-prds-and-order.md)). Whatever is not in the MVP stays in `Post-MVP`.
-   - Ganado starts with a broad debate with the person, goes on with the slicing into PRDs by topic and then each PRD is cut into tickets. The person: «debemos tener un spike o momento de debate amplio para ganado y hacer slicing por PRD segun temas, despues cada PRD por tickets», «quizas 1 base y despues otros subordinados».
+   - Ganado starts with a broad debate with the person, goes on with the slicing into PRDs by topic and then each PRD is cut into tickets. The person: "we must have a spike, a moment of broad debate for Ganado, slice it into PRDs by topic, then each PRD into tickets" and "maybe one base and then others subordinate".
 
 2. **Our own login before the pilot.**
    - WorkOS stays only in local and staging, until our own login replaces it: no real user goes through WorkOS, and the production move to WorkOS Production (issue 119) is cancelled.
@@ -36,10 +36,10 @@ Decided by the person in a debate with the product session (2026-12-14, PRD 380)
 3. **Email.**
    - **Option 1: Brevo**, a company in the EU, free plan. The Brevo row of [ADR-0063](0063-eu-data-residency.md) is in force again, and so is Brevo in the "Email by stages" table of [ADR-0014](0014-buying-a-domain-is-a-config-change.md).
    - **Option 2: Cloudflare Email Service**, with paid Workers.
-   - **Resend is discarded**, like WorkOS: we do not add another data processor in the US. The person: «no probar Resend, es como workos».
+   - **Resend is discarded**, like WorkOS: we do not add another data processor in the US. The person: "do not try Resend, it is like WorkOS".
    - Both options sit behind one sending seam with one adapter per provider, so changing provider changes the adapter.
 
-4. **The domain and what is paid arrive with the pilot, not before.** The MVP, both phases included, stays at 0 € on `workers.dev` ([ADR-0065](0065-zero-spend-and-free-tier-limits.md)). The domain is bought when the pilot starts, as [ADR-0014](0014-buying-a-domain-is-a-config-change.md) says ("before having real customers"); what to turn on and when is written in `docs/platform.md` (issue 472).
+4. **The domain and what is paid arrive with the pilot, not before.** The MVP, both phases included, stays at 0 € on `workers.dev` ([ADR-0065](0065-zero-spend-and-free-tier-limits.md)). The domain is bought when the pilot starts, as [ADR-0014](0014-buying-a-domain-is-a-config-change.md) says ("before having real customers"); what to turn on and when is still to be written in `docs/platform.md`, by issue 472.
 
 5. **The code of the business modules stays in this public repo.**
    - The code of a vertical product, Ganado included, is not on the "No entra" list any more, and it does not activate the trigger to go private of [ADR-0043](0043-public-repo.md).
