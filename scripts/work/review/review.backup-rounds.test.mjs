@@ -88,7 +88,7 @@ test('review: E1 the label sourcery-review on the PR and no check yet: Sourcery 
   })
 
   assert.match(report, STILL)
-  assert.doesNotMatch(report, new RegExp(ASK))
+  assert.ok(!report.includes(ASK))
   assert.doesNotMatch(report, /CodeRabbit still reviewing/)
 })
 
@@ -103,7 +103,7 @@ for (const phrase of ['@sourcery-ai review', '@sourceryai review'])
       })
 
       assert.match(report, STILL)
-      assert.doesNotMatch(report, new RegExp(ASK))
+      assert.ok(!report.includes(ASK))
     })
 
 test('review: a "@sourcery-ai review" comment from an untrusted account does not ask Sourcery', async () => {
@@ -182,7 +182,7 @@ test('review: E4 a Sourcery review with body exists: it reviewed, its one round,
 
   assert.equal(error, undefined)
   assert.match(report, /Sourcery, the backup reviewer, reviewed this PR \(its one round\)/)
-  assert.doesNotMatch(report, new RegExp(ASK))
+  assert.ok(!report.includes(ASK))
   assert.ok(!report.includes(LABEL))
   assert.ok(!report.split('\n').includes('@sourcery-ai review'))
   assert.match(report, THREAD)
@@ -310,5 +310,6 @@ test('review: a long multi-line Sourcery check title is quoted on one line of at
   const quoted = report.match(/Sourcery skipped this PR: "([^"\n]*)"/)
   assert.ok(quoted)
   assert.ok(quoted[1].length <= 160)
+  assert.equal(quoted[1], `⏭️ Skipped: ${'x'.repeat(160 - '⏭️ Skipped: '.length - 1)}…`)
   assert.doesNotMatch(report, /SECOND TITLE LINE/)
 })

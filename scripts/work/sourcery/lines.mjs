@@ -1,4 +1,5 @@
 // `pnpm work review`: what the report says about the backup reviewer, in our own words.
+import { MAX_FILES } from '../coderabbit/limit.mjs'
 import { formatUntil, quote } from '../coderabbit/notice.mjs'
 
 export const NO_AI_REVIEWER =
@@ -20,11 +21,24 @@ function proposal({ number, repository }) {
   ]
 }
 
+// Whether CodeRabbit's state calls for the backup reviewer: its limit, or down with no notice.
+export const isBackupNeeded = ({ notice, down }) =>
+  notice?.cause === 'limit' || (!notice && Boolean(down))
+
+// Whether the report ends in the proposal of the backup reviewer: needed, and Sourcery not yet asked.
+export const isProposing = ({ notice, backup }) =>
+  isBackupNeeded({ notice, down: backup.down }) &&
+  !backup.sourcery.asked &&
+  !backup.sourcery.reviewed &&
+  backup.sourcery.skipped === null &&
+  backup.sourcery.failed === null
+
 // The notice, when there is one, tells why CodeRabbit did not review; without it, `down` does.
-export function backupLines({ backup, notice, number, repository }) {
+// `files` is the PR's count of reviewable files, read only when the proposal is due.
+export function backupLines({ backup, notice, number, repository, files = null }) {
   const { down, askedAt, sourcery } = backup
   const lines = []
-  const needed = notice?.cause === 'limit' || (!notice && down)
+  const needed = isBackupNeeded({ notice, down })
   if (!notice && down === 'failed')
     lines.push("CodeRabbit's check failed, so this is not a clean round.")
   if (!notice && down === 'overdue')
@@ -40,7 +54,12 @@ export function backupLines({ backup, notice, number, repository }) {
         : `Sourcery did not review this PR (its check: ${sourcery.failed}), so this is not a clean round.`,
     )
     if (needed && notice?.cause !== 'files') lines.push(NO_AI_REVIEWER)
-  } else if (needed && !sourcery.asked) lines.push(...proposal({ number, repository }))
+  } else if (needed && !sourcery.asked && files > MAX_FILES)
+    lines.push(
+      `This PR has ${files} reviewable files, more than ${MAX_FILES}: Sourcery skips large PRs too.`,
+      NO_AI_REVIEWER,
+    )
+  else if (needed && !sourcery.asked) lines.push(...proposal({ number, repository }))
 
   return lines
 }

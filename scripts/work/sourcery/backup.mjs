@@ -40,30 +40,32 @@ export function sourceryState({ comments, reviews, labels, run, trusted }) {
   }
 }
 
-// Why CodeRabbit counts as down: its check failed with no review after the latest request, or it
-// has not answered a request older than 30 minutes; null otherwise.
-export function codeRabbitDown({ now, askedAt, isFailed, requestedAt, reviews }) {
+// Why CodeRabbit counts as down: its check failed after the latest request (a failure before it is
+// what the request asks again) with no review after it, or it has not answered a request older than
+// 30 minutes; null otherwise.
+export function codeRabbitDown({ now, askedAt, isFailed, failedAt, requestedAt, reviews }) {
   const reviewed = reviews.some(
     (r) =>
       isCodeRabbit(r) && hasBody(r) && (requestedAt == null || ms(r.submitted_at) >= requestedAt),
   )
-  if (isFailed && !reviewed) return 'failed'
+  const isAfter = requestedAt == null || !(ms(failedAt) < requestedAt)
+  if (isFailed && isAfter && !reviewed) return 'failed'
   if (askedAt && now - ms(askedAt) >= WAIT_MS) return 'overdue'
 
   return null
 }
 
-// Reads what the decision needs once per poll, after the check runs.
-export function readBackup(io, { repository, number, trusted, check, askedAt }) {
-  const comments = ghList(io, {
-    path: `repos/${repository}/issues/${number}/comments`,
-  })
+// Reads what the decision needs once per poll, after the check runs; the comments and reviews of
+// that poll when the caller has read them.
+export function readBackup(
+  io,
+  { repository, number, trusted, check, askedAt, comments: read, reviews: readReviews },
+) {
+  const comments = read ?? ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
   const labels = ghList(io, {
     path: `repos/${repository}/issues/${number}/labels`,
   }).map((label) => label.name)
-  const reviews = ghList(io, {
-    path: `repos/${repository}/pulls/${number}/reviews`,
-  })
+  const reviews = readReviews ?? ghList(io, { path: `repos/${repository}/pulls/${number}/reviews` })
   const request = comments.findLast(
     (c) => trusted.includes(c.user?.login) && CODERABBIT_ASKS.test(c.body ?? ''),
   )
@@ -79,6 +81,7 @@ export function readBackup(io, { repository, number, trusted, check, askedAt }) 
     now: io.now().getTime(),
     askedAt,
     isFailed: check.isFailed,
+    failedAt: check.failedAt,
     requestedAt,
     reviews,
   })

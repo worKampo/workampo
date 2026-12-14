@@ -178,6 +178,7 @@ test('review: a review request from an account that is not trusted starts no clo
     comments: [askedAt(OVERDUE, 'someone')],
   })
 
+  assert.match(report, /PR #7 · head \w+ · CodeRabbit round 0/)
   assert.doesNotMatch(report, NO_SOURCERY)
   assert.doesNotMatch(report, NOT_CLEAN)
 })
@@ -304,6 +305,7 @@ test('review: a failed CodeRabbit check but a review with body after the request
   const reviews = [{ id: 1, user: CODERABBIT, submitted_at: '2026-12-14T11:30:00Z', body: 'ok' }]
   const { report } = await backupRun({ comments: [askedAt(OVERDUE)], checks: [FAILED], reviews })
 
+  assert.match(report, /PR #7 · head \w+ · CodeRabbit round 1/)
   assert.doesNotMatch(report, NO_SOURCERY)
 })
 

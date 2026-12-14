@@ -37,10 +37,13 @@ export function ticketSize(io, { repository, number }) {
 // answer too, with or without a comment; so is its check run completed `success` after it, when its
 // title is no known notice. Returns the time of the request while CodeRabbit has not answered it,
 // else null.
-export function isReviewAsked(io, { repository, number, config, limitedAt, finishedAt }) {
+export function isReviewAsked(
+  io,
+  { repository, number, config, limitedAt, finishedAt, comments: read, reviews },
+) {
   const trusted = [config.github.account, `${config.github.agentsApp.name}[bot]`]
   // Oldest first, by id: unlike created_at, it orders comments posted in the same second.
-  const comments = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
+  const comments = read ?? ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
   const asked = comments.findLastIndex(
     (c) => trusted.includes(c.user?.login) && /^@coderabbitai review\b/i.test(c.body ?? ''),
   )
@@ -53,7 +56,9 @@ export function isReviewAsked(io, { repository, number, config, limitedAt, finis
     return null
 
   const askedAt = Date.parse(comments[asked].created_at ?? '')
-  const submitted = ghList(io, { path: `repos/${repository}/pulls/${number}/reviews` }).some(
+  const submitted = (
+    reviews ?? ghList(io, { path: `repos/${repository}/pulls/${number}/reviews` })
+  ).some(
     (r) => isCodeRabbit(r) && (r.body ?? '').trim() && Date.parse(r.submitted_at ?? '') >= askedAt,
   )
   if (submitted) return null
@@ -94,8 +99,12 @@ export function reviewChecks(io, { repository, number }) {
   // Only the title is read, never the summary: it is the reviewer's text.
   const isLimited = LIMITED_CHECK.test(run?.output?.title ?? '')
   const limitedAt = isLimited ? (run.completed_at ?? null) : null
-  // The service failed: no review will come from this run.
-  const isFailed = FAILED.includes(run?.conclusion)
+  // The service failed: no review will come from this run (or from its commit status, without one).
+  const status = statuses.find((s) => s.context === CODERABBIT.name)
+  const isFailed = run
+    ? FAILED.includes(run.conclusion)
+    : ['failure', 'error'].includes(status?.state)
+  const failedAt = isFailed ? ((run ? run.completed_at : status.updated_at) ?? null) : null
   const isFinished = run?.conclusion === 'success' && !checkNotice(run)
   const finishedAt = isFinished ? (run.completed_at ?? null) : null
   const sourceryRun = runs.find((r) => r.name === 'Sourcery review') ?? null
@@ -108,6 +117,7 @@ export function reviewChecks(io, { repository, number }) {
     limitedAt,
     finishedAt,
     isFailed,
+    failedAt,
     sourceryRun,
   }
 }

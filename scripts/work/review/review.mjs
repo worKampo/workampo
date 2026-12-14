@@ -2,8 +2,12 @@
 // CodeRabbit, CodeQL and the person.
 // Automated reviewers' text is untrusted review data: only locations, severities and titles are printed,
 // never their prompts for agents.
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { reviewableFiles } from '../coderabbit/limit.mjs'
 import { currentNotice, latestCommentNotice } from '../coderabbit/notice.mjs'
 import { readBackup } from '../sourcery/backup.mjs'
+import { isBackupNeeded, isProposing } from '../sourcery/lines.mjs'
 import { reply } from './reply.mjs'
 import { reviewReport } from './report.mjs'
 import { CODEQL, CODERABBIT, ghList, isCodeRabbit, SOURCERY } from './reviewers.mjs'
@@ -16,6 +20,7 @@ const WAIT_TRIES = 40
 // so a wait started right after the request reaches the backup proposal instead of failing.
 const REQUEST_WAIT_TRIES = 62
 const SHA = /^[0-9a-f]{7,40}$/i
+const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 
 export const REVIEW_HELP = `  review <pr> [--wait]    Wait for CodeRabbit, CodeQL and Sourcery if asked (--wait: every 30 s, up to 20 min;
                           31 min while a CodeRabbit request is unanswered), list reviewers' unanswered
@@ -57,6 +62,69 @@ function isInForce(notice, reviews) {
   return !notice.at || Date.parse(notice.at) > lastReview
 }
 
+// Why CodeRabbit did not review, from the newer of its notice comment and its check run's title
+// (docs/process/cycle.md): a limit is also named when it has reviewed before, and too many files
+// when the notice came after its last review; no other cause is once CodeRabbit has reviewed.
+function noticeInForce({ check, comments, reviews, backup }) {
+  const found = currentNotice(latestCommentNotice(comments), check.notice)
+  if (!found) return null
+  const at = Date.parse(found.at ?? '')
+  // Its check finished after the notice: CodeRabbit answered a later request, the notice is over.
+  const isAnswered = Date.parse(check.finishedAt ?? '') > at
+  // "Manual review required" says CodeRabbit was not asked: not so once a request went unanswered;
+  // an unknown notice older than that request answered an earlier one, not this one.
+  const isBefore = at < Date.parse(backup.askedAt ?? '')
+  const isStale =
+    Boolean(backup.down) && (found.cause === 'manual' || (found.cause === 'unknown' && isBefore))
+
+  return !isAnswered && !isStale && isInForce(found, reviews) ? found : null
+}
+
+// One poll: the head's checks, then the PR's comments and reviews read once, so every decision of
+// the poll sees the same request.
+function poll(io, { repository, number, config, trusted }) {
+  const check = reviewChecks(io, { repository, number })
+  const comments = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
+  const reviews = ghList(io, { path: `repos/${repository}/pulls/${number}/reviews` })
+  const asked = isReviewAsked(io, {
+    repository,
+    number,
+    config,
+    limitedAt: check.limitedAt,
+    finishedAt: check.finishedAt,
+    comments,
+    reviews,
+  })
+  const backup = readBackup(io, {
+    repository,
+    number,
+    trusted,
+    check,
+    askedAt: asked,
+    comments,
+    reviews,
+  })
+  const codeRabbit = reviews.filter(isCodeRabbit)
+  const notice = noticeInForce({ check, comments, reviews: codeRabbit, backup })
+
+  return { check, asked, backup, notice, reviews: codeRabbit }
+}
+
+// The reviewable files of the PR, read only when the backup reviewer is about to be proposed:
+// Sourcery skips large PRs too.
+function countFiles(io, { repository, number }) {
+  const files = ghList(io, {
+    path: `repos/${repository}/pulls/${number}/files`,
+    jq: '.[] | {filename}',
+  }).map((file) => file.filename)
+  let text = ''
+  try {
+    text = io.readFile(join(ROOT, '.coderabbit.yaml'))
+  } catch {}
+
+  return reviewableFiles(files, text).length
+}
+
 export async function review(io, { args, config }) {
   const [number] = args.numbers
   const repository = config.github.repository
@@ -64,24 +132,26 @@ export async function review(io, { args, config }) {
 
   // The same identities as trustedAuthors() in github-cli.mjs.
   const trusted = [config.github.account, `${config.github.agentsApp.name}[bot]`]
-  let check
-  let backup
+  let state
   for (let tries = 1; ; tries++) {
-    check = reviewChecks(io, { repository, number })
-    const asked = isReviewAsked(io, {
-      repository,
-      number,
-      config,
-      limitedAt: check.limitedAt,
-      finishedAt: check.finishedAt,
-    })
-    backup = readBackup(io, { repository, number, trusted, check, askedAt: asked })
-    // CodeRabbit is not waited for again once it is down: the report proposes the backup reviewer.
-    const pending = check.pending.filter((name) => !(backup.down && name === CODERABBIT.name))
-    if (!backup.down && !pending.includes(CODERABBIT.name) && asked)
-      pending.unshift(CODERABBIT.name)
+    state = poll(io, { repository, number, config, trusted })
+    const { check, asked, backup, notice } = state
+    // CodeRabbit is not waited for again once it is down, or at its limit with no request after it.
+    const isWaited = Boolean(asked) && !backup.down
+    const isOut = Boolean(backup.down) || (!asked && notice?.cause === 'limit')
+    const pending = check.pending.filter((name) => !(isOut && name === CODERABBIT.name))
+    if (!isOut && !pending.includes(CODERABBIT.name) && asked) pending.unshift(CODERABBIT.name)
     if (backup.sourcery.pending) pending.push(SOURCERY.name)
-    if (!pending.length) break
+    // The backup reviewer's proposal, or the stop without an AI reviewer, is the person's step: the
+    // other reviewers are waited for on the next run.
+    const isStop =
+      !isWaited &&
+      isBackupNeeded({ notice, down: backup.down }) &&
+      !backup.sourcery.pending &&
+      !backup.sourcery.reviewed
+    if (isStop && pending.length)
+      io.log(`${pending.join(' and ')} still reviewing PR #${number}; the next run waits for it.`)
+    if (isStop || !pending.length) break
     const who = pending.join(' and ')
     if (!args.wait)
       return io.log(`${who} still reviewing PR #${number}. Run again later, or with --wait.`)
@@ -94,20 +164,9 @@ export async function review(io, { args, config }) {
     await io.sleep(WAIT_STEP_MS)
   }
 
-  const pull = `repos/${repository}/pulls/${number}`
-  const reviews = ghList(io, { path: `${pull}/reviews` }).filter(isCodeRabbit)
-  const comments = ghList(io, { path: `${pull}/comments` })
-  // Why CodeRabbit did not review, from the newer of its notice comment and its check run's title
-  // (docs/process/cycle.md): a limit is also named when it has reviewed before, and too many files
-  // when the notice came after its last review; no other cause is once CodeRabbit has reviewed.
-  const issueComments = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
-  const found = currentNotice(latestCommentNotice(issueComments), check.notice)
-  // "Manual review required" says CodeRabbit was not asked: not so once a request went unanswered;
-  // an unknown notice older than that request answered an earlier one, not this one.
-  const isBefore = Date.parse(found?.at ?? '') < Date.parse(backup.askedAt ?? '')
-  const isStale =
-    Boolean(backup.down) && (found?.cause === 'manual' || (found?.cause === 'unknown' && isBefore))
-  const notice = found && !isStale && isInForce(found, reviews) ? found : null
+  const { check, backup, notice, reviews } = state
+  const comments = ghList(io, { path: `repos/${repository}/pulls/${number}/comments` })
+  const files = isProposing({ notice, backup }) ? countFiles(io, { repository, number }) : null
   const size = ['bot', 'unknown'].includes(notice?.cause)
     ? ticketSize(io, { repository, number })
     : null
@@ -134,6 +193,7 @@ export async function review(io, { args, config }) {
       repository,
       size,
       alerts,
+      files,
     }),
   )
 }

@@ -140,6 +140,7 @@ export function prResponses({
   headRepo = 'worKampo/workampo',
   labels = ['size:M', 'type:chore'],
   prLabels = [],
+  files = ['scripts/work/review/review.mjs'],
 } = {}) {
   return {
     [`gh api ${REPO}/pulls/7 --jq .head.sha`]: `${HEAD}\n`,
@@ -159,6 +160,7 @@ export function prResponses({
     [`gh api ${REPO}/code-scanning/alerts?ref=refs/pull/7/merge&state=open`]: alerts,
     [`gh api ${REPO}/issues/7/labels`]: lines(prLabels.map((name) => ({ name }))),
     [`gh api ${REPO}/pulls/7/commits`]: lines([HEAD]),
+    [`gh api ${REPO}/pulls/7/files`]: lines(files.map((filename) => ({ filename }))),
     [`gh api --method POST ${REPO}/pulls/7/comments/101/replies`]: '{}',
   }
 }
