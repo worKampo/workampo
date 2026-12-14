@@ -11,10 +11,20 @@ import {
 const UNFOLD_DELAY = 300
 const FOLD_DELAY = 250
 
+// Only keyboard focus holds a peek: a mouse click focuses the option too, but does not match `:focus-visible`.
+// Where the selector is unknown, nothing holds.
+function keyboardFocused(target: EventTarget) {
+  try {
+    return target instanceof Element && target.matches(':focus-visible')
+  } catch {
+    return false
+  }
+}
+
 // A closed section unfolds under a resting mouse and folds when it leaves the section and its options. Mouse only:
 // touch and keyboard focus never peek. A peek is not what the person decided, so nothing here is remembered.
-// It ends when the menu folds to the rail (`rail`), and while focus is on an option it does not fold: it folds
-// when the focus leaves, if the pointer is out by then.
+// It ends when the menu folds to the rail (`rail`), and while keyboard focus is on an option it does not fold: it
+// folds when the focus leaves, if the pointer is out by then.
 export function useSectionPeek({
   closed,
   rail,
@@ -64,7 +74,8 @@ export function useSectionPeek({
       else window.clearTimeout(timer.current)
     },
     onFocus: (event: ReactFocusEvent) => {
-      focusInOptions.current = options.current?.contains(event.target) ?? false
+      focusInOptions.current =
+        (options.current?.contains(event.target) ?? false) && keyboardFocused(event.target)
     },
     onBlur: (event: ReactFocusEvent) => {
       if (!focusInOptions.current) return

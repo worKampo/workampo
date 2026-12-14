@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import {
   COMPANY_PAGES,
@@ -301,8 +301,34 @@ it('@id:companies-446-5 a peek ends when the sidebar folds to the rail, so it do
   expect(expanded()).toBe('false')
 })
 
-it('@id:companies-446-5 while focus is on an option the peek stays after the pointer leaves, and folds when the focus leaves', async () => {
+// jsdom does not know `:focus-visible`: the browser's answer is that keyboard focus matches and a mouse click's does not.
+const focusVisible = (visible: boolean) => {
+  const matches = Element.prototype.matches
+  vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, selector) {
+    return selector === ':focus-visible' ? visible : matches.call(this, selector)
+  })
+}
+
+it('@id:companies-446-5 a mouse-focused option does not hold the peek: it folds after the pointer leaves', async () => {
   vi.useFakeTimers()
+  focusVisible(false)
+  renderShell({ section: {}, memoryScope: SCOPE })
+  fireEvent.pointerEnter(section(), { pointerType: 'mouse' })
+  wait(IN)
+  const option = screen.getByRole('link', { name: 'Ajustes' })
+  fireEvent.pointerDown(option, { pointerType: 'mouse', button: 0 })
+  fireEvent.mouseDown(option)
+  act(() => option.focus())
+
+  fireEvent.pointerLeave(section(), { pointerType: 'mouse', relatedTarget: document.body })
+  wait(OUT)
+
+  expect(expanded()).toBe('false')
+})
+
+it('@id:companies-446-5 while keyboard focus is on an option the peek stays after the pointer leaves, and folds when the focus leaves', async () => {
+  vi.useFakeTimers()
+  focusVisible(true)
   renderShell({ section: {}, memoryScope: SCOPE })
   fireEvent.pointerEnter(section(), { pointerType: 'mouse' })
   wait(IN)
