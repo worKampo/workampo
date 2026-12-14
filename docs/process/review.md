@@ -2,6 +2,8 @@
 
 Applied by the [reviewer](../agents/reviewer.md) subagent, one pass per launch, and the AI review in CI (CodeRabbit reads this file through [`.coderabbit.yaml`](../../.coderabbit.yaml)). Why: [ADR-0015](../adr/0015-agent-context-multi-tool.md).
 
+When CodeRabbit does not review a PR (it has not answered 30 minutes after the request, its check failed, or its plan's limit is in force), the backup AI reviewer is Sourcery, one round per PR, asked by the person with the label `sourcery-review` that `pnpm work review` proposes ([ADR-0093](../adr/0093-agents-and-harness.md), [work](../procedures/work.md#review)). Sourcery does not read this file: each of its threads is checked against this policy and the code like any other comment, and answered with a pushed commit or a reason. Too many files never goes to Sourcery: the PR is split, or the person reviews it with an extra pass of the reviewer subagent.
+
 Findings neither approve nor block: the person approves. One exception: a finding from the "No entra" list is a failure that must be resolved before the PR moves on.
 
 ## Passes
