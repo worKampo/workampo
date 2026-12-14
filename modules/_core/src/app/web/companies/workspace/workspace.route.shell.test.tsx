@@ -283,6 +283,33 @@ describe('the company shell', () => {
     ).toBe(false)
   })
 
+  it('the tooltip keeps «name · role» as plain text with the name inside a bdi, so its direction never reorders the role', async () => {
+    const override = String.fromCodePoint(0x202e)
+    const company = `شركة ${override}الشمال`
+    renderApp({ path: '/c/northwind', answer: shellApi({ company }) })
+
+    const [link] = await screen.findAllByRole('link', { name: /شركة/ })
+    link?.focus()
+    const tooltip = await screen.findByRole('tooltip')
+    expect(tooltip.textContent).toBe(`${company} · Propietario`)
+    const name = tooltip.querySelector('bdi')
+    expect(name?.textContent).toBe(company)
+  })
+
+  it('a name with markup in the tooltip stays literal text inside the bdi, never elements', async () => {
+    for (const company of ['Acme <strong>x</strong>', '</name><name>y', '<bdi>z</bdi>']) {
+      renderApp({ path: '/c/northwind', answer: shellApi({ company }) })
+
+      const [link] = await screen.findAllByRole('link', { name: (name) => name.includes(company) })
+      link?.focus()
+      const tooltip = await screen.findByRole('tooltip')
+      expect(tooltip.textContent, company).toBe(`${company} · Propietario`)
+      expect(tooltip.querySelector('strong'), company).toBeNull()
+      expect(tooltip.querySelector('bdi')?.textContent, company).toBe(company)
+      cleanup()
+    }
+  })
+
   it('@id:companies-196-2 the account button is the one in the menu, none in the topbar', async () => {
     await openHome()
 

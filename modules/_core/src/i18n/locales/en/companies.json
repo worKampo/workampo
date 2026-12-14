@@ -58,7 +58,7 @@
     "pin": "Pin side menu",
     "expand": "Expand side menu",
     "shortcut": "Ctrl \\",
-    "company_tooltip": "{{company}} · {{role}}",
+    "company_tooltip": "<name>{{company}}</name> · {{role}}",
     "sections": {
       "company": "Company"
     },

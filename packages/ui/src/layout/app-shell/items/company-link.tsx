@@ -17,7 +17,7 @@ export function CompanyLink({
 }: Omit<ComponentProps<'a'>, 'children'> & {
   avatar: ReactNode
   name: string
-  tooltip?: string
+  tooltip?: ReactNode
 }) {
   const { rail, menu, onNavigate } = useContext(PlaceContext)
   const [cut, nameRef] = useIsCut()

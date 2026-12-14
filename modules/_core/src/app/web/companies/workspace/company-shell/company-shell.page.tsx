@@ -8,7 +8,7 @@ import {
   TopbarCompany,
   useShellMemory,
 } from '@workampo/ui/layout'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { useMe } from '#app/use-cases/access/me.hook'
 import { useSignOut } from '#app/use-cases/access/session/sign-out/sign-out.hook'
 import { useCompanyContext } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
@@ -61,7 +61,14 @@ export function CompanyShell() {
             aria-description={t('shell.switch_company')}
             avatar={avatar}
             name={company.name}
-            tooltip={t('shell.company_tooltip', { company: company.name, role })}
+            tooltip={
+              <Trans
+                t={t}
+                i18nKey="shell.company_tooltip"
+                values={{ company: company.name, role }}
+                components={{ name: <bdi /> }}
+              />
+            }
           />
         }
         home={

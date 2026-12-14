@@ -12,8 +12,29 @@ export type ShellMemory = {
   setOpen: (id: string, open: boolean) => void
 }
 
+/** A map with no prototype: a lookup of `toString` or `constructor` finds only a saved key. */
+function openMap(from: Record<string, boolean>): Record<string, boolean> {
+  const map: Record<string, boolean> = Object.create(null) as Record<string, boolean>
+  for (const [id, flag] of Object.entries(from)) map[id] = flag
+  return map
+}
+
+function withFlag(
+  open: Record<string, boolean>,
+  [id, flag]: readonly [string, boolean],
+): Record<string, boolean> {
+  const map = openMap(open)
+  Object.defineProperty(map, id, {
+    value: flag,
+    enumerable: true,
+    writable: true,
+    configurable: true,
+  })
+  return map
+}
+
 function defaults(): Saved {
-  return { collapsed: false, open: {} }
+  return { collapsed: false, open: openMap({}) }
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -25,16 +46,10 @@ function parse(raw: string | null): Saved {
   try {
     const value: unknown = JSON.parse(raw)
     if (!isRecord(value)) return defaults()
-    const open: Record<string, boolean> = {}
+    let open = openMap({})
     if (isRecord(value.open)) {
       for (const [id, flag] of Object.entries(value.open)) {
-        if (typeof flag === 'boolean')
-          Object.defineProperty(open, id, {
-            value: flag,
-            enumerable: true,
-            writable: true,
-            configurable: true,
-          })
+        if (typeof flag === 'boolean') open = withFlag(open, [id, flag])
       }
     }
     return { collapsed: value.collapsed === true, open }
@@ -84,7 +99,7 @@ export function useShellMemory(scope: string): ShellMemory {
     (id: string, open: boolean) => {
       setState((previous) => {
         const base = previous.scope === scope ? previous.saved : read(scope)
-        const saved = { ...base, open: { ...base.open, [id]: open } }
+        const saved = { ...base, open: withFlag(base.open, [id, open]) }
         write(scope, saved)
         return { scope, saved }
       })

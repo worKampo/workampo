@@ -128,6 +128,43 @@ it('unknown keys and values that are not booleans are dropped, and never reach t
   expect(Reflect.get({}, 'polluted')).toBeUndefined()
 })
 
+it('the open map reads only its own keys, never the prototype', async () => {
+  localStorage.setItem(
+    KEY,
+    '{"open":{"company":true,"constructor":true,"__proto__":true,"toString":false}}',
+  )
+
+  const { result } = await open()
+  const check = () => {
+    const map = result.current.open as Record<string, boolean | undefined>
+    expect(
+      Reflect.get(map, 'toString') === undefined ||
+        typeof Reflect.get(map, 'toString') === 'boolean',
+    ).toBe(true)
+    expect(Reflect.getPrototypeOf(map)).toBeNull()
+    expect(Reflect.get({}, 'constructor')).toBe(Object)
+    expect(Reflect.getPrototypeOf({})).toBe(Object.prototype)
+  }
+  check()
+  act(() => result.current.setOpen('catalog', true))
+  check()
+  act(() => result.current.setOpen('__proto__', true))
+  check()
+  expect(Object.keys(result.current.open).sort()).toEqual([
+    '__proto__',
+    'catalog',
+    'company',
+    'constructor',
+    'toString',
+  ])
+  const fresh = (await open('app:other:u1')).result
+  expect(Reflect.get(fresh.current.open, 'toString')).toBeUndefined()
+  expect(Reflect.get(fresh.current.open, 'constructor')).toBeUndefined()
+  act(() => fresh.current.setOpen('company', true))
+  expect(Reflect.get(fresh.current.open, 'toString')).toBeUndefined()
+  expect(Reflect.get(fresh.current.open, 'constructor')).toBeUndefined()
+})
+
 it('a browser that refuses to read or write still gives a menu that folds', async () => {
   const refuse = () => {
     throw new DOMException('denied', 'SecurityError')

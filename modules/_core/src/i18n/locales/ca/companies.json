@@ -58,7 +58,7 @@
     "pin": "Fixa el menú lateral",
     "expand": "Desplega el menú lateral",
     "shortcut": "Ctrl \\",
-    "company_tooltip": "{{company}} · {{role}}",
+    "company_tooltip": "<name>{{company}}</name> · {{role}}",
     "sections": {
       "company": "Empresa"
     },
