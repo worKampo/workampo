@@ -41,3 +41,4 @@ Several of these options are chosen when the resource or the account is created 
 ## Updates
 
 - 2026-11-23 (the person, ticket 132): `apps/api/src/_shared/auth/` is now `_shared/identity/` (the identity provider seam and its adapters); the session code moved to `apps/api/src/access/session/` and `access/require-session.ts`. `VerifiedIdentity`, `IdentityProviderKey` and `chooseProvider` moved to `packages/domain/src/_shared/`.
+- 2026-12-14 (the person, ticket 473; [ADR-0099](0099-mvp-phases-own-login-email-and-public-module-code.md)): the Brevo row is in force again (the review [ADR-0071](0071-identity-providers.md) opened is closed: Brevo is option 1 for the product's email, Cloudflare Email Service option 2, Resend discarded). The WorkOS row no longer applies to real users: WorkOS stays only in local and staging, and our own login replaces it before the pilot, so the subprocessors list of the privacy policy at the pilot is Cloudflare, Brevo and Sentry.
