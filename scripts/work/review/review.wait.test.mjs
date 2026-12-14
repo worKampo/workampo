@@ -44,7 +44,7 @@ test('review: --wait re-checks every 30 s until the check completes', async () =
   const responses = prResponses()
   responses[`gh api ${REPO}/commits/${HEAD}/check-runs`] = () =>
     lines([{ name: 'CodeRabbit', status: states.shift() }])
-  const io = fakeIo(responses)
+  const io = fakeIo(responses, { now: '2026-12-03T10:10:00Z' })
 
   await review(io, { args: { numbers: [7], wait: true }, config: CONFIG })
 
@@ -77,7 +77,7 @@ test('review: --wait waits for CodeRabbit to answer a review asked after its las
   ])
   responses[`gh api ${REPO}/issues/7/comments`] = () =>
     lines(answers.length > 1 ? answers.shift() : answers[0])
-  const io = fakeIo(responses)
+  const io = fakeIo(responses, { now: '2026-12-03T10:10:00Z' })
 
   await review(io, { args: { numbers: [7], wait: true }, config: CONFIG })
 
@@ -137,7 +137,7 @@ for (const [name, comments, reviews, isWaiting] of [
     const responses = prResponses()
     responses[`gh api ${REPO}/pulls/7/reviews`] = lines(reviews)
     responses[`gh api ${REPO}/issues/7/comments`] = lines(comments)
-    const io = fakeIo(responses)
+    const io = fakeIo(responses, { now: '2026-12-03T10:10:00Z' })
 
     await review(io, { args: { numbers: [7] }, config: CONFIG })
 
