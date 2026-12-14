@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { isBelowMinimum, isBuildDate, isClientVersion, newVersionServed } from './client-version'
 
-// Made-up hashes and dates (ADR-0043).
+// Made-up hashes and dates (ADR-0101).
 const OWN = 'a1b2c3d4e5f6'
 const NEW = '9f8e7d6c5b4a'
 const BUILD = '2026-01-01T00:00:00Z'

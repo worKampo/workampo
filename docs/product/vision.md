@@ -37,7 +37,7 @@ Todos los PRDs y tickets los heredan.
 
 ## MVP
 
-Lo imprescindible para abrir el producto al primer cliente real. Vive en el milestone [MVP](https://github.com/worKampo/workampo/milestone/1) de GitHub; lo planificado para después, en [Post-MVP](https://github.com/worKampo/workampo/milestone/2). Decidido por la persona el 2026-11-21 (#55) y, en sus etapas, el 2026-12-14 ([ADR-0099](../adr/0099-mvp-phases-own-login-email-and-public-module-code.md)).
+Lo imprescindible para abrir el producto al primer cliente real. Vive en el milestone [MVP](https://github.com/worKampo/workampo/milestone/1) de GitHub; lo planificado para después, en [Post-MVP](https://github.com/worKampo/workampo/milestone/2). Decidido por la persona el 2026-11-21 (#55) y, en sus etapas, el 2026-12-14 ([ADR-0094](../adr/0094-product-prds-and-order.md)).
 
 **Etapas del producto** (la persona, 2026-12-14: «un mvp de verdad con al menos 1 modulo de negocio»):
 
@@ -45,10 +45,10 @@ Lo imprescindible para abrir el producto al primer cliente real. Vive en el mile
 |---|---|
 | **MVP**, fase 1 | La plataforma: empresa, estructura, usuarios, backoffice, web y legal, con el login propio |
 | **MVP fase 2** | El primer módulo de negocio, **Ganado**: un PRD base y después PRD subordinados. Empieza con un debate amplio con la persona, sigue con el slicing en PRD por temas y cada PRD se trocea en tickets |
-| **Piloto** | El primer cliente real, sin cobrarle, después de las dos fases. Con él llegan el dominio propio y lo de pago ([ADR-0099](../adr/0099-mvp-phases-own-login-email-and-public-module-code.md)); hasta entonces, todo a 0 € en `workers.dev` |
+| **Piloto** | El primer cliente real, sin cobrarle, después de las dos fases. Con él llegan el dominio propio y lo de pago ([ADR-0100](../adr/0100-identity-and-data-residency.md)); hasta entonces, todo a 0 € en `workers.dev` |
 | **Lanzamiento** | Clientes que pagan |
 
-Las dos fases viven en el milestone MVP, y Ganado va antes de «Salida a producción». WorkOS solo sirve en local y staging: ningún usuario real pasa por él, el login propio (código por email y Google, [ADR-0071](../adr/0071-identity-providers.md)) lo sustituye antes del piloto, y el email del producto va con Brevo (opción 1) o Cloudflare Email Service (opción 2). El código de los módulos de negocio sigue en este repo público; la estrategia de negocio, en el repo privado ([ADR-0043](../adr/0043-public-repo.md)).
+Las dos fases viven en el milestone MVP, y Ganado va antes de «Salida a producción». WorkOS solo sirve en local y staging: ningún usuario real pasa por él, el login propio (código por email y Google, [ADR-0100](../adr/0100-identity-and-data-residency.md)) lo sustituye antes del piloto, y el email del producto va con Brevo (opción 1) o Cloudflare Email Service (opción 2). El código de los módulos de negocio sigue en este repo público; la estrategia de negocio, en el repo privado ([ADR-0101](../adr/0101-public-repo.md)).
 
 **Ninguna idea se queda fuera del proyecto, solo fuera del MVP.** Todo lo nuevo (una idea, una issue, un hallazgo) se captura como issue y se clasifica en uno de los dos milestones. Si solo una parte es imprescindible, se parte: esa parte va al MVP y el resto a Post-MVP, enlazadas entre sí. Una issue sin milestone está sin clasificar (salvo el Dependency Dashboard de Renovate, #2).
 
@@ -67,8 +67,14 @@ El orden de la tabla es el de la cadena de «blocked by» entre PRD en GitHub, y
 | 9 | **Staff backoffice (MVP)** (PRD #14) | Su corte MVP, el de #331, #332 y #335 a #344: acceso y página Personal del backoffice (alta por invitación, [ADR-0088](../adr/0088-backoffice-staff-joins-by-invitation-with-a-role.md)), empresas con revisión, suspensión, traspaso, «Entrar como» de solo lectura y exportación a petición, usuarios con bloqueo y salud del sistema |
 | 10 | **Marketing site, help and legal** (PRD #15) | Landing y textos legales (RGPD, cookies) |
 | 11 | **Login propio** (PRD #474) | Entrar con un código por email y con Google, con la sesión y las identidades propias; WorkOS queda solo en local y staging |
-| 12 | **Ganado, MVP fase 2** (PRD #475) | El primer módulo de negocio: su PRD base (animales, ubicación y motor de eventos y planes) y los PRD subordinados que decida su debate |
-| 13 | **Salida a producción** (PRD #383) | Entero: observación, deploy robusto, E2E obligatorio, repaso de seguridad, la deuda marcada y consolidar ADR y docs |
+| 12 | **Ganado G1: censo base** (PRD #475) | Primer PRD del módulo de negocio de la fase 2 (el debate de Ganado fijó siete: G1 a G7) |
+| 13 | **Ganado G2: manejos básicos como eventos** (PRD #478) | PRD de Ganado, MVP fase 2 |
+| 14 | **Ganado G3: reproducción y manejos de temporada** (PRD #479) | PRD de Ganado, MVP fase 2 |
+| 15 | **Ganado G4: motor de eventos y planes, de plataforma** (PRD #480) | Parte de plataforma del motor de eventos y planes que usa Ganado |
+| 16 | **Ganado G5: sanidad** (PRD #481) | PRD de Ganado, MVP fase 2 |
+| 17 | **Ganado G6: producción mínima** (PRD #482) | PRD de Ganado, MVP fase 2 |
+| 18 | **Ganado G7: libros y exportaciones oficiales mínimos** (PRD #483) | PRD de Ganado, MVP fase 2 |
+| 19 | **Salida a producción** (PRD #383) | Entero: observación, deploy robusto, E2E obligatorio, repaso de seguridad, la deuda marcada y consolidar ADR y docs |
 
 Hecho: **Access and first company** (PRD #10). Permanente, sin orden ni cierre: **Mantenimiento** (PRD #384), donde entra lo urgente (un fallo en producción, un hallazgo de una revisión) sin esperar a ningún PRD.
 
@@ -96,8 +102,14 @@ Hecho: **Working foundation** (PRD #4), cerrado el 2026-11-20; **Access and firs
 | 9 | **Staff backoffice (MVP)** (PRD #14) | El equipo no puede ver ni gestionar empresas, dar soporte desde dentro ("Enter as", D50) ni ver la salud del sistema | `access`, `companies`, `backoffice` (apoyo) |
 | 10 | **Marketing site, help and legal** (PRD #15) | No hay escaparate, ayuda ni textos legales | `content` (apoyo) |
 | 11 | **Login propio** (PRD #474) | WorkOS procesa los datos en EE. UU. y solo sirve hasta staging: sin login propio no puede entrar ningún usuario real | `access` |
-| 12 | **Ganado, MVP fase 2** (PRD #475) | Con la fase 1 hay empresa, estructura y usuarios, pero nadie hace nada con eso: el primer cliente necesita un módulo de negocio | Los fija su debate (un módulo, [ADR-0097](../adr/0097-modules-code-and-seams.md)) |
-| 13 | **Salida a producción** (PRD #383) | Antes de los primeros usuarios reales, el piloto, faltan observación, deploy robusto, E2E y repaso de seguridad | `platform` (apoyo) |
+| 12 | **Ganado G1: censo base** (PRD #475) | Con la fase 1 hay empresa, estructura y usuarios, pero nadie hace nada con eso: el primer cliente necesita un módulo de negocio | Los fijó su debate (un módulo, [ADR-0097](../adr/0097-modules-code-and-seams.md)) |
+| 13 | **Ganado G2: manejos básicos como eventos** (PRD #478) | Parte de lo que el primer cliente necesita de Ganado, el módulo de negocio de la fase 2 | Los fijó su debate |
+| 14 | **Ganado G3: reproducción y manejos de temporada** (PRD #479) | Parte de lo que el primer cliente necesita de Ganado, el módulo de negocio de la fase 2 | Los fijó su debate |
+| 15 | **Ganado G4: motor de eventos y planes, de plataforma** (PRD #480) | Parte de lo que el primer cliente necesita de Ganado, el módulo de negocio de la fase 2 | Los fijó su debate |
+| 16 | **Ganado G5: sanidad** (PRD #481) | Parte de lo que el primer cliente necesita de Ganado, el módulo de negocio de la fase 2 | Los fijó su debate |
+| 17 | **Ganado G6: producción mínima** (PRD #482) | Parte de lo que el primer cliente necesita de Ganado, el módulo de negocio de la fase 2 | Los fijó su debate |
+| 18 | **Ganado G7: libros y exportaciones oficiales mínimos** (PRD #483) | Parte de lo que el primer cliente necesita de Ganado, el módulo de negocio de la fase 2 | Los fijó su debate |
+| 19 | **Salida a producción** (PRD #383) | Antes de los primeros usuarios reales, el piloto, faltan observación, deploy robusto, E2E y repaso de seguridad | `platform` (apoyo) |
 
 ### Permanente
 | PRD | Problema que resuelve | Dominios |

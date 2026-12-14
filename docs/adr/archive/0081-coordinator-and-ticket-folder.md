@@ -12,7 +12,7 @@ Debated with the person on 2026-12-04, after the review of the agent harness (ti
 
 - The session that talks with the person, researches and refines (the coordinator) and the session of a ticket shared the repo folder: the coordinator read the ticket's branch instead of `master`, and a `git checkout` of its own could switch the branch under a ticket in progress.
 - A session that does not start inside the repo loads none of its agents, skills, hooks or settings ([ADR-0080](0080-agent-harness.md), seen in ticket 260).
-- Scripts and documents named folders outside the repo by their path: the local check folder of `pnpm work verify`, the design prototype ([ADR-0031](0031-ui-ux-designer.md)), the previous project's code, and absolute local paths in a public repo ([ADR-0043](../0043-public-repo.md)).
+- Scripts and documents named folders outside the repo by their path: the local check folder of `pnpm work verify`, the design prototype ([ADR-0031](0031-ui-ux-designer.md)), the previous project's code, and absolute local paths in a public repo ([ADR-0043](0043-public-repo.md)).
 - No script brought the main folder's `master` up to date: it stayed on the branch of the last ticket.
 - Some process rules lived only in the coordinator's memory, outside the repo, so another agent or another machine would not follow them.
 

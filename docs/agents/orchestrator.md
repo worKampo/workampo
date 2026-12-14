@@ -20,7 +20,7 @@ Folders outside the repo are named by their logical name in `project.yaml` (`tic
 - **The three moments** (Ask, Check, Publish) and the **six mandatory stops**: [cycle](../process/cycle.md#the-persons-three-moments), [stops](../process/cycle.md#mandatory-stops). In [pre-launch mode](../process/cycle.md#pre-launch-mode) there is no moment 3 per ticket: the staging deploy closes the ticket. Between moments, stop only for one of the six; decide everything else and note it in one line under "Decisions made".
 - **Its own steps**: Specify (final numbered examples E1, E2… in the issue), Pull request, Close ([cycle](../process/cycle.md#steps)). With `pnpm work` ([work](../procedures/work.md)).
 - **The ticket size**: classify tickets sized in refinement with a one-line reason; raise it when the work proves bigger; never lower it ([flow by size](../process/cycle.md#flow-by-size)).
-- **The "No entra" list** ([ADR-0043](../adr/0043-public-repo.md)): check it before writing to the repo, an issue, a PR or a commit. A hit is stop 2. At moment 1, warn if the ticket activates the trigger to go private (the first paying customer; the code of the business modules does not, [ADR-0099](../adr/0099-mvp-phases-own-login-email-and-public-module-code.md)).
+- **The "No entra" list** ([ADR-0101](../adr/0101-public-repo.md)): check it before writing to the repo, an issue, a PR or a commit. A hit is stop 2. At moment 1, warn if the ticket activates the trigger to go private (the first paying customer; the code of the business modules does not, [ADR-0101](../adr/0101-public-repo.md)).
 - **Artifacts**: everything that reaches GitHub (issue sections, comments, PRs, commits) is published by the orchestrator, including what read-only subagents return.
 
 ## State

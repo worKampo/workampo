@@ -60,7 +60,7 @@ it('logs nothing without X-Client-Version', async () => {
 })
 
 // Ticket 95: the version headers and the client version in Sentry (ADR-0059). Made-up hashes and
-// dates (ADR-0043).
+// dates (ADR-0101).
 const OWN_VERSION = 'a1b2c3d4e5f6'
 const BUILD_DATE = '2026-01-01T00:00:00Z'
 const LATER = '2100-01-01T00:00:00Z'

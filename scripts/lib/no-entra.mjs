@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-// Shapes from the "No entra" list of the public repo (ADR-0043, ADR-0064).
+// Shapes from the "No entra" list of the public repo (ADR-0101, ADR-0064).
 export const SECRET_SHAPES = [
   /gh[pousr]_[A-Za-z0-9]{20,}/,
   /github_pat_[A-Za-z0-9_]{20,}/,

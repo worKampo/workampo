@@ -36,7 +36,7 @@ rootRoute.addChildren([
   }),
 ])
 
-// A made-up reference (ADR-0043).
+// A made-up reference (ADR-0101).
 const REFERENCE = '7F3K-92QD'
 const NORTHWIND = { name: 'Northwind Logistics', slug: 'northwind', role: 'owner' }
 const NOT_FOUND = { level: 1, name: 'Página no encontrada' } as const

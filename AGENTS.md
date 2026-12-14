@@ -82,7 +82,7 @@ Code, identifiers, comments, commits, PR titles, tests, this file, agents, proce
 
 ## 8. No entra (public repo)
 
-The repo is public ([ADR-0043](docs/adr/0043-public-repo.md)). None of this enters code, `docs/`, issues, PRs or commit messages:
+The repo is public ([ADR-0101](docs/adr/0101-public-repo.md)). None of this enters code, `docs/`, issues, PRs or commit messages:
 
 | Does not enter                                                                                                                                  | Where it goes                                            |
 | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
@@ -93,4 +93,4 @@ The repo is public ([ADR-0043](docs/adr/0043-public-repo.md)). None of this ente
 | Exact anti-abuse thresholds                                                                                                                     | Environment variables                                    |
 | Source maps of the web                                                                                                                          | Sentry only                                              |
 
-The code of the business modules (Ganado the first) is public and does enter ([ADR-0099](docs/adr/0099-mvp-phases-own-login-email-and-public-module-code.md)); only the business strategy stays out. Emails allowed: the project's noreply and the test domains listed in [review](docs/process/review.md#no-entra). Before writing anything to the repo, an issue or a PR, check it against this list. If the person asks to include something on it, that is a mandatory stop: say why and where it goes instead.
+The code of the business modules (Ganado the first) is public and does enter ([ADR-0101](docs/adr/0101-public-repo.md)); only the business strategy stays out. Emails allowed: the project's noreply and the test domains listed in [review](docs/process/review.md#no-entra). Before writing anything to the repo, an issue or a PR, check it against this list. If the person asks to include something on it, that is a mandatory stop: say why and where it goes instead.

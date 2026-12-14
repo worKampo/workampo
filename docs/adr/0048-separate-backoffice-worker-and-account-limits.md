@@ -28,7 +28,7 @@ The backoffice needs stronger isolation than the company app (security). The Clo
 | Subrequests | 50 per invocation | Request | Bulk operations in batches |
 | D1 queries | 50 per invocation (`batch()` = 1) | Request | Reinforces [ADR-0010](0010-shard-1-from-v1.md) |
 
-- **Cron rule**: **a single cron trigger per Worker** that dispatches the internal tasks (cleanup of sessions and redemption codes, aggregates); tasks that do not need to run inside Cloudflare (backups, staging reset, drills, opening recurring issues) are **scheduled GitHub Actions** (no cost in a public repo, [ADR-0043](0043-public-repo.md)).
+- **Cron rule**: **a single cron trigger per Worker** that dispatches the internal tasks (cleanup of sessions and redemption codes, aggregates); tasks that do not need to run inside Cloudflare (backups, staging reset, drills, opening recurring issues) are **scheduled GitHub Actions** (no cost in a public repo, [ADR-0043](archive/0043-public-repo.md)).
 - **External monitor**: only `/health`, every 5 minutes (≈ 600 requests/day across both environments and both Workers).
 
 ## Consequences

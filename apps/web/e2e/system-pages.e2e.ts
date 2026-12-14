@@ -6,7 +6,7 @@ import { APP_NAME } from '@workampo/i18n'
 
 test.use({ locale: 'es-ES' })
 
-// A made-up reference (ADR-0043).
+// A made-up reference (ADR-0101).
 const REFERENCE = '7F3K-92QD'
 const NOT_FOUND = { level: 1, name: 'Página no encontrada' } as const
 const FAILED = { level: 1, name: 'Algo ha ido mal' } as const

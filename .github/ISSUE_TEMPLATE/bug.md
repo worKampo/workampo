@@ -23,4 +23,4 @@ Then
 <!-- sev:1, sev:2 or sev:3 (D39). -->
 
 ## Evidence
-<!-- Never secrets or customer data (D43). -->
+<!-- Never secrets or customer data (ADR-0101). -->

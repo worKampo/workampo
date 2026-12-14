@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { chooseProvider } from './choose-provider'
 
-// ADR-0071: company demand, then a provider the user has, then the country rule, then the default.
+// ADR-0100: company demand, then a provider the user has, then the country rule, then the default.
 const base = {
   userProviders: [] as string[],
   countryProviders: { ES: 'country' },
