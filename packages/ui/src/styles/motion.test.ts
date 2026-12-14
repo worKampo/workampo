@@ -50,7 +50,15 @@ describe('motion tokens and entrances (#310)', () => {
       true,
     ) // rise
     expect(some((body) => /0?\.97/.test(body) && /opacity/.test(body))).toBe(true) // grow
-    expect(some((body) => /clip-path/.test(body) && /opacity/.test(body))).toBe(true) // unfold down
+    expect(
+      some(
+        (body) =>
+          /clip-path/.test(body) &&
+          /opacity/.test(body) &&
+          /round/.test(body) &&
+          /opacity:\s*0?\.4\b/.test(body),
+      ),
+    ).toBe(true) // unfold down, rounded like the menu, from opacity .4
     expect(
       some((body) => /translate(X)?\(|translate:/.test(body) && !/translateY/.test(body)),
     ).toBe(true) // slide

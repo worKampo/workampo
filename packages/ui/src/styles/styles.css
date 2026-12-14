@@ -115,12 +115,12 @@
   }
   @keyframes unfold-down {
     from {
-      opacity: 0;
-      clip-path: inset(0 0 100% 0);
+      opacity: 0.4;
+      clip-path: inset(0 0 100% 0 round var(--radius-xl));
     }
     to {
       opacity: 1;
-      clip-path: inset(0 0 0 0);
+      clip-path: inset(0 round var(--radius-xl));
     }
   }
   @keyframes slide-in {
