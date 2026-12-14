@@ -140,13 +140,13 @@ Everything that opens or closes has an effect, now and in every future screen; n
 | Side menu of tablet and phone | Slides in from the start edge (from the right in RTL) | `--motion-slow` |
 | Scrim | Opacity | `--motion-slow` |
 
-The direction follows the side the menu really opens on (`data-side`), so a menu that Radix turns for lack of room enters from where it is.
+The direction follows the side the menu really opens on (`data-side`), so a menu that Radix turns for lack of room enters from where it is. When Radix turns it while it is open (the page scrolls or the window shrinks), the entrance does not play again.
 
 **What opens inside the page** (a section of the side menu, the figures of a table, a branch of a tree) unfolds and folds, pushing what is below, in both directions, about 150 ms. `packages/ui` has none yet; the first one brings its token.
 
 **What does not move**: the content of the page; going from one page to another, where the new page appears at once with no fade or slide, since in a work app instant feels faster and the sidebar and header stay still (the person, 2026-12-12; the backoffice too); toasts; tooltips. The exceptions that already have their rule stay as they are: the [skeleton](components.md#skeleton)'s shimmer, the [app loader](components.md#app-loader)'s bar, the button's spinner and the [rail](#app-shell), which unfolds on hover.
 
-**Reduced motion** (`prefers-reduced-motion: reduce`): nothing moves. Everything appears and goes at once, and neither the skeleton's shimmer nor the loader's bar runs. Components apply their entrance only through `motion-safe:`, and plain `animation` rules sit in `@media (prefers-reduced-motion: no-preference)`.
+**Reduced motion** (`prefers-reduced-motion: reduce`): nothing moves. Everything appears and goes at once, and neither the skeleton's shimmer nor the loader's bar runs. Components apply their entrance only through `motion-safe:`, and plain `animation` rules sit in `@media (prefers-reduced-motion: no-preference)`. The one exception is the static [app loader](components.md#app-loader)'s 300 ms wait before it shows (`app-loader-wait`): it is a delay, not motion, so it stays, and a fast load shows no flash of the logo.
 
 **Tokens** (`tokens.css`): `--motion-fast` 140 ms, `--motion-unfold` 180 ms, `--motion-slow` 200 ms and the curve `--ease-out` (`cubic-bezier(.2, 0, 0, 1)`), used by every entrance. A component never writes its own time or curve.
 
