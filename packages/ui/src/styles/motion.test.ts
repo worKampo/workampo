@@ -46,19 +46,11 @@ describe('motion tokens and entrances (#310)', () => {
     expect(
       some((body) => /opacity/.test(body) && !/transform|translate|scale|clip-path/.test(body)),
     ).toBe(true) // fade
-    expect(some((body) => /4px/.test(body) && /0?\.98/.test(body) && /opacity/.test(body))).toBe(
-      true,
-    ) // rise
+    expect(css).toMatch(/--menu-from-transform:\s*translateY\(4px\) scale\(0?\.98\)/) // rise
     expect(some((body) => /0?\.97/.test(body) && /opacity/.test(body))).toBe(true) // grow
-    expect(
-      some(
-        (body) =>
-          /clip-path/.test(body) &&
-          /opacity/.test(body) &&
-          /round/.test(body) &&
-          /opacity:\s*0?\.4\b/.test(body),
-      ),
-    ).toBe(true) // unfold down, rounded like the menu, from opacity .4
+    expect(css).toMatch(/--menu-from-opacity:\s*0?\.4;/) // unfold down, from opacity .4
+    expect(css).toMatch(/--menu-from-clip:\s*inset\(0 0 100% 0 round var\(--radius-xl\)\)/)
+    expect(some((body) => /clip-path/.test(body) && /round/.test(body))).toBe(true) // rounded like the menu
     expect(
       some((body) => /translate(X)?\(|translate:/.test(body) && !/translateY/.test(body)),
     ).toBe(true) // slide

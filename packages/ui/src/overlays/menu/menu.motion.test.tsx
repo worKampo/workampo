@@ -1,14 +1,15 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { runsWith } from '../../styles/motion.test-support'
+import { css, runsWith } from '../../styles/motion.test-support'
 import { MenuItem } from './item/menu-item'
 import { Menu } from './menu'
 import { MenuContent } from './menu-content'
 import { MenuTrigger } from './menu-trigger'
 
 // Ticket #310: an open menu enters once, from its side: hanging down it unfolds (--motion-unfold),
-// rising it rises (--motion-fast). Closing is instant. Gated by motion-safe:. jsdom runs no animation,
-// so the classes are the contract.
+// rising it rises (--motion-fast). Closing is instant. Gated by motion-safe:. One animation name for both
+// sides: a side change only changes custom properties, so it never plays again. jsdom runs no animation,
+// so the classes and the CSS text are the contract.
 async function openMenu() {
   render(
     <Menu>
@@ -22,35 +23,45 @@ async function openMenu() {
   return screen.findByRole('menu')
 }
 
-function classesFor(menu: HTMLElement, side: string) {
-  return menu.className
-    .split(/\s+/)
-    .filter((name) => name.includes(`data-[side=${side}]`) && name.includes('motion-safe:'))
+const animations = (menu: HTMLElement) =>
+  menu.className.split(/\s+/).filter((name) => /animate-/.test(name))
+
+// What the side rule of menu-side sets: its duration token.
+function sideDuration(side: string): string {
+  const rule = css.match(new RegExp(`data-side="${side}"\\]\\s*\\{([^}]*)\\}`))?.[1] ?? ''
+  return rule.match(/animation-duration:\s*var\((--motion-[\w-]+)\)/)?.[1] ?? ''
 }
 
 describe('menu entrance (#310)', () => {
-  it('opening to the bottom unfolds down with --motion-unfold, only with motion', async () => {
+  it('has one motion-safe animation, whose name does not depend on data-side', async () => {
     const menu = await openMenu()
-    const classes = classesFor(menu, 'bottom')
+    const classes = animations(menu)
 
-    expect(classes.length).toBeGreaterThanOrEqual(1)
-    expect(runsWith(classes, '--motion-unfold')).toBe(true)
+    expect(classes).toHaveLength(1)
+    expect(classes[0]).not.toContain('data-[side')
+    expect(runsWith(classes, '--motion-unfold')).toBe(true) // the default duration, bottom's
   })
 
-  it('opening to the top rises with --motion-fast, only with motion', async () => {
+  it('keeps the same animation when Radix turns the menu while it is open', async () => {
     const menu = await openMenu()
-    const classes = classesFor(menu, 'top')
+    const before = animations(menu)
 
-    expect(classes.length).toBeGreaterThanOrEqual(1)
-    expect(runsWith(classes, '--motion-fast')).toBe(true)
+    menu.setAttribute('data-side', 'top')
+    expect(animations(menu)).toEqual(before)
+    menu.setAttribute('data-side', 'bottom')
+    expect(animations(menu)).toEqual(before)
+    expect(menu.className).toContain('menu-side')
+  })
+
+  it('each side gets its duration token: bottom unfolds, top rises', () => {
+    expect(sideDuration('bottom')).toBe('--motion-unfold')
+    expect(sideDuration('top')).toBe('--motion-fast')
   })
 
   it('every animation class of the menu is motion-safe and has no exit animation', async () => {
     const menu = await openMenu()
-    const animated = menu.className.split(/\s+/).filter((name) => /animate-/.test(name))
 
-    expect(animated.length).toBeGreaterThanOrEqual(2)
-    for (const name of animated) {
+    for (const name of animations(menu)) {
       expect(name).toContain('motion-safe:')
       expect(name).not.toContain('data-[state=closed]')
     }
