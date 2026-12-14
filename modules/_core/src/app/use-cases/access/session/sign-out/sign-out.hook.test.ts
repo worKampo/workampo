@@ -1,5 +1,5 @@
-import { act, renderHook } from '@testing-library/react'
-import { expect, it } from 'vitest'
+import { act, renderHook, waitFor } from '@testing-library/react'
+import { expect, it, vi } from 'vitest'
 import { hookWrapper } from '../../../_shared/testing/hook-wrapper'
 import { ME_QUERY_KEY } from '../../_api/query-keys'
 import { useSignOut } from './sign-out.hook'
@@ -25,4 +25,18 @@ it('@id:access-96-14 signing out drops the company data the previous person load
   await act(() => result.current.mutateAsync())
 
   expect(queryClient.getQueryData(companyKey)).toBeUndefined()
+})
+
+it('a callback of the hook runs after signing out even when the caller has unmounted, and not when it fails', async () => {
+  const onSignedOut = vi.fn()
+  const ok = hookWrapper(() => new Response(null, { status: 204 }))
+  const first = renderHook(() => useSignOut({ onSignedOut }), { wrapper: ok.wrapper })
+  act(() => first.result.current.mutate())
+  first.unmount()
+  await waitFor(() => expect(onSignedOut).toHaveBeenCalledTimes(1))
+
+  const down = hookWrapper(() => new Response('down', { status: 503 }))
+  const second = renderHook(() => useSignOut({ onSignedOut }), { wrapper: down.wrapper })
+  await act(() => second.result.current.mutateAsync().catch(() => undefined))
+  expect(onSignedOut).toHaveBeenCalledTimes(1)
 })

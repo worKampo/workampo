@@ -10,9 +10,9 @@ import {
 } from '@workampo/ui/layout'
 import { Trans, useTranslation } from 'react-i18next'
 import { useMe } from '#app/use-cases/access/me.hook'
-import { useSignOut } from '#app/use-cases/access/session/sign-out/sign-out.hook'
 import { useCompanyContext } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
 import { AccountMenu } from '../../../_shared/account-menu/account-menu'
+import { useAccountSignOut } from '../../../_shared/account-menu/account-sign-out.hook'
 import { DocumentTitleProvider } from '../../../_shared/document-title/document-title'
 import { CompanySection } from '../../../_shared/menu/company-section'
 import { CoreMenuIcons } from '../../../_shared/menu/core-menu-icons'
@@ -31,7 +31,7 @@ export function CompanyShell() {
   const { data: me } = useMe()
   // Per company and person: another person in the same browser gets their own menu.
   const memory = useShellMemory(`app:${slug}:${me?.id ?? ''}`)
-  const signOut = useSignOut()
+  const signOut = useAccountSignOut()
 
   // The loader cached the context before the shell renders.
   if (!company) return null
