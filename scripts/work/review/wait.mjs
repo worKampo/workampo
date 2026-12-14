@@ -34,9 +34,10 @@ export function ticketSize(io, { repository, number }) {
 // a notice). Its answer is a review with a body submitted after the request: an empty one is a
 // reply in a thread, which is a review too, and its summary, posted before the request, is not an
 // answer. A check run of the head titled "rate limited" and completed after the request is its
-// answer too, with or without a comment. The time of the request while CodeRabbit has not answered
-// it, else null.
-export function isReviewAsked(io, { repository, number, config, limitedAt }) {
+// answer too, with or without a comment; so is its check run completed `success` after it, when its
+// title is no known notice. Returns the time of the request while CodeRabbit has not answered it,
+// else null.
+export function isReviewAsked(io, { repository, number, config, limitedAt, finishedAt }) {
   const trusted = [config.github.account, `${config.github.agentsApp.name}[bot]`]
   // Oldest first, by id: unlike created_at, it orders comments posted in the same second.
   const comments = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
@@ -45,6 +46,10 @@ export function isReviewAsked(io, { repository, number, config, limitedAt }) {
   )
   if (asked < 0) return null
   if (limitedAt && Date.parse(limitedAt) >= Date.parse(comments[asked].created_at ?? ''))
+    return null
+  // Its check completed `success` at or after the request answers it too (it may only edit its
+  // summary), like the rate-limited one.
+  if (finishedAt && Date.parse(finishedAt) >= Date.parse(comments[asked].created_at ?? ''))
     return null
 
   const askedAt = Date.parse(comments[asked].created_at ?? '')
@@ -91,7 +96,18 @@ export function reviewChecks(io, { repository, number }) {
   const limitedAt = isLimited ? (run.completed_at ?? null) : null
   // The service failed: no review will come from this run.
   const isFailed = FAILED.includes(run?.conclusion)
+  const isFinished = run?.conclusion === 'success' && !checkNotice(run)
+  const finishedAt = isFinished ? (run.completed_at ?? null) : null
   const sourceryRun = runs.find((r) => r.name === 'Sourcery review') ?? null
 
-  return { sha, pending, notice: checkNotice(run), isLimited, limitedAt, isFailed, sourceryRun }
+  return {
+    sha,
+    pending,
+    notice: checkNotice(run),
+    isLimited,
+    limitedAt,
+    finishedAt,
+    isFailed,
+    sourceryRun,
+  }
 }

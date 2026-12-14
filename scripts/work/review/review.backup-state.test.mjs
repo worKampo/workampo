@@ -17,12 +17,12 @@ import {
 
 // Ticket 469: Sourcery's one round does not depend on CodeRabbit's request time, and its check
 // states (skipped, failed, completed before a re-ask) are told apart.
-async function run({ comments = [], checks, reviews = [], prLabels = [], wait = false }) {
+async function run({ comments = [], checks, reviews = [], prLabels = [], wait = false, now }) {
   const responses = prResponses({ checks: [], issueComments: comments, prLabels })
   responses[`gh api ${REPO}/commits/${HEAD}/check-runs`] = lines(checks)
   responses[`gh api ${REPO}/pulls/7/reviews`] = lines(reviews)
   responses[`gh api ${REPO}/pulls/7/comments`] = ''
-  const io = fakeIo(responses) // the fake clock reads 2026-12-14 12:00 UTC
+  const io = fakeIo(responses, now && { now }) // the fake clock reads 2026-12-14 12:00 UTC unless given
   let error
   try {
     await review(io, { args: { numbers: [7], ...(wait && { wait }) }, config: CONFIG })
@@ -141,4 +141,63 @@ test('review: a failed Sourcery with CodeRabbit reviewed prints its line alone, 
 
   assert.ok(report.split('\n').includes(DID_NOT('failure')))
   assert.doesNotMatch(report, /^Stop:/m)
+})
+
+// A CodeRabbit check completed `success` at or after the request answers it, with no new comment
+// and no review (it edits its summary): no clock, no proposal.
+const FINISHED = (at) => ({
+  name: 'CodeRabbit',
+  status: 'completed',
+  conclusion: 'success',
+  completed_at: at,
+  output: { title: 'Finished', summary: 'SUMMARY' },
+})
+const ASKED_AT_10_06 = request('workampo-dev', '2026-12-14T10:06:00Z')
+
+test('review: a CodeRabbit check success after the request answers it: no "still reviewing", no Sourcery, --wait ends', async () => {
+  const { report, error, io } = await run({
+    comments: [ASKED_AT_10_06],
+    checks: [FINISHED('2026-12-14T10:16:00Z')],
+    now: '2026-12-14T10:50:00Z',
+    wait: true,
+  })
+
+  assert.equal(error, undefined)
+  assert.equal(io.sleeps.length, 0)
+  assert.match(report, /CodeRabbit round/)
+  assert.doesNotMatch(report, /still reviewing|Sourcery|not a clean round/)
+})
+
+test('review: a CodeRabbit check success before the request does not answer it: still the overdue proposal', async () => {
+  const { report } = await run({
+    comments: [ASKED_AT_10_06],
+    checks: [FINISHED('2026-12-14T10:00:00Z')],
+    now: '2026-12-14T10:50:00Z',
+  })
+
+  assert.match(report, /CodeRabbit has not answered the review asked at 2026-12-14 10:06 UTC/)
+  assert.ok(report.includes(ASK))
+})
+
+test('review: a failed Sourcery check with no label and no comment (it removes its label) still says it did not review, with no new proposal', async () => {
+  const { report } = await run({ comments: [OVERDUE], checks: [DONE, failed('failure')] })
+
+  assert.ok(report.split('\n').includes(DID_NOT('failure')))
+  assert.ok(report.split('\n').includes(NO_AI))
+  assert.ok(!report.includes(ASK))
+})
+
+test('review: a CodeRabbit check success titled "Manual review required" after the request is no answer: the overdue proposal', async () => {
+  const manual = {
+    ...FINISHED('2026-12-14T10:16:00Z'),
+    output: { title: 'Review skipped: manual review required for this OSS repository' },
+  }
+  const { report } = await run({
+    comments: [ASKED_AT_10_06],
+    checks: [manual],
+    now: '2026-12-14T10:46:00Z',
+  })
+
+  assert.match(report, /CodeRabbit has not answered the review asked at 2026-12-14 10:06 UTC/)
+  assert.ok(report.includes(ASK))
 })

@@ -64,7 +64,13 @@ export async function review(io, { args, config }) {
   let backup
   for (let tries = 1; ; tries++) {
     check = reviewChecks(io, { repository, number })
-    const asked = isReviewAsked(io, { repository, number, config, limitedAt: check.limitedAt })
+    const asked = isReviewAsked(io, {
+      repository,
+      number,
+      config,
+      limitedAt: check.limitedAt,
+      finishedAt: check.finishedAt,
+    })
     backup = readBackup(io, { repository, number, trusted, check, askedAt: asked })
     // CodeRabbit is not waited for again once it is down: the report proposes the backup reviewer.
     const pending = check.pending.filter((name) => !(backup.down && name === CODERABBIT.name))
@@ -89,7 +95,9 @@ export async function review(io, { args, config }) {
   // when the notice came after its last review; no other cause is once CodeRabbit has reviewed.
   const issueComments = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
   const found = currentNotice(latestCommentNotice(issueComments), check.notice)
-  const notice = found && isInForce(found, reviews) ? found : null
+  // "Manual review required" says CodeRabbit was not asked: not so once a request went unanswered.
+  const isStale = found?.cause === 'manual' && backup.down
+  const notice = found && !isStale && isInForce(found, reviews) ? found : null
   const size = ['bot', 'unknown'].includes(notice?.cause)
     ? ticketSize(io, { repository, number })
     : null

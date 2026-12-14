@@ -35,7 +35,7 @@ export function sourceryState({ comments, reviews, labels, run, trusted }) {
     asked,
     reviewed,
     skipped: skipped ? (run.output?.title ?? '') : null,
-    failed: ended && !skipped && asked ? run.conclusion : null,
+    failed: ended && !skipped ? run.conclusion : null,
     pending: asked && !reviewed && !isDone,
   }
 }
