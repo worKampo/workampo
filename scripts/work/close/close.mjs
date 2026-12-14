@@ -1,4 +1,5 @@
 import { moveCard } from '../board/move-card.mjs'
+import { closePrdOfLast } from '../board/prd-card.mjs'
 import { assertIdentity } from '../github/identity.mjs'
 import { actor, ghJson, ticketFromBranch, viewIssue } from '../github-cli.mjs'
 import { syncMaster } from '../sync/sync.mjs'
@@ -39,7 +40,7 @@ function unmergedPr(io, { number, config }) {
 export function close(io, { args, config }) {
   assertIdentity(config, io)
   const [number] = args.numbers
-  const issue = viewIssue(io, { number, fields: 'number,url,state', config })
+  const issue = viewIssue(io, { number, fields: 'number,url,state,body', config })
   const act = actor(args, io)
   if (issue.state === 'CLOSED') {
     io.log(`#${number} is already closed.`)
@@ -74,6 +75,8 @@ export function close(io, { args, config }) {
     ])
   }
   moveCard(io, { issueUrl: issue.url, column: 'Done', args, config })
+  // Ticket 417: the last open ticket of a PRD closes it.
+  closePrdOfLast(io, { issue, args, config })
   // After the merge, so the main folder sees it (ADR-0093).
   syncMaster(io, { args, config })
 }

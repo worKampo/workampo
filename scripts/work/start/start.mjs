@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { moveCard } from '../board/move-card.mjs'
+import { hasCard, startPrd } from '../board/prd-card.mjs'
 import { hasLabel, sizeOf } from '../board/ticket-fields.mjs'
 import { assertIdentity } from '../github/identity.mjs'
 import { fetchRef, push, remoteOf } from '../github/push.mjs'
@@ -132,6 +133,8 @@ export function start(io, { args, config }) {
     ])
   }
   moveCard(io, { issueUrl: issue.url, column: size === 'S' ? 'Build' : 'Define', args, config })
+  // Ticket 417: the PRD's card follows its first ticket into Build.
+  if (hasCard(parent, config)) startPrd(io, { prd: parent, args, config })
   push(io, { branch, args, config })
   io.log(
     `#${number} started on ${branch} in the ticket folder ${folder.name} (${folder.dir}): open its session there.`,
