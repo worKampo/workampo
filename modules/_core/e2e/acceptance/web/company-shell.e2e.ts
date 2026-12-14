@@ -1,4 +1,4 @@
-import { type APIRequestContext, expect, type Page, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { APP_NAME } from '@workampo/i18n'
 import {
   newEmail,
@@ -6,48 +6,29 @@ import {
   sessionToken,
   signInWithCode,
 } from '../../../../../e2e/support/acceptance-support'
+import {
+  createCompany,
+  escapeRegExp,
+  MOBILE,
+  openOwnCompany,
+  RAIL_WIDTH,
+  random,
+} from './company-shell.test-support'
 
 test.use({ locale: 'es-ES' })
 
 // Seed (packages/db/seed): linked@example.com owns Clínica Norte, Northwind and Sol Bakery.
 const IN_THREE = 'linked@example.com'
-const MOBILE = { width: 375, height: 812 }
-// The shell's rail is 64 px wide (issue #92, "Anatomía").
-const RAIL_WIDTH = 64
-
-const random = () => crypto.randomUUID().slice(0, 8)
-const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-
-async function createCompany(
-  api: APIRequestContext,
-  { name, slug }: { name: string; slug: string },
-) {
-  const response = await api.post('/api/companies', {
-    headers: { 'Idempotency-Key': crypto.randomUUID() },
-    data: { name, slug, defaultLanguage: 'es', userName: 'E2E' },
-  })
-  expect(response.status()).toBe(201)
-}
-
-// A new account that owns one company and is inside it, on its home.
-async function openOwnCompany(page: Page, name = 'Northwind Logistics') {
-  const email = newEmail()
-  await signInWithCode(page, email)
-  const slug = `e2e-northwind-${random()}`
-  await createCompany(page.request, { name, slug })
-  await page.goto(`/c/${slug}`)
-  await expect(page.getByRole('heading', { name: `Bienvenido a ${name}` })).toBeVisible()
-  return { email, slug }
-}
-
-test('@id:companies-92-1 the home shows the side menu with the company, my role and «Inicio» as current', async ({
+test('@id:companies-92-1 the home shows the side menu with the company alone, its role in a tooltip, and «Inicio» as current', async ({
   page,
 }) => {
   await openOwnCompany(page)
 
   const company = page.getByRole('link', { name: /Northwind Logistics/ })
   await expect(company).toBeVisible()
-  await expect(company).toContainText('Propietario')
+  await expect(company).not.toContainText('Propietario')
+  await company.hover()
+  await expect(page.getByRole('tooltip')).toHaveText('Northwind Logistics · Propietario')
   const home = page.getByRole('navigation').getByRole('link', { name: 'Inicio' })
   await expect(home).toBeVisible()
   await expect(home).toHaveAttribute('aria-current', 'page')
@@ -123,13 +104,13 @@ test('@id:companies-92-6 on a phone the side menu opens over the page and Esc cl
   await expect(open).toBeFocused()
 })
 
-test('@id:companies-92-7 on a desktop the folded menu is a bar of icons, each keeping its name', async ({
+test('@id:companies-92-7 on a desktop the released menu is a bar of icons, each keeping its name', async ({
   page,
 }) => {
   await page.clock.install()
   await openOwnCompany(page)
 
-  const fold = page.getByRole('button', { name: 'Plegar menú lateral' })
+  const fold = page.getByRole('button', { name: 'Soltar menú lateral' })
   await expect(fold).toBeVisible()
   await fold.click()
   await page.mouse.move(1000, 400)
@@ -221,11 +202,11 @@ test('@id:companies-92-11 a slow load shows the app loader, still with reduced m
   ).toBeVisible()
 })
 
-test('@id:companies-196-1 hovering the folded rail unfolds it over the page, and pinning it pushes the page', async ({
+test('@id:companies-196-1 hovering the released menu unfolds it over the page, and pinning it pushes the page', async ({
   page,
 }) => {
   await openOwnCompany(page)
-  const fold = page.getByRole('button', { name: 'Plegar menú lateral' })
+  const fold = page.getByRole('button', { name: 'Soltar menú lateral' })
   await expect(fold).toBeVisible()
   await fold.click()
   await page.mouse.move(1000, 400)
@@ -241,7 +222,7 @@ test('@id:companies-196-1 hovering the folded rail unfolds it over the page, and
   await pin.click()
 
   await expect.poll(async () => (await main.boundingBox())?.x).toBeGreaterThanOrEqual(256)
-  const collapse = page.getByRole('button', { name: 'Plegar menú lateral' })
+  const collapse = page.getByRole('button', { name: 'Soltar menú lateral' })
   await expect(collapse).toBeVisible()
   const company = await page.getByRole('link', { name: /Northwind Logistics/ }).boundingBox()
   const button = await collapse.boundingBox()
@@ -251,7 +232,7 @@ test('@id:companies-196-1 hovering the folded rail unfolds it over the page, and
   expect(button.y + button.height / 2).toBeLessThan(company.y + company.height)
 })
 
-test('@id:companies-196-2 on a phone the side menu holds the company, the navigation and my user at the bottom', async ({
+test('@id:companies-196-2 on a phone the side menu holds the company, «Inicio» on top, the navigation and my user at the bottom', async ({
   page,
 }) => {
   await page.setViewportSize(MOBILE)
@@ -266,6 +247,7 @@ test('@id:companies-196-2 on a phone the side menu holds the company, the naviga
   const menu = page.getByRole('dialog')
   await expect(menu.getByRole('link', { name: /Northwind Logistics/ })).toBeVisible()
   await expect(menu.getByRole('link', { name: 'Inicio' })).toBeVisible()
+  await expect(menu.getByRole('button', { name: 'Sobre worKampo' })).toBeVisible()
   const account = menu.getByRole('button', { name: /E2E/ })
   await expect(account).toBeVisible()
   const nav = await menu.getByRole('navigation').boundingBox()
@@ -274,7 +256,7 @@ test('@id:companies-196-2 on a phone the side menu holds the company, the naviga
   expect(user.y).toBeGreaterThanOrEqual(nav.y + nav.height)
 })
 
-test('@id:companies-196-3 on a desktop Tab goes through the company, folding, the navigation, «Sobre worKampo» and the user', async ({
+test('@id:companies-196-3 on a desktop Tab goes through the company, «Soltar menú lateral», «Inicio», «Sobre worKampo» and the user', async ({
   page,
 }) => {
   await openOwnCompany(page)
@@ -283,7 +265,7 @@ test('@id:companies-196-3 on a desktop Tab goes through the company, folding, th
 
   for (const stop of [
     page.getByRole('link', { name: /Northwind Logistics/ }),
-    page.getByRole('button', { name: 'Plegar menú lateral' }),
+    page.getByRole('button', { name: 'Soltar menú lateral' }),
     page.getByRole('navigation').getByRole('link', { name: 'Inicio' }),
     page.getByRole('button', { name: 'Sobre worKampo' }),
     page.getByRole('button', { name: /E2E/ }),
