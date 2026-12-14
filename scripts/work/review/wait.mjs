@@ -1,9 +1,11 @@
-// `pnpm work review`: what to wait for: the reviewers' check runs, a review asked for and the
+// `pnpm work review`: what to wait for: the reviewers' check runs, a review asked for, the notice in
+// force, the backup reviewer's state (one poll reads the PR's comments and reviews once) and the
 // ticket's size.
 
 import { sizeOf } from '../board/ticket-fields.mjs'
-import { checkNotice } from '../coderabbit/notice.mjs'
+import { checkNotice, currentNotice, latestCommentNotice } from '../coderabbit/notice.mjs'
 import { ticketFromBranch } from '../github-cli.mjs'
+import { readBackup } from '../sourcery/backup.mjs'
 import { CODEQL, CODERABBIT, FINISHED, ghList, isCodeRabbit, LIMITED } from './reviewers.mjs'
 
 // The title of CodeRabbit's check run when its plan's limit stopped the review.
@@ -120,4 +122,62 @@ export function reviewChecks(io, { repository, number }) {
     failedAt,
     sourceryRun,
   }
+}
+
+// A notice still tells why the latest push was not reviewed: always a limit; too many files unless
+// a review came after it (a check run's notice with no time is the head's, so still in force).
+function isInForce(notice, reviews) {
+  if (notice.cause === 'limit' || !reviews.length) return true
+  if (notice.cause !== 'files') return false
+  const lastReview = Math.max(...reviews.map((r) => Date.parse(r.submitted_at ?? '') || 0))
+
+  return !notice.at || Date.parse(notice.at) > lastReview
+}
+
+// Why CodeRabbit did not review, from the newer of its notice comment and its check run's title
+// (docs/process/cycle.md): a limit is also named when it has reviewed before, and too many files
+// when the notice came after its last review; no other cause is once CodeRabbit has reviewed.
+function noticeInForce({ check, comments, reviews, backup }) {
+  const found = currentNotice(latestCommentNotice(comments), check.notice)
+  if (!found) return null
+  const at = Date.parse(found.at ?? '')
+  // Its check finished after the notice: CodeRabbit answered a later request, the notice is over.
+  const isAnswered = Date.parse(check.finishedAt ?? '') > at
+  // "Manual review required" says CodeRabbit was not asked: not so once a request went unanswered;
+  // an unknown notice older than that request answered an earlier one, not this one.
+  const isBefore = at < Date.parse(backup.askedAt ?? '')
+  const isStale =
+    Boolean(backup.down) && (found.cause === 'manual' || (found.cause === 'unknown' && isBefore))
+
+  return !isAnswered && !isStale && isInForce(found, reviews) ? found : null
+}
+
+// One poll: the head's checks, then the PR's comments and reviews read once, so every decision of
+// the poll sees the same request.
+export function poll(io, { repository, number, config, trusted }) {
+  const check = reviewChecks(io, { repository, number })
+  const comments = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
+  const reviews = ghList(io, { path: `repos/${repository}/pulls/${number}/reviews` })
+  const asked = isReviewAsked(io, {
+    repository,
+    number,
+    config,
+    limitedAt: check.limitedAt,
+    finishedAt: check.finishedAt,
+    comments,
+    reviews,
+  })
+  const backup = readBackup(io, {
+    repository,
+    number,
+    trusted,
+    check,
+    askedAt: asked,
+    comments,
+    reviews,
+  })
+  const codeRabbit = reviews.filter(isCodeRabbit)
+  const notice = noticeInForce({ check, comments, reviews: codeRabbit, backup })
+
+  return { check, asked, backup, notice, reviews: codeRabbit }
 }

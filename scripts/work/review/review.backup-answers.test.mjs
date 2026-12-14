@@ -10,6 +10,8 @@ import {
   prResponses,
   REPO,
   request,
+  SOURCERY,
+  sourceryCheck,
 } from './review.test-support.mjs'
 
 // Ticket 469, PR review round 1: when CodeRabbit counts as down or at its limit, which notices are
@@ -20,9 +22,10 @@ async function run({
   statuses = [],
   reviews = [],
   files,
+  diff,
   wait = false,
 }) {
-  const responses = prResponses({ checks: [], statuses, issueComments: comments, files })
+  const responses = prResponses({ checks: [], statuses, issueComments: comments, files, diff })
   responses[`gh api ${REPO}/commits/${HEAD}/check-runs`] = lines(checks)
   responses[`gh api ${REPO}/pulls/7/reviews`] = lines(reviews)
   responses[`gh api ${REPO}/pulls/7/comments`] = ''
@@ -123,6 +126,60 @@ test('review: CodeRabbit down on a PR over 100 reviewable files: no Sourcery, th
     report,
     /This PR has 101 reviewable files, more than 100: Sourcery skips large PRs too\./,
   )
+  assert.ok(report.split('\n').includes(NO_AI))
+  assert.ok(!report.includes(ASK))
+})
+
+// Sourcery's own limit: 150,000 diff characters (its comment on PR 471, 2026-12-14).
+const diffOf = (length) => 'x'.repeat(length)
+
+test('review: CodeRabbit down on a PR whose diff passes 150,000 characters: no Sourcery, the stop without an AI reviewer', async () => {
+  const { report } = await run({ comments: [OVERDUE], diff: diffOf(150_001) })
+
+  assert.match(
+    report,
+    /This PR's diff has 150,001 characters, more than Sourcery's limit of 150,000: Sourcery would skip it\./,
+  )
+  assert.ok(report.split('\n').includes(NO_AI))
+  assert.ok(!report.includes(ASK))
+})
+
+test('review: CodeRabbit down on a PR whose diff is exactly 150,000 characters: Sourcery proposed', async () => {
+  const { report } = await run({ comments: [OVERDUE], diff: diffOf(150_000) })
+
+  assert.ok(report.includes(ASK))
+})
+
+test('review: CodeRabbit down and the diff cannot be read: Sourcery proposed, as before', async () => {
+  const { report } = await run({
+    comments: [OVERDUE],
+    diff: () => {
+      throw new Error('HTTP 406: diff too large')
+    },
+  })
+
+  assert.ok(report.includes(ASK))
+  assert.doesNotMatch(report, /characters/)
+})
+
+test('review: Sourcery skipped with its "larger than the review limit" comment: the reason in our words, then the stop', async () => {
+  const tooLarge = {
+    id: 21,
+    user: SOURCERY,
+    created_at: '2026-12-14T11:56:18Z',
+    updated_at: '2026-12-14T11:56:18Z',
+    body: 'Sorry @workampo-dev, your pull request is larger than the review limit of 150,000 diff characters',
+  }
+  const { report } = await run({
+    comments: [OVERDUE, tooLarge],
+    checks: [sourceryCheck('skipped', '⏭️ Skipped')],
+  })
+
+  assert.match(
+    report,
+    /Sourcery skipped this PR: its diff is over its limit of 150,000 characters, so this is not a clean round\./,
+  )
+  assert.doesNotMatch(report, /Sorry|⏭️/)
   assert.ok(report.split('\n').includes(NO_AI))
   assert.ok(!report.includes(ASK))
 })

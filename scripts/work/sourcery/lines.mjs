@@ -1,11 +1,16 @@
 // `pnpm work review`: what the report says about the backup reviewer, in our own words.
 import { MAX_FILES } from '../coderabbit/limit.mjs'
 import { formatUntil, quote } from '../coderabbit/notice.mjs'
+import { SOURCERY_MAX_CHARS } from './backup.mjs'
 
 export const NO_AI_REVIEWER =
   'Stop: the person decides: split the PR, or keep it without an AI reviewer: then the person reviews it, with an extra pass of the reviewer subagent.'
 
-function skippedLine(title) {
+const count = (n) => n.toLocaleString('en-US')
+
+function skippedLine(title, isTooLarge) {
+  if (isTooLarge)
+    return `Sourcery skipped this PR: its diff is over its limit of ${count(SOURCERY_MAX_CHARS)} characters, so this is not a clean round.`
   const first = title.split(/\r?\n/).find((line) => line.trim()) ?? ''
 
   return `Sourcery skipped this PR${first ? `: "${quote(first)}"` : ''}, so this is not a clean round.`
@@ -34,8 +39,9 @@ export const isProposing = ({ notice, backup }) =>
   backup.sourcery.failed === null
 
 // The notice, when there is one, tells why CodeRabbit did not review; without it, `down` does.
-// `files` is the PR's count of reviewable files, read only when the proposal is due.
-export function backupLines({ backup, notice, number, repository, files = null }) {
+// `files` (reviewable files) and `chars` (diff characters) are the PR's size, read only when the
+// proposal is due: Sourcery skips large PRs too.
+export function backupLines({ backup, notice, number, repository, files = null, chars = null }) {
   const { down, askedAt, sourcery } = backup
   const lines = []
   const needed = isBackupNeeded({ notice, down })
@@ -50,13 +56,18 @@ export function backupLines({ backup, notice, number, repository, files = null }
   else if (sourcery.skipped !== null || sourcery.failed !== null) {
     lines.push(
       sourcery.skipped !== null
-        ? skippedLine(sourcery.skipped)
+        ? skippedLine(sourcery.skipped, sourcery.isTooLarge)
         : `Sourcery did not review this PR (its check: ${sourcery.failed}), so this is not a clean round.`,
     )
     if (needed && notice?.cause !== 'files') lines.push(NO_AI_REVIEWER)
   } else if (needed && !sourcery.asked && files > MAX_FILES)
     lines.push(
       `This PR has ${files} reviewable files, more than ${MAX_FILES}: Sourcery skips large PRs too.`,
+      NO_AI_REVIEWER,
+    )
+  else if (needed && !sourcery.asked && chars > SOURCERY_MAX_CHARS)
+    lines.push(
+      `This PR's diff has ${count(chars)} characters, more than Sourcery's limit of ${count(SOURCERY_MAX_CHARS)}: Sourcery would skip it.`,
       NO_AI_REVIEWER,
     )
   else if (needed && !sourcery.asked) lines.push(...proposal({ number, repository }))

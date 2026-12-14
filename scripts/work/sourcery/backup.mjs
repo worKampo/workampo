@@ -4,6 +4,10 @@
 import { ghList, isCodeRabbit, isSourcery } from '../review/reviewers.mjs'
 
 const WAIT_MS = 30 * 60_000
+// Sourcery skips a PR whose diff is longer (its comment "larger than the review limit of 150,000
+// diff characters", ticket 469).
+export const SOURCERY_MAX_CHARS = 150_000
+const TOO_LARGE = /larger than the review limit of [\d,.]+ diff characters/i
 const LABEL = 'sourcery-review'
 const ASKS = /^@sourcery(?:-ai|ai) review\b/i
 const CODERABBIT_ASKS = /^@coderabbitai review\b/i
@@ -31,10 +35,14 @@ export function sourceryState({ comments, reviews, labels, run, trusted }) {
   const skipped = ended && run.conclusion === 'skipped'
   const asked = labels.includes(LABEL) || (commentAt !== null && commentAt > lastReview)
 
+  // Its reason for a skip is read only to tell it in our own words.
+  const isTooLarge = comments.some((c) => isSourcery(c) && TOO_LARGE.test(c.body ?? ''))
+
   return {
     asked,
     reviewed,
     skipped: skipped ? (run.output?.title ?? '') : null,
+    isTooLarge,
     failed: ended && !skipped ? run.conclusion : null,
     pending: asked && !reviewed && !isDone,
   }

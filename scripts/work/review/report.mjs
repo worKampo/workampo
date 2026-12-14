@@ -18,7 +18,7 @@ export function reviewReport({
   repository,
   size,
   alerts,
-  files,
+  prSize,
 }) {
   const rounds = reviews.length
   const threads = unansweredThreads(comments, { reviewers, trusted })
@@ -31,7 +31,7 @@ export function reviewReport({
   ]
 
   if (notice) lines.push(...noticeLines(notice, size))
-  lines.push(...backupLines({ backup, notice, number, repository, files }))
+  lines.push(...backupLines({ backup, notice, number, repository, ...prSize }))
   if (rounds >= MAX_ROUNDS)
     lines.push(
       `Limit of ${MAX_ROUNDS} rounds reached (ADR-0092): what is left after this round goes to an issue with a milestone.`,

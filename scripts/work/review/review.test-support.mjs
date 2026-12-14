@@ -141,6 +141,7 @@ export function prResponses({
   labels = ['size:M', 'type:chore'],
   prLabels = [],
   files = ['scripts/work/review/review.mjs'],
+  diff = 'diff --git a/scripts/work/review/review.mjs b/scripts/work/review/review.mjs\n',
 } = {}) {
   return {
     [`gh api ${REPO}/pulls/7 --jq .head.sha`]: `${HEAD}\n`,
@@ -161,6 +162,7 @@ export function prResponses({
     [`gh api ${REPO}/issues/7/labels`]: lines(prLabels.map((name) => ({ name }))),
     [`gh api ${REPO}/pulls/7/commits`]: lines([HEAD]),
     [`gh api ${REPO}/pulls/7/files`]: lines(files.map((filename) => ({ filename }))),
+    [`gh api ${REPO}/pulls/7 -H Accept: application/vnd.github.diff`]: diff,
     [`gh api --method POST ${REPO}/pulls/7/comments/101/replies`]: '{}',
   }
 }
