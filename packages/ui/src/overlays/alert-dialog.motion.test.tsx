@@ -21,7 +21,7 @@ async function renderDialog() {
 const animations = (classes: string[]) => classes.filter((name) => /animate-/.test(name))
 
 describe('alert dialog entrance (#310)', () => {
-  it.fails('from sm up it grows with --motion-fast, only with motion', async () => {
+  it('from sm up it grows with --motion-fast, only with motion', async () => {
     const grow = animations(await renderDialog()).filter(
       (name) =>
         name.includes('sm:') && name.includes('motion-safe:') && !name.includes('backdrop:'),
@@ -31,7 +31,7 @@ describe('alert dialog entrance (#310)', () => {
     expect(runsWith(grow, '--motion-fast')).toBe(true)
   })
 
-  it.fails('on phone, the base, it rises from the bottom with --motion-slow, only with motion', async () => {
+  it('on phone, the base, it rises from the bottom with --motion-slow, only with motion', async () => {
     const rise = animations(await renderDialog()).filter(
       (name) =>
         name.includes('motion-safe:') &&
@@ -44,7 +44,7 @@ describe('alert dialog entrance (#310)', () => {
     expect(runsWith(rise, '--motion-slow')).toBe(true)
   })
 
-  it.fails('the scrim fades, only with motion', async () => {
+  it('the scrim fades, only with motion', async () => {
     const scrim = animations(await renderDialog()).filter(
       (name) => name.includes('backdrop:') && name.includes('motion-safe:'),
     )
@@ -53,7 +53,7 @@ describe('alert dialog entrance (#310)', () => {
     expect(runsWith(scrim, '--motion-slow')).toBe(true)
   })
 
-  it.fails('no animation class is outside motion-safe', async () => {
+  it('no animation class is outside motion-safe', async () => {
     const all = animations(await renderDialog())
 
     expect(all.length).toBeGreaterThanOrEqual(3)

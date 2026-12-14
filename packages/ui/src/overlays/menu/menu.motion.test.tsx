@@ -29,7 +29,7 @@ function classesFor(menu: HTMLElement, side: string) {
 }
 
 describe('menu entrance (#310)', () => {
-  it.fails('opening to the bottom unfolds down with --motion-unfold, only with motion', async () => {
+  it('opening to the bottom unfolds down with --motion-unfold, only with motion', async () => {
     const menu = await openMenu()
     const classes = classesFor(menu, 'bottom')
 
@@ -37,7 +37,7 @@ describe('menu entrance (#310)', () => {
     expect(runsWith(classes, '--motion-unfold')).toBe(true)
   })
 
-  it.fails('opening to the top rises with --motion-fast, only with motion', async () => {
+  it('opening to the top rises with --motion-fast, only with motion', async () => {
     const menu = await openMenu()
     const classes = classesFor(menu, 'top')
 
@@ -45,7 +45,7 @@ describe('menu entrance (#310)', () => {
     expect(runsWith(classes, '--motion-fast')).toBe(true)
   })
 
-  it.fails('every animation class of the menu is motion-safe and has no exit animation', async () => {
+  it('every animation class of the menu is motion-safe and has no exit animation', async () => {
     const menu = await openMenu()
     const animated = menu.className.split(/\s+/).filter((name) => /animate-/.test(name))
 

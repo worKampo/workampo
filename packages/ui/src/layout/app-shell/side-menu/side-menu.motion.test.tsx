@@ -18,7 +18,7 @@ function renderMenu() {
 const classesOf = (dialog: HTMLElement) => dialog.className.split(/\s+/)
 
 describe('side menu entrance (#310)', () => {
-  it.fails('slides in with --motion-slow, only with motion', () => {
+  it('slides in with --motion-slow, only with motion', () => {
     const slide = classesOf(renderMenu()).filter(
       (name) =>
         name.includes('motion-safe:') &&
@@ -31,7 +31,7 @@ describe('side menu entrance (#310)', () => {
     expect(runsWith(slide, '--motion-slow')).toBe(true)
   })
 
-  it.fails('in RTL it enters from the other side, with its own motion-safe animation', () => {
+  it('in RTL it enters from the other side, with its own motion-safe animation', () => {
     const rtl = classesOf(renderMenu()).filter(
       (name) => name.includes('rtl:') && name.includes('motion-safe:') && /animate-/.test(name),
     )
@@ -40,7 +40,7 @@ describe('side menu entrance (#310)', () => {
     expect(runsWith(rtl, '--motion-slow')).toBe(true)
   })
 
-  it.fails('the scrim fades with --motion-slow, only with motion', () => {
+  it('the scrim fades with --motion-slow, only with motion', () => {
     const scrim = classesOf(renderMenu()).filter(
       (name) =>
         name.includes('backdrop:') && name.includes('motion-safe:') && /animate-/.test(name),
@@ -50,7 +50,7 @@ describe('side menu entrance (#310)', () => {
     expect(runsWith(scrim, '--motion-slow')).toBe(true)
   })
 
-  it.fails('no animation class is outside motion-safe, and none runs on close', () => {
+  it('no animation class is outside motion-safe, and none runs on close', () => {
     const animated = classesOf(renderMenu()).filter((name) => /animate-/.test(name))
 
     expect(animated.length).toBeGreaterThanOrEqual(3)
