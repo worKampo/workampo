@@ -5,14 +5,28 @@ import { describe, expect, it } from 'vitest'
 // Ticket #310, the motion rule: what appears over the page enters once with a short effect; leaving is
 // instant; with prefers-reduced-motion: reduce nothing moves. jsdom cannot run animations or media
 // queries, so these read the CSS text. The component tests pin the classes.
-const tokens = readFileSync('src/styles/tokens.css', 'utf8')
-const styles = readFileSync('src/styles/styles.css', 'utf8')
-const css = `${tokens}\n${styles}`
+import { css } from './motion.test-support'
 
-// The app loader's wait and bar are an older exception with their own rule, not entrances.
-const entranceKeyframes = [...css.matchAll(/@keyframes\s+([\w-]+)\s*\{/g)]
-  .map((match) => match[1] ?? '')
-  .filter((name) => !name.startsWith('app-loader'))
+const tokens = readFileSync('src/styles/tokens.css', 'utf8')
+
+// The body of every @keyframes, by brace matching, except the app loader's.
+function keyframeBodies(): string[] {
+  const bodies: string[] = []
+  for (const match of css.matchAll(/@keyframes\s+([\w-]+)\s*\{/g)) {
+    if ((match[1] ?? '').startsWith('app-loader')) continue
+    let depth = 1
+    let end = (match.index ?? 0) + match[0].length
+    while (depth > 0 && end < css.length) {
+      if (css[end] === '{') depth++
+      if (css[end] === '}') depth--
+      end++
+    }
+    bodies.push(css.slice((match.index ?? 0) + match[0].length, end - 1))
+  }
+  return bodies
+}
+const keyframes = keyframeBodies()
+const some = (test: (body: string) => boolean) => keyframes.some(test)
 
 const animationDeclarations = [
   ...css.matchAll(/(--animate-[\w-]+|(?<![\w-])animation)\s*:\s*([^;]+);/g),
@@ -28,8 +42,19 @@ describe('motion tokens and entrances (#310)', () => {
     expect(tokens).toMatch(/--ease-out:\s*cubic-bezier\(\s*0?\.2\s*,\s*0\s*,\s*0\s*,\s*1\s*\);/)
   })
 
-  it.fails('has the entrance keyframes: fade, rise or pop, unfold down, zoom, slide from the start edge, rise from the bottom', () => {
-    expect(entranceKeyframes.length).toBeGreaterThanOrEqual(6)
+  it.fails('the keyframes have the effects of the rule, whatever they are called', () => {
+    expect(
+      some((body) => /opacity/.test(body) && !/transform|translate|scale|clip-path/.test(body)),
+    ).toBe(true) // fade
+    expect(some((body) => /4px/.test(body) && /0?\.98/.test(body) && /opacity/.test(body))).toBe(
+      true,
+    ) // rise
+    expect(some((body) => /0?\.97/.test(body) && /opacity/.test(body))).toBe(true) // grow
+    expect(some((body) => /clip-path/.test(body) && /opacity/.test(body))).toBe(true) // unfold down
+    expect(
+      some((body) => /translate(X)?\(|translate:/.test(body) && !/translateY/.test(body)),
+    ).toBe(true) // slide
+    expect(some((body) => /translateY\(\s*100%\s*\)/.test(body))).toBe(true) // sheet rise
   })
 
   it.fails('every entrance animation takes its duration and curve from the tokens, never a literal time', () => {
@@ -54,8 +79,8 @@ describe('motion tokens and entrances (#310)', () => {
     }
   })
 
-  it.fails('nothing outside the app loader has an exit animation or a literal time in a transition of an overlay', () => {
-    expect(entranceKeyframes.length).toBeGreaterThanOrEqual(6)
+  it.fails('nothing is animated on close', () => {
+    expect(keyframes.length).toBeGreaterThanOrEqual(1)
     expect(css).not.toMatch(/data-\[?state=closed\]?[^{]*\{[^}]*animation/)
   })
 })
