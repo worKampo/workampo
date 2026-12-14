@@ -1,6 +1,7 @@
 import { positionCard, readBoardCards } from '../board/board-cards.mjs'
 import { boardIo, moveCard } from '../board/move-card.mjs'
 import { afterProblems, anchorByRank, isInPlace } from '../board/place.mjs'
+import { followTicket } from '../board/prd-card.mjs'
 import { actor, viewIssue } from '../github-cli.mjs'
 import { rankOf, readTicketOrder } from '../order/ticket-order.mjs'
 
@@ -57,10 +58,8 @@ function place(io, { args, config, number, plan }) {
   }
 }
 
-export function boardMove(io, { args, config }) {
-  const [number] = args.numbers
-  const issue = viewIssue(io, { number, fields: 'url', config })
-  // --json prints only the result object: moveCard's own lines are muted.
+// Moves one card and places it; returns { moved, placed, after } (placed null when nothing was placed).
+function moveOne(io, { args, config, number, issue }) {
   const quiet = args.json ? { ...io, log: () => {} } : io
   const plan = planPlace(io, { args, config, number })
   const moved = moveCard(quiet, {
@@ -74,8 +73,34 @@ export function boardMove(io, { args, config }) {
   if (plan && args.dryRun)
     quiet.log(`Would place #${number} ${where(plan.after)} in ${args.column}.`)
   else if (plan && moved) placed = place(io, { args, config, number, plan })
-  const said = moved ? `card moved to ${args.column}` : 'card not moved'
+  return { moved, placed, plan }
+}
+
+const summary = ({ number, column, moved, placed, plan }) => {
+  const said = moved ? `card moved to ${column}` : 'card not moved'
   const putAt = placed === 'placed' || placed === 'in place' ? `, ${where(plan.after)}` : ''
+  return `#${number}: ${said}${putAt}${placed === 'in place' ? ' (already in place)' : ''}`
+}
+
+export function boardMove(io, { args, config }) {
+  const [number] = args.numbers
+  const issue = viewIssue(io, { number, fields: 'number,url,body', config })
+  const { moved, placed, plan } = moveOne(io, { args, config, number, issue })
+  // Ticket 417: the card of the ticket's PRD follows it into Ready, or back to Backlog.
+  const prd = moved
+    ? followTicket(io, {
+        issue,
+        column: args.column,
+        config,
+        move: (prdNumber, column) => {
+          const prdArgs = { ...args, numbers: [prdNumber], column, first: false, after: undefined }
+          const prdIssue = viewIssue(io, { number: prdNumber, fields: 'number,url,body', config })
+          const result = moveOne(io, { args: prdArgs, config, number: prdNumber, issue: prdIssue })
+          if (!args.json) io.log(summary({ number: prdNumber, column, ...result }))
+          return { moved: result.moved }
+        },
+      })
+    : null
   io.log(
     args.json
       ? JSON.stringify({
@@ -83,7 +108,8 @@ export function boardMove(io, { args, config }) {
           column: args.column,
           moved,
           ...(plan && { placed: placed === 'placed' || placed === 'in place', after: plan.after }),
+          ...(prd && { prd: { number: prd.prd, column: prd.column, moved: prd.moved } }),
         })
-      : `#${number}: ${said}${putAt}${placed === 'in place' ? ' (already in place)' : ''}`,
+      : summary({ number, column: args.column, moved, placed, plan }),
   )
 }
