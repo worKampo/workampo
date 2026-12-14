@@ -33,11 +33,11 @@ export function NavSection({
   open?: boolean | undefined
   onOpenChange?: (open: boolean) => void
 }) {
-  const { rail } = useContext(PlaceContext)
+  const { rail, menu } = useContext(PlaceContext)
   const listId = useId()
   const holdsCurrent = options.some((option) => option.current)
   const decided = open ?? holdsCurrent
-  const { peeking, handlers, stop } = useSectionPeek(!decided)
+  const { peeking, handlers, stop } = useSectionPeek(!decided && !menu)
   const expanded = decided || peeking
   const [lingering, setLingering] = useState(expanded)
 
@@ -89,7 +89,8 @@ export function NavSection({
         aria-controls={mounted ? listId : undefined}
         onClick={toggle}
         className={cx(
-          'flex h-9 w-full items-center gap-3 rounded-lg px-2.5 text-start text-body hover:text-text max-lg:h-11',
+          'flex w-full items-center gap-3 rounded-lg px-2.5 text-start text-body hover:text-text',
+          menu ? 'h-11' : 'h-9 max-lg:h-11',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui',
           'after:absolute after:end-0 after:h-4 after:rounded-s-xs',
           marked

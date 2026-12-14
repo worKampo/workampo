@@ -12,7 +12,7 @@ export function NavItem({
   onClick,
   ...props
 }: Omit<ComponentProps<'a'>, 'children'> & { icon?: ReactNode; label: string; current?: boolean }) {
-  const { rail, onNavigate } = useContext(PlaceContext)
+  const { rail, menu, onNavigate } = useContext(PlaceContext)
 
   return (
     <a
@@ -23,7 +23,8 @@ export function NavItem({
         onNavigate?.()
       }}
       className={cx(
-        'flex h-9 items-center gap-3 rounded-lg text-body hover:text-text max-lg:h-11',
+        'flex items-center gap-3 rounded-lg text-body hover:text-text',
+        menu ? 'h-11' : 'h-9 max-lg:h-11',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui',
         // No background: a mark at the panel's edge (navScroll positions it; flex centres it). A border, not a
         // fill, so forced colours keep it; only shown ones get one, since forced colours paint transparent borders.

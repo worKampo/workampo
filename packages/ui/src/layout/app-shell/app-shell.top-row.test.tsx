@@ -145,7 +145,7 @@ it('@id:companies-196-3 the sidebar reads company, «Soltar», «Inicio», ⓘ, 
     expect(precedes(order[i] as HTMLElement, element), element.textContent ?? '').toBe(true)
 })
 
-it.fails('@id:companies-196-2 the side menu holds the top row at 44 px with «Inicio» and ⓘ before the list and the user', async () => {
+it('@id:companies-196-2 the side menu holds the top row at 44 px with «Inicio» and ⓘ before the list and the user', async () => {
   await renderShell({ planned: true })
 
   fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))

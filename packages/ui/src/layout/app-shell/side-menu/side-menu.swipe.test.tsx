@@ -35,7 +35,7 @@ function drag(target: HTMLElement, { dx, dy = 0, pointerType = 'touch' }: Drag) 
   fireEvent.pointerUp(target, at(300 + dx, 200 + dy))
 }
 
-it.fails('@id:companies-446-6 dragging the panel more than 60 px towards its start edge closes it', () => {
+it('@id:companies-446-6 dragging the panel more than 60 px towards its start edge closes it', () => {
   const { onClose, target } = renderMenu()
 
   drag(target, { dx: -61 })
@@ -43,7 +43,7 @@ it.fails('@id:companies-446-6 dragging the panel more than 60 px towards its sta
   expect(onClose).toHaveBeenCalledOnce()
 })
 
-it.fails('@id:companies-446-6 in a right-to-left language the edge is the right one', () => {
+it('@id:companies-446-6 in a right-to-left language the edge is the right one', () => {
   const { onClose, target } = renderMenu('rtl')
 
   drag(target, { dx: -120 })

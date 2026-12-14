@@ -73,7 +73,7 @@ export function AppShell({
         </header>
         {navOpen && (
           <SideMenu label={labels.navDialog} onClose={closeNav} opener={openNav}>
-            <PlaceContext value={{ rail: false, onNavigate: closeNav }}>
+            <PlaceContext value={{ rail: false, menu: true, onNavigate: closeNav }}>
               <div className="flex shrink-0 items-center gap-1">
                 <div className="min-w-0 grow">{slots.company}</div>
                 <button

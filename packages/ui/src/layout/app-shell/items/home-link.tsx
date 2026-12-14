@@ -13,7 +13,7 @@ export function HomeLink({
   onClick,
   ...props
 }: Omit<ComponentProps<'a'>, 'children'> & { icon: ReactNode; label: string; current?: boolean }) {
-  const { rail, onNavigate } = useContext(PlaceContext)
+  const { rail, menu, onNavigate } = useContext(PlaceContext)
 
   return (
     <a
@@ -24,7 +24,8 @@ export function HomeLink({
         onNavigate?.()
       }}
       className={cx(
-        'flex h-9 shrink-0 items-center gap-2 rounded-lg text-body max-lg:h-11',
+        'flex shrink-0 items-center gap-2 rounded-lg text-body',
+        menu ? 'h-11' : 'h-9 max-lg:h-11',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui',
         current
           ? 'bg-nav-active font-semibold text-text'

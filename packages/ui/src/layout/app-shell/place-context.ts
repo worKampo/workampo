@@ -1,7 +1,8 @@
 import { createContext } from 'react'
 
 // The sidebar, the rail and the side menu render the same slots; each tells its pieces how to show.
-export type Place = { rail: boolean; onNavigate?: () => void }
+// `menu` is the side menu of tablet and phone: 44 px controls, no mouse peek.
+export type Place = { rail: boolean; menu?: boolean; onNavigate?: () => void }
 
 export const PlaceContext = createContext<Place>({ rail: false })
 
