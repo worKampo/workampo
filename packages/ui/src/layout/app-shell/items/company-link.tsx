@@ -4,17 +4,24 @@ import { Tooltip } from '../../../overlays/tooltip'
 import { PlaceContext } from '../place-context'
 import { useIsCut } from './use-is-cut'
 
-// The company button at the top; its name is cut with an ellipsis and read whole in a tooltip.
-// The rail has none: it unfolds with the names.
+// The company button at the top, alone: its name is cut with an ellipsis and its tooltip («name · role») always
+// shows. Without a `tooltip` (the old shell) the name shows only when cut. The rail has none: it unfolds with the names.
 export function CompanyLink({
   avatar,
   name,
+  /** @deprecated The role is read in the tooltip now; the app drops `meta` in its own ticket. */
   meta,
+  tooltip,
   href,
   className,
   onClick,
   ...props
-}: Omit<ComponentProps<'a'>, 'children'> & { avatar: ReactNode; name: string; meta?: string }) {
+}: Omit<ComponentProps<'a'>, 'children'> & {
+  avatar: ReactNode
+  name: string
+  meta?: string
+  tooltip?: string
+}) {
   const { rail, onNavigate } = useContext(PlaceContext)
   const [cut, nameRef] = useIsCut()
 
@@ -48,7 +55,7 @@ export function CompanyLink({
   )
 
   return (
-    <Tooltip content={name} side="bottom" disabled={rail || !cut}>
+    <Tooltip content={tooltip ?? name} side="bottom" disabled={rail || (!tooltip && !cut)}>
       {link}
     </Tooltip>
   )

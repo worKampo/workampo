@@ -23,7 +23,7 @@ afterEach(() => {
 
 const navigation = () => within(screen.getByRole('navigation', { name: 'Principal' }))
 
-it.fails('@id:companies-446-1 «Inicio», marked, comes first in the top row and ⓘ after it in the order of the menu, and the list has no «Inicio»', async () => {
+it('@id:companies-446-1 «Inicio», marked, comes first in the top row and ⓘ after it in the order of the menu, and the list has no «Inicio»', async () => {
   await renderShell({ planned: true })
   const home = navigation().getByRole('link', { name: 'Inicio' })
   const about = navigation().getByRole('button', { name: ABOUT })
@@ -35,7 +35,7 @@ it.fails('@id:companies-446-1 «Inicio», marked, comes first in the top row and
   expect(navigation().getAllByRole('link', { name: 'Inicio' })).toHaveLength(1)
 })
 
-it.fails('@id:companies-446-1 away from its page «Inicio» is a plain link, not marked', async () => {
+it('@id:companies-446-1 away from its page «Inicio» is a plain link, not marked', async () => {
   await renderShell({ planned: true, away: true })
   const home = navigation().getByRole('link', { name: 'Inicio' })
 
@@ -43,7 +43,7 @@ it.fails('@id:companies-446-1 away from its page «Inicio» is a plain link, not
   expect(home.className.split(/\s+/)).not.toContain('bg-nav-active')
 })
 
-it.fails('@id:companies-446-1 the tools go at the end in order: notifications, ⓘ, search', async () => {
+it('@id:companies-446-1 the tools go at the end in order: notifications, ⓘ, search', async () => {
   await renderShell({
     planned: true,
     notifications: <button type="button">Notificaciones</button>,
@@ -61,14 +61,14 @@ it.fails('@id:companies-446-1 the tools go at the end in order: notifications, �
     expect(precedes(order[i] as HTMLElement, element), element.textContent ?? '').toBe(true)
 })
 
-it.fails('@id:companies-446-1 with no search yet the row holds only «Inicio» and ⓘ', async () => {
+it('@id:companies-446-1 with no search yet the row holds only «Inicio» and ⓘ', async () => {
   await renderShell({ planned: true })
 
   expect(navigation().queryByRole('button', { name: /buscar/i })).toBeNull()
   expect(navigation().queryByRole('button', { name: /notificaciones/i })).toBeNull()
 })
 
-it.fails('@id:companies-446-1 on the rail the same icons stack in a column and «Inicio» keeps its name', async () => {
+it('@id:companies-446-1 on the rail the same icons stack in a column and «Inicio» keeps its name', async () => {
   await renderShell({ planned: true, collapsed: true })
   const home = within(rail()).getByRole('link', { name: 'Inicio' })
   const about = within(rail()).getByRole('button', { name: ABOUT })
@@ -77,7 +77,7 @@ it.fails('@id:companies-446-1 on the rail the same icons stack in a column and �
   expect(about.parentElement?.className).toContain('flex-col')
 })
 
-it.fails('@id:companies-446-1 the icons of the rail show no tooltip but «Inicio» is named for assistive technology', async () => {
+it('@id:companies-446-1 the icons of the rail show no tooltip but «Inicio» is named for assistive technology', async () => {
   await renderShell({ planned: true, collapsed: true })
 
   fireEvent.focus(within(rail()).getByRole('link', { name: 'Inicio' }))
@@ -86,7 +86,7 @@ it.fails('@id:companies-446-1 the icons of the rail show no tooltip but «Inicio
   expect(screen.queryByRole('tooltip')).toBeNull()
 })
 
-it.fails('@id:companies-92-1 the company shows alone, with no role under its name', async () => {
+it('@id:companies-92-1 the company shows alone, with no role under its name', async () => {
   await renderShell({ planned: true })
 
   const company = companyLink(/Northwind Logistics/)
@@ -96,7 +96,7 @@ it.fails('@id:companies-92-1 the company shows alone, with no role under its nam
   expect(within(company).getByText('Northwind Logistics').getAttribute('dir')).toBe('auto')
 })
 
-it.fails('@id:companies-92-1 a tooltip over the company says «name · role», whether or not the name is cut', async () => {
+it('@id:companies-92-1 a tooltip over the company says «name · role», whether or not the name is cut', async () => {
   layOutText({ cut: false })
   await renderShell({ planned: true })
 
@@ -105,7 +105,7 @@ it.fails('@id:companies-92-1 a tooltip over the company says «name · role», w
   expect((await screen.findByRole('tooltip')).textContent).toBe(COMPANY_TOOLTIP)
 })
 
-it.fails('@id:companies-92-9 a long company name is cut in one line and the tooltip reads name and role whole', async () => {
+it('@id:companies-92-9 a long company name is cut in one line and the tooltip reads name and role whole', async () => {
   const long = 'Cooperativa de Transportes y Logística del Noroeste Peninsular, Sociedad Anónima'
   layOutText({ cut: true })
   await renderShell({ planned: true, name: long })
@@ -115,7 +115,7 @@ it.fails('@id:companies-92-9 a long company name is cut in one line and the tool
   expect((await screen.findByRole('tooltip')).textContent).toBe(`${long} · Propietario`)
 })
 
-it.fails('a company name with markup and right-to-left text is shown as text, each in its own direction', async () => {
+it('a company name with markup and right-to-left text is shown as text, each in its own direction', async () => {
   const name = '<script>alert(1)</script> شركة الشمال'
   layOutText({ cut: false })
   await renderShell({ planned: true, name })
@@ -128,7 +128,7 @@ it.fails('a company name with markup and right-to-left text is shown as text, ea
   expect(document.querySelector('script')).toBeNull()
 })
 
-it.fails('@id:companies-196-3 the sidebar reads company, «Soltar», «Inicio», ⓘ, the list and the user', async () => {
+it('@id:companies-196-3 the sidebar reads company, «Soltar», «Inicio», ⓘ, the list and the user', async () => {
   await renderShell({ planned: true })
   const sidebar = within(rail())
 
@@ -161,7 +161,7 @@ it.fails('@id:companies-196-2 the side menu holds the top row at 44 px with «In
   expect(within(dialog).queryByRole('button', { name: LABELS.unpin })).toBeNull()
 })
 
-it.fails('@id:companies-446-6 on a phone, in Inicio, «Inicio» and ⓘ come first in the order of the menu, before the list and the user', async () => {
+it('@id:companies-446-6 on a phone, in Inicio, «Inicio» and ⓘ come first in the order of the menu, before the list and the user', async () => {
   await renderShell({ planned: true })
 
   fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
@@ -177,7 +177,7 @@ it.fails('@id:companies-446-6 on a phone, in Inicio, «Inicio» and ⓘ come fir
   expect(names.indexOf(ABOUT)).toBeLessThan(names.indexOf('Otra'))
 })
 
-it.fails('@id:companies-446-6 the menu of ⓘ opens below its button on a phone', async () => {
+it('@id:companies-446-6 the menu of ⓘ opens below its button on a phone', async () => {
   await renderShell({ planned: true })
   fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
   const dialog = await screen.findByRole('dialog', { name: 'Menú' })
@@ -188,7 +188,7 @@ it.fails('@id:companies-446-6 the menu of ⓘ opens below its button on a phone'
   expect(menu.getAttribute('data-side')).toBe('bottom')
 })
 
-it.fails('@id:companies-446-1 floating, the rail shows the same row with «Inicio» and its text', async () => {
+it('@id:companies-446-1 floating, the rail shows the same row with «Inicio» and its text', async () => {
   vi.useFakeTimers()
   await renderShell({ planned: true, collapsed: true })
 

@@ -271,7 +271,7 @@ const motionClasses = (root: HTMLElement) =>
     (node.getAttribute('class') ?? '').split(/\s+/).filter((name) => MOVING.test(name)),
   )
 
-it.fails('releasing or pinning the menu adds no animation or transition class: it changes at once', async () => {
+it('releasing or pinning the menu adds no animation or transition class: it changes at once', async () => {
   vi.useFakeTimers()
   await renderShell({ planned: true })
   const before = motionClasses(rail())

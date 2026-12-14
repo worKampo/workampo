@@ -15,7 +15,7 @@ afterEach(() => {
 const press = (init: KeyboardEventInit) => fireEvent.keyDown(document.body, init)
 const CTRL = { key: '\\', code: 'Backslash', ctrlKey: true }
 
-it.fails('@id:companies-446-4 the pinned menu is released with the crossed pin, and floats with the pin to fix it again', async () => {
+it('@id:companies-446-4 the pinned menu is released with the crossed pin, and floats with the pin to fix it again', async () => {
   vi.useFakeTimers()
   const onCollapsedChange = vi.fn()
   await renderShell({ planned: true, onCollapsedChange })
@@ -33,7 +33,7 @@ it.fails('@id:companies-446-4 the pinned menu is released with the crossed pin, 
   expect(screen.queryByRole('button', { name: LABELS.collapse })).toBeNull()
 })
 
-it.fails('@id:companies-446-4 the header button has one name per state, and the old «Plegar» is gone', async () => {
+it('@id:companies-446-4 the header button has one name per state, and the old «Plegar» is gone', async () => {
   await renderShell({ planned: true })
   expect(screen.getByRole('button', { name: LABELS.unpin })).toBeTruthy()
   expect(screen.queryByRole('button', { name: LABELS.collapse })).toBeNull()
@@ -45,7 +45,7 @@ it.fails('@id:companies-446-4 the header button has one name per state, and the 
   expect(screen.queryByRole('button', { name: LABELS.unpin })).toBeNull()
 })
 
-it.fails('@id:companies-446-4 the header button names its shortcut for assistive technology and in its tooltip', async () => {
+it('@id:companies-446-4 the header button names its shortcut for assistive technology and in its tooltip', async () => {
   await renderShell({ planned: true })
   const unpin = screen.getByRole('button', { name: LABELS.unpin })
 
@@ -56,7 +56,7 @@ it.fails('@id:companies-446-4 the header button names its shortcut for assistive
   )
 })
 
-it.fails('@id:companies-446-4 the floating pin names the same shortcut', async () => {
+it('@id:companies-446-4 the floating pin names the same shortcut', async () => {
   vi.useFakeTimers()
   await renderShell({ planned: true, collapsed: true })
   fireEvent.pointerEnter(rail(), { pointerType: 'mouse' })
@@ -67,7 +67,7 @@ it.fails('@id:companies-446-4 the floating pin names the same shortcut', async (
   expect(pin.getAttribute('aria-keyshortcuts')).toBe('Control+\\')
 })
 
-it.fails('@id:companies-446-4 Ctrl + \\ releases the menu and, pressed again, pins it', async () => {
+it('@id:companies-446-4 Ctrl + \\ releases the menu and, pressed again, pins it', async () => {
   const onCollapsedChange = vi.fn()
   await renderShell({ planned: true, onCollapsedChange })
 
@@ -78,7 +78,7 @@ it.fails('@id:companies-446-4 Ctrl + \\ releases the menu and, pressed again, pi
   expect(onCollapsedChange.mock.calls).toEqual([[true], [false]])
 })
 
-it.fails('@id:companies-446-4 on a Spanish keyboard the physical key (ç) works, and so does ⌘ on a Mac', async () => {
+it('@id:companies-446-4 on a Spanish keyboard the physical key (ç) works, and so does ⌘ on a Mac', async () => {
   const onCollapsedChange = vi.fn()
   await renderShell({ planned: true, onCollapsedChange })
 
@@ -88,7 +88,7 @@ it.fails('@id:companies-446-4 on a Spanish keyboard the physical key (ç) works,
   expect(onCollapsedChange.mock.calls).toEqual([[true], [false]])
 })
 
-it.fails('@id:companies-446-4 AltGr and the key, which types the backslash, does not fold the menu', async () => {
+it('@id:companies-446-4 AltGr and the key, which types the backslash, does not fold the menu', async () => {
   const onCollapsedChange = vi.fn()
   await renderShell({ planned: true, onCollapsedChange })
 
@@ -99,7 +99,7 @@ it.fails('@id:companies-446-4 AltGr and the key, which types the backslash, does
   expect(onCollapsedChange).not.toHaveBeenCalled()
 })
 
-it.fails('@id:companies-446-4 the key alone, or Shift + the key, does not fold the menu', async () => {
+it('@id:companies-446-4 the key alone, or Shift + the key, does not fold the menu', async () => {
   const onCollapsedChange = vi.fn()
   await renderShell({ planned: true, onCollapsedChange })
 
@@ -110,7 +110,7 @@ it.fails('@id:companies-446-4 the key alone, or Shift + the key, does not fold t
   expect(onCollapsedChange).not.toHaveBeenCalled()
 })
 
-it.fails('@id:companies-446-4 with the side menu of a phone open, Ctrl + \\ does nothing', async () => {
+it('@id:companies-446-4 with the side menu of a phone open, Ctrl + \\ does nothing', async () => {
   const onCollapsedChange = vi.fn()
   await renderShell({ planned: true, onCollapsedChange })
   fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
@@ -121,7 +121,7 @@ it.fails('@id:companies-446-4 with the side menu of a phone open, Ctrl + \\ does
   expect(onCollapsedChange).not.toHaveBeenCalled()
 })
 
-it.fails('@id:companies-446-4 leaving the page removes the listener', async () => {
+it('@id:companies-446-4 leaving the page removes the listener', async () => {
   const onCollapsedChange = vi.fn()
   const { unmount } = await renderShell({ planned: true, onCollapsedChange })
   press(CTRL)
@@ -133,7 +133,7 @@ it.fails('@id:companies-446-4 leaving the page removes the listener', async () =
   expect(onCollapsedChange).toHaveBeenCalledTimes(1)
 })
 
-it.fails('@id:companies-446-4 with a modal dialog open anywhere on the page, Ctrl + \\ does nothing', async () => {
+it('@id:companies-446-4 with a modal dialog open anywhere on the page, Ctrl + \\ does nothing', async () => {
   const onCollapsedChange = vi.fn()
   await renderShell({ planned: true, onCollapsedChange })
   // jsdom has no modal dialogs: the page shows one as an open <dialog> that showModal would have opened.
@@ -148,7 +148,7 @@ it.fails('@id:companies-446-4 with a modal dialog open anywhere on the page, Ctr
 })
 
 // jsdom reports no Mac: the platform is faked with the getter that the shell reads, `navigator.platform`.
-it.fails('@id:companies-446-4 on a Mac the button reads «⌘ \\» and ⌘ + \\ is its key', async () => {
+it('@id:companies-446-4 on a Mac the button reads «⌘ \\» and ⌘ + \\ is its key', async () => {
   vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel')
   await renderShell({ planned: true })
   const unpin = screen.getByRole('button', { name: LABELS.unpin })

@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from 'react'
+import { HomeLink } from '../items/home-link'
 import type { ShellMemory } from '../memory/use-shell-memory'
 
 // Ticket #446: the pieces the first wave tests before they exist. Each loader imports its module at run
@@ -48,10 +49,8 @@ export type Parts = {
 export const MEMORY_PREFIX = 'workampo:menu:'
 export const OLD_SIDEBAR_KEY = 'workampo:sidebar'
 
-export async function loadHomeLink() {
-  const path = '../items/home-link'
-  const module: { HomeLink: ComponentType<HomeLinkProps> } = await import(/* @vite-ignore */ path)
-  return module.HomeLink
+export async function loadHomeLink(): Promise<ComponentType<HomeLinkProps>> {
+  return HomeLink
 }
 
 export async function loadNavSection() {

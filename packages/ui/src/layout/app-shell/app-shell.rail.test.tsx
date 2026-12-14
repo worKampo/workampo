@@ -46,7 +46,7 @@ afterEach(() => {
 })
 
 // Ticket #446: the header button is «Soltar menú lateral», no longer «Plegar menú lateral».
-it.fails('@id:companies-92-7 releasing the menu asks for the rail', async () => {
+it('@id:companies-92-7 releasing the menu asks for the rail', async () => {
   const onCollapsedChange = vi.fn()
   await renderShell({ planned: true, onCollapsedChange })
 
@@ -128,7 +128,7 @@ it('@id:companies-196-1 a touch on the rail never floats it', async () => {
   expect(floating()).toBe(false)
 })
 
-it.fails('@id:companies-196-1 «Fijar» pins the floating rail, which then offers «Soltar», and leaving it folds nothing', async () => {
+it('@id:companies-196-1 «Fijar» pins the floating rail, which then offers «Soltar», and leaving it folds nothing', async () => {
   vi.useFakeTimers()
   const onCollapsedChange = vi.fn()
   await renderShell({ planned: true, collapsed: true, onCollapsedChange })
@@ -169,7 +169,7 @@ it('@id:companies-196-1 Esc folds the rail, which stays folded while the focus s
   expect(floating()).toBe(true)
 })
 
-it.fails('@id:companies-196-1 a mouse click on «Soltar» keeps the focus on the button, yet the rail folds 300 ms after the mouse leaves', async () => {
+it('@id:companies-196-1 a mouse click on «Soltar» keeps the focus on the button, yet the rail folds 300 ms after the mouse leaves', async () => {
   vi.useFakeTimers()
   const onCollapsedChange = vi.fn()
   await renderShell({ planned: true, onCollapsedChange })

@@ -4,3 +4,9 @@ import { createContext } from 'react'
 export type Place = { rail: boolean; onNavigate?: () => void }
 
 export const PlaceContext = createContext<Place>({ rail: false })
+
+// What the menus of the top row need from the place that holds them: the dialog they portal into in the side
+// menu, the callback that keeps the floating rail open in the sidebar. The top row sets only their side.
+export type MenuHost = { container?: HTMLElement | null; onOpenChange?: (open: boolean) => void }
+
+export const MenuHostContext = createContext<MenuHost>({})

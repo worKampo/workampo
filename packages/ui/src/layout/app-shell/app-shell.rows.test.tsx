@@ -17,7 +17,7 @@ afterEach(() => {
 })
 
 // Ticket #446: the row of the tools now starts with «Inicio» and ⓘ; the search is an icon, it no longer grows.
-it.fails('@id:companies-313-1 the side menu holds «Inicio», the notifications, ⓘ and the search in one row and ends with the user', async () => {
+it('@id:companies-313-1 the side menu holds «Inicio», the notifications, ⓘ and the search in one row and ends with the user', async () => {
   await renderShell({
     planned: true,
     search: <button type="button">Buscar</button>,
@@ -39,7 +39,7 @@ it.fails('@id:companies-313-1 the side menu holds «Inicio», the notifications,
   expect(precedes(bell, within(dialog).getByRole('link', { name: 'Otra' }))).toBe(true)
 })
 
-it.fails('@id:companies-313-1 the sidebar puts «Inicio» at the start of the row and the tools, the search among them, at its end', async () => {
+it('@id:companies-313-1 the sidebar puts «Inicio» at the start of the row and the tools, the search among them, at its end', async () => {
   await renderShell({
     planned: true,
     search: <button type="button">Buscar</button>,
@@ -57,7 +57,7 @@ it.fails('@id:companies-313-1 the sidebar puts «Inicio» at the start of the ro
   expect(precedes(sidebar.getByRole('link', { name: 'Inicio' }), bell)).toBe(true)
 })
 
-it.fails('@id:companies-313-2 the rail stacks the icons of the row', async () => {
+it('@id:companies-313-2 the rail stacks the icons of the row', async () => {
   await renderShell({
     planned: true,
     collapsed: true,

@@ -12,7 +12,7 @@ afterEach(() => {
 })
 
 // Ticket #446: the company's tooltip always reads «name · role», cut or not.
-it.fails('@id:companies-92-9 a cut company name is read whole in its tooltip, with the role', async () => {
+it('@id:companies-92-9 a cut company name is read whole in its tooltip, with the role', async () => {
   layOutText({ cut: true })
   await renderShell({ planned: true, name: LONG_NAME })
   const company = companyLink(new RegExp(LONG_NAME))
@@ -22,7 +22,7 @@ it.fails('@id:companies-92-9 a cut company name is read whole in its tooltip, wi
   expect((await screen.findByRole('tooltip')).textContent).toBe(`${LONG_NAME} · Propietario`)
 })
 
-it.fails('@id:companies-92-9 a company name that fits still has its tooltip, with the role', async () => {
+it('@id:companies-92-9 a company name that fits still has its tooltip, with the role', async () => {
   layOutText({ cut: false })
   await renderShell({ planned: true })
   const company = companyLink(/Northwind Logistics/)
