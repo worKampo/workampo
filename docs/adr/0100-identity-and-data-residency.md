@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-12-14
-related: [8, 14, 27, 38, 51, 53, 62, 63, 65, 71, 94, 97, 98, 99]
+related: [8, 14, 27, 29, 38, 51, 62, 63, 65, 71, 94, 97, 98, 99]
 ---
 
 # ADR-0100: Identity and data residency

@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-12-14
-related: [27, 32, 41, 45, 64, 81, 92, 93, 94, 97, 99]
+related: [27, 43, 45, 64, 81, 92, 93, 97, 99]
 ---
 
 # ADR-0101: Public repo
