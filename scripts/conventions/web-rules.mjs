@@ -23,7 +23,8 @@ export function arbitraryValueErrors({ path, text }) {
     isTest(path)
   )
     return []
-  const found = text.match(/[\w:]+-\[[^\]\s]+\]/)
+  // `data-[…]:` and `aria-[…]:` select on an attribute; they are not a value the scale lacks.
+  const found = text.replace(/\b(?:data|aria)-\[[^\]\s]+\]:/g, '').match(/[\w:]+-\[[^\]\s]+\]/)
 
   return found
     ? [

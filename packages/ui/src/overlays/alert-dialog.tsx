@@ -42,7 +42,7 @@ export function AlertDialog({
       onCancel={(event) => event.preventDefault()}
       // Chrome closes anyway on a repeated Esc without user activation; it reopens at once.
       onClose={() => dialog.current?.showModal()}
-      className="mx-0 mt-auto mb-0 h-fit max-h-dvh w-full overflow-y-auto max-w-none rounded-t-2xl border-0 bg-surface p-0 pb-safe text-text shadow-(--shadow-modal) backdrop:bg-scrim sm:m-auto sm:max-w-120 sm:rounded-xl sm:pb-0"
+      className="mx-0 mt-auto mb-0 h-fit max-h-dvh w-full overflow-y-auto max-w-none rounded-t-2xl border-0 bg-surface p-0 pb-safe text-text shadow-(--shadow-modal) backdrop:bg-scrim sm:m-auto sm:max-w-120 sm:rounded-xl sm:pb-0 motion-safe:animate-sheet-rise motion-safe:backdrop:animate-fade sm:motion-safe:animate-grow"
     >
       <h2 id={titleId} className="px-6 pt-6 text-base font-semibold text-text">
         {title}

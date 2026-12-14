@@ -37,7 +37,7 @@ export function SideMenu({
       }}
       // The panel fills the dialog, so only the scrim around it reaches the dialog itself.
       onClick={(event) => event.target === event.currentTarget && onClose()}
-      className="fixed inset-y-0 start-0 end-auto h-auto max-h-none w-70 max-w-full border-e border-border bg-chrome text-text shadow-(--shadow-drawer-start) backdrop:bg-scrim rtl:shadow-(--shadow-drawer)"
+      className="fixed inset-y-0 start-0 end-auto h-auto max-h-none w-70 max-w-full border-e border-border bg-chrome text-text shadow-(--shadow-drawer-start) backdrop:bg-scrim rtl:shadow-(--shadow-drawer) motion-safe:animate-slide motion-safe:backdrop:animate-fade rtl:motion-safe:animate-slide-rtl"
     >
       <MenuScope container={dialog} side="top">
         <div className="flex h-full flex-col pt-safe ps-safe pb-safe">

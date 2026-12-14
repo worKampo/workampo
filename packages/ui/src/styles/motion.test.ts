@@ -1,0 +1,87 @@
+// @ts-expect-error packages/ui has no Node types; the CSS imports come back empty under Vitest
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+
+// Ticket #310, the motion rule: what appears over the page enters once with a short effect; leaving is
+// instant; with prefers-reduced-motion: reduce nothing moves. jsdom cannot run animations or media
+// queries, so these read the CSS text. The component tests pin the classes.
+import { css } from './motion.test-support'
+
+const tokens = readFileSync('src/styles/tokens.css', 'utf8')
+
+// The body of every @keyframes, by brace matching, except the app loader's.
+function keyframeBodies(): string[] {
+  const bodies: string[] = []
+  for (const match of css.matchAll(/@keyframes\s+([\w-]+)\s*\{/g)) {
+    if ((match[1] ?? '').startsWith('app-loader')) continue
+    let depth = 1
+    let end = (match.index ?? 0) + match[0].length
+    while (depth > 0 && end < css.length) {
+      if (css[end] === '{') depth++
+      if (css[end] === '}') depth--
+      end++
+    }
+    bodies.push(css.slice((match.index ?? 0) + match[0].length, end - 1))
+  }
+  return bodies
+}
+const keyframes = keyframeBodies()
+const some = (test: (body: string) => boolean) => keyframes.some(test)
+
+const animationDeclarations = [
+  ...css.matchAll(/(--animate-[\w-]+|(?<![\w-])animation)\s*:\s*([^;]+);/g),
+]
+  .map((match) => ({ property: match[1] ?? '', value: match[2] ?? '' }))
+  .filter(({ value }) => value.trim() !== 'none' && !value.includes('app-loader'))
+
+describe('motion tokens and entrances (#310)', () => {
+  it('tokens.css defines the durations and the curve', () => {
+    expect(tokens).toMatch(/--motion-fast:\s*140ms;/)
+    expect(tokens).toMatch(/--motion-unfold:\s*180ms;/)
+    expect(tokens).toMatch(/--motion-slow:\s*200ms;/)
+    expect(tokens).toMatch(/--ease-out:\s*cubic-bezier\(\s*0?\.2\s*,\s*0\s*,\s*0\s*,\s*1\s*\);/)
+  })
+
+  it('the keyframes have the effects of the rule, whatever they are called', () => {
+    expect(
+      some((body) => /opacity/.test(body) && !/transform|translate|scale|clip-path/.test(body)),
+    ).toBe(true) // fade
+    expect(css).toMatch(/--menu-from-transform:\s*translateY\(4px\) scale\(0?\.98\)/) // rise
+    expect(some((body) => /0?\.97/.test(body) && /opacity/.test(body))).toBe(true) // grow
+    expect(css).toMatch(/--menu-from-opacity:\s*0?\.4;/) // unfold down, from opacity .4
+    expect(css).toMatch(/--menu-from-clip:\s*inset\(0 0 100% 0 round var\(--radius-xl\)\)/)
+    expect(css).toMatch(/--menu-to-clip:\s*inset\(0 round var\(--radius-xl\)\)/) // rounded like the menu
+    expect(some((body) => /clip-path:\s*var\(--menu-to-clip\)/.test(body))).toBe(true)
+    expect(
+      some((body) => /translate(X)?\(|translate:/.test(body) && !/translateY/.test(body)),
+    ).toBe(true) // slide
+    expect(some((body) => /translateY\(\s*100%\s*\)/.test(body))).toBe(true) // sheet rise
+  })
+
+  it('every entrance animation takes its duration and curve from the tokens, never a literal time', () => {
+    expect(animationDeclarations.length).toBeGreaterThanOrEqual(1)
+    for (const { value } of animationDeclarations) {
+      expect(value).not.toMatch(/(^|[\s(])[\d.]+m?s\b/)
+      expect(value).toMatch(/var\(--motion-(fast|unfold|slow)\)/)
+      expect(value).toContain('var(--ease-out)')
+    }
+  })
+
+  it('entrance animations run only without reduced motion', () => {
+    expect(animationDeclarations.length).toBeGreaterThanOrEqual(1)
+    const noPreference = [
+      ...css.matchAll(/@media[^{]*prefers-reduced-motion:\s*no-preference[^{]*\{/g),
+    ]
+    for (const { property } of animationDeclarations) {
+      // Tailwind theme variables only become an animation through a utility, which the components
+      // gate with motion-safe: (their tests). A plain animation property needs the media block.
+      if (property.startsWith('--animate-')) continue
+      expect(noPreference.length).toBeGreaterThanOrEqual(1)
+    }
+  })
+
+  it('nothing is animated on close', () => {
+    expect(keyframes.length).toBeGreaterThanOrEqual(1)
+    expect(css).not.toMatch(/data-\[?state=closed\]?[^{]*\{[^}]*animation/)
+  })
+})
