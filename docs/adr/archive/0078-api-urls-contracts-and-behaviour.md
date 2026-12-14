@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0098
 date: 2026-11-25
 related: [6, 8, 19, 48, 50, 51, 53, 54, 56, 57, 59, 62, 72, 73, 77]
 ---
@@ -8,7 +8,7 @@ related: [6, 8, 19, 48, 50, 51, 53, 54, 56, 57, 59, 62, 72, 73, 77]
 
 ## Context
 
-The only rules were "plural, kebab-case" ([ADR-0053](0053-code-conventions.md)), the `/api/t/:slug/*` space ([ADR-0006](0006-same-origin-route-map.md)) and the minimal URL rules of ticket 90 (2026-11-25). Agents picked different shapes for the same need (`/api/company-slugs/:slug` against `/api/companies/availability`). Spike #164 compared Zalando's RESTful API Guidelines, Google's AIPs, Microsoft's REST API Guidelines (Azure and Graph), RFC 9110, RFC 9457 and Stripe's API; the comparison per topic is in the spike's issue. These rules start from what the guides share; each deviation says why in one line. One first-party web client today, a mobile app later ([ADR-0057](0057-ready-for-a-mobile-app.md)).
+The only rules were "plural, kebab-case" ([ADR-0053](0053-code-conventions.md)), the `/api/t/:slug/*` space ([ADR-0006](../0006-same-origin-route-map.md)) and the minimal URL rules of ticket 90 (2026-11-25). Agents picked different shapes for the same need (`/api/company-slugs/:slug` against `/api/companies/availability`). Spike #164 compared Zalando's RESTful API Guidelines, Google's AIPs, Microsoft's REST API Guidelines (Azure and Graph), RFC 9110, RFC 9457 and Stripe's API; the comparison per topic is in the spike's issue. These rules start from what the guides share; each deviation says why in one line. One first-party web client today, a mobile app later ([ADR-0057](../0057-ready-for-a-mobile-app.md)).
 
 ## Decision
 
@@ -25,7 +25,7 @@ Decided by the person on 2026-11-25 (spike #164): numbered pages by default, wit
 7. Two item aliases: `me`, the caller's own item (`/api/t/:slug/members/me`), and `current`, the caller's session. An alias takes the methods of the item it stands for (`DELETE /api/t/:slug/members/me` leaves the company).
 8. A list answers only what the caller may see: `GET /api/companies` lists the caller's companies; the backoffice lists every company on its own Worker.
 9. The path identifies; the query filters, searches, sorts and pages. The target's identifier never goes in the query, except the value a collection operation checks (`/companies/availability?slug=`).
-10. The backoffice is its own Worker and host ([ADR-0048](0048-separate-backoffice-worker-and-account-limits.md)) with its own `/api/…`; staff address a company by id there (`/api/companies/:id`). Rule 2 applies to the app Worker only.
+10. The backoffice is its own Worker and host ([ADR-0048](../0048-separate-backoffice-worker-and-account-limits.md)) with its own `/api/…`; staff address a company by id there (`/api/companies/:id`). Rule 2 applies to the app Worker only.
 11. Browser-navigation flows (OAuth start and callback) and inbound webhooks (`/api/webhooks/<provider>`) are listed exceptions of the check.
 
 ### 2. Methods and actions
@@ -43,7 +43,7 @@ Decided by the person on 2026-11-25 (spike #164): numbered pages by default, wit
 1. 200 for a read, an update or an action with a body; 201 created; 202 accepted (async work, or an email sent); 204 no body.
 2. 400 for invalid input, malformed JSON or a missing `Idempotency-Key`.
 3. 401 without a valid session.
-4. 404 for anything the caller cannot see: another company, a unit outside their branches, a missing item. The same body in every case ([ADR-0054](0054-roles-and-permissions.md), [ADR-0072](0072-organization-units-and-scoped-roles.md)).
+4. 404 for anything the caller cannot see: another company, a unit outside their branches, a missing item. The same body in every case ([ADR-0054](../0054-roles-and-permissions.md), [ADR-0072](../0072-organization-units-and-scoped-roles.md)).
 5. 403 `<domain>.forbidden` when the caller sees the resource but their role, or a read-only staff session, does not allow the action. Deviation from Google, which answers 403 even when the resource does not exist: Microsoft and RFC 9110 allow 404 to hide existence, and a seen resource needs the reason.
 6. 409 for a conflict with the current state: a taken slug, the last owner, a stale `version`, the same idempotency key still in flight.
 7. 413 for a body over the limit; 415 for an upload of a type that is not allowed.
@@ -59,11 +59,11 @@ Decided by the person on 2026-11-25 (spike #164): numbered pages by default, wit
 3. Every field of a response type is always present: "none" is `null`, empty is `[]`. Deviation from Microsoft's "omit null": the `hc` types and an old mobile app read one fixed shape.
 4. A response is built field by field from the logic's result, never from a raw row, so no hidden column leaks (OWASP API3).
 5. Ids are UUIDv7 strings without a prefix (ADR-0053); a reference is `<entity>Id`.
-6. Instants are `…At` in ISO-8601 UTC as `toISOString()` writes them; civil dates are `…On` as `YYYY-MM-DD` ([ADR-0077](0077-database-engines-behind-the-repos.md)). A company's time zone is an IANA name.
+6. Instants are `…At` in ISO-8601 UTC as `toISOString()` writes them; civil dates are `…On` as `YYYY-MM-DD` ([ADR-0077](../0077-database-engines-behind-the-repos.md)). A company's time zone is an IANA name.
 7. Money is `amountCents` (an integer) with `currency` (ISO 4217) (ADR-0053).
 8. Enum values are lowercase snake_case strings; clients treat an unknown value as "other".
 9. Requests are strict objects: an unknown field is a 400 (Microsoft; OWASP API3). Clients ignore unknown response fields, so adding one never breaks them.
-10. The API returns no translated text: clients translate error codes. `Accept-Language` only picks the language of an email sent in that request when the person has no stored language ([ADR-0047](0047-i18n-from-the-start.md)).
+10. The API returns no translated text: clients translate error codes. `Accept-Language` only picks the language of an email sent in that request when the person has no stored language ([ADR-0047](../0047-i18n-from-the-start.md)).
 
 ### 5. Lists
 
@@ -87,17 +87,17 @@ Decided by the person on 2026-11-25 (spike #164): numbered pages by default, wit
    - a public route (rule 3): no session;
    - a global route (`/api/me`, `GET /api/companies`, `POST /api/companies`): the session;
    - a company route (`/api/t/:slug/…`): the session, then company and membership, then permission (`can`).
-2. The session is the `__Host-` cookie today; the mobile app adds `Authorization: Bearer` in the same middleware ([ADR-0008](0008-own-session-in-d1-host-only-cookie.md), ADR-0057).
+2. The session is the `__Host-` cookie today; the mobile app adds `Authorization: Bearer` in the same middleware ([ADR-0008](../0008-own-session-in-d1-host-only-cookie.md), ADR-0057).
 3. Every `/api` route needs a session except a listed set of public ones (sign-in, OAuth, webhooks, the invitation preview).
 4. Writes accept only JSON, multipart, or the raw body of a binary singleton with its image type (`PUT /api/t/:slug/logo`, rule 9.4), so a foreign page cannot write without a preflight; `csrf()` checks the Origin on POST.
-5. "Enter as" uses the same `/api/t/:slug` routes with a session marked as impersonated. A write in a read-only staff session is a 403 `access.read_only_session`, and `GET /api/me` shows the impersonation ([ADR-0050](0050-enter-as-staff-impersonation.md)).
+5. "Enter as" uses the same `/api/t/:slug` routes with a session marked as impersonated. A write in a read-only staff session is a 403 `access.read_only_session`, and `GET /api/me` shows the impersonation ([ADR-0050](../0050-enter-as-staff-impersonation.md)).
 
 ### 8. Headers
 
-1. `Idempotency-Key` (a UUID) is required on every POST that creates a resource or starts a job; a retry returns the stored result ([ADR-0056](0056-async-work.md)). Sign-in is exempt: a retry fails on the used code anyway.
-2. Every `/api` response carries `Cache-Control: no-store` (personal data) and `X-Content-Type-Options: nosniff`. Files follow [ADR-0062](0062-files.md). No CORS: same origin (ADR-0006), and native apps need none.
+1. `Idempotency-Key` (a UUID) is required on every POST that creates a resource or starts a job; a retry returns the stored result ([ADR-0056](../0056-async-work.md)). Sign-in is exempt: a retry fails on the used code anyway.
+2. Every `/api` response carries `Cache-Control: no-store` (personal data) and `X-Content-Type-Options: nosniff`. Files follow [ADR-0062](../0062-files.md). No CORS: same origin (ADR-0006), and native apps need none.
 3. The request id is Cloudflare's `cf-ray`. Logs carry it with the company id, never emails, names, IPs or tokens (ADR-0053).
-4. The client version headers stay as [ADR-0059](0059-web-client-version.md) sets them. Deviation from Microsoft's "no `x-` prefix": they exist and are internal.
+4. The client version headers stay as [ADR-0059](../0059-web-client-version.md) sets them. Deviation from Microsoft's "no `x-` prefix": they exist and are internal.
 
 ### 9. Concurrency, bulk, long work, files, webhooks
 
@@ -105,7 +105,7 @@ Decided by the person on 2026-11-25 (spike #164): numbered pages by default, wit
 2. Bulk is POST to the collection with `{ items: [...] }`, all or nothing, at most 50 items so the work fits D1's limits; it answers 201 `{ items }`, and an invalid item is a 400 with its pointer (`/items/3/email`). No 207.
 3. Long work answers 202 with `Location: /api/t/:slug/jobs/:id` and the job, which shows `status` (`queued`, `running`, `succeeded`, `failed`), `progress` and `errorCode`; a running job answers with `Retry-After` (ADR-0056).
 4. Uploads: an image is a `PUT` of the raw body to a binary singleton, a document a multipart `POST /api/t/:slug/files`. The type is checked by its magic bytes, at most 10 MB, else 413 (ADR-0062).
-5. Inbound webhooks: `POST /api/webhooks/<provider>`. Signature first, then the payload schema, then idempotency by event id, then the use case; answer 2xx fast and do heavy work in a Workflow ([ADR-0051](0051-stripe-checkout-and-customer-portal.md), ADR-0053).
+5. Inbound webhooks: `POST /api/webhooks/<provider>`. Signature first, then the payload schema, then idempotency by event id, then the use case; answer 2xx fast and do heavy work in a Workflow ([ADR-0051](../0051-stripe-checkout-and-customer-portal.md), ADR-0053).
 6. Outbound webhooks (Post-MVP) need their own ADR, following Standard Webhooks.
 
 ### 10. Limits
@@ -115,14 +115,14 @@ Decided by the person on 2026-11-25 (spike #164): numbered pages by default, wit
 
 ### 11. Evolution
 
-1. No version in the URL, a header or the media type: the API only adds new fields, endpoints, optional parameters and enum values ([ADR-0019](0019-typed-contract-with-hono-rpc.md), ADR-0057). Deviation from Google's and Graph's `/v1`: every client is first-party, and old mobile versions are held up by additive change and a minimum client version.
+1. No version in the URL, a header or the media type: the API only adds new fields, endpoints, optional parameters and enum values ([ADR-0019](../0019-typed-contract-with-hono-rpc.md), ADR-0057). Deviation from Google's and Graph's `/v1`: every client is first-party, and old mobile versions are held up by additive change and a minimum client version.
 2. A breaking need is a new field or endpoint beside the old one. The old one carries `Deprecation` (RFC 9745), later `Sunset` (RFC 8594) with `Link: <…>; rel="deprecation"`, and goes only when the minimum supported client no longer calls it.
 3. A new required request field, a narrowed type, or a renamed field or code is breaking.
 
 ### 12. Contract and checks
 
 1. The contract is the `hc` type `AppType` (ADR-0019); OpenAPI only for an external consumer.
-2. A test over `app.routes` checks the rules marked "check" in [code conventions](../process/code-conventions.md#api-urls-and-contracts-adr-0078); the rest is the reviewer's list in [review](../process/review.md). Today the test checks the shape of the paths only (kebab-case segments, parameter names, the tenant prefix or a collection, no `/api/companies/:x` and no `:slug` outside a company); the rows marked "check (#172)" wait for issue 172, and until then they are reviewed by hand.
+2. A test over `app.routes` checks the rules marked "check" in [code conventions](../../process/code-conventions.md#api-urls-and-contracts-adr-0098); the rest is the reviewer's list in [review](../../process/review.md). Today the test checks the shape of the paths only (kebab-case segments, parameter names, the tenant prefix or a collection, no `/api/companies/:x` and no `:slug` outside a company); the rows marked "check (#172)" wait for issue 172, and until then they are reviewed by hand.
 
 ## Consequences
 
@@ -150,5 +150,5 @@ The comparison table is in issue 164.
 
 - 2026-11-25 (issue 171): the gaps named in Consequences are closed: problem+json with `title` for malformed JSON, unknown `/api` paths and bodies over 100 KB, `Retry-After` on 429, and `no-store` and `nosniff` on every `/api` response.
 - 2026-11-25 (issue 172): the test over `app.routes` in `apps/api/src/index.int.test.ts` now asserts every row marked "check" in code conventions: methods, path shape and depth, parameter names with listed exceptions, 401 without a session, 404 to a non-member under `/api/t/:slug`, `no-store` and `nosniff`, `Idempotency-Key` on creating POSTs and the allowed error statuses; the "check (#172)" marks of rule 12.2 are now plain "check".
-- 2026-11-26 (issue 93): §6 gains `reference` on every 5xx the app's error handler builds, and only on a 5xx, never on a 4xx: a new random value per failure, 40 bits of `crypto.getRandomValues` in Crockford base32 as `XXXX-XXXX`, with no colo, time, ids or personal data. A 500 under `/api` has exactly `type`, `title`, `status`, `code` (`api.unexpected`) and `reference`. §8.3: the failure's log line is `{ reference, cfRay, code, companyId }`, with no URL, query or slug; `cf-ray` stays the request id, and Sentry gets the same value as the tag `reference`. Support: [error reference runbook](../runbooks/error-reference.md).
-- 2026-12-01 (the person, ticket 224): inside a company a module's routes go under its id, `/api/t/:slug/<module>/<collection>…` ([ADR-0079](archive/0079-modules.md)); the core's routes keep `/api/t/:slug/<collection>…`.
+- 2026-11-26 (issue 93): §6 gains `reference` on every 5xx the app's error handler builds, and only on a 5xx, never on a 4xx: a new random value per failure, 40 bits of `crypto.getRandomValues` in Crockford base32 as `XXXX-XXXX`, with no colo, time, ids or personal data. A 500 under `/api` has exactly `type`, `title`, `status`, `code` (`api.unexpected`) and `reference`. §8.3: the failure's log line is `{ reference, cfRay, code, companyId }`, with no URL, query or slug; `cf-ray` stays the request id, and Sentry gets the same value as the tag `reference`. Support: [error reference runbook](../../runbooks/error-reference.md).
+- 2026-12-01 (the person, ticket 224): inside a company a module's routes go under its id, `/api/t/:slug/<module>/<collection>…` ([ADR-0079](0079-modules.md)); the core's routes keep `/api/t/:slug/<collection>…`.

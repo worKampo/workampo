@@ -1,6 +1,6 @@
 # Components
 
-This is the catalogue of global components, which live in `packages/ui` (D53). Before creating a component, look here and in `packages/ui`. Domain components compose these; a component born in one domain moves to `packages/ui` (or the app's `_shared/components/`) when a second domain needs it.
+This is the catalogue of global components, which live in `packages/ui` (ADR-0098). Before creating a component, look here and in `packages/ui`. Domain components compose these; a component born in one domain moves to `packages/ui` (or the app's `_shared/components/`) when a second domain needs it.
 
 Each component adapts a shadcn/ui component (or is a small custom one) to the tokens in [tokens.css](../../packages/ui/src/styles/tokens.css). Sizes are desktop / touch (tablet and phone). Radii: 8 px controls, 12 px cards and overlays, 999 px pills; 4 px only for kbd and tags, 6 px for inner segments and skeletons, 16 px for the top corners of a phone bottom sheet.
 
@@ -149,7 +149,7 @@ Custom. Appears above the list when rows are selected: `--muted` background, rad
 
 ### Pager
 
-shadcn `Pagination`, numbered ([ADR-0078](../adr/0078-api-urls-contracts-and-behaviour.md) 2; ticket 209, 2026-11-28, replacing Previous / Next only).
+shadcn `Pagination`, numbered ([ADR-0098](../adr/0098-code-conventions-and-api.md) point 9; ticket 209, 2026-11-28, replacing Previous / Next only).
 
 - Desktop: the count in `--text-2` with `aria-live="polite"` («1–50 de 214»), the «Filas: 50» select (25, 50 or 100), the page numbers (current one `aria-current="page"`) and previous / next arrows, icon-only with a tooltip, disabled at the ends.
 - Touch: «Página 2 de 5» and the two arrows, 44 px.

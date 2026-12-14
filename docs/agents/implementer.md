@@ -10,7 +10,7 @@ Implement (step 5), only when the orchestrator delegates ([criterion](orchestrat
 
 ## Receives
 
-The task (`.work/tasks.md` row or S checklist item: ID, `Touches`, `Level`), the approved examples, `.work/plan.md` in L, the failing tests of the task, the ADRs that apply (code conventions: [ADR-0053](../adr/0053-code-conventions.md)), [learnings](../learnings.md).
+The task (`.work/tasks.md` row or S checklist item: ID, `Touches`, `Level`), the approved examples, `.work/plan.md` in L, the failing tests of the task, the ADRs that apply (code conventions: [ADR-0098](../adr/0098-code-conventions-and-api.md)), [learnings](../learnings.md).
 
 ## Delivers
 

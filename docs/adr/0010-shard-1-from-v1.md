@@ -17,7 +17,7 @@ Adding sharding later is expensive; having the mechanism from the start means it
 - D1 bindings are static: a new shard requires a redeploy.
 - **Design rule**: D1 has no interactive transactions. Whatever must be atomic fits in a single `batch()`. There is no atomicity between `DB_GLOBAL` and a shard.
 - **No foreign keys across databases** (2026-11-13): relations between `DB_GLOBAL` and a shard (e.g. `tenant_id` → company) are identifiers only; foreign keys and `ON DELETE CASCADE` exist only within a single database. Deletions that cross databases are done by the application or by an idempotent, retryable process (e.g. the purge of a company, [ADR-0027](0027-legal-and-data-protection.md)).
-- **Postgres shard in the future** (2026-11-13): possible later for companies that need it, connecting the Worker via Hyperdrive; it is decided with its own ADR. To keep the change bounded, the code already follows the portability rules of [ADR-0053](0053-code-conventions.md).
+- **Postgres shard in the future** (2026-11-13): possible later for companies that need it, connecting the Worker via Hyperdrive; it is decided with its own ADR. To keep the change bounded, the code already follows the portability rules of [ADR-0053](archive/0053-code-conventions.md).
 - **Free limits**: 500 MB per database, 10 databases, 5 GB per account, 5M rows read and 100k written per day. Paid: 10 GB per database.
 
 ## Consequences

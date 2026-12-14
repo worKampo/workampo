@@ -37,7 +37,7 @@ export async function createCompany(token: string) {
   return slug
 }
 
-// Ticket 93: the error reference (ADR-0078 sections 6 and 8.3, Update). A made-up DSN on a test
+// Ticket 93: the error reference (ADR-0098 point 11). A made-up DSN on a test
 // domain; the spied fetch answers it, so nothing leaves the test (ADR-0043).
 const TEST_DSN = 'https://public@sentry.test/1'
 

@@ -13,7 +13,7 @@ const GATHERERS = [
   'main.tsx',
 ]
 // Packages whose src/ has its own written exception: families plus styles/, a one-purpose package, and
-// the server platform, whose folders are technical capabilities (ADR-0090 point 1).
+// the server platform, whose folders are technical capabilities (ADR-0098 point 3).
 const OWN_LAYOUT = ['packages/ui', 'packages/i18n', 'packages/protocol', 'packages/server']
 
 export const isCode = (path) =>

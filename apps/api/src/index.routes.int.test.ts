@@ -4,14 +4,14 @@ import { describe, expect, it } from 'vitest'
 import { app } from './index'
 import { createCompany, newSession, ORIGIN } from './index.test-support'
 
-// docs/process/code-conventions.md, "API URLs and contracts" (ADR-0078): the rows marked "check".
+// docs/process/code-conventions.md, "API URLs and contracts" (ADR-0098): the rows marked "check".
 
 const METHODS = ['GET', 'POST', 'PATCH', 'DELETE']
 const BINARY_SINGLETONS = ['logo', 'avatar']
 // Last segments that name a thing rather than a collection: singletons, aliases, collection reads
 // (`availability` checks a slug, `address` gives what surrounds one).
 const SINGLETONS_AND_ALIASES = ['me', 'current', 'availability', 'address', ...BINARY_SINGLETONS]
-// Action verbs (ADR-0078 rule 2.7), POST only; listed, since a verb may end in s (enable-writes).
+// Action verbs (ADR-0098 point 8, methods and actions), POST only; listed, since a verb may end in s (enable-writes).
 const ACTIONS = ['resend', 'move', 'deactivate', 'enable-writes', 'accept']
 const PARAM_EXCEPTIONS = [':slug', ':token', ':provider']
 const SEGMENT = /^([a-z0-9]+(-[a-z0-9]+)*|:[a-z][a-zA-Z]*)$/

@@ -34,7 +34,7 @@ From [ADR-0093](../adr/0093-agents-and-harness.md). Mandatory in critical zones 
 
 ### API checklist
 
-What the check over `app.routes` cannot see ([ADR-0078](../adr/0078-api-urls-contracts-and-behaviour.md)):
+What the check over `app.routes` cannot see ([ADR-0098](../adr/0098-code-conventions-and-api.md)):
 
 - The noun matches the [glossary](../glossary.md); nested or flat; an action or a PATCH.
 - 404 or 403 in the logic's branches; the status chosen inside the logic.

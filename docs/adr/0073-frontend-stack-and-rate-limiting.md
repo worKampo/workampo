@@ -8,7 +8,7 @@ related: [6, 12, 19, 29, 47, 53, 57, 59, 65, 66, 71]
 
 ## Context
 
-PRD 10 sets up the first SPA (`apps/web`). [ADR-0053](0053-code-conventions.md) left router, server state and forms for that moment, and [ADR-0047](0047-i18n-from-the-start.md) left the i18n library open. The constraints are already decided: Vite and shadcn/ui on the web, Expo later ([ADR-0057](0057-ready-for-a-mobile-app.md)); Tailwind v4 and tokens in `packages/ui` ([ADR-0066](0066-design-system.md)); Zod at the boundaries and base frameworks used directly ([ADR-0053](0053-code-conventions.md)); Hono `hc` client ([ADR-0019](0019-typed-contract-with-hono-rpc.md)); the `app` Worker serves API and SPA from Static Assets on one origin ([ADR-0012](0012-workers-static-assets-no-pages.md), [ADR-0006](0006-same-origin-route-map.md)); version headers and cache rules ([ADR-0059](0059-web-client-version.md)); zero spend ([ADR-0065](0065-zero-spend-and-free-tier-limits.md)).
+PRD 10 sets up the first SPA (`apps/web`). [ADR-0053](archive/0053-code-conventions.md) left router, server state and forms for that moment, and [ADR-0047](0047-i18n-from-the-start.md) left the i18n library open. The constraints are already decided: Vite and shadcn/ui on the web, Expo later ([ADR-0057](0057-ready-for-a-mobile-app.md)); Tailwind v4 and tokens in `packages/ui` ([ADR-0066](0066-design-system.md)); Zod at the boundaries and base frameworks used directly ([ADR-0053](archive/0053-code-conventions.md)); Hono `hc` client ([ADR-0019](0019-typed-contract-with-hono-rpc.md)); the `app` Worker serves API and SPA from Static Assets on one origin ([ADR-0012](0012-workers-static-assets-no-pages.md), [ADR-0006](0006-same-origin-route-map.md)); version headers and cache rules ([ADR-0059](0059-web-client-version.md)); zero spend ([ADR-0065](0065-zero-spend-and-free-tier-limits.md)).
 
 Sign-in by email code also needs limits on code requests and failed attempts. [ADR-0065](0065-zero-spend-and-free-tier-limits.md) deferred rate limiting because the Workers binding was not confirmed on the Free plan. The Cloudflare docs (consulted 2026-11-22) still say nothing about its plan or price, and it only counts in 10 or 60 s windows, per location and approximately.
 
@@ -24,10 +24,10 @@ Decided by the person in ticket 96 (2026-11-22).
 | Router | TanStack Router with **code-based routes**: typed params and search params, routes declared inside each domain folder | React Router: typed routes only in framework mode; file-based routing: forces a `routes/` folder against the domain layout |
 | Server state | TanStack Query over the `hc` client; its hooks never touch the DOM, so they move to a shared package when the mobile app arrives | Hand-made fetching: re-implements cache, races and invalidation |
 | Forms | react-hook-form with the Zod resolver, on shadcn's `Field` | TanStack Form: more verbose; plain forms: no dirty state for the save bar |
-| Validation | Zod, as [ADR-0053](0053-code-conventions.md) says; `@hono/zod-validator` on API input so `hc` keeps the types | Valibot |
+| Validation | Zod, as [ADR-0053](archive/0053-code-conventions.md) says; `@hono/zod-validator` on API input so `hc` keeps the types | Valibot |
 | i18n | i18next + react-i18next: one JSON file per language in the repo, English keys `domain.screen.element`, typed keys through a TypeScript declaration, plurals and `Intl` formats. Our code applies the language order of [ADR-0047](0047-i18n-from-the-start.md); no detector plugin. A script in `pnpm check` fails if any language misses a key | Paraglide: a new major (3.0) three weeks old and a change of maintainer, plus a compiler in Vite and Vitest; Lingui: needs a macro compiler |
 
-   - Classified as **base** dependencies ([ADR-0053](0053-code-conventions.md)): used directly, no adapter.
+   - Classified as **base** dependencies ([ADR-0053](archive/0053-code-conventions.md)): used directly, no adapter.
    - Versions are pinned like the rest of the repo and respect `minimumReleaseAge`.
 2. **Serving**: no new Worker. `apps/web` builds to `apps/web/dist`, and the `app` Worker (`apps/api/wrangler.jsonc`) serves it as Static Assets with `not_found_handling: "single-page-application"` and `run_worker_first` limited to the Worker's routes (`/api/*`, `/health`, `/l/*`). Asset requests do not invoke the Worker and do not count against the daily request quota.
    - The SPA's headers (strict CSP, `immutable` on hashed files, `no-cache` on `index.html`, [ADR-0059](0059-web-client-version.md)) live in `apps/web/public/_headers`; the Worker sets the headers of its own responses.
@@ -52,7 +52,7 @@ Decided by the person in ticket 96 (2026-11-22).
    - Client state that is not server data and must be shared across distant parts of the app, or kept in browser storage between sessions (preferences, dismissed hints, drafts), uses **Zustand**, with its `persist` middleware for storage. The store is defined in `packages/app-core` with the storage injected (web: `localStorage` through `createJSONStorage`; mobile: its own), so web and mobile share it. Never persisted: personal data, tokens or anything the server owns (the session stays in the HttpOnly cookie). Every persisted store has a version and a migration. No other global state library without an ADR. Zustand is added with the first store that needs it.
    - The mobile app follows the same rules with the same hooks and stores of `packages/app-core`.
 
-This resolves the "Decided later" line of [ADR-0053](0053-code-conventions.md) for router, server state and forms, the library of [ADR-0047](0047-i18n-from-the-start.md), and the deferred rate limiting of [ADR-0065](0065-zero-spend-and-free-tier-limits.md) for sign-in.
+This resolves the "Decided later" line of [ADR-0053](archive/0053-code-conventions.md) for router, server state and forms, the library of [ADR-0047](0047-i18n-from-the-start.md), and the deferred rate limiting of [ADR-0065](0065-zero-spend-and-free-tier-limits.md) for sign-in.
 
 ## Consequences
 

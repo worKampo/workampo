@@ -26,7 +26,7 @@ Decided by the person (2026-12-08, ticket 330). It adds to ADR-0079 and ADR-0072
 
 ### 1. API routes
 
-- **The module declares:** a typed Hono sub-app in its `server/` entry, with its routes and the contract of [ADR-0078](../0078-api-urls-contracts-and-behaviour.md), typed for RPC ([ADR-0019](../0019-typed-contract-with-hono-rpc.md)).
+- **The module declares:** a typed Hono sub-app in its `server/` entry, with its routes and the contract of [ADR-0078](0078-api-urls-contracts-and-behaviour.md), typed for RPC ([ADR-0019](../0019-typed-contract-with-hono-rpc.md)).
 - **The core:** mounts it at `/api/t/{slug}/<id>/…`, after the company is resolved, `requireMember` and `requireModule` (404 when the module is off for that company, ADR-0079, point 6.2). The segment is the module's id; the module does not choose it. The client of the module (`app/use-cases/`) is typed from its own sub-app.
 
 ### 2. Pages under `/c/$slug`
@@ -41,7 +41,7 @@ Decided by the person (2026-12-08, ticket 330). It adds to ADR-0079 and ADR-0072
 
 ### 4. Settings per company
 
-- **The module declares:** a section in `module.ts` (its key, its text key, the permission to see it and to change it) and exports its form from the `app/web/` entry. Its values live in its own table, `<id>_settings`, one row per company in the shard, with a `version` column ([ADR-0053](../0053-code-conventions.md), concurrency) and defaults declared in its `domain/`: no row means the defaults.
+- **The module declares:** a section in `module.ts` (its key, its text key, the permission to see it and to change it) and exports its form from the `app/web/` entry. Its values live in its own table, `<id>_settings`, one row per company in the shard, with a `version` column ([ADR-0053](0053-code-conventions.md), concurrency) and defaults declared in its `domain/`: no row means the defaults.
 - **The core:** shows the section inside Empresa › Settings, at `/c/$slug/settings/<id>`, only when the module is on and the member holds the permission. The core stores nothing of a module's settings. A feature flag of the company is not a setting: it lives in the core (ADR-0079, point 1.3).
 
 ### 5. Audit events

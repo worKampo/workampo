@@ -39,7 +39,7 @@ The eleven named steps still exist for the agent. The table is the full path (L 
 - **Mandatory stops**: between the moments, the agent stops and asks the person only if:
   1. **Ambiguity that changes behavior**: the examples do not cover a case and there are two reasonable answers with different results for the user; or the implementation contradicts an approved example or the approved design ([ADR-0031](0031-ui-ux-designer.md)).
   2. **Something irreversible**: the contract step of a migration ([ADR-0033](../0033-expand-contract-migrations.md)), deleting data, changing an API contract that is already in use ([ADR-0041](0041-agent-boundaries.md)) or publishing something from the "No entra" list of the public repo ([ADR-0043](../0043-public-repo.md)).
-  3. **New cost or provider**: a provider dependency ([ADR-0053](../0053-code-conventions.md)) or a paid service.
+  3. **New cost or provider**: a provider dependency ([ADR-0053](0053-code-conventions.md)) or a paid service.
   4. **Uncovered critical zone**: session, isolation, billing or secrets, when the spec says nothing.
   5. **Stuck**: after 3 rounds of the Implement ↔ Verify loop, or when its attempt budget runs out; it stops with a report (where it is blocked and what it tried).
   6. **UI design not approved** (2026-12-05, ticket 277): a ticket that touches the interface stops after its mockup until the person approves it; see Updates.
