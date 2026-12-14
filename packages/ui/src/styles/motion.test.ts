@@ -45,7 +45,7 @@ describe('motion tokens and entrances (#310)', () => {
   // Ticket #446: the first token of «what opens inside the page» (the options of a menu section),
   // about 150 ms. It is found by its role, not its name: a duration token that is not the older three,
   // and the motion rule names it.
-  it.fails('tokens.css defines the token of what opens inside the page, about 150 ms, and the motion rule names it', () => {
+  it('tokens.css defines the token of what opens inside the page, about 150 ms, and the motion rule names it', () => {
     const durations = [...tokens.matchAll(/(--motion-[\w-]+):\s*(\d+)ms;/g)].map((match) => ({
       name: match[1] ?? '',
       ms: Number(match[2]),

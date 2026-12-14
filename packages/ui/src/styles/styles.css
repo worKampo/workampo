@@ -38,6 +38,24 @@
 /* A device with a mouse; touch screens (hover: none) keep the rail's «Desplegar» button. */
 @custom-variant can-hover (@media (hover: hover));
 
+/* The sidebar's scrolling list (#446): a thin bar whose thumb shows only on hover or focus-within; on a
+   device without hover (touch) it is always shown. A class, not inline styles (CSP). */
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.sidebar-scroll:hover,
+.sidebar-scroll:focus-within {
+  scrollbar-color: var(--border-hard) transparent;
+}
+
+@media (hover: none) {
+  .sidebar-scroll {
+    scrollbar-color: var(--border-hard) transparent;
+  }
+}
+
 /* App loader: plain classes, not utilities, so the static markup in index.html can use them. */
 .app-loader {
   display: grid;
