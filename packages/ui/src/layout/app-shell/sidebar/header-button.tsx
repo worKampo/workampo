@@ -45,7 +45,7 @@ export function HeaderButton({
           iconButton,
           state === 'expand' && 'can-hover:hidden',
           state === 'unpin' &&
-            'can-hover:opacity-0 can-hover:group-focus-within/sidebar:opacity-100 can-hover:group-hover/sidebar:opacity-100',
+            'can-hover:absolute can-hover:end-0 can-hover:opacity-0 can-hover:group-focus-within/sidebar:opacity-100 can-hover:group-hover/sidebar:opacity-100',
         )}
       >
         {icon}

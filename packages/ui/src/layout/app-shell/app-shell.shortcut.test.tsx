@@ -157,3 +157,14 @@ it('@id:companies-446-4 on a Mac the button reads «⌘ \\» and ⌘ + \\ is its
   fireEvent.focus(unpin)
   expect((await screen.findByRole('tooltip')).textContent).toBe(`${LABELS.unpin} · ⌘ \\`)
 })
+
+// Ticket #446 review: on a hover device the hidden «Soltar» takes no width; the name is cut only while it shows.
+it('@id:companies-446-4 the hidden «Soltar» leaves the row on hover devices, and the name makes room only while it shows', () => {
+  renderShell()
+  const button = screen.getByRole('button', { name: LABELS.unpin })
+  expect(button.className).toContain('can-hover:absolute')
+  expect(button.className).toContain('can-hover:end-0')
+  const name = button.closest('.relative')?.firstElementChild
+  expect(name?.className).toContain('can-hover:group-hover/sidebar:pe-10')
+  expect(name?.className).toContain('can-hover:group-focus-within/sidebar:pe-10')
+})

@@ -64,8 +64,21 @@ export function Sidebar({
                   : 'shadow-(--shadow-sidebar) rtl:shadow-(--shadow-sidebar-rtl)',
               )}
             >
-              <div className={cx('flex shrink-0 items-center', rail ? 'flex-col gap-2' : 'gap-1')}>
-                <div className={rail ? undefined : 'min-w-0 grow'}>{company}</div>
+              <div
+                className={cx(
+                  'relative flex shrink-0 items-center',
+                  rail ? 'flex-col gap-2' : 'gap-1',
+                )}
+              >
+                <div
+                  className={cx(
+                    !rail && 'min-w-0 grow',
+                    state === 'unpin' &&
+                      'can-hover:group-hover/sidebar:pe-10 can-hover:group-focus-within/sidebar:pe-10',
+                  )}
+                >
+                  {company}
+                </div>
                 <HeaderButton state={state} labels={labels} onClick={act} buttonRef={peek.toggle} />
               </div>
               <nav
