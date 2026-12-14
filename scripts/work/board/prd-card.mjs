@@ -11,7 +11,8 @@ import { moveCard } from './move-card.mjs'
 export const hasCard = (prd, config) => Boolean(prd) && !config.work.unorderedPrds.includes(prd)
 
 const prdWithCard = (io, { issue, config }) => {
-  const prd = parentOf(io, { issue, config })
+  // strict: a failed read of the parent is a warning, never "no PRD" (only a 404 is).
+  const prd = parentOf(io, { issue, config, strict: true })
   return hasCard(prd, config) ? prd : null
 }
 

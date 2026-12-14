@@ -164,7 +164,7 @@ The card of a PRD follows its tickets ([PRD lifecycle](../process/cycle.md#prd-l
 - `start` moves the PRD of the ticket to Build, unless the PRD is closed.
 - `board move <n> Ready`, once the ticket's card moved, moves its PRD to Ready (placed in the agreed order, like any card moved into Ready) when the PRD is in Backlog or has no card and every open sub-issue of the PRD is in Ready (one with no card counts as Backlog). `board move <n> Backlog` moves a PRD in Ready back to Backlog. A PRD in Build or any later column stays; a ticket that is not a sub-issue of its PRD (only named in its body) says nothing about it. `--json` adds `prd: { number, column, moved }`.
 - `close` closes the PRD as completed and moves its card to Done when the ticket was a sub-issue of it and no other sub-issue is open. It also does it when the staging job closed the ticket first.
-- Each step is best effort: if the PRD or the board cannot be read, it warns and the ticket's own move stands; the card is then set by hand. `--dry-run` writes nothing for the PRD.
+- Each step is best effort: if the PRD or the board cannot be read, it warns and the ticket's own move stands; the card is then set by hand. `--dry-run` writes nothing for the PRD; `board move` says which card it would move.
 
 ## Close and sync
 

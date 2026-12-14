@@ -22,6 +22,13 @@ const issueView = ([, , number]) => ({
   state: 'OPEN',
   body: PRD_OF[number] ? `PRD #${PRD_OF[number]}\n` : '',
 })
+// A ticket whose GitHub parent is not set: the read answers 404 and the body's "PRD #N" decides.
+const NO_PARENT = Object.fromEntries(
+  [7, 15, 101, 102, 103, 111, 112, 500].map((n) => [
+    `gh api repos/${REPO}/issues/${n}/parent`,
+    new Error('HTTP 404'),
+  ]),
+)
 const edits = (io) =>
   io.calls
     .map((call) => call.join(' '))
@@ -32,6 +39,7 @@ const moveIo = (cards, extra = {}) =>
   fakeIo({
     ...BOARD_COLUMNS,
     ...ORDER,
+    ...NO_PARENT,
     'gh issue view': issueView,
     'gh api graphql': page(cards),
     'gh api -X POST graphql': '{}',
@@ -175,6 +183,28 @@ test('board move --json reports the PRD it moved; --dry-run writes nothing', () 
     config: CONFIG,
   })
   assert.deepEqual(writeCalls(dry), [])
+  assert.match(dry.output.join('\n'), /Would move the card of PRD #10 to Ready\./)
+})
+
+test("board move: a failed read of the ticket's parent warns, a 404 falls back to the body", () => {
+  const parent = `gh api repos/${REPO}/issues/103/parent`
+  const cards = [
+    [10, 'Backlog'],
+    [101, 'Ready'],
+    [102, 'Ready'],
+    [103, 'Backlog'],
+  ]
+  const failed = moveIo(cards, { [parent]: new Error('HTTP 502') })
+  move(failed, { number: 103, column: 'Ready' })
+  assert.deepEqual(edits(failed), [url(103)])
+  assert.ok(
+    failed.warnings.some((w) => /not checked/.test(w)),
+    failed.warnings.join('\n'),
+  )
+
+  const notFound = moveIo(cards, { [parent]: new Error('HTTP 404') })
+  move(notFound, { number: 103, column: 'Ready' })
+  assert.deepEqual(edits(notFound), [url(103), url(10)])
 })
 
 test('followColumn: the rule on its own', () => {
@@ -225,6 +255,7 @@ const closeIo = (subs, extra = {}) =>
       ...IDENTITY,
       ...BOARD_COLUMNS,
       ...workspaceGit(),
+      ...NO_PARENT,
       'git fetch': '',
       'gh pr list': [],
       'gh issue close': '',

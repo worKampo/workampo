@@ -87,20 +87,35 @@ export function boardMove(io, { args, config }) {
   const issue = viewIssue(io, { number, fields: 'number,url,body', config })
   const { moved, placed, plan } = moveOne(io, { args, config, number, issue })
   // Ticket 417: the card of the ticket's PRD follows it into Ready, or back to Backlog.
-  const prd = moved
-    ? followTicket(io, {
-        issue,
-        column: args.column,
-        config,
-        move: (prdNumber, column) => {
-          const prdArgs = { ...args, numbers: [prdNumber], column, first: false, after: undefined }
-          const prdIssue = viewIssue(io, { number: prdNumber, fields: 'number,url,body', config })
-          const result = moveOne(io, { args: prdArgs, config, number: prdNumber, issue: prdIssue })
-          if (!args.json) io.log(summary({ number: prdNumber, column, ...result }))
-          return { moved: result.moved }
-        },
-      })
-    : null
+  // A dry run follows too, to show what the PRD's card would do.
+  const prd =
+    moved || args.dryRun
+      ? followTicket(io, {
+          issue,
+          column: args.column,
+          config,
+          move: (prdNumber, column) => {
+            const prdArgs = {
+              ...args,
+              numbers: [prdNumber],
+              column,
+              first: false,
+              after: undefined,
+            }
+            const prdIssue = viewIssue(io, { number: prdNumber, fields: 'number,url,body', config })
+            const result = moveOne(io, {
+              args: prdArgs,
+              config,
+              number: prdNumber,
+              issue: prdIssue,
+            })
+            if (args.dryRun) {
+              if (!args.json) io.log(`Would move the card of PRD #${prdNumber} to ${column}.`)
+            } else if (!args.json) io.log(summary({ number: prdNumber, column, ...result }))
+            return { moved: result.moved }
+          },
+        })
+      : null
   io.log(
     args.json
       ? JSON.stringify({
