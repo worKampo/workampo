@@ -1,10 +1,10 @@
 # Progress
 
 PRD #380 · Ticket #469 revisor-de-respaldo-sourcery-cuando · Branch: feature/469-revisor-de-respaldo-sourcery-cuando
-Step: Define › Tasks done (end-of-Tasks cut)
-Done in this step: .work/tasks.md (T1 to T3, decisions in its Notes); T1 failing tests, marked to flip in T2; spec pass of the reviewer, its findings added as tests and decisions; E5 (the limit proposes Sourcery, the person 2026-12-14) in the issue, the Notes and T1
+Step: Build › Verify done (stop: product session's review before the PR)
+Done in this step: T2 45f4d1a3 (Sourcery logic in scripts/work/sourcery/), T3 2a83cfdb (docs), Verify: 3 spec passes; findings as T4 c20b50b2 and T5 8e392a70 (a finished CodeRabbit check after the request is its answer, found on PR 468), docs 3fff60ae 9dd7ef92 d120529e; Work log with the verification package in the issue
 In progress: —
-Next: Build, in a new session (pnpm work resume 469): T2 (implementer, standard; the Sourcery logic in a new folder scripts/work/sourcery/, review/ already holds 8 code files), flipping every "T1 of #469: flips in T2" test, then T3 docs (orchestrator: ADR-0093 Update, work.md, review.md, cycle.md), then Verify and the product session's review before the PR (Refinement comment)
-Waiting for human: — (manual step, any time before the PR review: install Sourcery with the personal account, Labels allowlist `sourcery-review`, and create that label in the repo)
+Next: the product session reviews the ADR-0093 Update and docs/process/review.md (Refinement comment); on OK, a new session runs `pnpm work pr` and the person opens the PR
+Waiting for human: product session's review of the branch; manual step before the PR review: install Sourcery with the personal account, Labels allowlist `sourcery-review`, and create that label in the repo
 Open questions: —
-Updated: 2026-12-14 13:40
+Updated: 2026-12-14 16:30
