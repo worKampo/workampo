@@ -140,7 +140,7 @@ function scenario({ reviews, comments = [ack, asked] }) {
   responses[`gh api ${REPO}/pulls/7/reviews`] = lines(reviews)
   responses[`gh api ${REPO}/pulls/7/comments`] = ''
   responses[`gh api ${REPO}/issues/7/comments`] = lines(comments)
-  return fakeIo(responses)
+  return fakeIo(responses, { now: '2026-12-09T21:10:00Z' })
 }
 
 test('review: a review submitted after the request ends the wait with no new comment, and lists its findings', async () => {

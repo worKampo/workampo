@@ -1,5 +1,6 @@
 // `pnpm work review`: the text printed for the person.
 import { noticeLines } from '../coderabbit/notice-report.mjs'
+import { backupLines } from '../sourcery/lines.mjs'
 import { bodyFindings } from './findings.mjs'
 import { unansweredThreads } from './threads.mjs'
 
@@ -13,8 +14,11 @@ export function reviewReport({
   reviewers,
   trusted,
   notice,
+  backup,
+  repository,
   size,
   alerts,
+  prSize,
 }) {
   const rounds = reviews.length
   const threads = unansweredThreads(comments, { reviewers, trusted })
@@ -27,6 +31,7 @@ export function reviewReport({
   ]
 
   if (notice) lines.push(...noticeLines(notice, size))
+  lines.push(...backupLines({ backup, notice, number, repository, ...prSize }))
   if (rounds >= MAX_ROUNDS)
     lines.push(
       `Limit of ${MAX_ROUNDS} rounds reached (ADR-0092): what is left after this round goes to an issue with a milestone.`,
