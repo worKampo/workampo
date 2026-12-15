@@ -38,6 +38,7 @@ const nextPrIo = ({
   remote = false,
   tip = SHA,
   removal = `${REMOVAL}\n`,
+  ancestor = true,
 } = {}) =>
   fakeIo(
     {
@@ -63,6 +64,9 @@ const nextPrIo = ({
         : new Error('missing'),
       [`git rev-parse refs/heads/${BRANCH_9}`]: `${tip}\n`,
       'git log': removal,
+      [`git merge-base --is-ancestor ${SHA} refs/heads/${BRANCH_9}`]: ancestor
+        ? ''
+        : new Error('not an ancestor'),
     },
     { files: ticket ? ticketFolderFiles() : {} },
   )
@@ -145,4 +149,11 @@ test('resume --dry-run for the next PR prints the commands and runs none', async
   assert.match(out, /Would run: git fetch --prune origin/)
   assert.match(out, new RegExp(`Would run: git -C ${TICKET} switch --no-track -C ${BRANCH_9}`))
   assert.deepEqual(changes(io), [])
+})
+
+test('a second resume after the next part was prepared resumes normally and does not refuse', async () => {
+  const io = nextPrIo({ tip: 'rebuilt', ancestor: false, ticket: { branch: BRANCH_9 } })
+  await resumeNext(io)
+  assert.ok(!joined(io).some((c) => /--no-track|git fetch|checkout|worktree add/.test(c)))
+  assert.match(io.output.join('\n'), /Continue from Next/)
 })

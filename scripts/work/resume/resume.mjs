@@ -66,6 +66,20 @@ function lastPrMerged(io, { branch, config }) {
 
 const git = (io, args) => tryRun(io, { command: 'git', args })?.trim() || null
 
+// startNextPr already ran: the local branch has commits and the merged PR's head is not among them
+// (the merge was a squash and the branch was rebuilt on master). Unmerged work on top of the merged
+// head, or the branch still at it, is the first preparation.
+function isPrepared(io, { branch, merged }) {
+  const tip = git(io, ['rev-parse', `refs/heads/${branch}`])
+  if (!tip || tip === merged.headRefOid) return false
+  return (
+    tryRun(io, {
+      command: 'git',
+      args: ['merge-base', '--is-ancestor', merged.headRefOid, `refs/heads/${branch}`],
+    }) === null
+  )
+}
+
 /**
  * Puts the ticket branch back on origin/master and restores .work/ from the commit before its
  * removal. Refuses, changing nothing, while the branch is still on origin, when the local branch
@@ -138,7 +152,10 @@ export async function resume(io, { args, config }) {
   // go back to master.
   const branch = ticket.branch
   const labels = data.issues.find((issue) => issue.number === number)?.labels
-  const merged = !ticket.pr && carriesPrMore(labels) ? lastPrMerged(io, { branch, config }) : null
+  const lastMerged =
+    !ticket.pr && carriesPrMore(labels) ? lastPrMerged(io, { branch, config }) : null
+  // A second resume finds the branch already rebuilt on master: resume it as always.
+  const merged = lastMerged && !isPrepared(io, { branch, merged: lastMerged }) ? lastMerged : null
   const slot =
     folderOnBranch(io, { branch, config }) ??
     chooseFolder(readFolders(io, { config }), { branch, from: runFolder(io) })
