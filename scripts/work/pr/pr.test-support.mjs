@@ -41,6 +41,9 @@ export function prResponses({ plan, tasks, changed = sources(3), recent = [] }) 
     'gh pr list': [],
     'gh pr create': 'https://github.com/worKampo/workampo/pull/50\n',
     'gh pr comment': '',
+    // Ticket 496: `--part` adds the label pr:more (creating it if missing), the last PR removes it.
+    'gh issue edit': '',
+    'gh label create': '',
     'gh project': new Error('missing project scope'),
   }
 }

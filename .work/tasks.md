@@ -27,3 +27,11 @@ Waves: 1 → T1 · 2 → T2 [P] T3 [P] T4 · 3 → T5 [P] T6 · 4 → T7 · 5 �
 - **The reviewer pass for E2**: `pnpm work review <pr> --reviewer-clean` posts, as the App, a comment with the PR's head SHA; `merge` requires one at the current head.
 - **Next PR of a ticket**: the branch name stays (GitHub deletes the head branch at the merge). `pnpm work resume <n>`, with the last PR merged and `pr:more`, puts the branch back on `origin/master` with `.work/` restored from the commit before its removal.
 - **Comment-only**: a critical file counts only if one of its added or removed lines is not blank and not a comment of its language (`//`, `/*`, `*` in JS/TS/JSONC; `--` in SQL; `#` in YAML and shell); an unknown extension always counts.
+- **A `pr:more` ticket after a part's merge**: the staging job neither comments "se cierra" nor closes it nor moves its card; `pnpm work close` does not move the card to Done nor close the PRD, but still brings `master` up to date.
+- **The reviewer pass comment**: exactly `Reviewer pass: clean at <head sha>`, by the App.
+
+**For the implementers** (from the reviewer's spec pass on T1):
+
+- T2: the tests read each critical file's patch with `git diff -U0 --no-color --no-ext-diff <base>...<head> -- :(literal)<path>`, one call per file; keep that call or adapt the fake in `size.levels.test.mjs`.
+- T8: every `fails` test of `merge.test.mjs` passes today only because `merge.mjs` is missing. Turn each one into a plain `test` and see it pass on its own assertion; make the dynamic import static.
+- Every task: when a behaviour lands, its `fails` marks become plain `test` in the same task.

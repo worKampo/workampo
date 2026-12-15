@@ -53,6 +53,7 @@ fails(
   },
 )
 
+// Bringing master up to date after a part's merge is fine: only closing and moving cards are not.
 fails('E5: nothing moves to Done and the PRD is not closed while the last PR is missing', () => {
   const io = fakeIo(responses(PR_MORE))
   try {
@@ -61,7 +62,7 @@ fails('E5: nothing moves to Done and the PRD is not closed while the last PR is 
     // Refusing may throw or only log: the writes below are what matters.
   }
   assert.deepEqual(
-    writeCalls(io).filter((c) => /issue close|item-edit|git merge/.test(c)),
+    writeCalls(io).filter((c) => /issue close|item-edit/.test(c)),
     [],
   )
 })
