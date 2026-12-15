@@ -28,9 +28,24 @@ export function matchesPath(file, glob) {
   return matchesGlob(plain(file), plain(glob))
 }
 
+// The script extensions a glob naming one file is widened to.
+const SCRIPT = /\.(?:tsx|ts|jsx|js|mts|mjs|cts|cjs|json)$/i
+const INDEX = /\/index\.(?:tsx|ts|jsx|js|mts|mjs|cts|cjs|json)$/i
+
+// Whether a file matches a glob, or, for a glob that names a script file, has its stem with another
+// script extension or is an `index` script in a folder of that stem: a sibling with the same stem
+// can be resolved instead of the listed file.
+function matchesEntry(file, glob) {
+  if (matchesPath(file, glob)) return true
+  const ext = glob.match(SCRIPT)?.[0]
+  if (!ext) return false
+  const stems = [SCRIPT, INDEX].filter((end) => end.test(file)).map((end) => file.replace(end, ''))
+  return stems.some((stem) => matchesPath(`${stem}${ext}`, glob))
+}
+
 // 1 or 2, the strictest level whose glob matches; 0 outside every critical path.
 export function levelOf(file, paths) {
-  const levels = paths.filter(({ glob }) => matchesPath(file, glob)).map(({ level }) => level)
+  const levels = paths.filter(({ glob }) => matchesEntry(file, glob)).map(({ level }) => level)
   return levels.length ? Math.min(...levels) : 0
 }
 
@@ -111,7 +126,18 @@ function sqlTokens(text) {
   return [out.replace(/ {2,}/g, ' ').trim()]
 }
 
+// Strict JSON has no comments: a side that JSON.parse refuses, one with a comment among them, counts.
+function isJson(text) {
+  try {
+    JSON.parse(text)
+    return true
+  } catch {
+    return false
+  }
+}
+
 function tokensOf(file, text) {
+  if (/\.json$/i.test(file) && !isJson(text)) return null
   if (JS.test(file)) return jsTokens(file, text)
   if (SQL.test(file)) return sqlTokens(text)
   return null

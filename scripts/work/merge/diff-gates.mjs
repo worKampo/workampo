@@ -48,10 +48,29 @@ export const OWN_GATES = [
 export const ownGateFiles = (files) =>
   files.filter((file) => OWN_GATES.some((glob) => matchesPath(file, glob)))
 
-// Level 1 critical paths (a comment-only change does not count), merge's own gates and the paths
-// of the diff that differ only by case from another path (`collisions`, as `caseCollisions` gives).
+// A segment a Windows checkout reads as another file or cannot write: a short name (`~1`), one
+// ending in a dot or a space, a reserved or control character, or a device name with or without
+// an extension.
+const SHORT_NAME = /~\d/
+const RESERVED_CHAR = /[:\\<>"|?*]/
+const DEVICE =
+  /^(?:con|prn|aux|nul|com[1-9\u00b9\u00b2\u00b3]|lpt[1-9\u00b9\u00b2\u00b3]) *(?:\.|$)/i
+const isControl = (char) => char.charCodeAt(0) < 32 || char === '\u007f'
+const isUnsafe = (segment) =>
+  SHORT_NAME.test(segment) ||
+  /[. ]$/.test(segment) ||
+  RESERVED_CHAR.test(segment) ||
+  [...segment].some(isControl) ||
+  DEVICE.test(segment)
+
+export const windowsUnsafeFiles = (files) => files.filter((file) => file.split('/').some(isUnsafe))
+
+// Level 1 critical paths (a comment-only change does not count), merge's own gates, the paths of
+// the diff that differ only by case from another path (`collisions`, as `caseCollisions` gives)
+// and those a Windows checkout reads as another file.
 export function diffGate({ files, level1, collisions = [] }) {
   const own = ownGateFiles(files)
+  const unsafe = windowsUnsafeFiles(files)
   return [
     ...(level1.length
       ? [`The diff touches level 1 critical paths; lo fusiona la persona: ${level1.join(', ')}`]
@@ -62,6 +81,11 @@ export function diffGate({ files, level1, collisions = [] }) {
     ...(collisions.length
       ? [
           `Paths of the diff differ only by case from another path at the head or on master, the same file on a Windows checkout; lo fusiona la persona: ${collisions.map(({ file, others }) => `${file} (${others.join(', ')})`).join(', ')}`,
+        ]
+      : []),
+    ...(unsafe.length
+      ? [
+          `Paths of the diff have a Windows short name, a reserved name or character, or end in a dot or a space; lo fusiona la persona: ${unsafe.map((file) => JSON.stringify(file).slice(1, -1)).join(', ')}`,
         ]
       : []),
   ]

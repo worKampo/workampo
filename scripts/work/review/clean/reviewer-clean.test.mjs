@@ -4,6 +4,7 @@ import { IDENTITY } from '../../test-support/fake-io.mjs'
 import { CONFIG as WORK } from '../../test-support/fixtures.mjs'
 import { review } from '../review.mjs'
 import { CONFIG, fakeIo, HEAD, prResponses, REPO } from '../review.test-support.mjs'
+import { reviewerClean } from './clean.mjs'
 
 // The App's identity is checked before the post, as for a thread's answer.
 const WITH_EMAIL = { github: { ...CONFIG.github, commitEmail: WORK.github.commitEmail } }
@@ -100,4 +101,40 @@ test('--reviewer-clean without the SHA the reviewer saw posts nothing', async ()
   const io = ioWith([])
   await assert.rejects(run(io, { seen: null }), /--reviewer-clean \[security\] <sha>/)
   assert.equal(posts(io).length, 0)
+})
+
+test('--reviewer-clean --dry-run posts nothing and says what it would post', () => {
+  for (const kind of [true, 'security']) {
+    const io = ioWith([])
+    reviewerClean({
+      io,
+      repository: REPO.replace(/^repos\//, ''),
+      number: 7,
+      config: WITH_EMAIL,
+      kind,
+      seen: HEAD,
+      dryRun: true,
+    })
+    assert.equal(posts(io).length, 0)
+    const text = kind === true ? PASS : `Reviewer pass (security): clean at ${HEAD}`
+    assert.ok(io.output.join('\n').includes(`Would post on PR #7: ${text}`), io.output.join('\n'))
+  }
+  // Still refused when the head moved.
+  const io = ioWith([])
+  const moved = {
+    io,
+    repository: REPO.replace(/^repos\//, ''),
+    number: 7,
+    config: WITH_EMAIL,
+    kind: true,
+  }
+  assert.throws(() => reviewerClean({ ...moved, seen: 'e'.repeat(40), dryRun: true }), /head moved/)
+})
+
+test('review --reviewer-clean --dry-run posts nothing and says what it would post', async () => {
+  const io = ioWith([])
+  const args = { numbers: [7], reviewerClean: 'security', reviewedSha: HEAD, dryRun: true }
+  await review(io, { args, config: WITH_EMAIL })
+  assert.equal(posts(io).length, 0)
+  assert.match(io.output.join('\n'), /Would post on PR #7: Reviewer pass \(security\)/)
 })

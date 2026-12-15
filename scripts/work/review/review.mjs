@@ -25,7 +25,7 @@ export const REVIEW_HELP = `  review <pr> [--wait]    Wait for CodeRabbit, CodeQ
                           Answer a thread "Fixed in <sha>: <text>"; the commit must be on the PR
   review <pr> --reply <comment-id> --not-applicable "<reason>" [--dry-run]
                           Answer a thread "Not applicable: <reason>"
-  review <pr> --reviewer-clean [security] <sha>
+  review <pr> --reviewer-clean [security] <sha> [--dry-run]
                           Record, as the App, "Reviewer pass: clean at <sha>" on the PR (once per head),
                           <sha> the full SHA the reviewer saw, refused unless it is still the PR's head;
                           with security, "Reviewer pass (security): clean at <sha>", which merge needs
@@ -83,6 +83,7 @@ export async function review(io, { args, config }) {
       config,
       kind: args.reviewerClean,
       seen: args.reviewedSha,
+      dryRun: args.dryRun,
     })
 
   // The same identities as trustedAuthors() in github-cli.mjs.

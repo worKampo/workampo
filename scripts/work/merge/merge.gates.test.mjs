@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { diffGate } from './diff-gates.mjs'
 import {
   ANSWER,
   APP,
@@ -233,4 +234,59 @@ test('the App identity of the pass is checked with its type too', async () => {
   const out = await runMerge(io)
   assert.match(out, /reviewer pass/i)
   assert.ok(!merges(io), out)
+})
+
+// A path a Windows checkout reads as another file, or cannot write: a short name (`~1`), a segment
+// ending in a dot or a space, a reserved character or a device name.
+const UNSAFE = [
+  'apps/web/src/MAIN~1.TSX',
+  'modules/_core/src/server/use-cases/COMPAN~2/x.ts',
+  'apps/web/src/x./a.ts',
+  'apps/web/src/a.ts.',
+  'apps/web/src/a.ts ',
+  'apps/web /src/a.ts',
+  'apps/web/src/a:b.ts',
+  'apps/web/src/a\\b.ts',
+  'apps/web/src/a<b.ts',
+  'apps/web/src/a>b.ts',
+  'apps/web/src/a"b.ts',
+  'apps/web/src/a|b.ts',
+  'apps/web/src/a?b.ts',
+  'apps/web/src/a*b.ts',
+  'apps/web/src/a\tb.ts',
+  'apps/web/src/a\u007fb.ts',
+  'apps/web/src/con',
+  'apps/web/src/NUL.ts',
+  'apps/web/src/aux.d.ts',
+  'apps/web/prn/a.ts',
+  'apps/web/src/com1.tsx',
+  'apps/web/src/Lpt9',
+]
+
+test('a Windows short-name, invalid or reserved path segment is left to the person', async () => {
+  for (const file of UNSAFE) {
+    const lines = diffGate({ files: [file], level1: [] })
+    assert.equal(lines.length, 1, JSON.stringify(file))
+    assert.match(lines[0], /Windows.*lo fusiona la persona/, JSON.stringify(file))
+    // Named escaped, so a control character is shown, not sent to the terminal.
+    assert.ok(lines[0].includes(JSON.stringify(file).slice(1, -1)), JSON.stringify(file))
+  }
+  const io = mergeIo({ files: [UNSAFE[0]] })
+  const out = await runMerge(io)
+  assert.ok(out.includes(`lo fusiona la persona: ${UNSAFE[0]}`), out)
+  assert.ok(!merges(io), out)
+})
+
+test('a ~ not followed by a digit and names near a device name are ordinary paths', () => {
+  const files = [
+    'apps/web/src/~tilde.ts',
+    'apps/web/src/a~b.ts',
+    'apps/web/src/a~.ts',
+    'apps/web/src/console.ts',
+    'apps/web/src/com10.ts',
+    'apps/web/src/lpt0.ts',
+    'apps/web/src/auxiliary/a.ts',
+    'apps/web/src/.hidden/a.ts',
+  ]
+  assert.deepEqual(diffGate({ files, level1: [] }), [])
 })

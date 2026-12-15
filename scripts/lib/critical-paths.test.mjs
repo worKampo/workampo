@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { criticalFiles, isCommentOnly, levelOf, parseCriticalPaths } from './critical-paths.mjs'
 
@@ -50,14 +51,50 @@ test('a path matches its glob whatever its case, and ** and * take dot folders',
   assert.equal(levelOf('modules/.hidden/src/billing/a.ts', paths), 1)
 })
 
-test('comments, blank lines and spacing of JS, TS and JSON do not count', () => {
+test('comments, blank lines and spacing of JS, TS and JSONC do not count', () => {
   const after = '// note\n/**\n * Why.\n */\nconst  x = 1 /* inline */\n\n'
   assert.ok(same('a.ts', 'const x = 1\n', after))
   assert.ok(same('a.mjs', 'run()', '/* a */ run() // b'))
   const tsx = 'const v = <a>{/* note */}text</a>'
   assert.ok(same('v.tsx', 'const v = <a>{}text</a>', tsx))
   assert.ok(same('w.jsonc', '{ "a": 1 }', '{\n  // binding\n  "a": 1\n}\n'))
-  assert.ok(same('w.json', '{ "a": 1 }', '{ /* x */ "a": 1 }'))
+})
+
+test('any comment in a strict .json counts; its spacing and blank lines do not', () => {
+  assert.ok(!same('w.json', '{"a":1}', '// x\n{"a":1}'))
+  assert.ok(!same('w.json', '{ "a": 1 }', '{ /* x */ "a": 1 }'))
+  assert.ok(!same('w.json', '// x\n{"a":1}', '{"a":1}'))
+  assert.ok(!same('w.json', '// x\n{"a":1}', '// y\n{"a":1}'))
+  assert.ok(same('w.json', '{"a":1}', '{\n\n  "a": 1\n}\n'))
+  assert.ok(same('w.jsonc', '{"a":1}', '// x\n{"a":1}'))
+})
+
+// The entries of the real file: one names member.d1.repo.ts at level 1.
+const DOC = new URL('../../docs/procedures/critical-paths.md', import.meta.url)
+const REAL = parseCriticalPaths(readFileSync(DOC, 'utf8'))
+const REPO = 'modules/_core/src/server/use-cases/companies/_repo/member.d1.repo'
+
+test('an entry naming one script file covers its stem with every script extension', () => {
+  assert.equal(levelOf(`${REPO}.ts`, REAL), 1)
+  for (const ext of ['.tsx', '.jsx', '.js', '.mts', '.mjs', '.cts', '.cjs', '.json', '.TSX'])
+    assert.equal(levelOf(`${REPO}${ext}`, REAL), 1, ext)
+  for (const ext of ['.ts', '.js', '.json']) assert.equal(levelOf(`${REPO}/index${ext}`, REAL), 1)
+  for (const other of ['.reporter.ts', '.md', '.ts.bak', '/other.ts', '/x/index.ts'])
+    assert.equal(levelOf(`${REPO}${other}`, REAL), 0, other)
+})
+
+test('a stem takes the strictest entry that names it; a glob ending in /** is unchanged', () => {
+  const paths = [
+    { glob: 'a/x.ts', level: 2 },
+    { glob: 'a/x.mjs', level: 1 },
+    { glob: 'db/**', level: 1 },
+    { glob: 'b/w.jsonc', level: 2 },
+  ]
+  assert.equal(levelOf('a/x.js', paths), 1)
+  assert.equal(levelOf('a/x/index.tsx', paths), 1)
+  assert.equal(levelOf('db.ts', paths), 0)
+  assert.equal(levelOf('db/index.ts', paths), 1)
+  assert.equal(levelOf('b/w.json', paths), 0)
 })
 
 test('comments, blank lines and spacing of SQL do not count', () => {

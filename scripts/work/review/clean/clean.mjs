@@ -12,8 +12,9 @@ export const CLEAN_USAGE =
 export const passText = (sha, kind) =>
   kind ? `Reviewer pass (${kind}): clean at ${sha}` : `Reviewer pass: clean at ${sha}`
 
-// `kind`: true for the plain pass, or the name of a named one; `seen`: the head the reviewer saw.
-export function reviewerClean({ io, repository, number, config, kind, seen }) {
+// `kind`: true for the plain pass, or the name of a named one; `seen`: the head the reviewer saw;
+// `dryRun`: every check and read, and the text it would post, posting nothing.
+export function reviewerClean({ io, repository, number, config, kind, seen, dryRun }) {
   if (!seen) throw new Error(CLEAN_USAGE)
   // The pass is recorded as the agents' App, like a thread's answer.
   assertIdentity(config, io)
@@ -31,6 +32,7 @@ export function reviewerClean({ io, repository, number, config, kind, seen }) {
   const done = ghList(io, { path }).some((c) => isAuthor(c, app) && c.body === text)
   if (done) return io.log(`The reviewer pass at ${sha.slice(0, 7)} is already on PR #${number}.`)
 
+  if (dryRun) return io.log(`Would post on PR #${number}: ${text}`)
   io.run('gh', ['api', '--method', 'POST', path, '-f', `body=${text}`])
   io.log(`Recorded on PR #${number}: ${text}`)
 }
