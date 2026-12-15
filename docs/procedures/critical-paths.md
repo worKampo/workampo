@@ -9,7 +9,7 @@ A critical file does not count only when its whole content at the merge base and
 
 ## Format
 
-Each line is `- ` followed by one glob in backticks, then a dash and the reason. The check reads only those lines, with Node's `path.matchesGlob`, and gives each the level of the `## Level N` heading above it; a line under any other heading is level 1. A file that matches both levels is level 1. An entry that names one script file also covers that file's stem with the other script extensions (`.ts`, `.tsx`, `.js`, `.jsx`, `.mts`, `.mjs`, `.cts`, `.cjs`, `.json`), and an `index` script in a folder of that name. Add the path when the code lands, in the same PR. The code that reads this file: `scripts/lib/critical-paths.mjs`.
+Each line is `- ` followed by one glob in backticks, then a dash and the reason. The check reads only those lines, with Node's `path.matchesGlob`, and gives each the level of the `## Level N` heading above it; a line under any other heading is level 1. A file that matches both levels is level 1. An entry that names one script file also covers that file's stem with the other script extensions (`.ts`, `.tsx`, `.js`, `.jsx`, `.mts`, `.mjs`, `.cts`, `.cjs`, `.json`) and the stem with no extension, and an `index` script in a folder of that name. Add the path when the code lands, in the same PR. The code that reads this file: `scripts/lib/critical-paths.mjs`.
 
 ## Level 1
 

@@ -83,6 +83,18 @@ test('an entry naming one script file covers its stem with every script extensio
     assert.equal(levelOf(`${REPO}${other}`, REAL), 0, other)
 })
 
+test('an entry naming one script file covers its stem with no extension', () => {
+  const listed = [
+    'modules/_core/src/server/use-cases/companies/require-member.middleware',
+    REPO,
+    'modules/_core/src/server/use-cases/companies/workspace/workspace.router',
+    'modules/_core/src/domain/_shared/slug',
+  ]
+  for (const stem of listed) assert.equal(levelOf(stem, REAL), 1, stem)
+  for (const composite of ['slug.tsx.ts', 'slug.ts.tsx', 'slug.js.ts', 'slug.ts.ts'])
+    assert.equal(levelOf(`modules/_core/src/domain/_shared/${composite}`, REAL), 0, composite)
+})
+
 test('a stem takes the strictest entry that names it; a glob ending in /** is unchanged', () => {
   const paths = [
     { glob: 'a/x.ts', level: 2 },

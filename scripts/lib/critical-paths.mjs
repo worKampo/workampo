@@ -32,14 +32,17 @@ export function matchesPath(file, glob) {
 const SCRIPT = /\.(?:tsx|ts|jsx|js|mts|mjs|cts|cjs|json)$/i
 const INDEX = /\/index\.(?:tsx|ts|jsx|js|mts|mjs|cts|cjs|json)$/i
 
-// Whether a file matches a glob, or, for a glob that names a script file, has its stem with another
-// script extension or is an `index` script in a folder of that stem: a sibling with the same stem
-// can be resolved instead of the listed file.
+// Whether a file matches a glob, or, for a glob that names a script file, is its stem with no
+// extension or another script extension, or an `index` script in a folder of that stem: a sibling
+// with the same stem can be resolved instead of the listed file.
 function matchesEntry(file, glob) {
   if (matchesPath(file, glob)) return true
   const ext = glob.match(SCRIPT)?.[0]
   if (!ext) return false
-  const stems = [SCRIPT, INDEX].filter((end) => end.test(file)).map((end) => file.replace(end, ''))
+  const stripped = [SCRIPT, INDEX]
+    .filter((end) => end.test(file))
+    .map((end) => file.replace(end, ''))
+  const stems = [file, ...stripped]
   return stems.some((stem) => matchesPath(`${stem}${ext}`, glob))
 }
 
