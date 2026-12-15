@@ -25,9 +25,8 @@ test('parses commands, numbers and flags', () => {
   assert.throws(() => parseArgs(['inbox', '3']), /no issue numbers/)
 })
 
-test('start parses --refined-ok, which only start takes', () => {
-  assert.equal(parseArgs(['start', '15', '--refined-ok']).refinedOk, true)
-  assert.throws(() => parseArgs(['verify', '15', '--refined-ok']), /Unknown option "--refined-ok"/)
+test('--refined-ok is gone', () => {
+  assert.throws(() => parseArgs(['start', '15', '--refined-ok']), /Unknown option "--refined-ok"/)
 })
 
 test('write commands parse their options', () => {
@@ -195,4 +194,56 @@ test('board takes only move or sort', () => {
 
 test('--after on another command is still refused', () => {
   assert.throws(() => parseArgs(['close', '15', '--after', '3']), /close takes no --after/)
+})
+
+test('pr takes --part and --by-person; no other command does', () => {
+  const args = parseArgs(['pr', '--part', '--by-person'])
+  assert.equal(args.part, true)
+  assert.equal(args.byPerson, true)
+  assert.equal(parseArgs(['pr']).part, undefined)
+  assert.throws(() => parseArgs(['close', '3', '--part']), /Unknown option/)
+})
+
+// The head the reviewer saw: `pnpm work review` posts the pass only while it is still the PR's head.
+const SEEN = 'c'.repeat(40)
+
+test('--reviewer-clean is accepted only on review, alone', () => {
+  const args = parseArgs(['review', '7', '--reviewer-clean', SEEN])
+  assert.deepEqual([args.reviewerClean, args.reviewedSha], [true, SEEN])
+  assert.throws(() => parseArgs(['review', '7', '--reviewer-clean', SEEN, '--wait']), /alone/)
+  assert.throws(() => parseArgs(['pr', '7', '--reviewer-clean', SEEN]))
+  assert.match(HELP, /--reviewer-clean/)
+})
+
+test('merge takes one PR number and --dry-run; it is in the help', () => {
+  const args = parseArgs(['merge', '#7', '--dry-run'])
+  assert.deepEqual([args.command, args.numbers, args.dryRun], ['merge', [7], true])
+  assert.throws(() => parseArgs(['merge']), /merge takes one issue number/)
+  assert.throws(() => parseArgs(['merge', '7', '8']), /merge takes one issue number/)
+  assert.throws(() => parseArgs(['merge', '7', '--wait']), /Unknown option/)
+  assert.match(HELP, /merge <pr>/)
+})
+
+test('--reviewer-clean takes an optional kind, security, and the SHA the reviewer saw', () => {
+  const security = parseArgs(['review', '7', '--reviewer-clean', 'security', SEEN])
+  assert.deepEqual([security.reviewerClean, security.reviewedSha], ['security', SEEN])
+  assert.deepEqual(security.numbers, [7])
+  assert.deepEqual(parseArgs(['review', '--reviewer-clean', SEEN, '7']).numbers, [7])
+  assert.equal(parseArgs(['review', '7', '--reviewer-clean', SEEN.toUpperCase()]).reviewedSha, SEEN)
+  assert.throws(() => parseArgs(['review', '7', '--reviewer-clean', 'style', SEEN]))
+  assert.match(HELP, /--reviewer-clean \[security\] <sha>/)
+})
+
+test('--reviewer-clean without the full SHA the reviewer saw is a usage error', () => {
+  for (const rest of [[], ['security'], ['abc1234'], ['security', '--wait']])
+    assert.throws(
+      () => parseArgs(['review', '7', '--reviewer-clean', ...rest]),
+      /--reviewer-clean \[security\] <sha>/,
+      rest.join(' '),
+    )
+  assert.throws(() => parseArgs(['review', '--reviewer-clean', '7']), /<sha>/)
+})
+
+test('the help keeps the close usage on its own line', () => {
+  assert.ok(HELP.split('\n').some((line) => line.startsWith('  close <n>')))
 })

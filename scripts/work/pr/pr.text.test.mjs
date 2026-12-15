@@ -73,3 +73,7 @@ test('progressComment: the review command is code, so GitHub shows <pr>', () => 
 
   assert.match(comment, /^Next: review rounds with `pnpm work review <pr> --wait`/m)
 })
+
+test('an empty or blank --title falls back to the generated title', () => {
+  for (const title of ['', '   ']) assert.equal(prTitle(ISSUE_15, title), prTitle(ISSUE_15))
+})

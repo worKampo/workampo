@@ -6,9 +6,9 @@ Slice the vision into PRDs (roadmap) and an approved PRD into tickets, in a deba
 
 - PRD cycle, step P2 Slice, before any ticket exists.
 - Again when a ticket's test list turns out long: cut it finer.
-- Again when a ticket's PR would pass 100 reviewable files (the estimate in [Tasks](plan-tasks.md#produces), or `pnpm work pr` refusing): cut it into tickets whose PRs have at most 100 each, every one closed by its own PR and staging smoke ([rule](../process/cycle.md#flow-by-size)).
 - Again when a new issue has no PRD it fits: look for its PRD before creating it ([ADR-0094](../adr/0094-product-prds-and-order.md)); if none fits, slice a new one with this procedure. There are no standalone issues.
 - Not in tickets born after their PRD's slicing: those are sized in [refinement](refinement.md).
+- Not when a ticket's PR would pass 100 reviewable files: the ticket stays whole and is delivered in [several PRs](../process/cycle.md#several-prs-per-ticket) ([ADR-0102](../adr/0102-no-customers-mode-and-fewer-stops.md)).
 
 ## Reads
 

@@ -1,5 +1,7 @@
 // Closes the tickets of a merge once its staging deploy and smoke are green, Worker or not: in
-// pre-launch mode no observation window closes them (ADR-0092).
+// pre-launch mode no observation window closes them (ADR-0092). A ticket with more PRs to come
+// (label `pr:more`) or with an open PR of its branch stays open: the merge was one of its PRs, not
+// its last.
 // Usage: close-unobserved.mjs <sha> [<from>]
 // gh reads GH_TOKEN from the environment; the token never goes in arguments.
 import { execFileSync } from 'node:child_process'
@@ -11,6 +13,7 @@ import { observationAuthors } from '../observation/tickets.mjs'
 import { messagesLogArgs, parseRefs, postComments } from '../smoke/verification-comment.mjs'
 import { moveCard } from '../work/board/move-card.mjs'
 import { readComments } from '../work/github-cli.mjs'
+import { carriesPrMore, PR_MORE, readOpenPr } from '../work/parts/parts.mjs'
 import { run } from './run.mjs'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
@@ -37,6 +40,12 @@ export async function closeUnobserved({ sha, from }, io) {
     // The issues endpoint also returns pull requests, which are not tickets.
     if (issue.pull_request) return io.log(`#${number}: a pull request, not a ticket.`)
     if (issue.state !== 'open') return io.log(`#${number}: already closed.`)
+    // Read before any write: no comment, no close and no card move for a ticket with more PRs.
+    if (carriesPrMore(issue.labels))
+      return io.log(`#${number}: carries ${PR_MORE}, more PRs to come: left open.`)
+    // The last PR loses pr:more before it merges; a read that fails throws: a failure, no close.
+    const pr = io.openPr(number)
+    if (pr) return io.log(`#${number}: its open PR ${pr.url} is not merged yet: left open.`)
     const marked = io
       .comments(number)
       .some(
@@ -86,6 +95,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       run,
       authors: observationAuthors(config),
       issue: (number) => JSON.parse(gh(['api', `repos/${repository}/issues/${number}`])),
+      openPr: (number) => readOpenPr(gh, { number, repository }),
       comments: (number) => readComments(ghIo, { repository, number }),
       comment: (number, body) =>
         gh(['issue', 'comment', String(number), '--repo', repository, '--body-file', '-'], {

@@ -52,10 +52,24 @@ export function judge(signals) {
 }
 
 export function buildComment(deploy, signals) {
+  return verdictComment(deploy, { signals })
+}
+
+// The heading of a clean window on a ticket with more PRs to come (`pr:more`): not the clean
+// heading, so the verdict never reads as a close to retry, not even once the label is gone.
+const MORE_TO_COME_HEADING = '## Observation window: clean, more PRs to come'
+
+// moreToCome only changes a clean window: one that needs the person says so as always.
+export function verdictComment(deploy, { signals, moreToCome = false }) {
   const isClean = judge(signals)
+  const leftOpen = isClean && moreToCome
   const ended = new Date(windowOf(deploy).end).toISOString()
+  const heading = isClean ? CLEAN_HEADING : '## Observation window: needs the person'
+  const closing = leftOpen
+    ? 'The ticket stays open: more PRs to come (`pr:more`, or a PR of its branch still open).'
+    : 'Closing the ticket if it is still open.'
   return [
-    isClean ? CLEAN_HEADING : '## Observation window: needs the person',
+    leftOpen ? MORE_TO_COME_HEADING : heading,
     '',
     `- Release: ${deploy.sha}`,
     `- Window: ${deploy.deployedAt} to ${ended}`,
@@ -64,7 +78,7 @@ export function buildComment(deploy, signals) {
     `- /health: ${signals.health.text}`,
     '',
     isClean
-      ? 'Closing the ticket if it is still open.'
+      ? closing
       : 'Review the findings. A false alarm (a signal not read, an unrelated issue): close an open ticket with `pnpm work close <n>`. A real failure is a new bug ticket: follow ADR-0092 (revert or fix) and ADR-0039; this ticket is not reopened.',
     '',
     marker(deploy.sha),

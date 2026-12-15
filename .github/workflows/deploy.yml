@@ -26,6 +26,8 @@ jobs:
     permissions:
       contents: read
       issues: write
+      # To see whether a ticket still has an open PR.
+      pull-requests: read
     env:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       SENTRY_ORG: ${{ vars.SENTRY_ORG }}

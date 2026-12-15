@@ -20,7 +20,9 @@ Qué abre y qué hace la persona en cada etapa. Los tres momentos: [cycle](cycle
 
 En [modo prelanzamiento](cycle.md#pre-launch-mode) (hasta el lanzamiento, [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)) cambian tres filas: en Staging, probar es opcional y cuando la persona quiera; Release no es por ticket: la persona lanza producción por lotes (Actions › Deploy › «Run workflow» sobre `master`, y aprueba `prod`; [runbook de deploy](../runbooks/deploy.md)), al menos al cerrar cada PRD y siempre antes del lanzamiento; y Done llega con el deploy a staging en verde, que cierra el ticket. Un fallo en la ventana de observación de un lote es un ticket de bug nuevo.
 
-Las PR las abre la persona (ticket 130) y GitHub no deja aprobar la propia: se mergean con «Bypass requirements», que solo salta la aprobación; sin el CI en verde no se puede mergear (ticket 230).
+Las PR las abre la persona (ticket 130) y GitHub no deja aprobar la propia: se mergean con «Bypass requirements», que salta la regla de PR (aprobación incluida); sin el CI en verde no se puede mergear (ticket 230).
+
+En el [modo sin clientes](cycle.md#no-customers-mode) (hasta el piloto, [ADR-0102](../adr/0102-no-customers-mode-and-fewer-stops.md)) cambia la fila Review: la persona sigue abriendo la PR (CodeRabbit se salta la de un bot sin un asiento de pago), y en S y M fuera del nivel 1 la App hace el merge cuando pasan todas sus puertas. La persona revisa en staging lo que quiera, cuando quiera; solo hace el merge de los L, de los que tocan una ruta crítica de nivel 1 o las puertas del propio merge, y abre la PR con el comando que le pasa la sesión de `pnpm work pr`. Aplica los rulesets con la App en el bypass y la quita al llegar el piloto ([branching](branching.md#pull-requests)).
 
 ## Not kept open
 

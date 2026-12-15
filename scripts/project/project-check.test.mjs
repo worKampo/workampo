@@ -109,3 +109,18 @@ for (const [name, block] of [
       errors.join('\n'),
     )
   })
+
+test('work.appOpensPrs, the switch of the App opening PRs, is a boolean', () => {
+  const withKey = (v) => valid.replace(/appOpensPrs: .*/, `appOpensPrs: ${v}`)
+  assert.equal(validate(withKey('false')).length, 0)
+  assert.ok(validate(withKey('"yes"')).some((e) => e.startsWith('work.appOpensPrs')))
+})
+
+test('work.noCustomers, the switch of the no-customers mode, is a boolean', () => {
+  assert.equal(validate(valid.replace(/noCustomers: .*/, 'noCustomers: false')).length, 0)
+  assert.ok(
+    validate(valid.replace(/noCustomers: .*/, 'noCustomers: "yes"')).some((e) =>
+      e.startsWith('work.noCustomers'),
+    ),
+  )
+})

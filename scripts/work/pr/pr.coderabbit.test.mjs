@@ -1,9 +1,18 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { fakeIo, TOKEN, writeCalls } from '../test-support/fake-io.mjs'
+import { TOKEN, writeCalls } from '../test-support/fake-io.mjs'
 import { COMMENTS, CONFIG, commentsOf } from '../test-support/fixtures.mjs'
 import { pr } from './pr.mjs'
-import { DIFF, FETCH, prResponses, RECENT, REPO, sources, YAML } from './pr.test-support.mjs'
+import {
+  DIFF,
+  FETCH,
+  prFakeIo,
+  prResponses,
+  RECENT,
+  REPO,
+  sources,
+  YAML,
+} from './pr.test-support.mjs'
 
 // Ticket 354: `pr` counts the reviewable files before anything else, and says beside the command
 // when CodeRabbit is already known not to review.
@@ -30,7 +39,7 @@ const EXCLUDED = [
 ]
 
 function prIo({ changed, recent, overrides = {} } = {}) {
-  return fakeIo(
+  return prFakeIo(
     { ...prResponses({ plan: PLAN, tasks: '# Tasks\n\nWaves: 1', changed, recent }), ...overrides },
     { env: { GH_TOKEN: TOKEN }, files: FILES },
   )
@@ -73,10 +82,10 @@ test('pr refuses 101 reviewable files before pnpm check, any commit or push, and
   assert.deepEqual(writeCalls(io), [FETCH])
 })
 
-test('pr refusing too many files explains the rule: split the ticket, PRs of at most 100', () => {
+test('pr refusing too many files explains the rule: several PRs, each of at most 100', () => {
   assert.throws(
     () => pr(prIo({ changed: sources(120) }), { args: WITH, config: CONFIG }),
-    /120 reviewable files, more than 100: split the ticket into tickets whose PRs have at most 100/,
+    /120 reviewable files, more than 100: deliver the ticket in several PRs \(pnpm work pr --part\), each with at most 100 reviewable files/,
   )
 })
 

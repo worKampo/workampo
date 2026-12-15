@@ -86,3 +86,16 @@ test('a failure closing the PRD warns and leaves the ticket closed', () => {
   assert.deepEqual(moved(io), [url(15)])
   assert.match(io.warnings.join('\n'), /the PRD of #15 is not closed: HTTP 502/)
 })
+
+// A ticket delivered in several PRs carries the label `pr:more` until its last PR: the window
+// judged one of its PRs, not the ticket.
+test('a ticket with pr:more is left open: no close, no card move, no PRD close, and says why', () => {
+  const io = ioFor(closedLast)
+  const labels = [{ name: 'size:L' }, { name: 'pr:more' }]
+  closeTicket(io, { issue: { ...TICKET, labels }, config: CONFIG })
+  assert.deepEqual(closes(io), [])
+  assert.deepEqual(moved(io), [])
+  // Not even a read of the PRD: nothing is called at all.
+  assert.deepEqual(io.calls, [])
+  assert.match(io.output.join('\n'), /#15.*pr:more.*more PRs to come/)
+})

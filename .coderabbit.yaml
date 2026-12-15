@@ -9,6 +9,7 @@ reviews:
   path_filters:
     - "!pnpm-lock.yaml"
     - "!**/worker-configuration.d.ts"
+    - "!docs/adr/archive/**"
   path_instructions:
     - path: "**"
       instructions: |

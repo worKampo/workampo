@@ -27,7 +27,13 @@ export const schema = z
     }),
     documents: z.record(z.string(), z.string()),
     workspace: workspaceSchema,
-    work: z.object({ unorderedPrds: z.array(z.number().int().positive()) }).strict(),
+    work: z
+      .object({
+        unorderedPrds: z.array(z.number().int().positive()),
+        noCustomers: z.boolean().optional(),
+        appOpensPrs: z.boolean().optional(),
+      })
+      .strict(),
     cloudflare: z.object({ accountId: z.string().regex(/^[0-9a-f]{32}$/), subdomain: z.string() }),
     environments: z.object({ local: environment, stg: environment, prod: environment }).strict(),
     services: z.array(z.object({ name: z.string(), purpose: z.string(), admin: url })),

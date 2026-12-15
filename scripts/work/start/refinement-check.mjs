@@ -51,33 +51,15 @@ export function checkRefinement({ issue, args, config, io }) {
     body: issue.body,
     laterCommits,
   })
-  if (!(result.ok || (args.refinedOk && result.comment))) {
-    const list = (lines) => lines.map((line) => `- ${line}`).join('\n')
-    const goOn = result.comment
-      ? `then run: pnpm work start ${issue.number} --refined-ok`
-      : 'refine it first (docs/procedures/refinement.md)'
+  if (!result.comment)
     throw new Error(
-      `#${issue.number}: the refinement must be reviewed before starting.\n${list(result.reasons)}\n` +
-        `Review:\n${list(result.check)}\nIf something changed, update the ticket and confirm with the person; ${goOn}.`,
+      `#${issue.number}: ${result.reasons.join(' ')}\nRefine it first (docs/procedures/refinement.md).`,
     )
-  }
-  if (!args.refinedOk) return base
-  const today = io.now().toISOString().slice(0, 10)
-  const body = result.comment.body.replace(
-    /^## Refinement(?: \(\d{4}-\d{2}-\d{2}\))?/,
-    `## Refinement (${today})`,
-  )
-  act(
-    'gh',
-    [
-      'api',
-      '-X',
-      'PATCH',
-      `repos/${config.github.repository}/issues/comments/${result.comment.id}`,
-      '-F',
-      'body=@-',
-    ],
-    { input: body },
-  )
+  if (!result.ok)
+    io.warn(
+      `#${issue.number}: master changed after the refinement, starting anyway:\n` +
+        `${result.reasons.map((line) => `- ${line}`).join('\n')}\n` +
+        'Check that the issue still matches those files.',
+    )
   return base
 }

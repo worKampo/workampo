@@ -12,22 +12,29 @@ import { CODEQL, CODERABBIT, FINISHED, ghList, isCodeRabbit, LIMITED } from './r
 const LIMITED_CHECK = /rate limit|review limit/i
 const FAILED = ['failure', 'timed_out', 'cancelled']
 
-// The size label of the ticket of the PR's head branch, in this repo; '?' when there is none or it cannot be read.
-export function ticketSize(io, { repository, number }) {
+// The labels of the ticket of the PR's head branch, in this repo; null when there is none or they
+// cannot be read.
+export function ticketLabels(io, { repository, number }) {
   try {
     const pr = `repos/${repository}/pulls/${number}`
     const headRepo = io.run('gh', ['api', pr, '--jq', '.head.repo.full_name']).trim()
-    if (headRepo.toLowerCase() !== repository.toLowerCase()) return '?'
+    if (headRepo.toLowerCase() !== repository.toLowerCase()) return null
     const branch = io.run('gh', ['api', pr, '--jq', '.head.ref'])
     const ticket = ticketFromBranch(branch.trim())
-    if (!ticket) return '?'
+    if (!ticket) return null
     const issue = JSON.parse(
       io.run('gh', ['issue', 'view', String(ticket), '--repo', repository, '--json', 'labels']),
     )
-    return sizeOf(issue.labels)
+    return issue.labels
   } catch {
-    return '?'
+    return null
   }
+}
+
+// The size label of that ticket; '?' when there is none or it cannot be read.
+export function ticketSize(io, { repository, number }) {
+  const labels = ticketLabels(io, { repository, number })
+  return labels ? sizeOf(labels) : '?'
 }
 
 // A review the person or the App asked for with "@coderabbitai review" and CodeRabbit has not

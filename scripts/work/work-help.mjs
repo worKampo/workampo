@@ -1,3 +1,4 @@
+import { MERGE_HELP } from './merge/merge.mjs'
 import { REVIEW_HELP } from './review/review.mjs'
 import { RUN_HELP, VERIFY_HELP } from './verify/verify.mjs'
 
@@ -6,11 +7,14 @@ export const HELP = `Usage: pnpm work <command> [args]
   status [n…] [--json]    What is in progress; with numbers, the detail of those tickets
   inbox [--json]          Only what waits for the person, with links
   resume [n] [--dry-run]  Switch to the ticket's branch and print where to continue
-  start <n> [--refined-ok] [--out-of-order "<reason>"] [--dry-run]
+  start <n> [--out-of-order "<reason>"] [--dry-run]
                           Check the refinement's age, create the ticket's branch and .work/PROGRESS.md, move the card
-  pr [--title "<title>"] [--body-file <summary.md>] [--dry-run]
+  pr [--title "<title>"] [--body-file <summary.md>] [--part] [--by-person] [--dry-run]
                           On a ticket branch: pnpm check, @wip to @issue, remove .work/, push, open the PR;
-                          with the agents' token, print the person's command to open it, then run pr again
+                          with work.noCustomers and work.appOpensPrs the App opens it and asks CodeRabbit to review; otherwise (or with
+                          --by-person) print the person's command to open it, then run pr again (with --part again on a partial PR).
+                          --part: more PRs of the ticket follow (label pr:more); without it, this is the last PR.
+                          Once the PR is open a rerun changes neither the specs nor the label
   close <n> [--learning "<text>"] [--dry-run]
                           Close the issue as completed, move the card to Done, then sync
   sync [--dry-run]        Fast-forward the main folder's master to origin/master, only when it is
@@ -18,6 +22,7 @@ export const HELP = `Usage: pnpm work <command> [args]
 ${VERIFY_HELP}
 ${RUN_HELP}
 ${REVIEW_HELP}
+${MERGE_HELP}
   issue create --title "<t>" --body-file <f> --milestone <MVP|Post-MVP> --label <l>… [--refinement-file <f>] [--parent <prd>] [--after <m> | --first] [--json] [--dry-run]
                           Open an issue as the agents' App, checking the write rules
   issue comment <n> --body-file <f> [--replace] [--json] [--dry-run]

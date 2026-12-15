@@ -80,11 +80,15 @@ Comment added when closing a PRD that had a hypothesis, with the result and the 
 
 ### ticket
 
-One branch, one PR, one commit; its intent is the issue body and its change spec is the living-spec diff. GitHub: issue (always a sub-issue of a PRD). [ADR-0094](adr/0094-product-prds-and-order.md).
+One branch and one PR, or several [parts](#part-pr-k) when its PR would pass 100 reviewable files; one squash commit per PR. Its intent is the issue body and its change spec is the living-spec diff. GitHub: issue (always a sub-issue of a PRD). [ADR-0094](adr/0094-product-prds-and-order.md), [ADR-0102](adr/0102-no-customers-mode-and-fewer-stops.md).
 
 ### ticket size (S/M/L)
 
 Risk and process class of a ticket, set by three questions in order and confirmed by the person; it decides how much work and automatic review precede moment 2. GitHub: label `size:S`, `size:M` or `size:L`. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
+
+### critical path (level 1, level 2)
+
+A path listed in [critical-paths](procedures/critical-paths.md). Level 1, the critical product (session, isolation, migrations, billing, secrets), requires `size:L` and the person's merge; level 2, the harness and the infrastructure, takes any size with the reviewer's `security` pass. A change of only comments or blank lines does not count, except a line break that changes the code (JS, TS) and a directive comment (`@ts-`, `biome-ignore`…); globs match ignoring case. Merge's own gates (`OWN_GATES`) include every level-2 path, so the App merges no level-2 diff. [ADR-0102](adr/0102-no-customers-mode-and-fewer-stops.md).
 
 ### task
 
@@ -108,11 +112,15 @@ Gherkin tags of the living spec: `@wip(#n)` rule under construction (never in `m
 
 ### moment
 
-One of the three points where the person intervenes, the same for every size: 1 ask (approve examples), 2 check (approve the PR), 3 publish (approve production). [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
+One of the three points where the person intervenes, the same for every size: 1 ask (approve examples), 2 check (approve the PR; in the [no-customers mode](#no-customers-mode) it no longer blocks S and M), 3 publish (approve production). [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ### mandatory stop
 
-One of the six cases where the agent must stop and ask between moments: behaviour ambiguity, irreversible action, new cost or provider, uncovered critical zone, stuck, UI design not yet approved. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
+One of the six cases where the agent must stop and ask between moments: behaviour ambiguity, irreversible action, new cost or provider, uncovered critical zone, stuck, the design of a new screen, pattern or component not yet approved. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md), [ADR-0102](adr/0102-no-customers-mode-and-fewer-stops.md).
+
+### no-customers mode
+
+The cycle until the pilot, while there are no customers: the agents' App merges S and M PRs (the person opens the PRs: CodeRabbit skips a bot's PR without a paid seat; `work.appOpensPrs` turns the App's opening on) outside level 1 with `pnpm work merge` when every gate passes; moment 2 no longer blocks. Switch: `work.noCustomers` in `project.yaml`, with the App in the bypass of the `master` ruleset. [ADR-0102](adr/0102-no-customers-mode-and-fewer-stops.md).
 
 ### verification package
 
@@ -138,7 +146,11 @@ The checklists a ticket meets to enter Ready ([definition of ready](process/defi
 
 ### PR
 
-Pull request: one ticket, squash-merged into `master`; carries the "Plan" and "Verification" comments. GitHub: pull request. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
+Pull request: one ticket, or one [part](#part-pr-k) of it, squash-merged into `master`; carries the "Plan" and "Verification" comments. GitHub: pull request. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
+
+### part (PR k)
+
+One of the several PRs in a row of a large ticket: it works on its own, with CI green and at most 100 reviewable files. From the second, its title ends in `(PR k)` and its body says `PR k of the ticket`. While more parts follow, the issue carries the label `pr:more`, and nothing closes the ticket. GitHub: pull request, label `pr:more`. [ADR-0102](adr/0102-no-customers-mode-and-fewer-stops.md).
 
 ### CI
 

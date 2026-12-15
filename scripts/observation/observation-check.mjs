@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parse } from 'yaml'
 import { readComments } from '../work/github-cli.mjs'
+import { carriesPrMore, readOpenPr } from '../work/parts/parts.mjs'
 import { closeTicket } from './close-ticket.mjs'
 import {
   descendsFrom,
@@ -17,7 +18,7 @@ import {
   run,
   WINDOW_MS,
 } from './deploys.mjs'
-import { buildComment, healthSignal, judge, sentrySignal, uptimeSignal } from './signals.mjs'
+import { healthSignal, judge, sentrySignal, uptimeSignal, verdictComment } from './signals.mjs'
 import { readHealth, readSentry, readUptime } from './sources.mjs'
 import { observationAuthors, ticketAction, verdictStep } from './tickets.mjs'
 
@@ -46,6 +47,23 @@ function readDeploys(repository, now) {
   }))
 }
 
+// A ticket with more PRs to come (`pr:more`, or a PR of its branch still open: the last PR loses the
+// label before it merges) is never closed by the window: its clean verdict says it stays open, and a
+// clean verdict left without a close is not retried meanwhile. openPr() reads the ticket's open PR,
+// only when it would close, and throws when the read fails, before anything is written.
+export function verdictFor(current, { deploy, signals, openPr = () => null }) {
+  const step = verdictStep(current, judge(signals))
+  const moreToCome = carriesPrMore(current.issue.labels) || (step === 'close' && openPr() != null)
+  return {
+    step: step === 'close' && moreToCome ? 'comment' : step,
+    body: verdictComment(deploy, { signals, moreToCome }),
+  }
+}
+
+export function retriesClose({ issue, action }, openPr = () => null) {
+  return action === 'close' && !carriesPrMore(issue.labels) && openPr() == null
+}
+
 async function main(argv, env) {
   const isDryRun = argv.includes('--dry-run')
   const config = parse(readFileSync(join(ROOT, 'project.yaml'), 'utf8'))
@@ -68,6 +86,7 @@ async function main(argv, env) {
     return { issue, action: ticketAction(issue, { comments, sha, authors, events }) }
   }
   const close = (issue) => closeTicket(io, { issue, config })
+  const openPrOf = (number) => () => readOpenPr((args) => run('gh', args), { number, repository })
   const attempt = (number, action) => {
     try {
       action()
@@ -89,11 +108,11 @@ async function main(argv, env) {
     const toJudge = []
     for (const number of numbers)
       attempt(number, () => {
-        const { issue, action } = actionFor(number, deploy.sha)
-        if (action === 'judge') toJudge.push(issue)
-        if (action !== 'close') return
+        const current = actionFor(number, deploy.sha)
+        if (current.action === 'judge') toJudge.push(current.issue)
+        if (!retriesClose(current, openPrOf(number))) return
         console.log(`#${number} (${deploy.sha}): judged clean but still open, closing again`)
-        if (!isDryRun) close(issue)
+        if (!isDryRun) close(current.issue)
       })
     if (!toJudge.length) {
       console.log(`${deploy.sha}: no unjudged ticket.`)
@@ -108,21 +127,21 @@ async function main(argv, env) {
         descends: descendsFrom(deploy.sha),
       }),
     }
-    const body = buildComment(deploy, signals)
-    const isClean = judge(signals)
-
-    const verdict = isClean ? 'clean' : 'needs the person'
+    const verdict = judge(signals) ? 'clean' : 'needs the person'
     for (const issue of toJudge) {
       const { number } = issue
       if (isDryRun) {
-        const closes = verdictStep({ issue, action: 'judge' }, isClean) === 'close'
-        console.log(`#${number} (${deploy.sha}): ${verdict}${closes ? ', closing' : ''}`)
+        const { step, body } = verdictFor(
+          { issue, action: 'judge' },
+          { deploy, signals, openPr: openPrOf(number) },
+        )
+        console.log(`#${number} (${deploy.sha}): ${verdict}${step === 'close' ? ', closing' : ''}`)
         console.log(body)
         continue
       }
       attempt(number, () => {
         const current = actionFor(number, deploy.sha)
-        const step = verdictStep(current, isClean)
+        const { step, body } = verdictFor(current, { deploy, signals, openPr: openPrOf(number) })
         if (step === 'skip') {
           console.log(`#${number} (${deploy.sha}): changed meanwhile, left as it is`)
           return

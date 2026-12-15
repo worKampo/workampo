@@ -1,5 +1,5 @@
 import { checkOrderArgs } from './order/order-args.mjs'
-import { checkReviewArgs } from './review/review.mjs'
+import { checkReviewArgs, REVIEW_FLAGS, reviewFlag } from './review/review.mjs'
 import { checkVerifyArgs } from './verify/verify.mjs'
 import { HELP } from './work-help.mjs'
 
@@ -17,6 +17,7 @@ const COMMANDS = [
   'verify',
   'run',
   'review',
+  'merge',
   'issue',
   'board',
   'block',
@@ -105,14 +106,15 @@ export function parseArgs(argv) {
       args[VERIFY_FLAGS[arg]] = true
     else if (Object.hasOwn(VERIFY_FLAGS, arg) && arg !== '--pull' && command === 'run')
       args[VERIFY_FLAGS[arg]] = true
-    else if (arg === '--wait' && command === 'review') args.wait = true
+    else if (REVIEW_FLAGS.includes(arg) && command === 'review') i = reviewFlag(args, { rest, i })
+    else if (arg === '--part' && command === 'pr') args.part = true
+    else if (arg === '--by-person' && command === 'pr') args.byPerson = true
     else if (arg === '--replace' && args.subcommand === 'comment') args.replace = true
     else if (arg === '--first') args.first = true
     else if (arg === '--remove') args.remove = true
     else if (arg === '--move') args.move = true
     else if (arg === '--all' && command === 'order') args.all = true
     else if (arg === '--post-mvp' && command === 'order') args.postMvp = true
-    else if (arg === '--refined-ok' && command === 'start') args.refinedOk = true
     else if (arg.startsWith('-')) throw new Error(`Unknown option "${arg}".\n\n${HELP}`)
     else if (command === 'board' && !/^#?\d+$/.test(arg)) {
       if (args.column)
@@ -124,7 +126,10 @@ export function parseArgs(argv) {
     throw new Error('resume takes at most one issue number.')
   if (['inbox', 'pr', 'sync', 'run', 'next', 'order'].includes(command) && args.numbers.length)
     throw new Error(`${command} takes no issue numbers.`)
-  if (['start', 'close', 'verify', 'review'].includes(command) && args.numbers.length !== 1)
+  if (
+    ['start', 'close', 'verify', 'review', 'merge'].includes(command) &&
+    args.numbers.length !== 1
+  )
     throw new Error(`${command} takes one issue number.`)
   if (command === 'board') {
     const count = args.subcommand === 'move' ? 1 : 0

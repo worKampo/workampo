@@ -105,6 +105,45 @@ test('added lines come from one diff per file named by the -z listing', () => {
   assert.equal(calls.filter((call) => call.includes('gone.ts') && call.includes('-U0')).length, 0)
 })
 
+test("one file's content at the merge base and at the head, each read once", () => {
+  const calls = []
+  const ctx = context({
+    calls,
+    routes: [
+      [/^git merge-base base head$/, 'mb\n'],
+      [/^git show --no-textconv mb:/, 'old'],
+      [/^git show --no-textconv head:/, 'new'],
+    ],
+  })
+  assert.deepEqual(ctx.contentOf('a b/[x].ts'), { before: 'old', after: 'new' })
+  assert.deepEqual(ctx.contentOf('a b/[x].ts'), { before: 'old', after: 'new' })
+  ctx.contentOf('c.ts')
+  assert.deepEqual(calls, [
+    'git merge-base base head',
+    'git show --no-textconv mb:a b/[x].ts',
+    'git show --no-textconv head:a b/[x].ts',
+    'git show --no-textconv mb:c.ts',
+    'git show --no-textconv head:c.ts',
+  ])
+})
+
+test('a side where the file does not exist is null; any other git failure throws', () => {
+  const missing = (rev) => failure(128, `fatal: path 'a.ts' does not exist in '${rev}'\n`)
+  const ctx = (headRoute) =>
+    context({
+      routes: [
+        [/^git merge-base/, 'mb\n'],
+        [/^git show --no-textconv mb:/, missing('mb')],
+        [/^git show --no-textconv head:/, headRoute],
+      ],
+    })
+  assert.deepEqual(ctx('new').contentOf('a.ts'), { before: null, after: 'new' })
+  const onDisk = failure(128, "fatal: path 'a.ts' exists on disk, but not in 'head'\n")
+  assert.deepEqual(ctx(onDisk).contentOf('a.ts'), { before: null, after: null })
+  const broken = failure(128, "fatal: invalid object name 'head'.\n")
+  assert.throws(() => ctx(broken).contentOf('a.ts'), /exit 128/)
+})
+
 test('Renovate needs its branch, every commit by its bot and the bot as PR author', () => {
   const bot = { sha: 'r1', email: RENOVATE, name: 'renovate[bot]' }
   const ctx = ({ ref, commits, prAuthor = 'renovate[bot]' }) =>
@@ -146,8 +185,9 @@ test('git grep without matches is empty', () => {
   ])
 })
 
-test('a merge lists the files its resolution changed, not those the merged branch brought', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'merge-files-'))
+// A temporary repository with no hook and no inherited GIT_ variable, and a real context over it.
+function tempRepo(prefix) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
   // A git hook (pre-commit runs this test) exports GIT_DIR and GIT_INDEX_FILE: inherited, they
   // point every call below at the real repository instead of the temporary one.
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')))
@@ -167,8 +207,21 @@ test('a merge lists the files its resolution changed, not those the merged branc
       ],
       { cwd: dir, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
     ).trim()
-  const write = (file, text) => writeFileSync(join(dir, file), text)
-  const commit = (message) => git('commit', '-q', '-a', '-m', message)
+  return {
+    git,
+    write: (file, text) => writeFileSync(join(dir, file), text),
+    commit: (message) => git('commit', '-q', '-a', '-m', message),
+    contextAt: (base) =>
+      createContext({
+        env: { BASE_SHA: base, HEAD_SHA: git('rev-parse', 'HEAD') },
+        run: (file, args) => defaultRun(file, args, { cwd: dir, env }),
+      }),
+    remove: () => rmSync(dir, { recursive: true, force: true }),
+  }
+}
+
+test('a merge lists the files its resolution changed, not those the merged branch brought', () => {
+  const { git, write, commit, contextAt, remove } = tempRepo('merge-files-')
   try {
     git('init', '-q', '-b', 'master')
     write('a.ts', '1')
@@ -190,14 +243,37 @@ test('a merge lists the files its resolution changed, not those the merged branc
     write('spec.ts', 'changed in the resolution')
     git('add', '.')
     commit('chore: merge master')
-    const ctx = createContext({
-      env: { BASE_SHA: base, HEAD_SHA: git('rev-parse', 'HEAD') },
-      run: (file, args) => defaultRun(file, args, { cwd: dir, env }),
-    })
-    const merge = ctx.commits().at(-1)
+    const merge = contextAt(base).commits().at(-1)
     assert.equal(merge.isMerge, true)
     assert.deepEqual(merge.files.toSorted(), ['a.ts', 'spec.ts'])
   } finally {
-    rmSync(dir, { recursive: true, force: true })
+    remove()
+  }
+})
+
+test("a file's two sides come from the merge base and the head, null where it is missing", () => {
+  const { git, write, commit, contextAt, remove } = tempRepo('content-of-')
+  try {
+    git('init', '-q', '-b', 'master')
+    write('gone.ts', 'export const x = 1\n')
+    git('add', '.')
+    commit('chore: base')
+    git('switch', '-q', '-c', 'branch')
+    git('rm', '-q', 'gone.ts')
+    write('added.ts', '// note\n')
+    git('add', '.')
+    commit('feat: branch')
+    git('switch', '-q', 'master')
+    write('later.ts', 'master only')
+    git('add', '.')
+    commit('feat: master')
+    const base = git('rev-parse', 'HEAD')
+    git('switch', '-q', 'branch')
+    const ctx = contextAt(base)
+    assert.deepEqual(ctx.contentOf('gone.ts'), { before: 'export const x = 1\n', after: null })
+    assert.deepEqual(ctx.contentOf('added.ts'), { before: null, after: '// note\n' })
+    assert.deepEqual(ctx.contentOf('later.ts'), { before: null, after: null })
+  } finally {
+    remove()
   }
 })

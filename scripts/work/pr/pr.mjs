@@ -1,5 +1,5 @@
 import { tmpdir } from 'node:os'
-import { join, sep } from 'node:path'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { moveCard } from '../board/move-card.mjs'
 import { assertIdentity } from '../github/identity.mjs'
@@ -9,15 +9,15 @@ import {
   ghJson,
   isHeadedBy,
   latestProgress,
-  PROGRESS_FILE,
   parentOf,
   readComments,
   ticketFromBranch,
   trustedAuthors,
-  tryRun,
   viewIssue,
 } from '../github-cli.mjs'
 import { countReviewable, reviewWarnings } from './pr-coderabbit.mjs'
+import { markParts, opensItself, partOf } from './pr-parts.mjs'
+import { readSummary, readTemporaries, removalMessage, tagSpecs } from './pr-temporaries.mjs'
 import {
   PLACEHOLDER,
   prBody,
@@ -25,72 +25,13 @@ import {
   progressComment,
   prTitle,
   summaryText,
-  tagIssue,
+  titleOfPart,
   trailers,
 } from './pr-text.mjs'
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
-const PLAN_FILE = '.work/plan.md'
-const TASKS_FILE = '.work/tasks.md'
-const SPECS_DIR = 'modules/_core/docs'
+const REQUEST = '@coderabbitai review'
 const PLAN_HEADING = /^\s*#{1,6}\s*Plan\s*$/
-
-const removalMessage = (number) => `chore: remove ticket ${number} temporaries before the PR`
-
-// Once removed, the temporaries are read back from the commit before the removal, so a re-run
-// after a failure still posts the "Plan" and "Progress" comments.
-function readTemporaries(number, io) {
-  const files = [PROGRESS_FILE, PLAN_FILE, TASKS_FILE]
-  const isInHead = files.some(
-    (file) => tryRun(io, { command: 'git', args: ['cat-file', '-e', `HEAD:${file}`] }) !== null,
-  )
-  const removal = isInHead
-    ? null
-    : tryRun(io, {
-        command: 'git',
-        args: ['log', '-1', '--format=%H', '--fixed-strings', '--grep', removalMessage(number)],
-      })?.trim()
-  let ref = null
-  if (isInHead) ref = 'HEAD'
-  else if (removal) ref = `${removal}^`
-  const read = (file) =>
-    ref ? tryRun(io, { command: 'git', args: ['show', `${ref}:${file}`] }) : null
-  return {
-    isInHead,
-    read,
-    progress: read(PROGRESS_FILE),
-    plan: read(PLAN_FILE),
-    tasks: read(TASKS_FILE),
-  }
-}
-
-function readSummary(io, { path, saved }) {
-  try {
-    return io.readFile(path)
-  } catch (error) {
-    const fromHistory = saved.read(path.replace(/\\/g, '/').replace(/^\.\//, ''))
-    if (fromHistory === null) throw error
-    return fromHistory
-  }
-}
-
-function tagSpecs(io, { number, args }) {
-  const changed = []
-  // Recursive: a large domain becomes a folder of specs.
-  for (const entry of io.list(join(ROOT, SPECS_DIR), { recursive: true })) {
-    const name = entry.split(sep).join('/')
-    if (!name.endsWith('.md')) continue
-    const path = join(ROOT, SPECS_DIR, name)
-    const text = io.readFile(path)
-    const tagged = tagIssue(text, number)
-    if (tagged === text) continue
-    changed.push(`${SPECS_DIR}/${name}`)
-    if (args.dryRun)
-      io.log(`Would replace @wip(#${number}) with @issue(#${number}) in ${SPECS_DIR}/${name}`)
-    else io.writeFile(path, tagged)
-  }
-  return changed
-}
 
 export function pr(io, { args, config }) {
   assertIdentity(config, io)
@@ -108,7 +49,7 @@ export function pr(io, { args, config }) {
   const summary = args.bodyFile ? readSummary(io, { path: args.bodyFile, saved }) : null
 
   // --head matches a fork's branch of the same name too, and anyone can open one on a public repo.
-  const open = ghJson(io, [
+  let open = ghJson(io, [
     'pr',
     'list',
     '--repo',
@@ -121,7 +62,12 @@ export function pr(io, { args, config }) {
     'url,number,isCrossRepository',
   ]).find((p) => !p.isCrossRepository)
   // CodeRabbit skips a PR opened by a bot (ticket 130): the person opens it with their own gh.
-  const path = join(tmpdir(), `workampo-pr-${number}.md`)
+  // Each part of a ticket has its own body file: the earlier PR's must not be reused.
+  const part = open ? 1 : partOf(io, { number, config })
+  const path = join(
+    tmpdir(),
+    part > 1 ? `workampo-pr-${number}-${part}.md` : `workampo-pr-${number}.md`,
+  )
   // A run without --body-file keeps the body an earlier run wrote, summary included.
   const isKept = !summary && io.exists(path)
   // Ticket 268: refuse before any commit or push, or the branch loses .work/ and has no PR.
@@ -130,49 +76,81 @@ export function pr(io, { args, config }) {
   if (!open && (isKept ? io.readFile(path).includes(PLACEHOLDER) : isEmpty))
     throw new Error('The PR summary is empty: pass --body-file <summary.md>.')
   // Ticket 354: a PR over CodeRabbit's file limit is refused here too, before check, commit or push.
-  const reviewable = open ? null : countReviewable(io, { act, config })
+  const reviewable =
+    open && !opensItself(args, config) ? null : countReviewable(io, { act, config })
   act('pnpm', ['check'], { isVisible: true })
 
-  const specs = tagSpecs(io, { number, args })
+  // The living specs keep @wip(#n) until the last PR of the ticket.
+  // With the PR already open the part decision was made when it was prepared: a rerun keeps it.
+  const specs = args.part || open ? [] : tagSpecs(io, { number, args })
   if (saved.isInHead || specs.length) {
     if (saved.isInHead) act('git', ['rm', '-r', '-q', '--', '.work'])
     if (specs.length) act('git', ['add', '--', ...specs])
     act('git', ['commit', '-m', `${removalMessage(number)}\n\n${trailers(number, parent)}`])
   }
   push(io, { branch, args, config })
+  if (!open) markParts(act, { issue, args, config })
 
+  let isNew = false
   if (open) io.log(`PR already open: ${open.url}`)
   else {
     if (isKept) io.log(`Keeping the PR body in ${path}.`)
     else if (args.dryRun) io.log(`Would write the PR body to ${path}`)
-    else io.writeFile(path, prBody({ number, parent, summary }))
+    else io.writeFile(path, prBody({ number, parent, summary, part }))
     // PowerShell ends a single-quoted string at any of these quotes; doubling one keeps it.
     const quoted = (text) => `'${text.replace(/['‘-‛]/g, '$&$&')}'`
-    const labels = prLabels(issue).map((label) => `--label ${quoted(label)}`)
     const warnings = reviewWarnings(io, { files: reviewable, config })
-    io.log(
-      [
-        'Open the PR with your account (PowerShell):',
-        // -LiteralPath: brackets in a path are wildcards to PowerShell. ROOT keeps its trailing
-        // separator, so a drive root stays the drive root and not the current folder of that drive.
-        `  cd -LiteralPath ${quoted(ROOT)}`,
-        `  gh pr create --repo ${repo} --base master --head ${quoted(branch)} --title ${quoted(prTitle(issue, args.title))} --body-file ${quoted(path)} ${labels.join(' ')}`,
-        ...warnings,
-        ...(reviewable.length
-          ? [
-              'Then comment "@coderabbitai review" on it: with fewer than 10 stars the repo gets no automatic review.',
-            ]
-          : []),
-        'Then tell the session the PR is open: the session, never you, runs pnpm work pr again (Plan and Progress comments as the App, card to Review).',
-      ].join('\n'),
-    )
-    return
+    const title = titleOfPart(prTitle(issue, args.title), part)
+    if (opensItself(args, config)) {
+      for (const warning of warnings) io.log(warning)
+      const create = ['pr', 'create', '--repo', repo, '--base', 'master', '--head', branch]
+      const rest = ['--title', title, '--body-file', path]
+      const labels = prLabels(issue).flatMap((label) => ['--label', label])
+      // No PR, no number: nothing to comment on.
+      if (args.dryRun)
+        return io.log(
+          `Would open the PR as the App (gh ${[...create, ...rest, ...labels].join(' ')}), then comment on it by its number.`,
+        )
+      const url = io.run('gh', [...create, ...rest, ...labels]).trim()
+      const opened = Number(url.match(/\/pull\/(\d+)$/)?.[1])
+      if (!opened) throw new Error(`gh pr create gave no PR URL: "${url}".`)
+      open = { url, number: opened }
+      isNew = true
+      io.log(`PR opened: ${url}`)
+    } else {
+      const labels = prLabels(issue).map((label) => `--label ${quoted(label)}`)
+      io.log(
+        [
+          'Open the PR with your account (PowerShell):',
+          // -LiteralPath: brackets in a path are wildcards to PowerShell. ROOT keeps its trailing
+          // separator, so a drive root stays the drive root and not the current folder of that drive.
+          `  cd -LiteralPath ${quoted(ROOT)}`,
+          `  gh pr create --repo ${repo} --base master --head ${quoted(branch)} --title ${quoted(title)} --body-file ${quoted(path)} ${labels.join(' ')}`,
+          ...warnings,
+          ...(reviewable.length
+            ? [
+                'Then comment "@coderabbitai review" on it: it is asked once here because an automatic review would review every push.',
+              ]
+            : []),
+          `Then tell the session the PR is open: the session, never you, runs pnpm work pr${args.part ? ' --part' : ''} again (Plan and Progress comments as the App, card to Review).`,
+        ].join('\n'),
+      )
+      return
+    }
   }
 
-  const comments = open ? readComments(io, { repository: repo, number: open.number }) : []
+  const comments = open && !isNew ? readComments(io, { repository: repo, number: open.number }) : []
   const authors = trustedAuthors(config)
   const comment = (body) =>
-    act('gh', ['pr', 'comment', branch, '--repo', repo, '--body-file', '-'], { input: body })
+    act('gh', ['pr', 'comment', String(open.number), '--repo', repo, '--body-file', '-'], {
+      input: body,
+    })
+  // Also on a rerun: a run that failed between opening and commenting is completed by running again.
+  const app = { login: `${config.github.agentsApp.name}[bot]`, type: 'Bot' }
+  const isAsked = comments.some(
+    (c) => c.user?.login === app.login && c.user?.type === app.type && c.body?.trim() === REQUEST,
+  )
+  if (opensItself(args, config) && reviewable?.length && !isAsked) comment(`${REQUEST}\n`)
   if (saved.plan && !comments.some((c) => isHeadedBy(c, { heading: PLAN_HEADING, authors })))
     comment(`# Plan\n\n${saved.plan.trim()}\n`)
   if (saved.progress && !latestProgress(comments, authors))

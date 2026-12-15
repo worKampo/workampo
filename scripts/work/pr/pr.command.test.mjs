@@ -2,11 +2,11 @@ import assert from 'node:assert/strict'
 import { tmpdir } from 'node:os'
 import { sep } from 'node:path'
 import { test } from 'node:test'
-import { fakeIo, TOKEN, writeCalls } from '../test-support/fake-io.mjs'
+import { TOKEN, writeCalls } from '../test-support/fake-io.mjs'
 import { BRANCH_15, COMMENTS, CONFIG, commentsOf, PROGRESS } from '../test-support/fixtures.mjs'
 import { slashes } from '../work-test-support.mjs'
 import { pr } from './pr.mjs'
-import { FETCH, prResponses } from './pr.test-support.mjs'
+import { FETCH, prFakeIo, prResponses } from './pr.test-support.mjs'
 import { prBody } from './pr-text.mjs'
 
 const SPEC = 'Rule: invite @wip(#15)\nRule: other @issue(#3)'
@@ -21,7 +21,7 @@ const PLAN = 'PRD #12 · Ticket #15\n\nDesign.'
 const TASKS = '# Tasks\n\n| ID | Task |\n| --- | --- |\n| T1 | Do it |\n\nWaves: 1'
 
 function prIo(overrides = {}, options = {}) {
-  return fakeIo(
+  return prFakeIo(
     { ...prResponses({ plan: PLAN, tasks: TASKS }), ...overrides },
     {
       env: { GH_TOKEN: TOKEN },

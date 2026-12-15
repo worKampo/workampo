@@ -31,6 +31,10 @@ export function reviewReport({
   ]
 
   if (notice) lines.push(...noticeLines(notice, size))
+  if (notice?.cause === 'bot')
+    lines.push(
+      'Go back to the person opening the PR: close this one, then run `pnpm work pr --by-person`.',
+    )
   lines.push(...backupLines({ backup, notice, number, repository, ...prSize }))
   if (rounds >= MAX_ROUNDS)
     lines.push(

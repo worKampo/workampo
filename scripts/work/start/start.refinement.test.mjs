@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { writeCalls } from '../test-support/fake-io.mjs'
 import {
   BRANCH_15,
   COMMENTS,
@@ -49,25 +48,18 @@ test('start goes on with an old refinement and no later commit, without touching
   assert.doesNotMatch(said(io), /days old/)
 })
 
-test('start stops on an old refinement only for a later commit, saying --refined-ok, before any write', async () => {
+test('E6: an old refinement and a later master commit to a path of the issue warn with the commit and start anyway', async () => {
   const io = startIo({
     ...withComments([OLD_REFINEMENT]),
     'gh issue view 15': { ...ISSUE_15, body: 'Changes `scripts/work/work.mjs`.' },
     'git log':
       'commit 2222222bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 2026-11-11T08:00:00+01:00\n\nscripts/work/work.mjs\n',
   })
-  await assert.rejects(
-    async () => start(io, { args: { numbers: [15] }, config: CONFIG }),
-    (error) => {
-      assert.match(error.message, /master commit 2222222 touches scripts\/work\/work\.mjs\./)
-      assert.doesNotMatch(error.message, /days old/)
-      assert.match(error.message, /Definition of Ready/)
-      assert.match(error.message, /--refined-ok/)
-      return true
-    },
-  )
-  assert.deepEqual(startedWrites(io), [])
-  assert.deepEqual(io.writes, {})
+  await start(io, { args: { numbers: [15] }, config: CONFIG })
+  assert.match(said(io), /master commit 2222222 touches scripts\/work\/work\.mjs/)
+  assert.doesNotMatch(said(io), /--refined-ok/)
+  assert.ok(createsBranch(io), startedWrites(io).join('\n'))
+  assert.equal(patchCall(io), undefined)
 })
 
 test('start on a ticket whose branch exists resumes it without the refinement check', async () => {
@@ -95,7 +87,7 @@ test('start on a ticket whose branch exists resumes it without the refinement ch
   )
 })
 
-test('start stops on a later master commit to a named path, read from the real git log format', async () => {
+test('E6: a later master commit to a named path is warned about, read from the real git log format', async () => {
   const log = [
     'commit 1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 2026-11-12T08:00:00+01:00',
     '',
@@ -114,20 +106,15 @@ test('start stops on a later master commit to a named path, read from the real g
     },
     'git log': log,
   })
-  await assert.rejects(
-    async () => start(io, { args: { numbers: [15] }, config: CONFIG }),
-    (error) => {
-      assert.match(error.message, /master commit 2222222 touches scripts\/work\/work\.test\.mjs\./)
-      assert.doesNotMatch(error.message, /1111111|README/)
-      return true
-    },
-  )
+  await start(io, { args: { numbers: [15] }, config: CONFIG })
+  assert.match(said(io), /master commit 2222222 touches scripts\/work\/work\.test\.mjs/)
+  assert.doesNotMatch(said(io), /1111111|README/)
   const gitLog = io.calls.find((call) => call[1] === 'log')
   assert.deepEqual(gitLog.slice(gitLog.indexOf('--') + 1), [
     'scripts/work/work.mjs',
     ':(glob)**/work.test.mjs',
   ])
-  assert.deepEqual(startedWrites(io), [])
+  assert.ok(createsBranch(io), startedWrites(io).join('\n'))
 })
 
 test('start branches from the exact master commit the refinement check saw, fetching once', async () => {
@@ -156,22 +143,4 @@ test('start stops without a "Refinement" comment and says so', async () => {
     /no "Refinement" comment/i,
   )
   assert.deepEqual(startedWrites(io), [])
-})
-
-test('start --refined-ok goes on after the review and dates the "Refinement" comment today', async () => {
-  const io = startIo({ ...withComments([OLD_REFINEMENT]), 'gh api': '{}' })
-  await start(io, { args: { numbers: [15], refinedOk: true }, config: CONFIG })
-  const patch = patchCall(io)
-  assert.ok(patch, io.calls.map((call) => call.join(' ')).join('\n'))
-  assert.equal(patch[0], 'gh')
-  assert.match([...patch, ...io.inputs].join('\n'), /## Refinement \(2026-11-18\)/)
-  assert.ok(createsBranch(io))
-})
-
-test('start --refined-ok --dry-run only prints the comment update', async () => {
-  const io = startIo({ ...withComments([OLD_REFINEMENT]), 'gh api': '{}' })
-  await start(io, { args: { numbers: [15], refinedOk: true, dryRun: true }, config: CONFIG })
-  assert.equal(patchCall(io), undefined)
-  assert.deepEqual(writeCalls(io), [])
-  assert.match(io.output.join('\n'), /Would[^\n]*issues\/comments\/901/)
 })

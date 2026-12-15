@@ -1,12 +1,17 @@
 # Critical paths
 
-Paths of the critical zones of [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md): session, isolation, migrations, billing, secrets. A PR whose diff touches one needs `size:L` on its issue; the Size check of `pnpm check:pr` fails otherwise ([traceability](traceability.md#ci-checks)).
+Paths of the critical zones of [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md), in the two levels of [ADR-0102](../adr/0102-no-customers-mode-and-fewer-stops.md). The Size check of `pnpm check:pr` applies them ([traceability](traceability.md#ci-checks)):
+
+- **Level 1**, the critical product (session, isolation, migrations, billing, secrets): a PR whose diff touches one needs `size:L` on its issue; the check fails otherwise. `pnpm work merge` never merges it: the person does ([work](work.md#merge)).
+- **Level 2**, the harness and the infrastructure: any size; the check passes and warns that the reviewer's security pass is needed.
+
+A critical file does not count only when its whole content at the merge base and at the head (empty where the file does not exist, so an added, renamed or deleted file compares with nothing) is the same once the comments, blank lines and spacing of its language are dropped (in JS and TS the printed code is compared too, so a line break that changes the code counts, and a directive comment, `@__`, `#__`, `@ts-`, `@jsx`, `biome-ignore`, `eslint-`, `vite-ignore`, `webpackIgnore`, `@vite` or a triple-slash `/// <reference …>` or `/// <amd-…>`, counts when added, removed or moved; globs match ignoring case): in JS, TS and JSONC as TypeScript's parser reads them (a `//` or `*` inside a template, a regular expression or JSX text is code, and so is a `#!` line), and likewise in JSON, where any comment counts; in SQL, `--` to the end of the line and `/* */` outside quotes (`'…'`, `"…"`, `` `…` ``, `[…]`), and spacing only outside them. A file that does not parse or cannot be read, and a file of any other extension, YAML and shell among them, always counts.
 
 ## Format
 
-Each line is `- ` followed by one glob in backticks, then a dash and the reason. The check reads only those lines, with Node's `path.matchesGlob`. Add the path when the code lands, in the same PR.
+Each line is `- ` followed by one glob in backticks, then a dash and the reason. The check reads only those lines, with Node's `path.matchesGlob`, and gives each the level of the `## Level N` heading above it; a line under any other heading is level 1. A file that matches both levels is level 1. An entry that names one script file also covers that file's stem with the other script extensions (`.ts`, `.tsx`, `.js`, `.jsx`, `.mts`, `.mjs`, `.cts`, `.cjs`, `.json`) and the stem with no extension, and an `index` script in a folder of that name. Add the path when the code lands, in the same PR. The code that reads this file: `scripts/lib/critical-paths.mjs`.
 
-## Paths
+## Level 1
 
 - `packages/db/migrations/**` - schema and data migrations ([ADR-0033](../adr/0033-expand-contract-migrations.md)).
 - `modules/_core/src/server/use-cases/access/identity/**` - identity providers and login (the session lives under `modules/_core/src/server/use-cases/access/**`).
@@ -26,6 +31,9 @@ Each line is `- ` followed by one glob in backticks, then a dash and the reason.
 - `modules/_core/src/server/use-cases/companies/selection/**` - my companies, filtered like `requireMember` (isolation).
 - `modules/_core/src/server/use-cases/access/**` - tenant isolation, permissions and the session (the web's screens are not critical; the person, 2026-11-23).
 - `modules/*/src/server/use-cases/billing/**` - billing.
+
+## Level 2
+
 - `scripts/github/app-token.mjs` - mints the agents' App token.
 - `scripts/cloudflare/**` - provisions Cloudflare resources and secrets.
 - `scripts/deploy/**` - deploys every Worker, with its migrations, version and minimum client version.

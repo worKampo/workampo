@@ -2,6 +2,7 @@ import { moveCard } from '../board/move-card.mjs'
 import { closePrdOfLast } from '../board/prd-card.mjs'
 import { assertIdentity } from '../github/identity.mjs'
 import { actor, ghJson, ticketFromBranch, viewIssue } from '../github-cli.mjs'
+import { carriesPrMore, PR_MORE } from '../parts/parts.mjs'
 import { syncMaster } from '../sync/sync.mjs'
 
 export function closeComment(learning) {
@@ -37,24 +38,64 @@ function unmergedPr(io, { number, config }) {
   return latest && latest.state !== 'MERGED' ? latest : null
 }
 
+// The last PR loses pr:more before it merges, so any open PR of the ticket's branch in this
+// repository (not a fork's), newest or not, keeps the ticket open. A failed read throws.
+function openPr(io, { number, config }) {
+  const open = ghJson(io, [
+    'pr',
+    'list',
+    '--repo',
+    config.github.repository,
+    '--state',
+    'open',
+    '--limit',
+    String(PR_LIMIT),
+    '--json',
+    'number,state,url,headRefName,isCrossRepository',
+  ])
+  const own = open.find(
+    (pr) =>
+      pr.state === 'OPEN' && !pr.isCrossRepository && ticketFromBranch(pr.headRefName) === number,
+  )
+  if (!own && open.length >= PR_LIMIT)
+    throw new Error(
+      `#${number} is not closed: over ${PR_LIMIT} PRs are open, so its open PRs cannot be checked.`,
+    )
+  return own ?? null
+}
+
+function commentLearning(act, { number, learning, config }) {
+  if (!learning) return
+  act('gh', [
+    'issue',
+    'comment',
+    String(number),
+    '--repo',
+    config.github.repository,
+    '--body',
+    `Proposed learning: ${learning}`,
+  ])
+}
+
+// One PR of several has merged: the ticket, its card and its PRD stay as they are until the last PR.
+function keepOpen(io, { number, act, args, config }) {
+  io.log(
+    `#${number} is not closed: it carries ${PR_MORE}, so the last PR is missing. ` +
+      `pnpm work resume ${number} starts the next PR; the last one is opened without --part.`,
+  )
+  commentLearning(act, { number, learning: args.learning, config })
+  syncMaster(io, { args, config })
+}
+
 export function close(io, { args, config }) {
   assertIdentity(config, io)
   const [number] = args.numbers
-  const issue = viewIssue(io, { number, fields: 'number,url,state,body', config })
+  const issue = viewIssue(io, { number, fields: 'number,url,state,body,labels', config })
   const act = actor(args, io)
   if (issue.state === 'CLOSED') {
     io.log(`#${number} is already closed.`)
     // The staging job closes tickets (ADR-0092): the learning must not be lost.
-    if (args.learning)
-      act('gh', [
-        'issue',
-        'comment',
-        String(number),
-        '--repo',
-        config.github.repository,
-        '--body',
-        `Proposed learning: ${args.learning}`,
-      ])
+    commentLearning(act, { number, learning: args.learning, config })
   } else {
     const pr = unmergedPr(io, { number, config })
     if (pr)
@@ -62,6 +103,13 @@ export function close(io, { args, config }) {
         `#${number} is not closed: its PR ${pr.url} is ${pr.state.toLowerCase()}, not merged. ` +
           'Merge it first; the staging job closes the ticket after its smoke.',
       )
+    const open = openPr(io, { number, config })
+    if (open)
+      throw new Error(
+        `#${number} is not closed: its PR ${open.url} is open, not merged. ` +
+          'Merge it first; the staging job closes the ticket after its smoke.',
+      )
+    if (carriesPrMore(issue.labels)) return keepOpen(io, { number, act, args, config })
     act('gh', [
       'issue',
       'close',
