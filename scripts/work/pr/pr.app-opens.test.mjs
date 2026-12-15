@@ -177,3 +177,42 @@ test('E1: the last PR (no --part) still turns @wip(#n) into @issue(#n) in the sp
   assert.equal(specWrites(io).length, 1)
   assert.ok(addsSpec(io))
 })
+
+// The comments go to the PR by its number: a branch name may also name a fork's PR.
+const comments = (io) => io.calls.filter((c) => c[1] === 'pr' && c[2] === 'comment')
+
+test('the App comments "@coderabbitai review", Plan and Progress on the PR by its number', () => {
+  const io = prIo()
+  pr(io, { args: WITH, config: NO_CUSTOMERS })
+  const calls = comments(io)
+  assert.equal(calls.length, 3, io.calls.map((c) => c.join(' ')).join('\n'))
+  for (const call of calls) {
+    assert.equal(call[3], '50', call.join(' '))
+    assert.ok(!call.includes(BRANCH_15), call.join(' '))
+  }
+})
+
+test('on a PR already open, Plan and Progress go to its number', () => {
+  const io = prIo({
+    'gh pr list': [{ url: 'u', number: 61, isCrossRepository: false }],
+    'gh api repos/worKampo/workampo/issues/61/comments': '',
+  })
+  pr(io, { args: WITH, config: NO_CUSTOMERS })
+  const calls = comments(io)
+  assert.ok(calls.length > 0, io.calls.map((c) => c.join(' ')).join('\n'))
+  for (const call of calls) assert.equal(call[3], '61', call.join(' '))
+})
+
+test('--dry-run in the App flow says it would open the PR and opens nor comments nothing', () => {
+  const io = prIo()
+  pr(io, { args: { ...WITH, dryRun: true }, config: NO_CUSTOMERS })
+  const out = io.output.join('\n')
+  assert.match(out, /Would open the PR/)
+  assert.doesNotMatch(out, /PR opened/)
+  assert.deepEqual(created(io), [])
+  assert.deepEqual(
+    writeCalls(io).filter((c) => c.startsWith('gh pr comment')),
+    [],
+  )
+  assert.doesNotMatch(out, /NaN/)
+})

@@ -1,112 +1,31 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import {
-  CODERABBIT,
-  fakeIo,
-  HEAD,
-  lines,
-  prResponses,
-  REPO,
-} from '../review/review.test-support.mjs'
-import { OWN_GATES } from './gates.mjs'
 import { merge } from './merge.mjs'
+import {
+  ALERT,
+  CODEQL_RUN,
+  GREEN,
+  HEAD,
+  INLINE,
+  lines,
+  mergeIo,
+  merges,
+  NO_CUSTOMERS,
+  PASS,
+  REPO,
+  runMerge,
+} from './merge.test-support.mjs'
 
 // E2 and E3 of `pnpm work merge <pr>`: the App merges a PR of a size:S or size:M ticket that touches
 // no level 1 critical path nor merge's own gates when every gate passes, and otherwise says what is
-// missing and merges nothing. The fake answers the GitHub endpoints `review` reads
-// (review.test-support.mjs). A refusal throws; `runMerge` reads what was printed or thrown.
+// missing and merges nothing. The fakes: merge.test-support.mjs.
 
-const APP = { login: 'workampo-agents[bot]', type: 'Bot' }
-const NO_CUSTOMERS = {
-  github: {
-    repository: 'worKampo/workampo',
-    account: 'workampo-dev',
-    agentsApp: { name: 'workampo-agents' },
-  },
-  work: { noCustomers: true },
-}
 const OFF = { ...NO_CUSTOMERS, work: {} }
-const INLINE = {
-  id: 101,
-  user: CODERABBIT,
-  path: 'scripts/work/work.mjs',
-  line: 10,
-  body: '**Minor**\n\n**Rename it.**',
-}
-const ANSWER = { id: 102, in_reply_to_id: 101, user: APP, body: `Fixed in abc1234: renamed.` }
-const PASS = {
-  id: 9,
-  user: APP,
-  created_at: '2026-12-14T11:00:00Z',
-  body: `Reviewer pass: clean at ${HEAD}`,
-}
 const STALE_PASS = {
   ...PASS,
   body: 'Reviewer pass: clean at deadbeefdeadbeefdeadbeefdeadbeefdeadbeef',
 }
-// `check` and `check-pr` are the contexts .github/rulesets/master-checks.json requires.
-const GREEN = [
-  { name: 'ci', status: 'completed', conclusion: 'success' },
-  { name: 'check', status: 'completed', conclusion: 'success' },
-  { name: 'check-pr', status: 'completed', conclusion: 'success' },
-  { name: 'CodeRabbit', status: 'completed', conclusion: 'success' },
-]
-const ALERT = {
-  number: 3,
-  rule: { id: 'js/x', severity: 'error' },
-  most_recent_instance: { location: { path: 'a.mjs', start_line: 1 } },
-}
-
-// Every gate green by default; each case breaks one.
-function mergeIo({
-  checks = GREEN,
-  threads = [INLINE, ANSWER],
-  issueComments = [PASS],
-  alerts = '',
-  labels = ['size:M', 'type:chore'],
-  files = ['scripts/work/status/status.mjs'],
-  diff,
-  behind = '0',
-  overrides = {},
-} = {}) {
-  const responses = prResponses({
-    checks,
-    issueComments,
-    alerts,
-    labels,
-    files,
-    ...(diff && { diff }),
-  })
-  responses[`gh api ${REPO}/pulls/7/comments`] = lines(threads)
-  responses[`gh api ${REPO}/pulls/7/reviews`] = lines([
-    { id: 1, user: CODERABBIT, body: 'Walkthrough: nothing to fix.' },
-  ])
-  responses[`gh api ${REPO}/pulls/7 --jq .base.ref`] = 'master\n'
-  responses[`gh api ${REPO}/compare/master...${HEAD}`] = `${behind}\n`
-  responses['gh pr merge'] = ''
-  responses[`gh api --method PUT ${REPO}/pulls/7/merge`] = '{}'
-  responses[`gh api -X PUT ${REPO}/pulls/7/merge`] = '{}'
-  return fakeIo({ ...responses, ...overrides })
-}
-
-const merges = (io) =>
-  io.calls.some((c) => {
-    const line = c.join(' ')
-    return line.startsWith('gh pr merge') || /PUT .*pulls\/7\/merge/.test(line)
-  })
-
-// What the command printed or threw, whichever way it refuses.
-async function runMerge(io, config = NO_CUSTOMERS) {
-  try {
-    await merge(io, { args: { numbers: [7] }, config })
-  } catch (error) {
-    io.output.push(error.message)
-  }
-  return io.output.join('\n')
-}
-
-const migration =
-  'diff --git a/packages/db/migrations/0009_x.sql b/packages/db/migrations/0009_x.sql\n+++ b/packages/db/migrations/0009_x.sql\n@@ -0,0 +1 @@\n+ALTER TABLE x ADD COLUMN y TEXT;\n'
+const MIGRATION = 'packages/db/migrations/0009_x.sql'
 
 test('E2: with every gate green and no level 1 path touched, the App merges', async () => {
   const io = mergeIo()
@@ -166,7 +85,10 @@ test('E3: an open CodeQL alert blocks the merge', async () => {
 })
 
 test('E2: a diff that touches a level 1 path is left to the person, even in a size:M ticket', async () => {
-  const io = mergeIo({ files: ['packages/db/migrations/0009_x.sql'], diff: migration })
+  const io = mergeIo({
+    files: [{ status: 'A', path: MIGRATION }],
+    contents: { [MIGRATION]: { before: null, after: 'ALTER TABLE x ADD COLUMN y TEXT;\n' } },
+  })
   const out = await runMerge(io)
   assert.match(out, /level 1/i)
   assert.ok(!merges(io), out)
@@ -272,80 +194,14 @@ test('E3: CodeQL alerts that cannot be read block the merge', async () => {
   assert.ok(!merges(io), out)
 })
 
-test('E2: a level 1 path whose diff only changes comments does not block', async () => {
-  const comment = migration.replace('+ALTER TABLE x ADD COLUMN y TEXT;', '+-- why the column')
-  const io = mergeIo({ files: ['packages/db/migrations/0009_x.sql'], diff: comment })
-  const out = await runMerge(io)
-  assert.ok(merges(io), out)
-})
-
-const projectDiff = (lines) =>
-  `diff --git a/project.yaml b/project.yaml\n--- a/project.yaml\n+++ b/project.yaml\n@@ -33,3 +33,3 @@ work:\n${lines}\n`
-
-test('E3: an S PR touching .github/rulesets/master.json is left to the person', async () => {
-  const io = mergeIo({ labels: ['size:S'], files: ['.github/rulesets/master.json'] })
-  const out = await runMerge(io)
-  assert.match(out, /own gates; lo fusiona la persona: \.github\/rulesets\/master\.json/)
-  assert.ok(!merges(io), out)
-})
-
-test("E3: a diff that changes project.yaml's noCustomers line is left to the person", async () => {
-  const diff = projectDiff(' work:\n-  noCustomers: true\n+  noCustomers: false')
-  const io = mergeIo({ files: ['project.yaml'], diff })
-  const out = await runMerge(io)
-  assert.match(out, /own gates; lo fusiona la persona: project\.yaml/)
-  assert.ok(!merges(io), out)
-})
-
-test('E2: a project.yaml diff that leaves noCustomers alone does not block', async () => {
-  const diff = projectDiff(
-    ' work:\n-  unorderedPrds: [384, 390]\n+  unorderedPrds: [384, 390, 400]\n   noCustomers: true',
-  )
-  const io = mergeIo({ files: ['project.yaml'], diff })
-  const out = await runMerge(io)
-  assert.ok(merges(io), out)
-})
-
-test('E3: project.yaml with no readable diff counts as touching the switch', async () => {
+test('E2: a level 1 path whose base and head differ only in comments does not block', async () => {
+  const sql = 'ALTER TABLE x ADD COLUMN y TEXT;\n'
   const io = mergeIo({
-    files: ['project.yaml'],
-    overrides: {
-      [`gh api ${REPO}/pulls/7 -H Accept: application/vnd.github.diff`]: () => {
-        throw new Error('diff too large')
-      },
-    },
+    files: [MIGRATION],
+    contents: { [MIGRATION]: { before: sql, after: `-- why the column\n${sql}` } },
   })
   const out = await runMerge(io)
-  assert.match(out, /own gates/)
-  assert.ok(!merges(io), out)
-})
-
-test("E3: a PR touching merge's own code, or renaming a file out of a gate, is left to the person", async () => {
-  const own = mergeIo({ files: ['scripts/work/merge/merge.mjs'] })
-  const outOwn = await runMerge(own)
-  assert.match(outOwn, /own gates; lo fusiona la persona: scripts\/work\/merge\/merge\.mjs/)
-  assert.ok(!merges(own), outOwn)
-
-  const renamed = mergeIo({
-    overrides: {
-      [`gh api ${REPO}/pulls/7/files`]: lines([
-        { filename: 'docs/old-rules.json', previous_filename: '.github/rulesets/master.json' },
-      ]),
-    },
-  })
-  const outRenamed = await runMerge(renamed)
-  assert.match(outRenamed, /\.github\/rulesets\/master\.json/)
-  assert.ok(!merges(renamed), outRenamed)
-})
-
-test('E3: every glob of the own gates blocks a file under it', async () => {
-  for (const glob of OWN_GATES) {
-    const file = glob.replace('**', 'x.yml')
-    const io = mergeIo({ files: [file] })
-    const out = await runMerge(io)
-    assert.match(out, /own gates/, file)
-    assert.ok(!merges(io), file)
-  }
+  assert.ok(merges(io), out)
 })
 
 test('E3: a check the master ruleset requires that has not run at the head is not green', async () => {
@@ -390,4 +246,19 @@ test('E3: a compare with master that cannot be read blocks the merge', async () 
   const out = await runMerge(io)
   assert.match(out, /master/)
   assert.ok(!merges(io), out)
+})
+
+test('E3: no CodeQL check run at the head is not green', async () => {
+  const io = mergeIo({ checks: GREEN.filter((c) => c !== CODEQL_RUN) })
+  const out = await runMerge(io)
+  assert.match(out, /CI is not green.*CodeQL \(missing\)/)
+  assert.ok(!merges(io), out)
+
+  // A run named CodeQL by another app is not CodeQL's.
+  const forged = mergeIo({
+    checks: [...GREEN.filter((c) => c !== CODEQL_RUN), { ...CODEQL_RUN, app: { slug: 'x' } }],
+  })
+  const outForged = await runMerge(forged)
+  assert.match(outForged, /CodeQL \(missing\)/)
+  assert.ok(!merges(forged), outForged)
 })

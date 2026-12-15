@@ -100,30 +100,22 @@ export function pr(io, { args, config }) {
     const title = titleOfPart(prTitle(issue, args.title), part)
     if (opensItself(args, config)) {
       for (const warning of warnings) io.log(warning)
-      const url = act(
-        'gh',
-        [
-          'pr',
-          'create',
-          '--repo',
-          repo,
-          '--base',
-          'master',
-          '--head',
-          branch,
-          '--title',
-          title,
-          '--body-file',
-          path,
-          ...prLabels(issue).flatMap((label) => ['--label', label]),
-        ],
-        { isVisible: true },
-      ).trim()
-      open = { url, number: Number(url.match(/(\d+)$/)?.[1]) }
+      const create = ['pr', 'create', '--repo', repo, '--base', 'master', '--head', branch]
+      const rest = ['--title', title, '--body-file', path]
+      const labels = prLabels(issue).flatMap((label) => ['--label', label])
+      // No PR, no number: nothing to comment on.
+      if (args.dryRun)
+        return io.log(
+          `Would open the PR as the App (gh ${[...create, ...rest, ...labels].join(' ')}), then comment on it by its number.`,
+        )
+      const url = io.run('gh', [...create, ...rest, ...labels], { isVisible: true }).trim()
+      const opened = Number(url.match(/\/pull\/(\d+)$/)?.[1])
+      if (!opened) throw new Error(`gh pr create gave no PR URL: "${url}".`)
+      open = { url, number: opened }
       isNew = true
       io.log(`PR opened: ${url}`)
       if (reviewable.length)
-        act('gh', ['pr', 'comment', branch, '--repo', repo, '--body-file', '-'], {
+        act('gh', ['pr', 'comment', String(open.number), '--repo', repo, '--body-file', '-'], {
           input: '@coderabbitai review\n',
         })
     } else {
@@ -151,7 +143,9 @@ export function pr(io, { args, config }) {
   const comments = open && !isNew ? readComments(io, { repository: repo, number: open.number }) : []
   const authors = trustedAuthors(config)
   const comment = (body) =>
-    act('gh', ['pr', 'comment', branch, '--repo', repo, '--body-file', '-'], { input: body })
+    act('gh', ['pr', 'comment', String(open.number), '--repo', repo, '--body-file', '-'], {
+      input: body,
+    })
   if (saved.plan && !comments.some((c) => isHeadedBy(c, { heading: PLAN_HEADING, authors })))
     comment(`# Plan\n\n${saved.plan.trim()}\n`)
   if (saved.progress && !latestProgress(comments, authors))

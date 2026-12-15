@@ -25,8 +25,10 @@ export const REVIEW_HELP = `  review <pr> [--wait]    Wait for CodeRabbit, CodeQ
                           Answer a thread "Fixed in <sha>: <text>"; the commit must be on the PR
   review <pr> --reply <comment-id> --not-applicable "<reason>" [--dry-run]
                           Answer a thread "Not applicable: <reason>"
-  review <pr> --reviewer-clean
-                          Record, as the App, "Reviewer pass: clean at <head sha>" on the PR (once per head)`
+  review <pr> --reviewer-clean [security]
+                          Record, as the App, "Reviewer pass: clean at <head sha>" on the PR (once per head);
+                          with security, "Reviewer pass (security): clean at <head sha>", which merge needs
+                          when the diff touches level 2 critical paths`
 
 // Called by parseArgs, so a wrong combination fails before anything reaches GitHub.
 export function checkReviewArgs(args) {
@@ -56,7 +58,8 @@ export async function review(io, { args, config }) {
   const [number] = args.numbers
   const repository = config.github.repository
   if (args.reply) return reply({ args, repository, io })
-  if (args.reviewerClean) return reviewerClean({ io, repository, number, config })
+  if (args.reviewerClean)
+    return reviewerClean({ io, repository, number, config, kind: args.reviewerClean })
 
   // The same identities as trustedAuthors() in github-cli.mjs.
   const trusted = [config.github.account, `${config.github.agentsApp.name}[bot]`]

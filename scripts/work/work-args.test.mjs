@@ -219,3 +219,11 @@ test('merge takes one PR number and --dry-run; it is in the help', () => {
   assert.throws(() => parseArgs(['merge', '7', '--wait']), /Unknown option/)
   assert.match(HELP, /merge <pr>/)
 })
+
+test('--reviewer-clean takes an optional kind, security; nothing else', () => {
+  assert.equal(parseArgs(['review', '7', '--reviewer-clean', 'security']).reviewerClean, 'security')
+  assert.deepEqual(parseArgs(['review', '7', '--reviewer-clean', 'security']).numbers, [7])
+  assert.equal(parseArgs(['review', '--reviewer-clean', '7']).reviewerClean, true)
+  assert.throws(() => parseArgs(['review', '7', '--reviewer-clean', 'style']))
+  assert.match(HELP, /--reviewer-clean \[security\]/)
+})

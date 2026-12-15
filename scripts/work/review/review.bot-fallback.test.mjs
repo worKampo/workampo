@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { IDENTITY } from '../test-support/fake-io.mjs'
+import { CONFIG as WORK } from '../test-support/fixtures.mjs'
 import { review } from './review.mjs'
 import { CODERABBIT, CONFIG, fakeIo, HEAD, prResponses, REPO } from './review.test-support.mjs'
 
@@ -8,7 +10,11 @@ import { CODERABBIT, CONFIG, fakeIo, HEAD, prResponses, REPO } from './review.te
 // `--reviewer-clean` records the subagent reviewer's clean pass as a comment of the App with the
 // PR's head SHA; `pnpm work merge` reads it back.
 
-const NO_CUSTOMERS = { ...CONFIG, work: { noCustomers: true } }
+// With the commit email the App's identity check reads (`--reviewer-clean`).
+const NO_CUSTOMERS = {
+  github: { ...CONFIG.github, commitEmail: WORK.github.commitEmail },
+  work: { noCustomers: true },
+}
 const BOT = '<!-- x -->\n> [!IMPORTANT]\n> ## Review skipped\n>\n> Bot user detected.'
 const REQUEST = {
   id: 8,
@@ -24,7 +30,7 @@ const SKIPPED = {
 }
 
 function reviewIo(extra = {}) {
-  const responses = prResponses({ issueComments: [REQUEST, SKIPPED], ...extra })
+  const responses = { ...prResponses({ issueComments: [REQUEST, SKIPPED], ...extra }), ...IDENTITY }
   responses[`gh api ${REPO}/pulls/7/reviews`] = ''
   // The ways the App may post the pass.
   responses['gh pr comment'] = ''

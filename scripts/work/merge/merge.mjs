@@ -1,54 +1,37 @@
 // `pnpm work merge <pr>`: in the no-customers mode (work.noCustomers), the App squash-merges a PR of
 // a size:S or size:M ticket when every gate passes; otherwise it lists every missing gate and
-// merges nothing. Level 1 critical paths, size:L and merge's own gates are the person's merge.
+// merges nothing. Level 1 critical paths, size:L and merge's own gates are the person's merge. It
+// runs only from a clean master at origin/master, so master's code and files judge the PR.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   CRITICAL_PATHS_FILE,
+  criticalFiles,
   parseCriticalPaths,
-  patchesByFile,
 } from '../../lib/critical-paths.mjs'
 import { tryRun } from '../github-cli.mjs'
 import { CODEQL, CODERABBIT, ghList, SOURCERY } from '../review/reviewers.mjs'
 import { openAlerts, unansweredThreads } from '../review/threads.mjs'
-import { ticketSize } from '../review/wait.mjs'
-import {
-  behindGate,
-  ciGate,
-  codeqlGate,
-  diffGate,
-  passGate,
-  sizeGate,
-  threadsGate,
-} from './gates.mjs'
+import { ticketLabels } from '../review/wait.mjs'
+import { fetchHead, masterCheckout, readDiff } from './checkout.mjs'
+import { diffGate } from './diff-gates.mjs'
+import { baseGate, behindGate, ciGate, sizeGate } from './gates.mjs'
+import { codeqlGate, passGate, reviewsGate, threadsGate } from './review-gates.mjs'
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 const REQUIRED_CHECKS_FILE = '.github/rulesets/master-checks.json'
 
-export const MERGE_HELP = `  merge <pr> [--dry-run]  With work.noCustomers, the App squash-merges a PR of a size:S or size:M ticket when
-                          CI is green (with every check master's ruleset requires), the head is not behind
-                          master, no reviewer thread is unanswered, no CodeQL alert is open, the reviewer
-                          pass is at the head and the diff touches no level 1 critical path nor merge's own
-                          gates; otherwise it lists what is missing and merges nothing`
+export const MERGE_HELP = `  merge <pr> [--dry-run]  With work.noCustomers, from the main folder on an up-to-date master: the App
+                          squash-merges a PR to master of a ticket with one size:S or size:M label when
+                          CI is green (every check suite done, CodeQL and the checks master's ruleset
+                          requires among them), the head is not behind master, CodeRabbit reviewed it,
+                          no review requests changes, no reviewer thread is unanswered, no CodeQL alert
+                          is open, the reviewer pass (and the security pass for level 2) is at the head
+                          and the diff touches no level 1 critical path nor merge's own gates;
+                          otherwise it lists what is missing and merges nothing`
 
-// The changed files, a renamed file's old path too, and each file's patch (none when GitHub does
-// not give the diff, so every critical file counts).
-function readDiff(io, { repository, number }) {
-  const pr = `repos/${repository}/pulls/${number}`
-  const files = ghList(io, {
-    path: `${pr}/files`,
-    jq: '.[] | {filename, previous_filename}',
-  }).flatMap((f) => [f.filename, f.previous_filename].filter(Boolean))
-  const diff = tryRun(io, {
-    command: 'gh',
-    args: ['api', pr, '-H', 'Accept: application/vnd.github.diff'],
-  })
-  const patches = patchesByFile(diff ?? '')
-  return { files: [...new Set(files)], patchOf: (file) => patches.get(file) }
-}
-
-// The status check contexts the ruleset of master requires, from the local checkout.
+// The status check contexts the ruleset of master requires, from master's checkout.
 function requiredContexts() {
   const ruleset = JSON.parse(readFileSync(join(ROOT, REQUIRED_CHECKS_FILE), 'utf8'))
   return ruleset.rules.flatMap((rule) =>
@@ -56,18 +39,15 @@ function requiredContexts() {
   )
 }
 
-// How many commits of the PR's base the head lacks; null when the compare cannot be read.
-function readBehind(io, { repository, number, sha }) {
-  const pr = `repos/${repository}/pulls/${number}`
-  const base = tryRun(io, { command: 'gh', args: ['api', pr, '--jq', '.base.ref'] })?.trim()
-  if (!base) return { behind: null, base: 'master' }
-  const compare = `repos/${repository}/compare/${base}...${sha}`
+// How many commits of master the head lacks; null when the compare cannot be read.
+function readBehind(io, { repository, sha }) {
+  const compare = `repos/${repository}/compare/master...${sha}`
   const text = tryRun(io, { command: 'gh', args: ['api', compare, '--jq', '.behind_by'] })
-  const behind = /^\d+$/.test(text?.trim() ?? '') ? Number(text.trim()) : null
-  return { behind, base }
+  return /^\d+$/.test(text?.trim() ?? '') ? Number(text.trim()) : null
 }
 
-function missingGates(io, { repository, number, config, sha }) {
+function missingGates(io, { repository, number, config, sha, master }) {
+  const pr = `repos/${repository}/pulls/${number}`
   const commit = `repos/${repository}/commits/${sha}`
   const app = `${config.github.agentsApp.name}[bot]`
   // The same reviewers and identities `pnpm work review` reads threads with.
@@ -78,19 +58,25 @@ function missingGates(io, { repository, number, config, sha }) {
     { login: config.github.account, type: 'User', name: 'you' },
   ]
   const trusted = [config.github.account, app]
-  const comments = ghList(io, { path: `repos/${repository}/pulls/${number}/comments` })
-  const { files, patchOf } = readDiff(io, { repository, number })
+  const comments = ghList(io, { path: `${pr}/comments` })
+  const reviews = ghList(io, { path: `${pr}/reviews` })
+  const base = tryRun(io, { command: 'gh', args: ['api', pr, '--jq', '.base.ref'] })?.trim()
+  const { files, contentOf } = readDiff(io, { master, sha })
   const paths = parseCriticalPaths(readFileSync(join(ROOT, CRITICAL_PATHS_FILE), 'utf8'))
+  const { level1, level2 } = criticalFiles({ files, paths, contentOf })
 
   return [
-    ...sizeGate(ticketSize(io, { repository, number })),
+    ...sizeGate(ticketLabels(io, { repository, number })?.map((label) => label.name)),
+    ...baseGate(base),
     ...ciGate({
       runs: ghList(io, { path: `${commit}/check-runs`, jq: '.check_runs[]' }),
       statuses: ghList(io, { path: `${commit}/statuses` }),
+      suites: ghList(io, { path: `${commit}/check-suites`, jq: '.check_suites[]' }),
       sha,
       required: requiredContexts(),
     }),
-    ...behindGate(readBehind(io, { repository, number, sha })),
+    ...behindGate({ behind: readBehind(io, { repository, sha }), base: 'master' }),
+    ...reviewsGate({ reviews, comments, number }),
     ...threadsGate({ threads: unansweredThreads(comments, { reviewers, trusted }), number }),
     ...codeqlGate(openAlerts(io, { repository, number })),
     ...passGate({
@@ -98,8 +84,9 @@ function missingGates(io, { repository, number, config, sha }) {
       app,
       sha,
       number,
+      level2,
     }),
-    ...diffGate({ files, paths, patchOf }),
+    ...diffGate({ files, level1 }),
   ]
 }
 
@@ -115,10 +102,12 @@ export function merge(io, { args, config }) {
       "The merge is the agents' App's: GH_TOKEN=$(node scripts/github/app-token.mjs). Nothing was merged.",
     )
 
+  const master = masterCheckout(io, { config })
   const sha = io
     .run('gh', ['api', `repos/${repository}/pulls/${number}`, '--jq', '.head.sha'])
     .trim()
-  const missing = missingGates(io, { repository, number, config, sha })
+  fetchHead(io, { config, number, sha })
+  const missing = missingGates(io, { repository, number, config, sha, master })
   if (missing.length)
     throw new Error(
       [
