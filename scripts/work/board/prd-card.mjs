@@ -85,23 +85,26 @@ const HYPOTHESIS_SECTION =
 const OUTCOME_REVIEW = /^\s*(?:#{1,6}\s*)?Outcome review\b/i
 const REVIEW_HEADING = /^\s*(?:#{1,6}\s*)?Outcome review\b[\s:.\-–—]*/i
 
-// HTML comments out of a text, repeated until none is left: removing one can join the text around
-// it into another. An unclosed one hides the rest of the text.
-function withoutComments(text) {
-  let previous
-  let current = text
-  do {
-    previous = current
-    current = current.replace(/<!--[\s\S]*?(?:-->|$)/g, '')
-  } while (current !== previous)
-  return current
+// Whether a text has anything but whitespace outside its HTML comments. It scans for the comment
+// markers instead of replacing them, so text around a comment never joins into a new one; an
+// unclosed comment hides the rest of the text.
+function hasTextOutsideComments(text) {
+  let from = 0
+  while (from < text.length) {
+    const open = text.indexOf('<!--', from)
+    if (text.slice(from, open < 0 ? text.length : open).trim() !== '') return true
+    if (open < 0) return false
+    const close = text.indexOf('-->', open + 4)
+    if (close < 0) return false
+    from = close + 3
+  }
+  return false
 }
 
 // A PRD has a hypothesis when its "Hypothesis" section holds more than the template's comment
 // (ADR-0034, ADR-0094).
 export function hasHypothesis(body) {
-  const section = (body ?? '').match(HYPOTHESIS_SECTION)?.[1] ?? ''
-  return withoutComments(section).trim() !== ''
+  return hasTextOutsideComments((body ?? '').match(HYPOTHESIS_SECTION)?.[1] ?? '')
 }
 
 // An "Outcome review" comment is its heading and a result and decision after it (ADR-0094).

@@ -54,8 +54,10 @@ test('hasHypothesis: only a filled "Hypothesis" section counts, not the template
     'closing hashes',
   )
   assert.equal(hasHypothesis('## Hypothesis ##\n<!-- Optional -->\n\n## Goals\n'), false)
-  // Removing one comment must not leave another one made of the text around it.
-  assert.equal(hasHypothesis('## Hypothesis\n<!<!---->-- hidden -->\n'), false)
+  // The text around a comment never joins into another comment: "<!" and "-- hidden -->" stay text.
+  assert.equal(hasHypothesis('## Hypothesis\n<!<!---->-- hidden -->\n'), true)
+  assert.equal(hasHypothesis('## Hypothesis\n<!-- a --> <!-- b -->\n'), false)
+  assert.equal(hasHypothesis('## Hypothesis\n<!-- a -->Se cree que X.\n'), true)
   assert.equal(hasHypothesis('## Hypothesis\n<!-- never closed\nSe cree que X.'), false)
 })
 
