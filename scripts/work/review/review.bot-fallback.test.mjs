@@ -8,13 +8,6 @@ import { CODERABBIT, CONFIG, fakeIo, HEAD, prResponses, REPO } from './review.te
 // `--reviewer-clean` records the subagent reviewer's clean pass as a comment of the App with the
 // PR's head SHA; `pnpm work merge` reads it back.
 
-// The node:test equivalent of `it.fails`: green while the body still throws, red once the behaviour
-// exists, so the mark is removed then.
-const fails = (name, body) =>
-  test(name, async () => {
-    await assert.rejects(async () => body())
-  })
-
 const NO_CUSTOMERS = { ...CONFIG, work: { noCustomers: true } }
 const BOT = '<!-- x -->\n> [!IMPORTANT]\n> ## Review skipped\n>\n> Bot user detected.'
 const REQUEST = {
@@ -49,19 +42,16 @@ function reviewIo(extra = {}) {
   return io
 }
 
-fails(
-  'E1: a bot skip of a PR the App opened proposes going back to the person opening it',
-  async () => {
-    const io = reviewIo()
-    await review(io, { args: { numbers: [7] }, config: NO_CUSTOMERS })
-    const report = io.output.join('\n')
-    assert.match(report, /CodeRabbit skipped this PR: it was opened by a bot/)
-    assert.match(report, /pnpm work pr --by-person/)
-    assert.match(report, /person/i)
-  },
-)
+test('E1: a bot skip of a PR the App opened proposes going back to the person opening it', async () => {
+  const io = reviewIo()
+  await review(io, { args: { numbers: [7] }, config: NO_CUSTOMERS })
+  const report = io.output.join('\n')
+  assert.match(report, /CodeRabbit skipped this PR: it was opened by a bot/)
+  assert.match(report, /pnpm work pr --by-person/)
+  assert.match(report, /person/i)
+})
 
-fails('E1: --reviewer-clean posts, as the App, a comment with the PR head SHA', async () => {
+test('E1: --reviewer-clean posts, as the App, a comment with the PR head SHA', async () => {
   const io = reviewIo()
   await review(io, { args: { numbers: [7], reviewerClean: true }, config: NO_CUSTOMERS })
   const posted = [

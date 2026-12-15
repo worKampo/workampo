@@ -203,3 +203,10 @@ test('pr takes --part and --by-person; no other command does', () => {
   assert.equal(parseArgs(['pr']).part, undefined)
   assert.throws(() => parseArgs(['close', '3', '--part']), /Unknown option/)
 })
+
+test('--reviewer-clean is accepted only on review, alone', () => {
+  assert.equal(parseArgs(['review', '7', '--reviewer-clean']).reviewerClean, true)
+  assert.throws(() => parseArgs(['review', '7', '--reviewer-clean', '--wait']), /alone/)
+  assert.throws(() => parseArgs(['pr', '7', '--reviewer-clean']))
+  assert.match(HELP, /--reviewer-clean/)
+})

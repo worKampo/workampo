@@ -4,6 +4,7 @@
 // never their prompts for agents.
 import { isBackupNeeded, isProposing } from '../sourcery/lines.mjs'
 import { readSize } from '../sourcery/size.mjs'
+import { reviewerClean } from './clean/clean.mjs'
 import { reply } from './reply.mjs'
 import { reviewReport } from './report.mjs'
 import { CODEQL, CODERABBIT, ghList, SOURCERY } from './reviewers.mjs'
@@ -23,11 +24,15 @@ export const REVIEW_HELP = `  review <pr> [--wait]    Wait for CodeRabbit, CodeQ
   review <pr> --reply <comment-id> --commit <sha> --text "<what changed>" [--dry-run]
                           Answer a thread "Fixed in <sha>: <text>"; the commit must be on the PR
   review <pr> --reply <comment-id> --not-applicable "<reason>" [--dry-run]
-                          Answer a thread "Not applicable: <reason>"`
+                          Answer a thread "Not applicable: <reason>"
+  review <pr> --reviewer-clean
+                          Record, as the App, "Reviewer pass: clean at <head sha>" on the PR (once per head)`
 
 // Called by parseArgs, so a wrong combination fails before anything reaches GitHub.
 export function checkReviewArgs(args) {
-  const { reply, commit, text, notApplicable, wait } = args
+  const { reply, commit, text, notApplicable, wait, reviewerClean } = args
+  if (reviewerClean && (reply !== undefined || wait))
+    throw new Error('--reviewer-clean goes alone: not with --reply nor --wait.')
   if (reply === undefined) {
     if (commit ?? text ?? notApplicable)
       throw new Error('--commit, --text and --not-applicable go with --reply <comment-id>.')
@@ -51,6 +56,7 @@ export async function review(io, { args, config }) {
   const [number] = args.numbers
   const repository = config.github.repository
   if (args.reply) return reply({ args, repository, io })
+  if (args.reviewerClean) return reviewerClean({ io, repository, number, config })
 
   // The same identities as trustedAuthors() in github-cli.mjs.
   const trusted = [config.github.account, `${config.github.agentsApp.name}[bot]`]
