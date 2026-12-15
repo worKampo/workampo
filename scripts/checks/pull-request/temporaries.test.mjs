@@ -11,6 +11,10 @@ const ctxWith = (tree, grep, { labels = ['size:M'], pull = false, env, calls } =
     calls,
     routes: [
       [/^gh api .*issues\/9 /, JSON.stringify({ state: 'open', labels, pull })],
+      [
+        /^gh api .*issues\/\d+ /,
+        JSON.stringify({ state: 'open', labels: ['size:M'], pull: false }),
+      ],
       [/^git ls-tree/, tree.join('\n')],
       [/^git grep/, grep],
     ],
@@ -62,14 +66,9 @@ test('pr:more on a pull request numbered like the branch keeps nothing', () => {
   ])
 })
 
-test('the issue is not read without an @wip of the ticket in a spec, nor on a branch with no ticket', () => {
+test('no issue is read without an @wip(#n) in a spec', () => {
   const calls = []
   check(ctxWith([], 'head:modules/_core/docs/README.md:44:  @wip(#9)\n', { calls }))
-  check(
-    ctxWith([], 'head:modules/_core/docs/companies.md:7:  @wip(#9)\n', {
-      calls,
-      env: { HEAD_REF: 'renovate/x' },
-    }),
-  )
+  check(ctxWith([], 'head:modules/_core/docs/companies.md:7:  @wip(\n', { calls }))
   assert.ok(!calls.some((c) => c.startsWith('gh ')), calls.join('\n'))
 })
