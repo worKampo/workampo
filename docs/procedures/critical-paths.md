@@ -1,8 +1,8 @@
 # Critical paths
 
-Paths of the critical zones of [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md), in two levels. The Size check of `pnpm check:pr` applies them ([traceability](traceability.md#ci-checks)):
+Paths of the critical zones of [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md), in the two levels of [ADR-0102](../adr/0102-no-customers-mode-and-fewer-stops.md). The Size check of `pnpm check:pr` applies them ([traceability](traceability.md#ci-checks)):
 
-- **Level 1**, the critical product (session, isolation, migrations, billing, secrets): a PR whose diff touches one needs `size:L` on its issue; the check fails otherwise.
+- **Level 1**, the critical product (session, isolation, migrations, billing, secrets): a PR whose diff touches one needs `size:L` on its issue; the check fails otherwise. `pnpm work merge` never merges it: the person does ([work](work.md#merge)).
 - **Level 2**, the harness and the infrastructure: any size; the check passes and warns that the reviewer's security pass is needed.
 
 A critical file counts only if its diff changes a line that is neither blank nor a comment of its language: `//`, `/*`, `*` in JS, TS and JSONC (a block comment only whole: opened and closed by changed lines with no unchanged line between); `--` in SQL; `#` in YAML and shell (not a `#!` line). A file of any other extension, binary or with no changed line always counts.

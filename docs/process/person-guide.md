@@ -22,6 +22,8 @@ En [modo prelanzamiento](cycle.md#pre-launch-mode) (hasta el lanzamiento, [ADR-0
 
 Las PR las abre la persona (ticket 130) y GitHub no deja aprobar la propia: se mergean con «Bypass requirements», que solo salta la aprobación; sin el CI en verde no se puede mergear (ticket 230).
 
+En el [modo sin clientes](cycle.md#no-customers-mode) (hasta el piloto, [ADR-0102](../adr/0102-no-customers-mode-and-fewer-stops.md)) cambia la fila Review: la App abre la PR y pide la revisión, y en S y M fuera del nivel 1 hace el merge cuando pasan todas sus puertas. La persona revisa en staging lo que quiera, cuando quiera; solo hace el merge de los L, de los que tocan una ruta crítica de nivel 1 o las puertas del propio merge, y abre la PR cuando la sesión le pasa el comando de `pnpm work pr --by-person`. Aplica los rulesets con la App en el bypass y la quita al llegar el piloto ([branching](branching.md#pull-requests)).
+
 ## Not kept open
 
 | Qué | Cuándo se abre |

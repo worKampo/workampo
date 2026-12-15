@@ -6,7 +6,8 @@ Design flow and every state of a change to the interface: accessibility (WCAG 2.
 
 - PRD cycle, P1: navigable prototype, recommended when the PRD brings new interface.
 - Specify (step 2), in S, M and L, when the ticket touches the interface or public pages in a way a user can see: screens, components, visible texts or states (the refinement says whether it does; a change with no visible effect, such as a canonical URL, does not trigger it). Mandatory, whatever the size ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
-- The orchestrator stops after the mockup and waits for the person's approval (asked of the delivery session, who takes it to the person: [sessions and folders](../process/cycle.md#sessions-and-folders)): it is [stop 6](../process/cycle.md#mandatory-stops) and nothing is implemented without it. In S the UI section goes in the issue like in M and L; a later change that contradicts the approved mockup is stop 1.
+- **A new screen, pattern or component**: the orchestrator stops after the mockup and waits for the person's approval (asked of the delivery session, who takes it to the person: [sessions and folders](../process/cycle.md#sessions-and-folders)): it is [stop 6](../process/cycle.md#mandatory-stops) and nothing is implemented without it. In S the UI section goes in the issue like in M and L; a later change that contradicts the approved mockup is stop 1.
+- **A text or a small visual adjustment** of an existing screen does not stop (the person, 2026-12-15; [ADR-0102](../adr/0102-no-customers-mode-and-fewer-stops.md)): the session still writes the UI section and its states, implements it and shows it in the [verification package](verify-package.md) with a before and after screenshot. If it turns out to need a new pattern or component, it is stop 6 again.
 - **A mockup the issue already names as approved** by the person, with its path in the `prototype`, meets stop 6 for the changes it covers: the session does not redo it and does not ask the person about it. It uses it for the UI section of the issue and completes every missing state itself, with the patterns of the design system. It asks only when the mockup contradicts the change the issue describes, or what can be built (stop 1). A change of the same ticket that no approved mockup covers, such as a second screen, still goes through design and stop 6 (the person, 2026-12-05, ticket 287). The mockup is made and approved in the debate with the product session before the ticket is created ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
 
 Level `standard`; `max` for a new complete flow ([routing](../agents/routing.md)).
@@ -22,7 +23,7 @@ The UI section of the issue:
 - Proposed interface change level (0–3) and the pattern it uses; the person confirms the level with the size.
 - Flow, and every state: empty, loading, error, no permissions, long data/unicode, mobile.
 - What opens or closes in the screen or component, and the effect of the [motion rule](../design/patterns.md#motion) each one takes (including what does not move); reduced motion moves nothing.
-- From level 1 (a ticket that touches the interface, in every size), a mockup as HTML with all states (before and after when a screen changes), stored in the prototype outside the repo.
+- From level 1 (a ticket that touches the interface, in every size), a mockup as HTML with all states (before and after when a screen changes), stored in the prototype outside the repo. For a text or a small visual adjustment, the before and after screenshots of the verification package take its place.
 - Level 3 adds the proposed pattern or component with its why, and a task for the change to `patterns.md` or `components.md`.
 
 ## Never

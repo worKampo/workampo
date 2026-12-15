@@ -1,0 +1,85 @@
+---
+status: accepted
+date: 2026-12-15
+related: [92, 93, 94, 101]
+---
+
+# ADR-0102: No-customers mode, several PRs per ticket and fewer stops
+
+## Context
+
+Debate of the person with the product session, 2026-12-15, done in [ticket 496](https://github.com/worKampo/workampo/issues/496) of PRD 380. The person: «necesito suavizar un poco las restricciones, veo que el flujo actual tiene demasiada burocracia y nos frena», and then «sobre todo en esta etapa que no hay ni 1 cliente, solo el agente y yo».
+
+The real external limits, checked in the debate:
+
+- Free GitHub needs a public repo for rulesets, secrets per environment and deployment approval ([ADR-0101](0101-public-repo.md)). GitHub Team gives the agents no more power, and would only help with a private repo.
+- CodeRabbit does not review PRs opened by a bot («Bot user detected»), has a limit per hour and skips PRs of more than 100 files.
+- Everything else was our own choice.
+
+The rule "a repo with fewer than 10 stars gets no automatic CodeRabbit review" ([ADR-0093](0093-agents-and-harness.md), point 5) is not in CodeRabbit's documentation and is not confirmed. The review is still asked by hand, because an automatic review would review every push and spend the limit (the person: «entonces sigamos igual»). Copilot stays ruled out: a separate product, paid by use (the person: «seguimos igual»).
+
+The person decided each point one by one: «1 si, 2 si, 3 si, 4 si, 5 si, 6 si, modo sin clientes OK, varias prs OK».
+
+## Decision
+
+### 1. No-customers mode, until the pilot
+
+(The person: «modo sin clientes OK».) It is a switch: `work.noCustomers: true` in [`project.yaml`](../../project.yaml).
+
+- **The App opens the PR and asks for the review.** `pnpm work pr` opens the PR as the agents' App and comments `@coderabbitai review` (when some file is reviewable), instead of printing the command for the person. CodeRabbit's documentation says that comment forces the review of an author it skips.
+  - **It is an experiment first** (the person: «perfecto hagamos esa prueba agente hace pr y pide review a coderabbit»), on the PR of ticket 496 itself. If CodeRabbit reviews it, the new flow stays. If not, the person's flow comes back (the person opens the PR and comments), and an Update here says why.
+  - **The fallback for one PR**: `pnpm work pr --by-person` prints the person's `gh pr create`, as before. On a bot skip, `pnpm work review` says so and proposes it: close the PR, then `pnpm work pr --by-person`.
+- **The App merges S and M tickets outside level 1**, with `pnpm work merge <pr>`: a squash merge pinned to the head it checked. Only when every gate passes:
+  - the switch is on;
+  - the ticket is `size:S` or `size:M`;
+  - CI is green at the head: every check run and status passed, including, by name, the checks `master-checks.json` requires;
+  - the head is not behind `master`;
+  - no reviewer thread is unanswered;
+  - no CodeQL alert is open;
+  - the reviewer subagent's pass is clean at the head: `pnpm work review <pr> --reviewer-clean` records it as the App's comment `Reviewer pass: clean at <sha>`, and a new push needs a new one;
+  - the diff touches no level-1 critical path (point 3) and none of merge's own gates.
+
+  If something is missing, it lists it and merges nothing. L, level 1 and the own gates: the person merges, as before.
+- **Merge does not merge its own gates** (the person, 2026-12-15: «Sí, que se niegue»). When the diff touches `.github/rulesets/**`, the `work.noCustomers` key of `project.yaml`, `scripts/work/merge/**` or the checks merge relies on (`.github/workflows/**`, `.github/codeql/**`, `scripts/checks/**`, `scripts/work/review/**`, `scripts/lib/critical-paths.mjs`, `docs/procedures/critical-paths.md`), it refuses and says «lo fusiona la persona», as with a level-1 path. The list lives in `scripts/work/merge/gates.mjs`.
+- **Production stays the person's**, by batches, with the approval of the `prod` environment. The "No entra" checks in CI, CodeQL and gitleaks do not change.
+- **Moment 2 no longer blocks**: the person checks in staging what they want, when they want. An error is fixed with another merge (there are no customers). In an S ticket without UI, moment 2 is review and merge, which the App does.
+- **The App's bypass**: the App (actor `Integration`, the `appId` of `github.agentsApp`) is in the bypass list of `.github/rulesets/master.json`, with `bypass_mode: pull_request`, and only there: it skips the approval and nothing else. `.github/rulesets/master-checks.json` (required checks, linear history, no deletion, no force push) keeps no bypass for anyone. `scripts/github/rulesets.test.mjs` allows the App only in `master`, with its id, on a PR, and only while `work.noCustomers` is on. The agents cannot change rulesets: the person applies them with `scripts/github/setup-repo.sh`, a manual step.
+- **At the pilot** («Es un interruptor»): the person turns `work.noCustomers` off, removes the App's entry from `master.json` and applies the rulesets again. With the switch off, `pnpm work pr` prints the person's command and `merge` refuses. `rulesets.test.mjs` fails while the bypass outlives the switch.
+
+### 2. A large ticket, several PRs
+
+(The person: «si prefiero tickets grandes pero varias prs», «varias prs OK».)
+
+- A ticket is no longer split because its PR would pass 100 reviewable files: it is delivered in **several PRs in a row to `master`**. Each one is a part that works on its own, with CI green, at most 100 reviewable files and its own CodeRabbit round. The parts follow the cuts M and L already have (end of Tasks, waves).
+- **The mark**: `pnpm work pr --part` puts the issue label `pr:more` on the ticket (and creates the label if missing); the last PR, opened without `--part`, removes it. A label, because the staging job reads the issue and never sees a PR body.
+- **PR k of the ticket**: k counts the merged PRs of the ticket's branches, plus one. From the second, the title ends in `(PR k)` and the body has the line `PR k of the ticket`.
+- **The ticket stays open until the last PR.** While it carries `pr:more`, the staging job, the observation window and `pnpm work close` do not close it, move its card or close its PRD; `close` still brings `master` up to date. The living spec keeps `@wip(#n)` until the end: the Temporaries check of `check:pr` lets the ticket's own `@wip(#n)` through while it carries the label; `.work/` never. The verification package and the close are the whole ticket's.
+- **What must not show yet is merged turned off** (no route or no menu entry) until the last PR.
+- **The next PR keeps the branch name**: the repo deletes the head branch at the merge. `pnpm work resume <n>`, with the last PR merged and `pr:more`, puts the branch back on `origin/master`, with `.work/` restored from the commit before its removal. It refuses, changing nothing, while the branch is still on `origin`, when the local branch holds commits that were not merged, or with uncommitted changes; it never forces.
+- `.coderabbit.yaml` filters out what is not worth a review (the ADR archive, generated files), and `pnpm work pr` counts with the same filters.
+
+### 3. Critical paths in two levels
+
+(Point 1.)
+
+- **Level 1, `size:L` required**, only for the critical product: session, isolation, migrations, billing and secrets.
+- **Level 2, any size, with the reviewer's `security` pass**: the harness and the infrastructure (`scripts/deploy/**`, `.github/workflows/**`, `.claude/hooks/**`, `apps/api/wrangler.jsonc`, `scripts/cloudflare/**`, `scripts/github/app-token.mjs`).
+- **A diff that only changes comments or blank lines** in those paths does not count as critical.
+- [critical-paths](../procedures/critical-paths.md) gives each path its level; the Size check of `check:pr` fails a level-1 path without `size:L` and warns on a level-2 one; `merge` refuses a level-1 path.
+
+### 4. Fewer stops
+
+(Points 2 to 6.)
+
+- **The refinement brake of `pnpm work start` becomes a warning**: it names the `master` commit that touched a path of the issue and starts anyway. `--refined-ok` is gone. A missing "Refinement" comment still stops it.
+- **The review before the PR** by the product or the delivery session is only for tickets that create a new ADR or change a decision of an ADR. Other docs and process changes, no.
+- **Consolidating an ADR** is no longer forced by counting 3 Updates: it is consolidated when its topic becomes confusing, in a ticket of its own, and the next ticket that touches it is not forced to do it ([ADR index](README.md), "Consolidating").
+- **Stop 6 (approved mockup)** is only for new screens, patterns or components. A text or a small visual adjustment does not stop: it is shown in the verification package.
+- **In an S ticket without UI**, moment 2 is review and merge, which in the no-customers mode the App does.
+
+## Consequences
+
+- Good: an S or M ticket goes from its PR to staging without waiting for the person; a large ticket stays one issue with one verification; the person's time goes to what only the person can decide.
+- Bad: a defect can reach staging unseen by the person, fixed with another merge; the App can merge to `master`, so the barrier is the gates in `pnpm work merge`, a bypass that skips only the approval, and the person merging any change to those gates.
+- This partly replaces [ADR-0092](0092-ticket-cycle-branches-and-flow-by-size.md) (points 1 and 5, moment 2 and the merge; point 3 and point 8, stop 6; point 4, critical zones and the 100-file split; point 7, protected `master` with the person's approval and the refinement stop; point 9, `@wip(#n)` until the last PR) and [ADR-0093](0093-agents-and-harness.md) (point 1, the review before the PR; point 5, agents that cannot merge, an App on no bypass list, the person opening every PR, and the 10-star claim). Both stay `accepted`, with an Update that names the points.
+- How it works day to day: [cycle](../process/cycle.md), [work](../procedures/work.md), [branching](../process/branching.md).

@@ -17,10 +17,10 @@ Exact formats so every piece can be navigated in both directions. Why: [ADR-0092
 | Branch | Created from `master` by `pnpm work start`, never with `gh issue develop` ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)); name matches `^(feature\|bugfix\|hotfix)/\d+-[a-z0-9-]+$`, e.g. `feature/15-invite-by-email` |
 | Task commit | Conventional commit + trailers `Refs: #15` · `PRD: #12` · `Task: T3`, e.g. `feat(members): add POST /invitations` |
 | Reopened acceptance commit | Also the trailer `Reopen: <comment-id>`, the id of the person's `/reopen-acceptance` comment on the issue ([testing](testing.md#acceptance-scenarios)) |
-| PR title | Conventional commit |
-| PR body | `PRD #12` and `Ticket #15` (`PRD: none` if the ticket has no parent); filled by `pnpm work pr`, whose `## Summary` heading the summary file does not repeat. Same `type:` and `area:` labels as the ticket. "Plan", "Progress" and "Verification" are comments |
-| Commit on `master` (squash) | PR title + the PR number GitHub adds, e.g. `feat(members): invite members by email (#40)`; body with the trailers |
-| Living spec | One tag per `Rule:`: `@wip(#n)` on the branch, `@issue(#n)` on `master` (last issue that changed it) ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)) |
+| PR title | Conventional commit; from the second PR of a ticket delivered in [several PRs](work.md#several-prs-per-ticket), it ends in ` (PR k)`, e.g. `feat(members): invite members by email (PR 2)` |
+| PR body | `PRD #12` and `Ticket #15` (`PRD: none` if the ticket has no parent), and from the second PR of a ticket the line `PR k of the ticket` under them; filled by `pnpm work pr`, whose `## Summary` heading the summary file does not repeat. Same `type:` and `area:` labels as the ticket. "Plan", "Progress" and "Verification" are comments |
+| Commit on `master` (squash) | One per PR: PR title + the PR number GitHub adds, e.g. `feat(members): invite members by email (#40)`; body with the trailers. A ticket of several PRs has one commit per PR, all with `Refs: #<ticket>` |
+| Living spec | One tag per `Rule:`: `@wip(#n)` on the branch, `@issue(#n)` on `master` (last issue that changed it) ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)); a ticket with the label `pr:more` may keep its own `@wip(#n)` on `master` until its last PR ([ADR-0102](../adr/0102-no-customers-mode-and-fewer-stops.md)) |
 | Example ↔ test | `@id:<domain>-<issue>-<n>` (e.g. `@id:companies-15-1`), assigned by `pnpm specs:ids`, cited by its test |
 | ADR | Frontmatter `related: [12, 15]`, and `module: <id>` when it is about one module ([ADR index](../adr/README.md)) |
 | Help and changelog | Frontmatter not visible to the user: `ticket: 15` |
@@ -47,8 +47,8 @@ Run in CI on every PR (`.github/workflows/traceability.yml`) by `pnpm check:pr`,
 | Branch | Name matches the regex and the number is an open issue |
 | Commits | commitlint: conventional commit and `Refs: #<ticket of the branch>` in every commit, and no other `Refs:` (the staging deploy closes every ticket a merge names: #46; in pre-launch mode, Worker or not). Every message of the range, merges and `fixup!` included, has no closing keyword before `#n` (commitlint skips those commits, GitHub does not) |
 | PR body and labels | `Ticket #N` (and `PRD #N` if the ticket has a parent), a warning in pre-launch mode; `type:` and `area:` labels; no closing keyword before `#n` in the body nor in the title (`PR_TITLE`, or read with `PR_NUMBER`), Renovate PRs included |
-| Size | `size:` label on the issue; `size:L` if the diff touches a path of [critical-paths](critical-paths.md) |
-| Temporaries | No `@wip`, `.work/PROGRESS.md`, `.work/plan.md` or `.work/tasks.md` in what reaches `master` |
+| Size | `size:` label on the issue; `size:L` if the diff touches a level-1 path of [critical-paths](critical-paths.md); a level-2 path only warns that the reviewer's `security` pass is needed. A critical file whose diff changes only comments or blank lines does not count |
+| Temporaries | No `@wip`, `.work/PROGRESS.md`, `.work/plan.md` or `.work/tasks.md` in what reaches `master`. While the branch's ticket carries `pr:more`, a living-spec line whose every `@wip(` is that ticket's own `@wip(#n)` passes; `.work/` never does |
 | Examples | Every living-spec example has a test (by `@id`) and no test cites a missing example; CI then publishes the "Verification" comment |
 | Acceptance order | In topological order, never by date: commits touching `e2e/acceptance/` come before the first code commit; a later one needs a `Reopen: <comment-id>` trailer naming an unused `/reopen-acceptance` comment by an admin user on the issue ([testing](testing.md#acceptance-scenarios)). A warning in pre-launch mode |
 | Author | Every commit has the project's *noreply* email (see the [bootstrap](../process/bootstrap.md)) |

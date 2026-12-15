@@ -8,7 +8,7 @@ Esa condición incluye:
 - [ ] Verify sin hallazgos abiertos.
 - [ ] Document hecho: la living spec cubre todo el comportamiento cambiado; ayuda, changelog y capturas si el cambio es visible.
 - [ ] Todos los ejemplos con su test (matriz "Verification" de CI).
-- [ ] Momento 2: PR aprobada y mergeada con squash.
+- [ ] Momento 2: PR aprobada y mergeada con squash; con [varias PR](cycle.md#several-prs-per-ticket), todas, hasta la última. En el [modo sin clientes](cycle.md#no-customers-mode), en S y M fuera del nivel 1 la mergea la App sin esperar a la persona.
 - [ ] Staging: smoke verde.
 - [ ] Momento 3: lo marcado "Only verifiable in staging" probado y producción aprobada.
 - [ ] Release: smoke de solo lectura y ventana de observación limpia (Sentry, métricas, SLOs).
