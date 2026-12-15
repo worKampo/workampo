@@ -55,8 +55,10 @@ export function levelOf(file, paths) {
 const JS = /\.(?:[cm]?[jt]sx?|jsonc?)$/
 const SQL = /\.sql$/
 const { FirstJSDocNode, LastJSDocNode, JsxText } = ts.SyntaxKind
-// Comments a tool reads: tree-shaking marks, TypeScript and lint directives, bundler hints.
-const DIRECTIVE = /@__|#__|@ts-|@jsx|biome-ignore|eslint-|vite-ignore|webpackIgnore|@vite/
+// Comments a tool reads: tree-shaking marks, TypeScript and lint directives, bundler hints, and
+// TypeScript's triple-slash directives (`/// <reference …>`, `/// <amd-…>`).
+const DIRECTIVE =
+  /@__|#__|@ts-|@jsx|biome-ignore|eslint-|vite-ignore|webpackIgnore|@vite|^\/\/\/\s*<(?:reference\b|amd-)/
 const printer = ts.createPrinter({ removeComments: true })
 
 // A JS, TS or JSON text with no comment, as a list to compare: its tokens, the parser's leaves, so a
@@ -98,9 +100,16 @@ function jsTokens(file, text) {
 const CLOSE = { "'": "'", '"': '"', '`': '`', '[': ']' }
 
 // A SQL text with its `--` and `/* */` comments outside quotes dropped and its spacing outside
-// quotes made one space. Null when a quote or a block comment never closes.
+// quotes made one space; a quote keeps its text as it is, spacing included. Null when a quote or a
+// block comment never closes.
 function sqlTokens(text) {
   let out = ''
+  let space = false
+  // Code goes out after one space for any run of spacing and comments before it, none at the start.
+  const emit = (code) => {
+    out += (space && out ? ' ' : '') + code
+    space = false
+  }
   let i = 0
   while (i < text.length) {
     const char = text[i]
@@ -110,23 +119,24 @@ function sqlTokens(text) {
       while (end >= 0 && close !== ']' && text[end + 1] === close)
         end = text.indexOf(close, end + 2)
       if (end < 0) return null
-      out += text.slice(i, end + 1)
+      emit(text.slice(i, end + 1))
       i = end + 1
     } else if (text.startsWith('--', i)) {
       const end = text.indexOf('\n', i)
-      out += ' '
+      space = true
       i = end < 0 ? text.length : end
     } else if (text.startsWith('/*', i)) {
       const end = text.indexOf('*/', i + 2)
       if (end < 0) return null
-      out += ' '
+      space = true
       i = end + 2
     } else {
-      out += /\s/.test(char) ? ' ' : char
+      if (/\s/.test(char)) space = true
+      else emit(char)
       i++
     }
   }
-  return [out.replace(/ {2,}/g, ' ').trim()]
+  return [out]
 }
 
 // Strict JSON has no comments: a side that JSON.parse refuses, one with a comment among them, counts.

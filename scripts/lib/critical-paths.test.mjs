@@ -201,6 +201,25 @@ test('a comment the tools read (pure marks, ts and lint directives, bundler hint
   assert.ok(same('a.ts', two('/* @__PURE__ */ ', ''), two('// why\n/* @__PURE__ */ ', '')))
 })
 
+test('a triple-slash directive counts: TypeScript reads references and AMD names', () => {
+  const code = 'export const a = 1\n'
+  assert.ok(!same('a.ts', code, `/// <reference types="vite/client" />\n${code}`))
+  assert.ok(!same('a.ts', `/// <reference path="./a.d.ts" />\n${code}`, code))
+  assert.ok(!same('a.ts', code, `/// <amd-module name="a" />\n${code}`))
+  assert.ok(!same('a.ts', code, `///<reference lib="dom" />\n${code}`))
+  // A plain triple-slash comment is only a comment.
+  assert.ok(same('a.ts', code, `/// why\n${code}`))
+})
+
+test('whitespace inside a SQL quote is code; outside it is only spacing', () => {
+  assert.ok(!same('m.sql', "SELECT 'a  b';", "SELECT 'a b';"))
+  assert.ok(!same('m.sql', 'SELECT "a  b";', 'SELECT "a b";'))
+  assert.ok(!same('m.sql', "SELECT 'a\n\nb';", "SELECT 'a\nb';"))
+  assert.ok(!same('m.sql', "SELECT ' a';", "SELECT 'a';"))
+  assert.ok(same('m.sql', 'SELECT   1;', 'SELECT 1;'))
+  assert.ok(same('m.sql', "SELECT  'a  b' ,  1;", "SELECT 'a  b' , 1;"))
+})
+
 test('YAML, shell and any other extension always count', () => {
   assert.ok(!same('ci.yml', 'a: 1\n', '# note\na: 1\n'))
   assert.ok(!same('run.sh', 'echo 1\n', 'echo 1\n'))
