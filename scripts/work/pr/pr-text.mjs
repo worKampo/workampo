@@ -13,7 +13,7 @@ export function tagIssue(text, number) {
   return text.replaceAll(`@wip(#${number})`, `@issue(#${number})`)
 }
 
-export const prTitle = (issue, title) => title ?? generatedTitle(issue)
+export const prTitle = (issue, title) => (title?.trim() ? title : generatedTitle(issue))
 
 // The second PR of a ticket and the later ones say which part they are.
 export function titleOfPart(title, part) {

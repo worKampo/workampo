@@ -81,14 +81,15 @@ export function pr(io, { args, config }) {
   act('pnpm', ['check'], { isVisible: true })
 
   // The living specs keep @wip(#n) until the last PR of the ticket.
-  const specs = args.part ? [] : tagSpecs(io, { number, args })
+  // With the PR already open the part decision was made when it was prepared: a rerun keeps it.
+  const specs = args.part || open ? [] : tagSpecs(io, { number, args })
   if (saved.isInHead || specs.length) {
     if (saved.isInHead) act('git', ['rm', '-r', '-q', '--', '.work'])
     if (specs.length) act('git', ['add', '--', ...specs])
     act('git', ['commit', '-m', `${removalMessage(number)}\n\n${trailers(number, parent)}`])
   }
   push(io, { branch, args, config })
-  markParts(act, { issue, args, config })
+  if (!open) markParts(act, { issue, args, config })
 
   let isNew = false
   if (open) io.log(`PR already open: ${open.url}`)
@@ -131,7 +132,7 @@ export function pr(io, { args, config }) {
                 'Then comment "@coderabbitai review" on it: it is asked once here because an automatic review would review every push.',
               ]
             : []),
-          'Then tell the session the PR is open: the session, never you, runs pnpm work pr again (Plan and Progress comments as the App, card to Review).',
+          `Then tell the session the PR is open: the session, never you, runs pnpm work pr${args.part ? ' --part' : ''} again (Plan and Progress comments as the App, card to Review).`,
         ].join('\n'),
       )
       return
