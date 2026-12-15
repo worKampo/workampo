@@ -66,7 +66,7 @@ export function verdictComment(deploy, { signals, moreToCome = false }) {
   const ended = new Date(windowOf(deploy).end).toISOString()
   const heading = isClean ? CLEAN_HEADING : '## Observation window: needs the person'
   const closing = leftOpen
-    ? 'The ticket stays open: more PRs to come (`pr:more`).'
+    ? 'The ticket stays open: more PRs to come (`pr:more`, or a PR of its branch still open).'
     : 'Closing the ticket if it is still open.'
   return [
     leftOpen ? MORE_TO_COME_HEADING : heading,

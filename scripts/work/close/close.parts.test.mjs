@@ -62,3 +62,38 @@ test('E5: once the last PR has merged and pr:more is gone, close closes the tick
   close(io, { args: { numbers: [15] }, config: CONFIG })
   assert.ok(closes(io))
 })
+
+// `pnpm work pr` removes pr:more when it prepares the last PR, before that PR merges: while any PR of
+// the ticket's branch is open, close refuses, even when a newer one has merged.
+const open = (number, branch) => ({ ...merged(number, branch), state: 'OPEN' })
+const listing = (all, opened) => (args) => (args.includes('open') ? opened : all)
+
+test('a ticket with an open PR of its branch is not closed, even with a newer PR merged', () => {
+  const prs = [open(40, 'feature/15-x'), merged(41, 'feature/15-x')]
+  const io = fakeIo({
+    ...responses([{ name: 'size:L' }]),
+    'gh pr list': listing(prs, [prs[0]]),
+  })
+  assert.throws(() => close(io, { args: { numbers: [15] }, config: CONFIG }), /pull\/40.*open/)
+  assert.ok(!closes(io), writeCalls(io).join('\n'))
+  assert.deepEqual(writeCalls(io), [])
+})
+
+test("an open PR from a fork's branch of the same name does not hold the ticket", () => {
+  const prs = [merged(41, 'feature/15-x')]
+  const fork = { ...open(43, 'feature/15-x'), isCrossRepository: true }
+  const io = fakeIo({ ...responses([{ name: 'size:L' }]), 'gh pr list': listing(prs, [fork]) })
+  close(io, { args: { numbers: [15] }, config: CONFIG })
+  assert.ok(closes(io))
+})
+
+test('open PRs that cannot be read close nothing', () => {
+  const prs = [merged(41, 'feature/15-x')]
+  const failing = (args) => {
+    if (args.includes('open')) throw new Error('HTTP 502')
+    return JSON.stringify(prs)
+  }
+  const io = fakeIo({ ...responses([{ name: 'size:L' }]), 'gh pr list': failing })
+  assert.throws(() => close(io, { args: { numbers: [15] }, config: CONFIG }), /HTTP 502/)
+  assert.deepEqual(writeCalls(io), [])
+})

@@ -1,6 +1,7 @@
 // Closes a ticket the observation window judged clean, moves its card to Done and, when it was the
 // last open ticket of its PRD, closes the PRD (ticket 299; the rule is closePrdOfLast's). A ticket
-// with more PRs to come (label `pr:more`) is left as it is: the window judged one of its PRs.
+// with more PRs to come (label `pr:more`) is left as it is: the window judged one of its PRs. One with
+// an open PR of its branch never gets here: observation-check reads that before any write.
 import { moveCard } from '../work/board/move-card.mjs'
 import { closePrdOfLast } from '../work/board/prd-card.mjs'
 import { closeComment } from '../work/close/close.mjs'

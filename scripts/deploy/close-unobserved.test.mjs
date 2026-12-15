@@ -50,6 +50,8 @@ function fakeIo({
       failIf('comments', number)
       return comments[number] ?? []
     },
+    // No ticket here has an open PR; close-unobserved.parts.test.mjs covers the one that has.
+    openPr: () => null,
     masterTip: () => {
       if (failing.masterTip) throw new Error('masterTip failed')
       return TIP

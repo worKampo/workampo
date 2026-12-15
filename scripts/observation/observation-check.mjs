@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parse } from 'yaml'
 import { readComments } from '../work/github-cli.mjs'
-import { carriesPrMore } from '../work/parts/parts.mjs'
+import { carriesPrMore, readOpenPr } from '../work/parts/parts.mjs'
 import { closeTicket } from './close-ticket.mjs'
 import {
   descendsFrom,
@@ -47,19 +47,21 @@ function readDeploys(repository, now) {
   }))
 }
 
-// A ticket with more PRs to come (`pr:more`) is never closed by the window: its clean verdict says
-// it stays open, and a clean verdict left without a close is not retried while it carries the label.
-export function verdictFor(current, { deploy, signals }) {
-  const moreToCome = carriesPrMore(current.issue.labels)
+// A ticket with more PRs to come (`pr:more`, or a PR of its branch still open: the last PR loses the
+// label before it merges) is never closed by the window: its clean verdict says it stays open, and a
+// clean verdict left without a close is not retried meanwhile. openPr() reads the ticket's open PR,
+// only when it would close, and throws when the read fails, before anything is written.
+export function verdictFor(current, { deploy, signals, openPr = () => null }) {
   const step = verdictStep(current, judge(signals))
+  const moreToCome = carriesPrMore(current.issue.labels) || (step === 'close' && openPr() != null)
   return {
     step: step === 'close' && moreToCome ? 'comment' : step,
     body: verdictComment(deploy, { signals, moreToCome }),
   }
 }
 
-export function retriesClose({ issue, action }) {
-  return action === 'close' && !carriesPrMore(issue.labels)
+export function retriesClose({ issue, action }, openPr = () => null) {
+  return action === 'close' && !carriesPrMore(issue.labels) && openPr() == null
 }
 
 async function main(argv, env) {
@@ -84,6 +86,7 @@ async function main(argv, env) {
     return { issue, action: ticketAction(issue, { comments, sha, authors, events }) }
   }
   const close = (issue) => closeTicket(io, { issue, config })
+  const openPrOf = (number) => () => readOpenPr((args) => run('gh', args), { number, repository })
   const attempt = (number, action) => {
     try {
       action()
@@ -107,7 +110,7 @@ async function main(argv, env) {
       attempt(number, () => {
         const current = actionFor(number, deploy.sha)
         if (current.action === 'judge') toJudge.push(current.issue)
-        if (!retriesClose(current)) return
+        if (!retriesClose(current, openPrOf(number))) return
         console.log(`#${number} (${deploy.sha}): judged clean but still open, closing again`)
         if (!isDryRun) close(current.issue)
       })
@@ -128,14 +131,17 @@ async function main(argv, env) {
     for (const issue of toJudge) {
       const { number } = issue
       if (isDryRun) {
-        const { step, body } = verdictFor({ issue, action: 'judge' }, { deploy, signals })
+        const { step, body } = verdictFor(
+          { issue, action: 'judge' },
+          { deploy, signals, openPr: openPrOf(number) },
+        )
         console.log(`#${number} (${deploy.sha}): ${verdict}${step === 'close' ? ', closing' : ''}`)
         console.log(body)
         continue
       }
       attempt(number, () => {
         const current = actionFor(number, deploy.sha)
-        const { step, body } = verdictFor(current, { deploy, signals })
+        const { step, body } = verdictFor(current, { deploy, signals, openPr: openPrOf(number) })
         if (step === 'skip') {
           console.log(`#${number} (${deploy.sha}): changed meanwhile, left as it is`)
           return

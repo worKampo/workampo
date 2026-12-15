@@ -38,6 +38,32 @@ function unmergedPr(io, { number, config }) {
   return latest && latest.state !== 'MERGED' ? latest : null
 }
 
+// The last PR loses pr:more before it merges, so any open PR of the ticket's branch in this
+// repository (not a fork's), newest or not, keeps the ticket open. A failed read throws.
+function openPr(io, { number, config }) {
+  const open = ghJson(io, [
+    'pr',
+    'list',
+    '--repo',
+    config.github.repository,
+    '--state',
+    'open',
+    '--limit',
+    String(PR_LIMIT),
+    '--json',
+    'number,state,url,headRefName,isCrossRepository',
+  ])
+  const own = open.find(
+    (pr) =>
+      pr.state === 'OPEN' && !pr.isCrossRepository && ticketFromBranch(pr.headRefName) === number,
+  )
+  if (!own && open.length >= PR_LIMIT)
+    throw new Error(
+      `#${number} is not closed: over ${PR_LIMIT} PRs are open, so its open PRs cannot be checked.`,
+    )
+  return own ?? null
+}
+
 function commentLearning(act, { number, learning, config }) {
   if (!learning) return
   act('gh', [
@@ -75,6 +101,12 @@ export function close(io, { args, config }) {
     if (pr)
       throw new Error(
         `#${number} is not closed: its PR ${pr.url} is ${pr.state.toLowerCase()}, not merged. ` +
+          'Merge it first; the staging job closes the ticket after its smoke.',
+      )
+    const open = openPr(io, { number, config })
+    if (open)
+      throw new Error(
+        `#${number} is not closed: its PR ${open.url} is open, not merged. ` +
           'Merge it first; the staging job closes the ticket after its smoke.',
       )
     if (carriesPrMore(issue.labels)) return keepOpen(io, { number, act, args, config })
