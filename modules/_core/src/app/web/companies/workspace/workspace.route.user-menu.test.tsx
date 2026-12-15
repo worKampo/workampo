@@ -4,6 +4,7 @@ import { cleanup, configure, screen, waitFor, within } from '@testing-library/re
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
+import { renderApp } from '../../_shared/testing/render-app'
 import {
   ANA,
   expectLanguageToast,
@@ -11,6 +12,7 @@ import {
   HOME,
   LANGUAGE_COOKIE,
   languageApi,
+  NORTHWIND,
   openAccountMenu,
   openHome,
   setCookie,
@@ -213,5 +215,54 @@ describe('the user menu of #279', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(true)
     expect(screen.queryByRole('alert', { hidden: true })).toBeNull()
     expect(within(screen.getByRole('menu')).getByRole('group', { name: 'Tema' })).toBeTruthy()
+  })
+})
+
+// Ticket #447: my role leaves the side menu and goes, among other places, to the account menu: under the
+// email, one more quiet line «<role> en <company>». It is the role of the company I am in.
+describe('my role in the account menu', () => {
+  it.fails('under the email the header says «Propietario en Northwind Logistics»', async () => {
+    await openHome(shellApi({ name: 'Ana Pérez' }))
+
+    const { menu } = await openAccountMenu(/Ana Pérez/)
+
+    const line = within(menu).getByText('Propietario en Northwind Logistics')
+    const email = within(menu).getByText('ana@example.com')
+    expect(email.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(line.getAttribute('dir')).toBe('auto')
+    expect(within(menu).queryByRole('menuitem', { name: /Propietario/ })).toBeNull()
+  })
+
+  it.fails('the line follows my role in this company', async () => {
+    await openHome(
+      shellApi({
+        context: () => Response.json({ ...NORTHWIND, role: 'admin', defaultLanguage: 'es' }),
+      }),
+    )
+
+    const { menu } = await openAccountMenu(/Ana/)
+
+    expect(within(menu).getByText('Administrador en Northwind Logistics')).toBeTruthy()
+    expect(within(menu).queryByText(/Propietario/)).toBeNull()
+  })
+
+  it.fails('an account without a name shows the email once and the role line under it', async () => {
+    await openHome(shellApi({ name: null }))
+
+    const { menu } = await openAccountMenu(/ana@example\.com/)
+
+    expect(within(menu).getAllByText('ana@example.com')).toHaveLength(1)
+    expect(within(menu).getByText('Propietario en Northwind Logistics')).toBeTruthy()
+  })
+
+  it.fails('a company name with markup and right-to-left text is text in the role line', async () => {
+    const company = '<img src=x onerror=alert(1)> شركة الشمال'
+    renderApp({ path: '/c/northwind', answer: shellApi({ company }) })
+
+    const { menu } = await openAccountMenu(/Ana/)
+
+    const line = within(menu).getByText(`Propietario en ${company}`)
+    expect(line.getAttribute('dir')).toBe('auto')
+    expect(document.querySelector('img[src="x"]')).toBeNull()
   })
 })
