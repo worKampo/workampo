@@ -1,9 +1,18 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { fakeIo, TOKEN, writeCalls } from '../test-support/fake-io.mjs'
+import { TOKEN, writeCalls } from '../test-support/fake-io.mjs'
 import { COMMENTS, CONFIG, commentsOf } from '../test-support/fixtures.mjs'
 import { pr } from './pr.mjs'
-import { DIFF, FETCH, prResponses, RECENT, REPO, sources, YAML } from './pr.test-support.mjs'
+import {
+  DIFF,
+  FETCH,
+  prFakeIo,
+  prResponses,
+  RECENT,
+  REPO,
+  sources,
+  YAML,
+} from './pr.test-support.mjs'
 
 // Ticket 354: `pr` counts the reviewable files before anything else, and says beside the command
 // when CodeRabbit is already known not to review.
@@ -30,7 +39,7 @@ const EXCLUDED = [
 ]
 
 function prIo({ changed, recent, overrides = {} } = {}) {
-  return fakeIo(
+  return prFakeIo(
     { ...prResponses({ plan: PLAN, tasks: '# Tasks\n\nWaves: 1', changed, recent }), ...overrides },
     { env: { GH_TOKEN: TOKEN }, files: FILES },
   )

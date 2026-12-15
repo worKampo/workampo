@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { fakeIo, TOKEN, writeCalls } from '../test-support/fake-io.mjs'
+import { TOKEN, writeCalls } from '../test-support/fake-io.mjs'
 import { BRANCH_15, CONFIG, ISSUE_15 } from '../test-support/fixtures.mjs'
 import { pr } from './pr.mjs'
-import { prResponses } from './pr.test-support.mjs'
+import { prFakeIo, prResponses } from './pr.test-support.mjs'
 
 // Ticket 496, E1: with `work.noCustomers` on, `pnpm work pr` opens the PR as the App and comments
 // "@coderabbitai review". `--by-person` is the person's flow (the fallback). `--part` marks a ticket
@@ -17,7 +17,7 @@ const TASKS = '# Tasks\n\n| ID | Task |\n| --- | --- |\n| T1 | Do it |\n\nWaves:
 const REQUEST = '@coderabbitai review'
 
 function prIo(overrides = {}) {
-  return fakeIo(
+  return prFakeIo(
     { ...prResponses({ plan: PLAN, tasks: TASKS }), ...overrides },
     { env: { GH_TOKEN: TOKEN }, files: FILES },
   )
@@ -215,4 +215,29 @@ test('--dry-run in the App flow says it would open the PR and opens nor comments
     [],
   )
   assert.doesNotMatch(out, /NaN/)
+})
+
+const asked = (io) =>
+  comments(io).filter((c) => c.includes(REQUEST) || io.inputs.includes(`${REQUEST}\n`))
+const APP_COMMENT = (body) =>
+  `${JSON.stringify({ body, user: { login: `${CONFIG.github.agentsApp.name}[bot]`, type: 'Bot' } })}\n`
+const OPEN_PR = [{ url: 'u', number: 61, isCrossRepository: false }]
+
+test('a rerun on an open PR without the request comments "@coderabbitai review" once', () => {
+  const io = prIo({
+    'gh pr list': OPEN_PR,
+    'gh api repos/worKampo/workampo/issues/61/comments': '',
+  })
+  pr(io, { args: WITH, config: NO_CUSTOMERS })
+  assert.equal(io.inputs.filter((text) => text.trim() === REQUEST).length, 1)
+  assert.ok(asked(io).length > 0)
+})
+
+test('a rerun on an open PR that already has the App request does not ask again', () => {
+  const io = prIo({
+    'gh pr list': OPEN_PR,
+    'gh api repos/worKampo/workampo/issues/61/comments': APP_COMMENT(REQUEST),
+  })
+  pr(io, { args: WITH, config: NO_CUSTOMERS })
+  assert.equal(io.inputs.filter((text) => text.trim() === REQUEST).length, 0)
 })

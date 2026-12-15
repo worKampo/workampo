@@ -30,6 +30,7 @@ import {
 } from './pr-text.mjs'
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
+const REQUEST = '@coderabbitai review'
 const PLAN_HEADING = /^\s*#{1,6}\s*Plan\s*$/
 
 export function pr(io, { args, config }) {
@@ -75,7 +76,8 @@ export function pr(io, { args, config }) {
   if (!open && (isKept ? io.readFile(path).includes(PLACEHOLDER) : isEmpty))
     throw new Error('The PR summary is empty: pass --body-file <summary.md>.')
   // Ticket 354: a PR over CodeRabbit's file limit is refused here too, before check, commit or push.
-  const reviewable = open ? null : countReviewable(io, { act, config })
+  const reviewable =
+    open && !opensItself(args, config) ? null : countReviewable(io, { act, config })
   act('pnpm', ['check'], { isVisible: true })
 
   // The living specs keep @wip(#n) until the last PR of the ticket.
@@ -108,16 +110,12 @@ export function pr(io, { args, config }) {
         return io.log(
           `Would open the PR as the App (gh ${[...create, ...rest, ...labels].join(' ')}), then comment on it by its number.`,
         )
-      const url = io.run('gh', [...create, ...rest, ...labels], { isVisible: true }).trim()
+      const url = io.run('gh', [...create, ...rest, ...labels]).trim()
       const opened = Number(url.match(/\/pull\/(\d+)$/)?.[1])
       if (!opened) throw new Error(`gh pr create gave no PR URL: "${url}".`)
       open = { url, number: opened }
       isNew = true
       io.log(`PR opened: ${url}`)
-      if (reviewable.length)
-        act('gh', ['pr', 'comment', String(open.number), '--repo', repo, '--body-file', '-'], {
-          input: '@coderabbitai review\n',
-        })
     } else {
       const labels = prLabels(issue).map((label) => `--label ${quoted(label)}`)
       io.log(
@@ -146,6 +144,12 @@ export function pr(io, { args, config }) {
     act('gh', ['pr', 'comment', String(open.number), '--repo', repo, '--body-file', '-'], {
       input: body,
     })
+  // Also on a rerun: a run that failed between opening and commenting is completed by running again.
+  const app = { login: `${config.github.agentsApp.name}[bot]`, type: 'Bot' }
+  const isAsked = comments.some(
+    (c) => c.user?.login === app.login && c.user?.type === app.type && c.body?.trim() === REQUEST,
+  )
+  if (opensItself(args, config) && reviewable?.length && !isAsked) comment(`${REQUEST}\n`)
   if (saved.plan && !comments.some((c) => isHeadedBy(c, { heading: PLAN_HEADING, authors })))
     comment(`# Plan\n\n${saved.plan.trim()}\n`)
   if (saved.progress && !latestProgress(comments, authors))

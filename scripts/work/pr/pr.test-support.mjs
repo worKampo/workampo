@@ -1,6 +1,6 @@
 // The default responses of the `pr()` tests: identity, the ticket, `pnpm check`, git and the reads
 // of ticket 354 (fetch, diff against master, CodeRabbit's recent comments).
-import { IDENTITY } from '../test-support/fake-io.mjs'
+import { fakeIo, IDENTITY } from '../test-support/fake-io.mjs'
 import { BRANCH_15, ISSUE_15, PROGRESS } from '../test-support/fixtures.mjs'
 
 export const REPO = 'repos/worKampo/workampo'
@@ -46,4 +46,16 @@ export function prResponses({ plan, tasks, changed = sources(3), recent = [] }) 
     'gh label create': '',
     'gh project': new Error('missing project scope'),
   }
+}
+
+// Like the real `io.run`: a visible command inherits stdout and returns null, nothing to read.
+export function prFakeIo(responses, options) {
+  const io = fakeIo(responses, options)
+  const run = io.run
+  // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
+  io.run = (command, args, runOptions) => {
+    const output = run(command, args, runOptions)
+    return runOptions?.isVisible ? null : output
+  }
+  return io
 }
