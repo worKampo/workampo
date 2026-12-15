@@ -177,7 +177,7 @@ Rule: Solo sus miembros entran en una empresa, y para el resto es como si no exi
     When abro /c/northwind
     Then vuelvo a /login
 
-@issue(#91)
+@wip(#447)
 Rule: Al entrar llego a mi única empresa, al selector si tengo varias o a crear una si no tengo ninguna
 
   @id:companies-91-1
@@ -187,11 +187,10 @@ Rule: Al entrar llego a mi única empresa, al selector si tengo varias o a crear
     Then llego a /c/northwind
 
   @id:companies-91-2
-  Example: Con varias empresas veo el selector, por orden alfabético y sin rol
+  Example: Con varias empresas veo el selector, por orden alfabético y con mi rol en cada una
     Given pertenezco a "northwind", "sol-bakery" y "clinica-norte"
     When entro
-    Then veo el selector con las tres empresas por orden alfabético, cada una con su nombre y su dirección
-    And no veo mi rol en ninguna
+    Then veo el selector con las tres empresas por orden alfabético, cada una con su nombre, mi rol en ella y su dirección
 
   @id:companies-91-3
   Example: Sin ninguna empresa llego a crear una
@@ -199,7 +198,7 @@ Rule: Al entrar llego a mi única empresa, al selector si tengo varias o a crear
     When entro
     Then llego al formulario de crear empresa
 
-@issue(#91)
+@wip(#447)
 Rule: En el selector elijo una de mis empresas o creo otra, y solo cuentan mis membresías activas
 
   @id:companies-91-4
@@ -209,9 +208,9 @@ Rule: En el selector elijo una de mis empresas o creo otra, y solo cuentan mis m
     Then llego a /c/sol-bakery
 
   @id:companies-91-5
-  Example: Desde el selector creo una empresa y puedo volver
+  Example: Desde el selector creo otra empresa con el enlace del pie y puedo volver
     Given estoy en el selector
-    When pulso "Crear una empresa nueva"
+    When pulso el enlace "Crear otra empresa", al pie de la lista
     Then llego al formulario de crear empresa
     And "Volver a mis empresas" me devuelve al selector
 
@@ -260,20 +259,44 @@ Rule: Dentro de una empresa, el menú muestra la empresa sola, mi rol en su tool
     Then la tarjeta "Tus direcciones" muestra la dirección de la app de la empresa
     And no muestra la de la página pública
 
-@issue(#92)
+@wip(#447)
 Rule: Desde el menú cambio de empresa y cierro sesión
 
   @id:companies-92-4
-  Example: El botón de la empresa lleva a elegir otra
+  Example: El botón de la empresa abre el desplegable para elegir otra
     Given estoy en el inicio de "northwind"
-    When pulso el botón de la empresa y elijo "Sol Bakery"
-    Then llego a /c/sol-bakery
+    When pulso el botón de la empresa y elijo "Sol Bakery" en el desplegable
+    Then llego a /c/sol-bakery sin pasar por el selector
 
   @id:companies-92-5
   Example: Cerrar sesión desde el menú de usuario
     Given estoy dentro de una empresa
     When abro mi menú de usuario y pulso "Cerrar sesión"
     Then mi sesión queda revocada y llego a /login
+
+@wip(#447)
+Rule: Cambio de empresa con un desplegable sobre su nombre, que da mi rol en cada empresa y no ofrece crear una; fuera del menú lateral, mi rol sale en «Elige una empresa» y en el menú de mi cuenta
+
+  @id:companies-447-1
+  Example: Cambiar de empresa desde el menú
+    Given que estoy en Equipo de Northwind Logistics
+    When pulso el nombre de la empresa y elijo «Clínica Norte»
+    Then veo el Inicio de Clínica Norte
+    And el menú dice «Clínica Norte»
+
+  @id:companies-447-2
+  Example: Mi rol en cada empresa
+    When abro el desplegable de empresas
+    Then cada empresa enseña mi rol en ella
+    And la actual lleva ✓
+    And no ofrece crear una empresa
+
+  @id:companies-447-3
+  Example: Después del login sigue la página
+    Given que estoy en dos empresas
+    When entro
+    Then veo «Elige una empresa» con mi rol en cada una
+    And «Crear otra empresa» es un enlace al pie, no un botón principal
 
 @issue(#446)
 Rule: El menú se adapta al dispositivo y se maneja con teclado
