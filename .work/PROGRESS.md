@@ -1,10 +1,10 @@
 # Progress
 
 PRD #380 · Ticket #496 flujo-con-menos-burocracia-modo-sin · Branch: feature/496-flujo-con-menos-burocracia-modo-sin
-Step: Define › Tasks (done: end-of-Tasks cut)
-Done in this step: .work/tasks.md (T1–T10, 7 waves, decisions under Notes); T1 failing tests E1–E6; reviewer spec pass on them (2 blocking, 5 minor: fixed or recorded under Notes)
-In progress: —
-Next: Build, wave 2: T2 [P] T3 [P] T4 with implementer subagents (pnpm work resume 496), then waves 3–7; Verify with the reviewer's spec and security passes (security: scripts/deploy/close-unobserved.mjs, level 2)
+Step: Build › Implement (wave 3 of 7)
+Done in this step: wave 2 (T2 critical paths in two levels, T3 refinement warning, T4 `pr:more` in close, staging job, Temporaries and the observation window), one commit per task, `pnpm check` green; the person's "merge refuses its own gates" recorded for T8 in tasks Notes
+In progress: wave 3: T5 [P] T6 with implementer subagents
+Next: commit wave 3, then waves 4–7 (T7, T8, T9, T10); Verify with the reviewer's spec and security passes (security: scripts/deploy/close-unobserved.mjs, scripts/observation/, level 2)
 Waiting for human: —
 Open questions: —
-Updated: 2026-12-15 17:05
+Updated: 2026-12-15 18:40
