@@ -5,7 +5,7 @@ import { addCompany, list, newSession, page, random, slugs } from './list-my-com
 const ORIGIN = 'https://app.test'
 
 describe('GET /api/companies', () => {
-  it.fails('@id:companies-91-2 lists my companies by name, each with exactly name, slug, url and role', async () => {
+  it('@id:companies-91-2 lists my companies by name, each with exactly name, slug, url and role', async () => {
     const { token, userId } = await newSession()
     const sol = await addCompany(userId, { name: 'Sol Bakery' })
     const northwind = await addCompany(userId, { name: 'Northwind' })
@@ -22,7 +22,7 @@ describe('GET /api/companies', () => {
     expect(items[0]?.name).toBe('Clinica Norte')
   })
 
-  it.fails('@id:companies-91-1 the url of a created company is the one its creation gave, and I own it', async () => {
+  it('@id:companies-91-1 the url of a created company is the one its creation gave, and I own it', async () => {
     const { token } = await newSession()
     const slug = `northwind-${random()}`
     const created = await exports.default.fetch(`${ORIGIN}/api/companies`, {

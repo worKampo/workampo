@@ -1,6 +1,7 @@
 import { resolveLanguage } from '@workampo/i18n/resolve-language'
 import { newId } from '@workampo/server/crypto/uuid'
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import { strongestRole } from '#domain/companies/roles/strongest-role'
 import { assignmentRepo } from '../../_repo/assignment.d1.repo'
 import { commitShardCreation } from '../../_repo/company-creation.d1.repo'
 import { companyCreationRequestRepo } from '../../_repo/company-creation-request.d1.repo'
@@ -9,8 +10,6 @@ import { CompaniesError } from '../../errors'
 import type { CompanyVariables } from '../../require-member.middleware'
 
 type Company = CompanyVariables['company']
-
-const ROLES_BY_STRENGTH = ['owner', 'admin', 'member', 'viewer'] as const
 
 export async function readContext(
   env: GlobalDbEnv,
@@ -30,7 +29,7 @@ async function read(env: GlobalDbEnv, { tenantId, slug, name, shardId, memberId 
     unitId: tenantId,
   })
   // shortcut: until can() in PRD #71
-  const role = ROLES_BY_STRENGTH.find((key) => assigned.some(({ roleKey }) => roleKey === key))
+  const role = strongestRole(assigned.map(({ roleKey }) => roleKey))
   if (!role) return undefined
 
   const defaultLanguage = await (await companyProfileRepo(env, shardId)).findDefaultLanguage(

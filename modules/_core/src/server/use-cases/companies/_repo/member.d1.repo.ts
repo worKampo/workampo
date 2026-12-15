@@ -35,7 +35,14 @@ export function memberRepo(env: { DB_GLOBAL: D1Database }) {
     ) => {
       const [rows, [counted]] = await db.batch([
         db
-          .select({ name: companies.name, slug: companies.slug })
+          .select({
+            name: companies.name,
+            slug: companies.slug,
+            // Not companies.id: a D1 batch reads rows by column name, and two columns named id collide.
+            tenantId: members.tenantId,
+            shardId: companies.shardId,
+            memberId: members.id,
+          })
           .from(members)
           .innerJoin(companies, eq(companies.id, members.tenantId))
           .where(activeMembership(userId))

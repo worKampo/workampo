@@ -19,7 +19,7 @@ import {
 // Ticket #447: each company carries my role in it, read from my assignments on its root unit in its own
 // shard (owner > admin > member > viewer), and nothing else of the server's.
 describe('GET /api/companies, my role in each company', () => {
-  it.fails('@id:companies-447-2 gives my strongest role on the root of each company', async () => {
+  it('@id:companies-447-2 gives my strongest role on the root of each company', async () => {
     const { token, userId } = await newSession()
     const owner = await addCompanyWithRoles(userId, { name: 'Alfa', roles: ['viewer', 'owner'] })
     const admin = await addCompanyWithRoles(userId, {
@@ -37,7 +37,7 @@ describe('GET /api/companies, my role in each company', () => {
     expect(roleOf(items, viewer.slug)).toBe('viewer')
   })
 
-  it.fails('@id:companies-447-2 a role on a unit below the root does not count, and no role on the root gives null', async () => {
+  it('@id:companies-447-2 a role on a unit below the root does not count, and no role on the root gives null', async () => {
     const { token, userId } = await newSession()
     const below = await addCompanyWithRoles(userId, { name: 'Alfa', roles: ['viewer'] })
     await assign(below, { role: 'owner', unitId: await addChildUnit(below.id) })
@@ -53,7 +53,7 @@ describe('GET /api/companies, my role in each company', () => {
     expect(roleOf(items, none.slug)).toBeNull()
   })
 
-  it.fails('@id:companies-447-2 a company whose shard part never landed is listed with a null role', async () => {
+  it('@id:companies-447-2 a company whose shard part never landed is listed with a null role', async () => {
     const { token, userId } = await newSession()
     // Only the global rows: no root unit, no assignment (#161).
     const halfCreated = await addCompany(userId, { name: 'Northwind' })
@@ -65,7 +65,7 @@ describe('GET /api/companies, my role in each company', () => {
     ])
   })
 
-  it.fails('@id:companies-447-2 the answer holds no internal id: no tenant, member or shard id', async () => {
+  it('@id:companies-447-2 the answer holds no internal id: no tenant, member or shard id', async () => {
     const { token, userId } = await newSession()
     const company = await addCompanyWithRoles(userId, { name: 'Northwind', roles: ['owner'] })
 
@@ -80,7 +80,7 @@ describe('GET /api/companies, my role in each company', () => {
       expect(text).not.toContain(`"${key}"`)
   })
 
-  it.fails('@id:companies-447-2 two people in the same company each get their own role, and only their own companies', async () => {
+  it('@id:companies-447-2 two people in the same company each get their own role, and only their own companies', async () => {
     const ana = await newSession()
     const bea = await newSession()
     const shared = await addCompanyWithRoles(ana.userId, { name: 'Shared', roles: ['owner'] })
@@ -99,7 +99,7 @@ describe('GET /api/companies, my role in each company', () => {
     expect(roleOf(beaPage.items, beaOnly.slug)).toBe('member')
   })
 
-  it.fails('@id:companies-447-2 a suspended membership is not listed, whatever its roles, and a leaving one neither', async () => {
+  it('@id:companies-447-2 a suspended membership is not listed, whatever its roles, and a leaving one neither', async () => {
     const ana = await newSession()
     const bea = await newSession()
     const active = await addCompanyWithRoles(ana.userId, { name: 'Alfa', roles: ['member'] })
@@ -132,7 +132,7 @@ describe('GET /api/companies, my role in each company', () => {
     expect(total).toBe(1)
   })
 
-  it.fails('@id:companies-447-2 more companies than one query can hold still each get their role', async () => {
+  it('@id:companies-447-2 more companies than one query can hold still each get their role', async () => {
     const { token, userId } = await newSession()
     const roles: Role[] = ['owner', 'admin', 'member', 'viewer']
     // Two bound parameters per company and D1's limit of 100: the read goes in chunks of at most 45.

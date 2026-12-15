@@ -86,7 +86,7 @@ function roleReadsOf(shardId: string, tenantIds: string[]) {
 
 // Ticket #447: the role of each company comes from its own shard, read with that shard's client only.
 describe('GET /api/companies, my role read per shard', () => {
-  it.fails("@id:companies-447-2 companies on two shards each get the role from their own shard, read with that shard's client only", async () => {
+  it("@id:companies-447-2 companies on two shards each get the role from their own shard, read with that shard's client only", async () => {
     const { token, userId } = await newSession()
     const second = await secondShardOnTheSameDatabase()
     shardQueries.watched.add('shard-1')
@@ -131,7 +131,7 @@ describe('GET /api/companies, my role read per shard', () => {
     }
   })
 
-  it.fails('@id:companies-447-2 a shard that cannot be reached fails closed: no list, no role of another shard', async () => {
+  it('@id:companies-447-2 a shard that cannot be reached fails closed: no list, no role of another shard', async () => {
     const { token, userId } = await newSession()
     const unreachable = `shard-test-${crypto.randomUUID()}`
     // A binding this environment does not have, so the shard client refuses it (@id:companies-90-12).
