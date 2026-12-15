@@ -10,8 +10,7 @@ import {
 
 // Ticket #447: the company switcher in the side menu of tablet and phone (< 1024). Touching the company
 // unfolds the same rows under its name, inside the panel and not in a layer above it; touching it again
-// folds them. Choosing another company navigates and closes the panel. `it.fails` until it exists.
-
+// folds them. Choosing another company navigates and closes the panel.
 afterEach(() => {
   vi.restoreAllMocks()
 })
@@ -27,7 +26,7 @@ async function openSideMenu(options: Parameters<typeof renderSwitcher>[0] = {}) 
 const rowsIn = (dialog: HTMLElement) =>
   ROWS.map((row) => within(dialog).getByRole('link', { name: new RegExp(row.name) }))
 
-it.fails('@id:companies-447-2 in the side menu the company is a button that unfolds the rows under it, inside the panel', async () => {
+it('@id:companies-447-2 in the side menu the company is a button that unfolds the rows under it, inside the panel', async () => {
   const { dialog, company } = await openSideMenu()
   expect(company.getAttribute('aria-expanded')).toBe('false')
   expect(company.querySelector('[data-slot="chevron"]')).not.toBeNull()
@@ -47,7 +46,7 @@ it.fails('@id:companies-447-2 in the side menu the company is a button that unfo
     expect(row.compareDocumentPosition(home) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })
 
-it.fails('@id:companies-447-2 each row has its name and my role, at least 44 px high, and the current one is marked', async () => {
+it('@id:companies-447-2 each row has its name and my role, at least 44 px high, and the current one is marked', async () => {
   const { dialog, company } = await openSideMenu()
 
   fireEvent.click(company)
@@ -66,7 +65,7 @@ it.fails('@id:companies-447-2 each row has its name and my role, at least 44 px 
   ])
 })
 
-it.fails('@id:companies-447-2 in the side menu there is no way to create a company either', async () => {
+it('@id:companies-447-2 in the side menu there is no way to create a company either', async () => {
   const { dialog, company } = await openSideMenu()
 
   fireEvent.click(company)
@@ -75,7 +74,7 @@ it.fails('@id:companies-447-2 in the side menu there is no way to create a compa
   expect(within(dialog).queryByText(/crear|nueva/i)).toBeNull()
 })
 
-it.fails('@id:companies-447-2 touching the company again folds the rows', async () => {
+it('@id:companies-447-2 touching the company again folds the rows', async () => {
   const { dialog, company } = await openSideMenu()
   fireEvent.click(company)
   expect(rowsIn(dialog)).toHaveLength(ROWS.length)
@@ -88,7 +87,7 @@ it.fails('@id:companies-447-2 touching the company again folds the rows', async 
   )
 })
 
-it.fails('@id:companies-447-1 choosing another company leaves the navigation to its link and closes the panel', async () => {
+it('@id:companies-447-1 choosing another company leaves the navigation to its link and closes the panel', async () => {
   const clicks = watchLinkClicks()
   const { dialog, company } = await openSideMenu()
   fireEvent.click(company)
@@ -99,7 +98,7 @@ it.fails('@id:companies-447-1 choosing another company leaves the navigation to 
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Menú' })).toBeNull())
 })
 
-it.fails('@id:companies-447-2 while the list loads the panel shows three skeleton rows', async () => {
+it('@id:companies-447-2 while the list loads the panel shows three skeleton rows', async () => {
   const { dialog, company } = await openSideMenu({ rows: undefined, loading: true })
 
   fireEvent.click(company)
@@ -107,7 +106,7 @@ it.fails('@id:companies-447-2 while the list loads the panel shows three skeleto
   expect(dialog.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(3)
 })
 
-it.fails('@id:companies-447-2 a list that does not arrive says so in the panel, with «Reintentar»', async () => {
+it('@id:companies-447-2 a list that does not arrive says so in the panel, with «Reintentar»', async () => {
   const onRetry = vi.fn()
   const { dialog, company } = await openSideMenu({ rows: undefined, error: true, onRetry })
 

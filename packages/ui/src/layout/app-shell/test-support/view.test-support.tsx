@@ -1,10 +1,16 @@
 import { AppShell } from '../app-shell'
-import { CompanyLink } from '../items/company-link'
+import { CompanySwitcher } from '../company-switcher/company-switcher'
 import { HomeLink } from '../items/home-link'
 import { NavItem } from '../items/nav-item'
 import { NavSection } from '../sections/nav-section'
 import { About } from './about.test-support'
-import { COMPANY_PAGES, COMPANY_TOOLTIP, LABELS, type Options } from './fixtures.test-support'
+import {
+  COMPANY_PAGES,
+  COMPANY_TOOLTIP,
+  LABELS,
+  type Options,
+  SWITCHER_LABELS,
+} from './fixtures.test-support'
 
 // Links stay on the page: jsdom does not navigate.
 const stay = (event: { preventDefault: () => void }) => event.preventDefault()
@@ -30,9 +36,9 @@ export function View({ options, collapsed, onCollapsedChange, open, onOpenChange
       collapsed={collapsed}
       onCollapsedChange={onCollapsedChange}
       company={
-        <CompanyLink
-          href="/companies"
-          onClick={stay}
+        <CompanySwitcher
+          labels={SWITCHER_LABELS}
+          rows={[]}
           avatar={<span aria-hidden="true">NL</span>}
           name={name}
           tooltip={name === 'Northwind Logistics' ? COMPANY_TOOLTIP : `${name} · Propietario`}

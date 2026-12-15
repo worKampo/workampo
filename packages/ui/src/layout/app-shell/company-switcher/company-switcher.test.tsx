@@ -16,14 +16,13 @@ import {
 
 // Ticket #447: the company switcher of the sidebar and the rail (desktop, ≥ 1024). The rows and their roles
 // come from the app; the switcher shows them, marks the current one and lets the person go to another.
-// Every test is `it.fails` until the switcher exists.
 
 afterEach(() => {
   vi.useRealTimers()
   vi.restoreAllMocks()
 })
 
-it.fails('@id:companies-447-2 the company is a menu button with «⌄» after its name, no longer a link', async () => {
+it('@id:companies-447-2 the company is a menu button with «⌄» after its name, no longer a link', async () => {
   await renderSwitcher()
 
   const button = companyButton()
@@ -39,7 +38,7 @@ it.fails('@id:companies-447-2 the company is a menu button with «⌄» after it
   expect(screen.queryAllByRole('link', { name: new RegExp(CURRENT) })).toHaveLength(0)
 })
 
-it.fails('@id:companies-447-2 the button keeps its tooltip «name · role»', async () => {
+it('@id:companies-447-2 the button keeps its tooltip «name · role»', async () => {
   layOutText({ cut: false })
   await renderSwitcher()
 
@@ -48,7 +47,7 @@ it.fails('@id:companies-447-2 the button keeps its tooltip «name · role»', as
   expect((await screen.findByRole('tooltip')).textContent).toBe(`${CURRENT} · Propietario`)
 })
 
-it.fails('@id:companies-447-2 opened, it lists each company with its name and my role in it, and the current one checked', async () => {
+it('@id:companies-447-2 opened, it lists each company with its name and my role in it, and the current one checked', async () => {
   await renderSwitcher()
 
   const { button, menu } = await openWithKeyboard()
@@ -69,7 +68,7 @@ it.fails('@id:companies-447-2 opened, it lists each company with its name and my
   expect(rows.map((row) => row.getAttribute('aria-checked'))).toEqual(['false', 'true', 'false'])
 })
 
-it.fails('@id:companies-447-2 offers no way to create a company, nor any other action: only companies', async () => {
+it('@id:companies-447-2 offers no way to create a company, nor any other action: only companies', async () => {
   await renderSwitcher()
 
   const { menu } = await openWithKeyboard()
@@ -80,7 +79,7 @@ it.fails('@id:companies-447-2 offers no way to create a company, nor any other a
   expect(rowsOf(menu)).toHaveLength(ROWS.length)
 })
 
-it.fails('@id:companies-447-2 a row whose role did not arrive shows the name alone', async () => {
+it('@id:companies-447-2 a row whose role did not arrive shows the name alone', async () => {
   await renderSwitcher({
     rows: [
       { ...(ROWS[1] as (typeof ROWS)[number]) },
@@ -93,7 +92,7 @@ it.fails('@id:companies-447-2 a row whose role did not arrive shows the name alo
   expect(rowNamed(menu, 'Half Created').textContent?.trim()).toBe('Half Created')
 })
 
-it.fails('@id:companies-447-1 each row is a link to its company, so a click with Ctrl opens it in another tab', async () => {
+it('@id:companies-447-1 each row is a link to its company, so a click with Ctrl opens it in another tab', async () => {
   const clicks = watchLinkClicks()
   await renderSwitcher()
   const { menu } = await openWithKeyboard()
@@ -106,7 +105,7 @@ it.fails('@id:companies-447-1 each row is a link to its company, so a click with
   expect(clicks).toEqual([{ href: '/c/sol-bakery', navigated: true }])
 })
 
-it.fails('@id:companies-447-1 choosing another company leaves the navigation to its link and closes the menu', async () => {
+it('@id:companies-447-1 choosing another company leaves the navigation to its link and closes the menu', async () => {
   const clicks = watchLinkClicks()
   const onClick = vi.fn()
   await renderSwitcher({
@@ -121,7 +120,7 @@ it.fails('@id:companies-447-1 choosing another company leaves the navigation to 
   await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
 })
 
-it.fails('@id:companies-447-2 choosing the current company closes the menu and does not navigate', async () => {
+it('@id:companies-447-2 choosing the current company closes the menu and does not navigate', async () => {
   const clicks = watchLinkClicks()
   await renderSwitcher()
   const { menu } = await openWithKeyboard()
@@ -132,7 +131,7 @@ it.fails('@id:companies-447-2 choosing the current company closes the menu and d
   await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
 })
 
-it.fails('@id:companies-447-2 with a single company it opens all the same, with its row checked', async () => {
+it('@id:companies-447-2 with a single company it opens all the same, with its row checked', async () => {
   const [, only] = ROWS
   await renderSwitcher({ rows: only ? [only] : [] })
 
@@ -141,7 +140,7 @@ it.fails('@id:companies-447-2 with a single company it opens all the same, with 
   expect(rowsOf(menu).map((row) => row.getAttribute('aria-checked'))).toEqual(['true'])
 })
 
-it.fails('@id:companies-447-2 Enter opens it with the focus on the current company, not the first row', async () => {
+it('@id:companies-447-2 Enter opens it with the focus on the current company, not the first row', async () => {
   await renderSwitcher()
 
   const { menu } = await openWithKeyboard('Enter')
@@ -149,7 +148,7 @@ it.fails('@id:companies-447-2 Enter opens it with the focus on the current compa
   await waitFor(() => expect(document.activeElement).toBe(rowNamed(menu, CURRENT)))
 })
 
-it.fails('@id:companies-447-2 Space opens it too, on the current company', async () => {
+it('@id:companies-447-2 Space opens it too, on the current company', async () => {
   await renderSwitcher()
 
   const { menu } = await openWithKeyboard(' ')
@@ -157,7 +156,7 @@ it.fails('@id:companies-447-2 Space opens it too, on the current company', async
   await waitFor(() => expect(document.activeElement).toBe(rowNamed(menu, CURRENT)))
 })
 
-it.fails('@id:companies-447-2 the arrows, Home and End move between the companies', async () => {
+it('@id:companies-447-2 the arrows, Home and End move between the companies', async () => {
   await renderSwitcher()
   const { menu } = await openWithKeyboard()
   await waitFor(() => expect(document.activeElement).toBe(rowNamed(menu, CURRENT)))
@@ -172,7 +171,7 @@ it.fails('@id:companies-447-2 the arrows, Home and End move between the companie
   await waitFor(() => expect(document.activeElement).toBe(rowNamed(menu, CURRENT)))
 })
 
-it.fails('@id:companies-447-2 Escape closes it and gives the focus back to the company', async () => {
+it('@id:companies-447-2 Escape closes it and gives the focus back to the company', async () => {
   await renderSwitcher()
   const { button, menu } = await openWithKeyboard()
 
@@ -183,7 +182,7 @@ it.fails('@id:companies-447-2 Escape closes it and gives the focus back to the c
   expect(button.getAttribute('aria-expanded')).toBe('false')
 })
 
-it.fails('@id:companies-447-2 Tab closes it', async () => {
+it('@id:companies-447-2 Tab closes it', async () => {
   await renderSwitcher()
   const { menu } = await openWithKeyboard()
   await waitFor(() => expect(document.activeElement).toBe(rowNamed(menu, CURRENT)))
@@ -193,7 +192,7 @@ it.fails('@id:companies-447-2 Tab closes it', async () => {
   await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
 })
 
-it.fails('@id:companies-447-2 the app learns when it opens, to ask for the list', async () => {
+it('@id:companies-447-2 the app learns when it opens, to ask for the list', async () => {
   const onOpenChange = vi.fn()
   await renderSwitcher({ onOpenChange })
 
@@ -204,7 +203,7 @@ it.fails('@id:companies-447-2 the app learns when it opens, to ask for the list'
   expect(onOpenChange.mock.calls).toEqual([[true], [false]])
 })
 
-it.fails('@id:companies-447-2 while the list loads it shows three skeleton rows and no company', async () => {
+it('@id:companies-447-2 while the list loads it shows three skeleton rows and no company', async () => {
   await renderSwitcher({ rows: undefined, loading: true })
 
   const { menu } = await openWithKeyboard()
@@ -214,7 +213,7 @@ it.fails('@id:companies-447-2 while the list loads it shows three skeleton rows 
   expect(within(menu).queryAllByRole('menuitemradio')).toHaveLength(0)
 })
 
-it.fails('@id:companies-447-2 a list that does not arrive says so, and «Reintentar» asks again', async () => {
+it('@id:companies-447-2 a list that does not arrive says so, and «Reintentar» asks again', async () => {
   const onRetry = vi.fn()
   await renderSwitcher({ rows: undefined, error: true, onRetry })
 
@@ -228,7 +227,7 @@ it.fails('@id:companies-447-2 a list that does not arrive says so, and «Reinten
   expect(onRetry).toHaveBeenCalledTimes(1)
 })
 
-it.fails('@id:companies-447-2 a list without the current company shows what came, with no ✓', async () => {
+it('@id:companies-447-2 a list without the current company shows what came, with no ✓', async () => {
   await renderSwitcher({ rows: ROWS.filter((row) => !row.current) })
 
   const { menu } = await openWithKeyboard()
@@ -236,7 +235,7 @@ it.fails('@id:companies-447-2 a list without the current company shows what came
   expect(rowsOf(menu).map((row) => row.getAttribute('aria-checked'))).toEqual(['false', 'false'])
 })
 
-it.fails('a long name is read whole in the accessible name of its row', async () => {
+it('a long name is read whole in the accessible name of its row', async () => {
   const name = 'Cooperativa de Transportes y Logística del Noroeste Peninsular, Sociedad Anónima'
   await renderSwitcher({
     rows: [...ROWS, { key: 'long', name, role: 'Lector', avatar: null, href: '/c/long' }],
@@ -249,7 +248,7 @@ it.fails('a long name is read whole in the accessible name of its row', async ()
   expect(within(row).getByText(name).className).toMatch(/truncate/)
 })
 
-it.fails('@id:companies-447-2 on the sidebar its menu hangs below the header', async () => {
+it('@id:companies-447-2 on the sidebar its menu hangs below the header', async () => {
   await renderSwitcher()
 
   const { menu } = await openWithKeyboard()
@@ -257,7 +256,7 @@ it.fails('@id:companies-447-2 on the sidebar its menu hangs below the header', a
   expect(menu.getAttribute('data-side')).toBe('bottom')
 })
 
-it.fails('@id:companies-447-2 on the rail the avatar has no «⌄» and its menu opens beside it, to the right', async () => {
+it('@id:companies-447-2 on the rail the avatar has no «⌄» and its menu opens beside it, to the right', async () => {
   await renderSwitcher({ collapsed: true })
   const button = within(rail()).getByRole('button', { name: new RegExp(CURRENT) })
   expect(button.getAttribute('aria-haspopup')).toBe('menu')

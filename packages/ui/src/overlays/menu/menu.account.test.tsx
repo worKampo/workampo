@@ -163,7 +163,7 @@ it('E1 a link item opens in its own tab without handing over the opener', async 
 
 // Ticket #447: inside a company the header of the account menu adds my role there, a third quiet line under
 // the email. `tertiary` goes in as an object, so this compiles before the header has it.
-it.fails('a header can add a third quiet line under the email, in its own direction', async () => {
+it('a header can add a third quiet line under the email, in its own direction', async () => {
   const role = { tertiary: 'Propietario en Northwind Logistics' }
   render(
     <Menu>

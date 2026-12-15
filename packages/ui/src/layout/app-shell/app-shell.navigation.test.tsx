@@ -57,7 +57,7 @@ it('@id:companies-92-6 the menu button opens a modal side menu with the focus on
   fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
 
   const dialog = await screen.findByRole('dialog', { name: 'Menú' })
-  const company = within(dialog).getByRole('link', { name: /Northwind Logistics/ })
+  const company = within(dialog).getByRole('button', { name: /Northwind Logistics/ })
   expect(within(dialog).getByRole('link', { name: 'Inicio' })).toBeTruthy()
   await waitFor(() => expect(document.activeElement).toBe(company))
 })

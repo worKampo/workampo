@@ -159,7 +159,8 @@ export function watchLinkClicks() {
   const clicks: { href: string | null; navigated: boolean }[] = []
   const listener = (event: Event) => {
     const link = (event.target as Element | null)?.closest?.('a')
-    clicks.push({ href: link?.getAttribute('href') ?? null, navigated: !event.defaultPrevented })
+    if (!link) return
+    clicks.push({ href: link.getAttribute('href'), navigated: !event.defaultPrevented })
     event.preventDefault()
   }
   window.addEventListener('click', listener)

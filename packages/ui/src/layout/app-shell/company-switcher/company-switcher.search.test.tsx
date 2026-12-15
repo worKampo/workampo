@@ -11,13 +11,12 @@ import {
   SWITCHER_LABELS,
 } from './company-switcher.test-support'
 
-// Ticket #447: the search box of the company switcher, from 8 companies. `it.fails` until it exists.
-
+// Ticket #447: the search box of the company switcher, from 8 companies.
 afterEach(() => {
   vi.restoreAllMocks()
 })
 
-it.fails('@id:companies-447-2 up to 7 companies there is no search box', async () => {
+it('@id:companies-447-2 up to 7 companies there is no search box', async () => {
   await renderSwitcher({ rows: SEVEN })
 
   const { menu } = await openWithKeyboard()
@@ -26,7 +25,7 @@ it.fails('@id:companies-447-2 up to 7 companies there is no search box', async (
   expect(rowsOf(menu)).toHaveLength(7)
 })
 
-it.fails('@id:companies-447-2 from 8 companies a search box comes first, with the focus when it opens', async () => {
+it('@id:companies-447-2 from 8 companies a search box comes first, with the focus when it opens', async () => {
   await renderSwitcher({ rows: EIGHT })
 
   const { menu } = await openWithKeyboard()
@@ -37,7 +36,7 @@ it.fails('@id:companies-447-2 from 8 companies a search box comes first, with th
   expect(search.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })
 
-it.fails('@id:companies-447-2 opened with the mouse, from 8 companies the search box has the focus too', async () => {
+it('@id:companies-447-2 opened with the mouse, from 8 companies the search box has the focus too', async () => {
   await renderSwitcher({ rows: EIGHT })
 
   pressWithMouse(companyButton())
@@ -47,7 +46,7 @@ it.fails('@id:companies-447-2 opened with the mouse, from 8 companies the search
   await waitFor(() => expect(document.activeElement).toBe(search))
 })
 
-it.fails('@id:companies-447-2 the search filters by name, ignoring case and accents', async () => {
+it('@id:companies-447-2 the search filters by name, ignoring case and accents', async () => {
   await renderSwitcher({ rows: EIGHT })
   const { menu } = await openWithKeyboard()
   const search = within(menu).getByRole('searchbox', { name: SWITCHER_LABELS.search })
@@ -68,7 +67,7 @@ it.fails('@id:companies-447-2 the search filters by name, ignoring case and acce
   expect(rowsOf(menu)).toHaveLength(2)
 })
 
-it.fails('@id:companies-447-2 a search with no match says «Ninguna empresa coincide» and nothing else', async () => {
+it('@id:companies-447-2 a search with no match says «Ninguna empresa coincide» and nothing else', async () => {
   await renderSwitcher({ rows: EIGHT })
   const { menu } = await openWithKeyboard()
   const search = within(menu).getByRole('searchbox', { name: SWITCHER_LABELS.search })
@@ -80,7 +79,7 @@ it.fails('@id:companies-447-2 a search with no match says «Ninguna empresa coin
   expect(within(menu).queryAllByRole('button')).toHaveLength(0)
 })
 
-it.fails('@id:companies-447-2 letters typed in the search box write in it and never jump to a row', async () => {
+it('@id:companies-447-2 letters typed in the search box write in it and never jump to a row', async () => {
   await renderSwitcher({ rows: EIGHT })
   const { menu } = await openWithKeyboard()
   const search = within(menu).getByRole('searchbox', { name: SWITCHER_LABELS.search })
@@ -98,7 +97,7 @@ it.fails('@id:companies-447-2 letters typed in the search box write in it and ne
   expect(rowsOf(menu)).toHaveLength(2)
 })
 
-it.fails('@id:companies-447-2 from the search box the arrow goes down to the rows, and Escape closes on the company', async () => {
+it('@id:companies-447-2 from the search box the arrow goes down to the rows, and Escape closes on the company', async () => {
   await renderSwitcher({ rows: EIGHT })
   const { button, menu } = await openWithKeyboard()
   const search = within(menu).getByRole('searchbox', { name: SWITCHER_LABELS.search })
@@ -113,7 +112,7 @@ it.fails('@id:companies-447-2 from the search box the arrow goes down to the row
   expect(document.activeElement).toBe(button)
 })
 
-it.fails('a company name with markup and right-to-left text is shown as text, in its own direction, and found by the search', async () => {
+it('a company name with markup and right-to-left text is shown as text, in its own direction, and found by the search', async () => {
   const name = '<script>alert(1)</script> شركة الشمال'
   const rows = [
     ...EIGHT.filter((row) => row.name !== 'Zeta Logística'),

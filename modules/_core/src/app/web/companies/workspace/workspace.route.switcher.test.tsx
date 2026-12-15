@@ -83,7 +83,7 @@ describe('the company switcher', () => {
     expect(within(menu).queryAllByRole('menuitem')).toHaveLength(0)
   })
 
-  it.fails('@id:companies-447-2 the side menu no longer shows my role: only its tooltip and the switcher do', async () => {
+  it('@id:companies-447-2 the side menu no longer shows my role: only its tooltip and the switcher do', async () => {
     renderApp({ path: '/c/northwind', answer: switcherApi() })
     await screen.findByText('Bienvenido a Northwind Logistics')
 
@@ -185,7 +185,7 @@ describe('the company switcher', () => {
     await waitFor(() => expect(rowsOf(screen.getByRole('menu'))).toHaveLength(3))
   })
 
-  it.fails('@id:companies-92-4 the company button no longer leads to «Elige una empresa»', async () => {
+  it('@id:companies-92-4 the company button no longer leads to «Elige una empresa»', async () => {
     renderApp({ path: '/c/northwind', answer: switcherApi() })
     await screen.findByText('Bienvenido a Northwind Logistics')
 
