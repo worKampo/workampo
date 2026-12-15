@@ -5,9 +5,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parse } from 'yaml'
-import { moveCard } from '../work/board/move-card.mjs'
-import { closeComment } from '../work/close/close.mjs'
 import { readComments } from '../work/github-cli.mjs'
+import { closeTicket } from './close-ticket.mjs'
 import {
   descendsFrom,
   ghJson,
@@ -68,20 +67,7 @@ async function main(argv, env) {
     const events = ghLines([`repos/${repository}/issues/${number}/events?per_page=100`])
     return { issue, action: ticketAction(issue, { comments, sha, authors, events }) }
   }
-  const close = (issue) => {
-    run('gh', [
-      'issue',
-      'close',
-      String(issue.number),
-      '--repo',
-      repository,
-      '--reason',
-      'completed',
-      '--comment',
-      closeComment(),
-    ])
-    moveCard(io, { issueUrl: issue.html_url, column: 'Done', args: { dryRun: false }, config })
-  }
+  const close = (issue) => closeTicket(io, { issue, config })
   const attempt = (number, action) => {
     try {
       action()

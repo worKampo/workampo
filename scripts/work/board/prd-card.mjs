@@ -1,7 +1,14 @@
 // Ticket 417: the card of a PRD follows its tickets (cycle.md "PRD lifecycle"). Every step is
 // best effort: the ticket's own move already happened, so a failed read or write warns and leaves
 // the PRD's card to be set by hand.
-import { actor, parentOf, viewIssue } from '../github-cli.mjs'
+import {
+  actor,
+  isHeadedBy,
+  parentOf,
+  readComments,
+  trustedAuthors,
+  viewIssue,
+} from '../github-cli.mjs'
 import { readSubIssues } from '../order/sub-issues.mjs'
 import { readBoardCards } from './board-cards.mjs'
 import { moveCard } from './move-card.mjs'
@@ -72,11 +79,31 @@ export function followTicket(io, { issue, column, move, config }) {
   }
 }
 
+const HYPOTHESIS_SECTION =
+  /^##[ \t]+(?:Hypothesis|Hip[oó]tesis)[ \t]*\r?\n([\s\S]*?)(?=^##[ \t]|(?![\s\S]))/im
+const OUTCOME_REVIEW = /^\s*(?:#{1,6}\s*)?Outcome review\b/i
+
+// A PRD has a hypothesis when its "Hypothesis" section holds more than the template's comment
+// (ADR-0034, ADR-0094).
+export function hasHypothesis(body) {
+  const section = (body ?? '').match(HYPOTHESIS_SECTION)?.[1] ?? ''
+  return section.replace(/<!--[\s\S]*?-->/g, '').trim() !== ''
+}
+
+// The review is the person's: only a comment of the App or the project account counts.
+function lacksOutcomeReview(io, { prd, config }) {
+  const comments = readComments(io, { repository: config.github.repository, number: prd })
+  const authors = trustedAuthors(config)
+  return !comments.some((c) => isHeadedBy(c, { heading: OUTCOME_REVIEW, authors }))
+}
+
 /**
  * A ticket was closed: when it was the last open one of its PRD, the PRD is closed as completed and
- * its card goes to Done. Returns the PRD number it closed, else null.
+ * its card goes to Done. A PRD with a hypothesis and no "Outcome review" comment is not closed: it
+ * warns, since that review is the person's. `by` names who closed the ticket, for the PRD's comment.
+ * Returns the PRD number it closed, else null; a failure warns and never throws.
  */
-export function closePrdOfLast(io, { issue, args, config }) {
+export function closePrdOfLast(io, { issue, args, config, by = '`pnpm work close`' }) {
   try {
     const prd = prdWithCard(io, { issue, config })
     if (!prd) return null
@@ -85,9 +112,16 @@ export function closePrdOfLast(io, { issue, args, config }) {
     if (!subs.some((sub) => sub.number === issue.number)) return null
     // The ticket may still read as open right after its close.
     if (subs.some((sub) => sub.number !== issue.number && sub.state === 'open')) return null
-    const parent = viewIssue(io, { number: prd, fields: 'url,state', config })
+    const parent = viewIssue(io, { number: prd, fields: 'url,state,body', config })
     if (parent.state === 'CLOSED') {
       moveCard(io, { issueUrl: parent.url, column: 'Done', args, config })
+      return null
+    }
+    if (hasHypothesis(parent.body) && lacksOutcomeReview(io, { prd, config })) {
+      io.warn(
+        `PRD #${prd} has a hypothesis and no "Outcome review" comment: it is not closed. ` +
+          'Add the review and close it by hand.',
+      )
       return null
     }
     actor(args, io)('gh', [
@@ -99,7 +133,7 @@ export function closePrdOfLast(io, { issue, args, config }) {
       '--reason',
       'completed',
       '--comment',
-      `Closed as completed by \`pnpm work close\`: its last open ticket, #${issue.number}, is closed.`,
+      `Closed as completed by ${by}: its last open ticket, #${issue.number}, is closed.`,
     ])
     moveCard(io, { issueUrl: parent.url, column: 'Done', args, config })
     return prd
