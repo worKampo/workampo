@@ -112,7 +112,6 @@ export function parseArgs(argv) {
     else if (arg === '--move') args.move = true
     else if (arg === '--all' && command === 'order') args.all = true
     else if (arg === '--post-mvp' && command === 'order') args.postMvp = true
-    else if (arg === '--refined-ok' && command === 'start') args.refinedOk = true
     else if (arg.startsWith('-')) throw new Error(`Unknown option "${arg}".\n\n${HELP}`)
     else if (command === 'board' && !/^#?\d+$/.test(arg)) {
       if (args.column)

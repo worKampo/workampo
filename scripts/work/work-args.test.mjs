@@ -25,9 +25,8 @@ test('parses commands, numbers and flags', () => {
   assert.throws(() => parseArgs(['inbox', '3']), /no issue numbers/)
 })
 
-test('start parses --refined-ok, which only start takes', () => {
-  assert.equal(parseArgs(['start', '15', '--refined-ok']).refinedOk, true)
-  assert.throws(() => parseArgs(['verify', '15', '--refined-ok']), /Unknown option "--refined-ok"/)
+test('--refined-ok is gone', () => {
+  assert.throws(() => parseArgs(['start', '15', '--refined-ok']), /Unknown option "--refined-ok"/)
 })
 
 test('write commands parse their options', () => {

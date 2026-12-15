@@ -6,7 +6,7 @@ export const HELP = `Usage: pnpm work <command> [args]
   status [n…] [--json]    What is in progress; with numbers, the detail of those tickets
   inbox [--json]          Only what waits for the person, with links
   resume [n] [--dry-run]  Switch to the ticket's branch and print where to continue
-  start <n> [--refined-ok] [--out-of-order "<reason>"] [--dry-run]
+  start <n> [--out-of-order "<reason>"] [--dry-run]
                           Check the refinement's age, create the ticket's branch and .work/PROGRESS.md, move the card
   pr [--title "<title>"] [--body-file <summary.md>] [--dry-run]
                           On a ticket branch: pnpm check, @wip to @issue, remove .work/, push, open the PR;

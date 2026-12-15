@@ -20,13 +20,6 @@ import {
   TICKET,
 } from './start.test-support.mjs'
 
-// Ticket 496 (E6): the node:test equivalent of `it.fails`. It passes while the body still throws
-// and fails once the behaviour exists, so the mark is removed then.
-const fails = (name, body) =>
-  test(name, async () => {
-    await assert.rejects(async () => body())
-  })
-
 const OLD_REFINEMENT = refinementComment('2026-11-03T10:00:00Z')
 const withComments = (comments) => ({
   [COMMENTS]: commentsOf([{ number: 15, comments }]),
@@ -55,22 +48,19 @@ test('start goes on with an old refinement and no later commit, without touching
   assert.doesNotMatch(said(io), /days old/)
 })
 
-fails(
-  'E6: an old refinement and a later master commit to a path of the issue warn with the commit and start anyway',
-  async () => {
-    const io = startIo({
-      ...withComments([OLD_REFINEMENT]),
-      'gh issue view 15': { ...ISSUE_15, body: 'Changes `scripts/work/work.mjs`.' },
-      'git log':
-        'commit 2222222bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 2026-11-11T08:00:00+01:00\n\nscripts/work/work.mjs\n',
-    })
-    await start(io, { args: { numbers: [15] }, config: CONFIG })
-    assert.match(said(io), /master commit 2222222 touches scripts\/work\/work\.mjs/)
-    assert.doesNotMatch(said(io), /--refined-ok/)
-    assert.ok(createsBranch(io), startedWrites(io).join('\n'))
-    assert.equal(patchCall(io), undefined)
-  },
-)
+test('E6: an old refinement and a later master commit to a path of the issue warn with the commit and start anyway', async () => {
+  const io = startIo({
+    ...withComments([OLD_REFINEMENT]),
+    'gh issue view 15': { ...ISSUE_15, body: 'Changes `scripts/work/work.mjs`.' },
+    'git log':
+      'commit 2222222bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 2026-11-11T08:00:00+01:00\n\nscripts/work/work.mjs\n',
+  })
+  await start(io, { args: { numbers: [15] }, config: CONFIG })
+  assert.match(said(io), /master commit 2222222 touches scripts\/work\/work\.mjs/)
+  assert.doesNotMatch(said(io), /--refined-ok/)
+  assert.ok(createsBranch(io), startedWrites(io).join('\n'))
+  assert.equal(patchCall(io), undefined)
+})
 
 test('start on a ticket whose branch exists resumes it without the refinement check', async () => {
   const readsComments = (io) =>
@@ -97,38 +87,35 @@ test('start on a ticket whose branch exists resumes it without the refinement ch
   )
 })
 
-fails(
-  'E6: a later master commit to a named path is warned about, read from the real git log format',
-  async () => {
-    const log = [
-      'commit 1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 2026-11-12T08:00:00+01:00',
-      '',
-      'apps/web/src/x.ts',
-      '',
-      'commit 2222222bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 2026-11-11T08:00:00+01:00',
-      '',
-      'scripts/work/work.test.mjs',
-      'README.md',
-      '',
-    ].join('\n')
-    const io = startIo({
-      'gh issue view 15': {
-        ...ISSUE_15,
-        body: 'Changes `scripts/work/work.mjs`, tests in `work.test.mjs`, served at `/api`.',
-      },
-      'git log': log,
-    })
-    await start(io, { args: { numbers: [15] }, config: CONFIG })
-    assert.match(said(io), /master commit 2222222 touches scripts\/work\/work\.test\.mjs/)
-    assert.doesNotMatch(said(io), /1111111|README/)
-    const gitLog = io.calls.find((call) => call[1] === 'log')
-    assert.deepEqual(gitLog.slice(gitLog.indexOf('--') + 1), [
-      'scripts/work/work.mjs',
-      ':(glob)**/work.test.mjs',
-    ])
-    assert.ok(createsBranch(io), startedWrites(io).join('\n'))
-  },
-)
+test('E6: a later master commit to a named path is warned about, read from the real git log format', async () => {
+  const log = [
+    'commit 1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 2026-11-12T08:00:00+01:00',
+    '',
+    'apps/web/src/x.ts',
+    '',
+    'commit 2222222bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 2026-11-11T08:00:00+01:00',
+    '',
+    'scripts/work/work.test.mjs',
+    'README.md',
+    '',
+  ].join('\n')
+  const io = startIo({
+    'gh issue view 15': {
+      ...ISSUE_15,
+      body: 'Changes `scripts/work/work.mjs`, tests in `work.test.mjs`, served at `/api`.',
+    },
+    'git log': log,
+  })
+  await start(io, { args: { numbers: [15] }, config: CONFIG })
+  assert.match(said(io), /master commit 2222222 touches scripts\/work\/work\.test\.mjs/)
+  assert.doesNotMatch(said(io), /1111111|README/)
+  const gitLog = io.calls.find((call) => call[1] === 'log')
+  assert.deepEqual(gitLog.slice(gitLog.indexOf('--') + 1), [
+    'scripts/work/work.mjs',
+    ':(glob)**/work.test.mjs',
+  ])
+  assert.ok(createsBranch(io), startedWrites(io).join('\n'))
+})
 
 test('start branches from the exact master commit the refinement check saw, fetching once', async () => {
   const io = startIo({
