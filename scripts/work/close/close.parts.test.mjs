@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { BOARD_API, fakeIo as fakeBareIo, IDENTITY, writeCalls } from '../test-support/fake-io.mjs'
+import { CONFIG, ISSUE_15 } from '../test-support/fixtures.mjs'
+import { workspaceGit } from '../work-test-support.mjs'
+import { close } from './close.mjs'
+
+// Ticket 496, E5: a ticket delivered in several PRs. While it carries the label `pr:more`, `close`
+// does not close it, and says the last PR is missing.
+
+// The node:test equivalent of `it.fails`: green while the body still throws, red once the behaviour
+// exists, so the mark is removed then.
+const fails = (name, body) =>
+  test(name, async () => {
+    await assert.rejects(async () => body())
+  })
+
+const fakeIo = (responses) => fakeBareIo(responses, { env: { GH_TOKEN: 'x' } })
+const merged = (number, branch) => ({
+  number,
+  state: 'MERGED',
+  url: `https://x/pull/${number}`,
+  headRefName: branch,
+})
+const responses = (labels) => ({
+  ...IDENTITY,
+  ...BOARD_API,
+  ...workspaceGit(),
+  'git fetch': '',
+  'gh issue view 15': { number: 15, url: ISSUE_15.url, state: 'OPEN', labels },
+  'gh issue close': '',
+  'gh issue comment': '',
+  // The first and the second PR of the ticket are merged; the third is still to be made.
+  'gh pr list': [merged(40, 'feature/15-x'), merged(41, 'feature/15-x')],
+})
+const PR_MORE = [{ name: 'size:L' }, { name: 'pr:more' }]
+const closes = (io) => writeCalls(io).some((c) => c.startsWith('gh issue close'))
+
+fails(
+  'E5: a ticket with its second PR merged and pr:more is not closed, and the last PR is named missing',
+  () => {
+    const io = fakeIo(responses(PR_MORE))
+    let said = ''
+    try {
+      close(io, { args: { numbers: [15] }, config: CONFIG })
+    } catch (error) {
+      said = error.message
+    }
+    said += io.output.join('\n')
+    assert.match(said, /last PR/i)
+    assert.ok(!closes(io), writeCalls(io).join('\n'))
+    assert.ok(!writeCalls(io).some((c) => c.endsWith('O-Done')))
+  },
+)
+
+fails('E5: nothing moves to Done and the PRD is not closed while the last PR is missing', () => {
+  const io = fakeIo(responses(PR_MORE))
+  try {
+    close(io, { args: { numbers: [15] }, config: CONFIG })
+  } catch {
+    // Refusing may throw or only log: the writes below are what matters.
+  }
+  assert.deepEqual(
+    writeCalls(io).filter((c) => /issue close|item-edit|git merge/.test(c)),
+    [],
+  )
+})
+
+test('E5: once the last PR has merged and pr:more is gone, close closes the ticket as always', () => {
+  const io = fakeIo(responses([{ name: 'size:L' }]))
+  close(io, { args: { numbers: [15] }, config: CONFIG })
+  assert.ok(closes(io))
+})
