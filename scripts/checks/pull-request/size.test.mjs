@@ -13,7 +13,9 @@ function ctxWith({ labels, files, critical = CRITICAL }) {
       [/^gh api .*issues\/9 /, issueJson('open', labels)],
       [/^git diff --name-status -z/, files.map((file) => `M\0${file}\0`).join('')],
       [/^git show head:docs\/procedures\/critical-paths.md/, critical ?? failure(128)],
-      [/^git diff -U0/, (args) => `+++ b/${args.at(-1)}\n@@ -0,0 +1 @@\n+const x = 1\n`],
+      [/^git merge-base base head$/, 'mb\n'],
+      [/^git show --no-textconv mb:/, ''],
+      [/^git show --no-textconv head:/, 'const x = 1\n'],
     ],
   })
 }

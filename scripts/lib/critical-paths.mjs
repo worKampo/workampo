@@ -1,8 +1,9 @@
-// The critical paths of docs/procedures/critical-paths.md in two levels, and whether a file's diff
-// counts: a diff that only changes blank lines or comments of the file's language does not.
-// Level 1 (the critical product) needs size:L; level 2 (harness and infrastructure) takes any size
-// and needs the reviewer's security pass.
+// The critical paths of docs/procedures/critical-paths.md in two levels, and whether a changed file
+// counts: one whose base and head contents are equal once the comments, blank lines and spacing of
+// its language are dropped does not. Level 1 (the critical product) needs size:L; level 2 (harness
+// and infrastructure) takes any size and needs the reviewer's security pass.
 import { matchesGlob } from 'node:path/posix'
+import ts from 'typescript'
 
 export const CRITICAL_PATHS_FILE = 'docs/procedures/critical-paths.md'
 
@@ -26,98 +27,98 @@ export function levelOf(file, paths) {
   return levels.length ? Math.min(...levels) : 0
 }
 
-const JS = /\.(?:[cm]?[jt]sx?|jsonc)$/
+const JS = /\.(?:[cm]?[jt]sx?|jsonc?)$/
 const SQL = /\.sql$/
-const HASH = /\.(?:ya?ml|sh|bash)$/
+const { FirstJSDocNode, LastJSDocNode } = ts.SyntaxKind
 
-// One line of a hunk side: 'blank', 'comment', 'open' or 'close' of a block comment, or 'code'.
-// A shebang is code. In JS a block comment counts only whole: `/* a */` on one line, or opened by
-// a `/*` line and closed by a `*/` line of the same run, so two lines cannot comment out the code
-// between them.
-function kindOf(text, language) {
-  const line = text.trim()
-  if (!line) return 'blank'
-  if (language === 'sql') return line.startsWith('--') ? 'comment' : 'code'
-  if (language === 'hash')
-    return line.startsWith('#') && !line.startsWith('#!') ? 'comment' : 'code'
-  if (line.startsWith('//')) return 'comment'
-  const close = line.indexOf('*/')
-  if (line.startsWith('/*')) {
-    if (close < 0) return 'open'
-    return close === line.length - 2 ? 'comment' : 'code'
+// The tokens of a JS, TS or JSON text with no comment: the parser's leaves, so a `//` or a `*`
+// inside a template, a regular expression or JSX text stays code. A shebang is code. Null when the
+// text does not parse.
+function jsTokens(file, text) {
+  const kind = /\.jsonc?$/.test(file) ? ts.ScriptKind.JSON : undefined
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, kind)
+  if (source.parseDiagnostics.length) return null
+  const tokens = text.startsWith('#!') ? [text.split('\n')[0].trim()] : []
+  const visit = (node) => {
+    if (node.kind >= FirstJSDocNode && node.kind <= LastJSDocNode) return
+    const children = node.getChildren(source)
+    if (children.length) return children.forEach(visit)
+    const token = node.getText(source)
+    if (token) tokens.push(`${node.kind} ${token}`)
   }
-  if (!line.startsWith('*')) return 'code'
-  if (close < 0) return 'comment'
-  return close === line.length - 2 ? 'close' : 'code'
+  visit(source)
+  return tokens
 }
 
-function languageOf(file) {
-  if (JS.test(file)) return 'js'
-  if (SQL.test(file)) return 'sql'
-  if (HASH.test(file)) return 'hash'
+// Where each quote of SQL closes: '' and "" escape their quote, `` likewise, [ ] has no escape.
+const CLOSE = { "'": "'", '"': '"', '`': '`', '[': ']' }
+
+// A SQL text with its `--` and `/* */` comments outside quotes dropped and its spacing outside
+// quotes made one space. Null when a quote or a block comment never closes.
+function sqlTokens(text) {
+  let out = ''
+  let i = 0
+  while (i < text.length) {
+    const char = text[i]
+    const close = CLOSE[char]
+    if (close) {
+      let end = text.indexOf(close, i + 1)
+      while (end >= 0 && close !== ']' && text[end + 1] === close)
+        end = text.indexOf(close, end + 2)
+      if (end < 0) return null
+      out += text.slice(i, end + 1)
+      i = end + 1
+    } else if (text.startsWith('--', i)) {
+      const end = text.indexOf('\n', i)
+      out += ' '
+      i = end < 0 ? text.length : end
+    } else if (text.startsWith('/*', i)) {
+      const end = text.indexOf('*/', i + 2)
+      if (end < 0) return null
+      out += ' '
+      i = end + 2
+    } else {
+      out += /\s/.test(char) ? ' ' : char
+      i++
+    }
+  }
+  return [out.replace(/ {2,}/g, ' ').trim()]
+}
+
+function tokensOf(file, text) {
+  if (JS.test(file)) return jsTokens(file, text)
+  if (SQL.test(file)) return sqlTokens(text)
   return null
 }
 
-// The hunks of one file's patch: every line after the first `@@`, `+` added, `-` removed, ` `
-// context. Headers come before it, so a removed `-- note` (`--- note`) is never read as one.
-function hunksOf(patch) {
-  const hunks = []
-  for (const line of patch.split('\n')) {
-    if (line.startsWith('@@')) hunks.push([])
-    else if (hunks.length && /^[-+ ]/.test(line)) hunks.at(-1).push(line)
+// Whether a file's two sides differ only in comments, blank lines and spacing. A missing side is
+// empty; both missing, an unknown extension (YAML and shell among them) or a side that does not
+// parse counts.
+export function isCommentOnly(file, { before, after }) {
+  if (before == null && after == null) return false
+  const base = tokensOf(file, before ?? '')
+  const head = base && tokensOf(file, after ?? '')
+  return !!head && base.length === head.length && base.every((token, i) => token === head[i])
+}
+
+function sidesOf(file, contentOf) {
+  try {
+    return contentOf(file) ?? null
+  } catch {
+    return null
   }
-  return hunks
 }
 
-// Whether one hunk changes only blank lines and whole comments. Each side keeps its own open block;
-// a context line inside an open block means the block wraps code.
-function hunkIsCommentOnly(lines, language) {
-  const open = { '+': false, '-': false }
-  for (const line of lines) {
-    const side = line[0]
-    if (side === ' ') {
-      if (open['+'] || open['-']) return false
-      continue
-    }
-    const kind = kindOf(line.slice(1), language)
-    if (kind === 'code') return false
-    if (kind === 'open') open[side] = true
-    if (kind === 'close') {
-      if (!open[side]) return false
-      open[side] = false
-    }
-  }
-  return !(open['+'] || open['-'])
-}
-
-// A file whose patch is missing, has no hunk (binary, mode only) or has an unknown extension counts.
-export function isCommentOnly(file, patch) {
-  const language = languageOf(file)
-  if (!(language && patch)) return false
-  const hunks = hunksOf(patch)
-  return hunks.length > 0 && hunks.every((lines) => hunkIsCommentOnly(lines, language))
-}
-
-// A whole diff (several files, any context) split into each file's patch, keyed by its new path, or
-// its old one for a deletion. A file with no plain `+++ b/` or `--- a/` line (binary, quoted name)
-// is left out, so it has no patch and counts.
-export function patchesByFile(diff) {
-  const patches = new Map()
-  for (const chunk of (diff ?? '').split(/^(?=diff --git )/m)) {
-    const header = chunk.split(/^@@/m)[0]
-    const path = header.match(/^\+\+\+ b\/(.+)$/m)?.[1] ?? header.match(/^--- a\/(.+)$/m)?.[1]
-    if (path) patches.set(path, chunk)
-  }
-  return patches
-}
-
-// The changed files that count, by level. `patchOf(file)` gives that file's diff (any context);
-// it is read only for files in a critical path.
-export function criticalFiles({ files, paths, patchOf }) {
+// The changed files that count, by level. `contentOf(file)` gives `{ before, after }`, each null
+// when the file does not exist on that side; it is read only for files in a critical path, and a
+// file it cannot read (null or a throw) counts.
+export function criticalFiles({ files, paths, contentOf }) {
   const result = { level1: [], level2: [] }
   for (const file of files) {
     const level = levelOf(file, paths)
-    if (level && !isCommentOnly(file, patchOf(file))) result[`level${level}`].push(file)
+    if (!level) continue
+    const sides = sidesOf(file, contentOf)
+    if (!(sides && isCommentOnly(file, sides))) result[`level${level}`].push(file)
   }
   return result
 }

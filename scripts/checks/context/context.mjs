@@ -4,6 +4,7 @@ import { parseAddedLines, parseLog, parseNameStatus } from './git-output.mjs'
 
 const BRANCH = /^(feature|bugfix|hotfix)\/(\d+)-[a-z0-9-]+$/
 const RENOVATE_EMAIL = /^\d+\+renovate\[bot\]@users\.noreply\.github\.com$/
+const MISSING_PATH = /^fatal: path '.*' (?:does not exist in|exists on disk, but not in) '/m
 
 // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
 export const defaultRun = (file, args, options = {}) =>
@@ -40,6 +41,15 @@ export function createContext({ env, run = defaultRun, commitEmail }) {
   const gh = (args) => run('gh', args)
   const { BASE_SHA: base, HEAD_SHA: head, HEAD_REF: ref, GH_REPO: repo } = env
   const ticket = branchTicket(ref)
+  // A path missing at that commit is null; any other failure (a bad commit) throws.
+  const blobAt = (rev, path) => {
+    try {
+      return git(['show', '--no-textconv', `${rev}:${path}`])
+    } catch (error) {
+      if (MISSING_PATH.test(error.stderr ?? '')) return null
+      throw error
+    }
+  }
 
   const ctx = {
     env,
@@ -96,19 +106,14 @@ export function createContext({ env, run = defaultRun, commitEmail }) {
             ),
           ),
       ),
-    // One file's patch with no context, named as a literal path.
-    patch: (path) =>
-      once(`patch:${path}`, () =>
-        git([
-          'diff',
-          '-U0',
-          '--no-color',
-          '--no-ext-diff',
-          `${base}...${head}`,
-          '--',
-          `:(literal)${path}`,
-        ]),
-      ),
+    // The merge base of base and head, the side a three-dot diff compares head with.
+    mergeBase: () => once('mergeBase', () => git(['merge-base', base, head]).trim()),
+    // One file's content at the merge base and at the head, each null where the path does not exist.
+    contentOf: (path) =>
+      once(`content:${path}`, () => ({
+        before: blobAt(ctx.mergeBase(), path),
+        after: blobAt(head, path),
+      })),
     tree: () =>
       once('tree', () => git(['ls-tree', '-r', '--name-only', head]).split('\n').filter(Boolean)),
     // `git grep` exits 1 when nothing matches.

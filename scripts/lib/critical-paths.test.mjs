@@ -1,22 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import {
-  criticalFiles,
-  isCommentOnly,
-  levelOf,
-  parseCriticalPaths,
-  patchesByFile,
-} from './critical-paths.mjs'
+import { criticalFiles, isCommentOnly, levelOf, parseCriticalPaths } from './critical-paths.mjs'
 
-// A -U0 patch of one file: each hunk is a list of lines with their + or - prefix.
-const patch = (path, ...hunks) =>
-  [
-    `diff --git a/${path} b/${path}`,
-    `--- a/${path}`,
-    `+++ b/${path}`,
-    ...hunks.flatMap((lines) => ['@@ -1 +1 @@', ...lines]),
-    '',
-  ].join('\n')
+// Whether a file whose content goes from the first text to the second only changes comments.
+const same = (file, ...[before, after]) => isCommentOnly(file, { before, after })
 
 test('reads "- `glob`" lines with the level of their `## Level N` heading', () => {
   const text = [
@@ -53,74 +40,132 @@ test('a file takes the strictest level that matches it', () => {
   assert.equal(levelOf('apps/x.ts', paths), 0)
 })
 
-test('blank lines and comments of the language do not count', () => {
-  const js = patch('a.ts', ['+// note', '-/* old */', '+ * more', '+', '+   '])
-  assert.ok(isCommentOnly('a.ts', js))
-  assert.ok(isCommentOnly('w.jsonc', patch('w.jsonc', ['+  // binding'])))
-  // A removed SQL comment `-- x` is the patch line `--- x`, after the hunk header.
-  assert.ok(isCommentOnly('m.sql', patch('m.sql', ['--- old note', '+-- new note'])))
-  assert.ok(isCommentOnly('ci.yml', patch('ci.yml', ['+  # step note'])))
-  assert.ok(isCommentOnly('run.sh', patch('run.sh', ['-# old', '+# new'])))
+test('comments, blank lines and spacing of JS, TS and JSON do not count', () => {
+  const after = '// note\n/**\n * Why.\n */\nconst  x = 1 /* inline */\n\n'
+  assert.ok(same('a.ts', 'const x = 1\n', after))
+  assert.ok(same('a.mjs', 'run()', '/* a */ run() // b'))
+  const tsx = 'const v = <a>{/* note */}text</a>'
+  assert.ok(same('v.tsx', 'const v = <a>{}text</a>', tsx))
+  assert.ok(same('w.jsonc', '{ "a": 1 }', '{\n  // binding\n  "a": 1\n}\n'))
+  assert.ok(same('w.json', '{ "a": 1 }', '{ /* x */ "a": 1 }'))
 })
 
-test('code, a shebang and a comment of another language count', () => {
-  assert.ok(!isCommentOnly('a.ts', patch('a.ts', ['+// note', '+const x = 1'])))
-  assert.ok(!isCommentOnly('run.sh', patch('run.sh', ['-#!/bin/sh', '+#!/bin/bash'])))
-  assert.ok(!isCommentOnly('m.sql', patch('m.sql', ['+// not SQL'])))
-  assert.ok(!isCommentOnly('ci.yml', patch('ci.yml', ['+-- not YAML'])))
+test('comments, blank lines and spacing of SQL do not count', () => {
+  const after = '/* new */\nSELECT   1;\n-- end\n\n'
+  assert.ok(same('m.sql', '-- old\nSELECT 1;', after))
+  assert.ok(same('m.sql', "SELECT 'a b';", "SELECT /* c */ 'a b'; -- d\n"))
 })
 
-test('a block comment counts only whole, within one run of lines', () => {
-  const doc = ['+/**', '+ * Why.', '+ */']
-  assert.ok(isCommentOnly('a.ts', patch('a.ts', doc)))
-  assert.ok(isCommentOnly('a.ts', patch('a.ts', ['+/* a */'])))
-  // Two lines that comment out the code between them.
-  assert.ok(!isCommentOnly('a.ts', patch('a.ts', ['+/*'], ['+*/'])))
-  assert.ok(!isCommentOnly('a.ts', patch('a.ts', ['-/*'], ['-*/'])))
-  assert.ok(!isCommentOnly('a.ts', patch('a.ts', ['+/*', ' check()', '+*/'])))
-  // Code after the comment on the same line.
-  assert.ok(!isCommentOnly('a.ts', patch('a.ts', ['+/* a */ run()'])))
-  assert.ok(!isCommentOnly('a.ts', patch('a.ts', ['+/*', '+ */ run()'])))
+test('a template line starting with * or // is code, not a comment', () => {
+  const query = (column) => `db.prepare(\`SELECT\n    ${column} FROM members WHERE user_id = ?\`)`
+  assert.ok(!same('r.ts', query('id'), query('*')))
+  const tail = (line) => `const s = \`\${a}\n${line}\n\``
+  assert.ok(!same('r.ts', tail('// one'), tail('// two')))
+  assert.ok(!same('r.ts', tail(' * one'), tail(' * two')))
+  const plain = (line) => `const s = \`a\n${line}\n\``
+  assert.ok(!same('r.ts', plain('// one'), plain('// two')))
+  assert.ok(!same('r.ts', plain('/* one */'), plain('/* two */')))
 })
 
-test('no patch, no hunk or an unknown extension counts', () => {
-  assert.ok(!isCommentOnly('a.ts', null))
-  assert.ok(!isCommentOnly('a.ts', 'diff --git a/a.ts b/a.ts\nold mode 100644\nnew mode 100755\n'))
-  assert.ok(!isCommentOnly('a.json', patch('a.json', ['+// x'])))
-  assert.ok(!isCommentOnly('notes.zzz', patch('notes.zzz', ['+# x'])))
+test('a line starting with * outside a block comment is code', () => {
+  assert.ok(!same('a.ts', 'const ttl = 60\n  * 60\n', 'const ttl = 60\n  * 0\n'))
+  const generator = 'class A {\n  *[Symbol.iterator]() {}\n}\n'
+  assert.ok(!same('a.ts', generator, 'class A {\n}\n'))
 })
 
-test('a whole diff splits into each file, a deletion under its old path', () => {
-  const deleted =
-    'diff --git a/gone.sh b/gone.sh\n--- a/gone.sh\n+++ /dev/null\n@@ -1 +0,0 @@\n-x\n'
-  const binary = 'diff --git a/i.png b/i.png\nBinary files a/i.png and b/i.png differ\n'
-  // An added line that looks like a header stays in its file.
-  const kept = patch('a.ts', ['+diff --git a/b.ts b/b.ts'])
-  const patches = patchesByFile(`${kept}${deleted}${binary}`)
-  assert.deepEqual([...patches.keys()], ['a.ts', 'gone.sh'])
-  assert.equal(patches.get('gone.sh'), deleted)
-  assert.deepEqual(patchesByFile(null), new Map())
+test('a // inside a regular expression or JSX text is code', () => {
+  assert.ok(!same('a.ts', 'const r = /[//]/ || run(1)', 'const r = /[//]/ || run(2)'))
+  const jsx = (call) => `const v = <a>// x {${call}()}</a>`
+  assert.ok(!same('v.tsx', jsx('good'), jsx('evil')))
 })
 
-test('critical files by level, reading patches only of critical files', () => {
-  const paths = [
-    { glob: 'db/**', level: 1 },
-    { glob: 'deploy/**', level: 2 },
-  ]
-  const patches = {
-    'db/a.sql': patch('db/a.sql', ['+SELECT 1;']),
-    'db/b.sql': patch('db/b.sql', ['+-- note']),
-    'deploy/c.mjs': patch('deploy/c.mjs', ['+run()']),
+test('a -- or /* inside a SQL string or quoted name is code', () => {
+  const insert = (text) => `INSERT INTO t VALUES ('a\n-- ${text}\n');`
+  assert.ok(!same('m.sql', insert('b'), insert('c')))
+  assert.ok(!same('m.sql', "SELECT 'it''s -- a';", "SELECT 'it''s -- b';"))
+  assert.ok(!same('m.sql', "SELECT '/* a */';", "SELECT '/* b */';"))
+  assert.ok(!same('m.sql', 'SELECT "a--b";', 'SELECT "a--c";'))
+  assert.ok(!same('m.sql', 'SELECT `a--b`;', 'SELECT `a--c`;'))
+  assert.ok(!same('m.sql', 'SELECT [a--b];', 'SELECT [a--c];'))
+})
+
+test('a block comment that wraps code, or code after a comment, counts', () => {
+  assert.ok(!same('a.ts', 'check()\n', '/*\ncheck()\n*/\n'))
+  assert.ok(!same('a.ts', '/* a */', '/* a */ run()'))
+  assert.ok(!same('m.sql', 'SELECT 1;', '/*\nSELECT 1;\n*/'))
+})
+
+test('a shebang, a scan error or an unterminated SQL quote counts', () => {
+  const shebang = (line) => `#!/usr/bin/env ${line}\nrun()\n`
+  assert.ok(!same('a.mjs', shebang('node'), shebang('-S node --flag')))
+  assert.ok(!same('a.ts', 'const v = (', 'const v = ( // x'))
+  assert.ok(!same('m.sql', "SELECT 'a", "SELECT 'a -- b"))
+  assert.ok(!same('m.sql', 'SELECT 1; /* a', 'SELECT 1; /* b'))
+})
+
+test('YAML, shell and any other extension always count', () => {
+  assert.ok(!same('ci.yml', 'a: 1\n', '# note\na: 1\n'))
+  assert.ok(!same('run.sh', 'echo 1\n', 'echo 1\n'))
+  assert.ok(!same('notes.zzz', '', '# x'))
+})
+
+test('a missing side reads as empty', () => {
+  assert.ok(same('a.ts', null, '// only a note\n'))
+  assert.ok(same('m.sql', '-- only a note\n', null))
+  assert.ok(!same('a.ts', 'run()', null))
+  assert.ok(!same('a.ts', null, null))
+})
+
+const PATHS = [
+  { glob: 'db/**', level: 1 },
+  { glob: 'deploy/**', level: 2 },
+]
+
+test('critical files by level, reading contents only of critical files', () => {
+  const contents = {
+    'db/a.sql': { before: '', after: 'SELECT 1;' },
+    'db/b.sql': { before: '', after: '-- note' },
+    'deploy/c.mjs': { before: 'run(1)', after: 'run(2)' },
   }
   const read = []
   const result = criticalFiles({
     files: ['db/a.sql', 'db/b.sql', 'deploy/c.mjs', 'apps/x.ts'],
-    paths,
-    patchOf: (file) => {
+    paths: PATHS,
+    contentOf: (file) => {
       read.push(file)
-      return patches[file]
+      return contents[file]
     },
   })
   assert.deepEqual(result, { level1: ['db/a.sql'], level2: ['deploy/c.mjs'] })
   assert.deepEqual(read, ['db/a.sql', 'db/b.sql', 'deploy/c.mjs'])
+})
+
+test('added, renamed and deleted files compare against an empty side', () => {
+  const contents = {
+    'db/added.ts': { before: null, after: '/** Why. */\n' },
+    'db/old.ts': { before: '// moved\n', after: null },
+    'db/new.ts': { before: null, after: '// moved\n' },
+    'db/gone.ts': { before: 'export const x = 1\n', after: null },
+  }
+  const result = criticalFiles({
+    files: Object.keys(contents),
+    paths: PATHS,
+    contentOf: (file) => contents[file],
+  })
+  assert.deepEqual(result, { level1: ['db/gone.ts'], level2: [] })
+})
+
+test('a file whose content cannot be read counts', () => {
+  const result = criticalFiles({
+    files: ['db/null.ts', 'db/throws.ts', 'deploy/missing.mjs'],
+    paths: PATHS,
+    contentOf: (file) => {
+      if (file === 'db/throws.ts') throw new Error('git failed')
+      return file === 'db/null.ts' ? null : undefined
+    },
+  })
+  assert.deepEqual(result, {
+    level1: ['db/null.ts', 'db/throws.ts'],
+    level2: ['deploy/missing.mjs'],
+  })
 })

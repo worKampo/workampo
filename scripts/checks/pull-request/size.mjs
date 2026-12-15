@@ -1,6 +1,6 @@
 // `size:` on the issue; critical paths in two levels (docs/procedures/critical-paths.md): level 1
 // needs size:L, level 2 takes any size and asks for the reviewer's security pass. A critical file
-// whose diff only changes comments or blank lines does not count.
+// whose merge-base and head contents differ only in comments, blank lines or spacing does not count.
 import {
   CRITICAL_PATHS_FILE,
   criticalFiles,
@@ -35,7 +35,7 @@ export function check(ctx) {
     critical: criticalFiles({
       files: ctx.changedFiles(),
       paths: parseCriticalPaths(ctx.showFile(CRITICAL_PATHS_FILE)),
-      patchOf: (file) => ctx.patch(file),
+      contentOf: (file) => ctx.contentOf(file),
     }),
   })
 }

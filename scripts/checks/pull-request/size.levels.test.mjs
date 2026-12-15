@@ -9,8 +9,8 @@ import { check } from './size.mjs'
 // count as critical.
 //
 // docs/procedures/critical-paths.md has a heading `## Level 1` and a heading `## Level 2`, each
-// followed by its `- `glob`` lines. The check reads each critical file's patch with
-// `git diff -U0 --no-color --no-ext-diff <base>...<head> -- :(literal)<path>`.
+// followed by its `- `glob`` lines. The check reads each critical file at the merge base and at
+// the head with `git show --no-textconv <commit>:<path>` and compares them without comments.
 
 const CRITICAL = [
   '# Critical paths',
@@ -27,10 +27,14 @@ const CRITICAL = [
   '',
 ].join('\n')
 
-const patch = (path, ...changes) =>
-  `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -1,0 +1,${changes.length} @@\n${changes.join('\n')}\n`
+// One side of a file: its lines of that sign, the - lines at the merge base and the + at the head.
+const side = (changes, sign) =>
+  changes
+    .filter((line) => line.startsWith(sign))
+    .map((line) => `${line.slice(1)}\n`)
+    .join('')
 
-// patches: path -> the added or removed lines of its -U0 diff, each with its + or - prefix.
+// patches: path -> its removed and added lines, each with its - or + prefix.
 function ctxWith({ labels, patches }) {
   return context({
     routes: [
@@ -42,11 +46,12 @@ function ctxWith({ labels, patches }) {
           .map((file) => `M\0${file}\0`)
           .join(''),
       ],
+      [/^git merge-base base head$/, 'mb\n'],
       [
-        /^git diff -U0/,
+        /^git show --no-textconv (mb|head):/,
         (args) => {
-          const path = args.at(-1).replace(':(literal)', '')
-          return patch(path, ...(patches[path] ?? []))
+          const [, rev, path] = args.at(-1).match(/^(mb|head):(.*)$/)
+          return side(patches[path] ?? [], rev === 'mb' ? '-' : '+')
         },
       ],
       [/^git show head:docs\/procedures\/critical-paths.md/, CRITICAL],
@@ -95,7 +100,9 @@ test('E4: size:S that in a level 1 path only changes comments passes', () => {
   const ts = check(
     ctxWith({
       labels: ['size:S'],
-      patches: { [AUTH]: ['+// why the cookie is httpOnly', '-/* old note */', '+ * more'] },
+      patches: {
+        [AUTH]: ['+// why the cookie is httpOnly', '-/* old note */', '+/**', '+ * more', '+ */'],
+      },
     }),
   )
   assert.deepEqual(ts.errors, [])
