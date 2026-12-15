@@ -8,13 +8,6 @@ import { close } from './close.mjs'
 // Ticket 496, E5: a ticket delivered in several PRs. While it carries the label `pr:more`, `close`
 // does not close it, and says the last PR is missing.
 
-// The node:test equivalent of `it.fails`: green while the body still throws, red once the behaviour
-// exists, so the mark is removed then.
-const fails = (name, body) =>
-  test(name, async () => {
-    await assert.rejects(async () => body())
-  })
-
 const fakeIo = (responses) => fakeBareIo(responses, { env: { GH_TOKEN: 'x' } })
 const merged = (number, branch) => ({
   number,
@@ -36,25 +29,22 @@ const responses = (labels) => ({
 const PR_MORE = [{ name: 'size:L' }, { name: 'pr:more' }]
 const closes = (io) => writeCalls(io).some((c) => c.startsWith('gh issue close'))
 
-fails(
-  'E5: a ticket with its second PR merged and pr:more is not closed, and the last PR is named missing',
-  () => {
-    const io = fakeIo(responses(PR_MORE))
-    let said = ''
-    try {
-      close(io, { args: { numbers: [15] }, config: CONFIG })
-    } catch (error) {
-      said = error.message
-    }
-    said += io.output.join('\n')
-    assert.match(said, /last PR/i)
-    assert.ok(!closes(io), writeCalls(io).join('\n'))
-    assert.ok(!writeCalls(io).some((c) => c.endsWith('O-Done')))
-  },
-)
+test('E5: a ticket with its second PR merged and pr:more is not closed, and the last PR is named missing', () => {
+  const io = fakeIo(responses(PR_MORE))
+  let said = ''
+  try {
+    close(io, { args: { numbers: [15] }, config: CONFIG })
+  } catch (error) {
+    said = error.message
+  }
+  said += io.output.join('\n')
+  assert.match(said, /last PR/i)
+  assert.ok(!closes(io), writeCalls(io).join('\n'))
+  assert.ok(!writeCalls(io).some((c) => c.endsWith('O-Done')))
+})
 
 // Bringing master up to date after a part's merge is fine: only closing and moving cards are not.
-fails('E5: nothing moves to Done and the PRD is not closed while the last PR is missing', () => {
+test('E5: nothing moves to Done and the PRD is not closed while the last PR is missing', () => {
   const io = fakeIo(responses(PR_MORE))
   try {
     close(io, { args: { numbers: [15] }, config: CONFIG })

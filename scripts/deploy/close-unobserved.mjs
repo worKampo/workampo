@@ -1,5 +1,6 @@
 // Closes the tickets of a merge once its staging deploy and smoke are green, Worker or not: in
-// pre-launch mode no observation window closes them (ADR-0092).
+// pre-launch mode no observation window closes them (ADR-0092). A ticket with more PRs to come
+// (label `pr:more`) stays open: the merge was one of its PRs, not its last.
 // Usage: close-unobserved.mjs <sha> [<from>]
 // gh reads GH_TOKEN from the environment; the token never goes in arguments.
 import { execFileSync } from 'node:child_process'
@@ -11,6 +12,7 @@ import { observationAuthors } from '../observation/tickets.mjs'
 import { messagesLogArgs, parseRefs, postComments } from '../smoke/verification-comment.mjs'
 import { moveCard } from '../work/board/move-card.mjs'
 import { readComments } from '../work/github-cli.mjs'
+import { carriesPrMore, PR_MORE } from '../work/parts/parts.mjs'
 import { run } from './run.mjs'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
@@ -37,6 +39,9 @@ export async function closeUnobserved({ sha, from }, io) {
     // The issues endpoint also returns pull requests, which are not tickets.
     if (issue.pull_request) return io.log(`#${number}: a pull request, not a ticket.`)
     if (issue.state !== 'open') return io.log(`#${number}: already closed.`)
+    // Read before any write: no comment, no close and no card move for a ticket with more PRs.
+    if (carriesPrMore(issue.labels))
+      return io.log(`#${number}: carries ${PR_MORE}, more PRs to come: left open.`)
     const marked = io
       .comments(number)
       .some(
