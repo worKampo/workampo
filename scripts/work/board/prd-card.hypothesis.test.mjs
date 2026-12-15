@@ -62,7 +62,11 @@ test('close: a PRD with a hypothesis and no "Outcome review" is not closed and w
   close(none, { args: { numbers: [15] }, config: CONFIG })
   assert.equal(closedPrds(none).length, 0)
   assert.ok(
-    none.warnings.some((w) => /PRD #12 has a hypothesis and no "Outcome review"/.test(w)),
+    none.warnings.some(
+      (w) =>
+        /PRD #12 has a hypothesis and no "Outcome review"/.test(w) &&
+        w.includes('`pnpm work close 15`'),
+    ),
     none.warnings.join('\n'),
   )
 

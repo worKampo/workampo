@@ -120,7 +120,7 @@ export function closePrdOfLast(io, { issue, args, config, by = '`pnpm work close
     if (hasHypothesis(parent.body) && lacksOutcomeReview(io, { prd, config })) {
       io.warn(
         `PRD #${prd} has a hypothesis and no "Outcome review" comment: it is not closed. ` +
-          'Add the review and close it by hand.',
+          `The person adds the review, then \`pnpm work close ${issue.number}\` closes the PRD.`,
       )
       return null
     }
