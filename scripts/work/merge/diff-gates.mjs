@@ -11,6 +11,9 @@ export const OWN_GATES = [
   'pnpm-lock.yaml',
   'pnpm-workspace.yaml',
   '.npmrc',
+  // pnpm install loads it, in CI too.
+  '**/.pnpmfile.cjs',
+  '**/.pnpmfile.mjs',
   'project.yaml',
   '.coderabbit.yaml',
   '**/turbo.json',

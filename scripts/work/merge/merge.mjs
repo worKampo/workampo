@@ -72,7 +72,7 @@ function missingGates(io, { repository, number, config, sha, master }) {
     ...sizeGate(ticketLabels(io, { repository, number })?.map((label) => label.name)),
     ...baseGate(base),
     ...ciGate({
-      runs: ghList(io, { path: `${commit}/check-runs`, jq: '.check_runs[]' }),
+      runs: ghList(io, { path: `${commit}/check-runs?filter=all`, jq: '.check_runs[]' }),
       statuses: ghList(io, { path: `${commit}/statuses` }),
       suites: ghList(io, { path: `${commit}/check-suites`, jq: '.check_suites[]' }),
       sha,

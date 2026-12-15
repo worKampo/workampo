@@ -29,26 +29,59 @@ export function baseGate(base) {
   return [`The PR's base is ${base || '?'}, not master; lo fusiona la persona.`]
 }
 
+const passed = (item) => item.status === 'completed' && PASSED.includes(item.conclusion)
+
+// A check run is one attempt of a check: the same name of the same app, run again on the commit
+// (a rerun, or a later workflow run), replaces it, and the newest one, by id, is the check. A run
+// with no id is never replaced.
+const checkOf = (run) => (run.id == null ? run : `${run.app?.slug ?? ''}\0${run.name}`)
+
+function latestRuns(runs) {
+  const latest = new Map()
+  for (const run of runs) {
+    const seen = latest.get(checkOf(run))
+    if (!seen || run.id > seen.id) latest.set(checkOf(run), run)
+  }
+  return latest
+}
+
+// A suite done without passing whose every run, all of them read, was replaced by a newer passing
+// run of its check in another suite: a cancelled workflow run that a later one superseded.
+function isSuperseded(suite, { runs, latest }) {
+  const own = runs.filter((run) => run.check_suite?.id === suite.id)
+  return (
+    suite.status === 'completed' &&
+    own.length > 0 &&
+    own.length >= (suite.latest_check_runs_count ?? 0) &&
+    own.every((run) => {
+      const last = latest.get(checkOf(run))
+      return last.id > run.id && last.check_suite?.id !== suite.id && passed(last)
+    })
+  )
+}
+
 // A suite still running, or done without passing. A suite with no run is an app that runs nothing
 // on this commit (Renovate's stays queued), except GitHub Actions'.
 const isOpenSuite = (suite) =>
-  (suite.latest_check_runs_count > 0 || suite.app?.slug === ACTIONS) &&
-  !(suite.status === 'completed' && PASSED.includes(suite.conclusion))
+  (suite.latest_check_runs_count > 0 || suite.app?.slug === ACTIONS) && !passed(suite)
 
 const isCodeQl = (run) => run.name === CODEQL_CHECK.name && run.app?.slug === CODEQL_CHECK.app
 
-// Every check run completed as passed, the newest status of every context `success`, every check
-// suite completed and CodeQL's check present; pending counts as not green, and so does a head with
-// no check at all or without a context the ruleset of master requires (`required`). GitHub enforces
-// the required ones too (master-checks has no bypass); this gate is a second guard.
-export function ciGate({ runs, statuses, suites = [], sha, required = [] }) {
+// The latest run of every check completed as passed, the newest status of every context `success`,
+// every check suite completed (a superseded one aside) and CodeQL's check present; pending counts
+// as not green, and so does a head with no check at all or without a context the ruleset of master
+// requires (`required`). `runs` holds every attempt (`filter=all`). GitHub enforces the required
+// ones too (master-checks has no bypass); this gate is a second guard.
+export function ciGate({ runs: attempts, statuses, suites = [], sha, required = [] }) {
+  const latestRun = latestRuns(attempts)
+  const runs = [...latestRun.values()]
   const latest = new Map()
   for (const s of statuses) if (!latest.has(s.context)) latest.set(s.context, s)
   if (!(runs.length || latest.size))
     return [`CI is not green at ${sha.slice(0, 7)}: no check has run yet.`]
   const failing = [
     ...runs
-      .filter((r) => !(r.status === 'completed' && PASSED.includes(r.conclusion)))
+      .filter((r) => !passed(r))
       .map((r) => `${r.name} (${r.status === 'completed' ? r.conclusion : r.status})`),
     ...[...latest.values()]
       .filter((s) => s.state !== 'success')
@@ -57,7 +90,7 @@ export function ciGate({ runs, statuses, suites = [], sha, required = [] }) {
       .filter((context) => !(runs.some((r) => r.name === context) || latest.has(context)))
       .map((context) => `${context} (missing)`),
     ...suites
-      .filter(isOpenSuite)
+      .filter((s) => isOpenSuite(s) && !isSuperseded(s, { runs: attempts, latest: latestRun }))
       .map((s) => `${s.app?.slug ?? '?'} suite (${s.conclusion ?? s.status})`),
     ...(runs.some(isCodeQl) ? [] : [`${CODEQL_CHECK.name} (missing)`]),
   ]
