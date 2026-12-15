@@ -79,22 +79,44 @@ export function followTicket(io, { issue, column, move, config }) {
   }
 }
 
+// The heading may carry closing hashes ("## Hypothesis ##").
 const HYPOTHESIS_SECTION =
-  /^##[ \t]+(?:Hypothesis|Hip[oó]tesis)[ \t]*\r?\n([\s\S]*?)(?=^##[ \t]|(?![\s\S]))/im
+  /^##[ \t]+(?:Hypothesis|Hip[oó]tesis)[ \t]*(?:#+[ \t]*)?\r?\n([\s\S]*?)(?=^##[ \t]|(?![\s\S]))/im
 const OUTCOME_REVIEW = /^\s*(?:#{1,6}\s*)?Outcome review\b/i
+const REVIEW_HEADING = /^\s*(?:#{1,6}\s*)?Outcome review\b[\s:.\-–—]*/i
+
+// HTML comments out of a text, repeated until none is left: removing one can join the text around
+// it into another. An unclosed one hides the rest of the text.
+function withoutComments(text) {
+  let previous
+  let current = text
+  do {
+    previous = current
+    current = current.replace(/<!--[\s\S]*?(?:-->|$)/g, '')
+  } while (current !== previous)
+  return current
+}
 
 // A PRD has a hypothesis when its "Hypothesis" section holds more than the template's comment
 // (ADR-0034, ADR-0094).
 export function hasHypothesis(body) {
   const section = (body ?? '').match(HYPOTHESIS_SECTION)?.[1] ?? ''
-  return section.replace(/<!--[\s\S]*?-->/g, '').trim() !== ''
+  return withoutComments(section).trim() !== ''
+}
+
+// An "Outcome review" comment is its heading and a result and decision after it (ADR-0094).
+function isOutcomeReview(comment, authors) {
+  return (
+    isHeadedBy(comment, { heading: OUTCOME_REVIEW, authors }) &&
+    (comment.body ?? '').replace(REVIEW_HEADING, '').trim() !== ''
+  )
 }
 
 // The review is the person's: only a comment of the App or the project account counts.
 function lacksOutcomeReview(io, { prd, config }) {
   const comments = readComments(io, { repository: config.github.repository, number: prd })
   const authors = trustedAuthors(config)
-  return !comments.some((c) => isHeadedBy(c, { heading: OUTCOME_REVIEW, authors }))
+  return !comments.some((c) => isOutcomeReview(c, authors))
 }
 
 /**

@@ -48,6 +48,15 @@ test('hasHypothesis: only a filled "Hypothesis" section counts, not the template
   assert.equal(hasHypothesis('## Hipótesis\r\nSe cree que X.\r\n'), true)
   assert.equal(hasHypothesis('## Problem\nHypothesis: none'), false)
   assert.equal(hasHypothesis(undefined), false)
+  assert.equal(
+    hasHypothesis('## Hypothesis ##\nSe cree que X.\n\n## Goals\n'),
+    true,
+    'closing hashes',
+  )
+  assert.equal(hasHypothesis('## Hypothesis ##\n<!-- Optional -->\n\n## Goals\n'), false)
+  // Removing one comment must not leave another one made of the text around it.
+  assert.equal(hasHypothesis('## Hypothesis\n<!<!---->-- hidden -->\n'), false)
+  assert.equal(hasHypothesis('## Hypothesis\n<!-- never closed\nSe cree que X.'), false)
 })
 
 test('close: a PRD without hypothesis closes with its last ticket, whatever its comments', () => {
@@ -75,10 +84,18 @@ test('close: a PRD with a hypothesis and no "Outcome review" is not closed and w
     comments: [
       { user: { login: 'someone', type: 'User' }, body: '## Outcome review\nx' },
       { user: person, body: 'We will do the outcome review later.' },
+      { user: person, body: '## Outcome review\n  \n' },
+      { user: person, body: 'Outcome review' },
     ],
   })
   close(stranger, { args: { numbers: [15] }, config: CONFIG })
   assert.equal(closedPrds(stranger).length, 0)
+})
+
+test('close: a PRD with "## Hypothesis ##" and no review stays open', () => {
+  const io = closeIo('## Hypothesis ##\nCreemos que A hará que B.\n\n## Goals\ny\n')
+  close(io, { args: { numbers: [15] }, config: CONFIG })
+  assert.equal(closedPrds(io).length, 0)
 })
 
 test('close: a PRD with a hypothesis and its "Outcome review" closes', () => {
