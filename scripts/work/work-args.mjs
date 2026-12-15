@@ -1,5 +1,5 @@
 import { checkOrderArgs } from './order/order-args.mjs'
-import { checkReviewArgs } from './review/review.mjs'
+import { checkReviewArgs, REVIEW_FLAGS, reviewFlag } from './review/review.mjs'
 import { checkVerifyArgs } from './verify/verify.mjs'
 import { HELP } from './work-help.mjs'
 
@@ -106,9 +106,7 @@ export function parseArgs(argv) {
       args[VERIFY_FLAGS[arg]] = true
     else if (Object.hasOwn(VERIFY_FLAGS, arg) && arg !== '--pull' && command === 'run')
       args[VERIFY_FLAGS[arg]] = true
-    else if (arg === '--wait' && command === 'review') args.wait = true
-    else if (arg === '--reviewer-clean' && command === 'review')
-      args.reviewerClean = rest[i + 1] === 'security' ? rest[++i] : true
+    else if (REVIEW_FLAGS.includes(arg) && command === 'review') i = reviewFlag(args, { rest, i })
     else if (arg === '--part' && command === 'pr') args.part = true
     else if (arg === '--by-person' && command === 'pr') args.byPerson = true
     else if (arg === '--replace' && args.subcommand === 'comment') args.replace = true

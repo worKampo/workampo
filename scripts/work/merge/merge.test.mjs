@@ -262,3 +262,44 @@ test('E3: no CodeQL check run at the head is not green', async () => {
   assert.match(outForged, /CodeQL \(missing\)/)
   assert.ok(!merges(forged), outForged)
 })
+
+test('E3: an S PR that moves a glob of the critical paths is the person`s merge', async () => {
+  const file = 'docs/procedures/critical-paths.md'
+  const io = mergeIo({ labels: ['size:S'], files: [file] })
+  const out = await runMerge(io)
+  assert.match(out, /own gates; lo fusiona la persona: docs\/procedures\/critical-paths\.md/)
+  assert.ok(!merges(io), out)
+})
+
+test('E3: an S PR that touches what the deploy runs (wrangler) is the person`s merge', async () => {
+  const io = mergeIo({ labels: ['size:S'], files: ['apps/api/wrangler.jsonc'] })
+  const out = await runMerge(io)
+  assert.match(out, /own gates; lo fusiona la persona: apps\/api\/wrangler\.jsonc/)
+  assert.ok(!merges(io), out)
+})
+
+test('E3: an own gate matches whatever the case of its path (Windows checkouts)', async () => {
+  for (const file of ['.Claude/settings.json', 'Scripts/work/merge/x.mjs', 'AGENTS.MD']) {
+    const io = mergeIo({ labels: ['size:S'], files: [file] })
+    const out = await runMerge(io)
+    assert.ok(out.includes(`own gates; lo fusiona la persona: ${file}`), out)
+    assert.ok(!merges(io), file)
+  }
+})
+
+test('E3: a path that differs only by case from another one is refused and named', async () => {
+  const added = 'apps/web/src/Main.tsx'
+  const master = ['apps/web/src/main.tsx']
+  const io = mergeIo({ files: [added], trees: { head: [...master, added], master } })
+  const out = await runMerge(io)
+  assert.match(out, /differ only by case.*lo fusiona la persona: apps\/web\/src\/Main\.tsx/)
+  assert.ok(out.includes('apps/web/src/main.tsx'), out)
+  assert.ok(!merges(io), out)
+
+  // A folder of another case lands in the same folder on a Windows checkout.
+  const folder = 'Apps/web/src/x.tsx'
+  const other = mergeIo({ files: [folder], trees: { head: [...master, folder], master } })
+  const outOther = await runMerge(other)
+  assert.match(outOther, /differ only by case.*lo fusiona la persona: Apps\/web\/src\/x\.tsx/)
+  assert.ok(!merges(other), outOther)
+})

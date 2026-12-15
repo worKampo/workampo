@@ -40,6 +40,16 @@ test('a file takes the strictest level that matches it', () => {
   assert.equal(levelOf('apps/x.ts', paths), 0)
 })
 
+test('a path matches its glob whatever its case, and ** and * take dot folders', () => {
+  const paths = [
+    { glob: 'packages/DB/migrations/**', level: 1 },
+    { glob: 'modules/*/src/billing/**', level: 1 },
+  ]
+  assert.equal(levelOf('Packages/db/Migrations/0001_x.sql', paths), 1)
+  assert.equal(levelOf('packages/db/migrations/.x/0001_x.sql', paths), 1)
+  assert.equal(levelOf('modules/.hidden/src/billing/a.ts', paths), 1)
+})
+
 test('comments, blank lines and spacing of JS, TS and JSON do not count', () => {
   const after = '// note\n/**\n * Why.\n */\nconst  x = 1 /* inline */\n\n'
   assert.ok(same('a.ts', 'const x = 1\n', after))
@@ -101,6 +111,45 @@ test('a shebang, a scan error or an unterminated SQL quote counts', () => {
   assert.ok(!same('a.ts', 'const v = (', 'const v = ( // x'))
   assert.ok(!same('m.sql', "SELECT 'a", "SELECT 'a -- b"))
   assert.ok(!same('m.sql', 'SELECT 1; /* a', 'SELECT 1; /* b'))
+})
+
+test('a comment that moves a line break the parser reads (ASI) counts', () => {
+  assert.ok(
+    !same(
+      'a.ts',
+      'function f() { return m && check() }',
+      'function f() { return /*\n*/ m && check() }',
+    ),
+  )
+  assert.ok(
+    !same('a.ts', 'function f(c) { return isMember(c) }', 'function f(c) { return\n isMember(c) }'),
+  )
+  assert.ok(!same('a.mjs', 'a++\nb\n', 'a\n++b\n'))
+  assert.ok(
+    same(
+      'a.ts',
+      'function f() { return m && check() }',
+      'function f() {\n  // why\n  return m && check()\n}',
+    ),
+  )
+})
+
+test('a comment the tools read (pure marks, ts and lint directives, bundler hints) counts', () => {
+  const code = 'app.use(csrf())\n'
+  assert.ok(!same('a.ts', code, `/* @__PURE__ */ ${code}`))
+  assert.ok(!same('a.ts', code, `/* #__PURE__ */ ${code}`))
+  assert.ok(!same('a.ts', code, `// @ts-nocheck\n${code}`))
+  assert.ok(!same('a.ts', `// @ts-expect-error\n${code}`, code))
+  assert.ok(!same('a.tsx', code, `/** @jsxImportSource x */\n${code}`))
+  assert.ok(!same('a.ts', code, `// biome-ignore lint/x: y\n${code}`))
+  assert.ok(!same('a.ts', code, `// eslint-disable-next-line\n${code}`))
+  const load = (hint) => `const m = import(${hint}'./a.mjs')\n`
+  assert.ok(!same('a.mjs', load(''), load('/* @vite-ignore */ ')))
+  assert.ok(!same('a.mjs', load(''), load('/* webpackIgnore: true */ ')))
+  // Moved to another call, or only on one side, it counts; unchanged where it was, it does not.
+  const two = (first, second) => `${first}a()\n${second}b()\n`
+  assert.ok(!same('a.ts', two('/* @__PURE__ */ ', ''), two('', '/* @__PURE__ */ ')))
+  assert.ok(same('a.ts', two('/* @__PURE__ */ ', ''), two('// why\n/* @__PURE__ */ ', '')))
 })
 
 test('YAML, shell and any other extension always count', () => {

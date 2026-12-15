@@ -110,6 +110,15 @@ const blob = (contents, side) => (args) => {
   return text
 }
 
+// `git ls-tree -r --name-only -z <rev>`: the paths of a tree; by default the diff's own paths.
+const TREE = 'git ls-tree -r --name-only -z'
+const diffPaths = (files) => files.flatMap((f) => (typeof f === 'string' ? [f] : [f.path, f.from]))
+const tree = (paths) =>
+  paths
+    .filter(Boolean)
+    .map((path) => `${path}\0`)
+    .join('')
+
 export function mergeIo({
   checks = GREEN,
   suites = SUITES,
@@ -120,6 +129,7 @@ export function mergeIo({
   labels = ['size:M', 'type:chore'],
   files = [DOC],
   contents = {},
+  trees = {},
   behind = '0',
   base = 'master',
   status = '',
@@ -139,6 +149,8 @@ export function mergeIo({
     [DIFF]: nameStatus(files),
     [`git cat-file blob ${BASE}:`]: blob(contents, 'before'),
     [`git cat-file blob ${HEAD}:`]: blob(contents, 'after'),
+    [`${TREE} ${HEAD}`]: tree(trees.head ?? diffPaths(files)),
+    [`${TREE} ${MASTER}`]: tree(trees.master ?? diffPaths(files)),
     [`gh api ${REPO}/pulls/7/comments`]: lines(threads),
     [`gh api ${REPO}/pulls/7/reviews`]: lines(reviews),
     [`gh api ${REPO}/pulls/7 --jq .base.ref`]: `${base}\n`,

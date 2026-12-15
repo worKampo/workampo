@@ -21,33 +21,59 @@ export function parseCriticalPaths(text) {
   return paths
 }
 
+// Whether a repo path matches a glob as a Windows checkout sees it: case does not matter, and `*`
+// and `**` take a segment that starts with a dot as any other.
+export function matchesPath(file, glob) {
+  const plain = (text) => text.toLowerCase().replace(/(^|\/)\./g, '$1\u00b7')
+  return matchesGlob(plain(file), plain(glob))
+}
+
 // 1 or 2, the strictest level whose glob matches; 0 outside every critical path.
 export function levelOf(file, paths) {
-  const levels = paths.filter(({ glob }) => matchesGlob(file, glob)).map(({ level }) => level)
+  const levels = paths.filter(({ glob }) => matchesPath(file, glob)).map(({ level }) => level)
   return levels.length ? Math.min(...levels) : 0
 }
 
 const JS = /\.(?:[cm]?[jt]sx?|jsonc?)$/
 const SQL = /\.sql$/
-const { FirstJSDocNode, LastJSDocNode } = ts.SyntaxKind
+const { FirstJSDocNode, LastJSDocNode, JsxText } = ts.SyntaxKind
+// Comments a tool reads: tree-shaking marks, TypeScript and lint directives, bundler hints.
+const DIRECTIVE = /@__|#__|@ts-|@jsx|biome-ignore|eslint-|vite-ignore|webpackIgnore|@vite/
+const printer = ts.createPrinter({ removeComments: true })
 
-// The tokens of a JS, TS or JSON text with no comment: the parser's leaves, so a `//` or a `*`
-// inside a template, a regular expression or JSX text stays code. A shebang is code. Null when the
-// text does not parse.
+// A JS, TS or JSON text with no comment, as a list to compare: its tokens, the parser's leaves, so a
+// `//` or a `*` inside a template, a regular expression or JSX text stays code; and for JS and TS the
+// printer's text with its spacing made one space, so a comment that moves a line break the parser
+// reads (ASI) counts while layout does not. A shebang is code; each directive comment stays, with
+// the index of the token it precedes. Null when the text does not parse.
 function jsTokens(file, text) {
-  const kind = /\.jsonc?$/.test(file) ? ts.ScriptKind.JSON : undefined
+  const json = /\.jsonc?$/.test(file)
+  const kind = json ? ts.ScriptKind.JSON : undefined
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, kind)
   if (source.parseDiagnostics.length) return null
-  const tokens = text.startsWith('#!') ? [text.split('\n')[0].trim()] : []
+  const tokens = []
+  const directives = []
   const visit = (node) => {
     if (node.kind >= FirstJSDocNode && node.kind <= LastJSDocNode) return
     const children = node.getChildren(source)
     if (children.length) return children.forEach(visit)
+    // The trivia before each leaf hold every comment (those before its first line break are, for
+    // TypeScript, the previous token's trailing ones); JSX text has none, a `//` in it is text.
+    // At the start of the file both give the same ones: each is taken once, by where it starts.
+    const comments = new Map()
+    if (node.kind !== JsxText)
+      for (const ranges of [ts.getTrailingCommentRanges, ts.getLeadingCommentRanges])
+        for (const { pos, end } of ranges(text, node.pos) ?? [])
+          comments.set(pos, text.slice(pos, end))
+    for (const comment of comments.values())
+      if (DIRECTIVE.test(comment)) directives.push(`directive ${tokens.length} ${comment}`)
     const token = node.getText(source)
     if (token) tokens.push(`${node.kind} ${token}`)
   }
   visit(source)
-  return tokens
+  const shebang = text.startsWith('#!') ? [text.split('\n')[0].trim()] : []
+  const printed = json ? [] : [printer.printFile(source).replace(/\s+/g, ' ')]
+  return [...shebang, ...tokens, ...printed, ...directives]
 }
 
 // Where each quote of SQL closes: '' and "" escape their quote, `` likewise, [ ] has no escape.

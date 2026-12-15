@@ -1,7 +1,8 @@
 // `pnpm work merge <pr>`: in the no-customers mode (work.noCustomers), the App squash-merges a PR of
 // a size:S or size:M ticket when every gate passes; otherwise it lists every missing gate and
-// merges nothing. Level 1 critical paths, size:L and merge's own gates are the person's merge. It
-// runs only from a clean master at origin/master, so master's code and files judge the PR.
+// merges nothing. Level 1 critical paths, size:L, merge's own gates and a path that differs only by
+// case from another are the person's merge. It runs only from a clean master at origin/master, so
+// master's code and files judge the PR.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -14,8 +15,8 @@ import { tryRun } from '../github-cli.mjs'
 import { CODEQL, CODERABBIT, ghList, SOURCERY } from '../review/reviewers.mjs'
 import { openAlerts, unansweredThreads } from '../review/threads.mjs'
 import { ticketLabels } from '../review/wait.mjs'
-import { fetchHead, masterCheckout, readDiff } from './checkout.mjs'
-import { diffGate } from './diff-gates.mjs'
+import { fetchHead, masterCheckout, readDiff, treePaths } from './checkout.mjs'
+import { caseCollisions, diffGate } from './diff-gates.mjs'
 import { baseGate, behindGate, ciGate, sizeGate } from './gates.mjs'
 import { codeqlGate, passGate, reviewsGate, threadsGate } from './review-gates.mjs'
 
@@ -28,7 +29,8 @@ export const MERGE_HELP = `  merge <pr> [--dry-run]  With work.noCustomers, from
                           requires among them), the head is not behind master, CodeRabbit reviewed it,
                           no review requests changes, no reviewer thread is unanswered, no CodeQL alert
                           is open, the reviewer pass (and the security pass for level 2) is at the head
-                          and the diff touches no level 1 critical path nor merge's own gates;
+                          and the diff touches no level 1 critical path nor merge's own gates, nor
+                          has a path that differs only by case from another at the head or on master;
                           otherwise it lists what is missing and merges nothing`
 
 // The status check contexts the ruleset of master requires, from master's checkout.
@@ -64,6 +66,7 @@ function missingGates(io, { repository, number, config, sha, master }) {
   const { files, contentOf } = readDiff(io, { master, sha })
   const paths = parseCriticalPaths(readFileSync(join(ROOT, CRITICAL_PATHS_FILE), 'utf8'))
   const { level1, level2 } = criticalFiles({ files, paths, contentOf })
+  const collisions = caseCollisions({ files, paths: treePaths(io, [sha, master]) })
 
   return [
     ...sizeGate(ticketLabels(io, { repository, number })?.map((label) => label.name)),
@@ -86,7 +89,7 @@ function missingGates(io, { repository, number, config, sha, master }) {
       number,
       level2,
     }),
-    ...diffGate({ files, level1 }),
+    ...diffGate({ files, level1, collisions }),
   ]
 }
 

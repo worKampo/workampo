@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import {
   ANSWER,
   APP,
+  HEAD,
   INLINE,
   mergeIo,
   merges,
@@ -12,6 +13,7 @@ import {
   SECURITY_PASS,
   SUITES,
 } from './merge.test-support.mjs'
+import { passGate } from './review-gates.mjs'
 
 // The gates a security review added to `pnpm work merge`: wider own gates, the security pass for
 // level 2, a CodeRabbit review, no changes requested, every check suite done, one size label and a
@@ -47,6 +49,24 @@ const OWN = [
   'apps/api/tsconfig.json',
   'modules/_core/vitest.config.ts',
   'apps/web/playwright.config.ts',
+  'docs/procedures/critical-paths.md',
+  'docs/agents/reviewer.md',
+  'docs/process/review.md',
+  'AGENTS.md',
+  'CLAUDE.md',
+  'apps/api/wrangler.json',
+  'apps/api/wrangler.jsonc',
+  'apps/web/wrangler.toml',
+  'apps/web/vite.config.ts',
+  'vite.config.mjs',
+  'apps/web/biome.json',
+  'modules/_core/biome.jsonc',
+  '.gitignore',
+  'apps/web/.gitignore',
+  '.gitattributes',
+  '.nvmrc',
+  'scripts/.hidden/x.mjs',
+  '.github/x/package.json',
 ]
 
 test('B3: every file under an own gate is left to the person', async () => {
@@ -75,25 +95,31 @@ test('B3: product code and docs outside every gate still merge', async () => {
   assert.ok(merges(io), out)
 })
 
+// Every level 2 critical path is an own gate too, so a level 2 diff is the person's merge; the
+// security pass is still listed when it is missing, and the gate passes with both passes.
 const WRANGLER = 'apps/api/wrangler.jsonc'
 const level2 = (before, after) => ({
   files: [WRANGLER],
   contents: { [WRANGLER]: { before, after } },
 })
+const SECURITY_MISSING = /No security reviewer pass/
 
 test('a level 2 diff needs the security pass at the head too', async () => {
   const io = mergeIo({ ...level2('{"a": 1}\n', '{"a": 2}\n'), issueComments: [PASS] })
   const out = await runMerge(io)
-  assert.match(out, /security/)
+  assert.match(out, SECURITY_MISSING)
   assert.match(out, /--reviewer-clean security/)
   assert.ok(!merges(io), out)
 
-  const both = mergeIo({
-    ...level2('{"a": 1}\n', '{"a": 2}\n'),
-    issueComments: [PASS, SECURITY_PASS],
-  })
+  const comments = [PASS, SECURITY_PASS]
+  assert.deepEqual(
+    passGate({ comments, app: APP.login, sha: HEAD, number: 7, level2: [WRANGLER] }),
+    [],
+  )
+  const both = mergeIo({ ...level2('{"a": 1}\n', '{"a": 2}\n'), issueComments: comments })
   const outBoth = await runMerge(both)
-  assert.ok(merges(both), outBoth)
+  assert.doesNotMatch(outBoth, SECURITY_MISSING)
+  assert.match(outBoth, /own gates; lo fusiona la persona: apps\/api\/wrangler\.jsonc/)
 })
 
 test('the security pass does not replace the plain one, and counts only by the App', async () => {
@@ -105,14 +131,14 @@ test('the security pass does not replace the plain one, and counts only by the A
   const stranger = { ...SECURITY_PASS, user: { login: 'someone', type: 'User' } }
   const io = mergeIo({ ...level2('{"a": 1}\n', '{"a": 2}\n'), issueComments: [PASS, stranger] })
   const out = await runMerge(io)
-  assert.match(out, /security/)
+  assert.match(out, SECURITY_MISSING)
   assert.ok(!merges(io), out)
 })
 
 test('a level 2 file whose change is only comments needs no security pass', async () => {
   const io = mergeIo({ ...level2('{"a": 1}\n', '// why\n{"a": 1}\n'), issueComments: [PASS] })
   const out = await runMerge(io)
-  assert.ok(merges(io), out)
+  assert.doesNotMatch(out, SECURITY_MISSING)
 })
 
 test('a PR with no review nor review comment by CodeRabbit is not merged', async () => {

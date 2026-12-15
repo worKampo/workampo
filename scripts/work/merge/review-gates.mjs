@@ -33,8 +33,8 @@ export function passGate({ comments, app, sha, number, level2 = [] }) {
     .filter((kind) => !has(kind))
     .map((kind) =>
       kind
-        ? `No ${kind} reviewer pass at the head ${sha.slice(0, 7)} (level 2 critical paths: ${level2.join(', ')}): after a clean ${kind} pass of the reviewer subagent, pnpm work review ${number} --reviewer-clean ${kind}.`
-        : `No reviewer pass at the head ${sha.slice(0, 7)}: after a clean pass of the reviewer subagent, pnpm work review ${number} --reviewer-clean.`,
+        ? `No ${kind} reviewer pass at the head ${sha.slice(0, 7)} (level 2 critical paths: ${level2.join(', ')}): after a clean ${kind} pass of the reviewer subagent, pnpm work review ${number} --reviewer-clean ${kind} <the SHA it reviewed>.`
+        : `No reviewer pass at the head ${sha.slice(0, 7)}: after a clean pass of the reviewer subagent, pnpm work review ${number} --reviewer-clean <the SHA it reviewed>.`,
     )
 }
 

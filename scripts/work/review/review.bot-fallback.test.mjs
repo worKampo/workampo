@@ -59,7 +59,10 @@ test('E1: a bot skip of a PR the App opened proposes going back to the person op
 
 test('E1: --reviewer-clean posts, as the App, a comment with the PR head SHA', async () => {
   const io = reviewIo()
-  await review(io, { args: { numbers: [7], reviewerClean: true }, config: NO_CUSTOMERS })
+  await review(io, {
+    args: { numbers: [7], reviewerClean: true, reviewedSha: HEAD },
+    config: NO_CUSTOMERS,
+  })
   const posted = [
     ...io.inputs,
     ...io.calls.filter((c) => /comment|comments/.test(c.join(' '))).map((c) => c.join(' ')),

@@ -204,10 +204,14 @@ test('pr takes --part and --by-person; no other command does', () => {
   assert.throws(() => parseArgs(['close', '3', '--part']), /Unknown option/)
 })
 
+// The head the reviewer saw: `pnpm work review` posts the pass only while it is still the PR's head.
+const SEEN = 'c'.repeat(40)
+
 test('--reviewer-clean is accepted only on review, alone', () => {
-  assert.equal(parseArgs(['review', '7', '--reviewer-clean']).reviewerClean, true)
-  assert.throws(() => parseArgs(['review', '7', '--reviewer-clean', '--wait']), /alone/)
-  assert.throws(() => parseArgs(['pr', '7', '--reviewer-clean']))
+  const args = parseArgs(['review', '7', '--reviewer-clean', SEEN])
+  assert.deepEqual([args.reviewerClean, args.reviewedSha], [true, SEEN])
+  assert.throws(() => parseArgs(['review', '7', '--reviewer-clean', SEEN, '--wait']), /alone/)
+  assert.throws(() => parseArgs(['pr', '7', '--reviewer-clean', SEEN]))
   assert.match(HELP, /--reviewer-clean/)
 })
 
@@ -220,10 +224,22 @@ test('merge takes one PR number and --dry-run; it is in the help', () => {
   assert.match(HELP, /merge <pr>/)
 })
 
-test('--reviewer-clean takes an optional kind, security; nothing else', () => {
-  assert.equal(parseArgs(['review', '7', '--reviewer-clean', 'security']).reviewerClean, 'security')
-  assert.deepEqual(parseArgs(['review', '7', '--reviewer-clean', 'security']).numbers, [7])
-  assert.equal(parseArgs(['review', '--reviewer-clean', '7']).reviewerClean, true)
-  assert.throws(() => parseArgs(['review', '7', '--reviewer-clean', 'style']))
-  assert.match(HELP, /--reviewer-clean \[security\]/)
+test('--reviewer-clean takes an optional kind, security, and the SHA the reviewer saw', () => {
+  const security = parseArgs(['review', '7', '--reviewer-clean', 'security', SEEN])
+  assert.deepEqual([security.reviewerClean, security.reviewedSha], ['security', SEEN])
+  assert.deepEqual(security.numbers, [7])
+  assert.deepEqual(parseArgs(['review', '--reviewer-clean', SEEN, '7']).numbers, [7])
+  assert.equal(parseArgs(['review', '7', '--reviewer-clean', SEEN.toUpperCase()]).reviewedSha, SEEN)
+  assert.throws(() => parseArgs(['review', '7', '--reviewer-clean', 'style', SEEN]))
+  assert.match(HELP, /--reviewer-clean \[security\] <sha>/)
+})
+
+test('--reviewer-clean without the full SHA the reviewer saw is a usage error', () => {
+  for (const rest of [[], ['security'], ['abc1234'], ['security', '--wait']])
+    assert.throws(
+      () => parseArgs(['review', '7', '--reviewer-clean', ...rest]),
+      /--reviewer-clean \[security\] <sha>/,
+      rest.join(' '),
+    )
+  assert.throws(() => parseArgs(['review', '--reviewer-clean', '7']), /<sha>/)
 })

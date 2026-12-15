@@ -73,3 +73,9 @@ export function readDiff(io, { master, sha }) {
   }
   return { files: [...sides.keys()], contentOf }
 }
+
+// Every path of the trees at these revisions.
+export const treePaths = (io, revs) =>
+  revs.flatMap((rev) =>
+    io.run('git', ['ls-tree', '-r', '--name-only', '-z', rev]).split('\0').filter(Boolean),
+  )

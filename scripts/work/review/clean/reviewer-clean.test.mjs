@@ -20,8 +20,9 @@ function ioWith(issueComments, { head = HEAD, overrides = {} } = {}) {
   return fakeIo(responses)
 }
 const posts = (io) => io.calls.filter((c) => c.join(' ').startsWith(POST))
-const run = (io, reviewerClean = true) =>
-  review(io, { args: { numbers: [7], reviewerClean }, config: WITH_EMAIL })
+// `seen`: the head the reviewer saw, the PR's head unless a test moves it.
+const run = (io, { kind = true, seen = HEAD } = {}) =>
+  review(io, { args: { numbers: [7], reviewerClean: kind, reviewedSha: seen }, config: WITH_EMAIL })
 
 test('--reviewer-clean posts exactly "Reviewer pass: clean at <head sha>" as the App', async () => {
   const io = ioWith([])
@@ -45,7 +46,7 @@ test('--reviewer-clean ignores a pass by someone else and posts again after a ne
 
   const newHead = 'a'.repeat(40)
   const again = ioWith([{ id: 1, user: APP, body: PASS }], { head: newHead })
-  await run(again)
+  await run(again, { seen: newHead })
   assert.ok(posts(again)[0].includes(`body=Reviewer pass: clean at ${newHead}`))
 })
 
@@ -58,12 +59,12 @@ test('--reviewer-clean needs the App token', async () => {
 
 test('--reviewer-clean security posts "Reviewer pass (security): clean at <head sha>"', async () => {
   const io = ioWith([{ id: 1, user: APP, body: PASS }])
-  await run(io, 'security')
+  await run(io, { kind: 'security' })
   assert.equal(posts(io).length, 1)
   assert.ok(posts(io)[0].includes(`body=Reviewer pass (security): clean at ${HEAD}`))
 
   const again = ioWith([{ id: 2, user: APP, body: `Reviewer pass (security): clean at ${HEAD}` }])
-  await run(again, 'security')
+  await run(again, { kind: 'security' })
   assert.equal(posts(again).length, 0)
 })
 
@@ -76,5 +77,27 @@ test('--reviewer-clean checks the App identity like --reply: another account pos
     },
   })
   await assert.rejects(run(io), /not a token of the agents' App/)
+  assert.equal(posts(io).length, 0)
+})
+
+test('--reviewer-clean posts only when the SHA the reviewer saw is the PR head', async () => {
+  const io = ioWith([])
+  await run(io, { kind: 'security', seen: HEAD })
+  assert.equal(posts(io).length, 1)
+  assert.ok(posts(io)[0].includes(`body=Reviewer pass (security): clean at ${HEAD}`))
+})
+
+test('--reviewer-clean with an older SHA is refused and posts nothing: review it again', async () => {
+  const older = 'e'.repeat(40)
+  for (const kind of [true, 'security']) {
+    const io = ioWith([])
+    await assert.rejects(run(io, { kind, seen: older }), /head moved: review it again/)
+    assert.equal(posts(io).length, 0)
+  }
+})
+
+test('--reviewer-clean without the SHA the reviewer saw posts nothing', async () => {
+  const io = ioWith([])
+  await assert.rejects(run(io, { seen: null }), /--reviewer-clean \[security\] <sha>/)
   assert.equal(posts(io).length, 0)
 })
