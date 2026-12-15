@@ -73,10 +73,10 @@ test('pr refuses 101 reviewable files before pnpm check, any commit or push, and
   assert.deepEqual(writeCalls(io), [FETCH])
 })
 
-test('pr refusing too many files explains the rule: split the ticket, PRs of at most 100', () => {
+test('pr refusing too many files explains the rule: several PRs, each of at most 100', () => {
   assert.throws(
     () => pr(prIo({ changed: sources(120) }), { args: WITH, config: CONFIG }),
-    /120 reviewable files, more than 100: split the ticket into tickets whose PRs have at most 100/,
+    /120 reviewable files, more than 100: deliver the ticket in several PRs \(pnpm work pr --part\), each with at most 100 reviewable files/,
   )
 })
 

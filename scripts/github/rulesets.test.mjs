@@ -109,11 +109,12 @@ test('the bypass rule allows the App only in master, with its id, on a PR and wi
   )
 })
 
-test('master has the agents App as its only App bypass, and the other rulesets have none', () => {
+test('with the no-customers switch on, the App is the only App bypass, on master; off, there is none', () => {
   const apps = (r) => r.bypass_actors.filter((a) => a.actor_type === 'Integration')
+  const expected = project.work.noCustomers === true ? [project.github.agentsApp.appId] : []
   assert.deepEqual(
     apps(rulesets.find((r) => r.name === 'master')).map((a) => a.actor_id),
-    [project.github.agentsApp.appId],
+    expected,
   )
   for (const r of rulesets.filter((x) => x.name !== 'master')) assert.deepEqual(apps(r), [])
 })
@@ -143,11 +144,9 @@ test('the check, linear history, no deletion and no force push on master have no
 test('the person and the App can skip only the approval', () => {
   const master = rulesets.find((r) => r.name === 'master')
   assert.deepEqual(types(master), ['pull_request'])
-  assert.deepEqual(master.bypass_actors.map((a) => a.actor_type).toSorted(), [
-    'Integration',
-    'OrganizationAdmin',
-    'RepositoryRole',
-  ])
+  const kinds = ['OrganizationAdmin', 'RepositoryRole']
+  if (project.work.noCustomers === true) kinds.unshift('Integration')
+  assert.deepEqual(master.bypass_actors.map((a) => a.actor_type).toSorted(), kinds)
 })
 
 // setup-repo.sh applies the files in glob order: the checks must exist before master drops them.

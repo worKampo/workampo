@@ -159,3 +159,21 @@ test('PR k: the first PR of a ticket has no part in its title', () => {
   pr(io, { args: WITH, config: NO_CUSTOMERS })
   assert.doesNotMatch(created(io)[0], /\(PR \d+\)/)
 })
+
+const specWrites = (io) => Object.keys(io.writes).filter((path) => path.includes('companies.md'))
+const addsSpec = (io) =>
+  io.calls.some((c) => c[1] === 'add' && c.some((a) => a.includes('companies.md')))
+
+test('E1: --part leaves @wip(#n) in the living specs: no tagging, no spec in the commit', () => {
+  const io = prIo()
+  pr(io, { args: { ...WITH, part: true }, config: NO_CUSTOMERS })
+  assert.deepEqual(specWrites(io), [])
+  assert.ok(!addsSpec(io))
+})
+
+test('E1: the last PR (no --part) still turns @wip(#n) into @issue(#n) in the specs', () => {
+  const io = prIo()
+  pr(io, { args: WITH, config: NO_CUSTOMERS })
+  assert.equal(specWrites(io).length, 1)
+  assert.ok(addsSpec(io))
+})

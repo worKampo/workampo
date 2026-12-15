@@ -32,7 +32,8 @@ export function sizeGate(size) {
 
 // Every check run completed as passed and the newest status of every context `success`; pending
 // counts as not green, and so does a head with no check at all or without a context the ruleset
-// of master requires (`required`): the App's bypass skips that rule.
+// of master requires (`required`). GitHub enforces those rules too (master-checks has no bypass);
+// this gate is a second guard.
 export function ciGate({ runs, statuses, sha, required = [] }) {
   const latest = new Map()
   for (const s of statuses) if (!latest.has(s.context)) latest.set(s.context, s)

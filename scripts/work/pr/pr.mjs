@@ -78,7 +78,8 @@ export function pr(io, { args, config }) {
   const reviewable = open ? null : countReviewable(io, { act, config })
   act('pnpm', ['check'], { isVisible: true })
 
-  const specs = tagSpecs(io, { number, args })
+  // The living specs keep @wip(#n) until the last PR of the ticket.
+  const specs = args.part ? [] : tagSpecs(io, { number, args })
   if (saved.isInHead || specs.length) {
     if (saved.isInHead) act('git', ['rm', '-r', '-q', '--', '.work'])
     if (specs.length) act('git', ['add', '--', ...specs])
@@ -137,7 +138,7 @@ export function pr(io, { args, config }) {
           ...warnings,
           ...(reviewable.length
             ? [
-                'Then comment "@coderabbitai review" on it: with fewer than 10 stars the repo gets no automatic review.',
+                'Then comment "@coderabbitai review" on it: it is asked once here because an automatic review would review every push.',
               ]
             : []),
           'Then tell the session the PR is open: the session, never you, runs pnpm work pr again (Plan and Progress comments as the App, card to Review).',

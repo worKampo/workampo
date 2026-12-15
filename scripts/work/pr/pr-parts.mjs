@@ -46,5 +46,5 @@ export function markParts(act, { issue, args, config }) {
     act('gh', ['issue', 'edit', String(issue.number), '--repo', repo, '--remove-label', PR_MORE])
 }
 
-// Ticket 496: with work.noCustomers the App opens the PR itself; --by-person keeps the person's flow.
+// With work.noCustomers the App opens the PR itself; --by-person keeps the person's flow.
 export const opensItself = (args, config) => config.work?.noCustomers === true && !args.byPerson

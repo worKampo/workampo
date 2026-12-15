@@ -34,7 +34,7 @@ export function countReviewable(io, { act, config }) {
   const files = reviewableFiles(changed, configText(io))
   if (files.length > MAX_FILES)
     throw new Error(
-      `${files.length} reviewable files, more than ${MAX_FILES}: split the ticket into tickets whose PRs have at most ${MAX_FILES} (docs/process/cycle.md).`,
+      `${files.length} reviewable files, more than ${MAX_FILES}: deliver the ticket in several PRs (pnpm work pr --part), each with at most ${MAX_FILES} reviewable files (docs/process/cycle.md).`,
     )
 
   return files
