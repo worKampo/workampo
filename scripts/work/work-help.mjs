@@ -8,9 +8,11 @@ export const HELP = `Usage: pnpm work <command> [args]
   resume [n] [--dry-run]  Switch to the ticket's branch and print where to continue
   start <n> [--out-of-order "<reason>"] [--dry-run]
                           Check the refinement's age, create the ticket's branch and .work/PROGRESS.md, move the card
-  pr [--title "<title>"] [--body-file <summary.md>] [--dry-run]
+  pr [--title "<title>"] [--body-file <summary.md>] [--part] [--by-person] [--dry-run]
                           On a ticket branch: pnpm check, @wip to @issue, remove .work/, push, open the PR;
-                          with the agents' token, print the person's command to open it, then run pr again
+                          with work.noCustomers the App opens it and asks CodeRabbit to review; otherwise (or with
+                          --by-person) print the person's command to open it, then run pr again.
+                          --part: more PRs of the ticket follow (label pr:more); without it, this is the last PR
   close <n> [--learning "<text>"] [--dry-run]
                           Close the issue as completed, move the card to Done, then sync
   sync [--dry-run]        Fast-forward the main folder's master to origin/master, only when it is

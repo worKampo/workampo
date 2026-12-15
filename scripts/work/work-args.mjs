@@ -106,6 +106,8 @@ export function parseArgs(argv) {
     else if (Object.hasOwn(VERIFY_FLAGS, arg) && arg !== '--pull' && command === 'run')
       args[VERIFY_FLAGS[arg]] = true
     else if (arg === '--wait' && command === 'review') args.wait = true
+    else if (arg === '--part' && command === 'pr') args.part = true
+    else if (arg === '--by-person' && command === 'pr') args.byPerson = true
     else if (arg === '--replace' && args.subcommand === 'comment') args.replace = true
     else if (arg === '--first') args.first = true
     else if (arg === '--remove') args.remove = true

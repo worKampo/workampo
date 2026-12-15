@@ -1,0 +1,66 @@
+import { join, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { PROGRESS_FILE, tryRun } from '../github-cli.mjs'
+import { tagIssue } from './pr-text.mjs'
+
+const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
+const PLAN_FILE = '.work/plan.md'
+const TASKS_FILE = '.work/tasks.md'
+const SPECS_DIR = 'modules/_core/docs'
+
+export const removalMessage = (number) => `chore: remove ticket ${number} temporaries before the PR`
+
+// Once removed, the temporaries are read back from the commit before the removal, so a re-run
+// after a failure still posts the "Plan" and "Progress" comments.
+export function readTemporaries(number, io) {
+  const files = [PROGRESS_FILE, PLAN_FILE, TASKS_FILE]
+  const isInHead = files.some(
+    (file) => tryRun(io, { command: 'git', args: ['cat-file', '-e', `HEAD:${file}`] }) !== null,
+  )
+  const removal = isInHead
+    ? null
+    : tryRun(io, {
+        command: 'git',
+        args: ['log', '-1', '--format=%H', '--fixed-strings', '--grep', removalMessage(number)],
+      })?.trim()
+  let ref = null
+  if (isInHead) ref = 'HEAD'
+  else if (removal) ref = `${removal}^`
+  const read = (file) =>
+    ref ? tryRun(io, { command: 'git', args: ['show', `${ref}:${file}`] }) : null
+  return {
+    isInHead,
+    read,
+    progress: read(PROGRESS_FILE),
+    plan: read(PLAN_FILE),
+    tasks: read(TASKS_FILE),
+  }
+}
+
+export function readSummary(io, { path, saved }) {
+  try {
+    return io.readFile(path)
+  } catch (error) {
+    const fromHistory = saved.read(path.replace(/\\/g, '/').replace(/^\.\//, ''))
+    if (fromHistory === null) throw error
+    return fromHistory
+  }
+}
+
+export function tagSpecs(io, { number, args }) {
+  const changed = []
+  // Recursive: a large domain becomes a folder of specs.
+  for (const entry of io.list(join(ROOT, SPECS_DIR), { recursive: true })) {
+    const name = entry.split(sep).join('/')
+    if (!name.endsWith('.md')) continue
+    const path = join(ROOT, SPECS_DIR, name)
+    const text = io.readFile(path)
+    const tagged = tagIssue(text, number)
+    if (tagged === text) continue
+    changed.push(`${SPECS_DIR}/${name}`)
+    if (args.dryRun)
+      io.log(`Would replace @wip(#${number}) with @issue(#${number}) in ${SPECS_DIR}/${name}`)
+    else io.writeFile(path, tagged)
+  }
+  return changed
+}

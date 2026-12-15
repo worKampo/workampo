@@ -9,13 +9,6 @@ import { prResponses } from './pr.test-support.mjs'
 // "@coderabbitai review". `--by-person` is the person's flow (the fallback). `--part` marks a ticket
 // that has more PRs to come with the label `pr:more`.
 
-// The node:test equivalent of `it.fails`: green while the body still throws, red once the behaviour
-// exists, so the mark is removed then.
-const fails = (name, body) =>
-  test(name, async () => {
-    await assert.rejects(async () => body())
-  })
-
 const NO_CUSTOMERS = { ...CONFIG, work: { ...CONFIG.work, noCustomers: true } }
 const SPEC = 'Rule: invite @wip(#15)'
 const FILES = { 'modules/_core/docs/companies.md': SPEC, 'summary.md': 'Adds invitations.' }
@@ -37,7 +30,7 @@ const requestsReview = (io) =>
   io.inputs.some((text) => text.trim() === REQUEST) ||
   io.calls.some((c) => c[1] === 'pr' && c[2] === 'comment' && c.includes(REQUEST))
 
-fails('E1: with work.noCustomers on, the App opens the PR itself', () => {
+test('E1: with work.noCustomers on, the App opens the PR itself', () => {
   const io = prIo()
   pr(io, { args: WITH, config: NO_CUSTOMERS })
   const [open] = created(io)
@@ -51,7 +44,7 @@ fails('E1: with work.noCustomers on, the App opens the PR itself', () => {
   assert.doesNotMatch(io.output.join('\n'), /Open the PR with your account/)
 })
 
-fails('E1: and it comments "@coderabbitai review" on the PR it opened, after opening it', () => {
+test('E1: and it comments "@coderabbitai review" on the PR it opened, after opening it', () => {
   const io = prIo()
   pr(io, { args: WITH, config: NO_CUSTOMERS })
   assert.ok(requestsReview(io), io.calls.map((c) => c.join(' ')).join('\n'))
@@ -77,7 +70,7 @@ test('E1: --by-person keeps the person opening the PR even with work.noCustomers
   assert.ok(!requestsReview(io))
 })
 
-fails('E1: --part marks the ticket with the label pr:more', () => {
+test('E1: --part marks the ticket with the label pr:more', () => {
   const io = prIo()
   pr(io, { args: { ...WITH, part: true }, config: NO_CUSTOMERS })
   const labelled = io.calls.filter((c) => c[1] === 'issue' && c.includes('pr:more'))
@@ -87,7 +80,7 @@ fails('E1: --part marks the ticket with the label pr:more', () => {
   )
 })
 
-fails('E1: pr without --part removes pr:more from a ticket that carried it', () => {
+test('E1: pr without --part removes pr:more from a ticket that carried it', () => {
   const io = prIo({
     'gh issue view 15': { ...ISSUE_15, labels: [...ISSUE_15.labels, { name: 'pr:more' }] },
   })
@@ -97,4 +90,72 @@ fails('E1: pr without --part removes pr:more from a ticket that carried it', () 
     removed.some((c) => c.includes('--remove-label')),
     io.calls.map((c) => c.join(' ')).join('\n'),
   )
+})
+
+test('E1: --part creates the label pr:more before adding it', () => {
+  const io = prIo()
+  pr(io, { args: { ...WITH, part: true }, config: NO_CUSTOMERS })
+  const calls = io.calls.map((c) => c.join(' '))
+  const createAt = calls.findIndex((c) => c.startsWith('gh label create pr:more'))
+  const addAt = calls.findIndex((c) => c.includes('--add-label pr:more'))
+  assert.ok(createAt >= 0 && addAt > createAt, calls.join('\n'))
+})
+
+test('E1: --part leaves the label alone when the ticket already carries it', () => {
+  const io = prIo({
+    'gh issue view 15': { ...ISSUE_15, labels: [...ISSUE_15.labels, { name: 'pr:more' }] },
+  })
+  pr(io, { args: { ...WITH, part: true }, config: NO_CUSTOMERS })
+  assert.deepEqual(
+    io.calls.filter((c) => c[1] === 'issue' && c[2] === 'edit'),
+    [],
+  )
+})
+
+test('E1: a ticket without the label is not edited on its last PR', () => {
+  const io = prIo()
+  pr(io, { args: WITH, config: NO_CUSTOMERS })
+  assert.deepEqual(
+    io.calls.filter((c) => c[1] === 'issue' && c[2] === 'edit'),
+    [],
+  )
+})
+
+test('E1: --part with --by-person still marks the ticket and opens nothing', () => {
+  const io = prIo()
+  pr(io, { args: { ...WITH, part: true, byPerson: true }, config: NO_CUSTOMERS })
+  assert.deepEqual(created(io), [])
+  assert.ok(io.calls.some((c) => c.includes('--add-label') && c.includes('pr:more')))
+})
+
+const MERGED = [
+  { number: 40, headRefName: BRANCH_15, isCrossRepository: false },
+  { number: 41, headRefName: 'feature/16-other', isCrossRepository: false },
+]
+// One response for every `gh pr list`: the open query (--head) must see none of them.
+const withMerged = () =>
+  prIo({
+    'gh pr list': (args) => (args.includes('--head') ? [] : MERGED),
+  })
+
+test('PR k: a ticket with a merged PR opens the second one, named as such', () => {
+  const io = withMerged()
+  pr(io, { args: WITH, config: NO_CUSTOMERS })
+  const [open] = created(io)
+  assert.ok(open, writeCalls(io).join('\n'))
+  assert.match(open, /--title .*\(PR 2\)/)
+  const body = Object.entries(io.writes).find(([path]) => path.includes('workampo-pr-15-2'))?.[1]
+  assert.match(body ?? '', /^PRD #12\nTicket #15\nPR 2 of the ticket\n/)
+})
+
+test("PR k: the person's command names the part too", () => {
+  const io = withMerged()
+  pr(io, { args: { ...WITH, byPerson: true }, config: NO_CUSTOMERS })
+  assert.match(io.output.join('\n'), /--title '[^']*\(PR 2\)'/)
+})
+
+test('PR k: the first PR of a ticket has no part in its title', () => {
+  const io = prIo()
+  pr(io, { args: WITH, config: NO_CUSTOMERS })
+  assert.doesNotMatch(created(io)[0], /\(PR \d+\)/)
 })

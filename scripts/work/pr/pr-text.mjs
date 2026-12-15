@@ -13,8 +13,14 @@ export function tagIssue(text, number) {
   return text.replaceAll(`@wip(#${number})`, `@issue(#${number})`)
 }
 
-export function prTitle(issue, title) {
-  if (title) return title
+export const prTitle = (issue, title) => title ?? generatedTitle(issue)
+
+// The second PR of a ticket and the later ones say which part they are.
+export function titleOfPart(title, part) {
+  return part > 1 && !/\(PR \d+\)$/.test(title) ? `${title} (PR ${part})` : title
+}
+
+function generatedTitle(issue) {
   const type = TYPE_BY_LABEL.find(([label]) => hasLabel(issue, label))?.[1] ?? 'chore'
   const subject = issue.title.trim().replace(/\.$/, '')
   return `${type}: ${subject[0].toLowerCase()}${subject.slice(1)}`
@@ -34,10 +40,11 @@ export const PLACEHOLDER = '<!-- Filled by the agent:'
 export const summaryText = (summary) =>
   summary?.replace(/^(?:[ \t]*\r?\n)*[ ]{0,3}## Summary[ \t]*(\r?\n[ \t]*)*\r?\n/, '').trimEnd()
 
-export function prBody({ number, parent, summary }) {
+export function prBody({ number, parent, summary, part = 1 }) {
   const text = summaryText(summary)
+  const partLine = part > 1 ? `\nPR ${part} of the ticket` : ''
 
-  return `${parent ? `PRD #${parent}` : 'PRD: none'}\nTicket #${number}
+  return `${parent ? `PRD #${parent}` : 'PRD: none'}\nTicket #${number}${partLine}
 
 ## Summary
 

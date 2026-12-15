@@ -195,3 +195,11 @@ test('board takes only move or sort', () => {
 test('--after on another command is still refused', () => {
   assert.throws(() => parseArgs(['close', '15', '--after', '3']), /close takes no --after/)
 })
+
+test('pr takes --part and --by-person; no other command does', () => {
+  const args = parseArgs(['pr', '--part', '--by-person'])
+  assert.equal(args.part, true)
+  assert.equal(args.byPerson, true)
+  assert.equal(parseArgs(['pr']).part, undefined)
+  assert.throws(() => parseArgs(['close', '3', '--part']), /Unknown option/)
+})
