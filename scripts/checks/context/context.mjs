@@ -96,6 +96,19 @@ export function createContext({ env, run = defaultRun, commitEmail }) {
             ),
           ),
       ),
+    // One file's patch with no context, named as a literal path.
+    patch: (path) =>
+      once(`patch:${path}`, () =>
+        git([
+          'diff',
+          '-U0',
+          '--no-color',
+          '--no-ext-diff',
+          `${base}...${head}`,
+          '--',
+          `:(literal)${path}`,
+        ]),
+      ),
     tree: () =>
       once('tree', () => git(['ls-tree', '-r', '--name-only', head]).split('\n').filter(Boolean)),
     // `git grep` exits 1 when nothing matches.

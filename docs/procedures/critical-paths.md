@@ -1,12 +1,17 @@
 # Critical paths
 
-Paths of the critical zones of [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md): session, isolation, migrations, billing, secrets. A PR whose diff touches one needs `size:L` on its issue; the Size check of `pnpm check:pr` fails otherwise ([traceability](traceability.md#ci-checks)).
+Paths of the critical zones of [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md), in two levels. The Size check of `pnpm check:pr` applies them ([traceability](traceability.md#ci-checks)):
+
+- **Level 1**, the critical product (session, isolation, migrations, billing, secrets): a PR whose diff touches one needs `size:L` on its issue; the check fails otherwise.
+- **Level 2**, the harness and the infrastructure: any size; the check passes and warns that the reviewer's security pass is needed.
+
+A critical file counts only if its diff changes a line that is neither blank nor a comment of its language: `//`, `/*`, `*` in JS, TS and JSONC (a block comment only whole: opened and closed by changed lines with no unchanged line between); `--` in SQL; `#` in YAML and shell (not a `#!` line). A file of any other extension, binary or with no changed line always counts.
 
 ## Format
 
-Each line is `- ` followed by one glob in backticks, then a dash and the reason. The check reads only those lines, with Node's `path.matchesGlob`. Add the path when the code lands, in the same PR.
+Each line is `- ` followed by one glob in backticks, then a dash and the reason. The check reads only those lines, with Node's `path.matchesGlob`, and gives each the level of the `## Level N` heading above it; a line under any other heading is level 1. A file that matches both levels is level 1. Add the path when the code lands, in the same PR. The code that reads this file: `scripts/lib/critical-paths.mjs`.
 
-## Paths
+## Level 1
 
 - `packages/db/migrations/**` - schema and data migrations ([ADR-0033](../adr/0033-expand-contract-migrations.md)).
 - `modules/_core/src/server/use-cases/access/identity/**` - identity providers and login (the session lives under `modules/_core/src/server/use-cases/access/**`).
@@ -26,6 +31,9 @@ Each line is `- ` followed by one glob in backticks, then a dash and the reason.
 - `modules/_core/src/server/use-cases/companies/selection/**` - my companies, filtered like `requireMember` (isolation).
 - `modules/_core/src/server/use-cases/access/**` - tenant isolation, permissions and the session (the web's screens are not critical; the person, 2026-11-23).
 - `modules/*/src/server/use-cases/billing/**` - billing.
+
+## Level 2
+
 - `scripts/github/app-token.mjs` - mints the agents' App token.
 - `scripts/cloudflare/**` - provisions Cloudflare resources and secrets.
 - `scripts/deploy/**` - deploys every Worker, with its migrations, version and minimum client version.

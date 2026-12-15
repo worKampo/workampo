@@ -105,6 +105,16 @@ test('added lines come from one diff per file named by the -z listing', () => {
   assert.equal(calls.filter((call) => call.includes('gone.ts') && call.includes('-U0')).length, 0)
 })
 
+test("one file's patch is one -U0 diff of its literal path, read once", () => {
+  const calls = []
+  const ctx = context({ routes: [[/^git diff -U0/, 'patch']], calls })
+  assert.equal(ctx.patch('a b/[x].ts'), 'patch')
+  assert.equal(ctx.patch('a b/[x].ts'), 'patch')
+  assert.deepEqual(calls, [
+    'git diff -U0 --no-color --no-ext-diff base...head -- :(literal)a b/[x].ts',
+  ])
+})
+
 test('Renovate needs its branch, every commit by its bot and the bot as PR author', () => {
   const bot = { sha: 'r1', email: RENOVATE, name: 'renovate[bot]' }
   const ctx = ({ ref, commits, prAuthor = 'renovate[bot]' }) =>

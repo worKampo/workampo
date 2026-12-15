@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { context, failure, issueJson, logOf, RENOVATE } from '../context/test-support.mjs'
-import { check, parseCriticalPaths } from './size.mjs'
+import { check } from './size.mjs'
 
 const CRITICAL =
   '# Critical paths\n\n- `packages/db/migrations/**`\n- `apps/*/src/_shared/auth/**`\n'
@@ -13,17 +13,10 @@ function ctxWith({ labels, files, critical = CRITICAL }) {
       [/^gh api .*issues\/9 /, issueJson('open', labels)],
       [/^git diff --name-status -z/, files.map((file) => `M\0${file}\0`).join('')],
       [/^git show head:docs\/procedures\/critical-paths.md/, critical ?? failure(128)],
+      [/^git diff -U0/, (args) => `+++ b/${args.at(-1)}\n@@ -0,0 +1 @@\n+const x = 1\n`],
     ],
   })
 }
-
-test('reads globs from "- `glob`" lines only', () => {
-  assert.deepEqual(parseCriticalPaths('- `a/**`\ntext `b`\n  - `c`\n- `d/*.ts` why'), [
-    'a/**',
-    'd/*.ts',
-  ])
-  assert.deepEqual(parseCriticalPaths(null), [])
-})
 
 test('passes with size:M outside critical paths and size:L inside', () => {
   assert.deepEqual(check(ctxWith({ labels: ['size:M'], files: ['apps/api/src/x.ts'] })).errors, [])

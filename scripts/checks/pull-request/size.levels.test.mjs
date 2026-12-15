@@ -3,21 +3,14 @@ import { test } from 'node:test'
 import { context, issueJson, logOf } from '../context/test-support.mjs'
 import { check } from './size.mjs'
 
-// Ticket 496, E4: critical paths in two levels. Level 1 (session, isolation, migrations, billing,
-// secrets) needs size:L. Level 2 (the harness and the infrastructure) takes any size and asks for the
-// reviewer's security pass, a warning of the check. A diff that in those paths only changes comments
-// does not count as critical.
+// E4: critical paths in two levels. Level 1 (session, isolation, migrations, billing, secrets) needs
+// size:L. Level 2 (the harness and the infrastructure) takes any size and asks for the reviewer's
+// security pass, a warning of the check. A diff that in those paths only changes comments does not
+// count as critical.
 //
-// Assumed format of docs/procedures/critical-paths.md: a heading `## Level 1` and a heading
-// `## Level 2`, each followed by its `- `glob`` lines. The check reads each critical file's patch
-// with `git diff -U0 --no-color --no-ext-diff <base>...<head> -- :(literal)<path>`.
-
-// The node:test equivalent of `it.fails`: green while the body still throws, red once the behaviour
-// exists, so the mark is removed then.
-const fails = (name, body) =>
-  test(name, async () => {
-    await assert.rejects(async () => body())
-  })
+// docs/procedures/critical-paths.md has a heading `## Level 1` and a heading `## Level 2`, each
+// followed by its `- `glob`` lines. The check reads each critical file's patch with
+// `git diff -U0 --no-color --no-ext-diff <base>...<head> -- :(literal)<path>`.
 
 const CRITICAL = [
   '# Critical paths',
@@ -65,19 +58,16 @@ const DEPLOY = 'scripts/deploy/run.mjs'
 const MIGRATION = 'packages/db/migrations/0009_x.sql'
 const AUTH = 'apps/api/src/_shared/auth/session.ts'
 
-fails(
-  'E4: size:S touching scripts/deploy/ outside comments passes and asks for the reviewer security pass',
-  () => {
-    const result = check(ctxWith({ labels: ['size:S'], patches: { [DEPLOY]: ['+const x = 1'] } }))
-    assert.deepEqual(result.errors, [])
-    const warnings = result.warnings ?? []
-    assert.equal(warnings.length, 1)
-    assert.match(warnings[0], /security/i)
-    assert.match(warnings[0], /scripts\/deploy\/run\.mjs/)
-  },
-)
+test('E4: size:S touching scripts/deploy/ outside comments passes and asks for the reviewer security pass', () => {
+  const result = check(ctxWith({ labels: ['size:S'], patches: { [DEPLOY]: ['+const x = 1'] } }))
+  assert.deepEqual(result.errors, [])
+  const warnings = result.warnings ?? []
+  assert.equal(warnings.length, 1)
+  assert.match(warnings[0], /security/i)
+  assert.match(warnings[0], /scripts\/deploy\/run\.mjs/)
+})
 
-fails('E4: size:S touching a workflow outside comments passes with the same request', () => {
+test('E4: size:S touching a workflow outside comments passes with the same request', () => {
   const file = '.github/workflows/ci.yml'
   const result = check(ctxWith({ labels: ['size:S'], patches: { [file]: ['+  run: pnpm check'] } }))
   assert.deepEqual(result.errors, [])
@@ -95,7 +85,7 @@ test('E4: size:S touching packages/db/migrations/ fails and asks for size:L', ()
   assert.match(result.errors[0], /packages\/db\/migrations\/0009_x\.sql/)
 })
 
-fails('E4: size:S that in a level 1 path only changes comments passes', () => {
+test('E4: size:S that in a level 1 path only changes comments passes', () => {
   const result = check(
     ctxWith({ labels: ['size:S'], patches: { [MIGRATION]: ['+-- explains the column', '+'] } }),
   )
@@ -118,7 +108,7 @@ test('E4: a level 1 file whose diff mixes a comment and a code line still needs 
   assert.match(result.errors[0], /needs size:L/)
 })
 
-fails('E4: a level 2 diff that only changes comments passes with no security request', () => {
+test('E4: a level 2 diff that only changes comments passes with no security request', () => {
   const result = check(
     ctxWith({ labels: ['size:S'], patches: { [DEPLOY]: ['+// a note', '+/* another */'] } }),
   )
@@ -126,7 +116,7 @@ fails('E4: a level 2 diff that only changes comments passes with no security req
   assert.deepEqual(result.warnings ?? [], [])
 })
 
-fails('E4: level 2 under size:L still passes, and a level 1 file under size:L passes', () => {
+test('E4: level 2 under size:L still passes, and a level 1 file under size:L passes', () => {
   const level2 = check(ctxWith({ labels: ['size:L'], patches: { [DEPLOY]: ['+const x = 1'] } }))
   assert.deepEqual(level2.errors, [])
   assert.match((level2.warnings ?? []).join('\n'), /security/i)
@@ -144,13 +134,10 @@ test('E4: a file with an unknown extension always counts, even when its lines lo
   assert.match(result.errors[0], /needs size:L/)
 })
 
-fails(
-  'E4: a level 2 file that mixes a comment and a code line still asks for the security pass',
-  () => {
-    const result = check(
-      ctxWith({ labels: ['size:S'], patches: { [DEPLOY]: ['+// note', '+const y = 2'] } }),
-    )
-    assert.deepEqual(result.errors, [])
-    assert.match((result.warnings ?? []).join('\n'), /security/i)
-  },
-)
+test('E4: a level 2 file that mixes a comment and a code line still asks for the security pass', () => {
+  const result = check(
+    ctxWith({ labels: ['size:S'], patches: { [DEPLOY]: ['+// note', '+const y = 2'] } }),
+  )
+  assert.deepEqual(result.errors, [])
+  assert.match((result.warnings ?? []).join('\n'), /security/i)
+})
