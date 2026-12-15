@@ -25,6 +25,8 @@ jobs:
       contents: read
       issues: write
       deployments: read
+      # To see whether a ticket still has an open PR.
+      pull-requests: read
     env:
       SENTRY_ORG: ${{ vars.SENTRY_ORG }}
       GH_REPO: ${{ github.repository }}
