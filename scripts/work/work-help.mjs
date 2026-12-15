@@ -14,7 +14,8 @@ export const HELP = `Usage: pnpm work <command> [args]
                           with work.noCustomers and work.appOpensPrs the App opens it and asks CodeRabbit to review; otherwise (or with
                           --by-person) print the person's command to open it, then run pr again (with --part again on a partial PR).
                           --part: more PRs of the ticket follow (label pr:more); without it, this is the last PR.
-                          Once the PR is open a rerun changes neither the specs nor the label  close <n> [--learning "<text>"] [--dry-run]
+                          Once the PR is open a rerun changes neither the specs nor the label
+  close <n> [--learning "<text>"] [--dry-run]
                           Close the issue as completed, move the card to Done, then sync
   sync [--dry-run]        Fast-forward the main folder's master to origin/master, only when it is
                           clean and on master; otherwise change nothing and say why

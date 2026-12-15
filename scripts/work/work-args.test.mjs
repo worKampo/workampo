@@ -243,3 +243,7 @@ test('--reviewer-clean without the full SHA the reviewer saw is a usage error', 
     )
   assert.throws(() => parseArgs(['review', '--reviewer-clean', '7']), /<sha>/)
 })
+
+test('the help keeps the close usage on its own line', () => {
+  assert.ok(HELP.split('\n').some((line) => line.startsWith('  close <n>')))
+})
