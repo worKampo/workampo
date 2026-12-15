@@ -31,6 +31,7 @@ export const schema = z
       .object({
         unorderedPrds: z.array(z.number().int().positive()),
         noCustomers: z.boolean().optional(),
+        appOpensPrs: z.boolean().optional(),
       })
       .strict(),
     cloudflare: z.object({ accountId: z.string().regex(/^[0-9a-f]{32}$/), subdomain: z.string() }),

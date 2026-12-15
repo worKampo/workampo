@@ -11,7 +11,7 @@ export const HELP = `Usage: pnpm work <command> [args]
                           Check the refinement's age, create the ticket's branch and .work/PROGRESS.md, move the card
   pr [--title "<title>"] [--body-file <summary.md>] [--part] [--by-person] [--dry-run]
                           On a ticket branch: pnpm check, @wip to @issue, remove .work/, push, open the PR;
-                          with work.noCustomers the App opens it and asks CodeRabbit to review; otherwise (or with
+                          with work.noCustomers and work.appOpensPrs the App opens it and asks CodeRabbit to review; otherwise (or with
                           --by-person) print the person's command to open it, then run pr again.
                           --part: more PRs of the ticket follow (label pr:more); without it, this is the last PR
   close <n> [--learning "<text>"] [--dry-run]

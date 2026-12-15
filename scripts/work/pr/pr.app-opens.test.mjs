@@ -5,11 +5,15 @@ import { BRANCH_15, CONFIG, ISSUE_15 } from '../test-support/fixtures.mjs'
 import { pr } from './pr.mjs'
 import { prFakeIo, prResponses } from './pr.test-support.mjs'
 
-// Ticket 496, E1: with `work.noCustomers` on, `pnpm work pr` opens the PR as the App and comments
+// Ticket 496, E1: with `work.noCustomers` and `work.appOpensPrs` on, `pnpm work pr` opens the PR as the App and comments
 // "@coderabbitai review". `--by-person` is the person's flow (the fallback). `--part` marks a ticket
 // that has more PRs to come with the label `pr:more`.
 
-const NO_CUSTOMERS = { ...CONFIG, work: { ...CONFIG.work, noCustomers: true } }
+const NO_CUSTOMERS = {
+  ...CONFIG,
+  work: { ...CONFIG.work, noCustomers: true, appOpensPrs: true },
+}
+const NO_APP = { ...CONFIG, work: { ...CONFIG.work, noCustomers: true } }
 const SPEC = 'Rule: invite @wip(#15)'
 const FILES = { 'modules/_core/docs/companies.md': SPEC, 'summary.md': 'Adds invitations.' }
 const PLAN = 'PRD #12 · Ticket #15\n\nDesign.'
@@ -30,7 +34,7 @@ const requestsReview = (io) =>
   io.inputs.some((text) => text.trim() === REQUEST) ||
   io.calls.some((c) => c[1] === 'pr' && c[2] === 'comment' && c.includes(REQUEST))
 
-test('E1: with work.noCustomers on, the App opens the PR itself', () => {
+test('E1: with work.noCustomers and work.appOpensPrs on, the App opens the PR itself', () => {
   const io = prIo()
   pr(io, { args: WITH, config: NO_CUSTOMERS })
   const [open] = created(io)
@@ -57,6 +61,14 @@ test('E1: and it comments "@coderabbitai review" on the PR it opened, after open
 test('E1: with work.noCustomers off, pr still prints the command for the person and opens nothing', () => {
   const io = prIo()
   pr(io, { args: WITH, config: CONFIG })
+  assert.deepEqual(created(io), [])
+  assert.ok(!requestsReview(io))
+  assert.match(io.output.join('\n'), /gh pr create --repo worKampo\/workampo/)
+})
+
+test('E1: with work.noCustomers on but no work.appOpensPrs, the person opens the PR', () => {
+  const io = prIo()
+  pr(io, { args: WITH, config: NO_APP })
   assert.deepEqual(created(io), [])
   assert.ok(!requestsReview(io))
   assert.match(io.output.join('\n'), /gh pr create --repo worKampo\/workampo/)

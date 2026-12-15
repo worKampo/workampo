@@ -46,5 +46,7 @@ export function markParts(act, { issue, args, config }) {
     act('gh', ['issue', 'edit', String(issue.number), '--repo', repo, '--remove-label', PR_MORE])
 }
 
-// With work.noCustomers the App opens the PR itself; --by-person keeps the person's flow.
-export const opensItself = (args, config) => config.work?.noCustomers === true && !args.byPerson
+// The App opens the PR only with work.noCustomers and work.appOpensPrs both on (CodeRabbit skips a
+// bot's PR without a paid seat); --by-person is the person's flow even then.
+export const opensItself = (args, config) =>
+  config.work?.noCustomers === true && config.work?.appOpensPrs === true && !args.byPerson

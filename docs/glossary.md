@@ -120,7 +120,7 @@ One of the six cases where the agent must stop and ask between moments: behaviou
 
 ### no-customers mode
 
-The cycle until the pilot, while there are no customers: the agents' App opens the PRs and asks for the review, and merges S and M PRs outside level 1 with `pnpm work merge` when every gate passes; moment 2 no longer blocks. Switch: `work.noCustomers` in `project.yaml`, with the App in the bypass of the `master` ruleset. [ADR-0102](adr/0102-no-customers-mode-and-fewer-stops.md).
+The cycle until the pilot, while there are no customers: the agents' App merges S and M PRs (the person opens the PRs: CodeRabbit skips a bot's PR without a paid seat; `work.appOpensPrs` turns the App's opening on) outside level 1 with `pnpm work merge` when every gate passes; moment 2 no longer blocks. Switch: `work.noCustomers` in `project.yaml`, with the App in the bypass of the `master` ruleset. [ADR-0102](adr/0102-no-customers-mode-and-fewer-stops.md).
 
 ### verification package
 

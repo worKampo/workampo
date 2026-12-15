@@ -26,8 +26,9 @@ The person decided each point one by one: «1 si, 2 si, 3 si, 4 si, 5 si, 6 si, 
 
 (The person: «modo sin clientes OK».) It is a switch: `work.noCustomers: true` in [`project.yaml`](../../project.yaml).
 
-- **The App opens the PR and asks for the review.** `pnpm work pr` opens the PR as the agents' App and comments `@coderabbitai review` (when some file is reviewable), instead of printing the command for the person. CodeRabbit's documentation says that comment forces the review of an author it skips.
+- **The App opens the PR and asks for the review (replaced: see the result of the experiment below, the person opens PRs again).** `pnpm work pr` opens the PR as the agents' App and comments `@coderabbitai review` (when some file is reviewable), instead of printing the command for the person. CodeRabbit's documentation says that comment forces the review of an author it skips.
   - **It is an experiment first** (the person: «perfecto hagamos esa prueba agente hace pr y pide review a coderabbit»), on the PR of ticket 496 itself. If CodeRabbit reviews it, the new flow stays. If not, the person's flow comes back (the person opens the PR and comments), and an Update here says why.
+  - **Result of the experiment (2026-12-15, PR #498)**: CodeRabbit skipped the PR: a bot author needs a paid seat, and the project spends nothing. The person opens PRs again and comments `@coderabbitai review`. `pnpm work pr` prints the person's `gh pr create` by default, also with `work.noCustomers` on. The key `work.appOpensPrs: true` (with `work.noCustomers` on) turns the App's opening back on if that changes.
   - **The fallback for one PR**: `pnpm work pr --by-person` prints the person's `gh pr create`, as before. On a bot skip, `pnpm work review` says so and proposes it: close the PR, then `pnpm work pr --by-person`.
 - **The App merges S and M tickets outside level 1 and merge's own gates**, with `pnpm work merge <pr>`: a squash merge pinned to the head it checked. Only when every gate passes:
   - the switch is on;
