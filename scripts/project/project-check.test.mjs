@@ -109,3 +109,12 @@ for (const [name, block] of [
       errors.join('\n'),
     )
   })
+
+test('work.noCustomers, the switch of the no-customers mode, is a boolean', () => {
+  assert.equal(validate(valid.replace(/noCustomers: .*/, 'noCustomers: false')).length, 0)
+  assert.ok(
+    validate(valid.replace(/noCustomers: .*/, 'noCustomers: "yes"')).some((e) =>
+      e.startsWith('work.noCustomers'),
+    ),
+  )
+})

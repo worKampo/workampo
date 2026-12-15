@@ -17,6 +17,7 @@ const COMMANDS = [
   'verify',
   'run',
   'review',
+  'merge',
   'issue',
   'board',
   'block',
@@ -126,7 +127,10 @@ export function parseArgs(argv) {
     throw new Error('resume takes at most one issue number.')
   if (['inbox', 'pr', 'sync', 'run', 'next', 'order'].includes(command) && args.numbers.length)
     throw new Error(`${command} takes no issue numbers.`)
-  if (['start', 'close', 'verify', 'review'].includes(command) && args.numbers.length !== 1)
+  if (
+    ['start', 'close', 'verify', 'review', 'merge'].includes(command) &&
+    args.numbers.length !== 1
+  )
     throw new Error(`${command} takes one issue number.`)
   if (command === 'board') {
     const count = args.subcommand === 'move' ? 1 : 0

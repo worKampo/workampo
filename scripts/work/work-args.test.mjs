@@ -210,3 +210,12 @@ test('--reviewer-clean is accepted only on review, alone', () => {
   assert.throws(() => parseArgs(['pr', '7', '--reviewer-clean']))
   assert.match(HELP, /--reviewer-clean/)
 })
+
+test('merge takes one PR number and --dry-run; it is in the help', () => {
+  const args = parseArgs(['merge', '#7', '--dry-run'])
+  assert.deepEqual([args.command, args.numbers, args.dryRun], ['merge', [7], true])
+  assert.throws(() => parseArgs(['merge']), /merge takes one issue number/)
+  assert.throws(() => parseArgs(['merge', '7', '8']), /merge takes one issue number/)
+  assert.throws(() => parseArgs(['merge', '7', '--wait']), /Unknown option/)
+  assert.match(HELP, /merge <pr>/)
+})

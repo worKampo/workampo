@@ -1,3 +1,4 @@
+import { MERGE_HELP } from './merge/merge.mjs'
 import { REVIEW_HELP } from './review/review.mjs'
 import { RUN_HELP, VERIFY_HELP } from './verify/verify.mjs'
 
@@ -20,6 +21,7 @@ export const HELP = `Usage: pnpm work <command> [args]
 ${VERIFY_HELP}
 ${RUN_HELP}
 ${REVIEW_HELP}
+${MERGE_HELP}
   issue create --title "<t>" --body-file <f> --milestone <MVP|Post-MVP> --label <l>… [--refinement-file <f>] [--parent <prd>] [--after <m> | --first] [--json] [--dry-run]
                           Open an issue as the agents' App, checking the write rules
   issue comment <n> --body-file <f> [--replace] [--json] [--dry-run]
