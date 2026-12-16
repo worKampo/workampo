@@ -116,3 +116,17 @@ it('@id:companies-447-2 a list that does not arrive says so in the panel, with �
   fireEvent.click(within(dialog).getByRole('button', { name: SWITCHER_LABELS.retry }))
   expect(onRetry).toHaveBeenCalledTimes(1)
 })
+
+it('@id:companies-447-2 «Cerrar menú» stays at the top beside the company, also with the rows unfolded', async () => {
+  const { dialog, company } = await openSideMenu()
+  const close = within(dialog).getByRole('button', { name: 'Cerrar menú' })
+  const header = close.parentElement as HTMLElement
+
+  fireEvent.click(company)
+
+  expect(header.contains(company)).toBe(true)
+  expect(header.contains(rowsIn(dialog)[0] as HTMLElement)).toBe(true)
+  // The unfolded rows make the header taller: ✕ must not centre on it.
+  expect(header.className).toMatch(/(^|\s)items-start(\s|$)/)
+  expect(header.className).not.toMatch(/(^|\s)items-center(\s|$)/)
+})
