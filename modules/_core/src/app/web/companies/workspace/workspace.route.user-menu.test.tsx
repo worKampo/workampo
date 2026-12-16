@@ -221,7 +221,7 @@ describe('the user menu of #279', () => {
 // Ticket #447: my role leaves the side menu and goes, among other places, to the account menu: under the
 // email, one more quiet line «<role> en <company>». It is the role of the company I am in.
 describe('my role in the account menu', () => {
-  it.fails('under the email the header says «Propietario en Northwind Logistics»', async () => {
+  it('under the email the header says «Propietario en Northwind Logistics»', async () => {
     await openHome(shellApi({ name: 'Ana Pérez' }))
 
     const { menu } = await openAccountMenu(/Ana Pérez/)
@@ -233,7 +233,7 @@ describe('my role in the account menu', () => {
     expect(within(menu).queryByRole('menuitem', { name: /Propietario/ })).toBeNull()
   })
 
-  it.fails('the line follows my role in this company', async () => {
+  it('the line follows my role in this company', async () => {
     await openHome(
       shellApi({
         context: () => Response.json({ ...NORTHWIND, role: 'admin', defaultLanguage: 'es' }),
@@ -246,7 +246,7 @@ describe('my role in the account menu', () => {
     expect(within(menu).queryByText(/Propietario/)).toBeNull()
   })
 
-  it.fails('an account without a name shows the email once and the role line under it', async () => {
+  it('an account without a name shows the email once and the role line under it', async () => {
     await openHome(shellApi({ name: null }))
 
     const { menu } = await openAccountMenu(/ana@example\.com/)
@@ -255,7 +255,7 @@ describe('my role in the account menu', () => {
     expect(within(menu).getByText('Propietario en Northwind Logistics')).toBeTruthy()
   })
 
-  it.fails('a company name with markup and right-to-left text is text in the role line', async () => {
+  it('a company name with markup and right-to-left text is text in the role line', async () => {
     const company = '<img src=x onerror=alert(1)> شركة الشمال'
     renderApp({ path: '/c/northwind', answer: shellApi({ company }) })
 

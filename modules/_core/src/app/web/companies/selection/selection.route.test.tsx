@@ -80,7 +80,7 @@ describe('the company picker, /companies', () => {
     await waitFor(() => expect(document.title).toBe('Elige una empresa · worKampo'))
   })
 
-  it.fails('@id:companies-91-2 lists my companies in alphabetical order, with name, my role and address', async () => {
+  it('@id:companies-91-2 lists my companies in alphabetical order, with name, my role and address', async () => {
     renderApp({ path: '/companies', answer: pickerApi() })
 
     expect(await companyLinks(MINE.map((c) => c.name))).toEqual([
@@ -98,7 +98,7 @@ describe('the company picker, /companies', () => {
       expect(screen.getByText(text)).toBeTruthy()
   })
 
-  it.fails('@id:companies-447-3 after signing in with two companies each row says my role before its address', async () => {
+  it('@id:companies-447-3 after signing in with two companies each row says my role before its address', async () => {
     const two: Item[] = [
       company('Northwind', 'northwind'),
       { ...company('Clínica Norte', 'clinica-norte'), role: 'admin' },
@@ -115,7 +115,7 @@ describe('the company picker, /companies', () => {
     ).toBeTruthy()
   })
 
-  it.fails('@id:companies-447-3 a company whose role did not arrive shows only its address', async () => {
+  it('@id:companies-447-3 a company whose role did not arrive shows only its address', async () => {
     renderApp({
       path: '/companies',
       answer: pickerApi([NORTHWIND, { ...company('Half Created', 'half'), role: null }]),
@@ -129,7 +129,7 @@ describe('the company picker, /companies', () => {
     expect(screen.getByText('Propietario · /c/northwind')).toBeTruthy()
   })
 
-  it.fails('@id:companies-447-3 «Crear otra empresa» is a quiet link at the foot of the list, not the main button', async () => {
+  it('@id:companies-447-3 «Crear otra empresa» is a quiet link at the foot of the list, not the main button', async () => {
     renderApp({ path: '/companies', answer: pickerApi() })
     const last = await screen.findByRole('link', { name: /Sol Bakery/ })
 
@@ -304,7 +304,7 @@ describe('the company picker, /companies', () => {
     expect(router.state.location.pathname).toMatch(/^\/c\/sol-bakery\/?$/)
   })
 
-  it.fails('@id:companies-91-5 the link «Crear otra empresa» leads to the creation form', async () => {
+  it('@id:companies-91-5 the link «Crear otra empresa» leads to the creation form', async () => {
     const { router } = renderApp({ path: '/companies', answer: pickerApi() })
 
     await userEvent.click(await screen.findByRole('link', { name: 'Crear otra empresa' }))

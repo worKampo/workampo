@@ -84,7 +84,7 @@ for (const { name, viewport } of [
 
       const menu = page.getByRole('dialog', { name: 'Menú' })
       await expect(menu).toBeVisible()
-      await expect(menu.getByRole('link', { name: /Northwind Logistics/ })).toBeFocused()
+      await expect(menu.getByRole('button', { name: /Northwind Logistics/ })).toBeFocused()
       expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe(
         'hidden',
       )

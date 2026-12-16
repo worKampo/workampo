@@ -48,7 +48,7 @@ test('on a short window the company and the user stay in view and the middle scr
   await openOwnCompany(page)
   const sidebar = page.getByRole('complementary')
 
-  const company = await sidebar.getByRole('link', { name: /Northwind Logistics/ }).boundingBox()
+  const company = await sidebar.getByRole('button', { name: /Northwind Logistics/ }).boundingBox()
   const user = await sidebar.getByRole('button', { name: /E2E/ }).boundingBox()
 
   expect(company?.y).toBeLessThan(24)
@@ -137,7 +137,7 @@ test.describe('on a desktop-wide touch screen', () => {
 
     const expand = page.getByRole('button', { name: 'Desplegar menú lateral' })
     await expect(expand).toBeVisible()
-    const company = await page.getByRole('link', { name: /Northwind Logistics/ }).boundingBox()
+    const company = await page.getByRole('button', { name: /Northwind Logistics/ }).boundingBox()
     const button = await expand.boundingBox()
     expect(company && button && button.y >= company.y + company.height).toBe(true)
     await expand.tap()

@@ -11,6 +11,8 @@ import { inAppPath } from '../../../_shared/router/in-app-path'
 import { RouterListRowLink } from '../../../_shared/router/router-list-row-link'
 import { useCompanyPicker } from './company-picker.hook'
 
+type Role = 'owner' | 'admin' | 'member' | 'viewer'
+
 export function CompanyPickerPage() {
   const { t, i18n } = useTranslation('companies')
   const signOut = useAccountSignOut()
@@ -32,8 +34,8 @@ export function CompanyPickerPage() {
           </li>
         ))}
       </CardList>
-      <Link to="/companies/new" className={buttonClassName()}>
-        {t('company_picker.create')}
+      <Link to="/companies/new" className={buttonClassName({ variant: 'ghost' })}>
+        {t('company_picker.create_other')}
       </Link>
     </CardScreen>
   )
@@ -41,11 +43,20 @@ export function CompanyPickerPage() {
 
 // A company on another origin (its subdomain) is a full navigation; the router shows only ours,
 // where the url is the workspace route of the slug.
-function CompanyLink({ company }: { company: { name: string; slug: string; url: string } }) {
+function CompanyLink({
+  company,
+}: {
+  company: { name: string; slug: string; url: string; role: Role | null }
+}) {
+  const { t } = useTranslation('companies')
+  const address = `/c/${company.slug}`
   const row = {
     leading: <Avatar kind="company" name={company.name} />,
     title: company.name,
-    subtitle: `/c/${company.slug}`,
+    // A role that did not arrive (a company half created) leaves only the address.
+    subtitle: company.role
+      ? t('company_picker.role_address', { role: t(`shell.roles.${company.role}`), address })
+      : address,
   }
 
   return inAppPath(company.url) ? (

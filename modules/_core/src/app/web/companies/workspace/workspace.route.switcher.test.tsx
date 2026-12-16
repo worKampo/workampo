@@ -28,7 +28,7 @@ describe('the company switcher', () => {
     localStorage.clear()
   })
 
-  it.fails('@id:companies-447-1 choosing «Clínica Norte» from a page of Northwind Logistics opens the Inicio of Clínica Norte, and the menu names it', async () => {
+  it('@id:companies-447-1 choosing «Clínica Norte» from a page of Northwind Logistics opens the Inicio of Clínica Norte, and the menu names it', async () => {
     const { router } = renderApp({ path: '/c/northwind/equipo', answer: switcherApi() })
     // Equipo has no page yet: its address opens inside the menu of Northwind Logistics all the same.
     await screen.findByRole('heading', { name: 'No encontramos esta página' })
@@ -44,7 +44,7 @@ describe('the company switcher', () => {
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
   })
 
-  it.fails('@id:companies-447-1 after the change the context and the menu are those of the new company', async () => {
+  it('@id:companies-447-1 after the change the context and the menu are those of the new company', async () => {
     const asked: string[] = []
     renderApp({ path: '/c/northwind', answer: switcherApi({ asked }) })
     await screen.findByText('Bienvenido a Northwind Logistics')
@@ -59,7 +59,7 @@ describe('the company switcher', () => {
     expect((await screen.findByRole('tooltip')).textContent).toBe('Clínica Norte · Administrador')
   })
 
-  it.fails('@id:companies-447-2 each company shows my role in it, the current one is checked, and nothing offers to create a company', async () => {
+  it('@id:companies-447-2 each company shows my role in it, the current one is checked, and nothing offers to create a company', async () => {
     renderApp({ path: '/c/northwind', answer: switcherApi() })
     await screen.findByText('Bienvenido a Northwind Logistics')
 
@@ -93,7 +93,7 @@ describe('the company switcher', () => {
     expect(screen.getAllByRole('complementary')[0]?.textContent).not.toContain('Propietario')
   })
 
-  it.fails('@id:companies-447-2 a company whose role did not arrive shows its name alone', async () => {
+  it('@id:companies-447-2 a company whose role did not arrive shows its name alone', async () => {
     renderApp({
       path: '/c/northwind',
       answer: switcherApi({
@@ -108,10 +108,15 @@ describe('the company switcher', () => {
     const { menu } = await openSwitcher(/Northwind Logistics/)
 
     const half = await waitFor(() => rowNamed(menu, /Half Created/))
-    expect(half.textContent?.trim()).toBe('Half Created')
+    // The row has the name and no role line (the avatar's initials are text too, so no exact match).
+    const roles = /Propietario|Administrador|Miembro|Lector/
+    expect(half.textContent).toContain('Half Created')
+    expect(half.textContent).not.toMatch(roles)
+    // Not vacuous: the row of the company whose role did arrive does show it.
+    expect(rowNamed(menu, /Northwind Logistics/).textContent).toContain('Propietario')
   })
 
-  it.fails('@id:companies-447-2 the list is asked for when the switcher opens, not before', async () => {
+  it('@id:companies-447-2 the list is asked for when the switcher opens, not before', async () => {
     const asked: string[] = []
     renderApp({ path: '/c/northwind', answer: switcherApi({ asked }) })
     await screen.findByText('Bienvenido a Northwind Logistics')
@@ -123,7 +128,7 @@ describe('the company switcher', () => {
     expect(asked.filter((call) => call === 'GET /api/companies')).toHaveLength(1)
   })
 
-  it.fails('@id:companies-447-1 each row links to its company: the workspace route, or its own address on another origin', async () => {
+  it('@id:companies-447-1 each row links to its company: the workspace route, or its own address on another origin', async () => {
     renderApp({
       path: '/c/northwind',
       answer: switcherApi({
@@ -151,7 +156,7 @@ describe('the company switcher', () => {
     )
   })
 
-  it.fails('@id:companies-447-2 choosing the current company closes the switcher and stays on the page', async () => {
+  it('@id:companies-447-2 choosing the current company closes the switcher and stays on the page', async () => {
     const { router } = renderApp({ path: '/c/northwind', answer: switcherApi() })
     await screen.findByText('Bienvenido a Northwind Logistics')
     const { menu } = await openSwitcher(/Northwind Logistics/)
@@ -163,7 +168,7 @@ describe('the company switcher', () => {
     expect(screen.getByText('Bienvenido a Northwind Logistics')).toBeTruthy()
   })
 
-  it.fails('@id:companies-447-2 a list that does not arrive says so, the menu keeps working, and «Reintentar» asks again', async () => {
+  it('@id:companies-447-2 a list that does not arrive says so, the menu keeps working, and «Reintentar» asks again', async () => {
     let calls = 0
     const api = switcherApi()
     renderApp({
@@ -195,7 +200,7 @@ describe('the company switcher', () => {
     expect(document.querySelector('a[href="/companies"]')).toBeNull()
   })
 
-  it.fails('@id:companies-92-4 choosing another company goes straight to it, never through the picker', async () => {
+  it('@id:companies-92-4 choosing another company goes straight to it, never through the picker', async () => {
     const { router } = renderApp({ path: '/c/northwind', answer: switcherApi() })
     await screen.findByText('Bienvenido a Northwind Logistics')
     const visited: string[] = []
@@ -211,7 +216,7 @@ describe('the company switcher', () => {
     expect(visited).not.toContain('/companies')
   })
 
-  it.fails('a company name with markup and right-to-left text is shown as text in the switcher', async () => {
+  it('a company name with markup and right-to-left text is shown as text in the switcher', async () => {
     const name = '<img src=x onerror=alert(1)> شركة الشمال'
     renderApp({
       path: '/c/northwind',

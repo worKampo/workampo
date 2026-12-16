@@ -1,5 +1,5 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { useContext, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { Menu, MenuContent, MenuScope } from '../../../overlays/overlays'
 import { CompanyLink } from '../items/company-link'
 import { MenuHostContext, PlaceContext } from '../place-context'
@@ -20,15 +20,18 @@ export function CompanySwitcher(props: CompanySwitcherProps) {
 
 // Radix runs this when the menu opens, but its types leave it out of the dropdown's content: the focus goes
 // to the search box, else to the current company, instead of the first row.
+const focusIn = (content: HTMLElement) => {
+  const target =
+    content.querySelector<HTMLElement>('[data-company-search]') ??
+    content.querySelector<HTMLElement>('[role="menuitemradio"][aria-checked="true"]') ??
+    content
+  target.focus({ preventScroll: true })
+}
+
 const focusOnOpen = {
   onOpenAutoFocus: (event: Event) => {
     event.preventDefault()
-    const content = event.currentTarget as HTMLElement
-    const target =
-      content.querySelector<HTMLElement>('[data-company-search]') ??
-      content.querySelector<HTMLElement>('[role="menuitemradio"][aria-checked="true"]') ??
-      content
-    target.focus({ preventScroll: true })
+    focusIn(event.currentTarget as HTMLElement)
   },
 }
 
@@ -56,6 +59,19 @@ function CompanySwitcherMenu({
     setOpen(next)
     onOpenChange?.(next)
   }
+
+  // The rows may arrive after the menu opened (the app asks for them then): the open-time focus runs again
+  // once, if it is still on the menu itself.
+  const focused = useRef(false)
+  const hasRows = rows !== undefined
+  useEffect(() => {
+    if (!open) focused.current = false
+    else if (hasRows && !focused.current) {
+      focused.current = true
+      const menu = trigger.current?.ownerDocument.querySelector<HTMLElement>('[role="menu"]')
+      if (menu && document.activeElement === menu) focusIn(menu)
+    }
+  }, [open, hasRows])
 
   const rtl = trigger.current?.closest('[dir]')?.getAttribute('dir') === 'rtl'
   const beside = rtl ? 'left' : 'right'
