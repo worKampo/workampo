@@ -28,23 +28,18 @@ function refusal(config) {
   return message
 }
 
-// T1 of #501: flips in T3 (replace assert.throws with its body)
-const flipsInT3 = (body) => assert.throws(body, assert.AssertionError)
-
 test('a ticket with no size: label is refused with "refine it first" in both modes', () => {
   for (const config of [MODE_ON, MODE_OFF]) {
     const message = refusal(config)
     assert.match(message, /#15 has no size: label/)
-    flipsInT3(() => assert.match(message, /refine it first/))
+    assert.match(message, /refine it first/)
   }
 })
 
 test('in the no-customers mode the message says the agent sets the size, not that the person confirms it', () => {
   const message = refusal(MODE_ON)
-  flipsInT3(() => {
-    assert.match(message, /agent sets/)
-    assert.doesNotMatch(message, /person confirms/)
-  })
+  assert.match(message, /agent sets/)
+  assert.doesNotMatch(message, /person confirms/)
 })
 
 test('with the mode off the message says the person confirms the size, not that the agent sets it', () => {

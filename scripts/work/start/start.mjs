@@ -66,7 +66,9 @@ export function start(io, { args, config }) {
   const size = sizeOf(issue.labels)
   if (size === '?')
     throw new Error(
-      `#${number} has no size: label: the person confirms size:S, size:M or size:L first (ADR-0092).`,
+      config.work?.noCustomers
+        ? `#${number} has no size: label: refine it first; in the no-customers mode the agent sets the size when refining (docs/procedures/refinement.md).`
+        : `#${number} has no size: label: refine it first; the person confirms size:S, size:M or size:L (ADR-0092, docs/procedures/refinement.md).`,
     )
   const existing = readBranches(io).get(number)?.branch
   const branch = existing ?? branchName(issue)
