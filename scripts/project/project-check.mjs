@@ -24,6 +24,7 @@ export const schema = z
       account: z.string(),
       commitEmail: z.string().regex(/^\d+\+[\w-]+@users\.noreply\.github\.com$/),
       agentsApp: z.object({ name: z.string(), appId: z.number().int() }),
+      machineAccount: z.string().optional(),
     }),
     documents: z.record(z.string(), z.string()),
     workspace: workspaceSchema,

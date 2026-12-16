@@ -30,7 +30,7 @@ function causeLine({ notice, until }) {
           : 'CodeRabbit does not say when it can be asked again.'
       }`
     case 'manual':
-      return 'CodeRabbit has not been asked to review: the person comments @coderabbitai review (the normal state before the request, not a skip).'
+      return 'CodeRabbit has not been asked to review: the person ticks the Trigger review box in the CodeRabbit comment (the normal state before the request, not a skip).'
     default:
       return `CodeRabbit did not review this PR${notice.quote ? `: "${notice.quote}"` : ''}, ${NOT_CLEAN}.`
   }

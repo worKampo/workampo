@@ -94,7 +94,7 @@ export function reviewWarnings(io, { files, config }) {
   const limit = activeLimit(io, config.github.repository)
   if (limit)
     warnings.push(
-      `${WILL_NOT} yet: its review limit is on until ${limit.until}${limit.pr ? ` (PR #${limit.pr})` : ''}. The person decides: wait until then to comment @coderabbitai review, or go on without CodeRabbit.`,
+      `${WILL_NOT} yet: its review limit is on until ${limit.until}${limit.pr ? ` (PR #${limit.pr})` : ''}. The person decides: wait until then to tick the Trigger review box in CodeRabbit's comment, or go on without CodeRabbit.`,
     )
 
   return warnings

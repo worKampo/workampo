@@ -94,9 +94,7 @@ After applying the fix, consider running it.
 </details>`
 
 export const lines = (items) => items.map((item) => JSON.stringify(item)).join('\n')
-
 export const NOW = '2026-12-14T12:00:00Z' // the fake clock of #469: fixed, overridable
-
 export function fakeIo(responses, { now = NOW } = {}) {
   const calls = []
   const output = []
@@ -111,15 +109,18 @@ export function fakeIo(responses, { now = NOW } = {}) {
     sleep: async (ms) => {
       sleeps.push(ms)
     },
-    run: (command, args) => {
-      calls.push([command, ...args])
+    // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
+    run: (command, args, runOptions) => {
+      calls.push(Object.defineProperty([command, ...args], 'options', { value: runOptions ?? {} }))
       const key = [command, ...args].join(' ')
       const match = Object.keys(responses)
         .filter((prefix) => key.startsWith(prefix))
         .sort((a, b) => b.length - a.length)[0]
       if (match === undefined) throw new Error(`unexpected ${key}`)
-      const value = responses[match]
-      return typeof value === 'function' ? value(args) : value
+      const response = responses[match]
+      const value = typeof response === 'function' ? response(args) : response
+      if (value instanceof Error) throw value
+      return value
     },
   }
 }
