@@ -98,7 +98,9 @@ function CompanySwitcherMenu({
           {busy && <Skeletons />}
           {error && !rows && (
             <div className="flex flex-col gap-1 p-1">
-              <p className="px-2.5 py-2 text-body text-text-2">{labels.loadError}</p>
+              <p role="status" className="px-2.5 py-2 text-body text-text-2">
+                {labels.loadError}
+              </p>
               <DropdownMenu.Item
                 onSelect={(event) => {
                   event.preventDefault()
@@ -131,7 +133,7 @@ function CompanySwitcherMenu({
               <DropdownMenu.RadioGroup
                 value={current?.key ?? ''}
                 aria-label={labels.list}
-                className="max-h-80 overflow-y-auto p-1"
+                className="menu-list-height overflow-y-auto p-1"
               >
                 {visible?.map((row) => (
                   <MenuRow key={row.key} row={row} onClose={() => change(false)} />

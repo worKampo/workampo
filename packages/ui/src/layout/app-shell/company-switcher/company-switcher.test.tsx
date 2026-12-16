@@ -220,6 +220,7 @@ it('@id:companies-447-2 a list that does not arrive says so, and «Reintentar» 
   const { menu } = await openWithKeyboard()
 
   expect(within(menu).getByText(SWITCHER_LABELS.loadError)).toBeTruthy()
+  expect(within(menu).getByRole('status').textContent).toContain(SWITCHER_LABELS.loadError)
   expect(within(menu).queryAllByRole('menuitemradio')).toHaveLength(0)
   const retry = within(menu).getByText(SWITCHER_LABELS.retry).closest('button, [role="menuitem"]')
   if (!(retry instanceof HTMLElement)) throw new Error('«Reintentar» is not a control')
@@ -268,4 +269,14 @@ it('@id:companies-447-2 on the rail the avatar has no «⌄» and its menu opens
   const menu = await screen.findByRole('menu')
   expect(menu.getAttribute('data-side')).toBe('right')
   expect(rowsOf(menu)).toHaveLength(ROWS.length)
+})
+
+it('@id:companies-447-2 the list scrolls inside the menu, capped by the menu-list-height utility (20rem, and the window height)', async () => {
+  await renderSwitcher()
+
+  const { menu } = await openWithKeyboard()
+  const list = within(menu).getByRole('group', { name: SWITCHER_LABELS.list })
+
+  expect(list.className).toContain('overflow-y-auto')
+  expect(list.className).toContain('menu-list-height')
 })

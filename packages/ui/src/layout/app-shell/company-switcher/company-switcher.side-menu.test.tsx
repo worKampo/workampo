@@ -113,6 +113,7 @@ it('@id:companies-447-2 a list that does not arrive says so in the panel, with Â
   fireEvent.click(company)
 
   expect(within(dialog).getByText(SWITCHER_LABELS.loadError)).toBeTruthy()
+  expect(within(dialog).getByRole('status').textContent).toContain(SWITCHER_LABELS.loadError)
   fireEvent.click(within(dialog).getByRole('button', { name: SWITCHER_LABELS.retry }))
   expect(onRetry).toHaveBeenCalledTimes(1)
 })

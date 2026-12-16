@@ -65,7 +65,9 @@ export function CompanySwitcherDisclosure({
             {loading && !rows && <Skeletons />}
             {error && !rows && (
               <div className="flex flex-col gap-1 py-1">
-                <p className="px-2 py-1 text-body text-text-2">{labels.loadError}</p>
+                <p role="status" className="px-2 py-1 text-body text-text-2">
+                  {labels.loadError}
+                </p>
                 <button
                   type="button"
                   onClick={onRetry}
