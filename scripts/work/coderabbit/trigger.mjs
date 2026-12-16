@@ -5,7 +5,7 @@
 // editor edited the box's comment (its edit history: the person's tick). Only the box's line of
 // CodeRabbit's text is read, never changed.
 import { askAsMachine, machineAccount, REQUEST } from '../pr/machine-account.mjs'
-import { ghList, isCodeRabbit } from '../review/reviewers.mjs'
+import { CODERABBIT, ghList, isCodeRabbit } from '../review/reviewers.mjs'
 import { latestCommentNotice } from './notice.mjs'
 
 const BOX =
@@ -86,16 +86,21 @@ function requestedAt({ comments, edited, trusted }) {
 }
 
 // Whether the review is to be asked now: CodeRabbit has not reviewed, and no request was made, or
-// its limit notice came after the newest request and has run out. CodeRabbit does not start by
-// itself when its limit resets, so a request it answered with the limit is asked once more, after.
-export function needsRequest({ comments, reviews, edits, trusted, now }) {
+// the newest one is spent. Spent: its limit notice came after it and has run out (CodeRabbit does
+// not start by itself when its limit resets); or, when the head's CodeRabbit check is known (`check`
+// of review: neither running, missing nor finished as a review), CodeRabbit put an unticked box in
+// its comment after the request (its limit reset, a push), so it is not on that request.
+export function needsRequest({ comments, reviews, edits, trusted, now, check }) {
   if (reviews.some((r) => isCodeRabbit(r) && hasBody(r))) return false
   const state = triggerState({ comments, reviews, edits, trusted })
   if (!state.isMade) return true
+  const asked = requestedAt({ comments, edited: state.edited, trusted })
+  const box = state.boxes.at(-1)
+  const isIdle = check && !check.pending.includes(CODERABBIT.name) && !check.finishedAt
+  if (isIdle && box && !findBox(box.body).isTicked && ms(box.updated_at) > asked) return true
   const notice = latestCommentNotice(comments)
   if (notice?.cause !== 'limit' || notice.minutes == null) return false
   const at = ms(notice.at)
-  const asked = requestedAt({ comments, edited: state.edited, trusted })
 
   return !(at <= asked) && now >= at + notice.minutes * 60_000
 }
@@ -105,9 +110,10 @@ export function needsRequest({ comments, reviews, edits, trusted, now }) {
 // for the person said (the person ticks the box then). `memo` lives across the polls of one run.
 export function askReview(io, options) {
   const { repository, number, config, comments, reviews, edits, trusted, args = {} } = options
-  const { memo = {} } = options
+  const { memo = {}, check } = options
   if (memo.isDone) return null
-  if (!needsRequest({ comments, reviews, edits, trusted, now: io.now().getTime() })) return null
+  const now = io.now().getTime()
+  if (!needsRequest({ comments, reviews, edits, trusted, now, check })) return null
   memo.isDone = true
   if (args.dryRun) {
     io.log(`Would comment ${REQUEST} on PR #${number} as the machine account.`)

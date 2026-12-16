@@ -25,7 +25,7 @@ function withRequest(comments, { at, login }) {
 // Gives the comments with a trusted edit of the box in them as a request at its time, and with the
 // machine account's request when this poll made it. `memo` lives across polls.
 export function pollTrigger(io, options) {
-  const { repository, number, config, trusted, comments, reviews } = options
+  const { repository, number, config, trusted, check, comments, reviews } = options
   const { args = {}, memo = {} } = options
   const boxes = boxComments(comments)
   const edits = boxes.length ? readEdits(io, boxes) : []
@@ -42,8 +42,9 @@ export function pollTrigger(io, options) {
     login: trusted.find((name) => bare(name) === state.edited.login),
   }
   if (config.work?.noCustomers === true && login) {
-    const options = { repository, number, config, comments, reviews, edits, trusted, args, memo }
-    if (askReview(io, options) === 'asked') request = { at: io.now().toISOString(), login }
+    const asking = { repository, number, config, comments, reviews, edits, trusted, check }
+    if (askReview(io, { ...asking, args, memo }) === 'asked')
+      request = { at: io.now().toISOString(), login }
   }
 
   return request ? withRequest(comments, request) : comments

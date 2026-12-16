@@ -170,7 +170,7 @@ export function poll(io, options) {
   const read = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
   const reviews = ghList(io, { path: `repos/${repository}/pulls/${number}/reviews` })
   const askers = requesters(config)
-  const comments = pollTrigger(io, { ...options, trusted: askers, comments: read, reviews })
+  const comments = pollTrigger(io, { ...options, trusted: askers, check, comments: read, reviews })
   const asked = isReviewAsked(io, {
     repository,
     number,

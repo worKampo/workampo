@@ -215,6 +215,33 @@ test('needsRequest: a notice that is not a limit, or has no wait, never asks aga
   assert.equal(needs({ comments: [box, asking(200), noWait] }), false)
 })
 
+// PR #511: the person's tick at 15:42 met the limit; the push at 17:45 put a fresh, unticked box.
+const fresh = (minutesAgo) => ({ ...box, updated_at: AT(minutesAgo) })
+const IDLE = { pending: [], finishedAt: null }
+const tick = [{ at: AT(120), login: 'workampo-dev' }]
+
+test('needsRequest: an unticked box put after the request, the check idle: asked once more', () => {
+  assert.equal(needs({ edits: tick, comments: [fresh(10)], check: IDLE }), true)
+  assert.equal(needs({ comments: [asking(120), fresh(10)], check: IDLE }), true)
+})
+
+for (const [name, setup] of [
+  [
+    'CodeRabbit reviewing (its check not completed)',
+    { check: { ...IDLE, pending: ['CodeRabbit'] } },
+  ],
+  ['its check finished as a review', { check: { ...IDLE, finishedAt: AT(5) } }],
+  ['no check known (pnpm work pr)', {}],
+  ['the box put before the request', { check: IDLE, comments: [fresh(130)] }],
+  [
+    'the box ticked',
+    { check: IDLE, comments: [{ ...comment(body(line('x'))), updated_at: AT(10) }] },
+  ],
+])
+  test(`needsRequest: a box after the request, but ${name}: not asked`, () => {
+    assert.equal(needs({ edits: tick, comments: [fresh(10)], ...setup }), false)
+  })
+
 // askReview: the machine account's one comment.
 const ACCOUNT = { login: 'workampo-agent', env: { GH_TOKEN: 'secret_machine_token' } }
 function askIo({ author = 'workampo-agent', post } = {}) {
