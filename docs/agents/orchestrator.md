@@ -49,7 +49,7 @@ Ticket cycle ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md))
 |---|---|---|---|---|
 | 1. Discover | `Explore` searches | If facts are missing | If facts are missing | If facts are missing |
 | 2. Specify | [design UI](../procedures/design-ui.md), with mockup and, for a new screen, pattern or component, the person's approval ([stop 6](../process/cycle.md#mandatory-stops)) | If it touches the interface or public pages | If it touches the interface or public pages | Same as M |
-| 2. Specify | [threat model](../procedures/threat-model.md) | Hotfix on a critical-zone path | Critical zone or rendered company-written content | Yes |
+| 2. Specify | [threat model](../procedures/threat-model.md) | A change to a critical rule, or a hotfix on a critical-zone path | A change to a critical rule, or rendered company-written content | Yes |
 | 3. Design | [plan and tasks](../procedures/plan-tasks.md) (`.work/plan.md`) | — | — | Yes |
 | 4. Tasks | [plan and tasks](../procedures/plan-tasks.md) (`.work/tasks.md`) | — (issue checklist) | Yes | Yes |
 | 4. Tasks | [test-designer](test-designer.md) subagent | Hotfix on a critical-zone path | Yes | Yes |
@@ -57,7 +57,7 @@ Ticket cycle ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md))
 | 5. Implement | [implementer](implementer.md) subagents, one per task of `.work/tasks.md`; in S the orchestrator may do it itself | Yes | Yes | Yes |
 | 6. Verify | [reviewer](reviewer.md) subagents: `spec` | — | Yes | Yes |
 | 6. Verify | [reviewer](reviewer.md): `ui` | If it designed in Specify | If it designed in Specify | Same as M |
-| 6. Verify | [reviewer](reviewer.md): `security` | Same as Specify, or a level-2 [critical path](../procedures/critical-paths.md) | Same as Specify, or a level-2 critical path | Yes |
+| 6. Verify | [reviewer](reviewer.md): `security` | Same as Specify, or any [critical path](../procedures/critical-paths.md) (level 2; level 1 too in the no-customers mode) | Same as Specify, or any [critical path](../procedures/critical-paths.md) (level 2; level 1 too in the no-customers mode) | Yes |
 | 6. Verify | [verification package](../procedures/verify-package.md) | Reduced package | Yes | Yes |
 | 7. Document | [document](../procedures/document.md) | If the change is visible | If the change is visible | If the change is visible |
 | 8. Pull request | [PR review loop](../procedures/work.md#review); in the no-customers mode, [merge](../procedures/work.md#merge) by the App | Yes; the App merges outside level 1 | Yes; the App merges outside level 1 | Yes; the person merges |

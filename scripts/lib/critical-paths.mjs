@@ -1,22 +1,28 @@
 // The critical paths of docs/procedures/critical-paths.md in two levels, and whether a changed file
 // counts: one whose base and head contents are equal once the comments, blank lines and spacing of
-// its language are dropped does not. Level 1 (the critical product) needs size:L; level 2 (harness
-// and infrastructure) takes any size and needs the reviewer's security pass.
+// its language are dropped does not. Level 1 (the critical product) needs size:L, or in the
+// no-customers mode the reviewer's security pass and the person's merge; level 2 (harness and
+// infrastructure) takes any size and needs the reviewer's security pass. In that mode a level 1
+// entry that carries the `no-customers: level 2` tag counts at level 2, only for the file its glob
+// names exactly, not for the stem siblings the stem rule widens it to.
 import { matchesGlob } from 'node:path/posix'
 import ts from 'typescript'
+import { SQL, sqlTokens } from './critical-paths-sql.mjs'
 
 export const CRITICAL_PATHS_FILE = 'docs/procedures/critical-paths.md'
 
 // `- `glob`` lines; the level is that of the last `## Level N` heading. Any other `## ` heading, or
-// none yet, gives level 1, the strict one.
+// none yet, gives level 1, the strict one. A second backticked tag right after the glob, exactly
+// `no-customers: level 2`, adds `noCustomers: 'level 2'` to the entry; any other text in that
+// place is not a tag.
 export function parseCriticalPaths(text) {
   const paths = []
   let level = 1
   for (const line of (text ?? '').split('\n')) {
     const heading = line.match(/^## (.*)$/)
     if (heading) level = Number(heading[1].match(/^Level ([12])\b/)?.[1] ?? 1)
-    const glob = line.match(/^- `([^`]+)`/)?.[1]
-    if (glob) paths.push({ glob, level })
+    const entry = line.match(/^- `([^`]+)`(?: `no-customers: (level 2)`)?/)
+    if (entry) paths.push({ glob: entry[1], level, ...(entry[2] && { noCustomers: entry[2] }) })
   }
   return paths
 }
@@ -46,14 +52,24 @@ function matchesEntry(file, glob) {
   return stems.some((stem) => matchesPath(`${stem}${ext}`, glob))
 }
 
-// 1 or 2, the strictest level whose glob matches; 0 outside every critical path.
-export function levelOf(file, paths) {
-  const levels = paths.filter(({ glob }) => matchesEntry(file, glob)).map(({ level }) => level)
+// 1 or 2, the strictest level whose glob matches; 0 outside every critical path. With `noCustomers`
+// a level 1 entry's tag lowers it to 2 for a file that matches its glob exactly; a stem sibling keeps
+// the heading's level, since it can be what a loader resolves instead of the listed file. The tag
+// changes only its own entry.
+function strictestLevel({ file, paths, noCustomers }) {
+  const levels = paths
+    .filter(({ glob }) => matchesEntry(file, glob))
+    .map(({ level, noCustomers: tag, glob }) =>
+      noCustomers && tag && matchesPath(file, glob) ? 2 : level,
+    )
   return levels.length ? Math.min(...levels) : 0
 }
 
+export function levelOf(file, paths) {
+  return strictestLevel({ file, paths, noCustomers: false })
+}
+
 const JS = /\.(?:[cm]?[jt]sx?|jsonc?)$/
-const SQL = /\.sql$/
 const { FirstJSDocNode, LastJSDocNode, JsxText } = ts.SyntaxKind
 // Comments a tool reads: tree-shaking marks, TypeScript and lint directives, bundler hints, and
 // TypeScript's triple-slash directives (`/// <reference …>`, `/// <amd-…>`).
@@ -96,49 +112,6 @@ function jsTokens(file, text) {
   return [...shebang, ...tokens, ...printed, ...directives]
 }
 
-// Where each quote of SQL closes: '' and "" escape their quote, `` likewise, [ ] has no escape.
-const CLOSE = { "'": "'", '"': '"', '`': '`', '[': ']' }
-
-// A SQL text with its `--` and `/* */` comments outside quotes dropped and its spacing outside
-// quotes made one space; a quote keeps its text as it is, spacing included. Null when a quote or a
-// block comment never closes.
-function sqlTokens(text) {
-  let out = ''
-  let space = false
-  // Code goes out after one space for any run of spacing and comments before it, none at the start.
-  const emit = (code) => {
-    out += (space && out ? ' ' : '') + code
-    space = false
-  }
-  let i = 0
-  while (i < text.length) {
-    const char = text[i]
-    const close = CLOSE[char]
-    if (close) {
-      let end = text.indexOf(close, i + 1)
-      while (end >= 0 && close !== ']' && text[end + 1] === close)
-        end = text.indexOf(close, end + 2)
-      if (end < 0) return null
-      emit(text.slice(i, end + 1))
-      i = end + 1
-    } else if (text.startsWith('--', i)) {
-      const end = text.indexOf('\n', i)
-      space = true
-      i = end < 0 ? text.length : end
-    } else if (text.startsWith('/*', i)) {
-      const end = text.indexOf('*/', i + 2)
-      if (end < 0) return null
-      space = true
-      i = end + 2
-    } else {
-      if (/\s/.test(char)) space = true
-      else emit(char)
-      i++
-    }
-  }
-  return [out]
-}
-
 // Strict JSON has no comments: a side that JSON.parse refuses, one with a comment among them, counts.
 function isJson(text) {
   try {
@@ -156,11 +129,18 @@ function tokensOf(file, text) {
   return null
 }
 
+// Wrangler deletes these two words from a migration before it splits it, even inside a comment or a
+// quote: a SQL file holding one reads differently there, so it is never comment-only.
+const TRANSACTION_WORDS = /BEGIN TRANSACTION|COMMIT/i
+
 // Whether a file's two sides differ only in comments, blank lines and spacing. A missing side is
-// empty; both missing, an unknown extension (YAML and shell among them) or a side that does not
-// parse counts.
+// empty; both missing, an unknown extension (YAML and shell among them), a side that does not
+// parse or a SQL file with a transaction word on either side counts.
 export function isCommentOnly(file, { before, after }) {
   if (before == null && after == null) return false
+  if (SQL.test(file) && [before, after].some((text) => TRANSACTION_WORDS.test(text ?? ''))) {
+    return false
+  }
   const base = tokensOf(file, before ?? '')
   const head = base && tokensOf(file, after ?? '')
   return !!head && base.length === head.length && base.every((token, i) => token === head[i])
@@ -176,11 +156,12 @@ function sidesOf(file, contentOf) {
 
 // The changed files that count, by level. `contentOf(file)` gives `{ before, after }`, each null
 // when the file does not exist on that side; it is read only for files in a critical path, and a
-// file it cannot read (null or a throw) counts.
-export function criticalFiles({ files, paths, contentOf }) {
+// file it cannot read (null or a throw) counts. With `noCustomers: true` (the mode, read by the
+// caller) the tagged level 1 entries count at level 2.
+export function criticalFiles({ files, paths, contentOf, noCustomers = false }) {
   const result = { level1: [], level2: [] }
   for (const file of files) {
-    const level = levelOf(file, paths)
+    const level = strictestLevel({ file, paths, noCustomers: noCustomers === true })
     if (!level) continue
     const sides = sidesOf(file, contentOf)
     if (!(sides && isCommentOnly(file, sides))) result[`level${level}`].push(file)

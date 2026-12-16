@@ -32,7 +32,8 @@ From [ADR-0093](../adr/0093-agents-and-harness.md). Mandatory in critical zones 
 - Secrets out of code, logs and errors.
 - Headers: CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`.
 - No personal data in logs, Sentry, telemetry or analytics.
-- A diff to the migration guard itself (the "Updates" of ADR-0033, `scripts/db/lint-migrations.mjs`, `scripts/db/backward-compat.mjs`, `scripts/checks/migrations/migrations.mjs`, the `check*` scripts of `package.json`) is reviewed as a change to a security control: the PR runs its own version of these checks.
+- A diff to the migration guard itself (the "Updates" of ADR-0033, `scripts/db/lint-migrations.mjs`, `scripts/db/backward-compat.mjs`, `scripts/checks/migrations/migrations.mjs`, the `check*` scripts of `package.json`) is reviewed as a change to a security control: the PR runs its own version of these checks. The same for a diff to the critical paths (`docs/procedures/critical-paths.md`, `scripts/lib/critical-paths*.mjs`).
+- In the no-customers mode, a diff to `apps/api/src/index.ts` beyond mounting routes under `/api/t/:slug` (the Worker's `fetch` or `scheduled`, the environment parsing, the debug gate, a router mounted elsewhere) is a level 1 finding: the isolation suite does not see it. So is a route added with `app.all` or `app.mount`, even under `/api/t/:slug` (the suite tests no `ALL` route), and a module router passed in whose own paths or methods leave `/api/t/:slug`: the reviewer reads the router's paths and methods, not only the line of `index.ts`. The suite does not see any of them, and the person merges ([critical-paths](../procedures/critical-paths.md)).
 
 ### API checklist
 

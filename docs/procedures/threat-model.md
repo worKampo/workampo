@@ -4,9 +4,9 @@ Write a light threat model before the work; the [reviewer](../agents/reviewer.md
 
 ## When
 
-- Specify (step 2) in L and critical zones, and in S hotfixes on a critical-zone path.
-- Mandatory in critical zones and for any company-written content that gets rendered; elsewhere when the change calls for it.
-- PRD cycle, P1, when the PRD touches a critical zone.
+- By what the ticket changes, not by the path it touches (the person, 2026-12-15; ticket 501; [ADR-0102](../adr/0102-no-customers-mode-and-fewer-stops.md)). Mandatory in Specify (step 2), whatever the size, when the ticket changes a critical rule: how the session is validated, who sees which company, what each role allows, the limits or billing. Adding something beside a critical rule that does not change it (a new company route behind the membership check, a table, a field) does not require it. The [refinement](refinement.md) says which it is.
+- Also in every L ticket, in S hotfixes on a critical-zone path, and for any company-written content that gets rendered; elsewhere when the change calls for it.
+- PRD cycle, P1, when the PRD changes a critical rule.
 
 ## Reads
 

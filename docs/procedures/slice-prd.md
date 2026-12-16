@@ -20,7 +20,7 @@ Slice the vision into PRDs (roadmap) and an approved PRD into tickets, in a deba
 A ticket map in the PRD issue. Per ticket:
 
 - Capability, value, dependencies, order.
-- Size S/M/L with a one-line reason ([classification](../process/cycle.md#flow-by-size)). In the [no-customers mode](../process/cycle.md#no-customers-mode) the agent sets it: the person's approval of the map does not wait on a size confirmation, and the person changes a size only if they disagree ([refinement](refinement.md#the-size-in-the-no-customers-mode)).
+- Size S/M/L with a one-line reason ([classification](../process/cycle.md#flow-by-size)). In the [no-customers mode](../process/cycle.md#no-customers-mode) the agent sets it, with the mode's classification (L only for a change to a critical rule or a migration that deletes, renames or transforms data; a feature with its table and its endpoint is M): the person's approval of the map does not wait on a size confirmation, and the person changes a size only if they disagree ([refinement](refinement.md#the-size-in-the-no-customers-mode)).
 - Intent and final numbered Gherkin examples (E1, E2…).
 
 Once the person approves the map, create each ticket in the map's order with `pnpm work issue create --parent <prd> --after <m>` (`--first` for the first), `m` being the ticket before it, and with its ["Refinement" comment](refinement.md#refinement-comment), so `pnpm work start` can check its age and its order ([work](work.md#start)).
