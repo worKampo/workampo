@@ -1,10 +1,9 @@
 # Progress
 
 PRD #381 · Ticket #447 cambiar-de-empresa-desde-un-desplegable · Branch: feature/447-cambiar-de-empresa-desde-un-desplegable
-Step: Build › Implement · wave 3 of 3
-Done in this step: wave 2: T2 (fa0f45b9), T3 (b48bdc7d), T5 (68e75fb5); the test designer fixed `watchLinkClicks` (it recorded clicks outside links); two app switcher tests that T3 turned green lost their `it.fails` in T3's commit
-In progress: T4
-Next: T4 (implementer): the app's switcher, the role in the account menu, the picker's role and «Crear otra empresa», texts; update `apps/web/e2e/new-version.e2e.ts`, `shell-layout.e2e.ts` and `csp-overlays.e2e.ts`, which look for the company as a link. Then Verify: reviewer spec, ui and security passes (level-1 paths), verification package, Document. Learning to propose at close: a drizzle D1 `batch()` reads rows by column name, so two selected `id` columns collide (T2 selects `members.tenantId` instead of `companies.id`).
-Waiting for human: —
+Step: Deliver › Pull request (PR prepared: cut)
+Done in this step: Build T2-T5 (waves 2 and 3); Verify: reviewer spec, security (max) and ui passes, comparison with the prototype, findings fixed in T6 (d7bf3d4) and T7 (e25bd4a); final spec and security passes on e25bd4a clean; verification package in the issue's Work log; Document: nothing to do (no help app, changelog or screenshots script yet)
+Next: the person opens the PR with the printed `gh pr create` command and comments `@coderabbitai review`; then the review phase, in a new session, runs `pnpm work pr` again (Plan and Progress comments, card to Review) and goes on with step 8 (`pnpm work review <pr> --wait`). Size L and level-1 paths: the person merges. Learning to propose at close: a drizzle D1 `batch()` reads rows by column name, so two selected `id` columns collide (T2 selects `members.tenantId` instead of `companies.id`).
+Waiting for human: open the PR and comment `@coderabbitai review`
 Open questions: —
-Updated: 2026-12-16 08:30
+Updated: 2026-12-16 10:30
