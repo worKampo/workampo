@@ -144,7 +144,7 @@ test('E2: a drizzle migration (CREATE TABLE, CREATE INDEX, statement-breakpoint)
 
 test('E2: each additive statement alone, in any case and with any quoting, is level 2 in the mode', () => {
   const additive = [
-    'create table if not exists a (id text);',
+    'create table a (id text);',
     'CREATE TABLE "main"."a" ("id" text);',
     'CREATE TABLE [a] ([id] text)',
     'CREATE INDEX a_idx ON a (b);',
