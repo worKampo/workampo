@@ -67,93 +67,75 @@ const said = (io) => [...io.output, ...io.warnings].join('\n')
 test('E1: with the mode on and a valid token, the machine account opens the PR: the token only in the env of the check and of gh pr create', () => {
   const io = prIo()
   pr(io, { args: WITH, config: MODE })
-  // T1 of #500: flips in T2 (replace assert.throws with its body)
-  assert.throws(() => {
-    const [check] = checked(io)
-    const [open] = created(io)
-    assert.ok(check && open, io.calls.map((c) => c.join(' ')).join('\n'))
-    assert.deepEqual(
-      withMachineToken(io).map((r) => r.text.split(' ').slice(0, 3).join(' ')),
-      ['gh api --include', 'gh pr create'],
-    )
-    assert.equal(check.env.GH_TOKEN, MACHINE, 'the content is trimmed')
-    assert.match(open.text, /--repo worKampo\/workampo --base master/)
-    assert.ok(open.text.includes(`--head ${BRANCH_15}`), open.text)
-    assert.match(open.text, /--title .* --body-file /)
-    assert.doesNotMatch(open.text, /--label/)
-    assert.doesNotMatch(io.output.join('\n'), /Open the PR with your account/)
-  })
+  const [check] = checked(io)
+  const [open] = created(io)
+  assert.ok(check && open, io.calls.map((c) => c.join(' ')).join('\n'))
+  assert.deepEqual(
+    withMachineToken(io).map((r) => r.text.split(' ').slice(0, 3).join(' ')),
+    ['gh api --include', 'gh pr create'],
+  )
+  assert.equal(check.env.GH_TOKEN, MACHINE, 'the content is trimmed')
+  assert.match(open.text, /--repo worKampo\/workampo --base master/)
+  assert.ok(open.text.includes(`--head ${BRANCH_15}`), open.text)
+  assert.match(open.text, /--title .* --body-file /)
+  assert.doesNotMatch(open.text, /--label/)
+  assert.doesNotMatch(io.output.join('\n'), /Open the PR with your account/)
 })
 
 test('E1: the App adds the labels through the API, after the PR exists and with no token in env', () => {
   const io = prIo()
   pr(io, { args: WITH, config: MODE })
-  // T1 of #500: flips in T2 (replace assert.throws with its body)
-  assert.throws(() => {
-    const all = rows(io)
-    const labels = all.find((r) => r.text.endsWith(`${REPO}/issues/50/labels --input -`))
-    assert.ok(labels, all.map((r) => r.text).join('\n'))
-    assert.match(labels.text, /^gh api --method POST /)
-    assert.equal(labels.env, undefined)
-    const sent = JSON.parse(labels.input).labels
-    assert.deepEqual(sent.toSorted(), ISSUE_15.labels.map((l) => l.name).toSorted())
-    assert.ok(all.indexOf(created(io)[0]) < all.indexOf(labels))
-  })
+  const all = rows(io)
+  const labels = all.find((r) => r.text.endsWith(`${REPO}/issues/50/labels --input -`))
+  assert.ok(labels, all.map((r) => r.text).join('\n'))
+  assert.match(labels.text, /^gh api --method POST /)
+  assert.equal(labels.env, undefined)
+  const sent = JSON.parse(labels.input).labels
+  assert.deepEqual(sent.toSorted(), ISSUE_15.labels.map((l) => l.name).toSorted())
+  assert.ok(all.indexOf(created(io)[0]) < all.indexOf(labels))
 })
 
 test('E1: Plan and Progress comments and the card go as the App, after the labels', () => {
   const io = prIo()
   pr(io, { args: WITH, config: MODE })
-  // T1 of #500: flips in T2 (replace assert.throws with its body)
-  assert.throws(() => {
-    const all = rows(io)
-    const comments = all.filter((r) => r.text.startsWith('gh pr comment'))
-    assert.deepEqual(
-      comments.map((r) => r.input.split('\n')[0]),
-      ['# Plan', '# Progress'],
-    )
-    for (const c of comments) assert.equal(c.call[3], '50')
-    assert.equal(withMachineToken(io).length, 2)
-    const labelAt = all.findIndex((r) => r.text.includes('/issues/50/labels'))
-    assert.ok(labelAt >= 0 && labelAt < all.indexOf(comments[0]))
-    assert.ok(all.some((r) => r.text.startsWith('gh project')))
-  })
+  const all = rows(io)
+  const comments = all.filter((r) => r.text.startsWith('gh pr comment'))
+  assert.deepEqual(
+    comments.map((r) => r.input.split('\n')[0]),
+    ['# Plan', '# Progress'],
+  )
+  for (const c of comments) assert.equal(c.call[3], '50')
+  assert.equal(withMachineToken(io).length, 2)
+  const labelAt = all.findIndex((r) => r.text.includes('/issues/50/labels'))
+  assert.ok(labelAt >= 0 && labelAt < all.indexOf(comments[0]))
+  assert.ok(all.some((r) => r.text.startsWith('gh project')))
 })
 
 test('E1: it logs the login of the account and the URL, and the token is in no output, write, input nor argument', () => {
   const io = prIo()
   pr(io, { args: WITH, config: MODE })
-  // T1 of #500: flips in T2 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.ok(
-      io.output.includes(`PR opened by the machine account ${LOGIN}: ${URL_50}`),
-      io.output.join('\n'),
-    )
-    assert.ok(!everything(io).includes(MACHINE))
-    for (const r of rows(io)) assert.ok(!r.text.includes(MACHINE), r.text)
-  })
+  assert.ok(
+    io.output.includes(`PR opened by the machine account ${LOGIN}: ${URL_50}`),
+    io.output.join('\n'),
+  )
+  assert.ok(!everything(io).includes(MACHINE))
+  for (const r of rows(io)) assert.ok(!r.text.includes(MACHINE), r.text)
 })
 
 test('E1: the machine account wins over the App when work.appOpensPrs is on too', () => {
   const io = prIo()
   pr(io, { args: WITH, config: MODE_APP })
-  // T1 of #500: flips in T2 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.equal(created(io).length, 1)
-    assert.equal(created(io)[0].env?.GH_TOKEN, MACHINE)
-    assert.doesNotMatch(created(io)[0].text, /--label/)
-  })
+  assert.equal(created(io).length, 1)
+  assert.equal(created(io)[0].env?.GH_TOKEN, MACHINE)
+  assert.doesNotMatch(created(io)[0].text, /--label/)
 })
 
 test('E1: --dry-run with the token opens nothing and writes nothing', () => {
   const io = prIo()
   pr(io, { args: { ...WITH, dryRun: true }, config: MODE })
-  // T1 of #500: flips in T2 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.deepEqual(created(io), [])
-    assert.ok(!everything(io).includes(MACHINE))
-    assert.doesNotMatch(io.output.join('\n'), /Open the PR with your account/)
-  })
+  assert.deepEqual(created(io), [])
+  assert.ok(!everything(io).includes(MACHINE))
+  assert.doesNotMatch(io.output.join('\n'), /Open the PR with your account/)
 })
 
 test('E1: the machine account opens, the App ticks the CodeRabbit box (no token in env)', () => {
@@ -191,66 +173,51 @@ for (const [name, setup] of REASONS)
   test(`E3: ${name}: the person's command, the reason line first, nothing opened and no check`, () => {
     const io = prIo(setup)
     pr(io, { args: WITH, config: MODE })
-    // T1 of #500: flips in T2 (replace assert.throws with its body)
-    assert.throws(() => {
-      const out = io.output.join('\n')
-      assert.match(out, /no machine account token/i)
-      assert.match(out, /\.workampo[\\/]agent-pr-token/)
-      assert.match(out, /docs\/process\/bootstrap\.md/)
-      assert.ok(out.indexOf('gh pr create') >= 0, out)
-      assert.ok(out.search(/no machine account token/i) < out.indexOf('gh pr create'), out)
-      assert.deepEqual(created(io), [])
-      assert.deepEqual(checked(io), [])
-    })
+    const out = io.output.join('\n')
+    assert.match(out, /no machine account token/i)
+    assert.match(out, /\.workampo[\\/]agent-pr-token/)
+    assert.match(out, /docs\/process\/bootstrap\.md/)
+    assert.ok(out.indexOf('gh pr create') >= 0, out)
+    assert.ok(out.search(/no machine account token/i) < out.indexOf('gh pr create'), out)
+    assert.deepEqual(created(io), [])
+    assert.deepEqual(checked(io), [])
   })
 
 test('E3: a rejected gh api (revoked or expired token): the person command and the rejected line', () => {
   const io = prIo({ user: new Error('HTTP 401: Bad credentials') })
   pr(io, { args: WITH, config: MODE })
-  // T1 of #500: flips in T2 (replace assert.throws with its body)
-  assert.throws(() => {
-    const out = io.output.join('\n')
-    assert.match(out, /rejected/i)
-    assert.match(out, /renew/i)
-    assert.ok(out.indexOf('gh pr create') >= 0, out)
-    assert.ok(out.search(/rejected/i) < out.indexOf('gh pr create'), out)
-    assert.deepEqual(created(io), [])
-    assert.ok(!everything(io).includes(MACHINE))
-  })
+  const out = io.output.join('\n')
+  assert.match(out, /rejected/i)
+  assert.match(out, /renew/i)
+  assert.ok(out.indexOf('gh pr create') >= 0, out)
+  assert.ok(out.search(/rejected/i) < out.indexOf('gh pr create'), out)
+  assert.deepEqual(created(io), [])
+  assert.ok(!everything(io).includes(MACHINE))
 })
 
 test('E3: a status that is not 2xx counts as rejected too', () => {
   const io = prIo({ user: userResponse({ status: 'HTTP/2.0 403 Forbidden' }) })
   pr(io, { args: WITH, config: MODE })
-  // T1 of #500: flips in T2 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.match(io.output.join('\n'), /rejected/i)
-    assert.deepEqual(created(io), [])
-  })
+  assert.match(io.output.join('\n'), /rejected/i)
+  assert.deepEqual(created(io), [])
 })
 
 test('E3: a token that expired: the person command and the expired line with its date', () => {
   const io = prIo({ user: userResponse({ expires: '2026-11-18 10:00:00 UTC' }) })
   pr(io, { args: WITH, config: MODE })
-  // T1 of #500: flips in T2 (replace assert.throws with its body)
-  assert.throws(() => {
-    const out = io.output.join('\n')
-    assert.match(out, /expired/i)
-    assert.ok(out.includes('2026-11-18'), out)
-    assert.ok(out.indexOf('gh pr create') >= 0, out)
-    assert.ok(out.search(/expired/i) < out.indexOf('gh pr create'), out)
-    assert.deepEqual(created(io), [])
-  })
+  const out = io.output.join('\n')
+  assert.match(out, /expired/i)
+  assert.ok(out.includes('2026-11-18'), out)
+  assert.ok(out.indexOf('gh pr create') >= 0, out)
+  assert.ok(out.search(/expired/i) < out.indexOf('gh pr create'), out)
+  assert.deepEqual(created(io), [])
 })
 
 test('E3: a token that expires exactly now counts as expired', () => {
   const io = prIo({ user: userResponse({ expires: '2026-11-18 10:42:00 UTC' }) })
   pr(io, { args: WITH, config: MODE })
-  // T1 of #500: flips in T2 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.match(io.output.join('\n'), /expired/i)
-    assert.deepEqual(created(io), [])
-  })
+  assert.match(io.output.join('\n'), /expired/i)
+  assert.deepEqual(created(io), [])
 })
 
 test('E1: the order is create, labels, the tick, then Plan and Progress', () => {
@@ -287,14 +254,11 @@ for (const [name, expires, date] of SOON)
   test(`E4: a token that expires ${name}: opens and warns with the date and "renew"`, () => {
     const io = prIo({ user: userResponse({ expires }) })
     pr(io, { args: WITH, config: MODE })
-    // T1 of #500: flips in T2 (replace assert.throws with its body)
-    assert.throws(() => {
-      assert.equal(created(io).length, 1)
-      assert.equal(created(io)[0].env.GH_TOKEN, MACHINE)
-      assert.ok(said(io).includes(date), said(io))
-      assert.match(said(io), /renew/i)
-      assert.match(said(io), /docs\/process\/bootstrap\.md/)
-    })
+    assert.equal(created(io).length, 1)
+    assert.equal(created(io)[0].env.GH_TOKEN, MACHINE)
+    assert.ok(said(io).includes(date), said(io))
+    assert.match(said(io), /renew/i)
+    assert.match(said(io), /docs\/process\/bootstrap\.md/)
   })
 
 test('E4: the header name is read whatever its case', () => {
@@ -305,11 +269,8 @@ test('E4: the header name is read whatever its case', () => {
     }),
   })
   pr(io, { args: WITH, config: MODE })
-  // T1 of #500: flips in T2 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.equal(created(io).length, 1)
-    assert.match(said(io), /renew/i)
-  })
+  assert.equal(created(io).length, 1)
+  assert.match(said(io), /renew/i)
 })
 
 for (const [name, expires] of [
@@ -319,11 +280,8 @@ for (const [name, expires] of [
   test(`E4: ${name}: opens with no warning`, () => {
     const io = prIo({ user: userResponse({ expires }) })
     pr(io, { args: WITH, config: MODE })
-    // T1 of #500: flips in T2 (replace assert.throws with its body)
-    assert.throws(() => {
-      assert.equal(created(io)[0].env.GH_TOKEN, MACHINE)
-      assert.doesNotMatch(said(io), /renew|expire/i)
-    })
+    assert.equal(created(io)[0].env.GH_TOKEN, MACHINE)
+    assert.doesNotMatch(said(io), /renew|expire/i)
   })
 
 // E5: mode off or --by-person: the token is not read, the person opens, and ticks the box.
@@ -346,13 +304,10 @@ for (const [name, config, args] of NOT_READ)
     assert.deepEqual(withMachineToken(io), [])
     assert.ok(!readPaths.some((path) => path.includes('agent-pr-token')))
     assert.doesNotMatch(io.output.join('\n'), /machine account/i)
-    // T1 of #500: flips in T2 (replace assert.throws with its body)
-    assert.throws(() => {
-      const out = io.output.join('\n')
-      assert.match(out, /gh pr create --repo worKampo\/workampo/)
-      assert.match(out, /tick .*Trigger review/i)
-      assert.doesNotMatch(out, /@coderabbitai review/)
-    })
+    const out = io.output.join('\n')
+    assert.match(out, /gh pr create --repo worKampo\/workampo/)
+    assert.match(out, /tick .*Trigger review/i)
+    assert.doesNotMatch(out, /@coderabbitai review/)
   })
 
 test('E5: with no reviewable file the person message does not ask to tick the box', () => {

@@ -15,8 +15,9 @@ import {
   trustedAuthors,
   viewIssue,
 } from '../github-cli.mjs'
+import { machineAccount, runAsMachine } from './machine-account.mjs'
 import { countReviewable, reviewWarnings } from './pr-coderabbit.mjs'
-import { markParts, opensItself, partOf } from './pr-parts.mjs'
+import { markParts, opensItself, partOf, triesMachineAccount } from './pr-parts.mjs'
 import { readSummary, readTemporaries, removalMessage, tagSpecs } from './pr-temporaries.mjs'
 import {
   PLACEHOLDER,
@@ -101,10 +102,32 @@ export function pr(io, { args, config }) {
     const quoted = (text) => `'${text.replace(/['‘-‛]/g, '$&$&')}'`
     const warnings = reviewWarnings(io, { files: reviewable, config })
     const title = titleOfPart(prTitle(issue, args.title), part)
-    if (opensItself(args, config)) {
+    const create = ['pr', 'create', '--repo', repo, '--base', 'master', '--head', branch]
+    const rest = ['--title', title, '--body-file', path]
+    const account = triesMachineAccount(args, config) ? machineAccount(io) : null
+    if (account?.warning) io.warn(account.warning)
+    if (account?.reason && opensItself(args, config)) io.log(account.reason)
+    if (account?.login) {
       for (const warning of warnings) io.log(warning)
-      const create = ['pr', 'create', '--repo', repo, '--base', 'master', '--head', branch]
-      const rest = ['--title', title, '--body-file', path]
+      // The account has no triage role: the App labels the PR once it exists.
+      if (args.dryRun)
+        return io.log(
+          `Would open the PR as the machine account ${account.login} (gh ${[...create, ...rest].join(' ')}), then label and comment on it as the App.`,
+        )
+      const url = runAsMachine(io, { account, args: [...create, ...rest] }).trim()
+      const opened = numberOf(url)
+      open = { url, number: opened }
+      isNew = true
+      io.log(`PR opened by the machine account ${account.login}: ${url}`)
+      act(
+        'gh',
+        ['api', '--method', 'POST', `repos/${repo}/issues/${opened}/labels`, '--input', '-'],
+        {
+          input: JSON.stringify({ labels: prLabels(issue) }),
+        },
+      )
+    } else if (opensItself(args, config)) {
+      for (const warning of warnings) io.log(warning)
       const labels = prLabels(issue).flatMap((label) => ['--label', label])
       // No PR, no number: nothing to comment on.
       if (args.dryRun)
@@ -112,8 +135,7 @@ export function pr(io, { args, config }) {
           `Would open the PR as the App (gh ${[...create, ...rest, ...labels].join(' ')}), then comment on it by its number.`,
         )
       const url = io.run('gh', [...create, ...rest, ...labels]).trim()
-      const opened = Number(url.match(/\/pull\/(\d+)$/)?.[1])
-      if (!opened) throw new Error(`gh pr create gave no PR URL: "${url}".`)
+      const opened = numberOf(url)
       open = { url, number: opened }
       isNew = true
       io.log(`PR opened: ${url}`)
@@ -121,6 +143,7 @@ export function pr(io, { args, config }) {
       const labels = prLabels(issue).map((label) => `--label ${quoted(label)}`)
       io.log(
         [
+          ...(account?.reason ? [account.reason] : []),
           'Open the PR with your account (PowerShell):',
           // -LiteralPath: brackets in a path are wildcards to PowerShell. ROOT keeps its trailing
           // separator, so a drive root stays the drive root and not the current folder of that drive.
@@ -129,7 +152,7 @@ export function pr(io, { args, config }) {
           ...warnings,
           ...(reviewable.length
             ? [
-                'Then comment "@coderabbitai review" on it: it is asked once here because an automatic review would review every push.',
+                'Then tick the "Trigger review" box in CodeRabbit\'s comment on the PR (it appears a moment after the PR opens), once: the review is asked once here because an automatic review would review every push.',
               ]
             : []),
           `Then tell the session the PR is open: the session, never you, runs pnpm work pr${args.part ? ' --part' : ''} again (Plan and Progress comments as the App, card to Review).`,
@@ -156,4 +179,11 @@ export function pr(io, { args, config }) {
   if (saved.progress && !latestProgress(comments, authors))
     comment(progressComment(saved.progress, saved.tasks))
   moveCard(io, { issueUrl: issue.url, column: 'Review', args, config })
+}
+
+function numberOf(url) {
+  const number = Number(url.match(/\/pull\/(\d+)$/)?.[1])
+  if (!number) throw new Error(`gh pr create gave no PR URL: "${url}".`)
+
+  return number
 }
