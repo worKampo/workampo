@@ -15,7 +15,12 @@ const MIG = 'packages/db/migrations'
 const added = (name, sql) => ({ file: `${MIG}/${name}`, before: null, after: sql })
 
 function classify(changes, noCustomers) {
-  const sides = new Map(changes.map(({ file, before, after }) => [file, { before, after }]))
+  const sides = new Map(
+    changes.map(({ file, before, after, mode = after == null ? null : '100644' }) => [
+      file,
+      { before, after, mode },
+    ]),
+  )
   return criticalFiles({
     files: [...sides.keys()],
     paths: PATHS,
@@ -98,4 +103,24 @@ test('E3: an empty file or one of only comments and spacing is not an additive p
   }
   const change = added('0010_x.sql', ';')
   assert.deepEqual(classify([change], true), { level1: [change.file], level2: [] })
+})
+
+test('E3: only a regular file in git can be an additive piece: a link, a submodule or no mode is level 1', () => {
+  const ADD = 'CREATE TABLE `foo` (`id` text);'
+  const piece = (file, after) => (mode) => ({ ...added(file, after), mode })
+  for (const mode of ['120000', '160000', '040000', '100664', '']) {
+    for (const change of [
+      piece('0010_x.sql', ADD)(mode),
+      piece('meta/0010_snapshot.json', '{}')(mode),
+    ]) {
+      assert.deepEqual(classify([change], true), { level1: [change.file], level2: [] }, mode)
+    }
+  }
+  // No answer about the mode is no: the side does not carry one at all.
+  const sides = { before: null, after: ADD }
+  assert.equal(isAdditivePiece({ file: `${MIG}/0010_x.sql`, sides, deletedSql: false }), false)
+  for (const mode of ['100644', '100755']) {
+    const change = piece('0010_x.sql', ADD)(mode)
+    assert.deepEqual(classify([change], true), { level1: [], level2: [change.file] }, mode)
+  }
 })

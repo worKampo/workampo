@@ -109,14 +109,18 @@ function isAdditiveSql(text) {
   })
 }
 
+const REGULAR_MODE = /^100(644|755)$/
+
 // Drizzle-kit's snapshots and journal: wrangler applies only the `.sql` files of the migrations.
 const MIGRATION_META = /(^|\/)meta\/.+\.json$/i
 
 // Whether a file of a migrations folder is an additive piece: an added .sql that only adds (when no
 // .sql is deleted in the diff: a rename shows as one deleted and one added file, and the added one
-// may hold more than the old), or a meta .json. Anything else, a side we could not read among it, no.
+// may hold more than the old), or a meta .json. Either must be a regular file in git at the head
+// (mode 100644 or 100755): a symlink or a submodule is read by its target text, not by what it
+// points to. Anything else, a side or a mode we could not read among it, no.
 export function isAdditivePiece({ file, sides, deletedSql }) {
-  if (!sides) return false
+  if (!sides || !REGULAR_MODE.test(sides.mode ?? '')) return false
   if (MIGRATION_META.test(file)) return true
   return (
     SQL.test(file) &&

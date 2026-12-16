@@ -35,7 +35,7 @@ const missing = (rev, path) => failure(128, `fatal: path '${path}' does not exis
 
 // changes: path -> { status: 'A' | 'M', before, after }; the two sides of project.yaml: a text, or
 // null where the file does not exist.
-function ctxWith({ labels, changes, yaml = { mb: ON, head: ON } }) {
+function ctxWith({ labels, changes, modes = {}, yaml = { mb: ON, head: ON } }) {
   const sides = (path) => (path === 'project.yaml' ? { mb: yaml.mb, head: yaml.head } : null)
   return context({
     routes: [
@@ -60,6 +60,14 @@ function ctxWith({ labels, changes, yaml = { mb: ON, head: ON } }) {
           const text = renamed ? fromBase : own
           if (text == null || text === undefined) return missing(rev, path)
           return text
+        },
+      ],
+      [
+        /^git ls-tree -z head -- /,
+        (args) => {
+          const path = args.at(-1)
+          const mode = modes[path] ?? (changes[path]?.after == null ? null : '100644')
+          return mode ? `${mode} blob ${'c'.repeat(40)}\t${path}\0` : ''
         },
       ],
       [/^git show head:docs\/procedures\/critical-paths.md/, CRITICAL],
@@ -290,4 +298,19 @@ test('E5: a deleted or renamed old migration under size:S fails with the mode of
     }),
   )
   assert.match(deleted.errors[0], /needs size:L/)
+})
+
+test('E3: an added migration that is a symlink is level 1 in the mode even with additive text', () => {
+  const result = check(
+    ctxWith({
+      labels: ['size:S'],
+      changes: addMigration(ADDITIVE),
+      modes: { [MIGRATION]: '120000' },
+    }),
+  )
+  assert.deepEqual(result.errors, [])
+  const warnings = result.warnings ?? []
+  assert.equal(warnings.length, 1)
+  assert.match(warnings[0], /persona|person/i)
+  assert.ok(warnings[0].includes(MIGRATION), warnings[0])
 })

@@ -112,3 +112,26 @@ test("E3: an additive migration together with a level 1 file is still the person
   assert.ok(out.includes(ACCESS), out)
   assert.ok(!merges(io), out)
 })
+
+test("E3: an added migration that is a symlink is level 1 with additive text: the person's merge", async () => {
+  const io = mergeIo({
+    ...migration(ADDITIVE),
+    modes: { [MIGRATION]: '120000' },
+    issueComments: [PASS, SECURITY_PASS],
+  })
+  const out = await runMerge(io)
+  assert.match(out, LEVEL_1)
+  assert.ok(out.includes(MIGRATION), out)
+  assert.ok(!merges(io), out)
+})
+
+test('E2: an added migration that is a regular executable file is level 2 and is merged', async () => {
+  const io = mergeIo({
+    ...migration(ADDITIVE),
+    modes: { [MIGRATION]: '100755' },
+    issueComments: [PASS, SECURITY_PASS],
+  })
+  const out = await runMerge(io)
+  assert.doesNotMatch(out, LEVEL_1)
+  assert.ok(merges(io), out)
+})

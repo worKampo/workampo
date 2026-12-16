@@ -141,6 +141,14 @@ export function isCommentOnly(file, { before, after }) {
   return !!head && base.length === head.length && base.every((token, i) => token === head[i])
 }
 
+// The git mode of a path from `git ls-tree -z <rev> -- <path>`, null when the path is not in it.
+export function modeOfTreeEntry(output, path) {
+  const entry = output
+    .split('\0')
+    .find((line) => line.slice(line.indexOf('\t') + 1) === path && line.includes('\t'))
+  return entry ? entry.slice(0, entry.indexOf(' ')) : null
+}
+
 function sidesOf(file, contentOf) {
   try {
     return contentOf(file) ?? null
@@ -149,8 +157,9 @@ function sidesOf(file, contentOf) {
   }
 }
 
-// The changed files that count, by level. `contentOf(file)` gives `{ before, after }`, each null
-// when the file does not exist on that side; it is read only for files in a critical path, and a
+// The changed files that count, by level. `contentOf(file)` gives `{ before, after, mode }`, the
+// texts null when the file does not exist on that side, `mode` the head side's git mode (null when
+// it does not exist there); it is read only for files in a critical path, and a
 // file it cannot read (null or a throw) counts. With `noCustomers: true` (the mode, read by the
 // caller) the tagged level 1 entries count at level 2 as the tags say.
 export function criticalFiles({ files, paths, contentOf, noCustomers }) {

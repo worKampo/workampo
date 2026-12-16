@@ -1,6 +1,7 @@
 // `pnpm work merge`: the git reads. The gates are judged by the running checkout's code and files,
 // so it must be a clean master at origin/master; the PR's diff is read with git at the head SHA
 // GitHub gives, the SHA the merge is then asked for.
+import { modeOfTreeEntry } from '../../lib/critical-paths.mjs'
 import { gitWithToken, remoteOf } from '../github/push.mjs'
 
 const MASTER_REF = 'refs/remotes/origin/master'
@@ -57,7 +58,8 @@ function changedSides(text) {
 }
 
 // The changed files between master and the head, and `contentOf(file)`: its text at the merge base
-// and at the head, null on a side it does not exist on; a side that cannot be read throws.
+// and at the head, null on a side it does not exist on, and its git mode at the head (null when it
+// does not exist there); a side that cannot be read throws.
 export function readDiff(io, { master, sha }) {
   const base = io.run('git', ['merge-base', master, sha]).trim()
   const diff = ['diff', '--name-status', '-z', '-M', '--no-textconv', `${master}...${sha}`]
@@ -69,6 +71,9 @@ export function readDiff(io, { master, sha }) {
     return {
       before: side.before ? blob(base, file) : null,
       after: side.after ? blob(sha, file) : null,
+      mode: side.after
+        ? modeOfTreeEntry(io.run('git', ['ls-tree', '-z', sha, '--', file]), file)
+        : null,
     }
   }
   return { files: [...sides.keys()], contentOf }

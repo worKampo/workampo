@@ -1,5 +1,6 @@
 // What the PR checks read, from git and gh through one injectable runner.
 import { execFileSync } from 'node:child_process'
+import { modeOfTreeEntry } from '../../lib/critical-paths.mjs'
 import { parseAddedLines, parseLog, parseNameStatus } from './git-output.mjs'
 
 const BRANCH = /^(feature|bugfix|hotfix)\/(\d+)-[a-z0-9-]+$/
@@ -50,6 +51,10 @@ export function createContext({ env, run = defaultRun, commitEmail }) {
       throw error
     }
   }
+
+  // The git mode of a path at that commit (100644 a regular file, 120000 a symlink, 160000 a
+  // submodule), null when it does not exist there; a git failure throws.
+  const modeAt = (rev, path) => modeOfTreeEntry(git(['ls-tree', '-z', rev, '--', path]), path)
 
   const ctx = {
     env,
@@ -108,11 +113,13 @@ export function createContext({ env, run = defaultRun, commitEmail }) {
       ),
     // The merge base of base and head, the side a three-dot diff compares head with.
     mergeBase: () => once('mergeBase', () => git(['merge-base', base, head]).trim()),
-    // One file's content at the merge base and at the head, each null where the path does not exist.
+    // One file's content at the merge base and at the head, each null where the path does not exist,
+    // and its git mode at the head (null where it does not exist).
     contentOf: (path) =>
       once(`content:${path}`, () => ({
         before: blobAt(ctx.mergeBase(), path),
         after: blobAt(head, path),
+        mode: modeAt(head, path),
       })),
     tree: () =>
       once('tree', () => git(['ls-tree', '-r', '--name-only', head]).split('\n').filter(Boolean)),
