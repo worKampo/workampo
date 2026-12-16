@@ -68,3 +68,14 @@ it('@id:companies-447-2 in the side menu Tab folds the rows', async () => {
 
   expect(company.getAttribute('aria-expanded')).toBe('false')
 })
+
+it('@id:companies-447-2 in the side menu Escape on the company with the rows open folds them, not the panel', async () => {
+  const { dialog, company } = await unfold()
+  act(() => company.focus())
+
+  const kept = !fireEvent.keyDown(company, { key: 'Escape' })
+
+  expect(kept).toBe(true)
+  expect(company.getAttribute('aria-expanded')).toBe('false')
+  expect(screen.getByRole('dialog', { name: 'Menú' })).toBe(dialog)
+})

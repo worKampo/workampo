@@ -85,6 +85,13 @@ export function CompanySwitcherDisclosure({
         aria-expanded={open}
         aria-controls={mounted ? listId : undefined}
         onClick={toggle}
+        // Escape on the company folds the open rows, as on a row, instead of closing the panel.
+        onKeyDown={(event) => {
+          if (event.key !== 'Escape' || !open) return
+          event.preventDefault()
+          event.stopPropagation()
+          fold(true)
+        }}
       />
       {mounted && (
         <div
