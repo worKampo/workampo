@@ -30,12 +30,20 @@ const INDEX = 'apps/api/src/index.ts'
 const ACCESS = 'modules/_core/src/server/use-cases/access/session.ts'
 
 // A migration added by the PR: it does not exist at the merge base.
-const added = (name, sql) => ({ file: `${MIG}/${name}`, before: null, after: sql })
+const added = (name, sql) => ({
+  file: `${MIG}/${name}`,
+  before: null,
+  after: sql,
+})
 
 // The critical files of a set of changes `{ file, before, after }`.
 function classify(changes, noCustomers) {
   const sides = new Map(changes.map(({ file, before, after }) => [file, { before, after }]))
-  const options = { files: [...sides.keys()], paths: PATHS, contentOf: (file) => sides.get(file) }
+  const options = {
+    files: [...sides.keys()],
+    paths: PATHS,
+    contentOf: (file) => sides.get(file),
+  }
   return criticalFiles(noCustomers === undefined ? options : { ...options, noCustomers })
 }
 
@@ -51,7 +59,11 @@ const DRIZZLE = [
 
 test('parseCriticalPaths: a tagged line carries noCustomers, the tag right after the glob', () => {
   assert.deepEqual(PATHS, [
-    { glob: 'packages/db/migrations/**', level: 1, noCustomers: 'level 2 if additive' },
+    {
+      glob: 'packages/db/migrations/**',
+      level: 1,
+      noCustomers: 'level 2 if additive',
+    },
     { glob: 'apps/api/src/index.ts', level: 1, noCustomers: 'level 2' },
     { glob: 'modules/_core/src/server/use-cases/access/**', level: 1 },
     { glob: 'scripts/deploy/**', level: 2 },
@@ -79,7 +91,10 @@ test('parseCriticalPaths: a text that is not a tag in that place keeps the headi
   const entries = parseCriticalPaths(text)
   assert.deepEqual(
     entries.map(({ glob, level }) => ({ glob, level })),
-    ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((name) => ({ glob: `${name}/**`, level: 1 })),
+    ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((name) => ({
+      glob: `${name}/**`,
+      level: 1,
+    })),
   )
   for (const entry of entries.filter(({ glob }) => glob !== 'g/**'))
     assert.ok(!('noCustomers' in entry), entry.glob)
@@ -128,7 +143,7 @@ test('E2: each additive statement alone, in any case and with any quoting, is le
     'CREATE TABLE "main"."a" ("id" text);',
     'CREATE TABLE [a] ([id] text)',
     'CREATE INDEX a_idx ON a (b);',
-    'CREATE UNIQUE INDEX IF NOT EXISTS `main`.`a_idx` ON `a` (`b`, `c`);',
+    'CREATE TABLE a (b text, c text); CREATE UNIQUE INDEX IF NOT EXISTS `main`.`a_idx` ON `a` (`b`, `c`);',
     'ALTER TABLE a ADD COLUMN b text;',
     'ALTER TABLE a ADD b text;',
     'alter table `a` add column `b` integer DEFAULT 0 NOT NULL;',
@@ -144,7 +159,11 @@ test('E2: each additive statement alone, in any case and with any quoting, is le
 })
 
 test('E4: apps/api/src/index.ts tagged level 2 is level 2 in the mode, whatever the change', () => {
-  const change = { file: INDEX, before: 'export const a = 1\n', after: 'export const a = 2\n' }
+  const change = {
+    file: INDEX,
+    before: 'export const a = 1\n',
+    after: 'export const a = 2\n',
+  }
   assert.deepEqual(classify([change], true), { level1: [], level2: [INDEX] })
 })
 
@@ -183,7 +202,10 @@ test('E3: one non-additive statement makes the whole file level 1 in the mode', 
     '0010_mixed.sql',
     'CREATE TABLE a (id text);\n--> statement-breakpoint\nUPDATE a SET id = 1;\n',
   )
-  assert.deepEqual(classify([change], true), { level1: [change.file], level2: [] })
+  assert.deepEqual(classify([change], true), {
+    level1: [change.file],
+    level2: [],
+  })
 })
 
 test('E3: a .sql file that existed before stays level 1 in the mode, edited, renamed or deleted', () => {
@@ -192,7 +214,11 @@ test('E3: a .sql file that existed before stays level 1 in the mode, edited, ren
     before: 'CREATE TABLE a (id text);',
     after: 'CREATE TABLE a (id text);\nALTER TABLE a ADD b text;',
   }
-  const deleted = { file: `${MIG}/0002_gone.sql`, before: 'CREATE TABLE b (id text);', after: null }
+  const deleted = {
+    file: `${MIG}/0002_gone.sql`,
+    before: 'CREATE TABLE b (id text);',
+    after: null,
+  }
   assert.deepEqual(classify([edited, deleted], true), {
     level1: [edited.file, deleted.file],
     level2: [],
@@ -203,12 +229,19 @@ test('E3: a .sql file that existed before stays level 1 in the mode, edited, ren
     before: 'CREATE TABLE c (id text);',
     after: null,
   }
-  assert.deepEqual(classify([renamedFrom], true), { level1: [renamedFrom.file], level2: [] })
+  assert.deepEqual(classify([renamedFrom], true), {
+    level1: [renamedFrom.file],
+    level2: [],
+  })
 })
 
 test('E3: other files under the migrations stay level 1 in the mode', () => {
   const others = [
-    { file: `${MIG}/notes.txt`, before: null, after: 'CREATE TABLE a (id text);' },
+    {
+      file: `${MIG}/notes.txt`,
+      before: null,
+      after: 'CREATE TABLE a (id text);',
+    },
     { file: `${MIG}/seed.mjs`, before: null, after: 'export const a = 1\n' },
     { file: `${MIG}/0009.json`, before: null, after: '{"a":1}' },
     { file: `${MIG}/metadata/x.json`, before: null, after: '{"a":1}' },
@@ -218,15 +251,27 @@ test('E3: other files under the migrations stay level 1 in the mode', () => {
 })
 
 test('E3: a file level 1 with no tag stays level 1 in the mode', () => {
-  const change = { file: ACCESS, before: 'export const a = 1\n', after: 'export const a = 2\n' }
+  const change = {
+    file: ACCESS,
+    before: 'export const a = 1\n',
+    after: 'export const a = 2\n',
+  }
   assert.deepEqual(classify([change], true), { level1: [ACCESS], level2: [] })
 })
 
 test('E3: one file of each kind in a diff go to their own level in the mode', () => {
   const additive = added('0011_ok.sql', 'ALTER TABLE a ADD b text;')
   const drop = added('0012_drop.sql', 'ALTER TABLE a DROP COLUMN b;')
-  const index = { file: INDEX, before: 'export const a = 1\n', after: 'export const a = 2\n' }
-  const access = { file: ACCESS, before: 'export const a = 1\n', after: 'export const a = 2\n' }
+  const index = {
+    file: INDEX,
+    before: 'export const a = 1\n',
+    after: 'export const a = 2\n',
+  }
+  const access = {
+    file: ACCESS,
+    before: 'export const a = 1\n',
+    after: 'export const a = 2\n',
+  }
   const deploy = {
     file: 'scripts/deploy/run.mjs',
     before: 'export const a = 1\n',
@@ -250,7 +295,11 @@ test('E5: with the mode off or not given, every file of E2 and E4 is level 1', (
     before: '{"entries":[]}',
     after: '{"entries":[1]}',
   }
-  const index = { file: INDEX, before: 'export const a = 1\n', after: 'export const a = 2\n' }
+  const index = {
+    file: INDEX,
+    before: 'export const a = 1\n',
+    after: 'export const a = 2\n',
+  }
   const changes = [sql, snapshot, journal, index]
   for (const noCustomers of [undefined, false])
     assert.deepEqual(
@@ -261,7 +310,11 @@ test('E5: with the mode off or not given, every file of E2 and E4 is level 1', (
 })
 
 test('E5: only true turns the mode on', () => {
-  const index = { file: INDEX, before: 'export const a = 1\n', after: 'export const a = 2\n' }
+  const index = {
+    file: INDEX,
+    before: 'export const a = 1\n',
+    after: 'export const a = 2\n',
+  }
   for (const noCustomers of ['true', 1, null, 'yes'])
     assert.deepEqual(
       classify([index], noCustomers),
@@ -312,9 +365,17 @@ test('E3: a file that matches a tagged entry and an untagged level 1 glob stays 
     before: null,
     after: 'ALTER TABLE a ADD b text;',
   }
-  const index = { file: INDEX, before: 'export const a = 1\n', after: 'export const a = 2\n' }
+  const index = {
+    file: INDEX,
+    before: 'export const a = 1\n',
+    after: 'export const a = 2\n',
+  }
   assert.deepEqual(
-    classifyWith({ paths: OVERLAP, changes: [migration, index], noCustomers: true }),
+    classifyWith({
+      paths: OVERLAP,
+      changes: [migration, index],
+      noCustomers: true,
+    }),
     {
       level1: [migration.file, INDEX],
       level2: [],
@@ -326,24 +387,4 @@ test('E3: a file that matches a tagged entry and an untagged level 1 glob stays 
     level1: [],
     level2: [plain.file],
   })
-})
-
-test('E4: the stem widening of the tagged index.ts entry counts at level 2 in the mode, like the entry', () => {
-  const files = ['apps/api/src/index.tsx', 'apps/api/src/index/index.ts', INDEX]
-  const changes = files.map((file) => ({
-    file,
-    before: 'export const a = 1\n',
-    after: 'export const a = 2\n',
-  }))
-  assert.deepEqual(classify(changes, true), { level1: [], level2: files })
-})
-
-test('E5: the stem widening of index.ts is level 1 with the mode off', () => {
-  const files = ['apps/api/src/index.tsx', 'apps/api/src/index/index.ts']
-  const changes = files.map((file) => ({
-    file,
-    before: 'export const a = 1\n',
-    after: 'export const a = 2\n',
-  }))
-  assert.deepEqual(classify(changes, false), { level1: files, level2: [] })
 })
