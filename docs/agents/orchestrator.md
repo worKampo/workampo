@@ -127,7 +127,7 @@ Open questions: <or "none">
 
 ## GitHub identity
 
-Agents act on GitHub only as the App `workampo-agents`, with the token and the push of [`AGENTS.md`](../../AGENTS.md#6-github-identity) ([ADR-0093](../adr/0093-agents-and-harness.md), [ADR-0064](../adr/0064-local-secrets.md)). `pnpm work` gets the token itself when `GH_TOKEN` is missing and stops if it cannot, never falling back to `origin` or the person's `gh` ([work](../procedures/work.md#identity)). The token lasts 1 hour: ask for a new one when it expires, and never print, log or store it. Check `git config user.email` before the first commit.
+Agents act on GitHub only as the App `workampo-agents` (except the machine account that opens PRs in the no-customers mode: [work](../procedures/work.md#the-machine-account)), with the token and the push of [`AGENTS.md`](../../AGENTS.md#6-github-identity) ([ADR-0093](../adr/0093-agents-and-harness.md), [ADR-0064](../adr/0064-local-secrets.md)). `pnpm work` gets the token itself when `GH_TOKEN` is missing and stops if it cannot, never falling back to `origin` or the person's `gh` ([work](../procedures/work.md#identity)). The token lasts 1 hour: ask for a new one when it expires, and never print, log or store it. Check `git config user.email` before the first commit.
 
 ## Without subagent support
 

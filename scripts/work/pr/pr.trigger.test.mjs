@@ -20,7 +20,6 @@ import {
 
 // Ticket 500, E2 in `pr`: it asks CodeRabbit's review by ticking its "Trigger review" box, as the App,
 // once, after opening the PR (the machine account's or the App's) and on a rerun in the mode.
-// T1 of #500: the wrapped tests flip in T3; the unwrapped ones pass today and guard the same rules.
 
 const MODE = { ...CONFIG, work: { ...CONFIG.work, noCustomers: true } }
 const MODE_APP = { ...MODE, work: { ...MODE.work, appOpensPrs: true } }

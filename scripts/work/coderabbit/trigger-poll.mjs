@@ -3,12 +3,12 @@
 // its one comment when a tick got no reaction.
 import { CODERABBIT, isCodeRabbit } from '../review/reviewers.mjs'
 import {
-  ASKS,
   askByComment,
   bare,
   boxComments,
   hasBody,
   historyLine,
+  isRequest,
   ms,
   REQUEST,
   readEdits,
@@ -25,9 +25,8 @@ export function isUnanswered({ state, check, comments, reviews, trusted, now }) 
   const at = ms(state.edited?.at)
   if (!(now - at >= QUIET_MS)) return false
   const since = (time) => ms(time) >= at
-  // Logins without "[bot]", like the history's: the App's own fallback comment holds it back too.
-  const names = trusted.map(bare)
-  const isAskedAgain = (c) => names.includes(bare(c.user?.login)) && ASKS.test(c.body ?? '')
+  // A comment's login is exact (a user cannot hold "[bot]"): only the history's logins are bare.
+  const isAskedAgain = (c) => isRequest(c, trusted)
 
   return !(
     since(check.startedAt) ||

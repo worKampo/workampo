@@ -87,7 +87,9 @@ export function askByComment(io, { repository, number }) {
 }
 
 // Ticks the newest box as the App, after reading its comment again: a box ticked meanwhile is left
-// alone. A refused edit falls back to the App's comment. Gives 'ticked', 'asked' or null.
+// alone. The whole body is written back, so a summary CodeRabbit edits between the read and the
+// write loses that edit until its next one: a window of one request, accepted. A refused edit falls
+// back to the App's comment. Gives 'ticked', 'asked' or null.
 export function tickBox(io, { repository, number, box, ask }) {
   const path = `repos/${repository}/issues/comments/${box.id}`
   const body = tickBody(JSON.parse(io.run('gh', ['api', path])).body)

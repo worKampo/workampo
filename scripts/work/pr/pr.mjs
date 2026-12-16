@@ -62,7 +62,8 @@ export function pr(io, { args, config }) {
     '--json',
     'url,number,isCrossRepository',
   ]).find((p) => !p.isCrossRepository)
-  // CodeRabbit skips a PR opened by a bot (ticket 130): the person opens it with their own gh.
+  // CodeRabbit skips a PR opened by a bot (ticket 130): the machine account opens it in the
+  // no-customers mode (ticket 500), otherwise the person with their own gh.
   // Each part of a ticket has its own body file: the earlier PR's must not be reused.
   const part = open ? 1 : partOf(io, { number, config })
   const path = join(

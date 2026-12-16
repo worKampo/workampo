@@ -17,7 +17,6 @@ import {
 // poll ticks CodeRabbit's "Trigger review" box as the App when no request was made; a trusted edit of
 // the box comment is a request for the wait and the backup reviewer; no reaction in 5 minutes falls
 // back to one `@coderabbitai review` comment. Outside the mode the person ticks and nothing is posted.
-// T1 of #500: the wrapped tests flip in T3; the unwrapped ones pass today and guard the same rules.
 
 // Ticket 500: CodeRabbit's "Trigger review" box in its summary comment, and the world around it:
 // the box ticks when the App PATCHes the comment (and the history then shows the App's edit).
@@ -288,6 +287,12 @@ test('E2: a tick 6 minutes ago and nothing from CodeRabbit: one @coderabbitai re
   assert.match(report, /issue/)
 })
 
+test('E2: a user named like the App asking after the tick does not hold back the fallback', async () => {
+  const { io, report } = await run({ ...TICK(6), checks: CHECKS, others: [request(APP, AT(2))] })
+  assert.equal(requestPosts(io).length, 1)
+  assert.match(report, /did not react/i)
+})
+
 for (const [name, setup, config = ON] of [
   ['a tick 3 minutes ago', TICK(3)],
   [
@@ -310,7 +315,7 @@ for (const [name, setup, config = ON] of [
   ],
   [
     'a trusted request comment after the tick (the fallback already made)',
-    { ...TICK(6), others: [request(APP, AT(2))] },
+    { ...TICK(6), others: [request(`${APP}[bot]`, AT(2))] },
   ],
   ['the mode off', TICK(6), CONFIG],
 ])
