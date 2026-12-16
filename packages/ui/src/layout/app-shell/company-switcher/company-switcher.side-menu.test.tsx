@@ -1,7 +1,8 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import {
   CURRENT,
+  EIGHT,
   ROWS,
   renderSwitcher,
   SWITCHER_LABELS,
@@ -16,11 +17,11 @@ afterEach(() => {
 })
 
 async function openSideMenu(options: Parameters<typeof renderSwitcher>[0] = {}) {
-  await renderSwitcher(options)
+  const { update } = await renderSwitcher(options)
   fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
   const dialog = await screen.findByRole('dialog', { name: 'Menú' })
   const company = within(dialog).getByRole('button', { name: new RegExp(CURRENT) })
-  return { dialog, company }
+  return { dialog, company, update }
 }
 
 const rowsIn = (dialog: HTMLElement) =>
@@ -130,4 +131,49 @@ it('@id:companies-447-2 «Cerrar menú» stays at the top beside the company, al
   // The unfolded rows make the header taller: ✕ must not centre on it.
   expect(header.className).toMatch(/(^|\s)items-start(\s|$)/)
   expect(header.className).not.toMatch(/(^|\s)items-center(\s|$)/)
+})
+
+it('@id:companies-447-1 in the side menu a click with Ctrl on the current company still opens it in another tab', async () => {
+  const clicks = watchLinkClicks()
+  const { dialog, company } = await openSideMenu()
+  fireEvent.click(company)
+
+  fireEvent.click(within(dialog).getByRole('link', { name: new RegExp(CURRENT) }), {
+    ctrlKey: true,
+  })
+
+  expect(clicks).toEqual([{ href: '/c/northwind-logistics', navigated: true }])
+})
+
+it('@id:companies-447-2 in the side menu, from 8 companies, unfolding puts the focus in the search box', async () => {
+  const { dialog, company } = await openSideMenu({ rows: EIGHT })
+  act(() => company.focus())
+
+  fireEvent.click(company)
+
+  const search = await within(dialog).findByRole('searchbox', { name: SWITCHER_LABELS.search })
+  await waitFor(() => expect(document.activeElement).toBe(search))
+})
+
+it('@id:companies-447-2 in the side menu, after «Reintentar» brings the list, the focus goes to the current company', async () => {
+  const { dialog, company, update } = await openSideMenu({ rows: undefined, error: true })
+  fireEvent.click(company)
+  const retry = within(dialog).getByRole('button', { name: SWITCHER_LABELS.retry })
+  act(() => retry.focus())
+  fireEvent.click(retry)
+
+  update({ rows: ROWS, error: false })
+
+  const current = await within(dialog).findByRole('link', { name: new RegExp(CURRENT) })
+  await waitFor(() => expect(document.activeElement).toBe(current))
+})
+
+it('@id:companies-447-2 in the side menu many companies scroll inside the panel, at most half the window', async () => {
+  const { dialog, company } = await openSideMenu({ rows: EIGHT })
+
+  fireEvent.click(company)
+
+  const list = within(dialog).getByRole('navigation', { name: SWITCHER_LABELS.list })
+  expect(list.className).toContain('overflow-y-auto')
+  expect(list.className).toContain('side-list-height')
 })

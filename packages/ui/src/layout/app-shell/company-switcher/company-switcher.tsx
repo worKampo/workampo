@@ -60,16 +60,18 @@ function CompanySwitcherMenu({
     onOpenChange?.(next)
   }
 
-  // The rows may arrive after the menu opened (the app asks for them then): the open-time focus runs again
-  // once, if it is still on the menu itself.
+  // The rows may arrive after the menu opened (the app asks for them then, or «Reintentar» asked again): the
+  // open-time focus runs again once, if it is still on the menu itself or was lost with «Reintentar».
   const focused = useRef(false)
   const hasRows = rows !== undefined
   useEffect(() => {
     if (!open) focused.current = false
     else if (hasRows && !focused.current) {
       focused.current = true
-      const menu = trigger.current?.ownerDocument.querySelector<HTMLElement>('[role="menu"]')
-      if (menu && document.activeElement === menu) focusIn(menu)
+      const doc = trigger.current?.ownerDocument
+      const menu = doc?.querySelector<HTMLElement>('[role="menu"]')
+      const active = doc?.activeElement
+      if (menu && (active === menu || active === doc?.body || !active)) focusIn(menu)
     }
   }, [open, hasRows])
 
@@ -129,7 +131,7 @@ function CompanySwitcherMenu({
                   />
                 </div>
               )}
-              {visible?.length === 0 && <NoMatch>{labels.noMatch}</NoMatch>}
+              {searchable && <NoMatch show={visible?.length === 0}>{labels.noMatch}</NoMatch>}
               <DropdownMenu.RadioGroup
                 value={current?.key ?? ''}
                 aria-label={labels.list}

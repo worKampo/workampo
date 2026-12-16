@@ -15,7 +15,10 @@ export function useCompanyFilter(rows: CompanySwitcherRow[] | undefined) {
     [rows, needle],
   )
 
-  return { query, setQuery, visible, searchable: (rows?.length ?? 0) >= SEARCH_FROM }
+  // A list that shrinks under 8 while filtered keeps the box, so the filter can still be cleared.
+  const searchable = (rows?.length ?? 0) >= SEARCH_FROM || query !== ''
+
+  return { query, setQuery, visible, searchable }
 }
 
 // Inside a menu the letters belong to the box, not to the menu's typeahead: only the keys that leave it go on.

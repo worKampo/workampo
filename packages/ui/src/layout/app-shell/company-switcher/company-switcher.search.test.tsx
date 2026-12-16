@@ -79,6 +79,32 @@ it('@id:companies-447-2 a search with no match says «Ninguna empresa coincide»
   expect(within(menu).queryAllByRole('button')).toHaveLength(0)
 })
 
+it('@id:companies-447-2 a search with no match is announced while the focus stays in the box', async () => {
+  await renderSwitcher({ rows: EIGHT })
+  const { menu } = await openWithKeyboard()
+  const search = within(menu).getByRole('searchbox', { name: SWITCHER_LABELS.search })
+  const status = within(menu).getByRole('status')
+  expect(status.textContent).toBe('')
+
+  fireEvent.change(search, { target: { value: 'zzz' } })
+
+  expect(status.textContent).toBe(SWITCHER_LABELS.noMatch)
+  expect(within(menu).getByRole('status')).toBe(status)
+})
+
+it('@id:companies-447-2 a list that drops under 8 while filtered keeps the search box, to clear the filter', async () => {
+  const { update } = await renderSwitcher({ rows: EIGHT })
+  const { menu } = await openWithKeyboard()
+  fireEvent.change(within(menu).getByRole('searchbox'), { target: { value: 'ébano' } })
+
+  update({ rows: SEVEN })
+
+  const search = within(menu).getByRole('searchbox', { name: SWITCHER_LABELS.search })
+  expect(within(menu).getByRole('status').textContent).toBe(SWITCHER_LABELS.noMatch)
+  fireEvent.change(search, { target: { value: '' } })
+  expect(rowsOf(menu)).toHaveLength(7)
+})
+
 it('@id:companies-447-2 letters typed in the search box write in it and never jump to a row', async () => {
   await renderSwitcher({ rows: EIGHT })
   const { menu } = await openWithKeyboard()

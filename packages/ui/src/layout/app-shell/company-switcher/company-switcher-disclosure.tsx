@@ -1,4 +1,4 @@
-import { useContext, useEffect, useId, useState } from 'react'
+import { useContext, useEffect, useId, useRef, useState } from 'react'
 import { CompanyLink } from '../items/company-link'
 import { PlaceContext } from '../place-context'
 import type { CompanySwitcherProps } from './company-switcher.types'
@@ -40,6 +40,32 @@ export function CompanySwitcherDisclosure({
     return () => window.cancelAnimationFrame(frame)
   }, [open])
 
+  // Once the rows are there (at once, or after a load or «Reintentar»), the focus goes to the search box, or,
+  // when «Reintentar» took it away with it, to the current company. Not if the person moved it elsewhere.
+  const company = useRef<HTMLButtonElement>(null)
+  const list = useRef<HTMLDivElement>(null)
+  const focused = useRef(false)
+  const hasRows = rows !== undefined
+  useEffect(() => {
+    if (!open) {
+      focused.current = false
+      return
+    }
+    if (!mounted || !hasRows || focused.current) return
+    focused.current = true
+    const doc = company.current?.ownerDocument
+    const active = doc?.activeElement
+    const lost = active === doc?.body || !active
+    if (active !== company.current && !lost) return
+    const target =
+      list.current?.querySelector<HTMLElement>('[data-company-search]') ??
+      (lost
+        ? (list.current?.querySelector<HTMLElement>('a[aria-current="true"]') ??
+          list.current?.querySelector<HTMLElement>('a'))
+        : null)
+    target?.focus({ preventScroll: true })
+  }, [open, mounted, hasRows])
+
   const toggle = () => {
     onOpenChange?.(!open)
     setOpen(!open)
@@ -48,6 +74,7 @@ export function CompanySwitcherDisclosure({
   return (
     <div className="flex flex-col gap-1">
       <CompanyLink
+        ref={company}
         avatar={avatar}
         name={name}
         aria-expanded={open}
@@ -61,7 +88,7 @@ export function CompanySwitcherDisclosure({
           data-open={open && entered ? '' : undefined}
           className="nav-section-fold"
         >
-          <div className="flex min-h-0 flex-col gap-1 overflow-hidden px-1">
+          <div ref={list} className="flex min-h-0 flex-col gap-1 overflow-hidden px-1">
             {loading && !rows && <Skeletons />}
             {error && !rows && (
               <div className="flex flex-col gap-1 py-1">
@@ -80,9 +107,13 @@ export function CompanySwitcherDisclosure({
             {rows && searchable && (
               <CompanySearch label={labels.search} value={query} onChange={setQuery} />
             )}
-            {visible?.length === 0 && <NoMatch>{labels.noMatch}</NoMatch>}
+            {rows && searchable && <NoMatch show={visible?.length === 0}>{labels.noMatch}</NoMatch>}
             {visible && (
-              <nav aria-label={labels.list} className="flex flex-col gap-1">
+              // Many companies scroll inside the panel, at most half the window, so the menu stays below.
+              <nav
+                aria-label={labels.list}
+                className="-m-1 flex side-list-height flex-col gap-1 overflow-y-auto p-1"
+              >
                 {visible.map((row) => (
                   <DisclosureRow key={row.key} row={row} onNavigate={onNavigate} />
                 ))}

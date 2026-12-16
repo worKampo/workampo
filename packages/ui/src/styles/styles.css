@@ -177,6 +177,11 @@
   max-height: min(20rem, calc(var(--radix-dropdown-menu-content-available-height) - 4.5rem));
 }
 
+/* The company switcher's rows inside the side menu: at most half the window, so the rest stays below. */
+@utility side-list-height {
+  max-height: 50dvh;
+}
+
 /* What each side of the menu feeds to menu-in: hanging down it unfolds, rising it rises. */
 @utility menu-side {
   &[data-side="bottom"] {

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { layOutText, rail } from '../test-support/fixtures.test-support'
 import {
@@ -131,6 +131,16 @@ it('@id:companies-447-2 choosing the current company closes the menu and does no
   await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
 })
 
+it('@id:companies-447-1 a click with Ctrl on the current company still opens it in another tab', async () => {
+  const clicks = watchLinkClicks()
+  await renderSwitcher()
+  const { menu } = await openWithKeyboard()
+
+  fireEvent.click(rowNamed(menu, CURRENT), { ctrlKey: true })
+
+  expect(clicks).toEqual([{ href: '/c/northwind-logistics', navigated: true }])
+})
+
 it('@id:companies-447-2 with a single company it opens all the same, with its row checked', async () => {
   const [, only] = ROWS
   await renderSwitcher({ rows: only ? [only] : [] })
@@ -228,6 +238,18 @@ it('@id:companies-447-2 a list that does not arrive says so, and «Reintentar» 
   expect(onRetry).toHaveBeenCalledTimes(1)
 })
 
+it('@id:companies-447-2 after «Reintentar» brings the list, the focus goes to the current company', async () => {
+  const { update } = await renderSwitcher({ rows: undefined, error: true })
+  const { menu } = await openWithKeyboard()
+  const retry = within(menu).getByRole('menuitem', { name: SWITCHER_LABELS.retry })
+  act(() => retry.focus())
+  fireEvent.click(retry)
+
+  update({ rows: ROWS, error: false })
+
+  await waitFor(() => expect(document.activeElement).toBe(rowNamed(menu, CURRENT)))
+})
+
 it('@id:companies-447-2 a list without the current company shows what came, with no ✓', async () => {
   await renderSwitcher({ rows: ROWS.filter((row) => !row.current) })
 
@@ -244,8 +266,10 @@ it('a long name is read whole in the accessible name of its row', async () => {
 
   const { menu } = await openWithKeyboard()
 
-  const row = rowNamed(menu, 'Cooperativa de Transportes')
-  expect(row.textContent).toContain(name)
+  // The whole name, not a prefix of it: a cut accessible name would fail here.
+  const row = within(menu).getByRole('menuitemradio', {
+    name: (accessible) => accessible.startsWith(name),
+  })
   expect(within(row).getByText(name).className).toMatch(/truncate/)
 })
 

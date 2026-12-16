@@ -146,10 +146,12 @@ function Harness({
   )
 }
 
-// The shell with the switcher as its company, as the app builds it.
+// The shell with the switcher as its company, as the app builds it; `update` gives it new props from the app.
 export async function renderSwitcher(options: SwitcherOptions = {}) {
-  const CompanySwitcher = await loadCompanySwitcher()
-  return render(<Harness CompanySwitcher={CompanySwitcher} {...options} />)
+  const Switcher = await loadCompanySwitcher()
+  const shell = (next = {}) => <Harness CompanySwitcher={Switcher} {...options} {...next} />
+  const result = render(shell())
+  return { ...result, update: (next: SwitcherOptions) => result.rerender(shell(next)) }
 }
 
 // What happened to the last click on a link: the switcher's own handlers run first (React listens at the
