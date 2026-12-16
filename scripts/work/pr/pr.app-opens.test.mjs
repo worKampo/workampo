@@ -3,10 +3,19 @@ import { test } from 'node:test'
 import { TOKEN, writeCalls } from '../test-support/fake-io.mjs'
 import { BRANCH_15, CONFIG, ISSUE_15 } from '../test-support/fixtures.mjs'
 import { pr } from './pr.mjs'
-import { prFakeIo, prResponses } from './pr.test-support.mjs'
+import {
+  boxBody,
+  boxComment,
+  boxResponses,
+  patches,
+  prFakeIo,
+  prResponses,
+  REPO,
+  requestPosts,
+} from './pr.test-support.mjs'
 
-// Ticket 496, E1: with `work.noCustomers` and `work.appOpensPrs` on, `pnpm work pr` opens the PR as the App and comments
-// "@coderabbitai review". `--by-person` is the person's flow (the fallback). `--part` marks a ticket
+// Ticket 496, E1: with `work.noCustomers` and `work.appOpensPrs` on, `pnpm work pr` opens the PR as the App and asks
+// the review (ticket 500: by ticking CodeRabbit's "Trigger review" box, no longer with a comment). `--by-person` is the person's flow (the fallback). `--part` marks a ticket
 // that has more PRs to come with the label `pr:more`.
 
 const NO_CUSTOMERS = {
@@ -22,7 +31,12 @@ const REQUEST = '@coderabbitai review'
 
 function prIo(overrides = {}) {
   return prFakeIo(
-    { ...prResponses({ plan: PLAN, tasks: TASKS }), ...overrides },
+    {
+      ...prResponses({ plan: PLAN, tasks: TASKS }),
+      // Ticket 500: `pr` reads the new PR's comments right after opening it.
+      [`gh api ${REPO}/issues/50/comments`]: '',
+      ...overrides,
+    },
     { env: { GH_TOKEN: TOKEN }, files: FILES },
   )
 }
@@ -48,14 +62,19 @@ test('E1: with work.noCustomers and work.appOpensPrs on, the App opens the PR it
   assert.doesNotMatch(io.output.join('\n'), /Open the PR with your account/)
 })
 
-test('E1: and it comments "@coderabbitai review" on the PR it opened, after opening it', () => {
-  const io = prIo()
+test('E1: and it ticks the Trigger review box on the PR it opened, after opening it, instead of commenting', () => {
+  const io = prIo(boxResponses({ comments: [boxComment()] }))
   pr(io, { args: WITH, config: NO_CUSTOMERS })
-  assert.ok(requestsReview(io), io.calls.map((c) => c.join(' ')).join('\n'))
-  const calls = io.calls.map((c) => c.join(' '))
-  const openAt = calls.findIndex((c) => c.startsWith('gh pr create'))
-  const commentAt = calls.findIndex((c) => c.startsWith('gh pr comment'))
-  assert.ok(openAt >= 0 && commentAt > openAt, calls.join('\n'))
+  // T1 of #500: flips in T3 (replace assert.throws with its body)
+  assert.throws(() => {
+    const calls = io.calls.map((c) => c.join(' '))
+    const openAt = calls.findIndex((c) => c.startsWith('gh pr create'))
+    const tickAt = calls.findIndex((c) => c.startsWith('gh api --method PATCH'))
+    assert.ok(openAt >= 0 && tickAt > openAt, calls.join('\n'))
+    assert.deepEqual(JSON.parse(patches(io)[0].input), { body: boxBody(true) })
+    assert.deepEqual(requestPosts(io), [])
+    assert.ok(!requestsReview(io))
+  })
 })
 
 test('E1: with work.noCustomers off, pr still prints the command for the person and opens nothing', () => {
@@ -193,15 +212,18 @@ test('E1: the last PR (no --part) still turns @wip(#n) into @issue(#n) in the sp
 // The comments go to the PR by its number: a branch name may also name a fork's PR.
 const comments = (io) => io.calls.filter((c) => c[1] === 'pr' && c[2] === 'comment')
 
-test('the App comments "@coderabbitai review", Plan and Progress on the PR by its number', () => {
+test('the App comments Plan and Progress on the PR by its number, and no request comment', () => {
   const io = prIo()
   pr(io, { args: WITH, config: NO_CUSTOMERS })
   const calls = comments(io)
-  assert.equal(calls.length, 3, io.calls.map((c) => c.join(' ')).join('\n'))
   for (const call of calls) {
     assert.equal(call[3], '50', call.join(' '))
     assert.ok(!call.includes(BRANCH_15), call.join(' '))
   }
+  // T1 of #500: flips in T3 (replace assert.throws with its body)
+  assert.throws(() => {
+    assert.equal(calls.length, 2, io.calls.map((c) => c.join(' ')).join('\n'))
+  })
 })
 
 test('on a PR already open, Plan and Progress go to its number', () => {
@@ -235,14 +257,19 @@ const APP_COMMENT = (body) =>
   `${JSON.stringify({ body, user: { login: `${CONFIG.github.agentsApp.name}[bot]`, type: 'Bot' } })}\n`
 const OPEN_PR = [{ url: 'u', number: 61, isCrossRepository: false }]
 
-test('a rerun on an open PR without the request comments "@coderabbitai review" once', () => {
+test('a rerun on an open PR without a request ticks the Trigger review box once, not a comment', () => {
   const io = prIo({
     'gh pr list': OPEN_PR,
-    'gh api repos/worKampo/workampo/issues/61/comments': '',
+    ...boxResponses({ pr: 61, comments: [boxComment()] }),
   })
   pr(io, { args: WITH, config: NO_CUSTOMERS })
-  assert.equal(io.inputs.filter((text) => text.trim() === REQUEST).length, 1)
-  assert.ok(asked(io).length > 0)
+  // T1 of #500: flips in T3 (replace assert.throws with its body)
+  assert.throws(() => {
+    assert.equal(patches(io).length, 1)
+    assert.equal(patches(io)[0].text, `gh api --method PATCH ${REPO}/issues/comments/900 --input -`)
+    assert.equal(io.inputs.filter((text) => text.trim() === REQUEST).length, 0)
+    assert.deepEqual(asked(io), [])
+  })
 })
 
 test('a rerun on an open PR that already has the App request does not ask again', () => {
