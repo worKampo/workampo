@@ -177,7 +177,7 @@ Rule: Solo sus miembros entran en una empresa, y para el resto es como si no exi
     When abro /c/northwind
     Then vuelvo a /login
 
-@wip(#447)
+@issue(#447)
 Rule: Al entrar llego a mi única empresa, al selector si tengo varias o a crear una si no tengo ninguna
 
   @id:companies-91-1
@@ -198,7 +198,7 @@ Rule: Al entrar llego a mi única empresa, al selector si tengo varias o a crear
     When entro
     Then llego al formulario de crear empresa
 
-@wip(#447)
+@issue(#447)
 Rule: En el selector elijo una de mis empresas o creo otra, y solo cuentan mis membresías activas
 
   @id:companies-91-4
@@ -259,7 +259,7 @@ Rule: Dentro de una empresa, el menú muestra la empresa sola, mi rol en su tool
     Then la tarjeta "Tus direcciones" muestra la dirección de la app de la empresa
     And no muestra la de la página pública
 
-@wip(#447)
+@issue(#447)
 Rule: Desde el menú cambio de empresa y cierro sesión
 
   @id:companies-92-4
@@ -274,7 +274,7 @@ Rule: Desde el menú cambio de empresa y cierro sesión
     When abro mi menú de usuario y pulso "Cerrar sesión"
     Then mi sesión queda revocada y llego a /login
 
-@wip(#447)
+@issue(#447)
 Rule: Cambio de empresa con un desplegable sobre su nombre, que da mi rol en cada empresa y no ofrece crear una; fuera del menú lateral, mi rol sale en «Elige una empresa» y en el menú de mi cuenta
 
   @id:companies-447-1
