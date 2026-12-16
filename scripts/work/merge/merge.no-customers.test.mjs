@@ -6,9 +6,6 @@ import { mergeIo, merges, PASS, runMerge, SECURITY_PASS } from './merge.test-sup
 // diff is still the person's merge; an additive piece of a migration and apps/api/src/index.ts
 // (tagged in docs/procedures/critical-paths.md) count at level 2, so they are not refused as
 // level 1 but need the reviewer's security pass at the head.
-//
-// T1 of #501: a test that only passes once T2 lands wraps its assertions in assert.throws; T2
-// replaces the wrap with its body. A test that already passes today is written plain.
 
 const MIGRATION = 'packages/db/migrations/0010_x.sql'
 const INDEX = 'apps/api/src/index.ts'
@@ -26,9 +23,6 @@ const edit = (path) => ({
   files: [path],
   contents: { [path]: { before: 'export const a = 1\n', after: 'export const a = 2\n' } },
 })
-
-// T1 of #501: flips in T2 (replace assert.throws with its body)
-const flipsInT2 = (body) => assert.throws(body, assert.AssertionError)
 
 test('E1: a migration that drops a column is level 1: not merged, the person merges', async () => {
   const io = mergeIo({
@@ -74,41 +68,33 @@ test('E3: a migration that updates data, renames or edits an old migration is le
 test('E2: an additive migration alone is not refused as level 1 but needs the security pass at the head', async () => {
   const io = mergeIo({ ...migration(ADDITIVE), issueComments: [PASS] })
   const out = await runMerge(io)
-  flipsInT2(() => {
-    assert.doesNotMatch(out, LEVEL_1)
-    assert.match(out, SECURITY_MISSING)
-    assert.match(out, /--reviewer-clean security/)
-    assert.ok(!merges(io), out)
-  })
+  assert.doesNotMatch(out, LEVEL_1)
+  assert.match(out, SECURITY_MISSING)
+  assert.match(out, /--reviewer-clean security/)
+  assert.ok(!merges(io), out)
 })
 
 test('E2: an additive migration with both passes at the head is merged', async () => {
   const io = mergeIo({ ...migration(ADDITIVE), issueComments: [PASS, SECURITY_PASS] })
   const out = await runMerge(io)
-  flipsInT2(() => {
-    assert.doesNotMatch(out, LEVEL_1)
-    assert.doesNotMatch(out, SECURITY_MISSING)
-    assert.ok(merges(io), out)
-  })
+  assert.doesNotMatch(out, LEVEL_1)
+  assert.doesNotMatch(out, SECURITY_MISSING)
+  assert.ok(merges(io), out)
 })
 
 test('E4: apps/api/src/index.ts alone is not refused as level 1 but needs the security pass at the head', async () => {
   const io = mergeIo({ ...edit(INDEX), issueComments: [PASS] })
   const out = await runMerge(io)
-  flipsInT2(() => {
-    assert.doesNotMatch(out, LEVEL_1)
-    assert.match(out, SECURITY_MISSING)
-    assert.ok(!merges(io), out)
-  })
+  assert.doesNotMatch(out, LEVEL_1)
+  assert.match(out, SECURITY_MISSING)
+  assert.ok(!merges(io), out)
 })
 
 test('E4: apps/api/src/index.ts with both passes at the head is merged', async () => {
   const io = mergeIo({ ...edit(INDEX), issueComments: [PASS, SECURITY_PASS] })
   const out = await runMerge(io)
-  flipsInT2(() => {
-    assert.doesNotMatch(out, LEVEL_1)
-    assert.ok(merges(io), out)
-  })
+  assert.doesNotMatch(out, LEVEL_1)
+  assert.ok(merges(io), out)
 })
 
 test("E3: an additive migration together with a level 1 file is still the person's merge", async () => {

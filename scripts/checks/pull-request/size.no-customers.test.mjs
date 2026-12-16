@@ -9,9 +9,6 @@ import { check } from './size.mjs'
 // and one warning (the reviewer's security pass, and the person merges); a tagged level 1 entry
 // (an additive migration, apps/api/src/index.ts) counts at level 2 with the level 2 warning. With
 // the mode off, level 1 below size:L still fails with "needs size:L".
-//
-// T1 of #501: a test that only passes once T2 lands wraps its assertions in assert.throws; T2
-// replaces the wrap with its body. A test that already passes today is written plain.
 
 const CRITICAL = [
   '# Critical paths',
@@ -75,51 +72,42 @@ const addMigration = (sql) => ({ [MIGRATION]: { status: 'A', before: null, after
 const ADDITIVE =
   'CREATE TABLE `foo` (`id` text);\n--> statement-breakpoint\nCREATE INDEX `i` ON `foo` (`id`);\n'
 
-// T1 of #501: flips in T2 (replace assert.throws with its body)
-const flipsInT2 = (body) => assert.throws(body, assert.AssertionError)
-
 test('E1: with the mode on at both sides, a level 1 file passes under size:S, M and L with a security warning', () => {
-  flipsInT2(() => {
-    for (const size of ['size:S', 'size:M', 'size:L']) {
-      const result = check(ctxWith({ labels: [size], changes: modify(ACCESS) }))
-      assert.deepEqual(result.errors, [], size)
-      const warnings = result.warnings ?? []
-      assert.equal(warnings.length, 1, size)
-      assert.match(warnings[0], /security/i)
-      assert.match(warnings[0], /persona|person/i)
-      assert.ok(warnings[0].includes(ACCESS), warnings[0])
-    }
-  })
+  for (const size of ['size:S', 'size:M', 'size:L']) {
+    const result = check(ctxWith({ labels: [size], changes: modify(ACCESS) }))
+    assert.deepEqual(result.errors, [], size)
+    const warnings = result.warnings ?? []
+    assert.equal(warnings.length, 1, size)
+    assert.match(warnings[0], /security/i)
+    assert.match(warnings[0], /persona|person/i)
+    assert.ok(warnings[0].includes(ACCESS), warnings[0])
+  }
 })
 
 test('E1: a drop-column migration is level 1: passes in the mode under size:M with the warning naming it', () => {
-  flipsInT2(() => {
-    const result = check(
-      ctxWith({ labels: ['size:M'], changes: addMigration('ALTER TABLE a DROP COLUMN b;') }),
-    )
-    assert.deepEqual(result.errors, [])
-    const warnings = result.warnings ?? []
-    assert.equal(warnings.length, 1)
-    assert.match(warnings[0], /security/i)
-    assert.match(warnings[0], /persona|person/i)
-    assert.ok(warnings[0].includes(MIGRATION), warnings[0])
-  })
+  const result = check(
+    ctxWith({ labels: ['size:M'], changes: addMigration('ALTER TABLE a DROP COLUMN b;') }),
+  )
+  assert.deepEqual(result.errors, [])
+  const warnings = result.warnings ?? []
+  assert.equal(warnings.length, 1)
+  assert.match(warnings[0], /security/i)
+  assert.match(warnings[0], /persona|person/i)
+  assert.ok(warnings[0].includes(MIGRATION), warnings[0])
 })
 
 test('E1: level 1 files and a level 2 file together give the two warnings in the mode', () => {
-  flipsInT2(() => {
-    const result = check(
-      ctxWith({
-        labels: ['size:M'],
-        changes: { ...modify(ACCESS), ...modify('scripts/deploy/run.mjs') },
-      }),
-    )
-    assert.deepEqual(result.errors, [])
-    const warnings = (result.warnings ?? []).join('\n')
-    assert.ok(warnings.includes(ACCESS), warnings)
-    assert.ok(warnings.includes('scripts/deploy/run.mjs'), warnings)
-    assert.match(warnings, /persona|person/i)
-  })
+  const result = check(
+    ctxWith({
+      labels: ['size:M'],
+      changes: { ...modify(ACCESS), ...modify('scripts/deploy/run.mjs') },
+    }),
+  )
+  assert.deepEqual(result.errors, [])
+  const warnings = (result.warnings ?? []).join('\n')
+  assert.ok(warnings.includes(ACCESS), warnings)
+  assert.ok(warnings.includes('scripts/deploy/run.mjs'), warnings)
+  assert.match(warnings, /persona|person/i)
 })
 
 test('E1: a size: label is still required in the mode', () => {
@@ -128,60 +116,52 @@ test('E1: a size: label is still required in the mode', () => {
 })
 
 test('E2: an additive migration alone under size:S passes in the mode with a level 2 security warning', () => {
-  flipsInT2(() => {
-    const result = check(ctxWith({ labels: ['size:S'], changes: addMigration(ADDITIVE) }))
-    assert.deepEqual(result.errors, [])
-    const warnings = result.warnings ?? []
-    assert.equal(warnings.length, 1)
-    assert.match(warnings[0], /security/i)
-    assert.match(warnings[0], /level 2/)
-    assert.ok(warnings[0].includes(MIGRATION), warnings[0])
-  })
+  const result = check(ctxWith({ labels: ['size:S'], changes: addMigration(ADDITIVE) }))
+  assert.deepEqual(result.errors, [])
+  const warnings = result.warnings ?? []
+  assert.equal(warnings.length, 1)
+  assert.match(warnings[0], /security/i)
+  assert.match(warnings[0], /level 2/)
+  assert.ok(warnings[0].includes(MIGRATION), warnings[0])
 })
 
 test('E2: the drizzle snapshot added and the journal modified count at level 2 too, under size:S', () => {
-  flipsInT2(() => {
-    const snapshot = 'packages/db/migrations/meta/0009_snapshot.json'
-    const journal = 'packages/db/migrations/meta/_journal.json'
-    const result = check(
-      ctxWith({
-        labels: ['size:S'],
-        changes: {
-          ...addMigration(ADDITIVE),
-          [snapshot]: { status: 'A', before: null, after: '{"version":"6"}' },
-          [journal]: { status: 'M', before: '{"entries":[]}', after: '{"entries":[1]}' },
-        },
-      }),
-    )
-    assert.deepEqual(result.errors, [])
-    const warnings = (result.warnings ?? []).join('\n')
-    for (const file of [MIGRATION, snapshot, journal]) assert.ok(warnings.includes(file), file)
-  })
+  const snapshot = 'packages/db/migrations/meta/0009_snapshot.json'
+  const journal = 'packages/db/migrations/meta/_journal.json'
+  const result = check(
+    ctxWith({
+      labels: ['size:S'],
+      changes: {
+        ...addMigration(ADDITIVE),
+        [snapshot]: { status: 'A', before: null, after: '{"version":"6"}' },
+        [journal]: { status: 'M', before: '{"entries":[]}', after: '{"entries":[1]}' },
+      },
+    }),
+  )
+  assert.deepEqual(result.errors, [])
+  const warnings = (result.warnings ?? []).join('\n')
+  for (const file of [MIGRATION, snapshot, journal]) assert.ok(warnings.includes(file), file)
 })
 
 test('E4: apps/api/src/index.ts alone under size:S passes in the mode with a level 2 security warning', () => {
-  flipsInT2(() => {
-    const result = check(ctxWith({ labels: ['size:S'], changes: modify(INDEX) }))
-    assert.deepEqual(result.errors, [])
-    const warnings = result.warnings ?? []
-    assert.equal(warnings.length, 1)
-    assert.match(warnings[0], /security/i)
-    assert.match(warnings[0], /level 2/)
-    assert.ok(warnings[0].includes(INDEX), warnings[0])
-  })
+  const result = check(ctxWith({ labels: ['size:S'], changes: modify(INDEX) }))
+  assert.deepEqual(result.errors, [])
+  const warnings = result.warnings ?? []
+  assert.equal(warnings.length, 1)
+  assert.match(warnings[0], /security/i)
+  assert.match(warnings[0], /level 2/)
+  assert.ok(warnings[0].includes(INDEX), warnings[0])
 })
 
 test('E3: with the mode on, a migration that updates data stays level 1: the warning says the person merges', () => {
-  flipsInT2(() => {
-    const result = check(
-      ctxWith({ labels: ['size:S'], changes: addMigration("UPDATE a SET b = 'x';") }),
-    )
-    assert.deepEqual(result.errors, [])
-    const warnings = result.warnings ?? []
-    assert.equal(warnings.length, 1)
-    assert.match(warnings[0], /level 1/)
-    assert.match(warnings[0], /persona|person/i)
-  })
+  const result = check(
+    ctxWith({ labels: ['size:S'], changes: addMigration("UPDATE a SET b = 'x';") }),
+  )
+  assert.deepEqual(result.errors, [])
+  const warnings = result.warnings ?? []
+  assert.equal(warnings.length, 1)
+  assert.match(warnings[0], /level 1/)
+  assert.match(warnings[0], /persona|person/i)
 })
 
 test('E5: with the mode off at both sides, level 1 under size:M fails with needs size:L', () => {
@@ -262,46 +242,42 @@ const OLD = 'packages/db/migrations/0001_old.sql'
 const OLD_SQL = 'CREATE TABLE a (id text);\n'
 
 test('E3: a deleted old migration under size:S passes in the mode with the level 1 warning', () => {
-  flipsInT2(() => {
-    const result = check(
-      ctxWith({
-        labels: ['size:S'],
-        changes: { [OLD]: { status: 'D', before: OLD_SQL, after: null } },
-      }),
-    )
-    assert.deepEqual(result.errors, [])
-    const warnings = result.warnings ?? []
-    assert.equal(warnings.length, 1)
-    assert.match(warnings[0], /security/i)
-    assert.match(warnings[0], /persona|person/i)
-    assert.ok(warnings[0].includes(OLD), warnings[0])
-  })
+  const result = check(
+    ctxWith({
+      labels: ['size:S'],
+      changes: { [OLD]: { status: 'D', before: OLD_SQL, after: null } },
+    }),
+  )
+  assert.deepEqual(result.errors, [])
+  const warnings = result.warnings ?? []
+  assert.equal(warnings.length, 1)
+  assert.match(warnings[0], /security/i)
+  assert.match(warnings[0], /persona|person/i)
+  assert.ok(warnings[0].includes(OLD), warnings[0])
 })
 
 test('E3: a renamed old migration under size:S passes in the mode with the level 1 warning', () => {
-  flipsInT2(() => {
-    const renamed = 'packages/db/migrations/0001_new.sql'
-    const result = check(
-      ctxWith({
-        labels: ['size:S'],
-        changes: {
-          [renamed]: {
-            status: 'R100',
-            from: OLD,
-            fromBefore: OLD_SQL,
-            before: null,
-            after: OLD_SQL,
-          },
+  const renamed = 'packages/db/migrations/0001_new.sql'
+  const result = check(
+    ctxWith({
+      labels: ['size:S'],
+      changes: {
+        [renamed]: {
+          status: 'R100',
+          from: OLD,
+          fromBefore: OLD_SQL,
+          before: null,
+          after: OLD_SQL,
         },
-      }),
-    )
-    assert.deepEqual(result.errors, [])
-    const warnings = result.warnings ?? []
-    assert.equal(warnings.length, 1)
-    assert.match(warnings[0], /security/i)
-    assert.match(warnings[0], /persona|person/i)
-    assert.ok(warnings[0].includes(OLD) && warnings[0].includes(renamed), warnings[0])
-  })
+      },
+    }),
+  )
+  assert.deepEqual(result.errors, [])
+  const warnings = result.warnings ?? []
+  assert.equal(warnings.length, 1)
+  assert.match(warnings[0], /security/i)
+  assert.match(warnings[0], /persona|person/i)
+  assert.ok(warnings[0].includes(OLD) && warnings[0].includes(renamed), warnings[0])
 })
 
 test('E5: a deleted or renamed old migration under size:S fails with the mode off', () => {

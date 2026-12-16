@@ -87,7 +87,7 @@ test('E3: an open CodeQL alert blocks the merge', async () => {
 test('E2: a diff that touches a level 1 path is left to the person, even in a size:M ticket', async () => {
   const io = mergeIo({
     files: [{ status: 'A', path: MIGRATION }],
-    contents: { [MIGRATION]: { before: null, after: 'ALTER TABLE x ADD COLUMN y TEXT;\n' } },
+    contents: { [MIGRATION]: { before: null, after: "UPDATE x SET y = 'z';\n" } },
   })
   const out = await runMerge(io)
   assert.match(out, /level 1/i)
