@@ -10,12 +10,7 @@ const PATHS = parseCriticalPaths(
 const INDEX = 'apps/api/src/index.ts'
 
 function classify(changes, noCustomers) {
-  const sides = new Map(
-    changes.map(({ file, before, after, mode = after == null ? null : '100644' }) => [
-      file,
-      { before, after, mode },
-    ]),
-  )
+  const sides = new Map(changes.map(({ file, before, after }) => [file, { before, after }]))
   return criticalFiles({
     files: [...sides.keys()],
     paths: PATHS,

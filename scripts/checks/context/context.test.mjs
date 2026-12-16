@@ -113,21 +113,17 @@ test("one file's content at the merge base and at the head, each read once", () 
       [/^git merge-base base head$/, 'mb\n'],
       [/^git show --no-textconv mb:/, 'old'],
       [/^git show --no-textconv head:/, 'new'],
-      [/^git ls-tree -z head -- /, `100755 blob abc\ta b/[x].ts\0`],
     ],
   })
-  const read = { before: 'old', after: 'new', mode: '100755' }
-  assert.deepEqual(ctx.contentOf('a b/[x].ts'), read)
-  assert.deepEqual(ctx.contentOf('a b/[x].ts'), read)
+  assert.deepEqual(ctx.contentOf('a b/[x].ts'), { before: 'old', after: 'new' })
+  assert.deepEqual(ctx.contentOf('a b/[x].ts'), { before: 'old', after: 'new' })
   ctx.contentOf('c.ts')
   assert.deepEqual(calls, [
     'git merge-base base head',
     'git show --no-textconv mb:a b/[x].ts',
     'git show --no-textconv head:a b/[x].ts',
-    'git ls-tree -z head -- a b/[x].ts',
     'git show --no-textconv mb:c.ts',
     'git show --no-textconv head:c.ts',
-    'git ls-tree -z head -- c.ts',
   ])
 })
 
@@ -139,12 +135,11 @@ test('a side where the file does not exist is null; any other git failure throws
         [/^git merge-base/, 'mb\n'],
         [/^git show --no-textconv mb:/, missing('mb')],
         [/^git show --no-textconv head:/, headRoute],
-        [/^git ls-tree -z head -- /, ''],
       ],
     })
-  assert.deepEqual(ctx('new').contentOf('a.ts'), { before: null, after: 'new', mode: null })
+  assert.deepEqual(ctx('new').contentOf('a.ts'), { before: null, after: 'new' })
   const onDisk = failure(128, "fatal: path 'a.ts' exists on disk, but not in 'head'\n")
-  assert.deepEqual(ctx(onDisk).contentOf('a.ts'), { before: null, after: null, mode: null })
+  assert.deepEqual(ctx(onDisk).contentOf('a.ts'), { before: null, after: null })
   const broken = failure(128, "fatal: invalid object name 'head'.\n")
   assert.throws(() => ctx(broken).contentOf('a.ts'), /exit 128/)
 })
@@ -275,17 +270,9 @@ test("a file's two sides come from the merge base and the head, null where it is
     const base = git('rev-parse', 'HEAD')
     git('switch', '-q', 'branch')
     const ctx = contextAt(base)
-    assert.deepEqual(ctx.contentOf('gone.ts'), {
-      before: 'export const x = 1\n',
-      after: null,
-      mode: null,
-    })
-    assert.deepEqual(ctx.contentOf('added.ts'), {
-      before: null,
-      after: '// note\n',
-      mode: '100644',
-    })
-    assert.deepEqual(ctx.contentOf('later.ts'), { before: null, after: null, mode: null })
+    assert.deepEqual(ctx.contentOf('gone.ts'), { before: 'export const x = 1\n', after: null })
+    assert.deepEqual(ctx.contentOf('added.ts'), { before: null, after: '// note\n' })
+    assert.deepEqual(ctx.contentOf('later.ts'), { before: null, after: null })
   } finally {
     remove()
   }

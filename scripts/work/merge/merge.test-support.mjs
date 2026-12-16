@@ -110,14 +110,6 @@ const blob = (contents, side) => (args) => {
   return text
 }
 
-// `git ls-tree -z <rev> -- <path>`: the path's entry with its git mode, `modes[path]` or a regular
-// file's; a null mode is a path the tree does not hold.
-const entry = (modes) => (args) => {
-  const path = args.at(-1)
-  const mode = modes[path] === undefined ? '100644' : modes[path]
-  return mode === null ? '' : `${mode} blob ${'c'.repeat(40)}\t${path}\0`
-}
-
 // `git ls-tree -r --name-only -z <rev>`: the paths of a tree; by default the diff's own paths.
 const TREE = 'git ls-tree -r --name-only -z'
 const diffPaths = (files) => files.flatMap((f) => (typeof f === 'string' ? [f] : [f.path, f.from]))
@@ -137,7 +129,6 @@ export function mergeIo({
   labels = ['size:M', 'type:chore'],
   files = [DOC],
   contents = {},
-  modes = {},
   trees = {},
   behind = '0',
   base = 'master',
@@ -158,7 +149,6 @@ export function mergeIo({
     [DIFF]: nameStatus(files),
     [`git cat-file blob ${BASE}:`]: blob(contents, 'before'),
     [`git cat-file blob ${HEAD}:`]: blob(contents, 'after'),
-    [`git ls-tree -z ${HEAD} -- `]: entry(modes),
     [`${TREE} ${HEAD}`]: tree(trees.head ?? diffPaths(files)),
     [`${TREE} ${MASTER}`]: tree(trees.master ?? diffPaths(files)),
     [`gh api ${REPO}/pulls/7/comments`]: lines(threads),

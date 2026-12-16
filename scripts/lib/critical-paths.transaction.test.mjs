@@ -5,9 +5,7 @@ import { criticalFiles, isCommentOnly, parseCriticalPaths } from './critical-pat
 // Ticket #501: wrangler deletes BEGIN TRANSACTION and COMMIT from a migration before splitting it,
 // even in comments, so a SQL file holding one is never a comment-only change.
 
-const PATHS = parseCriticalPaths(
-  '## Level 1\n- `packages/db/migrations/**` `no-customers: level 2 if additive` - schema\n',
-)
+const PATHS = parseCriticalPaths('## Level 1\n- `packages/db/migrations/**` - schema\n')
 const FILE = 'packages/db/migrations/global.d1/0022_note.sql'
 const SQL = '-- ticket: #1\n/* note *BEGIN TRANSACTION;/ DROP TABLE core_users; /* */\n'
 

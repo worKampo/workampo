@@ -1,8 +1,8 @@
 // `pnpm work merge <pr>`: in the no-customers mode (work.noCustomers), the App squash-merges a PR of
 // a size:S or size:M ticket when every gate passes; otherwise it lists every missing gate and
 // merges nothing. Level 1 critical paths, size:L, merge's own gates and a path that differs only by
-// case from another are the person's merge; the tagged level 1 entries (an additive migration,
-// apps/api/src/index.ts) count at level 2, as the mode always applies here. It runs only from a
+// case from another are the person's merge; the level 1 entry tagged for the mode
+// (apps/api/src/index.ts) counts at level 2, as the mode always applies here. It runs only from a
 // clean master at origin/master, so master's code and files judge the PR.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -30,7 +30,7 @@ export const MERGE_HELP = `  merge <pr> [--dry-run]  With work.noCustomers, from
                           requires among them), the head is not behind master, CodeRabbit reviewed it,
                           no review requests changes, no reviewer thread is unanswered, no CodeQL alert
                           is open, the reviewer pass (and the security pass for level 2, which
-                          includes an additive migration and apps/api/src/index.ts) is at the head
+                          includes apps/api/src/index.ts) is at the head
                           and the diff touches no level 1 critical path nor merge's own gates, nor
                           has a path that differs only by case from another at the head or on master;
                           otherwise it lists what is missing and merges nothing`

@@ -3,25 +3,24 @@
 // its language are dropped does not. Level 1 (the critical product) needs size:L, or in the
 // no-customers mode the reviewer's security pass and the person's merge; level 2 (harness and
 // infrastructure) takes any size and needs the reviewer's security pass. In that mode a level 1
-// entry that carries a `no-customers:` tag counts at level 2: always (`level 2`), or only for an
-// additive piece of a migration, read from its SQL (`level 2 if additive`).
+// entry that carries the `no-customers: level 2` tag counts at level 2.
 import { matchesGlob } from 'node:path/posix'
 import ts from 'typescript'
-import { isAdditivePiece, SQL, sqlTokens } from './critical-paths-sql.mjs'
+import { SQL, sqlTokens } from './critical-paths-sql.mjs'
 
 export const CRITICAL_PATHS_FILE = 'docs/procedures/critical-paths.md'
 
 // `- `glob`` lines; the level is that of the last `## Level N` heading. Any other `## ` heading, or
 // none yet, gives level 1, the strict one. A second backticked tag right after the glob, exactly
-// `no-customers: level 2` or `no-customers: level 2 if additive`, adds `noCustomers` to the entry;
-// any other text in that place is not a tag.
+// `no-customers: level 2`, adds `noCustomers: 'level 2'` to the entry; any other text in that
+// place is not a tag.
 export function parseCriticalPaths(text) {
   const paths = []
   let level = 1
   for (const line of (text ?? '').split('\n')) {
     const heading = line.match(/^## (.*)$/)
     if (heading) level = Number(heading[1].match(/^Level ([12])\b/)?.[1] ?? 1)
-    const entry = line.match(/^- `([^`]+)`(?: `no-customers: (level 2(?: if additive)?)`)?/)
+    const entry = line.match(/^- `([^`]+)`(?: `no-customers: (level 2)`)?/)
     if (entry) paths.push({ glob: entry[1], level, ...(entry[2] && { noCustomers: entry[2] }) })
   }
   return paths
@@ -52,23 +51,17 @@ function matchesEntry(file, glob) {
   return stems.some((stem) => matchesPath(`${stem}${ext}`, glob))
 }
 
-// The level an entry gives a file. With `additive` (a function, given only in the no-customers
-// mode) a level 1 entry's tag lowers it to 2; the tag changes only its own entry.
-function entryLevel({ level, noCustomers }, additive) {
-  if (!additive || level !== 1 || !noCustomers) return level
-  return noCustomers === 'level 2' || additive() ? 2 : level
-}
-
-// 1 or 2, the strictest level whose glob matches; 0 outside every critical path.
-export function levelOf(file, paths) {
-  return strictestLevel(file, { paths })
-}
-
-function strictestLevel(file, { paths, additive }) {
+// 1 or 2, the strictest level whose glob matches; 0 outside every critical path. With `noCustomers`
+// a level 1 entry's tag lowers it to 2; the tag changes only its own entry.
+function strictestLevel({ file, paths, noCustomers }) {
   const levels = paths
     .filter(({ glob }) => matchesEntry(file, glob))
-    .map((entry) => entryLevel(entry, additive))
+    .map(({ level, noCustomers: tag }) => (noCustomers && tag ? 2 : level))
   return levels.length ? Math.min(...levels) : 0
+}
+
+export function levelOf(file, paths) {
+  return strictestLevel({ file, paths, noCustomers: false })
 }
 
 const JS = /\.(?:[cm]?[jt]sx?|jsonc?)$/
@@ -148,14 +141,6 @@ export function isCommentOnly(file, { before, after }) {
   return !!head && base.length === head.length && base.every((token, i) => token === head[i])
 }
 
-// The git mode of a path from `git ls-tree -z <rev> -- <path>`, null when the path is not in it.
-export function modeOfTreeEntry(output, path) {
-  const entry = output
-    .split('\0')
-    .find((line) => line.slice(line.indexOf('\t') + 1) === path && line.includes('\t'))
-  return entry ? entry.slice(0, entry.indexOf(' ')) : null
-}
-
 function sidesOf(file, contentOf) {
   try {
     return contentOf(file) ?? null
@@ -164,24 +149,17 @@ function sidesOf(file, contentOf) {
   }
 }
 
-// The changed files that count, by level. `contentOf(file)` gives `{ before, after, mode }`, the
-// texts null when the file does not exist on that side, `mode` the head side's git mode (null when
-// it does not exist there); it is read only for files in a critical path, and a
+// The changed files that count, by level. `contentOf(file)` gives `{ before, after }`, each null
+// when the file does not exist on that side; it is read only for files in a critical path, and a
 // file it cannot read (null or a throw) counts. With `noCustomers: true` (the mode, read by the
-// caller) the tagged level 1 entries count at level 2 as the tags say.
-export function criticalFiles({ files, paths, contentOf, noCustomers }) {
-  const read = files
-    .filter((file) => paths.some(({ glob }) => matchesEntry(file, glob)))
-    .map((file) => ({ file, sides: sidesOf(file, contentOf) }))
-    .filter(({ file, sides }) => !(sides && isCommentOnly(file, sides)))
-  const deletedSql = read.some(
-    ({ file, sides }) => SQL.test(file) && sides?.before != null && sides.after == null,
-  )
+// caller) the tagged level 1 entries count at level 2.
+export function criticalFiles({ files, paths, contentOf, noCustomers = false }) {
   const result = { level1: [], level2: [] }
-  for (const { file, sides } of read) {
-    const additive =
-      noCustomers === true ? () => isAdditivePiece({ file, sides, deletedSql }) : undefined
-    result[`level${strictestLevel(file, { paths, additive })}`].push(file)
+  for (const file of files) {
+    const level = strictestLevel({ file, paths, noCustomers: noCustomers === true })
+    if (!level) continue
+    const sides = sidesOf(file, contentOf)
+    if (!(sides && isCommentOnly(file, sides))) result[`level${level}`].push(file)
   }
   return result
 }

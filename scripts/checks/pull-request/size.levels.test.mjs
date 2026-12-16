@@ -54,7 +54,6 @@ function ctxWith({ labels, patches }) {
           return side(patches[path] ?? [], rev === 'mb' ? '-' : '+')
         },
       ],
-      [/^git ls-tree -z head -- /, (args) => `100644 blob abc\t${args.at(-1)}\0`],
       [/^git show head:docs\/procedures\/critical-paths.md/, CRITICAL],
     ],
   })
