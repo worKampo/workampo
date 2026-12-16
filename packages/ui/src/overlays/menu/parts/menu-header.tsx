@@ -3,14 +3,19 @@ import type { ComponentProps, ReactNode } from 'react'
 import { cx } from '../../../_shared/cx'
 
 // Not an item: who the menu is for. With `avatar` and `secondary` it lays out the avatar, the name (the
-// children) and a quieter line such as the email, each on one truncated line that follows its own direction.
+// children) and a quieter line such as the email and, under it, a third (my role there), each on one truncated line that follows its own direction.
 export function MenuHeader({
   className,
   avatar,
   secondary,
+  tertiary,
   children,
   ...props
-}: ComponentProps<typeof DropdownMenu.Label> & { avatar?: ReactNode; secondary?: ReactNode }) {
+}: ComponentProps<typeof DropdownMenu.Label> & {
+  avatar?: ReactNode
+  secondary?: ReactNode
+  tertiary?: ReactNode
+}) {
   return (
     <DropdownMenu.Label
       className={cx(
@@ -30,6 +35,11 @@ export function MenuHeader({
             {secondary && (
               <div dir="auto" className="truncate text-xs font-normal text-text-2">
                 {secondary}
+              </div>
+            )}
+            {tertiary && (
+              <div dir="auto" className="truncate text-xs font-normal text-text-2">
+                {tertiary}
               </div>
             )}
           </div>

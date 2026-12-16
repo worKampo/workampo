@@ -1,6 +1,12 @@
 export { AccountBarSlot } from './app-shell/account-bar-slot'
 export { AppShell } from './app-shell/app-shell'
 export type { AppShellLabels } from './app-shell/app-shell.types'
+export { CompanySwitcher } from './app-shell/company-switcher/company-switcher'
+export type {
+  CompanySwitcherLabels,
+  CompanySwitcherProps,
+  CompanySwitcherRow,
+} from './app-shell/company-switcher/company-switcher.types'
 export { AboutButton } from './app-shell/items/about-button'
 export { AccountBarButton } from './app-shell/items/account-bar-button'
 export { CompanyLink } from './app-shell/items/company-link'

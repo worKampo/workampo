@@ -26,10 +26,12 @@ export const listMyCompaniesRoute = new Hono<AppEnv>().get(
     }
 
     return c.json({
-      items: companies.map(({ name, slug }) => ({
+      // Only these keys: no internal id of the server leaves.
+      items: companies.map(({ name, slug, role }) => ({
         name,
         slug,
         url: tenantUrl(slug, '/', urlOptions),
+        role,
       })),
       total,
     })

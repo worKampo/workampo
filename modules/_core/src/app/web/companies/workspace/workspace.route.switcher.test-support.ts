@@ -1,0 +1,90 @@
+import { type ByRoleOptions, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { problem } from '../../_shared/testing/render-app'
+import { ANA } from './workspace.route.test-support'
+
+// Ticket #447: my companies as GET /api/companies gives them, in its raw order (not how people read
+// them), each with my role in it; `null` is a company whose role did not arrive (#161).
+export type MyCompany = {
+  name: string
+  slug: string
+  role: 'owner' | 'admin' | 'member' | 'viewer' | null
+  /** Another origin (its subdomain); by default the app's own `/c/<slug>/`. */
+  url?: string
+}
+
+const MY_COMPANIES: MyCompany[] = [
+  { name: 'Sol Bakery', slug: 'sol-bakery', role: 'member' },
+  { name: 'Northwind Logistics', slug: 'northwind', role: 'owner' },
+  { name: 'Clínica Norte', slug: 'clinica-norte', role: 'admin' },
+]
+
+// Ana with `companies`: me, the list of her companies (or what `list` answers) and the context of each.
+// Every request goes to `asked` as «METHOD /path».
+export function switcherApi({
+  companies = MY_COMPANIES,
+  list,
+  asked = [],
+}: Partial<{
+  companies: MyCompany[]
+  list: () => Response | Promise<Response>
+  asked: string[]
+}> = {}) {
+  return (request: Request) => {
+    const { pathname } = new URL(request.url)
+    asked.push(`${request.method} ${pathname}`)
+    if (pathname === '/api/me') return Response.json(ANA)
+    if (pathname === '/api/companies' && request.method === 'GET')
+      return (
+        list?.() ??
+        Response.json({
+          items: companies.map(({ name, slug, role, url }) => ({
+            name,
+            slug,
+            url: url ?? `${window.location.origin}/c/${slug}/`,
+            role,
+          })),
+          total: companies.length,
+        })
+      )
+    const slug = /^\/api\/t\/([^/]+)\/$/.exec(pathname)?.[1]
+    const found = companies.find((company) => company.slug === slug)
+    if (found)
+      return Response.json({
+        name: found.name,
+        slug: found.slug,
+        role: found.role ?? 'viewer',
+        defaultLanguage: 'es',
+      })
+
+    return problem({ status: 404, code: 'companies.not_found' })
+  }
+}
+
+// The company switcher of the sidebar: the one company button, as the side menu renders only while open.
+export async function companyButton(name: RegExp) {
+  const [button] = await screen.findAllByRole('button', { name })
+  if (!button) throw new Error(`no company button named ${name}`)
+  return button
+}
+
+// Opens the switcher with the keyboard, as the person would with Enter.
+export async function openSwitcher(name: RegExp) {
+  const button = await companyButton(name)
+  button.focus()
+  await userEvent.keyboard('{Enter}')
+  return { button, menu: await screen.findByRole('menu') }
+}
+
+// The company of the menu: a link until ticket #447 makes it the button of the company switcher; either
+// holds the tooltip «name · role».
+export function findCompany(name: NonNullable<ByRoleOptions['name']>) {
+  return waitFor(() => {
+    const [company] = [
+      ...screen.queryAllByRole('button', { name }),
+      ...screen.queryAllByRole('link', { name }),
+    ]
+    if (!company) throw new Error(`no company named ${String(name)}`)
+    return company
+  })
+}

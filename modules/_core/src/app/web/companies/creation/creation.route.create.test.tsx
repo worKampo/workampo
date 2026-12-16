@@ -213,7 +213,7 @@ describe('creating a company', () => {
     expect(screen.queryByRole('link', { name: 'Cancelar' })).toBeNull()
     await userEvent.click(screen.getByRole('link', { name: 'Volver a mis empresas' }))
 
-    expect(await screen.findByRole('link', { name: 'Crear una empresa nueva' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Elige una empresa' })).toBeTruthy()
     expect(router.state.location.pathname).toBe('/companies')
     expect(created).toEqual([])
   })

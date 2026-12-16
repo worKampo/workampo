@@ -171,6 +171,17 @@
   }
 }
 
+/* A scrolling list inside a menu: at most 20rem, and never past the window (less the room of what sits
+   above it, the search box). */
+@utility menu-list-height {
+  max-height: min(20rem, calc(var(--radix-dropdown-menu-content-available-height) - 4.5rem));
+}
+
+/* The company switcher's rows inside the side menu: at most half the window, so the rest stays below. */
+@utility side-list-height {
+  max-height: 50dvh;
+}
+
 /* What each side of the menu feeds to menu-in: hanging down it unfolds, rising it rises. */
 @utility menu-side {
   &[data-side="bottom"] {
@@ -186,6 +197,21 @@
     --menu-from-clip: none;
     --menu-to-clip: none;
     --menu-from-transform: translateY(4px) scale(0.98);
+  }
+  /* Beside its button (the rail): it moves 4px away from the button. */
+  &[data-side="right"] {
+    animation-duration: var(--motion-fast);
+    --menu-from-opacity: 0;
+    --menu-from-clip: none;
+    --menu-to-clip: none;
+    --menu-from-transform: translateX(-4px) scale(0.98);
+  }
+  &[data-side="left"] {
+    animation-duration: var(--motion-fast);
+    --menu-from-opacity: 0;
+    --menu-from-clip: none;
+    --menu-to-clip: none;
+    --menu-from-transform: translateX(4px) scale(0.98);
   }
 }
 

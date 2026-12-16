@@ -1,63 +1,11 @@
-import { env, exports } from 'cloudflare:workers'
-import { newEmail } from '@workampo/server/testing/api-requests'
+import { exports } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
-import { me, sessionToken, signIn } from '../../../access/access.test-support'
+import { addCompany, list, newSession, page, random, slugs } from './list-my-companies.test-support'
 
 const ORIGIN = 'https://app.test'
-const AT = '2026-11-25T00:00:00.000Z'
-
-type Item = { name: string; slug: string; url: string }
-type CompanyStatus = 'active' | 'trialing' | 'deleting'
-type MemberStatus = 'active' | 'suspended' | 'leaving'
-
-async function newSession() {
-  const token = sessionToken(await signIn({ email: newEmail() }))
-  const { id } = await (await me(token)).json<{ id: string }>()
-
-  return { token, userId: id }
-}
-
-const list = (token: string | undefined, query = '') =>
-  exports.default.fetch(`${ORIGIN}/api/companies${query}`, {
-    headers: token ? { Cookie: `__Host-session=${token}` } : {},
-  })
-
-async function page(token: string, query = '') {
-  const response = await list(token, query)
-  expect(response.status).toBe(200)
-
-  return response.json<{ items: Item[]; total: number }>()
-}
-
-const slugs = (items: Item[]) => items.map((item) => item.slug)
-const random = () => crypto.randomUUID().slice(0, 8)
-
-// A company in the global database with this user's membership, written directly: the list reads
-// only these two tables, and statuses no endpoint sets yet can be given.
-async function addCompany(
-  userId: string,
-  {
-    name,
-    slug = `co-${random()}`,
-    status = 'active',
-    memberStatus = 'active',
-  }: { name: string; slug?: string; status?: CompanyStatus; memberStatus?: MemberStatus },
-) {
-  const id = crypto.randomUUID()
-  await env.DB_GLOBAL.batch([
-    env.DB_GLOBAL.prepare(
-      "INSERT INTO core_companies (id, slug, name, shard_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'shard-1', ?, ?, ?, ?)",
-    ).bind(id, slug, name, status, AT, AT, userId),
-    env.DB_GLOBAL.prepare(
-      'INSERT INTO core_members (id, tenant_id, user_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?)',
-    ).bind(crypto.randomUUID(), id, userId, memberStatus, AT, AT, userId),
-  ])
-
-  return { id, slug }
-}
 
 describe('GET /api/companies', () => {
-  it('@id:companies-91-2 lists my companies by name, each with exactly name, slug and url', async () => {
+  it('@id:companies-91-2 lists my companies by name, each with exactly name, slug, url and role', async () => {
     const { token, userId } = await newSession()
     const sol = await addCompany(userId, { name: 'Sol Bakery' })
     const northwind = await addCompany(userId, { name: 'Northwind' })
@@ -68,13 +16,13 @@ describe('GET /api/companies', () => {
     expect(total).toBe(3)
     expect(slugs(items)).toEqual([clinica.slug, northwind.slug, sol.slug])
     for (const item of items) {
-      expect(Object.keys(item).sort()).toEqual(['name', 'slug', 'url'])
+      expect(Object.keys(item).sort()).toEqual(['name', 'role', 'slug', 'url'])
       expect(new URL(item.url).pathname).toBe(`/c/${item.slug}/`)
     }
     expect(items[0]?.name).toBe('Clinica Norte')
   })
 
-  it('@id:companies-91-1 the url of a created company is the one its creation gave', async () => {
+  it('@id:companies-91-1 the url of a created company is the one its creation gave, and I own it', async () => {
     const { token } = await newSession()
     const slug = `northwind-${random()}`
     const created = await exports.default.fetch(`${ORIGIN}/api/companies`, {
@@ -90,7 +38,7 @@ describe('GET /api/companies', () => {
     const company = await created.json<{ name: string; slug: string; url: string }>()
 
     expect(await page(token)).toEqual({
-      items: [{ name: 'Northwind', slug, url: company.url }],
+      items: [{ name: 'Northwind', slug, url: company.url, role: 'owner' }],
       total: 1,
     })
   })

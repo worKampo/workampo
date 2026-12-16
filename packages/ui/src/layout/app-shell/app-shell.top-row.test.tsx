@@ -90,7 +90,8 @@ it('@id:companies-92-1 the company shows alone, with no role under its name', as
   const company = companyLink(/Northwind Logistics/)
 
   expect(company.textContent).not.toContain('Propietario')
-  expect(company.getAttribute('href')).toBe('/companies')
+  expect(company.tagName).toBe('BUTTON')
+  expect(company.getAttribute('aria-haspopup')).toBe('menu')
   expect(within(company).getByText('Northwind Logistics').getAttribute('dir')).toBe('auto')
 })
 
@@ -131,7 +132,7 @@ it('@id:companies-196-3 the sidebar reads company, «Soltar», «Inicio», ⓘ, 
   const sidebar = within(rail())
 
   const order = [
-    sidebar.getByRole('link', { name: /Northwind Logistics/ }),
+    sidebar.getByRole('button', { name: /Northwind Logistics/ }),
     sidebar.getByRole('button', { name: LABELS.unpin }),
     sidebar.getByRole('link', { name: 'Inicio' }),
     sidebar.getByRole('button', { name: ABOUT }),

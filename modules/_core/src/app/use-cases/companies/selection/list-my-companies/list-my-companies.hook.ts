@@ -15,6 +15,18 @@ export function myCompaniesQueryOptions(client: ApiClient) {
   })
 }
 
-export function useMyCompanies() {
-  return useQuery(myCompaniesQueryOptions(useApiClient()))
+// `enabled` false waits: the shell's switcher asks for the list only when it opens. `retry: false` fails at
+// once, where the person has a «Reintentar» in front of them instead of a wait.
+export function useMyCompanies({
+  enabled = true,
+  retry,
+}: {
+  enabled?: boolean
+  retry?: false | undefined
+} = {}) {
+  return useQuery({
+    ...myCompaniesQueryOptions(useApiClient()),
+    enabled,
+    ...(retry === false && { retry }),
+  })
 }

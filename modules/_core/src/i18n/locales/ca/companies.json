@@ -40,7 +40,8 @@
   },
   "company_picker": {
     "title": "Tria una empresa",
-    "create": "Crear una empresa nova"
+    "create_other": "Crear una altra empresa",
+    "role_address": "{{role}} · {{address}}"
   },
   "shell": {
     "skip_to_content": "Salta al contingut",
@@ -72,7 +73,8 @@
         "light": "Clar",
         "dark": "Fosc",
         "system": "Com el sistema"
-      }
+      },
+      "role_in": "{{role}} a {{company}}"
     },
     "about": {
       "trigger": "Sobre {{appName}}",
@@ -88,6 +90,12 @@
       "copy": "Copia la versió",
       "copied": "Versió copiada",
       "copy_failed": "No s’ha pogut copiar. Selecciona la versió i copia-la."
+    },
+    "switcher": {
+      "search": "Cerca una empresa",
+      "no_match": "Cap empresa coincideix",
+      "load_error": "No s’han pogut carregar les teves empreses",
+      "retry": "Torna-ho a provar"
     }
   }
 }

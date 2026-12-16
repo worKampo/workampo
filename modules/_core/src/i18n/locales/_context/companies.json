@@ -36,12 +36,13 @@
   "company_picker": {
     "_screen": "The company picker (/companies): the person's companies to choose from, and a way to create a new company.",
     "title": "Heading of the picker; a short invitation to choose.",
-    "create": "Link to the create-company screen."
+    "create_other": "Quiet centred link at the foot of the list, to the create-company screen: the picker is for choosing, so creating another company is the discreet option.",
+    "role_address": "Second line of a company row: the person's role in it, a dot and the company's address. {{role}} and {{address}} stay as they are."
   },
   "shell": {
     "_screen": "The app shell around every page inside a company: sidebar (collapsible to a narrow rail) on desktop, a top bar and a side menu dialog on small screens. Shows the company, its main navigation and the signed-in account.",
     "skip_to_content": "First link of the page, visible on focus; jumps to the main content.",
-    "switch_company": "Accessible hint of the company button, a link to the company picker.",
+    "switch_company": "Accessible name of the list of companies in the company switcher (the menu that opens from the company name in the sidebar).",
     "roles": "The person’s role in the company, shown under the company name. owner: who created it; viewer: can only read.",
     "main_nav": "Accessible name of the main navigation landmark; screen readers append ‘navigation’.",
     "home": "Navigation item and page name of the company home; also used in the browser tab title.",
@@ -54,6 +55,8 @@
     "sections": "Names of the menu's sections.",
     "open_nav": "Top bar button on small screens that opens the side menu.",
     "close_nav": "Button that closes the side menu on small screens.",
-    "nav_dialog": "Accessible name of the side menu dialog on small screens."
+    "nav_dialog": "Accessible name of the side menu dialog on small screens.",
+    "switcher": "The company switcher, the menu that opens from the company name in the sidebar: search (placeholder and accessible name, shown from 8 companies), no_match (no company matches the search), load_error (the list did not load) and retry (button that asks for it again).",
+    "account": "The account menu inside a company. role_in: third line of its header, the person’s role and the company; {{role}} is the role’s name (see roles) and {{company}} the company’s name; both stay as they are."
   }
 }

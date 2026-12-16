@@ -106,7 +106,7 @@ test('@id:companies-280-1 with a session the account button at the right of the 
 }) => {
   await signInWithCode(page, IN_THREE)
   await expect(page).toHaveURL(/\/companies$/)
-  await expect(page.getByRole('link', { name: 'Crear una empresa nueva' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Crear otra empresa' })).toBeVisible()
 
   const button = avatarOf(page, IN_THREE)
   await expect(button).toHaveAttribute('aria-haspopup', 'menu')
@@ -126,7 +126,7 @@ test('@id:companies-313-3 the account button is 44 px high, says who signed in a
 }) => {
   await signInWithCode(page, IN_THREE)
   await expect(page).toHaveURL(/\/companies$/)
-  await expect(page.getByRole('link', { name: 'Crear una empresa nueva' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Crear otra empresa' })).toBeVisible()
 
   const button = avatarOf(page, IN_THREE)
   await expect(button).toBeVisible()
@@ -162,7 +162,7 @@ test.describe('on a phone', () => {
     await page.setViewportSize({ width: 375, height: 812 })
     await signInWithCode(page, IN_THREE)
     await expect(page).toHaveURL(/\/companies$/)
-    await expect(page.getByRole('link', { name: 'Crear una empresa nueva' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Crear otra empresa' })).toBeVisible()
 
     const button = avatarOf(page, IN_THREE)
     await expect(button).toBeVisible()
@@ -212,7 +212,7 @@ test('@id:companies-280-2 signing out from the picker with the avatar leads to t
 }) => {
   await signInWithCode(page, IN_THREE)
   await expect(page).toHaveURL(/\/companies$/)
-  await expect(page.getByRole('link', { name: 'Crear una empresa nueva' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Crear otra empresa' })).toBeVisible()
 
   await avatarOf(page, IN_THREE).click()
   await page.getByRole('menuitem', { name: 'Cerrar sesión' }).click()
@@ -291,7 +291,7 @@ test('@id:access-280-2 before signing in the footer asks to accept the terms, an
 
   await signInWithCode(page, IN_THREE)
   await expect(page).toHaveURL(/\/companies$/)
-  await expect(page.getByRole('link', { name: 'Crear una empresa nueva' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Crear otra empresa' })).toBeVisible()
 
   await expect(footer(page)).toHaveText(LINKS)
   await expect(footer(page).getByRole('link')).toHaveCount(0)

@@ -1,13 +1,6 @@
 import { createLink, getRouteApi, Outlet } from '@tanstack/react-router'
 import { Avatar } from '@workampo/ui/content'
-import {
-  AppShell,
-  CompanyLink,
-  HomeLink,
-  NavItem,
-  TopbarCompany,
-  useShellMemory,
-} from '@workampo/ui/layout'
+import { AppShell, HomeLink, NavItem, TopbarCompany, useShellMemory } from '@workampo/ui/layout'
 import { Trans, useTranslation } from 'react-i18next'
 import { useMe } from '#app/use-cases/access/me.hook'
 import { useCompanyContext } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
@@ -17,9 +10,9 @@ import { DocumentTitleProvider } from '../../../_shared/document-title/document-
 import { CompanySection } from '../../../_shared/menu/company-section'
 import { CoreMenuIcons } from '../../../_shared/menu/core-menu-icons'
 import { AboutMenu } from './about-menu'
+import { CompanyShellSwitcher } from './company-switcher'
 
 const workspaceRoute = getRouteApi('/c/$slug')
-const RouterCompanyLink = createLink(CompanyLink)
 const RouterHomeLink = createLink(HomeLink)
 const RouterNavItem = createLink(NavItem)
 
@@ -56,10 +49,8 @@ export function CompanyShell() {
         collapsed={memory.collapsed}
         onCollapsedChange={memory.setCollapsed}
         company={
-          <RouterCompanyLink
-            to="/companies"
-            aria-description={t('shell.switch_company')}
-            avatar={avatar}
+          <CompanyShellSwitcher
+            slug={slug}
             name={company.name}
             tooltip={
               <Trans
@@ -95,7 +86,12 @@ export function CompanyShell() {
             ))}
           </>
         }
-        user={<AccountMenu signOut={signOut} />}
+        user={
+          <AccountMenu
+            signOut={signOut}
+            roleIn={t('shell.account.role_in', { role, company: company.name })}
+          />
+        }
         topbar={<TopbarCompany avatar={avatar} name={company.name} />}
       >
         <Outlet />

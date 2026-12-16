@@ -24,7 +24,8 @@ test('@id:companies-92-1 the home shows the side menu with the company alone, it
 }) => {
   await openOwnCompany(page)
 
-  const company = page.getByRole('link', { name: /Northwind Logistics/ })
+  // Ticket #447: the company is the button of the company switcher.
+  const company = page.getByRole('button', { name: /Northwind Logistics/ })
   await expect(company).toBeVisible()
   await expect(company).not.toContainText('Propietario')
   await company.hover()
@@ -59,17 +60,24 @@ test('@id:companies-92-3 «Tus direcciones» shows the app address only', async 
   expect(main.match(new RegExp(escapeRegExp(host), 'g'))).toHaveLength(1)
 })
 
-test('@id:companies-92-4 the company button leads to choose another one', async ({ page }) => {
+test('@id:companies-92-4 the company button opens the switcher, where I choose another one without the picker', async ({
+  page,
+}) => {
   await signInWithCode(page, IN_THREE)
   await page.goto('/c/northwind')
   await expect(page.getByRole('heading', { name: 'Bienvenido a Northwind' })).toBeVisible()
+  const visited: string[] = []
+  page.on('framenavigated', (frame) => visited.push(new URL(frame.url()).pathname))
 
-  await page.getByRole('link', { name: /Northwind/ }).click()
-  await expect(page).toHaveURL(/\/companies$/)
-  await page.getByRole('link', { name: /Sol Bakery/ }).click()
+  await page.getByRole('button', { name: /Northwind/ }).click()
+  await page
+    .getByRole('menu')
+    .getByRole('menuitemradio', { name: /Sol Bakery/ })
+    .click()
 
   await expect(page).toHaveURL(/\/c\/sol-bakery\/?$/)
   await expect(page.getByRole('heading', { name: 'Bienvenido a Sol Bakery' })).toBeVisible()
+  expect(visited).not.toContain('/companies')
 })
 
 test('@id:companies-92-5 signing out from the user menu revokes the session and leads to /login', async ({
@@ -149,7 +157,7 @@ test('@id:companies-92-9 a long company name is cut with an ellipsis and read wh
   expect(name).toHaveLength(80)
   await openOwnCompany(page, name)
 
-  const company = page.getByRole('link', { name: new RegExp(escapeRegExp(name)) })
+  const company = page.getByRole('button', { name: new RegExp(escapeRegExp(name)) })
   const label = company.getByText(name, { exact: true })
   expect(
     await label.evaluate(
@@ -224,7 +232,7 @@ test('@id:companies-196-1 hovering the released menu unfolds it over the page, a
   await expect.poll(async () => (await main.boundingBox())?.x).toBeGreaterThanOrEqual(256)
   const collapse = page.getByRole('button', { name: 'Soltar menú lateral' })
   await expect(collapse).toBeVisible()
-  const company = await page.getByRole('link', { name: /Northwind Logistics/ }).boundingBox()
+  const company = await page.getByRole('button', { name: /Northwind Logistics/ }).boundingBox()
   const button = await collapse.boundingBox()
   if (!company || !button) throw new Error('the company row is not laid out')
   // In the company's row: the button's middle lies within the company's height.
@@ -245,7 +253,7 @@ test('@id:companies-196-2 on a phone the side menu holds the company, «Inicio»
   await topbar.getByRole('button', { name: 'Abrir menú' }).click()
 
   const menu = page.getByRole('dialog')
-  await expect(menu.getByRole('link', { name: /Northwind Logistics/ })).toBeVisible()
+  await expect(menu.getByRole('button', { name: /Northwind Logistics/ })).toBeVisible()
   await expect(menu.getByRole('link', { name: 'Inicio' })).toBeVisible()
   await expect(menu.getByRole('button', { name: 'Sobre worKampo' })).toBeVisible()
   const account = menu.getByRole('button', { name: /E2E/ })
@@ -264,7 +272,7 @@ test('@id:companies-196-3 on a desktop Tab goes through the company, «Soltar me
   await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused()
 
   for (const stop of [
-    page.getByRole('link', { name: /Northwind Logistics/ }),
+    page.getByRole('button', { name: /Northwind Logistics/ }),
     page.getByRole('button', { name: 'Soltar menú lateral' }),
     page.getByRole('navigation').getByRole('link', { name: 'Inicio' }),
     page.getByRole('button', { name: 'Sobre worKampo' }),

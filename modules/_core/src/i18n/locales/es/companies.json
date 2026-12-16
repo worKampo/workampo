@@ -40,7 +40,8 @@
   },
   "company_picker": {
     "title": "Elige una empresa",
-    "create": "Crear una empresa nueva"
+    "create_other": "Crear otra empresa",
+    "role_address": "{{role}} · {{address}}"
   },
   "shell": {
     "skip_to_content": "Saltar al contenido",
@@ -72,7 +73,8 @@
         "light": "Claro",
         "dark": "Oscuro",
         "system": "Como el sistema"
-      }
+      },
+      "role_in": "{{role}} en {{company}}"
     },
     "about": {
       "trigger": "Sobre {{appName}}",
@@ -88,6 +90,12 @@
       "copy": "Copiar la versión",
       "copied": "Versión copiada",
       "copy_failed": "No se ha podido copiar. Selecciona la versión y cópiala."
+    },
+    "switcher": {
+      "search": "Buscar empresa",
+      "no_match": "Ninguna empresa coincide",
+      "load_error": "No se han podido cargar tus empresas",
+      "retry": "Reintentar"
     }
   }
 }

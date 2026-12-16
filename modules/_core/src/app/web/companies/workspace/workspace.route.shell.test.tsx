@@ -6,6 +6,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
 import { problem, renderApp } from '../../_shared/testing/render-app'
 import { coreMenu } from '../../menu'
+import { findCompany } from './workspace.route.switcher.test-support'
 import {
   HOME,
   MENU_KEY,
@@ -35,9 +36,9 @@ describe('the company shell', () => {
   it('@id:companies-92-1 shows the company alone with «name · role» in its tooltip, and «Inicio» as the current page', async () => {
     await openHome()
 
-    const [company] = screen.getAllByRole('link', { name: /Northwind Logistics/ })
-    expect(company?.textContent).not.toContain('Propietario')
-    company?.focus()
+    const company = await findCompany(/Northwind Logistics/)
+    expect(company.textContent).not.toContain('Propietario')
+    company.focus()
     expect((await screen.findByRole('tooltip')).textContent).toBe(
       'Northwind Logistics · Propietario',
     )
@@ -104,14 +105,6 @@ describe('the company shell', () => {
     expect(screen.getByText(`${window.location.host}/c/northwind`)).toBeTruthy()
     const main = screen.getByRole('main').textContent ?? ''
     expect(main.split(window.location.host)).toHaveLength(2)
-  })
-
-  it('@id:companies-92-4 the company button links to the company picker', async () => {
-    await openHome()
-
-    const companyLinks = screen.getAllByRole('link', { name: /Northwind Logistics/ })
-
-    expect(companyLinks.some((link) => link.getAttribute('href') === '/companies')).toBe(true)
   })
 
   it('@id:companies-92-5 the user menu shows my name and email, not as items, and signs me out to /login', async () => {
@@ -274,9 +267,9 @@ describe('the company shell', () => {
     const company = '<script>alert(1)</script> شركة الشمال'
     renderApp({ path: '/c/northwind', answer: shellApi({ company }) })
 
-    const [link] = await screen.findAllByRole('link', { name: /شركة الشمال/ })
-    expect(link?.textContent).toContain('<script>alert(1)</script>')
-    link?.focus()
+    const link = await findCompany(/شركة الشمال/)
+    expect(link.textContent).toContain('<script>alert(1)</script>')
+    link.focus()
     expect((await screen.findByRole('tooltip')).textContent).toBe(`${company} · Propietario`)
     expect(
       [...document.querySelectorAll('script')].some((s) => s.textContent?.includes('alert')),
@@ -288,8 +281,8 @@ describe('the company shell', () => {
     const company = `شركة ${override}الشمال`
     renderApp({ path: '/c/northwind', answer: shellApi({ company }) })
 
-    const [link] = await screen.findAllByRole('link', { name: /شركة/ })
-    link?.focus()
+    const link = await findCompany(/شركة/)
+    link.focus()
     const tooltip = await screen.findByRole('tooltip')
     expect(tooltip.textContent).toBe(`${company} · Propietario`)
     const name = tooltip.querySelector('bdi')
@@ -300,8 +293,8 @@ describe('the company shell', () => {
     for (const company of ['Acme <strong>x</strong>', '</name><name>y', '<bdi>z</bdi>']) {
       renderApp({ path: '/c/northwind', answer: shellApi({ company }) })
 
-      const [link] = await screen.findAllByRole('link', { name: (name) => name.includes(company) })
-      link?.focus()
+      const link = await findCompany((name) => name.includes(company))
+      link.focus()
       const tooltip = await screen.findByRole('tooltip')
       expect(tooltip.textContent, company).toBe(`${company} · Propietario`)
       expect(tooltip.querySelector('strong'), company).toBeNull()

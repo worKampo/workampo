@@ -8,7 +8,7 @@ test.use({ locale: 'es-ES' })
 const IN_THREE = 'linked@example.com'
 const SUSPENDED_IN_SOL_BAKERY = 'renamed@example.com'
 const SEEDED = ['Clínica Norte', 'Northwind', 'Sol Bakery']
-const ROLE = /propietari|administrador|miembro|lector|owner|admin|member|viewer/i
+const SEEDED_SLUGS = ['clinica-norte', 'northwind', 'sol-bakery']
 
 const random = () => crypto.randomUUID().slice(0, 8)
 
@@ -48,21 +48,20 @@ test('@id:companies-91-1 with only one company, signing in leads to it', async (
   await expect(page.getByText(`Bienvenido a E2E ${slug}`)).toBeVisible()
 })
 
-test('@id:companies-91-2 with several companies I see the picker, in alphabetical order and without my role', async ({
+test('@id:companies-91-2 with several companies I see the picker, in alphabetical order and with my role in each', async ({
   page,
 }) => {
   await signInWithCode(page, IN_THREE)
 
   await expect(page).toHaveURL(/\/companies$/)
   // The URL changes before the lazy screen mounts: wait for the new screen, not the old one.
-  await expect(page.getByRole('link', { name: 'Crear una empresa nueva' })).toBeVisible()
   await expect(page.getByRole('link', { name: /Sol Bakery/ })).toBeVisible()
   // Who I am is the avatar in the top bar (@id:companies-280-1), not a line of the card.
   await expect(page.getByText(/Has entrado como/)).toHaveCount(0)
   expect(await pickerNames(page, SEEDED)).toEqual(SEEDED)
-  for (const slug of ['clinica-norte', 'northwind', 'sol-bakery'])
-    await expect(page.getByText(`/c/${slug}`)).toBeVisible()
-  await expect(page.getByText(ROLE)).toHaveCount(0)
+  // The seed makes linked@example.com the owner of the three.
+  for (const slug of SEEDED_SLUGS)
+    await expect(page.getByText(`Propietario · /c/${slug}`)).toBeVisible()
 })
 
 test('@id:companies-91-3 without any company, signing in leads to the creation form', async ({
@@ -83,18 +82,53 @@ test('@id:companies-91-4 choosing a company in the picker leads to it', async ({
   await expect(page.getByText('Bienvenido a Sol Bakery')).toBeVisible()
 })
 
-test('@id:companies-91-5 from the picker I reach the creation form and come back', async ({
+test('@id:companies-91-5 from the link at the foot of the picker I reach the creation form and come back', async ({
   page,
 }) => {
   await openPicker(page)
 
-  await page.getByRole('link', { name: 'Crear una empresa nueva' }).click()
+  await page.getByRole('link', { name: 'Crear otra empresa' }).click()
   await expect(page).toHaveURL(/\/companies\/new$/)
   await expect(page.getByLabel('Nombre de la empresa')).toBeVisible()
   await page.getByRole('link', { name: 'Volver a mis empresas' }).click()
 
   await expect(page).toHaveURL(/\/companies$/)
   expect(await pickerNames(page, SEEDED)).toEqual(SEEDED)
+})
+
+test('@id:companies-447-3 after signing in with two companies the page stays, with my role in each and «Crear otra empresa» as a link at its foot', async ({
+  page,
+}) => {
+  // Exactly two companies, both mine: whoever creates a company owns it.
+  const email = newEmail()
+  await signInWithCode(page, email)
+  const id = random()
+  const slugs = [`e2e-a-dos-${id}`, `e2e-b-dos-${id}`]
+  for (const slug of slugs) await createCompany(page.request, slug)
+  await page.context().clearCookies()
+
+  await signInWithCode(page, email)
+
+  await expect(page).toHaveURL(/\/companies$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Elige una empresa' })).toBeVisible()
+  const rows = page.getByRole('link').filter({ hasText: new RegExp(slugs.join('|')) })
+  await expect(rows).toHaveCount(2)
+  for (const [i, slug] of slugs.entries())
+    await expect(rows.nth(i)).toContainText(`Propietario · /c/${slug}`)
+  await expect(page.getByRole('link', { name: 'Crear una empresa nueva' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /crear/i })).toHaveCount(0)
+  const create = page.getByRole('link', { name: 'Crear otra empresa' })
+  await expect(create).toBeVisible()
+  await expect(create).toHaveAttribute('href', '/companies/new')
+  // At the foot: below the last company.
+  const last = await rows.last().boundingBox()
+  const link = await create.boundingBox()
+  if (!last || !link) throw new Error('the picker is not laid out')
+  expect(link.y).toBeGreaterThanOrEqual(last.y + last.height)
+  // A quiet link, not the main button: no filled background.
+  expect(await create.evaluate((element) => getComputedStyle(element).backgroundColor)).toMatch(
+    /^(transparent|rgba\(0, 0, 0, 0\))$/,
+  )
 })
 
 test('@id:companies-91-6 a suspended membership is not in the picker and its company answers 404', async ({

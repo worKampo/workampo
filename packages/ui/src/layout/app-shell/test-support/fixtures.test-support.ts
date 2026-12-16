@@ -14,6 +14,14 @@ export const LABELS = {
   pin: 'Fijar menú lateral',
 }
 
+export const SWITCHER_LABELS = {
+  list: 'Cambiar de empresa',
+  search: 'Buscar empresa',
+  noMatch: 'Ninguna empresa coincide',
+  loadError: 'No se han podido cargar tus empresas',
+  retry: 'Reintentar',
+}
+
 export const MEMORY_PREFIX = 'workampo:menu:'
 export const OLD_SIDEBAR_KEY = 'workampo:sidebar'
 
@@ -26,11 +34,11 @@ export function layOutText({ cut }: { cut: boolean }) {
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(200)
 }
 
-// The sidebar's company link; the closed side menu holds no other.
+// The sidebar's company button, the switcher's trigger; the closed side menu holds no other.
 export function companyLink(name: RegExp) {
-  const [link] = screen.getAllByRole('link', { name })
-  if (!link) throw new Error(`no link named ${name}`)
-  return link
+  const [button] = screen.getAllByRole('button', { name })
+  if (!button) throw new Error(`no button named ${name}`)
+  return button
 }
 
 export const rail = () => screen.getByRole('complementary')

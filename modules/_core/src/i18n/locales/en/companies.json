@@ -40,7 +40,8 @@
   },
   "company_picker": {
     "title": "Choose a company",
-    "create": "Create a new company"
+    "create_other": "Create another company",
+    "role_address": "{{role}} · {{address}}"
   },
   "shell": {
     "skip_to_content": "Skip to content",
@@ -72,7 +73,8 @@
         "light": "Light",
         "dark": "Dark",
         "system": "Like the system"
-      }
+      },
+      "role_in": "{{role}} in {{company}}"
     },
     "about": {
       "trigger": "About {{appName}}",
@@ -88,6 +90,12 @@
       "copy": "Copy the version",
       "copied": "Version copied",
       "copy_failed": "Could not copy. Select the version and copy it."
+    },
+    "switcher": {
+      "search": "Search company",
+      "no_match": "No company matches",
+      "load_error": "Your companies could not be loaded",
+      "retry": "Retry"
     }
   }
 }

@@ -5,12 +5,15 @@ import { hookWrapper } from '#app/use-cases/_shared/testing/hook-wrapper'
 import { replaceSession } from '#app/use-cases/access/me.hook'
 import { useCompanyPicker } from './company-picker.hook'
 
-type Item = { name: string; slug: string; url: string }
+type Role = 'owner' | 'admin' | 'member' | 'viewer'
+// Ticket #447: each company comes with my role in it, `null` when it did not arrive (#161).
+type Item = { name: string; slug: string; url: string; role: Role | null }
 
 const item = (name: string, slug: string): Item => ({
   name,
   slug,
   url: `https://app.test/c/${slug}/`,
+  role: 'owner',
 })
 
 // The API orders by the raw name; the picker orders the page as people read it.
@@ -37,7 +40,8 @@ async function renderPicker(answer = myCompaniesApi(), language = 'es') {
   return { result, sent, queryClient }
 }
 
-const names = (companies: Item[] | undefined) => companies?.map((company) => company.name)
+const names = (companies: { name: string }[] | undefined) =>
+  companies?.map((company) => company.name)
 
 describe('useCompanyPicker', () => {
   it('@id:companies-91-2 asks for my companies in one page of 100', async () => {
@@ -82,12 +86,29 @@ describe('useCompanyPicker', () => {
     )
   })
 
-  it('@id:companies-91-2 keeps each company as the API gives it: name, slug and url', async () => {
+  it('@id:companies-91-2 keeps each company as the API gives it: name, slug, url and role', async () => {
     const { result } = await renderPicker()
 
     await waitFor(() => expect(result.current.companies).toHaveLength(RAW_ORDER.length))
     expect(result.current.companies).toEqual(expect.arrayContaining(RAW_ORDER))
     expect(result.current.total).toBe(RAW_ORDER.length)
+  })
+
+  it('@id:companies-447-3 keeps my role in each company, and a role that did not arrive as null', async () => {
+    const items: Item[] = [
+      { ...item('Sol Bakery', 'sol-bakery'), role: 'member' },
+      { ...item('Clínica Norte', 'clinica-norte'), role: 'admin' },
+      { ...item('Half Created', 'half'), role: null },
+    ]
+    const { result } = await renderPicker(myCompaniesApi(items))
+
+    await waitFor(() =>
+      expect(result.current.companies).toEqual([
+        expect.objectContaining({ name: 'Clínica Norte', role: 'admin' }),
+        expect.objectContaining({ name: 'Half Created', role: null }),
+        expect.objectContaining({ name: 'Sol Bakery', role: 'member' }),
+      ]),
+    )
   })
 
   it('@id:companies-91-3 with no company the list is empty, not missing', async () => {

@@ -160,3 +160,35 @@ it('E1 a link item opens in its own tab without handing over the opener', async 
   expect(soon.textContent).toContain('Próximamente')
   expect(screen.getByText('Legal').getAttribute('role')).not.toBe('menuitem')
 })
+
+// Ticket #447: inside a company the header of the account menu adds my role there, a third quiet line under
+// the email. `tertiary` goes in as an object, so this compiles before the header has it.
+it('a header can add a third quiet line under the email, in its own direction', async () => {
+  const role = { tertiary: 'Propietario en Northwind Logistics' }
+  render(
+    <Menu>
+      <MenuTrigger aria-label="Cuenta: Ana">Ana</MenuTrigger>
+      <MenuContent>
+        <MenuHeader
+          avatar={<span aria-hidden="true">A</span>}
+          secondary="ana@example.com"
+          {...role}
+        >
+          Ana
+        </MenuHeader>
+        <MenuItem>Cerrar sesión</MenuItem>
+      </MenuContent>
+    </Menu>,
+  )
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Cuenta: Ana' }), { key: 'Enter' })
+  await screen.findByRole('menu')
+
+  const line = screen.getByText('Propietario en Northwind Logistics')
+  const email = screen.getByText('ana@example.com')
+  expect(email.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(line.getAttribute('dir')).toBe('auto')
+  expect(line.className).toMatch(/truncate/)
+  expect(line.className).toMatch(/text-text-2/)
+  expect(line.getAttribute('role')).not.toBe('menuitem')
+  expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Cerrar sesión'])
+})

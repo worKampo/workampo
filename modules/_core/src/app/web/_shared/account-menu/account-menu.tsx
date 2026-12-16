@@ -35,10 +35,12 @@ export function AccountMenu({
   signOut,
   bar = false,
   myAccount = !bar,
+  roleIn,
 }: {
   signOut: ReturnType<typeof useSignOut>
   bar?: boolean
   myAccount?: boolean
+  roleIn?: string
 }) {
   const { t, i18n } = useTranslation(['companies', 'access', 'api', 'common'])
   const navigate = useNavigate()
@@ -49,20 +51,21 @@ export function AccountMenu({
   if (!me) return bar ? <AccountBarSlot /> : null
 
   const name = me.name ?? me.email
+  const avatar = <Avatar kind="person" name={name} />
 
   return (
     <Menu>
       <MenuTrigger asChild>
         {bar ? (
           <AccountBarButton
-            avatar={<Avatar kind="person" name={name} />}
+            avatar={avatar}
             name={me.name ?? undefined}
             email={me.email}
             aria-busy={signOut.isPending || undefined}
           />
         ) : (
           <UserButton
-            avatar={<Avatar kind="person" name={name} />}
+            avatar={avatar}
             name={me.name ?? undefined}
             email={me.email}
             aria-busy={signOut.isPending || undefined}
@@ -73,7 +76,7 @@ export function AccountMenu({
         {...(bar && { className: 'w-68' })}
         aria-label={t('companies:shell.account_menu')}
       >
-        <MenuHeader avatar={<Avatar kind="person" name={name} />} secondary={me.name && me.email}>
+        <MenuHeader avatar={avatar} secondary={me.name && me.email} tertiary={roleIn}>
           {name}
         </MenuHeader>
         <MenuSeparator />

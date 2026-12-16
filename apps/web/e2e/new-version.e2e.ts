@@ -93,21 +93,17 @@ test('E1 R10 with a new version the next navigation reloads at its destination, 
   expect(await isSameDocument(page)).toBe(true)
   expect(loads.count).toBe(0)
 
-  // The next navigation is a full load of its destination.
-  await page
-    .getByRole('link', { name: /Northwind/ })
-    .first()
-    .click()
-  await expect(page).toHaveURL(/\/companies$/)
+  // The next navigation is a full load of its destination: another company from the switcher.
+  await page.getByRole('button', { name: /Northwind/ }).click()
+  await page.getByRole('menuitemradio', { name: /Clínica Norte/ }).click()
+  await expect(page).toHaveURL(/\/c\/clinica-norte\/?$/)
   await expect.poll(() => loads.count).toBe(1)
   expect(await isSameDocument(page)).toBe(false)
 
   // Back on the served version: the next navigation is an SPA one again.
   await markDocument(page)
-  await page
-    .getByRole('link', { name: /Northwind/ })
-    .first()
-    .click()
+  await page.getByRole('button', { name: /Clínica Norte/ }).click()
+  await page.getByRole('menuitemradio', { name: /Northwind/ }).click()
   await expect(page).toHaveURL(/\/c\/northwind\/?$/)
   expect(await isSameDocument(page)).toBe(true)
   expect(loads.count).toBe(1)
