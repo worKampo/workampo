@@ -15,6 +15,7 @@ import { gzipSync } from 'node:zlib'
 // Ticket 328 raised the signed-in shell for the creation route's loader, which caches the company address before the screen renders so its line does not jump in (140,108).
 // Ticket 346 raised the signed-in shell for the icons files: the toast's icons now sit in a chunk of their own, with the rest of the feedback family's, which the toast pulls in whole (140,706; 140,297 before).
 // Ticket 446 review raised the signed-in shell for the side menu's keyboard fixes (focus kept between a section and the rail, the peek held while an option has focus) and the sign-out that forgets the menu even after its screen unmounts (141,394; 140,733 before).
+// Ticket 447 raised the signed-in shell for the company switcher: its menu, rows and search, and the disclosure of the side menu (141,964; budget 141,600 before).
 export const BUDGETS = [
   {
     name: '/login',
@@ -28,7 +29,7 @@ export const BUDGETS = [
     screen:
       '../../modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     namespaces: ['common', 'access', 'companies'],
-    maxBytes: 141_600,
+    maxBytes: 142_100,
   },
 ]
 
