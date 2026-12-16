@@ -298,6 +298,14 @@ Rule: Cambio de empresa con un desplegable sobre su nombre, que da mi rol en cad
     Then veo «Elige una empresa» con mi rol en cada una
     And «Crear otra empresa» es un enlace al pie, no un botón principal
 
+  @id:companies-447-4
+  Example: Mi rol es el de la empresa entera, y sin él la empresa sale con su nombre solo
+    Given que en «Beta» solo tengo un rol en un área por debajo de la empresa
+    And que en «Alfa» soy Lector de la empresa y Propietario de un área
+    When abro el desplegable de empresas
+    Then «Alfa» enseña Lector
+    And «Beta» sale con su nombre y sin rol
+
 @issue(#446)
 Rule: El menú se adapta al dispositivo y se maneja con teclado
 
