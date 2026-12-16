@@ -159,10 +159,10 @@ Un ticket grande se entrega en varias PR seguidas a `master` (la persona, 2026-1
 - **Quién**: la sesión con la que habla la persona (product, delivery o una coder), cuando la persona lo pide o acepta la propuesta. Sin sesión de ticket ni «comienza».
 - **Pasos**:
   1. Un ticket mínimo en el PRD «Arreglos rápidos» (PRD #508): título, el porqué con las palabras de la persona y «Done when», `size:S`, sin comentario «Refinement». Existe porque el CI pide un número de ticket en la rama y en los commits ([traceability](../procedures/traceability.md)).
-  2. La rama desde `master` actualizado, con el formato de siempre (`feature/<n>-…`), en una carpeta de ticket libre (`ticket` o `ticket2`), nunca en la carpeta principal: la sesión delivery la necesita en `master`. Sin `pnpm work start`, `.work/` ni `PROGRESS.md`.
+  2. La rama desde `master` actualizado, con el formato de siempre (`feature/<n>-…`), en una carpeta de ticket libre (`ticket` o `ticket2`), nunca en la carpeta principal: la sesión delivery la necesita en `master`. Antes, `git status` limpio: si quedan cambios de otro trabajo, para y lo dice, sin descartarlos. Sin `pnpm work start`, `.work/` ni `PROGRESS.md`.
   3. El cambio y el commit con `Refs: #<n>` y `PRD: #508`; `pnpm check` en verde (el pre-commit).
-  4. `pnpm work pr`, con la PR abierta por la persona como siempre (CodeRabbit), y una sola pasada del subagente `reviewer` (`spec`; también `security` si toca una ruta crítica de nivel 2), anotada con `--reviewer-clean`.
-  5. El merge: la App con `pnpm work merge` si pasa sus puertas; la persona si toca una de las puertas propias del merge (`scripts/**`, `AGENTS.md`, docs de proceso…). Luego `pnpm work close <n>`.
+  4. `pnpm work pr`, con la PR abierta por la persona como siempre (CodeRabbit), y una sola pasada del subagente `reviewer` (`spec`; también `security` si toca una ruta crítica de nivel 2 o contenido escrito por la empresa que se muestra), anotada con `--reviewer-clean`.
+  5. El merge: la App con `pnpm work merge` si pasa sus puertas; la persona si toca una de las puertas propias del merge (`scripts/**`, `AGENTS.md`, docs de proceso…). Luego `pnpm work close <n>`, solo cuando el issue ya está cerrado tras el merge, como en el paso 11.
 - **Qué se salta**: Define, Design, plan y tasks, test designer, paquete de verificación, momento 2 y todas las paradas, salvo la de abrir la PR y la del merge de la persona cuando le toca.
 - **Un bug** que se arregla por esta vía empieza igual por su test de regresión.
 
