@@ -1,10 +1,10 @@
 # Progress
 
 PRD #380 · Ticket #500 abrir-la-pr-con-una-cuenta-de-maquina-en · Branch: feature/500-abrir-la-pr-con-una-cuenta-de-maquina-en
-Step: Define › Tasks
-Done in this step: Discover, Specify, T1 (failing tests, 0e3a7601)
-In progress: reviewer spec pass of the end of Tasks
-Next: findings of the spec pass into T1 or later tasks, then wave 2 (T2 [P] T4); T5 docs drafted in the shared notes folder as 500-t5-docs.patch
+Step: Implement
+Done in this step: Define (tasks, T1 0e3a7601, spec pass b370b8bd), T2 (531139d1), T4 (fe6cba60)
+In progress: wave 3, T3 (the trigger box)
+Next: T3, then wave 4 T5 (apply 500-t5-docs.patch from the shared notes folder, adjust to the final messages), then Verify
 Waiting for human: —
 Open questions: —
-Updated: 2026-12-16 15:20
+Updated: 2026-12-16 16:05
