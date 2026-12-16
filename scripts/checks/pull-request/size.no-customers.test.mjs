@@ -47,7 +47,9 @@ function ctxWith({ labels, changes, yaml = { mb: ON, head: ON } }) {
       [
         /^git diff --name-status -z/,
         Object.entries(changes)
-          .map(([file, { status = 'M' }]) => `${status}\0${file}\0`)
+          .map(([file, { status = 'M', from }]) =>
+            from ? `${status}\0${from}\0${file}\0` : `${status}\0${file}\0`,
+          )
           .join(''),
       ],
       [/^git merge-base base head$/, 'mb\n'],
@@ -55,7 +57,10 @@ function ctxWith({ labels, changes, yaml = { mb: ON, head: ON } }) {
         /^git show --no-textconv (mb|head):/,
         (args) => {
           const [, rev, path] = args.at(-1).match(/^(mb|head):(.*)$/)
-          const text = sides(path)?.[rev] ?? changes[path]?.[rev === 'mb' ? 'before' : 'after']
+          const renamed = Object.values(changes).find(({ from }) => from === path)
+          const own = sides(path)?.[rev] ?? changes[path]?.[rev === 'mb' ? 'before' : 'after']
+          const fromBase = rev === 'mb' ? renamed?.fromBefore : null
+          const text = renamed ? fromBase : own
           if (text == null || text === undefined) return missing(rev, path)
           return text
         },
@@ -251,4 +256,62 @@ test('E5: level 2 keeps its warning and passes with the mode off', () => {
   )
   assert.deepEqual(result.errors, [])
   assert.match((result.warnings ?? []).join('\n'), /security/i)
+})
+
+const OLD = 'packages/db/migrations/0001_old.sql'
+const OLD_SQL = 'CREATE TABLE a (id text);\n'
+
+test('E3: a deleted old migration under size:S passes in the mode with the level 1 warning', () => {
+  flipsInT2(() => {
+    const result = check(
+      ctxWith({
+        labels: ['size:S'],
+        changes: { [OLD]: { status: 'D', before: OLD_SQL, after: null } },
+      }),
+    )
+    assert.deepEqual(result.errors, [])
+    const warnings = result.warnings ?? []
+    assert.equal(warnings.length, 1)
+    assert.match(warnings[0], /security/i)
+    assert.match(warnings[0], /persona|person/i)
+    assert.ok(warnings[0].includes(OLD), warnings[0])
+  })
+})
+
+test('E3: a renamed old migration under size:S passes in the mode with the level 1 warning', () => {
+  flipsInT2(() => {
+    const renamed = 'packages/db/migrations/0001_new.sql'
+    const result = check(
+      ctxWith({
+        labels: ['size:S'],
+        changes: {
+          [renamed]: {
+            status: 'R100',
+            from: OLD,
+            fromBefore: OLD_SQL,
+            before: null,
+            after: OLD_SQL,
+          },
+        },
+      }),
+    )
+    assert.deepEqual(result.errors, [])
+    const warnings = result.warnings ?? []
+    assert.equal(warnings.length, 1)
+    assert.match(warnings[0], /security/i)
+    assert.match(warnings[0], /persona|person/i)
+    assert.ok(warnings[0].includes(OLD) && warnings[0].includes(renamed), warnings[0])
+  })
+})
+
+test('E5: a deleted or renamed old migration under size:S fails with the mode off', () => {
+  const off = { mb: OFF, head: OFF }
+  const deleted = check(
+    ctxWith({
+      labels: ['size:S'],
+      changes: { [OLD]: { status: 'D', before: OLD_SQL, after: null } },
+      yaml: off,
+    }),
+  )
+  assert.match(deleted.errors[0], /needs size:L/)
 })
