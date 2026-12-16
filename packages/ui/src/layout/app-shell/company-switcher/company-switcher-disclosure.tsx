@@ -3,6 +3,7 @@ import { CompanyLink } from '../items/company-link'
 import { PlaceContext } from '../place-context'
 import type { CompanySwitcherProps } from './company-switcher.types'
 import { CompanySearch, useCompanyFilter } from './company-switcher-search'
+import { onDisclosureKey } from './disclosure-keys'
 import { DisclosureRow } from './rows/disclosure-row'
 import { NoMatch } from './rows/no-match'
 import { Skeletons } from './rows/skeletons'
@@ -40,8 +41,8 @@ export function CompanySwitcherDisclosure({
     return () => window.cancelAnimationFrame(frame)
   }, [open])
 
-  // Once the rows are there (at once, or after a load or «Reintentar»), the focus goes to the search box, or,
-  // when «Reintentar» took it away with it, to the current company. Not if the person moved it elsewhere.
+  // Once the rows are there (at once, or after a load or «Reintentar»), the focus goes to the search box, else
+  // to the current company, as the menu's. Not if the person moved it elsewhere meanwhile.
   const company = useRef<HTMLButtonElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const focused = useRef(false)
@@ -59,16 +60,20 @@ export function CompanySwitcherDisclosure({
     if (active !== company.current && !lost) return
     const target =
       list.current?.querySelector<HTMLElement>('[data-company-search]') ??
-      (lost
-        ? (list.current?.querySelector<HTMLElement>('a[aria-current="true"]') ??
-          list.current?.querySelector<HTMLElement>('a'))
-        : null)
+      list.current?.querySelector<HTMLElement>('a[aria-current="true"]') ??
+      list.current?.querySelector<HTMLElement>('nav a')
     target?.focus({ preventScroll: true })
   }, [open, mounted, hasRows])
 
   const toggle = () => {
     onOpenChange?.(!open)
     setOpen(!open)
+  }
+
+  const fold = (refocus: boolean) => {
+    onOpenChange?.(false)
+    setOpen(false)
+    if (refocus) company.current?.focus()
   }
 
   return (
@@ -88,7 +93,12 @@ export function CompanySwitcherDisclosure({
           data-open={open && entered ? '' : undefined}
           className="nav-section-fold"
         >
-          <div ref={list} className="flex min-h-0 flex-col gap-1 overflow-hidden px-1">
+          {/* biome-ignore lint/a11y/noStaticElementInteractions: the keys of its rows and search box, which bubble here. */}
+          <div
+            ref={list}
+            onKeyDown={(event) => onDisclosureKey(event, fold)}
+            className="flex min-h-0 flex-col gap-1 overflow-hidden px-1"
+          >
             {loading && !rows && <Skeletons />}
             {error && !rows && (
               <div className="flex flex-col gap-1 py-1">
