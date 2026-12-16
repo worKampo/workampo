@@ -88,7 +88,7 @@ Risk and process class of a ticket, set by three questions in order and confirme
 
 ### critical path (level 1, level 2)
 
-A path listed in [critical-paths](procedures/critical-paths.md). Level 1, the critical product (session, isolation, migrations, billing, secrets), requires `size:L` and the person's merge; level 2, the harness and the infrastructure, takes any size with the reviewer's `security` pass. A change of only comments or blank lines does not count, except a line break that changes the code (JS, TS) and a directive comment (`@ts-`, `biome-ignore`…); globs match ignoring case. Merge's own gates (`OWN_GATES`) include every level-2 path, so the App merges no level-2 diff. [ADR-0102](adr/0102-no-customers-mode-and-fewer-stops.md).
+A path listed in [critical-paths](procedures/critical-paths.md). Level 1, the critical product (session, isolation, migrations, billing, secrets), requires `size:L` and the person's merge; level 2, the harness and the infrastructure, takes any size with the reviewer's `security` pass. In the no-customers mode level 1 takes any size too, with the `security` pass and the person's merge, and an additive-only migration and `apps/api/src/index.ts` count as level 2. A change of only comments or blank lines does not count, except a line break that changes the code (JS, TS) and a directive comment (`@ts-`, `biome-ignore`…); globs match ignoring case. Merge's own gates (`OWN_GATES`) include every path of the level-2 list; what only drops to level 2 in the no-customers mode is not an own gate, so the App merges it in S and M with the `security` pass. [ADR-0102](adr/0102-no-customers-mode-and-fewer-stops.md).
 
 ### task
 
