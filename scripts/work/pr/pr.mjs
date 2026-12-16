@@ -16,7 +16,7 @@ import {
   trustedAuthors,
   viewIssue,
 } from '../github-cli.mjs'
-import { machineAccount, runAsMachine } from './machine-account.mjs'
+import { machineAccount, openAsMachine } from './machine-account.mjs'
 import { countReviewable, reviewWarnings } from './pr-coderabbit.mjs'
 import { markParts, opensItself, partOf, triesMachineAccount } from './pr-parts.mjs'
 import { readSummary, readTemporaries, removalMessage, tagSpecs } from './pr-temporaries.mjs'
@@ -105,17 +105,20 @@ export function pr(io, { args, config }) {
     const title = titleOfPart(prTitle(issue, args.title), part)
     const create = ['pr', 'create', '--repo', repo, '--base', 'master', '--head', branch]
     const rest = ['--title', title, '--body-file', path]
-    const account = triesMachineAccount(args, config) ? machineAccount(io) : null
+    let account = triesMachineAccount(args, config) ? machineAccount(io) : null
     if (account?.warning) io.warn(account.warning)
-    if (account?.reason && opensItself(args, config)) io.log(account.reason)
-    if (account?.login) {
+    if (account?.login && args.dryRun) {
       for (const warning of warnings) io.log(warning)
-      // The account has no triage role: the App labels the PR once it exists.
-      if (args.dryRun)
-        return io.log(
-          `Would open the PR as the machine account ${account.login} (gh ${[...create, ...rest].join(' ')}), then label and comment on it as the App.`,
-        )
-      const url = runAsMachine(io, { account, args: [...create, ...rest] }).trim()
+      return io.log(
+        `Would open the PR as the machine account ${account.login} (gh ${[...create, ...rest].join(' ')}), then label and comment on it as the App.`,
+      )
+    }
+    if (account?.login) account = openAsMachine(io, { account, args: [...create, ...rest] })
+    if (account?.reason && opensItself(args, config)) io.log(account.reason)
+    if (account?.url) {
+      for (const warning of warnings) io.log(warning)
+      // The account opens the PR and nothing else: the App labels it once it exists.
+      const { url } = account
       const opened = numberOf(url)
       open = { url, number: opened }
       io.log(`PR opened by the machine account ${account.login}: ${url}`)

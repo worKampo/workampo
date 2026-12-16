@@ -53,14 +53,14 @@ The one exception to "always acts as the App" ([ADR-0093](../adr/0093-agents-and
 
 - **Its token** is the one line of `~/.workampo/agent-pr-token` ([bootstrap](../process/bootstrap.md)), read only by `pnpm work pr`, only with `work.noCustomers` on, no `--by-person` and no PR open for the branch. Empty counts as absent. No other command reads it, and no agent: `.claude/settings.json` denies that folder.
 - **Checked first**, with `gh api --include user` and the token in that call's environment: a refusal (or a status other than 2xx) means rejected; GitHub's `github-authentication-token-expiration` header gives the expiry: past means expired, within 7 days the PR opens and the output warns with the date to renew it.
-- **It opens the PR** with `gh pr create`, the token again only in that call's environment, without `--label`: the account is a member with no write permission, so it cannot label. The App adds the labels right after, and does everything else.
-- **Never** in an argument, a log or an error. Without the token, or with it expired or rejected, the person's command is printed, with the reason on the line before it.
+- **It opens the PR** with `gh pr create`, the token again only in that call's environment, without `--label`: the account opens the PR and nothing else (it has the Write role, which GitHub needs to open a PR from a branch of this repo, but its token holds only «Pull requests», and `runAsMachine` refuses any other `gh` command). The App adds the labels right after, and does everything else.
+- **Never** in an argument, a log or an error. Without the token, with it expired or rejected, or when GitHub refuses `gh pr create` after the check, the person's command is printed, with the reason on the line before it.
 
 ### The trigger box
 
 CodeRabbit's summary comment on a PR carries a task box, `- [ ] <!-- {"checkboxId":"…"} --> Trigger review`, that asks for the review when ticked (ticket 500). Code: [`scripts/work/coderabbit/trigger.mjs`](../../scripts/work/coderabbit/trigger.mjs) (`pr`) and [`scripts/work/coderabbit/trigger-poll.mjs`](../../scripts/work/coderabbit/trigger-poll.mjs) (`review`).
 
-- **Ticking** re-reads the comment and edits it as the App, changing only that line's `[ ]` to `[x]`. The machine account never tries: editing someone else's comment needs write.
+- **Ticking** re-reads the comment and edits it as the App, changing only that line's `[ ]` to `[x]`. The machine account never tries: it opens the PR and nothing else.
 - **Once**: nothing is ticked when a request was already made: a trusted `@coderabbitai review` comment, a CodeRabbit review with a body, the box already ticked, or an edit of that comment by a trusted account (the person or the App) in its edit history (GraphQL `userContentEdits`; a bot's login there has no `[bot]`). If that history cannot be read, nothing is ticked and it says so.
 - **Who ticks**: `pnpm work pr` after it opens the PR (machine account or App) and on a rerun in the no-customers mode without `--by-person`, when some file is reviewable; with the box not on the PR yet it says so and leaves it to `pnpm work review`, which ticks it on any poll in the no-customers mode (`--dry-run` only says it would). Outside the mode nothing ticks it: the person does.
 - **A trusted edit is a request** at its time, for the wait and the backup reviewer, like an `@coderabbitai review` comment at that time; a later trusted comment is the newer request.

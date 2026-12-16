@@ -51,6 +51,18 @@ export function runAsMachine(io, { account, args }) {
   }
 }
 
+// Opens the PR as the machine account: { login, url }, or { reason } when GitHub refuses it after
+// the token passed its check (an access the account lacks), so the person's command follows.
+export function openAsMachine(io, { account, args }) {
+  try {
+    return { login: account.login, url: runAsMachine(io, { account, args }).trim() }
+  } catch (error) {
+    return {
+      reason: `The machine account could not open the PR (${error.message}): check its access (${BOOTSTRAP}).`,
+    }
+  }
+}
+
 // The status line and headers, a blank line, the JSON body. Any failure counts as rejected and is
 // never shown, so no message can carry the token.
 function checkToken(io, env) {

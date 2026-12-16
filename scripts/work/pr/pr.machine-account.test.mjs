@@ -332,3 +332,19 @@ test('the machine account runs gh pr create only: any other gh command is refuse
   runAsMachine(io, { account, args: ['pr', 'create', '--title', 't'] })
   assert.deepEqual(calls, [['gh', 'pr', 'create', '--title', 't']])
 })
+
+test('E3: GitHub refuses gh pr create after the token passed its check: the person gets the command with the reason, the token never shown', () => {
+  const refused = new Error(
+    `gh pr failed: GraphQL: Resource not accessible by personal access token (createPullRequest) ${MACHINE}`,
+  )
+  const io = prIo({ overrides: { 'gh pr create': refused } })
+  pr(io, { args: WITH, config: MODE })
+  const out = said(io)
+  assert.equal(created(io).length, 1)
+  assert.match(out, /machine account could not open the PR \(.*Resource not accessible/)
+  assert.match(out, /Open the PR with your account/)
+  assert.match(out, /bootstrap\.md/)
+  assert.ok(out.indexOf('could not open') < out.indexOf('Open the PR with your account'), out)
+  assert.doesNotMatch(everything(io), new RegExp(MACHINE))
+  assert.doesNotMatch(out, /PR opened/)
+})
