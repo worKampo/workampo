@@ -249,7 +249,7 @@ test('start --dry-run moves no card, nor the PRD one', () => {
   assert.deepEqual(edits(io), [])
 })
 
-const closeIo = (subs, extra = {}) =>
+const closeIoWith = (subs, { extra = {}, files = {} } = {}) =>
   fakeIo(
     {
       ...IDENTITY,
@@ -264,8 +264,9 @@ const closeIo = (subs, extra = {}) =>
       'gh api --paginate': () => subs.map((s) => JSON.stringify(s)).join('\n'),
       ...extra,
     },
-    { env: { GH_TOKEN: 'x' } },
+    { env: { GH_TOKEN: 'x' }, files },
   )
+const closeIo = (subs, extra) => closeIoWith(subs, { extra })
 const closes = (io) =>
   io.calls.map((call) => call.join(' ')).filter((call) => call.startsWith('gh issue close'))
 
@@ -315,6 +316,27 @@ test('close: a ticket the staging job already closed still closes its PRD; a clo
   close(prdClosed, { args: { numbers: [15] }, config: CONFIG })
   assert.equal(closes(prdClosed).length, 1)
   assert.equal(optionOf(prdClosed).at(-1), 'O-Done')
+})
+
+// Ticket 514: close 507 closed PRD #508 because the merge that made it permanent was not yet in master.
+test('close: a PRD the merged PR makes permanent stays open, read from master once it is up to date', () => {
+  const merged = `github:\n  repository: ${REPO}\nwork:\n  unorderedPrds: [384, 390, 12]\n`
+  const files = { 'repo-main/project.yaml': merged }
+  const io = closeIoWith([{ number: 15, id: 2, state: 'open' }], { files })
+  close(io, { args: { numbers: [15] }, config: CONFIG })
+  assert.equal(closes(io).length, 1)
+
+  // A main folder that cannot fast-forward keeps the loaded project.yaml, and close says so.
+  const dirty = closeIoWith([{ number: 15, id: 2, state: 'open' }], {
+    extra: workspaceGit({ mainStatus: ' M x\n' }),
+    files,
+  })
+  close(dirty, { args: { numbers: [15] }, config: CONFIG })
+  assert.equal(closes(dirty).length, 2)
+  assert.ok(
+    dirty.warnings.some((w) => /project\.yaml read when close started/.test(w)),
+    dirty.warnings.join('\n'),
+  )
 })
 
 test('close --dry-run writes nothing for the PRD', () => {
