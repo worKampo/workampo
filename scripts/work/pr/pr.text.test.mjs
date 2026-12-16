@@ -12,6 +12,9 @@ test('@wip(#n) becomes @issue(#n) only for the ticket', () => {
   )
 })
 
+const NO_PLAN =
+  '\n## Test plan\n\n- `pnpm check` green.\n- No verification package for this ticket.\n'
+
 test('PR title by type, body with PRD and ticket, close comment', () => {
   assert.equal(prTitle(ISSUE_15), 'feat: invitar por email a los miembros')
   assert.equal(
@@ -31,19 +34,19 @@ test('PR title by type, body with PRD and ticket, close comment', () => {
   )
   assert.equal(
     prBody({ number: 15, parent: null, summary: 'Adds X.\n' }),
-    'PRD: none\nTicket #15\n\n## Summary\n\nAdds X.\n',
+    `PRD: none\nTicket #15\n\n## Summary\n\nAdds X.\n${NO_PLAN}`,
   )
   assert.equal(
     prBody({ number: 15, parent: null, summary: '## Summary\n\nAdds X.\n' }),
-    'PRD: none\nTicket #15\n\n## Summary\n\nAdds X.\n',
+    `PRD: none\nTicket #15\n\n## Summary\n\nAdds X.\n${NO_PLAN}`,
   )
   assert.equal(
     prBody({ number: 15, parent: null, summary: '## Summary\n\n    indented\n' }),
-    'PRD: none\nTicket #15\n\n## Summary\n\n    indented\n',
+    `PRD: none\nTicket #15\n\n## Summary\n\n    indented\n${NO_PLAN}`,
   )
   assert.equal(
     prBody({ number: 15, parent: null, summary: '    ## Summary\n    code\n' }),
-    'PRD: none\nTicket #15\n\n## Summary\n\n    ## Summary\n    code\n',
+    `PRD: none\nTicket #15\n\n## Summary\n\n    ## Summary\n    code\n${NO_PLAN}`,
   )
 
   assert.equal(closeComment(), 'Closed as completed by `pnpm work close`.')
@@ -76,4 +79,33 @@ test('progressComment: the review command is code, so GitHub shows <pr>', () => 
 
 test('an empty or blank --title falls back to the generated title', () => {
   for (const title of ['', '   ']) assert.equal(prTitle(ISSUE_15, title), prTitle(ISSUE_15))
+})
+
+// Ticket 363: the PR template's "Test plan" section, from what the ticket already knows.
+const WORK_LOG_URL = 'https://github.com/worKampo/workampo/issues/15#issuecomment-1'
+
+test('E1: the body has a Test plan with pnpm check and the Work log link', () => {
+  assert.equal(
+    prBody({ number: 15, parent: 12, summary: 'Adds X.', workLog: WORK_LOG_URL }),
+    `PRD #12\nTicket #15\n\n## Summary\n\nAdds X.\n\n## Test plan\n\n- \`pnpm check\` green.\n- Verification package: [the issue's "Work log" comment](${WORK_LOG_URL}).\n`,
+  )
+})
+
+test('E2: without a Work log the Test plan says there is no verification package', () => {
+  assert.equal(
+    prBody({ number: 15, parent: 12, summary: 'Adds X.' }),
+    'PRD #12\nTicket #15\n\n## Summary\n\nAdds X.\n\n## Test plan\n\n- `pnpm check` green.\n- No verification package for this ticket.\n',
+  )
+})
+
+test('E3: a summary with its own Test plan keeps it, once', () => {
+  const summary = 'Adds X.\n\n## Test plan\n\n- Ran it by hand.'
+  const body = prBody({ number: 15, parent: 12, summary, workLog: WORK_LOG_URL })
+  assert.equal(body, `PRD #12\nTicket #15\n\n## Summary\n\n${summary}\n`)
+  assert.equal(body.match(/## Test plan/g).length, 1)
+  // Indented four spaces it is a line of a code block, not a heading: ours is still added.
+  assert.match(
+    prBody({ number: 15, parent: 12, summary: 'Adds X.\n\n    ## Test plan' }),
+    /\n## Test plan\n\n- `pnpm check` green\./,
+  )
 })

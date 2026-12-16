@@ -5,10 +5,12 @@ const WORK_LOG_HEADING = /^\s*#{1,6}\s*Work log\s*$/
 
 // The verification package lives in the issue's "Work log" (ADR-0092); until it exists,
 // the PR's "Progress" comment is the closest thing.
+// The latest trusted "Work log" comment of the issue, or undefined; `pnpm work pr` links it too.
+export const findWorkLog = (issueComments, authors) =>
+  (issueComments ?? []).findLast((c) => work.isHeadedBy(c, { heading: WORK_LOG_HEADING, authors }))
+
 function verificationList({ issueComments, prComments, authors, work }) {
-  const workLog = (issueComments ?? []).findLast((c) =>
-    work.isHeadedBy(c, { heading: WORK_LOG_HEADING, authors }),
-  )
+  const workLog = findWorkLog(issueComments, authors)
   if (workLog)
     return `From the "Work log" comment by ${work.commentAuthor(workLog)}:\n\n${workLog.body.trim()}`
   const progress = work.latestProgress(prComments, authors)

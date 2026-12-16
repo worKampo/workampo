@@ -40,7 +40,19 @@ export const PLACEHOLDER = '<!-- Filled by the agent:'
 export const summaryText = (summary) =>
   summary?.replace(/^(?:[ \t]*\r?\n)*[ ]{0,3}## Summary[ \t]*(\r?\n[ \t]*)*\r?\n/, '').trimEnd()
 
-export function prBody({ number, parent, summary, part = 1 }) {
+// Ticket 363: the template's "Test plan", unless the summary brings its own (a heading has at
+// most 3 leading spaces, as above).
+const TEST_PLAN_HEADING = /^[ ]{0,3}## Test plan[ \t]*$/m
+
+function testPlan(text, workLog) {
+  if (TEST_PLAN_HEADING.test(text ?? '')) return ''
+  const verification = workLog
+    ? `- Verification package: [the issue's "Work log" comment](${workLog}).`
+    : '- No verification package for this ticket.'
+  return `\n## Test plan\n\n- \`pnpm check\` green.\n${verification}\n`
+}
+
+export function prBody({ number, parent, summary, part = 1, workLog }) {
   const text = summaryText(summary)
   const partLine = part > 1 ? `\nPR ${part} of the ticket` : ''
 
@@ -49,7 +61,7 @@ export function prBody({ number, parent, summary, part = 1 }) {
 ## Summary
 
 ${text || `${PLACEHOLDER} pnpm work pr --body-file <summary.md> -->`}
-`
+${testPlan(text, workLog)}`
 }
 
 // Opening the PR is step 8 whatever step .work/PROGRESS.md was last left at.
