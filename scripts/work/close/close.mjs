@@ -1,3 +1,6 @@
+import { join } from 'node:path'
+import { parse } from 'yaml'
+import { mainFolder } from '../../workspace/workspace.mjs'
 import { moveCard } from '../board/move-card.mjs'
 import { closePrdOfLast } from '../board/prd-card.mjs'
 import { assertIdentity } from '../github/identity.mjs'
@@ -123,8 +126,21 @@ export function close(io, { args, config }) {
     ])
   }
   moveCard(io, { issueUrl: issue.url, column: 'Done', args, config })
+  // After the merge, so the main folder sees it (ADR-0093); before the PRD, so it is decided with the
+  // project.yaml the merge left (ticket 514: a merge that made PRD #508 permanent got it closed).
+  const synced = syncMaster(io, { args, config })
+  if (!synced)
+    io.warn("The PRD is decided with the project.yaml read when close started, not master's.")
   // Ticket 417: the last open ticket of a PRD closes it.
-  closePrdOfLast(io, { issue, args, config })
-  // After the merge, so the main folder sees it (ADR-0093).
-  syncMaster(io, { args, config })
+  closePrdOfLast(io, { issue, args, config: synced ? mainConfig(io, config) : config })
+}
+
+// The main folder's project.yaml once master is up to date; the loaded one if it cannot be read.
+function mainConfig(io, config) {
+  try {
+    const text = io.readFile(join(mainFolder(io), 'project.yaml'))
+    return text ? parse(text) : config
+  } catch {
+    return config
+  }
 }

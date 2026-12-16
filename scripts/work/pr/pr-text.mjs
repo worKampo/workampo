@@ -41,7 +41,42 @@ export const PLACEHOLDER = '<!-- Filled by the agent:'
 export const summaryText = (summary) =>
   summary?.replace(/^(?:[ \t]*\r?\n)*[ ]{0,3}## Summary[ \t]*(\r?\n[ \t]*)*\r?\n/, '').trimEnd()
 
-export function prBody({ number, parent, summary, part = 1 }) {
+// Ticket 363: the template's "Test plan", unless the summary brings its own (a heading has at
+// most 3 leading spaces, as above, and may close with a run of #).
+const TEST_PLAN_HEADING = /^[ ]{0,3}## Test plan(?:[ \t]+#+)?[ \t]*$/
+const FENCE = /^[ ]{0,3}(`{3,}|~{3,})/
+
+// A fence closes with the same character, at least as long, and nothing after it.
+const closesFence = (line, fence) => {
+  const mark = line.match(FENCE)?.[1]
+  return (
+    Boolean(mark) &&
+    mark[0] === fence[0] &&
+    mark.length >= fence.length &&
+    /^[ ]{0,3}[`~]+[ \t]*$/.test(line)
+  )
+}
+
+// A heading inside a fenced code block is an example, not the section.
+function hasTestPlan(text) {
+  let fence = null
+  for (const line of (text ?? '').split(/\r?\n/)) {
+    if (fence) fence = closesFence(line, fence) ? null : fence
+    else if (FENCE.test(line)) fence = line.match(FENCE)[1]
+    else if (TEST_PLAN_HEADING.test(line)) return true
+  }
+  return false
+}
+
+function testPlan(text, workLog) {
+  if (hasTestPlan(text)) return ''
+  const verification = workLog
+    ? `- Verification package: [the issue's "Work log" comment](${workLog}).`
+    : '- No verification package for this ticket.'
+  return `\n## Test plan\n\n- \`pnpm check\` green.\n${verification}\n`
+}
+
+export function prBody({ number, parent, summary, part = 1, workLog }) {
   const text = summaryText(summary)
   const partLine = part > 1 ? `\nPR ${part} of the ticket` : ''
 
@@ -50,7 +85,7 @@ export function prBody({ number, parent, summary, part = 1 }) {
 ## Summary
 
 ${text || `${PLACEHOLDER} pnpm work pr --body-file <summary.md> -->`}
-`
+${testPlan(text, workLog)}`
 }
 
 // Opening the PR is step 8 whatever step .work/PROGRESS.md was last left at.

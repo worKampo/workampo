@@ -16,6 +16,7 @@ import {
   trustedAuthors,
   viewIssue,
 } from '../github-cli.mjs'
+import { findWorkLog } from '../verify/verification-list.mjs'
 import { machineAccount, openAsMachine } from './machine-account.mjs'
 import { countReviewable, reviewWarnings } from './pr-coderabbit.mjs'
 import { markParts, opensItself, partOf, triesMachineAccount } from './pr-parts.mjs'
@@ -100,7 +101,11 @@ export function pr(io, { args, config }) {
   else {
     if (isKept) io.log(`Keeping the PR body in ${path}.`)
     else if (args.dryRun) io.log(`Would write the PR body to ${path}`)
-    else io.writeFile(path, prBody({ number, parent, summary, part }))
+    else {
+      const issueComments = readComments(io, { repository: config.github.repository, number })
+      const workLog = findWorkLog(issueComments, trustedAuthors(config))?.html_url
+      io.writeFile(path, prBody({ number, parent, summary, part, workLog }))
+    }
     const warnings = reviewWarnings(io, { files: reviewable, config })
     const title = titleOfPart(prTitle(issue, args.title), part)
     const create = ['pr', 'create', '--repo', repo, '--base', 'master', '--head', branch]

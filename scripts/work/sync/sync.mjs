@@ -6,10 +6,14 @@ import { mainFolder } from '../../workspace/workspace.mjs'
 import { fetchRef } from '../github/push.mjs'
 import { actor } from '../github-cli.mjs'
 
+// True once master is on origin/master (or would be, on a dry run); false when it is left as it is.
 export function syncMaster(io, { args, config }) {
   const act = actor(args, io)
   const main = mainFolder(io)
-  const left = (why) => io.warn(`The main folder ${main} ${why}: master left as it is.`)
+  const left = (why) => {
+    io.warn(`The main folder ${main} ${why}: master left as it is.`)
+    return false
+  }
 
   const branch = io.run('git', ['-C', main, 'branch', '--show-current']).trim()
   if (branch !== 'master')
@@ -34,4 +38,5 @@ export function syncMaster(io, { args, config }) {
   }
   act('git', merge)
   if (!args.dryRun) io.log(`The main folder ${main} is on origin/master.`)
+  return true
 }
