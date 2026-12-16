@@ -3,7 +3,8 @@
 // its language are dropped does not. Level 1 (the critical product) needs size:L, or in the
 // no-customers mode the reviewer's security pass and the person's merge; level 2 (harness and
 // infrastructure) takes any size and needs the reviewer's security pass. In that mode a level 1
-// entry that carries the `no-customers: level 2` tag counts at level 2.
+// entry that carries the `no-customers: level 2` tag counts at level 2, only for the file its glob
+// names exactly, not for the stem siblings the stem rule widens it to.
 import { matchesGlob } from 'node:path/posix'
 import ts from 'typescript'
 import { SQL, sqlTokens } from './critical-paths-sql.mjs'
@@ -52,11 +53,15 @@ function matchesEntry(file, glob) {
 }
 
 // 1 or 2, the strictest level whose glob matches; 0 outside every critical path. With `noCustomers`
-// a level 1 entry's tag lowers it to 2; the tag changes only its own entry.
+// a level 1 entry's tag lowers it to 2 for a file that matches its glob exactly; a stem sibling keeps
+// the heading's level, since it can be what a loader resolves instead of the listed file. The tag
+// changes only its own entry.
 function strictestLevel({ file, paths, noCustomers }) {
   const levels = paths
     .filter(({ glob }) => matchesEntry(file, glob))
-    .map(({ level, noCustomers: tag }) => (noCustomers && tag ? 2 : level))
+    .map(({ level, noCustomers: tag, glob }) =>
+      noCustomers && tag && matchesPath(file, glob) ? 2 : level,
+    )
   return levels.length ? Math.min(...levels) : 0
 }
 

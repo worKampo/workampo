@@ -19,18 +19,27 @@ function classify(changes, noCustomers) {
   })
 }
 
-test('E4: the stem widening of the tagged index.ts entry counts at level 2 in the mode, like the entry', () => {
-  const files = ['apps/api/src/index.tsx', 'apps/api/src/index/index.ts', INDEX]
-  const changes = files.map((file) => ({
+test('E4: in the mode the tag lowers only the exact file; its stem siblings stay level 1', () => {
+  const siblings = [
+    'apps/api/src/index.tsx',
+    'apps/api/src/index.js',
+    'apps/api/src/index.mjs',
+    'apps/api/src/index',
+    'apps/api/src/index/index.ts',
+  ]
+  const changes = [...siblings, INDEX, 'APPS/api/src/Index.ts'].map((file) => ({
     file,
     before: 'export const a = 1\n',
     after: 'export const a = 2\n',
   }))
-  assert.deepEqual(classify(changes, true), { level1: [], level2: files })
+  assert.deepEqual(classify(changes, true), {
+    level1: siblings,
+    level2: [INDEX, 'APPS/api/src/Index.ts'],
+  })
 })
 
 test('E5: the stem widening of index.ts is level 1 with the mode off', () => {
-  const files = ['apps/api/src/index.tsx', 'apps/api/src/index/index.ts']
+  const files = ['apps/api/src/index.tsx', 'apps/api/src/index', 'apps/api/src/index/index.ts']
   const changes = files.map((file) => ({
     file,
     before: 'export const a = 1\n',
