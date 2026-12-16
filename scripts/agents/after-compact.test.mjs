@@ -43,6 +43,23 @@ test('on a ticket branch without .work/, points to pnpm work resume', (t) => {
   assert.match(result.stdout, /pnpm work resume 77/)
 })
 
+test('after pnpm work pr removed .work/, prints its last state from history', (t) => {
+  const dir = folder(t)
+  git(dir, 'init', '-q', '-b', 'feature/78-other-ticket')
+  mkdirSync(join(dir, '.work'))
+  writeFileSync(join(dir, '.work', 'PROGRESS.md'), '# Progress\nNext: Deliver › Pull request\n')
+  const commit = (message) =>
+    git(dir, '-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-q', '-m', message)
+  git(dir, 'add', '-A')
+  commit('progress')
+  git(dir, 'rm', '-q', '-r', '.work')
+  commit('remove temporaries')
+  const result = run(dir)
+  assert.equal(result.status, 0)
+  assert.match(result.stdout, /Next: Deliver › Pull request/)
+  assert.match(result.stdout, /pnpm work resume 78/)
+})
+
 test('outside a ticket (master, or no git) it prints nothing and never fails', (t) => {
   const master = folder(t)
   git(master, 'init', '-q', '-b', 'master')

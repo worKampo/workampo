@@ -6,18 +6,11 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const root = process.env.CLAUDE_PROJECT_DIR || process.cwd()
+const PROGRESS = '.work/PROGRESS.md'
 
-const progress = (() => {
+const git = (...args) => {
   try {
-    return readFileSync(join(root, '.work', 'PROGRESS.md'), 'utf8').trim()
-  } catch {
-    return ''
-  }
-})()
-
-const branch = () => {
-  try {
-    return execFileSync('git', ['branch', '--show-current'], {
+    return execFileSync('git', args, {
       cwd: root,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
@@ -27,15 +20,30 @@ const branch = () => {
   }
 }
 
+const progress = (() => {
+  try {
+    return readFileSync(join(root, PROGRESS), 'utf8').trim()
+  } catch {
+    return ''
+  }
+})()
+
 if (progress) {
   console.log(
-    `The context was just compacted. Resume from the "Next" line of .work/PROGRESS.md:\n\n${progress}`,
+    `The context was just compacted. Resume from the "Next" line of ${PROGRESS}:\n\n${progress}`,
   )
 } else {
-  // `pnpm work pr` removes .work/ from the branch and posts the progress as the PR's "Progress" comment.
-  const ticket = branch().match(/^(?:feature|bugfix|hotfix)\/(\d+)-/)?.[1]
-  if (ticket)
+  const ticket = git('branch', '--show-current').match(/^(?:feature|bugfix|hotfix)\/(\d+)-/)?.[1]
+  if (ticket) {
+    // `pnpm work pr` removes .work/ in one commit and posts that progress as the PR's "Progress"
+    // comment only once the PR is open: before that, the last state is the file in that commit's parent.
+    const removal = git('log', '-1', '--format=%H', '--diff-filter=D', '--', PROGRESS)
+    const last = removal ? git('show', `${removal}^:${PROGRESS}`) : ''
+    const resume = `run \`pnpm work resume ${ticket}\`: once the PR is open, its "Progress" comment is the current state; resume from its "Next" line.`
     console.log(
-      `The context was just compacted and .work/PROGRESS.md is gone, so the state is in the PR's "Progress" comment: run \`pnpm work resume ${ticket}\` and resume from its "Next" line.`,
+      last
+        ? `The context was just compacted and ${PROGRESS} is gone (\`pnpm work pr\` removed it). Its last state, before the PR:\n\n${last}\n\nIf the PR is open, ${resume}`
+        : `The context was just compacted and ${PROGRESS} is gone: ${resume}`,
     )
+  }
 }
