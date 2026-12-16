@@ -110,11 +110,10 @@ export function pr(io, { args, config }) {
     if (account?.login && args.dryRun) {
       for (const warning of warnings) io.log(warning)
       return io.log(
-        `Would open the PR as the machine account ${account.login} (gh api --method POST repos/${repo}/pulls, head ${branch}, base master, title ${quoted(title)}, body ${path}), then label and comment on it as the App.`,
+        `Would open the PR as the machine account ${account.login} (gh ${[...create, ...rest].join(' ')}), then label and comment on it as the App.`,
       )
     }
-    if (account?.login)
-      account = openAsMachine(io, { account, repo, branch, title, bodyFile: path })
+    if (account?.login) account = openAsMachine(io, { account, args: [...create, ...rest] })
     if (account?.reason && opensItself(args, config)) io.log(account.reason)
     if (account?.url) {
       for (const warning of warnings) io.log(warning)
@@ -187,7 +186,7 @@ export function pr(io, { args, config }) {
 
 function numberOf(url) {
   const number = Number(url.match(/\/pull\/(\d+)$/)?.[1])
-  if (!number) throw new Error(`GitHub gave no PR URL: "${url}".`)
+  if (!number) throw new Error(`gh pr create gave no PR URL: "${url}".`)
 
   return number
 }

@@ -39,58 +39,28 @@ export function machineAccount(io) {
 }
 
 // gh's own error could quote what it was given: only a redacted message leaves this function.
-// The account opens the PR and nothing else (ADR-0093): any gh call other than the REST POST that
-// creates a PR is refused here. REST, because GitHub's GraphQL createPullRequest, which
-// `gh pr create` uses, refuses a fine-grained token with only "Pull requests: write".
-export function runAsMachine(io, { account, args, input }) {
-  if (!isPullsPost(args))
-    throw new Error(
-      `The machine account only opens PRs: gh ${args.slice(0, 2).join(' ')} is refused.`,
-    )
+// The account opens the PR and nothing else (ADR-0093): any other gh command is refused here.
+export function runAsMachine(io, { account, args }) {
+  if (args[0] !== 'pr' || args[1] !== 'create')
+    throw new Error(`The machine account only opens PRs: gh ${args[0]} ${args[1]} is refused.`)
   try {
-    return io.run('gh', args, { env: account.env, input })
+    return io.run('gh', args, { env: account.env })
   } catch (error) {
-    throw new Error(
-      `gh api POST ${args[3]} as the machine account failed: ${redacted(account, error)}`,
-    )
+    const message = String(error?.message ?? error).replaceAll(account.env.GH_TOKEN, '***')
+    throw new Error(`gh ${args[0]} ${args[1]} as the machine account failed: ${message}`)
   }
 }
 
 // Opens the PR as the machine account: { login, url }, or { reason } when GitHub refuses it after
 // the token passed its check (an access the account lacks), so the person's command follows.
-export function openAsMachine(io, { account, repo, branch, title, bodyFile }) {
+export function openAsMachine(io, { account, args }) {
   try {
-    const body = io.readFile(bodyFile)
-    const input = JSON.stringify({ title, head: branch, base: 'master', body })
-    const args = ['api', '--method', 'POST', `repos/${repo}/pulls`, '--input', '-']
-    const answer = runAsMachine(io, { account, args, input })
-    const url = JSON.parse(answer).html_url
-    if (!url) throw new Error(`GitHub gave no PR URL: "${answer.trim()}".`)
-
-    return { login: account.login, url }
+    return { login: account.login, url: runAsMachine(io, { account, args }).trim() }
   } catch (error) {
     return {
-      reason: `The machine account could not open the PR (${redacted(account, error)}): check its access (${BOOTSTRAP}).`,
+      reason: `The machine account could not open the PR (${error.message}): check that the account is a member of the organization and that its token's Resource owner is the organization, with this repo selected and approved (${BOOTSTRAP}).`,
     }
   }
-}
-
-function isPullsPost(args) {
-  const [api, method, post, path, input, dash] = args
-
-  return (
-    args.length === 6 &&
-    api === 'api' &&
-    method === '--method' &&
-    post === 'POST' &&
-    /^repos\/[^/\s]+\/[^/\s]+\/pulls$/.test(path) &&
-    input === '--input' &&
-    dash === '-'
-  )
-}
-
-function redacted(account, error) {
-  return String(error?.message ?? error).replaceAll(account.env.GH_TOKEN, '***')
 }
 
 // The status line and headers, a blank line, the JSON body. Any failure counts as rejected and is

@@ -58,36 +58,27 @@ function prIo({ token = `${MACHINE}\n`, user = userResponse(), overrides = {}, c
 
 const rows = (io) => io.calls.map((call, i) => ({ call, text: call.join(' '), ...io.options[i] }))
 const withMachineToken = (io) => rows(io).filter((r) => r.env?.GH_TOKEN === MACHINE)
-const POST = `gh api --method POST ${REPO}/pulls --input -`
-// The machine account's POST; the App's own `gh pr create`.
-const created = (io) => rows(io).filter((r) => r.text === POST)
-const byApp = (io) => rows(io).filter((r) => r.text.startsWith('gh pr create'))
+const created = (io) => rows(io).filter((r) => r.text.startsWith('gh pr create'))
 const checked = (io) => rows(io).filter((r) => r.text.startsWith('gh api --include user'))
 const everything = (io) =>
   [...io.output, ...io.warnings, ...Object.values(io.writes), ...io.inputs].join('\n')
 const said = (io) => [...io.output, ...io.warnings].join('\n')
 
-test('E1: with the mode on and a valid token, the machine account opens the PR through REST: the token only in the env of the check and of the POST', () => {
+test('E1: with the mode on and a valid token, the machine account opens the PR: the token only in the env of the check and of gh pr create', () => {
   const io = prIo()
   pr(io, { args: WITH, config: MODE })
   const [check] = checked(io)
   const [open] = created(io)
   assert.ok(check && open, io.calls.map((c) => c.join(' ')).join('\n'))
   assert.deepEqual(
-    withMachineToken(io).map((r) => r.text),
-    ['gh api --include user', POST],
+    withMachineToken(io).map((r) => r.text.split(' ').slice(0, 3).join(' ')),
+    ['gh api --include', 'gh pr create'],
   )
   assert.equal(check.env.GH_TOKEN, MACHINE, 'the content is trimmed')
-  assert.deepEqual(byApp(io), [])
-  const sent = JSON.parse(open.input)
-  assert.deepEqual(Object.keys(sent).toSorted(), ['base', 'body', 'head', 'title'])
-  assert.equal(sent.base, 'master')
-  assert.equal(sent.head, BRANCH_15)
-  assert.ok(sent.title.length > 0)
-  const [body] = Object.entries(io.writes).filter(([path]) => /workampo-pr-15\.md$/.test(path))
-  assert.ok(body, Object.keys(io.writes).join('\n'))
-  assert.equal(sent.body, body[1])
-  assert.ok(!open.input.includes(MACHINE))
+  assert.match(open.text, /--repo worKampo\/workampo --base master/)
+  assert.ok(open.text.includes(`--head ${BRANCH_15}`), open.text)
+  assert.match(open.text, /--title .* --body-file /)
+  assert.doesNotMatch(open.text, /--label/)
   assert.doesNotMatch(io.output.join('\n'), /Open the PR with your account/)
 })
 
@@ -136,15 +127,13 @@ test('E1: the machine account wins over the App when work.appOpensPrs is on too'
   pr(io, { args: WITH, config: MODE_APP })
   assert.equal(created(io).length, 1)
   assert.equal(created(io)[0].env?.GH_TOKEN, MACHINE)
-  assert.deepEqual(byApp(io), [])
+  assert.doesNotMatch(created(io)[0].text, /--label/)
 })
 
 test('E1: --dry-run with the token opens nothing and writes nothing', () => {
   const io = prIo()
   pr(io, { args: { ...WITH, dryRun: true }, config: MODE })
   assert.deepEqual(created(io), [])
-  assert.deepEqual(byApp(io), [])
-  assert.ok(io.output.join('\n').includes(`${LOGIN} (gh api --method POST ${REPO}/pulls`))
   assert.ok(!everything(io).includes(MACHINE))
   assert.doesNotMatch(io.output.join('\n'), /Open the PR with your account/)
 })
@@ -188,7 +177,6 @@ for (const [name, setup] of REASONS)
     assert.ok(out.indexOf('gh pr create') >= 0, out)
     assert.ok(out.search(/no machine account token/i) < out.indexOf('gh pr create'), out)
     assert.deepEqual(created(io), [])
-    assert.deepEqual(byApp(io), [])
     assert.deepEqual(checked(io), [])
   })
 
@@ -229,7 +217,7 @@ test('E3: a token that expires exactly now counts as expired', () => {
   assert.deepEqual(created(io), [])
 })
 
-test('E1: the order is the POST, labels, the tick, then Plan and Progress', () => {
+test('E1: the order is create, labels, the tick, then Plan and Progress', () => {
   const io = prIo({ overrides: boxResponses({ comments: [boxComment()] }) })
   pr(io, { args: WITH, config: MODE })
   const texts = rows(io).map((r) => r.text)
@@ -243,10 +231,9 @@ test('E1: the order is the POST, labels, the tick, then Plan and Progress', () =
 test('E3: with work.appOpensPrs on and no token, the App opens the PR as today', () => {
   const io = prIo({ token: null })
   pr(io, { args: WITH, config: MODE_APP })
-  assert.deepEqual(created(io), [])
-  assert.equal(byApp(io).length, 1)
-  assert.equal(byApp(io)[0].env, undefined)
-  assert.match(byApp(io)[0].text, /--label/)
+  assert.equal(created(io).length, 1)
+  assert.equal(created(io)[0].env, undefined)
+  assert.match(created(io)[0].text, /--label/)
   assert.deepEqual(checked(io), [])
 })
 
@@ -331,49 +318,34 @@ test('E5: the person command keeps the labels it has today', () => {
   for (const label of ISSUE_15.labels) assert.ok(out.includes(`--label '${label.name}'`), out)
 })
 
-test('the machine account runs only the REST POST that opens a PR: any other gh call is refused before it runs', () => {
+test('the machine account runs gh pr create only: any other gh command is refused before it runs', () => {
   const calls = []
   const io = { run: (command, args) => calls.push([command, ...args]) }
   const account = { login: LOGIN, env: { GH_TOKEN: MACHINE } }
-  const pulls = ['api', '--method', 'POST', 'repos/worKampo/workampo/pulls', '--input', '-']
   for (const args of [
-    ['pr', 'create', '--title', 't'],
     ['api', 'user'],
     ['pr', 'comment', '50'],
     ['pr', 'merge', '50'],
-    ['api', '--method', 'PUT', 'repos/worKampo/workampo/pulls', '--input', '-'],
-    ['api', '--method', 'POST', 'repos/worKampo/workampo/pulls/50/merge', '--input', '-'],
-    ['api', '--method', 'POST', 'repos/worKampo/workampo/issues', '--input', '-'],
-    ['api', '--method', 'POST', 'repos/worKampo/workampo/pulls', '-f', 'title=t'],
-    [...pulls, '--jq', '.html_url'],
   ])
     assert.throws(() => runAsMachine(io, { account, args }), /only opens PRs/)
   assert.deepEqual(calls, [])
-  runAsMachine(io, { account, args: pulls, input: '{}' })
-  assert.deepEqual(calls, [['gh', ...pulls]])
+  runAsMachine(io, { account, args: ['pr', 'create', '--title', 't'] })
+  assert.deepEqual(calls, [['gh', 'pr', 'create', '--title', 't']])
 })
 
-test('E3: GitHub refuses the POST after the token passed its check: the person gets the command with the reason, the token never shown', () => {
+test('E3: GitHub refuses gh pr create after the token passed its check: the person gets the command with the reason, the token never shown', () => {
   const refused = new Error(
-    `gh api failed: HTTP 403: Resource not accessible by personal access token ${MACHINE}`,
+    `gh pr failed: GraphQL: Resource not accessible by personal access token (createPullRequest) ${MACHINE}`,
   )
-  const io = prIo({ overrides: { [`gh api --method POST ${REPO}/pulls`]: refused } })
+  const io = prIo({ overrides: { 'gh pr create': refused } })
   pr(io, { args: WITH, config: MODE })
   const out = said(io)
   assert.equal(created(io).length, 1)
   assert.match(out, /machine account could not open the PR \(.*Resource not accessible/)
   assert.match(out, /Open the PR with your account/)
   assert.match(out, /bootstrap\.md/)
+  assert.match(out, /Resource owner is the organization/)
   assert.ok(out.indexOf('could not open') < out.indexOf('Open the PR with your account'), out)
   assert.doesNotMatch(everything(io), new RegExp(MACHINE))
-  assert.doesNotMatch(out, /PR opened/)
-})
-
-test('E3: an answer with no html_url counts as a refusal: the person gets the command', () => {
-  const io = prIo({ overrides: { [`gh api --method POST ${REPO}/pulls`]: '{"message":"x"}' } })
-  pr(io, { args: WITH, config: MODE })
-  const out = said(io)
-  assert.match(out, /machine account could not open the PR \(GitHub gave no PR URL/)
-  assert.match(out, /Open the PR with your account/)
   assert.doesNotMatch(out, /PR opened/)
 })
