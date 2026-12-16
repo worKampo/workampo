@@ -50,3 +50,8 @@ export function markParts(act, { issue, args, config }) {
 // bot's PR without a paid seat); --by-person is the person's flow even then.
 export const opensItself = (args, config) =>
   config.work?.noCustomers === true && config.work?.appOpensPrs === true && !args.byPerson
+
+// In the no-customers mode the machine account opens a new PR, when its token is usable;
+// --by-person is the person's flow, and nothing reads the token then.
+export const triesMachineAccount = (args, config) =>
+  config.work?.noCustomers === true && !args.byPerson

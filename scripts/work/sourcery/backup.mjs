@@ -64,18 +64,18 @@ export function codeRabbitDown({ now, askedAt, isFailed, failedAt, requestedAt, 
 }
 
 // Reads what the decision needs once per poll, after the check runs; the comments and reviews of
-// that poll when the caller has read them.
-export function readBackup(
-  io,
-  { repository, number, trusted, check, askedAt, comments: read, reviews: readReviews },
-) {
+// that poll when the caller has read them. `askers` (default `trusted`) are those whose comment
+// asks CodeRabbit's review, the machine account among them; `trusted` decides for Sourcery.
+export function readBackup(io, options) {
+  const { repository, number, trusted, askers = trusted, check, askedAt } = options
+  const { comments: read, reviews: readReviews } = options
   const comments = read ?? ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
   const labels = ghList(io, {
     path: `repos/${repository}/issues/${number}/labels`,
   }).map((label) => label.name)
   const reviews = readReviews ?? ghList(io, { path: `repos/${repository}/pulls/${number}/reviews` })
   const request = comments.findLast(
-    (c) => trusted.includes(c.user?.login) && CODERABBIT_ASKS.test(c.body ?? ''),
+    (c) => askers.includes(c.user?.login) && CODERABBIT_ASKS.test(c.body ?? ''),
   )
   const requestedAt = request ? ms(request.created_at) : null
   const sourcery = sourceryState({

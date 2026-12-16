@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { hasLabel } from '../board/ticket-fields.mjs'
 
 const TYPE_BY_LABEL = [
@@ -99,4 +100,32 @@ export function progressComment(progress, tasks) {
     )
 
   return `${atReview}${table.length ? `\n\n## Tasks\n\n${table.join('\n')}` : ''}\n`
+}
+
+// The person's command to open the PR with their own account, when nobody opens it for them.
+const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
+// PowerShell ends a single-quoted string at any of these quotes; doubling one keeps it.
+const quoted = (text) => `'${text.replace(/['‘-‛]/g, '$&$&')}'`
+
+// The lines `pnpm work pr` prints: the reason the machine account did not open it, the command, the
+// warnings, the box to tick when some file is reviewable, and what to tell the session.
+export function personLines({ reason, repo, branch, title, path, labels, warnings, ...rest }) {
+  const { reviewable, part } = rest
+  const flags = labels.map((label) => `--label ${quoted(label)}`)
+
+  return [
+    ...(reason ? [reason] : []),
+    'Open the PR with your account (PowerShell):',
+    // -LiteralPath: brackets in a path are wildcards to PowerShell. ROOT keeps its trailing
+    // separator, so a drive root stays the drive root and not the current folder of that drive.
+    `  cd -LiteralPath ${quoted(ROOT)}`,
+    `  gh pr create --repo ${repo} --base master --head ${quoted(branch)} --title ${quoted(title)} --body-file ${quoted(path)} ${flags.join(' ')}`,
+    ...warnings,
+    ...(reviewable.length
+      ? [
+          'Then tick the "Trigger review" box in CodeRabbit\'s comment on the PR (it appears a moment after the PR opens), once: the review is asked once here because an automatic review would review every push.',
+        ]
+      : []),
+    `Then tell the session the PR is open: the session, never you, runs pnpm work pr${part ? ' --part' : ''} again (Plan and Progress comments as the App, card to Review).`,
+  ].join('\n')
 }

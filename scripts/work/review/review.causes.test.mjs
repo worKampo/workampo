@@ -157,10 +157,9 @@ test('review: the limit told only by the check run "Review rate limited" does no
 
 test('review: "manual review required" before any request is the normal state, not a skip nor a stop', async () => {
   const report = await reviewWith({ checks: [MANUAL], labels: L })
-  assert.match(
-    report,
-    /CodeRabbit has not been asked to review: the person comments @coderabbitai review/,
-  )
+  assert.match(report, /CodeRabbit has not been asked to review: the person ticks/)
+  assert.match(report, /Trigger review/)
+  assert.doesNotMatch(report, /@coderabbitai review/)
   assert.doesNotMatch(report, /skipped this PR/)
   assert.doesNotMatch(report, STOP)
   assert.doesNotMatch(report, new RegExp(INJECTION))
