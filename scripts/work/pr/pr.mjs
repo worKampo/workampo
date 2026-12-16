@@ -15,6 +15,7 @@ import {
   trustedAuthors,
   viewIssue,
 } from '../github-cli.mjs'
+import { findWorkLog } from '../verify/verification-list.mjs'
 import { countReviewable, reviewWarnings } from './pr-coderabbit.mjs'
 import { markParts, opensItself, partOf } from './pr-parts.mjs'
 import { readSummary, readTemporaries, removalMessage, tagSpecs } from './pr-temporaries.mjs'
@@ -96,7 +97,11 @@ export function pr(io, { args, config }) {
   else {
     if (isKept) io.log(`Keeping the PR body in ${path}.`)
     else if (args.dryRun) io.log(`Would write the PR body to ${path}`)
-    else io.writeFile(path, prBody({ number, parent, summary, part }))
+    else {
+      const issueComments = readComments(io, { repository: config.github.repository, number })
+      const workLog = findWorkLog(issueComments, trustedAuthors(config))?.html_url
+      io.writeFile(path, prBody({ number, parent, summary, part, workLog }))
+    }
     // PowerShell ends a single-quoted string at any of these quotes; doubling one keeps it.
     const quoted = (text) => `'${text.replace(/['‘-‛]/g, '$&$&')}'`
     const warnings = reviewWarnings(io, { files: reviewable, config })

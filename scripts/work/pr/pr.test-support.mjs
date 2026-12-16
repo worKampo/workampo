@@ -26,6 +26,8 @@ export function prResponses({ plan, tasks, changed = sources(3), recent = [] }) 
     'git status --porcelain': '',
     'gh issue view 15': ISSUE_15,
     [`gh api ${REPO}/issues/15/parent`]: '12\n',
+    // Ticket 363: the body's Test plan links the issue's "Work log" comment when there is one.
+    [`gh api ${REPO}/issues/15/comments`]: '',
     [FETCH]: '',
     [DIFF]: changed.map((file) => `${file}\0`).join(''),
     [RECENT]: recent,

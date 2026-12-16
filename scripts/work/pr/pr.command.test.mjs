@@ -75,7 +75,7 @@ test('pr uses --title and --body-file and refuses off a ticket branch or with ch
   assert.ok(readAt <= io.calls.findIndex((c) => c[1] === 'rm' || c[1] === 'commit'))
   assert.match(io.output.join('\n'), /--title 'feat\(companies\): invite' /)
   const body = Object.entries(io.writes).find(([name]) => name.endsWith('workampo-pr-15.md'))[1]
-  assert.match(body, /## Summary\n\nAdds invitations\.\n$/)
+  assert.match(body, /## Summary\n\nAdds invitations\.\n\n## Test plan\n/)
 
   assert.throws(
     () =>
@@ -154,7 +154,7 @@ test('pr again after the removal commit reads the summary in .work/ from history
   )
   pr(io, { args: { numbers: [], bodyFile: './.work/summary.md' }, config: CONFIG })
   const body = Object.entries(io.writes).find(([name]) => name.endsWith('workampo-pr-15.md'))[1]
-  assert.match(body, /## Summary\n\nAdds invitations\.\n$/)
+  assert.match(body, /## Summary\n\nAdds invitations\.\n\n## Test plan\n/)
   const missing = prIo({}, { files: { 'modules/_core/docs/companies.md': SPEC } })
   assert.throws(() =>
     pr(missing, { args: { numbers: [], bodyFile: 'nowhere.md' }, config: CONFIG }),
@@ -235,7 +235,7 @@ test('pr with the agents token keeps an earlier body when run again without --bo
   const [, body] = Object.entries(rewrite.writes).find(([name]) =>
     name.endsWith('workampo-pr-15.md'),
   )
-  assert.match(body, /## Summary\n\nAdds invitations\.\n$/)
+  assert.match(body, /## Summary\n\nAdds invitations\.\n\n## Test plan\n/)
 })
 
 test('pr with the agents token never adopts a PR from a fork with the same branch name', () => {
@@ -325,4 +325,26 @@ test('pr with the agents token refuses a kept body whose summary is still the pl
   )
   pr(real, { args: { numbers: [] }, config: CONFIG })
   assert.equal(printsCreate(real), true)
+})
+
+test('E1: the PR body links the trusted "Work log" comment of the issue, not an untrusted one', () => {
+  const url = 'https://github.com/worKampo/workampo/issues/15#issuecomment-2'
+  const comment = ({ login, type, htmlUrl }) =>
+    JSON.stringify({ body: '## Work log\n\n- E1 ok', user: { login, type }, html_url: htmlUrl })
+  const io = prIo(
+    {
+      'gh api repos/worKampo/workampo/issues/15/comments': [
+        comment({ login: `${CONFIG.github.agentsApp.name}[bot]`, type: 'Bot', htmlUrl: url }),
+        comment({ login: 'someone-else', type: 'User', htmlUrl: 'https://example.test/untrusted' }),
+      ].join('\n'),
+    },
+    { files: WITH_SUMMARY },
+  )
+  pr(io, { args: { numbers: [], bodyFile: 'summary.md' }, config: CONFIG })
+  const body = Object.entries(io.writes).find(([name]) => name.endsWith('workampo-pr-15.md'))[1]
+  assert.match(
+    body,
+    new RegExp(`- Verification package: \\[the issue's "Work log" comment\\]\\(${url}\\)\\.`),
+  )
+  assert.ok(!body.includes('untrusted'))
 })
