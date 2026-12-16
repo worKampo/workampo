@@ -109,3 +109,24 @@ test('E3: a summary with its own Test plan keeps it, once', () => {
     /\n## Test plan\n\n- `pnpm check` green\./,
   )
 })
+
+test("E3: a Test plan heading closed with # is the summary's own", () => {
+  const summary = 'Adds X.\n\n## Test plan ##\n\n- Ran it by hand.'
+  assert.equal(
+    prBody({ number: 15, parent: 12, summary }),
+    `PRD #12\nTicket #15\n\n## Summary\n\n${summary}\n`,
+  )
+})
+
+test('E3: a Test plan heading inside a fenced code block is an example: ours is still added', () => {
+  for (const fence of ['```', '~~~~']) {
+    const summary = `Adds X.\n\n${fence}md\n## Test plan\n${fence}`
+    assert.match(
+      prBody({ number: 15, parent: 12, summary }),
+      /\n## Test plan\n\n- `pnpm check` green\./,
+    )
+  }
+  // After the block closes, a real heading counts again.
+  const summary = 'Adds X.\n\n```\n## Test plan\n```\n\n## Test plan\n\n- Ran it by hand.'
+  assert.equal(prBody({ number: 15, parent: 12, summary }).match(/## Test plan/g).length, 2)
+})
