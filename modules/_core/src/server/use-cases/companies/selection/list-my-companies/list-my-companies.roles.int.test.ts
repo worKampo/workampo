@@ -37,7 +37,7 @@ describe('GET /api/companies, my role in each company', () => {
     expect(roleOf(items, viewer.slug)).toBe('viewer')
   })
 
-  it('@id:companies-447-2 a role on a unit below the root does not count, and no role on the root gives null', async () => {
+  it('@id:companies-447-4 a role on a unit below the root does not count, and no role on the root gives null', async () => {
     const { token, userId } = await newSession()
     const below = await addCompanyWithRoles(userId, { name: 'Alfa', roles: ['viewer'] })
     await assign(below, { role: 'owner', unitId: await addChildUnit(below.id) })
