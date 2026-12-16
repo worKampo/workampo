@@ -1,70 +1,33 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { TOKEN } from '../test-support/fake-io.mjs'
-import { BRANCH_15, CONFIG, ISSUE_15 } from '../test-support/fixtures.mjs'
-import { runAsMachine } from './machine-account.mjs'
+import { BRANCH_15, ISSUE_15 } from '../test-support/fixtures.mjs'
+import { REQUEST } from './machine-account.mjs'
 import { pr } from './pr.mjs'
+import { boxComment, boxResponses, patches, REPO } from './pr.test-support.mjs'
+
+// Ticket 500, E1, E2, E3, E4, E5: with `work.noCustomers` on, `pnpm work pr` opens the PR with the
+// machine account's token (the file `.workampo/agent-pr-token`), so CodeRabbit sees a person, and
+// the same account comments `@coderabbitai review` on it: CodeRabbit ignores a bot's request.
+
 import {
-  boxComment,
-  boxResponses,
-  patches,
-  prFakeIo,
-  prResponses,
-  REPO,
-  YAML,
-} from './pr.test-support.mjs'
+  checked,
+  created,
+  everything,
+  LOGIN,
+  MACHINE,
+  MODE,
+  MODE_APP,
+  posted,
+  prIo,
+  rows,
+  said,
+  URL_50,
+  userResponse,
+  WITH,
+  withMachineToken,
+} from './pr.machine-account.test-support.mjs'
 
-// Ticket 500, E1, E3, E4, E5: with `work.noCustomers` on, `pnpm work pr` opens the PR with the
-// machine account's token (the file `.workampo/agent-pr-token`), so CodeRabbit sees a person.
-
-const MACHINE = 'github_pat_machine_secret'
-const LOGIN = 'workampo-bot'
-const URL_50 = 'https://github.com/worKampo/workampo/pull/50'
-const MODE = { ...CONFIG, work: { ...CONFIG.work, noCustomers: true } }
-const MODE_APP = { ...MODE, work: { ...MODE.work, appOpensPrs: true } }
-const FILES = {
-  'modules/_core/docs/companies.md': 'Rule: invite @wip(#15)',
-  'summary.md': 'Adds invitations.',
-  '.coderabbit.yaml': YAML,
-}
-const PLAN = 'PRD #12 · Ticket #15\n\nDesign.'
-const TASKS = '# Tasks\n\n| ID | Task |\n| --- | --- |\n| T1 | Do it |\n\nWaves: 1'
-const WITH = { numbers: [], bodyFile: 'summary.md' }
-const HEADER = 'github-authentication-token-expiration'
-
-// What `gh api --include user` prints: the status line, the headers, a blank line, the body.
-const userResponse = ({ status = 'HTTP/2.0 200 OK', expires, header = HEADER } = {}) =>
-  [
-    status,
-    'Content-Type: application/json; charset=utf-8',
-    ...(expires ? [`${header}: ${expires}`] : []),
-    'X-Oauth-Scopes: ',
-    '',
-    JSON.stringify({ login: LOGIN }),
-  ].join('\r\n')
-
-function prIo({ token = `${MACHINE}\n`, user = userResponse(), overrides = {}, changed } = {}) {
-  const files = token === null ? FILES : { ...FILES, '.workampo/agent-pr-token': token }
-  return prFakeIo(
-    {
-      ...prResponses({ plan: PLAN, tasks: TASKS, changed }),
-      [`gh api ${REPO}/issues/50/comments`]: '',
-      'gh api --include user': user,
-      ...overrides,
-    },
-    { env: { GH_TOKEN: TOKEN }, files },
-  )
-}
-
-const rows = (io) => io.calls.map((call, i) => ({ call, text: call.join(' '), ...io.options[i] }))
-const withMachineToken = (io) => rows(io).filter((r) => r.env?.GH_TOKEN === MACHINE)
-const created = (io) => rows(io).filter((r) => r.text.startsWith('gh pr create'))
-const checked = (io) => rows(io).filter((r) => r.text.startsWith('gh api --include user'))
-const everything = (io) =>
-  [...io.output, ...io.warnings, ...Object.values(io.writes), ...io.inputs].join('\n')
-const said = (io) => [...io.output, ...io.warnings].join('\n')
-
-test('E1: with the mode on and a valid token, the machine account opens the PR: the token only in the env of the check and of gh pr create', () => {
+test('E1: with the mode on and a valid token, the machine account opens the PR: the token only in the env of the check, gh pr create and the request comment', () => {
   const io = prIo()
   pr(io, { args: WITH, config: MODE })
   const [check] = checked(io)
@@ -72,7 +35,7 @@ test('E1: with the mode on and a valid token, the machine account opens the PR: 
   assert.ok(check && open, io.calls.map((c) => c.join(' ')).join('\n'))
   assert.deepEqual(
     withMachineToken(io).map((r) => r.text.split(' ').slice(0, 3).join(' ')),
-    ['gh api --include', 'gh pr create'],
+    ['gh api --include', 'gh pr create', 'gh api --method'],
   )
   assert.equal(check.env.GH_TOKEN, MACHINE, 'the content is trimmed')
   assert.match(open.text, /--repo worKampo\/workampo --base master/)
@@ -105,7 +68,7 @@ test('E1: Plan and Progress comments and the card go as the App, after the label
     ['# Plan', '# Progress'],
   )
   for (const c of comments) assert.equal(c.call[3], '50')
-  assert.equal(withMachineToken(io).length, 2)
+  assert.equal(withMachineToken(io).length, 3)
   const labelAt = all.findIndex((r) => r.text.includes('/issues/50/labels'))
   assert.ok(labelAt >= 0 && labelAt < all.indexOf(comments[0]))
   assert.ok(all.some((r) => r.text.startsWith('gh project')))
@@ -138,26 +101,88 @@ test('E1: --dry-run with the token opens nothing and writes nothing', () => {
   assert.doesNotMatch(io.output.join('\n'), /Open the PR with your account/)
 })
 
-test('E1: the machine account opens, the App ticks the CodeRabbit box (no token in env)', () => {
+test('E2: the machine account opens, then comments @coderabbitai review on the PR as itself, nothing ticked', () => {
   const io = prIo({ overrides: boxResponses({ comments: [boxComment()] }) })
   pr(io, { args: WITH, config: MODE })
-  assert.equal(withMachineToken(io).length, 2)
-  const [tick] = patches(io)
-  assert.ok(tick, io.calls.map((c) => c.join(' ')).join('\n'))
-  assert.equal(tick.env, undefined)
+  assert.equal(withMachineToken(io).length, 3)
+  const [request] = posted(io)
+  assert.ok(request, io.calls.map((c) => c.join(' ')).join('\n'))
+  assert.equal(request.text, `gh api --method POST ${REPO}/issues/50/comments -f body=${REQUEST}`)
+  assert.equal(request.env.GH_TOKEN, MACHINE)
+  assert.equal(posted(io).length, 1)
+  assert.deepEqual(patches(io), [])
+  assert.match(
+    io.output.join('\n'),
+    new RegExp(`Asked CodeRabbit's review on PR #50 as the machine account ${LOGIN}`),
+  )
 })
 
-test('E1: a rerun on a PR already open reads no token and checks nothing', () => {
+test('E2: its author is read as the App, with no token in env, before the account comments', () => {
+  const io = prIo()
+  pr(io, { args: WITH, config: MODE })
+  const all = rows(io)
+  const read = all.find((r) => r.text === `gh api ${REPO}/pulls/50 --jq .user.login`)
+  assert.ok(read, all.map((r) => r.text).join('\n'))
+  assert.equal(read.env, undefined)
+  assert.ok(
+    all.findIndex((r) => r.text === read.text) <
+      all.findIndex((r) => r.text === posted(io)[0].text),
+  )
+})
+
+test('E2: a PR opened by someone else is not asked: nothing posted, the person ticks the box', () => {
+  const io = prIo({ overrides: { [`gh api ${REPO}/pulls/50 --jq .user.login`]: 'stranger\n' } })
+  pr(io, { args: WITH, config: MODE })
+  assert.deepEqual(posted(io), [])
+  assert.match(said(io), /opened by stranger, not by the machine account/)
+  assert.match(said(io), /ticks CodeRabbit's Trigger review box on PR #50, once/)
+})
+
+test('E2: a refused comment: the person ticks the box, the reason names the permission, the token never shown, Plan and Progress go on', () => {
+  const refused = new Error(`HTTP 403: Resource not accessible by personal access token ${MACHINE}`)
+  const io = prIo({
+    overrides: { 'gh api --method POST repos/worKampo/workampo/issues/50/comments': refused },
+  })
+  pr(io, { args: WITH, config: MODE })
+  assert.match(said(io), /Pull requests: Read and write/)
+  assert.match(said(io), /ticks CodeRabbit's Trigger review box on PR #50, once/)
+  assert.doesNotMatch(everything(io), new RegExp(MACHINE))
+  assert.equal(rows(io).filter((r) => r.text.startsWith('gh pr comment')).length, 2)
+})
+
+test('E2: a request already on the PR (a rerun): nothing is asked, no token read, no check', () => {
   const io = prIo({
     overrides: {
       'gh pr list': [{ url: URL_50, number: 50, isCrossRepository: false }],
-      [`gh api ${REPO}/issues/50/comments`]: '',
+      [`gh api ${REPO}/issues/50/comments`]: `${JSON.stringify({ id: 3, user: { login: LOGIN, type: 'User' }, created_at: '2026-11-18T10:41:00Z', body: REQUEST })}\n`,
     },
   })
   pr(io, { args: WITH, config: MODE })
   assert.deepEqual(checked(io), [])
+  assert.deepEqual(posted(io), [])
   assert.deepEqual(withMachineToken(io), [])
+})
+
+test('E2: a rerun on an open PR with no request asks it once, as the machine account', () => {
+  const io = prIo({
+    overrides: {
+      'gh pr list': [{ url: URL_50, number: 50, isCrossRepository: false }],
+      [`gh api ${REPO}/pulls/50/reviews`]: '',
+    },
+  })
+  pr(io, { args: WITH, config: MODE })
   assert.deepEqual(created(io), [])
+  assert.equal(checked(io).length, 1)
+  assert.equal(posted(io).length, 1)
+  assert.equal(posted(io)[0].env.GH_TOKEN, MACHINE)
+})
+
+test('E2: --dry-run says it would open and ask as the machine account and posts nothing', () => {
+  const io = prIo()
+  pr(io, { args: { ...WITH, dryRun: true }, config: MODE })
+  assert.match(said(io), /Would open the PR as the machine account/)
+  assert.match(said(io), /ask CodeRabbit's review on it as that account/)
+  assert.deepEqual(posted(io), [])
 })
 
 // E3: no usable token (the file, the account, the expiry): the person's command, with the reason.
@@ -217,13 +242,13 @@ test('E3: a token that expires exactly now counts as expired', () => {
   assert.deepEqual(created(io), [])
 })
 
-test('E1: the order is create, labels, the tick, then Plan and Progress', () => {
+test('E1: the order is create, labels, the request as the machine account, then Plan and Progress', () => {
   const io = prIo({ overrides: boxResponses({ comments: [boxComment()] }) })
   pr(io, { args: WITH, config: MODE })
   const texts = rows(io).map((r) => r.text)
   const at = (find) => texts.findIndex(find)
   const labels = at((t) => t.includes('/issues/50/labels'))
-  const tick = at((t) => t.includes('--method PATCH'))
+  const tick = at((t) => t.includes('body=@coderabbitai review'))
   const plan = at((t) => t.startsWith('gh pr comment'))
   assert.ok(labels >= 0 && labels < tick && tick < plan, texts.join('\n'))
 })
@@ -278,61 +303,6 @@ for (const [name, expires] of [
     assert.doesNotMatch(said(io), /renew|expire/i)
   })
 
-// E5: mode off or --by-person: the token is not read, the person opens, and ticks the box.
-const NOT_READ = [
-  ['the mode off', CONFIG, WITH],
-  ['--by-person', MODE, { ...WITH, byPerson: true }],
-]
-
-for (const [name, config, args] of NOT_READ)
-  test(`E5: with ${name} and the token file present, the token is not read and the person ticks the box`, () => {
-    const io = prIo()
-    const read = io.readFile
-    const readPaths = []
-    io.readFile = (path) => {
-      readPaths.push(path)
-      return read(path)
-    }
-    pr(io, { args, config })
-    assert.deepEqual(checked(io), [])
-    assert.deepEqual(withMachineToken(io), [])
-    assert.ok(!readPaths.some((path) => path.includes('agent-pr-token')))
-    assert.doesNotMatch(io.output.join('\n'), /machine account/i)
-    const out = io.output.join('\n')
-    assert.match(out, /gh pr create --repo worKampo\/workampo/)
-    assert.match(out, /tick .*Trigger review/i)
-    assert.doesNotMatch(out, /@coderabbitai review/)
-  })
-
-test('E5: with no reviewable file the person message does not ask to tick the box', () => {
-  const io = prIo({ changed: ['pnpm-lock.yaml'] })
-  pr(io, { args: WITH, config: CONFIG })
-  assert.doesNotMatch(io.output.join('\n'), /Trigger review|@coderabbitai review/)
-  assert.match(io.output.join('\n'), /no reviewable file/)
-})
-
-test('E5: the person command keeps the labels it has today', () => {
-  const io = prIo()
-  pr(io, { args: WITH, config: CONFIG })
-  const out = io.output.join('\n')
-  for (const label of ISSUE_15.labels) assert.ok(out.includes(`--label '${label.name}'`), out)
-})
-
-test('the machine account runs gh pr create only: any other gh command is refused before it runs', () => {
-  const calls = []
-  const io = { run: (command, args) => calls.push([command, ...args]) }
-  const account = { login: LOGIN, env: { GH_TOKEN: MACHINE } }
-  for (const args of [
-    ['api', 'user'],
-    ['pr', 'comment', '50'],
-    ['pr', 'merge', '50'],
-  ])
-    assert.throws(() => runAsMachine(io, { account, args }), /only opens PRs/)
-  assert.deepEqual(calls, [])
-  runAsMachine(io, { account, args: ['pr', 'create', '--title', 't'] })
-  assert.deepEqual(calls, [['gh', 'pr', 'create', '--title', 't']])
-})
-
 test('E3: GitHub refuses gh pr create after the token passed its check: the person gets the command with the reason, the token never shown', () => {
   const refused = new Error(
     `gh pr failed: GraphQL: Resource not accessible by personal access token (createPullRequest) ${MACHINE}`,
@@ -348,4 +318,16 @@ test('E3: GitHub refuses gh pr create after the token passed its check: the pers
   assert.ok(out.indexOf('could not open') < out.indexOf('Open the PR with your account'), out)
   assert.doesNotMatch(everything(io), new RegExp(MACHINE))
   assert.doesNotMatch(out, /PR opened/)
+})
+
+test('E3: a token of another account than github.machineAccount is refused: the person command, nothing opened, the token never shown', () => {
+  const other = { ...MODE, github: { ...MODE.github, machineAccount: 'someone-else' } }
+  const io = prIo()
+  pr(io, { args: WITH, config: other })
+  const out = said(io)
+  assert.match(out, new RegExp(`belongs to ${LOGIN}, not to the machine account someone-else`))
+  assert.match(out, /Open the PR with your account/)
+  assert.deepEqual(created(io), [])
+  assert.deepEqual(posted(io), [])
+  assert.doesNotMatch(everything(io), new RegExp(MACHINE))
 })

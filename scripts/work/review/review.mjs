@@ -89,7 +89,7 @@ export async function review(io, { args, config }) {
   // The same identities as trustedAuthors() in github-cli.mjs.
   const trusted = [config.github.account, `${config.github.agentsApp.name}[bot]`]
   let state
-  // What the polls did with CodeRabbit's Trigger review box: it is ticked, or asked again, once.
+  // Whether the polls asked CodeRabbit's review as the machine account: once per run.
   const memo = {}
   for (let tries = 1; ; tries++) {
     state = poll(io, { repository, number, config, trusted, args, memo })

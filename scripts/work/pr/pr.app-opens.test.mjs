@@ -4,7 +4,6 @@ import { TOKEN, writeCalls } from '../test-support/fake-io.mjs'
 import { BRANCH_15, CONFIG, ISSUE_15 } from '../test-support/fixtures.mjs'
 import { pr } from './pr.mjs'
 import {
-  boxBody,
   boxComment,
   boxResponses,
   patches,
@@ -14,8 +13,9 @@ import {
   requestPosts,
 } from './pr.test-support.mjs'
 
-// Ticket 496, E1: with `work.noCustomers` and `work.appOpensPrs` on, `pnpm work pr` opens the PR as the App and asks
-// the review (ticket 500: by ticking CodeRabbit's "Trigger review" box, no longer with a comment). `--by-person` is the person's flow (the fallback). `--part` marks a ticket
+// Ticket 496, E1: with `work.noCustomers` and `work.appOpensPrs` on, `pnpm work pr` opens the PR as the App. Ticket 500,
+// E2: CodeRabbit ignores a bot's request, so the App neither ticks the box nor comments: the person ticks it once
+// (only the machine account asks, see pr.machine-account.test.mjs). `--by-person` is the person's flow (the fallback). `--part` marks a ticket
 // that has more PRs to come with the label `pr:more`.
 
 const NO_CUSTOMERS = {
@@ -62,16 +62,20 @@ test('E1: with work.noCustomers and work.appOpensPrs on, the App opens the PR it
   assert.doesNotMatch(io.output.join('\n'), /Open the PR with your account/)
 })
 
-test('E1: and it ticks the Trigger review box on the PR it opened, after opening it, instead of commenting', () => {
+test('E2: the App opens the PR and does not ask the review: no tick, no comment, the person ticks the box once', () => {
   const io = prIo(boxResponses({ comments: [boxComment()] }))
   pr(io, { args: WITH, config: NO_CUSTOMERS })
   const calls = io.calls.map((c) => c.join(' '))
-  const openAt = calls.findIndex((c) => c.startsWith('gh pr create'))
-  const tickAt = calls.findIndex((c) => c.startsWith('gh api --method PATCH'))
-  assert.ok(openAt >= 0 && tickAt > openAt, calls.join('\n'))
-  assert.deepEqual(JSON.parse(patches(io)[0].input), { body: boxBody(true) })
+  assert.ok(
+    calls.some((c) => c.startsWith('gh pr create')),
+    calls.join('\n'),
+  )
+  assert.deepEqual(patches(io), [])
   assert.deepEqual(requestPosts(io), [])
   assert.ok(!requestsReview(io))
+  const out = io.output.join('\n')
+  assert.match(out, /The person ticks CodeRabbit's Trigger review box on PR #50, once/)
+  assert.match(out, /CodeRabbit ignores a bot's request/)
 })
 
 test('E1: with work.noCustomers off, pr still prints the command for the person and opens nothing', () => {
@@ -224,6 +228,7 @@ test('on a PR already open, Plan and Progress go to its number', () => {
   const io = prIo({
     'gh pr list': [{ url: 'u', number: 61, isCrossRepository: false }],
     'gh api repos/worKampo/workampo/issues/61/comments': '',
+    'gh api repos/worKampo/workampo/pulls/61/reviews': '',
   })
   pr(io, { args: WITH, config: NO_CUSTOMERS })
   const calls = comments(io)
@@ -251,16 +256,19 @@ const APP_COMMENT = (body) =>
   `${JSON.stringify({ body, user: { login: `${CONFIG.github.agentsApp.name}[bot]`, type: 'Bot' } })}\n`
 const OPEN_PR = [{ url: 'u', number: 61, isCrossRepository: false }]
 
-test('a rerun on an open PR without a request ticks the Trigger review box once, not a comment', () => {
+test('a rerun on an open PR without a request and without a machine account token ticks nothing: the person ticks the box once', () => {
   const io = prIo({
     'gh pr list': OPEN_PR,
     ...boxResponses({ pr: 61, comments: [boxComment()] }),
   })
   pr(io, { args: WITH, config: NO_CUSTOMERS })
-  assert.equal(patches(io).length, 1)
-  assert.equal(patches(io)[0].text, `gh api --method PATCH ${REPO}/issues/comments/900 --input -`)
+  assert.deepEqual(patches(io), [])
+  assert.deepEqual(requestPosts(io), [])
   assert.equal(io.inputs.filter((text) => text.trim() === REQUEST).length, 0)
   assert.deepEqual(asked(io), [])
+  const out = io.output.join('\n')
+  assert.match(out, /No machine account token/)
+  assert.match(out, /person ticks CodeRabbit's Trigger review box on PR #61, once/)
 })
 
 test('a rerun on an open PR that already has the App request does not ask again', () => {
@@ -270,4 +278,6 @@ test('a rerun on an open PR that already has the App request does not ask again'
   })
   pr(io, { args: WITH, config: NO_CUSTOMERS })
   assert.equal(io.inputs.filter((text) => text.trim() === REQUEST).length, 0)
+  assert.deepEqual(requestPosts(io), [])
+  assert.doesNotMatch(io.output.join('\n'), /person ticks/)
 })

@@ -1,13 +1,17 @@
-// CodeRabbit's "Trigger review" box, in its summary comment: in the no-customers mode the App asks
-// the review by ticking it, once. A request was already made when a trusted author commented
-// "@coderabbitai review", CodeRabbit submitted a review with a body, the box is ticked, or a trusted
-// editor edited the box's comment (its edit history). Only the box's line of CodeRabbit's text is
-// read, and only that line is changed.
+// Asking CodeRabbit's review. CodeRabbit ignores a bot's request, its tick of the "Trigger review"
+// box as much as its comment (ticket 500): in the no-customers mode the machine account, a user,
+// comments "@coderabbitai review" on the PR it opened. A request was already made when a trusted
+// author commented it, CodeRabbit submitted a review with a body, the box is ticked, or a trusted
+// editor edited the box's comment (its edit history: the person's tick). Only the box's line of
+// CodeRabbit's text is read, never changed.
+import { askAsMachine, machineAccount, REQUEST } from '../pr/machine-account.mjs'
 import { ghList, isCodeRabbit } from '../review/reviewers.mjs'
+import { latestCommentNotice } from './notice.mjs'
 
 const BOX =
   /^(\s*(?:>\s*)?- \[)([ xX])(\] <!--\s*\{\s*"checkboxId"\s*:\s*"[^"]+"\s*\}\s*--> Trigger review\s*)$/
-export const REQUEST = '@coderabbitai review'
+
+export { REQUEST }
 export const ASKS = /^@coderabbitai review\b/i
 const HISTORY =
   'query($id: ID!) { node(id: $id) { ... on IssueComment { userContentEdits(first: 100) { nodes { editedAt editor { login } } } } } }'
@@ -22,16 +26,6 @@ export function findBox(body) {
   const at = lines.findIndex((line) => BOX.test(line))
 
   return at < 0 ? null : { at, isTicked: lines[at].match(BOX)[2] !== ' ' }
-}
-
-// The body with only the box's line ticked; null when there is no unticked box.
-export function tickBody(body) {
-  const box = findBox(body)
-  if (!box || box.isTicked) return null
-  const lines = body.split('\n')
-  lines[box.at] = lines[box.at].replace(BOX, '$1x$3')
-
-  return lines.join('\n')
 }
 
 // CodeRabbit's comments holding a box, ticked or not, oldest first.
@@ -78,51 +72,73 @@ export function readEdits(io, boxes) {
 }
 
 export const historyLine = (number) =>
-  `Could not read the edit history of CodeRabbit's comment on PR #${number}: nothing is ticked nor asked (a second request would cost a review).`
+  `Could not read the edit history of CodeRabbit's comment on PR #${number}: the review is not asked (a second request would cost a review).`
 
-export function askByComment(io, { repository, number }) {
-  io.run('gh', ['pr', 'comment', String(number), '--repo', repository, '--body-file', '-'], {
-    input: `${REQUEST}\n`,
-  })
+// When the newest request was made: a trusted request comment or a trusted edit of the box; NaN
+// without one (a box ticked by someone else has no time).
+function requestedAt({ comments, edited, trusted }) {
+  const times = [
+    ...comments.filter((c) => isRequest(c, trusted)).map((c) => ms(c.created_at)),
+    ms(edited?.at),
+  ].filter((time) => !Number.isNaN(time))
+
+  return times.length ? Math.max(...times) : Number.NaN
 }
 
-// Ticks the newest box as the App, after reading its comment again: a box ticked meanwhile is left
-// alone. The whole body is written back, so a summary CodeRabbit edits between the read and the
-// write loses that edit until its next one: a window of one request, accepted. A refused edit falls
-// back to the App's comment. Gives 'ticked', 'asked' or null.
-export function tickBox(io, { repository, number, box, ask }) {
-  const path = `repos/${repository}/issues/comments/${box.id}`
-  const body = tickBody(JSON.parse(io.run('gh', ['api', path])).body)
-  if (body === null) return null
-  try {
-    io.run('gh', ['api', '--method', 'PATCH', path, '--input', '-'], {
-      input: JSON.stringify({ body }),
-    })
-  } catch {
-    ask()
-    io.log(
-      `The App could not tick CodeRabbit's Trigger review box on PR #${number}: it asked with ${REQUEST} instead. Note it in the issue.`,
-    )
+// Whether the review is to be asked now: CodeRabbit has not reviewed, and no request was made, or
+// its limit notice came after the newest request and has run out. CodeRabbit does not start by
+// itself when its limit resets, so a request it answered with the limit is asked once more, after.
+export function needsRequest({ comments, reviews, edits, trusted, now }) {
+  if (reviews.some((r) => isCodeRabbit(r) && hasBody(r))) return false
+  const state = triggerState({ comments, reviews, edits, trusted })
+  if (!state.isMade) return true
+  const notice = latestCommentNotice(comments)
+  if (notice?.cause !== 'limit' || notice.minutes == null) return false
+  const at = ms(notice.at)
+  const asked = requestedAt({ comments, edited: state.edited, trusted })
+
+  return !(at <= asked) && now >= at + notice.minutes * 60_000
+}
+
+// The machine account asks the review once, when it is to be asked, on a PR it opened. `account`
+// is the one that opened it, or null to read the token now. Gives 'asked', or null with the line
+// for the person said (the person ticks the box then). `memo` lives across the polls of one run.
+export function askReview(io, options) {
+  const { repository, number, config, comments, reviews, edits, trusted, args = {} } = options
+  const { memo = {} } = options
+  if (memo.isDone) return null
+  if (!needsRequest({ comments, reviews, edits, trusted, now: io.now().getTime() })) return null
+  memo.isDone = true
+  if (args.dryRun) {
+    io.log(`Would comment ${REQUEST} on PR #${number} as the machine account.`)
+    return null
+  }
+  const account = options.account ?? machineAccount(io, config)
+  const asked = account.login ? askAsMachine(io, { account, repository, number }) : account
+  if (asked.isAsked) {
+    io.log(`Asked CodeRabbit's review on PR #${number} as the machine account ${account.login}.`)
     return 'asked'
   }
-  io.log(`Ticked CodeRabbit's Trigger review box on PR #${number}, as the App.`)
+  io.log(`${asked.reason} The person ticks CodeRabbit's Trigger review box on PR #${number}, once.`)
 
-  return 'ticked'
+  return null
 }
 
-// `pnpm work pr`: asks the review once, by the box, when no request was made. `ask` is the App's
-// comment of `pr` (it honours --dry-run).
-export function triggerReview(io, { repository, number, comments, trusted, ask, args }) {
+// `pnpm work pr`: right after the machine account opens the PR, or on a rerun, it asks the review
+// when no request was made (a PR just opened has no review to read). `account` is this run's: the
+// one that opened the PR, or { reason } when it could not (the App or nobody opened it then).
+export function triggerReview(io, options) {
+  const { repository, number, config, comments, trusted, account, args } = options
   if (comments.some((c) => isRequest(c, trusted))) return
-  const boxes = boxComments(comments)
-  if (!boxes.length)
+  if (account?.reason)
     return io.log(
-      `CodeRabbit's Trigger review box is not on the PR yet: pnpm work review ${number} ticks it.`,
+      `The person ticks CodeRabbit's Trigger review box on PR #${number}, once: CodeRabbit ignores a bot's request.`,
     )
-  const edits = readEdits(io, boxes)
+  const boxes = boxComments(comments)
+  const edits = boxes.length ? readEdits(io, boxes) : []
   if (!edits) return io.log(historyLine(number))
-  const reviews = ghList(io, { path: `repos/${repository}/pulls/${number}/reviews` })
-  if (triggerState({ comments, reviews, edits, trusted }).isMade) return
-  if (args.dryRun) return io.log(`Would tick CodeRabbit's Trigger review box on PR #${number}.`)
-  tickBox(io, { repository, number, box: boxes.at(-1), ask })
+  const reviews = account?.url
+    ? []
+    : ghList(io, { path: `repos/${repository}/pulls/${number}/reviews` })
+  askReview(io, { repository, number, config, comments, reviews, edits, trusted, account, args })
 }

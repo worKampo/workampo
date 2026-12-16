@@ -1,5 +1,6 @@
-// The machine account opens the PR in the no-customers mode: CodeRabbit reviews a member's PR,
-// not a bot's. Its token stays in this file's functions and travels only in a child's env.
+// The machine account opens the PR in the no-customers mode and asks CodeRabbit's review on it:
+// CodeRabbit reviews a member's PR, not a bot's, and ignores a bot's request. Its token stays in
+// this file's functions and travels only in a child's env.
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
@@ -7,10 +8,13 @@ const SHOWN_PATH = '~/.workampo/agent-pr-token'
 const BOOTSTRAP = 'docs/process/bootstrap.md'
 const EXPIRATION = 'github-authentication-token-expiration'
 const WARN_WITHIN = 7 * 24 * 60 * 60 * 1000
+export const REQUEST = '@coderabbitai review'
+const COMMENTS = /^repos\/[\w.-]+\/[\w.-]+\/issues\/\d+\/comments$/
 const STAMP = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})\s*(UTC|GMT|Z|[+-]\d{2}:?\d{2})?$/i
 
 // A usable token gives { login, env, warning? }; otherwise { reason }, the line the person reads.
-export function machineAccount(io) {
+// With github.machineAccount in the config, a token of another account is refused.
+export function machineAccount(io, config) {
   const path = join(homedir(), '.workampo', 'agent-pr-token')
   const token = io.exists(path) ? io.readFile(path).trim() : ''
   if (!token)
@@ -23,6 +27,12 @@ export function machineAccount(io) {
   if (!answer)
     return {
       reason: `GitHub rejected the machine account token (expired or revoked): renew it (${BOOTSTRAP}).`,
+    }
+
+  const expected = config?.github?.machineAccount
+  if (expected && answer.login !== expected)
+    return {
+      reason: `The token in ${SHOWN_PATH} belongs to ${answer.login}, not to the machine account ${expected} (github.machineAccount in project.yaml).`,
     }
 
   const expiry = answer.expiry
@@ -38,11 +48,24 @@ export function machineAccount(io) {
   return { login: answer.login, env, warning }
 }
 
+// The two calls the account may make (ADR-0093): open a PR, and comment exactly REQUEST on one.
+const isCreate = (args) => args[0] === 'pr' && args[1] === 'create'
+const isRequest = (args) =>
+  args.length === 6 &&
+  args[0] === 'api' &&
+  args[1] === '--method' &&
+  args[2] === 'POST' &&
+  COMMENTS.test(args[3]) &&
+  args[4] === '-f' &&
+  args[5] === `body=${REQUEST}`
+
 // gh's own error could quote what it was given: only a redacted message leaves this function.
-// The account opens the PR and nothing else (ADR-0093): any other gh command is refused here.
+// Any gh command but those two is refused here.
 export function runAsMachine(io, { account, args }) {
-  if (args[0] !== 'pr' || args[1] !== 'create')
-    throw new Error(`The machine account only opens PRs: gh ${args[0]} ${args[1]} is refused.`)
+  if (!isCreate(args) && !isRequest(args))
+    throw new Error(
+      `The machine account only opens PRs and asks CodeRabbit's review on them: gh ${args[0]} ${args[1]} is refused.`,
+    )
   try {
     return io.run('gh', args, { env: account.env })
   } catch (error) {
@@ -51,16 +74,38 @@ export function runAsMachine(io, { account, args }) {
   }
 }
 
-// Opens the PR as the machine account: { login, url }, or { reason } when GitHub refuses it after
-// the token passed its check (an access the account lacks), so the person's command follows.
+// Opens the PR as the machine account: the account with its { url }, or { reason } when GitHub
+// refuses it after the token passed its check (an access the account lacks), so the person's
+// command follows.
 export function openAsMachine(io, { account, args }) {
   try {
-    return { login: account.login, url: runAsMachine(io, { account, args }).trim() }
+    return { ...account, url: runAsMachine(io, { account, args }).trim() }
   } catch (error) {
     return {
       reason: `The machine account could not open the PR (${error.message}): check that the account is a member of the organization and that its token's Resource owner is the organization, with this repo selected and approved (${BOOTSTRAP}).`,
     }
   }
+}
+
+// Comments REQUEST, as the machine account, on a PR it opened: its author is read as the App
+// first, so the account never comments on anyone else's PR. Gives { isAsked: true } or { reason }.
+export function askAsMachine(io, { account, repository, number }) {
+  const pr = `repos/${repository}/pulls/${number}`
+  const author = io.run('gh', ['api', pr, '--jq', '.user.login']).trim()
+  if (author !== account.login)
+    return {
+      reason: `PR #${number} was opened by ${author}, not by the machine account ${account.login}: it does not ask the review there.`,
+    }
+  const args = ['api', '--method', 'POST', `repos/${repository}/issues/${number}/comments`]
+  try {
+    runAsMachine(io, { account, args: [...args, '-f', `body=${REQUEST}`] })
+  } catch (error) {
+    return {
+      reason: `The machine account could not comment ${REQUEST} on PR #${number} (${error.message}): its token needs «Pull requests: Read and write» (${BOOTSTRAP}).`,
+    }
+  }
+
+  return { isAsked: true }
 }
 
 // The status line and headers, a blank line, the JSON body. Any failure counts as rejected and is

@@ -1,136 +1,68 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { review } from './review.mjs'
+import { CODERABBIT, CONFIG, fakeIo, HEAD, lines, REPO, request } from './review.test-support.mjs'
+
+// Ticket 500, E2 in `review` (the fake clock reads 2026-12-14 12:00 UTC): CodeRabbit ignores a bot's
+// request, so in the no-customers mode the machine account comments `@coderabbitai review` once per
+// run when no request was made (and once more after a limit notice that ran out); a trusted edit of
+// CodeRabbit's "Trigger review" box comment is a request for the wait and the backup reviewer.
+// Outside the mode the person ticks and nothing is posted. The App ticks and posts nothing.
+
 import {
-  CODERABBIT,
-  CONFIG,
-  fakeIo,
-  HEAD,
-  lines,
-  NOW,
-  prResponses,
-  REPO,
-  request,
-} from './review.test-support.mjs'
+  APP,
+  AT,
+  boxResponses,
+  checks,
+  edit,
+  LOGIN,
+  MACHINE,
+  ON,
+  PERSON,
+  pairs,
+  patches,
+  REVIEW,
+  requestPosts,
+  run,
+  withMachineToken,
+  withTokenFile,
+} from '../coderabbit/trigger-poll.test-support.mjs'
 
-// Ticket 500, E2 in `review` (the fake clock reads 2026-12-14 12:00 UTC): in the no-customers mode every
-// poll ticks CodeRabbit's "Trigger review" box as the App when no request was made; a trusted edit of
-// the box comment is a request for the wait and the backup reviewer; no reaction in 5 minutes falls
-// back to one `@coderabbitai review` comment. Outside the mode the person ticks and nothing is posted.
-
-// Ticket 500: CodeRabbit's "Trigger review" box in its summary comment, and the world around it:
-// the box ticks when the App PATCHes the comment (and the history then shows the App's edit).
-const BOX = 900
-const BOX_ID = 'e9bb8d72-00e8-4f67-9cb2-caf3b22574fe'
-const boxBody = (isTicked = false) =>
-  [
-    'Walkthrough of the changes.',
-    '',
-    '<!-- This is an auto-generated comment: skip review by coderabbit.ai -->',
-    '',
-    '> [!IMPORTANT]',
-    `> - [${isTicked ? 'x' : ' '}] <!-- {"checkboxId":"${BOX_ID}"} --> Trigger review`,
-    '> ',
-    '> This repository does not receive automatic reviews because it has fewer than 10 stars.',
-    '>',
-    '> - [ ] <!-- {"checkboxId":"other"} --> Another option',
-    '',
-    '<!-- end of auto-generated comment: skip review by coderabbit.ai -->',
-  ].join('\n')
-const boxComment = ({ isTicked = false, at = '2026-12-14T11:00:00Z', user = CODERABBIT } = {}) => ({
-  id: BOX,
-  node_id: `IC_box${BOX}`,
-  user,
-  created_at: at,
-  updated_at: at,
-  body: boxBody(isTicked),
-})
-// GraphQL gives a bot's login without "[bot]".
-const edit = (login, at) => ({
-  editedAt: at,
-  editor: { login, __typename: login === 'workampo-dev' ? 'User' : 'Bot' },
-})
-
-// Responses of a PR with the box: `others` are the other issue comments (after the box), `edits` the
-// box comment's history, newest first; a `history` Error makes it unreadable, a `patch` Error makes
-// the App's tick refused.
-function boxResponses({
-  others = [],
-  edits = [],
-  isTicked = false,
-  box = true,
-  history,
-  patch = '{}',
-  ...rest
-} = {}) {
-  const world = { isTicked, edits: [...edits] }
-  const comment = () => boxComment({ isTicked: world.isTicked })
-  return {
-    ...prResponses({ checks: [{ name: 'CodeRabbit', status: 'completed' }], ...rest }),
-    [`gh api ${REPO}/pulls/7/reviews`]: lines(rest.reviews ?? []),
-    [`gh api ${REPO}/issues/7/comments`]: () => lines([...(box ? [comment()] : []), ...others]),
-    // Re-read: the whole comment, or its body when a --jq asks for it.
-    [`gh api ${REPO}/issues/comments/${BOX}`]: (args) =>
-      args.includes('--jq') ? comment().body : JSON.stringify(comment()),
-    [`gh api --method PATCH ${REPO}/issues/comments/${BOX}`]: () => {
-      if (patch instanceof Error) return patch
-      world.isTicked = true
-      world.edits.unshift(edit('workampo-agents', NOW))
-      return patch
-    },
-    'gh api graphql': () =>
-      history ?? JSON.stringify({ data: { node: { userContentEdits: { nodes: world.edits } } } }),
-    'gh pr comment': '',
-    'gh api --method POST': '{}',
-  }
-}
-
-const pairs = (io) => io.calls.map((call) => ({ call, text: call.join(' '), ...call.options }))
-const patches = (io) => pairs(io).filter((p) => p.text.includes('--method PATCH'))
-// The App's "@coderabbitai review": a PR comment or an API post, the text as an argument or on stdin.
-const requestPosts = (io) =>
-  pairs(io).filter(
-    (p) =>
-      !p.text.includes('PATCH') &&
-      (p.call[1] === 'pr' || p.text.includes('--method POST')) &&
-      (p.input?.trim() === '@coderabbitai review' ||
-        p.call.some(
-          (arg) => arg === '@coderabbitai review' || arg === 'body=@coderabbitai review',
-        ) ||
-        /"body":\s*"@coderabbitai review"/.test(p.input ?? '')),
-  )
-
-const ON = { ...CONFIG, work: { noCustomers: true } }
-const AT = (minutesAgo) =>
-  new Date(Date.parse('2026-12-14T12:00:00Z') - minutesAgo * 60_000)
-    .toISOString()
-    .replace('.000Z', 'Z')
-const APP = 'workampo-agents'
-const PERSON = 'workampo-dev'
-const CHECKS = [{ name: 'CodeRabbit', status: 'completed' }]
-
-async function run({ config = ON, args = { numbers: [7] }, ...setup } = {}) {
-  const io = fakeIo(boxResponses(setup))
-  let error
-  try {
-    await review(io, { args, config })
-  } catch (caught) {
-    error = caught
-  }
-  return { io, error, report: io.output.join('\n') }
-}
-
-test('E2: in the mode, review ticks the box as the App when no request was made', async () => {
-  const { io, error } = await run()
+test('E2: in the mode, review asks the review as the machine account when no request was made', async () => {
+  const { io, error, report } = await run()
   assert.equal(error, undefined)
-  assert.equal(patches(io).length, 1)
-  assert.equal(patches(io)[0].text, `gh api --method PATCH ${REPO}/issues/comments/900 --input -`)
-  assert.equal(patches(io)[0].env, undefined)
-  assert.deepEqual(JSON.parse(patches(io)[0].input), { body: boxBody(true) })
-  assert.deepEqual(requestPosts(io), [])
+  assert.equal(requestPosts(io).length, 1)
+  assert.equal(
+    requestPosts(io)[0].text,
+    `gh api --method POST ${REPO}/issues/7/comments -f body=${REVIEW}`,
+  )
+  assert.equal(requestPosts(io)[0].env.GH_TOKEN, MACHINE)
+  assert.deepEqual(patches(io), [])
+  assert.match(report, /Asked CodeRabbit's review on PR #7 as the machine account workampo-agent/)
+  assert.match(report, /CodeRabbit still reviewing PR #7/)
 })
 
-test('E2: with --wait every poll looks, but the box is ticked once', async () => {
+test('E2: the token is only in the env of the check and of the comment, never in args, output or input', async () => {
+  const { io, report } = await run()
+  assert.deepEqual(
+    withMachineToken(io).map((p) => p.text.split(' ').slice(0, 3).join(' ')),
+    ['gh api --include', 'gh api --method'],
+  )
+  assert.equal(checks(io).length, 1)
+  const seen = [report, ...io.calls.map((c) => c.join(' ')), ...pairs(io).map((p) => p.input ?? '')]
+  assert.ok(!seen.join('\n').includes(MACHINE))
+})
+
+test('E2: the author of the PR is read as the App, with no token, before the account comments', async () => {
+  const { io } = await run()
+  const all = pairs(io).map((p) => p.text)
+  const read = all.indexOf(`gh api ${REPO}/pulls/7 --jq .user.login`)
+  assert.ok(read >= 0, all.join('\n'))
+  assert.equal(pairs(io)[read].env, undefined)
+  assert.ok(read < all.findIndex((t) => t.includes(`body=${REVIEW}`)))
+})
+
+test('E2: with --wait every poll looks, but the request is made once', async () => {
   const done = {
     name: 'CodeRabbit',
     status: 'completed',
@@ -142,78 +74,168 @@ test('E2: with --wait every poll looks, but the box is ticked once', async () =>
   responses[`gh api ${REPO}/commits/${HEAD}/check-runs`] = () =>
     lines(io.sleeps.length ? [done] : [{ name: 'CodeRabbit', status: 'in_progress' }])
   io = fakeIo(responses)
+  withTokenFile(io)
   await review(io, { args: { numbers: [7], wait: true }, config: ON })
   assert.equal(io.sleeps.length, 1)
-  assert.equal(patches(io).length, 1)
+  assert.equal(requestPosts(io).length, 1)
+  assert.equal(checks(io).length, 1)
 })
 
-test('E2: --dry-run ticks nothing, posts nothing and says it would tick', async () => {
-  const { io, report } = await run({ args: { numbers: [7], dryRun: true } })
-  assert.deepEqual(patches(io), [])
+test('E2: --dry-run says it would comment as the machine account, posts nothing and reads no token', async () => {
+  const { io, report, touched } = await run({ args: { numbers: [7], dryRun: true } })
   assert.deepEqual(requestPosts(io), [])
-  assert.match(report, /would tick/i)
+  assert.deepEqual(patches(io), [])
+  assert.match(report, /Would comment @coderabbitai review on PR #7 as the machine account\./)
+  assert.deepEqual(touched, [])
+  assert.deepEqual(checks(io), [])
 })
 
-test('E2: outside the mode review never ticks nor comments: the person ticks the box', async () => {
-  const { io } = await run({ config: CONFIG })
-  assert.deepEqual(patches(io), [])
-  assert.deepEqual(requestPosts(io), [])
+for (const [name, config] of [
+  ['the mode off', { ...ON, work: {} }],
+  ['no work config and no machine account', CONFIG],
+])
+  test(`E2: outside the mode (${name}) review never asks, ticks nor reads the token: the person ticks the box`, async () => {
+    const { io, touched } = await run({ config })
+    assert.deepEqual(requestPosts(io), [])
+    assert.deepEqual(patches(io), [])
+    assert.deepEqual(touched, [])
+    assert.deepEqual(checks(io), [])
+  })
+
+test('E2: with no box on the PR it still asks: the comment needs no box', async () => {
+  const { io } = await run({ box: false })
+  assert.equal(requestPosts(io).length, 1)
 })
 
 for (const [name, setup] of [
-  ['no box on the PR', { box: false }],
   ['a ticked box', { isTicked: true }],
   ['a trusted request comment', { others: [request(PERSON, AT(3))] }],
+  ["the machine account's request comment", { others: [request(LOGIN, AT(3))] }],
+  ["the App's request comment", { others: [request(`${APP}[bot]`, AT(3))] }],
+  [
+    'a CodeRabbit review with a body',
+    {
+      reviews: [
+        { id: 3, user: CODERABBIT, submitted_at: AT(4), body: 'Actionable comments posted: 0' },
+      ],
+    },
+  ],
 ])
-  test(`E2: with ${name} nothing is ticked`, async () => {
-    const { io } = await run(setup)
-    assert.deepEqual(patches(io), [])
+  test(`E2: with ${name} nothing is asked and the token is not read`, async () => {
+    const { io, touched } = await run(setup)
     assert.deepEqual(requestPosts(io), [])
+    assert.deepEqual(patches(io), [])
+    assert.deepEqual(touched, [])
+    assert.deepEqual(checks(io), [])
   })
 
-test('E2: --reply never ticks', async () => {
+test('E2: --reply never asks', async () => {
   const args = { numbers: [7], reply: '101', notApplicable: 'out of scope' }
   const { io } = await run({ args })
-  assert.deepEqual(patches(io), [])
+  assert.deepEqual(requestPosts(io), [])
   assert.ok(!io.calls.some((c) => c.includes('graphql')))
 })
 
-test('E2: --reviewer-clean never ticks', async () => {
+test('E2: --reviewer-clean never asks', async () => {
   const args = { numbers: [7], reviewerClean: true, reviewedSha: HEAD }
   const { io } = await run({ args })
-  assert.deepEqual(patches(io), [])
+  assert.deepEqual(requestPosts(io), [])
   assert.ok(!io.calls.some((c) => c.includes('graphql')))
 })
 
-test('review never reads the machine account token file nor checks it', async () => {
-  const io = fakeIo(boxResponses({}))
-  const touched = []
-  io.exists = (path) => touched.push(path)
-  io.readFile = (path) => touched.push(path)
-  await review(io, { args: { numbers: [7] }, config: ON })
-  assert.deepEqual(touched, [])
-  assert.ok(!io.calls.some((c) => c.includes('--include')))
+test('review reads and checks the machine account token only when it must ask: never on --reply, --reviewer-clean, with a request there or outside the mode', async () => {
+  const asks = await run()
+  assert.ok(asks.touched.some((path) => path.includes('agent-pr-token')))
+  assert.equal(checks(asks.io).length, 1)
+  for (const setup of [
+    { args: { numbers: [7], reply: '101', notApplicable: 'out of scope' } },
+    { args: { numbers: [7], reviewerClean: true, reviewedSha: HEAD } },
+    { others: [request(PERSON, AT(3))] },
+    { config: CONFIG },
+  ]) {
+    const quiet = await run(setup)
+    assert.deepEqual(quiet.touched, [])
+    assert.deepEqual(checks(quiet.io), [])
+  }
 })
 
-test('E2: a trusted edit in the history is a request: nothing is ticked and CodeRabbit is waited for', async () => {
-  const { io, report } = await run({ edits: [edit(PERSON, AT(10))] })
-  assert.deepEqual(patches(io), [])
+test('E2: a token of another account than github.machineAccount is refused: nothing is posted and the person ticks', async () => {
+  const other = { ...ON, github: { ...ON.github, machineAccount: 'someone-else' } }
+  const { io, report } = await run({ config: other })
+  assert.deepEqual(requestPosts(io), [])
+  assert.match(report, /belongs to workampo-agent, not to the machine account someone-else/)
+  assert.match(report, /person ticks CodeRabbit's Trigger review box on PR #7, once/)
+})
+
+test('E2: no token file: nothing is asked and the person ticks the box, once', async () => {
+  const io = fakeIo(boxResponses({}))
+  io.exists = () => false
+  io.readFile = () => ''
+  await review(io, { args: { numbers: [7] }, config: ON })
+  assert.deepEqual(requestPosts(io), [])
+  assert.match(io.output.join('\n'), /No machine account token/)
+  assert.match(io.output.join('\n'), /person ticks CodeRabbit's Trigger review box on PR #7, once/)
+})
+
+test('E2: a PR opened by someone else is never commented by the machine account', async () => {
+  const { io, report } = await run({ author: 'stranger' })
+  assert.deepEqual(requestPosts(io), [])
+  assert.match(report, /opened by stranger, not by the machine account/)
+  assert.match(report, /person ticks CodeRabbit's Trigger review box on PR #7, once/)
+})
+
+test('E2: a refused comment: the person ticks the box, the reason names the permission, the token never shown', async () => {
+  const { io, report } = await run({ post: new Error(`HTTP 403 ${MACHINE}`) })
+  assert.equal(requestPosts(io).length, 1)
+  assert.match(report, /Pull requests: Read and write/)
+  assert.match(report, /person ticks CodeRabbit's Trigger review box on PR #7, once/)
+  assert.ok(!report.includes(MACHINE))
+})
+
+test('E2: a trusted edit in the history is a request: nothing is asked and CodeRabbit is waited for', async () => {
+  const { io, report, touched } = await run({ edits: [edit(PERSON, AT(10))] })
+  assert.deepEqual(requestPosts(io), [])
+  assert.deepEqual(touched, [])
   assert.match(report, /CodeRabbit still reviewing PR #7/)
 })
 
-test('E2: the edit history unreadable: nothing is ticked, nothing is asked, and it says so', async () => {
-  const { io, report } = await run({ history: new Error('HTTP 502') })
-  assert.deepEqual(patches(io), [])
+test("E2: a person's tick in the edit history is a request even with older notices on the PR", async () => {
+  const { io } = await run({ edits: [edit(PERSON, AT(10))], isTicked: true })
   assert.deepEqual(requestPosts(io), [])
+})
+
+test('E2: the edit history unreadable: nothing is asked, and it says so', async () => {
+  const { io, report } = await run({ history: new Error('HTTP 502') })
+  assert.deepEqual(requestPosts(io), [])
+  assert.deepEqual(patches(io), [])
   assert.match(report, /history/i)
 })
 
-test('E2: a refused tick: the App comments @coderabbitai review once and says it could not tick', async () => {
-  const { io, report } = await run({ patch: new Error('HTTP 403') })
+// CodeRabbit answered the request with its limit notice: asked once more only after it ran out.
+const LIMIT = '> ## Review limit reached\n>\n> Next included review available in 41 minutes.'
+const limit = (minutesAgo) => ({
+  id: 30,
+  user: CODERABBIT,
+  created_at: AT(minutesAgo),
+  updated_at: AT(minutesAgo),
+  body: LIMIT,
+})
+
+test('E2: a request, then a limit notice still in force: no new request', async () => {
+  const { io, touched } = await run({ others: [request(LOGIN, AT(60)), limit(10)] })
+  assert.deepEqual(requestPosts(io), [])
+  assert.deepEqual(touched, [])
+})
+
+test('E2: a request, then a limit notice that has run out: one new request', async () => {
+  const { io, report } = await run({ others: [request(LOGIN, AT(100)), limit(60)] })
   assert.equal(requestPosts(io).length, 1)
-  assert.match(report, /could not tick/i)
-  assert.match(report, /@coderabbitai review/)
-  assert.match(report, /issue/)
+  assert.match(report, /Asked CodeRabbit's review on PR #7 as the machine account/)
+})
+
+test('E2: a limit notice older than the request is no reason to ask again', async () => {
+  const { io } = await run({ others: [limit(100), request(LOGIN, AT(60))] })
+  assert.deepEqual(requestPosts(io), [])
 })
 
 // A trusted edit counts for the wait and for the backup reviewer exactly as a comment at that time.
@@ -269,58 +291,16 @@ test('E2: the newest trusted edit is the request, whoever edited after it', asyn
   assert.doesNotMatch(report, PROPOSES)
 })
 
-// No reaction: a tick 5 minutes ago or more with nothing from CodeRabbit since, in the mode.
-const TICK = (minutesAgo) => ({ isTicked: true, edits: [edit(APP, AT(minutesAgo))] })
-const answered = { id: 20, user: CODERABBIT, created_at: AT(4), body: 'Revisaré los cambios.' }
-
-test('E2: a tick exactly 5 minutes ago and nothing from CodeRabbit: the fallback fires', async () => {
-  const { io, report } = await run({ ...TICK(5), checks: CHECKS })
-  assert.equal(requestPosts(io).length, 1)
-  assert.match(report, /did not react/i)
-})
-
-test('E2: a tick 6 minutes ago and nothing from CodeRabbit: one @coderabbitai review and it says so', async () => {
-  const { io, report } = await run({ ...TICK(6), checks: CHECKS })
-  assert.equal(requestPosts(io).length, 1)
-  assert.equal(requestPosts(io)[0].env, undefined)
-  assert.match(report, /did not react/i)
-  assert.match(report, /issue/)
-})
-
-test('E2: a user named like the App asking after the tick does not hold back the fallback', async () => {
-  const { io, report } = await run({ ...TICK(6), checks: CHECKS, others: [request(APP, AT(2))] })
-  assert.equal(requestPosts(io).length, 1)
-  assert.match(report, /did not react/i)
-})
-
-for (const [name, setup, config = ON] of [
-  ['a tick 3 minutes ago', TICK(3)],
-  [
-    'a CodeRabbit check run started after the tick',
-    { ...TICK(6), checks: [{ name: 'CodeRabbit', status: 'in_progress', started_at: AT(4) }] },
-  ],
-  ['a CodeRabbit comment after the tick', { ...TICK(6), others: [answered] }],
-  [
-    'a CodeRabbit edit after the tick',
-    { ...TICK(6), edits: [edit('coderabbitai', AT(4)), edit(APP, AT(6))] },
-  ],
-  [
-    'a CodeRabbit review with a body after the tick',
-    {
-      ...TICK(6),
-      reviews: [
-        { id: 3, user: CODERABBIT, submitted_at: AT(4), body: 'Actionable comments posted: 0' },
-      ],
-    },
-  ],
-  [
-    'a trusted request comment after the tick (the fallback already made)',
-    { ...TICK(6), others: [request(`${APP}[bot]`, AT(2))] },
-  ],
-  ['the mode off', TICK(6), CONFIG],
-])
-  test(`E2: no fallback comment with ${name}`, async () => {
-    const { io, report } = await run({ checks: CHECKS, config, ...setup })
-    assert.deepEqual(requestPosts(io), [])
-    assert.doesNotMatch(report, /did not react/i)
+// The old 5-minute fallback (a second request when CodeRabbit did not react to a tick) is gone: the
+// App posts nothing, whatever time passed since a tick.
+test('E2: a tick 6 minutes ago and no reaction: nothing is posted, no fallback comment', async () => {
+  const { io, report } = await run({
+    isTicked: true,
+    edits: [edit(APP, AT(6))],
+    checks: [{ name: 'CodeRabbit', status: 'completed' }],
   })
+  assert.deepEqual(requestPosts(io), [])
+  assert.deepEqual(patches(io), [])
+  assert.ok(!io.calls.some((c) => c.includes('pr') && c.includes('comment')))
+  assert.doesNotMatch(report, /did not react/i)
+})

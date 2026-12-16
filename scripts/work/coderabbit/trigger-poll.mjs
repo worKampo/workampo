@@ -1,40 +1,16 @@
 // `pnpm work review`, every poll: what CodeRabbit's Trigger review box says about the request (a
-// trusted edit of its comment is one, at its time) and, in the no-customers mode, the App's tick, or
-// its one comment when a tick got no reaction.
-import { CODERABBIT, isCodeRabbit } from '../review/reviewers.mjs'
+// trusted edit of its comment, the person's tick, is one, at its time) and, in the no-customers
+// mode, the machine account's one request when none was made (ticket 500).
 import {
-  askByComment,
+  askReview,
   bare,
   boxComments,
-  hasBody,
   historyLine,
-  isRequest,
   ms,
   REQUEST,
   readEdits,
-  tickBox,
   triggerState,
 } from './trigger.mjs'
-
-// A tick CodeRabbit has not reacted to in this time gets the App's comment.
-const QUIET_MS = 5 * 60_000
-
-// No reaction to a tick at `edited.at`: 5 minutes or more, nothing from CodeRabbit since (its check
-// run started, a review with a body, a comment, an edit of the box) and no trusted comment after.
-export function isUnanswered({ state, check, comments, reviews, trusted, now }) {
-  const at = ms(state.edited?.at)
-  if (!(now - at >= QUIET_MS)) return false
-  const since = (time) => ms(time) >= at
-  // A comment's login is exact (a user cannot hold "[bot]"): only the history's logins are bare.
-  const isAskedAgain = (c) => isRequest(c, trusted)
-
-  return !(
-    since(check.startedAt) ||
-    reviews.some((r) => isCodeRabbit(r) && hasBody(r) && since(r.submitted_at)) ||
-    comments.some((c) => (isCodeRabbit(c) || isAskedAgain(c)) && since(c.created_at)) ||
-    state.edits.some((e) => e.login === bare(CODERABBIT.login) && since(e.at))
-  )
-}
 
 // The comments with a request at `at` by `login`, placed by time, as a request comment is read.
 function withRequest(comments, { at, login }) {
@@ -46,15 +22,13 @@ function withRequest(comments, { at, login }) {
     : [...comments.slice(0, after), request, ...comments.slice(after)]
 }
 
-// `pnpm work review`, every poll: a trusted edit of the box comment is a request at its time; in
-// the no-customers mode the App ticks the box when no request was made, or comments once when a
-// tick got no reaction. Gives the comments with that request in them. `memo` lives across polls.
+// Gives the comments with a trusted edit of the box in them as a request at its time, and with the
+// machine account's request when this poll made it. `memo` lives across polls.
 export function pollTrigger(io, options) {
-  const { repository, number, config, trusted, check, comments, reviews } = options
+  const { repository, number, config, trusted, comments, reviews } = options
   const { args = {}, memo = {} } = options
   const boxes = boxComments(comments)
-  if (!boxes.length) return comments
-  const edits = readEdits(io, boxes)
+  const edits = boxes.length ? readEdits(io, boxes) : []
   if (!edits) {
     if (!memo.isHistorySaid) io.log(historyLine(number))
     memo.isHistorySaid = true
@@ -62,34 +36,14 @@ export function pollTrigger(io, options) {
   }
 
   const state = triggerState({ comments, reviews, edits, trusted })
-  const app = trusted.find((login) => login.endsWith('[bot]'))
-  const isMode = config.work?.noCustomers === true
-  const ask = () => askByComment(io, { repository, number })
-  const now = io.now()
+  const login = config.github.machineAccount
   let request = state.edited && {
     at: state.edited.at,
-    login: trusted.find((login) => bare(login) === state.edited.login),
+    login: trusted.find((name) => bare(name) === state.edited.login),
   }
-
-  if (isMode && !state.isMade && !memo.isTicked) {
-    if (args.dryRun) io.log(`Would tick CodeRabbit's Trigger review box on PR #${number}.`)
-    else if (tickBox(io, { repository, number, box: boxes.at(-1), ask })) {
-      memo.isTicked = true
-      request = { at: now.toISOString(), login: app }
-    }
-  } else if (
-    isMode &&
-    !memo.isAskedAgain &&
-    isUnanswered({ state, check, comments, reviews, trusted, now: now.getTime() })
-  ) {
-    const tail = `CodeRabbit did not react to its Trigger review box, ticked at ${state.edited.at}, on PR #${number}`
-    if (args.dryRun) io.log(`${tail}: would comment ${REQUEST}.`)
-    else {
-      ask()
-      memo.isAskedAgain = true
-      io.log(`${tail}: the App asked with ${REQUEST}. Note it in the issue.`)
-      request = { at: now.toISOString(), login: app }
-    }
+  if (config.work?.noCustomers === true && login) {
+    const options = { repository, number, config, comments, reviews, edits, trusted, args, memo }
+    if (askReview(io, options) === 'asked') request = { at: io.now().toISOString(), login }
   }
 
   return request ? withRequest(comments, request) : comments

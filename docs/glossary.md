@@ -154,11 +154,11 @@ One of the several PRs in a row of a large ticket: it works on its own, with CI 
 
 ### machine account
 
-The GitHub user for the agent that opens the ticket's PR in the [no-customers mode](#no-customers-mode), and nothing else, so CodeRabbit reviews it; the App does everything else. Its token lives in `~/.workampo/agent-pr-token` and only `pnpm work pr` reads it. GitHub: user (Spanish: cuenta de máquina). [ADR-0102](adr/0102-no-customers-mode-and-fewer-stops.md), [ADR-0093](adr/0093-agents-and-harness.md).
+The GitHub user for the agent that opens the ticket's PR in the [no-customers mode](#no-customers-mode) and comments `@coderabbitai review` on it, and nothing else, so CodeRabbit reviews it; the App does everything else. Its token lives in `~/.workampo/agent-pr-token` and only `pnpm work pr` reads it. GitHub: user (Spanish: cuenta de máquina). [ADR-0102](adr/0102-no-customers-mode-and-fewer-stops.md), [ADR-0093](adr/0093-agents-and-harness.md).
 
 ### trigger box
 
-The «Trigger review» task box in CodeRabbit's comment on a PR: ticking it asks for the review once, in place of the comment `@coderabbitai review`. GitHub: task list item in an issue comment (Spanish: la casilla de CodeRabbit). [ADR-0102](adr/0102-no-customers-mode-and-fewer-stops.md).
+The «Trigger review» task box in CodeRabbit's comment on a PR: ticking it asks for the review once, in place of the comment `@coderabbitai review`; the person ticks it, since CodeRabbit ignores a bot's tick, and the box is gone while CodeRabbit's limit is in force (in the no-customers mode the machine account comments the request instead). GitHub: task list item in an issue comment (Spanish: la casilla de CodeRabbit). [ADR-0102](adr/0102-no-customers-mode-and-fewer-stops.md).
 
 ### CI
 

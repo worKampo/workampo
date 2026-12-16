@@ -35,7 +35,7 @@ Each line is `- ` followed by one glob in backticks, then, optionally, a tag, th
 ## Level 2
 
 - `scripts/github/app-token.mjs` - mints the agents' App token.
-- `scripts/work/pr/machine-account.mjs` - reads and checks the machine account's token that opens PRs in the no-customers mode.
+- `scripts/work/pr/machine-account.mjs` - reads and checks the machine account's token that opens PRs and asks CodeRabbit's review on them in the no-customers mode; the only two calls it may make.
 - `scripts/cloudflare/**` - provisions Cloudflare resources and secrets.
 - `scripts/deploy/**` - deploys every Worker, with its migrations, version and minimum client version.
 - `.github/workflows/**` - CI, deploy and the secrets they use.

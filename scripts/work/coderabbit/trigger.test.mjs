@@ -1,10 +1,17 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { boxComments, findBox, parseEdits, tickBody, triggerState } from './trigger.mjs'
-import { isUnanswered } from './trigger-poll.mjs'
+import {
+  askReview,
+  boxComments,
+  findBox,
+  needsRequest,
+  parseEdits,
+  triggerState,
+} from './trigger.mjs'
 
-// The pure parts of CodeRabbit's "Trigger review" box: finding it, ticking only its line, the edit
-// history, whether a request was already made, and the no-reaction rule.
+// The pure parts of asking CodeRabbit's review: finding its "Trigger review" box, the edit history,
+// whether a request was already made, when it is asked again (a limit notice that ran out), and the
+// machine account's one request.
 
 const CODERABBIT = { login: 'coderabbitai[bot]', type: 'Bot' }
 const TRUSTED = ['workampo-dev', 'workampo-agents[bot]']
@@ -32,22 +39,6 @@ test('findBox ignores other boxes, an empty id and a line with more text', () =>
   assert.equal(findBox(`${line()} now`), null)
   assert.equal(findBox(`text ${line()}`), null)
   assert.equal(findBox(undefined), null)
-})
-
-test('tickBody ticks only the box line and keeps every other byte', () => {
-  const before = body(line())
-  const after = tickBody(before)
-  assert.equal(after, before.replace(`> ${line()}`, `> ${line('x')}`))
-  assert.ok(after.includes(`> ${line(' ', 'other')} more`))
-  assert.equal(
-    tickBody('a\r\n- [ ] <!-- {"checkboxId":"b"} --> Trigger review\r\nz'),
-    'a\r\n- [x] <!-- {"checkboxId":"b"} --> Trigger review\r\nz',
-  )
-})
-
-test('tickBody gives null for a ticked box or no box', () => {
-  assert.equal(tickBody(body(line('x'))), null)
-  assert.equal(tickBody('no box here'), null)
 })
 
 test("boxComments keeps only CodeRabbit's comments holding a box, ticked or not", () => {
@@ -145,70 +136,179 @@ test('triggerState: the newest trusted edit is the one, whatever the order given
   assert.deepEqual(state({ edits }).edited, { at: AT(3), login: 'workampo-agents' })
 })
 
-// The no-reaction rule: a tick 5 minutes old or more, nothing from CodeRabbit since.
-const tick = (minutesAgo, more = []) => ({
-  edited: { at: AT(minutesAgo), login: 'workampo-agents' },
-  edits: [...more, { at: AT(minutesAgo), login: 'workampo-agents' }],
+// needsRequest: when the review is to be asked now.
+const LIMIT = '> ## Review limit reached\n>\n> Next included review available in 41 minutes.'
+const notice = (minutesAgo, text = LIMIT) => ({
+  ...comment(text),
+  id: 5,
+  created_at: AT(minutesAgo),
+  updated_at: AT(minutesAgo),
 })
-const quiet = (setup) =>
-  isUnanswered({
-    state: tick(6),
-    check: {},
+const asking = (minutesAgo, login = 'workampo-agent') => ({
+  ...comment('@coderabbitai review', { login }),
+  id: 4,
+  created_at: AT(minutesAgo),
+})
+const MACHINE_TRUSTED = [...TRUSTED, 'workampo-agent']
+const needs = (setup) =>
+  needsRequest({
     comments: [box],
     reviews: [],
-    trusted: TRUSTED,
+    edits: [],
+    trusted: MACHINE_TRUSTED,
     now: NOW,
     ...setup,
   })
 
-test('isUnanswered: a tick 5 minutes ago or more with nothing since', () => {
-  assert.equal(quiet({ state: tick(5) }), true)
-  assert.equal(quiet({}), true)
-  assert.equal(quiet({ state: tick(4.9) }), false)
-  assert.equal(quiet({ state: { edited: null, edits: [] } }), false)
+test('needsRequest: no request made, no review: it is asked', () => {
+  assert.equal(needs({}), true)
+})
+
+test('needsRequest: a CodeRabbit review with a body: never, whatever else', () => {
+  const reviews = [{ user: CODERABBIT, body: 'Actionable comments posted: 0' }]
+  assert.equal(needs({ reviews }), false)
+  assert.equal(needs({ reviews, comments: [box, notice(100)] }), false)
+  assert.equal(needs({ reviews: [{ user: CODERABBIT, body: ' ' }] }), true)
 })
 
 for (const [name, setup] of [
-  ['a CodeRabbit check run started at the tick', { check: { startedAt: AT(6) } }],
-  [
-    'a CodeRabbit review with a body after it',
-    { reviews: [{ user: CODERABBIT, body: 'x', submitted_at: AT(2) }] },
-  ],
-  [
-    'a CodeRabbit comment after it',
-    { comments: [box, { ...comment('Revisaré'), created_at: AT(2) }] },
-  ],
-  ['a CodeRabbit edit after it', { state: tick(6, [{ at: AT(1), login: 'coderabbitai' }]) }],
-  [
-    'a trusted request comment after it',
-    {
-      comments: [
-        box,
-        { ...comment('@coderabbitai review', { login: 'workampo-dev' }), created_at: AT(1) },
-      ],
-    },
-  ],
+  ['the machine account request', { comments: [box, asking(30)] }],
+  ["the person's request", { comments: [box, asking(30, 'workampo-dev')] }],
+  ["a person's tick in the edit history", { edits: [{ at: AT(30), login: 'workampo-dev' }] }],
+  ['a ticked box', { comments: [comment(body(line('x')))] }],
 ])
-  test(`isUnanswered: not with ${name}`, () => {
-    assert.equal(quiet(setup), false)
+  test(`needsRequest: ${name} is a request made: not asked again`, () => {
+    assert.equal(needs(setup), false)
   })
 
-for (const [name, setup] of [
-  ['a check run started before the tick', { check: { startedAt: AT(7) } }],
-  [
-    'an empty CodeRabbit review after it',
-    { reviews: [{ user: CODERABBIT, body: '', submitted_at: AT(2) }] },
-  ],
-  [
-    "a stranger's request after it",
-    {
-      comments: [
-        box,
-        { ...comment('@coderabbitai review', { login: 'stranger' }), created_at: AT(1) },
-      ],
+test("needsRequest: a stranger's request is no request", () => {
+  assert.equal(needs({ comments: [box, asking(30, 'stranger')] }), true)
+})
+
+test('needsRequest: a request, then a limit notice still in force: not asked again', () => {
+  // The notice came 10 minutes ago for 41: it runs out in 31 minutes.
+  assert.equal(needs({ comments: [box, asking(12), notice(10)] }), false)
+})
+
+test('needsRequest: a request, then a limit notice that has run out: asked once more', () => {
+  assert.equal(needs({ comments: [box, asking(60), notice(42)] }), true)
+  // Exactly when it runs out.
+  assert.equal(needs({ comments: [box, asking(60), notice(41)] }), true)
+  assert.equal(needs({ comments: [box, asking(60), notice(40)] }), false)
+})
+
+test('needsRequest: a limit notice older than the request, or after a later request: not asked', () => {
+  assert.equal(needs({ comments: [box, notice(100), asking(60)] }), false)
+  assert.equal(needs({ comments: [box, asking(100), notice(80), asking(10)] }), false)
+})
+
+test('needsRequest: a trusted edit of the box counts as the request that the notice must follow', () => {
+  const edits = [{ at: AT(60), login: 'workampo-dev' }]
+  assert.equal(needs({ edits, comments: [box, notice(42)] }), true)
+  assert.equal(needs({ edits, comments: [box, notice(80)] }), false)
+})
+
+test('needsRequest: a notice that is not a limit, or has no wait, never asks again', () => {
+  const manual = notice(100, '> ## Manual review required')
+  const noWait = notice(100, '> ## Review limit reached\n>\n> You have used all reviews.')
+  assert.equal(needs({ comments: [box, asking(200), manual] }), false)
+  assert.equal(needs({ comments: [box, asking(200), noWait] }), false)
+})
+
+// askReview: the machine account's one comment.
+const ACCOUNT = { login: 'workampo-agent', env: { GH_TOKEN: 'secret_machine_token' } }
+function askIo({ author = 'workampo-agent', post } = {}) {
+  const calls = []
+  const output = []
+  return {
+    calls,
+    output,
+    now: () => new Date(NOW),
+    log: (text) => output.push(text),
+    // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
+    run: (command, args, options) => {
+      calls.push({ args: [command, ...args], env: options?.env })
+      if (args.includes('--jq')) return `${author}\n`
+      if (post instanceof Error && args.includes('POST')) throw post
+      return '{}'
     },
-  ],
-])
-  test(`isUnanswered: still unanswered with ${name}`, () => {
-    assert.equal(quiet(setup), true)
-  })
+  }
+}
+const asked = (io) => io.calls.filter((c) => c.args.includes('POST'))
+const options = (setup) => ({
+  repository: 'worKampo/workampo',
+  number: 7,
+  config: { github: { machineAccount: 'workampo-agent' } },
+  comments: [box],
+  reviews: [],
+  edits: [],
+  trusted: MACHINE_TRUSTED,
+  account: ACCOUNT,
+  ...setup,
+})
+
+test('askReview: comments the request as the machine account, once across polls', () => {
+  const io = askIo()
+  const memo = {}
+  assert.equal(askReview(io, options({ memo })), 'asked')
+  assert.equal(askReview(io, options({ memo })), null)
+  assert.equal(asked(io).length, 1)
+  assert.deepEqual(asked(io)[0].args, [
+    'gh',
+    'api',
+    '--method',
+    'POST',
+    'repos/worKampo/workampo/issues/7/comments',
+    '-f',
+    'body=@coderabbitai review',
+  ])
+  assert.equal(asked(io)[0].env.GH_TOKEN, 'secret_machine_token')
+  assert.match(
+    io.output.join('\n'),
+    /Asked CodeRabbit's review on PR #7 as the machine account workampo-agent/,
+  )
+})
+
+test('askReview: the token is in the env of the comment only, never in args nor output', () => {
+  const io = askIo()
+  askReview(io, options({}))
+  assert.deepEqual(
+    io.calls.filter((c) => c.env).map((c) => c.args[3]),
+    ['POST'],
+  )
+  assert.ok(!JSON.stringify([...io.calls.map((c) => c.args), io.output]).includes('secret_machine'))
+})
+
+test('askReview: a request already made asks nothing and says nothing', () => {
+  const io = askIo()
+  assert.equal(askReview(io, options({ comments: [box, asking(5)] })), null)
+  assert.deepEqual(io.calls, [])
+  assert.deepEqual(io.output, [])
+})
+
+test('askReview: --dry-run says it would comment and posts nothing', () => {
+  const io = askIo()
+  assert.equal(askReview(io, options({ args: { dryRun: true } })), null)
+  assert.deepEqual(io.calls, [])
+  assert.match(
+    io.output.join('\n'),
+    /Would comment @coderabbitai review on PR #7 as the machine account\./,
+  )
+})
+
+test('askReview: a PR of someone else is not asked: the person ticks the box, once', () => {
+  const io = askIo({ author: 'stranger' })
+  assert.equal(askReview(io, options({})), null)
+  assert.deepEqual(asked(io), [])
+  assert.match(io.output.join('\n'), /opened by stranger/)
+  assert.match(io.output.join('\n'), /person ticks CodeRabbit's Trigger review box on PR #7, once/)
+})
+
+test('askReview: a refused comment names «Pull requests: Read and write», token redacted, and the person ticks', () => {
+  const io = askIo({ post: new Error('HTTP 403 secret_machine_token') })
+  assert.equal(askReview(io, options({})), null)
+  const out = io.output.join('\n')
+  assert.match(out, /Pull requests: Read and write/)
+  assert.match(out, /person ticks CodeRabbit's Trigger review box on PR #7, once/)
+  assert.ok(!out.includes('secret_machine'))
+})

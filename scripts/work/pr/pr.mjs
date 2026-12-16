@@ -1,6 +1,5 @@
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { moveCard } from '../board/move-card.mjs'
 import { triggerReview } from '../coderabbit/trigger.mjs'
 import { assertIdentity } from '../github/identity.mjs'
@@ -12,6 +11,7 @@ import {
   latestProgress,
   parentOf,
   readComments,
+  requesters,
   ticketFromBranch,
   trustedAuthors,
   viewIssue,
@@ -22,6 +22,7 @@ import { markParts, opensItself, partOf, triesMachineAccount } from './pr-parts.
 import { readSummary, readTemporaries, removalMessage, tagSpecs } from './pr-temporaries.mjs'
 import {
   PLACEHOLDER,
+  personLines,
   prBody,
   prLabels,
   progressComment,
@@ -31,7 +32,6 @@ import {
   trailers,
 } from './pr-text.mjs'
 
-const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 const PLAN_HEADING = /^\s*#{1,6}\s*Plan\s*$/
 
 export function pr(io, { args, config }) {
@@ -94,30 +94,30 @@ export function pr(io, { args, config }) {
   push(io, { branch, args, config })
   if (!open) markParts(act, { issue, args, config })
 
+  // The machine account that opened the PR in this run, which then asks the review.
+  let account = null
   if (open) io.log(`PR already open: ${open.url}`)
   else {
     if (isKept) io.log(`Keeping the PR body in ${path}.`)
     else if (args.dryRun) io.log(`Would write the PR body to ${path}`)
     else io.writeFile(path, prBody({ number, parent, summary, part }))
-    // PowerShell ends a single-quoted string at any of these quotes; doubling one keeps it.
-    const quoted = (text) => `'${text.replace(/['‘-‛]/g, '$&$&')}'`
     const warnings = reviewWarnings(io, { files: reviewable, config })
     const title = titleOfPart(prTitle(issue, args.title), part)
     const create = ['pr', 'create', '--repo', repo, '--base', 'master', '--head', branch]
     const rest = ['--title', title, '--body-file', path]
-    let account = triesMachineAccount(args, config) ? machineAccount(io) : null
+    account = triesMachineAccount(args, config) ? machineAccount(io, config) : null
     if (account?.warning) io.warn(account.warning)
     if (account?.login && args.dryRun) {
       for (const warning of warnings) io.log(warning)
       return io.log(
-        `Would open the PR as the machine account ${account.login} (gh ${[...create, ...rest].join(' ')}), then label and comment on it as the App.`,
+        `Would open the PR as the machine account ${account.login} (gh ${[...create, ...rest].join(' ')}), then ask CodeRabbit's review on it as that account, and label and comment on it as the App.`,
       )
     }
     if (account?.login) account = openAsMachine(io, { account, args: [...create, ...rest] })
     if (account?.reason && opensItself(args, config)) io.log(account.reason)
     if (account?.url) {
       for (const warning of warnings) io.log(warning)
-      // The account opens the PR and nothing else: the App labels it once it exists.
+      // The account opens the PR and asks the review (below): the App labels it once it exists.
       const { url } = account
       const opened = numberOf(url)
       open = { url, number: opened }
@@ -142,40 +142,34 @@ export function pr(io, { args, config }) {
       open = { url, number: opened }
       io.log(`PR opened: ${url}`)
     } else {
-      const labels = prLabels(issue).map((label) => `--label ${quoted(label)}`)
-      io.log(
-        [
-          ...(account?.reason ? [account.reason] : []),
-          'Open the PR with your account (PowerShell):',
-          // -LiteralPath: brackets in a path are wildcards to PowerShell. ROOT keeps its trailing
-          // separator, so a drive root stays the drive root and not the current folder of that drive.
-          `  cd -LiteralPath ${quoted(ROOT)}`,
-          `  gh pr create --repo ${repo} --base master --head ${quoted(branch)} --title ${quoted(title)} --body-file ${quoted(path)} ${labels.join(' ')}`,
-          ...warnings,
-          ...(reviewable.length
-            ? [
-                'Then tick the "Trigger review" box in CodeRabbit\'s comment on the PR (it appears a moment after the PR opens), once: the review is asked once here because an automatic review would review every push.',
-              ]
-            : []),
-          `Then tell the session the PR is open: the session, never you, runs pnpm work pr${args.part ? ' --part' : ''} again (Plan and Progress comments as the App, card to Review).`,
-        ].join('\n'),
-      )
+      const labels = prLabels(issue)
+      const reason = account?.reason
+      const lines = { reason, repo, branch, title, path, labels, warnings, reviewable }
+      io.log(personLines({ ...lines, part: args.part }))
       return
     }
   }
 
-  // Also right after opening: CodeRabbit's box may be there already.
+  // Also right after opening: the person's tick of CodeRabbit's box may be there on a rerun.
   const comments = readComments(io, { repository: repo, number: open.number })
   const authors = trustedAuthors(config)
   const comment = (body) =>
     act('gh', ['pr', 'comment', String(open.number), '--repo', repo, '--body-file', '-'], {
       input: body,
     })
-  // Also on a rerun: a run that failed between opening and commenting is completed by running again.
+  // Also on a rerun: a run that failed between opening and asking is completed by running again.
   if (triesMachineAccount(args, config) && reviewable?.length) {
-    const trusted = authors.map((a) => a.login)
-    const ask = () => comment('@coderabbitai review\n')
-    triggerReview(io, { repository: repo, number: open.number, comments, trusted, ask, args })
+    const trusted = requesters(config)
+    const opener = account
+    triggerReview(io, {
+      repository: repo,
+      number: open.number,
+      config,
+      comments,
+      trusted,
+      account: opener,
+      args,
+    })
   }
   if (saved.plan && !comments.some((c) => isHeadedBy(c, { heading: PLAN_HEADING, authors })))
     comment(`# Plan\n\n${saved.plan.trim()}\n`)

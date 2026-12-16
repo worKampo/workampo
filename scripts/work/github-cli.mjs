@@ -21,6 +21,14 @@ export function trustedAuthors(config) {
   ]
 }
 
+// Who may ask CodeRabbit's review: the trusted authors and, when configured, the machine account
+// (ADR-0093), whose request is the one CodeRabbit follows in the no-customers mode.
+export function requesters(config) {
+  const machine = config.github.machineAccount
+
+  return [...trustedAuthors(config).map((a) => a.login), ...(machine ? [machine] : [])]
+}
+
 // REST serves the comments of issues and PRs alike; `gh ... --json comments` hides the author type.
 export function readComments(io, { repository, number }) {
   const lines = io.run('gh', [

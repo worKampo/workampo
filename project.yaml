@@ -13,6 +13,9 @@ github:
   agentsApp:
     name: workampo-agents
     appId: 5780402
+  # The machine account that opens PRs and asks CodeRabbit's review in the no-customers mode
+  # (ADR-0093, docs/process/bootstrap.md); its token is ~/.workampo/agent-pr-token.
+  machineAccount: workampo-agent
 
 documents:
   agents: AGENTS.md

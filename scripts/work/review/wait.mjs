@@ -5,7 +5,7 @@
 import { sizeOf } from '../board/ticket-fields.mjs'
 import { checkNotice, currentNotice, latestCommentNotice } from '../coderabbit/notice.mjs'
 import { pollTrigger } from '../coderabbit/trigger-poll.mjs'
-import { ticketFromBranch } from '../github-cli.mjs'
+import { requesters, ticketFromBranch } from '../github-cli.mjs'
 import { readBackup } from '../sourcery/backup.mjs'
 import { CODEQL, CODERABBIT, FINISHED, ghList, isCodeRabbit, LIMITED } from './reviewers.mjs'
 
@@ -38,7 +38,7 @@ export function ticketSize(io, { repository, number }) {
   return labels ? sizeOf(labels) : '?'
 }
 
-// A review the person or the App asked for with "@coderabbitai review" and CodeRabbit has not
+// A review the person, the App or the machine account asked for with "@coderabbitai review" and CodeRabbit has not
 // finished: the check of the head may have completed in an earlier round. CodeRabbit answers the
 // command by submitting a review and editing its summary, or with a new comment (the older way, or
 // a notice). Its answer is a review with a body submitted after the request: an empty one is a
@@ -51,7 +51,7 @@ export function isReviewAsked(
   io,
   { repository, number, config, limitedAt, finishedAt, comments: read, reviews },
 ) {
-  const trusted = [config.github.account, `${config.github.agentsApp.name}[bot]`]
+  const trusted = requesters(config)
   // Oldest first, by id: unlike created_at, it orders comments posted in the same second.
   const comments = read ?? ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
   const asked = comments.findLastIndex(
@@ -162,14 +162,15 @@ function noticeInForce({ check, comments, reviews, backup }) {
 }
 
 // One poll: the head's checks, then the PR's comments and reviews read once, so every decision of
-// the poll sees the same request; a trusted edit of CodeRabbit's box, or this poll's tick, is in
-// those comments as a request at its time.
+// the poll sees the same request; a trusted edit of CodeRabbit's box, or the machine account's
+// request of this poll, is in those comments as a request at its time.
 export function poll(io, options) {
   const { repository, number, config, trusted } = options
   const check = reviewChecks(io, { repository, number })
   const read = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
   const reviews = ghList(io, { path: `repos/${repository}/pulls/${number}/reviews` })
-  const comments = pollTrigger(io, { ...options, check, comments: read, reviews })
+  const askers = requesters(config)
+  const comments = pollTrigger(io, { ...options, trusted: askers, comments: read, reviews })
   const asked = isReviewAsked(io, {
     repository,
     number,
