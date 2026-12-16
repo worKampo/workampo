@@ -12,7 +12,7 @@ When a firm ticket is created, in the same step (decided by the person on 2026-1
 
 Decided by the person on 2026-11-28 (ticket 218).
 
-- **Firm ticket**: its "Done when" or its examples can already be written and no design decision is left open. It is created as a sub-issue of its PRD, in its position ([how the position is set](#the-prd-of-a-new-issue)), and refined in the same step: the agent creates it with Capability, Value, Context and "Done when" or examples, and posts the "Refinement" comment (Definition of Ready and proposed size) in the same step. The person confirms the size in the same message in which the ticket is presented; with their "yes" it moves to Ready (step 7). The agent never confirms the size ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
+- **Firm ticket**: its "Done when" or its examples can already be written and no design decision is left open. It is created as a sub-issue of its PRD, in its position ([how the position is set](#the-prd-of-a-new-issue)), and refined in the same step: the agent creates it with Capability, Value, Context and "Done when" or examples, and posts the "Refinement" comment (Definition of Ready and proposed size) in the same step. The person confirms the size in the same message in which the ticket is presented; with their "yes" it moves to Ready (step 7). The agent never confirms the size ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)), except in the [no-customers mode](#the-size-in-the-no-customers-mode), where it sets it.
 - **Note**: anything else, kept for later and refined when it becomes concrete. It is also a sub-issue of a PRD: the one it would belong to, or "Diferido técnico" (PRD #390) when it is technical and not important now. No new label: its body opens with "Pendiente de refinar: …" and what is left to decide, and it has no `size:` label and no "Refinement" comment. On the board, notes are the cards with no size.
 
 ## The PRD of a new issue
@@ -41,7 +41,15 @@ Before creating a ticket for a change the person asks for, the agent looks for a
    - Move the card to Ready (`pnpm work board move <n> Ready`, which leaves it in its place in the order) only when every Definition of Ready item is met, the size included. Otherwise it stays in Backlog and the comment says what is missing.
    - If the person approves closing it: close the issue as not planned with the reason in the comment; the board moves the card to Done.
 
-The agent never confirms a size on its own: without the person's confirmation the ticket does not move to Ready.
+The agent never confirms a size on its own: without the person's confirmation the ticket does not move to Ready, except in the no-customers mode (below).
+
+### The size in the no-customers mode
+
+While `work.noCustomers` is on in [project.yaml](../../project.yaml) (until the pilot), the agent sets the size without waiting for the person (the person, 2026-12-16; ticket 502; [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)):
+
+- It classifies the ticket with the [classification by size](../process/cycle.md#flow-by-size), writes the size and its why in the "Refinement" comment, sets the `size:` label and moves the card to Ready when every other Definition of Ready item is met; it does not ask the person to confirm it.
+- The person changes it only if they disagree. Only the person lowers a size already set; the agent may raise it at any time.
+- The rest of step 7 holds: what is the person's (an example to approve, a choice) still waits for their answer, and without it the ticket stays in Backlog.
 
 ## "Refinement" comment
 
@@ -59,7 +67,7 @@ One per refinement, in the issue, in Spanish:
 - [ ] Al menos un ejemplo: propuesto abajo
 - [x] Slicing de su PRD aprobado: PRD #N, posición 3 de 8 (en Mantenimiento o Diferido técnico, «sin posición: PRD #n»); ninguna dependencia hacia un ticket posterior
 - [x] Dependencias: ninguna
-- [ ] Tamaño confirmado por la persona: propuesto arriba
+- [ ] Tamaño confirmado por la persona: propuesto arriba (en el modo sin clientes: «[x] Tamaño fijado por el agente»)
 - [x] Milestone MVP
 - [x] Label area:platform
 - [x] Toca la UI: sí | no (pantallas, componentes, textos visibles, estados); si hay mockup aprobado: «mockup aprobado: <ruta>»

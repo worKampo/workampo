@@ -84,7 +84,7 @@ One branch and one PR, or several [parts](#part-pr-k) when its PR would pass 100
 
 ### ticket size (S/M/L)
 
-Risk and process class of a ticket, set by three questions in order and confirmed by the person; it decides how much work and automatic review precede moment 2. GitHub: label `size:S`, `size:M` or `size:L`. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
+Risk and process class of a ticket, set by three questions in order and confirmed by the person (in the no-customers mode, set by the agent alone); it decides how much work and automatic review precede moment 2. GitHub: label `size:S`, `size:M` or `size:L`. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ### critical path (level 1, level 2)
 
