@@ -152,7 +152,7 @@ test('E1: --dry-run with the token opens nothing and writes nothing', () => {
   assert.throws(() => {
     assert.deepEqual(created(io), [])
     assert.ok(!everything(io).includes(MACHINE))
-    assert.match(io.output.join('\n'), /Would open the PR/)
+    assert.doesNotMatch(io.output.join('\n'), /Open the PR with your account/)
   })
 })
 
@@ -197,6 +197,7 @@ for (const [name, setup] of REASONS)
       assert.match(out, /no machine account token/i)
       assert.match(out, /\.workampo[\\/]agent-pr-token/)
       assert.match(out, /docs\/process\/bootstrap\.md/)
+      assert.ok(out.indexOf('gh pr create') >= 0, out)
       assert.ok(out.search(/no machine account token/i) < out.indexOf('gh pr create'), out)
       assert.deepEqual(created(io), [])
       assert.deepEqual(checked(io), [])
@@ -211,6 +212,7 @@ test('E3: a rejected gh api (revoked or expired token): the person command and t
     const out = io.output.join('\n')
     assert.match(out, /rejected/i)
     assert.match(out, /renew/i)
+    assert.ok(out.indexOf('gh pr create') >= 0, out)
     assert.ok(out.search(/rejected/i) < out.indexOf('gh pr create'), out)
     assert.deepEqual(created(io), [])
     assert.ok(!everything(io).includes(MACHINE))
@@ -235,8 +237,33 @@ test('E3: a token that expired: the person command and the expired line with its
     const out = io.output.join('\n')
     assert.match(out, /expired/i)
     assert.ok(out.includes('2026-11-18'), out)
+    assert.ok(out.indexOf('gh pr create') >= 0, out)
     assert.ok(out.search(/expired/i) < out.indexOf('gh pr create'), out)
     assert.deepEqual(created(io), [])
+  })
+})
+
+test('E3: a token that expires exactly now counts as expired', () => {
+  const io = prIo({ user: userResponse({ expires: '2026-11-18 10:42:00 UTC' }) })
+  pr(io, { args: WITH, config: MODE })
+  // T1 of #500: flips in T2 (replace assert.throws with its body)
+  assert.throws(() => {
+    assert.match(io.output.join('\n'), /expired/i)
+    assert.deepEqual(created(io), [])
+  })
+})
+
+test('E1: the order is create, labels, the tick, then Plan and Progress', () => {
+  const io = prIo({ overrides: boxResponses({ comments: [boxComment()] }) })
+  pr(io, { args: WITH, config: MODE })
+  // T1 of #500: flips in T3 (replace assert.throws with its body)
+  assert.throws(() => {
+    const texts = rows(io).map((r) => r.text)
+    const at = (find) => texts.findIndex(find)
+    const labels = at((t) => t.includes('/issues/50/labels'))
+    const tick = at((t) => t.includes('--method PATCH'))
+    const plan = at((t) => t.startsWith('gh pr comment'))
+    assert.ok(labels >= 0 && labels < tick && tick < plan, texts.join('\n'))
   })
 })
 

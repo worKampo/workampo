@@ -184,6 +184,37 @@ test('E2: a request of the App on the PR is a request already made: nothing is a
   assert.deepEqual(requestPosts(io), [])
 })
 
+test('E2: with two CodeRabbit comments holding a box, the newer one is ticked and both histories are read', () => {
+  const older = boxComment()
+  const newer = { ...boxComment({ id: 901 }), created_at: '2026-11-18T10:41:50Z' }
+  const io = prIo({ rerun: true, comments: [older, newer] })
+  const responses = {
+    [`gh api ${REPO}/issues/comments/901`]: JSON.stringify(newer),
+    [`gh api --method PATCH ${REPO}/issues/comments/901`]: '{}',
+  }
+  const wrapped = io.run
+  // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
+  io.run = (command, args, options) => {
+    const key = [command, ...args].join(' ')
+    const hit = Object.keys(responses).find((k) => key.startsWith(k))
+    if (!hit) return wrapped(command, args, options)
+    io.calls.push([command, ...args])
+    io.options.push(options ?? {})
+    return responses[hit]
+  }
+  pr(io, { args: WITH, config: MODE_APP })
+  // T1 of #500: flips in T3 (replace assert.throws with its body)
+  assert.throws(() => {
+    assert.deepEqual(
+      patches(io).map((p) => p.text),
+      [`gh api --method PATCH ${REPO}/issues/comments/901 --input -`],
+    )
+    const graphql = io.calls.filter((c) => c[2] === 'graphql').map((c) => c.join(' '))
+    assert.ok(graphql.some((c) => c.includes('id=IC_box900')))
+    assert.ok(graphql.some((c) => c.includes('id=IC_box901')))
+  })
+})
+
 test('E2: the edit history unreadable: nothing is ticked, nothing is asked, and it says so', () => {
   const io = prIo({ rerun: true, edits: new Error('HTTP 502') })
   pr(io, { args: WITH, config: MODE_APP })
@@ -205,8 +236,11 @@ test('E2: a refused tick: the App comments @coderabbitai review once and says it
     assert.equal(requestPosts(io)[0].env, undefined)
     assert.match(said(io), /could not tick/i)
     assert.match(said(io), /@coderabbitai review/)
+    assert.match(said(io), /issue/)
     // The rest of the PR's work goes on: Plan and Progress.
-    assert.equal(io.calls.filter((c) => c[1] === 'pr' && c[2] === 'comment').length, 3)
+    const sent = io.calls.map((_, i) => io.options[i].input ?? '')
+    assert.ok(sent.some((input) => input.startsWith('# Plan')))
+    assert.ok(sent.some((input) => input.startsWith('# Progress')))
   })
 })
 

@@ -188,6 +188,23 @@ test('E2: --reply never ticks', async () => {
   assert.ok(!io.calls.some((c) => c.includes('graphql')))
 })
 
+test('E2: --reviewer-clean never ticks', async () => {
+  const args = { numbers: [7], reviewerClean: true, reviewedSha: HEAD }
+  const { io } = await run({ args })
+  assert.deepEqual(patches(io), [])
+  assert.ok(!io.calls.some((c) => c.includes('graphql')))
+})
+
+test('review never reads the machine account token file nor checks it', async () => {
+  const io = fakeIo(boxResponses({}))
+  const touched = []
+  io.exists = (path) => touched.push(path)
+  io.readFile = (path) => touched.push(path)
+  await review(io, { args: { numbers: [7] }, config: ON })
+  assert.deepEqual(touched, [])
+  assert.ok(!io.calls.some((c) => c.includes('--include')))
+})
+
 test('E2: a trusted edit in the history is a request: nothing is ticked and CodeRabbit is waited for', async () => {
   const { io, report } = await run({ edits: [edit(PERSON, AT(10))] })
   // T1 of #500: flips in T3 (replace assert.throws with its body)
@@ -214,6 +231,7 @@ test('E2: a refused tick: the App comments @coderabbitai review once and says it
     assert.equal(requestPosts(io).length, 1)
     assert.match(report, /could not tick/i)
     assert.match(report, /@coderabbitai review/)
+    assert.match(report, /issue/)
   })
 })
 
@@ -285,6 +303,15 @@ test('E2: the newest trusted edit is the request, whoever edited after it', asyn
 // No reaction: a tick 5 minutes ago or more with nothing from CodeRabbit since, in the mode.
 const TICK = (minutesAgo) => ({ isTicked: true, edits: [edit(APP, AT(minutesAgo))] })
 const answered = { id: 20, user: CODERABBIT, created_at: AT(4), body: 'Revisaré los cambios.' }
+
+test('E2: a tick exactly 5 minutes ago and nothing from CodeRabbit: the fallback fires', async () => {
+  const { io, report } = await run({ ...TICK(5), checks: CHECKS })
+  // T1 of #500: flips in T3 (replace assert.throws with its body)
+  assert.throws(() => {
+    assert.equal(requestPosts(io).length, 1)
+    assert.match(report, /did not react/i)
+  })
+})
 
 test('E2: a tick 6 minutes ago and nothing from CodeRabbit: one @coderabbitai review and it says so', async () => {
   const { io, report } = await run({ ...TICK(6), checks: CHECKS })
