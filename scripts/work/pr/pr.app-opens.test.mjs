@@ -65,16 +65,13 @@ test('E1: with work.noCustomers and work.appOpensPrs on, the App opens the PR it
 test('E1: and it ticks the Trigger review box on the PR it opened, after opening it, instead of commenting', () => {
   const io = prIo(boxResponses({ comments: [boxComment()] }))
   pr(io, { args: WITH, config: NO_CUSTOMERS })
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    const calls = io.calls.map((c) => c.join(' '))
-    const openAt = calls.findIndex((c) => c.startsWith('gh pr create'))
-    const tickAt = calls.findIndex((c) => c.startsWith('gh api --method PATCH'))
-    assert.ok(openAt >= 0 && tickAt > openAt, calls.join('\n'))
-    assert.deepEqual(JSON.parse(patches(io)[0].input), { body: boxBody(true) })
-    assert.deepEqual(requestPosts(io), [])
-    assert.ok(!requestsReview(io))
-  })
+  const calls = io.calls.map((c) => c.join(' '))
+  const openAt = calls.findIndex((c) => c.startsWith('gh pr create'))
+  const tickAt = calls.findIndex((c) => c.startsWith('gh api --method PATCH'))
+  assert.ok(openAt >= 0 && tickAt > openAt, calls.join('\n'))
+  assert.deepEqual(JSON.parse(patches(io)[0].input), { body: boxBody(true) })
+  assert.deepEqual(requestPosts(io), [])
+  assert.ok(!requestsReview(io))
 })
 
 test('E1: with work.noCustomers off, pr still prints the command for the person and opens nothing', () => {
@@ -220,10 +217,7 @@ test('the App comments Plan and Progress on the PR by its number, and no request
     assert.equal(call[3], '50', call.join(' '))
     assert.ok(!call.includes(BRANCH_15), call.join(' '))
   }
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.equal(calls.length, 2, io.calls.map((c) => c.join(' ')).join('\n'))
-  })
+  assert.equal(calls.length, 2, io.calls.map((c) => c.join(' ')).join('\n'))
 })
 
 test('on a PR already open, Plan and Progress go to its number', () => {
@@ -263,13 +257,10 @@ test('a rerun on an open PR without a request ticks the Trigger review box once,
     ...boxResponses({ pr: 61, comments: [boxComment()] }),
   })
   pr(io, { args: WITH, config: NO_CUSTOMERS })
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.equal(patches(io).length, 1)
-    assert.equal(patches(io)[0].text, `gh api --method PATCH ${REPO}/issues/comments/900 --input -`)
-    assert.equal(io.inputs.filter((text) => text.trim() === REQUEST).length, 0)
-    assert.deepEqual(asked(io), [])
-  })
+  assert.equal(patches(io).length, 1)
+  assert.equal(patches(io)[0].text, `gh api --method PATCH ${REPO}/issues/comments/900 --input -`)
+  assert.equal(io.inputs.filter((text) => text.trim() === REQUEST).length, 0)
+  assert.deepEqual(asked(io), [])
 })
 
 test('a rerun on an open PR that already has the App request does not ask again', () => {

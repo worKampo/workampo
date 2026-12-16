@@ -2,6 +2,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { moveCard } from '../board/move-card.mjs'
+import { triggerReview } from '../coderabbit/trigger.mjs'
 import { assertIdentity } from '../github/identity.mjs'
 import { push } from '../github/push.mjs'
 import {
@@ -31,7 +32,6 @@ import {
 } from './pr-text.mjs'
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
-const REQUEST = '@coderabbitai review'
 const PLAN_HEADING = /^\s*#{1,6}\s*Plan\s*$/
 
 export function pr(io, { args, config }) {
@@ -77,8 +77,9 @@ export function pr(io, { args, config }) {
   if (!open && (isKept ? io.readFile(path).includes(PLACEHOLDER) : isEmpty))
     throw new Error('The PR summary is empty: pass --body-file <summary.md>.')
   // Ticket 354: a PR over CodeRabbit's file limit is refused here too, before check, commit or push.
+  // In the mode a rerun counts them too: the review is asked only with a reviewable file.
   const reviewable =
-    open && !opensItself(args, config) ? null : countReviewable(io, { act, config })
+    open && !triesMachineAccount(args, config) ? null : countReviewable(io, { act, config })
   act('pnpm', ['check'], { isVisible: true })
 
   // The living specs keep @wip(#n) until the last PR of the ticket.
@@ -92,7 +93,6 @@ export function pr(io, { args, config }) {
   push(io, { branch, args, config })
   if (!open) markParts(act, { issue, args, config })
 
-  let isNew = false
   if (open) io.log(`PR already open: ${open.url}`)
   else {
     if (isKept) io.log(`Keeping the PR body in ${path}.`)
@@ -117,7 +117,6 @@ export function pr(io, { args, config }) {
       const url = runAsMachine(io, { account, args: [...create, ...rest] }).trim()
       const opened = numberOf(url)
       open = { url, number: opened }
-      isNew = true
       io.log(`PR opened by the machine account ${account.login}: ${url}`)
       act(
         'gh',
@@ -137,7 +136,6 @@ export function pr(io, { args, config }) {
       const url = io.run('gh', [...create, ...rest, ...labels]).trim()
       const opened = numberOf(url)
       open = { url, number: opened }
-      isNew = true
       io.log(`PR opened: ${url}`)
     } else {
       const labels = prLabels(issue).map((label) => `--label ${quoted(label)}`)
@@ -162,18 +160,19 @@ export function pr(io, { args, config }) {
     }
   }
 
-  const comments = open && !isNew ? readComments(io, { repository: repo, number: open.number }) : []
+  // Also right after opening: CodeRabbit's box may be there already.
+  const comments = readComments(io, { repository: repo, number: open.number })
   const authors = trustedAuthors(config)
   const comment = (body) =>
     act('gh', ['pr', 'comment', String(open.number), '--repo', repo, '--body-file', '-'], {
       input: body,
     })
   // Also on a rerun: a run that failed between opening and commenting is completed by running again.
-  const app = { login: `${config.github.agentsApp.name}[bot]`, type: 'Bot' }
-  const isAsked = comments.some(
-    (c) => c.user?.login === app.login && c.user?.type === app.type && c.body?.trim() === REQUEST,
-  )
-  if (opensItself(args, config) && reviewable?.length && !isAsked) comment(`${REQUEST}\n`)
+  if (triesMachineAccount(args, config) && reviewable?.length) {
+    const trusted = authors.map((a) => a.login)
+    const ask = () => comment('@coderabbitai review\n')
+    triggerReview(io, { repository: repo, number: open.number, comments, trusted, ask, args })
+  }
   if (saved.plan && !comments.some((c) => isHeadedBy(c, { heading: PLAN_HEADING, authors })))
     comment(`# Plan\n\n${saved.plan.trim()}\n`)
   if (saved.progress && !latestProgress(comments, authors))

@@ -141,13 +141,10 @@ test('E1: --dry-run with the token opens nothing and writes nothing', () => {
 test('E1: the machine account opens, the App ticks the CodeRabbit box (no token in env)', () => {
   const io = prIo({ overrides: boxResponses({ comments: [boxComment()] }) })
   pr(io, { args: WITH, config: MODE })
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.equal(withMachineToken(io).length, 2)
-    const [tick] = patches(io)
-    assert.ok(tick, io.calls.map((c) => c.join(' ')).join('\n'))
-    assert.equal(tick.env, undefined)
-  })
+  assert.equal(withMachineToken(io).length, 2)
+  const [tick] = patches(io)
+  assert.ok(tick, io.calls.map((c) => c.join(' ')).join('\n'))
+  assert.equal(tick.env, undefined)
 })
 
 test('E1: a rerun on a PR already open reads no token and checks nothing', () => {
@@ -223,15 +220,12 @@ test('E3: a token that expires exactly now counts as expired', () => {
 test('E1: the order is create, labels, the tick, then Plan and Progress', () => {
   const io = prIo({ overrides: boxResponses({ comments: [boxComment()] }) })
   pr(io, { args: WITH, config: MODE })
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    const texts = rows(io).map((r) => r.text)
-    const at = (find) => texts.findIndex(find)
-    const labels = at((t) => t.includes('/issues/50/labels'))
-    const tick = at((t) => t.includes('--method PATCH'))
-    const plan = at((t) => t.startsWith('gh pr comment'))
-    assert.ok(labels >= 0 && labels < tick && tick < plan, texts.join('\n'))
-  })
+  const texts = rows(io).map((r) => r.text)
+  const at = (find) => texts.findIndex(find)
+  const labels = at((t) => t.includes('/issues/50/labels'))
+  const tick = at((t) => t.includes('--method PATCH'))
+  const plan = at((t) => t.startsWith('gh pr comment'))
+  assert.ok(labels >= 0 && labels < tick && tick < plan, texts.join('\n'))
 })
 
 test('E3: with work.appOpensPrs on and no token, the App opens the PR as today', () => {

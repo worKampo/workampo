@@ -4,6 +4,7 @@
 
 import { sizeOf } from '../board/ticket-fields.mjs'
 import { checkNotice, currentNotice, latestCommentNotice } from '../coderabbit/notice.mjs'
+import { pollTrigger } from '../coderabbit/trigger-poll.mjs'
 import { ticketFromBranch } from '../github-cli.mjs'
 import { readBackup } from '../sourcery/backup.mjs'
 import { CODEQL, CODERABBIT, FINISHED, ghList, isCodeRabbit, LIMITED } from './reviewers.mjs'
@@ -125,6 +126,7 @@ export function reviewChecks(io, { repository, number }) {
     isLimited,
     limitedAt,
     finishedAt,
+    startedAt: run?.started_at ?? null,
     isFailed,
     failedAt,
     sourceryRun,
@@ -160,11 +162,14 @@ function noticeInForce({ check, comments, reviews, backup }) {
 }
 
 // One poll: the head's checks, then the PR's comments and reviews read once, so every decision of
-// the poll sees the same request.
-export function poll(io, { repository, number, config, trusted }) {
+// the poll sees the same request; a trusted edit of CodeRabbit's box, or this poll's tick, is in
+// those comments as a request at its time.
+export function poll(io, options) {
+  const { repository, number, config, trusted } = options
   const check = reviewChecks(io, { repository, number })
-  const comments = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
+  const read = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
   const reviews = ghList(io, { path: `repos/${repository}/pulls/${number}/reviews` })
+  const comments = pollTrigger(io, { ...options, check, comments: read, reviews })
   const asked = isReviewAsked(io, {
     repository,
     number,
@@ -184,7 +189,7 @@ export function poll(io, { repository, number, config, trusted }) {
     reviews,
   })
   const codeRabbit = reviews.filter(isCodeRabbit)
-  const notice = noticeInForce({ check, comments, reviews: codeRabbit, backup })
+  const notice = noticeInForce({ check, comments: read, reviews: codeRabbit, backup })
 
   return { check, asked, backup, notice, reviews: codeRabbit }
 }

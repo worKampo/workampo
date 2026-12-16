@@ -63,31 +63,25 @@ const said = (io) => [...io.output, ...io.warnings].join('\n')
 test('E2: after the App opens the PR, it re-reads the box comment and ticks only that line, as the App', () => {
   const io = prIo()
   pr(io, { args: WITH, config: MODE_APP })
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    const calls = io.calls.map((c) => c.join(' '))
-    const created = calls.findIndex((c) => c.startsWith('gh pr create'))
-    const reread = calls.findIndex((c) => c.startsWith(`gh api ${REPO}/issues/comments/900`))
-    const patched = calls.findIndex((c) => c.startsWith('gh api --method PATCH'))
-    assert.ok(created >= 0 && created < reread && reread < patched, text(io))
-    const [tick] = patches(io)
-    assert.equal(tick.text, `gh api --method PATCH ${REPO}/issues/comments/900 --input -`)
-    assert.equal(tick.env, undefined)
-    assert.deepEqual(JSON.parse(tick.input), { body: boxBody(true) })
-    assert.equal(patches(io).length, 1)
-    assert.deepEqual(requestPosts(io), [])
-  })
+  const calls = io.calls.map((c) => c.join(' '))
+  const created = calls.findIndex((c) => c.startsWith('gh pr create'))
+  const reread = calls.findIndex((c) => c.startsWith(`gh api ${REPO}/issues/comments/900`))
+  const patched = calls.findIndex((c) => c.startsWith('gh api --method PATCH'))
+  assert.ok(created >= 0 && created < reread && reread < patched, text(io))
+  const [tick] = patches(io)
+  assert.equal(tick.text, `gh api --method PATCH ${REPO}/issues/comments/900 --input -`)
+  assert.equal(tick.env, undefined)
+  assert.deepEqual(JSON.parse(tick.input), { body: boxBody(true) })
+  assert.equal(patches(io).length, 1)
+  assert.deepEqual(requestPosts(io), [])
 })
 
 test('E2: it reads the edit history of the comment through GraphQL by its node id', () => {
   const io = prIo()
   pr(io, { args: WITH, config: MODE_APP })
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    const graphql = io.calls.find((c) => c[1] === 'api' && c[2] === 'graphql')
-    assert.ok(graphql, text(io))
-    assert.ok(graphql.includes('id=IC_box900'), graphql.join(' '))
-  })
+  const graphql = io.calls.find((c) => c[1] === 'api' && c[2] === 'graphql')
+  assert.ok(graphql, text(io))
+  assert.ok(graphql.includes('id=IC_box900'), graphql.join(' '))
 })
 
 for (const [name, config] of [
@@ -97,35 +91,26 @@ for (const [name, config] of [
   test(`E2: a rerun on the open PR ${name} ticks the box once`, () => {
     const io = prIo({ rerun: true })
     pr(io, { args: WITH, config })
-    // T1 of #500: flips in T3 (replace assert.throws with its body)
-    assert.throws(() => {
-      assert.equal(patches(io).length, 1, text(io))
-      assert.deepEqual(JSON.parse(patches(io)[0].input), { body: boxBody(true) })
-      assert.deepEqual(requestPosts(io), [])
-    })
+    assert.equal(patches(io).length, 1, text(io))
+    assert.deepEqual(JSON.parse(patches(io)[0].input), { body: boxBody(true) })
+    assert.deepEqual(requestPosts(io), [])
   })
 
 test('E2: with no box on the PR yet it says so, names pnpm work review, and asks nothing else', () => {
   const io = prIo({ comments: [] })
   pr(io, { args: WITH, config: MODE_APP })
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.match(said(io), /Trigger review box is not on the PR yet/)
-    assert.match(said(io), /pnpm work review/)
-    assert.deepEqual(patches(io), [])
-    assert.deepEqual(requestPosts(io), [])
-  })
+  assert.match(said(io), /Trigger review box is not on the PR yet/)
+  assert.match(said(io), /pnpm work review/)
+  assert.deepEqual(patches(io), [])
+  assert.deepEqual(requestPosts(io), [])
 })
 
 test('E2: a box in a comment of someone else is not CodeRabbit box: nothing is ticked', () => {
   const forged = boxComment({ user: { login: 'stranger', type: 'User' }, id: 901 })
   const io = prIo({ comments: [forged] })
   pr(io, { args: WITH, config: MODE_APP })
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.match(said(io), /Trigger review box is not on the PR yet/)
-    assert.deepEqual(patches(io), [])
-  })
+  assert.match(said(io), /Trigger review box is not on the PR yet/)
+  assert.deepEqual(patches(io), [])
 })
 
 // A request was already made: nothing is ticked, nothing is asked again.
@@ -152,15 +137,12 @@ for (const [name, setup] of MADE)
   test(`E2: ${name} is a request already made: nothing is ticked, nothing is asked`, () => {
     const io = prIo({ rerun: true, ...setup })
     pr(io, { args: WITH, config: MODE_APP })
-    // T1 of #500: flips in T3 (replace assert.throws with its body)
-    assert.throws(() => {
-      assert.deepEqual(patches(io), [])
-      assert.deepEqual(requestPosts(io), [])
-      assert.ok(
-        io.calls.some((c) => c.includes(`${REPO}/issues/61/comments`)),
-        'the comments of the PR were read',
-      )
-    })
+    assert.deepEqual(patches(io), [])
+    assert.deepEqual(requestPosts(io), [])
+    assert.ok(
+      io.calls.some((c) => c.includes(`${REPO}/issues/61/comments`)),
+      'the comments of the PR were read',
+    )
   })
 
 for (const [name, edits] of [
@@ -170,10 +152,7 @@ for (const [name, edits] of [
   test(`E2: ${name} is no request: the box is ticked`, () => {
     const io = prIo({ rerun: true, edits })
     pr(io, { args: WITH, config: MODE_APP })
-    // T1 of #500: flips in T3 (replace assert.throws with its body)
-    assert.throws(() => {
-      assert.equal(patches(io).length, 1, text(io))
-    })
+    assert.equal(patches(io).length, 1, text(io))
   })
 
 test('E2: a request of the App on the PR is a request already made: nothing is asked again', () => {
@@ -203,45 +182,36 @@ test('E2: with two CodeRabbit comments holding a box, the newer one is ticked an
     return responses[hit]
   }
   pr(io, { args: WITH, config: MODE_APP })
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.deepEqual(
-      patches(io).map((p) => p.text),
-      [`gh api --method PATCH ${REPO}/issues/comments/901 --input -`],
-    )
-    const graphql = io.calls.filter((c) => c[2] === 'graphql').map((c) => c.join(' '))
-    assert.ok(graphql.some((c) => c.includes('id=IC_box900')))
-    assert.ok(graphql.some((c) => c.includes('id=IC_box901')))
-  })
+  assert.deepEqual(
+    patches(io).map((p) => p.text),
+    [`gh api --method PATCH ${REPO}/issues/comments/901 --input -`],
+  )
+  const graphql = io.calls.filter((c) => c[2] === 'graphql').map((c) => c.join(' '))
+  assert.ok(graphql.some((c) => c.includes('id=IC_box900')))
+  assert.ok(graphql.some((c) => c.includes('id=IC_box901')))
 })
 
 test('E2: the edit history unreadable: nothing is ticked, nothing is asked, and it says so', () => {
   const io = prIo({ rerun: true, edits: new Error('HTTP 502') })
   pr(io, { args: WITH, config: MODE_APP })
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.deepEqual(patches(io), [])
-    assert.deepEqual(requestPosts(io), [])
-    assert.match(said(io), /history/i)
-  })
+  assert.deepEqual(patches(io), [])
+  assert.deepEqual(requestPosts(io), [])
+  assert.match(said(io), /history/i)
 })
 
 test('E2: a refused tick: the App comments @coderabbitai review once and says it could not tick', () => {
   const io = prIo({ patch: new Error('HTTP 403: Resource not accessible by integration') })
   pr(io, { args: WITH, config: MODE_APP })
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.equal(patches(io).length, 1)
-    assert.equal(requestPosts(io).length, 1, text(io))
-    assert.equal(requestPosts(io)[0].env, undefined)
-    assert.match(said(io), /could not tick/i)
-    assert.match(said(io), /@coderabbitai review/)
-    assert.match(said(io), /issue/)
-    // The rest of the PR's work goes on: Plan and Progress.
-    const sent = io.calls.map((_, i) => io.options[i].input ?? '')
-    assert.ok(sent.some((input) => input.startsWith('# Plan')))
-    assert.ok(sent.some((input) => input.startsWith('# Progress')))
-  })
+  assert.equal(patches(io).length, 1)
+  assert.equal(requestPosts(io).length, 1, text(io))
+  assert.equal(requestPosts(io)[0].env, undefined)
+  assert.match(said(io), /could not tick/i)
+  assert.match(said(io), /@coderabbitai review/)
+  assert.match(said(io), /issue/)
+  // The rest of the PR's work goes on: Plan and Progress.
+  const sent = io.calls.map((_, i) => io.options[i].input ?? '')
+  assert.ok(sent.some((input) => input.startsWith('# Plan')))
+  assert.ok(sent.some((input) => input.startsWith('# Progress')))
 })
 
 test('E2: with no reviewable file nothing is ticked and nothing is asked', () => {

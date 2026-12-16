@@ -123,15 +123,12 @@ async function run({ config = ON, args = { numbers: [7] }, ...setup } = {}) {
 
 test('E2: in the mode, review ticks the box as the App when no request was made', async () => {
   const { io, error } = await run()
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.equal(error, undefined)
-    assert.equal(patches(io).length, 1)
-    assert.equal(patches(io)[0].text, `gh api --method PATCH ${REPO}/issues/comments/900 --input -`)
-    assert.equal(patches(io)[0].env, undefined)
-    assert.deepEqual(JSON.parse(patches(io)[0].input), { body: boxBody(true) })
-    assert.deepEqual(requestPosts(io), [])
-  })
+  assert.equal(error, undefined)
+  assert.equal(patches(io).length, 1)
+  assert.equal(patches(io)[0].text, `gh api --method PATCH ${REPO}/issues/comments/900 --input -`)
+  assert.equal(patches(io)[0].env, undefined)
+  assert.deepEqual(JSON.parse(patches(io)[0].input), { body: boxBody(true) })
+  assert.deepEqual(requestPosts(io), [])
 })
 
 test('E2: with --wait every poll looks, but the box is ticked once', async () => {
@@ -147,21 +144,15 @@ test('E2: with --wait every poll looks, but the box is ticked once', async () =>
     lines(io.sleeps.length ? [done] : [{ name: 'CodeRabbit', status: 'in_progress' }])
   io = fakeIo(responses)
   await review(io, { args: { numbers: [7], wait: true }, config: ON })
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.equal(io.sleeps.length, 1)
-    assert.equal(patches(io).length, 1)
-  })
+  assert.equal(io.sleeps.length, 1)
+  assert.equal(patches(io).length, 1)
 })
 
 test('E2: --dry-run ticks nothing, posts nothing and says it would tick', async () => {
   const { io, report } = await run({ args: { numbers: [7], dryRun: true } })
   assert.deepEqual(patches(io), [])
   assert.deepEqual(requestPosts(io), [])
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.match(report, /would tick/i)
-  })
+  assert.match(report, /would tick/i)
 })
 
 test('E2: outside the mode review never ticks nor comments: the person ticks the box', async () => {
@@ -207,32 +198,23 @@ test('review never reads the machine account token file nor checks it', async ()
 
 test('E2: a trusted edit in the history is a request: nothing is ticked and CodeRabbit is waited for', async () => {
   const { io, report } = await run({ edits: [edit(PERSON, AT(10))] })
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.deepEqual(patches(io), [])
-    assert.match(report, /CodeRabbit still reviewing PR #7/)
-  })
+  assert.deepEqual(patches(io), [])
+  assert.match(report, /CodeRabbit still reviewing PR #7/)
 })
 
 test('E2: the edit history unreadable: nothing is ticked, nothing is asked, and it says so', async () => {
   const { io, report } = await run({ history: new Error('HTTP 502') })
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.deepEqual(patches(io), [])
-    assert.deepEqual(requestPosts(io), [])
-    assert.match(report, /history/i)
-  })
+  assert.deepEqual(patches(io), [])
+  assert.deepEqual(requestPosts(io), [])
+  assert.match(report, /history/i)
 })
 
 test('E2: a refused tick: the App comments @coderabbitai review once and says it could not tick', async () => {
   const { io, report } = await run({ patch: new Error('HTTP 403') })
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.equal(requestPosts(io).length, 1)
-    assert.match(report, /could not tick/i)
-    assert.match(report, /@coderabbitai review/)
-    assert.match(report, /issue/)
-  })
+  assert.equal(requestPosts(io).length, 1)
+  assert.match(report, /could not tick/i)
+  assert.match(report, /@coderabbitai review/)
+  assert.match(report, /issue/)
 })
 
 // A trusted edit counts for the wait and for the backup reviewer exactly as a comment at that time.
@@ -240,21 +222,15 @@ const PROPOSES = /Stop: the person asks Sourcery, the backup reviewer/
 
 test('E2: a trusted edit 10 minutes ago, no answer from CodeRabbit: still pending, no proposal', async () => {
   const { report } = await run({ config: CONFIG, edits: [edit(APP, AT(10))] })
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.match(report, /CodeRabbit still reviewing PR #7/)
-    assert.doesNotMatch(report, PROPOSES)
-  })
+  assert.match(report, /CodeRabbit still reviewing PR #7/)
+  assert.doesNotMatch(report, PROPOSES)
 })
 
 test('E2: a trusted edit 31 minutes ago, no answer: CodeRabbit is overdue for the backup reviewer', async () => {
   const { report } = await run({ config: CONFIG, edits: [edit(PERSON, AT(31))] })
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.match(report, /CodeRabbit has not answered the review asked at 2026-12-14 11:29 UTC/)
-    assert.match(report, /not a clean round/)
-    assert.match(report, PROPOSES)
-  })
+  assert.match(report, /CodeRabbit has not answered the review asked at 2026-12-14 11:29 UTC/)
+  assert.match(report, /not a clean round/)
+  assert.match(report, PROPOSES)
 })
 
 test('E2: a newer trusted edit than an old comment is the request: not overdue', async () => {
@@ -263,11 +239,8 @@ test('E2: a newer trusted edit than an old comment is the request: not overdue',
     others: [request(PERSON, AT(40))],
     edits: [edit(APP, AT(5))],
   })
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.match(report, /CodeRabbit still reviewing PR #7/)
-    assert.doesNotMatch(report, PROPOSES)
-  })
+  assert.match(report, /CodeRabbit still reviewing PR #7/)
+  assert.doesNotMatch(report, PROPOSES)
 })
 
 test('E2: a newer trusted comment than an old edit is the request: not overdue', async () => {
@@ -293,11 +266,8 @@ test('E2: the newest trusted edit is the request, whoever edited after it', asyn
     config: CONFIG,
     edits: [edit('coderabbitai', AT(2)), edit(APP, AT(3)), edit(PERSON, AT(31))],
   })
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.match(report, /CodeRabbit still reviewing PR #7/)
-    assert.doesNotMatch(report, PROPOSES)
-  })
+  assert.match(report, /CodeRabbit still reviewing PR #7/)
+  assert.doesNotMatch(report, PROPOSES)
 })
 
 // No reaction: a tick 5 minutes ago or more with nothing from CodeRabbit since, in the mode.
@@ -306,22 +276,16 @@ const answered = { id: 20, user: CODERABBIT, created_at: AT(4), body: 'Revisaré
 
 test('E2: a tick exactly 5 minutes ago and nothing from CodeRabbit: the fallback fires', async () => {
   const { io, report } = await run({ ...TICK(5), checks: CHECKS })
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.equal(requestPosts(io).length, 1)
-    assert.match(report, /did not react/i)
-  })
+  assert.equal(requestPosts(io).length, 1)
+  assert.match(report, /did not react/i)
 })
 
 test('E2: a tick 6 minutes ago and nothing from CodeRabbit: one @coderabbitai review and it says so', async () => {
   const { io, report } = await run({ ...TICK(6), checks: CHECKS })
-  // T1 of #500: flips in T3 (replace assert.throws with its body)
-  assert.throws(() => {
-    assert.equal(requestPosts(io).length, 1)
-    assert.equal(requestPosts(io)[0].env, undefined)
-    assert.match(report, /did not react/i)
-    assert.match(report, /issue/)
-  })
+  assert.equal(requestPosts(io).length, 1)
+  assert.equal(requestPosts(io)[0].env, undefined)
+  assert.match(report, /did not react/i)
+  assert.match(report, /issue/)
 })
 
 for (const [name, setup, config = ON] of [
