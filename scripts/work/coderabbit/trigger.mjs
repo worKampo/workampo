@@ -8,6 +8,9 @@ import { askAsMachine, machineAccount, REQUEST } from '../pr/machine-account.mjs
 import { CODERABBIT, ghList, isCodeRabbit } from '../review/reviewers.mjs'
 import { latestCommentNotice } from './notice.mjs'
 
+// While CodeRabbit's limit is in force its comment has no box: the person's request is a comment.
+const NO_BOX = ` (with no box, while CodeRabbit's limit is in force, the person comments ${REQUEST} on it once the limit lifts)`
+
 const BOX =
   /^(\s*(?:>\s*)?- \[)([ xX])(\] <!--\s*\{\s*"checkboxId"\s*:\s*"[^"]+"\s*\}\s*--> Trigger review\s*)$/
 
@@ -125,7 +128,9 @@ export function askReview(io, options) {
     io.log(`Asked CodeRabbit's review on PR #${number} as the machine account ${account.login}.`)
     return 'asked'
   }
-  io.log(`${asked.reason} The person ticks CodeRabbit's Trigger review box on PR #${number}, once.`)
+  io.log(
+    `${asked.reason} The person ticks CodeRabbit's Trigger review box on PR #${number}, once${NO_BOX}.`,
+  )
 
   return null
 }
@@ -138,7 +143,7 @@ export function triggerReview(io, options) {
   if (comments.some((c) => isRequest(c, trusted))) return
   if (account?.reason)
     return io.log(
-      `The person ticks CodeRabbit's Trigger review box on PR #${number}, once: CodeRabbit ignores a bot's request.`,
+      `The person ticks CodeRabbit's Trigger review box on PR #${number}, once${NO_BOX}: CodeRabbit ignores a bot's request.`,
     )
   const boxes = boxComments(comments)
   const edits = boxes.length ? readEdits(io, boxes) : []

@@ -244,7 +244,7 @@ for (const [name, setup] of [
 
 // askReview: the machine account's one comment.
 const ACCOUNT = { login: 'workampo-agent', env: { GH_TOKEN: 'secret_machine_token' } }
-function askIo({ author = 'workampo-agent', post } = {}) {
+function askIo({ author = 'workampo-agent', post, read } = {}) {
   const calls = []
   const output = []
   return {
@@ -255,6 +255,7 @@ function askIo({ author = 'workampo-agent', post } = {}) {
     // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
     run: (command, args, options) => {
       calls.push({ args: [command, ...args], env: options?.env })
+      if (read instanceof Error && args.includes('--jq')) throw read
       if (args.includes('--jq')) return `${author}\n`
       if (post instanceof Error && args.includes('POST')) throw post
       return '{}'
@@ -338,4 +339,17 @@ test('askReview: a refused comment names «Pull requests: Read and write», toke
   assert.match(out, /Pull requests: Read and write/)
   assert.match(out, /person ticks CodeRabbit's Trigger review box on PR #7, once/)
   assert.ok(!out.includes('secret_machine'))
+})
+
+test('askReview: the author unreadable: nothing posted, the reason said, and the person ticks', () => {
+  const io = askIo({ read: new Error('HTTP 502') })
+  assert.equal(askReview(io, options({})), null)
+  assert.deepEqual(asked(io), [])
+  const out = io.output.join('\n')
+  assert.match(out, /author of PR #7 could not be read as the App \(HTTP 502\)/)
+  assert.match(out, /person ticks CodeRabbit's Trigger review box on PR #7, once/)
+  assert.match(
+    out,
+    /with no box, while CodeRabbit's limit is in force, the person comments @coderabbitai review/,
+  )
 })

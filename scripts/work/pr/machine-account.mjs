@@ -16,7 +16,15 @@ const STAMP = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})\s*(UTC|GMT|Z|[+-]\d{2
 // With github.machineAccount in the config, a token of another account is refused.
 export function machineAccount(io, config) {
   const path = join(homedir(), '.workampo', 'agent-pr-token')
-  const token = io.exists(path) ? io.readFile(path).trim() : ''
+  let token = ''
+  try {
+    token = io.exists(path) ? io.readFile(path).trim() : ''
+  } catch {
+    // The error could quote the file: only the shown path leaves this function.
+    return {
+      reason: `The machine account token in ${SHOWN_PATH} could not be read: check the file (${BOOTSTRAP}).`,
+    }
+  }
   if (!token)
     return {
       reason: `No machine account token in ${SHOWN_PATH} (set it up with ${BOOTSTRAP}).`,
@@ -91,7 +99,14 @@ export function openAsMachine(io, { account, args }) {
 // first, so the account never comments on anyone else's PR. Gives { isAsked: true } or { reason }.
 export function askAsMachine(io, { account, repository, number }) {
   const pr = `repos/${repository}/pulls/${number}`
-  const author = io.run('gh', ['api', pr, '--jq', '.user.login']).trim()
+  let author
+  try {
+    author = io.run('gh', ['api', pr, '--jq', '.user.login']).trim()
+  } catch (error) {
+    return {
+      reason: `The author of PR #${number} could not be read as the App (${error.message}): the machine account does not ask the review without it.`,
+    }
+  }
   if (author !== account.login)
     return {
       reason: `PR #${number} was opened by ${author}, not by the machine account ${account.login}: it does not ask the review there.`,

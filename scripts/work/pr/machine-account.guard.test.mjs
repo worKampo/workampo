@@ -1,7 +1,7 @@
 // The guard of the machine account: exactly two calls, the PR create and the one request comment.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { REQUEST, runAsMachine } from './machine-account.mjs'
+import { machineAccount, REQUEST, runAsMachine } from './machine-account.mjs'
 
 const REPO = 'repos/worKampo/workampo'
 const MACHINE = 'github_pat_machine_secret'
@@ -49,5 +49,21 @@ test('the guard refuses a POST with another body, another path, extra or missing
     ['api', path],
   ])
     assert.throws(() => runAsMachine(io, { account, args }), /only opens PRs/, args.join(' '))
+  assert.deepEqual(calls, [])
+})
+
+test('a token file that cannot be read gives a reason, never its error, and checks nothing', () => {
+  const calls = []
+  const io = {
+    exists: () => true,
+    readFile: () => {
+      throw new Error(`EACCES: ${MACHINE}`)
+    },
+    run: (command, args) => calls.push([command, ...args]),
+  }
+  const account = machineAccount(io, { github: { machineAccount: LOGIN } })
+  assert.match(account.reason, /token in ~\/\.workampo\/agent-pr-token could not be read/)
+  assert.ok(!account.reason.includes(MACHINE))
+  assert.equal(account.env, undefined)
   assert.deepEqual(calls, [])
 })

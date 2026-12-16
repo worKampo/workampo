@@ -123,6 +123,18 @@ test('E2: a rerun on the open PR with no request asks it once, as the machine ac
   assert.deepEqual(patches(io), [])
 })
 
+test('E1: a rerun on the open PR adds its labels again as the App: a POST only adds', () => {
+  const io = prIo({ rerun: true })
+  pr(io, { args: WITH, config: MODE })
+  const labels = io.calls
+    .map((call, i) => ({ text: call.join(' '), ...io.options[i] }))
+    .filter((r) => r.text.includes('/issues/61/labels'))
+  assert.equal(labels.length, 1, text(io))
+  assert.ok(labels[0].text.startsWith('gh api --method POST'))
+  assert.notEqual(labels[0].env?.GH_TOKEN, MACHINE)
+  assert.match(labels[0].input, /type:/)
+})
+
 test('E2: with no box on the PR yet it still asks: the comment needs no box', () => {
   const io = prIo({ comments: [] })
   pr(io, { args: WITH, config: MODE })

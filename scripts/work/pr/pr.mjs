@@ -97,8 +97,19 @@ export function pr(io, { args, config }) {
 
   // The machine account that opened the PR in this run, which then asks the review.
   let account = null
+  // The App adds the labels to a PR the machine account opened (a POST only adds): on a rerun too,
+  // so a run that failed between opening and labelling is completed by running again.
+  const label = (opened) =>
+    act(
+      'gh',
+      ['api', '--method', 'POST', `repos/${repo}/issues/${opened}/labels`, '--input', '-'],
+      {
+        input: JSON.stringify({ labels: prLabels(issue) }),
+      },
+    )
   if (open) io.log(`PR already open: ${open.url}`)
-  else {
+  if (open && triesMachineAccount(args, config)) label(open.number)
+  if (!open) {
     if (isKept) io.log(`Keeping the PR body in ${path}.`)
     else if (args.dryRun) io.log(`Would write the PR body to ${path}`)
     else {
@@ -127,13 +138,7 @@ export function pr(io, { args, config }) {
       const opened = numberOf(url)
       open = { url, number: opened }
       io.log(`PR opened by the machine account ${account.login}: ${url}`)
-      act(
-        'gh',
-        ['api', '--method', 'POST', `repos/${repo}/issues/${opened}/labels`, '--input', '-'],
-        {
-          input: JSON.stringify({ labels: prLabels(issue) }),
-        },
-      )
+      label(opened)
     } else if (opensItself(args, config)) {
       for (const warning of warnings) io.log(warning)
       const labels = prLabels(issue).flatMap((label) => ['--label', label])

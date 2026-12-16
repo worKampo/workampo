@@ -184,6 +184,7 @@ export function poll(io, options) {
     repository,
     number,
     trusted,
+    askers,
     check,
     askedAt: asked,
     comments,
