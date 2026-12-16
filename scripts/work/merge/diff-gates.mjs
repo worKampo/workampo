@@ -21,7 +21,8 @@ export const OWN_GATES = [
   '**/biome.jsonc',
   // Biome reads the ignore file.
   '**/.gitignore',
-  '.gitattributes',
+  // Git applies it, nested ones too, to the bytes of the checkout that wrangler reads.
+  '**/.gitattributes',
   '.nvmrc',
   '.dependency-cruiser*',
   'knip.*',

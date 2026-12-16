@@ -68,6 +68,8 @@ const OWN = [
   '.gitignore',
   'apps/web/.gitignore',
   '.gitattributes',
+  'packages/db/.gitattributes',
+  'packages/db/migrations/global.d1/.gitattributes',
   '.nvmrc',
   'scripts/.hidden/x.mjs',
   '.github/x/package.json',

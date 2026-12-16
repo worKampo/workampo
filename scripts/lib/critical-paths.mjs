@@ -131,11 +131,18 @@ function tokensOf(file, text) {
   return null
 }
 
+// Wrangler deletes these two words from a migration before it splits it, even inside a comment or a
+// quote: a SQL file holding one reads differently there, so it is never comment-only.
+const TRANSACTION_WORDS = /BEGIN TRANSACTION|COMMIT/i
+
 // Whether a file's two sides differ only in comments, blank lines and spacing. A missing side is
-// empty; both missing, an unknown extension (YAML and shell among them) or a side that does not
-// parse counts.
+// empty; both missing, an unknown extension (YAML and shell among them), a side that does not
+// parse or a SQL file with a transaction word on either side counts.
 export function isCommentOnly(file, { before, after }) {
   if (before == null && after == null) return false
+  if (SQL.test(file) && [before, after].some((text) => TRANSACTION_WORDS.test(text ?? ''))) {
+    return false
+  }
   const base = tokensOf(file, before ?? '')
   const head = base && tokensOf(file, after ?? '')
   return !!head && base.length === head.length && base.every((token, i) => token === head[i])
