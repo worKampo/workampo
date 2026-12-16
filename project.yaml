@@ -31,7 +31,7 @@ workspace:
 
 # PRDs whose sub-issues have no order: Mantenimiento and Diferido técnico (ADR-0094).
 work:
-  unorderedPrds: [384, 390]
+  unorderedPrds: [384, 390, 508]
   # The switch of the no-customers mode until the pilot: the App merges S and M (ADR-0102).
   noCustomers: true
   # CodeRabbit skips a PR opened by a bot without a paid seat, so the person opens PRs (ADR-0102).
