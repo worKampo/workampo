@@ -39,7 +39,10 @@ export function machineAccount(io) {
 }
 
 // gh's own error could quote what it was given: only a redacted message leaves this function.
+// The account opens the PR and nothing else (ADR-0093): any other gh command is refused here.
 export function runAsMachine(io, { account, args }) {
+  if (args[0] !== 'pr' || args[1] !== 'create')
+    throw new Error(`The machine account only opens PRs: gh ${args[0]} ${args[1]} is refused.`)
   try {
     return io.run('gh', args, { env: account.env })
   } catch (error) {

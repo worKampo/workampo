@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { TOKEN } from '../test-support/fake-io.mjs'
 import { BRANCH_15, CONFIG, ISSUE_15 } from '../test-support/fixtures.mjs'
+import { runAsMachine } from './machine-account.mjs'
 import { pr } from './pr.mjs'
 import {
   boxComment,
@@ -15,7 +16,6 @@ import {
 
 // Ticket 500, E1, E3, E4, E5: with `work.noCustomers` on, `pnpm work pr` opens the PR with the
 // machine account's token (the file `.workampo/agent-pr-token`), so CodeRabbit sees a person.
-// Each wrapped test says in which task it flips; the unwrapped ones guard what already holds.
 
 const MACHINE = 'github_pat_machine_secret'
 const LOGIN = 'workampo-bot'
@@ -316,4 +316,19 @@ test('E5: the person command keeps the labels it has today', () => {
   pr(io, { args: WITH, config: CONFIG })
   const out = io.output.join('\n')
   for (const label of ISSUE_15.labels) assert.ok(out.includes(`--label '${label.name}'`), out)
+})
+
+test('the machine account runs gh pr create only: any other gh command is refused before it runs', () => {
+  const calls = []
+  const io = { run: (command, args) => calls.push([command, ...args]) }
+  const account = { login: LOGIN, env: { GH_TOKEN: MACHINE } }
+  for (const args of [
+    ['api', 'user'],
+    ['pr', 'comment', '50'],
+    ['pr', 'merge', '50'],
+  ])
+    assert.throws(() => runAsMachine(io, { account, args }), /only opens PRs/)
+  assert.deepEqual(calls, [])
+  runAsMachine(io, { account, args: ['pr', 'create', '--title', 't'] })
+  assert.deepEqual(calls, [['gh', 'pr', 'create', '--title', 't']])
 })
