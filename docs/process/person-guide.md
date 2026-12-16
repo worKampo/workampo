@@ -11,7 +11,7 @@ Qué abre y qué hace la persona en cada etapa. Los tres momentos: [cycle](cycle
 
 | Columna | Qué hace la persona |
 |---|---|
-| Backlog → Ready | Momento 1, en el issue del PRD o del ticket: aprueba el PRD, el slicing y los ejemplos; confirma el `size:` |
+| Backlog → Ready | Momento 1, en el issue del PRD o del ticket: aprueba el PRD, el slicing y los ejemplos; confirma el `size:` (en el [modo sin clientes](cycle.md#no-customers-mode) lo fija el agente, y la persona solo lo cambia si no está de acuerdo) |
 | Define / Build | Nada, salvo una parada obligatoria ([cycle](cycle.md#mandatory-stops)) |
 | Review | Momento 2: comprobación local con `pnpm work verify <n>` ([work](../procedures/work.md#verify)) → abre la PR con el comando que imprime `pnpm work pr` y comenta `@coderabbitai review` → en la PR: Conversation (comentarios de CodeRabbit) → Checks → Files changed → con el CI en verde, «Squash and merge › Bypass requirements» ([branching](branching.md)) |
 | Staging | Lee el comentario "Staging verification" y prueba en staging los casos marcados "Only verifiable in staging" antes de aprobar producción |

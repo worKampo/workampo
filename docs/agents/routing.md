@@ -10,6 +10,8 @@ Level of the product and delivery sessions, the orchestrator, the three subagent
 | standard | Sonnet 5.5 | `sonnet` | `medium` | Well-specified task, normal review |
 | max | Opus 5.5 | `opus` | `high` | Design decisions, cross-cutting plans, security, debugging after the 2nd failure |
 
+The three models run with a 1M context window in Claude Code, whose default compaction window for them is 400K tokens (it compacts around 367K). `autoCompactWindow` in `.claude/settings.json` is 300000, 75 % of that window, so it no longer depends on the default, for every session of the repo (the person, 2026-12-15; ticket 502; [cycle](../process/cycle.md#sessions-and-folders)). A model with another window means checking that value again: the key holds for every model.
+
 ## Always max
 
 Any task that touches auth/session, isolation between companies, migrations, billing or secrets runs at `max`, whatever the default or the `Level` column says.
@@ -26,7 +28,7 @@ Any task that touches auth/session, isolation between companies, migrations, bil
 | [implementer](implementer.md) | standard | `Level` column says `max` |
 | Searches: the tool's own `Explore` agent | fast | Escalation only |
 
-The orchestrator's level is set when its session opens, for the ticket and for each later phase ([cycle](../process/cycle.md#sessions-and-folders)). When a `standard` session raises the ticket to M or L, or finds a critical path, it updates `.work/PROGRESS.md` (or the "Progress" comment once the PR is open), says so in its final message and stops; the work goes on in a new session at `max` with `pnpm work resume`. How each tool applies it lives in that tool's adapter (Claude Code: `CLAUDE.md`), never in a session's memory ([ADR-0093](../adr/0093-agents-and-harness.md)).
+The orchestrator's level is set when its session opens, for the ticket and for each later phase ([cycle](../process/cycle.md#sessions-and-folders)). When a `standard` session raises the ticket to M or L, or finds a critical path, it updates `.work/PROGRESS.md` (or the "Progress" comment once the PR is open), says so in its final message and stops; in the [no-customers mode](../process/cycle.md#no-customers-mode), one session per ticket, the delivery session switches that same session to `max`, its model and its effort (`high`; changing only the model leaves the effort as it was), and tells it to go on (a new session only if it cannot); otherwise the work goes on in a new session at `max` with `pnpm work resume`. How each tool applies it lives in that tool's adapter (Claude Code: `CLAUDE.md`), never in a session's memory ([ADR-0093](../adr/0093-agents-and-harness.md)).
 
 ## Per task
 
