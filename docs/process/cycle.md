@@ -150,6 +150,22 @@ Un ticket grande se entrega en varias PR seguidas a `master` (la persona, 2026-1
 - **Lo que aún no debe verse se fusiona apagado** (sin ruta o sin entrada de menú) hasta la última PR.
 - **La parte siguiente** reutiliza el nombre de la rama, que el repo borra al hacer el merge: `pnpm work resume <n>` la vuelve a poner sobre `origin/master` con `.work/` restaurado. Si la rama sigue en remoto, o tiene commits que no entraron en el merge, para y lo dice; nunca fuerza.
 
+## Fast path
+
+**Vía rápida para los arreglos pequeños** (la persona, 2026-12-16: «prefiero el flujo pa prd y ticket que crean algo nuevo o un cambio grande / pero no para arreglos pequeños, se va todo el tiempo en cosas del flujo»; ticket 507; [ADR-0102](../adr/0102-no-customers-mode-and-fewer-stops.md)). El flujo de arriba queda para los PRD y los tickets que crean algo nuevo o hacen un cambio grande.
+
+- **Para qué**: un ajuste del flujo, del harness o de la configuración, y un retoque a una feature ya hecha (un texto, un estilo, un comportamiento pequeño que ya tiene su regla).
+- **Qué queda fuera** y va por el flujo: una pantalla, un patrón o un componente nuevo; una regla de negocio nueva o cambiada (un ejemplo de la living spec); una migración; una ruta crítica de nivel 1; una decisión nueva o cambiada de un ADR que la persona no haya dado en la conversación. Ante la duda, flujo.
+- **Quién**: la sesión con la que habla la persona (product, delivery o una coder), cuando la persona lo pide o acepta la propuesta. Sin sesión de ticket ni «comienza».
+- **Pasos**:
+  1. Un ticket mínimo en el PRD «Arreglos rápidos» (PRD #508): título, el porqué con las palabras de la persona y «Done when», `size:S`, sin comentario «Refinement». Existe porque el CI pide un número de ticket en la rama y en los commits ([traceability](../procedures/traceability.md)).
+  2. La rama desde `master` actualizado, con el formato de siempre (`feature/<n>-…`), en una carpeta de ticket libre (`ticket` o `ticket2`), nunca en la carpeta principal: la sesión delivery la necesita en `master`. Sin `pnpm work start`, `.work/` ni `PROGRESS.md`.
+  3. El cambio y el commit con `Refs: #<n>` y `PRD: #508`; `pnpm check` en verde (el pre-commit).
+  4. `pnpm work pr`, con la PR abierta por la persona como siempre (CodeRabbit), y una sola pasada del subagente `reviewer` (`spec`; también `security` si toca una ruta crítica de nivel 2), anotada con `--reviewer-clean`.
+  5. El merge: la App con `pnpm work merge` si pasa sus puertas; la persona si toca una de las puertas propias del merge (`scripts/**`, `AGENTS.md`, docs de proceso…). Luego `pnpm work close <n>`.
+- **Qué se salta**: Define, Design, plan y tasks, test designer, paquete de verificación, momento 2 y todas las paradas, salvo la de abrir la PR y la del merge de la persona cuando le toca.
+- **Un bug** que se arregla por esta vía empieza igual por su test de regresión.
+
 ## PRD lifecycle
 
 Un PRD en el tablero (la persona, 2026-12-01). Sus pasos P1 a P3 y las columnas: [ADR-0094](../adr/0094-product-prds-and-order.md).
