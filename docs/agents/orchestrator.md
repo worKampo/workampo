@@ -57,7 +57,7 @@ Ticket cycle ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md))
 | 5. Implement | [implementer](implementer.md) subagents, one per task of `.work/tasks.md`; in S the orchestrator may do it itself | Yes | Yes | Yes |
 | 6. Verify | [reviewer](reviewer.md) subagents: `spec` | — | Yes | Yes |
 | 6. Verify | [reviewer](reviewer.md): `ui` | If it designed in Specify | If it designed in Specify | Same as M |
-| 6. Verify | [reviewer](reviewer.md): `security` | Same as Specify, or any [critical path](../procedures/critical-paths.md) (level 2; level 1 too in the no-customers mode) | Same as S | Yes |
+| 6. Verify | [reviewer](reviewer.md): `security` | Same as Specify, or any [critical path](../procedures/critical-paths.md) (level 2; level 1 too in the no-customers mode) | Same as Specify, or any [critical path](../procedures/critical-paths.md) (level 2; level 1 too in the no-customers mode) | Yes |
 | 6. Verify | [verification package](../procedures/verify-package.md) | Reduced package | Yes | Yes |
 | 7. Document | [document](../procedures/document.md) | If the change is visible | If the change is visible | If the change is visible |
 | 8. Pull request | [PR review loop](../procedures/work.md#review); in the no-customers mode, [merge](../procedures/work.md#merge) by the App | Yes; the App merges outside level 1 | Yes; the App merges outside level 1 | Yes; the person merges |
