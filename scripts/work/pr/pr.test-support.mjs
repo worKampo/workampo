@@ -43,6 +43,11 @@ export function prResponses({ plan, tasks, changed = sources(3), recent = [] }) 
     'gh pr list': [],
     // Ticket 500: the machine account's labels, added by the App; the box's edit history.
     'gh api --method POST': '{}',
+    // The machine account opens the PR through REST: GraphQL's createPullRequest refuses its token.
+    [`gh api --method POST ${REPO}/pulls`]: JSON.stringify({
+      html_url: 'https://github.com/worKampo/workampo/pull/50',
+      number: 50,
+    }),
     'gh api graphql': noEdits,
     'gh pr create': 'https://github.com/worKampo/workampo/pull/50\n',
     'gh pr comment': '',

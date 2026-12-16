@@ -23,7 +23,9 @@ export function fakeIo(responses, { env = {}, files = {} } = {}) {
     warn: (text) => warnings.push(text),
     now: () => new Date('2026-11-18T10:42:00Z'),
     exists: (path) => Object.keys(files).some((name) => slashes(path).endsWith(name)),
+    // What the code wrote reads back, like a real file.
     readFile: (path) => {
+      if (slashes(path) in writes) return writes[slashes(path)]
       const name = Object.keys(files).find((file) => slashes(path).endsWith(file))
       if (name === undefined) throw Object.assign(new Error(`ENOENT: ${path}`), { code: 'ENOENT' })
       return files[name]
