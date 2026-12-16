@@ -126,7 +126,6 @@ export function reviewChecks(io, { repository, number }) {
     isLimited,
     limitedAt,
     finishedAt,
-    startedAt: run?.started_at ?? null,
     isFailed,
     failedAt,
     sourceryRun,

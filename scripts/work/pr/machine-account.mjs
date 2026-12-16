@@ -9,7 +9,9 @@ const BOOTSTRAP = 'docs/process/bootstrap.md'
 const EXPIRATION = 'github-authentication-token-expiration'
 const WARN_WITHIN = 7 * 24 * 60 * 60 * 1000
 export const REQUEST = '@coderabbitai review'
-const COMMENTS = /^repos\/[\w.-]+\/[\w.-]+\/issues\/\d+\/comments$/
+// Each segment starts with a letter, digit, _ or -: never `.` nor `..`.
+const SEGMENT = '[\\w-][\\w.-]*'
+const COMMENTS = new RegExp(`^repos/${SEGMENT}/${SEGMENT}/issues/\\d+/comments$`)
 const STAMP = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})\s*(UTC|GMT|Z|[+-]\d{2}:?\d{2})?$/i
 
 // A usable token gives { login, env, warning? }; otherwise { reason }, the line the person reads.
@@ -57,7 +59,27 @@ export function machineAccount(io, config) {
 }
 
 // The two calls the account may make (ADR-0093): open a PR, and comment exactly REQUEST on one.
-const isCreate = (args) => args[0] === 'pr' && args[1] === 'create'
+// The create call has exactly the shape pr.mjs builds: these flags, in this order, each with one value.
+const CREATE = [
+  'pr',
+  'create',
+  '--repo',
+  null,
+  '--base',
+  'master',
+  '--head',
+  null,
+  '--title',
+  null,
+  '--body-file',
+  null,
+]
+const TITLE = CREATE.indexOf('--title') + 1
+// A value is any string, the title even with a leading dash; the others never look like a flag.
+const isValue = (arg, i) => typeof arg === 'string' && (i === TITLE || !arg.startsWith('-'))
+const isCreate = (args) =>
+  args.length === CREATE.length &&
+  CREATE.every((part, i) => (part === null ? isValue(args[i], i) : args[i] === part))
 const isRequest = (args) =>
   args.length === 6 &&
   args[0] === 'api' &&
