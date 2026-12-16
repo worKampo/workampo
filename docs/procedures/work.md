@@ -177,6 +177,7 @@ The card of a PRD follows its tickets ([PRD lifecycle](../process/cycle.md#prd-l
 - Otherwise it changes nothing and says why: another branch, uncommitted changes, or a local `master` with commits `origin/master` does not have. It never merges, resets, stashes or discards.
 - `close` does it also when the issue was already closed (the staging job closes tickets in pre-launch mode; the session runs `close` only once the issue is closed, for the learning and this update, or when the person accepts a false alarm); `--dry-run` prints the commands.
 - `close` does it also for a ticket with `pr:more`, which it leaves open ([several PRs](#several-prs-per-ticket)).
+- `close` does it before deciding on the PRD, and then reads the main folder's `project.yaml`, so a PRD the merged PR made permanent (`work.unorderedPrds`) is not closed (ticket 514). When `master` is left as it is, it decides with the `project.yaml` it started with, and says so.
 
 ## Several PRs per ticket
 
