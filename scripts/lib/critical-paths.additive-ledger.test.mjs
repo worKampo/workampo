@@ -67,3 +67,23 @@ test('name: a file name with a quote is quoted as wrangler does', async () => {
   const added = [shard("0001_it's.sql", 'CREATE TABLE lots (id TEXT PRIMARY KEY);')]
   assert.equal(await verdict({ added }), true)
 })
+
+test("ledger: a migration whose own insert is hidden behind wrangler's is not additive", async () => {
+  const own =
+    "INSERT INTO d1_migrations (name) SELECT '0001_x.sql' UNION ALL SELECT '0009_later.sql' FROM companies WHERE id = 'x';\n/* open"
+  for (const text of [own, `CREATE TABLE lots (id TEXT PRIMARY KEY);\n${own}`])
+    assert.equal(await verdict({ added: [shard('0001_x.sql', text)] }), false, text)
+  const plain = "INSERT INTO d1_migrations (name) VALUES ('0001_x.sql');"
+  assert.equal(await verdict({ added: [shard('0001_x.sql', plain)] }), false)
+})
+
+test('ledger: ordinary migrations pass, alone and in a row; a tail swallowed by a comment does not', async () => {
+  const added = [
+    shard('0001_a.sql', 'CREATE TABLE a (id TEXT PRIMARY KEY);'),
+    shard('0002_b.sql', 'ALTER TABLE companies ADD COLUMN k TEXT;'),
+  ]
+  assert.equal(await verdict({ added }), true)
+  assert.equal(await verdict({ added: [added[0]] }), true)
+  const swallowed = [shard('0001_a.sql', 'CREATE TABLE a (id TEXT PRIMARY KEY);\n/* open')]
+  assert.equal(await verdict({ added: swallowed }), false)
+})

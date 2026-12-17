@@ -45,7 +45,9 @@ function migrations(list) {
   return entries.toSorted((a, b) => a.number - b.number || byName(a, b))
 }
 
-// The base applied as it is, then the added migrations judged as one unit.
+// The base applied as it is, then the added migrations judged as one unit: each runs twice, its
+// text alone (it must not write the ledger, and the schema is compared there) and as wrangler's
+// query (its one ledger insert must land).
 function judge(base, added) {
   if (added.length === 0) return false
   // A fresh database runs by leading number: every added one must come after the whole base.
@@ -53,26 +55,44 @@ function judge(base, added) {
   if (added.some(({ number }) => !Number.isFinite(number) || number <= top)) return false
   if (added.some(({ text }) => TRANSACTION.test(text) || CONTROL.test(text))) return false
   const { DatabaseSync, constants } = loadSqlite()
-  const db = new DatabaseSync(':memory:')
-  try {
+  const open = () => {
+    const db = new DatabaseSync(':memory:')
     for (const { text } of base) db.exec(text)
     db.exec(LEDGER_SQL)
     db.exec('PRAGMA foreign_keys = ON')
-    const before = snapshot(db)
-    const allow = authorizer(constants, new Set(before.objects.keys()))
+    return db
+  }
+  // Two databases built alike: the analysis one runs each text alone, with no write to the ledger
+  // at all; the ledger one runs wrangler's query, with its one insert.
+  const analysis = open()
+  const ledger = open()
+  try {
+    const before = snapshot(analysis)
+    const known = new Set(before.objects.keys())
     for (const [i, { name, text }] of added.entries()) {
-      db.setAuthorizer(allow.forMigration())
-      try {
-        const row = name.replace(/'/g, "''")
-        db.exec(`${text}\nINSERT INTO ${LEDGER} (name)\nvalues ('${row}');`)
-      } finally {
-        db.setAuthorizer(null)
-      }
-      if (!ledgerHolds(db, added.slice(0, i + 1))) return false
+      run({ db: analysis, allow: authorizer(constants, { known, ledgerInserts: 0 }), sql: text })
+      const row = name.replace(/'/g, "''")
+      run({
+        db: ledger,
+        allow: authorizer(constants, { known, ledgerInserts: 1 }),
+        sql: `${text}\nINSERT INTO ${LEDGER} (name)\nvalues ('${row}');`,
+      })
+      if (!ledgerHolds(ledger, added.slice(0, i + 1))) return false
     }
-    return schemaOnlyGrew({ before, after: snapshot(db) })
+    return schemaOnlyGrew({ before, after: snapshot(analysis) })
   } finally {
-    db.close()
+    analysis.close()
+    ledger.close()
+  }
+}
+
+// One query under an authorizer; it throws when SQLite refuses or fails any statement.
+function run({ db, allow, sql }) {
+  db.setAuthorizer(allow)
+  try {
+    db.exec(sql)
+  } finally {
+    db.setAuthorizer(null)
   }
 }
 
@@ -93,17 +113,17 @@ function loadSqlite() {
 
 // What a migration may do, all in `main`: create tables and indexes, alter a table, SQLite's own
 // writes to its schema, read, the ADD COLUMN functions, reindex or insert into what it creates
-// (a name absent before the run, any case, never a `sqlite_` one), and one insert into the ledger
-// per migration, counted when the statement is prepared so it cannot depend on data: wrangler's own
-// insert is that one, so a second is denied and the migration fails. Nothing else touches the
-// ledger.
-function authorizer(c, known) {
+// (a name absent before the run, any case, never a `sqlite_` one), and at most `ledgerInserts`
+// inserts into the ledger, counted when each statement is prepared so the count cannot depend on
+// data. The analysis run gives none, so the text alone never writes the ledger; the ledger run
+// gives one, which can then only be wrangler's. Nothing else touches the ledger.
+function authorizer(c, { known, ledgerInserts }) {
   let inserts = 0
   const isNew = (name) =>
     typeof name === 'string' &&
     !known.has(name.toLowerCase()) &&
     !name.toLowerCase().startsWith('sqlite_')
-  const ledgerOnce = () => ++inserts === 1
+  const ledgerOnce = () => ++inserts <= ledgerInserts
   const notLedger = (name) => name?.toLowerCase() !== LEDGER
   const rules = {
     [c.SQLITE_CREATE_TABLE]: ({ db }) => db === 'main',
@@ -120,11 +140,6 @@ function authorizer(c, known) {
   }
   const allow = (action, ...[arg1, arg2, db]) =>
     rules[action]?.({ arg1, arg2, db }) ? c.SQLITE_OK : c.SQLITE_DENY
-  // A fresh allowance for each migration's query.
-  allow.forMigration = () => {
-    inserts = 0
-    return allow
-  }
   return allow
 }
 
