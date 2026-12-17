@@ -1,4 +1,4 @@
-import { createBrowserHistory, createRoute } from '@tanstack/react-router'
+import { type AnyRoute, createBrowserHistory, createRoute } from '@tanstack/react-router'
 import {
   cleanup,
   configure,
@@ -32,7 +32,7 @@ import { manualTimers, memoryStorage, recordingLocation } from '../testing/rende
 import { RouteDrawer, useRouteDrawer } from './route-drawer'
 
 // First wave of ticket #369: the drawer in the URL, on a page of the test (the app has no drawers yet).
-// Each test is `it.fails` until RouteDrawer and useRouteDrawer exist.
+// The drawer is tested on a page of the test file.
 
 configure({ asyncUtilTimeout: 5000 })
 
@@ -122,7 +122,7 @@ function openPageInBrowser(options: Parameters<typeof pageRoutes>[0]) {
   })
   const queryClient = createQueryClient()
   const router = createAppRouter({
-    routeTree: pageRoutes(options),
+    routeTree: pageRoutes(options) as AnyRoute,
     context: {
       queryClient,
       apiClient,
@@ -139,7 +139,7 @@ function openPageInBrowser(options: Parameters<typeof pageRoutes>[0]) {
 }
 
 describe('the drawer in the URL', () => {
-  it.fails('@id:companies-369-5 E5 a link with ?item=7 opens the page with the drawer open, value «7» as a string', async () => {
+  it('@id:companies-369-5 E5 a link with ?item=7 opens the page with the drawer open, value «7» as a string', async () => {
     openPage({ path: `${PAGE}?item=7` })
 
     const open = await dialog()
@@ -149,7 +149,7 @@ describe('the drawer in the URL', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Página de prueba' })).toBeTruthy()
   })
 
-  it.fails('@id:companies-369-5 E5 without the param in the URL the drawer is closed, and the value is undefined', async () => {
+  it('@id:companies-369-5 E5 without the param in the URL the drawer is closed, and the value is undefined', async () => {
     openPage({ path: PAGE })
 
     await screen.findByRole('heading', { level: 1, name: 'Página de prueba' })
@@ -157,7 +157,7 @@ describe('the drawer in the URL', () => {
     noDialog()
   })
 
-  it.fails('@id:companies-369-5 E5 open puts ?item=7 in the URL, as a new history entry', async () => {
+  it('@id:companies-369-5 E5 open puts ?item=7 in the URL, as a new history entry', async () => {
     const user = userEvent.setup()
     const { router } = openPage({ path: PAGE })
     await screen.findByRole('heading', { level: 1, name: 'Página de prueba' })
@@ -170,7 +170,7 @@ describe('the drawer in the URL', () => {
     expect(router.history.length).toBe(before + 1)
   })
 
-  it.fails('@id:companies-369-5 E5 a value in unicode and with spaces survives the URL', async () => {
+  it('@id:companies-369-5 E5 a value in unicode and with spaces survives the URL', async () => {
     const user = userEvent.setup()
     openPage({ path: PAGE })
     await screen.findByRole('heading', { level: 1, name: 'Página de prueba' })
@@ -180,7 +180,7 @@ describe('the drawer in the URL', () => {
     expect(await within(await dialog()).findByText('valor: ñandú 日本')).toBeTruthy()
   })
 
-  it.fails('@id:companies-369-5 E5 «Cerrar» removes the param and keeps the rest of the search', async () => {
+  it('@id:companies-369-5 E5 «Cerrar» removes the param and keeps the rest of the search', async () => {
     const user = userEvent.setup()
     const { router } = openPage({ path: `${PAGE}?q=%C3%B1and%C3%BA&item=7` })
     const open = await dialog()
@@ -191,7 +191,7 @@ describe('the drawer in the URL', () => {
     expect(router.state.location.search).toEqual({ q: 'ñandú' })
   })
 
-  it.fails('@id:companies-369-5 E5 «Cancelar» of the footer and Esc close it the same way', async () => {
+  it('@id:companies-369-5 E5 «Cancelar» of the footer and Esc close it the same way', async () => {
     const user = userEvent.setup()
     const { router } = openPage({ path: `${PAGE}?item=7` })
     await user.click(within(await dialog()).getByRole('button', { name: 'Cancelar' }))
@@ -205,7 +205,7 @@ describe('the drawer in the URL', () => {
     expect(router.state.location.href).toBe(PAGE)
   })
 
-  it.fails('@id:companies-369-5 E5 «atrás» closes it, and «adelante» opens it again', async () => {
+  it('@id:companies-369-5 E5 «atrás» closes it, and «adelante» opens it again', async () => {
     const user = userEvent.setup()
     const { router } = openPage({ path: PAGE })
     await screen.findByRole('heading', { level: 1, name: 'Página de prueba' })
@@ -219,7 +219,7 @@ describe('the drawer in the URL', () => {
     expect(await dialog()).toBeTruthy()
   })
 
-  it.fails('@id:companies-369-3 E3 a dirty drawer asks before the param leaves the URL: «Seguir editando» keeps it, «Descartar» closes it', async () => {
+  it('@id:companies-369-3 E3 a dirty drawer asks before the param leaves the URL: «Seguir editando» keeps it, «Descartar» closes it', async () => {
     const user = userEvent.setup()
     const { router } = openPage({ path: `${PAGE}?item=7`, dirty: true })
     await user.click(within(await dialog()).getByRole('button', { name: 'Cerrar' }))
@@ -238,7 +238,7 @@ describe('the drawer in the URL', () => {
     expect(router.state.location.href).toBe(PAGE)
   })
 
-  it.fails('@id:companies-369-5 E5 the copy button of the drawer copies its link and says «Enlace copiado»', async () => {
+  it('@id:companies-369-5 E5 the copy button of the drawer copies its link and says «Enlace copiado»', async () => {
     const user = userEvent.setup()
     openPageInBrowser({ path: `${PAGE}?item=7` })
     const writeText = stubClipboard('allow')
@@ -251,7 +251,7 @@ describe('the drawer in the URL', () => {
 })
 
 describe('the help and the link of the drawer', () => {
-  it.fails('@id:companies-369-6 E6 the «?» of a declared drawer goes to /docs/<page key>/item, and the page keeps its own', async () => {
+  it('@id:companies-369-6 E6 the «?» of a declared drawer goes to /docs/<page key>/item, and the page keeps its own', async () => {
     openPage({ path: `${PAGE}?item=7` })
     const open = await dialog()
 
@@ -263,7 +263,7 @@ describe('the help and the link of the drawer', () => {
     expect(within(open).getByRole('button', { name: COPY_LABEL })).toBeTruthy()
   })
 
-  it.fails('@id:companies-369-6 E6 on a page with tabs the key carries the tab of the URL', async () => {
+  it('@id:companies-369-6 E6 on a page with tabs the key carries the tab of the URL', async () => {
     openPage({
       path: `${PAGE}?tab=avanzado&item=7`,
       staticData: { tabs: ['general', 'avanzado'], ...ITEM },
@@ -272,7 +272,7 @@ describe('the help and the link of the drawer', () => {
     expect(drawerHelp(await dialog())?.getAttribute('href')).toBe('/docs/ajustes/avanzado/item')
   })
 
-  it.fails('@id:companies-369-6 E6 a declared help replaces the key, with its section', async () => {
+  it('@id:companies-369-6 E6 a declared help replaces the key, with its section', async () => {
     openPage({
       path: `${PAGE}?item=7`,
       staticData: { drawers: [{ param: 'item', help: 'home#primeros-pasos' }] },
@@ -281,7 +281,7 @@ describe('the help and the link of the drawer', () => {
     expect(drawerHelp(await dialog())?.getAttribute('href')).toBe('/docs/home#primeros-pasos')
   })
 
-  it.fails('@id:companies-369-6 E6 help: false hides the «?» and leaves the copy button', async () => {
+  it('@id:companies-369-6 E6 help: false hides the «?» and leaves the copy button', async () => {
     openPage({ path: `${PAGE}?item=7`, staticData: { drawers: [{ param: 'item', help: false }] } })
     const open = await dialog()
 
@@ -289,7 +289,7 @@ describe('the help and the link of the drawer', () => {
     expect(within(open).getByRole('button', { name: COPY_LABEL })).toBeTruthy()
   })
 
-  it.fails('@id:companies-369-6 E6 link: false hides the copy button and leaves the «?»', async () => {
+  it('@id:companies-369-6 E6 link: false hides the copy button and leaves the «?»', async () => {
     openPage({ path: `${PAGE}?item=7`, staticData: { drawers: [{ param: 'item', link: false }] } })
     const open = await dialog()
 
@@ -297,7 +297,7 @@ describe('the help and the link of the drawer', () => {
     expect(drawerHelp(open)?.getAttribute('href')).toBe('/docs/ajustes/item')
   })
 
-  it.fails('@id:companies-369-6 E6 a param the route does not declare opens the drawer with no «?»', async () => {
+  it('@id:companies-369-6 E6 a param the route does not declare opens the drawer with no «?»', async () => {
     openPage({ path: `${PAGE}?other=7`, param: 'other' })
     const open = await dialog()
 
@@ -306,13 +306,13 @@ describe('the help and the link of the drawer', () => {
     expect(within(open).getByRole('button', { name: 'Cerrar' })).toBeTruthy()
   })
 
-  it.fails('@id:companies-369-6 E6 a page with no drawers declared at all has no «?» in the drawer either', async () => {
+  it('@id:companies-369-6 E6 a page with no drawers declared at all has no «?» in the drawer either', async () => {
     openPage({ path: `${PAGE}?item=7`, staticData: {} })
 
     expect(drawerHelp(await dialog())).toBeNull()
   })
 
-  it.fails('@id:companies-369-6 E6 while the help is not published the drawer has no «?», and keeps the copy button', async () => {
+  it('@id:companies-369-6 E6 while the help is not published the drawer has no «?», and keeps the copy button', async () => {
     openPage({ path: `${PAGE}?item=7`, helpPublished: false })
     const open = await dialog()
 

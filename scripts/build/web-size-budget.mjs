@@ -19,6 +19,7 @@ import { gzipSync } from 'node:zlib'
 // Ticket 448 review raised the signed-in shell for the recent pages kept in memory when the browser refuses storage (142,201; budget 142,100 before).
 // Ticket 359 raised the signed-in shell for the page title's link and help: the copy button, its deferred tooltip and icons, and their texts in `common` (143,827; budget 142,300 before).
 // Ticket 359's wiring (useCopy, help keys from the route, page tabs) raised it to 144,651 (budget 143,900 before).
+// Ticket 369 raised the signed-in shell for the drawer's texts in `common` (close, its help, the «¿Descartar los cambios?» question) (144,982; budget 144,700 before).
 export const BUDGETS = [
   {
     name: '/login',
@@ -32,7 +33,7 @@ export const BUDGETS = [
     screen:
       '../../modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     namespaces: ['common', 'access', 'companies'],
-    maxBytes: 144_700,
+    maxBytes: 145_100,
   },
 ]
 

@@ -1,9 +1,9 @@
 import { type ReactNode, useContext } from 'react'
-import { cx } from '../../_shared/cx'
-import { buttonClassName } from '../../actions/button'
-import { CopyButton } from '../../actions/copy-button'
-import { DeferredTooltip } from '../../overlays/deferred-tooltip'
-import { LayoutIcons } from '../layout-icons'
+import { cx } from '../_shared/cx'
+import { buttonClassName } from '../actions/button'
+import { CopyButton } from '../actions/copy-button'
+import { DeferredTooltip } from '../overlays/deferred-tooltip'
+import { LayoutIcons } from './layout-icons'
 import { TitleToolsContext } from './title-tools-context'
 
 // Never makes the title's 28 px line taller: 32 px (44 on touch) buttons with negative block margins.

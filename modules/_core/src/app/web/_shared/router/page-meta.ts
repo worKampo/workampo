@@ -1,10 +1,15 @@
 // What a route says about its page head, in `staticData` (ticket #359).
 // help: the help article's key, optionally with a section ('team#roles'), or false for no help link.
 // link: false for no copy-link button. tabs: the page's tabs; the first is the default.
+// drawers: the drawers the page opens through `?<param>=`; help: their own key ('key', 'key#section',
+// '#section' for the page's key with that section) or false for none; link: false for no copy-link button.
+export type DrawerMeta = { param: string; help?: string | false; link?: false }
+
 export type PageMeta = {
   help?: string | false
   link?: false
   tabs?: readonly [string, ...string[]]
+  drawers?: readonly DrawerMeta[]
 }
 
 declare module '@tanstack/react-router' {

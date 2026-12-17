@@ -1,4 +1,5 @@
 export { AlertDialog } from './alert-dialog'
+export { Drawer } from './drawer'
 export { MenuIcon } from './menu/item/menu-icon'
 export { MenuItem } from './menu/item/menu-item'
 export { MenuLink } from './menu/item/menu-link'

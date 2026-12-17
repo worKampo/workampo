@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef } from 'react'
 import { Logo } from '../brand/logo'
 import { Card } from '../content/card'
-import { TitleRow } from './title/title-row'
+import { TitleRow } from './title-row'
 
 // docs/design/components.md, "Card screen": a top bar (logo, actions), the card centred in the middle
 // (safe center, so a tall card starts at the top) and a legal footer.

@@ -27,12 +27,13 @@ function renderDialog({ onCancel, children }: { onCancel?: () => void; children?
 }
 
 // The browser turns Esc into the dialog's cancel event; jsdom does not.
-const pressEsc = (dialog: HTMLElement) => fireEvent(dialog, new Event('cancel', { cancelable: true }))
+const pressEsc = (dialog: HTMLElement) =>
+  fireEvent(dialog, new Event('cancel', { cancelable: true }))
 // A click on the backdrop reaches the dialog element itself.
 const clickOutside = (dialog: HTMLElement) => fireEvent.click(dialog)
 
 describe('AlertDialog with a cancel and no field', () => {
-  it.fails('@id:companies-369-4 E4 a click outside calls its cancel, once', () => {
+  it('@id:companies-369-4 E4 a click outside calls its cancel, once', () => {
     const onCancel = vi.fn()
     const dialog = renderDialog({ onCancel })
 
@@ -41,7 +42,7 @@ describe('AlertDialog with a cancel and no field', () => {
     expect(onCancel).toHaveBeenCalledOnce()
   })
 
-  it.fails('@id:companies-369-4 E4 a click inside it, on its text or its actions, does not', () => {
+  it('@id:companies-369-4 E4 a click inside it, on its text or its actions, does not', () => {
     const onCancel = vi.fn()
     const dialog = renderDialog({ onCancel })
     // Control: the backdrop does call it, so a call count of one below proves the inside calls nothing.
@@ -54,7 +55,7 @@ describe('AlertDialog with a cancel and no field', () => {
     expect(onCancel).toHaveBeenCalledOnce()
   })
 
-  it.fails('@id:companies-369-4 E4 Esc calls its cancel, once, and the browser does not close it by itself', () => {
+  it('@id:companies-369-4 E4 Esc calls its cancel, once, and the browser does not close it by itself', () => {
     const onCancel = vi.fn()
     const dialog = renderDialog({ onCancel })
 
@@ -64,7 +65,7 @@ describe('AlertDialog with a cancel and no field', () => {
     expect(onCancel).toHaveBeenCalledOnce()
   })
 
-  it.fails('@id:companies-369-4 E4 it stays rendered: only its owner closes it', () => {
+  it('@id:companies-369-4 E4 it stays rendered: only its owner closes it', () => {
     const onCancel = vi.fn()
     const dialog = renderDialog({ onCancel })
 
@@ -75,7 +76,7 @@ describe('AlertDialog with a cancel and no field', () => {
     expect(screen.getByRole('alertdialog', { name: TITLE })).toBe(dialog)
   })
 
-  it.fails('@id:companies-369-4 E4 a body with only text is not a field: a click outside still cancels', () => {
+  it('@id:companies-369-4 E4 a body with only text is not a field: a click outside still cancels', () => {
     const onCancel = vi.fn()
     const dialog = renderDialog({ onCancel, children: <p>Se avisará por correo.</p> })
 
@@ -105,7 +106,7 @@ describe('AlertDialog with a field', () => {
     ),
   }
 
-  it.fails.each(Object.entries(fields))(
+  it.each(Object.entries(fields))(
     '@id:companies-369-4 E4 with %s a click outside does not call its cancel, but Esc does',
     (_name, field) => {
       const onCancel = vi.fn()
@@ -119,13 +120,14 @@ describe('AlertDialog with a field', () => {
     },
   )
 
-  it.fails('@id:companies-369-4 E4 the body is drawn under the description and above the actions', () => {
+  it('@id:companies-369-4 E4 the body is drawn under the description and above the actions', () => {
     const dialog = renderDialog({ onCancel: vi.fn(), children: <input aria-label="Motivo" /> })
 
     const description = within(dialog).getByText(DESCRIPTION)
     const field = within(dialog).getByRole('textbox', { name: 'Motivo' })
     const action = within(dialog).getByRole('button', { name: 'Quitar' })
-    const after = (a: Node, b: Node) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
+    const after = (a: Node, b: Node) =>
+      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
 
     expect(after(description, field)).toBeTruthy()
     expect(after(field, action)).toBeTruthy()
@@ -137,12 +139,7 @@ describe('AlertDialog with no cancel (the new-version notice)', () => {
   it('@id:companies-369-4 E4 neither Esc nor a click outside does anything, with or without a field', () => {
     for (const children of [undefined, <input key="f" aria-label="Motivo" />]) {
       const { unmount } = render(
-        <AlertDialog
-          open
-          title={TITLE}
-          description={DESCRIPTION}
-          actions={<Button>Quitar</Button>}
-        >
+        <AlertDialog open title={TITLE} description={DESCRIPTION} actions={<Button>Quitar</Button>}>
           {children}
         </AlertDialog>,
       )
