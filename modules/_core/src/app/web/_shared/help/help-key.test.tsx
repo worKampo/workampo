@@ -10,7 +10,7 @@ const at = (fullPath: string, staticData?: PageMeta) => ({
 })
 
 describe('helpKeyOf', () => {
-  it.fails('@id:companies-359-6 E6 the key is the route without the company slug, and Inicio is «home»', async () => {
+  it('@id:companies-359-6 E6 the key is the route without the company slug, and Inicio is «home»', async () => {
     const { helpKeyOf } = await loadHelpKey()
 
     expect(helpKeyOf(at('/c/$slug/'))).toEqual({ key: 'home' })
@@ -19,20 +19,20 @@ describe('helpKeyOf', () => {
     expect(helpKeyOf(at('/c/$slug/team'))).toEqual({ key: 'team' })
   })
 
-  it.fails('@id:companies-359-6 E6 a route with several $params keeps its names out and its words in', async () => {
+  it('@id:companies-359-6 E6 a route with several $params keeps its names out and its words in', async () => {
     const { helpKeyOf } = await loadHelpKey()
 
     expect(helpKeyOf(at('/c/$slug/team/$memberId/roles/$roleId'))).toEqual({ key: 'team/roles' })
   })
 
-  it.fails('@id:companies-359-6 E6 a long path of unicode words is kept as it is', async () => {
+  it('@id:companies-359-6 E6 a long path of unicode words is kept as it is', async () => {
     const { helpKeyOf } = await loadHelpKey()
     const word = 'ñandú-日本'.repeat(20)
 
     expect(helpKeyOf(at(`/c/$slug/${word}/$id`))).toEqual({ key: word })
   })
 
-  it.fails('@id:companies-359-11 E11 a page can name its key, with a section', async () => {
+  it('@id:companies-359-11 E11 a page can name its key, with a section', async () => {
     const { helpKeyOf } = await loadHelpKey()
 
     expect(helpKeyOf(at('/c/$slug/team', { help: 'home#primeros-pasos' }))).toEqual({
@@ -46,14 +46,14 @@ describe('helpKeyOf', () => {
     expect(helpKeyOf(at('/c/$slug/team', { help: 'billing' }))).toEqual({ key: 'billing' })
   })
 
-  it.fails('@id:companies-359-10 E10 help: false has no key', async () => {
+  it('@id:companies-359-10 E10 help: false has no key', async () => {
     const { helpKeyOf } = await loadHelpKey()
 
     expect(helpKeyOf(at('/c/$slug/$', { help: false, link: false }))).toBeNull()
     expect(helpKeyOf(at('/login', { help: false }))).toBeNull()
   })
 
-  it.fails('@id:companies-359-6 E6 a tab adds itself to the key; no tab or an invalid one is the default', async () => {
+  it('@id:companies-359-6 E6 a tab adds itself to the key; no tab or an invalid one is the default', async () => {
     const { helpKeyOf } = await loadHelpKey()
     const settings = at('/c/$slug/settings', { tabs: ['general', 'advanced'] })
 
@@ -67,13 +67,13 @@ describe('helpKeyOf', () => {
     expect(helpKeyOf(settings, { tab: '' })).toEqual({ key: 'settings/general' })
   })
 
-  it.fails('@id:companies-359-6 E6 the search of a page without tabs does not change its key', async () => {
+  it('@id:companies-359-6 E6 the search of a page without tabs does not change its key', async () => {
     const { helpKeyOf } = await loadHelpKey()
 
     expect(helpKeyOf(at('/c/$slug/team'), { tab: 'advanced', q: 'x' })).toEqual({ key: 'team' })
   })
 
-  it.fails('@id:companies-359-11 E11 a tab and a section go together', async () => {
+  it('@id:companies-359-11 E11 a tab and a section go together', async () => {
     const { helpKeyOf } = await loadHelpKey()
 
     expect(
@@ -83,7 +83,7 @@ describe('helpKeyOf', () => {
     ).toEqual({ key: 'settings/advanced', section: 'top' })
   })
 
-  it.fails('@id:companies-359-6 E6 the backoffice prefix goes first', async () => {
+  it('@id:companies-359-6 E6 the backoffice prefix goes first', async () => {
     const { helpKeyOf } = await loadHelpKey()
 
     expect(helpKeyOf(at('/c/$slug/team'), {}, { prefix: 'bo/' })).toEqual({ key: 'bo/team' })
@@ -95,7 +95,7 @@ describe('helpKeyOf', () => {
 })
 
 describe('helpHref', () => {
-  it.fails('@id:companies-359-6 E6 is /docs/<key>, with the section after a hash', async () => {
+  it('@id:companies-359-6 E6 is /docs/<key>, with the section after a hash', async () => {
     const { helpHref } = await loadHelpKey()
 
     expect(helpHref({ key: 'home' })).toBe('/docs/home')
@@ -106,13 +106,13 @@ describe('helpHref', () => {
 })
 
 describe('appHelpKeys', () => {
-  it.fails('@id:companies-359-10 E10 the app of today has three keys: no login, no root, no not-found splat', async () => {
+  it('@id:companies-359-10 E10 the app of today has three keys: no login, no root, no not-found splat', async () => {
     const { appHelpKeys } = await loadHelpKey()
 
     expect(appHelpKeys(routeTree)).toEqual(['companies', 'companies/new', 'home'])
   })
 
-  it.fails('@id:companies-359-8 E8 every leaf with help on counts once, each tab expanded, sorted', async () => {
+  it('@id:companies-359-8 E8 every leaf with help on counts once, each tab expanded, sorted', async () => {
     const { appHelpKeys } = await loadHelpKey()
     const group = createRoute({ getParentRoute: () => rootRoute, path: '/c/$slug' })
     const leaf = (path: string, staticData?: PageMeta) =>
@@ -140,7 +140,7 @@ describe('appHelpKeys', () => {
     ])
   })
 
-  it.fails('@id:companies-359-6 E6 the backoffice prefix goes on every key', async () => {
+  it('@id:companies-359-6 E6 the backoffice prefix goes on every key', async () => {
     const { appHelpKeys } = await loadHelpKey()
     const group = createRoute({ getParentRoute: () => rootRoute, path: '/c/$slug' })
     const tree = rootRoute.addChildren([
@@ -152,7 +152,7 @@ describe('appHelpKeys', () => {
 })
 
 describe('helpCoverage', () => {
-  it.fails('@id:companies-359-8 E8 a key with no article is missing, and nothing else is', async () => {
+  it('@id:companies-359-8 E8 a key with no article is missing, and nothing else is', async () => {
     const { helpCoverage } = await loadHelpKey()
 
     expect(helpCoverage(['companies', 'home'], ['home'])).toEqual({
@@ -161,7 +161,7 @@ describe('helpCoverage', () => {
     })
   })
 
-  it.fails('@id:companies-359-9 E9 an article with no page is an orphan, named', async () => {
+  it('@id:companies-359-9 E9 an article with no page is an orphan, named', async () => {
     const { helpCoverage } = await loadHelpKey()
 
     expect(helpCoverage(['home'], ['home', 'team/old'])).toEqual({
@@ -170,7 +170,7 @@ describe('helpCoverage', () => {
     })
   })
 
-  it.fails('@id:companies-359-9 E9 an article that is the parent of a key is not an orphan, and the key is still missing', async () => {
+  it('@id:companies-359-9 E9 an article that is the parent of a key is not an orphan, and the key is still missing', async () => {
     const { helpCoverage } = await loadHelpKey()
 
     expect(helpCoverage(['team/member', 'team/invite'], ['team'])).toEqual({
@@ -181,7 +181,7 @@ describe('helpCoverage', () => {
     expect(helpCoverage(['teams/x'], ['team']).orphans).toEqual(['team'])
   })
 
-  it.fails('@id:companies-359-8 E8 the keys of the backoffice are not reported while it has one page', async () => {
+  it('@id:companies-359-8 E8 the keys of the backoffice are not reported while it has one page', async () => {
     const { helpCoverage } = await loadHelpKey()
 
     expect(helpCoverage(['bo/team', 'bo/audit', 'home'], ['home', 'bo']).missing).toEqual([])
@@ -190,13 +190,13 @@ describe('helpCoverage', () => {
     expect(helpCoverage(['home'], ['home', 'bo']).orphans).toEqual(['bo'])
   })
 
-  it.fails('@id:companies-359-8 E8 with nothing on either side there is nothing to report', async () => {
+  it('@id:companies-359-8 E8 with nothing on either side there is nothing to report', async () => {
     const { helpCoverage } = await loadHelpKey()
 
     expect(helpCoverage([], [])).toEqual({ missing: [], orphans: [] })
   })
 
-  it.fails('@id:companies-359-9 E9 several orphans and missing keys come sorted', async () => {
+  it('@id:companies-359-9 E9 several orphans and missing keys come sorted', async () => {
     const { helpCoverage } = await loadHelpKey()
 
     expect(helpCoverage(['zeta', 'alfa'], ['team/old', 'a/b']).orphans).toEqual(['a/b', 'team/old'])
@@ -205,7 +205,7 @@ describe('helpCoverage', () => {
 })
 
 describe('the global switch', () => {
-  it.fails('@id:companies-359-7 E7 is off until PRD #15 publishes /docs', async () => {
+  it('@id:companies-359-7 E7 is off until PRD #15 publishes /docs', async () => {
     const { HELP_PUBLISHED } = await loadHelpSwitch()
 
     expect(HELP_PUBLISHED).toBe(false)

@@ -10,6 +10,7 @@ import { syncLanguage } from '../language'
 export const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
+  staticData: { help: false, link: false },
   beforeLoad: async ({ context }) => {
     const me = await context.queryClient.ensureQueryData(meQueryOptions(context.apiClient))
     // No returnTo: / is where everyone lands anyway (@id:companies-91-8).

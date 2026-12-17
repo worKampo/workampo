@@ -8,46 +8,21 @@ import { createVersionWatch } from '../new-version/version-watch'
 import { watchedFetch } from '../new-version/watched-fetch'
 import { AppProviders } from '../providers/app-providers'
 import { createAppRouter } from '../router/create-app-router'
+import type { PageMeta } from '../router/page-meta'
 import { manualTimers, memoryStorage, problem, recordingLocation } from '../testing/render-app'
 
-// Ticket #359. The modules of the ticket do not exist while the first wave of tests is written, so
-// they are looked up with import.meta.glob (an empty answer, not a build error, while they are
-// missing) and typed here by what .work/tasks.md says they export.
+export type { PageMeta }
 
-export type PageMeta = {
-  help?: string | false
-  link?: false
-  tabs?: readonly [string, ...string[]]
-}
-type KeyRoute = { fullPath: string; staticData?: PageMeta }
-type HelpKey = { key: string; section?: string }
-
-export type HelpKeyModule = {
-  helpKeyOf: (
-    route: KeyRoute,
-    search?: Record<string, unknown>,
-    options?: { prefix?: string },
-  ) => HelpKey | null
-  helpHref: (target: HelpKey) => string
-  appHelpKeys: (routeTree: AnyRoute, options?: { prefix?: string }) => string[]
-  helpCoverage: (
-    appKeys: readonly string[],
-    articleKeys: readonly string[],
-  ) => { missing: string[]; orphans: string[] }
-}
-
-const helpKeyFiles = import.meta.glob('./help-key.ts')
-const helpSwitchFiles = import.meta.glob('./help-switch.ts')
-
+// Looks a module up by import.meta.glob, so a test of a file that does not exist yet fails with a
+// message, not a build error (used by the tests of ticket #359 still waiting for T5).
 export async function loadModule<T>(files: Record<string, () => Promise<unknown>>): Promise<T> {
   const load = Object.values(files)[0]
   if (!load) throw new Error('the module does not exist yet')
-  // The module's shape is what the Notes of .work/tasks.md promise; a mismatch fails the test that reads it.
   return (await load()) as T
 }
 
-export const loadHelpKey = () => loadModule<HelpKeyModule>(helpKeyFiles)
-export const loadHelpSwitch = () => loadModule<{ HELP_PUBLISHED: boolean }>(helpSwitchFiles)
+export const loadHelpKey = () => import('./help-key')
+export const loadHelpSwitch = () => import('./help-switch')
 
 export const HELP_LABEL = 'Ayuda sobre esta página (se abre en otra pestaña)'
 export const COPY_LABEL = 'Copiar enlace'

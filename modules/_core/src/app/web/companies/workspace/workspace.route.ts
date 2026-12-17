@@ -49,11 +49,14 @@ const companyHomeRoute = createRoute({ getParentRoute: () => companyRoute, path:
 
 // Subpages that do not exist yet sit under the guard, so a link to one survives signing in; the
 // index route outranks this splat for the company home itself.
-const companySubpageRoute = createRoute({ getParentRoute: () => companyRoute, path: '$' }).lazy(
-  () =>
-    import('./company-home/company-page-not-found.page').then(({ CompanyPageNotFoundPage }) =>
-      createLazyRoute('/c/$slug/$')({ component: CompanyPageNotFoundPage }),
-    ),
+const companySubpageRoute = createRoute({
+  getParentRoute: () => companyRoute,
+  path: '$',
+  staticData: { help: false, link: false },
+}).lazy(() =>
+  import('./company-home/company-page-not-found.page').then(({ CompanyPageNotFoundPage }) =>
+    createLazyRoute('/c/$slug/$')({ component: CompanyPageNotFoundPage }),
+  ),
 )
 
 export const workspaceRoute = companyRoute.addChildren([companyHomeRoute, companySubpageRoute])

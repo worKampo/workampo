@@ -16,6 +16,7 @@ declare module '@tanstack/react-router' {
 export const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/login',
+  staticData: { help: false, link: false },
   // The Google callback sends back only an error code; returnTo is the page that asked for a session.
   // Both keys always present: the router spreads the raw search under this result, so an omitted
   // key would keep its unchecked value.
@@ -38,9 +39,12 @@ export const loginRoute = createRoute({
   ),
 )
 
-export const codeRoute = createRoute({ getParentRoute: () => rootRoute, path: '/login/code' }).lazy(
-  () =>
-    import('./code/code.page').then(({ CodePage }) =>
-      createLazyRoute('/login/code')({ component: CodePage }),
-    ),
+export const codeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/login/code',
+  staticData: { help: false, link: false },
+}).lazy(() =>
+  import('./code/code.page').then(({ CodePage }) =>
+    createLazyRoute('/login/code')({ component: CodePage }),
+  ),
 )
