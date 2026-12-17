@@ -94,7 +94,10 @@ export function AppShell({
                 />
                 <div className={cx(navList, '-mx-3 px-3')}>{slots.nav}</div>
               </nav>
-              <div className="flex shrink-0 flex-col">{slots.user}</div>
+              <div className="flex shrink-0 flex-col">
+                {slots.recent}
+                {slots.user}
+              </div>
             </PlaceContext>
           </SideMenu>
         )}

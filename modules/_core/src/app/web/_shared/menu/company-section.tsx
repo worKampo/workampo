@@ -1,17 +1,23 @@
 import { useRouter, useRouterState } from '@tanstack/react-router'
 import { NavSection } from '@workampo/ui/layout'
 import type { ParseKeys } from 'i18next'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { useCompanyContext } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
 import { CoreMenuIcons } from './core-menu-icons'
+import type { MenuPage } from './menu-pages'
 
 export type CompanyRole = NonNullable<ReturnType<typeof useCompanyContext>['data']>['role']
 
 // A page of the «Empresa» section. `label` is a key of the `companies` texts; `to` is a path of the
-// company (`/c/$slug/...`); `canOpen` says which roles see it.
+// company (`/c/$slug/...`); `canOpen` says which roles see it. `recentLabel` is its key for «Recientes» when
+// `label` needs the section to be told apart («Ajustes» -> «Ajustes de Empresa»); `icon`, its own when it has one
+// (else the section's).
 export type CompanyEntry = {
   key: string
   label: ParseKeys<'companies'>
+  recentLabel?: ParseKeys<'companies'>
+  icon?: ReactNode
   to: string
   canOpen: (role: CompanyRole) => boolean
 }
@@ -35,6 +41,24 @@ const rank = (key: string) => {
   return index === -1 ? COMPANY_ENTRY_ORDER.length : index
 }
 
+const openable = (entries: CompanyEntry[], role: CompanyRole) =>
+  entries.filter((entry) => entry.canOpen(role)).sort((a, b) => rank(a.key) - rank(b.key))
+
+/** The pages of «Empresa» this role can open, for «Recientes». */
+export function useCompanyPages(
+  role: CompanyRole,
+  entries: CompanyEntry[] = companyEntries,
+): MenuPage[] {
+  const { t } = useTranslation('companies')
+  return openable(entries, role).map((entry) => ({
+    id: `company.${entry.key}`,
+    to: entry.to,
+    label: t(entry.label),
+    ...(entry.recentLabel && { recentLabel: t(entry.recentLabel) }),
+    icon: entry.icon ?? CoreMenuIcons.company,
+  }))
+}
+
 export function CompanySection({
   slug,
   role,
@@ -52,21 +76,18 @@ export function CompanySection({
   const router = useRouter()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
 
-  const options = entries
-    .filter((entry) => entry.canOpen(role))
-    .sort((a, b) => rank(a.key) - rank(b.key))
-    .map((entry) => {
-      const href = router.buildLocation({ to: entry.to, params: { slug } }).href
-      return {
-        href,
-        label: t(entry.label),
-        current: pathname === href || pathname.startsWith(`${href}/`),
-        onClick: (event: { preventDefault: () => void }) => {
-          event.preventDefault()
-          void router.navigate({ to: entry.to, params: { slug } })
-        },
-      }
-    })
+  const options = openable(entries, role).map((entry) => {
+    const href = router.buildLocation({ to: entry.to, params: { slug } }).href
+    return {
+      href,
+      label: t(entry.label),
+      current: pathname === href || pathname.startsWith(`${href}/`),
+      onClick: (event: { preventDefault: () => void }) => {
+        event.preventDefault()
+        void router.navigate({ to: entry.to, params: { slug } })
+      },
+    }
+  })
 
   return (
     <NavSection
