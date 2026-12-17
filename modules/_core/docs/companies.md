@@ -474,7 +474,7 @@ Rule: «Recientes», en el pie del menú, enseña las últimas páginas que he a
     Given que ya no puedo abrir Equipo
     Then «Equipo» no sale en «Recientes»
 
-@wip(#359)
+@issue(#359)
 Rule: Toda página lleva junto a su título un icono que copia su enlace, y se ve siempre en táctil
 
   @id:companies-359-1
@@ -495,7 +495,7 @@ Rule: Toda página lleva junto a su título un icono que copia su enlace, y se v
     Given que uso la app en un móvil
     Then el icono de enlace se ve junto al título sin pasar el dedo
 
-@wip(#359)
+@issue(#359)
 Rule: Las pestañas de una página van en la URL, sin la de por defecto
 
   @id:companies-359-4
@@ -505,7 +505,7 @@ Rule: Las pestañas de una página van en la URL, sin la de por defecto
     Then se abre «Avanzado»
     And la pestaña por defecto no añade nada a la URL
 
-@wip(#359)
+@issue(#359)
 Rule: El «?» de ayuda se ve siempre mientras la ayuda esté encendida, y enlaza a la clave sacada de la ruta
 
   @id:companies-359-5
@@ -526,7 +526,7 @@ Rule: El «?» de ayuda se ve siempre mientras la ayuda esté encendida, y enlaz
     When abro cualquier página
     Then no sale el «?»
 
-@wip(#359)
+@issue(#359)
 Rule: La comprobación de la ayuda lista las claves sin artículo sin fallar, y falla con los artículos sin página
 
   @id:companies-359-8
@@ -542,7 +542,7 @@ Rule: La comprobación de la ayuda lista las claves sin artículo sin fallar, y 
     When lanzo `pnpm check`
     Then falla y nombra «team/old»
 
-@wip(#359)
+@issue(#359)
 Rule: Las páginas de sistema y la entrada no llevan enlace ni ayuda, y una página puede cambiar su clave de ayuda
 
   @id:companies-359-10
