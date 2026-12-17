@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+
+// Ticket #505, the migrations table and the order: the analyzer runs wrangler's query, so the
+// table is wrangler's, one row is written per added migration (counted when the statement is
+// prepared, whatever the data), SQLite's own `sqlite_` tables are not written, an added migration
+// numbered below the base's latest does not run last, and a file name is quoted as wrangler does.
+
+const ANALYZER = new URL('./critical-paths-additive.mjs', import.meta.url).href
+const SHARD = 'packages/db/migrations/shard.d1'
+const shard = (name, text) => ({ path: `${SHARD}/${name}`, text })
+
+const BASE = [
+  shard('0000_companies.sql', 'CREATE TABLE companies (id TEXT PRIMARY KEY, name TEXT);'),
+]
+
+async function verdict({ base = BASE, added }) {
+  const { areAdditiveMigrations } = await import(ANALYZER)
+  return areAdditiveMigrations({ base, added })
+}
+
+test('ledger: a second insert into the migrations table, by data or not, is not additive', async () => {
+  for (const text of [
+    "CREATE TABLE lots (id TEXT PRIMARY KEY); INSERT INTO d1_migrations (name) SELECT '0009_later.sql' FROM companies WHERE id = 'x';",
+    "CREATE TABLE lots (id TEXT PRIMARY KEY); INSERT INTO d1_migrations (name) VALUES ('0009_later.sql');",
+  ])
+    assert.equal(await verdict({ added: [shard('0001_x.sql', text)] }), false, text)
+})
+
+test("sqlite_ tables: a normal additive migration passes with wrangler's table, writing into one does not", async () => {
+  const fine = [
+    'CREATE TABLE lots (id TEXT PRIMARY KEY); ALTER TABLE companies ADD COLUMN k TEXT; CREATE INDEX i ON companies (name);',
+    'CREATE TABLE seq (id INTEGER PRIMARY KEY AUTOINCREMENT, v TEXT);',
+  ]
+  for (const text of fine)
+    assert.equal(await verdict({ added: [shard('0001_x.sql', text)] }), true, text)
+  const text =
+    "CREATE TABLE seq (id INTEGER PRIMARY KEY AUTOINCREMENT); INSERT INTO sqlite_sequence (name, seq) VALUES ('seq', 9);"
+  assert.equal(await verdict({ added: [shard('0001_x.sql', text)] }), false, text)
+})
+
+test('order: an added number not above every base number is not additive', async () => {
+  const base = [
+    ...BASE,
+    shard('0001_b.sql', 'CREATE TABLE b (id TEXT PRIMARY KEY);'),
+    shard('0002_c.sql', 'ALTER TABLE b RENAME TO c;'),
+  ]
+  for (const name of ['0001_x.sql', '0002_x.sql', '0000_x.sql', 'x.sql'])
+    assert.equal(
+      await verdict({
+        base,
+        added: [shard(name, 'CREATE TABLE IF NOT EXISTS b (id TEXT);')],
+      }),
+      false,
+      name,
+    )
+  assert.equal(
+    await verdict({
+      base,
+      added: [shard('0003_x.sql', 'CREATE TABLE d (id TEXT PRIMARY KEY);')],
+    }),
+    true,
+  )
+})
+
+test('name: a file name with a quote is quoted as wrangler does', async () => {
+  const added = [shard("0001_it's.sql", 'CREATE TABLE lots (id TEXT PRIMARY KEY);')]
+  assert.equal(await verdict({ added }), true)
+})
