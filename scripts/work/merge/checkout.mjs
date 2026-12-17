@@ -56,22 +56,46 @@ function changedSides(text) {
   return sides
 }
 
-// The changed files between master and the head, and `contentOf(file)`: its text at the merge base
-// and at the head, null on a side it does not exist on; a side that cannot be read throws.
+// The records of `git ls-tree -z`: `<mode> <type> <object>\t<path>`, each ended by NUL.
+const treeEntries = (text) =>
+  text
+    .split('\0')
+    .filter(Boolean)
+    .map((record) => {
+      const tab = record.indexOf('\t')
+      const [mode, type, oid] = record.slice(0, tab).split(' ')
+      return { mode, type, oid, path: record.slice(tab + 1) }
+    })
+
+// The changed files between master and the head; `contentOf(file)`: its text at the merge base and
+// at the head, null on a side it does not exist on, and its git mode at the head (null when it does
+// not exist there); `filesAtBase(folder)`: every entry directly in that folder at the merge base,
+// `{ path, mode, text }`, text null for a subfolder or a submodule. A read that fails throws.
 export function readDiff(io, { master, sha }) {
   const base = io.run('git', ['merge-base', master, sha]).trim()
   const diff = ['diff', '--name-status', '-z', '-M', '--no-textconv', `${master}...${sha}`]
   const sides = changedSides(io.run('git', diff))
   const blob = (rev, file) => io.run('git', ['cat-file', 'blob', `${rev}:${file}`])
+  // ls-tree reads its paths literally, so odd names match as given.
+  const treeAt = (rev, path) => treeEntries(io.run('git', ['ls-tree', '-z', rev, '--', path]))
   const contentOf = (file) => {
     const side = sides.get(file)
     if (!side) return null
     return {
       before: side.before ? blob(base, file) : null,
       after: side.after ? blob(sha, file) : null,
+      mode: side.after
+        ? (treeAt(sha, file).find((entry) => entry.path === file)?.mode ?? null)
+        : null,
     }
   }
-  return { files: [...sides.keys()], contentOf }
+  const filesAtBase = (folder) =>
+    treeAt(base, `${folder}/`).map(({ mode, type, oid, path }) => ({
+      path,
+      mode,
+      text: type === 'blob' ? io.run('git', ['cat-file', 'blob', oid]) : null,
+    }))
+  return { files: [...sides.keys()], contentOf, filesAtBase }
 }
 
 // Every path of the trees at these revisions.

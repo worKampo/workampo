@@ -11,9 +11,7 @@ import { check } from './size.mjs'
 // mode of each file (`git ls-tree -z <head> -- <path>`) and the database folder at the merge base
 // (`git ls-tree -z <merge base> -- <folder>/`, then each blob).
 //
-// T1 of #505: each test is `todo` until T4 lands.
 
-const T4 = { todo: 'T4 of #505: the Size check gives mode and filesAtBase' }
 const CRITICAL = [
   '# Critical paths',
   '',
@@ -108,71 +106,55 @@ function ctxWith({ labels, changes, yaml = { mb: ON, head: ON }, base = AT_BASE,
 const addLots = { [LOTS]: { status: 'A', before: null, after: LOTS_SQL } }
 const addSnapshot = { [SNAPSHOT]: { status: 'A', before: null, after: '{"version":"6"}' } }
 
-test(
-  'E1: an additive migration and its meta json under size:S or size:M pass in the mode with only the level 2 warning',
-  T4,
-  () => {
-    for (const size of ['size:S', 'size:M']) {
-      const result = check(ctxWith({ labels: [size], changes: { ...addLots, ...addSnapshot } }))
-      assert.deepEqual(result.errors, [], size)
-      const warnings = result.warnings ?? []
-      assert.equal(warnings.length, 1, warnings.join('\n'))
-      assert.match(warnings[0], /level 2/)
-      assert.match(warnings[0], /security/i)
-      assert.doesNotMatch(warnings[0], /persona|person merges/i)
-      assert.ok(warnings[0].includes(LOTS) && warnings[0].includes(SNAPSHOT), warnings[0])
-    }
-  },
-)
-
-test(
-  'E1: the check reads the head mode of the migration and the shard folder at the merge base',
-  T4,
-  () => {
-    const calls = []
-    check(ctxWith({ labels: ['size:S'], changes: addLots, calls }))
-    assert.ok(calls.includes(`git ls-tree -z head -- ${LOTS}`), calls.join('\n'))
-    assert.ok(
-      calls.some((call) =>
-        /^git ls-tree -z mb -- packages\/db\/migrations\/shard\.d1\/?$/.test(call),
-      ),
-      calls.join('\n'),
-    )
-  },
-)
-
-test(
-  'E3: a migration that is not additive stays a level 1 warning in the mode: the person merges',
-  T4,
-  () => {
-    const changes = { [`${SHARD}/0001_fix.sql`]: { status: 'A', before: null, after: UPDATE_SQL } }
-    const result = check(ctxWith({ labels: ['size:S'], changes }))
-    assert.deepEqual(result.errors, [])
+test('E1: an additive migration and its meta json under size:S or size:M pass in the mode with only the level 2 warning', () => {
+  for (const size of ['size:S', 'size:M']) {
+    const result = check(ctxWith({ labels: [size], changes: { ...addLots, ...addSnapshot } }))
+    assert.deepEqual(result.errors, [], size)
     const warnings = result.warnings ?? []
-    assert.equal(warnings.length, 1)
-    assert.match(warnings[0], /level 1/)
-    assert.match(warnings[0], /persona|person/i)
-  },
-)
+    assert.equal(warnings.length, 1, warnings.join('\n'))
+    assert.match(warnings[0], /level 2/)
+    assert.match(warnings[0], /security/i)
+    assert.doesNotMatch(warnings[0], /persona|person merges/i)
+    assert.ok(warnings[0].includes(LOTS) && warnings[0].includes(SNAPSHOT), warnings[0])
+  }
+})
 
-test(
-  'E7: with the mode off at the base or at the head, the additive migration needs size:L',
-  T4,
-  () => {
-    for (const yaml of [
-      { mb: OFF, head: OFF },
-      { mb: OFF, head: ON },
-      { mb: ON, head: OFF },
-      { mb: null, head: ON },
-    ]) {
-      const result = check(ctxWith({ labels: ['size:M'], changes: addLots, yaml }))
-      assert.match(result.errors[0] ?? '', /needs size:L/, JSON.stringify(yaml))
-      assert.ok(result.errors[0].includes(LOTS), result.errors[0])
-    }
-  },
-)
+test('E1: the check reads the head mode of the migration and the shard folder at the merge base', () => {
+  const calls = []
+  check(ctxWith({ labels: ['size:S'], changes: addLots, calls }))
+  assert.ok(calls.includes(`git ls-tree -z head -- ${LOTS}`), calls.join('\n'))
+  assert.ok(
+    calls.some((call) =>
+      /^git ls-tree -z mb -- packages\/db\/migrations\/shard\.d1\/?$/.test(call),
+    ),
+    calls.join('\n'),
+  )
+})
 
-test('S6: the added migration as a symlink or a submodule at the head is level 1', T4, () => {
+test('E3: a migration that is not additive stays a level 1 warning in the mode: the person merges', () => {
+  const changes = { [`${SHARD}/0001_fix.sql`]: { status: 'A', before: null, after: UPDATE_SQL } }
+  const result = check(ctxWith({ labels: ['size:S'], changes }))
+  assert.deepEqual(result.errors, [])
+  const warnings = result.warnings ?? []
+  assert.equal(warnings.length, 1)
+  assert.match(warnings[0], /level 1/)
+  assert.match(warnings[0], /persona|person/i)
+})
+
+test('E7: with the mode off at the base or at the head, the additive migration needs size:L', () => {
+  for (const yaml of [
+    { mb: OFF, head: OFF },
+    { mb: OFF, head: ON },
+    { mb: ON, head: OFF },
+    { mb: null, head: ON },
+  ]) {
+    const result = check(ctxWith({ labels: ['size:M'], changes: addLots, yaml }))
+    assert.match(result.errors[0] ?? '', /needs size:L/, JSON.stringify(yaml))
+    assert.ok(result.errors[0].includes(LOTS), result.errors[0])
+  }
+})
+
+test('S6: the added migration as a symlink or a submodule at the head is level 1', () => {
   for (const mode of ['120000', '160000']) {
     const changes = { [LOTS]: { ...addLots[LOTS], mode } }
     const warnings = (check(ctxWith({ labels: ['size:S'], changes })).warnings ?? []).join('\n')
@@ -181,14 +163,14 @@ test('S6: the added migration as a symlink or a submodule at the head is level 1
   }
 })
 
-test('E6: an added migration beside a deleted one is level 1', T4, () => {
+test('E6: an added migration beside a deleted one is level 1', () => {
   const changes = { ...addLots, [BASE_SQL]: { status: 'D', before: COMPANIES, after: null } }
   const warnings = (check(ctxWith({ labels: ['size:S'], changes })).warnings ?? []).join('\n')
   assert.match(warnings, /level 1/)
   assert.ok(warnings.includes(LOTS), warnings)
 })
 
-test('S7: when the folder at the merge base cannot be read, the migration is level 1', T4, () => {
+test('S7: when the folder at the merge base cannot be read, the migration is level 1', () => {
   const base = failure(128, 'fatal: not a tree object')
   const warnings = (
     check(ctxWith({ labels: ['size:S'], changes: addLots, base })).warnings ?? []

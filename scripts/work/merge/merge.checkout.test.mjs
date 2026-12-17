@@ -109,7 +109,6 @@ test('a deleted critical file is not read at the head and counts', async () => {
 // Ticket #505: readDiff also gives what the analysis of added migrations needs: `contentOf` adds the
 // head mode of each file (`git ls-tree -z <head> -- <path>`, null where it is not at the head), and
 // `filesAtBase(folder)` lists the files directly in a folder at the merge base with mode and text.
-const T4 = { todo: 'T4 of #505: readDiff gives mode and filesAtBase' }
 const SHARD = 'packages/db/migrations/shard.d1'
 const BASE_SQL = `${SHARD}/0000_companies.sql`
 const ADDED = `${SHARD}/0001_create_lots.sql`
@@ -132,7 +131,7 @@ const atBase = (entries) => {
 }
 const LOTS = 'CREATE TABLE lots (id TEXT PRIMARY KEY, company_id TEXT REFERENCES companies(id));\n'
 
-test('readDiff: contentOf gives the head mode of a file, null for a deleted one (#505)', T4, () => {
+test('readDiff: contentOf gives the head mode of a file, null for a deleted one (#505)', () => {
   const io = mergeIo({
     files: [
       { status: 'A', path: ADDED },
@@ -152,34 +151,30 @@ test('readDiff: contentOf gives the head mode of a file, null for a deleted one 
   assert.ok(at(io, `git ls-tree -z ${HEAD} -- ${ADDED}`) >= 0)
 })
 
-test(
-  'readDiff: filesAtBase lists the folder at the merge base with mode and text (#505)',
-  T4,
-  () => {
-    const base = atBase([
+test('readDiff: filesAtBase lists the folder at the merge base with mode and text (#505)', () => {
+  const base = atBase([
+    { path: BASE_SQL, mode: '100644', text: COMPANIES },
+    { path: `${SHARD}/link.sql`, mode: '120000', text: 'elsewhere.sql' },
+    { path: `${SHARD}/meta`, mode: '040000', text: null },
+  ])
+  const io = mergeIo({
+    files: [{ status: 'A', path: ADDED }],
+    contents: { ...base.contents, [ADDED]: { before: null, after: LOTS } },
+    overrides: base.overrides,
+  })
+  const { filesAtBase } = readDiff(io, { master: MASTER, sha: HEAD })
+  const sql = filesAtBase(SHARD).filter(({ path }) => path.endsWith('.sql'))
+  assert.deepEqual(
+    sql.toSorted((a, b) => a.path.localeCompare(b.path)),
+    [
       { path: BASE_SQL, mode: '100644', text: COMPANIES },
       { path: `${SHARD}/link.sql`, mode: '120000', text: 'elsewhere.sql' },
-      { path: `${SHARD}/meta`, mode: '040000', text: null },
-    ])
-    const io = mergeIo({
-      files: [{ status: 'A', path: ADDED }],
-      contents: { ...base.contents, [ADDED]: { before: null, after: LOTS } },
-      overrides: base.overrides,
-    })
-    const { filesAtBase } = readDiff(io, { master: MASTER, sha: HEAD })
-    const sql = filesAtBase(SHARD).filter(({ path }) => path.endsWith('.sql'))
-    assert.deepEqual(
-      sql.toSorted((a, b) => a.path.localeCompare(b.path)),
-      [
-        { path: BASE_SQL, mode: '100644', text: COMPANIES },
-        { path: `${SHARD}/link.sql`, mode: '120000', text: 'elsewhere.sql' },
-      ],
-    )
-    assert.ok(at(io, `git ls-tree -z ${BASE} -- ${SHARD}/`) >= 0, io.calls.join('\n'))
-  },
-)
+    ],
+  )
+  assert.ok(at(io, `git ls-tree -z ${BASE} -- ${SHARD}/`) >= 0, io.calls.join('\n'))
+})
 
-test('readDiff: filesAtBase throws when git cannot list the folder (#505)', T4, () => {
+test('readDiff: filesAtBase throws when git cannot list the folder (#505)', () => {
   const io = mergeIo(atBase(new Error('fatal: not a tree object')))
   const { filesAtBase } = readDiff(io, { master: MASTER, sha: HEAD })
   assert.equal(typeof filesAtBase, 'function')
