@@ -73,7 +73,9 @@ export function RouteDrawer({
   }
 
   return (
+    // Another record is another drawer: a question asked about the last one does not close this one.
     <Drawer
+      key={value}
       open={value !== undefined}
       title={title}
       meta={meta}

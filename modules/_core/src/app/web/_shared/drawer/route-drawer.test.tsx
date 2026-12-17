@@ -170,6 +170,19 @@ describe('the drawer in the URL', () => {
     expect(router.history.length).toBe(before + 1)
   })
 
+  it('@id:companies-369-5 E5 another record in the URL while asking to discard drops the question', async () => {
+    const user = userEvent.setup()
+    const { router } = openPage({ path: `${PAGE}?item=7`, dirty: true })
+    await user.click(within(await dialog()).getByRole('button', { name: 'Cancelar' }))
+    expect(await screen.findByRole('alertdialog')).toBeTruthy()
+
+    router.history.push(`${PAGE}?item=8`)
+
+    // Another drawer: the one asked about is gone.
+    expect(await screen.findByText('valor: 8')).toBeTruthy()
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+  })
+
   it('@id:companies-369-5 E5 a value in unicode and with spaces survives the URL', async () => {
     const user = userEvent.setup()
     openPage({ path: PAGE })

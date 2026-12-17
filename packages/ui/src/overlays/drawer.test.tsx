@@ -100,6 +100,19 @@ describe('Drawer, modal', () => {
     )
   })
 
+  it('opened, a field that is not rendered is skipped: the focus goes to the first one shown', async () => {
+    render(
+      <Drawer open title={TITLE} onClose={vi.fn()} labels={LABELS}>
+        <div hidden>
+          <input aria-label="Oculto" />
+        </div>
+        <input aria-label="Nombre" />
+      </Drawer>,
+    )
+
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Nombre')))
+  })
+
   it('with no field or control in its body, the focus goes to its footer, as the mockup', async () => {
     render(
       <Drawer
@@ -210,6 +223,17 @@ describe('Drawer, layers', () => {
     fireEvent(alert, new Event('close'))
 
     expect(showModal.mock.contexts).not.toContain(screen.getByRole('dialog', { name: TITLE }))
+  })
+
+  it('@id:companies-369-2 E2 opened together with a dialog inside it, the drawer goes under it', async () => {
+    const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal')
+
+    render(<WithDialog onClose={vi.fn()} />)
+
+    // A child's effect runs first, so the dialog inside opened before the drawer: it is opened again.
+    const alert = await screen.findByRole('alertdialog')
+    expect(showModal.mock.contexts.at(-1)).toBe(alert)
+    expect(showModal.mock.contexts).toContain(screen.getByRole('dialog', { name: TITLE }))
   })
 
   it('@id:companies-369-2 E2 closed together by the browser, the drawer reopens under its dialog', async () => {

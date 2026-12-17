@@ -5,6 +5,7 @@ import { TitleRow } from '../layout/title-row'
 import { type TitleTools, TitleToolsContext } from '../layout/title-tools-context'
 import { AlertDialog } from './alert-dialog'
 import { DeferredTooltip } from './deferred-tooltip'
+import { focusFirst, raiseInner } from './drawer-layers'
 import { OverlaysIcons } from './overlays-icons'
 
 // docs/design/components.md, "Drawer": a panel at the end side, modal (a native <dialog> opened with
@@ -12,9 +13,6 @@ import { OverlaysIcons } from './overlays-icons'
 // block) or docked beside the page. It never closes itself: the caller changes `open` in `onClose`, which
 // is called once closing is decided. The backdrop does nothing; Esc, «Cerrar» and a footer element with
 // `data-drawer-close` ask for closing, and a dirty drawer asks «¿Descartar los cambios?» first.
-const FIELD =
-  'input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled), [contenteditable]'
-const CONTROL = `${FIELD}, button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])`
 
 export type DrawerLabels = {
   close: string
@@ -58,15 +56,11 @@ export function Drawer({
     const active = document.activeElement
     if (!dialog.current?.contains(active))
       opener.current = active instanceof HTMLElement ? active : null
-    if (!dialog.current?.open) dialog.current?.showModal()
-    // As the mockup: the body's first field, else its first control, else the footer's; never the head's tools.
-    const body = dialog.current?.querySelector('[data-drawer-body]')
-    const foot = dialog.current?.querySelector('[data-drawer-foot]')
-    ;(
-      body?.querySelector<HTMLElement>(FIELD) ??
-      body?.querySelector<HTMLElement>(CONTROL) ??
-      foot?.querySelector<HTMLElement>(CONTROL)
-    )?.focus()
+    if (dialog.current && !dialog.current.open) {
+      dialog.current.showModal()
+      raiseInner(dialog.current)
+    }
+    if (dialog.current) focusFirst(dialog.current)
 
     return () => opener.current?.focus()
   }, [open, modal])
@@ -181,13 +175,7 @@ export function Drawer({
         // The close of a dialog inside it bubbles through React too; only its own reopens it.
         if (event.target !== event.currentTarget || event.currentTarget.open) return
         event.currentTarget.showModal()
-        // Chrome closes a dialog opened inside it together with it, and the inner one may reopen first:
-        // raised again, it stays above the drawer instead of under it, out of reach.
-        for (const inner of event.currentTarget.querySelectorAll('dialog[open]')) {
-          if (!(inner instanceof HTMLDialogElement)) continue
-          inner.close()
-          inner.showModal()
-        }
+        raiseInner(event.currentTarget)
       }}
       className={cx(
         'fixed inset-y-0 start-auto end-0 m-0 h-auto max-h-none w-120 max-w-full flex-col border-0 border-s border-border bg-drawer p-0 text-text shadow-(--shadow-drawer) backdrop:bg-scrim open:flex',
