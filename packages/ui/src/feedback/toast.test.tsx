@@ -132,3 +132,15 @@ it('an info toast is the ink toast of the new version: no role of its own, its a
   fireEvent.click(screen.getByRole('button', { name: 'Recargar', hidden: true }))
   expect(onAction).toHaveBeenCalledOnce()
 })
+
+it('a message with an unbreakable text, such as a long URL, wraps inside the toast', () => {
+  render(
+    <Toast tone="error" closeLabel="Cerrar aviso" onClose={() => {}}>
+      No se ha podido copiar:
+      https://app.example.test/c/acme/team?filter=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    </Toast>,
+  )
+
+  const message = screen.getByRole('alert', HIDDEN).querySelector('span[dir="auto"]')
+  expect(message?.className).toContain('wrap-anywhere')
+})

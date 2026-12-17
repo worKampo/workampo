@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { expect, it } from 'vitest'
 import { CardScreen } from './card-screen'
+import { TitleToolsProvider } from './title/title-tools-provider'
 
 // docs/design/components.md, "Card screen" (ticket 280, round 6): top bar, card in main, footer.
 // `actions` (the bar's right), `legal` (the footer's text) and `brand` (what the bar's left shows instead of the worKampo logo, e.g. the company on the checkout return) are spread so these compile before they exist.
@@ -141,4 +142,21 @@ it('CardScreen logo name has «wor» in normal weight and «Kampo» in a heavier
   const wor = within(screen.getByRole('banner')).getByText('wor')
   expect(kampo.className).toMatch(/(^|\s)font-semibold(\s|$)/)
   expect(wor.className).not.toMatch(/font-(semibold|bold|medium)/)
+})
+
+// Ticket #359: the title tools of a card screen (more in title-tools.test.tsx).
+it('@id:companies-359-5 E5 CardScreen shows the help link after its h1, inside the card', () => {
+  const label = 'Ayuda sobre esta página (se abre en otra pestaña)'
+
+  render(
+    <TitleToolsProvider
+      value={{ help: { href: '/docs/companies', label, tooltip: 'Ayuda sobre esta página' } }}
+    >
+      <CardScreen title="Elige una empresa">form</CardScreen>
+    </TitleToolsProvider>,
+  )
+
+  const card = document.querySelector('[data-slot="card"]')
+  expect(card?.contains(screen.getByRole('link', { name: label }))).toBe(true)
+  expect(screen.getByRole('heading', { level: 1, name: 'Elige una empresa' })).toBeTruthy()
 })

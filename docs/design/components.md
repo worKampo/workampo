@@ -35,6 +35,14 @@ shadcn `Button`. Height 36 / 44, small 32 / 40, padding 0 16 (small 0 12), radiu
 - A link that navigates is an `<a>` styled as a button, never a button inside a link.
 - Busy (`aria-busy`): the button keeps its variant colours and its focus, with a 16 px spinner before the label and `cursor: progress`; it never fades (`opacity`), which reads as disabled. The spinner is `--info` (blue says «working», [patterns](patterns.md#feedback-and-status-colour)), except in the primary and danger buttons, where blue does not show on ink or red: there it takes the text colour. The spinner does not turn with reduced motion; an exception the [motion rule](patterns.md#motion) keeps. A second press is ignored by the caller, not by disabling the button (ticket 208).
 
+### Copy button
+
+Custom (`CopyButton` in `packages/ui/src/actions/`; the person, 2026-12-09, ticket 359). The one way the product copies a link or a text, so every copy looks and answers the same: a `quiet` icon-only button with the link icon, its `aria-label` and tooltip «Copiar enlace» (or what it copies). It only reports the press; the app copies with `useCopy` and answers with a toast. Its tooltip loads on the first pointer or focus over it, as the segmented control's (ticket 304), with no load from a touch pointer, and a press in progress is never lost when it arrives (`DeferredTooltip` in `packages/ui/src/overlays/`).
+
+- **E1 copied.** The text goes to the clipboard and a success toast says so: «Enlace copiado» for a link, «Copiado» or the caller's text for anything else.
+- **E2 refused.** When the browser has no clipboard or refuses it, the toast is an error with the text itself, «No se ha podido copiar. Selecciónalo y cópialo a mano: …», to copy by hand.
+- Where it goes: by the title of what is on screen ([title tools](#page)), beside an address that is shown (the company's, its public page's), and for the other things that are copied (an invitation's link, an email). Never in a row's menu, which would copy what is not on screen yet, and never twice for the same thing (the person, 2026-12-09).
+
 ## Forms
 
 ### Fields
@@ -293,6 +301,10 @@ Custom (`SkipLink` in `packages/ui/src/layout/`). The first focusable element of
 ### Page
 
 Custom (`Page` in `packages/ui/src/layout/`). A page inside the app shell: its `h1` (20 px weight 600 `--text`, `dir="auto"`, breaking long names anywhere) and its content stacked 24 apart; `align="start"` keeps the content at its own width (a lone action). The [page head](patterns.md#page-head) of ticket 209 (26 / 24 px title, meta line, actions) is not built yet.
+
+- **Title tools** (ticket 359; `prototype` @ bb85221, `screens/shared/_PageLink.dc.html`). After the title, outside the `h1` (its accessible name stays the title), 6 px apart: the help «?» and the [copy button](#copy-button) of the page's link. Both are 32 px `quiet` icon buttons (44 on touch) with a negative block margin, so they never make the title's line taller. The app gives them through `TitleToolsProvider`, from the route ([patterns](patterns.md#page-head)); with none, or before the title arrives, nothing is drawn. `CardScreen` draws the same by its title.
+  - **E1 help always shown.** The «?» is a link that opens the page's help in a new tab, with the tooltip «Ayuda sobre esta página»; it is always visible, since whoever needs help does not know it is there.
+  - **E2 link on hover.** The link icon shows while the pointer is on the title row or it has the focus (a 120 ms fade, none with reduced motion), and always without hover (`hover: none`: phone and tablet).
 
 ### Card screen
 

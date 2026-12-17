@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { getLoadedTooltip, loadTooltip, type TooltipComponent } from './load-tooltip'
+import { getLoadedTooltip, loadTooltip, type TooltipComponent } from '../../overlays/load-tooltip'
 
 // Loads the tooltip on the first pointer or focus over the group and swaps it in without losing a press or
 // the focused option.

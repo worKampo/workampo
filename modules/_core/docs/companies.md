@@ -474,6 +474,88 @@ Rule: «Recientes», en el pie del menú, enseña las últimas páginas que he a
     Given que ya no puedo abrir Equipo
     Then «Equipo» no sale en «Recientes»
 
+@issue(#359)
+Rule: Toda página lleva junto a su título un icono que copia su enlace, y se ve siempre en táctil
+
+  @id:companies-359-1
+  Example: Copiar el enlace de una página
+    Given que estoy en Inicio de la empresa «acme»
+    When paso el ratón por el título y pulso el icono de enlace
+    Then se copia la URL de la página
+    And sale el aviso «Enlace copiado»
+
+  @id:companies-359-2
+  Example: El navegador no deja copiar
+    Given que el navegador no da permiso para escribir en el portapapeles
+    When pulso el icono de enlace
+    Then sale un aviso de error con la URL, para copiarla a mano
+
+  @id:companies-359-3
+  Example: En táctil el icono se ve siempre
+    Given que uso la app en un móvil
+    Then el icono de enlace se ve junto al título sin pasar el dedo
+
+@issue(#359)
+Rule: Las pestañas de una página van en la URL, sin la de por defecto
+
+  @id:companies-359-4
+  Example: La pestaña va en la URL
+    Given una página de prueba con las pestañas «General» (por defecto) y «Avanzado»
+    When elijo «Avanzado» y recargo, o abro el enlace copiado
+    Then se abre «Avanzado»
+    And la pestaña por defecto no añade nada a la URL
+
+@issue(#359)
+Rule: El «?» de ayuda se ve siempre mientras la ayuda esté encendida, y enlaza a la clave sacada de la ruta
+
+  @id:companies-359-5
+  Example: La ayuda se ve siempre
+    Given que la ayuda está encendida
+    When abro el selector de empresas
+    Then el «?» se ve junto al título sin pasar el ratón
+
+  @id:companies-359-6
+  Example: El enlace de ayuda sale de la ruta
+    Given que estoy en Inicio de la empresa «acme»
+    Then el «?» enlaza a «/docs/home», sin el slug de la empresa
+    And en el selector de empresas enlaza a «/docs/companies»
+
+  @id:companies-359-7
+  Example: Sin la ayuda encendida no hay «?»
+    Given que la ayuda aún no está publicada
+    When abro cualquier página
+    Then no sale el «?»
+
+@issue(#359)
+Rule: La comprobación de la ayuda lista las claves sin artículo sin fallar, y falla con los artículos sin página
+
+  @id:companies-359-8
+  Example: Qué falta por escribir
+    Given que existe el artículo «home» y no el de «companies»
+    When lanzo la comprobación de la ayuda
+    Then el informe lista «companies» como clave sin artículo
+    And la comprobación no falla
+
+  @id:companies-359-9
+  Example: Un artículo sin página falla
+    Given que existe el artículo «team/old» y la app no tiene esa clave
+    When lanzo `pnpm check`
+    Then falla y nombra «team/old»
+
+@issue(#359)
+Rule: Las páginas de sistema y la entrada no llevan enlace ni ayuda, y una página puede cambiar su clave de ayuda
+
+  @id:companies-359-10
+  Example: Las páginas de sistema no llevan enlace ni ayuda
+    Given que abro una página que no existe dentro de «acme»
+    Then la página «no encontrada» no tiene icono de enlace ni «?»
+    And la comprobación de la ayuda no la lista como clave sin artículo
+
+  @id:companies-359-11
+  Example: Una página cambia su clave de ayuda
+    Given una página de prueba que declara «help: 'home#primeros-pasos'»
+    Then su «?» enlaza a «/docs/home#primeros-pasos»
+
 @issue(#279)
 Rule: En mi menú de usuario cambio el idioma y el tema en una línea cada uno, y los avisos de esos cambios salen fuera del menú
 

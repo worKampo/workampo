@@ -53,5 +53,17 @@
   "toast": {
     "close": "Accessible name of the close button of an error notice (toast) shown at the bottom of the screen. Short.",
     "_screen": "A short notice of the app at the bottom of the screen (for example when the version is copied). The success one goes away alone; the error one has this close button."
+  },
+  "copy": {
+    "done": "Notice after copying a text with no notice of its own. One word, past participle, neutral.",
+    "link_done": "Notice after copying the link of the current page.",
+    "failed": "Error notice when the clipboard is not available or refuses; {{text}} is what the person wanted to copy (a link or a text), shown whole so it can be selected and copied by hand. Never translated.",
+    "_screen": "Notices of every copy button of the app: they confirm the copy, or give the text to copy by hand when the browser does not allow it."
+  },
+  "title_tools": {
+    "copy_link": "Tooltip and accessible name of the icon-only button next to a page title that copies the page's link.",
+    "help": "Tooltip of the '?' link next to a page title that opens the help article of the page.",
+    "help_new_tab": "Accessible name of the same link; it says that the help opens in another tab. Same text as help plus the parenthesis.",
+    "_screen": "Two small tools after the title of a page: the help of the page and copying its link."
   }
 }

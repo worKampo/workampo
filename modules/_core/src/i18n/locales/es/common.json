@@ -49,5 +49,15 @@
   },
   "toast": {
     "close": "Cerrar aviso"
+  },
+  "copy": {
+    "done": "Copiado",
+    "link_done": "Enlace copiado",
+    "failed": "No se ha podido copiar. Selecciónalo y cópialo a mano: {{text}}"
+  },
+  "title_tools": {
+    "copy_link": "Copiar enlace",
+    "help": "Ayuda sobre esta página",
+    "help_new_tab": "Ayuda sobre esta página (se abre en otra pestaña)"
   }
 }

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { cx } from '../_shared/cx'
+import { TitleRow } from './title/title-row'
 
 const ALIGNS = { stretch: '', start: 'items-start' }
 
@@ -15,9 +16,11 @@ export function Page({
 }) {
   return (
     <div className={cx('flex flex-col gap-6', ALIGNS[align])}>
-      <h1 dir="auto" className="text-xl font-semibold wrap-anywhere text-text">
-        {title}
-      </h1>
+      <TitleRow hasTitle={Boolean(title)}>
+        <h1 dir="auto" className="min-w-0 text-xl font-semibold wrap-anywhere text-text">
+          {title}
+        </h1>
+      </TitleRow>
       {children}
     </div>
   )

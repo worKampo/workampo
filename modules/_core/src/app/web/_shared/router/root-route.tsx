@@ -19,6 +19,8 @@ export type RouterContext = {
   browser: { location: LocationPort; storage: ReloadStorage }
   // The menu sections of the mounted modules, in order (ADR-0097).
   menu: MenuSection[]
+  // Overrides HELP_PUBLISHED (tests).
+  helpPublished?: boolean
 }
 
 // Shown only where there is no layout yet: the root and a company (docs/design/patterns.md, "App shell").

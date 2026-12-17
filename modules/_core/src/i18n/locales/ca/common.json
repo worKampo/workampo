@@ -49,5 +49,15 @@
   },
   "toast": {
     "close": "Tanca l’avís"
+  },
+  "copy": {
+    "done": "Copiat",
+    "link_done": "Enllaç copiat",
+    "failed": "No s'ha pogut copiar. Selecciona-ho i copia-ho a mà: {{text}}"
+  },
+  "title_tools": {
+    "copy_link": "Copia l’enllaç",
+    "help": "Ajuda sobre aquesta pàgina",
+    "help_new_tab": "Ajuda sobre aquesta pàgina (s’obre en una altra pestanya)"
   }
 }

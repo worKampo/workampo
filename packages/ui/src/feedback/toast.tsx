@@ -92,7 +92,7 @@ export function Toast({
       {...props}
     >
       {glyph(cx('size-4.5 shrink-0', icon))}
-      <span dir="auto" className="min-w-0">
+      <span dir="auto" className="min-w-0 wrap-anywhere">
         {children}
       </span>
       {action && (

@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef } from 'react'
 import { Logo } from '../brand/logo'
 import { Card } from '../content/card'
+import { TitleRow } from './title/title-row'
 
 // docs/design/components.md, "Card screen": a top bar (logo, actions), the card centred in the middle
 // (safe center, so a tall card starts at the top) and a legal footer.
@@ -36,7 +37,7 @@ export function CardScreen({
     <h1
       ref={heading}
       tabIndex={focusTitle ? -1 : undefined}
-      className={`text-xl/7 font-semibold text-text${focusTitle ? ' outline-none' : ''}`}
+      className={`min-w-0 text-xl/7 font-semibold text-text${focusTitle ? ' outline-none' : ''}`}
     >
       {title}
     </h1>
@@ -50,14 +51,14 @@ export function CardScreen({
       </header>
       <main className="flex flex-1 flex-col items-center justify-center-safe px-4 pt-2 pb-6 sm:pt-4 sm:pb-8">
         <Card className="flex w-full max-w-sm flex-col gap-5 p-5">
-          {titleIcon ? (
-            <div className="flex items-center gap-3">
-              {titleIcon}
-              {h1}
-            </div>
-          ) : (
-            h1
-          )}
+          <TitleRow
+            hasTitle={Boolean(title)}
+            leading={
+              titleIcon ? <span className="me-1.5 flex items-center">{titleIcon}</span> : null
+            }
+          >
+            {h1}
+          </TitleRow>
           {children}
         </Card>
       </main>
