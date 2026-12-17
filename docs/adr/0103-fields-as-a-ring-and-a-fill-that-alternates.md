@@ -12,7 +12,7 @@ related: [66, 85]
 
 ## Decision
 
-The ring and the alternating fill were approved by the person on 2026-12-12 (ticket 349); the solid error halo of point 2 is an accessibility adjustment from the review of PR #535, pending the person's confirmation. It replaces these parts of point 2 of ADR-0085; everything else in it stays (the radii, the 1 px `--field-line` on the four sides at 3:1, disabled with no fill and a dashed line, and points 1, 3, 4 and 5).
+The ring and the alternating fill were approved by the person on 2026-12-12 (ticket 349); the solid error halo of point 2 is an accessibility adjustment from the review of PR #535, confirmed by the person on 2026-12-17 («acepta ADR-0103 y halo sólido»). It replaces these parts of point 2 of ADR-0085; everything else in it stays (the radii, the 1 px `--field-line` on the four sides at 3:1, disabled with no fill and a dashed line, and points 1, 3, 4 and 5).
 
 1. **Hover** changes only the frame, to `--field-hover-border`. There is no 2 px bottom border.
 2. **Focus is a ring** around the whole field: the frame in `--ui` and a 3 px halo outside it (`--shadow-field-focus`). **Error** is the frame in `--neg`, which wins over hover and focus; with the focus, a solid 3 px halo in `--neg` (`--shadow-field-error-focus`), because the translucent `--neg-border` gave the halo only 1.5:1 and the focus must stay at 3:1 (WCAG 1.4.11). Both are shadows, so nothing moves; it is the same language as the focus of buttons and links.
