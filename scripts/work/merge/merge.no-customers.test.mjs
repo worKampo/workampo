@@ -107,7 +107,6 @@ test('E4: apps/api/src/index.ts with both passes at the head is merged', async (
 // says only adds counts at level 2: no level 1 gate, but the reviewer's security pass at the head.
 // One that is not additive, or not a regular file, stays the person's merge. merge reads the folder
 // at the merge base (`filesAtBase`) and the head mode through readDiff.
-const ADDITIVE = { todo: 'T4 and T5 of #505: merge applies the tag' }
 const SHARD = 'packages/db/migrations/shard.d1'
 const BASE_SQL = `${SHARD}/0000_companies.sql`
 const LOTS = `${SHARD}/0001_create_lots.sql`
@@ -145,63 +144,43 @@ const shardMigration = (
   }
 }
 
-test(
-  'E1: an additive migration alone has no level 1 gate and asks for the security pass at the head',
-  ADDITIVE,
-  async () => {
-    const io = mergeIo({ ...shardMigration(LOTS_SQL), issueComments: [PASS] })
+test('E1: an additive migration alone has no level 1 gate and asks for the security pass at the head', async () => {
+  const io = mergeIo({ ...shardMigration(LOTS_SQL), issueComments: [PASS] })
+  const out = await runMerge(io)
+  assert.doesNotMatch(out, LEVEL_1)
+  assert.match(out, SECURITY_MISSING)
+  assert.ok(!merges(io), out)
+})
+
+test('E1: an additive migration with both passes at the head is merged by the App', async () => {
+  const io = mergeIo({ ...shardMigration(LOTS_SQL), issueComments: [PASS, SECURITY_PASS] })
+  const out = await runMerge(io)
+  assert.doesNotMatch(out, LEVEL_1)
+  assert.ok(merges(io), out)
+})
+
+test('E3: a migration of a .d1 folder that is not additive keeps "lo fusiona la persona"', async () => {
+  for (const sql of ["UPDATE companies SET name = 'x';", 'DROP TABLE companies;']) {
+    const io = mergeIo({ ...shardMigration(sql), issueComments: [PASS, SECURITY_PASS] })
     const out = await runMerge(io)
-    assert.doesNotMatch(out, LEVEL_1)
-    assert.match(out, SECURITY_MISSING)
+    assert.match(out, LEVEL_1, sql)
+    assert.ok(out.includes(LOTS), out)
     assert.ok(!merges(io), out)
-  },
-)
+  }
+})
 
-test(
-  'E1: an additive migration with both passes at the head is merged by the App',
-  ADDITIVE,
-  async () => {
-    const io = mergeIo({ ...shardMigration(LOTS_SQL), issueComments: [PASS, SECURITY_PASS] })
-    const out = await runMerge(io)
-    assert.doesNotMatch(out, LEVEL_1)
-    assert.ok(merges(io), out)
-  },
-)
+test('S6: the additive migration as a symlink at the head keeps "lo fusiona la persona"', async () => {
+  const diff = shardMigration(LOTS_SQL, { modes: { [LOTS]: '120000' } })
+  const io = mergeIo({ ...diff, issueComments: [PASS, SECURITY_PASS] })
+  const out = await runMerge(io)
+  assert.match(out, LEVEL_1)
+  assert.ok(!merges(io), out)
+})
 
-test(
-  'E3: a migration of a .d1 folder that is not additive keeps "lo fusiona la persona"',
-  ADDITIVE,
-  async () => {
-    for (const sql of ["UPDATE companies SET name = 'x';", 'DROP TABLE companies;']) {
-      const io = mergeIo({ ...shardMigration(sql), issueComments: [PASS, SECURITY_PASS] })
-      const out = await runMerge(io)
-      assert.match(out, LEVEL_1, sql)
-      assert.ok(out.includes(LOTS), out)
-      assert.ok(!merges(io), out)
-    }
-  },
-)
-
-test(
-  'S6: the additive migration as a symlink at the head keeps "lo fusiona la persona"',
-  ADDITIVE,
-  async () => {
-    const diff = shardMigration(LOTS_SQL, { modes: { [LOTS]: '120000' } })
-    const io = mergeIo({ ...diff, issueComments: [PASS, SECURITY_PASS] })
-    const out = await runMerge(io)
-    assert.match(out, LEVEL_1)
-    assert.ok(!merges(io), out)
-  },
-)
-
-test(
-  'S7: when the folder at the merge base cannot be read, the migration is the person`s',
-  ADDITIVE,
-  async () => {
-    const diff = shardMigration(LOTS_SQL, { base: new Error('fatal: not a tree object') })
-    const io = mergeIo({ ...diff, issueComments: [PASS, SECURITY_PASS] })
-    const out = await runMerge(io)
-    assert.match(out, LEVEL_1)
-    assert.ok(!merges(io), out)
-  },
-)
+test('S7: when the folder at the merge base cannot be read, the migration is the person`s', async () => {
+  const diff = shardMigration(LOTS_SQL, { base: new Error('fatal: not a tree object') })
+  const io = mergeIo({ ...diff, issueComments: [PASS, SECURITY_PASS] })
+  const out = await runMerge(io)
+  assert.match(out, LEVEL_1)
+  assert.ok(!merges(io), out)
+})

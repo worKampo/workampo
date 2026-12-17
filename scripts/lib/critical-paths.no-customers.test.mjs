@@ -93,10 +93,7 @@ test('parseCriticalPaths: a tagged line under Level 2 keeps its heading level', 
   assert.deepEqual(entry, { glob: 'x/**', level: 2, noCustomers: 'level 2' })
 })
 
-// Ticket #505 changes this test on purpose: T5 tags the migrations `level 2 if additive`.
-test('docs/procedures/critical-paths.md tags apps/api/src/index.ts and packages/db/migrations/** (#505), no other entry', {
-  todo: 'T5 of #505: the docs',
-}, () => {
+test('docs/procedures/critical-paths.md tags apps/api/src/index.ts and packages/db/migrations/** (#505), no other entry', () => {
   const doc = readFileSync(
     new URL('../../docs/procedures/critical-paths.md', import.meta.url),
     'utf8',
