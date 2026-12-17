@@ -459,6 +459,21 @@ Rule: En el móvil y la tableta el menú lleva la misma fila de arriba y se cier
     Then veo Inicio y «Sobre worKampo» arriba
     And al deslizar el menú hacia la izquierda se cierra
 
+@issue(#448)
+Rule: «Recientes», en el pie del menú, enseña las últimas páginas que he abierto y solo las que puedo abrir
+
+  @id:companies-448-1
+  Example: Volver a una página reciente
+    Given que he abierto Estructura y después Equipo
+    When estoy en Inicio
+    Then en «Recientes» veo Equipo y Estructura
+    And al pulsar «Estructura» la abro
+
+  @id:companies-448-2
+  Example: Solo lo que puedo abrir
+    Given que ya no puedo abrir Equipo
+    Then «Equipo» no sale en «Recientes»
+
 @issue(#279)
 Rule: En mi menú de usuario cambio el idioma y el tema en una línea cada uno, y los avisos de esos cambios salen fuera del menú
 

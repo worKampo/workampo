@@ -46,6 +46,7 @@
     "roles": "The person’s role in the company, shown under the company name. owner: who created it; viewer: can only read.",
     "main_nav": "Accessible name of the main navigation landmark; screen readers append ‘navigation’.",
     "home": "Navigation item and page name of the company home; also used in the browser tab title.",
+    "recent": "Heading of the block above the account in the sidebar: the last pages the person opened, to go back to them with one click.",
     "account_menu": "Accessible name of the account menu (name, email, sign out).",
     "unpin": "Button of the pinned sidebar that releases it: it folds to a rail that unfolds on hover or focus.",
     "pin": "Button of the released sidebar that pins it open again.",
