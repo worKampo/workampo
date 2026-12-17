@@ -13,7 +13,7 @@ export function RouteTitleTools({ children }: { children: ReactNode }) {
   const matches = useMatches()
   const last = matches.at(-1)
   // A not-found or error page (SystemPage) draws no tools.
-  const failed = matches.some((match) => match.error)
+  const failed = matches.some((match) => match.error || match._notFound)
   const published = last?.context.helpPublished ?? HELP_PUBLISHED
   const target =
     published && last && !failed ? helpKeyOf(last, last.search as Record<string, unknown>) : null

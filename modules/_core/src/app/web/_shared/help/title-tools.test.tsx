@@ -168,6 +168,14 @@ describe('the title tools of the real pages', () => {
     noTools()
   })
 
+  it('@id:companies-359-10 E10 the root 404 of a path that does not exist has no tools either', async () => {
+    renderApp({ path: '/foo', answer: memberApi, ...published })
+
+    await screen.findByRole('heading', { level: 1, name: 'Página no encontrada' })
+
+    noTools()
+  })
+
   it('@id:companies-359-10 E10 the sign-in has no link icon nor «?»', async () => {
     // Control: the same app does draw the tools on a page that has them.
     renderApp({ path: '/c/northwind', answer: memberApi, ...published })
