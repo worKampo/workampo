@@ -5,7 +5,7 @@ import { type ReactNode, useEffect, useId, useRef } from 'react'
 // CSP would block. The dialog never closes itself: only the caller changes `open`. With no `onCancel`
 // (the new-version notice) Esc and the scrim do nothing; with one, Esc calls it and so does a click on
 // the scrim unless the dialog holds a field, where a stray click must not lose what was typed.
-const FIELD = 'input, textarea, select, [contenteditable]'
+const FIELD = 'input:not([type="hidden"]), textarea, select, [contenteditable]'
 
 export function AlertDialog({
   open,

@@ -50,10 +50,14 @@ export function Drawer({
 
     // Unmounting removes the dialog without close(), so the browser would not give the focus back.
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    dialog.current?.showModal()
+    // StrictMode runs this twice on the same open dialog, and showModal() throws on an open one.
+    if (!dialog.current?.open) dialog.current?.showModal()
 
     return () => opener?.focus()
   }, [open, modal])
+
+  // A drawer closed or clean while asking (the browser's Back, a save) must not ask on its own later.
+  if (asking && (!open || !dirty)) setAsking(false)
 
   if (!open) return null
 

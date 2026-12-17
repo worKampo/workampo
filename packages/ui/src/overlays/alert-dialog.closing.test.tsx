@@ -85,6 +85,15 @@ describe('AlertDialog with a cancel and no field', () => {
 
     expect(onCancel).toHaveBeenCalledOnce()
   })
+
+  it('@id:companies-369-4 E4 a hidden input is not a field: a click outside still cancels', () => {
+    const onCancel = vi.fn()
+    const dialog = renderDialog({ onCancel, children: <input type="hidden" name="id" value="7" /> })
+
+    clickOutside(dialog)
+
+    expect(onCancel).toHaveBeenCalledOnce()
+  })
 })
 
 describe('AlertDialog with a field', () => {
