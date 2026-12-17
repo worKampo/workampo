@@ -45,7 +45,7 @@ function renderProbe(
 }
 
 describe('useCopy', () => {
-  it.fails('@id:companies-359-1 E1 copyLink writes the current URL and says «Enlace copiado»', async () => {
+  it('@id:companies-359-1 E1 copyLink writes the current URL and says «Enlace copiado»', async () => {
     const { useCopy } = await loadCopyHook()
     const user = renderProbe(useCopy)
     const writeText = stubClipboard('allow')
@@ -56,7 +56,7 @@ describe('useCopy', () => {
     expect(await screen.findByText('Enlace copiado')).toBeTruthy()
   })
 
-  it.fails('@id:companies-359-1 E1 copyLink copies the URL it is given as it is, with its filters', async () => {
+  it('@id:companies-359-1 E1 copyLink copies the URL it is given as it is, with its filters', async () => {
     const { useCopy } = await loadCopyHook()
     const url = 'https://app.test/c/northwind/team?q=Ñandú%20日本&member=123#accesos'
     const user = renderProbe(useCopy, { url })
@@ -67,7 +67,7 @@ describe('useCopy', () => {
     expect(writeText).toHaveBeenCalledExactlyOnceWith(url)
   })
 
-  it.fails('@id:companies-359-1 E1 copyText says «Copiado» by default and its own notice when given one', async () => {
+  it('@id:companies-359-1 E1 copyText says «Copiado» by default and its own notice when given one', async () => {
     const { useCopy } = await loadCopyHook()
     const user = renderProbe(useCopy)
     const writeText = stubClipboard('allow')
@@ -81,7 +81,7 @@ describe('useCopy', () => {
     expect(writeText).toHaveBeenLastCalledWith('hola@ejemplo.test')
   })
 
-  it.fails('@id:companies-359-2 E2 a clipboard that refuses gives an error with the text to copy by hand', async () => {
+  it('@id:companies-359-2 E2 a clipboard that refuses gives an error with the text to copy by hand', async () => {
     const { useCopy } = await loadCopyHook()
     const url = 'https://app.test/c/northwind/'
     const user = renderProbe(useCopy, { url })
@@ -96,7 +96,7 @@ describe('useCopy', () => {
     expect(screen.queryByText('Enlace copiado')).toBeNull()
   })
 
-  it.fails('@id:companies-359-2 E2 a page with no clipboard gives the same error, also for a text', async () => {
+  it('@id:companies-359-2 E2 a page with no clipboard gives the same error, also for a text', async () => {
     const { useCopy } = await loadCopyHook()
     const user = renderProbe(useCopy, { text: 'Ñandú 日本 <b>x</b>' })
     stubClipboard('missing')

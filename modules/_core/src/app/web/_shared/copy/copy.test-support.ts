@@ -1,14 +1,11 @@
 import { vi } from 'vitest'
-import { loadModule } from '../help/help.test-support'
 
-// Ticket #359 (T4). useCopy is described by .work/tasks.md; the file does not exist while the tests are first written.
 export type UseCopy = () => {
   copyText: (text: string, done?: string) => Promise<void>
   copyLink: (url?: string) => Promise<void>
 }
 
-const files = import.meta.glob('./copy.hook.ts')
-export const loadCopyHook = () => loadModule<{ useCopy: UseCopy }>(files)
+export const loadCopyHook = () => import('./copy.hook') as Promise<{ useCopy: UseCopy }>
 
 // jsdom has no clipboard. `allow` records what is written; `refuse` rejects as a browser without permission does; `missing` has no clipboard at all (an insecure page).
 export function stubClipboard(mode: 'allow' | 'refuse' | 'missing' = 'allow') {

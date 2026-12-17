@@ -49,5 +49,15 @@
   },
   "toast": {
     "close": "Close notice"
+  },
+  "copy": {
+    "done": "Copied",
+    "link_done": "Link copied",
+    "failed": "Couldn't copy. Select it and copy it by hand: {{text}}"
+  },
+  "title_tools": {
+    "copy_link": "Copy link",
+    "help": "Help about this page",
+    "help_new_tab": "Help about this page (opens in another tab)"
   }
 }

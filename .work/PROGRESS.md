@@ -1,10 +1,10 @@
 # Progress
 
 PRD #381 · Ticket #359 copiar-enlace-y-ayuda-junto-al-titulo-de · Branch: feature/359-copiar-enlace-y-ayuda-junto-al-titulo-de
-Step: Define › Tasks · wave 1 (T1, test designer)
-Done in this step: UI section in the issue (mockup bb85221 approved); .work/tasks.md with the shared interfaces
-In progress: T1 failing tests and living spec (test-designer)
-Next: commit T1 (acceptance scenarios first), reviewer spec pass, then wave 2 (T2, T3, T4)
+Step: Build › Implement · wave 3 of 4
+Done in this step: T1, T2, T3, T4 committed; reviewer spec pass of the end of Tasks clean (setTab replaces the URL as the mockup copy.js does)
+In progress: T5 wiring (implementer)
+Next: commit T5, then T6 (design docs drafted), Verify: reviewer spec and ui passes, verify package
 Waiting for human: —
 Open questions: —
-Updated: 2026-12-17 11:45
+Updated: 2026-12-17 12:40
