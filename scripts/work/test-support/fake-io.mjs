@@ -84,6 +84,8 @@ export const BOARD_API = {
 const WRITE_CALLS = [
   'git switch',
   'git fetch',
+  // The space keeps `git merge-base`, a read, out.
+  'git merge ',
   'git add',
   'git commit',
   'git rm',

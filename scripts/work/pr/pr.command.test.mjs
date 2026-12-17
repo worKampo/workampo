@@ -114,7 +114,9 @@ test('pr again after it opened the PR does not commit, open or comment twice', (
     { files: { 'modules/_core/docs/companies.md': 'Rule: invite @issue(#15)' } },
   )
   pr(io, { args: { numbers: [] }, config: CONFIG })
+  // Ticket 521: a rerun also fetches master, to merge it if the branch fell behind.
   assert.deepEqual(writeCalls(io), [
+    FETCH,
     `git push https://github.com/worKampo/workampo.git ${BRANCH_15}`,
   ])
   assert.match(io.output.join('\n'), /PR already open/)
