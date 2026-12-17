@@ -47,6 +47,26 @@ test('a conflict aborts the merge, names the files and stops before the check an
   assert.equal(at(io, 'git push'), -1)
 })
 
+test('one commit behind is said in the singular', () => {
+  const io = prIo({ [BEHIND]: '1\n', [MERGE]: '' })
+  pr(io, { args: ARGS, config: CONFIG })
+  assert.match(io.output.join('\n'), /1 commit behind master/)
+})
+
+test('a merge git refuses before starting is not aborted and keeps git own reason', () => {
+  const io = prIo({
+    [BEHIND]: '1\n',
+    [MERGE]: new Error('untracked working tree files would be overwritten by merge'),
+    'git diff --name-only --diff-filter=U': '',
+  })
+  assert.throws(
+    () => pr(io, { args: ARGS, config: CONFIG }),
+    /failed, the branch is as it was: untracked working tree files would be overwritten/,
+  )
+  assert.equal(at(io, 'git merge --abort'), -1)
+  assert.equal(at(io, 'git push'), -1)
+})
+
 test('a dry run says it would merge and merges nothing', () => {
   const io = prIo({ [BEHIND]: '1\n' })
   pr(io, { args: { ...ARGS, dryRun: true }, config: CONFIG })
