@@ -557,44 +557,6 @@ Rule: Las páginas de sistema y la entrada no llevan enlace ni ayuda, y una pág
     Then su «?» enlaza a «/docs/home#primeros-pasos»
 
 @issue(#369)
-Rule: Un click fuera nunca cierra un drawer, y Esc cierra solo la capa de arriba
-
-  Los ejemplos usan una página de prueba que abre un drawer `?item=`: la app aún no tiene drawers.
-
-  @id:companies-369-1
-  Example: Un click fuera no cierra un drawer
-    Given que tengo abierto el drawer de la página de prueba
-    When hago click en el fondo oscuro
-    Then el drawer sigue abierto
-
-  @id:companies-369-2
-  Example: Esc cierra solo la capa de arriba
-    Given que tengo un diálogo abierto sobre el drawer
-    When pulso Esc
-    Then se cierra el diálogo y el drawer sigue abierto
-
-@issue(#369)
-Rule: Cerrar un drawer con cambios sin guardar pregunta antes
-
-  @id:companies-369-3
-  Example: Cerrar con cambios pregunta antes
-    Given que he cambiado algo en el drawer
-    When pulso la X o Esc
-    Then sale «¿Descartar los cambios?» con «Seguir editando» y «Descartar»
-    And Esc en esa pregunta es «Seguir editando»
-
-@issue(#369)
-Rule: Un diálogo sin campos cierra con un click fuera; con campos, no
-
-  Un diálogo sin «Cancelar» (el aviso de versión nueva) no se cierra ni con Esc ni con un click fuera.
-
-  @id:companies-369-4
-  Example: Un diálogo sin campos sí cierra con un click fuera
-    Given que tengo abierto un diálogo de confirmación
-    When hago click fuera
-    Then se cierra sin hacer nada
-
-@issue(#369)
 Rule: El drawer abierto vive en la URL de su página
 
   @id:companies-369-5

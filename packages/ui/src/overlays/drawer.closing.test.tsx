@@ -59,19 +59,16 @@ describe('Drawer, closing', () => {
       'a footer button with data-drawer-close',
       () => screen.getByRole('button', { name: 'Cancelar' }),
     ],
-  ])(
-    '@id:companies-369-3 E3 %s closes a clean drawer at once, with no question',
-    async (_name, press) => {
-      const { onClose } = renderDrawer()
+  ])('E3 %s closes a clean drawer at once, with no question', async (_name, press) => {
+    const { onClose } = renderDrawer()
 
-      fireEvent.click(press())
+    fireEvent.click(press())
 
-      expect(onClose).toHaveBeenCalledOnce()
-      expect(question()).toBeNull()
-    },
-  )
+    expect(onClose).toHaveBeenCalledOnce()
+    expect(question()).toBeNull()
+  })
 
-  it('@id:companies-369-3 E3 Esc closes a clean drawer at once and stops the browser from closing it by itself', async () => {
+  it('E3 Esc closes a clean drawer at once and stops the browser from closing it by itself', async () => {
     const { onClose, drawer } = renderDrawer()
 
     const notPrevented = pressEsc(drawer())
@@ -87,22 +84,19 @@ describe('Drawer, closing', () => {
       'a footer button with data-drawer-close',
       () => screen.getByRole('button', { name: 'Cancelar' }),
     ],
-  ])(
-    '@id:companies-369-3 E3 %s of a dirty drawer asks «¿Descartar los cambios?» first',
-    async (_name, press) => {
-      const { onClose } = renderDrawer({ dirty: true })
+  ])('E3 %s of a dirty drawer asks «¿Descartar los cambios?» first', async (_name, press) => {
+    const { onClose } = renderDrawer({ dirty: true })
 
-      fireEvent.click(press())
+    fireEvent.click(press())
 
-      const ask = await screen.findByRole('alertdialog', { name: LABELS.discard.title })
-      expect(within(ask).getByText(LABELS.discard.description)).toBeTruthy()
-      expect(within(ask).getByRole('button', { name: 'Seguir editando' })).toBeTruthy()
-      expect(within(ask).getByRole('button', { name: 'Descartar' })).toBeTruthy()
-      expect(onClose).not.toHaveBeenCalled()
-    },
-  )
+    const ask = await screen.findByRole('alertdialog', { name: LABELS.discard.title })
+    expect(within(ask).getByText(LABELS.discard.description)).toBeTruthy()
+    expect(within(ask).getByRole('button', { name: 'Seguir editando' })).toBeTruthy()
+    expect(within(ask).getByRole('button', { name: 'Descartar' })).toBeTruthy()
+    expect(onClose).not.toHaveBeenCalled()
+  })
 
-  it('@id:companies-369-3 E3 Esc on a dirty drawer asks first', async () => {
+  it('E3 Esc on a dirty drawer asks first', async () => {
     const { onClose, drawer } = renderDrawer({ dirty: true })
 
     const notPrevented = pressEsc(drawer())
@@ -112,7 +106,7 @@ describe('Drawer, closing', () => {
     expect(onClose).not.toHaveBeenCalled()
   })
 
-  it('@id:companies-369-3 E3 a drawer closed while asking does not ask again when it opens', async () => {
+  it('E3 a drawer closed while asking does not ask again when it opens', async () => {
     const drawer = (open: boolean) => (
       <Drawer open={open} title={TITLE} onClose={vi.fn()} labels={LABELS} dirty>
         <p>Cuerpo</p>
@@ -130,7 +124,7 @@ describe('Drawer, closing', () => {
     expect(question()).toBeNull()
   })
 
-  it('@id:companies-369-3 E3 a drawer that stops being dirty while asking does not ask again when it changes', async () => {
+  it('E3 a drawer that stops being dirty while asking does not ask again when it changes', async () => {
     const drawer = (dirty: boolean) => (
       <Drawer open title={TITLE} onClose={vi.fn()} labels={LABELS} dirty={dirty}>
         <p>Cuerpo</p>
@@ -146,7 +140,7 @@ describe('Drawer, closing', () => {
     expect(question()).toBeNull()
   })
 
-  it('@id:companies-369-1 E1 a dialog already open is not opened again', () => {
+  it('E1 a dialog already open is not opened again', () => {
     const showModal = vi
       .spyOn(HTMLDialogElement.prototype, 'showModal')
       .mockImplementation(function (this: HTMLDialogElement) {
@@ -167,7 +161,7 @@ describe('Drawer, closing', () => {
     expect(showModal).toHaveBeenCalledOnce()
   })
 
-  it('@id:companies-369-3 E3 «Seguir editando» keeps the drawer open with what was written', async () => {
+  it('E3 «Seguir editando» keeps the drawer open with what was written', async () => {
     const { onClose, drawer } = renderDrawer({ dirty: true })
     fireEvent.change(within(drawer()).getByLabelText('Nombre'), { target: { value: 'Nave 2' } })
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
@@ -180,7 +174,7 @@ describe('Drawer, closing', () => {
     expect((within(drawer()).getByLabelText('Nombre') as HTMLInputElement).value).toBe('Nave 2')
   })
 
-  it('@id:companies-369-3 E3 «Descartar» calls onClose, once', async () => {
+  it('E3 «Descartar» calls onClose, once', async () => {
     const { onClose } = renderDrawer({ dirty: true })
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
     const ask = await screen.findByRole('alertdialog', { name: LABELS.discard.title })
@@ -190,7 +184,7 @@ describe('Drawer, closing', () => {
     expect(onClose).toHaveBeenCalledOnce()
   })
 
-  it('@id:companies-369-3 E3 Esc on the question is «Seguir editando»: the question goes, the drawer stays', async () => {
+  it('E3 Esc on the question is «Seguir editando»: the question goes, the drawer stays', async () => {
     const { onClose, drawer } = renderDrawer({ dirty: true })
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
     const ask = await screen.findByRole('alertdialog', { name: LABELS.discard.title })
@@ -202,7 +196,7 @@ describe('Drawer, closing', () => {
     expect(drawer()).toBeTruthy()
   })
 
-  it('@id:companies-369-3 E3 a click outside the question is «Seguir editando» too: it has no fields', async () => {
+  it('E3 a click outside the question is «Seguir editando» too: it has no fields', async () => {
     const { onClose, drawer } = renderDrawer({ dirty: true })
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
     const ask = await screen.findByRole('alertdialog', { name: LABELS.discard.title })
@@ -214,7 +208,7 @@ describe('Drawer, closing', () => {
     expect(drawer()).toBeTruthy()
   })
 
-  it('@id:companies-369-3 E3 the drawer turns clean again: it closes with no question', async () => {
+  it('E3 the drawer turns clean again: it closes with no question', async () => {
     function Owner() {
       const [dirty, setDirty] = useState(true)
       return (

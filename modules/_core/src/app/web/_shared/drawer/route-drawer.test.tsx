@@ -232,7 +232,7 @@ describe('the drawer in the URL', () => {
     expect(await dialog()).toBeTruthy()
   })
 
-  it('@id:companies-369-3 E3 a dirty drawer asks before the param leaves the URL: «Seguir editando» keeps it, «Descartar» closes it', async () => {
+  it('Drawer E3 a dirty drawer asks before the param leaves the URL: «Seguir editando» keeps it, «Descartar» closes it', async () => {
     const user = userEvent.setup()
     const { router } = openPage({ path: `${PAGE}?item=7`, dirty: true })
     await user.click(within(await dialog()).getByRole('button', { name: 'Cerrar' }))

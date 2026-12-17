@@ -60,7 +60,7 @@ function renderDrawer(
 const question = () => screen.queryByRole('alertdialog', { name: LABELS.discard.title })
 
 describe('Drawer, modal', () => {
-  it('@id:companies-369-1 E1 is a modal dialog named by its title, opened with showModal', async () => {
+  it('E1 is a modal dialog named by its title, opened with showModal', async () => {
     const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal')
     const { drawer } = renderDrawer()
 
@@ -72,7 +72,7 @@ describe('Drawer, modal', () => {
     expect(screen.getByRole('heading', { level: 2, name: TITLE })).toBeTruthy()
   })
 
-  it('@id:companies-369-1 E1 a click on the dark backdrop leaves it open, clean or dirty', async () => {
+  it('E1 a click on the dark backdrop leaves it open, clean or dirty', async () => {
     const { onClose, drawer } = renderDrawer()
     fireEvent.pointerDown(drawer())
     fireEvent.click(drawer())
@@ -83,7 +83,7 @@ describe('Drawer, modal', () => {
     expect(question()).toBeNull()
   })
 
-  it('@id:companies-369-1 E1 a click on the backdrop of a dirty drawer does not even ask', async () => {
+  it('E1 a click on the backdrop of a dirty drawer does not even ask', async () => {
     const { onClose, drawer } = renderDrawer({ dirty: true })
 
     fireEvent.click(drawer())
@@ -131,7 +131,7 @@ describe('Drawer, modal', () => {
     )
   })
 
-  it('@id:companies-369-1 E1 closed, nothing renders and nothing opens', () => {
+  it('E1 closed, nothing renders and nothing opens', () => {
     const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal')
     renderDrawer({ open: false })
 
@@ -140,7 +140,7 @@ describe('Drawer, modal', () => {
     expect(showModal).not.toHaveBeenCalled()
   })
 
-  it('@id:companies-369-1 E1 the meta goes under the title and the body and footer are inside', async () => {
+  it('E1 the meta goes under the title and the body and footer are inside', async () => {
     renderDrawer({ meta: <span>Activa desde 2026</span> })
 
     const dialog = await screen.findByRole('dialog', { name: TITLE })
@@ -150,7 +150,7 @@ describe('Drawer, modal', () => {
     expect(within(dialog).getByRole('button', { name: 'Cancelar' })).toBeTruthy()
   })
 
-  it('@id:companies-369-1 E1 a long title in another script keeps its name, and the close button stays outside the heading', async () => {
+  it('E1 a long title in another script keeps its name, and the close button stays outside the heading', async () => {
     const title = 'Cooperativa Agrícola Ñandú 日本語のとても長い名前 — Sociedad Limitada '
       .repeat(4)
       .trim()
@@ -164,7 +164,7 @@ describe('Drawer, modal', () => {
 })
 
 describe('Drawer, docked', () => {
-  it('@id:companies-369-1 E1 is a region named by its title: no modal, no backdrop, no showModal', () => {
+  it('E1 is a region named by its title: no modal, no backdrop, no showModal', () => {
     const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal')
     renderDrawer({ mode: 'docked' })
 
@@ -175,7 +175,7 @@ describe('Drawer, docked', () => {
     expect(showModal).not.toHaveBeenCalled()
   })
 
-  it('@id:companies-369-3 E3 closes through the same guard: dirty asks first, clean closes at once', async () => {
+  it('E3 closes through the same guard: dirty asks first, clean closes at once', async () => {
     const dirty = vi.fn()
     renderDrawer({ mode: 'docked', dirty: true }, dirty)
 
@@ -203,7 +203,7 @@ describe('Drawer, layers', () => {
     )
   }
 
-  it('@id:companies-369-2 E2 Esc on a dialog over the drawer closes the dialog and leaves the drawer open', async () => {
+  it('E2 Esc on a dialog over the drawer closes the dialog and leaves the drawer open', async () => {
     const onClose = vi.fn()
     render(<WithDialog onClose={onClose} />)
     const alert = await screen.findByRole('alertdialog', { name: '¿Quitar a esta persona?' })
@@ -215,7 +215,7 @@ describe('Drawer, layers', () => {
     expect(screen.getByRole('dialog', { name: TITLE })).toBeTruthy()
   })
 
-  it('@id:companies-369-2 E2 the close of a dialog over the drawer does not reopen the drawer', async () => {
+  it('E2 the close of a dialog over the drawer does not reopen the drawer', async () => {
     render(<WithDialog onClose={vi.fn()} />)
     const alert = await screen.findByRole('alertdialog')
     const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal')
@@ -225,7 +225,7 @@ describe('Drawer, layers', () => {
     expect(showModal.mock.contexts).not.toContain(screen.getByRole('dialog', { name: TITLE }))
   })
 
-  it('@id:companies-369-2 E2 opened together with a dialog inside it, the drawer goes under it', async () => {
+  it('E2 opened together with a dialog inside it, the drawer goes under it', async () => {
     const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal')
 
     render(<WithDialog onClose={vi.fn()} />)
@@ -236,7 +236,7 @@ describe('Drawer, layers', () => {
     expect(showModal.mock.contexts).toContain(screen.getByRole('dialog', { name: TITLE }))
   })
 
-  it('@id:companies-369-2 E2 closed together by the browser, the drawer reopens under its dialog', async () => {
+  it('E2 closed together by the browser, the drawer reopens under its dialog', async () => {
     render(<WithDialog onClose={vi.fn()} />)
     const alert = await screen.findByRole('alertdialog')
     const drawer = screen.getByRole('dialog', { name: TITLE })
@@ -254,7 +254,7 @@ describe('Drawer, layers', () => {
     expect(showModal.mock.contexts.at(-1)).toBe(alert)
   })
 
-  it("@id:companies-369-2 E2 the next Esc, with no dialog left, is the drawer's own", async () => {
+  it("E2 the next Esc, with no dialog left, is the drawer's own", async () => {
     const onClose = vi.fn()
     render(<WithDialog onClose={onClose} />)
     pressEsc(await screen.findByRole('alertdialog'))
