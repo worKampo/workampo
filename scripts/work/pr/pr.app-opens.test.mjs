@@ -41,7 +41,7 @@ function prIo(overrides = {}) {
   )
 }
 
-const WITH = { numbers: [], bodyFile: 'summary.md' }
+const WITH = { numbers: [], title: 'feat: invite by email', bodyFile: 'summary.md' }
 const created = (io) => writeCalls(io).filter((c) => c.startsWith('gh pr create'))
 // The request may travel as an argument or on stdin (--body-file -).
 const requestsReview = (io) =>
