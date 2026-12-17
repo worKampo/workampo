@@ -153,10 +153,24 @@ Order on the page: figures → views → toolbar → bulk bar (while selecting) 
 
 Never stack a drawer on a drawer; a dialog may open over a drawer (e.g. remove member). On phone the drawer is full width and the dialog is a bottom sheet. The touch filters sheet is a dialog.
 
-The edit drawer ([component](components.md#drawer); not built yet, PRD #11 builds it; ticket 209):
+Every drawer of the app and the backoffice is the one [Drawer](components.md#drawer) of `packages/ui` (ticket 369):
 
-- «Miembro anterior» and «Miembro siguiente» in its head move between records without closing it.
-- Closing it with changes asks «¿Descartar los cambios?» with «Seguir editando» and «Descartar» (danger, red).
+- **It lives in the URL**: a page declares its drawers in its route by the name of their parameter (`drawers: [{ param: 'unit' }]`); `?unit=7` opens the page with that drawer open, so its link is shared like a page's, and Back closes it.
+- **Help and link by its title**, as a page's ([page head](#page-head)): the «?» goes to the page's key plus the parameter's name (`/docs/settings/structure/unit`), and the link icon copies the URL with the drawer open. A drawer may declare another key or a section (`help: 'team#roles'`, `help: '#roles'` for a section of the page's article), `help: false` or `link: false`. `pnpm help:report` lists the declared drawers' keys too.
+- **Closing it with changes** (the X, Esc or «Cancelar») asks «¿Descartar los cambios?» with «Seguir editando» and «Descartar» (danger, red); Esc on that question is «Seguir editando».
+- «Anterior» and «Siguiente» between records are not built: PRD #11's P1 decides them, and if they come they are an option of the drawer, not of one screen.
+- **Ready to be docked** (Post-MVP, PRD #388): its mode is `modal` (the only one the MVP uses: scrim, focus trapped, `role="dialog"`, `aria-modal`) or `docked` (beside the page, with no scrim or trapped focus, `role="region"` named by its title).
+
+**Closing a drawer or a dialog** (the person, 2026-12-07; ticket 369). The rule lives inside the shared components, so every drawer and dialog has it without each screen doing it:
+
+| Layer | A click outside | Esc |
+|---|---|---|
+| Drawer, viewing or editing | Never closes it: the scrim stays but does not respond | Closes it, through the unsaved-changes question |
+| Dialog with fields (a reason, typing DELETE, choosing who takes the ownership) | Does not close it | Its cancel |
+| Dialog without fields and with a cancel (confirm, warn, «Qué puede hacer», «¿Descartar los cambios?») | Its cancel | Its cancel |
+| Dialog without a cancel (the [minimum version dialog](#new-version-available-d59)) | Nothing | Nothing |
+
+Esc closes only the layer on top, as its own close would: a dialog over a drawer closes and the drawer stays; a menu open inside a drawer closes before the drawer. The filters, the command palette and the side menu close with a click outside, since nothing is lost. Why: a click outside is often accidental (dragging to select text, for example) and would lose what was typed, and one rule for every drawer is more predictable; Carbon, Atlassian and Salesforce do the same in their task panels.
 
 ## Motion
 
