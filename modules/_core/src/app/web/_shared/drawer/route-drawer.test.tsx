@@ -1,0 +1,262 @@
+import { createRoute } from '@tanstack/react-router'
+import { cleanup, configure, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { Page } from '@workampo/ui/layout'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { stubClipboard } from '../copy/copy.test-support'
+import { COPY_LABEL, HELP_LABEL, type PageMeta, renderRoutes } from '../help/help.test-support'
+import { initI18n } from '../i18n/i18n'
+import { rootRoute } from '../router/root-route'
+import { RouteDrawer, useRouteDrawer } from './route-drawer'
+
+// First wave of ticket #369: the drawer in the URL, on a page of the test (the app has no drawers yet).
+// Each test is `it.fails` until RouteDrawer and useRouteDrawer exist.
+
+configure({ asyncUtilTimeout: 5000 })
+
+beforeAll(async () => {
+  await initI18n(['es-ES'])
+})
+
+afterEach(cleanup)
+
+const PAGE = '/c/northwind/ajustes'
+const TITLE = 'Ficha de prueba'
+const ITEM = { drawers: [{ param: 'item' }] } satisfies PageMeta
+const dialog = () => screen.findByRole('dialog', { name: TITLE })
+const noDialog = () => expect(screen.queryByRole('dialog')).toBeNull()
+// The drawer's own help link, apart from the page's («?» beside the h1).
+const drawerHelp = (within_: HTMLElement) => within_.querySelector<HTMLAnchorElement>('a[href^="/docs/"]')
+
+// A page that opens the drawer `?<param>=` and shows the value it was opened with.
+function openPage({
+  path,
+  staticData = ITEM,
+  param = 'item',
+  dirty = false,
+  helpPublished = true,
+}: {
+  path: string
+  staticData?: PageMeta
+  param?: string
+  dirty?: boolean
+  helpPublished?: boolean
+}) {
+  function TestPage() {
+    const drawer = useRouteDrawer(param)
+    return (
+      <Page title="Página de prueba">
+        <button type="button" onClick={() => drawer.open(7)}>
+          Abrir 7
+        </button>
+        <button type="button" onClick={() => drawer.open('ñandú 日本')}>
+          Abrir unicode
+        </button>
+        <RouteDrawer
+          param={param}
+          title={TITLE}
+          dirty={dirty}
+          footer={
+            <button type="button" data-drawer-close>
+              Cancelar
+            </button>
+          }
+        >
+          <p>{`valor: ${drawer.value}`}</p>
+          <p>{`tipo: ${typeof drawer.value}`}</p>
+        </RouteDrawer>
+      </Page>
+    )
+  }
+  const route = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/c/$slug/ajustes',
+    staticData,
+    component: TestPage,
+  })
+
+  return renderRoutes({ routeTree: rootRoute.addChildren([route]), path, helpPublished })
+}
+
+describe('the drawer in the URL', () => {
+  it.fails('@id:companies-369-5 E5 a link with ?item=7 opens the page with the drawer open, value «7» as a string', async () => {
+    openPage({ path: `${PAGE}?item=7` })
+
+    const open = await dialog()
+
+    expect(within(open).getByText('valor: 7')).toBeTruthy()
+    expect(within(open).getByText('tipo: string')).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'Página de prueba' })).toBeTruthy()
+  })
+
+  it.fails('@id:companies-369-5 E5 without the param in the URL the drawer is closed, and the value is undefined', async () => {
+    openPage({ path: PAGE })
+
+    await screen.findByRole('heading', { level: 1, name: 'Página de prueba' })
+
+    noDialog()
+  })
+
+  it.fails('@id:companies-369-5 E5 open puts ?item=7 in the URL, as a new history entry', async () => {
+    const user = userEvent.setup()
+    const { router } = openPage({ path: PAGE })
+    await screen.findByRole('heading', { level: 1, name: 'Página de prueba' })
+    const before = router.history.length
+
+    await user.click(screen.getByRole('button', { name: 'Abrir 7' }))
+
+    expect(await dialog()).toBeTruthy()
+    await waitFor(() => expect(router.state.location.href).toBe(`${PAGE}?item=7`))
+    expect(router.history.length).toBe(before + 1)
+  })
+
+  it.fails('@id:companies-369-5 E5 a value in unicode and with spaces survives the URL', async () => {
+    const user = userEvent.setup()
+    openPage({ path: PAGE })
+    await screen.findByRole('heading', { level: 1, name: 'Página de prueba' })
+
+    await user.click(screen.getByRole('button', { name: 'Abrir unicode' }))
+
+    expect(await within(await dialog()).findByText('valor: ñandú 日本')).toBeTruthy()
+  })
+
+  it.fails('@id:companies-369-5 E5 «Cerrar» removes the param and keeps the rest of the search', async () => {
+    const user = userEvent.setup()
+    const { router } = openPage({ path: `${PAGE}?q=%C3%B1and%C3%BA&item=7` })
+    const open = await dialog()
+
+    await user.click(within(open).getByRole('button', { name: 'Cerrar' }))
+
+    await waitFor(() => noDialog())
+    expect(router.state.location.search).toEqual({ q: 'ñandú' })
+  })
+
+  it.fails('@id:companies-369-5 E5 «Cancelar» of the footer and Esc close it the same way', async () => {
+    const user = userEvent.setup()
+    const { router } = openPage({ path: `${PAGE}?item=7` })
+    await user.click(within(await dialog()).getByRole('button', { name: 'Cancelar' }))
+    await waitFor(() => noDialog())
+    expect(router.state.location.href).toBe(PAGE)
+
+    await user.click(screen.getByRole('button', { name: 'Abrir 7' }))
+    fireEvent(await dialog(), new Event('cancel', { cancelable: true }))
+
+    await waitFor(() => noDialog())
+    expect(router.state.location.href).toBe(PAGE)
+  })
+
+  it.fails('@id:companies-369-5 E5 «atrás» closes it, and «adelante» opens it again', async () => {
+    const user = userEvent.setup()
+    const { router } = openPage({ path: PAGE })
+    await screen.findByRole('heading', { level: 1, name: 'Página de prueba' })
+    await user.click(screen.getByRole('button', { name: 'Abrir 7' }))
+    await dialog()
+
+    router.history.back()
+    await waitFor(() => noDialog())
+    router.history.forward()
+
+    expect(await dialog()).toBeTruthy()
+  })
+
+  it.fails('@id:companies-369-3 E3 a dirty drawer asks before the param leaves the URL: «Seguir editando» keeps it, «Descartar» closes it', async () => {
+    const user = userEvent.setup()
+    const { router } = openPage({ path: `${PAGE}?item=7`, dirty: true })
+    await user.click(within(await dialog()).getByRole('button', { name: 'Cerrar' }))
+    const ask = await screen.findByRole('alertdialog', { name: '¿Descartar los cambios?' })
+
+    await user.click(within(ask).getByRole('button', { name: 'Seguir editando' }))
+
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+    expect(router.state.location.href).toBe(`${PAGE}?item=7`)
+    await user.click(within(await dialog()).getByRole('button', { name: 'Cerrar' }))
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Descartar' }),
+    )
+
+    await waitFor(() => noDialog())
+    expect(router.state.location.href).toBe(PAGE)
+  })
+
+  it.fails('@id:companies-369-5 E5 the copy button of the drawer copies its link and says «Enlace copiado»', async () => {
+    const user = userEvent.setup()
+    openPage({ path: `${PAGE}?item=7` })
+    const writeText = stubClipboard('allow')
+
+    await user.click(within(await dialog()).getByRole('button', { name: COPY_LABEL }))
+
+    expect(writeText).toHaveBeenCalledOnce()
+    expect(await screen.findByText('Enlace copiado')).toBeTruthy()
+  })
+})
+
+describe('the help and the link of the drawer', () => {
+  it.fails('@id:companies-369-6 E6 the «?» of a declared drawer goes to /docs/<page key>/item, and the page keeps its own', async () => {
+    openPage({ path: `${PAGE}?item=7` })
+    const open = await dialog()
+
+    expect(drawerHelp(open)?.getAttribute('href')).toBe('/docs/ajustes/item')
+    expect(drawerHelp(open)?.getAttribute('target')).toBe('_blank')
+    expect(
+      screen.getByRole('link', { name: HELP_LABEL }).getAttribute('href'),
+    ).toBe('/docs/ajustes')
+    expect(within(open).getByRole('button', { name: COPY_LABEL })).toBeTruthy()
+  })
+
+  it.fails('@id:companies-369-6 E6 on a page with tabs the key carries the tab of the URL', async () => {
+    openPage({
+      path: `${PAGE}?tab=avanzado&item=7`,
+      staticData: { tabs: ['general', 'avanzado'], ...ITEM },
+    })
+
+    expect(drawerHelp(await dialog())?.getAttribute('href')).toBe('/docs/ajustes/avanzado/item')
+  })
+
+  it.fails('@id:companies-369-6 E6 a declared help replaces the key, with its section', async () => {
+    openPage({
+      path: `${PAGE}?item=7`,
+      staticData: { drawers: [{ param: 'item', help: 'home#primeros-pasos' }] },
+    })
+
+    expect(drawerHelp(await dialog())?.getAttribute('href')).toBe('/docs/home#primeros-pasos')
+  })
+
+  it.fails('@id:companies-369-6 E6 help: false hides the «?» and leaves the copy button', async () => {
+    openPage({ path: `${PAGE}?item=7`, staticData: { drawers: [{ param: 'item', help: false }] } })
+    const open = await dialog()
+
+    expect(drawerHelp(open)).toBeNull()
+    expect(within(open).getByRole('button', { name: COPY_LABEL })).toBeTruthy()
+  })
+
+  it.fails('@id:companies-369-6 E6 link: false hides the copy button and leaves the «?»', async () => {
+    openPage({ path: `${PAGE}?item=7`, staticData: { drawers: [{ param: 'item', link: false }] } })
+    const open = await dialog()
+
+    expect(within(open).queryByRole('button', { name: COPY_LABEL })).toBeNull()
+    expect(drawerHelp(open)?.getAttribute('href')).toBe('/docs/ajustes/item')
+  })
+
+  it.fails('@id:companies-369-6 E6 a param the route does not declare opens the drawer with no «?»', async () => {
+    openPage({ path: `${PAGE}?other=7`, param: 'other' })
+    const open = await dialog()
+
+    expect(drawerHelp(open)).toBeNull()
+    // Control: the drawer opens and is the same component, it has its close button.
+    expect(within(open).getByRole('button', { name: 'Cerrar' })).toBeTruthy()
+  })
+
+  it.fails('@id:companies-369-6 E6 a page with no drawers declared at all has no «?» in the drawer either', async () => {
+    openPage({ path: `${PAGE}?item=7`, staticData: {} })
+
+    expect(drawerHelp(await dialog())).toBeNull()
+  })
+
+  it.fails('@id:companies-369-6 E6 while the help is not published the drawer has no «?», and keeps the copy button', async () => {
+    openPage({ path: `${PAGE}?item=7`, helpPublished: false })
+    const open = await dialog()
+
+    expect(drawerHelp(open)).toBeNull()
+    expect(within(open).getByRole('button', { name: COPY_LABEL })).toBeTruthy()
+  })
+})
