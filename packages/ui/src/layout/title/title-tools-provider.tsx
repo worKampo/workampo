@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { type TitleTools, TitleToolsContext } from './title-tools-context'
+import { type TitleTools, TitleToolsContext } from '../title-tools-context'
 
 export function TitleToolsProvider({
   value,

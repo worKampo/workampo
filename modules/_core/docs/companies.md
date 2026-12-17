@@ -556,6 +556,34 @@ Rule: Las páginas de sistema y la entrada no llevan enlace ni ayuda, y una pág
     Given una página de prueba que declara «help: 'home#primeros-pasos'»
     Then su «?» enlaza a «/docs/home#primeros-pasos»
 
+@issue(#369)
+Rule: El drawer abierto vive en la URL de su página
+
+  @id:companies-369-5
+  Example: El enlace del drawer abre el drawer
+    Given que tengo abierto el drawer «?item=7» de la página de prueba
+    When copio su enlace y lo abro en otra pestaña
+    Then se abre la página con ese drawer abierto
+
+@issue(#369)
+Rule: El «?» del drawer enlaza a la clave de su página más el nombre de su parámetro
+
+  La segunda línea del ejemplo aprobado (si ese artículo no existe, la ayuda muestra el de la página) es del centro de ayuda (PRD #15), que aún no existe: aquí el «?» ya enlaza a la clave final.
+
+  @id:companies-369-6
+  Example: El «?» del drawer enlaza a su clave
+    Given que tengo abierto el drawer de la página de prueba
+    Then su «?» enlaza a «/docs/<página>/item»
+
+@issue(#369)
+Rule: La comprobación de la ayuda lee los drawers declarados por las rutas
+
+  @id:companies-369-7
+  Example: La comprobación de la ayuda ve los drawers
+    Given que la página de prueba declara su drawer «item» y no existe su artículo
+    When lanzo la comprobación de la ayuda
+    Then el informe lista «<página>/item» como clave sin artículo
+
 @issue(#279)
 Rule: En mi menú de usuario cambio el idioma y el tema en una línea cada uno, y los avisos de esos cambios salen fuera del menú
 

@@ -2,17 +2,25 @@ import { type ReactNode, useEffect, useId, useRef } from 'react'
 
 // docs/design/components.md, "Dialog": 480 centred over the scrim; a bottom sheet on phone. A native
 // modal <dialog>: showModal makes the page inert and traps the focus with no injected styles, which the
-// CSP would block. Esc and the scrim close nothing: only the caller's actions change `open`.
+// CSP would block. The dialog never closes itself: only the caller changes `open`. With no `onCancel`
+// (the new-version notice) Esc and the scrim do nothing; with one, Esc calls it and so does a click on
+// the scrim unless the dialog holds a field, where a stray click must not lose what was typed.
+const FIELD = 'input:not([type="hidden"]), textarea, select, [contenteditable]'
+
 export function AlertDialog({
   open,
   title,
   description,
   actions,
+  onCancel,
+  children,
 }: {
   open: boolean
   title: string
   description: string
   actions: ReactNode
+  onCancel?: () => void
+  children?: ReactNode
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const actionsRef = useRef<HTMLDivElement>(null)
@@ -33,15 +41,28 @@ export function AlertDialog({
   if (!open) return null
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: the keyboard way out is Esc, the native cancel event
     <dialog
       ref={dialog}
       role="alertdialog"
       aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
-      onCancel={(event) => event.preventDefault()}
+      onCancel={(event) => {
+        event.preventDefault()
+        onCancel?.()
+      }}
+      // The dialog has no padding and its children fill it, so a click targeting the element itself is
+      // a click on the backdrop.
+      onClick={(event) => {
+        if (!onCancel || event.target !== event.currentTarget) return
+        if (event.currentTarget.querySelector(FIELD)) return
+        onCancel()
+      }}
       // Chrome closes anyway on a repeated Esc without user activation; it reopens at once.
-      onClose={() => dialog.current?.showModal()}
+      onClose={(event) => {
+        if (!event.currentTarget.open) event.currentTarget.showModal()
+      }}
       className="mx-0 mt-auto mb-0 h-fit max-h-dvh w-full overflow-y-auto max-w-none rounded-t-2xl border-0 bg-surface p-0 pb-safe text-text shadow-(--shadow-modal) backdrop:bg-scrim sm:m-auto sm:max-w-120 sm:rounded-xl sm:pb-0 motion-safe:animate-sheet-rise motion-safe:backdrop:animate-fade sm:motion-safe:animate-grow"
     >
       <h2 id={titleId} className="px-6 pt-6 text-base font-semibold text-text">
@@ -50,6 +71,7 @@ export function AlertDialog({
       <p id={descriptionId} className="px-6 pt-4 pb-6 text-body text-text-1">
         {description}
       </p>
+      {children}
       <div
         ref={actionsRef}
         className="flex flex-col gap-2 border-t border-border px-6 py-4 sm:flex-row sm:justify-end"

@@ -59,5 +59,16 @@
     "copy_link": "Copia l’enllaç",
     "help": "Ajuda sobre aquesta pàgina",
     "help_new_tab": "Ajuda sobre aquesta pàgina (s’obre en una altra pestanya)"
+  },
+  "drawer": {
+    "close": "Tanca",
+    "help": "Ajuda sobre aquest tauler",
+    "help_new_tab": "Ajuda sobre aquest tauler (s’obre en una altra pestanya)",
+    "discard": {
+      "title": "Vols descartar els canvis?",
+      "text": "Els canvis que has fet no es desaran.",
+      "keep": "Continua editant",
+      "confirm": "Descarta"
+    }
   }
 }

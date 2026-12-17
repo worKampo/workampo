@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { cx } from '../_shared/cx'
-import { TitleRow } from './title/title-row'
+import { TitleRow } from './title-row'
 
 const ALIGNS = { stretch: '', start: 'items-start' }
 

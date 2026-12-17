@@ -59,5 +59,16 @@
     "copy_link": "Copiar enlace",
     "help": "Ayuda sobre esta página",
     "help_new_tab": "Ayuda sobre esta página (se abre en otra pestaña)"
+  },
+  "drawer": {
+    "close": "Cerrar",
+    "help": "Ayuda sobre este panel",
+    "help_new_tab": "Ayuda sobre este panel (se abre en otra pestaña)",
+    "discard": {
+      "title": "¿Descartar los cambios?",
+      "text": "Los cambios que has hecho no se guardarán.",
+      "keep": "Seguir editando",
+      "confirm": "Descartar"
+    }
   }
 }
