@@ -18,7 +18,6 @@ beforeAll(async () => {
 
 afterEach(cleanup)
 
-// The switch of ticket #359; renderApp does not take it until T3/T5, so it goes in by spread.
 const published = { helpPublished: true }
 const unpublished = { helpPublished: false }
 
@@ -50,7 +49,7 @@ function testApp({
 }
 
 describe('the title tools of the real pages', () => {
-  it.fails('@id:companies-359-1 E1 the link icon on Inicio copies the URL and says «Enlace copiado»', async () => {
+  it('@id:companies-359-1 E1 the link icon on Inicio copies the URL and says «Enlace copiado»', async () => {
     const user = userEvent.setup()
     renderApp({ path: '/c/northwind', answer: memberApi })
     await screen.findByText(HOME)
@@ -62,7 +61,7 @@ describe('the title tools of the real pages', () => {
     expect(await screen.findByText('Enlace copiado')).toBeTruthy()
   })
 
-  it.fails('@id:companies-359-2 E2 when the browser refuses, the icon gives an error with the URL', async () => {
+  it('@id:companies-359-2 E2 when the browser refuses, the icon gives an error with the URL', async () => {
     const user = userEvent.setup()
     renderApp({ path: '/c/northwind', answer: memberApi })
     await screen.findByText(HOME)
@@ -76,7 +75,7 @@ describe('the title tools of the real pages', () => {
     )
   })
 
-  it.fails('@id:companies-359-1 E1 the picker has the link icon too, after its title', async () => {
+  it('@id:companies-359-1 E1 the picker has the link icon too, after its title', async () => {
     renderApp({ path: '/companies', answer: memberApi })
 
     const heading = await screen.findByRole('heading', { level: 1, name: 'Elige una empresa' })
@@ -86,7 +85,7 @@ describe('the title tools of the real pages', () => {
     expect(heading.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it.fails('@id:companies-359-1 E1 while the company name has not arrived there are no tools, then they appear with the title', async () => {
+  it('@id:companies-359-1 E1 while the company name has not arrived there are no tools, then they appear with the title', async () => {
     let release: () => void = () => undefined
     const gate = new Promise<void>((resolve) => {
       release = resolve
@@ -105,7 +104,7 @@ describe('the title tools of the real pages', () => {
     expect(await screen.findByRole('button', { name: COPY_LABEL })).toBeTruthy()
   })
 
-  it.fails('@id:companies-359-5 E5 with the help on, the picker shows its «?» beside the title with no hover', async () => {
+  it('@id:companies-359-5 E5 with the help on, the picker shows its «?» beside the title with no hover', async () => {
     renderApp({ path: '/companies', answer: memberApi, ...published })
 
     const heading = await screen.findByRole('heading', { level: 1, name: 'Elige una empresa' })
@@ -116,7 +115,7 @@ describe('the title tools of the real pages', () => {
     expect(link.className).not.toMatch(/(^|\s)opacity-0(\s|$)/)
   })
 
-  it.fails("@id:companies-359-6 E6 the «?» of Inicio goes to /docs/home with no slug, and the picker's to /docs/companies", async () => {
+  it("@id:companies-359-6 E6 the «?» of Inicio goes to /docs/home with no slug, and the picker's to /docs/companies", async () => {
     renderApp({ path: '/c/northwind', answer: memberApi, ...published })
     await screen.findByText(HOME)
 
@@ -130,7 +129,7 @@ describe('the title tools of the real pages', () => {
     expect(helpLink().getAttribute('href')).toBe('/docs/companies')
   })
 
-  it.fails('@id:companies-359-7 E7 without the switch on there is no «?» on any page, and the link icon stays', async () => {
+  it('@id:companies-359-7 E7 without the switch on there is no «?» on any page, and the link icon stays', async () => {
     for (const [path, title] of [
       ['/companies', 'Elige una empresa'],
       ['/c/northwind', HOME],
@@ -148,15 +147,15 @@ describe('the title tools of the real pages', () => {
     expect(screen.queryByRole('link', { name: HELP_LABEL })).toBeNull()
   })
 
-  it.fails('@id:companies-359-10 E10 a page that does not exist inside a company has no link icon nor «?»', async () => {
+  it('@id:companies-359-10 E10 a page that does not exist inside a company has no link icon nor «?»', async () => {
     renderApp({ path: '/c/northwind/no-existe', answer: memberApi, ...published })
 
-    await screen.findByRole('heading', { level: 1, name: 'Página no encontrada' })
+    await screen.findByRole('heading', { level: 1, name: 'No encontramos esta página' })
 
     noTools()
   })
 
-  it.fails('@id:companies-359-10 E10 the system 404 of a company that is not mine has no tools either', async () => {
+  it('@id:companies-359-10 E10 the system 404 of a company that is not mine has no tools either', async () => {
     // Control: the same app does draw the tools on a page that has them.
     renderApp({ path: '/c/northwind', answer: memberApi, ...published })
     expect(await screen.findByRole('button', { name: COPY_LABEL })).toBeTruthy()
@@ -169,7 +168,7 @@ describe('the title tools of the real pages', () => {
     noTools()
   })
 
-  it.fails('@id:companies-359-10 E10 the sign-in has no link icon nor «?»', async () => {
+  it('@id:companies-359-10 E10 the sign-in has no link icon nor «?»', async () => {
     // Control: the same app does draw the tools on a page that has them.
     renderApp({ path: '/c/northwind', answer: memberApi, ...published })
     expect(await screen.findByRole('button', { name: COPY_LABEL })).toBeTruthy()
@@ -192,7 +191,7 @@ describe('the title tools of the real pages', () => {
 })
 
 describe('the title tools of a page of the test', () => {
-  it.fails("@id:companies-359-11 E11 a page that declares help: 'home#primeros-pasos' links its «?» there", async () => {
+  it("@id:companies-359-11 E11 a page that declares help: 'home#primeros-pasos' links its «?» there", async () => {
     testApp({ path: '/c/northwind/ajustes', staticData: { help: 'home#primeros-pasos' } })
 
     await screen.findByRole('heading', { level: 1, name: 'Página de prueba' })
@@ -200,7 +199,7 @@ describe('the title tools of a page of the test', () => {
     expect(helpLink().getAttribute('href')).toBe('/docs/home#primeros-pasos')
   })
 
-  it.fails('@id:companies-359-6 E6 a page with no declaration takes its key from the route, with several params and the slug left out', async () => {
+  it('@id:companies-359-6 E6 a page with no declaration takes its key from the route, with several params and the slug left out', async () => {
     testApp({ path: '/c/northwind/ajustes' })
 
     await screen.findByRole('heading', { level: 1, name: 'Página de prueba' })
@@ -209,7 +208,7 @@ describe('the title tools of a page of the test', () => {
     expect(screen.getByRole('button', { name: COPY_LABEL })).toBeTruthy()
   })
 
-  it.fails('@id:companies-359-10 E10 link: false takes the link icon away and help: false the «?», each by itself', async () => {
+  it('@id:companies-359-10 E10 link: false takes the link icon away and help: false the «?», each by itself', async () => {
     testApp({ path: '/c/northwind/ajustes', staticData: { link: false } })
     await screen.findByRole('heading', { level: 1, name: 'Página de prueba' })
     expect(screen.queryByRole('button', { name: COPY_LABEL })).toBeNull()
@@ -222,7 +221,7 @@ describe('the title tools of a page of the test', () => {
     expect(screen.getByRole('button', { name: COPY_LABEL })).toBeTruthy()
   })
 
-  it.fails('@id:companies-359-7 E7 a page that declares its own key still has no «?» while the help is off', async () => {
+  it('@id:companies-359-7 E7 a page that declares its own key still has no «?» while the help is off', async () => {
     // Control: with the help on, the same page does have its «?».
     testApp({ path: '/c/northwind/ajustes', staticData: { help: 'home#primeros-pasos' } })
     await screen.findByRole('heading', { level: 1, name: 'Página de prueba' })
@@ -240,7 +239,7 @@ describe('the title tools of a page of the test', () => {
     expect(screen.queryByRole('link', { name: HELP_LABEL })).toBeNull()
   })
 
-  it.fails('@id:companies-359-6 E6 the «?» of a page with tabs follows the tab of the URL, the default when it is invalid', async () => {
+  it('@id:companies-359-6 E6 the «?» of a page with tabs follows the tab of the URL, the default when it is invalid', async () => {
     const tabs = { tabs: ['general', 'avanzado'] } as const
     for (const [path, href] of [
       ['/c/northwind/ajustes', '/docs/ajustes/general'],

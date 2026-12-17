@@ -30,6 +30,7 @@ export function renderApp({
   location = recordingLocation().location,
   timers = manualTimers().timers,
   menu = [coreMenu],
+  helpPublished,
 }: {
   path: string
   answer: (request: Request) => Response | Promise<Response>
@@ -39,6 +40,7 @@ export function renderApp({
   location?: LocationPort
   timers?: Timers
   menu?: MenuSection[]
+  helpPublished?: boolean
 }) {
   const versionWatch = createVersionWatch({ ownVersion: version, ownBuildDate: buildDate, timers })
   const apiClient = createApiClient({
@@ -50,7 +52,14 @@ export function renderApp({
   const queryClient = createQueryClient()
   const router = createAppRouter({
     routeTree,
-    context: { queryClient, apiClient, versionWatch, menu, browser: { location, storage } },
+    context: {
+      queryClient,
+      apiClient,
+      versionWatch,
+      menu,
+      browser: { location, storage },
+      ...(helpPublished !== undefined && { helpPublished }),
+    },
     history: createMemoryHistory({ initialEntries: [path] }),
   })
   watchSessionExpiry(queryClient, () => router.invalidate())

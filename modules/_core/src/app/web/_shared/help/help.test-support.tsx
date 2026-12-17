@@ -13,17 +13,6 @@ import { manualTimers, memoryStorage, problem, recordingLocation } from '../test
 
 export type { PageMeta }
 
-// Looks a module up by import.meta.glob, so a test of a file that does not exist yet fails with a
-// message, not a build error (used by the tests of ticket #359 still waiting for T5).
-export async function loadModule<T>(files: Record<string, () => Promise<unknown>>): Promise<T> {
-  const load = Object.values(files)[0]
-  if (!load) throw new Error('the module does not exist yet')
-  return (await load()) as T
-}
-
-export const loadHelpKey = () => import('./help-key')
-export const loadHelpSwitch = () => import('./help-switch')
-
 export const HELP_LABEL = 'Ayuda sobre esta página (se abre en otra pestaña)'
 export const COPY_LABEL = 'Copiar enlace'
 
@@ -51,7 +40,7 @@ export function memberApi(request: Request) {
 }
 
 // The same app as renderApp, over a route tree made by the test (a page with tabs or its own help key
-// does not exist in the real app yet). `helpPublished` is the switch of ticket #359 (T3/T5).
+// does not exist in the real app yet).
 export function renderRoutes({
   routeTree,
   path,
@@ -71,8 +60,6 @@ export function renderRoutes({
     fetch: watchedFetch(async (input, init) => answer(new Request(input, init)), versionWatch),
   })
   const queryClient = createQueryClient()
-  // `switches` is spread, so the context accepts the field before RouterContext declares it.
-  const switches = helpPublished === undefined ? {} : { helpPublished }
   const router = createAppRouter({
     routeTree,
     context: {
@@ -81,7 +68,7 @@ export function renderRoutes({
       versionWatch,
       menu: [coreMenu],
       browser: { location: recordingLocation().location, storage: memoryStorage() },
-      ...switches,
+      ...(helpPublished !== undefined && { helpPublished }),
     },
     history: createMemoryHistory({ initialEntries: [path] }),
   })
