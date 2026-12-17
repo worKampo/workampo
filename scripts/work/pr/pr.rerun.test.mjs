@@ -23,7 +23,7 @@ test('pr again on an open PR without --part neither tags the specs nor edits pr:
     'gh pr list': [{ url: 'https://github.com/worKampo/workampo/pull/50', number: 50 }],
     'gh api repos/worKampo/workampo/issues/50/comments': [],
   })
-  pr(io, { args: { numbers: [] }, config: CONFIG })
+  pr(io, { args: { numbers: [], title: 'feat: invite by email' }, config: CONFIG })
   assert.deepEqual(
     io.calls.filter((c) => c[1] === 'issue' && c[2] === 'edit'),
     [],
@@ -34,9 +34,15 @@ test('pr again on an open PR without --part neither tags the specs nor edits pr:
 
 test('the printed rerun instruction carries --part when the PR is partial', () => {
   const io = prIo()
-  pr(io, { args: { numbers: [], bodyFile: 'summary.md', part: true }, config: CONFIG })
+  pr(io, {
+    args: { numbers: [], title: 'feat: invite by email', bodyFile: 'summary.md', part: true },
+    config: CONFIG,
+  })
   assert.match(io.output.join('\n'), /runs pnpm work pr --part again/)
   const last = prIo()
-  pr(last, { args: { numbers: [], bodyFile: 'summary.md' }, config: CONFIG })
+  pr(last, {
+    args: { numbers: [], title: 'feat: invite by email', bodyFile: 'summary.md' },
+    config: CONFIG,
+  })
   assert.match(last.output.join('\n'), /runs pnpm work pr again/)
 })

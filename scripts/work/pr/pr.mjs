@@ -30,7 +30,6 @@ import {
   progressComment,
   prTitle,
   summaryText,
-  titleOfPart,
   trailers,
 } from './pr-text.mjs'
 
@@ -79,6 +78,7 @@ export function pr(io, { args, config }) {
   const isEmpty = !text?.trim() || text.includes(PLACEHOLDER)
   if (!open && (isKept ? io.readFile(path).includes(PLACEHOLDER) : isEmpty))
     throw new Error('The PR summary is empty: pass --body-file <summary.md>.')
+  const title = open ? null : prTitle(args.title, part)
   // Ticket 354: a PR over CodeRabbit's file limit is refused here too, before check, commit or push.
   // In the mode a rerun counts them too: the review is asked only with a reviewable file.
   const reviewable =
@@ -122,7 +122,6 @@ export function pr(io, { args, config }) {
       io.writeFile(path, prBody({ number, parent, summary, part, workLog }))
     }
     const warnings = reviewWarnings(io, { files: reviewable, config })
-    const title = titleOfPart(prTitle(issue, args.title), part)
     const create = ['pr', 'create', '--repo', repo, '--base', 'master', '--head', branch]
     const rest = ['--title', title, '--body-file', path]
     account = triesMachineAccount(args, config) ? machineAccount(io, config) : null

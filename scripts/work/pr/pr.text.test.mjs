@@ -2,8 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { closeComment } from '../close/close.mjs'
 import { progressText } from '../start/start.mjs'
-import { ISSUE_15 } from '../test-support/fixtures.mjs'
-import { prBody, progressComment, prTitle, tagIssue } from './pr-text.mjs'
+import { prBody, progressComment, tagIssue } from './pr-text.mjs'
 
 test('@wip(#n) becomes @issue(#n) only for the ticket', () => {
   assert.equal(
@@ -15,19 +14,7 @@ test('@wip(#n) becomes @issue(#n) only for the ticket', () => {
 const NO_PLAN =
   '\n## Test plan\n\n- `pnpm check` green.\n- No verification package for this ticket.\n'
 
-test('PR title by type, body with PRD and ticket, close comment', () => {
-  assert.equal(prTitle(ISSUE_15), 'feat: invitar por email a los miembros')
-  assert.equal(
-    prTitle({ title: 'Login fails.', labels: [{ name: 'type:bug' }] }),
-    'fix: login fails',
-  )
-  assert.equal(prTitle({ title: 'Bump x', labels: [{ name: 'type:chore' }] }), 'chore: bump x')
-  assert.equal(prTitle({ title: 'Spike', labels: [] }), 'chore: spike')
-  assert.equal(
-    prTitle(ISSUE_15, 'feat(companies): invite by email'),
-    'feat(companies): invite by email',
-  )
-
+test('PR body with PRD and ticket, close comment', () => {
   assert.match(
     prBody({ number: 15, parent: 12 }),
     /^PRD #12\nTicket #15\n\n## Summary\n\n<!-- .*--body-file/,
@@ -75,10 +62,6 @@ test('progressComment: the review command is code, so GitHub shows <pr>', () => 
   const comment = progressComment('Step: x\nNext: y\n', '')
 
   assert.match(comment, /^Next: review rounds with `pnpm work review <pr> --wait`/m)
-})
-
-test('an empty or blank --title falls back to the generated title', () => {
-  for (const title of ['', '   ']) assert.equal(prTitle(ISSUE_15, title), prTitle(ISSUE_15))
 })
 
 // Ticket 363: the PR template's "Test plan" section, from what the ticket already knows.

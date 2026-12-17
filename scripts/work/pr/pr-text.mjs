@@ -1,10 +1,4 @@
 import { fileURLToPath } from 'node:url'
-import { hasLabel } from '../board/ticket-fields.mjs'
-
-const TYPE_BY_LABEL = [
-  ['type:feature', 'feat'],
-  ['type:bug', 'fix'],
-]
 
 export function trailers(number, parent) {
   return [`Refs: #${number}`, parent && `PRD: #${parent}`].filter(Boolean).join('\n')
@@ -14,17 +8,30 @@ export function tagIssue(text, number) {
   return text.replaceAll(`@wip(#${number})`, `@issue(#${number})`)
 }
 
-export const prTitle = (issue, title) => (title?.trim() ? title : generatedTitle(issue))
+// Ticket 532: the agent writes the title, in English (AGENTS.md section 7); the issue's is in Spanish.
+// GitHub adds " (#N)" when it squashes, and commitlint ends a commit header at 100 characters.
+export const TITLE_MAX = 93
+const CONVENTIONAL =
+  /^(feat|fix|chore|docs|refactor|test|perf|build|ci|style|revert)(\([^)]+\))?!?: \S/
 
 // The second PR of a ticket and the later ones say which part they are.
-export function titleOfPart(title, part) {
-  return part > 1 && !/\(PR \d+\)$/.test(title) ? `${title} (PR ${part})` : title
-}
-
-function generatedTitle(issue) {
-  const type = TYPE_BY_LABEL.find(([label]) => hasLabel(issue, label))?.[1] ?? 'chore'
-  const subject = issue.title.trim().replace(/\.$/, '')
-  return `${type}: ${subject[0].toLowerCase()}${subject.slice(1)}`
+export function prTitle(title, part) {
+  const given = title?.trim()
+  if (!given)
+    throw new Error(
+      'The PR needs --title "<type>: <subject>": a conventional title in English, never the issue\'s.',
+    )
+  // The subject is the author's: checked before the part is added, as " (PR n)" is no subject.
+  if (!CONVENTIONAL.test(given))
+    throw new Error(
+      `The PR title "${given}" is not conventional: start it with feat:, fix:, chore:…`,
+    )
+  const full = part > 1 && !/\(PR \d+\)$/.test(given) ? `${given} (PR ${part})` : given
+  if (full.length > TITLE_MAX)
+    throw new Error(
+      `The PR title has ${full.length} characters, more than ${TITLE_MAX}: GitHub adds " (#N)" on squash and commitlint ends the header at 100.`,
+    )
+  return full
 }
 
 export function prLabels(issue) {

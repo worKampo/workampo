@@ -16,7 +16,7 @@ const WITH_SUMMARY = {
   'modules/_core/docs/access.md': 'Rule: x',
   'summary.md': 'Adds invitations.',
 }
-const WITH = { numbers: [], bodyFile: 'summary.md' }
+const WITH = { numbers: [], title: 'feat: invite by email', bodyFile: 'summary.md' }
 const PLAN = 'PRD #12 · Ticket #15\n\nDesign.'
 const TASKS = '# Tasks\n\n| ID | Task |\n| --- | --- |\n| T1 | Do it |\n\nWaves: 1'
 
@@ -87,7 +87,10 @@ test('pr uses --title and --body-file and refuses off a ticket branch or with ch
   )
   assert.throws(
     () =>
-      pr(prIo({ 'git status --porcelain': ' M a\n' }), { args: { numbers: [] }, config: CONFIG }),
+      pr(prIo({ 'git status --porcelain': ' M a\n' }), {
+        args: { numbers: [], title: 'feat: invite by email' },
+        config: CONFIG,
+      }),
     /uncommitted/,
   )
 })
@@ -113,7 +116,7 @@ test('pr again after it opened the PR does not commit, open or comment twice', (
     },
     { files: { 'modules/_core/docs/companies.md': 'Rule: invite @issue(#15)' } },
   )
-  pr(io, { args: { numbers: [] }, config: CONFIG })
+  pr(io, { args: { numbers: [], title: 'feat: invite by email' }, config: CONFIG })
   // Ticket 521: a rerun also fetches master, to merge it if the branch fell behind.
   assert.deepEqual(writeCalls(io), [
     FETCH,
@@ -138,7 +141,7 @@ test('pr again after it opened the PR does not commit, open or comment twice', (
     },
     { files: { 'modules/_core/docs/companies.md': 'Rule: invite @issue(#15)' } },
   )
-  pr(partial, { args: { numbers: [] }, config: CONFIG })
+  pr(partial, { args: { numbers: [], title: 'feat: invite by email' }, config: CONFIG })
   assert.deepEqual(writeCalls(partial).filter((c) => c.startsWith('gh pr comment')).length, 2)
 })
 
@@ -154,18 +157,27 @@ test('pr again after the removal commit reads the summary in .work/ from history
     },
     { files: { 'modules/_core/docs/companies.md': 'Rule: invite @issue(#15)' } },
   )
-  pr(io, { args: { numbers: [], bodyFile: './.work/summary.md' }, config: CONFIG })
+  pr(io, {
+    args: { numbers: [], title: 'feat: invite by email', bodyFile: './.work/summary.md' },
+    config: CONFIG,
+  })
   const body = Object.entries(io.writes).find(([name]) => name.endsWith('workampo-pr-15.md'))[1]
   assert.match(body, /## Summary\n\nAdds invitations\.\n\n## Test plan\n/)
   const missing = prIo({}, { files: { 'modules/_core/docs/companies.md': SPEC } })
   assert.throws(() =>
-    pr(missing, { args: { numbers: [], bodyFile: 'nowhere.md' }, config: CONFIG }),
+    pr(missing, {
+      args: { numbers: [], title: 'feat: invite by email', bodyFile: 'nowhere.md' },
+      config: CONFIG,
+    }),
   )
 })
 
 test('pr --dry-run writes nothing', () => {
   const agent = prIo({}, { files: WITH_SUMMARY })
-  pr(agent, { args: { numbers: [], dryRun: true, bodyFile: 'summary.md' }, config: CONFIG })
+  pr(agent, {
+    args: { numbers: [], title: 'feat: invite by email', dryRun: true, bodyFile: 'summary.md' },
+    config: CONFIG,
+  })
   assert.deepEqual(writeCalls(agent), [])
   assert.deepEqual(agent.writes, {})
   const agentOut = agent.output.join('\n')
@@ -218,7 +230,7 @@ test('pr with the agents token keeps an earlier body when run again without --bo
       files: { 'modules/_core/docs/companies.md': SPEC, 'workampo-pr-15.md': 'x' },
     },
   )
-  pr(io, { args: { numbers: [] }, config: CONFIG })
+  pr(io, { args: { numbers: [], title: 'feat: invite by email' }, config: CONFIG })
 
   assert.ok(!Object.keys(io.writes).some((name) => name.endsWith('workampo-pr-15.md')))
   assert.match(io.output.join('\n'), /Keeping the PR body in .*workampo-pr-15\.md/)
@@ -234,7 +246,10 @@ test('pr with the agents token keeps an earlier body when run again without --bo
       },
     },
   )
-  pr(rewrite, { args: { numbers: [], bodyFile: 'summary.md' }, config: CONFIG })
+  pr(rewrite, {
+    args: { numbers: [], title: 'feat: invite by email', bodyFile: 'summary.md' },
+    config: CONFIG,
+  })
   const [, body] = Object.entries(rewrite.writes).find(([name]) =>
     name.endsWith('workampo-pr-15.md'),
   )
@@ -274,7 +289,7 @@ test('pr with the agents token adopts a PR the person opened: comments and the c
       files: { 'modules/_core/docs/companies.md': 'Rule: invite @issue(#15)' },
     },
   )
-  pr(io, { args: { numbers: [] }, config: CONFIG })
+  pr(io, { args: { numbers: [], title: 'feat: invite by email' }, config: CONFIG })
 
   const writes = writeCalls(io)
   assert.ok(!writes.some((c) => c.startsWith('gh pr create')))
@@ -289,7 +304,10 @@ const printsCreate = (io) => io.output.some((line) => line.includes('gh pr creat
 
 test('pr with the agents token and no summary refuses and prints no gh pr create', () => {
   const io = prIo({}, { env: { GH_TOKEN: TOKEN } })
-  assert.throws(() => pr(io, { args: { numbers: [] }, config: CONFIG }), PLACEHOLDER)
+  assert.throws(
+    () => pr(io, { args: { numbers: [], title: 'feat: invite by email' }, config: CONFIG }),
+    PLACEHOLDER,
+  )
   assert.equal(printsCreate(io), false)
   assert.deepEqual(writeCalls(io), [])
   assert.ok(!io.calls.some((c) => c[0] === 'pnpm'))
@@ -313,7 +331,10 @@ test('pr with the agents token refuses a kept body whose summary is still the pl
       files: { 'modules/_core/docs/companies.md': SPEC, 'workampo-pr-15.md': kept },
     },
   )
-  assert.throws(() => pr(io, { args: { numbers: [] }, config: CONFIG }), PLACEHOLDER)
+  assert.throws(
+    () => pr(io, { args: { numbers: [], title: 'feat: invite by email' }, config: CONFIG }),
+    PLACEHOLDER,
+  )
   assert.equal(printsCreate(io), false)
 
   const real = prIo(
@@ -326,7 +347,7 @@ test('pr with the agents token refuses a kept body whose summary is still the pl
       },
     },
   )
-  pr(real, { args: { numbers: [] }, config: CONFIG })
+  pr(real, { args: { numbers: [], title: 'feat: invite by email' }, config: CONFIG })
   assert.equal(printsCreate(real), true)
 })
 
@@ -343,7 +364,10 @@ test('E1: the PR body links the trusted "Work log" comment of the issue, not an 
     },
     { files: WITH_SUMMARY },
   )
-  pr(io, { args: { numbers: [], bodyFile: 'summary.md' }, config: CONFIG })
+  pr(io, {
+    args: { numbers: [], title: 'feat: invite by email', bodyFile: 'summary.md' },
+    config: CONFIG,
+  })
   const body = Object.entries(io.writes).find(([name]) => name.endsWith('workampo-pr-15.md'))[1]
   assert.match(
     body,
