@@ -45,6 +45,7 @@ export function Drawer({
   children: ReactNode
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const opener = useRef<HTMLElement | null>(null)
   const titleId = useId()
   const [asking, setAsking] = useState(false)
   const modal = mode === 'modal'
@@ -52,12 +53,13 @@ export function Drawer({
   useEffect(() => {
     if (!open || !modal) return
 
-    // Unmounting removes the dialog without close(), so the browser would not give the focus back.
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    // StrictMode runs this twice on the same open dialog, and showModal() throws on an open one.
+    // Unmounting removes the dialog without close(), so the browser would not give the focus back. StrictMode
+    // runs this twice: the second run finds the focus inside and an open dialog (showModal() would throw).
+    const active = document.activeElement
+    if (!dialog.current?.contains(active))
+      opener.current = active instanceof HTMLElement ? active : null
     if (!dialog.current?.open) dialog.current?.showModal()
-    // As the mockup: the first field of the body, else its first control, else the footer's; never the
-    // head's tools, which showModal would pick first.
+    // As the mockup: the body's first field, else its first control, else the footer's; never the head's tools.
     const body = dialog.current?.querySelector('[data-drawer-body]')
     const foot = dialog.current?.querySelector('[data-drawer-foot]')
     ;(
@@ -66,7 +68,7 @@ export function Drawer({
       foot?.querySelector<HTMLElement>(CONTROL)
     )?.focus()
 
-    return () => opener?.focus()
+    return () => opener.current?.focus()
   }, [open, modal])
 
   // A drawer closed or clean while asking (the browser's Back, a save) must not ask on its own later.

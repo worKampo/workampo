@@ -92,7 +92,7 @@ describe('Drawer, modal', () => {
     expect(question()).toBeNull()
   })
 
-  it('@id:companies-369-1 E1 opened, the focus goes to the first field of its body', async () => {
+  it('opened, the focus goes to the first field of its body, as the mockup', async () => {
     const { drawer } = renderDrawer()
 
     await waitFor(() =>
@@ -100,7 +100,7 @@ describe('Drawer, modal', () => {
     )
   })
 
-  it('@id:companies-369-1 E1 with no field or control in its body, the focus goes to its footer', async () => {
+  it('with no field or control in its body, the focus goes to its footer, as the mockup', async () => {
     render(
       <Drawer
         open
