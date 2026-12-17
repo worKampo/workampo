@@ -1,9 +1,15 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { loadTooltip } from '../overlays/load-tooltip'
 import { CardScreen } from './card-screen'
 import { Page } from './page'
 import { TitleToolsProvider } from './title/title-tools-provider'
+
+// The Radix chunk loads on the first focus; warmed here so a slow machine cannot outlast findByRole's 1 s.
+beforeAll(async () => {
+  await loadTooltip()
+})
 
 const HELP = {
   href: '/docs/home',

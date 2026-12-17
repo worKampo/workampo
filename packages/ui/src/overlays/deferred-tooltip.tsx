@@ -1,18 +1,28 @@
-import { cloneElement, type ReactElement, type Ref, useLayoutEffect, useRef, useState } from 'react'
+import {
+  cloneElement,
+  type ReactElement,
+  type Ref,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { getLoadedTooltip, loadTooltip, type TooltipComponent } from './load-tooltip'
 
-type Trigger = ReactElement<{
-  ref?: Ref<HTMLElement>
-  onPointerEnter?: (event: never) => void
-  onFocus?: (event: never) => void
-}>
+type Trigger = ReactElement<Record<string, unknown> & { ref?: Ref<HTMLElement> }>
 
 // A Tooltip whose code (Radix) loads on the first pointer or focus over its trigger (ticket 304, ADR-0073), so it
-// stays out of the first load. The trigger is remounted by the swap, so a focused one gets its focus back.
+// stays out of the first load. The swap remounts the trigger, so a focused one gets its focus back and a press in
+// progress (pointer down, Space or Enter held) never loses its element: the swap waits until the press ends, after
+// its click. A touch pointer does not load it: there is no tooltip on touch.
 export function DeferredTooltip({ content, children }: { content: string; children: Trigger }) {
   const [Tooltip, setTooltip] = useState<TooltipComponent | undefined>(() => getLoadedTooltip())
   const trigger = useRef<HTMLElement | null>(null)
   const refocus = useRef(false)
+  const pending = useRef<TooltipComponent | undefined>(undefined)
+  const pressing = useRef(false)
+  const endPress = useRef<(() => void) | undefined>(undefined)
+  const swapTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   useLayoutEffect(() => {
     if (!Tooltip || !refocus.current) return
@@ -20,23 +30,80 @@ export function DeferredTooltip({ content, children }: { content: string; childr
     trigger.current?.focus()
   }, [Tooltip])
 
-  const warm = (event: { type: string }) => {
+  useEffect(
+    () => () => {
+      endPress.current?.()
+      pending.current = undefined
+      clearTimeout(swapTimer.current)
+    },
+    [],
+  )
+
+  const swapIfIdle = () => {
+    const loaded = pending.current
+    if (!loaded || pressing.current) return
+    pending.current = undefined
+    // After the click that ends the press.
+    swapTimer.current = setTimeout(() => setTooltip(() => loaded), 0)
+  }
+
+  const warm = (byFocus: boolean) => {
     if (Tooltip) return
-    const byFocus = event.type === 'focus'
     // A failed load is silent: the control works without a tooltip.
     loadTooltip().then(
       (loaded) => {
         refocus.current =
           byFocus || (trigger.current !== null && document.activeElement === trigger.current)
-        setTooltip(() => loaded)
+        pending.current = loaded
+        swapIfIdle()
       },
       () => {},
     )
   }
 
+  const pointerDown = () => {
+    endPress.current?.()
+    pressing.current = true
+    const end = () => {
+      window.removeEventListener('pointerup', end)
+      window.removeEventListener('pointercancel', end)
+      endPress.current = undefined
+      pressing.current = false
+      swapIfIdle()
+    }
+    endPress.current = () => {
+      window.removeEventListener('pointerup', end)
+      window.removeEventListener('pointercancel', end)
+      endPress.current = undefined
+      pressing.current = false
+    }
+    window.addEventListener('pointerup', end)
+    window.addEventListener('pointercancel', end)
+  }
+
+  const keyDown = (event: { key: string }) => {
+    if (event.key === ' ' || event.key === 'Enter') pressing.current = true
+  }
+  const keyEnd = () => {
+    pressing.current = false
+    swapIfIdle()
+  }
+
   const child = cloneElement(
     children,
-    Tooltip ? { ref: trigger } : { ref: trigger, onPointerEnter: warm, onFocus: warm },
+    Tooltip
+      ? { ref: trigger }
+      : {
+          ref: trigger,
+          onPointerEnter: (event: { pointerType: string }) => {
+            if (event.pointerType !== 'touch') warm(false)
+          },
+          onFocus: () => warm(true),
+          onPointerDown: pointerDown,
+          onKeyDown: keyDown,
+          onKeyUp: keyEnd,
+          onBlur: keyEnd,
+        },
   )
   return Tooltip ? <Tooltip content={content}>{child}</Tooltip> : child
 }

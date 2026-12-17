@@ -1,6 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { loadTooltip } from '../overlays/load-tooltip'
 import { CopyButton } from './copy-button'
+
+// The Radix chunk loads on the first focus; warmed here so a slow machine cannot outlast findByRole's 1 s.
+beforeAll(async () => {
+  await loadTooltip()
+})
 
 describe('CopyButton', () => {
   it('@id:companies-359-1 E1 is an icon button named by its label that only calls onCopy', () => {
