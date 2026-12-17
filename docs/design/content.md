@@ -20,7 +20,7 @@ Rules for every user-visible text: app, backoffice, emails, public pages. Exampl
 - **Buttons start with a verb** and name the object when it is not obvious: "Invite members", "Save changes", "Export CSV", "Start read-only session".
 - An **ellipsis** means another step follows (a dialog or form): "Remove Marc…", "Enable editing…".
 - **Discard** drops unsaved edits; **Cancel** closes without acting; **Close** dismisses something informational.
-- Icon-only buttons: the `aria-label` and tooltip are the same verb phrase ("Copy invite link").
+- Icon-only buttons: the `aria-label` and tooltip are the same verb phrase ("Copy link").
 - Links say where they go ("Update payment method"), never "click here".
 - Navigation and headings are nouns: "Settings", "Billing", "Published versions".
 
@@ -53,7 +53,7 @@ Title says **what is not there yet**; one line says **why it matters or what wil
 
 ## Confirmations and feedback
 
-- Toasts are past tense and specific: "Invitation sent to 3 people", "Invite link copied to clipboard". Offer "Undo" when it is possible.
+- Toasts are past tense and specific: "Invitation sent to 3 people", "Link copied". Offer "Undo" when it is possible.
 - Destructive dialogs: title = the action ("Remove Marc Puig?"), body = what is lost and what is not, button = the action ("Remove member"), never "OK" or "Yes".
 - Counts and status: "4 of 5", "Trial · 9 days left", "6 people · 4 seats left on your plan".
 
