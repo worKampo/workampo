@@ -556,7 +556,7 @@ Rule: Las páginas de sistema y la entrada no llevan enlace ni ayuda, y una pág
     Given una página de prueba que declara «help: 'home#primeros-pasos'»
     Then su «?» enlaza a «/docs/home#primeros-pasos»
 
-@wip(#369)
+@issue(#369)
 Rule: Un click fuera nunca cierra un drawer, y Esc cierra solo la capa de arriba
 
   Los ejemplos usan una página de prueba que abre un drawer `?item=`: la app aún no tiene drawers.
@@ -573,7 +573,7 @@ Rule: Un click fuera nunca cierra un drawer, y Esc cierra solo la capa de arriba
     When pulso Esc
     Then se cierra el diálogo y el drawer sigue abierto
 
-@wip(#369)
+@issue(#369)
 Rule: Cerrar un drawer con cambios sin guardar pregunta antes
 
   @id:companies-369-3
@@ -583,7 +583,7 @@ Rule: Cerrar un drawer con cambios sin guardar pregunta antes
     Then sale «¿Descartar los cambios?» con «Seguir editando» y «Descartar»
     And Esc en esa pregunta es «Seguir editando»
 
-@wip(#369)
+@issue(#369)
 Rule: Un diálogo sin campos cierra con un click fuera; con campos, no
 
   Un diálogo sin «Cancelar» (el aviso de versión nueva) no se cierra ni con Esc ni con un click fuera.
@@ -594,7 +594,7 @@ Rule: Un diálogo sin campos cierra con un click fuera; con campos, no
     When hago click fuera
     Then se cierra sin hacer nada
 
-@wip(#369)
+@issue(#369)
 Rule: El drawer abierto vive en la URL de su página
 
   @id:companies-369-5
@@ -603,7 +603,7 @@ Rule: El drawer abierto vive en la URL de su página
     When copio su enlace y lo abro en otra pestaña
     Then se abre la página con ese drawer abierto
 
-@wip(#369)
+@issue(#369)
 Rule: El «?» del drawer enlaza a la clave de su página más el nombre de su parámetro
 
   La segunda línea del ejemplo aprobado (si ese artículo no existe, la ayuda muestra el de la página) es del centro de ayuda (PRD #15), que aún no existe: aquí el «?» ya enlaza a la clave final.
@@ -613,7 +613,7 @@ Rule: El «?» del drawer enlaza a la clave de su página más el nombre de su p
     Given que tengo abierto el drawer de la página de prueba
     Then su «?» enlaza a «/docs/<página>/item»
 
-@wip(#369)
+@issue(#369)
 Rule: La comprobación de la ayuda lee los drawers declarados por las rutas
 
   @id:companies-369-7
