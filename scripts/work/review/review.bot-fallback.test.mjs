@@ -53,7 +53,7 @@ test('E1: a bot skip of a PR the App opened proposes going back to the person op
   await review(io, { args: { numbers: [7] }, config: NO_CUSTOMERS })
   const report = io.output.join('\n')
   assert.match(report, /CodeRabbit skipped this PR: it was opened by a bot/)
-  assert.match(report, /pnpm work pr --by-person/)
+  assert.match(report, /pnpm work pr --by-person --title "<type>: <subject>"/)
   assert.match(report, /person/i)
 })
 

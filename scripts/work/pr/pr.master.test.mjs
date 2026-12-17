@@ -9,7 +9,7 @@ import { BEHIND, FETCH, prFakeIo, prResponses } from './pr.test-support.mjs'
 // --no-overwrite-ignore: a local ignored file where master adds a tracked one stops the merge.
 const MERGE = 'git merge --no-edit --no-overwrite-ignore origin/master'
 const MERGING = 'git rev-parse -q --verify MERGE_HEAD'
-const ARGS = { numbers: [], bodyFile: 'summary.md' }
+const ARGS = { numbers: [], title: 'feat: invite by email', bodyFile: 'summary.md' }
 const prIo = (overrides = {}) =>
   prFakeIo(
     { ...prResponses({ plan: 'Design.', tasks: '# Tasks' }), ...overrides },

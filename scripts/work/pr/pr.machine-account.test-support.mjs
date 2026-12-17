@@ -19,7 +19,7 @@ export const FILES = {
 }
 export const PLAN = 'PRD #12 · Ticket #15\n\nDesign.'
 export const TASKS = '# Tasks\n\n| ID | Task |\n| --- | --- |\n| T1 | Do it |\n\nWaves: 1'
-export const WITH = { numbers: [], bodyFile: 'summary.md' }
+export const WITH = { numbers: [], title: 'feat: invite by email', bodyFile: 'summary.md' }
 export const HEADER = 'github-authentication-token-expiration'
 
 // What `gh api --include user` prints: the status line, the headers, a blank line, the body.
