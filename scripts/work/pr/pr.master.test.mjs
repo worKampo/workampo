@@ -6,7 +6,9 @@ import { pr } from './pr.mjs'
 import { BEHIND, FETCH, prFakeIo, prResponses } from './pr.test-support.mjs'
 
 // Ticket 521: pnpm work pr brings the branch up to date with master before the check and the push.
-const MERGE = 'git merge --no-edit origin/master'
+// --no-overwrite-ignore: a local ignored file where master adds a tracked one stops the merge.
+const MERGE = 'git merge --no-edit --no-overwrite-ignore origin/master'
+const MERGING = 'git rev-parse -q --verify MERGE_HEAD'
 const ARGS = { numbers: [], bodyFile: 'summary.md' }
 const prIo = (overrides = {}) =>
   prFakeIo(
@@ -35,6 +37,7 @@ test('a conflict aborts the merge, names the files and stops before the check an
   const io = prIo({
     [BEHIND]: '2\n',
     [MERGE]: new Error('CONFLICT'),
+    [MERGING]: 'abc\n',
     'git diff --name-only --diff-filter=U': 'scripts/a.mjs\ndocs/b.md\n',
     'git merge --abort': '',
   })
@@ -57,7 +60,7 @@ test('a merge git refuses before starting is not aborted and keeps git own reaso
   const io = prIo({
     [BEHIND]: '1\n',
     [MERGE]: new Error('untracked working tree files would be overwritten by merge'),
-    'git diff --name-only --diff-filter=U': '',
+    [MERGING]: new Error('exit 1'),
   })
   assert.throws(
     () => pr(io, { args: ARGS, config: CONFIG }),
@@ -67,9 +70,35 @@ test('a merge git refuses before starting is not aborted and keeps git own reaso
   assert.equal(at(io, 'git push'), -1)
 })
 
+test('a merge git started but could not commit (a hook) is aborted, with git own reason', () => {
+  const io = prIo({
+    [BEHIND]: '1\n',
+    [MERGE]: new Error('commit-msg hook failed'),
+    [MERGING]: 'abc\n',
+    'git diff --name-only --diff-filter=U': '',
+    'git merge --abort': '',
+  })
+  assert.throws(
+    () => pr(io, { args: ARGS, config: CONFIG }),
+    /did not finish: commit-msg hook failed\. The merge was aborted/,
+  )
+  assert.ok(at(io, 'git merge --abort') > at(io, MERGE))
+  assert.equal(at(io, 'git push'), -1)
+})
+
+test('dependencies are installed after the merge and before the check, on every run', () => {
+  const io = prIo({ [BEHIND]: '2\n', [MERGE]: '' })
+  pr(io, { args: ARGS, config: CONFIG })
+  assert.ok(at(io, MERGE) < at(io, 'pnpm install'))
+  assert.ok(at(io, 'pnpm install') < at(io, 'pnpm check'))
+  const upToDate = prIo()
+  pr(upToDate, { args: ARGS, config: CONFIG })
+  assert.ok(at(upToDate, 'pnpm install') < at(upToDate, 'pnpm check'))
+})
+
 test('a dry run says it would merge and merges nothing', () => {
   const io = prIo({ [BEHIND]: '1\n' })
   pr(io, { args: { ...ARGS, dryRun: true }, config: CONFIG })
   assert.equal(at(io, MERGE), -1)
-  assert.match(io.output.join('\n'), /git merge --no-edit origin\/master/)
+  assert.match(io.output.join('\n'), /git merge --no-edit --no-overwrite-ignore origin\/master/)
 })

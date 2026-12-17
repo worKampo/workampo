@@ -36,6 +36,7 @@ export function prResponses({ plan, tasks, changed = sources(3), recent = [] }) 
     // Ticket 521: up to date with master unless a test says otherwise.
     [BEHIND]: '0\n',
     [RECENT]: recent,
+    'pnpm install': '',
     'pnpm check': '',
     'git cat-file -e HEAD:': '',
     'git show HEAD:.work/PROGRESS.md': PROGRESS,

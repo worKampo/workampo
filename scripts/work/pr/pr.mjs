@@ -83,8 +83,9 @@ export function pr(io, { args, config }) {
   // In the mode a rerun counts them too: the review is asked only with a reviewable file.
   const reviewable =
     open && !triesMachineAccount(args, config) ? null : countReviewable(io, { act, config })
-  // Ticket 521: up to date with master before the check, so the check judges what will merge.
+  // Ticket 521: check what will merge; install on every run, as master may bring a dependency.
   mergeMaster(io, { act, config, isFetched: reviewable !== null })
+  act('pnpm', ['install', '--config.confirm-modules-purge=false'], { isVisible: true })
   act('pnpm', ['check'], { isVisible: true })
 
   // The living specs keep @wip(#n) until the last PR of the ticket.
