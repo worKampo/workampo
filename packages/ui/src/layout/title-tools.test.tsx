@@ -49,6 +49,8 @@ describe.each(Object.entries(screens))('the title tools of %s', (_name, screen_)
     expect(button.className).toMatch(/(^|\s)opacity-0(\s|$)/)
     expect(button.className).toMatch(/focus-visible:opacity-100|focus:opacity-100/)
     expect(button.className).toMatch(/group-hover[^\s]*:opacity-100|hover:opacity-100/)
+    // A row with the focus anywhere in it (the help link) shows it too.
+    expect(button.className).toContain('group-focus-within/title:opacity-100')
     expect(button.className).toMatch(
       /\[@media\(hover:none\)\]:opacity-100|pointer-coarse:opacity-100/,
     )

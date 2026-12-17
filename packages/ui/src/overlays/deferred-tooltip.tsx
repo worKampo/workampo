@@ -40,20 +40,25 @@ export function DeferredTooltip({ content, children }: { content: string; childr
   )
 
   const swapIfIdle = () => {
-    const loaded = pending.current
-    if (!loaded || pressing.current) return
-    pending.current = undefined
-    // After the click that ends the press.
-    swapTimer.current = setTimeout(() => setTooltip(() => loaded), 0)
+    if (!pending.current || pressing.current) return
+    // After the click that ends the press. A press that starts before the timer fires keeps the swap pending:
+    // its end schedules it again.
+    swapTimer.current = setTimeout(() => {
+      const loaded = pending.current
+      if (!loaded || pressing.current) return
+      pending.current = undefined
+      // Focus goes back only if the trigger still has it: the person may have tabbed away meanwhile.
+      const active = document.activeElement
+      refocus.current = trigger.current?.contains(active) ?? false
+      setTooltip(() => loaded)
+    }, 0)
   }
 
-  const warm = (byFocus: boolean) => {
+  const warm = () => {
     if (Tooltip) return
     // A failed load is silent: the control works without a tooltip.
     loadTooltip().then(
       (loaded) => {
-        refocus.current =
-          byFocus || (trigger.current !== null && document.activeElement === trigger.current)
         pending.current = loaded
         swapIfIdle()
       },
@@ -96,9 +101,9 @@ export function DeferredTooltip({ content, children }: { content: string; childr
       : {
           ref: trigger,
           onPointerEnter: (event: { pointerType: string }) => {
-            if (event.pointerType !== 'touch') warm(false)
+            if (event.pointerType !== 'touch') warm()
           },
-          onFocus: () => warm(true),
+          onFocus: warm,
           onPointerDown: pointerDown,
           onKeyDown: keyDown,
           onKeyUp: keyEnd,
