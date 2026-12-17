@@ -314,8 +314,8 @@ When designing a screen, whoever designs looks for and proposes one or two low-c
 
 The logo's orange dot (`--brand-orange`), as the signature of worKampo's voice at a moment of passage (entering, finishing something, an error), and rarely so that it does not tire (the person, 2026-12-08; ticket 349; [ADR-0070](../adr/0070-colour-commercial-emphasis-and-marketing.md)).
 
-- **Where:** the main headline of each web page (home, news); the titles of card pages (enter, check your email, choose a company, create a company, the error pages); success titles such as «Ya estás en Business».
-- **Where not:** the titles of the app and the backoffice pages (seen daily); after a «?», a «…» or a company's or a person's name; lists, tables, badges, buttons, notices and empty states; the backoffice, which is always in the worKampo team's amber; emails sent by someone else (the sign-in code is sent by WorkOS).
+- **Where:** the main headline of each web page (home, news); the titles of card pages, in the app and in the backoffice (enter, check your email, choose a company, create a company, the error pages; the backoffice's «Entrar» too: the person, 2026-12-17, «a Entrar en el Backoffice le falta el punto naranja al final del título», and asked for the colour, «Naranja, como la app»); success titles such as «Ya estás en Business».
+- **Where not:** the titles of the pages inside the app's and the backoffice's shell (seen daily); after a «?», a «…» or a company's or a person's name; lists, tables, badges, buttons, notices and empty states; emails sent by someone else (the sign-in code is sent by WorkOS).
 - **At most one per screen.** A circle in the logo's orange, sized to the text so it reads as a full stop. It is decoration: a screen reader does not read it.
 
 ## New version available (D59)
