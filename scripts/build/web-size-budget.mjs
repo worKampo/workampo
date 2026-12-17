@@ -17,6 +17,7 @@ import { gzipSync } from 'node:zlib'
 // Ticket 446 review raised the signed-in shell for the side menu's keyboard fixes (focus kept between a section and the rail, the peek held while an option has focus) and the sign-out that forgets the menu even after its screen unmounts (141,394; 140,733 before).
 // Ticket 447 raised the signed-in shell for the company switcher: its menu, rows and search, and the disclosure of the side menu (141,964; budget 141,600 before).
 // Ticket 448 review raised the signed-in shell for the recent pages kept in memory when the browser refuses storage (142,201; budget 142,100 before).
+// Ticket 359 raised the signed-in shell for the page title's link and help: the copy button, its deferred tooltip and icons, and their texts in `common` (143,827; budget 142,300 before).
 export const BUDGETS = [
   {
     name: '/login',
@@ -30,7 +31,7 @@ export const BUDGETS = [
     screen:
       '../../modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     namespaces: ['common', 'access', 'companies'],
-    maxBytes: 142_300,
+    maxBytes: 143_900,
   },
 ]
 

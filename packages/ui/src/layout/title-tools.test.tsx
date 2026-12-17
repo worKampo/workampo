@@ -1,17 +1,9 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import type { ComponentType, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import * as layout from './layout'
-
-// TitleToolsProvider does not exist yet (ticket #359, T2): it is read from the barrel by name, so these compile now and fail until it is built.
-type TitleTools = {
-  help?: { href: string; label: string; tooltip: string }
-  copy?: { label: string; onCopy: () => void }
-}
-const TitleToolsProvider = (layout as Record<string, unknown>).TitleToolsProvider as ComponentType<{
-  value: TitleTools
-  children: ReactNode
-}>
+import { CardScreen } from './card-screen'
+import { Page } from './page'
+import { TitleToolsProvider } from './title/title-tools-provider'
 
 const HELP = {
   href: '/docs/home',
@@ -21,12 +13,12 @@ const HELP = {
 const COPY = { label: 'Copiar enlace', onCopy: () => undefined }
 
 const screens = {
-  Page: (title: ReactNode) => <layout.Page title={title}>content</layout.Page>,
-  CardScreen: (title: ReactNode) => <layout.CardScreen title={title}>content</layout.CardScreen>,
+  Page: (title: ReactNode) => <Page title={title}>content</Page>,
+  CardScreen: (title: ReactNode) => <CardScreen title={title}>content</CardScreen>,
 }
 
 describe.each(Object.entries(screens))('the title tools of %s', (_name, screen_) => {
-  it.fails('@id:companies-359-1 E1 puts the copy button after the h1, outside it, so the heading keeps its name', () => {
+  it('@id:companies-359-1 E1 puts the copy button after the h1, outside it, so the heading keeps its name', () => {
     const onCopy = vi.fn()
     render(
       <TitleToolsProvider value={{ copy: { label: 'Copiar enlace', onCopy } }}>
@@ -43,7 +35,7 @@ describe.each(Object.entries(screens))('the title tools of %s', (_name, screen_)
     expect(onCopy).toHaveBeenCalledTimes(1)
   })
 
-  it.fails('@id:companies-359-3 E3 the copy button is hidden until the row is hovered or focused, and always visible without hover', () => {
+  it('@id:companies-359-3 E3 the copy button is hidden until the row is hovered or focused, and always visible without hover', () => {
     render(<TitleToolsProvider value={{ copy: COPY }}>{screen_('Inicio')}</TitleToolsProvider>)
 
     const button = screen.getByRole('button', { name: 'Copiar enlace' })
@@ -59,7 +51,7 @@ describe.each(Object.entries(screens))('the title tools of %s', (_name, screen_)
     expect(button.className).toMatch(/motion-reduce:transition-none/)
   })
 
-  it.fails('@id:companies-359-3 E3 the tools never make the title row taller, also on a touch screen', () => {
+  it('@id:companies-359-3 E3 the tools never make the title row taller, also on a touch screen', () => {
     render(
       <TitleToolsProvider value={{ help: HELP, copy: COPY }}>
         {screen_('Inicio')}
@@ -74,7 +66,7 @@ describe.each(Object.entries(screens))('the title tools of %s', (_name, screen_)
     }
   })
 
-  it.fails('@id:companies-359-5 E5 the help link opens in another tab, is named as the agreement says and is always visible', () => {
+  it('@id:companies-359-5 E5 the help link opens in another tab, is named as the agreement says and is always visible', () => {
     render(<TitleToolsProvider value={{ help: HELP }}>{screen_('Inicio')}</TitleToolsProvider>)
 
     const link = screen.getByRole('link', { name: HELP.label })
@@ -86,7 +78,7 @@ describe.each(Object.entries(screens))('the title tools of %s', (_name, screen_)
     expect(screen.queryByRole('button', { name: 'Copiar enlace' })).toBeNull()
   })
 
-  it.fails('@id:companies-359-5 E5 the help link shows its tooltip on focus', async () => {
+  it('@id:companies-359-5 E5 the help link shows its tooltip on focus', async () => {
     render(<TitleToolsProvider value={{ help: HELP }}>{screen_('Inicio')}</TitleToolsProvider>)
 
     fireEvent.focus(screen.getByRole('link', { name: HELP.label }))
@@ -94,7 +86,7 @@ describe.each(Object.entries(screens))('the title tools of %s', (_name, screen_)
     expect((await screen.findByRole('tooltip')).textContent).toBe('Ayuda sobre esta página')
   })
 
-  it.fails('@id:companies-359-5 E5 the help comes before the copy button, both after the h1', () => {
+  it('@id:companies-359-5 E5 the help comes before the copy button, both after the h1', () => {
     render(
       <TitleToolsProvider value={{ help: HELP, copy: COPY }}>
         {screen_('Inicio')}
@@ -112,7 +104,7 @@ describe.each(Object.entries(screens))('the title tools of %s', (_name, screen_)
     expect(heading.contains(help)).toBe(false)
   })
 
-  it.fails('@id:companies-359-10 E10 without a provider, or without a tool, that tool is not drawn', () => {
+  it('@id:companies-359-10 E10 without a provider, or without a tool, that tool is not drawn', () => {
     const { unmount } = render(screen_('Inicio'))
     expect(screen.queryByRole('button', { name: 'Copiar enlace' })).toBeNull()
     expect(screen.queryByRole('link', { name: HELP.label })).toBeNull()
@@ -123,7 +115,7 @@ describe.each(Object.entries(screens))('the title tools of %s', (_name, screen_)
     expect(screen.getByRole('link', { name: HELP.label })).toBeTruthy()
   })
 
-  it.fails('@id:companies-359-1 E1 draws no tools while there is no title, and draws them when it arrives', () => {
+  it('@id:companies-359-1 E1 draws no tools while there is no title, and draws them when it arrives', () => {
     const tools = { help: HELP, copy: COPY }
     const { rerender } = render(
       <TitleToolsProvider value={tools}>{screen_(undefined)}</TitleToolsProvider>,
@@ -137,7 +129,7 @@ describe.each(Object.entries(screens))('the title tools of %s', (_name, screen_)
     expect(screen.getByRole('link', { name: HELP.label })).toBeTruthy()
   })
 
-  it.fails('@id:companies-359-1 E1 a long title in another script keeps the tools in its own row, and its accessible name', () => {
+  it('@id:companies-359-1 E1 a long title in another script keeps the tools in its own row, and its accessible name', () => {
     const title =
       'Cooperativa Agrícola Ñandú 日本語のとても長い名前 — Sociedad Limitada Unipersonal '
         .repeat(4)
