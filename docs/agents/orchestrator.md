@@ -39,7 +39,7 @@ Folders outside the repo are named by their logical name in `project.yaml` (`tic
 
 ## Work by step
 
-The orchestrator does the work of each step itself, following the procedure; each procedure has a skill in `.claude/skills/` that points to it ([ADR-0093](../adr/0093-agents-and-harness.md)).
+The orchestrator does the work of each step itself, following the procedure, and reads before it with bounded output ([AGENTS.md](../../AGENTS.md#1-start-here), step 5); each procedure has a skill in `.claude/skills/` that points to it ([ADR-0093](../adr/0093-agents-and-harness.md)).
 
 PRD cycle ([ADR-0094](../adr/0094-product-prds-and-order.md)): facts with `Explore` searches (P1), [design UI](../procedures/design-ui.md) with a navigable prototype when the PRD brings new interface (P1), [threat model](../procedures/threat-model.md) if it applies (P1), [slice PRD](../procedures/slice-prd.md) (P2). Tickets born after their PRD's slicing: [refinement](../procedures/refinement.md).
 

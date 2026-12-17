@@ -20,10 +20,12 @@ shadcn `Button`. Height 36 / 44, small 32 / 40, padding 0 16 (small 0 12), radiu
 | Variant | Look | shadcn variant | Use |
 |---|---|---|---|
 | Primary | `--ui` fill, `--on-ui` text; hover `--ui-hover` | `default` | The one main action of a view |
+| Inverted | The primary on a dark surface: `--bg` fill, `--text` text; its secondary is the Secondary on a dark surface, a `--bg` border and text (the save bar's Discard) | new `inverted` | Only on a dark surface (the docked save bar, a dark band of the web); not a level of its own |
 | Secondary | Transparent, 1 px `--border-hard`, `--text-1b`; hover border and text `--text` | `outline` | Other actions, Cancel |
-| Ghost | Transparent, underlined `--text-1` | `link` | Low-weight inline actions: Discard |
-| Quiet | Transparent; hover `--nav-hover` | `ghost` | Toolbar and row actions, icon buttons in chrome |
-| Subtle | Transparent, 1 px transparent border; hover 1 px `--border-hard` like Secondary; on touch (no hover) always a soft 1 px `--border` | new `subtle` | Icon-only actions inside content, like copying the error reference |
+| Ghost | Transparent, underlined `--text-1` | `link` | Only Discard on a light surface; on a dark surface Discard is the inverted secondary, and in the «¿Descartar los cambios?» dialog it is Danger |
+| Quiet | Transparent; hover `--nav-hover` | `ghost` | Icon buttons in the chrome: sidebar, header, the title tools beside the `h1` and the `…` of a table row |
+| Subtle | Transparent, 1 px transparent border; hover 1 px `--border-hard` like Secondary; on touch (no hover) always a soft 1 px `--border` | new `subtle` | Icon-only actions inside content: a list's toolbar, a card, a drawer, copying the error reference |
+| Staff | `--warn-dot` fill, `--text` text | new `staff` | The primary of a [staff session](patterns.md#staff-session-d50)'s own actions, such as entering a company as support; the one filled exception to the rule below |
 | Danger | `--neg` fill, `--on-neg` text | `destructive` | Final confirm of a destructive action |
 | Danger outline | `--neg-border` border, `--neg` text; hover fills `--neg` | new `destructive-outline` | Opens a destructive flow (Remove member…) |
 | Icon-only | Square 32 / 44, any variant | `size="icon"` | Secondary page actions and row menus |
@@ -35,9 +37,26 @@ shadcn `Button`. Height 36 / 44, small 32 / 40, padding 0 16 (small 0 12), radiu
 - A link that navigates is an `<a>` styled as a button, never a button inside a link.
 - Busy (`aria-busy`): the button keeps its variant colours and its focus, with a 16 px spinner before the label and `cursor: progress`; it never fades (`opacity`), which reads as disabled. The spinner is `--info` (blue says «working», [patterns](patterns.md#feedback-and-status-colour)), except in the primary and danger buttons, where blue does not show on ink or red: there it takes the text colour. The spinner does not turn with reduced motion; an exception the [motion rule](patterns.md#motion) keeps. A second press is ignored by the caller, not by disabling the button (ticket 208).
 
+**Which button** (the person, 2026-12-17: «sí a las dos»), by weight, for the app, the backoffice and the web:
+
+1. **Primary**: the action of the view's task, one per view. On a dark surface it is inverted, still the primary.
+2. **Secondary** (border): every other action with a text, such as «Cancelar» or «Renovar enlace»; **Danger outline** when it opens a destructive flow, **Danger** for its final confirm.
+3. **Subtle** (border on hover): an icon-only action inside content.
+4. **Quiet** (background on hover): an icon-only action in the chrome, the title tools beside the `h1` (copy link and help) and the `…` of a table row.
+5. **Ghost** (underlined): only «Descartar» on a light surface (on a dark one it is the inverted secondary, in its confirm dialog Danger).
+
+There is no button with a mid-tone fill: that tone marks a state (a chosen stat, a checked segment), never an action, so it does not compete with the primary and the secondary. The one exception is **Staff** (`--warn-dot` fill, the person, 2026-12-17: «Excepción de soporte»): the primary of a staff session's own actions, such as entering a company as support, so that a staff action never looks like the company's own.
+
+**Icon or text** (the person, 2026-12-17: «lo de los iconos aplica a todo, icono cuando se pueda y texto si no es intuitivo»), for the app and the backoffice:
+
+- **Icon only**, with its tooltip and `aria-label`, when the icon is understood alone and destroys nothing: print, export or download, filters, views, more options, close, copy.
+- **Text** (with or without an icon) for what an icon alone would not say, such as the verbs of a page («Invitar», «Renovar enlace»), and for every destructive action.
+- In a menu every item has an icon and a text.
+- In a bar, the actions with a text come first and the icon-only ones last, after a separator line.
+
 ### Copy button
 
-Custom (`CopyButton` in `packages/ui/src/actions/`; the person, 2026-12-09, ticket 359). The one way the product copies a link or a text, so every copy looks and answers the same: a `quiet` icon-only button with the link icon, its `aria-label` and tooltip «Copiar enlace» (or what it copies). It only reports the press; the app copies with `useCopy` and answers with a toast. Its tooltip loads on the first pointer or focus over it, as the segmented control's (ticket 304), with no load from a touch pointer, and a press in progress is never lost when it arrives (`DeferredTooltip` in `packages/ui/src/overlays/`).
+Custom (`CopyButton` in `packages/ui/src/actions/`; the person, 2026-12-09, ticket 359). The one way the product copies a link or a text, so every copy looks and answers the same: a `quiet` icon-only button beside the title, like the help «?» (inside content a copy takes `subtle`, as the error reference), with the link icon, its `aria-label` and tooltip «Copiar enlace» (or what it copies). It only reports the press; the app copies with `useCopy` and answers with a toast. Its tooltip loads on the first pointer or focus over it, as the segmented control's (ticket 304), with no load from a touch pointer, and a press in progress is never lost when it arrives (`DeferredTooltip` in `packages/ui/src/overlays/`).
 
 - **E1 copied.** The text goes to the clipboard and a success toast says so: «Enlace copiado» for a link, «Copiado» or the caller's text for anything else.
 - **E2 refused.** When the browser has no clipboard or refuses it, the toast is an error with the text itself, «No se ha podido copiar. Selecciónalo y cópialo a mano: …», to copy by hand.
@@ -148,7 +167,7 @@ shadcn `Table` on desktop; a card list on touch with the same rows. Not built ye
 
 ### Table menu
 
-A quiet icon button «…» with a tooltip at the end of the list's toolbar, opening a [menu](#popover-and-menu): «Guardar vista…», «Exportar CSV», «Columnas visibles», «Densidad» and «Restablecer vista», disabled while the view has no changes (ticket 209).
+A subtle icon button «…» (border on hover, ticket 313) with a tooltip at the end of the list's toolbar, opening a [menu](#popover-and-menu): «Guardar vista…», «Exportar CSV», «Columnas visibles», «Densidad» and «Restablecer vista», disabled while the view has no changes (ticket 209).
 | Row link | `CardList` + `ListRowLink` (content family; `createLink(ListRowLink)` for routes): the whole row is the link, for lists that only open a record (the company picker). Flex, gap 12, min height 56, padding 12, hover `--surface-hover`, inset focus outline; leading slot (avatar), title (weight 500 `--text`), secondary line (12/16 `--text-2`, `aria-hidden`, so the link name is the title), decorative chevron `--text-3`. Rows divided by `--muted` |
 
 ### Bulk bar
