@@ -21,11 +21,12 @@ export function prTitle(title, part) {
     throw new Error(
       'The PR needs --title "<type>: <subject>": a conventional title in English, never the issue\'s.',
     )
-  const full = part > 1 && !/\(PR \d+\)$/.test(given) ? `${given} (PR ${part})` : given
-  if (!CONVENTIONAL.test(full))
+  // The subject is the author's: checked before the part is added, as " (PR n)" is no subject.
+  if (!CONVENTIONAL.test(given))
     throw new Error(
-      `The PR title "${full}" is not conventional: start it with feat:, fix:, chore:…`,
+      `The PR title "${given}" is not conventional: start it with feat:, fix:, chore:…`,
     )
+  const full = part > 1 && !/\(PR \d+\)$/.test(given) ? `${given} (PR ${part})` : given
   if (full.length > TITLE_MAX)
     throw new Error(
       `The PR title has ${full.length} characters, more than ${TITLE_MAX}: GitHub adds " (#N)" on squash and commitlint ends the header at 100.`,

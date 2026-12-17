@@ -25,6 +25,7 @@ test('a missing, blank or non-conventional title is refused', () => {
   for (const title of [undefined, '', '   '])
     assert.throws(() => prTitle(title), /needs --title "<type>: <subject>".*in English/)
   assert.throws(() => prTitle('Invitar por email'), /not conventional/)
+  assert.throws(() => prTitle('feat:', 2), /not conventional/)
 })
 
 test('a title over 93 characters is refused, counting the part', () => {
