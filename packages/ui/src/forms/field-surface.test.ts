@@ -32,7 +32,7 @@ describe('field fill and line', () => {
 
   it('focus and error are a ring: a 3 px halo around the whole field, with its own halo in error', () => {
     expect(css).toContain('--shadow-field-focus: 0 0 0 3px var(--focus-halo);')
-    expect(css).toContain('--shadow-field-error-focus: 0 0 0 3px var(--neg-border);')
+    expect(css).toContain('--shadow-field-error-focus: 0 0 0 3px var(--neg);')
     expect(css.match(/^[ ]+--focus-halo: rgba/gm)).toHaveLength(2)
   })
 

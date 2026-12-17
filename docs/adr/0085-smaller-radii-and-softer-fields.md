@@ -30,4 +30,4 @@ Approved by the person on 2026-12-07. It replaces these points of ADR-0066; ever
 
 ## Updates
 
-- 2026-12-12 (the person, ticket 349: «ya no me convence borde inferior para focus y error», and after comparing a line, a ring and a left bar: «Anillo»): the bottom line of focus and error is replaced by a ring around the whole field, with a 3 px halo outside it; hover changes only the frame. The soft fill now alternates with the background (`--surface` on the page and the drawer, the soft fill on a surface). See [components](../design/components.md#fields).
+- 2026-12-12 (the person, ticket 349): [ADR-0103](0103-fields-as-a-ring-and-a-fill-that-alternates.md) replaces the parts of point 2 about the bottom border on hover, focus and error (now a frame on hover and a ring on focus and error) and about the removed alternation of the fill (it alternates again). The rest of point 2 and points 1, 3, 4 and 5 stay.

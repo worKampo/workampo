@@ -138,7 +138,7 @@
      shadow, so nothing moves; hover only changes the frame (--field-hover-border) and has no shadow */
   --focus-halo: rgba(17, 17, 17, 0.1);
   --shadow-field-focus: 0 0 0 3px var(--focus-halo);
-  --shadow-field-error-focus: 0 0 0 3px var(--neg-border);
+  --shadow-field-error-focus: 0 0 0 3px var(--neg);
   --scrim: rgba(0, 0, 0, 0.36);
 
   /* shadcn mapping */

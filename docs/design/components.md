@@ -75,7 +75,7 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 | Line | `--field-line` is the lightest grey that reaches 3:1 (WCAG 1.4.11) on the page, the drawer and the surfaces: `#8c8c91` light, `#6a6a70` dark |
 | Hover | Only the frame changes, to `--field-hover-border`; no halo |
 | Focus | A ring around the whole field (the person, 2026-12-12: «ya no me convence borde inferior para focus y error»): the frame in `--ui` and a 3 px halo outside it (`--shadow-field-focus`: `0 0 0 3px var(--focus-halo)`). It is a shadow, so nothing moves; the same language as the focus of buttons and links |
-| Error | The frame in `--neg` with no halo, which wins over hover and focus; with the focus, the frame in `--neg` and a halo `--neg-border` (`--shadow-field-error-focus`); message below in 12/16 `--neg` with an icon; `aria-invalid="true"` and `aria-describedby` to the message |
+| Error | The frame in `--neg` with no halo, which wins over hover and focus; with the focus, the frame in `--neg` and a solid 3 px halo in `--neg` (`--shadow-field-error-focus`; the translucent `--neg-border` gave the halo only 1.5:1, below the 3:1 of WCAG 1.4.11, and the frame is already red before the focus); message below in 12/16 `--neg` with an icon; `aria-invalid="true"` and `aria-describedby` to the message |
 | Disabled | No fill, a dashed 1 px `--border` and `--text-3` text; no hover |
 | Read-only | `readonly`: no fill, a solid 1 px `--border` on the four sides and `--text` text that can be selected and copied, with the default cursor; no hover change; the focus and the error show the same ring as in an editable field. It differs from disabled, which has the dashed line and the muted text (ticket 311, the person, 2026-12-07) |
 | Container | A field alternates with what it sits on, never only a border (the person, 2026-12-12). On the page body or the drawer, which are the same colour, the fill is `--surface` (white in light, `#18181b` in dark). On a surface (card, table, dialog, menu) it is the soft fill `--field-soft` (`#1111110e` light, `#0f0f12` dark), which a rule on `[data-slot="card"]`, dialogs and menus sets by overriding `--field-bg`. A table's search follows the same rule |
@@ -139,7 +139,7 @@ shadcn `Card`.
   |---|---|
   | Company | Pendiente (info), Activa (pos), Suspendida (neutral), Rechazada (neg) |
   | Account | Activa (pos), Bloqueada (neg) |
-  | worKampo team member | Activo (pos), Invitación pendiente (info) |
+  | worKampo team member | Activo (pos), Invitación pendiente (info), Caduca pronto (warn, under 24 h) |
   | Member | Activo (pos), Pendiente (info) |
   | Invitation | Pendiente (info), Caduca pronto (warn), Caducada (neg) |
   | Sign-in attempt | Entró (pos), Fallido (neg), Caducado (warn) |
@@ -151,7 +151,7 @@ shadcn `Card`.
   | Deadline | Vigente (neutral), Caduca pronto (warn, 48 h or less), Caducado (neg) |
 
   Thresholds of urgency: [patterns](patterns.md#colour-with-meaning). Each business module adds its kinds on the same rule (Ganado: presence, identification, category, lot, tenure), colour only where it means something.
-- **A figure with a badge:** the list package's figure carries the state's badge above and the number in black; totals have none.
+- **A figure with a badge:** the list package's figure carries the state's badge above and the number in `--text`; totals have none.
 - **A filter option with a badge or an avatar:** a state option carries its badge; an option that is a company or a person carries its avatar when the group has a search (more than 6); never both.
 - **Role badge:** grey, with an icon before the name (crown, shield, person, eye; in the backoffice a shield and a headset) shared by every screen; the icon is decorative, the name is read.
 - **Accessibility:** the state is text, never only colour.
