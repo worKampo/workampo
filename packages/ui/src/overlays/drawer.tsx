@@ -12,6 +12,10 @@ import { OverlaysIcons } from './overlays-icons'
 // block) or docked beside the page. It never closes itself: the caller changes `open` in `onClose`, which
 // is called once closing is decided. The backdrop does nothing; Esc, «Cerrar» and a footer element with
 // `data-drawer-close` ask for closing, and a dirty drawer asks «¿Descartar los cambios?» first.
+const FIELD =
+  'input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled), [contenteditable]'
+const CONTROL = `${FIELD}, button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])`
+
 export type DrawerLabels = {
   close: string
   discard: { title: string; description: string; keep: string; confirm: string }
@@ -52,6 +56,15 @@ export function Drawer({
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
     // StrictMode runs this twice on the same open dialog, and showModal() throws on an open one.
     if (!dialog.current?.open) dialog.current?.showModal()
+    // As the mockup: the first field of the body, else its first control, else the footer's; never the
+    // head's tools, which showModal would pick first.
+    const body = dialog.current?.querySelector('[data-drawer-body]')
+    const foot = dialog.current?.querySelector('[data-drawer-foot]')
+    ;(
+      body?.querySelector<HTMLElement>(FIELD) ??
+      body?.querySelector<HTMLElement>(CONTROL) ??
+      foot?.querySelector<HTMLElement>(CONTROL)
+    )?.focus()
 
     return () => opener?.focus()
   }, [open, modal])
@@ -73,7 +86,7 @@ export function Drawer({
           {/* A drawer's own tools, not the page's behind it. */}
           <TitleToolsContext.Provider value={tools}>
             <TitleRow hasTitle>
-              <h2 id={titleId} className="min-w-0 text-lg font-semibold wrap-anywhere text-text">
+              <h2 id={titleId} className="min-w-0 text-base font-semibold wrap-anywhere text-text">
                 {title}
               </h2>
             </TitleRow>
@@ -92,13 +105,17 @@ export function Drawer({
           </Button>
         </DeferredTooltip>
       </div>
-      <div className="flex min-h-0 grow flex-col gap-6 overflow-y-auto p-6 max-sm:p-4">
+      <div
+        data-drawer-body
+        className="flex min-h-0 grow flex-col gap-6 overflow-y-auto p-6 max-sm:p-4"
+      >
         {children}
       </div>
       {footer ? (
         // biome-ignore lint/a11y/noStaticElementInteractions: delegates the click of the buttons inside it
         <div
           role="presentation"
+          data-drawer-foot
           className="flex flex-wrap justify-end gap-2 border-t border-border px-6 py-4 max-sm:px-4"
           onClick={(event) => {
             const target = event.target
@@ -162,6 +179,13 @@ export function Drawer({
         // The close of a dialog inside it bubbles through React too; only its own reopens it.
         if (event.target !== event.currentTarget || event.currentTarget.open) return
         event.currentTarget.showModal()
+        // Chrome closes a dialog opened inside it together with it, and the inner one may reopen first:
+        // raised again, it stays above the drawer instead of under it, out of reach.
+        for (const inner of event.currentTarget.querySelectorAll('dialog[open]')) {
+          if (!(inner instanceof HTMLDialogElement)) continue
+          inner.close()
+          inner.showModal()
+        }
       }}
       className={cx(
         'fixed inset-y-0 start-auto end-0 m-0 h-auto max-h-none w-120 max-w-full flex-col border-0 border-s border-border bg-drawer p-0 text-text shadow-(--shadow-drawer) backdrop:bg-scrim open:flex',

@@ -92,6 +92,32 @@ describe('Drawer, modal', () => {
     expect(question()).toBeNull()
   })
 
+  it('@id:companies-369-1 E1 opened, the focus goes to the first field of its body', async () => {
+    const { drawer } = renderDrawer()
+
+    await waitFor(() =>
+      expect(document.activeElement).toBe(within(drawer()).getByLabelText('Nombre')),
+    )
+  })
+
+  it('@id:companies-369-1 E1 with no field or control in its body, the focus goes to its footer', async () => {
+    render(
+      <Drawer
+        open
+        title={TITLE}
+        onClose={vi.fn()}
+        labels={LABELS}
+        footer={<Button variant="secondary">Cancelar</Button>}
+      >
+        <p>Solo texto</p>
+      </Drawer>,
+    )
+
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Cancelar' })),
+    )
+  })
+
   it('@id:companies-369-1 E1 closed, nothing renders and nothing opens', () => {
     const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal')
     renderDrawer({ open: false })
@@ -184,6 +210,24 @@ describe('Drawer, layers', () => {
     fireEvent(alert, new Event('close'))
 
     expect(showModal.mock.contexts).not.toContain(screen.getByRole('dialog', { name: TITLE }))
+  })
+
+  it('@id:companies-369-2 E2 closed together by the browser, the drawer reopens under its dialog', async () => {
+    render(<WithDialog onClose={vi.fn()} />)
+    const alert = await screen.findByRole('alertdialog')
+    const drawer = screen.getByRole('dialog', { name: TITLE })
+    const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal')
+
+    // Chrome, on a repeated Esc with no user activation, closes a dialog opened without one together with
+    // the one under it, with no cancel, and fires the top one's close first.
+    alert.removeAttribute('open')
+    drawer.removeAttribute('open')
+    fireEvent(alert, new Event('close'))
+    fireEvent(drawer, new Event('close'))
+
+    expect(alert.hasAttribute('open')).toBe(true)
+    expect(drawer.hasAttribute('open')).toBe(true)
+    expect(showModal.mock.contexts.at(-1)).toBe(alert)
   })
 
   it("@id:companies-369-2 E2 the next Esc, with no dialog left, is the drawer's own", async () => {
