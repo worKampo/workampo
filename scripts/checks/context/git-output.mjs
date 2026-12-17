@@ -62,3 +62,14 @@ export function parseAddedLines(diff, file) {
   if (oldLeft > 0 || newLeft > 0) throw new Error(`${file}: truncated hunk`)
   return added
 }
+
+// The records of `git ls-tree -z`: `<mode> <type> <object>\t<path>`, each ended by NUL.
+export const treeEntries = (text) =>
+  text
+    .split('\0')
+    .filter(Boolean)
+    .map((record) => {
+      const tab = record.indexOf('\t')
+      const [mode, type, oid] = record.slice(0, tab).split(' ')
+      return { mode, type, oid, path: record.slice(tab + 1) }
+    })
