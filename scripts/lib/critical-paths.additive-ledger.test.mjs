@@ -87,3 +87,11 @@ test('ledger: ordinary migrations pass, alone and in a row; a tail swallowed by 
   const swallowed = [shard('0001_a.sql', 'CREATE TABLE a (id TEXT PRIMARY KEY);\n/* open')]
   assert.equal(await verdict({ added: swallowed }), false)
 })
+
+test('functions: a migration whose text calls CURRENT_TIMESTAMP is not additive', async () => {
+  for (const text of [
+    "CREATE TABLE lots (id TEXT PRIMARY KEY, at TEXT); INSERT INTO lots VALUES ('a', CURRENT_TIMESTAMP);",
+    'SELECT CURRENT_TIMESTAMP;',
+  ])
+    assert.equal(await verdict({ added: [shard('0001_x.sql', text)] }), false, text)
+})

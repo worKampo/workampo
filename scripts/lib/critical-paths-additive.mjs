@@ -12,6 +12,10 @@ const CONTROL = /(?![\t\n\r])\p{Cc}/u
 // The functions ADD COLUMN runs inside, the only ones a migration may call.
 const FUNCTIONS = new Set(['printf', 'substr', 'length'])
 const LEDGER = 'd1_migrations'
+// Newer SQLite reports the ledger's `DEFAULT CURRENT_TIMESTAMP` as a function call when the insert
+// runs. Only the ledger run allows it; the run of the text alone never does, so the text cannot
+// call it and only wrangler's insert can.
+const STAMP = 'current_timestamp'
 // Wrangler's own DDL for its migrations table (AUTOINCREMENT, so `sqlite_sequence` exists before
 // any migration runs).
 const LEDGER_SQL = `CREATE TABLE IF NOT EXISTS ${LEDGER}(
@@ -135,7 +139,8 @@ function authorizer(c, { known, ledgerInserts }) {
       (arg1 === 'sqlite_master' || (arg1?.toLowerCase() === LEDGER && ledgerOnce()) || isNew(arg1)),
     [c.SQLITE_READ]: ({ db }) => db === 'main',
     [c.SQLITE_SELECT]: () => true,
-    [c.SQLITE_FUNCTION]: ({ arg2 }) => FUNCTIONS.has(arg2?.toLowerCase()),
+    [c.SQLITE_FUNCTION]: ({ arg2 }) =>
+      FUNCTIONS.has(arg2?.toLowerCase()) || (ledgerInserts > 0 && arg2?.toLowerCase() === STAMP),
     [c.SQLITE_REINDEX]: ({ arg1, db }) => db === 'main' && isNew(arg1),
   }
   const allow = (action, ...[arg1, arg2, db]) =>
