@@ -27,3 +27,7 @@ Approved by the person on 2026-12-07. It replaces these points of ADR-0066; ever
 - Bad: the light drawer's white fields wait for the drawer: a rule in `tokens.css` sets them when it exists.
 - Bad: the values in `docs/design/` and the code changed together; any older text that says 12 px or 8 px for overlays and controls reads the new values now.
 - Neutral: the sources of truth stay `tokens.css` and [`docs/design/`](../design/README.md).
+
+## Updates
+
+- 2026-12-12 (the person, ticket 349: «ya no me convence borde inferior para focus y error», and after comparing a line, a ring and a left bar: «Anillo»): the bottom line of focus and error is replaced by a ring around the whole field, with a 3 px halo outside it; hover changes only the frame. The soft fill now alternates with the background (`--surface` on the page and the drawer, the soft fill on a surface). See [components](../design/components.md#fields).

@@ -8,7 +8,7 @@
 export const controlBox = [
   'rounded-lg border border-field-line bg-field-bg',
   'enabled:not-read-only-input:not-focus:not-aria-invalid:hover:border-field-hover-border',
-  'focus:not-aria-invalid:border-ui focus:not-aria-invalid:shadow-(--shadow-field-focus) focus:outline-none',
+  'focus:not-aria-invalid:border-ui focus:not-aria-invalid:shadow-(--shadow-field-focus) focus:outline-hidden',
   'aria-invalid:border-neg focus:aria-invalid:shadow-(--shadow-field-error-focus)',
   'disabled:cursor-not-allowed disabled:border-dashed disabled:border-border disabled:bg-transparent disabled:text-text-3',
 ].join(' ')
