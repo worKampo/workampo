@@ -23,8 +23,20 @@ The UI section of the issue:
 - Proposed interface change level (0–3) and the pattern it uses; the person confirms the level with the size.
 - Flow, and every state: empty, loading, error, no permissions, long data/unicode, mobile.
 - What opens or closes in the screen or component, and the effect of the [motion rule](../design/patterns.md#motion) each one takes (including what does not move); reduced motion moves nothing.
-- From level 1 (a ticket that touches the interface, in every size), a mockup as HTML with all states (before and after when a screen changes), stored in the prototype outside the repo. For a text or a small visual adjustment, the before and after screenshots of the verification package take its place.
+- From level 1 (a ticket that touches the interface, in every size), a mockup as HTML with all states (before and after when a screen changes), stored in the prototype outside the repo, by the [prototype rules](#prototype-rules). For a text or a small visual adjustment, the before and after screenshots of the verification package take its place.
 - Level 3 adds the proposed pattern or component with its why, and a task for the change to `patterns.md` or `components.md`.
+
+## Prototype rules
+
+The `prototype` (logical name in `project.yaml`) holds every mockup. Its own `README.md` has the detail; these are the rules a ticket session needs (the person, 2026-12-16; ticket 308):
+
+1. **One source with history**: the `prototype` is a private git repository on GitHub, and the exact version of a screen is a commit. What is not in the prototype does not count as design.
+2. **One screen, one name**: a mockup edits the screen it changes, or creates a new one named after the screen, never after the ticket number nor with suffixes such as `-v2` or `-final`. Discarded variants are not kept: they stay in the history.
+3. **Shared pieces**: the common shell and the components of `screens/shared/` (save bar, drawer, the field that saves itself, list…) are imported, never copied; a change is made once and every screen sees it.
+4. **The state of each screen** is a label in `screens.json`: `boceto`, `planificada`, `refinada`, `aprobada`, `en curso` or `construida`. The product session keeps it as the board changes.
+5. **An approved screen is cited with its commit**: the issue names it with its path and the commit (`screens/app/Members.dc.html @ a58476e`), so a later change cannot pass as approved. That is the reference the [approved mockup](#when) rule above reads.
+
+Who pushes mockups to the prototype as the App is ticket 309, not this section.
 
 ## Never
 
