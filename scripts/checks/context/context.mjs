@@ -1,6 +1,6 @@
 // What the PR checks read, from git and gh through one injectable runner.
 import { execFileSync } from 'node:child_process'
-import { parseAddedLines, parseLog, parseNameStatus } from './git-output.mjs'
+import { parseAddedLines, parseLog, parseNameStatus, treeEntries } from './git-output.mjs'
 
 const BRANCH = /^(feature|bugfix|hotfix)\/(\d+)-[a-z0-9-]+$/
 const RENOVATE_EMAIL = /^\d+\+renovate\[bot\]@users\.noreply\.github\.com$/
@@ -50,6 +50,8 @@ export function createContext({ env, run = defaultRun, commitEmail }) {
       throw error
     }
   }
+  // `git ls-tree -z <rev> -- <path>`: ls-tree reads its paths literally, so odd names match as given.
+  const treeAt = (rev, path) => treeEntries(git(['ls-tree', '-z', rev, '--', path]))
 
   const ctx = {
     env,
@@ -108,12 +110,25 @@ export function createContext({ env, run = defaultRun, commitEmail }) {
       ),
     // The merge base of base and head, the side a three-dot diff compares head with.
     mergeBase: () => once('mergeBase', () => git(['merge-base', base, head]).trim()),
-    // One file's content at the merge base and at the head, each null where the path does not exist.
+    // One file's content at the merge base and at the head, each null where the path does not exist,
+    // and its git mode at the head (100644 a regular file, 120000 a symlink, 160000 a submodule),
+    // null where it does not exist there. Any other git failure throws.
     contentOf: (path) =>
       once(`content:${path}`, () => ({
         before: blobAt(ctx.mergeBase(), path),
         after: blobAt(head, path),
+        mode: treeAt(head, path).find((entry) => entry.path === path)?.mode ?? null,
       })),
+    // Every entry directly in a folder at the merge base, `{ path, mode, text }`: text is the blob
+    // (a symlink's target), null for a subfolder or a submodule. A git failure throws.
+    filesAtBase: (folder) =>
+      once(`base:${folder}`, () =>
+        treeAt(ctx.mergeBase(), `${folder}/`).map(({ mode, type, oid, path }) => ({
+          path,
+          mode,
+          text: type === 'blob' ? git(['cat-file', 'blob', oid]) : null,
+        })),
+      ),
     tree: () =>
       once('tree', () => git(['ls-tree', '-r', '--name-only', head]).split('\n').filter(Boolean)),
     // `git grep` exits 1 when nothing matches.

@@ -110,6 +110,17 @@ const blob = (contents, side) => (args) => {
   return text
 }
 
+// #505: `git ls-tree -z <head> -- <path>`, the head mode of a file: `modes[path]`, else 100644 for
+// a file the diff keeps at the head; nothing for one it deletes or renames away.
+const headMode =
+  ({ files, contents, modes }) =>
+  (args) => {
+    const path = args.at(-1)
+    const gone = files.some((f) => f.from === path || (f.status === 'D' && f.path === path))
+    const mode = modes[path] ?? (gone || contents[path]?.after === null ? null : '100644')
+    return mode ? `${mode} blob h-${path}\t${path}\0` : ''
+  }
+
 // `git ls-tree -r --name-only -z <rev>`: the paths of a tree; by default the diff's own paths.
 const TREE = 'git ls-tree -r --name-only -z'
 const diffPaths = (files) => files.flatMap((f) => (typeof f === 'string' ? [f] : [f.path, f.from]))
@@ -129,6 +140,7 @@ export function mergeIo({
   labels = ['size:M', 'type:chore'],
   files = [DOC],
   contents = {},
+  modes = {},
   trees = {},
   behind = '0',
   base = 'master',
@@ -149,6 +161,7 @@ export function mergeIo({
     [DIFF]: nameStatus(files),
     [`git cat-file blob ${BASE}:`]: blob(contents, 'before'),
     [`git cat-file blob ${HEAD}:`]: blob(contents, 'after'),
+    [`git ls-tree -z ${HEAD} -- `]: headMode({ files, contents, modes }),
     [`${TREE} ${HEAD}`]: tree(trees.head ?? diffPaths(files)),
     [`${TREE} ${MASTER}`]: tree(trees.master ?? diffPaths(files)),
     [`gh api ${REPO}/pulls/7/comments`]: lines(threads),

@@ -75,6 +75,7 @@ export function check(ctx) {
       paths: parseCriticalPaths(ctx.showFile(CRITICAL_PATHS_FILE)),
       contentOf: (file) => ctx.contentOf(file),
       noCustomers,
+      filesAtBase: (folder) => ctx.filesAtBase(folder),
     }),
   })
 }

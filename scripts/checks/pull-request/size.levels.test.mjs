@@ -47,6 +47,8 @@ function ctxWith({ labels, patches }) {
           .join(''),
       ],
       [/^git merge-base base head$/, 'mb\n'],
+      // #505: the head mode of a file, read beside its content; every file here is regular.
+      [/^git ls-tree -z /, (args) => `100644 blob 0\t${args.at(-1)}\0`],
       [
         /^git show --no-textconv (mb|head):/,
         (args) => {
