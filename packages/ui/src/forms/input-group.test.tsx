@@ -49,15 +49,15 @@ describe('InputGroup', () => {
     expect(group?.contains(input)).toBe(true)
     expect(input.getAttribute('aria-invalid')).toBe('true')
     expect(group?.className).toMatch(/focus-within:/)
-    expect(group?.className).toMatch(/border-b-neg/)
+    expect(group?.className).toMatch(/border-neg/)
   })
 
-  it('hover picks out the bottom line of the whole group, unless it is disabled or read-only', () => {
+  it('hover changes the frame of the whole group, unless it is disabled or read-only', () => {
     const { prefix } = renderUrl()
     const className = prefix.parentElement?.className ?? ''
 
     expect(className).toContain(
-      'not-focus-within:not-has-aria-invalid:not-has-disabled:not-has-read-only-input:hover:border-b-field-hover-border',
+      'not-focus-within:not-has-aria-invalid:not-has-disabled:not-has-read-only-input:hover:border-field-hover-border',
     )
   })
 
@@ -81,7 +81,9 @@ describe('InputGroup', () => {
     expect(input.readOnly).toBe(true)
     expect(input.value).toBe('acme')
     expect(group?.className).toContain('has-read-only-input:bg-transparent')
-    expect(group?.className).toContain('has-read-only-input:border-x-border')
+    expect(group?.className).toContain(
+      'has-read-only-input:not-focus-within:not-has-aria-invalid:border-border',
+    )
     expect(group?.className).not.toContain('has-read-only-input:border-dashed')
   })
 
@@ -90,8 +92,8 @@ describe('InputGroup', () => {
 
     const className = screen.getByText('…/c/').parentElement?.className ?? ''
 
-    expect(className).toContain('focus-within:not-has-aria-invalid:border-b-ui')
-    expect(className).toContain('has-aria-invalid:border-b-neg')
+    expect(className).toContain('focus-within:not-has-aria-invalid:border-ui')
+    expect(className).toContain('has-aria-invalid:border-neg')
   })
 
   it('the default cursor of read-only goes only on an enabled input, so a disabled group keeps not-allowed', () => {

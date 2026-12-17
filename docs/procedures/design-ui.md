@@ -23,6 +23,7 @@ The UI section of the issue:
 - Proposed interface change level (0–3) and the pattern it uses; the person confirms the level with the size.
 - Flow, and every state: empty, loading, error, no permissions, long data/unicode, mobile.
 - What opens or closes in the screen or component, and the effect of the [motion rule](../design/patterns.md#motion) each one takes (including what does not move); reduced motion moves nothing.
+- A line «Detalles propuestos»: one or two low-cost details that save the user work or doubts (a copy button, a ready-written text, a notice of what comes next, a sensible default, colour that says something), each with its cost; the person chooses which go in ([cheap details](../design/patterns.md#cheap-details-high-value)). Colour on the screen follows [colour with meaning](../design/patterns.md#colour-with-meaning): a state is its [`StatusBadge`](../design/components.md#status-badge).
 - From level 1 (a ticket that touches the interface, in every size), a mockup as HTML with all states (before and after when a screen changes), stored in the prototype outside the repo, by the [prototype rules](#prototype-rules). For a text or a small visual adjustment, the before and after screenshots of the verification package take its place.
 - Level 3 adds the proposed pattern or component with its why, and a task for the change to `patterns.md` or `components.md`.
 

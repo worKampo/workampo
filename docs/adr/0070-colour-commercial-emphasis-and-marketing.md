@@ -32,4 +32,5 @@ This supersedes in part ADR-0066: "Ink is the only accent", "no brand colour in 
 ## Updates
 
 - 2026-11-23 (the person, ticket 135): the tokens live in `packages/ui/src/styles/tokens.css`, not `docs/design/tokens.css`.
+- 2026-12-08 (the person, ticket 349): the logo's orange also appears as a full-stop dot in the titles named by the [orange dot rule](../design/patterns.md#the-orange-dot), the app's card pages included, not only the web; at most one per screen, never in the titles of the app or the backoffice pages.
 - 2026-11-24 (the person, ticket 126): exception for avatars. A colour from a fixed palette of six (`--avatar-1..6`) identifies a person or company by its initials; it is not data, status or a business moment. The hues avoid positive, negative, warning, info and commercial; palette and contrast in [`components.md`](../design/components.md#avatars).

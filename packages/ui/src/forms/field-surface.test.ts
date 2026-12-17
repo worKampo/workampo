@@ -5,29 +5,35 @@ import { describe, expect, it } from 'vitest'
 const css = readFileSync('src/styles/tokens.css', 'utf8')
 
 describe('field fill and line', () => {
-  it('light and dark define the fill, the line on the four sides and the border', () => {
-    for (const name of ['field-bg', 'field-line', 'field-border']) {
+  it('light and dark define the line on the four sides and the border; the soft fill is in both too', () => {
+    for (const name of ['field-soft', 'field-line', 'field-border']) {
       expect(css.match(new RegExp(`^[ ]+--${name}: (?:#|rgba)`, 'gm'))).toHaveLength(2)
     }
   })
 
-  it('the light fill is a translucent tint, so the same one works on white, the page and a card', () => {
-    expect(css).toMatch(/:root \{[^}]*--field-bg: rgba\(17, 17, 17, 0\.055\);/s)
-  })
-
-  it('the light drawer, which is grey, gives the fields the white surface', () => {
+  it('a field alternates with what it sits on: --surface on the page and the drawer, the soft fill on a surface', () => {
+    expect(css).toMatch(/:root \{[^}]*--field-bg: var\(--surface\);/s)
     expect(css).toMatch(
-      /:root:not\(\.dark\) \[data-slot="drawer"\]\s*\{\s*--field-bg: var\(--surface\);/,
+      /\[data-slot="card"\],\s*dialog:not\(\[data-slot="drawer"\]\),\s*\[role="menu"\]\s*\{\s*--field-bg: var\(--field-soft\);/,
     )
   })
 
-  it('a field has no alternating fill any more', () => {
-    expect(css).not.toContain('--field-bg-on-surface')
+  it('the drawer is a layer of the page colour in both themes, and the dark scrim is heavier', () => {
+    expect(css).toMatch(/:root \{[^}]*--drawer: var\(--chrome\);/s)
+    expect(css).not.toMatch(/\.dark \{[^}]*--drawer:/s)
+    expect(css).toMatch(/\.dark \{[^}]*--scrim: rgba\(0, 0, 0, 0\.62\);/s)
   })
 
-  it('hover, focus and error each thicken only the bottom line, with a shadow token', () => {
-    for (const state of ['hover', 'focus', 'error'])
-      expect(css).toContain(`--shadow-field-${state}: inset 0 -1px 0 var(--`)
+  it('a field has no alternating-fill token of the old kind and no bottom-line shadow any more', () => {
+    expect(css).not.toContain('--field-bg-on-surface')
+    expect(css).not.toContain('inset 0 -1px 0')
+    expect(css).not.toContain('--shadow-field-hover')
+  })
+
+  it('focus and error are a ring: a 3 px halo around the whole field, with its own halo in error', () => {
+    expect(css).toContain('--shadow-field-focus: 0 0 0 3px var(--focus-halo);')
+    expect(css).toContain('--shadow-field-error-focus: 0 0 0 3px var(--neg-border);')
+    expect(css.match(/^[ ]+--focus-halo: rgba/gm)).toHaveLength(2)
   })
 
   it('the read-only variants add no specificity, so the focus and error lines of an editable field still win', () => {

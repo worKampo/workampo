@@ -48,6 +48,14 @@ The company's unique short name; the only company address stored in the database
 
 The company's public page, made of sections rendered to HTML in the Worker. [ADR-0004](adr/0004-landings-rendered-in-the-worker.md).
 
+### record (ficha), form, panel
+
+Three kinds of surface for editing, told apart by how they save (the person, 2026-12-12; ticket 349). A **record** (ficha) shows one record and each datum saves itself, with no «Guardar cambios». A **form** gathers fields that save together with «Guardar». The **panel** is the side container (drawer) that carries a record or a form; a record may also be a page, and a form a page or a short dialog. [patterns](design/patterns.md#record-and-form-panels).
+
+### status badge
+
+The one badge a state always is, with the same name, colour and dot on every screen; it comes from `StatusBadge`, never from a screen's own choice. [components](design/components.md#status-badge), [patterns](design/patterns.md#colour-with-meaning).
+
 ## Process
 
 ### vision
