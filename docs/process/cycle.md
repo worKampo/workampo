@@ -164,6 +164,7 @@ Un ticket grande se entrega en varias PR seguidas a `master` (la persona, 2026-1
   4. `pnpm work pr --title` con el título en inglés, con la PR abierta por la persona como siempre (CodeRabbit), y una sola pasada del subagente `reviewer` (`spec`; también `security` si toca una ruta crítica de nivel 2 o contenido escrito por la empresa que se muestra), anotada con `--reviewer-clean`.
   5. El merge: la App con `pnpm work merge` si pasa sus puertas; la persona si toca una de las puertas propias del merge (`scripts/**`, `AGENTS.md`, docs de proceso…). Luego `pnpm work close <n>`, solo cuando el issue ya está cerrado tras el merge, como en el paso 11.
 - **Qué se salta**: Define, Design, plan y tasks, test designer, paquete de verificación, momento 2 y todas las paradas, salvo la de abrir la PR y la del merge de la persona cuando le toca.
+- **Una sesión interrumpida** (falla o se cierra) no se retoma con `/ticket N`: el ticket rápido no tiene comentario «Refinement», así que `pnpm work start` se detiene, y sin `.work/` tampoco hay `pnpm work resume`. Delivery abre una sesión nueva, en la misma carpeta, con el mismo brief («T#N vía rápida»), y esta sigue desde el estado de la carpeta: si la rama del ticket existe, cambia a ella con `git switch` y sigue desde lo que ya hay (`git status`, `git log master..`); si no, la crea como en el paso 2.
 - **Un bug** que se arregla por esta vía empieza igual por su test de regresión.
 
 ## PRD lifecycle
