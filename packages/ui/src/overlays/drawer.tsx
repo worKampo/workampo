@@ -103,7 +103,7 @@ export function Drawer({
       </div>
       <div
         data-drawer-body
-        className="flex min-h-0 grow flex-col gap-6 overflow-y-auto p-6 max-sm:p-4"
+        className="flex min-h-0 grow flex-col gap-6 overflow-y-auto overscroll-contain p-6 max-sm:p-4"
       >
         {children}
       </div>
