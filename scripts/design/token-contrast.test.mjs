@@ -18,6 +18,13 @@ function block(selector) {
 const light = block(':root')
 const themes = { light, dark: { ...light, ...block('.dark') } }
 
+// A token that points at another one (--drawer is the page's own colour, --field-bg is the surface).
+for (const tokens of Object.values(themes))
+  for (const [name, value] of Object.entries(tokens)) {
+    const target = value.match(/^var\(--([\w-]+)\)$/)?.[1]
+    if (target) tokens[name] = tokens[target]
+  }
+
 function parse(value) {
   const hex = value?.match(/^#([0-9a-f]{6})$/i)?.[1]
   if (hex) return [0, 2, 4].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)).concat(1)
@@ -46,23 +53,28 @@ function contrast(tokens, [front, back]) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
 }
 
-// The field fill is translucent in light: it is checked over each surface a field can sit on (the light drawer
-// gives its fields --surface instead, which is already a background here). --text-3 is the disabled text, and a
-// disabled field has no fill, so it is not checked on the fill.
-const FIELD_ON = ['bg', 'chrome', 'surface']
+// A field takes --surface on the page and the drawer, and the translucent soft fill on a surface (a card, a table, a
+// dialog, a menu): the fill is checked over each place it can be. --text-3 is the disabled text, and a disabled field has
+// no fill, so it is not checked on the fill.
+const FIELD_ON = [
+  ['page', 'surface', 'bg'],
+  ['page-grey', 'surface', 'chrome'],
+  ['soft', 'field-soft', 'surface'],
+  ['soft-hover', 'field-soft', 'surface-hover'],
+]
 const BACKGROUNDS = [
   'bg',
   'chrome',
   'surface',
   'surface-hover',
   'drawer',
-  ...FIELD_ON.map((base) => `field-on-${base}`),
+  ...FIELD_ON.map(([name]) => `field-on-${name}`),
 ]
 const hex = (rgb) => `#${rgb.map((c) => Math.round(c).toString(16).padStart(2, '0')).join('')}`
 
 for (const tokens of Object.values(themes))
-  for (const base of FIELD_ON)
-    tokens[`field-on-${base}`] = hex(over(parse(tokens['field-bg']), parse(tokens[base])))
+  for (const [name, fill, base] of FIELD_ON)
+    tokens[`field-on-${name}`] = hex(over(parse(tokens[fill]), parse(tokens[base])))
 
 const TEXT = ['text', 'text-1', 'text-1b', 'text-2', 'text-3']
 

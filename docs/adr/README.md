@@ -110,7 +110,8 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0074](0074-seeds-in-sql.md) | Seeds in SQL | accepted (replaces ADR-0044's seed format) |
 | [ADR-0076](0076-test-placement-after-the-reorganisation.md) | Where tests live after the reorganisation | accepted (replaces test placement in ADR-0029 and pre-acceptance commits in ADR-0030; E2E placement partly replaced by ADR-0079, 2026-12-09) |
 | [ADR-0077](0077-database-engines-behind-the-repos.md) | Database engines behind the repos | accepted |
-| [ADR-0085](0085-smaller-radii-and-softer-fields.md) | Smaller radii, soft text fields with a bottom line, blue for work in progress and the new-version notice as a toast | accepted |
+| [ADR-0085](0085-smaller-radii-and-softer-fields.md) | Smaller radii, soft text fields with a bottom line, blue for work in progress and the new-version notice as a toast | accepted (partly replaced by ADR-0103: point 2's bottom line on hover, focus and error, and its fill) |
+| [ADR-0103](0103-fields-as-a-ring-and-a-fill-that-alternates.md) | Fields as a ring around the whole field, with a fill that alternates | accepted |
 
 ## Archive
 

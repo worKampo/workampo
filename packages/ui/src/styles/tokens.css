@@ -25,7 +25,8 @@
   --chrome: #f3f3f4;
   --surface: #fdfdfd;
   --surface-hover: #f6f6f7;
-  --drawer: #f5f5f6;
+  /* the drawer is a layer of the page's own colour; what is on it behaves as on the page (patterns.md, Drawers vs dialogs) */
+  --drawer: var(--chrome);
   --table-head: #eaeaec;
   --chrome-control: #e7e7e9;
   --chrome-control-border: transparent;
@@ -34,8 +35,10 @@
   --nav-mark: rgba(17, 17, 17, 0.28);
 
   /* fields */
-  /* a soft fill on white, the page and the card; the light drawer is grey and sets --surface instead (below) */
-  --field-bg: rgba(17, 17, 17, 0.055);
+  /* a field alternates with what it sits on, never only a border: on the page or the drawer it is --surface; on a surface
+     (card, table, dialog, menu) it takes the soft fill --field-soft (rule at the end of this file) */
+  --field-bg: var(--surface);
+  --field-soft: rgba(17, 17, 17, 0.055);
   /* the four sides of a field: the lightest grey that reaches 3:1 on white, the drawer and the page (WCAG 1.4.11) */
   --field-line: #8c8c91;
   --field-border: #8a8a90;
@@ -131,10 +134,11 @@
   --shadow-float: 0 12px 28px -12px rgba(0, 0, 0, 0.4);
   --shadow-sidebar: 2px 0 0 rgba(0, 0, 0, 0.03), 8px 0 24px -10px rgba(0, 0, 0, 0.22);
   --shadow-sidebar-rtl: -2px 0 0 rgba(0, 0, 0, 0.03), -8px 0 24px -10px rgba(0, 0, 0, 0.22);
-  /* the field's bottom line thickens from 1 to 2 px on hover, focus and error: the border plus this inset line */
-  --shadow-field-hover: inset 0 -1px 0 var(--field-hover-border);
-  --shadow-field-focus: inset 0 -1px 0 var(--ui);
-  --shadow-field-error: inset 0 -1px 0 var(--neg);
+  /* a field's focus and error are a ring around the whole field (the frame in --ui or --neg) with a 3 px halo outside it, a
+     shadow, so nothing moves; hover only changes the frame (--field-hover-border) and has no shadow */
+  --focus-halo: rgba(17, 17, 17, 0.1);
+  --shadow-field-focus: 0 0 0 3px var(--focus-halo);
+  --shadow-field-error-focus: 0 0 0 3px var(--neg);
   --scrim: rgba(0, 0, 0, 0.36);
 
   /* shadcn mapping */
@@ -175,30 +179,30 @@
 .dark {
   color-scheme: dark;
 
-  --bg: #1b1b1d;
-  --chrome: #1b1b1d;
-  --surface: #232326;
-  --surface-hover: #2b2b2f;
-  --drawer: #26262a;
-  --table-head: #151517;
-  --chrome-control: #0c0c0e;
+  --bg: #0f0f11;
+  --chrome: #0f0f11;
+  --surface: #18181b;
+  --surface-hover: #202024;
+  --table-head: #0c0c0e;
+  --chrome-control: #060607;
   --chrome-control-border: rgba(255, 255, 255, 0.12);
   --nav-hover: rgba(255, 255, 255, 0.05);
   --nav-active: rgba(255, 255, 255, 0.08);
   --nav-mark: rgba(255, 255, 255, 0.32);
 
-  --field-bg: #1a1a1d;
-  --field-line: #78787e;
-  --field-border: #78787e;
-  --field-hover-border: #9a9aa0;
+  --field-soft: #0f0f12;
+  --field-line: #6a6a70;
+  --field-border: #6a6a70;
+  --field-hover-border: #84848a;
+  --focus-halo: rgba(255, 255, 255, 0.14);
 
-  --muted: rgba(255, 255, 255, 0.07);
-  --line: rgba(255, 255, 255, 0.18);
-  --border: rgba(255, 255, 255, 0.12);
-  --card-border: rgba(255, 255, 255, 0.1);
-  --border-hard: rgba(255, 255, 255, 0.32);
+  --muted: rgba(255, 255, 255, 0.08);
+  --line: rgba(255, 255, 255, 0.2);
+  --border: rgba(255, 255, 255, 0.14);
+  --card-border: rgba(255, 255, 255, 0.12);
+  --border-hard: rgba(255, 255, 255, 0.24);
 
-  --text: #f7f7f7;
+  --text: #ececec;
   --text-1: #d0d0d0;
   --text-1b: #d6d6d6;
   --text-2: #a6a6a6;
@@ -209,25 +213,25 @@
 
   --accent-soft: rgba(255, 255, 255, 0.08);
   --accent-border: rgba(255, 255, 255, 0.32);
-  --ui: #f2f2f2;
+  --ui: #ececec;
   --ui-hover: #cfcfcf;
   --on-ui: #000000;
 
   --pos: #5cd39a;
-  --pos-bg: rgba(92, 211, 154, 0.09);
+  --pos-bg: rgba(92, 211, 154, 0.11);
   --pos-border: rgba(92, 211, 154, 0.26);
   --neg: #f5938c;
-  --neg-bg: rgba(245, 147, 140, 0.09);
+  --neg-bg: rgba(245, 147, 140, 0.11);
   --neg-border: rgba(245, 147, 140, 0.26);
   --pos-inverted: #0b6b3f;
   --neg-inverted: #a82217;
   --on-neg: #1a0503;
   --info: #a9befa;
-  --info-bg: rgba(126, 156, 245, 0.1);
+  --info-bg: rgba(126, 156, 245, 0.12);
   --info-border: rgba(126, 156, 245, 0.35);
   --warn-dot: #f59e0b;
   --warn-text: #fcd34d;
-  --warn-bg: rgba(245, 158, 11, 0.12);
+  --warn-bg: rgba(245, 158, 11, 0.14);
   --warn-border: rgba(245, 158, 11, 0.45);
 
   --commercial: #4aacdf;
@@ -259,7 +263,10 @@
   --shadow-sidebar: 2px 0 0 rgba(0, 0, 0, 0.35), 8px 0 24px -10px rgba(0, 0, 0, 0.7);
   --shadow-sidebar-rtl: -2px 0 0 rgba(0, 0, 0, 0.35), -8px 0 24px -10px rgba(0, 0, 0, 0.7);
 
-  /* the other shadows and the scrim are the same in both themes; the shadcn mapping inherits from :root */
+  /* On a near-black page 36 % black barely dims what is behind: 62 % does, so a drawer of the page's own colour reads on top. */
+  --scrim: rgba(0, 0, 0, 0.62);
+
+  /* the other shadows are the same in both themes; the shadcn mapping inherits from :root */
 }
 
 /* Tailwind utilities: bg-chrome, text-text-2, border-border-hard, bg-pos-bg, shadow-pop… */
@@ -388,8 +395,10 @@
   /* shadows are not mapped: --shadow-* here would shadow our own names. Use shadow-(--shadow-pop). */
 }
 
-/* The light drawer is grey, so its fields go white (--surface), as in dark the drawer is lighter and the fields darker.
-   The drawer and the table search do not exist yet (PRD #11): this waits for the drawer to set its data-slot. */
-:root:not(.dark) [data-slot="drawer"] {
-  --field-bg: var(--surface);
+/* A field on a surface (a card, a table, a dialog, a menu) takes the soft fill; on the page or the drawer it keeps --surface,
+   which is why --field-bg is --surface by default. */
+[data-slot="card"],
+dialog:not([data-slot="drawer"]),
+[role="menu"] {
+  --field-bg: var(--field-soft);
 }
