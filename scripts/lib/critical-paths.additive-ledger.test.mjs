@@ -95,3 +95,41 @@ test('functions: a migration whose text calls CURRENT_TIMESTAMP is not additive'
   ])
     assert.equal(await verdict({ added: [shard('0001_x.sql', text)] }), false, text)
 })
+
+test('names: case folds for ASCII only, so a foreign key to a table differing in a non-ASCII letter is judged on its own key', async () => {
+  const base = [
+    shard('0000_a.sql', 'CREATE TABLE "Äa" (x TEXT); CREATE TABLE "äa" (id TEXT PRIMARY KEY);'),
+  ]
+  const fk = (table) => [
+    shard(
+      '0001_x.sql',
+      `CREATE TABLE lots (a TEXT REFERENCES "${table}"${table === 'äa' ? '(id)' : ''});`,
+    ),
+  ]
+  assert.equal(await verdict({ base, added: fk('Äa') }), false)
+  assert.equal(await verdict({ base, added: fk('äa') }), true)
+})
+
+test('defaults: an added column default is absent, NULL or a plain literal as SQLite reports it', async () => {
+  const add = (column) => [shard('0001_x.sql', `ALTER TABLE companies ADD COLUMN ${column};`)]
+  for (const column of [
+    'k INTEGER NOT NULL DEFAULT (1+1)',
+    'k INTEGER DEFAULT (1+1)',
+    'k INTEGER DEFAULT TRUE',
+    'k TEXT DEFAULT CURRENT_TIMESTAMP',
+    'k TEXT REFERENCES companies(id) DEFAULT 1',
+    "k TEXT REFERENCES companies(id) DEFAULT 'x'",
+  ])
+    assert.equal(await verdict({ added: add(column) }), false, column)
+  for (const column of [
+    'k INTEGER NOT NULL DEFAULT 0',
+    'k INTEGER DEFAULT -1',
+    'k REAL DEFAULT 1.5',
+    "k TEXT DEFAULT 'x'",
+    "k BLOB DEFAULT X'0A'",
+    'k TEXT DEFAULT NULL',
+    'k TEXT REFERENCES companies(id) DEFAULT NULL',
+    'k TEXT REFERENCES companies(id)',
+  ])
+    assert.equal(await verdict({ added: add(column) }), true, column)
+})

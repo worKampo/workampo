@@ -3,7 +3,7 @@
 // runs as wrangler's query under a deny-by-default authorizer, and the schema before and after is
 // compared. The SQL text is never parsed here; anything that cannot be judged is not additive.
 
-import { schemaOnlyGrew, snapshot } from './critical-paths-additive-schema.mjs'
+import { asciiLower, schemaOnlyGrew, snapshot } from './critical-paths-additive-schema.mjs'
 
 // Wrangler drops these words from a migration's text, and a control character other than tab, LF
 // and CR (NUL cuts the text in C) makes the text SQLite sees differ from the one D1 runs.
@@ -125,10 +125,10 @@ function authorizer(c, { known, ledgerInserts }) {
   let inserts = 0
   const isNew = (name) =>
     typeof name === 'string' &&
-    !known.has(name.toLowerCase()) &&
-    !name.toLowerCase().startsWith('sqlite_')
+    !known.has(asciiLower(name)) &&
+    !asciiLower(name).startsWith('sqlite_')
   const ledgerOnce = () => ++inserts <= ledgerInserts
-  const notLedger = (name) => name?.toLowerCase() !== LEDGER
+  const notLedger = (name) => typeof name !== 'string' || asciiLower(name) !== LEDGER
   const rules = {
     [c.SQLITE_CREATE_TABLE]: ({ db }) => db === 'main',
     [c.SQLITE_CREATE_INDEX]: ({ arg2, db }) => db === 'main' && notLedger(arg2),
@@ -136,11 +136,14 @@ function authorizer(c, { known, ledgerInserts }) {
     [c.SQLITE_UPDATE]: ({ arg1, db }) => db === 'main' && arg1 === 'sqlite_master',
     [c.SQLITE_INSERT]: ({ arg1, db }) =>
       db === 'main' &&
-      (arg1 === 'sqlite_master' || (arg1?.toLowerCase() === LEDGER && ledgerOnce()) || isNew(arg1)),
+      (arg1 === 'sqlite_master' ||
+        (arg1 && asciiLower(arg1) === LEDGER && ledgerOnce()) ||
+        isNew(arg1)),
     [c.SQLITE_READ]: ({ db }) => db === 'main',
     [c.SQLITE_SELECT]: () => true,
     [c.SQLITE_FUNCTION]: ({ arg2 }) =>
-      FUNCTIONS.has(arg2?.toLowerCase()) || (ledgerInserts > 0 && arg2?.toLowerCase() === STAMP),
+      FUNCTIONS.has(arg2 && asciiLower(arg2)) ||
+      (ledgerInserts > 0 && arg2 && asciiLower(arg2) === STAMP),
     [c.SQLITE_REINDEX]: ({ arg1, db }) => db === 'main' && isNew(arg1),
   }
   const allow = (action, ...[arg1, arg2, db]) =>
