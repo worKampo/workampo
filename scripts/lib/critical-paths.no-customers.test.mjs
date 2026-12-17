@@ -93,7 +93,10 @@ test('parseCriticalPaths: a tagged line under Level 2 keeps its heading level', 
   assert.deepEqual(entry, { glob: 'x/**', level: 2, noCustomers: 'level 2' })
 })
 
-test('docs/procedures/critical-paths.md tags apps/api/src/index.ts and no other entry', () => {
+// Ticket #505 changes this test on purpose: T5 tags the migrations `level 2 if additive`.
+test('docs/procedures/critical-paths.md tags apps/api/src/index.ts and packages/db/migrations/** (#505), no other entry', {
+  todo: 'T5 of #505: the docs',
+}, () => {
   const doc = readFileSync(
     new URL('../../docs/procedures/critical-paths.md', import.meta.url),
     'utf8',
@@ -102,11 +105,15 @@ test('docs/procedures/critical-paths.md tags apps/api/src/index.ts and no other 
   const tag = (glob) => entries.find((entry) => entry.glob === glob)
   assert.equal(tag('apps/api/src/index.ts')?.noCustomers, 'level 2')
   assert.equal(tag('apps/api/src/index.ts')?.level, 1)
-  assert.deepEqual(
-    entries.filter((entry) => 'noCustomers' in entry).map(({ glob }) => glob),
-    ['apps/api/src/index.ts'],
-  )
+  assert.equal(tag('packages/db/migrations/**')?.noCustomers, 'level 2 if additive')
   assert.equal(tag('packages/db/migrations/**')?.level, 1)
+  assert.deepEqual(
+    entries
+      .filter((entry) => 'noCustomers' in entry)
+      .map(({ glob }) => glob)
+      .toSorted(),
+    ['apps/api/src/index.ts', 'packages/db/migrations/**'],
+  )
 })
 
 test('E2: a drizzle migration with its snapshot and journal stays level 1 in the mode', () => {

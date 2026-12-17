@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { readDiff } from './checkout.mjs'
 import {
   BASE,
   DIFF,
@@ -103,4 +104,84 @@ test('a deleted critical file is not read at the head and counts', async () => {
   assert.match(out, /level 1/i)
   assert.equal(at(io, `git cat-file blob ${HEAD}:`), -1)
   assert.ok(!merges(io), out)
+})
+
+// Ticket #505: readDiff also gives what the analysis of added migrations needs: `contentOf` adds the
+// head mode of each file (`git ls-tree -z <head> -- <path>`, null where it is not at the head), and
+// `filesAtBase(folder)` lists the files directly in a folder at the merge base with mode and text.
+const T4 = { todo: 'T4 of #505: readDiff gives mode and filesAtBase' }
+const SHARD = 'packages/db/migrations/shard.d1'
+const BASE_SQL = `${SHARD}/0000_companies.sql`
+const ADDED = `${SHARD}/0001_create_lots.sql`
+const COMPANIES = 'CREATE TABLE companies (id TEXT PRIMARY KEY);\n'
+// #505: a folder at the merge base, as `git ls-tree -z <merge base> -- <folder>/` lists it: entries
+// `{ path, mode, text }` (each blob read by its object name or by `<merge base>:<path>`), or an
+// Error that git throws. Gives the `overrides` and the `contents` of mergeIo.
+const listed = ({ path, mode }) =>
+  `${mode} ${mode === '040000' ? 'tree' : 'blob'} b-${path}\t${path}\0`
+const atBase = (entries) => {
+  const files = entries instanceof Error ? [] : entries
+  return {
+    overrides: {
+      [`git ls-tree -z ${BASE} -- `]: () =>
+        entries instanceof Error ? entries : files.map(listed).join(''),
+      'git cat-file blob b-': (args) => files.find(({ path }) => `b-${path}` === args.at(-1))?.text,
+    },
+    contents: Object.fromEntries(files.map(({ path, text }) => [path, { before: text }])),
+  }
+}
+const LOTS = 'CREATE TABLE lots (id TEXT PRIMARY KEY, company_id TEXT REFERENCES companies(id));\n'
+
+test('readDiff: contentOf gives the head mode of a file, null for a deleted one (#505)', T4, () => {
+  const io = mergeIo({
+    files: [
+      { status: 'A', path: ADDED },
+      { status: 'D', path: `${SHARD}/0000_old.sql` },
+      MIGRATION,
+    ],
+    contents: {
+      [ADDED]: { before: null, after: LOTS },
+      [`${SHARD}/0000_old.sql`]: { before: COMPANIES, after: null },
+    },
+    modes: { [MIGRATION]: '120000' },
+  })
+  const { contentOf } = readDiff(io, { master: MASTER, sha: HEAD })
+  assert.deepEqual(contentOf(ADDED), { before: null, after: LOTS, mode: '100644' })
+  assert.equal(contentOf(`${SHARD}/0000_old.sql`).mode, null)
+  assert.equal(contentOf(MIGRATION).mode, '120000')
+  assert.ok(at(io, `git ls-tree -z ${HEAD} -- ${ADDED}`) >= 0)
+})
+
+test(
+  'readDiff: filesAtBase lists the folder at the merge base with mode and text (#505)',
+  T4,
+  () => {
+    const base = atBase([
+      { path: BASE_SQL, mode: '100644', text: COMPANIES },
+      { path: `${SHARD}/link.sql`, mode: '120000', text: 'elsewhere.sql' },
+      { path: `${SHARD}/meta`, mode: '040000', text: null },
+    ])
+    const io = mergeIo({
+      files: [{ status: 'A', path: ADDED }],
+      contents: { ...base.contents, [ADDED]: { before: null, after: LOTS } },
+      overrides: base.overrides,
+    })
+    const { filesAtBase } = readDiff(io, { master: MASTER, sha: HEAD })
+    const sql = filesAtBase(SHARD).filter(({ path }) => path.endsWith('.sql'))
+    assert.deepEqual(
+      sql.toSorted((a, b) => a.path.localeCompare(b.path)),
+      [
+        { path: BASE_SQL, mode: '100644', text: COMPANIES },
+        { path: `${SHARD}/link.sql`, mode: '120000', text: 'elsewhere.sql' },
+      ],
+    )
+    assert.ok(at(io, `git ls-tree -z ${BASE} -- ${SHARD}/`) >= 0, io.calls.join('\n'))
+  },
+)
+
+test('readDiff: filesAtBase throws when git cannot list the folder (#505)', T4, () => {
+  const io = mergeIo(atBase(new Error('fatal: not a tree object')))
+  const { filesAtBase } = readDiff(io, { master: MASTER, sha: HEAD })
+  assert.equal(typeof filesAtBase, 'function')
+  assert.throws(() => filesAtBase(SHARD))
 })

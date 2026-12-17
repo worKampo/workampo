@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -105,44 +105,63 @@ test('added lines come from one diff per file named by the -z listing', () => {
   assert.equal(calls.filter((call) => call.includes('gone.ts') && call.includes('-U0')).length, 0)
 })
 
-test("one file's content at the merge base and at the head, each read once", () => {
-  const calls = []
-  const ctx = context({
-    calls,
-    routes: [
-      [/^git merge-base base head$/, 'mb\n'],
-      [/^git show --no-textconv mb:/, 'old'],
-      [/^git show --no-textconv head:/, 'new'],
-    ],
-  })
-  assert.deepEqual(ctx.contentOf('a b/[x].ts'), { before: 'old', after: 'new' })
-  assert.deepEqual(ctx.contentOf('a b/[x].ts'), { before: 'old', after: 'new' })
-  ctx.contentOf('c.ts')
-  assert.deepEqual(calls, [
-    'git merge-base base head',
-    'git show --no-textconv mb:a b/[x].ts',
-    'git show --no-textconv head:a b/[x].ts',
-    'git show --no-textconv mb:c.ts',
-    'git show --no-textconv head:c.ts',
-  ])
-})
+// Ticket #505 changes these two tests on purpose: `contentOf` adds the head mode of the file, from
+// `git ls-tree -z <head> -- <path>`, null where the file is not at the head.
+const T4 = { todo: 'T4 of #505: contentOf gives the head mode, filesAtBase the folder' }
 
-test('a side where the file does not exist is null; any other git failure throws', () => {
-  const missing = (rev) => failure(128, `fatal: path 'a.ts' does not exist in '${rev}'\n`)
-  const ctx = (headRoute) =>
-    context({
+test(
+  "one file's content at the merge base and at the head, with its head mode, each read once (#505)",
+  T4,
+  () => {
+    const calls = []
+    const ctx = context({
+      calls,
       routes: [
-        [/^git merge-base/, 'mb\n'],
-        [/^git show --no-textconv mb:/, missing('mb')],
-        [/^git show --no-textconv head:/, headRoute],
+        [/^git merge-base base head$/, 'mb\n'],
+        [/^git show --no-textconv mb:/, 'old'],
+        [/^git show --no-textconv head:/, 'new'],
+        [/^git ls-tree -z head -- /, (args) => `100755 blob abc\t${args.at(-1)}\0`],
       ],
     })
-  assert.deepEqual(ctx('new').contentOf('a.ts'), { before: null, after: 'new' })
-  const onDisk = failure(128, "fatal: path 'a.ts' exists on disk, but not in 'head'\n")
-  assert.deepEqual(ctx(onDisk).contentOf('a.ts'), { before: null, after: null })
-  const broken = failure(128, "fatal: invalid object name 'head'.\n")
-  assert.throws(() => ctx(broken).contentOf('a.ts'), /exit 128/)
-})
+    const sides = { before: 'old', after: 'new', mode: '100755' }
+    assert.deepEqual(ctx.contentOf('a b/[x].ts'), sides)
+    assert.deepEqual(ctx.contentOf('a b/[x].ts'), sides)
+    ctx.contentOf('c.ts')
+    assert.deepEqual(calls.toSorted(), [
+      'git ls-tree -z head -- a b/[x].ts',
+      'git ls-tree -z head -- c.ts',
+      'git merge-base base head',
+      'git show --no-textconv head:a b/[x].ts',
+      'git show --no-textconv head:c.ts',
+      'git show --no-textconv mb:a b/[x].ts',
+      'git show --no-textconv mb:c.ts',
+    ])
+  },
+)
+
+test(
+  'a side where the file does not exist is null, its mode too; any other git failure throws (#505)',
+  T4,
+  () => {
+    const missing = (rev) => failure(128, `fatal: path 'a.ts' does not exist in '${rev}'\n`)
+    const ctx = (headRoute, mode = '100644 blob abc\ta.ts\0') =>
+      context({
+        routes: [
+          [/^git merge-base/, 'mb\n'],
+          [/^git show --no-textconv mb:/, missing('mb')],
+          [/^git show --no-textconv head:/, headRoute],
+          [/^git ls-tree -z head -- /, mode],
+        ],
+      })
+    assert.deepEqual(ctx('new').contentOf('a.ts'), { before: null, after: 'new', mode: '100644' })
+    const onDisk = failure(128, "fatal: path 'a.ts' exists on disk, but not in 'head'\n")
+    assert.deepEqual(ctx(onDisk, '').contentOf('a.ts'), { before: null, after: null, mode: null })
+    const link = ctx('target.ts', '120000 blob abc\ta.ts\0').contentOf('a.ts')
+    assert.equal(link.mode, '120000')
+    const broken = failure(128, "fatal: invalid object name 'head'.\n")
+    assert.throws(() => ctx(broken).contentOf('a.ts'), /exit 128/)
+  },
+)
 
 test('Renovate needs its branch, every commit by its bot and the bot as PR author', () => {
   const bot = { sha: 'r1', email: RENOVATE, name: 'renovate[bot]' }
@@ -251,29 +270,87 @@ test('a merge lists the files its resolution changed, not those the merged branc
   }
 })
 
-test("a file's two sides come from the merge base and the head, null where it is missing", () => {
-  const { git, write, commit, contextAt, remove } = tempRepo('content-of-')
-  try {
-    git('init', '-q', '-b', 'master')
-    write('gone.ts', 'export const x = 1\n')
-    git('add', '.')
-    commit('chore: base')
-    git('switch', '-q', '-c', 'branch')
-    git('rm', '-q', 'gone.ts')
-    write('added.ts', '// note\n')
-    git('add', '.')
-    commit('feat: branch')
-    git('switch', '-q', 'master')
-    write('later.ts', 'master only')
-    git('add', '.')
-    commit('feat: master')
-    const base = git('rev-parse', 'HEAD')
-    git('switch', '-q', 'branch')
-    const ctx = contextAt(base)
-    assert.deepEqual(ctx.contentOf('gone.ts'), { before: 'export const x = 1\n', after: null })
-    assert.deepEqual(ctx.contentOf('added.ts'), { before: null, after: '// note\n' })
-    assert.deepEqual(ctx.contentOf('later.ts'), { before: null, after: null })
-  } finally {
-    remove()
-  }
-})
+// Ticket #505 changes this test on purpose: the head mode joins the two sides.
+test(
+  "a file's two sides come from the merge base and the head, null where it is missing, with the head mode (#505)",
+  T4,
+  () => {
+    const { git, write, commit, contextAt, remove } = tempRepo('content-of-')
+    try {
+      git('init', '-q', '-b', 'master')
+      write('gone.ts', 'export const x = 1\n')
+      git('add', '.')
+      commit('chore: base')
+      git('switch', '-q', '-c', 'branch')
+      git('rm', '-q', 'gone.ts')
+      write('added.ts', '// note\n')
+      git('add', '.')
+      commit('feat: branch')
+      git('switch', '-q', 'master')
+      write('later.ts', 'master only')
+      git('add', '.')
+      commit('feat: master')
+      const base = git('rev-parse', 'HEAD')
+      git('switch', '-q', 'branch')
+      const ctx = contextAt(base)
+      assert.deepEqual(ctx.contentOf('gone.ts'), {
+        before: 'export const x = 1\n',
+        after: null,
+        mode: null,
+      })
+      assert.deepEqual(ctx.contentOf('added.ts'), {
+        before: null,
+        after: '// note\n',
+        mode: '100644',
+      })
+      assert.deepEqual(ctx.contentOf('later.ts'), { before: null, after: null, mode: null })
+    } finally {
+      remove()
+    }
+  },
+)
+
+test(
+  'filesAtBase and the head mode come from git: the folder at the merge base, not the head (#505)',
+  T4,
+  () => {
+    const { git, write, contextAt, remove } = tempRepo('files-at-base-')
+    try {
+      git('init', '-q', '-b', 'master')
+      git('config', 'core.autocrlf', 'false')
+      git('config', 'core.symlinks', 'false')
+      mkdirSync(join(git('rev-parse', '--show-toplevel'), 'db/x.d1/meta'), { recursive: true })
+      write('db/x.d1/0000_a.sql', 'A')
+      write('db/x.d1/0001_b.sql', 'B')
+      write('db/x.d1/meta/0000_snapshot.json', '{}')
+      write('target.txt', 'target.sql')
+      git('add', '.')
+      git('update-index', '--chmod=+x', 'db/x.d1/0001_b.sql')
+      const oid = git('hash-object', '-w', 'target.txt')
+      git('update-index', '--add', '--cacheinfo', `120000,${oid},db/x.d1/link.sql`)
+      git('commit', '-q', '-m', 'chore: base')
+      const base = git('rev-parse', 'HEAD')
+      git('switch', '-q', '-c', 'branch')
+      write('db/x.d1/0002_c.sql', 'C')
+      git('add', 'db/x.d1/0002_c.sql')
+      git('commit', '-q', '-m', 'feat: branch')
+      const ctx = contextAt(base)
+      const sql = ctx
+        .filesAtBase('db/x.d1')
+        .filter(({ path }) => path.endsWith('.sql'))
+        .toSorted((a, b) => a.path.localeCompare(b.path))
+      assert.deepEqual(sql, [
+        { path: 'db/x.d1/0000_a.sql', mode: '100644', text: 'A' },
+        { path: 'db/x.d1/0001_b.sql', mode: '100755', text: 'B' },
+        { path: 'db/x.d1/link.sql', mode: '120000', text: 'target.sql' },
+      ])
+      assert.ok(!ctx.filesAtBase('db/x.d1').some(({ path }) => path.startsWith('db/x.d1/meta/')))
+      assert.deepEqual(ctx.filesAtBase('db/none.d1'), [])
+      assert.equal(ctx.contentOf('db/x.d1/0002_c.sql').mode, '100644')
+      assert.equal(ctx.contentOf('db/x.d1/0001_b.sql').mode, '100755')
+      assert.equal(ctx.contentOf('db/x.d1/link.sql').mode, '120000')
+    } finally {
+      remove()
+    }
+  },
+)

@@ -14,6 +14,8 @@ function ctxWith({ labels, files, critical = CRITICAL }) {
       [/^git diff --name-status -z/, files.map((file) => `M\0${file}\0`).join('')],
       [/^git show head:docs\/procedures\/critical-paths.md/, critical ?? failure(128)],
       [/^git merge-base base head$/, 'mb\n'],
+      // #505: the head mode of a file, read beside its content; every file here is regular.
+      [/^git ls-tree -z /, (args) => `100644 blob 0\t${args.at(-1)}\0`],
       [/^git show --no-textconv mb:/, ''],
       [/^git show --no-textconv head:/, 'const x = 1\n'],
     ],
