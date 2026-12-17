@@ -29,7 +29,8 @@ const HELP = {
 const COPY = { label: 'Copiar enlace', onCopy: vi.fn() }
 
 // The browser turns Esc into the dialog's cancel event; jsdom does not.
-const pressEsc = (dialog: HTMLElement) => fireEvent(dialog, new Event('cancel', { cancelable: true }))
+const pressEsc = (dialog: HTMLElement) =>
+  fireEvent(dialog, new Event('cancel', { cancelable: true }))
 
 function renderDrawer(
   props: Partial<Parameters<typeof Drawer>[0]> = {},
@@ -113,7 +114,9 @@ describe('Drawer, modal', () => {
   })
 
   it.fails('@id:companies-369-1 E1 a long title in another script keeps its name, and the close button stays outside the heading', async () => {
-    const title = 'Cooperativa Agrícola Ñandú 日本語のとても長い名前 — Sociedad Limitada '.repeat(4).trim()
+    const title = 'Cooperativa Agrícola Ñandú 日本語のとても長い名前 — Sociedad Limitada '
+      .repeat(4)
+      .trim()
     renderDrawer({ title })
 
     const dialog = await screen.findByRole('dialog', { name: title })
@@ -149,15 +152,21 @@ describe('Drawer, docked', () => {
 describe('Drawer, closing', () => {
   it.fails.each([
     ['the close button', () => screen.getByRole('button', { name: 'Cerrar' })],
-    ['a footer button with data-drawer-close', () => screen.getByRole('button', { name: 'Cancelar' })],
-  ])('@id:companies-369-3 E3 %s closes a clean drawer at once, with no question', async (_name, press) => {
-    const { onClose } = renderDrawer()
+    [
+      'a footer button with data-drawer-close',
+      () => screen.getByRole('button', { name: 'Cancelar' }),
+    ],
+  ])(
+    '@id:companies-369-3 E3 %s closes a clean drawer at once, with no question',
+    async (_name, press) => {
+      const { onClose } = renderDrawer()
 
-    fireEvent.click(press())
+      fireEvent.click(press())
 
-    expect(onClose).toHaveBeenCalledOnce()
-    expect(question()).toBeNull()
-  })
+      expect(onClose).toHaveBeenCalledOnce()
+      expect(question()).toBeNull()
+    },
+  )
 
   it.fails('@id:companies-369-3 E3 Esc closes a clean drawer at once and stops the browser from closing it by itself', async () => {
     const { onClose, drawer } = renderDrawer()
@@ -171,18 +180,24 @@ describe('Drawer, closing', () => {
 
   it.fails.each([
     ['the close button', () => screen.getByRole('button', { name: 'Cerrar' })],
-    ['a footer button with data-drawer-close', () => screen.getByRole('button', { name: 'Cancelar' })],
-  ])('@id:companies-369-3 E3 %s of a dirty drawer asks «¿Descartar los cambios?» first', async (_name, press) => {
-    const { onClose } = renderDrawer({ dirty: true })
+    [
+      'a footer button with data-drawer-close',
+      () => screen.getByRole('button', { name: 'Cancelar' }),
+    ],
+  ])(
+    '@id:companies-369-3 E3 %s of a dirty drawer asks «¿Descartar los cambios?» first',
+    async (_name, press) => {
+      const { onClose } = renderDrawer({ dirty: true })
 
-    fireEvent.click(press())
+      fireEvent.click(press())
 
-    const ask = await screen.findByRole('alertdialog', { name: LABELS.discard.title })
-    expect(within(ask).getByText(LABELS.discard.description)).toBeTruthy()
-    expect(within(ask).getByRole('button', { name: 'Seguir editando' })).toBeTruthy()
-    expect(within(ask).getByRole('button', { name: 'Descartar' })).toBeTruthy()
-    expect(onClose).not.toHaveBeenCalled()
-  })
+      const ask = await screen.findByRole('alertdialog', { name: LABELS.discard.title })
+      expect(within(ask).getByText(LABELS.discard.description)).toBeTruthy()
+      expect(within(ask).getByRole('button', { name: 'Seguir editando' })).toBeTruthy()
+      expect(within(ask).getByRole('button', { name: 'Descartar' })).toBeTruthy()
+      expect(onClose).not.toHaveBeenCalled()
+    },
+  )
 
   it.fails('@id:companies-369-3 E3 Esc on a dirty drawer asks first', async () => {
     const { onClose, drawer } = renderDrawer({ dirty: true })
@@ -290,7 +305,7 @@ describe('Drawer, layers', () => {
     expect(screen.getByRole('dialog', { name: TITLE })).toBeTruthy()
   })
 
-  it.fails('@id:companies-369-2 E2 the next Esc, with no dialog left, is the drawer\'s own', async () => {
+  it.fails("@id:companies-369-2 E2 the next Esc, with no dialog left, is the drawer's own", async () => {
     const onClose = vi.fn()
     render(<WithDialog onClose={onClose} />)
     pressEsc(await screen.findByRole('alertdialog'))
@@ -303,14 +318,15 @@ describe('Drawer, layers', () => {
 })
 
 describe('Drawer, head tools', () => {
-  it.fails('@id:companies-369-6 E6 the help «?» and the copy button come after the title, in the head, outside the heading', async () => {
+  it.fails('@id:companies-369-5 @id:companies-369-6 E5 E6 the help «?» and the copy button come after the title, in the head, outside the heading', async () => {
     renderDrawer({ tools: { help: HELP, copy: COPY } })
     const dialog = await screen.findByRole('dialog', { name: TITLE })
 
     const heading = within(dialog).getByRole('heading', { level: 2, name: TITLE })
     const help = within(dialog).getByRole('link', { name: HELP.label })
     const copy = within(dialog).getByRole('button', { name: COPY.label })
-    const after = (a: Node, b: Node) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
+    const after = (a: Node, b: Node) =>
+      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
 
     expect(help.getAttribute('href')).toBe('/docs/ajustes/item')
     expect(help.getAttribute('target')).toBe('_blank')
@@ -320,7 +336,7 @@ describe('Drawer, head tools', () => {
     expect(heading.contains(help) || heading.contains(copy)).toBe(false)
   })
 
-  it.fails('@id:companies-369-6 E6 the copy button calls onCopy', async () => {
+  it.fails('@id:companies-369-5 E5 the copy button calls onCopy', async () => {
     const onCopy = vi.fn()
     renderDrawer({ tools: { copy: { label: COPY.label, onCopy } } })
 

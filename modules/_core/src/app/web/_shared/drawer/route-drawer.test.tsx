@@ -1,12 +1,34 @@
-import { createRoute } from '@tanstack/react-router'
-import { cleanup, configure, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { createBrowserHistory, createRoute } from '@tanstack/react-router'
+import {
+  cleanup,
+  configure,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Page } from '@workampo/ui/layout'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { createApiClient } from '#app/use-cases/_shared/api-client'
+import { createQueryClient } from '#app/use-cases/_shared/query-client'
+import { coreMenu } from '../../menu'
 import { stubClipboard } from '../copy/copy.test-support'
-import { COPY_LABEL, HELP_LABEL, type PageMeta, renderRoutes } from '../help/help.test-support'
+import {
+  COPY_LABEL,
+  HELP_LABEL,
+  memberApi,
+  type PageMeta,
+  renderRoutes,
+} from '../help/help.test-support'
 import { initI18n } from '../i18n/i18n'
+import { createVersionWatch } from '../new-version/version-watch'
+import { watchedFetch } from '../new-version/watched-fetch'
+import { AppProviders } from '../providers/app-providers'
+import { createAppRouter } from '../router/create-app-router'
 import { rootRoute } from '../router/root-route'
+import { manualTimers, memoryStorage, recordingLocation } from '../testing/render-app'
 import { RouteDrawer, useRouteDrawer } from './route-drawer'
 
 // First wave of ticket #369: the drawer in the URL, on a page of the test (the app has no drawers yet).
@@ -18,7 +40,10 @@ beforeAll(async () => {
   await initI18n(['es-ES'])
 })
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  window.history.replaceState(null, '', '/')
+})
 
 const PAGE = '/c/northwind/ajustes'
 const TITLE = 'Ficha de prueba'
@@ -26,15 +51,14 @@ const ITEM = { drawers: [{ param: 'item' }] } satisfies PageMeta
 const dialog = () => screen.findByRole('dialog', { name: TITLE })
 const noDialog = () => expect(screen.queryByRole('dialog')).toBeNull()
 // The drawer's own help link, apart from the page's («?» beside the h1).
-const drawerHelp = (within_: HTMLElement) => within_.querySelector<HTMLAnchorElement>('a[href^="/docs/"]')
+const drawerHelp = (within_: HTMLElement) =>
+  within_.querySelector<HTMLAnchorElement>('a[href^="/docs/"]')
 
 // A page that opens the drawer `?<param>=` and shows the value it was opened with.
-function openPage({
-  path,
+function pageRoutes({
   staticData = ITEM,
   param = 'item',
   dirty = false,
-  helpPublished = true,
 }: {
   path: string
   staticData?: PageMeta
@@ -75,7 +99,43 @@ function openPage({
     component: TestPage,
   })
 
-  return renderRoutes({ routeTree: rootRoute.addChildren([route]), path, helpPublished })
+  return rootRoute.addChildren([route])
+}
+
+function openPage(options: Parameters<typeof pageRoutes>[0]) {
+  const { path, helpPublished = true } = options
+  return renderRoutes({ routeTree: pageRoutes(options), path, helpPublished })
+}
+
+// The same app over the browser's history, so `window.location` follows the router (useCopy reads it).
+function openPageInBrowser(options: Parameters<typeof pageRoutes>[0]) {
+  window.history.replaceState(null, '', options.path)
+  const versionWatch = createVersionWatch({
+    ownVersion: 'test',
+    ownBuildDate: undefined,
+    timers: manualTimers().timers,
+  })
+  const apiClient = createApiClient({
+    baseUrl: 'https://app.test',
+    clientVersion: 'test',
+    fetch: watchedFetch(async (input, init) => memberApi(new Request(input, init)), versionWatch),
+  })
+  const queryClient = createQueryClient()
+  const router = createAppRouter({
+    routeTree: pageRoutes(options),
+    context: {
+      queryClient,
+      apiClient,
+      versionWatch,
+      menu: [coreMenu],
+      browser: { location: recordingLocation().location, storage: memoryStorage() },
+      helpPublished: true,
+    },
+    history: createBrowserHistory(),
+  })
+  render(<AppProviders queryClient={queryClient} apiClient={apiClient} router={router} />)
+
+  return { router }
 }
 
 describe('the drawer in the URL', () => {
@@ -180,12 +240,12 @@ describe('the drawer in the URL', () => {
 
   it.fails('@id:companies-369-5 E5 the copy button of the drawer copies its link and says «Enlace copiado»', async () => {
     const user = userEvent.setup()
-    openPage({ path: `${PAGE}?item=7` })
+    openPageInBrowser({ path: `${PAGE}?item=7` })
     const writeText = stubClipboard('allow')
 
     await user.click(within(await dialog()).getByRole('button', { name: COPY_LABEL }))
 
-    expect(writeText).toHaveBeenCalledOnce()
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(`${window.location.origin}${PAGE}?item=7`)
     expect(await screen.findByText('Enlace copiado')).toBeTruthy()
   })
 })
@@ -197,9 +257,9 @@ describe('the help and the link of the drawer', () => {
 
     expect(drawerHelp(open)?.getAttribute('href')).toBe('/docs/ajustes/item')
     expect(drawerHelp(open)?.getAttribute('target')).toBe('_blank')
-    expect(
-      screen.getByRole('link', { name: HELP_LABEL }).getAttribute('href'),
-    ).toBe('/docs/ajustes')
+    expect(screen.getByRole('link', { name: HELP_LABEL }).getAttribute('href')).toBe(
+      '/docs/ajustes',
+    )
     expect(within(open).getByRole('button', { name: COPY_LABEL })).toBeTruthy()
   })
 
