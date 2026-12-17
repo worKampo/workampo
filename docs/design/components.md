@@ -44,7 +44,7 @@ shadcn `Button`. Height 36 / 44, small 32 / 40, padding 0 16 (small 0 12), radiu
 4. **Quiet** (background on hover): an icon-only action in the chrome, the title tools beside the `h1` (copy link and help) and the `…` of a table row.
 5. **Ghost** (underlined): only «Descartar».
 
-There is no button with a mid-tone fill: that tone marks a state (a chosen stat, a checked segment), never an action, so it does not compete with the primary and the secondary.
+There is no button with a mid-tone fill: that tone marks a state (a chosen stat, a checked segment), never an action, so it does not compete with the primary and the secondary. The one exception is **Staff** (`--warn-dot` fill, the person, 2026-12-17: «Excepción de soporte»): the primary of a staff session's own actions, such as entering a company as support, so that a staff action never looks like the company's own.
 
 **Icon or text** (the person, 2026-12-17: «lo de los iconos aplica a todo, icono cuando se pueda y texto si no es intuitivo»), for the app and the backoffice:
 
