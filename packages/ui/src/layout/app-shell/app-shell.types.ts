@@ -22,8 +22,10 @@ export type Slots = {
   /** The ⓘ button, between the notifications and the search at the end of the top row. */
   tools?: ReactNode
   nav: ReactNode
-  /** The foot. */
+  /** The foot: the account, with `recent` above it. */
   user: ReactNode
+  /** «Recientes»: a `RecentSection`, above the account in the foot; not on the rail. */
+  recent?: ReactNode
   search?: ReactNode
   notifications?: ReactNode
 }

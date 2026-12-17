@@ -7,6 +7,7 @@ import { useCompanyContext } from '#app/use-cases/companies/workspace/read-conte
 import { AccountMenu } from '../../../_shared/account-menu/account-menu'
 import { useAccountSignOut } from '../../../_shared/account-menu/account-sign-out.hook'
 import { DocumentTitleProvider } from '../../../_shared/document-title/document-title'
+import { CompanyRecent } from '../../../_shared/menu/company-recent'
 import { CompanySection } from '../../../_shared/menu/company-section'
 import { CoreMenuIcons } from '../../../_shared/menu/core-menu-icons'
 import { AboutMenu } from './about-menu'
@@ -85,6 +86,9 @@ export function CompanyShell() {
               <Items key={module} slug={slug} NavLink={RouterNavItem} />
             ))}
           </>
+        }
+        recent={
+          <CompanyRecent slug={slug} role={company.role} scope={`app:${slug}:${me?.id ?? ''}`} />
         }
         user={
           <AccountMenu

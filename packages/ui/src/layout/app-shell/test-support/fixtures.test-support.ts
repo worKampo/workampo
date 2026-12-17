@@ -81,6 +81,8 @@ export type Options = Partial<{
   away: boolean
   name: string
   user: ReactNode
+  // The foot's «Recientes»: a `RecentSection`.
+  recent: ReactNode
   topbar: ReactNode
   search: ReactNode
   notifications: ReactNode

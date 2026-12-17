@@ -22,6 +22,7 @@ export function Sidebar({
   notifications,
   nav,
   user,
+  recent,
 }: Slots & {
   labels: AppShellLabels
   collapsed: boolean
@@ -96,6 +97,7 @@ export function Sidebar({
                 </div>
               </nav>
               <div className={cx('flex w-full shrink-0 flex-col', rail && 'items-center')}>
+                {recent}
                 {user}
               </div>
             </div>

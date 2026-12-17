@@ -75,6 +75,7 @@ export function View({ options, collapsed, onCollapsedChange, open, onOpenChange
         </>
       }
       user={user}
+      recent={options.recent}
       topbar={options.topbar}
       notifications={options.notifications}
       search={options.search}
