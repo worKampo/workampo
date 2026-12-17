@@ -1,10 +1,10 @@
 # Progress
 
 PRD #381 · Ticket #369 drawer-enlace-y-ayuda-junto-al-titulo · Branch: feature/369-drawer-enlace-y-ayuda-junto-al-titulo
-Step: Define › Tasks
-Done in this step: UI section in the issue (mockup approved, no stop); .work/tasks.md with the agreed API
-In progress: T1 (test designer: living spec @wip(#369) and failing tests)
-Next: Tasks: T1 by the test-designer, then the reviewer's spec pass, then wave 2 (T2 [P] T4)
+Step: Build › Verify
+Done in this step: T1–T6 committed, pnpm check green (signed-in shell budget raised to 145,100 in its own commit)
+In progress: —
+Next: Verify: reviewer passes spec and ui on git diff master...HEAD, then the verification package, then Document and pnpm work pr
 Waiting for human: —
 Open questions: —
-Updated: 2026-12-17 14:10
+Updated: 2026-12-17 15:40
