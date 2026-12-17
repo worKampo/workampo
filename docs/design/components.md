@@ -20,10 +20,11 @@ shadcn `Button`. Height 36 / 44, small 32 / 40, padding 0 16 (small 0 12), radiu
 | Variant | Look | shadcn variant | Use |
 |---|---|---|---|
 | Primary | `--ui` fill, `--on-ui` text; hover `--ui-hover` | `default` | The one main action of a view |
+| Inverted | The primary on a dark surface: `--bg` fill, `--text` text; its secondary is a `--bg` border and text | new `inverted` | Only on a dark surface (the docked save bar, a dark band of the web); not a level of its own |
 | Secondary | Transparent, 1 px `--border-hard`, `--text-1b`; hover border and text `--text` | `outline` | Other actions, Cancel |
 | Ghost | Transparent, underlined `--text-1` | `link` | Low-weight inline actions: Discard |
-| Quiet | Transparent; hover `--nav-hover` | `ghost` | Toolbar and row actions, icon buttons in chrome |
-| Subtle | Transparent, 1 px transparent border; hover 1 px `--border-hard` like Secondary; on touch (no hover) always a soft 1 px `--border` | new `subtle` | Icon-only actions inside content, like copying the error reference |
+| Quiet | Transparent; hover `--nav-hover` | `ghost` | Icon buttons in the chrome: sidebar, header and the `…` of a table row |
+| Subtle | Transparent, 1 px transparent border; hover 1 px `--border-hard` like Secondary; on touch (no hover) always a soft 1 px `--border` | new `subtle` | Icon-only actions inside content: a list's toolbar, a card, a drawer, copying the error reference |
 | Danger | `--neg` fill, `--on-neg` text | `destructive` | Final confirm of a destructive action |
 | Danger outline | `--neg-border` border, `--neg` text; hover fills `--neg` | new `destructive-outline` | Opens a destructive flow (Remove member…) |
 | Icon-only | Square 32 / 44, any variant | `size="icon"` | Secondary page actions and row menus |
@@ -32,6 +33,23 @@ shadcn `Button`. Height 36 / 44, small 32 / 40, padding 0 16 (small 0 12), radiu
 
 - Icon-only buttons always have `aria-label` and a tooltip with the same text.
 - One primary per view. Discard (drop unsaved edits) is not Cancel (close without acting).
+
+**Which button** (the person, 2026-12-17: «sí a las dos»), by weight, for the app, the backoffice and the web:
+
+1. **Primary**: the action of the view's task, one per view. On a dark surface it is inverted, still the primary.
+2. **Secondary** (border): every other action with a text, such as «Cancelar», «Renovar enlace» or «Exportar»; **Danger outline** when it opens a destructive flow, **Danger** for its final confirm.
+3. **Subtle** (border on hover): an icon-only action inside content.
+4. **Quiet** (background on hover): an icon-only action in the chrome.
+5. **Ghost** (underlined): only «Descartar» and an action inside a sentence.
+
+There is no button with a mid-tone fill: that tone marks a state (a chosen stat, a checked segment), never an action, so it does not compete with the primary and the secondary.
+
+**Icon or text** (the person, 2026-12-17: «lo de los iconos aplica a todo, icono cuando se pueda y texto si no es intuitivo»), for the app and the backoffice:
+
+- **Icon only**, with its tooltip and `aria-label`, when the icon is understood alone and destroys nothing: print, export or download, filters, views, more options, close, copy.
+- **Text** (with or without an icon) for what an icon alone would not say, such as the verbs of a page («Invitar», «Renovar enlace»), and for every destructive action.
+- In a menu every item has an icon and a text.
+- In a bar, the actions with a text come first and the icon-only ones last, after a separator line.
 - A link that navigates is an `<a>` styled as a button, never a button inside a link.
 - Busy (`aria-busy`): the button keeps its variant colours and its focus, with a 16 px spinner before the label and `cursor: progress`; it never fades (`opacity`), which reads as disabled. The spinner is `--info` (blue says «working», [patterns](patterns.md#feedback-and-status-colour)), except in the primary and danger buttons, where blue does not show on ink or red: there it takes the text colour. The spinner does not turn with reduced motion; an exception the [motion rule](patterns.md#motion) keeps. A second press is ignored by the caller, not by disabling the button (ticket 208).
 
