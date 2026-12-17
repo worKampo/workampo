@@ -7,6 +7,7 @@ export const REPO = 'repos/worKampo/workampo'
 export const FETCH =
   'git fetch https://github.com/worKampo/workampo.git refs/heads/master:refs/remotes/origin/master'
 export const DIFF = 'git diff --name-only -z origin/master...HEAD'
+export const BEHIND = 'git rev-list --count HEAD..origin/master'
 // The first page and the next: a key is a prefix, so `${RECENT}` answers every page alike.
 export const RECENT = `gh api ${REPO}/issues/comments?sort=updated&direction=desc&per_page=100&since=2026-11-17T10:42:00Z&page=`
 export const YAML = `language: es-ES
@@ -32,6 +33,8 @@ export function prResponses({ plan, tasks, changed = sources(3), recent = [] }) 
     [`gh api ${REPO}/issues/15/comments`]: '',
     [FETCH]: '',
     [DIFF]: changed.map((file) => `${file}\0`).join(''),
+    // Ticket 521: up to date with master unless a test says otherwise.
+    [BEHIND]: '0\n',
     [RECENT]: recent,
     'pnpm check': '',
     'git cat-file -e HEAD:': '',
