@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
-import type { ReactNode } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import { expect, it } from 'vitest'
 import { CardScreen } from './card-screen'
 
@@ -141,4 +141,26 @@ it('CardScreen logo name has «wor» in normal weight and «Kampo» in a heavier
   const wor = within(screen.getByRole('banner')).getByText('wor')
   expect(kampo.className).toMatch(/(^|\s)font-semibold(\s|$)/)
   expect(wor.className).not.toMatch(/font-(semibold|bold|medium)/)
+})
+
+// Ticket #359: the title tools of a card screen (more in title-tools.test.tsx). TitleToolsProvider does not exist yet.
+it.fails('@id:companies-359-5 E5 CardScreen shows the help link after its h1, inside the card', async () => {
+  const layout = await import('./layout')
+  const Provider = (layout as Record<string, unknown>).TitleToolsProvider as ComponentType<{
+    value: { help: { href: string; label: string; tooltip: string } }
+    children: ReactNode
+  }>
+  const label = 'Ayuda sobre esta página (se abre en otra pestaña)'
+
+  render(
+    <Provider
+      value={{ help: { href: '/docs/companies', label, tooltip: 'Ayuda sobre esta página' } }}
+    >
+      <CardScreen title="Elige una empresa">form</CardScreen>
+    </Provider>,
+  )
+
+  const card = document.querySelector('[data-slot="card"]')
+  expect(card?.contains(screen.getByRole('link', { name: label }))).toBe(true)
+  expect(screen.getByRole('heading', { level: 1, name: 'Elige una empresa' })).toBeTruthy()
 })
