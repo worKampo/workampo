@@ -59,5 +59,16 @@
     "copy_link": "Copy link",
     "help": "Help about this page",
     "help_new_tab": "Help about this page (opens in another tab)"
+  },
+  "drawer": {
+    "close": "Close",
+    "help": "Help about this panel",
+    "help_new_tab": "Help about this panel (opens in another tab)",
+    "discard": {
+      "title": "Discard the changes?",
+      "text": "The changes you made will not be saved.",
+      "keep": "Keep editing",
+      "confirm": "Discard"
+    }
   }
 }

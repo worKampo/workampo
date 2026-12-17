@@ -65,5 +65,17 @@
     "help": "Tooltip of the '?' link next to a page title that opens the help article of the page.",
     "help_new_tab": "Accessible name of the same link; it says that the help opens in another tab. Same text as help plus the parenthesis.",
     "_screen": "Two small tools after the title of a page: the help of the page and copying its link."
+  },
+  "drawer": {
+    "close": "Tooltip and accessible name of the icon-only X button that closes a side panel (drawer). One word, imperative.",
+    "help": "Tooltip of the '?' link in the header of a side panel that opens the help article of that panel.",
+    "help_new_tab": "Accessible name of the same link; it says that the help opens in another tab. Same text as help plus the parenthesis.",
+    "discard": {
+      "title": "Title of the question asked when closing a side panel that has unsaved changes. A question.",
+      "text": "Explanation under that title: what happens to the changes if the person discards them.",
+      "keep": "Button that cancels closing and goes back to the panel. Imperative, neutral.",
+      "confirm": "Button that closes the panel and drops the changes. Imperative, one word."
+    },
+    "_screen": "Side panel opened over a page (a record's detail or form): its close button, its two small tools (help and copy link) and the question asked before losing unsaved changes."
   }
 }

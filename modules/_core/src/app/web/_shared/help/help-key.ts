@@ -1,5 +1,5 @@
 import type { AnyRoute } from '@tanstack/react-router'
-import type { PageMeta } from '../router/page-meta'
+import type { DrawerMeta, PageMeta } from '../router/page-meta'
 
 type HelpTarget = { key: string; section?: string }
 
@@ -39,6 +39,23 @@ export function helpKeyOf(
   return own.section ? { key, section: own.section } : { key }
 }
 
+// biome-ignore lint/complexity/useMaxParams: the route, the drawer, its search and the options read as one call.
+export function drawerHelpKeyOf(
+  route: { fullPath: string; staticData?: PageMeta | undefined },
+  drawer: DrawerMeta,
+  search: Record<string, unknown> = {},
+  options: { prefix?: string } = {},
+): HelpTarget | null {
+  if (drawer.help === false) return null
+  const page = helpKeyOf(route, search, options)
+  if (!page) return null
+  if (drawer.help === undefined) return { key: `${page.key}/${drawer.param}` }
+
+  const [own = '', section] = drawer.help.split('#')
+  const key = own === '' ? page.key : `${options.prefix ?? ''}${own}`
+  return section ? { key, section } : { key }
+}
+
 export function helpHref({ key, section }: HelpTarget): string {
   return `/docs/${key}${section ? `#${section}` : ''}`
 }
@@ -73,17 +90,18 @@ export function appHelpKeys(routeTree: AnyRoute, options: { prefix?: string } = 
     }
     const target = helpKeyOf({ fullPath, staticData: route.options?.staticData }, {}, options)
     if (!target) return
-    const tabs = route.options?.staticData?.tabs
-    if (tabs) {
-      for (const tab of tabs) {
-        const tabbed = helpKeyOf(
-          { fullPath, staticData: route.options?.staticData },
-          { tab },
-          options,
-        )
-        if (tabbed) keys.add(tabbed.key)
+    const staticData = route.options?.staticData
+    const searches: Record<string, unknown>[] = staticData?.tabs
+      ? staticData.tabs.map((tab) => ({ tab }))
+      : [{}]
+    for (const search of searches) {
+      const page = helpKeyOf({ fullPath, staticData }, search, options)
+      if (page) keys.add(page.key)
+      for (const drawer of staticData?.drawers ?? []) {
+        const drawerKey = drawerHelpKeyOf({ fullPath, staticData }, drawer, search, options)
+        if (drawerKey) keys.add(drawerKey.key)
       }
-    } else keys.add(target.key)
+    }
   }
   visit(routeTree as TreeRoute, '/')
   return [...keys].sort()
