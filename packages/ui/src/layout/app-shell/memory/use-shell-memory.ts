@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { forgetRecentPages } from './use-recent-pages'
 
 const PREFIX = 'workampo:menu:'
 const OLD_SIDEBAR_KEY = 'workampo:sidebar'
@@ -117,6 +118,7 @@ export function useShellMemory(scope: string): ShellMemory {
 
 /** Sign-out and account switch: forget every menu memory and the old sidebar one. */
 export function clearShellMemory() {
+  forgetRecentPages()
   try {
     const keys: string[] = []
     for (let index = 0; index < localStorage.length; index += 1) {

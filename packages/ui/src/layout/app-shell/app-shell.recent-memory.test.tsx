@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { useRecentPages } from './memory/use-recent-pages'
+import { forgetRecentPages, useRecentPages } from './memory/use-recent-pages'
 import { clearShellMemory } from './memory/use-shell-memory'
 import { MEMORY_PREFIX } from './test-support/fixtures.test-support'
 
@@ -10,6 +10,7 @@ const SCOPE = 'app:northwind:u1'
 const KEY = `${MEMORY_PREFIX}recent:${SCOPE}`
 
 afterEach(() => {
+  forgetRecentPages()
   vi.restoreAllMocks()
   localStorage.clear()
 })
@@ -104,6 +105,25 @@ it('a change of scope shows the list of the new one', () => {
   rerender({ scope: 'app:acme:u1' })
 
   expect(result.current.ids).toEqual(['roles'])
+})
+
+it('a browser that refuses storage keeps the visit for the next mount, until sign-out', () => {
+  vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+    throw new Error('blocked')
+  })
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new Error('blocked')
+  })
+  const first = open()
+  act(() => first.result.current.visit('team'))
+  first.unmount()
+
+  expect(open().result.current.ids).toEqual(['team'])
+
+  vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => undefined)
+  clearShellMemory()
+
+  expect(open().result.current.ids).toEqual([])
 })
 
 it('a browser that refuses storage still gives the list for the visit', () => {

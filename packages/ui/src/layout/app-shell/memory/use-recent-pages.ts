@@ -12,6 +12,15 @@ export type RecentPages = {
   visit: (id: string) => void
 }
 
+// What this visit saw, per scope, outside any mount: the side menu and the sidebar are different mounts, and a
+// browser that refuses storage must still show the second what the first saw. Signing out forgets it.
+const seen = new Map<string, string[]>()
+
+/** Sign-out: forget what this visit kept for the browsers that refuse storage. */
+export function forgetRecentPages() {
+  seen.clear()
+}
+
 function read(scope: string): string[] {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(PREFIX + scope) ?? 'null')
@@ -19,11 +28,12 @@ function read(scope: string): string[] {
     const ids = value.filter((id): id is string => typeof id === 'string')
     return [...new Set(ids)].slice(0, KEPT)
   } catch {
-    return []
+    return seen.get(scope) ?? []
   }
 }
 
 function write(scope: string, ids: readonly string[]) {
+  seen.set(scope, [...ids])
   try {
     localStorage.setItem(PREFIX + scope, JSON.stringify(ids))
   } catch {
