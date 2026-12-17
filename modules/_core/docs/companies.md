@@ -459,7 +459,7 @@ Rule: En el móvil y la tableta el menú lleva la misma fila de arriba y se cier
     Then veo Inicio y «Sobre worKampo» arriba
     And al deslizar el menú hacia la izquierda se cierra
 
-@wip(#448)
+@issue(#448)
 Rule: «Recientes», en el pie del menú, enseña las últimas páginas que he abierto y solo las que puedo abrir
 
   @id:companies-448-1
