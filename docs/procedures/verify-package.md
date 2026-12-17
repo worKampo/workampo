@@ -26,7 +26,7 @@ In the issue's "Work log":
 
 The person should not be the first to see that the app does not look like the approved mockup (the person, 2026-12-07, ticket 323, from ticket 313). Before moment 2, the session opens the `prototype` and the app side by side in the built-in browser and compares them.
 
-- **When**: the ticket touches the UI and its issue names an approved mockup, with its path in the `prototype`. A ticket that does not touch the UI, or has no mockup there, does not open the `prototype` and its package has no section.
+- **When**: the ticket touches the UI and its issue names an approved mockup, with its path in the `prototype` and its commit; the comparison opens that commit, not the prototype as it is now. A ticket that does not touch the UI, or has no mockup there, does not open the `prototype` and its package has no section.
 - **How to open them**: the `prototype` with the `prototype` configuration of `.claude/launch.json` (port 8770); the app with `pnpm work run --keep-data` (port 8787 in `ticket`, 8788 in `ticket2`) and the `app` configuration of `.claude/launch.json` (`ticket2` in `ticket2`), which joins the running app. Each in its own tab, with `resize_window` for each size.
 - **What to compare**: each screen and state of the ticket, at desktop, tablet and mobile, in light and dark.
 - **Variant per size**: the `prototype` pages have one file per size (`*.tablet.dc.html` and the others). Open the variant of the size being compared; a page that looks not responsive has a variant, so tablet is never skipped for that reason. If the mockup is a single adaptive HTML with no file per size, that same file is compared at each size.
