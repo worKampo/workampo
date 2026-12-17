@@ -1,10 +1,10 @@
 # Progress
 
 PRD #380 · Ticket #505 una-migracion-solo-aditiva-fuera-del · Branch: feature/505-una-migracion-solo-aditiva-fuera-del
-Step: Define › Tasks
-Done in this step: Security section in the issue; .work/tasks.md with the interfaces fixed
-In progress: T1 (test designer)
-Next: commit T1's failing tests, then wave 2 (T2, the analyzer)
+Step: Build › Implement · wave 2 of 5
+Done in this step: T1 (69102b2)
+In progress: T2 (implementer)
+Next: commit T2, then wave 3 (T3, the tag in criticalFiles)
 Waiting for human: —
 Open questions: —
-Updated: 2026-12-17 08:40
+Updated: 2026-12-17 09:20
