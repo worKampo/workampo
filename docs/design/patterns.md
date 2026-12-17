@@ -172,6 +172,8 @@ Every drawer of the app and the backoffice is the one [Drawer](components.md#dra
 
 Esc closes only the layer on top, as its own close would: a dialog over a drawer closes and the drawer stays; a menu open inside a drawer closes before the drawer. The filters, the command palette and the side menu close with a click outside, since nothing is lost. Why: a click outside is often accidental (dragging to select text, for example) and would lose what was typed, and one rule for every drawer is more predictable; Carbon, Atlassian and Salesforce do the same in their task panels.
 
+**The page under an open drawer or dialog does not scroll** (the person, 2026-12-17; ticket 530). Neither the wheel over the scrim nor reaching the end of the panel's content scrolls the page; the bar's gap stays reserved, so the page does not jump on opening or closing. The panel's own content (a drawer's body, a long dialog) does scroll, and that scroll does not chain to the page. The rule lives in the shared styles and components (`html:has(dialog:modal)`, `overscroll-contain` on the drawer's body and the dialog), so every drawer and dialog has it.
+
 ## Motion
 
 Everything that opens or closes has an effect, now and in every future screen; nothing moves for a user who asked for reduced motion (the person, 2026-12-07 and 2026-12-12; ticket 310). Every design says what opens or closes and which effect of this rule it takes ([design-ui](../procedures/design-ui.md#produces)).
