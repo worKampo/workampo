@@ -20,11 +20,12 @@ shadcn `Button`. Height 36 / 44, small 32 / 40, padding 0 16 (small 0 12), radiu
 | Variant | Look | shadcn variant | Use |
 |---|---|---|---|
 | Primary | `--ui` fill, `--on-ui` text; hover `--ui-hover` | `default` | The one main action of a view |
-| Inverted | The primary on a dark surface: `--bg` fill, `--text` text; its secondary is a `--bg` border and text | new `inverted` | Only on a dark surface (the docked save bar, a dark band of the web); not a level of its own |
+| Inverted | The primary on a dark surface: `--bg` fill, `--text` text; its secondary is the Secondary on a dark surface, a `--bg` border and text (the save bar's Discard) | new `inverted` | Only on a dark surface (the docked save bar, a dark band of the web); not a level of its own |
 | Secondary | Transparent, 1 px `--border-hard`, `--text-1b`; hover border and text `--text` | `outline` | Other actions, Cancel |
-| Ghost | Transparent, underlined `--text-1` | `link` | Only Discard |
+| Ghost | Transparent, underlined `--text-1` | `link` | Only Discard on a light surface; on a dark surface Discard is the inverted secondary, and in the «¿Descartar los cambios?» dialog it is Danger |
 | Quiet | Transparent; hover `--nav-hover` | `ghost` | Icon buttons in the chrome: sidebar, header, the title tools beside the `h1` and the `…` of a table row |
 | Subtle | Transparent, 1 px transparent border; hover 1 px `--border-hard` like Secondary; on touch (no hover) always a soft 1 px `--border` | new `subtle` | Icon-only actions inside content: a list's toolbar, a card, a drawer, copying the error reference |
+| Staff | `--warn-dot` fill, `--text` text | new `staff` | The primary of a [staff session](patterns.md#staff-session-d50)'s own actions, such as entering a company as support; the one filled exception to the rule below |
 | Danger | `--neg` fill, `--on-neg` text | `destructive` | Final confirm of a destructive action |
 | Danger outline | `--neg-border` border, `--neg` text; hover fills `--neg` | new `destructive-outline` | Opens a destructive flow (Remove member…) |
 | Icon-only | Square 32 / 44, any variant | `size="icon"` | Secondary page actions and row menus |
@@ -42,7 +43,7 @@ shadcn `Button`. Height 36 / 44, small 32 / 40, padding 0 16 (small 0 12), radiu
 2. **Secondary** (border): every other action with a text, such as «Cancelar» or «Renovar enlace»; **Danger outline** when it opens a destructive flow, **Danger** for its final confirm.
 3. **Subtle** (border on hover): an icon-only action inside content.
 4. **Quiet** (background on hover): an icon-only action in the chrome, the title tools beside the `h1` (copy link and help) and the `…` of a table row.
-5. **Ghost** (underlined): only «Descartar».
+5. **Ghost** (underlined): only «Descartar» on a light surface (on a dark one it is the inverted secondary, in its confirm dialog Danger).
 
 There is no button with a mid-tone fill: that tone marks a state (a chosen stat, a checked segment), never an action, so it does not compete with the primary and the secondary. The one exception is **Staff** (`--warn-dot` fill, the person, 2026-12-17: «Excepción de soporte»): the primary of a staff session's own actions, such as entering a company as support, so that a staff action never looks like the company's own.
 
