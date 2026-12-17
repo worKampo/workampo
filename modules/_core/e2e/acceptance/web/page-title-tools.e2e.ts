@@ -126,7 +126,9 @@ test('@id:companies-359-10 a page that does not exist inside my company has no l
 
   await page.goto(`/c/${slug}/no-existe`)
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Página no encontrada' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'No encontramos esta página' }),
+  ).toBeVisible()
   await expect(page.getByRole('button', { name: COPY })).toHaveCount(0)
   await expect(page.getByRole('link', { name: HELP })).toHaveCount(0)
 })
