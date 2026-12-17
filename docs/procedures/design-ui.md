@@ -34,7 +34,7 @@ The `prototype` (logical name in `project.yaml`) holds every mockup. Its own `RE
 2. **One screen, one name**: a mockup edits the screen it changes, or creates a new one named after the screen, never after the ticket number nor with suffixes such as `-v2` or `-final`. Discarded variants are not kept: they stay in the history.
 3. **Shared pieces**: the common shell and the components of `screens/shared/` (save bar, drawer, the field that saves itself, list…) are imported, never copied; a change is made once and every screen sees it.
 4. **The state of each screen** is a label in `screens.json`: `boceto`, `planificada`, `refinada`, `aprobada`, `en curso` or `construida`. The product session keeps it as the board changes.
-5. **An approved screen is cited with its commit**: the issue names it with its path and the commit (`screens/app/Members.dc.html @ a58476e`), so a later change cannot pass as approved. That is the reference the [approved mockup](#when) rule above reads.
+5. **An approved screen is cited with its commit**: the issue names it with its path and the commit (`screens/app/Members.dc.html @ a58476e`), so a later change cannot pass as approved. That is the reference the [approved mockup](#when) rule above reads. An issue that names an approved mockup without its commit gets it from the product session before the ticket starts.
 
 Who pushes mockups to the prototype as the App is ticket 309, not this section.
 
