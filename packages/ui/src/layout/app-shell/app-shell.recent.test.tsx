@@ -58,6 +58,7 @@ it('the side menu has it in its foot, above the account, in 44 px rows, and choo
   const row = within(block).getByRole('link', { name: 'Equipo' })
 
   expect(row.className.split(/\s+/)).toContain('h-11')
+  expect(block.className.split(/\s+/)).not.toContain('gap-0.5')
   expect(precedes(block, within(dialog).getByRole('button', { name: 'Ana' }))).toBe(true)
 
   fireEvent.click(row)
