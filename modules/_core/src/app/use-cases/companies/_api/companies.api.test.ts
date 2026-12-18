@@ -111,6 +111,39 @@ describe('my companies api', () => {
     expect(Object.fromEntries(url.searchParams)).toEqual({ page: '1', pageSize: '100' })
   })
 
+  // The web sends the resolved values (ticket #394): after it, `listMyCompanies(client, query: ListQuery)`.
+  it.fails('@id:companies-394-6 sends the resolved page, pageSize and sort, and gives items, total and counts', async () => {
+    const answer = {
+      items: [{ name: 'Northwind', slug: 'northwind', url: 'https://app.test/c/northwind/' }],
+      total: 1,
+      counts: {},
+    }
+    const { client, sent } = fakeApi(() => Response.json(answer))
+    const query = { page: 1, pageSize: 100, q: '', sort: 'name', filters: {} }
+
+    expect(await listMyCompanies(client, query)).toEqual(answer)
+    const url = new URL(sent[0]?.url ?? '')
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      page: '1',
+      pageSize: '100',
+      sort: 'name',
+    })
+  })
+
+  it.fails('@id:companies-394-6 sends q only when set', async () => {
+    const { client, sent } = fakeApi(() => Response.json({ items: [], total: 0, counts: {} }))
+    const query = { page: 1, pageSize: 100, q: 'nor', sort: '-name', filters: {} }
+
+    await listMyCompanies(client, query)
+
+    expect(Object.fromEntries(new URL(sent[0]?.url ?? '').searchParams)).toEqual({
+      page: '1',
+      pageSize: '100',
+      q: 'nor',
+      sort: '-name',
+    })
+  })
+
   it('@id:companies-91-2 without a session it fails with the unauthenticated code', async () => {
     const { client } = fakeApi(() => problem({ status: 401, code: 'access.unauthenticated' }))
 
