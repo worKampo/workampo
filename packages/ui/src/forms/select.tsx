@@ -1,10 +1,13 @@
 import type { ComponentProps } from 'react'
 import { cx } from '../_shared/cx'
+import { useLooseControlCheck } from './editing/self-saving'
 import { controlBox } from './field-box'
 import { FormsIcons } from './forms-icons'
 
 // docs/design/components.md, "Fields": same box as Input, chevron at the right, padding-right 32.
 export function Select({ className, children, ...props }: ComponentProps<'select'>) {
+  useLooseControlCheck('Select')
+
   return (
     <div className="relative">
       <select

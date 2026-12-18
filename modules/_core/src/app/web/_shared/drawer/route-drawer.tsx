@@ -48,7 +48,7 @@ export function RouteDrawer({
   param: string
   type?: 'record' | 'form'
   readOnly?: boolean
-  saveBar?: { onSave: () => void; onDiscard: () => void; busy?: boolean }
+  saveBar?: { onSave?: () => void; form?: string; busy?: boolean }
   title: string
   meta?: ReactNode
   dirty?: boolean
@@ -87,12 +87,12 @@ export function RouteDrawer({
       {...(readOnly !== undefined && { readOnly })}
       {...(saveBar && {
         saveBar: {
-          onSave: saveBar.onSave,
-          onDiscard: saveBar.onDiscard,
+          ...(saveBar.onSave && { onSave: saveBar.onSave }),
+          ...(saveBar.form && { form: saveBar.form }),
           busy: saveBar.busy ?? false,
           labels: {
             text: t('drawer.save_bar.text'),
-            discard: t('drawer.save_bar.discard'),
+            cancel: t('drawer.save_bar.cancel'),
             save: t('drawer.save_bar.save'),
             saving: t('drawer.save_bar.saving'),
           },

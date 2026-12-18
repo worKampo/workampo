@@ -2,14 +2,18 @@ import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
 import { cx } from '../../_shared/cx'
 import { Field } from '../field'
 import { Input } from '../input'
+import { leavesToQuestion, useMounted } from './auto-field-guard'
 import { AutoFieldSlot } from './auto-field-slot'
 import { DataField } from './data-field'
-import { useEditSurface } from './edit-surface'
+import { reportMisuse, useEditSurface, usePendingReport } from './edit-surface'
+import { SelfSaving } from './self-saving'
 
 export type AutoFieldResult =
   | { status: 'saved' }
   | { status: 'invalid'; error: string }
   | { status: 'failed' }
+  // The screen asks the person first (a dialog): the saved value comes back, no ✓ and no error.
+  | { status: 'ask' }
 
 export type AutoFieldLabels = { edit: string; hint: string; saved: string }
 
@@ -28,22 +32,21 @@ const SAVED_MS = 1500
 
 const normalize = (value: string) => value.trim().replace(/\s+/g, ' ')
 
-// Vite sets the environment: a test run throws, development logs, production does nothing.
-function misuse(type: string) {
-  const message = `AutoField inside a ${type}: there the data save together, use a Field.`
-  if (import.meta.env?.MODE === 'test') throw new Error(message)
-  if (import.meta.env?.DEV) console.error(message)
-}
-
-// docs/design/components.md, "Field that saves itself": one loose option of a settings page that saves on its own.
+// docs/design/components.md, "Field that saves itself": one datum of a record or a settings page that saves on its own.
 export function AutoField(props: AutoFieldProps) {
   const surface = useEditSurface()
 
-  if (surface && surface.type !== 'settings') misuse(surface.type)
+  if (surface?.type === 'form') {
+    reportMisuse('AutoField inside a form: there the data save together, use a Field.')
+  }
   if (props.readOnly || surface?.readOnly) {
     return <DataField label={props.label}>{props.value}</DataField>
   }
-  return <EditableAutoField {...props} />
+  return (
+    <SelfSaving>
+      <EditableAutoField {...props} />
+    </SelfSaving>
+  )
 }
 
 function EditableAutoField({
@@ -67,7 +70,7 @@ function EditableAutoField({
   const latest = useRef<string | null>(null)
   const escaping = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-
+  const mounted = useMounted()
   useEffect(() => () => clearTimeout(timer.current), [])
 
   // Once the screen passes something other than what was there before the save, the screen is right.
@@ -78,6 +81,8 @@ function EditableAutoField({
   // What a blur that Enter causes must already compare against: the closure's `saved` is the old one.
   const current = useRef(saved)
   current.current = saved
+  // Typed and not saved: closing the record around it asks first.
+  usePendingReport(dirty)
   const showKeys = dirty || error !== null
   // A refused value shows only Esc.
   let keys: 'none' | 'esc' | 'both' = 'none'
@@ -93,6 +98,8 @@ function EditableAutoField({
     }
     saving.current = true
     latest.current = raw
+    setDone(false) // a new attempt: the ✓ of the one before is over
+    clearTimeout(timer.current)
     let result: AutoFieldResult
     try {
       result = await onSave(next)
@@ -113,7 +120,9 @@ function EditableAutoField({
     if (edited) {
       // The person left before the answer: what they typed last saves now. Still in the field, leaving saves it.
       const typed = latest.current
-      if (typed !== null && document.activeElement !== input.current) void commit(typed, false)
+      if (typed !== null && mounted.current && document.activeElement !== input.current) {
+        void commit(typed, false)
+      }
       return
     }
     if (result.status === 'invalid') {
@@ -170,7 +179,9 @@ function EditableAutoField({
             }}
             onKeyDown={onKeyDown}
             onBlur={(event) => {
-              if (!escaping.current) void commit(event.currentTarget.value, false)
+              if (escaping.current) return
+              if (leavesToQuestion(event)) return
+              void commit(event.currentTarget.value, false)
             }}
           />
           <span id={hintId} className="sr-only">

@@ -15,6 +15,9 @@ const VARIANTS = {
   inverted: 'bg-bg text-text hover:bg-bg/85 aria-busy:before:border-current',
   'inverted-secondary': 'border border-bg text-bg hover:bg-bg/15 aria-busy:before:border-current',
   danger: 'bg-neg text-on-neg aria-busy:before:border-current',
+  // Red line and text, filled red on hover; the spinner follows the text colour (docs/design/components.md, "Buttons").
+  'destructive-outline':
+    'border border-neg-border text-neg hover:border-neg hover:bg-neg hover:text-on-neg aria-busy:before:border-current',
 }
 
 const SIZES = {

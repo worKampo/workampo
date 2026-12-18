@@ -1,10 +1,9 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { cx } from '../_shared/cx'
-import { Button } from '../actions/button'
 import { EditSurface } from '../forms/forms'
 import type { TitleTools } from '../layout/title-tools-context'
-import { AlertDialog } from './alert-dialog'
-import { focusFirst, raiseInner } from './drawer-layers'
+import { closeButton, focusFirst, raiseInner } from './drawer-layers'
+import { DrawerDiscard } from './drawer-parts/drawer-discard'
 import { DrawerFoot } from './drawer-parts/drawer-foot'
 import { DrawerHead } from './drawer-parts/drawer-head'
 
@@ -19,15 +18,18 @@ export type DrawerLabels = {
   discard: { title: string; description: string; keep: string; confirm: string }
 }
 
+// `form` is the id of the form in the body: the save button submits it (so its validation runs and Enter in a
+// field saves), and `onSave` is then optional.
 export type DrawerSaveBar = {
-  onSave: () => void
-  onDiscard: () => void
+  onSave?: () => void
+  form?: string
   busy?: boolean
-  labels: { text: string; discard: string; save: string; saving: string }
+  labels: { text: string; cancel: string; save: string; saving: string }
 }
 
-// `type` (docs/design/components.md, "Drawer", "Its type"): a `record` opens announced on its title and shows
-// the docked save bar while it is dirty; a `form`, the default, opens on its first field.
+// `type` (docs/design/components.md, "Drawer", "Its type"): a `record` opens announced on its title and never
+// shows a bar; a `form`, the default, opens on its first field and, with `saveBar`, its foot is the docked bar
+// from the first change.
 export function Drawer({
   open,
   type = 'form',
@@ -60,9 +62,19 @@ export function Drawer({
   const dialog = useRef<HTMLDialogElement>(null)
   const opener = useRef<HTMLElement | null>(null)
   const titleId = useId()
-  const [asking, setAsking] = useState(false)
+  const [asking, setAskingState] = useState(false)
+  // The question as the last event left it: a callback of a piece that is going away must not read an old one.
+  const askingNow = useRef(false)
+  const setAsking = (value: boolean) => {
+    askingNow.current = value
+    setAskingState(value)
+  }
+  // Pieces inside (a field with a text typed) that hold work not yet saved, without the screen wiring `dirty`.
+  const [pendingInside, setPendingInside] = useState(false)
+  // What the pieces report now; `pendingInside` keeps the question's reason until the person answers it.
+  const reported = useRef(false)
   const modal = mode === 'modal'
-  const barShown = saveBar !== undefined && type === 'record' && dirty && !readOnly
+  const barShown = saveBar !== undefined && type === 'form' && dirty && !readOnly
 
   useEffect(() => {
     if (!open || !modal) return
@@ -81,18 +93,31 @@ export function Drawer({
     return () => opener.current?.focus()
   }, [open, modal, type])
 
+  const unsaved = dirty || pendingInside
+
   // A drawer closed or clean while asking (the browser's Back, a save) must not ask on its own later.
-  if (asking && (!open || !dirty)) setAsking(false)
+  if (asking && (!open || !unsaved)) setAsking(false)
+  if (!open && pendingInside) setPendingInside(false)
 
   if (!open) return null
 
   const request = () => {
-    if (dirty) setAsking(true)
+    if (unsaved) setAsking(true)
     else onClose()
   }
 
   const panel = (
-    <EditSurface type={type} readOnly={readOnly}>
+    <EditSurface
+      type={type}
+      readOnly={readOnly}
+      onPendingChange={(pending) => {
+        reported.current = pending
+        // A save in flight answered while the question is open: the answer may be a failure or the screen's own
+        // dialog, so the question stays until the person answers it, and the drawer never closes on its own.
+        if (!pending && askingNow.current && !dirty) return
+        setPendingInside(pending)
+      }}
+    >
       <DrawerHead
         titleId={titleId}
         title={title}
@@ -101,6 +126,9 @@ export function Drawer({
         tools={tools}
         closeLabel={labels.close}
         onClose={request}
+        // While work is pending the press must not take the focus out of the field: leaving it would save the
+        // text before the question, and the question would never show.
+        holdFocus={unsaved}
       />
       <div
         data-drawer-body
@@ -108,28 +136,23 @@ export function Drawer({
       >
         {children}
       </div>
-      <DrawerFoot bar={barShown ? saveBar : undefined} footer={footer} onClose={request} />
-      <AlertDialog
-        open={asking && dirty}
-        title={labels.discard.title}
-        description={labels.discard.description}
-        onCancel={() => setAsking(false)}
-        actions={
-          <>
-            <Button variant="secondary" onClick={() => setAsking(false)}>
-              {labels.discard.keep}
-            </Button>
-            <Button
-              variant="danger"
-              onClick={() => {
-                setAsking(false)
-                onClose()
-              }}
-            >
-              {labels.discard.confirm}
-            </Button>
-          </>
-        }
+      <DrawerFoot
+        bar={barShown ? saveBar : undefined}
+        footer={saveBar && type === 'form' && !readOnly ? undefined : footer}
+        onClose={request}
+      />
+      <DrawerDiscard
+        open={asking && unsaved}
+        labels={labels.discard}
+        returnFocus={() => closeButton(dialog.current)}
+        onKeep={() => {
+          setAsking(false)
+          setPendingInside(reported.current)
+        }}
+        onDiscard={() => {
+          setAsking(false)
+          onClose()
+        }}
       />
     </EditSurface>
   )

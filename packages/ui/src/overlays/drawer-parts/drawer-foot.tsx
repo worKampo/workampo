@@ -2,13 +2,13 @@ import type { ReactNode } from 'react'
 import { SaveBar } from '../../forms/forms'
 
 type Bar = {
-  onSave: () => void
-  onDiscard: () => void
+  onSave?: () => void
+  form?: string
   busy?: boolean
-  labels: { text: string; discard: string; save: string; saving: string }
+  labels: { text: string; cancel: string; save: string; saving: string }
 }
 
-// The drawer's foot: the docked save bar while a record has unsaved changes, else the caller's footer, whose
+// The drawer's foot: the docked save bar while a form has unsaved changes; its «Cancelar» asks like «Cerrar», else the caller's footer, whose
 // `data-drawer-close` elements ask for closing.
 export function DrawerFoot({
   bar,
@@ -26,8 +26,9 @@ export function DrawerFoot({
           docked
           dirty
           busy={bar.busy ?? false}
-          onSave={bar.onSave}
-          onDiscard={bar.onDiscard}
+          {...(bar.onSave && { onSave: bar.onSave })}
+          {...(bar.form && { form: bar.form })}
+          onCancel={onClose}
           labels={bar.labels}
         />
       </div>

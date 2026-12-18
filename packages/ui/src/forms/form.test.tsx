@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 import { Form, FormActions } from './form'
 
@@ -49,5 +50,42 @@ describe('Form', () => {
     const [cancel, create] = [screen.getByRole('link'), screen.getByRole('button')]
 
     expect(cancel.compareDocumentPosition(create) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  // Ticket 542, E9: «Dar de alta» without the birth date marks that field and the focus goes there.
+  function Create({ missing }: { missing: boolean }) {
+    const [invalid, setInvalid] = useState(false)
+
+    return (
+      <Form aria-label="Nuevo animal" onSubmit={() => setInvalid(missing)}>
+        <input aria-label="Crotal" />
+        <input aria-label="Nacimiento" aria-invalid={invalid || undefined} />
+        <input aria-label="Nombre" />
+        <button type="submit">Dar de alta</button>
+      </Form>
+    )
+  }
+
+  it('E9 of ticket 542 on submit the focus goes to the first field marked aria-invalid', async () => {
+    render(<Create missing />)
+
+    screen.getByRole('button', { name: 'Dar de alta' }).focus()
+    fireEvent.submit(screen.getByRole('form', { name: 'Nuevo animal' }))
+
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Nacimiento' })),
+    )
+  })
+
+  it('E9 of ticket 542 with no field marked invalid the focus does not move on submit', async () => {
+    render(<Create missing={false} />)
+
+    const button = screen.getByRole('button', { name: 'Dar de alta' })
+
+    button.focus()
+    fireEvent.submit(screen.getByRole('form', { name: 'Nuevo animal' }))
+    await Promise.resolve()
+
+    expect(document.activeElement).toBe(button)
   })
 })

@@ -2,53 +2,62 @@ import { cx } from '../../_shared/cx'
 import { buttonClassName } from '../../actions/button'
 import { useEditSurface } from './edit-surface'
 
-type SaveBarLabels = { text: string; discard: string; save: string; saving: string }
+export type SaveBarLabels = { text: string; cancel: string; save: string; saving: string }
 
-// The bar of unsaved changes, an inverted surface (docs/design/components.md, "Save bar"). It appears and
-// goes at once, with no motion. Floating on a page, or docked as a drawer's foot.
+// The bar of unsaved changes, an inverted surface (docs/design/components.md, "Save bar"), in two sizes: a
+// create form's (`form`, sticky on a page or `docked` as a drawer's foot) and a group's (`group`, static
+// under its group). It appears and goes at once, with no motion.
 export function SaveBar({
   dirty,
   busy = false,
+  size = 'form',
   docked = false,
   onSave,
-  onDiscard,
+  form,
+  onCancel,
   labels,
 }: {
   dirty: boolean
   busy?: boolean
+  size?: 'form' | 'group'
   docked?: boolean
-  onSave: () => void
-  onDiscard: () => void
+  onSave?: () => void
+  // The id of a form outside the bar (a drawer's body): the save button submits it, so its validation runs.
+  form?: string
+  onCancel: () => void
   labels: SaveBarLabels
 }) {
   const surface = useEditSurface()
 
   if (!dirty || surface?.readOnly) return null
 
+  const group = size === 'group'
+  // Docked, the text is only the region's name: the foot shows «Cancelar» and the button.
+  const showText = group || !docked
+  let layout = 'w-full justify-between rounded-xl py-3 ps-4 pe-3 shadow-(--shadow-float)'
+  if (group) layout = 'w-full justify-between rounded-xl py-2 ps-3.5 pe-2 text-body'
+  if (docked && !group) layout = 'justify-end px-6 py-4 max-sm:px-4'
   const bar = (
     <section
       aria-label={labels.text}
-      className={cx(
-        'flex flex-wrap items-center gap-3 bg-text text-bg',
-        docked
-          ? 'justify-between px-4 py-3'
-          : 'w-max max-w-full justify-center rounded-xl py-3 ps-4 pe-3 shadow-(--shadow-float)',
-      )}
+      className={cx('flex flex-wrap items-center gap-3 bg-text text-bg', layout)}
     >
-      <span className="text-body">{labels.text}</span>
-      <div className={cx('flex flex-wrap gap-2', docked && 'ms-auto')}>
+      {showText && <span className={group ? undefined : 'text-body'}>{labels.text}</span>}
+      <div className={cx('flex flex-wrap gap-2', showText && 'ms-auto')}>
         <button
           type="button"
-          onClick={onDiscard}
+          onClick={onCancel}
           className={buttonClassName({ variant: 'inverted-secondary', size: 'small' })}
         >
-          {labels.discard}
+          {labels.cancel}
         </button>
         <button
-          type="button"
+          type={form ? 'submit' : 'button'}
+          form={form}
           aria-busy={busy || undefined}
-          onClick={() => {
-            if (!busy) onSave()
+          onClick={(event) => {
+            if (busy) event.preventDefault()
+            else onSave?.()
           }}
           className={buttonClassName({ variant: 'inverted', size: 'small' })}
         >
@@ -58,6 +67,6 @@ export function SaveBar({
     </section>
   )
 
-  // Floating: a strip 16 px from the sides keeps the bar's max width at the page's minus 32 px.
-  return docked ? bar : <div className="sticky bottom-4 flex justify-center px-4">{bar}</div>
+  // On a page it stays 16 px above the bottom while scrolling, as wide as the form that holds it.
+  return docked || group ? bar : <div className="sticky bottom-4">{bar}</div>
 }

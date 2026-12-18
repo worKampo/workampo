@@ -18,11 +18,15 @@ const LABELS = {
     confirm: 'Descartar',
   },
 }
-const BAR_LABELS = {
-  text: 'Cambios sin guardar',
-  discard: 'Descartar',
-  save: 'Guardar cambios',
-  saving: 'Guardando…',
+
+const BAR = {
+  onSave: vi.fn(),
+  labels: {
+    text: 'Animal nuevo sin dar de alta',
+    cancel: 'Cancelar',
+    save: 'Dar de alta',
+    saving: 'Guardando…',
+  },
 }
 
 // The browser turns Esc into the dialog's cancel event; jsdom does not.
@@ -33,8 +37,6 @@ async function renderDrawer(props: Partial<PlannedDrawerProps> = {}) {
   const Drawer = await loadDrawer()
   const useEditSurface = await loadUseEditSurface()
   const onClose = vi.fn()
-  const onSave = vi.fn()
-  const onDiscard = vi.fn()
 
   function Probe() {
     const surface = useEditSurface()
@@ -56,23 +58,19 @@ async function renderDrawer(props: Partial<PlannedDrawerProps> = {}) {
   const dialog = await screen.findByRole('dialog', { name: TITLE })
   const surface = () => JSON.parse(screen.getByTestId('surface').textContent ?? '')
 
-  return { dialog, onClose, onSave, onDiscard, surface }
+  return { dialog, onClose, surface }
 }
-
-const bar = (onSave: () => void, onDiscard: () => void) => ({
-  onSave,
-  onDiscard,
-  busy: false,
-  labels: BAR_LABELS,
-})
 
 const question = () => screen.queryByRole('alertdialog', { name: LABELS.discard.title })
 
-describe('Drawer, its type (ticket 453)', () => {
+describe('Drawer, its type (tickets 453 and 542)', () => {
   it('E1 of ticket 453 a record opens with the focus on its title, never on a field or a control', async () => {
     const { dialog, surface } = await renderDrawer({ type: 'record' })
 
-    const title = within(dialog).getByRole('heading', { level: 2, name: TITLE })
+    const title = within(dialog).getByRole('heading', {
+      level: 2,
+      name: TITLE,
+    })
 
     expect(title.getAttribute('tabindex')).toBe('-1')
     await waitFor(() => expect(document.activeElement).toBe(title))
@@ -98,127 +96,112 @@ describe('Drawer, its type (ticket 453)', () => {
     expect(surface().type).toBe('form')
   })
 
-  it('E7 a dirty record with a save bar shows it docked as its foot', async () => {
-    const { dialog, onSave, onDiscard } = await renderDrawer({
-      type: 'record',
-      dirty: true,
-      saveBar: bar(vi.fn(), vi.fn()),
-    })
+  it('E1 of ticket 542 a dirty record shows no bar in its foot, even when it is given a saveBar', async () => {
+    const { dialog } = await renderDrawer({ type: 'record', dirty: true, saveBar: BAR })
 
-    const region = within(dialog).getByRole('region', { name: BAR_LABELS.text })
-
-    expect(region.textContent).toContain(BAR_LABELS.text)
-    expect(within(region).getByRole('button', { name: BAR_LABELS.discard })).toBeTruthy()
-    expect(within(region).getByRole('button', { name: BAR_LABELS.save })).toBeTruthy()
-    expect(onSave).not.toHaveBeenCalled()
-    expect(onDiscard).not.toHaveBeenCalled()
+    expect(within(dialog).queryByRole('region', { name: BAR.labels.text })).toBeNull()
+    expect(within(dialog).queryByRole('button', { name: BAR.labels.save })).toBeNull()
   })
 
-  it('E7 Guardar cambios calls onSave and the record stays open', async () => {
-    const onSave = vi.fn()
-    const onClose = vi.fn()
-    const Drawer = await loadDrawer()
-    render(
-      <Drawer
-        open
-        type="record"
-        dirty
-        title={TITLE}
-        onClose={onClose}
-        labels={LABELS}
-        saveBar={bar(onSave, vi.fn())}
-      >
-        <input aria-label="Nombre" />
-      </Drawer>,
-    )
-
-    fireEvent.click(await screen.findByRole('button', { name: BAR_LABELS.save }))
-
-    expect(onSave).toHaveBeenCalledTimes(1)
-    expect(onClose).not.toHaveBeenCalled()
-    expect(screen.getByRole('dialog', { name: TITLE })).toBeTruthy()
-    expect(question()).toBeNull()
-  })
-
-  it('E7 Descartar calls the bar onDiscard and does not close the record', async () => {
-    const onDiscard = vi.fn()
-    const onClose = vi.fn()
-    const Drawer = await loadDrawer()
-    render(
-      <Drawer
-        open
-        type="record"
-        dirty
-        title={TITLE}
-        onClose={onClose}
-        labels={LABELS}
-        saveBar={bar(vi.fn(), onDiscard)}
-      >
-        <input aria-label="Nombre" />
-      </Drawer>,
-    )
-
-    fireEvent.click(await screen.findByRole('button', { name: BAR_LABELS.discard }))
-
-    expect(onDiscard).toHaveBeenCalledTimes(1)
-    expect(onClose).not.toHaveBeenCalled()
-  })
-
-  it('E7 a busy bar reads Guardando… and a second click does not save again', async () => {
-    const onSave = vi.fn()
-    const { dialog } = await renderDrawer({
-      type: 'record',
-      dirty: true,
-      saveBar: { ...bar(onSave, vi.fn()), busy: true },
-    })
-
-    const save = within(dialog).getByRole('button', { name: BAR_LABELS.saving })
-
-    expect(save.getAttribute('aria-busy')).toBe('true')
-    fireEvent.click(save)
-    expect(onSave).not.toHaveBeenCalled()
-  })
-
-  it('E7 a clean record has no bar', async () => {
-    const { dialog, surface } = await renderDrawer({
-      type: 'record',
-      dirty: false,
-      saveBar: bar(vi.fn(), vi.fn()),
-    })
-
-    expect(surface().type).toBe('record')
-    expect(within(dialog).queryByRole('region', { name: BAR_LABELS.text })).toBeNull()
-  })
-
-  it('a form keeps its footer: no bar even when dirty and given one', async () => {
+  it('E1 of ticket 542 a form with a footer and no saveBar keeps its footer and shows no bar', async () => {
     const { dialog } = await renderDrawer({
       type: 'form',
       dirty: true,
-      saveBar: bar(vi.fn(), vi.fn()),
       footer: <button type="button">Pie</button>,
     })
 
-    expect(within(dialog).queryByRole('region', { name: BAR_LABELS.text })).toBeNull()
+    expect(within(dialog).queryByRole('region')).toBeNull()
     expect(within(dialog).getByRole('button', { name: 'Pie' })).toBeTruthy()
   })
 
-  it('E9 a read-only record has no bar even when dirty, and tells its surface', async () => {
-    const { dialog, surface } = await renderDrawer({
+  it('E9 of ticket 542 a form with a saveBar opens clean with no foot and no bar', async () => {
+    const { dialog } = await renderDrawer({ type: 'form', saveBar: BAR })
+
+    expect(within(dialog).queryByRole('region')).toBeNull()
+    expect(dialog.querySelector('[data-drawer-foot]')).toBeNull()
+  })
+
+  it('E9 of ticket 542 with the first change its foot is the docked bar with Cancelar and «Dar de alta»', async () => {
+    const { dialog } = await renderDrawer({ type: 'form', dirty: true, saveBar: BAR })
+
+    const foot = dialog.querySelector<HTMLElement>('[data-drawer-foot]')
+    const region = within(dialog).getByRole('region', { name: BAR.labels.text })
+
+    expect(foot?.contains(region)).toBe(true)
+    expect(
+      within(region)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Cancelar', 'Dar de alta'])
+    expect(region.textContent).not.toContain(BAR.labels.text)
+  })
+
+  it('E9 of ticket 542 «Dar de alta» calls onSave, and busy it reads Guardando… and ignores a press', async () => {
+    const onSave = vi.fn()
+    const { dialog } = await renderDrawer({
+      type: 'form',
+      dirty: true,
+      saveBar: { ...BAR, onSave, busy: true },
+    })
+
+    expect(within(dialog).queryByRole('button', { name: 'Dar de alta' })).toBeNull()
+    fireEvent.click(within(dialog).getByRole('button', { name: BAR.labels.saving }))
+    expect(onSave).not.toHaveBeenCalled()
+  })
+
+  it('E9 of ticket 542 the bar «Cancelar» asks «¿Descartar los cambios?» and does not close directly', async () => {
+    const { dialog, onClose } = await renderDrawer({ type: 'form', dirty: true, saveBar: BAR })
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+
+    expect(await screen.findByRole('alertdialog', { name: LABELS.discard.title })).toBeTruthy()
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('E9 of ticket 542 discarding that question closes the drawer, and «Seguir editando» keeps it open', async () => {
+    const { dialog, onClose } = await renderDrawer({ type: 'form', dirty: true, saveBar: BAR })
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+    const asking = await screen.findByRole('alertdialog', { name: LABELS.discard.title })
+
+    fireEvent.click(within(asking).getByRole('button', { name: LABELS.discard.keep }))
+    expect(onClose).not.toHaveBeenCalled()
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+    fireEvent.click(
+      within(await screen.findByRole('alertdialog', { name: LABELS.discard.title })).getByRole(
+        'button',
+        { name: LABELS.discard.confirm },
+      ),
+    )
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('E9 of ticket 542 a read-only form shows no bar, even dirty', async () => {
+    const { dialog } = await renderDrawer({
+      type: 'form',
+      readOnly: true,
+      dirty: true,
+      saveBar: BAR,
+    })
+
+    expect(within(dialog).queryByRole('region', { name: BAR.labels.text })).toBeNull()
+  })
+
+  it('E9 a read-only record tells its surface', async () => {
+    const { surface } = await renderDrawer({
       type: 'record',
       readOnly: true,
       dirty: true,
-      saveBar: bar(vi.fn(), vi.fn()),
     })
 
     expect(surface()).toEqual({ type: 'record', readOnly: true })
-    expect(within(dialog).queryByRole('region', { name: BAR_LABELS.text })).toBeNull()
   })
 
-  it('E8 of ticket 453 closing a dirty record with Cerrar asks «¿Descartar los cambios?»', async () => {
+  it('E5 of ticket 542 closing a dirty record with Cerrar asks «¿Descartar los cambios?»', async () => {
     const { dialog, onClose, surface } = await renderDrawer({
       type: 'record',
       dirty: true,
-      saveBar: bar(vi.fn(), vi.fn()),
     })
 
     expect(surface().type).toBe('record')
@@ -228,11 +211,10 @@ describe('Drawer, its type (ticket 453)', () => {
     expect(onClose).not.toHaveBeenCalled()
   })
 
-  it('E8 of ticket 453 Esc on a dirty record asks too', async () => {
+  it('E5 of ticket 542 Esc on a dirty record asks too', async () => {
     const { dialog, onClose, surface } = await renderDrawer({
       type: 'record',
       dirty: true,
-      saveBar: bar(vi.fn(), vi.fn()),
     })
 
     expect(surface().type).toBe('record')
@@ -242,7 +224,7 @@ describe('Drawer, its type (ticket 453)', () => {
     expect(onClose).not.toHaveBeenCalled()
   })
 
-  it('a clean record closes at once with Cerrar', async () => {
+  it('E5 of ticket 542 a clean record closes at once with Cerrar, without asking', async () => {
     const { dialog, onClose, surface } = await renderDrawer({ type: 'record' })
 
     expect(surface().type).toBe('record')

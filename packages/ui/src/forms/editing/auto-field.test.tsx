@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AutoFieldResult } from './test-support/planned.test-support'
-import { loadAutoField, loadEditSurface } from './test-support/planned.test-support'
+import { loadAutoField, loadAutoFieldAsking } from './test-support/planned.test-support'
 
 afterEach(() => {
   vi.useRealTimers()
@@ -20,7 +20,12 @@ type Save = (value: string) => Promise<AutoFieldResult> | AutoFieldResult
 
 async function setup(
   onSave: Save = vi.fn<Save>(() => ({ status: 'saved' })),
-  props: { value?: string; placeholder?: string; maxLength?: number; help?: string } = {},
+  props: {
+    value?: string
+    placeholder?: string
+    maxLength?: number
+    help?: string
+  } = {},
 ) {
   const AutoField = await loadAutoField()
   const view = render(
@@ -38,7 +43,7 @@ async function setup(
 const flush = () => act(async () => {})
 
 describe('AutoField', () => {
-  it('E3 an input labelled by its label shows the saved value and a hidden hint tied to it', async () => {
+  it('E3 of ticket 453 an input labelled by its label shows the saved value and a hidden hint tied to it', async () => {
     const { input } = await setup()
 
     expect(input.value).toBe('Nave 1')
@@ -48,7 +53,7 @@ describe('AutoField', () => {
     expect(input.getAttribute('aria-describedby')?.split(' ')).toContain(hint.id)
   })
 
-  it('E3 entering the field without a change shows no keys; changing the value shows Enter and Esc', async () => {
+  it('E3 of ticket 453 entering the field without a change shows no keys; changing the value shows Enter and Esc', async () => {
     const { input, type, keys } = await setup()
 
     input.focus()
@@ -64,7 +69,7 @@ describe('AutoField', () => {
     expect(keys()).toEqual([])
   })
 
-  it('E4 Enter with a changed value saves it once, trimmed and collapsed, and shows a ✓ for 1.5 s', async () => {
+  it('E4 of ticket 453 Enter with a changed value saves it once, trimmed and collapsed, and shows a ✓ for 1.5 s', async () => {
     vi.useFakeTimers()
     const { type, enter, onSave } = await setup()
 
@@ -131,7 +136,9 @@ describe('AutoField', () => {
     const onSave = vi.fn<Save>(() => ({ status: 'saved' }))
     const props = { label: LABEL, onSave, labels: LABELS }
     const { rerender } = render(<AutoField {...props} value="A" />)
-    const input = screen.getByRole<HTMLInputElement>('textbox', { name: LABEL })
+    const input = screen.getByRole<HTMLInputElement>('textbox', {
+      name: LABEL,
+    })
 
     input.focus()
     fireEvent.change(input, { target: { value: 'B' } })
@@ -197,7 +204,7 @@ describe('AutoField', () => {
     expect(screen.queryByText('Vacío')).toBeNull()
   })
 
-  it('E4 leaving the field with a changed value saves it too', async () => {
+  it('E4 of ticket 453 leaving the field with a changed value saves it too', async () => {
     const { input, type, onSave } = await setup()
 
     input.focus()
@@ -209,7 +216,7 @@ describe('AutoField', () => {
     expect(onSave).toHaveBeenCalledWith('Nave 2')
   })
 
-  it('E4 the same value as the saved one, after trimming, saves nothing', async () => {
+  it('E4 of ticket 453 the same value as the saved one, after trimming, saves nothing', async () => {
     const { input, type, enter, onSave } = await setup()
 
     input.focus()
@@ -221,7 +228,7 @@ describe('AutoField', () => {
     expect(onSave).not.toHaveBeenCalled()
   })
 
-  it('E5 Esc with a changed value puts back the saved one and saves nothing', async () => {
+  it('E5 of ticket 453 Esc with a changed value puts back the saved one and saves nothing', async () => {
     const { input, type, esc, keys, onSave } = await setup()
 
     input.focus()
@@ -234,7 +241,7 @@ describe('AutoField', () => {
     expect(onSave).not.toHaveBeenCalled()
   })
 
-  it('E6 a refused value stays with the error, the focus stays, only Esc shows; Esc puts back the saved one', async () => {
+  it('E6 of ticket 453 a refused value stays with the error, the focus stays, only Esc shows; Esc puts back the saved one', async () => {
     const error = 'El nombre no puede estar vacío'
     const { input, type, enter, esc, keys } = await setup(
       vi.fn<Save>(() => ({ status: 'invalid', error })),
@@ -260,7 +267,7 @@ describe('AutoField', () => {
     expect(keys()).toEqual([])
   })
 
-  it('E11 a failed save puts back the saved value, with no ✓ and no error under the field', async () => {
+  it('E11 of ticket 453 a failed save puts back the saved value, with no ✓ and no error under the field', async () => {
     const { input, type, enter, onSave } = await setup(vi.fn<Save>(() => ({ status: 'failed' })))
 
     input.focus()
@@ -273,6 +280,30 @@ describe('AutoField', () => {
     expect(input.getAttribute('aria-invalid')).toBeNull()
     expect(screen.queryByRole('status', { name: LABELS.saved })).toBeNull()
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('E1 of ticket 542 an «ask» answer shows the saved value again, with no ✓, no error and nothing saved more', async () => {
+    const AutoField = await loadAutoFieldAsking()
+    const onSave = vi.fn(() => ({ status: 'ask' as const }))
+    render(<AutoField label={LABEL} value="Nave 1" onSave={onSave} labels={LABELS} />)
+
+    const input = screen.getByRole<HTMLInputElement>('textbox', { name: LABEL })
+
+    input.focus()
+    fireEvent.change(input, { target: { value: 'Nave 2' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    await flush()
+
+    expect(onSave).toHaveBeenCalledTimes(1)
+    expect(input.value).toBe('Nave 1')
+    expect(input.getAttribute('aria-invalid')).toBeNull()
+    expect(screen.queryByRole('status', { name: LABELS.saved })).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+
+    fireEvent.blur(input)
+    await flush()
+
+    expect(onSave).toHaveBeenCalledTimes(1)
   })
 
   it('while saving, a second Enter or leaving does not save again', async () => {
@@ -293,7 +324,7 @@ describe('AutoField', () => {
     await act(async () => finish({ status: 'saved' }))
   })
 
-  it('E3 the pencil is aria-hidden, out of the tab order, and focuses the input when pressed', async () => {
+  it('E3 of ticket 453 the pencil is aria-hidden, out of the tab order, and focuses the input when pressed', async () => {
     const { container, input } = await setup()
 
     const pencil = container.querySelector<HTMLElement>('[aria-hidden="true"][tabindex="-1"]')
@@ -323,7 +354,7 @@ describe('AutoField', () => {
     expect(input.value).toBe(value)
   })
 
-  it('E9 read-only it is a data field: label and value as text, no input, no pencil', async () => {
+  it('E9 of ticket 453 read-only it is a data field: label and value as text, no input, no pencil', async () => {
     const AutoField = await loadAutoField()
     const { container } = render(
       <AutoField label={LABEL} value={UNICODE} onSave={vi.fn()} readOnly labels={LABELS} />,
@@ -336,63 +367,34 @@ describe('AutoField', () => {
     expect(container.querySelector('[tabindex="-1"]')).toBeNull()
   })
 
-  it('E9 inside a read-only settings surface it is a data field too', async () => {
-    const AutoField = await loadAutoField()
-    const { EditSurface } = await loadEditSurface()
-    const { container } = render(
-      <EditSurface type="settings" readOnly>
-        <AutoField label={LABEL} value="Nave 1" onSave={vi.fn()} labels={LABELS} />
-      </EditSurface>,
-    )
-
-    expect(screen.getByText('Nave 1')).toBeTruthy()
-    expect(container.querySelector('input')).toBeNull()
-  })
-
-  it('E9 read-only with an empty value shows a dash', async () => {
+  it('E9 of ticket 453 read-only with an empty value shows a dash', async () => {
     const AutoField = await loadAutoField()
     render(<AutoField label={LABEL} value="" onSave={vi.fn()} readOnly labels={LABELS} />)
 
     expect(screen.getByText('—')).toBeTruthy()
   })
+  it('a new attempt takes the ✓ of the previous save away, even when it answers «ask» within 1.5 s', async () => {
+    vi.useFakeTimers()
+    const AutoField = await loadAutoFieldAsking()
+    const onSave = vi
+      .fn<Save>()
+      .mockResolvedValueOnce({ status: 'saved' })
+      .mockResolvedValueOnce({ status: 'ask' })
+    render(<AutoField label={LABEL} value="Nave 1" onSave={onSave} labels={LABELS} />)
+    const input = screen.getByRole<HTMLInputElement>('textbox', { name: LABEL })
 
-  it('inside a record it throws: there the data save together', async () => {
-    const AutoField = await loadAutoField()
-    const { EditSurface } = await loadEditSurface()
-    vi.spyOn(console, 'error').mockImplementation(() => {})
+    input.focus()
+    fireEvent.change(input, { target: { value: 'Nave 2' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    await flush()
+    expect(screen.queryByRole('status', { name: LABELS.saved })).not.toBeNull()
 
-    expect(() =>
-      render(
-        <EditSurface type="record">
-          <AutoField label={LABEL} value="Nave 1" onSave={vi.fn()} labels={LABELS} />
-        </EditSurface>,
-      ),
-    ).toThrow()
-  })
+    input.focus()
+    fireEvent.change(input, { target: { value: 'Nave 3' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    await flush()
 
-  it('inside a form it throws: there the data save together', async () => {
-    const AutoField = await loadAutoField()
-    const { EditSurface } = await loadEditSurface()
-    vi.spyOn(console, 'error').mockImplementation(() => {})
-
-    expect(() =>
-      render(
-        <EditSurface type="form">
-          <AutoField label={LABEL} value="Nave 1" onSave={vi.fn()} labels={LABELS} />
-        </EditSurface>,
-      ),
-    ).toThrow()
-  })
-
-  it('inside a settings page it renders as an editable field', async () => {
-    const AutoField = await loadAutoField()
-    const { EditSurface } = await loadEditSurface()
-    render(
-      <EditSurface type="settings">
-        <AutoField label={LABEL} value="Nave 1" onSave={vi.fn()} labels={LABELS} />
-      </EditSurface>,
-    )
-
-    expect(screen.getByRole('textbox', { name: LABEL })).toBeTruthy()
+    expect(onSave).toHaveBeenCalledTimes(2)
+    expect(screen.queryByRole('status', { name: LABELS.saved })).toBeNull()
   })
 })

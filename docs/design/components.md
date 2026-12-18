@@ -20,14 +20,14 @@ shadcn `Button`. Height 36 / 44, small 32 / 40, padding 0 16 (small 0 12), radiu
 | Variant | Look | shadcn variant | Use |
 |---|---|---|---|
 | Primary | `--ui` fill, `--on-ui` text; hover `--ui-hover` | `default` | The one main action of a view |
-| Inverted | The primary on a dark surface: `--bg` fill, `--text` text; its secondary is the Secondary on a dark surface, a `--bg` border and text (the save bar's Discard) | new `inverted`, its secondary `inverted-secondary` | Only on a dark surface (the docked save bar, a dark band of the web); not a level of its own |
+| Inverted | The primary on a dark surface: `--bg` fill, `--text` text; its secondary is the Secondary on a dark surface, a `--bg` border and text (the save bar's «Cancelar») | new `inverted`, its secondary `inverted-secondary` | Only on a dark surface (the [save bar](#save-bar), a dark band of the web); not a level of its own |
 | Secondary | Transparent, 1 px `--border-hard`, `--text-1b`; hover border and text `--text` | `outline` | Other actions, Cancel |
-| Ghost | Transparent, underlined `--text-1` | `link` | Only Discard on a light surface; on a dark surface Discard is the inverted secondary, and in the «¿Descartar los cambios?» dialog it is Danger |
+| Ghost | Transparent, underlined `--text-1` | `link` | Only Discard on a light surface; in the «¿Descartar los cambios?» dialog it is Danger |
 | Quiet | Transparent; hover `--nav-hover` | `ghost` | Icon buttons in the chrome: sidebar, header, the title tools beside the `h1` and the `…` of a table row |
 | Subtle | Transparent, 1 px transparent border; hover 1 px `--border-hard` like Secondary; on touch (no hover) always a soft 1 px `--border` | new `subtle` | Icon-only actions inside content: a list's toolbar, a card, a drawer, copying the error reference |
 | Staff | `--warn-dot` fill, `--text` text | new `staff` | The primary of a [staff session](patterns.md#staff-session-d50)'s own actions, such as entering a company as support; the one filled exception to the rule below |
 | Danger | `--neg` fill, `--on-neg` text | `destructive` | Final confirm of a destructive action |
-| Danger outline | `--neg-border` border, `--neg` text; hover fills `--neg` | new `destructive-outline` | Opens a destructive flow (Remove member…) |
+| Danger outline | `--neg-border` border, `--neg` text; hover fills `--neg` | new `destructive-outline` | Small, only in the line of [risky actions](#risky-actions): it opens the confirm dialog of a destructive action, never the action itself |
 | Icon-only | Square 32 / 44, any variant | `size="icon"` | Secondary page actions and row menus |
 
 **Icon buttons** (ticket 313, the person, 2026-12-06): on a screen with a mouse a secondary icon button has no border and no background; the 1 px `--border-hard` shows on hover and while the menu it opens is open (`aria-expanded`). On tablet and phone, with no hover, it always has the border. The Filters button follows the same rule while no filter is active. The `subtle` variant shows the same border while its menu is open.
@@ -35,15 +35,16 @@ shadcn `Button`. Height 36 / 44, small 32 / 40, padding 0 16 (small 0 12), radiu
 - Icon-only buttons always have `aria-label` and a tooltip with the same text.
 - One primary per view. Discard (drop unsaved edits) is not Cancel (close without acting).
 - A link that navigates is an `<a>` styled as a button, never a button inside a link.
+- What can be pressed looks pressable without hovering ([patterns](patterns.md#record-and-form-panels); ticket 542): an action or a way to another screen with a text is a small Secondary; when it goes to another screen its text ends in an arrow («Gestionar los accesos →», «Ver todo →» under a list, with its full text in the tooltip). `TextLink`, underlined, is only for a link inside a sentence; a loose `<a>` that looks like text or a grey note does not pass the review.
 - Busy (`aria-busy`): the button keeps its variant colours and its focus, with a 16 px spinner before the label and `cursor: progress`; it never fades (`opacity`), which reads as disabled. The spinner is `--info` (blue says «working», [patterns](patterns.md#feedback-and-status-colour)), except in the primary and danger buttons, where blue does not show on ink or red: there it takes the text colour. The spinner does not turn with reduced motion; an exception the [motion rule](patterns.md#motion) keeps. A second press is ignored by the caller, not by disabling the button (ticket 208).
 
 **Which button** (the person, 2026-12-17: «sí a las dos»), by weight, for the app, the backoffice and the web:
 
-1. **Primary**: the action of the view's task, one per view. On a dark surface it is inverted, still the primary.
-2. **Secondary** (border): every other action with a text, such as «Cancelar» or «Renovar enlace»; **Danger outline** when it opens a destructive flow, **Danger** for its final confirm.
+1. **Primary**: the action of the view's task, one per view. On a dark surface (the save bar) it is inverted, still the primary.
+2. **Secondary** (border): every other action with a text, such as «Cancelar», «Renovar enlace» or «Ver todo →»; **Danger outline**, small, for a risky action of the [risky actions](#risky-actions) line, which opens its confirm; **Danger** for that final confirm.
 3. **Subtle** (border on hover): an icon-only action inside content.
 4. **Quiet** (background on hover): an icon-only action in the chrome, the title tools beside the `h1` (copy link and help) and the `…` of a table row.
-5. **Ghost** (underlined): only «Descartar» on a light surface (on a dark one it is the inverted secondary, in its confirm dialog Danger).
+5. **Ghost** (underlined): only «Descartar» on a light surface (on a dark one, the inverted secondary; in its confirm dialog, Danger).
 
 There is no button with a mid-tone fill: that tone marks a state (a chosen stat, a checked segment), never an action, so it does not compete with the primary and the secondary. The one exception is **Staff** (`--warn-dot` fill, the person, 2026-12-17: «Excepción de soporte»): the primary of a staff session's own actions, such as entering a company as support, so that a staff action never looks like the company's own.
 
@@ -53,6 +54,12 @@ There is no button with a mid-tone fill: that tone marks a state (a chosen stat,
 - **Text** (with or without an icon) for what an icon alone would not say, such as the verbs of a page («Invitar», «Renovar enlace»), and for every destructive action.
 - In a menu every item has an icon and a text.
 - In a bar, the actions with a text come first and the icon-only ones last, after a separator line.
+
+### Risky actions
+
+`RiskyActions` and `RiskyAction` in `packages/ui` (actions family; ticket 542, mockup `prototype` `.danger-acts` in `screens/shared/ds.css` @ 87cb03c, used by Cuenta, Facturación, Equipo, Ajustes de Empresa (`screens/app/SettingsGeneral.dc.html` @ d4ed37a), the unit record (`screens/app/Structure.dc.html` @ 5ac8b6c) and the backoffice's Empresas, Usuarios and Equipo). The one line of risky actions at the end of a page or a record ([destructive actions](patterns.md#destructive-actions); [ADR-0104](../adr/0104-how-editing-saves.md)): no card, no title, no consequence text. `RiskyActions` is a `group` named «Acciones de riesgo» (its `label`), with a 1 px `--border` line above it and 12 px of padding; its buttons wrap, 8 px apart. Each `RiskyAction` is a small [button](#buttons): Danger outline (`tone="danger"`, the default) or Secondary (`tone="neutral"`, for transferring the ownership, which destroys nothing). It opens its confirmation dialog (`aria-haspopup="dialog"`), which says what happens and holds the real button; its text names the action and the object, with an ellipsis («Desactivar Finca El Robledal…», «Transferir la propiedad…»). Not drawn for whoever cannot do them. A page that exists only for that action («Eliminar mi cuenta», reached from Cuenta by a small Secondary with an arrow, `screens/app/Account.dc.html` @ f8abe46) keeps its full text.
+
+- **E7 of ticket 542, a risky action is a button that opens its dialog.** At the end of the record of a unit, whoever can deactivate it sees only the small red-bordered button «Desactivar Finca El Robledal…», with no block or explanation; pressing it opens the dialog that says what happens, with «Cancelar» and «Desactivar».
 
 ### Copy button
 
@@ -87,14 +94,14 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 | Input group | One bordered box with a prefix (`--text-2`) and the input; the hover frame, the focus ring (`:focus-within`) and the error ring go on the whole group, and `aria-invalid` on the input turns the group's frame `--neg`. The group follows the field's states as a whole: disabled (no fill, dashed `--border`, `--text-3`) and read-only (no fill, solid `--border`, no hover change, focus as in an editable one). The prefix is `aria-hidden` and `dir="ltr"`; clicking it focuses the input; it is for a prefix that is not an address (see the next row) |
 | Address field | A slug or address field has no prefix: the input holds only what changes (`northwind`) and under it, in 12/16 `--text-2`, the full address that results, updated while the person types, with the slug in bold (`app.example.com/c/**northwind**`, shown as text, not as a link). `InputGroup` is not used for an address (ticket 311, the person, 2026-12-08; the same rule the person gave on 2026-12-06 for the company settings, ticket 100) |
 | Search | Input with a 16 px icon at left 12, padding-left 36; label visually hidden |
-| Form | `Form` stacks its fields and actions 16 px apart and turns off the browser's validation; our messages show the errors. When it opens, its first field takes the focus, since the form is the page's task (the person, 2026-11-25); a form that is not, such as a list's filters, opts out with `focusFirstField={false}`. One form per screen takes the focus: with two, the one that is not the screen's task opts out, or the last one shown would win. `FormActions` holds its buttons right-aligned, secondary then primary, 8 px apart, wrapping on a narrow screen |
+| Form | `Form` stacks its fields and actions 16 px apart and turns off the browser's validation; our messages show the errors. When it opens, its first field takes the focus, since the form is the page's task (the person, 2026-11-25); a form that is not, such as a list's filters, opts out with `focusFirstField={false}`. One form per screen takes the focus: with two, the one that is not the screen's task opts out, or the last one shown would win. On a submit that leaves a field marked invalid (`aria-invalid`), the focus goes to the first one that can take it, unless the screen moved the focus itself during the submit (its summary banner), so its button is never disabled (ticket 542, E9); the bar's button submits it through the form's id. `FormActions` holds its buttons right-aligned, secondary then primary, 8 px apart, wrapping on a narrow screen |
 
 - **E1 address line.** `Field` with `address={{ before, slug, after }}` shows under its control, before the hint, the full address in 12/16 `--text-2` with the slug in bold, `dir="ltr"`, linked to the control in `aria-describedby` after the status and the hint (ticket 328).
 - **E2 group.** `Field` with `group` is for a control that is a radio group, not an input: its label is text (`aria-hidden`), not a `label` pointing at nothing, and the group names itself (ticket 328).
 
 ### Field that saves itself
 
-`AutoField` in `packages/ui` (forms family; ticket 453, mockup `prototype` `screens/shared/_AutoField.dc.html`). The text of a [settings page](patterns.md#how-it-saves-by-screen): one loose option that saves on its own, with no bar. The same `Field` and `Input` as a form; only the wrapper changes. A screen passes its `label`, its saved `value`, `onSave`, `readOnly`, `help`, `placeholder`, `maxLength` and its texts (`labels`: the pencil's tooltip, «Editar nombre de la empresa»; the hidden hint, «Enter guarda, Esc deja lo que había»; «Guardado»), and never copies its markup. `onSave` gets the trimmed value with its spaces collapsed and answers `saved`, `invalid` with the error text, or `failed` (no connection, a server failure); the screen shows its own toast («Nombre guardado», or the error).
+`AutoField` in `packages/ui` (forms family; ticket 453, mockup `prototype` `screens/shared/_AutoField.dc.html`). The text of a [record or a settings page](patterns.md#how-it-saves-by-screen): one datum that saves on its own ([ADR-0104](../adr/0104-how-editing-saves.md)). The same `Field` and `Input` as a form; only the wrapper changes. A screen passes its `label`, its saved `value`, `onSave`, `readOnly`, `help`, `placeholder`, `maxLength` and its texts (`labels`: the pencil's tooltip, «Editar nombre de la empresa»; the hidden hint, «Enter guarda, Esc deja lo que había»; «Guardado»), and never copies its markup. `onSave` gets the trimmed value with its spaces collapsed and answers `saved`, `invalid` with the error text, `failed` (no connection, a server failure), or `ask` (mockup @ 88e1c8d): the change needs a dialog first (an address that moves a place), the field shows the saved value again and the screen opens its dialog, saving the value it got when it is confirmed; the screen shows its own toast («Nombre guardado» with «Deshacer», or the error); «Deshacer» calls the screen's save with the previous value.
 
 | Moment | The field's right side |
 |---|---|
@@ -113,7 +120,7 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 - Touch with no physical keyboard (`pointer: coarse`): no keys and no pencil; leaving the field saves.
 - A screen reader hears a hidden text tied to the field: «Enter guarda, Esc deja lo que había».
 - Read-only: a [data field](#data-field), with no border and no pencil.
-- Inside a [record or a form](#edit-surface) it warns in development and fails a test: there the data save together.
+- Inside a [form](#edit-surface) or a [group](#edit-group) it warns in development and fails a test: there the data save together with the form's or the group's bar.
 - The keys, the pencil and the ✓ appear and go at once, with no motion ([motion](patterns.md#motion)).
 
 - **E3 the keys only once it changes.** Entering the field without changing anything shows no keys and nothing below moves; changing the value shows `Enter` and `Esc` inside the field, at its right.
@@ -126,15 +133,77 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 
 `DataField` in `packages/ui` (forms family; ticket 453). A datum that can only be read: the label as a field's, the value as text in `--text` with no border or fill, `dir="auto"`, «—» when empty. What a [record](patterns.md#record-and-form-panels) or a setting shows to whoever can only view it, and what a read-only field that saves itself becomes.
 
-- **E9 read-only.** Whoever can only view a record sees its data as text, with no borders, pencils, «+», ✕ or bar.
+- **E9 read-only.** Whoever can only view a record sees its data as text, with no borders, pencils, «+», ✕ or camera on the avatar.
+
+### Control that saves itself
+
+`AutoSelect`, `AutoDate` and `AutoChecks` in `packages/ui` (forms family; ticket 542, mockup `prototype` `screens/shared/_AutoPick.dc.html` @ f9130eb, used by the unit record of `screens/app/Structure.dc.html`). The other data of a [record or a settings page](patterns.md#how-it-saves-by-screen): a select, a date, or a group of checkboxes, each saving when it changes ([ADR-0104](../adr/0104-how-editing-saves.md)). The same `Field`, `Select` and `Input` as a form; only the wrapper changes. A screen passes its `label`, its saved `value` (a key, an ISO date, or a list of keys), its `options` (a select's and the checkboxes'), `onSave`, `readOnly`, `help` and its texts (`labels`: «Guardado»). `onSave` gets the new value and answers like the [field that saves itself](#field-that-saves-itself) (`saved`, `invalid` with the error text, `failed`), or `ask`: the change needs a dialog first ([how it saves](patterns.md#how-it-saves-by-screen)), the control shows the saved value again and the screen opens its dialog, saving when it is confirmed. The screen shows the toast with «Deshacer».
+
+| Moment | The control |
+|---|---|
+| Rest, hover, focus | The control as in a form; no pencil and no keys: a change is the save |
+| Changed | It saves at once (a date typed from the keyboard waits until it is complete); while it saves, another change waits for the answer and then saves too |
+| Saved | A green ✓ (`--pos`) for 1.5 s, in the right slot of a select or a date (the select's arrow makes room), at the top end corner of a group of checkboxes, outside its legend, so the group keeps its name |
+| Refused | The saved value again, with the error under it and the error ring, until the next change |
+| Failed, or `ask` | Back to the saved value; the screen's toast says why, or its dialog opens |
+
+- The ✓ appears and goes at once, with no motion ([motion](patterns.md#motion)).
+- A screen reader hears the ✓ as «Guardado» (`role="status"`) and the error, always-present live region; the error has its icon, as in a [field](#fields).
+- Read-only: a [data field](#data-field) with the option's label, the date as the screen formats it, or the checked options joined by commas.
+- Inside a [form](#edit-surface) it warns in development and fails a test.
+
+- **E2 of ticket 542, a select saves when it changes.** In a record, choosing another «Tipo» saves it at once, with the ✓ and the screen's toast with «Deshacer».
+- **E3 of ticket 542, «Deshacer» goes back.** Just after changing «Tipo», «Deshacer» in the toast saves the previous value again and the select shows it.
+
+### Avatar that changes its image
+
+`AutoAvatar` in `packages/ui` (content family; ticket 542, mockup the head of `prototype` `screens/shared/_Drawer.dc.html` @ f9130eb, `avatar.edit`). Every image shown as an [avatar](#avatars), the company logo, a unit's image and those to come (an animal's or a batch's photo), is changed from that avatar, never in a separate field ([ADR-0104](../adr/0104-how-editing-saves.md)). It is the avatar as a button: its `kind`, `name`, `src` and `size`, `onSave` and its texts (`labels`: «Cambiar imagen», «Quitar imagen», «Guardado»). `onSave` gets the chosen `File`, or `null` to remove the image, and answers like the [field that saves itself](#field-that-saves-itself); the screen uploads it (the app crops it square to the centre) and shows the toast with «Deshacer». It takes PNG, JPG or WebP up to 5 MB: another type or a larger file saves nothing and its error goes under the avatar («Usa una imagen PNG, JPG o WebP.», «La imagen pasa de 5 MB. Elige una más pequeña.», texts the screen passes).
+
+| Moment | The avatar |
+|---|---|
+| Rest | The avatar, as anywhere else |
+| Hover or focus | A camera icon over it, on a veil of `--text` at 55 % with the icon in `--bg`, and the tooltip «Cambiar imagen»; the focus ring in `--ui` around it |
+| Pressed, no image | The system's file picker, images only |
+| Pressed, with an image | A short [menu](#popover-and-menu) under it: «Cambiar imagen» (the file picker) and «Quitar imagen» (a danger item) |
+| An image dragged over it | The camera veil shows, as a drop target; dropping it saves it |
+| Saving | `aria-busy`, and a second choice waits; the new image shows when the screen passes it |
+| Saved | The image, and the green ✓ at its corner for 1.5 s |
+| Refused or failed | The previous image; the error under it, or the screen's toast |
+
+- An accessible name on the button: «Cambiar imagen»; when a screen shows several, it passes the label with the name («Cambiar imagen de Finca Los Robles»). The ✓ «Guardado» is announced (`role="status"`, outside the button) and the error too, tied to the button. A second choice made while saving waits and saves after it. Inside a `form` [surface](#edit-surface) it warns in development and fails a test: a create form uploads nothing until its bar.
+- Touch (`pointer: coarse`): no hover, so a small camera badge stays at its bottom end corner; a press opens the same picker or menu.
+- The camera, the veil and the ✓ appear and go at once; the menu enters as any [menu](#popover-and-menu) ([motion](patterns.md#motion)).
+- Read-only: the plain [avatar](#avatars), no camera, no button.
+- An image that is not an avatar (the public page's share image, 1200 × 630) keeps its drop zone.
+
+- **E4 of ticket 542, an image from its avatar.** In a record whose avatar has no image, pressing the avatar and choosing an image shows it in the avatar and the screen's toast with «Deshacer»; with an image already there, pressing it offers «Cambiar imagen» and «Quitar imagen».
 
 ### Edit surface
 
-`EditSurface` in `packages/ui` (forms family; ticket 453). The surface, a panel or a page, gives its type to what it holds: `record`, `form` or `settings`, and whether it is read-only. A [drawer](#drawer) with its `type` is one already; a page that is a record or a settings page wraps itself in one. What is inside reads it (`useEditSurface`):
+`EditSurface` in `packages/ui` (forms family; tickets 453 and 542). The surface, a panel or a page, gives its type to what it holds: `record`, `form` or `settings`, and whether it is read-only. A [drawer](#drawer) with its `type` is one already; a page that is a record or a settings page wraps itself in one. What is inside reads it (`useEditSurface`), and it checks that nothing mixes two ways of saving ([ADR-0104](../adr/0104-how-editing-saves.md)):
 
-- a [field that saves itself](#field-that-saves-itself) inside a `record` or a `form` warns in development and fails a test;
+- in a `record` or `settings`, a loose editing control (an `Input` or a `Select` of `packages/ui` without the [field](#field-that-saves-itself) or [control that saves itself](#control-that-saves-itself) around it) warns in development and fails a test; a [group](#edit-group) or a dialog with its own «Guardar» inside a record or settings is a `form` surface of its own (a `Form` inside a `record` or `settings` is one for what it holds);
+- a piece that saves itself inside a `form` warns in development and fails a test;
 - a `Form` inside a `record` does not take the focus (a record opens to be read);
-- in a read-only surface the field that saves itself is a [data field](#data-field) and the [save bar](#save-bar) is not drawn.
+- in a read-only surface the pieces that save themselves are [data fields](#data-field) and the avatar has no camera.
+
+- **E6 of ticket 542, the code does not let mix.** A loose `Input` inside a record, or a field that saves itself inside a form, fails the edit surface's test.
+
+### Edit group
+
+`EditGroup` in `packages/ui` (forms family; ticket 542, mockup `prototype` `screens/app/HerdSettings.dc.html` @ f25513b). Data that only make sense together, in edit mode, on a record or a settings page ([how it saves](patterns.md#how-it-saves-by-screen); [ADR-0104](../adr/0104-how-editing-saves.md)): a `group` named by its `label` that is a `form` [surface](#edit-surface) for what it holds, so its plain `Input`, `Select` or `Segmented` are allowed and a piece that saves itself is not. Under it, the [save bar](#save-bar) of size `group`, only while `dirty`, with the group's text («Número de manejo y nombre sin guardar»), «Cancelar» and «Guardar». The screen keeps the group's values, its preview changing at once, and passes `dirty`, `busy`, `onSave`, `onCancel` (back to what is saved, with no question) and its texts. The other fields of the screen keep saving themselves. An error between its fields goes on the field that has it and «Guardar» saves nothing. Read-only: its fields are [data fields](#data-field) and there is no bar.
+
+- **E8 of ticket 542, a group saves together, with its bar.** In Ajustes de Ganado, «Número de manejo» and «Nombre en pantalla» are one group; choosing «No usamos número de manejo» changes the preview at once and shows under the group the bar with «Cancelar» and «Guardar»; «Nombre en pantalla» moves to «El crotal entero» inside the group, still unsaved; «Cancelar» puts both back to what is saved.
+
+### Save bar
+
+`SaveBar` in `packages/ui` (forms family; tickets 453 and 542, mockup `prototype` `screens/shared/_SaveBar.dc.html` and `.savebar`, `.savebar.is-group`, `.savebar-docked` in `screens/shared/ds.css` @ 8783a41; both sizes in `screens/shared/Foundations.dc.html` @ 87cb03c). The one piece for saving several fields together ([how it saves](patterns.md#how-it-saves-by-screen); [ADR-0104](../adr/0104-how-editing-saves.md)), with two sizes. An inverted surface: its text, then «Cancelar» (the inverted secondary, outlined in `--bg`) and its button (filled `--bg`, text `--text`), 8 px apart, small; busy, its button reads «Guardando…» with its spinner and a second press does nothing. `role="region"` named by its text. Drawn only while `dirty`, never on a read-only [surface](#edit-surface), and never for a whole page in edit mode nor in a record's foot. Texts come as props.
+
+- **`form`**, the end of a create form: its button names the creation («Crear empresa», «Invitar», «Dar de alta»). On a page it stays fixed while scrolling, sticky 16 above the bottom, as wide as the form (its text at the start, its buttons at the end), padding 12 12 12 16, radius 8, `--shadow-float` («Empresa nueva sin crear», `screens/app/LargeFormExample.dc.html?mode=create` @ 88e1c8d); `docked`, it is a [drawer](#drawer)'s foot, ink from side to side, with only «Cancelar» and the button at the end (`screens/app/HerdAnimals.dc.html` @ fc624f1, «Nuevo animal»; `HerdLots`, `Members` and the backoffice's `BoStaff` @ f25513b). The form opens clean and with no bar; it appears with the first change. Its button can always be pressed: what is missing is marked on its own field and the focus goes there ([Form](#fields)), never a disabled button. «Cancelar» with something written asks «Seguir editando / Descartar». A [card screen](#card-screen) of one step (signing in, the access code, «Nueva empresa», accepting an invitation) has no bar: it ends in its primary button.
+- **`group`**, right under an [edit group](#edit-group), as wide as it, static, padding 8 8 8 14, 13 px, no shadow: «Cancelar» and «Guardar»; «Cancelar» puts the group back without asking.
+- On a narrow screen its buttons wrap. It appears and goes at once, with no motion, like the toast and the tooltip ([motion](patterns.md#motion)).
+
+- **E9 of ticket 542, creating ends in the bar.** «Nuevo animal» opens empty and with no bar; writing in a field shows the foot's bar with «Cancelar» and «Dar de alta», and nothing is saved until «Dar de alta»; «Dar de alta» with no birth date says «Pon la fecha de nacimiento.» on that field and the focus goes there; cancelling, discarding and opening «Nuevo animal» again shows it empty and with no bar.
 
 ### Section action
 
@@ -214,7 +283,7 @@ shadcn `Card`.
 <Avatar kind="company" name={company.name} src={company.logoUrl} size="lg" />
 ```
 
-`name` is the name, or the email when there is none yet: the caller chooses. With `src`, the image takes the same size and shape; if it fails, the initials. Uploading photos and logos: ticket 127 (Post-MVP).
+`name` is the name, or the email when there is none yet: the caller chooses. With `src`, the image takes the same size and shape; if it fails, the initials. Changing it is pressing it: the [avatar that changes its image](#avatar-that-changes-its-image) (ticket 542).
 
 - **E1 shape from the kind.** Nobody picks it. Person: circle, 32 (large 48), initials 11 px (large 15). Company: rounded square 32 radius 6 (large 48 radius 8), initials 12 px (large 16). Weight 600.
 - **E2 initials of a name.** The first letter of the first and the last word, or the first two of a single word: "Lucía Ortega" → LO, "Northwind Logistics" → NL, "Sol" → SO. Particles do not count ("María de la Cruz" → MC); accents and ñ stay ("Ñandú Álvarez" → ÑÁ).
@@ -317,14 +386,16 @@ Custom (`ErrorReference` in `packages/ui`, feedback family). The [error referenc
 
 Props: `open`, `title`, `meta`, `mode` (`modal`, the default, or `docked`), `onClose` (called once closing is decided), `dirty`, `labels` (the close button and the «¿Descartar los cambios?» texts; texts come as props), `tools` (help and copy, as a page's title tools), `footer` and the body. In `modal`: `role="dialog"`, `aria-modal`, `aria-labelledby` the title; on open the focus goes to the body's first field shown, else its first control, else the footer's (never the head's tools), and on close it returns to the opener; when Chrome closes it and a dialog inside it together (a repeated Esc with no user activation, without a cancel), it reopens and raises that dialog above it again, as it does with a dialog inside it opened together with it; Esc and «Cerrar» close it, with the unsaved-changes question when `dirty`; the scrim does not respond ([closing rule](patterns.md#drawers-vs-dialogs)). In `docked` (Post-MVP, PRD #388): a `role="region"` named by its title, with no scrim or trapped focus. The app uses it through `RouteDrawer` and `useRouteDrawer` (`modules/_core`), which read and write its parameter in the URL and give it its help key and copy link from the route's declaration; another value is another drawer, so a question asked about one record never closes the next.
 
-**Its type** (ticket 453; [record and form panels](patterns.md#record-and-form-panels)): `type` is `form` (the default) or `record`, and the drawer is the [edit surface](#edit-surface) of what it holds, read-only with `readOnly`. A `form` opens on the first field of its body shown, with the cursor at the end of its text and nothing selected, and keeps its `footer` («Guardar» in view); the caller closes it on save. A `record` opens with the focus on its title (`tabindex="-1"`, announced, no ring), never on a field or a control, so looking opens no keyboard on a phone; it gets `saveBar` (`onSave`, `onDiscard`, `busy` and its texts) and, while `dirty`, the [save bar](#save-bar) docked is its foot; it stays open after saving. In both, closing with something unsaved asks «¿Descartar los cambios?», and closing gives the focus back to what opened it.
+**Its type** (tickets 453 and 542; [record and form panels](patterns.md#record-and-form-panels)): `type` is `form` (the default) or `record`, and the drawer is the [edit surface](#edit-surface) of what it holds, read-only with `readOnly`. A `form` opens on the first field of its body shown, with the cursor at the end of its text and nothing selected, clean and with no foot; with `saveBar` its foot is the docked [save bar](#save-bar) from the first change (`dirty`), its button submitting the body's `Form` through `saveBar.form` (the form's id), and a read-only form keeps its `footer`; whose «Cancelar» closes through the same question as «Cerrar»; the caller closes it on save. A `record` opens with the focus on its title (`tabindex="-1"`, announced, no ring), never on a field or a control, so looking opens no keyboard on a phone; its data save one by one and its foot carries no bar; it stays open. Closing asks «¿Descartar los cambios?», with «Seguir editando» and «Descartar», only while something is pending: the caller's `dirty` (in a form, anything written), or a piece inside that reports it to the surface (an `AutoField` with a text changed and unsaved, an `EditGroup` with changes), so no screen wires it by hand; with nothing pending it closes at once. A save that answers while the question is open leaves the question until the person answers (a failure or the screen's own dialog may follow). Pressing «Cerrar» from a field keeps the focus in it, so the text is not saved before the question; «Seguir editando» gives the focus back to the field, or to «Cerrar» when the press did not come from a field. Closing gives the focus back to what opened it.
 
 - **E1 a click outside does not close it.** With the drawer open, a click on the dark backdrop leaves it open.
 - **E2 Esc closes only the top layer.** With a dialog open over the drawer, Esc closes the dialog and the drawer stays open.
 - **E3 closing with unsaved changes asks first.** After changing something in the drawer, the X or Esc shows «¿Descartar los cambios?» with «Seguir editando» and «Descartar»; Esc on that question is «Seguir editando».
 - **E1 of ticket 453, a record opens to be read.** The record of a person, opened from its row: the focus is on the panel's title and no field is active.
 - **E2 of ticket 453, a form opens on its first field.** The form «Invitar miembros», opened: the focus is on its first field.
-- **E8 of ticket 453, a record with changes asks.** Closing a record with a datum changed and unsaved asks «¿Descartar los cambios?».
+- **E5 of ticket 542, closing a record asks only with something pending.** Closing a record with a text changed and Enter not pressed asks «¿Descartar los cambios?»; with nothing pending it closes without asking.
+- **E1 of ticket 542, a text of a record saves itself.** In a record, changing «Nombre» and pressing Enter saves it, with the ✓ on the field and the screen's toast with «Deshacer»; the panel's foot shows no bar.
+- **E9 of ticket 542, a form drawer ends in its bar.** «Nuevo animal» opens with no foot; the first change shows the docked bar with «Cancelar» and «Dar de alta»; its «Cancelar» asks «¿Descartar los cambios?».
 - **E10 of ticket 453, a form closes on save.** «Guardar» on the complete form «Invitar miembros»: the panel closes, the new row is marked and the toast shows (the caller closes it; the row and its flash are [rows that stay](patterns.md#lists-defaults)).
 
 ### Dialog
@@ -369,19 +440,8 @@ Ink background (`--text`) with `--bg` text, so they read as system feedback in b
 | Component | shadcn | Spec |
 |---|---|---|
 | Toast | custom (`Toast` in `packages/ui`, feedback family; the app's `ToastProvider` and `useToast`, ticket 266) | Built in ticket 266 with a popover, so it sits above the modal side menu. One at a time: a new one replaces the shown one. A success goes after 4 s, an error after 8 s with a close button; hovering or focusing it holds it, Esc closes it, no motion ([motion rule](patterns.md#motion): toasts do not move). Success is `role="status"`, error `role="alert"`; the icon takes the tone of the opposite theme. A third tone, `info` (ticket 313), is for something the page offers, neither a result nor an alarm: the reload glyph in the toast's own ink, no role (its owner puts it inside an always-present status), its action as the text button and no close button; the [new version notice](patterns.md#new-version-available-d59) uses it, and it stays until its action is taken. Bottom centre, 24 from the bottom, max width 440, padding 12 16, radius 8, `--shadow-float`. An icon (success: a `--pos` check; error: a `--neg` icon; partial failure: `--warn`, [patterns](patterns.md#feedback-and-status-colour)), one line + optional action: one text button (`action` with a label and `onAction`, e.g. «Reintentar» or "Undo", underlined, weight 600) before the close button; the error toast with an action lasts 8 s, like any error. Not for errors that need action: use a banner or inline error |
-| Tooltip | `Tooltip` | 12/16, padding 6 8, radius 6, below the trigger with 6 px gap. A segment's tooltip (`Segmented`, the menu's segmented row) opens above it (`side="top"`), so it does not cover the row below, and never on touch (`hideOnTouch`). None in the shell's rail, which unfolds with the names. Shown on hover and keyboard focus, after 300 ms, with no motion ([motion rule](patterns.md#motion)). Mandatory on icon-only buttons; text equals the `aria-label`. For a cut name, it shows the full text only when the text is cut (the shell's company name) |
-| Save bar | custom (`SaveBar`, ticket 453) | «Cambios sin guardar» + «Descartar» (outlined in `--bg`) + «Guardar cambios» (filled `--bg`, text `--text`), floating on a page or docked in a drawer's foot: [save bar](#save-bar) |
-
-### Save bar
-
-`SaveBar` in `packages/ui` (forms family; ticket 453, mockup `prototype` `screens/shared/_SaveBar.dc.html`). The one piece for a record, a form with the bar, or settings that depend on each other, while something is unsaved ([how it saves](patterns.md#how-it-saves-by-screen)). An inverted surface: «Cambios sin guardar», then «Descartar» (the inverted secondary, outlined in `--bg`) and «Guardar cambios» (filled `--bg`, text `--text`), 8 px apart; busy, the save button reads «Guardando…» with its spinner and a second press does nothing. `role="region"` named «Cambios sin guardar». Drawn only while `dirty`, and never on a read-only [surface](#edit-surface). Texts come as props.
-
-- **Floating** on a page: sticky 16 above the bottom, centred, padding 12 12 12 16, radius 8, `--shadow-float`, max width the page's minus 32 px; on a narrow screen its buttons wrap.
-- **Docked** in a drawer's foot (`docked`): it is the foot itself, ink from side to side, the text at the start and the buttons at the end.
-- It appears and goes at once, with no motion, like the toast and the tooltip ([motion](patterns.md#motion)).
-
-- **E7 the bar of a record.** With a datum changed, the foot shows «Cambios sin guardar» with «Descartar» and «Guardar cambios»; «Guardar cambios» saves, the record stays open with the result and a toast shows.
-- **E12 an invalid datum.** With a datum that is not valid, «Guardar cambios» saves nothing, the error goes on the field that has it and the bar stays in view.
+| Tooltip | `Tooltip` | 12/16, padding 6 8, radius 6, below the trigger and centred with 6 px gap. It places itself by measuring the room (ticket 542, [ADR-0104](../adr/0104-how-editing-saves.md); mockup `data-tip-pos` in `screens/shared/themes.js` and `ds.css` @ fbe4943), with Radix's collision handling and `collisionPadding` 8: when it does not fit centred it slides along the control towards the inside, or flips above, 8 px from the edge of the screen; the screen, a drawer or a scrolling box never cuts it, and no screen sets its place. A segment's tooltip (`Segmented`, the menu's segmented row) opens above it (`side="top"`), so it does not cover the row below, and never on touch (`hideOnTouch`). None in the shell's rail, which unfolds with the names. Shown on hover and keyboard focus, after 300 ms, with no motion ([motion rule](patterns.md#motion)). Mandatory on icon-only buttons and on buttons with a short text («Ver todo →»); it says what it does or where it goes, in the same text as the `aria-label`, and never holds something found only there. For a cut name, it shows the full text only when the text is cut (the shell's company name) |
+| Save bar | custom (`SaveBar`, tickets 453 and 542) | Its text + «Cancelar» (outlined in `--bg`) + its button (filled `--bg`, text `--text`), in two sizes: a create form's, floating at the end of a page or docked in a drawer's foot, and a group's, under the group: [save bar](#save-bar) |
 
 ## Layout
 

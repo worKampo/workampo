@@ -6,6 +6,8 @@ import { DeferredTooltip } from '../deferred-tooltip'
 import { OverlaysIcons } from '../overlays-icons'
 
 // The drawer's head: its title (announced alone when it is a record's), its meta, its own tools and «Cerrar».
+const EDITABLE = 'input:not([type="hidden"]), textarea, select, [contenteditable]'
+
 export function DrawerHead({
   titleId,
   title,
@@ -14,6 +16,7 @@ export function DrawerHead({
   tools,
   closeLabel,
   onClose,
+  holdFocus = false,
 }: {
   titleId: string
   title: string
@@ -22,6 +25,7 @@ export function DrawerHead({
   tools: TitleTools | undefined
   closeLabel: string
   onClose: () => void
+  holdFocus?: boolean
 }) {
   return (
     <div className="flex items-start gap-2 border-b border-border px-6 pt-6 pb-4 max-sm:px-4">
@@ -46,7 +50,12 @@ export function DrawerHead({
           variant="quiet"
           size="icon"
           aria-label={closeLabel}
+          data-drawer-close-button
           onClick={onClose}
+          onMouseDown={(event) => {
+            // Only a field loses what it holds by being left; anywhere else the press takes the focus as usual.
+            if (holdFocus && document.activeElement?.matches(EDITABLE)) event.preventDefault()
+          }}
           className="shrink-0 text-text-1b"
         >
           {OverlaysIcons.close}
