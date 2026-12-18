@@ -199,7 +199,20 @@ A confirmation dialog puts the focus on the least dangerous action («Cancelar»
 
 **The field that saves itself** is a text of a record or a settings page, never of a form ([component](components.md#field-that-saves-itself)): Enter or leaving saves it, Esc brings back what is saved, its right side is its state (the pencil on hover, `Enter` `Esc` once changed, a ✓ when saved) and nothing below it moves, except an error. The other controls that save themselves share its ✓ and its toast, with no keys or pencil: a change is the save ([control that saves itself](components.md#control-that-saves-itself)).
 
-**Read-only**: whoever can only view a record or a setting sees texts ([data field](components.md#data-field)): no borders, pencils, «+», ✕, camera on the avatar or removal zone.
+**Section action** (adding an access, an address…): a «+» icon-only button next to the section's title, with a tooltip and an accessible name («Dar acceso») ([component](components.md#section-action)).
+
+**Icon or text: the emphasis goes where the risk is, not where the action is** (the person, 2026-12-13: «quiero todo más o menos así, algo explícito cuando sea peligroso o riesgo que no se vea o no se entienda»), inside a record, as the general [icon or text](components.md#buttons) rule says:
+
+| Action | How it looks | Examples |
+|---|---|---|
+| Safe, the context explains it and it is usual | Icon only, with a tooltip and an accessible name | A section's «+», a ✕ that can be undone, the pencil, copy, close |
+| The page's main one | A button with text | The action that gives the page its sense («+ Invitar», «Nuevo»), a form's «Guardar» |
+| Dangerous or with no way back | Explicit text, in red, with a dialog if serious; at the end, in the line of [risky actions](#destructive-actions) | «Quitar a …», delete, revoke |
+| With a consequence that is not seen | A text that says it | «Se cerrarán sus sesiones», «Es su único acceso» |
+
+A lone icon only if it is understood without the tooltip: a phone has no hover. A ✕ that cannot be undone becomes text or asks for confirmation. Two equal icons on one surface only if each is inside something that says what it refers to (the panel's title, a card with its title or a list row) and has its accessible name («Copiar enlace de invitación», «Copiar enlace de …»). Example: the «Invitación» card of a pending invitation's record (Equipo and the backoffice's staff) holds «Invitado por … · cuándo», the expiry, the link icon and «Renovar enlace» as text (it voids the previous one); cancelling the invitation goes in the line of risky actions at the end, like removing a person.
+
+**Read-only**: whoever can only view a record or a setting sees texts ([data field](components.md#data-field)): no borders, pencils, «+», ✕, camera on the avatar or risky actions.
 
 **The code checks it**: the surface (a panel or a page) gives its type to what it holds ([edit surface](components.md#edit-surface)); inside a record or a settings page a loose `Input` or `Select`, without the piece that saves itself, warns in development and fails a test, and so does a piece that saves itself inside a form.
 
@@ -263,8 +276,8 @@ The direction follows the side the menu really opens on (`data-side`), so a menu
 
 ## Destructive actions
 
-- Destructive settings live in a **danger zone** at the bottom of the page or drawer: a card with `--neg-border` borders, each row = title, consequence text, **danger outline** button.
-- The button label names the action and object and ends in an ellipsis when another step follows ("Remove Marc…").
+- **Risky actions are one line** ([ADR-0104](../adr/0104-how-editing-saves.md); the person, 2026-12-18, ticket 542): deactivating, deleting, removing, suspending, blocking, cancelling a plan or transferring the ownership go at the end of the page or the record as a single line of red text links, with no card and no consequence text ([risky actions](components.md#risky-actions)); transferring the ownership, which destroys nothing, goes in grey on the same line. The dialog each one opens says what happens and holds the real button. A page that exists only for that action («Eliminar mi cuenta») keeps its full text.
+- The link names the action and object and ends in an ellipsis when another step follows («Quitar a Marc…», «Desactivar Finca El Robledal…»).
 - The confirmation dialog states **what is lost and what is not** ("Marc loses access immediately… His account and other companies are not affected").
 - **Irreversible** or high-impact actions (remove member, delete company) require typing **DELETE**: field labelled "Type DELETE to confirm"; the **danger** button stays disabled until it matches exactly.
 - Reversible actions use a toast with Undo instead of a confirmation.

@@ -4,7 +4,7 @@ date: 2026-12-18
 related: [66, 103]
 ---
 
-# ADR-0104: How editing saves: field by field, and an image from its avatar
+# ADR-0104: How editing saves: field by field, an image from its avatar, and risky actions as one line
 
 ## Context
 
@@ -30,6 +30,8 @@ One rule of editing for the whole app and the backoffice. It replaces the rule o
 
 **An image is changed from its avatar.** Every image shown as an avatar (the company logo, a unit's image, and those to come, such as an animal's or a batch's photo) is changed by pressing that avatar, or by dropping an image on it; it is not repeated in a separate field. On hover the avatar shows a camera icon and the tooltip «Cambiar imagen»; when it already has one, a short menu offers «Cambiar imagen» and «Quitar imagen». It saves at once, with its toast and «Deshacer». An image that is not an avatar (the public page's share image, 1200 × 630) keeps its drop zone.
 
+**Risky actions are one line, not a block.** Deactivating, deleting, removing, suspending, blocking, cancelling a plan or transferring the ownership go at the end of the page or the record as a single line of red text links («Desactivar Finca El Robledal…», «Eliminar empresa…»), with no card and no consequence text; transferring the ownership, which destroys nothing, goes in grey on the same line. Pressing one opens the confirmation dialog, which says what happens and holds the real button: the same two clicks as before. A page that exists only for that action («Eliminar mi cuenta») keeps its full text. (The person, 2026-12-18, on the danger-zone blocks: «quizas solo un boton o enlace diciendo que esta disponible esa accion y al hacer click si mostrar toda esa info y aceder a la opcion real»; approved with «si aplícalo y añádelo a T#542».)
+
 **The rule is applied, not debated.** A new screen follows it when it is built. A screen that does not fit is an exception the session takes to the person and, if approved, adds here. Changing the rule needs another ADR with the person's approval.
 
 **The code enforces it**: inside a `record` or `settings` [edit surface](../design/components.md#edit-surface), a loose editing control (an `Input` or a `Select` without the wrapper that saves itself) warns in development and fails a test; a piece that saves itself inside a `form` does too. Closing a record asks «¿Descartar los cambios?» only while a block is open or a text is changed and unsaved.
@@ -38,7 +40,7 @@ One rule of editing for the whole app and the backoffice. It replaces the rule o
 
 - Good: the user always knows how what they touch is saved: changed means saved, with «Deshacer» to go back; a «Guardar» in view means it still has to be pressed.
 - Good: agents have a fixed rule and a test that fails when a screen mixes two ways.
-- Good: no inverted bar and its two button variants to keep.
+- Good: no inverted bar and its two button variants to keep; no danger-zone cards taking space on every page and record, while the dialog still explains before anything happens.
 - Bad: each change is one request; a record edited in several fields makes several saves and several toasts, one replacing the other.
 - Bad: what ticket 453 wrote about the save bar in a record is out of date; the design docs are rewritten with this rule ([patterns](../design/patterns.md#record-and-form-panels), [components](../design/components.md#field-that-saves-itself), [glossary](../glossary.md#record-ficha-form-panel-settings-page), [design-ui](../procedures/design-ui.md)).
 - Neutral: applying the rule to screens not yet built in the app is each ticket's own work.

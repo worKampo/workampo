@@ -26,7 +26,6 @@ shadcn `Button`. Height 36 / 44, small 32 / 40, padding 0 16 (small 0 12), radiu
 | Subtle | Transparent, 1 px transparent border; hover 1 px `--border-hard` like Secondary; on touch (no hover) always a soft 1 px `--border` | new `subtle` | Icon-only actions inside content: a list's toolbar, a card, a drawer, copying the error reference |
 | Staff | `--warn-dot` fill, `--text` text | new `staff` | The primary of a [staff session](patterns.md#staff-session-d50)'s own actions, such as entering a company as support; the one filled exception to the rule below |
 | Danger | `--neg` fill, `--on-neg` text | `destructive` | Final confirm of a destructive action |
-| Danger outline | `--neg-border` border, `--neg` text; hover fills `--neg` | new `destructive-outline` | Opens a destructive flow (Remove member…) |
 | Icon-only | Square 32 / 44, any variant | `size="icon"` | Secondary page actions and row menus |
 
 **Icon buttons** (ticket 313, the person, 2026-12-06): on a screen with a mouse a secondary icon button has no border and no background; the 1 px `--border-hard` shows on hover and while the menu it opens is open (`aria-expanded`). On tablet and phone, with no hover, it always has the border. The Filters button follows the same rule while no filter is active. The `subtle` variant shows the same border while its menu is open.
@@ -38,11 +37,11 @@ shadcn `Button`. Height 36 / 44, small 32 / 40, padding 0 16 (small 0 12), radiu
 
 **Which button** (the person, 2026-12-17: «sí a las dos»), by weight, for the app, the backoffice and the web:
 
-1. **Primary**: the action of the view's task, one per view. On a dark surface it is inverted, still the primary.
-2. **Secondary** (border): every other action with a text, such as «Cancelar» or «Renovar enlace»; **Danger outline** when it opens a destructive flow, **Danger** for its final confirm.
+1. **Primary**: the action of the view's task, one per view.
+2. **Secondary** (border): every other action with a text, such as «Cancelar» or «Renovar enlace»; **Danger** for the final confirm of a destructive flow, which opens from a link of the [risky actions](#risky-actions) line.
 3. **Subtle** (border on hover): an icon-only action inside content.
 4. **Quiet** (background on hover): an icon-only action in the chrome, the title tools beside the `h1` (copy link and help) and the `…` of a table row.
-5. **Ghost** (underlined): only «Descartar» on a light surface (on a dark one it is the inverted secondary, in its confirm dialog Danger).
+5. **Ghost** (underlined): only «Descartar» on a light surface (in its confirm dialog, Danger).
 
 There is no button with a mid-tone fill: that tone marks a state (a chosen stat, a checked segment), never an action, so it does not compete with the primary and the secondary. The one exception is **Staff** (`--warn-dot` fill, the person, 2026-12-17: «Excepción de soporte»): the primary of a staff session's own actions, such as entering a company as support, so that a staff action never looks like the company's own.
 
@@ -52,6 +51,12 @@ There is no button with a mid-tone fill: that tone marks a state (a chosen stat,
 - **Text** (with or without an icon) for what an icon alone would not say, such as the verbs of a page («Invitar», «Renovar enlace»), and for every destructive action.
 - In a menu every item has an icon and a text.
 - In a bar, the actions with a text come first and the icon-only ones last, after a separator line.
+
+### Risky actions
+
+`RiskyActions` and `RiskyAction` in `packages/ui` (actions family; ticket 542, mockup `prototype` `.danger-acts` in `screens/shared/ds.css` @ 35e5d04, used by Cuenta, Facturación, Equipo, Ajustes de Empresa, the unit record and the backoffice's Empresas, Usuarios and Equipo). The one line of risky actions at the end of a page or a record ([destructive actions](patterns.md#destructive-actions); [ADR-0104](../adr/0104-how-editing-saves.md)): no card, no title, no consequence text. `RiskyActions` is a `group` named «Acciones de riesgo» (its `label`), with a 1 px `--border` line above it and 12 px of padding; its links wrap, 20 px apart (4 px between lines). Each `RiskyAction` is a button that looks like a text link: 13 px, `--neg` (`tone="danger"`, the default) or `--text-1` (`tone="neutral"`, for transferring the ownership, which destroys nothing), no underline at rest and underlined on hover, the focus ring in `--ui`. It opens its confirmation dialog (`aria-haspopup="dialog"`), which says what happens and holds the real button; its text names the action and the object, with an ellipsis («Desactivar Finca El Robledal…»). Not drawn for whoever cannot do them.
+
+- **E7 of ticket 542, a risky action is a link that opens its dialog.** At the end of the record of a unit, whoever can deactivate it sees only the link «Desactivar Finca El Robledal…», with no block or explanation; pressing it opens the dialog that says what happens, with «Cancelar» and «Desactivar».
 
 ### Copy button
 
@@ -129,14 +134,14 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 
 ### Control that saves itself
 
-`AutoSelect`, `AutoDate` and `AutoChecks` in `packages/ui` (forms family; ticket 542). The other data of a [record or a settings page](patterns.md#how-it-saves-by-screen): a select, a date, or a group of checkboxes, each saving when it changes ([ADR-0104](../adr/0104-how-editing-saves.md)). The same `Field`, `Select` and `Input` as a form; only the wrapper changes. A screen passes its `label`, its saved `value` (a key, an ISO date, or a list of keys), its `options` (a select's and the checkboxes'), `onSave`, `readOnly`, `help` and its texts (`labels`: «Guardado»). `onSave` gets the new value and answers like the [field that saves itself](#field-that-saves-itself) (`saved`, `invalid` with the error text, `failed`), or `ask`: the change needs a dialog first ([how it saves](patterns.md#how-it-saves-by-screen)), the control shows the saved value again and the screen opens its dialog, saving when it is confirmed. The screen shows the toast with «Deshacer».
+`AutoSelect`, `AutoDate` and `AutoChecks` in `packages/ui` (forms family; ticket 542, mockup `prototype` `screens/shared/_AutoPick.dc.html` @ f9130eb, used by the unit record of `screens/app/Structure.dc.html`). The other data of a [record or a settings page](patterns.md#how-it-saves-by-screen): a select, a date, or a group of checkboxes, each saving when it changes ([ADR-0104](../adr/0104-how-editing-saves.md)). The same `Field`, `Select` and `Input` as a form; only the wrapper changes. A screen passes its `label`, its saved `value` (a key, an ISO date, or a list of keys), its `options` (a select's and the checkboxes'), `onSave`, `readOnly`, `help` and its texts (`labels`: «Guardado»). `onSave` gets the new value and answers like the [field that saves itself](#field-that-saves-itself) (`saved`, `invalid` with the error text, `failed`), or `ask`: the change needs a dialog first ([how it saves](patterns.md#how-it-saves-by-screen)), the control shows the saved value again and the screen opens its dialog, saving when it is confirmed. The screen shows the toast with «Deshacer».
 
 | Moment | The control |
 |---|---|
 | Rest, hover, focus | The control as in a form; no pencil and no keys: a change is the save |
 | Changed | It saves at once; while it saves, another change waits for the answer and then saves too |
 | Saved | A green ✓ (`--pos`) for 1.5 s, in the right slot of a select or a date (the select's arrow makes room), next to the label of a group of checkboxes |
-| Refused | The error under it with the error ring; the control shows the refused value until it changes again |
+| Refused | The saved value again, with the error under it and the error ring, until the next change |
 | Failed, or `ask` | Back to the saved value; the screen's toast says why, or its dialog opens |
 
 - The ✓ appears and goes at once, with no motion ([motion](patterns.md#motion)).
@@ -149,21 +154,22 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 
 ### Avatar that changes its image
 
-`AutoAvatar` in `packages/ui` (content family; ticket 542). Every image shown as an [avatar](#avatars), the company logo, a unit's image and those to come (an animal's or a batch's photo), is changed from that avatar, never in a separate field ([ADR-0104](../adr/0104-how-editing-saves.md)). It is the avatar as a button: its `kind`, `name`, `src` and `size`, `onSave` and its texts (`labels`: «Cambiar imagen», «Quitar imagen», «Guardado»). `onSave` gets the chosen `File`, or `null` to remove the image, and answers like the [field that saves itself](#field-that-saves-itself); the screen checks the type and size, uploads it and shows the toast with «Deshacer».
+`AutoAvatar` in `packages/ui` (content family; ticket 542, mockup the head of `prototype` `screens/shared/_Drawer.dc.html` @ f9130eb, `avatar.edit`). Every image shown as an [avatar](#avatars), the company logo, a unit's image and those to come (an animal's or a batch's photo), is changed from that avatar, never in a separate field ([ADR-0104](../adr/0104-how-editing-saves.md)). It is the avatar as a button: its `kind`, `name`, `src` and `size`, `onSave` and its texts (`labels`: «Cambiar imagen», «Quitar imagen», «Guardado»). `onSave` gets the chosen `File`, or `null` to remove the image, and answers like the [field that saves itself](#field-that-saves-itself); the screen uploads it (the app crops it square to the centre) and shows the toast with «Deshacer». It takes PNG, JPG or WebP up to 5 MB: another type or a larger file saves nothing and its error goes under the avatar («Usa una imagen PNG, JPG o WebP.», «La imagen pasa de 5 MB. Elige una más pequeña.», texts the screen passes).
 
 | Moment | The avatar |
 |---|---|
 | Rest | The avatar, as anywhere else |
-| Hover or focus | A camera icon over it (on a `--scrim` veil, white icon) and the tooltip «Cambiar imagen»; the focus ring around it |
+| Hover or focus | A camera icon over it, on a veil of `--text` at 55 % with the icon in `--bg`, and the tooltip «Cambiar imagen»; the focus ring in `--ui` around it |
 | Pressed, no image | The system's file picker, images only |
-| Pressed, with an image | A short menu: «Cambiar imagen» (the file picker) and «Quitar imagen» |
-| An image dragged over it | Its ring in `--ui`, as a drop target; dropping saves it |
-| Saving | A spinner over it in `--info`, `aria-busy`; the new image shows when the screen passes it |
+| Pressed, with an image | A short [menu](#popover-and-menu) under it: «Cambiar imagen» (the file picker) and «Quitar imagen» (a danger item) |
+| An image dragged over it | The camera veil shows, as a drop target; dropping it saves it |
+| Saving | `aria-busy`, and a second choice waits; the new image shows when the screen passes it |
 | Saved | The image, and the green ✓ at its corner for 1.5 s |
 | Refused or failed | The previous image; the error under it, or the screen's toast |
 
 - An accessible name on the button: «Cambiar imagen» (with the name: «Cambiar imagen de Finca Los Robles» when there are several).
-- Touch: no hover; the camera shows always in a small badge at its corner, and a press opens the same picker or menu.
+- Touch (`pointer: coarse`): no hover, so a small camera badge stays at its bottom end corner; a press opens the same picker or menu.
+- The camera, the veil and the ✓ appear and go at once; the menu enters as any [menu](#popover-and-menu) ([motion](patterns.md#motion)).
 - Read-only: the plain [avatar](#avatars), no camera, no button.
 - An image that is not an avatar (the public page's share image, 1200 × 630) keeps its drop zone.
 
@@ -173,7 +179,7 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 
 `EditSurface` in `packages/ui` (forms family; tickets 453 and 542). The surface, a panel or a page, gives its type to what it holds: `record`, `form` or `settings`, and whether it is read-only. A [drawer](#drawer) with its `type` is one already; a page that is a record or a settings page wraps itself in one. What is inside reads it (`useEditSurface`), and it checks that nothing mixes two ways of saving ([ADR-0104](../adr/0104-how-editing-saves.md)):
 
-- in a `record` or `settings`, a loose editing control (an `Input`, a `Select` or a native field without the [field](#field-that-saves-itself) or [control that saves itself](#control-that-saves-itself) around it) warns in development and fails a test; a block or a dialog with its own «Guardar» inside a record is a `form` surface of its own;
+- in a `record` or `settings`, a loose editing control (an `Input` or a `Select` of `packages/ui` without the [field](#field-that-saves-itself) or [control that saves itself](#control-that-saves-itself) around it) warns in development and fails a test; a block or a dialog with its own «Guardar» inside a record is a `form` surface of its own (a `Form` inside a `record` or `settings` is one for what it holds);
 - a piece that saves itself inside a `form` warns in development and fails a test;
 - a `Form` inside a `record` does not take the focus (a record opens to be read);
 - in a read-only surface the pieces that save themselves are [data fields](#data-field) and the avatar has no camera.
