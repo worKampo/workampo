@@ -19,7 +19,6 @@ export {
   clearShellMemory,
   useShellMemory,
 } from './app-shell/memory/use-shell-memory'
-export { RecentItem } from './app-shell/recent/recent-item'
 export { RecentSection } from './app-shell/recent/recent-section'
 export { NavSection } from './app-shell/sections/nav-section'
 export { CardScreen } from './card-screen'

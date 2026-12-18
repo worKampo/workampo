@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react'
-
 // A page of the menu the person can open now, as «Recientes» needs it. A section lists its pages (the company's:
 // `useCompanyPages`); the rule of who can open one is the section's own, so a page the person cannot open is not
 // here, and what was kept for it is not shown.
@@ -12,8 +10,6 @@ export type MenuPage = {
   label: string
   /** Its name in «Recientes» when the menu's needs its section to tell it apart («Ajustes de Empresa»). */
   recentLabel?: string
-  /** Its own icon, else the one of its section. */
-  icon: ReactNode
 }
 
 /** The page the path is on: a record or a drawer opened inside a page counts as that page. The longest wins. */

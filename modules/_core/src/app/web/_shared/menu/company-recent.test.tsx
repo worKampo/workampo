@@ -6,8 +6,9 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router'
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useShellMemory } from '@workampo/ui/layout'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../i18n/i18n'
 import { CompanyRecent } from './company-recent'
@@ -15,7 +16,6 @@ import type { CompanyEntry, CompanyRole } from './company-section'
 
 // Ticket #448. No page of «Empresa» exists yet, so the entries are the test's own: the keys are real texts of the
 // `companies` namespace, only to tell the pages apart («Empresa», «Principal», «Cerrar menú»).
-const ICON = <svg aria-hidden="true" />
 const ENTRIES: CompanyEntry[] = [
   {
     key: 'structure',
@@ -27,7 +27,6 @@ const ENTRIES: CompanyEntry[] = [
     key: 'team',
     label: 'shell.main_nav',
     to: '/c/$slug/team',
-    icon: ICON,
     canOpen: (role) => role !== 'viewer',
   },
   {
@@ -49,9 +48,17 @@ afterEach(() => {
 })
 
 function Probe({ role, scope }: { role: CompanyRole; scope: string }) {
+  const memory = useShellMemory(scope)
   return (
     <>
-      <CompanyRecent slug="northwind" role={role} scope={scope} entries={ENTRIES} />
+      <CompanyRecent
+        slug="northwind"
+        role={role}
+        scope={scope}
+        entries={ENTRIES}
+        open={memory.open.recent}
+        onOpenChange={(open) => memory.setOpen('recent', open)}
+      />
       <output aria-label="Aquí" />
     </>
   )
@@ -93,11 +100,8 @@ function start({
   return { router, go }
 }
 
-const recent = () => screen.queryByRole('region', { name: 'Recientes' })
-const names = () =>
-  within(recent() as HTMLElement)
-    .getAllByRole('link')
-    .map((link) => link.textContent)
+const recent = () => screen.queryByRole('button', { name: 'Recientes' })
+const names = () => screen.getAllByRole('link').map((link) => link.textContent)
 
 describe('«Recientes» of the company shell', () => {
   it('@id:companies-448-1 shows the pages opened last, the latest first, and opens one with a click', async () => {
@@ -108,7 +112,7 @@ describe('«Recientes» of the company shell', () => {
     await go('/c/northwind')
 
     await waitFor(() => expect(names()).toEqual(['Principal', 'Empresa']))
-    await userEvent.click(within(recent() as HTMLElement).getByRole('link', { name: 'Empresa' }))
+    await userEvent.click(screen.getByRole('link', { name: 'Empresa' }))
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/c/northwind/structure'))
   })
@@ -120,11 +124,9 @@ describe('«Recientes» of the company shell', () => {
     await go('/c/northwind')
 
     await waitFor(() =>
-      expect(
-        within(recent() as HTMLElement)
-          .getByRole('link', { name: 'Empresa' })
-          .getAttribute('href'),
-      ).toBe('/c/northwind/structure'),
+      expect(screen.getByRole('link', { name: 'Empresa' }).getAttribute('href')).toBe(
+        '/c/northwind/structure',
+      ),
     )
   })
 
@@ -157,7 +159,7 @@ describe('«Recientes» of the company shell', () => {
     await waitFor(() => expect(names()).toEqual(['Menú', 'Principal']))
   })
 
-  it('uses the name for «Recientes» when the menu needs its section, and the page icon else the section one', async () => {
+  it('uses the name for «Recientes» when the menu needs its section to tell the page apart', async () => {
     const { go } = start()
     await screen.findByLabelText('Aquí')
     await go('/c/northwind/settings')
@@ -165,9 +167,39 @@ describe('«Recientes» of the company shell', () => {
     await go('/c/northwind')
 
     await waitFor(() => expect(names()).toEqual(['Principal', 'Menú']))
-    const links = within(recent() as HTMLElement).getAllByRole('link')
-    expect(links[0]?.querySelector('svg')?.getAttribute('viewBox')).toBeNull()
-    expect(links[1]?.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 24 24')
+  })
+
+  it('@id:companies-448-1 is a section of the menu: open at first, it folds on a click and the browser remembers it', async () => {
+    const { go } = start()
+    await screen.findByLabelText('Aquí')
+    await go('/c/northwind/structure')
+    await go('/c/northwind')
+    await waitFor(() => expect(names()).toEqual(['Empresa']))
+
+    expect(recent()?.getAttribute('aria-expanded')).toBe('true')
+    await userEvent.click(recent() as HTMLElement)
+
+    expect(recent()?.getAttribute('aria-expanded')).toBe('false')
+    expect(JSON.parse(localStorage.getItem('workampo:menu:app:northwind:u1') ?? '{}').open).toEqual(
+      {
+        recent: false,
+      },
+    )
+  })
+
+  it('stays closed when the browser remembers it closed', async () => {
+    localStorage.setItem(
+      'workampo:menu:app:northwind:u1',
+      JSON.stringify({ open: { recent: false } }),
+    )
+    localStorage.setItem(
+      'workampo:menu:recent:app:northwind:u1',
+      JSON.stringify(['company.structure']),
+    )
+    start()
+    await screen.findByLabelText('Aquí')
+
+    await waitFor(() => expect(recent()?.getAttribute('aria-expanded')).toBe('false'))
   })
 
   it('a record opened inside a page counts as that page', async () => {
@@ -177,11 +209,7 @@ describe('«Recientes» of the company shell', () => {
     await go('/c/northwind')
 
     await waitFor(() => expect(names()).toEqual(['Principal']))
-    expect(
-      within(recent() as HTMLElement)
-        .getByRole('link')
-        .getAttribute('href'),
-    ).toBe('/c/northwind/team')
+    expect(screen.getByRole('link').getAttribute('href')).toBe('/c/northwind/team')
   })
 
   it('@id:companies-448-2 leaves out a page the person cannot open now, and shows it again when they can', async () => {

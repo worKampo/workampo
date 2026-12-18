@@ -1,4 +1,5 @@
 import {
+  type MouseEvent,
   type ReactNode,
   useContext,
   useEffect,
@@ -20,7 +21,7 @@ export type SectionOption = {
   href: string
   label: string
   current?: boolean
-  onClick?: (event: { preventDefault: () => void }) => void
+  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void
 }
 
 // A section of the menu: a button that opens and closes its options and never navigates. `open` is what the

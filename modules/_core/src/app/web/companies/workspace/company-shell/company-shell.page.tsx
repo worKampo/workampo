@@ -88,7 +88,13 @@ export function CompanyShell() {
           </>
         }
         recent={
-          <CompanyRecent slug={slug} role={company.role} scope={`app:${slug}:${me?.id ?? ''}`} />
+          <CompanyRecent
+            slug={slug}
+            role={company.role}
+            scope={`app:${slug}:${me?.id ?? ''}`}
+            open={memory.open.recent}
+            onOpenChange={(open) => memory.setOpen('recent', open)}
+          />
         }
         user={
           <AccountMenu
