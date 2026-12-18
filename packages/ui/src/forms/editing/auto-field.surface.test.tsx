@@ -32,7 +32,7 @@ describe('AutoField inside an edit surface', () => {
     expect(container.querySelector('input')).toBeNull()
   })
 
-  it.fails('E1 of ticket 542 inside a record it renders as an editable field and does not throw', async () => {
+  it('E1 of ticket 542 inside a record it renders as an editable field and does not throw', async () => {
     const AutoField = await loadAutoField()
     const { EditSurface } = await loadEditSurface()
     vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -46,7 +46,7 @@ describe('AutoField inside an edit surface', () => {
     expect(screen.getByRole('textbox', { name: LABEL })).toBeTruthy()
   })
 
-  it.fails('E1 of ticket 542 inside a record, Enter saves the new name and shows the ✓', async () => {
+  it('E1 of ticket 542 inside a record, Enter saves the new name and shows the ✓', async () => {
     const AutoField = await loadAutoField()
     const { EditSurface } = await loadEditSurface()
     const onSave = vi.fn<Save>(() => ({ status: 'saved' }))

@@ -39,6 +39,7 @@ export function Tooltip({
           <TooltipPrimitive.Content
             side={side}
             sideOffset={6}
+            collisionPadding={8}
             className={cx(
               'z-50 max-w-xs rounded-lg bg-text px-2 py-1.5 text-xs text-bg',
               hideOnTouch && 'pointer-coarse:hidden',

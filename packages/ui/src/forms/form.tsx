@@ -1,5 +1,5 @@
-import { type ComponentProps, type ReactNode, useEffect, useRef } from 'react'
-import { useEditSurface } from './editing/edit-surface'
+import { type ComponentProps, type FormEvent, type ReactNode, useEffect, useRef } from 'react'
+import { EditSurface, useEditSurface } from './editing/edit-surface'
 
 const FIELDS =
   'input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled)'
@@ -9,6 +9,7 @@ const FIELDS =
 // that is not, such as a list's filters, passes focusFirstField={false}.
 export function Form({
   focusFirstField = true,
+  onSubmit,
   ...props
 }: Omit<ComponentProps<'form'>, 'className' | 'noValidate' | 'ref'> & {
   focusFirstField?: boolean
@@ -28,7 +29,27 @@ export function Form({
     }
   }, [focus])
 
-  return <form {...props} ref={ref} noValidate className="flex flex-col gap-4" />
+  // After the caller's handler and the screen's update, the focus goes to the first field it marked invalid.
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    const form = event.currentTarget
+    await (onSubmit as ((event: FormEvent<HTMLFormElement>) => unknown) | undefined)?.(event)
+    setTimeout(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), 0)
+  }
+
+  const element = (
+    <form {...props} ref={ref} noValidate onSubmit={submit} className="flex flex-col gap-4" />
+  )
+
+  // In a record or a settings page a form is a form surface of its own: its data save together.
+  if (surface && surface.type !== 'form') {
+    return (
+      <EditSurface type="form" readOnly={surface.readOnly}>
+        {element}
+      </EditSurface>
+    )
+  }
+
+  return element
 }
 
 // The form's buttons, right-aligned in reading order (secondary, then primary); they wrap on a narrow screen.

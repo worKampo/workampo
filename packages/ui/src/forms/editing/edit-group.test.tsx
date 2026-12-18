@@ -6,7 +6,6 @@ import { Select } from '../select'
 import { loadAutoField, loadEditGroup, loadEditSurface } from './test-support/planned.test-support'
 
 // Ticket 542, E8: data that only make sense together save together, with the save bar of size group under them.
-// `edit-group.tsx` does not exist yet, so each test is `it.fails` until T4 builds it.
 afterEach(() => {
   vi.restoreAllMocks()
 })
@@ -36,7 +35,7 @@ async function setup(props: { dirty?: boolean; busy?: boolean } = {}) {
 }
 
 describe('EditGroup', () => {
-  it.fails('E8 of ticket 542 it is a group named by its label and holds its fields', async () => {
+  it('E8 of ticket 542 it is a group named by its label and holds its fields', async () => {
     await setup({ dirty: false })
 
     const group = screen.getByRole('group', { name: LABEL })
@@ -45,14 +44,14 @@ describe('EditGroup', () => {
     expect(within(group).getByRole('combobox', { name: 'Nombre en pantalla' })).toBeTruthy()
   })
 
-  it.fails('E8 of ticket 542 clean, there is no bar', async () => {
+  it('E8 of ticket 542 clean, there is no bar', async () => {
     await setup({ dirty: false })
 
     expect(screen.getByRole('group', { name: LABEL })).toBeTruthy()
     expect(screen.queryByRole('region')).toBeNull()
   })
 
-  it.fails('E8 of ticket 542 dirty, the bar of the group size comes under the fields, static, with Cancelar and Guardar', async () => {
+  it('E8 of ticket 542 dirty, the bar of the group size comes under the fields, static, with Cancelar and Guardar', async () => {
     const { container } = await setup()
 
     const region = screen.getByRole('region', { name: LABELS.text })
@@ -64,7 +63,7 @@ describe('EditGroup', () => {
     expect(within(region).getByRole('button', { name: 'Guardar' })).toBeTruthy()
   })
 
-  it.fails('E8 of ticket 542 Cancelar calls onCancel at once, with no question, and Guardar calls onSave', async () => {
+  it('E8 of ticket 542 Cancelar calls onCancel at once, with no question, and Guardar calls onSave', async () => {
     const { onSave, onCancel } = await setup()
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
@@ -76,7 +75,7 @@ describe('EditGroup', () => {
     expect(onSave).toHaveBeenCalledTimes(1)
   })
 
-  it.fails('E8 of ticket 542 busy, the bar reads Guardando… and a second press does not save again', async () => {
+  it('E8 of ticket 542 busy, the bar reads Guardando… and a second press does not save again', async () => {
     const { onSave } = await setup({ busy: true })
 
     fireEvent.click(screen.getByRole('button', { name: LABELS.saving }))
@@ -84,7 +83,7 @@ describe('EditGroup', () => {
     expect(onSave).not.toHaveBeenCalled()
   })
 
-  it.fails('E8 of ticket 542 on a read-only surface there is no bar, even dirty', async () => {
+  it('E8 of ticket 542 on a read-only surface there is no bar, even dirty', async () => {
     const EditGroup = await loadEditGroup()
     const { EditSurface } = await loadEditSurface()
     render(
@@ -99,7 +98,7 @@ describe('EditGroup', () => {
     expect(screen.queryByRole('region')).toBeNull()
   })
 
-  it.fails('E8 of ticket 542 inside a settings page or a record its plain Input and Select do not throw', async () => {
+  it('E8 of ticket 542 inside a settings page or a record its plain Input and Select do not throw', async () => {
     const EditGroup = await loadEditGroup()
     const { EditSurface } = await loadEditSurface()
     // Without the group these throw (E6); the group is a form surface for what it holds.
@@ -125,7 +124,7 @@ describe('EditGroup', () => {
     }
   })
 
-  it.fails('E8 of ticket 542 a piece that saves itself inside the group throws', async () => {
+  it('E8 of ticket 542 a piece that saves itself inside the group throws', async () => {
     const EditGroup = await loadEditGroup()
     const AutoField = await loadAutoField()
     const { EditSurface } = await loadEditSurface()
@@ -153,7 +152,7 @@ describe('EditGroup', () => {
     ).toThrow()
   })
 
-  it.fails('E8 of ticket 542 the screen keeps the values: changing shows the bar and Cancelar puts both back', async () => {
+  it('E8 of ticket 542 the screen keeps the values: changing shows the bar and Cancelar puts both back', async () => {
     const EditGroup = await loadEditGroup()
     const SAVED = { handling: 'sí', name: 'Crotal' }
 

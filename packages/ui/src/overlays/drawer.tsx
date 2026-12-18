@@ -21,13 +21,13 @@ export type DrawerLabels = {
 
 export type DrawerSaveBar = {
   onSave: () => void
-  onDiscard: () => void
   busy?: boolean
-  labels: { text: string; discard: string; save: string; saving: string }
+  labels: { text: string; cancel: string; save: string; saving: string }
 }
 
-// `type` (docs/design/components.md, "Drawer", "Its type"): a `record` opens announced on its title and shows
-// the docked save bar while it is dirty; a `form`, the default, opens on its first field.
+// `type` (docs/design/components.md, "Drawer", "Its type"): a `record` opens announced on its title and never
+// shows a bar; a `form`, the default, opens on its first field and, with `saveBar`, its foot is the docked bar
+// from the first change.
 export function Drawer({
   open,
   type = 'form',
@@ -62,7 +62,7 @@ export function Drawer({
   const titleId = useId()
   const [asking, setAsking] = useState(false)
   const modal = mode === 'modal'
-  const barShown = saveBar !== undefined && type === 'record' && dirty && !readOnly
+  const barShown = saveBar !== undefined && type === 'form' && dirty && !readOnly
 
   useEffect(() => {
     if (!open || !modal) return
@@ -108,7 +108,11 @@ export function Drawer({
       >
         {children}
       </div>
-      <DrawerFoot bar={barShown ? saveBar : undefined} footer={footer} onClose={request} />
+      <DrawerFoot
+        bar={barShown ? saveBar : undefined}
+        footer={saveBar && type === 'form' ? undefined : footer}
+        onClose={request}
+      />
       <AlertDialog
         open={asking && dirty}
         title={labels.discard.title}

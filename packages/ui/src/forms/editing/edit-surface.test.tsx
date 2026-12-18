@@ -85,8 +85,8 @@ describe('EditSurface', () => {
     expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Nombre' }))
   })
 
-  // Ticket 542, E6: the surface does not let two ways of saving mix. Until T3 nothing is checked.
-  it.fails('E6 of ticket 542 a loose Input inside a record throws in test mode', async () => {
+  // Ticket 542, E6: the surface does not let two ways of saving mix.
+  it('E6 of ticket 542 a loose Input inside a record throws in test mode', async () => {
     const { EditSurface } = await probe()
     vi.spyOn(console, 'error').mockImplementation(() => {})
 
@@ -99,7 +99,7 @@ describe('EditSurface', () => {
     ).toThrow()
   })
 
-  it.fails('E6 of ticket 542 a loose Select inside a record throws in test mode', async () => {
+  it('E6 of ticket 542 a loose Select inside a record throws in test mode', async () => {
     const { EditSurface } = await probe()
     vi.spyOn(console, 'error').mockImplementation(() => {})
 
@@ -114,7 +114,7 @@ describe('EditSurface', () => {
     ).toThrow()
   })
 
-  it.fails('E6 of ticket 542 a loose Input or Select inside a settings page throws too', async () => {
+  it('E6 of ticket 542 a loose Input or Select inside a settings page throws too', async () => {
     const { EditSurface } = await probe()
     vi.spyOn(console, 'error').mockImplementation(() => {})
 
@@ -179,6 +179,27 @@ describe('EditSurface', () => {
         </>,
       ),
     ).not.toThrow()
+  })
+
+  it('E6 of ticket 542 an AutoField inside a Form inside a record throws', async () => {
+    const { EditSurface } = await probe()
+    const AutoField = await loadAutoField()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    expect(() =>
+      render(
+        <EditSurface type="record">
+          <Form aria-label="Tramo">
+            <AutoField
+              label="Nombre"
+              value="Nave 1"
+              onSave={() => ({ status: 'saved' })}
+              labels={{ edit: 'Editar', hint: 'Enter guarda', saved: 'Guardado' }}
+            />
+          </Form>
+        </EditSurface>,
+      ),
+    ).toThrow()
   })
 
   it('E6 of ticket 542 an AutoField inside a form surface throws', async () => {

@@ -72,7 +72,7 @@
     },
     "save_bar": {
       "text": "Unsaved changes",
-      "discard": "Discard",
+      "cancel": "Cancel",
       "save": "Save changes",
       "saving": "Saving…"
     }

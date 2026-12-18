@@ -78,7 +78,7 @@
     },
     "save_bar": {
       "text": "Message of the dark bar docked at the foot of a side panel while it has unsaved changes. Short, a statement, not a question.",
-      "discard": "Button of that bar that drops the changes and keeps the panel open. Imperative, one word.",
+      "cancel": "Secondary button of that bar that gives up the changes: the panel asks before it drops what was written. Imperative, one word.",
       "save": "Primary button of that bar that saves the changes and keeps the panel open. Imperative.",
       "saving": "Text of the same button while the save is in progress. Gerund with an ellipsis."
     },

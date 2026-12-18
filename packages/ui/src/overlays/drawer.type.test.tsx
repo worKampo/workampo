@@ -96,7 +96,7 @@ describe('Drawer, its type (tickets 453 and 542)', () => {
     expect(surface().type).toBe('form')
   })
 
-  it.fails('E1 of ticket 542 a dirty record shows no bar in its foot, even when it is given a saveBar', async () => {
+  it('E1 of ticket 542 a dirty record shows no bar in its foot, even when it is given a saveBar', async () => {
     const { dialog } = await renderDrawer({ type: 'record', dirty: true, saveBar: BAR })
 
     expect(within(dialog).queryByRole('region', { name: BAR.labels.text })).toBeNull()
@@ -121,7 +121,7 @@ describe('Drawer, its type (tickets 453 and 542)', () => {
     expect(dialog.querySelector('[data-drawer-foot]')).toBeNull()
   })
 
-  it.fails('E9 of ticket 542 with the first change its foot is the docked bar with Cancelar and «Dar de alta»', async () => {
+  it('E9 of ticket 542 with the first change its foot is the docked bar with Cancelar and «Dar de alta»', async () => {
     const { dialog } = await renderDrawer({ type: 'form', dirty: true, saveBar: BAR })
 
     const foot = dialog.querySelector<HTMLElement>('[data-drawer-foot]')
@@ -136,7 +136,7 @@ describe('Drawer, its type (tickets 453 and 542)', () => {
     expect(region.textContent).not.toContain(BAR.labels.text)
   })
 
-  it.fails('E9 of ticket 542 «Dar de alta» calls onSave, and busy it reads Guardando… and ignores a press', async () => {
+  it('E9 of ticket 542 «Dar de alta» calls onSave, and busy it reads Guardando… and ignores a press', async () => {
     const onSave = vi.fn()
     const { dialog } = await renderDrawer({
       type: 'form',
@@ -149,7 +149,7 @@ describe('Drawer, its type (tickets 453 and 542)', () => {
     expect(onSave).not.toHaveBeenCalled()
   })
 
-  it.fails('E9 of ticket 542 the bar «Cancelar» asks «¿Descartar los cambios?» and does not close directly', async () => {
+  it('E9 of ticket 542 the bar «Cancelar» asks «¿Descartar los cambios?» and does not close directly', async () => {
     const { dialog, onClose } = await renderDrawer({ type: 'form', dirty: true, saveBar: BAR })
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
@@ -158,7 +158,7 @@ describe('Drawer, its type (tickets 453 and 542)', () => {
     expect(onClose).not.toHaveBeenCalled()
   })
 
-  it.fails('E9 of ticket 542 discarding that question closes the drawer, and «Seguir editando» keeps it open', async () => {
+  it('E9 of ticket 542 discarding that question closes the drawer, and «Seguir editando» keeps it open', async () => {
     const { dialog, onClose } = await renderDrawer({ type: 'form', dirty: true, saveBar: BAR })
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))

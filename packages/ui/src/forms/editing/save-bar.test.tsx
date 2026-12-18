@@ -23,7 +23,7 @@ async function setup(
 }
 
 describe('SaveBar', () => {
-  it.fails('E7 dirty, it is a region named «Cambios sin guardar» with Cancelar and Guardar cambios', async () => {
+  it('E7 dirty, it is a region named «Cambios sin guardar» with Cancelar and Guardar cambios', async () => {
     await setup()
 
     const region = screen.getByRole('region', { name: LABELS.text })
@@ -33,7 +33,7 @@ describe('SaveBar', () => {
     expect(screen.getByRole('button', { name: LABELS.save })).toBeTruthy()
   })
 
-  it.fails('its buttons carry the ink variants and none of the colours that would win over them', async () => {
+  it('its buttons carry the ink variants and none of the colours that would win over them', async () => {
     await setup()
 
     for (const name of [LABELS.cancel, LABELS.save]) {
@@ -62,7 +62,7 @@ describe('SaveBar', () => {
     expect(screen.queryByRole('region')).toBeNull()
   })
 
-  it.fails('E7 Guardar cambios calls onSave and Cancelar calls onCancel', async () => {
+  it('E7 Guardar cambios calls onSave and Cancelar calls onCancel', async () => {
     const { onSave, onCancel } = await setup()
 
     fireEvent.click(screen.getByRole('button', { name: LABELS.save }))
@@ -93,7 +93,7 @@ describe('SaveBar', () => {
     )
   })
 
-  it.fails('E7 docked, it is still the region and keeps its two buttons', async () => {
+  it('E7 docked, it is still the region and keeps its two buttons', async () => {
     await setup({ docked: true })
 
     expect(screen.getByRole('region', { name: LABELS.text })).toBeTruthy()
@@ -126,7 +126,7 @@ describe('SaveBar', () => {
     expect(screen.getByRole('region', { name: LABELS.text })).toBeTruthy()
   })
 
-  it.fails('E7 long and unicode texts are kept whole', async () => {
+  it('E7 long and unicode texts are kept whole', async () => {
     const SaveBar = await loadSaveBar()
     const labels = {
       text: `Ñandú Ågård 北京 مرحبا ${'sin guardar '.repeat(20)}`.trim(),
@@ -148,7 +148,7 @@ describe('SaveBar', () => {
     expect(screen.getByRole('region', { name: LABELS.text }).textContent).toContain(LABELS.text)
   })
 
-  it.fails('ticket 542 the group size is static under its group: no sticky wrapper, no float shadow', async () => {
+  it('ticket 542 the group size is static under its group: no sticky wrapper, no float shadow', async () => {
     const { container } = await setup({ size: 'group' })
     const region = screen.getByRole('region', { name: LABELS.text })
 
@@ -156,6 +156,16 @@ describe('SaveBar', () => {
     expect(region.className).not.toContain('shadow')
     expect(screen.getByRole('button', { name: LABELS.cancel })).toBeTruthy()
     expect(screen.getByRole('button', { name: LABELS.save })).toBeTruthy()
+  })
+
+  it('ticket 542 a form-size bar on a page is sticky and as wide as its container, text at the start', async () => {
+    const { container } = await setup()
+    const region = screen.getByRole('region', { name: LABELS.text })
+
+    expect(container.querySelector('.sticky')).not.toBeNull()
+    expect(region.className).toContain('w-full')
+    expect(region.className).not.toContain('w-max')
+    expect(region.className).toContain('justify-between')
   })
 
   it('ticket 542 the group size is drawn only while dirty, and not on a read-only surface', async () => {
@@ -173,7 +183,7 @@ describe('SaveBar', () => {
     expect(screen.queryByRole('region')).toBeNull()
   })
 
-  it.fails('ticket 542 the group size: Cancelar calls onCancel, Guardar onSave, busy reads Guardando… and ignores a second press', async () => {
+  it('ticket 542 the group size: Cancelar calls onCancel, Guardar onSave, busy reads Guardando… and ignores a second press', async () => {
     const { onSave, onCancel, rerender } = await setup({ size: 'group' })
 
     fireEvent.click(screen.getByRole('button', { name: LABELS.cancel }))
@@ -189,7 +199,7 @@ describe('SaveBar', () => {
     expect(onSave).toHaveBeenCalledTimes(1)
   })
 
-  it.fails('ticket 542 docked, only Cancelar and the save button are shown: its text is the region name, not visible text', async () => {
+  it('ticket 542 docked, only Cancelar and the save button are shown: its text is the region name, not visible text', async () => {
     await setup({ docked: true })
 
     const region = screen.getByRole('region', { name: LABELS.text })

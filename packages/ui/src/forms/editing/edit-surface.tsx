@@ -26,3 +26,9 @@ export function EditSurface({
 export function useEditSurface(): EditSurfaceState | null {
   return useContext(EditSurfaceContext)
 }
+
+// Vite sets the environment: a test run throws, development logs, production does nothing.
+export function reportMisuse(message: string) {
+  if (import.meta.env?.MODE === 'test') throw new Error(message)
+  if (import.meta.env?.DEV) console.error(message)
+}

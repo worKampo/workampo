@@ -5,13 +5,14 @@ export {
   type AutoFieldResult,
 } from './editing/auto-field'
 export { DataField } from './editing/data-field'
+export { EditGroup } from './editing/edit-group'
 export {
   EditSurface,
   type EditSurfaceState,
   type EditSurfaceType,
   useEditSurface,
 } from './editing/edit-surface'
-export { SaveBar } from './editing/save-bar'
+export { SaveBar, type SaveBarLabels } from './editing/save-bar'
 export { Field } from './field'
 export { Form, FormActions } from './form'
 export { Input } from './input'

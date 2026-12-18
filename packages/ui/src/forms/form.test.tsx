@@ -66,7 +66,7 @@ describe('Form', () => {
     )
   }
 
-  it.fails('E9 of ticket 542 on submit the focus goes to the first field marked aria-invalid', async () => {
+  it('E9 of ticket 542 on submit the focus goes to the first field marked aria-invalid', async () => {
     render(<Create missing />)
 
     screen.getByRole('button', { name: 'Dar de alta' }).focus()

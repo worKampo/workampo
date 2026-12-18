@@ -4,12 +4,15 @@ import { Field } from '../field'
 import { Input } from '../input'
 import { AutoFieldSlot } from './auto-field-slot'
 import { DataField } from './data-field'
-import { useEditSurface } from './edit-surface'
+import { reportMisuse, useEditSurface } from './edit-surface'
+import { SelfSaving } from './self-saving'
 
 export type AutoFieldResult =
   | { status: 'saved' }
   | { status: 'invalid'; error: string }
   | { status: 'failed' }
+  // The screen asks the person first (a dialog): the saved value comes back, no ✓ and no error.
+  | { status: 'ask' }
 
 export type AutoFieldLabels = { edit: string; hint: string; saved: string }
 
@@ -28,22 +31,21 @@ const SAVED_MS = 1500
 
 const normalize = (value: string) => value.trim().replace(/\s+/g, ' ')
 
-// Vite sets the environment: a test run throws, development logs, production does nothing.
-function misuse(type: string) {
-  const message = `AutoField inside a ${type}: there the data save together, use a Field.`
-  if (import.meta.env?.MODE === 'test') throw new Error(message)
-  if (import.meta.env?.DEV) console.error(message)
-}
-
-// docs/design/components.md, "Field that saves itself": one loose option of a settings page that saves on its own.
+// docs/design/components.md, "Field that saves itself": one datum of a record or a settings page that saves on its own.
 export function AutoField(props: AutoFieldProps) {
   const surface = useEditSurface()
 
-  if (surface && surface.type !== 'settings') misuse(surface.type)
+  if (surface?.type === 'form') {
+    reportMisuse('AutoField inside a form: there the data save together, use a Field.')
+  }
   if (props.readOnly || surface?.readOnly) {
     return <DataField label={props.label}>{props.value}</DataField>
   }
-  return <EditableAutoField {...props} />
+  return (
+    <SelfSaving>
+      <EditableAutoField {...props} />
+    </SelfSaving>
+  )
 }
 
 function EditableAutoField({
