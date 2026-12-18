@@ -45,14 +45,10 @@ export function TitleRow({
         </DeferredTooltip>
       ) : null}
       {copy ? (
-        <CopyButton
-          label={copy.label}
-          onCopy={copy.onCopy}
-          className={cx(
-            'shrink-0 opacity-0 transition-opacity duration-120 group-hover/title:opacity-100 group-focus-within/title:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 motion-reduce:transition-none',
-            NO_GROWTH,
-          )}
-        />
+        // The fade is on a wrapper: on the button its transition would override the press of btn-press (ticket 543).
+        <span className="inline-flex shrink-0 opacity-0 transition-opacity duration-120 group-hover/title:opacity-100 group-focus-within/title:opacity-100 has-focus-visible:opacity-100 [@media(hover:none)]:opacity-100 motion-reduce:transition-none">
+          <CopyButton label={copy.label} onCopy={copy.onCopy} className={NO_GROWTH} />
+        </span>
       ) : null}
     </div>
   )
