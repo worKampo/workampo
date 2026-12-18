@@ -11,6 +11,7 @@ const random = () => crypto.randomUUID().slice(0, 8)
 type Page = {
   items: { name: string; slug: string; url: string; role: string | null }[]
   total: number
+  counts: Record<string, Record<string, number>>
 }
 
 async function signedIn(email = newEmail()) {
@@ -68,7 +69,7 @@ test('@id:companies-91-2 the list has my three companies by name, each with name
 test('@id:companies-91-3 without any company the list is empty', async () => {
   const api = await signedIn()
 
-  expect(await myCompanies(api)).toEqual({ items: [], total: 0 })
+  expect(await myCompanies(api)).toEqual({ items: [], total: 0, counts: {} })
 })
 
 test('@id:companies-91-6 a suspended membership is not listed and its company answers 404', async () => {
@@ -131,6 +132,72 @@ test('@id:companies-91-2 pages with page and pageSize; a pageSize over 100 is ca
     expect(answer.status()).toBe(400)
     expect(await answer.json()).toMatchObject({ code: 'companies.invalid_request' })
   }
+})
+
+test('@id:companies-394-1 q finds my companies by name, in the default order, with the filtered total', async () => {
+  const api = await signedIn(IN_THREE)
+
+  const page = await myCompanies(api, '?q=nor')
+
+  expect(page.items.map((item) => item.name)).toEqual(['Clínica Norte', 'Northwind'])
+  expect(page.total).toBe(2)
+})
+
+test('@id:companies-394-2 sort=-name gives my companies by name backwards', async () => {
+  const api = await signedIn(IN_THREE)
+
+  const page = await myCompanies(api, '?sort=-name')
+
+  expect(page.items.map((item) => item.name)).toEqual(['Sol Bakery', 'Northwind', 'Clínica Norte'])
+})
+
+test('@id:companies-394-3 without sort, or with it empty, the order is the default one', async () => {
+  const api = await signedIn(IN_THREE)
+
+  const bare = await myCompanies(api)
+  const empty = await myCompanies(api, '?sort=')
+
+  expect(empty.items.map((item) => item.slug)).toEqual(['clinica-norte', 'northwind', 'sol-bakery'])
+  expect(bare).toEqual(empty)
+})
+
+test('@id:companies-394-4 what the list does not know is a 400, and ?userId= changes nothing', async () => {
+  const api = await signedIn(IN_THREE)
+
+  const refused = await Promise.all(
+    ['?sort=slug', '?f.role=owner', `?q=${'a'.repeat(101)}`].map((query) =>
+      api.get(`/api/companies${query}`),
+    ),
+  )
+  const ignored = await myCompanies(api, '?userId=someone-else')
+
+  for (const answer of refused) {
+    expect(answer.status()).toBe(400)
+    expect(await answer.json()).toMatchObject({ code: 'companies.invalid_request' })
+  }
+  expect(ignored.items.map((item) => item.slug)).toEqual([
+    'clinica-norte',
+    'northwind',
+    'sol-bakery',
+  ])
+})
+
+test('@id:companies-394-5 the answer is items, total and counts, and counts is {}', async () => {
+  const api = await signedIn(IN_THREE)
+
+  const page = await myCompanies(api)
+
+  expect(Object.keys(page).sort()).toEqual(['counts', 'items', 'total'])
+  expect(page.counts).toEqual({})
+})
+
+test('@id:companies-394-6 the API without parameters answers the same as with the resolved defaults', async () => {
+  const api = await signedIn(IN_THREE)
+
+  const bare = await myCompanies(api)
+  const resolved = await myCompanies(api, '?page=1&pageSize=50&sort=name')
+
+  expect(bare).toEqual(resolved)
 })
 
 // The project's baseURL, for contexts made by hand, which do not inherit it.
