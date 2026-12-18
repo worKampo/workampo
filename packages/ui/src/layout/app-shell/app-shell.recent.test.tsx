@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import { RecentSection } from './recent/recent-section'
 import { precedes, rail } from './test-support/fixtures.test-support'
@@ -65,6 +65,11 @@ it('@id:companies-448-1 with no page yet the block is not drawn', async () => {
   renderShell({ recent: <RecentSection label="Recientes" icon={icon} options={[]} /> })
 
   expect(screen.queryByText('Recientes')).toBeNull()
+  // No empty wrapper left in the foot either: its padding would show as air above the account.
+  const empties = rail().querySelectorAll('div:empty').length
+  cleanup()
+  renderShell()
+  expect(empties).toBe(rail().querySelectorAll('div:empty').length)
 })
 
 it('@id:companies-448-1 with no block given the foot holds only the account', async () => {

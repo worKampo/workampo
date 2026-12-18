@@ -21,7 +21,7 @@ export function RecentSection({
   onOpenChange?: (open: boolean) => void
 }) {
   const { rail, menu } = useContext(PlaceContext)
-  if (rail) return null
+  if (rail || options.length === 0) return null
 
   return (
     <div className={cx('flex w-full flex-col', menu ? 'pb-1' : 'pb-2')}>
