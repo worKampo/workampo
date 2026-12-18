@@ -42,6 +42,27 @@ describe('motion tokens and entrances (#310)', () => {
     expect(tokens).toMatch(/--ease-out:\s*cubic-bezier\(\s*0?\.2\s*,\s*0\s*,\s*0\s*,\s*1\s*\);/)
   })
 
+  // Ticket 543: the press of a button sinks it, only with motion and only when it can act.
+  it('a pressed button sinks 1 px and scales to .97 in 80 ms, only without reduced motion and not when disabled or busy', () => {
+    const utility = css.match(/@utility btn-press\s*\{/)
+    expect(utility).not.toBeNull()
+    let end = (utility?.index ?? 0) + (utility?.[0].length ?? 0)
+    let depth = 1
+    while (depth > 0 && end < css.length) {
+      if (css[end] === '{') depth++
+      if (css[end] === '}') depth--
+      end++
+    }
+    const body = css.slice(utility?.index ?? 0, end)
+    const press = body.match(/@variant motion-safe\s*\{([\s\S]*)\}\s*\}\s*$/)?.[1]
+
+    expect(body).toMatch(/transform 80ms var\(--ease-out\)/)
+    expect(press).toMatch(/:not\(:disabled\):not\(\[aria-busy="true"\]\):active/)
+    expect(press).toMatch(/transform:\s*translateY\(1px\)\s*scale\(0\.97\)/)
+    // Outside motion-safe nothing moves.
+    expect(body.replace(press ?? '', '')).not.toMatch(/translateY/)
+  })
+
   // Ticket #446: the first token of «what opens inside the page» (the options of a menu section),
   // about 150 ms. It is found by its role, not its name: a duration token that is not the older three,
   // and the motion rule names it.

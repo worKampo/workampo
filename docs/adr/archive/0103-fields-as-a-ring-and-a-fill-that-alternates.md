@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0105
 date: 2026-12-12
 related: [66, 85]
 ---
@@ -8,7 +8,7 @@ related: [66, 85]
 
 ## Context
 
-[ADR-0085](0085-smaller-radii-and-softer-fields.md) point 2 gave the text fields a soft fill and a 1 px line on the four sides, with the bottom border picked out at 2 px on hover, on focus and on error, and it removed the alternation of the field fill with the surface it sits on. The person tried it in the `prototype` while designing ticket 349 (2026-12-12): «ya no me convence borde inferior para focus y error», and, after comparing a line, a ring and a left bar: «Anillo». The ring replaces what ADR-0085 decided for these states, so it is a new decision and not a note in ADR-0085 (the rule of [the ADR index](README.md); CodeRabbit pointed it out on PR #535).
+[ADR-0085](0085-smaller-radii-and-softer-fields.md) point 2 gave the text fields a soft fill and a 1 px line on the four sides, with the bottom border picked out at 2 px on hover, on focus and on error, and it removed the alternation of the field fill with the surface it sits on. The person tried it in the `prototype` while designing ticket 349 (2026-12-12): «ya no me convence borde inferior para focus y error», and, after comparing a line, a ring and a left bar: «Anillo». The ring replaces what ADR-0085 decided for these states, so it is a new decision and not a note in ADR-0085 (the rule of [the ADR index](../README.md); CodeRabbit pointed it out on PR #535).
 
 ## Decision
 
@@ -23,4 +23,4 @@ The ring and the alternating fill were approved by the person on 2026-12-12 (tic
 - Good: one visual language for the focus of fields, buttons and links, and an error that is still readable when the field is focused.
 - Good: the drawer, the page and the fields follow the same rule in light and dark.
 - Bad: ADR-0085's text about the bottom line is out of date; its dated Update names the replaced points.
-- Neutral: the sources of truth stay `tokens.css` and [`docs/design/components.md`](../design/components.md#fields).
+- Neutral: the sources of truth stay `tokens.css` and [`docs/design/components.md`](../../design/components.md#fields).

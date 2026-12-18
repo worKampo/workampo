@@ -102,17 +102,14 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | ADR | Title | Status |
 |---|---|---|
 | [ADR-0065](0065-zero-spend-and-free-tier-limits.md) | Zero spend and free-tier limits | accepted (signs to reconsider a provider added 2026-12-09) |
-| [ADR-0066](0066-design-system.md) | Design system: neutral chrome, ink accent, IBM Plex Sans | accepted, partly replaced by ADR-0085 (sole ink accent, brand colour and public-page themes superseded by ADR-0070) |
 | [ADR-0069](0069-board-app-in-ci.md) | A board-only GitHub App moves cards from CI | accepted |
-| [ADR-0070](0070-colour-commercial-emphasis-and-marketing.md) | Colour for business moments and free rein on marketing pages | accepted |
 | [ADR-0072](0072-organization-units-and-scoped-roles.md) | Organization units in a tree and roles scoped to a branch | accepted (partly replaced by ADR-0089: a module's permissions are declared by the module, 2026-12-10) |
 | [ADR-0073](0073-frontend-stack-and-rate-limiting.md) | Frontend stack of the SPA and rate limiting on D1 | accepted |
 | [ADR-0074](0074-seeds-in-sql.md) | Seeds in SQL | accepted (replaces ADR-0044's seed format) |
 | [ADR-0076](0076-test-placement-after-the-reorganisation.md) | Where tests live after the reorganisation | accepted (replaces test placement in ADR-0029 and pre-acceptance commits in ADR-0030; E2E placement partly replaced by ADR-0079, 2026-12-09) |
 | [ADR-0077](0077-database-engines-behind-the-repos.md) | Database engines behind the repos | accepted |
-| [ADR-0085](0085-smaller-radii-and-softer-fields.md) | Smaller radii, soft text fields with a bottom line, blue for work in progress and the new-version notice as a toast | accepted (partly replaced by ADR-0103: point 2's bottom line on hover, focus and error, and its fill) |
-| [ADR-0103](0103-fields-as-a-ring-and-a-fill-that-alternates.md) | Fields as a ring around the whole field, with a fill that alternates | accepted |
 | [ADR-0104](0104-how-editing-saves.md) | How editing saves: field by field, the save bar only to create or for a group, an image from its avatar, and risky actions as one line | accepted |
+| [ADR-0105](0105-visual-language.md) | Visual language: neutral chrome and ink accent, colour with a meaning, measures, fields, buttons, themes and marketing pages | accepted (consolidates ADR-0066, ADR-0070, ADR-0085 and ADR-0103) |
 
 ## Archive
 

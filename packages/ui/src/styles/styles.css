@@ -35,6 +35,22 @@
   }
 }
 
+/* Buttons (ticket 543): colours fade in --motion-fast; every enabled, not busy button sinks a little while
+   pressed, and with reduced motion it does not move. A utility, not classes, to keep the bundle small. */
+@utility btn-press {
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out),
+    transform 80ms var(--ease-out);
+
+  @variant motion-safe {
+    &:not(:disabled):not([aria-busy="true"]):active {
+      transform: translateY(1px) scale(0.97);
+    }
+  }
+}
+
 /* A device with a mouse; touch screens (hover: none) keep the rail's «Desplegar» button. */
 @custom-variant can-hover (@media (hover: hover));
 

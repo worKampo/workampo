@@ -28,7 +28,7 @@ describe('CopyButton', () => {
     render(<CopyButton label="Copiar enlace" onCopy={() => undefined} className="extra" />)
 
     const button = screen.getByRole('button', { name: 'Copiar enlace' })
-    expect(button.className).toContain('hover:bg-nav-hover')
+    expect(button.className).toContain('hover:bg-text/10')
     expect(button.className).toContain('size-8')
     expect(button.className).toContain('pointer-coarse:size-11')
     expect(button.className).toContain('extra')

@@ -1,4 +1,4 @@
-// Rules of the views that a type or an import cannot express (ADR-0047, ADR-0066, code conventions).
+// Rules of the views that a type or an import cannot express (ADR-0047, ADR-0105, code conventions).
 
 const isTest = (path) => /\.test\.tsx?$|\/_shared\/testing\//.test(path)
 const WEB_VIEW = /^(apps\/web\/src|modules\/[^/]+\/src\/app\/web)\/.+\.tsx$/
