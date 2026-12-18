@@ -189,37 +189,50 @@ describe('Drawer, saving and asking (ticket 542)', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
-  it('E5 of ticket 542 a save in flight when the question is asked closes the drawer once it ends', async () => {
-    let release: () => void = () => {}
-    const onClose = vi.fn()
-    const onSave = vi.fn(
-      () =>
-        new Promise<{ status: 'saved' }>((resolve) => {
-          release = () => resolve({ status: 'saved' })
-        }),
-    )
-    render(
-      <Drawer open type="record" title={TITLE} onClose={onClose} labels={LABELS}>
-        <AutoField label="Nombre" value="Lola" onSave={onSave} labels={FIELD_LABELS} />
-      </Drawer>,
-    )
-    const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'Nombre' })
+  it.each(['saved', 'failed'] as const)(
+    'E5 of ticket 542 a save in flight that answers %s keeps the question until the person answers',
+    async (status) => {
+      let release: () => void = () => {}
+      const onClose = vi.fn()
+      const onSave = vi.fn(
+        () =>
+          new Promise<{ status: 'saved' | 'failed' }>((resolve) => {
+            release = () => resolve({ status })
+          }),
+      )
+      render(
+        <Drawer open type="record" title={TITLE} onClose={onClose} labels={LABELS}>
+          <AutoField label="Nombre" value="Lola" onSave={onSave} labels={FIELD_LABELS} />
+        </Drawer>,
+      )
+      const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'Nombre' })
 
-    input.focus()
-    fireEvent.change(input, { target: { value: 'Lola 2' } })
-    fireEvent.keyDown(input, { key: 'Enter' })
-    await flush()
-    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
-    await flush()
+      input.focus()
+      fireEvent.change(input, { target: { value: 'Lola 2' } })
+      fireEvent.keyDown(input, { key: 'Enter' })
+      await flush()
+      fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
+      await flush()
 
-    expect(question()).toBeTruthy()
+      expect(question()).toBeTruthy()
 
-    await act(async () => release())
-    await flush()
+      await act(async () => release())
+      await flush()
 
-    expect(question()).toBeNull()
-    expect(onClose).toHaveBeenCalledTimes(1)
-  })
+      expect(question()).toBeTruthy()
+      expect(onClose).not.toHaveBeenCalled()
+
+      fireEvent.click(
+        within(question() as HTMLElement).getByRole('button', { name: 'Seguir editando' }),
+      )
+      await flush()
+      fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
+      await flush()
+
+      expect(question()).toBeNull()
+      expect(onClose).toHaveBeenCalledTimes(1)
+    },
+  )
 
   it('E5 of ticket 542 «Seguir editando» gives the focus back to «Cerrar» when the press did not come from a field', async () => {
     const onSave = vi.fn(() => ({ status: 'invalid' as const, error: 'No vale' }))

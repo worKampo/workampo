@@ -41,7 +41,7 @@ function EditableAutoSelect({ label, value, options, onSave, help, labels }: Aut
           <SavedMark
             label={labels.saved}
             done={done}
-            className="absolute end-8 top-1/2 -translate-y-1/2"
+            className="absolute end-8 top-1/2 size-6 -translate-y-1/2"
           />
         </div>
       )}

@@ -71,6 +71,8 @@ export function Drawer({
   }
   // Pieces inside (a field with a text typed) that hold work not yet saved, without the screen wiring `dirty`.
   const [pendingInside, setPendingInside] = useState(false)
+  // What the pieces report now; `pendingInside` keeps the question's reason until the person answers it.
+  const reported = useRef(false)
   const modal = mode === 'modal'
   const barShown = saveBar !== undefined && type === 'form' && dirty && !readOnly
 
@@ -109,12 +111,10 @@ export function Drawer({
       type={type}
       readOnly={readOnly}
       onPendingChange={(pending) => {
-        // The work that was pending ended (a save in flight answered) while the question was open: nothing is
-        // left to lose, so it closes as the person asked.
-        if (!pending && askingNow.current && !dirty) {
-          setAsking(false)
-          onClose()
-        }
+        reported.current = pending
+        // A save in flight answered while the question is open: the answer may be a failure or the screen's own
+        // dialog, so the question stays until the person answers it, and the drawer never closes on its own.
+        if (!pending && askingNow.current && !dirty) return
         setPendingInside(pending)
       }}
     >
@@ -144,7 +144,10 @@ export function Drawer({
       <DrawerDiscard
         open={asking && unsaved}
         labels={labels.discard}
-        onKeep={() => setAsking(false)}
+        onKeep={() => {
+          setAsking(false)
+          setPendingInside(reported.current)
+        }}
         onDiscard={() => {
           setAsking(false)
           onClose()

@@ -6,16 +6,17 @@ import { FormsIcons } from '../../forms-icons'
 export function SavedMark({
   label,
   done,
-  className,
+  className = 'size-6',
 }: {
   label: string
   done: boolean
+  // Its box and place; 24 px by default, beside a control.
   className?: string
 }) {
   return (
     <span
       role="status"
-      className={cx('pointer-events-none grid size-6 place-items-center text-pos', className)}
+      className={cx('pointer-events-none grid place-items-center text-pos', className)}
     >
       {done && (
         <>
