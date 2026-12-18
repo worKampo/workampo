@@ -1,7 +1,6 @@
 import { useRouter, useRouterState } from '@tanstack/react-router'
 import { NavSection } from '@workampo/ui/layout'
 import type { ParseKeys } from 'i18next'
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { useCompanyContext } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
 import { CoreMenuIcons } from './core-menu-icons'
@@ -11,13 +10,11 @@ export type CompanyRole = NonNullable<ReturnType<typeof useCompanyContext>['data
 
 // A page of the «Empresa» section. `label` is a key of the `companies` texts; `to` is a path of the
 // company (`/c/$slug/...`); `canOpen` says which roles see it. `recentLabel` is its key for «Recientes» when
-// `label` needs the section to be told apart («Ajustes» -> «Ajustes de Empresa»); `icon`, its own when it has one
-// (else the section's).
+// `label` needs the section to be told apart («Ajustes» -> «Ajustes de Empresa»).
 export type CompanyEntry = {
   key: string
   label: ParseKeys<'companies'>
   recentLabel?: ParseKeys<'companies'>
-  icon?: ReactNode
   to: string
   canOpen: (role: CompanyRole) => boolean
 }
@@ -55,7 +52,6 @@ export function useCompanyPages(
     to: entry.to,
     label: t(entry.label),
     ...(entry.recentLabel && { recentLabel: t(entry.recentLabel) }),
-    icon: entry.icon ?? CoreMenuIcons.company,
   }))
 }
 
