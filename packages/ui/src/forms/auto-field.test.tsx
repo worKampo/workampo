@@ -1,0 +1,286 @@
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { AutoFieldResult } from './test-support/planned.test-support'
+import { loadAutoField, loadEditSurface } from './test-support/planned.test-support'
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
+
+const LABELS = {
+  edit: 'Editar nombre de la empresa',
+  hint: 'Enter guarda, Esc deja lo que había',
+  saved: 'Guardado',
+}
+const LABEL = 'Nombre de la empresa'
+const UNICODE = 'Ñandú Ågård 北京 مرحبا'
+
+type Save = (value: string) => Promise<AutoFieldResult> | AutoFieldResult
+
+async function setup(
+  onSave: Save = vi.fn<Save>(() => ({ status: 'saved' })),
+  props: { value?: string; placeholder?: string; maxLength?: number; help?: string } = {},
+) {
+  const AutoField = await loadAutoField()
+  const view = render(
+    <AutoField label={LABEL} value="Nave 1" onSave={onSave} labels={LABELS} {...props} />,
+  )
+  const input = screen.getByRole<HTMLInputElement>('textbox', { name: LABEL })
+  const type = (value: string) => fireEvent.change(input, { target: { value } })
+  const enter = () => fireEvent.keyDown(input, { key: 'Enter' })
+  const esc = () => fireEvent.keyDown(input, { key: 'Escape' })
+  const keys = () => [...view.container.querySelectorAll('kbd')].map((key) => key.textContent)
+
+  return { ...view, input, type, enter, esc, keys, onSave }
+}
+
+const flush = () => act(async () => {})
+
+describe('AutoField', () => {
+  it.fails('E3 an input labelled by its label shows the saved value and a hidden hint tied to it', async () => {
+    const { input } = await setup()
+
+    expect(input.value).toBe('Nave 1')
+
+    const hint = screen.getByText(LABELS.hint)
+
+    expect(input.getAttribute('aria-describedby')?.split(' ')).toContain(hint.id)
+  })
+
+  it.fails('E3 entering the field without a change shows no keys; changing the value shows Enter and Esc', async () => {
+    const { input, type, keys } = await setup()
+
+    input.focus()
+    expect(keys()).toEqual([])
+
+    type('Nave 2')
+    expect(keys()).toEqual(['Enter', 'Esc'])
+    for (const key of document.querySelectorAll('kbd')) {
+      expect(key.getAttribute('aria-hidden')).toBe('true')
+    }
+
+    type('Nave 1')
+    expect(keys()).toEqual([])
+  })
+
+  it.fails('E4 Enter with a changed value saves it once, trimmed and collapsed, and shows a ✓ for 1.5 s', async () => {
+    vi.useFakeTimers()
+    const { type, enter, onSave } = await setup()
+
+    type(`  ${UNICODE}   y   más  `)
+    enter()
+    await flush()
+
+    expect(onSave).toHaveBeenCalledTimes(1)
+    expect(onSave).toHaveBeenCalledWith(`${UNICODE} y más`)
+    expect(screen.getByRole('status', { name: LABELS.saved })).toBeTruthy()
+
+    await act(async () => {
+      vi.advanceTimersByTime(1400)
+    })
+    expect(screen.queryByRole('status', { name: LABELS.saved })).not.toBeNull()
+
+    await act(async () => {
+      vi.advanceTimersByTime(100)
+    })
+    expect(screen.queryByRole('status', { name: LABELS.saved })).toBeNull()
+  })
+
+  it.fails('E4 leaving the field with a changed value saves it too', async () => {
+    const { input, type, onSave } = await setup()
+
+    input.focus()
+    type('Nave 2')
+    fireEvent.blur(input)
+    await flush()
+
+    expect(onSave).toHaveBeenCalledTimes(1)
+    expect(onSave).toHaveBeenCalledWith('Nave 2')
+  })
+
+  it.fails('E4 the same value as the saved one, after trimming, saves nothing', async () => {
+    const { input, type, enter, onSave } = await setup()
+
+    input.focus()
+    type('  Nave   1 ')
+    enter()
+    fireEvent.blur(input)
+    await flush()
+
+    expect(onSave).not.toHaveBeenCalled()
+  })
+
+  it.fails('E5 Esc with a changed value puts back the saved one and saves nothing', async () => {
+    const { input, type, esc, keys, onSave } = await setup()
+
+    input.focus()
+    type('Nave 2')
+    esc()
+    await flush()
+
+    expect(input.value).toBe('Nave 1')
+    expect(keys()).toEqual([])
+    expect(onSave).not.toHaveBeenCalled()
+  })
+
+  it.fails('E6 a refused value stays with the error, the focus stays, only Esc shows; Esc puts back the saved one', async () => {
+    const error = 'El nombre no puede estar vacío'
+    const { input, type, enter, esc, keys } = await setup(() => ({ status: 'invalid', error }))
+
+    input.focus()
+    type('')
+    enter()
+    await flush()
+
+    expect(input.value).toBe('')
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    expect(input.getAttribute('aria-describedby')?.split(' ')).toContain(screen.getByText(error).id)
+    expect(document.activeElement).toBe(input)
+    expect(keys()).toEqual(['Esc'])
+
+    esc()
+    await flush()
+
+    expect(input.value).toBe('Nave 1')
+    expect(input.getAttribute('aria-invalid')).toBeNull()
+    expect(screen.queryByText(error)).toBeNull()
+    expect(keys()).toEqual([])
+  })
+
+  it.fails('E11 a failed save puts back the saved value, with no ✓ and no error under the field', async () => {
+    const { input, type, enter, onSave } = await setup(() => ({ status: 'failed' }))
+
+    input.focus()
+    type('Nave 2')
+    enter()
+    await flush()
+
+    expect(onSave).toHaveBeenCalledTimes(1)
+    expect(input.value).toBe('Nave 1')
+    expect(input.getAttribute('aria-invalid')).toBeNull()
+    expect(screen.queryByRole('status', { name: LABELS.saved })).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it.fails('while saving, a second Enter or leaving does not save again', async () => {
+    let finish: (result: AutoFieldResult) => void = () => {}
+    const onSave = vi.fn<Save>(() => new Promise<AutoFieldResult>((resolve) => (finish = resolve)))
+    const { input, type, enter } = await setup(onSave)
+
+    input.focus()
+    type('Nave 2')
+    enter()
+    enter()
+    fireEvent.blur(input)
+    await flush()
+
+    expect(onSave).toHaveBeenCalledTimes(1)
+    expect(input.value).toBe('Nave 2')
+
+    await act(async () => finish({ status: 'saved' }))
+  })
+
+  it.fails('E3 the pencil is aria-hidden, out of the tab order, and focuses the input when pressed', async () => {
+    const { container, input } = await setup()
+
+    const pencil = container.querySelector<HTMLElement>('[aria-hidden="true"][tabindex="-1"]')
+
+    expect(pencil).not.toBeNull()
+    fireEvent.click(pencil as HTMLElement)
+    expect(document.activeElement).toBe(input)
+  })
+
+  it.fails('with an empty saved value it shows the placeholder, and maxLength reaches the input', async () => {
+    const { input, keys } = await setup(undefined, {
+      value: '',
+      placeholder: 'Nombre de tu empresa',
+      maxLength: 60,
+    })
+
+    expect(input.value).toBe('')
+    expect(input.getAttribute('placeholder')).toBe('Nombre de tu empresa')
+    expect(input.maxLength).toBe(60)
+    expect(keys()).toEqual([])
+  })
+
+  it.fails('a long unicode saved value is shown whole in the input', async () => {
+    const value = `${UNICODE} `.repeat(40).trim()
+    const { input } = await setup(undefined, { value })
+
+    expect(input.value).toBe(value)
+  })
+
+  it.fails('E9 read-only it is a data field: label and value as text, no input, no pencil', async () => {
+    const AutoField = await loadAutoField()
+    const { container } = render(
+      <AutoField label={LABEL} value={UNICODE} onSave={vi.fn()} readOnly labels={LABELS} />,
+    )
+
+    expect(screen.getByText(LABEL)).toBeTruthy()
+    expect(screen.getByText(UNICODE)).toBeTruthy()
+    expect(screen.queryByRole('textbox')).toBeNull()
+    expect(container.querySelector('input')).toBeNull()
+    expect(container.querySelector('[tabindex="-1"]')).toBeNull()
+  })
+
+  it.fails('E9 inside a read-only settings surface it is a data field too', async () => {
+    const AutoField = await loadAutoField()
+    const { EditSurface } = await loadEditSurface()
+    const { container } = render(
+      <EditSurface type="settings" readOnly>
+        <AutoField label={LABEL} value="Nave 1" onSave={vi.fn()} labels={LABELS} />
+      </EditSurface>,
+    )
+
+    expect(screen.getByText('Nave 1')).toBeTruthy()
+    expect(container.querySelector('input')).toBeNull()
+  })
+
+  it.fails('E9 read-only with an empty value shows a dash', async () => {
+    const AutoField = await loadAutoField()
+    render(<AutoField label={LABEL} value="" onSave={vi.fn()} readOnly labels={LABELS} />)
+
+    expect(screen.getByText('—')).toBeTruthy()
+  })
+
+  it.fails('inside a record it throws: there the data save together', async () => {
+    const AutoField = await loadAutoField()
+    const { EditSurface } = await loadEditSurface()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    expect(() =>
+      render(
+        <EditSurface type="record">
+          <AutoField label={LABEL} value="Nave 1" onSave={vi.fn()} labels={LABELS} />
+        </EditSurface>,
+      ),
+    ).toThrow()
+  })
+
+  it.fails('inside a form it throws: there the data save together', async () => {
+    const AutoField = await loadAutoField()
+    const { EditSurface } = await loadEditSurface()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    expect(() =>
+      render(
+        <EditSurface type="form">
+          <AutoField label={LABEL} value="Nave 1" onSave={vi.fn()} labels={LABELS} />
+        </EditSurface>,
+      ),
+    ).toThrow()
+  })
+
+  it.fails('inside a settings page it renders as an editable field', async () => {
+    const AutoField = await loadAutoField()
+    const { EditSurface } = await loadEditSurface()
+    render(
+      <EditSurface type="settings">
+        <AutoField label={LABEL} value="Nave 1" onSave={vi.fn()} labels={LABELS} />
+      </EditSurface>,
+    )
+
+    expect(screen.getByRole('textbox', { name: LABEL })).toBeTruthy()
+  })
+})
