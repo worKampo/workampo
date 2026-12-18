@@ -27,8 +27,10 @@ The ADRs that a newer one replaces as a whole (`status: superseded by ADR-NNNN`)
 | [ADR-0052](0052-living-specs-only-and-flow-by-size.md) | Only living specs in `master`, and flow by size | superseded by ADR-0092 |
 | [ADR-0053](0053-code-conventions.md) | Code conventions | superseded by ADR-0098 |
 | [ADR-0063](0063-eu-data-residency.md) | EU data residency | superseded by ADR-0100 |
+| [ADR-0066](0066-design-system.md) | Design system: neutral chrome, ink accent, IBM Plex Sans | superseded by ADR-0105 |
 | [ADR-0067](0067-ticket-branches-not-linked.md) | Ticket branches are not linked to the issue | superseded by ADR-0092 |
 | [ADR-0068](0068-close-tickets-without-a-release.md) | Close tickets whose merge deploys no Worker | superseded by ADR-0092 |
+| [ADR-0070](0070-colour-commercial-emphasis-and-marketing.md) | Colour for business moments and free rein on marketing pages | superseded by ADR-0105 |
 | [ADR-0071](0071-identity-providers.md) | Identity providers as plug-ins; WorkOS for the MVP, our own login ready to plug in | superseded by ADR-0100 |
 | [ADR-0075](0075-api-entry-logic-and-data.md) | API layout with entry, logic and data apart | superseded by ADR-0098 |
 | [ADR-0078](0078-api-urls-contracts-and-behaviour.md) | API URLs, contracts and behaviour | superseded by ADR-0098 |
@@ -38,7 +40,9 @@ The ADRs that a newer one replaces as a whole (`status: superseded by ADR-NNNN`)
 | [ADR-0082](0082-less-context-per-ticket.md) | Less context per ticket: delegated Build, a session per phase, the orchestrator's level by size and `pnpm work` always as the App | superseded by ADR-0093 |
 | [ADR-0083](0083-pre-launch-mode.md) | Pre-launch mode until the first real users | superseded by ADR-0092 |
 | [ADR-0084](0084-ui-design-approval-in-every-ticket.md) | Every ticket that touches the UI gets a mockup and the person's approval | superseded by ADR-0092 |
+| [ADR-0085](0085-smaller-radii-and-softer-fields.md) | Smaller radii, soft text fields with a bottom line, blue for work in progress and the new-version notice as a toast | superseded by ADR-0105 |
 | [ADR-0089](0089-module-seams.md) | The seams of a business module over the core | superseded by ADR-0097 |
 | [ADR-0090](0090-server-platform-package-and-shared-repos.md) | The server platform in `packages/server` and the shared repos in `_shared/_repo/` | superseded by ADR-0098 |
 | [ADR-0091](0091-every-issue-has-a-parent-prd-and-prds-are-ordered.md) | Every issue has a parent PRD, and PRDs are done in order | superseded by ADR-0094 |
 | [ADR-0099](0099-mvp-phases-own-login-email-and-public-module-code.md) | The MVP in two phases, our own login before the pilot, email with Brevo and public business-module code | superseded by ADR-0100 (the stages went to ADR-0094 and the public module code to ADR-0101) |
+| [ADR-0103](0103-fields-as-a-ring-and-a-fill-that-alternates.md) | Fields as a ring around the whole field, with a fill that alternates | superseded by ADR-0105 |

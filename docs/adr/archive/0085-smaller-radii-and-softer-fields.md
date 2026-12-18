@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0105
 date: 2026-12-07
 related: [31, 66, 70]
 ---
@@ -8,7 +8,7 @@ related: [31, 66, 70]
 
 ## Context
 
-[ADR-0066](0066-design-system.md) chose the reference visual language and fixed some values: 8 px controls, a 12 px radius for modals and other overlays, a 1 px border on the fields that changes colour on hover and focus, and its token set. The person tried these values in the `prototype` (ticket 313, 2026-12-06 and 2026-12-07) and decided to change them. This is a replacement of what ADR-0066 decided, not a clarification, so it is a new decision (the rule of [the ADR index](README.md)): the person approved this ADR on 2026-12-07 on the review of PR #322, after CodeRabbit pointed out that a dated note in ADR-0066 was not enough.
+[ADR-0066](0066-design-system.md) chose the reference visual language and fixed some values: 8 px controls, a 12 px radius for modals and other overlays, a 1 px border on the fields that changes colour on hover and focus, and its token set. The person tried these values in the `prototype` (ticket 313, 2026-12-06 and 2026-12-07) and decided to change them. This is a replacement of what ADR-0066 decided, not a clarification, so it is a new decision (the rule of [the ADR index](../README.md)): the person approved this ADR on 2026-12-07 on the review of PR #322, after CodeRabbit pointed out that a dated note in ADR-0066 was not enough.
 
 ## Decision
 
@@ -26,7 +26,7 @@ Approved by the person on 2026-12-07. It replaces these points of ADR-0066; ever
 - Good: fewer tokens for fields (one line colour, one bottom shadow per state) and one place for the focus mark.
 - Bad: the light drawer's white fields wait for the drawer: a rule in `tokens.css` sets them when it exists.
 - Bad: the values in `docs/design/` and the code changed together; any older text that says 12 px or 8 px for overlays and controls reads the new values now.
-- Neutral: the sources of truth stay `tokens.css` and [`docs/design/`](../design/README.md).
+- Neutral: the sources of truth stay `tokens.css` and [`docs/design/`](../../design/README.md).
 
 ## Updates
 

@@ -332,7 +332,7 @@ When designing a screen, whoever designs looks for and proposes one or two low-c
 
 ## The orange dot
 
-The logo's orange dot (`--brand-orange`), as the signature of worKampo's voice at a moment of passage (entering, finishing something, an error), and rarely so that it does not tire (the person, 2026-12-08; ticket 349; [ADR-0070](../adr/0070-colour-commercial-emphasis-and-marketing.md)).
+The logo's orange dot (`--brand-orange`), as the signature of worKampo's voice at a moment of passage (entering, finishing something, an error), and rarely so that it does not tire (the person, 2026-12-08; ticket 349; [ADR-0105](../adr/0105-visual-language.md)).
 
 - **Where:** the main headline of each web page (home, news); the titles of card pages, in the app and in the backoffice (enter, check your email, choose a company, create a company, the error pages; the backoffice's «Entrar» too: the person, 2026-12-17, «a Entrar en el Backoffice le falta el punto naranja al final del título», and asked for the colour, «Naranja, como la app»); success titles such as «Ya estás en Business».
 - **Where not:** the titles of the pages inside the app's and the backoffice's shell (seen daily); after a «?», a «…» or a company's or a person's name; lists, tables, badges, buttons, notices and empty states; emails sent by someone else (the sign-in code is sent by WorkOS).
@@ -392,13 +392,13 @@ In Tailwind, `lg:` (1024) is the single layout breakpoint; below it the touch la
 
 - All colours come from tokens; components never hardcode colours. `.dark` on `<html>` switches the token set.
 - **User preference** in My account: Light / Dark / **System** (default). System follows `prefers-color-scheme` and reacts to changes live. The choice is stored per user and applied before first paint to avoid a flash.
-- The app and the backoffice follow the preference above. **Marketing pages and each company's public page are light only**: they do not follow `prefers-color-scheme` (ADR-0070). Forced colours still work.
+- The app and the backoffice follow the preference above. **Marketing pages and each company's public page are light only**: they do not follow `prefers-color-scheme` (ADR-0105). Forced colours still work.
 - **Darker dark** (the person, 2026-12-12: «C, el más oscuro»; ticket 349): the page is `#0f0f11`, surfaces `#18181b`, hover `#202024`. Not pure black: it leaves trails on OLED and no room for the levels. Each level (page, card, hover) is a step lighter than the one below, since in dark that difference alone separates a card from the page. The text is `#ececec`, not near-white, so it does not dazzle on near-black; the soft state fills are a little more opaque, since translucent whites lose weight on a darker background.
 - **Borders in four levels** (contrast against `#0f0f11`): rows, white 8 % (1.2); container (tables, cards, the drawer's boxes), `--border` 14 % (1.5); control (secondary buttons, filters, segmented, empty states, `kbd`), `--border-hard` 24 % (2.1); field, `--field-line` (3:1: the text already identifies controls, but a field's fill does not tell it from the background). A risky action keeps its red border on its own small button ([risky actions](components.md#risky-actions)), with no card around it.
 - **Fields alternate with their background, light and dark, never only a border.** On the page body or the drawer the fill is `--surface`; on a surface (card, table, dialog, menu) it is the soft fill `--field-soft` (`--field-bg` takes it from the surface).
 - Check both themes in Verify (ADR-0093).
 
-## Commercial emphasis (ADR-0070)
+## Commercial emphasis (ADR-0105)
 
 Colour in the app means data, status or a business moment. A business moment uses `--commercial` (the logo's sky), never green or orange: they read as "OK" and "warning".
 
@@ -408,7 +408,7 @@ Colour in the app means data, status or a business moment. A business moment use
 - Text in the colour only with `--commercial-text`, and only where a fill or ring is not possible.
 - Primary buttons, links, focus and selection stay ink. A primary "Upgrade" button is ink; the band or ring around it carries the emphasis.
 
-## Marketing pages (ADR-0070)
+## Marketing pages (ADR-0105)
 
 The worKampo landing, pricing, the marketing site and help or changelog pages that sell. Sign in, create company and a company's public page are not marketing pages.
 

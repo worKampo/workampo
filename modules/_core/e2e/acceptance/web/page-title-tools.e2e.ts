@@ -42,11 +42,13 @@ test.describe('with a mouse', () => {
   }) => {
     const slug = await openHome(page)
     const icon = page.getByRole('button', { name: COPY })
+    // The fade lives on the button's wrapper, so the press transition stays on the button.
+    const fade = icon.locator('xpath=..')
     // Hidden until the pointer is on the title row.
-    await expect(icon).toHaveCSS('opacity', '0')
+    await expect(fade).toHaveCSS('opacity', '0')
 
     await page.getByRole('heading', { level: 1 }).hover()
-    await expect(icon).toHaveCSS('opacity', '1')
+    await expect(fade).toHaveCSS('opacity', '1')
     await icon.click()
 
     await expect(page.getByText('Enlace copiado')).toBeVisible()
@@ -63,7 +65,7 @@ test.describe('with a mouse', () => {
 
     await icon.focus()
 
-    await expect(icon).toHaveCSS('opacity', '1')
+    await expect(icon.locator('xpath=..')).toHaveCSS('opacity', '1')
     await page.goto('/companies')
     await expect(page.getByRole('heading', { level: 1, name: 'Elige una empresa' })).toBeVisible()
     await expect(page.getByRole('button', { name: COPY })).toHaveCount(1)
@@ -99,7 +101,7 @@ test.describe('on a phone', () => {
     const icon = page.getByRole('button', { name: COPY })
 
     await expect(icon).toBeVisible()
-    await expect(icon).toHaveCSS('opacity', '1')
+    await expect(icon.locator('xpath=..')).toHaveCSS('opacity', '1')
   })
 })
 

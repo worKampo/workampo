@@ -89,14 +89,14 @@
   --warn-bg: #fef3c7;
   --warn-border: #f59e0b;
 
-  /* commercial emphasis: one per screen, always a fill, band or ring (ADR-0070) */
+  /* commercial emphasis: one per screen, always a fill, band or ring (ADR-0105) */
   --commercial: #4aacdf;
   --on-commercial: #111111;
   --commercial-bg: rgba(74, 172, 223, 0.12);
   --commercial-border: #3b8ab2;
   --commercial-text: #307091;
 
-  /* brand palette of the logo: marketing pages only, which are light only (ADR-0070).
+  /* brand palette of the logo: marketing pages only, which are light only (ADR-0105).
      Text on a fill: ink on sky and orange, white on green. Sky and orange never as text on a light background. */
   --brand-sky: #4aacdf;
   --brand-green: #42843c;
@@ -112,7 +112,7 @@
   --c4: #6d4aa8;
   --cmp: #6b6b6b;
 
-  /* avatars: identity, not data or status (ADR-0070, 2026-11-24): violet, plum, slate, brown, teal, olive; initials AA */
+  /* avatars: identity, not data or status (ADR-0105, 2026-11-24): violet, plum, slate, brown, teal, olive; initials AA */
   --avatar-1-bg: #ece6fb;
   --avatar-1-fg: #5b3cc4;
   --avatar-2-bg: #f7e4f1;
