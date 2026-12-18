@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from 'react'
+import { AutoField, type AutoFieldProps, type AutoFieldResult } from '../auto-field'
 import { DataField } from '../data-field'
 import { EditSurface, useEditSurface } from '../edit-surface'
 import { SaveBar } from '../save-bar'
@@ -33,23 +34,7 @@ type SaveBarProps = {
   labels: SaveBarLabels
 }
 
-export type AutoFieldResult =
-  | { status: 'saved' }
-  | { status: 'invalid'; error: string }
-  | { status: 'failed' }
-
-type AutoFieldLabels = { edit: string; hint: string; saved: string }
-
-type AutoFieldProps = {
-  label: string
-  value: string
-  onSave: (value: string) => Promise<AutoFieldResult> | AutoFieldResult
-  readOnly?: boolean
-  help?: string
-  placeholder?: string
-  maxLength?: number
-  labels: AutoFieldLabels
-}
+export type { AutoFieldResult }
 
 export async function loadEditSurface() {
   const module: EditSurfaceModule = { EditSurface, useEditSurface }
@@ -67,7 +52,6 @@ export async function loadSaveBar() {
 }
 
 export async function loadAutoField() {
-  const path = '../auto-field'
-  const module: { AutoField: ComponentType<AutoFieldProps> } = await import(/* @vite-ignore */ path)
-  return module.AutoField
+  const component: ComponentType<AutoFieldProps> = AutoField
+  return component
 }

@@ -29,6 +29,35 @@ export const FormsIcons = {
       <path d="m3.5 8.5 3 3 6-7" />
     </svg>
   ),
+  // The pencil and the check of the field that saves itself: its right slot, 16 px.
+  pencil: (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="size-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" />
+    </svg>
+  ),
+  saved: (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="size-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  ),
   // The chevron of a select, at the right of its box.
   select: (
     <svg

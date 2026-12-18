@@ -1,3 +1,9 @@
+export {
+  AutoField,
+  type AutoFieldLabels,
+  type AutoFieldProps,
+  type AutoFieldResult,
+} from './editing/auto-field'
 export { DataField } from './editing/data-field'
 export {
   EditSurface,
