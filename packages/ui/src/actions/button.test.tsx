@@ -97,7 +97,7 @@ it('a secondary icon button has no border with a mouse, shows it on hover and wh
   expect(classes).toContain('pointer-coarse:border-border-hard')
 })
 
-it.fails('the destructive-outline variant has a --neg border and text and fills --neg on hover (ticket 542)', async () => {
+it('the destructive-outline variant has a --neg border and text and fills --neg on hover (ticket 542)', async () => {
   const { Button } = await loadPlannedButton()
 
   render(<Button variant="destructive-outline">Desactivar…</Button>)

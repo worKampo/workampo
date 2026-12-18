@@ -1,3 +1,5 @@
 export { Button, buttonClassName } from './button'
 export { CopyButton } from './copy-button'
+export { RiskyAction } from './risky-action'
+export { RiskyActions } from './risky-actions'
 export { TextLink } from './text-link'

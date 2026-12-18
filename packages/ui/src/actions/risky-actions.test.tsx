@@ -8,7 +8,7 @@ const LABEL = 'Acciones de riesgo'
 const TEXT = 'Desactivar Finca El Robledal…'
 
 describe('RiskyActions', () => {
-  it.fails('E7 of ticket 542 the group is named by its label and holds the link of the action', async () => {
+  it('E7 of ticket 542 the group is named by its label and holds the link of the action', async () => {
     const { RiskyActions, RiskyAction } = await loadRiskyActions()
     render(
       <RiskyActions label={LABEL}>
@@ -23,7 +23,7 @@ describe('RiskyActions', () => {
     expect(group.textContent).toBe(TEXT)
   })
 
-  it.fails('E7 of ticket 542 pressing the link calls onClick and the link announces a dialog', async () => {
+  it('E7 of ticket 542 pressing the link calls onClick and the link announces a dialog', async () => {
     const { RiskyActions, RiskyAction } = await loadRiskyActions()
     const onClick = vi.fn()
     render(
@@ -40,7 +40,7 @@ describe('RiskyActions', () => {
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 
-  it.fails('the link is a plain button, not a submit', async () => {
+  it('the link is a plain button, not a submit', async () => {
     const { RiskyActions, RiskyAction } = await loadRiskyActions()
     render(
       <RiskyActions label={LABEL}>
@@ -51,7 +51,7 @@ describe('RiskyActions', () => {
     expect(screen.getByRole('button', { name: TEXT }).getAttribute('type')).toBe('button')
   })
 
-  it.fails('danger is the default tone with the Danger outline variant, neutral the Secondary one, both small', async () => {
+  it('danger is the default tone with the Danger outline variant, neutral the Secondary one, both small', async () => {
     const { buttonClassName } = await loadPlannedButton()
     const { RiskyActions, RiskyAction } = await loadRiskyActions()
     render(
@@ -72,7 +72,7 @@ describe('RiskyActions', () => {
     expect(classes('Transferir la propiedad…')).not.toContain('text-neg')
   })
 
-  it.fails('the actions are buttons, not links: no underline, 8 px apart', async () => {
+  it('the actions are buttons, not links: no underline, 8 px apart', async () => {
     const { RiskyActions, RiskyAction } = await loadRiskyActions()
     render(
       <RiskyActions label={LABEL}>
@@ -89,7 +89,7 @@ describe('RiskyActions', () => {
     expect(group.className.split(/\s+/)).toContain('gap-2')
   })
 
-  it.fails('several actions share the one group', async () => {
+  it('several actions share the one group', async () => {
     const { RiskyActions, RiskyAction } = await loadRiskyActions()
     render(
       <RiskyActions label={LABEL}>
