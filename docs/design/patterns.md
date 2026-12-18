@@ -113,6 +113,7 @@ Shell accessibility (lessons from the previous project's UI audit):
 - **Link and help by the title** (the person, 2026-12-09; ticket 359): every page of the app and the backoffice carries, after its title, the help «?» (always visible) and the link icon (on hover or focus; always on touch), which copies the URL as it is, so a list is shared with its view, filters, search and sort. Not beside the head's buttons, where it read as part of them. A drawer carries the same by its title (ticket 369). The sign-in screens and the system pages (403, not found, maintenance) carry neither: they are not places to share. A dialog never carries them.
 - **Help links come from the route** (the person, 2026-12-09; ticket 359): the help URL is the page's own with the `/docs` prefix and without what changes from one person to another: `/c/acme/team` → `/docs/team`, the company home → `/docs/home`; a drawer adds its parameter's name, not its value (`?member=123` → `/docs/team/member`); a tab adds its name (`?tab=general` → `/docs/settings/general`); a section is a `#hash`. No language in it. The backoffice's keys take the `bo/` prefix, and in the MVP they all land on `/docs/bo`. Nobody writes them: the app computes them, and a page may only declare another key or section (`help: 'team#roles'`), `help: false` or `link: false`, and its tabs. The help resolves a key with no article by going up (`team/member` → `team` → its home). One global switch shows the «?» once the help is published (PRD #15); until then the links are already the final ones. `pnpm help:report` lists the keys with no article; an article with no key fails `pnpm check`.
 - **Tabs live in the URL** (ticket 359): `tab=<name>`, left out for the default tab, so a page's link opens the same tab.
+- **Under the title, only live data** (the person, 2026-12-12; ticket 349: «nunca subtítulo», «no gastar tanta pantalla en textos que solo leerán el primer día»): the line under the `h1` never explains the page. The title already says what it is (it is the menu link's name) and what is read on the first day goes in the help «?» by the title. The line carries only data that changes: the summary of figures with its arrow (desktop), a count (touch, where there are no figure cards) or the state of something («Estás en Pro, con facturación mensual», the URL of the public page, the system status). With no data the title goes alone. What depends on your role or scope goes in a notice, not in the title's line («Ves a las personas de Sede Norte…», «Solo puedes consultar la estructura»): it changes with who you are and removing it would confuse. Card screens (sign in, accept an invitation) are not work pages: their instruction sentence stays. The same in the backoffice.
 - On touch the actions go under the title, at their own width, never stretched.
 
 ## Lists
@@ -121,17 +122,34 @@ Order on the page: figures → views → toolbar → bulk bar (while selecting) 
 
 | Part | Rule |
 |---|---|
-| Figures | The KPIs above the list, titled «Cifras». On desktop the whole title is the button that folds them; the state is remembered per person and they never fold by themselves. They work as a choice (`radiogroup`, none chosen at first; the chosen one filled and bold) that applies its view. A figure of another page is a link («Invitaciones pendientes · Ver invitaciones»). Below 1024 px there are no figure cards (ticket 209, replacing pressed KPI buttons). |
+| Figures | The KPIs above the list, titled «Cifras». On desktop the whole title is the button that folds them; the state is remembered per person and they never fold by themselves. They work as a choice (`radiogroup`, none chosen at first; the chosen one filled and bold) that applies its view. A figure about a state carries the state's [badge](#feedback-and-status-colour) above the number, and the number stays in the text colour (`--text`, black in light and near-white in dark); the totals («Todas», «Miembros») have no badge (ticket 349). A figure of another page is a link («Invitaciones pendientes · Ver invitaciones»). Below 1024 px there are no figure cards (ticket 209, replacing pressed KPI buttons). |
 | Views | The predefined views always exist. On touch the views button is always there, the only way to them; its menu splits «Predefinidas» and «Guardadas», with their counts. On desktop the row of views shows only when a saved one exists. Changing filters or search shows the **Edited** pill next to the view; «Guardar vista…» is in the table menu (ticket 209, replacing the ghost Save view button). Choosing a view resets filters and selection. |
 | Toolbar | Search (max 320 px), the Filters button and, at its end, the table menu, wrapping. |
-| Filters | One button with an icon and a summary of what is active («Filtros: Miembro, Activo»; «Filtros (3)» with more than two) and a × that clears them all. It opens a form (popover on desktop, bottom sheet on touch) with groups of checkboxes and the count of each option. «Ver N miembros» applies it; Esc or a click outside drops what was not applied (ticket 209, replacing the filter chips and the touch «Filters» chip). |
+| Filters | One button with an icon and a summary of what is active («Filtros: Miembro, Activo»; «Filtros (3)» with more than two) and a × that clears them all. It opens a form (popover on desktop, bottom sheet on touch) with groups of checkboxes and the count of each option. A state option carries its badge; an option that is a company or a person carries its avatar when the group has a search (more than 6 options); never the badge and the avatar together. The «Filtros: …» button stays text (ticket 349). «Ver N miembros» applies it; Esc or a click outside drops what was not applied (ticket 209, replacing the filter chips and the touch «Filters» chip). |
 | Table menu | A «…» icon button at the end of the toolbar: «Guardar vista…», «Exportar CSV», «Columnas visibles», «Densidad» and «Restablecer vista» (disabled with no changes). |
 | Rendering | Desktop: table. Touch: card list with the same data and actions. |
+| Sort | No table is ever unsorted (the person, 2026-12-12; ticket 349: «nunca sin orden, así desde el primer pedido al back ya está definido»). (1) Each table defines its default order, column and direction, in its living spec, not only in code. (2) It shows from the first load: the arrow on that header and `aria-sort`; on touch «Ordenar por» marks it and the «Dirección» group is never disabled; there is no «Sin orden» option. (3) Screen and server take it from the same place ([defaults](#lists-defaults)); the default order is not written in the URL. (4) A click on a header toggles ascending and descending and never goes back to unsorted; «Restablecer vista» returns to the table's order. (5) A saved view may carry its own order; if it does not, it uses the table's. Defaults of today: Equipo, Usuarios and the backoffice's team, as support staff: person, A→Z; the access log and an account's sessions: when, newest first; invoices: date, newest first; the backoffice's companies: request date, newest first; Estructura as a list: unit, A→Z (the tree follows its hierarchy). |
 | Rows | The name is a link and the whole row opens the record's drawer, with hover. On touch the whole card opens the record. |
 | Selection | Checkboxes in line; the header one is always «Seleccionar todos», and its tooltip says «Quitar selección» while rows are chosen (no «Quitar selección» in the bulk bar). After choosing the whole page, «Seleccionar los 214» chooses every result. Changing filters or view clears the selection. The [bulk bar](components.md#bulk-bar) shows while any row is chosen; bulk actions run in batches of 50 ([ADR-0098](../adr/0098-code-conventions-and-api.md) point 10). |
 | Pager | [Pager](components.md#pager): numbered pages with a rows selector on desktop, «Página 2 de 5» on touch ([ADR-0098](../adr/0098-code-conventions-and-api.md) point 9). |
 | No results | Empty state "No members match" with «Quitar filtros», or «Borrar búsqueda y filtros» when a search is active too; distinct from the first-use empty state. |
-| URL state | View, search, page, page size and sort live in the URL: `?view=&q=&page=&pageSize=&sort=`. Reload, back and shared links restore the same list. Default values are omitted from the URL. An open drawer is also in the URL so it can be shared. |
+| URL state | View, search, page, page size and sort live in the URL: `?view=&q=&page=&pageSize=&sort=`. Reload, back and shared links restore the same list. Default values are omitted from the URL, and an absent parameter is its default value on the screen and on the server (page 1, «Filas: 50», the home view with its filters, the table's order; [ADR-0098](../adr/0098-code-conventions-and-api.md) point 9). An open drawer is also in the URL so it can be shared. |
+
+<a id="lists-defaults"></a>
+**Defaults in one place** (the person, 2026-12-12; ticket 349). Each list's defaults (page, rows per page, the maximum, the default order and the sortable columns) are defined once, in a place the client and the server both import (the generic pagination ones in a shared module, each list's next to its domain in `modules/_core/src/domain/`), not in `packages/server/src/http/page-query.ts` alone as today. The screen's URL omits the defaults; the client sends the API the values already resolved (`page=1&pageSize=50&sort=name`), so a tab open from before a deployment or an old mobile app never gets something other than what it shows, and the TanStack Query key and the logs are stable; the server applies the same defaults when a parameter is missing (another client, a manual test). It is a technical rule over the lists' ADR (ADR-0078, now consolidated in [ADR-0098](../adr/0098-code-conventions-and-api.md)): whoever builds the lists proposes its update if needed.
+
+**Rows that stay after create or edit** (the person, 2026-12-12; ticket 349): a created or edited row stays in view until the person changes the query.
+
+1. Editing: the row stays in its place with the new values, even if the order would move it. Nothing moves under the cursor.
+2. Creating: the new row goes first on the current page, whatever the order.
+3. If it no longer meets the filters or the search it stays visible, with an amber background (`--warn-bg`, no timer) until the query changes or the page reloads, and an amber mark with a dot under the name (`--warn-text`, one line): «No coincide con los filtros» or «No coincide con la búsqueda». The text stays because colour alone is not enough (colour blindness, screen readers). Selected wins over the amber; hover darkens it a little.
+4. The toast says it: «Accesos guardados. Aisha ya no coincide con los filtros: sigue en la lista hasta que cambies la vista.» If it meets the view, the usual toast.
+5. Everything is placed again when the person changes filters, search, order, view, page or page size, or reloads: the list is requested again and each row goes where it belongs.
+6. The counter, the figures and the pager are the server's; the rows that stay do not count.
+7. Deleting is the opposite: the row goes at once, with the fold effect of the [motion](#motion) rule. Bulk actions follow the same rule. Also in the backoffice (companies, team, users).
+8. The highlight of a new or changed row: a soft background that fades in 1.6 s, none with reduced motion. In a row that no longer matches, the flash ends in its amber, not in transparent. If it was saved from a record panel that is still open, the flash waits until it closes. A state that lasts carries a signal that lasts; the flash only says «it changed».
+
+In the real app, after saving the list is updated with the record the server returns (update the TanStack Query cache, [ADR-0073](../adr/0073-frontend-stack-and-rate-limiting.md)) instead of requesting it whole, and the rows that stay live in memory and are emptied by the next query change.
 
 ## Forms
 
@@ -140,8 +158,47 @@ Order on the page: figures → views → toolbar → bulk bar (while selecting) 
 - **Validation**: on blur for format errors, on submit for everything. Error under the field (what is wrong and how to fix it), `aria-invalid`. On submit with errors: a negative banner at the top with a **summary** linking to each field, and focus moves to it. A short form on a Card screen has no summary: focus moves to the first field with an error.
 - **Submit button** stays enabled and in ink; while saving it is the [busy button](components.md#buttons) with «Guardando…» and prevents double submit (ticket 209).
 - **Settings** are grouped cards made for reading: one card per section, rows divided by a line. A row with a chevron is a link that opens a drawer for that group. A standalone control (switch or select) saves at once, with «Activado» / «Desactivado» next to it; one with consequences asks for confirmation first (ticket 209, 2026-11-28, replacing edit-in-place settings with a save bar).
-- **Create and edit in a drawer**: most forms, creating and editing, go in a [drawer](#drawers-vs-dialogs). On save it closes and updates the list it came from without losing page, filters or scroll position; the new or changed row is highlighted for a moment and a toast confirms. A long form may be a page with sections instead (ticket 209, 2026-11-28, replacing editing in the page). Card screens (Create company) keep their form with a primary submit.
+- **Create and edit in a drawer**: most forms, creating and editing, go in a [drawer](#drawers-vs-dialogs). On save a **form** panel closes and updates the list it came from without losing page, filters or scroll position; the new or changed row is highlighted for a moment ([rows that stay](#lists-defaults)) and a toast confirms. A **record** panel does not close: see [record and form panels](#record-and-form-panels). A long form may be a page with sections instead (ticket 209, 2026-11-28, replacing editing in the page). Card screens (Create company) keep their form with a primary submit.
 - **Errors in a drawer**: a field's error stays on the field, with an icon, and its help does not disappear. Unlike a page form, the summary goes at the bottom, next to the buttons, only with several errors or a server failure («No se han podido guardar los cambios. Comprueba la conexión y vuelve a intentarlo.») (ticket 209).
+
+### Record and form panels
+
+(The person, 2026-12-12; ticket 349: «esto debe quedar anotado claro, las diferencias entre ambos tipos de edición».) Terms: a **record** (ficha) shows a record and each datum saves itself; a **form** gathers fields that save together with «Guardar»; the **panel** is the side container (drawer), which carries a record or a form (a record may also be a page; a form, a page or a short dialog). The content sets the type; the panel gets `type: record | form` and decides the focus, the foot, the question on closing and what happens after saving. For the user nothing needs naming: a form has «Guardar» in view and a record does not.
+
+| | Record | Form |
+|---|---|---|
+| Opened from | A click on the row (Equipo, Empresas, the backoffice's Equipo and Usuarios) | Invitar, Nuevo, Editar perfil, Dar acceso |
+| Saving | Each change saves at once; no «Guardar cambios» | A primary button in view, at the foot |
+| After saving | Stays open and shows the result | Closes; the row is marked and the toast shows |
+| Focus on open | On the panel's title (announced, no ring); never in a field | Creating: the first field. Editing: the first field, cursor at the end, text not selected |
+| Closing with something unsaved | Only an open block: «¿Descartar los cambios?» | «¿Descartar los cambios?» |
+
+A confirmation dialog puts the focus on the least dangerous action («Cancelar») or on the field where ELIMINAR is typed. On closing any of them the focus returns to what opened it. **To choose:** does the datum stand alone? A record field. Do several fields form one datum (from/to dates, an address)? A record block. Is it creating or filling many fields together? A form panel. Never two ways to save on the same surface.
+
+**Record field** (text, select, switch):
+
+1. If it can be edited it is a real field: field border and fill (the alternating rule); if not, text without a border. A border means it can change; without one it is only read.
+2. The right side of the field is its state, and nothing below it moves:
+
+   | Moment | Right side |
+   |---|---|
+   | Rest | nothing |
+   | Hover | a pencil in full text colour (not a separate button: pressing it does what pressing the field does; tooltip «Editar …») |
+   | Focus, unchanged | nothing (only the ring) |
+   | Value changed | the keys `Enter` `Esc` as keys, in info blue (`--info`, `--info-bg`, `--info-border`); the text leaves room. If the value goes back to the saved one they disappear |
+   | Saved | a green ✓ (`--pos`), 1.5 s |
+
+   The blue of the keys is only here, not in menu or palette shortcuts. A screen reader hears a hidden text tied to the field: «Enter guarda, Esc deja lo que había». On touch without a keyboard there are no keys (no Esc, Enter is «Ir»): leaving the field saves. A textarea: Enter is a new line and the hint is `Ctrl` `Enter` in its bottom right corner.
+3. Focus: the ring, no pencil.
+4. It saves with Enter or on leaving; a select or switch, on change. Esc brings back the saved value.
+5. An invalid value: the error goes under the field (here things do move: it is rare and must be read) with the error ring; nothing is saved.
+6. Saved: the ✓ and a toast with what changed and «Deshacer» («Aisha es ahora Miembro en Sede Norte · Deshacer»).
+7. What cannot be undone (closing a session) has no «Deshacer»; what is serious (removing from the company) asks in a dialog; the last access cannot be removed (the ✕ disabled, its reason in the tooltip).
+8. Offline: nothing changes and the error toast says it.
+
+**Record block** (several fields that only make sense together): it looks like text with «Añadir» or «Editar»; open, a box inside the record with its fields and «Guardar» / «Cancelar» (and «Quitar …» if it has a value), Esc cancels; an error between fields goes on the field that has it («Hasta» cannot be before «Desde») and saves nothing; on saving it goes back to text, the record stays open and the toast has «Deshacer». «Dar acceso» (unit + role) is this case.
+
+**Which fields each type uses:** the base controls are the same (text, select, switch, date, textarea: same look, border, alternating fill, ring, error). What changes is the wrapper: a record uses the **record field** and the **record block** (inside the block, normal fields with its «Guardar»); a form uses the **field** and its common «Guardar». The container gives the context and checks it: a record field outside a record, or a bare form field inside a record with no block, warns in development and fails a test. **Read-only:** whoever can only view a record sees texts: the role as a label, no borders, pencils, ✕, «Dar acceso», «Editar» or removal zone. With the list behind it, the flash of the changed row waits until the record closes and the row that no longer matches stays amber. The reusable components (record field, record block, the panel with its type, sharing the toast with «Deshacer») are ticket #453, before #413.
 
 ## Drawers vs dialogs
 
@@ -152,7 +209,7 @@ Order on the page: figures → views → toolbar → bulk bar (while selecting) 
 | The user may move between records | The user returns to exactly where they were |
 | State belongs in the URL (shareable) | Transient; not in the URL |
 
-Never stack a drawer on a drawer; a dialog may open over a drawer (e.g. remove member). On phone the drawer is full width and the dialog is a bottom sheet. The touch filters sheet is a dialog.
+**The drawer is a layer of the same colour as the page body, in light and dark** (the person, 2026-12-12: «la regla debe ser que drawer es una capa del mismo color del cuerpo de la página tanto en light como dark y encima de eso lograr los demás efectos»; ticket 349), so `--drawer` is the page's own `--chrome`. On top of that layer everything behaves as on the page: boxes, tables and fields are surfaces; the scrim, the shadow and the start border say it is on top. In dark the scrim is 62 % black (in light 36 %): over a near-black page 36 % barely dims what is behind. Never stack a drawer on a drawer; a dialog may open over a drawer (e.g. remove member). On phone the drawer is full width and the dialog is a bottom sheet. The touch filters sheet is a dialog.
 
 Every drawer of the app and the backoffice is the one [Drawer](components.md#drawer) of `packages/ui` (ticket 369):
 
@@ -238,8 +295,31 @@ Rules for the [toast](components.md#inverted-surfaces-toast-tooltip-save-bar) an
 - Success toast with a green check; error toast with a red icon.
 - **What is working is blue** (ticket 313, the person, 2026-12-07): every spinner and the app loader's bar are `--info`, which reaches 7:1 on white and on the page grey (in dark its own value). Today the spinners are the busy `Button`, the busy option of `Segmented` and the busy row of `Menu`. The exception is the spinner inside a primary or danger button (ink and red fills), which keeps the text colour because blue does not show there; the busy option's text does not change colour. The skeleton stays grey: it is the place of content that is coming, not something working. This is not the blue of the old new-version banner, which said nothing; here it says «en marcha». The seat meter's colour rule comes with its feature (PRD #13).
 - A bulk action that fails in part shows in amber, and what failed stays selected.
-- Statuses with colour: «Pendiente» blue, «Caduca pronto» amber, «Caducada» red. «Sin plazas libres» is an amber icon with «Ampliar plan». «Suspendido», roles and navigation have no colour.
+- Roles, «Suspendido» and navigation have no colour: see [colour with meaning](#colour-with-meaning). «Sin plazas libres» is an amber icon with «Ampliar plan».
 - System pages say with colour what happened (ticket 280): a 40 px icon in a tinted circle at the left of the title, red for the 500, blue for the 404, amber for the 403 and maintenance. The icon is decorative, the title says it; the actions stay in ink.
+
+### Colour with meaning
+
+(The person, 2026-12-08; ticket 349: «que cada página tenga algo de color que no sean los botones de acción sino cosas con significado para el negocio o la lógica».) Every page of the app and the backoffice shows with colour something of the business or the logic. There is no decorative colour, and action buttons do not count.
+
+- **A state is always its badge**, with the same name, colour and dot everywhere: tables and their cards on touch, the figures above a list, a record's panel, the filter options, the bars and legends of the home. Never loose coloured text and never coloured numbers. A badge comes from [`StatusBadge`](components.md#status-badge), so no screen picks a state's tone.
+- **The tones:** green, active or correct; blue, pending or in progress; amber, asks for attention or time is short, and everything of the worKampo team; red, a failure, something blocked, rejected or expired; neutral, suspended and what has no state.
+- **Urgency is amber only when it is tight.** Each element has its threshold: a worKampo team invitation, under 24 h; a company's, 2 days or less; the trial, 7 days or less; deadlines, 48 h or less; the card, 60 days or less; plan usage, from 80 %, and red when full.
+- **Figures:** the state's badge above and the number in `--text`. Totals have no badge. **Filters:** see [Lists](#lists).
+- **Where there is no colour:** roles (they have no palette; blue is already «pending»; a role is a category, so its badge stays grey and an icon before the name tells it apart: Propietario a crown, Administrador a shield, Miembro a person, Lector an eye; in the backoffice Administrador a shield and Soporte a headset; the same icon in tables, records, the history and the home greeting, inside the shared role badge so no screen picks its icon; the person, 2026-12-14); red on what is not an error (turning a unit off, handing over ownership, work counters); blue for the worKampo team, which is always amber; interaction states (the selected figure; the «unread» dot is the one exception, red as in the menu counters); what has no state (versions, invoices, profile data).
+- **Menu counters:** a grey pill for pending work; red only for «unread».
+
+## Cheap details, high value
+
+When designing a screen, whoever designs looks for and proposes one or two low-cost details that save the user work or doubts, and says what each costs (the person, 2026-12-08; ticket 349: «detalles que cuestan poco pero producen mucho al user final»). For example: a copy button where someone would copy by hand; a ready-written text where they would have to write; a notice of what comes next or what is about to expire; a sensible default; colour that says something. Always inside the design system. The person chooses which ones go in. The UI section of the issue carries a «Detalles propuestos» line with them and their cost ([design-ui](../procedures/design-ui.md#produces)).
+
+## The orange dot
+
+The logo's orange dot (`--brand-orange`), as the signature of worKampo's voice at a moment of passage (entering, finishing something, an error), and rarely so that it does not tire (the person, 2026-12-08; ticket 349; [ADR-0070](../adr/0070-colour-commercial-emphasis-and-marketing.md)).
+
+- **Where:** the main headline of each web page (home, news); the titles of card pages, in the app and in the backoffice (enter, check your email, choose a company, create a company, the error pages; the backoffice's «Entrar» too: the person, 2026-12-17, «a Entrar en el Backoffice le falta el punto naranja al final del título», and asked for the colour, «Naranja, como la app»); success titles such as «Ya estás en Business».
+- **Where not:** the titles of the pages inside the app's and the backoffice's shell (seen daily); after a «?», a «…» or a company's or a person's name; lists, tables, badges, buttons, notices and empty states; emails sent by someone else (the sign-in code is sent by WorkOS).
+- **At most one per screen.** A circle in the logo's orange, sized to the text so it reads as a full stop. It is decoration: a screen reader does not read it.
 
 ## New version available (D59)
 
@@ -296,6 +376,9 @@ In Tailwind, `lg:` (1024) is the single layout breakpoint; below it the touch la
 - All colours come from tokens; components never hardcode colours. `.dark` on `<html>` switches the token set.
 - **User preference** in My account: Light / Dark / **System** (default). System follows `prefers-color-scheme` and reacts to changes live. The choice is stored per user and applied before first paint to avoid a flash.
 - The app and the backoffice follow the preference above. **Marketing pages and each company's public page are light only**: they do not follow `prefers-color-scheme` (ADR-0070). Forced colours still work.
+- **Darker dark** (the person, 2026-12-12: «C, el más oscuro»; ticket 349): the page is `#0f0f11`, surfaces `#18181b`, hover `#202024`. Not pure black: it leaves trails on OLED and no room for the levels. Each level (page, card, hover) is a step lighter than the one below, since in dark that difference alone separates a card from the page. The text is `#ececec`, not near-white, so it does not dazzle on near-black; the soft state fills are a little more opaque, since translucent whites lose weight on a darker background.
+- **Borders in four levels** (contrast against `#0f0f11`): rows, white 8 % (1.2); container (tables, cards, the drawer's boxes), `--border` 14 % (1.5); control (secondary buttons, filters, segmented, empty states, `kbd`), `--border-hard` 24 % (2.1); field, `--field-line` (3:1: the text already identifies controls, but a field's fill does not tell it from the background). The danger zone keeps its red border.
+- **Fields alternate with their background, light and dark, never only a border.** On the page body or the drawer the fill is `--surface`; on a surface (card, table, dialog, menu) it is the soft fill `--field-soft` (`--field-bg` takes it from the surface).
 - Check both themes in Verify (ADR-0093).
 
 ## Commercial emphasis (ADR-0070)

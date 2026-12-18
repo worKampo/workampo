@@ -25,7 +25,7 @@ describe('Input', () => {
     expect(input.getAttribute('aria-describedby')).toBe(
       screen.getByText('The code is not valid').id,
     )
-    expect(input.className).toContain('aria-invalid:border-b-neg')
+    expect(input.className).toContain('aria-invalid:border-neg')
   })
 
   it('can be disabled', () => {
@@ -37,22 +37,24 @@ describe('Input', () => {
     expect(input.className).toContain('disabled:border-dashed')
   })
 
-  it('picks out only the bottom line, in the line colour on the four sides', () => {
+  it('shows hover, focus and error as the whole frame, in the line colour at rest', () => {
     render(<Input aria-label="Email" />)
 
     const { className } = screen.getByRole('textbox', { name: 'Email' })
 
     expect(className).toContain('border-field-line')
-    expect(className).toContain('focus:not-aria-invalid:border-b-ui')
-    expect(className).toContain('hover:border-b-field-hover-border')
-    expect(className).toContain('aria-invalid:border-b-neg')
+    expect(className).toContain('focus:not-aria-invalid:border-ui')
+    expect(className).toContain('focus:not-aria-invalid:shadow-(--shadow-field-focus)')
+    expect(className).toContain('hover:border-field-hover-border')
+    expect(className).toContain('aria-invalid:border-neg')
+    expect(className).not.toContain('border-b-')
   })
 
-  it('shows its focus in error too: the line goes red on the four sides', () => {
+  it('shows its focus in error too: the red frame with a red halo', () => {
     render(<Input aria-label="Email" />)
 
     expect(screen.getByRole('textbox', { name: 'Email' }).className).toContain(
-      'focus:aria-invalid:border-neg',
+      'focus:aria-invalid:shadow-(--shadow-field-error-focus)',
     )
   })
 
@@ -65,9 +67,9 @@ describe('Input', () => {
     expect(input.readOnly).toBe(true)
     expect(input.value).toBe('cmp_7F3K92QD')
     expect(className).toContain('read-only-input:bg-transparent')
-    expect(className).toContain('read-only-input:border-x-border')
+    expect(className).toContain('read-only-input:not-focus:not-aria-invalid:border-border')
     expect(className).toContain(
-      'enabled:not-read-only-input:not-focus:not-aria-invalid:hover:border-b-field-hover-border',
+      'enabled:not-read-only-input:not-focus:not-aria-invalid:hover:border-field-hover-border',
     )
     expect(className).not.toContain('read-only:border-dashed')
   })
@@ -77,8 +79,8 @@ describe('Input', () => {
 
     const { className } = screen.getByRole('textbox', { name: 'Id' })
 
-    expect(className).toContain('read-only-input:not-focus:not-aria-invalid:border-b-border')
-    expect(className).toContain('focus:not-aria-invalid:border-b-ui')
-    expect(className).toContain('aria-invalid:border-b-neg')
+    expect(className).toContain('read-only-input:not-focus:not-aria-invalid:border-border')
+    expect(className).toContain('focus:not-aria-invalid:border-ui')
+    expect(className).toContain('aria-invalid:border-neg')
   })
 })

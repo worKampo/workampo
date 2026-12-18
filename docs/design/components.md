@@ -71,22 +71,22 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 | Part | Spec |
 |---|---|
 | Label | Above the field, 12/16 weight 500 `--text-1`, gap 6 |
-| Input, select | 36 / 44, padding 0 12, radius 6, 1 px `--field-line` on the four sides, background `--field-bg` (a soft tint: `#1111110e` in light, `#1a1a1d` in dark), text 13 px (16 px on touch to avoid zoom on iOS). The fill never changes, and neither do the sides and the top border: only the bottom border is picked out (ticket 313, the person, 2026-12-06) |
-| Line | `--field-line` is the lightest grey that reaches 3:1 (WCAG 1.4.11) on white, the drawer and the page grey: `#8c8c91` light, `#78787e` dark |
-| Hover | The bottom border goes to 2 px (the border plus `--shadow-field-hover`) in `--field-hover-border` |
-| Focus | The bottom border at 2 px in `--ui` (`--shadow-field-focus`); no outline, no ring, no change of fill |
-| Error | The bottom border at 2 px in `--neg` (`--shadow-field-error`), which wins over hover and focus, and while the field is focused the line goes `--neg` on the four sides, so its focus shows; message below in 12/16 `--neg` with an icon; `aria-invalid="true"` and `aria-describedby` to the message |
+| Input, select | 36 / 44, padding 0 12, radius 6, 1 px `--field-line` on the four sides, background `--field-bg` (it alternates with what the field sits on: `--surface` on the page or the drawer, the soft fill `--field-soft` on a surface; see Container), text 13 px (16 px on touch to avoid zoom on iOS). The fill never changes with the state |
+| Line | `--field-line` is the lightest grey that reaches 3:1 (WCAG 1.4.11) on the page, the drawer and the surfaces: `#8c8c91` light, `#6a6a70` dark |
+| Hover | Only the frame changes, to `--field-hover-border`; no halo |
+| Focus | A ring around the whole field (the person, 2026-12-12: «ya no me convence borde inferior para focus y error»): the frame in `--ui` and a 3 px halo outside it (`--shadow-field-focus`: `0 0 0 3px var(--focus-halo)`). It is a shadow, so nothing moves; the same language as the focus of buttons and links |
+| Error | The frame in `--neg` with no halo, which wins over hover and focus; with the focus, the frame in `--neg` and a solid 3 px halo in `--neg` (`--shadow-field-error-focus`; the translucent `--neg-border` gave the halo only 1.5:1, below the 3:1 of WCAG 1.4.11, and the frame is already red before the focus); message below in 12/16 `--neg` with an icon; `aria-invalid="true"` and `aria-describedby` to the message |
 | Disabled | No fill, a dashed 1 px `--border` and `--text-3` text; no hover |
-| Read-only | `readonly`: no fill, a solid 1 px `--border` on the four sides and `--text` text that can be selected and copied, with the default cursor; no hover change; the focus and the error show as in an editable field. It differs from disabled, which has the dashed line and the muted text (ticket 311, the person, 2026-12-07) |
-| Container | The fill is the same on white, on the page and in a card. The light drawer is grey, so its fields are white (`--surface`, set on `[data-slot="drawer"]`), as in dark the drawer is lighter and its fields darker. A table's search is white (`--surface`) because it sits on the page grey and is an invitation to type |
+| Read-only | `readonly`: no fill, a solid 1 px `--border` on the four sides and `--text` text that can be selected and copied, with the default cursor; no hover change; the focus and the error show the same ring as in an editable field. It differs from disabled, which has the dashed line and the muted text (ticket 311, the person, 2026-12-07) |
+| Container | A field alternates with what it sits on, never only a border (the person, 2026-12-12). On the page body or the drawer, which are the same colour, the fill is `--surface` (white in light, `#18181b` in dark). On a surface (card, table, dialog, menu) it is the soft fill `--field-soft` (`#1111110e` light, `#0f0f12` dark), which a rule on `[data-slot="card"]`, dialogs and menus sets by overriding `--field-bg`. A table's search follows the same rule |
 | Help | 12/16 `--text-2`, linked with `aria-describedby` |
 | Hint and status | `Field` has a fixed `hint`, always shown and not live, and under it one live status line: error, else `success` (`--pos` with an `aria-hidden` check), else help. `aria-describedby` lists the status first, then the hint |
 | Required | No mark: required fields carry `required` and `aria-required`. When a form has an optional field, that one says «(opcional)» in its label |
 | Textarea | Min height 88, padding 8 12, line height 1.5, vertical resize |
 | Select | Chevron at the right, padding-right 32 |
-| Input group | One bordered box with a prefix (`--text-2`) and the input; the bottom line of hover and focus goes on the group (`:focus-within`) and `aria-invalid` on the input turns the group's bottom line `--neg`. The group follows the field's states as a whole: disabled (no fill, dashed `--border`, `--text-3`) and read-only (no fill, solid `--border`, no hover change, focus as in an editable one). The prefix is `aria-hidden` and `dir="ltr"`; clicking it focuses the input; it is for a prefix that is not an address (see the next row) |
+| Input group | One bordered box with a prefix (`--text-2`) and the input; the hover frame, the focus ring (`:focus-within`) and the error ring go on the whole group, and `aria-invalid` on the input turns the group's frame `--neg`. The group follows the field's states as a whole: disabled (no fill, dashed `--border`, `--text-3`) and read-only (no fill, solid `--border`, no hover change, focus as in an editable one). The prefix is `aria-hidden` and `dir="ltr"`; clicking it focuses the input; it is for a prefix that is not an address (see the next row) |
 | Address field | A slug or address field has no prefix: the input holds only what changes (`northwind`) and under it, in 12/16 `--text-2`, the full address that results, updated while the person types, with the slug in bold (`app.example.com/c/**northwind**`, shown as text, not as a link). `InputGroup` is not used for an address (ticket 311, the person, 2026-12-08; the same rule the person gave on 2026-12-06 for the company settings, ticket 100) |
-| Search | Input with a 16 px icon at left 12, padding-left 36; a table's search is white (`--surface`); label visually hidden |
+| Search | Input with a 16 px icon at left 12, padding-left 36; label visually hidden |
 | Form | `Form` stacks its fields and actions 16 px apart and turns off the browser's validation; our messages show the errors. When it opens, its first field takes the focus, since the form is the page's task (the person, 2026-11-25); a form that is not, such as a list's filters, opts out with `focusFirstField={false}`. One form per screen takes the focus: with two, the one that is not the screen's task opts out, or the last one shown would win. `FormActions` holds its buttons right-aligned, secondary then primary, 8 px apart, wrapping on a narrow screen |
 
 - **E1 address line.** `Field` with `address={{ before, slug, after }}` shows under its control, before the hint, the full address in 12/16 `--text-2` with the slug in bold, `dir="ltr"`, linked to the control in `aria-describedby` after the status and the hint (ticket 328).
@@ -122,12 +122,40 @@ shadcn `Card`.
 
 | Component | shadcn | Spec |
 |---|---|---|
-| Badge | `Badge` | Pill, padding 2 8, 12/16 weight 500, a 6 px dot in the text colour + text. Variants: `pos` (Active), `info` (Invited, «Pendiente»), `warn` («Caduca pronto»), `neg` (Failed, «Caducada»), neutral `--muted` («Suspendido»), `plain` without dot (roles: Owner, Admin). Which status gets colour: [patterns](patterns.md#feedback-and-status-colour) |
+| Badge | `Badge` | Pill, padding 2 8, 12/16 weight 500, a 6 px dot in the text colour + text. Variants: `pos` (Active), `info` (Invited, «Pendiente»), `warn` («Caduca pronto»), `neg` (Failed, «Caducada»), neutral `--muted` («Suspendido»), `plain` without dot (roles: Owner, Admin). Which status gets colour and its tone: [patterns](patterns.md#colour-with-meaning); a state's badge comes from [`StatusBadge`](#status-badge), not from a screen |
 | Edited pill | custom | 18 high pill, `--muted`, 11 px weight 600, 6 px `--warn-dot` dot. Only next to a saved view that has unsaved changes |
 | Kbd | `Kbd` | 11/16, min width 16, 1 px `--border-hard` with 2 px bottom, radius 4, `--text-2` |
 | Count | custom | 20 high pill, `--neg` with `--on-neg` text, 11 px weight 600; a dot in the rail and the topbar bell. Notifications only: red here means "unread", never "error" ([patterns](patterns.md#navigation)). The accessible name carries the number ("Notifications, 3 unread") |
 | Staff tag | custom | "STAFF", 11 px weight 600, radius 4, 1 px `--border-hard`. Backoffice workspace button |
 | Labelled divider | custom (`LabelledDivider`, content family) | A 1 px `--border` line, a short label in 13 px `--text-2`, another line, 12 px apart; the lines are `aria-hidden`, the label is read once. Between two ways to do the same thing, such as the email and Google on the sign-in card («o», ticket 280) |
+
+### Status badge
+
+`StatusBadge` (content family, on `Badge`; the person, 2026-12-08; ticket 349, the map in the `prototype`, `screens/shared/status.js` @ 9c01af7): one component per kind of record that takes the state and gives its badge, so a state has the same name, tone and dot in the tables and their cards, the figures above a list, a record's panel, the filter options and the home's bars and legends. A screen never chooses the tone of a state. The mapping lives in one place; a new kind or state is added there.
+
+- **Props:** the state (and the kind through the component's name, `CompanyStatusBadge`…), and `text?` to change the words in one place («Caduca en 20 h») without changing the tone. It also gives the tone as a colour for a bar segment or a legend dot drawn beside the badges.
+- **Kinds today and their states (tone):**
+
+  | Kind | States |
+  |---|---|
+  | Company | Pendiente (info), Activa (pos), Suspendida (neutral), Rechazada (neg) |
+  | Account | Activa (pos), Bloqueada (neg) |
+  | worKampo team member | Activo (pos), Invitación pendiente (info), Caduca pronto (warn, under 24 h) |
+  | Member | Activo (pos), Pendiente (info) |
+  | Invitation | Pendiente (info), Caduca pronto (warn), Caducada (neg) |
+  | Sign-in attempt | Entró (pos), Fallido (neg), Caducado (warn) |
+  | Session | Activa ahora (pos), Cerrada (neutral) |
+  | Team access | Acceso del equipo (warn), Miembro (neutral), Edición activada (warn), Solo lectura (neutral) |
+  | Service objective | Cumplido (pos), En riesgo (warn), Incumplido (neg) |
+  | Trial | Prueba (neutral; warn in its last 7 days) |
+  | Plan usage | Dentro del límite (neutral), Cerca del límite (warn, from 80 %), Lleno (neg) |
+  | Deadline | Vigente (neutral), Caduca pronto (warn, 48 h or less), Caducado (neg) |
+
+  Thresholds of urgency: [patterns](patterns.md#colour-with-meaning). Each business module adds its kinds on the same rule (Ganado: presence, identification, category, lot, tenure), colour only where it means something.
+- **A figure with a badge:** the list package's figure carries the state's badge above and the number in `--text`; totals have none.
+- **A filter option with a badge or an avatar:** a state option carries its badge; an option that is a company or a person carries its avatar when the group has a search (more than 6); never both.
+- **Role badge:** grey, with an icon before the name (crown, shield, person, eye; in the backoffice a shield and a headset) shared by every screen; the icon is decorative, the name is read.
+- **Accessibility:** the state is text, never only colour.
 
 ### Avatars
 
@@ -146,6 +174,7 @@ shadcn `Card`.
 - **E4 no name.** The caller passes the email, which gives its first letter ("ana@example.com" → A).
 - **E5 colour from the initials.** The same initials always get the same of six colours, `--avatar-1..6-bg` and `-fg` (violet, plum, slate, brown, teal, olive), on any screen and theme. Initials reach AA: 5.8–7.6:1 light, 8.2–9.2:1 dark. None is a status, data or commercial hue ([ADR-0070](../adr/0070-colour-commercial-emphasis-and-marketing.md#updates)).
 - **E6 image.** With `src`, the image takes the same size and shape as the initials (decorative, `alt=""`); if it fails to load, the initials and colour of E2–E5.
+- **Alignment** (the person, 2026-12-12: «avatar siempre arriba mejor que centrado vertical»): an avatar next to two lines of text or more aligns to the top, at the height of the first line, never centred; in a one-line row it stays centred. In a tree the unfold arrow goes at the top too, at the avatar's height.
 - **Accessibility.** Always decorative (`aria-hidden`): the name next to it carries the meaning; a lone avatar button has the `aria-label` ("Account: Lucía Ortega").
 
 ## Data
@@ -236,7 +265,7 @@ Custom (`ErrorReference` in `packages/ui`, feedback family). The [error referenc
 
 ### Drawer
 
-`Drawer` in `packages/ui` (overlays family; ticket 369), built like `AlertDialog` on the native `<dialog>` with `showModal()`, since Radix's scroll lock breaks the CSP. Width min(480 px, 100 %): 480 on desktop and tablet, full width on phone. `--drawer` background, in light greyer than the page, with the fields in white (`--surface`, set by `[data-slot="drawer"]`; in dark the drawer is lighter and the fields darker); start border, `--shadow-drawer`, over the `--scrim`, at the end side (the left in RTL). It slides in from its side and the scrim fades in; it closes at once ([motion](patterns.md#motion)). Head (padding 24 24 16, bottom border): the title (`h2`), then the help «?» (always visible) and the link icon (on hover or focus, always on touch), the same title tools as a [page](patterns.md#page-head), the meta line under it, and the close button «Cerrar». Body (padding 24, gap 24, scrolls). Foot (padding 16 24, top border): actions; a «Cancelar» there carries `data-drawer-close` and closes through the same question as «Cerrar». Phone: side padding 16.
+`Drawer` in `packages/ui` (overlays family; ticket 369), built like `AlertDialog` on the native `<dialog>` with `showModal()`, since Radix's scroll lock breaks the CSP. Width min(480 px, 100 %): 480 on desktop and tablet, full width on phone. `--drawer` background, which is the page's own `--chrome` in light and dark (a layer of the same colour as the body; boxes, tables and fields on it are surfaces, as on the page, and the scrim, the shadow and the start border say it is on top); start border, `--shadow-drawer`, over the `--scrim`, at the end side (the left in RTL). It slides in from its side and the scrim fades in; it closes at once ([motion](patterns.md#motion)). Head (padding 24 24 16, bottom border): the title (`h2`), then the help «?» (always visible) and the link icon (on hover or focus, always on touch), the same title tools as a [page](patterns.md#page-head), the meta line under it, and the close button «Cerrar». Body (padding 24, gap 24, scrolls). Foot (padding 16 24, top border): actions; a «Cancelar» there carries `data-drawer-close` and closes through the same question as «Cerrar». Phone: side padding 16.
 
 Props: `open`, `title`, `meta`, `mode` (`modal`, the default, or `docked`), `onClose` (called once closing is decided), `dirty`, `labels` (the close button and the «¿Descartar los cambios?» texts; texts come as props), `tools` (help and copy, as a page's title tools), `footer` and the body. In `modal`: `role="dialog"`, `aria-modal`, `aria-labelledby` the title; on open the focus goes to the body's first field shown, else its first control, else the footer's (never the head's tools), and on close it returns to the opener; when Chrome closes it and a dialog inside it together (a repeated Esc with no user activation, without a cancel), it reopens and raises that dialog above it again, as it does with a dialog inside it opened together with it; Esc and «Cerrar» close it, with the unsaved-changes question when `dirty`; the scrim does not respond ([closing rule](patterns.md#drawers-vs-dialogs)). In `docked` (Post-MVP, PRD #388): a `role="region"` named by its title, with no scrim or trapped focus. The app uses it through `RouteDrawer` and `useRouteDrawer` (`modules/_core`), which read and write its parameter in the URL and give it its help key and copy link from the route's declaration; another value is another drawer, so a question asked about one record never closes the next.
 

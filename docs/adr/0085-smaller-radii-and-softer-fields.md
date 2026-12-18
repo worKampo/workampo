@@ -27,3 +27,7 @@ Approved by the person on 2026-12-07. It replaces these points of ADR-0066; ever
 - Bad: the light drawer's white fields wait for the drawer: a rule in `tokens.css` sets them when it exists.
 - Bad: the values in `docs/design/` and the code changed together; any older text that says 12 px or 8 px for overlays and controls reads the new values now.
 - Neutral: the sources of truth stay `tokens.css` and [`docs/design/`](../design/README.md).
+
+## Updates
+
+- 2026-12-12 (the person, ticket 349): [ADR-0103](0103-fields-as-a-ring-and-a-fill-that-alternates.md) replaces the parts of point 2 about the bottom border on hover, focus and error (now a frame on hover and a ring on focus and error) and about the removed alternation of the fill (it alternates again). The rest of point 2 and points 1, 3, 4 and 5 stay.
