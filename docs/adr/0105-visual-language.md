@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-12-18
-related: [31, 47, 50, 54, 66, 70, 85, 93, 103]
+related: [31, 47, 50, 54, 66, 70, 85, 93, 103, 104]
 ---
 
 # ADR-0105: Visual language
@@ -50,6 +50,7 @@ The values live in [`packages/ui/src/styles/tokens.css`](../../packages/ui/src/s
 
 - **Icon buttons**: on a screen with a mouse a secondary icon button has no border until hover or while its menu is open; on touch it always has it.
 - **Hover has no colour** (the person, 2026-12-18, ticket 543): buttons stay monochrome. On hover the secondary button, with its border and text in ink, fills with ink at 7 % and the quiet one at 10 %; the primary, danger and staff buttons keep their own hover. **Pressing sinks** every enabled, not busy button a little (`translateY(1px) scale(.97)`, 80 ms); with reduced motion nothing moves. Variants and their use: [`components.md`](../design/components.md#buttons).
+- The other half of how buttons look is in [ADR-0104](0104-how-editing-saves.md): what can be pressed looks pressable (a small bordered button, with an arrow when it goes to another screen), risky actions as one line of red-bordered buttons, and the one rule for tooltips.
 
 ### 6. Themes
 
