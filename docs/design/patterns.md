@@ -188,7 +188,7 @@ The panel gets its type, `record` or `form`, and decides the focus, the foot, th
 |---|---|---|
 | Opened from | A click on the row (Equipo, Empresas, the backoffice's Equipo and Usuarios) | Invitar, Nuevo |
 | Saving | Field by field, each with its ✓ and a toast with «Deshacer»; a group, with its bar under it; the actions, at once. No bar in its foot | The save bar docked as its foot from the first change, with «Cancelar» and «Crear …», «Invitar» or «Dar de alta» |
-| After a change | Stays open with the result | Closes; the row is marked and the toast shows |
+| After saving | Stays open with the result | Closes; the row is marked and the toast shows |
 | Focus on open | On its title (announced, no ring); never a field, so opening it to look opens no keyboard on a phone | The first field; one with a value, cursor at the end, text not selected |
 | Closing with something unsaved | «¿Descartar los cambios?» only while a group has changes or a text is changed and unsaved; otherwise it closes at once | «¿Descartar los cambios?», with «Seguir editando» and «Descartar», whether from «Cerrar», Esc or the bar's «Cancelar» |
 
@@ -281,7 +281,7 @@ The direction follows the side the menu really opens on (`data-side`), so a menu
 - The button names the action and object and ends in an ellipsis when another step follows («Quitar a Marc…», «Desactivar Finca El Robledal…»).
 - The confirmation dialog states **what is lost and what is not** ("Marc loses access immediately… His account and other companies are not affected").
 - **Irreversible** or high-impact actions (remove member, delete company) require typing **DELETE**: field labelled "Type DELETE to confirm"; the **danger** button stays disabled until it matches exactly.
-- Reversible actions use a toast with Undo instead of a confirmation.
+- An action that affects no one else and loses nothing (giving or removing an access, changing a role) happens at once with a toast and «Deshacer» instead of a confirmation; one that affects others or loses data (moving, deactivating, deleting) asks first, even when it can be undone ([ADR-0104](../adr/0104-how-editing-saves.md), rules 4 and 5).
 - The last step of anything that cannot be undone is a filled red **danger** button (ticket 209).
 
 ## Screen states
