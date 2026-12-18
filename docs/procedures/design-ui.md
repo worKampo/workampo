@@ -27,6 +27,10 @@ The UI section of the issue:
 - From level 1 (a ticket that touches the interface, in every size), a mockup as HTML with all states (before and after when a screen changes), stored in the prototype outside the repo, by the [prototype rules](#prototype-rules). For a text or a small visual adjustment, the before and after screenshots of the verification package take its place.
 - Level 3 adds the proposed pattern or component with its why, and a task for the change to `patterns.md` or `components.md`.
 
+## The editing rule
+
+How a screen saves is not designed screen by screen: it is applied ([ADR-0104](../adr/0104-how-editing-saves.md); the person, 2026-12-18, ticket 542). What exists is edited field by field, each change saved with its ✓ and a toast with «Deshacer»; creating is a form with its button; data that only make sense together go in a block or a short dialog with «Guardar»; a change that affects others or loses data asks first; an image shown as an avatar is changed from that avatar; there is no save bar ([how it saves](../design/patterns.md#how-it-saves-by-screen)). The UI section names which case each field is, not a new way of saving. A screen that does not fit is an exception: the session stops and takes it to the person (stop 1), and if approved it goes into the ADR.
+
 ## Prototype rules
 
 The `prototype` (logical name in `project.yaml`) holds every mockup. Its own `README.md` has the detail; these are the rules a ticket session needs (the person, 2026-12-16; ticket 308):

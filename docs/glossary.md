@@ -50,7 +50,7 @@ The company's public page, made of sections rendered to HTML in the Worker. [ADR
 
 ### record (ficha), form, panel, settings page
 
-The kinds of surface for editing, told apart by how they save (the person, 2026-12-12 and 2026-12-16; tickets 349 and 453). A **record** (ficha) shows one record; its data are fields that save together with the save bar «Cambios sin guardar». A **form** gathers fields that save together with «Guardar» (creating, or filling many at once). The **panel** is the side container (drawer) that carries a record or a form, and gets that type. A **settings page** holds rows of loose options of a company, an account or a module, each saved on its own (a text with the field that saves itself). A record may also be a page, and a form a page or a short dialog. [patterns](design/patterns.md#record-and-form-panels).
+The kinds of surface for editing, told apart by how they save (the person, 2026-12-12, 2026-12-16 and 2026-12-18; tickets 349, 453 and 542; [ADR-0104](adr/0104-how-editing-saves.md)). A **record** (ficha) shows one record; each of its data saves on its own when it changes (a text with the field that saves itself), with a toast and «Deshacer»; data that only make sense together are a block with its «Guardar». A **form** gathers fields that save together with its button (creating: «Crear unidad», «Invitar»). The **panel** is the side container (drawer) that carries a record or a form, and gets that type. A **settings page** holds rows of loose options of a company, an account or a module, each saved on its own, like a record's data. A record may also be a page, and a form a page or a short dialog. No surface has a save bar. [patterns](design/patterns.md#record-and-form-panels).
 
 ### status badge
 
