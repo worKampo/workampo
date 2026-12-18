@@ -2,9 +2,9 @@
 
 PRD #381 · Ticket #542 una-sola-regla-de-edicion-lo-que-ya · Branch: feature/542-una-sola-regla-de-edicion-lo-que-ya
 Step: Define › Tasks
-Done in this step: T2 failing tests (E1-E7) in packages/ui, it.fails where T3-T6 are needed.
-In progress: —
-Next: Build: wait for the complete mockup comment of the product session (animal record, Ajustes de Ganado, no bar; stop 6 still open per delivery), align docs/tests if it changes a piece, then T3, then T4 [P] T5 [P] T6.
-Waiting for human: the complete mockup reference in the issue (product session, the person approves).
+Done in this step: stop 6 met (issue comment 7839756295, prototype @ 87cb03c); T1 docs realigned to the save bar in two sizes (form, group), risky actions as small bordered buttons, pressable look, tooltip placement; tasks renumbered (T3 new tests, T4-T7 build).
+In progress: T3 failing tests (test-designer).
+Next: commit T1 realign and T3, then Build: T4, then T5 [P] T6 [P] T7.
+Waiting for human: —
 Open questions: —
-Updated: 2026-12-18 13:10
+Updated: 2026-12-18 15:00
