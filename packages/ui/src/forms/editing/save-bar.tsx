@@ -41,8 +41,9 @@ export function SaveBar({
           type="button"
           onClick={onDiscard}
           className={cx(
-            buttonClassName({ variant: 'secondary' }),
-            'border-bg text-bg hover:border-bg hover:text-bg',
+            buttonClassName({ variant: 'secondary', size: 'small' }),
+            // The default ring is the bar's own colour: on ink it is drawn in the page's.
+            'border-bg text-bg hover:border-bg hover:text-bg focus-visible:outline-bg!',
           )}
         >
           {labels.discard}
@@ -54,8 +55,8 @@ export function SaveBar({
             if (!busy) onSave()
           }}
           className={cx(
-            buttonClassName({ variant: 'primary' }),
-            'bg-bg text-text hover:bg-bg aria-busy:before:border-current',
+            buttonClassName({ variant: 'primary', size: 'small' }),
+            'bg-bg text-text hover:bg-bg focus-visible:outline-bg! aria-busy:before:border-current',
           )}
         >
           {busy ? labels.saving : labels.save}

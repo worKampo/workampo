@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
 import { cx } from '../../_shared/cx'
 import { Field } from '../field'
 import { Input } from '../input'
@@ -56,7 +56,7 @@ function EditableAutoField({
   labels,
 }: AutoFieldProps) {
   const input = useRef<HTMLInputElement>(null)
-  const hintId = useRef(`auto-field-hint-${Math.random().toString(36).slice(2)}`).current
+  const hintId = useId()
   const [draft, setDraft] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
@@ -71,6 +71,9 @@ function EditableAutoField({
   const saved = pending && pending.from === value ? pending.to : value
   const shown = draft ?? saved
   const dirty = normalize(shown) !== normalize(saved)
+  // What a blur that Enter causes must already compare against: the closure's `saved` is the old one.
+  const current = useRef(saved)
+  current.current = saved
   const showKeys = dirty || error !== null
   // A refused value shows only Esc.
   let keys: 'none' | 'esc' | 'both' = 'none'
@@ -79,7 +82,7 @@ function EditableAutoField({
   const commit = async (raw: string, fromEnter: boolean) => {
     if (saving.current) return
     const next = normalize(raw)
-    if (next === normalize(saved)) {
+    if (next === normalize(current.current)) {
       setDraft(null)
       setError(null)
       return
@@ -103,6 +106,7 @@ function EditableAutoField({
     setDraft(null)
     setError(null)
     if (result.status === 'saved') {
+      current.current = next
       setPending({ from: value, to: next })
       setDone(true)
       clearTimeout(timer.current)
@@ -116,6 +120,8 @@ function EditableAutoField({
       event.preventDefault()
       void commit(event.currentTarget.value, true)
     } else if (event.key === 'Escape') {
+      // Clean, Esc is the dialog's or the page's: it closes what is around the field.
+      if (!dirty && error === null) return
       event.preventDefault()
       event.stopPropagation()
       setDraft(null)
@@ -134,6 +140,7 @@ function EditableAutoField({
             {...control}
             ref={input}
             type="text"
+            dir="auto"
             value={shown}
             placeholder={placeholder}
             maxLength={maxLength}
@@ -157,7 +164,7 @@ function EditableAutoField({
           </span>
           <AutoFieldSlot
             keys={keys}
-            done={done}
+            done={done && !dirty}
             labels={labels}
             onEdit={() => input.current?.focus()}
           />

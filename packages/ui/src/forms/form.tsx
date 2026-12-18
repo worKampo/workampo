@@ -15,7 +15,8 @@ export function Form({
 }) {
   const ref = useRef<HTMLFormElement>(null)
   // A record is read first: its form does not take the focus (components.md, Edit surface).
-  const focus = focusFirstField && useEditSurface()?.type !== 'record'
+  const surface = useEditSurface()
+  const focus = focusFirstField && surface?.type !== 'record'
 
   useEffect(() => {
     if (!focus) return

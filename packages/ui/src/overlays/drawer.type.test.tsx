@@ -190,6 +190,18 @@ describe('Drawer, its type (ticket 453)', () => {
     expect(within(dialog).queryByRole('region', { name: BAR_LABELS.text })).toBeNull()
   })
 
+  it('a form keeps its footer: no bar even when dirty and given one', async () => {
+    const { dialog } = await renderDrawer({
+      type: 'form',
+      dirty: true,
+      saveBar: bar(vi.fn(), vi.fn()),
+      footer: <button type="button">Pie</button>,
+    })
+
+    expect(within(dialog).queryByRole('region', { name: BAR_LABELS.text })).toBeNull()
+    expect(within(dialog).getByRole('button', { name: 'Pie' })).toBeTruthy()
+  })
+
   it('E9 a read-only record has no bar even when dirty, and tells its surface', async () => {
     const { dialog, surface } = await renderDrawer({
       type: 'record',

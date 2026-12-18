@@ -62,7 +62,7 @@ export function Drawer({
   const titleId = useId()
   const [asking, setAsking] = useState(false)
   const modal = mode === 'modal'
-  const barShown = saveBar !== undefined && dirty && !readOnly
+  const barShown = saveBar !== undefined && type === 'record' && dirty && !readOnly
 
   useEffect(() => {
     if (!open || !modal) return

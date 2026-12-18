@@ -53,7 +53,7 @@ export function AutoFieldSlot({
             tabIndex={-1}
             aria-hidden="true"
             onClick={onEdit}
-            className="absolute end-1.5 top-1/2 hidden size-6 -translate-y-1/2 cursor-text place-items-center text-text group-hover:grid group-focus-within:hidden pointer-coarse:hidden"
+            className="absolute end-1.5 top-1/2 hidden size-6 -translate-y-1/2 cursor-text place-items-center text-text-2 group-hover:text-text group-hover:group-not-focus-within:grid pointer-coarse:hidden"
           >
             {FormsIcons.pencil}
           </button>

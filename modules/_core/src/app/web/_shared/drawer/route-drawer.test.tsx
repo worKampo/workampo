@@ -60,12 +60,16 @@ function pageRoutes({
   param = 'item',
   dirty = false,
   record = false,
+  type,
+  readOnly,
 }: {
   path: string
   staticData?: PageMeta
   param?: string
   dirty?: boolean
   record?: boolean
+  type?: 'record' | 'form'
+  readOnly?: boolean
   helpPublished?: boolean
 }) {
   function TestPage() {
@@ -82,10 +86,11 @@ function pageRoutes({
           param={param}
           title={TITLE}
           dirty={dirty}
-          {...(record && {
-            type: 'record' as const,
+          {...((record || type) && {
+            type: type ?? ('record' as const),
             saveBar: { onSave: () => {}, onDiscard: () => {} },
           })}
+          {...(readOnly !== undefined && { readOnly })}
           footer={
             <button type="button" data-drawer-close>
               Cancelar
@@ -352,5 +357,22 @@ describe('the type and the save bar of the drawer in the URL', () => {
     await waitFor(() =>
       expect(document.activeElement).toBe(within(open).getByRole('heading', { level: 2 })),
     )
+  })
+
+  it('a form passes its type: a dirty one shows its footer and no bar', async () => {
+    openPage({ path: `${PAGE}?item=7`, dirty: true, type: 'form' })
+
+    const open = await dialog()
+
+    expect(within(open).getByRole('button', { name: 'Cancelar' })).toBeTruthy()
+    expect(within(open).queryByRole('region', { name: 'Cambios sin guardar' })).toBeNull()
+  })
+
+  it('readOnly passes through: a dirty read-only record has no bar', async () => {
+    openPage({ path: `${PAGE}?item=7`, dirty: true, record: true, readOnly: true })
+
+    const open = await dialog()
+
+    expect(within(open).queryByRole('region', { name: 'Cambios sin guardar' })).toBeNull()
   })
 })

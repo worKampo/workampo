@@ -87,6 +87,45 @@ describe('AutoField', () => {
     expect(screen.queryByRole('status', { name: LABELS.saved })).toBeNull()
   })
 
+  it('Enter saves once: the blur it causes finds the value already saved', async () => {
+    const { input, type, enter, onSave } = await setup()
+
+    input.focus()
+    type('Nave 2')
+    enter()
+    await flush()
+
+    expect(onSave).toHaveBeenCalledTimes(1)
+  })
+
+  it('Esc on a clean field is left to the dialog around it', async () => {
+    const { input, esc } = await setup()
+    const outer = vi.fn()
+
+    document.addEventListener('keydown', outer)
+    input.focus()
+    const notStopped = fireEvent.keyDown(input, { key: 'Escape' })
+    document.removeEventListener('keydown', outer)
+
+    expect(notStopped).toBe(true)
+    expect(outer).toHaveBeenCalledTimes(1)
+    expect(document.activeElement).toBe(input)
+    esc()
+  })
+
+  it('the ✓ goes as soon as the person types again, so it never covers the keys', async () => {
+    vi.useFakeTimers()
+    const { type, enter } = await setup()
+
+    type('Nave 2')
+    enter()
+    await flush()
+    expect(screen.queryByRole('status', { name: LABELS.saved })).not.toBeNull()
+
+    type('Nave 3')
+    expect(screen.queryByRole('status', { name: LABELS.saved })).toBeNull()
+  })
+
   it('E4 leaving the field with a changed value saves it too', async () => {
     const { input, type, onSave } = await setup()
 
