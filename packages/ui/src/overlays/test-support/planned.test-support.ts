@@ -28,7 +28,7 @@ export async function loadDrawer() {
 }
 
 export async function loadUseEditSurface() {
-  const path = '../../forms/edit-surface'
+  const path = '../../forms/editing/edit-surface'
   const module: {
     useEditSurface: () => { type: 'record' | 'form' | 'settings'; readOnly: boolean } | null
   } = await import(/* @vite-ignore */ path)

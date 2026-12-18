@@ -1,4 +1,7 @@
 import type { ComponentType, ReactNode } from 'react'
+import { DataField } from '../data-field'
+import { EditSurface, useEditSurface } from '../edit-surface'
+import { SaveBar } from '../save-bar'
 
 // Ticket #453: the pieces the first wave tests before they exist. Each loader imports its module at run
 // time, so a missing module fails only the `it.fails` test that needs it (a static import would stop the
@@ -49,21 +52,18 @@ type AutoFieldProps = {
 }
 
 export async function loadEditSurface() {
-  const path = '../edit-surface'
-  const module: EditSurfaceModule = await import(/* @vite-ignore */ path)
+  const module: EditSurfaceModule = { EditSurface, useEditSurface }
   return module
 }
 
 export async function loadDataField() {
-  const path = '../data-field'
-  const module: { DataField: ComponentType<DataFieldProps> } = await import(/* @vite-ignore */ path)
-  return module.DataField
+  const component: ComponentType<DataFieldProps> = DataField
+  return component
 }
 
 export async function loadSaveBar() {
-  const path = '../save-bar'
-  const module: { SaveBar: ComponentType<SaveBarProps> } = await import(/* @vite-ignore */ path)
-  return module.SaveBar
+  const component: ComponentType<SaveBarProps> = SaveBar
+  return component
 }
 
 export async function loadAutoField() {
