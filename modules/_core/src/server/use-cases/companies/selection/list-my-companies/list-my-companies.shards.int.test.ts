@@ -147,5 +147,6 @@ describe('GET /api/companies, my role read per shard', () => {
 
     expect(response.status).toBeGreaterThanOrEqual(500)
     expect(await response.text()).not.toContain('Alfa')
-  })
+    // The 500 path takes about 1.5 s alone; with the whole suite in parallel it passed 5 s.
+  }, 15_000)
 })
