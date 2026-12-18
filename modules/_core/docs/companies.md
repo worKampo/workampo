@@ -221,6 +221,45 @@ Rule: En el selector elijo una de mis empresas o creo otra, y solo cuentan mis m
     Then "sol-bakery" no aparece en el selector
     And /c/sol-bakery me responde 404
 
+@wip(#394)
+Rule: Mis empresas sigue el contrato de los listados de la API: búsqueda, orden, filtros y la respuesta con total y recuentos
+
+  @id:companies-394-1
+  Example: Busco entre mis empresas por su nombre
+    Given pertenezco a "Clínica Norte", "Northwind" y "Sol Bakery"
+    When pido /api/companies?q=nor
+    Then recibo "Clínica Norte" y "Northwind", en ese orden, con total 2
+
+  @id:companies-394-2
+  Example: Ordeno mis empresas por nombre al revés
+    Given pertenezco a "Clínica Norte", "Northwind" y "Sol Bakery"
+    When pido /api/companies?sort=-name
+    Then las recibo como "Sol Bakery", "Northwind", "Clínica Norte"
+
+  @id:companies-394-3
+  Example: Sin orden, o con sort vacío, va el orden por defecto
+    Given pertenezco a tres empresas, dos con el mismo nombre
+    When pido /api/companies sin sort, o con sort=
+    Then las recibo por nombre y, a igual nombre, por id
+
+  @id:companies-394-4
+  Example: Lo que la lista no conoce es un 400
+    When pido /api/companies con sort=slug, f.role=owner o una búsqueda de más de 100 caracteres
+    Then recibo 400 companies.invalid_request
+    And ?userId= sigue sin cambiar nada, porque no es del contrato y se ignora
+
+  @id:companies-394-5
+  Example: La respuesta lleva items, total y counts
+    When pido /api/companies
+    Then la respuesta es { items, total, counts }
+    And counts es {} porque mis empresas no tiene grupos de filtro
+
+  @id:companies-394-6
+  Example: La web y la API usan los mismos valores por defecto
+    When la web pide mis empresas
+    Then envía los valores resueltos: page=1&pageSize=100&sort=name
+    And la API sin parámetros responde lo mismo que con page=1&pageSize=50&sort=name
+
 @issue(#91)
 Rule: El inicio lleva a donde lleva entrar, y sin sesión a /login
 
