@@ -31,6 +31,28 @@ describe('SaveBar', () => {
     expect(screen.getByRole('button', { name: LABELS.save })).toBeTruthy()
   })
 
+  it('its buttons carry the ink variants and none of the colours that would win over them', async () => {
+    await setup()
+
+    for (const name of [LABELS.discard, LABELS.save]) {
+      const classes = screen.getByRole('button', { name }).className.split(/\s+/)
+
+      for (const wrong of [
+        'bg-ui',
+        'text-on-ui',
+        'text-text-1b',
+        'border-border-hard',
+        'text-text-1',
+      ]) {
+        expect(classes).not.toContain(wrong)
+      }
+      expect(classes).toContain('focus-visible:outline-bg')
+      expect(classes).not.toContain('focus-visible:outline-ui')
+    }
+    expect(screen.getByRole('button', { name: LABELS.save }).className).toContain('bg-bg text-text')
+    expect(screen.getByRole('button', { name: LABELS.discard }).className).toContain('text-bg')
+  })
+
   it('E7 clean, nothing is drawn', async () => {
     const { container } = await setup({ dirty: false })
 

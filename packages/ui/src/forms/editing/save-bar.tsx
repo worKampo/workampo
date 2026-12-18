@@ -32,19 +32,15 @@ export function SaveBar({
         'flex flex-wrap items-center gap-3 bg-text text-bg',
         docked
           ? 'justify-between px-4 py-3'
-          : 'w-max max-w-full justify-center rounded-lg py-3 ps-4 pe-3 shadow-(--shadow-float)',
+          : 'w-max max-w-full justify-center rounded-xl py-3 ps-4 pe-3 shadow-(--shadow-float)',
       )}
     >
-      <span className="text-sm">{labels.text}</span>
+      <span className="text-body">{labels.text}</span>
       <div className={cx('flex flex-wrap gap-2', docked && 'ms-auto')}>
         <button
           type="button"
           onClick={onDiscard}
-          className={cx(
-            buttonClassName({ variant: 'secondary', size: 'small' }),
-            // The default ring is the bar's own colour: on ink it is drawn in the page's.
-            'border-bg text-bg hover:border-bg hover:text-bg focus-visible:outline-bg!',
-          )}
+          className={buttonClassName({ variant: 'inverse-outline', size: 'small' })}
         >
           {labels.discard}
         </button>
@@ -54,10 +50,7 @@ export function SaveBar({
           onClick={() => {
             if (!busy) onSave()
           }}
-          className={cx(
-            buttonClassName({ variant: 'primary', size: 'small' }),
-            'bg-bg text-text hover:bg-bg focus-visible:outline-bg! aria-busy:before:border-current',
-          )}
+          className={buttonClassName({ variant: 'inverse', size: 'small' })}
         >
           {busy ? labels.saving : labels.save}
         </button>
