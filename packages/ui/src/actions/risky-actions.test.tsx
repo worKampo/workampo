@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { loadRiskyActions } from './test-support/planned.test-support'
+import { loadPlannedButton, loadRiskyActions } from './test-support/planned.test-support'
 
-// Ticket 542, E7: risky actions are one line of links that open their dialog. `risky-actions.tsx` does not
+// Ticket 542, E7: risky actions are one line of small buttons that open their dialog. `risky-actions.tsx` does not
 // exist yet, so each test is `it.fails` until T6 builds it (docs/design/components.md, "Risky actions").
 const LABEL = 'Acciones de riesgo'
 const TEXT = 'Desactivar Finca El Robledal…'
@@ -51,7 +51,8 @@ describe('RiskyActions', () => {
     expect(screen.getByRole('button', { name: TEXT }).getAttribute('type')).toBe('button')
   })
 
-  it.fails('danger is the default tone and neutral is grey', async () => {
+  it.fails('danger is the default tone with the Danger outline variant, neutral the Secondary one, both small', async () => {
+    const { buttonClassName } = await loadPlannedButton()
     const { RiskyActions, RiskyAction } = await loadRiskyActions()
     render(
       <RiskyActions label={LABEL}>
@@ -60,15 +61,32 @@ describe('RiskyActions', () => {
       </RiskyActions>,
     )
 
-    expect(screen.getByRole('button', { name: 'Eliminar empresa…' }).className).toContain(
-      'text-neg',
-    )
-    const neutral = screen.getByRole('button', {
-      name: 'Transferir la propiedad…',
-    })
+    const classes = (name: string) => screen.getByRole('button', { name }).className.split(/\s+/)
+    const has = (name: string, style: { variant: string; size: string }) =>
+      buttonClassName(style)
+        .split(/\s+/)
+        .every((cls) => classes(name).includes(cls))
 
-    expect(neutral.className).toContain('text-text-1')
-    expect(neutral.className).not.toContain('text-neg')
+    expect(has('Eliminar empresa…', { variant: 'destructive-outline', size: 'small' })).toBe(true)
+    expect(has('Transferir la propiedad…', { variant: 'secondary', size: 'small' })).toBe(true)
+    expect(classes('Transferir la propiedad…')).not.toContain('text-neg')
+  })
+
+  it.fails('the actions are buttons, not links: no underline, 8 px apart', async () => {
+    const { RiskyActions, RiskyAction } = await loadRiskyActions()
+    render(
+      <RiskyActions label={LABEL}>
+        <RiskyAction>Suspender…</RiskyAction>
+        <RiskyAction>Eliminar…</RiskyAction>
+      </RiskyActions>,
+    )
+
+    const group = screen.getByRole('group', { name: LABEL })
+
+    for (const button of within(group).getAllByRole('button')) {
+      expect(button.className).not.toContain('underline')
+    }
+    expect(group.className.split(/\s+/)).toContain('gap-2')
   })
 
   it.fails('several actions share the one group', async () => {

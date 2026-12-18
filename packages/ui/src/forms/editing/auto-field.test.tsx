@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AutoFieldResult } from './test-support/planned.test-support'
-import { loadAutoField } from './test-support/planned.test-support'
+import { loadAutoField, loadAutoFieldAsking } from './test-support/planned.test-support'
 
 afterEach(() => {
   vi.useRealTimers()
@@ -280,6 +280,30 @@ describe('AutoField', () => {
     expect(input.getAttribute('aria-invalid')).toBeNull()
     expect(screen.queryByRole('status', { name: LABELS.saved })).toBeNull()
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('E1 of ticket 542 an «ask» answer shows the saved value again, with no ✓, no error and nothing saved more', async () => {
+    const AutoField = await loadAutoFieldAsking()
+    const onSave = vi.fn(() => ({ status: 'ask' as const }))
+    render(<AutoField label={LABEL} value="Nave 1" onSave={onSave} labels={LABELS} />)
+
+    const input = screen.getByRole<HTMLInputElement>('textbox', { name: LABEL })
+
+    input.focus()
+    fireEvent.change(input, { target: { value: 'Nave 2' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    await flush()
+
+    expect(onSave).toHaveBeenCalledTimes(1)
+    expect(input.value).toBe('Nave 1')
+    expect(input.getAttribute('aria-invalid')).toBeNull()
+    expect(screen.queryByRole('status', { name: LABELS.saved })).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+
+    fireEvent.blur(input)
+    await flush()
+
+    expect(onSave).toHaveBeenCalledTimes(1)
   })
 
   it('while saving, a second Enter or leaving does not save again', async () => {

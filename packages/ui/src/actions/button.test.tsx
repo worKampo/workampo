@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { Button, buttonClassName } from './button'
+import { loadPlannedButton } from './test-support/planned.test-support'
 
 describe('Button', () => {
   it('is a plain button by default, so it never submits a form by accident', () => {
@@ -94,4 +95,17 @@ it('a secondary icon button has no border with a mouse, shows it on hover and wh
   expect(classes).toContain('hover:border-border-hard')
   expect(classes).toContain('aria-expanded:border-border-hard')
   expect(classes).toContain('pointer-coarse:border-border-hard')
+})
+
+it.fails('the destructive-outline variant has a --neg border and text and fills --neg on hover (ticket 542)', async () => {
+  const { Button } = await loadPlannedButton()
+
+  render(<Button variant="destructive-outline">Desactivar…</Button>)
+
+  const classes = screen.getByRole('button', { name: 'Desactivar…' }).className.split(/\s+/)
+
+  expect(classes).toContain('border-neg-border')
+  expect(classes).toContain('text-neg')
+  expect(classes).toContain('hover:bg-neg')
+  expect(classes).not.toContain('bg-ui')
 })

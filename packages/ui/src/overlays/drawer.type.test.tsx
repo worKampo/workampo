@@ -19,6 +19,16 @@ const LABELS = {
   },
 }
 
+const BAR = {
+  onSave: vi.fn(),
+  labels: {
+    text: 'Animal nuevo sin dar de alta',
+    cancel: 'Cancelar',
+    save: 'Dar de alta',
+    saving: 'Guardando…',
+  },
+}
+
 // The browser turns Esc into the dialog's cancel event; jsdom does not.
 const pressEsc = (dialog: HTMLElement) =>
   fireEvent(dialog, new Event('cancel', { cancelable: true }))
@@ -86,39 +96,96 @@ describe('Drawer, its type (tickets 453 and 542)', () => {
     expect(surface().type).toBe('form')
   })
 
-  // The `saveBar` prop is gone (T3); it goes through a spread so the old prop is still given and must be ignored.
-  it.fails('E1 of ticket 542 a dirty record shows no bar in its foot, even when the old saveBar prop is given', async () => {
-    const legacy = {
-      saveBar: {
-        onSave: vi.fn(),
-        onDiscard: vi.fn(),
-        labels: {
-          text: 'Cambios sin guardar',
-          discard: 'Descartar',
-          save: 'Guardar cambios',
-          saving: 'Guardando…',
-        },
-      },
-    }
-    const { dialog } = await renderDrawer({
-      type: 'record',
-      dirty: true,
-      ...legacy,
-    })
+  it.fails('E1 of ticket 542 a dirty record shows no bar in its foot, even when it is given a saveBar', async () => {
+    const { dialog } = await renderDrawer({ type: 'record', dirty: true, saveBar: BAR })
 
-    expect(within(dialog).queryByRole('region', { name: 'Cambios sin guardar' })).toBeNull()
-    expect(within(dialog).queryByRole('button', { name: 'Guardar cambios' })).toBeNull()
+    expect(within(dialog).queryByRole('region', { name: BAR.labels.text })).toBeNull()
+    expect(within(dialog).queryByRole('button', { name: BAR.labels.save })).toBeNull()
   })
 
-  it('E1 of ticket 542 a form keeps its footer and shows no bar either', async () => {
+  it('E1 of ticket 542 a form with a footer and no saveBar keeps its footer and shows no bar', async () => {
     const { dialog } = await renderDrawer({
       type: 'form',
       dirty: true,
       footer: <button type="button">Pie</button>,
     })
 
-    expect(within(dialog).queryByRole('region', { name: 'Cambios sin guardar' })).toBeNull()
+    expect(within(dialog).queryByRole('region')).toBeNull()
     expect(within(dialog).getByRole('button', { name: 'Pie' })).toBeTruthy()
+  })
+
+  it('E9 of ticket 542 a form with a saveBar opens clean with no foot and no bar', async () => {
+    const { dialog } = await renderDrawer({ type: 'form', saveBar: BAR })
+
+    expect(within(dialog).queryByRole('region')).toBeNull()
+    expect(dialog.querySelector('[data-drawer-foot]')).toBeNull()
+  })
+
+  it.fails('E9 of ticket 542 with the first change its foot is the docked bar with Cancelar and «Dar de alta»', async () => {
+    const { dialog } = await renderDrawer({ type: 'form', dirty: true, saveBar: BAR })
+
+    const foot = dialog.querySelector<HTMLElement>('[data-drawer-foot]')
+    const region = within(dialog).getByRole('region', { name: BAR.labels.text })
+
+    expect(foot?.contains(region)).toBe(true)
+    expect(
+      within(region)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Cancelar', 'Dar de alta'])
+    expect(region.textContent).not.toContain(BAR.labels.text)
+  })
+
+  it.fails('E9 of ticket 542 «Dar de alta» calls onSave, and busy it reads Guardando… and ignores a press', async () => {
+    const onSave = vi.fn()
+    const { dialog } = await renderDrawer({
+      type: 'form',
+      dirty: true,
+      saveBar: { ...BAR, onSave, busy: true },
+    })
+
+    expect(within(dialog).queryByRole('button', { name: 'Dar de alta' })).toBeNull()
+    fireEvent.click(within(dialog).getByRole('button', { name: BAR.labels.saving }))
+    expect(onSave).not.toHaveBeenCalled()
+  })
+
+  it.fails('E9 of ticket 542 the bar «Cancelar» asks «¿Descartar los cambios?» and does not close directly', async () => {
+    const { dialog, onClose } = await renderDrawer({ type: 'form', dirty: true, saveBar: BAR })
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+
+    expect(await screen.findByRole('alertdialog', { name: LABELS.discard.title })).toBeTruthy()
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it.fails('E9 of ticket 542 discarding that question closes the drawer, and «Seguir editando» keeps it open', async () => {
+    const { dialog, onClose } = await renderDrawer({ type: 'form', dirty: true, saveBar: BAR })
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+    const asking = await screen.findByRole('alertdialog', { name: LABELS.discard.title })
+
+    fireEvent.click(within(asking).getByRole('button', { name: LABELS.discard.keep }))
+    expect(onClose).not.toHaveBeenCalled()
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+    fireEvent.click(
+      within(await screen.findByRole('alertdialog', { name: LABELS.discard.title })).getByRole(
+        'button',
+        { name: LABELS.discard.confirm },
+      ),
+    )
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('E9 of ticket 542 a read-only form shows no bar, even dirty', async () => {
+    const { dialog } = await renderDrawer({
+      type: 'form',
+      readOnly: true,
+      dirty: true,
+      saveBar: BAR,
+    })
+
+    expect(within(dialog).queryByRole('region', { name: BAR.labels.text })).toBeNull()
   })
 
   it('E9 a read-only record tells its surface', async () => {

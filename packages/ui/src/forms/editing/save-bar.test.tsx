@@ -1,40 +1,42 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { loadEditSurface, loadSaveBar } from './test-support/planned.test-support'
 
 const LABELS = {
   text: 'Cambios sin guardar',
-  discard: 'Descartar',
+  cancel: 'Cancelar',
   save: 'Guardar cambios',
   saving: 'Guardando…',
 }
 
-async function setup(props: { dirty?: boolean; busy?: boolean; docked?: boolean } = {}) {
+async function setup(
+  props: { dirty?: boolean; busy?: boolean; docked?: boolean; size?: 'form' | 'group' } = {},
+) {
   const SaveBar = await loadSaveBar()
   const onSave = vi.fn()
-  const onDiscard = vi.fn()
+  const onCancel = vi.fn()
   const view = render(
-    <SaveBar dirty onSave={onSave} onDiscard={onDiscard} labels={LABELS} {...props} />,
+    <SaveBar dirty onSave={onSave} onCancel={onCancel} labels={LABELS} {...props} />,
   )
 
-  return { onSave, onDiscard, ...view }
+  return { onSave, onCancel, ...view }
 }
 
 describe('SaveBar', () => {
-  it('E7 dirty, it is a region named «Cambios sin guardar» with Descartar and Guardar cambios', async () => {
+  it.fails('E7 dirty, it is a region named «Cambios sin guardar» with Cancelar and Guardar cambios', async () => {
     await setup()
 
     const region = screen.getByRole('region', { name: LABELS.text })
 
     expect(region.textContent).toContain(LABELS.text)
-    expect(screen.getByRole('button', { name: LABELS.discard })).toBeTruthy()
+    expect(screen.getByRole('button', { name: LABELS.cancel })).toBeTruthy()
     expect(screen.getByRole('button', { name: LABELS.save })).toBeTruthy()
   })
 
-  it('its buttons carry the ink variants and none of the colours that would win over them', async () => {
+  it.fails('its buttons carry the ink variants and none of the colours that would win over them', async () => {
     await setup()
 
-    for (const name of [LABELS.discard, LABELS.save]) {
+    for (const name of [LABELS.cancel, LABELS.save]) {
       const classes = screen.getByRole('button', { name }).className.split(/\s+/)
 
       for (const wrong of [
@@ -50,7 +52,7 @@ describe('SaveBar', () => {
       expect(classes).not.toContain('focus-visible:outline-ui')
     }
     expect(screen.getByRole('button', { name: LABELS.save }).className).toContain('bg-bg text-text')
-    expect(screen.getByRole('button', { name: LABELS.discard }).className).toContain('text-bg')
+    expect(screen.getByRole('button', { name: LABELS.cancel }).className).toContain('text-bg')
   })
 
   it('E7 clean, nothing is drawn', async () => {
@@ -60,15 +62,15 @@ describe('SaveBar', () => {
     expect(screen.queryByRole('region')).toBeNull()
   })
 
-  it('E7 Guardar cambios calls onSave and Descartar calls onDiscard', async () => {
-    const { onSave, onDiscard } = await setup()
+  it.fails('E7 Guardar cambios calls onSave and Cancelar calls onCancel', async () => {
+    const { onSave, onCancel } = await setup()
 
     fireEvent.click(screen.getByRole('button', { name: LABELS.save }))
     expect(onSave).toHaveBeenCalledTimes(1)
-    expect(onDiscard).not.toHaveBeenCalled()
+    expect(onCancel).not.toHaveBeenCalled()
 
-    fireEvent.click(screen.getByRole('button', { name: LABELS.discard }))
-    expect(onDiscard).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByRole('button', { name: LABELS.cancel }))
+    expect(onCancel).toHaveBeenCalledTimes(1)
   })
 
   it('E7 busy, the save button says Guardando…, is aria-busy and a click does not save again', async () => {
@@ -91,11 +93,11 @@ describe('SaveBar', () => {
     )
   })
 
-  it('E7 docked, it keeps its text and its two buttons', async () => {
+  it.fails('E7 docked, it is still the region and keeps its two buttons', async () => {
     await setup({ docked: true })
 
     expect(screen.getByRole('region', { name: LABELS.text })).toBeTruthy()
-    expect(screen.getByRole('button', { name: LABELS.discard })).toBeTruthy()
+    expect(screen.getByRole('button', { name: LABELS.cancel })).toBeTruthy()
     expect(screen.getByRole('button', { name: LABELS.save })).toBeTruthy()
   })
 
@@ -104,7 +106,7 @@ describe('SaveBar', () => {
     const { EditSurface } = await loadEditSurface()
     const { container } = render(
       <EditSurface type="record" readOnly>
-        <SaveBar dirty onSave={vi.fn()} onDiscard={vi.fn()} labels={LABELS} />
+        <SaveBar dirty onSave={vi.fn()} onCancel={vi.fn()} labels={LABELS} />
       </EditSurface>,
     )
 
@@ -117,25 +119,86 @@ describe('SaveBar', () => {
     const { EditSurface } = await loadEditSurface()
     render(
       <EditSurface type="record">
-        <SaveBar dirty onSave={vi.fn()} onDiscard={vi.fn()} labels={LABELS} />
+        <SaveBar dirty onSave={vi.fn()} onCancel={vi.fn()} labels={LABELS} />
       </EditSurface>,
     )
 
     expect(screen.getByRole('region', { name: LABELS.text })).toBeTruthy()
   })
 
-  it('E7 long and unicode texts are kept whole', async () => {
+  it.fails('E7 long and unicode texts are kept whole', async () => {
     const SaveBar = await loadSaveBar()
     const labels = {
       text: `Ñandú Ågård 北京 مرحبا ${'sin guardar '.repeat(20)}`.trim(),
-      discard: 'Descartar 北京',
+      cancel: 'Cancelar 北京',
       save: 'Guardar Ñandú',
       saving: 'Guardando…',
     }
-    render(<SaveBar dirty onSave={vi.fn()} onDiscard={vi.fn()} labels={labels} />)
+    render(<SaveBar dirty onSave={vi.fn()} onCancel={vi.fn()} labels={labels} />)
 
     expect(screen.getByRole('region', { name: labels.text })).toBeTruthy()
-    expect(screen.getByRole('button', { name: labels.discard })).toBeTruthy()
+    expect(screen.getByRole('button', { name: labels.cancel })).toBeTruthy()
     expect(screen.getByRole('button', { name: labels.save })).toBeTruthy()
+  })
+
+  it('ticket 542 a form-size bar shows its text, floats sticky on a page and is the default size', async () => {
+    const { container } = await setup()
+
+    expect(container.querySelector('.sticky')).not.toBeNull()
+    expect(screen.getByRole('region', { name: LABELS.text }).textContent).toContain(LABELS.text)
+  })
+
+  it.fails('ticket 542 the group size is static under its group: no sticky wrapper, no float shadow', async () => {
+    const { container } = await setup({ size: 'group' })
+    const region = screen.getByRole('region', { name: LABELS.text })
+
+    expect(container.querySelector('.sticky')).toBeNull()
+    expect(region.className).not.toContain('shadow')
+    expect(screen.getByRole('button', { name: LABELS.cancel })).toBeTruthy()
+    expect(screen.getByRole('button', { name: LABELS.save })).toBeTruthy()
+  })
+
+  it('ticket 542 the group size is drawn only while dirty, and not on a read-only surface', async () => {
+    const { container } = await setup({ size: 'group', dirty: false })
+
+    expect(container.textContent).toBe('')
+
+    const SaveBar = await loadSaveBar()
+    const { EditSurface } = await loadEditSurface()
+    render(
+      <EditSurface type="settings" readOnly>
+        <SaveBar dirty size="group" onSave={vi.fn()} onCancel={vi.fn()} labels={LABELS} />
+      </EditSurface>,
+    )
+    expect(screen.queryByRole('region')).toBeNull()
+  })
+
+  it.fails('ticket 542 the group size: Cancelar calls onCancel, Guardar onSave, busy reads Guardando… and ignores a second press', async () => {
+    const { onSave, onCancel, rerender } = await setup({ size: 'group' })
+
+    fireEvent.click(screen.getByRole('button', { name: LABELS.cancel }))
+    expect(onCancel).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByRole('button', { name: LABELS.save }))
+    expect(onSave).toHaveBeenCalledTimes(1)
+
+    const SaveBar = await loadSaveBar()
+    rerender(
+      <SaveBar dirty busy size="group" onSave={onSave} onCancel={onCancel} labels={LABELS} />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: LABELS.saving }))
+    expect(onSave).toHaveBeenCalledTimes(1)
+  })
+
+  it.fails('ticket 542 docked, only Cancelar and the save button are shown: its text is the region name, not visible text', async () => {
+    await setup({ docked: true })
+
+    const region = screen.getByRole('region', { name: LABELS.text })
+
+    expect(region.textContent).not.toContain(LABELS.text)
+    expect(
+      within(region)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual([LABELS.cancel, LABELS.save])
   })
 })
