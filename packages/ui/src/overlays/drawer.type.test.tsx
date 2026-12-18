@@ -69,7 +69,7 @@ const bar = (onSave: () => void, onDiscard: () => void) => ({
 const question = () => screen.queryByRole('alertdialog', { name: LABELS.discard.title })
 
 describe('Drawer, its type (ticket 453)', () => {
-  it.fails('E1 of ticket 453 a record opens with the focus on its title, never on a field or a control', async () => {
+  it('E1 of ticket 453 a record opens with the focus on its title, never on a field or a control', async () => {
     const { dialog, surface } = await renderDrawer({ type: 'record' })
 
     const title = within(dialog).getByRole('heading', { level: 2, name: TITLE })
@@ -79,7 +79,7 @@ describe('Drawer, its type (ticket 453)', () => {
     expect(surface()).toEqual({ type: 'record', readOnly: false })
   })
 
-  it.fails('E2 of ticket 453 a form, the default, opens on its first field and is a form surface', async () => {
+  it('E2 of ticket 453 a form, the default, opens on its first field and is a form surface', async () => {
     const { dialog, surface } = await renderDrawer()
 
     await waitFor(() =>
@@ -88,7 +88,7 @@ describe('Drawer, its type (ticket 453)', () => {
     expect(surface()).toEqual({ type: 'form', readOnly: false })
   })
 
-  it.fails('E2 of ticket 453 an explicit form edits with the caret at the end and nothing selected', async () => {
+  it('E2 of ticket 453 an explicit form edits with the caret at the end and nothing selected', async () => {
     const { dialog, surface } = await renderDrawer({ type: 'form' })
     const input = within(dialog).getByLabelText<HTMLInputElement>('Nombre')
 
@@ -98,7 +98,7 @@ describe('Drawer, its type (ticket 453)', () => {
     expect(surface().type).toBe('form')
   })
 
-  it.fails('E7 a dirty record with a save bar shows it docked as its foot', async () => {
+  it('E7 a dirty record with a save bar shows it docked as its foot', async () => {
     const { dialog, onSave, onDiscard } = await renderDrawer({
       type: 'record',
       dirty: true,
@@ -114,7 +114,7 @@ describe('Drawer, its type (ticket 453)', () => {
     expect(onDiscard).not.toHaveBeenCalled()
   })
 
-  it.fails('E7 Guardar cambios calls onSave and the record stays open', async () => {
+  it('E7 Guardar cambios calls onSave and the record stays open', async () => {
     const onSave = vi.fn()
     const onClose = vi.fn()
     const Drawer = await loadDrawer()
@@ -140,7 +140,7 @@ describe('Drawer, its type (ticket 453)', () => {
     expect(question()).toBeNull()
   })
 
-  it.fails('E7 Descartar calls the bar onDiscard and does not close the record', async () => {
+  it('E7 Descartar calls the bar onDiscard and does not close the record', async () => {
     const onDiscard = vi.fn()
     const onClose = vi.fn()
     const Drawer = await loadDrawer()
@@ -164,7 +164,7 @@ describe('Drawer, its type (ticket 453)', () => {
     expect(onClose).not.toHaveBeenCalled()
   })
 
-  it.fails('E7 a busy bar reads Guardando… and a second click does not save again', async () => {
+  it('E7 a busy bar reads Guardando… and a second click does not save again', async () => {
     const onSave = vi.fn()
     const { dialog } = await renderDrawer({
       type: 'record',
@@ -179,7 +179,7 @@ describe('Drawer, its type (ticket 453)', () => {
     expect(onSave).not.toHaveBeenCalled()
   })
 
-  it.fails('E7 a clean record has no bar', async () => {
+  it('E7 a clean record has no bar', async () => {
     const { dialog, surface } = await renderDrawer({
       type: 'record',
       dirty: false,
@@ -190,7 +190,7 @@ describe('Drawer, its type (ticket 453)', () => {
     expect(within(dialog).queryByRole('region', { name: BAR_LABELS.text })).toBeNull()
   })
 
-  it.fails('E9 a read-only record has no bar even when dirty, and tells its surface', async () => {
+  it('E9 a read-only record has no bar even when dirty, and tells its surface', async () => {
     const { dialog, surface } = await renderDrawer({
       type: 'record',
       readOnly: true,
@@ -202,7 +202,7 @@ describe('Drawer, its type (ticket 453)', () => {
     expect(within(dialog).queryByRole('region', { name: BAR_LABELS.text })).toBeNull()
   })
 
-  it.fails('E8 of ticket 453 closing a dirty record with Cerrar asks «¿Descartar los cambios?»', async () => {
+  it('E8 of ticket 453 closing a dirty record with Cerrar asks «¿Descartar los cambios?»', async () => {
     const { dialog, onClose, surface } = await renderDrawer({
       type: 'record',
       dirty: true,
@@ -216,7 +216,7 @@ describe('Drawer, its type (ticket 453)', () => {
     expect(onClose).not.toHaveBeenCalled()
   })
 
-  it.fails('E8 of ticket 453 Esc on a dirty record asks too', async () => {
+  it('E8 of ticket 453 Esc on a dirty record asks too', async () => {
     const { dialog, onClose, surface } = await renderDrawer({
       type: 'record',
       dirty: true,
@@ -230,7 +230,7 @@ describe('Drawer, its type (ticket 453)', () => {
     expect(onClose).not.toHaveBeenCalled()
   })
 
-  it.fails('a clean record closes at once with Cerrar', async () => {
+  it('a clean record closes at once with Cerrar', async () => {
     const { dialog, onClose, surface } = await renderDrawer({ type: 'record' })
 
     expect(surface().type).toBe('record')

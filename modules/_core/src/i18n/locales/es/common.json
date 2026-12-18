@@ -69,6 +69,12 @@
       "text": "Los cambios que has hecho no se guardarán.",
       "keep": "Seguir editando",
       "confirm": "Descartar"
+    },
+    "save_bar": {
+      "text": "Cambios sin guardar",
+      "discard": "Descartar",
+      "save": "Guardar cambios",
+      "saving": "Guardando…"
     }
   }
 }

@@ -69,6 +69,12 @@
       "text": "Els canvis que has fet no es desaran.",
       "keep": "Continua editant",
       "confirm": "Descarta"
+    },
+    "save_bar": {
+      "text": "Canvis sense desar",
+      "discard": "Descarta",
+      "save": "Desa els canvis",
+      "saving": "S’està desant…"
     }
   }
 }

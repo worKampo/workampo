@@ -69,6 +69,12 @@
       "text": "The changes you made will not be saved.",
       "keep": "Keep editing",
       "confirm": "Discard"
+    },
+    "save_bar": {
+      "text": "Unsaved changes",
+      "discard": "Discard",
+      "save": "Save changes",
+      "saving": "Saving…"
     }
   }
 }
