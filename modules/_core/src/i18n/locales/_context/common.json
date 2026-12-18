@@ -76,6 +76,12 @@
       "keep": "Button that cancels closing and goes back to the panel. Imperative, neutral.",
       "confirm": "Button that closes the panel and drops the changes. Imperative, one word."
     },
+    "save_bar": {
+      "text": "Message of the dark bar docked at the foot of a side panel while it has unsaved changes. Short, a statement, not a question.",
+      "discard": "Button of that bar that drops the changes and keeps the panel open. Imperative, one word.",
+      "save": "Primary button of that bar that saves the changes and keeps the panel open. Imperative.",
+      "saving": "Text of the same button while the save is in progress. Gerund with an ellipsis."
+    },
     "_screen": "Side panel opened over a page (a record's detail or form): its close button, its two small tools (help and copy link) and the question asked before losing unsaved changes."
   }
 }

@@ -1,12 +1,12 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { cx } from '../_shared/cx'
 import { Button } from '../actions/button'
-import { TitleRow } from '../layout/title-row'
-import { type TitleTools, TitleToolsContext } from '../layout/title-tools-context'
+import { EditSurface } from '../forms/forms'
+import type { TitleTools } from '../layout/title-tools-context'
 import { AlertDialog } from './alert-dialog'
-import { DeferredTooltip } from './deferred-tooltip'
 import { focusFirst, raiseInner } from './drawer-layers'
-import { OverlaysIcons } from './overlays-icons'
+import { DrawerFoot } from './drawer-parts/drawer-foot'
+import { DrawerHead } from './drawer-parts/drawer-head'
 
 // docs/design/components.md, "Drawer": a panel at the end side, modal (a native <dialog> opened with
 // showModal: the page goes inert and the focus is trapped with no injected styles, which the CSP would
@@ -19,8 +19,20 @@ export type DrawerLabels = {
   discard: { title: string; description: string; keep: string; confirm: string }
 }
 
+export type DrawerSaveBar = {
+  onSave: () => void
+  onDiscard: () => void
+  busy?: boolean
+  labels: { text: string; discard: string; save: string; saving: string }
+}
+
+// `type` (docs/design/components.md, "Drawer", "Its type"): a `record` opens announced on its title and shows
+// the docked save bar while it is dirty; a `form`, the default, opens on its first field.
 export function Drawer({
   open,
+  type = 'form',
+  readOnly = false,
+  saveBar,
   title,
   meta,
   mode = 'modal',
@@ -32,6 +44,9 @@ export function Drawer({
   children,
 }: {
   open: boolean
+  type?: 'record' | 'form'
+  readOnly?: boolean
+  saveBar?: DrawerSaveBar
   title: string
   meta?: ReactNode
   mode?: 'modal' | 'docked'
@@ -47,6 +62,7 @@ export function Drawer({
   const titleId = useId()
   const [asking, setAsking] = useState(false)
   const modal = mode === 'modal'
+  const barShown = saveBar !== undefined && type === 'record' && dirty && !readOnly
 
   useEffect(() => {
     if (!open || !modal) return
@@ -60,10 +76,10 @@ export function Drawer({
       dialog.current.showModal()
       raiseInner(dialog.current)
     }
-    if (dialog.current) focusFirst(dialog.current)
+    if (dialog.current) focusFirst(dialog.current, type)
 
     return () => opener.current?.focus()
-  }, [open, modal])
+  }, [open, modal, type])
 
   // A drawer closed or clean while asking (the browser's Back, a save) must not ask on its own later.
   if (asking && (!open || !dirty)) setAsking(false)
@@ -76,51 +92,23 @@ export function Drawer({
   }
 
   const panel = (
-    <>
-      <div className="flex items-start gap-2 border-b border-border px-6 pt-6 pb-4 max-sm:px-4">
-        <div className="flex min-w-0 grow flex-col gap-1">
-          {/* A drawer's own tools, not the page's behind it. */}
-          <TitleToolsContext.Provider value={tools}>
-            <TitleRow hasTitle>
-              <h2 id={titleId} className="min-w-0 text-base font-semibold wrap-anywhere text-text">
-                {title}
-              </h2>
-            </TitleRow>
-          </TitleToolsContext.Provider>
-          {meta ? <div className="text-body text-text-2">{meta}</div> : null}
-        </div>
-        <DeferredTooltip content={labels.close}>
-          <Button
-            variant="quiet"
-            size="icon"
-            aria-label={labels.close}
-            onClick={request}
-            className="shrink-0 text-text-1b"
-          >
-            {OverlaysIcons.close}
-          </Button>
-        </DeferredTooltip>
-      </div>
+    <EditSurface type={type} readOnly={readOnly}>
+      <DrawerHead
+        titleId={titleId}
+        title={title}
+        record={type === 'record'}
+        meta={meta}
+        tools={tools}
+        closeLabel={labels.close}
+        onClose={request}
+      />
       <div
         data-drawer-body
         className="flex min-h-0 grow flex-col gap-6 overflow-y-auto overscroll-contain p-6 max-sm:p-4"
       >
         {children}
       </div>
-      {footer ? (
-        // biome-ignore lint/a11y/noStaticElementInteractions: delegates the click of the buttons inside it
-        <div
-          role="presentation"
-          data-drawer-foot
-          className="flex flex-wrap justify-end gap-2 border-t border-border px-6 py-4 max-sm:px-4"
-          onClick={(event) => {
-            const target = event.target
-            if (target instanceof Element && target.closest('[data-drawer-close]')) request()
-          }}
-        >
-          {footer}
-        </div>
-      ) : null}
+      <DrawerFoot bar={barShown ? saveBar : undefined} footer={footer} onClose={request} />
       <AlertDialog
         open={asking && dirty}
         title={labels.discard.title}
@@ -143,7 +131,7 @@ export function Drawer({
           </>
         }
       />
-    </>
+    </EditSurface>
   )
 
   if (!modal) {

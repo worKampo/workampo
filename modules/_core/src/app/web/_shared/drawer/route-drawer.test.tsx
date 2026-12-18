@@ -59,11 +59,17 @@ function pageRoutes({
   staticData = ITEM,
   param = 'item',
   dirty = false,
+  record = false,
+  type,
+  readOnly,
 }: {
   path: string
   staticData?: PageMeta
   param?: string
   dirty?: boolean
+  record?: boolean
+  type?: 'record' | 'form'
+  readOnly?: boolean
   helpPublished?: boolean
 }) {
   function TestPage() {
@@ -80,6 +86,11 @@ function pageRoutes({
           param={param}
           title={TITLE}
           dirty={dirty}
+          {...((record || type) && {
+            type: type ?? ('record' as const),
+            saveBar: { onSave: () => {}, onDiscard: () => {} },
+          })}
+          {...(readOnly !== undefined && { readOnly })}
           footer={
             <button type="button" data-drawer-close>
               Cancelar
@@ -331,5 +342,37 @@ describe('the help and the link of the drawer', () => {
 
     expect(drawerHelp(open)).toBeNull()
     expect(within(open).getByRole('button', { name: COPY_LABEL })).toBeTruthy()
+  })
+})
+
+describe('the type and the save bar of the drawer in the URL', () => {
+  it('a dirty record passes its type and the save bar with the texts of common', async () => {
+    openPage({ path: `${PAGE}?item=7`, dirty: true, record: true })
+
+    const open = await dialog()
+    const bar = within(open).getByRole('region', { name: 'Cambios sin guardar' })
+
+    expect(within(bar).getByRole('button', { name: 'Descartar' })).toBeTruthy()
+    expect(within(bar).getByRole('button', { name: 'Guardar cambios' })).toBeTruthy()
+    await waitFor(() =>
+      expect(document.activeElement).toBe(within(open).getByRole('heading', { level: 2 })),
+    )
+  })
+
+  it('a form passes its type: a dirty one shows its footer and no bar', async () => {
+    openPage({ path: `${PAGE}?item=7`, dirty: true, type: 'form' })
+
+    const open = await dialog()
+
+    expect(within(open).getByRole('button', { name: 'Cancelar' })).toBeTruthy()
+    expect(within(open).queryByRole('region', { name: 'Cambios sin guardar' })).toBeNull()
+  })
+
+  it('readOnly passes through: a dirty read-only record has no bar', async () => {
+    openPage({ path: `${PAGE}?item=7`, dirty: true, record: true, readOnly: true })
+
+    const open = await dialog()
+
+    expect(within(open).queryByRole('region', { name: 'Cambios sin guardar' })).toBeNull()
   })
 })

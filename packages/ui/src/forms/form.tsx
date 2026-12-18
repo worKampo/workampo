@@ -1,4 +1,5 @@
 import { type ComponentProps, type ReactNode, useEffect, useRef } from 'react'
+import { useEditSurface } from './editing/edit-surface'
 
 const FIELDS =
   'input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled)'
@@ -13,16 +14,19 @@ export function Form({
   focusFirstField?: boolean
 }) {
   const ref = useRef<HTMLFormElement>(null)
+  // A record is read first: its form does not take the focus (components.md, Edit surface).
+  const surface = useEditSurface()
+  const focus = focusFirstField && surface?.type !== 'record'
 
   useEffect(() => {
-    if (!focusFirstField) return
+    if (!focus) return
     // A field that is not rendered refuses the focus: go on to the next one.
     for (const field of ref.current?.querySelectorAll<HTMLElement>(FIELDS) ?? []) {
       if (field.closest('[hidden], [inert]')) continue
       field.focus()
       if (document.activeElement === field) return
     }
-  }, [focusFirstField])
+  }, [focus])
 
   return <form {...props} ref={ref} noValidate className="flex flex-col gap-4" />
 }

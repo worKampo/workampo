@@ -6,7 +6,12 @@ const CONTROL = `${FIELD}, button:not(:disabled), a[href], [tabindex]:not([tabin
 
 // As the mockup: the body's first field, else its first control, else the footer's; never the head's tools,
 // which showModal would pick first. One that is not rendered refuses the focus: the next one gets it.
-export function focusFirst(dialog: HTMLDialogElement) {
+export function focusFirst(dialog: HTMLDialogElement, type: 'record' | 'form' = 'form') {
+  // A record is announced by its title, never a field or a control.
+  if (type === 'record') {
+    dialog.querySelector<HTMLElement>('[data-drawer-title]')?.focus()
+    return
+  }
   const body = dialog.querySelector('[data-drawer-body]')
   const foot = dialog.querySelector('[data-drawer-foot]')
   const searches = [
@@ -18,7 +23,17 @@ export function focusFirst(dialog: HTMLDialogElement) {
     for (const element of scope?.querySelectorAll<HTMLElement>(selector) ?? []) {
       if (element.closest('[hidden], [inert]')) continue
       element.focus()
-      if (document.activeElement === element) return
+      if (document.activeElement !== element) continue
+      // Text to edit: the caret at the end, nothing selected.
+      if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
+        try {
+          const end = element.value.length
+          element.setSelectionRange(end, end)
+        } catch {
+          // Types with no selection (number, email in some browsers).
+        }
+      }
+      return
     }
   }
 }

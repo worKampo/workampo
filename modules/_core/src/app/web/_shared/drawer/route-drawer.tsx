@@ -36,6 +36,9 @@ export function useRouteDrawer(param: string): {
 
 export function RouteDrawer({
   param,
+  type,
+  readOnly,
+  saveBar,
   title,
   meta,
   dirty,
@@ -43,6 +46,9 @@ export function RouteDrawer({
   children,
 }: {
   param: string
+  type?: 'record' | 'form'
+  readOnly?: boolean
+  saveBar?: { onSave: () => void; onDiscard: () => void; busy?: boolean }
   title: string
   meta?: ReactNode
   dirty?: boolean
@@ -77,6 +83,21 @@ export function RouteDrawer({
     <Drawer
       key={value}
       open={value !== undefined}
+      {...(type !== undefined && { type })}
+      {...(readOnly !== undefined && { readOnly })}
+      {...(saveBar && {
+        saveBar: {
+          onSave: saveBar.onSave,
+          onDiscard: saveBar.onDiscard,
+          busy: saveBar.busy ?? false,
+          labels: {
+            text: t('drawer.save_bar.text'),
+            discard: t('drawer.save_bar.discard'),
+            save: t('drawer.save_bar.save'),
+            saving: t('drawer.save_bar.saving'),
+          },
+        },
+      })}
       title={title}
       meta={meta}
       dirty={dirty ?? false}
