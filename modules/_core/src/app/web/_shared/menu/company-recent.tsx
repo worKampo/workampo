@@ -1,13 +1,14 @@
 import { useRouter, useRouterState } from '@tanstack/react-router'
-import { RecentItem, RecentSection, useRecentPages } from '@workampo/ui/layout'
-import { type ReactNode, useEffect } from 'react'
+import { RecentSection, useRecentPages } from '@workampo/ui/layout'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type CompanyEntry, type CompanyRole, useCompanyPages } from './company-section'
+import { CoreMenuIcons } from './core-menu-icons'
 import { type MenuPage, pageAt } from './menu-pages'
 
 const SHOWN = 3
 
-type Row = { id: string; href: string; label: string; icon: ReactNode; open: () => void }
+type Row = { id: string; href: string; label: string; open: () => void }
 
 // «Recientes»: the last pages the person opened in this company, as the menu names them, without Inicio nor the
 // page they are on, and only those they can open now. Opening a page of the menu writes it down after it renders;
@@ -45,7 +46,6 @@ function useCompanyRecent({
       id,
       href: hrefOf(page.to),
       label: page.recentLabel ?? page.label,
-      icon: page.icon,
       open: () => void router.navigate({ to: page.to, params: { slug } }),
     })
     if (rows.length === SHOWN) break
@@ -61,32 +61,37 @@ export function CompanyRecent({
   role,
   scope,
   entries,
+  open,
+  onOpenChange,
 }: {
   slug: string
   role: CompanyRole
   scope: string
   entries?: CompanyEntry[] | undefined
+  /** What the person decided about the fold; `undefined` is open. */
+  open?: boolean | undefined
+  onOpenChange?: (open: boolean) => void
 }) {
   const { t } = useTranslation('companies')
   const rows = useCompanyRecent({ slug, role, scope, entries })
 
   return (
-    <RecentSection label={t('shell.recent')}>
-      {rows.map((row) => (
-        <RecentItem
-          key={row.id}
-          href={row.href}
-          icon={row.icon}
-          label={row.label}
-          onClick={(event) => {
-            // A modified click or a middle button is the browser's: another tab.
-            if (event.defaultPrevented || event.button !== 0) return
-            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-            event.preventDefault()
-            row.open()
-          }}
-        />
-      ))}
-    </RecentSection>
+    <RecentSection
+      label={t('shell.recent')}
+      icon={CoreMenuIcons.recent}
+      open={open}
+      {...(onOpenChange && { onOpenChange })}
+      options={rows.map((row) => ({
+        href: row.href,
+        label: row.label,
+        onClick: (event) => {
+          // A modified click or a middle button is the browser's: another tab.
+          if (event.defaultPrevented || event.button !== 0) return
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+          event.preventDefault()
+          row.open()
+        },
+      }))}
+    />
   )
 }
