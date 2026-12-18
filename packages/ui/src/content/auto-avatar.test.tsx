@@ -1,14 +1,13 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { AutoAvatarResult } from './test-support/planned.test-support'
+import type { AutoAvatarResult } from './auto-avatar/auto-avatar-types'
 import { loadAutoAvatar } from './test-support/planned.test-support'
 
 afterEach(() => {
   vi.restoreAllMocks()
 })
 
-// Ticket 542, E4: the avatar changes its own image. `auto-avatar.tsx` does not exist yet, so each test is
-// `it.fails` until T5 builds it (docs/design/components.md, "Avatar that changes its image").
+// Ticket 542, E4: the avatar changes its own image (docs/design/components.md, "Avatar that changes its image").
 const LABELS = {
   change: 'Cambiar imagen',
   remove: 'Quitar imagen',
@@ -52,7 +51,7 @@ async function setup(props: { src?: string; readOnly?: boolean; onSave?: Save } 
 const flush = () => act(async () => {})
 
 describe('AutoAvatar', () => {
-  it.fails('E4 of ticket 542 with no image a hidden file input takes PNG, JPEG and WebP', async () => {
+  it('E4 of ticket 542 with no image a hidden file input takes PNG, JPEG and WebP', async () => {
     const { fileInput } = await setup()
 
     const input = fileInput()
@@ -66,7 +65,7 @@ describe('AutoAvatar', () => {
     )
   })
 
-  it.fails('E4 of ticket 542 pressing the avatar with no image opens the file picker', async () => {
+  it('E4 of ticket 542 pressing the avatar with no image opens the file picker', async () => {
     const { fileInput } = await setup()
     const click = vi.spyOn(fileInput() as HTMLInputElement, 'click')
 
@@ -75,7 +74,7 @@ describe('AutoAvatar', () => {
     expect(click).toHaveBeenCalledTimes(1)
   })
 
-  it.fails('E4 of ticket 542 choosing a PNG saves that file and shows the ✓', async () => {
+  it('E4 of ticket 542 choosing a PNG saves that file and shows the ✓', async () => {
     const { choose, onSave } = await setup()
     const file = image()
 
@@ -87,7 +86,7 @@ describe('AutoAvatar', () => {
     expect(screen.getByRole('status', { name: LABELS.saved })).toBeTruthy()
   })
 
-  it.fails('E4 of ticket 542 with an image, pressing the avatar offers «Cambiar imagen» and «Quitar imagen»', async () => {
+  it('E4 of ticket 542 with an image, pressing the avatar offers «Cambiar imagen» and «Quitar imagen»', async () => {
     await setup({ src: '/logo.png' })
 
     fireEvent.keyDown(screen.getByRole('button', { name: LABELS.change }), {
@@ -98,7 +97,7 @@ describe('AutoAvatar', () => {
     expect(screen.getByRole('menuitem', { name: LABELS.remove })).toBeTruthy()
   })
 
-  it.fails('E4 of ticket 542 «Quitar imagen» saves null', async () => {
+  it('E4 of ticket 542 «Quitar imagen» saves null', async () => {
     const { onSave } = await setup({ src: '/logo.png' })
 
     fireEvent.keyDown(screen.getByRole('button', { name: LABELS.change }), {
@@ -111,7 +110,7 @@ describe('AutoAvatar', () => {
     expect(onSave).toHaveBeenCalledWith(null)
   })
 
-  it.fails('E4 of ticket 542 dropping an image on the avatar saves it', async () => {
+  it('E4 of ticket 542 dropping an image on the avatar saves it', async () => {
     const { onSave } = await setup()
     const file = image({ name: 'foto.webp', type: 'image/webp' })
 
@@ -123,7 +122,7 @@ describe('AutoAvatar', () => {
     expect(onSave).toHaveBeenCalledWith(file)
   })
 
-  it.fails('a file that is not an image saves nothing and shows the type error', async () => {
+  it('a file that is not an image saves nothing and shows the type error', async () => {
     const { choose, onSave } = await setup()
 
     choose(image({ name: 'nota.pdf', type: 'application/pdf' }))
@@ -133,7 +132,7 @@ describe('AutoAvatar', () => {
     expect(screen.getByText(LABELS.wrongType)).toBeTruthy()
   })
 
-  it.fails('a file over 5 MB saves nothing and shows the size error', async () => {
+  it('a file over 5 MB saves nothing and shows the size error', async () => {
     const { choose, onSave } = await setup()
 
     choose(image({ size: FIVE_MB + 1 }))
@@ -143,7 +142,7 @@ describe('AutoAvatar', () => {
     expect(screen.getByText(LABELS.tooBig)).toBeTruthy()
   })
 
-  it.fails('a file of exactly 5 MB is accepted', async () => {
+  it('a file of exactly 5 MB is accepted', async () => {
     const { choose, onSave } = await setup()
 
     choose(image({ size: FIVE_MB }))
@@ -152,7 +151,7 @@ describe('AutoAvatar', () => {
     expect(onSave).toHaveBeenCalledTimes(1)
   })
 
-  it.fails('read-only it is the plain avatar: no button, no file input', async () => {
+  it('read-only it is the plain avatar: no button, no file input', async () => {
     const { fileInput } = await setup({ readOnly: true, src: '/logo.png' })
 
     expect(screen.queryByRole('button')).toBeNull()

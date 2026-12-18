@@ -28,4 +28,35 @@ export const ContentIcons = {
       <path d="M9 6l6 6-6 6" />
     </svg>
   ),
+  // The change-image veil and badge of an avatar that changes its image.
+  camera: (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="size-1/2 min-w-3.5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </svg>
+  ),
+  // The check at the corner of an avatar whose image was just saved.
+  saved: (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="size-3.5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  ),
 }

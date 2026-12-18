@@ -1,3 +1,4 @@
+export { AutoAvatar } from './auto-avatar/auto-avatar'
 export { Avatar } from './avatar'
 export { Card } from './card'
 export { DescriptionList } from './description-list'
