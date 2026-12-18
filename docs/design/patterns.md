@@ -156,48 +156,62 @@ In the real app, after saving the list is updated with the record the server ret
 - Group related fields in a card with an `h2`; two columns on wide screens via an auto-fit grid (min 240 px), one column on phone.
 - **Validation**: on blur for format errors, on submit for everything. Error under the field (what is wrong and how to fix it), `aria-invalid`. On submit with errors: a negative banner at the top with a **summary** linking to each field, and focus moves to it. A short form on a Card screen has no summary: focus moves to the first field with an error.
 - **Submit button** stays enabled and in ink; while saving it is the [busy button](components.md#buttons) with «Guardando…» and prevents double submit (ticket 209).
-- **Settings** are grouped cards made for reading: one card per section, rows divided by a line. A row with a chevron is a link that opens a drawer for that group. A standalone control (switch or select) saves at once, with «Activado» / «Desactivado» next to it; one with consequences asks for confirmation first (ticket 209, 2026-11-28, replacing edit-in-place settings with a save bar).
-- **Create and edit in a drawer**: most forms, creating and editing, go in a [drawer](#drawers-vs-dialogs). On save a **form** panel closes and updates the list it came from without losing page, filters or scroll position; the new or changed row is highlighted for a moment ([rows that stay](#lists-defaults)) and a toast confirms. A **record** panel does not close: see [record and form panels](#record-and-form-panels). A long form may be a page with sections instead (ticket 209, 2026-11-28, replacing editing in the page). Card screens (Create company) keep their form with a primary submit.
+- **Settings** are grouped cards made for reading: one card per section, rows divided by a line. Each row is a loose option and saves on its own: a switch, select or segmented control when it changes, with «Activado» / «Desactivado» next to a switch; a text with the [field that saves itself](components.md#field-that-saves-itself). One with consequences asks for confirmation first. Settings that depend on each other and are seen together save together with the save bar ([how it saves](#how-it-saves-by-screen); ticket 209, 2026-11-28; ticket 453, 2026-12-16).
+- **Create and edit in a drawer**: most forms, creating and editing, go in a [drawer](#drawers-vs-dialogs). On save a **form** panel closes and updates the list it came from without losing page, filters or scroll position; the new or changed row is highlighted for a moment ([rows that stay](#lists-defaults)) and a toast confirms. A **record** panel does not close on save: it stays open with the result ([record and form panels](#record-and-form-panels)). A long form may be a page with sections instead (ticket 209, 2026-11-28, replacing editing in the page). Card screens (Create company) keep their form with a primary submit.
 - **Errors in a drawer**: a field's error stays on the field, with an icon, and its help does not disappear. Unlike a page form, the summary goes at the bottom, next to the buttons, only with several errors or a server failure («No se han podido guardar los cambios. Comprueba la conexión y vuelve a intentarlo.») (ticket 209).
 
 ### Record and form panels
 
-(The person, 2026-12-12; ticket 349: «esto debe quedar anotado claro, las diferencias entre ambos tipos de edición».) Terms: a **record** (ficha) shows a record and each datum saves itself; a **form** gathers fields that save together with «Guardar»; the **panel** is the side container (drawer), which carries a record or a form (a record may also be a page; a form, a page or a short dialog). The content sets the type; the panel gets `type: record | form` and decides the focus, the foot, the question on closing and what happens after saving. For the user nothing needs naming: a form has «Guardar» in view and a record does not.
+(The person, 2026-12-12 and 2026-12-16; tickets 349 and 453: «esto debe quedar anotado claro, las diferencias entre ambos tipos de edición y todos estos pequeños detalles; más que eso creo debe ser un componente reutilizable o varios según tipo».) Terms ([glossary](../glossary.md#record-ficha-form-panel-settings-page)): a **record** (ficha) shows one record; its data are fields and save together. A **form** gathers fields that save together with «Guardar» (creating, or filling many at once). The **panel** is the side container (drawer), which carries a record or a form. A **settings page** holds rows of loose options of a company, an account or a module. A record may also be a page; a form, a page or a short dialog. For the user nothing needs naming: with a border it can change, without one it is only read; with «Guardar» in view it still has to be pressed, without it it is already saved.
+
+#### How it saves, by screen
+
+(PRD #475, «Lo común»; the person, 2026-12-16: «si, llévalo así».)
+
+| Where | How it saves |
+|---|---|
+| A settings page, each row a loose option | Field by field: a select, switch or segmented control when it changes; a text with the [field that saves itself](components.md#field-that-saves-itself). No bar |
+| Settings that depend on each other and are seen together (a preview) | Together, with the [save bar](components.md#save-bar) «Cambios sin guardar». Example: Ajustes de Ganado, where «No usamos número de manejo» changes the name shown |
+| A record or a form | All at once, with the save bar (in a panel, docked in its foot) |
+| What affects others or leaves history | A dialog that says what changes |
+| An action of a record (giving or removing an access, changing the role) | At once, with a toast and «Deshacer» |
+
+Never two ways of saving data on the same surface. An action of a record is not saving data: it goes at once even when the record has the bar.
+
+#### The panel and its type
+
+The panel gets its type, `record` or `form`, and decides the focus, the foot, the question on closing and what happens after saving ([Drawer](components.md#drawer)):
 
 | | Record | Form |
 |---|---|---|
-| Opened from | A click on the row (Equipo, Empresas, the backoffice's Equipo and Usuarios) | Invitar, Nuevo, Editar perfil, Dar acceso |
-| Saving | Each change saves at once; no «Guardar cambios» | A primary button in view, at the foot |
-| After saving | Stays open and shows the result | Closes; the row is marked and the toast shows |
-| Focus on open | On the panel's title (announced, no ring); never in a field | Creating: the first field. Editing: the first field, cursor at the end, text not selected |
-| Closing with something unsaved | Only an open block: «¿Descartar los cambios?» | «¿Descartar los cambios?» |
+| Opened from | A click on the row (Equipo, Empresas, the backoffice's Equipo and Usuarios) | Invitar, Nuevo, Editar |
+| Saving | The bar «Cambios sin guardar · Descartar · Guardar cambios» in its foot, only while something changed; the actions, at once | «Guardar» in view, in its foot |
+| After saving | Stays open with the result and a toast | Closes; the row is marked and the toast shows |
+| Focus on open | On its title (announced, no ring); never a field, so opening it to look opens no keyboard on a phone | Creating: the first field. Editing: the first field, cursor at the end, text not selected |
+| Closing with something unsaved | «¿Descartar los cambios?» | «¿Descartar los cambios?» |
 
-A confirmation dialog puts the focus on the least dangerous action («Cancelar») or on the field where ELIMINAR is typed. On closing any of them the focus returns to what opened it. **To choose:** does the datum stand alone? A record field. Do several fields form one datum (from/to dates, an address)? A record block. Is it creating or filling many fields together? A form panel. Never two ways to save on the same surface.
+A confirmation dialog puts the focus on the least dangerous action («Cancelar») or on the field where ELIMINAR is typed. On closing any of them the focus returns to what opened it.
 
-**Record field** (text, select, switch):
+**A record**: its editable data are form fields; changing one shows the bar in its foot (docked in a panel, floating on a page). «Guardar cambios» saves everything and the record stays open with the result and a toast; «Descartar» goes back to what is saved. An error goes on the field that has it, nothing is saved and the bar stays. From/to dates are two more fields of the record. Its actions (an access, the role) do not wait for the bar: they happen at once, with a toast and «Deshacer» ([toast](components.md#inverted-surfaces-toast-tooltip-save-bar)); ticket 413 builds the first. What cannot be undone (closing a session) has no «Deshacer»; what is serious (removing from the company) asks in a dialog; the last access cannot be removed (the ✕ disabled, its reason in the tooltip). With the list behind it, the flash of the changed row waits until the record closes and the row that no longer matches stays amber ([rows that stay](#lists-defaults)).
 
-1. If it can be edited it is a real field: field border and fill (the alternating rule); if not, text without a border. A border means it can change; without one it is only read.
-2. The right side of the field is its state, and nothing below it moves:
+**The field that saves itself** is a text of a settings page, never of a record or a form ([component](components.md#field-that-saves-itself)): Enter or leaving saves it, Esc brings back what is saved, its right side is its state (the pencil on hover, `Enter` `Esc` once changed, a ✓ when saved) and nothing below it moves, except an error.
 
-   | Moment | Right side |
-   |---|---|
-   | Rest | nothing |
-   | Hover | a pencil in full text colour (not a separate button: pressing it does what pressing the field does; tooltip «Editar …») |
-   | Focus, unchanged | nothing (only the ring) |
-   | Value changed | the keys `Enter` `Esc` as keys, in info blue (`--info`, `--info-bg`, `--info-border`); the text leaves room. If the value goes back to the saved one they disappear |
-   | Saved | a green ✓ (`--pos`), 1.5 s |
+**Section action** (adding an access, an address…): a «+» icon-only button next to the section's title, with a tooltip and an accessible name («Dar acceso») ([component](components.md#section-action)).
 
-   The blue of the keys is only here, not in menu or palette shortcuts. A screen reader hears a hidden text tied to the field: «Enter guarda, Esc deja lo que había». On touch without a keyboard there are no keys (no Esc, Enter is «Ir»): leaving the field saves. A textarea: Enter is a new line and the hint is `Ctrl` `Enter` in its bottom right corner.
-3. Focus: the ring, no pencil.
-4. It saves with Enter or on leaving; a select or switch, on change. Esc brings back the saved value.
-5. An invalid value: the error goes under the field (here things do move: it is rare and must be read) with the error ring; nothing is saved.
-6. Saved: the ✓ and a toast with what changed and «Deshacer» («Aisha es ahora Miembro en Sede Norte · Deshacer»).
-7. What cannot be undone (closing a session) has no «Deshacer»; what is serious (removing from the company) asks in a dialog; the last access cannot be removed (the ✕ disabled, its reason in the tooltip).
-8. Offline: nothing changes and the error toast says it.
+**Icon or text: the emphasis goes where the risk is, not where the action is** (the person, 2026-12-13: «quiero todo más o menos así, algo explícito cuando sea peligroso o riesgo que no se vea o no se entienda»), inside a record, as the general [icon or text](components.md#buttons) rule says:
 
-**Record block** (several fields that only make sense together): it looks like text with «Añadir» or «Editar»; open, a box inside the record with its fields and «Guardar» / «Cancelar» (and «Quitar …» if it has a value), Esc cancels; an error between fields goes on the field that has it («Hasta» cannot be before «Desde») and saves nothing; on saving it goes back to text, the record stays open and the toast has «Deshacer». «Dar acceso» (unit + role) is this case.
+| Action | How it looks | Examples |
+|---|---|---|
+| Safe, the context explains it and it is usual | Icon only, with a tooltip and an accessible name | A section's «+», a ✕ that can be undone, the pencil, copy, close |
+| The page's main one | A button with text | The action that gives the page its sense («+ Invitar», «Nuevo»), a form's «Guardar» |
+| Dangerous or with no way back | Explicit text, in red, with a dialog if serious | «Quitar a …», delete, revoke |
+| With a consequence that is not seen | A text that says it | «Se cerrarán sus sesiones», «Es su único acceso» |
 
-**Which fields each type uses:** the base controls are the same (text, select, switch, date, textarea: same look, border, alternating fill, ring, error). What changes is the wrapper: a record uses the **record field** and the **record block** (inside the block, normal fields with its «Guardar»); a form uses the **field** and its common «Guardar». The container gives the context and checks it: a record field outside a record, or a bare form field inside a record with no block, warns in development and fails a test. **Read-only:** whoever can only view a record sees texts: the role as a label, no borders, pencils, ✕, «Dar acceso», «Editar» or removal zone. With the list behind it, the flash of the changed row waits until the record closes and the row that no longer matches stays amber. The reusable components (record field, record block, the panel with its type, sharing the toast with «Deshacer») are ticket #453, before #413.
+A lone icon only if it is understood without the tooltip: a phone has no hover. A ✕ that cannot be undone becomes text or asks for confirmation. Two equal icons on one surface only if each is inside something that says what it refers to (the panel's title, a card with its title or a list row) and has its accessible name («Copiar enlace de invitación», «Copiar enlace de …»). Example: the «Invitación» card of a pending invitation's record (Equipo and the backoffice's staff) holds «Invitado por … · cuándo», the expiry, the link icon and «Renovar enlace» as text (it voids the previous one); cancelling the invitation goes in the red zone at the end, like removing a person.
+
+**Read-only**: whoever can only view a record or a setting sees texts ([data field](components.md#data-field)): no borders, pencils, «+», ✕, bar or removal zone.
+
+**The code checks it**: the surface (a panel or a page) gives its type to what it holds ([edit surface](components.md#edit-surface)); a field that saves itself inside a record or a form warns in development and fails a test.
 
 ## Drawers vs dialogs
 

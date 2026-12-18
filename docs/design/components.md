@@ -92,6 +92,54 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 - **E1 address line.** `Field` with `address={{ before, slug, after }}` shows under its control, before the hint, the full address in 12/16 `--text-2` with the slug in bold, `dir="ltr"`, linked to the control in `aria-describedby` after the status and the hint (ticket 328).
 - **E2 group.** `Field` with `group` is for a control that is a radio group, not an input: its label is text (`aria-hidden`), not a `label` pointing at nothing, and the group names itself (ticket 328).
 
+### Field that saves itself
+
+`AutoField` in `packages/ui` (forms family; ticket 453, mockup `prototype` `screens/shared/_AutoField.dc.html`). The text of a [settings page](patterns.md#how-it-saves-by-screen): one loose option that saves on its own, with no bar. The same `Field` and `Input` as a form; only the wrapper changes. A screen passes its `label`, its saved `value`, `onSave`, `readOnly`, `help`, `placeholder`, `maxLength` and its texts (`labels`: the pencil's tooltip, «Editar nombre de la empresa»; the hidden hint, «Enter guarda, Esc deja lo que había»; «Guardado»), and never copies its markup. `onSave` gets the trimmed value with its spaces collapsed and answers `saved`, `invalid` with the error text, or `failed` (no connection, a server failure); the screen shows its own toast («Nombre guardado», or the error).
+
+| Moment | The field's right side |
+|---|---|
+| Rest | Nothing |
+| Hover | A pencil in `--text`, which does what pressing the field does (it is not a separate button: `aria-hidden`, no tab stop), with the tooltip «Editar …» |
+| Focus, unchanged | Nothing, only the ring |
+| Value changed | The keys `Enter` `Esc` as keys, in the information colours (`--info`, `--info-bg`, `--info-border`), only here and not in menus or the palette; the text leaves them room. Back to the saved value, they go |
+| A refused value | Only `Esc`, to put back what is saved |
+| Saved | A green ✓ (`--pos`), 1.5 s |
+
+- Nothing below the field moves, except an error, which goes under it with the error ring (it is rare and must be read).
+- It saves with Enter or on leaving the field; the same value saves nothing. Esc puts back what is saved and saves nothing.
+- While it saves, a second Enter or leaving does not save twice.
+- Refused: the value stays, unsaved, with the error under the field; after Enter the focus stays in the field; leaving it with a click does not bring the focus back.
+- Failed: the field goes back to what is saved; the screen's toast says why.
+- Touch with no physical keyboard (`pointer: coarse`): no keys and no pencil; leaving the field saves.
+- A screen reader hears a hidden text tied to the field: «Enter guarda, Esc deja lo que había».
+- Read-only: a [data field](#data-field), with no border and no pencil.
+- Inside a [record or a form](#edit-surface) it warns in development and fails a test: there the data save together.
+- The keys, the pencil and the ✓ appear and go at once, with no motion ([motion](patterns.md#motion)).
+
+- **E3 the keys only once it changes.** Entering the field without changing anything shows no keys and nothing below moves; changing the value shows `Enter` and `Esc` inside the field, at its right.
+- **E4 Enter saves.** With the value changed, Enter saves it, the ✓ shows in the field and the screen's toast says so.
+- **E5 Esc goes back.** With the value changed, Esc puts back the saved value and saves nothing.
+- **E6 a refused value.** «Nombre de la empresa» empty and Enter: nothing is saved, the error goes under the field, the focus stays in it and only `Esc` shows; Esc brings the saved name back and the error goes.
+- **E11 no connection.** With the value changed and no connection, Enter saves nothing, the field goes back to the saved value and the screen's toast says there is no connection.
+
+### Data field
+
+`DataField` in `packages/ui` (forms family; ticket 453). A datum that can only be read: the label as a field's, the value as text in `--text` with no border or fill, `dir="auto"`, «—» when empty. What a [record](patterns.md#record-and-form-panels) or a setting shows to whoever can only view it, and what a read-only field that saves itself becomes.
+
+- **E9 read-only.** Whoever can only view a record sees its data as text, with no borders, pencils, «+», ✕ or bar.
+
+### Edit surface
+
+`EditSurface` in `packages/ui` (forms family; ticket 453). The surface, a panel or a page, gives its type to what it holds: `record`, `form` or `settings`, and whether it is read-only. A [drawer](#drawer) with its `type` is one already; a page that is a record or a settings page wraps itself in one. What is inside reads it (`useEditSurface`):
+
+- a [field that saves itself](#field-that-saves-itself) inside a `record` or a `form` warns in development and fails a test;
+- a `Form` inside a `record` does not take the focus (a record opens to be read);
+- in a read-only surface the field that saves itself is a [data field](#data-field) and the [save bar](#save-bar) is not drawn.
+
+### Section action
+
+A section of a record that adds something (an access, an address) has a «+» icon-only button next to its title: `subtle`, with its tooltip and accessible name equal («Dar acceso»), as the [icon or text](#buttons) rule says. Not drawn in a read-only record.
+
 ### Choice controls
 
 | Component | shadcn | Spec |
@@ -268,9 +316,15 @@ Custom (`ErrorReference` in `packages/ui`, feedback family). The [error referenc
 
 Props: `open`, `title`, `meta`, `mode` (`modal`, the default, or `docked`), `onClose` (called once closing is decided), `dirty`, `labels` (the close button and the «¿Descartar los cambios?» texts; texts come as props), `tools` (help and copy, as a page's title tools), `footer` and the body. In `modal`: `role="dialog"`, `aria-modal`, `aria-labelledby` the title; on open the focus goes to the body's first field shown, else its first control, else the footer's (never the head's tools), and on close it returns to the opener; when Chrome closes it and a dialog inside it together (a repeated Esc with no user activation, without a cancel), it reopens and raises that dialog above it again, as it does with a dialog inside it opened together with it; Esc and «Cerrar» close it, with the unsaved-changes question when `dirty`; the scrim does not respond ([closing rule](patterns.md#drawers-vs-dialogs)). In `docked` (Post-MVP, PRD #388): a `role="region"` named by its title, with no scrim or trapped focus. The app uses it through `RouteDrawer` and `useRouteDrawer` (`modules/_core`), which read and write its parameter in the URL and give it its help key and copy link from the route's declaration; another value is another drawer, so a question asked about one record never closes the next.
 
+**Its type** (ticket 453; [record and form panels](patterns.md#record-and-form-panels)): `type` is `form` (the default) or `record`, and the drawer is the [edit surface](#edit-surface) of what it holds, read-only with `readOnly`. A `form` opens on the first field of its body shown, with the cursor at the end of its text and nothing selected, and keeps its `footer` («Guardar» in view); the caller closes it on save. A `record` opens with the focus on its title (`tabindex="-1"`, announced, no ring), never on a field or a control, so looking opens no keyboard on a phone; it gets `saveBar` (`onSave`, `onDiscard`, `busy` and its texts) and, while `dirty`, the [save bar](#save-bar) docked is its foot; it stays open after saving. In both, closing with something unsaved asks «¿Descartar los cambios?», and closing gives the focus back to what opened it.
+
 - **E1 a click outside does not close it.** With the drawer open, a click on the dark backdrop leaves it open.
 - **E2 Esc closes only the top layer.** With a dialog open over the drawer, Esc closes the dialog and the drawer stays open.
 - **E3 closing with unsaved changes asks first.** After changing something in the drawer, the X or Esc shows «¿Descartar los cambios?» with «Seguir editando» and «Descartar»; Esc on that question is «Seguir editando».
+- **E1 of ticket 453, a record opens to be read.** The record of a person, opened from its row: the focus is on the panel's title and no field is active.
+- **E2 of ticket 453, a form opens on its first field.** The form «Invitar miembros», opened: the focus is on its first field.
+- **E8 of ticket 453, a record with changes asks.** Closing a record with a datum changed and unsaved asks «¿Descartar los cambios?».
+- **E10 of ticket 453, a form closes on save.** «Guardar» on the complete form «Invitar miembros»: the panel closes, the new row is marked and the toast shows (the caller closes it; the row and its flash are [rows that stay](patterns.md#lists-defaults)).
 
 ### Dialog
 
@@ -315,7 +369,18 @@ Ink background (`--text`) with `--bg` text, so they read as system feedback in b
 |---|---|---|
 | Toast | custom (`Toast` in `packages/ui`, feedback family; the app's `ToastProvider` and `useToast`, ticket 266) | Built in ticket 266 with a popover, so it sits above the modal side menu. One at a time: a new one replaces the shown one. A success goes after 4 s, an error after 8 s with a close button; hovering or focusing it holds it, Esc closes it, no motion ([motion rule](patterns.md#motion): toasts do not move). Success is `role="status"`, error `role="alert"`; the icon takes the tone of the opposite theme. A third tone, `info` (ticket 313), is for something the page offers, neither a result nor an alarm: the reload glyph in the toast's own ink, no role (its owner puts it inside an always-present status), its action as the text button and no close button; the [new version notice](patterns.md#new-version-available-d59) uses it, and it stays until its action is taken. Bottom centre, 24 from the bottom, max width 440, padding 12 16, radius 8, `--shadow-float`. An icon (success: a `--pos` check; error: a `--neg` icon; partial failure: `--warn`, [patterns](patterns.md#feedback-and-status-colour)), one line + optional action: one text button (`action` with a label and `onAction`, e.g. «Reintentar» or "Undo", underlined, weight 600) before the close button; the error toast with an action lasts 8 s, like any error. Not for errors that need action: use a banner or inline error |
 | Tooltip | `Tooltip` | 12/16, padding 6 8, radius 6, below the trigger with 6 px gap. A segment's tooltip (`Segmented`, the menu's segmented row) opens above it (`side="top"`), so it does not cover the row below, and never on touch (`hideOnTouch`). None in the shell's rail, which unfolds with the names. Shown on hover and keyboard focus, after 300 ms, with no motion ([motion rule](patterns.md#motion)). Mandatory on icon-only buttons; text equals the `aria-label`. For a cut name, it shows the full text only when the text is cut (the shell's company name) |
-| Save bar | custom | Sticky 16 above the bottom of the page, centred, padding 12 12 12 16, radius 8, `--shadow-float`. "2 unsaved changes" + Discard (outlined in `--bg`) + Save (filled `--bg`, text `--text`). `role="region"`, `aria-label="Unsaved changes"`. Settings no longer use it: they save at once or in a drawer (ticket 209, [patterns](patterns.md#forms)) |
+| Save bar | custom (`SaveBar`, ticket 453) | «Cambios sin guardar» + «Descartar» (outlined in `--bg`) + «Guardar cambios» (filled `--bg`, text `--text`), floating on a page or docked in a drawer's foot: [save bar](#save-bar) |
+
+### Save bar
+
+`SaveBar` in `packages/ui` (forms family; ticket 453, mockup `prototype` `screens/shared/_SaveBar.dc.html`). The one piece for a record, a form with the bar, or settings that depend on each other, while something is unsaved ([how it saves](patterns.md#how-it-saves-by-screen)). An inverted surface: «Cambios sin guardar», then «Descartar» (the inverted secondary, outlined in `--bg`) and «Guardar cambios» (filled `--bg`, text `--text`), 8 px apart; busy, the save button reads «Guardando…» with its spinner and a second press does nothing. `role="region"` named «Cambios sin guardar». Drawn only while `dirty`, and never on a read-only [surface](#edit-surface). Texts come as props.
+
+- **Floating** on a page: sticky 16 above the bottom, centred, padding 12 12 12 16, radius 8, `--shadow-float`, max width the page's minus 32 px; on a narrow screen its buttons wrap.
+- **Docked** in a drawer's foot (`docked`): it is the foot itself, ink from side to side, the text at the start and the buttons at the end.
+- It appears and goes at once, with no motion, like the toast and the tooltip ([motion](patterns.md#motion)).
+
+- **E7 the bar of a record.** With a datum changed, the foot shows «Cambios sin guardar» with «Descartar» and «Guardar cambios»; «Guardar cambios» saves, the record stays open with the result and a toast shows.
+- **E12 an invalid datum.** With a datum that is not valid, «Guardar cambios» saves nothing, the error goes on the field that has it and the bar stays in view.
 
 ## Layout
 
