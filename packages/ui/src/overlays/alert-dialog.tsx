@@ -13,6 +13,7 @@ export function AlertDialog({
   description,
   actions,
   onCancel,
+  returnFocus,
   children,
 }: {
   open: boolean
@@ -20,10 +21,14 @@ export function AlertDialog({
   description: string
   actions: ReactNode
   onCancel?: () => void
+  // Where the focus goes back when the element that had it on opening is gone (a trigger swapped for an equal one).
+  returnFocus?: (() => HTMLElement | null) | undefined
   children?: ReactNode
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const actionsRef = useRef<HTMLDivElement>(null)
+  const resolveFocus = useRef(returnFocus)
+  resolveFocus.current = returnFocus
   const titleId = useId()
   const descriptionId = useId()
 
@@ -35,7 +40,10 @@ export function AlertDialog({
     dialog.current?.showModal()
     actionsRef.current?.querySelector<HTMLElement>('button, a[href]')?.focus()
 
-    return () => opener?.focus()
+    return () => {
+      if (opener?.isConnected) opener.focus()
+      else resolveFocus.current?.()?.focus()
+    }
   }, [open])
 
   if (!open) return null

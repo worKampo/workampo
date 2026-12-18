@@ -2,6 +2,7 @@ import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
 import { cx } from '../../_shared/cx'
 import { Field } from '../field'
 import { Input } from '../input'
+import { leavesToQuestion, useMounted } from './auto-field-guard'
 import { AutoFieldSlot } from './auto-field-slot'
 import { DataField } from './data-field'
 import { reportMisuse, useEditSurface, usePendingReport } from './edit-surface'
@@ -69,7 +70,7 @@ function EditableAutoField({
   const latest = useRef<string | null>(null)
   const escaping = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-
+  const mounted = useMounted()
   useEffect(() => () => clearTimeout(timer.current), [])
 
   // Once the screen passes something other than what was there before the save, the screen is right.
@@ -97,6 +98,8 @@ function EditableAutoField({
     }
     saving.current = true
     latest.current = raw
+    setDone(false) // a new attempt: the ✓ of the one before is over
+    clearTimeout(timer.current)
     let result: AutoFieldResult
     try {
       result = await onSave(next)
@@ -117,7 +120,9 @@ function EditableAutoField({
     if (edited) {
       // The person left before the answer: what they typed last saves now. Still in the field, leaving saves it.
       const typed = latest.current
-      if (typed !== null && document.activeElement !== input.current) void commit(typed, false)
+      if (typed !== null && mounted.current && document.activeElement !== input.current) {
+        void commit(typed, false)
+      }
       return
     }
     if (result.status === 'invalid') {
@@ -175,11 +180,7 @@ function EditableAutoField({
             onKeyDown={onKeyDown}
             onBlur={(event) => {
               if (escaping.current) return
-              // Toward a question opened over it («¿Descartar los cambios?»), a dialog that does not hold the
-              // field: it keeps the text to ask.
-              const to = event.relatedTarget
-              const over = to instanceof Element ? to.closest('dialog, [role="alertdialog"]') : null
-              if (over && !over.contains(event.currentTarget)) return
+              if (leavesToQuestion(event)) return
               void commit(event.currentTarget.value, false)
             }}
           />

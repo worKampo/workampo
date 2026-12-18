@@ -31,7 +31,13 @@ function EditableAutoSelect({ label, value, options, onSave, help, labels }: Aut
     <Field label={label} help={help || undefined} error={error}>
       {(control) => (
         <div className="relative">
-          <Select {...control} value={shown} onChange={(event) => change(event.target.value)}>
+          <Select
+            {...control}
+            value={shown}
+            // Room for the chevron and, beside it, the ✓.
+            className="pr-14"
+            onChange={(event) => change(event.target.value)}
+          >
             {options.map((option) => (
               <option key={option.key} value={option.key}>
                 {option.label}

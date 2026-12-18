@@ -373,4 +373,28 @@ describe('AutoField', () => {
 
     expect(screen.getByText('—')).toBeTruthy()
   })
+  it('a new attempt takes the ✓ of the previous save away, even when it answers «ask» within 1.5 s', async () => {
+    vi.useFakeTimers()
+    const AutoField = await loadAutoFieldAsking()
+    const onSave = vi
+      .fn<Save>()
+      .mockResolvedValueOnce({ status: 'saved' })
+      .mockResolvedValueOnce({ status: 'ask' })
+    render(<AutoField label={LABEL} value="Nave 1" onSave={onSave} labels={LABELS} />)
+    const input = screen.getByRole<HTMLInputElement>('textbox', { name: LABEL })
+
+    input.focus()
+    fireEvent.change(input, { target: { value: 'Nave 2' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    await flush()
+    expect(screen.queryByRole('status', { name: LABELS.saved })).not.toBeNull()
+
+    input.focus()
+    fireEvent.change(input, { target: { value: 'Nave 3' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    await flush()
+
+    expect(onSave).toHaveBeenCalledTimes(2)
+    expect(screen.queryByRole('status', { name: LABELS.saved })).toBeNull()
+  })
 })

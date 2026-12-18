@@ -7,11 +7,13 @@ export function DrawerDiscard({
   labels,
   onKeep,
   onDiscard,
+  returnFocus,
 }: {
   open: boolean
   labels: { title: string; description: string; keep: string; confirm: string }
   onKeep: () => void
   onDiscard: () => void
+  returnFocus: () => HTMLElement | null
 }) {
   return (
     <AlertDialog
@@ -19,6 +21,7 @@ export function DrawerDiscard({
       title={labels.title}
       description={labels.description}
       onCancel={onKeep}
+      returnFocus={returnFocus}
       actions={
         <>
           <Button variant="secondary" onClick={onKeep}>

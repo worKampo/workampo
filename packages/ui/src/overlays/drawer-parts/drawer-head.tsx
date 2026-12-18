@@ -50,6 +50,7 @@ export function DrawerHead({
           variant="quiet"
           size="icon"
           aria-label={closeLabel}
+          data-drawer-close-button
           onClick={onClose}
           onMouseDown={(event) => {
             // Only a field loses what it holds by being left; anywhere else the press takes the focus as usual.

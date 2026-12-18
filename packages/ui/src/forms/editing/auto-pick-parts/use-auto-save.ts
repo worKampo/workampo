@@ -40,6 +40,11 @@ export function useAutoSave<Value>({
       return
     }
     saving.current = true
+    // What the screen had before this save: a value that arrives while it is in flight is not this one.
+    const from = latest.current.value
+    // A new attempt: the ✓ of the one before is over; only this one's `saved` answer shows it again.
+    setDone(false)
+    clearTimeout(timer.current)
     setDraft({ value: next })
     setError(null)
     let result: AutoFieldResult
@@ -51,7 +56,7 @@ export function useAutoSave<Value>({
     saving.current = false
     if (result.status === 'saved') {
       current.current = next
-      setPending({ from: latest.current.value, to: next })
+      setPending({ from, to: next })
       setDone(true)
       clearTimeout(timer.current)
       timer.current = setTimeout(() => setDone(false), SAVED_MS)

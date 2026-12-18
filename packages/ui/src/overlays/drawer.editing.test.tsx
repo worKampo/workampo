@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Button } from '../actions/button'
 import { AutoField, Field, Form, Input } from '../forms/forms'
@@ -259,5 +260,44 @@ describe('Drawer, saving and asking (ticket 542)', () => {
       within(question() as HTMLElement).getByRole('button', { name: 'Seguir editando' }),
     )
     await waitFor(() => expect(document.activeElement).toBe(close()))
+  })
+  it('a save answered after «Descartar» closed the drawer does not save the text typed meanwhile', async () => {
+    let finish: (result: { status: 'saved' }) => void = () => {}
+    const onSave = vi
+      .fn<(value: string) => Promise<{ status: 'saved' }>>()
+      .mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)))
+      .mockResolvedValue({ status: 'saved' })
+    function Host() {
+      const [open, setOpen] = useState(true)
+
+      return (
+        <Drawer
+          open={open}
+          type="record"
+          title={TITLE}
+          onClose={() => setOpen(false)}
+          labels={LABELS}
+        >
+          <AutoField label="Nombre" value="Lola" onSave={onSave} labels={FIELD_LABELS} />
+        </Drawer>
+      )
+    }
+    render(<Host />)
+    const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'Nombre' })
+
+    input.focus()
+    fireEvent.change(input, { target: { value: 'Lola 2' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    fireEvent.change(input, { target: { value: 'Lola 3' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
+    await flush()
+    fireEvent.click(within(question() as HTMLElement).getByRole('button', { name: 'Descartar' }))
+    await flush()
+    await act(async () => finish({ status: 'saved' }))
+    await flush()
+
+    expect(screen.queryByRole('textbox', { name: 'Nombre' })).toBeNull()
+    expect(onSave).toHaveBeenCalledTimes(1)
+    expect(onSave).toHaveBeenCalledWith('Lola 2')
   })
 })

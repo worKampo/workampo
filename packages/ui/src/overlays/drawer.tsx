@@ -2,7 +2,7 @@ import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { cx } from '../_shared/cx'
 import { EditSurface } from '../forms/forms'
 import type { TitleTools } from '../layout/title-tools-context'
-import { focusFirst, raiseInner } from './drawer-layers'
+import { closeButton, focusFirst, raiseInner } from './drawer-layers'
 import { DrawerDiscard } from './drawer-parts/drawer-discard'
 import { DrawerFoot } from './drawer-parts/drawer-foot'
 import { DrawerHead } from './drawer-parts/drawer-head'
@@ -144,6 +144,7 @@ export function Drawer({
       <DrawerDiscard
         open={asking && unsaved}
         labels={labels.discard}
+        returnFocus={() => closeButton(dialog.current)}
         onKeep={() => {
           setAsking(false)
           setPendingInside(reported.current)

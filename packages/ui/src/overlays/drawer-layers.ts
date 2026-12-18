@@ -4,6 +4,10 @@ const FIELD =
   'input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled), [contenteditable]'
 const CONTROL = `${FIELD}, button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])`
 
+// The head's close button as it is now: the lazy tooltip may have swapped the one the focus left.
+export const closeButton = (dialog: HTMLDialogElement | null) =>
+  dialog?.querySelector<HTMLElement>('[data-drawer-close-button]') ?? null
+
 // As the mockup: the body's first field, else its first control, else the footer's; never the head's tools,
 // which showModal would pick first. One that is not rendered refuses the focus: the next one gets it.
 export function focusFirst(dialog: HTMLDialogElement, type: 'record' | 'form' = 'form') {

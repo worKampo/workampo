@@ -22,21 +22,25 @@ export function useAvatarSave({
   const running = useRef(false)
   const queued = useRef<{ file: File | null } | null>(null)
 
-  useEffect(() => {
-    if (!done) return
-    const timer = setTimeout(() => setDone(false), DONE_MS)
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
-    return () => clearTimeout(timer)
-  }, [done])
+  useEffect(() => () => clearTimeout(timer.current), [])
 
   const save = async (file: File | null) => {
     setError(undefined)
+    // A new attempt: the ✓ of the one before is over; only this one's success shows it again, for its own 1.5 s.
+    setDone(false)
+    clearTimeout(timer.current)
     if (file && !TYPES.includes(file.type)) return setError(labels.wrongType)
     if (file && file.size > MAX_BYTES) return setError(labels.tooBig)
     setBusy(true)
     try {
       const result = await onSave(file)
-      if (result.status === 'saved') setDone(true)
+      if (result.status === 'saved') {
+        setDone(true)
+        clearTimeout(timer.current)
+        timer.current = setTimeout(() => setDone(false), DONE_MS)
+      }
       if (result.status === 'invalid') setError(result.error)
     } catch {
       // The screen shows its own toast when the save fails.
