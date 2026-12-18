@@ -103,15 +103,23 @@ export function AutoAvatar({
           </Tooltip>
         )}
         {/* Outside the button, so its name stays «Cambiar imagen»; at its corner. */}
-        {done && (
-          <span
-            role="status"
-            aria-label={labels.saved}
-            className="absolute -end-1 -top-1 grid size-5 place-items-center rounded-full border border-border bg-surface text-pos"
-          >
-            {ContentIcons.saved}
-          </span>
-        )}
+        {/* Always there and empty until saved: a live region added with its text is often not announced. */}
+        <span
+          role="status"
+          className={cx(
+            'pointer-events-none absolute -end-1 -top-1 grid size-5 place-items-center text-pos',
+            done && 'rounded-full border border-border bg-surface',
+          )}
+        >
+          {done && (
+            <>
+              <span aria-hidden="true" className="contents">
+                {ContentIcons.saved}
+              </span>
+              <span className="sr-only">{labels.saved}</span>
+            </>
+          )}
+        </span>
       </span>
       {error && (
         <p id={errorId} role="alert" className="max-w-60 text-xs text-neg">

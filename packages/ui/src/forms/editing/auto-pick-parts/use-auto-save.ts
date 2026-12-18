@@ -36,6 +36,7 @@ export function useAutoSave<Value>({
   const run = async (next: Value) => {
     if (same(next, current.current)) {
       setDraft(null)
+      setError(null)
       return
     }
     saving.current = true

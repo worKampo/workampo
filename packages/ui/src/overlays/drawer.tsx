@@ -1,10 +1,9 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { cx } from '../_shared/cx'
-import { Button } from '../actions/button'
 import { EditSurface } from '../forms/forms'
 import type { TitleTools } from '../layout/title-tools-context'
-import { AlertDialog } from './alert-dialog'
 import { focusFirst, raiseInner } from './drawer-layers'
+import { DrawerDiscard } from './drawer-parts/drawer-discard'
 import { DrawerFoot } from './drawer-parts/drawer-foot'
 import { DrawerHead } from './drawer-parts/drawer-head'
 
@@ -63,7 +62,13 @@ export function Drawer({
   const dialog = useRef<HTMLDialogElement>(null)
   const opener = useRef<HTMLElement | null>(null)
   const titleId = useId()
-  const [asking, setAsking] = useState(false)
+  const [asking, setAskingState] = useState(false)
+  // The question as the last event left it: a callback of a piece that is going away must not read an old one.
+  const askingNow = useRef(false)
+  const setAsking = (value: boolean) => {
+    askingNow.current = value
+    setAskingState(value)
+  }
   // Pieces inside (a field with a text typed) that hold work not yet saved, without the screen wiring `dirty`.
   const [pendingInside, setPendingInside] = useState(false)
   const modal = mode === 'modal'
@@ -100,7 +105,19 @@ export function Drawer({
   }
 
   const panel = (
-    <EditSurface type={type} readOnly={readOnly} onPendingChange={setPendingInside}>
+    <EditSurface
+      type={type}
+      readOnly={readOnly}
+      onPendingChange={(pending) => {
+        // The work that was pending ended (a save in flight answered) while the question was open: nothing is
+        // left to lose, so it closes as the person asked.
+        if (!pending && askingNow.current && !dirty) {
+          setAsking(false)
+          onClose()
+        }
+        setPendingInside(pending)
+      }}
+    >
       <DrawerHead
         titleId={titleId}
         title={title}
@@ -124,27 +141,14 @@ export function Drawer({
         footer={saveBar && type === 'form' && !readOnly ? undefined : footer}
         onClose={request}
       />
-      <AlertDialog
+      <DrawerDiscard
         open={asking && unsaved}
-        title={labels.discard.title}
-        description={labels.discard.description}
-        onCancel={() => setAsking(false)}
-        actions={
-          <>
-            <Button variant="secondary" onClick={() => setAsking(false)}>
-              {labels.discard.keep}
-            </Button>
-            <Button
-              variant="danger"
-              onClick={() => {
-                setAsking(false)
-                onClose()
-              }}
-            >
-              {labels.discard.confirm}
-            </Button>
-          </>
-        }
+        labels={labels.discard}
+        onKeep={() => setAsking(false)}
+        onDiscard={() => {
+          setAsking(false)
+          onClose()
+        }}
       />
     </EditSurface>
   )

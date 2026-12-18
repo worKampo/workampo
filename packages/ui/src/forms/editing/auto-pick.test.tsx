@@ -20,7 +20,7 @@ const OPTIONS = [
 type Save<Value> = (value: Value) => Promise<AutoPickResult> | AutoPickResult
 
 const flush = () => act(async () => {})
-const saved = () => screen.queryByRole('status', { name: LABELS.saved })
+const saved = () => screen.queryByText(LABELS.saved)
 
 async function setupSelect(
   onSave: Save<string> = vi.fn<Save<string>>(() => ({ status: 'saved' })),
@@ -136,6 +136,29 @@ describe('AutoSelect', () => {
     await flush()
 
     expect(onSave).not.toHaveBeenCalled()
+  })
+
+  it('choosing the saved value again after a refusal clears the error', async () => {
+    const { select, choose } = await setupSelect(
+      vi.fn<Save<string>>(() => ({ status: 'invalid', error: 'No se puede' })),
+    )
+
+    choose('corral')
+    await flush()
+
+    expect(screen.getByText('No se puede')).toBeTruthy()
+
+    choose('nave')
+    await flush()
+
+    expect(select.getAttribute('aria-invalid')).toBeNull()
+    expect(screen.queryByText('No se puede')).toBeNull()
+  })
+
+  it('the «Guardado» status is mounted empty before saving', async () => {
+    const { container } = await setupSelect()
+
+    expect(container.querySelector('[role="status"]')?.textContent).toBe('')
   })
 
   it('a change made while saving waits for the answer and then saves too', async () => {

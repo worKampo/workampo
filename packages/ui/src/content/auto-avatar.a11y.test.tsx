@@ -31,7 +31,7 @@ describe('AutoAvatar, announcements and queue (ticket 542)', () => {
     choose(png())
     await flush()
 
-    const status = screen.getByRole('status', { name: LABELS.saved })
+    const status = screen.getByText(LABELS.saved).closest('[role="status"]') as HTMLElement
 
     expect(status.closest('button')).toBeNull()
   })

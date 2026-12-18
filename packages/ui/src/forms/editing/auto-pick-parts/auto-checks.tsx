@@ -45,11 +45,12 @@ function EditableAutoChecks({ label, value, options, onSave, help, labels }: Aut
   return (
     <fieldset
       aria-describedby={message && !error ? messageId : undefined}
-      className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0"
+      className="relative m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0"
     >
+      {/* Outside the legend, so the group's name stays its label. */}
+      <SavedMark label={labels.saved} done={done} className="absolute end-0 top-0 size-4" />
       <legend className="float-left mb-1.5 flex items-center gap-1.5 p-0 text-xs leading-4 font-medium text-text-1">
         {label}
-        {done && <SavedMark label={labels.saved} className="size-4" />}
       </legend>
       <div className="clear-both flex flex-wrap gap-x-3 gap-y-1.5">
         {options.map((option) => (

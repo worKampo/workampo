@@ -42,14 +42,18 @@ function EditableAutoDate({ label, value, onSave, help, labels }: AutoDateProps)
             onChange={(event) => {
               const next = event.target.value
               if (next && Number.parseInt(next, 10) < 1000) return setTyping(next)
+              // An incomplete date from the keyboard reads as '' too, and a clear is not that: it waits.
+              if (!next && event.target.validity.badInput) return setTyping(next)
               setTyping(null)
               change(next)
             }}
             onBlur={() => setTyping(null)}
           />
-          {done && (
-            <SavedMark label={labels.saved} className="absolute end-9 top-1/2 -translate-y-1/2" />
-          )}
+          <SavedMark
+            label={labels.saved}
+            done={done}
+            className="absolute end-9 top-1/2 -translate-y-1/2"
+          />
         </div>
       )}
     </Field>

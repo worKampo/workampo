@@ -175,10 +175,11 @@ function EditableAutoField({
             onKeyDown={onKeyDown}
             onBlur={(event) => {
               if (escaping.current) return
-              // Toward the dialog a drawer opens over it («¿Descartar los cambios?»): it keeps the text to ask.
+              // Toward a question opened over it («¿Descartar los cambios?»), a dialog that does not hold the
+              // field: it keeps the text to ask.
               const to = event.relatedTarget
-              const own = event.currentTarget.closest('dialog')
-              if (to instanceof Element && own?.contains(to) && to.closest('dialog') !== own) return
+              const over = to instanceof Element ? to.closest('dialog, [role="alertdialog"]') : null
+              if (over && !over.contains(event.currentTarget)) return
               void commit(event.currentTarget.value, false)
             }}
           />

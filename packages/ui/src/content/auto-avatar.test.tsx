@@ -83,7 +83,7 @@ describe('AutoAvatar', () => {
 
     expect(onSave).toHaveBeenCalledTimes(1)
     expect(onSave).toHaveBeenCalledWith(file)
-    expect(screen.getByRole('status', { name: LABELS.saved })).toBeTruthy()
+    expect(screen.getByText(LABELS.saved)).toBeTruthy()
   })
 
   it('E4 of ticket 542 with an image, pressing the avatar offers «Cambiar imagen» and «Quitar imagen»', async () => {

@@ -152,4 +152,99 @@ describe('Drawer, saving and asking (ticket 542)', () => {
     expect(question()).toBeNull()
     expect(onClose).toHaveBeenCalledTimes(1)
   })
+
+  it('E5 of ticket 542 docked, with no dialog around the field, the question still keeps the text and asks', async () => {
+    const onClose = vi.fn()
+    const onSave = vi.fn(() => ({ status: 'saved' as const }))
+    render(
+      <Drawer open mode="docked" type="record" title={TITLE} onClose={onClose} labels={LABELS}>
+        <AutoField label="Nombre" value="Lola" onSave={onSave} labels={FIELD_LABELS} />
+      </Drawer>,
+    )
+    const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'Nombre' })
+
+    input.focus()
+    fireEvent.change(input, { target: { value: 'Lola 2' } })
+    fireEvent.mouseDown(screen.getByRole('button', { name: 'Cerrar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
+    await flush()
+
+    expect(question()).toBeTruthy()
+    expect(onSave).not.toHaveBeenCalled()
+
+    fireEvent.click(
+      within(question() as HTMLElement).getByRole('button', { name: 'Seguir editando' }),
+    )
+    await flush()
+
+    expect(question()).toBeNull()
+    expect(onClose).not.toHaveBeenCalled()
+    expect(onSave).not.toHaveBeenCalled()
+    expect(input.value).toBe('Lola 2')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
+    await flush()
+    fireEvent.click(within(question() as HTMLElement).getByRole('button', { name: 'Descartar' }))
+
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('E5 of ticket 542 a save in flight when the question is asked closes the drawer once it ends', async () => {
+    let release: () => void = () => {}
+    const onClose = vi.fn()
+    const onSave = vi.fn(
+      () =>
+        new Promise<{ status: 'saved' }>((resolve) => {
+          release = () => resolve({ status: 'saved' })
+        }),
+    )
+    render(
+      <Drawer open type="record" title={TITLE} onClose={onClose} labels={LABELS}>
+        <AutoField label="Nombre" value="Lola" onSave={onSave} labels={FIELD_LABELS} />
+      </Drawer>,
+    )
+    const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'Nombre' })
+
+    input.focus()
+    fireEvent.change(input, { target: { value: 'Lola 2' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    await flush()
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
+    await flush()
+
+    expect(question()).toBeTruthy()
+
+    await act(async () => release())
+    await flush()
+
+    expect(question()).toBeNull()
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('E5 of ticket 542 «Seguir editando» gives the focus back to «Cerrar» when the press did not come from a field', async () => {
+    const onSave = vi.fn(() => ({ status: 'invalid' as const, error: 'No vale' }))
+    render(
+      <Drawer open type="record" title={TITLE} onClose={vi.fn()} labels={LABELS}>
+        <AutoField label="Nombre" value="Lola" onSave={onSave} labels={FIELD_LABELS} />
+      </Drawer>,
+    )
+    const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'Nombre' })
+    // The button may be swapped once when the tooltip finishes loading: always the current one.
+    const close = () => screen.getByRole('button', { name: 'Cerrar' })
+
+    // A refused text stays typed; the person went to «Cerrar» (the focus is on it) and presses it.
+    input.focus()
+    fireEvent.change(input, { target: { value: 'Lola 2' } })
+    close().focus()
+    await flush()
+    close().focus()
+
+    expect(fireEvent.mouseDown(close())).toBe(true)
+    fireEvent.click(close())
+    await flush()
+    fireEvent.click(
+      within(question() as HTMLElement).getByRole('button', { name: 'Seguir editando' }),
+    )
+    await waitFor(() => expect(document.activeElement).toBe(close()))
+  })
 })

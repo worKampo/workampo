@@ -88,4 +88,59 @@ describe('AutoDate, an incomplete date (ticket 542)', () => {
     expect(onSave).not.toHaveBeenCalled()
     expect(input.value).toBe('2020-01-01')
   })
+
+  it('E2 of ticket 542 an incomplete date typed from the keyboard (empty, badInput) is not a clear: nothing saves', async () => {
+    const onSave = vi.fn(() => ({ status: 'saved' as const }))
+    render(<AutoDate label="Nacimiento" value="2020-01-01" onSave={onSave} labels={LABELS} />)
+
+    const input = screen.getByLabelText<HTMLInputElement>('Nacimiento')
+
+    Object.defineProperty(input, 'validity', { value: { badInput: true }, configurable: true })
+    fireEvent.change(input, { target: { value: '' } })
+    await flush()
+
+    expect(onSave).not.toHaveBeenCalled()
+
+    fireEvent.blur(input)
+    await flush()
+
+    expect(onSave).not.toHaveBeenCalled()
+    expect(input.value).toBe('2020-01-01')
+  })
+
+  it('E2 of ticket 542 an empty date without badInput is a real clear and saves', async () => {
+    const onSave = vi.fn(() => ({ status: 'saved' as const }))
+    render(<AutoDate label="Nacimiento" value="2020-01-01" onSave={onSave} labels={LABELS} />)
+
+    fireEvent.change(screen.getByLabelText('Nacimiento'), { target: { value: '' } })
+    await flush()
+
+    expect(onSave).toHaveBeenCalledWith('')
+  })
+})
+
+describe('AutoChecks, its saved status (ticket 542)', () => {
+  it('E2 of ticket 542 the status is always there, empty, outside the legend; «Guardado» fills it once saved', async () => {
+    const { container } = render(
+      <AutoChecks
+        label="Instalaciones"
+        value={['nave']}
+        options={OPTIONS}
+        onSave={() => ({ status: 'saved' })}
+        labels={LABELS}
+      />,
+    )
+
+    const status = container.querySelector('[role="status"]') as HTMLElement
+
+    expect(status.textContent).toBe('')
+    expect(status.closest('legend')).toBeNull()
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Corral' }))
+    await flush()
+
+    expect(container.querySelector('[role="status"]')).toBe(status)
+    expect(status.textContent).toBe('Guardado')
+    expect(container.querySelector('legend')?.textContent).toBe('Instalaciones')
+  })
 })
