@@ -1,0 +1,80 @@
+import { useId } from 'react'
+import { cx } from '../../../_shared/cx'
+import { DataField } from '../data-field'
+import { SelfSaving } from '../self-saving'
+import { SavedMark } from './saved-mark'
+import type { AutoPickBase, AutoPickOption } from './types'
+import { useAutoSave } from './use-auto-save'
+import { usePickMode } from './use-pick-mode'
+
+export type AutoChecksProps = AutoPickBase<string[]> & { options: AutoPickOption[] }
+
+const same = (a: string[], b: string[]) =>
+  a.length === b.length && a.every((key) => b.includes(key))
+
+// docs/design/components.md, "Control that saves itself": a group of checkboxes that saves its list when one changes.
+export function AutoChecks(props: AutoChecksProps) {
+  if (usePickMode('AutoChecks', props.readOnly) === 'read') {
+    const checked = props.options.filter((option) => props.value.includes(option.key))
+    return (
+      <DataField label={props.label}>{checked.map((option) => option.label).join(', ')}</DataField>
+    )
+  }
+  return (
+    <SelfSaving>
+      <EditableAutoChecks {...props} />
+    </SelfSaving>
+  )
+}
+
+function EditableAutoChecks({ label, value, options, onSave, help, labels }: AutoChecksProps) {
+  const { shown, error, done, change } = useAutoSave({ value, same, onSave })
+  const messageId = useId()
+  const message = error || help
+
+  const toggle = (key: string) =>
+    change(
+      options
+        .map((option) => option.key)
+        .filter((candidate) =>
+          candidate === key ? !shown.includes(key) : shown.includes(candidate),
+        ),
+    )
+
+  return (
+    <fieldset
+      aria-describedby={message ? messageId : undefined}
+      aria-invalid={error ? true : undefined}
+      className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0"
+    >
+      <legend className="float-left mb-1.5 flex items-center gap-1.5 p-0 text-xs leading-4 font-medium text-text-1">
+        {label}
+        {done && <SavedMark label={labels.saved} className="size-4" />}
+      </legend>
+      <div className="clear-both flex flex-wrap gap-x-3 gap-y-1.5">
+        {options.map((option) => (
+          <label key={option.key} className="flex items-center gap-1.5 text-body text-text">
+            <input
+              type="checkbox"
+              checked={shown.includes(option.key)}
+              onChange={() => toggle(option.key)}
+              className="size-4 accent-ui"
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+      <p
+        id={messageId}
+        aria-live="polite"
+        className={cx(
+          'text-xs leading-4',
+          error ? 'text-neg' : 'text-text-2',
+          !message && 'hidden',
+        )}
+      >
+        {message}
+      </p>
+    </fieldset>
+  )
+}

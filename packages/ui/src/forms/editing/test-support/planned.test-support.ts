@@ -1,5 +1,8 @@
 import type { ComponentType, ReactNode } from 'react'
 import { AutoField, type AutoFieldProps, type AutoFieldResult } from '../auto-field'
+import { AutoChecks } from '../auto-pick-parts/auto-checks'
+import { AutoDate } from '../auto-pick-parts/auto-date'
+import { AutoSelect } from '../auto-pick-parts/auto-select'
 import { DataField } from '../data-field'
 import { EditGroup } from '../edit-group'
 import { EditSurface, useEditSurface } from '../edit-surface'
@@ -87,7 +90,7 @@ export async function loadAutoField() {
 
 // Ticket #542: the controls that save themselves (`auto-pick.tsx`, planned module). The loader imports it at run
 // time through a computed path, so a missing module fails only the `it.fails` test that needs it.
-export type AutoPickResult = AutoFieldResult | { status: 'ask' }
+export type AutoPickResult = AutoFieldResult
 
 type AutoPickLabels = { saved: string }
 
@@ -118,17 +121,12 @@ type AutoPickModule = {
   AutoChecks: ComponentType<AutoChecksProps>
 }
 
-const AUTO_PICK = '../auto-pick'
-
 export async function loadAutoFieldAsking() {
   const component: ComponentType<AutoFieldProps> = AutoField
   return component
 }
 
 export async function loadAutoPick() {
-  const module: unknown = await import(/* @vite-ignore */ AUTO_PICK)
-  const { AutoSelect, AutoDate, AutoChecks } = module as Partial<AutoPickModule>
-  if (!AutoSelect || !AutoDate || !AutoChecks) throw new Error('auto-pick is not built yet')
   const loaded: AutoPickModule = { AutoSelect, AutoDate, AutoChecks }
   return loaded
 }

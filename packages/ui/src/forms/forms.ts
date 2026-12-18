@@ -4,6 +4,10 @@ export {
   type AutoFieldProps,
   type AutoFieldResult,
 } from './editing/auto-field'
+export { AutoChecks, type AutoChecksProps } from './editing/auto-pick-parts/auto-checks'
+export { AutoDate, type AutoDateProps } from './editing/auto-pick-parts/auto-date'
+export { AutoSelect, type AutoSelectProps } from './editing/auto-pick-parts/auto-select'
+export type { AutoPickLabels, AutoPickOption } from './editing/auto-pick-parts/types'
 export { DataField } from './editing/data-field'
 export { EditGroup } from './editing/edit-group'
 export {

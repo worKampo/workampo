@@ -39,7 +39,7 @@ async function setupSelect(
 }
 
 describe('AutoSelect', () => {
-  it.fails('E2 of ticket 542 choosing another option saves it once with its key and shows the ✓', async () => {
+  it('E2 of ticket 542 choosing another option saves it once with its key and shows the ✓', async () => {
     const { choose, onSave } = await setupSelect()
 
     choose('corral')
@@ -50,7 +50,7 @@ describe('AutoSelect', () => {
     expect(saved()).toBeTruthy()
   })
 
-  it.fails('E2 of ticket 542 the ✓ goes after 1.5 s', async () => {
+  it('E2 of ticket 542 the ✓ goes after 1.5 s', async () => {
     vi.useFakeTimers()
     const { choose } = await setupSelect()
 
@@ -67,7 +67,7 @@ describe('AutoSelect', () => {
     expect(saved()).toBeNull()
   })
 
-  it.fails('E3 of ticket 542 when the screen passes the previous value back (undo) the select shows it', async () => {
+  it('E3 of ticket 542 when the screen passes the previous value back (undo) the select shows it', async () => {
     const { AutoSelect } = await loadAutoPick()
     const onSave = vi.fn<Save<string>>(() => ({ status: 'saved' }))
     const props = { label: LABEL, options: OPTIONS, onSave, labels: LABELS }
@@ -86,7 +86,7 @@ describe('AutoSelect', () => {
     expect(select.value).toBe('nave')
   })
 
-  it.fails('a refused value goes back to the saved one with the error under it and no ✓', async () => {
+  it('a refused value goes back to the saved one with the error under it and no ✓', async () => {
     const error = 'No se puede cambiar el tipo'
     const { select, choose } = await setupSelect(
       vi.fn<Save<string>>(() => ({ status: 'invalid', error })),
@@ -103,7 +103,7 @@ describe('AutoSelect', () => {
     expect(saved()).toBeNull()
   })
 
-  it.fails('a failed save shows the saved value again, with no ✓ and no error under it', async () => {
+  it('a failed save shows the saved value again, with no ✓ and no error under it', async () => {
     const { select, choose, onSave } = await setupSelect(
       vi.fn<Save<string>>(() => ({ status: 'failed' })),
     )
@@ -117,7 +117,7 @@ describe('AutoSelect', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
-  it.fails('ask shows the saved value again with no ✓: the screen opens its dialog', async () => {
+  it('ask shows the saved value again with no ✓: the screen opens its dialog', async () => {
     const { select, choose, onSave } = await setupSelect(
       vi.fn<Save<string>>(() => ({ status: 'ask' })),
     )
@@ -130,7 +130,7 @@ describe('AutoSelect', () => {
     expect(saved()).toBeNull()
   })
 
-  it.fails('choosing the saved value saves nothing', async () => {
+  it('choosing the saved value saves nothing', async () => {
     const { choose, onSave } = await setupSelect()
 
     choose('nave')
@@ -139,7 +139,7 @@ describe('AutoSelect', () => {
     expect(onSave).not.toHaveBeenCalled()
   })
 
-  it.fails('a change made while saving waits for the answer and then saves too', async () => {
+  it('a change made while saving waits for the answer and then saves too', async () => {
     let finish: (result: AutoPickResult) => void = () => {}
     const onSave = vi
       .fn<Save<string>>()
@@ -157,7 +157,7 @@ describe('AutoSelect', () => {
     expect(onSave.mock.calls.map(([value]) => value)).toEqual(['corral', 'pastizal'])
   })
 
-  it.fails('read-only it is a data field: the label and the option label as text, no select', async () => {
+  it('read-only it is a data field: the label and the option label as text, no select', async () => {
     const { AutoSelect } = await loadAutoPick()
     const { container } = render(
       <AutoSelect
@@ -175,7 +175,7 @@ describe('AutoSelect', () => {
     expect(container.querySelector('select')).toBeNull()
   })
 
-  it.fails('inside a read-only surface it is a data field too', async () => {
+  it('inside a read-only surface it is a data field too', async () => {
     const { AutoSelect } = await loadAutoPick()
     const { EditSurface } = await loadEditSurface()
     const { container } = render(
@@ -188,7 +188,7 @@ describe('AutoSelect', () => {
     expect(container.querySelector('select')).toBeNull()
   })
 
-  it.fails('inside a form surface it throws: there the data save together', async () => {
+  it('inside a form surface it throws: there the data save together', async () => {
     const { AutoSelect } = await loadAutoPick()
     const { EditSurface } = await loadEditSurface()
     vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -222,7 +222,7 @@ describe('AutoDate', () => {
     return { ...view, input, onSave }
   }
 
-  it.fails('E2 of ticket 542 choosing another date saves its ISO value once and shows the ✓', async () => {
+  it('E2 of ticket 542 choosing another date saves its ISO value once and shows the ✓', async () => {
     const { input, onSave } = await setupDate()
 
     fireEvent.change(input, { target: { value: '2026-12-18' } })
@@ -233,7 +233,7 @@ describe('AutoDate', () => {
     expect(saved()).toBeTruthy()
   })
 
-  it.fails('a refused date shows the saved one again with the error under it', async () => {
+  it('a refused date shows the saved one again with the error under it', async () => {
     const error = 'La fecha no puede ser futura'
     const { input } = await setupDate(vi.fn<Save<string>>(() => ({ status: 'invalid', error })))
 
@@ -245,7 +245,7 @@ describe('AutoDate', () => {
     expect(saved()).toBeNull()
   })
 
-  it.fails('read-only it shows the date as text, with no input', async () => {
+  it('read-only it shows the date as text, with no input', async () => {
     const { AutoDate } = await loadAutoPick()
     const { container } = render(
       <AutoDate label="Desde" value="2026-12-01" onSave={vi.fn()} readOnly labels={LABELS} />,
@@ -274,7 +274,7 @@ describe('AutoChecks', () => {
     return { ...view, onSave }
   }
 
-  it.fails('E2 of ticket 542 checking another option saves the new list once and shows the ✓', async () => {
+  it('E2 of ticket 542 checking another option saves the new list once and shows the ✓', async () => {
     const { onSave } = await setupChecks()
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Corral' }))
@@ -285,7 +285,7 @@ describe('AutoChecks', () => {
     expect(saved()).toBeTruthy()
   })
 
-  it.fails('unchecking an option saves the list without it', async () => {
+  it('unchecking an option saves the list without it', async () => {
     const { onSave } = await setupChecks()
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Nave' }))
@@ -294,7 +294,7 @@ describe('AutoChecks', () => {
     expect(onSave).toHaveBeenCalledWith([])
   })
 
-  it.fails('a failed save shows the saved list again', async () => {
+  it('a failed save shows the saved list again', async () => {
     await setupChecks(vi.fn<Save<string[]>>(() => ({ status: 'failed' })))
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Corral' }))
@@ -305,7 +305,7 @@ describe('AutoChecks', () => {
     expect(saved()).toBeNull()
   })
 
-  it.fails('read-only it joins the checked option labels with commas, with no checkbox', async () => {
+  it('read-only it joins the checked option labels with commas, with no checkbox', async () => {
     const { AutoChecks } = await loadAutoPick()
     render(
       <AutoChecks
