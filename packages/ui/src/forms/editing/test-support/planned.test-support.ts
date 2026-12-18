@@ -13,7 +13,11 @@ type EditSurfaceType = 'record' | 'form' | 'settings'
 
 type EditSurfaceState = { type: EditSurfaceType; readOnly: boolean }
 
-type EditSurfaceProps = { type: EditSurfaceType; readOnly?: boolean; children?: ReactNode }
+type EditSurfaceProps = {
+  type: EditSurfaceType
+  readOnly?: boolean
+  children?: ReactNode
+}
 
 // `useEditSurface` is null outside any surface.
 type EditSurfaceModule = {
@@ -23,7 +27,12 @@ type EditSurfaceModule = {
 
 type DataFieldProps = { label: ReactNode; children?: ReactNode }
 
-type SaveBarLabels = { text: string; discard: string; save: string; saving: string }
+type SaveBarLabels = {
+  text: string
+  discard: string
+  save: string
+  saving: string
+}
 
 type SaveBarProps = {
   dirty: boolean
@@ -54,4 +63,47 @@ export async function loadSaveBar() {
 export async function loadAutoField() {
   const component: ComponentType<AutoFieldProps> = AutoField
   return component
+}
+
+// Ticket #542: the controls that save themselves (`auto-pick.tsx`, planned module). The loader imports it at run
+// time through a computed path, so a missing module fails only the `it.fails` test that needs it.
+export type AutoPickResult = AutoFieldResult | { status: 'ask' }
+
+type AutoPickLabels = { saved: string }
+
+type AutoPickOption = { key: string; label: string }
+
+type AutoPickBase<Value> = {
+  label: string
+  value: Value
+  onSave: (value: Value) => Promise<AutoPickResult> | AutoPickResult
+  readOnly?: boolean
+  help?: string
+  labels: AutoPickLabels
+}
+
+type AutoSelectProps = AutoPickBase<string> & {
+  options: AutoPickOption[]
+}
+
+type AutoDateProps = AutoPickBase<string>
+
+type AutoChecksProps = AutoPickBase<string[]> & {
+  options: AutoPickOption[]
+}
+
+type AutoPickModule = {
+  AutoSelect: ComponentType<AutoSelectProps>
+  AutoDate: ComponentType<AutoDateProps>
+  AutoChecks: ComponentType<AutoChecksProps>
+}
+
+const AUTO_PICK = '../auto-pick'
+
+export async function loadAutoPick() {
+  const module: unknown = await import(/* @vite-ignore */ AUTO_PICK)
+  const { AutoSelect, AutoDate, AutoChecks } = module as Partial<AutoPickModule>
+  if (!AutoSelect || !AutoDate || !AutoChecks) throw new Error('auto-pick is not built yet')
+  const loaded: AutoPickModule = { AutoSelect, AutoDate, AutoChecks }
+  return loaded
 }

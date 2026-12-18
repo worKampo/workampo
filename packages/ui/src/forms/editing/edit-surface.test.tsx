@@ -1,7 +1,13 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Form } from '../form'
-import { loadEditSurface } from './test-support/planned.test-support'
+import { Input } from '../input'
+import { Select } from '../select'
+import { loadAutoField, loadEditSurface } from './test-support/planned.test-support'
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 async function probe() {
   const { EditSurface, useEditSurface } = await loadEditSurface()
@@ -77,5 +83,120 @@ describe('EditSurface', () => {
 
     expect(screen.getByTestId('surface').textContent).toContain('"form"')
     expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Nombre' }))
+  })
+
+  // Ticket 542, E6: the surface does not let two ways of saving mix. Until T3 nothing is checked.
+  it.fails('E6 of ticket 542 a loose Input inside a record throws in test mode', async () => {
+    const { EditSurface } = await probe()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    expect(() =>
+      render(
+        <EditSurface type="record">
+          <Input aria-label="Nombre" />
+        </EditSurface>,
+      ),
+    ).toThrow()
+  })
+
+  it.fails('E6 of ticket 542 a loose Select inside a record throws in test mode', async () => {
+    const { EditSurface } = await probe()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    expect(() =>
+      render(
+        <EditSurface type="record">
+          <Select aria-label="Tipo">
+            <option>Nave</option>
+          </Select>
+        </EditSurface>,
+      ),
+    ).toThrow()
+  })
+
+  it.fails('E6 of ticket 542 a loose Input or Select inside a settings page throws too', async () => {
+    const { EditSurface } = await probe()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    expect(() =>
+      render(
+        <EditSurface type="settings">
+          <Input aria-label="Nombre" />
+        </EditSurface>,
+      ),
+    ).toThrow()
+    expect(() =>
+      render(
+        <EditSurface type="settings">
+          <Select aria-label="Tipo">
+            <option>Nave</option>
+          </Select>
+        </EditSurface>,
+      ),
+    ).toThrow()
+  })
+
+  it('E6 of ticket 542 an Input inside a Form inside a record does not throw: a Form is a form surface', async () => {
+    const { EditSurface } = await probe()
+
+    expect(() =>
+      render(
+        <EditSurface type="record">
+          <Form aria-label="Tramo">
+            <Input aria-label="Nombre" />
+            <Select aria-label="Tipo">
+              <option>Nave</option>
+            </Select>
+          </Form>
+        </EditSurface>,
+      ),
+    ).not.toThrow()
+  })
+
+  it('E6 of ticket 542 an Input or Select inside a form surface does not throw', async () => {
+    const { EditSurface } = await probe()
+
+    expect(() =>
+      render(
+        <EditSurface type="form">
+          <Input aria-label="Nombre" />
+          <Select aria-label="Tipo">
+            <option>Nave</option>
+          </Select>
+        </EditSurface>,
+      ),
+    ).not.toThrow()
+  })
+
+  it('E6 of ticket 542 outside any surface an Input and a Select do not throw', () => {
+    expect(() =>
+      render(
+        <>
+          <Input aria-label="Nombre" />
+          <Select aria-label="Tipo">
+            <option>Nave</option>
+          </Select>
+        </>,
+      ),
+    ).not.toThrow()
+  })
+
+  it('E6 of ticket 542 an AutoField inside a form surface throws', async () => {
+    const { EditSurface } = await probe()
+    const AutoField = await loadAutoField()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    expect(() =>
+      render(
+        <EditSurface type="form">
+          <AutoField
+            label="Nombre"
+            value="Nave 1"
+            onSave={() => ({ status: 'saved' })}
+            labels={{ edit: 'Editar', hint: 'Enter guarda', saved: 'Guardado' }}
+          />
+        </EditSurface>,
+      ),
+    ).toThrow()
   })
 })

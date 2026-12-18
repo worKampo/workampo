@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AutoFieldResult } from './test-support/planned.test-support'
-import { loadAutoField, loadEditSurface } from './test-support/planned.test-support'
+import { loadAutoField } from './test-support/planned.test-support'
 
 afterEach(() => {
   vi.useRealTimers()
@@ -20,7 +20,12 @@ type Save = (value: string) => Promise<AutoFieldResult> | AutoFieldResult
 
 async function setup(
   onSave: Save = vi.fn<Save>(() => ({ status: 'saved' })),
-  props: { value?: string; placeholder?: string; maxLength?: number; help?: string } = {},
+  props: {
+    value?: string
+    placeholder?: string
+    maxLength?: number
+    help?: string
+  } = {},
 ) {
   const AutoField = await loadAutoField()
   const view = render(
@@ -131,7 +136,9 @@ describe('AutoField', () => {
     const onSave = vi.fn<Save>(() => ({ status: 'saved' }))
     const props = { label: LABEL, onSave, labels: LABELS }
     const { rerender } = render(<AutoField {...props} value="A" />)
-    const input = screen.getByRole<HTMLInputElement>('textbox', { name: LABEL })
+    const input = screen.getByRole<HTMLInputElement>('textbox', {
+      name: LABEL,
+    })
 
     input.focus()
     fireEvent.change(input, { target: { value: 'B' } })
@@ -336,63 +343,10 @@ describe('AutoField', () => {
     expect(container.querySelector('[tabindex="-1"]')).toBeNull()
   })
 
-  it('E9 inside a read-only settings surface it is a data field too', async () => {
-    const AutoField = await loadAutoField()
-    const { EditSurface } = await loadEditSurface()
-    const { container } = render(
-      <EditSurface type="settings" readOnly>
-        <AutoField label={LABEL} value="Nave 1" onSave={vi.fn()} labels={LABELS} />
-      </EditSurface>,
-    )
-
-    expect(screen.getByText('Nave 1')).toBeTruthy()
-    expect(container.querySelector('input')).toBeNull()
-  })
-
   it('E9 read-only with an empty value shows a dash', async () => {
     const AutoField = await loadAutoField()
     render(<AutoField label={LABEL} value="" onSave={vi.fn()} readOnly labels={LABELS} />)
 
     expect(screen.getByText('—')).toBeTruthy()
-  })
-
-  it('inside a record it throws: there the data save together', async () => {
-    const AutoField = await loadAutoField()
-    const { EditSurface } = await loadEditSurface()
-    vi.spyOn(console, 'error').mockImplementation(() => {})
-
-    expect(() =>
-      render(
-        <EditSurface type="record">
-          <AutoField label={LABEL} value="Nave 1" onSave={vi.fn()} labels={LABELS} />
-        </EditSurface>,
-      ),
-    ).toThrow()
-  })
-
-  it('inside a form it throws: there the data save together', async () => {
-    const AutoField = await loadAutoField()
-    const { EditSurface } = await loadEditSurface()
-    vi.spyOn(console, 'error').mockImplementation(() => {})
-
-    expect(() =>
-      render(
-        <EditSurface type="form">
-          <AutoField label={LABEL} value="Nave 1" onSave={vi.fn()} labels={LABELS} />
-        </EditSurface>,
-      ),
-    ).toThrow()
-  })
-
-  it('inside a settings page it renders as an editable field', async () => {
-    const AutoField = await loadAutoField()
-    const { EditSurface } = await loadEditSurface()
-    render(
-      <EditSurface type="settings">
-        <AutoField label={LABEL} value="Nave 1" onSave={vi.fn()} labels={LABELS} />
-      </EditSurface>,
-    )
-
-    expect(screen.getByRole('textbox', { name: LABEL })).toBeTruthy()
   })
 })

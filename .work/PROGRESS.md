@@ -2,9 +2,9 @@
 
 PRD #381 · Ticket #542 una-sola-regla-de-edicion-lo-que-ya · Branch: feature/542-una-sola-regla-de-edicion-lo-que-ya
 Step: Define › Tasks
-Done in this step: docs aligned with the mockup (stop 6 met: Structure @ f9130eb, risky actions @ 35e5d04); UI section in the issue; .work/tasks.md planned and synced.
+Done in this step: T2 failing tests (E1-E7) in packages/ui, it.fails where T3-T6 are needed.
 In progress: —
-Next: Tasks: T2 failing tests with the test-designer; then Build waves T3, then T4 [P] T5 [P] T6.
-Waiting for human: —
+Next: Build: wait for the complete mockup comment of the product session (animal record, Ajustes de Ganado, no bar; stop 6 still open per delivery), align docs/tests if it changes a piece, then T3, then T4 [P] T5 [P] T6.
+Waiting for human: the complete mockup reference in the issue (product session, the person approves).
 Open questions: —
-Updated: 2026-12-18 12:40
+Updated: 2026-12-18 13:10
