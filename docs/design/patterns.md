@@ -173,7 +173,8 @@ In the real app, after saving the list is updated with the record the server ret
 |---|---|
 | A settings page, each row a loose option | Field by field: a select, switch or segmented control when it changes; a text with the [field that saves itself](components.md#field-that-saves-itself). No bar |
 | Settings that depend on each other and are seen together (a preview) | Together, with the [save bar](components.md#save-bar) «Cambios sin guardar». Example: Ajustes de Ganado, where «No usamos número de manejo» changes the name shown |
-| A record or a form | All at once, with the save bar (in a panel, docked in its foot) |
+| A record | All at once, with the save bar (in a panel, docked in its foot) |
+| A form | All at once, with «Guardar» in view in its foot |
 | What affects others or leaves history | A dialog that says what changes |
 | An action of a record (giving or removing an access, changing the role) | At once, with a toast and «Deshacer» |
 

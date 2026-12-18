@@ -126,6 +126,77 @@ describe('AutoField', () => {
     expect(screen.queryByRole('status', { name: LABELS.saved })).toBeNull()
   })
 
+  it('a value the screen confirms and then changes is shown as the screen has it', async () => {
+    const AutoField = await loadAutoField()
+    const onSave = vi.fn<Save>(() => ({ status: 'saved' }))
+    const props = { label: LABEL, onSave, labels: LABELS }
+    const { rerender } = render(<AutoField {...props} value="A" />)
+    const input = screen.getByRole<HTMLInputElement>('textbox', { name: LABEL })
+
+    input.focus()
+    fireEvent.change(input, { target: { value: 'B' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    await flush()
+    expect(input.value).toBe('B')
+
+    rerender(<AutoField {...props} value="B" />)
+    rerender(<AutoField {...props} value="A" />)
+
+    expect(input.value).toBe('A')
+  })
+
+  it('a refused answer that comes after leaving with a click does not pull the focus back', async () => {
+    let finish: (result: AutoFieldResult) => void = () => {}
+    const onSave = vi.fn<Save>(() => new Promise<AutoFieldResult>((resolve) => (finish = resolve)))
+    const { input, type, enter } = await setup(onSave)
+    const other = document.createElement('button')
+
+    document.body.append(other)
+    input.focus()
+    type('')
+    enter()
+    other.focus()
+    await act(async () => finish({ status: 'invalid', error: 'Vacío' }))
+
+    expect(document.activeElement).toBe(other)
+    other.remove()
+  })
+
+  it('an edit made while the first save is pending is kept and saved after its answer', async () => {
+    let finish: (result: AutoFieldResult) => void = () => {}
+    const onSave = vi
+      .fn<Save>()
+      .mockImplementationOnce(() => new Promise<AutoFieldResult>((resolve) => (finish = resolve)))
+      .mockImplementation(() => ({ status: 'saved' }))
+    const { input, type, enter } = await setup(onSave)
+
+    input.focus()
+    type('B')
+    enter()
+    type('C')
+    act(() => input.blur())
+    await act(async () => finish({ status: 'saved' }))
+    await flush()
+
+    expect(onSave.mock.calls.map(([value]) => value)).toEqual(['B', 'C'])
+    expect(input.value).toBe('C')
+  })
+
+  it('a refusal of the first save does not overwrite what was typed meanwhile', async () => {
+    let finish: (result: AutoFieldResult) => void = () => {}
+    const onSave = vi.fn<Save>(() => new Promise<AutoFieldResult>((resolve) => (finish = resolve)))
+    const { input, type, enter } = await setup(onSave)
+
+    input.focus()
+    type('')
+    enter()
+    type('C')
+    await act(async () => finish({ status: 'invalid', error: 'Vacío' }))
+
+    expect(input.value).toBe('C')
+    expect(screen.queryByText('Vacío')).toBeNull()
+  })
+
   it('E4 leaving the field with a changed value saves it too', async () => {
     const { input, type, onSave } = await setup()
 

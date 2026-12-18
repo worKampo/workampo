@@ -63,12 +63,16 @@ function EditableAutoField({
   // What was just saved, until the screen passes it back as `value`.
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null)
   const saving = useRef(false)
+  // The last text typed (null after Esc): an answer that finds it changed leaves the person's edit alone.
+  const latest = useRef<string | null>(null)
   const escaping = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
-  const saved = pending && pending.from === value ? pending.to : value
+  // Once the screen passes something other than what was there before the save, the screen is right.
+  if (pending && value !== pending.from) setPending(null)
+  const saved = pending ? pending.to : value
   const shown = draft ?? saved
   const dirty = normalize(shown) !== normalize(saved)
   // What a blur that Enter causes must already compare against: the closure's `saved` is the old one.
@@ -88,6 +92,7 @@ function EditableAutoField({
       return
     }
     saving.current = true
+    latest.current = raw
     let result: AutoFieldResult
     try {
       result = await onSave(next)
@@ -96,23 +101,30 @@ function EditableAutoField({
     } finally {
       saving.current = false
     }
-    if (result.status === 'invalid') {
-      setDraft(raw)
-      setError(result.error)
-      // From Enter the focus stays, where Esc cancels; leaving by a click lets it go.
-      if (fromEnter) input.current?.focus()
-      return
-    }
-    setDraft(null)
-    setError(null)
+    // Typed or put back meanwhile: the answer is about an older text.
+    const edited = latest.current !== raw
     if (result.status === 'saved') {
       current.current = next
       setPending({ from: value, to: next })
       setDone(true)
       clearTimeout(timer.current)
       timer.current = setTimeout(() => setDone(false), SAVED_MS)
-      if (fromEnter) input.current?.blur()
     }
+    if (edited) {
+      // The person left before the answer: what they typed last saves now. Still in the field, leaving saves it.
+      const typed = latest.current
+      if (typed !== null && document.activeElement !== input.current) void commit(typed, false)
+      return
+    }
+    if (result.status === 'invalid') {
+      // Enter keeps the focus in the field, where Esc cancels; a click away is left alone.
+      setDraft(raw)
+      setError(result.error)
+      return
+    }
+    setDraft(null)
+    setError(null)
+    if (result.status === 'saved' && fromEnter) input.current?.blur()
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -126,6 +138,7 @@ function EditableAutoField({
       event.stopPropagation()
       setDraft(null)
       setError(null)
+      latest.current = null
       escaping.current = true
       event.currentTarget.blur()
       escaping.current = false
@@ -151,6 +164,7 @@ function EditableAutoField({
               showKeys && 'pointer-coarse:focus:pe-3',
             )}
             onChange={(event) => {
+              latest.current = event.target.value
               setDraft(event.target.value)
               setError(null)
             }}
