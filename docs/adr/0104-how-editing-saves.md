@@ -38,7 +38,7 @@ One rule of editing for every form of the app and the backoffice, not only recor
 
 **The rule is applied, not debated.** A new screen follows it when it is built. A screen that does not fit is an exception the session takes to the person and, if approved, adds here. Changing the rule needs another ADR with the person's approval.
 
-**The code enforces it**: inside a `record` or `settings` [edit surface](../design/components.md#edit-surface), a loose editing control (an `Input` or a `Select` without the wrapper that saves itself) warns in development and fails a test; a piece that saves itself inside a `form` does too. `SaveBar` has its two sizes, `form` and `group`; a `record` in edit mode has no bar in its foot. `TextLink` is only for inside a sentence; the rest is a small bordered `Button`. Closing a record asks «¿Descartar los cambios?» only while a block is open or a text is changed and unsaved.
+**The code enforces it**: inside a `record` or `settings` [edit surface](../design/components.md#edit-surface), a loose editing control (an `Input` or a `Select` without the wrapper that saves itself) warns in development and fails a test; a piece that saves itself inside a `form` does too. `SaveBar` has its two sizes, `form` and `group`; a `record` in edit mode has no bar in its foot. `TextLink` is only for inside a sentence; the rest is a small bordered `Button`. Closing a record asks «¿Descartar los cambios?» only while a group has changes or a text is changed and unsaved; the pieces report it to the surface.
 
 ## Consequences
 
