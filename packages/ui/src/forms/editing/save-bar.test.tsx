@@ -23,7 +23,7 @@ async function setup(
 }
 
 describe('SaveBar', () => {
-  it('E7 dirty, it is a region named «Cambios sin guardar» with Cancelar and Guardar cambios', async () => {
+  it('E7 of ticket 453 dirty, it is a region named «Cambios sin guardar» with Cancelar and Guardar cambios', async () => {
     await setup()
 
     const region = screen.getByRole('region', { name: LABELS.text })
@@ -55,14 +55,14 @@ describe('SaveBar', () => {
     expect(screen.getByRole('button', { name: LABELS.cancel }).className).toContain('text-bg')
   })
 
-  it('E7 clean, nothing is drawn', async () => {
+  it('E7 of ticket 453 clean, nothing is drawn', async () => {
     const { container } = await setup({ dirty: false })
 
     expect(container.textContent).toBe('')
     expect(screen.queryByRole('region')).toBeNull()
   })
 
-  it('E7 Guardar cambios calls onSave and Cancelar calls onCancel', async () => {
+  it('E7 of ticket 453 Guardar cambios calls onSave and Cancelar calls onCancel', async () => {
     const { onSave, onCancel } = await setup()
 
     fireEvent.click(screen.getByRole('button', { name: LABELS.save }))
@@ -73,7 +73,7 @@ describe('SaveBar', () => {
     expect(onCancel).toHaveBeenCalledTimes(1)
   })
 
-  it('E7 busy, the save button says Guardando…, is aria-busy and a click does not save again', async () => {
+  it('E7 of ticket 453 busy, the save button says Guardando…, is aria-busy and a click does not save again', async () => {
     const { onSave } = await setup({ busy: true })
 
     const save = screen.getByRole('button', { name: LABELS.saving })
@@ -85,7 +85,7 @@ describe('SaveBar', () => {
     expect(onSave).not.toHaveBeenCalled()
   })
 
-  it('E7 not busy, the save button is not aria-busy', async () => {
+  it('E7 of ticket 453 not busy, the save button is not aria-busy', async () => {
     await setup()
 
     expect(screen.getByRole('button', { name: LABELS.save }).getAttribute('aria-busy')).not.toBe(
@@ -93,7 +93,7 @@ describe('SaveBar', () => {
     )
   })
 
-  it('E7 docked, it is still the region and keeps its two buttons', async () => {
+  it('E7 of ticket 453 docked, it is still the region and keeps its two buttons', async () => {
     await setup({ docked: true })
 
     expect(screen.getByRole('region', { name: LABELS.text })).toBeTruthy()
@@ -101,7 +101,7 @@ describe('SaveBar', () => {
     expect(screen.getByRole('button', { name: LABELS.save })).toBeTruthy()
   })
 
-  it('E9 inside a read-only surface it is not drawn, even dirty', async () => {
+  it('E9 of ticket 453 inside a read-only surface it is not drawn, even dirty', async () => {
     const SaveBar = await loadSaveBar()
     const { EditSurface } = await loadEditSurface()
     const { container } = render(
@@ -114,7 +114,7 @@ describe('SaveBar', () => {
     expect(container.textContent).toBe('')
   })
 
-  it('E7 inside an editable surface it is drawn when dirty', async () => {
+  it('E7 of ticket 453 inside an editable surface it is drawn when dirty', async () => {
     const SaveBar = await loadSaveBar()
     const { EditSurface } = await loadEditSurface()
     render(
@@ -126,7 +126,7 @@ describe('SaveBar', () => {
     expect(screen.getByRole('region', { name: LABELS.text })).toBeTruthy()
   })
 
-  it('E7 long and unicode texts are kept whole', async () => {
+  it('E7 of ticket 453 long and unicode texts are kept whole', async () => {
     const SaveBar = await loadSaveBar()
     const labels = {
       text: `Ñandú Ågård 北京 مرحبا ${'sin guardar '.repeat(20)}`.trim(),

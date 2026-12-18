@@ -14,6 +14,7 @@ export {
   EditSurface,
   type EditSurfaceState,
   type EditSurfaceType,
+  reportMisuse,
   useEditSurface,
 } from './editing/edit-surface'
 export { SaveBar, type SaveBarLabels } from './editing/save-bar'

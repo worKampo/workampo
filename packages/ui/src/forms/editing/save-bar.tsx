@@ -13,6 +13,7 @@ export function SaveBar({
   size = 'form',
   docked = false,
   onSave,
+  form,
   onCancel,
   labels,
 }: {
@@ -20,7 +21,9 @@ export function SaveBar({
   busy?: boolean
   size?: 'form' | 'group'
   docked?: boolean
-  onSave: () => void
+  onSave?: () => void
+  // The id of a form outside the bar (a drawer's body): the save button submits it, so its validation runs.
+  form?: string
   onCancel: () => void
   labels: SaveBarLabels
 }) {
@@ -32,8 +35,8 @@ export function SaveBar({
   // Docked, the text is only the region's name: the foot shows «Cancelar» and the button.
   const showText = group || !docked
   let layout = 'w-full justify-between rounded-xl py-3 ps-4 pe-3 shadow-(--shadow-float)'
-  if (group) layout = 'w-full justify-between rounded-lg py-2 ps-3.5 pe-2 text-body'
-  if (docked && !group) layout = 'justify-end px-4 py-3'
+  if (group) layout = 'w-full justify-between rounded-xl py-2 ps-3.5 pe-2 text-body'
+  if (docked && !group) layout = 'justify-end px-6 py-4 max-sm:px-4'
   const bar = (
     <section
       aria-label={labels.text}
@@ -49,10 +52,12 @@ export function SaveBar({
           {labels.cancel}
         </button>
         <button
-          type="button"
+          type={form ? 'submit' : 'button'}
+          form={form}
           aria-busy={busy || undefined}
-          onClick={() => {
-            if (!busy) onSave()
+          onClick={(event) => {
+            if (busy) event.preventDefault()
+            else onSave?.()
           }}
           className={buttonClassName({ variant: 'inverted', size: 'small' })}
         >

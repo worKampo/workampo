@@ -8,10 +8,7 @@ import { EditGroup } from '../edit-group'
 import { EditSurface, useEditSurface } from '../edit-surface'
 import { SaveBar } from '../save-bar'
 
-// Ticket #453: the pieces the first wave tests before they exist. Each loader imports its module at run
-// time, so a missing module fails only the `it.fails` test that needs it (a static import would stop the
-// whole file, and the type checker would reject it). The shapes below are the contract the tests rely on.
-// When the implementer has built a piece, it turns its loader into a plain import here and keeps the type.
+// Loaders of the editing pieces for the tests, with the shapes of the contract the tests rely on.
 
 type EditSurfaceType = 'record' | 'form' | 'settings'
 
@@ -88,8 +85,7 @@ export async function loadAutoField() {
   return component
 }
 
-// Ticket #542: the controls that save themselves (`auto-pick.tsx`, planned module). The loader imports it at run
-// time through a computed path, so a missing module fails only the `it.fails` test that needs it.
+// Ticket #542: the controls that save themselves.
 export type AutoPickResult = AutoFieldResult
 
 type AutoPickLabels = { saved: string }

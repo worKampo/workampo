@@ -2,7 +2,8 @@ import type { ReactNode } from 'react'
 import { SaveBar } from '../../forms/forms'
 
 type Bar = {
-  onSave: () => void
+  onSave?: () => void
+  form?: string
   busy?: boolean
   labels: { text: string; cancel: string; save: string; saving: string }
 }
@@ -25,7 +26,8 @@ export function DrawerFoot({
           docked
           dirty
           busy={bar.busy ?? false}
-          onSave={bar.onSave}
+          {...(bar.onSave && { onSave: bar.onSave })}
+          {...(bar.form && { form: bar.form })}
           onCancel={onClose}
           labels={bar.labels}
         />

@@ -4,6 +4,23 @@ import { EditSurface, useEditSurface } from './editing/edit-surface'
 const FIELDS =
   'input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled)'
 
+const INVALID =
+  ':is(input, select, textarea, button, [tabindex])[aria-invalid="true"]:not(:disabled)'
+
+const isThenable = (value: unknown): value is PromiseLike<unknown> =>
+  typeof (value as PromiseLike<unknown> | undefined)?.then === 'function'
+
+// A field that is not rendered refuses the focus: go on to the next one.
+function focusFirst(root: HTMLElement, selector: string) {
+  for (const field of root.querySelectorAll<HTMLElement>(selector)) {
+    if (field.closest('[hidden], [inert]')) continue
+    field.focus()
+    if (document.activeElement === field) return
+  }
+}
+
+export const focusFirstField = (root: HTMLElement) => focusFirst(root, FIELDS)
+
 // Our own validation (Zod) shows the messages, so the browser's is off; fields stack 16 px apart.
 // A form is the page's task, so its first field takes the focus (components.md, Forms); a form
 // that is not, such as a list's filters, passes focusFirstField={false}.
@@ -20,20 +37,32 @@ export function Form({
   const focus = focusFirstField && surface?.type !== 'record'
 
   useEffect(() => {
-    if (!focus) return
-    // A field that is not rendered refuses the focus: go on to the next one.
-    for (const field of ref.current?.querySelectorAll<HTMLElement>(FIELDS) ?? []) {
-      if (field.closest('[hidden], [inert]')) continue
-      field.focus()
-      if (document.activeElement === field) return
-    }
+    if (focus && ref.current) focusFirst(ref.current, FIELDS)
   }, [focus])
 
-  // After the caller's handler and the screen's update, the focus goes to the first field it marked invalid.
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
+  // The caller's handler runs at once (its exceptions are its own); the screen's update is awaited only if it
+  // returns a promise. Then the focus goes to the first field it marked invalid, unless the screen moved it.
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     const form = event.currentTarget
-    await (onSubmit as ((event: FormEvent<HTMLFormElement>) => unknown) | undefined)?.(event)
-    setTimeout(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), 0)
+    const before = document.activeElement
+    const result = (onSubmit as ((event: FormEvent<HTMLFormElement>) => unknown) | undefined)?.(
+      event,
+    )
+    const focusInvalid = () =>
+      setTimeout(() => {
+        const now = document.activeElement
+        if (now !== before && now !== document.body) return
+        focusFirst(form, INVALID)
+      }, 0)
+
+    if (isThenable(result)) {
+      result.then(focusInvalid, (error: unknown) => {
+        focusInvalid()
+        throw error
+      })
+    } else {
+      focusInvalid()
+    }
   }
 
   const element = (

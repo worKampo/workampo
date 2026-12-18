@@ -19,8 +19,11 @@ export type DrawerLabels = {
   discard: { title: string; description: string; keep: string; confirm: string }
 }
 
+// `form` is the id of the form in the body: the save button submits it (so its validation runs and Enter in a
+// field saves), and `onSave` is then optional.
 export type DrawerSaveBar = {
-  onSave: () => void
+  onSave?: () => void
+  form?: string
   busy?: boolean
   labels: { text: string; cancel: string; save: string; saving: string }
 }
@@ -61,6 +64,8 @@ export function Drawer({
   const opener = useRef<HTMLElement | null>(null)
   const titleId = useId()
   const [asking, setAsking] = useState(false)
+  // Pieces inside (a field with a text typed) that hold work not yet saved, without the screen wiring `dirty`.
+  const [pendingInside, setPendingInside] = useState(false)
   const modal = mode === 'modal'
   const barShown = saveBar !== undefined && type === 'form' && dirty && !readOnly
 
@@ -81,18 +86,21 @@ export function Drawer({
     return () => opener.current?.focus()
   }, [open, modal, type])
 
+  const unsaved = dirty || pendingInside
+
   // A drawer closed or clean while asking (the browser's Back, a save) must not ask on its own later.
-  if (asking && (!open || !dirty)) setAsking(false)
+  if (asking && (!open || !unsaved)) setAsking(false)
+  if (!open && pendingInside) setPendingInside(false)
 
   if (!open) return null
 
   const request = () => {
-    if (dirty) setAsking(true)
+    if (unsaved) setAsking(true)
     else onClose()
   }
 
   const panel = (
-    <EditSurface type={type} readOnly={readOnly}>
+    <EditSurface type={type} readOnly={readOnly} onPendingChange={setPendingInside}>
       <DrawerHead
         titleId={titleId}
         title={title}
@@ -101,6 +109,9 @@ export function Drawer({
         tools={tools}
         closeLabel={labels.close}
         onClose={request}
+        // While work is pending the press must not take the focus out of the field: leaving it would save the
+        // text before the question, and the question would never show.
+        holdFocus={unsaved}
       />
       <div
         data-drawer-body
@@ -110,11 +121,11 @@ export function Drawer({
       </div>
       <DrawerFoot
         bar={barShown ? saveBar : undefined}
-        footer={saveBar && type === 'form' ? undefined : footer}
+        footer={saveBar && type === 'form' && !readOnly ? undefined : footer}
         onClose={request}
       />
       <AlertDialog
-        open={asking && dirty}
+        open={asking && unsaved}
         title={labels.discard.title}
         description={labels.discard.description}
         onCancel={() => setAsking(false)}

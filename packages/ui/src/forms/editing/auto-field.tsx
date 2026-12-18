@@ -4,7 +4,7 @@ import { Field } from '../field'
 import { Input } from '../input'
 import { AutoFieldSlot } from './auto-field-slot'
 import { DataField } from './data-field'
-import { reportMisuse, useEditSurface } from './edit-surface'
+import { reportMisuse, useEditSurface, usePendingReport } from './edit-surface'
 import { SelfSaving } from './self-saving'
 
 export type AutoFieldResult =
@@ -80,6 +80,8 @@ function EditableAutoField({
   // What a blur that Enter causes must already compare against: the closure's `saved` is the old one.
   const current = useRef(saved)
   current.current = saved
+  // Typed and not saved: closing the record around it asks first.
+  usePendingReport(dirty)
   const showKeys = dirty || error !== null
   // A refused value shows only Esc.
   let keys: 'none' | 'esc' | 'both' = 'none'
@@ -172,7 +174,12 @@ function EditableAutoField({
             }}
             onKeyDown={onKeyDown}
             onBlur={(event) => {
-              if (!escaping.current) void commit(event.currentTarget.value, false)
+              if (escaping.current) return
+              // Toward the dialog a drawer opens over it («¿Descartar los cambios?»): it keeps the text to ask.
+              const to = event.relatedTarget
+              const own = event.currentTarget.closest('dialog')
+              if (to instanceof Element && own?.contains(to) && to.closest('dialog') !== own) return
+              void commit(event.currentTarget.value, false)
             }}
           />
           <span id={hintId} className="sr-only">

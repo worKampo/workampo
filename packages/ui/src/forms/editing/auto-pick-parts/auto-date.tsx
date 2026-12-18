@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Field } from '../../field'
 import { Input } from '../../input'
 import { DataField } from '../data-field'
@@ -27,6 +28,8 @@ export function AutoDate(props: AutoDateProps) {
 
 function EditableAutoDate({ label, value, onSave, help, labels }: AutoDateProps) {
   const { shown, error, done, change } = useAutoSave({ value, same, onSave })
+  // A date typed from the keyboard passes through years such as 0002: it waits, shown, until it is complete.
+  const [typing, setTyping] = useState<string | null>(null)
 
   return (
     <Field label={label} help={help || undefined} error={error}>
@@ -35,8 +38,14 @@ function EditableAutoDate({ label, value, onSave, help, labels }: AutoDateProps)
           <Input
             {...control}
             type="date"
-            value={shown}
-            onChange={(event) => change(event.target.value)}
+            value={typing ?? shown}
+            onChange={(event) => {
+              const next = event.target.value
+              if (next && Number.parseInt(next, 10) < 1000) return setTyping(next)
+              setTyping(null)
+              change(next)
+            }}
+            onBlur={() => setTyping(null)}
           />
           {done && (
             <SavedMark label={labels.saved} className="absolute end-9 top-1/2 -translate-y-1/2" />

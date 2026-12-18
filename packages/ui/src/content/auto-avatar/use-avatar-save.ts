@@ -8,7 +8,7 @@ const DONE_MS = 1500
 export const ACCEPT = TYPES.join(',')
 
 // The avatar's own save: checks the file, runs `onSave`, shows the ✓ for 1.5 s or the error under the avatar.
-// A second choice made while one is saving is dropped.
+// A choice made while one is saving waits for the answer and then saves too (the latest one, as `useAutoSave`).
 export function useAvatarSave({
   onSave,
   labels,
@@ -20,6 +20,7 @@ export function useAvatarSave({
   const [done, setDone] = useState(false)
   const [error, setError] = useState<string>()
   const running = useRef(false)
+  const queued = useRef<{ file: File | null } | null>(null)
 
   useEffect(() => {
     if (!done) return
@@ -28,12 +29,10 @@ export function useAvatarSave({
     return () => clearTimeout(timer)
   }, [done])
 
-  const submit = async (file: File | null) => {
-    if (running.current) return
+  const save = async (file: File | null) => {
     setError(undefined)
     if (file && !TYPES.includes(file.type)) return setError(labels.wrongType)
     if (file && file.size > MAX_BYTES) return setError(labels.tooBig)
-    running.current = true
     setBusy(true)
     try {
       const result = await onSave(file)
@@ -42,8 +41,25 @@ export function useAvatarSave({
     } catch {
       // The screen shows its own toast when the save fails.
     } finally {
-      running.current = false
       setBusy(false)
+    }
+  }
+
+  const submit = async (file: File | null) => {
+    if (running.current) {
+      queued.current = { file }
+      return
+    }
+    running.current = true
+    try {
+      let next: { file: File | null } | null = { file }
+      while (next) {
+        queued.current = null
+        await save(next.file)
+        next = queued.current
+      }
+    } finally {
+      running.current = false
     }
   }
 

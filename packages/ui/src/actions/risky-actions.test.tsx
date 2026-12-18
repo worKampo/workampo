@@ -2,8 +2,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { loadPlannedButton, loadRiskyActions } from './test-support/planned.test-support'
 
-// Ticket 542, E7: risky actions are one line of small buttons that open their dialog. `risky-actions.tsx` does not
-// exist yet, so each test is `it.fails` until T6 builds it (docs/design/components.md, "Risky actions").
+// Ticket 542, E7: risky actions are one line of small buttons that open their dialog (docs/design/components.md,
+// "Risky actions").
 const LABEL = 'Acciones de riesgo'
 const TEXT = 'Desactivar Finca El Robledal…'
 

@@ -8,8 +8,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-// Ticket 542: the controls that save themselves. None of them exists yet, so each test that needs one is
-// `it.fails` until T4 builds `auto-pick.tsx` (docs/design/components.md, "Control that saves itself").
+// Ticket 542: the controls that save themselves (docs/design/components.md, "Control that saves itself").
 const LABELS = { saved: 'Guardado' }
 const LABEL = 'Tipo'
 const OPTIONS = [

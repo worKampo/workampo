@@ -1,6 +1,6 @@
-import { type DragEvent, useRef, useState } from 'react'
+import { type DragEvent, useId, useRef, useState } from 'react'
 import { cx } from '../../_shared/cx'
-import { useEditSurface } from '../../forms/forms'
+import { reportMisuse, useEditSurface } from '../../forms/forms'
 import { Menu, MenuContent, MenuItem, MenuTrigger, Tooltip } from '../../overlays/overlays'
 import { Avatar } from '../avatar'
 import { ContentIcons } from '../content-icons'
@@ -30,6 +30,11 @@ export function AutoAvatar({
   const input = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
   const { busy, done, error, submit } = useAvatarSave({ onSave, labels })
+  const errorId = useId()
+
+  if (surface?.type === 'form') {
+    reportMisuse('AutoAvatar inside a form: there the data save together, use a plain Avatar.')
+  }
 
   if (readOnly || surface?.readOnly) return <Avatar kind={kind} name={name} src={src} size={size} />
 
@@ -43,6 +48,7 @@ export function AutoAvatar({
       type="button"
       aria-label={labels.change}
       aria-busy={busy || undefined}
+      aria-describedby={error ? errorId : undefined}
       onClick={src ? undefined : pick}
       onDragEnter={drag}
       onDragOver={drag}
@@ -60,15 +66,6 @@ export function AutoAvatar({
     >
       <Avatar kind={kind} name={name} src={src} size={size} />
       <AvatarCamera radius={RADIUS[kind][size]} dragging={dragging} />
-      {done && (
-        <span
-          role="status"
-          aria-label={labels.saved}
-          className="absolute -end-1 -top-1 grid size-5 place-items-center rounded-full border border-border bg-surface text-pos"
-        >
-          {ContentIcons.saved}
-        </span>
-      )}
     </button>
   )
 
@@ -87,24 +84,40 @@ export function AutoAvatar({
           if (file) void submit(file)
         }}
       />
-      {src ? (
-        <Menu>
+      <span className="relative inline-flex shrink-0">
+        {src ? (
+          <Menu>
+            <Tooltip content={labels.change} hideOnTouch>
+              <MenuTrigger asChild>{button}</MenuTrigger>
+            </Tooltip>
+            <MenuContent align="start">
+              <MenuItem onSelect={pick}>{labels.change}</MenuItem>
+              <MenuItem className="text-neg" onSelect={() => void submit(null)}>
+                {labels.remove}
+              </MenuItem>
+            </MenuContent>
+          </Menu>
+        ) : (
           <Tooltip content={labels.change} hideOnTouch>
-            <MenuTrigger asChild>{button}</MenuTrigger>
+            {button}
           </Tooltip>
-          <MenuContent align="start">
-            <MenuItem onSelect={pick}>{labels.change}</MenuItem>
-            <MenuItem className="text-neg" onSelect={() => void submit(null)}>
-              {labels.remove}
-            </MenuItem>
-          </MenuContent>
-        </Menu>
-      ) : (
-        <Tooltip content={labels.change} hideOnTouch>
-          {button}
-        </Tooltip>
+        )}
+        {/* Outside the button, so its name stays «Cambiar imagen»; at its corner. */}
+        {done && (
+          <span
+            role="status"
+            aria-label={labels.saved}
+            className="absolute -end-1 -top-1 grid size-5 place-items-center rounded-full border border-border bg-surface text-pos"
+          >
+            {ContentIcons.saved}
+          </span>
+        )}
+      </span>
+      {error && (
+        <p id={errorId} role="alert" className="max-w-60 text-xs text-neg">
+          {error}
+        </p>
       )}
-      {error && <p className="max-w-60 text-xs text-neg">{error}</p>}
     </span>
   )
 }

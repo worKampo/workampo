@@ -14,6 +14,7 @@ export function DrawerHead({
   tools,
   closeLabel,
   onClose,
+  holdFocus = false,
 }: {
   titleId: string
   title: string
@@ -22,6 +23,7 @@ export function DrawerHead({
   tools: TitleTools | undefined
   closeLabel: string
   onClose: () => void
+  holdFocus?: boolean
 }) {
   return (
     <div className="flex items-start gap-2 border-b border-border px-6 pt-6 pb-4 max-sm:px-4">
@@ -47,6 +49,9 @@ export function DrawerHead({
           size="icon"
           aria-label={closeLabel}
           onClick={onClose}
+          onMouseDown={(event) => {
+            if (holdFocus) event.preventDefault()
+          }}
           className="shrink-0 text-text-1b"
         >
           {OverlaysIcons.close}

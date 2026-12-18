@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { cx } from '../../../_shared/cx'
+import { FormsIcons } from '../../forms-icons'
 import { DataField } from '../data-field'
 import { SelfSaving } from '../self-saving'
 import { SavedMark } from './saved-mark'
@@ -43,8 +44,7 @@ function EditableAutoChecks({ label, value, options, onSave, help, labels }: Aut
 
   return (
     <fieldset
-      aria-describedby={message ? messageId : undefined}
-      aria-invalid={error ? true : undefined}
+      aria-describedby={message && !error ? messageId : undefined}
       className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0"
     >
       <legend className="float-left mb-1.5 flex items-center gap-1.5 p-0 text-xs leading-4 font-medium text-text-1">
@@ -57,6 +57,8 @@ function EditableAutoChecks({ label, value, options, onSave, help, labels }: Aut
             <input
               type="checkbox"
               checked={shown.includes(option.key)}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? messageId : undefined}
               onChange={() => toggle(option.key)}
               className="size-4 accent-ui"
             />
@@ -64,15 +66,18 @@ function EditableAutoChecks({ label, value, options, onSave, help, labels }: Aut
           </label>
         ))}
       </div>
+      {/* Always rendered: a live region added together with its text is often not announced. */}
       <p
         id={messageId}
         aria-live="polite"
         className={cx(
           'text-xs leading-4',
-          error ? 'text-neg' : 'text-text-2',
-          !message && 'hidden',
+          error ? 'flex items-center gap-1 text-neg' : 'text-text-2',
+          // Empty, it must not add the gap under the options.
+          !message && '-mt-1.5',
         )}
       >
+        {Boolean(error) && FormsIcons.error}
         {message}
       </p>
     </fieldset>
