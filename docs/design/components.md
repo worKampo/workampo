@@ -20,7 +20,7 @@ shadcn `Button`. Height 36 / 44, small 32 / 40, padding 0 16 (small 0 12), radiu
 | Variant | Look | shadcn variant | Use |
 |---|---|---|---|
 | Primary | `--ui` fill, `--on-ui` text; hover `--ui-hover` | `default` | The one main action of a view |
-| Inverted | The primary on a dark surface: `--bg` fill, `--text` text; its secondary is the Secondary on a dark surface, a `--bg` border and text (the save bar's Discard) | new `inverted` | Only on a dark surface (the docked save bar, a dark band of the web); not a level of its own |
+| Inverted | The primary on a dark surface: `--bg` fill, `--text` text; its secondary is the Secondary on a dark surface, a `--bg` border and text (the save bar's Discard) | new `inverted`, its secondary `inverted-secondary` | Only on a dark surface (the docked save bar, a dark band of the web); not a level of its own |
 | Secondary | Transparent, 1 px `--border-hard`, `--text-1b`; hover border and text `--text` | `outline` | Other actions, Cancel |
 | Ghost | Transparent, underlined `--text-1` | `link` | Only Discard on a light surface; on a dark surface Discard is the inverted secondary, and in the «¿Descartar los cambios?» dialog it is Danger |
 | Quiet | Transparent; hover `--nav-hover` | `ghost` | Icon buttons in the chrome: sidebar, header, the title tools beside the `h1` and the `…` of a table row |

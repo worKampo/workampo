@@ -40,7 +40,7 @@ export function SaveBar({
         <button
           type="button"
           onClick={onDiscard}
-          className={buttonClassName({ variant: 'inverse-outline', size: 'small' })}
+          className={buttonClassName({ variant: 'inverted-secondary', size: 'small' })}
         >
           {labels.discard}
         </button>
@@ -50,7 +50,7 @@ export function SaveBar({
           onClick={() => {
             if (!busy) onSave()
           }}
-          className={buttonClassName({ variant: 'inverse', size: 'small' })}
+          className={buttonClassName({ variant: 'inverted', size: 'small' })}
         >
           {busy ? labels.saving : labels.save}
         </button>

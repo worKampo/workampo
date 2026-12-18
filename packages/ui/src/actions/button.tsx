@@ -12,8 +12,8 @@ const VARIANTS = {
   subtle:
     'border border-transparent text-text-1 hover:border-border-hard hover:text-text aria-expanded:border-border-hard pointer-coarse:border-border aria-busy:before:border-info',
   // On an ink surface (the save bar): the page's colour as fill or as line, with its own ring, since --ui is ink too.
-  inverse: 'bg-bg text-text hover:bg-bg/85 aria-busy:before:border-current',
-  'inverse-outline': 'border border-bg text-bg hover:bg-bg/15 aria-busy:before:border-current',
+  inverted: 'bg-bg text-text hover:bg-bg/85 aria-busy:before:border-current',
+  'inverted-secondary': 'border border-bg text-bg hover:bg-bg/15 aria-busy:before:border-current',
   danger: 'bg-neg text-on-neg aria-busy:before:border-current',
 }
 
@@ -37,7 +37,7 @@ export function buttonClassName({ variant = 'primary', size = 'default' }: Butto
   return cx(
     'inline-flex items-center justify-center gap-2 rounded-lg text-body font-medium',
     'focus-visible:outline-2 focus-visible:outline-offset-2',
-    variant.startsWith('inverse') ? 'focus-visible:outline-bg' : 'focus-visible:outline-ui',
+    variant.startsWith('inverted') ? 'focus-visible:outline-bg' : 'focus-visible:outline-ui',
     'disabled:cursor-not-allowed disabled:bg-muted disabled:text-text-3',
     // Busy keeps its colours and focus (fading reads as disabled) and draws a spinner in CSS (ticket 208).
     'aria-busy:cursor-progress aria-busy:before:size-4 aria-busy:before:shrink-0 aria-busy:before:animate-spin aria-busy:before:rounded-full aria-busy:before:border-2 aria-busy:before:border-e-transparent motion-reduce:aria-busy:before:animate-none',
