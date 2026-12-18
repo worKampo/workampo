@@ -34,7 +34,7 @@ function EditableAutoSelect({ label, value, options, onSave, help, labels }: Aut
           <Select
             {...control}
             value={shown}
-            // Room for the chevron and, beside it, the ✓.
+            // Room for the chevron and, beside it, the ✓; physical, as the Select's own padding and chevron.
             className="pr-14"
             onChange={(event) => change(event.target.value)}
           >
@@ -47,7 +47,7 @@ function EditableAutoSelect({ label, value, options, onSave, help, labels }: Aut
           <SavedMark
             label={labels.saved}
             done={done}
-            className="absolute end-8 top-1/2 size-6 -translate-y-1/2"
+            className="absolute right-8 top-1/2 size-6 -translate-y-1/2"
           />
         </div>
       )}

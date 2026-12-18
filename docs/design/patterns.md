@@ -281,7 +281,7 @@ The direction follows the side the menu really opens on (`data-side`), so a menu
 - The button names the action and object and ends in an ellipsis when another step follows («Quitar a Marc…», «Desactivar Finca El Robledal…»).
 - The confirmation dialog states **what is lost and what is not** ("Marc loses access immediately… His account and other companies are not affected").
 - **Irreversible** or high-impact actions (remove member, delete company) require typing **DELETE**: field labelled "Type DELETE to confirm"; the **danger** button stays disabled until it matches exactly.
-- An action that affects no one else and loses nothing (giving or removing an access, changing a role) happens at once with a toast and «Deshacer» instead of a confirmation; one that affects others or loses data (moving, deactivating, deleting) asks first, even when it can be undone ([ADR-0104](../adr/0104-how-editing-saves.md), rules 4 and 5).
+- An action of a record (giving or removing an access to a thing, changing a role) happens at once with a toast and «Deshacer» instead of a confirmation; a change that affects others or loses data (moving, deactivating, deleting, removing a member from the company) asks first, even when it can be undone ([ADR-0104](../adr/0104-how-editing-saves.md), rules 4 and 5).
 - The last step of anything that cannot be undone is a filled red **danger** button (ticket 209).
 
 ## Screen states
