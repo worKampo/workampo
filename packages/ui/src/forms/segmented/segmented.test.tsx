@@ -131,9 +131,11 @@ it('a focused option shows a tooltip equal to its accessible name', async () => 
 
   act(() => screen.getByRole('radio', { name: 'Català' }).focus())
 
-  const tooltip = await screen.findByRole('tooltip')
+  // The tooltip loads on first use; under the whole `pnpm check` its import passed the default 1 s.
+  // The wait gets 5 s and the test 15 s, so the render before it does not eat the wait's time.
+  const tooltip = await screen.findByRole('tooltip', {}, { timeout: 5000 })
   expect(tooltip.textContent).toBe('Català')
-})
+}, 15_000)
 
 it('options are 40 x 36 on a coarse pointer', async () => {
   await renderSegmented()

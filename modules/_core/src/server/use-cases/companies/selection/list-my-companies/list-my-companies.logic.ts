@@ -1,5 +1,5 @@
+import type { ListQuery } from '@workampo/protocol/list-query'
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import type { PageQuery } from '@workampo/server/http/page-query'
 import { type Role, strongestRole } from '#domain/companies/roles/strongest-role'
 import { assignmentRepo } from '../../_repo/assignment.d1.repo'
 import { memberRepo } from '../../_repo/member.d1.repo'
@@ -8,9 +8,9 @@ type Membership = { tenantId: string; memberId: string; shardId: string }
 
 export async function listMyCompanies(
   env: GlobalDbEnv,
-  { userId, page }: { userId: string; page: PageQuery },
+  { userId, query }: { userId: string; query: ListQuery },
 ) {
-  const { rows, total } = await memberRepo(env).listActiveCompanies(userId, page)
+  const { rows, total } = await memberRepo(env).listActiveCompanies(userId, query)
   const roles = await rolesOnRoots(env, rows)
 
   return {

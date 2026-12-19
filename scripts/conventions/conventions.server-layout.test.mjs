@@ -8,8 +8,6 @@ test('packages/server/src/ holds families, as packages/ui does', () => {
   const families = [
     'packages/server/src/http/request-origin.ts',
     'packages/server/src/http/cloudflare-request-origin.ts',
-    'packages/server/src/http/page-query.ts',
-    'packages/server/src/http/page-query.test.ts',
     'packages/server/src/db/d1-global-db.ts',
     'packages/server/src/db/d1-shard-db.ts',
     'packages/server/src/db/global-db-env.ts',

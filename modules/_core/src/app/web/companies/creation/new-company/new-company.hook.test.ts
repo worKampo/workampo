@@ -1,7 +1,9 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import type { ApiClient } from '#app/use-cases/_shared/api-client'
 import { problem, type Sent } from '#app/use-cases/_shared/testing/fake-api'
 import { hookWrapper } from '#app/use-cases/_shared/testing/hook-wrapper'
+import { myCompaniesQueryOptions } from '#app/use-cases/companies/selection/list-my-companies/list-my-companies.hook'
 import { useNewCompanyPage } from './new-company.hook'
 
 type Field = 'name' | 'slug' | 'defaultLanguage' | 'userName'
@@ -174,8 +176,9 @@ describe('useNewCompanyPage', () => {
 
   it('@id:companies-91-7 creating a company marks my cached companies stale, so / sees the new one', async () => {
     const { result, onCreated, queryClient } = await renderPage(api({ name: 'Ana' }))
-    const mine = ['companies', 'mine', 1, 100]
-    queryClient.setQueryData(mine, { items: [], total: 0 })
+    // The key the app reads my companies with: the client is not called to build it.
+    const mine = myCompaniesQueryOptions({} as ApiClient).queryKey
+    queryClient.setQueryData(mine, { items: [], total: 0, counts: {} })
     fill(result, { name: 'Clínica Norte' })
     await waitFor(() => expect(result.current.slugStatus).toBe('available'))
 

@@ -1,6 +1,8 @@
 import { zValidator } from '@hono/zod-validator'
-import { pageQuerySchema } from '@workampo/server/http/page-query'
+import { listCounts } from '@workampo/protocol/list-query'
+import { listQuerySchema } from '@workampo/server/http/list-query'
 import { Hono } from 'hono'
+import { myCompaniesList } from '#domain/companies/selection/my-companies-list'
 import { tenantUrl } from '../../../_shared/tenancy/tenant-url'
 import { requireSession } from '../../../access/require-session.middleware'
 import type { AppEnv } from '../../../env'
@@ -10,14 +12,14 @@ import { listMyCompanies } from './list-my-companies.logic'
 export const listMyCompaniesRoute = new Hono<AppEnv>().get(
   '/companies',
   requireSession,
-  zValidator('query', pageQuerySchema, (result) => {
+  zValidator('query', listQuerySchema(myCompaniesList), (result) => {
     if (!result.success) throw new CompaniesError('companies.invalid_request')
   }),
   async (c) => {
     const { env } = c.var
     const { companies, total } = await listMyCompanies(c.env, {
       userId: c.var.session.userId,
-      page: c.req.valid('query'),
+      query: c.req.valid('query'),
     })
     const urlOptions = {
       mode: env.TENANT_ROUTING,
@@ -34,6 +36,7 @@ export const listMyCompaniesRoute = new Hono<AppEnv>().get(
         role,
       })),
       total,
+      counts: listCounts(myCompaniesList, {}),
     })
   },
 )

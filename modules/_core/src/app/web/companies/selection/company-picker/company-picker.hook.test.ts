@@ -54,6 +54,7 @@ describe('useCompanyPicker', () => {
     expect(Object.fromEntries(new URL(lists[0]?.url ?? '').searchParams)).toEqual({
       page: '1',
       pageSize: '100',
+      sort: 'name',
     })
   })
 

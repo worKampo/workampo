@@ -21,6 +21,7 @@ import { gzipSync } from 'node:zlib'
 // Ticket 359's wiring (useCopy, help keys from the route, page tabs) raised it to 144,651 (budget 143,900 before).
 // Ticket 369 raised the signed-in shell for the drawer's texts in `common` (close, its help, the «¿Descartar los cambios?» question) (144,982; budget 144,700 before).
 // Ticket 453 raised the signed-in shell for the drawer's type: the docked save bar, the edit surface and their texts in `common` (145,105; budget 145,100 before).
+// Ticket 394 raised the signed-in shell for the shared list contract the companies list resolves and sends (145,833; budget 145,400 before).
 export const BUDGETS = [
   {
     name: '/login',
@@ -34,7 +35,7 @@ export const BUDGETS = [
     screen:
       '../../modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     namespaces: ['common', 'access', 'companies'],
-    maxBytes: 145_400,
+    maxBytes: 145_900,
   },
 ]
 

@@ -1,3 +1,4 @@
+import { type ListQuery, listQueryParams } from '@workampo/protocol/list-query'
 import type { z } from 'zod'
 import type { makeCreateCompanySchema } from '#domain/companies/creation/create-company'
 import type { ApiClient } from '../../_shared/api-client'
@@ -39,15 +40,8 @@ export async function getCompanyContext(client: ApiClient, slug: string) {
   return await response.json()
 }
 
-export async function listMyCompanies(
-  client: ApiClient,
-  query: { page: number; pageSize: number },
-) {
-  const response = await send(() =>
-    client.api.companies.$get({
-      query: { page: String(query.page), pageSize: String(query.pageSize) },
-    }),
-  )
+export async function listMyCompanies(client: ApiClient, query: ListQuery) {
+  const response = await send(() => client.api.companies.$get({ query: listQueryParams(query) }))
 
   return await response.json()
 }
