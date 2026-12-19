@@ -10,7 +10,8 @@
     "./brand": "./src/brand/brand.ts",
     "./layout": "./src/layout/layout.ts",
     "./overlays": "./src/overlays/overlays.ts",
-    "./feedback": "./src/feedback/feedback.ts"
+    "./feedback": "./src/feedback/feedback.ts",
+    "./data": "./src/data/data.ts"
   },
   "sideEffects": [
     "**/*.css"
@@ -24,7 +25,8 @@
     "@fontsource/ibm-plex-sans": "5.3.0",
     "@radix-ui/react-dropdown-menu": "2.2.1",
     "@radix-ui/react-tooltip": "1.4.1",
-    "@workampo/i18n": "workspace:*"
+    "@workampo/i18n": "workspace:*",
+    "@workampo/protocol": "workspace:*"
   },
   "peerDependencies": {
     "react": "^19.1.10"

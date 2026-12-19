@@ -30,7 +30,7 @@ The visual language, components, patterns and copy rules for every user interfac
 
 ### Geometry
 
-Sidebar 256 px (rail 64, off-canvas 280) · touch topbar 56 px · controls 36 px desktop, 44 px touch · radius 6 controls, 8 cards and overlays, 4 inner pieces and skeleton, 12 the phone's bottom sheet, 999 pills · page content max 1280 px, editors 880 px · gaps mostly 8, 12, 16, 24, 32.
+Sidebar 256 px (rail 64, off-canvas 280) · touch topbar 56 px · controls 36 px desktop, 44 px touch · radius 6 controls, 8 cards and overlays, 4 inner pieces and skeleton, 12 the phone's bottom sheet, 999 pills · pages 880 px, a page with a table from 1280 px up to the screen by its visible columns · gaps mostly 8, 12, 16, 24, 32.
 
 ## Where the canvas lives
 

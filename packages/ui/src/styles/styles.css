@@ -193,6 +193,13 @@
   max-height: min(20rem, calc(var(--radix-dropdown-menu-content-available-height) - 4.5rem));
 }
 
+/* A search box that draws its own × (the list's search): the browser's, which Firefox lacks, is hidden. */
+@utility search-plain {
+  &::-webkit-search-cancel-button {
+    appearance: none;
+  }
+}
+
 /* The company switcher's rows inside the side menu: at most half the window, so the rest stays below. */
 @utility side-list-height {
   max-height: 50dvh;
@@ -237,4 +244,115 @@
 html:has(dialog:modal) {
   overflow: hidden;
   scrollbar-gutter: stable;
+}
+
+/* The table (#395). A changed or new row flashes a soft background that fades in 1.6 s; a row that no longer
+   matches ends in its amber (`row-flash-warn`), not in transparent. Deleting folds the row out with the
+   motion rule's fold: the row fades once, its cells lose their padding and lines, and each cell's content
+   (`row-fold-cell`, a grid wrapper) collapses its row from 1fr to 0fr, so fixed-size children (a checkbox, a
+   button) reach 0 height too. The filter panel's levels slide: level 2 in from the end side, the index back
+   from the start side, mirrored in RTL through `--level-sign`. All of them only without reduced motion.
+   Duration and curve come from the tokens. */
+@keyframes row-flash {
+  from {
+    background-color: var(--info-bg);
+  }
+}
+@keyframes row-flash-warn {
+  from {
+    background-color: var(--info-bg);
+  }
+  to {
+    background-color: var(--warn-bg);
+  }
+}
+@keyframes row-fold {
+  to {
+    opacity: 0;
+    padding-block: 0;
+    border-width: 0;
+  }
+}
+@keyframes row-fold-lines {
+  to {
+    padding-block: 0;
+    border-width: 0;
+  }
+}
+@keyframes row-fold-cell {
+  from {
+    grid-template-rows: 1fr;
+  }
+  to {
+    grid-template-rows: 0fr;
+  }
+}
+@keyframes level-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(16px * var(--level-sign)));
+  }
+}
+@keyframes level-back {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-16px * var(--level-sign)));
+  }
+}
+
+.row-fold-cell {
+  grid-template-rows: 1fr;
+}
+
+.level-in,
+.level-back {
+  --level-sign: 1;
+}
+
+.level-in:dir(rtl),
+.level-back:dir(rtl) {
+  --level-sign: -1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row-flash,
+  .row-flash-warn,
+  .level-in,
+  .level-back {
+    animation-timing-function: var(--ease-out);
+  }
+  .row-flash {
+    animation-name: row-flash;
+    animation-duration: var(--motion-flash);
+  }
+  .row-flash-warn {
+    animation-name: row-flash-warn;
+    animation-duration: var(--motion-flash);
+    animation-fill-mode: forwards;
+  }
+  /* The row fades once; its cells and their content only collapse. */
+  .row-fold,
+  tr.row-fold > td,
+  .row-fold .row-fold-cell {
+    animation-duration: var(--motion-slow);
+    animation-fill-mode: forwards;
+    animation-timing-function: var(--ease-out);
+  }
+  .row-fold {
+    animation-name: row-fold;
+  }
+  tr.row-fold > td {
+    animation-name: row-fold-lines;
+  }
+  .row-fold .row-fold-cell {
+    animation-name: row-fold-cell;
+  }
+  .level-in {
+    animation-name: level-in;
+    animation-duration: var(--motion-fast);
+  }
+  .level-back {
+    animation-name: level-back;
+    animation-duration: var(--motion-fast);
+  }
 }

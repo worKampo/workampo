@@ -73,4 +73,32 @@ export const FormsIcons = {
       <path d="m4 6 4 4 4-4" />
     </svg>
   ),
+  // The mark inside a checkbox: chosen, and some chosen.
+  checkMark: (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      className="size-3"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="m3.5 8.5 3 3 6-7" />
+    </svg>
+  ),
+  mixedMark: (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      className="size-3"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+    >
+      <path d="M4 8h8" />
+    </svg>
+  ),
 }
