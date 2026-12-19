@@ -1,0 +1,42 @@
+import { env } from 'cloudflare:workers'
+import { describe, expect, it } from 'vitest'
+import {
+  addMember,
+  createCompany,
+  personWithCompanies,
+  userRow,
+} from '../../copies/copies.rows.test-support'
+import { recordingQueue, SHARD } from '../../copies/copies.test-support'
+import { newSession } from './create-company.test-support'
+
+// Ticket #455, E11 (ADR-0095 point 5): creating a company writes my name when I give it, and then sends
+// the copies of my data, one message per shard of my companies (the new company's own copy is already
+// current, so its message changes nothing there). First wave: the producer and the queue do not exist yet.
+
+describe('creating a company, the copies of my data', () => {
+  it.fails('@id:companies-455-5 giving my name leaves one message for the shard of my companies, with the name and its date; not giving it sends none', async () => {
+    const owner = await personWithCompanies(1)
+    const ana = await newSession()
+    await addMember(owner.companies[0]?.id ?? '', ana.userId)
+    const recorder = recordingQueue()
+    const bindings = { ...env, COPIES: recorder.queue }
+
+    await createCompany(ana.token, { body: { userName: 'Ana Ruiz' }, bindings })
+    const user = await userRow(ana.userId)
+
+    expect(user?.name).toBe('Ana Ruiz')
+    expect(recorder.sent).toEqual([
+      expect.objectContaining({
+        kind: 'person',
+        shardId: SHARD,
+        userId: ana.userId,
+        name: 'Ana Ruiz',
+        changedAt: user?.updated_at,
+      }),
+    ])
+
+    // My name is written already: a company created without giving it changes nothing of mine.
+    await createCompany(ana.token, { body: { userName: undefined }, bindings })
+    expect(recorder.sent).toHaveLength(1)
+  })
+})

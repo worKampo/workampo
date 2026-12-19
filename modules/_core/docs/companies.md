@@ -758,6 +758,40 @@ Rule: Las personas de una empresa viven en su shard: DB_GLOBAL guarda un índice
     When pido mis empresas
     Then veo "northwind" y "sol-bakery" con su rol, paginadas como hasta ahora, y no "clinica-norte"
 
+@wip(#455)
+Rule: Las copias de mis datos y de los de la empresa en su shard se ponen al día por una cola, nunca vuelven atrás, y el cron diario arregla lo que falte
+
+  @id:companies-455-5
+  Example: Un cambio de mis datos deja un mensaje por shard
+    Given soy miembro de dos empresas del mismo shard
+    When cambian mis datos (mi email al entrar con un email verificado nuevo, o mi nombre al darlo al crear empresa)
+    Then queda un mensaje en la cola para ese shard, con el valor nuevo y la fecha del cambio
+
+  @id:companies-455-6
+  Example: El consumidor escribe la copia y no vuelve atrás
+    Given un mensaje con mi nombre "Ana Ruiz" y la fecha T2
+    When el consumidor lo procesa
+    Then mis miembros de ese shard muestran "Ana Ruiz"
+    And un mensaje repetido, o uno atrasado con la fecha T1 anterior, no cambia la copia
+
+  @id:companies-455-7
+  Example: Un mensaje que agota los reintentos acaba en la cola de fallidos y el cron lo recupera
+    Given un mensaje que falla en todos sus reintentos
+    Then acaba en la cola de fallidos y queda guardado
+    When pasa el cron diario
+    Then la copia queda escrita y el mensaje guardado se borra
+
+  @id:companies-455-8
+  Example: El cron arregla una copia atrasada aunque nunca se enviara su mensaje
+    Given mi copia en el shard es anterior a mis datos en DB_GLOBAL
+    When pasa el cron diario
+    Then la copia queda al día
+
+  @id:companies-455-9
+  Example: El nombre y el logo de la empresa llegan a su unidad raíz
+    When cambian el nombre o el logo de "Northwind" en core_companies
+    Then la unidad raíz de su shard los muestra, con las mismas reglas de E12 a E14
+
 ```
 
 ## Terms

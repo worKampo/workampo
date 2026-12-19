@@ -47,7 +47,8 @@ test('creates only what is missing and prints the IDs per environment', () => {
   const { run, calls } = fakeWrangler(['global-stg', 'landings-prod'])
   const ids = provision(run)
 
-  const creates = calls.filter((args) => args.includes('create'))
+  // D1 and KV only: the queues have their own tests below.
+  const creates = calls.filter((args) => args.includes('create') && args[0] !== 'queues')
   assert.equal(creates.length, 4)
   for (const args of creates.filter((a) => a[0] === 'd1'))
     assert.deepEqual(args.slice(-2), ['--jurisdiction', 'eu'])
@@ -91,4 +92,30 @@ test('checkJurisdictions accepts eu without warning', () => {
   const [resource] = RESOURCES
   const existing = new Map([[`d1:${resource.name}`, { id: 'x', entry: { jurisdiction: 'eu' } }]])
   checkJurisdictions([resource], { existing, warn: () => assert.fail('no warning expected') })
+})
+
+// Ticket #455 (ADR-0096): the copy queue and its dead-letter queue per environment, created in the EU like
+// D1, since a message carries a person's data. First wave: provision.mjs creates no queue yet (T11).
+const QUEUES = ['copies-stg', 'copies-dlq-stg', 'copies-prod', 'copies-dlq-prod']
+const T11 = 'T11 of #455: provision.mjs creates the queues'
+
+test('lists the copy queue and its dead-letter queue for each environment', { todo: T11 }, () => {
+  assert.deepEqual(
+    RESOURCES.filter((r) => r.kind === 'queue')
+      .map((r) => r.name)
+      .sort(),
+    [...QUEUES].sort(),
+  )
+})
+
+test('creates each queue with wrangler queues create and the EU jurisdiction', {
+  todo: T11,
+}, () => {
+  const queues = RESOURCES.filter((r) => r.kind === 'queue')
+  assert.equal(queues.length, QUEUES.length)
+  for (const resource of queues) {
+    const args = createArgs(resource)
+    assert.deepEqual(args.slice(0, 3), ['queues', 'create', resource.name], resource.name)
+    assert.deepEqual(args.slice(-2), ['--jurisdiction', 'eu'], resource.name)
+  }
 })
