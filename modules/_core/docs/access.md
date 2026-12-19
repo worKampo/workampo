@@ -291,6 +291,7 @@ Rule: El nombre de la persona solo lo cambia ella; entrar no lo pisa
 ## Terms
 
 - [user](../../../docs/glossary.md#user)
+- [code (`altKey`)](../../../docs/glossary.md#code-altkey)
 - [staff](../../../docs/glossary.md#staff)
 - [company](../../../docs/glossary.md#company)
 

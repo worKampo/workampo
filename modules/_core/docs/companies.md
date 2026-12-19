@@ -767,6 +767,8 @@ Rule: Las personas de una empresa viven en su shard: DB_GLOBAL guarda un índice
 - [slug](../../../docs/glossary.md#slug)
 - [user](../../../docs/glossary.md#user)
 - [membership](../../../docs/glossary.md#membership)
+- [member](../../../docs/glossary.md#member)
+- [code (`altKey`)](../../../docs/glossary.md#code-altkey)
 - [role](../../../docs/glossary.md#role)
 - [staff](../../../docs/glossary.md#staff)
 - [unit](../../../docs/glossary.md#unit)
