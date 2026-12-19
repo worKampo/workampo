@@ -17,6 +17,7 @@ const COMMANDS = [
   'verify',
   'run',
   'review',
+  'progress',
   'merge',
   'issue',
   'board',
@@ -127,7 +128,7 @@ export function parseArgs(argv) {
   if (['inbox', 'pr', 'sync', 'run', 'next', 'order'].includes(command) && args.numbers.length)
     throw new Error(`${command} takes no issue numbers.`)
   if (
-    ['start', 'close', 'verify', 'review', 'merge'].includes(command) &&
+    ['start', 'close', 'verify', 'review', 'progress', 'merge'].includes(command) &&
     args.numbers.length !== 1
   )
     throw new Error(`${command} takes one issue number.`)
@@ -182,6 +183,7 @@ export function parseArgs(argv) {
       ? ISSUE_OPTIONS[args.subcommand]
       : ({
           pr: ['title', 'bodyFile'],
+          progress: ['bodyFile'],
           close: ['learning'],
           block: ['by'],
           board: ['after'],

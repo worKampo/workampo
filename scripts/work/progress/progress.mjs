@@ -1,0 +1,49 @@
+import { actor, latestProgress, PROGRESS_HEADING, readComments } from '../github-cli.mjs'
+import { refuse, textProblems } from '../issue/issue-checks.mjs'
+
+// From `pnpm work pr` on, the PR's "Progress" comment is the ticket's state and `.work/PROGRESS.md`
+// is gone (docs/procedures/progress.md): this edits the App's newest one, or posts the first.
+export function progress(io, { args, config }) {
+  const repo = config.github.repository
+  const [number] = args.numbers
+  if (!args.bodyFile) throw new Error('progress needs --body-file.')
+  const body = io.readFile(args.bodyFile)
+  const firstLine = (body ?? '').split('\n')[0]
+  refuse([
+    ...(PROGRESS_HEADING.test(firstLine)
+      ? []
+      : [`body: the first line must be the "# Progress" heading, not "${firstLine.trim()}".`]),
+    ...textProblems('body', body),
+  ])
+  const act = actor(args, io)
+  const app = config.github.agentsApp.name
+  const old = latestProgress(readComments(io, { repository: repo, number }), [
+    { login: `${app}[bot]`, type: 'Bot' },
+  ])
+  let url
+  if (old) {
+    act('gh', [
+      'api',
+      '-X',
+      'PATCH',
+      `repos/${repo}/issues/comments/${old.id}`,
+      '-F',
+      `body=@${args.bodyFile}`,
+    ])
+    url = old.html_url
+  } else
+    url =
+      act('gh', [
+        'pr',
+        'comment',
+        String(number),
+        '--repo',
+        repo,
+        '--body-file',
+        args.bodyFile,
+      ]).trim() || null
+  const data = { number, url, replaced: Boolean(old) }
+  if (args.json) io.log(JSON.stringify(args.dryRun ? { ...data, dryRun: true } : data))
+  else if (!args.dryRun)
+    io.log(`${old ? 'Updated' : 'Posted'} the Progress comment of PR #${number}: ${url}`)
+}

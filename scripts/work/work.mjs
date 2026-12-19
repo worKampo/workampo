@@ -25,6 +25,7 @@ import { merge } from './merge/merge.mjs'
 import { next } from './next/next.mjs'
 import { order } from './order/order.mjs'
 import { pr } from './pr/pr.mjs'
+import { progress } from './progress/progress.mjs'
 import { block, subIssue } from './relations/relations.mjs'
 import { resume } from './resume/resume.mjs'
 import { review } from './review/review.mjs'
@@ -149,11 +150,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         if (args.reply) assertIdentity(config, io)
         return review(io, { args, config })
       },
+      progress,
       merge,
     }
     if (!['help', 'run'].includes(args.command)) ensureAppToken(io)
     // A GH_TOKEN already set is not trusted: the write verbs check it is the App's.
-    if (['issue', 'board', 'block', 'sub-issue', 'merge'].includes(args.command) && !args.dryRun)
+    if (
+      ['issue', 'board', 'block', 'sub-issue', 'progress', 'merge'].includes(args.command) &&
+      !args.dryRun
+    )
       assertIdentity(config, io)
     await commands[args.command](io, { args, config })
   }
