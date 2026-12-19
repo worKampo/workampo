@@ -13,6 +13,7 @@ import {
   unstubScreen,
 } from '../test-support/ui/sample-screen.test-support'
 import { renderTable } from './table.test-support'
+import { rowOpener } from './table-rows'
 
 // #395, «Orden, columnas y páginas» and «Orden por defecto de las tablas»: the table, its headers and its columns.
 
@@ -171,4 +172,20 @@ it('#395 a click on a card opens it, and its checkbox does not', async () => {
   fireEvent.click(card)
 
   expect(onRowOpen).toHaveBeenCalledExactlyOnceWith(MEMBERS[1])
+})
+
+it('#395 a click that reaches the row from a portal (a row menu item) does not open it', () => {
+  const onRowOpen = vi.fn()
+  const open = rowOpener(MEMBERS[1], onRowOpen)
+  const tr = document.createElement('tr')
+  const cell = tr.appendChild(document.createElement('td'))
+  const portaled = document.body.appendChild(document.createElement('div'))
+  portaled.setAttribute('role', 'menuitemradio')
+
+  open?.({ target: portaled, currentTarget: tr })
+  expect(onRowOpen).not.toHaveBeenCalled()
+  open?.({ target: cell, currentTarget: tr })
+
+  expect(onRowOpen).toHaveBeenCalledExactlyOnceWith(MEMBERS[1])
+  portaled.remove()
 })

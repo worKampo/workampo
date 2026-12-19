@@ -146,14 +146,18 @@ export function useClosedBranches(signature: string) {
   return { closed: new Set(ids), toggle }
 }
 
-const INTERACTIVE = 'a, button, input, label, select, textarea, [role="button"], [role="menuitem"]'
+const INTERACTIVE =
+  'a, button, input, label, select, textarea, [role="button"], [role^="menuitem"], [role="menu"]'
 
-// A click on a row or card opens its record, unless it came from a control inside it.
+// A click on a row or card opens its record, unless it came from a control inside it, or from
+// outside its DOM: React bubbles a portal's clicks (a row menu's items) through the row.
 export function rowOpener<Row>(row: Row, onRowOpen: ((row: Row) => void) | undefined) {
   if (!onRowOpen) return undefined
 
   return (event: { target: EventTarget | null; currentTarget: Element }) => {
-    const control = (event.target as Element | null)?.closest(INTERACTIVE)
+    const target = event.target instanceof Element ? event.target : null
+    if (!target || !event.currentTarget.contains(target)) return
+    const control = target.closest(INTERACTIVE)
     if (control && event.currentTarget.contains(control)) return
     onRowOpen(row)
   }
