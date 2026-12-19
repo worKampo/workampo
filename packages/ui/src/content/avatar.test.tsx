@@ -57,9 +57,8 @@ it('E6 an image wins while it loads, and falls back to the initials when it fail
 })
 
 // Ticket #407: the small company avatar of the unit picker's rows and button.
-it.fails('B7 size sm is a 20 px square with a small radius and 9 px initials, for the company kind', () => {
+it('B7 size sm is a 20 px square with a small radius and 9 px initials, for the company kind', () => {
   const md = avatarOf(<Avatar kind="company" name="Northwind Logistics" />)
-  // @ts-expect-error size "sm" does not exist yet: the implementer removes this line with the type
   const sm = avatarOf(<Avatar kind="company" name="Northwind Logistics" size="sm" />)
 
   expect(sm.className).toContain('size-5')
@@ -72,8 +71,7 @@ it.fails('B7 size sm is a 20 px square with a small radius and 9 px initials, fo
   expect(md.className).toContain('size-8')
 })
 
-it.fails('B7 the small company avatar keeps the colour of its initials, and is decorative', () => {
-  // @ts-expect-error size "sm" does not exist yet: the implementer removes this line with the type
+it('B7 the small company avatar keeps the colour of its initials, and is decorative', () => {
   const sm = avatarOf(<Avatar kind="company" name="Laura Olmo" size="sm" />)
   const md = avatarOf(<Avatar kind="company" name="Laura Olmo" />)
   const colour = (avatar: Element) => avatar.className.match(/bg-avatar-\d-bg/)?.[0]

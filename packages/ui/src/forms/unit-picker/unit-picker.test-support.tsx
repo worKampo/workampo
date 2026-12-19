@@ -1,51 +1,14 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { type ComponentType, useState } from 'react'
+import { useState } from 'react'
 import { renderToString } from 'react-dom/server'
 import { expect, onTestFinished, vi } from 'vitest'
 import { Avatar } from '../../content/avatar'
-
-// Ticket #407: the unit picker of packages/ui. It does not exist yet, so it is loaded at run time: a static
-// import would stop the whole file and the type checker would reject it. The types below are the contract
-// of .work/tasks.md; the implementer turns the loader into a plain import of `./unit-picker` and keeps them.
-export type UnitPickerOption = {
-  id: string
-  name: string
-  depth: number
-  path?: string
-  note?: string
-  avatarName?: string
-  generic?: boolean
-}
-
-export type UnitPickerLabels = {
-  search: string
-  noMatch: string
-  fold: (name: string) => string
-  unfold: (name: string) => string
-}
-
-export type UnitPickerProps = {
-  options: UnitPickerOption[]
-  value: string | undefined
-  onChange: (id: string) => void
-  labels: UnitPickerLabels
-  buttonLabel?: (option: UnitPickerOption) => string
-  placeholder?: string
-  variant?: 'field' | 'chip'
-  tooltip?: string
-  'aria-label'?: string
-  id?: string
-  'aria-invalid'?: true
-  'aria-describedby'?: string
-}
-
-export async function loadUnitPicker() {
-  const path = './unit-picker'
-  const module: { UnitPicker: ComponentType<UnitPickerProps> } = await import(
-    /* @vite-ignore */ path
-  )
-  return module.UnitPicker
-}
+import {
+  UnitPicker,
+  type UnitPickerLabels,
+  type UnitPickerOption,
+  type UnitPickerProps,
+} from './unit-picker'
 
 export const LABELS: UnitPickerLabels = {
   search: 'Buscar unidad',
@@ -55,7 +18,7 @@ export const LABELS: UnitPickerLabels = {
 }
 
 const ROOT = 'Northwind Logistics'
-export const NAMES = [ROOT, 'Norte', 'Almacén Bilbao', 'Muelle 2', 'Sur', 'Sevilla']
+const NAMES = [ROOT, 'Norte', 'Almacén Bilbao', 'Muelle 2', 'Sur', 'Sevilla']
 
 // In tree order, as the caller sends them.
 export const TREE: UnitPickerOption[] = [
@@ -89,24 +52,22 @@ export function renderPicker(
 ) {
   const onChange = vi.fn<(id: string) => void>()
   const { value: initial, ...rest } = props
-  return loadUnitPicker().then((UnitPicker) => {
-    function Harness() {
-      const [value, setValue] = useState(initial)
-      return (
-        <UnitPicker
-          options={TREE}
-          labels={LABELS}
-          {...rest}
-          value={value}
-          onChange={(id) => {
-            onChange(id)
-            setValue(id)
-          }}
-        />
-      )
-    }
-    return { onChange, Picker: Harness, ...render(<Harness />) }
-  })
+  function Harness() {
+    const [value, setValue] = useState(initial)
+    return (
+      <UnitPicker
+        options={TREE}
+        labels={LABELS}
+        {...rest}
+        value={value}
+        onChange={(id) => {
+          onChange(id)
+          setValue(id)
+        }}
+      />
+    )
+  }
+  return { onChange, Picker: Harness, ...render(<Harness />) }
 }
 
 export function pickerButton() {
