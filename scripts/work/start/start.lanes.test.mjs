@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { BRANCH_15 } from '../test-support/fixtures.mjs'
-import { inOrder, joined, refusal, slashes, TICKET_DIR } from '../work-test-support.mjs'
+import { inOrder, refusal, slashes, TICKET_DIR } from '../work-test-support.mjs'
 import { start } from './start.mjs'
 import { effects, orderResponses, prd, said, sub, TICKET } from './start.test-support.mjs'
 import {
@@ -69,7 +69,7 @@ test('start: the folder already on the ticket branch is used, even when the othe
   )
   assert.equal(error, null)
   assert.ok(!added(io).length, added(io).join('\n'))
-  assert.ok(joined(io).some((c) => c.startsWith(`git -C ${TICKET2} add -- .work/PROGRESS.md`)))
+  assert.ok(Object.keys(io.writes).includes(`${TICKET2}/.work/PROGRESS.md`), Object.keys(io.writes))
 })
 
 test('start: a ticket already in a folder is not refused by the lane limit', async () => {
@@ -128,6 +128,16 @@ test('start: with no free ticket folder it is refused naming each folder and its
 test('start: another open ticket of the same lane in a folder refuses it, naming the ticket, lane and folder', async () => {
   const result = await go({}, { ticket: { branch: BRANCH_9 }, occupants: PRODUCT_9 })
   assert.match(nothingDone(result), /#9 of the product lane is in progress in the folder ticket\b/)
+})
+
+test('start: another ticket of the same lane whose PR is open waits for review and does not refuse it', async () => {
+  const lanes = orderResponses({ openPrds: PRDS, subIssues: { 12: [sub(15)] }, openPrs: [9] })
+  const { io, error } = await go(lanes, { ticket: { branch: BRANCH_9 }, occupants: PRODUCT_9 })
+  assert.equal(error, null)
+  assert.ok(
+    added(io).some((c) => c.includes(BRANCH_15)),
+    effects(io).join('\n'),
+  )
 })
 
 test('start: a started ticket entering a folder is refused when its PRD cannot be read', async () => {

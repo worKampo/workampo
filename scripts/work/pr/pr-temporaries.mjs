@@ -1,6 +1,6 @@
 import { join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { PROGRESS_FILE, tryRun } from '../github-cli.mjs'
+import { isProgressOf, PROGRESS_FILE, tryRun } from '../github-cli.mjs'
 import { tagIssue } from './pr-text.mjs'
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
@@ -26,8 +26,15 @@ export function readTemporaries(number, io) {
   let ref = null
   if (isInHead) ref = 'HEAD'
   else if (removal) ref = `${removal}^`
-  const read = (file) =>
-    ref ? tryRun(io, { command: 'git', args: ['show', `${ref}:${file}`] }) : null
+  // .work/ is git-ignored now (plan of 2026-12-19): the folder's copy first, history for older
+  // branches. Only when the folder's progress is this ticket's: an earlier ticket's is not read.
+  const progressPath = join(ROOT, PROGRESS_FILE)
+  const isOwn = io.exists(progressPath) && isProgressOf(io.readFile(progressPath), number)
+  const read = (file) => {
+    const path = join(ROOT, file)
+    if (isOwn && io.exists(path)) return io.readFile(path)
+    return ref ? tryRun(io, { command: 'git', args: ['show', `${ref}:${file}`] }) : null
+  }
   return {
     isInHead,
     read,
@@ -35,6 +42,12 @@ export function readTemporaries(number, io) {
     plan: read(PLAN_FILE),
     tasks: read(TASKS_FILE),
   }
+}
+
+// From the PR's "Progress" comment on, that comment is the state: the folder's copy would mislead a
+// session that resumes after a compaction (.claude/hooks/after-compact.mjs reads it first).
+export function dropFolderProgress(io, args) {
+  if (!args.dryRun) io.remove?.(join(ROOT, PROGRESS_FILE))
 }
 
 export function readSummary(io, { path, saved }) {

@@ -6,7 +6,6 @@ import { BRANCH_15, CONFIG, ISSUE_15, PROGRESS } from '../test-support/fixtures.
 import { inOrder, joined, ranIn, slashes } from '../work-test-support.mjs'
 import { progressText, slugify, start } from './start.mjs'
 import {
-  commitMessage,
   effects,
   installAt,
   MASTER_SHA,
@@ -43,7 +42,7 @@ test('start refuses an issue without size: or closed, before writing anything', 
   assert.deepEqual(writeCalls(wrongUser), [])
 })
 
-test('start creates the branch from master without switching, adds the ticket folder on it, commits PROGRESS.md there, moves the card, pushes with the App token', () => {
+test('start creates the branch from master without switching, adds the ticket folder on it, writes PROGRESS.md there without a commit, moves the card, pushes with the App token', () => {
   const io = startIo({}, { env: { GH_TOKEN: TOKEN } })
   start(io, { args: { numbers: [15] }, config: CONFIG })
   const done = effects(io)
@@ -53,8 +52,6 @@ test('start creates the branch from master without switching, adds the ticket fo
       `git branch --no-track ${BRANCH_15} ${MASTER_SHA}`,
       'git worktree prune',
       `git worktree add ${TICKET} ${BRANCH_15}`,
-      `git -C ${TICKET} add -- .work/PROGRESS.md`,
-      `git -C ${TICKET} commit -m chore: start ticket 15\n\nRefs: #15\nPRD: #12`,
       `git push https://github.com/worKampo/workampo.git ${BRANCH_15}`,
     ]),
     done.join('\n'),
@@ -159,13 +156,26 @@ test('start switches a clean ticket folder on another branch with git -C, never 
     inOrder(done, [
       `git branch --no-track ${BRANCH_15} ${MASTER_SHA}`,
       `git -C ${TICKET} switch ${BRANCH_15}`,
-      `git -C ${TICKET} add -- .work/PROGRESS.md`,
     ]),
     done.join('\n'),
   )
   assert.ok(!done.some((c) => c.startsWith('git worktree add')))
   assert.deepEqual(switchesMain(io), [])
   assert.equal(ranIn(io, installAt(io)), TICKET)
+})
+
+test("start removes what an earlier ticket left in .work/ of the folder, then writes this ticket's progress", () => {
+  const older = PROGRESS.replace('Ticket #9 automation', 'Ticket #12 invite-by-email')
+  const io = startIo(CLOSED_12, {
+    ticket: { branch: 'feature/12-invite-by-email' },
+    files: { [`${TICKET}/.work/PROGRESS.md`]: older, [`${TICKET}/.work/tasks.md`]: '# Tasks\n' },
+  })
+  const removed = []
+  io.remove = (path) => removed.push(slashes(path))
+  start(io, { args: { numbers: [15] }, config: CONFIG })
+  for (const file of ['PROGRESS.md', 'plan.md', 'tasks.md'])
+    assert.ok(removed.includes(`${TICKET}/.work/${file}`), removed.join('\n'))
+  assert.match(io.writes[`${TICKET}/.work/PROGRESS.md`], /Ticket #15 /)
 })
 
 test('start with uncommitted changes in the current folder still starts: only the ticket folder counts', () => {
@@ -207,7 +217,6 @@ test('start: S goes to Build, bugs to bugfix/, the parent comes from the sub-iss
   )
   assert.deepEqual(switchesMain(rerun), [])
   assert.ok(!writes.some((c) => c.startsWith('gh issue develop')))
-  assert.match(commitMessage(io), /Refs: #15\nPRD: #7$/)
   assert.match(
     io.writes[`${TICKET}/.work/PROGRESS.md`] ?? '',
     /^PRD #7 · Ticket #15 .*\nStep: Build › Implement$/m,
@@ -305,7 +314,8 @@ test('start --dry-run prints every action, writes nothing and never prints the t
   assert.ok(!out.includes('gh issue develop'))
   assert.match(out, /Would run: git fetch https:\/\/github\.com\/worKampo\/workampo\.git /)
   assert.match(out, /Would write \S*\.work\/PROGRESS\.md:\n# Progress/)
-  assert.match(out, /Would run: git (-C \S+ )?commit -m "chore: start ticket 15/)
+  // .work/ is git-ignored: start commits nothing.
+  assert.doesNotMatch(out, /Would run: git (-C \S+ )?(add|commit) /)
   assert.match(out, /Would move the board card to Define/)
   assert.match(
     out,

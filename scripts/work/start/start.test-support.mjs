@@ -31,11 +31,6 @@ export const refinementComment = (date) => ({
 })
 export const RECENT_REFINEMENT = refinementComment('2026-11-10T09:00:00Z')
 
-export const commitMessage = (io) => {
-  const call = io.calls.find((c) => c[0] === 'git' && c.includes('commit'))
-  return call?.[call.indexOf('-m') + 1]
-}
-
 // Ticket 392: the reads of the order check, served as the jq filters of the Notes would print them.
 const R = CONFIG.github.repository
 export const sub = (number, state = 'open') => ({ number, id: 1000 + number, state })
@@ -55,6 +50,7 @@ export function orderResponses({
   subIssues = { 12: [sub(15)] },
   openPrds = ORDER_PRDS,
   milestones = {},
+  openPrs = [],
 } = {}) {
   const titles = {
     ...Object.fromEntries(openPrds.map((p) => [p.number, p.milestone?.title ?? ''])),
@@ -78,6 +74,10 @@ export function orderResponses({
       ]),
     ),
     [`gh api --paginate repos/${R}/issues?`]: openPrds.map((p) => JSON.stringify(p)).join('\n'),
+    // The open PRs of tickets waiting for review, as openPrsArgs prints them.
+    [`gh api repos/${R}/pulls?state=open`]: openPrs
+      .map((n) => JSON.stringify({ number: 900 + n, url: '', ref: `feature/${n}-x`, repo: R }))
+      .join('\n'),
   }
 }
 

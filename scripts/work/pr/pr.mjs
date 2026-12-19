@@ -21,8 +21,15 @@ import { findWorkLog } from '../verify/verification-list.mjs'
 import { machineAccount, openAsMachine } from './machine-account.mjs'
 import { countReviewable, reviewWarnings } from './pr-coderabbit.mjs'
 import { markParts, opensItself, partOf, triesMachineAccount } from './pr-parts.mjs'
-import { readSummary, readTemporaries, removalMessage, tagSpecs } from './pr-temporaries.mjs'
 import {
+  dropFolderProgress,
+  readSummary,
+  readTemporaries,
+  removalMessage,
+  tagSpecs,
+} from './pr-temporaries.mjs'
+import {
+  numberOf,
   PLACEHOLDER,
   personLines,
   prBody,
@@ -186,14 +193,8 @@ export function pr(io, { args, config }) {
   }
   if (saved.plan && !comments.some((c) => isHeadedBy(c, { heading: PLAN_HEADING, authors })))
     comment(`# Plan\n\n${saved.plan.trim()}\n`)
-  if (saved.progress && !latestProgress(comments, authors))
-    comment(progressComment(saved.progress, saved.tasks))
+  const hasProgress = Boolean(latestProgress(comments, authors))
+  if (saved.progress && !hasProgress) comment(progressComment(saved.progress, saved.tasks))
+  if (saved.progress || hasProgress) dropFolderProgress(io, args)
   moveCard(io, { issueUrl: issue.url, column: 'Review', args, config })
-}
-
-function numberOf(url) {
-  const number = Number(url.match(/\/pull\/(\d+)$/)?.[1])
-  if (!number) throw new Error(`gh pr create gave no PR URL: "${url}".`)
-
-  return number
 }

@@ -58,6 +58,17 @@ test('E1: the App adds the labels through the API, after the PR exists and with 
   assert.ok(all.indexOf(created(io)[0]) < all.indexOf(labels))
 })
 
+test("pr removes the folder's PROGRESS.md once the PR's Progress comment is posted", () => {
+  const io = prIo()
+  const removed = []
+  io.remove = (path) => removed.push(path.replace(/\\/g, '/'))
+  pr(io, { args: WITH, config: MODE })
+  assert.ok(
+    removed.some((path) => path.endsWith('/.work/PROGRESS.md')),
+    removed.join('\n'),
+  )
+})
+
 test('E1: Plan and Progress comments and the card go as the App, after the labels', () => {
   const io = prIo()
   pr(io, { args: WITH, config: MODE })

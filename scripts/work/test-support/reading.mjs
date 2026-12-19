@@ -39,14 +39,16 @@ export const READING_FILES = {
   ),
 }
 export const READING_ALL_SIZES = [
-  'docs/process/cycle.md:5-8 Flow by size',
+  'docs/process/cycle.md:3-4 Steps',
   'docs/process/cycle.md:9-10 Mandatory stops',
-  'docs/process/cycle.md:13-14 PR review',
-  'docs/procedures/work.md:4-6 Review',
   'docs/learnings.md:2-3 General',
 ]
+// Only once the PR is open (resume of a ticket with its PR).
+export const READING_AT_PR = [
+  'docs/process/cycle.md:13-14 PR review',
+  'docs/procedures/work.md:4-6 Review',
+]
 export const READING_M_EXTRA = [
-  'docs/process/cycle.md:3-4 Steps',
   'docs/process/cycle.md:11-12 Loops',
   'docs/agents/orchestrator.md:2-3 When to launch a subagent',
   'docs/agents/orchestrator.md:4-5 Waves',

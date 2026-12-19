@@ -150,6 +150,8 @@ describe('GET /api/companies, my role read per shard', () => {
 
     expect(response.status).toBeGreaterThanOrEqual(500)
     expect(await response.text()).not.toContain('Alfa')
-    // The 500 path takes about 1.5 s alone; with the whole suite in parallel it passed 5 s.
+    // Alone it takes under half a second. With every workspace's tests at once (the full `pnpm check`, CI)
+    // the shared workerd pool starves and it passed 5 s: the limit is for that load, not for this test. The
+    // pre-commit runs only the touched workspaces (ADR-0017), so that load comes only before the PR.
   }, 15_000)
 })

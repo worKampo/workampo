@@ -136,3 +136,10 @@ export function personLines({ reason, repo, branch, title, path, labels, warning
     `Then tell the session the PR is open: the session, never you, runs pnpm work pr${part ? ' --part' : ''} again (Plan and Progress comments as the App, card to Review).`,
   ].join('\n')
 }
+
+/** The number of the PR `gh pr create` printed the URL of. */
+export function numberOf(url) {
+  const number = Number(url.match(/\/pull\/(\d+)$/)?.[1])
+  if (!number) throw new Error(`gh pr create gave no PR URL: "${url}".`)
+  return number
+}
