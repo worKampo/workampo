@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { type ReactNode, useState } from 'react'
 import { expect, it } from 'vitest'
-import { AppShell } from './app-shell/app-shell'
-import { LABELS } from './app-shell/test-support/fixtures.test-support'
+import { AppShell } from './app-shell'
+import { LABELS } from './test-support/fixtures.test-support'
 
 // First wave of #395, «Ancho de la página de una tabla»: `layout/page-width.tsx` does not exist yet. Contract:
 // `usePageWidth(px: number | null)`, called by a page, asks the app shell for its width. None (or null): 880 px, the
@@ -50,13 +50,13 @@ it('#395 a page that asks for nothing stays at 880 px (max-w-220), as today', as
   expect(classes()).toContain('max-w-220')
 })
 
-it.fails('#395 a page that asks for null stays at 880 px too', async () => {
+it('#395 a page that asks for null stays at 880 px too', async () => {
   await renderPage({ ask: null })
 
   expect(classes()).toContain('max-w-220')
 })
 
-it.fails('#395 a table page leaves 880 px and asks from --page-table up to its columns', async () => {
+it('#395 a table page leaves 880 px and asks from --page-table up to its columns', async () => {
   await renderPage({ ask: 1500 })
 
   expect(classes()).not.toContain('max-w-220')
@@ -65,14 +65,14 @@ it.fails('#395 a table page leaves 880 px and asks from --page-table up to its c
   expect(style).toContain('1500px')
 })
 
-it.fails('#395 a page that asks for less than 1280 px still starts from --page-table', async () => {
+it('#395 a page that asks for less than 1280 px still starts from --page-table', async () => {
   await renderPage({ ask: 900 })
 
   expect(classes()).not.toContain('max-w-220')
   expect(main().getAttribute('style')).toContain('var(--page-table)')
 })
 
-it.fails('#395 the width follows the number the page asks for', async () => {
+it('#395 the width follows the number the page asks for', async () => {
   const usePageWidth = await loadHook()
   function Page({ px }: { px: number }) {
     usePageWidth(px)
@@ -88,7 +88,7 @@ it.fails('#395 the width follows the number the page asks for', async () => {
   expect(main().getAttribute('style')).not.toContain('1400px')
 })
 
-it.fails('#395 leaving the page gives the width back: 880 px again', async () => {
+it('#395 leaving the page gives the width back: 880 px again', async () => {
   const usePageWidth = await loadHook()
   function Page() {
     usePageWidth(1500)

@@ -40,7 +40,7 @@ async function renderSub() {
   return { onSelect, trigger: screen.getByRole('menuitem', { name: 'Columnas visibles' }) }
 }
 
-it.fails('#395 the trigger is a menu item that says it opens a menu, and the submenu starts closed', async () => {
+it('#395 the trigger is a menu item that says it opens a menu, and the submenu starts closed', async () => {
   const { trigger } = await renderSub()
 
   expect(trigger.getAttribute('aria-haspopup')).toBe('menu')
@@ -48,7 +48,7 @@ it.fails('#395 the trigger is a menu item that says it opens a menu, and the sub
   expect(screen.queryByRole('menuitem', { name: 'Nombre' })).toBeNull()
 })
 
-it.fails('#395 ArrowRight on the trigger opens the submenu', async () => {
+it('#395 ArrowRight on the trigger opens the submenu', async () => {
   const { trigger } = await renderSub()
 
   fireEvent.keyDown(trigger, { key: 'ArrowRight' })
@@ -58,7 +58,7 @@ it.fails('#395 ArrowRight on the trigger opens the submenu', async () => {
   expect(trigger.getAttribute('aria-expanded')).toBe('true')
 })
 
-it.fails('#395 a click on the trigger opens it and Escape in the submenu closes only the submenu', async () => {
+it('#395 a click on the trigger opens it and Escape in the submenu closes only the submenu', async () => {
   const { trigger } = await renderSub()
 
   fireEvent.click(trigger)
@@ -69,7 +69,7 @@ it.fails('#395 a click on the trigger opens it and Escape in the submenu closes 
   expect(screen.getByRole('menuitem', { name: 'Exportar' })).toBeTruthy()
 })
 
-it.fails('#395 choosing an item of the submenu runs its action', async () => {
+it('#395 choosing an item of the submenu runs its action', async () => {
   const { trigger, onSelect } = await renderSub()
 
   fireEvent.keyDown(trigger, { key: 'ArrowRight' })

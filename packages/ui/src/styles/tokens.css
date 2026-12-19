@@ -18,7 +18,11 @@
   --motion-section: 150ms;
   --motion-unfold: 180ms;
   --motion-slow: 200ms;
+  --motion-flash: 1.6s;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
+
+  /* the width a table page starts from; it grows with the columns up to the screen */
+  --page-table: 1280px;
 
   /* surfaces */
   --bg: #ffffff;

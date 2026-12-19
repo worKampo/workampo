@@ -33,20 +33,20 @@ async function renderCheckbox(props: Partial<CheckboxProps> = {}) {
   }
 }
 
-it.fails('#395 is a checkbox with an accessible name, unchecked by default', async () => {
+it('#395 is a checkbox with an accessible name, unchecked by default', async () => {
   const { box } = await renderCheckbox()
 
   expect(box.checked).toBe(false)
   expect(box.indeterminate).toBe(false)
 })
 
-it.fails('#395 reflects checked', async () => {
+it('#395 reflects checked', async () => {
   const { box } = await renderCheckbox({ checked: true })
 
   expect(box.checked).toBe(true)
 })
 
-it.fails('#395 indeterminate is mixed for assistive technology and is not checked', async () => {
+it('#395 indeterminate is mixed for assistive technology and is not checked', async () => {
   const { box } = await renderCheckbox({ checked: 'indeterminate' })
 
   expect(box.indeterminate).toBe(true)
@@ -54,7 +54,7 @@ it.fails('#395 indeterminate is mixed for assistive technology and is not checke
   expect(box.getAttribute('aria-checked')).toBe('mixed')
 })
 
-it.fails('#395 a click reports the next value', async () => {
+it('#395 a click reports the next value', async () => {
   const { box, onCheckedChange } = await renderCheckbox()
 
   fireEvent.click(box)
@@ -62,7 +62,7 @@ it.fails('#395 a click reports the next value', async () => {
   expect(onCheckedChange).toHaveBeenCalledExactlyOnceWith(true)
 })
 
-it.fails('#395 a click on a checked one reports false', async () => {
+it('#395 a click on a checked one reports false', async () => {
   const { box, onCheckedChange } = await renderCheckbox({ checked: true })
 
   fireEvent.click(box)
@@ -70,7 +70,7 @@ it.fails('#395 a click on a checked one reports false', async () => {
   expect(onCheckedChange).toHaveBeenCalledExactlyOnceWith(false)
 })
 
-it.fails('#395 a click on an indeterminate one chooses it (reports true)', async () => {
+it('#395 a click on an indeterminate one chooses it (reports true)', async () => {
   const { box, onCheckedChange } = await renderCheckbox({ checked: 'indeterminate' })
 
   fireEvent.click(box)
@@ -78,7 +78,7 @@ it.fails('#395 a click on an indeterminate one chooses it (reports true)', async
   expect(onCheckedChange).toHaveBeenCalledExactlyOnceWith(true)
 })
 
-it.fails('#395 a disabled one does not report and says so', async () => {
+it('#395 a disabled one does not report and says so', async () => {
   const { box, onCheckedChange } = await renderCheckbox({ disabled: true })
 
   fireEvent.click(box)
@@ -87,7 +87,7 @@ it.fails('#395 a disabled one does not report and says so', async () => {
   expect(onCheckedChange).not.toHaveBeenCalled()
 })
 
-it.fails('#395 the touch area is 44 px (ticket 209)', async () => {
+it('#395 the touch area is 44 px (ticket 209)', async () => {
   const { box } = await renderCheckbox()
 
   const classes = `${box.className} ${box.parentElement?.className ?? ''}`

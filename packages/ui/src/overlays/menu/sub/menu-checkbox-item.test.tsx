@@ -44,7 +44,7 @@ async function renderItems({
   return screen.findByRole('menu')
 }
 
-it.fails('#395 each item is a menuitemcheckbox with aria-checked', async () => {
+it('#395 each item is a menuitemcheckbox with aria-checked', async () => {
   await renderItems()
 
   const items = screen.getAllByRole('menuitemcheckbox')
@@ -52,7 +52,7 @@ it.fails('#395 each item is a menuitemcheckbox with aria-checked', async () => {
   expect(items.map((item) => item.getAttribute('aria-checked'))).toEqual(['true', 'true', 'false'])
 })
 
-it.fails('#395 choosing an item reports the opposite value', async () => {
+it('#395 choosing an item reports the opposite value', async () => {
   const onCheckedChange = vi.fn()
   await renderItems({ onCheckedChange })
 
@@ -60,7 +60,7 @@ it.fails('#395 choosing an item reports the opposite value', async () => {
   expect(onCheckedChange).toHaveBeenLastCalledWith(true)
 })
 
-it.fails('#395 an unchecking click reports false', async () => {
+it('#395 an unchecking click reports false', async () => {
   const onCheckedChange = vi.fn()
   await renderItems({ onCheckedChange })
 
@@ -69,7 +69,7 @@ it.fails('#395 an unchecking click reports false', async () => {
   expect(onCheckedChange).toHaveBeenLastCalledWith(false)
 })
 
-it.fails('#395 a disabled item is aria-disabled and does not report', async () => {
+it('#395 a disabled item is aria-disabled and does not report', async () => {
   const onCheckedChange = vi.fn()
   await renderItems({ onCheckedChange })
   const locked = screen.getByRole('menuitemcheckbox', { name: 'Nombre' })
