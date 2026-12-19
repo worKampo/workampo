@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, inArray, isNull, lt, or } from 'drizzle-orm'
+import { and, asc, eq, gt, gte, inArray, isNull, lt, or, sql } from 'drizzle-orm'
 import { units } from '#server/db/schema/shard.d1'
 import { shardClient } from '../../_shared/_repo/shard.d1.repo'
 
@@ -72,16 +72,30 @@ export async function unitRepo(env: { DB_GLOBAL: D1Database }, shardId: string) 
       if (first) await db.batch([first, ...rest])
     },
 
-    // A page of the shard's root units by company id, with the date of their copy.
-    rootsPage: ({ after, limit }: { after: string; limit: number }) =>
+    // A page of the shard's root units by company id, with the date of their copy: from the root at
+    // floor(start × roots), or after a cursor and before a bound.
+    rootsPage: ({ start, after = '', before, limit }: PageQuery & { limit: number }) =>
       db
         .select({ tenantId: units.tenantId, copiedAt: units.copiedAt })
         .from(units)
-        .where(and(isNull(units.parentId), gt(units.tenantId, after)))
+        .where(
+          and(
+            isNull(units.parentId),
+            start === undefined ? gt(units.tenantId, after) : gte(units.tenantId, rootAt(start)),
+            before === undefined ? undefined : lt(units.tenantId, before),
+          ),
+        )
         .orderBy(asc(units.tenantId))
         .limit(limit)
         .all(),
   }
 }
+
+type PageQuery = { start?: number; after?: string; before?: string }
+
+// The company id of the root at floor(start × roots), start being a fraction below 1. Written out in full:
+// Drizzle leaves the columns of a one-table select unqualified, which a subquery would read as its own.
+const rootAt = (start: number) =>
+  sql`(SELECT tenant_id FROM core_units WHERE parent_id IS NULL ORDER BY tenant_id LIMIT 1 OFFSET (SELECT CAST(count(*) * ${start} AS INTEGER) FROM core_units WHERE parent_id IS NULL))`
 
 type RootCopy = { tenantId: string; name: string; logoKey: string | null; changedAt: string }

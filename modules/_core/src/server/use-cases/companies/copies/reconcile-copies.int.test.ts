@@ -1,7 +1,11 @@
 import { env } from 'cloudflare:workers'
 import { newEmail } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
+import { newSession } from '../creation/create-company/create-company.test-support'
 import {
+  addChildUnit,
+  addMember,
+  assign,
   captureLogs,
   deadLetters,
   memberCopy,
@@ -24,7 +28,8 @@ import {
 // (1) Replays the dead letters kept in DB_GLOBAL `core_dead_letters` and deletes each one applied; deletes
 // those older than 7 days, reporting their count, never their body. (2) Brings up to date every shard copy
 // older than its source in DB_GLOBAL, whether or not a message was ever sent. (3) The index row
-// (`core_memberships`) takes the shard member's status and strongest role on the root where they differ.
+// (`core_memberships`) takes the shard member's status and strongest role over all their units where
+// they differ.
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -97,11 +102,16 @@ describe('reconcileCopies, the dead letters', () => {
     const logs = captureLogs()
 
     try {
-      await reconcileCopies(env, now)
+      await reconcileCopies(env, { now })
 
       expect((await deadLetters(recent.userId)).results).toHaveLength(1)
       expect((await deadLetters(old.userId)).results).toEqual([])
       expect(logs.text()).not.toContain(secretName)
+      expect(logs.events()).toContainEqual({
+        event: 'copies.apply_failed',
+        kind: 'person',
+        error: expect.any(String),
+      })
     } finally {
       logs.restore()
     }
@@ -172,6 +182,75 @@ describe('reconcileCopies, a copy behind DB_GLOBAL', () => {
     ).toEqual({ status: 'suspended', main_role: 'owner' })
   })
 })
+
+describe('reconcileCopies, the index row of a member', () => {
+  it('@id:companies-455-8 the main role is the strongest over all the units of the member, and none with no role', async () => {
+    const owner = await personWithCompanies(1)
+    const tenantId = owner.companies[0]?.id ?? ''
+    const bea = await newSession()
+    const carl = await newSession()
+    const beaMember = await addMember(tenantId, bea.userId)
+    await addMember(tenantId, carl.userId)
+    const child = await addChildUnit(tenantId, 'Almacén')
+    await assign({ tenantId, memberId: beaMember, unitId: child, roleKey: 'admin' })
+    await assign({ tenantId, memberId: beaMember, unitId: child, roleKey: 'viewer' })
+
+    await reconcileCopies(env)
+
+    expect(await indexRow(tenantId, bea.userId)).toEqual({ status: 'active', main_role: 'admin' })
+    expect(await indexRow(tenantId, carl.userId)).toEqual({ status: 'active', main_role: null })
+  })
+
+  it('@id:companies-455-8 an index row of another company or another person with the same id is left as it is', async () => {
+    const ana = await personWithCompanies(2)
+    const [mine, other] = ana.companies.map(({ id }) => id)
+    const bea = await newSession()
+    const beaMember = await addMember(mine ?? '', bea.userId)
+    await env.DB_SHARD_1.prepare("UPDATE core_members SET status = 'suspended' WHERE id = ?")
+      .bind(beaMember)
+      .run()
+    // The index row with that id points at another company of the same person, then at another person.
+    for (const [tenantId, userId] of [
+      [other ?? '', bea.userId],
+      [mine ?? '', ana.userId],
+    ] as const) {
+      await moveIndexRow(beaMember, { tenantId, userId })
+
+      await reconcileCopies(env)
+
+      expect(
+        await env.DB_GLOBAL.prepare(
+          'SELECT tenant_id, user_id, status, main_role FROM core_memberships WHERE id = ?',
+        )
+          .bind(beaMember)
+          .first(),
+      ).toEqual({ tenant_id: tenantId, user_id: userId, status: 'active', main_role: 'member' })
+    }
+  })
+})
+
+const indexRow = (tenantId: string, userId: string) =>
+  env.DB_GLOBAL.prepare(
+    'SELECT status, main_role FROM core_memberships WHERE tenant_id = ? AND user_id = ?',
+  )
+    .bind(tenantId, userId)
+    .first()
+
+// Points the index row `id` at another company and person, active with the member role. The pair is
+// unique in the index, so the row that pair already has is removed first.
+async function moveIndexRow(
+  id: string,
+  { tenantId, userId }: { tenantId: string; userId: string },
+) {
+  await env.DB_GLOBAL.batch([
+    env.DB_GLOBAL.prepare(
+      'DELETE FROM core_memberships WHERE tenant_id = ? AND user_id = ? AND id <> ?',
+    ).bind(tenantId, userId, id),
+    env.DB_GLOBAL.prepare(
+      "UPDATE core_memberships SET tenant_id = ?, user_id = ?, status = 'active', main_role = 'member' WHERE id = ?",
+    ).bind(tenantId, userId, id),
+  ])
+}
 
 describe('reconcileCopies, the root unit of a company', () => {
   it('@id:companies-455-9 a root unit older than its company takes the name and the logo with no message sent', async () => {

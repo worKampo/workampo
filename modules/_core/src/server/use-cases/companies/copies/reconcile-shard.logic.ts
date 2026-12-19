@@ -1,34 +1,12 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import type { CompanyCopy, PersonCopy } from '#domain/companies/copies/copy-message'
 import { strongestRole } from '#domain/companies/roles/strongest-role'
-import { copySourceRepo } from '../../_shared/_repo/copy-source.d1.repo'
+import { companiesToCopy } from '../_repo/company-creation.d1.repo'
 import { memberRepo } from '../_repo/member.d1.repo'
 import { shardMemberRepo } from '../_repo/shard-member.d1.repo'
 import { unitRepo } from '../_repo/unit.d1.repo'
 import { applyShardCopies } from './apply-copies.logic'
-import type { CompanyCopy, PersonCopy } from './copy-message'
-
-// paid-plan(ADR-0096): D1 Free allows 50 queries per Worker invocation (a batch counts as one), shared
-// by the daily cron's tasks (1 to expire counters, 18 to purge creation requests): the reconcile of the
-// copies takes 28 and stops when they run out. Every run starts over, so in a shard with more than some
-// 270 members or 360 companies the rows after those are not reconciled.
-// Upgrade: on Workers Paid (1,000 queries per invocation), raise RECONCILE_QUERIES.
-const RECONCILE_QUERIES = 28
-
-export type QueryBudget = { take: (queries: number) => boolean }
-
-// Spends queries from what the run has left; false, spending nothing, when they do not fit.
-export function queryBudget(total = RECONCILE_QUERIES): QueryBudget {
-  let left = total
-
-  return {
-    take: (queries) => {
-      if (queries > left) return false
-      left -= queries
-
-      return true
-    },
-  }
-}
+import { nextWalk, type PageQuery, type QueryBudget, type Walk } from './reconcile-cursor'
 
 // D1 binds at most 100 parameters per query: a page's ids fit in one.
 const PAGE = 90
@@ -37,35 +15,41 @@ const PAGE = 90
 const ROOTS_PAGE_QUERIES = 3
 const MEMBERS_PAGE_QUERIES = 4
 
-type Shard = { shardId: string; budget: QueryBudget }
+type Shard = { shardId: string; budget: QueryBudget; start: number }
 
 // One shard's copies against DB_GLOBAL, a page of root units and a page of members in turn, so neither
-// takes the whole budget. Each read is of one database; the comparison is here.
-export async function reconcileShard(env: GlobalDbEnv, { shardId, budget }: Shard) {
+// takes the whole budget. Each table is walked from `start` to its end and then from its beginning back
+// to where it started (reconcile-cursor.ts). Each read is of one database; the comparison is here.
+export async function reconcileShard(env: GlobalDbEnv, { shardId, budget, start }: Shard) {
   // The shard's lookup, the first time in an isolate.
   if (!budget.take(1)) return
-  let roots: string | undefined = ''
-  let members: string | undefined = ''
-  while (roots !== undefined || members !== undefined) {
-    const rootsBefore: string | undefined = roots
-    const membersBefore: string | undefined = members
-    if (roots !== undefined && budget.take(ROOTS_PAGE_QUERIES))
-      roots = await reconcileRoots(env, { shardId, after: roots })
-    if (members !== undefined && budget.take(MEMBERS_PAGE_QUERIES))
-      members = await reconcileMembers(env, { shardId, after: members })
+  let roots: Walk | undefined = { query: { start } }
+  let members: Walk | undefined = { query: { start } }
+  while (roots || members) {
+    let read = false
+    if (roots && budget.take(ROOTS_PAGE_QUERIES)) {
+      const ids = await reconcileRoots(env, { shardId, query: roots.query })
+      roots = nextWalk(roots, { ids, pageSize: PAGE })
+      read = true
+    }
+    if (members && budget.take(MEMBERS_PAGE_QUERIES)) {
+      const ids = await reconcileMembers(env, { shardId, query: members.query })
+      members = nextWalk(members, { ids, pageSize: PAGE })
+      read = true
+    }
     // Out of budget: neither page was read.
-    if (roots === rootsBefore && members === membersBefore) return
+    if (!read) return
   }
 }
 
 // A page of root units: those whose copy is missing or older than their company take its name and logo.
-// Answers the cursor of the next page, or undefined after the last.
-async function reconcileRoots(
-  env: GlobalDbEnv,
-  { shardId, after }: Page,
-): Promise<string | undefined> {
-  const page = await (await unitRepo(env, shardId)).rootsPage({ after, limit: PAGE })
-  const companies = await copySourceRepo(env).companies(page.map(({ tenantId }) => tenantId))
+// Answers the ids the page read.
+async function reconcileRoots(env: GlobalDbEnv, { shardId, query }: Page) {
+  const page = await (await unitRepo(env, shardId)).rootsPage({ ...query, limit: PAGE })
+  const companies = await companiesToCopy(
+    env,
+    page.map(({ tenantId }) => tenantId),
+  )
   const copiedAt = new Map(page.map((root) => [root.tenantId, root.copiedAt]))
   const copies: CompanyCopy[] = companies
     .filter((company) => company.shardId === shardId && isBehind(copiedAt.get(company.id), company))
@@ -79,17 +63,15 @@ async function reconcileRoots(
     }))
   await applyShardCopies(env, { shardId, copies })
 
-  return next(page.map(({ tenantId }) => tenantId))
+  return page.map(({ tenantId }) => tenantId)
 }
 
 // A page of members: those whose copy is older than their person take it, and the index row takes the
-// member's status and strongest role on the root where they differ (the shard is the source).
-async function reconcileMembers(
-  env: GlobalDbEnv,
-  { shardId, after }: Page,
-): Promise<string | undefined> {
-  const page = await (await shardMemberRepo(env, shardId)).page({ after, limit: PAGE })
-  const { people, memberships } = await copySourceRepo(env).peopleAndMemberships({
+// member's status and strongest role over all their units where they differ (the shard is the source).
+// Answers the ids the page read.
+async function reconcileMembers(env: GlobalDbEnv, { shardId, query }: Page) {
+  const page = await (await shardMemberRepo(env, shardId)).page({ ...query, limit: PAGE })
+  const { people, indexRows } = await memberRepo(env).peopleAndIndexRows({
     userIds: [...new Set(page.map(({ userId }) => userId))],
     memberIds: page.map(({ id }) => id),
   })
@@ -112,9 +94,10 @@ async function reconcileMembers(
   }
   await applyShardCopies(env, { shardId, copies: [...copies.values()] })
 
-  const indexById = new Map(memberships.map((row) => [row.id, row]))
+  const indexById = new Map(indexRows.map((row) => [row.id, row]))
   const indexCopies = page.flatMap((member) => {
     const row = indexById.get(member.id)
+    // An index row of another company or another person that shares the id is not this member's.
     if (row?.tenantId !== member.tenantId || row.userId !== member.userId) return []
     const mainRole = strongestRole(member.roleKeys?.split(',') ?? []) ?? null
     if (row.status === member.status && row.mainRole === mainRole) return []
@@ -123,12 +106,10 @@ async function reconcileMembers(
   })
   await memberRepo(env).copyFromShard(indexCopies)
 
-  return next(page.map(({ id }) => id))
+  return page.map(({ id }) => id)
 }
 
-type Page = { shardId: string; after: string }
+type Page = { shardId: string; query: PageQuery }
 
 const isBehind = (copiedAt: string | null | undefined, source: { updatedAt: string }) =>
   copiedAt === null || (copiedAt !== undefined && copiedAt < source.updatedAt)
-
-const next = (ids: readonly string[]) => (ids.length < PAGE ? undefined : ids.at(-1))

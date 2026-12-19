@@ -1,6 +1,7 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import { copySourceRepo } from '../../_shared/_repo/copy-source.d1.repo'
-import type { CompanyCopy, PersonCopy } from './copy-message'
+import type { CompanyCopy, PersonCopy } from '#domain/companies/copies/copy-message'
+import { companiesToCopy } from '../_repo/company-creation.d1.repo'
+import { memberRepo } from '../_repo/member.d1.repo'
 
 // The producer of the copy queue (ADR-0096): the person or the company as DB_GLOBAL has it now, one
 // message per shard that holds a copy, carrying the value and the date of its change.
@@ -20,7 +21,7 @@ async function send(env: CopiesEnv, messages: readonly (PersonCopy | CompanyCopy
 
 // One message per shard of the person's companies; nothing for a person with no company.
 export async function sendPersonCopies(env: CopiesEnv, userId: string) {
-  const { person, shardIds } = await copySourceRepo(env).personWithShards(userId)
+  const { person, shardIds } = await memberRepo(env).personWithShards(userId)
   if (!person) return
 
   await send(
@@ -40,7 +41,7 @@ export async function sendPersonCopies(env: CopiesEnv, userId: string) {
 
 // One message for the company's shard, for its root unit.
 export async function sendCompanyCopy(env: CopiesEnv, tenantId: string) {
-  const company = await copySourceRepo(env).company(tenantId)
+  const [company] = await companiesToCopy(env, [tenantId])
   if (!company) return
 
   await send(env, [

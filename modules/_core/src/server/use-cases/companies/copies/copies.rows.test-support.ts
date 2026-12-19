@@ -52,6 +52,34 @@ export async function addMember(tenantId: string, userId: string) {
   return id
 }
 
+// A unit under the company's root, as the units feature would leave it.
+export async function addChildUnit(tenantId: string, name: string) {
+  const root = await env.DB_SHARD_1.prepare(
+    'SELECT id, path FROM core_units WHERE tenant_id = ? AND parent_id IS NULL',
+  )
+    .bind(tenantId)
+    .first<{ id: string; path: string }>()
+  const id = crypto.randomUUID()
+  const at = '2026-12-19T00:00:00.000Z'
+  await env.DB_SHARD_1.prepare(
+    "INSERT INTO core_units (id, tenant_id, parent_id, name, kind, path, is_active, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, 'site', ?, 1, ?, ?, 'test')",
+  )
+    .bind(id, tenantId, root?.id, name, `${root?.path}${id}/`, at, at)
+    .run()
+
+  return id
+}
+
+// Gives the member `roleKey` on `unitId`.
+export const assign = ({ tenantId, memberId, unitId, roleKey }: Assignment) =>
+  env.DB_SHARD_1.prepare(
+    'INSERT INTO core_assignments (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+  )
+    .bind(crypto.randomUUID(), tenantId, memberId, roleKey, unitId, '2026-12-19T00:00:00.000Z')
+    .run()
+
+type Assignment = { tenantId: string; memberId: string; unitId: string; roleKey: string }
+
 type MemberCopy = {
   name: string | null
   email: string
@@ -124,6 +152,13 @@ export function captureLogs() {
           arg instanceof Error ? `${arg.message}\n${arg.stack}` : (JSON.stringify(arg) ?? ''),
         )
         .join('\n'),
+    // The structured events logged, each a JSON string.
+    events: () =>
+      spies
+        .flatMap((spy) => spy.mock.calls.flat())
+        .flatMap((arg) =>
+          typeof arg === 'string' && arg.startsWith('{') ? [JSON.parse(arg)] : [],
+        ),
     restore: () => {
       for (const spy of spies) spy.mockRestore()
     },

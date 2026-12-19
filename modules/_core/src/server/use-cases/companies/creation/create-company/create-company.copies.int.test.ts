@@ -38,5 +38,10 @@ describe('creating a company, the copies of my data', () => {
     // My name is written already: a company created without giving it changes nothing of mine.
     await createCompany(ana.token, { body: { userName: undefined }, bindings })
     expect(recorder.sent).toHaveLength(1)
+
+    // Giving a name when mine is written already changes nothing of mine either.
+    await createCompany(ana.token, { body: { userName: 'Otra' }, bindings })
+    expect(recorder.sent).toHaveLength(1)
+    expect((await userRow(ana.userId))?.name).toBe('Ana Ruiz')
   })
 })

@@ -13,7 +13,7 @@ Where worKampo runs and how it is watched. Profile with accounts and secrets: [p
 | KV `LANDINGS`      | local only                     | `landings-stg`                         | `landings-prod`                    |
 | GitHub Environment | none                           | `stg` (automatic)                      | `prod` (the person approves)       |
 
-- The stg and prod databases, namespaces and queues are created with `--jurisdiction eu` by `scripts/cloudflare/provision.mjs`. The IDs of the databases and namespaces go in `apps/api/wrangler.jsonc` (not secrets); a queue goes there by name. Databases and namespaces provisioned on 2026-11-17; the queues `copies-<env>` and `copies-dlq-<env>` are not provisioned yet.
+- The stg and prod databases, namespaces and queues are created with `--jurisdiction eu` by `scripts/cloudflare/provision.mjs`. The IDs of the databases and namespaces go in `apps/api/wrangler.jsonc` (not secrets); a queue goes there by name. Databases and namespaces provisioned on 2026-11-17; the queues `copies-<env>` and `copies-dlq-<env>` exist in stg and prod, in the EU, since 2026-12-19.
 - Both environments share one Cloudflare account. The top-level config is local only, so a deploy without `--env` cannot reach a real Worker ([ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
 - `GET /__debug/error` throws, to prove Sentry. It exists only when `ENABLE_DEBUG_ERROR` is `"true"` (stg); in prod it is 404.
 

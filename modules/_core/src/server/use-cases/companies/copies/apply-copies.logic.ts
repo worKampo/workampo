@@ -1,7 +1,7 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import type { CompanyCopy, CopyMessage, PersonCopy } from '#domain/companies/copies/copy-message'
 import { shardMemberRepo } from '../_repo/shard-member.d1.repo'
 import { unitRepo } from '../_repo/unit.d1.repo'
-import type { CompanyCopy, CopyMessage, PersonCopy } from './copy-message'
 
 // Writes the copies of one shard: a person's in their members there, a company's in its root unit. Each
 // write is guarded by the date (only a newer change writes) and names its person or company, so a copy
@@ -24,4 +24,16 @@ export async function applyShardCopies(
 // The copies grouped by the shard they name.
 export function byShard<T extends { shardId: string }>(items: readonly T[]) {
   return Map.groupBy(items, ({ shardId }) => shardId)
+}
+
+// A copy that could not be applied, reported with its kind only: never its body nor its ids, which may
+// point at personal data. 'unknown' for a body that is not a copy message.
+export function reportApplyFailed(kind: CopyMessage['kind'] | 'unknown', error: unknown) {
+  console.error(
+    JSON.stringify({
+      event: 'copies.apply_failed',
+      kind,
+      error: error instanceof Error ? error.name : 'unknown',
+    }),
+  )
 }

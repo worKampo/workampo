@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import {
+  addChildUnit,
   addMember,
   captureLogs,
   deadLetters,
@@ -215,35 +216,32 @@ describe('consumeCopies, the dead-letter queue', () => {
     const logs = captureLogs()
 
     try {
-      const failed = await consume(COPIES_QUEUE, [{ ...message, shardId: 'shard-999' }])
+      const failed = await consume(COPIES_QUEUE, [
+        { ...message, shardId: 'shard-999' },
+        { kind: 'person', name: secretName },
+      ])
       const stored = await consume(DEAD_LETTER_QUEUE, [message])
 
-      expect(failed.result.retryMessages).toHaveLength(1)
+      expect(failed.result.retryMessages).toHaveLength(2)
       expect(stored.result.explicitAcks).toEqual(stored.ids)
       expect(logs.text()).not.toContain(secretName)
       expect(logs.text()).not.toContain(message.email)
+      expect(logs.events()).toContainEqual({
+        event: 'copies.apply_failed',
+        kind: 'person',
+        error: expect.any(String),
+      })
+      // A body that is not a copy message has no kind to tell.
+      expect(logs.events()).toContainEqual({
+        event: 'copies.apply_failed',
+        kind: 'unknown',
+        error: expect.any(String),
+      })
     } finally {
       logs.restore()
     }
   })
 })
-
-async function addChildUnit(tenantId: string, name: string) {
-  const root = await env.DB_SHARD_1.prepare(
-    'SELECT id, path FROM core_units WHERE tenant_id = ? AND parent_id IS NULL',
-  )
-    .bind(tenantId)
-    .first<{ id: string; path: string }>()
-  const id = crypto.randomUUID()
-  const at = '2026-12-19T00:00:00.000Z'
-  await env.DB_SHARD_1.prepare(
-    "INSERT INTO core_units (id, tenant_id, parent_id, name, kind, path, is_active, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, 'site', ?, 1, ?, ?, 'test')",
-  )
-    .bind(id, tenantId, root?.id, name, `${root?.path}${id}/`, at, at)
-    .run()
-
-  return id
-}
 
 const unitName = async (id: string) =>
   (

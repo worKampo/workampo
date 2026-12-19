@@ -43,7 +43,7 @@ export default {
       Promise.all([
         deleteExpiredCounters(env, now),
         purgeCreationRequests(env, now),
-        reconcileCopies(env, now),
+        reconcileCopies(env, { now }),
       ]),
     )
   },

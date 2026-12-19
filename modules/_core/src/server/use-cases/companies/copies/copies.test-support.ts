@@ -24,8 +24,11 @@ export const sendPersonCopies = (bindings: typeof env, userId: string) =>
 export const sendCompanyCopy = (bindings: typeof env, tenantId: string) =>
   sendCompany(bindings, tenantId)
 
-// The daily reconcile, at the real clock unless a test gives the time.
-export const reconcileCopies = (bindings: typeof env, now = new Date()) => reconcile(bindings, now)
+// The daily reconcile, at the real clock unless a test gives the time, and where it starts.
+export const reconcileCopies = (
+  bindings: typeof env,
+  run: Partial<Parameters<typeof reconcile>[1]> = {},
+) => reconcile(bindings, { now: new Date(), ...run })
 
 type PersonMessage = {
   kind: 'person'

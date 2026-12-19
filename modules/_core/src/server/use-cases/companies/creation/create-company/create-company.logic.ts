@@ -88,8 +88,9 @@ async function createInGlobal(
   ])
   if (overLimit.some(Boolean)) throw new CompaniesError('companies.too_many_creations')
 
-  const hasName = await userHasName(env, userId)
-  if (!body.userName && !hasName) throw new CompaniesError('companies.user_name_required')
+  // Without a name given, mine must be written already; with one, the write tells whether it was mine.
+  if (!body.userName && !(await userHasName(env, userId)))
+    throw new CompaniesError('companies.user_name_required')
 
   const company = {
     id: newId(now),
@@ -99,8 +100,9 @@ async function createInGlobal(
     altKey: await freeAltKey(env),
   }
   const memberId = newId(now)
+  let committed: { nameWritten: boolean }
   try {
-    await commitGlobalCreation(env, {
+    committed = await commitGlobalCreation(env, {
       company,
       memberId,
       userId,
@@ -119,7 +121,7 @@ async function createInGlobal(
     return raced
   }
   // My first name was written with the company: the copies of my data in my other companies follow it.
-  if (body.userName && !hasName) await sendPersonCopiesOrReport(env, userId)
+  if (committed.nameWritten) await sendPersonCopiesOrReport(env, userId)
 
   return {
     bodyHash,
