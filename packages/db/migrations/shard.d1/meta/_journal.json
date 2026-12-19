@@ -43,6 +43,13 @@
       "when": 1796296797327,
       "tag": "0005_rename_company_profiles_to_core_company_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797686276595,
+      "tag": "0006_create_members",
+      "breakpoints": true
     }
   ]
 }

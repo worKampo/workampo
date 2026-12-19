@@ -1,7 +1,8 @@
 import { globalDb } from '@workampo/server/db/d1-global-db'
 import { rethrowUniqueViolation } from '@workampo/server/db/unique-violation-error'
 import { and, eq, isNull } from 'drizzle-orm'
-import { companies, members, users } from '#server/db/schema/global.d1'
+import { companies, users } from '#server/db/schema/global.d1'
+import { legacyMembers } from '#server/db/schema/global-memberships.d1'
 import { assignments, type companyProfiles } from '#server/db/schema/shard.d1'
 import { shardClient } from '../../_shared/_repo/shard.d1.repo'
 import { companyContactRepo } from './company-contact.d1.repo'
@@ -53,7 +54,7 @@ export async function commitGlobalCreation(env: Env, writes: GlobalCreation) {
     .batch([
       db.insert(companies).values({ ...company, status: 'active', ...audit }),
       db
-        .insert(members)
+        .insert(legacyMembers)
         .values({ id: memberId, tenantId: company.id, userId, status: 'active', ...audit }),
       companyContactRepo(env).create({
         tenantId: company.id,

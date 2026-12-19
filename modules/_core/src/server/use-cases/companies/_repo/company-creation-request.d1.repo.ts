@@ -1,6 +1,7 @@
 import { globalDb } from '@workampo/server/db/d1-global-db'
 import { and, asc, eq, gt, inArray, lt } from 'drizzle-orm'
-import { companies, companyCreationRequests, members } from '#server/db/schema/global.d1'
+import { companies, companyCreationRequests } from '#server/db/schema/global.d1'
+import { legacyMembers } from '#server/db/schema/global-memberships.d1'
 
 export function companyCreationRequestRepo(env: { DB_GLOBAL: D1Database }) {
   const db = globalDb(env)
@@ -15,15 +16,15 @@ export function companyCreationRequestRepo(env: { DB_GLOBAL: D1Database }) {
           slug: companies.slug,
           name: companies.name,
           shardId: companies.shardId,
-          memberId: members.id,
+          memberId: legacyMembers.id,
         })
         .from(companyCreationRequests)
         .innerJoin(companies, eq(companies.id, companyCreationRequests.tenantId))
         .innerJoin(
-          members,
+          legacyMembers,
           and(
-            eq(members.tenantId, companyCreationRequests.tenantId),
-            eq(members.userId, companyCreationRequests.userId),
+            eq(legacyMembers.tenantId, companyCreationRequests.tenantId),
+            eq(legacyMembers.userId, companyCreationRequests.userId),
           ),
         )
         .where(

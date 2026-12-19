@@ -2,15 +2,16 @@ import type { ListQuery } from '@workampo/protocol/list-query'
 import { globalDb } from '@workampo/server/db/d1-global-db'
 import { listOrderBy, listSearch } from '@workampo/server/db/d1-list-sql'
 import { and, count, eq, inArray } from 'drizzle-orm'
-import { companies, members } from '#server/db/schema/global.d1'
+import { companies } from '#server/db/schema/global.d1'
+import { legacyMembers } from '#server/db/schema/global-memberships.d1'
 
 // The one rule of access, shared by requireMember and the list so they cannot drift: an inactive
 // company and a suspended or leaving member find no row.
 const activeMembership = (userId: string) =>
   and(
     inArray(companies.status, ['active', 'trialing']),
-    eq(members.userId, userId),
-    eq(members.status, 'active'),
+    eq(legacyMembers.userId, userId),
+    eq(legacyMembers.status, 'active'),
   )
 
 export function memberRepo(env: { DB_GLOBAL: D1Database }) {
@@ -24,10 +25,10 @@ export function memberRepo(env: { DB_GLOBAL: D1Database }) {
           slug: companies.slug,
           name: companies.name,
           shardId: companies.shardId,
-          memberId: members.id,
+          memberId: legacyMembers.id,
         })
         .from(companies)
-        .innerJoin(members, eq(members.tenantId, companies.id))
+        .innerJoin(legacyMembers, eq(legacyMembers.tenantId, companies.id))
         .where(and(eq(companies.slug, slug), activeMembership(userId)))
         .get(),
 
@@ -40,12 +41,12 @@ export function memberRepo(env: { DB_GLOBAL: D1Database }) {
             name: companies.name,
             slug: companies.slug,
             // Not companies.id: a D1 batch reads rows by column name, and two columns named id collide.
-            tenantId: members.tenantId,
+            tenantId: legacyMembers.tenantId,
             shardId: companies.shardId,
-            memberId: members.id,
+            memberId: legacyMembers.id,
           })
-          .from(members)
-          .innerJoin(companies, eq(companies.id, members.tenantId))
+          .from(legacyMembers)
+          .innerJoin(companies, eq(companies.id, legacyMembers.tenantId))
           .where(where)
           .orderBy(
             ...listOrderBy(sort, {
@@ -57,8 +58,8 @@ export function memberRepo(env: { DB_GLOBAL: D1Database }) {
           .offset((page - 1) * pageSize),
         db
           .select({ total: count() })
-          .from(members)
-          .innerJoin(companies, eq(companies.id, members.tenantId))
+          .from(legacyMembers)
+          .innerJoin(companies, eq(companies.id, legacyMembers.tenantId))
           .where(where),
       ])
 

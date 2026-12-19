@@ -167,7 +167,7 @@ describe('requireMember on the index and the shard member', () => {
     expect(await response.json()).toMatchObject({ tenantId: company.id, memberId: index?.id })
   })
 
-  it.fails('@id:companies-455-3 a shard member of mine in another company does not open it without my index row there', async () => {
+  it('@id:companies-455-3 a shard member of mine in another company does not open it without my index row there', async () => {
     const { ana } = await anaWithCompany()
     const bea = await newSession()
     const foreign = await createCompany(bea.token)

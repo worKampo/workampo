@@ -51,6 +51,7 @@ modules/_core/src/i18n/                  the core's texts
   locales/_context/access.json       context for translators
 
 modules/_core/src/server/db/schema/global.d1.ts  the core's tables, one schema per engine
+  global-memberships.d1.ts           a part split from it when it passes 200 lines
 
 packages/db/                         drizzle-kit's folders at the root: each database's history
   migrations/global.d1/0007_create_members.sql
