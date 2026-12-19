@@ -1,0 +1,54 @@
+// The Spanish texts the app gives the table in `labels` (the package has no Spanish of its own). Ticket #395, the issue's
+// rules and the approved prototype. The keys are the contract of `DataListLabels`: a text that takes a number or a name is a
+// function; the rest are strings.
+export const LABELS = {
+  // The filters button and its panel.
+  filters: 'Filtros',
+  filtersActive: (names: string[]) => `Filtros: ${names.join(', ')}`,
+  filtersCount: (count: number) => `Filtros (${count})`,
+  clearFilters: 'Quitar filtros',
+  showResults: (total?: number) => (total === undefined ? 'Mostrar' : `Mostrar ${total}`),
+  allOptions: 'Todos',
+  andMore: (first: string, more: number) => `${first} y ${more} más`,
+  filtersBack: 'Filtros',
+  searchOptions: (group: string) => `Buscar ${group.toLowerCase()}`,
+  // The table menu «…».
+  tableOptions: 'Opciones de la tabla',
+  visibleColumns: 'Columnas visibles',
+  sortBy: 'Ordenar por',
+  direction: 'Dirección',
+  directionWords: {
+    text: ['Ascendente', 'Descendente'],
+    state: ['Ascendente', 'Descendente'],
+    number: ['Menor a mayor', 'Mayor a menor'],
+    date: ['Más antiguos primero', 'Más recientes primero'],
+  },
+  resetTable: 'Restablecer tabla',
+  // The figures and their summary in the page's subtitle.
+  figures: 'Cifras',
+  showFigures: 'Mostrar cifras',
+  hideFigures: 'Ocultar cifras',
+  // The pager.
+  rows: (size: number) => `Filas: ${size}`,
+  rowsPerPage: 'Filas por página',
+  range: ({ from, to, total }: { from: number; to: number; total: number }) =>
+    `${from}–${to} de ${total}`,
+  pageOf: (page: number, pages: number) => `Página ${page} de ${pages}`,
+  page: (page: number) => `Página ${page}`,
+  previousPage: 'Página anterior',
+  nextPage: 'Página siguiente',
+  // No results.
+  emptyText: 'Prueba con otra búsqueda o quita los filtros.',
+  clearSearch: 'Borrar búsqueda',
+  clearFiltersEmpty: 'Borrar filtros',
+  clearSearchAndFilters: 'Borrar búsqueda y filtros',
+  // The selection and the bulk bar.
+  selectAll: 'Seleccionar todos',
+  clearSelection: 'Quitar selección',
+  selectRow: (name: string) => `Seleccionar ${name}`,
+  selected: (count: number) => (count === 1 ? '1 seleccionado' : `${count} seleccionados`),
+  bulkActions: 'Acciones en lote',
+  // A kept row that no longer matches.
+  notMatchFilters: 'No coincide con los filtros',
+  notMatchSearch: 'No coincide con la búsqueda',
+}
