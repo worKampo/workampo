@@ -139,7 +139,7 @@ Order on the page: figures → views → toolbar → bulk bar (while selecting) 
 | Rows | The name is a link and the whole row opens the record's drawer, with hover. On touch the whole card opens the record. |
 | Selection | Checkboxes in line; the header one is always «Seleccionar todos», and its tooltip says «Quitar selección» while rows are chosen (no «Quitar selección» in the bulk bar). After choosing the whole page, «Seleccionar los 214» chooses every result. Changing filters or view clears the selection. The [bulk bar](components.md#bulk-bar) shows while any row is chosen; bulk actions run in batches of 50 ([ADR-0098](../adr/0098-code-conventions-and-api.md) point 10). |
 | Pager | [Pager](components.md#pager): numbered pages with a rows selector (25, 50 or 100) on desktop, «Página 2 de 5» on touch ([ADR-0098](../adr/0098-code-conventions-and-api.md) point 9). «Cargar más» instead of pages comes with its only use, the history (ticket 462). |
-| No results | «Sin resultados» with **one** button, «Quitar filtros», everywhere and the same words as the [filters panel](#lists): it clears the search and the filters together (the person, 2026-12-19, note 561; there is no «Borrar filtros» nor «Borrar búsqueda»); distinct from the first-use empty state ([empty lists](#empty-lists)). The texts about views come with the views' ticket. |
+| No results | «Sin resultados» with **one** button, «Quitar filtros», everywhere and the same words as the [filters panel](#lists): it clears the search and the filters together (the person, 2026-12-19, note 561; there is no «Borrar filtros» nor «Borrar búsqueda»). **Not built to this yet:** `ListEmpty` of `@workampo/ui/data` still draws «Borrar búsqueda», «Borrar filtros» or «Borrar búsqueda y filtros» by what is active (ticket 395); it is changed to the one button with its tests in a ticket (note 561, part 4); distinct from the first-use empty state ([empty lists](#empty-lists)). The texts about views come with the views' ticket. |
 | URL state | View, search, filters, page, page size, sort and the shown columns live in the URL: `?view=&q=&f.<group>=&page=&pageSize=&sort=&cols=`, the names the API takes (`cols` is the screen's alone), always replacing the history entry, never adding one. Reload and shared links restore the same list. Default values are omitted from the URL, and an absent parameter is its default value on the screen and on the server (page 1, «Filas: 50», the home view with its filters, the table's order; [ADR-0098](../adr/0098-code-conventions-and-api.md) point 9). An open drawer is also in the URL so it can be shared. |
 
 <a id="lists-defaults"></a>
@@ -446,7 +446,7 @@ On top of WCAG 2.2 AA ([README](README.md#principles)) and the [shell's rules](#
 | Tablet | 834 (design width) | **Same as phone**: topbar + side menu, no sidebar or rail, card lists, Filters sheet, 44 px controls; the drawer is 480 px over the touch layout (ticket 209) |
 | Phone | 420 (design width) | Same as tablet plus: bottom-sheet dialogs, full-width drawers, tighter page padding, hidden secondary header links |
 
-In Tailwind, `lg:` (1024) is the single layout breakpoint; below it the touch layout applies. Content still adapts fluidly inside each range (`grid-cols` auto-fit, wrapping toolbars). Public pages (Astro) follow the same breakpoints.
+In Tailwind, `lg:` (1024) is the single layout breakpoint; below it the touch layout applies. Content still adapts fluidly inside each range (fixed column counts, wrapping toolbars). Public pages (Astro) follow the same breakpoints.
 
 ## Dark mode
 
