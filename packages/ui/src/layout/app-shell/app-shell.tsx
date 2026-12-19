@@ -4,6 +4,7 @@ import { SkipLink } from '../skip-link'
 import { iconButton, navList } from './app-shell.styles'
 import type { AppShellLabels, Slots } from './app-shell.types'
 import { AppShellIcons } from './icons/app-shell-icons'
+import { PageWidthContext, pageWidthStyle } from './page-width'
 import { PlaceContext } from './place-context'
 import { SideMenu } from './side-menu/side-menu'
 import { Sidebar } from './sidebar/sidebar'
@@ -28,6 +29,7 @@ export function AppShell({
   children: ReactNode
 }) {
   const [navOpen, setNavOpen] = useState(false)
+  const [pageWidth, setPageWidth] = useState<number | null>(null)
   const openNav = useRef<HTMLButtonElement>(null)
   const closeNav = useCallback(() => setNavOpen(false), [])
 
@@ -105,9 +107,13 @@ export function AppShell({
         <main
           id="content"
           tabIndex={-1}
-          className="mx-auto flex w-full max-w-220 flex-col gap-6 px-4 pt-6 pb-16 outline-none max-sm:px-3 max-sm:pt-4 sm:px-8"
+          style={pageWidth === null ? undefined : pageWidthStyle(pageWidth)}
+          className={cx(
+            'mx-auto flex w-full flex-col gap-6 px-4 pt-6 pb-16 outline-none max-sm:px-3 max-sm:pt-4 sm:px-8',
+            pageWidth === null && 'max-w-220',
+          )}
         >
-          {children}
+          <PageWidthContext value={setPageWidth}>{children}</PageWidthContext>
         </main>
       </div>
     </div>

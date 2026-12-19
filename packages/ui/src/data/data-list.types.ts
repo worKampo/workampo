@@ -1,0 +1,98 @@
+import type { ListPage } from '@workampo/protocol/list-query'
+import type { ListConfig } from './config/list-config'
+
+export type ListState = {
+  q: string
+  // The contract's form: 'name' or '-name'; never empty.
+  sort: string
+  page: number
+  // 25 | 50 | 100
+  pageSize: number
+  // Filter group to values.
+  f: Record<string, string[]>
+  // Hidden column ids.
+  hidden: string[]
+}
+
+// Every text comes from the app: the package has no Spanish of its own. A text that takes a number or a name is a function.
+export type DataListLabels = {
+  // The filters button and its panel.
+  filters: string
+  filtersActive: (names: string[]) => string
+  filtersCount: (count: number) => string
+  clearFilters: string
+  // The close button of the filters sheet on touch.
+  close: string
+  showResults: (total?: number) => string
+  allOptions: string
+  andMore: (first: string, more: number) => string
+  filtersBack: string
+  searchOptions: (group: string) => string
+  // The × inside the search box, apart from the no-results button that clears the search.
+  clearSearchInput: string
+  // The table menu.
+  tableOptions: string
+  visibleColumns: string
+  sortBy: string
+  direction: string
+  directionWords: Record<'text' | 'state' | 'number' | 'date', string[]>
+  resetTable: string
+  // The figures and their summary.
+  figures: string
+  showFigures: string
+  hideFigures: string
+  // The pager.
+  pagination: string
+  rows: (size: number) => string
+  rowsPerPage: string
+  range: (range: { from: number; to: number; total: number }) => string
+  pageOf: (page: number, pages: number) => string
+  page: (page: number) => string
+  previousPage: string
+  nextPage: string
+  // No results.
+  emptyText: string
+  clearSearch: string
+  clearFiltersEmpty: string
+  clearSearchAndFilters: string
+  // The selection and the bulk bar.
+  selectAll: string
+  clearSelection: string
+  selectRow: (name: string) => string
+  selected: (count: number) => string
+  bulkActions: string
+  // A tree row's expand and collapse button.
+  treeOpen: (name: string) => string
+  treeClose: (name: string) => string
+  // A kept row that no longer matches.
+  notMatchFilters: string
+  notMatchSearch: string
+}
+
+// Row ids of the rows a list keeps after a create or an edit.
+export type KeptRows = { fresh: string[]; changed: string[] }
+
+export type DataListProps<Row> = {
+  config: ListConfig<Row>
+  state: ListState
+  onStateChange: (next: ListState) => void
+  // Items, total and counts from the server.
+  data: ListPage<Row> | undefined
+  labels: DataListLabels
+  // The person's preference, from `useFiguresOpen`.
+  figuresOpen?: boolean | undefined
+  onFiguresOpenChange?: ((open: boolean) => void) | undefined
+  // Modes: the chosen id (default the first).
+  mode?: string | undefined
+  onModeChange?: ((id: string) => void) | undefined
+  // From `useListKeep`.
+  kept?: KeptRows | undefined
+  // A record's drawer is open: the flash waits until it closes.
+  holdFlash?: boolean | undefined
+  // Rows folding out after a delete.
+  removing?: string[] | undefined
+  // A click on a row or card (not on a control inside it) opens its record.
+  onRowOpen?: ((row: Row) => void) | undefined
+  // «Mostrar N» of the filter draft; undefined: «Mostrar» alone.
+  draftTotal?: ((f: Record<string, string[]>) => number | undefined) | undefined
+}

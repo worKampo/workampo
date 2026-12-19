@@ -219,7 +219,7 @@ A section of a record that adds something (an access, an address) has a «+» ic
 | Switch | `Switch` | 36 × 20 track, 13 px thumb. Off: 1.5 px `--field-border` outline and thumb. On: `--ui` track, `--on-ui` thumb. `role="switch"`, label next to it and «Activado» / «Desactivado» beside it, so the state is not conveyed by colour alone (ticket 209) |
 | Segmented | `Segmented` in `packages/ui` (forms family), own radio group (ticket 279) | Padding 2 inside a `--border` box, radius 6; segments 28 high, radius 4, 12 px; selected: `--surface`, `--border-hard`, small shadow, weight 600. Radio-group semantics, not `aria-pressed`: `role="radiogroup"` with `radio` options and `aria-checked`; Tab enters on the checked option, arrows move and choose. Each option has `name` (its accessible name), `label` (what shows) and an optional `lang`. One tooltip per option equal to its accessible name (hover and focus after 300 ms, none on touch). The tooltip loads on the first pointer or focus over the group, so it stays out of the screen's first load (ticket 304); the focused option keeps its focus when it arrives, and a press in progress is not interrupted. The busy option shows a spinner in `--info` and `aria-busy`, and its text does not change colour; choosing the checked option while another one is busy returns to it and cancels that change (ticket 304). On touch screens segments are 40 × 36. Rule: a segmented control while there are up to 5 options; beyond that, the `Select` |
 | Tabs | `Tabs` | 36 high, 13 px, bottom border `--border`; selected: 2 px `--text` underline, weight 600. `role="tablist"` / `tab` / `aria-selected`; scrolls horizontally on narrow screens |
-| Filters button | secondary `Button` + `Popover` (bottom sheet on touch) | Not built yet; PRD #11 builds it. An icon and the summary of the active filters, plus a × icon button «Quitar filtros» while any is active. The form inside has checkbox groups with each option's count and a primary «Ver N miembros». Behaviour: [patterns](patterns.md#lists) (ticket 209, 2026-11-28, replacing the filter chips) |
+| Filters button | `FilterButton` + `FilterPanel` in `@workampo/ui/data` (bottom sheet on touch; ticket 395) | Icon only (the funnel), its accessible name and tooltip the summary of the active filters; with any active, a count in ink and a × «Quitar filtros» behind a thin line, in a `--field-line` frame. The form inside has checkbox (or radio, a group of one choice) groups with each option's count, in one level or two, and a primary «Mostrar N». Behaviour: [patterns](patterns.md#lists) (ticket 209, 2026-11-28, replacing the filter chips) |
 | Tag | custom | 24 high pill, `--muted`; a 20 px remove button with `aria-label="Remove …"`; error variant `--neg-bg` / `--neg` (e.g. an invalid email) |
 
 - **E1 described group.** `Segmented` forwards `aria-describedby` to its radio group, so a help text can describe it (ticket 328).
@@ -299,7 +299,7 @@ shadcn `Card`.
 
 ### Tables and card lists
 
-shadcn `Table` on desktop; a card list on touch with the same rows. Not built yet, nor the table menu, bulk bar and pager below: PRD #11 builds them from these rules (ticket 209).
+`DataList` and its parts in `@workampo/ui/data` (ticket 395): `DataTable` on desktop, a card list on touch with the same rows; the table menu, bulk bar and pager below. The page owns the state (its URL) and the server's page; the package draws them and returns the next state (`ListState`, with `listStateFromSearch`, `listStateToSearch` and `listStateToQuery` for the route and the API). Every text comes in `labels` from the app. Header cells of a sortable column hold a button with the chevron and `aria-sort`.
 
 | Part | Spec |
 |---|---|
@@ -315,12 +315,12 @@ shadcn `Table` on desktop; a card list on touch with the same rows. Not built ye
 
 ### Table menu
 
-A subtle icon button «…» (border on hover, ticket 313) with a tooltip at the end of the list's toolbar, opening a [menu](#popover-and-menu): «Guardar vista…», «Exportar CSV», «Columnas visibles», «Densidad» and «Restablecer vista», disabled while the view has no changes (ticket 209).
+A subtle icon button «…» (border on hover, ticket 313) with a tooltip at the end of the list's toolbar, opening a [menu](#popover-and-menu) with the table's tools, each with its icon and text: «Columnas visibles ›» (desktop; a submenu of `MenuCheckboxItem`, the first column checked and disabled), «Ordenar por ›» (touch; the columns, a line and «Dirección»: «Más antiguos primero» / «Más recientes primero» for a date, «Menor a mayor» / «Mayor a menor» for a number, else «Ascendente» / «Descendente») and «Restablecer tabla» only with changes, on tables without views. Not drawn when empty (ticket 395).
 | Row link | `CardList` + `ListRowLink` (content family; `createLink(ListRowLink)` for routes): the whole row is the link, for lists that only open a record (the company picker). Flex, gap 12, min height 56, padding 12, hover `--surface-hover`, inset focus outline; leading slot (avatar), title (weight 500 `--text`), secondary line (12/16 `--text-2`, `aria-hidden`, so the link name is the title), decorative chevron `--text-3`. Rows divided by `--muted` |
 
 ### Bulk bar
 
-Custom. Appears above the list when rows are selected: `--muted` background, radius 8, padding 8 12 8 16. Left: «N seleccionados» (weight 500, `role="status"`) and, once the whole page is chosen, «Seleccionar los 214»; right: secondary small buttons for the bulk actions. No «Quitar selección» here: the header checkbox clears it (ticket 209, replacing the quiet "Clear selection"). `role="region"` with `aria-label="Bulk actions"`. Rules: [patterns](patterns.md#lists).
+Custom. Appears when rows are selected; over a table it is the top of the table's frame, with the table's background and a line under it, not a second grey band over the grey header (the person, 2026-12-17, ticket 395). Left: «N seleccionados» (bold, `role="status"`) and, once the whole page is chosen, «Seleccionar los 214»; right: secondary small buttons with text for the page's bulk actions, then, after a line, the actions common to every table as icon buttons with a tooltip. No «Quitar selección» here: the header checkbox clears it (ticket 209, replacing the quiet "Clear selection"). `role="region"` with `aria-label="Bulk actions"`. Rules: [patterns](patterns.md#lists).
 
 ### Pager
 
@@ -475,7 +475,7 @@ Custom (`AppShell` in `packages/ui/src/layout/app-shell/`); the side menu is a n
 - Rail: 64 px; floats to 256 px over the page with `--shadow-drawer-start` on hover or focus, held open while a menu inside it is open ([patterns](patterns.md#app-shell)).
 - Topbar (< 1024): 56 px, menu button, `TopbarCompany` and the notifications slot; no user.
 - Side menu: 280 px, `--chrome`, end border `--border`, `--shadow-drawer-start` (`--shadow-drawer` in RTL), over the `--scrim`; named by `aria-label`, with no visible title. The expanded sidebar's content with «Cerrar menú» in the header and the user at the bottom; its sections do not peek. Esc, the scrim, its close button, choosing an item and a swipe towards its edge of more than 60 px (pointer events, `touch-action: pan-y`) close it. While a modal `<dialog>` is open the page behind does not scroll (`html:has(dialog:modal)` in `styles.css`).
-- `<main id="content" tabindex="-1">`: max 880 px.
+- `<main id="content" tabindex="-1">`: max 880 px; a page with a table asks for its columns' width with `usePageWidth`, from `--page-table` (1280 px) up to the screen (ticket 395).
 
 ### Skip link
 

@@ -18,7 +18,13 @@
   --motion-section: 150ms;
   --motion-unfold: 180ms;
   --motion-slow: 200ms;
+  --motion-flash: 1.6s;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
+
+  /* the width a table page starts from; it grows with the columns up to the screen */
+  --page-table: 1280px;
+  /* The options of a filter group scroll past 320 px or half the screen. */
+  --filter-options-max: min(20rem, 50dvh);
 
   /* surfaces */
   --bg: #ffffff;
@@ -139,6 +145,12 @@
   --focus-halo: rgba(17, 17, 17, 0.1);
   --shadow-field-focus: 0 0 0 3px var(--focus-halo);
   --shadow-field-error-focus: 0 0 0 3px var(--neg);
+  /* a list's sticky table head and bulk bar paint a band of the page's colour above them, 8 px high, so the rows that
+     scroll under them are hidden; the head's edge cells reach 1 px out to cover the frame's sides (patterns.md, Lists) */
+  --shadow-table-band: 0 -8px 0 0 var(--chrome);
+  --shadow-table-band-start: -1px -8px 0 0 var(--chrome);
+  --shadow-table-band-end: 1px -8px 0 0 var(--chrome);
+  --shadow-bulk-band: 0 -9px 0 1px var(--chrome);
   --scrim: rgba(0, 0, 0, 0.36);
 
   /* shadcn mapping */

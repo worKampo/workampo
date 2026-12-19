@@ -19,6 +19,7 @@ export {
   clearShellMemory,
   useShellMemory,
 } from './app-shell/memory/use-shell-memory'
+export { usePageWidth } from './app-shell/page-width'
 export { RecentSection } from './app-shell/recent/recent-section'
 export { NavSection } from './app-shell/sections/nav-section'
 export { CardScreen } from './card-screen'

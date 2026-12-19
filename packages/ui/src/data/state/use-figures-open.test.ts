@@ -1,0 +1,78 @@
+import { act, renderHook } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { useFiguresOpen } from './use-figures-open'
+
+// Ticket #395, «Cifras»: folded by default, open or folded is the person's preference, kept in `localStorage`
+afterEach(() => {
+  vi.restoreAllMocks()
+  localStorage.clear()
+})
+
+describe('useFiguresOpen', () => {
+  it('is folded by default', async () => {
+    const { result } = renderHook(() => useFiguresOpen('team'))
+
+    expect(result.current[0]).toBe(false)
+  })
+
+  it('opens, and stays open for the next visit under `wk.figures.<key>`', async () => {
+    const first = renderHook(() => useFiguresOpen('team'))
+    act(() => first.result.current[1](true))
+
+    expect(first.result.current[0]).toBe(true)
+    expect(localStorage.getItem('wk.figures.team')).not.toBeNull()
+
+    first.unmount()
+    const second = renderHook(() => useFiguresOpen('team'))
+
+    expect(second.result.current[0]).toBe(true)
+  })
+
+  it('folds again and stays folded for the next visit', async () => {
+    const first = renderHook(() => useFiguresOpen('team'))
+    act(() => first.result.current[1](true))
+    act(() => first.result.current[1](false))
+    first.unmount()
+    const second = renderHook(() => useFiguresOpen('team'))
+
+    expect(second.result.current[0]).toBe(false)
+  })
+
+  it('each list has its own preference', async () => {
+    const team = renderHook(() => useFiguresOpen('team'))
+    act(() => team.result.current[1](true))
+    const history = renderHook(() => useFiguresOpen('history'))
+
+    expect(history.result.current[0]).toBe(false)
+    expect(localStorage.getItem('wk.figures.history')).toBeNull()
+  })
+
+  it('survives a storage that throws on read and on write: folded, and it still opens in memory', async () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('full')
+    })
+    const { result } = renderHook(() => useFiguresOpen('team'))
+
+    expect(result.current[0]).toBe(false)
+
+    act(() => result.current[1](true))
+
+    expect(result.current[0]).toBe(true)
+  })
+
+  it('survives a missing localStorage (privacy mode)', async () => {
+    vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new Error('denied')
+    })
+    const { result } = renderHook(() => useFiguresOpen('team'))
+
+    expect(result.current[0]).toBe(false)
+
+    act(() => result.current[1](true))
+
+    expect(result.current[0]).toBe(true)
+  })
+})

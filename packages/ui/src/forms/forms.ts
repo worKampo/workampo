@@ -1,3 +1,4 @@
+export { Checkbox } from './checkbox/checkbox'
 export {
   AutoField,
   type AutoFieldLabels,
