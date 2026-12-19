@@ -7,12 +7,13 @@ type Request = { tenantId: string; shardId: string; status: string }
 
 const KEEP_MS = 7 * 24 * 60 * 60 * 1000 // the person, 2026-12-03 (#162)
 const LIVE = ['active', 'trialing']
-// paid-plan(ADR-0056): D1 Free allows 50 queries per cron run, shared with deleteExpiredCounters,
-// and 100 bound parameters per query: pages of 50 and a budget of 40 queries; every run starts over,
-// so some 500 old half-created companies (10 pages with one shard) would hide the rows after them.
+// paid-plan(ADR-0056): D1 Free allows 50 queries per cron run, shared with deleteExpiredCounters and
+// the reconcile of the copies (28), and 100 bound parameters per query: pages of 50 and a budget of 18
+// queries; every run starts over, so some 200 old half-created companies (4 pages with one shard) would
+// hide the rows after them.
 // Upgrade: on Workers Paid, raise QUERY_BUDGET or loop until the pages run out.
 const PAGE = 50
-const QUERY_BUDGET = 40
+const QUERY_BUDGET = 18
 
 // A request older than 7 days no longer serves a retry. One of a half-created company stays:
 // it is what lets its creator complete it (#161). The daily cron runs this.

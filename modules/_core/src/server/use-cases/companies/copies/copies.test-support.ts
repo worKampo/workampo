@@ -1,7 +1,9 @@
 import { createExecutionContext, createMessageBatch, getQueueResult } from 'cloudflare:test'
 import { env } from 'cloudflare:workers'
 import { newEmail } from '@workampo/server/testing/api-requests'
-import type { Bindings } from '../../env'
+import { consumeCopies } from './consume-copies.logic'
+import { reconcileCopies as reconcile } from './reconcile-copies.logic'
+import { sendCompanyCopy as sendCompany, sendPersonCopies as sendPerson } from './send-copies.logic'
 
 // Ticket #455, PR 2 (ADR-0095 point 5, ADR-0096): the copy queue. The tests run against local D1 and
 // call the consumer and the reconcile directly, as the test pool does not run a queue consumer by itself.
@@ -15,40 +17,15 @@ export const T1 = '2099-01-01T00:00:00.000Z'
 export const T2 = '2099-01-02T00:00:00.000Z'
 export const T3 = '2099-01-03T00:00:00.000Z'
 
-type ConsumeCopies = (batch: MessageBatch<unknown>, env: Bindings) => Promise<void>
-type ReconcileCopies = (env: Bindings, now: Date) => Promise<unknown>
-type SendPersonCopies = (env: Bindings, userId: string) => Promise<void>
-type SendCompanyCopy = (env: Bindings, tenantId: string) => Promise<void>
+// The producer, on the bindings a test gives (often with a recording queue).
+export const sendPersonCopies = (bindings: typeof env, userId: string) =>
+  sendPerson(bindings, userId)
 
-// The modules T12 writes do not exist yet: they are imported by a path the type checker does not follow,
-// so typecheck stays green in the first wave. When they exist, these become static imports.
-async function load<T>(path: string): Promise<T> {
-  return import(/* @vite-ignore */ path)
-}
+export const sendCompanyCopy = (bindings: typeof env, tenantId: string) =>
+  sendCompany(bindings, tenantId)
 
-const consumeCopies = async (batch: MessageBatch<unknown>, bindings: Bindings) =>
-  (await load<{ consumeCopies: ConsumeCopies }>('./consume-copies.logic')).consumeCopies(
-    batch,
-    bindings,
-  )
-
-export const reconcileCopies = async (bindings: Bindings, now = new Date()) =>
-  (await load<{ reconcileCopies: ReconcileCopies }>('./reconcile-copies.logic')).reconcileCopies(
-    bindings,
-    now,
-  )
-
-export const sendPersonCopies = async (bindings: Bindings, userId: string) =>
-  (await load<{ sendPersonCopies: SendPersonCopies }>('./send-copies.logic')).sendPersonCopies(
-    bindings,
-    userId,
-  )
-
-export const sendCompanyCopy = async (bindings: Bindings, tenantId: string) =>
-  (await load<{ sendCompanyCopy: SendCompanyCopy }>('./send-copies.logic')).sendCompanyCopy(
-    bindings,
-    tenantId,
-  )
+// The daily reconcile, at the real clock unless a test gives the time.
+export const reconcileCopies = (bindings: typeof env, now = new Date()) => reconcile(bindings, now)
 
 type PersonMessage = {
   kind: 'person'

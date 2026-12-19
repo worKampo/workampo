@@ -15,7 +15,6 @@ import { createCompany, newSession, ORIGIN } from './index.test-support'
 // Ticket #455, E12 to E14 (ADR-0096): the Worker hands each batch to the copies consumer by its queue,
 // `copies-<env>` or its dead-letter queue `copies-dlq-<env>` (which also starts with `copies-`), and its
 // daily scheduled() runs the reconcile beside the other crons. Locally `<env>` is `local`.
-// First wave: queue() and the reconcile in scheduled() do not exist yet.
 
 const handler: ExportedHandler<AppEnv['Bindings']> = worker
 
@@ -67,7 +66,7 @@ async function deliver(queue: string, body: unknown) {
 }
 
 describe('the Worker queue() handler', () => {
-  it.fails('@id:companies-455-6 a batch of copies-local reaches the consumer and writes the copy', async () => {
+  it('@id:companies-455-6 a batch of copies-local reaches the consumer and writes the copy', async () => {
     const { userId, tenantId } = await personInACompany()
 
     const { id, result } = await deliver('copies-local', personMessage(userId, 'Ana Ruiz'))
@@ -76,7 +75,7 @@ describe('the Worker queue() handler', () => {
     expect(await shardName(tenantId, userId)).toBe('Ana Ruiz')
   })
 
-  it.fails('@id:companies-455-7 a batch of copies-dlq-local is stored as dead letters, not applied', async () => {
+  it('@id:companies-455-7 a batch of copies-dlq-local is stored as dead letters, not applied', async () => {
     const { userId, tenantId } = await personInACompany()
 
     const { id, result } = await deliver('copies-dlq-local', personMessage(userId, 'Ana Ruiz'))
@@ -93,7 +92,7 @@ describe('the Worker queue() handler', () => {
 })
 
 describe('the Worker scheduled() handler', () => {
-  it.fails('@id:companies-455-8 the daily cron brings a copy behind DB_GLOBAL up to date', async () => {
+  it('@id:companies-455-8 the daily cron brings a copy behind DB_GLOBAL up to date', async () => {
     const { userId, tenantId } = await personInACompany()
     await env.DB_GLOBAL.prepare('UPDATE core_users SET name = ?, updated_at = ? WHERE id = ?')
       .bind('Ana Ruiz', T2, userId)

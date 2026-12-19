@@ -11,10 +11,10 @@ import { newSession } from './create-company.test-support'
 
 // Ticket #455, E11 (ADR-0095 point 5): creating a company writes my name when I give it, and then sends
 // the copies of my data, one message per shard of my companies (the new company's own copy is already
-// current, so its message changes nothing there). First wave: the producer and the queue do not exist yet.
+// current, so its message changes nothing there).
 
 describe('creating a company, the copies of my data', () => {
-  it.fails('@id:companies-455-5 giving my name leaves one message for the shard of my companies, with the name and its date; not giving it sends none', async () => {
+  it('@id:companies-455-5 giving my name leaves one message for the shard of my companies, with the name and its date; not giving it sends none', async () => {
     const owner = await personWithCompanies(1)
     const ana = await newSession()
     await addMember(owner.companies[0]?.id ?? '', ana.userId)

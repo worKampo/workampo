@@ -7,8 +7,8 @@ import { completeSignIn } from './complete-sign-in.logic'
 
 // Ticket #455, E11 (ADR-0095 point 5): signing in with a new verified email changes my email in DB_GLOBAL
 // and sends the copies of my data to the `COPIES` queue, one message per shard of my companies. A send
-// that fails does not fail the sign-in: the daily reconcile fixes the copy. First wave: the producer and
-// the queue do not exist yet. Self-contained: access uses only the top-level files of companies.
+// that fails does not fail the sign-in: the daily reconcile fixes the copy.
+// Self-contained: access uses only the top-level files of companies.
 
 const SHARD = 'shard-1'
 
@@ -104,7 +104,7 @@ const userRow = (userId: string) =>
     .first<{ email: string; updated_at: string }>()
 
 describe('completeSignIn, the copies of my data', () => {
-  it.fails('@id:companies-455-5 a new verified email leaves one message for the shard of my two companies, with the new email and its date', async () => {
+  it('@id:companies-455-5 a new verified email leaves one message for the shard of my two companies, with the new email and its date', async () => {
     const { identity, userId } = await memberOfTwoCompanies()
     const queue = withQueue()
     const email = `renamed-${identity.email}`
@@ -128,7 +128,7 @@ describe('completeSignIn, the copies of my data', () => {
     expect(queue.sent).toHaveLength(1)
   })
 
-  it.fails('@id:companies-455-5 a send that fails does not fail the sign-in, and the email is still changed', async () => {
+  it('@id:companies-455-5 a send that fails does not fail the sign-in, and the email is still changed', async () => {
     const { identity, userId } = await memberOfTwoCompanies()
     const queue = withQueue({ fail: true })
     const email = `renamed-${identity.email}`

@@ -22,10 +22,9 @@ import {
 // Ticket #455, E12, E13 and E15 (ADR-0095 point 5, ADR-0096): the consumer of `copies-<env>` writes each
 // message in its shard only when its date is newer than the copy's, touching only the rows of the
 // message's person or company; `copies-dlq-<env>` stores each body in DB_GLOBAL `core_dead_letters`.
-// First wave: `consume-copies.logic.ts`, the queue and the migrations do not exist yet.
 
 describe('consumeCopies, a person message', () => {
-  it.fails('@id:companies-455-6 writes the new name, email, avatar and code in every member of mine in its shard', async () => {
+  it('@id:companies-455-6 writes the new name, email, avatar and code in every member of mine in its shard', async () => {
     const ana = await personWithCompanies(2)
     const message = await newPersonMessageFor(ana.userId, {
       name: 'Ana Ruiz',
@@ -46,7 +45,7 @@ describe('consumeCopies, a person message', () => {
       })
   })
 
-  it.fails('@id:companies-455-6 a repeated message, or another one with the same date, does not change the copy', async () => {
+  it('@id:companies-455-6 a repeated message, or another one with the same date, does not change the copy', async () => {
     const ana = await personWithCompanies(1)
     const [company] = ana.companies
     const message = await newPersonMessageFor(ana.userId, { name: 'Ana Ruiz' })
@@ -62,7 +61,7 @@ describe('consumeCopies, a person message', () => {
     })
   })
 
-  it.fails('@id:companies-455-6 a late message with an earlier date does not change the copy, also in the same batch', async () => {
+  it('@id:companies-455-6 a late message with an earlier date does not change the copy, also in the same batch', async () => {
     const ana = await personWithCompanies(2)
     const [first, second] = ana.companies
     const current = await newPersonMessageFor(ana.userId, { name: 'Ana Ruiz', changedAt: T2 })
@@ -82,7 +81,7 @@ describe('consumeCopies, a person message', () => {
     expect(await memberCopy(second?.id ?? '', ana.userId)).toMatchObject({ name: 'Ana Nueva' })
   })
 
-  it.fails('@id:companies-455-6 touches only the members of the message person, not another member of the same company', async () => {
+  it('@id:companies-455-6 touches only the members of the message person, not another member of the same company', async () => {
     const ana = await personWithCompanies(1)
     const bea = await personWithCompanies(1)
     const [anaCompany] = ana.companies
@@ -98,7 +97,7 @@ describe('consumeCopies, a person message', () => {
     expect(await memberCopy(beaCompany?.id ?? '', bea.userId)).toEqual(beaOwn)
   })
 
-  it.fails('@id:companies-455-6 a unicode name is copied exactly, and an empty name and avatar are copied as empty', async () => {
+  it('@id:companies-455-6 a unicode name is copied exactly, and an empty name and avatar are copied as empty', async () => {
     const ana = await personWithCompanies(2)
     const [first, second] = ana.companies
     const name = 'Ana María Núñez-Ölçer 日本'
@@ -116,7 +115,7 @@ describe('consumeCopies, a person message', () => {
     })
   })
 
-  it.fails('@id:companies-455-7 a message that cannot be applied is retried, and the rest of its batch is applied and acked', async () => {
+  it('@id:companies-455-7 a message that cannot be applied is retried, and the rest of its batch is applied and acked', async () => {
     const ana = await personWithCompanies(1)
     const [company] = ana.companies
     const valid = await newPersonMessageFor(ana.userId, { name: 'Ana Ruiz' })
@@ -138,7 +137,7 @@ describe('consumeCopies, a person message', () => {
 })
 
 describe('consumeCopies, a company message', () => {
-  it.fails('@id:companies-455-9 writes the name and the logo in the root unit of its shard', async () => {
+  it('@id:companies-455-9 writes the name and the logo in the root unit of its shard', async () => {
     const ana = await personWithCompanies(1)
     const [company] = ana.companies
     const message = companyMessage(company?.id ?? '', {
@@ -156,7 +155,7 @@ describe('consumeCopies, a company message', () => {
     })
   })
 
-  it.fails('@id:companies-455-9 a repeated or late company message does not change the root unit', async () => {
+  it('@id:companies-455-9 a repeated or late company message does not change the root unit', async () => {
     const ana = await personWithCompanies(1)
     const [company] = ana.companies
     const tenantId = company?.id ?? ''
@@ -175,7 +174,7 @@ describe('consumeCopies, a company message', () => {
     })
   })
 
-  it.fails('@id:companies-455-9 touches only the root unit of its company: not its other units, not another company', async () => {
+  it('@id:companies-455-9 touches only the root unit of its company: not its other units, not another company', async () => {
     const ana = await personWithCompanies(2)
     const [company, other] = ana.companies
     const tenantId = company?.id ?? ''
@@ -191,7 +190,7 @@ describe('consumeCopies, a company message', () => {
 })
 
 describe('consumeCopies, the dead-letter queue', () => {
-  it.fails('@id:companies-455-7 stores each message in core_dead_letters and acks it, without applying it', async () => {
+  it('@id:companies-455-7 stores each message in core_dead_letters and acks it, without applying it', async () => {
     const ana = await personWithCompanies(1)
     const [company] = ana.companies
     const before = await memberCopy(company?.id ?? '', ana.userId)
@@ -209,7 +208,7 @@ describe('consumeCopies, the dead-letter queue', () => {
     expect(await memberCopy(company?.id ?? '', ana.userId)).toEqual(before)
   })
 
-  it.fails('@id:companies-455-7 no log carries the body of a message, when it fails or when it is stored', async () => {
+  it('@id:companies-455-7 no log carries the body of a message, when it fails or when it is stored', async () => {
     const ana = await personWithCompanies(1)
     const secretName = `Ana ${crypto.randomUUID()}`
     const message = await newPersonMessageFor(ana.userId, { name: secretName })

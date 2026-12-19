@@ -1,18 +1,20 @@
 import { newId } from '@workampo/server/crypto/uuid'
-import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { UniqueViolationError } from '@workampo/server/db/unique-violation-error'
 import { newAltKey } from '#domain/_shared/alt-key'
 import type { VerifiedIdentity } from '#domain/_shared/identity'
 import { sessionExpiresAt } from '#domain/access/session/session'
 import { normalizeEmail } from '#domain/access/sign-in/email'
 import { decideSignIn, type SignInDecision } from '#domain/access/sign-in/linking'
+import { type CopiesEnv, sendPersonCopiesOrReport } from '../../companies/person-copies'
 import { identityRepo } from '../_repo/identity.d1.repo'
 import { commitSignIn } from '../_repo/sign-in.d1.repo'
 import { userRepo } from '../_repo/user.d1.repo'
 import { AccessError } from '../errors'
 import { hashSessionToken, newSessionToken } from '../session/session-token.logic'
 
-type Env = GlobalDbEnv
+// DB_GLOBAL, and the copy queue for a changed email.
+export type SignInEnv = CopiesEnv
+type Env = SignInEnv
 type SignIn = { identity: VerifiedIdentity; previousSessionToken?: string | undefined }
 type User = { id: string; email: string }
 
@@ -47,6 +49,7 @@ async function signInOnce(env: Env, { identity, previousSessionToken }: SignIn) 
   if (decision.kind === 'refuse') throw new AccessError(decision.code)
 
   const user = userOf({ decision, now, current: userBySubject })
+  const emailChanged = decision.kind === 'open' && !!decision.newEmail
   const altKey = decision.kind === 'create' ? await freeAltKey(env) : null
   const sessionToken = newSessionToken()
 
@@ -58,7 +61,7 @@ async function signInOnce(env: Env, { identity, previousSessionToken }: SignIn) 
         identity: { provider: identity.provider, subject: identity.subject },
       },
     }),
-    ...(decision.kind === 'open' && decision.newEmail && { emailChange: { ...user, at } }),
+    ...(emailChanged && { emailChange: { ...user, at } }),
     session: {
       id: newId(now),
       userId: user.id,
@@ -68,6 +71,9 @@ async function signInOnce(env: Env, { identity, previousSessionToken }: SignIn) 
     },
     ...(previousSessionToken && { revokeTokenHash: await hashSessionToken(previousSessionToken) }),
   })
+
+  // The copies of my data in the shards of my companies follow the new email.
+  if (emailChanged) await sendPersonCopiesOrReport(env, user.id)
 
   return { user, sessionToken }
 }

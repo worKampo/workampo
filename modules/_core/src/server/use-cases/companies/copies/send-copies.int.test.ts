@@ -22,7 +22,6 @@ import {
 // Ticket #455, E11 and E15 (ADR-0095 point 5, ADR-0096): the producer reads the person (or the company)
 // in DB_GLOBAL and sends one message per shard of their memberships to the `COPIES` queue, with the new
 // value and the date of the change (`core_users.updated_at`, `core_companies.updated_at`).
-// First wave: `send-copies.logic.ts` and the queue binding do not exist yet.
 
 function withQueue(options?: { fail?: boolean }) {
   const recorder = recordingQueue(options)
@@ -32,7 +31,7 @@ function withQueue(options?: { fail?: boolean }) {
 }
 
 describe('sendPersonCopies', () => {
-  it.fails('@id:companies-455-5 two companies of mine in the same shard leave one message, with my current data and its date', async () => {
+  it('@id:companies-455-5 two companies of mine in the same shard leave one message, with my current data and its date', async () => {
     const ana = await personWithCompanies(2)
     const email = newEmail()
     await env.DB_GLOBAL.prepare(
@@ -59,7 +58,7 @@ describe('sendPersonCopies', () => {
     ])
   })
 
-  it.fails('@id:companies-455-5 a person with no company sends nothing', async () => {
+  it('@id:companies-455-5 a person with no company sends nothing', async () => {
     const { userId } = await newSession()
     const queue = withQueue()
 
@@ -68,7 +67,7 @@ describe('sendPersonCopies', () => {
     expect(queue.sent).toEqual([])
   })
 
-  it.fails('@id:companies-455-5 what the producer sends, the consumer applies to my members', async () => {
+  it('@id:companies-455-5 what the producer sends, the consumer applies to my members', async () => {
     const ana = await personWithCompanies(2)
     await env.DB_GLOBAL.prepare('UPDATE core_users SET name = ?, updated_at = ? WHERE id = ?')
       .bind('Ana María Núñez 日本', T2, ana.userId)
@@ -87,7 +86,7 @@ describe('sendPersonCopies', () => {
 })
 
 describe('sendCompanyCopy', () => {
-  it.fails('@id:companies-455-9 a company leaves one message for its shard, with its name, logo and date', async () => {
+  it('@id:companies-455-9 a company leaves one message for its shard, with its name, logo and date', async () => {
     const ana = await personWithCompanies(1)
     const [company] = ana.companies
     const tenantId = company?.id ?? ''

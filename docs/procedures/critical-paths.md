@@ -27,11 +27,13 @@ In the no-customers mode, the entry tagged `no-customers: level 2 if additive` c
 - `modules/_core/src/server/use-cases/access/identity/**` - identity providers and login (the session lives under `modules/_core/src/server/use-cases/access/**`).
 - `modules/_core/src/server/use-cases/_shared/rate-limit/**` - limits on sign-in codes and attempts and on company creation.
 - `modules/_core/src/server/use-cases/_shared/tenancy/**` - tenant resolution, the base of isolation.
-- `modules/_core/src/server/use-cases/_shared/_repo/**` - the shard client (`core_shards`) and the rate-limit counters, which isolation and the limits are built on.
+- `modules/_core/src/server/use-cases/_shared/_repo/**` - the shard client (`core_shards`) and the rate-limit counters, which isolation and the limits are built on, and the sources and dead letters of the copies.
 - `modules/_core/src/server/use-cases/companies/require-member.middleware.ts` - the membership check on every company route (isolation).
 - `modules/_core/src/server/use-cases/companies/_repo/member.d1.repo.ts` - the index query (`core_memberships` in DB_GLOBAL), the first half of company access (isolation, [ADR-0095](../adr/0095-company-people-live-in-their-shard.md)).
 - `modules/_core/src/server/use-cases/companies/_repo/shard-member.d1.repo.ts` - the member query in the company's shard, the second half of company access (isolation, [ADR-0095](../adr/0095-company-people-live-in-their-shard.md)).
 - `modules/_core/src/server/use-cases/companies/_repo/company-shard-creation.d1.repo.ts` - writes a company's shard part: root unit, owner member and assignment (isolation).
+- `modules/_core/src/server/use-cases/companies/_repo/unit.d1.repo.ts` - writes the root unit and its copy of the company's name and logo, only in its own company (isolation).
+- `modules/_core/src/server/use-cases/companies/copies/**` - the copy queue: writes each person's and company's copies in the shards and the index's status and main role, only in the rows its message or the shard names (isolation, [ADR-0096](../adr/0096-queues.md)).
 - `modules/_core/src/server/use-cases/companies/creation/create-company/complete-in-shard.logic.ts` - decides who completes a half-created company and gets its owner member (isolation, #161).
 - `modules/_core/src/server/use-cases/companies/workspace/read-context/read-context.logic.ts` - completes a half-created company whose shard member stayed, only for its creator (isolation, #161).
 - `modules/_core/src/server/use-cases/companies/_repo/company-creation-request.d1.repo.ts` - finds the creation request by company and person, the check behind that completion (isolation).

@@ -25,7 +25,6 @@ import {
 // those older than 7 days, reporting their count, never their body. (2) Brings up to date every shard copy
 // older than its source in DB_GLOBAL, whether or not a message was ever sent. (3) The index row
 // (`core_memberships`) takes the shard member's status and strongest role on the root where they differ.
-// First wave: `reconcile-copies.logic.ts` and the migrations do not exist yet.
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -50,7 +49,7 @@ const ageDeadLetters = (id: string, createdAt: Date) =>
     .run()
 
 describe('reconcileCopies, the dead letters', () => {
-  it.fails('@id:companies-455-7 a stored person message is applied and then deleted', async () => {
+  it('@id:companies-455-7 a stored person message is applied and then deleted', async () => {
     const ana = await personWithCompanies(2)
     const message = await newPersonMessageFor(ana.userId, { name: 'Ana Ruiz', changedAt: T2 })
     await consume(DEAD_LETTER_QUEUE, [message])
@@ -67,7 +66,7 @@ describe('reconcileCopies, the dead letters', () => {
     expect((await deadLetters(ana.userId)).results).toEqual([])
   })
 
-  it.fails('@id:companies-455-7 a stored message older than the copy changes nothing and is deleted', async () => {
+  it('@id:companies-455-7 a stored message older than the copy changes nothing and is deleted', async () => {
     const ana = await personWithCompanies(1)
     const [company] = ana.companies
     const tenantId = company?.id ?? ''
@@ -83,7 +82,7 @@ describe('reconcileCopies, the dead letters', () => {
     expect((await deadLetters(ana.userId)).results).toEqual([])
   })
 
-  it.fails('@id:companies-455-7 a stored message that still fails is kept for 7 days, then deleted, and no log carries its body', async () => {
+  it('@id:companies-455-7 a stored message that still fails is kept for 7 days, then deleted, and no log carries its body', async () => {
     const recent = await personWithCompanies(1)
     const old = await personWithCompanies(1)
     const secretName = `Ana ${crypto.randomUUID()}`
@@ -110,7 +109,7 @@ describe('reconcileCopies, the dead letters', () => {
 })
 
 describe('reconcileCopies, a copy behind DB_GLOBAL', () => {
-  it.fails('@id:companies-455-8 a member copy older than my data is brought up to date with no message sent', async () => {
+  it('@id:companies-455-8 a member copy older than my data is brought up to date with no message sent', async () => {
     const ana = await personWithCompanies(2)
     const email = newEmail()
     await setUser(ana.userId, { name: 'Ana Ruiz', email, updatedAt: T2 })
@@ -125,7 +124,7 @@ describe('reconcileCopies, a copy behind DB_GLOBAL', () => {
       })
   })
 
-  it.fails('@id:companies-455-8 a copy as new as my data, or newer, is left as it is', async () => {
+  it('@id:companies-455-8 a copy as new as my data, or newer, is left as it is', async () => {
     const ana = await personWithCompanies(2)
     const [same, newer] = ana.companies
     const sameId = same?.id ?? ''
@@ -147,7 +146,7 @@ describe('reconcileCopies, a copy behind DB_GLOBAL', () => {
     })
   })
 
-  it.fails('@id:companies-455-8 the index row takes the status and the strongest role of the shard member', async () => {
+  it('@id:companies-455-8 the index row takes the status and the strongest role of the shard member', async () => {
     const ana = await personWithCompanies(1)
     const [company] = ana.companies
     const tenantId = company?.id ?? ''
@@ -175,7 +174,7 @@ describe('reconcileCopies, a copy behind DB_GLOBAL', () => {
 })
 
 describe('reconcileCopies, the root unit of a company', () => {
-  it.fails('@id:companies-455-9 a root unit older than its company takes the name and the logo with no message sent', async () => {
+  it('@id:companies-455-9 a root unit older than its company takes the name and the logo with no message sent', async () => {
     const ana = await personWithCompanies(2)
     const [company, other] = ana.companies
     const tenantId = company?.id ?? ''
@@ -196,7 +195,7 @@ describe('reconcileCopies, the root unit of a company', () => {
     expect(await rootCopy(other?.id ?? '')).toMatchObject({ name: otherRoot?.name })
   })
 
-  it.fails('@id:companies-455-9 a stored company message is applied to the root unit and then deleted', async () => {
+  it('@id:companies-455-9 a stored company message is applied to the root unit and then deleted', async () => {
     const ana = await personWithCompanies(1)
     const [company] = ana.companies
     const tenantId = company?.id ?? ''

@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull } from 'drizzle-orm'
+import { and, asc, eq, gt, inArray, isNull, lt, or } from 'drizzle-orm'
 import { units } from '#server/db/schema/shard.d1'
 import { shardClient } from '../../_shared/_repo/shard.d1.repo'
 
@@ -52,5 +52,36 @@ export async function unitRepo(env: { DB_GLOBAL: D1Database }, shardId: string) 
           updatedBy: by,
         })
         .onConflictDoNothing(),
+
+    // Writes each company's name and logo in its root unit only, where the copy is null or older than
+    // the change (ADR-0096): a repeated or late copy writes nothing, and no other unit or company.
+    applyRootCopies: async (copies: readonly RootCopy[]) => {
+      const [first, ...rest] = copies.map((copy) =>
+        db
+          .update(units)
+          .set({ name: copy.name, logoKey: copy.logoKey, copiedAt: copy.changedAt })
+          .where(
+            and(
+              eq(units.id, copy.tenantId),
+              eq(units.tenantId, copy.tenantId),
+              isNull(units.parentId),
+              or(isNull(units.copiedAt), lt(units.copiedAt, copy.changedAt)),
+            ),
+          ),
+      )
+      if (first) await db.batch([first, ...rest])
+    },
+
+    // A page of the shard's root units by company id, with the date of their copy.
+    rootsPage: ({ after, limit }: { after: string; limit: number }) =>
+      db
+        .select({ tenantId: units.tenantId, copiedAt: units.copiedAt })
+        .from(units)
+        .where(and(isNull(units.parentId), gt(units.tenantId, after)))
+        .orderBy(asc(units.tenantId))
+        .limit(limit)
+        .all(),
   }
 }
+
+type RootCopy = { tenantId: string; name: string; logoKey: string | null; changedAt: string }

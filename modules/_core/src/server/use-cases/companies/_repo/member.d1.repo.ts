@@ -66,5 +66,28 @@ export function memberRepo(env: { DB_GLOBAL: D1Database }) {
 
       return { rows, total: counted?.total ?? 0 }
     },
+
+    // The daily reconcile copies the shard member's status and main role into its index row, matched by
+    // the shared id and also by company and person, so it never writes another person's row.
+    copyFromShard: async (rows: readonly IndexCopy[]) => {
+      const [first, ...rest] = rows.map((row) =>
+        db
+          .update(memberships)
+          .set({ status: row.status, mainRole: row.mainRole })
+          .where(
+            and(
+              eq(memberships.id, row.id),
+              eq(memberships.tenantId, row.tenantId),
+              eq(memberships.userId, row.userId),
+            ),
+          ),
+      )
+      if (first) await db.batch([first, ...rest])
+    },
   }
 }
+
+type IndexCopy = Pick<
+  typeof memberships.$inferSelect,
+  'id' | 'tenantId' | 'userId' | 'status' | 'mainRole'
+>
