@@ -725,6 +725,39 @@ Rule: Inicio, Notificaciones, «Sobre worKampo» y Buscar comparten la fila de a
     When lo abro en el móvil
     Then solo veo mi avatar
 
+@wip(#455)
+Rule: La empresa tiene su código, con el formato del de las cuentas, único entre empresas y distinto del slug, que nunca cambia
+
+  @id:companies-455-1
+  Example: La empresa tiene su código, distinto del slug
+    When creo la empresa "Northwind" con el slug "northwind"
+    Then la empresa tiene un código con el mismo formato, único entre empresas
+    And cambiar su slug más adelante no cambia su código
+
+@wip(#455)
+Rule: Las personas de una empresa viven en su shard: DB_GLOBAL guarda un índice de mis empresas y para entrar manda el miembro del shard
+
+  @id:companies-455-2
+  Example: Crear empresa escribe el índice en global y el miembro en su shard
+    When creo la empresa "Northwind"
+    Then DB_GLOBAL tiene la empresa y mi fila del índice (core_memberships) con estado activo y rol principal "owner"
+    And su shard tiene mi miembro (core_members) con la copia de mi nombre, email, avatar y código
+    And la unidad raíz del shard tiene el nombre "Northwind"
+    And repetir la creación con la misma clave no duplica nada
+
+  @id:companies-455-3
+  Example: Para entrar en una empresa manda el miembro del shard
+    Given soy miembro activo de "northwind" en el índice
+    When mi miembro del shard está suspendido
+    Then /api/t/northwind/… me responde 404, igual que una empresa que no existe
+    And la suite de aislamiento sigue en verde
+
+  @id:companies-455-4
+  Example: Mis empresas se leen del índice
+    Given soy miembro activo de "northwind" y "sol-bakery" y suspendido en "clinica-norte"
+    When pido mis empresas
+    Then veo "northwind" y "sol-bakery" con su rol, paginadas como hasta ahora, y no "clinica-norte"
+
 ```
 
 ## Terms
@@ -734,6 +767,8 @@ Rule: Inicio, Notificaciones, «Sobre worKampo» y Buscar comparten la fila de a
 - [slug](../../../docs/glossary.md#slug)
 - [user](../../../docs/glossary.md#user)
 - [membership](../../../docs/glossary.md#membership)
+- [member](../../../docs/glossary.md#member)
+- [code (`altKey`)](../../../docs/glossary.md#code-altkey)
 - [role](../../../docs/glossary.md#role)
 - [staff](../../../docs/glossary.md#staff)
 - [unit](../../../docs/glossary.md#unit)

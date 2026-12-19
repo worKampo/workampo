@@ -40,6 +40,36 @@ export async function assign(
     .run()
 }
 
+// The index row in DB_GLOBAL and the member in the shard, with one id, as creation writes them.
+async function addMembership(
+  userId: string,
+  { tenantId, memberStatus }: { tenantId: string; memberStatus: MemberStatus },
+) {
+  const memberId = crypto.randomUUID()
+  await env.DB_GLOBAL.prepare(
+    'INSERT INTO core_memberships (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, NULL, ?, ?, ?)',
+  )
+    .bind(memberId, tenantId, userId, memberStatus, AT, AT, userId)
+    .run()
+  await env.DB_SHARD_1.prepare(
+    "INSERT INTO core_members (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, 'Ana', ?, NULL, NULL, ?, ?, ?, ?)",
+  )
+    .bind(
+      memberId,
+      tenantId,
+      userId,
+      memberStatus,
+      `ana-${random()}@example.com`,
+      AT,
+      AT,
+      AT,
+      userId,
+    )
+    .run()
+
+  return memberId
+}
+
 // A company with this user's membership and, in its shard, the root unit and these roles of the member on
 // it (none: a company whose shard part is not complete, #161).
 export async function addCompanyWithRoles(
@@ -56,16 +86,16 @@ export async function addCompanyWithRoles(
   },
 ) {
   const id = crypto.randomUUID()
-  const memberId = crypto.randomUUID()
   const slug = `co-${random()}`
-  await env.DB_GLOBAL.batch([
-    env.DB_GLOBAL.prepare(
-      "INSERT INTO core_companies (id, slug, name, shard_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, 'active', ?, ?, ?)",
-    ).bind(id, slug, company.name, shardId, AT, AT, userId),
-    env.DB_GLOBAL.prepare(
-      'INSERT INTO core_members (id, tenant_id, user_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?)',
-    ).bind(memberId, id, userId, company.memberStatus ?? 'active', AT, AT, userId),
-  ])
+  await env.DB_GLOBAL.prepare(
+    "INSERT INTO core_companies (id, slug, name, shard_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, 'active', ?, ?, ?)",
+  )
+    .bind(id, slug, company.name, shardId, AT, AT, userId)
+    .run()
+  const memberId = await addMembership(userId, {
+    tenantId: id,
+    memberStatus: company.memberStatus ?? 'active',
+  })
   await addRootUnit(id)
   for (const role of roles) await assign({ tenantId: id, memberId }, { role })
 
@@ -81,12 +111,7 @@ export async function join(
     memberStatus = 'active',
   }: { tenantId: string; roles: Role[]; memberStatus?: MemberStatus },
 ) {
-  const memberId = crypto.randomUUID()
-  await env.DB_GLOBAL.prepare(
-    'INSERT INTO core_members (id, tenant_id, user_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?)',
-  )
-    .bind(memberId, tenantId, userId, memberStatus, AT, AT, userId)
-    .run()
+  const memberId = await addMembership(userId, { tenantId, memberStatus })
   for (const role of roles) await assign({ tenantId, memberId }, { role })
 
   return memberId
@@ -112,7 +137,7 @@ export async function secondShardOnTheSameDatabase() {
     remove: async () => {
       await env.DB_GLOBAL.batch([
         env.DB_GLOBAL.prepare(
-          'DELETE FROM core_members WHERE tenant_id IN (SELECT id FROM core_companies WHERE shard_id = ?)',
+          'DELETE FROM core_memberships WHERE tenant_id IN (SELECT id FROM core_companies WHERE shard_id = ?)',
         ).bind(id),
         env.DB_GLOBAL.prepare('DELETE FROM core_companies WHERE shard_id = ?').bind(id),
         env.DB_GLOBAL.prepare('DELETE FROM core_shards WHERE id = ?').bind(id),

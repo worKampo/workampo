@@ -1,27 +1,37 @@
-import { resolveLanguage } from '@workampo/i18n/resolve-language'
-import { newId } from '@workampo/server/crypto/uuid'
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { strongestRole } from '#domain/companies/roles/strongest-role'
 import { assignmentRepo } from '../../_repo/assignment.d1.repo'
-import { commitShardCreation } from '../../_repo/company-creation.d1.repo'
-import { companyCreationRequestRepo } from '../../_repo/company-creation-request.d1.repo'
 import { companyProfileRepo } from '../../_repo/company-profile.d1.repo'
+import { unitRepo } from '../../_repo/unit.d1.repo'
+import { completeForCreator } from '../../creation/create-company/complete-in-shard.logic'
 import { CompaniesError } from '../../errors'
 import type { CompanyVariables } from '../../require-member.middleware'
 
 type Company = CompanyVariables['company']
 
+// requireMember completes a half-created company whose shard member is missing (#161). One whose member
+// stayed behind is completed here, only when the root is missing too: with the root in place, a missing
+// role or profile was removed on purpose and nothing is brought back.
 export async function readContext(
   env: GlobalDbEnv,
   { company, userId }: { company: Company; userId: string },
 ) {
-  const context = (await read(env, company)) ?? (await completeForCreator(env, { company, userId }))
-  if (!context) throw new CompaniesError('companies.not_found')
+  const context = await contextOf(env, company)
+  if (context) return context
 
-  return context
+  const { tenantId, shardId } = company
+  if (await (await unitRepo(env, shardId)).hasRoot(tenantId))
+    throw new CompaniesError('companies.not_found')
+  if (!(await completeForCreator(env, { company, userId })))
+    throw new CompaniesError('companies.not_found')
+
+  const completed = await contextOf(env, company)
+  if (!completed) throw new CompaniesError('companies.not_found')
+
+  return completed
 }
 
-async function read(env: GlobalDbEnv, { tenantId, slug, name, shardId, memberId }: Company) {
+async function contextOf(env: GlobalDbEnv, { tenantId, slug, name, shardId, memberId }: Company) {
   // The root unit's id is the company's id.
   const assigned = await (await assignmentRepo(env, shardId)).rolesOnUnit({
     tenantId,
@@ -38,30 +48,4 @@ async function read(env: GlobalDbEnv, { tenantId, slug, name, shardId, memberId 
   if (!defaultLanguage) return undefined
 
   return { name, slug, role, defaultLanguage }
-}
-
-// A creation whose shard part never landed is finished by its creator opening it, key or not (#161).
-// commitShardCreation skips a company that has its root, so nothing removed since comes back.
-async function completeForCreator(
-  env: GlobalDbEnv,
-  { company, userId }: { company: Company; userId: string },
-) {
-  const request = await companyCreationRequestRepo(env).findByTenant({
-    tenantId: company.tenantId,
-    userId,
-  })
-  if (!request) return undefined
-
-  await commitShardCreation(env, {
-    shardId: company.shardId,
-    tenantId: company.tenantId,
-    memberId: company.memberId,
-    assignmentId: newId(),
-    // Requests made before the language was kept: the default of ADR-0047.
-    defaultLanguage: request.defaultLanguage ?? resolveLanguage(undefined),
-    userId,
-    at: new Date().toISOString(),
-  })
-
-  return read(env, company)
 }

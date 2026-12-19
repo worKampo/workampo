@@ -40,8 +40,8 @@ export async function page(token: string, query = '') {
 export const slugs = (items: Item[]) => items.map((item) => item.slug)
 export const random = () => crypto.randomUUID().slice(0, 8)
 
-// A company in the global database with this user's membership, written directly: the list reads
-// only these two tables, and statuses no endpoint sets yet can be given.
+// A company in the global database with this user's index row (`core_memberships`), written directly:
+// the list reads only these two tables, and statuses no endpoint sets yet can be given.
 export async function addCompany(
   userId: string,
   {
@@ -57,7 +57,7 @@ export async function addCompany(
       "INSERT INTO core_companies (id, slug, name, shard_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'shard-1', ?, ?, ?, ?)",
     ).bind(id, slug, name, status, AT, AT, userId),
     env.DB_GLOBAL.prepare(
-      'INSERT INTO core_members (id, tenant_id, user_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO core_memberships (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, NULL, ?, ?, ?)',
     ).bind(crypto.randomUUID(), id, userId, memberStatus, AT, AT, userId),
   ])
 

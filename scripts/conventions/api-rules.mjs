@@ -1,3 +1,5 @@
+import ts from 'typescript'
+
 // Rules of the API that are not imports, so dependency-cruiser cannot see them (ADR-0098, ADR-0077).
 
 const API = /^(apps\/api\/src|modules\/[^/]+\/src\/server\/use-cases|packages\/server\/src)\//
@@ -83,4 +85,29 @@ export function providerHostErrors({ path, text }) {
   return Object.entries(PROVIDER_HOSTS)
     .filter(([host, home]) => text.includes(host) && !path.startsWith(home))
     .map(([host, home]) => `${path}: ${host} is named only in its adapter (${home}*)`)
+}
+
+// A repo reads one database (ADR-0095): it never imports the schema of DB_GLOBAL (global.d1,
+// global-memberships.d1) and the one of a shard (shard.d1) at once. Importing shardClient, a repo, is fine.
+// The schema is imported through the #server alias or by a relative path, with or without extension.
+// Only real import and export declarations count, as TypeScript reads them: not text in a comment or a
+// string.
+const schemaPath = (file) =>
+  new RegExp(
+    `^(?:#server\\/|(?:\\.{1,2}\\/)+(?:[\\w.-]+\\/)*?)db\\/schema\\/${file}\\.d1(?:\\.[cm]?[jt]s)?$`,
+  )
+const GLOBAL_SCHEMA = schemaPath('global[\\w-]*')
+const SHARD_SCHEMA = schemaPath('shard[\\w-]*')
+
+export function repoDatabaseErrors({ path, text }) {
+  if (!/\.repo\.ts$/.test(path)) return []
+
+  const imported = ts.preProcessFile(text, true, true).importedFiles.map(({ fileName }) => fileName)
+  const imports = (schema) => imported.some((fileName) => schema.test(fileName))
+
+  return imports(GLOBAL_SCHEMA) && imports(SHARD_SCHEMA)
+    ? [
+        `${path}: imports the global schema (global.d1) and the shard schema (shard.d1); a repo reads one database, split it in two repos (ADR-0095)`,
+      ]
+    : []
 }

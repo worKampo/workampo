@@ -19,7 +19,7 @@ export const units = sqliteTable(
     tenantId: text().notNull(),
     // Null only on the root.
     parentId: text().references((): AnySQLiteColumn => units.id),
-    // The root has none: the company name lives in DB_GLOBAL.
+    // The root's is a copy of the company's name, which DB_GLOBAL's core_companies owns (ADR-0095).
     name: text(),
     kind: text().notNull(),
     // Ids from the root down to this unit, each followed by '/': a prefix filter returns the subtree.
@@ -36,6 +36,33 @@ export const units = sqliteTable(
       .where(sql`${table.parentId} IS NULL`),
     index('idx_core_units__tenant_id_path').on(table.tenantId, table.path),
     index('idx_core_units__tenant_id_parent_id').on(table.tenantId, table.parentId),
+  ],
+)
+
+// The person inside the company. Status is the source; name, email, avatar and code copy
+// DB_GLOBAL's `core_users` as of `copied_at` (its `updated_at` then).
+export const members = sqliteTable(
+  'core_members',
+  {
+    // The same id as the global `core_memberships` row.
+    id: text().primaryKey(),
+    tenantId: text().notNull(),
+    userId: text().notNull(),
+    status: text({ enum: ['active', 'suspended', 'leaving'] }).notNull(),
+    name: text(),
+    email: text().notNull(),
+    avatarKey: text(),
+    altKey: text(),
+    copiedAt: text().notNull(),
+    createdAt: text().notNull(),
+    updatedAt: text().notNull(),
+    updatedBy: text().notNull(),
+  },
+  (table) => [
+    uniqueIndex('uq_core_members__tenant_id_user_id').on(table.tenantId, table.userId),
+    uniqueIndex('uq_core_members__tenant_id_alt_key').on(table.tenantId, table.altKey),
+    index('idx_core_members__user_id').on(table.userId),
+    check('members_status', sql`${table.status} IN ('active', 'suspended', 'leaving')`),
   ],
 )
 

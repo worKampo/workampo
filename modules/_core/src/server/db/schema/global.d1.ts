@@ -19,10 +19,17 @@ export const users = sqliteTable(
     name: text(),
     // Null until the user picks one; the company default applies meanwhile.
     language: text({ enum: ['en', 'es', 'ca'] }),
+    // The person's code ('BKR-4827'): random, never changes. Null until backfilled; unique on generation.
+    altKey: text(),
+    // R2 key of the avatar; null until one is uploaded.
+    avatarKey: text(),
     createdAt: text().notNull(),
     updatedAt: text().notNull(),
   },
-  (table) => [uniqueIndex('uq_core_users__email').on(table.email)],
+  (table) => [
+    uniqueIndex('uq_core_users__email').on(table.email),
+    index('idx_core_users__alt_key').on(table.altKey),
+  ],
 )
 
 export const identities = sqliteTable(
@@ -103,6 +110,10 @@ export const companies = sqliteTable(
       .notNull()
       .references(() => shards.id),
     status: text({ enum: ['active', 'trialing', 'deleting'] }).notNull(),
+    // The company's code ('BKR-4827'): random, never changes. Null until backfilled; unique on generation.
+    altKey: text(),
+    // R2 key of the logo; null until one is uploaded.
+    logoKey: text(),
     createdAt: text().notNull(),
     updatedAt: text().notNull(),
     updatedBy: text().notNull(),
@@ -110,30 +121,8 @@ export const companies = sqliteTable(
   (table) => [
     uniqueIndex('uq_core_companies__slug').on(table.slug),
     index('idx_core_companies__shard_id').on(table.shardId),
+    index('idx_core_companies__alt_key').on(table.altKey),
     check('companies_status', sql`${table.status} IN ('active', 'trialing', 'deleting')`),
-  ],
-)
-
-// No role here: roles are assignments in the shard, scoped to a unit.
-export const members = sqliteTable(
-  'core_members',
-  {
-    id: text().primaryKey(),
-    tenantId: text()
-      .notNull()
-      .references(() => companies.id),
-    userId: text()
-      .notNull()
-      .references(() => users.id),
-    status: text({ enum: ['active', 'suspended', 'leaving'] }).notNull(),
-    createdAt: text().notNull(),
-    updatedAt: text().notNull(),
-    updatedBy: text().notNull(),
-  },
-  (table) => [
-    uniqueIndex('uq_core_members__tenant_id_user_id').on(table.tenantId, table.userId),
-    index('idx_core_members__user_id').on(table.userId),
-    check('members_status', sql`${table.status} IN ('active', 'suspended', 'leaving')`),
   ],
 )
 

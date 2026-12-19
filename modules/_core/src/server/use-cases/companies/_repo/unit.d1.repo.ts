@@ -25,14 +25,25 @@ export async function unitRepo(env: { DB_GLOBAL: D1Database }, shardId: string) 
       ),
 
     // Unawaited, for a batch(). Keyed by the company id, so a retried creation writes nothing twice.
-    createRoot: ({ tenantId, at, by }: { tenantId: string; at: string; by: string }) =>
+    // The root carries a copy of the company's name (ADR-0095 point 13).
+    createRoot: ({
+      tenantId,
+      name,
+      at,
+      by,
+    }: {
+      tenantId: string
+      name: string
+      at: string
+      by: string
+    }) =>
       db
         .insert(units)
         .values({
           id: tenantId,
           tenantId,
           parentId: null,
-          name: null,
+          name,
           kind: 'company',
           path: `${tenantId}/`,
           isActive: true,

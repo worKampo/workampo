@@ -79,13 +79,22 @@ const setCompanyStatus = (company: Company, status: string) =>
     .bind(status, company.id)
     .run()
 
-const setMemberStatus = (
+// The member in the shard, the source, and its copy in the index, as a status change writes them.
+async function setMemberStatus(
   company: Company,
   { userId, status }: { userId: string; status: string },
-) =>
-  env.DB_GLOBAL.prepare('UPDATE core_members SET status = ? WHERE tenant_id = ? AND user_id = ?')
+) {
+  await env.DB_SHARD_1.prepare(
+    'UPDATE core_members SET status = ? WHERE tenant_id = ? AND user_id = ?',
+  )
     .bind(status, company.id, userId)
     .run()
+  await env.DB_GLOBAL.prepare(
+    'UPDATE core_memberships SET status = ? WHERE tenant_id = ? AND user_id = ?',
+  )
+    .bind(status, company.id, userId)
+    .run()
+}
 
 // Status, body and every header: what tells one 404 from another.
 async function snapshot(response: Response) {

@@ -27,7 +27,8 @@ describe('POST /api/companies', () => {
 
     expect(response.status).toBe(201)
     const company = await response.json<Company>()
-    expect(company).toEqual({
+    // The whole body, altKey included since ticket #455, is in create-company.databases.int.test.ts.
+    expect(company).toMatchObject({
       id: expect.any(String),
       slug,
       name: valid.name,
@@ -72,7 +73,6 @@ describe('POST /api/companies', () => {
         {
           id: company.id,
           parent_id: null,
-          name: null,
           kind: 'company',
           path: `${company.id}/`,
           is_active: 1,
@@ -91,6 +91,7 @@ describe('POST /api/companies', () => {
     ).toMatchObject({
       results: [{ member_id: member?.id, role_key: 'owner', unit_id: company.id }],
     })
+    // The root unit's name since ticket #455: create-company.databases.int.test.ts.
     expect(await (await context(token, slug)).json()).toEqual({
       name: valid.name,
       slug,

@@ -46,10 +46,16 @@ const context = (token: string, slug: string) =>
 async function addMember(company: Company, assignments: { role: string; unitId?: string }[]) {
   const person = await newSession()
   const memberId = crypto.randomUUID()
+  // The index row and the member in the shard, with one id, as creation writes them.
   await env.DB_GLOBAL.prepare(
-    "INSERT INTO core_members (id, tenant_id, user_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', ?, ?, ?)",
+    "INSERT INTO core_memberships (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', NULL, ?, ?, ?)",
   )
     .bind(memberId, company.id, person.userId, AT, AT, person.userId)
+    .run()
+  await env.DB_SHARD_1.prepare(
+    "INSERT INTO core_members (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', 'Bea', ?, NULL, NULL, ?, ?, ?, ?)",
+  )
+    .bind(memberId, company.id, person.userId, newEmail(), AT, AT, AT, person.userId)
     .run()
   for (const { role, unitId = company.id } of assignments)
     await env.DB_SHARD_1.prepare(
@@ -72,8 +78,17 @@ async function addChildUnit(company: Company) {
   return id
 }
 
-// The shard batch never landed: only the global rows stay.
+// The shard batch never landed: only the global rows stay, the shard member included in what is lost.
 async function loseShardPart(company: Company) {
+  await env.DB_SHARD_1.batch(
+    ['core_assignments', 'core_company_profiles', 'core_members', 'core_units'].map((table) =>
+      env.DB_SHARD_1.prepare(`DELETE FROM ${table} WHERE tenant_id = ?`).bind(company.id),
+    ),
+  )
+}
+
+// The same lost batch, but the shard member stays behind, as the acceptance scenario leaves it.
+async function loseShardPartKeepingMembers(company: Company) {
   await env.DB_SHARD_1.batch(
     ['core_assignments', 'core_company_profiles', 'core_units'].map((table) =>
       env.DB_SHARD_1.prepare(`DELETE FROM ${table} WHERE tenant_id = ?`).bind(company.id),
@@ -125,6 +140,32 @@ describe('GET /api/t/:slug/ of a half-created company', () => {
     const company = await createCompany(token)
     const other = await addMember(company, [])
     await loseShardPart(company)
+
+    const response = await context(other.token, company.slug)
+
+    expect(response.status).toBe(404)
+    expect(await shardRows(company)).toEqual({ units: 0, assignments: 0, profiles: 0 })
+  })
+
+  it('@id:companies-161-1 completes it for its creator when the shard member stayed', async () => {
+    const { token } = await newSession()
+    const company = await createCompany(token, { defaultLanguage: 'es' })
+    await loseShardPartKeepingMembers(company)
+
+    const first = await context(token, company.slug)
+    const again = await context(token, company.slug)
+
+    expect(first.status).toBe(200)
+    expect(await first.json()).toMatchObject({ role: 'owner', defaultLanguage: 'es' })
+    expect(again.status).toBe(200)
+    expect(await shardRows(company)).toEqual({ units: 1, assignments: 1, profiles: 1 })
+  })
+
+  it('@id:companies-161-1 another member whose shard member stayed gets 404 and completes nothing', async () => {
+    const { token } = await newSession()
+    const company = await createCompany(token)
+    const other = await addMember(company, [])
+    await loseShardPartKeepingMembers(company)
 
     const response = await context(other.token, company.slug)
 

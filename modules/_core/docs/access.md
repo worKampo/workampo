@@ -248,11 +248,50 @@ Rule: En la entrada el idioma se elige arriba a la derecha con un control segmen
     When elijo "EN" arriba a la derecha
     Then la página pasa a inglés sin recargar
     And mi email sigue escrito
+
+@wip(#455)
+Rule: Cada cuenta tiene su código («Código» en pantalla): 3 consonantes, guion y 4 números, al azar, único y que nunca cambia
+
+  @id:access-455-1
+  Example: Una cuenta nueva tiene su código
+    Given no tengo cuenta
+    When entro por primera vez con el código que me llega por email
+    Then mi cuenta tiene un código de 3 consonantes, guion y 4 números, como "BKR-4827"
+    And la API de mi cuenta (/api/me) lo devuelve como altKey
+
+  @id:access-455-2
+  Example: El código nunca cambia
+    Given mi cuenta tiene el código "BKR-4827"
+    When vuelvo a entrar o cambio el idioma
+    Then mi código sigue siendo "BKR-4827"
+
+  @id:access-455-3
+  Example: Un código que ya existe se cambia por otro
+    Given otra persona tiene el código "BKR-4827"
+    And el generador saca primero "BKR-4827"
+    When se crea mi cuenta
+    Then mi cuenta recibe otro código distinto
+
+  @id:access-455-4
+  Example: Un código escrito a mano se normaliza
+    When escribo "bkr4827", "BKR 4827" o "bkr-48i7"
+    Then se lee como "BKR-4827", "BKR-4827" y "BKR-4817"
+    And "BKA-4827" (con vocal) y "BK-4827" no son códigos
+
+@wip(#455)
+Rule: El nombre de la persona solo lo cambia ella; entrar no lo pisa
+
+  @id:access-455-5
+  Example: Entrar no pisa el nombre que escribí
+    Given mi nombre es "Ana"
+    When vuelvo a entrar, con email o con Google
+    Then mi nombre sigue siendo "Ana"
 ```
 
 ## Terms
 
 - [user](../../../docs/glossary.md#user)
+- [code (`altKey`)](../../../docs/glossary.md#code-altkey)
 - [staff](../../../docs/glossary.md#staff)
 - [company](../../../docs/glossary.md#company)
 
