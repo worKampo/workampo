@@ -69,7 +69,7 @@ async function addCompany(userId: string, membership: Membership) {
 }
 
 describe('GET /api/companies reads the index', () => {
-  it.fails('@id:companies-455-4 lists my active memberships of the index with their role, and not the suspended one', async () => {
+  it('@id:companies-455-4 lists my active memberships of the index with their role, and not the suspended one', async () => {
     const { token, userId } = await newSession()
     const northwind = await addCompany(userId, { name: 'Northwind', roles: ['admin'] })
     const sol = await addCompany(userId, { name: 'Sol Bakery', roles: ['viewer', 'member'] })
@@ -85,7 +85,7 @@ describe('GET /api/companies reads the index', () => {
     ])
   })
 
-  it.fails('@id:companies-455-4 a membership only in the legacy global table is not listed', async () => {
+  it('@id:companies-455-4 a membership only in the legacy global table is not listed', async () => {
     const { token, userId } = await newSession()
     const indexed = await addCompany(userId, { name: 'Alfa' })
     await addCompany(userId, { name: 'Beta', rows: 'legacy' })
@@ -96,7 +96,7 @@ describe('GET /api/companies reads the index', () => {
     expect(slugs(items)).toEqual([indexed.slug])
   })
 
-  it.fails('@id:companies-455-4 the status that counts is the index one, not the legacy one', async () => {
+  it('@id:companies-455-4 the status that counts is the index one, not the legacy one', async () => {
     const { token, userId } = await newSession()
     const listed = await addCompany(userId, {
       name: 'Alfa',
@@ -109,7 +109,7 @@ describe('GET /api/companies reads the index', () => {
     expect(slugs(items)).toEqual([listed.slug])
   })
 
-  it.fails('@id:companies-455-4 paginates as before: by name, with the total of every page', async () => {
+  it('@id:companies-455-4 paginates as before: by name, with the total of every page', async () => {
     const { token, userId } = await newSession()
     const [alfa, beta, gamma] = [
       await addCompany(userId, { name: 'Alfa' }),
@@ -126,7 +126,7 @@ describe('GET /api/companies reads the index', () => {
     expect(first.counts).toEqual({})
   })
 
-  it.fails("@id:companies-455-4 another person's index rows never show in my list", async () => {
+  it("@id:companies-455-4 another person's index rows never show in my list", async () => {
     const ana = await newSession()
     const bea = await newSession()
     const mine = await addCompany(ana.userId, { name: 'Alfa' })
@@ -138,7 +138,7 @@ describe('GET /api/companies reads the index', () => {
     expect(slugs(items)).toEqual([mine.slug])
   })
 
-  it.fails('@id:companies-455-4 a company I create is listed from the index, with the owner role', async () => {
+  it('@id:companies-455-4 a company I create is listed from the index, with the owner role', async () => {
     const { token, userId } = await newSession()
     const slug = `northwind-${random()}`
     const created = await exports.default.fetch('https://app.test/api/companies', {

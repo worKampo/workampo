@@ -2,16 +2,18 @@ import { sha256Hex } from '@workampo/server/crypto/sha256-hex'
 import { newId } from '@workampo/server/crypto/uuid'
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { UniqueViolationError } from '@workampo/server/db/unique-violation-error'
+import { newAltKey } from '#domain/_shared/alt-key'
 import { hitRateLimit } from '../../../_shared/rate-limit/rate-limit'
 import { NEW_COMPANY_SHARD_ID } from '../../../_shared/tenancy/placement'
 import {
   commitGlobalCreation,
-  commitShardCreation,
-  type ShardCreation,
+  isCompanyAltKeyTaken,
   userHasName,
 } from '../../_repo/company-creation.d1.repo'
 import { companyCreationRequestRepo } from '../../_repo/company-creation-request.d1.repo'
+import type { ShardCreation } from '../../_repo/company-shard-creation.d1.repo'
 import { CompaniesError } from '../../errors'
+import { completeInShard } from './complete-in-shard.logic'
 
 type Env = GlobalDbEnv
 type Limits = { perUser: number; perIp: number; windowSeconds: number }
@@ -44,17 +46,13 @@ export async function createCompany(
   const created = (await find()) ?? (await createInGlobal(env, { limits, request, bodyHash, find }))
   if (created.bodyHash !== bodyHash) throw new CompaniesError('companies.idempotency_mismatch')
 
-  await commitShardCreation(env, {
-    shardId: created.shardId,
-    tenantId: created.tenantId,
-    memberId: created.memberId,
-    assignmentId: newId(),
-    defaultLanguage: body.defaultLanguage,
+  await completeInShard(env, {
+    company: created,
     userId: request.userId,
-    at: new Date().toISOString(),
+    defaultLanguage: body.defaultLanguage,
   })
 
-  return { id: created.tenantId, slug: created.slug, name: created.name }
+  return { id: created.tenantId, slug: created.slug, name: created.name, altKey: created.altKey }
 }
 
 async function createInGlobal(
@@ -98,6 +96,7 @@ async function createInGlobal(
     slug: body.slug,
     name: body.name,
     shardId: NEW_COMPANY_SHARD_ID,
+    altKey: await freeAltKey(env),
   }
   const memberId = newId(now)
   try {
@@ -126,6 +125,20 @@ async function createInGlobal(
     slug: company.slug,
     name: company.name,
     shardId: company.shardId,
+    altKey: company.altKey,
     memberId,
   }
+}
+
+// The code is drawn again while another company holds it. Two companies created at once could still draw
+// the same one, a chance in 8·10⁷; the unique index of the Contract step closes it.
+const ALT_KEY_DRAWS = 20
+
+async function freeAltKey(env: Env) {
+  for (let draw = 0; draw < ALT_KEY_DRAWS; draw++) {
+    const altKey = newAltKey()
+    if (!(await isCompanyAltKeyTaken(env, altKey))) return altKey
+  }
+
+  throw new Error(`no free company code after ${ALT_KEY_DRAWS} draws`)
 }

@@ -19,7 +19,7 @@ export const units = sqliteTable(
     tenantId: text().notNull(),
     // Null only on the root.
     parentId: text().references((): AnySQLiteColumn => units.id),
-    // The root has none: the company name lives in DB_GLOBAL.
+    // The root's is a copy of the company's name, which DB_GLOBAL's core_companies owns (ADR-0095).
     name: text(),
     kind: text().notNull(),
     // Ids from the root down to this unit, each followed by '/': a prefix filter returns the subtree.

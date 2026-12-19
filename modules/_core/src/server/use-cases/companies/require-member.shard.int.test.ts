@@ -96,6 +96,21 @@ const deleteShardMember = ({ company, userId }: Where) =>
     .bind(company.id, userId)
     .run()
 
+// The shard batch never landed: the root, the member, the access and the profile are all lost.
+const loseShardPart = (company: Company) =>
+  env.DB_SHARD_1.batch(
+    ['core_assignments', 'core_company_profiles', 'core_members', 'core_units'].map((table) =>
+      env.DB_SHARD_1.prepare(`DELETE FROM ${table} WHERE tenant_id = ?`).bind(company.id),
+    ),
+  )
+
+const shardRows = (company: Company) =>
+  env.DB_SHARD_1.prepare(
+    'SELECT (SELECT COUNT(*) FROM core_units WHERE tenant_id = ?1) AS units, (SELECT COUNT(*) FROM core_members WHERE tenant_id = ?1) AS members, (SELECT COUNT(*) FROM core_assignments WHERE tenant_id = ?1) AS assignments, (SELECT COUNT(*) FROM core_company_profiles WHERE tenant_id = ?1) AS profiles',
+  )
+    .bind(company.id)
+    .first()
+
 // Status, body and every header: what tells one 404 from another.
 async function snapshot(response: Response) {
   return { status: response.status, headers: [...response.headers], body: await response.text() }
@@ -113,7 +128,7 @@ async function anaWithCompany() {
 }
 
 describe('requireMember on the index and the shard member', () => {
-  it.fails('@id:companies-455-3 a suspended or leaving shard member gets the 404 of a missing company, though the index says active', async () => {
+  it('@id:companies-455-3 a suspended or leaving shard member gets the 404 of a missing company, though the index says active', async () => {
     for (const status of ['suspended', 'leaving']) {
       const { ana, company, where, missing } = await anaWithCompany()
       await setShardStatus(where, status)
@@ -131,28 +146,28 @@ describe('requireMember on the index and the shard member', () => {
     }
   })
 
-  it.fails('@id:companies-455-3 without an index row the shard member alone does not open the company', async () => {
+  it('@id:companies-455-3 without an index row the shard member alone does not open the company', async () => {
     const { ana, company, where, missing } = await anaWithCompany()
     await deleteIndexRow(where)
 
     expect(await snapshot(await probe(company.slug, ana.token))).toEqual(missing)
   })
 
-  it.fails('@id:companies-455-3 without a shard member the index row alone does not open the company', async () => {
+  it('@id:companies-455-3 without a shard member the index row alone does not open the company', async () => {
     const { ana, company, where, missing } = await anaWithCompany()
     await deleteShardMember(where)
 
     expect(await snapshot(await probe(company.slug, ana.token))).toEqual(missing)
   })
 
-  it.fails('@id:companies-455-3 an index row that is not active discards before the shard', async () => {
+  it('@id:companies-455-3 an index row that is not active discards before the shard', async () => {
     const { ana, company, where, missing } = await anaWithCompany()
     await setIndexStatus(where, 'suspended')
 
     expect(await snapshot(await probe(company.slug, ana.token))).toEqual(missing)
   })
 
-  it.fails('@id:companies-455-3 the legacy global member is read by nothing: suspended there, I still enter', async () => {
+  it('@id:companies-455-3 the legacy global member is read by nothing: suspended there, I still enter', async () => {
     const { ana, company, where } = await anaWithCompany()
     await setLegacyStatus(where, 'suspended')
 
@@ -165,6 +180,38 @@ describe('requireMember on the index and the shard member', () => {
       .bind(company.id, ana.userId)
       .first<{ id: string }>()
     expect(await response.json()).toMatchObject({ tenantId: company.id, memberId: index?.id })
+  })
+
+  it('@id:companies-161-1 a company whose shard part was lost, member included, is completed for its creator and opens', async () => {
+    const { ana, company } = await anaWithCompany()
+    const index = await env.DB_GLOBAL.prepare(
+      'SELECT id FROM core_memberships WHERE tenant_id = ? AND user_id = ?',
+    )
+      .bind(company.id, ana.userId)
+      .first<{ id: string }>()
+    await loseShardPart(company)
+
+    const response = await probe(company.slug, ana.token)
+
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({ tenantId: company.id, memberId: index?.id })
+    expect(await shardRows(company)).toEqual({ units: 1, members: 1, assignments: 1, profiles: 1 })
+  })
+
+  it('@id:companies-161-1 someone active in the index who is not the creator gets the 404 and completes nothing', async () => {
+    const { company } = await anaWithCompany()
+    const bea = await newSession()
+    const at = '2026-12-19T00:00:00.000Z'
+    await env.DB_GLOBAL.prepare(
+      "INSERT INTO core_memberships (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', NULL, ?, ?, ?)",
+    )
+      .bind(crypto.randomUUID(), company.id, bea.userId, at, at, bea.userId)
+      .run()
+    await loseShardPart(company)
+    const missing = await snapshot(await probe('missing-company', bea.token))
+
+    expect(await snapshot(await probe(company.slug, bea.token))).toEqual(missing)
+    expect(await shardRows(company)).toEqual({ units: 0, members: 0, assignments: 0, profiles: 0 })
   })
 
   it('@id:companies-455-3 a shard member of mine in another company does not open it without my index row there', async () => {

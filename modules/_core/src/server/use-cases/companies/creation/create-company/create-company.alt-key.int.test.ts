@@ -1,13 +1,12 @@
 import { env } from 'cloudflare:workers'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { type Company, newSession, newSlug, post, valid } from './create-company.test-support'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { type Company, newSession, newSlug, valid } from './create-company.test-support'
 
 // Ticket #455, E5: a company's code is unique among companies; one another company holds is drawn again.
 // The seam is the domain rule `newAltKey` of `#domain/_shared/alt-key` (T4), which company creation
 // calls: here it answers the codes a test scripts, then falls back to the real rule. Requests go through
-// `app.request` (`bindings`), whose modules are this test's and so see the mock. The module does not
-// exist before T4, so its type is written here.
-type AltKeyModule = { newAltKey: (randomInt?: (max: number) => number) => string }
+// `app.request` (`bindings`), on an app built from modules imported afresh, so they see the mock.
+type AltKeyModule = typeof import('#domain/_shared/alt-key')
 
 const draws = vi.hoisted(() => ({ scripted: [] as string[], count: 0 }))
 
@@ -21,6 +20,16 @@ vi.mock('#domain/_shared/alt-key', async (original) => {
       return draws.scripted.shift() ?? real.newAltKey(randomInt)
     },
   }
+})
+
+// The Worker behind `cloudflare:workers` is loaded before this mock, with the real rule, and the support
+// file's static imports share its modules: `post` is imported afresh after `vi.resetModules()`, so the
+// app it builds calls the mock.
+let post: typeof import('./create-company.test-support').post
+
+beforeAll(async () => {
+  vi.resetModules()
+  ;({ post } = await import('./create-company.test-support'))
 })
 
 afterEach(() => {
@@ -53,7 +62,7 @@ const companyAltKey = async (tenantId: string) =>
   )?.alt_key
 
 describe('POST /api/companies, the code of a new company', () => {
-  it.fails('@id:companies-455-1 a new company gets the code the rule draws', async () => {
+  it('@id:companies-455-1 a new company gets the code the rule draws', async () => {
     const { token } = await newSession()
     const code = freeCode()
     draws.scripted.push(code)
@@ -66,7 +75,7 @@ describe('POST /api/companies, the code of a new company', () => {
     expect(draws.count).toBe(1)
   })
 
-  it.fails('@id:companies-455-1 a code another company holds is drawn again, and the new company gets another one', async () => {
+  it('@id:companies-455-1 a code another company holds is drawn again, and the new company gets another one', async () => {
     const { token } = await newSession()
     const holder = await create(token)
     const taken = holder.altKey
@@ -84,7 +93,7 @@ describe('POST /api/companies, the code of a new company', () => {
     expect(await companyAltKey(holder.id)).toBe(taken)
   })
 
-  it.fails('@id:companies-455-1 replaying a request keeps the code it gave', async () => {
+  it('@id:companies-455-1 replaying a request keeps the code it gave', async () => {
     const { token } = await newSession()
     const key = crypto.randomUUID()
     const body = { ...valid, slug: newSlug() }

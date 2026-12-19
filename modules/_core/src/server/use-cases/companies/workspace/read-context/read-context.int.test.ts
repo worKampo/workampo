@@ -46,10 +46,16 @@ const context = (token: string, slug: string) =>
 async function addMember(company: Company, assignments: { role: string; unitId?: string }[]) {
   const person = await newSession()
   const memberId = crypto.randomUUID()
+  // The index row and the member in the shard, with one id, as creation writes them.
   await env.DB_GLOBAL.prepare(
-    "INSERT INTO core_members (id, tenant_id, user_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', ?, ?, ?)",
+    "INSERT INTO core_memberships (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', NULL, ?, ?, ?)",
   )
     .bind(memberId, company.id, person.userId, AT, AT, person.userId)
+    .run()
+  await env.DB_SHARD_1.prepare(
+    "INSERT INTO core_members (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', 'Bea', ?, NULL, NULL, ?, ?, ?, ?)",
+  )
+    .bind(memberId, company.id, person.userId, newEmail(), AT, AT, AT, person.userId)
     .run()
   for (const { role, unitId = company.id } of assignments)
     await env.DB_SHARD_1.prepare(
@@ -72,10 +78,10 @@ async function addChildUnit(company: Company) {
   return id
 }
 
-// The shard batch never landed: only the global rows stay.
+// The shard batch never landed: only the global rows stay, the shard member included in what is lost.
 async function loseShardPart(company: Company) {
   await env.DB_SHARD_1.batch(
-    ['core_assignments', 'core_company_profiles', 'core_units'].map((table) =>
+    ['core_assignments', 'core_company_profiles', 'core_members', 'core_units'].map((table) =>
       env.DB_SHARD_1.prepare(`DELETE FROM ${table} WHERE tenant_id = ?`).bind(company.id),
     ),
   )

@@ -29,7 +29,9 @@ In the no-customers mode, the entry tagged `no-customers: level 2 if additive` c
 - `modules/_core/src/server/use-cases/_shared/tenancy/**` - tenant resolution, the base of isolation.
 - `modules/_core/src/server/use-cases/_shared/_repo/**` - the shard client (`core_shards`) and the rate-limit counters, which isolation and the limits are built on.
 - `modules/_core/src/server/use-cases/companies/require-member.middleware.ts` - the membership check on every company route (isolation).
-- `modules/_core/src/server/use-cases/companies/_repo/member.d1.repo.ts` - the one query that decides company access (isolation).
+- `modules/_core/src/server/use-cases/companies/_repo/member.d1.repo.ts` - the index query (`core_memberships` in DB_GLOBAL), the first half of company access (isolation, [ADR-0095](../adr/0095-company-people-live-in-their-shard.md)).
+- `modules/_core/src/server/use-cases/companies/_repo/shard-member.d1.repo.ts` - the member query in the company's shard, the second half of company access (isolation, [ADR-0095](../adr/0095-company-people-live-in-their-shard.md)).
+- `modules/_core/src/server/use-cases/companies/_repo/company-shard-creation.d1.repo.ts` - writes a company's shard part: root unit, owner member and assignment (isolation).
 - `packages/server/src/http/create-app.ts` - the CSRF, body-limit and error chain in front of every route, then a module's pages and routes.
 - `apps/api/src/index.ts` `no-customers: level 2` - composes the API: which environment parser, routes and pages go through that chain (the core's). Its level 2 is for mounting routes: the isolation suite proves membership only for the routes under `/api/t/:slug`, and does not see the Worker's `fetch` and `scheduled`, the environment parsing, the debug gate, a route added with `app.all` or `app.mount` (it tests no `ALL` route) nor a router with paths elsewhere, so the reviewer's security pass reports a change to those as a level 1 finding and the person merges.
 - `modules/_core/src/server/use-cases/companies/workspace/workspace.router.ts` - mounts every company route behind the membership check (isolation).

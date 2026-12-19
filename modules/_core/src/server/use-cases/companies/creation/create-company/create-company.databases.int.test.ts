@@ -90,7 +90,7 @@ async function counts(tenantId: string) {
 const ONE_OF_EACH = { index: 1, legacy: 1, members: 1, units: 1, assignments: 1 }
 
 describe('POST /api/companies writes the index in DB_GLOBAL and the member in its shard', () => {
-  it.fails('@id:companies-455-2 my index row is active with the main role owner, and the legacy row is still written with the same id', async () => {
+  it('@id:companies-455-2 my index row is active with the main role owner, and the legacy row is still written with the same id', async () => {
     const { token, userId } = await newSession()
 
     const company = await create(token)
@@ -104,7 +104,7 @@ describe('POST /api/companies writes the index in DB_GLOBAL and the member in it
     ])
   })
 
-  it.fails('@id:companies-455-2 the shard holds my member, with the same id, my owner access and the copy of my data', async () => {
+  it('@id:companies-455-2 the shard holds my member, with the same id, my owner access and the copy of my data', async () => {
     const { token, userId } = await newSession()
 
     const company = await create(token, { body: { userName: 'Ana' } })
@@ -133,7 +133,7 @@ describe('POST /api/companies writes the index in DB_GLOBAL and the member in it
     ).toMatchObject({ results: [{ member_id: index?.id, role_key: 'owner', unit_id: company.id }] })
   })
 
-  it.fails('@id:companies-455-2 the copy carries the name the account already had, not the one sent', async () => {
+  it('@id:companies-455-2 the copy carries the name the account already had, not the one sent', async () => {
     const { token, userId } = await newSession()
     await env.DB_GLOBAL.prepare("UPDATE core_users SET name = 'Bea Núñez' WHERE id = ?")
       .bind(userId)
@@ -144,7 +144,7 @@ describe('POST /api/companies writes the index in DB_GLOBAL and the member in it
     expect((await shardMembers(company.id)).results).toMatchObject([{ name: 'Bea Núñez' }])
   })
 
-  it.fails('@id:companies-455-2 the root unit of the shard has the name of the company, in NFC', async () => {
+  it('@id:companies-455-2 the root unit of the shard has the name of the company, in NFC', async () => {
     const { token } = await newSession()
     const name = 'Coöperativa Ñandú 日本'
 
@@ -157,7 +157,7 @@ describe('POST /api/companies writes the index in DB_GLOBAL and the member in it
     ).toEqual({ name: name.normalize('NFC') })
   })
 
-  it.fails('@id:companies-455-2 replaying the same request duplicates nothing in either database', async () => {
+  it('@id:companies-455-2 replaying the same request duplicates nothing in either database', async () => {
     const { token } = await newSession()
     const key = crypto.randomUUID()
     const body = { slug: newSlug() }
@@ -170,7 +170,7 @@ describe('POST /api/companies writes the index in DB_GLOBAL and the member in it
     expect(await counts(company.id)).toEqual(ONE_OF_EACH)
   })
 
-  it.fails('@id:companies-455-2 the same request twice at once leaves one row of each', async () => {
+  it('@id:companies-455-2 the same request twice at once leaves one row of each', async () => {
     const { token } = await newSession()
     const key = crypto.randomUUID()
     const body = { ...valid, slug: newSlug() }
@@ -182,7 +182,7 @@ describe('POST /api/companies writes the index in DB_GLOBAL and the member in it
     expect(await counts(first?.id ?? '')).toEqual(ONE_OF_EACH)
   })
 
-  it.fails('@id:companies-455-2 a company whose shard part was lost, member included, is completed once', async () => {
+  it('@id:companies-455-2 a company whose shard part was lost, member included, is completed once', async () => {
     const { token, userId } = await newSession()
     const key = crypto.randomUUID()
     const body = { slug: newSlug() }
@@ -215,7 +215,7 @@ describe('POST /api/companies gives the company its code', () => {
     return response.json<Created>()
   }
 
-  it.fails('@id:companies-455-1 the 201 answers exactly id, slug, name, url and the code, which is the stored one', async () => {
+  it('@id:companies-455-1 the 201 answers exactly id, slug, name, url and the code, which is the stored one', async () => {
     const { token } = await newSession()
     const slug = newSlug()
 
@@ -231,7 +231,7 @@ describe('POST /api/companies gives the company its code', () => {
     expect(await companyAltKey(company.id)).toBe(company.altKey)
   })
 
-  it.fails('@id:companies-455-1 the context keeps its shape: the code is not in it', async () => {
+  it('@id:companies-455-1 the context keeps its shape: the code is not in it', async () => {
     const { token } = await newSession()
 
     const company = await createWithCode(token)
@@ -245,7 +245,7 @@ describe('POST /api/companies gives the company its code', () => {
     expect(company.altKey).toMatch(ALT_KEY)
   })
 
-  it.fails('@id:companies-455-1 two companies get different codes, which are not the code of their owner', async () => {
+  it('@id:companies-455-1 two companies get different codes, which are not the code of their owner', async () => {
     const { token } = await newSession()
 
     const [first, second] = [await createWithCode(token), await createWithCode(token)]
@@ -261,7 +261,7 @@ describe('POST /api/companies gives the company its code', () => {
     expect([first.altKey, second.altKey]).not.toContain(owner.altKey)
   })
 
-  it.fails('@id:companies-455-1 changing the slug later does not change the code', async () => {
+  it('@id:companies-455-1 changing the slug later does not change the code', async () => {
     const { token } = await newSession()
     const company = await createWithCode(token)
 
@@ -273,7 +273,7 @@ describe('POST /api/companies gives the company its code', () => {
     expect(await companyAltKey(company.id)).toBe(company.altKey)
   })
 
-  it.fails('@id:companies-455-1 replaying the same request answers the same body, code included, and keeps it', async () => {
+  it('@id:companies-455-1 replaying the same request answers the same body, code included, and keeps it', async () => {
     const { token } = await newSession()
     const key = crypto.randomUUID()
     const body = { slug: newSlug() }
@@ -287,7 +287,7 @@ describe('POST /api/companies gives the company its code', () => {
     expect(await companyAltKey(company.id)).toBe(company.altKey)
   })
 
-  it.fails('@id:companies-455-1 completing a half-created company answers the code it was given', async () => {
+  it('@id:companies-455-1 completing a half-created company answers the code it was given', async () => {
     const { token } = await newSession()
     const key = crypto.randomUUID()
     const body = { slug: newSlug() }
