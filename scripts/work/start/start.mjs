@@ -6,7 +6,6 @@ import { assertIdentity } from '../github/identity.mjs'
 import { fetchRef, push, remoteOf } from '../github/push.mjs'
 import { actor, PROGRESS_FILE, parentOf, readBranches, viewIssue } from '../github-cli.mjs'
 import { chooseFolder, readFolders } from '../lanes/lanes.mjs'
-import { trailers } from '../pr/pr-text.mjs'
 import { readingBlock } from '../reading/reading.mjs'
 import { refHas } from '../resume/resume.mjs'
 import {
@@ -111,7 +110,12 @@ export function start(io, { args, config }) {
   }
   putOnBranch(folder, { branch, act })
   shareLocalSettings(io, { dir: folder.dir, dryRun: args.dryRun })
-  if (refHas(io, { branch, file: PROGRESS_FILE }))
+  // .work/ is git-ignored (plan of 2026-12-19): it lives only in the ticket folder, never in a commit.
+  const path = join(folder.dir, PROGRESS_FILE)
+  const kept = io.exists(path) ? io.readFile(path) : null
+  if (kept?.includes(`Ticket #${number} `))
+    io.log(`${PROGRESS_FILE} of #${number} is already in the folder.`)
+  else if (refHas(io, { branch, file: PROGRESS_FILE }))
     io.log(`${PROGRESS_FILE} is already on ${branch}.`)
   else {
     const text = progressText({
@@ -122,17 +126,12 @@ export function start(io, { args, config }) {
       size,
       updated: io.now().toISOString().slice(0, 16).replace('T', ' '),
     })
-    const path = join(folder.dir, PROGRESS_FILE)
     if (args.dryRun) io.log(`Would write ${path}:\n${text}`)
-    else io.writeFile(path, text)
-    act('git', ['-C', folder.dir, 'add', '--', PROGRESS_FILE])
-    act('git', [
-      '-C',
-      folder.dir,
-      'commit',
-      '-m',
-      `chore: start ticket ${number}\n\n${trailers(number, parent)}`,
-    ])
+    else {
+      // What an earlier ticket left in the folder is not this ticket's.
+      if (kept !== null) io.remove?.(join(folder.dir, '.work'))
+      io.writeFile(path, text)
+    }
   }
   moveCard(io, { issueUrl: issue.url, column: size === 'S' ? 'Build' : 'Define', args, config })
   // Ticket 417: the PRD's card follows its first ticket into Build.

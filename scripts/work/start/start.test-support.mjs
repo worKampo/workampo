@@ -31,11 +31,6 @@ export const refinementComment = (date) => ({
 })
 export const RECENT_REFINEMENT = refinementComment('2026-11-10T09:00:00Z')
 
-export const commitMessage = (io) => {
-  const call = io.calls.find((c) => c[0] === 'git' && c.includes('commit'))
-  return call?.[call.indexOf('-m') + 1]
-}
-
 // Ticket 392: the reads of the order check, served as the jq filters of the Notes would print them.
 const R = CONFIG.github.repository
 export const sub = (number, state = 'open') => ({ number, id: 1000 + number, state })

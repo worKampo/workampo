@@ -4,10 +4,10 @@ Current state of the work in progress, so work can stop at any moment (machine, 
 
 ## Rules
 
-- One per ticket branch, any size, at the repo root.
+- One per ticket, any size, at the root of its ticket folder.
 - **Overwritten**: only the current step, no history (history is in git and the issue).
-- The orchestrator updates it at every step up to Document (step 7), at the end of each wave and always before stopping. It is committed on the branch.
-- Never reaches `master`: it is a branch temporary, like `.work/plan.md` and `.work/tasks.md` (CI rejects the PR if any exists, [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
+- The orchestrator updates it at every step up to Document (step 7), at the end of each wave and always before stopping. It is never committed: `.work/` is in `.gitignore` (the person, 2026-12-19, plan of that day), so there are no «start ticket», «progress», «plan the tasks», «mark the wave» or «remove temporaries» commits. When the progress is needed outside the folder (the session changes machine or folder), it goes in a comment on the issue or the PR.
+- Never reaches a commit, like `.work/plan.md` and `.work/tasks.md` (CI still rejects a PR that carries any, [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
 
 ## Where the state lives
 
@@ -15,8 +15,8 @@ Same format and always overwritten; only the place changes with the phase ([ADR-
 
 | Phase | Where |
 |---|---|
-| Steps 1-7 (up to Document) | `.work/PROGRESS.md` on the branch |
-| Pull request (step 8) | One **"Progress"** comment on the PR, edited by the orchestrator. `pnpm work pr` copies the content there and deletes the temporary files in the same commit |
+| Steps 1-7 (up to Document) | `.work/PROGRESS.md` in the ticket folder |
+| Pull request (step 8) | One **"Progress"** comment on the PR, edited by the orchestrator. `pnpm work pr` copies the folder's `.work/PROGRESS.md` there |
 | Staging and Release (steps 9-10) | Issue comments |
 | PRD cycle (P1-P3) | **"Progress"** comment on the PRD issue: a PRD has no branch ([ADR-0094](../adr/0094-product-prds-and-order.md)) |
 

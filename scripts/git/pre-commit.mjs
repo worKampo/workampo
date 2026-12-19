@@ -1,0 +1,78 @@
+// The pre-commit hook: gitleaks runs beside it in lefthook.yml; this runs, of `pnpm check`, only what the
+// staged files touch. The full `pnpm check` runs once in `pnpm work pr`, before the PR, and in CI (plan of
+// 2026-12-19; ADR-0017 Update).
+import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import { quietCheck, run } from '../checks/quiet-check.mjs'
+
+const DOC = /\.(md|png|jpe?g|webp|gif|svg)$/i
+const CODE = /^(apps|packages|modules)\/[^/]+\/.*\.(ts|tsx|js|jsx|mjs|cjs)$/
+const SCRIPT = /^scripts\/([^/]+)\//
+// What turbo builds on: a workspace, the shared e2e support, or a root config file (package.json, turbo.json…).
+const TURBO_INPUT = /^((apps|packages|modules|e2e)\/|[^/]+\.(json|ya?ml|cjs|mjs|js|ts)$)/
+
+// What `pnpm check:repo` runs except the scripts' tests: each one reads the whole repo in a few seconds.
+const REPO_CHECKS = [
+  ['project.yaml', 'scripts/project/project-check.mjs'],
+  ['conventions', 'scripts/conventions/conventions.mjs'],
+  ['agent context paths', 'scripts/agents/check-paths.mjs'],
+  ['docs and links', 'scripts/docs/check-docs.mjs'],
+  ['i18n keys', 'scripts/i18n/check-keys.mjs'],
+  ['migration headers', 'scripts/db/lint-migrations.mjs'],
+]
+
+/** The steps for the staged paths (deleted ones included), in the order `pnpm check` runs them. */
+export function preCommitSteps(files) {
+  if (files.length === 0) return []
+  const onlyDocs = files.every((file) => DOC.test(file))
+  const steps = []
+  if (!onlyDocs) {
+    if (files.some((file) => TURBO_INPUT.test(file)))
+      steps.push({
+        name: 'typecheck, lint, tests of the touched workspaces',
+        command: 'pnpm',
+        args: ['exec', 'turbo', 'run', 'typecheck', 'lint', 'test', '--filter=[HEAD]'],
+      })
+    steps.push({
+      name: 'biome',
+      command: 'pnpm',
+      args: [
+        'exec',
+        'biome',
+        'check',
+        '--staged',
+        '--no-errors-on-unmatched',
+        '--files-ignore-unknown=true',
+      ],
+    })
+    const code = files.filter((file) => CODE.test(file))
+    if (code.length > 0)
+      steps.push({
+        name: 'architecture rules',
+        command: 'pnpm',
+        args: ['exec', 'depcruise', ...code],
+      })
+  }
+  for (const [name, script] of REPO_CHECKS) steps.push({ name, command: 'node', args: [script] })
+  const tests = scriptTests(files)
+  if (tests.length > 0)
+    steps.push({ name: 'scripts tests', command: 'node', args: ['--test', ...tests] })
+  return steps
+}
+
+// The tests of each touched top folder of scripts/; scripts/lib is shared, so it takes all of them.
+function scriptTests(files) {
+  const folders = new Set(files.map((file) => SCRIPT.exec(file)?.[1]).filter(Boolean))
+  if (folders.size === 0) return []
+  if (folders.has('lib')) return ['scripts/**/*.test.mjs']
+  return [...folders].sort().map((folder) => `scripts/${folder}/**/*.test.mjs`)
+}
+
+function stagedFiles() {
+  return execFileSync('git', ['diff', '--cached', '--name-only', '-z'], { encoding: 'utf8' })
+    .split('\0')
+    .filter(Boolean)
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url))
+  process.exitCode = quietCheck(preCommitSteps(stagedFiles()), { run, log: console.log })

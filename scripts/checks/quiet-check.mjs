@@ -31,7 +31,7 @@ const STEPS = [
 ]
 
 // Started through pnpm, npm_execpath is pnpm's own script: Node cannot spawn pnpm.cmd without a shell.
-function run(command, args) {
+export function run(command, args) {
   const [file, fileArgs] =
     command === 'pnpm' && process.env.npm_execpath
       ? [process.execPath, [process.env.npm_execpath, ...args]]

@@ -26,8 +26,12 @@ export function readTemporaries(number, io) {
   let ref = null
   if (isInHead) ref = 'HEAD'
   else if (removal) ref = `${removal}^`
-  const read = (file) =>
-    ref ? tryRun(io, { command: 'git', args: ['show', `${ref}:${file}`] }) : null
+  // .work/ is git-ignored now (plan of 2026-12-19): the folder's copy first, history for older branches.
+  const read = (file) => {
+    const path = join(ROOT, file)
+    if (io.exists(path)) return io.readFile(path)
+    return ref ? tryRun(io, { command: 'git', args: ['show', `${ref}:${file}`] }) : null
+  }
   return {
     isInHead,
     read,

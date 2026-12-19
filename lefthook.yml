@@ -2,8 +2,9 @@ pre-commit:
   jobs:
     - name: gitleaks
       run: gitleaks git --pre-commit --staged --redact --no-banner
+    # Only what the staged files touch; the full pnpm check runs in pnpm work pr and CI (ADR-0017).
     - name: check
-      run: pnpm check
+      run: pnpm check:staged
 
 commit-msg:
   jobs:

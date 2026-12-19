@@ -85,9 +85,14 @@ export function readBranches(io) {
     const branch = ref.replace(/^origin\//, '')
     const number = ticketFromBranch(branch)
     if (!number || branches.has(number)) continue
+    // Read only when asked: one git process per branch made every command slow (verify took 10 s).
+    let progress
     branches.set(number, {
       branch,
-      progress: tryRun(io, { command: 'git', args: ['show', `${ref}:${PROGRESS_FILE}`] }),
+      get progress() {
+        progress ??= tryRun(io, { command: 'git', args: ['show', `${ref}:${PROGRESS_FILE}`] })
+        return progress
+      },
     })
   }
   return branches
