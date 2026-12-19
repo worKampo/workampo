@@ -28,7 +28,8 @@ export function ListToolbar<Row>(props: ListToolbarProps<Row>) {
   const wide = useWide()
   const modes = config.modes
   const filters = (config.filters?.length ?? 0) > 0
-  const menu = hasTableMenu(tableMenuItems(config, { state, wide }))
+  const active = mode ?? modes?.items[0]?.id
+  const menu = hasTableMenu(tableMenuItems(config, { state, wide, mode: active }))
   if (!config.search && !modes && !filters && !menu) return null
   const controlled = { config, state, onStateChange, labels }
 
@@ -43,12 +44,12 @@ export function ListToolbar<Row>(props: ListToolbarProps<Row>) {
             name: item.label,
             label: item.label,
           }))}
-          value={mode ?? modes.items[0]?.id ?? ''}
+          value={active ?? ''}
           onValueChange={(id) => onModeChange?.(id)}
         />
       )}
       {filters && <FilterButton {...controlled} counts={counts} draftTotal={draftTotal} />}
-      <TableMenu {...controlled} />
+      <TableMenu {...controlled} mode={active} />
     </div>
   )
 }

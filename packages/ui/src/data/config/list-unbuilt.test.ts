@@ -25,6 +25,9 @@ const MORE_OPTIONS = [
   'views.status',
   'figures.view',
   'onExport',
+  'pager.step',
+  'pager.tail',
+  'pager.end',
 ]
 
 const declaresEverything = () =>
@@ -76,6 +79,7 @@ describe('unbuilt list options', () => {
       url: true,
       onSave: () => undefined,
       onExport: () => undefined,
+      pager: { step: 10, tail: 'fin', end: { label: 'Terminar', act: () => undefined } },
     }
     const config = { ...sampleConfig(), ...extra, views, figures }
 

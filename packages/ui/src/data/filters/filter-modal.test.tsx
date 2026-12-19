@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
-import { LABELS } from '../test-support/labels.test-support'
+import { baseState, memberConfig } from '../test-support/ui/sample.test-support'
 import { stubScreen, unstubScreen } from '../test-support/ui/sample-screen.test-support'
 import { renderButton, renderPanel } from './filters.test-support'
 
@@ -96,4 +96,34 @@ it('#395 a filter of one choice, picked, returns the focus to its row', async ()
   fireEvent.click(within(panel).getByRole('radio', { name: /Últimos 90 días/ }))
 
   expect(document.activeElement).toBe(within(panel).getByRole('button', { name: /^Periodo/ }))
+})
+
+it('#395 the × closes the open panel, so its draft cannot bring the cleared filters back', async () => {
+  const state = baseState({ f: { role: ['admin'] } })
+  const { onStateChange } = await renderButton({ state })
+  fireEvent.click(screen.getByRole('button', { name: 'Filtros: Administrador' }))
+
+  // The panel has its own clear button; the button's x comes first in the page.
+  fireEvent.click(screen.getAllByRole('button', { name: 'Quitar filtros' })[0] as HTMLElement)
+
+  expect(onStateChange).toHaveBeenCalledExactlyOnceWith({ ...state, f: {}, page: 1 })
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+it('#395 a group search takes the placeholder of its group', async () => {
+  const config = memberConfig({ manyGroups: true })
+  await renderPanel({
+    config: {
+      ...config,
+      filters: (config.filters ?? []).map((g) =>
+        g.id === 'team' ? { ...g, search: 'Buscar por equipo' } : g,
+      ),
+    },
+  })
+
+  fireEvent.click(screen.getByRole('button', { name: /^Equipo/ }))
+
+  expect(screen.getByRole('searchbox', { name: 'Buscar equipo' }).getAttribute('placeholder')).toBe(
+    'Buscar por equipo',
+  )
 })

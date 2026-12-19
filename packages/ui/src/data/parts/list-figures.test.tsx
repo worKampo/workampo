@@ -1,7 +1,9 @@
 import { act, fireEvent, screen, within } from '@testing-library/react'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
+import { LABELS } from '../test-support/labels.test-support'
 import { baseState, page, withFigures } from '../test-support/ui/sample.test-support'
 import { stubScreen, tooltipOf, unstubScreen } from '../test-support/ui/sample-screen.test-support'
+import { FiguresSummary } from './figures-summary'
 import { renderFigures, renderSummary } from './parts.test-support'
 
 afterEach(unstubScreen)
@@ -175,4 +177,33 @@ it('#395 below 1024 px there is nothing to open: nothing is drawn', async () => 
   const { container } = await renderSummary()
 
   expect(container.textContent).toBe('')
+})
+
+it("#395 a figure with a single group's default is chosen when the filters are at it", async () => {
+  const config = withFigures({
+    manyGroups: true,
+    figures: [{ id: 'p', label: 'Treinta', set: { period: ['30d'] } }],
+  })
+  await renderFigures({ config, state: baseState({ f: { period: ['30d'] } }) })
+
+  expect(figure(/Treinta/).getAttribute('aria-checked')).toBe('true')
+})
+
+it('#395 the focus stays on the button when the figures open and fold', async () => {
+  const { rerender } = await renderSummary({ open: false })
+  const folded = screen.getByRole('button')
+  folded.focus()
+  fireEvent.click(folded)
+
+  rerender(
+    <FiguresSummary
+      config={withFigures()}
+      labels={LABELS}
+      data={page({ total: 120 })}
+      open={true}
+      onOpenChange={vi.fn()}
+    />,
+  )
+
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Ocultar cifras' }))
 })

@@ -145,3 +145,24 @@ it('#395 after an action that empties the bar with the focus in it, the page is 
 
   expect(onRestoreFocus).toHaveBeenCalledTimes(1)
 })
+
+it('#395 an action that keeps ids does not own a later emptying (a new query)', async () => {
+  const onRestoreFocus = vi.fn()
+  const act = vi.fn<(ids: string[]) => string[]>(() => ['m2'])
+  const { rerender } = await renderBulk({ config: config(act).config, onRestoreFocus })
+  const invite = screen.getByRole('button', { name: 'Reenviar invitación' })
+  invite.focus()
+  fireEvent.click(invite)
+
+  rerender(
+    <BulkBar
+      config={config(act).config}
+      labels={LABELS}
+      selected={[]}
+      onSelectedChange={vi.fn()}
+      onRestoreFocus={onRestoreFocus}
+    />,
+  )
+
+  expect(onRestoreFocus).not.toHaveBeenCalled()
+})

@@ -119,6 +119,21 @@ it('#395 `menu` leaving out `sort` (the tree) leaves it out on touch', async () 
   expect(screen.getByRole('menuitem', { name: 'Restablecer tabla' })).toBeTruthy()
 })
 
+it('#395 with the tree drawn there is no «Ordenar por» on touch; the same list as a table keeps it', async () => {
+  stubScreen('touch')
+  const config = memberConfig({ tree: { parent: (row) => row.parent } })
+  const { unmount } = await renderMenu({ config, mode: 'tree', state: baseState({ q: 'a' }) })
+  await openMenu('Opciones de la tabla')
+
+  expect(screen.queryByRole('menuitem', { name: 'Ordenar por' })).toBeNull()
+  expect(screen.getByRole('menuitem', { name: 'Restablecer tabla' })).toBeTruthy()
+  unmount()
+
+  await renderMenu({ config, mode: 'table' })
+  await openMenu('Opciones de la tabla')
+  expect(screen.getByRole('menuitem', { name: 'Ordenar por' })).toBeTruthy()
+})
+
 it('#395 every item has an icon and its text, so the texts line up', async () => {
   await renderMenu({ state: baseState({ q: 'a' }) })
   await openMenu('Opciones de la tabla')

@@ -13,6 +13,7 @@ export const LABELS = {
   andMore: (first: string, more: number) => `${first} y ${more} más`,
   filtersBack: 'Filtros',
   searchOptions: (group: string) => `Buscar ${group.toLowerCase()}`,
+  clearSearchInput: 'Vaciar búsqueda',
   // The table menu «…».
   tableOptions: 'Opciones de la tabla',
   visibleColumns: 'Columnas visibles',

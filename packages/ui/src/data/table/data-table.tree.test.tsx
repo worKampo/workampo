@@ -127,3 +127,44 @@ it('#395 on touch the tree cards are indented by depth, with the same toggle', a
   expect(screen.getAllByRole('listitem')).toHaveLength(2)
   unstubScreen()
 })
+
+it('#395 an ancestor dims its cells too, a match keeps the normal colour', async () => {
+  await renderTable({
+    config: config(),
+    rows: TOGGLE_TREE,
+    mode: 'tree',
+    state: baseState({ q: 'Nieta' }),
+  })
+
+  const cells = bodyRows().map((row) => within(row).getAllByRole('cell')[0]?.className ?? '')
+  expect(cells.map((cell) => cell.includes('text-text-1'))).toEqual([false, false, true])
+})
+
+it('#395 in the tree a kept row stays even if it no longer matches the search, amber with its note', async () => {
+  await renderTable({
+    config: config(),
+    rows: TOGGLE_TREE,
+    mode: 'tree',
+    state: baseState({ q: 'Nieta' }),
+    kept: { fresh: [], changed: ['root'] },
+  })
+
+  expect(names().map((name) => name?.replace(/No coincide.*/, ''))).toEqual([
+    'Raíz',
+    'Hija',
+    'Nieta',
+  ])
+  expect(bodyRows()[0]?.className).toContain('bg-warn-bg')
+  expect(bodyRows()[0]?.textContent).toContain('No coincide con la búsqueda')
+})
+
+it('#395 closed branches are forgotten for good when the query changes: A, B, A finds none', async () => {
+  const { update } = await renderTable({ config: config(), rows: TOGGLE_TREE, mode: 'tree' })
+  fireEvent.click(screen.getByRole('button', { name: 'Cerrar Raíz' }))
+  expect(names()).toEqual(['Raíz'])
+
+  update({ state: baseState({ q: 'Hija' }) })
+  update({ state: baseState({ q: '' }) })
+
+  expect(names()).toEqual(['Raíz', 'Hija', 'Nieta'])
+})

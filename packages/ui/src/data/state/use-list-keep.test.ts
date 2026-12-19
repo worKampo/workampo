@@ -74,4 +74,18 @@ describe('useListKeep', () => {
 
     expect(result.current.kept).toEqual({ fresh: [], changed: [] })
   })
+
+  it('coming back to an earlier query does not bring its marks back', () => {
+    const { result, rerender } = renderHook(({ key }) => useListKeep(key), {
+      initialProps: { key: 'a' },
+    })
+
+    act(() => result.current.keep({ fresh: ['n1'], changed: ['m2'] }))
+    act(() => result.current.remove(['m2']))
+    rerender({ key: 'b' })
+    rerender({ key: 'a' })
+
+    expect(result.current.kept).toEqual({ fresh: [], changed: [] })
+    expect(result.current.removing).toEqual([])
+  })
 })

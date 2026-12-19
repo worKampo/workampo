@@ -40,6 +40,7 @@ export function FilterGroup<Row>({
           <input
             type="search"
             aria-label={labels.searchOptions(group.label)}
+            placeholder={group.search}
             value={query}
             autoComplete="off"
             onChange={(event) => setQuery(event.target.value)}

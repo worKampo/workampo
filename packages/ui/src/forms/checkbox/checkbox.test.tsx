@@ -81,3 +81,38 @@ it('#395 the touch area is 44 px (ticket 209)', () => {
   const classes = `${box.className} ${box.parentElement?.className ?? ''}`
   expect(classes).toMatch(/pointer-coarse:(size|min-h|h)-11/)
 })
+
+it('#395 a React 19 callback ref gets the input and its cleanup runs on unmount, not a call with null', () => {
+  const cleanup = vi.fn()
+  const ref = vi.fn((_element: HTMLInputElement | null) => cleanup)
+  const view = render(
+    <Checkbox aria-label="Ana" checked={false} onCheckedChange={() => {}} ref={ref} />,
+  )
+  const box = screen.getByRole('checkbox', { name: 'Ana' })
+
+  view.unmount()
+
+  expect(ref).toHaveBeenCalledExactlyOnceWith(box)
+  expect(cleanup).toHaveBeenCalledOnce()
+})
+
+it('#395 a callback ref without cleanup and an object ref are still set and cleared', () => {
+  const callback = vi.fn()
+  const object = { current: null as HTMLInputElement | null }
+  const first = render(
+    <Checkbox aria-label="Ana" checked={false} onCheckedChange={() => {}} ref={callback} />,
+  )
+  const second = render(
+    <Checkbox aria-label="Bea" checked={false} onCheckedChange={() => {}} ref={object} />,
+  )
+  expect(object.current).toBe(screen.getByRole('checkbox', { name: 'Bea' }))
+
+  first.unmount()
+  second.unmount()
+
+  expect(callback.mock.calls.map(([element]) => element)).toEqual([
+    expect.any(HTMLInputElement),
+    null,
+  ])
+  expect(object.current).toBeNull()
+})

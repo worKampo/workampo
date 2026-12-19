@@ -110,3 +110,19 @@ it('#395 the list opens with the ids of `select.start` chosen, until the first q
 
   await vi.waitFor(() => expect(bar()).toBeNull())
 })
+
+it('#395 a query change drops the selection for good: going back to the old query does not bring it back', async () => {
+  await renderList({ config: build() })
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Seleccionar Ana Pérez' }))
+
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'ana' } })
+  await vi.waitFor(() => expect(bar()).toBeNull())
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: '' } })
+
+  await vi.waitFor(() =>
+    expect(
+      (screen.getByRole('checkbox', { name: 'Seleccionar Ana Pérez' }) as HTMLInputElement).checked,
+    ).toBe(false),
+  )
+  expect(bar()).toBeNull()
+})

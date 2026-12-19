@@ -1,4 +1,5 @@
 import type { ListPage } from '@workampo/protocol/list-query'
+import { useLayoutEffect, useRef } from 'react'
 import { cx } from '../../_shared/cx'
 import { useWide } from '../../_shared/use-wide'
 import { DeferredTooltip } from '../../overlays/deferred-tooltip'
@@ -24,18 +25,30 @@ export function FiguresSummary<Row>({
   onOpenChange,
 }: FiguresSummaryProps<Row>) {
   const wide = useWide()
+  const button = useRef<HTMLButtonElement>(null)
+  const refocus = useRef(false)
+  // The tooltip wraps the folded button only, so the swap remounts it: the focus of a press goes to the new one.
+  useLayoutEffect(() => {
+    if (!refocus.current) return
+    refocus.current = false
+    button.current?.focus()
+  }, [open])
   const figures = config.figures ?? []
   if (!wide || figures.length === 0) return null
 
   const summary = figures
     .map((figure) => `${figure.label} ${figureValue(figure, data) ?? '—'}`)
     .join(' · ')
-  const button = (
+  const trigger = (
     <button
+      ref={button}
       type="button"
       aria-expanded={open}
       className="inline-flex items-center gap-1 rounded-md text-text-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui"
-      onClick={() => onOpenChange(!open)}
+      onClick={() => {
+        refocus.current = true
+        onOpenChange(!open)
+      }}
     >
       {open ? labels.hideFigures : summary}
       <span
@@ -50,5 +63,5 @@ export function FiguresSummary<Row>({
     </button>
   )
 
-  return open ? button : <DeferredTooltip content={labels.showFigures}>{button}</DeferredTooltip>
+  return open ? trigger : <DeferredTooltip content={labels.showFigures}>{trigger}</DeferredTooltip>
 }

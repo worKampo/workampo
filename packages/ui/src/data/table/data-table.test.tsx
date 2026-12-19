@@ -1,15 +1,22 @@
 import { fireEvent, screen, within } from '@testing-library/react'
-import { expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import {
   baseState,
   MEMBERS,
   memberConfig,
   plainColumns,
 } from '../test-support/ui/sample.test-support'
-import { bodyRows } from '../test-support/ui/sample-screen.test-support'
+import {
+  bodyRows,
+  rowOf,
+  stubScreen,
+  unstubScreen,
+} from '../test-support/ui/sample-screen.test-support'
 import { renderTable } from './table.test-support'
 
 // #395, «Orden, columnas y páginas» and «Orden por defecto de las tablas»: the table, its headers and its columns.
+
+afterEach(unstubScreen)
 
 const header = (name: string) => screen.getByRole('columnheader', { name })
 
@@ -122,4 +129,46 @@ it('#395 a table whose columns do not sort has no sort buttons and no aria-sort'
   expect(screen.queryAllByRole('columnheader').some((th) => th.hasAttribute('aria-sort'))).toBe(
     false,
   )
+})
+
+// #395, «Rows»: the whole row opens the record; a control inside it does not.
+const withSelect = () =>
+  memberConfig({ select: { bulk: [{ id: 'x', label: 'Eliminar', act: () => undefined }] } })
+
+it('#395 a click on a row calls onRowOpen with its record, and shows the pointer', async () => {
+  const onRowOpen = vi.fn()
+  await renderTable({ onRowOpen })
+
+  fireEvent.click(within(rowOf('Ana Pérez')).getAllByRole('cell')[1] as HTMLElement)
+
+  expect(onRowOpen).toHaveBeenCalledExactlyOnceWith(MEMBERS[1])
+  expect(rowOf('Ana Pérez').className).toContain('cursor-pointer')
+})
+
+it('#395 without onRowOpen a click does nothing and there is no pointer', async () => {
+  await renderTable()
+
+  expect(rowOf('Ana Pérez').className).not.toContain('cursor-pointer')
+})
+
+it('#395 a click on the row checkbox selects and does not open', async () => {
+  const onRowOpen = vi.fn()
+  await renderTable({ config: withSelect(), onRowOpen })
+
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Seleccionar Ana Pérez' }))
+
+  expect(onRowOpen).not.toHaveBeenCalled()
+})
+
+it('#395 a click on a card opens it, and its checkbox does not', async () => {
+  stubScreen('touch')
+  const onRowOpen = vi.fn()
+  await renderTable({ config: withSelect(), onRowOpen })
+  const card = screen.getAllByRole('listitem')[1] as HTMLElement
+
+  fireEvent.click(within(card).getByRole('checkbox'))
+  expect(onRowOpen).not.toHaveBeenCalled()
+  fireEvent.click(card)
+
+  expect(onRowOpen).toHaveBeenCalledExactlyOnceWith(MEMBERS[1])
 })

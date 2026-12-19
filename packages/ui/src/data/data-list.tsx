@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { usePageWidth } from '../layout/layout'
 import { resolveListConfig } from './config/list-config-defaults'
 import type { DataListProps, ListState } from './data-list.types'
@@ -33,6 +33,9 @@ export function DataList<Row>(props: DataListProps<Row>) {
   const mode = props.mode ?? ownMode
   const queryKey = queryKeyOf(state)
   const [chosen, setChosen] = useState({ key: queryKey, ids: config.select?.start ?? [] })
+  // A new query drops the selection for good (going back to the old query does not bring it back); the columns shown
+  // are not part of the query, so hiding one keeps it.
+  if (chosen.key !== queryKey) setChosen({ key: queryKey, ids: [] })
   const selected = chosen.key === queryKey ? chosen.ids : []
   const select = (ids: string[]) => setChosen({ key: queryKey, ids })
   // An action that clears the selection empties the bar under the focus: it moves to the table's first checkbox
@@ -47,7 +50,16 @@ export function DataList<Row>(props: DataListProps<Row>) {
 
   const controlled = { config, state, onStateChange, labels }
   const rows = data?.items ?? []
-  const empty = data !== undefined && rows.length === 0
+  // «No results» only when nothing matches. A page past the end (its last rows deleted) keeps the table and the pager,
+  // and asks for the last page that has rows.
+  const empty = data !== undefined && rows.length === 0 && data.total === 0
+  const last = Math.max(1, Math.ceil((data?.total ?? 0) / state.pageSize))
+  useEffect(() => {
+    if (data && data.items.length === 0 && data.total > 0 && state.page > last) {
+      onStateChange({ ...state, page: last })
+    }
+  }, [data, state, last, onStateChange])
+  const focus = useEmptyFocus(empty)
   const bar = selected.length > 0 && config.select !== undefined
   const table = (
     <DataTable
@@ -60,6 +72,7 @@ export function DataList<Row>(props: DataListProps<Row>) {
       holdFlash={props.holdFlash}
       removing={removing}
       underBar={bar}
+      onRowOpen={props.onRowOpen}
     />
   )
   // Over a table the bulk bar is the top of its frame and the table's head sticks right under it. The table keeps its
@@ -95,9 +108,55 @@ export function DataList<Row>(props: DataListProps<Row>) {
           }}
           draftTotal={props.draftTotal}
         />
-        {empty ? <ListEmpty {...controlled} /> : body}
+        <div ref={focus.content}>
+          {empty ? (
+            <div ref={focus.empty} tabIndex={-1} className="outline-hidden">
+              <ListEmpty {...controlled} />
+            </div>
+          ) : (
+            body
+          )}
+        </div>
         {data && !empty && <ListPager {...controlled} total={data.total} />}
       </div>
     </div>
   )
+}
+
+// When the list empties under the focus (a bulk action deleted the last rows), the table and its bar go with the
+// focused control: the focus moves to «No results», its button if it has one, never to the body. Kept by the list,
+// which stays mounted. A blur with no next target (the focused control removed) still counts as inside.
+function useEmptyFocus(empty: boolean) {
+  const content = useRef<HTMLDivElement>(null)
+  const target = useRef<HTMLDivElement>(null)
+  const inside = useRef(false)
+
+  useEffect(() => {
+    const area = content.current
+    if (!area) return
+    const enter = () => {
+      inside.current = true
+    }
+    const leave = (event: FocusEvent) => {
+      const next = event.relatedTarget
+      if (next instanceof Node && !area.contains(next)) inside.current = false
+    }
+    area.addEventListener('focusin', enter)
+    area.addEventListener('focusout', leave)
+
+    return () => {
+      area.removeEventListener('focusin', enter)
+      area.removeEventListener('focusout', leave)
+    }
+  }, [])
+
+  useLayoutEffect(() => {
+    if (!empty || !inside.current) return
+    // The focus already somewhere (the person moved it): left alone.
+    if (document.activeElement && document.activeElement !== document.body) return
+    const button = target.current?.querySelector<HTMLElement>('button')
+    ;(button ?? target.current)?.focus()
+  }, [empty])
+
+  return { content, empty: target }
 }

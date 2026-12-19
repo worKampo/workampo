@@ -21,6 +21,8 @@ export function Menu({
   }
   const focusLast = useRef(false)
   const { onOpenChange } = useContext(MenuScopeContext)
+  // Radix takes the direction from the root only: in RTL a submenu opens to the left, with ArrowLeft.
+  const dir = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'
 
   // The cleanup also reports a menu unmounted while open, so the shell is never left waiting.
   useEffect(() => {
@@ -32,7 +34,7 @@ export function Menu({
   return (
     <MenuContext value={{ focusLast, open: () => setOpen(true) }}>
       {/* Non-modal: the modal one's scroll lock injects a <style> that the CSP blocks. */}
-      <DropdownMenu.Root modal={false} open={open} onOpenChange={setOpen}>
+      <DropdownMenu.Root modal={false} dir={dir} open={open} onOpenChange={setOpen}>
         {children}
       </DropdownMenu.Root>
     </MenuContext>

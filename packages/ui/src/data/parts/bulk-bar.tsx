@@ -39,8 +39,11 @@ export function BulkBar<Row>({
   if (count === 0 || !config.select) return null
   const { bulk, common = [] } = config.select
   const run = (act: (ids: string[]) => string[] | undefined) => () => {
-    focusInside.current = bar.current?.contains(document.activeElement) ?? false
-    onSelectedChange(act(selected) ?? [])
+    const next = act(selected) ?? []
+    // Only the action that empties the selection owns the focus restore; any other emptying (a new query) does not.
+    focusInside.current =
+      next.length === 0 && (bar.current?.contains(document.activeElement) ?? false)
+    onSelectedChange(next)
   }
 
   return (

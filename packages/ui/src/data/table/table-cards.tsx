@@ -4,6 +4,7 @@ import type { DataListLabels } from '../data-list.types'
 import { BranchToggle } from './table-branch'
 import { foldCell, rowClass, rowNote } from './table-row'
 import type { Line } from './table-rows'
+import { rowOpener } from './table-rows'
 import { SelectBox } from './table-select'
 
 type TableCardsProps<Row> = {
@@ -18,12 +19,24 @@ type TableCardsProps<Row> = {
   label: string
   // Undefined outside the tree.
   onBranch?: ((id: string) => void) | undefined
+  onRowOpen?: ((row: Row) => void) | undefined
 }
 
 // The rows on touch: one card each, in the table's order, with the same marks.
 export function TableCards<Row>(props: TableCardsProps<Row>) {
-  const { config, lines, labels, selected, onToggle, flash, removing, underBar, label, onBranch } =
-    props
+  const {
+    config,
+    lines,
+    labels,
+    selected,
+    onToggle,
+    flash,
+    removing,
+    underBar,
+    label,
+    onBranch,
+    onRowOpen,
+  } = props
   const first = config.columns[0]
 
   return (
@@ -62,14 +75,17 @@ export function TableCards<Row>(props: TableCardsProps<Row>) {
         )
 
         return (
+          // biome-ignore lint/a11y/useKeyWithClickEvents: a click shortcut; the record's name link opens it by keyboard
           <li
             key={line.id}
             data-depth={line.depth}
-            data-flash={flash && line.kept ? 'true' : undefined}
+            data-flash={flash && line.kept && !selected?.includes(line.id) ? 'true' : undefined}
             data-removing={folding ? 'true' : undefined}
+            onClick={rowOpener(line.row, onRowOpen)}
             style={{ paddingInlineStart: `${0.75 + line.depth * 1.25}rem` }}
             className={cx(
               'p-3',
+              onRowOpen && 'cursor-pointer',
               rowClass({ line, flash, removing: folding, selected: selected?.includes(line.id) }),
             )}
           >

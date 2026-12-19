@@ -76,3 +76,15 @@ it('#395 the toolbar is the same on touch: search, filters, menu', async () => {
   expect(screen.getByRole('button', { name: 'Filtros' })).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Opciones de la tabla' })).toBeTruthy()
 })
+
+it('#395 on touch the tree (the first mode here) offers no sort, so a «…» with only the sort is left out', async () => {
+  stubScreen('touch')
+  const config = memberConfig({ modes: MODES, tree: { parent: (row) => row.parent } })
+  const { unmount } = await renderToolbar({ config })
+
+  expect(screen.queryByRole('button', { name: 'Opciones de la tabla' })).toBeNull()
+  unmount()
+
+  await renderToolbar({ config, mode: 'table' })
+  expect(screen.getByRole('button', { name: 'Opciones de la tabla' })).toBeTruthy()
+})

@@ -18,6 +18,7 @@ type TableRowProps<Row> = {
   removing: boolean
   // Undefined outside the tree.
   onToggle?: (() => void) | undefined
+  onOpen?: ((event: { target: EventTarget | null; currentTarget: Element }) => void) | undefined
 }
 
 // What a kept row says under its name when it no longer matches.
@@ -44,7 +45,8 @@ export function rowClass<Row>({ line, flash, removing, selected }: Marks<Row>) {
 
   return cx(
     selected ? 'bg-muted' : off && 'bg-warn-bg',
-    flash && line.kept && (off ? 'row-flash-warn' : 'row-flash'),
+    // The selection wins over the amber and the flash.
+    !selected && flash && line.kept && (off ? 'row-flash-warn' : 'row-flash'),
     removing && 'row-fold',
     line.anc && 'text-text-3',
   )
@@ -66,19 +68,22 @@ export function foldCell(content: ReactNode, removing: boolean): ReactNode {
 const td = 'border-t border-muted px-3 py-2 group-first/row:border-t-0'
 
 export function TableRow<Row>(props: TableRowProps<Row>) {
-  const { line, columns, labels, name, selected, onSelect, flash, removing, onToggle } = props
+  const { line, columns, labels, name, selected, onSelect, flash, removing, onToggle, onOpen } =
+    props
   const inTree = onToggle !== undefined
 
   return (
     <tr
       data-depth={line.depth}
-      data-flash={flash && line.kept ? 'true' : undefined}
+      data-flash={flash && line.kept && !selected ? 'true' : undefined}
       data-removing={removing ? 'true' : undefined}
+      onClick={onOpen}
       aria-selected={selected}
       aria-level={inTree ? line.depth + 1 : undefined}
       className={cx(
         'group/row',
-        line.mark ? 'hover:bg-warn-bg' : 'hover:bg-surface-hover',
+        onOpen && 'cursor-pointer',
+        line.mark && !selected ? 'hover:bg-warn-bg' : 'hover:bg-surface-hover',
         rowClass({ line, flash, removing, selected }),
       )}
     >
@@ -117,7 +122,8 @@ export function TableRow<Row>(props: TableRowProps<Row>) {
             key={column.id}
             className={cx(
               td,
-              'align-middle text-sm text-text-1',
+              'align-middle text-sm',
+              !line.anc && 'text-text-1',
               column.sort === 'number' && 'text-end tabular-nums',
             )}
           >

@@ -6,7 +6,7 @@ import type { DataListLabels, KeptRows, ListState } from '../data-list.types'
 import { TableCards } from './table-cards'
 import { TableHead } from './table-head'
 import { TableRow } from './table-row'
-import { buildLines, useClosedBranches, visibleColumns } from './table-rows'
+import { buildLines, rowOpener, useClosedBranches, visibleColumns } from './table-rows'
 
 export type DataTableProps<Row> = {
   config: ListConfig<Row>
@@ -22,6 +22,8 @@ export type DataTableProps<Row> = {
   // A record's drawer is open: the flash waits.
   holdFlash?: boolean | undefined
   removing?: string[] | undefined
+  // A click on a row or card, not on a control inside it, opens its record.
+  onRowOpen?: ((row: Row) => void) | undefined
   // The table's accessible name; the list's plural noun by default.
   label?: string | undefined
   // The bulk bar is drawn on top: the frame gives it its top edge and the head sticks under it.
@@ -65,6 +67,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         underBar={underBar}
         label={label}
         onBranch={tree ? toggleBranch : undefined}
+        onRowOpen={props.onRowOpen}
       />
     )
 
@@ -109,6 +112,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
               onSelect={(checked) => toggle(line.id, checked)}
               flash={!holdFlash}
               removing={removing.includes(line.id)}
+              onOpen={rowOpener(line.row, props.onRowOpen)}
               onToggle={tree ? () => toggleBranch(line.id) : undefined}
             />
           ))}

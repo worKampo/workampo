@@ -44,7 +44,9 @@ export function treeRows<Row>(rows: Row[], options: TreeOptions<Row>): TreeRow<R
     if (!shown.has(id(row))) continue
     const up = parent(row)
     const key = up !== null && byId.has(up) ? up : null
-    children.set(key, [...(children.get(key) ?? []), row])
+    const group = children.get(key)
+    if (group) group.push(row)
+    else children.set(key, [row])
   }
 
   const result: TreeRow<Row>[] = []

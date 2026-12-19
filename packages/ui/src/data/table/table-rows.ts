@@ -64,13 +64,20 @@ const FLAT: Node = { depth: 0, kids: 0, anc: false }
 
 // The ids of the rows that match the search and the filters; none while nothing narrows the list.
 function matchIds<Row>(options: Options<Row>): Set<string> | null {
-  const { config, state, rows } = options
+  const { config, state, rows, kept } = options
   const narrow = state.q.trim() !== '' || Object.keys(effectiveFilters(config, state.f)).length > 0
   if (!narrow) return null
 
+  // A kept row stays, matching or not: `buildLines` marks it amber when it does not.
+  const stay = new Set([...(kept?.fresh ?? []), ...(kept?.changed ?? [])])
+
   return new Set(
     rows
-      .filter((row) => matchesFilters(options, row) && matchesSearch(options, row))
+      .filter(
+        (row) =>
+          stay.has(config.rowId(row)) ||
+          (matchesFilters(options, row) && matchesSearch(options, row)),
+      )
       .map(config.rowId),
   )
 }
@@ -127,6 +134,8 @@ export function buildLines<Row>(options: Options<Row>): Line<Row>[] {
 // The branches the person closed. They are forgotten when the query (search and filters) changes.
 export function useClosedBranches(signature: string) {
   const [held, setHeld] = useState<{ signature: string; ids: string[] }>({ signature, ids: [] })
+  // The query changed: the closed branches are dropped for good, so coming back to an old query finds none.
+  if (held.signature !== signature) setHeld({ signature, ids: [] })
   const ids = held.signature === signature ? held.ids : []
   const toggle = (id: string) =>
     setHeld({
@@ -135,4 +144,17 @@ export function useClosedBranches(signature: string) {
     })
 
   return { closed: new Set(ids), toggle }
+}
+
+const INTERACTIVE = 'a, button, input, label, select, textarea, [role="button"], [role="menuitem"]'
+
+// A click on a row or card opens its record, unless it came from a control inside it.
+export function rowOpener<Row>(row: Row, onRowOpen: ((row: Row) => void) | undefined) {
+  if (!onRowOpen) return undefined
+
+  return (event: { target: EventTarget | null; currentTarget: Element }) => {
+    const control = (event.target as Element | null)?.closest(INTERACTIVE)
+    if (control && event.currentTarget.contains(control)) return
+    onRowOpen(row)
+  }
 }

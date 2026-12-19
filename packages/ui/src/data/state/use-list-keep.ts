@@ -10,6 +10,8 @@ const add = (list: string[], ids: string[] = []) => [...new Set([...list, ...ids
 export function useListKeep(queryKey: string) {
   const [held, setHeld] = useState<Held>(() => empty(queryKey))
   const current = held.key === queryKey ? held : empty(queryKey)
+  // Drop the old marks for real, so coming back to an earlier query does not bring them back.
+  if (held.key !== queryKey) setHeld(current)
 
   const keep = useCallback(
     ({ fresh, changed }: { fresh?: string[]; changed?: string[] }) => {

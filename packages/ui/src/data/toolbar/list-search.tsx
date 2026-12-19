@@ -14,21 +14,29 @@ export type ListSearchProps<Row> = {
 
 // docs/design/patterns.md, Lists, Toolbar: the table's search, max 320 px, on the white surface (`--surface`) while the
 // other fields keep their fill. Every keystroke is the next state, from page 1, as in the prototype. Esc and its own ×
-// clear it in every browser (Firefox draws no ×; the browser's own is hidden). The × is for the pointer, like the
-// browser's: out of the tab order and of the accessibility tree, the keyboard has Esc, so the page's one button named
-// «Borrar búsqueda» stays the no-results one.
+// («Vaciar búsqueda», a button of its own) clear it in every browser: Firefox draws no ×, and the browser's is hidden.
 export function ListSearch<Row>({ config, state, onStateChange, labels }: ListSearchProps<Row>) {
   const [text, setText] = useState(state.q)
   const input = useRef<HTMLInputElement>(null)
+  // What the box has sent and the page has not given back yet: its own echo leaves the typing alone.
+  const sent = useRef<string[]>([])
 
-  // A search changed from elsewhere («Borrar búsqueda», «Restablecer tabla», the URL) shows; the person's typing wins.
+  // A search changed from elsewhere («Borrar búsqueda», «Restablecer tabla», the URL) shows, even while typing.
   useEffect(() => {
-    if (document.activeElement !== input.current) setText(state.q)
+    const echo = sent.current.indexOf(state.q)
+    if (echo >= 0) {
+      sent.current = sent.current.slice(echo + 1)
+      return
+    }
+    sent.current = []
+    setText(state.q)
   }, [state.q])
 
   if (!config.search) return null
   const write = (value: string) => {
     setText(value)
+    if (value === state.q) return
+    sent.current.push(value)
     onStateChange(withSearch(state, value))
   }
 
@@ -50,20 +58,19 @@ export function ListSearch<Row>({ config, state, onStateChange, labels }: ListSe
           event.stopPropagation()
           write('')
         }}
-        className="search-plain h-9 w-full rounded-lg border border-field-line bg-surface ps-8 pe-8 text-body text-text placeholder:text-text-3 hover:border-field-hover-border focus:border-ui focus:shadow-(--shadow-field-focus) focus:outline-hidden pointer-coarse:h-11 pointer-coarse:text-base"
+        className="search-plain h-9 w-full rounded-lg border border-field-line bg-surface ps-8 pe-8 text-body text-text placeholder:text-text-3 hover:border-field-hover-border focus:border-ui focus:shadow-(--shadow-field-focus) focus:outline-hidden pointer-coarse:h-11 pointer-coarse:pe-11 pointer-coarse:text-base"
       />
       {text !== '' && (
-        <Tooltip content={labels.clearSearch} hideOnTouch>
+        <Tooltip content={labels.clearSearchInput} hideOnTouch>
           <button
             type="button"
-            tabIndex={-1}
-            aria-hidden="true"
+            aria-label={labels.clearSearchInput}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => {
               write('')
               input.current?.focus()
             }}
-            className="absolute end-1.5 flex size-6 items-center justify-center rounded-md text-text-3 hover:bg-surface-hover hover:text-text pointer-coarse:size-8"
+            className="absolute end-1.5 flex size-6 items-center justify-center rounded-md text-text-3 hover:bg-surface-hover hover:text-text focus-visible:outline-2 focus-visible:outline-ui pointer-coarse:end-0 pointer-coarse:size-11"
           >
             {DataIcons.x}
           </button>

@@ -142,3 +142,18 @@ it('#395 a disabled item is aria-disabled and does not report', () => {
   expect(locked.getAttribute('aria-disabled')).toBe('true')
   expect(onCheckedChange).not.toHaveBeenCalled()
 })
+
+it('#395 in RTL (the document direction) ArrowLeft opens the submenu and ArrowRight does not', async () => {
+  document.documentElement.dir = 'rtl'
+  try {
+    const { trigger } = await renderSub()
+
+    fireEvent.keyDown(trigger, { key: 'ArrowRight' })
+    expect(screen.queryByRole('menuitem', { name: 'Nombre' })).toBeNull()
+    fireEvent.keyDown(trigger, { key: 'ArrowLeft' })
+
+    expect(await screen.findByRole('menuitem', { name: 'Nombre' })).toBeTruthy()
+  } finally {
+    document.documentElement.removeAttribute('dir')
+  }
+})

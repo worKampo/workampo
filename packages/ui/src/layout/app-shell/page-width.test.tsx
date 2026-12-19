@@ -93,3 +93,32 @@ it('#395 leaving the page gives the width back: 880 px again', () => {
 
   expect(classes()).toContain('max-w-220')
 })
+
+it("#395 a secondary list that asks for null keeps the main table's width, open and after it closes", () => {
+  function Main() {
+    usePageWidth(1500)
+
+    return <p>Tabla</p>
+  }
+  function Secondary() {
+    usePageWidth(null)
+
+    return <p>Lista corta</p>
+  }
+  const { rerender } = render(<Shell content={<Main />} />)
+
+  rerender(
+    <Shell
+      content={
+        <>
+          <Main />
+          <Secondary />
+        </>
+      }
+    />,
+  )
+  expect(main().getAttribute('style')).toContain('1500px')
+
+  rerender(<Shell content={<Main />} />)
+  expect(main().getAttribute('style')).toContain('1500px')
+})

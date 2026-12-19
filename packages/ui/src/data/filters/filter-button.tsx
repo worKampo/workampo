@@ -126,7 +126,11 @@ export function FilterButton<Row>({
             <button
               type="button"
               aria-label={labels.clearFilters}
-              onClick={() => onStateChange(withFilters(state, {}))}
+              onClick={() => {
+                onStateChange(withFilters(state, {}))
+                // The open panel's draft held the cleared filters: showing it would apply them again.
+                if (open) close()
+              }}
               className={cx(INNER, 'w-8 rounded-e-md border-s border-border pointer-coarse:w-11')}
             >
               {DataIcons.x}

@@ -28,10 +28,12 @@ export function figureChosen<Row>(
   { figure, f }: { figure: ListFigure; f: Record<string, string[]> },
 ): boolean {
   const filters = effectiveFilters(config, f)
-  const groups = Object.keys(figure.set)
+  // A single group's default is no filter in the state, so it is none in the figure either.
+  const set = effectiveFilters(config, figure.set)
+  const groups = Object.keys(set)
 
   return (
     groups.length === Object.keys(filters).length &&
-    groups.every((group) => sameValues(figure.set[group] ?? [], filters[group] ?? []))
+    groups.every((group) => sameValues(set[group] ?? [], filters[group] ?? []))
   )
 }

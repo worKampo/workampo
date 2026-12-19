@@ -28,6 +28,8 @@ export type DataListLabels = {
   andMore: (first: string, more: number) => string
   filtersBack: string
   searchOptions: (group: string) => string
+  // The × inside the search box, apart from the no-results button that clears the search.
+  clearSearchInput: string
   // The table menu.
   tableOptions: string
   visibleColumns: string
@@ -89,6 +91,8 @@ export type DataListProps<Row> = {
   holdFlash?: boolean | undefined
   // Rows folding out after a delete.
   removing?: string[] | undefined
+  // A click on a row or card (not on a control inside it) opens its record.
+  onRowOpen?: ((row: Row) => void) | undefined
   // «Mostrar N» of the filter draft; undefined: «Mostrar» alone.
   draftTotal?: ((f: Record<string, string[]>) => number | undefined) | undefined
 }

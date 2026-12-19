@@ -20,10 +20,14 @@ export const UNBUILT_LIST_OPTIONS: Record<string, string> = {
   'views.status': '#396',
   'figures.view': '#396',
   onExport: '#397',
+  'pager.step': '#462',
+  'pager.tail': '#462',
+  'pager.end': '#462',
 }
 
 // The declared ones of a config, in the order of the table above.
 export function unbuiltListOptions<Row>(config: ListConfig<Row>): string[] {
+  const pager = typeof config.pager === 'object' ? config.pager : undefined
   const declared: Record<string, boolean> = {
     views: config.views !== undefined,
     startView: config.startView !== undefined,
@@ -43,6 +47,9 @@ export function unbuiltListOptions<Row>(config: ListConfig<Row>): string[] {
     'views.status': config.views?.some((view) => view.status !== undefined) === true,
     'figures.view': config.figures?.some((figure) => figure.view !== undefined) === true,
     onExport: config.onExport !== undefined,
+    'pager.step': pager?.step !== undefined,
+    'pager.tail': pager?.tail !== undefined,
+    'pager.end': pager?.end !== undefined,
   }
   return Object.keys(UNBUILT_LIST_OPTIONS).filter((option) => declared[option])
 }

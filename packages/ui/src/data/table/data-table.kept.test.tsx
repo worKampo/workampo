@@ -116,3 +116,19 @@ it("#395 a kept row is judged by the group's `test` when it has one: a period th
 
   expect(note(rowOf('Carla Gil'))).toBeNull()
 })
+
+it('#395 a selected kept row gets no flash and no amber: the selection wins', async () => {
+  await renderTable({
+    config: memberConfig({
+      select: { bulk: [{ id: 'x', label: 'Eliminar', act: () => undefined }] },
+    }),
+    state: baseState({ f: { role: ['owner'] } }),
+    kept: { fresh: [], changed: ['m4'] },
+    selected: ['m4'],
+  })
+
+  const row = rowOf('Carla Gil')
+  expect(row.className).not.toContain('bg-warn-bg')
+  expect(row.className).not.toContain('row-flash')
+  expect(row.hasAttribute('data-flash')).toBe(false)
+})

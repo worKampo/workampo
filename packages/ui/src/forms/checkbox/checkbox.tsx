@@ -1,4 +1,4 @@
-import { type ComponentProps, useEffect, useRef } from 'react'
+import { type ComponentProps, useCallback, useEffect, useRef } from 'react'
 import { cx } from '../../_shared/cx'
 import { FormsIcons } from '../forms-icons'
 
@@ -21,6 +21,28 @@ export function Checkbox({
     if (input.current) input.current.indeterminate = mixed
   }, [mixed])
 
+  // The owner's ref gets the input too. A React 19 callback ref may return its cleanup: React then runs it instead
+  // of calling the ref with null, so the merged ref hands it back.
+  const merged = useCallback(
+    (element: HTMLInputElement | null) => {
+      input.current = element
+      if (typeof ref === 'function') {
+        const cleanup = ref(element)
+        return () => {
+          input.current = null
+          if (typeof cleanup === 'function') cleanup()
+          else ref(null)
+        }
+      }
+      if (ref) ref.current = element
+      return () => {
+        input.current = null
+        if (ref) ref.current = null
+      }
+    },
+    [ref],
+  )
+
   return (
     <span
       className={cx(
@@ -29,11 +51,7 @@ export function Checkbox({
       )}
     >
       <input
-        ref={(element) => {
-          input.current = element
-          if (typeof ref === 'function') ref(element)
-          else if (ref) ref.current = element
-        }}
+        ref={merged}
         type="checkbox"
         checked={checked === true}
         aria-checked={mixed ? 'mixed' : undefined}
