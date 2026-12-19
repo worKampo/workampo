@@ -29,10 +29,12 @@ import {
   tagSpecs,
 } from './pr-temporaries.mjs'
 import {
+  assertPreflight,
   numberOf,
   PLACEHOLDER,
   personLines,
   prBody,
+  preflightErrors,
   prLabels,
   progressComment,
   prTitle,
@@ -49,8 +51,7 @@ export function pr(io, { args, config }) {
   const branch = io.run('git', ['branch', '--show-current']).trim()
   const number = ticketFromBranch(branch)
   if (!number) throw new Error(`"${branch}" is not a ticket branch: pnpm work resume <n> first.`)
-  if (io.run('git', ['status', '--porcelain']).trim())
-    throw new Error('There are uncommitted changes: commit or stash them before the PR.')
+  const isDirty = Boolean(io.run('git', ['status', '--porcelain']).trim())
   const issue = viewIssue(io, { number, fields: 'number,title,url,labels,body', config })
   const parent = parentOf(io, { issue, config })
   const saved = readTemporaries(number, io)
@@ -74,17 +75,14 @@ export function pr(io, { args, config }) {
   // no-customers mode (ticket 500), otherwise the person with their own gh.
   // Each part of a ticket has its own body file: the earlier PR's must not be reused.
   const part = open ? 1 : partOf(io, { number, config })
-  const path = join(
-    tmpdir(),
-    part > 1 ? `workampo-pr-${number}-${part}.md` : `workampo-pr-${number}.md`,
-  )
+  const path = join(tmpdir(), `workampo-pr-${number}${part > 1 ? `-${part}` : ''}.md`)
   // A run without --body-file keeps the body an earlier run wrote, summary included.
   const isKept = !summary && io.exists(path)
   // Ticket 268: refuse before any commit or push, or the branch loses .work/ and has no PR.
-  const text = summaryText(summary)
-  const isEmpty = !text?.trim() || text.includes(PLACEHOLDER)
-  if (!open && (isKept ? io.readFile(path).includes(PLACEHOLDER) : isEmpty))
-    throw new Error('The PR summary is empty: pass --body-file <summary.md>.')
+  const text = isKept ? io.readFile(path) : summaryText(summary)
+  const isSummaryEmpty = !text?.trim() || text.includes(PLACEHOLDER)
+  const facts = { isDirty, isOpen: Boolean(open), isSummaryEmpty, title: args.title, part, issue }
+  assertPreflight(preflightErrors(facts))
   const title = open ? null : prTitle(args.title, part)
   // Ticket 354: a PR over CodeRabbit's file limit is refused here too, before check, commit or push.
   // In the mode a rerun counts them too: the review is asked only with a reviewable file.

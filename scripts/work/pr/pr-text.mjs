@@ -143,3 +143,37 @@ export function numberOf(url) {
   if (!number) throw new Error(`gh pr create gave no PR URL: "${url}".`)
   return number
 }
+
+// What `pnpm work pr` asks of the folder, its arguments and the issue, checked before any fetch,
+// check, commit or push and said all at once: each rerun costs an attempt (note 553).
+// CI's PR checks: the PR takes the issue's type: and area: labels, and the issue needs a size:.
+const LABELS = ['type:', 'area:', 'size:']
+
+export function preflightErrors({ isDirty, isOpen, isSummaryEmpty, title, part, issue }) {
+  const errors = []
+  if (isDirty) errors.push('There are uncommitted changes: commit or stash them before the PR.')
+  if (!isOpen && isSummaryEmpty)
+    errors.push('The PR summary is empty: pass --body-file <summary.md>.')
+  if (!isOpen) {
+    try {
+      prTitle(title, part)
+    } catch (error) {
+      errors.push(error.message)
+    }
+  }
+  const names = (issue.labels ?? []).map((label) => label.name)
+  for (const prefix of LABELS)
+    if (!names.some((name) => name.startsWith(prefix)))
+      errors.push(
+        `Issue #${issue.number} has no ${prefix} label, which CI checks: pnpm work issue edit ${issue.number} --label ${prefix}<value>.`,
+      )
+  return errors
+}
+
+export function assertPreflight(errors) {
+  if (errors.length === 1) throw new Error(errors[0])
+  if (errors.length > 1)
+    throw new Error(
+      `pnpm work pr changed nothing; fix all of these first:\n${errors.map((e) => `- ${e}`).join('\n')}`,
+    )
+}
