@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { loadListTree } from '../test-support/planned.test-support'
 
 // Ticket #395, «El modo árbol»: the hierarchy in order, the matches with their ancestors dimmed, a row whose
-// parent is missing at the top. `state/list-tree.ts` does not exist yet, so each test is `it.fails` until T3.
 type Node = { id: string; parent: string | null }
 
 const node = (id: string, parent: string | null): Node => ({ id, parent })
@@ -21,7 +20,7 @@ const ROWS = [
 ]
 
 describe('treeRows', () => {
-  it.fails("lists the hierarchy depth first, with each row's depth, whatever order the rows came in", async () => {
+  it("lists the hierarchy depth first, with each row's depth, whatever order the rows came in", async () => {
     const { treeRows } = await loadListTree()
     const shuffled = [ROWS[4], ROWS[2], ROWS[0], ROWS[3], ROWS[1]].filter(
       (row): row is Node => row !== undefined,
@@ -32,19 +31,19 @@ describe('treeRows', () => {
       ['finca', 0],
       ['casa', 1],
       ['nave', 1],
-      ['lote2', 2],
       ['lote1', 2],
+      ['lote2', 2],
     ])
   })
 
-  it.fails('siblings keep the order of the rows', async () => {
+  it('siblings keep the order of the rows', async () => {
     const { treeRows } = await loadListTree()
     const rows = treeRows(ROWS, { ...by, open: allOpen })
 
     expect(rows.map(({ id }) => id)).toEqual(['finca', 'nave', 'lote1', 'lote2', 'casa'])
   })
 
-  it.fails('says how many children each row has and whether its branch is open', async () => {
+  it('says how many children each row has and whether its branch is open', async () => {
     const { treeRows } = await loadListTree()
     const rows = treeRows(ROWS, { ...by, open: allOpen })
 
@@ -57,7 +56,7 @@ describe('treeRows', () => {
     ])
   })
 
-  it.fails('hides the children of a branch the person closed', async () => {
+  it('hides the children of a branch the person closed', async () => {
     const { treeRows } = await loadListTree()
     const rows = treeRows(ROWS, { ...by, open: (id) => id !== 'nave' })
 
@@ -69,13 +68,13 @@ describe('treeRows', () => {
     expect(rows[1]?.kids).toBe(2)
   })
 
-  it.fails('without a search nor filters nothing is an ancestor', async () => {
+  it('without a search nor filters nothing is an ancestor', async () => {
     const { treeRows } = await loadListTree()
 
     expect(treeRows(ROWS, { ...by, open: allOpen }).some((row) => row.anc)).toBe(false)
   })
 
-  it.fails('a search shows the matches and their ancestors, the ancestors dimmed, and no other row', async () => {
+  it('a search shows the matches and their ancestors, the ancestors dimmed, and no other row', async () => {
     const { treeRows } = await loadListTree()
     const rows = treeRows(ROWS, { ...by, matches: new Set(['lote2']), open: allOpen })
 
@@ -86,7 +85,7 @@ describe('treeRows', () => {
     ])
   })
 
-  it.fails('a match that is also an ancestor of another match is a match, not dimmed', async () => {
+  it('a match that is also an ancestor of another match is a match, not dimmed', async () => {
     const { treeRows } = await loadListTree()
     const rows = treeRows(ROWS, { ...by, matches: new Set(['nave', 'lote1']), open: allOpen })
 
@@ -97,7 +96,7 @@ describe('treeRows', () => {
     ])
   })
 
-  it.fails('counts as children only the rows that are shown', async () => {
+  it('counts as children only the rows that are shown', async () => {
     const { treeRows } = await loadListTree()
     const rows = treeRows(ROWS, { ...by, matches: new Set(['lote2']), open: allOpen })
 
@@ -108,7 +107,7 @@ describe('treeRows', () => {
     ])
   })
 
-  it.fails('opens every branch that holds a match, even one the person had closed', async () => {
+  it('opens every branch that holds a match, even one the person had closed', async () => {
     const { treeRows } = await loadListTree()
     const rows = treeRows(ROWS, { ...by, matches: new Set(['lote1']), open: () => false })
 
@@ -119,13 +118,13 @@ describe('treeRows', () => {
     ])
   })
 
-  it.fails('a search with no match shows nothing', async () => {
+  it('a search with no match shows nothing', async () => {
     const { treeRows } = await loadListTree()
 
     expect(treeRows(ROWS, { ...by, matches: new Set(), open: allOpen })).toEqual([])
   })
 
-  it.fails('a row whose parent is missing is at the top, with its own children below', async () => {
+  it('a row whose parent is missing is at the top, with its own children below', async () => {
     const { treeRows } = await loadListTree()
     const rows = treeRows([node('root', null), node('orphan', 'gone'), node('child', 'orphan')], {
       ...by,
@@ -139,7 +138,7 @@ describe('treeRows', () => {
     ])
   })
 
-  it.fails('a match whose parent is missing is at the top and not dimmed', async () => {
+  it('a match whose parent is missing is at the top and not dimmed', async () => {
     const { treeRows } = await loadListTree()
     const rows = treeRows([node('orphan', 'gone'), node('child', 'orphan')], {
       ...by,
@@ -153,7 +152,7 @@ describe('treeRows', () => {
     ])
   })
 
-  it.fails('hands back each row itself, and an empty list gives an empty tree', async () => {
+  it('hands back each row itself, and an empty list gives an empty tree', async () => {
     const { treeRows } = await loadListTree()
     const rows = treeRows(ROWS, { ...by, open: allOpen })
 
@@ -161,7 +160,7 @@ describe('treeRows', () => {
     expect(treeRows([], { ...by, open: allOpen })).toEqual([])
   })
 
-  it.fails('works with unicode ids', async () => {
+  it('works with unicode ids', async () => {
     const { treeRows } = await loadListTree()
     const rows = treeRows([node('山田', null), node('Ñandú', '山田')], { ...by, open: allOpen })
 

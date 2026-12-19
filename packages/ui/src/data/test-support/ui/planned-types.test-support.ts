@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import type { LABELS } from '../labels.test-support'
 
 // First wave of #395: the table's modules do not exist yet, so each is imported by a variable path and a missing file

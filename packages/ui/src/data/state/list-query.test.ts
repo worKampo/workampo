@@ -3,11 +3,10 @@ import { loadListQuery, loadListState } from '../test-support/planned.test-suppo
 import { sampleConfig } from '../test-support/sample-list.test-support'
 
 // Ticket #395, «El estado de la tabla va y vuelve de la URL y de la API con el contrato de listados» (#394):
-// `state/list-query.ts` does not exist yet, so each test is `it.fails` until T3 builds it.
 const config = sampleConfig()
 
 describe('listStateToQuery', () => {
-  it.fails("the list at rest asks with the spec's defaults, the single group with its default value", async () => {
+  it("the list at rest asks with the spec's defaults, the single group with its default value", async () => {
     const { listStateToQuery } = await loadListQuery()
     const { defaultListState } = await loadListState()
 
@@ -20,7 +19,7 @@ describe('listStateToQuery', () => {
     })
   })
 
-  it.fails('carries the search, sort, page and page size as the API names them', async () => {
+  it('carries the search, sort, page and page size as the API names them', async () => {
     const { listStateToQuery } = await loadListQuery()
     const query = listStateToQuery(config, {
       q: 'Zoë 山田',
@@ -34,7 +33,7 @@ describe('listStateToQuery', () => {
     expect(query).toMatchObject({ q: 'Zoë 山田', sort: '-joined', page: 3, pageSize: 25 })
   })
 
-  it.fails("carries the filters, drops the empty groups and keeps a single group's other value", async () => {
+  it("carries the filters, drops the empty groups and keeps a single group's other value", async () => {
     const { listStateToQuery } = await loadListQuery()
     const query = listStateToQuery(config, {
       q: '',
@@ -48,7 +47,7 @@ describe('listStateToQuery', () => {
     expect(query.filters).toEqual({ role: ['admin', 'owner'], period: ['7d'] })
   })
 
-  it.fails('a single group on its default still comes out, resolved by the spec', async () => {
+  it('a single group on its default still comes out, resolved by the spec', async () => {
     const { listStateToQuery } = await loadListQuery()
     const query = listStateToQuery(config, {
       q: '',
@@ -62,7 +61,7 @@ describe('listStateToQuery', () => {
     expect(query.filters).toEqual({ period: ['30d'] })
   })
 
-  it.fails("does not send the hidden columns nor any key beyond the contract's five", async () => {
+  it("does not send the hidden columns nor any key beyond the contract's five", async () => {
     const { listStateToQuery } = await loadListQuery()
     const query = listStateToQuery(config, {
       q: '',
@@ -76,7 +75,7 @@ describe('listStateToQuery', () => {
     expect(Object.keys(query).sort()).toEqual(['filters', 'page', 'pageSize', 'q', 'sort'])
   })
 
-  it.fails("resolves with the list's own spec: another default sort and another single default", async () => {
+  it("resolves with the list's own spec: another default sort and another single default", async () => {
     const { listStateToQuery } = await loadListQuery()
     const spec = {
       ...config.spec,
@@ -100,7 +99,7 @@ describe('listStateToQuery', () => {
     expect(query.filters).toEqual({ period: ['90d'] })
   })
 
-  it.fails('a list with no filters sends none', async () => {
+  it('a list with no filters sends none', async () => {
     const { listStateToQuery } = await loadListQuery()
     const spec = { ...config.spec, filters: {} }
     const { filters: _filters, ...rest } = sampleConfig()

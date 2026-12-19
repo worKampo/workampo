@@ -1,0 +1,114 @@
+import type { ListSpec } from '@workampo/protocol/list-query'
+import type { ReactNode } from 'react'
+
+export type ListColumnSort = 'text' | 'number' | 'date' | 'state'
+
+export type ListColumn<Row> = {
+  id: string
+  label: string
+  // Px the column asks for: the page width adds them up.
+  width: number
+  cell: (row: Row) => ReactNode
+  // The identity column, never hidden (the first column is locked by default).
+  locked?: boolean
+  // Off by default.
+  hidden?: boolean
+  // Sortable; its id must be in `spec.sortable`. Names the «Dirección» words.
+  sort?: ListColumnSort
+}
+
+export type ListFilterOption = {
+  value: string
+  label: string
+  badge?: ReactNode
+  avatar?: ReactNode
+}
+
+export type ListFilterGroup<Row> = {
+  // A key of `spec.filters`.
+  id: string
+  label: string
+  options: ListFilterOption[]
+  // One choice; its default does not count as a filter.
+  single?: { def: string }
+  // The index's «nothing chosen» text; the default is `labels.allOptions`.
+  all?: string
+  // The row's value, to tell a kept row that no longer matches.
+  of?: (row: Row) => string
+  // Instead of `of` when a value is a period or a range.
+  test?: (row: Row, value: string) => boolean
+}
+
+export type ListFigure = {
+  id: string
+  label: string
+  set: Record<string, string[]>
+  badge?: ReactNode
+  value?: number
+}
+
+export type ListBulkAction = {
+  id: string
+  label: string
+  icon?: ReactNode
+  act: (ids: string[]) => string[] | undefined
+}
+
+export type ListMenuItem = 'save' | 'columns' | 'sort' | 'reset' | 'export'
+
+export type ListPagerConfig = {
+  more?: true
+  step?: number
+  tail?: string
+  end?: { label: string; act: () => void }
+}
+
+// Accepted and typed, not drawn yet: each has its ticket in `list-unbuilt.ts`.
+export type ListView = { id: string; label: string; set: Record<string, string[]> }
+export type ListImport = { template: string }
+
+export type ListConfig<Row> = {
+  // The list's `defineList`: sortable, defaultSort, search, filters.
+  spec: ListSpec
+  noun: { one: string; many: string; none: string; all?: string }
+  rowId: (row: Row) => string
+  // For «Seleccionar X».
+  rowName?: (row: Row) => string
+  columns: ListColumn<Row>[]
+  // The row on touch (below 1024 px).
+  card?: (row: Row) => ReactNode
+  search?: { label: string; placeholder: string; text?: (row: Row) => string }
+  filters?: ListFilterGroup<Row>[]
+  // The filters the list opens with.
+  start?: Record<string, string[]>
+  figures?: ListFigure[]
+  select?: { bulk: ListBulkAction[]; common?: ListBulkAction[] }
+  pager?: false | ListPagerConfig
+  limit?: number
+  more?: { href?: string; label: (n: number) => string }
+  main?: boolean
+  url?: boolean
+  menu?: ListMenuItem[]
+  modes?: { label: string; items: { id: string; label: string }[] }
+  tree?: { parent: (row: Row) => string | null }
+  emptyText?: string
+  countText?: (n: number) => string
+  views?: ListView[]
+  startView?: string
+  viewsOn?: boolean
+  export?: 'front' | 'back' | 'off'
+  import?: ListImport
+}
+
+// What `resolveListConfig` hands the components: every default filled in.
+export type ResolvedListConfig<Row> = Omit<
+  ListConfig<Row>,
+  'main' | 'url' | 'menu' | 'export' | 'pager' | 'viewsOn'
+> & {
+  main: boolean
+  url: boolean
+  menu: ListMenuItem[]
+  export: 'front' | 'back' | 'off'
+  pager: false | ListPagerConfig
+  viewsOn: boolean
+}
