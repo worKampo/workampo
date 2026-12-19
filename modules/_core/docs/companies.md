@@ -725,7 +725,7 @@ Rule: Inicio, Notificaciones, «Sobre worKampo» y Buscar comparten la fila de a
     When lo abro en el móvil
     Then solo veo mi avatar
 
-@wip(#455)
+@issue(#455)
 Rule: La empresa tiene su código, con el formato del de las cuentas, único entre empresas y distinto del slug, que nunca cambia
 
   @id:companies-455-1
@@ -734,7 +734,7 @@ Rule: La empresa tiene su código, con el formato del de las cuentas, único ent
     Then la empresa tiene un código con el mismo formato, único entre empresas
     And cambiar su slug más adelante no cambia su código
 
-@wip(#455)
+@issue(#455)
 Rule: Las personas de una empresa viven en su shard: DB_GLOBAL guarda un índice de mis empresas y para entrar manda el miembro del shard
 
   @id:companies-455-2
@@ -758,7 +758,7 @@ Rule: Las personas de una empresa viven en su shard: DB_GLOBAL guarda un índice
     When pido mis empresas
     Then veo "northwind" y "sol-bakery" con su rol, paginadas como hasta ahora, y no "clinica-norte"
 
-@wip(#455)
+@issue(#455)
 Rule: Las copias de mis datos y de los de la empresa en su shard se ponen al día por una cola, nunca vuelven atrás, y el cron diario arregla lo que falte
 
   @id:companies-455-5
