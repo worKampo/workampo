@@ -17,6 +17,8 @@ Tres sesiones trabajan, cada una con su papel, y la persona habla con dos ([ADR-
 La persona habla con la sesión product del qué y del orden, y con la sesión delivery de los tickets en marcha.
 
 - **El reparto** (la persona, 2026-12-19): la sesión product diseña. La sesión delivery lleva la cola, aclara lo que falte y comprueba que todo está listo antes de abrir la sesión de un ticket, y controla las dos carpetas. Una sesión por ticket, de principio a fin: la sesión delivery le dice que comience, la sesión le dice al final que terminó, y la sesión delivery actualiza el roadmap y libera la carpeta.
+  - **Antes de abrir un ticket**, la sesión delivery lee su issue para confirmar el tamaño y el modelo ([routing](../agents/routing.md#default-level)).
+  - **El tiempo esperado**: al abrirlo, dice a la persona cuánto espera que tarde, y avisa en cuanto se desvía, con la causa.
 
 - **Canal entre product y delivery** (la persona, 2026-12-10): no se copian mensajes entre las dos sesiones. Todo acuerdo de la sesión product con la persona se escribe primero en el issue (cuerpo o comentario, citando a la persona), y la persona solo le dice a la sesión delivery «lee el comentario de #N». El issue es la fuente de verdad.
 
