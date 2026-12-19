@@ -5,7 +5,7 @@
 // `.git/`; not in the temp folder: the desktop app virtualises it), one per folder, reused by every
 // commit: its node_modules are installed once (about a minute) and refreshed in a second after that.
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, rmSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { runner } from '../checks/quiet-check.mjs'
 
@@ -45,14 +45,17 @@ export function stagedCopy({ root, run = runIn, log = console.log }) {
     run('git', { args: ['clean', '-fdq'], cwd: dir, env })
   }
 
-  for (const { status, path } of stagedChanges(root)) {
-    const target = join(dir, path)
-    if (status === 'D') rmSync(target, { force: true })
-    else {
-      mkdirSync(dirname(target), { recursive: true })
-      writeFileSync(target, execFileSync('git', ['show', `:${path}`], { cwd: root }))
-    }
-  }
+  const changes = stagedChanges(root)
+  for (const { path } of changes.filter((c) => c.status === 'D'))
+    rmSync(join(dir, path), { force: true })
+  // checkout-index writes from the index the hook sees, with its modes and symlinks, any size.
+  const written = changes.filter((c) => c.status !== 'D').map((c) => `${c.path}\0`)
+  if (written.length)
+    execFileSync(
+      'git',
+      ['checkout-index', '--force', '-z', '--stdin', `--prefix=${dir.replaceAll('\\', '/')}/`],
+      { cwd: root, input: written.join('') },
+    )
 
   run('pnpm', {
     args: ['install', '--prefer-offline', '--frozen-lockfile', '--ignore-scripts'],

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -31,6 +31,8 @@ test('a Read by range, of a short file, of an image or of a missing file is allo
   assert.equal(run(read(file('code.mjs', 'x\n'.repeat(400)))), 0)
   assert.equal(run(read(file('big.png', 'x'.repeat(30_000)))), 0)
   assert.equal(run(read(join(dir, 'missing.md'))), 0)
+  mkdirSync(join(dir, 'tool-results'))
+  assert.equal(run(read(file(join('tool-results', 'out.txt'), 'x'.repeat(30_000)))), 0)
 })
 
 test('a bare cat of a long file is blocked; a piped or short one is not', () => {

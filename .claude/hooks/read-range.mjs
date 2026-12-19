@@ -19,7 +19,9 @@ const isWholeRead =
   event.tool_name === 'Read' && input.offset === undefined && input.limit === undefined
 let raw = isWholeRead ? input.file_path : null
 if (event.tool_name === 'Bash' && cat) raw = cat[1].replace(/^["']|["']$/g, '')
-if (!raw || MEDIA.has(extname(raw).toLowerCase())) process.exit(0)
+// A tool result the harness saved to disk is read whole on purpose, as the harness says.
+const isToolResult = /[\\/]tool-results[\\/]/.test(raw ?? '')
+if (!raw || isToolResult || MEDIA.has(extname(raw).toLowerCase())) process.exit(0)
 let size = 0
 try {
   size = statSync(resolve(event.cwd ?? '.', raw)).size
