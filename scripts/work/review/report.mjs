@@ -2,6 +2,7 @@
 import { noticeLines } from '../coderabbit/notice-report.mjs'
 import { backupLines } from '../sourcery/lines.mjs'
 import { bodyFindings } from './body/findings.mjs'
+import { isAuthor } from './reviewers.mjs'
 import { unansweredThreads } from './threads.mjs'
 
 const MAX_ROUNDS = 3
@@ -24,7 +25,10 @@ export function reviewReport({
   const threads = unansweredThreads(comments, { reviewers, trusted })
   // A reply in a thread is an empty review: the findings are in the latest one with a body.
   const latest = reviews.findLast((r) => (r.body ?? '').trim())
-  const threadBodies = comments.map((c) => c.body ?? '')
+  // Only the reviewers' comments: a stranger could copy a finding's title to hide it.
+  const threadBodies = comments
+    .filter((c) => reviewers.some((r) => isAuthor(c, r)))
+    .map((c) => c.body ?? '')
   const findings = latest ? bodyFindings(latest.body ?? '', { threadBodies }) : []
   // The head whose review checks finished: a push after it is not in this report.
   const lines = [
