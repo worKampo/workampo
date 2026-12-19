@@ -50,6 +50,7 @@ export function orderResponses({
   subIssues = { 12: [sub(15)] },
   openPrds = ORDER_PRDS,
   milestones = {},
+  openPrs = [],
 } = {}) {
   const titles = {
     ...Object.fromEntries(openPrds.map((p) => [p.number, p.milestone?.title ?? ''])),
@@ -73,6 +74,10 @@ export function orderResponses({
       ]),
     ),
     [`gh api --paginate repos/${R}/issues?`]: openPrds.map((p) => JSON.stringify(p)).join('\n'),
+    // The open PRs of tickets waiting for review, as openPrsArgs prints them.
+    [`gh api repos/${R}/pulls?state=open`]: openPrs
+      .map((n) => JSON.stringify({ number: 900 + n, url: '', ref: `feature/${n}-x`, repo: R }))
+      .join('\n'),
   }
 }
 

@@ -130,6 +130,16 @@ test('start: another open ticket of the same lane in a folder refuses it, naming
   assert.match(nothingDone(result), /#9 of the product lane is in progress in the folder ticket\b/)
 })
 
+test('start: another ticket of the same lane whose PR is open waits for review and does not refuse it', async () => {
+  const lanes = orderResponses({ openPrds: PRDS, subIssues: { 12: [sub(15)] }, openPrs: [9] })
+  const { io, error } = await go(lanes, { ticket: { branch: BRANCH_9 }, occupants: PRODUCT_9 })
+  assert.equal(error, null)
+  assert.ok(
+    added(io).some((c) => c.includes(BRANCH_15)),
+    effects(io).join('\n'),
+  )
+})
+
 test('start: a started ticket entering a folder is refused when its PRD cannot be read', async () => {
   const result = await go(
     {

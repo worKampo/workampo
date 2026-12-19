@@ -10,7 +10,7 @@ One launch per pass, in parallel:
 
 | Pass | When | Level |
 |---|---|---|
-| `spec` | M and L at the end of Tasks (spec and scenarios) and in Verify; any size once on the PR's final head ([cycle](../process/cycle.md#pr-review)); one round each time, any size (the person, 2026-12-19; [cycle](../process/cycle.md#steps)) | `standard` |
+| `spec` | M and L at the end of Tasks (spec and scenarios) and in Verify; any size once on the PR's final head, again if fixing its findings moved it ([cycle](../process/cycle.md#pr-review)); one round each time, any size (the person, 2026-12-19; [cycle](../process/cycle.md#steps)) | `standard` |
 | `security` | L, a change to a critical rule, S hotfixes on a critical-zone path, any [critical path](../procedures/critical-paths.md), level 1 or level 2, in any size (level 1 below L only in the no-customers mode), rendered company-written content | always `max`: the adapter's default is `standard`, so pass the `max` model and effort at launch |
 | `ui` | Verify, when the ticket designed its interface in Specify ([design UI](../procedures/design-ui.md)) | `standard` |
 

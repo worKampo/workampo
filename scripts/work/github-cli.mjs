@@ -1,6 +1,12 @@
 const BRANCH_TICKET = /^(?:feature|bugfix|hotfix)\/(\d+)-/
 
 export const PROGRESS_FILE = '.work/PROGRESS.md'
+// The ticket's temporaries: git-ignored (plan of 2026-12-19), so a folder may keep another ticket's.
+export const WORK_FILES = [PROGRESS_FILE, '.work/plan.md', '.work/tasks.md']
+
+/** Whether a progress text is ticket `number`'s: its first line names `Ticket #<n> `. */
+export const isProgressOf = (text, number) =>
+  typeof text === 'string' && text.includes(`Ticket #${number} `)
 
 export function ticketFromBranch(branch) {
   const match = branch?.match(BRANCH_TICKET)

@@ -4,7 +4,15 @@ import { hasCard, startPrd } from '../board/prd-card.mjs'
 import { hasLabel, sizeOf } from '../board/ticket-fields.mjs'
 import { assertIdentity } from '../github/identity.mjs'
 import { fetchRef, push, remoteOf } from '../github/push.mjs'
-import { actor, PROGRESS_FILE, parentOf, readBranches, viewIssue } from '../github-cli.mjs'
+import {
+  actor,
+  isProgressOf,
+  PROGRESS_FILE,
+  parentOf,
+  readBranches,
+  viewIssue,
+  WORK_FILES,
+} from '../github-cli.mjs'
 import { chooseFolder, readFolders } from '../lanes/lanes.mjs'
 import { readingBlock } from '../reading/reading.mjs'
 import { refHas } from '../resume/resume.mjs'
@@ -108,13 +116,18 @@ export function start(io, { args, config }) {
     commentOrder()
     act('git', ['branch', '--no-track', branch, base])
   }
+  // .work/ is git-ignored (plan of 2026-12-19): it lives only in the ticket folder, never in a commit.
+  // Whose it is is read before the switch, which may bring an older branch's versioned progress.
+  const path = join(folder.dir, PROGRESS_FILE)
+  const before = io.exists(path) ? io.readFile(path) : null
   putOnBranch(folder, { branch, act })
   shareLocalSettings(io, { dir: folder.dir, dryRun: args.dryRun })
-  // .work/ is git-ignored (plan of 2026-12-19): it lives only in the ticket folder, never in a commit.
-  const path = join(folder.dir, PROGRESS_FILE)
+  // What an earlier ticket left in the folder is not this ticket's; what the branch versions stays.
+  if (before !== null && !isProgressOf(before, number) && !args.dryRun)
+    for (const file of WORK_FILES)
+      if (!refHas(io, { branch, file })) io.remove?.(join(folder.dir, file))
   const kept = io.exists(path) ? io.readFile(path) : null
-  if (kept?.includes(`Ticket #${number} `))
-    io.log(`${PROGRESS_FILE} of #${number} is already in the folder.`)
+  if (isProgressOf(kept, number)) io.log(`${PROGRESS_FILE} of #${number} is already in the folder.`)
   else if (refHas(io, { branch, file: PROGRESS_FILE }))
     io.log(`${PROGRESS_FILE} is already on ${branch}.`)
   else {
@@ -127,11 +140,7 @@ export function start(io, { args, config }) {
       updated: io.now().toISOString().slice(0, 16).replace('T', ' '),
     })
     if (args.dryRun) io.log(`Would write ${path}:\n${text}`)
-    else {
-      // What an earlier ticket left in the folder is not this ticket's.
-      if (kept !== null) io.remove?.(join(folder.dir, '.work'))
-      io.writeFile(path, text)
-    }
+    else io.writeFile(path, text)
   }
   moveCard(io, { issueUrl: issue.url, column: size === 'S' ? 'Build' : 'Define', args, config })
   // Ticket 417: the PRD's card follows its first ticket into Build.

@@ -164,6 +164,20 @@ test('start switches a clean ticket folder on another branch with git -C, never 
   assert.equal(ranIn(io, installAt(io)), TICKET)
 })
 
+test("start removes what an earlier ticket left in .work/ of the folder, then writes this ticket's progress", () => {
+  const older = PROGRESS.replace('Ticket #9 automation', 'Ticket #12 invite-by-email')
+  const io = startIo(CLOSED_12, {
+    ticket: { branch: 'feature/12-invite-by-email' },
+    files: { [`${TICKET}/.work/PROGRESS.md`]: older, [`${TICKET}/.work/tasks.md`]: '# Tasks\n' },
+  })
+  const removed = []
+  io.remove = (path) => removed.push(slashes(path))
+  start(io, { args: { numbers: [15] }, config: CONFIG })
+  for (const file of ['PROGRESS.md', 'plan.md', 'tasks.md'])
+    assert.ok(removed.includes(`${TICKET}/.work/${file}`), removed.join('\n'))
+  assert.match(io.writes[`${TICKET}/.work/PROGRESS.md`], /Ticket #15 /)
+})
+
 test('start with uncommitted changes in the current folder still starts: only the ticket folder counts', () => {
   const io = startIo({ 'git status --porcelain': ' M notes.md\n' })
   start(io, { args: { numbers: [15] }, config: CONFIG })

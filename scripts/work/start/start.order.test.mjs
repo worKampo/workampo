@@ -86,6 +86,12 @@ test('start refuses when an earlier sub-issue of the PRD is open, naming only th
   assert.doesNotMatch(message, /#14|#16/)
 })
 
+test('start: an earlier sub-issue whose PR is open waits for review and is not an order problem', async () => {
+  const subIssues = { 12: [sub(13), sub(15)] }
+  const { error } = await run(orderResponses({ subIssues, openPrs: [13] }))
+  assert.equal(error, null)
+})
+
 test('start refuses a Post-MVP PRD while MVP PRDs are open, not counting the unordered ones', async () => {
   const openPrds = [prd(12), prd(384), prd(20, 'Post-MVP')]
   const responses = {

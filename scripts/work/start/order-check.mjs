@@ -2,12 +2,24 @@ import { writeProblems } from '../issue/write-rules.mjs'
 import { laneOfPrd, readPrdLane } from '../lanes/lanes.mjs'
 import { readMilestone, readOpenBlockers, readOpenPrds } from '../order/readers.mjs'
 import { readSubIssues } from '../order/sub-issues.mjs'
+import { openPrOf, openPrsArgs } from '../parts/parts.mjs'
 
 const list = (numbers) => numbers.map((n) => `#${n}`).join(', ')
 
+// One ticket building at a time (the person, 2026-12-18): a ticket whose PR is open waits for its
+// review, so the next one may start meanwhile. Read once, only when some ticket could block.
+function waitingReader(io, config) {
+  let output = null
+  return (number) => {
+    output ??= io.run('gh', openPrsArgs(config.github.repository))
+    return openPrOf(output, { number, repository: config.github.repository }) !== null
+  }
+}
+
 /**
  * Refuses a ticket not yet in any folder while another open ticket of its lane holds a ticket
- * folder (ADR-0093): one ticket per lane. --out-of-order never skips it. `folders` as readFolders;
+ * folder and is still building (ADR-0093): one ticket building at a time; one whose PR is open
+ * waits for its review and does not refuse it. --out-of-order never skips it. `folders` as readFolders;
  * `parent` is the PRD number, or a function that reads it, called only when another folder is held.
  */
 export function checkLane(io, { number, parent, folders, config }) {
@@ -18,8 +30,10 @@ export function checkLane(io, { number, parent, folders, config }) {
     const open = readOpenPrds(io, { config })
     const prd = typeof parent === 'function' ? parent() : parent
     const lane = readPrdLane(io, { config, prd, openPrds: open })
+    const isWaiting = waitingReader(io, config)
     held = others
       .filter((folder) => readPrdLane(io, { config, prd: folder.prd, openPrds: open }) === lane)
+      .filter((folder) => !isWaiting(folder.ticket))
       .map(
         (folder) =>
           `#${folder.ticket} of the ${lane} lane is in progress in the folder ${folder.name}`,
@@ -29,7 +43,7 @@ export function checkLane(io, { number, parent, folders, config }) {
   }
   if (held.length)
     throw new Error(
-      `Refused: ${held.join('; ')}: one ticket per lane, until its issue closes (docs/process/cycle.md). --out-of-order does not skip it.`,
+      `Refused: ${held.join('; ')}: one ticket building per lane, until its PR is open (docs/process/cycle.md). --out-of-order does not skip it.`,
     )
 }
 
@@ -62,7 +76,11 @@ function orderProblems(io, { number, parent, config }) {
       io.warn(
         `#${number} is not a sub-issue of PRD #${parent}: its place is not checked; place it with pnpm work sub-issue ${parent} ${number} --after <m> (ADR-0094)`,
       )
-    const earlier = subs.slice(0, Math.max(at, 0)).filter((s) => s.state === 'open')
+    const isWaiting = waitingReader(io, config)
+    const earlier = subs
+      .slice(0, Math.max(at, 0))
+      .filter((s) => s.state === 'open')
+      .filter((s) => !isWaiting(s.number))
     if (earlier.length)
       problems.push(
         `earlier sub-issues of PRD #${parent} are open: ${list(earlier.map((s) => s.number))}`,

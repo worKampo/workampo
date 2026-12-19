@@ -21,7 +21,9 @@ test('a docs-only commit runs only the repo checks: links, paths and the rest th
 })
 
 test('a commit in one workspace runs turbo filtered to what changed, biome on the staged files and depcruise on its code', () => {
-  const steps = preCommitSteps(['packages/ui/src/button.tsx', 'packages/ui/src/button.css'])
+  const steps = preCommitSteps(['packages/ui/src/button.tsx', 'packages/ui/src/button.css'], {
+    exists: () => true,
+  })
   const turbo = steps.find((step) => step.name.startsWith('typecheck'))
   assert.ok(turbo.args.includes('--filter=[HEAD]'))
   assert.ok(steps.find((step) => step.name === 'biome').args.includes('--staged'))
@@ -53,4 +55,25 @@ test('scripts/lib is shared, so touching it runs every scripts test', () => {
 test('a root config file runs turbo, since every workspace builds on it', () => {
   assert.ok(names(['package.json']).some((name) => name.startsWith('typecheck')))
   assert.ok(names(['turbo.json']).some((name) => name.startsWith('typecheck')))
+})
+
+test('a shared file that belongs to no workspace runs turbo on every workspace, not filtered', () => {
+  for (const file of ['e2e/support/acceptance-support.ts', 'tsconfig.base.json', 'biome.json']) {
+    const turbo = preCommitSteps([file]).find((step) => step.name.startsWith('typecheck'))
+    assert.ok(turbo, file)
+    assert.ok(!turbo.args.includes('--filter=[HEAD]'), file)
+  }
+})
+
+test('a deleted code file is not passed to depcruise, which cannot open it', () => {
+  const steps = preCommitSteps(['packages/ui/src/old.ts', 'packages/ui/src/new.ts'], {
+    exists: (file) => file !== 'packages/ui/src/old.ts',
+  })
+  assert.deepEqual(steps.find((step) => step.name === 'architecture rules').args, [
+    'exec',
+    'depcruise',
+    'packages/ui/src/new.ts',
+  ])
+  const onlyDeleted = preCommitSteps(['packages/ui/src/old.ts'], { exists: () => false })
+  assert.ok(!onlyDeleted.some((step) => step.name === 'architecture rules'))
 })

@@ -35,8 +35,9 @@ if (progress) {
 } else {
   const ticket = git('branch', '--show-current').match(/^(?:feature|bugfix|hotfix)\/(\d+)-/)?.[1]
   if (ticket) {
-    // `pnpm work pr` removes .work/ in one commit and posts that progress as the PR's "Progress"
-    // comment only once the PR is open: before that, the last state is the file in that commit's parent.
+    // `pnpm work pr` removes the folder's PROGRESS.md once the PR's "Progress" comment exists, which
+    // is then the state. An older branch had .work/ in git and lost it in one commit before the PR:
+    // before that PR opened, the last state is the file in that commit's parent.
     const removal = git('log', '-1', '--format=%H', '--diff-filter=D', '--', PROGRESS)
     const last = removal ? git('show', `${removal}^:${PROGRESS}`) : ''
     const resume = `run \`pnpm work resume ${ticket}\`: once the PR is open, its "Progress" comment is the current state; resume from its "Next" line.`

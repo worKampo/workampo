@@ -81,7 +81,7 @@ A subagent is always launched with its type (`subagent_type`: `test-designer`, `
 
 - Run the waves of `.work/tasks.md` in order; tasks marked `[P]` in parallel, one implementer subagent per task. Parallel reading is free; parallel writing only as the waves allow.
 - Before running, check dependencies, cycles and overlapping `Touches` with `pnpm plan:check` ([planning](../procedures/planning.md)). Hot spots always in sequence ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
-- After each wave: `pnpm check` green, then one commit per task, in task order, with the trailers of [traceability](../procedures/traceability.md). Subagents never commit.
+- After each wave: `pnpm check:staged` green on what the wave touched (the pre-commit's check; the full `pnpm check` runs in `pnpm work pr`), then one commit per task, in task order, with the trailers of [traceability](../procedures/traceability.md). Subagents never commit.
 - Commits touching `e2e/acceptance/` go before any commit touching another path; before them only commits that touch `docs/`, a module's `docs/` and `.work/`; a later one needs the `Reopen: <comment-id>` trailer ([testing](../procedures/testing.md#acceptance-scenarios)).
 
 ## Brief
@@ -111,13 +111,13 @@ Files touched: <paths, or "none">
 Open questions: <or "none">
 ```
 
-- Before accepting `done`, check the evidence (rerun `pnpm check` after a role that edits files).
+- Before accepting `done`, check the evidence (rerun `pnpm check:staged` after a role that edits files).
 - `failed` or `blocked`: [escalation](routing.md#escalation).
 - Open questions: decide and note it, or, if it is a mandatory stop, say it and stop so the delivery session asks the person.
 
 ## Loops
 
-- **Implement ↔ Verify**: at most 3 rounds for failures against the spec, then stop 5. The reviewer subagent runs one round in Verify, any size, with every pass the ticket needs, and in the PR review reads the final head once (the person, 2026-12-19; [cycle](../process/cycle.md#steps)). All the fixes of a review round go in one commit and one push; after a UI fix, the affected e2e runs locally before the push. The design is closed before the ticket starts: what the session finds is noted and solved at the end in one commit, and what the person already approved is not asked again. The ADRs and the living spec change only when a decision or a behaviour does. Every finding becomes a task before it is fixed. Classification and destinations: [loops](../process/cycle.md#loops).
+- **Implement ↔ Verify**: at most 3 rounds for failures against the spec, then stop 5. The reviewer subagent runs one round in Verify, any size, with every pass the ticket needs, and in the PR review reads the final head once, again only when fixing its findings moved the head, since `pnpm work merge` needs a clean pass on the merged head (the person, 2026-12-19; [cycle](../process/cycle.md#steps)). All the fixes of a review round go in one commit and one push; after a UI fix, the affected e2e runs locally before the push. The design is closed before the ticket starts: what the session finds is noted and solved at the end in one commit, and what the person already approved is not asked again. The ADRs and the living spec change only when a decision or a behaviour does. Every finding becomes a task before it is fixed. Classification and destinations: [loops](../process/cycle.md#loops).
 - **PR review**: each comment of a reviewer (CodeRabbit, CodeQL, the person) or CI is a Verify finding. Run the loop of [PR review](../process/cycle.md#pr-review) without waiting for the person; the reviewer subagent's cap follows the line above.
 
 ## Commands for the person

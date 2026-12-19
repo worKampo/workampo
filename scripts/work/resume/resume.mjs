@@ -12,6 +12,7 @@ import {
   ticketFolderState,
 } from '../ticket-folder/ticket-folder.mjs'
 import { parseIssueNumber } from '../work-args.mjs'
+import { readFolderProgress } from './folder-progress.mjs'
 
 export function refHas(io, { branch, file }) {
   return [branch, `origin/${branch}`].some(
@@ -178,17 +179,12 @@ export async function resume(io, { args, config }) {
     )
   }
   shareLocalSettings(io, { dir: folder.dir, dryRun: args.dryRun })
-  // .work/ is git-ignored now (plan of 2026-12-19): before the PR the progress lives in the folder.
-  const inFolder = (file) => io.exists(join(folder.dir, file))
-  if (!ticket.progress && inFolder(PROGRESS_FILE))
-    Object.assign(ticket, {
-      progress: io.readFile(join(folder.dir, PROGRESS_FILE)),
-      progressSource: `${PROGRESS_FILE} in the ticket folder`,
-    })
-  const extraFiles = ['.work/tasks.md', '.work/plan.md'].filter((file) =>
-    next
-      ? next.restored.includes(file)
-      : inFolder(file) || refHas(io, { branch: ticket.branch, file }),
+  const isOwn = readFolderProgress(io, { ticket, number, dir: folder.dir })
+  const inFolder = (file) => isOwn && io.exists(join(folder.dir, file))
+  const extraFiles = ['.work/tasks.md', '.work/plan.md'].filter(
+    (file) =>
+      inFolder(file) ||
+      (next ? next.restored.includes(file) : refHas(io, { branch: ticket.branch, file })),
   )
   io.log(
     `${resumeSummary(ticket, extraFiles)}\n\n${readingBlock(io, { labels, dir: folder.dir, hasPr: Boolean(ticket.pr) })}`,

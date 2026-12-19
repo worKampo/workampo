@@ -2,6 +2,7 @@
 // staged files touch. The full `pnpm check` runs once in `pnpm work pr`, before the PR, and in CI (plan of
 // 2026-12-19; ADR-0017 Update).
 import { execFileSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { quietCheck, run } from '../checks/quiet-check.mjs'
 
@@ -10,6 +11,9 @@ const CODE = /^(apps|packages|modules)\/[^/]+\/.*\.(ts|tsx|js|jsx|mjs|cjs)$/
 const SCRIPT = /^scripts\/([^/]+)\//
 // What turbo builds on: a workspace, the shared e2e support, or a root config file (package.json, turbo.json…).
 const TURBO_INPUT = /^((apps|packages|modules|e2e)\/|[^/]+\.(json|ya?ml|cjs|mjs|js|ts)$)/
+// A workspace's own file: turbo --filter=[HEAD] finds the workspaces it touches. A shared one (e2e/,
+// tsconfig.base.json, biome.json…) belongs to no workspace, so the filter would select none.
+const WORKSPACE_FILE = /^(apps|packages|modules)\//
 
 // What `pnpm check:repo` runs except the scripts' tests: each one reads the whole repo in a few seconds.
 const REPO_CHECKS = [
@@ -21,18 +25,34 @@ const REPO_CHECKS = [
   ['migration headers', 'scripts/db/lint-migrations.mjs'],
 ]
 
-/** The steps for the staged paths (deleted ones included), in the order `pnpm check` runs them. */
-export function preCommitSteps(files) {
+/**
+ * The steps for the staged paths (deleted ones included), in the order `pnpm check` runs them.
+ * `exists(path)` says whether a path is still on disk: depcruise cannot open a deleted file.
+ */
+export function preCommitSteps(files, { exists = existsSync } = {}) {
   if (files.length === 0) return []
   const onlyDocs = files.every((file) => DOC.test(file))
   const steps = []
   if (!onlyDocs) {
-    if (files.some((file) => TURBO_INPUT.test(file)))
+    const inputs = files.filter((file) => TURBO_INPUT.test(file))
+    if (inputs.length > 0) {
+      const isShared = inputs.some((file) => !WORKSPACE_FILE.test(file))
       steps.push({
-        name: 'typecheck, lint, tests of the touched workspaces',
+        name: isShared
+          ? 'typecheck, lint, tests of every workspace'
+          : 'typecheck, lint, tests of the touched workspaces',
         command: 'pnpm',
-        args: ['exec', 'turbo', 'run', 'typecheck', 'lint', 'test', '--filter=[HEAD]'],
+        args: [
+          'exec',
+          'turbo',
+          'run',
+          'typecheck',
+          'lint',
+          'test',
+          ...(isShared ? [] : ['--filter=[HEAD]']),
+        ],
       })
+    }
     steps.push({
       name: 'biome',
       command: 'pnpm',
@@ -45,7 +65,7 @@ export function preCommitSteps(files) {
         '--files-ignore-unknown=true',
       ],
     })
-    const code = files.filter((file) => CODE.test(file))
+    const code = files.filter((file) => CODE.test(file) && exists(file))
     if (code.length > 0)
       steps.push({
         name: 'architecture rules',
