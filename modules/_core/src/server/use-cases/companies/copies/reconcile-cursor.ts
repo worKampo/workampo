@@ -39,10 +39,13 @@ export function startOfDay(now: Date) {
   return (Math.floor(now.getTime() / DAY_MS) * GOLDEN) % 1
 }
 
-// The items from the one at floor(start × length), wrapping to the beginning: the shards in the day's order.
-export function rotated<T>(items: readonly T[], start: number): T[] {
-  const from = Math.floor(start * items.length)
-  return [...items.slice(from), ...items.slice(0, from)]
+// The day's plan over the shards: their order, from the one at floor(start × shards) and wrapping, and
+// where each table's walk begins, the rest of start × shards. The two come apart, so the shard that leads
+// starts its walk anywhere in its tables, not only in its share of [0, 1).
+export function dayPlan<T>(shards: readonly T[], start: number) {
+  const scaled = start * shards.length
+  const from = Math.floor(scaled)
+  return { order: [...shards.slice(from), ...shards.slice(0, from)], rowStart: scaled - from }
 }
 
 // A page of a table by id: the first one from the row at floor(start × rows), the next ones after a

@@ -44,4 +44,21 @@ describe('creating a company, the copies of my data', () => {
     expect(recorder.sent).toHaveLength(1)
     expect((await userRow(ana.userId))?.name).toBe('Ana Ruiz')
   })
+
+  it("@id:companies-455-5 the name's date never goes back past a later change of mine, and its message carries that date", async () => {
+    const ana = await newSession()
+    const later = '2999-01-01T00:00:00.000Z'
+    await env.DB_GLOBAL.prepare('UPDATE core_users SET updated_at = ? WHERE id = ?')
+      .bind(later, ana.userId)
+      .run()
+    const recorder = recordingQueue()
+
+    await createCompany(ana.token, {
+      body: { userName: 'Ana Ruiz' },
+      bindings: { ...env, COPIES: recorder.queue },
+    })
+
+    expect(await userRow(ana.userId)).toMatchObject({ name: 'Ana Ruiz', updated_at: later })
+    expect(recorder.sent).toEqual([expect.objectContaining({ name: 'Ana Ruiz', changedAt: later })])
+  })
 })

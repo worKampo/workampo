@@ -1,6 +1,6 @@
 import { globalDb } from '@workampo/server/db/d1-global-db'
 import { rethrowUniqueViolation } from '@workampo/server/db/unique-violation-error'
-import { and, eq, inArray, isNull } from 'drizzle-orm'
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import {
   companies,
   companyContacts,
@@ -111,12 +111,17 @@ export async function commitGlobalCreation(env: Env, writes: GlobalCreation) {
         tenantId: company.id,
         createdAt: at,
       }),
-      // Cross-domain write to access's users (decided exception): only a first name, never a change.
+      // Cross-domain write to access's users (decided exception): only a first name, never a change. Its
+      // date is the later of the commit's and the row's, so it never goes back past a sign-in's change in
+      // between, and the copies it sends are newer than that sign-in's.
       ...(writes.userName
         ? [
             db
               .update(users)
-              .set({ name: writes.userName, updatedAt: at })
+              .set({
+                name: writes.userName,
+                updatedAt: sql`max(${users.updatedAt}, ${new Date().toISOString()})`,
+              })
               .where(and(eq(users.id, userId), isNull(users.name)))
               .returning({ id: users.id }),
           ]

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
   cappedBudget,
+  dayPlan,
   nextWalk,
   type PageQuery,
   queryBudget,
-  rotated,
   startOfDay,
   type Walk,
 } from './reconcile-cursor'
@@ -86,12 +86,24 @@ describe('startOfDay', () => {
   })
 })
 
-describe('rotated', () => {
+describe('dayPlan', () => {
   it("@id:companies-455-8 visits the shards from the day's one and wraps, so each one leads on some day", () => {
-    expect(rotated(['a', 'b', 'c'], 0)).toEqual(['a', 'b', 'c'])
-    expect(rotated(['a', 'b', 'c'], 0.5)).toEqual(['b', 'c', 'a'])
-    expect(rotated(['a', 'b', 'c'], 0.99)).toEqual(['c', 'a', 'b'])
-    expect(rotated([], 0.5)).toEqual([])
+    expect(dayPlan(['a', 'b', 'c'], 0).order).toEqual(['a', 'b', 'c'])
+    expect(dayPlan(['a', 'b', 'c'], 0.5).order).toEqual(['b', 'c', 'a'])
+    expect(dayPlan(['a', 'b', 'c'], 0.99).order).toEqual(['c', 'a', 'b'])
+    expect(dayPlan([], 0.5).order).toEqual([])
+  })
+
+  it('@id:companies-455-8 with two shards and queries for one, every row of both is reached over the days', () => {
+    const shards = { a: ids(40), b: ids(40).map((id) => `b-${id}`) }
+    const reached = new Set<string>()
+    for (let day = 0; day < 40; day++) {
+      const { order, rowStart } = dayPlan(['a', 'b'] as const, startOfDay(new Date(day * DAY)))
+      const [lead] = order
+      if (lead) for (const id of run(shards[lead], { start: rowStart, pages: 2 })) reached.add(id)
+    }
+
+    expect([...reached].sort()).toEqual([...shards.a, ...shards.b].sort())
   })
 })
 

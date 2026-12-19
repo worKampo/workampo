@@ -39,13 +39,10 @@ export default {
   // biome-ignore lint/complexity/useMaxParams: the signature is the Workers scheduled() contract.
   scheduled(_controller, env, ctx) {
     const now = new Date()
-    ctx.waitUntil(
-      Promise.all([
-        deleteExpiredCounters(env, now),
-        purgeCreationRequests(env, now),
-        reconcileCopies(env, { now }),
-      ]),
-    )
+    // Each task on its own, so one that fails never cuts the others short.
+    ctx.waitUntil(deleteExpiredCounters(env, now))
+    ctx.waitUntil(purgeCreationRequests(env, now))
+    ctx.waitUntil(reconcileCopies(env, { now }))
   },
   // The copy queue and its dead-letter queue (ADR-0096).
   queue: (batch, env) => consumeCopies(batch, env),

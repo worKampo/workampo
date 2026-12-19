@@ -24,8 +24,8 @@ Decided by the person on 2026-12-13, with ADR-0095 (on moving the copies to a qu
 
 ## Consequences
 
-- Good: a request answers without waiting for the shards, and a lost copy is fixed by the queue's retries or, past them, the next day's cron.
+- Good: a request answers without waiting for the shards, and a lost copy is fixed by the queue's retries or, past them, by the daily cron: on Free its query budget covers part of a big shard each day, starting each day at another row and shard, so the fix may take several days.
 - Good: the pattern is ready for the next tasks (notifications, emails) with one queue each.
 - Bad: two more resources per environment and a deploy token that needs `Queues: Edit`.
 - Bad: on Free, about 3,300 messages a day across all queues; copies change rarely, but the cap carries a `paid-plan` mark.
-- Bad: a target may lag by seconds, and by up to a day when the queue fails.
+- Bad: a target may lag by seconds, and by one or more days when the queue fails (the cron's daily budget on Free).
