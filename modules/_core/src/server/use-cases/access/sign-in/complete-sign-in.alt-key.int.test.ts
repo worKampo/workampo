@@ -1,13 +1,11 @@
 import { env } from 'cloudflare:workers'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { VerifiedIdentity } from '#domain/_shared/identity'
-import { completeSignIn } from './complete-sign-in.logic'
 
 // Ticket #455, E3: a code another account holds is drawn again. The seam is the domain rule
-// `newAltKey` of `#domain/_shared/alt-key` (T4), which account creation calls: here it answers the codes
-// a test scripts, then falls back to the real rule. The module does not exist before T4, so its type is
-// written here and nothing imports it until the sign-in does.
-type AltKeyModule = { newAltKey: (randomInt?: (max: number) => number) => string }
+// `newAltKey` of `#domain/_shared/alt-key`, which account creation calls: here it answers the codes a
+// test scripts, then falls back to the real rule.
+type AltKeyModule = typeof import('#domain/_shared/alt-key')
 
 const draws = vi.hoisted(() => ({ scripted: [] as string[], count: 0 }))
 
@@ -21,6 +19,15 @@ vi.mock('#domain/_shared/alt-key', async (original) => {
       return draws.scripted.shift() ?? real.newAltKey(randomInt)
     },
   }
+})
+
+// The Worker behind `cloudflare:workers` is loaded before this mock, with the real rule: the sign-in is
+// imported afresh after `vi.resetModules()`, so it calls the mock.
+let completeSignIn: typeof import('./complete-sign-in.logic').completeSignIn
+
+beforeAll(async () => {
+  vi.resetModules()
+  ;({ completeSignIn } = await import('./complete-sign-in.logic'))
 })
 
 afterEach(() => {
@@ -59,7 +66,7 @@ const freeCode = () => {
 }
 
 describe('completeSignIn, the code of a new account', () => {
-  it.fails('@id:access-455-1 a new account gets the code the rule draws, stored as is', async () => {
+  it('@id:access-455-1 a new account gets the code the rule draws, stored as is', async () => {
     const code = freeCode()
     draws.scripted.push(code)
 
@@ -69,7 +76,7 @@ describe('completeSignIn, the code of a new account', () => {
     expect(draws.count).toBe(1)
   })
 
-  it.fails('@id:access-455-3 a code another account holds is drawn again, and the new account gets another one', async () => {
+  it('@id:access-455-3 a code another account holds is drawn again, and the new account gets another one', async () => {
     const holder = await completeSignIn(env, { identity: newIdentity() })
     const taken = await altKeyOf(holder.user.id)
     expect(taken).toMatch(ALT_KEY)
@@ -84,7 +91,7 @@ describe('completeSignIn, the code of a new account', () => {
     expect(await altKeyOf(holder.user.id)).toBe(taken)
   })
 
-  it.fails('@id:access-455-3 several codes taken in a row are all skipped', async () => {
+  it('@id:access-455-3 several codes taken in a row are all skipped', async () => {
     const holders = await Promise.all(
       [0, 1, 2].map(() => completeSignIn(env, { identity: newIdentity() })),
     )
@@ -99,7 +106,7 @@ describe('completeSignIn, the code of a new account', () => {
     expect(await altKeyOf(user.id)).toBe(free)
   })
 
-  it.fails('@id:access-455-2 signing in again, also with a new email, keeps the code', async () => {
+  it('@id:access-455-2 signing in again, also with a new email, keeps the code', async () => {
     const identity = newIdentity()
     const first = await completeSignIn(env, { identity })
     const code = await altKeyOf(first.user.id)

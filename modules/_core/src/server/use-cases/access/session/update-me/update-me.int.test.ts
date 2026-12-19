@@ -75,8 +75,8 @@ describe('PATCH /api/me', () => {
     expect(await languageOf(userId)).toBe('es')
   })
 
-  // Ticket #455 adds altKey (@id:access-455-1): `it.fails` until T4.
-  it.fails('R12 GET and PATCH answer exactly id, email, name, language and altKey', async () => {
+  // Ticket #455 adds altKey (@id:access-455-1).
+  it('R12 GET and PATCH answer exactly id, email, name, language and altKey', async () => {
     const { token } = await newSession()
 
     const read = await (await me(token)).json<object>()

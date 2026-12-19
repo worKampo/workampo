@@ -9,7 +9,7 @@ type Env = { DB_GLOBAL: D1Database }
 // What one sign-in decided to write; this repo writes it all at once or nothing (ADR-0077).
 export type SignInWrites = {
   newUser?: {
-    user: { id: string; email: string; at: string }
+    user: { id: string; email: string; altKey: string; at: string }
     identity: { provider: 'workos'; subject: string }
   }
   emailChange?: { id: string; email: string; at: string }
@@ -26,6 +26,7 @@ export async function commitSignIn(env: Env, writes: SignInWrites) {
         users.create({
           id: writes.newUser.user.id,
           email: writes.newUser.user.email,
+          altKey: writes.newUser.user.altKey,
           createdAt: writes.newUser.user.at,
           updatedAt: writes.newUser.user.at,
         }),

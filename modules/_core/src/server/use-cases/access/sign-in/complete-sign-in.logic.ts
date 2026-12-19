@@ -1,6 +1,7 @@
 import { newId } from '@workampo/server/crypto/uuid'
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { UniqueViolationError } from '@workampo/server/db/unique-violation-error'
+import { newAltKey } from '#domain/_shared/alt-key'
 import type { VerifiedIdentity } from '#domain/_shared/identity'
 import { sessionExpiresAt } from '#domain/access/session/session'
 import { normalizeEmail } from '#domain/access/sign-in/email'
@@ -46,13 +47,14 @@ async function signInOnce(env: Env, { identity, previousSessionToken }: SignIn) 
   if (decision.kind === 'refuse') throw new AccessError(decision.code)
 
   const user = userOf({ decision, now, current: userBySubject })
+  const altKey = decision.kind === 'create' ? await freeAltKey(env) : null
   const sessionToken = newSessionToken()
 
   // A new session on every sign-in; the one the browser brought stops working.
   await commitSignIn(env, {
-    ...(decision.kind === 'create' && {
+    ...(altKey && {
       newUser: {
-        user: { ...user, at },
+        user: { ...user, altKey, at },
         identity: { provider: identity.provider, subject: identity.subject },
       },
     }),
@@ -82,6 +84,20 @@ function userOf({
   if (decision.kind === 'create') return { id: newId(now), email: decision.email }
 
   return { id: decision.userId, email: decision.newEmail ?? current?.email ?? '' }
+}
+
+// The code is drawn again while another account holds it. Two accounts created at once could still draw
+// the same one, a chance in 8·10⁷; the unique index of the Contract step closes it.
+const ALT_KEY_DRAWS = 20
+
+async function freeAltKey(env: Env) {
+  const users = userRepo(env)
+  for (let draw = 0; draw < ALT_KEY_DRAWS; draw++) {
+    const altKey = newAltKey()
+    if (!(await users.isAltKeyTaken(altKey))) return altKey
+  }
+
+  throw new Error(`no free code after ${ALT_KEY_DRAWS} draws`)
 }
 
 function isContactSupport(error: unknown) {

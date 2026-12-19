@@ -44,14 +44,14 @@ const patchLanguage = (token: string, language: string) =>
   })
 
 describe('GET /api/me, the code of the account', () => {
-  it.fails('@id:access-455-1 a new account has a code of three consonants, a hyphen and four digits, stored as given', async () => {
+  it('@id:access-455-1 a new account has a code of three consonants, a hyphen and four digits, stored as given', async () => {
     const account = await newAccount()
 
     expect(account.altKey).toMatch(ALT_KEY)
     expect(await storedAltKey(account.id)).toBe(account.altKey)
   })
 
-  it.fails('@id:access-455-1 GET and PATCH answer exactly id, email, name, language and altKey', async () => {
+  it('@id:access-455-1 GET and PATCH answer exactly id, email, name, language and altKey', async () => {
     const account = await newAccount()
 
     const read = await (await me(account.token)).json<Me>()
@@ -62,7 +62,7 @@ describe('GET /api/me, the code of the account', () => {
     expect(written.altKey).toBe(read.altKey)
   })
 
-  it.fails('@id:access-455-1 two accounts get two different codes', async () => {
+  it('@id:access-455-1 two accounts get two different codes', async () => {
     const [ana, bea] = await Promise.all([newAccount(), newAccount()])
 
     expect(ana.altKey).toMatch(ALT_KEY)
@@ -70,7 +70,7 @@ describe('GET /api/me, the code of the account', () => {
     expect(ana.altKey).not.toBe(bea.altKey)
   })
 
-  it.fails('@id:access-455-2 signing in again keeps the code', async () => {
+  it('@id:access-455-2 signing in again keeps the code', async () => {
     const account = await newAccount()
 
     const again = sessionToken(await signIn({ email: account.email }))
@@ -79,7 +79,7 @@ describe('GET /api/me, the code of the account', () => {
     expect(await storedAltKey(account.id)).toBe(account.altKey)
   })
 
-  it.fails('@id:access-455-2 changing the language keeps the code', async () => {
+  it('@id:access-455-2 changing the language keeps the code', async () => {
     const account = await newAccount()
 
     for (const language of ['es', 'ca', 'en']) {
@@ -91,7 +91,7 @@ describe('GET /api/me, the code of the account', () => {
     expect(await storedAltKey(account.id)).toBe(account.altKey)
   })
 
-  it.fails('@id:access-455-2 two first sign-ins of one email at once leave one account with one code', async () => {
+  it('@id:access-455-2 two first sign-ins of one email at once leave one account with one code', async () => {
     const email = newEmail()
 
     const tokens = await Promise.all([signIn({ email }), signIn({ email })])
@@ -103,7 +103,7 @@ describe('GET /api/me, the code of the account', () => {
     expect(codes[1]).toBe(codes[0])
   })
 
-  it.fails('@id:access-455-1 an account created before its code was given answers altKey null, not another code', async () => {
+  it('@id:access-455-1 an account created before its code was given answers altKey null, not another code', async () => {
     const account = await newAccount()
     await env.DB_GLOBAL.prepare('UPDATE core_users SET alt_key = NULL WHERE id = ?')
       .bind(account.id)

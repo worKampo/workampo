@@ -40,7 +40,12 @@ it('@id:access-96-2 the right code of an email without an account creates it and
 
   expect(response.status).toBe(201)
   expect(user).toEqual({ id: expect.any(String), email })
-  expect(await signedIn.json()).toEqual({ ...user, name: null, language: null })
+  expect(await signedIn.json()).toEqual({
+    ...user,
+    name: null,
+    language: null,
+    altKey: expect.stringMatching(/^[BCDFGHJKLMNPRSTVWXYZ]{3}-[0-9]{4}$/),
+  })
   expect(await countUsers(email)).toBe(1)
 })
 
