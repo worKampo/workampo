@@ -221,7 +221,7 @@ Rule: En el selector elijo una de mis empresas o creo otra, y solo cuentan mis m
     Then "sol-bakery" no aparece en el selector
     And /c/sol-bakery me responde 404
 
-@wip(#394)
+@issue(#394)
 Rule: Mis empresas sigue el contrato de los listados de la API: búsqueda, orden, filtros y la respuesta con total y recuentos
 
   @id:companies-394-1
