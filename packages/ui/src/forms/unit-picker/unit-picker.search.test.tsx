@@ -14,12 +14,12 @@ import {
   waitForSearchFocus,
 } from './unit-picker.test-support'
 
-// Ticket #407, first wave: the search (B5).
+// Ticket #407, first wave: the search (E5).
 const ROOT = 'Northwind Logistics'
 const type = (menu: HTMLElement, value: string) =>
   fireEvent.change(searchOf(menu), { target: { value } })
 
-it('B2 the search box always comes first and has the focus when the list opens', async () => {
+it('E2 the search box always comes first and has the focus when the list opens', async () => {
   await renderPicker({ options: TREE.slice(0, 1), value: 'root' })
 
   const { menu } = await openWithKeyboard()
@@ -28,7 +28,7 @@ it('B2 the search box always comes first and has the focus when the list opens',
   expect(searchOf(menu).getAttribute('placeholder')).toBe(LABELS.search)
 })
 
-it('B5 it filters on the name, ignoring case and accents', async () => {
+it('E5 it filters on the name, ignoring case and accents', async () => {
   await renderPicker({ value: undefined })
   const { menu } = await openWithKeyboard()
 
@@ -41,7 +41,7 @@ it('B5 it filters on the name, ignoring case and accents', async () => {
   expect(rowsOf(menu)).toHaveLength(1)
 })
 
-it('B5 it filters on the path too: what is inside Norte is found by «norte»', async () => {
+it('E5 it filters on the path too: what is inside Norte is found by «norte»', async () => {
   await renderPicker({ value: undefined })
   const { menu } = await openWithKeyboard()
 
@@ -54,7 +54,7 @@ it('B5 it filters on the path too: what is inside Norte is found by «norte»', 
   ])
 })
 
-it('B5 with text the list is flat: every match shown whatever is folded, no chevrons', async () => {
+it('E5 with text the list is flat: every match shown whatever is folded, no chevrons', async () => {
   await renderPicker({ value: undefined })
   const { menu } = await openWithKeyboard()
   expect(shown(menu)).toEqual([ROOT, 'Norte', 'Sur'])
@@ -66,7 +66,7 @@ it('B5 with text the list is flat: every match shown whatever is folded, no chev
   expect(rowsOf(menu).every((row) => row.getAttribute('aria-expanded') === null)).toBe(true)
 })
 
-it('B5 a result deeper than depth 1 shows its path under the name; a depth 1 result does not', async () => {
+it('E5 a result deeper than depth 1 shows its path under the name; a depth 1 result does not', async () => {
   await renderPicker({ value: undefined })
   const { menu } = await openWithKeyboard()
 
@@ -78,7 +78,7 @@ it('B5 a result deeper than depth 1 shows its path under the name; a depth 1 res
   expect(rowsOf(menu)[0]?.textContent).not.toContain('›')
 })
 
-it('B5 the note wins over the path under a result', async () => {
+it('E5 the note wins over the path under a result', async () => {
   const options = TREE.map((option) =>
     option.id === 'sevilla' ? { ...option, note: 'Sede nueva' } : option,
   )
@@ -92,7 +92,7 @@ it('B5 the note wins over the path under a result', async () => {
   expect(row?.textContent).not.toContain('›')
 })
 
-it('B5 no match says the no-match text in a status line and shows no row', async () => {
+it('E5 no match says the no-match text in a status line and shows no row', async () => {
   await renderPicker({ value: 'norte' })
   const { menu } = await openWithKeyboard()
   const status = within(menu).getByRole('status')
@@ -105,7 +105,7 @@ it('B5 no match says the no-match text in a status line and shows no row', async
   expect(document.activeElement).toBe(searchOf(menu))
 })
 
-it('B5 a search of only spaces is an empty one: the tree as it was, no status', async () => {
+it('E5 a search of only spaces is an empty one: the tree as it was, no status', async () => {
   await renderPicker({ value: undefined })
   const { menu } = await openWithKeyboard()
 
@@ -116,7 +116,7 @@ it('B5 a search of only spaces is an empty one: the tree as it was, no status', 
   expect(within(menu).getAllByRole('button').length).toBeGreaterThan(0)
 })
 
-it('B5 closing clears the search: the next time the tree comes back', async () => {
+it('E5 closing clears the search: the next time the tree comes back', async () => {
   await renderPicker({ value: undefined })
   const first = await openWithKeyboard()
   type(first.menu, 'sur')
@@ -129,7 +129,7 @@ it('B5 closing clears the search: the next time the tree comes back', async () =
   expect(shown(menu)).toEqual([ROOT, 'Norte', 'Sur'])
 })
 
-it('B5 choosing a search result calls onChange with its id', async () => {
+it('E5 choosing a search result calls onChange with its id', async () => {
   const { onChange } = await renderPicker({ value: undefined })
   const { menu } = await openWithKeyboard()
   type(menu, 'muelle')

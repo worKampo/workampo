@@ -92,6 +92,7 @@ export const FormsIcons = {
   place: (
     <svg
       aria-hidden="true"
+      data-icon="place"
       viewBox="0 0 24 24"
       className="size-4 shrink-0 text-text-2"
       fill="none"

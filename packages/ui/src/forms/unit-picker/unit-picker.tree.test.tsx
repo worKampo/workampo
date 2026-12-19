@@ -11,10 +11,10 @@ import {
   shown,
 } from './unit-picker.test-support'
 
-// Ticket #407, first wave: the tree, its folding and the opening state (B3, B4).
+// Ticket #407, first wave: the tree, its folding and the opening state (E3, E4).
 const ROOT = 'Northwind Logistics'
 
-it('B3 the root has no chevron and never folds; a unit with units under it has one, a leaf none', async () => {
+it('E3 the root has no chevron and never folds; a unit with units under it has one, a leaf none', async () => {
   await renderPicker({ value: 'muelle' })
   const { menu } = await openWithKeyboard()
 
@@ -27,7 +27,7 @@ it('B3 the root has no chevron and never folds; a unit with units under it has o
   expect(within(menu).queryByRole('button', { name: /Muelle 2/ })).toBeNull()
 })
 
-it('B3 the item of a unit with units under it carries aria-expanded, a leaf does not', async () => {
+it('E3 the item of a unit with units under it carries aria-expanded, a leaf does not', async () => {
   await renderPicker({ value: 'muelle' })
   const { menu } = await openWithKeyboard()
 
@@ -36,7 +36,7 @@ it('B3 the item of a unit with units under it carries aria-expanded, a leaf does
   expect(rowNamed(menu, 'Muelle 2').getAttribute('aria-expanded')).toBeNull()
 })
 
-it('B3 the chevron folds and unfolds with its action as the name', async () => {
+it('E3 the chevron folds and unfolds with its action as the name', async () => {
   await renderPicker({ value: 'muelle' })
   const { menu } = await openWithKeyboard()
 
@@ -48,7 +48,7 @@ it('B3 the chevron folds and unfolds with its action as the name', async () => {
   expect(shown(menu)).toEqual([ROOT, 'Norte', 'Sur', 'Sevilla'])
 })
 
-it('B3 folding with the chevron does not choose the unit nor close the list', async () => {
+it('E3 folding with the chevron does not choose the unit nor close the list', async () => {
   const { onChange } = await renderPicker({ value: 'muelle' })
   const { menu } = await openWithKeyboard()
 
@@ -58,7 +58,7 @@ it('B3 folding with the chevron does not choose the unit nor close the list', as
   expect(menu.isConnected).toBe(true)
 })
 
-it('B4 the first time, with no value, the root and its children are shown and the rest folded', async () => {
+it('E4 the first time, with no value, the root and its children are shown and the rest folded', async () => {
   await renderPicker({ value: undefined })
 
   const { menu } = await openWithKeyboard()
@@ -66,7 +66,7 @@ it('B4 the first time, with no value, the root and its children are shown and th
   expect(shown(menu)).toEqual([ROOT, 'Norte', 'Sur'])
 })
 
-it('B4 the first time, the branch of the chosen unit is unfolded down to it', async () => {
+it('E4 the first time, the branch of the chosen unit is unfolded down to it', async () => {
   await renderPicker({ value: 'muelle' })
 
   const { menu } = await openWithKeyboard()
@@ -74,7 +74,7 @@ it('B4 the first time, the branch of the chosen unit is unfolded down to it', as
   expect(shown(menu)).toEqual([ROOT, 'Norte', 'Almacén Bilbao', 'Muelle 2', 'Sur'])
 })
 
-it('B4 the branch of a chosen unit of the other side opens that one and folds the first', async () => {
+it('E4 the branch of a chosen unit of the other side opens that one and folds the first', async () => {
   await renderPicker({ value: 'sevilla' })
 
   const { menu } = await openWithKeyboard()
@@ -82,7 +82,7 @@ it('B4 the branch of a chosen unit of the other side opens that one and folds th
   expect(shown(menu)).toEqual([ROOT, 'Norte', 'Sur', 'Sevilla'])
 })
 
-it('B4 what the person folds is kept when the list closes and opens again', async () => {
+it('E4 what the person folds is kept when the list closes and opens again', async () => {
   await renderPicker({ value: 'muelle' })
   const first = await openWithKeyboard()
   fireEvent.click(within(first.menu).getByRole('button', { name: 'Plegar Norte' }))
@@ -95,7 +95,7 @@ it('B4 what the person folds is kept when the list closes and opens again', asyn
   expect(shown(menu)).toEqual([ROOT, 'Norte', 'Sur', 'Sevilla'])
 })
 
-it('B4 a new mount starts again from the opening state', async () => {
+it('E4 a new mount starts again from the opening state', async () => {
   const first = await renderPicker({ value: 'muelle' })
   const open = await openWithKeyboard()
   fireEvent.click(within(open.menu).getByRole('button', { name: 'Plegar Norte' }))
@@ -108,4 +108,19 @@ it('B4 a new mount starts again from the opening state', async () => {
 
   expect(shown(menu)).toEqual([ROOT, 'Norte', 'Almacén Bilbao', 'Muelle 2', 'Sur'])
   expect(rowsOf(menu)).toHaveLength(5)
+})
+
+it('E4 a unit whose id is an Object.prototype name stays folded: only own fold preferences count', async () => {
+  await renderPicker({
+    options: [
+      { id: 'root', name: 'Northwind Logistics', depth: 0 },
+      { id: 'constructor', name: 'Norte', depth: 1 },
+      { id: 'leaf', name: 'Almacén Bilbao', depth: 2 },
+    ],
+    value: undefined,
+  })
+
+  const { menu } = await openWithKeyboard()
+
+  expect(shown(menu)).toEqual([ROOT, 'Norte'])
 })

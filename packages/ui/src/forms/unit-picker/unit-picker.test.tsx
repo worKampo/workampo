@@ -17,8 +17,8 @@ import {
   TREE,
 } from './unit-picker.test-support'
 
-// Ticket #407, first wave: the button, the list and the value (B1, B2, B9, B10), then the Field.
-it('B1 the button is a type=button that opens a menu, named by its default text: the path', async () => {
+// Ticket #407, first wave: the button, the list and the value (E1, E2, E8, E9), then the Field.
+it('E1 the button is a type=button that opens a menu, named by its default text: the path', async () => {
   await renderPicker({ value: 'bilbao' })
 
   const button = pickerButton()
@@ -28,7 +28,7 @@ it('B1 the button is a type=button that opens a menu, named by its default text:
   expect(button.querySelector('[data-kind="company"]')).not.toBeNull()
 })
 
-it('B1 the default text of the root is its name, and buttonLabel replaces it', async () => {
+it('E1 the default text of the root is its name, and buttonLabel replaces it', async () => {
   const first = await renderPicker({ value: 'root' })
   expect(pickerButton().textContent).toContain('Northwind Logistics')
   expect(pickerButton().textContent).not.toContain('Toda la empresa')
@@ -41,7 +41,7 @@ it('B1 the default text of the root is its name, and buttonLabel replaces it', a
   expect(pickerButton().textContent).toContain('Northwind Logistics (toda la empresa)')
 })
 
-it('B2 the list is a menu with a search box first and a radio group named by the search label', async () => {
+it('E2 the list is a menu with a search box first and a radio group named by the search label', async () => {
   await renderPicker({ value: 'norte' })
 
   const { menu } = await openWithKeyboard()
@@ -52,7 +52,7 @@ it('B2 the list is a menu with a search box first and a radio group named by the
   expect(rowsOf(menu).every((row) => group.contains(row))).toBe(true)
 })
 
-it('B2 each row has its company avatar, name and note, and only the chosen one is checked', async () => {
+it('E2 each row has its company avatar, name and note, and only the chosen one is checked', async () => {
   await renderPicker({ value: 'norte' })
   const { menu } = await openWithKeyboard()
 
@@ -66,7 +66,7 @@ it('B2 each row has its company avatar, name and note, and only the chosen one i
   ])
 })
 
-it('B2 avatarName gives the row its avatar, and the name stays the text', async () => {
+it('E2 avatarName gives the row its avatar, and the name stays the text', async () => {
   await renderPicker({ options: [GENERIC, ...TREE.slice(0, 2)], value: 'all' })
   const { menu } = await openWithKeyboard()
 
@@ -75,7 +75,7 @@ it('B2 avatarName gives the row its avatar, and the name stays the text', async 
   expect(row.textContent).toContain('Toda la finca')
 })
 
-it('B2 choosing a row calls onChange with its id, closes, and gives the focus back to the button', async () => {
+it('E2 choosing a row calls onChange with its id, closes, and gives the focus back to the button', async () => {
   const { onChange } = await renderPicker({ value: 'norte' })
   const { button, menu } = await openWithKeyboard()
 
@@ -87,7 +87,7 @@ it('B2 choosing a row calls onChange with its id, closes, and gives the focus ba
   expect(button.textContent).toContain('Sur')
 })
 
-it('B2 Escape and a press outside close without calling onChange, with the focus on the button', async () => {
+it('E2 Escape and a press outside close without calling onChange, with the focus on the button', async () => {
   const { onChange } = await renderPicker({ value: 'norte' })
   const { button, menu } = await openWithKeyboard()
 
@@ -101,7 +101,7 @@ it('B2 Escape and a press outside close without calling onChange, with the focus
   expect(onChange).not.toHaveBeenCalled()
 })
 
-it('B9 without a value the button shows the placeholder with no avatar, and no row is checked', async () => {
+it('E8 without a value the button shows the placeholder with no avatar, and no row is checked', async () => {
   await renderPicker({ value: undefined, placeholder: 'Elige un lugar' })
 
   const button = pickerButton()
@@ -111,13 +111,13 @@ it('B9 without a value the button shows the placeholder with no avatar, and no r
   expect(rowsOf(menu).some((row) => row.getAttribute('aria-checked') === 'true')).toBe(false)
 })
 
-it('B9 without a value nor placeholder the button text is empty', async () => {
+it('E8 without a value nor placeholder the button text is empty', async () => {
   await renderPicker({ value: undefined })
 
   expect(pickerButton().textContent?.trim()).toBe('')
 })
 
-it('B10 it shows only the options it receives, and a list of one is just the root', async () => {
+it('E9 it shows only the options it receives, and a list of one is just the root', async () => {
   await renderPicker({ options: ROOT_ONLY, value: 'root' })
 
   const { menu } = await openWithKeyboard()
@@ -128,7 +128,7 @@ it('B10 it shows only the options it receives, and a list of one is just the roo
   expect(rowsOf(menu)[0]?.getAttribute('aria-expanded')).toBeNull()
 })
 
-it('B10 a unit left out by the caller is nowhere, not even greyed', async () => {
+it('E9 a unit left out by the caller is nowhere, not even greyed', async () => {
   const options = TREE.filter(
     (option) => option.id !== 'norte' && option.id !== 'bilbao' && option.id !== 'muelle',
   )
@@ -141,7 +141,7 @@ it('B10 a unit left out by the caller is nowhere, not even greyed', async () => 
   expect(rowsOf(menu).some((row) => row.getAttribute('aria-disabled') === 'true')).toBe(false)
 })
 
-it('B1 chip: the aria-label names the button, and a generic option shows the pin, not the avatar', async () => {
+it('E1 chip: the aria-label names the button, and a generic option shows the pin, not the avatar', async () => {
   await renderPicker({
     options: [GENERIC, ...TREE.slice(0, 2)],
     value: 'all',
@@ -153,11 +153,11 @@ it('B1 chip: the aria-label names the button, and a generic option shows the pin
   const button = screen.getByRole('button', { name: 'Ámbito: Toda la finca. Cambiar' })
   expect(button).toBe(pickerButton())
   expect(button.textContent).toContain('Toda la finca')
-  expect(button.querySelector('svg')).not.toBeNull()
+  expect(button.querySelector('[data-icon="place"]')).not.toBeNull()
   expect(button.querySelector('[data-kind="company"]')).toBeNull()
 })
 
-it('B1 chip: a real place shows its avatar', async () => {
+it('E1 chip: a real place shows its avatar', async () => {
   await renderPicker({ variant: 'chip', value: 'norte', 'aria-label': 'Ámbito: Norte. Cambiar' })
 
   expect(pickerButton().querySelector('[data-kind="company"]')).not.toBeNull()
@@ -179,7 +179,7 @@ function renderField(props: { error?: string; help?: string } = {}) {
   )
 }
 
-it('B1 in a Field the label names the button and the help is linked', async () => {
+it('E1 in a Field the label names the button and the help is linked', async () => {
   await renderField({ help: 'Elige dónde va la unidad.' })
 
   const button = screen.getByLabelText('Dentro de')
@@ -189,7 +189,7 @@ it('B1 in a Field the label names the button and the help is linked', async () =
   expect(help?.textContent).toContain('Elige dónde va la unidad.')
 })
 
-it('B1 in a Field the error is linked and the button is invalid', async () => {
+it('E1 in a Field the error is linked and the button is invalid', async () => {
   await renderField({ help: 'Ayuda', error: 'Elige una unidad.' })
 
   const button = screen.getByLabelText('Dentro de')

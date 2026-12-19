@@ -33,7 +33,8 @@ export function treeRows<T extends Unit>(options: T[]): TreeRow<T>[] {
 export const unfolding =
   (folds: Folds, chosenAbove: string[]) =>
   <T extends Unit>({ option }: TreeRow<T>) =>
-    option.depth === 0 || (folds[option.id] ?? chosenAbove.includes(option.id))
+    option.depth === 0 ||
+    (Object.hasOwn(folds, option.id) ? folds[option.id] === true : chosenAbove.includes(option.id))
 
 // Case and accents do not matter: «almacen» finds «Almacén», «nandu» finds «Ñandú».
 const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase()

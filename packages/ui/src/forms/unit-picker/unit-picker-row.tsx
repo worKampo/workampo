@@ -62,6 +62,8 @@ export function UnitPickerRow({
         ))}
       <DropdownMenu.RadioItem
         value={option.id}
+        // The typeahead matches the name, not the avatar's initials that start the text.
+        textValue={option.name}
         aria-expanded={folding?.unfolded}
         onKeyDown={keys}
         className={cx(

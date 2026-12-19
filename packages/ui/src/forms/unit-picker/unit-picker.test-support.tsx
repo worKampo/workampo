@@ -1,8 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { useState } from 'react'
-import { renderToString } from 'react-dom/server'
 import { expect, onTestFinished, vi } from 'vitest'
-import { Avatar } from '../../content/avatar'
+import { avatarInitials } from '../../content/avatar-initials'
 import {
   UnitPicker,
   type UnitPickerLabels,
@@ -113,8 +112,7 @@ export function rightToLeft() {
 }
 
 // What the company avatar of a name shows (its initials), to compare with what a row or the button shows.
-export const avatarText = (name: string) =>
-  renderToString(<Avatar kind="company" name={name} />).replace(/<[^>]+>/g, '')
+export const avatarText = (name: string) => avatarInitials(name)
 
 export const avatarOf = (element: HTMLElement) =>
   element.querySelector('[data-kind="company"]')?.textContent
