@@ -67,12 +67,12 @@ export async function verify(io, { args, config }) {
   // The ticket folder that is on the ticket's branch (ADR-0093): never created, switched or reset here.
   const { dir, slot } = folderOnBranch(io, { branch, number, config })
   const ports = portsOf(slot)
-  if (args.pull) return pull({ number, branch, dir, io, work, ports })
+  if (args.pull) return pull({ number, branch, dir, io, work, ports, config })
 
   checkFolder({ number, branch, dir, io })
   const again = `pnpm work verify ${number}`
   await refuseToServe(io, { args, dir, again, ports })
-  const commit = checkPushed({ branch, dir, io, work, dryRun: args.dryRun })
+  const commit = checkPushed({ branch, dir, io, work, config, dryRun: args.dryRun })
   await serve(io, { args, dir, commit, again, mark: { number, branch, commit }, ports })
   printList(io, { number, branch, config })
 }

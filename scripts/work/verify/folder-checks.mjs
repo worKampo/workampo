@@ -1,5 +1,6 @@
 // The ticket folder and the running check: on the branch, unchanged, pushed; --pull and the check's mark.
 import { join, resolve } from 'node:path'
+import { fetchRef } from '../github/push.mjs'
 
 const NEEDS_FULL_RUN = /^(pnpm-lock\.yaml|packages\/db\/migrations\/.*)$/
 
@@ -32,11 +33,13 @@ export function checkUnchanged({ dir, commit, io }) {
 
 // The person checks exactly what was pushed: HEAD must be origin/<branch>. Returns that commit.
 // A failed fetch stops it: a cached origin/<branch> may name a branch that is no longer pushed. A
-// dry run fetches nothing and compares with the last fetched one.
-export function checkPushed({ branch, dir, io, work, dryRun }) {
-  const fetch = ['fetch', 'origin', branch]
-  if (dryRun) io.log(`Would run: git ${fetch.join(' ')} (comparing with the last fetched one)`)
-  else if (work.tryRun(io, { command: 'git', args: fetch }) === null)
+// dry run fetches nothing and compares with the last fetched one. Over HTTPS with the App token, as
+// push does: the folder's origin is the person's SSH remote (note 553).
+export function checkPushed({ branch, dir, io, work, config, dryRun }) {
+  const ref = `refs/heads/${branch}`
+  if (dryRun)
+    io.log(`Would run: git fetch <App HTTPS remote> ${ref} (comparing with the last fetched one)`)
+  else if (!fetched({ ref, config, io }))
     throw new Error(
       `Could not fetch origin/${branch}: check the network and that the branch is pushed, then run it again.`,
     )
@@ -56,8 +59,17 @@ export function checkPushed({ branch, dir, io, work, dryRun }) {
   return head
 }
 
+function fetched({ ref, config, io }) {
+  try {
+    fetchRef({ ref, config, io, act: io.run })
+    return true
+  } catch {
+    return false
+  }
+}
+
 // Nothing to check out: the servers run the ticket folder itself and reload it; the database is not touched.
-export async function pull({ number, branch, dir, io, work, ports }) {
+export async function pull({ number, branch, dir, io, work, ports, config }) {
   if (!(await io.isServing(`${ports.appUrl}/health`)))
     throw new Error(
       `Nothing answers on ${ports.appUrl}: start the check with pnpm work verify ${number} --fresh-data or --keep-data.`,
@@ -74,7 +86,7 @@ export async function pull({ number, branch, dir, io, work, ports }) {
     )
   }
   checkFolder({ number, branch, dir, io })
-  const head = checkPushed({ branch, dir, io, work })
+  const head = checkPushed({ branch, dir, io, work, config })
   // Since the full run's commit: those changes need an install or a migration.
   const changed = running.commit
     ? io
