@@ -22,6 +22,14 @@ async function signedIn(email = newEmail()) {
   return api
 }
 
+// One sign-in for IN_THREE shared by the scenarios that only read: each sign-in counts
+// against the verify-code limit per email, which the whole suite shares in CI.
+let inThreeContext: Promise<APIRequestContext> | undefined
+function inThree() {
+  inThreeContext ??= signedIn(IN_THREE)
+  return inThreeContext
+}
+
 async function myCompanies(api: APIRequestContext, query = '') {
   const response = await api.get(`/api/companies${query}`)
   expect(response.status()).toBe(200)
@@ -51,7 +59,7 @@ test('@id:companies-91-1 with only one company the list holds just it', async ()
 })
 
 test('@id:companies-91-2 the list has my three companies by name, each with name, slug, url and my role only', async () => {
-  const api = await signedIn(IN_THREE)
+  const api = await inThree()
 
   const page = await myCompanies(api)
 
@@ -103,7 +111,7 @@ test('@id:companies-91-2 the list comes from the session alone: two people, and 
 
 test('@id:companies-91-2 the list needs a session and is never cached', async () => {
   const anonymous = await request.newContext({ ...baseUrl(), ignoreHTTPSErrors: true })
-  const api = await signedIn(IN_THREE)
+  const api = await inThree()
 
   const refused = await anonymous.get('/api/companies')
   const listed = await api.get('/api/companies')
@@ -115,7 +123,7 @@ test('@id:companies-91-2 the list needs a session and is never cached', async ()
 })
 
 test('@id:companies-91-2 pages with page and pageSize; a pageSize over 100 is capped and a bad page refused', async () => {
-  const api = await signedIn(IN_THREE)
+  const api = await inThree()
 
   const first = await myCompanies(api, '?page=1&pageSize=2')
   const second = await myCompanies(api, '?page=2&pageSize=2')
@@ -135,7 +143,7 @@ test('@id:companies-91-2 pages with page and pageSize; a pageSize over 100 is ca
 })
 
 test('@id:companies-394-1 q finds my companies by name, in the default order, with the filtered total', async () => {
-  const api = await signedIn(IN_THREE)
+  const api = await inThree()
 
   const page = await myCompanies(api, '?q=nor')
 
@@ -144,7 +152,7 @@ test('@id:companies-394-1 q finds my companies by name, in the default order, wi
 })
 
 test('@id:companies-394-2 sort=-name gives my companies by name backwards', async () => {
-  const api = await signedIn(IN_THREE)
+  const api = await inThree()
 
   const page = await myCompanies(api, '?sort=-name')
 
@@ -152,7 +160,7 @@ test('@id:companies-394-2 sort=-name gives my companies by name backwards', asyn
 })
 
 test('@id:companies-394-3 without sort, or with it empty, the order is the default one', async () => {
-  const api = await signedIn(IN_THREE)
+  const api = await inThree()
 
   const bare = await myCompanies(api)
   const empty = await myCompanies(api, '?sort=')
@@ -162,7 +170,7 @@ test('@id:companies-394-3 without sort, or with it empty, the order is the defau
 })
 
 test('@id:companies-394-4 what the list does not know is a 400, and ?userId= changes nothing', async () => {
-  const api = await signedIn(IN_THREE)
+  const api = await inThree()
 
   const refused = await Promise.all(
     ['?sort=slug', '?f.role=owner', `?q=${'a'.repeat(101)}`].map((query) =>
@@ -183,7 +191,7 @@ test('@id:companies-394-4 what the list does not know is a 400, and ?userId= cha
 })
 
 test('@id:companies-394-5 the answer is items, total and counts, and counts is {}', async () => {
-  const api = await signedIn(IN_THREE)
+  const api = await inThree()
 
   const page = await myCompanies(api)
 
@@ -192,7 +200,7 @@ test('@id:companies-394-5 the answer is items, total and counts, and counts is {
 })
 
 test('@id:companies-394-6 the API without parameters answers the same as with the resolved defaults', async () => {
-  const api = await signedIn(IN_THREE)
+  const api = await inThree()
 
   const bare = await myCompanies(api)
   const resolved = await myCompanies(api, '?page=1&pageSize=50&sort=name')
