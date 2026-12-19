@@ -47,3 +47,7 @@ On Workers Free the limit that matters is **CPU: 10 ms per invocation**. Waiting
 
 - Pending check: whether Queues is included in the free plan, before using it.
 - Heavy computation without a browser option requires Workers Paid with an ADR.
+
+## Updates
+
+- 2026-12-19 (the person, 2026-12-13, ticket 455: «Si» to copies by queue and the queue ADR): Queues is on Workers Free; when to use a queue instead of a Workflow, and how, is [ADR-0096](0096-queues.md). The pending check of Consequences is closed.

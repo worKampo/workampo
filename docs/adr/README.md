@@ -92,6 +92,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | ADR | Title | Status |
 |---|---|---|
 | [ADR-0056](0056-async-work.md) | Async work | accepted |
+| [ADR-0096](0096-queues.md) | Queues | accepted |
 | [ADR-0057](0057-ready-for-a-mobile-app.md) | Ready for a mobile app | accepted |
 | [ADR-0058](0058-agent-and-repo-tooling.md) | Agent and repo tooling | accepted |
 | [ADR-0059](0059-web-client-version.md) | Web client version | accepted |

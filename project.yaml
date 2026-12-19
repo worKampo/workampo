@@ -47,21 +47,24 @@ cloudflare:
 environments:
   local:
     url: http://localhost:8787
+    queues: [copies-local, copies-dlq-local]
   stg:
     url: https://app-stg.workampo.workers.dev
     worker: app-stg
     githubEnvironment: stg
+    queues: [copies-stg, copies-dlq-stg]
   prod:
     url: https://app.workampo.workers.dev
     worker: app
     githubEnvironment: prod
+    queues: [copies-prod, copies-dlq-prod]
 
 services:
   - name: GitHub
     purpose: Code, issues, PRs, CI, board
     admin: https://github.com/worKampo
   - name: Cloudflare
-    purpose: Workers, D1, KV
+    purpose: Workers, D1, KV, Queues
     admin: https://dash.cloudflare.com
   - name: CodeRabbit
     purpose: AI review of every PR (ADR-0093)

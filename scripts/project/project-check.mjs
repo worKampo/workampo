@@ -11,6 +11,8 @@ const environment = z.object({
   url,
   worker: z.string().optional(),
   githubEnvironment: z.string().optional(),
+  // The environment's Cloudflare Queues, each with its dead-letter queue (ADR-0096).
+  queues: z.array(z.string().regex(/^[a-z][a-z0-9-]*$/)).optional(),
 })
 
 export const schema = z
