@@ -117,7 +117,7 @@ Open questions: <or "none">
 
 ## Loops
 
-- **Implement ↔ Verify**: at most 3 rounds for failures against the spec, then stop 5. In [pre-launch mode](../process/cycle.md#pre-launch-mode), in an S ticket outside the critical zones the reviewer subagent runs one round, in Verify and in each PR review. Every finding becomes a task before it is fixed. Classification and destinations: [loops](../process/cycle.md#loops).
+- **Implement ↔ Verify**: at most 3 rounds for failures against the spec, then stop 5. The reviewer subagent runs one round in Verify, any size, with every pass the ticket needs, and in the PR review reads the final head once (the person, 2026-12-19; [cycle](../process/cycle.md#steps)). All the fixes of a review round go in one commit and one push; after a UI fix, the affected e2e runs locally before the push. The design is closed before the ticket starts: what the session finds is noted and solved at the end in one commit, and what the person already approved is not asked again. The ADRs and the living spec change only when a decision or a behaviour does. Every finding becomes a task before it is fixed. Classification and destinations: [loops](../process/cycle.md#loops).
 - **PR review**: each comment of a reviewer (CodeRabbit, CodeQL, the person) or CI is a Verify finding. Run the loop of [PR review](../process/cycle.md#pr-review) without waiting for the person; the reviewer subagent's cap follows the line above.
 
 ## Commands for the person
