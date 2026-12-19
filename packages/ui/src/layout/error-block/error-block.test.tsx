@@ -5,7 +5,7 @@ import { ErrorBlock } from './error-block'
 afterEach(cleanup)
 
 describe('ErrorBlock', () => {
-  it('has an icon in a tinted circle, the title, the text, the code and the action, with no card around', () => {
+  it('E1 has an icon in a tinted circle, the title, the text, the code and the action, with no card around', () => {
     render(
       <ErrorBlock
         status="warning"
@@ -26,7 +26,7 @@ describe('ErrorBlock', () => {
     expect(document.querySelector('[data-slot="card"]')).toBeNull()
   })
 
-  it('as a page it is a card with the action at full width', () => {
+  it('E2 as a page it is a card with the action at full width', () => {
     render(
       <ErrorBlock
         status="warning"
@@ -42,7 +42,7 @@ describe('ErrorBlock', () => {
     expect(screen.getByRole('link', { name: 'Ir' }).parentElement?.className).toContain('*:w-full')
   })
 
-  it('moves the focus to the title only when asked', () => {
+  it('E3 moves the focus to the title only when asked', () => {
     const { rerender } = render(<ErrorBlock status="info" title="Hola" body="a" code="b" />)
     const heading = screen.getByRole('heading', { name: 'Hola' })
     expect(document.activeElement).not.toBe(heading)
@@ -51,7 +51,7 @@ describe('ErrorBlock', () => {
     expect(document.activeElement).toBe(heading)
   })
 
-  it('takes the heading level of its place and the blue tint for info', () => {
+  it('E4 takes the heading level of its place and the blue tint for info', () => {
     render(<ErrorBlock status="info" title="No existe" body="a" code="b" level="h2" />)
 
     const title = screen.getByRole('heading', { level: 2, name: 'No existe' })

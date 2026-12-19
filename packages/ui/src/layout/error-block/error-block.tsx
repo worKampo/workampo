@@ -74,7 +74,7 @@ export function ErrorBlock({
   )
 
   return framed ? (
-    <div className="flex min-h-96 items-center-safe justify-center">
+    <div className="flex min-h-96 grow items-center-safe justify-center">
       <Card className="flex w-full max-w-sm flex-col gap-5 p-5">{content}</Card>
     </div>
   ) : (

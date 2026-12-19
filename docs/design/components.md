@@ -508,6 +508,10 @@ Custom (`ErrorBlock` in `packages/ui/src/layout/error-block/`, ticket 103). What
 
 - `level`: `h1` for a page, `h2` inside a drawer. `focusTitle` moves the focus to the title on mount (`tabIndex={-1}`, no outline): the page reached with no task to start; a drawer keeps its own focus.
 - The pages and drawers that use it say nothing taken from the URL; the company's name is wrapped in `<bdi>`.
+- **E1 anatomy.** Icon in a tinted circle, title, text, meta line and action, with no card around it (inside a drawer).
+- **E2 as a page.** `framed`: the card of the card screens, centred in the content area (the shell's `main` grows to fill it), with the action at full width.
+- **E3 focus.** `focusTitle` moves the focus to the title on mount, and only when asked.
+- **E4 heading and tint.** `level` sets `h1` or `h2`; `status` sets the amber lock or the blue compass.
 
 ### System page
 
