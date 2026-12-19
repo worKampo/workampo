@@ -792,7 +792,7 @@ Rule: Las copias de mis datos y de los de la empresa en su shard se ponen al dí
     When cambian el nombre o el logo de "Northwind" en core_companies
     Then la unidad raíz de su shard los muestra, con las mismas reglas de E12 a E14
 
-@wip(#103)
+@issue(#103)
 Rule: Quien entra en algo de su empresa que no puede ver ve «No tienes acceso a esto» dentro de la app, con el menú alrededor; quien no es miembro ve la 404
 
   @id:companies-103-1
@@ -827,7 +827,7 @@ Rule: Quien entra en algo de su empresa que no puede ver ve «No tienes acceso a
     When abro por su enlace la ficha de un registro de "Sede Sur"
     Then se abre la lista y el drawer muestra la 404 dentro, no la 403
 
-@wip(#103)
+@issue(#103)
 Rule: Una acción que recibe 403 no cambia de pantalla: avisa y la pantalla se refresca sin el botón de esa acción
 
   @id:companies-103-6
