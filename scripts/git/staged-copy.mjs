@@ -6,7 +6,7 @@
 // commit: its node_modules are installed once (about a minute) and refreshed in a second after that.
 import { execFileSync } from 'node:child_process'
 import { existsSync, rmSync } from 'node:fs'
-import { basename, dirname, join } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { runner } from '../checks/quiet-check.mjs'
 
 // What git exports to a hook: they point at the folder's index and git dir, never the copy's.
@@ -40,6 +40,11 @@ export function stagedCopy({ root, run = runIn, log = console.log }) {
     run('git', { args: ['worktree', 'prune'], cwd: root, env })
     run('git', { args: ['worktree', 'add', '--detach', dir, head], cwd: root, env })
   } else {
+    // checkout --force and clean throw away work: only on the copy this hook made.
+    if (!isOwnCopy(worktrees(root), dir))
+      throw new Error(
+        `${dir} is not this folder's staged copy (a detached worktree of this repo): move it away and commit again.`,
+      )
     run('git', { args: ['checkout', '--detach', '--force', '--quiet', head], cwd: dir, env })
     // Not -x: node_modules and the tools' caches stay.
     run('git', { args: ['clean', '-fdq'], cwd: dir, env })
@@ -64,6 +69,28 @@ export function stagedCopy({ root, run = runIn, log = console.log }) {
   })
   return dir
 }
+
+const samePath = (a, b) => {
+  const norm = (path) => resolve(path).replaceAll('\\', '/').replace(/\/$/, '')
+  return process.platform === 'win32'
+    ? norm(a).toLowerCase() === norm(b).toLowerCase()
+    : norm(a) === norm(b)
+}
+
+// `git worktree list --porcelain`: blocks of `worktree <path>`, then `HEAD`, then `detached` or `branch`.
+export function isOwnCopy(porcelain, dir) {
+  return porcelain
+    .split(/\r?\n\r?\n/)
+    .map((block) => block.split(/\r?\n/))
+    .some(
+      (lines) =>
+        lines[0]?.startsWith('worktree ') &&
+        samePath(lines[0].slice('worktree '.length), dir) &&
+        lines.includes('detached'),
+    )
+}
+
+const worktrees = (root) => gitText(['worktree', 'list', '--porcelain'], root)
 
 // The staged changes against HEAD, renames as a deletion and an addition. Read with the hook's
 // GIT_INDEX_FILE: `git commit -a` or `git commit <paths>` stages into a temporary index.

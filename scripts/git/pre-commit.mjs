@@ -59,19 +59,22 @@ export function preCommitSteps(files, { exists = existsSync, copy } = {}) {
         ],
       })
     }
-    steps.push({
-      name: 'biome',
-      command: 'pnpm',
-      args: [
-        'exec',
-        'biome',
-        'check',
-        ...(copy ? [] : ['--staged']),
-        '--no-errors-on-unmatched',
-        '--files-ignore-unknown=true',
-        ...(copy ? files.filter((file) => exists(file)) : []),
-      ],
-    })
+    // In the copy biome gets the paths; with none (only deletions) it would check the whole copy.
+    const biomePaths = copy ? files.filter((file) => exists(file)) : []
+    if (!copy || biomePaths.length)
+      steps.push({
+        name: 'biome',
+        command: 'pnpm',
+        args: [
+          'exec',
+          'biome',
+          'check',
+          ...(copy ? [] : ['--staged']),
+          '--no-errors-on-unmatched',
+          '--files-ignore-unknown=true',
+          ...biomePaths,
+        ],
+      })
     const code = files.filter((file) => CODE.test(file) && exists(file))
     if (code.length > 0)
       steps.push({

@@ -90,4 +90,6 @@ test('with a copy of the staged files turbo uses the folder cache and biome chec
   const biome = steps.find((step) => step.name === 'biome')
   assert.ok(!biome.args.includes('--staged'))
   assert.equal(biome.args.at(-1), 'packages/ui/src/button.tsx')
+  const deletions = preCommitSteps(['packages/ui/src/old.ts'], { exists: () => false, copy })
+  assert.ok(!deletions.some((step) => step.name === 'biome'))
 })
