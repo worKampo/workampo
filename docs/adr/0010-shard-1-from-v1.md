@@ -20,6 +20,10 @@ Adding sharding later is expensive; having the mechanism from the start means it
 - **Postgres shard in the future** (2026-11-13): possible later for companies that need it, connecting the Worker via Hyperdrive; it is decided with its own ADR. To keep the change bounded, the code already follows the portability rules of [ADR-0053](archive/0053-code-conventions.md).
 - **Free limits**: 500 MB per database, 10 databases, 5 GB per account, 5M rows read and 100k written per day. Paid: 10 GB per database.
 
+## Updates
+
+- 2026-12-19 (the person, 2026-12-13, ticket 455: «sí, de acuerdo con todo, fíjalo en el ADR»): which tables go to which side of the line is [ADR-0095](0095-company-people-live-in-their-shard.md): a company's people live in its shard (`core_members`), and `DB_GLOBAL` keeps the person (`core_users`) and an index of their companies (`core_memberships`). A list reads one database.
+
 ## Consequences
 
 A new shard requires a redeploy. There is no atomicity between `DB_GLOBAL` and a shard. A Postgres shard would need its own ADR.

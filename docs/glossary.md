@@ -10,11 +10,15 @@ A business that uses the product; the unit that owns data and a public landing. 
 
 ### user
 
-A person with an account; one user can belong to several companies. [ADR-0054](adr/0054-roles-and-permissions.md).
+A person with an account (persona); one user can belong to several companies. Their name, email, avatar and [code](#code-altkey) live in `DB_GLOBAL` (`core_users`) and only they edit them; each company reads a copy. [ADR-0054](adr/0054-roles-and-permissions.md), [ADR-0095](adr/0095-company-people-live-in-their-shard.md).
+
+### member
+
+A [user](#user) inside one company (miembro), kept in that company's shard (`core_members`): the membership's status (its source of truth), the company's own data about the person and a read-only copy of the person's data. It carries no role: roles are [assignments](#assignment). [ADR-0095](adr/0095-company-people-live-in-their-shard.md), [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
 
 ### membership
 
-The link between a user and a company, with its status, in `DB_GLOBAL` (`core_members`). It carries no role: roles are [assignments](#assignment) in the shard. [ADR-0054](adr/0054-roles-and-permissions.md), [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
+The index row of a user in a company (índice), in `DB_GLOBAL` (`core_memberships`): which companies a user can enter, with copies of the [member](#member)'s status and the user's main role for the company switcher. No name or email. [ADR-0095](adr/0095-company-people-live-in-their-shard.md).
 
 ### role
 
@@ -42,7 +46,11 @@ Same as company; the word used in code and routing (`resolveTenant`, `tenant_id`
 
 ### slug
 
-The company's unique short name; the only company address stored in the database, hosts and URLs are derived from it. [ADR-0005](adr/0005-dual-resolve-tenant.md).
+The company's unique short name, chosen by the company and changeable; the only company address stored in the database, hosts and URLs (`/c/<slug>/…`) are derived from it. Not the [code](#code-altkey), which never changes. [ADR-0005](adr/0005-dual-resolve-tenant.md), [ADR-0095](adr/0095-company-people-live-in-their-shard.md).
+
+### code (`altKey`)
+
+The short, random, unique id that reaches a person, «Código» on screen: three consonants, a hyphen and four digits (`BKR-4827`), stored in `alt_key`. Each user and each company has one, and it never changes; the long `id` stays the key between systems. [ADR-0095](adr/0095-company-people-live-in-their-shard.md), [ADR-0098](adr/0098-code-conventions-and-api.md).
 
 ### landing
 
