@@ -97,9 +97,11 @@ Tokens never enter the repo ([AGENTS.md](../../AGENTS.md#8-no-entra-public-repo)
 
 | Token | Where it lives | Permissions |
 | --- | --- | --- |
-| Cloudflare deploy token, one per environment | GitHub Environment secret `CLOUDFLARE_API_TOKEN` in `stg` and in `prod` | Account: `Workers Scripts: Edit`, `D1: Edit`, `Account Settings: Read` |
+| Cloudflare deploy token, one per environment | GitHub Environment secret `CLOUDFLARE_API_TOKEN` in `stg` and in `prod` | Account: `Workers Scripts: Edit`, `D1: Edit`, `Queues: Edit`, `Account Settings: Read` |
 | Sentry organization token (`deploy-workampo`), the same in both environments | GitHub Environment secret `SENTRY_AUTH_TOKEN` | Organization token (scope `org:ci`: releases and source maps). It embeds the address `sentry.io`, so `sentry-cli` uses it instead of `de.sentry.io` and prints a warning; the upload still reaches the EU organization |
-| Cloudflare provisioning token | Nowhere: created, used in one terminal and revoked within a day ([ADR-0064](../adr/0064-local-secrets.md)) | `D1: Edit`, `Workers KV Storage: Edit` |
+| Cloudflare provisioning token | Nowhere: created, used in one terminal and revoked within a day ([ADR-0064](../adr/0064-local-secrets.md)) | `D1: Edit`, `Workers KV Storage: Edit`, `Queues: Edit` |
+
+A deploy registers the Worker as producer and consumer of the queues in `apps/api/wrangler.jsonc` and fails if one does not exist ([ADR-0096](../adr/0096-queues.md)). Before the first deploy that names a new queue, the person runs `scripts/cloudflare/provision.mjs` with a provisioning token (it creates only what is missing) and adds `Queues: Edit` to the deploy token of `stg` and of `prod`.
 
 GitHub Environment variables (not secrets): `CLOUDFLARE_ACCOUNT_ID`, `SENTRY_ORG`, `SENTRY_PROJECT`.
 
