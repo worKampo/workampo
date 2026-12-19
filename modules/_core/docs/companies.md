@@ -227,30 +227,30 @@ Rule: Mis empresas sigue el contrato de los listados de la API: búsqueda, orden
   @id:companies-394-1
   Example: Busco entre mis empresas por su nombre
     Given pertenezco a "Clínica Norte", "Northwind" y "Sol Bakery"
-    When pido /api/companies?q=nor
+    When pido mis empresas con la búsqueda «nor»
     Then recibo "Clínica Norte" y "Northwind", en ese orden, con total 2
 
   @id:companies-394-2
   Example: Ordeno mis empresas por nombre al revés
     Given pertenezco a "Clínica Norte", "Northwind" y "Sol Bakery"
-    When pido /api/companies?sort=-name
+    When pido mis empresas ordenadas por nombre al revés
     Then las recibo como "Sol Bakery", "Northwind", "Clínica Norte"
 
   @id:companies-394-3
-  Example: Sin orden, o con sort vacío, va el orden por defecto
+  Example: Sin orden, o con el orden vacío (igual que sin él), va el orden por defecto
     Given pertenezco a tres empresas, dos con el mismo nombre
-    When pido /api/companies sin sort, o con sort=
+    When pido mis empresas sin orden, o con el orden vacío
     Then las recibo por nombre y, a igual nombre, por id
 
   @id:companies-394-4
   Example: Lo que la lista no conoce es un 400
-    When pido /api/companies con sort=slug, f.role=owner o una búsqueda de más de 100 caracteres
+    When pido mis empresas con un orden desconocido, un filtro que la lista no tiene o una búsqueda de más de 100 caracteres
     Then recibo 400 companies.invalid_request
-    And ?userId= sigue sin cambiar nada, porque no es del contrato y se ignora
+    And indicar otro usuario sigue sin cambiar nada, porque no es una opción de la lista y se ignora
 
   @id:companies-394-5
   Example: La respuesta lleva items, total y counts
-    When pido /api/companies
+    When pido mis empresas
     Then la respuesta es { items, total, counts }
     And counts es {} porque mis empresas no tiene grupos de filtro
 

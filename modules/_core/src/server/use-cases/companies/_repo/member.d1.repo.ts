@@ -32,7 +32,7 @@ export function memberRepo(env: { DB_GLOBAL: D1Database }) {
         .get(),
 
     listActiveCompanies: async (userId: string, { page, pageSize, q, sort }: ListQuery) => {
-      // shortcut: the search is ASCII case-insensitive (SQLite LIKE); accent-insensitive search needs a normalised column, which the first list with a real search box adds
+      // shortcut: the search is ASCII case-insensitive (instr over lower()); accent-insensitive search needs a normalised column, which the first list with a real search box adds
       const where = and(activeMembership(userId), listSearch(companies.name, q))
       const [rows, [counted]] = await db.batch([
         db
