@@ -174,7 +174,7 @@ describe('useNewCompanyPage', () => {
 
   it('@id:companies-91-7 creating a company marks my cached companies stale, so / sees the new one', async () => {
     const { result, onCreated, queryClient } = await renderPage(api({ name: 'Ana' }))
-    const mine = ['companies', 'mine', 1, 100]
+    const mine = ['companies', 'mine']
     queryClient.setQueryData(mine, { items: [], total: 0 })
     fill(result, { name: 'Clínica Norte' })
     await waitFor(() => expect(result.current.slugStatus).toBe('available'))

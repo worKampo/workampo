@@ -30,7 +30,11 @@ export async function page(token: string, query = '') {
   const response = await list(token, query)
   expect(response.status).toBe(200)
 
-  return response.json<{ items: Item[]; total: number }>()
+  return response.json<{
+    items: Item[]
+    total: number
+    counts: Record<string, Record<string, number>>
+  }>()
 }
 
 export const slugs = (items: Item[]) => items.map((item) => item.slug)

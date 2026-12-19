@@ -117,7 +117,10 @@ describe('GET /api/companies, my role read per shard', () => {
       vi.resetModules()
       const { listMyCompanies } = await import('./list-my-companies.logic')
       shardQueries.seen.length = 0
-      await listMyCompanies(env, { userId, page: { page: 1, pageSize: 100 } })
+      await listMyCompanies(env, {
+        userId,
+        query: { page: 1, pageSize: 100, q: '', sort: 'name', filters: {} },
+      })
       const tenantIds = [first.id, other.id, another.id]
       expect(roleReadsOf('shard-1', tenantIds)).toEqual({ count: 1, tenants: [first.id] })
       expect(roleReadsOf(second.id, tenantIds)).toEqual({

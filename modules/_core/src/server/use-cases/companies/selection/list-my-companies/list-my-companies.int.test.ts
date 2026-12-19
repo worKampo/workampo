@@ -40,13 +40,14 @@ describe('GET /api/companies', () => {
     expect(await page(token)).toEqual({
       items: [{ name: 'Northwind', slug, url: company.url, role: 'owner' }],
       total: 1,
+      counts: {},
     })
   })
 
   it('@id:companies-91-3 with no company the list is empty', async () => {
     const { token } = await newSession()
 
-    expect(await page(token)).toEqual({ items: [], total: 0 })
+    expect(await page(token)).toEqual({ items: [], total: 0, counts: {} })
   })
 
   it('@id:companies-91-6 leaves out suspended and leaving memberships and deleting companies, and total counts only what is listed', async () => {
@@ -129,7 +130,7 @@ describe('GET /api/companies', () => {
     expect(capped.items).toHaveLength(100)
     expect(capped.total).toBe(101)
     expect(last.items.map((item) => item.name)).toEqual(['Company 100'])
-    expect(beyond).toEqual({ items: [], total: 101 })
+    expect(beyond).toEqual({ items: [], total: 101, counts: {} })
   })
 
   it('@id:companies-91-2 gives unicode and markup in a name back exactly', async () => {

@@ -75,7 +75,11 @@ describe('the start, /', () => {
     await screen.findByLabelText('Nombre de la empresa')
     const list = asked.find((line) => line.startsWith('GET /api/companies?')) ?? ''
     const query = new URLSearchParams(list.slice(list.indexOf('?')))
-    expect(Object.fromEntries(query)).toEqual({ page: '1', pageSize: '100' })
+    expect(Object.fromEntries(query)).toEqual({
+      page: '1',
+      pageSize: '100',
+      sort: 'name',
+    })
   })
 
   it('@id:companies-91-8 without a session it leads to /login, with no way back', async () => {

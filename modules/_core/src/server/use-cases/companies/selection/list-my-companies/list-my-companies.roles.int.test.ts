@@ -132,6 +132,7 @@ describe('GET /api/companies, my role in each company', () => {
     expect(total).toBe(1)
   })
 
+  // Seeding 100 companies takes about 2 s alone; with the whole suite in parallel it passed 5 s.
   it('@id:companies-447-2 more companies than one query can hold still each get their role', async () => {
     const { token, userId } = await newSession()
     const roles: Role[] = ['owner', 'admin', 'member', 'viewer']
@@ -152,5 +153,5 @@ describe('GET /api/companies, my role in each company', () => {
     expect(total).toBe(count)
     expect(items).toHaveLength(count)
     for (const item of items) expect(item.role, item.name).toBe(expected.get(item.slug))
-  })
+  }, 15_000)
 })

@@ -21,7 +21,6 @@
     "./http/cloudflare-request-origin": "./src/http/cloudflare-request-origin.ts",
     "./http/create-app": "./src/http/create-app.ts",
     "./http/list-query": "./src/http/list-query.ts",
-    "./http/page-query": "./src/http/page-query.ts",
     "./http/problem-json": "./src/http/problem-json.ts",
     "./http/request-origin": "./src/http/request-origin.ts",
     "./testing/api-requests": "./src/testing/api-requests.ts"

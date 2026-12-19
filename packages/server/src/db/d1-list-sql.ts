@@ -30,9 +30,9 @@ function position(column: SQLWrapper, states: readonly string[]): SQL {
   return sql`CASE ${column} ${sql.join(whens, sql` `)} ELSE ${states.length} END`
 }
 
-// `%`, `_` and `\` in `q` match themselves.
+// Not LIKE: D1 refuses a LIKE pattern over 50 bytes ("pattern too complex"), and `q` may hold 100 characters.
+// `instr` takes `%`, `_` and `\` as themselves; lower() folds ASCII only.
 export function listSearch(column: SQLiteColumn | SQL, q: string): SQL | undefined {
   if (q === '') return undefined
-  const escaped = q.replace(/[\\%_]/g, (char) => `\\${char}`)
-  return sql`${column} LIKE ${`%${escaped}%`} ESCAPE '\\'`
+  return sql`instr(lower(${column}), lower(${q})) > 0`
 }

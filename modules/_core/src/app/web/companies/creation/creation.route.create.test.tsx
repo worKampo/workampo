@@ -259,6 +259,7 @@ describe('creating a company', () => {
                 },
               ],
               total: 1,
+              counts: {},
             })
           : companiesApi({ name: 'Ana' })(request),
     })

@@ -1,10 +1,10 @@
 # Progress
 
 PRD #381 · Ticket #394 listados-de-la-api-con-un-solo-contrato · Branch: feature/394-listados-de-la-api-con-un-solo-contrato
-Step: Build › Implement · wave 3 of 4
-Done in this step: T1, T5, T2
-In progress: T3 (implementer)
-Next: commit T3, then T4 (my companies adopts the contract), then Verify
+Step: Build › Verify
+Done in this step: T1, T5, T2, T3, T4
+In progress: —
+Next: Verify (reviewer spec pass, e2e of the 394 ids, verification package), then merge origin/master and prepare the PR (stop for the delivery review)
 Waiting for human: —
 Open questions: —
-Updated: 2026-12-18 23:10
+Updated: 2026-12-19
