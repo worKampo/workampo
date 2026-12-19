@@ -7,7 +7,7 @@ export const SEVERITY = /\*\*\s*(Critical|Major|Minor|Trivial)\s*\*\*/
 // Short form of the review body's sections ("Nitpick comments", "Outside diff range comments",
 // "Minor comments"…), of its "Actionable comments" and of its failed pre-merge checks, which
 // CodeRabbit only lists inside the prompt block: from there only the check names are taken.
-export function bodyFindings(body) {
+export function bodyFindings(body, { threadBodies } = {}) {
   const lines = visibleLines(body)
   const findings = []
   let section = null
@@ -36,7 +36,7 @@ export function bodyFindings(body) {
   }
 
   return [
-    ...actionableFindings(body),
+    ...actionableFindings(body, { threadBodies }),
     ...findings,
     ...failedChecks(body).map((name) => `Failed pre-merge check: ${name}`),
   ]

@@ -124,3 +124,10 @@ test('findings: "Review comments" lists the architecture rows and the additional
 test('findings: a prompt block of "Review comments" is never listed', () => {
   assert.doesNotMatch(bodyFindings(BODY).join('\n'), /HIDDEN/)
 })
+
+test('findings: a #finding- link is kept when no review comment holds its title', () => {
+  const threads = ['**Separa el inicio de las filas del inicio de la rotación.**\n\nbody']
+  const listed = bodyFindings(BODY, { threadBodies: threads }).join('\n')
+  assert.doesNotMatch(listed, /Separa el inicio/)
+  assert.match(listed, /Inline comments: \? · .* · Elimina el máximo de un día\./)
+})

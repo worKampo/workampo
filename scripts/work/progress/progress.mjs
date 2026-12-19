@@ -15,6 +15,8 @@ export function progress(io, { args, config }) {
       : [`body: the first line must be the "# Progress" heading, not "${firstLine.trim()}".`]),
     ...textProblems('body', body),
   ])
+  // An issue number would edit that issue's Progress comment (a PRD's): only a PR is taken.
+  if (!isPr(io, { repo, number })) throw new Error(`#${number} is not a pull request.`)
   const act = actor(args, io)
   const app = config.github.agentsApp.name
   const old = latestProgress(readComments(io, { repository: repo, number }), [
@@ -46,4 +48,15 @@ export function progress(io, { args, config }) {
   if (args.json) io.log(JSON.stringify(args.dryRun ? { ...data, dryRun: true } : data))
   else if (!args.dryRun)
     io.log(`${old ? 'Updated' : 'Posted'} the Progress comment of PR #${number}: ${url}`)
+}
+
+function isPr(io, { repo, number }) {
+  try {
+    return (
+      io.run('gh', ['api', `repos/${repo}/pulls/${number}`, '--jq', '.number']).trim() ===
+      String(number)
+    )
+  } catch {
+    return false
+  }
 }

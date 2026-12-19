@@ -16,8 +16,10 @@ const comment = (id, { user = bot, body = PROGRESS } = {}) => ({
 })
 const FILES = { 'p.md': `${PROGRESS}\n`, 'log.md': '## Work log\nx\n' }
 const exec = async (args, list = []) => {
+  const isPr = args.isPr ?? true
   const io = fakeIo(
     {
+      [`gh api repos/${R}/pulls/20`]: isPr ? '20\n' : new Error('HTTP 404'),
       [COMMENTS]: commentsOf([{ number: 20, comments: list }]),
       'gh api -X PATCH': '{}',
       'gh pr comment': `${URL}90\n`,
@@ -56,4 +58,10 @@ test('progress: refuses a body that is not a Progress text, and --dry-run writes
   const dry = await exec({ dryRun: true }, [comment(1)])
   assert.equal(dry.error, null)
   assert.deepEqual(writeCalls(dry.io), [])
+})
+
+test('progress: refuses an issue number, before reading or writing any comment', async () => {
+  const { io, error } = await exec({ isPr: false }, [comment(1)])
+  assert.match(error.message, /#20 is not a pull request/)
+  assert.ok(!io.calls.some((call) => call.join(' ').includes('/comments')))
 })

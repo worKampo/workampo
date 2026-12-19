@@ -15,8 +15,10 @@ const SEVERITY_WORD = /Critical|Major|Minor|Trivial/i
 // Findings", "Inline Comments"): an inline finding links to `#finding-<id>` on CodeRabbit's site
 // and is an inline thread too; an "Additional comments" group keeps the older <li> with its
 // severity in bold; an architecture finding is a row with no place and its severity in a comment.
-// Only those parts are read; the prompts for agents and the code blocks are dropped first.
-export function actionableFindings(body) {
+// Only those parts are read; the prompts for agents and the code blocks are dropped first. With
+// `threadBodies` (the PR's review comments), a `#finding-` item whose title no thread holds is
+// kept: the link alone does not prove the thread exists.
+export function actionableFindings(body, { threadBodies } = {}) {
   const text = withoutHidden(body)
   const start = text.search(ACTIONABLE)
   if (start < 0) return []
@@ -48,7 +50,7 @@ export function actionableFindings(body) {
       continue
     }
 
-    if (THREAD_LINK.test(item)) continue
+    if (THREAD_LINK.test(item) && hasThread(item, threadBodies)) continue
 
     // A <div> holding only a bold text is the title; the line of the place is bold too.
     const title =
@@ -63,6 +65,14 @@ export function actionableFindings(body) {
   }
 
   return items
+}
+
+const comparable = (text) => text.replace(/[`*]/g, '').replace(/\s+/g, ' ').trim()
+
+function hasThread(item, threadBodies) {
+  if (!threadBodies || /#discussion_r\d+"/.test(item)) return true
+  const title = comparable(plainText(linkText(item) ?? ''))
+  return Boolean(title) && threadBodies.some((body) => comparable(body ?? '').includes(title))
 }
 
 function sentenceCase(text) {

@@ -24,7 +24,8 @@ export function reviewReport({
   const threads = unansweredThreads(comments, { reviewers, trusted })
   // A reply in a thread is an empty review: the findings are in the latest one with a body.
   const latest = reviews.findLast((r) => (r.body ?? '').trim())
-  const findings = latest ? bodyFindings(latest.body ?? '') : []
+  const threadBodies = comments.map((c) => c.body ?? '')
+  const findings = latest ? bodyFindings(latest.body ?? '', { threadBodies }) : []
   // The head whose review checks finished: a push after it is not in this report.
   const lines = [
     `PR #${number} · head ${sha.slice(0, 7)} · CodeRabbit round ${rounds} (limit ${MAX_ROUNDS})`,
