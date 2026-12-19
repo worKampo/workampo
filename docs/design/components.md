@@ -224,6 +224,26 @@ A section of a record that adds something (an access, an address) has a «+» ic
 
 - **E1 described group.** `Segmented` forwards `aria-describedby` to its radio group, so a help text can describe it (ticket 328).
 
+### Unit picker
+
+`UnitPicker` in `packages/ui` (forms family; ticket 407), wherever a unit is chosen: «Dentro de» and «Mover…» in Empresa › Estructura, «Dónde» when inviting or giving an access, the page scope of the modules and the forms that ask for a place. It replaces the native select, which cannot show the avatar. Mockup: `prototype @ bc068be`, `screens/shared/unitpick.js` and `_UnitPick.dc.html`. It knows no API: it receives the units already loaded, in tree order, each with its `depth` (0 the root), its `path` and an optional `note`.
+
+```tsx
+<Field label="Dentro de" help={help} error={error}>
+  {(control) => <UnitPicker {...control} options={units} value={parent} onChange={setParent} labels={labels} />}
+</Field>
+```
+
+- **E1 button.** The `field` variant has the select's look (36 / 44, chevron at the end) with the chosen unit's small avatar and its text, cut with an ellipsis; by default the path, or the name of the root (`buttonLabel` changes it: «Northwind Logistics (toda la empresa)»). The `chip` variant, the scope in a module's header, is a small secondary button up to 260 px (160 on a phone) with an `aria-label` and a `tooltip`; a `generic` option, not one place («Toda la finca»), shows the place pin instead of the avatar, as does a chip with no value. It takes `Field`'s `id`, `aria-invalid` and `aria-describedby`, so the label names it and its help and error describe it.
+- **E2 list.** A non-modal dropdown like the [menus](#popover-and-menu): below the button, aligned to its start, rising above it when there is no room, as wide as the field (at least 280 for the chip), 320 high at most, with the search box fixed on top and the rows scrolling. Each row: the 20 px company avatar (from `avatarName`, else the name), the name, the note under it in 12 px `--text-2`, and a check at the end of the chosen one (`menuitemradio`, `aria-checked`). Choosing, Esc or a press outside close it and the focus returns to the button.
+- **E3 tree.** The root is the company, with its name and avatar; it never folds and takes no indent. A unit with units inside has the tree's chevron before its avatar, with «Plegar …» or «Desplegar …» as its tooltip and name; a leaf keeps the same 24 px of room, so the avatars of a level line up. Each level is indented so its chevron sits under its parent's avatar.
+- **E4 what it opens on.** It opens on the first level and the chosen unit's branch, and keeps what the person opened or closed while the page stays open.
+- **E5 search.** Always there; it ignores case and accents and looks in the name and the path. With text the list is flat, with the path under each result below the first level; with no match, `labels.noMatch` in a `role="status"` line. Closing clears it.
+- **E6 keyboard.** Enter, Space or ↓ open it with the focus in the search box; there the letters stay in the box, ↓ goes to the chosen unit (else the first) and Tab or Esc close. On a row, ↑ ↓ Home End move, Enter or Space choose, typing a name's first letters goes to it, → unfolds and ← folds (mirrored in RTL). The chevron is for the pointer and takes no focus; the row carries `aria-expanded`.
+- **E7 touch.** Rows are 36 high at least, 44 on touch.
+- **E8 no value.** The `placeholder` in `--text-3`, no avatar, and no row checked.
+- **E9 units left out.** What cannot be chosen is not shown, never greyed: the caller filters (moving a unit leaves out itself and what it holds; a branch administrator gets only their branch, whose top unit stands as the root).
+
 ## Content
 
 ### Cards and stats
@@ -292,6 +312,7 @@ shadcn `Card`.
 - **E4 no name.** The caller passes the email, which gives its first letter ("ana@example.com" → A).
 - **E5 colour from the initials.** The same initials always get the same of six colours, `--avatar-1..6-bg` and `-fg` (violet, plum, slate, brown, teal, olive), on any screen and theme. Initials reach AA: 5.8–7.6:1 light, 8.2–9.2:1 dark. None is a status, data or commercial hue ([ADR-0105](../adr/0105-visual-language.md#2-colour-with-a-meaning)).
 - **E6 image.** With `src`, the image takes the same size and shape as the initials (decorative, `alt=""`); if it fails to load, the initials and colour of E2–E5.
+- **E7 small.** `sm`, the rows of the [unit picker](#unit-picker) (ticket 407): 20, radius 4 for a company, a circle for a person, initials 9 px, weight 600.
 - **Alignment** (the person, 2026-12-12: «avatar siempre arriba mejor que centrado vertical»): an avatar next to two lines of text or more aligns to the top, at the height of the first line, never centred; in a one-line row it stays centred. In a tree the unfold arrow goes at the top too, at the avatar's height.
 - **Accessibility.** Always decorative (`aria-hidden`): the name next to it carries the meaning; a lone avatar button has the `aria-label` ("Account: Lucía Ortega").
 

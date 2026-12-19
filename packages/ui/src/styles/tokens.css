@@ -292,6 +292,8 @@
   --container-toast: min(27.5rem, calc(100vw - 2rem));
   --text-avatar: 11px;
   --text-avatar-lg: 15px;
+  /* The small (20 px) avatar's initials, of either kind. */
+  --text-avatar-sm: 9px;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
