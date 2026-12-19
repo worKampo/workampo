@@ -33,21 +33,19 @@ export const requireMember = createMiddleware<{
   await next()
 })
 
-// An active member of a company that has its root. A company without a root is half-created (its shard
-// batch never landed, the member with it): its creator completes it here and enters (#161); anyone else
-// gets the 404 and completes nothing.
+// An active member in the shard, one read on every request. The root and the member land in one batch,
+// so only a member that is not there or not active may be a half-created company (its shard batch never
+// landed): only then is the root checked, and without it the creator completes it here and enters
+// (#161); anyone else gets the 404 and completes nothing.
 async function isMemberInShard(
   env: GlobalDbEnv,
   { company, userId }: { company: CompanyVariables['company']; userId: string },
 ) {
   const { tenantId, memberId, shardId } = company
-  const [units, members] = await Promise.all([
-    unitRepo(env, shardId),
-    shardMemberRepo(env, shardId),
-  ])
+  const members = await shardMemberRepo(env, shardId)
   const isActive = () => members.isActive({ tenantId, memberId, userId })
-  const [hasRoot, active] = await Promise.all([units.hasRoot(tenantId), isActive()])
-  if (hasRoot) return active
+  if (await isActive()) return true
+  if (await (await unitRepo(env, shardId)).hasRoot(tenantId)) return false
 
   return (await completeForCreator(env, { company, userId })) && isActive()
 }

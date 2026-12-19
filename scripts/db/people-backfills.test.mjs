@@ -245,6 +245,62 @@ test('E6 the index is filled from the legacy members by a migration that can run
   assert.equal(index().length, legacy.length)
 })
 
+// The deploy window: a company the version before this one creates after the data migration ran has its
+// legacy member only. A backfill copies it into the index as the migration does, and nothing else.
+const MEMBERSHIPS = '2026-12-19-members-to-memberships'
+
+test('E6 a legacy member missing from the index is copied into it, once, leaving the others as they are', async () => {
+  const dbs = databases()
+  const global = dbs['global-local']
+  global.exec(`
+    INSERT INTO core_companies (id, slug, name, shard_id, status, created_at, updated_at, updated_by) VALUES
+      ('c4', 'late', 'Late', 'shard-1', 'active', '${AT}', '${AT}', 'u1');
+    INSERT INTO core_members (id, tenant_id, user_id, status, created_at, updated_at, updated_by) VALUES
+      ('m5', 'c4', 'u1', 'active', '${AT}', '${LATER}', 'u1');
+    UPDATE core_memberships SET main_role = 'owner', status = 'suspended' WHERE id = 'm1';
+  `)
+  const index = () =>
+    rows(
+      global,
+      'SELECT id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by FROM core_memberships ORDER BY id',
+    )
+  const before = index()
+
+  const first = await run(dbs, MEMBERSHIPS)
+  const after = index()
+  const again = await run(dbs, MEMBERSHIPS)
+
+  assert.deepEqual(after, [
+    ...before,
+    {
+      id: 'm5',
+      tenant_id: 'c4',
+      user_id: 'u1',
+      status: 'active',
+      main_role: null,
+      created_at: AT,
+      updated_at: LATER,
+      updated_by: 'u1',
+    },
+  ])
+  assert.deepEqual(first, { 'global-local': { batches: 1, rows: 1 } })
+  assert.deepEqual(index(), after)
+  assert.deepEqual(again, { 'global-local': { batches: 0, rows: 0 } })
+})
+
+test('E6 the index backfill reads and writes DB_GLOBAL, and never overwrites a membership', async () => {
+  const module = await loadBackfill(MEMBERSHIPS)
+  const [statement] = module.apply([
+    { id: "m'1", tenant_id: 'c1', user_id: 'u1', status: 'active' },
+  ])
+
+  assert.equal(module.database, 'global')
+  assert.equal(module.source ?? 'global', 'global')
+  assert.match(statement, /INSERT INTO `?core_memberships`?/)
+  assert.match(statement, /'m''1'/)
+  assert.match(statement, /ON CONFLICT DO NOTHING/)
+})
+
 // The backfills run under plain Node and cannot import the module's `#domain`: each code backfill
 // exports its copy of `newAltKey(randomInt?)`, held to the contract of the domain rule
 // (modules/_core/src/domain/_shared/alt-key.test.ts).
@@ -320,7 +376,20 @@ test('E6 the main role backfill reads each shard and writes DB_GLOBAL', async ()
   assert.equal(module.database, 'global')
   assert.equal(module.source, 'shard')
   assert.match(module.select(10, 'NULL', 'DB_SHARD_1'), /core_assignments/)
-  const [statement] = module.apply([{ id: 'm1', main_role: 'owner' }])
+  const [statement] = module.apply([{ id: 'm1', tenant_id: 'c1', main_role: 'owner' }])
   assert.match(statement, /UPDATE `?core_memberships`?/)
   assert.match(statement, /main_role IS NULL/)
+})
+
+test('E6 the main role backfill writes a membership only in the company the shard read it from', async () => {
+  const module = await loadBackfill(MAIN_ROLE)
+  const dbs = withAccesses(databases())
+  const [row] = rows(dbs['shard-1-local'], module.select(10, 'NULL', 'DB_SHARD_1'))
+  const [statement] = module.apply([{ id: "m'1", tenant_id: "c'1", main_role: 'owner' }])
+
+  assert.deepEqual(row, { id: 'm1', tenant_id: 'c1', main_role: 'owner' })
+  assert.match(statement, /tenant_id = 'c''1'/)
+  // m1 belongs to c1: a row of the shard that names another company writes nothing.
+  dbs['global-local'].exec(module.apply([{ id: 'm1', tenant_id: 'c2', main_role: 'owner' }])[0])
+  assert.equal(mainRoles(dbs['global-local'])[0].main_role, null)
 })

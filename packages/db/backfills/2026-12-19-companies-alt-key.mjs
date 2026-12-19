@@ -1,5 +1,7 @@
 // ticket: #455
 // Gives every company without a code (`alt_key`) a free one (ADR-0095 point 6), unique among companies.
+// Run order of these five: users-alt-key, companies-alt-key, members-to-memberships, members-to-shards,
+// memberships-main-role (each 2026-12-19-), one run after the other.
 import { altKeyStatements } from './2026-12-19-users-alt-key.mjs'
 
 // The generator lives in the users backfill, a copy of the domain rule.

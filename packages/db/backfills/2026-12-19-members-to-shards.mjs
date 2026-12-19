@@ -3,6 +3,8 @@
 // points 4 and 5): one shard core_members row per legacy global core_members row, with the same id. Run
 // it after 2026-12-19-users-alt-key, so the copy takes the person's code; run earlier, a later rerun
 // fills the code the copy still lacks.
+// Run order of these five: users-alt-key, companies-alt-key, members-to-memberships, members-to-shards,
+// memberships-main-role (each 2026-12-19-), one run after the other.
 import { sqlLiteral } from '../../../scripts/db/d1.mjs'
 
 export const description = "Copy each company's members, with the person's data, to its shard"

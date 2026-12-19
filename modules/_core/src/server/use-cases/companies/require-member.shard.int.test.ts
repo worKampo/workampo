@@ -214,6 +214,31 @@ describe('requireMember on the index and the shard member', () => {
     expect(await shardRows(company)).toEqual({ units: 0, members: 0, assignments: 0, profiles: 0 })
   })
 
+  it('@id:companies-455-3 an active shard member enters with one read of the shard: the root is checked only for the creator path', async () => {
+    const { ana, company } = await anaWithCompany()
+    const read: string[] = []
+    const shard = env.DB_SHARD_1
+    const recording = new Proxy(shard, {
+      get: (target, key) =>
+        key === 'prepare'
+          ? (sql: string) => {
+              read.push(sql)
+              return target.prepare(sql)
+            }
+          : Reflect.get(target, key, target),
+    })
+
+    const response = await probeApp().request(
+      `${ORIGIN}/api/t/${company.slug}/probe`,
+      { headers: { Cookie: `__Host-session=${ana.token}` } },
+      { ...env, DB_SHARD_1: recording },
+    )
+
+    expect(response.status).toBe(200)
+    expect(read).toHaveLength(1)
+    expect(read[0]).toMatch(/core_members/)
+  })
+
   it('@id:companies-455-3 a shard member of mine in another company does not open it without my index row there', async () => {
     const { ana } = await anaWithCompany()
     const bea = await newSession()

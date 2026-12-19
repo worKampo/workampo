@@ -23,7 +23,8 @@ export function apply(rows: { id: string; email: string }[]) {
 ```
 
 - Idempotent: running it twice changes nothing the second time (filter on what is still to do).
-- Order: a backfill that needs the data another one writes says so in its header comment, and runs after it.
+- Order: a backfill that needs the data another one writes says so in its header comment, and runs after it. Backfills of one change that run as a set list the whole order in each header, e.g. the five of 2026-12-19: `users-alt-key`, `companies-alt-key`, `members-to-memberships`, `members-to-shards`, `memberships-main-role`.
+- A data migration that copies rows the previous version of the Worker still writes gets a backfill with the same copy, so the rows written between the migration and the deploy (or during a rollback) are copied by a rerun: `packages/db/backfills/2026-12-19-members-to-memberships.mjs` repeats migration `global.d1/0025`.
 - Every value from a row goes through `sqlLiteral`.
 - Mind D1 Free limits: 100,000 rows written per day across the account.
 - A runnable example: `scripts/db/fixtures/example-backfill.mjs`, used by `scripts/db/backfill.test.mjs`.

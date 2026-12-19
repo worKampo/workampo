@@ -1,6 +1,8 @@
 // ticket: #455
 // Gives every account without a code (`alt_key`) a free one (ADR-0095 point 6). Run it before
 // 2026-12-19-members-to-shards, which copies the code into each shard.
+// Run order of these five: users-alt-key, companies-alt-key, members-to-memberships, members-to-shards,
+// memberships-main-role (each 2026-12-19-), one run after the other.
 import { randomInt } from 'node:crypto'
 import { sqlLiteral } from '../../../scripts/db/d1.mjs'
 

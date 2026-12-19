@@ -67,6 +67,37 @@ test('E16 the imports are found across lines, with types and in any order', () =
   assert.equal(repoDatabaseErrors({ path: REPO, text }).length, 1)
 })
 
+test('E16 relative imports of the schema files count too, with or without extension', () => {
+  const globals = [
+    "import { users } from '../../../db/schema/global.d1'",
+    "import { users } from '../../../db/schema/global.d1.ts'",
+    "import { memberships } from '../../../db/schema/global-memberships.d1'",
+    "import { memberships } from '../../../db/schema/global-memberships.d1.ts'",
+    GLOBAL,
+  ]
+  const shards = [
+    "import { members } from '../../../db/schema/shard.d1'",
+    "import { members } from '../../../db/schema/shard.d1.ts'",
+    SHARD,
+  ]
+  for (const global of globals)
+    for (const shard of shards)
+      assert.equal(
+        repoDatabaseErrors({ path: REPO, text: `${global}\n${shard}\n` }).length,
+        1,
+        `${global} + ${shard}`,
+      )
+})
+
+test('E16 a relative import of one schema, or of a file named like it elsewhere, is fine', () => {
+  for (const text of [
+    "import { users } from '../../../db/schema/global.d1'\n",
+    "import { members } from '../../../db/schema/shard.d1.ts'\n",
+    "import { users } from '../../../db/schema/global.d1'\nimport { shardClient } from '../../_shared/_repo/shard.d1.repo'\n",
+  ])
+    assert.deepEqual(repoDatabaseErrors({ path: REPO, text }), [], text)
+})
+
 test('E16 importing a repo of the other database is not importing its schema', () => {
   const text = [
     GLOBAL,
