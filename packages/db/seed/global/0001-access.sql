@@ -1,12 +1,12 @@
 -- Users (the last two have no name yet) and identities of the fake identity provider (modules/_core/src/server/use-cases/access/identity/fake-identities.ts),
--- and one expired session: the fixtures of the access tests and E2E.
-INSERT INTO core_users (id, email, name, created_at, updated_at) VALUES
-  ('01940000-0000-7000-8000-000000000001', 'linked@example.com', 'Linked Tester', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'),
-  ('01940000-0000-7000-8000-000000000002', 'taken@example.com', 'Taken Tester', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'),
-  ('01940000-0000-7000-8000-000000000003', 'renamed.old@example.com', 'Renamed Tester', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'),
-  ('01940000-0000-7000-8000-000000000004', 'clash@example.com', NULL, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'),
-  ('01940000-0000-7000-8000-000000000005', 'google@example.com', NULL, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')
-ON CONFLICT DO NOTHING;
+-- and one expired session: the fixtures of the access tests and E2E. Each user has a fixed code (ADR-0095 point 6).
+INSERT INTO core_users (id, email, name, alt_key, created_at, updated_at) VALUES
+  ('01940000-0000-7000-8000-000000000001', 'linked@example.com', 'Linked Tester', 'BKR-4827', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'),
+  ('01940000-0000-7000-8000-000000000002', 'taken@example.com', 'Taken Tester', 'TNS-2051', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'),
+  ('01940000-0000-7000-8000-000000000003', 'renamed.old@example.com', 'Renamed Tester', 'RMD-7340', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'),
+  ('01940000-0000-7000-8000-000000000004', 'clash@example.com', NULL, 'CLS-1962', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'),
+  ('01940000-0000-7000-8000-000000000005', 'google@example.com', NULL, 'GGL-5318', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')
+ON CONFLICT (id) DO UPDATE SET alt_key = excluded.alt_key WHERE core_users.alt_key IS NULL;
 
 INSERT INTO core_identities (provider, subject, user_id, created_at) VALUES
   ('workos', 'fake|linked', '01940000-0000-7000-8000-000000000001', '2026-01-01T00:00:00.000Z'),

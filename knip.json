@@ -4,6 +4,9 @@
     ".": {
       "entry": ["scripts/**/*.mjs", "scripts/**/*.d.mts", ".claude/hooks/*.mjs"]
     },
+    "packages/db": {
+      "entry": ["backfills/*.{ts,mjs}"]
+    },
     "apps/web": {
       "ignoreDependencies": ["tailwindcss"]
     },
