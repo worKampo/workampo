@@ -1,4 +1,4 @@
-import { exports } from 'cloudflare:workers'
+import { env, exports } from 'cloudflare:workers'
 import { expect, it } from 'vitest'
 import { me, sessionCookie } from '../../access.test-support'
 
@@ -147,6 +147,19 @@ it('@id:access-91-3 a state my browser did not generate gives invalid_state, nev
   expect(back.status).toBe(302)
   expect(pathOf(back)).toBe('/login?error=access.invalid_state')
   expect(sessionCookie(back)).toBeUndefined()
+})
+
+// Ticket #455, E10. The provider gives no name today, so this passes already: it guards that a sign-in
+// with Google never overwrites the name the person wrote (ADR-0095 point 5).
+it('@id:access-455-5 signing in again with Google keeps the name I wrote', async () => {
+  const first = await (await me(sessionCookie(await signInWithGoogle()))).json<{ id: string }>()
+  await env.DB_GLOBAL.prepare("UPDATE core_users SET name = 'Ana' WHERE id = ?")
+    .bind(first.id)
+    .run()
+
+  const again = await me(sessionCookie(await signInWithGoogle()))
+
+  expect(await again.json()).toMatchObject({ id: first.id, name: 'Ana' })
 })
 
 async function startGoogle(query = '') {

@@ -73,7 +73,8 @@ it('@id:companies-90-8 /api/me says an account without a name has none', async (
 
   const response = await me(token)
 
-  expect(await response.json()).toEqual({
+  // The whole shape, altKey included since ticket #455, is in me/me.int.test.ts.
+  expect(await response.json()).toMatchObject({
     id: expect.any(String),
     email: expect.any(String),
     name: null,

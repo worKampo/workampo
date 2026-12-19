@@ -1,0 +1,101 @@
+import { env } from 'cloudflare:workers'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { type Company, newSession, newSlug, post, valid } from './create-company.test-support'
+
+// Ticket #455, E5: a company's code is unique among companies; one another company holds is drawn again.
+// The seam is the domain rule `newAltKey` of `#domain/_shared/alt-key` (T4), which company creation
+// calls: here it answers the codes a test scripts, then falls back to the real rule. Requests go through
+// `app.request` (`bindings`), whose modules are this test's and so see the mock. The module does not
+// exist before T4, so its type is written here.
+type AltKeyModule = { newAltKey: (randomInt?: (max: number) => number) => string }
+
+const draws = vi.hoisted(() => ({ scripted: [] as string[], count: 0 }))
+
+vi.mock('#domain/_shared/alt-key', async (original) => {
+  const real = await original<AltKeyModule>()
+
+  return {
+    ...real,
+    newAltKey: (randomInt?: (max: number) => number) => {
+      draws.count++
+      return draws.scripted.shift() ?? real.newAltKey(randomInt)
+    },
+  }
+})
+
+afterEach(() => {
+  draws.scripted.length = 0
+  draws.count = 0
+})
+
+const ALT_KEY = /^[BCDFGHJKLMNPRSTVWXYZ]{3}-[0-9]{4}$/
+
+// A code of the format that no other company is expected to hold: one in 8·10⁷.
+const freeCode = () => {
+  const [a = 0, b = 0, c = 0, n = 0] = crypto.getRandomValues(new Uint32Array(4))
+  const letter = (value: number) => 'BCDFGHJKLMNPRSTVWXYZ'[value % 20]
+
+  return `${letter(a)}${letter(b)}${letter(c)}-${String(n % 10_000).padStart(4, '0')}`
+}
+
+async function create(token: string) {
+  const response = await post(token, { body: { ...valid, slug: newSlug() }, bindings: env })
+  expect(response.status).toBe(201)
+
+  return response.json<Company & { altKey: unknown }>()
+}
+
+const companyAltKey = async (tenantId: string) =>
+  (
+    await env.DB_GLOBAL.prepare('SELECT alt_key FROM core_companies WHERE id = ?')
+      .bind(tenantId)
+      .first<{ alt_key: string | null }>()
+  )?.alt_key
+
+describe('POST /api/companies, the code of a new company', () => {
+  it.fails('@id:companies-455-1 a new company gets the code the rule draws', async () => {
+    const { token } = await newSession()
+    const code = freeCode()
+    draws.scripted.push(code)
+    draws.count = 0
+
+    const company = await create(token)
+
+    expect(company.altKey).toBe(code)
+    expect(await companyAltKey(company.id)).toBe(code)
+    expect(draws.count).toBe(1)
+  })
+
+  it.fails('@id:companies-455-1 a code another company holds is drawn again, and the new company gets another one', async () => {
+    const { token } = await newSession()
+    const holder = await create(token)
+    const taken = holder.altKey
+    expect(taken).toMatch(ALT_KEY)
+    expect(await companyAltKey(holder.id)).toBe(taken)
+    const free = freeCode()
+    draws.scripted.push(String(taken), free)
+    draws.count = 0
+
+    const company = await create(token)
+
+    expect(draws.count).toBe(2)
+    expect(company.altKey).toBe(free)
+    expect(await companyAltKey(company.id)).toBe(free)
+    expect(await companyAltKey(holder.id)).toBe(taken)
+  })
+
+  it.fails('@id:companies-455-1 replaying a request keeps the code it gave', async () => {
+    const { token } = await newSession()
+    const key = crypto.randomUUID()
+    const body = { ...valid, slug: newSlug() }
+    const first = await post(token, { body, key, bindings: env })
+    const company = await first.json<Company & { altKey: unknown }>()
+    draws.scripted.push(freeCode())
+
+    const again = await post(token, { body, key, bindings: env })
+
+    expect(company.altKey).toMatch(ALT_KEY)
+    expect(await again.json()).toEqual(company)
+    expect(await companyAltKey(company.id)).toBe(company.altKey)
+  })
+})

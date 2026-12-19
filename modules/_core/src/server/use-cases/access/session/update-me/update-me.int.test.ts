@@ -64,7 +64,8 @@ describe('PATCH /api/me', () => {
     const response = await patchJson(token, { language: 'es' })
 
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({
+    // The whole shape, altKey included since ticket #455, is in R12 and me.int.test.ts.
+    expect(await response.json()).toMatchObject({
       id: userId,
       email: expect.any(String),
       name: null,
@@ -74,14 +75,15 @@ describe('PATCH /api/me', () => {
     expect(await languageOf(userId)).toBe('es')
   })
 
-  it('R12 GET and PATCH answer exactly id, email, name and language', async () => {
+  // Ticket #455 adds altKey (@id:access-455-1): `it.fails` until T4.
+  it.fails('R12 GET and PATCH answer exactly id, email, name, language and altKey', async () => {
     const { token } = await newSession()
 
     const read = await (await me(token)).json<object>()
     const written = await (await patchJson(token, { language: 'ca' })).json<object>()
 
-    expect(Object.keys(read).sort()).toEqual(['email', 'id', 'language', 'name'])
-    expect(Object.keys(written).sort()).toEqual(['email', 'id', 'language', 'name'])
+    expect(Object.keys(read).sort()).toEqual(['altKey', 'email', 'id', 'language', 'name'])
+    expect(Object.keys(written).sort()).toEqual(['altKey', 'email', 'id', 'language', 'name'])
   })
 
   it('R12 logs nothing', async () => {
