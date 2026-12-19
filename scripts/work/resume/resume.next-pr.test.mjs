@@ -81,7 +81,7 @@ test('resume with pr:more and a merged last PR rebuilds the branch on origin/mas
   const lines = joined(io)
   assert.ok(
     inOrder(lines, [
-      'git fetch --prune origin',
+      'git fetch --prune https://github.com/worKampo/workampo.git +refs/heads/*:refs/remotes/origin/*',
       `git -C ${TICKET} switch --no-track -C ${BRANCH_9} origin/master`,
       `git -C ${TICKET} checkout ${REMOVAL}^ -- .work`,
     ]),
@@ -146,7 +146,10 @@ test('resume --dry-run for the next PR prints the commands and runs none', async
   const io = nextPrIo()
   await resumeNext(io, true)
   const out = slashes(io.output.join('\n'))
-  assert.match(out, /Would run: git fetch --prune origin/)
+  assert.match(
+    out,
+    /Would run: git fetch --prune https:\/\/github\.com\/worKampo\/workampo\.git \+refs\/heads\/\*:refs\/remotes\/origin\/\*/,
+  )
   assert.match(out, new RegExp(`Would run: git -C ${TICKET} switch --no-track -C ${BRANCH_9}`))
   assert.deepEqual(changes(io), [])
 })
