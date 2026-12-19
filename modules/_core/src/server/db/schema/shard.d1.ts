@@ -29,6 +29,10 @@ export const units = sqliteTable(
     createdAt: text().notNull(),
     updatedAt: text().notNull(),
     updatedBy: text().notNull(),
+    // Only the root's, null elsewhere: a copy of the company's logo, and the `updated_at` of
+    // DB_GLOBAL's core_companies its name and logo copy.
+    logoKey: text(),
+    copiedAt: text(),
   },
   (table) => [
     uniqueIndex('uq_core_units__tenant_id')

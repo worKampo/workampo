@@ -50,6 +50,13 @@
       "when": 1797686276595,
       "tag": "0006_create_members",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797695745757,
+      "tag": "0007_add_units_logo_key_and_copied_at",
+      "breakpoints": true
     }
   ]
 }
