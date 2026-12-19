@@ -6,8 +6,7 @@ import type { DataListLabels, KeptRows, ListState } from '../data-list.types'
 import { TableCards } from './table-cards'
 import { TableHead } from './table-head'
 import { TableRow } from './table-row'
-import { buildLines, visibleColumns } from './table-rows'
-import { useClosedBranches } from './table-tree'
+import { buildLines, useClosedBranches, visibleColumns } from './table-rows'
 
 export type DataTableProps<Row> = {
   config: ListConfig<Row>
@@ -23,6 +22,8 @@ export type DataTableProps<Row> = {
   // A record's drawer is open: the flash waits.
   holdFlash?: boolean | undefined
   removing?: string[] | undefined
+  // The table's accessible name; the list's plural noun by default.
+  label?: string | undefined
   // The bulk bar is drawn on top: the frame gives it its top edge and the head sticks under it.
   underBar?: boolean | undefined
 }
@@ -31,6 +32,7 @@ export type DataTableProps<Row> = {
 export function DataTable<Row>(props: DataTableProps<Row>) {
   const { state, onStateChange, labels, rows, mode, kept, holdFlash = false, removing = [] } = props
   const underBar = props.underBar ?? false
+  const label = props.label ?? props.config.noun.many
   const config = resolveListConfig(props.config)
   const wide = useWide()
   const tree = mode === 'tree' && config.tree !== undefined
@@ -61,6 +63,8 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         flash={!holdFlash}
         removing={removing}
         underBar={underBar}
+        label={label}
+        onBranch={tree ? toggleBranch : undefined}
       />
     )
 
@@ -72,7 +76,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         underBar && 'rounded-t-none',
       )}
     >
-      <table className="w-full table-fixed border-separate border-spacing-0">
+      <table aria-label={label} className="w-full table-fixed border-separate border-spacing-0">
         <TableHead
           columns={columns}
           state={state}

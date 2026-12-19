@@ -93,3 +93,31 @@ it('#395 a list with no figures draws nothing', async () => {
 
   expect(container.textContent).toBe('')
 })
+
+it('#395 one tab stop: the chosen figure, or the first when none is', async () => {
+  await renderFigures({ state: baseState({ f: { active: ['yes'] } }) })
+
+  expect(figure(/Activos/).getAttribute('tabindex')).toBe('0')
+  expect(figure(/Todos/).getAttribute('tabindex')).toBe('-1')
+})
+
+it('#395 the arrows move the focus and choose the next figure, round the ends', async () => {
+  const { onStateChange } = await renderFigures()
+  const all = figure(/Todos/)
+  all.focus()
+
+  fireEvent.keyDown(all, { key: 'ArrowRight' })
+
+  expect(document.activeElement).toBe(figure(/Activos/))
+  expect(onStateChange).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ f: { active: ['yes'] }, page: 1 }),
+  )
+  fireEvent.keyDown(all, { key: 'ArrowLeft' })
+  expect(document.activeElement).toBe(figure(/Propietarios/))
+})
+
+it('#395 a figure has the focus ring', async () => {
+  await renderFigures()
+
+  expect(figure(/Todos/).className).toContain('focus-visible:outline-ui')
+})

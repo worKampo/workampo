@@ -2,21 +2,14 @@ import { render, screen } from '@testing-library/react'
 import { type ReactNode, useState } from 'react'
 import { expect, it } from 'vitest'
 import { AppShell } from './app-shell'
+import { usePageWidth } from './page-width'
 import { LABELS } from './test-support/fixtures.test-support'
 
-// First wave of #395, «Ancho de la página de una tabla»: `layout/page-width.tsx` does not exist yet. Contract:
-// `usePageWidth(px: number | null)`, called by a page, asks the app shell for its width. None (or null): 880 px, the
-// `max-w-220` of today. A number: from `--page-table` (1280 px) up to the screen, growing past 1280 with it, so the
-// main's `max-width` is `max(var(--page-table), <px>px)` and `max-w-220` is gone.
-const PAGE_WIDTH = './page-width'
-const loadHook = async () =>
-  (await import(/* @vite-ignore */ PAGE_WIDTH)).usePageWidth as (px: number | null) => void
-
-async function renderPage({ ask }: { ask?: number | null }) {
+// `usePageWidth(px)`, called by a page, asks the app shell for its width: none or null keeps 880 px (`max-w-220`); a number goes from `--page-table` up to the columns.
+function renderPage({ ask }: { ask?: number | null }) {
   if (ask === undefined) return render(<Shell content={<p>Sin tabla</p>} />)
-  const usePageWidth = await loadHook()
   function Page() {
-    usePageWidth(ask as number | null)
+    usePageWidth(ask ?? null)
 
     return <p>Una página</p>
   }
@@ -44,20 +37,20 @@ function Shell({ content }: { content: ReactNode }) {
 const main = () => screen.getByRole('main')
 const classes = () => main().className.split(/\s+/)
 
-it('#395 a page that asks for nothing stays at 880 px (max-w-220), as today', async () => {
-  await renderPage({})
+it('#395 a page that asks for nothing stays at 880 px (max-w-220), as today', () => {
+  renderPage({})
 
   expect(classes()).toContain('max-w-220')
 })
 
-it('#395 a page that asks for null stays at 880 px too', async () => {
-  await renderPage({ ask: null })
+it('#395 a page that asks for null stays at 880 px too', () => {
+  renderPage({ ask: null })
 
   expect(classes()).toContain('max-w-220')
 })
 
-it('#395 a table page leaves 880 px and asks from --page-table up to its columns', async () => {
-  await renderPage({ ask: 1500 })
+it('#395 a table page leaves 880 px and asks from --page-table up to its columns', () => {
+  renderPage({ ask: 1500 })
 
   expect(classes()).not.toContain('max-w-220')
   const style = main().getAttribute('style') ?? ''
@@ -65,15 +58,14 @@ it('#395 a table page leaves 880 px and asks from --page-table up to its columns
   expect(style).toContain('1500px')
 })
 
-it('#395 a page that asks for less than 1280 px still starts from --page-table', async () => {
-  await renderPage({ ask: 900 })
+it('#395 a page that asks for less than 1280 px still starts from --page-table', () => {
+  renderPage({ ask: 900 })
 
   expect(classes()).not.toContain('max-w-220')
   expect(main().getAttribute('style')).toContain('var(--page-table)')
 })
 
-it('#395 the width follows the number the page asks for', async () => {
-  const usePageWidth = await loadHook()
+it('#395 the width follows the number the page asks for', () => {
   function Page({ px }: { px: number }) {
     usePageWidth(px)
 
@@ -88,8 +80,7 @@ it('#395 the width follows the number the page asks for', async () => {
   expect(main().getAttribute('style')).not.toContain('1400px')
 })
 
-it('#395 leaving the page gives the width back: 880 px again', async () => {
-  const usePageWidth = await loadHook()
+it('#395 leaving the page gives the width back: 880 px again', () => {
   function Page() {
     usePageWidth(1500)
 

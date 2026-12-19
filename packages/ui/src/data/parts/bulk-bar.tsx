@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../actions/button'
 import { DeferredTooltip } from '../../overlays/deferred-tooltip'
 import type { ListConfig } from '../config/list-config'
@@ -8,23 +9,48 @@ export type BulkBarProps<Row> = {
   labels: DataListLabels
   selected: string[]
   onSelectedChange: (ids: string[]) => void
+  // Called once the bar is gone after an action that had the focus inside it, so the page puts it somewhere (the
+  // header checkbox) instead of letting it fall to the body.
+  onRestoreFocus?: (() => void) | undefined
 }
 
 // docs/design/components.md, "Bulk bar": the count, the page's actions with text, then after a line the common ones,
 // icon only with a tooltip. What an action returns stays chosen; nothing returned clears the selection.
-export function BulkBar<Row>({ config, labels, selected, onSelectedChange }: BulkBarProps<Row>) {
-  if (selected.length === 0 || !config.select) return null
+export function BulkBar<Row>({
+  config,
+  labels,
+  selected,
+  onSelectedChange,
+  onRestoreFocus,
+}: BulkBarProps<Row>) {
+  const bar = useRef<HTMLElement>(null)
+  const focusInside = useRef(false)
+  const count = selected.length
+  // The count fills in after the status is mounted, so a screen reader announces the first one too.
+  const [announced, setAnnounced] = useState('')
+  useEffect(() => {
+    setAnnounced(count > 0 ? labels.selected(count) : '')
+    if (count === 0 && focusInside.current) {
+      focusInside.current = false
+      onRestoreFocus?.()
+    }
+  }, [count, labels, onRestoreFocus])
+
+  if (count === 0 || !config.select) return null
   const { bulk, common = [] } = config.select
-  const run = (act: (ids: string[]) => string[] | undefined) => () =>
+  const run = (act: (ids: string[]) => string[] | undefined) => () => {
+    focusInside.current = bar.current?.contains(document.activeElement) ?? false
     onSelectedChange(act(selected) ?? [])
+  }
 
   return (
     <section
+      ref={bar}
       aria-label={labels.bulkActions}
-      className="flex flex-wrap items-center gap-2 border-b border-border bg-surface py-2 pr-3 pl-4"
+      className="flex flex-wrap items-center gap-2 border-b border-border bg-surface py-2 pe-3 ps-4"
     >
-      <span role="status" className="mr-auto font-semibold text-text">
-        {labels.selected(selected.length)}
+      <span role="status" className="me-auto font-semibold text-text">
+        {announced}
       </span>
       {bulk.map((action) => (
         <Button key={action.id} variant="secondary" size="small" onClick={run(action.act)}>

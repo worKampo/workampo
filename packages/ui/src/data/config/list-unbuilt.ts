@@ -10,6 +10,16 @@ export const UNBUILT_LIST_OPTIONS: Record<string, string> = {
   'pager.more': '#462',
   'menu.save': '#356',
   'menu.export': '#397',
+  limit: '#336',
+  more: '#336',
+  url: '#73',
+  'views.saved': '#356',
+  onSave: '#356',
+  'views.fig': '#396',
+  'views.value': '#396',
+  'views.status': '#396',
+  'figures.view': '#396',
+  onExport: '#397',
 }
 
 // The declared ones of a config, in the order of the table above.
@@ -23,6 +33,16 @@ export function unbuiltListOptions<Row>(config: ListConfig<Row>): string[] {
     'pager.more': typeof config.pager === 'object' && config.pager.more === true,
     'menu.save': config.menu?.includes('save') === true,
     'menu.export': config.menu?.includes('export') === true,
+    limit: config.limit !== undefined,
+    more: config.more !== undefined,
+    url: config.url !== undefined,
+    'views.saved': config.views?.some((view) => view.saved !== undefined) === true,
+    onSave: config.onSave !== undefined,
+    'views.fig': config.views?.some((view) => view.fig !== undefined) === true,
+    'views.value': config.views?.some((view) => view.value !== undefined) === true,
+    'views.status': config.views?.some((view) => view.status !== undefined) === true,
+    'figures.view': config.figures?.some((figure) => figure.view !== undefined) === true,
+    onExport: config.onExport !== undefined,
   }
   return Object.keys(UNBUILT_LIST_OPTIONS).filter((option) => declared[option])
 }

@@ -73,7 +73,7 @@ export function MenuSubContent({
           trigger.current?.focus()
         }}
         className={cx(
-          'z-50 min-w-50 max-w-(--radix-dropdown-menu-content-available-width) rounded-xl border border-border bg-surface p-1 shadow-(--shadow-pop)',
+          'z-50 min-w-50 max-w-(--radix-dropdown-menu-content-available-width) rounded-xl border border-border bg-surface p-1 shadow-(--shadow-pop) menu-side motion-safe:animate-menu',
           className,
         )}
         {...props}

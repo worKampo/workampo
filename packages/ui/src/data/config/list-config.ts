@@ -37,6 +37,8 @@ export type ListFilterGroup<Row> = {
   of?: (row: Row) => string
   // Instead of `of` when a value is a period or a range.
   test?: (row: Row, value: string) => boolean
+  // A search inside the group, with this placeholder (the panel offers it past 6 options).
+  search?: string
 }
 
 export type ListFigure = {
@@ -45,6 +47,10 @@ export type ListFigure = {
   set: Record<string, string[]>
   badge?: ReactNode
   value?: number
+  // The state's badge, as the table shows it.
+  status?: ReactNode
+  // On a list with views: the name of the view this figure becomes when no view has its set.
+  view?: string
 }
 
 export type ListBulkAction = {
@@ -64,7 +70,17 @@ export type ListPagerConfig = {
 }
 
 // Accepted and typed, not drawn yet: each has its ticket in `list-unbuilt.ts`.
-export type ListView = { id: string; label: string; set: Record<string, string[]> }
+export type ListView = {
+  id: string
+  label: string
+  set: Record<string, string[]>
+  // Seeds a saved view (a saved view is the person's; screens do not declare them).
+  saved?: boolean
+  // The view's figure: its label, with `value` and `status` as a figure has them.
+  fig?: string
+  value?: number
+  status?: ReactNode
+}
 export type ListImport = { template: string }
 
 export type ListConfig<Row> = {
@@ -82,7 +98,7 @@ export type ListConfig<Row> = {
   // The filters the list opens with.
   start?: Record<string, string[]>
   figures?: ListFigure[]
-  select?: { bulk: ListBulkAction[]; common?: ListBulkAction[] }
+  select?: { bulk: ListBulkAction[]; common?: ListBulkAction[]; start?: string[] }
   pager?: false | ListPagerConfig
   limit?: number
   more?: { href?: string; label: (n: number) => string }
@@ -98,6 +114,9 @@ export type ListConfig<Row> = {
   viewsOn?: boolean
   export?: 'front' | 'back' | 'off'
   import?: ListImport
+  // What the CSV export does with the rows, and what is told of a view just saved as new.
+  onExport?: (rows: Row[]) => void
+  onSave?: (view: ListView) => void
 }
 
 // What `resolveListConfig` hands the components: every default filled in.

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Checkbox } from '../../forms/forms'
 import type { ListFilterGroup } from '../config/list-config'
+import { DataIcons } from '../data-icons'
 import type { DataListLabels } from '../data-list.types'
 import { chosenOf, type Draft, hasSearch, withValue } from './filter-model'
 
@@ -32,15 +33,21 @@ export function FilterGroup<Row>({
     <fieldset aria-label={group.label} className="m-0 flex min-w-0 flex-col gap-1 border-0 p-0">
       {title && <span className="px-1 text-xs font-semibold text-text">{group.label}</span>}
       {hasSearch(group) && (
-        <input
-          type="search"
-          aria-label={labels.searchOptions(group.label)}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          className="h-8 rounded-lg border border-field-border bg-field-bg px-2 text-body pointer-coarse:h-11"
-        />
+        <div className="relative flex items-center">
+          <span className="pointer-events-none absolute start-2.5 text-text-3">
+            {DataIcons.search}
+          </span>
+          <input
+            type="search"
+            aria-label={labels.searchOptions(group.label)}
+            value={query}
+            autoComplete="off"
+            onChange={(event) => setQuery(event.target.value)}
+            className="h-9 w-full rounded-lg border border-field-line bg-surface ps-8 pe-2 text-body text-text hover:border-field-hover-border focus:border-ui focus:shadow-(--shadow-field-focus) focus:outline-hidden pointer-coarse:h-11 pointer-coarse:text-base"
+          />
+        </div>
       )}
-      <div className="flex max-h-64 flex-col overflow-y-auto">
+      <div className="flex max-h-(--filter-options-max) flex-col overflow-y-auto">
         {options.map((option) => {
           const count = counts?.[group.id]?.[option.value]
 
@@ -56,7 +63,7 @@ export function FilterGroup<Row>({
                   name={group.id}
                   checked={picked === option.value}
                   onChange={() => pick(option.value, true)}
-                  className="size-4 accent-ui"
+                  className="size-4 shrink-0 cursor-pointer appearance-none rounded-full border border-field-border bg-field-bg checked:border-4 checked:border-ui checked:bg-on-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui"
                 />
               ) : (
                 <Checkbox

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { cx } from '../../_shared/cx'
 import type { ListColumn } from '../config/list-config'
-import { DataIcons } from '../data-icons'
 import type { DataListLabels } from '../data-list.types'
+import { BranchToggle } from './table-branch'
 import type { Line } from './table-rows'
 import { SelectBox } from './table-select'
 
@@ -50,24 +50,15 @@ export function rowClass<Row>({ line, flash, removing, selected }: Marks<Row>) {
   )
 }
 
-function BranchToggle<Row>(
-  props: Pick<TableRowProps<Row>, 'line' | 'labels' | 'name' | 'onToggle'>,
-) {
-  const { line, labels, name, onToggle } = props
-  if (line.kids === 0) return <span className="inline-block size-6 shrink-0" aria-hidden="true" />
+// While a row folds out its content collapses with its height: a grid row going from 1fr to 0fr (`.row-fold-cell`),
+// since a fixed-size child (a checkbox, a button) does not shrink by itself.
+export function foldCell(content: ReactNode, removing: boolean): ReactNode {
+  if (!removing) return content
 
   return (
-    <button
-      type="button"
-      aria-expanded={line.open}
-      aria-label={line.open ? labels.treeClose(name) : labels.treeOpen(name)}
-      onClick={onToggle}
-      className="inline-flex size-6 shrink-0 items-center justify-center rounded text-text-2 hover:bg-surface-hover hover:text-text"
-    >
-      <span className={cx('transition-transform', line.open && 'rotate-90')}>
-        {DataIcons.treeToggle}
-      </span>
-    </button>
+    <div className="row-fold-cell grid">
+      <div className="min-h-0 overflow-hidden">{content}</div>
+    </div>
   )
 }
 
@@ -84,6 +75,7 @@ export function TableRow<Row>(props: TableRowProps<Row>) {
       data-flash={flash && line.kept ? 'true' : undefined}
       data-removing={removing ? 'true' : undefined}
       aria-selected={selected}
+      aria-level={inTree ? line.depth + 1 : undefined}
       className={cx(
         'group/row',
         line.mark ? 'hover:bg-warn-bg' : 'hover:bg-surface-hover',
@@ -92,30 +84,47 @@ export function TableRow<Row>(props: TableRowProps<Row>) {
     >
       {selected !== undefined && (
         <td className={cx(td, 'w-10')}>
-          <SelectBox label={labels.selectRow(name)} checked={selected} onChange={onSelect} />
-        </td>
-      )}
-      {columns.map((column, index) => (
-        <td key={column.id} className={cx(td, 'align-middle text-sm text-text-1')}>
-          {index === 0 && inTree ? (
-            <div
-              className="flex items-center gap-1"
-              style={{ paddingInlineStart: `${line.depth * 1.25}rem` }}
-            >
-              <BranchToggle line={line} labels={labels} name={name} onToggle={onToggle} />
-              <div className="min-w-0">
-                {column.cell(line.row)}
-                {rowNote(line, labels)}
-              </div>
-            </div>
-          ) : (
-            <>
-              {column.cell(line.row)}
-              {index === 0 && rowNote(line, labels)}
-            </>
+          {foldCell(
+            <SelectBox label={labels.selectRow(name)} checked={selected} onChange={onSelect} />,
+            removing,
           )}
         </td>
-      ))}
+      )}
+      {columns.map((column, index) => {
+        const content = column.cell(line.row)
+        const note = index === 0 ? rowNote(line, labels) : null
+        const first = index === 0 && inTree
+        const body = first ? (
+          <div
+            className="flex items-center gap-1"
+            style={{ paddingInlineStart: `${line.depth * 1.25}rem` }}
+          >
+            <BranchToggle line={line} labels={labels} name={name} onToggle={onToggle} />
+            <div className="min-w-0">
+              {content}
+              {note}
+            </div>
+          </div>
+        ) : (
+          <>
+            {content}
+            {note}
+          </>
+        )
+
+        return (
+          <td
+            key={column.id}
+            className={cx(
+              td,
+              'align-middle text-sm text-text-1',
+              column.sort === 'number' && 'text-end tabular-nums',
+            )}
+          >
+            {foldCell(body, removing)}
+          </td>
+        )
+      })}
     </tr>
   )
 }

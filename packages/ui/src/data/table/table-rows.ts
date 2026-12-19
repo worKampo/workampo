@@ -1,7 +1,12 @@
+import { useState } from 'react'
 import type { ListColumn, ResolvedListConfig } from '../config/list-config'
 import type { KeptRows, ListState } from '../data-list.types'
 import { effectiveFilters } from '../state/list-state'
 import { treeRows } from '../state/list-tree'
+
+// The focus ring of the table's own buttons.
+export const FOCUS =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui'
 
 // A row as the table draws it: its depth (0 outside the tree) and, for a kept row, why it no longer matches.
 export type Line<Row> = {
@@ -117,4 +122,17 @@ export function buildLines<Row>(options: Options<Row>): Line<Row>[] {
   ]
 
   return ordered.map((row) => line(row, FLAT))
+}
+
+// The branches the person closed. They are forgotten when the query (search and filters) changes.
+export function useClosedBranches(signature: string) {
+  const [held, setHeld] = useState<{ signature: string; ids: string[] }>({ signature, ids: [] })
+  const ids = held.signature === signature ? held.ids : []
+  const toggle = (id: string) =>
+    setHeld({
+      signature,
+      ids: ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id],
+    })
+
+  return { closed: new Set(ids), toggle }
 }

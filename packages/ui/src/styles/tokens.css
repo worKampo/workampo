@@ -23,6 +23,8 @@
 
   /* the width a table page starts from; it grows with the columns up to the screen */
   --page-table: 1280px;
+  /* The options of a filter group scroll past 320 px or half the screen. */
+  --filter-options-max: min(20rem, 50dvh);
 
   /* surfaces */
   --bg: #ffffff;

@@ -7,6 +7,7 @@ export const LABELS = {
   filtersActive: (names: string[]) => `Filtros: ${names.join(', ')}`,
   filtersCount: (count: number) => `Filtros (${count})`,
   clearFilters: 'Quitar filtros',
+  close: 'Cerrar',
   showResults: (total?: number) => (total === undefined ? 'Mostrar' : `Mostrar ${total}`),
   allOptions: 'Todos',
   andMore: (first: string, more: number) => `${first} y ${more} más`,

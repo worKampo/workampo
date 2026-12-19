@@ -1,7 +1,9 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
+import { LABELS } from '../test-support/labels.test-support'
 import { memberConfig } from '../test-support/ui/sample.test-support'
 import { tooltipOf } from '../test-support/ui/sample-screen.test-support'
+import { BulkBar } from './bulk-bar'
 import { renderBulk } from './parts.test-support'
 
 // #395, «Barra de las marcadas» and «Iconos en las acciones»: the page's actions with text first, then, after a
@@ -116,4 +118,30 @@ it("#395 over a table the bar has the table's background and no band of its own"
 
   expect(bar().className).toContain('bg-surface')
   expect(bar().className).not.toMatch(/\bbg-muted\b/)
+})
+
+it('#395 the first count is announced: the status mounts empty and fills in', async () => {
+  await renderBulk({ config: config().config })
+
+  expect(within(bar()).getByRole('status').textContent).toBe('2 seleccionados')
+})
+
+it('#395 after an action that empties the bar with the focus in it, the page is asked to restore the focus', async () => {
+  const onRestoreFocus = vi.fn()
+  const { rerender } = await renderBulk({ config: config().config, onRestoreFocus })
+  const remove = screen.getByRole('button', { name: 'Eliminar' })
+  remove.focus()
+
+  fireEvent.click(remove)
+  rerender(
+    <BulkBar
+      config={config().config}
+      labels={LABELS}
+      selected={[]}
+      onSelectedChange={vi.fn()}
+      onRestoreFocus={onRestoreFocus}
+    />,
+  )
+
+  expect(onRestoreFocus).toHaveBeenCalledTimes(1)
 })

@@ -1,24 +1,13 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import type { ComponentType, ReactNode } from 'react'
 import { expect, it, vi } from 'vitest'
 import { MenuItem } from '../item/menu-item'
 import { Menu } from '../menu'
 import { MenuContent } from '../menu-content'
 import { MenuTrigger } from '../menu-trigger'
+import { MenuSub, MenuSubContent, MenuSubTrigger } from './menu-sub'
 
-// First wave of #395: `sub/menu-sub.tsx` and `sub/menu-checkbox-item.tsx` do not exist yet. Contract: `MenuSub`
-// (Radix `DropdownMenu.Sub`), `MenuSubTrigger` (a `menuitem` with `aria-haspopup`, its label and a chevron) and
-// `MenuSubContent` (the submenu's `menu`); `MenuCheckboxItem` (`menuitemcheckbox`, `checked`, `onCheckedChange`, `disabled`).
-type Parts = {
-  MenuSub: ComponentType<{ children: ReactNode }>
-  MenuSubTrigger: ComponentType<{ children: ReactNode; disabled?: boolean }>
-  MenuSubContent: ComponentType<{ children: ReactNode }>
-}
-const SUB = './menu-sub'
-const loadParts = async () => (await import(/* @vite-ignore */ SUB)) as Parts
-
+// `MenuSub` opens a submenu from a `menuitem` with `aria-haspopup`; Escape inside closes only the submenu.
 async function renderSub() {
-  const { MenuSub, MenuSubTrigger, MenuSubContent } = await loadParts()
   const onSelect = vi.fn()
   render(
     <Menu>
@@ -76,4 +65,15 @@ it('#395 choosing an item of the submenu runs its action', async () => {
   fireEvent.click(await screen.findByRole('menuitem', { name: 'Nombre' }))
 
   expect(onSelect).toHaveBeenCalledOnce()
+})
+
+it('#395 the submenu enters as the menu does: the side effect, only with motion', async () => {
+  const { trigger } = await renderSub()
+
+  fireEvent.click(trigger)
+  const item = await screen.findByRole('menuitem', { name: 'Nombre' })
+  const classes = item.closest('[role="menu"]')?.className.split(/\s+/) ?? []
+
+  expect(classes).toContain('menu-side')
+  expect(classes).toContain('motion-safe:animate-menu')
 })

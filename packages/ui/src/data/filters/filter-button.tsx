@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { cx } from '../../_shared/cx'
 import { useWide } from '../../_shared/use-wide'
-import { Button } from '../../actions/actions'
 import { Tooltip } from '../../overlays/overlays'
 import type { ListConfig } from '../config/list-config'
 import { DataIcons } from '../data-icons'
 import type { DataListLabels, ListState } from '../data-list.types'
 import { activeFilterCount, effectiveFilters, withFilters } from '../state/list-state'
 import { FilterPanel } from './filter-panel'
+import { FilterSheet } from './filter-sheet'
 
 // The name the button and its tooltip share: «Filtros», «Filtros: Miembro, Activo», «Filtros (3)».
 function nameOf<Row>({
@@ -31,8 +32,12 @@ function nameOf<Row>({
   return labels.filtersActive(names)
 }
 
-// docs/design/components.md, Filters: an icon button that owns the open panel, with the count in ink and a × to clear.
-// Under 1024 px the panel is a sheet.
+const INNER =
+  'btn-press inline-flex items-center justify-center text-text-1b hover:bg-text/7 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui'
+
+// docs/design/components.md, Filters: one frame (`--field-line` with filters on; on a screen with a mouse and none on,
+// its border shows only on hover), the funnel with the count in ink and, behind a thin line, the ×. It owns the open
+// panel: a popover on desktop, a modal bottom sheet under 1024 px. Esc and a click outside drop the draft.
 export function FilterButton<Row>({
   config,
   state,
@@ -54,6 +59,8 @@ export function FilterButton<Row>({
   const trigger = useRef<HTMLButtonElement>(null)
   const count = activeFilterCount(config, state.f)
   const name = nameOf({ config, state, labels })
+  // The sheet's «Cerrar»: drawn once the labels carry it.
+  const closeLabel = labels.close
 
   useEffect(() => {
     if (!open || !wide) return
@@ -76,6 +83,7 @@ export function FilterButton<Row>({
       f={state.f}
       counts={counts}
       draftTotal={draftTotal}
+      sheet={!wide}
       onClose={close}
       onApply={(f) => {
         onStateChange(withFilters(state, f))
@@ -85,40 +93,59 @@ export function FilterButton<Row>({
   )
 
   return (
-    <div ref={root} className="relative inline-flex items-center gap-1">
-      <Tooltip content={name} disabled={open} hideOnTouch>
-        <Button
-          ref={trigger}
-          variant="secondary"
-          size="icon"
-          aria-label={name}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
+    <div ref={root} className="relative inline-flex">
+      <span
+        className={cx(
+          'inline-flex h-9 items-stretch rounded-lg border pointer-coarse:h-11',
+          count > 0
+            ? 'border-field-line bg-surface'
+            : 'border-transparent hover:border-border-hard pointer-coarse:border-border-hard',
+          open && 'border-border-hard',
+        )}
+      >
+        <Tooltip content={name} disabled={open} hideOnTouch>
+          <button
+            ref={trigger}
+            type="button"
+            aria-label={name}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+            className={cx(INNER, 'min-w-8 gap-1.5 rounded-md px-2 pointer-coarse:min-w-11')}
+          >
+            {DataIcons.funnel}
+            {count > 0 && (
+              <span className="rounded-full bg-ui px-1.5 text-xs font-semibold text-on-ui">
+                {count}
+              </span>
+            )}
+          </button>
+        </Tooltip>
+        {count > 0 && (
+          <Tooltip content={labels.clearFilters} hideOnTouch>
+            <button
+              type="button"
+              aria-label={labels.clearFilters}
+              onClick={() => onStateChange(withFilters(state, {}))}
+              className={cx(INNER, 'w-8 rounded-e-md border-s border-border pointer-coarse:w-11')}
+            >
+              {DataIcons.x}
+            </button>
+          </Tooltip>
+        )}
+      </span>
+      {open && wide && (
+        <div
+          data-side="top"
+          className="menu-side absolute start-0 top-full z-40 mt-2 motion-safe:animate-menu"
         >
-          {DataIcons.funnel}
-          {count > 0 && (
-            <span className="rounded-full bg-ui px-1.5 text-xs font-semibold text-on-ui">
-              {count}
-            </span>
-          )}
-        </Button>
-      </Tooltip>
-      {count > 0 && (
-        <Button
-          variant="quiet"
-          size="icon"
-          aria-label={labels.clearFilters}
-          onClick={() => onStateChange(withFilters(state, {}))}
-        >
-          {DataIcons.x}
-        </Button>
-      )}
-      {open && wide && <div className="absolute start-0 top-full z-40 mt-2">{panel}</div>}
-      {open && !wide && (
-        <div className="fixed inset-0 z-40 flex items-end bg-text/40">
-          <div className="w-full rounded-t-xl bg-surface">{panel}</div>
+          {panel}
         </div>
+      )}
+      {open && !wide && (
+        <FilterSheet onClose={close} closeLabel={closeLabel}>
+          {panel}
+        </FilterSheet>
       )}
     </div>
   )

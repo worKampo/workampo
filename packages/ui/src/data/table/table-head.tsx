@@ -3,6 +3,7 @@ import type { ListColumn } from '../config/list-config'
 import { DataIcons } from '../data-icons'
 import type { DataListLabels, ListState } from '../data-list.types'
 import { nextSort } from '../state/list-state'
+import { FOCUS } from './table-rows'
 import { SelectBox } from './table-select'
 
 type TableHeadProps<Row> = {
@@ -20,7 +21,7 @@ type TableHeadProps<Row> = {
 }
 
 const cell =
-  'sticky z-3 h-10 whitespace-nowrap border-b border-border bg-table-head px-3 text-left text-xs font-medium text-text-2'
+  'sticky z-3 h-10 whitespace-nowrap border-b border-border bg-table-head px-3 text-xs font-medium text-text-2'
 // Stuck 8 px below the top, the head reads as the frame's top (its own line and corners) with a band of the page's
 // colour above it; at rest the frame clips that band. Under the bulk bar (8 + 50 px) it is square and has no band.
 const ALONE =
@@ -37,6 +38,7 @@ export function TableHead<Row>({
   underBar = false,
 }: TableHeadProps<Row>) {
   const th = cx(cell, underBar ? UNDER_BAR : ALONE)
+  const align = (column: ListColumn<Row>) => (column.sort === 'number' ? 'text-end' : 'text-start')
   const current = state.sort.replace(/^-/, '')
   const descending = state.sort.startsWith('-')
 
@@ -44,7 +46,7 @@ export function TableHead<Row>({
     <thead>
       <tr>
         {select && (
-          <th scope="col" className={cx(th, 'w-10')}>
+          <th scope="col" className={cx(th, 'w-10 text-start')}>
             <SelectBox
               label={labels.selectAll}
               checked={select.checked}
@@ -64,7 +66,7 @@ export function TableHead<Row>({
               key={column.id}
               scope="col"
               aria-sort={sorts ? aria : undefined}
-              className={cx(th, sorts && 'px-2')}
+              className={cx(th, align(column), sorts && 'px-2')}
               style={{ width: column.width }}
             >
               {sorts ? (
@@ -73,13 +75,14 @@ export function TableHead<Row>({
                   onClick={() => onStateChange(nextSort(state, column.id))}
                   className={cx(
                     'group inline-flex h-7 items-center gap-1 rounded px-1 hover:bg-surface-hover hover:text-text',
+                    FOCUS,
                     sorted && 'text-text',
                   )}
                 >
                   {column.label}
                   <span
                     className={cx(
-                      'transition-opacity',
+                      'motion-safe:transition-opacity',
                       sorted
                         ? 'opacity-100'
                         : 'opacity-0 group-hover:opacity-45 group-focus-visible:opacity-45',

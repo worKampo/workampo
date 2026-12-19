@@ -18,6 +18,7 @@ export function FilterPanel<Row>({
   draftTotal,
   onApply,
   onClose,
+  sheet = false,
 }: {
   config: ListConfig<Row>
   labels: DataListLabels
@@ -26,6 +27,8 @@ export function FilterPanel<Row>({
   draftTotal?: ((f: Draft) => number | undefined) | undefined
   onApply: (f: Draft) => void
   onClose?: (() => void) | undefined
+  // The touch sheet's frame: the panel fills it, with no box of its own.
+  sheet?: boolean
 }) {
   const [draft, setDraft] = useState<Draft>(() => structuredClone(f))
   const [open, setOpen] = useState<string | null>(null)
@@ -37,6 +40,17 @@ export function FilterPanel<Row>({
   const effective = effectiveFilters(config, draft)
 
   useEffect(() => root.current?.focus(), [])
+
+  // A level change moves the focus: into the filter's back button, or back to the row that was pressed.
+  const last = useRef<string | null>(null)
+  useEffect(() => {
+    if (open !== null) {
+      last.current = open
+      root.current?.querySelector<HTMLElement>('[data-level="filter"] button')?.focus()
+    } else if (last.current !== null) {
+      root.current?.querySelector<HTMLElement>(`[data-row="${CSS.escape(last.current)}"]`)?.focus()
+    }
+  }, [open])
 
   const change = (next: Draft) => {
     setDraft(next)
@@ -56,13 +70,18 @@ export function FilterPanel<Row>({
       ref={root}
       role="dialog"
       aria-label={labels.filters}
+      aria-modal={sheet || undefined}
       tabIndex={-1}
       onKeyDown={(event) => {
         if (event.key !== 'Escape') return
         event.stopPropagation()
         onClose?.()
       }}
-      className="flex w-80 max-w-full flex-col gap-3 rounded-xl border border-border bg-surface p-3 shadow-(--shadow-pop) outline-none"
+      className={
+        sheet
+          ? 'flex w-full flex-col gap-3 p-4 outline-none'
+          : 'flex w-80 max-w-full flex-col gap-3 rounded-xl border border-border bg-surface p-3 shadow-(--shadow-pop) outline-none'
+      }
     >
       {two && group ? (
         <div

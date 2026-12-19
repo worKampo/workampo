@@ -16,5 +16,6 @@ export function usePageWidth(px: number | null) {
 }
 
 export function pageWidthStyle(px: number): CSSProperties {
-  return { maxWidth: `max(var(--page-table), ${px}px)` }
+  // The main's side padding (2rem each side from sm up) is added, so the columns get the width they ask for.
+  return { maxWidth: `max(var(--page-table), calc(${px}px + 4rem))` }
 }

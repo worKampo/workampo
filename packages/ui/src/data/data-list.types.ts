@@ -21,6 +21,8 @@ export type DataListLabels = {
   filtersActive: (names: string[]) => string
   filtersCount: (count: number) => string
   clearFilters: string
+  // The close button of the filters sheet on touch.
+  close: string
   showResults: (total?: number) => string
   allOptions: string
   andMore: (first: string, more: number) => string

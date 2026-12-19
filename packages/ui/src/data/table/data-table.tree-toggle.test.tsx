@@ -6,7 +6,7 @@ import {
   type Member,
   memberConfig,
 } from '../test-support/ui/sample.test-support'
-import { bodyRows } from '../test-support/ui/sample-screen.test-support'
+import { bodyRows, stubScreen, unstubScreen } from '../test-support/ui/sample-screen.test-support'
 import { renderTable } from './table.test-support'
 
 // #395, «El árbol mantiene su jerarquía»: each branch opens or closes by the person; a search shows the matches with
@@ -58,4 +58,24 @@ it('#395 a search shows the match and its ancestors, dimmed', async () => {
     true,
     false,
   ])
+})
+
+it('#395 each tree row says its level', async () => {
+  await renderTable({ config: config(), rows: TREE, mode: 'tree' })
+
+  expect(bodyRows().map((row) => row.getAttribute('aria-level'))).toEqual(['1', '2', '3'])
+})
+
+it('#395 on touch the tree cards are indented by depth, with the same toggle', async () => {
+  stubScreen('touch')
+  await renderTable({ config: config(), rows: TREE, mode: 'tree' })
+
+  const cards = screen.getAllByRole('listitem')
+  expect(cards.map((card) => card.getAttribute('data-depth'))).toEqual(['0', '1', '2'])
+  expect(screen.getByRole('list', { name: 'miembros' })).toBeTruthy()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Cerrar Hija' }))
+
+  expect(screen.getAllByRole('listitem')).toHaveLength(2)
+  unstubScreen()
 })

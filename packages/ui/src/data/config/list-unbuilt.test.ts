@@ -14,6 +14,19 @@ const OPTIONS = [
   'menu.export',
 ]
 
+const MORE_OPTIONS = [
+  'limit',
+  'more',
+  'url',
+  'views.saved',
+  'onSave',
+  'views.fig',
+  'views.value',
+  'views.status',
+  'figures.view',
+  'onExport',
+]
+
 const declaresEverything = () =>
   sampleConfig({
     views: [{ id: 'all', label: 'Todos', set: {} }],
@@ -27,7 +40,7 @@ const declaresEverything = () =>
 
 describe('unbuilt list options', () => {
   it('lists what comes with each ticket: every option the config accepts and does not draw yet, with the ticket that builds it', async () => {
-    expect(Object.keys(UNBUILT_LIST_OPTIONS)).toEqual(OPTIONS)
+    expect(Object.keys(UNBUILT_LIST_OPTIONS).slice(0, OPTIONS.length)).toEqual(OPTIONS)
     for (const ticket of Object.values(UNBUILT_LIST_OPTIONS)) expect(ticket).toMatch(/^#\d+$/)
     expect(UNBUILT_LIST_OPTIONS['pager.more']).toBe('#462')
   })
@@ -50,5 +63,25 @@ describe('unbuilt list options', () => {
     expect(
       unbuiltListOptions(sampleConfig({ menu: ['columns', 'sort', 'reset'], pager: false })),
     ).toEqual([])
+  })
+
+  it('names the rest of the prototype options the config accepts and nothing draws yet, with their tickets', async () => {
+    const views = [
+      { id: 'all', label: 'Todos', set: {}, saved: true, fig: 'Todos', value: 1, status: 'ok' },
+    ]
+    const figures = [{ id: 'all', label: 'Todos', set: {}, view: 'Todos' }]
+    const extra = {
+      limit: 5,
+      more: { label: () => 'Ver las 6' },
+      url: true,
+      onSave: () => undefined,
+      onExport: () => undefined,
+    }
+    const config = { ...sampleConfig(), ...extra, views, figures }
+
+    expect(Object.keys(UNBUILT_LIST_OPTIONS)).toEqual([...OPTIONS, ...MORE_OPTIONS])
+    expect(unbuiltListOptions(config)).toEqual(['views', ...MORE_OPTIONS])
+    expect(UNBUILT_LIST_OPTIONS.limit).toBe('#336')
+    expect(UNBUILT_LIST_OPTIONS.url).toBe('#73')
   })
 })

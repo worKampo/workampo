@@ -50,7 +50,7 @@ export const DataIcons = {
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      className="size-4 shrink-0"
+      className="size-4 shrink-0 rtl:-scale-x-100"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.5"
@@ -65,7 +65,7 @@ export const DataIcons = {
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      className="size-4 shrink-0"
+      className="size-4 shrink-0 rtl:-scale-x-100"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.5"

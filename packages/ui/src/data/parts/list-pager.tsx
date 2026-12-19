@@ -36,7 +36,8 @@ function pageItems(current: number, last: number): PageItem[] {
   ]
 }
 
-const PAGE = 'h-8 min-w-8 rounded-md px-2 text-body text-text-1 hover:bg-surface-hover'
+const PAGE =
+  'h-8 min-w-8 rounded-md px-2 text-body text-text-1 hover:bg-surface-hover pointer-coarse:h-11 pointer-coarse:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui'
 const CURRENT = 'bg-ui font-semibold text-on-ui hover:bg-ui'
 
 function countOf<Row>(config: ListConfig<Row>, total: number): string {
@@ -126,7 +127,7 @@ export function ListPager<Row>({
             </label>
             <Select
               id={sizeId}
-              className="h-8 w-28 pointer-coarse:h-8"
+              className="w-28"
               value={String(size)}
               onChange={(event) => onStateChange(withPageSize(state, Number(event.target.value)))}
             >

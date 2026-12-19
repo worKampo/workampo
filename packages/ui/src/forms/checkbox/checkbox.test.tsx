@@ -1,22 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import type { ComponentType } from 'react'
+import type { ComponentProps } from 'react'
 import { expect, it, vi } from 'vitest'
+import { Checkbox } from './checkbox'
 
-// First wave of #395: `forms/checkbox.tsx` does not exist yet. Contract: `Checkbox` is a native checkbox (an `input`),
-// named by `aria-label` or a label, `checked` is a boolean or `'indeterminate'` (the select-all of a table, with
-// `aria-checked="mixed"`), and `onCheckedChange` takes the next boolean.
-type CheckboxProps = {
-  checked: boolean | 'indeterminate'
-  onCheckedChange: (checked: boolean) => void
-  disabled?: boolean
-  'aria-label'?: string
-}
-const CHECKBOX = './checkbox'
-const load = async () =>
-  (await import(/* @vite-ignore */ CHECKBOX)).Checkbox as ComponentType<CheckboxProps>
-
-async function renderCheckbox(props: Partial<CheckboxProps> = {}) {
-  const Checkbox = await load()
+// A native checkbox named by `aria-label`; `checked` is a boolean or `'indeterminate'` (`aria-checked="mixed"`); `onCheckedChange` takes the next boolean.
+function renderCheckbox(props: Partial<ComponentProps<typeof Checkbox>> = {}) {
   const onCheckedChange = vi.fn()
   render(
     <Checkbox
@@ -33,53 +21,53 @@ async function renderCheckbox(props: Partial<CheckboxProps> = {}) {
   }
 }
 
-it('#395 is a checkbox with an accessible name, unchecked by default', async () => {
-  const { box } = await renderCheckbox()
+it('#395 is a checkbox with an accessible name, unchecked by default', () => {
+  const { box } = renderCheckbox()
 
   expect(box.checked).toBe(false)
   expect(box.indeterminate).toBe(false)
 })
 
-it('#395 reflects checked', async () => {
-  const { box } = await renderCheckbox({ checked: true })
+it('#395 reflects checked', () => {
+  const { box } = renderCheckbox({ checked: true })
 
   expect(box.checked).toBe(true)
 })
 
-it('#395 indeterminate is mixed for assistive technology and is not checked', async () => {
-  const { box } = await renderCheckbox({ checked: 'indeterminate' })
+it('#395 indeterminate is mixed for assistive technology and is not checked', () => {
+  const { box } = renderCheckbox({ checked: 'indeterminate' })
 
   expect(box.indeterminate).toBe(true)
   expect(box.checked).toBe(false)
   expect(box.getAttribute('aria-checked')).toBe('mixed')
 })
 
-it('#395 a click reports the next value', async () => {
-  const { box, onCheckedChange } = await renderCheckbox()
+it('#395 a click reports the next value', () => {
+  const { box, onCheckedChange } = renderCheckbox()
 
   fireEvent.click(box)
 
   expect(onCheckedChange).toHaveBeenCalledExactlyOnceWith(true)
 })
 
-it('#395 a click on a checked one reports false', async () => {
-  const { box, onCheckedChange } = await renderCheckbox({ checked: true })
+it('#395 a click on a checked one reports false', () => {
+  const { box, onCheckedChange } = renderCheckbox({ checked: true })
 
   fireEvent.click(box)
 
   expect(onCheckedChange).toHaveBeenCalledExactlyOnceWith(false)
 })
 
-it('#395 a click on an indeterminate one chooses it (reports true)', async () => {
-  const { box, onCheckedChange } = await renderCheckbox({ checked: 'indeterminate' })
+it('#395 a click on an indeterminate one chooses it (reports true)', () => {
+  const { box, onCheckedChange } = renderCheckbox({ checked: 'indeterminate' })
 
   fireEvent.click(box)
 
   expect(onCheckedChange).toHaveBeenCalledExactlyOnceWith(true)
 })
 
-it('#395 a disabled one does not report and says so', async () => {
-  const { box, onCheckedChange } = await renderCheckbox({ disabled: true })
+it('#395 a disabled one does not report and says so', () => {
+  const { box, onCheckedChange } = renderCheckbox({ disabled: true })
 
   fireEvent.click(box)
 
@@ -87,8 +75,8 @@ it('#395 a disabled one does not report and says so', async () => {
   expect(onCheckedChange).not.toHaveBeenCalled()
 })
 
-it('#395 the touch area is 44 px (ticket 209)', async () => {
-  const { box } = await renderCheckbox()
+it('#395 the touch area is 44 px (ticket 209)', () => {
+  const { box } = renderCheckbox()
 
   const classes = `${box.className} ${box.parentElement?.className ?? ''}`
   expect(classes).toMatch(/pointer-coarse:(size|min-h|h)-11/)

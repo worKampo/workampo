@@ -25,8 +25,9 @@ export function FilterIndex<Row>({
             key={group.id}
             type="button"
             aria-label={`${group.label}: ${text}`}
+            data-row={group.id}
             onClick={() => onOpen(group.id)}
-            className="flex min-h-9 items-center gap-2 rounded-lg px-1 text-start text-body hover:bg-text/7 pointer-coarse:min-h-11"
+            className="flex min-h-9 items-center gap-2 rounded-lg px-1 text-start text-body hover:bg-text/7 pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui"
           >
             <span className="text-text-1">{group.label}</span>
             <span className={chosen ? 'ms-auto font-semibold text-text' : 'ms-auto text-text-2'}>

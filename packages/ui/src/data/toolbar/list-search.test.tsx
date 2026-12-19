@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { baseState, memberConfig } from '../test-support/ui/sample.test-support'
 import { renderSearch } from './toolbar.test-support'
 
@@ -34,4 +34,49 @@ it('#395 a list without search draws no search box', async () => {
   const { container } = await renderSearch({ config: memberConfig({ search: undefined }) })
 
   expect(container.querySelector('input')).toBeNull()
+})
+
+// Firefox draws no × in a search box: the list draws its own, for the pointer (as the browser's), and Esc clears it.
+const clearX = (container: HTMLElement) =>
+  container.querySelector<HTMLButtonElement>('button[aria-hidden="true"]')
+
+it('#395 with text the box has its own × that clears it, from page 1, and keeps the focus in the box', async () => {
+  const state = baseState({ q: 'ana', page: 3 })
+  const { container, onStateChange } = await renderSearch({ state })
+
+  fireEvent.click(clearX(container) as HTMLButtonElement)
+
+  expect(onStateChange).toHaveBeenLastCalledWith({ ...state, q: '', page: 1 })
+  expect(box().value).toBe('')
+  expect(document.activeElement).toBe(box())
+  expect(clearX(container)).toBeNull()
+})
+
+it("#395 the × stays out of the tab order and of the tree, and the browser's own × is hidden", async () => {
+  const { container } = await renderSearch({ state: baseState({ q: 'ana' }) })
+
+  expect(clearX(container)?.tabIndex).toBe(-1)
+  expect(screen.queryByRole('button')).toBeNull()
+  expect(box().className.split(/\s+/)).toContain('search-plain')
+})
+
+it('#395 an empty box draws no ×', async () => {
+  const { container } = await renderSearch()
+
+  expect(clearX(container)).toBeNull()
+})
+
+it('#395 Esc clears the text without reaching what is around the list; an empty box lets it through', async () => {
+  const state = baseState({ q: 'ana' })
+  const { onStateChange } = await renderSearch({ state })
+  const outside = vi.fn()
+  document.addEventListener('keydown', outside)
+
+  fireEvent.keyDown(box(), { key: 'Escape' })
+  expect(onStateChange).toHaveBeenLastCalledWith({ ...state, q: '', page: 1 })
+  expect(outside).not.toHaveBeenCalled()
+
+  fireEvent.keyDown(box(), { key: 'Escape' })
+  expect(outside).toHaveBeenCalledOnce()
+  document.removeEventListener('keydown', outside)
 })

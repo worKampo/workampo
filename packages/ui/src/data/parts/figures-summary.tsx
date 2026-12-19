@@ -1,4 +1,5 @@
 import type { ListPage } from '@workampo/protocol/list-query'
+import { cx } from '../../_shared/cx'
 import { useWide } from '../../_shared/use-wide'
 import { DeferredTooltip } from '../../overlays/deferred-tooltip'
 import type { ListConfig } from '../config/list-config'
@@ -39,11 +40,10 @@ export function FiguresSummary<Row>({
       {open ? labels.hideFigures : summary}
       <span
         aria-hidden="true"
-        className={
-          open
-            ? '-rotate-90 transition-transform motion-reduce:transition-none'
-            : 'rotate-90 transition-transform motion-reduce:transition-none'
-        }
+        className={cx(
+          'motion-safe:transition-transform motion-safe:duration-(--motion-section)',
+          open ? '-rotate-90 rtl:rotate-90' : 'rotate-90 rtl:-rotate-90',
+        )}
       >
         {DataIcons.chevronRight}
       </span>

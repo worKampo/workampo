@@ -1,7 +1,8 @@
 import { cx } from '../../_shared/cx'
 import type { ResolvedListConfig } from '../config/list-config'
 import type { DataListLabels } from '../data-list.types'
-import { rowClass, rowNote } from './table-row'
+import { BranchToggle } from './table-branch'
+import { foldCell, rowClass, rowNote } from './table-row'
 import type { Line } from './table-rows'
 import { SelectBox } from './table-select'
 
@@ -14,49 +15,68 @@ type TableCardsProps<Row> = {
   flash: boolean
   removing: string[]
   underBar: boolean
+  label: string
+  // Undefined outside the tree.
+  onBranch?: ((id: string) => void) | undefined
 }
 
 // The rows on touch: one card each, in the table's order, with the same marks.
 export function TableCards<Row>(props: TableCardsProps<Row>) {
-  const { config, lines, labels, selected, onToggle, flash, removing, underBar } = props
+  const { config, lines, labels, selected, onToggle, flash, removing, underBar, label, onBranch } =
+    props
   const first = config.columns[0]
 
   return (
     <ul
+      aria-label={label}
       className={cx(
         'divide-y divide-muted overflow-clip rounded-lg border border-border bg-surface',
         underBar && 'rounded-t-none border-t-0',
       )}
     >
-      {lines.map((line) => (
-        <li
-          key={line.id}
-          data-depth={line.depth}
-          data-flash={flash && line.kept ? 'true' : undefined}
-          data-removing={removing.includes(line.id) ? 'true' : undefined}
-          className={cx(
-            'flex items-start gap-3 p-3',
-            rowClass({
-              line,
-              flash,
-              removing: removing.includes(line.id),
-              selected: selected?.includes(line.id),
-            }),
-          )}
-        >
-          {selected && (
-            <SelectBox
-              label={labels.selectRow(config.rowName?.(line.row) ?? line.id)}
-              checked={selected.includes(line.id)}
-              onChange={(checked) => onToggle(line.id, checked)}
-            />
-          )}
-          <div className="min-w-0 flex-1">
-            {config.card ? config.card(line.row) : first?.cell(line.row)}
-            {rowNote(line, labels)}
-          </div>
-        </li>
-      ))}
+      {lines.map((line) => {
+        const name = config.rowName?.(line.row) ?? line.id
+        const folding = removing.includes(line.id)
+        const body = (
+          <>
+            {selected && (
+              <SelectBox
+                label={labels.selectRow(name)}
+                checked={selected.includes(line.id)}
+                onChange={(checked) => onToggle(line.id, checked)}
+              />
+            )}
+            {onBranch && (
+              <BranchToggle
+                line={line}
+                labels={labels}
+                name={name}
+                onToggle={() => onBranch(line.id)}
+              />
+            )}
+            <div className="min-w-0 flex-1">
+              {config.card ? config.card(line.row) : first?.cell(line.row)}
+              {rowNote(line, labels)}
+            </div>
+          </>
+        )
+
+        return (
+          <li
+            key={line.id}
+            data-depth={line.depth}
+            data-flash={flash && line.kept ? 'true' : undefined}
+            data-removing={folding ? 'true' : undefined}
+            style={{ paddingInlineStart: `${0.75 + line.depth * 1.25}rem` }}
+            className={cx(
+              'p-3',
+              rowClass({ line, flash, removing: folding, selected: selected?.includes(line.id) }),
+            )}
+          >
+            {foldCell(<div className="flex items-start gap-3">{body}</div>, folding)}
+          </li>
+        )
+      })}
     </ul>
   )
 }

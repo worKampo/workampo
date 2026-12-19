@@ -73,3 +73,40 @@ it('#395 changing the query (a filter, the search) clears the selection: the lis
 
   await vi.waitFor(() => expect(bar()).toBeNull())
 })
+
+it('#395 choosing the first row keeps the focus on its checkbox while the bar appears', async () => {
+  await renderList({ config: build() })
+  const ana = screen.getByRole('checkbox', { name: 'Seleccionar Ana Pérez' })
+  ana.focus()
+
+  fireEvent.click(ana)
+
+  expect(bar()).not.toBeNull()
+  expect(document.activeElement).toBe(ana)
+})
+
+it('#395 an action that clears the selection leaves the focus on the table, not on the body', async () => {
+  await renderList({ config: build() })
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Seleccionar Ana Pérez' }))
+  const action = screen.getByRole('button', { name: 'Reenviar invitación' })
+  action.focus()
+
+  fireEvent.click(action)
+
+  expect(bar()).toBeNull()
+  expect(document.activeElement).toBe(screen.getByRole('checkbox', { name: 'Seleccionar todos' }))
+})
+
+it('#395 the list opens with the ids of `select.start` chosen, until the first query change', async () => {
+  const config = memberConfig({ select: { bulk: build().select?.bulk ?? [], start: ['m2'] } })
+  await renderList({ config })
+
+  expect(within(bar() as HTMLElement).getByRole('status').textContent).toBe('1 seleccionado')
+  expect(
+    (screen.getByRole('checkbox', { name: 'Seleccionar Ana Pérez' }) as HTMLInputElement).checked,
+  ).toBe(true)
+
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'ana' } })
+
+  await vi.waitFor(() => expect(bar()).toBeNull())
+})
