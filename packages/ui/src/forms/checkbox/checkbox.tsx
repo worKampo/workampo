@@ -8,6 +8,7 @@ export function Checkbox({
   checked,
   onCheckedChange,
   className,
+  ref,
   ...props
 }: Omit<ComponentProps<'input'>, 'type' | 'checked' | 'onChange'> & {
   checked: boolean | 'indeterminate'
@@ -28,7 +29,11 @@ export function Checkbox({
       )}
     >
       <input
-        ref={input}
+        ref={(element) => {
+          input.current = element
+          if (typeof ref === 'function') ref(element)
+          else if (ref) ref.current = element
+        }}
         type="checkbox"
         checked={checked === true}
         aria-checked={mixed ? 'mixed' : undefined}

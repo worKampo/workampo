@@ -38,6 +38,7 @@ export type DataListLabels = {
   showFigures: string
   hideFigures: string
   // The pager.
+  pagination: string
   rows: (size: number) => string
   rowsPerPage: string
   range: (range: { from: number; to: number; total: number }) => string
@@ -56,6 +57,9 @@ export type DataListLabels = {
   selectRow: (name: string) => string
   selected: (count: number) => string
   bulkActions: string
+  // A tree row's expand and collapse button.
+  treeOpen: (name: string) => string
+  treeClose: (name: string) => string
   // A kept row that no longer matches.
   notMatchFilters: string
   notMatchSearch: string

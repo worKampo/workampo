@@ -29,6 +29,7 @@ export const LABELS = {
   showFigures: 'Mostrar cifras',
   hideFigures: 'Ocultar cifras',
   // The pager.
+  pagination: 'Paginación',
   rows: (size: number) => `Filas: ${size}`,
   rowsPerPage: 'Filas por página',
   range: ({ from, to, total }: { from: number; to: number; total: number }) =>
@@ -48,6 +49,9 @@ export const LABELS = {
   selectRow: (name: string) => `Seleccionar ${name}`,
   selected: (count: number) => (count === 1 ? '1 seleccionado' : `${count} seleccionados`),
   bulkActions: 'Acciones en lote',
+  // A tree row's expand and collapse button.
+  treeOpen: (name: string) => `Abrir ${name}`,
+  treeClose: (name: string) => `Cerrar ${name}`,
   // A kept row that no longer matches.
   notMatchFilters: 'No coincide con los filtros',
   notMatchSearch: 'No coincide con la búsqueda',

@@ -12,7 +12,7 @@ const order = () => bodyRows().map((row) => within(row).getAllByRole('cell')[0]?
 const NAMES = MEMBERS.map((member) => member.name)
 const note = (row: HTMLElement) => within(row).queryByText(/No coincide con/)?.textContent ?? null
 
-it.fails('#395 a fresh row goes first on the page, the rest keep their order', async () => {
+it('#395 a fresh row goes first on the page, the rest keep their order', async () => {
   await renderTable({ kept: { fresh: ['m4'], changed: [] } })
 
   expect(order().slice(0, 1)).toEqual([expect.stringContaining('Carla Gil')])
@@ -22,13 +22,13 @@ it.fails('#395 a fresh row goes first on the page, the rest keep their order', a
   ])
 })
 
-it.fails('#395 a changed row stays in its place', async () => {
+it('#395 a changed row stays in its place', async () => {
   await renderTable({ kept: { fresh: [], changed: ['m4'] } })
 
   expect(order()).toEqual(NAMES)
 })
 
-it.fails('#395 a kept row that still matches has no off mark and no amber', async () => {
+it('#395 a kept row that still matches has no off mark and no amber', async () => {
   await renderTable({
     state: baseState({ f: { role: ['member'] } }),
     kept: { fresh: [], changed: ['m4'] },
@@ -39,7 +39,7 @@ it.fails('#395 a kept row that still matches has no off mark and no amber', asyn
   expect(row.className).not.toContain('bg-warn-bg')
 })
 
-it.fails('#395 a kept row that no longer matches the filters stays, amber, with «No coincide con los filtros» under the name', async () => {
+it('#395 a kept row that no longer matches the filters stays, amber, with «No coincide con los filtros» under the name', async () => {
   await renderTable({
     state: baseState({ f: { role: ['owner'] } }),
     kept: { fresh: [], changed: ['m4'] },
@@ -51,7 +51,7 @@ it.fails('#395 a kept row that no longer matches the filters stays, amber, with 
   expect(within(row).getAllByRole('cell')[0]?.textContent).toContain('Carla Gil')
 })
 
-it.fails('#395 a kept row that no longer matches the search says «No coincide con la búsqueda»', async () => {
+it('#395 a kept row that no longer matches the search says «No coincide con la búsqueda»', async () => {
   await renderTable({
     state: baseState({ q: 'Lucía' }),
     kept: { fresh: ['m4'], changed: [] },
@@ -62,7 +62,7 @@ it.fails('#395 a kept row that no longer matches the search says «No coincide c
   expect(note(row)).toBe('No coincide con la búsqueda')
 })
 
-it.fails('#395 the filters are named before the search when neither matches', async () => {
+it('#395 the filters are named before the search when neither matches', async () => {
   await renderTable({
     state: baseState({ q: 'Lucía', f: { role: ['owner'] } }),
     kept: { fresh: [], changed: ['m4'] },
@@ -71,7 +71,7 @@ it.fails('#395 the filters are named before the search when neither matches', as
   expect(note(rowOf('Carla Gil'))).toBe('No coincide con los filtros')
 })
 
-it.fails('#395 a row that is not kept never gets the mark, even if it would not match', async () => {
+it('#395 a row that is not kept never gets the mark, even if it would not match', async () => {
   await renderTable({
     state: baseState({ f: { role: ['owner'] } }),
     kept: { fresh: [], changed: [] },
@@ -83,7 +83,7 @@ it.fails('#395 a row that is not kept never gets the mark, even if it would not 
   }
 })
 
-it.fails('#395 only the kept rows flash', async () => {
+it('#395 only the kept rows flash', async () => {
   await renderTable({ kept: { fresh: ['m4'], changed: ['m2'] } })
 
   expect(rowOf('Carla Gil').getAttribute('data-flash')).toBe('true')
@@ -91,7 +91,7 @@ it.fails('#395 only the kept rows flash', async () => {
   expect(rowOf('Bruno Díaz').hasAttribute('data-flash')).toBe(false)
 })
 
-it.fails("#395 the flash waits while a record's drawer is open (holdFlash) and starts when it closes", async () => {
+it("#395 the flash waits while a record's drawer is open (holdFlash) and starts when it closes", async () => {
   const { update } = await renderTable({ kept: { fresh: [], changed: ['m2'] }, holdFlash: true })
   expect(screen.getAllByRole('row').some((row) => row.hasAttribute('data-flash'))).toBe(false)
 
@@ -100,14 +100,14 @@ it.fails("#395 the flash waits while a record's drawer is open (holdFlash) and s
   expect(rowOf('Ana Pérez').getAttribute('data-flash')).toBe('true')
 })
 
-it.fails('#395 a row folding out after a delete is marked as removing', async () => {
+it('#395 a row folding out after a delete is marked as removing', async () => {
   await renderTable({ removing: ['m3'] })
 
   expect(rowOf('Bruno Díaz').getAttribute('data-removing')).toBe('true')
   expect(rowOf('Ana Pérez').hasAttribute('data-removing')).toBe(false)
 })
 
-it.fails("#395 a kept row is judged by the group's `test` when it has one: a period that holds does not mark it", async () => {
+it("#395 a kept row is judged by the group's `test` when it has one: a period that holds does not mark it", async () => {
   await renderTable({
     config: memberConfig({ manyGroups: true }),
     state: baseState({ f: { period: ['7d'] } }),

@@ -9,13 +9,13 @@ const withSelect = () =>
   memberConfig({ select: { bulk: [{ id: 'remove', label: 'Eliminar', act: () => undefined }] } })
 const IDS = MEMBERS.map((member) => member.id)
 
-it.fails('#395 without `select` the table has no checkbox column', async () => {
+it('#395 without `select` the table has no checkbox column', async () => {
   await renderTable()
 
   expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
 })
 
-it.fails('#395 with `select` each row has a checkbox named «Seleccionar <name>» and the header one «Seleccionar todos»', async () => {
+it('#395 with `select` each row has a checkbox named «Seleccionar <name>» and the header one «Seleccionar todos»', async () => {
   await renderTable({ config: withSelect() })
 
   expect(screen.getByRole('checkbox', { name: 'Seleccionar todos' })).toBeTruthy()
@@ -23,7 +23,7 @@ it.fails('#395 with `select` each row has a checkbox named «Seleccionar <name>�
     expect(screen.getByRole('checkbox', { name: `Seleccionar ${member.name}` })).toBeTruthy()
 })
 
-it.fails('#395 the checkbox column comes first and the sort headers skip it (never sortable)', async () => {
+it('#395 the checkbox column comes first and the sort headers skip it (never sortable)', async () => {
   await renderTable({ config: withSelect() })
 
   const headers = screen.getAllByRole('columnheader')
@@ -31,7 +31,7 @@ it.fails('#395 the checkbox column comes first and the sort headers skip it (nev
   expect(headers[0]?.hasAttribute('aria-sort')).toBe(false)
 })
 
-it.fails('#395 a row checkbox adds the row to the selection', async () => {
+it('#395 a row checkbox adds the row to the selection', async () => {
   const { onSelectedChange } = await renderTable({ config: withSelect(), selected: ['m2'] })
 
   fireEvent.click(screen.getByRole('checkbox', { name: 'Seleccionar Carla Gil' }))
@@ -39,7 +39,7 @@ it.fails('#395 a row checkbox adds the row to the selection', async () => {
   expect(onSelectedChange).toHaveBeenCalledExactlyOnceWith(['m2', 'm4'])
 })
 
-it.fails('#395 a checked row checkbox takes the row out of the selection', async () => {
+it('#395 a checked row checkbox takes the row out of the selection', async () => {
   const { onSelectedChange } = await renderTable({ config: withSelect(), selected: ['m2', 'm4'] })
 
   fireEvent.click(screen.getByRole('checkbox', { name: 'Seleccionar Ana Pérez' }))
@@ -47,7 +47,7 @@ it.fails('#395 a checked row checkbox takes the row out of the selection', async
   expect(onSelectedChange).toHaveBeenCalledExactlyOnceWith(['m4'])
 })
 
-it.fails('#395 the header checkbox chooses every row of the page', async () => {
+it('#395 the header checkbox chooses every row of the page', async () => {
   const { onSelectedChange } = await renderTable({ config: withSelect() })
 
   fireEvent.click(screen.getByRole('checkbox', { name: 'Seleccionar todos' }))
@@ -55,7 +55,7 @@ it.fails('#395 the header checkbox chooses every row of the page', async () => {
   expect(onSelectedChange).toHaveBeenCalledExactlyOnceWith(IDS)
 })
 
-it.fails('#395 with some chosen the header checkbox is mixed and a click clears the selection', async () => {
+it('#395 with some chosen the header checkbox is mixed and a click clears the selection', async () => {
   const { onSelectedChange } = await renderTable({ config: withSelect(), selected: ['m1'] })
   const all = screen.getByRole('checkbox', { name: 'Seleccionar todos' }) as HTMLInputElement
 
@@ -65,7 +65,7 @@ it.fails('#395 with some chosen the header checkbox is mixed and a click clears 
   expect(onSelectedChange).toHaveBeenCalledExactlyOnceWith([])
 })
 
-it.fails('#395 with every row chosen the header checkbox is checked', async () => {
+it('#395 with every row chosen the header checkbox is checked', async () => {
   await renderTable({ config: withSelect(), selected: IDS })
 
   const all = screen.getByRole('checkbox', { name: 'Seleccionar todos' }) as HTMLInputElement
@@ -75,7 +75,7 @@ it.fails('#395 with every row chosen the header checkbox is checked', async () =
   )
 })
 
-it.fails('#395 the header checkbox has the tooltip «Quitar selección» while rows are chosen', async () => {
+it('#395 the header checkbox has the tooltip «Quitar selección» while rows are chosen', async () => {
   await renderTable({ config: withSelect(), selected: ['m3'] })
 
   const all = screen.getByRole('checkbox', { name: 'Seleccionar todos' })

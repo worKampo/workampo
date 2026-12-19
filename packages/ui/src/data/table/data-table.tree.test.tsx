@@ -16,7 +16,7 @@ const TREE: Member[] = [
 const config = () => memberConfig({ tree: { parent: (row) => row.parent } })
 const first = (row: HTMLElement) => within(row).getAllByRole('cell')[0]
 
-it.fails('#395 the tree draws the rows in hierarchy order, a branch right after its parent', async () => {
+it('#395 the tree draws the rows in hierarchy order, a branch right after its parent', async () => {
   await renderTable({ config: config(), rows: TREE, mode: 'tree' })
 
   expect(bodyRows().map((row) => first(row)?.textContent)).toEqual([
@@ -27,13 +27,13 @@ it.fails('#395 the tree draws the rows in hierarchy order, a branch right after 
   ])
 })
 
-it.fails('#395 each row says its depth, and a row whose parent is missing is at the top', async () => {
+it('#395 each row says its depth, and a row whose parent is missing is at the top', async () => {
   await renderTable({ config: config(), rows: TREE, mode: 'tree' })
 
   expect(bodyRows().map((row) => row.getAttribute('data-depth'))).toEqual(['0', '1', '2', '0'])
 })
 
-it.fails('#395 the tree has no sort: no header buttons and no aria-sort', async () => {
+it('#395 the tree has no sort: no header buttons and no aria-sort', async () => {
   await renderTable({
     config: config(),
     rows: TREE,
@@ -44,10 +44,12 @@ it.fails('#395 the tree has no sort: no header buttons and no aria-sort', async 
   expect(screen.queryAllByRole('columnheader').some((th) => th.hasAttribute('aria-sort'))).toBe(
     false,
   )
-  expect(screen.queryAllByRole('button')).toHaveLength(0)
+  expect(
+    screen.getAllByRole('columnheader').flatMap((th) => within(th).queryAllByRole('button')),
+  ).toHaveLength(0)
 })
 
-it.fails('#395 the table mode of the same list sorts as always', async () => {
+it('#395 the table mode of the same list sorts as always', async () => {
   await renderTable({ config: config(), rows: TREE, mode: 'table' })
 
   expect(screen.getByRole('columnheader', { name: 'Nombre' }).getAttribute('aria-sort')).toBe(
