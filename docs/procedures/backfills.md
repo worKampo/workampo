@@ -4,7 +4,7 @@ Fill or transform existing data in batches, any environment, production included
 
 ## Writing one
 
-A module in `packages/db/backfills/<date>-<slug>.ts` (or `.mjs`), first line `// ticket: #N`:
+A module in `packages/db/backfills/<date>-<table>-<change>.ts` (or `.mjs`; `2026-12-19-companies-alt-key`), first line `// ticket: #N`:
 
 ```ts
 import { sqlLiteral } from '../../../scripts/db/d1.mjs'
