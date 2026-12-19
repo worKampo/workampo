@@ -16,7 +16,7 @@ Same format and always overwritten; only the place changes with the phase ([ADR-
 | Phase | Where |
 |---|---|
 | Steps 1-7 (up to Document) | `.work/PROGRESS.md` in the ticket folder |
-| Pull request (step 8) | One **"Progress"** comment on the PR, edited by the orchestrator. `pnpm work pr` copies the folder's `.work/PROGRESS.md` there |
+| Pull request (step 8) | One **"Progress"** comment on the PR, edited by the orchestrator. `pnpm work pr` copies the folder's `.work/PROGRESS.md` there and removes the file; from then on `pnpm work progress <pr> --body-file <f>` edits the comment |
 | Staging and Release (steps 9-10) | Issue comments |
 | PRD cycle (P1-P3) | **"Progress"** comment on the PRD issue: a PRD has no branch ([ADR-0094](../adr/0094-product-prds-and-order.md)) |
 

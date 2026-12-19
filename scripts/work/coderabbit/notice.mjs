@@ -1,7 +1,7 @@
 // CodeRabbit's notices when it did not review a PR, read from its issue comments and from the
 // title of its check run. Only visible lines are read (never its prompts for agents), and only
 // digits and our own words leave this file, except an unknown notice: one line, cut like a title.
-import { visibleLines } from '../review/findings.mjs'
+import { visibleLines } from '../review/body/findings.mjs'
 import { isCodeRabbit } from '../review/reviewers.mjs'
 import { MAX_FILES } from './limit.mjs'
 

@@ -1,10 +1,13 @@
 // The pre-commit hook: gitleaks runs beside it in lefthook.yml; this runs, of `pnpm check`, only what the
 // staged files touch. The full `pnpm check` runs once in `pnpm work pr`, before the PR, and in CI (plan of
-// 2026-12-19; ADR-0017 Update).
+// 2026-12-19; ADR-0017 Update). With changes on disk that are not staged, the checks run on a copy of
+// HEAD plus the staged changes (staged-copy.mjs), so another agent's half work never blocks a commit.
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { quietCheck, run } from '../checks/quiet-check.mjs'
+import { quietCheck, run, runner } from '../checks/quiet-check.mjs'
+import { copyEnv, stagedCopy, unstagedPaths } from './staged-copy.mjs'
 
 const DOC = /\.(md|png|jpe?g|webp|gif|svg)$/i
 const CODE = /^(apps|packages|modules)\/[^/]+\/.*\.(ts|tsx|js|jsx|mjs|cjs)$/
@@ -28,8 +31,10 @@ const REPO_CHECKS = [
 /**
  * The steps for the staged paths (deleted ones included), in the order `pnpm check` runs them.
  * `exists(path)` says whether a path is still on disk: depcruise cannot open a deleted file.
+ * `copy` ({ cacheDir }): the steps run in the copy of the staged files, turbo with the folder's
+ * cache, and biome on the staged paths (its `--staged` reads the folder's disk).
  */
-export function preCommitSteps(files, { exists = existsSync } = {}) {
+export function preCommitSteps(files, { exists = existsSync, copy } = {}) {
   if (files.length === 0) return []
   const onlyDocs = files.every((file) => DOC.test(file))
   const steps = []
@@ -50,21 +55,26 @@ export function preCommitSteps(files, { exists = existsSync } = {}) {
           'lint',
           'test',
           ...(isShared ? [] : ['--filter=[HEAD]']),
+          ...(copy ? [`--cache-dir=${copy.cacheDir}`] : []),
         ],
       })
     }
-    steps.push({
-      name: 'biome',
-      command: 'pnpm',
-      args: [
-        'exec',
-        'biome',
-        'check',
-        '--staged',
-        '--no-errors-on-unmatched',
-        '--files-ignore-unknown=true',
-      ],
-    })
+    // In the copy biome gets the paths; with none (only deletions) it would check the whole copy.
+    const biomePaths = copy ? files.filter((file) => exists(file)) : []
+    if (!copy || biomePaths.length)
+      steps.push({
+        name: 'biome',
+        command: 'pnpm',
+        args: [
+          'exec',
+          'biome',
+          'check',
+          ...(copy ? [] : ['--staged']),
+          '--no-errors-on-unmatched',
+          '--files-ignore-unknown=true',
+          ...biomePaths,
+        ],
+      })
     const code = files.filter((file) => CODE.test(file) && exists(file))
     if (code.length > 0)
       steps.push({
@@ -94,5 +104,21 @@ function stagedFiles() {
     .filter(Boolean)
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url))
-  process.exitCode = quietCheck(preCommitSteps(stagedFiles()), { run, log: console.log })
+// The copy only when something on disk is not staged: otherwise the disk is what is committed.
+function main() {
+  const files = stagedFiles()
+  if (files.length === 0 || unstagedPaths().length === 0)
+    return quietCheck(preCommitSteps(files), { run, log: console.log })
+
+  const root = process.cwd()
+  const dir = stagedCopy({ root })
+  console.log(`Unstaged changes on disk: checking the staged files in ${dir}`)
+  const copy = { cacheDir: join(root, '.turbo', 'cache') }
+  const exists = (file) => existsSync(join(dir, file))
+  return quietCheck(preCommitSteps(files, { exists, copy }), {
+    run: runner({ cwd: dir, env: copyEnv() }),
+    log: console.log,
+  })
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) process.exitCode = main()

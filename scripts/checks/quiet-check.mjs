@@ -31,21 +31,28 @@ const STEPS = [
 ]
 
 // Started through pnpm, npm_execpath is pnpm's own script: Node cannot spawn pnpm.cmd without a shell.
-export function run(command, args) {
-  const [file, fileArgs] =
-    command === 'pnpm' && process.env.npm_execpath
-      ? [process.execPath, [process.env.npm_execpath, ...args]]
-      : [command, args]
-  const result = spawnSync(file, fileArgs, {
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-    shell: file === 'pnpm' && process.platform === 'win32',
-  })
-  return {
-    status: result.status ?? 1,
-    output: `${result.stdout ?? ''}${result.stderr ?? ''}${result.error ?? ''}`,
+// `cwd` and `env` default to the process's own.
+export const runner =
+  ({ cwd, env } = {}) =>
+  (command, args) => {
+    const [file, fileArgs] =
+      command === 'pnpm' && process.env.npm_execpath
+        ? [process.execPath, [process.env.npm_execpath, ...args]]
+        : [command, args]
+    const result = spawnSync(file, fileArgs, {
+      cwd,
+      env,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+      shell: file === 'pnpm' && process.platform === 'win32',
+    })
+    return {
+      status: result.status ?? 1,
+      output: `${result.stdout ?? ''}${result.stderr ?? ''}${result.error ?? ''}`,
+    }
   }
-}
+
+export const run = runner()
 
 if (process.argv[1] === fileURLToPath(import.meta.url))
   process.exitCode = quietCheck(STEPS, { run, log: console.log })

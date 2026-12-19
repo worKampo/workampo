@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { bodyFindings } from './findings.mjs'
+import { bodyFindings } from './body/findings.mjs'
 import { review } from './review.mjs'
 import {
   CODERABBIT,
@@ -166,4 +166,19 @@ test('review: only the items with no thread are listed as having no thread id', 
   assert.match(report, /39-40 · Major · Dos módulos/)
   assert.equal(report.match(/Actionable comments:/g).length, 1)
   assert.match(report, /no thread id/)
+})
+
+test('review: a #finding- item stays listed unless a reviewer comment holds its title', async () => {
+  const finding =
+    '<li><a href="https://app.coderabbit.ai/x#finding-abc123">Check the copy first.</a></li>'
+  const withTitle = (user) => ({ ...thread(4870869200), user, body: '**Check the copy first.**' })
+  const stranger = { login: 'someone', type: 'User' }
+  for (const [comments, listed] of [
+    [[withTitle(stranger)], true],
+    [[withTitle(CODERABBIT)], false],
+  ]) {
+    const io = scenario(body(group('Major', [finding])), comments)
+    await review(io, { args: { numbers: [7] }, config: CONFIG })
+    assert.equal(/Major · Check the copy first\./.test(io.output.join('\n')), listed)
+  }
 })

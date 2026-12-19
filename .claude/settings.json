@@ -70,6 +70,16 @@
             "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-acceptance.mjs"]
           }
         ]
+      },
+      {
+        "matcher": "Read|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/read-range.mjs"]
+          }
+        ]
       }
     ]
   },

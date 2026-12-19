@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { activeTickets, buildTicket, collect, ensureIssue, statusLine } from '../board.mjs'
+import { gitWithToken, remoteOf } from '../github/push.mjs'
 import { actor, ghJson, PROGRESS_FILE, tryRun } from '../github-cli.mjs'
 import { chooseFolder, readFolders } from '../lanes/lanes.mjs'
 import { carriesPrMore } from '../parts/parts.mjs'
@@ -88,9 +89,11 @@ function isPrepared(io, { branch, merged }) {
  * holds more than the merged PR, or when the folder has uncommitted changes.
  * Returns { restored: the .work files back, removal }.
  */
-function startNextPr(io, { number, branch, folder, merged, args }) {
+function startNextPr(io, { number, branch, folder, merged, args, config }) {
   const act = actor(args, io)
-  act('git', ['fetch', '--prune', 'origin'])
+  // Over HTTPS with the App token, as push does: origin is the person's SSH remote (note 553).
+  const gitArgs = ['fetch', '--prune', remoteOf(config), '+refs/heads/*:refs/remotes/origin/*']
+  gitWithToken(act, { gitArgs, token: io.env.GH_TOKEN })
   if (git(io, ['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${branch}`]))
     throw new Error(
       `${branch} is still on origin: the last PR merged but the branch was not deleted. Delete it on GitHub (or finish the work there); resume never resets over remote work.`,
@@ -164,7 +167,7 @@ export async function resume(io, { args, config }) {
   const folder = ticketFolderState(io, { branch, folder: slot })
   let next = null
   if (merged) {
-    next = startNextPr(io, { number, branch, folder, merged, args })
+    next = startNextPr(io, { number, branch, folder, merged, args, config })
     putOnBranch({ dir: folder.dir, current: branch }, { branch, act: actor(args, io) })
     // The branch now holds .work/ only staged: read what it said before the removal.
     const text = next.removal ? git(io, ['show', `${next.removal}^:${PROGRESS_FILE}`]) : null

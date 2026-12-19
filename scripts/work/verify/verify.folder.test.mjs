@@ -56,7 +56,7 @@ test('verify --dry-run fetches nothing and says it compares with the last fetche
   assert.ok(!joined(io).some((c) => / fetch /.test(` ${c}`)), joined(io).join('\n'))
   assert.match(
     said(io),
-    /Would run: git fetch origin feature\/9-automation \(comparing with the last fetched one\)/,
+    /Would run: git fetch <App HTTPS remote> refs\/heads\/feature\/9-automation \(comparing with the last fetched one\)/,
   )
 })
 
@@ -178,7 +178,10 @@ test('verify: the branch install, migrations, seed and servers run without crede
     assert.ok(io.envs.length >= 2)
     // Only Vite's env (the second spawn, with --live) adds WORKAMPO_API_PORT, the app port.
     const [wrangler, vite] = io.spawnedEnvs
-    for (const env of [...io.envs, wrangler]) assert.deepEqual(env, blank)
+    // The fetch alone carries the App token, in git's environment (note 553), never the rest.
+    const [fetch, ...rest] = io.envs
+    assert.match(fetch.GIT_CONFIG_VALUE_0, /^AUTHORIZATION: basic /)
+    for (const env of [...rest, wrangler]) assert.deepEqual(env, blank)
     if (flags.live) assert.deepEqual(vite, { ...blank, WORKAMPO_API_PORT: '8787' })
   }
 })

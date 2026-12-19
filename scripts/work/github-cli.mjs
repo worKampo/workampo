@@ -56,7 +56,7 @@ export function isHeadedBy(comment, { heading, authors }) {
   return authors.some((a) => a.login === login && a.type === type) && heading.test(firstLine)
 }
 
-const PROGRESS_HEADING = /^\s*#{1,6}\s*Progress\s*$/
+export const PROGRESS_HEADING = /^\s*#{1,6}\s*Progress\s*$/
 
 export function latestProgress(comments, authors) {
   return (

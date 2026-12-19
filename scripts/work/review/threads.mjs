@@ -1,6 +1,6 @@
 // `pnpm work review`: the reviewers' unanswered threads and the open CodeQL alerts.
 import { sourceryFinding } from '../sourcery/thread.mjs'
-import { SEVERITY, titleOf, visibleLines } from './findings.mjs'
+import { SEVERITY, titleOf, visibleLines } from './body/findings.mjs'
 import { ghList, isAuthor } from './reviewers.mjs'
 
 // Every open alert of the PR, not only those CodeQL posts as a thread on a diff line; a string
