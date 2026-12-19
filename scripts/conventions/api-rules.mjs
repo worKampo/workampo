@@ -84,3 +84,18 @@ export function providerHostErrors({ path, text }) {
     .filter(([host, home]) => text.includes(host) && !path.startsWith(home))
     .map(([host, home]) => `${path}: ${host} is named only in its adapter (${home}*)`)
 }
+
+// A repo reads one database (ADR-0095): it never imports the schema of DB_GLOBAL (global.d1,
+// global-memberships.d1) and the one of a shard (shard.d1) at once. Importing shardClient, a repo, is fine.
+const GLOBAL_SCHEMA_IMPORT = /\bfrom\s*['"]#server\/db\/schema\/global[\w-]*\.d1['"]/
+const SHARD_SCHEMA_IMPORT = /\bfrom\s*['"]#server\/db\/schema\/shard\.d1['"]/
+
+export function repoDatabaseErrors({ path, text }) {
+  if (!/\.repo\.ts$/.test(path)) return []
+
+  return GLOBAL_SCHEMA_IMPORT.test(text) && SHARD_SCHEMA_IMPORT.test(text)
+    ? [
+        `${path}: imports the global schema (global.d1) and the shard schema (shard.d1); a repo reads one database, split it in two repos (ADR-0095)`,
+      ]
+    : []
+}

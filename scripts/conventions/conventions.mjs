@@ -8,6 +8,7 @@ import {
   databaseTypeErrors,
   providerHostErrors,
   rawEnvErrors,
+  repoDatabaseErrors,
   routerErrors,
 } from './api-rules.mjs'
 import {
@@ -37,8 +38,10 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url))
 const PER_FILE = [
   routerErrors,
   rawEnvErrors,
+  repoDatabaseErrors,
   databaseBindingErrors,
   databaseTypeErrors,
+  repoDatabaseErrors,
   providerHostErrors,
   handwrittenTextErrors,
   arbitraryValueErrors,
