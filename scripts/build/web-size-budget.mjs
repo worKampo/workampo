@@ -22,6 +22,7 @@ import { gzipSync } from 'node:zlib'
 // Ticket 369 raised the signed-in shell for the drawer's texts in `common` (close, its help, the «¿Descartar los cambios?» question) (144,982; budget 144,700 before).
 // Ticket 453 raised the signed-in shell for the drawer's type: the docked save bar, the edit surface and their texts in `common` (145,105; budget 145,100 before).
 // Ticket 394 raised the signed-in shell for the shared list contract the companies list resolves and sends (145,833; budget 145,400 before).
+// Ticket 103 raised the signed-in shell for the in-app 403: the route error component that sends a 403 to its place, the watch that tells an action's 403, and their texts in `common` in the three languages; the 403 page itself loads only when one comes (147,591; budget 145,900 before).
 export const BUDGETS = [
   {
     name: '/login',
@@ -35,7 +36,7 @@ export const BUDGETS = [
     screen:
       '../../modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     namespaces: ['common', 'access', 'companies'],
-    maxBytes: 145_900,
+    maxBytes: 147_700,
   },
 ]
 

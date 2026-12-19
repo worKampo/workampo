@@ -22,6 +22,13 @@ export const LayoutIcons = {
       <path d="m15.5 8.5-2 5-5 2 2-5z" />
     </svg>
   ),
+  // The lock of a page the person's role does not use (the in-app 403).
+  lock: (
+    <svg aria-hidden="true" {...svg}>
+      <rect x="5" y="11" width="14" height="9.5" rx="2" />
+      <path d="M8 11V7.5a4 4 0 0 1 8 0V11" />
+    </svg>
+  ),
   // The question mark of the page's help link.
   help: (
     <svg aria-hidden="true" {...svg} className="size-4" strokeWidth={1.5}>
