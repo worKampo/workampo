@@ -10,7 +10,7 @@ afterEach(unstubScreen)
 const group = () => screen.getByRole('radiogroup', { name: 'Cifras' })
 const figure = (name: RegExp) => within(group()).getByRole('radio', { name })
 
-it.fails('#395 the figures are a radiogroup «Cifras» with one radio per figure, with its number', async () => {
+it('#395 the figures are a radiogroup «Cifras» with one radio per figure, with its number', async () => {
   await renderFigures()
 
   expect(
@@ -20,7 +20,7 @@ it.fails('#395 the figures are a radiogroup «Cifras» with one radio per figure
   ).toEqual(['Todos120', 'Activos4', 'Propietarios1'])
 })
 
-it.fails('#395 the number of a figure comes from `counts`, the whole from the total, and its own `value` wins', async () => {
+it('#395 the number of a figure comes from `counts`, the whole from the total, and its own `value` wins', async () => {
   await renderFigures({
     data: page({ total: 77, counts: { role: { owner: 5 }, active: { yes: 31 } } }),
   })
@@ -30,28 +30,28 @@ it.fails('#395 the number of a figure comes from `counts`, the whole from the to
   expect(figure(/Propietarios/).textContent).toBe('Propietarios1')
 })
 
-it.fails('#395 the «all» figure is checked when there are no filters', async () => {
+it('#395 the «all» figure is checked when there are no filters', async () => {
   await renderFigures({ state: baseState({ f: {} }) })
 
   expect(figure(/Todos/).getAttribute('aria-checked')).toBe('true')
   expect(figure(/Activos/).getAttribute('aria-checked')).toBe('false')
 })
 
-it.fails('#395 a figure is checked when the filters match it, and the all figure is not', async () => {
+it('#395 a figure is checked when the filters match it, and the all figure is not', async () => {
   await renderFigures({ state: baseState({ f: { active: ['yes'] } }) })
 
   expect(figure(/Activos/).getAttribute('aria-checked')).toBe('true')
   expect(figure(/Todos/).getAttribute('aria-checked')).toBe('false')
 })
 
-it.fails('#395 filters that match no figure leave every figure unchecked', async () => {
+it('#395 filters that match no figure leave every figure unchecked', async () => {
   await renderFigures({ state: baseState({ f: { active: ['yes'], role: ['admin'] } }) })
 
   for (const radio of within(group()).getAllByRole('radio'))
     expect(radio.getAttribute('aria-checked')).toBe('false')
 })
 
-it.fails('#395 choosing a figure sets its filters, replacing the others, and goes back to page 1', async () => {
+it('#395 choosing a figure sets its filters, replacing the others, and goes back to page 1', async () => {
   const state = baseState({ q: 'ana', page: 3, f: { role: ['admin'] } })
   const { onStateChange } = await renderFigures({ state })
 
@@ -64,7 +64,7 @@ it.fails('#395 choosing a figure sets its filters, replacing the others, and goe
   })
 })
 
-it.fails('#395 choosing the all figure clears the filters', async () => {
+it('#395 choosing the all figure clears the filters', async () => {
   const state = baseState({ f: { active: ['yes'] } })
   const { onStateChange } = await renderFigures({ state })
 
@@ -73,7 +73,7 @@ it.fails('#395 choosing the all figure clears the filters', async () => {
   expect(onStateChange).toHaveBeenCalledExactlyOnceWith({ ...state, f: {} })
 })
 
-it.fails('#395 the chosen one is white with a 1 px border in the text colour', async () => {
+it('#395 the chosen one is white with a 1 px border in the text colour', async () => {
   await renderFigures({ state: baseState({ f: { active: ['yes'] } }) })
 
   const classes = figure(/Activos/).className
@@ -81,14 +81,14 @@ it.fails('#395 the chosen one is white with a 1 px border in the text colour', a
   expect(classes).toMatch(/border-text\b|border-text-1\b/)
 })
 
-it.fails('#395 below 1024 px there are no figure cards', async () => {
+it('#395 below 1024 px there are no figure cards', async () => {
   stubScreen('touch')
   await renderFigures()
 
   expect(screen.queryByRole('radiogroup')).toBeNull()
 })
 
-it.fails('#395 a list with no figures draws nothing', async () => {
+it('#395 a list with no figures draws nothing', async () => {
   const { container } = await renderFigures({ config: withFigures({ figures: [] }) })
 
   expect(container.textContent).toBe('')

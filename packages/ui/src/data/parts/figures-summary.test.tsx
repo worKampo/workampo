@@ -8,7 +8,7 @@ afterEach(unstubScreen)
 // #395, «Toda la línea de recuentos abre las cifras»: folded, the summary and the arrow are one button, no underline,
 // with the tooltip «Mostrar cifras»; open, «Ocultar cifras» with no tooltip.
 
-it.fails('#395 folded: one button with the summary of the figures and the arrow, collapsed', async () => {
+it('#395 folded: one button with the summary of the figures and the arrow, collapsed', async () => {
   await renderSummary({ open: false })
 
   const button = screen.getByRole('button')
@@ -18,13 +18,13 @@ it.fails('#395 folded: one button with the summary of the figures and the arrow,
   expect(button.className).not.toContain('underline')
 })
 
-it.fails('#395 folded: the tooltip is «Mostrar cifras»', async () => {
+it('#395 folded: the tooltip is «Mostrar cifras»', async () => {
   await renderSummary({ open: false })
 
   expect(await tooltipOf(screen.getByRole('button'))).toBe('Mostrar cifras')
 }, 15_000)
 
-it.fails('#395 a click on the folded one asks to open', async () => {
+it('#395 a click on the folded one asks to open', async () => {
   const { onOpenChange } = await renderSummary({ open: false })
 
   fireEvent.click(screen.getByRole('button'))
@@ -32,7 +32,7 @@ it.fails('#395 a click on the folded one asks to open', async () => {
   expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(true)
 })
 
-it.fails('#395 open: only «Ocultar cifras», expanded, and a click asks to fold', async () => {
+it('#395 open: only «Ocultar cifras», expanded, and a click asks to fold', async () => {
   const { onOpenChange } = await renderSummary({ open: true })
 
   const button = screen.getByRole('button', { name: 'Ocultar cifras' })
@@ -43,7 +43,7 @@ it.fails('#395 open: only «Ocultar cifras», expanded, and a click asks to fold
   expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false)
 })
 
-it.fails('#395 open: no tooltip', async () => {
+it('#395 open: no tooltip', async () => {
   await renderSummary({ open: true })
 
   const button = screen.getByRole('button', { name: 'Ocultar cifras' })
@@ -53,7 +53,7 @@ it.fails('#395 open: no tooltip', async () => {
   expect(screen.queryByRole('tooltip')).toBeNull()
 })
 
-it.fails('#395 below 1024 px there is nothing to open: nothing is drawn', async () => {
+it('#395 below 1024 px there is nothing to open: nothing is drawn', async () => {
   stubScreen('touch')
   const { container } = await renderSummary()
 

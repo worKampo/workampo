@@ -11,19 +11,19 @@ afterEach(unstubScreen)
 const nav = () => screen.getByRole('navigation', { name: 'Paginación' })
 const live = () => nav().querySelector('[aria-live="polite"]')?.textContent
 
-it.fails('#395 the range and the total in an aria-live region: «1–25 de 120»', async () => {
+it('#395 the range and the total in an aria-live region: «1–25 de 120»', async () => {
   await renderPager()
 
   expect(live()).toBe('1–25 de 120')
 })
 
-it.fails('#395 the range follows the page', async () => {
+it('#395 the range follows the page', async () => {
   await renderPager({ state: baseState({ pageSize: 25, page: 2 }) })
 
   expect(live()).toBe('26–50 de 120')
 })
 
-it.fails('#395 the size is 25, 50 or 100, «Filas: 50», and the current one is selected', async () => {
+it('#395 the size is 25, 50 or 100, «Filas: 50», and the current one is selected', async () => {
   await renderPager({ state: baseState({ pageSize: 50 }) })
 
   const select = within(nav()).getByRole('combobox', {
@@ -37,7 +37,7 @@ it.fails('#395 the size is 25, 50 or 100, «Filas: 50», and the current one is 
   expect(select.value).toBe('50')
 })
 
-it.fails('#395 a new size goes back to page 1', async () => {
+it('#395 a new size goes back to page 1', async () => {
   const state = baseState({ pageSize: 25, page: 3 })
   const { onStateChange } = await renderPager({ state })
 
@@ -46,7 +46,7 @@ it.fails('#395 a new size goes back to page 1', async () => {
   expect(onStateChange).toHaveBeenCalledExactlyOnceWith({ ...state, pageSize: 100, page: 1 })
 })
 
-it.fails('#395 the pages are numbered, the current one is aria-current, and a click goes to that page', async () => {
+it('#395 the pages are numbered, the current one is aria-current, and a click goes to that page', async () => {
   const { onStateChange } = await renderPager({ state: baseState({ pageSize: 25, page: 1 }) })
 
   expect(within(nav()).getByRole('button', { name: 'Página 1' }).getAttribute('aria-current')).toBe(
@@ -60,7 +60,7 @@ it.fails('#395 the pages are numbered, the current one is aria-current, and a cl
   expect(onStateChange).toHaveBeenCalledExactlyOnceWith(baseState({ pageSize: 25, page: 2 }))
 })
 
-it.fails('#395 previous is disabled on the first page and next on the last', async () => {
+it('#395 previous is disabled on the first page and next on the last', async () => {
   const { onStateChange } = await renderPager({ state: baseState({ pageSize: 25, page: 1 }) })
   const previous = within(nav()).getByRole('button', { name: 'Página anterior' })
 
@@ -70,7 +70,7 @@ it.fails('#395 previous is disabled on the first page and next on the last', asy
   expect(onStateChange).not.toHaveBeenCalled()
 })
 
-it.fails('#395 next goes one page on, previous one back', async () => {
+it('#395 next goes one page on, previous one back', async () => {
   const { onStateChange } = await renderPager({ state: baseState({ pageSize: 25, page: 2 }) })
 
   fireEvent.click(within(nav()).getByRole('button', { name: 'Página siguiente' }))
@@ -79,7 +79,7 @@ it.fails('#395 next goes one page on, previous one back', async () => {
   expect(onStateChange.mock.calls.map(([next]) => next.page)).toEqual([3, 1])
 })
 
-it.fails('#395 the last page has next disabled', async () => {
+it('#395 the last page has next disabled', async () => {
   await renderPager({ state: baseState({ pageSize: 25, page: 5 }) })
 
   expect(
@@ -88,7 +88,7 @@ it.fails('#395 the last page has next disabled', async () => {
   expect(live()).toBe('101–120 de 120')
 })
 
-it.fails('#395 the arrows are icon only with a tooltip', async () => {
+it('#395 the arrows are icon only with a tooltip', async () => {
   await renderPager({ state: baseState({ pageSize: 25, page: 2 }) })
   const next = within(nav()).getByRole('button', { name: 'Página siguiente' })
 
@@ -96,7 +96,7 @@ it.fails('#395 the arrows are icon only with a tooltip', async () => {
   expect(await tooltipOf(next)).toBe('Página siguiente')
 }, 15_000)
 
-it.fails('#395 with up to 25 rows there is one page: only the count, «20 miembros»', async () => {
+it('#395 with up to 25 rows there is one page: only the count, «20 miembros»', async () => {
   await renderPager({ total: 20 })
 
   expect(screen.getByText('20 miembros')).toBeTruthy()
@@ -104,27 +104,27 @@ it.fails('#395 with up to 25 rows there is one page: only the count, «20 miembr
   expect(screen.queryByRole('combobox')).toBeNull()
 })
 
-it.fails('#395 one row says «1 miembro»', async () => {
+it('#395 one row says «1 miembro»', async () => {
   await renderPager({ total: 1 })
 
   expect(screen.getByText('1 miembro')).toBeTruthy()
 })
 
-it.fails('#395 the pages show past 25 rows, so the size can always be changed back (26 rows, size 100)', async () => {
+it('#395 the pages show past 25 rows, so the size can always be changed back (26 rows, size 100)', async () => {
   await renderPager({ total: 26, state: baseState({ pageSize: 100 }) })
 
   expect(within(nav()).getByRole('combobox', { name: 'Filas por página' })).toBeTruthy()
   expect(live()).toBe('1–26 de 26')
 })
 
-it.fails('#395 `countText` replaces the count when the noun is not enough', async () => {
+it('#395 `countText` replaces the count when the noun is not enough', async () => {
   const config = memberConfig({ countText: (n) => `${n} cambios en los últimos 30 días` })
   await renderPager({ total: 13, config })
 
   expect(screen.getByText('13 cambios en los últimos 30 días')).toBeTruthy()
 })
 
-it.fails('#395 on touch it says «Página 2 de 5» and has the two arrows, no size and no numbers', async () => {
+it('#395 on touch it says «Página 2 de 5» and has the two arrows, no size and no numbers', async () => {
   stubScreen('touch')
   await renderPager({ state: baseState({ pageSize: 25, page: 2 }) })
 
@@ -135,7 +135,7 @@ it.fails('#395 on touch it says «Página 2 de 5» and has the two arrows, no si
   expect(screen.queryByRole('button', { name: 'Página 3' })).toBeNull()
 })
 
-it.fails('#395 on touch the arrows go to the neighbour page', async () => {
+it('#395 on touch the arrows go to the neighbour page', async () => {
   stubScreen('touch')
   const { onStateChange } = await renderPager({ state: baseState({ pageSize: 25, page: 2 }) })
 

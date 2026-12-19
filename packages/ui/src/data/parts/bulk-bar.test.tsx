@@ -25,13 +25,13 @@ function config(act = vi.fn(), common = vi.fn()) {
 }
 const bar = () => screen.getByRole('region', { name: 'Acciones en lote' })
 
-it.fails('#395 nothing chosen, nothing drawn', async () => {
+it('#395 nothing chosen, nothing drawn', async () => {
   const { container } = await renderBulk({ selected: [], config: config().config })
 
   expect(container.textContent).toBe('')
 })
 
-it.fails('#395 a region «Acciones en lote» with the count as a status, in bold', async () => {
+it('#395 a region «Acciones en lote» with the count as a status, in bold', async () => {
   await renderBulk({ config: config().config })
 
   const status = within(bar()).getByRole('status')
@@ -39,13 +39,13 @@ it.fails('#395 a region «Acciones en lote» with the count as a status, in bold
   expect(status.className).toMatch(/\bfont-(semibold|bold)\b/)
 })
 
-it.fails('#395 one chosen says «1 seleccionado»', async () => {
+it('#395 one chosen says «1 seleccionado»', async () => {
   await renderBulk({ config: config().config, selected: ['m1'] })
 
   expect(within(bar()).getByRole('status').textContent).toBe('1 seleccionado')
 })
 
-it.fails("#395 the page's actions have text and come before the common ones, which are icon only", async () => {
+it("#395 the page's actions have text and come before the common ones, which are icon only", async () => {
   await renderBulk({ config: config().config })
 
   const buttons = within(bar()).getAllByRole('button')
@@ -59,7 +59,7 @@ it.fails("#395 the page's actions have text and come before the common ones, whi
   expect(within(print).getByTestId('print')).toBeTruthy()
 })
 
-it.fails('#395 a line separates the two kinds', async () => {
+it('#395 a line separates the two kinds', async () => {
   await renderBulk({ config: config().config })
 
   const separator = within(bar()).getByRole('separator')
@@ -70,7 +70,7 @@ it.fails('#395 a line separates the two kinds', async () => {
   expect(last.compareDocumentPosition(separator) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
 })
 
-it.fails('#395 a common action has a tooltip that is its name', async () => {
+it('#395 a common action has a tooltip that is its name', async () => {
   await renderBulk({ config: config().config })
 
   expect(
@@ -78,7 +78,7 @@ it.fails('#395 a common action has a tooltip that is its name', async () => {
   ).toBe('Imprimir las marcadas')
 }, 15_000)
 
-it.fails('#395 an action gets the chosen ids; what it returns stays chosen', async () => {
+it('#395 an action gets the chosen ids; what it returns stays chosen', async () => {
   const act = vi.fn<(ids: string[]) => string[]>(() => ['m2'])
   const { onSelectedChange } = await renderBulk({ config: config(act).config })
 
@@ -88,7 +88,7 @@ it.fails('#395 an action gets the chosen ids; what it returns stays chosen', asy
   expect(onSelectedChange).toHaveBeenCalledExactlyOnceWith(['m2'])
 })
 
-it.fails('#395 an action that returns nothing clears the selection', async () => {
+it('#395 an action that returns nothing clears the selection', async () => {
   const { onSelectedChange } = await renderBulk({ config: config().config })
 
   fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }))
@@ -96,7 +96,7 @@ it.fails('#395 an action that returns nothing clears the selection', async () =>
   expect(onSelectedChange).toHaveBeenCalledExactlyOnceWith([])
 })
 
-it.fails('#395 a common action gets the chosen ids too', async () => {
+it('#395 a common action gets the chosen ids too', async () => {
   const common = vi.fn(() => undefined)
   await renderBulk({ config: config(vi.fn(), common).config })
 
@@ -105,13 +105,13 @@ it.fails('#395 a common action gets the chosen ids too', async () => {
   expect(common).toHaveBeenCalledExactlyOnceWith(['m1', 'm2'])
 })
 
-it.fails('#395 there is no «Quitar selección» in the bar: the header checkbox does that', async () => {
+it('#395 there is no «Quitar selección» in the bar: the header checkbox does that', async () => {
   await renderBulk({ config: config().config })
 
   expect(screen.queryByRole('button', { name: 'Quitar selección' })).toBeNull()
 })
 
-it.fails("#395 over a table the bar has the table's background and no band of its own", async () => {
+it("#395 over a table the bar has the table's background and no band of its own", async () => {
   await renderBulk({ config: config().config })
 
   expect(bar().className).toContain('bg-surface')
