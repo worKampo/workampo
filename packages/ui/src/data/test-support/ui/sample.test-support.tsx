@@ -1,13 +1,20 @@
-import type {
-  ListConfig,
-  ListFilterGroup,
-  ListPage,
-  ListState,
-  Member,
-} from './planned-types.test-support'
+import type { ListPage } from '@workampo/protocol/list-query'
+import type { ListConfig, ListFilterGroup } from '../../config/list-config'
+import type { ListState } from '../../data-list.types'
 
 // This ticket's own sample («Miembros»), with the names the issue uses. T1 keeps its own in
 // `data/test-support/sample-list.test-support.ts`; these tests do not depend on it.
+export type Member = {
+  id: string
+  name: string
+  role: 'owner' | 'admin' | 'member'
+  active: 'yes' | 'no'
+  joined: string
+  points: number
+  email: string
+  parent: string | null
+}
+
 type Seed = { n: number; name: string; role: Member['role']; active: Member['active'] }
 
 const member = ({ n, name, role, active }: Seed): Member => ({
@@ -62,7 +69,7 @@ const TEAMS = Array.from({ length: 10 }, (_, i) => ({
 }))
 
 // Four groups, one of ten options and one single with a default: the panel goes in two levels.
-const MANY_GROUPS: ListFilterGroup[] = [
+const MANY_GROUPS: ListFilterGroup<Member>[] = [
   {
     id: 'team',
     label: 'Equipo',
@@ -89,10 +96,14 @@ const FIGURES = [
   { id: 'owners', label: 'Propietarios', set: { role: ['owner'] }, value: 1 },
 ]
 
-type ConfigOptions = Partial<ListConfig> & { manyGroups?: boolean | undefined }
+type Config = ListConfig<Member>
+// A test turns a part off with `undefined` (`search: undefined`), as a screen that leaves it out.
+type ConfigOptions = { [Key in keyof Config]?: Config[Key] | undefined } & {
+  manyGroups?: boolean | undefined
+}
 
-export function memberConfig({ manyGroups, ...over }: ConfigOptions = {}): ListConfig {
-  return {
+export function memberConfig({ manyGroups, ...over }: ConfigOptions = {}): Config {
+  const config: ConfigOptions = {
     spec: {
       sortable: ['name', 'role', 'joined', 'points'],
       defaultSort: 'name',
@@ -145,6 +156,8 @@ export function memberConfig({ manyGroups, ...over }: ConfigOptions = {}): ListC
     main: true,
     ...over,
   }
+
+  return config as Config
 }
 
 export const withFigures = (over: ConfigOptions = {}) => memberConfig({ figures: FIGURES, ...over })

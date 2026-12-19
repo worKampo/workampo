@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { loadListConfigDefaults } from '../test-support/planned.test-support'
 import { sampleConfig } from '../test-support/sample-list.test-support'
+import { resolveListConfig } from './list-config-defaults'
 
 // Ticket #395, «Configuración completa desde el principio»: every option has the prototype's default.
 const ALL_ITEMS = ['save', 'columns', 'sort', 'reset', 'export']
 
 describe('resolveListConfig defaults', () => {
   it('a list without `limit` is the main list, with the URL, every menu item, front export and views', async () => {
-    const { resolveListConfig } = await loadListConfigDefaults()
     const resolved = resolveListConfig(sampleConfig())
 
     expect(resolved.main).toBe(true)
@@ -18,13 +17,10 @@ describe('resolveListConfig defaults', () => {
   })
 
   it('the pager is on by default', async () => {
-    const { resolveListConfig } = await loadListConfigDefaults()
-
     expect(resolveListConfig(sampleConfig()).pager).toBeTruthy()
   })
 
   it('the first column is locked and no other one is', async () => {
-    const { resolveListConfig } = await loadListConfigDefaults()
     const resolved = resolveListConfig(sampleConfig())
 
     expect(resolved.columns.map((column) => column.locked === true)).toEqual([
@@ -37,7 +33,6 @@ describe('resolveListConfig defaults', () => {
   })
 
   it('a column the config locks stays locked beside the first one', async () => {
-    const { resolveListConfig } = await loadListConfigDefaults()
     const config = sampleConfig()
     const columns = config.columns.map((column) =>
       column.id === 'status' ? { ...column, locked: true } : column,
@@ -51,7 +46,6 @@ describe('resolveListConfig defaults', () => {
   })
 
   it('a list with `limit` is not main: no URL, no views, no pager, and only the sort item as its columns sort', async () => {
-    const { resolveListConfig } = await loadListConfigDefaults()
     const resolved = resolveListConfig(sampleConfig({ limit: 5 }))
 
     expect(resolved.main).toBe(false)
@@ -62,7 +56,6 @@ describe('resolveListConfig defaults', () => {
   })
 
   it('a list that is not main and whose columns do not sort has no menu items', async () => {
-    const { resolveListConfig } = await loadListConfigDefaults()
     const config = sampleConfig({ limit: 5 })
     const columns = config.columns.map(({ sort: _sort, ...column }) => column)
     const resolved = resolveListConfig({
@@ -75,7 +68,6 @@ describe('resolveListConfig defaults', () => {
   })
 
   it('`main: false` takes a list out of the main behaviour even without `limit`', async () => {
-    const { resolveListConfig } = await loadListConfigDefaults()
     const resolved = resolveListConfig(sampleConfig({ main: false }))
 
     expect(resolved.main).toBe(false)
@@ -84,7 +76,6 @@ describe('resolveListConfig defaults', () => {
   })
 
   it('what the config declares wins over the default: url, menu, export, pager, viewsOn', async () => {
-    const { resolveListConfig } = await loadListConfigDefaults()
     const resolved = resolveListConfig(
       sampleConfig({ url: false, menu: ['columns'], export: 'off', pager: false, viewsOn: false }),
     )
@@ -98,20 +89,15 @@ describe('resolveListConfig defaults', () => {
   })
 
   it('a menu that leaves `sort` out has no sort item', async () => {
-    const { resolveListConfig } = await loadListConfigDefaults()
-
     expect(resolveListConfig(sampleConfig({ menu: ['reset'] })).menu).not.toContain('sort')
     expect(resolveListConfig(sampleConfig({ limit: 3, menu: ['reset'] })).menu).toEqual(['reset'])
   })
 
   it('`url: true` on a list that is not main keeps the URL', async () => {
-    const { resolveListConfig } = await loadListConfigDefaults()
-
     expect(resolveListConfig(sampleConfig({ main: false, url: true })).url).toBe(true)
   })
 
   it('keeps what the config declares and does not change the config it was given', async () => {
-    const { resolveListConfig } = await loadListConfigDefaults()
     const config = sampleConfig({
       views: [{ id: 'all', label: 'Todos', set: {} }],
       startView: 'all',
@@ -127,7 +113,6 @@ describe('resolveListConfig defaults', () => {
   })
 
   it('a list with no columns resolves without error', async () => {
-    const { resolveListConfig } = await loadListConfigDefaults()
     const resolved = resolveListConfig(sampleConfig({ columns: [] }))
 
     expect(resolved.columns).toEqual([])
@@ -136,7 +121,6 @@ describe('resolveListConfig defaults', () => {
 
 describe('resolveListConfig sortable columns', () => {
   it('throws when a sortable column is not in `spec.sortable`, naming it', async () => {
-    const { resolveListConfig } = await loadListConfigDefaults()
     const config = sampleConfig()
     const spec = { ...config.spec, sortable: ['name', 'role', 'joined'] }
 
@@ -144,7 +128,6 @@ describe('resolveListConfig sortable columns', () => {
   })
 
   it('does not throw for a column that cannot sort, nor for a sortable key without a column', async () => {
-    const { resolveListConfig } = await loadListConfigDefaults()
     const config = sampleConfig()
     const spec = { ...config.spec, sortable: [...config.spec.sortable, 'created'] }
 

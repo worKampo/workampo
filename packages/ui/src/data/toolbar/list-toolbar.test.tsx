@@ -17,7 +17,7 @@ const MODES = {
 const follows = (a: HTMLElement, b: HTMLElement) =>
   Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
 
-it.fails('#395 search, then filters, then the table menu', async () => {
+it('#395 search, then filters, then the table menu', async () => {
   await renderToolbar()
 
   const search = screen.getByRole('searchbox', { name: 'Buscar miembro' })
@@ -27,7 +27,7 @@ it.fails('#395 search, then filters, then the table menu', async () => {
   expect(follows(filters, menu)).toBe(true)
 })
 
-it.fails('#395 a list without search or filters leaves those parts out, nothing else', async () => {
+it('#395 a list without search or filters leaves those parts out, nothing else', async () => {
   await renderToolbar({ config: memberConfig({ search: undefined, filters: undefined }) })
 
   expect(screen.queryByRole('searchbox')).toBeNull()
@@ -35,7 +35,7 @@ it.fails('#395 a list without search or filters leaves those parts out, nothing 
   expect(screen.getByRole('button', { name: 'Opciones de la tabla' })).toBeTruthy()
 })
 
-it.fails('#395 modes are a radiogroup next to the search, the chosen one checked (the first by default)', async () => {
+it('#395 modes are a radiogroup next to the search, the chosen one checked (the first by default)', async () => {
   await renderToolbar({ config: memberConfig({ modes: MODES }) })
 
   const group = screen.getByRole('radiogroup', { name: 'Vista' })
@@ -45,7 +45,7 @@ it.fails('#395 modes are a radiogroup next to the search, the chosen one checked
   expect(follows(screen.getByRole('searchbox'), group)).toBe(true)
 })
 
-it.fails('#395 the chosen mode follows the `mode` prop, and a click reports the other', async () => {
+it('#395 the chosen mode follows the `mode` prop, and a click reports the other', async () => {
   const { onModeChange } = await renderToolbar({
     config: memberConfig({ modes: MODES }),
     mode: 'table',
@@ -57,7 +57,7 @@ it.fails('#395 the chosen mode follows the `mode` prop, and a click reports the 
   expect(onModeChange).toHaveBeenCalledExactlyOnceWith('tree')
 })
 
-it.fails('#395 switching mode keeps the search and the filters: it changes no state', async () => {
+it('#395 switching mode keeps the search and the filters: it changes no state', async () => {
   const { onStateChange } = await renderToolbar({
     config: memberConfig({ modes: MODES }),
     state: baseState({ q: 'ana', f: { role: ['admin'] } }),
@@ -68,7 +68,7 @@ it.fails('#395 switching mode keeps the search and the filters: it changes no st
   expect(onStateChange).not.toHaveBeenCalled()
 })
 
-it.fails('#395 the toolbar is the same on touch: search, filters, menu', async () => {
+it('#395 the toolbar is the same on touch: search, filters, menu', async () => {
   stubScreen('touch')
   await renderToolbar()
 

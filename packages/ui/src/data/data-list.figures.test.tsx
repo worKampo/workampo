@@ -7,13 +7,13 @@ import { renderList } from './toolbar/harness.test-support'
 // is its own component in the page's subtitle. The preference is the page's (`useFiguresOpen`): the props carry it.
 const group = () => screen.queryByRole('radiogroup', { name: 'Cifras' })
 
-it.fails('#395 folded (the default): nothing is drawn of the figures', async () => {
+it('#395 folded (the default): nothing is drawn of the figures', async () => {
   await renderList({ config: withFigures() })
 
   expect(group()).toBeNull()
 })
 
-it.fails('#395 open: the cards come first in the block, before the toolbar', async () => {
+it('#395 open: the cards come first in the block, before the toolbar', async () => {
   await renderList({ config: withFigures(), figuresOpen: true })
 
   const cards = group() as HTMLElement
@@ -26,7 +26,7 @@ it.fails('#395 open: the cards come first in the block, before the toolbar', asy
   ).toBe(true)
 })
 
-it.fails('#395 open, with no filters the «all» figure is checked', async () => {
+it('#395 open, with no filters the «all» figure is checked', async () => {
   await renderList({ config: withFigures(), figuresOpen: true })
 
   expect(
@@ -36,7 +36,7 @@ it.fails('#395 open, with no filters the «all» figure is checked', async () =>
   ).toBe('true')
 })
 
-it.fails('#395 choosing a figure sets its filters, the filters button says so, and the figure stays checked', async () => {
+it('#395 choosing a figure sets its filters, the filters button says so, and the figure stays checked', async () => {
   const { onStateChange } = await renderList({ config: withFigures(), figuresOpen: true })
 
   fireEvent.click(within(group() as HTMLElement).getByRole('radio', { name: /Activos/ }))
@@ -50,7 +50,7 @@ it.fails('#395 choosing a figure sets its filters, the filters button says so, a
   ).toBe('true')
 })
 
-it.fails('#395 choosing filters by hand that equal a figure checks that figure', async () => {
+it('#395 choosing filters by hand that equal a figure checks that figure', async () => {
   await renderList({ config: withFigures(), figuresOpen: true })
   fireEvent.click(screen.getByRole('button', { name: 'Filtros' }))
   const panel = screen.getByRole('dialog', { name: 'Filtros' })
@@ -65,7 +65,7 @@ it.fails('#395 choosing filters by hand that equal a figure checks that figure',
   ).toBe('true')
 })
 
-it.fails('#395 a list with no `figures` never draws them, open or not', async () => {
+it('#395 a list with no `figures` never draws them, open or not', async () => {
   await renderList({ config: memberConfig(), figuresOpen: true })
 
   expect(group()).toBeNull()

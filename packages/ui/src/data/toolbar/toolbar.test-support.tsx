@@ -1,21 +1,18 @@
 import { render } from '@testing-library/react'
 import { vi } from 'vitest'
+import type { ListState } from '../data-list.types'
 import { LABELS } from '../test-support/labels.test-support'
 import {
-  loadListSearch,
-  loadListToolbar,
-  loadTableMenu,
-} from '../test-support/ui/planned.test-support'
-import type {
-  ListSearchProps,
-  ListState,
-  ListToolbarProps,
-  TableMenuProps,
-} from '../test-support/ui/planned-types.test-support'
-import { baseState, COUNTS, memberConfig } from '../test-support/ui/sample.test-support'
+  baseState,
+  COUNTS,
+  type Member,
+  memberConfig,
+} from '../test-support/ui/sample.test-support'
+import { ListSearch, type ListSearchProps } from './list-search'
+import { ListToolbar, type ListToolbarProps } from './list-toolbar'
+import { TableMenu, type TableMenuProps } from './table-menu'
 
-export async function renderSearch(options: Partial<ListSearchProps> = {}) {
-  const ListSearch = await loadListSearch()
+export async function renderSearch(options: Partial<ListSearchProps<Member>> = {}) {
   const onStateChange = vi.fn<(next: ListState) => void>()
   const view = render(
     <ListSearch
@@ -30,8 +27,7 @@ export async function renderSearch(options: Partial<ListSearchProps> = {}) {
   return { ...view, onStateChange }
 }
 
-export async function renderMenu(options: Partial<TableMenuProps> = {}) {
-  const TableMenu = await loadTableMenu()
+export async function renderMenu(options: Partial<TableMenuProps<Member>> = {}) {
   const onStateChange = vi.fn<(next: ListState) => void>()
   const view = render(
     <TableMenu
@@ -46,8 +42,7 @@ export async function renderMenu(options: Partial<TableMenuProps> = {}) {
   return { ...view, onStateChange }
 }
 
-export async function renderToolbar(options: Partial<ListToolbarProps> = {}) {
-  const ListToolbar = await loadListToolbar()
+export async function renderToolbar(options: Partial<ListToolbarProps<Member>> = {}) {
   const onStateChange = vi.fn<(next: ListState) => void>()
   const onModeChange = vi.fn<(id: string) => void>()
   const view = render(

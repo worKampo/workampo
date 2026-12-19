@@ -17,7 +17,7 @@ afterEach(unstubScreen)
 const header = (name: string) => screen.getByRole('columnheader', { name })
 const BIG = page({ total: 120 })
 
-it.fails('#395 the block runs: toolbar, then the table, then the pager, in one container 8 px apart', async () => {
+it('#395 the block runs: toolbar, then the table, then the pager, in one container 8 px apart', async () => {
   const { container } = await renderList({ data: BIG, state: baseState({ pageSize: 25 }) })
 
   const search = screen.getByRole('searchbox')
@@ -34,20 +34,20 @@ it.fails('#395 the block runs: toolbar, then the table, then the pager, in one c
   ).toBe(true)
 })
 
-it.fails("#395 the table shows the page's rows and the pager the server's total, not the rows drawn", async () => {
+it("#395 the table shows the page's rows and the pager the server's total, not the rows drawn", async () => {
   await renderList({ data: BIG, state: baseState({ pageSize: 25 }) })
 
   expect(screen.getAllByRole('row')).toHaveLength(1 + 6)
   expect(screen.getByText('1–25 de 120')).toBeTruthy()
 })
 
-it.fails('#395 the default sort is marked from the first load', async () => {
+it('#395 the default sort is marked from the first load', async () => {
   await renderList()
 
   expect(header('Nombre').getAttribute('aria-sort')).toBe('ascending')
 })
 
-it.fails('#395 typing in the search sets `q` and goes to page 1', async () => {
+it('#395 typing in the search sets `q` and goes to page 1', async () => {
   const { onStateChange } = await renderList({ state: baseState({ page: 3 }) })
 
   fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar miembro' }), {
@@ -59,7 +59,7 @@ it.fails('#395 typing in the search sets `q` and goes to page 1', async () => {
   )
 })
 
-it.fails('#395 a click on a header sorts, descending on the second click, never unsorted', async () => {
+it('#395 a click on a header sorts, descending on the second click, never unsorted', async () => {
   const { onStateChange } = await renderList()
 
   fireEvent.click(within(header('Nombre')).getByRole('button'))
@@ -69,7 +69,7 @@ it.fails('#395 a click on a header sorts, descending on the second click, never 
   expect(header('Nombre').getAttribute('aria-sort')).toBe('ascending')
 })
 
-it.fails('#395 applying the filters panel sets `f` from page 1, and the button then names them', async () => {
+it('#395 applying the filters panel sets `f` from page 1, and the button then names them', async () => {
   const { onStateChange } = await renderList({ state: baseState({ page: 2 }) })
   fireEvent.click(screen.getByRole('button', { name: 'Filtros' }))
   const panel = screen.getByRole('dialog', { name: 'Filtros' })
@@ -84,7 +84,7 @@ it.fails('#395 applying the filters panel sets `f` from page 1, and the button t
   expect(screen.getByRole('button', { name: 'Filtros: Miembro, Activo' })).toBeTruthy()
 })
 
-it.fails("#395 «Mostrar N» in the panel asks the page for the draft's total through `draftTotal`", async () => {
+it("#395 «Mostrar N» in the panel asks the page for the draft's total through `draftTotal`", async () => {
   await renderList({ draftTotal: (f) => (f.role ? 3 : 6) })
   fireEvent.click(screen.getByRole('button', { name: 'Filtros' }))
   const panel = screen.getByRole('dialog', { name: 'Filtros' })
@@ -94,7 +94,7 @@ it.fails("#395 «Mostrar N» in the panel asks the page for the draft's total th
   expect(within(panel).getByRole('button', { name: 'Mostrar 3' })).toBeTruthy()
 })
 
-it.fails('#395 a new page size resets the page', async () => {
+it('#395 a new page size resets the page', async () => {
   const { onStateChange } = await renderList({
     data: BIG,
     state: baseState({ pageSize: 25, page: 3 }),
@@ -107,7 +107,7 @@ it.fails('#395 a new page size resets the page', async () => {
   expect(onStateChange).toHaveBeenCalledExactlyOnceWith(baseState({ pageSize: 50, page: 1 }))
 })
 
-it.fails('#395 a page click sets the page and keeps all else', async () => {
+it('#395 a page click sets the page and keeps all else', async () => {
   const state = baseState({ pageSize: 25, q: 'a', f: { role: ['admin'] } })
   const { onStateChange } = await renderList({ data: BIG, state })
 
@@ -116,7 +116,7 @@ it.fails('#395 a page click sets the page and keeps all else', async () => {
   expect(onStateChange).toHaveBeenCalledExactlyOnceWith({ ...state, page: 2 })
 })
 
-it.fails('#395 hiding a column in the menu redraws the table without it', async () => {
+it('#395 hiding a column in the menu redraws the table without it', async () => {
   await renderList({ state: baseState({ hidden: [] }) })
   fireEvent.keyDown(screen.getByRole('button', { name: 'Opciones de la tabla' }), { key: 'Enter' })
   fireEvent.keyDown(await screen.findByRole('menuitem', { name: 'Columnas visibles' }), {
@@ -128,7 +128,7 @@ it.fails('#395 hiding a column in the menu redraws the table without it', async 
   expect(screen.queryByRole('columnheader', { name: 'Puntos' })).toBeNull()
 })
 
-it.fails('#395 no results: the table gives way to «Sin resultados» with its button, and the pager is gone', async () => {
+it('#395 no results: the table gives way to «Sin resultados» with its button, and the pager is gone', async () => {
   const { onStateChange } = await renderList({
     data: page({ items: [], total: 0 }),
     state: baseState({ q: 'zzz' }),
@@ -141,7 +141,7 @@ it.fails('#395 no results: the table gives way to «Sin resultados» with its bu
   expect(onStateChange).toHaveBeenCalledExactlyOnceWith(baseState())
 })
 
-it.fails('#395 no results with filters says «Borrar filtros»', async () => {
+it('#395 no results with filters says «Borrar filtros»', async () => {
   await renderList({
     data: page({ items: [], total: 0 }),
     state: baseState({ f: { role: ['owner'] } }),
@@ -150,14 +150,14 @@ it.fails('#395 no results with filters says «Borrar filtros»', async () => {
   expect(screen.getByRole('button', { name: 'Borrar filtros' })).toBeTruthy()
 })
 
-it.fails('#395 while the first page has not arrived (`data` undefined) the toolbar is there and no empty state is shown', async () => {
+it('#395 while the first page has not arrived (`data` undefined) the toolbar is there and no empty state is shown', async () => {
   await renderList({ data: undefined })
 
   expect(screen.getByRole('searchbox')).toBeTruthy()
   expect(screen.queryByRole('heading', { name: 'Ningún miembro coincide' })).toBeNull()
 })
 
-it.fails("#395 a short list (a drawer's) turns the parts off with no other markup: no search, filters, menu or pager", async () => {
+it("#395 a short list (a drawer's) turns the parts off with no other markup: no search, filters, menu or pager", async () => {
   await renderList({
     config: memberConfig({
       main: false,
@@ -176,13 +176,13 @@ it.fails("#395 a short list (a drawer's) turns the parts off with no other marku
   expect(screen.getAllByRole('row')).toHaveLength(7)
 })
 
-it.fails('#395 a list with `pager: false` has no pager even with many rows', async () => {
+it('#395 a list with `pager: false` has no pager even with many rows', async () => {
   await renderList({ data: BIG, config: memberConfig({ pager: false }) })
 
   expect(screen.queryByRole('navigation', { name: 'Paginación' })).toBeNull()
 })
 
-it.fails('#395 a list that opens with `start` filters shows them as the state says (the page owns the start)', async () => {
+it('#395 a list that opens with `start` filters shows them as the state says (the page owns the start)', async () => {
   await renderList({
     config: withFigures({ start: { active: ['yes'] } }),
     state: baseState({ f: { active: ['yes'] } }),

@@ -1,7 +1,11 @@
 import { screen, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
-import type { Member } from '../test-support/ui/planned-types.test-support'
-import { baseState, MEMBERS, memberConfig } from '../test-support/ui/sample.test-support'
+import {
+  baseState,
+  MEMBERS,
+  type Member,
+  memberConfig,
+} from '../test-support/ui/sample.test-support'
 import { bodyRows } from '../test-support/ui/sample-screen.test-support'
 import { renderTable } from './table.test-support'
 

@@ -15,10 +15,17 @@ type TableHeadProps<Row> = {
   select?:
     | { checked: boolean | 'indeterminate'; tip: string; onChange: (checked: boolean) => void }
     | undefined
+  // The bulk bar sits on top of the table: the head sticks under it, square, and the bar's line is its top.
+  underBar?: boolean | undefined
 }
 
-const th =
-  'h-10 whitespace-nowrap border-b border-border bg-table-head px-3 text-left text-xs font-medium text-text-2'
+const cell =
+  'sticky z-3 h-10 whitespace-nowrap border-b border-border bg-table-head px-3 text-left text-xs font-medium text-text-2'
+// Stuck 8 px below the top, the head reads as the frame's top (its own line and corners) with a band of the page's
+// colour above it; at rest the frame clips that band. Under the bulk bar (8 + 50 px) it is square and has no band.
+const ALONE =
+  'top-2 border-t shadow-(--shadow-table-band) first:rounded-ss-lg first:shadow-(--shadow-table-band-start) last:rounded-se-lg last:shadow-(--shadow-table-band-end)'
+const UNDER_BAR = 'top-14.5'
 
 export function TableHead<Row>({
   columns,
@@ -27,7 +34,9 @@ export function TableHead<Row>({
   labels,
   sortable,
   select,
+  underBar = false,
 }: TableHeadProps<Row>) {
+  const th = cx(cell, underBar ? UNDER_BAR : ALONE)
   const current = state.sort.replace(/^-/, '')
   const descending = state.sort.startsWith('-')
 

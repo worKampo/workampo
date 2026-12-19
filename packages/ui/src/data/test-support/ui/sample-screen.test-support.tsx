@@ -38,8 +38,6 @@ export function openMenu(name: string) {
   return screen.findByRole('menu')
 }
 
-export const names = (rows: HTMLElement[]) => rows.map((row) => row.textContent ?? '')
-
 export const rowOf = (name: string) => screen.getByRole('row', { name: new RegExp(name) })
 
 export const bodyRows = () => screen.getAllByRole('row').slice(1)

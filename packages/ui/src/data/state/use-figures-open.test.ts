@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { loadUseFiguresOpen } from '../test-support/planned.test-support'
+import { useFiguresOpen } from './use-figures-open'
 
 // Ticket #395, «Cifras»: folded by default, open or folded is the person's preference, kept in `localStorage`
 afterEach(() => {
@@ -10,14 +10,12 @@ afterEach(() => {
 
 describe('useFiguresOpen', () => {
   it('is folded by default', async () => {
-    const { useFiguresOpen } = await loadUseFiguresOpen()
     const { result } = renderHook(() => useFiguresOpen('team'))
 
     expect(result.current[0]).toBe(false)
   })
 
   it('opens, and stays open for the next visit under `wk.figures.<key>`', async () => {
-    const { useFiguresOpen } = await loadUseFiguresOpen()
     const first = renderHook(() => useFiguresOpen('team'))
     act(() => first.result.current[1](true))
 
@@ -31,7 +29,6 @@ describe('useFiguresOpen', () => {
   })
 
   it('folds again and stays folded for the next visit', async () => {
-    const { useFiguresOpen } = await loadUseFiguresOpen()
     const first = renderHook(() => useFiguresOpen('team'))
     act(() => first.result.current[1](true))
     act(() => first.result.current[1](false))
@@ -42,7 +39,6 @@ describe('useFiguresOpen', () => {
   })
 
   it('each list has its own preference', async () => {
-    const { useFiguresOpen } = await loadUseFiguresOpen()
     const team = renderHook(() => useFiguresOpen('team'))
     act(() => team.result.current[1](true))
     const history = renderHook(() => useFiguresOpen('history'))
@@ -52,7 +48,6 @@ describe('useFiguresOpen', () => {
   })
 
   it('survives a storage that throws on read and on write: folded, and it still opens in memory', async () => {
-    const { useFiguresOpen } = await loadUseFiguresOpen()
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('blocked')
     })
@@ -69,7 +64,6 @@ describe('useFiguresOpen', () => {
   })
 
   it('survives a missing localStorage (privacy mode)', async () => {
-    const { useFiguresOpen } = await loadUseFiguresOpen()
     vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
       throw new Error('denied')
     })

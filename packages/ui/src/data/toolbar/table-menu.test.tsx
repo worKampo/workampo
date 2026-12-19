@@ -14,7 +14,7 @@ afterEach(unstubScreen)
 // #395, «Menú «…»»: only the table's tools; «Restablecer tabla» only when edited; empty, it is not drawn.
 const trigger = () => screen.queryByRole('button', { name: 'Opciones de la tabla' })
 
-it.fails('#395 the «…» is an icon button named «Opciones de la tabla» with that tooltip, and opens a menu', async () => {
+it('#395 the «…» is an icon button named «Opciones de la tabla» with that tooltip, and opens a menu', async () => {
   await renderMenu()
 
   const button = screen.getByRole('button', { name: 'Opciones de la tabla' })
@@ -24,7 +24,7 @@ it.fails('#395 the «…» is an icon button named «Opciones de la tabla» with
   expect(menu).toBeTruthy()
 }, 15_000)
 
-it.fails('#395 on desktop the menu has «Columnas visibles ›» and not «Ordenar por»', async () => {
+it('#395 on desktop the menu has «Columnas visibles ›» and not «Ordenar por»', async () => {
   await renderMenu()
   await openMenu('Opciones de la tabla')
 
@@ -34,7 +34,7 @@ it.fails('#395 on desktop the menu has «Columnas visibles ›» and not «Orden
   expect(screen.queryByRole('menuitem', { name: 'Ordenar por' })).toBeNull()
 })
 
-it.fails('#395 on touch the menu has «Ordenar por ›» and not «Columnas visibles»', async () => {
+it('#395 on touch the menu has «Ordenar por ›» and not «Columnas visibles»', async () => {
   stubScreen('touch')
   await renderMenu()
   await openMenu('Opciones de la tabla')
@@ -45,14 +45,14 @@ it.fails('#395 on touch the menu has «Ordenar por ›» and not «Columnas visi
   expect(screen.queryByRole('menuitem', { name: 'Columnas visibles' })).toBeNull()
 })
 
-it.fails('#395 «Restablecer tabla» is not there while the table is as it opened', async () => {
+it('#395 «Restablecer tabla» is not there while the table is as it opened', async () => {
   await renderMenu({ state: baseState() })
   await openMenu('Opciones de la tabla')
 
   expect(screen.queryByRole('menuitem', { name: 'Restablecer tabla' })).toBeNull()
 })
 
-it.fails('#395 «Restablecer tabla» appears with any change: search, sort, filters, page size or columns', async () => {
+it('#395 «Restablecer tabla» appears with any change: search, sort, filters, page size or columns', async () => {
   for (const edit of [
     { q: 'ana' },
     { sort: '-name' },
@@ -68,7 +68,7 @@ it.fails('#395 «Restablecer tabla» appears with any change: search, sort, filt
   }
 })
 
-it.fails("#395 «Restablecer tabla» goes back to the table's own state: default sort, no filters, its start filters, its hidden columns", async () => {
+it("#395 «Restablecer tabla» goes back to the table's own state: default sort, no filters, its start filters, its hidden columns", async () => {
   const config = memberConfig({ start: { active: ['yes'] } })
   const { onStateChange } = await renderMenu({
     config,
@@ -88,19 +88,19 @@ it.fails("#395 «Restablecer tabla» goes back to the table's own state: default
   expect(onStateChange).toHaveBeenCalledExactlyOnceWith(baseState({ f: { active: ['yes'] } }))
 })
 
-it.fails('#395 with nothing to offer the «…» is not drawn: a short list with no sort, no columns and nothing edited', async () => {
+it('#395 with nothing to offer the «…» is not drawn: a short list with no sort, no columns and nothing edited', async () => {
   await renderMenu({ config: memberConfig({ main: false, limit: 5, columns: plainColumns() }) })
 
   expect(trigger()).toBeNull()
 })
 
-it.fails('#395 a menu that leaves out what applies here is not drawn: desktop with only the sort item', async () => {
+it('#395 a menu that leaves out what applies here is not drawn: desktop with only the sort item', async () => {
   await renderMenu({ config: memberConfig({ menu: ['sort'] }) })
 
   expect(trigger()).toBeNull()
 })
 
-it.fails('#395 a short list (not main) has no menu items by default, but its sort stays on touch', async () => {
+it('#395 a short list (not main) has no menu items by default, but its sort stays on touch', async () => {
   stubScreen('touch')
   await renderMenu({ config: memberConfig({ main: false, limit: 5 }) })
   await openMenu('Opciones de la tabla')
@@ -109,7 +109,7 @@ it.fails('#395 a short list (not main) has no menu items by default, but its sor
   expect(screen.queryByRole('menuitem', { name: 'Restablecer tabla' })).toBeNull()
 })
 
-it.fails('#395 `menu` leaving out `sort` (the tree) leaves it out on touch', async () => {
+it('#395 `menu` leaving out `sort` (the tree) leaves it out on touch', async () => {
   stubScreen('touch')
   await renderMenu({ config: memberConfig({ menu: ['reset'] }), state: baseState({ q: 'a' }) })
   await openMenu('Opciones de la tabla')
@@ -118,7 +118,7 @@ it.fails('#395 `menu` leaving out `sort` (the tree) leaves it out on touch', asy
   expect(screen.getByRole('menuitem', { name: 'Restablecer tabla' })).toBeTruthy()
 })
 
-it.fails('#395 every item has an icon and its text, so the texts line up', async () => {
+it('#395 every item has an icon and its text, so the texts line up', async () => {
   await renderMenu({ state: baseState({ q: 'a' }) })
   await openMenu('Opciones de la tabla')
 

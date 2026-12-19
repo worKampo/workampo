@@ -8,13 +8,13 @@ const build = (act: (ids: string[]) => string[] | undefined = vi.fn()) =>
   memberConfig({ select: { bulk: [{ id: 'invite', label: 'Reenviar invitación', act }] } })
 const bar = () => screen.queryByRole('region', { name: 'Acciones en lote' })
 
-it.fails('#395 no bulk bar until a row is chosen', async () => {
+it('#395 no bulk bar until a row is chosen', async () => {
   await renderList({ config: build() })
 
   expect(bar()).toBeNull()
 })
 
-it.fails('#395 choosing rows draws the bar with the count, above the table', async () => {
+it('#395 choosing rows draws the bar with the count, above the table', async () => {
   await renderList({ config: build() })
 
   fireEvent.click(screen.getByRole('checkbox', { name: 'Seleccionar Ana Pérez' }))
@@ -29,7 +29,7 @@ it.fails('#395 choosing rows draws the bar with the count, above the table', asy
   ).toBe(true)
 })
 
-it.fails('#395 the header checkbox chooses the page and a second click clears it, closing the bar', async () => {
+it('#395 the header checkbox chooses the page and a second click clears it, closing the bar', async () => {
   await renderList({ config: build() })
 
   fireEvent.click(screen.getByRole('checkbox', { name: 'Seleccionar todos' }))
@@ -41,7 +41,7 @@ it.fails('#395 the header checkbox chooses the page and a second click clears it
   expect(bar()).toBeNull()
 })
 
-it.fails('#395 a bulk action gets the chosen ids and, returning nothing, clears the selection', async () => {
+it('#395 a bulk action gets the chosen ids and, returning nothing, clears the selection', async () => {
   const act = vi.fn<(ids: string[]) => string[] | undefined>()
   await renderList({ config: build(act) })
   fireEvent.click(screen.getByRole('checkbox', { name: 'Seleccionar Ana Pérez' }))
@@ -52,7 +52,7 @@ it.fails('#395 a bulk action gets the chosen ids and, returning nothing, clears 
   expect(bar()).toBeNull()
 })
 
-it.fails('#395 an action that returns ids keeps those chosen', async () => {
+it('#395 an action that returns ids keeps those chosen', async () => {
   await renderList({ config: build(() => ['m2']) })
   fireEvent.click(screen.getByRole('checkbox', { name: 'Seleccionar Ana Pérez' }))
   fireEvent.click(screen.getByRole('checkbox', { name: 'Seleccionar Carla Gil' }))
@@ -65,7 +65,7 @@ it.fails('#395 an action that returns ids keeps those chosen', async () => {
   ).toBe(true)
 })
 
-it.fails('#395 changing the query (a filter, the search) clears the selection: the list is asked again', async () => {
+it('#395 changing the query (a filter, the search) clears the selection: the list is asked again', async () => {
   await renderList({ config: build() })
   fireEvent.click(screen.getByRole('checkbox', { name: 'Seleccionar Ana Pérez' }))
 

@@ -7,7 +7,7 @@ import { renderRoute } from './toolbar/harness.test-support'
 // the same table. The codec is T1's; these tests go through the props.
 const header = (name: string) => screen.getByRole('columnheader', { name })
 
-it.fails('#395 an empty URL draws the default table: default sort marked, no filters, 50 rows a page', async () => {
+it('#395 an empty URL draws the default table: default sort marked, no filters, 50 rows a page', async () => {
   await renderRoute({})
 
   expect(header('Nombre').getAttribute('aria-sort')).toBe('ascending')
@@ -18,7 +18,7 @@ it.fails('#395 an empty URL draws the default table: default sort marked, no fil
   expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('')
 })
 
-it.fails('#395 the URL says everything: search, sort, page size, columns and filters come back drawn', async () => {
+it('#395 the URL says everything: search, sort, page size, columns and filters come back drawn', async () => {
   await renderRoute({
     q: 'ana',
     sort: '-joined',
@@ -41,7 +41,7 @@ it.fails('#395 the URL says everything: search, sort, page size, columns and fil
   expect(screen.getByRole('button', { name: 'Filtros (3)' })).toBeTruthy()
 })
 
-it.fails('#395 a value the page does not know is ignored, never an error', async () => {
+it('#395 a value the page does not know is ignored, never an error', async () => {
   await renderRoute({
     sort: '-nope',
     pageSize: '7',
@@ -57,7 +57,7 @@ it.fails('#395 a value the page does not know is ignored, never an error', async
   expect(screen.getByRole('button', { name: 'Filtros' })).toBeTruthy()
 })
 
-it.fails('#395 a click on a header writes `sort`, and the default sort is never written', async () => {
+it('#395 a click on a header writes `sort`, and the default sort is never written', async () => {
   const { writes } = await renderRoute({})
 
   fireEvent.click(within(header('Rol')).getByRole('button'))
@@ -68,7 +68,7 @@ it.fails('#395 a click on a header writes `sort`, and the default sort is never 
   expect(header('Nombre').getAttribute('aria-sort')).toBe('ascending')
 })
 
-it.fails('#395 the filters, the search and the page size go to the URL without their defaults', async () => {
+it('#395 the filters, the search and the page size go to the URL without their defaults', async () => {
   const { writes } = await renderRoute({})
   fireEvent.click(screen.getByRole('button', { name: 'Filtros' }))
   const panel = screen.getByRole('dialog', { name: 'Filtros' })
@@ -84,7 +84,7 @@ it.fails('#395 the filters, the search and the page size go to the URL without t
   expect(writes.at(-1)).toEqual({ pageSize: '25', 'f.role': 'owner,admin' })
 })
 
-it.fails('#395 the shown columns go to `cols`, the default hidden ones left out until changed', async () => {
+it('#395 the shown columns go to `cols`, the default hidden ones left out until changed', async () => {
   const { writes } = await renderRoute({})
   fireEvent.keyDown(screen.getByRole('button', { name: 'Opciones de la tabla' }), { key: 'Enter' })
   fireEvent.keyDown(await screen.findByRole('menuitem', { name: 'Columnas visibles' }), {
@@ -96,7 +96,7 @@ it.fails('#395 the shown columns go to `cols`, the default hidden ones left out 
   expect(writes.at(-1)).toEqual({ cols: 'name,role,joined' })
 })
 
-it.fails('#395 round trip: what one render wrote, a fresh render of the same URL draws the same', async () => {
+it('#395 round trip: what one render wrote, a fresh render of the same URL draws the same', async () => {
   const first = await renderRoute({})
   fireEvent.click(within(header('Alta')).getByRole('button'))
   fireEvent.click(within(header('Alta')).getByRole('button'))
@@ -111,7 +111,7 @@ it.fails('#395 round trip: what one render wrote, a fresh render of the same URL
   expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('lu')
 })
 
-it.fails("#395 the page's other params are not the table's: a route with `view=` or `tab=` still draws the default table", async () => {
+it("#395 the page's other params are not the table's: a route with `view=` or `tab=` still draws the default table", async () => {
   await renderRoute({ tab: 'x', other: ['a', 'b'] })
 
   expect(header('Nombre').getAttribute('aria-sort')).toBe('ascending')

@@ -1,3 +1,4 @@
+import { cx } from '../../_shared/cx'
 import { useWide } from '../../_shared/use-wide'
 import type { ListConfig } from '../config/list-config'
 import { resolveListConfig } from '../config/list-config-defaults'
@@ -22,11 +23,14 @@ export type DataTableProps<Row> = {
   // A record's drawer is open: the flash waits.
   holdFlash?: boolean | undefined
   removing?: string[] | undefined
+  // The bulk bar is drawn on top: the frame gives it its top edge and the head sticks under it.
+  underBar?: boolean | undefined
 }
 
 // The rows of a list: a table on desktop, cards on touch. It never sorts or selects by itself: the page owns both.
 export function DataTable<Row>(props: DataTableProps<Row>) {
   const { state, onStateChange, labels, rows, mode, kept, holdFlash = false, removing = [] } = props
+  const underBar = props.underBar ?? false
   const config = resolveListConfig(props.config)
   const wide = useWide()
   const tree = mode === 'tree' && config.tree !== undefined
@@ -56,18 +60,26 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         onToggle={toggle}
         flash={!holdFlash}
         removing={removing}
+        underBar={underBar}
       />
     )
 
   return (
-    <div className="overflow-clip rounded-lg border border-border bg-surface">
-      <table className="w-full table-fixed border-collapse">
+    // The head draws the frame's top line, so the frame clips the head's band while it is not stuck.
+    <div
+      className={cx(
+        'overflow-clip rounded-lg border border-t-0 border-border bg-surface',
+        underBar && 'rounded-t-none',
+      )}
+    >
+      <table className="w-full table-fixed border-separate border-spacing-0">
         <TableHead
           columns={columns}
           state={state}
           onStateChange={onStateChange}
           labels={labels}
           sortable={!tree}
+          underBar={underBar}
           select={
             select && {
               checked: headerState,

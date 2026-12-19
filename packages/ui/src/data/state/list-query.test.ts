@@ -1,15 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { loadListQuery, loadListState } from '../test-support/planned.test-support'
 import { sampleConfig } from '../test-support/sample-list.test-support'
+import { listStateToQuery } from './list-query'
+import { defaultListState } from './list-state'
 
 // Ticket #395, «El estado de la tabla va y vuelve de la URL y de la API con el contrato de listados» (#394):
 const config = sampleConfig()
 
 describe('listStateToQuery', () => {
   it("the list at rest asks with the spec's defaults, the single group with its default value", async () => {
-    const { listStateToQuery } = await loadListQuery()
-    const { defaultListState } = await loadListState()
-
     expect(listStateToQuery(config, defaultListState(config))).toEqual({
       page: 1,
       pageSize: 50,
@@ -20,7 +18,6 @@ describe('listStateToQuery', () => {
   })
 
   it('carries the search, sort, page and page size as the API names them', async () => {
-    const { listStateToQuery } = await loadListQuery()
     const query = listStateToQuery(config, {
       q: 'Zoë 山田',
       sort: '-joined',
@@ -34,7 +31,6 @@ describe('listStateToQuery', () => {
   })
 
   it("carries the filters, drops the empty groups and keeps a single group's other value", async () => {
-    const { listStateToQuery } = await loadListQuery()
     const query = listStateToQuery(config, {
       q: '',
       sort: 'name',
@@ -48,7 +44,6 @@ describe('listStateToQuery', () => {
   })
 
   it('a single group on its default still comes out, resolved by the spec', async () => {
-    const { listStateToQuery } = await loadListQuery()
     const query = listStateToQuery(config, {
       q: '',
       sort: 'name',
@@ -62,7 +57,6 @@ describe('listStateToQuery', () => {
   })
 
   it("does not send the hidden columns nor any key beyond the contract's five", async () => {
-    const { listStateToQuery } = await loadListQuery()
     const query = listStateToQuery(config, {
       q: '',
       sort: 'name',
@@ -76,7 +70,6 @@ describe('listStateToQuery', () => {
   })
 
   it("resolves with the list's own spec: another default sort and another single default", async () => {
-    const { listStateToQuery } = await loadListQuery()
     const spec = {
       ...config.spec,
       defaultSort: '-joined',
@@ -100,7 +93,6 @@ describe('listStateToQuery', () => {
   })
 
   it('a list with no filters sends none', async () => {
-    const { listStateToQuery } = await loadListQuery()
     const spec = { ...config.spec, filters: {} }
     const { filters: _filters, ...rest } = sampleConfig()
     const plain = { ...rest, spec }

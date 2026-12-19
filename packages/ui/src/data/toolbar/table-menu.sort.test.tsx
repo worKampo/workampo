@@ -19,7 +19,7 @@ async function openSort(options: Parameters<typeof renderMenu>[0] = {}) {
 const radio = (name: string) => screen.getByRole('menuitemradio', { name })
 const sub = () => screen.getAllByRole('menu')[1] as HTMLElement
 
-it.fails('#395 the sortable columns are radios, the sorted one checked: the default sort from the first load', async () => {
+it('#395 the sortable columns are radios, the sorted one checked: the default sort from the first load', async () => {
   await openSort({ state: baseState({ sort: 'name' }) })
 
   const by = within(screen.getByRole('group', { name: 'Ordenar por' })).getAllByRole(
@@ -34,14 +34,14 @@ it.fails('#395 the sortable columns are radios, the sorted one checked: the defa
   ])
 })
 
-it.fails('#395 a line, then the group «Dirección»', async () => {
+it('#395 a line, then the group «Dirección»', async () => {
   await openSort()
 
   expect(within(sub()).getByRole('separator')).toBeTruthy()
   expect(within(sub()).getByRole('group', { name: 'Dirección' })).toBeTruthy()
 })
 
-it.fails('#395 a text column: «Ascendente» / «Descendente», the sorted direction checked', async () => {
+it('#395 a text column: «Ascendente» / «Descendente», the sorted direction checked', async () => {
   await openSort({ state: baseState({ sort: 'name' }) })
 
   const direction = within(screen.getByRole('group', { name: 'Dirección' })).getAllByRole(
@@ -51,7 +51,7 @@ it.fails('#395 a text column: «Ascendente» / «Descendente», the sorted direc
   expect(direction.map((item) => item.getAttribute('aria-checked'))).toEqual(['true', 'false'])
 })
 
-it.fails('#395 a date column: «Más antiguos primero» / «Más recientes primero»', async () => {
+it('#395 a date column: «Más antiguos primero» / «Más recientes primero»', async () => {
   await openSort({ state: baseState({ sort: '-joined' }) })
 
   const direction = within(screen.getByRole('group', { name: 'Dirección' })).getAllByRole(
@@ -64,7 +64,7 @@ it.fails('#395 a date column: «Más antiguos primero» / «Más recientes prime
   expect(direction.map((item) => item.getAttribute('aria-checked'))).toEqual(['false', 'true'])
 })
 
-it.fails('#395 a number column: «Menor a mayor» / «Mayor a menor»', async () => {
+it('#395 a number column: «Menor a mayor» / «Mayor a menor»', async () => {
   await openSort({ state: baseState({ sort: 'points' }) })
 
   expect(
@@ -74,7 +74,7 @@ it.fails('#395 a number column: «Menor a mayor» / «Mayor a menor»', async ()
   ).toEqual(['Menor a mayor', 'Mayor a menor'])
 })
 
-it.fails('#395 a state column uses the text words', async () => {
+it('#395 a state column uses the text words', async () => {
   await openSort({ state: baseState({ sort: 'role' }) })
 
   expect(
@@ -84,7 +84,7 @@ it.fails('#395 a state column uses the text words', async () => {
   ).toEqual(['Ascendente', 'Descendente'])
 })
 
-it.fails('#395 «Dirección» is never disabled: there is always a sort', async () => {
+it('#395 «Dirección» is never disabled: there is always a sort', async () => {
   await openSort()
 
   for (const item of within(screen.getByRole('group', { name: 'Dirección' })).getAllByRole(
@@ -93,7 +93,7 @@ it.fails('#395 «Dirección» is never disabled: there is always a sort', async 
     expect(item.getAttribute('aria-disabled')).not.toBe('true')
 })
 
-it.fails('#395 picking a column keeps the direction and goes back to page 1', async () => {
+it('#395 picking a column keeps the direction and goes back to page 1', async () => {
   const state = baseState({ sort: '-name', page: 3, q: 'a' })
   const { onStateChange } = await openSort({ state })
 
@@ -102,7 +102,7 @@ it.fails('#395 picking a column keeps the direction and goes back to page 1', as
   expect(onStateChange).toHaveBeenCalledExactlyOnceWith({ ...state, sort: '-points', page: 1 })
 })
 
-it.fails('#395 picking a direction keeps the column', async () => {
+it('#395 picking a direction keeps the column', async () => {
   const { onStateChange } = await openSort({ state: baseState({ sort: 'name' }) })
 
   fireEvent.click(radio('Descendente'))
@@ -110,7 +110,7 @@ it.fails('#395 picking a direction keeps the column', async () => {
   expect(onStateChange).toHaveBeenCalledExactlyOnceWith(baseState({ sort: '-name' }))
 })
 
-it.fails('#395 picking «Más antiguos primero» sorts the date ascending, «Más recientes primero» descending', async () => {
+it('#395 picking «Más antiguos primero» sorts the date ascending, «Más recientes primero» descending', async () => {
   const { onStateChange } = await openSort({ state: baseState({ sort: 'joined' }) })
 
   fireEvent.click(radio('Más recientes primero'))

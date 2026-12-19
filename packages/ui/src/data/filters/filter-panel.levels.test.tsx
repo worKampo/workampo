@@ -26,7 +26,7 @@ it('#395 past 3 filters the panel opens on the index: one row per filter with wh
 it('#395 a group of more than 8 options alone makes two levels, even with 3 filters or fewer', async () => {
   const config = memberConfig({ manyGroups: true })
   await renderPanel({
-    config: { ...config, filters: config.filters?.filter((g) => g.id === 'team') },
+    config: { ...config, filters: (config.filters ?? []).filter((g) => g.id === 'team') },
   })
 
   expect(within(panel()).queryAllByRole('checkbox')).toHaveLength(0)
@@ -38,7 +38,7 @@ it('#395 with 3 filters or fewer and short groups everything is one level (no in
   await renderPanel({
     config: {
       ...config,
-      filters: config.filters?.filter((g) => g.id !== 'team' && g.id !== 'period'),
+      filters: (config.filters ?? []).filter((g) => g.id !== 'team' && g.id !== 'period'),
     },
   })
 

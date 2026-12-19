@@ -1,16 +1,16 @@
 import { render } from '@testing-library/react'
 import { useState } from 'react'
 import { vi } from 'vitest'
+import { DataList } from '../data-list'
+import type { DataListProps, ListState } from '../data-list.types'
+import { listStateFromSearch, listStateToSearch } from '../state/list-url'
 import { LABELS } from '../test-support/labels.test-support'
-import { loadDataList, loadListUrl } from '../test-support/ui/planned.test-support'
-import type { DataListProps, ListState } from '../test-support/ui/planned-types.test-support'
-import { baseState, memberConfig, page } from '../test-support/ui/sample.test-support'
+import { baseState, type Member, memberConfig, page } from '../test-support/ui/sample.test-support'
 
-type Options = Partial<Omit<DataListProps, 'onStateChange'>> & { state?: ListState }
+type Options = Partial<Omit<DataListProps<Member>, 'onStateChange'>> & { state?: ListState }
 
 // The page that owns the state, as a route does: `DataList` returns the next state, the page keeps it.
 export async function renderList(options: Options = {}) {
-  const DataList = await loadDataList()
   const onStateChange = vi.fn<(next: ListState) => void>()
   const props = {
     config: memberConfig(),
@@ -42,10 +42,8 @@ export async function renderList(options: Options = {}) {
 // (`listStateToSearch`), with `replace`, so the history gains no entry.
 export async function renderRoute(
   search: Record<string, unknown>,
-  { config = memberConfig(), ...extra }: Partial<DataListProps> = {},
+  { config = memberConfig(), ...extra }: Partial<DataListProps<Member>> = {},
 ) {
-  const DataList = await loadDataList()
-  const { listStateFromSearch, listStateToSearch } = await loadListUrl()
   const writes: Record<string, string>[] = []
 
   function Route() {

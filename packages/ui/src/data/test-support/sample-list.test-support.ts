@@ -1,8 +1,8 @@
-import type { TestConfig, TestSpec } from './list-test-types.test-support'
+import type { ListSpec } from '@workampo/protocol/list-query'
+import type { ListConfig } from '../config/list-config'
 
-// The sample list of the table package's tests (ticket #395): a team's members. The spec has the shape of a
-// `defineList` result (`@workampo/protocol/list-query`); `@workampo/ui` has no dependency on the protocol until T4,
-// so it is written out here and T3 can swap it for `defineList(...)`.
+// The sample list of the table package's pure logic tests (ticket #395): a team's members. The spec has the shape of
+// a `defineList` result (`@workampo/protocol/list-query`).
 export type SampleRow = {
   id: string
   name: string
@@ -12,7 +12,7 @@ export type SampleRow = {
   parent: string | null
 }
 
-export const SAMPLE_SPEC: TestSpec = {
+const SAMPLE_SPEC: ListSpec = {
   sortable: ['name', 'role', 'status', 'joined'],
   defaultSort: 'name',
   search: true,
@@ -23,53 +23,10 @@ export const SAMPLE_SPEC: TestSpec = {
   },
 }
 
-export const SAMPLE_ROWS: SampleRow[] = [
-  {
-    id: 'm1',
-    name: 'Lucía Ortega',
-    role: 'owner',
-    status: 'active',
-    joined: '2026-01-10',
-    parent: null,
-  },
-  {
-    id: 'm2',
-    name: 'Álvaro Peña',
-    role: 'admin',
-    status: 'active',
-    joined: '2026-03-02',
-    parent: 'm1',
-  },
-  {
-    id: 'm3',
-    name: 'Núria Puig',
-    role: 'member',
-    status: 'invited',
-    joined: '2026-05-20',
-    parent: 'm2',
-  },
-  {
-    id: 'm4',
-    name: 'Zoë Ångström',
-    role: 'member',
-    status: 'off',
-    joined: '2026-06-15',
-    parent: 'm2',
-  },
-  {
-    id: 'm5',
-    name: '山田 太郎',
-    role: 'member',
-    status: 'active',
-    joined: '2026-08-01',
-    parent: 'm1',
-  },
-]
-
 // The columns: `name` is the identity (the first, locked by default), `joined` is off by default, `notes` cannot sort.
 export function sampleConfig(
-  overrides: Partial<TestConfig<SampleRow>> = {},
-): TestConfig<SampleRow> {
+  overrides: Partial<ListConfig<SampleRow>> = {},
+): ListConfig<SampleRow> {
   return {
     spec: SAMPLE_SPEC,
     noun: {

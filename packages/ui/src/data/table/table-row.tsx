@@ -71,6 +71,9 @@ function BranchToggle<Row>(
   )
 }
 
+// The table's cells carry the row lines: its sticky head needs separate borders, where a row draws none.
+const td = 'border-t border-muted px-3 py-2 group-first/row:border-t-0'
+
 export function TableRow<Row>(props: TableRowProps<Row>) {
   const { line, columns, labels, name, selected, onSelect, flash, removing, onToggle } = props
   const inTree = onToggle !== undefined
@@ -82,18 +85,18 @@ export function TableRow<Row>(props: TableRowProps<Row>) {
       data-removing={removing ? 'true' : undefined}
       aria-selected={selected}
       className={cx(
-        'border-t border-muted first:border-t-0',
+        'group/row',
         line.mark ? 'hover:bg-warn-bg' : 'hover:bg-surface-hover',
         rowClass({ line, flash, removing, selected }),
       )}
     >
       {selected !== undefined && (
-        <td className="w-10 px-3 py-2">
+        <td className={cx(td, 'w-10')}>
           <SelectBox label={labels.selectRow(name)} checked={selected} onChange={onSelect} />
         </td>
       )}
       {columns.map((column, index) => (
-        <td key={column.id} className="px-3 py-2 align-middle text-sm text-text-1">
+        <td key={column.id} className={cx(td, 'align-middle text-sm text-text-1')}>
           {index === 0 && inTree ? (
             <div
               className="flex items-center gap-1"

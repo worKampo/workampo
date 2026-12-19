@@ -1,25 +1,21 @@
 import { render } from '@testing-library/react'
 import { vi } from 'vitest'
+import type { ListState } from '../data-list.types'
 import { LABELS } from '../test-support/labels.test-support'
 import {
-  loadBulkBar,
-  loadFiguresSummary,
-  loadListEmpty,
-  loadListFigures,
-  loadListPager,
-} from '../test-support/ui/planned.test-support'
-import type {
-  BulkBarProps,
-  FiguresSummaryProps,
-  ListEmptyProps,
-  ListFiguresProps,
-  ListPagerProps,
-  ListState,
-} from '../test-support/ui/planned-types.test-support'
-import { baseState, memberConfig, page, withFigures } from '../test-support/ui/sample.test-support'
+  baseState,
+  type Member,
+  memberConfig,
+  page,
+  withFigures,
+} from '../test-support/ui/sample.test-support'
+import { BulkBar, type BulkBarProps } from './bulk-bar'
+import { FiguresSummary, type FiguresSummaryProps } from './figures-summary'
+import { ListEmpty, type ListEmptyProps } from './list-empty'
+import { ListFigures, type ListFiguresProps } from './list-figures'
+import { ListPager, type ListPagerProps } from './list-pager'
 
-export async function renderPager(options: Partial<ListPagerProps> = {}) {
-  const ListPager = await loadListPager()
+export async function renderPager(options: Partial<ListPagerProps<Member>> = {}) {
   const onStateChange = vi.fn<(next: ListState) => void>()
   const view = render(
     <ListPager
@@ -35,8 +31,7 @@ export async function renderPager(options: Partial<ListPagerProps> = {}) {
   return { ...view, onStateChange }
 }
 
-export async function renderFigures(options: Partial<ListFiguresProps> = {}) {
-  const ListFigures = await loadListFigures()
+export async function renderFigures(options: Partial<ListFiguresProps<Member>> = {}) {
   const onStateChange = vi.fn<(next: ListState) => void>()
   const view = render(
     <ListFigures
@@ -52,8 +47,7 @@ export async function renderFigures(options: Partial<ListFiguresProps> = {}) {
   return { ...view, onStateChange }
 }
 
-export async function renderSummary(options: Partial<FiguresSummaryProps> = {}) {
-  const FiguresSummary = await loadFiguresSummary()
+export async function renderSummary(options: Partial<FiguresSummaryProps<Member>> = {}) {
   const onOpenChange = vi.fn<(open: boolean) => void>()
   const view = render(
     <FiguresSummary
@@ -69,8 +63,7 @@ export async function renderSummary(options: Partial<FiguresSummaryProps> = {}) 
   return { ...view, onOpenChange }
 }
 
-export async function renderEmpty(options: Partial<ListEmptyProps> = {}) {
-  const ListEmpty = await loadListEmpty()
+export async function renderEmpty(options: Partial<ListEmptyProps<Member>> = {}) {
   const onStateChange = vi.fn<(next: ListState) => void>()
   const view = render(
     <ListEmpty
@@ -85,8 +78,7 @@ export async function renderEmpty(options: Partial<ListEmptyProps> = {}) {
   return { ...view, onStateChange }
 }
 
-export async function renderBulk(options: Partial<BulkBarProps> = {}) {
-  const BulkBar = await loadBulkBar()
+export async function renderBulk(options: Partial<BulkBarProps<Member>> = {}) {
   const onSelectedChange = vi.fn<(ids: string[]) => void>()
   const view = render(
     <BulkBar

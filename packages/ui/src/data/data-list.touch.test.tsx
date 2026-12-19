@@ -14,7 +14,7 @@ afterEach(unstubScreen)
 // #395, «Por debajo de 1024 px no hay tarjetas de cifras» and the cards of touch (components.md «Card list»).
 const SELECT = { select: { bulk: [{ id: 'x', label: 'Eliminar', act: () => undefined }] } }
 
-it.fails('#395 on touch the rows are cards, not a table', async () => {
+it('#395 on touch the rows are cards, not a table', async () => {
   stubScreen('touch')
   await renderList()
 
@@ -24,7 +24,7 @@ it.fails('#395 on touch the rows are cards, not a table', async () => {
   expect(cards[0]?.textContent).toContain('Tarjeta de Lucía Ortega')
 })
 
-it.fails("#395 the cards follow the order of the rows, which is the table's", async () => {
+it("#395 the cards follow the order of the rows, which is the table's", async () => {
   stubScreen('touch')
   await renderList()
 
@@ -33,7 +33,7 @@ it.fails("#395 the cards follow the order of the rows, which is the table's", as
   )
 })
 
-it.fails('#395 on desktop the same rows are a table and there are no cards', async () => {
+it('#395 on desktop the same rows are a table and there are no cards', async () => {
   stubScreen('desktop')
   await renderList()
 
@@ -41,7 +41,7 @@ it.fails('#395 on desktop the same rows are a table and there are no cards', asy
   expect(screen.queryAllByRole('listitem')).toHaveLength(0)
 })
 
-it.fails("#395 a card has its checkbox when the list selects, and it selects like the table's", async () => {
+it("#395 a card has its checkbox when the list selects, and it selects like the table's", async () => {
   stubScreen('touch')
   await renderList({ config: memberConfig(SELECT) })
 
@@ -51,14 +51,14 @@ it.fails("#395 a card has its checkbox when the list selects, and it selects lik
   expect(screen.getByRole('status').textContent).toBe('1 seleccionado')
 })
 
-it.fails('#395 on touch there are no figure cards, even with the figures open', async () => {
+it('#395 on touch there are no figure cards, even with the figures open', async () => {
   stubScreen('touch')
   await renderList({ config: withFigures(), figuresOpen: true })
 
   expect(screen.queryByRole('radiogroup', { name: 'Cifras' })).toBeNull()
 })
 
-it.fails("#395 on touch the figure's filter is in «Filtros»", async () => {
+it("#395 on touch the figure's filter is in «Filtros»", async () => {
   stubScreen('touch')
   await renderList({ config: withFigures() })
 
@@ -71,7 +71,7 @@ it.fails("#395 on touch the figure's filter is in «Filtros»", async () => {
   ).toBeTruthy()
 })
 
-it.fails('#395 on touch the sort is in the «…» menu', async () => {
+it('#395 on touch the sort is in the «…» menu', async () => {
   stubScreen('touch')
   const { onStateChange } = await renderList({ state: baseState({ sort: 'name' }) })
   fireEvent.keyDown(screen.getByRole('button', { name: 'Opciones de la tabla' }), { key: 'Enter' })

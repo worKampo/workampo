@@ -13,15 +13,21 @@ type TableCardsProps<Row> = {
   onToggle: (id: string, checked: boolean) => void
   flash: boolean
   removing: string[]
+  underBar: boolean
 }
 
 // The rows on touch: one card each, in the table's order, with the same marks.
 export function TableCards<Row>(props: TableCardsProps<Row>) {
-  const { config, lines, labels, selected, onToggle, flash, removing } = props
+  const { config, lines, labels, selected, onToggle, flash, removing, underBar } = props
   const first = config.columns[0]
 
   return (
-    <ul className="divide-y divide-muted overflow-clip rounded-lg border border-border bg-surface">
+    <ul
+      className={cx(
+        'divide-y divide-muted overflow-clip rounded-lg border border-border bg-surface',
+        underBar && 'rounded-t-none border-t-0',
+      )}
+    >
       {lines.map((line) => (
         <li
           key={line.id}

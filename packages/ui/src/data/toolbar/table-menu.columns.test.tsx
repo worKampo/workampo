@@ -17,7 +17,7 @@ async function openColumns(options: Parameters<typeof renderMenu>[0] = {}) {
 }
 const column = (name: string) => screen.getByRole('menuitemcheckbox', { name })
 
-it.fails("#395 the submenu lists the columns in the table's order, a checkbox item each, checked when shown", async () => {
+it("#395 the submenu lists the columns in the table's order, a checkbox item each, checked when shown", async () => {
   await openColumns()
 
   const items = screen.getAllByRole('menuitemcheckbox')
@@ -37,7 +37,7 @@ it.fails("#395 the submenu lists the columns in the table's order, a checkbox it
   ])
 })
 
-it.fails('#395 the first column is locked: checked and aria-disabled, and a click does nothing', async () => {
+it('#395 the first column is locked: checked and aria-disabled, and a click does nothing', async () => {
   const { onStateChange } = await openColumns()
 
   fireEvent.click(column('Nombre'))
@@ -46,7 +46,7 @@ it.fails('#395 the first column is locked: checked and aria-disabled, and a clic
   expect(onStateChange).not.toHaveBeenCalled()
 })
 
-it.fails('#395 a click on a shown column hides it', async () => {
+it('#395 a click on a shown column hides it', async () => {
   const state = baseState({ page: 2 })
   const { onStateChange } = await openColumns({ state })
 
@@ -55,7 +55,7 @@ it.fails('#395 a click on a shown column hides it', async () => {
   expect(onStateChange).toHaveBeenCalledExactlyOnceWith({ ...state, hidden: ['email', 'role'] })
 })
 
-it.fails('#395 a click on a hidden column shows it', async () => {
+it('#395 a click on a hidden column shows it', async () => {
   const { onStateChange } = await openColumns()
 
   fireEvent.click(column('Correo'))
@@ -63,7 +63,7 @@ it.fails('#395 a click on a hidden column shows it', async () => {
   expect(onStateChange).toHaveBeenCalledExactlyOnceWith(baseState({ hidden: [] }))
 })
 
-it.fails('#395 the submenu has no «Dirección» and no sort items', async () => {
+it('#395 the submenu has no «Dirección» and no sort items', async () => {
   await openColumns()
 
   expect(

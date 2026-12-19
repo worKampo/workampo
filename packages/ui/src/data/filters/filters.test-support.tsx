@@ -1,18 +1,23 @@
 import { render } from '@testing-library/react'
+import type { ComponentProps } from 'react'
 import { vi } from 'vitest'
+import type { ListState } from '../data-list.types'
 import { LABELS } from '../test-support/labels.test-support'
-import { loadFilterButton, loadFilterPanel } from '../test-support/ui/planned.test-support'
-import type {
-  FilterButtonProps,
-  FilterPanelProps,
-  ListState,
-} from '../test-support/ui/planned-types.test-support'
-import { baseState, COUNTS, memberConfig } from '../test-support/ui/sample.test-support'
+import {
+  baseState,
+  COUNTS,
+  type Member,
+  memberConfig,
+} from '../test-support/ui/sample.test-support'
+import { FilterButton } from './filter-button'
+import { FilterPanel } from './filter-panel'
+
+type FilterPanelProps = ComponentProps<typeof FilterPanel<Member>>
+type FilterButtonProps = ComponentProps<typeof FilterButton<Member>>
 
 export async function renderPanel(
   options: Partial<FilterPanelProps> & { manyGroups?: boolean } = {},
 ) {
-  const FilterPanel = await loadFilterPanel()
   const { manyGroups, ...rest } = options
   const onApply = vi.fn<(f: Record<string, string[]>) => void>()
   const view = render(
@@ -32,7 +37,6 @@ export async function renderPanel(
 export async function renderButton(
   options: Partial<FilterButtonProps> & { manyGroups?: boolean } = {},
 ) {
-  const FilterButton = await loadFilterButton()
   const { manyGroups, ...rest } = options
   const onStateChange = vi.fn<(next: ListState) => void>()
   const view = render(
