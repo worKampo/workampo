@@ -10,7 +10,7 @@ const index = (name: RegExp | string) => within(panel()).getByRole('button', { n
 const BOLD = /\bfont-(semibold|bold)\b/
 const back = () => within(panel()).getByRole('button', { name: 'Filtros' })
 
-it.fails('#395 past 3 filters the panel opens on the index: one row per filter with what it has chosen, and ›', async () => {
+it('#395 past 3 filters the panel opens on the index: one row per filter with what it has chosen, and ›', async () => {
   await renderPanel({ manyGroups: true })
 
   expect(within(panel()).queryAllByRole('checkbox')).toHaveLength(0)
@@ -23,7 +23,7 @@ it.fails('#395 past 3 filters the panel opens on the index: one row per filter w
   ])
 })
 
-it.fails('#395 a group of more than 8 options alone makes two levels, even with 3 filters or fewer', async () => {
+it('#395 a group of more than 8 options alone makes two levels, even with 3 filters or fewer', async () => {
   const config = memberConfig({ manyGroups: true })
   await renderPanel({
     config: { ...config, filters: config.filters?.filter((g) => g.id === 'team') },
@@ -33,7 +33,7 @@ it.fails('#395 a group of more than 8 options alone makes two levels, even with 
   expect(index(/Equipo/)).toBeTruthy()
 })
 
-it.fails('#395 with 3 filters or fewer and short groups everything is one level (no index)', async () => {
+it('#395 with 3 filters or fewer and short groups everything is one level (no index)', async () => {
   const config = memberConfig({ manyGroups: true })
   await renderPanel({
     config: {
@@ -45,14 +45,14 @@ it.fails('#395 with 3 filters or fewer and short groups everything is one level 
   expect(within(panel()).getAllByRole('checkbox')).toHaveLength(5)
 })
 
-it.fails("#395 «nothing chosen» says the group's `all` text, else the labels' «Todos»", async () => {
+it("#395 «nothing chosen» says the group's `all` text, else the labels' «Todos»", async () => {
   await renderPanel({ manyGroups: true })
 
   expect(index('Equipo: Todos los equipos')).toBeTruthy()
   expect(index('Rol: Todos')).toBeTruthy()
 })
 
-it.fails('#395 what is chosen is written in bold; «nothing chosen» is not', async () => {
+it('#395 what is chosen is written in bold; «nothing chosen» is not', async () => {
   await renderPanel({ manyGroups: true, f: { role: ['owner'], period: ['7d'] } })
 
   const summary = (row: string, text: string) => within(index(row)).getByText(text).className
@@ -61,14 +61,14 @@ it.fails('#395 what is chosen is written in bold; «nothing chosen» is not', as
   expect(summary('Estado: Todos', 'Todos')).not.toMatch(BOLD)
 })
 
-it.fails('#395 the default of a single group is shown but not in bold', async () => {
+it('#395 the default of a single group is shown but not in bold', async () => {
   await renderPanel({ manyGroups: true })
 
   const summary = within(index('Periodo: Últimos 30 días')).getByText('Últimos 30 días')
   expect(summary.className).not.toMatch(BOLD)
 })
 
-it.fails('#395 two chosen say the first and «y 1 más»; three, «y 2 más»', async () => {
+it('#395 two chosen say the first and «y 1 más»; three, «y 2 más»', async () => {
   await renderPanel({
     manyGroups: true,
     f: { role: ['owner', 'admin', 'member'], active: ['yes', 'no'] },
@@ -78,7 +78,7 @@ it.fails('#395 two chosen say the first and «y 1 más»; three, «y 2 más»', 
   expect(index('Estado: Activo y 1 más')).toBeTruthy()
 })
 
-it.fails("#395 a row of the index opens its filter: «‹ Filtros» to go back and only that group's options", async () => {
+it("#395 a row of the index opens its filter: «‹ Filtros» to go back and only that group's options", async () => {
   await renderPanel({ manyGroups: true })
 
   fireEvent.click(index(/^Rol/))
@@ -92,7 +92,7 @@ it.fails("#395 a row of the index opens its filter: «‹ Filtros» to go back a
   expect(within(panel()).queryByRole('button', { name: /^Estado/ })).toBeNull()
 })
 
-it.fails('#395 «‹ Filtros» goes back to the index, and what was picked shows there', async () => {
+it('#395 «‹ Filtros» goes back to the index, and what was picked shows there', async () => {
   await renderPanel({ manyGroups: true })
   fireEvent.click(index(/^Rol/))
   fireEvent.click(within(panel()).getByRole('checkbox', { name: /Administrador/ }))
@@ -103,7 +103,7 @@ it.fails('#395 «‹ Filtros» goes back to the index, and what was picked shows
   expect(within(panel()).queryAllByRole('checkbox')).toHaveLength(0)
 })
 
-it.fails('#395 in a filter of one choice, picking returns by itself to the index', async () => {
+it('#395 in a filter of one choice, picking returns by itself to the index', async () => {
   await renderPanel({ manyGroups: true })
   fireEvent.click(index(/^Periodo/))
 
@@ -113,7 +113,7 @@ it.fails('#395 in a filter of one choice, picking returns by itself to the index
   expect(within(panel()).queryAllByRole('radio')).toHaveLength(0)
 })
 
-it.fails('#395 in a filter of many choices, picking stays in the filter', async () => {
+it('#395 in a filter of many choices, picking stays in the filter', async () => {
   await renderPanel({ manyGroups: true })
   fireEvent.click(index(/^Rol/))
 
@@ -122,7 +122,7 @@ it.fails('#395 in a filter of many choices, picking stays in the filter', async 
   expect(back()).toBeTruthy()
 })
 
-it.fails('#395 a group of more than 6 options has a search inside it that narrows the options', async () => {
+it('#395 a group of more than 6 options has a search inside it that narrows the options', async () => {
   await renderPanel({ manyGroups: true })
   fireEvent.click(index(/^Equipo/))
   expect(within(panel()).getAllByRole('checkbox')).toHaveLength(10)
@@ -138,14 +138,14 @@ it.fails('#395 a group of more than 6 options has a search inside it that narrow
   ).toEqual(['Equipo C'])
 })
 
-it.fails('#395 a group of 6 options or fewer has no search', async () => {
+it('#395 a group of 6 options or fewer has no search', async () => {
   await renderPanel({ manyGroups: true })
   fireEvent.click(index(/^Rol/))
 
   expect(within(panel()).queryByRole('searchbox')).toBeNull()
 })
 
-it.fails('#395 the options sit in a box that scrolls inside, with the search outside it (fixed on top)', async () => {
+it('#395 the options sit in a box that scrolls inside, with the search outside it (fixed on top)', async () => {
   await renderPanel({ manyGroups: true })
   fireEvent.click(index(/^Equipo/))
 
@@ -155,7 +155,7 @@ it.fails('#395 the options sit in a box that scrolls inside, with the search out
   expect(box?.contains(within(panel()).getByRole('searchbox'))).toBe(false)
 })
 
-it.fails('#395 the footer is the same in both levels: «Quitar filtros» and «Mostrar N», on the index and inside a filter', async () => {
+it('#395 the footer is the same in both levels: «Quitar filtros» and «Mostrar N», on the index and inside a filter', async () => {
   await renderPanel({ manyGroups: true, draftTotal: () => 9 })
   expect(within(panel()).getByRole('button', { name: 'Quitar filtros' })).toBeTruthy()
   expect(within(panel()).getByRole('button', { name: 'Mostrar 9' })).toBeTruthy()
@@ -166,7 +166,7 @@ it.fails('#395 the footer is the same in both levels: «Quitar filtros» and «M
   expect(within(panel()).getByRole('button', { name: 'Mostrar 9' })).toBeTruthy()
 })
 
-it.fails('#395 the draft is kept across levels and «Mostrar» applies all of it from the index', async () => {
+it('#395 the draft is kept across levels and «Mostrar» applies all of it from the index', async () => {
   const { onApply } = await renderPanel({ manyGroups: true })
   fireEvent.click(index(/^Rol/))
   fireEvent.click(within(panel()).getByRole('checkbox', { name: /Propietario/ }))
@@ -179,7 +179,7 @@ it.fails('#395 the draft is kept across levels and «Mostrar» applies all of it
   expect(onApply).toHaveBeenCalledExactlyOnceWith({ role: ['owner'], period: ['7d'] })
 })
 
-it.fails('#395 «Quitar filtros» inside a filter empties the whole draft', async () => {
+it('#395 «Quitar filtros» inside a filter empties the whole draft', async () => {
   await renderPanel({ manyGroups: true, f: { role: ['owner'], active: ['no'] } })
   fireEvent.click(index(/^Rol/))
 
@@ -190,7 +190,7 @@ it.fails('#395 «Quitar filtros» inside a filter empties the whole draft', asyn
   expect(index('Estado: Todos')).toBeTruthy()
 })
 
-it.fails('#395 each level slides in: the filter from the right, the index from the left, and none with reduced motion', async () => {
+it('#395 each level slides in: the filter from the right, the index from the left, and none with reduced motion', async () => {
   await renderPanel({ manyGroups: true })
   fireEvent.click(index(/^Rol/))
   const level = within(panel()).getAllByRole('checkbox')[0]?.closest('[data-level]')
