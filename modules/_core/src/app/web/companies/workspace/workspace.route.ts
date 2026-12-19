@@ -1,15 +1,25 @@
 import { createLazyRoute, createRoute, notFound, redirect } from '@tanstack/react-router'
+import { lazy } from 'react'
 import { errorKeyOf } from '#app/use-cases/_shared/error-key'
 import { meQueryOptions, replaceSession } from '#app/use-cases/access/me.hook'
 import { companyContextQueryOptions } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
 import { RouteLoader, rootRoute } from '../../_shared/router/root-route'
 import { syncLanguage } from '../../access/language'
 
+// Loaded only when a 403 comes: the signed-in shell's initial JS has a budget.
+const CompanyForbidden = lazy(() =>
+  import('./company-shell/company-forbidden.page').then(({ CompanyForbidden }) => ({
+    default: CompanyForbidden,
+  })),
+)
+
 const companyRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/c/$slug',
   pendingComponent: RouteLoader,
   pendingMs: 300,
+  // The 403 of any page of the company names it and goes to its home (ticket #103).
+  staticData: { forbidden: CompanyForbidden },
   // No session, no app: after signing in the person comes back to the page they asked for
   // (@id:companies-90-13, @id:access-91-1).
   beforeLoad: async ({ context, location }) => {

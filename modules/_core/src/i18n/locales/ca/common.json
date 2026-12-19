@@ -36,6 +36,17 @@
       "copy_failed": "No s'ha pogut copiar. Selecciona la referència i copia-la."
     }
   },
+  "no_access": {
+    "title": "No tens accés a això",
+    "body": "El teu accés no inclou aquesta pàgina. Si la necessites, demana-ho a un administrador.",
+    "company_body": "El teu accés a <name>{{place}}</name> no inclou aquesta pàgina. Si la necessites, demana-ho a un administrador.",
+    "record_body": "El teu accés a <name>{{place}}</name> no inclou això. Si ho necessites, demana-ho a un administrador.",
+    "code": "Error 403",
+    "action": "No tens permís per fer això. Pot ser que el teu accés hagi canviat.",
+    "not_found_title": "Això no existeix a <name>{{place}}</name>",
+    "not_found_body": "Pot ser que s'hagi esborrat o que l'enllaç estigui mal copiat.",
+    "not_found_code": "Error 404"
+  },
   "new_version": {
     "banner": {
       "text": "Hi ha una versió nova",

@@ -3,6 +3,7 @@ import { type RegisteredRouter, RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import type { ApiClient } from '#app/use-cases/_shared/api-client'
 import { ApiClientProvider } from '#app/use-cases/_shared/api-client-context'
+import { ForbiddenActionWatch } from '../no-access/forbidden-action-watch'
 import { ToastProvider } from '../toast/toast'
 
 // Library providers only (ADR-0073 point 5): the query cache, the API client, the toast and the router.
@@ -21,6 +22,7 @@ export function AppProviders({
       <QueryClientProvider client={queryClient}>
         <ApiClientProvider client={apiClient}>
           <ToastProvider>
+            <ForbiddenActionWatch />
             <RouterProvider router={router} />
           </ToastProvider>
         </ApiClientProvider>
