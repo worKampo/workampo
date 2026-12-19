@@ -59,7 +59,7 @@ export async function shardMemberRepo(env: { DB_GLOBAL: D1Database }, shardId: s
       if (first) await db.batch([first, ...rest])
     },
 
-    // A page of the shard's members by id, with the role keys each holds on any unit of its company, for
+    // A page of the shard's members by id, with the role keys each holds on its company's root unit, for
     // the daily reconcile: from the member at floor(start × members), or after a cursor and before a bound.
     page: ({ start, after = '', before, limit }: PageQuery & { limit: number }) =>
       db
