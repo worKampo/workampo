@@ -1,7 +1,7 @@
 // `pnpm work review`: the text printed for the person.
 import { noticeLines } from '../coderabbit/notice-report.mjs'
 import { backupLines } from '../sourcery/lines.mjs'
-import { bodyFindings } from './findings.mjs'
+import { bodyFindings } from './body/findings.mjs'
 import { unansweredThreads } from './threads.mjs'
 
 const MAX_ROUNDS = 3
