@@ -190,5 +190,7 @@ export async function resume(io, { args, config }) {
       ? next.restored.includes(file)
       : inFolder(file) || refHas(io, { branch: ticket.branch, file }),
   )
-  io.log(`${resumeSummary(ticket, extraFiles)}\n\n${readingBlock(io, { labels, dir: folder.dir })}`)
+  io.log(
+    `${resumeSummary(ticket, extraFiles)}\n\n${readingBlock(io, { labels, dir: folder.dir, hasPr: Boolean(ticket.pr) })}`,
+  )
 }

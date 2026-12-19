@@ -4,6 +4,7 @@ import { TOKEN } from '../test-support/fake-io.mjs'
 import { CONFIG, ISSUE_15 } from '../test-support/fixtures.mjs'
 import {
   READING_ALL_SIZES,
+  READING_AT_PR,
   READING_COMPANIES,
   READING_FILES,
   READING_M_EXTRA,
@@ -49,6 +50,13 @@ test('start ignores an area label with no section in the learnings and a missing
   assert.ok(lines.includes('docs/agents/orchestrator.md:2-3 Waves'), lines.join(' | '))
   assert.ok(!lines.some((line) => /Brief|billing/.test(line)))
   assert.equal(lines.filter((line) => line.startsWith('docs/learnings.md')).length, 1)
+})
+
+test('readingFor: the size is decided, so no "Flow by size"; the PR review only once the PR is open', async () => {
+  const before = await readingFor({ size: 'M', areas: [] })
+  assert.ok(!before.some((line) => /Flow by size|PR review|Review$/.test(line)), before.join(' | '))
+  const after = await readingFor({ size: 'S', areas: [], hasPr: true })
+  assert.deepEqual([...after].sort(), [...READING_ALL_SIZES, ...READING_AT_PR].sort())
 })
 
 // reading.mjs is pure: a section runs from its heading to the line before the next heading of the same or higher level.

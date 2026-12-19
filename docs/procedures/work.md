@@ -103,7 +103,7 @@ Tickets go in two lanes, each with its own order and at most one ticket in progr
 - **In progress until the issue closes**: after the merge, by the staging job; with [several PRs](#several-prs-per-ticket), after the last one's. A ticket whose PR waits for the person keeps its folder and its lane.
 - **Blockers across lanes** between two PRDs are ignored by `start`, `next` and `order`, in both directions. A ticket's own blockers, the earlier-sub-issues rule and the milestone rule are unchanged.
 
-At the end, `start` and `resume` print under "Read:" what the session reads, as line ranges (`path:start-end Section`) instead of whole files: the sections of `cycle.md`, `work.md` and `orchestrator.md` that the ticket's size needs, the "General" section of `learnings.md` and the section of each `area:` label that has one. Code: [`scripts/work/reading/reading.mjs`](../../scripts/work/reading/reading.mjs).
+At the end, `start` and `resume` print under "Read:" what the session reads, as line ranges (`path:start-end Section`) instead of whole files: only what the ticket touches (the person, 2026-12-19): the steps and the stops of `cycle.md` for every size, its loops and the build's sections of `orchestrator.md` for M and L, the PR review of `cycle.md` and `work.md` only when `resume` finds the PR open, the "General" section of `learnings.md` and the section of each `area:` label that has one. Code: [`scripts/work/reading/reading.mjs`](../../scripts/work/reading/reading.mjs).
 
 ## The ticket folder
 
