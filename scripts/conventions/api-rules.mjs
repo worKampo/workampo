@@ -97,7 +97,7 @@ const schemaPath = (file) =>
     `^(?:#server\\/|(?:\\.{1,2}\\/)+(?:[\\w.-]+\\/)*?)db\\/schema\\/${file}\\.d1(?:\\.[cm]?[jt]s)?$`,
   )
 const GLOBAL_SCHEMA = schemaPath('global[\\w-]*')
-const SHARD_SCHEMA = schemaPath('shard')
+const SHARD_SCHEMA = schemaPath('shard[\\w-]*')
 
 export function repoDatabaseErrors({ path, text }) {
   if (!/\.repo\.ts$/.test(path)) return []

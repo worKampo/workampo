@@ -41,7 +41,6 @@ const PER_FILE = [
   repoDatabaseErrors,
   databaseBindingErrors,
   databaseTypeErrors,
-  repoDatabaseErrors,
   providerHostErrors,
   handwrittenTextErrors,
   arbitraryValueErrors,

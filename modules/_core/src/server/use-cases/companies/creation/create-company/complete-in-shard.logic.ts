@@ -31,9 +31,9 @@ export async function completeInShard(
   })
 }
 
-// A creation whose shard part never landed is finished by its creator opening it, key or not (#161): the
-// one place that completes on opening, called by requireMember for a company with no root. Anyone else
-// completes nothing. Answers whether it completed.
+// A creation whose shard part never landed is finished by its creator opening it, key or not (#161):
+// called on opening a company with no root, by requireMember when the shard member is missing and by
+// readContext when it stayed behind. Anyone else completes nothing. Answers whether it completed.
 export async function completeForCreator(
   env: GlobalDbEnv,
   { company, userId }: { company: Company; userId: string },

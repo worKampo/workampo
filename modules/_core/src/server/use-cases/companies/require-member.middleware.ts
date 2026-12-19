@@ -36,7 +36,8 @@ export const requireMember = createMiddleware<{
 // An active member in the shard, one read on every request. The root and the member land in one batch,
 // so only a member that is not there or not active may be a half-created company (its shard batch never
 // landed): only then is the root checked, and without it the creator completes it here and enters
-// (#161); anyone else gets the 404 and completes nothing.
+// (#161); anyone else gets the 404 and completes nothing. A member left behind by a lost batch is
+// admitted, and readContext completes that company for its creator.
 async function isMemberInShard(
   env: GlobalDbEnv,
   { company, userId }: { company: CompanyVariables['company']; userId: string },

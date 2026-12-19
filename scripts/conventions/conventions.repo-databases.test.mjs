@@ -154,3 +154,19 @@ test('E16 the whole run reports the repo that imports both schemas', () => {
     errors.join('\n'),
   )
 })
+
+test('E16 a split shard schema file counts as the shard schema, as a split global one does', () => {
+  const text = `${GLOBAL}\nimport { members } from '#server/db/schema/shard-people.d1'\n`
+
+  assert.equal(repoDatabaseErrors({ path: REPO, text }).length, 1)
+})
+
+test('E16 the whole run reports a repo that imports both schemas once', () => {
+  const errors = conventionErrors({
+    files: [REPO],
+    read: () => `${GLOBAL}\n${SHARD}\n`,
+    domains: ['companies'],
+  }).filter((error) => error.startsWith(REPO))
+
+  assert.equal(errors.length, 1, errors.join('\n'))
+})
