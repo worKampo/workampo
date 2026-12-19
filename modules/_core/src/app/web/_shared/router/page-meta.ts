@@ -1,3 +1,5 @@
+import type { ComponentType } from 'react'
+
 // What a route says about its page head, in `staticData` (ticket #359).
 // help: the help article's key, optionally with a section ('team#roles'), or false for no help link.
 // link: false for no copy-link button. tabs: the page's tabs; the first is the default.
@@ -6,6 +8,8 @@
 export type DrawerMeta = { param: string; help?: string | false; link?: false }
 
 export type PageMeta = {
+  // The 403 of the place this route opens (its texts and its home link); the nearest ancestor's wins (ticket #103).
+  forbidden?: ComponentType
   help?: string | false
   link?: false
   tabs?: readonly [string, ...string[]]

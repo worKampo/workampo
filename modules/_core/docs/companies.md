@@ -792,6 +792,57 @@ Rule: Las copias de mis datos y de los de la empresa en su shard se ponen al dí
     When cambian el nombre o el logo de "Northwind" en core_companies
     Then la unidad raíz de su shard los muestra, con las mismas reglas de E12 a E14
 
+@issue(#103)
+Rule: Quien entra en algo de su empresa que no puede ver ve «No tienes acceso a esto» dentro de la app, con el menú alrededor; quien no es miembro ve la 404
+
+  @id:companies-103-1
+  Example: Una sección que no puedo ver se muestra en el área de contenido
+    Given soy Miembro de "Northwind Logistics"
+    When abro por su URL una sección que no puedo ver
+    Then veo en el área de contenido "No tienes acceso a esto", "Error 403" e "Ir al inicio"
+    And el menú sigue alrededor
+    And el foco está en el título
+
+  @id:companies-103-2
+  Example: «Ir al inicio» lleva al Inicio de la empresa
+    Given veo "No tienes acceso a esto"
+    When elijo "Ir al inicio"
+    Then llego al Inicio de "Northwind Logistics"
+
+  @id:companies-103-3
+  Example: Una empresa de la que no soy miembro responde 404, no 403
+    Given no soy miembro de "Contoso"
+    When abro una página de "Contoso"
+    Then veo la 404, no la 403
+
+  @id:companies-103-4
+  Example: El backoffice usa la misma 403 con su menú
+    Given soy del equipo del backoffice con el rol Soporte
+    When abro por su URL una sección del backoffice que no puedo ver
+    Then veo en el área de contenido "No tienes acceso a esto", "Error 403" e "Ir al inicio", con el menú del backoffice alrededor
+
+  @id:companies-103-5
+  Example: Un drawer abierto por enlace con un registro fuera de mi rama muestra la 404 dentro
+    Given soy Administrador solo de "Sede Norte"
+    When abro por su enlace la ficha de un registro de "Sede Sur"
+    Then se abre la lista y el drawer muestra la 404 dentro, no la 403
+
+@issue(#103)
+Rule: Una acción que recibe 403 no cambia de pantalla: avisa y la pantalla se refresca sin el botón de esa acción
+
+  @id:companies-103-6
+  Example: Una acción sin permiso avisa y refresca la pantalla
+    Given tengo una pantalla abierta y pierdo el permiso de la acción
+    When la hago y la API responde 403
+    Then veo el aviso "No tienes permiso para hacer esto. Puede que tu acceso haya cambiado."
+    And sigo en la misma pantalla, que se refresca sin el botón de esa acción
+
+  @id:companies-103-7
+  Example: En un drawer abierto la acción sin permiso no pierde lo escrito
+    Given tengo un drawer abierto con cambios escritos y pierdo el permiso de guardar
+    When guardo y la API responde 403
+    Then veo el aviso de la regla anterior, el drawer sigue abierto con lo escrito y el botón de guardar desaparece
+
 ```
 
 ## Terms

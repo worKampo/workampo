@@ -515,6 +515,21 @@ Custom (`CardScreen` in `packages/ui/src/layout/`). The layout of the [card scre
 - Sizes: when the card does not fit between bar and footer it starts at the top and the page scrolls (`justify-content: safe center`).
 - Accessibility: the bar is the `banner`, the card sits in `main`, the footer is the `contentinfo`; the title is the page's only `h1`, and the tab order is the bar, the card, the footer.
 
+### Error block
+
+Custom (`ErrorBlock` in `packages/ui/src/layout/error-block/`, ticket 103). What a [system page](#system-page) says, but inside the app: the in-app 403 and 404 ([no access](patterns.md#screen-states)). As a page (`framed`) it is the card of the card screens (384 px at most, 8 px radius, 20 px padding and between its parts) centred in the content area, with no top bar, the menu around it and the action at full width. Inside a drawer it is plain, left-aligned, 512 px at most. Anatomy: the 40 px icon in a tinted circle (`aria-hidden`; amber lock for the 403, blue compass for the 404) beside the title at 20/28 semibold, the text in `--text-2` (long words break), the meta line («Error 403») and the action.
+
+```tsx
+<ErrorBlock status="warning" title={…} body={…} code="Error 403" actions={<HomeLink />} focusTitle />
+```
+
+- `level`: `h1` for a page, `h2` inside a drawer. `focusTitle` moves the focus to the title on mount (`tabIndex={-1}`, no outline): the page reached with no task to start; a drawer keeps its own focus.
+- The pages and drawers that use it say nothing taken from the URL; the company's name is wrapped in `<bdi>`.
+- **E1 anatomy.** Icon in a tinted circle, title, text, meta line and action, with no card around it (inside a drawer).
+- **E2 as a page.** `framed`: the card of the card screens, centred in the content area (the shell's `main` grows to fill it), with the action at full width.
+- **E3 focus.** `focusTitle` moves the focus to the title on mount, and only when asked.
+- **E4 heading and tint.** `level` sets `h1` or `h2`; `status` sets the amber lock or the blue compass.
+
 ### System page
 
 Custom (`SystemPage` in `packages/ui/src/layout/`). The [system pages](patterns.md#screen-states) (404, 500) on the `CardScreen` layout, outside the shell: the top bar with the logo and nothing at its right, the 384 px card and the legal footer «© {year} worKampo · Términos · Privacidad». Inside the card, no logo (ticket 93, decision 7): the `h1` with a status icon at its left (40 px, in a circle tinted with the [status colour](patterns.md#feedback-and-status-colour) of what happened, `aria-hidden`; ticket 280), the text in `--text-2`, the meta line («Error 404», «Error 500») with the reference under it on a 500, and the actions stacked at full width. No language selector nor account: at the root the app does not know whether there is a session. Texts come as props; the web's pages and the root's `errorComponent` and `notFoundComponent` are in the entry bundle, never `lazy()`, so a failed code load still paints its own 500.

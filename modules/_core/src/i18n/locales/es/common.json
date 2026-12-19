@@ -36,6 +36,17 @@
       "copy_failed": "No se ha podido copiar. Selecciona la referencia y cópiala."
     }
   },
+  "no_access": {
+    "title": "No tienes acceso a esto",
+    "body": "Tu acceso no incluye esta página. Si la necesitas, pídeselo a un administrador.",
+    "company_body": "Tu acceso en <name>{{place}}</name> no incluye esta página. Si la necesitas, pídeselo a un administrador.",
+    "record_body": "Tu acceso en <name>{{place}}</name> no incluye esto. Si lo necesitas, pídeselo a un administrador.",
+    "code": "Error 403",
+    "action": "No tienes permiso para hacer esto. Puede que tu acceso haya cambiado.",
+    "not_found_title": "Esto no existe en <name>{{place}}</name>",
+    "not_found_body": "Puede que se haya borrado o que el enlace esté mal copiado.",
+    "not_found_code": "Error 404"
+  },
   "new_version": {
     "banner": {
       "text": "Hay una versión nueva",

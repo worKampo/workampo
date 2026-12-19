@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-router'
 import { reloadOnNavigation } from '../new-version/reload-on-navigation'
 import type { RouterContext } from './root-route'
+import { RouteError } from './route-error'
 
 export function createAppRouter<TRouteTree extends AnyRoute>({
   routeTree,
@@ -21,6 +22,8 @@ export function createAppRouter<TRouteTree extends AnyRoute>({
     routeTree,
     context,
     defaultPreload: 'intent',
+    // A 403 stays inside the layout; every other error goes up to the root's 500 page.
+    defaultErrorComponent: RouteError,
     // A slash needs no escaping in a query, so returnTo reads as a path: ?returnTo=/c/northwind/.
     stringifySearch: (search) => defaultStringifySearch(search).replaceAll('%2F', '/'),
     ...(history && { history }),

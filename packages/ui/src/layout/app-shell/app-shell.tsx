@@ -109,7 +109,7 @@ export function AppShell({
           tabIndex={-1}
           style={pageWidth === null ? undefined : pageWidthStyle(pageWidth)}
           className={cx(
-            'mx-auto flex w-full flex-col gap-6 px-4 pt-6 pb-16 outline-none max-sm:px-3 max-sm:pt-4 sm:px-8',
+            'mx-auto flex w-full grow flex-col gap-6 px-4 pt-6 pb-16 outline-none max-sm:px-3 max-sm:pt-4 sm:px-8',
             pageWidth === null && 'max-w-220',
           )}
         >
