@@ -67,7 +67,7 @@ async function reconcileRoots(env: GlobalDbEnv, { shardId, query }: Page) {
 }
 
 // A page of members: those whose copy is older than their person take it, and the index row takes the
-// member's status and strongest role over all their units where they differ (the shard is the source).
+// member's status and strongest role on the company (its root unit, @id:companies-447-4) where they differ (the shard is the source).
 // Answers the ids the page read.
 async function reconcileMembers(env: GlobalDbEnv, { shardId, query }: Page) {
   const page = await (await shardMemberRepo(env, shardId)).page({ ...query, limit: PAGE })

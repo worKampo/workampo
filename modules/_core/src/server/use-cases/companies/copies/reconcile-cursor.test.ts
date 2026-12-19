@@ -4,6 +4,7 @@ import {
   nextWalk,
   type PageQuery,
   queryBudget,
+  rotated,
   startOfDay,
   type Walk,
 } from './reconcile-cursor'
@@ -82,6 +83,15 @@ describe('startOfDay', () => {
     expect(startOfDay(today)).toBeLessThan(1)
     expect(startOfDay(later)).toBe(startOfDay(today))
     expect(startOfDay(tomorrow)).not.toBe(startOfDay(today))
+  })
+})
+
+describe('rotated', () => {
+  it("@id:companies-455-8 visits the shards from the day's one and wraps, so each one leads on some day", () => {
+    expect(rotated(['a', 'b', 'c'], 0)).toEqual(['a', 'b', 'c'])
+    expect(rotated(['a', 'b', 'c'], 0.5)).toEqual(['b', 'c', 'a'])
+    expect(rotated(['a', 'b', 'c'], 0.99)).toEqual(['c', 'a', 'b'])
+    expect(rotated([], 0.5)).toEqual([])
   })
 })
 

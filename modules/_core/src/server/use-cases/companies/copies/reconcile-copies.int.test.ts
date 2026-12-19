@@ -28,7 +28,7 @@ import {
 // (1) Replays the dead letters kept in DB_GLOBAL `core_dead_letters` and deletes each one applied; deletes
 // those older than 7 days, reporting their count, never their body. (2) Brings up to date every shard copy
 // older than its source in DB_GLOBAL, whether or not a message was ever sent. (3) The index row
-// (`core_memberships`) takes the shard member's status and strongest role over all their units where
+// (`core_memberships`) takes the shard member's status and strongest role on the company (its root unit) where
 // they differ.
 
 const DAY = 24 * 60 * 60 * 1000
@@ -184,20 +184,21 @@ describe('reconcileCopies, a copy behind DB_GLOBAL', () => {
 })
 
 describe('reconcileCopies, the index row of a member', () => {
-  it('@id:companies-455-8 the main role is the strongest over all the units of the member, and none with no role', async () => {
+  it('@id:companies-455-8 the main role is the strongest on the company, a role on a unit below it does not count, and none gives null', async () => {
     const owner = await personWithCompanies(1)
     const tenantId = owner.companies[0]?.id ?? ''
     const bea = await newSession()
     const carl = await newSession()
     const beaMember = await addMember(tenantId, bea.userId)
-    await addMember(tenantId, carl.userId)
+    const carlMember = await addMember(tenantId, carl.userId)
     const child = await addChildUnit(tenantId, 'Almacén')
-    await assign({ tenantId, memberId: beaMember, unitId: child, roleKey: 'admin' })
-    await assign({ tenantId, memberId: beaMember, unitId: child, roleKey: 'viewer' })
+    await assign({ tenantId, memberId: beaMember, unitId: tenantId, roleKey: 'viewer' })
+    await assign({ tenantId, memberId: beaMember, unitId: child, roleKey: 'owner' })
+    await assign({ tenantId, memberId: carlMember, unitId: child, roleKey: 'admin' })
 
     await reconcileCopies(env)
 
-    expect(await indexRow(tenantId, bea.userId)).toEqual({ status: 'active', main_role: 'admin' })
+    expect(await indexRow(tenantId, bea.userId)).toEqual({ status: 'active', main_role: 'viewer' })
     expect(await indexRow(tenantId, carl.userId)).toEqual({ status: 'active', main_role: null })
   })
 

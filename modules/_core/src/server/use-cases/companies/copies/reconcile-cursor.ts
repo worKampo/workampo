@@ -2,7 +2,8 @@
 // by the daily cron's tasks (1 to expire counters, 18 to purge creation requests): the reconcile of the
 // copies takes 28 and stops when they run out, which in a shard covers some 270 members or 360 companies
 // a run. Each run starts at another row (startOfDay) and wraps to the beginning, so a bigger shard is
-// covered over several days rather than in one.
+// covered over several days rather than in one, and visits the shards from another one (rotated), so a
+// shard late in the list is not left without queries every day.
 // Upgrade: on Workers Paid (1,000 queries per invocation), raise RECONCILE_QUERIES.
 export const RECONCILE_QUERIES = 28
 
@@ -36,6 +37,12 @@ const GOLDEN = 0.618_033_988_749_895
 // Where in a table the day's run starts, as a fraction of its rows: the same all day, another the next.
 export function startOfDay(now: Date) {
   return (Math.floor(now.getTime() / DAY_MS) * GOLDEN) % 1
+}
+
+// The items from the one at floor(start × length), wrapping to the beginning: the shards in the day's order.
+export function rotated<T>(items: readonly T[], start: number): T[] {
+  const from = Math.floor(start * items.length)
+  return [...items.slice(from), ...items.slice(0, from)]
 }
 
 // A page of a table by id: the first one from the row at floor(start × rows), the next ones after a

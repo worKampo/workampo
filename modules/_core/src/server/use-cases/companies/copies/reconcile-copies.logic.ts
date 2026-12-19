@@ -8,6 +8,7 @@ import {
   type QueryBudget,
   queryBudget,
   RECONCILE_QUERIES,
+  rotated,
   startOfDay,
 } from './reconcile-cursor'
 import { reconcileShard } from './reconcile-shard.logic'
@@ -31,7 +32,8 @@ export async function reconcileCopies(env: GlobalDbEnv, run: Run) {
 
   const replay = cappedBudget(budget, Math.floor(queries * REPLAY_SHARE))
   await replayDeadLetters(env, { now, budget: replay, shards })
-  for (const shardId of shards) await reconcileShard(env, { shardId, budget, start })
+  for (const shardId of rotated(shards, start))
+    await reconcileShard(env, { shardId, budget, start })
 }
 
 async function replayDeadLetters(env: GlobalDbEnv, { now, budget, shards }: Context) {
