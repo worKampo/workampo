@@ -224,6 +224,23 @@ A section of a record that adds something (an access, an address) has a «+» ic
 
 - **E1 described group.** `Segmented` forwards `aria-describedby` to its radio group, so a help text can describe it (ticket 328).
 
+### Unit picker
+
+`UnitPicker` in `packages/ui` (forms family; ticket 407), wherever a unit is chosen: «Dentro de» and «Mover…» in Empresa › Estructura, «Dónde» when inviting or giving an access, the page scope of the modules and the forms that ask for a place. It replaces the native select, which cannot show the avatar. Mockup: `prototype @ bc068be`, `screens/shared/unitpick.js` and `_UnitPick.dc.html`. It knows no API: it receives the units already loaded, in tree order, each with its `depth` (0 the root), its `path` and an optional `note`.
+
+```tsx
+<Field label="Dentro de" help={help} error={error}>
+  {(control) => <UnitPicker {...control} options={units} value={parent} onChange={setParent} labels={labels} />}
+</Field>
+```
+
+- **Button.** The `field` variant has the select's look (36 / 44, chevron at the end) with the chosen unit's small avatar and its text, cut with an ellipsis; by default the path, or the name of the root (`buttonLabel` changes it: «Northwind Logistics (toda la empresa)»). With no value, the `placeholder` in `--text-3` and no avatar. The `chip` variant, the scope in a module's header, is a small secondary button up to 260 px (160 on a phone) with an `aria-label` and a `tooltip`; a `generic` option, not one place («Toda la finca»), shows the place pin instead of the avatar. It takes `Field`'s `id`, `aria-invalid` and `aria-describedby`, so the label names it and its help and error describe it.
+- **List.** A non-modal dropdown like the [menus](#popover-and-menu): below the button, aligned to its start, rising above it when there is no room, as wide as the field (at least 280 for the chip), 320 high at most, with the search box fixed on top and the rows scrolling. Each row: the 20 px company avatar (from `avatarName`, else the name), the name, the note under it in 12 px `--text-2`, and a check at the end of the chosen one (`menuitemradio`, `aria-checked`). Rows are 36 high at least, 44 on touch. Choosing, Esc or a press outside close it and the focus returns to the button.
+- **Tree.** The root is the company, with its name and avatar; it never folds and takes no indent. A unit with units inside has the tree's chevron before its avatar, with «Plegar …» or «Desplegar …» as its tooltip and name; a leaf keeps the same 24 px of room, so the avatars of a level line up. Each level is indented so its chevron sits under its parent's avatar. It opens on the first level and the chosen unit's branch, and keeps what the person opened or closed while the page stays open.
+- **Search.** Always there; it ignores case and accents and looks in the name and the path. With text the list is flat, with the path under each result below the first level; with no match, `labels.noMatch` in a `role="status"` line. Closing clears it.
+- **Units left out.** What cannot be chosen is not shown, never greyed: the caller filters (moving a unit leaves out itself and what it holds; a branch administrator gets only their branch, whose top unit stands as the root).
+- **Keyboard.** Enter, Space or ↓ open it with the focus in the search box; there the letters stay in the box, ↓ goes to the chosen unit (else the first) and Tab or Esc close. On a row, ↑ ↓ Home End move, Enter or Space choose, → unfolds and ← folds (mirrored in RTL). The chevron is for the pointer and takes no focus; the row carries `aria-expanded`.
+
 ## Content
 
 ### Cards and stats
@@ -286,7 +303,7 @@ shadcn `Card`.
 
 `name` is the name, or the email when there is none yet: the caller chooses. With `src`, the image takes the same size and shape; if it fails, the initials. Changing it is pressing it: the [avatar that changes its image](#avatar-that-changes-its-image) (ticket 542).
 
-- **E1 shape from the kind.** Nobody picks it. Person: circle, 32 (large 48), initials 11 px (large 15). Company: rounded square 32 radius 6 (large 48 radius 8), initials 12 px (large 16). Weight 600.
+- **E1 shape from the kind.** Nobody picks it. Person: circle, 32 (large 48), initials 11 px (large 15). Company: rounded square 32 radius 6 (large 48 radius 8), initials 12 px (large 16). Small (`sm`, the rows of the [unit picker](#unit-picker); ticket 407): 20, radius 4 for a company, a circle for a person, initials 9 px. Weight 600.
 - **E2 initials of a name.** The first letter of the first and the last word, or the first two of a single word: "Lucía Ortega" → LO, "Northwind Logistics" → NL, "Sol" → SO. Particles do not count ("María de la Cruz" → MC); accents and ñ stay ("Ñandú Álvarez" → ÑÁ).
 - **E3 no letter first.** Only letters count: "3M España" → ME, "🚀 Rocket" → RO, "R2D2" → RD. No letter at all: a generic person icon on `--muted`.
 - **E4 no name.** The caller passes the email, which gives its first letter ("ana@example.com" → A).
