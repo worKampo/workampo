@@ -2,7 +2,7 @@ import type { ListQuery } from '@workampo/protocol/list-query'
 import { globalDb } from '@workampo/server/db/d1-global-db'
 import { listOrderBy, listSearch } from '@workampo/server/db/d1-list-sql'
 import { and, count, eq, inArray } from 'drizzle-orm'
-import { companies } from '#server/db/schema/global.d1'
+import { companies, users } from '#server/db/schema/global.d1'
 import { memberships } from '#server/db/schema/global-memberships.d1'
 
 // The index of memberships in DB_GLOBAL (ADR-0095 point 3). The one rule of access, shared by
@@ -14,6 +14,16 @@ const activeMembership = (userId: string) =>
     eq(memberships.userId, userId),
     eq(memberships.status, 'active'),
   )
+
+// users belongs to access: the copies of the person (ADR-0095 point 5) read it here, the same decided
+// exception as company creation, so the shard members get their copy. Read only.
+const person = {
+  name: users.name,
+  email: users.email,
+  avatarKey: users.avatarKey,
+  altKey: users.altKey,
+  updatedAt: users.updatedAt,
+}
 
 export function memberRepo(env: { DB_GLOBAL: D1Database }) {
   const db = globalDb(env)
@@ -66,5 +76,72 @@ export function memberRepo(env: { DB_GLOBAL: D1Database }) {
 
       return { rows, total: counted?.total ?? 0 }
     },
+
+    // The person and the distinct shards of their companies, whatever the membership's status.
+    personWithShards: async (userId: string) => {
+      const [[found], shards] = await db.batch([
+        db.select(person).from(users).where(eq(users.id, userId)),
+        db
+          .selectDistinct({ shardId: companies.shardId })
+          .from(memberships)
+          .innerJoin(companies, eq(companies.id, memberships.tenantId))
+          .where(eq(memberships.userId, userId)),
+      ])
+
+      return { person: found, shardIds: shards.map(({ shardId }) => shardId) }
+    },
+
+    // The people and the index rows of a page of shard members, in one query. D1 binds at most 100
+    // parameters per query: callers pass at most that many ids.
+    peopleAndIndexRows: async ({
+      userIds,
+      memberIds,
+    }: {
+      userIds: readonly string[]
+      memberIds: readonly string[]
+    }) => {
+      if (!userIds.length || !memberIds.length) return { people: [], indexRows: [] }
+      const [people, indexRows] = await db.batch([
+        db
+          .select({ id: users.id, ...person })
+          .from(users)
+          .where(inArray(users.id, [...userIds])),
+        db
+          .select({
+            id: memberships.id,
+            tenantId: memberships.tenantId,
+            userId: memberships.userId,
+            status: memberships.status,
+            mainRole: memberships.mainRole,
+          })
+          .from(memberships)
+          .where(inArray(memberships.id, [...memberIds])),
+      ])
+
+      return { people, indexRows }
+    },
+
+    // The daily reconcile copies the shard member's status and main role into its index row, matched by
+    // the shared id and also by company and person, so it never writes another person's row.
+    copyFromShard: async (rows: readonly IndexCopy[]) => {
+      const [first, ...rest] = rows.map((row) =>
+        db
+          .update(memberships)
+          .set({ status: row.status, mainRole: row.mainRole })
+          .where(
+            and(
+              eq(memberships.id, row.id),
+              eq(memberships.tenantId, row.tenantId),
+              eq(memberships.userId, row.userId),
+            ),
+          ),
+      )
+      if (first) await db.batch([first, ...rest])
+    },
   }
 }
+
+type IndexCopy = Pick<
+  typeof memberships.$inferSelect,
+  'id' | 'tenantId' | 'userId' | 'status' | 'mainRole'
+>

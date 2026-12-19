@@ -1,8 +1,7 @@
-import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import type { RequestOrigin } from '@workampo/server/http/request-origin'
 import { AccessError } from '../../errors'
 import type { IdentityProvider } from '../../identity/identity-provider'
-import { completeSignIn } from '../complete-sign-in.logic'
+import { completeSignIn, type SignInEnv } from '../complete-sign-in.logic'
 import { isSameState } from '../google-start/google-start.logic'
 
 type GoogleAnswer = {
@@ -13,7 +12,7 @@ type GoogleAnswer = {
 
 // Google's answer comes back through the browser: it counts only with the state this browser holds.
 export async function completeGoogleSignIn(
-  env: GlobalDbEnv,
+  env: SignInEnv,
   {
     provider,
     expectedState,

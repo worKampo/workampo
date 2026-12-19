@@ -1,6 +1,5 @@
 import { sha256Hex } from '@workampo/server/crypto/sha256-hex'
 import { newId } from '@workampo/server/crypto/uuid'
-import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { UniqueViolationError } from '@workampo/server/db/unique-violation-error'
 import { newAltKey } from '#domain/_shared/alt-key'
 import { hitRateLimit } from '../../../_shared/rate-limit/rate-limit'
@@ -13,9 +12,10 @@ import {
 import { companyCreationRequestRepo } from '../../_repo/company-creation-request.d1.repo'
 import type { ShardCreation } from '../../_repo/company-shard-creation.d1.repo'
 import { CompaniesError } from '../../errors'
+import { type CopiesEnv, sendPersonCopiesOrReport } from '../../person-copies'
 import { completeInShard } from './complete-in-shard.logic'
 
-type Env = GlobalDbEnv
+type Env = CopiesEnv
 type Limits = { perUser: number; perIp: number; windowSeconds: number }
 type CreationRequest = {
   userId: string
@@ -88,6 +88,7 @@ async function createInGlobal(
   ])
   if (overLimit.some(Boolean)) throw new CompaniesError('companies.too_many_creations')
 
+  // Without a name given, mine must be written already; with one, the write tells whether it was mine.
   if (!body.userName && !(await userHasName(env, userId)))
     throw new CompaniesError('companies.user_name_required')
 
@@ -99,8 +100,9 @@ async function createInGlobal(
     altKey: await freeAltKey(env),
   }
   const memberId = newId(now)
+  let committed: { nameWritten: boolean }
   try {
-    await commitGlobalCreation(env, {
+    committed = await commitGlobalCreation(env, {
       company,
       memberId,
       userId,
@@ -118,6 +120,8 @@ async function createInGlobal(
 
     return raced
   }
+  // My first name was written with the company: the copies of my data in my other companies follow it.
+  if (committed.nameWritten) await sendPersonCopiesOrReport(env, userId)
 
   return {
     bodyHash,

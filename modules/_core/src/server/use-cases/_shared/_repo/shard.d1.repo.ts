@@ -1,6 +1,6 @@
 import { globalDb } from '@workampo/server/db/d1-global-db'
 import { shardDb } from '@workampo/server/db/d1-shard-db'
-import { eq } from 'drizzle-orm'
+import { asc, eq } from 'drizzle-orm'
 import { shards } from '#server/db/schema/global.d1'
 
 type ShardRow = Pick<typeof shards.$inferSelect, 'engine' | 'bindingName'>
@@ -22,4 +22,11 @@ export async function shardClient(env: { DB_GLOBAL: D1Database }, shardId: strin
   if (row.engine !== 'd1') throw new Error(`Shard ${shardId} has engine ${row.engine}, not d1`)
 
   return shardDb(env, row.bindingName)
+}
+
+// Every shard's id, for the work that visits them all (the daily reconcile of the copies).
+export async function shardIds(env: { DB_GLOBAL: D1Database }) {
+  return (await globalDb(env).select({ id: shards.id }).from(shards).orderBy(asc(shards.id))).map(
+    ({ id }) => id,
+  )
 }

@@ -1,6 +1,6 @@
 import { globalDb } from '@workampo/server/db/d1-global-db'
 import { rethrowUniqueViolation } from '@workampo/server/db/unique-violation-error'
-import { and, eq, isNull } from 'drizzle-orm'
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import {
   companies,
   companyContacts,
@@ -68,13 +68,32 @@ export async function isCompanyAltKeyTaken(env: Env, altKey: string) {
   return company !== undefined
 }
 
+// The name, logo and shard of companies as the copy of their root unit takes them (ADR-0095 point 5),
+// `updatedAt` being the date of their change. D1 binds at most 100 parameters: at most that many ids.
+export function companiesToCopy(env: Env, tenantIds: readonly string[]) {
+  if (!tenantIds.length) return Promise.resolve([])
+
+  return globalDb(env)
+    .select({
+      id: companies.id,
+      name: companies.name,
+      logoKey: companies.logoKey,
+      shardId: companies.shardId,
+      updatedAt: companies.updatedAt,
+    })
+    .from(companies)
+    .where(inArray(companies.id, [...tenantIds]))
+    .all()
+}
+
+// Answers whether my first name was written now; a name already there is never changed.
 export async function commitGlobalCreation(env: Env, writes: GlobalCreation) {
   const db = globalDb(env)
   const { company, memberId, userId, at } = writes
   const audit = { createdAt: at, updatedAt: at, updatedBy: userId }
   const member = { id: memberId, tenantId: company.id, userId, status: 'active' as const }
 
-  await db
+  const results = await db
     .batch([
       db.insert(companies).values({ ...company, status: 'active', ...audit }),
       // The index row shares its id with the shard member and the legacy row.
@@ -92,15 +111,24 @@ export async function commitGlobalCreation(env: Env, writes: GlobalCreation) {
         tenantId: company.id,
         createdAt: at,
       }),
-      // Cross-domain write to access's users (decided exception): only a first name, never a change.
+      // Cross-domain write to access's users (decided exception): only a first name, never a change. Its
+      // date is the later of the commit's and the row's, so it never goes back past a sign-in's change in
+      // between, and the copies it sends are newer than that sign-in's.
       ...(writes.userName
         ? [
             db
               .update(users)
-              .set({ name: writes.userName, updatedAt: at })
-              .where(and(eq(users.id, userId), isNull(users.name))),
+              .set({
+                name: writes.userName,
+                updatedAt: sql`max(${users.updatedAt}, ${new Date().toISOString()})`,
+              })
+              .where(and(eq(users.id, userId), isNull(users.name)))
+              .returning({ id: users.id }),
           ]
         : []),
     ])
     .catch(rethrowUniqueViolation)
+  const named = writes.userName ? results.at(-1) : undefined
+
+  return { nameWritten: Array.isArray(named) && named.length > 0 }
 }

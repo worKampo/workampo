@@ -1,10 +1,12 @@
 import {
   type AppEnv,
+  consumeCopies,
   coreApi,
   deleteExpiredCounters,
   mountProviderPages,
   parseCoreEnv,
   purgeCreationRequests,
+  reconcileCopies,
 } from '@workampo/core/server'
 import { deployedSha, versionId } from '@workampo/server/env/cloudflare-version'
 import { parsedEnv } from '@workampo/server/env/env'
@@ -37,6 +39,11 @@ export default {
   // biome-ignore lint/complexity/useMaxParams: the signature is the Workers scheduled() contract.
   scheduled(_controller, env, ctx) {
     const now = new Date()
-    ctx.waitUntil(Promise.all([deleteExpiredCounters(env, now), purgeCreationRequests(env, now)]))
+    // Each task on its own, so one that fails never cuts the others short.
+    ctx.waitUntil(deleteExpiredCounters(env, now))
+    ctx.waitUntil(purgeCreationRequests(env, now))
+    ctx.waitUntil(reconcileCopies(env, { now }))
   },
+  // The copy queue and its dead-letter queue (ADR-0096).
+  queue: (batch, env) => consumeCopies(batch, env),
 } satisfies ExportedHandler<AppEnv['Bindings']>

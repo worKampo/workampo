@@ -1,16 +1,15 @@
-import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import type { RequestOrigin } from '@workampo/server/http/request-origin'
 import { hitRateLimit } from '../../../_shared/rate-limit/rate-limit'
 import { AccessError } from '../../errors'
 import type { IdentityProvider } from '../../identity/identity-provider'
 import { InvalidCodeError } from '../../identity/identity-provider'
-import { completeSignIn } from '../complete-sign-in.logic'
+import { completeSignIn, type SignInEnv } from '../complete-sign-in.logic'
 
 type Limits = { perEmail: number; windowSeconds: number }
 
 // The code arm of sign-in, symmetric with Google's: limit, verify with the provider, sign in.
 export async function completeCodeSignIn(
-  env: GlobalDbEnv,
+  env: SignInEnv,
   {
     provider,
     limits,

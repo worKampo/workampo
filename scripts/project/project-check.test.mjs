@@ -124,3 +124,13 @@ test('work.noCustomers, the switch of the no-customers mode, is a boolean', () =
     ),
   )
 })
+
+test('an environment lists its queues by name, and a name that is not a queue name is reported', () => {
+  assert.match(valid, /queues: \[copies-stg, copies-dlq-stg\]/)
+  const errors = validate(valid.replace('copies-dlq-stg', 'Copies DLQ'))
+
+  assert.ok(
+    errors.some((e) => e.startsWith('environments.stg.queues')),
+    errors.join('\n'),
+  )
+})

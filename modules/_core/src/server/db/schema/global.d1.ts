@@ -168,3 +168,17 @@ export const companyCreationRequests = sqliteTable(
     index('idx_core_company_creation_requests__tenant_id').on(table.tenantId),
   ],
 )
+
+// The messages a queue gave up on, kept for the daily reconcile: Free retains a dead-letter queue's
+// messages one day (ADR-0096). The body is the message's JSON, never logged.
+export const deadLetters = sqliteTable(
+  'core_dead_letters',
+  {
+    id: text().primaryKey(),
+    queue: text().notNull(),
+    body: text().notNull(),
+    attempts: integer().notNull(),
+    createdAt: text().notNull(),
+  },
+  (table) => [index('idx_core_dead_letters__created_at').on(table.createdAt)],
+)

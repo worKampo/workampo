@@ -249,7 +249,7 @@ Rule: En la entrada el idioma se elige arriba a la derecha con un control segmen
     Then la página pasa a inglés sin recargar
     And mi email sigue escrito
 
-@wip(#455)
+@issue(#455)
 Rule: Cada cuenta tiene su código («Código» en pantalla): 3 consonantes, guion y 4 números, al azar, único y que nunca cambia
 
   @id:access-455-1
@@ -278,7 +278,7 @@ Rule: Cada cuenta tiene su código («Código» en pantalla): 3 consonantes, gui
     Then se lee como "BKR-4827", "BKR-4827" y "BKR-4817"
     And "BKA-4827" (con vocal) y "BK-4827" no son códigos
 
-@wip(#455)
+@issue(#455)
 Rule: El nombre de la persona solo lo cambia ella; entrar no lo pisa
 
   @id:access-455-5

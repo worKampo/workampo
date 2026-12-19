@@ -1,5 +1,6 @@
 import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-plugin'
 import { configDefaults, defineConfig } from 'vitest/config'
+import { writeTestWranglerConfig } from '../../scripts/cloudflare/test-wrangler-config.mjs'
 
 // Node sets it; the Workers types this project uses do not declare it.
 declare global {
@@ -16,7 +17,8 @@ const shardMigrations = await readD1Migrations(`${migrationsDir}/shard.d1`)
 export default defineConfig({
   plugins: [
     cloudflareTest({
-      wrangler: { configPath: './wrangler.jsonc' },
+      // wrangler.jsonc without its queue consumers: a test hands its batch to the consumer.
+      wrangler: { configPath: writeTestWranglerConfig(import.meta.dirname, 'api') },
       // The local per-IP limit is high for E2E, where every request comes from one IP.
       miniflare: {
         bindings: {
