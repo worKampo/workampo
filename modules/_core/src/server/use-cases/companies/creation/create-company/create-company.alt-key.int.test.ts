@@ -39,13 +39,10 @@ afterEach(() => {
 
 const ALT_KEY = /^[BCDFGHJKLMNPRSTVWXYZ]{3}-[0-9]{4}$/
 
-// A code of the format that no other company is expected to hold: one in 8·10⁷.
-const freeCode = () => {
-  const [a = 0, b = 0, c = 0, n = 0] = crypto.getRandomValues(new Uint32Array(4))
-  const letter = (value: number) => 'BCDFGHJKLMNPRSTVWXYZ'[value % 20]
-
-  return `${letter(a)}${letter(b)}${letter(c)}-${String(n % 10_000).padStart(4, '0')}`
-}
+// A code of the format that no other company is expected to hold: one in 8·10⁷, drawn by the real rule,
+// not the mock above.
+const { newAltKey: realNewAltKey } = await vi.importActual<AltKeyModule>('#domain/_shared/alt-key')
+const freeCode = () => realNewAltKey()
 
 async function create(token: string) {
   const response = await post(token, { body: { ...valid, slug: newSlug() }, bindings: env })

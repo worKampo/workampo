@@ -56,14 +56,10 @@ async function altKeyOf(userId: string) {
   return row?.alt_key
 }
 
-// A code of the format that no other account is expected to hold: one in 8·10⁷.
-const freeCode = () => {
-  const [a = 0, b = 0, c = 0, n = 0] = crypto.getRandomValues(new Uint32Array(4))
-  const letter = (value: number) => 'BCDFGHJKLMNPRSTVWXYZ'[value % 20]
-  const digits = String(n % 10_000).padStart(4, '0')
-
-  return `${letter(a)}${letter(b)}${letter(c)}-${digits}`
-}
+// A code of the format that no other account is expected to hold: one in 8·10⁷, drawn by the real rule,
+// not the mock above.
+const { newAltKey: realNewAltKey } = await vi.importActual<AltKeyModule>('#domain/_shared/alt-key')
+const freeCode = () => realNewAltKey()
 
 describe('completeSignIn, the code of a new account', () => {
   it('@id:access-455-1 a new account gets the code the rule draws, stored as is', async () => {

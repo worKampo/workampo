@@ -34,13 +34,18 @@ export function select(limit, after, binding) {
 }
 
 // One insert for the batch, to keep the command short. A member already in the shard is left as it is,
-// except a code its copy still lacks.
+// except a code its copy still lacks. A member is copied only where its company's root unit is in the
+// shard: the root and the member land in one batch, so a company without its root is half-created (its
+// shard batch never landed) and keeps no member, which lets its creator complete it on opening it. A
+// later run copies the others once the root is there.
 export function apply(rows) {
   if (!rows.length) return []
   const values = rows.map(
     (row) => `(${COLUMNS.map((column) => sqlLiteral(row[column])).join(', ')})`,
   )
+  const picked = COLUMNS.map((_, index) => `column${index + 1}`).join(', ')
+  const tenantId = `column${COLUMNS.indexOf('tenant_id') + 1}`
   return [
-    `INSERT INTO core_members (${COLUMNS.join(', ')}) VALUES ${values.join(', ')} ON CONFLICT (id) DO UPDATE SET alt_key = excluded.alt_key WHERE core_members.alt_key IS NULL ON CONFLICT DO NOTHING`,
+    `INSERT INTO core_members (${COLUMNS.join(', ')}) SELECT ${picked} FROM (VALUES ${values.join(', ')}) WHERE EXISTS (SELECT 1 FROM core_units u WHERE u.tenant_id = ${tenantId} AND u.parent_id IS NULL) ON CONFLICT (id) DO UPDATE SET alt_key = excluded.alt_key WHERE core_members.alt_key IS NULL ON CONFLICT DO NOTHING`,
   ]
 }

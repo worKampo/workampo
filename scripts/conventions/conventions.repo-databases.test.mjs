@@ -108,6 +108,24 @@ test('E16 importing a repo of the other database is not importing its schema', (
   assert.deepEqual(repoDatabaseErrors({ path: REPO, text }), [])
 })
 
+test('E16 an import written in a comment or a string is not an import', () => {
+  for (const text of [
+    `${GLOBAL}\n// ${SHARD}\n`,
+    `${GLOBAL}\n/*\n${SHARD}\n*/\n`,
+    `${GLOBAL}\nconst example = "${SHARD}"\n`,
+    `${GLOBAL}\nconst example = \`${SHARD}\`\n`,
+  ])
+    assert.deepEqual(repoDatabaseErrors({ path: REPO, text }), [], text)
+})
+
+test('E16 a type-only import and an export from a schema count as imports', () => {
+  for (const shard of [
+    "import type { Member } from '#server/db/schema/shard.d1'",
+    "export { members } from '#server/db/schema/shard.d1'",
+  ])
+    assert.equal(repoDatabaseErrors({ path: REPO, text: `${GLOBAL}\n${shard}\n` }).length, 1, shard)
+})
+
 test('E16 only repos are checked: logic, routes and tests that read both are not this rule', () => {
   const both = `${GLOBAL}\n${SHARD}\n`
   for (const path of [

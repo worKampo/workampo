@@ -22,17 +22,35 @@ export function newAltKey(draw = randomInt) {
   return `${letters}-${digits}`
 }
 
-// The apply of a code backfill on `table`: a fresh code per row, distinct within the batch, written only
-// while the row has none and no other row holds it. The rare loser keeps NULL and a rerun fills it.
+// Codes tried per row. Another row may take a code between the draw and the write; three misses in a row
+// at the scale of the codes (8·10⁷) mean something else is wrong.
+const ATTEMPTS = 3
+
+// The apply of a code backfill on `table`: for each row, ATTEMPTS fresh codes, all distinct within the
+// batch, each written only while the row still has none and no other row holds it, so the first free one
+// wins and the rest write nothing. A last statement fails the run when a row of the batch is still
+// without a code: SQLite's json() rejects the text, so the command errors and backfill.mjs reports it
+// (a SELECT cannot RAISE outside a trigger). The codes already written stay; a rerun fills the rest.
 export function altKeyStatements(table, rows) {
   const drawn = new Set()
-  return rows.map((row) => {
+  const draw = () => {
     let code = newAltKey()
     while (drawn.has(code)) code = newAltKey()
     drawn.add(code)
-    const value = sqlLiteral(code)
-    return `UPDATE ${table} SET alt_key = ${value} WHERE id = ${sqlLiteral(row.id)} AND alt_key IS NULL AND NOT EXISTS (SELECT 1 FROM ${table} WHERE alt_key = ${value})`
-  })
+    return sqlLiteral(code)
+  }
+  const attempts = rows.flatMap((row) =>
+    Array.from({ length: ATTEMPTS }, () => {
+      const value = draw()
+      return `UPDATE ${table} SET alt_key = ${value} WHERE id = ${sqlLiteral(row.id)} AND alt_key IS NULL AND NOT EXISTS (SELECT 1 FROM ${table} WHERE alt_key = ${value})`
+    }),
+  )
+  if (!rows.length) return attempts
+  const ids = rows.map((row) => sqlLiteral(row.id)).join(', ')
+  return [
+    ...attempts,
+    `SELECT json('no free code for ' || id) FROM ${table} WHERE id IN (${ids}) AND alt_key IS NULL`,
+  ]
 }
 
 export function select(limit, after) {

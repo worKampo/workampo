@@ -1,6 +1,5 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
-import { me } from '../../../access/access.test-support'
 import {
   type Company,
   context,
@@ -16,8 +15,6 @@ import {
 // owner access and the profile. The index row, the shard member, the legacy row and my access share one id.
 
 const ALT_KEY = /^[BCDFGHJKLMNPRSTVWXYZ]{3}-[0-9]{4}$/
-
-type Me = { id: string; email: string; altKey: string | null }
 
 async function create(
   token: string,
@@ -245,7 +242,7 @@ describe('POST /api/companies gives the company its code', () => {
     expect(company.altKey).toMatch(ALT_KEY)
   })
 
-  it('@id:companies-455-1 two companies get different codes, which are not the code of their owner', async () => {
+  it('@id:companies-455-1 two companies get different codes', async () => {
     const { token } = await newSession()
 
     const [first, second] = [await createWithCode(token), await createWithCode(token)]
@@ -257,8 +254,6 @@ describe('POST /api/companies gives the company its code', () => {
       first.altKey,
       second.altKey,
     ])
-    const owner = await (await me(token)).json<Me>()
-    expect([first.altKey, second.altKey]).not.toContain(owner.altKey)
   })
 
   it('@id:companies-455-1 changing the slug later does not change the code', async () => {

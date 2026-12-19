@@ -1,113 +1,29 @@
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { backfill, loadBackfill, parseArgs } from './backfill.mjs'
-import { ROOT } from './d1.mjs'
+import {
+  ALT_KEY,
+  ALT_KEY_LITERAL,
+  AT,
+  COMPANIES,
+  codes,
+  databases,
+  io,
+  LATER,
+  MIGRATIONS,
+  migrationFiles,
+  rows,
+  run,
+  USERS,
+} from './people-backfills.test-support.mjs'
 
 // Ticket #455, E6: the accounts and companies created before the change get their code, and each
 // company's members reach its shard with the copy of the person, through the backfills of
 // packages/db/backfills/ run by the real backfill script on in-memory SQLite databases built from the real
 // migrations. Running them again changes nothing. Also the data migration that fills the index
 // (`core_memberships`) from the legacy global `core_members`.
-
-const USERS = '2026-12-19-users-alt-key'
-const COMPANIES = '2026-12-19-companies-alt-key'
-const MEMBERS = '2026-12-19-members-to-shards'
-const MIGRATIONS = join(ROOT, 'packages', 'db', 'migrations')
-// The last migration of each database before this ticket: the rows of "before the change" go in there.
-const BEFORE = { 'global.d1': 21, 'shard.d1': 5 }
-const AT = '2026-12-01T00:00:00.000Z'
-const LATER = '2026-12-02T00:00:00.000Z'
-const ALT_KEY = /^[BCDFGHJKLMNPRSTVWXYZ]{3}-[0-9]{4}$/
-const ALT_KEY_LITERAL = /^'[BCDFGHJKLMNPRSTVWXYZ]{3}-[0-9]{4}'$/
-const CONFIG = `{
-  "d1_databases": [
-    { "binding": "DB_GLOBAL", "database_name": "global-local" },
-    { "binding": "DB_SHARD_1", "database_name": "shard-1-local" }
-  ]
-}`
-
-// node:sqlite, loaded without its ExperimentalWarning; every other warning still goes out.
-function loadSqlite() {
-  const emit = process.emitWarning
-  process.emitWarning = function (warning, ...rest) {
-    const type = typeof rest[0] === 'string' ? rest[0] : rest[0]?.type
-    if (type === 'ExperimentalWarning' && /sqlite/i.test(String(warning))) return
-    return emit.call(this, warning, ...rest)
-  }
-  try {
-    return process.getBuiltinModule('node:sqlite')
-  } finally {
-    process.emitWarning = emit
-  }
-}
-
-const migrationFiles = (folder) =>
-  readdirSync(join(MIGRATIONS, folder))
-    .filter((file) => /^\d{4}_.*\.sql$/.test(file))
-    .sort()
-
-// Runs the migrations of `folder` whose number is in (after, upTo].
-function migrate(db, { folder, after = -1, upTo = Number.POSITIVE_INFINITY }) {
-  for (const file of migrationFiles(folder)) {
-    const number = Number(file.slice(0, 4))
-    if (number > after && number <= upTo)
-      db.exec(readFileSync(join(MIGRATIONS, folder, file), 'utf8'))
-  }
-}
-
-// DB_GLOBAL with the rows of before the change and then this ticket's migrations; shard 1 migrated.
-function databases() {
-  const { DatabaseSync } = loadSqlite()
-  const global = new DatabaseSync(':memory:')
-  const shard = new DatabaseSync(':memory:')
-  migrate(global, { folder: 'global.d1', upTo: BEFORE['global.d1'] })
-  global.exec(`
-    INSERT INTO core_shards (id, engine, binding_name, created_at) VALUES ('shard-2', 'd1', 'DB_SHARD_2', '${AT}');
-    INSERT INTO core_users (id, email, name, created_at, updated_at) VALUES
-      ('u1', 'ana@example.com', 'Ana', '${AT}', '${LATER}'),
-      ('u2', 'bea@example.com', NULL, '${AT}', '${AT}'),
-      ('u3', 'carla@example.com', 'Carla Núñez', '${AT}', '${AT}');
-    INSERT INTO core_companies (id, slug, name, shard_id, status, created_at, updated_at, updated_by) VALUES
-      ('c1', 'northwind', 'Northwind', 'shard-1', 'active', '${AT}', '${AT}', 'u1'),
-      ('c2', 'sol-bakery', 'Sol Bakery', 'shard-1', 'trialing', '${AT}', '${AT}', 'u2'),
-      ('c3', 'far-away', 'Far Away', 'shard-2', 'active', '${AT}', '${AT}', 'u3');
-    INSERT INTO core_members (id, tenant_id, user_id, status, created_at, updated_at, updated_by) VALUES
-      ('m1', 'c1', 'u1', 'active', '${AT}', '${AT}', 'u1'),
-      ('m2', 'c1', 'u2', 'suspended', '${AT}', '${AT}', 'u1'),
-      ('m3', 'c2', 'u2', 'active', '${AT}', '${AT}', 'u2'),
-      ('m4', 'c3', 'u3', 'active', '${AT}', '${AT}', 'u3');
-  `)
-  migrate(global, { folder: 'global.d1', after: BEFORE['global.d1'] })
-  migrate(shard, { folder: 'shard.d1' })
-
-  return { 'global-local': global, 'shard-1-local': shard }
-}
-
-function io(dbs) {
-  return {
-    env: {},
-    log: () => {},
-    readConfig: () => CONFIG,
-    load: (name) => loadBackfill(name),
-    wrangler: (args) => {
-      const db = dbs[args[2]]
-      const sql = args.at(-1)
-      if (args.includes('--json')) return JSON.stringify([{ results: db.prepare(sql).all() }])
-      db.exec(sql)
-      return ''
-    },
-  }
-}
-
-const run = (dbs, name) => backfill(parseArgs([name]), io(dbs))
-const rows = (db, sql) =>
-  db
-    .prepare(sql)
-    .all()
-    .map((row) => ({ ...row }))
-const codes = (db, table) => rows(db, `SELECT id, alt_key FROM ${table} ORDER BY id`)
 
 test('E6 accounts and companies without a code get one, unique, and a second run changes none', async () => {
   const dbs = databases()
@@ -153,73 +69,66 @@ test('E6 a code backfill writes only a row still without a code, and never a cod
   }
 })
 
-test('E6 the members of a shard reach it with the copy of the person, once', async () => {
-  const dbs = databases()
-  await run(dbs, USERS)
-  const shard = dbs['shard-1-local']
-  // The person as DB_GLOBAL has them once their code is given: the copy takes the code and the date.
-  const users = Object.fromEntries(
-    rows(dbs['global-local'], 'SELECT id, alt_key, updated_at FROM core_users').map((u) => [
-      u.id,
-      u,
-    ]),
-  )
+// Rows that already hold some of the codes a batch draws, as another writer could add them between the
+// draw and the write: `hold(codes)` decides which of the batch's codes are taken.
+const HOLDERS = {
+  core_users: (code, n) =>
+    `INSERT INTO core_users (id, email, alt_key, created_at, updated_at) VALUES ('h${n}', 'h${n}@example.com', '${code}', '${AT}', '${AT}')`,
+  core_companies: (code, n) =>
+    `INSERT INTO core_companies (id, slug, name, shard_id, status, alt_key, created_at, updated_at, updated_by) VALUES ('h${n}', 'h${n}', 'H', 'shard-1', 'active', '${code}', '${AT}', '${AT}', 'u1')`,
+}
 
-  await run(dbs, MEMBERS)
-  const copied = rows(
-    shard,
-    'SELECT id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at FROM core_members ORDER BY id',
-  )
-  await run(dbs, MEMBERS)
+function runHolding(dbs, { name, table, hold }) {
+  const base = io(dbs)
+  let held = []
+  const wrangler = (args) => {
+    if (!args.includes('--json') && !held.length) {
+      const drawn = [...new Set(args.at(-1).match(/'[A-Z]{3}-[0-9]{4}'/g) ?? [])]
+      held = hold(drawn.map((literal) => literal.slice(1, -1)))
+      for (const [n, code] of held.entries()) dbs['global-local'].exec(HOLDERS[table](code, n))
+    }
+    return base.wrangler(args)
+  }
+  return { run: backfill(parseArgs([name]), { ...base, wrangler }), held: () => held }
+}
 
-  assert.deepEqual(copied, [
-    {
-      id: 'm1',
-      tenant_id: 'c1',
-      user_id: 'u1',
-      status: 'active',
-      name: 'Ana',
-      email: 'ana@example.com',
-      avatar_key: null,
-      alt_key: users.u1.alt_key,
-      copied_at: users.u1.updated_at,
-    },
-    {
-      id: 'm2',
-      tenant_id: 'c1',
-      user_id: 'u2',
-      status: 'suspended',
-      name: null,
-      email: 'bea@example.com',
-      avatar_key: null,
-      alt_key: users.u2.alt_key,
-      copied_at: users.u2.updated_at,
-    },
-    {
-      id: 'm3',
-      tenant_id: 'c2',
-      user_id: 'u2',
-      status: 'active',
-      name: null,
-      email: 'bea@example.com',
-      avatar_key: null,
-      alt_key: users.u2.alt_key,
-      copied_at: users.u2.updated_at,
-    },
-  ])
-  assert.deepEqual(rows(shard, 'SELECT COUNT(*) AS n FROM core_members'), [{ n: 3 }])
+const CODE_TABLES = [
+  [USERS, 'core_users', ['u1', 'u2', 'u3']],
+  [COMPANIES, 'core_companies', ['c1', 'c2', 'c3']],
+]
+
+test('E6 a code another row took meanwhile is drawn again in the same run, and the row gets another one', async () => {
+  for (const [name, table, ids] of CODE_TABLES) {
+    const dbs = databases()
+    // The first code drawn for the first row is taken before the batch is written.
+    const { run: running, held } = runHolding(dbs, {
+      name,
+      table,
+      hold: (drawn) => drawn.slice(0, 1),
+    })
+
+    await running
+
+    const given = codes(dbs['global-local'], table).filter(({ id }) => ids.includes(id))
+    for (const { alt_key } of given) assert.match(alt_key ?? '', ALT_KEY, name)
+    assert.equal(new Set(given.map(({ alt_key }) => alt_key)).size, ids.length, name)
+    assert.ok(!given.some(({ alt_key }) => held().includes(alt_key)), name)
+  }
 })
 
-test('E6 the members backfill reads DB_GLOBAL and writes each shard', async () => {
-  const module = await loadBackfill(MEMBERS)
+test('E6 a code backfill fails, and leaves the row without a code, when every code drawn for it is taken', async () => {
+  for (const [name, table, ids] of CODE_TABLES) {
+    const dbs = databases()
+    const { run: running } = runHolding(dbs, { name, table, hold: (drawn) => drawn })
 
-  assert.equal(module.database, 'shard')
-  assert.equal(module.source, 'global')
-  assert.match(module.select(10, 'NULL', 'DB_SHARD_1'), /'DB_SHARD_1'/)
-  assert.match(
-    module.apply([{ id: 'm1', tenant_id: 'c1', user_id: 'u1' }]).join(';'),
-    /ON CONFLICT/,
-  )
+    await assert.rejects(running, undefined, name)
+
+    const left = codes(dbs['global-local'], table).filter(({ id }) => ids.includes(id))
+    assert.ok(
+      left.every(({ alt_key }) => alt_key === null),
+      name,
+    )
+  }
 })
 
 test('E6 the index is filled from the legacy members by a migration that can run again', () => {
