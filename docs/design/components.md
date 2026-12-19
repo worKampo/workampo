@@ -21,10 +21,10 @@ shadcn `Button`. Height 36 / 44, small 32 / 40, padding 0 16 (small 0 12), radiu
 |---|---|---|---|
 | Primary | `--ui` fill, `--on-ui` text; hover `--ui-hover` | `default` | The one main action of a view |
 | Inverted | The primary on a dark surface: `--bg` fill, `--text` text; its secondary is the Secondary on a dark surface, a `--bg` border and text (the save bar's «Cancelar») | new `inverted`, its secondary `inverted-secondary` | Only on a dark surface (the [save bar](#save-bar), a dark band of the web); not a level of its own |
-| Secondary | Transparent, 1 px `--border-hard`, `--text-1b`; hover border and text `--text` | `outline` | Other actions, Cancel |
+| Secondary | Transparent, 1 px `--border-hard`, `--text-1b`; hover border and text `--text` and a fill of `--text` at 7 % | `outline` | Other actions, Cancel |
 | Ghost | Transparent, underlined `--text-1` | `link` | Only Discard on a light surface; in the «¿Descartar los cambios?» dialog it is Danger |
-| Quiet | Transparent; hover `--nav-hover` | `ghost` | Icon buttons in the chrome: sidebar, header, the title tools beside the `h1` and the `…` of a table row |
-| Subtle | Transparent, 1 px transparent border; hover 1 px `--border-hard` like Secondary; on touch (no hover) always a soft 1 px `--border` | new `subtle` | Icon-only actions inside content: a list's toolbar, a card, a drawer, copying the error reference |
+| Quiet | Transparent; hover a fill of `--text` at 10 % | `ghost` | Icon buttons in the chrome: sidebar, header, the title tools beside the `h1` and the `…` of a table row |
+| Subtle | Transparent, 1 px transparent border; hover 1 px `--border-hard` and the 7 % fill like Secondary; on touch (no hover) always a soft 1 px `--border` | new `subtle` | Icon-only actions inside content: a list's toolbar, a card, a drawer, copying the error reference |
 | Staff | `--warn-dot` fill, `--text` text | new `staff` | The primary of a [staff session](patterns.md#staff-session-d50)'s own actions, such as entering a company as support; the one filled exception to the rule below |
 | Danger | `--neg` fill, `--on-neg` text | `destructive` | Final confirm of a destructive action |
 | Danger outline | `--neg-border` border, `--neg` text; hover fills `--neg` | new `destructive-outline` | Small, only in the line of [risky actions](#risky-actions): it opens the confirm dialog of a destructive action, never the action itself |
@@ -32,6 +32,7 @@ shadcn `Button`. Height 36 / 44, small 32 / 40, padding 0 16 (small 0 12), radiu
 
 **Icon buttons** (ticket 313, the person, 2026-12-06): on a screen with a mouse a secondary icon button has no border and no background; the 1 px `--border-hard` shows on hover and while the menu it opens is open (`aria-expanded`). On tablet and phone, with no hover, it always has the border. The Filters button follows the same rule while no filter is active. The `subtle` variant shows the same border while its menu is open.
 
+- **Hover has no colour, and pressing sinks** (ticket 543, the person, 2026-12-18): buttons stay monochrome, so the Secondary and the Quiet button fill with a tone of ink on hover (7 % and 10 %); the Primary, Danger and Staff keep their own hover, and the red of the Danger outline is a colour with a meaning. Every enabled, not busy button sinks when pressed (`translateY(1px) scale(.97)`, 80 ms); with reduced motion it does not move.
 - Icon-only buttons always have `aria-label` and a tooltip with the same text.
 - One primary per view. Discard (drop unsaved edits) is not Cancel (close without acting).
 - A link that navigates is an `<a>` styled as a button, never a button inside a link.
@@ -289,7 +290,7 @@ shadcn `Card`.
 - **E2 initials of a name.** The first letter of the first and the last word, or the first two of a single word: "Lucía Ortega" → LO, "Northwind Logistics" → NL, "Sol" → SO. Particles do not count ("María de la Cruz" → MC); accents and ñ stay ("Ñandú Álvarez" → ÑÁ).
 - **E3 no letter first.** Only letters count: "3M España" → ME, "🚀 Rocket" → RO, "R2D2" → RD. No letter at all: a generic person icon on `--muted`.
 - **E4 no name.** The caller passes the email, which gives its first letter ("ana@example.com" → A).
-- **E5 colour from the initials.** The same initials always get the same of six colours, `--avatar-1..6-bg` and `-fg` (violet, plum, slate, brown, teal, olive), on any screen and theme. Initials reach AA: 5.8–7.6:1 light, 8.2–9.2:1 dark. None is a status, data or commercial hue ([ADR-0070](../adr/0070-colour-commercial-emphasis-and-marketing.md#updates)).
+- **E5 colour from the initials.** The same initials always get the same of six colours, `--avatar-1..6-bg` and `-fg` (violet, plum, slate, brown, teal, olive), on any screen and theme. Initials reach AA: 5.8–7.6:1 light, 8.2–9.2:1 dark. None is a status, data or commercial hue ([ADR-0105](../adr/0105-visual-language.md#2-colour-with-a-meaning)).
 - **E6 image.** With `src`, the image takes the same size and shape as the initials (decorative, `alt=""`); if it fails to load, the initials and colour of E2–E5.
 - **Alignment** (the person, 2026-12-12: «avatar siempre arriba mejor que centrado vertical»): an avatar next to two lines of text or more aligns to the top, at the height of the first line, never centred; in a one-line row it stays centred. In a tree the unfold arrow goes at the top too, at the avatar's height.
 - **Accessibility.** Always decorative (`aria-hidden`): the name next to it carries the meaning; a lone avatar button has the `aria-label` ("Account: Lucía Ortega").

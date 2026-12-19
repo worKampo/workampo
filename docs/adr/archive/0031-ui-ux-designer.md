@@ -11,7 +11,7 @@ How a screen looks is part of what is asked for, so what is visible is approved 
 
 ## Decision
 
-- **Prerequisite**: `docs/design/` (light/dark tokens, adapted shadcn components, patterns for forms, tables, drawers and URL state, tone of the texts). Its own accepted ADR ([ADR-0066](../0066-design-system.md)).
+- **Prerequisite**: `docs/design/` (light/dark tokens, adapted shadcn components, patterns for forms, tables, drawers and URL state, tone of the texts). Its own accepted ADR ([ADR-0066](0066-design-system.md)).
 - **Role** (`docs/agents/ui-ux-designer.md`). **It does not implement**: it designs and reviews.
 
 | Moment | What it does | Deliverable |

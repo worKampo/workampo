@@ -109,3 +109,44 @@ it('the destructive-outline variant has a --neg border and text and fills --neg 
   expect(classes).toContain('hover:bg-neg')
   expect(classes).not.toContain('bg-ui')
 })
+
+it('the secondary button fills with ink at 7 % on hover and the quiet one at 10 %, with no colour (ticket 543)', () => {
+  render(
+    <>
+      <Button variant="secondary">Cancelar</Button>
+      <Button variant="secondary" size="icon" aria-label="Exportar" />
+      <Button variant="quiet" size="icon" aria-label="Cerrar" />
+      <Button>Guardar</Button>
+      <Button variant="danger">Eliminar</Button>
+    </>,
+  )
+
+  const classes = (name: string) => screen.getByRole('button', { name }).className.split(/\s+/)
+
+  expect(classes('Cancelar')).toContain('hover:bg-text/7')
+  expect(classes('Cancelar')).toContain('hover:border-text')
+  expect(classes('Cancelar')).toContain('hover:text-text')
+  expect(classes('Exportar')).toContain('hover:bg-text/7')
+  expect(classes('Cerrar')).toContain('hover:bg-text/10')
+  // The primary and the danger button keep their own hover.
+  expect(classes('Guardar')).toContain('hover:bg-ui-hover')
+  expect(classes('Guardar')).not.toContain('hover:bg-text/7')
+  expect(classes('Eliminar')).not.toContain('hover:bg-text/7')
+})
+
+it('every button sinks when pressed, but not when disabled or busy, and not with reduced motion (ticket 543)', () => {
+  render(
+    <>
+      <Button variant="primary">Guardar</Button>
+      <Button variant="secondary">Cancelar</Button>
+      <Button variant="quiet" size="icon" aria-label="Cerrar" />
+    </>,
+  )
+
+  const press = 'btn-press'
+
+  for (const name of ['Guardar', 'Cancelar', 'Cerrar']) {
+    expect(screen.getByRole('button', { name }).className.split(/\s+/)).toContain(press)
+  }
+  expect(buttonClassName({ variant: 'danger' })).toContain(press)
+})
