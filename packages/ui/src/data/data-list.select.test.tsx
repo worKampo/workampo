@@ -1,7 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { MEMBERS, memberConfig } from './test-support/ui/sample.test-support'
-import { renderList } from './toolbar/harness.test-support'
+import { renderList } from './toolbar/toolbar.test-support'
 
 // #395, the selection of the root: the checkboxes, the bulk bar over the table and the actions that return what stays.
 const build = (act: (ids: string[]) => string[] | undefined = vi.fn()) =>

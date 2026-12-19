@@ -1,7 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import { baseState, memberConfig, withFigures } from './test-support/ui/sample.test-support'
-import { renderList } from './toolbar/harness.test-support'
+import { renderList } from './toolbar/toolbar.test-support'
 
 // #395, «Cifras»: `DataList` draws the cards when the person's preference (`figuresOpen`) is open; the summary button
 // is its own component in the page's subtitle. The preference is the page's (`useFiguresOpen`): the props carry it.

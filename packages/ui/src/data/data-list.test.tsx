@@ -8,7 +8,7 @@ import {
   withFigures,
 } from './test-support/ui/sample.test-support'
 import { unstubScreen } from './test-support/ui/sample-screen.test-support'
-import { renderList } from './toolbar/harness.test-support'
+import { renderList } from './toolbar/toolbar.test-support'
 
 afterEach(unstubScreen)
 

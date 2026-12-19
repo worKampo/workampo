@@ -1,12 +1,12 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
 import { baseState, page, withFigures } from '../test-support/ui/sample.test-support'
-import { stubScreen, unstubScreen } from '../test-support/ui/sample-screen.test-support'
-import { renderFigures } from './parts.test-support'
+import { stubScreen, tooltipOf, unstubScreen } from '../test-support/ui/sample-screen.test-support'
+import { renderFigures, renderSummary } from './parts.test-support'
 
 afterEach(unstubScreen)
 
-// #395, «Cifras»: a figure is a shortcut to filters, never a hidden filter. The cards are a radio group.
+// #395, «Cifras» and its summary line. «Cifras»: a figure is a shortcut to filters, never a hidden filter. The cards are a radio group.
 const group = () => screen.getByRole('radiogroup', { name: 'Cifras' })
 const figure = (name: RegExp) => within(group()).getByRole('radio', { name })
 
@@ -120,4 +120,59 @@ it('#395 a figure has the focus ring', async () => {
   await renderFigures()
 
   expect(figure(/Todos/).className).toContain('focus-visible:outline-ui')
+})
+
+// Then «Toda la línea de recuentos abre las cifras»: folded, the summary and the arrow are one button, no underline,
+// with the tooltip «Mostrar cifras»; open, «Ocultar cifras» with no tooltip.
+
+it('#395 folded: one button with the summary of the figures and the arrow, collapsed', async () => {
+  await renderSummary({ open: false })
+
+  const button = screen.getByRole('button')
+  expect(button.textContent).toBe('Todos 120 · Activos 4 · Propietarios 1')
+  expect(button.getAttribute('aria-expanded')).toBe('false')
+  expect(button.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
+  expect(button.className).not.toContain('underline')
+})
+
+it('#395 folded: the tooltip is «Mostrar cifras»', async () => {
+  await renderSummary({ open: false })
+
+  expect(await tooltipOf(screen.getByRole('button'))).toBe('Mostrar cifras')
+}, 15_000)
+
+it('#395 a click on the folded one asks to open', async () => {
+  const { onOpenChange } = await renderSummary({ open: false })
+
+  fireEvent.click(screen.getByRole('button'))
+
+  expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(true)
+})
+
+it('#395 open: only «Ocultar cifras», expanded, and a click asks to fold', async () => {
+  const { onOpenChange } = await renderSummary({ open: true })
+
+  const button = screen.getByRole('button', { name: 'Ocultar cifras' })
+  expect(button.textContent).toBe('Ocultar cifras')
+  expect(button.getAttribute('aria-expanded')).toBe('true')
+  fireEvent.click(button)
+
+  expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false)
+})
+
+it('#395 open: no tooltip', async () => {
+  await renderSummary({ open: true })
+
+  const button = screen.getByRole('button', { name: 'Ocultar cifras' })
+  act(() => button.focus())
+  await new Promise((resolve) => setTimeout(resolve, 400))
+
+  expect(screen.queryByRole('tooltip')).toBeNull()
+})
+
+it('#395 below 1024 px there is nothing to open: nothing is drawn', async () => {
+  stubScreen('touch')
+  const { container } = await renderSummary()
+
+  expect(container.textContent).toBe('')
 })
