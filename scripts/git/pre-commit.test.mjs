@@ -77,3 +77,17 @@ test('a deleted code file is not passed to depcruise, which cannot open it', () 
   const onlyDeleted = preCommitSteps(['packages/ui/src/old.ts'], { exists: () => false })
   assert.ok(!onlyDeleted.some((step) => step.name === 'architecture rules'))
 })
+
+test('with a copy of the staged files turbo uses the folder cache and biome checks the staged paths', () => {
+  const copy = { cacheDir: '/folder/.turbo/cache' }
+  const steps = preCommitSteps(['packages/ui/src/button.tsx', 'packages/ui/src/old.ts'], {
+    exists: (file) => file !== 'packages/ui/src/old.ts',
+    copy,
+  })
+  const turbo = steps.find((step) => step.name.startsWith('typecheck'))
+  assert.ok(turbo.args.includes('--filter=[HEAD]'))
+  assert.ok(turbo.args.includes('--cache-dir=/folder/.turbo/cache'))
+  const biome = steps.find((step) => step.name === 'biome')
+  assert.ok(!biome.args.includes('--staged'))
+  assert.equal(biome.args.at(-1), 'packages/ui/src/button.tsx')
+})
