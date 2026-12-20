@@ -92,8 +92,8 @@ Shell accessibility (lessons from the previous project's UI audit):
 
 ## Navigation
 
-- **Settings** opens its first page. Settings pages have a **subnav**: General, Members & roles, Billing. Desktop: a 200 px column left of the content (gap 32). Touch: a horizontal, scrollable row above the content. The sidebar keeps Settings as current on every settings page.
-- **Breadcrumb** only on second-level pages (`Settings / Members & roles`, «Áreas / Nueva área»), above the `h1`. Never on top-level pages (Home, Public page). Each crumb is a link; a crumb that leads to no page is never shown (ticket 209).
+- **Settings** opens its first page. Settings pages have a **subnav**: General, Members & roles, Billing. Desktop: a 200 px column left of the content (gap 32), **inside the 880 px of the page**, so the content next to it has 648. Touch: a horizontal, scrollable row above the content. The sidebar keeps Settings as current on every settings page. Its items are text-only, 36 px high (44 on touch), radius 6, 13 px; the current one has the `--nav-active` pill of Inicio, weight 600 and `aria-current="page"`; hover is `--nav-hover`. They are not the sidebar's `NavItem`: its edge mark belongs to the sidebar. Not built: no subnav component exists yet; the first settings page that needs it builds it with these values (note 561).
+- **Breadcrumb** only on second-level pages (`Settings / Members & roles`, «Áreas / Nueva área»), above the `h1`. Never on top-level pages (Home, Public page). Each crumb is a link; a crumb that leads to no page is never shown (ticket 209). The current page is not a crumb: it is the `h1`. Look (note 561): 13/20 weight 400 `--text-2`, a crumb underlined on hover and focus, the separator «/» in `--text-3` with 8 px on each side, 8 px between the last crumb and the title. On touch only the page above shows, as one link with a back chevron («‹ Áreas»), cut with an ellipsis, with a 44 px target. Not built: no breadcrumb component exists yet.
 - **Own URL for child pages** (the person, 2026-12-17: «las paginas hijas deben tener url propia que se pueda compartir»; ticket 537): every child page (second level) has its own URL that can be shared. Opening the link shows that page and what is seen in it (period, view, filters), and the title carries «Copiar enlace» as on any page. A personal preference (for example a collapsed panel) is not in the link. Going back through the breadcrumb, the URL of the page above does not carry those parameters.
 - **My account** (profile, language, theme, sessions) is reached only from the **user button** at the bottom of the sidebar or the side menu, through a menu: My account, Sign out. It is not in the main nav. Until My account ships, the menu is the [MVP one](#app-shell), and the language is chosen there, in its «Idioma» group.
 - **Notifications**: on desktop, a bell icon button at the right of Search with the unread count, named "Notifications, 3 unread" and a «Notificaciones» tooltip; its panel opens to the right of the sidebar, as a popover. In the rail, an icon with a dot. On tablet and phone, the topbar bell with a dot opens a full-height sheet. Tabs Unread / All, "Mark all as read", each item links to the related page. New notifications are not announced live: only the number changes.
@@ -106,6 +106,9 @@ Shell accessibility (lessons from the previous project's UI audit):
 ## Page head
 
 `h1` of 26 px (24 on touch) on the left with a meta line under it («5 personas · 3 plazas libres en tu plan»); actions on the right (ticket 209).
+
+- **Title, meta line and actions** (note 561; the person, 2026-12-19: «Sí, con las tuyas»): the title is 26/32 weight 600 (24/30 on touch) `--text`; the meta line is 4 px under it, Meta 12/16 `--text-2`, one line cut with an ellipsis (on touch it may take two). The head is a row of 16 px gap: the title block at the start, the actions at the end, aligned to the title's first line; when they do not fit they wrap onto their own row under the title block (on touch always, as below). **Not built:** [`Page`](components.md#page) still draws a 20 px title because the head of ticket 209 does not exist; the first ticket that needs the head builds it with these values and updates `Page`, not each screen.
+- **Area picker** (note 561; `prototype` `screens/shared/_Area.dc.html` and `_UnitPick.dc.html`): the page's scope in a module's page (Ganado's) goes **in the head's actions, before the page's own actions**, as a quiet small button with the place's avatar (the pin while the whole area is chosen) and its name; it opens a popover that hangs under the button with a search and the places as a tree (avatar, name, a fold toggle for the ones with children), and it opens and closes at once (a menu, [motion](#motion)). The choice is in the URL as `?u=`; the list below refreshes with its usual loading state and no jump. On touch it keeps the avatar and the short name. It is not drawn when there is nothing to choose. The picker itself is the [unit picker](components.md#unit-picker) (ticket 407, built, as a form field); its quiet chip look in the head and the `?u=` scope are not built.
 
 - **One primary** button with a short verb and an icon («+ Invitar»); the drawer or page it opens carries the full title («Invitar miembros»).
 - **Secondary page actions are icon-only** secondary buttons with a tooltip. Export lives in the [table menu](#lists), not in the head (ticket 209). The page's link is not one of them: it goes by the title (below). There is no general invitation link either: each invitation's link is copied only from its drawer (the person, 2026-12-09; ticket 359).
@@ -136,7 +139,7 @@ Order on the page: figures → views → toolbar → bulk bar (while selecting) 
 | Rows | The name is a link and the whole row opens the record's drawer, with hover. On touch the whole card opens the record. |
 | Selection | Checkboxes in line; the header one is always «Seleccionar todos», and its tooltip says «Quitar selección» while rows are chosen (no «Quitar selección» in the bulk bar). After choosing the whole page, «Seleccionar los 214» chooses every result. Changing filters or view clears the selection. The [bulk bar](components.md#bulk-bar) shows while any row is chosen; bulk actions run in batches of 50 ([ADR-0098](../adr/0098-code-conventions-and-api.md) point 10). |
 | Pager | [Pager](components.md#pager): numbered pages with a rows selector (25, 50 or 100) on desktop, «Página 2 de 5» on touch ([ADR-0098](../adr/0098-code-conventions-and-api.md) point 9). «Cargar más» instead of pages comes with its only use, the history (ticket 462). |
-| No results | «Sin resultados» with a button that says what it does («Borrar filtros», «Borrar búsqueda»); distinct from the first-use empty state. The texts about views come with the views' ticket. |
+| No results | «Sin resultados» with **one** button, «Quitar filtros», everywhere and the same words as the [filters panel](#lists): it clears the search and the filters together (the person, 2026-12-19, note 561; there is no «Borrar filtros» nor «Borrar búsqueda»). **Not built to this yet:** `ListEmpty` of `@workampo/ui/data` still draws «Borrar búsqueda», «Borrar filtros» or «Borrar búsqueda y filtros» by what is active (ticket 395); it is changed to the one button with its tests in a ticket (note 561, part 4); distinct from the first-use empty state ([empty lists](#empty-lists)). The texts about views come with the views' ticket. |
 | URL state | View, search, filters, page, page size, sort and the shown columns live in the URL: `?view=&q=&f.<group>=&page=&pageSize=&sort=&cols=`, the names the API takes (`cols` is the screen's alone), always replacing the history entry, never adding one. Reload and shared links restore the same list. Default values are omitted from the URL, and an absent parameter is its default value on the screen and on the server (page 1, «Filas: 50», the home view with its filters, the table's order; [ADR-0098](../adr/0098-code-conventions-and-api.md) point 9). An open drawer is also in the URL so it can be shared. |
 
 <a id="lists-defaults"></a>
@@ -158,12 +161,12 @@ In the real app, after saving the list is updated with the record the server ret
 ## Forms
 
 - **Labels above** the field; help text under the field, linked with `aria-describedby`.
-- Group related fields in a card with an `h2`; two columns on wide screens via an auto-fit grid (min 240 px), one column on phone.
+- Group related fields in a card with an `h2`. **Grid** (note 561): at most two columns, gap 16: one column below 640 px and in any drawer or dialog, two columns from 640 px in a page's body. Never an auto-fit grid: with a 240 px minimum it drew three columns in the 880 px of a page. A field that needs the whole row (a text area, a long text, an address) spans both columns.
 - **Validation**: on blur for format errors, on submit for everything. Error under the field (what is wrong and how to fix it), `aria-invalid`. On submit with errors: a negative banner at the top with a **summary** linking to each field, and focus moves to it. A short form on a Card screen, and a create form ending in the save bar, has no summary: focus moves to the first field with an error (`Form` does it, unless the screen moved the focus to its summary).
 - **Submit button** stays enabled and in ink; while saving it is the [busy button](components.md#buttons) with «Guardando…» and prevents double submit (ticket 209).
 - **Settings** are grouped cards made for reading: one card per section, rows divided by a line. Each row is a loose option and saves on its own: a switch, select or segmented control when it changes, with «Activado» / «Desactivado» next to a switch; a text with the [field that saves itself](components.md#field-that-saves-itself). One with consequences asks for confirmation first. Settings that depend on each other and are seen together (a preview) are a group, saved together with the group's [save bar](components.md#save-bar) right under it, while the other rows keep saving on their own ([how it saves](#how-it-saves-by-screen); ticket 209, 2026-11-28; [ADR-0104](../adr/0104-how-editing-saves.md), ticket 542, 2026-12-18).
 - **Create in a drawer, edit in its record**: creating goes in a **form** in a [drawer](#drawers-vs-dialogs), which ends in the [save bar](components.md#save-bar) docked as its foot; on save the panel closes and updates the list it came from without losing page, filters or scroll position; the new row is highlighted for a moment ([rows that stay](#lists-defaults)) and a toast confirms. Editing what exists is its **record**, field by field, which stays open ([record and form panels](#record-and-form-panels)). A long form may be a page with sections instead (ticket 209, 2026-11-28, replacing editing in the page). Card screens of one step (signing in, the access code, «Nueva empresa», accepting an invitation) keep their form with a primary submit and no save bar ([ADR-0104](../adr/0104-how-editing-saves.md)).
-- **Errors in a drawer**: a field's error stays on the field, with an icon, and its help does not disappear. Unlike a page form, the summary goes at the bottom, next to the buttons, only with a server failure («No se han podido guardar los cambios. Comprueba la conexión y vuelve a intentarlo.») (ticket 209); with field errors the focus goes to the first one, as in a create form that ends in the save bar (ticket 542).
+- **Errors in a drawer**: a field's error stays on the field, with an icon, and its help does not disappear. Unlike a page form, the summary goes at the bottom **of the panel's body, right above the foot** (above the [save bar](components.md#save-bar) when it has one, next to the buttons when it has a `footer`), only with a server failure («No se han podido guardar los cambios. Comprueba la conexión y vuelve a intentarlo.») (ticket 209); with field errors the focus goes to the first one, as in a create form that ends in the save bar (ticket 542).
 
 ### Record and form panels
 
@@ -288,6 +291,9 @@ The direction follows the side the menu really opens on (`data-side`), so a menu
 - **Irreversible** or high-impact actions (remove member, delete company) require typing **DELETE**: field labelled "Type DELETE to confirm"; the **danger** button stays disabled until it matches exactly.
 - An action of a record (giving or removing an access to a thing, changing a role) happens at once with a toast and «Deshacer» instead of a confirmation; a change that affects others or loses data (moving, deactivating, deleting, removing a member from the company) asks first, even when it can be undone ([ADR-0104](../adr/0104-how-editing-saves.md), rules 4 and 5).
 - The last step of anything that cannot be undone is a filled red **danger** button (ticket 209).
+- **Focus after removing** (note 561): a deleted row or record no longer exists to take the focus back. After removing from a row's menu, the bulk bar or a record's panel, the focus goes to the name link of the next row; with none, the previous row; with no row left, the list's title (the page's `h1`, `tabIndex={-1}`). A record's panel closes first. The toast says what happened.
+- **Immediate removal** (note 561): once confirmed, the row leaves at once with the fold effect of the [motion](#motion) rule, before the server answers. If it fails, the row comes back to its place, and an error toast says «No se ha podido eliminar X. Comprueba la conexión y vuelve a intentarlo.» with «Reintentar» (8 s, like any error toast). In a bulk action, the rows that failed stay selected in amber (see [feedback](#feedback-and-status-colour)).
+- **«Deshacer»** (note 561): a toast with «Deshacer» lasts 8 s, not the usual 4, and holds while hovered or focused; one at a time, as any toast. **Not built to this yet:** the app's `useToastLifecycle` gives every success 4 s, with or without an action; it changes with the first «Deshacer» that ships (note 561, part 4). «Deshacer» saves the previous value as any normal edit. If that fails, an error toast says «No se ha podido deshacer. Vuelve a intentarlo.» with «Reintentar», and the screen shows what the server has. Once the toast is gone there is no undo.
 
 ## Screen states
 
@@ -298,17 +304,66 @@ Every screen specifies these states (ADR-0093 Specify):
 | Ready | Normal content |
 | Empty (first use) | Empty state explaining what will appear and the action to create the first item; it looks different from no results. Its icon is one of the context in a soft circle ([component](components.md#empty-state); ticket 209) |
 | Empty (no results) | Empty state with «Quitar filtros» ([lists](#lists)) |
-| Loading | Skeleton with the shape of the real page, after ~300 ms; no full-page spinners. The only exception is the app loader (components), while there is no layout yet |
+| Loading | Skeleton with the shape of the real page, after ~300 ms; no full-page spinners. The only exception is the app loader (components), while there is no layout yet. How many blocks and when it does not appear: [loading in detail](#loading-in-detail) |
 | Error | Negative banner (or the error page) saying what failed and what to do, with «Reintentar»; data already loaded stays visible |
-| Offline | Amber, distinct from the red error (ticket 209) |
-| No access | The 403 inside the app ([error block](components.md#error-block), ticket 103): it takes the content area and the menu stays; an amber lock, «No tienes acceso a esto», «Tu acceso en <company> no incluye esta página. Si la necesitas, pídeselo a un administrador.», «Error 403» and «Ir al inicio». For a section that exists but the role does not use; a record outside the person's branch answers the 404 instead (it never says that it exists). An action that gets a 403 does not change screen: an error toast «No tienes permiso para hacer esto. Puede que tu acceso haya cambiado.» and the screen refreshes (the button goes); in a drawer or dialog it stays open and what is written is kept. A drawer opened by link shows the same block inside. Never a blank page |
+| Offline | An amber strip under the staff strip, above the page head; distinct from the red error ([notices](#notices), ticket 209) |
+| No access | The 403 inside the app ([error block](components.md#error-block), ticket 103): it takes the content area, centred as a [state that fills it](#state-that-fills-the-content-area), and the menu stays; an amber lock, «No tienes acceso a esto», «Tu acceso en <company> no incluye esta página. Si la necesitas, pídeselo a un administrador.», «Error 403» and «Ir al inicio». For a section that exists but the role does not use; a record outside the person's branch answers the 404 instead (it never says that it exists). An action that gets a 403 does not change screen: an error toast «No tienes permiso para hacer esto. Puede que tu acceso haya cambiado.» and the screen refreshes (the button goes); in a drawer or dialog it stays open and what is written is kept. A drawer opened by link shows the same block inside. Never a blank page |
 | Long data / unicode | Names truncate with ellipsis and full text in a tooltip or the detail; RTL and long words do not break the layout |
 
-**System pages** (the [card screens](#public-pages-and-auth) layout on `--chrome`, with a link home: the logo in the top bar with nothing at its right, none inside the card, and the legal footer; a status icon by the title; the code as a meta line "Error 404" under the text; component: [SystemPage](components.md#system-page)): 404 Page not found, 500 Something went wrong, Maintenance (with expected end time when known); the 403 is not a system page, it shows inside the app (see «No access» above). The 500 page shows the error reference id.
+**System pages** (outside the shell; the [card screens](#public-pages-and-auth) layout on `--chrome`, with a link home: the logo in the top bar with nothing at its right, none inside the card, and the legal footer; a status icon by the title; the code as a meta line "Error 404" under the text; component: [SystemPage](components.md#system-page)): 404 Page not found, 500 Something went wrong, Maintenance (with expected end time when known); the 403 is not a system page, it shows inside the app (see «No access» above), and the 404 is a system page only [outside a company's routes](#where-the-404-goes). The 500 page shows the error reference id.
 
 **Error reference**: 500 pages and unexpected-error banners show a short reference id ("Reference: 7F3K-92QD") with a copy button. The same id is in the server logs and Sentry so support can find the event; it contains no personal data.
 
 The worKampo logo is only for entry and system screens (card screens, system pages, the app loader); empty states inside the app use the context icon (ticket 209, 2026-11-28, replacing the logo mark in empty states).
+
+### Where the 404 goes
+
+(Note 561, the person, 2026-12-19: «Sí, con las tuyas».) Inside the shell for every route of a company (`/c/$slug/...`): a path that does not exist there, or a record outside the person's branch, shows the in-app [error block](components.md#error-block) (blue compass, «Página no encontrada») with the menu around it, as the [app shell](#app-shell) already says. Without a session, a company route goes to sign-in and comes back to it afterwards, as the [access spec](../../modules/_core/docs/access.md) says; it is never a 404. The [system page](components.md#system-page) 404, outside the shell, is only for a path outside `/c/$slug`, and, with a session, for a company that does not exist or that the person does not belong to (the same page for both, so it never says which). This replaces the two rules that said otherwise.
+
+### State that fills the content area
+
+(Note 561, the person, 2026-12-19: «Sí, con las tuyas»; it describes what ticket 103 built.) A state that is the whole content of a page (the in-app 403 and 404, an empty state of a page with nothing else) **fills the height of the content area and centres in it, with no fixed height**. In the shell `main` grows (`grow`) to the height of its column, and the block's container grows inside it and centres its block horizontally and vertically with `safe center`: when the block does not fit, it starts at the top and the page scrolls, instead of cutting its top. The container has a floor of 24 rem (`min-h-96`) so the block never sticks to the head where the column does not grow; it is a minimum, not the height.
+
+- Never `vh` units, a `min-h-[60vh]` or any height a screen makes up: a screen uses the component ([error block](components.md#error-block), [empty state](components.md#empty-state)) and places nothing of its own.
+- What sits above the block (a notice, the page head when the page has one) keeps its place; only the space below it centres the block.
+- Not this: a block inside a drawer stays at the top, left-aligned; an empty list stays in the table's place ([empty lists](#empty-lists)); an empty state inside a card keeps its own padding.
+
+### Loading in detail
+
+(Note 561.) The base rule is in [screen states](#screen-states): a skeleton with the shape of the real page, after about 300 ms.
+
+- **A panel or a dialog that has to fetch** opens at once, with its head (the title when it is known) and a skeleton of its body with as many blocks as the final one has fields or sections, in the same order; its foot's buttons wait for the data.
+- **A table** draws its header, toolbar and figures at once (they do not depend on the rows); the figures' numbers are skeleton. The rows are 8 skeleton rows on desktop and 5 cards on touch, with the final columns' widths.
+- **Changing page, sort, filter, search or page size shows no skeleton**: the previous rows stay, with `aria-busy="true"` on the table, dimmed to 60 % after 300 ms (no motion), and the new rows replace them in one step. A skeleton is only for the first load and for a view whose columns differ.
+- The skeleton is grey and never spins ([colour](#feedback-and-status-colour)).
+
+### Empty lists
+
+(Note 561.) A list with no rows:
+
+- **First use** (no records and no filters): the [empty state](components.md#empty-state) takes the **place of the table's frame**; the figures, toolbar, bulk bar and pager are not drawn. The page head stays, with its primary action, and the empty state repeats it as its one action.
+- **No results** (search or filters active): the figures and the toolbar stay, so the person can change the query; the empty state takes the table's place, with «Quitar filtros»; the pager is not drawn; the figures keep the `counts` the server sent (they count every row the person may see, without search or filters), not zeros forced by the screen.
+- It is not centred in the height: it sits where the table would. Only a page whose whole content is an empty state [fills the area](#state-that-fills-the-content-area).
+
+### Notices
+
+(Note 561.) Where each notice goes and in what order, from the top of the main column down:
+
+1. The **staff** strip ([Banner](components.md#banners), `strip`).
+2. The **offline** strip, also `strip`: the `warning` variant (amber), `role="status"`, «Sin conexión. No podrás guardar cambios hasta que vuelva.» It shows while the browser says it is offline (`offline` and `online` events, `navigator.onLine`) and goes away by itself when it is back; no timer and no toast on return. Not built: `Banner` has no amber variant yet; Staff is the same tone, so the first one to need it builds `warning` and Staff becomes its use.
+3. The page head.
+4. A **scope notice** («Ves a las personas de Sede Norte…»): a neutral or info banner under the head.
+5. The **page error** (the negative `Banner`, not a strip), under the head and above the first block, with «Reintentar» when retrying helps; data already loaded stays below it. It goes when what failed works again.
+
+With two strips staff goes first: it says who you are acting as. Strips cannot be dismissed.
+
+### Notifications panel
+
+(Note 561; `prototype` `screens/app/Notifications.dc.html`.) The popover of the bell is 400 px wide and at most 70 % of the window high (`max-height: 70vh`), with no padding of its own: a head (title «Notificaciones» and «Marcar todas como leídas»), the Unread / All tabs, a body that scrolls, and a foot. On touch it is the full-height sheet. An item is a link: a square icon in a tinted avatar (the kind of event), the text in `--text` and under it the time as Meta 12/16 `--text-2`, 12 px apart, 10 px padding (12 on touch), and, when unread, a 6 px `--ui` dot at its end with «Sin leer» for assistive tech. States: **empty**, the [empty state](components.md#empty-state) with «La actividad nueva de <empresa> aparecerá aquí.»; **loading**, three skeleton items; **error**, one line, «No se han podido cargar las notificaciones.», with «Reintentar». Not built.
+
+### Breakpoints
+
+(Note 561.) Phone and tablet are told apart at **640 px** (`sm`); the shell already uses it. Below 640: phone (bottom-sheet dialogs, full-width drawers, tighter padding, hidden secondary header links, one column of fields). From 640 to 1023: tablet (the touch layout with a 480 px drawer). From 1024 (`lg`): desktop. A rule that says «on phone» means below 640.
 
 ## Feedback and status colour
 
@@ -391,7 +446,7 @@ On top of WCAG 2.2 AA ([README](README.md#principles)) and the [shell's rules](#
 | Tablet | 834 (design width) | **Same as phone**: topbar + side menu, no sidebar or rail, card lists, Filters sheet, 44 px controls; the drawer is 480 px over the touch layout (ticket 209) |
 | Phone | 420 (design width) | Same as tablet plus: bottom-sheet dialogs, full-width drawers, tighter page padding, hidden secondary header links |
 
-In Tailwind, `lg:` (1024) is the single layout breakpoint; below it the touch layout applies. Content still adapts fluidly inside each range (`grid-cols` auto-fit, wrapping toolbars). Public pages (Astro) follow the same breakpoints.
+In Tailwind, `lg:` (1024) is the single layout breakpoint; below it the touch layout applies. Content still adapts fluidly inside each range (fixed column counts, wrapping toolbars). Public pages (Astro) follow the same breakpoints.
 
 ## Dark mode
 
