@@ -93,3 +93,38 @@ test('with a copy of the staged files turbo uses the folder cache and biome chec
   const deletions = preCommitSteps(['packages/ui/src/old.ts'], { exists: () => false, copy })
   assert.ok(!deletions.some((step) => step.name === 'biome'))
 })
+
+test('a commit in one workspace runs only the tests its staged files reach, after typecheck and lint', () => {
+  const steps = preCommitSteps(
+    ['modules/_core/src/app/web/companies/structure/structure.page.tsx'],
+    {
+      exists: () => true,
+    },
+  )
+  const checks = steps.find((step) => step.name === 'typecheck, lint of the touched workspaces')
+  assert.deepEqual(checks.args.slice(3, 5), ['typecheck', 'lint'])
+  assert.ok(checks.args.includes('--filter=[HEAD]'))
+  const tests = steps.find((step) => step.name === 'tests related to the staged files')
+  assert.deepEqual(tests.args.slice(3), [
+    'test',
+    '--filter=[HEAD]',
+    '--',
+    '--changed',
+    '--passWithNoTests',
+  ])
+})
+
+test('a shared test file (setup, Vitest config, _shared/testing) runs the whole suite of its workspace', () => {
+  for (const file of [
+    'modules/_core/vitest.config.ts',
+    'packages/ui/test/setup.ts',
+    'apps/api/test/setup.ts',
+    'modules/_core/src/app/web/_shared/testing/render-app.tsx',
+  ]) {
+    const steps = preCommitSteps([file], { exists: () => true })
+    const turbo = steps.find((step) => step.name.startsWith('typecheck'))
+    assert.equal(turbo.name, 'typecheck, lint, tests of the touched workspaces', file)
+    assert.ok(!turbo.args.includes('--changed'), file)
+    assert.ok(!steps.some((step) => step.name === 'tests related to the staged files'), file)
+  }
+})

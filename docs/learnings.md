@@ -30,6 +30,7 @@ Short lessons that agents must not relearn. Why this file: [ADR-0092](adr/0092-t
 - Writing a commit message with trailers (`Refs`, `Reopen`, `Co-Authored-By`) · put every trailer together in the one final paragraph · git reads trailers only from the last paragraph, so a `Reopen` above a separate `Co-Authored-By` paragraph is invisible to the Acceptance order check (commitlint reads `Refs` from the raw text and hides the problem) · ticket 96.
 - Fixing a CodeQL "incomplete multi-character sanitization" alert · drop the regex that strips tags (for example split on `<` and keep what follows each `>`); cleaning the leftovers afterwards is not enough · CodeQL flags the stripping regex itself, so the first fix left the alert open · [PR #264](https://github.com/worKampo/workampo/pull/264).
 - Writing a test that mounts the app with `renderApp` · call `warmAppBeforeAll()` (`_shared/testing/warm-app.ts`), never a longer `timeout` · under load, or in the pre-commit's cold `-staged` copy, the first visit to a lazy route and its texts ate the 5 s a find waits and the test failed alone · issue 560.
+- Timing a commit in `modules/_core` · the pre-commit runs only the tests the staged files reach (Vitest `--changed`), the whole suite only for a shared test file (Vitest config, setup, `_shared/testing/`) · a one-line screen change ran the whole core suite, 3 min a commit · issue 574.
 
 ## access
 

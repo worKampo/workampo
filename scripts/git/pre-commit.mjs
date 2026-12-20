@@ -17,6 +17,10 @@ const TURBO_INPUT = /^((apps|packages|modules|e2e)\/|[^/]+\.(json|ya?ml|cjs|mjs|
 // A workspace's own file: turbo --filter=[HEAD] finds the workspaces it touches. A shared one (e2e/,
 // tsconfig.base.json, biome.json…) belongs to no workspace, so the filter would select none.
 const WORKSPACE_FILE = /^(apps|packages|modules)\//
+// What every test of a workspace builds on without importing it as a source: its Vitest config, its
+// setup files and the shared test helpers. A change there runs the workspace's whole suite.
+const SHARED_TEST_FILE =
+  /(^|\/)(vitest\.config\.[cm]?[jt]s|test\/setup\.[cm]?[jt]sx?)$|\/_shared\/testing\//
 
 // What `pnpm check:repo` runs except the scripts' tests: each one reads the whole repo in a few seconds.
 const REPO_CHECKS = [
@@ -40,25 +44,7 @@ export function preCommitSteps(files, { exists = existsSync, copy } = {}) {
   const steps = []
   if (!onlyDocs) {
     const inputs = files.filter((file) => TURBO_INPUT.test(file))
-    if (inputs.length > 0) {
-      const isShared = inputs.some((file) => !WORKSPACE_FILE.test(file))
-      steps.push({
-        name: isShared
-          ? 'typecheck, lint, tests of every workspace'
-          : 'typecheck, lint, tests of the touched workspaces',
-        command: 'pnpm',
-        args: [
-          'exec',
-          'turbo',
-          'run',
-          'typecheck',
-          'lint',
-          'test',
-          ...(isShared ? [] : ['--filter=[HEAD]']),
-          ...(copy ? [`--cache-dir=${copy.cacheDir}`] : []),
-        ],
-      })
-    }
+    if (inputs.length > 0) steps.push(...turboSteps(inputs, copy))
     // In the copy biome gets the paths; with none (only deletions) it would check the whole copy.
     const biomePaths = copy ? files.filter((file) => exists(file)) : []
     if (!copy || biomePaths.length)
@@ -88,6 +74,44 @@ export function preCommitSteps(files, { exists = existsSync, copy } = {}) {
   if (tests.length > 0)
     steps.push({ name: 'scripts tests', command: 'node', args: ['--test', ...tests] })
   return steps
+}
+
+// Turbo on the touched workspaces. The tests run only those the staged files reach through their
+// imports (Vitest --changed: what differs from HEAD, staged or, in the copy, written on disk), unless a
+// shared file is touched: then the whole suite, every workspace's for a file of none. The full suite
+// runs in `pnpm work pr` and CI (#574).
+function turboSteps(inputs, copy) {
+  const isShared = inputs.some((file) => !WORKSPACE_FILE.test(file))
+  const turbo = (tasks, ...extra) => [
+    'exec',
+    'turbo',
+    'run',
+    ...tasks,
+    ...(isShared ? [] : ['--filter=[HEAD]']),
+    ...(copy ? [`--cache-dir=${copy.cacheDir}`] : []),
+    ...extra,
+  ]
+  if (isShared || inputs.some((file) => SHARED_TEST_FILE.test(file)))
+    return [
+      {
+        name: `typecheck, lint, tests of ${isShared ? 'every workspace' : 'the touched workspaces'}`,
+        command: 'pnpm',
+        args: turbo(['typecheck', 'lint', 'test']),
+      },
+    ]
+  return [
+    {
+      name: 'typecheck, lint of the touched workspaces',
+      command: 'pnpm',
+      args: turbo(['typecheck', 'lint']),
+    },
+    {
+      name: 'tests related to the staged files',
+      command: 'pnpm',
+      // Turbo passes what follows -- only to the task named here, `vitest run`.
+      args: turbo(['test'], '--', '--changed', '--passWithNoTests'),
+    },
+  ]
 }
 
 // The tests of each touched top folder of scripts/; scripts/lib is shared, so it takes all of them.
