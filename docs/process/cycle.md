@@ -2,7 +2,7 @@
 
 Ciclo de vida de un ticket. El porqué: [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md), [ADR-0093](../adr/0093-agents-and-harness.md).
 
-El orchestrator hace el trabajo de cada paso con su procedimiento y lanza un subagente (`test-designer`, `reviewer`, `implementer`) solo cuando el trabajo lo necesita, salvo el Build de M y L, que siempre es del `implementer`; siempre con su tipo y nunca como `general-purpose` con un brief de rol ([criterio](../agents/orchestrator.md#when-to-launch-a-subagent)).
+El orchestrator hace el trabajo de cada paso con su procedimiento y lanza un subagente (`test-designer`, `reviewer`, `implementer`) solo cuando el trabajo lo necesita; el código lo escribe él, en S, M y L (nota 582); siempre con su tipo y nunca como `general-purpose` con un brief de rol ([criterio](../agents/orchestrator.md#when-to-launch-a-subagent)).
 
 ## Sessions and folders
 
@@ -95,7 +95,7 @@ Once pasos para el agente. S y M acortan el camino ([Flow by size](#flow-by-size
 | | 2. Specify | Orchestrator (+ [diseño de UI](../procedures/design-ui.md) con mockup y aprobación de la persona en todo ticket que toque la UI, también en S; [threat model](../procedures/threat-model.md) si aplica) | Ejemplos Gherkin numerados en el issue (momento 1) |
 | | 3. Design | Orchestrator, [plan y tasks](../procedures/plan-tasks.md) (solo L) | `.work/plan.md` temporal en la rama |
 | | 4. Tasks | Orchestrator + subagente test designer; al final, pasada spec del reviewer | Diff de la living spec (`@wip(#n)`), escenarios protegidos, `.work/tasks.md` con tests `it.fails` en la primera wave |
-| Build | 5. Implement | Subagentes implementer, uno por task (TDD, waves); el orchestrator los lanza, revisa su resultado y hace un commit por task sin editar código. En S puede implementar él | Commits con el pre-commit en verde por wave; `pnpm check` completo en `pnpm work pr` |
+| Build | 5. Implement | El orchestrator escribe el código, task a task (TDD, waves), con lo que ya leyó, y compara cada pantalla con la maqueta antes de su commit; subagentes implementer solo para tasks `[P]` en paralelo o trabajo mecánico | Commits con el pre-commit en verde por wave; `pnpm check` completo en `pnpm work pr` |
 | | 6. Verify | Subagentes reviewer (pasadas spec, + ui, security) y [paquete de verificación](../procedures/verify-package.md) | Hallazgos y rondas en "Work log"; paquete de verificación |
 | | 7. Document | Orchestrator, [document](../procedures/document.md) | Ayuda, changelog y capturas si el cambio es visible |
 | Deliver | 8. Pull request | Orchestrator con `pnpm work pr` y `pnpm work review` | PR; CI genera "Verification"; los revisores (CodeRabbit, CodeQL, la persona) comentan y el agente atiende sus rondas ([PR review](#pr-review)). Momento 2; en el [modo sin clientes](#no-customers-mode), merge de la App con `pnpm work merge` en S y M fuera del nivel 1 |

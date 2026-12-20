@@ -34,6 +34,7 @@ Short lessons that agents must not relearn. Why this file: [ADR-0092](adr/0092-t
 - Writing files on Windows · line endings are LF; `.claude/hooks/lf.mjs` fixes what an agent's `Write` or `Edit` leaves in CRLF and the pre-commit fixes a staged file on disk; `core.autocrlf=true` in the user's git config does not matter, since `eol=lf` in `.gitattributes` wins in every folder and the `-staged` copy · Biome and the repo checks read the disk and failed on CRLF three times in one ticket · issue 575.
 - Committing · `pnpm work commit <type> <scope|-> "<subject>"`, never `git commit -m` · it builds the trailers and checks the message before the pre-commit; a capital in the subject failed after minutes of tests and the whole pre-commit ran again · issue 576.
 - Building a big ticket or a batch of notes · read the PR size `pnpm work commit` and `pnpm work progress` print, and cut at the end of the layer (or note) where it passes 80; never plan the PRs beforehand · T#73 planned about 75 files for its first PR, ended with 135–140 and rebuilt its branch twice, 2–3 h · issue 578.
+- Building a ticket of any size · the session writes the code itself and compares each screen with the mockup before its commit; an `implementer` only for `[P]` tasks worth running in parallel or mechanical work · the subagent got no mockup nor `docs/design` and T#73's `ui` pass found 15 differences with the mockup · issue 582.
 
 ## access
 
