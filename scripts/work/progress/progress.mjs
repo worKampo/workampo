@@ -1,3 +1,4 @@
+import { showSize } from '../coderabbit/size.mjs'
 import { actor, latestProgress, PROGRESS_HEADING, readComments } from '../github-cli.mjs'
 import { refuse, textProblems } from '../issue/issue-checks.mjs'
 
@@ -48,6 +49,7 @@ export function progress(io, { args, config }) {
   if (args.json) io.log(JSON.stringify(args.dryRun ? { ...data, dryRun: true } : data))
   else if (!args.dryRun)
     io.log(`${old ? 'Updated' : 'Posted'} the Progress comment of PR #${number}: ${url}`)
+  if (!args.json) showSize(io)
 }
 
 function isPr(io, { repo, number }) {

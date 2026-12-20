@@ -6,13 +6,15 @@ import { join } from 'node:path'
 import { branchTicket } from '../../checks/context/context.mjs'
 import { lintMessage } from '../../git/commit-msg.mjs'
 import { parseTasks } from '../../plan/tasks.mjs'
+import { showSize } from '../coderabbit/size.mjs'
 import { ensureAppToken } from '../github/identity.mjs'
 import { parentOf } from '../github-cli.mjs'
 
 export const COMMIT_HELP = `  commit <type> <scope|-> "<subject>" [--body-file <f>] [--note <n>] [--task <Tn>] [--co-author "<name> <email>"] [--dry-run]
                           Build the message (subject in lower case; Refs, PRD, Task and Co-Authored-By trailers), check it
-                          with commitlint before anything, then git commit with its hooks. --note: the note of a direct-path
-                          batch this commit belongs to, named in the body ("Note <n> of the batch."; Refs stays the branch's
+                          with commitlint before anything, then git commit with its hooks, and print the PR size (from 80
+                          reviewable files, cut at the end of the layer or note). --note: the note of a direct-path batch
+                          this commit belongs to, named in the body ("Note <n> of the batch."; Refs stays the branch's
                           note); --task: a task of
                           .work/tasks.md, by default the one marked doing`
 
@@ -137,5 +139,6 @@ export async function commit(io, { args, config, root = process.cwd() }) {
   }
   // The hooks run as in any commit: the pre-commit is never skipped.
   io.run('git', ['commit', '-F', '-'], { input: message, isVisible: true })
+  showSize(io)
   return { message }
 }

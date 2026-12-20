@@ -90,16 +90,17 @@ test('pnpm work commit takes type, scope and subject, and its own options', () =
   assert.throws(() => parseCommitArgs(['feat', 'x', 'y', '--no-verify']), /takes no --no-verify/)
 })
 
-const fakeIo = (calls) => ({
+const fakeIo = (calls, { changed = [], logs = [] } = {}) => ({
   // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
   run: (command, args, options) => {
     calls.push([command, ...args, options?.input ?? ''])
     if (args[0] === 'symbolic-ref') return 'feature/576-commit\n'
+    if (args[0] === 'diff') return changed.join('\0')
     return ''
   },
   exists: () => false,
   readFile: () => '',
-  log: () => {},
+  log: (line) => logs.push(line),
 })
 
 test('a valid message is committed with git commit -F -, the hooks on', async () => {
@@ -117,4 +118,12 @@ test('a message commitlint refuses never reaches git commit', async () => {
   const args = parseCommitArgs(['feature', 'work', 'Commit command'])
   await assert.rejects(commit(fakeIo(calls), { args, config: {} }), /type-enum/)
   assert.ok(!calls.some((call) => call[1] === 'commit'))
+})
+
+test('after the commit the PR size shows, with the warning from 80 files', async () => {
+  const logs = []
+  const changed = Array.from({ length: 85 }, (_, i) => `src/file-${i}.ts`)
+  const args = parseCommitArgs(['feat', 'work', 'Commit command'])
+  await commit(fakeIo([], { changed, logs }), { args, config: {} })
+  assert.match(logs.at(-1), /^PR size: 85 reviewable files of 100\. From 80 on, cut/)
 })

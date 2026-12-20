@@ -33,6 +33,7 @@ Short lessons that agents must not relearn. Why this file: [ADR-0092](adr/0092-t
 - Timing a commit in `modules/_core` · the pre-commit runs only the tests the staged files reach (Vitest `--changed`), the whole suite only for a shared test file (Vitest config, setup, `_shared/testing/`) · a one-line screen change ran the whole core suite, 3 min a commit · issue 574.
 - Writing files on Windows · line endings are LF; `.claude/hooks/lf.mjs` fixes what an agent's `Write` or `Edit` leaves in CRLF and the pre-commit fixes a staged file on disk; `core.autocrlf=true` in the user's git config does not matter, since `eol=lf` in `.gitattributes` wins in every folder and the `-staged` copy · Biome and the repo checks read the disk and failed on CRLF three times in one ticket · issue 575.
 - Committing · `pnpm work commit <type> <scope|-> "<subject>"`, never `git commit -m` · it builds the trailers and checks the message before the pre-commit; a capital in the subject failed after minutes of tests and the whole pre-commit ran again · issue 576.
+- Building a big ticket or a batch of notes · read the PR size `pnpm work commit` and `pnpm work progress` print, and cut at the end of the layer (or note) where it passes 80; never plan the PRs beforehand · T#73 planned about 75 files for its first PR, ended with 135–140 and rebuilt its branch twice, 2–3 h · issue 578.
 
 ## access
 

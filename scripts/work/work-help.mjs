@@ -26,7 +26,8 @@ ${RUN_HELP}
 ${REVIEW_HELP}
 ${MERGE_HELP}
   progress <pr> --body-file <f> [--json] [--dry-run]
-                          From pnpm work pr on: edit the App's newest "# Progress" comment on the PR, or post the first
+                          From pnpm work pr on: edit the App's newest "# Progress" comment on the PR, or post the first; then print
+                          the PR size
   issue create --title "<t>" --body-file <f> --milestone <MVP|Post-MVP> --label <l>… [--refinement-file <f>] [--parent <prd>] [--after <m> | --first] [--json] [--dry-run]
                           Open an issue as the agents' App, checking the write rules
   issue comment <n> --body-file <f> [--replace] [--json] [--dry-run]

@@ -23,6 +23,7 @@ const exec = async (args, list = []) => {
       [COMMENTS]: commentsOf([{ number: 20, comments: list }]),
       'gh api -X PATCH': '{}',
       'gh pr comment': `${URL}90\n`,
+      'git diff': Array.from({ length: args.reviewable ?? 0 }, (_, i) => `src/f${i}.ts`).join('\0'),
     },
     { files: FILES },
   )
@@ -64,4 +65,10 @@ test('progress: refuses an issue number, before reading or writing any comment',
   const { io, error } = await exec({ isPr: false }, [comment(1)])
   assert.match(error.message, /#20 is not a pull request/)
   assert.ok(!io.calls.some((call) => call.join(' ').includes('/comments')))
+})
+
+test('progress: shows the PR size after the update, with the warning from 80 files', async () => {
+  const { io, error } = await exec({ json: false, reviewable: 85 }, [comment(1)])
+  assert.equal(error, null)
+  assert.match(io.output.at(-1), /^PR size: 85 reviewable files of 100\. From 80 on, cut/)
 })
