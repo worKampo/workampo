@@ -18,7 +18,7 @@ const stored = async (company: Company, id: string) =>
   (await shardUnits(company)).find((unit) => unit.id === id)
 
 describe('PATCH /api/t/:slug/units/:id', () => {
-  it.fails('@id:companies-73-6 the owner renames a unit, and the tree shows the new name', async () => {
+  it('@id:companies-73-6 the owner renames a unit, and the tree shows the new name', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
 
@@ -37,7 +37,7 @@ describe('PATCH /api/t/:slug/units/:id', () => {
     expect(names).not.toContain('Almacén Norte')
   })
 
-  it.fails('@id:companies-73-6 renaming keeps the place and the path of the unit and of what it holds', async () => {
+  it('@id:companies-73-6 renaming keeps the place and the path of the unit and of what it holds', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
     const before = await shardUnits(company)
@@ -53,7 +53,7 @@ describe('PATCH /api/t/:slug/units/:id', () => {
     )
   })
 
-  it.fails('@id:companies-73-6 a unit changes the case of its own name: it never collides with itself', async () => {
+  it('@id:companies-73-6 a unit changes the case of its own name: it never collides with itself', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
 
@@ -65,7 +65,7 @@ describe('PATCH /api/t/:slug/units/:id', () => {
     expect((await stored(company, tree.almacenNorte.id))?.name).toBe('ALMACÉN NORTE')
   })
 
-  it.fails('@id:companies-73-6 the same name again writes nothing', async () => {
+  it('@id:companies-73-6 the same name again writes nothing', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
     const before = await stored(company, tree.almacenNorte.id)
@@ -83,7 +83,7 @@ describe('PATCH /api/t/:slug/units/:id', () => {
     ['a blank name', '   '],
     ['a 61-character name', 'a'.repeat(61)],
   ] as const) {
-    it.fails(`@id:companies-73-7 ${what} is refused and the unit keeps its name`, async () => {
+    it(`@id:companies-73-7 ${what} is refused and the unit keeps its name`, async () => {
       const { owner, company } = await ownCompany()
       const tree = await seedNorthwind(company)
 
@@ -96,7 +96,7 @@ describe('PATCH /api/t/:slug/units/:id', () => {
     })
   }
 
-  it.fails('@id:companies-73-7 the name of a sibling, in any case, is refused and nothing is saved', async () => {
+  it('@id:companies-73-7 the name of a sibling, in any case, is refused and nothing is saved', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
     const before = await shardUnits(company)
@@ -109,7 +109,7 @@ describe('PATCH /api/t/:slug/units/:id', () => {
     expect(await shardUnits(company)).toEqual(before)
   })
 
-  it.fails('@id:companies-73-7 the name of a unit elsewhere in the tree is free', async () => {
+  it('@id:companies-73-7 the name of a unit elsewhere in the tree is free', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
 
@@ -120,7 +120,7 @@ describe('PATCH /api/t/:slug/units/:id', () => {
     expect(response.status).toBe(200)
   })
 
-  it.fails('@id:companies-73-8 a new kind is saved and comes among the kinds of the company', async () => {
+  it('@id:companies-73-8 a new kind is saved and comes among the kinds of the company', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
 
@@ -139,7 +139,7 @@ describe('PATCH /api/t/:slug/units/:id', () => {
     ['an empty kind', ' '],
     ['a 41-character kind', 'a'.repeat(41)],
   ] as const) {
-    it.fails(`@id:companies-73-8 ${what} is refused and the unit keeps its kind`, async () => {
+    it(`@id:companies-73-8 ${what} is refused and the unit keeps its kind`, async () => {
       const { owner, company } = await ownCompany()
       const tree = await seedNorthwind(company)
 
@@ -154,7 +154,7 @@ describe('PATCH /api/t/:slug/units/:id', () => {
     })
   }
 
-  it.fails('@id:companies-73-16 the company, the root, is neither renamed nor given another kind', async () => {
+  it('@id:companies-73-16 the company, the root, is neither renamed nor given another kind', async () => {
     const { owner, company } = await ownCompany()
     await seedNorthwind(company)
     const before = await stored(company, company.id)
@@ -168,7 +168,7 @@ describe('PATCH /api/t/:slug/units/:id', () => {
   })
 
   for (const role of ['member', 'viewer']) {
-    it.fails(`@id:companies-73-17 a ${role} gets 403 and nothing changes`, async () => {
+    it(`@id:companies-73-17 a ${role} gets 403 and nothing changes`, async () => {
       const { company } = await ownCompany()
       const tree = await seedNorthwind(company)
       const reader = await addMember(company, {
@@ -185,7 +185,7 @@ describe('PATCH /api/t/:slug/units/:id', () => {
     })
   }
 
-  it.fails('@id:companies-73-18 an admin of Sede Norte renames what is inside it', async () => {
+  it('@id:companies-73-18 an admin of Sede Norte renames what is inside it', async () => {
     const { company } = await ownCompany()
     const tree = await seedNorthwind(company)
     const branchAdmin = await addMember(company, {
@@ -199,7 +199,7 @@ describe('PATCH /api/t/:slug/units/:id', () => {
     expect(response.status).toBe(200)
   })
 
-  it.fails('@id:companies-73-18 an admin of Sede Norte cannot change Sede Norte, Sede Sur or Finanzas', async () => {
+  it('@id:companies-73-18 an admin of Sede Norte cannot change Sede Norte, Sede Sur or Finanzas', async () => {
     const { company } = await ownCompany()
     const tree = await seedNorthwind(company)
     const branchAdmin = await addMember(company, {
@@ -218,7 +218,7 @@ describe('PATCH /api/t/:slug/units/:id', () => {
     expect(await shardUnits(company)).toEqual(before)
   })
 
-  it.fails('@id:companies-73-19 an unknown unit is the 404 of one that does not exist', async () => {
+  it('@id:companies-73-19 an unknown unit is the 404 of one that does not exist', async () => {
     const { owner, company } = await ownCompany()
 
     await expectProblem(

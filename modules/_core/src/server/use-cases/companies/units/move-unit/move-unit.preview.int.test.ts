@@ -42,7 +42,7 @@ async function northwindWithPeople() {
 }
 
 describe('GET /api/t/:slug/units/:id/move-preview', () => {
-  it.fails('@id:companies-73-9 says who loses the access they had only through Sede Norte and who gains it in Sede Sur', async () => {
+  it('@id:companies-73-9 says who loses the access they had only through Sede Norte and who gains it in Sede Sur', async () => {
     const { owner, company, tree, bea } = await northwindWithPeople()
 
     const response = await unitsApi(owner.token, company.slug).preview(
@@ -60,7 +60,7 @@ describe('GET /api/t/:slug/units/:id/move-preview', () => {
     expect(preview.loses[0]).toHaveProperty('avatarKey')
   })
 
-  it.fails('@id:companies-73-9 the whole company people, those on the unit and those in both places do not show', async () => {
+  it('@id:companies-73-9 the whole company people, those on the unit and those in both places do not show', async () => {
     const { owner, company, tree } = await northwindWithPeople()
 
     const preview = await (
@@ -73,7 +73,7 @@ describe('GET /api/t/:slug/units/:id/move-preview', () => {
     }
   })
 
-  it.fails('@id:companies-73-9 the preview moves nothing', async () => {
+  it('@id:companies-73-9 the preview moves nothing', async () => {
     const { owner, company, tree } = await northwindWithPeople()
     const before = await shardUnits(company)
 
@@ -87,7 +87,7 @@ describe('GET /api/t/:slug/units/:id/move-preview', () => {
   })
 
   for (const role of ['member', 'viewer']) {
-    it.fails(`@id:companies-73-17 a ${role} gets 403: what a move changes is an access`, async () => {
+    it(`@id:companies-73-17 a ${role} gets 403: what a move changes is an access`, async () => {
       const { company, tree } = await northwindWithPeople()
       const reader = await addMember(company, { roles: [{ role }] })
 
@@ -98,7 +98,7 @@ describe('GET /api/t/:slug/units/:id/move-preview', () => {
     })
   }
 
-  it.fails('@id:companies-73-18 an admin of Sede Norte sees the preview inside Sede Norte, not out of it', async () => {
+  it('@id:companies-73-18 an admin of Sede Norte sees the preview inside Sede Norte, not out of it', async () => {
     const { company, tree } = await northwindWithPeople()
     const branchAdmin = await addMember(company, {
       roles: [{ role: 'admin', unitId: tree.sedeNorte.id }],

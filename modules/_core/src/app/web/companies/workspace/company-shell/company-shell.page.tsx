@@ -31,7 +31,8 @@ export function CompanyShell() {
   if (!company) return null
 
   const avatar = <Avatar kind="company" name={company.name} />
-  const role = t(`shell.roles.${company.role}`)
+  // A member whose accesses all lie below the company has no role in it: the company shows its name alone.
+  const role = company.role ? t(`shell.roles.${company.role}`) : undefined
 
   return (
     <DocumentTitleProvider company={company.name}>
@@ -54,12 +55,16 @@ export function CompanyShell() {
             slug={slug}
             name={company.name}
             tooltip={
-              <Trans
-                t={t}
-                i18nKey="shell.company_tooltip"
-                values={{ company: company.name, role }}
-                components={{ name: <bdi /> }}
-              />
+              role ? (
+                <Trans
+                  t={t}
+                  i18nKey="shell.company_tooltip"
+                  values={{ company: company.name, role }}
+                  components={{ name: <bdi /> }}
+                />
+              ) : (
+                <bdi>{company.name}</bdi>
+              )
             }
           />
         }
@@ -99,7 +104,7 @@ export function CompanyShell() {
         user={
           <AccountMenu
             signOut={signOut}
-            roleIn={t('shell.account.role_in', { role, company: company.name })}
+            {...(role && { roleIn: t('shell.account.role_in', { role, company: company.name }) })}
           />
         }
         topbar={<TopbarCompany avatar={avatar} name={company.name} />}

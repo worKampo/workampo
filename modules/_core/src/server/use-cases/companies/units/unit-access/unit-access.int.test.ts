@@ -32,7 +32,7 @@ async function northwindWithPeople() {
 }
 
 describe('GET /api/t/:slug/units/:id/access', () => {
-  it.fails('@id:companies-73-22 lists everyone with an access only in Sede Norte, each with their card data', async () => {
+  it('@id:companies-73-22 lists everyone with an access only in Sede Norte, each with their card data', async () => {
     const { owner, company, tree, bea } = await northwindWithPeople()
 
     const response = await unitsApi(owner.token, company.slug).access(tree.sedeNorte.id)
@@ -51,7 +51,7 @@ describe('GET /api/t/:slug/units/:id/access', () => {
     }
   })
 
-  it.fails('@id:companies-73-22 below, who reaches the unit from a unit above, and through which', async () => {
+  it('@id:companies-73-22 below, who reaches the unit from a unit above, and through which', async () => {
     const { owner, company, tree } = await northwindWithPeople()
 
     const access = await (
@@ -65,7 +65,7 @@ describe('GET /api/t/:slug/units/:id/access', () => {
     expect(ana?.via).toEqual({ id: company.id, name: 'Northwind Logistics' })
   })
 
-  it.fails('@id:companies-73-22 nobody below the unit or beside it shows', async () => {
+  it('@id:companies-73-22 nobody below the unit or beside it shows', async () => {
     const { owner, company, tree } = await northwindWithPeople()
 
     const access = await (
@@ -81,7 +81,7 @@ describe('GET /api/t/:slug/units/:id/access', () => {
   })
 
   for (const role of ['member', 'viewer']) {
-    it.fails(`@id:companies-73-17 a ${role} gets 403, wherever their access is`, async () => {
+    it(`@id:companies-73-17 a ${role} gets 403, wherever their access is`, async () => {
       const { company, tree } = await northwindWithPeople()
       const reader = await addMember(company, {
         roles: [{ role }, { role, unitId: tree.sedeNorte.id }],
@@ -95,7 +95,7 @@ describe('GET /api/t/:slug/units/:id/access', () => {
     })
   }
 
-  it.fails('@id:companies-73-18 an admin of Sede Norte sees the accesses of Sede Norte and of what it holds', async () => {
+  it('@id:companies-73-18 an admin of Sede Norte sees the accesses of Sede Norte and of what it holds', async () => {
     const { company, tree } = await northwindWithPeople()
     const branchAdmin = await addMember(company, {
       roles: [{ role: 'admin', unitId: tree.sedeNorte.id }],
@@ -105,7 +105,7 @@ describe('GET /api/t/:slug/units/:id/access', () => {
       expect((await unitsApi(branchAdmin.token, company.slug).access(id)).status).toBe(200)
   })
 
-  it.fails('@id:companies-73-18 an admin of Sede Norte gets 403 for Sede Sur, Finanzas and the company', async () => {
+  it('@id:companies-73-18 an admin of Sede Norte gets 403 for Sede Sur, Finanzas and the company', async () => {
     const { company, tree } = await northwindWithPeople()
     const branchAdmin = await addMember(company, {
       roles: [{ role: 'admin', unitId: tree.sedeNorte.id }],
@@ -118,7 +118,7 @@ describe('GET /api/t/:slug/units/:id/access', () => {
       })
   })
 
-  it.fails('@id:companies-73-19 an unknown unit is the 404 of one that does not exist', async () => {
+  it('@id:companies-73-19 an unknown unit is the 404 of one that does not exist', async () => {
     const { owner, company } = await ownCompany()
 
     await expectProblem(await unitsApi(owner.token, company.slug).access(crypto.randomUUID()), {

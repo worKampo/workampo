@@ -19,7 +19,7 @@ import {
 const CODE = /^[BCDFGHJKLMNPRSTVWXYZ]{3}-[0-9]{4}$/
 
 describe('POST /api/t/:slug/units', () => {
-  it.fails('@id:companies-73-3 the owner creates a unit inside another, active and with its code', async () => {
+  it('@id:companies-73-3 the owner creates a unit inside another, active and with its code', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
 
@@ -48,7 +48,7 @@ describe('POST /api/t/:slug/units', () => {
     expect(rowNamed(await page(owner.token, company.slug), 'Almacén Este').code).toBe(created.code)
   })
 
-  it.fails('@id:companies-73-3 a unit right under the company, and two units get two codes', async () => {
+  it('@id:companies-73-3 a unit right under the company, and two units get two codes', async () => {
     const { owner, company } = await ownCompany()
 
     const first = await unitsApi(owner.token, company.slug).create({
@@ -69,7 +69,7 @@ describe('POST /api/t/:slug/units', () => {
     expect(a.code).not.toBe(b.code)
   })
 
-  it.fails('@id:companies-73-3 the name and the kind are trimmed', async () => {
+  it('@id:companies-73-3 the name and the kind are trimmed', async () => {
     const { owner, company } = await ownCompany()
 
     const response = await unitsApi(owner.token, company.slug).create({
@@ -81,7 +81,7 @@ describe('POST /api/t/:slug/units', () => {
     expect(await response.json()).toMatchObject({ name: 'Finanzas', kind: 'Equipo' })
   })
 
-  it.fails('@id:companies-73-3 a 60-character name with accents and markup is kept exactly as text', async () => {
+  it('@id:companies-73-3 a 60-character name with accents and markup is kept exactly as text', async () => {
     const { owner, company } = await ownCompany()
     const name = `<b>Ñandú</b> Ελλάδα 日本 ${'é'.repeat(37)}`
     expect([...name]).toHaveLength(60)
@@ -104,7 +104,7 @@ describe('POST /api/t/:slug/units', () => {
     ['no name', { kind: 'Área' }],
     ['a name that is not text', { name: 42, kind: 'Área' }],
   ] as const) {
-    it.fails(`@id:companies-73-3 ${what} is refused and nothing is created`, async () => {
+    it(`@id:companies-73-3 ${what} is refused and nothing is created`, async () => {
       const { owner, company } = await ownCompany()
 
       const response = await unitsApi(owner.token, company.slug).create({
@@ -126,7 +126,7 @@ describe('POST /api/t/:slug/units', () => {
     })
   })
 
-  it.fails('@id:companies-73-4 a sibling with the same name in another case takes it, and nothing is created', async () => {
+  it('@id:companies-73-4 a sibling with the same name in another case takes it, and nothing is created', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
     const before = await shardUnits(company)
@@ -141,7 +141,7 @@ describe('POST /api/t/:slug/units', () => {
     expect(await shardUnits(company)).toEqual(before)
   })
 
-  it.fails('@id:companies-73-4 the same name inside another unit is free', async () => {
+  it('@id:companies-73-4 the same name inside another unit is free', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
 
@@ -154,7 +154,7 @@ describe('POST /api/t/:slug/units', () => {
     expect(response.status).toBe(201)
   })
 
-  it.fails('@id:companies-73-12 a unit cannot be created inside an inactive one', async () => {
+  it('@id:companies-73-12 a unit cannot be created inside an inactive one', async () => {
     const { owner, company } = await ownCompany()
     const archivo = await insertUnit(company, {
       name: 'Archivo',
@@ -174,7 +174,7 @@ describe('POST /api/t/:slug/units', () => {
     expect(await shardUnits(company)).toEqual(before)
   })
 
-  it.fails('@id:companies-73-12 an unknown parent is the 404 of a unit that does not exist', async () => {
+  it('@id:companies-73-12 an unknown parent is the 404 of a unit that does not exist', async () => {
     const { owner, company } = await ownCompany()
 
     const response = await unitsApi(owner.token, company.slug).create({
@@ -188,7 +188,7 @@ describe('POST /api/t/:slug/units', () => {
   })
 
   for (const role of ['member', 'viewer']) {
-    it.fails(`@id:companies-73-17 a ${role} gets 403 and nothing is created`, async () => {
+    it(`@id:companies-73-17 a ${role} gets 403 and nothing is created`, async () => {
       const { company } = await ownCompany()
       const tree = await seedNorthwind(company)
       const reader = await addMember(company, {
@@ -209,7 +209,7 @@ describe('POST /api/t/:slug/units', () => {
     })
   }
 
-  it.fails('@id:companies-73-18 an admin of Sede Norte creates inside Sede Norte and deeper', async () => {
+  it('@id:companies-73-18 an admin of Sede Norte creates inside Sede Norte and deeper', async () => {
     const { company } = await ownCompany()
     const tree = await seedNorthwind(company)
     const branchAdmin = await addMember(company, {
@@ -231,7 +231,7 @@ describe('POST /api/t/:slug/units', () => {
     expect(deeper.status).toBe(201)
   })
 
-  it.fails('@id:companies-73-18 an admin of Sede Norte cannot create beside it, outside it or in the company', async () => {
+  it('@id:companies-73-18 an admin of Sede Norte cannot create beside it, outside it or in the company', async () => {
     const { company } = await ownCompany()
     const tree = await seedNorthwind(company)
     const branchAdmin = await addMember(company, {

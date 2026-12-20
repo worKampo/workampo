@@ -24,7 +24,7 @@ const NAMES = [
 ]
 
 describe('GET /api/t/:slug/units', () => {
-  it.fails('@id:companies-73-1 gives the owner the whole tree, the company first as its root', async () => {
+  it('@id:companies-73-1 gives the owner the whole tree, the company first as its root', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
 
@@ -53,7 +53,7 @@ describe('GET /api/t/:slug/units', () => {
     expect(rowNamed(units, 'Almacén Sur').parentId).toBe(tree.sedeSur.id)
   })
 
-  it.fails('@id:companies-73-1 a parent always comes before what it holds', async () => {
+  it('@id:companies-73-1 a parent always comes before what it holds', async () => {
     const { owner, company } = await ownCompany()
     await seedNorthwind(company)
 
@@ -64,7 +64,7 @@ describe('GET /api/t/:slug/units', () => {
       if (row.parentId) expect(position.get(row.parentId)).toBeLessThan(position.get(row.id) ?? -1)
   })
 
-  it.fails('@id:companies-73-1 each row carries its administrators, on it or above, without the whole company ones, and its people', async () => {
+  it('@id:companies-73-1 each row carries its administrators, on it or above, without the whole company ones, and its people', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
     await addMember(company, { roles: [{ role: 'admin', unitId: tree.sedeNorte.id }], name: 'Bea' })
@@ -89,7 +89,7 @@ describe('GET /api/t/:slug/units', () => {
     expect(rowNamed(units, 'Sede Sur')).toMatchObject({ admins: [], hasAdmin: false, people: 0 })
   })
 
-  it.fails('@id:companies-73-1 the owner manages every unit but the root, and creates anywhere', async () => {
+  it('@id:companies-73-1 the owner manages every unit but the root, and creates anywhere', async () => {
     const { owner, company } = await ownCompany()
     await seedNorthwind(company)
 
@@ -101,7 +101,7 @@ describe('GET /api/t/:slug/units', () => {
       expect(row).toMatchObject({ manage: true, manageInside: true })
   })
 
-  it.fails('@id:companies-73-1 the figures count the units without the company: active, without administrator, inactive and all', async () => {
+  it('@id:companies-73-1 the figures count the units without the company: active, without administrator, inactive and all', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
     await insertUnit(company, {
@@ -119,7 +119,7 @@ describe('GET /api/t/:slug/units', () => {
     expect(rowNamed(units, 'Archivo')).toMatchObject({ isActive: false })
   })
 
-  it.fails('@id:companies-73-21 an admin of the whole company gives no unit an administrator', async () => {
+  it('@id:companies-73-21 an admin of the whole company gives no unit an administrator', async () => {
     const { owner, company } = await ownCompany()
     await seedNorthwind(company)
     await addMember(company, { roles: [{ role: 'admin' }], name: 'Rosa' })
@@ -131,7 +131,7 @@ describe('GET /api/t/:slug/units', () => {
     for (const row of units.items.slice(1)) expect(row.hasAdmin).toBe(false)
   })
 
-  it.fails('@id:companies-73-21 a member of a unit is no administrator of it', async () => {
+  it('@id:companies-73-21 a member of a unit is no administrator of it', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
     await addMember(company, { roles: [{ role: 'member', unitId: tree.finanzas.id }] })
@@ -145,7 +145,7 @@ describe('GET /api/t/:slug/units', () => {
     expect(units.counts.noAdmin).toBe(5)
   })
 
-  it.fails('@id:companies-73-2 a company without units gives only its root, and every figure is zero', async () => {
+  it('@id:companies-73-2 a company without units gives only its root, and every figure is zero', async () => {
     const { owner, company } = await ownCompany()
 
     const units = await page(owner.token, company.slug)
@@ -155,7 +155,7 @@ describe('GET /api/t/:slug/units', () => {
     expect(units.counts).toEqual({ active: 0, noAdmin: 0, off: 0, all: 0 })
   })
 
-  it.fails('@id:companies-73-8 the kinds the company uses come once each, without the company one', async () => {
+  it('@id:companies-73-8 the kinds the company uses come once each, without the company one', async () => {
     const { owner, company } = await ownCompany()
     await seedNorthwind(company)
 
@@ -165,7 +165,7 @@ describe('GET /api/t/:slug/units', () => {
   })
 
   for (const role of ['member', 'viewer']) {
-    it.fails(`@id:companies-73-17 a ${role} sees the tree with nobody's accesses and nothing to manage`, async () => {
+    it(`@id:companies-73-17 a ${role} sees the tree with nobody's accesses and nothing to manage`, async () => {
       const { company } = await ownCompany()
       const tree = await seedNorthwind(company)
       await addMember(company, { roles: [{ role: 'admin', unitId: tree.sedeNorte.id }] })
@@ -184,7 +184,7 @@ describe('GET /api/t/:slug/units', () => {
     })
   }
 
-  it.fails('@id:companies-73-18 an admin of Sede Norte manages inside it and sees only its accesses', async () => {
+  it('@id:companies-73-18 an admin of Sede Norte manages inside it and sees only its accesses', async () => {
     const { company } = await ownCompany()
     const tree = await seedNorthwind(company)
     const branchAdmin = await addMember(company, {
@@ -213,7 +213,7 @@ describe('GET /api/t/:slug/units', () => {
     }
   })
 
-  it.fails('@id:companies-73-19 the list holds only the units of its own company', async () => {
+  it('@id:companies-73-19 the list holds only the units of its own company', async () => {
     const northwind = await ownCompany()
     await seedNorthwind(northwind.company)
     const contoso = await ownCompany('Contoso')
@@ -230,7 +230,7 @@ describe('GET /api/t/:slug/units', () => {
     expect(units.items).toHaveLength(7)
   })
 
-  it.fails('@id:companies-73-19 a stranger gets the 404 of a company that does not exist', async () => {
+  it('@id:companies-73-19 a stranger gets the 404 of a company that does not exist', async () => {
     const { owner, company } = await ownCompany()
     const stranger = await ownCompany('Contoso')
 

@@ -10,7 +10,7 @@ import { ownCompany, seedNorthwind, unitsApi } from '../units.test-support'
 const ROUNDS = 5
 
 describe('two crossed moves at once', () => {
-  it.fails('@id:companies-73-11 only one applies, the other is refused, and the tree has no cycle', async () => {
+  it('@id:companies-73-11 only one applies, the other is refused, and the tree has no cycle', async () => {
     for (let round = 0; round < ROUNDS; round++) {
       const { owner, company } = await ownCompany()
       const tree = await seedNorthwind(company)
@@ -41,7 +41,7 @@ describe('two crossed moves at once', () => {
     }
   })
 
-  it.fails('@id:companies-73-11 the same move sent twice at once applies once and leaves the tree whole', async () => {
+  it('@id:companies-73-11 the same move sent twice at once applies once and leaves the tree whole', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
 

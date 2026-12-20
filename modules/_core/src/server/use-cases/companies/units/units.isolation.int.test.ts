@@ -28,7 +28,7 @@ async function twoCompanies() {
 
 describe('a unit of another company', () => {
   for (const address of ['northwind', 'contoso'] as const) {
-    it.fails(`@id:companies-73-19 through ${address}'s address, seeing or changing a unit of Contoso is a 404`, async () => {
+    it(`@id:companies-73-19 through ${address}'s address, seeing or changing a unit of Contoso is a 404`, async () => {
       const { northwind, tree, contoso, contosoNorte, contosoSur } = await twoCompanies()
       const token = northwind.owner.token
       const slug = (address === 'northwind' ? northwind : contoso).company.slug
@@ -61,7 +61,7 @@ describe('a unit of another company', () => {
     })
   }
 
-  it.fails('@id:companies-73-19 the 404 of a unit of another company is the same as for a unit that does not exist', async () => {
+  it('@id:companies-73-19 the 404 of a unit of another company is the same as for a unit that does not exist', async () => {
     const { northwind, contosoNorte } = await twoCompanies()
     const { token } = northwind.owner
     const { slug } = northwind.company

@@ -19,7 +19,7 @@ const unitOf = async (company: Company, id: string) =>
   (await shardUnits(company)).find((unit) => unit.id === id)
 
 describe('POST /api/t/:slug/units/:id/move', () => {
-  it.fails('@id:companies-73-10 the owner moves Almacén Norte into Sede Sur, and what it holds goes with it', async () => {
+  it('@id:companies-73-10 the owner moves Almacén Norte into Sede Sur, and what it holds goes with it', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
     const pasillo = await insertUnit(company, {
@@ -48,7 +48,7 @@ describe('POST /api/t/:slug/units/:id/move', () => {
     expectConsistentTree(await shardUnits(company))
   })
 
-  it.fails('@id:companies-73-10 moving touches nothing outside the branch that moves', async () => {
+  it('@id:companies-73-10 moving touches nothing outside the branch that moves', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
     const before = await shardUnits(company)
@@ -64,7 +64,7 @@ describe('POST /api/t/:slug/units/:id/move', () => {
     expect(untouched(await shardUnits(company))).toEqual(untouched(before))
   })
 
-  it.fails('@id:companies-73-10 a unit moves up to right under the company', async () => {
+  it('@id:companies-73-10 a unit moves up to right under the company', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
 
@@ -79,7 +79,7 @@ describe('POST /api/t/:slug/units/:id/move', () => {
     )
   })
 
-  it.fails('@id:companies-73-9 moving to the place it already is changes nothing and is refused', async () => {
+  it('@id:companies-73-9 moving to the place it already is changes nothing and is refused', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
     const before = await shardUnits(company)
@@ -95,7 +95,7 @@ describe('POST /api/t/:slug/units/:id/move', () => {
     ['into what it holds', 'almacenNorte'],
     ['into itself', 'sedeNorte'],
   ] as const) {
-    it.fails(`@id:companies-73-12 Sede Norte cannot move ${what}, and nothing changes`, async () => {
+    it(`@id:companies-73-12 Sede Norte cannot move ${what}, and nothing changes`, async () => {
       const { owner, company } = await ownCompany()
       const tree = await seedNorthwind(company)
       const before = await shardUnits(company)
@@ -108,7 +108,7 @@ describe('POST /api/t/:slug/units/:id/move', () => {
     })
   }
 
-  it.fails('@id:companies-73-12 Sede Norte cannot move into a unit deep inside it', async () => {
+  it('@id:companies-73-12 Sede Norte cannot move into a unit deep inside it', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
     const pasillo = await insertUnit(company, {
@@ -128,7 +128,7 @@ describe('POST /api/t/:slug/units/:id/move', () => {
     expect(await shardUnits(company)).toEqual(before)
   })
 
-  it.fails('@id:companies-73-12 a unit cannot move into an inactive one, and nothing changes', async () => {
+  it('@id:companies-73-12 a unit cannot move into an inactive one, and nothing changes', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
     const archivo = await insertUnit(company, {
@@ -146,7 +146,7 @@ describe('POST /api/t/:slug/units/:id/move', () => {
     expect(await shardUnits(company)).toEqual(before)
   })
 
-  it.fails('@id:companies-73-12 a unit cannot land next to a sibling with its name in another case', async () => {
+  it('@id:companies-73-12 a unit cannot land next to a sibling with its name in another case', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
     await insertUnit(company, { name: 'ALMACÉN NORTE', kind: 'Área', parent: tree.sedeSur })
@@ -159,7 +159,7 @@ describe('POST /api/t/:slug/units/:id/move', () => {
     expect(await shardUnits(company)).toEqual(before)
   })
 
-  it.fails('@id:companies-73-12 an unknown target is the 404 of a unit that does not exist', async () => {
+  it('@id:companies-73-12 an unknown target is the 404 of a unit that does not exist', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
     const before = await shardUnits(company)
@@ -171,7 +171,7 @@ describe('POST /api/t/:slug/units/:id/move', () => {
     expect(await shardUnits(company)).toEqual(before)
   })
 
-  it.fails('@id:companies-73-16 the company, the root, never moves', async () => {
+  it('@id:companies-73-16 the company, the root, never moves', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
     const before = await shardUnits(company)
@@ -187,7 +187,7 @@ describe('POST /api/t/:slug/units/:id/move', () => {
   })
 
   for (const role of ['member', 'viewer']) {
-    it.fails(`@id:companies-73-17 a ${role} gets 403 and nothing moves`, async () => {
+    it(`@id:companies-73-17 a ${role} gets 403 and nothing moves`, async () => {
       const { company } = await ownCompany()
       const tree = await seedNorthwind(company)
       const reader = await addMember(company, {
@@ -203,7 +203,7 @@ describe('POST /api/t/:slug/units/:id/move', () => {
     })
   }
 
-  it.fails('@id:companies-73-18 an admin of Sede Norte moves a unit inside Sede Norte', async () => {
+  it('@id:companies-73-18 an admin of Sede Norte moves a unit inside Sede Norte', async () => {
     const { company } = await ownCompany()
     const tree = await seedNorthwind(company)
     const branchAdmin = await addMember(company, {
@@ -219,7 +219,7 @@ describe('POST /api/t/:slug/units/:id/move', () => {
     expect((await unitOf(company, tree.almacenNorte.id))?.parent_id).toBe(tree.oficinaNorte.id)
   })
 
-  it.fails('@id:companies-73-18 an admin of Sede Norte moves a unit back up to Sede Norte itself', async () => {
+  it('@id:companies-73-18 an admin of Sede Norte moves a unit back up to Sede Norte itself', async () => {
     const { company } = await ownCompany()
     const tree = await seedNorthwind(company)
     const pasillo = await insertUnit(company, {
@@ -246,7 +246,7 @@ describe('POST /api/t/:slug/units/:id/move', () => {
     ['move a unit from outside into its branch', 'finanzas', 'almacenNorte'],
     ['move units outside its branch', 'almacenSur', 'finanzas'],
   ] as const) {
-    it.fails(`@id:companies-73-18 an admin of Sede Norte cannot ${what}`, async () => {
+    it(`@id:companies-73-18 an admin of Sede Norte cannot ${what}`, async () => {
       const { company } = await ownCompany()
       const tree = await seedNorthwind(company)
       const branchAdmin = await addMember(company, {

@@ -239,7 +239,7 @@ describe('GET /api/t/:slug/', () => {
     }
   })
 
-  it.fails('@id:companies-73-18 a member whose only access is an admin role below the root enters with no role', async () => {
+  it('@id:companies-73-18 a member whose only access is an admin role below the root enters with no role', async () => {
     const { token } = await newSession()
     const company = await createCompany(token)
     const child = await addChildUnit(company)
