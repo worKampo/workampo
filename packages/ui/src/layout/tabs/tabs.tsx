@@ -35,11 +35,12 @@ export function Tabs({
       Home: 0,
       End: last,
     }[event.key]
-    const next = target === undefined ? undefined : items[target]
+    if (target === undefined) return
+    const next = items[target]
     if (!next) return
     event.preventDefault()
     onChange(next.id)
-    list.current?.querySelector<HTMLElement>(`[id="${tabId(next.id)}"]`)?.focus()
+    list.current?.querySelectorAll<HTMLElement>('[role="tab"]')[target]?.focus()
   }
 
   return (

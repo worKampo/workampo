@@ -82,6 +82,14 @@ it('E4 the branch of a chosen unit of the other side opens that one and folds th
   expect(shown(menu)).toEqual([ROOT, 'Norte', 'Sur', 'Sevilla'])
 })
 
+it("E4 the units asked open at first open too, besides the chosen unit's branch", async () => {
+  await renderPicker({ value: 'muelle', unfolded: ['sur'] })
+
+  const { menu } = await openWithKeyboard()
+
+  expect(shown(menu)).toEqual([ROOT, 'Norte', 'Almacén Bilbao', 'Muelle 2', 'Sur', 'Sevilla'])
+})
+
 it('E4 what the person folds is kept when the list closes and opens again', async () => {
   await renderPicker({ value: 'muelle' })
   const first = await openWithKeyboard()

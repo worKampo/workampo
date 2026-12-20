@@ -52,5 +52,8 @@ it('Page lets the actions wrap onto their own row by default', () => {
     </Page>,
   )
 
-  expect(document.querySelector('[data-slot="page-head"]')?.className).toContain('flex-wrap')
+  const head = document.querySelector('[data-slot="page-head"]')?.className ?? ''
+  expect(head).toContain('flex-wrap')
+  // On touch the actions go under the title.
+  expect(head).toContain('pointer-coarse:flex-col')
 })

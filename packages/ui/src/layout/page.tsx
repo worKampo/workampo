@@ -41,7 +41,8 @@ export function Page({
           data-slot="page-head"
           className={cx(
             'flex items-start justify-between gap-4',
-            actionsStay ? 'flex-nowrap' : 'flex-wrap',
+            // On touch the actions go under the title, unless they must stay in its row.
+            actionsStay ? 'flex-nowrap' : 'flex-wrap pointer-coarse:flex-col',
             align === 'start' ? 'self-stretch' : '',
           )}
         >
