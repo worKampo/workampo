@@ -1,0 +1,29 @@
+{
+  "page": {
+    "_screen": "Empresa › Estructura: the page that holds the company's tree of units. Its title, the «Nueva» button, the notices by role (read-only, branch administrator) and the error block when the tree cannot be loaded."
+  },
+  "empty": {
+    "_screen": "Estructura of a company with no units yet: explains what units are for and invites to create the first one."
+  },
+  "list": {
+    "_screen": "The tree of units in Estructura: one row per unit with its type, administrators and people, the filters, the figures above the list and the row menu."
+  },
+  "labels": {
+    "_screen": "Texts the shared list component asks the app for (filters, table menu, figures, pager, selection, tree buttons). Estructura only uses part of them; the rest are for the shared parts."
+  },
+  "record": {
+    "_screen": "A unit's record (drawer): its name and type that save field by field, the code with its copy button, where it sits and the tab names."
+  },
+  "errors": {
+    "_screen": "Messages under the name and type fields of a unit when what was written is not valid."
+  },
+  "create": {
+    "_screen": "The drawer that creates a unit: name, type with suggestions, and the unit it goes inside, ending in the save bar «Cancelar · Crear unidad»."
+  },
+  "move": {
+    "_screen": "The dialog that moves a unit: the new place, what changes about who has access, and the notice after moving."
+  },
+  "access": {
+    "_screen": "The «Accesos» tab of a unit's record: who has access only here (first five, search, «Ver N más») and who reaches it from a unit above."
+  }
+}

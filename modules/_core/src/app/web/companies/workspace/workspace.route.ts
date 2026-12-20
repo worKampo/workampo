@@ -57,6 +57,31 @@ const companyHomeRoute = createRoute({ getParentRoute: () => companyRoute, path:
   ),
 )
 
+// Estructura: the page and its texts load only when it opens (the signed-in shell has a budget); the tree
+// is fetched by the router, so the page draws with data and a failure reaches its own error block.
+const structureRoute = createRoute({
+  getParentRoute: () => companyRoute,
+  path: 'structure',
+  staticData: {
+    help: 'structure',
+    drawers: [
+      { param: 'unit', link: false, help: '#unit' },
+      { param: 'new', link: false, help: '#new' },
+    ],
+  },
+  // The query's code loads with the page, not with the shell.
+  loader: async ({ context, params }) => {
+    const { unitsQueryOptions } = await import(
+      '#app/use-cases/companies/units/list-units/list-units.hook'
+    )
+    await context.queryClient.prefetchQuery(unitsQueryOptions(context.apiClient, params.slug))
+  },
+}).lazy(() =>
+  import('./structure/structure.page').then(({ StructurePage }) =>
+    createLazyRoute('/c/$slug/structure')({ component: StructurePage }),
+  ),
+)
+
 // Subpages that do not exist yet sit under the guard, so a link to one survives signing in; the
 // index route outranks this splat for the company home itself.
 const companySubpageRoute = createRoute({
@@ -69,4 +94,8 @@ const companySubpageRoute = createRoute({
   ),
 )
 
-export const workspaceRoute = companyRoute.addChildren([companyHomeRoute, companySubpageRoute])
+export const workspaceRoute = companyRoute.addChildren([
+  companyHomeRoute,
+  structureRoute,
+  companySubpageRoute,
+])

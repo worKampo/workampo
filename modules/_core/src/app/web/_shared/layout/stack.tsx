@@ -1,0 +1,11 @@
+import type { ComponentProps } from 'react'
+
+const GAPS = { none: '', xs: 'gap-0.5', sm: 'gap-2', md: 'gap-4' }
+
+// Items one under another; it may shrink inside a row, so long names wrap instead of widening the page.
+export function Stack({
+  gap = 'none',
+  ...props
+}: ComponentProps<'div'> & { gap?: keyof typeof GAPS }) {
+  return <div className={`flex min-w-0 flex-col ${GAPS[gap]}`} {...props} />
+}

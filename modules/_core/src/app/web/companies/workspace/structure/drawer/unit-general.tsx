@@ -1,0 +1,66 @@
+import { Button } from '@workampo/ui/actions'
+import { Avatar } from '@workampo/ui/content'
+import { AutoField, DataField } from '@workampo/ui/forms'
+import { useTranslation } from 'react-i18next'
+import type { UnitList, UnitRow } from '#app/use-cases/companies/units/units.types'
+import { UNIT_KIND_MAX, UNIT_NAME_MAX } from '#domain/companies/units/unit-name'
+import { Row } from '../../../../_shared/layout/row'
+import { Stack } from '../../../../_shared/layout/stack'
+import { placeName } from '../unit-tree'
+import { AutoSuggestField } from './auto-suggest-field'
+import { useUnitSaves } from './use-unit-saves'
+
+// «General»: the name and the type save by themselves where the person manages the unit; elsewhere they only read.
+// Where it sits is read here and changed with «Mover…», which asks first what the move changes.
+export function UnitGeneral({
+  slug,
+  units,
+  row,
+  onMove,
+}: {
+  slug: string
+  units: UnitList
+  row: UnitRow
+  onMove: (id: string) => void
+}) {
+  const { t } = useTranslation('structure')
+  const { saveName, saveKind } = useUnitSaves({ slug, id: row.id })
+  const readOnly = !row.manage
+  const parent = placeName(units.items, row.parentId)
+  const labels = { edit: t('record.name_edit'), hint: t('record.hint'), saved: t('record.saved') }
+
+  return (
+    <Stack gap="md">
+      <AutoField
+        label={t('record.name')}
+        value={row.name}
+        maxLength={UNIT_NAME_MAX}
+        readOnly={readOnly}
+        labels={labels}
+        onSave={saveName}
+      />
+      <AutoSuggestField
+        label={t('record.kind')}
+        value={row.kind}
+        suggestions={units.kinds}
+        help={t('record.kind_help')}
+        maxLength={UNIT_KIND_MAX}
+        readOnly={readOnly}
+        onSave={saveKind}
+      />
+      <Row align="end" justify="between">
+        <DataField label={t('record.inside')}>
+          <Row gap="sm">
+            <Avatar kind="company" name={parent} size="sm" />
+            <span>{parent}</span>
+          </Row>
+        </DataField>
+        {row.manage && (
+          <Button variant="secondary" size="small" onClick={() => onMove(row.id)}>
+            {t('record.move')}
+          </Button>
+        )}
+      </Row>
+    </Stack>
+  )
+}

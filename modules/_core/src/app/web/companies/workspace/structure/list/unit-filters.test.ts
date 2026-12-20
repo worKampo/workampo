@@ -1,0 +1,73 @@
+import type { ListState } from '@workampo/ui/data'
+import { describe, expect, it } from 'vitest'
+import type { UnitRow } from '#app/use-cases/companies/units/units.types'
+import { countsOf, matches, onlyActive, stateTest } from './unit-filters'
+
+const row = (over: Partial<UnitRow>): UnitRow =>
+  ({
+    id: 'u',
+    parentId: 'root',
+    name: 'Unidad',
+    kind: 'Sede',
+    code: null,
+    isActive: true,
+    isRoot: false,
+    hasAdmin: false,
+    manage: true,
+    manageInside: true,
+    ...over,
+  }) as UnitRow
+
+const initial = (): ListState => ({ q: '', sort: 'name', page: 1, pageSize: 50, f: {}, hidden: [] })
+
+describe('structure list filters', () => {
+  it('shows only active units until the person asks for the others', () => {
+    const state = initial()
+    expect(onlyActive(state)).toBe(true)
+    expect(matches(row({ isActive: false }), state)).toBe(false)
+    expect(matches(row({}), state)).toBe(true)
+    const all = { ...state, f: { state: ['all'] } }
+    expect(onlyActive(all)).toBe(false)
+    expect(matches(row({ isActive: false }), all)).toBe(true)
+  })
+
+  it('searches the name ignoring case and accents', () => {
+    const state = { ...initial(), q: ' ALMACEN ' }
+    expect(matches(row({ name: 'Almacén Norte' }), state)).toBe(true)
+    expect(matches(row({ name: 'Sede Sur' }), state)).toBe(false)
+  })
+
+  it('filters by kind and by having an administrator', () => {
+    const state = { ...initial(), f: { kind: ['Sede'], admin: ['without'] } }
+    expect(matches(row({ kind: 'Sede', hasAdmin: false }), state)).toBe(true)
+    expect(matches(row({ kind: 'Área', hasAdmin: false }), state)).toBe(false)
+    expect(matches(row({ kind: 'Sede', hasAdmin: true }), state)).toBe(false)
+  })
+
+  it('leaves a unit whose administrators the person cannot see out of both administrator groups', () => {
+    const hidden = row({ id: 'out', hasAdmin: undefined })
+    expect(matches(hidden, { ...initial(), f: { admin: ['without'] } })).toBe(false)
+    expect(matches(hidden, { ...initial(), f: { admin: ['with'] } })).toBe(false)
+    expect(matches(hidden, initial())).toBe(true)
+    expect(countsOf([row({ id: 'a' }), row({ id: 'b', hasAdmin: true }), hidden]).admin).toEqual({
+      without: 1,
+      with: 1,
+    })
+  })
+
+  it('tests the state group, «all» taking everything', () => {
+    expect(stateTest(row({ isActive: false }), 'off')).toBe(true)
+    expect(stateTest(row({ isActive: true }), 'off')).toBe(false)
+    expect(stateTest(row({ isActive: false }), 'all')).toBe(true)
+  })
+
+  it('counts the units but not the company', () => {
+    const counts = countsOf([
+      row({ isRoot: true, kind: '' }),
+      row({ id: 'a' }),
+      row({ id: 'b', kind: 'Área', isActive: false }),
+    ])
+    expect(counts.kind).toEqual({ Sede: 1, Área: 1 })
+    expect(counts.state).toEqual({ active: 1, off: 1 })
+  })
+})

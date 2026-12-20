@@ -101,6 +101,9 @@
       "no_match": "Cap empresa coincideix",
       "load_error": "No s’han pogut carregar les teves empreses",
       "retry": "Torna-ho a provar"
+    },
+    "pages": {
+      "structure": "Estructura"
     }
   }
 }
