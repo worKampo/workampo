@@ -30,10 +30,21 @@ export async function unitPlacementRepo(env: { DB_GLOBAL: D1Database }, shardId:
       )
       .get()) !== undefined
 
+  // A unit of the company was already created with the key; never with none.
+  const isKeyTaken = async (tenantId: string, key: string | null) =>
+    key !== null &&
+    (await db
+      .select({ id: units.id })
+      .from(units)
+      .where(and(eq(units.tenantId, tenantId), eq(units.idempotencyKey, key)))
+      .get()) !== undefined
+
   return {
     // A new active unit under `parent`, only while the parent is still at the path read and active,
-    // with a code no other unit of the company has: the insert checks both itself, so a concurrent
-    // move, deactivation or code cannot slip in between. Null when the parent moved or went off.
+    // with a code no other unit of the company has and, given one, an Idempotency-Key no other unit of
+    // the company was created with: the insert checks all three itself, so a concurrent move,
+    // deactivation, code or request with the same key cannot slip in between. Null when the parent
+    // moved or went off, or another unit took the key.
     create: async ({
       tenantId,
       parent,
@@ -41,6 +52,7 @@ export async function unitPlacementRepo(env: { DB_GLOBAL: D1Database }, shardId:
       kind,
       at,
       by,
+      request,
     }: {
       tenantId: string
       parent: Place
@@ -48,16 +60,20 @@ export async function unitPlacementRepo(env: { DB_GLOBAL: D1Database }, shardId:
       kind: string
       at: string
       by: string
+      request?: { idempotencyKey: string; bodyHash: string }
     }) => {
+      const idempotencyKey = request?.idempotencyKey ?? null
+      const bodyHash = request?.bodyHash ?? null
       for (let attempt = 0; attempt < CODE_ATTEMPTS; attempt++) {
         const id = newId()
         const altKey = newAltKey()
         const path = `${parent.path}${id}/`
         const inserted = await db.all<{ id: string }>(
-          sql`INSERT INTO core_units (id, tenant_id, parent_id, name, kind, path, is_active, created_at, updated_at, updated_by, alt_key)
-            SELECT ${id}, ${tenantId}, ${parent.id}, ${name}, ${kind}, ${path}, 1, ${at}, ${at}, ${by}, ${altKey}
+          sql`INSERT INTO core_units (id, tenant_id, parent_id, name, kind, path, is_active, created_at, updated_at, updated_by, alt_key, idempotency_key, body_hash)
+            SELECT ${id}, ${tenantId}, ${parent.id}, ${name}, ${kind}, ${path}, 1, ${at}, ${at}, ${by}, ${altKey}, ${idempotencyKey}, ${bodyHash}
             WHERE EXISTS (SELECT 1 FROM core_units p WHERE p.id = ${parent.id} AND p.tenant_id = ${tenantId} AND p.path = ${parent.path} AND p.is_active = 1)
               AND NOT EXISTS (SELECT 1 FROM core_units c WHERE c.tenant_id = ${tenantId} AND c.alt_key = ${altKey})
+              AND NOT EXISTS (SELECT 1 FROM core_units k WHERE k.tenant_id = ${tenantId} AND k.idempotency_key = ${idempotencyKey})
             RETURNING id`,
         )
         if (inserted.length)
@@ -71,7 +87,8 @@ export async function unitPlacementRepo(env: { DB_GLOBAL: D1Database }, shardId:
             isActive: true,
             logoKey: null,
           }
-        if (!(await isStillAt(tenantId, parent))) return null
+        if (!(await isStillAt(tenantId, parent)) || (await isKeyTaken(tenantId, idempotencyKey)))
+          return null
       }
 
       throw new Error(`No free unit code after ${CODE_ATTEMPTS} attempts`)

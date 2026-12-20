@@ -18,6 +18,10 @@ export const createUnitRoute = new Hono<
   AppEnv & { Variables: AppEnv['Variables'] & SessionVariables & CompanyVariables }
 >().post(
   '/units',
+  // Before the body: a request without a valid key is refused whatever it asks.
+  zValidator('header', z.object({ 'idempotency-key': z.uuid() }), (result) => {
+    if (!result.success) throw new CompaniesError('companies.invalid_request')
+  }),
   zValidator('json', createUnitSchema, (result) => {
     if (!result.success) throw new CompaniesError('companies.invalid_request')
   }),
@@ -25,6 +29,7 @@ export const createUnitRoute = new Hono<
     const unit = await createUnit(c.env, {
       company: c.var.company,
       userId: c.var.session.userId,
+      idempotencyKey: c.req.valid('header')['idempotency-key'],
       input: c.req.valid('json'),
     })
 

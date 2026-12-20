@@ -36,6 +36,14 @@ export async function unitTreeRepo(env: { DB_GLOBAL: D1Database }, shardId: stri
         .where(and(eq(units.id, id), eq(units.tenantId, tenantId)))
         .get(),
 
+    // The unit created with an Idempotency-Key, and the hash of the body that created it.
+    createdWith: ({ tenantId, idempotencyKey }: { tenantId: string; idempotencyKey: string }) =>
+      db
+        .select({ id: units.id, bodyHash: units.bodyHash })
+        .from(units)
+        .where(and(eq(units.tenantId, tenantId), eq(units.idempotencyKey, idempotencyKey)))
+        .get(),
+
     // The units right under a parent, for the check of a name among its siblings.
     children: ({ tenantId, parentId }: { tenantId: string; parentId: string }) =>
       db

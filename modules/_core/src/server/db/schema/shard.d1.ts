@@ -37,6 +37,11 @@ export const units = sqliteTable(
     // whose code is the company's. Its index is not unique, so the migration stays additive (ADR-0033):
     // the insert itself checks the code is free.
     altKey: text(),
+    // The Idempotency-Key the unit was created with, unique in its company like the code, and the
+    // SHA-256 hex of that request's body: a retry with the key and another body is a conflict. Null on
+    // the root and on units created before the key was kept.
+    idempotencyKey: text(),
+    bodyHash: text(),
   },
   (table) => [
     uniqueIndex('uq_core_units__tenant_id')
@@ -45,6 +50,7 @@ export const units = sqliteTable(
     index('idx_core_units__tenant_id_path').on(table.tenantId, table.path),
     index('idx_core_units__tenant_id_parent_id').on(table.tenantId, table.parentId),
     index('idx_core_units__tenant_id_alt_key').on(table.tenantId, table.altKey),
+    index('idx_core_units__tenant_id_idempotency_key').on(table.tenantId, table.idempotencyKey),
   ],
 )
 

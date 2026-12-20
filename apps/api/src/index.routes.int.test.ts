@@ -9,8 +9,16 @@ import { createCompany, newSession, ORIGIN } from './index.test-support'
 const METHODS = ['GET', 'POST', 'PATCH', 'DELETE']
 const BINARY_SINGLETONS = ['logo', 'avatar']
 // Last segments that name a thing rather than a collection: singletons, aliases, collection reads
-// (`availability` checks a slug, `address` gives what surrounds one).
-const SINGLETONS_AND_ALIASES = ['me', 'current', 'availability', 'address', ...BINARY_SINGLETONS]
+// (`availability` checks a slug, `address` gives what surrounds one, `access` and `move-preview` read one unit).
+const SINGLETONS_AND_ALIASES = [
+  'me',
+  'current',
+  'availability',
+  'address',
+  'access',
+  'move-preview',
+  ...BINARY_SINGLETONS,
+]
 // Action verbs (ADR-0098 point 8, methods and actions), POST only; listed, since a verb may end in s (enable-writes).
 const ACTIONS = ['resend', 'move', 'deactivate', 'enable-writes', 'accept']
 const PARAM_EXCEPTIONS = [':slug', ':token', ':provider']
@@ -46,6 +54,7 @@ const CREATE_BODIES: Record<string, unknown> = {
     defaultLanguage: 'es',
     userName: 'Ana',
   },
+  'POST /api/t/:slug/units': { parentId: crypto.randomUUID(), name: 'Almacén Este', kind: 'Área' },
 }
 
 // Middleware registers method ALL or a wildcard; Hono leaves a trailing slash on mounted roots.

@@ -14,7 +14,7 @@ describe('POST /api/t/:slug/units, Idempotency-Key', () => {
     ['a key that is not a UUID', 'not-a-uuid'],
     ['an empty key', ''],
   ] as const) {
-    it.fails(`@id:companies-73-3 ${what} is refused and nothing is created`, async () => {
+    it(`@id:companies-73-3 ${what} is refused and nothing is created`, async () => {
       const { owner, company } = await ownCompany()
 
       const response = await unitsApi(owner.token, company.slug).create(
@@ -27,7 +27,7 @@ describe('POST /api/t/:slug/units, Idempotency-Key', () => {
     })
   }
 
-  it.fails('@id:companies-73-3 the same key and body again gives the same unit, created once', async () => {
+  it('@id:companies-73-3 the same key and body again gives the same unit, created once', async () => {
     const { owner, company } = await ownCompany()
     const key = crypto.randomUUID()
     const request = { parentId: company.id, ...body }
@@ -42,7 +42,7 @@ describe('POST /api/t/:slug/units, Idempotency-Key', () => {
     expect(await shardUnits(company)).toHaveLength(2)
   })
 
-  it.fails('@id:companies-73-3 the same key sent twice at once creates one unit', async () => {
+  it('@id:companies-73-3 the same key sent twice at once creates one unit', async () => {
     const { owner, company } = await ownCompany()
     const key = crypto.randomUUID()
     const request = { parentId: company.id, ...body }
@@ -58,7 +58,7 @@ describe('POST /api/t/:slug/units, Idempotency-Key', () => {
     expect(await shardUnits(company)).toHaveLength(2)
   })
 
-  it.fails('@id:companies-73-3 the same key with another name, kind or parent answers 422 and creates nothing', async () => {
+  it('@id:companies-73-3 the same key with another name, kind or parent answers 422 and creates nothing', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
     const key = crypto.randomUUID()
