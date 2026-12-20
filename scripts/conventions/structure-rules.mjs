@@ -93,10 +93,22 @@ export function hookMirrorErrors(files) {
   )
 }
 
+// A domain has one _repo/, and the folder size rule asks for subfolders by feature: a repo may also sit in
+// one feature folder right under _repo/ (`<domain>/_repo/<feature>/`), never deeper.
 const LAYER_FOLDERS = [
-  [/\.repo\.ts$/, '_repo'],
-  [/\.api(\.test)?\.ts$/, '_api'],
+  [/\.repo\.ts$/, '_repo', { featureFolder: true }],
+  [/\.api(\.test)?\.ts$/, '_api', { featureFolder: false }],
 ]
+
+// The layer folder holds the file directly, or, where the layer allows it, through one feature folder.
+const inLayerFolder = (path, [, folder, { featureFolder }]) => {
+  const dir = posix.dirname(path)
+
+  return (
+    posix.basename(dir) === folder ||
+    (featureFolder && posix.basename(posix.dirname(dir)) === folder)
+  )
+}
 
 export function layerFolderErrors(files) {
   return files
@@ -107,7 +119,7 @@ export function layerFolderErrors(files) {
     )
     .flatMap((path) => {
       const rule = LAYER_FOLDERS.find(([pattern]) => pattern.test(path))
-      if (!rule || posix.basename(posix.dirname(path)) === rule[1]) return []
+      if (!rule || inLayerFolder(path, rule)) return []
 
       return [`${path}: inside a domain this file lives only in a ${rule[1]}/ folder`]
     })
