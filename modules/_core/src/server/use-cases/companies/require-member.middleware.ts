@@ -59,9 +59,13 @@ async function isMemberInShard(
 // one of the company they are a member of. A company with no root is half created: it keeps its own path.
 async function requireAccess(env: GlobalDbEnv, company: CompanyVariables['company']) {
   const { tenantId, memberId, shardId, name } = company
-  const assigned = await (await assignmentRepo(env, shardId)).onActiveUnit({ tenantId, memberId })
-  if (hasAccess(assigned)) return
+  const assignments = await assignmentRepo(env, shardId)
+  const assigned = () => assignments.onActiveUnit({ tenantId, memberId })
+  if (hasAccess(await assigned())) return
   if (!(await (await unitRepo(env, shardId)).hasRoot(tenantId))) return
+  // The root, the creator's member and assignment are written in one batch: a root seen now that was not
+  // there at the first read brings the assignment with it, so the refusal reads once more.
+  if (hasAccess(await assigned())) return
 
   throw new CompaniesError('companies.no_access', { fields: { company: name } })
 }

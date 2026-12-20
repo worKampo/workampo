@@ -109,7 +109,7 @@ describe('SystemPage', () => {
     expect(main.textContent).not.toContain('Referencia')
   })
 
-  it('@id:companies-73-20 a warning page wears the lock in the warning tint and may have no code line', () => {
+  it('E4 a warning page wears the lock in the warning tint and may have no code line', () => {
     render(
       <SystemPage
         status="warning"
@@ -124,7 +124,7 @@ describe('SystemPage', () => {
     expect(screen.queryByText(/^Error/)).toBeNull()
     expect(screen.getByRole('link', { name: 'Ir a mis empresas' })).toBeTruthy()
   })
-  it('@id:companies-73-20 the help line goes after the actions, centred', () => {
+  it('E4 the help line goes after the actions, centred', () => {
     render(
       <SystemPage
         status="warning"

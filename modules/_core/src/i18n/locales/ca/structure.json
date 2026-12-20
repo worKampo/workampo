@@ -167,7 +167,7 @@
     "unit_alone": "{{name}} deixa de donar accés.",
     "people_one": "{{count}} persona perd l'accés que només tenia aquí.",
     "people_other": "{{count}} persones perden l'accés que només tenien aquí.",
-    "kept": "No s'esborra res: la pots reactivar quan vulguis i els accessos tornen a valer.",
+    "kept": "No s'esborra res: la pots reactivar quan vulguis i els seus accessos tornen a valer; les unitats de dins es reactiven una a una.",
     "loading": "Comprovant què deixa de donar accés…",
     "cancel": "Cancel·la",
     "submit": "Desactiva",

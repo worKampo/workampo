@@ -70,7 +70,7 @@ describe('deactivating and reactivating at once', () => {
       api.deactivate(tree.sedeNorte.id),
     ])
 
-    expect(answers.map((answer) => answer.status)).toContain(200)
+    expect(answers.map((answer) => answer.status)).toEqual([200, 200])
     const active = await activeUnits(company)
     for (const off of [tree.sedeNorte, tree.almacenNorte, tree.oficinaNorte])
       expect(active.get(off.id)).toBe(false)

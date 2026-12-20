@@ -167,7 +167,7 @@
     "unit_alone": "{{name}} deja de dar acceso.",
     "people_one": "{{count}} persona pierde el acceso que tenía solo ahí.",
     "people_other": "{{count}} personas pierden el acceso que tenían solo ahí.",
-    "kept": "No se borra nada: puedes reactivarla cuando quieras y los accesos vuelven a valer.",
+    "kept": "No se borra nada: puedes reactivarla cuando quieras y sus accesos vuelven a valer; las unidades de dentro se reactivan una a una.",
     "loading": "Comprobando qué deja de dar acceso…",
     "cancel": "Cancelar",
     "submit": "Desactivar",

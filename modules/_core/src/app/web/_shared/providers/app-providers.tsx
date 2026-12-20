@@ -22,7 +22,7 @@ export function AppProviders({
       <QueryClientProvider client={queryClient}>
         <ApiClientProvider client={apiClient}>
           <ToastProvider>
-            <ForbiddenActionWatch />
+            <ForbiddenActionWatch router={router} />
             <RouterProvider router={router} />
           </ToastProvider>
         </ApiClientProvider>

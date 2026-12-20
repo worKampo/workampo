@@ -47,7 +47,7 @@ export function DeactivateDialog({
         .join(' ')
     : t('off.loading')
   const confirm = () => {
-    if (!counts) return
+    if (!counts || deactivate.isPending) return
     deactivate.mutate(
       { id },
       {
@@ -57,12 +57,18 @@ export function DeactivateDialog({
     )
   }
 
+  // While the request is out the dialog stays: the toast and the record's closing belong to its answer, which a
+  // dialog that is gone would never receive.
+  const close = () => {
+    if (!deactivate.isPending) onClose()
+  }
+
   return (
     <AlertDialog
       open
       title={t('off.title', { name })}
       description={description}
-      onCancel={onClose}
+      onCancel={close}
       returnFocus={pageTitle}
       notice={
         preview.isError && (
@@ -80,7 +86,7 @@ export function DeactivateDialog({
       }
       actions={
         <>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="secondary" onClick={close}>
             {t('off.cancel')}
           </Button>
           <Button

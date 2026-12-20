@@ -66,6 +66,8 @@ export async function reactivateUnit(
     const fresh = found(
       await (await unitTreeRepo(env, company.shardId)).find({ tenantId: company.tenantId, id }),
     )
+    // Moved meanwhile: the write looked for the old path, so the unit above may well be on.
+    if (fresh.path !== unit.path) throw new CompaniesError('companies.unit_move_cycle')
     if (!fresh.isActive) throw new CompaniesError('companies.unit_inactive_parent')
   }
 

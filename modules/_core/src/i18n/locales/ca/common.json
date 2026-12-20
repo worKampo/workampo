@@ -47,7 +47,7 @@
     "not_found_body": "Pot ser que s'hagi esborrat o que l'enllaç estigui mal copiat.",
     "not_found_code": "Error 404",
     "lost_title": "Ja no tens accés a {{company}}",
-    "lost_body": "Continues a l'empresa, però la unitat del teu accés s'ha desactivat i no te'n queda cap altra.",
+    "lost_body": "Continues a l'empresa, però ja no tens accés a cap unitat activa.",
     "lost_help": "Demana a un administrador que et doni accés en una altra unitat.",
     "lost_link": "Vés a les meves empreses"
   },

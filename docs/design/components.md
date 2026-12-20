@@ -432,6 +432,7 @@ shadcn `Dialog` / `AlertDialog` (destructive confirmations). Max width 480 (480 
 `AlertDialog` in `packages/ui` (overlays family) is built on the native `<dialog>` with `showModal()`, with the same look: Radix's scroll lock injects a `<style>` that the CSP (`style-src 'self'`) blocks. Props `open`, `title`, `description`, `actions`, `onCancel` and a body (`children`, for fields such as a reason or DELETE); texts come as props. It never closes itself and has no close button: the caller changes `open`. Without `onCancel` (the minimum version dialog) Esc, the scrim and a click outside do nothing; with it, Esc calls it, and so does a click outside unless the dialog holds a field ([closing rule](patterns.md#drawers-vs-dialogs), ticket 369). `role="alertdialog"`, `aria-modal`, `aria-labelledby` the title and `aria-describedby` the text; the focus goes to the first action and stays trapped. On phone the actions are full width (44 px). It enters as the [motion rule](patterns.md#motion) says for a dialog: it grows from `sm` and rises as a sheet on phone, with the scrim's fade; it closes at once. Used by the [minimum version dialog](patterns.md#new-version-available-d59). `notice` puts a [banner](#banners) between the text and the actions, with the dialog's padding (a count that failed to load, with «Reintentar», ticket 73), and `returnFocus` names where the focus goes when the element that opened it is gone (the row a deactivation took out of the list goes back to the page's title).
 
 - **E1 a dialog with no fields closes with a click outside.** With a confirmation dialog open, a click outside closes it without doing anything; with fields, it does not. A dialog with no «Cancelar» (the new-version notice) closes with neither Esc nor a click outside.
+- **E2 a check that failed, inside the dialog** (ticket 73). «¿Desactivar Sede Norte?» whose counts did not load shows the negative banner with «Reintentar» between the text and the buttons, inside the dialog's padding.
 
 ### Popover and menu
 
@@ -456,6 +457,7 @@ shadcn `Popover`, `DropdownMenu`. `--surface`, 1 px `--border`, radius 8, `--sha
 - No inline error: a failed action of the menu shows its notice in the [toast](#inverted-surfaces-toast-tooltip-save-bar), outside the menu, which stays open; the item can be selected again.
 
 - **E1 link item.** A `MenuLink` opens its destination in its own tab without handing over the opener, and a `disabled` item with a `MenuTag` is announced as unavailable.
+- **E2 danger item** (ticket 73). In a row's menu «Desactivar…», after a separator, is drawn in `--neg`, also when highlighted; «Mover…» above it keeps the plain colour.
 
 ### Command palette
 
@@ -556,6 +558,7 @@ Custom (`SystemPage` in `packages/ui/src/layout/`). The [system pages](patterns.
 - **E1 not found.** A path outside `/c/$slug`, or with a session a company that does not exist or is not the person's (the same page for both), shows «Página no encontrada», «La dirección puede estar mal escrita o la página se ha movido.» and the meta line «Error 404», with one action, «Ir al inicio»: a link to the fixed `/` styled as a secondary button, never built from `returnTo` or any other parameter. No «Atrás», since the history may come from outside the app. Tab title «Página no encontrada · worKampo». For the routes of a company the 404 is the [error block](#error-block) inside the shell, not this page ([where the 404 goes](patterns.md#where-the-404-goes), note 561).
 - **E2 something failed.** When the server fails loading a page, «Algo ha ido mal», «Ha fallado algo por nuestra parte. Vuelve a intentarlo en unos minutos.», «Error 500» and, when the server gave one, its `ErrorReference` («Referencia: 7F3K-92QD»). Actions: «Reintentar» (primary, reloads the page) and «Ir al inicio» (secondary). A failure with no server reference (render, network, code load) shows no reference line; none is made up in the client. Tab title «Algo ha ido mal · worKampo».
 - **E3 full screen on a phone.** On a phone the page has no shell, the background fills the screen and the card is the card screens' one; its controls are 44 px.
+- **E4 a company with no access left** (ticket 73). «Ya no tienes acceso en Northwind Logistics» wears the amber lock, has no «Error» line, and the hint «Pide a un administrador que te dé acceso en otra unidad.» goes centred under «Ir a mis empresas».
 - **Nothing from outside.** The pages never repeat the path, query, slug or a server text (`error.message`, stack); a foreign company and a missing one get the same page.
 - **Focus.** On mount the focus goes to the `h1` (`tabIndex={-1}`); the tab order is the copy button, «Reintentar», «Ir al inicio».
 - Dark: the dark tokens. Reduced motion: there is no animation.

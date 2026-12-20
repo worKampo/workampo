@@ -11,19 +11,17 @@ export function useReactivate(slug: string, units: UnitList | undefined) {
   const { t } = useTranslation('structure')
   const { t: te } = useTranslation(['companies', 'access', 'api', 'common'])
   const toast = useToast()
-  const { mutate } = useReactivateUnit(slug)
+  const { mutateAsync } = useReactivateUnit(slug)
 
   return (id: string) => {
     const name = units?.items.find((row) => row.id === id)?.name ?? ''
-    mutate(
-      { id },
-      {
-        onSuccess: () => {
-          toast({ tone: 'success', text: t('off.back', { name }) })
-          focusTitleIfLost()
-        },
-        onError: (error) => toast({ tone: 'error', text: te(errorKeyOf(error)) }),
+    // Each reactivation reports its own result: a second one started meanwhile would replace per-call callbacks.
+    mutateAsync({ id }).then(
+      () => {
+        toast({ tone: 'success', text: t('off.back', { name }) })
+        focusTitleIfLost()
       },
+      (error: unknown) => toast({ tone: 'error', text: te(errorKeyOf(error)) }),
     )
   }
 }

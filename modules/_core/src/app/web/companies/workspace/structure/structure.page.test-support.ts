@@ -31,6 +31,7 @@ export function structureApi({
   listFails = () => false,
   deactivation = () => Response.json({ units: 2, people: 1 }),
   reactivation = () => Response.json({}),
+  deactivated = () => Response.json({}),
 }: {
   items?: Row[]
   scope?: Row
@@ -41,7 +42,9 @@ export function structureApi({
   listFails?: (nth: number) => boolean
   // The answers to «what turns off if I deactivate it» and to reactivating.
   deactivation?: () => Response
-  reactivation?: () => Response
+  reactivation?: (id: string) => Response | Promise<Response>
+  // The answer to the deactivation itself.
+  deactivated?: () => Response | Promise<Response>
 } = {}) {
   const shell = shellApi({ asked })
   let lists = 0
@@ -51,7 +54,9 @@ export function structureApi({
     if (pathname.endsWith('/deactivate-preview')) return deactivation()
     if (request.method === 'POST' && /\/(de|re)activate$/.test(pathname)) {
       asked.push(`POST ${pathname}`)
-      return pathname.endsWith('/reactivate') ? reactivation() : Response.json({})
+      return pathname.endsWith('/reactivate')
+        ? reactivation(pathname.split('/').at(-2) ?? '')
+        : deactivated()
     }
     if (pathname === '/api/t/northwind/units' && request.method === 'GET') {
       lists += 1

@@ -167,7 +167,7 @@
     "unit_alone": "{{name}} stops giving access.",
     "people_one": "{{count}} person loses the access they only had there.",
     "people_other": "{{count}} people lose the access they only had there.",
-    "kept": "Nothing is deleted: you can reactivate it whenever you want and the accesses count again.",
+    "kept": "Nothing is deleted: you can reactivate it whenever you want and its accesses count again; the units inside are reactivated one by one.",
     "loading": "Checking what stops giving access…",
     "cancel": "Cancel",
     "submit": "Deactivate",

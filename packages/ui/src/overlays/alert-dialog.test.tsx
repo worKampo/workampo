@@ -109,7 +109,7 @@ describe('AlertDialog', () => {
     await waitFor(() => expect(document.activeElement).toBe(opener))
   })
 
-  it('@id:companies-73-13 shows a notice between the text and the buttons', async () => {
+  it('E2 shows a notice between the text and the buttons', async () => {
     render(
       <AlertDialog
         open

@@ -41,7 +41,7 @@ describe('a company with no access left', () => {
       ).toBeTruthy()
       expect(
         screen.getByText(
-          'Sigues en la empresa, pero la unidad de tu acceso se ha desactivado y no te queda ninguna otra.',
+          'Sigues en la empresa, pero ya no tienes acceso en ninguna unidad activa.',
         ),
       ).toBeTruthy()
       expect(screen.getByRole('link', { name: 'Ir a mis empresas' }).getAttribute('href')).toBe(
