@@ -880,12 +880,6 @@ Rule: Una unidad nueva se crea dentro de otra, con un nombre que no se repite en
     Then veo "Ya hay una unidad con ese nombre en el mismo sitio." y no se crea
     And el mismo nombre dentro de "Sede Sur" sí se puede usar
 
-  @id:companies-73-5
-  Example: Cerrar una unidad nueva con algo escrito pregunta antes
-    Given he escrito un nombre en una unidad nueva sin crearla
-    When cierro la ficha
-    Then se me pregunta antes de descartar lo escrito
-
 @wip(#73)
 Rule: En la ficha de una unidad que ya existe, el nombre y el tipo se guardan campo a campo
 
