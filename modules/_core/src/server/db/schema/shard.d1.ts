@@ -33,6 +33,10 @@ export const units = sqliteTable(
     // DB_GLOBAL's core_companies its name and logo copy.
     logoKey: text(),
     copiedAt: text(),
+    // The unit's code ('BKR-4827'): random, never changes, unique in its company. Null on the root,
+    // whose code is the company's. Its index is not unique, so the migration stays additive (ADR-0033):
+    // the insert itself checks the code is free.
+    altKey: text(),
   },
   (table) => [
     uniqueIndex('uq_core_units__tenant_id')
@@ -40,6 +44,7 @@ export const units = sqliteTable(
       .where(sql`${table.parentId} IS NULL`),
     index('idx_core_units__tenant_id_path').on(table.tenantId, table.path),
     index('idx_core_units__tenant_id_parent_id').on(table.tenantId, table.parentId),
+    index('idx_core_units__tenant_id_alt_key').on(table.tenantId, table.altKey),
   ],
 )
 

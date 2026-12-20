@@ -57,6 +57,13 @@
       "when": 1797695745757,
       "tag": "0007_add_units_logo_key_and_copied_at",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797762037986,
+      "tag": "0008_add_units_alt_key",
+      "breakpoints": true
     }
   ]
 }
