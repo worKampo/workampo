@@ -18,7 +18,7 @@ const switchOff = (id: string) =>
   env.DB_SHARD_1.prepare('UPDATE core_units SET is_active = 0 WHERE id = ?').bind(id).run()
 
 describe('deactivating and reactivating at once', () => {
-  it.fails('@id:companies-73-15 reactivating Almacén Norte while Sede Norte is deactivated never leaves it on under a unit that is off', async () => {
+  it('@id:companies-73-15 reactivating Almacén Norte while Sede Norte is deactivated never leaves it on under a unit that is off', async () => {
     for (let round = 0; round < ROUNDS; round++) {
       const { owner, company } = await ownCompany()
       const tree = await seedNorthwind(company)
@@ -40,7 +40,7 @@ describe('deactivating and reactivating at once', () => {
     }
   })
 
-  it.fails('@id:companies-73-15 two reactivations at once, the one above and the one below, leave the tree consistent', async () => {
+  it('@id:companies-73-15 two reactivations at once, the one above and the one below, leave the tree consistent', async () => {
     for (let round = 0; round < ROUNDS; round++) {
       const { owner, company } = await ownCompany()
       const tree = await seedNorthwind(company)
@@ -60,7 +60,7 @@ describe('deactivating and reactivating at once', () => {
     }
   })
 
-  it.fails('@id:companies-73-13 the same deactivation sent twice at once leaves the branch off and the rest on', async () => {
+  it('@id:companies-73-13 the same deactivation sent twice at once leaves the branch off and the rest on', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
     const api = deactivateApi(owner.token, company.slug)

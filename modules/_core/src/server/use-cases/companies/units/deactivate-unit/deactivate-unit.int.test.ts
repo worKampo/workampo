@@ -22,7 +22,7 @@ async function northwind() {
 }
 
 describe('POST /api/t/:slug/units/:id/deactivate', () => {
-  it.fails('@id:companies-73-13 the owner deactivates Sede Norte and the two units inside it go off with it', async () => {
+  it('@id:companies-73-13 the owner deactivates Sede Norte and the two units inside it go off with it', async () => {
     const { owner, company, tree } = await northwind()
     const before = await shardUnits(company)
 
@@ -53,7 +53,7 @@ describe('POST /api/t/:slug/units/:id/deactivate', () => {
     )
   })
 
-  it.fails('@id:companies-73-13 the list counts them as «Unidades desactivadas» and leaves them out of the active ones', async () => {
+  it('@id:companies-73-13 the list counts them as «Unidades desactivadas» and leaves them out of the active ones', async () => {
     const { owner, company, tree } = await northwind()
     const wasActive = (await page(owner.token, company.slug)).counts
 
@@ -69,7 +69,7 @@ describe('POST /api/t/:slug/units/:id/deactivate', () => {
       expect(rowNamed(units, name).isActive).toBe(false)
   })
 
-  it.fails('@id:companies-73-13 a unit with nothing inside turns off alone', async () => {
+  it('@id:companies-73-13 a unit with nothing inside turns off alone', async () => {
     const { owner, company, tree } = await northwind()
 
     const response = await deactivateApi(owner.token, company.slug).deactivate(tree.almacenNorte.id)
@@ -81,7 +81,7 @@ describe('POST /api/t/:slug/units/:id/deactivate', () => {
       expect(active.get(on.id)).toBe(true)
   })
 
-  it.fails('@id:companies-73-13 a unit already off inside the branch stays off and the rest of the branch goes off', async () => {
+  it('@id:companies-73-13 a unit already off inside the branch stays off and the rest of the branch goes off', async () => {
     const { owner, company, tree } = await northwind()
     const archivo = await insertUnit(company, {
       name: 'Archivo',
@@ -98,7 +98,7 @@ describe('POST /api/t/:slug/units/:id/deactivate', () => {
       expect(active.get(off.id)).toBe(false)
   })
 
-  it.fails('@id:companies-73-13 a unit whose name only starts like the branch is not turned off with it', async () => {
+  it('@id:companies-73-13 a unit whose name only starts like the branch is not turned off with it', async () => {
     const { owner, company, tree } = await northwind()
     const norteSur = await insertUnit(company, {
       name: 'Sede Norte Sur',
@@ -113,7 +113,7 @@ describe('POST /api/t/:slug/units/:id/deactivate', () => {
   })
 
   for (const role of ['member', 'viewer']) {
-    it.fails(`@id:companies-73-17 a ${role} gets 403 and nothing turns off`, async () => {
+    it(`@id:companies-73-17 a ${role} gets 403 and nothing turns off`, async () => {
       const { company, tree } = await northwind()
       const reader = await addMember(company, { roles: [{ role }] })
       const before = await shardUnits(company)
@@ -127,7 +127,7 @@ describe('POST /api/t/:slug/units/:id/deactivate', () => {
     })
   }
 
-  it.fails('@id:companies-73-18 an admin of Sede Norte deactivates inside it, never Sede Norte nor anything outside it', async () => {
+  it('@id:companies-73-18 an admin of Sede Norte deactivates inside it, never Sede Norte nor anything outside it', async () => {
     const { company, tree } = await northwind()
     const branchAdmin = await addMember(company, {
       roles: [{ role: 'admin', unitId: tree.sedeNorte.id }],
@@ -146,7 +146,7 @@ describe('POST /api/t/:slug/units/:id/deactivate', () => {
     expect((await activeUnits(company)).get(tree.almacenNorte.id)).toBe(false)
   })
 
-  it.fails('@id:companies-73-16 the root is refused even for the owner, and nothing turns off', async () => {
+  it('@id:companies-73-16 the root is refused even for the owner, and nothing turns off', async () => {
     const { owner, company, tree } = await northwind()
     const before = await shardUnits(company)
 
@@ -158,7 +158,7 @@ describe('POST /api/t/:slug/units/:id/deactivate', () => {
     expect(await shardUnits(company)).toEqual(before)
   })
 
-  it.fails('@id:companies-73-19 an unknown unit is a 404', async () => {
+  it('@id:companies-73-19 an unknown unit is a 404', async () => {
     const { owner, company } = await northwind()
 
     await expectProblem(

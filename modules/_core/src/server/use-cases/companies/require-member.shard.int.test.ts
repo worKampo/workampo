@@ -214,7 +214,7 @@ describe('requireMember on the index and the shard member', () => {
     expect(await shardRows(company)).toEqual({ units: 0, members: 0, assignments: 0, profiles: 0 })
   })
 
-  it('@id:companies-455-3 an active shard member enters with one read of the shard: the root is checked only for the creator path', async () => {
+  it('@id:companies-455-3 an active shard member enters with two reads of the shard, the member and one assignment on a unit that is on: the root is checked only for the creator path', async () => {
     const { ana, company } = await anaWithCompany()
     const read: string[] = []
     const shard = env.DB_SHARD_1
@@ -235,8 +235,9 @@ describe('requireMember on the index and the shard member', () => {
     )
 
     expect(response.status).toBe(200)
-    expect(read).toHaveLength(1)
+    expect(read).toHaveLength(2)
     expect(read[0]).toMatch(/core_members/)
+    expect(read[1]).toMatch(/core_assignments/)
   })
 
   it('@id:companies-455-3 a shard member of mine in another company does not open it without my index row there', async () => {

@@ -17,7 +17,7 @@ async function northwindWithSedeNorteOff() {
 }
 
 describe('POST /api/t/:slug/units/:id/reactivate', () => {
-  it.fails('@id:companies-73-14 reactivating Sede Norte turns on only it, and the units inside stay off', async () => {
+  it('@id:companies-73-14 reactivating Sede Norte turns on only it, and the units inside stay off', async () => {
     const { owner, company, tree } = await northwindWithSedeNorteOff()
     const before = await shardUnits(company)
 
@@ -34,7 +34,7 @@ describe('POST /api/t/:slug/units/:id/reactivate', () => {
     )
   })
 
-  it.fails('@id:companies-73-14 each unit inside is reactivated by itself, once the one above is on', async () => {
+  it('@id:companies-73-14 each unit inside is reactivated by itself, once the one above is on', async () => {
     const { owner, company, tree } = await northwindWithSedeNorteOff()
     const api = deactivateApi(owner.token, company.slug)
     expect((await api.reactivate(tree.sedeNorte.id)).status).toBe(200)
@@ -46,7 +46,7 @@ describe('POST /api/t/:slug/units/:id/reactivate', () => {
     expect(active.get(tree.oficinaNorte.id)).toBe(false)
   })
 
-  it.fails('@id:companies-73-15 a unit under a unit that is off is refused with 409 and stays off', async () => {
+  it('@id:companies-73-15 a unit under a unit that is off is refused with 409 and stays off', async () => {
     const { owner, company, tree } = await northwindWithSedeNorteOff()
     const before = await shardUnits(company)
 
@@ -60,7 +60,7 @@ describe('POST /api/t/:slug/units/:id/reactivate', () => {
   })
 
   for (const role of ['member', 'viewer']) {
-    it.fails(`@id:companies-73-17 a ${role} gets 403 and nothing turns on`, async () => {
+    it(`@id:companies-73-17 a ${role} gets 403 and nothing turns on`, async () => {
       const { company, tree } = await northwindWithSedeNorteOff()
       const reader = await addMember(company, { roles: [{ role }] })
       const before = await shardUnits(company)
@@ -74,12 +74,16 @@ describe('POST /api/t/:slug/units/:id/reactivate', () => {
     })
   }
 
-  it.fails('@id:companies-73-18 an admin of Sede Norte reactivates what is inside it, never Sede Norte', async () => {
+  it('@id:companies-73-18 an admin of Sede Norte reactivates what is inside it, never Sede Norte', async () => {
     const { owner, company, tree } = await northwindWithSedeNorteOff()
     // The owner turns Sede Norte on again; the admin turns Almacén Norte off and on, but cannot touch Sede Norte.
     await deactivateApi(owner.token, company.slug).reactivate(tree.sedeNorte.id)
+    // A viewer access in Sede Sur keeps the admin in the company while Sede Norte is off (E20).
     const branchAdmin = await addMember(company, {
-      roles: [{ role: 'admin', unitId: tree.sedeNorte.id }],
+      roles: [
+        { role: 'admin', unitId: tree.sedeNorte.id },
+        { role: 'viewer', unitId: tree.sedeSur.id },
+      ],
     })
     const api = deactivateApi(branchAdmin.token, company.slug)
 
@@ -92,7 +96,7 @@ describe('POST /api/t/:slug/units/:id/reactivate', () => {
     })
   })
 
-  it.fails('@id:companies-73-16 the root cannot be reactivated, even by the owner', async () => {
+  it('@id:companies-73-16 the root cannot be reactivated, even by the owner', async () => {
     const { owner, company, tree } = await northwindWithSedeNorteOff()
 
     await expectProblem(await deactivateApi(owner.token, company.slug).reactivate(tree.root.id), {
@@ -101,7 +105,7 @@ describe('POST /api/t/:slug/units/:id/reactivate', () => {
     })
   })
 
-  it.fails('@id:companies-73-19 an unknown unit is a 404', async () => {
+  it('@id:companies-73-19 an unknown unit is a 404', async () => {
     const { owner, company } = await northwindWithSedeNorteOff()
 
     await expectProblem(

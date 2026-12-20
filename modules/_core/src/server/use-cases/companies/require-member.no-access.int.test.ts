@@ -33,7 +33,7 @@ async function northwindWithPeople() {
 }
 
 describe('requireMember with the units of the member off', () => {
-  it.fails('@id:companies-73-20 a member whose only unit is off gets 403 no_access with the name of the company', async () => {
+  it('@id:companies-73-20 a member whose only unit is off gets 403 no_access with the name of the company', async () => {
     const { company, tree, ivan } = await northwindWithPeople()
     await setUnit(tree.almacenNorte.id, false)
 
@@ -47,7 +47,7 @@ describe('requireMember with the units of the member off', () => {
     })
   })
 
-  it.fails('@id:companies-73-20 the unit above being off is enough: the access is in a unit that is off with it', async () => {
+  it('@id:companies-73-20 the unit above being off is enough: the access is in a unit that is off with it', async () => {
     const { company, tree, ivan } = await northwindWithPeople()
     await setUnit(tree.sedeNorte.id, false)
     await setUnit(tree.almacenNorte.id, false)
@@ -58,7 +58,7 @@ describe('requireMember with the units of the member off', () => {
     expect(await response.json()).toMatchObject({ code: 'companies.no_access' })
   })
 
-  it.fails('@id:companies-73-20 when the unit is reactivated the member goes in again', async () => {
+  it('@id:companies-73-20 when the unit is reactivated the member goes in again', async () => {
     const { company, tree, ivan } = await northwindWithPeople()
     await setUnit(tree.almacenNorte.id, false)
     expect((await unitsApi(ivan.token, company.slug).list()).status).toBe(403)
@@ -68,7 +68,7 @@ describe('requireMember with the units of the member off', () => {
     expect((await unitsApi(ivan.token, company.slug).list()).status).toBe(200)
   })
 
-  it.fails('@id:companies-73-20 an access left on a unit that is on, or on the whole company, keeps the member in', async () => {
+  it('@id:companies-73-20 an access left on a unit that is on, or on the whole company, keeps the member in', async () => {
     const { owner, company, tree, carla, rosa } = await northwindWithPeople()
     await setUnit(tree.almacenNorte.id, false)
     await setUnit(tree.sedeNorte.id, false)
@@ -81,7 +81,7 @@ describe('requireMember with the units of the member off', () => {
     expect((await unitsApi(carla.token, company.slug).list()).status).toBe(403)
   })
 
-  it.fails('@id:companies-73-20 a member with no assignment at all gets 403 no_access too', async () => {
+  it('@id:companies-73-20 a member with no assignment at all gets 403 no_access too', async () => {
     const { company } = await northwindWithPeople()
     const nobody = await addMember(company, { roles: [], name: 'Nadie' })
 
@@ -106,7 +106,7 @@ describe('requireMember with the units of the member off', () => {
     expect(await foreign.text()).toBe(await missing.text())
   })
 
-  it.fails('@id:companies-73-20 the 403 never carries the name of another company', async () => {
+  it('@id:companies-73-20 the 403 never carries the name of another company', async () => {
     const { company, tree, ivan } = await northwindWithPeople()
     const contoso = await ownCompany('Contoso')
     await setUnit(tree.almacenNorte.id, false)

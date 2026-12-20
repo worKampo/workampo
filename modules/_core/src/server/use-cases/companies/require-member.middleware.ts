@@ -1,8 +1,10 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { createMiddleware } from 'hono/factory'
+import { hasAccess } from '#domain/companies/units/has-access'
 import { resolveTenant } from '../_shared/tenancy/resolve-tenant'
 import type { SessionVariables } from '../access/require-session.middleware'
 import type { AppEnv } from '../env'
+import { assignmentRepo } from './_repo/assignment.d1.repo'
 import { memberRepo } from './_repo/member.d1.repo'
 import { shardMemberRepo } from './_repo/shard-member.d1.repo'
 import { unitRepo } from './_repo/unit.d1.repo'
@@ -28,6 +30,7 @@ export const requireMember = createMiddleware<{
   const company = slug ? await memberRepo(c.env).findActiveMembership({ slug, userId }) : undefined
   if (!company || !(await isMemberInShard(c.env, { company, userId })))
     throw new CompaniesError('companies.not_found')
+  await requireAccess(c.env, company)
 
   c.set('company', company)
   await next()
@@ -49,4 +52,16 @@ async function isMemberInShard(
   if (await (await unitRepo(env, shardId)).hasRoot(tenantId)) return false
 
   return (await completeForCreator(env, { company, userId })) && isActive()
+}
+
+// A member is let in while one of their assignments is on a unit that is on: one indexed query more. With
+// none, 403 with the company's name, so the page can say they no longer have access there; the name is the
+// one of the company they are a member of. A company with no root is half created: it keeps its own path.
+async function requireAccess(env: GlobalDbEnv, company: CompanyVariables['company']) {
+  const { tenantId, memberId, shardId, name } = company
+  const assigned = await (await assignmentRepo(env, shardId)).onActiveUnit({ tenantId, memberId })
+  if (hasAccess(assigned)) return
+  if (!(await (await unitRepo(env, shardId)).hasRoot(tenantId))) return
+
+  throw new CompaniesError('companies.no_access', { fields: { company: name } })
 }

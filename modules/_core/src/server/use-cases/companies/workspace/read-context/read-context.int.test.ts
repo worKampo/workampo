@@ -225,7 +225,7 @@ describe('GET /api/t/:slug/', () => {
 
   // A member whose only access is below the root is not among these: since #73 they enter with no role (below).
   // And since #73 a member with no assignment on a unit that is on is let in by no one: 403 no_access (E20).
-  it.fails('@id:companies-73-20 a member without any assignment gets 403 no_access with the company name, never owner', async () => {
+  it('@id:companies-73-20 a member without any assignment gets 403 no_access with the company name, never owner', async () => {
     const { token } = await newSession()
     const company = await createCompany(token)
     const unassigned = await addMember(company, [])

@@ -10,7 +10,7 @@ import { deactivateApi } from './deactivate-unit.test-support'
 
 describe('deactivating a unit of another company', () => {
   for (const address of ['northwind', 'contoso'] as const) {
-    it.fails(`@id:companies-73-19 through ${address}'s address, the preview, the deactivation and the reactivation are a 404`, async () => {
+    it(`@id:companies-73-19 through ${address}'s address, the preview, the deactivation and the reactivation are a 404`, async () => {
       const northwind = await ownCompany('Northwind Logistics')
       await seedNorthwind(northwind.company)
       const contoso = await ownCompany('Contoso')

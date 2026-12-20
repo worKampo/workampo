@@ -31,7 +31,7 @@ async function northwindWithPeople() {
 }
 
 describe('GET /api/t/:slug/units/:id/deactivate-preview', () => {
-  it.fails('@id:companies-73-13 Sede Norte: 3 units turn off and the 1 person with the access only there loses it', async () => {
+  it('@id:companies-73-13 Sede Norte: 3 units turn off and the 1 person with the access only there loses it', async () => {
     const { owner, company, tree } = await northwindWithPeople()
 
     const response = await deactivateApi(owner.token, company.slug).preview(tree.sedeNorte.id)
@@ -40,7 +40,7 @@ describe('GET /api/t/:slug/units/:id/deactivate-preview', () => {
     expect(await response.json()).toEqual({ units: 3, people: 1 })
   })
 
-  it.fails('@id:companies-73-13 a unit with nothing inside counts itself', async () => {
+  it('@id:companies-73-13 a unit with nothing inside counts itself', async () => {
     const { owner, company, tree } = await northwindWithPeople()
 
     const response = await deactivateApi(owner.token, company.slug).preview(tree.oficinaNorte.id)
@@ -49,7 +49,7 @@ describe('GET /api/t/:slug/units/:id/deactivate-preview', () => {
     expect(await response.json()).toEqual({ units: 1, people: 0 })
   })
 
-  it.fails('@id:companies-73-13 the units already off inside the branch are not counted', async () => {
+  it('@id:companies-73-13 the units already off inside the branch are not counted', async () => {
     const { owner, company, tree } = await northwindWithPeople()
     await insertUnit(company, {
       name: 'Archivo',
@@ -64,7 +64,7 @@ describe('GET /api/t/:slug/units/:id/deactivate-preview', () => {
     expect(await response.json()).toEqual({ units: 3, people: 1 })
   })
 
-  it.fails('@id:companies-73-13 the preview turns nothing off', async () => {
+  it('@id:companies-73-13 the preview turns nothing off', async () => {
     const { owner, company, tree } = await northwindWithPeople()
     const before = await shardUnits(company)
 
@@ -75,7 +75,7 @@ describe('GET /api/t/:slug/units/:id/deactivate-preview', () => {
   })
 
   for (const role of ['member', 'viewer']) {
-    it.fails(`@id:companies-73-17 a ${role} gets 403: what a deactivation changes is an access`, async () => {
+    it(`@id:companies-73-17 a ${role} gets 403: what a deactivation changes is an access`, async () => {
       const { company, tree } = await northwindWithPeople()
       const reader = await addMember(company, { roles: [{ role }] })
 
@@ -86,7 +86,7 @@ describe('GET /api/t/:slug/units/:id/deactivate-preview', () => {
     })
   }
 
-  it.fails('@id:companies-73-18 an admin of Sede Norte sees the preview of what is inside it, not of Sede Norte nor of the rest', async () => {
+  it('@id:companies-73-18 an admin of Sede Norte sees the preview of what is inside it, not of Sede Norte nor of the rest', async () => {
     const { company, tree } = await northwindWithPeople()
     const branchAdmin = await addMember(company, {
       roles: [{ role: 'admin', unitId: tree.sedeNorte.id }],
@@ -101,7 +101,7 @@ describe('GET /api/t/:slug/units/:id/deactivate-preview', () => {
       })
   })
 
-  it.fails('@id:companies-73-16 the root has no preview, even for the owner', async () => {
+  it('@id:companies-73-16 the root has no preview, even for the owner', async () => {
     const { owner, company, tree } = await northwindWithPeople()
 
     await expectProblem(await deactivateApi(owner.token, company.slug).preview(tree.root.id), {
@@ -110,7 +110,7 @@ describe('GET /api/t/:slug/units/:id/deactivate-preview', () => {
     })
   })
 
-  it.fails('@id:companies-73-19 an unknown unit is a 404', async () => {
+  it('@id:companies-73-19 an unknown unit is a 404', async () => {
     const { owner, company } = await northwindWithPeople()
 
     await expectProblem(

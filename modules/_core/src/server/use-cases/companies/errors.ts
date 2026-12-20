@@ -16,14 +16,18 @@ const COMPANIES_ERROR_STATUS: Record<CompaniesErrorCode, number> = {
   'companies.unit_name_taken': 409,
   'companies.unit_move_cycle': 409,
   'companies.unit_inactive_parent': 409,
+  'companies.no_access': 403,
 }
 
 // The one error class of the companies domain: the code tells the cases apart.
 export class CompaniesError extends ProblemError<ErrorCode> {
   override readonly code: CompaniesErrorCode
 
-  constructor(code: CompaniesErrorCode, options?: ErrorOptions) {
-    super({ code, status: COMPANIES_ERROR_STATUS[code] }, options)
+  constructor(
+    code: CompaniesErrorCode,
+    options?: ErrorOptions & { fields?: Readonly<Record<string, string>> },
+  ) {
+    super({ code, status: COMPANIES_ERROR_STATUS[code], fields: options?.fields }, options)
     this.code = code
   }
 }

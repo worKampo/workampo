@@ -12,7 +12,12 @@ export function deactivateApi(token: string, slug: string) {
   const call = (method: string, path: string) =>
     exports.default.fetch(`${ORIGIN}/api/t/${slug}/units${path}`, {
       method,
-      headers: { 'CF-Connecting-IP': newIp(), Cookie: `__Host-session=${token}` },
+      headers: {
+        'CF-Connecting-IP': newIp(),
+        Cookie: `__Host-session=${token}`,
+        // A POST with no body and no Content-Type is the form-like request the CSRF check asks an Origin of.
+        Origin: ORIGIN,
+      },
     })
 
   return {
