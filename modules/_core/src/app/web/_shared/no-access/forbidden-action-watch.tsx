@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { type QueryClient, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { watchForbiddenActions } from '#app/use-cases/_shared/forbidden-actions'
@@ -10,6 +10,11 @@ import { useToast } from '../toast/toast'
 // A request of a company answered `companies.no_access` (the last unit of the person's access went off while
 // the company was open) drops the cached context and runs the router's loaders again: the company's loader
 // fails with that 403 and its error page, «Ya no tienes acceso en...», takes the content.
+const wasOpen = (queryClient: QueryClient) =>
+  queryClient
+    .getQueriesData({ queryKey: companyContextQueryPrefix })
+    .some(([, data]) => data !== undefined)
+
 export function ForbiddenActionWatch({ router }: { router?: { invalidate: () => Promise<void> } }) {
   const { t } = useTranslation('common')
   const queryClient = useQueryClient()
@@ -23,6 +28,9 @@ export function ForbiddenActionWatch({ router }: { router?: { invalidate: () => 
           void queryClient.invalidateQueries()
         },
         onLostAccess: () => {
+          // Only a company that was open, its context cached with data: opened afresh, the loader's own 403
+          // is the page already, and reloading for the page's other reads would run the loaders in a loop.
+          if (!wasOpen(queryClient)) return
           // Deferred: removing now would cancel the failing request, and its caller would see CancelledError.
           setTimeout(() => {
             queryClient.removeQueries({ queryKey: companyContextQueryPrefix })

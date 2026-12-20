@@ -23,12 +23,15 @@ const refusal = (code: string) =>
   )
 
 // The context answers once, then (like the rest of the company) the refusal; `units` is the page's own read.
-function api(code: string, refuseContext: boolean) {
+function api(code: string, { refuseContext = false, fromStart = false } = {}) {
   const shell = shellApi()
-  let refusing = false
+  let refusing = fromStart
+  const calls = { context: 0 }
   return {
+    calls,
     answer: (request: Request) => {
       const { pathname } = new URL(request.url)
+      if (pathname === '/api/t/northwind/') calls.context++
       if (pathname === '/api/t/northwind/units') {
         if (refusing) return refusal(code)
         return Response.json({
@@ -51,7 +54,7 @@ function api(code: string, refuseContext: boolean) {
 
 describe('a company open when its access goes off', () => {
   it('@id:companies-73-20 shows «Ya no tienes acceso» when a query of the company answers companies.no_access', async () => {
-    const server = api('companies.no_access', true)
+    const server = api('companies.no_access', { refuseContext: true })
     const { queryClient } = renderApp({ path: '/c/northwind/structure', answer: server.answer })
     await screen.findByRole('heading', { level: 1, name: 'Estructura' }, { timeout: 10_000 })
 
@@ -67,8 +70,26 @@ describe('a company open when its access goes off', () => {
     expect(await screen.findByRole('link', { name: 'Ir a mis empresas' })).toBeTruthy()
   })
 
+  it('@id:companies-73-20 opened afresh with no access left, the page shows once and the routes do not reload in a loop', async () => {
+    const server = api('companies.no_access', { refuseContext: true, fromStart: true })
+    renderApp({ path: '/c/northwind/structure', answer: server.answer })
+
+    expect(
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: 'Ya no tienes acceso en Northwind Logistics' },
+        { timeout: 10_000 },
+      ),
+    ).toBeTruthy()
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+
+    // The router's own read and at most one more: the units refused by the page's loader reload nothing.
+    expect(server.calls.context).toBeLessThanOrEqual(2)
+    expect(screen.getByRole('link', { name: 'Ir a mis empresas' })).toBeTruthy()
+  })
+
   it('@id:companies-103-6 a 403 with another code still only toasts', async () => {
-    const server = api('api.forbidden', false)
+    const server = api('api.forbidden')
     const { queryClient } = renderApp({ path: '/c/northwind/structure', answer: server.answer })
     await screen.findByRole('heading', { level: 1, name: 'Estructura' }, { timeout: 10_000 })
     await userEvent.click(document.body)
