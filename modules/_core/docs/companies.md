@@ -843,6 +843,162 @@ Rule: Una acción que recibe 403 no cambia de pantalla: avisa y la pantalla se r
     When guardo y la API responde 403
     Then veo el aviso de la regla anterior, el drawer sigue abierto con lo escrito y el botón de guardar desaparece
 
+# Empresa de los ejemplos de las unidades: «Northwind Logistics», con Sede Norte (Almacén Norte, Oficina Norte),
+# Sede Sur (Almacén Sur) y Finanzas, todas activas salvo donde se dice.
+
+@wip(#73)
+Rule: La estructura de la empresa es un árbol de unidades cuya primera fila es la empresa, y se ve en Empresa › Estructura
+
+  @id:companies-73-1
+  Example: El árbol empieza por la empresa y enseña cada unidad con sus administradores y sus personas
+    Given soy Propietario de "Northwind Logistics"
+    When abro Empresa › Estructura
+    Then la primera fila es la empresa, con su nombre, su logo y la etiqueta "Empresa", sin menú
+    And debajo veo el árbol de las unidades activas, cada una con su avatar cuadrado de iniciales, su tipo, sus administradores (en ella o más arriba, sin contar los de toda la empresa) y cuántas personas tienen acceso
+    And las cifras "Unidades activas", "Unidades sin administrador", "Unidades desactivadas" y "Todas las unidades" filtran la lista, y la de inicio es "Unidades activas"
+
+  @id:companies-73-2
+  Example: Una empresa sin unidades invita a crear la primera
+    Given "Northwind Logistics" aún no tiene unidades
+    When abro Empresa › Estructura
+    Then veo "Tu empresa aún no tiene unidades" y "Crear la primera unidad"
+
+@wip(#73)
+Rule: Una unidad nueva se crea dentro de otra, con un nombre que no se repite en el mismo sitio
+
+  @id:companies-73-3
+  Example: Crear una unidad dentro de otra le da su código
+    Given soy Propietario y estoy en Empresa › Estructura
+    When elijo "Añadir dentro" en "Sede Norte", escribo el nombre "Almacén Este", elijo el tipo sugerido "Área" y pulso "Crear unidad"
+    Then veo el aviso "Unidad creada"
+    And "Almacén Este" aparece dentro de "Sede Norte", activa, y su ficha lleva su código en la cabecera con el botón de copiar
+
+  @id:companies-73-4
+  Example: El nombre no se repite entre hermanas, sin distinguir mayúsculas
+    Given estoy creando una unidad dentro de "Sede Norte"
+    When escribo el nombre "almacén norte"
+    Then veo "Ya hay una unidad con ese nombre en el mismo sitio." y no se crea
+    And el mismo nombre dentro de "Sede Sur" sí se puede usar
+
+  @id:companies-73-5
+  Example: Cerrar una unidad nueva con algo escrito pregunta antes
+    Given he escrito un nombre en una unidad nueva sin crearla
+    When cierro la ficha
+    Then se me pregunta antes de descartar lo escrito
+
+@wip(#73)
+Rule: En la ficha de una unidad que ya existe, el nombre y el tipo se guardan campo a campo
+
+  @id:companies-73-6
+  Example: Enter guarda el nombre y Esc lo deja como estaba
+    Given tengo abierta la ficha de "Almacén Norte"
+    When cambio el nombre a "Almacén Central" y pulso Enter
+    Then veo ✓ y el aviso "Nombre guardado", y el árbol muestra "Almacén Central"
+    And si en vez de Enter pulso Esc, se queda "Almacén Norte" sin guardar
+
+  @id:companies-73-7
+  Example: Un nombre vacío o repetido se queda en el campo con su error
+    Given tengo abierta la ficha de "Almacén Norte"
+    When dejo el nombre vacío o escribo "Oficina Norte" y salgo del campo
+    Then el campo se queda con su error y no se guarda nada
+
+  @id:companies-73-8
+  Example: Un tipo nuevo se guarda y sale entre las sugerencias
+    Given tengo abierta la ficha de "Finanzas"
+    When escribo el tipo "Departamento" y salgo del campo
+    Then veo el aviso "Tipo guardado"
+    And "Departamento" sale entre las sugerencias del tipo en las demás fichas
+
+@wip(#73)
+Rule: Mover una unidad se lleva lo que tiene dentro, dice quién gana y quién pierde el acceso y nunca deja un ciclo
+
+  @id:companies-73-9
+  Example: El diálogo de mover no ofrece la propia rama ni lo desactivado, y dice qué cambia
+    Given estoy en Empresa › Estructura
+    When elijo "Mover…" en "Almacén Norte"
+    Then el selector "Nuevo lugar" no ofrece "Almacén Norte", lo que tiene dentro ni las unidades desactivadas
+    And "Mover" está desactivado mientras el sitio elegido es "Sede Norte"
+    And el diálogo dice que pierde el acceso quien solo lo tenía por "Sede Norte" y lo gana quien lo tenga en el nuevo lugar
+
+  @id:companies-73-10
+  Example: Mover una unidad se lleva lo que tiene dentro
+    Given he elegido "Sede Sur" como nuevo lugar de "Almacén Norte"
+    When pulso "Mover"
+    Then veo el aviso "Almacén Norte está ahora dentro de Sede Sur"
+    And lo que tenía dentro se mueve con ella
+
+  @id:companies-73-11
+  Example: Dos movimientos cruzados a la vez no dejan un ciclo
+    Given dos personas mueven a la vez "Sede Norte" dentro de "Sede Sur" y "Sede Sur" dentro de "Sede Norte"
+    When llegan los dos movimientos
+    Then se aplica solo uno, el otro se rechaza y el árbol no tiene ningún ciclo
+
+  @id:companies-73-12
+  Example: La API rechaza un ciclo, un sitio desactivado y un nombre repetido
+    Given pido por la API mover "Sede Norte" dentro de "Almacén Norte", o crear o mover una unidad dentro de una desactivada, o dejar dos hermanas con el mismo nombre
+    When llega la petición
+    Then se rechaza y nada cambia
+
+@wip(#73)
+Rule: La empresa es la raíz del árbol: nadie la renombra, la mueve ni la desactiva desde aquí
+
+  @id:companies-73-16
+  Example: La raíz no se renombra, no se mueve y no se desactiva
+    Given la empresa es la raíz del árbol
+    When intento renombrarla, moverla o desactivarla, desde la pantalla o por la API
+    Then no hay forma de hacerlo y la API lo rechaza
+
+@wip(#73)
+Rule: Cambia la estructura quien es Propietario o Administrador, solo en lo que hay dentro de donde lo es; el resto la consulta sin ver los accesos
+
+  @id:companies-73-17
+  Example: Un Miembro o un Lector solo consulta la estructura
+    Given soy Miembro o Lector de "Northwind Logistics"
+    When abro Empresa › Estructura
+    Then veo el árbol y el aviso "Solo puedes consultar la estructura. Para cambiarla, pídeselo a un propietario o administrador."
+    And no veo "+ Nueva" ni el menú de las filas, y la ficha se lee sin editar
+    And no veo quién tiene acceso: ni los administradores de cada fila, ni la pestaña "Accesos", ni lo que cambia al mover o desactivar
+    And si pido por la API crear, cambiar, mover, desactivar o reactivar una unidad, o ver sus accesos, recibo 403
+
+  @id:companies-73-18
+  Example: Un Administrador de una rama cambia lo que hay dentro, nunca su propia unidad
+    Given soy Administrador solo de "Sede Norte"
+    When abro Empresa › Estructura
+    Then veo el aviso "Puedes cambiar lo que hay dentro de Sede Norte. Sede Norte y el resto los ves sin poder cambiarlos."
+    And creo, renombro, muevo, desactivo y reactivo unidades dentro de "Sede Norte"
+    And "Sede Norte" no tiene menú y su ficha se lee sin editar
+    And veo los accesos de "Sede Norte" y de lo que tiene dentro, no los de "Sede Sur" ni "Finanzas"
+    And la API rechaza que cambie, mueva o desactive "Sede Norte", que cree o mueva algo fuera de ella y que toque "Sede Sur" o "Finanzas"
+
+@wip(#73)
+Rule: Las unidades de otra empresa no existen para mí, la pida con la dirección que la pida
+
+  @id:companies-73-19
+  Example: Una unidad de otra empresa responde 404
+    Given soy miembro de "Northwind Logistics" y no de "Contoso"
+    When pido por la API, con la dirección de "Northwind Logistics" o la de "Contoso", ver o cambiar una unidad de "Contoso"
+    Then recibo 404, como si no existiera
+
+@wip(#73)
+Rule: La lista de unidades se busca y se filtra por si tienen administrador, enseñando dónde está cada resultado
+
+  @id:companies-73-21
+  Example: Buscar enseña las unidades con las que las contienen, y el filtro «Sin administrador» no cuenta los de toda la empresa
+    Given estoy en Empresa › Estructura
+    When busco "alm"
+    Then veo "Almacén Norte" y "Almacén Sur" con las unidades que las contienen
+    And con el filtro "Sin administrador" veo solo las unidades activas sin administrador en ellas ni más arriba, sin contar los de toda la empresa
+
+@wip(#73)
+Rule: La pestaña «Accesos» de una unidad dice quién tiene acceso solo en ella y a quién le viene de más arriba
+
+  @id:companies-73-22
+  Example: Quién tiene acceso solo aquí y quién por una unidad de más arriba
+    Given soy Propietario y tengo abierta la ficha de "Sede Norte", pestaña "Accesos"
+    Then veo "Quién tiene acceso solo aquí" con buscador, las 5 primeras personas y "Ver N más"
+    And debajo, quién tiene acceso por una unidad de más arriba y por cuál
+    And mientras no exista Equipo (PRD #11), no hay botón "Gestionar →"
+
 ```
 
 ## Terms
