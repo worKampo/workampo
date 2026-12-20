@@ -293,7 +293,7 @@ shadcn `Card`.
 
   Thresholds of urgency: [patterns](patterns.md#colour-with-meaning). Each business module adds its kinds on the same rule (Ganado: presence, identification, category, lot, tenure), colour only where it means something.
 
-**Search highlight** (the unit list, ticket 73): the text a search matches in a name goes in a `<mark>`, `--info` at 20 % behind the text, radius 2, text colour unchanged; case and accents do not matter, as in the search. `HighlightedText` (`_shared/layout` of the core module); a column's `cell(row, query)` receives the list's search text.
+**Search highlight** (the unit list, ticket 73): the text a search matches in a name goes in a `<mark>`, `--info` at 20 % behind the text, radius 2, text colour unchanged; case and accents do not matter, as in the search. `HighlightedText` (`_shared/layout` of the core module, arriving with the structure page); a column's `cell(row, query)` receives the list's search text.
 - **A figure with a badge:** the list package's figure carries the state's badge above and the number in `--text`; totals have none.
 - **A filter option with a badge or an avatar:** a state option carries its badge; an option that is a company or a person carries its avatar when the group has a search (more than 6); never both.
 - **Role badge:** grey, with an icon before the name (crown, shield, person, eye; in the backoffice a shield and a headset) shared by every screen; the icon is decorative, the name is read.
@@ -385,7 +385,7 @@ shadcn `Empty`. Centred column, gap 12, padding 56 16, 1 px **dashed** `--border
 
 ### Skeleton
 
-shadcn `Skeleton`. Blocks shaped like the final content (avatars as circles, text lines at 60–100 % width), gradient `--sk1` → `--sk2`, radius 4, 1.4 s shimmer; it stays grey, since it is the place of content that is coming, not something working. The container has `aria-busy="true"` and `aria-label="Loading"`. How many blocks and when it shows (a panel, a table of 8 rows or 5 cards, never when the page, sort or filter changes): [loading in detail](patterns.md#loading-in-detail). Built as `Skeleton` (the busy region; its blocks show after 300 ms) and `SkeletonBlock` in `@workampo/ui/feedback`; the pulse stands in for the shimmer until the gradient keyframes exist. No animation with `prefers-reduced-motion`. The shimmer keeps its own timing, an exception the [motion rule](patterns.md#motion) keeps. `SkeletonList` is the list page's shape: its toolbar and 8 rows.
+shadcn `Skeleton`. Blocks shaped like the final content (avatars as circles, text lines at 60–100 % width), gradient `--sk1` → `--sk2`, radius 4, 1.4 s shimmer; it stays grey, since it is the place of content that is coming, not something working. The container has `aria-busy="true"` and `aria-label="Loading"`. How many blocks and when it shows (a panel, a table of 8 rows or 5 cards, never when the page, sort or filter changes): [loading in detail](patterns.md#loading-in-detail). Built as `Skeleton` (the busy region; its blocks show after 300 ms) and `SkeletonBlock` in `@workampo/ui/feedback`, with `SkeletonList` for a list page; the shimmer is the `skeleton-shimmer` utility, timed by `--motion-shimmer`. No animation with `prefers-reduced-motion`. The shimmer keeps its own timing, an exception the [motion rule](patterns.md#motion) keeps. `SkeletonList` is the list page's shape: its toolbar and 8 rows.
 
 ### Progress and usage bar
 
@@ -509,7 +509,7 @@ Custom (`SkipLink` in `packages/ui/src/layout/`). The first focusable element of
 
 ### Page
 
-Custom (`Page` in `packages/ui/src/layout/`). A page inside the app shell: its `h1` (`--text-title`, 26 / 32 px, 24 / 30 on touch screens, weight 600, tracking -0.02em, `--text`, `dir="auto"`, breaking long names anywhere) and its content stacked 24 apart; `align="start"` keeps the content at its own width (a lone action). Its [head](patterns.md#page-head) (26 / 24 px title, `meta` line, `actions`) is built (ticket 73).
+Custom (`Page` in `packages/ui/src/layout/`). A page inside the app shell: its `h1` (`--text-title`, 26 / 32 px, 24 / 30 on touch screens, weight 600, tracking -0.02em, `--text`, `dir="auto"`, breaking long names anywhere) and its content stacked 24 apart; `align="start"` keeps the content at its own width (a lone action). Its [head](patterns.md#page-head) (26 / 24 px title, `meta` line, `actions`) is built (ticket 73). It grows to fill a flex parent's height (`grow`), the base for a [state that fills the content area](patterns.md#state-that-fills-the-content-area).
 
 - **Title tools** (ticket 359; `prototype` @ bb85221, `screens/shared/_PageLink.dc.html`). After the title, outside the `h1` (its accessible name stays the title), 6 px apart: the help «?» and the [copy button](#copy-button) of the page's link. Both are 32 px `quiet` icon buttons (44 on touch) with a negative block margin, so they never make the title's line taller. The app gives them through `TitleToolsProvider`, from the route ([patterns](patterns.md#page-head)); with none, or before the title arrives, nothing is drawn. `CardScreen` draws the same by its title.
   - **E1 help always shown.** The «?» is a link that opens the page's help in a new tab, with the tooltip «Ayuda sobre esta página»; it is always visible, since whoever needs help does not know it is there.

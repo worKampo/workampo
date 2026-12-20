@@ -28,7 +28,7 @@ export function EmptyState({
         {icon}
       </span>
       <h2 className="text-lg font-semibold text-text">{title}</h2>
-      <p className="max-w-sm text-text-2">{children}</p>
+      <p className="max-w-90 text-text-2">{children}</p>
       {action && <div className="flex flex-wrap justify-center gap-2">{action}</div>}
     </div>
   )

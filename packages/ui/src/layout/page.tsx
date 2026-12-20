@@ -48,7 +48,15 @@ export function Page({
         >
           <div className="min-w-0">
             {heading}
-            {meta && <div className="mt-1 min-w-0 truncate text-xs/4 text-text-2">{meta}</div>}
+            {meta && (
+              // One line cut with an ellipsis; on touch it may take two.
+              <div
+                dir="auto"
+                className="mt-1 min-w-0 truncate text-xs/4 text-text-2 pointer-coarse:line-clamp-2 pointer-coarse:whitespace-normal"
+              >
+                {meta}
+              </div>
+            )}
           </div>
           {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
         </div>
