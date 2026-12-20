@@ -25,3 +25,9 @@ export { Input } from './input'
 export { InputGroup } from './input-group'
 export { Segmented } from './segmented/segmented'
 export { Select } from './select'
+export {
+  UnitPicker,
+  type UnitPickerLabels,
+  type UnitPickerOption,
+  type UnitPickerProps,
+} from './unit-picker/unit-picker'

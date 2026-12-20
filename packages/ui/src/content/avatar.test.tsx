@@ -55,3 +55,29 @@ it('E6 an image wins while it loads, and falls back to the initials when it fail
 
   expect(document.body.textContent).toBe('NL')
 })
+
+// Ticket #407: the small company avatar of the unit picker's rows and button.
+it('E7 size sm is a 20 px square with a small radius and 9 px initials, for the company kind', () => {
+  const md = avatarOf(<Avatar kind="company" name="Northwind Logistics" />)
+  const sm = avatarOf(<Avatar kind="company" name="Northwind Logistics" size="sm" />)
+
+  expect(sm.className).toContain('size-5')
+  expect(sm.className).not.toContain('size-8')
+  expect(sm.className.split(/\s+/)).toContain('rounded-md')
+  expect(sm.className).not.toContain('rounded-lg')
+  expect(sm.className).toMatch(/text-\[9px\]|text-avatar-sm/)
+  expect(sm.className).toMatch(/font-semibold|font-\[600\]/)
+  expect(sm.textContent).toBe('NL')
+  expect(md.className).toContain('size-8')
+})
+
+it('E7 the small company avatar keeps the colour of its initials, and is decorative', () => {
+  const sm = avatarOf(<Avatar kind="company" name="Laura Olmo" size="sm" />)
+  const md = avatarOf(<Avatar kind="company" name="Laura Olmo" />)
+  const colour = (avatar: Element) => avatar.className.match(/bg-avatar-\d-bg/)?.[0]
+
+  expect(sm.className).toContain('size-5')
+  expect(colour(sm)).toBeDefined()
+  expect(colour(sm)).toBe(colour(md))
+  expect(sm.getAttribute('aria-hidden')).toBe('true')
+})

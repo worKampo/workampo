@@ -13,10 +13,19 @@ const COLOURS = [
   'bg-avatar-6-bg text-avatar-6-fg',
 ]
 
-// docs/design/components.md, "Avatars": the shape comes from the kind.
+// docs/design/components.md, "Avatars": the shape comes from the kind. Small (20 px) is for a list's rows and the
+// button of a picker, such as the unit picker's.
 const SHAPES = {
-  person: { md: 'size-8 rounded-full text-avatar', lg: 'size-12 rounded-full text-avatar-lg' },
-  company: { md: 'size-8 rounded-lg text-xs', lg: 'size-12 rounded-xl text-base' },
+  person: {
+    sm: 'size-5 rounded-full text-avatar-sm',
+    md: 'size-8 rounded-full text-avatar',
+    lg: 'size-12 rounded-full text-avatar-lg',
+  },
+  company: {
+    sm: 'size-5 rounded-md text-avatar-sm',
+    md: 'size-8 rounded-lg text-xs',
+    lg: 'size-12 rounded-xl text-base',
+  },
 }
 
 // Always decorative: the name next to it, or the label of the button around it, carries the meaning.
@@ -30,7 +39,7 @@ export function Avatar({
   kind: keyof typeof SHAPES
   name: string | undefined
   src?: string | undefined
-  size?: 'md' | 'lg'
+  size?: 'sm' | 'md' | 'lg'
 }) {
   const [failedSrc, setFailedSrc] = useState<string>()
   const initials = avatarInitials(name)
