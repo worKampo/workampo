@@ -18,6 +18,9 @@ export const MenuIcons = {
       <path d="M5 15V6a2 2 0 0 1 2-2h8" />
     </>
   ),
+  // A circle with a diagonal: turns something off. The circular arrow turns it on again.
+  off: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.6 5.6l12.8 12.8" />,
+  reactivate: <path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" />,
   plus: <path d="M12 5v14M5 12h14" />,
   move: <path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20" />,
   check: <path d="m5 12 5 5 9-10" />,

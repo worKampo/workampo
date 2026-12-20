@@ -1,0 +1,96 @@
+import { Button } from '@workampo/ui/actions'
+import { Banner } from '@workampo/ui/feedback'
+import { AlertDialog } from '@workampo/ui/overlays'
+import { useTranslation } from 'react-i18next'
+import { errorKeyOf } from '#app/use-cases/_shared/error-key'
+import { useDeactivatePreview } from '#app/use-cases/companies/units/deactivate-unit/deactivate-preview.hook'
+import { useDeactivateUnit } from '#app/use-cases/companies/units/deactivate-unit/deactivate-unit.hook'
+import type { UnitList } from '#app/use-cases/companies/units/units.types'
+import { useToast } from '../../../../_shared/toast/toast'
+
+// «¿Desactivar X?»: says before confirming how many units stop giving access (the unit and the active ones inside
+// it) and who loses the access they only had there. It cannot be confirmed until the counts are in, so nobody
+// deactivates blind. Nothing is deleted: the unit comes back with «Reactivar».
+export function DeactivateDialog({
+  slug,
+  units,
+  id,
+  onClose,
+  onDone,
+}: {
+  slug: string
+  units: UnitList
+  id: string
+  onClose: () => void
+  // The page says it once the dialog is gone: a toast raised inside a modal that closes at once is lost with it.
+  onDone: (text: string) => void
+}) {
+  const { t } = useTranslation('structure')
+  const { t: te } = useTranslation(['companies', 'access', 'api', 'common'])
+  const toast = useToast()
+  const deactivate = useDeactivateUnit(slug)
+  const preview = useDeactivatePreview({ slug, id })
+  const unit = units.items.find((row) => row.id === id)
+  if (!unit) return null
+
+  const name = unit.name
+  const counts = preview.data
+  const inside = counts ? counts.units - 1 : 0
+  const description = counts
+    ? [
+        inside > 0 ? t('off.units', { name, count: inside }) : t('off.unit_alone', { name }),
+        counts.people > 0 ? t('off.people', { count: counts.people }) : '',
+        t('off.kept'),
+      ]
+        .filter(Boolean)
+        .join(' ')
+    : t('off.loading')
+  const confirm = () => {
+    if (!counts) return
+    deactivate.mutate(
+      { id },
+      {
+        onSuccess: () => onDone(t('off.done', { name })),
+        onError: (error) => toast({ tone: 'error', text: te(errorKeyOf(error)) }),
+      },
+    )
+  }
+
+  return (
+    <AlertDialog
+      open
+      title={t('off.title', { name })}
+      description={description}
+      onCancel={onClose}
+      notice={
+        preview.isError && (
+          <Banner
+            variant="negative"
+            action={
+              <Button variant="secondary" size="small" onClick={() => void preview.refetch()}>
+                {t('page.retry')}
+              </Button>
+            }
+          >
+            {t('off.preview_error')}
+          </Banner>
+        )
+      }
+      actions={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            {t('off.cancel')}
+          </Button>
+          <Button
+            variant="danger"
+            disabled={!counts}
+            aria-busy={deactivate.isPending || undefined}
+            onClick={confirm}
+          >
+            {t('off.submit')}
+          </Button>
+        </>
+      }
+    />
+  )
+}

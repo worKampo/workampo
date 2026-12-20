@@ -80,3 +80,26 @@ describe('the error reference', () => {
     }
   })
 })
+
+// Ticket 73, E20: the 403 of a member with no access left names the company.
+describe('the company of a no-access refusal', () => {
+  const answer = (code: string, company: unknown) => () =>
+    new Response(JSON.stringify({ type: 'about:blank', status: 403, code, company }), {
+      status: 403,
+      headers: { 'Content-Type': 'application/problem+json' },
+    })
+
+  it('@id:companies-73-20 keeps the name of the company only for companies.no_access', async () => {
+    for (const [code, company, expected] of [
+      ['companies.no_access', 'Northwind Logistics', 'Northwind Logistics'],
+      ['companies.no_access', 7, undefined],
+      ['companies.forbidden', 'Northwind Logistics', undefined],
+    ] as const) {
+      const { client } = fakeApi(answer(code, company))
+
+      const error = await send(() => client.api.me.$get()).catch((caught: unknown) => caught)
+
+      expect(error).toMatchObject({ status: 403, company: expected })
+    }
+  })
+})

@@ -4,10 +4,11 @@ import { Text } from '../content/text'
 import { CardScreen } from './card-screen'
 import { LayoutIcons } from './layout-icons'
 
-// Tinted circle and glyph by status; add `warning` here (and its glyph in layout-icons.tsx) when a page needs it.
+// Tinted circle and glyph by status; `warning` is the lock of a company the person is still in but cannot enter.
 const STATUS = {
   negative: { tint: 'bg-neg-bg text-neg', glyph: LayoutIcons.negative },
   info: { tint: 'bg-info-bg text-info', glyph: LayoutIcons.info },
+  warning: { tint: 'bg-warn-bg text-warn-text', glyph: LayoutIcons.lock },
 }
 
 // docs/design/components.md, "System page".
@@ -23,7 +24,8 @@ export function SystemPage({
   status?: keyof typeof STATUS
   title: ReactNode
   body: ReactNode
-  code: ReactNode
+  // The meta line; a page with nothing to code (no error number) leaves it out.
+  code?: ReactNode
   reference?: ReactNode
   actions: ReactNode
   // The footer text.
@@ -45,12 +47,16 @@ export function SystemPage({
       }
     >
       <Text tone="muted">{body}</Text>
-      <div className="flex flex-col gap-1">
-        <Text size="xs" tone="muted">
-          {code}
-        </Text>
-        {reference}
-      </div>
+      {(code || reference) && (
+        <div className="flex flex-col gap-1">
+          {code && (
+            <Text size="xs" tone="muted">
+              {code}
+            </Text>
+          )}
+          {reference}
+        </div>
+      )}
       <div className="flex flex-col gap-3">{actions}</div>
     </CardScreen>
   )

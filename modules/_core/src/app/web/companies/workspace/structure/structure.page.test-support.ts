@@ -29,6 +29,8 @@ export function structureApi({
   asked = [],
   preview = () => Response.json({ loses: [], gains: [] }),
   listFails = () => false,
+  deactivation = () => Response.json({ units: 2, people: 1 }),
+  reactivation = () => Response.json({}),
 }: {
   items?: Row[]
   scope?: Row
@@ -37,12 +39,20 @@ export function structureApi({
   // number of the request).
   preview?: () => Response
   listFails?: (nth: number) => boolean
+  // The answers to «what turns off if I deactivate it» and to reactivating.
+  deactivation?: () => Response
+  reactivation?: () => Response
 } = {}) {
   const shell = shellApi({ asked })
   let lists = 0
   return (request: Request) => {
     const { pathname } = new URL(request.url)
     if (pathname.endsWith('/move-preview')) return preview()
+    if (pathname.endsWith('/deactivate-preview')) return deactivation()
+    if (request.method === 'POST' && /\/(de|re)activate$/.test(pathname)) {
+      asked.push(`POST ${pathname}`)
+      return pathname.endsWith('/reactivate') ? reactivation() : Response.json({})
+    }
     if (pathname === '/api/t/northwind/units' && request.method === 'GET') {
       lists += 1
       if (listFails(lists))
@@ -61,3 +71,8 @@ export function structureApi({
     return shell(request)
   }
 }
+
+// The tree with Sede Norte deactivated, and so what it holds.
+export const NORTE_OFF = NORTHWIND_TREE.map((unit) =>
+  unit.id === 'norte' || unit.id === 'almacen' ? { ...unit, isActive: false } : unit,
+)

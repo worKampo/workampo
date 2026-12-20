@@ -6,3 +6,5 @@ export const unitAccessQueryKey = (slug: string, id: string) =>
 export const unitAccessQueryPrefix = (slug: string) => ['companies', 'unit-access', slug] as const
 export const movePreviewQueryKey = (unit: { slug: string; id: string; parentId: string }) =>
   ['companies', 'move-preview', unit.slug, unit.id, unit.parentId] as const
+export const deactivatePreviewQueryKey = (unit: { slug: string; id: string }) =>
+  ['companies', 'deactivate-preview', unit.slug, unit.id] as const

@@ -45,7 +45,11 @@
     "action": "No tienes permiso para hacer esto. Puede que tu acceso haya cambiado.",
     "not_found_title": "Esto no existe en <name>{{place}}</name>",
     "not_found_body": "Puede que se haya borrado o que el enlace esté mal copiado.",
-    "not_found_code": "Error 404"
+    "not_found_code": "Error 404",
+    "lost_title": "Ya no tienes acceso en {{company}}",
+    "lost_body": "Sigues en la empresa, pero la unidad de tu acceso se ha desactivado y no te queda ninguna otra.",
+    "lost_help": "Pide a un administrador que te dé acceso en otra unidad.",
+    "lost_link": "Ir a mis empresas"
   },
   "new_version": {
     "banner": {

@@ -10,16 +10,25 @@ export class ApiError extends Error {
   readonly code: ApiErrorCode
   readonly status: number
   readonly reference: string | undefined
+  // The company a 403 `companies.no_access` names, for the page that tells the person.
+  readonly company: string | undefined
 
   constructor({
     code,
     status,
     reference,
-  }: { code: ApiErrorCode; status: number; reference?: string | undefined }) {
+    company,
+  }: {
+    code: ApiErrorCode
+    status: number
+    reference?: string | undefined
+    company?: string | undefined
+  }) {
     super(code)
     this.code = code
     this.status = status
     this.reference = reference
+    this.company = company
   }
 }
 
@@ -34,11 +43,13 @@ export async function send<T extends Answer>(call: () => Promise<T>): Promise<T>
   const problem = typeof body === 'object' && body !== null ? body : {}
   const code = 'code' in problem ? problem.code : null
   const reference = 'reference' in problem ? problem.reference : null
+  const company = 'company' in problem ? problem.company : null
 
   throw new ApiError({
     code: isErrorCode(code) ? code : 'unknown',
     status: response.status,
     // Only a server failure carries a reference the 500 page may show (ticket 93, R1).
     reference: response.status >= 500 && isErrorReference(reference) ? reference : undefined,
+    company: code === 'companies.no_access' && typeof company === 'string' ? company : undefined,
   })
 }

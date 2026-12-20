@@ -20,11 +20,13 @@ export function UnitDrawer({
   units,
   id,
   onMove,
+  onDeactivate,
 }: {
   slug: string
   units: UnitList
   id: string
   onMove: (id: string) => void
+  onDeactivate: (id: string) => void
 }) {
   const { t } = useTranslation('structure')
   const { copyText } = useCopy()
@@ -82,7 +84,13 @@ export function UnitDrawer({
         {tab === 'access' ? (
           <UnitAccess slug={slug} id={row.id} />
         ) : (
-          <UnitGeneral slug={slug} units={units} row={row} onMove={onMove} />
+          <UnitGeneral
+            slug={slug}
+            units={units}
+            row={row}
+            onMove={onMove}
+            onDeactivate={onDeactivate}
+          />
         )}
       </Tabs>
     </RouteDrawer>

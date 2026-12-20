@@ -9,6 +9,12 @@ const GenericNoAccess = lazy(() =>
   })),
 )
 
+const CompanyLostAccess = lazy(() =>
+  import('../no-access/company-lost-access').then(({ CompanyLostAccess }) => ({
+    default: CompanyLostAccess,
+  })),
+)
+
 // The error of a page inside a layout (the company's, the backoffice's). A 403 is the page's own state: it takes
 // the content area and the layout stays. The place says its own texts and home in `staticData.forbidden`;
 // without one the page offers the entry destination. Any other error is thrown again so that the root's
@@ -16,6 +22,15 @@ const GenericNoAccess = lazy(() =>
 export function RouteError({ error }: ErrorComponentProps) {
   const matches = useMatches()
   if (!(error instanceof ApiError && error.status === 403)) throw error
+
+  // A member whose every unit is off: the company's own pages cannot open, so the page leaves it (ticket #73, E20).
+  if (error.code === 'companies.no_access' && error.company !== undefined) {
+    return (
+      <Suspense fallback={null}>
+        <CompanyLostAccess company={error.company} />
+      </Suspense>
+    )
+  }
 
   const Place = matches.findLast((match) => match.staticData.forbidden)?.staticData.forbidden
 

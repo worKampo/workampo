@@ -26,8 +26,18 @@ const OF: Record<string, (row: UnitRow) => string> = {
 // «Activa» is the state group's default and the list shows only active units unless the person asks for
 // the deactivated or all: the table leaves a default out of its filters, so the rows are cut here.
 const stateValues = (state: ListState) => state.f.state ?? ['active']
-export const onlyActive = (state: ListState) =>
-  stateValues(state).every((value) => value === 'active')
+const onlyState = (state: ListState, wanted: string) =>
+  stateValues(state).every((value) => value === wanted)
+
+// The rows the list starts from. Asking only for the active or only for the deactivated units cuts the others here,
+// ancestors included: a deactivated unit under an active one is listed on its own, with no dimmed ancestor that is not
+// part of the answer (the tree puts a row whose parent is absent at the top).
+export function visibleRows(rows: UnitRow[], state: ListState) {
+  if (onlyState(state, 'active')) return rows.filter((row) => row.isActive)
+  if (onlyState(state, 'off')) return rows.filter((row) => !row.isActive)
+
+  return rows
+}
 
 // The state group's test: «all» takes every unit.
 export const stateTest = (row: UnitRow, value: string) => value === 'all' || stateOf(row) === value

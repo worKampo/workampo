@@ -49,6 +49,8 @@
     "actions_of": "Accions de {{name}}",
     "add_inside": "Afegeix una unitat a dins",
     "move": "Mou…",
+    "deactivate": "Desactiva…",
+    "reactivate": "Reactiva",
     "col_actions": "Accions",
     "state_all": "Totes"
   },
@@ -114,6 +116,8 @@
     "saved": "Desat",
     "inside": "Dins de",
     "move": "Mou…",
+    "deactivate": "Desactiva {{name}}…",
+    "risky": "Accions de risc",
     "code": "Codi",
     "copy_code": "Copia el codi {{code}}",
     "name_saved": "Nom desat",
@@ -155,6 +159,21 @@
     "gains": "El guanyen: {{names}}.",
     "preview_error": "No s’ha pogut comprovar qui guanya o perd l’accés, i sense això no es pot moure.",
     "moved": "{{name}} ara és dins de {{place}}"
+  },
+  "off": {
+    "title": "Vols desactivar {{name}}?",
+    "units_one": "{{name}} i la unitat que té a dins deixen de donar accés.",
+    "units_other": "{{name}} i les {{count}} unitats que té a dins deixen de donar accés.",
+    "unit_alone": "{{name}} deixa de donar accés.",
+    "people_one": "{{count}} persona perd l'accés que només tenia aquí.",
+    "people_other": "{{count}} persones perden l'accés que només tenien aquí.",
+    "kept": "No s'esborra res: la pots reactivar quan vulguis i els accessos tornen a valer.",
+    "loading": "Comprovant què deixa de donar accés…",
+    "cancel": "Cancel·la",
+    "submit": "Desactiva",
+    "preview_error": "No s'ha pogut comprovar què deixa de donar accés, i sense això no es pot desactivar.",
+    "done": "{{name}} desactivada",
+    "back": "{{name}} torna a estar activa"
   },
   "access": {
     "heading": "Accessos aquí",

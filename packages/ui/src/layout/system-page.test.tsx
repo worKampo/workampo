@@ -108,4 +108,20 @@ describe('SystemPage', () => {
 
     expect(main.textContent).not.toContain('Referencia')
   })
+
+  it('@id:companies-73-20 a warning page wears the lock in the warning tint and may have no code line', () => {
+    render(
+      <SystemPage
+        status="warning"
+        title="Ya no tienes acceso"
+        body="Sigues en la empresa."
+        actions={<a href="/companies">Ir a mis empresas</a>}
+      />,
+    )
+
+    const icon = screen.getByRole('heading', { level: 1 }).parentElement?.querySelector('svg')
+    expect(icon?.parentElement?.className).toContain('bg-warn-bg')
+    expect(screen.queryByText(/^Error/)).toBeNull()
+    expect(screen.getByRole('link', { name: 'Ir a mis empresas' })).toBeTruthy()
+  })
 })

@@ -7,6 +7,20 @@ type UnitRoute = Units[':id']
 type Where = { slug: string }
 type OfUnit = Where & { id: string }
 
+// The routes of deactivating and reactivating, typed here while the client's own types do not carry them.
+type Call = (args: { param: { slug: string; id: string } }) => Promise<Response>
+type DeactivateRoutes = {
+  'deactivate-preview': { $get: Call }
+  deactivate: { $post: Call }
+  reactivate: { $post: Call }
+}
+const routesOf = (client: ApiClient) =>
+  client.api.t[':slug'].units[':id'] as unknown as DeactivateRoutes
+
+// What «Desactivar…» says before it runs: the units that turn off (the unit and the active ones inside it) and
+// the people who lose all the access they had.
+type DeactivatePreview = { units: number; people: number }
+
 export async function listUnits(client: ApiClient, { slug }: Where) {
   const response = await send(() => client.api.t[':slug'].units.$get({ param: { slug } }))
 
@@ -71,6 +85,30 @@ export async function getMovePreview(client: ApiClient, args: OfUnit & { parentI
 export async function getUnitAccess(client: ApiClient, args: OfUnit) {
   const response = await send(() =>
     client.api.t[':slug'].units[':id'].access.$get({ param: { slug: args.slug, id: args.id } }),
+  )
+
+  return await response.json()
+}
+
+export async function getDeactivatePreview(client: ApiClient, args: OfUnit) {
+  const response = await send(() =>
+    routesOf(client)['deactivate-preview'].$get({ param: { slug: args.slug, id: args.id } }),
+  )
+
+  return (await response.json()) as DeactivatePreview
+}
+
+export async function deactivateUnit(client: ApiClient, args: OfUnit) {
+  const response = await send(() =>
+    routesOf(client).deactivate.$post({ param: { slug: args.slug, id: args.id } }),
+  )
+
+  return await response.json()
+}
+
+export async function reactivateUnit(client: ApiClient, args: OfUnit) {
+  const response = await send(() =>
+    routesOf(client).reactivate.$post({ param: { slug: args.slug, id: args.id } }),
   )
 
   return await response.json()

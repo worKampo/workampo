@@ -49,6 +49,8 @@
     "actions_of": "Actions for {{name}}",
     "add_inside": "Add unit inside",
     "move": "Move…",
+    "deactivate": "Deactivate…",
+    "reactivate": "Reactivate",
     "col_actions": "Actions",
     "state_all": "All"
   },
@@ -114,6 +116,8 @@
     "saved": "Saved",
     "inside": "Inside",
     "move": "Move…",
+    "deactivate": "Deactivate {{name}}…",
+    "risky": "Risky actions",
     "code": "Code",
     "copy_code": "Copy the code {{code}}",
     "name_saved": "Name saved",
@@ -155,6 +159,21 @@
     "gains": "Gain it: {{names}}.",
     "preview_error": "We could not check who gains or loses access, and without that the unit cannot be moved.",
     "moved": "{{name}} is now inside {{place}}"
+  },
+  "off": {
+    "title": "Deactivate {{name}}?",
+    "units_one": "{{name}} and the unit inside it stop giving access.",
+    "units_other": "{{name}} and the {{count}} units inside it stop giving access.",
+    "unit_alone": "{{name}} stops giving access.",
+    "people_one": "{{count}} person loses the access they only had there.",
+    "people_other": "{{count}} people lose the access they only had there.",
+    "kept": "Nothing is deleted: you can reactivate it whenever you want and the accesses count again.",
+    "loading": "Checking what stops giving access…",
+    "cancel": "Cancel",
+    "submit": "Deactivate",
+    "preview_error": "Couldn't check what stops giving access, and without that it can't be deactivated.",
+    "done": "{{name}} deactivated",
+    "back": "{{name}} is active again"
   },
   "access": {
     "heading": "Access here",

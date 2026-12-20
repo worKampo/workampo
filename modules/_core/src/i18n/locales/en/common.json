@@ -45,7 +45,11 @@
     "action": "You don't have permission to do this. Your access may have changed.",
     "not_found_title": "This doesn't exist in <name>{{place}}</name>",
     "not_found_body": "It may have been deleted, or the link may have been copied wrong.",
-    "not_found_code": "Error 404"
+    "not_found_code": "Error 404",
+    "lost_title": "You no longer have access in {{company}}",
+    "lost_body": "You're still in the company, but the unit of your access was deactivated and you have no other.",
+    "lost_help": "Ask an administrator to give you access in another unit.",
+    "lost_link": "Go to my companies"
   },
   "new_version": {
     "banner": {

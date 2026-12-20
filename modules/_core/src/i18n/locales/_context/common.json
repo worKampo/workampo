@@ -51,7 +51,11 @@
     "not_found_title": "Heading of the in-app 404 (a record that is not in the person's branch, or does not exist); keep the <name> tags around the company name {{place}}. It must not say whether the record exists.",
     "not_found_body": "One sentence under the in-app 404 heading: it may have been deleted or the link may be wrong. Do not say it exists but is forbidden.",
     "not_found_code": "Meta line of the in-app 404; keep the number 404.",
-    "_screen": "The 403 «No tienes acceso a esto» inside the app (a section the person's role does not use, with the menu around it), the same block inside a drawer, the 404 of a record outside the person's branch, and the toast of an action that gets a 403."
+    "lost_title": "Heading and tab title of the page of someone who is still a member of a company but whose every unit of access was deactivated. {{company}} is the company's name, written by its owner in any script.",
+    "lost_body": "One sentence under that heading: they are still in the company, the unit where their access was is off and they have no other.",
+    "lost_help": "Small line under the sentence: whom to ask (an administrator) and for what (access in another unit).",
+    "lost_link": "The button of that page: goes to the list of the person's companies.",
+    "_screen": "The 403 «No tienes acceso a esto» inside the app (a section the person's role does not use, with the menu around it), the same block inside a drawer, the 404 of a record outside the person's branch, and the toast of an action that gets a 403. Also the page «Ya no tienes acceso en …» of a member whose every unit of access was deactivated."
   },
   "new_version": {
     "banner": {
