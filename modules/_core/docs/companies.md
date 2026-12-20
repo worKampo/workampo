@@ -846,7 +846,7 @@ Rule: Una acción que recibe 403 no cambia de pantalla: avisa y la pantalla se r
 # Empresa de los ejemplos de las unidades: «Northwind Logistics», con Sede Norte (Almacén Norte, Oficina Norte),
 # Sede Sur (Almacén Sur) y Finanzas, todas activas salvo donde se dice.
 
-@wip(#73)
+@issue(#73)
 Rule: La estructura de la empresa es un árbol de unidades cuya primera fila es la empresa, y se ve en Empresa › Estructura
 
   @id:companies-73-1
@@ -863,7 +863,7 @@ Rule: La estructura de la empresa es un árbol de unidades cuya primera fila es 
     When abro Empresa › Estructura
     Then veo "Tu empresa aún no tiene unidades" y "Crear la primera unidad"
 
-@wip(#73)
+@issue(#73)
 Rule: Una unidad nueva se crea dentro de otra, con un nombre que no se repite en el mismo sitio
 
   @id:companies-73-3
@@ -886,7 +886,7 @@ Rule: Una unidad nueva se crea dentro de otra, con un nombre que no se repite en
     When cierro la ficha
     Then se me pregunta antes de descartar lo escrito
 
-@wip(#73)
+@issue(#73)
 Rule: En la ficha de una unidad que ya existe, el nombre y el tipo se guardan campo a campo
 
   @id:companies-73-6
@@ -909,7 +909,7 @@ Rule: En la ficha de una unidad que ya existe, el nombre y el tipo se guardan ca
     Then veo el aviso "Tipo guardado"
     And "Departamento" sale entre las sugerencias del tipo en las demás fichas
 
-@wip(#73)
+@issue(#73)
 Rule: Mover una unidad se lleva lo que tiene dentro, dice quién gana y quién pierde el acceso y nunca deja un ciclo
 
   @id:companies-73-9
@@ -939,7 +939,7 @@ Rule: Mover una unidad se lleva lo que tiene dentro, dice quién gana y quién p
     When llega la petición
     Then se rechaza y nada cambia
 
-@wip(#73)
+@issue(#73)
 Rule: Desactivar una unidad desactiva lo que tiene dentro, dice quién pierde el acceso y no borra nada; reactivarla solo la enciende a ella y solo si lo de arriba está activo
 
   @id:companies-73-13
@@ -962,7 +962,7 @@ Rule: Desactivar una unidad desactiva lo que tiene dentro, dice quién pierde el
     Then ni "Sede Norte" ni lo que tiene dentro se pueden elegir en el selector de unidad
     And "Almacén Norte" no ofrece "Reactivar" mientras "Sede Norte" siga desactivada
 
-@wip(#73)
+@issue(#73)
 Rule: La empresa es la raíz del árbol: nadie la renombra, la mueve ni la desactiva desde aquí
 
   @id:companies-73-16
@@ -971,7 +971,7 @@ Rule: La empresa es la raíz del árbol: nadie la renombra, la mueve ni la desac
     When intento renombrarla, moverla o desactivarla, desde la pantalla o por la API
     Then no hay forma de hacerlo y la API lo rechaza
 
-@wip(#73)
+@issue(#73)
 Rule: Cambia la estructura quien es Propietario o Administrador, solo en lo que hay dentro de donde lo es; el resto la consulta sin ver los accesos
 
   @id:companies-73-17
@@ -993,7 +993,7 @@ Rule: Cambia la estructura quien es Propietario o Administrador, solo en lo que 
     And veo los accesos de "Sede Norte" y de lo que tiene dentro, no los de "Sede Sur" ni "Finanzas"
     And la API rechaza que cambie, mueva o desactive "Sede Norte", que cree o mueva algo fuera de ella y que toque "Sede Sur" o "Finanzas"
 
-@wip(#73)
+@issue(#73)
 Rule: Las unidades de otra empresa no existen para mí, la pida con la dirección que la pida
 
   @id:companies-73-19
@@ -1002,7 +1002,7 @@ Rule: Las unidades de otra empresa no existen para mí, la pida con la direcció
     When pido por la API, con la dirección de "Northwind Logistics" o la de "Contoso", ver o cambiar una unidad de "Contoso"
     Then recibo 404, como si no existiera
 
-@wip(#73)
+@issue(#73)
 Rule: Quien se queda sin ningún acceso en la empresa ve que ya no tiene acceso, y vuelve a entrar si se lo devuelven
 
   @id:companies-73-20
@@ -1012,7 +1012,7 @@ Rule: Quien se queda sin ningún acceso en la empresa ve que ya no tiene acceso,
     Then veo "Ya no tienes acceso en Northwind Logistics" y "Ir a mis empresas"
     And si la reactivan, vuelvo a entrar
 
-@wip(#73)
+@issue(#73)
 Rule: La lista de unidades se busca y se filtra por si tienen administrador, enseñando dónde está cada resultado
 
   @id:companies-73-21
@@ -1022,7 +1022,7 @@ Rule: La lista de unidades se busca y se filtra por si tienen administrador, ens
     Then veo "Almacén Norte" y "Almacén Sur" con las unidades que las contienen
     And con el filtro "Sin administrador" veo solo las unidades activas sin administrador en ellas ni más arriba, sin contar los de toda la empresa
 
-@wip(#73)
+@issue(#73)
 Rule: La pestaña «Accesos» de una unidad dice quién tiene acceso solo en ella y a quién le viene de más arriba
 
   @id:companies-73-22
