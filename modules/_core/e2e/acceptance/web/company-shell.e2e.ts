@@ -264,7 +264,7 @@ test('@id:companies-196-2 on a phone the side menu holds the company, «Inicio»
   expect(user.y).toBeGreaterThanOrEqual(nav.y + nav.height)
 })
 
-test('@id:companies-196-3 on a desktop Tab goes through the company, «Soltar menú lateral», «Inicio», «Sobre worKampo» and the user', async ({
+test('@id:companies-196-3 on a desktop Tab goes through the company, «Soltar menú lateral», «Inicio», «Sobre worKampo», the list and the user', async ({
   page,
 }) => {
   await openOwnCompany(page)
@@ -276,6 +276,8 @@ test('@id:companies-196-3 on a desktop Tab goes through the company, «Soltar me
     page.getByRole('button', { name: 'Soltar menú lateral' }),
     page.getByRole('navigation').getByRole('link', { name: 'Inicio' }),
     page.getByRole('button', { name: 'Sobre worKampo' }),
+    // The list: the section starts closed, so its one stop is the «Empresa» button.
+    page.getByRole('navigation').getByRole('button', { name: 'Empresa', exact: true }),
     page.getByRole('button', { name: /E2E/ }),
   ]) {
     await page.keyboard.press('Tab')
