@@ -11,6 +11,7 @@ const EDITABLE = 'input:not([type="hidden"]), textarea, select, [contenteditable
 export function DrawerHead({
   titleId,
   title,
+  avatar,
   record,
   meta,
   tools,
@@ -20,6 +21,7 @@ export function DrawerHead({
 }: {
   titleId: string
   title: string
+  avatar?: ReactNode
   record: boolean
   meta?: ReactNode
   tools: TitleTools | undefined
@@ -29,6 +31,7 @@ export function DrawerHead({
 }) {
   return (
     <div className="flex items-start gap-2 border-b border-border px-6 pt-6 pb-4 max-sm:px-4">
+      {avatar ? <div className="shrink-0">{avatar}</div> : null}
       <div className="flex min-w-0 grow flex-col gap-1">
         {/* A drawer's own tools, not the page's behind it. */}
         <TitleToolsContext.Provider value={tools}>

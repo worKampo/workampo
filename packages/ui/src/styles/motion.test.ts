@@ -32,7 +32,8 @@ const animationDeclarations = [
   ...css.matchAll(/(--animate-[\w-]+|(?<![\w-])animation)\s*:\s*([^;]+);/g),
 ]
   .map((match) => ({ property: match[1] ?? '', value: match[2] ?? '' }))
-  .filter(({ value }) => value.trim() !== 'none' && !value.includes('app-loader'))
+  // The loops that stand for waiting (the app's loader, the skeleton's shimmer) are not entrances.
+  .filter(({ value }) => value.trim() !== 'none' && !/app-loader|skeleton-shimmer/.test(value))
 
 describe('motion tokens and entrances (#310)', () => {
   it('tokens.css defines the durations and the curve', () => {

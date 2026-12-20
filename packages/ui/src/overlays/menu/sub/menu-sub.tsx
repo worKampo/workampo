@@ -9,8 +9,8 @@ import {
   useState,
 } from 'react'
 import { cx } from '../../../_shared/cx'
+import { MenuScopeContext } from '../../../_shared/menu-scope'
 import { menuItemClassName } from '../item/menu-item-class'
-import { MenuScopeContext } from '../menu-context'
 import { SubIcons } from './sub-icons'
 
 // Radix closes the whole menu on Escape in a submenu; here Escape closes only the submenu and the focus

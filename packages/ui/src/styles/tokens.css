@@ -19,6 +19,7 @@
   --motion-unfold: 180ms;
   --motion-slow: 200ms;
   --motion-flash: 1.6s;
+  --motion-shimmer: 1.4s;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
 
   /* the width a table page starts from; it grows with the columns up to the screen */
@@ -287,6 +288,13 @@
   /* Body (app base) of the type scale, docs/design/README.md: text-body. */
   --text-body: 13px;
   --text-body--line-height: 20px;
+  /* A page's title, docs/design/README.md: 26/32, and 24/30 on touch. */
+  --text-title: 26px;
+  --text-title--line-height: 32px;
+  --text-title--letter-spacing: -0.02em;
+  --text-title-touch: 24px;
+  --text-title-touch--line-height: 30px;
+  --text-title-touch--letter-spacing: -0.02em;
   /* Person avatar initials, docs/design/components.md (Avatars). */
   /* Toast width: 440 at most, and never past the visible width minus 16 on each side. */
   --container-toast: min(27.5rem, calc(100vw - 2rem));

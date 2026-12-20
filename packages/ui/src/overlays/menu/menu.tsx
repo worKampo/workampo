@@ -1,6 +1,7 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { type ReactNode, useContext, useEffect, useRef, useState } from 'react'
-import { MenuContext, MenuScopeContext } from './menu-context'
+import { MenuScopeContext } from '../../_shared/menu-scope'
+import { MenuContext } from './menu-context'
 
 // Uncontrolled unless `open` is given: an owner that must close the menu after an async action, or keep it open
 // when the action fails, controls it.

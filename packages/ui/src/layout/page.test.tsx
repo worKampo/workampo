@@ -24,3 +24,36 @@ it('@id:companies-359-1 E1 Page keeps its h1 named by the title alone with the t
   expect(screen.getByRole('heading', { level: 1, name: 'Bienvenido a Northwind' })).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Copiar enlace' })).toBeTruthy()
 })
+
+// Ticket #73: the page head, with the actions at the end of the title's row.
+it('Page puts the meta line under the title and the actions in the title row, never under it when asked', () => {
+  render(
+    <Page
+      title="Estructura"
+      meta="3 unidades"
+      actions={<button type="button">Nueva</button>}
+      actionsStay
+    >
+      content
+    </Page>,
+  )
+
+  const head = document.querySelector('[data-slot="page-head"]')
+  expect(head?.className).toContain('flex-nowrap')
+  expect(head?.textContent).toContain('3 unidades')
+  expect(head?.contains(screen.getByRole('button', { name: 'Nueva' }))).toBe(true)
+  expect(head?.contains(screen.getByRole('heading', { level: 1, name: 'Estructura' }))).toBe(true)
+})
+
+it('Page lets the actions wrap onto their own row by default', () => {
+  render(
+    <Page title="Estructura" actions={<button type="button">Nueva</button>}>
+      content
+    </Page>,
+  )
+
+  const head = document.querySelector('[data-slot="page-head"]')?.className ?? ''
+  expect(head).toContain('flex-wrap')
+  // On touch the actions go under the title.
+  expect(head).toContain('pointer-coarse:flex-col')
+})

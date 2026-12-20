@@ -67,6 +67,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         underBar={underBar}
         label={label}
         onBranch={tree ? toggleBranch : undefined}
+        query={state.q}
         onRowOpen={props.onRowOpen}
       />
     )
@@ -108,6 +109,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
               columns={columns}
               labels={labels}
               name={config.rowName?.(line.row) ?? line.id}
+              query={state.q}
               selected={select?.includes(line.id)}
               onSelect={(checked) => toggle(line.id, checked)}
               flash={!holdFlash}

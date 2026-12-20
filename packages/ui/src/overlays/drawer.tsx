@@ -1,11 +1,11 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
-import { cx } from '../_shared/cx'
 import { EditSurface } from '../forms/forms'
 import type { TitleTools } from '../layout/title-tools-context'
-import { closeButton, focusFirst, raiseInner } from './drawer-layers'
+import { closeButton, focusFirst, raiseInner, useDialogHost } from './drawer-layers'
 import { DrawerDiscard } from './drawer-parts/drawer-discard'
 import { DrawerFoot } from './drawer-parts/drawer-foot'
 import { DrawerHead } from './drawer-parts/drawer-head'
+import { DrawerShell } from './drawer-parts/drawer-shell'
 
 // docs/design/components.md, "Drawer": a panel at the end side, modal (a native <dialog> opened with
 // showModal: the page goes inert and the focus is trapped with no injected styles, which the CSP would
@@ -36,6 +36,7 @@ export function Drawer({
   readOnly = false,
   saveBar,
   title,
+  avatar,
   meta,
   mode = 'modal',
   onClose,
@@ -50,6 +51,8 @@ export function Drawer({
   readOnly?: boolean
   saveBar?: DrawerSaveBar
   title: string
+  // A record's image, before its title (docs/design/components.md, "Drawer").
+  avatar?: ReactNode
   meta?: ReactNode
   mode?: 'modal' | 'docked'
   onClose: () => void
@@ -59,7 +62,7 @@ export function Drawer({
   footer?: ReactNode
   children: ReactNode
 }) {
-  const dialog = useRef<HTMLDialogElement>(null)
+  const { dialog, host, hostRef } = useDialogHost()
   const opener = useRef<HTMLElement | null>(null)
   const titleId = useId()
   const [asking, setAskingState] = useState(false)
@@ -121,6 +124,7 @@ export function Drawer({
       <DrawerHead
         titleId={titleId}
         title={title}
+        avatar={avatar}
         record={type === 'record'}
         meta={meta}
         tools={tools}
@@ -157,43 +161,15 @@ export function Drawer({
     </EditSurface>
   )
 
-  if (!modal) {
-    return (
-      <section
-        aria-labelledby={titleId}
-        data-slot="drawer"
-        className="flex h-full min-h-0 w-full max-w-120 flex-col border-s border-border bg-drawer text-text shadow-(--shadow-drawer)"
-      >
-        {panel}
-      </section>
-    )
-  }
-
   return (
-    <dialog
-      ref={dialog}
-      aria-modal="true"
-      aria-labelledby={titleId}
-      data-slot="drawer"
-      onCancel={(event) => {
-        // A dialog inside it (the guard, a caller's) has its own Esc, which bubbles through React.
-        if (event.target !== event.currentTarget) return
-        event.preventDefault()
-        request()
-      }}
-      // Chrome closes anyway on a repeated Esc without user activation; it reopens at once.
-      onClose={(event) => {
-        // The close of a dialog inside it bubbles through React too; only its own reopens it.
-        if (event.target !== event.currentTarget || event.currentTarget.open) return
-        event.currentTarget.showModal()
-        raiseInner(event.currentTarget)
-      }}
-      className={cx(
-        'fixed inset-y-0 start-auto end-0 m-0 h-auto max-h-none w-120 max-w-full flex-col border-0 border-s border-border bg-drawer p-0 text-text shadow-(--shadow-drawer) backdrop:bg-scrim open:flex',
-        'motion-safe:animate-slide-rtl motion-safe:backdrop:animate-fade rtl:motion-safe:animate-slide',
-      )}
+    <DrawerShell
+      modal={modal}
+      titleId={titleId}
+      hostRef={hostRef}
+      host={host}
+      onRequestClose={request}
     >
       {panel}
-    </dialog>
+    </DrawerShell>
   )
 }

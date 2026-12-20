@@ -11,6 +11,8 @@ type TableRowProps<Row> = {
   columns: ListColumn<Row>[]
   labels: DataListLabels
   name: string
+  // The search text, given to the cells.
+  query: string
   // Undefined: the list does not select.
   selected: boolean | undefined
   onSelect: (checked: boolean) => void
@@ -68,8 +70,19 @@ export function foldCell(content: ReactNode, removing: boolean): ReactNode {
 const td = 'border-t border-muted px-3 py-2 group-first/row:border-t-0'
 
 export function TableRow<Row>(props: TableRowProps<Row>) {
-  const { line, columns, labels, name, selected, onSelect, flash, removing, onToggle, onOpen } =
-    props
+  const {
+    line,
+    columns,
+    labels,
+    name,
+    query,
+    selected,
+    onSelect,
+    flash,
+    removing,
+    onToggle,
+    onOpen,
+  } = props
   const inTree = onToggle !== undefined
 
   return (
@@ -96,7 +109,7 @@ export function TableRow<Row>(props: TableRowProps<Row>) {
         </td>
       )}
       {columns.map((column, index) => {
-        const content = column.cell(line.row)
+        const content = column.cell(line.row, query)
         const note = index === 0 ? rowNote(line, labels) : null
         const first = index === 0 && inTree
         const body = first ? (
