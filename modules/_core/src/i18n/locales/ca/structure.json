@@ -4,7 +4,7 @@
     "new": "Nova",
     "new_label": "Nova unitat",
     "read_only": "Només pots consultar l’estructura. Per canviar-la, demana-ho a un propietari o administrador.",
-    "branch": "Pots canviar el que hi ha dins de {{unit}}. {{unit}} i la resta els veus sense poder canviar-los.",
+    "branch": "Pots canviar el que hi ha dins de <name>{{unit}}</name>. <name>{{unit}}</name> i la resta els veus sense poder canviar-los.",
     "load_error": "No s’ha pogut carregar l’estructura.",
     "load_error_detail": "Les teves dades estan a salvo; només ha fallat aquesta vista.",
     "retry": "Torna-ho a provar"
@@ -32,7 +32,7 @@
     "inside_other": "{{count}} unitats a dins",
     "col_unit": "Unitat",
     "col_admins": "Administradors",
-    "admin_from": "De {{unit}}",
+    "admin_from": "De <name>{{unit}}</name>",
     "no_admin": "Sense administrador",
     "admins_more": "{{names}} i {{count}} més",
     "filter_kind": "Tipus",
@@ -164,7 +164,7 @@
     "none": "Ningú té accés només aquí.",
     "no_match": "Cap accés coincideix.",
     "above": "També tenen accés per una unitat de més amunt",
-    "via": "Per {{unit}}",
+    "via": "Per <name>{{unit}}</name>",
     "load_error": "No s’han pogut carregar els accessos."
   }
 }

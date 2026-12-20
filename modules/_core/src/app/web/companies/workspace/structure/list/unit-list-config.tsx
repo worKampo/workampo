@@ -1,7 +1,7 @@
 import { defineList } from '@workampo/protocol/list-query'
 import type { ListColumn, ListConfig } from '@workampo/ui/data'
-import { useMemo } from 'react'
-import { useTranslation } from 'react-i18next'
+import { type ReactNode, useMemo } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import type { UnitList, UnitRow } from '#app/use-cases/companies/units/units.types'
 import { Badge } from '../../../../_shared/layout/badge'
 import { UnitCell } from './unit-cell'
@@ -29,7 +29,7 @@ type Handlers = {
 // The list's declaration: columns, filters, figures and the tree, from the answer of the API and the person's scope.
 // The administrators' names, «De {unit}» when the unit has none of its own, or the «no administrator» badge on an active unit with none; nothing to show for the
 // company, for a caller who sees no accesses, nor «no administrator» on a deactivated unit.
-type AdminTexts = { none: string; from: (unit: string) => string }
+type AdminTexts = { none: string; from: (unit: string) => ReactNode }
 const adminsCell = (row: UnitRow, { none, from }: AdminTexts) => {
   if (row.isRoot || row.hasAdmin === undefined) return null
   if (row.adminFrom !== undefined) return from(row.adminFrom)
@@ -73,7 +73,14 @@ export function useUnitListConfig(units: UnitList, handlers: Handlers): ListConf
               cell: (row: UnitRow) =>
                 adminsCell(row, {
                   none: t('list.no_admin'),
-                  from: (unit) => t('list.admin_from', { unit }),
+                  from: (unit) => (
+                    <Trans
+                      t={t}
+                      i18nKey="list.admin_from"
+                      values={{ unit }}
+                      components={{ name: <bdi /> }}
+                    />
+                  ),
                 }),
             },
           ]

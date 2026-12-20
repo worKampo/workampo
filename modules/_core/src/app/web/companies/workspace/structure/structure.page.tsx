@@ -4,7 +4,7 @@ import { Text } from '@workampo/ui/content'
 import { Banner, EmptyState, SkeletonList } from '@workampo/ui/feedback'
 import { Page } from '@workampo/ui/layout'
 import { useCallback, useEffect, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { ApiError } from '#app/use-cases/_shared/api-error'
 import { useUnits } from '#app/use-cases/companies/units/list-units/list-units.hook'
 import { useDocumentTitle } from '../../../_shared/document-title/document-title'
@@ -96,7 +96,12 @@ export function StructurePage() {
       )}
       {data.scope.branch && !data.scope.manageAnywhere && (
         <Text size="xs" tone="muted">
-          {t('page.branch', { unit: data.scope.branch.name })}
+          <Trans
+            t={t}
+            i18nKey="page.branch"
+            values={{ unit: data.scope.branch.name }}
+            components={{ name: <bdi /> }}
+          />
         </Text>
       )}
     </>

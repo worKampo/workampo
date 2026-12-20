@@ -1,8 +1,8 @@
 import { Button } from '@workampo/ui/actions'
 import { Avatar, CardList, Text } from '@workampo/ui/content'
 import { EditSurface, Field, Input } from '@workampo/ui/forms'
-import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { type ReactNode, useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { useUnitAccess } from '#app/use-cases/companies/units/unit-access/unit-access.hook'
 import { CardRow } from '../../../../_shared/layout/card-row'
 import { Row } from '../../../../_shared/layout/row'
@@ -20,7 +20,7 @@ const plain = (text: string) =>
 type Person = { memberId: string; name: string | null; email: string; role: string }
 
 // A person's card: their avatar, their name (and where the access comes from) and the role they have there.
-function PersonCard({ person, note }: { person: Person; note?: string }) {
+function PersonCard({ person, note }: { person: Person; note?: ReactNode }) {
   const shown = person.name ?? person.email
 
   return (
@@ -102,7 +102,14 @@ export function UnitAccess({ slug, id }: { slug: string; id: string }) {
               <PersonCard
                 key={`${person.memberId}-${via.id}`}
                 person={person}
-                note={t('access.via', { unit: via.name })}
+                note={
+                  <Trans
+                    t={t}
+                    i18nKey="access.via"
+                    values={{ unit: via.name }}
+                    components={{ name: <bdi /> }}
+                  />
+                }
               />
             ))}
           </CardList>

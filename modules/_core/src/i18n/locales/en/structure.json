@@ -4,7 +4,7 @@
     "new": "New",
     "new_label": "New unit",
     "read_only": "You can only view the structure. To change it, ask an owner or an administrator.",
-    "branch": "You can change what is inside {{unit}}. You can see {{unit}} and the rest, but not change them.",
+    "branch": "You can change what is inside <name>{{unit}}</name>. You can see <name>{{unit}}</name> and the rest, but not change them.",
     "load_error": "The structure could not be loaded.",
     "load_error_detail": "Your data is safe; only this view failed.",
     "retry": "Try again"
@@ -32,7 +32,7 @@
     "inside_other": "{{count}} units inside",
     "col_unit": "Unit",
     "col_admins": "Administrators",
-    "admin_from": "From {{unit}}",
+    "admin_from": "From <name>{{unit}}</name>",
     "no_admin": "No administrator",
     "admins_more": "{{names}} and {{count}} more",
     "filter_kind": "Type",
@@ -164,7 +164,7 @@
     "none": "Nobody has access only here.",
     "no_match": "No access matches.",
     "above": "They also have access through a unit above",
-    "via": "Through {{unit}}",
+    "via": "Through <name>{{unit}}</name>",
     "load_error": "The access could not be loaded."
   }
 }

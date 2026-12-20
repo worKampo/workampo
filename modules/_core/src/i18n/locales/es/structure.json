@@ -4,7 +4,7 @@
     "new": "Nueva",
     "new_label": "Nueva unidad",
     "read_only": "Solo puedes consultar la estructura. Para cambiarla, pídeselo a un propietario o administrador.",
-    "branch": "Puedes cambiar lo que hay dentro de {{unit}}. {{unit}} y el resto los ves sin poder cambiarlos.",
+    "branch": "Puedes cambiar lo que hay dentro de <name>{{unit}}</name>. <name>{{unit}}</name> y el resto los ves sin poder cambiarlos.",
     "load_error": "No se ha podido cargar la estructura.",
     "load_error_detail": "Tus datos están a salvo; solo ha fallado esta vista.",
     "retry": "Reintentar"
@@ -32,7 +32,7 @@
     "inside_other": "{{count}} unidades dentro",
     "col_unit": "Unidad",
     "col_admins": "Administradores",
-    "admin_from": "De {{unit}}",
+    "admin_from": "De <name>{{unit}}</name>",
     "no_admin": "Sin administrador",
     "admins_more": "{{names}} y {{count}} más",
     "filter_kind": "Tipo",
@@ -164,7 +164,7 @@
     "none": "Nadie tiene acceso solo aquí.",
     "no_match": "Ningún acceso coincide.",
     "above": "También tienen acceso por una unidad de más arriba",
-    "via": "Por {{unit}}",
+    "via": "Por <name>{{unit}}</name>",
     "load_error": "No se han podido cargar los accesos."
   }
 }

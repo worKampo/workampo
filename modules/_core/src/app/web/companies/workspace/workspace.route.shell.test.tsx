@@ -67,8 +67,9 @@ describe('the company shell', () => {
     expect(menu.getAllByRole('link', { name: 'Inicio' })).toHaveLength(1)
   })
 
-  // A section shows only when it has a page the person can open; Estructura is open to every role.
-  it('@id:companies-446-2 the «Empresa» section shows, with «Estructura» as the page every role can open', async () => {
+  // The section shows with Estructura in it, a page every role can open. The empty section (example 446-2) is
+  // checked in company-section.test.tsx.
+  it('the «Empresa» section shows, with «Estructura» as the page every role can open', async () => {
     await openHome()
 
     const section = await screen.findByRole('button', { name: 'Empresa' })
