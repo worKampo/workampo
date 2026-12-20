@@ -33,6 +33,19 @@ export const units = sqliteTable(
     // DB_GLOBAL's core_companies its name and logo copy.
     logoKey: text(),
     copiedAt: text(),
+    // The unit's code ('BKR-4827'): random, never changes, unique in its company. Null on the root,
+    // whose code is the company's. Its index is not unique, so the migration stays additive (ADR-0033):
+    // the insert itself checks the code is free.
+    altKey: text(),
+    // The Idempotency-Key the unit was created with, unique in its company like the code, and the
+    // SHA-256 hex of that request's body: a retry with the key and another body is a conflict. Null on
+    // the root and on units created before the key was kept.
+    idempotencyKey: text(),
+    bodyHash: text(),
+    // The name as siblings compare it (the domain's `nameKey`), so each write checks no sibling holds it.
+    // Null on the root. Its index is not unique either, so the migration stays additive (ADR-0033): the
+    // insert, the rename and the move check it themselves.
+    nameKey: text(),
   },
   (table) => [
     uniqueIndex('uq_core_units__tenant_id')
@@ -40,6 +53,13 @@ export const units = sqliteTable(
       .where(sql`${table.parentId} IS NULL`),
     index('idx_core_units__tenant_id_path').on(table.tenantId, table.path),
     index('idx_core_units__tenant_id_parent_id').on(table.tenantId, table.parentId),
+    index('idx_core_units__tenant_id_alt_key').on(table.tenantId, table.altKey),
+    index('idx_core_units__tenant_id_idempotency_key').on(table.tenantId, table.idempotencyKey),
+    index('idx_core_units__tenant_id_parent_id_name_key').on(
+      table.tenantId,
+      table.parentId,
+      table.nameKey,
+    ),
   ],
 )
 

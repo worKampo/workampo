@@ -1,0 +1,132 @@
+import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import { type Assignment, adminsOf, peopleCount } from '#domain/companies/units/unit-access'
+import { pathOf } from '#domain/companies/units/unit-tree'
+import { assignmentRepo } from '../_repo/assignment.d1.repo'
+import { unitTreeRepo } from '../_repo/units/unit-tree.d1.repo'
+import { activeHolders, assignmentsOf, type Holder, namesOf } from './unit-people.logic'
+import { type Company, type Scope, unitIn } from './unit-scope.logic'
+
+export type Unit = Awaited<ReturnType<Awaited<ReturnType<typeof unitTreeRepo>>['list']>>[number]
+
+// A row of the tree. The accesses (people, admins, hasAdmin) go only on the rows where the caller
+// manages inside: to anyone else, who has access is not theirs to see.
+export type UnitRow = {
+  id: string
+  parentId: string | null
+  name: string
+  kind: string
+  code: string | null
+  isActive: boolean
+  isRoot: boolean
+  logoKey?: string
+  people?: number
+  admins?: { name: string }[]
+  hasAdmin?: boolean
+  manage: boolean
+  manageInside: boolean
+}
+
+export type Tree = { units: Unit[]; holders: Holder[] }
+
+// The company's whole tree and every assignment in it, in two queries.
+export async function readTree(env: GlobalDbEnv, company: Company): Promise<Tree> {
+  const { tenantId, shardId } = company
+  const [units, holders] = await Promise.all([
+    (await unitTreeRepo(env, shardId)).list(tenantId),
+    // The root's id is the company's id.
+    (await assignmentRepo(env, shardId)).inBranch({ tenantId, path: pathOf('', tenantId) }),
+  ])
+
+  return { units, holders }
+}
+
+export const activeIds = (units: readonly Unit[]) =>
+  new Set(units.filter((unit) => unit.isActive).map((unit) => unit.id))
+
+// Depth first, each parent before what it holds and siblings by name.
+function inTreeOrder(units: readonly Unit[]): Unit[] {
+  const children = new Map<string | null, Unit[]>()
+  for (const unit of units) {
+    const siblings = children.get(unit.parentId)
+    if (siblings) siblings.push(unit)
+    else children.set(unit.parentId, [unit])
+  }
+  const ordered: Unit[] = []
+  const visit = (parentId: string | null) => {
+    const siblings = (children.get(parentId) ?? []).sort((a, b) =>
+      (a.name ?? '').localeCompare(b.name ?? '', 'es'),
+    )
+    for (const unit of siblings) {
+      ordered.push(unit)
+      visit(unit.id)
+    }
+  }
+  visit(null)
+
+  return ordered
+}
+
+type RowContext = {
+  company: Company
+  scope: Scope
+  assignments: readonly Assignment[]
+  names: ReadonlyMap<string, string>
+}
+
+function rowOf(unit: Unit, { company, scope, assignments, names }: RowContext): UnitRow {
+  const isRoot = unit.parentId === null
+  const row: UnitRow = {
+    id: unit.id,
+    parentId: unit.parentId,
+    // The root's name is a copy of the company's.
+    name: unit.name ?? company.name,
+    kind: unit.kind,
+    code: unit.altKey,
+    isActive: unit.isActive,
+    isRoot,
+    ...(isRoot && unit.logoKey && { logoKey: unit.logoKey }),
+    manage: scope.manage(unit.path),
+    manageInside: scope.manageInside(unit.path),
+  }
+  if (!row.manageInside) return row
+  const admins = adminsOf(unit.path, assignments)
+    .map((memberId) => ({ name: names.get(memberId) ?? '' }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'es'))
+
+  return {
+    ...row,
+    people: peopleCount(unit.path, assignments),
+    admins,
+    hasAdmin: admins.length > 0,
+  }
+}
+
+// Every row, root first, and the figures over the units without the root. «Without administrator»
+// counts only the active rows whose accesses the caller sees, so it matches what the filter shows.
+export function rowsOf(tree: Tree, { company, scope }: { company: Company; scope: Scope }) {
+  const holders = activeHolders(tree.holders, activeIds(tree.units))
+  const context = { company, scope, assignments: assignmentsOf(holders), names: namesOf(holders) }
+  const rows = inTreeOrder(tree.units).map((unit) => rowOf(unit, context))
+  const units = rows.filter((row) => !row.isRoot)
+  const active = units.filter((row) => row.isActive)
+
+  return {
+    rows,
+    counts: {
+      active: active.length,
+      noAdmin: active.filter((row) => row.hasAdmin === false).length,
+      off: units.length - active.length,
+      all: units.length,
+    },
+  }
+}
+
+// The row of one unit after a write, read again as the list would give it.
+export async function rowIn(
+  env: GlobalDbEnv,
+  { company, scope, id }: { company: Company; scope: Scope; id: string },
+) {
+  const { rows } = rowsOf(await readTree(env, company), { company, scope })
+
+  return unitIn(rows, id)
+}

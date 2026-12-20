@@ -223,20 +223,41 @@ describe('GET /api/t/:slug/', () => {
     })
   })
 
-  it('@id:companies-90-12 a member without an assignment on the root gets 404, never owner', async () => {
+  // A member whose only access is below the root is not among these: since #73 they enter with no role (below).
+  it('@id:companies-90-12 a member without any assignment gets 404, never owner', async () => {
     const { token } = await newSession()
     const company = await createCompany(token)
-    const child = await addChildUnit(company)
     const unassigned = await addMember(company, [])
-    const onlyChild = await addMember(company, [{ role: 'owner', unitId: child }])
     await env.DB_SHARD_1.prepare('DELETE FROM core_assignments WHERE tenant_id = ? AND unit_id = ?')
       .bind(company.id, company.id)
       .run()
 
-    for (const person of [{ token }, unassigned, onlyChild]) {
+    for (const person of [{ token }, unassigned]) {
       const response = await context(person.token, company.slug)
       expect(response.status).toBe(404)
       expect(await response.json()).toMatchObject({ code: 'companies.not_found' })
+    }
+  })
+
+  it('@id:companies-73-18 a member whose only access is an admin role below the root enters with no role', async () => {
+    const { token } = await newSession()
+    const company = await createCompany(token)
+    const child = await addChildUnit(company)
+    const branchAdmin = await addMember(company, [{ role: 'admin', unitId: child }])
+    const branchOwner = await addMember(company, [
+      { role: 'owner', unitId: child },
+      { role: 'member', unitId: child },
+    ])
+
+    for (const person of [branchAdmin, branchOwner]) {
+      const response = await context(person.token, company.slug)
+      expect(response.status).toBe(200)
+      expect(await response.json()).toEqual({
+        name: 'Northwind Logistics',
+        slug: company.slug,
+        role: null,
+        defaultLanguage: 'es',
+      })
     }
   })
 

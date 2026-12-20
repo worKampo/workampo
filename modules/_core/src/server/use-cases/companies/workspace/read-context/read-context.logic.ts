@@ -32,15 +32,8 @@ export async function readContext(
 }
 
 async function contextOf(env: GlobalDbEnv, { tenantId, slug, name, shardId, memberId }: Company) {
-  // The root unit's id is the company's id.
-  const assigned = await (await assignmentRepo(env, shardId)).rolesOnUnit({
-    tenantId,
-    memberId,
-    unitId: tenantId,
-  })
-  // shortcut: until can() in PRD #71
-  const role = strongestRole(assigned.map(({ roleKey }) => roleKey))
-  if (!role) return undefined
+  const role = await roleOf(env, { tenantId, shardId, memberId })
+  if (role === undefined) return undefined
 
   const defaultLanguage = await (await companyProfileRepo(env, shardId)).findDefaultLanguage(
     tenantId,
@@ -48,4 +41,23 @@ async function contextOf(env: GlobalDbEnv, { tenantId, slug, name, shardId, memb
   if (!defaultLanguage) return undefined
 
   return { name, slug, role, defaultLanguage }
+}
+
+// The strongest role on the root, whose id is the company's id: the role of the whole company. A member
+// whose accesses all lie below the root enters with none (null); one with no access on an active unit
+// is undefined.
+async function roleOf(
+  env: GlobalDbEnv,
+  { tenantId, shardId, memberId }: { tenantId: string; shardId: string; memberId: string },
+) {
+  const assignments = await assignmentRepo(env, shardId)
+  const assigned = await assignments.rolesOnUnit({ tenantId, memberId, unitId: tenantId })
+  // shortcut: until can() in PRD #71
+  const role = strongestRole(assigned.map(({ roleKey }) => roleKey))
+  if (role) return role
+  const below = (await assignments.ofMember({ tenantId, memberId })).filter(
+    ({ unitIsActive }) => unitIsActive,
+  )
+
+  return strongestRole(below.map(({ roleKey }) => roleKey)) ? null : undefined
 }
