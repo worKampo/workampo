@@ -18,12 +18,12 @@ export function CompanyLostAccess({ company }: { company: string }) {
       status="warning"
       title={title}
       body={t('no_access.lost_body')}
-      code={t('no_access.lost_help')}
       actions={
         <Link to="/companies" className={buttonClassName({ variant: 'primary' })}>
           {t('no_access.lost_link')}
         </Link>
       }
+      help={t('no_access.lost_help')}
       legal={legal}
     />
   )

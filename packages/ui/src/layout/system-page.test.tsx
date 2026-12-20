@@ -124,4 +124,20 @@ describe('SystemPage', () => {
     expect(screen.queryByText(/^Error/)).toBeNull()
     expect(screen.getByRole('link', { name: 'Ir a mis empresas' })).toBeTruthy()
   })
+  it('@id:companies-73-20 the help line goes after the actions, centred', () => {
+    render(
+      <SystemPage
+        status="warning"
+        title="Ya no tienes acceso"
+        body="Sigues en la empresa."
+        actions={<a href="/companies">Ir a mis empresas</a>}
+        help="Pide a un administrador que te dé acceso en otra unidad."
+      />,
+    )
+
+    const link = screen.getByRole('link', { name: 'Ir a mis empresas' })
+    const help = screen.getByText('Pide a un administrador que te dé acceso en otra unidad.')
+    expect(link.compareDocumentPosition(help) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(help.className).toContain('text-center')
+  })
 })

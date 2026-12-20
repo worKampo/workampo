@@ -19,6 +19,7 @@ export function SystemPage({
   code,
   reference,
   actions,
+  help,
   legal,
 }: {
   status?: keyof typeof STATUS
@@ -28,6 +29,8 @@ export function SystemPage({
   code?: ReactNode
   reference?: ReactNode
   actions: ReactNode
+  // A hint after the actions, centred and small (what the person can ask for).
+  help?: ReactNode
   // The footer text.
   legal?: ReactNode
 }) {
@@ -57,7 +60,14 @@ export function SystemPage({
           {reference}
         </div>
       )}
-      <div className="flex flex-col gap-3">{actions}</div>
+      <div className="flex flex-col gap-3">
+        {actions}
+        {help && (
+          <Text size="xs" tone="muted" align="center">
+            {help}
+          </Text>
+        )}
+      </div>
     </CardScreen>
   )
 }

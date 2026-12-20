@@ -7,6 +7,7 @@ import { useDeactivatePreview } from '#app/use-cases/companies/units/deactivate-
 import { useDeactivateUnit } from '#app/use-cases/companies/units/deactivate-unit/deactivate-unit.hook'
 import type { UnitList } from '#app/use-cases/companies/units/units.types'
 import { useToast } from '../../../../_shared/toast/toast'
+import { pageTitle } from './page-title-focus'
 
 // «¿Desactivar X?»: says before confirming how many units stop giving access (the unit and the active ones inside
 // it) and who loses the access they only had there. It cannot be confirmed until the counts are in, so nobody
@@ -62,6 +63,7 @@ export function DeactivateDialog({
       title={t('off.title', { name })}
       description={description}
       onCancel={onClose}
+      returnFocus={pageTitle}
       notice={
         preview.isError && (
           <Banner

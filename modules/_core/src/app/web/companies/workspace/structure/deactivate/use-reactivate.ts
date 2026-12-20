@@ -3,6 +3,7 @@ import { errorKeyOf } from '#app/use-cases/_shared/error-key'
 import { useReactivateUnit } from '#app/use-cases/companies/units/deactivate-unit/deactivate-unit.hook'
 import type { UnitList } from '#app/use-cases/companies/units/units.types'
 import { useToast } from '../../../../_shared/toast/toast'
+import { focusTitleIfLost } from './page-title-focus'
 
 // «Reactivar» runs at once, with no question: it gives nothing to anyone but the unit itself (what it holds stays off
 // until each one is reactivated). It answers with a toast, or says why not (the unit above is off).
@@ -17,7 +18,10 @@ export function useReactivate(slug: string, units: UnitList | undefined) {
     mutate(
       { id },
       {
-        onSuccess: () => toast({ tone: 'success', text: t('off.back', { name }) }),
+        onSuccess: () => {
+          toast({ tone: 'success', text: t('off.back', { name }) })
+          focusTitleIfLost()
+        },
         onError: (error) => toast({ tone: 'error', text: te(errorKeyOf(error)) }),
       },
     )
