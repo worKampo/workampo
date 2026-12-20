@@ -509,7 +509,7 @@ Custom (`SkipLink` in `packages/ui/src/layout/`). The first focusable element of
 
 ### Page
 
-Custom (`Page` in `packages/ui/src/layout/`). A page inside the app shell: its `h1` (20 px weight 600 `--text`, `dir="auto"`, breaking long names anywhere) and its content stacked 24 apart; `align="start"` keeps the content at its own width (a lone action). Its [head](patterns.md#page-head) (26 / 24 px title, `meta` line, `actions`) is built (ticket 73).
+Custom (`Page` in `packages/ui/src/layout/`). A page inside the app shell: its `h1` (`--text-title`, 26 / 32 px, 24 / 30 on touch screens, weight 600, tracking -0.02em, `--text`, `dir="auto"`, breaking long names anywhere) and its content stacked 24 apart; `align="start"` keeps the content at its own width (a lone action). Its [head](patterns.md#page-head) (26 / 24 px title, `meta` line, `actions`) is built (ticket 73).
 
 - **Title tools** (ticket 359; `prototype` @ bb85221, `screens/shared/_PageLink.dc.html`). After the title, outside the `h1` (its accessible name stays the title), 6 px apart: the help «?» and the [copy button](#copy-button) of the page's link. Both are 32 px `quiet` icon buttons (44 on touch) with a negative block margin, so they never make the title's line taller. The app gives them through `TitleToolsProvider`, from the route ([patterns](patterns.md#page-head)); with none, or before the title arrives, nothing is drawn. `CardScreen` draws the same by its title.
   - **E1 help always shown.** The «?» is a link that opens the page's help in a new tab, with the tooltip «Ayuda sobre esta página»; it is always visible, since whoever needs help does not know it is there.

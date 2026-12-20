@@ -51,6 +51,26 @@
   }
 }
 
+/* The skeleton's blocks (docs/design/components.md, "Skeleton"): a gradient --sk1 → --sk2 that moves across
+   in 1.4 s; with reduced motion it stays still. A utility, since the gradient's stops are not tokens. */
+@utility skeleton-shimmer {
+  background-image: linear-gradient(90deg, var(--sk1) 25%, var(--sk2) 50%, var(--sk1) 75%);
+  background-size: 200% 100%;
+
+  @variant motion-safe {
+    animation: skeleton-shimmer var(--motion-shimmer) linear infinite;
+  }
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
 /* A device with a mouse; touch screens (hover: none) keep the rail's «Desplegar» button. */
 @custom-variant can-hover (@media (hover: hover));
 

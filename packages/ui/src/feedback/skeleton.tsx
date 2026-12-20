@@ -4,7 +4,7 @@ import { cx } from '../_shared/cx'
 const SHOW_AFTER_MS = 300
 
 // docs/design/components.md, "Skeleton": the place of content that is coming. The region says it is busy; its blocks
-// show after about 300 ms, so a fast answer never flashes them. Grey, and the pulse stops with reduced motion.
+// show after about 300 ms, so a fast answer never flashes them. Grey, and the shimmer stops with reduced motion.
 export function Skeleton({
   label,
   className,
@@ -39,11 +39,7 @@ export function SkeletonBlock({
     <div
       data-slot="skeleton"
       aria-hidden="true"
-      className={cx(
-        'bg-sk1 motion-safe:animate-pulse',
-        circle ? 'rounded-full' : 'rounded',
-        className,
-      )}
+      className={cx('skeleton-shimmer', circle ? 'rounded-full' : 'rounded', className)}
     />
   )
 }

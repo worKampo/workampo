@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { cx } from '../_shared/cx'
 
 // docs/design/components.md, "Empty state": a dashed card with the context's icon in a soft circle, a title, one
 // paragraph and one action. `fills`: it is the whole content of the page, so it takes the content area's height and
@@ -34,9 +33,5 @@ export function EmptyState({
     </div>
   )
 
-  return fills ? (
-    <div className={cx('flex min-h-96 grow items-center-safe justify-center')}>{card}</div>
-  ) : (
-    card
-  )
+  return fills ? <div className="flex grow items-center-safe justify-center">{card}</div> : card
 }
