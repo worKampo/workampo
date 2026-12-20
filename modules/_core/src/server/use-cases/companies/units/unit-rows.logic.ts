@@ -1,6 +1,6 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { type Assignment, adminsOf, peopleCount } from '#domain/companies/units/unit-access'
-import { pathOf } from '#domain/companies/units/unit-tree'
+import { isInside, isRootPath, pathOf } from '#domain/companies/units/unit-tree'
 import { assignmentRepo } from '../_repo/assignment.d1.repo'
 import { unitTreeRepo } from '../_repo/units/unit-tree.d1.repo'
 import { activeHolders, assignmentsOf, type Holder, namesOf } from './unit-people.logic'
@@ -22,6 +22,9 @@ export type UnitRow = {
   people?: number
   admins?: { name: string }[]
   hasAdmin?: boolean
+  // The nearest unit above that holds an administrator, when this unit has none of its own (never the
+  // company: its administrators are not counted).
+  adminFrom?: string
   manage: boolean
   manageInside: boolean
 }
@@ -71,9 +74,27 @@ type RowContext = {
   scope: Scope
   assignments: readonly Assignment[]
   names: ReadonlyMap<string, string>
+  unitNames: ReadonlyMap<string, string>
 }
 
-function rowOf(unit: Unit, { company, scope, assignments, names }: RowContext): UnitRow {
+const ADMIN_ROLES: readonly string[] = ['owner', 'admin']
+
+// The name of the nearest unit above `path` with an administrator assigned on it, when none is on the unit itself.
+function adminSource(
+  path: string,
+  { assignments, unitNames }: Pick<RowContext, 'assignments' | 'unitNames'>,
+): string | undefined {
+  const admin = (row: Assignment) => ADMIN_ROLES.includes(row.roleKey) && !isRootPath(row.unitPath)
+  if (assignments.some((row) => admin(row) && row.unitPath === path)) return undefined
+  const above = assignments
+    .filter((row) => admin(row) && isInside(path, row.unitPath))
+    .map((row) => row.unitPath)
+    .sort((a, b) => b.length - a.length)[0]
+
+  return above === undefined ? undefined : unitNames.get(above)
+}
+
+function rowOf(unit: Unit, { company, scope, assignments, names, unitNames }: RowContext): UnitRow {
   const isRoot = unit.parentId === null
   const row: UnitRow = {
     id: unit.id,
@@ -93,11 +114,14 @@ function rowOf(unit: Unit, { company, scope, assignments, names }: RowContext): 
     .map((memberId) => ({ name: names.get(memberId) ?? '' }))
     .sort((a, b) => a.name.localeCompare(b.name, 'es'))
 
+  const adminFrom = adminSource(unit.path, { assignments, unitNames })
+
   return {
     ...row,
     people: peopleCount(unit.path, assignments),
     admins,
     hasAdmin: admins.length > 0,
+    ...(adminFrom !== undefined && { adminFrom }),
   }
 }
 
@@ -105,7 +129,14 @@ function rowOf(unit: Unit, { company, scope, assignments, names }: RowContext): 
 // counts only the active rows whose accesses the caller sees, so it matches what the filter shows.
 export function rowsOf(tree: Tree, { company, scope }: { company: Company; scope: Scope }) {
   const holders = activeHolders(tree.holders, activeIds(tree.units))
-  const context = { company, scope, assignments: assignmentsOf(holders), names: namesOf(holders) }
+  const unitNames = new Map(tree.units.map((unit) => [unit.path, unit.name ?? company.name]))
+  const context = {
+    company,
+    scope,
+    assignments: assignmentsOf(holders),
+    names: namesOf(holders),
+    unitNames,
+  }
   const rows = inTreeOrder(tree.units).map((unit) => rowOf(unit, context))
   const units = rows.filter((row) => !row.isRoot)
   const active = units.filter((row) => row.isActive)

@@ -84,8 +84,10 @@ describe('GET /api/t/:slug/units', () => {
     expect(rowNamed(units, 'Almacén Norte')).toMatchObject({
       admins: [{ name: 'Bea' }],
       hasAdmin: true,
+      adminFrom: 'Sede Norte',
       people: 0,
     })
+    expect(rowNamed(units, 'Sede Norte')).not.toHaveProperty('adminFrom')
     expect(rowNamed(units, 'Sede Sur')).toMatchObject({ admins: [], hasAdmin: false, people: 0 })
   })
 
