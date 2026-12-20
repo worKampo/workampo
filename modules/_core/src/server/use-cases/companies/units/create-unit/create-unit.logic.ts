@@ -13,8 +13,9 @@ const ATTEMPTS = 2
 export type CreateUnitInput = { parentId: string; name: string; kind: string }
 
 // A new active unit inside `parentId`, with its code. Only whoever manages inside the parent, never
-// inside an inactive unit, never with a sibling's name. Idempotent by (company, key): a retry with the
-// same body gets the unit the key created, even one renamed or moved since; another body is a conflict.
+// inside an inactive unit, never with a sibling's name. Idempotent by (company, key) for the person who
+// sent it (ADR-0056): a retry with the same body gets the unit the key created, even one renamed or moved
+// since; another body, or the same key from someone else, is a conflict and never their unit.
 export async function createUnit(
   env: GlobalDbEnv,
   {
@@ -26,7 +27,7 @@ export async function createUnit(
 ) {
   const name = textOf(parseUnitName(input.name))
   const kind = textOf(parseUnitKind(input.kind))
-  const bodyHash = await sha256Hex(JSON.stringify([input.parentId, name, kind]))
+  const bodyHash = await sha256Hex(JSON.stringify([userId, input.parentId, name, kind]))
   const { tenantId, shardId } = company
   const tree = await unitTreeRepo(env, shardId)
   const scope = await callerScope(env, company)

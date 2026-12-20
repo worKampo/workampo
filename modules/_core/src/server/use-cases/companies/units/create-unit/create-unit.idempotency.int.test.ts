@@ -1,10 +1,10 @@
 import { expectProblem } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
 import { shardUnits } from '../units.shard.test-support'
-import { ownCompany, seedNorthwind, type UnitRow, unitsApi } from '../units.test-support'
+import { addMember, ownCompany, seedNorthwind, type UnitRow, unitsApi } from '../units.test-support'
 
 // Ticket #73: POST /api/t/:slug/units needs an Idempotency-Key (ADR-0098, the person's decision). A retry with the
-// same key and body gives the stored unit; the same key with another body is 422; keys are per company.
+// same key and body gives the stored unit; the same key with another body is 422; keys are per company and person (ADR-0056).
 
 describe('POST /api/t/:slug/units, Idempotency-Key', () => {
   const body = { name: 'Almacén Este', kind: 'Área' }
@@ -80,6 +80,23 @@ describe('POST /api/t/:slug/units, Idempotency-Key', () => {
       })
     expect(await shardUnits(company)).toEqual(before)
   })
+
+  for (const role of ['admin', 'member']) {
+    it(`@id:companies-73-3 the same key and body from another ${role} never gives them the unit`, async () => {
+      const { owner, company } = await ownCompany()
+      const other = await addMember(company, { roles: [{ role }] })
+      const key = crypto.randomUUID()
+      const request = { parentId: company.id, ...body }
+      expect((await unitsApi(owner.token, company.slug).create(request, key)).status).toBe(201)
+      const before = await shardUnits(company)
+
+      await expectProblem(await unitsApi(other.token, company.slug).create(request, key), {
+        status: 422,
+        code: 'companies.idempotency_mismatch',
+      })
+      expect(await shardUnits(company)).toEqual(before)
+    })
+  }
 
   it('@id:companies-73-3 the same key in another company is independent and creates there', async () => {
     const [a, b] = [await ownCompany(), await ownCompany()]
