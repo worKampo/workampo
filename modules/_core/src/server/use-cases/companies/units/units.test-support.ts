@@ -145,16 +145,19 @@ export function unitsApi(token: string, slug: string) {
     method = 'GET',
     path = '',
     body,
+    key,
   }: {
     method?: string
     path?: string
     body?: unknown
+    key?: string
   }) =>
     exports.default.fetch(`${ORIGIN}/api/t/${slug}/units${path}`, {
       method,
       headers: {
         'CF-Connecting-IP': newIp(),
         Cookie: `__Host-session=${token}`,
+        ...(key !== undefined && { 'Idempotency-Key': key }),
         ...(body !== undefined && { 'Content-Type': 'application/json' }),
       },
       ...(body !== undefined && { body: typeof body === 'string' ? body : JSON.stringify(body) }),
@@ -162,7 +165,9 @@ export function unitsApi(token: string, slug: string) {
 
   return {
     list: () => call({}),
-    create: (body: unknown) => call({ method: 'POST', body }),
+    // A fresh Idempotency-Key unless the caller passes one; `null` sends none.
+    create: (body: unknown, key: string | null = crypto.randomUUID()) =>
+      call({ method: 'POST', body, ...(key !== null && { key }) }),
     update: (id: string, body: unknown) => call({ method: 'PATCH', path: `/${id}`, body }),
     move: (id: string, parentId: string) =>
       call({ method: 'POST', path: `/${id}/move`, body: { parentId } }),
