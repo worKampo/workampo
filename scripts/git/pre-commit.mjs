@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { quietCheck, run, runner } from '../checks/quiet-check.mjs'
+import { stagedToLf } from './line-endings.mjs'
 import { copyEnv, stagedCopy, unstagedPaths } from './staged-copy.mjs'
 
 const DOC = /\.(md|png|jpe?g|webp|gif|svg)$/i
@@ -131,6 +132,13 @@ function stagedFiles() {
 // The copy only when something on disk is not staged: otherwise the disk is what is committed.
 function main() {
   const files = stagedFiles()
+  // A staged file left with CRLF on disk is not a reason to fail: it becomes LF, as in the index (#575).
+  const lf = stagedToLf(files, { root: process.cwd() })
+  if (lf.length) {
+    // Same content as the index: the add only refreshes its stat, so `git status` stays clean.
+    execFileSync('git', ['add', '--', ...lf])
+    console.log(`Line endings set to LF on disk: ${lf.join(', ')}`)
+  }
   if (files.length === 0 || unstagedPaths().length === 0)
     return quietCheck(preCommitSteps(files), { run, log: console.log })
 

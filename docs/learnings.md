@@ -31,6 +31,7 @@ Short lessons that agents must not relearn. Why this file: [ADR-0092](adr/0092-t
 - Fixing a CodeQL "incomplete multi-character sanitization" alert · drop the regex that strips tags (for example split on `<` and keep what follows each `>`); cleaning the leftovers afterwards is not enough · CodeQL flags the stripping regex itself, so the first fix left the alert open · [PR #264](https://github.com/worKampo/workampo/pull/264).
 - Writing a test that mounts the app with `renderApp` · call `warmAppBeforeAll()` (`_shared/testing/warm-app.ts`), never a longer `timeout` · under load, or in the pre-commit's cold `-staged` copy, the first visit to a lazy route and its texts ate the 5 s a find waits and the test failed alone · issue 560.
 - Timing a commit in `modules/_core` · the pre-commit runs only the tests the staged files reach (Vitest `--changed`), the whole suite only for a shared test file (Vitest config, setup, `_shared/testing/`) · a one-line screen change ran the whole core suite, 3 min a commit · issue 574.
+- Writing files on Windows · line endings are LF; `.claude/hooks/lf.mjs` fixes what an agent's `Write` or `Edit` leaves in CRLF and the pre-commit fixes a staged file on disk; `core.autocrlf=true` in the user's git config does not matter, since `eol=lf` in `.gitattributes` wins in every folder and the `-staged` copy · Biome and the repo checks read the disk and failed on CRLF three times in one ticket · issue 575.
 
 ## access
 
