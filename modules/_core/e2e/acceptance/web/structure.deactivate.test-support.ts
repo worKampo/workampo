@@ -10,12 +10,16 @@ export async function deactivateBranch(
   api: APIRequestContext,
   target: { slug: string; id: string },
 ) {
-  const response = await api.post(`/api/t/${target.slug}/units/${target.id}/deactivate`)
+  const response = await api.post(`/api/t/${target.slug}/units/${target.id}/deactivate`, {
+    data: {},
+  })
   expect(response.status()).toBe(200)
 }
 
 export async function reactivateUnit(api: APIRequestContext, target: { slug: string; id: string }) {
-  const response = await api.post(`/api/t/${target.slug}/units/${target.id}/reactivate`)
+  const response = await api.post(`/api/t/${target.slug}/units/${target.id}/reactivate`, {
+    data: {},
+  })
   expect(response.status()).toBe(200)
 }
 

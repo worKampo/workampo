@@ -82,8 +82,8 @@ export function unitsApi(api: APIRequestContext, slug: string) {
     access: (id: string) => api.get(unitsPath(slug, `/${id}/access`)),
     // What deactivating a unit changes: the units that stop giving access and the people who lose it.
     deactivatePreview: (id: string) => api.get(unitsPath(slug, `/${id}/deactivate-preview`)),
-    deactivate: (id: string) => api.post(unitsPath(slug, `/${id}/deactivate`)),
-    reactivate: (id: string) => api.post(unitsPath(slug, `/${id}/reactivate`)),
+    deactivate: (id: string) => api.post(unitsPath(slug, `/${id}/deactivate`), { data: {} }),
+    reactivate: (id: string) => api.post(unitsPath(slug, `/${id}/reactivate`), { data: {} }),
   }
 }
 
