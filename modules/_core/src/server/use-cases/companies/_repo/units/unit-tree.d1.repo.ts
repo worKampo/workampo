@@ -1,4 +1,5 @@
-import { and, asc, eq, isNotNull, ne, or } from 'drizzle-orm'
+import { and, asc, eq, isNotNull, ne, or, sql } from 'drizzle-orm'
+import { nameKey } from '#domain/companies/units/unit-name'
 import { units } from '#server/db/schema/shard.d1'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
 
@@ -63,18 +64,20 @@ export async function unitTreeRepo(env: { DB_GLOBAL: D1Database }, shardId: stri
           .all()
       ).map(({ kind }) => kind),
 
-    // Writes the name and the kind given of a unit other than the root, only when one of them changes.
-    // True when the row was written.
+    // Writes the name and the kind given of a unit other than the root, only when one of them changes,
+    // the unit is still at the path read (so whoever was allowed to change it there still is) and, given
+    // a name, no other unit under its parent, active or not, holds it. True when the row was written;
+    // false says nothing of why.
     update: async ({
       tenantId,
-      id,
+      unit,
       name,
       kind,
       at,
       by,
     }: {
       tenantId: string
-      id: string
+      unit: { id: string; path: string }
       name?: string
       kind?: string
       at: string
@@ -89,17 +92,21 @@ export async function unitTreeRepo(env: { DB_GLOBAL: D1Database }, shardId: stri
       const written = await db
         .update(units)
         .set({
-          ...(name !== undefined && { name }),
+          ...(name !== undefined && { name, nameKey: nameKey(name) }),
           ...(kind !== undefined && { kind }),
           updatedAt: at,
           updatedBy: by,
         })
         .where(
           and(
-            eq(units.id, id),
+            eq(units.id, unit.id),
             eq(units.tenantId, tenantId),
+            eq(units.path, unit.path),
             isNotNull(units.parentId),
             or(...changes),
+            name === undefined
+              ? undefined
+              : sql`NOT EXISTS (SELECT 1 FROM core_units s WHERE s.tenant_id = ${tenantId} AND s.parent_id = core_units.parent_id AND s.id <> core_units.id AND s.name_key = ${nameKey(name)})`,
           ),
         )
         .returning({ id: units.id })

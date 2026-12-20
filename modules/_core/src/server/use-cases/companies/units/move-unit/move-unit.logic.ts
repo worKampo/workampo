@@ -37,8 +37,19 @@ export function refuse(reason: Refusal): never {
   throw new CompaniesError(REFUSALS[reason])
 }
 
+// Whether a unit under `target` already holds the unit's name.
+const isTakenUnder = (
+  units: readonly { id: string; parentId: string | null; name: string | null }[],
+  { unit, target }: { unit: { id: string; name: string | null }; target: { id: string } },
+) =>
+  isNameTaken(unit.name ?? '', {
+    siblings: named(units.filter((other) => other.parentId === target.id)),
+    selfId: unit.id,
+  })
+
 // The unit and everything inside it, under `parentId`. Never into itself or its branch, into an inactive
-// unit, or next to a sibling with its name. A concurrent change of the paths read refuses it as a cycle.
+// unit, or next to a sibling with its name. When the write refuses it, the tree is read again: a name
+// taken since is that 409; any other concurrent change of the paths read refuses it as a cycle.
 export async function moveUnit(
   env: GlobalDbEnv,
   {
@@ -50,9 +61,7 @@ export async function moveUnit(
 ) {
   const { scope, units, unit, target, check } = await movePlace(env, { company, id, parentId })
   if (!check.ok) refuse(check.reason)
-  const siblings = named(units.filter((other) => other.parentId === target.id))
-  if (isNameTaken(unit.name ?? '', { siblings, selfId: unit.id }))
-    throw new CompaniesError('companies.unit_name_taken')
+  if (isTakenUnder(units, { unit, target })) throw new CompaniesError('companies.unit_name_taken')
 
   const moved = await (await unitPlacementRepo(env, company.shardId)).move({
     tenantId: company.tenantId,
@@ -61,7 +70,12 @@ export async function moveUnit(
     at: now(),
     by: userId,
   })
-  if (!moved) throw new CompaniesError('companies.unit_move_cycle')
+  if (!moved) {
+    const fresh = await (await unitTreeRepo(env, company.shardId)).list(company.tenantId)
+    if (isTakenUnder(fresh, { unit: unitIn(fresh, unit.id), target }))
+      throw new CompaniesError('companies.unit_name_taken')
+    throw new CompaniesError('companies.unit_move_cycle')
+  }
 
   return rowIn(env, { company, scope, id: unit.id })
 }

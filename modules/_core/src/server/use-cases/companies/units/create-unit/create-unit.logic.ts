@@ -67,8 +67,9 @@ export async function createUnit(
       by: userId,
       request: { idempotencyKey, bodyHash },
     })
-    if (created) return rowIn(env, { company, scope, id: created.id })
-    // Null also when the other request took the key.
+    if (created.ok) return rowIn(env, { company, scope, id: created.unit.id })
+    if (created.reason === 'name') return refuse('companies.unit_name_taken')
+    // The other request took the key, and its unit is the answer; or the parent moved, and it is read again.
     const replayed = await replay()
     if (replayed) return replayed
   }

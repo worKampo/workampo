@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { expect } from 'vitest'
+import type { Company as Caller } from './unit-scope.logic'
 import type { Company } from './units.test-support'
 
 // Ticket #73: the company's units as the shard holds them, to check what a request wrote or left alone.
@@ -38,4 +39,71 @@ export function expectConsistentTree(units: readonly ShardUnit[]) {
     expect(parent).toBeDefined()
     expect(unit.path).toBe(`${parent?.path}${unit.id}/`)
   }
+}
+
+// The company as a use case receives it, called by the member of `userId`.
+export async function asCaller(company: Company, userId: string): Promise<Caller> {
+  const member = await env.DB_SHARD_1.prepare(
+    'SELECT id FROM core_members WHERE tenant_id = ? AND user_id = ?',
+  )
+    .bind(company.id, userId)
+    .first<{ id: string }>()
+  if (!member) throw new Error(`no member of ${company.slug} for ${userId}`)
+
+  return {
+    tenantId: company.id,
+    slug: company.slug,
+    name: company.name,
+    shardId: 'shard-1',
+    memberId: member.id,
+  }
+}
+
+const RUNS = new Set(['run', 'all', 'raw', 'first'])
+
+// `env` for a use case, whose shard runs `meanwhile` once, right before the first statement whose SQL
+// matches `write`, alone or in a batch: what a concurrent request does between the use case's reads and
+// its write, every time in that order.
+export function raceBefore(write: RegExp, meanwhile: () => Promise<unknown>): typeof env {
+  const shard = env.DB_SHARD_1
+  const real = new WeakMap<object, D1PreparedStatement>()
+  const queries = new WeakMap<object, string>()
+  let pending = true
+  const interleave = async (query: string) => {
+    if (!pending || !write.test(query)) return
+    pending = false
+    await meanwhile()
+  }
+  const wrap = (statement: D1PreparedStatement, query: string): D1PreparedStatement => {
+    const wrapped = new Proxy(statement, {
+      get(target, prop) {
+        if (prop === 'bind') return (...values: unknown[]) => wrap(target.bind(...values), query)
+        const value = Reflect.get(target, prop, target)
+        if (typeof value !== 'function') return value
+        if (typeof prop === 'string' && RUNS.has(prop))
+          return async (...args: unknown[]) => {
+            await interleave(query)
+            return value.apply(target, args)
+          }
+        return value.bind(target)
+      },
+    })
+    real.set(wrapped, statement)
+    queries.set(wrapped, query)
+    return wrapped
+  }
+  const db = new Proxy(shard, {
+    get(target, prop) {
+      if (prop === 'prepare') return (query: string) => wrap(target.prepare(query), query)
+      if (prop === 'batch')
+        return async (statements: D1PreparedStatement[]) => {
+          for (const statement of statements) await interleave(queries.get(statement) ?? '')
+          return target.batch(statements.map((statement) => real.get(statement) ?? statement))
+        }
+      const value = Reflect.get(target, prop, target)
+      return typeof value === 'function' ? value.bind(target) : value
+    },
+  })
+
+  return { ...env, DB_SHARD_1: db }
 }

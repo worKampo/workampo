@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "2c93d2b7-a23e-47c9-ae0a-194d6633a347",
+  "id": "bab8637f-782f-40f1-b609-d9dc00c75dc2",
   "prevId": "e86af0d9-e052-4e90-bde4-f95e53a300b6",
   "tables": {
     "core_assignments": {
@@ -382,6 +382,13 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "name_key": {
+          "name": "name_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {
@@ -422,6 +429,15 @@
           "columns": [
             "tenant_id",
             "idempotency_key"
+          ],
+          "isUnique": false
+        },
+        "idx_core_units__tenant_id_parent_id_name_key": {
+          "name": "idx_core_units__tenant_id_parent_id_name_key",
+          "columns": [
+            "tenant_id",
+            "parent_id",
+            "name_key"
           ],
           "isUnique": false
         }

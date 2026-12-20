@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   isNameTaken,
+  nameKey,
   parseUnitKind,
   parseUnitName,
   type Sibling,
@@ -77,5 +78,22 @@ describe('isNameTaken', () => {
 
   it('@id:companies-73-4 non-Latin capitals fold too', () => {
     expect(isNameTaken('ΕΛΛΆΔΑ', { siblings: [{ id: 'gr', name: 'Ελλάδα' }] })).toBe(true)
+  })
+
+  it('@id:companies-73-4 a final sigma is the same letter as a sigma, in either direction', () => {
+    expect(isNameTaken('οσ', { siblings: [{ id: 'gr', name: 'ΟΣ' }] })).toBe(true)
+    expect(isNameTaken('ΟΣ', { siblings: [{ id: 'gr', name: 'οσ' }] })).toBe(true)
+    expect(isNameTaken('ος', { siblings: [{ id: 'gr', name: 'οσ' }] })).toBe(true)
+    expect(isNameTaken('ΟΣ', { siblings: [{ id: 'gr', name: 'οσ' }], selfId: 'gr' })).toBe(false)
+    // Accents still make another name.
+    expect(isNameTaken('όσ', { siblings: [{ id: 'gr', name: 'ΟΣ' }] })).toBe(false)
+  })
+})
+
+describe('nameKey', () => {
+  it('@id:companies-73-4 two names collide exactly when their keys are equal', () => {
+    expect(nameKey('ALMACÉN NORTE')).toBe(nameKey('almacén norte'))
+    expect(nameKey('ΟΣ')).toBe(nameKey('οσ'))
+    expect(nameKey('Almacen Norte')).not.toBe(nameKey('Almacén Norte'))
   })
 })

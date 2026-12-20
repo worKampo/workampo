@@ -1,6 +1,9 @@
+import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
-import { expectConsistentTree, shardUnits } from '../units.shard.test-support'
-import { ownCompany, seedNorthwind, unitsApi } from '../units.test-support'
+import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
+import { asCaller, expectConsistentTree, raceBefore, shardUnits } from '../units.shard.test-support'
+import { insertUnit, ownCompany, seedNorthwind, unitsApi } from '../units.test-support'
+import { moveUnit } from './move-unit.logic'
 
 // Ticket #73, E11: two people move, at the same time, Sede Norte into Sede Sur and Sede Sur into Sede Norte.
 // Each move checks the paths it read inside its own batch, so the second finds them changed and writes nothing:
@@ -8,6 +11,7 @@ import { ownCompany, seedNorthwind, unitsApi } from '../units.test-support'
 // in more than one order.
 
 const ROUNDS = 5
+const UPDATE = /^update "core_units"/i
 
 describe('two crossed moves at once', () => {
   it('@id:companies-73-11 only one applies, the other is refused, and the tree has no cycle', async () => {
@@ -57,5 +61,82 @@ describe('two crossed moves at once', () => {
     const units = await shardUnits(company)
     expectConsistentTree(units)
     expect(units.find((unit) => unit.id === tree.almacenNorte.id)?.parent_id).toBe(tree.sedeSur.id)
+  })
+})
+
+// E4 and E12: the move checks, in its own write, that no unit under the target holds the unit's name as the
+// row has it then, so a sibling that arrives or a rename between the check and the move never leaves twins.
+describe('a move while the name is taken', () => {
+  it('@id:companies-73-12 a unit with the name arrives in the target between the check and the move: 409, nothing moved', async () => {
+    const { owner, company } = await ownCompany()
+    const tree = await seedNorthwind(company)
+    const racing = raceBefore(UPDATE, () =>
+      insertUnit(company, { name: 'almacén norte', kind: 'Área', parent: tree.sedeSur }),
+    )
+
+    await expect(
+      moveUnit(racing, {
+        company: await asCaller(company, owner.userId),
+        userId: owner.userId,
+        id: tree.almacenNorte.id,
+        parentId: tree.sedeSur.id,
+      }),
+    ).rejects.toMatchObject({ code: 'companies.unit_name_taken' })
+    const units = await shardUnits(company)
+    expect(units.find((unit) => unit.id === tree.almacenNorte.id)?.parent_id).toBe(
+      tree.sedeNorte.id,
+    )
+  })
+
+  it('@id:companies-73-12 the unit is renamed to a name the target holds between the check and the move: 409', async () => {
+    const { owner, company } = await ownCompany()
+    const tree = await seedNorthwind(company)
+    const racing = raceBefore(UPDATE, async () =>
+      (await unitTreeRepo(env, 'shard-1')).update({
+        tenantId: company.id,
+        unit: tree.almacenNorte,
+        name: 'ALMACÉN SUR',
+        at: '2026-12-21T00:00:00.000Z',
+        by: owner.userId,
+      }),
+    )
+
+    await expect(
+      moveUnit(racing, {
+        company: await asCaller(company, owner.userId),
+        userId: owner.userId,
+        id: tree.almacenNorte.id,
+        parentId: tree.sedeSur.id,
+      }),
+    ).rejects.toMatchObject({ code: 'companies.unit_name_taken' })
+    const units = await shardUnits(company)
+    expect(units.find((unit) => unit.id === tree.almacenNorte.id)?.parent_id).toBe(
+      tree.sedeNorte.id,
+    )
+  })
+
+  it('@id:companies-73-12 two units with one name moved into one parent at once: one applies, the other 409', async () => {
+    for (let round = 0; round < ROUNDS; round++) {
+      const { owner, company } = await ownCompany()
+      const tree = await seedNorthwind(company)
+      const norte = await insertUnit(company, {
+        name: 'Taller',
+        kind: 'Área',
+        parent: tree.sedeNorte,
+      })
+      const sur = await insertUnit(company, { name: 'TALLER', kind: 'Área', parent: tree.sedeSur })
+
+      const answers = await Promise.all([
+        unitsApi(owner.token, company.slug).move(norte.id, tree.finanzas.id),
+        unitsApi(owner.token, company.slug).move(sur.id, tree.finanzas.id),
+      ])
+
+      expect(answers.map((answer) => answer.status).sort()).toEqual([200, 409])
+      const refused = answers.find((answer) => answer.status === 409)
+      expect(await refused?.json()).toMatchObject({ code: 'companies.unit_name_taken' })
+      const units = await shardUnits(company)
+      expectConsistentTree(units)
+      expect(units.filter((unit) => unit.parent_id === tree.finanzas.id)).toHaveLength(1)
+    }
   })
 })

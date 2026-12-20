@@ -182,18 +182,20 @@ describe('unitPlacementRepo.create', () => {
     const { owner, company, tree } = await northwind()
     const units = await repo()
 
-    const [este, oeste] = await Promise.all(
-      ['Almacén Este', 'Almacén Oeste'].map((name) =>
-        units.create({
-          tenantId: company.id,
-          parent: tree.sedeNorte,
-          name,
-          kind: 'Área',
-          at: AT,
-          by: owner.userId,
-        }),
-      ),
-    )
+    const [este, oeste] = (
+      await Promise.all(
+        ['Almacén Este', 'Almacén Oeste'].map((name) =>
+          units.create({
+            tenantId: company.id,
+            parent: tree.sedeNorte,
+            name,
+            kind: 'Área',
+            at: AT,
+            by: owner.userId,
+          }),
+        ),
+      )
+    ).map((created) => (created.ok ? created.unit : undefined))
 
     expect(este).toMatchObject({
       parentId: tree.sedeNorte.id,
@@ -237,7 +239,93 @@ describe('unitPlacementRepo.create', () => {
         by: owner.userId,
       })
 
-    expect(await Promise.all([create(off), create(tree.almacenNorte)])).toEqual([null, null])
+    expect(await Promise.all([create(off), create(tree.almacenNorte)])).toEqual([
+      { ok: false, reason: 'parent' },
+      { ok: false, reason: 'parent' },
+    ])
     expect(await shardUnits(company)).toEqual(before)
+  })
+})
+
+describe('unitPlacementRepo names among siblings', () => {
+  it('@id:companies-73-4 a sibling with the name in another case, active or not, refuses the insert, and it says so', async () => {
+    const { owner, company, tree } = await northwind()
+    await insertUnit(company, { name: 'ALMACÉN ESTE', kind: 'Área', parent: tree.sedeNorte })
+    await insertUnit(company, {
+      name: 'Almacén Oeste',
+      kind: 'Área',
+      parent: tree.sedeNorte,
+      isActive: false,
+    })
+    const units = await repo()
+    const before = await shardUnits(company)
+    const create = (parent: { id: string; path: string }, name: string) =>
+      units.create({ tenantId: company.id, parent, name, kind: 'Área', at: AT, by: owner.userId })
+
+    expect(
+      await Promise.all([
+        create(tree.sedeNorte, 'almacén este'),
+        create(tree.sedeNorte, 'almacén oeste'),
+      ]),
+    ).toEqual([
+      { ok: false, reason: 'name' },
+      { ok: false, reason: 'name' },
+    ])
+    expect(await shardUnits(company)).toEqual(before)
+    // The same name under another parent is free.
+    expect(await create(tree.sedeSur, 'Almacén Este')).toMatchObject({ ok: true })
+  })
+
+  it('@id:companies-73-3 a key another unit of the company was created with refuses the insert, and it says so', async () => {
+    const { owner, company, tree } = await northwind()
+    const units = await repo()
+    const create = (parent: { id: string; path: string }, name: string) =>
+      units.create({
+        tenantId: company.id,
+        parent,
+        name,
+        kind: 'Área',
+        at: AT,
+        by: owner.userId,
+        request: { idempotencyKey: 'key-1', bodyHash: 'hash' },
+      })
+
+    expect(await create(tree.sedeNorte, 'Almacén Este')).toMatchObject({ ok: true })
+    expect(await create(tree.sedeSur, 'Almacén Oeste')).toEqual({ ok: false, reason: 'key' })
+  })
+
+  it('@id:companies-73-12 a move next to a sibling with the unit’s name, in another case, writes nothing', async () => {
+    const { owner, company, tree } = await northwind()
+    await insertUnit(company, { name: 'almacén norte', kind: 'Área', parent: tree.sedeSur })
+    const before = await shardUnits(company)
+
+    const moved = await (await repo()).move({
+      tenantId: company.id,
+      unit: tree.almacenNorte,
+      target: tree.sedeSur,
+      at: AT,
+      by: owner.userId,
+    })
+
+    expect(moved).toBe(false)
+    expect(await shardUnits(company)).toEqual(before)
+  })
+
+  it('@id:companies-73-12 the move reads the name from the row: a rename since the read refuses it', async () => {
+    const { owner, company, tree } = await northwind()
+    const units = await repo()
+    const move = (unit: { id: string; path: string }) =>
+      units.move({ tenantId: company.id, unit, target: tree.sedeSur, at: AT, by: owner.userId })
+    // Renamed after the move read it as Almacén Norte.
+    await (await unitTreeRepo(env, SHARD)).update({
+      tenantId: company.id,
+      unit: tree.almacenNorte,
+      name: 'ALMACÉN SUR',
+      at: AT,
+      by: owner.userId,
+    })
+
+    expect(await move(tree.almacenNorte)).toBe(false)
+    expect(await move(tree.oficinaNorte)).toBe(true)
   })
 })

@@ -1,6 +1,7 @@
 import { env, exports } from 'cloudflare:workers'
 import { newEmail, newIp } from '@workampo/server/testing/api-requests'
 import { expect } from 'vitest'
+import { nameKey } from '#domain/companies/units/unit-name'
 import {
   newSession,
   newSlug,
@@ -78,10 +79,11 @@ export async function insertUnit(
 ): Promise<Unit> {
   const id = crypto.randomUUID()
   const path = `${parent.path}${id}/`
+  const unit = [id, company.id, parent.id, name, nameKey(name), kind, path]
   await env.DB_SHARD_1.prepare(
-    "INSERT INTO core_units (id, tenant_id, parent_id, name, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, '{}', ?, ?, ?, ?)",
+    "INSERT INTO core_units (id, tenant_id, parent_id, name, name_key, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, '{}', ?, ?, ?, ?)",
   )
-    .bind(id, company.id, parent.id, name, kind, path, isActive ? 1 : 0, AT, AT, company.id)
+    .bind(...unit, isActive ? 1 : 0, AT, AT, company.id)
     .run()
 
   return { id, path }
