@@ -20,7 +20,7 @@ The visual language, components, patterns and copy rules for every user interfac
 |---|---|
 | Display (public pages) | 48/52 · 600 (tablet 40/44, phone 32/38) |
 | Lead (public pages) | 17/26 · 400 (phone 15/24) |
-| Page title `h1` | 26/32 (touch 24/32) · 600, tracking -0.02em (ticket 209) |
+| Page title `h1` | 26/32 (touch 24/30), tokens `text-title` and `text-title-touch` · 600, tracking -0.02em (ticket 209) |
 | KPI value | 24/32 · 600 |
 | Section title `h2` | 16/24 · 600 |
 | Card title `h3` | 13/20 · 600 |

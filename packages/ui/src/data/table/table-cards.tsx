@@ -17,6 +17,7 @@ type TableCardsProps<Row> = {
   removing: string[]
   underBar: boolean
   label: string
+  query: string
   // Undefined outside the tree.
   onBranch?: ((id: string) => void) | undefined
   onRowOpen?: ((row: Row) => void) | undefined
@@ -34,6 +35,7 @@ export function TableCards<Row>(props: TableCardsProps<Row>) {
     removing,
     underBar,
     label,
+    query,
     onBranch,
     onRowOpen,
   } = props
@@ -68,7 +70,7 @@ export function TableCards<Row>(props: TableCardsProps<Row>) {
               />
             )}
             <div className="min-w-0 flex-1">
-              {config.card ? config.card(line.row) : first?.cell(line.row)}
+              {config.card ? config.card(line.row) : first?.cell(line.row, query)}
               {rowNote(line, labels)}
             </div>
           </>

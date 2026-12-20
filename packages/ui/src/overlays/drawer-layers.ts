@@ -1,3 +1,5 @@
+import { useCallback, useRef, useState } from 'react'
+
 // docs/design/components.md, "Drawer": where the focus goes when it opens, and the dialogs inside it kept
 // above it in the top layer.
 const FIELD =
@@ -51,4 +53,16 @@ export function raiseInner(dialog: HTMLDialogElement) {
     inner.close()
     inner.showModal()
   }
+}
+
+// The dialog's element, also as state: the menus and pickers inside open in it, since what is portalled behind a modal is inert.
+export function useDialogHost() {
+  const dialog = useRef<HTMLDialogElement | null>(null)
+  const [host, setHost] = useState<HTMLDialogElement | null>(null)
+  const hostRef = useCallback((node: HTMLDialogElement | null) => {
+    dialog.current = node
+    setHost(node)
+  }, [])
+
+  return { dialog, host, hostRef }
 }

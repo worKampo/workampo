@@ -8,7 +8,8 @@ export type ListColumn<Row> = {
   label: string
   // Px the column asks for: the page width adds them up.
   width: number
-  cell: (row: Row) => ReactNode
+  // `query` is the search text of the list, for a cell that marks it.
+  cell: (row: Row, query: string) => ReactNode
   // The identity column, never hidden (the first column is locked by default).
   locked?: boolean
   // Off by default.

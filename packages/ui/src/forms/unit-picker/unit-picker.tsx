@@ -1,6 +1,7 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { cx } from '../../_shared/cx'
+import { MenuScopeContext } from '../../_shared/menu-scope'
 import { Tooltip } from '../../overlays/tooltip'
 import { useLooseControlCheck } from '../editing/self-saving'
 import { UnitPickerButton } from './unit-picker-button'
@@ -40,6 +41,8 @@ export type UnitPickerProps = {
   placeholder?: string
   variant?: 'field' | 'chip'
   tooltip?: string
+  // Units open when it first opens, besides the chosen unit's branch (moving a unit: its place's own units).
+  unfolded?: string[]
   'aria-label'?: string
   // Field's control props, put on the button.
   id?: string
@@ -73,12 +76,16 @@ export function UnitPicker({
   placeholder = '',
   variant = 'field',
   tooltip,
+  unfolded = [],
   ...control
 }: UnitPickerProps) {
   useLooseControlCheck('UnitPicker')
+  const scope = useContext(MenuScopeContext)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const [folds, setFolds] = useState<Folds>({})
+  const [folds, setFolds] = useState<Folds>(() =>
+    Object.fromEntries(unfolded.map((id) => [id, true])),
+  )
   const chosen = options.find((option) => option.id === value)
   const chip = variant === 'chip'
   // Closing clears the search: the next time the tree comes back.
@@ -113,7 +120,7 @@ export function UnitPicker({
       ) : (
         trigger
       )}
-      <DropdownMenu.Portal>
+      <DropdownMenu.Portal container={scope.container}>
         <DropdownMenu.Content
           side="bottom"
           align="start"

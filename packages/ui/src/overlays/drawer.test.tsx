@@ -150,6 +150,17 @@ describe('Drawer, modal', () => {
     expect(within(dialog).getByRole('button', { name: 'Cancelar' })).toBeTruthy()
   })
 
+  it('E1 the avatar goes in the head, before the title, outside the heading', async () => {
+    renderDrawer({ avatar: <span data-testid="head-avatar">SN</span> })
+
+    const dialog = await screen.findByRole('dialog', { name: TITLE })
+    const avatar = within(dialog).getByTestId('head-avatar')
+    const heading = within(dialog).getByRole('heading', { level: 2, name: TITLE })
+
+    expect(heading.contains(avatar)).toBe(false)
+    expect(avatar.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('E1 a long title in another script keeps its name, and the close button stays outside the heading', async () => {
     const title = 'Cooperativa Agrícola Ñandú 日本語のとても長い名前 — Sociedad Limitada '
       .repeat(4)

@@ -18,6 +18,8 @@ export const MenuIcons = {
       <path d="M5 15V6a2 2 0 0 1 2-2h8" />
     </>
   ),
+  plus: <path d="M12 5v14M5 12h14" />,
+  move: <path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20" />,
   check: <path d="m5 12 5 5 9-10" />,
   book: (
     <>

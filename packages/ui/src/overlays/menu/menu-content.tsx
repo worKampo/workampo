@@ -1,7 +1,8 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { type ComponentProps, useContext } from 'react'
 import { cx } from '../../_shared/cx'
-import { MenuContext, MenuScopeContext } from './menu-context'
+import { MenuScopeContext } from '../../_shared/menu-scope'
+import { MenuContext } from './menu-context'
 
 // docs/design/components.md, "Popover and menu": surface, radius 12, padding 4, min width 200.
 export function MenuContent({
