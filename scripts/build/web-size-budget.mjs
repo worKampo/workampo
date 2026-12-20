@@ -27,6 +27,7 @@ import { gzipSync } from 'node:zlib'
 // Ticket 73 raised it again for the Estructura page's route and menu entry, whose shared modules (i18n, help key, list query, query keys) became their own initial chunks; the page, its calls and its texts (`structure` namespace) load only when opened (149,130; budget 148,100 before).
 // Ticket 73's UI review raised it for the shared pieces the Estructura page now uses from the shell's own chunks: the page head (title tokens, meta, actions), the drawer's head avatar and frame, the tabs panel and the list cells that receive the search (149,617; budget 149,200 before).
 // Ticket 73's deactivation raised it for the no-access answer's company field in the API error and the three languages' texts of the «Ya no tienes acceso en …» page in `common`; the page and the dialog load only when they are needed (150,394; budget 149,700 before).
+// Ticket 73's review raised it for the watch that sends an open company to that page when any of its queries answers no access: it drops the company's cached context and reloads the route (150,532; budget 150,500 before).
 export const BUDGETS = [
   {
     name: '/login',
@@ -40,7 +41,7 @@ export const BUDGETS = [
     screen:
       '../../modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     namespaces: ['common', 'access', 'companies'],
-    maxBytes: 150_500,
+    maxBytes: 150_800,
   },
 ]
 
