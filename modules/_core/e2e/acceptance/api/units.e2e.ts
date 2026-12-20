@@ -112,7 +112,7 @@ test('@id:companies-73-12 a cycle, a place that is inactive and two siblings wit
   expect(await snapshot(owner, slug)).toEqual(withTwin)
 })
 
-test('@id:companies-73-16 the company, the root, is neither renamed nor moved through the API', async () => {
+test('@id:companies-73-16 the company, the root, is neither renamed, moved nor deactivated through the API', async () => {
   const { owner, company, tree } = await ownNorthwind()
   const before = await snapshot(owner, company.slug)
 
@@ -125,6 +125,18 @@ test('@id:companies-73-16 the company, the root, is neither renamed nor moved th
     code: 'companies.forbidden',
   })
   await expectProblem(await unitsApi(owner, company.slug).move(company.id, tree.sedeSur), {
+    status: 403,
+    code: 'companies.forbidden',
+  })
+  await expectProblem(await unitsApi(owner, company.slug).deactivate(company.id), {
+    status: 403,
+    code: 'companies.forbidden',
+  })
+  await expectProblem(await unitsApi(owner, company.slug).deactivatePreview(company.id), {
+    status: 403,
+    code: 'companies.forbidden',
+  })
+  await expectProblem(await unitsApi(owner, company.slug).reactivate(company.id), {
     status: 403,
     code: 'companies.forbidden',
   })
@@ -174,6 +186,9 @@ for (const role of ['member', 'viewer'] as const) {
       forbidden,
     )
     await expectProblem(await unitsApi(reader, slug).access(tree.sedeNorte), forbidden)
+    await expectProblem(await unitsApi(reader, slug).deactivatePreview(tree.sedeNorte), forbidden)
+    await expectProblem(await unitsApi(reader, slug).deactivate(tree.almacenNorte), forbidden)
+    await expectProblem(await unitsApi(reader, slug).reactivate(tree.almacenNorte), forbidden)
 
     expect(await snapshot(owner, slug)).toEqual(before)
   })
@@ -203,6 +218,10 @@ test('@id:companies-73-18 an admin of Sede Norte changes inside it, never Sede N
   )
   expect((await unitsApi(admin, slug).access(tree.sedeNorte)).status()).toBe(200)
   expect((await unitsApi(admin, slug).access(tree.oficinaNorte)).status()).toBe(200)
+  // Deactivates and reactivates inside Sede Norte, and sees what it would change.
+  expect((await unitsApi(admin, slug).deactivatePreview(tree.oficinaNorte)).status()).toBe(200)
+  expect((await unitsApi(admin, slug).deactivate(tree.oficinaNorte)).status()).toBe(200)
+  expect((await unitsApi(admin, slug).reactivate(tree.oficinaNorte)).status()).toBe(200)
   const before = await snapshot(owner, slug)
 
   await expectProblem(
@@ -227,6 +246,13 @@ test('@id:companies-73-18 an admin of Sede Norte changes inside it, never Sede N
   await expectProblem(await unitsApi(admin, slug).move(tree.almacenSur, tree.finanzas), forbidden)
   await expectProblem(await unitsApi(admin, slug).access(tree.sedeSur), forbidden)
   await expectProblem(await unitsApi(admin, slug).access(tree.finanzas), forbidden)
+  await expectProblem(await unitsApi(admin, slug).deactivatePreview(tree.sedeNorte), forbidden)
+  await expectProblem(await unitsApi(admin, slug).deactivate(tree.sedeNorte), forbidden)
+  await expectProblem(await unitsApi(admin, slug).deactivatePreview(tree.sedeSur), forbidden)
+  await expectProblem(await unitsApi(admin, slug).deactivate(tree.sedeSur), forbidden)
+  await expectProblem(await unitsApi(admin, slug).deactivate(tree.almacenSur), forbidden)
+  await expectProblem(await unitsApi(admin, slug).deactivate(tree.finanzas), forbidden)
+  await expectProblem(await unitsApi(admin, slug).reactivate(tree.sedeSur), forbidden)
 
   expect(await snapshot(owner, slug)).toEqual(before)
 })
@@ -263,6 +289,9 @@ for (const address of ['Northwind Logistics', 'Contoso'] as const) {
       await unitsApi(api, slug).create({ parentId: contosoNorte, name: 'Intrusa', kind: 'Área' }),
       notFound,
     )
+    await expectProblem(await unitsApi(api, slug).deactivatePreview(contosoNorte), notFound)
+    await expectProblem(await unitsApi(api, slug).deactivate(contosoNorte), notFound)
+    await expectProblem(await unitsApi(api, slug).reactivate(contosoNorte), notFound)
 
     expect(await snapshot(contoso.owner, contoso.company.slug)).toEqual(before)
     expect(

@@ -36,7 +36,7 @@ type UnitRow = { id: string; parentId: string | null; name: string }
 const random = () => crypto.randomUUID().slice(0, 8)
 
 // The project's baseURL, for contexts made by hand, which do not inherit it.
-function baseUrl() {
+export function baseUrl() {
   const { baseURL } = test.info().project.use
   return baseURL ? { baseURL } : {}
 }
@@ -163,7 +163,7 @@ export async function addPeople(
   return rows.map((row) => row.email)
 }
 
-// An inactive unit, as deactivating will leave it (#73's second part brings the action).
+// An inactive unit alone, written into the database: the state a screen test starts from.
 export async function deactivate(company: Company, unitId: string) {
   await sql(
     'shard-1-local',
