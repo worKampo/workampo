@@ -18,6 +18,7 @@ export function SuggestInput({
   value,
   suggestions,
   maxLength,
+  readOnly,
   onChange,
   onPick,
   onCommit,
@@ -27,6 +28,7 @@ export function SuggestInput({
   value: string
   suggestions: string[]
   maxLength?: number | undefined
+  readOnly?: boolean
   onChange: (text: string) => void
   onPick?: (text: string) => void
   onCommit?: (text: string, via: 'enter' | 'blur') => void
@@ -45,6 +47,8 @@ export function SuggestInput({
     onPick?.(text)
   }
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    // The Enter that confirms an IME composition belongs to the composition, not to the field.
+    if (event.nativeEvent.isComposing) return
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
       const step = event.key === 'ArrowDown' ? 1 : -1
@@ -61,7 +65,12 @@ export function SuggestInput({
         event.stopPropagation()
         setOpen(false)
         setActive(-1)
-      } else onCancel?.()
+      } else if (onCancel) {
+        // The Esc is the field's: the dialog around it must not take it as its own and close.
+        event.preventDefault()
+        event.stopPropagation()
+        onCancel()
+      }
     }
   }
 
@@ -79,6 +88,7 @@ export function SuggestInput({
         dir="auto"
         value={value}
         maxLength={maxLength}
+        readOnly={readOnly}
         onChange={(event) => {
           setOpen(true)
           setActive(-1)

@@ -50,7 +50,7 @@ export function MoveDialog({
   const from = placeName(units.items, unit.parentId)
   const root = units.items.find((row) => row.id === unit.parentId)?.isRoot
   const confirm = () => {
-    if (same || !parentId) return
+    if (same || !parentId || !preview.isSuccess) return
     move.mutate(
       { id, parentId },
       {
@@ -70,7 +70,11 @@ export function MoveDialog({
           <Button variant="secondary" onClick={onClose}>
             {t('move.cancel')}
           </Button>
-          <Button disabled={same} aria-busy={move.isPending || undefined} onClick={confirm}>
+          <Button
+            disabled={same || !preview.isSuccess}
+            aria-busy={move.isPending || undefined}
+            onClick={confirm}
+          >
             {t('move.submit')}
           </Button>
         </>
@@ -106,6 +110,18 @@ export function MoveDialog({
           )}
         </Stack>
       </Banner>
+      {!same && preview.isError && (
+        <Banner
+          variant="negative"
+          action={
+            <Button variant="secondary" size="small" onClick={() => void preview.refetch()}>
+              {t('page.retry')}
+            </Button>
+          }
+        >
+          {t('move.preview_error')}
+        </Banner>
+      )}
     </PlainDialog>
   )
 }

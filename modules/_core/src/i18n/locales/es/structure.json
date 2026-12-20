@@ -153,6 +153,7 @@
     "text": "Cambia quién llega a {{name}}: pierde el acceso quien solo lo tenía por {{place}}, y lo gana quien lo tenga en el nuevo lugar.",
     "loses": "Pierden el acceso: {{names}}.",
     "gains": "Lo ganan: {{names}}.",
+    "preview_error": "No se ha podido comprobar quién gana o pierde el acceso, y sin eso no se puede mover.",
     "moved": "{{name}} está ahora dentro de {{place}}"
   },
   "access": {

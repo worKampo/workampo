@@ -1,20 +1,18 @@
 import { getRouteApi } from '@tanstack/react-router'
 import { Button } from '@workampo/ui/actions'
 import { Text } from '@workampo/ui/content'
-import { Banner, EmptyState, SkeletonList } from '@workampo/ui/feedback'
+import { EmptyState, SkeletonList } from '@workampo/ui/feedback'
 import { Page } from '@workampo/ui/layout'
 import { useCallback, useEffect, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { ApiError } from '#app/use-cases/_shared/api-error'
 import { useUnits } from '#app/use-cases/companies/units/list-units/list-units.hook'
 import { useDocumentTitle } from '../../../_shared/document-title/document-title'
 import { useRouteDrawer } from '../../../_shared/drawer/route-drawer'
-import { Stack } from '../../../_shared/layout/stack'
-import { Reference } from '../../../_shared/system-pages/reference'
 import { useToast } from '../../../_shared/toast/toast'
 import { UnitCreateDrawer } from './drawer/unit-create-drawer'
 import { UnitDrawer } from './drawer/unit-drawer'
 import { UnitsList } from './list/units-list'
+import { LoadError } from './load-error'
 import { MoveDialog } from './move/move-dialog'
 import { StructureIcons } from './structure-icons'
 
@@ -45,25 +43,12 @@ export function StructurePage() {
   const onMove = useCallback((id: string) => setMoving(id), [])
 
   const title = t('page.title')
-  if (units.isError) {
-    const reference = units.error instanceof ApiError ? units.error.reference : undefined
+  // A failed refetch with the data in hand keeps the page (an open drawer keeps what was typed): the notice goes
+  // with the notices; only a load with nothing to show is the whole error.
+  if (!units.data && units.isError) {
     return (
       <Page title={title}>
-        <Banner
-          variant="negative"
-          action={
-            <Button variant="secondary" size="small" onClick={() => void units.refetch()}>
-              {t('page.retry')}
-            </Button>
-          }
-        >
-          <Stack>
-            <span>
-              <strong>{t('page.load_error')}</strong> {t('page.load_error_detail')}
-            </span>
-            {reference && <Reference reference={reference} />}
-          </Stack>
-        </Banner>
+        <LoadError error={units.error} onRetry={() => void units.refetch()} />
       </Page>
     )
   }
@@ -89,6 +74,7 @@ export function StructurePage() {
   // explanation is not a banner).
   const notices = (
     <>
+      {units.isError && <LoadError error={units.error} onRetry={() => void units.refetch()} />}
       {!canCreate && (
         <Text size="xs" tone="muted">
           {t('page.read_only')}

@@ -46,14 +46,25 @@ export function matches(row: UnitRow, state: ListState): boolean {
   })
 }
 
+// Whether anything but the company matches: the company row is only an ancestor the list keeps for a match.
+export const hasResults = (rows: UnitRow[], state: ListState) =>
+  rows.some((row) => !row.isRoot && matches(row, state))
+
+// The counters have no prototype: a kind named `constructor` or `__proto__` is a plain key.
+const bucketOf = (): Record<string, number> => Object.create(null)
+
 export function countsOf(rows: UnitRow[]) {
-  const counts: Record<string, Record<string, number>> = { kind: {}, state: {}, admin: {} }
+  const counts: Record<string, Record<string, number>> = {
+    kind: bucketOf(),
+    state: bucketOf(),
+    admin: bucketOf(),
+  }
   for (const row of rows) {
     if (row.isRoot) continue
     for (const [group, of] of Object.entries({ ...OF, state: stateOf })) {
-      const bucket = counts[group] ?? {}
+      const bucket = counts[group] ?? bucketOf()
       const value: string = of(row)
-      if (value === HIDDEN) continue
+      if (group === 'admin' && value === HIDDEN) continue
       bucket[value] = (bucket[value] ?? 0) + 1
       counts[group] = bucket
     }

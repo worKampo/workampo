@@ -19,3 +19,7 @@ export function useMounted() {
   }, [])
   return mounted
 }
+
+// What a text is compared and saved as: trimmed, and with the spaces inside collapsed to one unless the datum keeps them.
+export const normalizer = (keepSpaces: boolean) => (value: string) =>
+  keepSpaces ? value.trim() : value.trim().replace(/\s+/g, ' ')

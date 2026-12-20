@@ -3,11 +3,11 @@ import { Avatar } from '@workampo/ui/content'
 import { AutoField, DataField } from '@workampo/ui/forms'
 import { useTranslation } from 'react-i18next'
 import type { UnitList, UnitRow } from '#app/use-cases/companies/units/units.types'
-import { UNIT_KIND_MAX, UNIT_NAME_MAX } from '#domain/companies/units/unit-name'
 import { Row } from '../../../../_shared/layout/row'
 import { Stack } from '../../../../_shared/layout/stack'
 import { placeName } from '../unit-tree'
 import { AutoSuggestField } from './auto-suggest-field'
+import { KIND_INPUT_MAX, NAME_INPUT_MAX } from './input-limits'
 import { useUnitSaves } from './use-unit-saves'
 
 // «General»: the name and the type save by themselves where the person manages the unit; elsewhere they only read.
@@ -34,8 +34,9 @@ export function UnitGeneral({
       <AutoField
         label={t('record.name')}
         value={row.name}
-        maxLength={UNIT_NAME_MAX}
+        maxLength={NAME_INPUT_MAX}
         readOnly={readOnly}
+        keepSpaces
         labels={labels}
         onSave={saveName}
       />
@@ -44,7 +45,7 @@ export function UnitGeneral({
         value={row.kind}
         suggestions={units.kinds}
         help={t('record.kind_help')}
-        maxLength={UNIT_KIND_MAX}
+        maxLength={KIND_INPUT_MAX}
         readOnly={readOnly}
         onSave={saveKind}
       />

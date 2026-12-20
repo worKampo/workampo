@@ -15,6 +15,12 @@ describe('splitMatch', () => {
     })
   })
 
+  it('finds a Greek name whose final sigma depends on the letters around it', () => {
+    expect(splitMatch('ΟΣ', 'ΟΣ')).toEqual({ before: '', hit: 'ΟΣ', after: '' })
+    expect(splitMatch('Οδός Νότια', 'ΟΔΟΣ')).toEqual({ before: '', hit: 'Οδός', after: ' Νότια' })
+    expect(splitMatch('ΟΣΟ', 'ΟΣ')).toEqual({ before: '', hit: 'ΟΣ', after: 'Ο' })
+  })
+
   it('marks only the first match', () => {
     expect(splitMatch('Sede Sur', 'se')).toEqual({ before: '', hit: 'Se', after: 'de Sur' })
   })

@@ -12,10 +12,12 @@ import { useToast } from '../../../../_shared/toast/toast'
 export function useCreateUnitForm({
   slug,
   firstParent,
+  locked,
   onCreated,
 }: {
   slug: string
   firstParent: string
+  locked: boolean
   onCreated: () => void
 }) {
   const { t } = useTranslation('structure')
@@ -30,7 +32,7 @@ export function useCreateUnitForm({
   })
 
   const submit = form.handleSubmit(({ name, kind }) => {
-    if (create.isPending) return
+    if (create.isPending || locked) return
     const signature = JSON.stringify([parentId, name, kind])
     if (attempt.current?.signature !== signature) {
       attempt.current = { signature, key: crypto.randomUUID() }

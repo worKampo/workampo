@@ -153,6 +153,7 @@
     "text": "Canvia qui arriba a {{name}}: perd l’accés qui només el tenia per {{place}}, i el guanya qui el tingui al lloc nou.",
     "loses": "Perden l’accés: {{names}}.",
     "gains": "El guanyen: {{names}}.",
+    "preview_error": "No s’ha pogut comprovar qui guanya o perd l’accés, i sense això no es pot moure.",
     "moved": "{{name}} ara és dins de {{place}}"
   },
   "access": {

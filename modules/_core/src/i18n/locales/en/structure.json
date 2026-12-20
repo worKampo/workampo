@@ -153,6 +153,7 @@
     "text": "This changes who reaches {{name}}: whoever had it only through {{place}} loses access, and whoever has it in the new place gains it.",
     "loses": "Lose access: {{names}}.",
     "gains": "Gain it: {{names}}.",
+    "preview_error": "We could not check who gains or loses access, and without that the unit cannot be moved.",
     "moved": "{{name}} is now inside {{place}}"
   },
   "access": {

@@ -1,12 +1,13 @@
 import { Text } from '@workampo/ui/content'
 import { Field, Form, Input, UnitPicker } from '@workampo/ui/forms'
+import { useRef } from 'react'
 import { Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import type { UnitList } from '#app/use-cases/companies/units/units.types'
-import { UNIT_KIND_MAX, UNIT_NAME_MAX } from '#domain/companies/units/unit-name'
 import { RouteDrawer, useRouteDrawer } from '../../../../_shared/drawer/route-drawer'
 import { SuggestInput } from '../../../../_shared/suggest/suggest-input'
 import { placeName, placeOptions } from '../unit-tree'
+import { KIND_INPUT_MAX, NAME_INPUT_MAX } from './input-limits'
 import { useCreateUnitForm } from './use-create-unit-form'
 
 const FORM_ID = 'create-unit'
@@ -25,15 +26,23 @@ export function UnitCreateDrawer({
   const { t } = useTranslation('structure')
   const { close } = useRouteDrawer('new')
   const options = placeOptions({ rows: units.items, companyNote: t('create.company_note') })
+  // Where the person could create is remembered: if they lose the last place (a 403 refreshes the list), the form
+  // stays with what they typed, read-only, instead of vanishing with it.
+  const kept = useRef<{ options: typeof options; firstParent: string } | null>(null)
   const first = options.find((option) => option.id === initialParent) ?? options[0]
-  if (!first) return null
+  if (first && !kept.current) kept.current = { options, firstParent: first.id }
+  const shown = first
+    ? { options, firstParent: kept.current?.firstParent ?? first.id }
+    : kept.current
+  if (!shown) return null
 
   return (
     <CreateForm
       slug={slug}
       units={units}
-      options={options}
-      firstParent={first.id}
+      options={shown.options}
+      firstParent={shown.firstParent}
+      locked={!first}
       onCreated={close}
     />
   )
@@ -44,18 +53,21 @@ function CreateForm({
   units,
   options,
   firstParent,
+  locked,
   onCreated,
 }: {
   slug: string
   units: UnitList
   options: ReturnType<typeof placeOptions>
   firstParent: string
+  locked: boolean
   onCreated: () => void
 }) {
   const { t } = useTranslation('structure')
   const { form, submit, parentId, setParentId, isPending, dirty, fieldError } = useCreateUnitForm({
     slug,
     firstParent,
+    locked,
     onCreated,
   })
 
@@ -63,6 +75,7 @@ function CreateForm({
     <RouteDrawer
       param="new"
       type="form"
+      readOnly={locked}
       title={t('create.title')}
       meta={
         <Text size="xs" tone="muted">
@@ -81,7 +94,8 @@ function CreateForm({
           {(control) => (
             <Input
               {...control}
-              maxLength={UNIT_NAME_MAX}
+              maxLength={NAME_INPUT_MAX}
+              readOnly={locked}
               dir="auto"
               autoComplete="off"
               {...form.register('name')}
@@ -98,7 +112,8 @@ function CreateForm({
                   control={control}
                   value={field.value}
                   suggestions={units.kinds}
-                  maxLength={UNIT_KIND_MAX}
+                  maxLength={KIND_INPUT_MAX}
+                  readOnly={locked}
                   onChange={field.onChange}
                 />
               )}

@@ -1,7 +1,7 @@
 import type { ListState } from '@workampo/ui/data'
 import { describe, expect, it } from 'vitest'
 import type { UnitRow } from '#app/use-cases/companies/units/units.types'
-import { countsOf, matches, onlyActive, stateTest } from './unit-filters'
+import { countsOf, hasResults, matches, onlyActive, stateTest } from './unit-filters'
 
 const row = (over: Partial<UnitRow>): UnitRow =>
   ({
@@ -69,5 +69,26 @@ describe('structure list filters', () => {
     ])
     expect(counts.kind).toEqual({ Sede: 1, Área: 1 })
     expect(counts.state).toEqual({ active: 1, off: 1 })
+  })
+
+  it('counts a kind named like «hidden» or like an inherited property, and only leaves hidden out of the administrator group', () => {
+    const counts = countsOf([
+      row({ id: 'a', kind: 'hidden' }),
+      row({ id: 'b', kind: 'constructor' }),
+      row({ id: 'c', kind: '__proto__' }),
+      row({ id: 'd', kind: 'constructor', hasAdmin: undefined }),
+    ])
+    expect(counts.kind?.hidden).toBe(1)
+    expect(counts.kind?.constructor).toBe(2)
+    expect(Object.entries(counts.kind ?? {})).toContainEqual(['__proto__', 1])
+    expect(counts.admin).toEqual({ without: 3 })
+  })
+
+  it('has no results when only the company would match, so «no results» shows instead of a lone company', () => {
+    const company = row({ id: 'root', isRoot: true, kind: '', hasAdmin: false })
+    const state = { ...initial(), f: { admin: ['without'] } }
+    expect(matches(company, state)).toBe(true)
+    expect(hasResults([company, row({ id: 'a', hasAdmin: true })], state)).toBe(false)
+    expect(hasResults([company, row({ id: 'b', hasAdmin: false })], state)).toBe(true)
   })
 })

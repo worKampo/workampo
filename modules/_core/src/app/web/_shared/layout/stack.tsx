@@ -7,5 +7,5 @@ export function Stack({
   gap = 'none',
   ...props
 }: ComponentProps<'div'> & { gap?: keyof typeof GAPS }) {
-  return <div className={`flex min-w-0 flex-col ${GAPS[gap]}`} {...props} />
+  return <div className={`flex min-w-0 flex-col wrap-anywhere ${GAPS[gap]}`} {...props} />
 }

@@ -8,7 +8,7 @@ import {
 import { Page } from '@workampo/ui/layout'
 import { type ReactNode, useState } from 'react'
 import type { UnitList } from '#app/use-cases/companies/units/units.types'
-import { countsOf, matches, onlyActive } from './unit-filters'
+import { countsOf, hasResults, onlyActive } from './unit-filters'
 import { useUnitListConfig } from './unit-list-config'
 import { useListLabels } from './use-list-labels'
 
@@ -37,7 +37,7 @@ export function UnitsList({
   const [state, setState] = useState<ListState>(() => defaultListState(config))
   const [figuresOpen, setFiguresOpen] = useFiguresOpen('structure')
   // Nothing matches: the list shows «no results» instead of the ancestors it would keep dimmed.
-  const some = units.items.some((row) => matches(row, state))
+  const some = hasResults(units.items, state)
   const rows = onlyActive(state) ? units.items.filter((row) => row.isActive) : units.items
   const data = {
     items: some ? rows : [],
