@@ -293,7 +293,7 @@ The direction follows the side the menu really opens on (`data-side`), so a menu
 - The last step of anything that cannot be undone is a filled red **danger** button (ticket 209).
 - **Focus after removing** (note 561): a deleted row or record no longer exists to take the focus back. After removing from a row's menu, the bulk bar or a record's panel, the focus goes to the name link of the next row; with none, the previous row; with no row left, the list's title (the page's `h1`, `tabIndex={-1}`). A record's panel closes first. The toast says what happened.
 - **Immediate removal** (note 561): once confirmed, the row leaves at once with the fold effect of the [motion](#motion) rule, before the server answers. If it fails, the row comes back to its place, and an error toast says «No se ha podido eliminar X. Comprueba la conexión y vuelve a intentarlo.» with «Reintentar» (8 s, like any error toast). In a bulk action, the rows that failed stay selected in amber (see [feedback](#feedback-and-status-colour)).
-- **«Deshacer»** (note 561): a toast with «Deshacer» lasts 8 s, not the usual 4, and holds while hovered or focused; one at a time, as any toast. «Deshacer» saves the previous value as any normal edit. If that fails, an error toast says «No se ha podido deshacer. Vuelve a intentarlo.» with «Reintentar», and the screen shows what the server has. Once the toast is gone there is no undo.
+- **«Deshacer»** (note 561): a toast with «Deshacer» lasts 8 s, not the usual 4, and holds while hovered or focused; one at a time, as any toast. **Not built to this yet:** the app's `useToastLifecycle` gives every success 4 s, with or without an action; it changes with the first «Deshacer» that ships (note 561, part 4). «Deshacer» saves the previous value as any normal edit. If that fails, an error toast says «No se ha podido deshacer. Vuelve a intentarlo.» with «Reintentar», and the screen shows what the server has. Once the toast is gone there is no undo.
 
 ## Screen states
 
@@ -318,7 +318,7 @@ The worKampo logo is only for entry and system screens (card screens, system pag
 
 ### Where the 404 goes
 
-(Note 561, the person, 2026-12-19: «Sí, con las tuyas».) Inside the shell for every route of a company (`/c/$slug/...`): a path that does not exist there, or a record outside the person's branch, shows the in-app [error block](components.md#error-block) (blue compass, «Página no encontrada») with the menu around it, as the [app shell](#app-shell) already says. The [system page](components.md#system-page) 404, outside the shell, is only for a path with no company: no session, or a company that does not exist or that the person does not belong to (the same page for both, so it never says which). This replaces the two rules that said otherwise.
+(Note 561, the person, 2026-12-19: «Sí, con las tuyas».) Inside the shell for every route of a company (`/c/$slug/...`): a path that does not exist there, or a record outside the person's branch, shows the in-app [error block](components.md#error-block) (blue compass, «Página no encontrada») with the menu around it, as the [app shell](#app-shell) already says. Without a session, a company route goes to sign-in and comes back to it afterwards, as the [access spec](../../modules/_core/docs/access.md) says; it is never a 404. The [system page](components.md#system-page) 404, outside the shell, is only for a path outside `/c/$slug`, and, with a session, for a company that does not exist or that the person does not belong to (the same page for both, so it never says which). This replaces the two rules that said otherwise.
 
 ### State that fills the content area
 
@@ -342,7 +342,7 @@ The worKampo logo is only for entry and system screens (card screens, system pag
 (Note 561.) A list with no rows:
 
 - **First use** (no records and no filters): the [empty state](components.md#empty-state) takes the **place of the table's frame**; the figures, toolbar, bulk bar and pager are not drawn. The page head stays, with its primary action, and the empty state repeats it as its one action.
-- **No results** (search or filters active): the figures and the toolbar stay, so the person can change the query; the empty state takes the table's place, with «Quitar filtros»; the pager is not drawn; the figures show their zeros.
+- **No results** (search or filters active): the figures and the toolbar stay, so the person can change the query; the empty state takes the table's place, with «Quitar filtros»; the pager is not drawn; the figures keep the `counts` the server sent (they count every row the person may see, without search or filters), not zeros forced by the screen.
 - It is not centred in the height: it sits where the table would. Only a page whose whole content is an empty state [fills the area](#state-that-fills-the-content-area).
 
 ### Notices
