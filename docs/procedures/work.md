@@ -198,6 +198,16 @@ The card of a PRD follows its tickets ([PRD lifecycle](../process/cycle.md#prd-l
 - `close` does it also for a ticket with `pr:more`, which it leaves open ([several PRs](#several-prs-per-ticket)).
 - `close` does it before deciding on the PRD, and then reads the main folder's `project.yaml`, so a PRD the merged PR made permanent (`work.unorderedPrds`) is not closed (ticket 514). When `master` is left as it is, it decides with the `project.yaml` it started with, and says so.
 
+## Commit
+
+Every commit of a session is made with `pnpm work commit <type> <scope|-> "<subject>"` ([#576](https://github.com/worKampo/workampo/issues/576)), never with `git commit -m`. Code: [`scripts/work/commit/`](../../scripts/work/commit/commit.mjs).
+
+- **The agent gives only what cannot be deduced**: the type, the scope (`-` for none) and the subject; a body with `--body-file <f>`, the co-author line with `--co-author "<name> <email>"`.
+- **The command adds the rest**: the subject starts in lower case (unless its first word is an acronym or a name such as `ADR-0093` or `SystemPage`) and loses its final full stop; the header stays within 100 characters; the trailers go in one final paragraph: `Refs: #<ticket of the branch>`, `PRD: #<its parent>` (read once from GitHub when the folder's `.work/tasks.md` is the ticket's, then kept in the branch's git config), `Task: <the task marked doing>` (or `--task T3`).
+- **In a direct-path batch**, `--note <n>` names the note of the commit in its body, in plain text (`Note <n> of the batch.`); `Refs:` stays the branch's note, the first of the batch ([traceability](traceability.md)).
+- **It checks the message first**, with the same function as the `commit-msg` hook (`lintMessage` in `scripts/git/commit-msg.mjs`), and only then runs `git commit -F -` with its hooks: a bad message fails in a second, not after the pre-commit's tests. The pre-commit is never skipped. `--dry-run` prints the message.
+- **The net**: a Claude Code hook before `Bash` and `PowerShell` (`.claude/hooks/commit-message.mjs`) checks a `git commit` whose message is in `-m` or `-F` with the same function and stops it with the reason. With no message at hand (an editor, `--amend --no-edit`, a message the shell builds) it does nothing, and `commit-msg` stays the net.
+
 ## Several PRs per ticket
 
 A large ticket is delivered in several PRs in a row to `master`, each a part that works on its own with at most 100 reviewable files ([cycle](../process/cycle.md#several-prs-per-ticket), [ADR-0102](../adr/0102-no-customers-mode-and-fewer-stops.md)). The mark is the issue label `pr:more`. Code: [`scripts/work/parts/parts.mjs`](../../scripts/work/parts/parts.mjs).

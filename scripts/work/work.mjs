@@ -18,6 +18,7 @@ import { parse } from 'yaml'
 import { boardMove } from './board-move/board-move.mjs'
 import { boardSort } from './board-sort/board-sort.mjs'
 import { close } from './close/close.mjs'
+import { commit, parseCommitArgs } from './commit/commit.mjs'
 import { assertIdentity, ensureAppToken } from './github/identity.mjs'
 import { inbox } from './inbox/inbox.mjs'
 import { issueComment, issueCreate, issueEdit } from './issue/issue.mjs'
@@ -123,7 +124,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     isInteractive: process.stdin.isTTY && process.stdout.isTTY,
   }
   const main = async () => {
-    const args = parseArgs(process.argv.slice(2))
+    const [first, ...rest] = process.argv.slice(2)
+    // commit takes words, not issue numbers: it parses its own arguments.
+    const args = first === 'commit' ? parseCommitArgs(rest) : parseArgs(process.argv.slice(2))
     const config = parse(readFileSync(join(ROOT, 'project.yaml'), 'utf8'))
     const commands = {
       help: () => help(io, config),
@@ -134,6 +137,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       next,
       order,
       pr,
+      commit,
       close,
       sync: syncMaster,
       verify,
@@ -153,7 +157,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       progress,
       merge,
     }
-    if (!['help', 'run'].includes(args.command)) ensureAppToken(io)
+    // commit asks for the token only when it reads a ticket's PRD the first time.
+    if (!['help', 'run', 'commit'].includes(args.command)) ensureAppToken(io)
     // A GH_TOKEN already set is not trusted: the write verbs check it is the App's.
     if (
       ['issue', 'board', 'block', 'sub-issue', 'progress', 'merge'].includes(args.command) &&

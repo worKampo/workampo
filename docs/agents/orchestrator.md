@@ -81,7 +81,7 @@ A subagent is always launched with its type (`subagent_type`: `test-designer`, `
 
 - Run the waves of `.work/tasks.md` in order; tasks marked `[P]` in parallel, one implementer subagent per task. Parallel reading is free; parallel writing only as the waves allow.
 - Before running, check dependencies, cycles and overlapping `Touches` with `pnpm plan:check` ([planning](../procedures/planning.md)). Hot spots always in sequence ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
-- After each wave: `pnpm check:staged` green on what the wave touched (the pre-commit's check; the full `pnpm check` runs in `pnpm work pr`), then one commit per task, in task order, with the trailers of [traceability](../procedures/traceability.md). Subagents never commit.
+- After each wave: `pnpm check:staged` green on what the wave touched (the pre-commit's check; the full `pnpm check` runs in `pnpm work pr`), then one commit per task, in task order, with [`pnpm work commit`](../procedures/work.md#commit), which adds the trailers of [traceability](../procedures/traceability.md) and checks the message before the pre-commit. Subagents never commit.
 - Commits touching `e2e/acceptance/` go before any commit touching another path; before them only commits that touch `docs/`, a module's `docs/` and `.work/`; a later one needs the `Reopen: <comment-id>` trailer ([testing](../procedures/testing.md#acceptance-scenarios)).
 
 ## Brief

@@ -1,3 +1,4 @@
+import { COMMIT_HELP } from './commit/commit.mjs'
 import { MERGE_HELP } from './merge/merge.mjs'
 import { REVIEW_HELP } from './review/review.mjs'
 import { RUN_HELP, VERIFY_HELP } from './verify/verify.mjs'
@@ -15,6 +16,7 @@ export const HELP = `Usage: pnpm work <command> [args]
                           --by-person) print the person's command to open it, then run pr again (with --part again on a partial PR).
                           --part: more PRs of the ticket follow (label pr:more); without it, this is the last PR.
                           Once the PR is open a rerun changes neither the specs nor the label
+${COMMIT_HELP}
   close <n> [--learning "<text>"] [--dry-run]
                           Close the issue as completed, move the card to Done, then sync
   sync [--dry-run]        Fast-forward the main folder's master to origin/master, only when it is

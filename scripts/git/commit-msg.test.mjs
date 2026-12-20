@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { refsTicket } from '../../commitlint.config.mjs'
-import { currentBranch, ticketEnv } from './commit-msg.mjs'
+import { currentBranch, lintMessage, ticketEnv } from './commit-msg.mjs'
 
 test('a ticket branch passes its number to commitlint', () => {
   assert.deepEqual(ticketEnv('feature/198-the-local-commit-msg-hook'), { TICKET: '198' })
@@ -70,4 +70,24 @@ test('inside a worktree hook the test leaves the real repo as it is', () => {
       else process.env[key] = value
   }
   assert.equal(git('-C', 'main', 'config', '--get', 'core.bare'), 'false')
+})
+
+test("lintMessage is the hook's check: the config, the branch ticket and git comments", async () => {
+  assert.equal((await lintMessage('feat(x): y\n\nRefs: #5\n', { ticket: '5' })).valid, true)
+  assert.equal(
+    (await lintMessage('feat(x): y\n\n# a git comment\nRefs: #5\n', { ticket: '5' })).valid,
+    true,
+  )
+  const upper = await lintMessage('feat(x): Empresa y\n\nRefs: #5\n', { ticket: '5' })
+  assert.equal(upper.valid, false)
+  assert.ok(upper.errors.some((error) => error.startsWith('subject-case')))
+  const other = await lintMessage('feat(x): y\n\nRefs: #6\n', { ticket: '5' })
+  assert.ok(other.errors.some((error) => error.startsWith('refs-ticket')))
+})
+
+test('a valid message is checked in well under a second once the config is loaded', async () => {
+  await lintMessage('feat: warm\n\nRefs: #5\n', { ticket: '5' })
+  const start = performance.now()
+  await lintMessage('feat(x): y\n\nRefs: #5\n', { ticket: '5' })
+  assert.ok(performance.now() - start < 1000)
 })
