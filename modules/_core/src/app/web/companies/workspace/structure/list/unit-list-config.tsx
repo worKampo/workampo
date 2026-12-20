@@ -24,6 +24,8 @@ type Handlers = {
   onOpen: (id: string) => void
   onAddInside: (id: string) => void
   onMove: (id: string) => void
+  onDeactivate: (id: string) => void
+  onReactivate: (id: string) => void
 }
 
 // The list's declaration: columns, filters, figures and the tree, from the answer of the API and the person's scope.
@@ -40,10 +42,11 @@ const adminsCell = (row: UnitRow, { none, from }: AdminTexts) => {
 
 export function useUnitListConfig(units: UnitList, handlers: Handlers): ListConfig<UnitRow> {
   const { t } = useTranslation('structure')
-  const { onOpen, onAddInside, onMove } = handlers
+  const { onOpen, onAddInside, onMove, onDeactivate, onReactivate } = handlers
   const sees = units.scope.manageAnywhere || units.scope.branch !== null
 
   return useMemo(() => {
+    const byId = new Map(units.items.map((row) => [row.id, row]))
     const inside = new Map<string, number>()
     for (const row of units.items) {
       if (row.parentId) inside.set(row.parentId, (inside.get(row.parentId) ?? 0) + 1)
@@ -90,7 +93,16 @@ export function useUnitListConfig(units: UnitList, handlers: Handlers): ListConf
         label: t('list.col_actions'),
         width: 64,
         locked: true,
-        cell: (row) => <UnitRowMenu row={row} onAddInside={onAddInside} onMove={onMove} />,
+        cell: (row) => (
+          <UnitRowMenu
+            row={row}
+            parentActive={byId.get(row.parentId ?? '')?.isActive !== false}
+            onAddInside={onAddInside}
+            onMove={onMove}
+            onDeactivate={onDeactivate}
+            onReactivate={onReactivate}
+          />
+        ),
       },
     ]
 
@@ -174,5 +186,5 @@ export function useUnitListConfig(units: UnitList, handlers: Handlers): ListConf
     }
 
     return config
-  }, [units, sees, t, onOpen, onAddInside, onMove])
+  }, [units, sees, t, onOpen, onAddInside, onMove, onDeactivate, onReactivate])
 }

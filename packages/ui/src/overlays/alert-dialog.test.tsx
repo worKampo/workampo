@@ -108,4 +108,21 @@ describe('AlertDialog', () => {
 
     await waitFor(() => expect(document.activeElement).toBe(opener))
   })
+
+  it('E2 shows a notice between the text and the buttons', async () => {
+    render(
+      <AlertDialog
+        open
+        title={TITLE}
+        description={DESCRIPTION}
+        notice={<p>It could not be checked</p>}
+        actions={<ReloadAction />}
+      />,
+    )
+
+    const dialog = await screen.findByRole('alertdialog')
+    const notice = screen.getByText('It could not be checked')
+    expect(dialog.contains(notice)).toBe(true)
+    expect(notice.parentElement?.className).toContain('px-6')
+  })
 })

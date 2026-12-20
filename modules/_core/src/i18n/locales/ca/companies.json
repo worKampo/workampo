@@ -40,7 +40,8 @@
     "forbidden": "No tens permís per fer això.",
     "unit_name_taken": "Ja hi ha una unitat amb aquest nom al mateix lloc.",
     "unit_move_cycle": "No es pot moure una unitat dins d'ella mateixa ni del que té a dins.",
-    "unit_inactive_parent": "No es pot posar res dins d'una unitat desactivada."
+    "unit_inactive_parent": "No es pot posar res dins d'una unitat desactivada.",
+    "no_access": "Ja no tens accés a aquesta empresa."
   },
   "company_picker": {
     "title": "Tria una empresa",

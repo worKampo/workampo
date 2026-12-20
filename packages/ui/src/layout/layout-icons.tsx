@@ -9,7 +9,7 @@ const svg = {
 } as const
 
 export const LayoutIcons = {
-  // The glyph of a system page by status; add `warning` here when a page needs it.
+  // The glyph of a system page by status; the `warning` one is the lock below.
   negative: (
     <svg aria-hidden="true" {...svg}>
       <path d="M12 3.5 2.8 19.5h18.4z" />

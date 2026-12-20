@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { fakeApi, problem } from '../../_shared/testing/fake-api'
 import {
   createUnit,
+  deactivateUnit,
+  getDeactivatePreview,
   getMovePreview,
   getUnitAccess,
   listUnits,
   moveUnit,
+  reactivateUnit,
   updateUnit,
 } from './units.api'
 
@@ -101,6 +104,41 @@ describe('units api', () => {
 
     await expect(getUnitAccess(client, { slug: 'northwind', id: 'u1' })).rejects.toMatchObject({
       status: 403,
+    })
+  })
+
+  it('@id:companies-73-13 previews how many units turn off and how many people lose their access', async () => {
+    const answer = { units: 3, people: 1 }
+    const { client, sent } = fakeApi(() => Response.json(answer))
+
+    expect(await getDeactivatePreview(client, { slug: 'northwind', id: 'u1' })).toEqual(answer)
+    expect(sent[0]).toMatchObject({ method: 'GET', url: `${BASE}/u1/deactivate-preview` })
+  })
+
+  it('@id:companies-73-13 deactivates a unit with a POST and no body', async () => {
+    const { client, sent } = fakeApi(() => Response.json({}))
+
+    await deactivateUnit(client, { slug: 'northwind', id: 'u1' })
+
+    expect(sent[0]).toMatchObject({ method: 'POST', url: `${BASE}/u1/deactivate` })
+  })
+
+  it('@id:companies-73-14 reactivates a unit with a POST and no body', async () => {
+    const { client, sent } = fakeApi(() => Response.json({}))
+
+    await reactivateUnit(client, { slug: 'northwind', id: 'u1' })
+
+    expect(sent[0]).toMatchObject({ method: 'POST', url: `${BASE}/u1/reactivate` })
+  })
+
+  it('@id:companies-73-15 reactivating under a deactivated unit fails with the unit_inactive_parent code', async () => {
+    const { client } = fakeApi(() =>
+      problem({ status: 409, code: 'companies.unit_inactive_parent' }),
+    )
+
+    await expect(reactivateUnit(client, { slug: 'northwind', id: 'u2' })).rejects.toMatchObject({
+      status: 409,
+      code: 'companies.unit_inactive_parent',
     })
   })
 })

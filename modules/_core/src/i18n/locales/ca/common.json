@@ -45,7 +45,11 @@
     "action": "No tens permís per fer això. Pot ser que el teu accés hagi canviat.",
     "not_found_title": "Això no existeix a <name>{{place}}</name>",
     "not_found_body": "Pot ser que s'hagi esborrat o que l'enllaç estigui mal copiat.",
-    "not_found_code": "Error 404"
+    "not_found_code": "Error 404",
+    "lost_title": "Ja no tens accés a {{company}}",
+    "lost_body": "Continues a l'empresa, però ja no tens accés a cap unitat activa.",
+    "lost_help": "Demana a un administrador que et doni accés en una altra unitat.",
+    "lost_link": "Vés a les meves empreses"
   },
   "new_version": {
     "banner": {

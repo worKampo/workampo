@@ -9,7 +9,7 @@ import { createCompany, newSession, ORIGIN } from './index.test-support'
 const METHODS = ['GET', 'POST', 'PATCH', 'DELETE']
 const BINARY_SINGLETONS = ['logo', 'avatar']
 // Last segments that name a thing rather than a collection: singletons, aliases, collection reads
-// (`availability` checks a slug, `address` gives what surrounds one, `access` and `move-preview` read one unit).
+// (`availability` checks a slug, `address` gives what surrounds one; `access`, `move-preview` and `deactivate-preview` read one unit).
 const SINGLETONS_AND_ALIASES = [
   'me',
   'current',
@@ -17,10 +17,11 @@ const SINGLETONS_AND_ALIASES = [
   'address',
   'access',
   'move-preview',
+  'deactivate-preview',
   ...BINARY_SINGLETONS,
 ]
 // Action verbs (ADR-0098 point 8, methods and actions), POST only; listed, since a verb may end in s (enable-writes).
-const ACTIONS = ['resend', 'move', 'deactivate', 'enable-writes', 'accept']
+const ACTIONS = ['resend', 'move', 'deactivate', 'reactivate', 'enable-writes', 'accept']
 const PARAM_EXCEPTIONS = [':slug', ':token', ':provider']
 const SEGMENT = /^([a-z0-9]+(-[a-z0-9]+)*|:[a-z][a-zA-Z]*)$/
 

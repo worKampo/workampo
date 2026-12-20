@@ -49,6 +49,8 @@
     "actions_of": "Acciones de {{name}}",
     "add_inside": "Añadir unidad dentro",
     "move": "Mover…",
+    "deactivate": "Desactivar…",
+    "reactivate": "Reactivar",
     "col_actions": "Acciones",
     "state_all": "Todas"
   },
@@ -114,6 +116,8 @@
     "saved": "Guardado",
     "inside": "Dentro de",
     "move": "Mover…",
+    "deactivate": "Desactivar {{name}}…",
+    "risky": "Acciones de riesgo",
     "code": "Código",
     "copy_code": "Copiar el código {{code}}",
     "name_saved": "Nombre guardado",
@@ -155,6 +159,21 @@
     "gains": "Lo ganan: {{names}}.",
     "preview_error": "No se ha podido comprobar quién gana o pierde el acceso, y sin eso no se puede mover.",
     "moved": "{{name}} está ahora dentro de {{place}}"
+  },
+  "off": {
+    "title": "¿Desactivar {{name}}?",
+    "units_one": "{{name}} y la unidad que tiene dentro dejan de dar acceso.",
+    "units_other": "{{name}} y las {{count}} unidades que tiene dentro dejan de dar acceso.",
+    "unit_alone": "{{name}} deja de dar acceso.",
+    "people_one": "{{count}} persona pierde el acceso que tenía solo ahí.",
+    "people_other": "{{count}} personas pierden el acceso que tenían solo ahí.",
+    "kept": "No se borra nada: puedes reactivarla cuando quieras y sus accesos vuelven a valer; las unidades de dentro se reactivan una a una.",
+    "loading": "Comprobando qué deja de dar acceso…",
+    "cancel": "Cancelar",
+    "submit": "Desactivar",
+    "preview_error": "No se ha podido comprobar qué deja de dar acceso, y sin eso no se puede desactivar.",
+    "done": "{{name}} desactivada",
+    "back": "{{name}} vuelve a estar activa"
   },
   "access": {
     "heading": "Accesos aquí",

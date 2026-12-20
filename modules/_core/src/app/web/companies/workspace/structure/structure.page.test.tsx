@@ -31,7 +31,7 @@ describe('the Estructura page', () => {
     expect(screen.getByRole('button', { name: 'Nueva unidad' })).toBeTruthy()
   })
 
-  it("@id:companies-73-3 offers only «Añadir unidad dentro» and «Mover…» in a unit's menu", async () => {
+  it("@id:companies-73-3 offers «Añadir unidad dentro», «Mover…» and «Desactivar…» in a unit's menu", async () => {
     open()
     await title()
 
@@ -42,7 +42,7 @@ describe('the Estructura page', () => {
       within(menu)
         .getAllByRole('menuitem')
         .map((item) => item.textContent),
-    ).toEqual(['Añadir unidad dentro', 'Mover…'])
+    ).toEqual(['Añadir unidad dentro', 'Mover…', 'Desactivar…'])
   })
 
   it('@id:companies-73-1 gives the company no menu and no link', async () => {

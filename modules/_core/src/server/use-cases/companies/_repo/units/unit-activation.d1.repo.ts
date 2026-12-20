@@ -1,0 +1,74 @@
+import { and, eq, isNotNull, sql } from 'drizzle-orm'
+import { units } from '#server/db/schema/shard.d1'
+import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
+
+// Turning units off and on. The tree keeps one invariant: an active unit has every unit above it active. Each
+// write checks, inside its own statement, what keeps it, so a concurrent move, deactivation or reactivation
+// makes it write nothing instead of leaving a unit on under one that is off. Every query stays inside the
+// one company.
+export async function unitActivationRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {
+  const db = await shardClient(env, shardId)
+
+  return {
+    // Turns off the unit and every unit inside it, in one statement, by path prefix (never LIKE: a unit
+    // code holds characters it reads as patterns), only while the unit is still at the path read and is
+    // not the root. Those already off are not written. True when something was turned off.
+    deactivate: async ({
+      tenantId,
+      unit,
+      at,
+      by,
+    }: {
+      tenantId: string
+      unit: { id: string; path: string }
+      at: string
+      by: string
+    }) => {
+      const written = await db
+        .update(units)
+        .set({ isActive: false, updatedAt: at, updatedBy: by })
+        .where(
+          and(
+            eq(units.tenantId, tenantId),
+            eq(units.isActive, true),
+            sql`substr(${units.path}, 1, length(${unit.path})) = ${unit.path}`,
+            sql`EXISTS (SELECT 1 FROM core_units u WHERE u.id = ${unit.id} AND u.tenant_id = ${tenantId} AND u.path = ${unit.path} AND u.parent_id IS NOT NULL)`,
+          ),
+        )
+        .returning({ id: units.id })
+
+      return written.length > 0
+    },
+
+    // Turns on only the unit, never the root, and only while the unit above it is on: that check is in
+    // the write itself, so a deactivation arriving first leaves it off. True when it was turned on.
+    reactivate: async ({
+      tenantId,
+      unit,
+      at,
+      by,
+    }: {
+      tenantId: string
+      unit: { id: string; path: string }
+      at: string
+      by: string
+    }) => {
+      const written = await db
+        .update(units)
+        .set({ isActive: true, updatedAt: at, updatedBy: by })
+        .where(
+          and(
+            eq(units.id, unit.id),
+            eq(units.tenantId, tenantId),
+            eq(units.path, unit.path),
+            eq(units.isActive, false),
+            isNotNull(units.parentId),
+            sql`EXISTS (SELECT 1 FROM core_units p WHERE p.id = core_units.parent_id AND p.tenant_id = ${tenantId} AND p.is_active = 1)`,
+          ),
+        )
+        .returning({ id: units.id })
+
+      return written.length > 0
+    },
+  }
+}

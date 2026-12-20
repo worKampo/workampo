@@ -8,7 +8,7 @@ import {
 import { Page } from '@workampo/ui/layout'
 import { type ReactNode, useState } from 'react'
 import type { UnitList } from '#app/use-cases/companies/units/units.types'
-import { countsOf, hasResults, onlyActive } from './unit-filters'
+import { countsOf, hasResults, visibleRows } from './unit-filters'
 import { useUnitListConfig } from './unit-list-config'
 import { useListLabels } from './use-list-labels'
 
@@ -23,6 +23,8 @@ export function UnitsList({
   onOpen,
   onAddInside,
   onMove,
+  onDeactivate,
+  onReactivate,
 }: {
   title: string
   units: UnitList
@@ -31,14 +33,22 @@ export function UnitsList({
   onOpen: (id: string) => void
   onAddInside: (id: string) => void
   onMove: (id: string) => void
+  onDeactivate: (id: string) => void
+  onReactivate: (id: string) => void
 }) {
   const labels = useListLabels()
-  const config = useUnitListConfig(units, { onOpen, onAddInside, onMove })
+  const config = useUnitListConfig(units, {
+    onOpen,
+    onAddInside,
+    onMove,
+    onDeactivate,
+    onReactivate,
+  })
   const [state, setState] = useState<ListState>(() => defaultListState(config))
   const [figuresOpen, setFiguresOpen] = useFiguresOpen('structure')
   // Nothing matches: the list shows «no results» instead of the ancestors it would keep dimmed.
   const some = hasResults(units.items, state)
-  const rows = onlyActive(state) ? units.items.filter((row) => row.isActive) : units.items
+  const rows = visibleRows(units.items, state)
   const data = {
     items: some ? rows : [],
     total: some ? rows.length : 0,

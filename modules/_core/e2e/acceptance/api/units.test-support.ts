@@ -19,7 +19,14 @@ const random = () => crypto.randomUUID().slice(0, 8)
 
 type Company = { id: string; slug: string; name: string }
 type Role = 'owner' | 'admin' | 'member' | 'viewer'
-type UnitRow = { id: string; parentId: string | null; name: string; kind: string; admins?: unknown }
+type UnitRow = {
+  id: string
+  parentId: string | null
+  name: string
+  kind: string
+  isActive: boolean
+  admins?: unknown
+}
 type Tree = Record<
   'sedeNorte' | 'almacenNorte' | 'oficinaNorte' | 'sedeSur' | 'almacenSur' | 'finanzas',
   string
@@ -62,6 +69,7 @@ const unitsPath = (slug: string, path = '') => `/api/t/${slug}/units${path}`
 // The units API of a company, for the person signed in on `api`.
 export function unitsApi(api: APIRequestContext, slug: string) {
   return {
+    list: () => api.get(unitsPath(slug)),
     // A fresh Idempotency-Key each time, unless the caller passes one (a retry).
     create: (data: Record<string, unknown>, key: string = crypto.randomUUID()) =>
       api.post(unitsPath(slug), { headers: { 'Idempotency-Key': key }, data }),
@@ -72,8 +80,15 @@ export function unitsApi(api: APIRequestContext, slug: string) {
     preview: (id: string, parentId: string) =>
       api.get(unitsPath(slug, `/${id}/move-preview?parentId=${parentId}`)),
     access: (id: string) => api.get(unitsPath(slug, `/${id}/access`)),
+    // What deactivating a unit changes: the units that stop giving access and the people who lose it.
+    deactivatePreview: (id: string) => api.get(unitsPath(slug, `/${id}/deactivate-preview`)),
+    deactivate: (id: string) => api.post(unitsPath(slug, `/${id}/deactivate`), { data: {} }),
+    reactivate: (id: string) => api.post(unitsPath(slug, `/${id}/reactivate`), { data: {} }),
   }
 }
+
+// The company's own context: its name and the role of the person, what every company page asks first.
+export const context = (api: APIRequestContext, slug: string) => api.get(`/api/t/${slug}/`)
 
 export async function units(api: APIRequestContext, slug: string) {
   const response = await api.get(unitsPath(slug))
@@ -82,10 +97,10 @@ export async function units(api: APIRequestContext, slug: string) {
   return ((await response.json()) as { items: UnitRow[] }).items
 }
 
-// The tree as a comparable snapshot: who is where, with which name and kind.
+// The tree as a comparable snapshot: who is where, with which name and kind, and whether it is active.
 export async function snapshot(api: APIRequestContext, slug: string) {
   return (await units(api, slug))
-    .map(({ id, parentId, name, kind }) => ({ id, parentId, name, kind }))
+    .map(({ id, parentId, name, kind, isActive }) => ({ id, parentId, name, kind, isActive }))
     .sort((a, b) => a.id.localeCompare(b.id))
 }
 

@@ -1,6 +1,8 @@
 import type { ListQuery } from '@workampo/protocol/list-query'
 // Every TanStack Query key of the companies domain: hooks import them from here, never from each other.
-export const companyContextQueryKey = (slug: string) => ['companies', 'context', slug] as const
+export const companyContextQueryPrefix = ['companies', 'context'] as const
+export const companyContextQueryKey = (slug: string) =>
+  [...companyContextQueryPrefix, slug] as const
 export const slugAvailabilityQueryKey = (slug: string) =>
   ['companies', 'slug-availability', slug] as const
 export const companyAddressQueryKey = ['companies', 'address'] as const

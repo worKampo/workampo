@@ -108,4 +108,36 @@ describe('SystemPage', () => {
 
     expect(main.textContent).not.toContain('Referencia')
   })
+
+  it('E4 a warning page wears the lock in the warning tint and may have no code line', () => {
+    render(
+      <SystemPage
+        status="warning"
+        title="Ya no tienes acceso"
+        body="Sigues en la empresa."
+        actions={<a href="/companies">Ir a mis empresas</a>}
+      />,
+    )
+
+    const icon = screen.getByRole('heading', { level: 1 }).parentElement?.querySelector('svg')
+    expect(icon?.parentElement?.className).toContain('bg-warn-bg')
+    expect(screen.queryByText(/^Error/)).toBeNull()
+    expect(screen.getByRole('link', { name: 'Ir a mis empresas' })).toBeTruthy()
+  })
+  it('E4 the help line goes after the actions, centred', () => {
+    render(
+      <SystemPage
+        status="warning"
+        title="Ya no tienes acceso"
+        body="Sigues en la empresa."
+        actions={<a href="/companies">Ir a mis empresas</a>}
+        help="Pide a un administrador que te dé acceso en otra unidad."
+      />,
+    )
+
+    const link = screen.getByRole('link', { name: 'Ir a mis empresas' })
+    const help = screen.getByText('Pide a un administrador que te dé acceso en otra unidad.')
+    expect(link.compareDocumentPosition(help) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(help.className).toContain('text-center')
+  })
 })

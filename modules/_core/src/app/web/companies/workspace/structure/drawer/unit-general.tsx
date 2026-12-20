@@ -1,4 +1,4 @@
-import { Button } from '@workampo/ui/actions'
+import { Button, RiskyAction, RiskyActions } from '@workampo/ui/actions'
 import { Avatar } from '@workampo/ui/content'
 import { AutoField, DataField } from '@workampo/ui/forms'
 import { useTranslation } from 'react-i18next'
@@ -17,11 +17,13 @@ export function UnitGeneral({
   units,
   row,
   onMove,
+  onDeactivate,
 }: {
   slug: string
   units: UnitList
   row: UnitRow
   onMove: (id: string) => void
+  onDeactivate: (id: string) => void
 }) {
   const { t } = useTranslation('structure')
   const { saveName, saveKind } = useUnitSaves({ slug, id: row.id })
@@ -62,6 +64,13 @@ export function UnitGeneral({
           </Button>
         )}
       </Row>
+      {row.manage && row.isActive && (
+        <RiskyActions label={t('record.risky')}>
+          <RiskyAction onClick={() => onDeactivate(row.id)}>
+            {t('record.deactivate', { name: row.name })}
+          </RiskyAction>
+        </RiskyActions>
+      )}
     </Stack>
   )
 }

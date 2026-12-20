@@ -23,6 +23,9 @@
   "move": {
     "_screen": "The dialog that moves a unit: the new place, what changes about who has access, and the notice after moving."
   },
+  "off": {
+    "_screen": "The confirmation that deactivates a unit (an alert dialog): says how many units stop giving access and how many people lose the access they only had there, and the toasts after deactivating and reactivating."
+  },
   "access": {
     "_screen": "The «Accesos» tab of a unit's record: who has access only here (first five, search, «Ver N más») and who reaches it from a unit above."
   }

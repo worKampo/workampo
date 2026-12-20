@@ -9,6 +9,8 @@ import { useUnits } from '#app/use-cases/companies/units/list-units/list-units.h
 import { useDocumentTitle } from '../../../_shared/document-title/document-title'
 import { useRouteDrawer } from '../../../_shared/drawer/route-drawer'
 import { useToast } from '../../../_shared/toast/toast'
+import { DeactivateDialog } from './deactivate/deactivate-dialog'
+import { useReactivate } from './deactivate/use-reactivate'
 import { UnitCreateDrawer } from './drawer/unit-create-drawer'
 import { UnitDrawer } from './drawer/unit-drawer'
 import { UnitsList } from './list/units-list'
@@ -28,19 +30,22 @@ export function StructurePage() {
   const record = useRouteDrawer('unit')
   const creating = useRouteDrawer('new')
   const [moving, setMoving] = useState<string | null>(null)
-  const [moved, setMoved] = useState<string | null>(null)
+  const [deactivating, setDeactivating] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
   const toast = useToast()
   // After the dialog is gone: a toast mounted inside a modal that closes at once would be lost with it.
   useEffect(() => {
-    if (moved === null) return
-    toast({ tone: 'success', text: moved })
-    setMoved(null)
-  }, [moved, toast])
+    if (notice === null) return
+    toast({ tone: 'success', text: notice })
+    setNotice(null)
+  }, [notice, toast])
+  const reactivate = useReactivate(slug, units.data)
   const { open: openRecord } = record
   const { open: openCreate } = creating
   const onOpen = useCallback((id: string) => openRecord(id), [openRecord])
   const onAddInside = useCallback((id: string) => openCreate(id), [openCreate])
   const onMove = useCallback((id: string) => setMoving(id), [])
+  const onDeactivate = useCallback((id: string) => setDeactivating(id), [])
 
   const title = t('page.title')
   // A failed refetch with the data in hand keeps the page (an open drawer keeps what was typed): the notice goes
@@ -119,12 +124,21 @@ export function StructurePage() {
           onOpen={onOpen}
           onAddInside={onAddInside}
           onMove={onMove}
+          onDeactivate={onDeactivate}
+          onReactivate={reactivate}
         >
           {notices}
         </UnitsList>
       )}
       {record.value !== undefined && (
-        <UnitDrawer key={record.value} slug={slug} units={data} id={record.value} onMove={onMove} />
+        <UnitDrawer
+          key={record.value}
+          slug={slug}
+          units={data}
+          id={record.value}
+          onMove={onMove}
+          onDeactivate={onDeactivate}
+        />
       )}
       {creating.value !== undefined && (
         <UnitCreateDrawer
@@ -142,7 +156,21 @@ export function StructurePage() {
           onClose={() => setMoving(null)}
           onMoved={(text) => {
             setMoving(null)
-            setMoved(text)
+            setNotice(text)
+          }}
+        />
+      )}
+      {deactivating && (
+        <DeactivateDialog
+          slug={slug}
+          units={data}
+          id={deactivating}
+          onClose={() => setDeactivating(null)}
+          onDone={(text) => {
+            // The unit's record, if open, goes with it: a deactivated unit is no longer there to edit.
+            setDeactivating(null)
+            if (record.value === deactivating) record.close()
+            setNotice(text)
           }}
         />
       )}

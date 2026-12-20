@@ -3,11 +3,21 @@
 export class ProblemError<C extends string = string> extends Error {
   readonly code: C
   readonly status: number
+  // Extra fields of the problem body, beside `code`: what the screen needs to word the refusal.
+  readonly fields: Readonly<Record<string, string>> | undefined
 
-  constructor({ code, status }: { code: C; status: number }, options?: ErrorOptions) {
+  constructor(
+    {
+      code,
+      status,
+      fields,
+    }: { code: C; status: number; fields?: Readonly<Record<string, string>> | undefined },
+    options?: ErrorOptions,
+  ) {
     super(code, options)
     this.code = code
     this.status = status
+    this.fields = fields
   }
 }
 
@@ -31,17 +41,22 @@ export function problemJson({
   code,
   status,
   reference,
+  fields,
 }: {
   code: string
   status: number
   reference?: string
+  fields?: Readonly<Record<string, string>> | undefined
 }): Response {
   const title = REASON_PHRASES[status]
 
-  return new Response(JSON.stringify({ type: 'about:blank', title, status, code, reference }), {
-    status,
-    headers: { 'Content-Type': 'application/problem+json' },
-  })
+  return new Response(
+    JSON.stringify({ ...fields, type: 'about:blank', title, status, code, reference }),
+    {
+      status,
+      headers: { 'Content-Type': 'application/problem+json' },
+    },
+  )
 }
 
 export function toProblem(error: unknown): Response | null {

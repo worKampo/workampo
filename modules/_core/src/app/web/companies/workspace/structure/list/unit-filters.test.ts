@@ -1,7 +1,7 @@
 import type { ListState } from '@workampo/ui/data'
 import { describe, expect, it } from 'vitest'
 import type { UnitRow } from '#app/use-cases/companies/units/units.types'
-import { countsOf, hasResults, matches, onlyActive, stateTest } from './unit-filters'
+import { countsOf, hasResults, matches, stateTest, visibleRows } from './unit-filters'
 
 const row = (over: Partial<UnitRow>): UnitRow =>
   ({
@@ -23,12 +23,25 @@ const initial = (): ListState => ({ q: '', sort: 'name', page: 1, pageSize: 50, 
 describe('structure list filters', () => {
   it('shows only active units until the person asks for the others', () => {
     const state = initial()
-    expect(onlyActive(state)).toBe(true)
+    const rows = [row({ id: 'a' }), row({ id: 'b', isActive: false })]
+    expect(visibleRows(rows, state).map((unit) => unit.id)).toEqual(['a'])
     expect(matches(row({ isActive: false }), state)).toBe(false)
     expect(matches(row({}), state)).toBe(true)
     const all = { ...state, f: { state: ['all'] } }
-    expect(onlyActive(all)).toBe(false)
+    expect(visibleRows(rows, all)).toHaveLength(2)
     expect(matches(row({ isActive: false }), all)).toBe(true)
+  })
+
+  it('@id:companies-73-14 shows only the deactivated units, and no active ancestor, when asked for them', () => {
+    const rows = [
+      row({ id: 'a', isRoot: true, parentId: null }),
+      row({ id: 'b', parentId: 'a' }),
+      row({ id: 'c', parentId: 'b', isActive: false }),
+    ]
+
+    const off = visibleRows(rows, { ...initial(), f: { state: ['off'] } })
+
+    expect(off.map((unit) => unit.id)).toEqual(['c'])
   })
 
   it('searches the name ignoring case and accents', () => {

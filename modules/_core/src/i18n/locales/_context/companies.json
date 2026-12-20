@@ -35,7 +35,8 @@
     "forbidden": "The person sees the thing but their role does not let them do it; say so without blaming them.",
     "unit_name_taken": "A sibling unit, in the same parent, already has this name (case is ignored).",
     "unit_move_cycle": "A unit cannot be moved into itself or its own branch; also when someone else moved the tree at the same time.",
-    "unit_inactive_parent": "Creating or moving a unit inside a deactivated unit is refused."
+    "unit_inactive_parent": "Creating or moving a unit inside a deactivated unit is refused.",
+    "no_access": "The person is a member but none of their accesses is on a unit that is on (deactivated, or none given yet), so the company opens nothing for them; say so plainly and without blaming them. The page names the company itself."
   },
   "company_picker": {
     "_screen": "The company picker (/companies): the person's companies to choose from, and a way to create a new company.",

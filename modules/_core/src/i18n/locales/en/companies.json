@@ -40,7 +40,8 @@
     "forbidden": "You do not have permission to do this.",
     "unit_name_taken": "There is already a unit with that name in the same place.",
     "unit_move_cycle": "A unit cannot move into itself or into what it holds.",
-    "unit_inactive_parent": "Nothing can go inside a deactivated unit."
+    "unit_inactive_parent": "Nothing can go inside a deactivated unit.",
+    "no_access": "You no longer have access to this company."
   },
   "company_picker": {
     "title": "Choose a company",

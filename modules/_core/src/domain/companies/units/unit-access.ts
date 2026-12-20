@@ -71,3 +71,26 @@ export function moveDiff(
     gains: [...after].filter((id) => !before.has(id) && !here.has(id)),
   }
 }
+
+const isOnOrInside = (path: string, branchPath: string) =>
+  path === branchPath || isInside(path, branchPath)
+
+// What deactivating the unit turns off: itself and the active units inside it (`units`), and the people
+// (`people`) whose every access, among `assignments` (those on active units), lies inside the branch, so
+// they are left with none. Each person once, however many roles they hold.
+// biome-ignore lint/complexity/useMaxParams: the unit, the tree and the accesses are three things read in that order.
+export function deactivationCounts(
+  unitPath: string,
+  units: readonly { path: string; isActive: boolean }[],
+  assignments: readonly Assignment[],
+): { units: number; people: number } {
+  const inside = new Set<string>()
+  const outside = new Set<string>()
+  for (const row of assignments)
+    (isOnOrInside(row.unitPath, unitPath) ? inside : outside).add(row.memberId)
+
+  return {
+    units: units.filter((unit) => unit.isActive && isOnOrInside(unit.path, unitPath)).length,
+    people: [...inside].filter((memberId) => !outside.has(memberId)).length,
+  }
+}

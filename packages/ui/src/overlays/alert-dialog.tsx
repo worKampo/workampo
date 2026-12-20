@@ -14,6 +14,7 @@ export function AlertDialog({
   actions,
   onCancel,
   returnFocus,
+  notice,
   children,
 }: {
   open: boolean
@@ -23,6 +24,8 @@ export function AlertDialog({
   onCancel?: () => void
   // Where the focus goes back when the element that had it on opening is gone (a trigger swapped for an equal one).
   returnFocus?: (() => HTMLElement | null) | undefined
+  // A banner between the text and the buttons (a check that failed), with the dialog's own padding.
+  notice?: ReactNode
   children?: ReactNode
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -79,6 +82,7 @@ export function AlertDialog({
       <p id={descriptionId} className="px-6 pt-4 pb-6 text-body text-text-1">
         {description}
       </p>
+      {notice && <div className="px-6 pb-4">{notice}</div>}
       {children}
       <div
         ref={actionsRef}
