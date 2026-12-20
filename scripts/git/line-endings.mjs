@@ -2,7 +2,7 @@
 // the index, but tools on Windows (the agents' writes, PowerShell) leave CRLF on disk, and the
 // pre-commit reads the disk: Biome and the repo checks failed on it and the commit was repeated (#575).
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { lstatSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const CRLF = Buffer.from('\r\n')
@@ -10,9 +10,10 @@ const CRLF = Buffer.from('\r\n')
 // The paths git treats as LF text: not marked binary, -text or eol=crlf in .gitattributes.
 export function lfPaths(paths, { root, git = gitText } = {}) {
   if (paths.length === 0) return []
-  const fields = git(['check-attr', '-z', 'eol', 'text', 'binary', '--', ...paths], root).split(
-    '\0',
-  )
+  const fields = git(
+    ['--literal-pathspecs', 'check-attr', '-z', 'eol', 'text', 'binary', '--', ...paths],
+    root,
+  ).split('\0')
   const attrs = new Map()
   for (let i = 0; i + 2 < fields.length; i += 3) {
     const [path, name, value] = fields.slice(i, i + 3)
@@ -41,6 +42,8 @@ export function stagedToLf(files, { root, git = gitText, index = indexBytes } = 
   for (const path of files) {
     let fixed = null
     try {
+      // A symlink is left alone: rewriting through it would touch its target, maybe outside the repo.
+      if (lstatSync(join(root, path)).isSymbolicLink()) continue
       fixed = withLf(readFileSync(join(root, path)))
     } catch {
       continue

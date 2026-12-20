@@ -136,7 +136,7 @@ function main() {
   const lf = stagedToLf(files, { root: process.cwd() })
   if (lf.length) {
     // Same content as the index: the add only refreshes its stat, so `git status` stays clean.
-    execFileSync('git', ['add', '--', ...lf])
+    execFileSync('git', ['--literal-pathspecs', 'add', '--', ...lf])
     console.log(`Line endings set to LF on disk: ${lf.join(', ')}`)
   }
   if (files.length === 0 || unstagedPaths().length === 0)
