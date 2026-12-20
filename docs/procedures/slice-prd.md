@@ -27,6 +27,13 @@ Once the person approves the map, create each ticket in the map's order with `pn
 
 Walking skeleton first; then slices by flow step, data variation, role or operation, ordered by value and risk. The order of the tickets is the order of the PRD's sub-issues in GitHub, and no ticket depends on one that comes after it.
 
+Size and pieces (the person, 2026-12-20, note 585: «ojala que cada ticket no pase de medio dia / imagino una funcionalidad con pagina tabla drawer y otras cosas / un ticket seria pagina + tabla sin drawer / otro ticket solo drawer con todo lo que toca / y un 3ro con otros detalles adicionales / cada ticket crea lo que necesite de todas las capas»; [ADR-0094](../adr/0094-product-prds-and-order.md)):
+
+- **Half a day at most**: a ticket is built in half a day at most; if it does not fit, cut it finer. The PR size no longer bounds a ticket (a big one is cut at the end of a layer, [several PRs](../process/cycle.md#several-prs-per-ticket)); the session does: a session of many hours fills its context, is compacted and loses detail.
+- **Cut by the pieces of the feature**: for a feature with a page, a table, a drawer and more, first the page and the table; then the drawer with everything it touches; last the extra details (filters, sorting, export). Each ticket builds what it needs of every layer (contract, rules, data, server, client, design pieces, screen) and gives something visible.
+- **States go with their piece**: empty, loading, error, no permission and the errors on saving go in the ticket of that piece, not in the one of the details.
+- **The PRD is clear before slicing**: flows, edge cases and what enters the MVP, with the doubts resolved (the person: «darle todas las vueltas antes del slicing para que este todo bien claro»). While one stays open, slicing waits. A distant PRD is sliced close to its implementation, when its details are clear.
+
 ## Technical PRD
 
 A PRD of `area:platform` (code structure, the harness, the launch) has a short P1: problem, scope and order, with no user examples or prototype. Its P2 is the list of its tickets in order, each a chore or a product ticket that fits it, with size and "Done when". A technical PRD is created with the label `lane:technical`, which puts it in the technical lane: its own order and one ticket in progress beside the product lane ([work](work.md#lanes)); without it, it is in the product lane. The permanent PRDs, "Mantenimiento" and "Diferido técnico", have no P1 beyond their purpose and no order ([ADR-0094](../adr/0094-product-prds-and-order.md)).

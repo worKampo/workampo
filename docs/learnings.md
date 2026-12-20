@@ -35,6 +35,7 @@ Short lessons that agents must not relearn. Why this file: [ADR-0092](adr/0092-t
 - Committing · `pnpm work commit <type> <scope|-> "<subject>"`, never `git commit -m` · it builds the trailers and checks the message before the pre-commit; a capital in the subject failed after minutes of tests and the whole pre-commit ran again · issue 576.
 - Building a big ticket or a batch of notes · read the PR size `pnpm work commit` and `pnpm work progress` print, and cut at the end of the layer (or note) where it passes 80; never plan the PRs beforehand · T#73 planned about 75 files for its first PR, ended with 135–140 and rebuilt its branch twice, 2–3 h · issue 578.
 - Building a ticket of any size · the session writes the code itself and compares each screen with the mockup before its commit; an `implementer` only for `[P]` tasks worth running in parallel or mechanical work · the subagent got no mockup nor `docs/design` and T#73's `ui` pass found 15 differences with the mockup · issue 582.
+- Placing a new note or ticket · put it in the PRD that needs it first, before the first ticket that depends on it, with `area:harness` if it is about how we work; the permanent PRDs only when nothing consumes it · a note parked in a permanent PRD has no place in the order of the work that needs it · issue 585.
 
 ## access
 
