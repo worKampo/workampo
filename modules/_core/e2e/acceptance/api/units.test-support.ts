@@ -62,7 +62,9 @@ const unitsPath = (slug: string, path = '') => `/api/t/${slug}/units${path}`
 // The units API of a company, for the person signed in on `api`.
 export function unitsApi(api: APIRequestContext, slug: string) {
   return {
-    create: (data: Record<string, unknown>) => api.post(unitsPath(slug), { data }),
+    // A fresh Idempotency-Key each time, unless the caller passes one (a retry).
+    create: (data: Record<string, unknown>, key: string = crypto.randomUUID()) =>
+      api.post(unitsPath(slug), { headers: { 'Idempotency-Key': key }, data }),
     update: (id: string, data: Record<string, unknown>) =>
       api.patch(unitsPath(slug, `/${id}`), { data }),
     move: (id: string, parentId: string) =>

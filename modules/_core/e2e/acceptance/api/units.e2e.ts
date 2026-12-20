@@ -18,6 +18,23 @@ import {
 
 const LOCAL_ONLY = 'the roles of other people are written into the local database'
 
+test('@id:companies-73-3 a retry of the same create gives the same unit and the tree has it once', async () => {
+  const { owner, company } = await ownNorthwind()
+  const { slug } = company
+  const key = crypto.randomUUID()
+  const body = { parentId: company.id, name: 'Almacén Este', kind: 'Área' }
+
+  const first = await unitsApi(owner, slug).create(body, key)
+  const retry = await unitsApi(owner, slug).create(body, key)
+
+  expect(first.status()).toBe(201)
+  expect(retry.status()).toBe(201)
+  const created = (await first.json()) as { id: string; code: string }
+  expect(await retry.json()).toMatchObject({ id: created.id, code: created.code })
+  const same = (await units(owner, slug)).filter((item) => item.name === 'Almacén Este')
+  expect(same).toHaveLength(1)
+})
+
 test('@id:companies-73-11 two crossed moves at once: only one applies and the tree has no cycle', async () => {
   const { owner, company, tree } = await ownNorthwind()
 
