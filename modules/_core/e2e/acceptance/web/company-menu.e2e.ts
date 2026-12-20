@@ -25,15 +25,26 @@ test('@id:companies-446-1 the top row has «Inicio» marked on the left and ⓘ 
   ).toBeLessThan(homeBox.height)
 })
 
-test('@id:companies-446-2 a member of the company, its owner too, sees no «Empresa» in the menu', async ({
+// Not an example of its own: the menu cannot be given test pages here, so this checks the shown side with the
+// real ones: the section is drawn, with a page the person can open. The empty section (example 446-2) is
+// company-section.test.tsx, a component test with entries the role cannot open.
+test('the «Empresa» section shows in the menu with a page the person can open', async ({
   page,
 }) => {
   await openOwnCompany(page)
 
-  await expect(page.getByRole('complementary')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Empresa' })).toHaveCount(0)
-  await expect(page.getByRole('link', { name: 'Empresa' })).toHaveCount(0)
-  await expect(page.getByText('Empresa', { exact: true })).toHaveCount(0)
+  // The sidebar is the only landmark with the menu at desktop width: the phone's copy is a dialog that
+  // exists only once opened, and the company switcher's list only while it is open. The section starts
+  // closed and names its list with aria-controls only while that list is mounted, so the button is found
+  // by its role and name, opened, and only then asked for its list.
+  const sidebar = page.getByRole('complementary')
+  await expect(sidebar).toBeVisible()
+  const sections = sidebar.getByRole('button', { name: 'Empresa' })
+  await expect(sections).toHaveCount(1)
+  await sections.click()
+  const listId = await sections.getAttribute('aria-controls')
+  if (!listId) throw new Error('the section does not name its list')
+  await expect(page.locator(`[id="${listId}"]`).getByRole('link').first()).toBeVisible()
 })
 
 test('@id:companies-446-4 releasing the menu with the crossed pin or Ctrl + \\ folds it, and hovering floats it with the pin to fix it again', async ({

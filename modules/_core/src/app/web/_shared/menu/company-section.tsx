@@ -30,8 +30,16 @@ const COMPANY_ENTRY_ORDER = [
   'public-page',
 ] as const
 
-// No page of the section exists yet: with no entry the section draws nothing.
-const companyEntries: CompanyEntry[] = []
+// Estructura is open to every role (what a role cannot change it only reads), also a member with access only
+// below the company (role null). A section with no page the person can open draws nothing.
+const companyEntries: CompanyEntry[] = [
+  {
+    key: 'structure',
+    label: 'shell.pages.structure',
+    to: '/c/$slug/structure',
+    canOpen: () => true,
+  },
+]
 
 const rank = (key: string) => {
   const index = (COMPANY_ENTRY_ORDER as readonly string[]).indexOf(key)

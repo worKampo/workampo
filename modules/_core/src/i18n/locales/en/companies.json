@@ -101,6 +101,9 @@
       "no_match": "No company matches",
       "load_error": "Your companies could not be loaded",
       "retry": "Retry"
+    },
+    "pages": {
+      "structure": "Structure"
     }
   }
 }

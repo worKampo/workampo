@@ -1,0 +1,116 @@
+// @vitest-environment-options {"jsdom":{"url":"https://app.test/"}}
+import { cleanup, configure, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { initI18n } from '../../../_shared/i18n/i18n'
+import { renderApp } from '../../../_shared/testing/render-app'
+import { NORTHWIND_TREE, structureApi } from './structure.page.test-support'
+
+// Ticket #73: Empresa › Estructura, the tree of units, from the person's side.
+
+configure({ asyncUtilTimeout: 5000 })
+
+beforeAll(async () => {
+  await initI18n(['es-ES'])
+})
+
+afterEach(cleanup)
+
+const open = (api = structureApi()) => renderApp({ path: '/c/northwind/structure', answer: api })
+const title = () =>
+  screen.findByRole('heading', { level: 1, name: 'Estructura' }, { timeout: 10_000 })
+
+describe('the Estructura page', () => {
+  it('@id:companies-73-1 lists the tree with its units and a button to create one', async () => {
+    open()
+
+    await title()
+    expect(await screen.findByRole('link', { name: 'Sede Norte' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Almacén Norte' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Sede Sur' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Nueva unidad' })).toBeTruthy()
+  })
+
+  it("@id:companies-73-3 offers only «Añadir unidad dentro» and «Mover…» in a unit's menu", async () => {
+    open()
+    await title()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Acciones de Almacén Norte' }))
+
+    const menu = await screen.findByRole('menu')
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Añadir unidad dentro', 'Mover…'])
+  })
+
+  it('@id:companies-73-1 gives the company no menu and no link', async () => {
+    open()
+    await title()
+
+    await screen.findByRole('link', { name: 'Sede Norte' })
+    expect(screen.queryByRole('button', { name: 'Acciones de Northwind Logistics' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Northwind Logistics' })).toBeNull()
+  })
+
+  it('@id:companies-73-17 says a role that cannot change anything only reads it, with no menu', async () => {
+    const read = NORTHWIND_TREE.map((unit) => ({ ...unit, manage: false, manageInside: false }))
+    open(structureApi({ items: read, scope: { manageAnywhere: false, branch: null } }))
+    await title()
+
+    expect(
+      await screen.findByText(
+        'Solo puedes consultar la estructura. Para cambiarla, pídeselo a un propietario o administrador.',
+      ),
+    ).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /^Acciones de/ })).toBeNull()
+  })
+
+  it('@id:companies-73-2 invites to create the first unit when the company has none', async () => {
+    open(structureApi({ items: NORTHWIND_TREE.slice(0, 1) }))
+    await title()
+
+    expect(await screen.findByText('Tu empresa aún no tiene unidades')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Crear la primera unidad' })).toBeTruthy()
+  })
+
+  it('opens the create drawer from «Nueva» with the company as the place', async () => {
+    open()
+    await title()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Nueva unidad' }))
+
+    const drawer = await screen.findByRole('dialog', { name: 'Nueva unidad' })
+    expect(within(drawer).getByRole('textbox', { name: 'Nombre' })).toBeTruthy()
+    expect(within(drawer).getByRole('combobox', { name: 'Tipo' })).toBeTruthy()
+  })
+
+  it('puts «Nueva» in the head row with the title, and the read-only notice after the list', async () => {
+    open()
+    const heading = await title()
+
+    const head = heading.closest('[data-slot="page-head"]')
+    expect(head?.contains(await screen.findByRole('button', { name: 'Nueva unidad' }))).toBe(true)
+
+    const read = NORTHWIND_TREE.map((unit) => ({ ...unit, manage: false, manageInside: false }))
+    cleanup()
+    open(structureApi({ items: read, scope: { manageAnywhere: false, branch: null } }))
+    await title()
+    const list = await screen.findByRole('link', { name: 'Sede Norte' })
+    const notice = screen.getByText(/^Solo puedes consultar la estructura/)
+    expect(notice.tagName).toBe('P')
+    expect(list.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('fills the content area with the empty state when the company has no units', async () => {
+    open(structureApi({ items: NORTHWIND_TREE.slice(0, 1) }))
+    await title()
+
+    const card = await screen.findByRole('heading', {
+      level: 2,
+      name: 'Tu empresa aún no tiene unidades',
+    })
+    expect(card.closest('[data-slot="empty-state"]')?.parentElement?.className).toContain('grow')
+  })
+})

@@ -67,13 +67,16 @@ describe('the company shell', () => {
     expect(menu.getAllByRole('link', { name: 'Inicio' })).toHaveLength(1)
   })
 
-  // Nothing opens Empresa today: its pages arrive with their own tickets (#303, #410, #408, #462).
-  it('@id:companies-446-2 a member of the company, an owner too, sees no «Empresa» in the menu', async () => {
+  // The section shows with Estructura in it, a page every role can open. The empty section (example 446-2) is
+  // checked in company-section.test.tsx.
+  it('the «Empresa» section shows, with «Estructura» as the page every role can open', async () => {
     await openHome()
 
-    expect(screen.queryByRole('button', { name: 'Empresa' })).toBeNull()
-    expect(screen.queryByRole('link', { name: 'Empresa' })).toBeNull()
-    expect(screen.queryAllByText('Empresa')).toHaveLength(0)
+    const section = await screen.findByRole('button', { name: 'Empresa' })
+    await userEvent.click(section)
+    const list = document.getElementById(section.getAttribute('aria-controls') ?? '')
+
+    expect(within(list as HTMLElement).getByRole('link', { name: 'Estructura' })).toBeTruthy()
   })
 
   // ADR-0097: the app mounts each module's menu section; the shell writes no entry of its own.

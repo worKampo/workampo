@@ -1,0 +1,30 @@
+import type { ReactNode } from 'react'
+
+// A record's name as a link that opens its drawer: the address has the drawer's param, so it is copyable and
+// a middle click opens it in a tab; a plain click opens the drawer without leaving the list.
+export function NameLink({
+  href,
+  onOpen,
+  muted = false,
+  children,
+}: {
+  href: string
+  onOpen: () => void
+  // A record that is off: its name stands back (weight 500, `--text-3`).
+  muted?: boolean
+  children: ReactNode
+}) {
+  return (
+    <a
+      href={href}
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
+        event.preventDefault()
+        onOpen()
+      }}
+      className={`min-w-0 truncate hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui ${muted ? 'font-medium text-text-3' : 'font-semibold text-text'}`}
+    >
+      {children}
+    </a>
+  )
+}

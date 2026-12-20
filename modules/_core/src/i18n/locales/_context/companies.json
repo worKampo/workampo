@@ -58,6 +58,7 @@
     "shortcut": "The shortcut of the sidebar button as text, shown in its tooltip; the key sign stays as written (Ctrl and a backslash); a Mac shows its own.",
     "company_tooltip": "Tooltip of the company button: the company's name, a dot and the person's role in it. Keep <name>…</name> around {{company}}; {{company}} and {{role}} stay as they are.",
     "sections": "Names of the menu's sections.",
+    "pages": "Names of the company's pages in the menu's «Empresa» section.",
     "open_nav": "Top bar button on small screens that opens the side menu.",
     "close_nav": "Button that closes the side menu on small screens.",
     "nav_dialog": "Accessible name of the side menu dialog on small screens.",

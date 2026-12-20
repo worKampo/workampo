@@ -6,9 +6,10 @@ import { useTranslation } from 'react-i18next'
 import { useCopy } from '../copy/copy.hook'
 import { drawerHelpKeyOf, helpHref } from '../help/help-key'
 import { HELP_PUBLISHED } from '../help/help-switch'
+import { RECORD_TAB } from '../tabs/record-tab.hook'
 
 // A drawer whose open state lives in the URL: `?<param>=<value>`. Opening pushes a history entry, so Back
-// closes it and Forward reopens it; closing removes only its param.
+// closes it and Forward reopens it; closing removes its param and the record's tab, and keeps the rest.
 export function useRouteDrawer(param: string): {
   value: string | undefined
   open: (value: string | number) => void
@@ -28,6 +29,7 @@ export function useRouteDrawer(param: string): {
       search: ((previous: Record<string, unknown>) => ({
         ...previous,
         [param]: next,
+        ...(next === undefined && { [RECORD_TAB]: undefined }),
       })) as never,
     })
 
@@ -40,6 +42,7 @@ export function RouteDrawer({
   readOnly,
   saveBar,
   title,
+  avatar,
   meta,
   dirty,
   footer,
@@ -48,8 +51,15 @@ export function RouteDrawer({
   param: string
   type?: 'record' | 'form'
   readOnly?: boolean
-  saveBar?: { onSave?: () => void; form?: string; busy?: boolean }
+  saveBar?: {
+    onSave?: () => void
+    form?: string
+    busy?: boolean
+    // The texts of the bar when they are not the default ones, such as a create form's own save text.
+    labels?: Partial<Record<'text' | 'cancel' | 'save' | 'saving', string>>
+  }
   title: string
+  avatar?: ReactNode
   meta?: ReactNode
   dirty?: boolean
   footer?: ReactNode
@@ -95,10 +105,12 @@ export function RouteDrawer({
             cancel: t('drawer.save_bar.cancel'),
             save: t('drawer.save_bar.save'),
             saving: t('drawer.save_bar.saving'),
+            ...saveBar.labels,
           },
         },
       })}
       title={title}
+      avatar={avatar}
       meta={meta}
       dirty={dirty ?? false}
       onClose={close}

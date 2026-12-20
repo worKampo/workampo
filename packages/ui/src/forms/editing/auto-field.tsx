@@ -2,7 +2,7 @@ import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
 import { cx } from '../../_shared/cx'
 import { Field } from '../field'
 import { Input } from '../input'
-import { leavesToQuestion, useMounted } from './auto-field-guard'
+import { leavesToQuestion, normalizer, useMounted } from './auto-field-guard'
 import { AutoFieldSlot } from './auto-field-slot'
 import { DataField } from './data-field'
 import { reportMisuse, useEditSurface, usePendingReport } from './edit-surface'
@@ -25,12 +25,11 @@ export type AutoFieldProps = {
   help?: string
   placeholder?: string
   maxLength?: number
+  keepSpaces?: boolean
   labels: AutoFieldLabels
 }
 
 const SAVED_MS = 1500
-
-const normalize = (value: string) => value.trim().replace(/\s+/g, ' ')
 
 // docs/design/components.md, "Field that saves itself": one datum of a record or a settings page that saves on its own.
 export function AutoField(props: AutoFieldProps) {
@@ -56,8 +55,10 @@ function EditableAutoField({
   help,
   placeholder,
   maxLength,
+  keepSpaces = false,
   labels,
 }: AutoFieldProps) {
+  const normalize = normalizer(keepSpaces)
   const input = useRef<HTMLInputElement>(null)
   const hintId = useId()
   const [draft, setDraft] = useState<string | null>(null)
@@ -72,7 +73,6 @@ function EditableAutoField({
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const mounted = useMounted()
   useEffect(() => () => clearTimeout(timer.current), [])
-
   // Once the screen passes something other than what was there before the save, the screen is right.
   if (pending && value !== pending.from) setPending(null)
   const saved = pending ? pending.to : value

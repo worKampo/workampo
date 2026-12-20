@@ -101,6 +101,9 @@
       "no_match": "Ninguna empresa coincide",
       "load_error": "No se han podido cargar tus empresas",
       "retry": "Reintentar"
+    },
+    "pages": {
+      "structure": "Estructura"
     }
   }
 }

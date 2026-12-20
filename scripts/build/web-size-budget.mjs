@@ -24,6 +24,8 @@ import { gzipSync } from 'node:zlib'
 // Ticket 394 raised the signed-in shell for the shared list contract the companies list resolves and sends (145,833; budget 145,400 before).
 // Ticket 103 raised the signed-in shell for the in-app 403: the route error component that sends a 403 to its place, the watch that tells an action's 403, and their texts in `common` in the three languages; the 403 page itself loads only when one comes (147,591; budget 145,900 before).
 // Ticket 73 raised the signed-in shell for the unit tree's error texts in `companies` (forbidden, name taken, move cycle, inactive parent) in the three languages, which the error resolution reads from the domain's namespace (147,995; budget 147,700 before).
+// Ticket 73 raised it again for the Estructura page's route and menu entry, whose shared modules (i18n, help key, list query, query keys) became their own initial chunks; the page, its calls and its texts (`structure` namespace) load only when opened (149,130; budget 148,100 before).
+// Ticket 73's UI review raised it for the shared pieces the Estructura page now uses from the shell's own chunks: the page head (title tokens, meta, actions), the drawer's head avatar and frame, the tabs panel and the list cells that receive the search (149,617; budget 149,200 before).
 export const BUDGETS = [
   {
     name: '/login',
@@ -37,7 +39,7 @@ export const BUDGETS = [
     screen:
       '../../modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     namespaces: ['common', 'access', 'companies'],
-    maxBytes: 148_100,
+    maxBytes: 149_700,
   },
 ]
 

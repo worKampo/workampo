@@ -52,11 +52,18 @@ function matchesFilters<Row>(options: Options<Row>, row: Row): boolean {
   })
 }
 
+// Case and accents do not matter, on the text and on the query: «almacen» finds «Almacén».
+const plain = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+
 function matchesSearch<Row>({ config, state }: Options<Row>, row: Row): boolean {
   const text = config.search?.text
-  const q = state.q.trim().toLowerCase()
+  const q = plain(state.q.trim())
 
-  return !text || !q || text(row).toLowerCase().includes(q)
+  return !text || !q || plain(text(row)).includes(q)
 }
 
 type Node = { depth: number; kids: number; anc: boolean }

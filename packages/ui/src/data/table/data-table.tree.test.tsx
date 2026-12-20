@@ -168,3 +168,19 @@ it('#395 closed branches are forgotten for good when the query changes: A, B, A 
 
   expect(names()).toEqual(['Raíz', 'Hija', 'Nieta'])
 })
+
+it('the search ignores accents and case on both sides: with or without the accent finds the same row', async () => {
+  const { update } = await renderTable({
+    config: config(),
+    rows: TOGGLE_TREE,
+    mode: 'tree',
+    state: baseState({ q: 'raiz' }),
+  })
+  expect(names()).toEqual(['Raíz'])
+
+  update({ state: baseState({ q: 'RAÍZ' }) })
+  expect(names()).toEqual(['Raíz'])
+
+  update({ state: baseState({ q: 'híja' }) })
+  expect(names()).toEqual(['Raíz', 'Hija'])
+})

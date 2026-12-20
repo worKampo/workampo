@@ -1,0 +1,63 @@
+import { shellApi } from '../workspace.route.test-support'
+
+// Ticket #73: the units the page lists, as the API answers them (the whole tree in tree order).
+type Row = Record<string, unknown>
+
+const row = (over: Row & { id: string; parentId: string | null; name: string }): Row => ({
+  kind: over.parentId ? 'Sede' : '',
+  code: null,
+  isActive: true,
+  isRoot: over.parentId === null,
+  people: 2,
+  admins: [],
+  hasAdmin: false,
+  manage: true,
+  manageInside: true,
+  ...over,
+})
+
+export const NORTHWIND_TREE = [
+  row({ id: 'root', parentId: null, name: 'Northwind Logistics', manage: false }),
+  row({ id: 'norte', parentId: 'root', name: 'Sede Norte' }),
+  row({ id: 'almacen', parentId: 'norte', name: 'Almacén Norte', kind: 'Área' }),
+  row({ id: 'sur', parentId: 'root', name: 'Sede Sur' }),
+]
+
+export function structureApi({
+  items = NORTHWIND_TREE,
+  scope = { manageAnywhere: true, branch: null },
+  asked = [],
+  preview = () => Response.json({ loses: [], gains: [] }),
+  listFails = () => false,
+}: {
+  items?: Row[]
+  scope?: Row
+  asked?: string[]
+  // The answer to «who loses and gains access» of a move, and when the list's request fails (it gets the
+  // number of the request).
+  preview?: () => Response
+  listFails?: (nth: number) => boolean
+} = {}) {
+  const shell = shellApi({ asked })
+  let lists = 0
+  return (request: Request) => {
+    const { pathname } = new URL(request.url)
+    if (pathname.endsWith('/move-preview')) return preview()
+    if (pathname === '/api/t/northwind/units' && request.method === 'GET') {
+      lists += 1
+      if (listFails(lists))
+        return Response.json({ error: { code: 'api.unknown' } }, { status: 403 })
+
+      const units = items.filter((unit) => !unit.isRoot)
+      return Response.json({
+        items,
+        total: units.length,
+        counts: { active: units.length, noAdmin: units.length, off: 0, all: units.length },
+        kinds: ['Sede', 'Área'],
+        scope,
+      })
+    }
+
+    return shell(request)
+  }
+}
