@@ -117,13 +117,14 @@ describe('POST /api/t/:slug/units', () => {
     })
   }
 
-  it.fails('@id:companies-73-3 a body that is not JSON is refused', async () => {
+  it('@id:companies-73-3 a body that is not JSON is refused by the platform', async () => {
     const { owner, company } = await ownCompany()
 
     await expectProblem(await unitsApi(owner.token, company.slug).create('{"name":'), {
       status: 400,
-      code: 'companies.invalid_request',
+      code: 'api.malformed_json',
     })
+    expect(await shardUnits(company)).toHaveLength(1)
   })
 
   it('@id:companies-73-4 a sibling with the same name in another case takes it, and nothing is created', async () => {
