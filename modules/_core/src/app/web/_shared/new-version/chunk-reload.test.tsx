@@ -4,6 +4,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../i18n/i18n'
 import { rootRoute } from '../router/root-route'
 import { memoryStorage, problem, recordingLocation, renderApp } from '../testing/render-app'
+import { warmAppBeforeAll } from '../testing/warm-app'
 import { reloadOnceAfterChunkError } from './chunk-reload'
 
 configure({ asyncUtilTimeout: 5000 })
@@ -11,6 +12,8 @@ configure({ asyncUtilTimeout: 5000 })
 beforeAll(async () => {
   await initI18n(['es-ES'])
 })
+
+warmAppBeforeAll()
 
 afterEach(cleanup)
 

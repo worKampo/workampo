@@ -12,6 +12,7 @@ import {
   renderApp,
   servedVersion,
 } from '../testing/render-app'
+import { warmAppBeforeAll } from '../testing/warm-app'
 
 // The notice and the dialog of a new version (docs/design/patterns.md, "New version available").
 configure({ asyncUtilTimeout: 5000 })
@@ -19,6 +20,8 @@ configure({ asyncUtilTimeout: 5000 })
 beforeAll(async () => {
   await initI18n(['es-ES'])
 })
+
+warmAppBeforeAll()
 
 afterEach(cleanup)
 

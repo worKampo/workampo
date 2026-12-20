@@ -12,6 +12,7 @@ import {
   renderApp,
   servedVersion,
 } from '../testing/render-app'
+import { warmAppBeforeAll } from '../testing/warm-app'
 import { reloadOnNavigation, useHoldNewVersion } from './reload-on-navigation'
 
 configure({ asyncUtilTimeout: 5000 })
@@ -19,6 +20,8 @@ configure({ asyncUtilTimeout: 5000 })
 beforeAll(async () => {
   await initI18n(['es-ES'])
 })
+
+warmAppBeforeAll()
 
 afterEach(cleanup)
 

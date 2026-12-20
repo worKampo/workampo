@@ -4,6 +4,7 @@ import { cleanup, configure, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
 import { problem, renderApp } from '../../_shared/testing/render-app'
+import { warmAppBeforeAll } from '../../_shared/testing/warm-app'
 
 // The first visit downloads the lazy screen and its translations; under a busy check that is slow.
 configure({ asyncUtilTimeout: 5000 })
@@ -11,6 +12,8 @@ configure({ asyncUtilTimeout: 5000 })
 beforeAll(async () => {
   await initI18n(['es-ES'])
 })
+
+warmAppBeforeAll()
 
 afterEach(cleanup)
 

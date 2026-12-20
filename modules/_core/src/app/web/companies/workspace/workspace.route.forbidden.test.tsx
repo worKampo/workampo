@@ -8,6 +8,7 @@ import { memberApi, renderRoutes } from '../../_shared/help/help.test-support'
 import { initI18n } from '../../_shared/i18n/i18n'
 import { rootRoute } from '../../_shared/router/root-route'
 import { renderApp } from '../../_shared/testing/render-app'
+import { warmAppBeforeAll } from '../../_shared/testing/warm-app'
 import { workspaceRoute } from './workspace.route'
 
 // Ticket #103: the 403 of a page of the company, inside the shell (no module has a role-limited page yet,
@@ -18,6 +19,8 @@ configure({ asyncUtilTimeout: 5000 })
 beforeAll(async () => {
   await initI18n(['es-ES'])
 })
+
+warmAppBeforeAll()
 
 afterEach(cleanup)
 

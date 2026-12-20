@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../../_shared/i18n/i18n'
 import { renderApp } from '../../../_shared/testing/render-app'
+import { warmAppBeforeAll } from '../../../_shared/testing/warm-app'
 import { NORTHWIND_TREE, structureApi } from './structure.page.test-support'
 
 // Ticket #73: the risky button at the end of a unit's record.
@@ -13,6 +14,8 @@ configure({ asyncUtilTimeout: 5000 })
 beforeAll(async () => {
   await initI18n(['es-ES'])
 })
+
+warmAppBeforeAll()
 
 afterEach(cleanup)
 
