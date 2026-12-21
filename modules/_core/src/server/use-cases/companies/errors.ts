@@ -17,6 +17,11 @@ const COMPANIES_ERROR_STATUS: Record<CompaniesErrorCode, number> = {
   'companies.unit_move_cycle': 409,
   'companies.unit_inactive_parent': 409,
   'companies.no_access': 403,
+  'companies.access_own': 403,
+  'companies.access_owner': 403,
+  'companies.role_not_held': 403,
+  'companies.member_leaving': 409,
+  'companies.already_member': 409,
 }
 
 // The one error class of the companies domain: the code tells the cases apart.

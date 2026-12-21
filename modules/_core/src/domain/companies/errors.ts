@@ -12,4 +12,9 @@ export const COMPANIES_ERROR_CODES = [
   'companies.unit_move_cycle',
   'companies.unit_inactive_parent',
   'companies.no_access',
+  'companies.access_own',
+  'companies.access_owner',
+  'companies.role_not_held',
+  'companies.member_leaving',
+  'companies.already_member',
 ] as const
