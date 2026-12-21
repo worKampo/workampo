@@ -114,7 +114,10 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
               onSelect={(checked) => toggle(line.id, checked)}
               flash={!holdFlash}
               removing={removing.includes(line.id)}
-              onOpen={rowOpener(line.row, props.onRowOpen)}
+              reference={config.reference?.(line.row) === true}
+              onOpen={
+                config.reference?.(line.row) ? undefined : rowOpener(line.row, props.onRowOpen)
+              }
               onToggle={tree ? () => toggleBranch(line.id) : undefined}
             />
           ))}

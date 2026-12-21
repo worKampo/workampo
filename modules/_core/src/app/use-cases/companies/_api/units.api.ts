@@ -7,8 +7,6 @@ type UnitRoute = Units[':id']
 type Where = { slug: string }
 type OfUnit = Where & { id: string }
 
-// What «Desactivar…» says before it runs: the units that turn off (the unit and the active ones inside it) and
-// the people who lose all the access they had.
 export async function listUnits(client: ApiClient, { slug }: Where) {
   const response = await send(() => client.api.t[':slug'].units.$get({ param: { slug } }))
 
@@ -48,11 +46,16 @@ export async function updateUnit(
   return await response.json()
 }
 
-export async function moveUnit(client: ApiClient, args: OfUnit & { parentId: string }) {
+// The move sends back the mark of the preview the person saw: a 409 `companies.unit_preview_stale` when it is
+// no longer what would happen.
+export async function moveUnit(
+  client: ApiClient,
+  args: OfUnit & { parentId: string; previewMark: string },
+) {
   const response = await send(() =>
     (client.api.t[':slug'].units[':id'] as UnitRoute).move.$post({
       param: { slug: args.slug, id: args.id },
-      json: { parentId: args.parentId },
+      json: { parentId: args.parentId, previewMark: args.previewMark },
     }),
   )
 
@@ -78,6 +81,8 @@ export async function getUnitAccess(client: ApiClient, args: OfUnit) {
   return await response.json()
 }
 
+// What «Desactivar…» says before it runs: the units that turn off (the unit and the active ones inside it) and
+// the people who lose all the access they had.
 export async function getDeactivatePreview(client: ApiClient, args: OfUnit) {
   const response = await send(() =>
     client.api.t[':slug'].units[':id']['deactivate-preview'].$get({
@@ -88,10 +93,12 @@ export async function getDeactivatePreview(client: ApiClient, args: OfUnit) {
   return await response.json()
 }
 
-export async function deactivateUnit(client: ApiClient, args: OfUnit) {
+// Like the move, it sends back the mark of the preview the person saw.
+export async function deactivateUnit(client: ApiClient, args: OfUnit & { previewMark: string }) {
   const response = await send(() =>
     client.api.t[':slug'].units[':id'].deactivate.$post({
       param: { slug: args.slug, id: args.id },
+      json: { previewMark: args.previewMark },
     }),
   )
 

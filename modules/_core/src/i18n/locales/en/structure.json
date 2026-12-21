@@ -7,12 +7,14 @@
     "branch": "You can change what is inside <name>{{unit}}</name>. You can see <name>{{unit}}</name> and the rest, but not change them.",
     "load_error": "The structure could not be loaded.",
     "load_error_detail": "Your data is safe; only this view failed.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "preview_stale": "The structure changed while you were deciding. Check what changes now and confirm again."
   },
   "empty": {
-    "title": "Your company has no units yet",
-    "text": "Create sites, areas or teams to give each person access only to their part. While there are none, every access is for the whole company.",
-    "create": "Create the first unit"
+    "title": "No units yet",
+    "text": "Create sites, areas or teams inside {{company}} to give each person access only to their part. While there are none, every access is for the whole company.",
+    "create": "Add unit",
+    "tree": "Units of {{company}}"
   },
   "list": {
     "noun_singular": "unit",
@@ -145,6 +147,7 @@
     "fold": "Fold {{name}}",
     "unfold": "Unfold {{name}}",
     "company_note": "The whole company",
+    "company_place": "{{name}} (the whole company)",
     "suggestions": "Types you already use"
   },
   "move": {

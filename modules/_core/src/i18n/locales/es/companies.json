@@ -41,6 +41,7 @@
     "unit_name_taken": "Ya hay una unidad con ese nombre en el mismo sitio.",
     "unit_move_cycle": "No se puede mover una unidad dentro de sí misma ni de lo que tiene dentro.",
     "unit_inactive_parent": "No se puede poner nada dentro de una unidad desactivada.",
+    "unit_preview_stale": "La estructura ha cambiado mientras decidías. Revisa lo que cambia ahora y vuelve a confirmar.",
     "no_access": "Ya no tienes acceso a esta empresa.",
     "access_own": "No puedes dar, cambiar ni quitar tus propios accesos.",
     "access_owner": "Los accesos del propietario solo cambian al pasar la propiedad.",

@@ -1,10 +1,14 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import { moveDiff } from '#domain/companies/units/unit-access'
 import { isNameTaken } from '#domain/companies/units/unit-name'
-import { checkMove, type MoveCheck } from '#domain/companies/units/unit-tree'
+import { checkMove, isInside, type MoveCheck, pathIds } from '#domain/companies/units/unit-tree'
+import { assignmentRepo } from '../../_repo/assignment.d1.repo'
 import { unitPlacementRepo } from '../../_repo/units/unit-placement.d1.repo'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import { CompaniesError } from '../../errors'
-import { rowIn } from '../unit-rows.logic'
+import { activeHolders, assignmentsOf, type Person, peopleOf } from '../unit-people.logic'
+import { confirmMark } from '../unit-preview-mark.logic'
+import { activeIds, rowIn } from '../unit-rows.logic'
 import { allow, type Company, callerScope, named, now, unitIn } from '../unit-scope.logic'
 
 type Refusal = Extract<MoveCheck, { ok: false }>['reason']
@@ -37,6 +41,43 @@ export function refuse(reason: Refusal): never {
   throw new CompaniesError(REFUSALS[reason])
 }
 
+type Place = Awaited<ReturnType<typeof movePlace>>
+
+// Who would lose the access to the unit (they reach it only through where it is) and who would gain it (through
+// the new place). The preview shows it, and the move goes ahead only while it is still what the preview showed.
+export async function moveEffect(
+  env: GlobalDbEnv,
+  { company, units, unit, target }: Pick<Place, 'units' | 'unit' | 'target'> & { company: Company },
+): Promise<{ loses: Person[]; gains: Person[] }> {
+  const unitIds = [...new Set([...pathIds(unit.path), ...pathIds(target.path)])]
+  const holders = activeHolders(
+    await (await assignmentRepo(env, company.shardId)).onUnits({
+      tenantId: company.tenantId,
+      unitIds,
+    }),
+    activeIds(units),
+  )
+  const { loses, gains } = moveDiff(
+    { unitPath: unit.path, newParentPath: target.path },
+    assignmentsOf(holders),
+  )
+
+  return {
+    // Their role where the access came from: above the unit now, or at or above the new place.
+    loses: peopleOf(holders, { memberIds: loses, on: (row) => isInside(unit.path, row.unitPath) }),
+    gains: peopleOf(holders, {
+      memberIds: gains,
+      on: (row) => row.unitPath === target.path || isInside(target.path, row.unitPath),
+    }),
+  }
+}
+
+// What the mark of a move's preview is made of: the people it names, not their names or roles.
+export const moveMarkParts = ({ loses, gains }: { loses: Person[]; gains: Person[] }) => ({
+  loses: loses.map((person) => person.memberId),
+  gains: gains.map((person) => person.memberId),
+})
+
 // Whether a unit under `target` already holds the unit's name.
 const isTakenUnder = (
   units: readonly { id: string; parentId: string | null; name: string | null }[],
@@ -47,9 +88,21 @@ const isTakenUnder = (
     selfId: unit.id,
   })
 
+// The units on at or above the unit, in id order: who loses the access by the move is worked out from them.
+const unitOnAbove = (units: readonly { id: string; isActive: boolean }[], path: string) => {
+  const above = new Set(pathIds(path))
+
+  return units
+    .filter((row) => row.isActive && above.has(row.id))
+    .map((row) => row.id)
+    .sort()
+}
+
 // The unit and everything inside it, under `parentId`. Never into itself or its branch, into an inactive
-// unit, or next to a sibling with its name. When the write refuses it, the tree is read again: a name
-// taken since is that 409; any other concurrent change of the paths read refuses it as a cycle.
+// unit, or next to a sibling with its name, and only while who loses and gains the access is what the preview
+// the person saw said (`previewMark`), which the write checks too through the units on above it. When the write
+// refuses it, the tree is read again: a name taken since is that 409, a unit above turned on or off with the unit
+// where it was is a stale preview, and any other concurrent change of the paths read refuses it as a cycle.
 export async function moveUnit(
   env: GlobalDbEnv,
   {
@@ -57,23 +110,33 @@ export async function moveUnit(
     userId,
     id,
     parentId,
-  }: { company: Company; userId: string; id: string; parentId: string },
+    previewMark,
+  }: { company: Company; userId: string; id: string; parentId: string; previewMark: string },
 ) {
   const { scope, units, unit, target, check } = await movePlace(env, { company, id, parentId })
   if (!check.ok) refuse(check.reason)
   if (isTakenUnder(units, { unit, target })) throw new CompaniesError('companies.unit_name_taken')
+  await confirmMark(
+    previewMark,
+    moveMarkParts(await moveEffect(env, { company, units, unit, target })),
+  )
 
+  const unitOn = unitOnAbove(units, unit.path)
   const moved = await (await unitPlacementRepo(env, company.shardId)).move({
     tenantId: company.tenantId,
-    unit,
+    unit: { ...unit, unitOn },
     target,
     at: now(),
     by: userId,
   })
   if (!moved) {
     const fresh = await (await unitTreeRepo(env, company.shardId)).list(company.tenantId)
-    if (isTakenUnder(fresh, { unit: unitIn(fresh, unit.id), target }))
+    const current = unitIn(fresh, unit.id)
+    if (isTakenUnder(fresh, { unit: current, target }))
       throw new CompaniesError('companies.unit_name_taken')
+    const onChanged = unitOnAbove(fresh, unit.path).join() !== unitOn.join()
+    if (current.path === unit.path && onChanged)
+      throw new CompaniesError('companies.unit_preview_stale')
     throw new CompaniesError('companies.unit_move_cycle')
   }
 

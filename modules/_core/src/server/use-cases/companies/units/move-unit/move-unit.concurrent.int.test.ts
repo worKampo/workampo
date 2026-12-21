@@ -4,6 +4,7 @@ import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import { asCaller, expectConsistentTree, raceBefore, shardUnits } from '../units.shard.test-support'
 import { insertUnit, ownCompany, seedNorthwind, unitsApi } from '../units.test-support'
 import { moveUnit } from './move-unit.logic'
+import { previewMove } from './move-unit.preview.logic'
 
 // Ticket #73, E11: two people move, at the same time, Sede Norte into Sede Sur and Sede Sur into Sede Norte.
 // Each move checks the paths it read inside its own batch, so the second finds them changed and writes nothing:
@@ -70,16 +71,24 @@ describe('a move while the name is taken', () => {
   it('@id:companies-73-12 a unit with the name arrives in the target between the check and the move: 409, nothing moved', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
+    // The move confirms what its preview showed; the race comes after.
+    const caller = await asCaller(company, owner.userId)
+    const { previewMark } = await previewMove(env, {
+      company: caller,
+      id: tree.almacenNorte.id,
+      parentId: tree.sedeSur.id,
+    })
     const racing = raceBefore(UPDATE, () =>
       insertUnit(company, { name: 'almacén norte', kind: 'Área', parent: tree.sedeSur }),
     )
 
     await expect(
       moveUnit(racing, {
-        company: await asCaller(company, owner.userId),
+        company: caller,
         userId: owner.userId,
         id: tree.almacenNorte.id,
         parentId: tree.sedeSur.id,
+        previewMark,
       }),
     ).rejects.toMatchObject({ code: 'companies.unit_name_taken' })
     const units = await shardUnits(company)
@@ -91,6 +100,13 @@ describe('a move while the name is taken', () => {
   it('@id:companies-73-12 the unit is renamed to a name the target holds between the check and the move: 409', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)
+    // The move confirms what its preview showed; the race comes after.
+    const caller = await asCaller(company, owner.userId)
+    const { previewMark } = await previewMove(env, {
+      company: caller,
+      id: tree.almacenNorte.id,
+      parentId: tree.sedeSur.id,
+    })
     const racing = raceBefore(UPDATE, async () =>
       (await unitTreeRepo(env, 'shard-1')).update({
         tenantId: company.id,
@@ -103,10 +119,11 @@ describe('a move while the name is taken', () => {
 
     await expect(
       moveUnit(racing, {
-        company: await asCaller(company, owner.userId),
+        company: caller,
         userId: owner.userId,
         id: tree.almacenNorte.id,
         parentId: tree.sedeSur.id,
+        previewMark,
       }),
     ).rejects.toMatchObject({ code: 'companies.unit_name_taken' })
     const units = await shardUnits(company)

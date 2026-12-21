@@ -4,6 +4,7 @@ import { newAltKey } from '#domain/_shared/alt-key'
 import { nameKey } from '#domain/companies/units/unit-name'
 import { units } from '#server/db/schema/shard.d1'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
+import { activeSetIs } from './unit-active-set.d1.repo'
 
 // A new code collides once in millions; past this many draws something else is wrong.
 const CODE_ATTEMPTS = 5
@@ -137,12 +138,11 @@ export async function unitPlacementRepo(env: { DB_GLOBAL: D1Database }, shardId:
       throw new Error(`No free unit code after ${CODE_ATTEMPTS} attempts`)
     },
 
-    // Moves a unit other than the root, with its branch, under `target`, in one batch whose statements
-    // check what was read themselves: the first writes the unit's new parent and path only while the
-    // unit and the target are still at the paths read, the target is active, outside the branch, not
-    // already its parent and holds no unit with the unit's name as its row has it then; the second rewrites the paths of the rest of the branch only while the unit
-    // sits at its new place and moved there, so the unit's row is written once. False when nothing was
-    // written: a concurrent change won, or the move was refused.
+    // Moves a unit other than the root, with its branch, under `target`, in one batch whose statements check what
+    // was read themselves: the first writes the unit's new parent and path only while the unit and the target are
+    // at the paths read, the target is active, outside the branch, not its parent and holds no unit with the unit's
+    // name, and the units on at or above the unit are `unitOn`, those its effect counted; the second rewrites the
+    // paths of the rest of the branch only once the unit moved. False when nothing was written: a change won.
     move: async ({
       tenantId,
       unit,
@@ -151,7 +151,7 @@ export async function unitPlacementRepo(env: { DB_GLOBAL: D1Database }, shardId:
       by,
     }: {
       tenantId: string
-      unit: Place
+      unit: Place & { unitOn: readonly string[] }
       target: Place
       at: string
       by: string
@@ -171,6 +171,7 @@ export async function unitPlacementRepo(env: { DB_GLOBAL: D1Database }, shardId:
               sql`substr(${target.path}, 1, length(${unit.path})) <> ${unit.path}`,
               sql`EXISTS (SELECT 1 FROM core_units t WHERE t.id = ${target.id} AND t.tenant_id = ${tenantId} AND t.path = ${target.path} AND t.is_active = 1)`,
               sql`NOT EXISTS (SELECT 1 FROM core_units s WHERE s.tenant_id = ${tenantId} AND s.parent_id = ${target.id} AND s.id <> core_units.id AND s.name_key = core_units.name_key)`,
+              activeSetIs({ tenantId, path: unit.path, side: 'above' }, unit.unitOn),
             ),
           )
           .returning({ id: units.id }),

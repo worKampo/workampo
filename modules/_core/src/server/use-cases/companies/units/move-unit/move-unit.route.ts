@@ -7,7 +7,7 @@ import { CompaniesError } from '../../errors'
 import type { CompanyVariables } from '../../require-member.middleware'
 import { moveUnit } from './move-unit.logic'
 
-const moveUnitSchema = z.object({ parentId: z.string().min(1) })
+const moveUnitSchema = z.object({ parentId: z.string().min(1), previewMark: z.string().min(1) })
 
 export const moveUnitRoute = new Hono<
   AppEnv & { Variables: AppEnv['Variables'] & SessionVariables & CompanyVariables }
@@ -22,7 +22,7 @@ export const moveUnitRoute = new Hono<
         company: c.var.company,
         userId: c.var.session.userId,
         id: c.req.param('id'),
-        parentId: c.req.valid('json').parentId,
+        ...c.req.valid('json'),
       }),
     ),
 )

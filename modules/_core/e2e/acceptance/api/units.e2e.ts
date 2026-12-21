@@ -6,11 +6,9 @@ import {
   made,
   ownCompany,
   ownNorthwind,
-  snapshot,
   sql,
-  units,
-  unitsApi,
 } from './units.test-support'
+import { snapshot, units, unitsApi } from './units-api.test-support'
 
 // Ticket #73: what the units API (/api/t/:slug/units) does and refuses. «Northwind Logistics» has Sede Norte
 // (Almacén Norte, Oficina Norte), Sede Sur (Almacén Sur) and Finanzas, made through the API by their owner. The

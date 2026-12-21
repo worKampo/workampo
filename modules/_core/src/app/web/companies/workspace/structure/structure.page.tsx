@@ -1,7 +1,7 @@
 import { getRouteApi } from '@tanstack/react-router'
 import { Button } from '@workampo/ui/actions'
 import { Text } from '@workampo/ui/content'
-import { EmptyState, SkeletonList } from '@workampo/ui/feedback'
+import { SkeletonList } from '@workampo/ui/feedback'
 import { Page } from '@workampo/ui/layout'
 import { useCallback, useEffect, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
@@ -13,6 +13,7 @@ import { DeactivateDialog } from './deactivate/deactivate-dialog'
 import { useReactivate } from './deactivate/use-reactivate'
 import { UnitCreateDrawer } from './drawer/unit-create-drawer'
 import { UnitDrawer } from './drawer/unit-drawer'
+import { EmptyTree } from './empty-tree'
 import { UnitsList } from './list/units-list'
 import { LoadError } from './load-error'
 import { MoveDialog } from './move/move-dialog'
@@ -102,18 +103,9 @@ export function StructurePage() {
     <>
       {empty ? (
         <Page title={title} actionsStay actions={create}>
-          <EmptyState
-            fills
-            icon={StructureIcons.tree}
-            title={t('empty.title')}
-            action={
-              canCreate ? (
-                <Button onClick={() => openCreate(root?.id ?? '')}>{t('empty.create')}</Button>
-              ) : undefined
-            }
-          >
-            {t('empty.text')}
-          </EmptyState>
+          {root && (
+            <EmptyTree root={root} onCreate={canCreate ? () => openCreate(root.id) : undefined} />
+          )}
           {notices}
         </Page>
       ) : (

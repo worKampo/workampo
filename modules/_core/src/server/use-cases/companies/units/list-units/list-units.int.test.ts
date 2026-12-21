@@ -147,7 +147,7 @@ describe('GET /api/t/:slug/units', () => {
     expect(units.counts.noAdmin).toBe(5)
   })
 
-  it('@id:companies-73-2 a company without units gives only its root, and every figure is zero', async () => {
+  it('@id:companies-589-1 a company without units gives only its root, and every figure is zero', async () => {
     const { owner, company } = await ownCompany()
 
     const units = await page(owner.token, company.slug)

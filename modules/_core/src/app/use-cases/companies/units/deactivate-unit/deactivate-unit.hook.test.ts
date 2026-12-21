@@ -35,7 +35,7 @@ describe('deactivate hooks', () => {
     await waitFor(() => expect(result.current.units.isSuccess).toBe(true))
     const gets = () => sent.filter((request) => request.method === 'GET').length
 
-    await act(() => result.current.off.mutateAsync({ id: 'u1' }))
+    await act(() => result.current.off.mutateAsync({ id: 'u1', previewMark: 'm1' }))
     await waitFor(() => expect(gets()).toBe(2))
     await act(() => result.current.on.mutateAsync({ id: 'u1' }))
     await waitFor(() => expect(gets()).toBe(3))

@@ -857,11 +857,23 @@ Rule: La estructura de la empresa es un árbol de unidades cuya primera fila es 
     And debajo veo el árbol de las unidades activas, cada una con su avatar cuadrado de iniciales, su tipo, sus administradores (en ella o más arriba, sin contar los de toda la empresa) y cuántas personas tienen acceso
     And las cifras "Unidades activas", "Unidades sin administrador", "Unidades desactivadas" y "Todas las unidades" filtran la lista, y la de inicio es "Unidades activas"
 
-  @id:companies-73-2
-  Example: Una empresa sin unidades invita a crear la primera
-    Given "Northwind Logistics" aún no tiene unidades
+@issue(#589)
+Rule: La empresa es siempre la raíz visible del árbol, también sin unidades; su fila es una referencia con el fondo de la página, y la empresa nunca es un lugar, solo «toda la empresa»
+
+  @id:companies-589-1
+  Example: Sin unidades se ven la raíz y el hueco de la primera unidad, que desaparece al crearla
+    Given "Northwind Logistics" aún no tiene unidades y soy su Propietario
     When abro Empresa › Estructura
-    Then veo "Tu empresa aún no tiene unidades" y "Crear la primera unidad"
+    Then veo el árbol con la fila de "Northwind Logistics", la etiqueta "Empresa" y "Toda la empresa · 1 persona con acceso"
+    And debajo de ella "Aún no hay unidades", el texto que explica para qué sirven y "Añadir unidad", sin búsqueda, filtros ni cambio entre árbol y tabla
+    And al crear "Sede Norte" con "Añadir unidad", aparece como fila bajo "Northwind Logistics" y el hueco desaparece
+
+  @id:companies-589-2
+  Example: La empresa se elige como «toda la empresa», nunca como un sitio más
+    Given estoy creando o moviendo una unidad
+    When elijo "Northwind Logistics" en "Dentro de" o en "Nuevo lugar"
+    Then el selector muestra "Northwind Logistics (toda la empresa)"
+    And la fila de "Northwind Logistics" en el árbol no tiene menú ni ficha, y lleva el fondo de la página y no el de la tarjeta
 
 @issue(#73)
 Rule: Una unidad nueva se crea dentro de otra, con un nombre que no se repite en el mismo sitio
@@ -961,6 +973,28 @@ Rule: Desactivar una unidad desactiva lo que tiene dentro, dice quién pierde el
     Given "Sede Norte" está desactivada
     Then ni "Sede Norte" ni lo que tiene dentro se pueden elegir en el selector de unidad
     And "Almacén Norte" no ofrece "Reactivar" mientras "Sede Norte" siga desactivada
+
+@issue(#586)
+Rule: Mover o desactivar se confirma solo si lo que cambia sigue siendo lo que el diálogo enseñó; si no, nada cambia y el diálogo enseña lo nuevo para volver a confirmar
+
+  @id:companies-586-1
+  Example: Mover se rechaza si quién pierde o gana el acceso cambió mientras decidía, y se confirma con lo nuevo
+    Given 1 persona tiene acceso solo en "Sede Norte"
+    And he elegido "Sede Sur" como nuevo lugar de "Almacén Norte" y el diálogo dice que esa persona pierde el acceso
+    And otra persona mueve "Sede Sur" dentro de "Sede Norte"
+    When pulso "Mover"
+    Then "Almacén Norte" sigue dentro de "Sede Norte" y el diálogo dice "La estructura ha cambiado mientras decidías. Revisa lo que cambia ahora y vuelve a confirmar."
+    And el diálogo ya no dice que esa persona pierda el acceso
+    And al pulsar "Mover" otra vez, "Almacén Norte" pasa a estar dentro de "Sede Sur"
+
+  @id:companies-586-2
+  Example: Desactivar se rechaza si lo que se apaga cambió mientras decidía, y se confirma con lo nuevo
+    Given el diálogo "¿Desactivar Sede Norte?" dice que "Sede Norte" y las 2 unidades que tiene dentro dejan de dar acceso
+    And otra persona mueve "Finanzas" dentro de "Sede Norte"
+    When pulso "Desactivar"
+    Then no se desactiva nada y el diálogo dice "La estructura ha cambiado mientras decidías. Revisa lo que cambia ahora y vuelve a confirmar."
+    And el diálogo dice ahora que se apagan "Sede Norte" y las 3 unidades que tiene dentro
+    And al confirmar otra vez se desactivan las cuatro
 
 @issue(#73)
 Rule: La empresa es la raíz del árbol: nadie la renombra, la mueve ni la desactiva desde aquí

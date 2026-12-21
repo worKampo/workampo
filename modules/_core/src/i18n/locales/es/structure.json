@@ -7,12 +7,14 @@
     "branch": "Puedes cambiar lo que hay dentro de <name>{{unit}}</name>. <name>{{unit}}</name> y el resto los ves sin poder cambiarlos.",
     "load_error": "No se ha podido cargar la estructura.",
     "load_error_detail": "Tus datos están a salvo; solo ha fallado esta vista.",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "preview_stale": "La estructura ha cambiado mientras decidías. Revisa lo que cambia ahora y vuelve a confirmar."
   },
   "empty": {
-    "title": "Tu empresa aún no tiene unidades",
-    "text": "Crea sedes, áreas o equipos para dar a cada persona acceso solo a su parte. Mientras no haya ninguna, cada acceso vale para toda la empresa.",
-    "create": "Crear la primera unidad"
+    "title": "Aún no hay unidades",
+    "text": "Crea sedes, áreas o equipos dentro de {{company}} para dar a cada persona acceso solo a su parte. Mientras no haya ninguna, cada acceso vale para toda la empresa.",
+    "create": "Añadir unidad",
+    "tree": "Unidades de {{company}}"
   },
   "list": {
     "noun_singular": "unidad",
@@ -145,6 +147,7 @@
     "fold": "Plegar {{name}}",
     "unfold": "Desplegar {{name}}",
     "company_note": "Toda la empresa",
+    "company_place": "{{name}} (toda la empresa)",
     "suggestions": "Tipos que ya usas"
   },
   "move": {

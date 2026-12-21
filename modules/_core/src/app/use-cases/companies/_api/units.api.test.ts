@@ -61,12 +61,12 @@ describe('units api', () => {
   it('@id:companies-73-10 moves a unit under another', async () => {
     const { client, sent } = fakeApi(() => Response.json({}))
 
-    await moveUnit(client, { slug: 'northwind', id: 'u1', parentId: 'u2' })
+    await moveUnit(client, { slug: 'northwind', id: 'u1', parentId: 'u2', previewMark: 'm1' })
 
     expect(sent[0]).toMatchObject({
       method: 'POST',
       url: `${BASE}/u1/move`,
-      body: { parentId: 'u2' },
+      body: { parentId: 'u2', previewMark: 'm1' },
     })
   })
 
@@ -74,7 +74,7 @@ describe('units api', () => {
     const { client } = fakeApi(() => problem({ status: 409, code: 'companies.unit_move_cycle' }))
 
     await expect(
-      moveUnit(client, { slug: 'northwind', id: 'u1', parentId: 'u3' }),
+      moveUnit(client, { slug: 'northwind', id: 'u1', parentId: 'u3', previewMark: 'm1' }),
     ).rejects.toMatchObject({ status: 409, code: 'companies.unit_move_cycle' })
   })
 
@@ -115,12 +115,16 @@ describe('units api', () => {
     expect(sent[0]).toMatchObject({ method: 'GET', url: `${BASE}/u1/deactivate-preview` })
   })
 
-  it('@id:companies-73-13 deactivates a unit with a POST and no body', async () => {
+  it('@id:companies-586-2 deactivates a unit with a POST that carries the preview mark', async () => {
     const { client, sent } = fakeApi(() => Response.json({}))
 
-    await deactivateUnit(client, { slug: 'northwind', id: 'u1' })
+    await deactivateUnit(client, { slug: 'northwind', id: 'u1', previewMark: 'm1' })
 
-    expect(sent[0]).toMatchObject({ method: 'POST', url: `${BASE}/u1/deactivate` })
+    expect(sent[0]).toMatchObject({
+      method: 'POST',
+      url: `${BASE}/u1/deactivate`,
+      body: { previewMark: 'm1' },
+    })
   })
 
   it('@id:companies-73-14 reactivates a unit with a POST and no body', async () => {

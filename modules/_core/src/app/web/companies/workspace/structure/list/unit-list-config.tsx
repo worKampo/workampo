@@ -181,6 +181,7 @@ export function useUnitListConfig(units: UnitList, handlers: Handlers): ListConf
         },
       ],
       tree: { parent: (row) => row.parentId },
+      reference: (row) => row.isRoot,
       pager: false,
       emptyText: t('list.empty_text'),
     }

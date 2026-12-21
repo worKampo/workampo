@@ -82,19 +82,88 @@ test('@id:companies-73-1 the tree starts with the company and shows each unit wi
     await expect(unitRow(page, name)).toHaveCount(0)
 })
 
-test('@id:companies-73-2 a company without units invites to create the first one', async ({
+test('@id:companies-589-1 a company without units shows its root and the slot of the first unit, which goes away when it is created', async ({
   page,
 }) => {
   const { company } = await ownNorthwind(page, { empty: true })
 
   await openStructure(page, company.slug)
 
-  await expect(page.getByText('Tu empresa aún no tiene unidades')).toBeVisible()
+  const tree = page.getByRole('list', { name: 'Unidades de Northwind Logistics' })
+  await expect(tree).toBeVisible()
+  await expect(tree).toContainText('Northwind Logistics')
+  await expect(tree).toContainText('Empresa')
+  await expect(tree).toContainText('Toda la empresa · 1 persona con acceso')
+  await expect(tree.getByRole('heading', { name: 'Aún no hay unidades' })).toBeVisible()
   await expect(
-    page
-      .getByRole('button', { name: 'Crear la primera unidad' })
-      .or(page.getByRole('link', { name: 'Crear la primera unidad' })),
+    tree.getByText(
+      'Crea sedes, áreas o equipos dentro de Northwind Logistics para dar a cada persona acceso solo a su parte. Mientras no haya ninguna, cada acceso vale para toda la empresa.',
+    ),
   ).toBeVisible()
+  await expect(tree.getByRole('button', { name: 'Añadir unidad' })).toBeVisible()
+  await expect(page.getByRole('searchbox')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Filtros' })).toHaveCount(0)
+  await expect(page.getByRole('radio', { name: /Árbol|Tabla/ })).toHaveCount(0)
+
+  await tree.getByRole('button', { name: 'Añadir unidad' }).click()
+  const drawer = page.getByRole('dialog')
+  await drawer.getByRole('textbox', { name: 'Nombre' }).fill('Sede Norte')
+  await drawer.getByRole('combobox', { name: 'Tipo' }).fill('Sede')
+  await drawer.getByRole('button', { name: 'Crear unidad' }).click()
+
+  await expect(toast(page, 'Unidad creada')).toBeVisible()
+  const created = unitRow(page, 'Sede Norte')
+  await expect(created).toBeVisible()
+  expect(await levelOf(created)).toBe((await levelOf(unitRows(page).first())) + 1)
+  await expect(page.getByText('Aún no hay unidades')).toHaveCount(0)
+})
+
+test('@id:companies-589-2 the company is picked as «toda la empresa», and its row has no menu, no record and the page background', async ({
+  page,
+}) => {
+  const { company } = await ownNorthwind(page)
+  await openStructure(page, company.slug)
+  const picked = 'Northwind Logistics (toda la empresa)'
+
+  await page.getByRole('button', { name: 'Nueva unidad' }).click()
+  const drawer = page.getByRole('dialog', { name: /Nueva unidad/ })
+  await drawer.getByLabel('Dentro de').click()
+  await page.getByRole('menuitemradio', { name: /Northwind Logistics/ }).click()
+  await expect(drawer.getByLabel('Dentro de')).toContainText(picked)
+  await page.keyboard.press('Escape')
+  await expect(drawer).toHaveCount(0)
+
+  await rowMenu(page, 'Almacén Norte').click()
+  await page.getByRole('menuitem', { name: 'Mover…' }).click()
+  const dialog = page.getByRole('dialog', { name: /Mover Almacén Norte/ })
+  await dialog.getByLabel('Nuevo lugar').click()
+  await page.getByRole('menuitemradio', { name: /Northwind Logistics/ }).click()
+  await expect(dialog.getByLabel('Nuevo lugar')).toContainText(picked)
+  await dialog.getByRole('button', { name: 'Cancelar' }).click()
+
+  const root = unitRows(page).first()
+  await expect(root).toContainText('Northwind Logistics')
+  await expect(rowMenu(page, 'Northwind Logistics')).toHaveCount(0)
+  await expect(root.getByRole('link')).toHaveCount(0)
+  const colors = await root.evaluate((row) => {
+    const paint = (value: string) => {
+      const probe = document.createElement('div')
+      probe.style.backgroundColor = value
+      document.body.appendChild(probe)
+      const color = getComputedStyle(probe).backgroundColor
+      probe.remove()
+
+      return color
+    }
+
+    return {
+      chrome: paint('var(--chrome)'),
+      surface: paint('var(--surface)'),
+      root: getComputedStyle(row).backgroundColor,
+    }
+  })
+  expect(colors.root).toBe(colors.chrome)
+  expect(colors.root).not.toBe(colors.surface)
 })
 
 test('@id:companies-73-3 «Añadir dentro» of Sede Norte creates Almacén Este inside it, with its code in its record', async ({

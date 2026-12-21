@@ -1,6 +1,14 @@
 import { expect, test } from '@playwright/test'
+import { moveUnit } from './structure.deactivate.test-support'
 import { levelOf, openStructure, rowMenu, toast, unitRow } from './structure.page.test-support'
-import { createUnit, deactivate, isStaging, ownNorthwind, units } from './structure.test-support'
+import {
+  addPeople,
+  createUnit,
+  deactivate,
+  isStaging,
+  ownNorthwind,
+  units,
+} from './structure.test-support'
 
 test.use({ locale: 'es-ES' })
 
@@ -78,4 +86,40 @@ test('@id:companies-73-10 moving Almacén Norte into Sede Sur takes what it hold
   const all = await units(page.request, company.slug)
   expect(all.find((u) => u.id === tree.almacenNorte)?.parentId).toBe(tree.sedeSur)
   expect(all.find((u) => u.id === pasillo)?.parentId).toBe(tree.almacenNorte)
+})
+
+test('@id:companies-586-1 «Mover» is refused when who loses or gains the access changed while deciding, and confirms with the new preview', async ({
+  page,
+}) => {
+  test.skip(isStaging, 'the roles of other people are written into the local database')
+  const { company, tree } = await ownNorthwind(page)
+  if (!tree) throw new Error('no tree')
+  await addPeople(company, [{ name: 'Iván', role: 'member', unitId: tree.sedeNorte }])
+  await openStructure(page, company.slug)
+  await rowMenu(page, 'Almacén Norte').click()
+  await page.getByRole('menuitem', { name: 'Mover…' }).click()
+  const dialog = page.getByRole('dialog', { name: /Mover Almacén Norte/ })
+  await dialog.getByLabel('Nuevo lugar').click()
+  await page.getByRole('menuitemradio', { name: /Sede Sur/ }).click()
+  await expect(dialog).toContainText('Pierden el acceso: Iván.')
+  const move = dialog.getByRole('button', { name: 'Mover', exact: true })
+  await expect(move).toBeEnabled()
+
+  // Another person moves Sede Sur inside Sede Norte while the dialog is open.
+  await moveUnit(page.request, { slug: company.slug, id: tree.sedeSur, parentId: tree.sedeNorte })
+  await move.click()
+
+  await expect(dialog).toContainText(
+    'La estructura ha cambiado mientras decidías. Revisa lo que cambia ahora y vuelve a confirmar.',
+  )
+  await expect(dialog).not.toContainText('Pierden el acceso: Iván.')
+  await expect(toast(page, 'Almacén Norte está ahora dentro de Sede Sur')).toHaveCount(0)
+  const before = await units(page.request, company.slug)
+  expect(before.find((u) => u.id === tree.almacenNorte)?.parentId).toBe(tree.sedeNorte)
+
+  await move.click()
+
+  await expect(toast(page, 'Almacén Norte está ahora dentro de Sede Sur')).toBeVisible()
+  const after = await units(page.request, company.slug)
+  expect(after.find((u) => u.id === tree.almacenNorte)?.parentId).toBe(tree.sedeSur)
 })

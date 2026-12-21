@@ -2,6 +2,7 @@ import { exports } from 'cloudflare:workers'
 import { newIp } from '@workampo/server/testing/api-requests'
 import { expect } from 'vitest'
 import { ORIGIN } from '../../creation/create-company/create-company.test-support'
+import { markOf } from '../preview-mark.test-support'
 import { shardUnits } from '../units.shard.test-support'
 import type { Company } from '../units.test-support'
 
@@ -9,7 +10,7 @@ import type { Company } from '../units.test-support'
 
 // The three calls of the person with this session on the units of a company.
 export function deactivateApi(token: string, slug: string) {
-  const call = (method: string, path: string) =>
+  const call = (method: string, { path, body }: { path: string; body?: unknown }) =>
     exports.default.fetch(`${ORIGIN}/api/t/${slug}/units${path}`, {
       method,
       headers: {
@@ -17,13 +18,21 @@ export function deactivateApi(token: string, slug: string) {
         Cookie: `__Host-session=${token}`,
         // A POST with no body and no Content-Type is the form-like request the CSRF check asks an Origin of.
         Origin: ORIGIN,
+        ...(body !== undefined && { 'Content-Type': 'application/json' }),
       },
+      ...(body !== undefined && { body: JSON.stringify(body) }),
     })
+  const preview = (id: string) => call('GET', { path: `/${id}/deactivate-preview` })
 
   return {
-    preview: (id: string) => call('GET', `/${id}/deactivate-preview`),
-    deactivate: (id: string) => call('POST', `/${id}/deactivate`),
-    reactivate: (id: string) => call('POST', `/${id}/reactivate`),
+    preview,
+    // Confirms what its preview shows, as the dialog does (see `unitsApi().move`); `previewMark` sends a chosen one.
+    deactivate: async (id: string, previewMark?: string) =>
+      call('POST', {
+        path: `/${id}/deactivate`,
+        body: { previewMark: previewMark ?? (await markOf(preview(id))) },
+      }),
+    reactivate: (id: string) => call('POST', { path: `/${id}/reactivate` }),
   }
 }
 

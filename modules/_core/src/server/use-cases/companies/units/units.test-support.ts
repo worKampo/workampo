@@ -9,6 +9,7 @@ import {
   post,
   valid,
 } from '../creation/create-company/create-company.test-support'
+import { markOf } from './preview-mark.test-support'
 
 // Ticket #73: the units API (`/api/t/:slug/units`) as a browser calls it, and the shard rows its tests start
 // from. Units and the roles on them are written straight into the shard: no screen gives roles yet.
@@ -141,7 +142,6 @@ export async function addMember(
   return { ...person, memberId }
 }
 
-// The units API of a company, as the person with this session calls it. A string body is sent as is.
 export function unitsApi(token: string, slug: string) {
   const call = ({
     method = 'GET',
@@ -164,6 +164,11 @@ export function unitsApi(token: string, slug: string) {
       },
       ...(body !== undefined && { body: typeof body === 'string' ? body : JSON.stringify(body) }),
     })
+  const previewOf = (id: string, parentId: string) =>
+    call({ path: `/${id}/move-preview?parentId=${encodeURIComponent(parentId)}` })
+
+  const moveWith = (id: string, body: unknown) =>
+    call({ method: 'POST', path: `/${id}/move`, body })
 
   return {
     list: () => call({}),
@@ -171,10 +176,11 @@ export function unitsApi(token: string, slug: string) {
     create: (body: unknown, key: string | null = crypto.randomUUID()) =>
       call({ method: 'POST', body, ...(key !== null && { key }) }),
     update: (id: string, body: unknown) => call({ method: 'PATCH', path: `/${id}`, body }),
-    move: (id: string, parentId: string) =>
-      call({ method: 'POST', path: `/${id}/move`, body: { parentId } }),
-    preview: (id: string, parentId: string) =>
-      call({ path: `/${id}/move-preview?parentId=${encodeURIComponent(parentId)}` }),
+    // Confirms what its preview shows, as the dialog does (see `markOf`); `moveWith` sends the body as it comes.
+    move: async (id: string, parentId: string) =>
+      moveWith(id, { parentId, previewMark: await markOf(previewOf(id, parentId)) }),
+    moveWith,
+    preview: previewOf,
     access: (id: string) => call({ path: `/${id}/access` }),
   }
 }

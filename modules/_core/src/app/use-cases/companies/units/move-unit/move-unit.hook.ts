@@ -3,7 +3,7 @@ import { useApiClient } from '../../../_shared/api-client-context'
 import { unitAccessQueryPrefix, unitsQueryKey } from '../../_api/unit-query-keys'
 import { moveUnit } from '../../_api/units.api'
 
-type MoveUnitVariables = { id: string; parentId: string }
+type MoveUnitVariables = { id: string; parentId: string; previewMark: string }
 
 export function useMoveUnit(slug: string) {
   const client = useApiClient()

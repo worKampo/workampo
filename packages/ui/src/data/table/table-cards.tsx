@@ -52,6 +52,7 @@ export function TableCards<Row>(props: TableCardsProps<Row>) {
       {lines.map((line) => {
         const name = config.rowName?.(line.row) ?? line.id
         const folding = removing.includes(line.id)
+        const reference = config.reference?.(line.row) === true
         const body = (
           <>
             {selected && (
@@ -83,11 +84,11 @@ export function TableCards<Row>(props: TableCardsProps<Row>) {
             data-depth={line.depth}
             data-flash={flash && line.kept && !selected?.includes(line.id) ? 'true' : undefined}
             data-removing={folding ? 'true' : undefined}
-            onClick={rowOpener(line.row, onRowOpen)}
+            onClick={reference ? undefined : rowOpener(line.row, onRowOpen)}
             style={{ paddingInlineStart: `${0.75 + line.depth * 1.25}rem` }}
             className={cx(
               'p-3',
-              onRowOpen && 'cursor-pointer',
+              reference ? 'bg-chrome' : onRowOpen && 'cursor-pointer',
               rowClass({ line, flash, removing: folding, selected: selected?.includes(line.id) }),
             )}
           >
