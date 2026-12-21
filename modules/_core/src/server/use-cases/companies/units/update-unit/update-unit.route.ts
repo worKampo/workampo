@@ -23,6 +23,7 @@ export const updateUnitRoute = new Hono<
     c.json(
       await updateUnit(c.env, {
         company: c.var.company,
+        access: c.var.access,
         userId: c.var.session.userId,
         id: c.req.param('id'),
         input: c.req.valid('json'),

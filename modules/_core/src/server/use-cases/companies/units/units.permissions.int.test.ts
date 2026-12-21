@@ -140,7 +140,7 @@ describe('an admin only of Sede Norte', () => {
     expect(await shardUnits(company)).toEqual(before)
   })
 
-  it.fails('asking the accesses of Sede Sur is a 404, as if it did not exist', async () => {
+  it('asking the accesses of Sede Sur is a 404, as if it did not exist', async () => {
     const { company, tree } = await northwind()
     const admin = await addMember(company, {
       roles: [{ role: 'admin', unitId: tree.sedeNorte.id }],
@@ -152,7 +152,7 @@ describe('an admin only of Sede Norte', () => {
     )
   })
 
-  it.fails('the accesses of Almacén Sur, Finanzas and the company are 404 too, the same as an unknown unit', async () => {
+  it('the accesses of Almacén Sur, Finanzas and the company are 404 too, the same as an unknown unit', async () => {
     const { company, tree } = await northwind()
     const admin = await addMember(company, {
       roles: [{ role: 'admin', unitId: tree.sedeNorte.id }],
@@ -212,7 +212,7 @@ describe('a viewer of the root who is admin of Sede Sur', () => {
       await expectNoChange(both, { company, unit, tree })
   })
 
-  it.fails('the accesses of the units it only sees are a 404', async () => {
+  it('the accesses of the units it only sees are a 404', async () => {
     const { company, tree } = await northwind()
     const both = await addMember(company, {
       roles: [{ role: 'viewer' }, { role: 'admin', unitId: tree.sedeSur.id }],

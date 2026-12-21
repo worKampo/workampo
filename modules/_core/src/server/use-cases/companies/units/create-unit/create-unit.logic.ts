@@ -1,11 +1,20 @@
 import { sha256Hex } from '@workampo/server/crypto/sha256-hex'
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import type { MemberAccess } from '#domain/companies/permissions/can'
 import { isNameTaken, parseUnitKind, parseUnitName } from '#domain/companies/units/unit-name'
 import { unitPlacementRepo } from '../../_repo/units/unit-placement.d1.repo'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import { CompaniesError } from '../../errors'
 import { rowIn } from '../unit-rows.logic'
-import { allow, type Company, callerScope, found, named, now, textOf } from '../unit-scope.logic'
+import {
+  type Company,
+  callerScope,
+  found,
+  manageInside,
+  named,
+  now,
+  textOf,
+} from '../unit-scope.logic'
 
 // A parent that moves between the read and the insert is read once more; one that went off is refused.
 const ATTEMPTS = 2
@@ -20,26 +29,33 @@ export async function createUnit(
   env: GlobalDbEnv,
   {
     company,
+    access,
     userId,
     idempotencyKey,
     input,
-  }: { company: Company; userId: string; idempotencyKey: string; input: CreateUnitInput },
+  }: {
+    company: Company
+    access: MemberAccess
+    userId: string
+    idempotencyKey: string
+    input: CreateUnitInput
+  },
 ) {
   const name = textOf(parseUnitName(input.name))
   const kind = textOf(parseUnitKind(input.kind))
   const bodyHash = await sha256Hex(JSON.stringify([userId, input.parentId, name, kind]))
   const { tenantId, shardId } = company
   const tree = await unitTreeRepo(env, shardId)
-  const scope = await callerScope(env, company)
+  const scope = callerScope(access)
 
-  // The unit this key already created, if any.
-  const replay = async () => {
-    const stored = await tree.createdWith({ tenantId, idempotencyKey })
+  // The unit this key created, if any, as the answer.
+  const replayOf = (stored: { id: string; bodyHash: string | null } | undefined) => {
     if (!stored) return undefined
     if (stored.bodyHash !== bodyHash) throw new CompaniesError('companies.idempotency_mismatch')
 
     return rowIn(env, { company, scope, id: stored.id })
   }
+  const replay = async () => replayOf(await tree.createdWith({ tenantId, idempotencyKey }))
   // The same request sent twice at once lost the race to itself: it answers with the unit the other
   // one created, not with the name or the parent it now finds taken.
   const refuse = async (code: 'companies.unit_inactive_parent' | 'companies.unit_name_taken') => {
@@ -48,14 +64,21 @@ export async function createUnit(
     throw new CompaniesError(code)
   }
 
-  const stored = await replay()
+  // The first read is one batch; a parent that moved is read again on its own.
+  const first = await tree.placeIn({ tenantId, idempotencyKey, parentId: input.parentId })
+  const stored = await replayOf(first.stored)
   if (stored) return stored
+  const placeOf = async () => {
+    const parent = found(await tree.find({ tenantId, id: input.parentId }))
+
+    return { parent, siblings: await tree.children({ tenantId, parentId: parent.id }) }
+  }
 
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
-    const parent = found(await tree.find({ tenantId, id: input.parentId }))
-    allow(scope.manageInside(parent.path))
+    const { parent, siblings } =
+      attempt === 0 ? { parent: found(first.parent), siblings: first.siblings } : await placeOf()
+    scope.require(manageInside(parent.path))
     if (!parent.isActive) return refuse('companies.unit_inactive_parent')
-    const siblings = await tree.children({ tenantId, parentId: parent.id })
     if (isNameTaken(name, { siblings: named(siblings) })) return refuse('companies.unit_name_taken')
 
     const created = await (await unitPlacementRepo(env, shardId)).create({

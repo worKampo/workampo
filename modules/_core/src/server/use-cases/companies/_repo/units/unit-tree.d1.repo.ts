@@ -4,7 +4,7 @@ import { units } from '#server/db/schema/shard.d1'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
 
 // A unit as the units feature reads it; `parentId` null is the company's root.
-const UNIT = {
+export const UNIT = {
   id: units.id,
   parentId: units.parentId,
   name: units.name,
@@ -19,6 +19,27 @@ const UNIT = {
 // query stays inside the one company.
 export async function unitTreeRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {
   const db = await shardClient(env, shardId)
+  const findQuery = ({ tenantId, id }: { tenantId: string; id: string }) =>
+    db
+      .select(UNIT)
+      .from(units)
+      .where(and(eq(units.id, id), eq(units.tenantId, tenantId)))
+  const createdWithQuery = ({
+    tenantId,
+    idempotencyKey,
+  }: {
+    tenantId: string
+    idempotencyKey: string
+  }) =>
+    db
+      .select({ id: units.id, bodyHash: units.bodyHash })
+      .from(units)
+      .where(and(eq(units.tenantId, tenantId), eq(units.idempotencyKey, idempotencyKey)))
+  const childrenQuery = ({ tenantId, parentId }: { tenantId: string; parentId: string }) =>
+    db
+      .select({ id: units.id, name: units.name, isActive: units.isActive })
+      .from(units)
+      .where(and(eq(units.tenantId, tenantId), eq(units.parentId, parentId)))
 
   return {
     // Every unit of the company, root included, by path.
@@ -30,28 +51,34 @@ export async function unitTreeRepo(env: { DB_GLOBAL: D1Database }, shardId: stri
         .orderBy(asc(units.path))
         .all(),
 
-    find: ({ tenantId, id }: { tenantId: string; id: string }) =>
-      db
-        .select(UNIT)
-        .from(units)
-        .where(and(eq(units.id, id), eq(units.tenantId, tenantId)))
-        .get(),
+    find: async (unit: { tenantId: string; id: string }) => (await findQuery(unit))[0],
 
     // The unit created with an Idempotency-Key, and the hash of the body that created it.
-    createdWith: ({ tenantId, idempotencyKey }: { tenantId: string; idempotencyKey: string }) =>
-      db
-        .select({ id: units.id, bodyHash: units.bodyHash })
-        .from(units)
-        .where(and(eq(units.tenantId, tenantId), eq(units.idempotencyKey, idempotencyKey)))
-        .get(),
+    createdWith: async (key: { tenantId: string; idempotencyKey: string }) =>
+      (await createdWithQuery(key))[0],
+
+    // What a creation reads first, in one batch: the unit an Idempotency-Key already created (with the hash of
+    // the body that created it), the parent, and the units right under it.
+    placeIn: async ({
+      tenantId,
+      idempotencyKey,
+      parentId,
+    }: {
+      tenantId: string
+      idempotencyKey: string
+      parentId: string
+    }) => {
+      const [[stored], [parent], siblings] = await db.batch([
+        createdWithQuery({ tenantId, idempotencyKey }),
+        findQuery({ tenantId, id: parentId }),
+        childrenQuery({ tenantId, parentId }),
+      ])
+
+      return { stored, parent, siblings }
+    },
 
     // The units right under a parent, for the check of a name among its siblings.
-    children: ({ tenantId, parentId }: { tenantId: string; parentId: string }) =>
-      db
-        .select({ id: units.id, name: units.name, isActive: units.isActive })
-        .from(units)
-        .where(and(eq(units.tenantId, tenantId), eq(units.parentId, parentId)))
-        .all(),
+    children: (parent: { tenantId: string; parentId: string }) => childrenQuery(parent).all(),
 
     // The kinds the company's units use, the root's own aside, for the suggestions.
     kindsInUse: async (tenantId: string) =>

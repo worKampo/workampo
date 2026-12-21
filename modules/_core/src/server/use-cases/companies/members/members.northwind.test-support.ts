@@ -28,7 +28,7 @@ export async function northwindWithPeople() {
   return {
     company,
     tree,
-    owner: { ...owner, memberId: ownerAs.memberId },
+    owner: { ...owner, memberId: ownerAs.company.memberId },
     rosa,
     bea,
     luis,

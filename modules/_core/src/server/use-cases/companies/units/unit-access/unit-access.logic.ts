@@ -1,4 +1,5 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import type { MemberAccess } from '#domain/companies/permissions/can'
 import { accessOf } from '#domain/companies/units/unit-access'
 import { pathIds } from '#domain/companies/units/unit-tree'
 import { assignmentRepo } from '../../_repo/assignment.d1.repo'
@@ -12,20 +13,18 @@ import {
   personOf,
 } from '../unit-people.logic'
 import { activeIds } from '../unit-rows.logic'
-import { allow, type Company, callerScope, found, unitIn } from '../unit-scope.logic'
+import { type Company, callerScope, found, seePeople, unitIn } from '../unit-scope.logic'
 
 // The «Accesos» tab: who has an access on the unit itself, and who reaches it from a unit above and
-// through which, each with their role there. Only for whoever manages inside the unit.
+// through which, each with their role there. Only for whoever sees the unit's people: outside their branches
+// the unit's accesses are the 404 of an unknown unit (decision 3 of #74).
 export async function unitAccess(
   env: GlobalDbEnv,
-  { company, id }: { company: Company; id: string },
+  { company, access, id }: { company: Company; access: MemberAccess; id: string },
 ) {
-  const [scope, units] = await Promise.all([
-    callerScope(env, company),
-    (await unitTreeRepo(env, company.shardId)).list(company.tenantId),
-  ])
+  const units = await (await unitTreeRepo(env, company.shardId)).list(company.tenantId)
   const unit = unitIn(units, id)
-  allow(scope.manageInside(unit.path))
+  callerScope(access).require(seePeople(unit.path))
 
   const holders = activeHolders(
     await (await assignmentRepo(env, company.shardId)).onUnits({

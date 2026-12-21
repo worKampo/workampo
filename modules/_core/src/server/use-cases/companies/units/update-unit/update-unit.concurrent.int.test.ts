@@ -44,7 +44,7 @@ async function rename(
   { company, userId, id, name }: { company: Company; userId: string; id: string; name: string },
 ) {
   return updateUnit(racing, {
-    company: await asCaller(company, userId),
+    ...(await asCaller(company, userId)),
     userId,
     id,
     input: { name },

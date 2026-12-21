@@ -1,35 +1,60 @@
-import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import {
-  canManage,
-  canManageInside,
-  type UnitAssignment,
-} from '#domain/companies/units/manage-units'
+import type { MemberAccess } from '#domain/companies/permissions/can'
+import { type UnitRequest, unitVerdict } from '#domain/companies/permissions/unit-verdict'
 import type { ParsedText } from '#domain/companies/units/unit-name'
-import { assignmentRepo } from '../_repo/assignment.d1.repo'
+import { coreModule } from '#module'
 import { CompaniesError } from '../errors'
 import type { CompanyVariables } from '../require-member.middleware'
 
 export type Company = CompanyVariables['company']
 
-// What the caller may do in the tree. `manage`: rename or move the unit. `manageInside`: create inside it
-// and see its accesses.
+const MANAGE_UNITS = coreModule.actions['core.units.manage']
+const VIEW_MEMBERS = coreModule.actions['core.members.view']
+
+// What each units route asks (#592). Rename, move, deactivate or reactivate the unit, which every member sees in
+// the tree: 403 when not.
+export const manageUnit = (unitPath: string): UnitRequest => ({
+  action: MANAGE_UNITS,
+  unitPath,
+  on: 'unit',
+  seenBy: 'every-member',
+})
+
+// Create inside the unit, or move something into it: 403 when not.
+export const manageInside = (unitPath: string): UnitRequest => ({
+  action: MANAGE_UNITS,
+  unitPath,
+  on: 'inside',
+  seenBy: 'every-member',
+})
+
+// See the unit's people and accesses: outside the caller's branches they do not exist (404), and a role that
+// sees them nowhere gets 403 (decision 3 of #74).
+export const seePeople = (unitPath: string): UnitRequest => ({
+  action: VIEW_MEMBERS,
+  unitPath,
+  on: 'unit',
+  seenBy: 'holders',
+})
+
+// What the caller may do in the tree, from the access requireMember read for this request: no read of its own.
 export type Scope = {
-  manage: (unitPath: string) => boolean
-  manageInside: (unitPath: string) => boolean
+  allows: (request: UnitRequest) => boolean
+  // Throws the route's 403 or 404 unless the request is allowed.
+  require: (request: UnitRequest) => void
 }
 
-// The caller's scope, from their assignments on active units, read once per request (core.units.manage
-// until can() exists).
-export async function callerScope(env: GlobalDbEnv, company: Company): Promise<Scope> {
-  const rows = await (await assignmentRepo(env, company.shardId)).ofMember({
-    tenantId: company.tenantId,
-    memberId: company.memberId,
-  })
-  const assignments: UnitAssignment[] = rows.filter((row) => row.unitIsActive)
+const REFUSALS = {
+  forbidden: 'companies.forbidden',
+  not_found: 'companies.not_found',
+} as const
 
+export function callerScope(access: MemberAccess): Scope {
   return {
-    manage: (unitPath) => canManage(assignments, unitPath),
-    manageInside: (unitPath) => canManageInside(assignments, unitPath),
+    allows: (request) => unitVerdict(access, request) === 'allowed',
+    require: (request) => {
+      const verdict = unitVerdict(access, request)
+      if (verdict !== 'allowed') throw new CompaniesError(REFUSALS[verdict])
+    },
   }
 }
 
@@ -46,10 +71,6 @@ export const unitIn = <T extends { id: string }>(units: readonly T[], id: string
 // The siblings a name is checked against. Only the root has no name, and the root is nobody's sibling.
 export const named = (units: readonly { id: string; name: string | null }[]) =>
   units.flatMap(({ id, name }) => (name === null ? [] : [{ id, name }]))
-
-export function allow(allowed: boolean) {
-  if (!allowed) throw new CompaniesError('companies.forbidden')
-}
 
 // A name or kind the domain accepts, or the 400 of any invalid input.
 export function textOf(parsed: ParsedText): string {

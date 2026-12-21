@@ -2,14 +2,21 @@ import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { type Assignment, adminsOf, peopleCount } from '#domain/companies/units/unit-access'
 import { isInside, isRootPath, pathOf } from '#domain/companies/units/unit-tree'
 import { assignmentRepo } from '../_repo/assignment.d1.repo'
-import { unitTreeRepo } from '../_repo/units/unit-tree.d1.repo'
+import type { unitTreeRepo } from '../_repo/units/unit-tree.d1.repo'
 import { activeHolders, assignmentsOf, type Holder, namesOf } from './unit-people.logic'
-import { type Company, type Scope, unitIn } from './unit-scope.logic'
+import {
+  type Company,
+  manageInside,
+  manageUnit,
+  type Scope,
+  seePeople,
+  unitIn,
+} from './unit-scope.logic'
 
 export type Unit = Awaited<ReturnType<Awaited<ReturnType<typeof unitTreeRepo>>['list']>>[number]
 
-// A row of the tree. The accesses (people, admins, hasAdmin) go only on the rows where the caller
-// manages inside: to anyone else, who has access is not theirs to see.
+// A row of the tree. The accesses (people, admins, hasAdmin) go only on the rows where the caller sees
+// the people (core.members.view): to anyone else, who has access is not theirs to see.
 export type UnitRow = {
   id: string
   parentId: string | null
@@ -31,16 +38,12 @@ export type UnitRow = {
 
 export type Tree = { units: Unit[]; holders: Holder[] }
 
-// The company's whole tree and every assignment in it, in two queries.
+// The company's whole tree and every assignment in it, in one batch.
 export async function readTree(env: GlobalDbEnv, company: Company): Promise<Tree> {
   const { tenantId, shardId } = company
-  const [units, holders] = await Promise.all([
-    (await unitTreeRepo(env, shardId)).list(tenantId),
-    // The root's id is the company's id.
-    (await assignmentRepo(env, shardId)).inBranch({ tenantId, path: pathOf('', tenantId) }),
-  ])
 
-  return { units, holders }
+  // The root's id is the company's id.
+  return (await assignmentRepo(env, shardId)).tree({ tenantId, rootPath: pathOf('', tenantId) })
 }
 
 export const activeIds = (units: readonly Unit[]) =>
@@ -106,10 +109,10 @@ function rowOf(unit: Unit, { company, scope, assignments, names, unitNames }: Ro
     isActive: unit.isActive,
     isRoot,
     ...(isRoot && unit.logoKey && { logoKey: unit.logoKey }),
-    manage: scope.manage(unit.path),
-    manageInside: scope.manageInside(unit.path),
+    manage: scope.allows(manageUnit(unit.path)),
+    manageInside: scope.allows(manageInside(unit.path)),
   }
-  if (!row.manageInside) return row
+  if (!scope.allows(seePeople(unit.path))) return row
   const admins = adminsOf(unit.path, assignments)
     .map((memberId) => ({ name: names.get(memberId) ?? '' }))
     .sort((a, b) => a.name.localeCompare(b.name, 'es'))

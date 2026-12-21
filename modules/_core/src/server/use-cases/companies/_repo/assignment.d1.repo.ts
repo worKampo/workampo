@@ -1,6 +1,7 @@
-import { and, eq, inArray, type SQL, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, type SQL, sql } from 'drizzle-orm'
 import { assignments, members, units } from '#server/db/schema/shard.d1'
 import { shardClient } from '../../_shared/_repo/shard.d1.repo'
+import { UNIT } from './units/unit-tree.d1.repo'
 
 // D1 binds at most 100 parameters per query and each membership takes two.
 const MEMBERSHIPS_PER_QUERY = 45
@@ -20,6 +21,9 @@ const HOLDER = {
   avatarKey: members.avatarKey,
 }
 
+// The units at `path` and inside its branch.
+const inBranchOf = (path: string) => sql`substr(${units.path}, 1, length(${path})) = ${path}`
+
 export async function assignmentRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {
   const db = await shardClient(env, shardId)
 
@@ -32,7 +36,6 @@ export async function assignmentRepo(env: { DB_GLOBAL: D1Database }, shardId: st
       .innerJoin(units, and(eq(units.id, assignments.unitId), eq(units.tenantId, tenantId)))
       .innerJoin(members, and(eq(members.id, assignments.memberId), eq(members.tenantId, tenantId)))
       .where(and(eq(assignments.tenantId, tenantId), where))
-      .all()
 
   return {
     // The member's assignments in the company, each with its unit's path and state, in one query.
@@ -55,7 +58,7 @@ export async function assignmentRepo(env: { DB_GLOBAL: D1Database }, shardId: st
       for (let i = 0; i < unitIds.length; i += UNITS_PER_QUERY)
         chunks.push(unitIds.slice(i, i + UNITS_PER_QUERY))
       const rows = await Promise.all(
-        chunks.map((chunk) => holders(tenantId, inArray(assignments.unitId, chunk))),
+        chunks.map((chunk) => holders(tenantId, inArray(assignments.unitId, chunk)).all()),
       )
 
       return rows.flat()
@@ -64,7 +67,18 @@ export async function assignmentRepo(env: { DB_GLOBAL: D1Database }, shardId: st
     // Every assignment on the unit at `path` and inside its branch, with who holds it; the root's path
     // gives the whole company.
     inBranch: ({ tenantId, path }: { tenantId: string; path: string }) =>
-      holders(tenantId, sql`substr(${units.path}, 1, length(${path})) = ${path}`),
+      holders(tenantId, inBranchOf(path)).all(),
+
+    // The company's whole tree, root first by path, and every assignment in it with who holds it, in one batch.
+    // The root's path is the company's id followed by the separator.
+    tree: async ({ tenantId, rootPath }: { tenantId: string; rootPath: string }) => {
+      const [tree, held] = await db.batch([
+        db.select(UNIT).from(units).where(eq(units.tenantId, tenantId)).orderBy(asc(units.path)),
+        holders(tenantId, inBranchOf(rootPath)),
+      ])
+
+      return { units: tree, holders: held }
+    },
 
     // At most one row: one access per person and unit (#591).
     rolesOnUnit: ({

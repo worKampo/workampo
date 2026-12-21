@@ -58,14 +58,14 @@ describe('POST /api/t/:slug/units/:id/deactivate on a stale preview', () => {
     const almacen = { tenantId: company.id, unit: tree.almacenNorte, at: AT, by: owner.userId }
     await (await activation()).deactivate({ ...almacen, unitIds: [tree.almacenNorte.id] })
     const { previewMark } = await previewDeactivation(env, {
-      company: caller,
+      ...caller,
       id: tree.sedeNorte.id,
     })
     const racing = raceBefore(UPDATE, async () => (await activation()).reactivate(almacen))
 
     await expect(
       deactivateUnit(racing, {
-        company: caller,
+        ...caller,
         userId: owner.userId,
         id: tree.sedeNorte.id,
         previewMark,

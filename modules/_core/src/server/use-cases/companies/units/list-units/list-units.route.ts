@@ -6,4 +6,6 @@ import { listUnits } from './list-units.logic'
 
 export const listUnitsRoute = new Hono<
   AppEnv & { Variables: AppEnv['Variables'] & SessionVariables & CompanyVariables }
->().get('/units', async (c) => c.json(await listUnits(c.env, c.var.company)))
+>().get('/units', async (c) =>
+  c.json(await listUnits(c.env, { company: c.var.company, access: c.var.access })),
+)

@@ -80,7 +80,7 @@ describe('POST /api/t/:slug/units/:id/move on a stale preview', () => {
     const activation = () => unitActivationRepo(env, 'shard-1')
     const almacen = { tenantId: company.id, unit: tree.almacenNorte, at: AT, by: owner.userId }
     await (await activation()).deactivate({ ...almacen, unitIds: [tree.almacenNorte.id] })
-    const place = { company: caller, id: tree.almacenNorte.id, parentId: tree.sedeSur.id }
+    const place = { ...caller, id: tree.almacenNorte.id, parentId: tree.sedeSur.id }
     const { previewMark } = await previewMove(env, place)
     const racing = raceBefore(UPDATE, async () => (await activation()).reactivate(almacen))
 
