@@ -33,7 +33,7 @@ const AT = '2026-12-21T00:00:00.000Z'
 
 type Declared = { key: string; scope: string }
 
-// The actions module.ts declares, as plain data: `{ [key]: { key, scope } }`. None until T2 declares them.
+// The actions module.ts declares, as plain data: `{ [key]: { key, scope } }`.
 function declaredActions(): Declared[] {
   const actions: unknown = 'actions' in coreModule ? coreModule.actions : undefined
   if (typeof actions !== 'object' || actions === null) return []
@@ -57,7 +57,7 @@ async function storedRows() {
 }
 
 describe('the core actions and the system roles’ permissions', () => {
-  it.fails('@id:companies-74-1 module.ts declares the eight core actions of decision 1, each with its scope', () => {
+  it('@id:companies-74-1 module.ts declares the eight core actions of decision 1, each with its scope', () => {
     const declared = Object.fromEntries(declaredActions().map(({ key, scope }) => [key, scope]))
 
     expect(declared).toEqual(CORE_ACTIONS)

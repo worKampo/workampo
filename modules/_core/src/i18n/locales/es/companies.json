@@ -41,7 +41,12 @@
     "unit_name_taken": "Ya hay una unidad con ese nombre en el mismo sitio.",
     "unit_move_cycle": "No se puede mover una unidad dentro de sí misma ni de lo que tiene dentro.",
     "unit_inactive_parent": "No se puede poner nada dentro de una unidad desactivada.",
-    "no_access": "Ya no tienes acceso a esta empresa."
+    "no_access": "Ya no tienes acceso a esta empresa.",
+    "access_own": "No puedes dar, cambiar ni quitar tus propios accesos.",
+    "access_owner": "Los accesos del propietario solo cambian al pasar la propiedad.",
+    "role_not_held": "No puedes dar un rol con permisos que tú no tienes en esa unidad.",
+    "member_leaving": "Esta persona aún está saliendo de la empresa. Podrás invitarla de nuevo en un rato.",
+    "already_member": "Esta persona ya está en la empresa."
   },
   "company_picker": {
     "title": "Elige una empresa",

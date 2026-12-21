@@ -36,7 +36,12 @@
     "unit_name_taken": "A sibling unit, in the same parent, already has this name (case is ignored).",
     "unit_move_cycle": "A unit cannot be moved into itself or its own branch; also when someone else moved the tree at the same time.",
     "unit_inactive_parent": "Creating or moving a unit inside a deactivated unit is refused.",
-    "no_access": "The person is a member but none of their accesses is on a unit that is on (deactivated, or none given yet), so the company opens nothing for them; say so plainly and without blaming them. The page names the company itself."
+    "no_access": "The person is a member but none of their accesses is on a unit that is on (deactivated, or none given yet), so the company opens nothing for them; say so plainly and without blaming them. The page names the company itself.",
+    "access_own": "Giving, changing or removing an access is refused because the access is the person's own: nobody touches their own accesses.",
+    "access_owner": "Giving, changing or removing an access is refused because it is the owner's (or gives the owner role): the owner's accesses change only when ownership is transferred.",
+    "role_not_held": "Giving or changing an access is refused because the role holds a permission the person does not have in that unit; never blame them.",
+    "member_leaving": "Inviting someone is refused because they were just removed and their removal is still being finished; they can be invited again shortly. Do not give a time.",
+    "already_member": "Inviting someone is refused because they are already a member of the company."
   },
   "company_picker": {
     "_screen": "The company picker (/companies): the person's companies to choose from, and a way to create a new company.",
