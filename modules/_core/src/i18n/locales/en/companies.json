@@ -41,7 +41,12 @@
     "unit_name_taken": "There is already a unit with that name in the same place.",
     "unit_move_cycle": "A unit cannot move into itself or into what it holds.",
     "unit_inactive_parent": "Nothing can go inside a deactivated unit.",
-    "no_access": "You no longer have access to this company."
+    "no_access": "You no longer have access to this company.",
+    "access_own": "You cannot give, change or remove your own accesses.",
+    "access_owner": "The owner's accesses only change when ownership passes to someone else.",
+    "role_not_held": "You cannot give a role with permissions you do not have in that unit.",
+    "member_leaving": "This person is still leaving the company. You can invite them again in a while.",
+    "already_member": "This person is already in the company."
   },
   "company_picker": {
     "title": "Choose a company",
