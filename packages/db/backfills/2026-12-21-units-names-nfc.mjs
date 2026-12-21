@@ -1,8 +1,9 @@
-// ticket: #587
+// ticket: #573
 // Note 573 of the batch: a unit's name and kind are kept in NFC since this change, and the name's sibling key
 // (`name_key`) is taken from that NFC name. A unit written before it with an accent typed apart («e» plus a
 // combining accent) gets its name, kind and key in NFC, so the sibling check finds it. Only the rows that change
-// are written: a rerun writes nothing. The root's name is the company's, already NFC; its key stays null.
+// are written, and only while they still hold what was read (a rename in between wins): a rerun writes nothing.
+// The root's name is the company's, already NFC; its key stays null.
 // Two siblings that only differed by how an accent was typed end with one key; the index is not unique, so
 // nothing fails and the next rename of either asks for another name.
 import { sqlLiteral } from '../../../scripts/db/d1.mjs'
@@ -27,7 +28,7 @@ export function apply(rows) {
     if (name === row.name && kind === row.kind && key === row.name_key) return []
 
     return [
-      `UPDATE core_units SET name = ${sqlLiteral(name)}, kind = ${sqlLiteral(kind)}, name_key = ${sqlLiteral(key)} WHERE id = ${sqlLiteral(row.id)}`,
+      `UPDATE core_units SET name = ${sqlLiteral(name)}, kind = ${sqlLiteral(kind)}, name_key = ${sqlLiteral(key)} WHERE id = ${sqlLiteral(row.id)} AND name IS ${sqlLiteral(row.name)} AND kind = ${sqlLiteral(row.kind)} AND name_key IS ${sqlLiteral(row.name_key)}`,
     ]
   })
 }

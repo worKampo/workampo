@@ -890,6 +890,7 @@ Rule: Una unidad nueva se crea dentro de otra, con un nombre que no se repite en
     Given estoy creando una unidad dentro de "Sede Norte"
     When escribo el nombre "almacén norte"
     Then veo "Ya hay una unidad con ese nombre en el mismo sitio." y no se crea
+    And tampoco se crea si escribo "Almacén Norte" con la tilde escrita aparte, una «a» y su tilde combinada (nota 573)
     And el mismo nombre dentro de "Sede Sur" sí se puede usar
 
   @id:companies-73-5

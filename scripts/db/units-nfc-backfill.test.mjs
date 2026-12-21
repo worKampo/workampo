@@ -13,9 +13,9 @@ const unit = (fields) => ({
   ...fields,
 })
 
-test('a name or a kind with an accent typed apart is written in NFC, with the key of the NFC name', () => {
+test('a name or a kind with an accent typed apart is written in NFC, with the key of the NFC name, only while the row still holds what was read', () => {
   assert.deepEqual(apply([unit({ name: DECOMPOSED, name_key: DECOMPOSED.toLowerCase() })]), [
-    "UPDATE core_units SET name = 'Almacén Norte', kind = 'Área', name_key = 'almacén norte' WHERE id = 'u1'",
+    `UPDATE core_units SET name = 'Almacén Norte', kind = 'Área', name_key = 'almacén norte' WHERE id = 'u1' AND name IS '${DECOMPOSED}' AND kind = 'Área' AND name_key IS '${DECOMPOSED.toLowerCase()}'`,
   ])
   assert.equal(apply([unit({ kind: 'A\u0301rea' })]).length, 1)
 })
