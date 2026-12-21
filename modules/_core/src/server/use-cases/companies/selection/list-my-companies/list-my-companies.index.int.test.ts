@@ -72,7 +72,7 @@ describe('GET /api/companies reads the index', () => {
   it('@id:companies-455-4 lists my active memberships of the index with their role, and not the suspended one', async () => {
     const { token, userId } = await newSession()
     const northwind = await addCompany(userId, { name: 'Northwind', roles: ['admin'] })
-    const sol = await addCompany(userId, { name: 'Sol Bakery', roles: ['viewer', 'member'] })
+    const sol = await addCompany(userId, { name: 'Sol Bakery', roles: ['member'] })
     await addCompany(userId, { name: 'Clínica Norte', memberStatus: 'suspended' })
 
     const { items, total } = await page(token)
