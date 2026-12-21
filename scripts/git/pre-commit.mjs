@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { quietCheck, run, runner } from '../checks/quiet-check.mjs'
-import { stagedToLf } from './line-endings.mjs'
+import { crlfOnDisk } from './line-endings.mjs'
 import { copyEnv, stagedCopy, unstagedPaths } from './staged-copy.mjs'
 
 const DOC = /\.(md|png|jpe?g|webp|gif|svg)$/i
@@ -132,19 +132,16 @@ function stagedFiles() {
 // The copy only when something on disk is not staged: otherwise the disk is what is committed.
 function main() {
   const files = stagedFiles()
-  // A staged file left with CRLF on disk is not a reason to fail: it becomes LF, as in the index (#575).
-  const lf = stagedToLf(files, { root: process.cwd() })
-  if (lf.length) {
-    // Same content as the index: the add only refreshes its stat, so `git status` stays clean.
-    execFileSync('git', ['--literal-pathspecs', 'add', '--', ...lf])
-    console.log(`Line endings set to LF on disk: ${lf.join(', ')}`)
-  }
-  if (files.length === 0 || unstagedPaths().length === 0)
+  const root = process.cwd()
+  // A staged file left with CRLF on disk is not what is committed (LF in the index): like an unstaged
+  // change, it sends the checks to the copy, and neither the disk nor the index is rewritten (#575).
+  const crlf = crlfOnDisk(files, { root })
+  if (files.length === 0 || (crlf.length === 0 && unstagedPaths().length === 0))
     return quietCheck(preCommitSteps(files), { run, log: console.log })
 
-  const root = process.cwd()
   const dir = stagedCopy({ root })
-  console.log(`Unstaged changes on disk: checking the staged files in ${dir}`)
+  const why = crlf.length ? `CRLF on disk in ${crlf.join(', ')}` : 'Unstaged changes on disk'
+  console.log(`${why}: checking the staged files in ${dir}`)
   const copy = { cacheDir: join(root, '.turbo', 'cache') }
   const exists = (file) => existsSync(join(dir, file))
   return quietCheck(preCommitSteps(files, { exists, copy }), {

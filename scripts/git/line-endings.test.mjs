@@ -1,17 +1,16 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { lfPaths, stagedToLf, withLf } from './line-endings.mjs'
+import { crlfOnDisk, lfPaths, throughSymlink, withLf } from './line-endings.mjs'
 
 // Every git call drops GIT_*: inside the pre-commit hook of a linked worktree, GIT_DIR points at the
 // real repo (docs/learnings.md).
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')))
 const git = (args, cwd) => execFileSync('git', args, { cwd, env, encoding: 'utf8' })
-const gitBytes = (path, cwd) => execFileSync('git', ['show', `:${path}`], { cwd, env })
 
 function newRepo() {
   const dir = mkdtempSync(join(tmpdir(), 'line-endings-'))
@@ -37,18 +36,32 @@ test('lfPaths keeps what .gitattributes makes LF text, not eol=crlf nor binary',
   ])
 })
 
-test('a staged file with CRLF only on disk becomes LF; one with other unstaged changes does not', () => {
+test('a staged LF file with CRLF on disk is found, and nothing is rewritten', () => {
   const dir = newRepo()
   writeFileSync(join(dir, 'a.md'), 'one\r\ntwo\r\n')
-  writeFileSync(join(dir, 'b.md'), 'one\r\ntwo\r\n')
-  git(['add', 'a.md', 'b.md'], dir)
-  writeFileSync(join(dir, 'b.md'), 'one\r\ntwo\r\nthree\r\n')
+  writeFileSync(join(dir, 'b.md'), 'one\ntwo\n')
+  writeFileSync(join(dir, 'run.bat'), 'echo\r\n')
+  git(['add', 'a.md', 'b.md', 'run.bat'], dir)
 
-  const fixed = stagedToLf(['a.md', 'b.md'], { root: dir, git, index: gitBytes })
+  const files = ['a.md', 'b.md', 'run.bat', 'gone.md']
+  assert.deepEqual(crlfOnDisk(files, { root: dir, git }), ['a.md'])
+  assert.equal(read(dir, 'a.md'), 'one\r\ntwo\r\n')
+})
 
-  assert.deepEqual(fixed, ['a.md'])
-  assert.equal(read(dir, 'a.md'), 'one\ntwo\n')
-  assert.equal(read(dir, 'b.md'), 'one\r\ntwo\r\nthree\r\n')
+test('a path through a symlinked folder or file is seen, a plain one is not', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'line-endings-link-'))
+  const outside = mkdtempSync(join(tmpdir(), 'line-endings-out-'))
+  writeFileSync(join(outside, 'a.md'), 'a\r\n')
+  mkdirSync(join(dir, 'plain'))
+  try {
+    symlinkSync(outside, join(dir, 'linked'), 'junction')
+  } catch {
+    t.skip('this machine cannot create links')
+    return
+  }
+  assert.equal(throughSymlink(dir, 'linked/a.md'), true)
+  assert.equal(throughSymlink(dir, 'plain/a.md'), false)
+  assert.equal(throughSymlink(dir, 'missing/a.md'), false)
 })
 
 const hook = fileURLToPath(new URL('../../.claude/hooks/lf.mjs', import.meta.url))
@@ -78,6 +91,12 @@ test('the hook never touches a file outside the project nor fails on a missing o
 
   assert.equal(runHook(dir, join(outside, 'x.md')), 0)
   assert.equal(runHook(dir, join(dir, 'missing.md')), 0)
+  try {
+    symlinkSync(outside, join(dir, 'linked'), 'junction')
+    assert.equal(runHook(dir, join(dir, 'linked', 'x.md')), 0)
+  } catch (error) {
+    if (error.code !== 'EPERM') throw error
+  }
 
   assert.equal(read(outside, 'x.md'), 'a\r\n')
 })

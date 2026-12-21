@@ -1,8 +1,8 @@
 // Line endings are LF in every file of the repo (.gitattributes `* text=auto eol=lf`). Git keeps LF in
 // the index, but tools on Windows (the agents' writes, PowerShell) leave CRLF on disk, and the
-// pre-commit reads the disk: Biome and the repo checks failed on it and the commit was repeated (#575).
+// pre-commit read the disk: Biome and the repo checks failed on it and the commit was repeated (#575).
 import { execFileSync } from 'node:child_process'
-import { lstatSync, readFileSync, writeFileSync } from 'node:fs'
+import { lstatSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const CRLF = Buffer.from('\r\n')
@@ -33,37 +33,38 @@ export function withLf(bytes) {
 }
 
 /**
- * Rewrites with LF the staged files whose disk copy differs from the index only in line endings, and
- * returns them. A file with other unstaged changes keeps its CRLF: the copy of the staged files
- * checks what is committed then.
+ * The staged LF files whose disk copy has CRLF: the disk then differs from what is committed (git keeps
+ * LF in the index), so the pre-commit checks the copy of the staged files. Read only: the pre-commit
+ * never rewrites the disk an editor may still be writing, nor the index gitleaks scanned.
  */
-export function stagedToLf(files, { root, git = gitText, index = indexBytes } = {}) {
-  const crlf = new Map()
-  for (const path of files) {
-    let fixed = null
+export function crlfOnDisk(files, { root, git = gitText } = {}) {
+  const crlf = files.filter((path) => {
     try {
-      // A symlink is left alone: rewriting through it would touch its target, maybe outside the repo.
-      if (lstatSync(join(root, path)).isSymbolicLink()) continue
-      fixed = withLf(readFileSync(join(root, path)))
+      return withLf(readFileSync(join(root, path))) !== null
     } catch {
-      continue
+      return false
     }
-    if (fixed) crlf.set(path, fixed)
+  })
+  return lfPaths(crlf, { root, git })
+}
+
+/**
+ * Whether a path inside root goes through a symlink, in any folder or in the file itself: writing
+ * through it would touch its target, maybe outside the repo. A missing part counts as none.
+ */
+export function throughSymlink(root, path) {
+  let at = root
+  for (const part of path.split(/[\\/]/).filter(Boolean)) {
+    at = join(at, part)
+    try {
+      if (lstatSync(at).isSymbolicLink()) return true
+    } catch {
+      return false
+    }
   }
-  const fixedPaths = []
-  for (const path of lfPaths([...crlf.keys()], { root, git })) {
-    const fixed = crlf.get(path)
-    if (!fixed.equals(index(path, root))) continue
-    writeFileSync(join(root, path), fixed)
-    fixedPaths.push(path)
-  }
-  return fixedPaths
+  return false
 }
 
 function gitText(args, cwd) {
   return execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
-}
-
-function indexBytes(path, cwd) {
-  return execFileSync('git', ['show', `:${path}`], { cwd, maxBuffer: 64 * 1024 * 1024 })
 }
