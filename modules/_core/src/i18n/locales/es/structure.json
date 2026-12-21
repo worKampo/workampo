@@ -116,6 +116,8 @@
     "kind_help": "Lo que es para tu empresa: sede, área, equipo, tienda… Te sugerimos los que ya usas.",
     "hint": "Enter guarda, Esc deja lo que había",
     "saved": "Guardado",
+    "save": "Guardar",
+    "discard": "Descartar cambios",
     "inside": "Dentro de",
     "move": "Mover…",
     "deactivate": "Desactivar {{name}}…",

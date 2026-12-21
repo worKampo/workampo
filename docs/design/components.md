@@ -103,15 +103,15 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 
 ### Field that saves itself
 
-`AutoField` in `packages/ui` (forms family; ticket 453, mockup `prototype` `screens/shared/_AutoField.dc.html`). The text of a [record or a settings page](patterns.md#how-it-saves-by-screen): one datum that saves on its own ([ADR-0104](../adr/0104-how-editing-saves.md)). The same `Field` and `Input` as a form; only the wrapper changes. A screen passes its `label`, its saved `value`, `onSave`, `readOnly`, `help`, `placeholder`, `maxLength` and its texts (`labels`: the pencil's tooltip, «Editar nombre de la empresa»; the hidden hint, «Enter guarda, Esc deja lo que había»; «Guardado»), and never copies its markup. `onSave` gets the trimmed value with its spaces collapsed and answers `saved`, `invalid` with the error text, `failed` (no connection, a server failure), or `ask` (mockup @ 88e1c8d): the change needs a dialog first (an address that moves a place), the field shows the saved value again and the screen opens its dialog, saving the value it got when it is confirmed; the screen shows its own toast («Nombre guardado» with «Deshacer», or the error); «Deshacer» calls the screen's save with the previous value.
+`AutoField` in `packages/ui` (forms family; ticket 453, mockup `prototype` `screens/shared/_AutoField.dc.html`, ✓ and ✕ @ 1bee911, note 587). The text of a [record or a settings page](patterns.md#how-it-saves-by-screen): one datum that saves on its own ([ADR-0104](../adr/0104-how-editing-saves.md)). The same `Field` and `Input` as a form; only the wrapper changes. A screen passes its `label`, its saved `value`, `onSave`, `readOnly`, `help`, `placeholder`, `maxLength` and its texts (`labels`: the pencil's tooltip, «Editar nombre de la empresa»; the hidden hint, «Enter guarda, Esc deja lo que había»; «Guardado»; the names of ✓ and ✕, «Guardar» and «Descartar cambios»), and never copies its markup. `onSave` gets the trimmed value with its spaces collapsed and answers `saved`, `invalid` with the error text, `failed` (no connection, a server failure), or `ask` (mockup @ 88e1c8d): the change needs a dialog first (an address that moves a place), the field shows the saved value again and the screen opens its dialog, saving the value it got when it is confirmed; the screen shows its own toast («Nombre guardado» with «Deshacer», or the error); «Deshacer» calls the screen's save with the previous value.
 
 | Moment | The field's right side |
 |---|---|
 | Rest | Nothing |
 | Hover | A pencil in `--text`, which does what pressing the field does (it is not a separate button: `aria-hidden`, no tab stop), with the tooltip «Editar …» |
 | Focus, unchanged | Nothing, only the ring |
-| Value changed | The keys `Enter` `Esc` as keys, in the information colours (`--info`, `--info-bg`, `--info-border`), only here and not in menus or the palette; the text leaves them room. Back to the saved value, they go |
-| A refused value | Only `Esc`, to put back what is saved |
+| Value changed | Two icon buttons, ✓ (does what Enter does: saves) and ✕ (does what Esc does: puts back what is saved), 28 px each, monochrome in `--text-2`; on hover ✓ takes `--pos` on `--pos-bg` and ✕ `--neg` on `--neg-bg`; their tooltips name the key, «Guardar · Enter» and «Descartar cambios · Esc»; the text leaves them room. Back to the saved value, they go |
+| A refused value | Only ✕, to put back what is saved |
 | Saved | A green ✓ (`--pos`), 1.5 s |
 
 - Nothing below the field moves, except an error, which goes under it with the error ring (it is rare and must be read).
@@ -119,16 +119,17 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 - While it saves, a second Enter or leaving does not save twice.
 - Refused: the value stays, unsaved, with the error under the field; after Enter the focus stays in the field; leaving it with a click does not bring the focus back.
 - Failed: the field goes back to what is saved; the screen's toast says why.
-- Touch with no physical keyboard (`pointer: coarse`): no keys and no pencil; leaving the field saves.
+- ✓ and ✕ (the person, 2026-12-20, note 587: «al probar, sin pensarlo, me fui a hacer click ahi»): pressing one never takes the focus from the field before it acts, since leaving the field saves and ✕ would save what it discards. They have an accessible name and stay out of the tab order: with a keyboard, Enter and Esc are there.
+- Touch with no physical keyboard (`pointer: coarse`): the same ✓ and ✕, with no tooltip, and no pencil; leaving the field saves.
 - A screen reader hears a hidden text tied to the field: «Enter guarda, Esc deja lo que había».
 - Read-only: a [data field](#data-field), with no border and no pencil.
 - Inside a [form](#edit-surface) or a [group](#edit-group) it warns in development and fails a test: there the data save together with the form's or the group's bar.
-- The keys, the pencil and the ✓ appear and go at once, with no motion ([motion](patterns.md#motion)).
+- ✓ and ✕, the pencil and the saved ✓ appear and go at once, with no motion ([motion](patterns.md#motion)).
 
-- **E3 the keys only once it changes.** Entering the field without changing anything shows no keys and nothing below moves; changing the value shows `Enter` and `Esc` inside the field, at its right.
+- **E3 the keys only once it changes.** Entering the field without changing anything shows no keys and nothing below moves; changing the value shows ✓ and ✕ inside the field, at its right.
 - **E4 Enter saves.** With the value changed, Enter saves it, the ✓ shows in the field and the screen's toast says so.
 - **E5 Esc goes back.** With the value changed, Esc puts back the saved value and saves nothing.
-- **E6 a refused value.** «Nombre de la empresa» empty and Enter: nothing is saved, the error goes under the field, the focus stays in it and only `Esc` shows; Esc brings the saved name back and the error goes.
+- **E6 a refused value.** «Nombre de la empresa» empty and Enter: nothing is saved, the error goes under the field, the focus stays in it and only ✕ shows; Esc or ✕ brings the saved name back and the error goes.
 - **E11 no connection.** With the value changed and no connection, Enter saves nothing, the field goes back to the saved value and the screen's toast says there is no connection.
 
 ### Data field

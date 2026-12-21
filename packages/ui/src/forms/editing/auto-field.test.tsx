@@ -12,6 +12,8 @@ const LABELS = {
   edit: 'Editar nombre de la empresa',
   hint: 'Enter guarda, Esc deja lo que había',
   saved: 'Guardado',
+  save: 'Guardar',
+  discard: 'Descartar cambios',
 }
 const LABEL = 'Nombre de la empresa'
 const UNICODE = 'Ñandú Ågård 北京 مرحبا'
@@ -35,7 +37,8 @@ async function setup(
   const type = (value: string) => fireEvent.change(input, { target: { value } })
   const enter = () => fireEvent.keyDown(input, { key: 'Enter' })
   const esc = () => fireEvent.keyDown(input, { key: 'Escape' })
-  const keys = () => [...view.container.querySelectorAll('kbd')].map((key) => key.textContent)
+  // ✓ and ✕ by their names; the pencil is aria-hidden, so it is not a button here.
+  const keys = () => screen.queryAllByRole('button').map((key) => key.getAttribute('aria-label'))
 
   return { ...view, input, type, enter, esc, keys, onSave }
 }
@@ -53,17 +56,14 @@ describe('AutoField', () => {
     expect(input.getAttribute('aria-describedby')?.split(' ')).toContain(hint.id)
   })
 
-  it('E3 of ticket 453 entering the field without a change shows no keys; changing the value shows Enter and Esc', async () => {
+  it('E3 of ticket 453 entering the field without a change shows no keys; changing the value shows ✓ and ✕', async () => {
     const { input, type, keys } = await setup()
 
     input.focus()
     expect(keys()).toEqual([])
 
     type('Nave 2')
-    expect(keys()).toEqual(['Enter', 'Esc'])
-    for (const key of document.querySelectorAll('kbd')) {
-      expect(key.getAttribute('aria-hidden')).toBe('true')
-    }
+    expect(keys()).toEqual([LABELS.save, LABELS.discard])
 
     type('Nave 1')
     expect(keys()).toEqual([])
@@ -256,7 +256,7 @@ describe('AutoField', () => {
     expect(input.getAttribute('aria-invalid')).toBe('true')
     expect(input.getAttribute('aria-describedby')?.split(' ')).toContain(screen.getByText(error).id)
     expect(document.activeElement).toBe(input)
-    expect(keys()).toEqual(['Esc'])
+    expect(keys()).toEqual([LABELS.discard])
 
     esc()
     await flush()

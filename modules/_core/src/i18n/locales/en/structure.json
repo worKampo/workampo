@@ -116,6 +116,8 @@
     "kind_help": "What it is for your company: site, area, team, shop… We suggest the ones you already use.",
     "hint": "Enter saves, Esc keeps what was there",
     "saved": "Saved",
+    "save": "Save",
+    "discard": "Discard changes",
     "inside": "Inside",
     "move": "Move…",
     "deactivate": "Deactivate {{name}}…",

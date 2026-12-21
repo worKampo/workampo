@@ -116,6 +116,8 @@
     "kind_help": "El que és per a la teva empresa: seu, àrea, equip, botiga… Et suggerim els que ja fas servir.",
     "hint": "Enter desa, Esc deixa el que hi havia",
     "saved": "Desat",
+    "save": "Desa",
+    "discard": "Descarta els canvis",
     "inside": "Dins de",
     "move": "Mou…",
     "deactivate": "Desactiva {{name}}…",
