@@ -7,6 +7,7 @@ import { stubClipboard } from '../copy/copy.test-support'
 import { initI18n } from '../i18n/i18n'
 import { rootRoute } from '../router/root-route'
 import { renderApp } from '../testing/render-app'
+import { warmAppBeforeAll } from '../testing/warm-app'
 import { COPY_LABEL, HELP_LABEL, memberApi, type PageMeta, renderRoutes } from './help.test-support'
 
 // The first visit downloads the lazy screen and its translations; under a busy check that is slow.
@@ -15,6 +16,8 @@ configure({ asyncUtilTimeout: 5000 })
 beforeAll(async () => {
   await initI18n(['es-ES'])
 })
+
+warmAppBeforeAll()
 
 afterEach(cleanup)
 

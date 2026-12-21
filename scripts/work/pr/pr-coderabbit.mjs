@@ -1,37 +1,21 @@
 // What `pnpm work pr` knows before the PR exists about CodeRabbit: how many files it would
 // review (a PR over the limit is refused) and the cases where it is already known not to review.
-import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { MAX_FILES, reviewableFiles } from '../coderabbit/limit.mjs'
+import { MAX_FILES } from '../coderabbit/limit.mjs'
 import { latestCommentNotice, limitUntil } from '../coderabbit/notice.mjs'
+import { branchReviewable } from '../coderabbit/size.mjs'
 import { fetchRef } from '../github/push.mjs'
 import { tryRun } from '../github-cli.mjs'
 
-const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 const WILL_NOT = 'CodeRabbit will not review this PR'
-const WORK_DIR = /^\.work\//
 const PER_PAGE = 100
 const MAX_PAGES = 10
 const RECENT_MS = 24 * 60 * 60_000
 const RECENT_QUERY = `sort=updated&direction=desc&per_page=${PER_PAGE}`
 
-function configText(io) {
-  try {
-    return io.readFile(join(ROOT, '.coderabbit.yaml'))
-  } catch {
-    return ''
-  }
-}
-
 // The files of the branch CodeRabbit would review; `.work/` goes before the PR. Throws over the limit.
 export function countReviewable(io, { act, config }) {
   fetchRef({ ref: 'refs/heads/master', config, io, act })
-  const changed = io
-    // NUL-separated, so a path git would quote (non-ASCII, spaces) keeps its real name.
-    .run('git', ['diff', '--name-only', '-z', 'origin/master...HEAD'])
-    .split('\0')
-    .filter((file) => file && !WORK_DIR.test(file))
-  const files = reviewableFiles(changed, configText(io))
+  const files = branchReviewable(io)
   if (files.length > MAX_FILES)
     throw new Error(
       `${files.length} reviewable files, more than ${MAX_FILES}: deliver the ticket in several PRs (pnpm work pr --part), each with at most ${MAX_FILES} reviewable files (docs/process/cycle.md).`,

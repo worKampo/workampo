@@ -14,7 +14,7 @@ Three sessions work, and the person talks with two: the product session about wh
   - The person's stops are unchanged (a new mockup, stop 6; opening the PR when the person opens it): it stops with "PARADA:" and goes on in the same session when the delivery session brings the answer.
   - When the context grows, Claude Code compacts it at `autoCompactWindow` (`.claude/settings.json`), and the `SessionStart` hook for `compact` puts `.work/PROGRESS.md` back in the context, or, with the PR prepared, says to run `pnpm work resume <n>`, which reads the "Progress" comment. It resumes from "Next".
   - Raising the level does not open a session: a `standard` session that raises the ticket to M or L or finds a critical path updates the progress and stops with "PARADA:", and the delivery session switches the same session to `max`, model and effort `high` ([routing](routing.md#default-level)).
-  - A ticket delivered in [several PRs](../process/cycle.md#several-prs-per-ticket) prepares each part with `pnpm work pr --part` (a rerun of it keeps `--part`; the last PR is prepared without it) and, after each merge, goes on with `pnpm work resume <n>`.
+  - PRs are not planned (note 578): the ticket is built by layers (contract, rules, data, server, client, design pieces, screen, documentation), one commit or several per layer, each green. `pnpm work commit` and `pnpm work progress` show the PR size, the reviewable files against `origin/master` that `pnpm work pr` counts, and warn from 80. At the end of a layer, if the size passes 80, the orchestrator cuts there: it prepares the PR with the finished layers with `pnpm work pr --part` (a rerun of it keeps `--part`; the last PR is prepared without it) and, after its merge, goes on with `pnpm work resume <n>` ([several PRs](../process/cycle.md#several-prs-per-ticket)). If everything fits, one PR. Never in the middle of a layer: the room from 80 to 100 is for finishing it. Before a layer, if the size plus the files it will touch would pass 100, cut before it; a layer that alone would pass 100 is split into pieces that work alone, each its own PR.
 
 Folders outside the repo are named by their logical name in `project.yaml` (`ticket`, `prototype`, `reference`), never by a path or a folder name ([work](../procedures/work.md#the-ticket-folder)).
 
@@ -54,7 +54,7 @@ Ticket cycle ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md))
 | 4. Tasks | [plan and tasks](../procedures/plan-tasks.md) (`.work/tasks.md`) | — (issue checklist) | Yes | Yes |
 | 4. Tasks | [test-designer](test-designer.md) subagent | Hotfix on a critical-zone path | Yes | Yes |
 | 4. Tasks | [reviewer](reviewer.md) subagent: `spec`, on the living spec and scenarios | — | Yes | Yes |
-| 5. Implement | [implementer](implementer.md) subagents, one per task of `.work/tasks.md`; in S the orchestrator may do it itself | Yes | Yes | Yes |
+| 5. Implement | The orchestrator, task by task of `.work/tasks.md`; [implementer](implementer.md) subagents only for `[P]` tasks in parallel or mechanical work | Yes | Yes | Yes |
 | 6. Verify | [reviewer](reviewer.md) subagents: `spec` | — | Yes | Yes |
 | 6. Verify | [reviewer](reviewer.md): `ui` | If it designed in Specify | If it designed in Specify | Same as M |
 | 6. Verify | [reviewer](reviewer.md): `security` | Same as Specify, or any [critical path](../procedures/critical-paths.md) (level 2; level 1 too in the no-customers mode) | Same as Specify, or any [critical path](../procedures/critical-paths.md) (level 2; level 1 too in the no-customers mode) | Yes |
@@ -66,12 +66,12 @@ Design UI is never skipped for a ticket that touches the interface, whatever its
 
 ## When to launch a subagent
 
-In M and L, Build is the `implementer`'s: the orchestrator launches each task of `.work/tasks.md`, checks its return and commits, but does not edit code itself; it still writes `docs/`, and `.work/` until `pnpm work pr` removes it. After that, a finding of the PR review becomes a task in that round's entry of the "Work log" ([loops](#loops)), and its brief carries it to the `implementer`; `.work/` is never written again. In S it may implement itself. Every other subagent, only when the work needs it:
+The orchestrator writes the code itself, in S, M and L (note 582, [ADR-0093](../adr/0093-agents-and-harness.md)): it already read the issue, the mockup and the `docs/design` and security rules that apply, which a subagent would not get. It follows the order of `.work/tasks.md`, one commit per task, with the [implementer](implementer.md)'s rules (TDD, `Touches`, `it.fails` removed). Before each commit of a screen it compares what it built with the approved mockup (for a text or a small visual adjustment with no mockup, with the before and after screenshots that take its place, [design UI](../procedures/design-ui.md)) and the `ui` pass's table of screens and states ([reviewer](reviewer.md)), so a difference shows while writing and not in the review. After `pnpm work pr`, a finding of the PR review becomes a task in that round's entry of the "Work log" ([loops](#loops)); `.work/` is never written again. A subagent, only when the work needs it:
 
 1. **An information barrier**: the test designer must not see the implementation; a reviewer must not see the reasoning behind the diff ([ADR-0093](../adr/0093-agents-and-harness.md)).
 2. **Heavy context**: broad searches, walking the app in a browser, large logs.
-3. **Parallel work**: the `[P]` tasks of a wave.
-4. **Mechanical work** a cheaper model does well ([routing](routing.md)).
+3. **Parallel work**: the `[P]` tasks of a wave that are worth doing in parallel, one `implementer` per task.
+4. **Mechanical work** a cheaper model does well ([routing](routing.md)), an `implementer` too.
 
 Otherwise the orchestrator works itself: a subagent starts with no context and rereads what the orchestrator already has.
 
@@ -79,9 +79,9 @@ A subagent is always launched with its type (`subagent_type`: `test-designer`, `
 
 ## Waves
 
-- Run the waves of `.work/tasks.md` in order; tasks marked `[P]` in parallel, one implementer subagent per task. Parallel reading is free; parallel writing only as the waves allow.
+- Run the waves of `.work/tasks.md` in order; tasks marked `[P]` in parallel, one implementer subagent per task, when parallel work is worth it; otherwise the orchestrator does them one after another. Parallel reading is free; parallel writing only as the waves allow.
 - Before running, check dependencies, cycles and overlapping `Touches` with `pnpm plan:check` ([planning](../procedures/planning.md)). Hot spots always in sequence ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
-- After each wave: `pnpm check:staged` green on what the wave touched (the pre-commit's check; the full `pnpm check` runs in `pnpm work pr`), then one commit per task, in task order, with the trailers of [traceability](../procedures/traceability.md). Subagents never commit.
+- After each wave: `pnpm check:staged` green on what the wave touched (the pre-commit's check; the full `pnpm check` runs in `pnpm work pr`), then one commit per task, in task order, with [`pnpm work commit`](../procedures/work.md#commit), which adds the trailers of [traceability](../procedures/traceability.md) and checks the message before the pre-commit. Subagents never commit.
 - Commits touching `e2e/acceptance/` go before any commit touching another path; before them only commits that touch `docs/`, a module's `docs/` and `.work/`; a later one needs the `Reopen: <comment-id>` trailer ([testing](../procedures/testing.md#acceptance-scenarios)).
 
 ## Brief
@@ -118,7 +118,8 @@ Open questions: <or "none">
 ## Loops
 
 - **Implement ↔ Verify**: at most 3 rounds for failures against the spec, then stop 5. The reviewer subagent runs one round in Verify, any size, with every pass the ticket needs, and in the PR review reads the final head once, again only when fixing its findings moved the head, since `pnpm work merge` needs a clean pass on the merged head (the person, 2026-12-19; [cycle](../process/cycle.md#steps)). All the fixes of a review round go in one commit and one push; after a UI fix, the affected e2e runs locally before the push. The design is closed before the ticket starts: what the session finds is noted and solved at the end in one commit, and what the person already approved is not asked again. The ADRs and the living spec change only when a decision or a behaviour does. Every finding becomes a task before it is fixed. Classification and destinations: [loops](../process/cycle.md#loops).
-- **PR review**: each comment of a reviewer (CodeRabbit, CodeQL, the person) or CI is a Verify finding. Run the loop of [PR review](../process/cycle.md#pr-review) without waiting for the person; the reviewer subagent's cap follows the line above.
+- **PR review**: each comment of a reviewer (CodeRabbit, CodeQL, the person) or CI is a Verify finding.
+- **Finding marks** (note 582): every answer to a finding of the reviewer subagent (in the "Work log") or of CodeRabbit (the `--text` or `--not-applicable` of `pnpm work review`) ends with two marks, `read: yes|no` (the rule or fact was in what the session read) and `machine: yes|no` (a check could have caught it), e.g. `read: no · machine: yes`. They measure where the context is lost. Run the loop of [PR review](../process/cycle.md#pr-review) without waiting for the person; the reviewer subagent's cap follows the line above.
 
 ## Commands for the person
 

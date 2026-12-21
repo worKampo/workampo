@@ -21,7 +21,7 @@ The issue (intent, approved examples, UI and Security sections), the living spec
   - `Level` per [routing](../agents/routing.md), `max` in the "Always max" zones.
   - Hot spots in sequence; `[P]` only for tasks that do not depend on each other and do not share files ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
   - Manual steps marked 🧑.
-  - In its Notes, the PR size estimate: the files the PR will touch, adding up the `Touches`. Over 100 reviewable files, the ticket is delivered in [several PRs](../process/cycle.md#several-prs-per-ticket): the Notes say which waves go in each PR, each part working on its own with at most 100 ([rule](../process/cycle.md#flow-by-size)). The ticket is not split.
+  - In its Notes, the PR size estimate: the files the PR will touch, adding up the `Touches`. It is a guide, not a plan of PRs: PRs are not planned, and over 100 reviewable files the ticket is still not split. It is built by layers and cut at the end of the layer where the size passes 80, as [several PRs](../process/cycle.md#several-prs-per-ticket) says ([rule](../process/cycle.md#flow-by-size)).
 
 ## Never
 

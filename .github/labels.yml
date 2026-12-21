@@ -29,6 +29,9 @@
 - name: area:platform
   color: "bfdadc"
   description: Support label, no living spec (ADR-0094)
+- name: area:harness
+  color: "bfdadc"
+  description: Support label for how we work (flow, agents, hooks, pnpm work), no living spec (ADR-0094)
 - name: area:content
   color: "bfdadc"
   description: Support label, no living spec (ADR-0094)

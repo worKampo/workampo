@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../../_shared/i18n/i18n'
 import { renderApp } from '../../../_shared/testing/render-app'
+import { warmAppBeforeAll } from '../../../_shared/testing/warm-app'
 import { NORTHWIND_TREE, structureApi } from './structure.page.test-support'
 
 // Ticket #73: Empresa › Estructura, the tree of units, from the person's side.
@@ -14,11 +15,12 @@ beforeAll(async () => {
   await initI18n(['es-ES'])
 })
 
+warmAppBeforeAll()
+
 afterEach(cleanup)
 
 const open = (api = structureApi()) => renderApp({ path: '/c/northwind/structure', answer: api })
-const title = () =>
-  screen.findByRole('heading', { level: 1, name: 'Estructura' }, { timeout: 10_000 })
+const title = () => screen.findByRole('heading', { level: 1, name: 'Estructura' })
 
 describe('the Estructura page', () => {
   it('@id:companies-73-1 lists the tree with its units and a button to create one', async () => {

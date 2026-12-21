@@ -6,7 +6,7 @@ Implement one task with TDD until its tests pass and `pnpm check` is green.
 
 ## When
 
-Implement (step 5), only when the orchestrator delegates ([criterion](orchestrator.md#when-to-launch-a-subagent)): the `[P]` tasks of a wave, one implementer per task, or a task it chooses to hand off. Otherwise the orchestrator implements the task itself with these same rules.
+Implement (step 5), only when the orchestrator delegates ([criterion](orchestrator.md#when-to-launch-a-subagent)): the `[P]` tasks of a wave worth doing in parallel, one implementer per task, or mechanical work a cheaper model does well. The orchestrator writes every other task itself, in S, M and L, with these same rules ([ADR-0093](../adr/0093-agents-and-harness.md), note 582).
 
 ## Receives
 

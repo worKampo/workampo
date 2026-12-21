@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { quietCheck, run, runner } from '../checks/quiet-check.mjs'
+import { crlfOnDisk } from './line-endings.mjs'
 import { copyEnv, stagedCopy, unstagedPaths } from './staged-copy.mjs'
 
 const DOC = /\.(md|png|jpe?g|webp|gif|svg)$/i
@@ -17,6 +18,11 @@ const TURBO_INPUT = /^((apps|packages|modules|e2e)\/|[^/]+\.(json|ya?ml|cjs|mjs|
 // A workspace's own file: turbo --filter=[HEAD] finds the workspaces it touches. A shared one (e2e/,
 // tsconfig.base.json, biome.json…) belongs to no workspace, so the filter would select none.
 const WORKSPACE_FILE = /^(apps|packages|modules)\//
+// What every test of a workspace builds on without importing it as a source: its Vitest config, its
+// setup files, the shared test helpers, and its CSS, which tests read with fs (tokens.css), out of
+// the reach of Vitest --changed. A change there runs the workspace's whole suite.
+const SHARED_TEST_FILE =
+  /(^|\/)(vitest\.config\.[cm]?[jt]s|test\/setup\.[cm]?[jt]sx?)$|\/_shared\/testing\/|\.css$/
 
 // What `pnpm check:repo` runs except the scripts' tests: each one reads the whole repo in a few seconds.
 const REPO_CHECKS = [
@@ -40,25 +46,7 @@ export function preCommitSteps(files, { exists = existsSync, copy } = {}) {
   const steps = []
   if (!onlyDocs) {
     const inputs = files.filter((file) => TURBO_INPUT.test(file))
-    if (inputs.length > 0) {
-      const isShared = inputs.some((file) => !WORKSPACE_FILE.test(file))
-      steps.push({
-        name: isShared
-          ? 'typecheck, lint, tests of every workspace'
-          : 'typecheck, lint, tests of the touched workspaces',
-        command: 'pnpm',
-        args: [
-          'exec',
-          'turbo',
-          'run',
-          'typecheck',
-          'lint',
-          'test',
-          ...(isShared ? [] : ['--filter=[HEAD]']),
-          ...(copy ? [`--cache-dir=${copy.cacheDir}`] : []),
-        ],
-      })
-    }
+    if (inputs.length > 0) steps.push(...turboSteps(inputs, copy))
     // In the copy biome gets the paths; with none (only deletions) it would check the whole copy.
     const biomePaths = copy ? files.filter((file) => exists(file)) : []
     if (!copy || biomePaths.length)
@@ -90,6 +78,44 @@ export function preCommitSteps(files, { exists = existsSync, copy } = {}) {
   return steps
 }
 
+// Turbo on the touched workspaces. The tests run only those the staged files reach through their
+// imports (Vitest --changed: what differs from HEAD, staged or, in the copy, written on disk), unless a
+// shared file is touched: then the whole suite, every workspace's for a file of none. The full suite
+// runs in `pnpm work pr` and CI (#574).
+function turboSteps(inputs, copy) {
+  const isShared = inputs.some((file) => !WORKSPACE_FILE.test(file))
+  const turbo = (tasks, ...extra) => [
+    'exec',
+    'turbo',
+    'run',
+    ...tasks,
+    ...(isShared ? [] : ['--filter=[HEAD]']),
+    ...(copy ? [`--cache-dir=${copy.cacheDir}`] : []),
+    ...extra,
+  ]
+  if (isShared || inputs.some((file) => SHARED_TEST_FILE.test(file)))
+    return [
+      {
+        name: `typecheck, lint, tests of ${isShared ? 'every workspace' : 'the touched workspaces'}`,
+        command: 'pnpm',
+        args: turbo(['typecheck', 'lint', 'test']),
+      },
+    ]
+  return [
+    {
+      name: 'typecheck, lint of the touched workspaces',
+      command: 'pnpm',
+      args: turbo(['typecheck', 'lint']),
+    },
+    {
+      name: 'tests related to the staged files',
+      command: 'pnpm',
+      // Turbo passes what follows -- only to the task named here, `vitest run`.
+      args: turbo(['test'], '--', '--changed', '--passWithNoTests'),
+    },
+  ]
+}
+
 // The tests of each touched top folder of scripts/; scripts/lib is shared, so it takes all of them.
 function scriptTests(files) {
   const folders = new Set(files.map((file) => SCRIPT.exec(file)?.[1]).filter(Boolean))
@@ -107,12 +133,16 @@ function stagedFiles() {
 // The copy only when something on disk is not staged: otherwise the disk is what is committed.
 function main() {
   const files = stagedFiles()
-  if (files.length === 0 || unstagedPaths().length === 0)
+  const root = process.cwd()
+  // A staged file left with CRLF on disk is not what is committed (LF in the index): like an unstaged
+  // change, it sends the checks to the copy, and neither the disk nor the index is rewritten (#575).
+  const crlf = crlfOnDisk(files, { root })
+  if (files.length === 0 || (crlf.length === 0 && unstagedPaths().length === 0))
     return quietCheck(preCommitSteps(files), { run, log: console.log })
 
-  const root = process.cwd()
   const dir = stagedCopy({ root })
-  console.log(`Unstaged changes on disk: checking the staged files in ${dir}`)
+  const why = crlf.length ? `CRLF on disk in ${crlf.join(', ')}` : 'Unstaged changes on disk'
+  console.log(`${why}: checking the staged files in ${dir}`)
   const copy = { cacheDir: join(root, '.turbo', 'cache') }
   const exists = (file) => existsSync(join(dir, file))
   return quietCheck(preCommitSteps(files, { exists, copy }), {

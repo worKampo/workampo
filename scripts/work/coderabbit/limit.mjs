@@ -1,5 +1,6 @@
 // CodeRabbit's file limit and which files it reviews (`.coderabbit.yaml` `path_filters`).
-// Read by `pnpm work review` (its "Too many files" message) and by `pnpm work pr`.
+// Read by `pnpm work review` (its "Too many files" message) and by size.mjs (`pnpm work pr`,
+// `commit` and `progress`).
 import { matchesGlob } from 'node:path/posix'
 import { parse } from 'yaml'
 

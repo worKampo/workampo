@@ -36,6 +36,8 @@ export function workspaceGit({ mainBranch = 'master', mainStatus = '', ticket = 
     'git worktree': '',
     'git branch --no-track': '',
     'pnpm install': '',
+    // start keeps the ticket's PRD for pnpm work commit.
+    'git config branch.': '',
   }
 }
 

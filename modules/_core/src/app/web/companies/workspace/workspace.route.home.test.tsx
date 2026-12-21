@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
 import { problem, renderApp, sessionEndsAfterFirstMe } from '../../_shared/testing/render-app'
+import { warmAppBeforeAll } from '../../_shared/testing/warm-app'
 import { workspaceApi } from './workspace.route.test-support'
 
 // The first visit downloads the lazy screen and its translations; under a busy check that is slow.
@@ -13,6 +14,8 @@ configure({ asyncUtilTimeout: 5000 })
 beforeAll(async () => {
   await initI18n(['es-ES'])
 })
+
+warmAppBeforeAll()
 
 afterEach(cleanup)
 

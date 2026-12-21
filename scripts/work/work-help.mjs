@@ -1,3 +1,4 @@
+import { COMMIT_HELP } from './commit/commit.mjs'
 import { MERGE_HELP } from './merge/merge.mjs'
 import { REVIEW_HELP } from './review/review.mjs'
 import { RUN_HELP, VERIFY_HELP } from './verify/verify.mjs'
@@ -15,6 +16,7 @@ export const HELP = `Usage: pnpm work <command> [args]
                           --by-person) print the person's command to open it, then run pr again (with --part again on a partial PR).
                           --part: more PRs of the ticket follow (label pr:more); without it, this is the last PR.
                           Once the PR is open a rerun changes neither the specs nor the label
+${COMMIT_HELP}
   close <n> [--learning "<text>"] [--dry-run]
                           Close the issue as completed, move the card to Done, then sync
   sync [--dry-run]        Fast-forward the main folder's master to origin/master, only when it is
@@ -24,7 +26,8 @@ ${RUN_HELP}
 ${REVIEW_HELP}
 ${MERGE_HELP}
   progress <pr> --body-file <f> [--json] [--dry-run]
-                          From pnpm work pr on: edit the App's newest "# Progress" comment on the PR, or post the first
+                          From pnpm work pr on: edit the App's newest "# Progress" comment on the PR, or post the first; then print
+                          the PR size
   issue create --title "<t>" --body-file <f> --milestone <MVP|Post-MVP> --label <l>… [--refinement-file <f>] [--parent <prd>] [--after <m> | --first] [--json] [--dry-run]
                           Open an issue as the agents' App, checking the write rules
   issue comment <n> --body-file <f> [--replace] [--json] [--dry-run]

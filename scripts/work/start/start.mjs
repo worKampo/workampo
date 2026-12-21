@@ -9,6 +9,7 @@ import {
   isProgressOf,
   PROGRESS_FILE,
   parentOf,
+  prdKey,
   readBranches,
   viewIssue,
   WORK_FILES,
@@ -121,6 +122,8 @@ export function start(io, { args, config }) {
   const path = join(folder.dir, PROGRESS_FILE)
   const before = io.exists(path) ? io.readFile(path) : null
   putOnBranch(folder, { branch, act })
+  // pnpm work commit reads the PRD trailer from here and never from GitHub.
+  if (parent) act('git', ['config', prdKey(branch), String(parent)])
   shareLocalSettings(io, { dir: folder.dir, dryRun: args.dryRun })
   // What an earlier ticket left in the folder is not this ticket's; what the branch versions stays.
   if (before !== null && !isProgressOf(before, number) && !args.dryRun)
