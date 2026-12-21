@@ -38,7 +38,7 @@ The [table is the protagonist](patterns.md#lists): under the search goes the lis
 
 ## Record
 
-Two tabs, as on the web: «General» and «Historia (n)», the second with the [history](components.md#history). [No section titles](patterns.md#lists) where the content already speaks.
+Two tabs, as on the web: «General» and «Historia (n)», the second with the [history](components.md#history). [No section titles](patterns.md#page-head) where the content already speaks.
 
 ## When a rule is missing
 
