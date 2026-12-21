@@ -1032,6 +1032,178 @@ Rule: La pestaña «Accesos» de una unidad dice quién tiene acceso solo en ell
     And debajo, quién tiene acceso por una unidad de más arriba y por cuál
     And mientras no exista Equipo (PRD #11), no hay botón "Gestionar →"
 
+
+# Roles y permisos por rama (#74). La matriz aprobada (prototype @ b436469, screens/shared/roles.js), acción por acción:
+# - Ver quién está y sus accesos: en la unidad y lo que tiene dentro. Administrador sí; Miembro y Lector no.
+# - Invitar y dar o quitar accesos: en la unidad y lo que tiene dentro. Administrador sí; Miembro y Lector no.
+# - Quitar a alguien de la empresa: en la unidad y lo que tiene dentro. Administrador sí; Miembro y Lector no.
+# - Crear, mover y desactivar unidades: solo en lo que tiene dentro. Administrador sí; Miembro y Lector no.
+# - Cambiar el nombre, el logo y el idioma: la empresa, con un acceso en la raíz. Administrador sí; Miembro y Lector no.
+# - Ver el historial: en la unidad y lo que tiene dentro. Administrador sí; Miembro y Lector no.
+# - Pasar la propiedad y borrar la empresa: la empresa. Solo el Propietario.
+# El Propietario lo tiene todo por regla. Ver la estructura y usar la app no son acciones del core: los tiene todo miembro con un acceso.
+
+@wip(#74)
+Rule: Cada rol permite en una unidad lo que dice la matriz aprobada, contando sus accesos en esa unidad y más arriba, y nada más
+
+  @id:companies-74-1
+  Example: La matriz entera, rol por rol y unidad por unidad
+    Given los roles del sistema Propietario, Administrador, Miembro y Lector
+    Then cada uno permite lo que dice la matriz aprobada, y nada más
+    And se comprueba la matriz entera: cada rol, en la raíz, en "Sede Norte" y en "Almacén Norte", contra cada acción en la raíz, en "Sede Norte", en "Almacén Norte" y en "Sede Sur"
+    And las acciones de la matriz y los permisos guardados de cada rol van a la par: ningún permiso nombra una acción que no existe, y toda acción la permite algún rol
+
+  @id:companies-74-2
+  Example: Un Lector en la raíz ve todo y no puede ninguna acción del core
+    Given soy Lector en la raíz
+    Then veo la estructura y la app de toda la empresa
+    And no puedo ninguna acción del core en ninguna unidad: la API me responde 403
+
+  @id:companies-74-3
+  Example: Un Administrador de una rama gestiona dentro de ella, y su propia unidad solo para las personas
+    Given soy Administrador solo de "Sede Norte"
+    Then veo y gestiono las personas y sus accesos de "Sede Norte", "Almacén Norte" y "Oficina Norte", y veo su historial
+    And creo, muevo y desactivo unidades dentro de "Sede Norte", pero no "Sede Norte"
+    And no cambio el nombre, el logo ni el idioma de la empresa
+    And en "Sede Sur" y "Finanzas" no puedo nada de eso
+
+  @id:companies-74-4
+  Example: Un Administrador en la raíz lo gestiona todo salvo la raíz, y no pasa la propiedad ni borra la empresa
+    Given soy Administrador en la raíz
+    Then cambio el nombre, el logo y el idioma, y gestiono las personas y las unidades de toda la empresa, salvo la raíz
+    And no paso la propiedad ni borro la empresa, que son solo del Propietario
+
+@wip(#74)
+Rule: Los permisos son la unión de mis accesos; un acceso en una unidad desactivada o con la pertenencia no activa no da ninguno
+
+  @id:companies-74-5
+  Example: Dos accesos suman lo de cada uno
+    Given soy Lector en la raíz y Administrador de "Sede Sur"
+    Then en "Sede Sur" y "Almacén Sur" puedo lo del Administrador, y en el resto solo ver
+
+  @id:companies-74-6
+  Example: Un acceso en una unidad desactivada no da ningún permiso
+    Given soy Administrador de "Sede Norte" y "Sede Norte" está desactivada
+    Then ese acceso no me da ningún permiso, tampoco en "Almacén Norte"
+
+  @id:companies-74-7
+  Example: Con la pertenencia no activa no hay ninguna acción
+    Given mi pertenencia a "Northwind Logistics" no está activa (suspendida o saliendo)
+    Then no puedo ninguna acción en ninguna unidad, aunque tenga accesos
+
+@wip(#74)
+Rule: Las personas y accesos fuera de mis ramas no existen para mí (404); una acción que mi rol no tiene en ninguna unidad es 403
+
+  @id:companies-74-8
+  Example: Los accesos de una unidad fuera de mi rama son 404, y cambiar una unidad que veo y no gestiono es 403
+    Given soy Administrador solo de "Sede Norte"
+    When pido por la API los accesos de "Sede Sur"
+    Then recibo 404, como si no existiera
+    And si pido cambiar "Sede Sur", que veo en la estructura, recibo 403
+
+  @id:companies-74-9
+  Example: Un Miembro que pide accesos recibe 403
+    Given soy Miembro en la raíz
+    When pido por la API los accesos de cualquier unidad
+    Then recibo 403: mi rol no puede verlos en ninguna unidad
+
+@wip(#74)
+Rule: Los accesos se leen en cada petición: uno quitado deja de valer en la siguiente, sin cerrar la sesión
+
+  @id:companies-74-10
+  Example: Un acceso quitado deja de valer en la siguiente petición
+    Given soy Administrador de "Sede Norte" y tengo la app abierta
+    When me quitan ese acceso
+    Then mi siguiente petición que lo necesita ya no lo tiene, sin cerrar mi sesión
+
+@wip(#74)
+Rule: Una persona tiene un solo acceso en cada unidad; cambiar su rol cambia ese acceso
+
+  @id:companies-74-11
+  Example: Dar otro rol en la misma unidad cambia el acceso que ya tenía
+    Given "Ana" es Miembro en "Sede Norte"
+    When le dan Administrador en "Sede Norte"
+    Then tiene un solo acceso en "Sede Norte", ahora de Administrador
+    And puede tener a la vez accesos en otras unidades, uno en cada una
+
+  @id:companies-74-12
+  Example: Dos roles en la misma unidad de antes se quedan en el más fuerte
+    Given "Ana" tiene Miembro y Administrador en "Sede Norte" antes de la migración
+    When se aplica la migración
+    Then le queda solo Administrador en "Sede Norte"
+
+@wip(#74)
+Rule: Nadie da, cambia ni quita sus propios accesos ni los del Propietario, ni fuera de su rama, ni un rol cuyos permisos no tiene en esa unidad
+
+  @id:companies-74-13
+  Example: Mis propios accesos no los toco
+    Given soy Administrador en la raíz
+    When intento darme, cambiarme o quitarme un acceso
+    Then se rechaza con el motivo "es tuyo" y nada cambia
+
+  @id:companies-74-14
+  Example: Los accesos del Propietario no se tocan, ni el rol Propietario se da
+    Given soy Administrador en la raíz
+    When intento cambiar o quitar el acceso del Propietario, darle otro, o dar el rol Propietario a alguien
+    Then se rechaza con el motivo "es del Propietario" y nada cambia
+    And los accesos del Propietario solo cambian al pasar la propiedad
+
+  @id:companies-74-15
+  Example: Un acceso fuera de mi rama no lo cambio ni lo quito
+    Given soy Administrador solo de "Sede Norte" y "Ana" tiene accesos en "Almacén Norte" y en "Sede Sur"
+    When cambio o quito su acceso de "Sede Sur"
+    Then se rechaza con el motivo "fuera de tu rama" y nada cambia
+    And su acceso de "Almacén Norte" sí lo cambio o lo quito
+
+  @id:companies-74-16
+  Example: Doy en mi rama los roles cuyos permisos tengo ahí
+    Given soy Administrador solo de "Sede Norte"
+    When doy a "Luis" Administrador, Miembro o Lector en "Sede Norte" o dentro
+    Then se da, porque tengo ahí los permisos de ese rol
+    And un rol con un permiso que no tengo en esa unidad se rechaza con el motivo "no tienes ese rol ahí"
+
+@wip(#74)
+Rule: Mi rol en Mis empresas es el de mi acceso en la empresa entera, y se pone al día al dar, cambiar o quitar ese acceso
+
+  @id:companies-74-17
+  Example: Un acceso en la raíz da el rol principal, y quitarlo lo deja vacío
+    Given "Luis" es Lector en "Finanzas", sin rol en la empresa entera, así que su rol principal está vacío
+    When le dan Administrador en la raíz
+    Then su rol principal pasa a Administrador
+    And si después le quitan ese acceso, vuelve a quedar vacío
+    And un acceso dado o cambiado por debajo de la raíz lo deja como estaba
+
+@wip(#74)
+Rule: Quitar a alguien lo deja «saliendo» y sin acceso hasta que termina la limpieza, y la limpieza solo borra lo de antes
+
+  @id:companies-74-18
+  Example: Quitar a alguien corta su acceso primero y lo limpia después
+    Given quitan a "Ana" de la empresa
+    Then su pertenencia pasa primero a "saliendo" y su siguiente petición a la empresa responde 404
+    When termina la limpieza
+    Then sus accesos ya no están y queda "quitada"
+    And si la limpieza falla a medias, se reintenta sin tocar nada más y Ana sigue sin acceso
+
+  @id:companies-74-19
+  Example: Mientras sale no se la invita; quitada, sí
+    Given "Ana" está "saliendo"
+    Then no se la puede invitar de nuevo
+    And cuando queda "quitada", sí, con una invitación nueva
+
+  @id:companies-74-20
+  Example: La limpieza no borra los accesos creados después de quitarla
+    Given la limpieza de "Ana" se reintenta cuando ya tiene accesos creados después de quitarla
+    Then la limpieza solo borra los accesos creados antes y los nuevos siguen
+
+@wip(#74)
+Rule: Los listados de personas y accesos solo traen los de mis ramas
+
+  @id:companies-74-21
+  Example: Un Administrador de una rama solo recibe las personas y accesos de su rama
+    Given soy Administrador solo de "Sede Norte"
+    When pido las personas o los accesos de un listado de la empresa
+    Then solo vienen los de "Sede Norte" y lo que tiene dentro
+    And ningún registro de "Sede Sur" o "Finanzas" llega por ninguna ruta
 ```
 
 ## Terms
