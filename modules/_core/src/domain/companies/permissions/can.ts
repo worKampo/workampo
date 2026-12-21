@@ -68,8 +68,9 @@ export function canInside(access: MemberAccess, { action, unitPath }: ActionChec
   return grantingPaths(access, action).some((path) => reaches(scope, { path, unitPath }))
 }
 
-// The tops of the branches where the member holds the action, none inside another: a listing shows what lies on
-// them and inside. A company action holds only from the root.
+// The tops of the branches where the member holds the action, none inside another: the paths of the assignments
+// that grant it. For a `unit-and-inside` action a listing shows what lies on them and inside; for an
+// `inside-only` one, only what lies inside, never the top itself. A company action holds only from the root.
 export function branchesOf(access: MemberAccess, action: Action): string[] {
   const paths = grantingPaths(access, action).filter(
     (path) => action.scope !== 'company' || isRootPath(path),
