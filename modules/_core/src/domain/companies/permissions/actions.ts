@@ -11,11 +11,12 @@ export type ActionKey<M extends string = string> = `${M}.${string}.${string}`
 
 export type Action<K extends string = ActionKey> = { readonly key: K; readonly scope: ActionScope }
 
-// Declares a module's actions, each keyed by its key: a key without the module's id in front does not compile.
-export function defineActions<const M extends string, const K extends ActionKey<M>>(
-  _moduleId: M,
-  actions: Record<K, ActionScope>,
-): { readonly [Key in K]: Action<Key> } {
+// Declares a module's actions, each keyed by its key: a key without the module's id in front does not compile, also
+// when the map was built beforehand (each key of its type is checked, not only those of a literal).
+export function defineActions<
+  const M extends string,
+  const T extends { [Key in keyof T]: Key extends ActionKey<M> ? ActionScope : never },
+>(_moduleId: M, actions: T): { readonly [Key in keyof T & string]: Action<Key> } {
   const entries = Object.entries<ActionScope>(actions).map(([key, scope]) => [key, { key, scope }])
   return Object.fromEntries(entries)
 }

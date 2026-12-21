@@ -24,6 +24,13 @@ describe('defineActions', () => {
     defineActions('core', { 'core.units': 'inside-only' })
     // @ts-expect-error a scope that does not exist
     defineActions('core', { 'core.units.manage': 'everywhere' })
+    // a map built beforehand is checked key by key too
+    const mixed = {
+      'core.units.manage': 'inside-only',
+      'ganado.animals.edit': 'unit-and-inside',
+    } as const
+    // @ts-expect-error one key of the map lacks the `core.` prefix
+    defineActions('core', mixed)
     expect(defineActions('core', {})).toEqual({})
   })
 })
