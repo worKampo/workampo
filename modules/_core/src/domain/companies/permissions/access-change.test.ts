@@ -50,7 +50,7 @@ const northAdmin = actorOn(ME, [on('admin', SEDE_NORTE)])
 const refused = (code: string) => ({ ok: false, code })
 
 describe('checkAccessChange', () => {
-  it('@id:companies-74-13 an admin of the root cannot give, change or remove their own access', () => {
+  it('an admin of the root cannot give, change or remove their own access', () => {
     const mine = { roleKey: 'admin', unitPath: ROOT }
     const changes: AccessChange[] = [
       { kind: 'give', target: SELF, roleKey: 'member', unitPath: SEDE_NORTE },
@@ -62,7 +62,7 @@ describe('checkAccessChange', () => {
       expect(checkAccessChange(rootAdmin, change)).toEqual(refused('companies.access_own'))
   })
 
-  it('@id:companies-74-13 the owner cannot touch their own accesses either', () => {
+  it('the owner cannot touch their own accesses either', () => {
     const owner = actorOn(ME, [on('owner', ROOT)])
 
     expect(
@@ -74,7 +74,7 @@ describe('checkAccessChange', () => {
     ).toEqual(refused('companies.access_own'))
   })
 
-  it('@id:companies-74-14 the owner’s accesses are not changed, removed nor added to, and the owner role is never given', () => {
+  it('the owner’s accesses are not changed, removed nor added to, and the owner role is never given', () => {
     const ownerAccess = { roleKey: 'owner', unitPath: ROOT }
     const changes: AccessChange[] = [
       { kind: 'change', target: OWNER, access: ownerAccess, roleKey: 'admin' },
@@ -94,7 +94,7 @@ describe('checkAccessChange', () => {
       expect(checkAccessChange(rootAdmin, change)).toEqual(refused('companies.access_owner'))
   })
 
-  it('@id:companies-74-14 an access holding the owner role is the owner’s, whoever the target is said to be', () => {
+  it('an access holding the owner role is the owner’s, whoever the target is said to be', () => {
     expect(
       checkAccessChange(rootAdmin, {
         kind: 'remove',
@@ -104,7 +104,7 @@ describe('checkAccessChange', () => {
     ).toEqual(refused('companies.access_owner'))
   })
 
-  it('@id:companies-74-15 an admin of Sede Norte cannot change or remove an access in Sede Sur: outside the branch', () => {
+  it('an admin of Sede Norte cannot change or remove an access in Sede Sur: outside the branch', () => {
     const inSur = { roleKey: 'member', unitPath: SEDE_SUR }
 
     expect(
@@ -136,7 +136,7 @@ describe('checkAccessChange', () => {
     ).toEqual(refused('companies.not_found'))
   })
 
-  it('@id:companies-74-15 the same admin changes and removes Ana’s access in Almacén Norte', () => {
+  it('the same admin changes and removes Ana’s access in Almacén Norte', () => {
     const inAlmacen = { roleKey: 'member', unitPath: ALMACEN_NORTE }
 
     expect(
@@ -154,7 +154,7 @@ describe('checkAccessChange', () => {
     })
   })
 
-  it('@id:companies-74-15 an access on an inactive unit of the actor gives no branch', () => {
+  it('an access on an inactive unit of the actor gives no branch', () => {
     const offNorth = actorOn(ME, [off('admin', SEDE_NORTE)])
 
     expect(
@@ -166,7 +166,7 @@ describe('checkAccessChange', () => {
     ).toEqual(refused('companies.not_found'))
   })
 
-  it('@id:companies-74-16 an admin of Sede Norte gives admin, member or viewer in Sede Norte or inside it', () => {
+  it('an admin of Sede Norte gives admin, member or viewer in Sede Norte or inside it', () => {
     for (const roleKey of ['admin', 'member', 'viewer'])
       for (const unitPath of [SEDE_NORTE, ALMACEN_NORTE, OFICINA_NORTE])
         expect(
@@ -174,7 +174,7 @@ describe('checkAccessChange', () => {
         ).toEqual({ ok: true })
   })
 
-  it('@id:companies-74-16 a role with an action the actor lacks on that unit is refused: not held there', () => {
+  it('a role with an action the actor lacks on that unit is refused: not held there', () => {
     // Transferring is the owner's: an admin of the root lacks it everywhere.
     expect(
       checkAccessChange(rootAdmin, { kind: 'give', target: LUIS, roleKey: 'heir', unitPath: ROOT }),
@@ -209,7 +209,7 @@ describe('checkAccessChange', () => {
     ).toEqual(refused('companies.role_not_held'))
   })
 
-  it('@id:companies-74-16 a company action given below the root reaches nothing there, so it asks nothing of the actor', () => {
+  it('a company action given below the root reaches nothing there, so it asks nothing of the actor', () => {
     // The administrator role holds the company edit too, and an admin of Sede Norte gives it in its branch (E16):
     // a role with only that action is no different.
     expect(
@@ -230,7 +230,7 @@ describe('checkAccessChange', () => {
     ).toEqual(refused('companies.not_found'))
   })
 
-  it('@id:companies-74-16 the admin of the root gives the company edit role on the root, which it holds', () => {
+  it('the admin of the root gives the company edit role on the root, which it holds', () => {
     expect(
       checkAccessChange(rootAdmin, {
         kind: 'give',
@@ -241,7 +241,7 @@ describe('checkAccessChange', () => {
     ).toEqual({ ok: true })
   })
 
-  it('@id:companies-74-16 a member or a viewer gives nothing anywhere: no unit where they manage people', () => {
+  it('a member or a viewer gives nothing anywhere: no unit where they manage people', () => {
     for (const roleKey of ['member', 'viewer'])
       expect(
         checkAccessChange(actorOn(ME, [on(roleKey, ROOT)]), {
@@ -253,7 +253,7 @@ describe('checkAccessChange', () => {
       ).toEqual(refused('companies.not_found'))
   })
 
-  it('@id:companies-74-14 the order: self before owner, owner before branch, branch before role', () => {
+  it('the order: self before owner, owner before branch, branch before role', () => {
     expect(
       checkAccessChange(rootAdmin, {
         kind: 'give',

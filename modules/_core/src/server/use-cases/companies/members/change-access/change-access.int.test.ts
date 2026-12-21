@@ -7,7 +7,7 @@ import { accessesOf, allAccesses, loadChangeAccess, membershipOf } from '../memb
 // rules as giving, on the access's unit; then the copy of the main role in DB_GLOBAL, then the shard.
 
 describe('changeAccess', () => {
-  it.fails('@id:companies-74-13 an admin of the root cannot change their own access, and nothing changes', async () => {
+  it.fails('an admin of the root cannot change their own access, and nothing changes', async () => {
     const { company, rosa, asRosa } = await northwindWithPeople()
     const before = await allAccesses(company)
     const { changeAccess } = await loadChangeAccess()
@@ -23,7 +23,7 @@ describe('changeAccess', () => {
     expect(await allAccesses(company)).toEqual(before)
   })
 
-  it.fails('@id:companies-74-14 an admin of the root cannot change the owner’s access, nor make anyone owner', async () => {
+  it.fails('an admin of the root cannot change the owner’s access, nor make anyone owner', async () => {
     const { company, tree, owner, marta, asRosa } = await northwindWithPeople()
     const before = await allAccesses(company)
     const { changeAccess } = await loadChangeAccess()
@@ -47,7 +47,7 @@ describe('changeAccess', () => {
     expect(await allAccesses(company)).toEqual(before)
   })
 
-  it.fails('@id:companies-74-15 an admin of Sede Norte cannot change Marta’s access in Sede Sur: outside the branch', async () => {
+  it.fails('an admin of Sede Norte cannot change Marta’s access in Sede Sur: outside the branch', async () => {
     const { company, tree, marta, asBea } = await northwindWithPeople()
     const before = await allAccesses(company)
     const { changeAccess } = await loadChangeAccess()
@@ -63,7 +63,7 @@ describe('changeAccess', () => {
     expect(await allAccesses(company)).toEqual(before)
   })
 
-  it.fails('@id:companies-74-15 the same admin changes Marta’s access in Almacén Norte', async () => {
+  it.fails('the same admin changes Marta’s access in Almacén Norte', async () => {
     const { company, tree, marta, asBea } = await northwindWithPeople()
     const { changeAccess } = await loadChangeAccess()
 
@@ -84,7 +84,7 @@ describe('changeAccess', () => {
     )
   })
 
-  it.fails('@id:companies-74-11 changing an access the member does not have on that unit is not found', async () => {
+  it.fails('changing an access the member does not have on that unit is not found', async () => {
     const { company, tree, luis, asOwner } = await northwindWithPeople()
     const before = await allAccesses(company)
     const { changeAccess } = await loadChangeAccess()
@@ -100,7 +100,7 @@ describe('changeAccess', () => {
     expect(await allAccesses(company)).toEqual(before)
   })
 
-  it.fails('@id:companies-74-17 changing the access on the root changes the main role; below the root it stays', async () => {
+  it.fails('changing the access on the root changes the main role; below the root it stays', async () => {
     const { company, tree, rosa, luis, asOwner } = await northwindWithPeople()
     const { changeAccess } = await loadChangeAccess()
     expect((await membershipOf(luis.memberId))?.main_role).toBeNull()

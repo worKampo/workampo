@@ -10,7 +10,7 @@ import { accessesOf, allAccesses, loadGiveAccess, membershipOf } from '../member
 // unit: giving another role on a unit where the member has one changes it.
 
 describe('giveAccess', () => {
-  it.fails('@id:companies-74-11 a member of Sede Norte given admin there keeps one access in Sede Norte, now admin', async () => {
+  it.fails('a member of Sede Norte given admin there keeps one access in Sede Norte, now admin', async () => {
     const { company, tree, asOwner } = await northwindWithPeople()
     // «Ana» of the example: member in Sede Norte, with an access in Sede Sur as well.
     const ana = await addMember(company, {
@@ -38,7 +38,7 @@ describe('giveAccess', () => {
     ).toEqual(['viewer'])
   })
 
-  it.fails('@id:companies-74-11 accesses in other units are one more each', async () => {
+  it.fails('accesses in other units are one more each', async () => {
     const { company, tree, asOwner, luis } = await northwindWithPeople()
     const { giveAccess } = await loadGiveAccess()
 
@@ -66,7 +66,7 @@ describe('giveAccess', () => {
     )
   })
 
-  it.fails('@id:companies-74-13 an admin of the root cannot give themselves an access, and nothing changes', async () => {
+  it.fails('an admin of the root cannot give themselves an access, and nothing changes', async () => {
     const { company, tree, rosa, asRosa } = await northwindWithPeople()
     const before = await allAccesses(company)
     const { giveAccess } = await loadGiveAccess()
@@ -82,7 +82,7 @@ describe('giveAccess', () => {
     expect(await allAccesses(company)).toEqual(before)
   })
 
-  it.fails('@id:companies-74-14 an admin of the root cannot give the owner another access, nor anyone the owner role', async () => {
+  it.fails('an admin of the root cannot give the owner another access, nor anyone the owner role', async () => {
     const { company, tree, owner, luis, asRosa } = await northwindWithPeople()
     const before = await allAccesses(company)
     const { giveAccess } = await loadGiveAccess()
@@ -103,7 +103,7 @@ describe('giveAccess', () => {
     expect((await membershipOf(luis.memberId))?.main_role).toBeNull()
   })
 
-  it.fails('@id:companies-74-16 an admin of Sede Norte gives admin, member or viewer in Sede Norte or inside it', async () => {
+  it.fails('an admin of Sede Norte gives admin, member or viewer in Sede Norte or inside it', async () => {
     const { company, tree, asBea } = await northwindWithPeople()
     const { giveAccess } = await loadGiveAccess()
     const grants = [
@@ -126,7 +126,7 @@ describe('giveAccess', () => {
     for (const grant of grants) expect(given).toContainEqual([grant.unitId, grant.roleKey])
   })
 
-  it.fails('@id:companies-74-15 an admin of Sede Norte cannot give an access in Sede Sur or on the root: outside the branch', async () => {
+  it.fails('an admin of Sede Norte cannot give an access in Sede Sur or on the root: outside the branch', async () => {
     const { company, tree, luis, asBea } = await northwindWithPeople()
     const before = await allAccesses(company)
     const { giveAccess } = await loadGiveAccess()
@@ -138,7 +138,7 @@ describe('giveAccess', () => {
     expect(await allAccesses(company)).toEqual(before)
   })
 
-  it.fails('@id:companies-74-16 a unit of another company, or one that does not exist, is not found', async () => {
+  it.fails('a unit of another company, or one that does not exist, is not found', async () => {
     const { company, luis, asOwner } = await northwindWithPeople()
     const before = await allAccesses(company)
     const { giveAccess } = await loadGiveAccess()
@@ -154,7 +154,7 @@ describe('giveAccess', () => {
     expect(await allAccesses(company)).toEqual(before)
   })
 
-  it.fails('@id:companies-74-17 Luis, viewer in Finanzas with no main role, given admin on the root: the main role is admin', async () => {
+  it.fails('Luis, viewer in Finanzas with no main role, given admin on the root: the main role is admin', async () => {
     const { tree, luis, asOwner } = await northwindWithPeople()
     expect(await membershipOf(luis.memberId)).toMatchObject({ status: 'active', main_role: null })
     const { giveAccess } = await loadGiveAccess()
@@ -172,7 +172,7 @@ describe('giveAccess', () => {
     })
   })
 
-  it.fails('@id:companies-74-17 an access given below the root leaves the main role as it was', async () => {
+  it.fails('an access given below the root leaves the main role as it was', async () => {
     const { tree, luis, asOwner } = await northwindWithPeople()
     const { giveAccess } = await loadGiveAccess()
 

@@ -5,7 +5,7 @@ import { defineActions } from './actions'
 // in front (ADR-0097 point 10, ADR-0079). The `@ts-expect-error` lines prove the type refuses a key without it.
 
 describe('defineActions', () => {
-  it('@id:companies-74-1 each action keeps its key and its scope, reachable by its key', () => {
+  it('each action keeps its key and its scope, reachable by its key', () => {
     const actions = defineActions('core', {
       'core.units.manage': 'inside-only',
       'core.company.edit': 'company',
@@ -15,7 +15,7 @@ describe('defineActions', () => {
     expect(actions['core.company.edit']).toEqual({ key: 'core.company.edit', scope: 'company' })
   })
 
-  it('@id:companies-74-1 a key without the module prefix does not compile', () => {
+  it('a key without the module prefix does not compile', () => {
     // @ts-expect-error the key lacks the `core.` prefix
     defineActions('core', { 'units.manage.x': 'inside-only' })
     // @ts-expect-error another module's prefix is not this module's

@@ -43,7 +43,7 @@ const target = (company: { id: string }, memberId: string) => ({
 })
 
 describe('removeMember and finishRemoval', () => {
-  it.fails('@id:companies-74-18 removing Ana sets her leaving first, in both databases, and her next request is a 404', async () => {
+  it.fails('removing Ana sets her leaving first, in both databases, and her next request is a 404', async () => {
     const { company, tree, ana, asOwner } = await northwindWithAna()
     const anaApi = unitsApi(ana.token, company.slug)
     expect((await anaApi.list()).status).toBe(200)
@@ -57,7 +57,7 @@ describe('removeMember and finishRemoval', () => {
     await expectProblem(await anaApi.access(tree.almacenNorte.id), NOT_FOUND)
   })
 
-  it.fails('@id:companies-74-18 the cleanup takes her accesses, then her shard member and her membership: removed', async () => {
+  it.fails('the cleanup takes her accesses, then her shard member and her membership: removed', async () => {
     const { company, ana, bea, asOwner } = await northwindWithAna()
     const others = (await allAccesses(company)).filter((row) => row.member_id !== ana.memberId)
     const { removeMember, finishRemoval } = await loadRemoveMember()
@@ -75,7 +75,7 @@ describe('removeMember and finishRemoval', () => {
     await expectProblem(await unitsApi(ana.token, company.slug).list(), NOT_FOUND)
   })
 
-  it.fails('@id:companies-74-18 a cleanup that stopped half way is retried, finishes, and Ana never gets back in', async () => {
+  it.fails('a cleanup that stopped half way is retried, finishes, and Ana never gets back in', async () => {
     const { company, tree, ana, asOwner } = await northwindWithAna()
     const others = (await allAccesses(company)).filter((row) => row.member_id !== ana.memberId)
     const { removeMember, finishRemoval } = await loadRemoveMember()
@@ -97,7 +97,7 @@ describe('removeMember and finishRemoval', () => {
     await expectProblem(await unitsApi(ana.token, company.slug).list(), NOT_FOUND)
   })
 
-  it.fails('@id:companies-74-18 removing a member twice leaves them leaving, and nothing else moves', async () => {
+  it.fails('removing a member twice leaves them leaving, and nothing else moves', async () => {
     const { company, ana, asOwner } = await northwindWithAna()
     const { removeMember } = await loadRemoveMember()
     await removeMember(env, { company: asOwner, memberId: ana.memberId })
@@ -109,7 +109,7 @@ describe('removeMember and finishRemoval', () => {
     expect(await allAccesses(company)).toEqual(after)
   })
 
-  it.fails('@id:companies-74-20 a cleanup retried after new accesses were created only deletes those created before', async () => {
+  it.fails('a cleanup retried after new accesses were created only deletes those created before', async () => {
     const { company, tree, ana, asOwner } = await northwindWithAna()
     const { removeMember, finishRemoval } = await loadRemoveMember()
     await removeMember(env, { company: asOwner, memberId: ana.memberId })

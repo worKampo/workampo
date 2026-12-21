@@ -34,7 +34,7 @@ const setMembership = (memberId: string, status: string) =>
     .run()
 
 describe('the access, read on every request', () => {
-  it('@id:companies-74-10 an admin of Sede Norte whose access is removed loses it on the next request, session open', async () => {
+  it('an admin of Sede Norte whose access is removed loses it on the next request, session open', async () => {
     const { company, tree, admin } = await northwindWithBranchAdmin()
     const api = unitsApi(admin.token, company.slug)
     expect((await api.access(tree.almacenNorte.id)).status).toBe(200)
@@ -50,7 +50,7 @@ describe('the access, read on every request', () => {
     expect((await api.list()).status).toBe(200)
   })
 
-  it('@id:companies-74-10 an access given back counts again on the next request', async () => {
+  it('an access given back counts again on the next request', async () => {
     const { company, tree, admin } = await northwindWithBranchAdmin()
     const api = unitsApi(admin.token, company.slug)
     await removeAssignment(admin.memberId, tree.sedeNorte.id)
@@ -72,7 +72,7 @@ describe('the access, read on every request', () => {
     expect((await api.access(tree.almacenNorte.id)).status).toBe(200)
   })
 
-  it('@id:companies-74-6 Sede Norte turned off takes the admin’s permissions on the next request', async () => {
+  it('Sede Norte turned off takes the admin’s permissions on the next request', async () => {
     const { owner, company, tree, admin } = await northwindWithBranchAdmin()
     const api = unitsApi(admin.token, company.slug)
     expect((await api.access(tree.almacenNorte.id)).status).toBe(200)
@@ -88,7 +88,7 @@ describe('the access, read on every request', () => {
   })
 
   for (const status of ['suspended', 'leaving'])
-    it(`@id:companies-74-7 a ${status} membership can nothing in the company, whatever its accesses: 404`, async () => {
+    it(`a ${status} membership can nothing in the company, whatever its accesses: 404`, async () => {
       const { company, tree, admin } = await northwindWithBranchAdmin()
       const api = unitsApi(admin.token, company.slug)
 
@@ -102,7 +102,7 @@ describe('the access, read on every request', () => {
       )
     })
 
-  it('@id:companies-74-7 a member leaving in the shard can nothing either, though the membership still reads active', async () => {
+  it('a member leaving in the shard can nothing either, though the membership still reads active', async () => {
     const { company, tree, admin } = await northwindWithBranchAdmin()
 
     await env.DB_SHARD_1.prepare("UPDATE core_members SET status = 'leaving' WHERE id = ?")
