@@ -25,6 +25,6 @@ export const rolePermissions = sqliteTable(
   },
   (table) => [
     primaryKey({ columns: [table.roleKey, table.actionKey] }),
-    check('role_permissions_action_key', sql`${table.actionKey} LIKE 'core.%'`),
+    check('role_permissions_action_key', sql`${table.actionKey} GLOB 'core.*'`),
   ],
 )

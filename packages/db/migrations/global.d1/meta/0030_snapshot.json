@@ -283,7 +283,7 @@
       "checkConstraints": {
         "role_permissions_action_key": {
           "name": "role_permissions_action_key",
-          "value": "\"core_role_permissions\".\"action_key\" LIKE 'core.%'"
+          "value": "\"core_role_permissions\".\"action_key\" GLOB 'core.*'"
         }
       }
     },

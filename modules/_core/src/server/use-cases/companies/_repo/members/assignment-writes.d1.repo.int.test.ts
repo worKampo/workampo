@@ -119,6 +119,31 @@ describe('assignmentRepo.upsert', () => {
     ])
     expect(await accessRows(other.company, other.ana.memberId)).toEqual(others)
   })
+
+  it('writes nothing with a unit or a member of another company in the same shard', async () => {
+    const { company, tree, ana, repo } = await northwind()
+    const other = await northwind()
+    const before = await accessRows(company, ana.memberId)
+
+    const foreignUnit = await repo.upsert({
+      tenantId: company.id,
+      memberId: ana.memberId,
+      unitId: other.tree.finanzas.id,
+      roleKey: 'admin',
+      at: LATER,
+    })
+    const foreignMember = await repo.upsert({
+      tenantId: company.id,
+      memberId: other.ana.memberId,
+      unitId: tree.finanzas.id,
+      roleKey: 'admin',
+      at: LATER,
+    })
+
+    expect([foreignUnit, foreignMember]).toEqual([false, false])
+    expect(await accessRows(company, ana.memberId)).toEqual(before)
+    expect(await accessRows(company, other.ana.memberId)).toEqual([])
+  })
 })
 
 describe('assignmentRepo.remove', () => {

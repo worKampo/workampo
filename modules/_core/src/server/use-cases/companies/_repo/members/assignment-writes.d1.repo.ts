@@ -1,5 +1,5 @@
-import { and, eq, lt, ne } from 'drizzle-orm'
-import { assignments } from '#server/db/schema/shard.d1'
+import { and, eq, lt, ne, sql } from 'drizzle-orm'
+import { assignments, members, units } from '#server/db/schema/shard.d1'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
 
 type AccessKey = { tenantId: string; memberId: string; unitId: string }
@@ -13,7 +13,8 @@ export async function assignmentWritesRepo(env: { DB_GLOBAL: D1Database }, shard
 
   return {
     // Gives the member `roleKey` on the unit, or changes the role of the one access they have there: the role and
-    // when it was given move to the new ones and the row keeps its id. The same role again writes nothing.
+    // when it was given move to the new ones and the row keeps its id. The same role again writes nothing, nor does
+    // a unit or a member of another company: the row is written only from the company's own unit and member.
     upsert: async ({
       tenantId,
       memberId,
@@ -24,7 +25,12 @@ export async function assignmentWritesRepo(env: { DB_GLOBAL: D1Database }, shard
       (
         await db
           .insert(assignments)
-          .values({ id: crypto.randomUUID(), tenantId, memberId, unitId, roleKey, createdAt: at })
+          // In the table's column order: id, tenant_id, member_id, role_key, unit_id, created_at.
+          .select(
+            sql`select ${crypto.randomUUID()}, ${units.tenantId}, ${members.id}, ${roleKey}, ${units.id}, ${at}
+              from ${units} inner join ${members} on ${members.tenantId} = ${units.tenantId}
+              where ${units.tenantId} = ${tenantId} and ${units.id} = ${unitId} and ${members.id} = ${memberId}`,
+          )
           .onConflictDoUpdate({
             target: [assignments.tenantId, assignments.memberId, assignments.unitId],
             set: { roleKey, createdAt: at },

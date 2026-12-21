@@ -117,6 +117,7 @@ describe('the core actions and the system roles’ permissions', () => {
 
     await expect(insert('admin', 'units.manage.x')).rejects.toThrow()
     await expect(insert('admin', 'ganado.animals.edit')).rejects.toThrow()
+    await expect(insert('admin', 'CORE.members.view')).rejects.toThrow()
     await expect(insert('auditor', 'core.history.view')).rejects.toThrow()
     await expect(insert('admin', 'core.members.view')).rejects.toThrow()
   })
