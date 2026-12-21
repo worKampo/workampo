@@ -149,7 +149,7 @@ test('@id:companies-589-2 the company is picked as «toda la empresa», and its 
     const paint = (value: string) => {
       const probe = document.createElement('div')
       probe.style.backgroundColor = value
-      document.body.append(probe)
+      document.body.appendChild(probe)
       const color = getComputedStyle(probe).backgroundColor
       probe.remove()
 
