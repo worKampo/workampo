@@ -1113,10 +1113,7 @@ Rule: Cada rol permite en una unidad lo que dice la matriz aprobada, contando su
     Then veo la estructura y la app de toda la empresa
     And no puedo ninguna acción del core en ninguna unidad: la API me responde 403
 
-# 74-3 junta unidades (#592), personas y accesos (#593) e historial (#595): sigue en curso hasta el último de ellos.
-@wip(#595)
-Rule: Cada rol permite en una unidad lo que dice la matriz aprobada, contando sus accesos en esa unidad y más arriba, y nada más
-
+  # 74-3: aquí valen sus unidades y los accesos que se ven; gestionar personas y accesos llega con #593 y el historial con #595.
   @id:companies-74-3
   Example: Un Administrador de una rama gestiona dentro de ella, y su propia unidad solo para las personas
     Given soy Administrador solo de "Sede Norte"
