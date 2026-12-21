@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import type { UnitList } from '#app/use-cases/companies/units/units.types'
 import { RouteDrawer, useRouteDrawer } from '../../../../_shared/drawer/route-drawer'
 import { SuggestInput } from '../../../../_shared/suggest/suggest-input'
-import { placeName, placeOptions } from '../unit-tree'
+import { placeButton, placeName, placeOptions } from '../unit-tree'
 import { KIND_INPUT_MAX, NAME_INPUT_MAX } from './input-limits'
 import { useCreateUnitForm } from './use-create-unit-form'
 
@@ -127,6 +127,7 @@ function CreateForm({
               options={options}
               value={parentId}
               onChange={setParentId}
+              buttonLabel={placeButton((name) => t('create.company_place', { name }))}
               labels={{
                 search: t('create.picker_search'),
                 noMatch: t('create.picker_none'),

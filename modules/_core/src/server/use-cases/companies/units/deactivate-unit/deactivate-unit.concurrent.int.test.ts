@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
+import { markOf } from '../preview-mark.test-support'
 import { ownCompany, seedNorthwind } from '../units.test-support'
 import {
   activeUnits,
@@ -24,18 +25,24 @@ describe('deactivating and reactivating at once', () => {
       const tree = await seedNorthwind(company)
       await switchOff(tree.almacenNorte.id)
       const api = deactivateApi(owner.token, company.slug)
+      const mark = await markOf(api.preview(tree.sedeNorte.id))
 
       const answers = await Promise.all([
-        api.deactivate(tree.sedeNorte.id),
+        api.deactivate(tree.sedeNorte.id, mark),
         api.reactivate(tree.almacenNorte.id),
       ])
 
-      // The deactivation always applies; the reactivation arrives first (200) or finds Sede Norte off (409).
-      expect(answers[0].status).toBe(200)
-      expect([200, 409]).toContain(answers[1].status)
-      if (answers[1].status === 409)
-        expect(await answers[1].json()).toMatchObject({ code: 'companies.unit_inactive_parent' })
-      expect((await activeUnits(company)).get(tree.sedeNorte.id)).toBe(false)
+      // Exactly one applies. The deactivation first: the reactivation finds Sede Norte off (409). The reactivation
+      // first, before or after the deactivation's check: the deactivation turns off nothing its preview did not
+      // count, so it is refused as stale (409, note #586).
+      expect(answers.map((answer) => answer.status).sort()).toEqual([200, 409])
+      const [deactivation, reactivation] = answers
+      if (deactivation.status === 200) {
+        expect(await reactivation.json()).toMatchObject({ code: 'companies.unit_inactive_parent' })
+        expect((await activeUnits(company)).get(tree.sedeNorte.id)).toBe(false)
+      } else {
+        expect(await deactivation.json()).toMatchObject({ code: 'companies.unit_preview_stale' })
+      }
       await expectNoActiveUnderInactive(company)
     }
   })

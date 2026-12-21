@@ -27,11 +27,12 @@ export function structureApi({
   items = NORTHWIND_TREE,
   scope = { manageAnywhere: true, branch: null },
   asked = [],
-  preview = () => Response.json({ loses: [], gains: [] }),
+  preview = () => Response.json({ loses: [], gains: [], previewMark: 'm1' }),
   listFails = () => false,
-  deactivation = () => Response.json({ units: 2, people: 1 }),
+  deactivation = () => Response.json({ units: 2, people: 1, previewMark: 'm1' }),
   reactivation = () => Response.json({}),
   deactivated = () => Response.json({}),
+  moved = () => Response.json({}),
 }: {
   items?: Row[]
   scope?: Row
@@ -44,7 +45,9 @@ export function structureApi({
   deactivation?: () => Response
   reactivation?: (id: string) => Response | Promise<Response>
   // The answer to the deactivation itself.
-  deactivated?: () => Response | Promise<Response>
+  deactivated?: (body: unknown) => Response | Promise<Response>
+  // The answer to the move itself, which gets the body it was sent.
+  moved?: (body: unknown) => Response | Promise<Response>
 } = {}) {
   const shell = shellApi({ asked })
   let lists = 0
@@ -52,11 +55,15 @@ export function structureApi({
     const { pathname } = new URL(request.url)
     if (pathname.endsWith('/move-preview')) return preview()
     if (pathname.endsWith('/deactivate-preview')) return deactivation()
+    if (request.method === 'POST' && pathname.endsWith('/move')) {
+      asked.push(`POST ${pathname}`)
+      return request.json().then(moved)
+    }
     if (request.method === 'POST' && /\/(de|re)activate$/.test(pathname)) {
       asked.push(`POST ${pathname}`)
       return pathname.endsWith('/reactivate')
         ? reactivation(pathname.split('/').at(-2) ?? '')
-        : deactivated()
+        : request.json().then(deactivated)
     }
     if (pathname === '/api/t/northwind/units' && request.method === 'GET') {
       lists += 1

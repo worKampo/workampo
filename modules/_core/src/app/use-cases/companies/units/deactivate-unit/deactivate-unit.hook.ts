@@ -19,7 +19,8 @@ export function useDeactivateUnit(slug: string) {
   const refresh = useRefresh(slug)
 
   return useMutation({
-    mutationFn: (variables: { id: string }) => deactivateUnit(client, { slug, ...variables }),
+    mutationFn: (variables: { id: string; previewMark: string }) =>
+      deactivateUnit(client, { slug, ...variables }),
     onSuccess: refresh,
   })
 }

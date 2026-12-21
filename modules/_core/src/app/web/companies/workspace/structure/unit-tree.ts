@@ -54,6 +54,15 @@ export function placeOptions({
   return options
 }
 
+// The picker's button: the company reads «Northwind Logistics (toda la empresa)», never as one place more (note #589);
+// a unit, its path, or its name at the top of a branch administrator's picker.
+export const placeButton =
+  (companyPlace: (name: string) => string) => (option: UnitPickerOption) => {
+    if (option.note !== undefined) return companyPlace(option.name)
+
+    return option.depth === 0 ? option.name : (option.path ?? option.name)
+  }
+
 // «Sede Norte › Almacén Norte» for a unit's place; the company's own name for the root.
 export function placeName(rows: UnitRow[], id: string | null): string {
   return rows.find((row) => row.id === id)?.name ?? ''

@@ -126,7 +126,9 @@ describe('the deactivate dialog', () => {
   it('@id:companies-73-13 counts the units inside and the people in plural', async () => {
     const dialog = await dialogOf(
       'Sede Norte',
-      structureApi({ deactivation: () => Response.json({ units: 3, people: 2 }) }),
+      structureApi({
+        deactivation: () => Response.json({ units: 3, people: 2, previewMark: 'm1' }),
+      }),
     )
 
     await within(dialog).findByText(/Sede Norte y las 2 unidades que tiene dentro dejan de dar/)
@@ -136,7 +138,9 @@ describe('the deactivate dialog', () => {
   it('@id:companies-73-13 a unit alone with nobody to lose access has the short text', async () => {
     const dialog = await dialogOf(
       'Almacén Norte',
-      structureApi({ deactivation: () => Response.json({ units: 1, people: 0 }) }),
+      structureApi({
+        deactivation: () => Response.json({ units: 1, people: 0, previewMark: 'm1' }),
+      }),
     )
 
     await within(dialog).findByText(/Almacén Norte deja de dar acceso\./)
@@ -151,7 +155,7 @@ describe('the deactivate dialog', () => {
         deactivation: () =>
           fails
             ? Response.json({ error: { code: 'api.unknown' } }, { status: 403 })
-            : Response.json({ units: 2, people: 0 }),
+            : Response.json({ units: 2, people: 0, previewMark: 'm1' }),
       }),
     )
 

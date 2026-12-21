@@ -37,7 +37,11 @@ describe('GET /api/t/:slug/units/:id/deactivate-preview', () => {
     const response = await deactivateApi(owner.token, company.slug).preview(tree.sedeNorte.id)
 
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({ units: 3, people: 1 })
+    expect(await response.json()).toEqual({
+      units: 3,
+      people: 1,
+      previewMark: expect.stringMatching(/^[0-9a-f]{64}$/),
+    })
   })
 
   it('@id:companies-73-13 a unit with nothing inside counts itself', async () => {
@@ -46,7 +50,7 @@ describe('GET /api/t/:slug/units/:id/deactivate-preview', () => {
     const response = await deactivateApi(owner.token, company.slug).preview(tree.oficinaNorte.id)
 
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({ units: 1, people: 0 })
+    expect(await response.json()).toMatchObject({ units: 1, people: 0 })
   })
 
   it('@id:companies-73-13 the units already off inside the branch are not counted', async () => {
@@ -61,7 +65,7 @@ describe('GET /api/t/:slug/units/:id/deactivate-preview', () => {
     const response = await deactivateApi(owner.token, company.slug).preview(tree.sedeNorte.id)
 
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({ units: 3, people: 1 })
+    expect(await response.json()).toMatchObject({ units: 3, people: 1 })
   })
 
   it('@id:companies-73-13 the preview turns nothing off', async () => {

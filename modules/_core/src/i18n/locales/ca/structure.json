@@ -7,12 +7,14 @@
     "branch": "Pots canviar el que hi ha dins de <name>{{unit}}</name>. <name>{{unit}}</name> i la resta els veus sense poder canviar-los.",
     "load_error": "No s’ha pogut carregar l’estructura.",
     "load_error_detail": "Les teves dades estan a salvo; només ha fallat aquesta vista.",
-    "retry": "Torna-ho a provar"
+    "retry": "Torna-ho a provar",
+    "preview_stale": "L'estructura ha canviat mentre decidies. Revisa el que canvia ara i torna a confirmar."
   },
   "empty": {
-    "title": "La teva empresa encara no té unitats",
-    "text": "Crea seus, àrees o equips per donar a cada persona accés només a la seva part. Mentre no n’hi hagi cap, cada accés val per a tota l’empresa.",
-    "create": "Crea la primera unitat"
+    "title": "Encara no hi ha unitats",
+    "text": "Crea seus, àrees o equips dins de {{company}} per donar a cada persona accés només a la seva part. Mentre no n’hi hagi cap, cada accés val per a tota l’empresa.",
+    "create": "Afegeix una unitat",
+    "tree": "Unitats de {{company}}"
   },
   "list": {
     "noun_singular": "unitat",
@@ -145,6 +147,7 @@
     "fold": "Plega {{name}}",
     "unfold": "Desplega {{name}}",
     "company_note": "Tota l’empresa",
+    "company_place": "{{name}} (tota l’empresa)",
     "suggestions": "Tipus que ja fas servir"
   },
   "move": {

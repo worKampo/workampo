@@ -8,6 +8,13 @@ import { unitTreeRepo } from './unit-tree.d1.repo'
 // Ticket #73: the reads of the company's tree of units, and the name and kind of a unit, which write
 // nothing when nothing changes (E1, E6, E8).
 
+// The unit with the units on at or above it, as the move reads them: every unit of these trees is on, so
+// the ids along its path.
+const lined = (place: { id: string; path: string }) => ({
+  ...place,
+  unitOn: place.path.split('/').filter(Boolean),
+})
+
 const SHARD = 'shard-1'
 const AT = '2026-12-21T00:00:00.000Z'
 
@@ -95,7 +102,7 @@ describe('unitTreeRepo.update guards', () => {
     const units = await repo()
     await (await unitPlacementRepo(env, SHARD)).move({
       tenantId: company.id,
-      unit: tree.sedeNorte,
+      unit: lined(tree.sedeNorte),
       target: tree.sedeSur,
       at: AT,
       by: owner.userId,

@@ -1,8 +1,11 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import { deactivationEffect } from '#domain/companies/units/unit-access'
 import { unitActivationRepo } from '../../_repo/units/unit-activation.d1.repo'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import { CompaniesError } from '../../errors'
-import { readTree, rowIn } from '../unit-rows.logic'
+import { activeHolders, assignmentsOf } from '../unit-people.logic'
+import { confirmMark } from '../unit-preview-mark.logic'
+import { activeIds, readTree, rowIn } from '../unit-rows.logic'
 import { allow, type Company, callerScope, found, now, unitIn } from '../unit-scope.logic'
 
 // The unit and the whole tree, read once the caller may deactivate or reactivate it: whoever manages the
@@ -19,34 +22,64 @@ export async function activationPlace(
   return { scope, tree, unit }
 }
 
-// The unit and every unit inside it off, nothing deleted and no path changed. Repeating it, or a branch
-// already off, writes nothing and answers the same. When the unit moved since it was read the write
-// refuses, as a concurrent move does.
+// Which units turn off and who is left with no access: what the preview shows, and what the deactivation checks
+// is still what the preview showed.
+export function deactivationOf({
+  tree,
+  unit,
+}: Pick<Awaited<ReturnType<typeof activationPlace>>, 'tree' | 'unit'>) {
+  const holders = activeHolders(tree.holders, activeIds(tree.units))
+
+  return deactivationEffect(unit.path, tree.units, assignmentsOf(holders))
+}
+
+// The unit and every unit inside it off, nothing deleted and no path changed, only while what turns off and who
+// loses the access is what the preview the person saw said (`previewMark`): the write itself turns off only the
+// units the mark counted, so a unit turned on in between refuses it as a stale preview. Repeating it, or a branch
+// already off, writes nothing and answers the same, whatever the mark. When the unit moved since it was read the
+// write refuses, as a concurrent move does.
 export async function deactivateUnit(
   env: GlobalDbEnv,
-  { company, userId, id }: { company: Company; userId: string; id: string },
+  {
+    company,
+    userId,
+    id,
+    previewMark,
+  }: { company: Company; userId: string; id: string; previewMark: string },
 ) {
-  const { scope, unit } = await activationPlace(env, { company, id })
+  const place = await activationPlace(env, { company, id })
+  const { scope, unit } = place
+  if (!unit.isActive) return rowIn(env, { company, scope, id })
+  const effect = deactivationOf(place)
+  await confirmMark(previewMark, effect)
   const written = await (await unitActivationRepo(env, company.shardId)).deactivate({
     tenantId: company.tenantId,
     unit,
+    unitIds: effect.unitIds,
     at: now(),
     by: userId,
   })
-  if (!written) await refuseUnlessOff(env, { company, id })
+  if (!written) await refuseUnlessOff(env, { company, unit })
 
   return rowIn(env, { company, scope, id })
 }
 
-// Nothing written is right only when the unit is off already; otherwise it moved or went away meanwhile.
+// Nothing written is right only when the unit is off already. Still on where it was read, the units on inside it
+// changed since the preview; anywhere else, it moved or went away meanwhile.
 async function refuseUnlessOff(
   env: GlobalDbEnv,
-  { company, id }: { company: Company; id: string },
+  { company, unit }: { company: Company; unit: { id: string; path: string } },
 ) {
   const now = found(
-    await (await unitTreeRepo(env, company.shardId)).find({ tenantId: company.tenantId, id }),
+    await (await unitTreeRepo(env, company.shardId)).find({
+      tenantId: company.tenantId,
+      id: unit.id,
+    }),
   )
-  if (now.isActive) throw new CompaniesError('companies.unit_move_cycle')
+  if (!now.isActive) return
+  throw new CompaniesError(
+    now.path === unit.path ? 'companies.unit_preview_stale' : 'companies.unit_move_cycle',
+  )
 }
 
 // Only the unit on again, and only when the unit above is on; what it held stays off. The unit already on

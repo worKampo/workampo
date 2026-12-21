@@ -1,15 +1,6 @@
 import { expect, test } from '@playwright/test'
-import {
-  addMember,
-  context,
-  expectProblem,
-  isStaging,
-  ownCompany,
-  ownNorthwind,
-  snapshot,
-  units,
-  unitsApi,
-} from './units.test-support'
+import { addMember, expectProblem, isStaging, ownCompany, ownNorthwind } from './units.test-support'
+import { context, snapshot, units, unitsApi } from './units-api.test-support'
 
 // Ticket #73: what the units API does when deactivating and reactivating. «Northwind Logistics» has Sede Norte
 // (Almacén Norte, Oficina Norte), Sede Sur (Almacén Sur) and Finanzas, made through the API by their owner. The
@@ -48,7 +39,9 @@ test('@id:companies-73-13 deactivating Sede Norte counts its units and the peopl
 
   expect(preview.status()).toBe(200)
   // The unit and the 2 units inside it; one person has the access only there.
-  expect(await preview.json()).toEqual({ units: 3, people: 1 })
+  const { previewMark, ...counts } = await preview.json()
+  expect(counts).toEqual({ units: 3, people: 1 })
+  expect(previewMark).toMatch(/^[0-9a-f]{64}$/)
   expect(await snapshot(owner, slug)).toEqual(before)
 
   expect((await unitsApi(owner, slug).deactivate(tree.sedeNorte)).status()).toBe(200)
@@ -78,8 +71,8 @@ test('@id:companies-73-13 a unit already off inside the branch is not counted ag
   const sede = await unitsApi(owner, slug).deactivatePreview(tree.sedeNorte)
   const leaf = await unitsApi(owner, slug).deactivatePreview(tree.almacenNorte)
 
-  expect(await sede.json()).toEqual({ units: 2, people: 1 })
-  expect(await leaf.json()).toEqual({ units: 1, people: 1 })
+  expect(await sede.json()).toEqual({ units: 2, people: 1, previewMark: expect.any(String) })
+  expect(await leaf.json()).toEqual({ units: 1, people: 1, previewMark: expect.any(String) })
 })
 
 test('@id:companies-73-14 reactivating Sede Norte turns on only that unit, and the units inside stay off', async () => {
