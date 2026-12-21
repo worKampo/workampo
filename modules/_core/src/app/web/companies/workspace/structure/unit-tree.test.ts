@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { UnitRow } from '#app/use-cases/companies/units/units.types'
-import { branchOf, placeName, placeOptions } from './unit-tree'
+import { branchOf, placeButton, placeName, placeOptions } from './unit-tree'
 
 const row = (id: string, parentId: string | null): UnitRow =>
   ({
@@ -43,5 +43,15 @@ describe('structure tree helpers', () => {
   it('names a place, empty when it is not there', () => {
     expect(placeName(rows, 'a')).toBe('A')
     expect(placeName(rows, null)).toBe('')
+  })
+
+  it('@id:companies-589-2 the picker names the company as «toda la empresa» and a unit by its path', () => {
+    const label = placeButton((name) => `${name} (toda la empresa)`)
+
+    expect(label({ id: 'r', name: 'Northwind', depth: 0, note: 'Toda la empresa' })).toBe(
+      'Northwind (toda la empresa)',
+    )
+    expect(label({ id: 'a', name: 'A', depth: 1, path: 'Northwind › A' })).toBe('Northwind › A')
+    expect(label({ id: 'a', name: 'A', depth: 0, path: 'Northwind › A' })).toBe('A')
   })
 })

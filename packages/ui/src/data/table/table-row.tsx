@@ -18,6 +18,8 @@ type TableRowProps<Row> = {
   onSelect: (checked: boolean) => void
   flash: boolean
   removing: boolean
+  // A reference, not a record: the page's background and no hover (`ListConfig.reference`).
+  reference?: boolean | undefined
   // Undefined outside the tree.
   onToggle?: (() => void) | undefined
   onOpen?: ((event: { target: EventTarget | null; currentTarget: Element }) => void) | undefined
@@ -54,6 +56,13 @@ export function rowClass<Row>({ line, flash, removing, selected }: Marks<Row>) {
   )
 }
 
+// A reference row has the page's background and no hover; a kept row that no longer matches hovers amber.
+function rowHover({ reference, warned }: { reference: boolean | undefined; warned: boolean }) {
+  if (reference) return 'bg-chrome'
+
+  return warned ? 'hover:bg-warn-bg' : 'hover:bg-surface-hover'
+}
+
 // While a row folds out its content collapses with its height: a grid row going from 1fr to 0fr (`.row-fold-cell`),
 // since a fixed-size child (a checkbox, a button) does not shrink by itself.
 export function foldCell(content: ReactNode, removing: boolean): ReactNode {
@@ -80,6 +89,7 @@ export function TableRow<Row>(props: TableRowProps<Row>) {
     onSelect,
     flash,
     removing,
+    reference,
     onToggle,
     onOpen,
   } = props
@@ -96,7 +106,7 @@ export function TableRow<Row>(props: TableRowProps<Row>) {
       className={cx(
         'group/row',
         onOpen && 'cursor-pointer',
-        line.mark && !selected ? 'hover:bg-warn-bg' : 'hover:bg-surface-hover',
+        rowHover({ reference, warned: line.mark !== null && !selected }),
         rowClass({ line, flash, removing, selected }),
       )}
     >

@@ -108,6 +108,9 @@ export type ListConfig<Row> = {
   menu?: ListMenuItem[]
   modes?: { label: string; items: { id: string; label: string }[] }
   tree?: { parent: (row: Row) => string | null }
+  // A row that is a reference, not a record (the company above its units): the page's background, no hover, and a
+  // click on it opens nothing.
+  reference?: (row: Row) => boolean
   emptyText?: string
   countText?: (n: number) => string
   views?: ListView[]

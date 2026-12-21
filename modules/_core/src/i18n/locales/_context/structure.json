@@ -3,7 +3,7 @@
     "_screen": "Empresa › Estructura: the page that holds the company's tree of units. Its title, the «Nueva» button, the notices by role (read-only, branch administrator) and the error block when the tree cannot be loaded."
   },
   "empty": {
-    "_screen": "Estructura of a company with no units yet: explains what units are for and invites to create the first one."
+    "_screen": "Estructura of a company with no units yet: the tree holds only the company's own row, and below it the slot of the first unit, which explains what units are for and invites to add one. The list's accessible name is «Unidades de {{company}}»."
   },
   "list": {
     "_screen": "The tree of units in Estructura: one row per unit with its type, administrators and people, the filters, the figures above the list and the row menu."

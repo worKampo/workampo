@@ -11,7 +11,7 @@ import { PlainDialog } from '../../../../_shared/dialog/plain-dialog'
 import { Stack } from '../../../../_shared/layout/stack'
 import { useToast } from '../../../../_shared/toast/toast'
 import { isStale } from '../stale-preview'
-import { branchOf, placeName, placeOptions } from '../unit-tree'
+import { branchOf, placeButton, placeName, placeOptions } from '../unit-tree'
 
 type Person = { name: string | null; email: string }
 
@@ -99,6 +99,7 @@ export function MoveDialog({
             value={parentId}
             unfolded={unit.parentId ? [unit.parentId] : []}
             onChange={choose}
+            buttonLabel={placeButton((name) => t('create.company_place', { name }))}
             labels={{
               search: t('create.picker_search'),
               noMatch: t('create.picker_none'),
