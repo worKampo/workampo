@@ -14,14 +14,27 @@ export function warmAppBeforeAll() {
   beforeAll(warmApp, WARM_TIMEOUT)
 }
 
-// Every lazy route's chunk and every language's texts, through the same loader the app uses (a test
-// that mocks it sees the warm calls too). Later imports of the same modules come from the cache.
+// The shared screens React.lazy loads outside the routes (a domain page stays with its route, by the
+// architecture rules): the no-access pages, the version prompts, the
+// account menu and the error reference.
+const lazyScreens = () => [
+  import('../no-access/company-lost-access'),
+  import('../no-access/generic-no-access'),
+  import('../new-version/new-version-notice'),
+  import('../new-version/outdated-dialog'),
+  import('../account-menu/account-menu'),
+  import('../system-pages/error-reference'),
+]
+
+// Every lazy route's chunk, the lazy screens and every language's texts, through the same loader the
+// app uses (a test that mocks it sees the warm calls too). Later imports come from the cache.
 async function warmApp() {
   const texts = Object.entries(resources).flatMap(([language, namespaces]) =>
     Object.keys(namespaces).map((namespace) => loadNamespace({ language, namespace })),
   )
+  const routes = lazyRoutes(routeTree).map((route) => route.lazyFn?.())
   // Settled, not all: a screen that cannot load fails in its own test, not in the warm-up.
-  await Promise.allSettled([...lazyRoutes(routeTree).map((route) => route.lazyFn?.()), ...texts])
+  await Promise.allSettled([...routes, ...lazyScreens(), ...texts])
 }
 
 function lazyRoutes(route: AnyRoute): AnyRoute[] {
