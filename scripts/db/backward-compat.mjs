@@ -2,7 +2,7 @@
 // with this branch's migrations. Part of `pnpm check:ci`; a branch without new migrations skips it.
 //   node scripts/db/backward-compat.mjs
 import { execFileSync } from 'node:child_process'
-import { cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -60,12 +60,46 @@ function run(command, args, options = {}) {
   return execFileSync(file, fileArgs, { cwd: ROOT, encoding: 'utf8', ...options })
 }
 
+// A base `it.fails` is a red test of code the base does not have yet (the first wave of a ticket,
+// docs/process/cycle.md): it says nothing of the previous code, and the branch that brings that code makes it pass.
+// So the base runs it skipped.
+const PENDING = /\b(it|test)\.fails\(/g
+
+export function skipPending(text) {
+  return text.replace(PENDING, '$1.skip(')
+}
+
+function skipPendingTests(dir) {
+  let files = ''
+  try {
+    files = run('git', [
+      '-C',
+      dir,
+      'grep',
+      '-l',
+      '-E',
+      '(it|test)\\.fails\\(',
+      '--',
+      'modules',
+      'apps',
+    ])
+  } catch (error) {
+    // git grep exits 1 when nothing matches.
+    if (error.status !== 1) throw error
+  }
+  for (const file of files.split('\n').filter(Boolean)) {
+    const path = join(dir, file)
+    writeFileSync(path, skipPending(readFileSync(path, 'utf8')))
+  }
+}
+
 const realIo = {
   run,
   tempDir: () => mkdtempSync(join(tmpdir(), 'backward-compat-')),
   remove: (path) => rmSync(path, { recursive: true, force: true }),
   copy: (from, to) => cpSync(from, to, { recursive: true }),
   migrations: join(ROOT, MIGRATIONS),
+  skipPending: skipPendingTests,
 }
 
 // Throws when the base's tests fail against `io.migrations`.
@@ -78,6 +112,7 @@ export function runBaseTests(base, io = realIo) {
     added = true
     io.remove(join(dir, MIGRATIONS))
     io.copy(io.migrations, join(dir, MIGRATIONS))
+    io.skipPending(dir)
     io.run('pnpm', ['install', '--frozen-lockfile', '--prefer-offline'], visible)
     // Only the suites that read D1, and Vitest directly: worktrees share turbo's cache, so turbo
     // could replay a result cached from another checkout.

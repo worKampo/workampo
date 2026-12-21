@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { compatPlan, newMigrations, runBaseTests } from './backward-compat.mjs'
+import { compatPlan, newMigrations, runBaseTests, skipPending } from './backward-compat.mjs'
 
 const GLOBAL = 'packages/db/migrations/global.d1'
 const SHARD = 'packages/db/migrations/shard.d1'
@@ -122,6 +122,7 @@ function fakeIo(failOn) {
       tempDir: () => 'tmp/compat',
       remove: (path) => steps.push(`remove ${path.replaceAll('\\', '/')}`),
       copy: (from, to) => steps.push(`copy ${from} ${to.replaceAll('\\', '/')}`),
+      skipPending: (dir) => steps.push(`skip pending ${dir}`),
       migrations: 'branch-migrations',
     },
   }
@@ -134,12 +135,35 @@ test("the base's D1 suites run against the branch's migrations, then the worktre
     'git worktree add --detach tmp/compat base-sha',
     'remove tmp/compat/packages/db/migrations',
     'copy branch-migrations tmp/compat/packages/db/migrations',
+    'skip pending tmp/compat',
     'pnpm install --frozen-lockfile --prefer-offline',
     'pnpm --filter @workampo/core exec vitest run --project core-api',
     'pnpm --filter @workampo/api exec vitest run',
     'git worktree remove --force tmp/compat',
     'remove tmp/compat',
   ])
+})
+
+// Ticket #591: the base's red tests of the branch's own ticket pass with its migrations, and vitest fails an
+// `it.fails` that passes. They test code the base does not have, so the base runs them skipped.
+test("the base's it.fails tests run skipped, and nothing else changes", () => {
+  const text = [
+    "it.fails('a red test', async () => {})",
+    "  test.fails('another', () => {})",
+    "it('stays', () => expect(fails()).toBe(1))",
+    "describe.fails ?? it.skip('already skipped', () => {})",
+    'const x = { fails: 1 }; edit.fails(1)',
+  ].join('\n')
+  assert.equal(
+    skipPending(text),
+    [
+      "it.skip('a red test', async () => {})",
+      "  test.skip('another', () => {})",
+      "it('stays', () => expect(fails()).toBe(1))",
+      "describe.fails ?? it.skip('already skipped', () => {})",
+      'const x = { fails: 1 }; edit.fails(1)',
+    ].join('\n'),
+  )
 })
 
 test('a failing base test fails the run and still removes the worktree', () => {
