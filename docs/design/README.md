@@ -93,4 +93,5 @@ The web serves the favicon and app icons from `apps/web/public/`, linked from `i
 | [components.md](components.md) | Each component: anatomy, sizes, variants, states, a11y, shadcn base |
 | [patterns.md](patterns.md) | Shell, navigation, lists, forms, overlays, destructive actions, screen states, staff session, responsive, dark mode |
 | [content.md](content.md) | Voice and tone, labels, errors, empty states, formats, i18n |
+| [mobile.md](mobile.md) | The native phone app: only what is specific to it, linking to the rules both platforms share |
 | [../adr/0105-visual-language.md](../adr/0105-visual-language.md) | Why this visual language (ADR-0105) |
