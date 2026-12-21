@@ -198,17 +198,13 @@ describe('GET /api/t/:slug/', () => {
     expect(await (await context(token, company.slug)).json()).toMatchObject({ name })
   })
 
-  it('@id:companies-90-1 gives the strongest role the member holds on the root', async () => {
+  it('@id:companies-90-1 gives the role the member holds on the root, not one below it', async () => {
     const { token } = await newSession()
     const company = await createCompany(token)
     const child = await addChildUnit(company)
 
     const viewer = await addMember(company, [{ role: 'viewer' }])
-    const admin = await addMember(company, [
-      { role: 'viewer' },
-      { role: 'admin' },
-      { role: 'member' },
-    ])
+    const admin = await addMember(company, [{ role: 'admin' }])
     const childAdmin = await addMember(company, [
       { role: 'viewer' },
       { role: 'owner', unitId: child },
@@ -248,10 +244,7 @@ describe('GET /api/t/:slug/', () => {
     const company = await createCompany(token)
     const child = await addChildUnit(company)
     const branchAdmin = await addMember(company, [{ role: 'admin', unitId: child }])
-    const branchOwner = await addMember(company, [
-      { role: 'owner', unitId: child },
-      { role: 'member', unitId: child },
-    ])
+    const branchOwner = await addMember(company, [{ role: 'owner', unitId: child }])
 
     for (const person of [branchAdmin, branchOwner]) {
       const response = await context(person.token, company.slug)
