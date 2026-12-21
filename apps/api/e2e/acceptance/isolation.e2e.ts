@@ -1,5 +1,10 @@
 import { type APIRequestContext, expect, request, test } from '@playwright/test'
 import { FAKE_VALID_CODE, newEmail } from '../../../../e2e/support/acceptance-support'
+import {
+  addNamedMember,
+  isStaging,
+  ownNorthwind,
+} from '../../../../modules/_core/e2e/acceptance/api/units.test-support'
 
 // The app's module reads this define of wrangler.jsonc when it loads; outside the bundle it is unset.
 Object.assign(globalThis, { __ALLOW_FAKE_IDENTITY__: false })
@@ -129,6 +134,65 @@ for (const route of tenantRoutes) {
     for (const answer of cases.slice(1)) expect(answer).toEqual(cases[0])
   })
 }
+
+// Ticket #592 (E21, decision 3 of #74): the branches too. In «Northwind Logistics», an admin only of Sede Norte asks
+// every company route with each unit inside and outside the branch; no answer names a person who is only in Sede
+// Sur, Almacén Sur or Finanzas. Their roles are written into the local databases: no endpoint gives them yet.
+test('@id:companies-74-21 an admin only of Sede Norte gets nobody of Sede Sur, Almacén Sur or Finanzas through any company route', async () => {
+  test.skip(isStaging, 'the roles of other people are written into the local database')
+  test.setTimeout(120_000)
+  const { company, tree } = await ownNorthwind()
+  await addNamedMember(company, {
+    roles: [{ role: 'member', unitId: tree.almacenNorte }],
+    name: 'Dani Norte',
+  })
+  const outsiders = [
+    { name: 'Carla Sur', roles: [{ role: 'admin' as const, unitId: tree.sedeSur }] },
+    { name: 'Alma Sur', roles: [{ role: 'member' as const, unitId: tree.almacenSur }] },
+    { name: 'Fina Finanzas', roles: [{ role: 'admin' as const, unitId: tree.finanzas }] },
+  ]
+  for (const outsider of outsiders) await addNamedMember(company, outsider)
+  const { api: admin } = await addNamedMember(company, {
+    roles: [{ role: 'admin', unitId: tree.sedeNorte }],
+    name: 'Yo Norte',
+  })
+  const inside = [tree.sedeNorte, tree.almacenNorte, tree.oficinaNorte]
+  const outside = [company.id, tree.sedeSur, tree.almacenSur, tree.finanzas]
+  const filled = (path: string, unit: string) =>
+    path.replace(':slug', company.slug).replace(/:[A-Za-z]+/g, unit)
+  const answers: { asked: string; body: string }[] = []
+
+  // Reads, with every unit as the route's unit and as the target of a move.
+  for (const route of tenantRoutes.filter(({ method }) => method === 'GET' || method === 'HEAD')) {
+    const paths = new Set(
+      [...inside, ...outside].flatMap((unit) =>
+        [...inside, ...outside].map((target) => `${filled(route.path, unit)}?parentId=${target}`),
+      ),
+    )
+    for (const path of paths) {
+      const response = await admin.fetch(path, { method: route.method })
+      answers.push({ asked: `${route.method} ${path}`, body: await response.text() })
+    }
+  }
+  // Writes, only on what lies outside the branch: every one is refused.
+  for (const route of tenantRoutes.filter(({ method }) => method !== 'GET' && method !== 'HEAD')) {
+    for (const unit of outside) {
+      const path = filled(route.path, unit)
+      const response = await admin.fetch(path, {
+        method: route.method,
+        headers: { 'Idempotency-Key': crypto.randomUUID() },
+        data: { parentId: unit, name: 'Fuera', kind: 'Área', previewMark: 'none' },
+      })
+      expect(response.status(), `${route.method} ${path}`).toBeGreaterThanOrEqual(400)
+      answers.push({ asked: `${route.method} ${path}`, body: await response.text() })
+    }
+  }
+
+  // The branch's own people do come through, so the routes were really read.
+  expect(answers.some(({ body }) => body.includes('Dani Norte'))).toBe(true)
+  for (const { asked, body } of answers)
+    for (const { name } of outsiders) expect(body, asked).not.toContain(name)
+})
 
 // The project's baseURL, for contexts made by hand, which do not inherit it.
 function baseUrl() {
