@@ -47,8 +47,11 @@ describe('parseUnitName', () => {
 const DECOMPOSED = 'Almace\u0301n Norte'
 
 describe('one name however its accent was typed', () => {
-  it('@id:companies-73-3 a name and a kind are kept in NFC', () => {
+  it('@id:companies-73-4 a name is kept in NFC', () => {
     expect(parseUnitName(DECOMPOSED)).toEqual({ ok: true, value: 'Almacén Norte' })
+  })
+
+  it('@id:companies-73-8 a kind is kept in NFC', () => {
     expect(parseUnitKind('A\u0301rea')).toEqual({ ok: true, value: 'Área' })
   })
 
