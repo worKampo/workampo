@@ -8,7 +8,7 @@ import { can, canInside, type MemberAccess } from './can'
 
 export type AccessTarget = { memberId: string; isOwner: boolean }
 
-export type HeldAccess = { roleKey: string; unitPath: string }
+type HeldAccess = { roleKey: string; unitPath: string }
 
 export type AccessChange =
   | { kind: 'give'; target: AccessTarget; roleKey: string; unitPath: string }

@@ -4,7 +4,7 @@ import type { MembershipStatus } from './membership'
 
 // What an assignment reaches: today always a unit, by its path, and whether it is on. A tag (issue 82) would be
 // one more kind.
-export type Reach = { kind: 'unit'; path: string; isActive: boolean }
+type Reach = { kind: 'unit'; path: string; isActive: boolean }
 
 export type Assignment = { roleKey: string; reach: Reach }
 
