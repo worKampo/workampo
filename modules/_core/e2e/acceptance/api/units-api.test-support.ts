@@ -11,7 +11,7 @@ type UnitRow = {
   admins?: unknown
 }
 
-export const unitsPath = (slug: string, path = '') => `/api/t/${slug}/units${path}`
+const unitsPath = (slug: string, path = '') => `/api/t/${slug}/units${path}`
 
 // The mark of a preview that answered 200; a placeholder when it did not.
 async function previewMarkOf(pending: Promise<{ status(): number; json(): Promise<unknown> }>) {
