@@ -105,7 +105,8 @@ describe('GET /api/t/:slug/units/:id/access', () => {
       expect((await unitsApi(branchAdmin.token, company.slug).access(id)).status).toBe(200)
   })
 
-  it('@id:companies-73-18 an admin of Sede Norte gets 403 for Sede Sur, Finanzas and the company', async () => {
+  // Decision 3 of #74: the accesses of a unit outside the caller's branch do not exist for them.
+  it.fails('@id:companies-73-18 an admin of Sede Norte gets 404 for Sede Sur, Finanzas and the company', async () => {
     const { company, tree } = await northwindWithPeople()
     const branchAdmin = await addMember(company, {
       roles: [{ role: 'admin', unitId: tree.sedeNorte.id }],
@@ -113,8 +114,8 @@ describe('GET /api/t/:slug/units/:id/access', () => {
 
     for (const id of [tree.sedeSur.id, tree.almacenSur.id, tree.finanzas.id, company.id])
       await expectProblem(await unitsApi(branchAdmin.token, company.slug).access(id), {
-        status: 403,
-        code: 'companies.forbidden',
+        status: 404,
+        code: 'companies.not_found',
       })
   })
 
