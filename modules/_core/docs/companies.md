@@ -1104,7 +1104,7 @@ Rule: Una persona tiene un solo acceso en cada unidad; cambiar su rol cambia ese
     When se aplica la migración
     Then le queda solo Administrador en "Sede Norte"
 
-@wip(#592)
+@issue(#592)
 Rule: Cada rol permite en una unidad lo que dice la matriz aprobada, contando sus accesos en esa unidad y más arriba, y nada más
 
   @id:companies-74-2
@@ -1121,7 +1121,7 @@ Rule: Cada rol permite en una unidad lo que dice la matriz aprobada, contando su
     And no cambio el nombre, el logo ni el idioma de la empresa
     And en "Sede Sur" y "Finanzas" no puedo nada de eso
 
-@wip(#592)
+@issue(#592)
 Rule: Las personas y accesos fuera de mis ramas no existen para mí (404); una acción que mi rol no tiene en ninguna unidad es 403
 
   @id:companies-74-8
@@ -1137,7 +1137,7 @@ Rule: Las personas y accesos fuera de mis ramas no existen para mí (404); una a
     When pido por la API los accesos de cualquier unidad
     Then recibo 403: mi rol no puede verlos en ninguna unidad
 
-@wip(#592)
+@issue(#592)
 Rule: Los accesos se leen en cada petición: uno quitado deja de valer en la siguiente, sin cerrar la sesión
 
   @id:companies-74-10
@@ -1146,7 +1146,7 @@ Rule: Los accesos se leen en cada petición: uno quitado deja de valer en la sig
     When me quitan ese acceso
     Then mi siguiente petición que lo necesita ya no lo tiene, sin cerrar mi sesión
 
-@wip(#592)
+@issue(#592)
 Rule: Los listados de personas y accesos solo traen los de mis ramas
 
   @id:companies-74-21
