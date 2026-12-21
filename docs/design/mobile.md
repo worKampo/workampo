@@ -5,13 +5,13 @@ The design guide of the native phone app (PRD #389, Post-MVP). It holds only wha
 ## Principles
 
 - **A native app of its own**, not the phone variant of the web, and a single size (the phone). As faithful to the web as possible: the same tokens, colours with a meaning, icons, avatars, texts (in «tú») and the same structure of a record ([patterns](patterns.md), [content](content.md)).
-- **Field work**: targets of 48 px or more, 15 px text, the main action within the thumb's reach, sheets from the bottom instead of drawers and dialogs, notices at the bottom, a numeric keyboard where a number is typed.
+- **Field work**: targets of 48 px or more and 15 px text (the native app; the web on touch keeps its 44 px and 16 px fields, [responsive](patterns.md#responsive)), the main action within the thumb's reach, sheets from the bottom instead of drawers and dialogs, notices at the bottom, a numeric keyboard where a number is typed.
 - **Theme**: follows the phone, light by default; dark is a very dark grey, not black ([dark mode](patterns.md#dark-mode)).
 - **Offline is the normal case**, not an error ([sync](#sync-and-offline)).
 
 ## Sheets
 
-Layers rise from the bottom, each with the colour its role has on the web ([layers](patterns.md#drawers-vs-dialogs)): a work panel (a record, a list, a form, options, filters, the «Más» menu) is a sheet of the page's colour with its groups highlighted; a short decision is a highlighted sheet. The top corners, the grip and the scrim say it is on top.
+The colours of each layer are those of the [layers rule](patterns.md#drawers-vs-dialogs), written once there; the phone only changes how they arrive: from the bottom, with the top corners, the grip and the scrim saying it is on top. The «Más» menu, a record, a list, a form, options and filters are work panels; a confirmation or a short choice is a highlighted sheet.
 
 ## Bottom bar
 
