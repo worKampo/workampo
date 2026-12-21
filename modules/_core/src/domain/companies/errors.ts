@@ -11,6 +11,7 @@ export const COMPANIES_ERROR_CODES = [
   'companies.unit_name_taken',
   'companies.unit_move_cycle',
   'companies.unit_inactive_parent',
+  'companies.unit_preview_stale',
   'companies.no_access',
   'companies.access_own',
   'companies.access_owner',

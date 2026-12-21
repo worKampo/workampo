@@ -46,7 +46,9 @@ describe('units hooks', () => {
     await waitFor(() => expect(gets()).toBe(2))
     await act(() => result.current.update.mutateAsync({ id: 'u1', input: { name: 'C' } }))
     await waitFor(() => expect(gets()).toBe(3))
-    await act(() => result.current.move.mutateAsync({ id: 'u1', parentId: 'u2' }))
+    await act(() =>
+      result.current.move.mutateAsync({ id: 'u1', parentId: 'u2', previewMark: 'm1' }),
+    )
     await waitFor(() => expect(gets()).toBe(4))
   })
 

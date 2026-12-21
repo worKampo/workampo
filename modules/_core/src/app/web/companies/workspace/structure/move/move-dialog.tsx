@@ -10,6 +10,7 @@ import type { UnitList } from '#app/use-cases/companies/units/units.types'
 import { PlainDialog } from '../../../../_shared/dialog/plain-dialog'
 import { Stack } from '../../../../_shared/layout/stack'
 import { useToast } from '../../../../_shared/toast/toast'
+import { isStale } from '../stale-preview'
 import { branchOf, placeName, placeOptions } from '../unit-tree'
 
 type Person = { name: string | null; email: string }
@@ -17,7 +18,9 @@ type Person = { name: string | null; email: string }
 const names = (people: Person[]) => people.map((person) => person.name ?? person.email).join(', ')
 
 // «Mover X»: choose the new place and read what it changes about who reaches the unit before confirming.
-// The choices leave out the unit and what it holds (it cannot go inside itself), and what is off.
+// The choices leave out the unit and what it holds (it cannot go inside itself), and what is off. When the tree
+// changed since the preview, so that it would say something else, nothing moves: the dialog says so and shows
+// the new preview, and the person confirms again.
 export function MoveDialog({
   slug,
   units,
@@ -38,8 +41,11 @@ export function MoveDialog({
   const move = useMoveUnit(slug)
   const unit = units.items.find((row) => row.id === id)
   const [parentId, setParentId] = useState(unit?.parentId ?? undefined)
+  const [stale, setStale] = useState(false)
   const same = parentId === undefined || parentId === unit?.parentId
   const preview = useMovePreview({ slug, id, parentId: same ? null : (parentId ?? null) })
+  // Only what the dialog shows is confirmed: never while a new preview is on its way.
+  const ready = !same && preview.isSuccess && !preview.isFetching
   if (!unit) return null
 
   const options = placeOptions({
@@ -49,14 +55,23 @@ export function MoveDialog({
   })
   const from = placeName(units.items, unit.parentId)
   const root = units.items.find((row) => row.id === unit.parentId)?.isRoot
+  const choose = (place: string) => {
+    setStale(false)
+    setParentId(place)
+  }
   const confirm = () => {
-    if (same || !parentId || !preview.isSuccess) return
+    if (!ready || !parentId || !preview.data || move.isPending) return
     move.mutate(
-      { id, parentId },
+      { id, parentId, previewMark: preview.data.previewMark },
       {
         onSuccess: () =>
           onMoved(t('move.moved', { name: unit.name, place: placeName(units.items, parentId) })),
-        onError: (error) => toast({ tone: 'error', text: te(errorKeyOf(error)) }),
+        onError: (error) => {
+          if (isStale(error)) {
+            setStale(true)
+            void preview.refetch()
+          } else toast({ tone: 'error', text: te(errorKeyOf(error)) })
+        },
       },
     )
   }
@@ -70,11 +85,7 @@ export function MoveDialog({
           <Button variant="secondary" onClick={onClose}>
             {t('move.cancel')}
           </Button>
-          <Button
-            disabled={same || !preview.isSuccess}
-            aria-busy={move.isPending || undefined}
-            onClick={confirm}
-          >
+          <Button disabled={!ready} aria-busy={move.isPending || undefined} onClick={confirm}>
             {t('move.submit')}
           </Button>
         </>
@@ -87,7 +98,7 @@ export function MoveDialog({
             options={options}
             value={parentId}
             unfolded={unit.parentId ? [unit.parentId] : []}
-            onChange={setParentId}
+            onChange={choose}
             labels={{
               search: t('create.picker_search'),
               noMatch: t('create.picker_none'),
@@ -97,6 +108,7 @@ export function MoveDialog({
           />
         )}
       </Field>
+      {stale && <Banner variant="info">{t('page.preview_stale')}</Banner>}
       <Banner variant="info">
         <Stack gap="xs">
           <span>

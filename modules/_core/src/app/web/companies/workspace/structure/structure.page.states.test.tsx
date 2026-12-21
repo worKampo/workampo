@@ -44,7 +44,7 @@ describe('the move dialog', () => {
 
     const move = within(dialog).getByRole('button', { name: 'Mover' }) as HTMLButtonElement
     expect(move.disabled).toBe(true)
-    await act(async () => answer(Response.json({ loses: [], gains: [] })))
+    await act(async () => answer(Response.json({ loses: [], gains: [], previewMark: 'm1' })))
     await waitFor(() => expect(move.disabled).toBe(false))
   })
 
@@ -55,7 +55,7 @@ describe('the move dialog', () => {
         preview: () =>
           fails
             ? Response.json({ error: { code: 'api.unknown' } }, { status: 403 })
-            : Response.json({ loses: [], gains: [] }),
+            : Response.json({ loses: [], gains: [], previewMark: 'm1' }),
       }),
     )
     const dialog = await moveDialog()

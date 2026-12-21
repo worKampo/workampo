@@ -7,7 +7,8 @@
     "branch": "Pots canviar el que hi ha dins de <name>{{unit}}</name>. <name>{{unit}}</name> i la resta els veus sense poder canviar-los.",
     "load_error": "No s’ha pogut carregar l’estructura.",
     "load_error_detail": "Les teves dades estan a salvo; només ha fallat aquesta vista.",
-    "retry": "Torna-ho a provar"
+    "retry": "Torna-ho a provar",
+    "preview_stale": "L'estructura ha canviat mentre decidies. Revisa el que canvia ara i torna a confirmar."
   },
   "empty": {
     "title": "La teva empresa encara no té unitats",

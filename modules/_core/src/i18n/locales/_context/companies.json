@@ -36,6 +36,7 @@
     "unit_name_taken": "A sibling unit, in the same parent, already has this name (case is ignored).",
     "unit_move_cycle": "A unit cannot be moved into itself or its own branch; also when someone else moved the tree at the same time.",
     "unit_inactive_parent": "Creating or moving a unit inside a deactivated unit is refused.",
+    "unit_preview_stale": "Moving or deactivating a unit is refused because what its dialog showed (who loses or gains access, how many units turn off) is no longer what would happen: someone changed the tree meanwhile. The dialog shows the new preview to confirm again.",
     "no_access": "The person is a member but none of their accesses is on a unit that is on (deactivated, or none given yet), so the company opens nothing for them; say so plainly and without blaming them. The page names the company itself.",
     "access_own": "Giving, changing or removing an access is refused because the access is the person's own: nobody touches their own accesses.",
     "access_owner": "Giving, changing or removing an access is refused because it is the owner's (or gives the owner role): the owner's accesses change only when ownership is transferred.",

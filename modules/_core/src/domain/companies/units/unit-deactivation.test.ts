@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { deactivationCounts } from './unit-access'
+import { deactivationEffect } from './unit-access'
 
 // Ticket #73, E13: what deactivating a unit turns off and who loses the access. `units`: every unit of the company;
-// `assignments`: those on active units, as the caller reads them. The result counts the unit and the active
-// units inside it, and the people whose every access lies inside the branch.
+// `assignments`: those on active units, as the caller reads them. The result gives the unit and the active
+// units inside it, and the people whose every access lies inside the branch; the dialog counts them.
 type Assignment = { memberId: string; roleKey: string; unitPath: string }
 type Unit = { path: string; isActive: boolean }
 
@@ -48,7 +48,14 @@ const NORTHWIND = [
   a('hugo', ['member', FINANZAS]),
 ]
 
-describe('deactivationCounts', () => {
+// The dialog says how many of each.
+const deactivationCounts = (...args: Parameters<typeof deactivationEffect>) => {
+  const { unitPaths, memberIds } = deactivationEffect(...args)
+
+  return { units: unitPaths.length, people: memberIds.length }
+}
+
+describe('deactivationEffect', () => {
   it('@id:companies-73-13 counts the unit and the units inside it, and who has no access left outside the branch', () => {
     // Bea, Dani and Fran have nothing but Sede Norte's branch; Eva keeps Sede Sur, the whole company ones the root.
     expect(deactivationCounts(SEDE_NORTE, TREE, NORTHWIND)).toEqual({ units: 3, people: 3 })
@@ -89,6 +96,13 @@ describe('deactivationCounts', () => {
     expect(deactivationCounts(SEDE_NORTE, tree, [a('zoe', ['member', 'r/sn2/x/'])])).toEqual({
       units: 3,
       people: 0,
+    })
+  })
+
+  it('@id:companies-586-2 gives which units turn off and who loses the access, each once', () => {
+    expect(deactivationEffect(SEDE_NORTE, TREE, NORTHWIND)).toEqual({
+      unitPaths: [SEDE_NORTE, ALMACEN_NORTE, OFICINA_NORTE],
+      memberIds: ['bea', 'dani', 'fran'],
     })
   })
 })

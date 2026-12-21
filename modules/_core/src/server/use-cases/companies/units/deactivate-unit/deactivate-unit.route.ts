@@ -1,9 +1,14 @@
+import { zValidator } from '@hono/zod-validator'
 import { Hono } from 'hono'
+import { z } from 'zod'
 import type { SessionVariables } from '../../../access/require-session.middleware'
 import type { AppEnv } from '../../../env'
+import { CompaniesError } from '../../errors'
 import type { CompanyVariables } from '../../require-member.middleware'
 import { deactivateUnit, reactivateUnit } from './deactivate-unit.logic'
 import { previewDeactivation } from './deactivate-unit.preview.logic'
+
+const deactivateSchema = z.object({ previewMark: z.string().min(1) })
 
 export const deactivateUnitRoute = new Hono<
   AppEnv & { Variables: AppEnv['Variables'] & SessionVariables & CompanyVariables }
@@ -11,14 +16,20 @@ export const deactivateUnitRoute = new Hono<
   .get('/units/:id/deactivate-preview', async (c) =>
     c.json(await previewDeactivation(c.env, { company: c.var.company, id: c.req.param('id') })),
   )
-  .post('/units/:id/deactivate', async (c) =>
-    c.json(
-      await deactivateUnit(c.env, {
-        company: c.var.company,
-        userId: c.var.session.userId,
-        id: c.req.param('id'),
-      }),
-    ),
+  .post(
+    '/units/:id/deactivate',
+    zValidator('json', deactivateSchema, (result) => {
+      if (!result.success) throw new CompaniesError('companies.invalid_request')
+    }),
+    async (c) =>
+      c.json(
+        await deactivateUnit(c.env, {
+          company: c.var.company,
+          userId: c.var.session.userId,
+          id: c.req.param('id'),
+          previewMark: c.req.valid('json').previewMark,
+        }),
+      ),
   )
   .post('/units/:id/reactivate', async (c) =>
     c.json(

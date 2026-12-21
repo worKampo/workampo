@@ -1,8 +1,11 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import { deactivationEffect } from '#domain/companies/units/unit-access'
 import { unitActivationRepo } from '../../_repo/units/unit-activation.d1.repo'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import { CompaniesError } from '../../errors'
-import { readTree, rowIn } from '../unit-rows.logic'
+import { activeHolders, assignmentsOf } from '../unit-people.logic'
+import { confirmMark } from '../unit-preview-mark.logic'
+import { activeIds, readTree, rowIn } from '../unit-rows.logic'
 import { allow, type Company, callerScope, found, now, unitIn } from '../unit-scope.logic'
 
 // The unit and the whole tree, read once the caller may deactivate or reactivate it: whoever manages the
@@ -19,14 +22,33 @@ export async function activationPlace(
   return { scope, tree, unit }
 }
 
-// The unit and every unit inside it off, nothing deleted and no path changed. Repeating it, or a branch
-// already off, writes nothing and answers the same. When the unit moved since it was read the write
+// Which units turn off and who is left with no access: what the preview shows, and what the deactivation checks
+// is still what the preview showed.
+export function deactivationOf({
+  tree,
+  unit,
+}: Pick<Awaited<ReturnType<typeof activationPlace>>, 'tree' | 'unit'>) {
+  const holders = activeHolders(tree.holders, activeIds(tree.units))
+
+  return deactivationEffect(unit.path, tree.units, assignmentsOf(holders))
+}
+
+// The unit and every unit inside it off, nothing deleted and no path changed, only while what turns off and who
+// loses the access is what the preview the person saw said (`previewMark`). Repeating it, or a branch already
+// off, writes nothing and answers the same, whatever the mark. When the unit moved since it was read the write
 // refuses, as a concurrent move does.
 export async function deactivateUnit(
   env: GlobalDbEnv,
-  { company, userId, id }: { company: Company; userId: string; id: string },
+  {
+    company,
+    userId,
+    id,
+    previewMark,
+  }: { company: Company; userId: string; id: string; previewMark: string },
 ) {
-  const { scope, unit } = await activationPlace(env, { company, id })
+  const place = await activationPlace(env, { company, id })
+  const { scope, unit } = place
+  if (unit.isActive) await confirmMark(previewMark, deactivationOf(place))
   const written = await (await unitActivationRepo(env, company.shardId)).deactivate({
     tenantId: company.tenantId,
     unit,

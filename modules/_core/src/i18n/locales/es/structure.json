@@ -7,7 +7,8 @@
     "branch": "Puedes cambiar lo que hay dentro de <name>{{unit}}</name>. <name>{{unit}}</name> y el resto los ves sin poder cambiarlos.",
     "load_error": "No se ha podido cargar la estructura.",
     "load_error_detail": "Tus datos están a salvo; solo ha fallado esta vista.",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "preview_stale": "La estructura ha cambiado mientras decidías. Revisa lo que cambia ahora y vuelve a confirmar."
   },
   "empty": {
     "title": "Tu empresa aún no tiene unidades",
