@@ -194,7 +194,13 @@ describe('EditSurface', () => {
               label="Nombre"
               value="Nave 1"
               onSave={() => ({ status: 'saved' })}
-              labels={{ edit: 'Editar', hint: 'Enter guarda', saved: 'Guardado' }}
+              labels={{
+                edit: 'Editar',
+                hint: 'Enter guarda',
+                saved: 'Guardado',
+                save: 'Guardar',
+                discard: 'Descartar cambios',
+              }}
             />
           </Form>
         </EditSurface>,
@@ -214,7 +220,13 @@ describe('EditSurface', () => {
             label="Nombre"
             value="Nave 1"
             onSave={() => ({ status: 'saved' })}
-            labels={{ edit: 'Editar', hint: 'Enter guarda', saved: 'Guardado' }}
+            labels={{
+              edit: 'Editar',
+              hint: 'Enter guarda',
+              saved: 'Guardado',
+              save: 'Guardar',
+              discard: 'Descartar cambios',
+            }}
           />
         </EditSurface>,
       ),

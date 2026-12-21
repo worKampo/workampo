@@ -25,7 +25,13 @@ const BAR_LABELS = {
   save: 'Dar de alta',
   saving: 'Guardando…',
 }
-const FIELD_LABELS = { edit: 'Editar', hint: 'Enter guarda, Esc cancela', saved: 'Guardado' }
+const FIELD_LABELS = {
+  edit: 'Editar',
+  hint: 'Enter guarda, Esc cancela',
+  saved: 'Guardado',
+  save: 'Guardar',
+  discard: 'Descartar cambios',
+}
 
 const question = () => screen.queryByRole('alertdialog', { name: LABELS.discard.title })
 const flush = () => act(async () => {})

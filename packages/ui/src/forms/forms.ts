@@ -1,10 +1,10 @@
 export { Checkbox } from './checkbox/checkbox'
-export {
-  AutoField,
-  type AutoFieldLabels,
-  type AutoFieldProps,
-  type AutoFieldResult,
-} from './editing/auto-field'
+export { AutoField } from './editing/auto-field'
+export type {
+  AutoFieldLabels,
+  AutoFieldProps,
+  AutoFieldResult,
+} from './editing/auto-field-parts/types'
 export { AutoChecks, type AutoChecksProps } from './editing/auto-pick-parts/auto-checks'
 export { AutoDate, type AutoDateProps } from './editing/auto-pick-parts/auto-date'
 export { AutoSelect, type AutoSelectProps } from './editing/auto-pick-parts/auto-select'

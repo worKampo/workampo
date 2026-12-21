@@ -29,7 +29,7 @@ export const FormsIcons = {
       <path d="m3.5 8.5 3 3 6-7" />
     </svg>
   ),
-  // The pencil and the check of the field that saves itself: its right slot, 16 px.
+  // The pencil and the check of the field that saves itself: its right slot, 16 px; the check is also its ✓ button.
   pencil: (
     <svg
       aria-hidden="true"
@@ -56,6 +56,21 @@ export const FormsIcons = {
       strokeLinejoin="round"
     >
       <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  ),
+  // ✕ of the field that saves itself: puts back what is saved, as Esc does.
+  discard: (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="size-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M6 6l12 12M18 6L6 18" />
     </svg>
   ),
   // The chevron of a select, at the right of its box.

@@ -11,6 +11,8 @@ const LABELS = {
   edit: 'Editar nombre de la empresa',
   hint: 'Enter guarda, Esc deja lo que había',
   saved: 'Guardado',
+  save: 'Guardar',
+  discard: 'Descartar cambios',
 }
 const LABEL = 'Nombre de la empresa'
 

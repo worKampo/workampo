@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from 'react'
-import { AutoField, type AutoFieldProps, type AutoFieldResult } from '../auto-field'
+import { AutoField } from '../auto-field'
+import type { AutoFieldProps, AutoFieldResult } from '../auto-field-parts/types'
 import { AutoChecks } from '../auto-pick-parts/auto-checks'
 import { AutoDate } from '../auto-pick-parts/auto-date'
 import { AutoSelect } from '../auto-pick-parts/auto-select'

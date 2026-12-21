@@ -142,6 +142,28 @@ describe('POST /api/t/:slug/units', () => {
     expect(await shardUnits(company)).toEqual(before)
   })
 
+  it('@id:companies-73-4 the same name with its accent typed apart (NFD) takes it too, and is stored in NFC', async () => {
+    const { owner, company } = await ownCompany()
+    const tree = await seedNorthwind(company)
+    const api = unitsApi(owner.token, company.slug)
+
+    const decomposed = await api.create({
+      parentId: tree.sedeNorte.id,
+      name: 'Almace\u0301n Norte',
+      kind: 'Área',
+    })
+    await expectProblem(decomposed, { status: 409, code: 'companies.unit_name_taken' })
+
+    const created = await api.create({
+      parentId: tree.sedeNorte.id,
+      name: 'Sala E\u0301',
+      kind: 'Área',
+    })
+    expect(await created.json()).toMatchObject({ name: 'Sala É' })
+    const again = await api.create({ parentId: tree.sedeNorte.id, name: 'sala é', kind: 'Área' })
+    await expectProblem(again, { status: 409, code: 'companies.unit_name_taken' })
+  })
+
   it('@id:companies-73-4 the same name inside another unit is free', async () => {
     const { owner, company } = await ownCompany()
     const tree = await seedNorthwind(company)

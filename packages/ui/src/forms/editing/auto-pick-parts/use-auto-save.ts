@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { AutoFieldResult } from '../auto-field'
+import type { AutoFieldResult } from '../auto-field-parts/types'
 
 const SAVED_MS = 1500
 

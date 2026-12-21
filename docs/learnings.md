@@ -43,7 +43,7 @@ Short lessons that agents must not relearn. Why this file: [ADR-0092](adr/0092-t
 
 ## companies
 
-—
+- **A name a person types that must be unique** · normalize it with `personText` (trim, NFC) before the check and the stored key · otherwise «é» typed apart passes the unique rule beside the same name · [N#573](https://github.com/worKampo/workampo/issues/573)
 
 ## billing
 
