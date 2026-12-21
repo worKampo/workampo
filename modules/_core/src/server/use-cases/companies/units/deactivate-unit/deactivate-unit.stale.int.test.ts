@@ -1,12 +1,20 @@
+import { env } from 'cloudflare:workers'
 import { expectProblem } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
+import { unitActivationRepo } from '../../_repo/units/unit-activation.d1.repo'
+import { asCaller, raceBefore } from '../units.shard.test-support'
 import { ownCompany, seedNorthwind, unitsApi } from '../units.test-support'
+import { deactivateUnit } from './deactivate-unit.logic'
+import { previewDeactivation } from './deactivate-unit.preview.logic'
 import { activeUnits, deactivateApi } from './deactivate-unit.test-support'
 
 // Note 586: the deactivation confirms what its preview showed. When a unit came into the branch since, so that
 // more would turn off than the dialog said, nothing turns off and it answers 409; the new preview's mark does it.
 
 type Counts = { units: number; people: number; previewMark: string }
+
+const AT = '2026-12-21T00:00:00.000Z'
+const UPDATE = /^update "core_units"/i
 
 async function northwind() {
   const { owner, company } = await ownCompany()
@@ -40,6 +48,32 @@ describe('POST /api/t/:slug/units/:id/deactivate on a stale preview', () => {
     const after = await activeUnits(company)
     for (const off of [tree.sedeNorte, tree.almacenNorte, tree.oficinaNorte, tree.finanzas])
       expect(after.get(off.id)).toBe(false)
+  })
+
+  it('@id:companies-586-2 a unit inside turned on between the check and the write: nothing turns off, 409', async () => {
+    const { owner, company } = await ownCompany()
+    const tree = await seedNorthwind(company)
+    const caller = await asCaller(company, owner.userId)
+    const activation = () => unitActivationRepo(env, 'shard-1')
+    const almacen = { tenantId: company.id, unit: tree.almacenNorte, at: AT, by: owner.userId }
+    await (await activation()).deactivate({ ...almacen, unitIds: [tree.almacenNorte.id] })
+    const { previewMark } = await previewDeactivation(env, {
+      company: caller,
+      id: tree.sedeNorte.id,
+    })
+    const racing = raceBefore(UPDATE, async () => (await activation()).reactivate(almacen))
+
+    await expect(
+      deactivateUnit(racing, {
+        company: caller,
+        userId: owner.userId,
+        id: tree.sedeNorte.id,
+        previewMark,
+      }),
+    ).rejects.toMatchObject({ code: 'companies.unit_preview_stale' })
+    const after = await activeUnits(company)
+    for (const on of [tree.sedeNorte, tree.almacenNorte, tree.oficinaNorte])
+      expect(after.get(on.id)).toBe(true)
   })
 
   it('@id:companies-586-2 a branch already off answers the same, whatever the mark', async () => {

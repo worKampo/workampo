@@ -5,7 +5,7 @@ import { deactivationEffect } from './unit-access'
 // `assignments`: those on active units, as the caller reads them. The result gives the unit and the active
 // units inside it, and the people whose every access lies inside the branch; the dialog counts them.
 type Assignment = { memberId: string; roleKey: string; unitPath: string }
-type Unit = { path: string; isActive: boolean }
+type Unit = { id: string; path: string; isActive: boolean }
 
 const ROOT = 'r/'
 const SEDE_NORTE = 'r/sn/'
@@ -15,7 +15,12 @@ const SEDE_SUR = 'r/ss/'
 const ALMACEN_SUR = 'r/ss/as/'
 const FINANZAS = 'r/fi/'
 
-const u = (path: string, isActive = true): Unit => ({ path, isActive })
+// Each unit's id is its own segment of the path.
+const u = (path: string, isActive = true): Unit => ({
+  id: path.split('/').at(-2) ?? path,
+  path,
+  isActive,
+})
 const a = (memberId: string, [roleKey, unitPath]: [string, string]): Assignment => ({
   memberId,
   roleKey,
@@ -50,9 +55,9 @@ const NORTHWIND = [
 
 // The dialog says how many of each.
 const deactivationCounts = (...args: Parameters<typeof deactivationEffect>) => {
-  const { unitPaths, memberIds } = deactivationEffect(...args)
+  const { unitIds, memberIds } = deactivationEffect(...args)
 
-  return { units: unitPaths.length, people: memberIds.length }
+  return { units: unitIds.length, people: memberIds.length }
 }
 
 describe('deactivationEffect', () => {
@@ -101,8 +106,15 @@ describe('deactivationEffect', () => {
 
   it('@id:companies-586-2 gives which units turn off and who loses the access, each once', () => {
     expect(deactivationEffect(SEDE_NORTE, TREE, NORTHWIND)).toEqual({
-      unitPaths: [SEDE_NORTE, ALMACEN_NORTE, OFICINA_NORTE],
+      unitIds: ['sn', 'an', 'on'],
       memberIds: ['bea', 'dani', 'fran'],
     })
+  })
+
+  it('@id:companies-586-2 gives the same units when only the branch moved since', () => {
+    const moved = (path: string) => ({ ...u(path), path: path.replace(ROOT, 'r/ss/') })
+    const tree = [u(ROOT), u(SEDE_SUR), ...[SEDE_NORTE, ALMACEN_NORTE, OFICINA_NORTE].map(moved)]
+
+    expect(deactivationEffect('r/ss/sn/', tree, []).unitIds).toEqual(['sn', 'an', 'on'])
   })
 })

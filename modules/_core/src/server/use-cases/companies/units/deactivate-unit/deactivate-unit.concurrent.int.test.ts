@@ -32,18 +32,17 @@ describe('deactivating and reactivating at once', () => {
         api.reactivate(tree.almacenNorte.id),
       ])
 
-      // The reactivation arrives first (200) or finds Sede Norte off (409). The deactivation applies, unless the
-      // reactivation arrived first and changed what it turns off: then it is refused as stale (409, note #586).
-      expect([200, 409]).toContain(answers[1].status)
-      if (answers[1].status === 409) {
-        expect(await answers[1].json()).toMatchObject({ code: 'companies.unit_inactive_parent' })
-        expect(answers[0].status).toBe(200)
+      // Exactly one applies. The deactivation first: the reactivation finds Sede Norte off (409). The reactivation
+      // first, before or after the deactivation's check: the deactivation turns off nothing its preview did not
+      // count, so it is refused as stale (409, note #586).
+      expect(answers.map((answer) => answer.status).sort()).toEqual([200, 409])
+      const [deactivation, reactivation] = answers
+      if (deactivation.status === 200) {
+        expect(await reactivation.json()).toMatchObject({ code: 'companies.unit_inactive_parent' })
+        expect((await activeUnits(company)).get(tree.sedeNorte.id)).toBe(false)
+      } else {
+        expect(await deactivation.json()).toMatchObject({ code: 'companies.unit_preview_stale' })
       }
-      const outcome =
-        answers[0].status === 200
-          ? (await activeUnits(company)).get(tree.sedeNorte.id)
-          : ((await answers[0].json()) as { code: string }).code
-      expect([false, 'companies.unit_preview_stale']).toContain(outcome)
       await expectNoActiveUnderInactive(company)
     }
   })

@@ -1,6 +1,7 @@
 import { and, eq, isNotNull, sql } from 'drizzle-orm'
 import { units } from '#server/db/schema/shard.d1'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
+import { activeSetIs } from './unit-active-set.d1.repo'
 
 // Turning units off and on. The tree keeps one invariant: an active unit has every unit above it active. Each
 // write checks, inside its own statement, what keeps it, so a concurrent move, deactivation or reactivation
@@ -11,16 +12,19 @@ export async function unitActivationRepo(env: { DB_GLOBAL: D1Database }, shardId
 
   return {
     // Turns off the unit and every unit inside it, in one statement, by path prefix (never LIKE: a unit
-    // code holds characters it reads as patterns), only while the unit is still at the path read and is
-    // not the root. Those already off are not written. True when something was turned off.
+    // code holds characters it reads as patterns), only while the unit is still at the path read, is not
+    // the root and the units on in its branch are exactly `unitIds`, those the caller checked. Those already
+    // off are not written. True when something was turned off.
     deactivate: async ({
       tenantId,
       unit,
+      unitIds,
       at,
       by,
     }: {
       tenantId: string
       unit: { id: string; path: string }
+      unitIds: readonly string[]
       at: string
       by: string
     }) => {
@@ -33,6 +37,7 @@ export async function unitActivationRepo(env: { DB_GLOBAL: D1Database }, shardId
             eq(units.isActive, true),
             sql`substr(${units.path}, 1, length(${unit.path})) = ${unit.path}`,
             sql`EXISTS (SELECT 1 FROM core_units u WHERE u.id = ${unit.id} AND u.tenant_id = ${tenantId} AND u.path = ${unit.path} AND u.parent_id IS NOT NULL)`,
+            activeSetIs({ tenantId, path: unit.path, side: 'inside' }, unitIds),
           ),
         )
         .returning({ id: units.id })

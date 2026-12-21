@@ -31,7 +31,8 @@ const moveMeanwhile =
     expect(
       await (await unitPlacementRepo(env, 'shard-1')).move({
         tenantId: company.id,
-        unit,
+        // Every unit of these trees is on: those above it are the ids along its path.
+        unit: { ...unit, unitOn: unit.path.split('/').filter(Boolean) },
         target,
         at: AT,
         by: company.id,

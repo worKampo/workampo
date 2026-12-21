@@ -88,10 +88,21 @@ const isTakenUnder = (
     selfId: unit.id,
   })
 
+// The units on at or above the unit, in id order: who loses the access by the move is worked out from them.
+const unitOnAbove = (units: readonly { id: string; isActive: boolean }[], path: string) => {
+  const above = new Set(pathIds(path))
+
+  return units
+    .filter((row) => row.isActive && above.has(row.id))
+    .map((row) => row.id)
+    .sort()
+}
+
 // The unit and everything inside it, under `parentId`. Never into itself or its branch, into an inactive
 // unit, or next to a sibling with its name, and only while who loses and gains the access is what the preview
-// the person saw said (`previewMark`). When the write refuses it, the tree is read again: a name taken since
-// is that 409; any other concurrent change of the paths read refuses it as a cycle.
+// the person saw said (`previewMark`), which the write checks too through the units on above it. When the write
+// refuses it, the tree is read again: a name taken since is that 409, a unit above turned on or off with the unit
+// where it was is a stale preview, and any other concurrent change of the paths read refuses it as a cycle.
 export async function moveUnit(
   env: GlobalDbEnv,
   {
@@ -110,17 +121,22 @@ export async function moveUnit(
     moveMarkParts(await moveEffect(env, { company, units, unit, target })),
   )
 
+  const unitOn = unitOnAbove(units, unit.path)
   const moved = await (await unitPlacementRepo(env, company.shardId)).move({
     tenantId: company.tenantId,
-    unit,
+    unit: { ...unit, unitOn },
     target,
     at: now(),
     by: userId,
   })
   if (!moved) {
     const fresh = await (await unitTreeRepo(env, company.shardId)).list(company.tenantId)
-    if (isTakenUnder(fresh, { unit: unitIn(fresh, unit.id), target }))
+    const current = unitIn(fresh, unit.id)
+    if (isTakenUnder(fresh, { unit: current, target }))
       throw new CompaniesError('companies.unit_name_taken')
+    const onChanged = unitOnAbove(fresh, unit.path).join() !== unitOn.join()
+    if (current.path === unit.path && onChanged)
+      throw new CompaniesError('companies.unit_preview_stale')
     throw new CompaniesError('companies.unit_move_cycle')
   }
 

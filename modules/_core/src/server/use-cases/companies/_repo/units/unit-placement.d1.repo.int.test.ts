@@ -8,6 +8,13 @@ import { unitTreeRepo } from './unit-tree.d1.repo'
 // Ticket #73: the shard writes of the units feature check what they read inside their own statements, so a
 // concurrent change makes them write nothing instead of leaving a cycle or a stale path (E11, E12).
 
+// The unit with the units on at or above it, as the move reads them: every unit of these trees is on, so
+// the ids along its path.
+const lined = (place: { id: string; path: string }) => ({
+  ...place,
+  unitOn: place.path.split('/').filter(Boolean),
+})
+
 const SHARD = 'shard-1'
 const AT = '2026-12-21T00:00:00.000Z'
 const ROUNDS = 5
@@ -26,7 +33,7 @@ describe('unitPlacementRepo.move', () => {
 
     const moved = await (await repo()).move({
       tenantId: company.id,
-      unit: tree.sedeNorte,
+      unit: lined(tree.sedeNorte),
       target: tree.sedeSur,
       at: AT,
       by: owner.userId,
@@ -54,14 +61,14 @@ describe('unitPlacementRepo.move', () => {
       const applied = await Promise.all([
         first.move({
           tenantId: company.id,
-          unit: tree.sedeNorte,
+          unit: lined(tree.sedeNorte),
           target: tree.sedeSur,
           at: AT,
           by: owner.userId,
         }),
         second.move({
           tenantId: company.id,
-          unit: tree.sedeSur,
+          unit: lined(tree.sedeSur),
           target: tree.sedeNorte,
           at: AT,
           by: owner.userId,
@@ -82,7 +89,7 @@ describe('unitPlacementRepo.move', () => {
     const units = await repo()
     await units.move({
       tenantId: company.id,
-      unit: tree.sedeNorte,
+      unit: lined(tree.sedeNorte),
       target: tree.sedeSur,
       at: AT,
       by: owner.userId,
@@ -92,14 +99,14 @@ describe('unitPlacementRepo.move', () => {
     // Almacén Norte's path and Sede Norte's were read before the first move.
     const staleUnit = await units.move({
       tenantId: company.id,
-      unit: tree.almacenNorte,
+      unit: lined(tree.almacenNorte),
       target: tree.finanzas,
       at: '2026-12-22T00:00:00.000Z',
       by: owner.userId,
     })
     const staleTarget = await units.move({
       tenantId: company.id,
-      unit: tree.finanzas,
+      unit: lined(tree.finanzas),
       target: tree.sedeNorte,
       at: '2026-12-22T00:00:00.000Z',
       by: owner.userId,
@@ -120,7 +127,7 @@ describe('unitPlacementRepo.move', () => {
     const units = await repo()
     const before = await shardUnits(company)
     const move = (unit: { id: string; path: string }, target: { id: string; path: string }) =>
-      units.move({ tenantId: company.id, unit, target, at: AT, by: owner.userId })
+      units.move({ tenantId: company.id, unit: lined(unit), target, at: AT, by: owner.userId })
 
     expect(
       await Promise.all([
@@ -139,7 +146,7 @@ describe('unitPlacementRepo.move', () => {
 
     const moved = await (await repo()).move({
       tenantId: company.id,
-      unit: rootOf(company),
+      unit: lined(rootOf(company)),
       target: tree.finanzas,
       at: AT,
       by: owner.userId,
@@ -158,14 +165,14 @@ describe('unitPlacementRepo.move', () => {
     const moved = await Promise.all([
       units.move({
         tenantId: company.id,
-        unit: other.tree.sedeNorte,
+        unit: lined(other.tree.sedeNorte),
         target: other.tree.sedeSur,
         at: AT,
         by: owner.userId,
       }),
       units.move({
         tenantId: company.id,
-        unit: tree.finanzas,
+        unit: lined(tree.finanzas),
         target: other.tree.sedeSur,
         at: AT,
         by: owner.userId,
@@ -223,7 +230,7 @@ describe('unitPlacementRepo.create', () => {
     const units = await repo()
     await units.move({
       tenantId: company.id,
-      unit: tree.sedeNorte,
+      unit: lined(tree.sedeNorte),
       target: tree.sedeSur,
       at: AT,
       by: owner.userId,
@@ -301,7 +308,7 @@ describe('unitPlacementRepo names among siblings', () => {
 
     const moved = await (await repo()).move({
       tenantId: company.id,
-      unit: tree.almacenNorte,
+      unit: lined(tree.almacenNorte),
       target: tree.sedeSur,
       at: AT,
       by: owner.userId,
@@ -315,11 +322,17 @@ describe('unitPlacementRepo names among siblings', () => {
     const { owner, company, tree } = await northwind()
     const units = await repo()
     const move = (unit: { id: string; path: string }) =>
-      units.move({ tenantId: company.id, unit, target: tree.sedeSur, at: AT, by: owner.userId })
+      units.move({
+        tenantId: company.id,
+        unit: lined(unit),
+        target: tree.sedeSur,
+        at: AT,
+        by: owner.userId,
+      })
     // Renamed after the move read it as Almacén Norte.
     await (await unitTreeRepo(env, SHARD)).update({
       tenantId: company.id,
-      unit: tree.almacenNorte,
+      unit: lined(tree.almacenNorte),
       name: 'ALMACÉN SUR',
       at: AT,
       by: owner.userId,

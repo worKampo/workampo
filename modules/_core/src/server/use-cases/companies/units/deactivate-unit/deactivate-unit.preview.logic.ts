@@ -13,7 +13,7 @@ export async function previewDeactivation(
   const effect = deactivationOf(await activationPlace(env, { company, id }))
 
   return {
-    units: effect.unitPaths.length,
+    units: effect.unitIds.length,
     people: effect.memberIds.length,
     previewMark: await previewMark(effect),
   }
