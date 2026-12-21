@@ -62,7 +62,7 @@ async function expectNoChange(
 }
 
 describe('a viewer of the root', () => {
-  it('sees the whole tree', async () => {
+  it('@id:companies-74-2 sees the whole tree', async () => {
     const { company } = await northwind()
     const viewer = await addMember(company, { roles: [{ role: 'viewer' }] })
 
@@ -81,7 +81,7 @@ describe('a viewer of the root', () => {
     )
   })
 
-  it('gets 403 for every core action on every unit, and nothing changes', async () => {
+  it('@id:companies-74-2 gets 403 for every core action on every unit, and nothing changes', async () => {
     const { company, tree } = await northwind()
     const viewer = await addMember(company, { roles: [{ role: 'viewer' }] })
     const before = await shardUnits(company)
@@ -95,7 +95,7 @@ describe('a viewer of the root', () => {
 })
 
 describe('an admin only of Sede Norte', () => {
-  it('sees the accesses of Sede Norte, Almacén Norte and Oficina Norte', async () => {
+  it('@id:companies-74-3 sees the accesses of Sede Norte, Almacén Norte and Oficina Norte', async () => {
     const { company, tree } = await northwind()
     const admin = await addMember(company, {
       roles: [{ role: 'admin', unitId: tree.sedeNorte.id }],
@@ -105,7 +105,7 @@ describe('an admin only of Sede Norte', () => {
       expect((await unitsApi(admin.token, company.slug).access(unit.id)).status).toBe(200)
   })
 
-  it('creates, renames, moves and deactivates inside Sede Norte, never Sede Norte itself', async () => {
+  it('@id:companies-74-3 creates, renames, moves and deactivates inside Sede Norte, never Sede Norte itself', async () => {
     const { company, tree } = await northwind()
     const admin = await addMember(company, {
       roles: [{ role: 'admin', unitId: tree.sedeNorte.id }],
@@ -128,7 +128,7 @@ describe('an admin only of Sede Norte', () => {
     )
   })
 
-  it('in Sede Sur and Finanzas changes nothing: 403, as it sees them in the tree', async () => {
+  it('@id:companies-74-3 in Sede Sur and Finanzas changes nothing: 403, as it sees them in the tree', async () => {
     const { company, tree } = await northwind()
     const admin = await addMember(company, {
       roles: [{ role: 'admin', unitId: tree.sedeNorte.id }],
@@ -140,7 +140,7 @@ describe('an admin only of Sede Norte', () => {
     expect(await shardUnits(company)).toEqual(before)
   })
 
-  it.fails('asking the accesses of Sede Sur is a 404, as if it did not exist', async () => {
+  it('@id:companies-74-8 asking the accesses of Sede Sur is a 404, as if it did not exist', async () => {
     const { company, tree } = await northwind()
     const admin = await addMember(company, {
       roles: [{ role: 'admin', unitId: tree.sedeNorte.id }],
@@ -152,7 +152,7 @@ describe('an admin only of Sede Norte', () => {
     )
   })
 
-  it.fails('the accesses of Almacén Sur, Finanzas and the company are 404 too, the same as an unknown unit', async () => {
+  it('@id:companies-74-8 the accesses of Almacén Sur, Finanzas and the company are 404 too, the same as an unknown unit', async () => {
     const { company, tree } = await northwind()
     const admin = await addMember(company, {
       roles: [{ role: 'admin', unitId: tree.sedeNorte.id }],
@@ -167,7 +167,7 @@ describe('an admin only of Sede Norte', () => {
     }
   })
 
-  it('changing Sede Sur, which it sees in the tree, is a 403', async () => {
+  it('@id:companies-74-8 changing Sede Sur, which it sees in the tree, is a 403', async () => {
     const { company, tree } = await northwind()
     const admin = await addMember(company, {
       roles: [{ role: 'admin', unitId: tree.sedeNorte.id }],
@@ -212,7 +212,7 @@ describe('a viewer of the root who is admin of Sede Sur', () => {
       await expectNoChange(both, { company, unit, tree })
   })
 
-  it.fails('the accesses of the units it only sees are a 404', async () => {
+  it('the accesses of the units it only sees are a 404', async () => {
     const { company, tree } = await northwind()
     const both = await addMember(company, {
       roles: [{ role: 'viewer' }, { role: 'admin', unitId: tree.sedeSur.id }],
@@ -245,12 +245,22 @@ describe('an admin of an inactive Sede Norte', () => {
 })
 
 describe('a member of the root', () => {
-  it('gets 403 for the accesses of any unit: the role sees them nowhere', async () => {
+  it('@id:companies-74-9 gets 403 for the accesses of any unit: the role sees them nowhere', async () => {
     const { company, tree } = await northwind()
     const member = await addMember(company, { roles: [{ role: 'member' }] })
 
     for (const unit of ALL(tree))
       await expectProblem(await unitsApi(member.token, company.slug).access(unit.id), FORBIDDEN)
+  })
+
+  it('gets 403 for every units write on every unit, and nothing changes', async () => {
+    const { company, tree } = await northwind()
+    const member = await addMember(company, { roles: [{ role: 'member' }] })
+    const before = await shardUnits(company)
+
+    for (const unit of ALL(tree))
+      if (unit !== tree.root) await expectNoChange(member, { company, unit, tree })
+    expect(await shardUnits(company)).toEqual(before)
   })
 })
 
@@ -288,7 +298,7 @@ describe('the people of a listing, for an admin of Sede Norte', () => {
 
   const OUTSIDE = ['Carla Sur', 'Alma Sur', 'Fina Finanzas']
 
-  it('the rows of Sede Norte’s branch carry their admins and people; the rest carry none', async () => {
+  it('@id:companies-74-21 the rows of Sede Norte’s branch carry their admins and people; the rest carry none', async () => {
     const { company, admin } = await northwindWithPeople()
 
     const units = await page(admin.token, company.slug)
@@ -304,7 +314,7 @@ describe('the people of a listing, for an admin of Sede Norte', () => {
     }
   })
 
-  it('the accesses of Almacén Norte list only people of the branch or above it', async () => {
+  it('@id:companies-74-21 the accesses of Almacén Norte list only people of the branch or above it', async () => {
     const { company, tree, admin } = await northwindWithPeople()
 
     const access = await (
@@ -318,7 +328,7 @@ describe('the people of a listing, for an admin of Sede Norte', () => {
     for (const name of OUTSIDE) expect(everyone).not.toContain(name)
   })
 
-  it('no route of the units API lets a person of Sede Sur or Finanzas through', async () => {
+  it('@id:companies-74-21 no route of the units API lets a person of Sede Sur or Finanzas through', async () => {
     const { company, tree, admin } = await northwindWithPeople()
     const api = unitsApi(admin.token, company.slug)
     const units = deactivateApi(admin.token, company.slug)

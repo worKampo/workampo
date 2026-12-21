@@ -1103,6 +1103,60 @@ Rule: Una persona tiene un solo acceso en cada unidad; cambiar su rol cambia ese
     Given "Ana" tiene Miembro y Administrador en "Sede Norte" antes de la migración
     When se aplica la migración
     Then le queda solo Administrador en "Sede Norte"
+
+@issue(#592)
+Rule: Cada rol permite en una unidad lo que dice la matriz aprobada, contando sus accesos en esa unidad y más arriba, y nada más
+
+  @id:companies-74-2
+  Example: Un Lector en la raíz ve todo y no puede ninguna acción del core
+    Given soy Lector en la raíz
+    Then veo la estructura y la app de toda la empresa
+    And no puedo ninguna acción del core en ninguna unidad: la API me responde 403
+
+  # 74-3: aquí valen sus unidades y los accesos que se ven; gestionar personas y accesos llega con #593 y el historial con #595.
+  @id:companies-74-3
+  Example: Un Administrador de una rama gestiona dentro de ella, y su propia unidad solo para las personas
+    Given soy Administrador solo de "Sede Norte"
+    Then veo y gestiono las personas y sus accesos de "Sede Norte", "Almacén Norte" y "Oficina Norte", y veo su historial
+    And creo, muevo y desactivo unidades dentro de "Sede Norte", pero no "Sede Norte"
+    And no cambio el nombre, el logo ni el idioma de la empresa
+    And en "Sede Sur" y "Finanzas" no puedo nada de eso
+
+@issue(#592)
+Rule: Las personas y accesos fuera de mis ramas no existen para mí (404); una acción que mi rol no tiene en ninguna unidad es 403
+# En las vistas previas de mover y desactivar manda primero la gestión de la unidad: sin ella, 403, porque la unidad se ve en la estructura; sus personas se miran después.
+
+  @id:companies-74-8
+  Example: Los accesos de una unidad fuera de mi rama son 404, y cambiar una unidad que veo y no gestiono es 403
+    Given soy Administrador solo de "Sede Norte"
+    When pido por la API los accesos de "Sede Sur"
+    Then recibo 404, como si no existiera
+    And si pido cambiar "Sede Sur", que veo en la estructura, recibo 403
+
+  @id:companies-74-9
+  Example: Un Miembro que pide accesos recibe 403
+    Given soy Miembro en la raíz
+    When pido por la API los accesos de cualquier unidad
+    Then recibo 403: mi rol no puede verlos en ninguna unidad
+
+@issue(#592)
+Rule: Los accesos se leen en cada petición: uno quitado deja de valer en la siguiente, sin cerrar la sesión
+
+  @id:companies-74-10
+  Example: Un acceso quitado deja de valer en la siguiente petición
+    Given soy Administrador de "Sede Norte" y tengo la app abierta
+    When me quitan ese acceso
+    Then mi siguiente petición que lo necesita ya no lo tiene, sin cerrar mi sesión
+
+@issue(#592)
+Rule: Los listados de personas y accesos solo traen los de mis ramas
+
+  @id:companies-74-21
+  Example: Un Administrador de una rama solo recibe las personas y accesos de su rama
+    Given soy Administrador solo de "Sede Norte"
+    When pido las personas o los accesos de un listado de la empresa
+    Then solo vienen los de "Sede Norte" y lo que tiene dentro
+    And la suite de aislamiento cubre las ramas: ningún registro de "Sede Sur" o "Finanzas" llega por ninguna ruta
 ```
 
 ## Terms

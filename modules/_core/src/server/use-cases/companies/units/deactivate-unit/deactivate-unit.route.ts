@@ -14,7 +14,13 @@ export const deactivateUnitRoute = new Hono<
   AppEnv & { Variables: AppEnv['Variables'] & SessionVariables & CompanyVariables }
 >()
   .get('/units/:id/deactivate-preview', async (c) =>
-    c.json(await previewDeactivation(c.env, { company: c.var.company, id: c.req.param('id') })),
+    c.json(
+      await previewDeactivation(c.env, {
+        company: c.var.company,
+        access: c.var.access,
+        id: c.req.param('id'),
+      }),
+    ),
   )
   .post(
     '/units/:id/deactivate',
@@ -25,6 +31,7 @@ export const deactivateUnitRoute = new Hono<
       c.json(
         await deactivateUnit(c.env, {
           company: c.var.company,
+          access: c.var.access,
           userId: c.var.session.userId,
           id: c.req.param('id'),
           previewMark: c.req.valid('json').previewMark,
@@ -35,6 +42,7 @@ export const deactivateUnitRoute = new Hono<
     c.json(
       await reactivateUnit(c.env, {
         company: c.var.company,
+        access: c.var.access,
         userId: c.var.session.userId,
         id: c.req.param('id'),
       }),

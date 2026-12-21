@@ -1,4 +1,5 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import type { MemberAccess } from '#domain/companies/permissions/can'
 import { deactivationEffect } from '#domain/companies/units/unit-access'
 import { unitActivationRepo } from '../../_repo/units/unit-activation.d1.repo'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
@@ -6,18 +7,19 @@ import { CompaniesError } from '../../errors'
 import { activeHolders, assignmentsOf } from '../unit-people.logic'
 import { confirmMark } from '../unit-preview-mark.logic'
 import { activeIds, readTree, rowIn } from '../unit-rows.logic'
-import { allow, type Company, callerScope, found, now, unitIn } from '../unit-scope.logic'
+import { type Company, callerScope, found, manageUnit, now, unitIn } from '../unit-scope.logic'
 
 // The unit and the whole tree, read once the caller may deactivate or reactivate it: whoever manages the
 // unit, so never the root. The preview, the deactivation and the reactivation share it. A unit of another
 // company, or none, is the same 404.
 export async function activationPlace(
   env: GlobalDbEnv,
-  { company, id }: { company: Company; id: string },
+  { company, access, id }: { company: Company; access: MemberAccess; id: string },
 ) {
-  const [scope, tree] = await Promise.all([callerScope(env, company), readTree(env, company)])
+  const scope = callerScope(access)
+  const tree = await readTree(env, company)
   const unit = unitIn(tree.units, id)
-  allow(scope.manage(unit.path))
+  scope.require(manageUnit(unit.path))
 
   return { scope, tree, unit }
 }
@@ -42,12 +44,13 @@ export async function deactivateUnit(
   env: GlobalDbEnv,
   {
     company,
+    access,
     userId,
     id,
     previewMark,
-  }: { company: Company; userId: string; id: string; previewMark: string },
+  }: { company: Company; access: MemberAccess; userId: string; id: string; previewMark: string },
 ) {
-  const place = await activationPlace(env, { company, id })
+  const place = await activationPlace(env, { company, access, id })
   const { scope, unit } = place
   if (!unit.isActive) return rowIn(env, { company, scope, id })
   const effect = deactivationOf(place)
@@ -86,9 +89,14 @@ async function refuseUnlessOff(
 // answers the same. The write checks the unit above itself, so a deactivation arriving first wins.
 export async function reactivateUnit(
   env: GlobalDbEnv,
-  { company, userId, id }: { company: Company; userId: string; id: string },
+  {
+    company,
+    access,
+    userId,
+    id,
+  }: { company: Company; access: MemberAccess; userId: string; id: string },
 ) {
-  const { scope, unit } = await activationPlace(env, { company, id })
+  const { scope, unit } = await activationPlace(env, { company, access, id })
   const written = await (await unitActivationRepo(env, company.shardId)).reactivate({
     tenantId: company.tenantId,
     unit,

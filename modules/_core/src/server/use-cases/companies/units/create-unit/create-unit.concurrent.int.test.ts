@@ -31,7 +31,7 @@ describe('creating a unit while its name is taken', () => {
 
     await expect(
       createUnit(racing, {
-        company: await asCaller(company, owner.userId),
+        ...(await asCaller(company, owner.userId)),
         userId: owner.userId,
         idempotencyKey: crypto.randomUUID(),
         input: { parentId: tree.sedeNorte.id, name: 'Almacén Este', kind: 'Área' },

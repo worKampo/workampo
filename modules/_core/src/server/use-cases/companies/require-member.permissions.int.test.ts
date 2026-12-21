@@ -34,7 +34,7 @@ const setMembership = (memberId: string, status: string) =>
     .run()
 
 describe('the access, read on every request', () => {
-  it('an admin of Sede Norte whose access is removed loses it on the next request, session open', async () => {
+  it('@id:companies-74-10 an admin of Sede Norte whose access is removed loses it on the next request, session open', async () => {
     const { company, tree, admin } = await northwindWithBranchAdmin()
     const api = unitsApi(admin.token, company.slug)
     expect((await api.access(tree.almacenNorte.id)).status).toBe(200)
@@ -50,7 +50,7 @@ describe('the access, read on every request', () => {
     expect((await api.list()).status).toBe(200)
   })
 
-  it('an access given back counts again on the next request', async () => {
+  it('@id:companies-74-10 an access given back counts again on the next request', async () => {
     const { company, tree, admin } = await northwindWithBranchAdmin()
     const api = unitsApi(admin.token, company.slug)
     await removeAssignment(admin.memberId, tree.sedeNorte.id)
@@ -70,6 +70,27 @@ describe('the access, read on every request', () => {
       .run()
 
     expect((await api.access(tree.almacenNorte.id)).status).toBe(200)
+  })
+
+  it('@id:companies-74-10 a create sent again with the same key, once the access is removed, is refused and creates nothing', async () => {
+    const { company, tree, admin } = await northwindWithBranchAdmin()
+    const api = unitsApi(admin.token, company.slug)
+    const key = crypto.randomUUID()
+    const request = { parentId: tree.almacenNorte.id, name: 'Muelle 2', kind: 'Área' }
+    expect((await api.create(request, key)).status).toBe(201)
+    const count = async () =>
+      (
+        await env.DB_SHARD_1.prepare('SELECT count(*) AS n FROM core_units WHERE tenant_id = ?')
+          .bind(company.id)
+          .first<{ n: number }>()
+      )?.n
+
+    const before = await count()
+    await removeAssignment(admin.memberId, tree.sedeNorte.id)
+
+    // The replay of the stored unit counts the access of now, not the one that created it.
+    await expectProblem(await api.create(request, key), FORBIDDEN)
+    expect(await count()).toBe(before)
   })
 
   it('Sede Norte turned off takes the admin’s permissions on the next request', async () => {

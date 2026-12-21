@@ -74,7 +74,7 @@ describe('a move while the name is taken', () => {
     // The move confirms what its preview showed; the race comes after.
     const caller = await asCaller(company, owner.userId)
     const { previewMark } = await previewMove(env, {
-      company: caller,
+      ...caller,
       id: tree.almacenNorte.id,
       parentId: tree.sedeSur.id,
     })
@@ -84,7 +84,7 @@ describe('a move while the name is taken', () => {
 
     await expect(
       moveUnit(racing, {
-        company: caller,
+        ...caller,
         userId: owner.userId,
         id: tree.almacenNorte.id,
         parentId: tree.sedeSur.id,
@@ -103,7 +103,7 @@ describe('a move while the name is taken', () => {
     // The move confirms what its preview showed; the race comes after.
     const caller = await asCaller(company, owner.userId)
     const { previewMark } = await previewMove(env, {
-      company: caller,
+      ...caller,
       id: tree.almacenNorte.id,
       parentId: tree.sedeSur.id,
     })
@@ -119,7 +119,7 @@ describe('a move while the name is taken', () => {
 
     await expect(
       moveUnit(racing, {
-        company: caller,
+        ...caller,
         userId: owner.userId,
         id: tree.almacenNorte.id,
         parentId: tree.sedeSur.id,

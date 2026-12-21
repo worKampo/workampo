@@ -1,4 +1,5 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import type { MemberAccess } from '#domain/companies/permissions/can'
 import { moveDiff } from '#domain/companies/units/unit-access'
 import { isNameTaken } from '#domain/companies/units/unit-name'
 import { checkMove, isInside, type MoveCheck, pathIds } from '#domain/companies/units/unit-tree'
@@ -9,7 +10,15 @@ import { CompaniesError } from '../../errors'
 import { activeHolders, assignmentsOf, type Person, peopleOf } from '../unit-people.logic'
 import { confirmMark } from '../unit-preview-mark.logic'
 import { activeIds, rowIn } from '../unit-rows.logic'
-import { allow, type Company, callerScope, named, now, unitIn } from '../unit-scope.logic'
+import {
+  type Company,
+  callerScope,
+  manageInside,
+  manageUnit,
+  named,
+  now,
+  unitIn,
+} from '../unit-scope.logic'
 
 type Refusal = Extract<MoveCheck, { ok: false }>['reason']
 
@@ -24,15 +33,19 @@ const REFUSALS = {
 // the unit and inside the new parent. The move and its preview share it.
 export async function movePlace(
   env: GlobalDbEnv,
-  { company, id, parentId }: { company: Company; id: string; parentId: string },
+  {
+    company,
+    access,
+    id,
+    parentId,
+  }: { company: Company; access: MemberAccess; id: string; parentId: string },
 ) {
-  const [scope, units] = await Promise.all([
-    callerScope(env, company),
-    (await unitTreeRepo(env, company.shardId)).list(company.tenantId),
-  ])
+  const scope = callerScope(access)
+  const units = await (await unitTreeRepo(env, company.shardId)).list(company.tenantId)
   const unit = unitIn(units, id)
   const target = unitIn(units, parentId)
-  allow(scope.manage(unit.path) && scope.manageInside(target.path))
+  scope.require(manageUnit(unit.path))
+  scope.require(manageInside(target.path))
 
   return { scope, units, unit, target, check: checkMove(unit, target) }
 }
@@ -107,13 +120,26 @@ export async function moveUnit(
   env: GlobalDbEnv,
   {
     company,
+    access,
     userId,
     id,
     parentId,
     previewMark,
-  }: { company: Company; userId: string; id: string; parentId: string; previewMark: string },
+  }: {
+    company: Company
+    access: MemberAccess
+    userId: string
+    id: string
+    parentId: string
+    previewMark: string
+  },
 ) {
-  const { scope, units, unit, target, check } = await movePlace(env, { company, id, parentId })
+  const { scope, units, unit, target, check } = await movePlace(env, {
+    company,
+    access,
+    id,
+    parentId,
+  })
   if (!check.ok) refuse(check.reason)
   if (isTakenUnder(units, { unit, target })) throw new CompaniesError('companies.unit_name_taken')
   await confirmMark(

@@ -242,8 +242,10 @@ test('@id:companies-73-18 an admin of Sede Norte changes inside it, never Sede N
     forbidden,
   )
   await expectProblem(await unitsApi(admin, slug).move(tree.almacenSur, tree.finanzas), forbidden)
-  await expectProblem(await unitsApi(admin, slug).access(tree.sedeSur), forbidden)
-  await expectProblem(await unitsApi(admin, slug).access(tree.finanzas), forbidden)
+  // Decision 3 of #74: the accesses of a unit outside the branch do not exist for the caller.
+  const notFound = { status: 404, code: 'companies.not_found' }
+  await expectProblem(await unitsApi(admin, slug).access(tree.sedeSur), notFound)
+  await expectProblem(await unitsApi(admin, slug).access(tree.finanzas), notFound)
   await expectProblem(await unitsApi(admin, slug).deactivatePreview(tree.sedeNorte), forbidden)
   await expectProblem(await unitsApi(admin, slug).deactivate(tree.sedeNorte), forbidden)
   await expectProblem(await unitsApi(admin, slug).deactivatePreview(tree.sedeSur), forbidden)

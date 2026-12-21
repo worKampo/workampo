@@ -1,5 +1,7 @@
 import { env } from 'cloudflare:workers'
 import { expect } from 'vitest'
+import type { MemberAccess } from '#domain/companies/permissions/can'
+import { readMemberAccess } from '../member-access'
 import type { Company as Caller } from './unit-scope.logic'
 import type { Company } from './units.test-support'
 
@@ -41,21 +43,25 @@ export function expectConsistentTree(units: readonly ShardUnit[]) {
   }
 }
 
-// The company as a use case receives it, called by the member of `userId`.
-export async function asCaller(company: Company, userId: string): Promise<Caller> {
-  const member = await env.DB_SHARD_1.prepare(
-    'SELECT id FROM core_members WHERE tenant_id = ? AND user_id = ?',
-  )
-    .bind(company.id, userId)
-    .first<{ id: string }>()
-  if (!member) throw new Error(`no member of ${company.slug} for ${userId}`)
+// The company and the access as a use case receives them, called by the member of `userId`: what requireMember
+// leaves on the request.
+export async function asCaller(
+  company: Company,
+  userId: string,
+): Promise<{ company: Caller; access: MemberAccess }> {
+  const shardId = 'shard-1'
+  const read = await readMemberAccess(env, { tenantId: company.id, shardId, userId })
+  if (!read) throw new Error(`no member of ${company.slug} for ${userId}`)
 
   return {
-    tenantId: company.id,
-    slug: company.slug,
-    name: company.name,
-    shardId: 'shard-1',
-    memberId: member.id,
+    company: {
+      tenantId: company.id,
+      slug: company.slug,
+      name: company.name,
+      shardId,
+      memberId: read.memberId,
+    },
+    access: read.access,
   }
 }
 

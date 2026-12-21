@@ -20,6 +20,7 @@ export const moveUnitRoute = new Hono<
     c.json(
       await moveUnit(c.env, {
         company: c.var.company,
+        access: c.var.access,
         userId: c.var.session.userId,
         id: c.req.param('id'),
         ...c.req.valid('json'),

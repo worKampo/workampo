@@ -1,9 +1,18 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import type { MemberAccess } from '#domain/companies/permissions/can'
 import { isNameTaken, parseUnitKind, parseUnitName } from '#domain/companies/units/unit-name'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import { CompaniesError } from '../../errors'
 import { rowIn } from '../unit-rows.logic'
-import { allow, type Company, callerScope, found, named, now, textOf } from '../unit-scope.logic'
+import {
+  type Company,
+  callerScope,
+  found,
+  manageUnit,
+  named,
+  now,
+  textOf,
+} from '../unit-scope.logic'
 
 export type UpdateUnitInput = { name?: string | undefined; kind?: string | undefined }
 
@@ -19,10 +28,11 @@ export async function updateUnit(
   env: GlobalDbEnv,
   {
     company,
+    access,
     userId,
     id,
     input,
-  }: { company: Company; userId: string; id: string; input: UpdateUnitInput },
+  }: { company: Company; access: MemberAccess; userId: string; id: string; input: UpdateUnitInput },
 ) {
   const name = input.name === undefined ? undefined : textOf(parseUnitName(input.name))
   const kind = input.kind === undefined ? undefined : textOf(parseUnitKind(input.kind))
@@ -36,11 +46,11 @@ export async function updateUnit(
     if (isNameTaken(name, { siblings: named(siblings), selfId: unit.id }))
       throw new CompaniesError('companies.unit_name_taken')
   }
-  const [scope, first] = await Promise.all([callerScope(env, company), read()])
+  const scope = callerScope(access)
 
-  let unit: Read = first
+  let unit: Read = await read()
   for (let attempt = 1; ; attempt++) {
-    allow(scope.manage(unit.path))
+    scope.require(manageUnit(unit.path))
     await refuseTaken(unit)
     const written = await tree.update({
       tenantId,
@@ -59,7 +69,7 @@ export async function updateUnit(
     }
     // Moved again while it was read once more: a concurrent move's conflict, as the move answers it.
     if (attempt === ATTEMPTS) {
-      allow(scope.manage(again.path))
+      scope.require(manageUnit(again.path))
       throw new CompaniesError('companies.unit_move_cycle')
     }
     unit = again
