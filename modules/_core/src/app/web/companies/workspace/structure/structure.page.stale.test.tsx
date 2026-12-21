@@ -92,4 +92,30 @@ describe('a confirmation on a stale preview', () => {
     expect(await screen.findByText('Sede Norte desactivada')).toBeTruthy()
     expect(api.sent).toEqual([{ previewMark: 'm1' }, { previewMark: 'm2' }])
   })
+
+  it('@id:companies-586-2 keeps «Desactivar» off while asking for the counts again fails', async () => {
+    const api = staleOnce((previewMark) =>
+      previewMark === 'm2'
+        ? problem({ status: 403, code: 'api.unknown' })
+        : Response.json({ units: 2, people: 0, previewMark }),
+    )
+    renderApp({
+      path: '/c/northwind/structure',
+      answer: structureApi({ deactivation: api.preview, deactivated: api.confirm }),
+    })
+    await openMenu('Sede Norte', 'Desactivar…')
+    const dialog = await screen.findByRole('alertdialog', { name: '¿Desactivar Sede Norte?' })
+    const submit = within(dialog).getByRole('button', { name: 'Desactivar' }) as HTMLButtonElement
+    await waitFor(() => expect(submit.disabled).toBe(false))
+
+    await userEvent.click(submit)
+
+    const retry = await within(dialog).findByRole('button', { name: 'Reintentar' })
+    expect(submit.disabled).toBe(true)
+    await userEvent.click(retry)
+    await waitFor(() => expect(submit.disabled).toBe(false))
+    await userEvent.click(submit)
+    expect(await screen.findByText('Sede Norte desactivada')).toBeTruthy()
+    expect(api.sent).toEqual([{ previewMark: 'm1' }, { previewMark: 'm3' }])
+  })
 })

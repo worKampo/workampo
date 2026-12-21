@@ -40,8 +40,9 @@ export function DeactivateDialog({
 
   const name = unit.name
   const counts = preview.data
-  // Only the counts the dialog shows are confirmed: never while new ones are on their way.
-  const ready = counts !== undefined && !preview.isFetching
+  // Only the counts the dialog shows are confirmed: never while new ones are on their way, nor when asking for
+  // them again failed and the ones shown are those the server refused.
+  const ready = counts !== undefined && preview.isSuccess && !preview.isFetching
   const inside = counts ? counts.units - 1 : 0
   const description = counts
     ? [
