@@ -49,23 +49,6 @@ export async function assignmentRepo(env: { DB_GLOBAL: D1Database }, shardId: st
         .where(and(eq(assignments.tenantId, tenantId), eq(assignments.memberId, memberId)))
         .all(),
 
-    // At most one row: whether the member has an assignment on a unit that is on, in one indexed query.
-    onActiveUnit: ({ tenantId, memberId }: { tenantId: string; memberId: string }) =>
-      db
-        .select({ unitIsActive: units.isActive })
-        .from(assignments)
-        .innerJoin(
-          units,
-          and(
-            eq(units.id, assignments.unitId),
-            eq(units.tenantId, tenantId),
-            eq(units.isActive, true),
-          ),
-        )
-        .where(and(eq(assignments.tenantId, tenantId), eq(assignments.memberId, memberId)))
-        .limit(1)
-        .all(),
-
     // Every assignment on these units (a unit and its ancestors), with who holds it.
     onUnits: async ({ tenantId, unitIds }: { tenantId: string; unitIds: readonly string[] }) => {
       const chunks: string[][] = []
@@ -83,7 +66,7 @@ export async function assignmentRepo(env: { DB_GLOBAL: D1Database }, shardId: st
     inBranch: ({ tenantId, path }: { tenantId: string; path: string }) =>
       holders(tenantId, sql`substr(${units.path}, 1, length(${path})) = ${path}`),
 
-    // At most four rows: the unique index allows one per role on a unit.
+    // At most one row: one access per person and unit (#591).
     rolesOnUnit: ({
       tenantId,
       memberId,

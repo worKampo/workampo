@@ -190,6 +190,34 @@
       "when": 1797695743686,
       "tag": "0026_create_dead_letters",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "6",
+      "when": 1797863142873,
+      "tag": "0027_create_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "6",
+      "when": 1797863144905,
+      "tag": "0028_create_role_permissions",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1797863151695,
+      "tag": "0029_insert_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "6",
+      "when": 1797863153666,
+      "tag": "0030_insert_role_permissions",
+      "breakpoints": true
     }
   ]
 }

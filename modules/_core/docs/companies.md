@@ -1066,6 +1066,42 @@ Rule: La pestaña «Accesos» de una unidad dice quién tiene acceso solo en ell
     And debajo, quién tiene acceso por una unidad de más arriba y por cuál
     And mientras no exista Equipo (PRD #11), no hay botón "Gestionar →"
 
+
+# Roles y permisos por rama (#74). La matriz aprobada (prototype @ b436469, screens/shared/roles.js), acción por acción:
+# - Ver quién está y sus accesos: en la unidad y lo que tiene dentro. Administrador sí; Miembro y Lector no.
+# - Invitar y dar o quitar accesos: en la unidad y lo que tiene dentro. Administrador sí; Miembro y Lector no.
+# - Quitar a alguien de la empresa: en la unidad y lo que tiene dentro. Administrador sí; Miembro y Lector no.
+# - Crear, mover y desactivar unidades: solo en lo que tiene dentro. Administrador sí; Miembro y Lector no.
+# - Cambiar el nombre, el logo y el idioma: la empresa, con un acceso en la raíz. Administrador sí; Miembro y Lector no.
+# - Ver el historial: en la unidad y lo que tiene dentro. Administrador sí; Miembro y Lector no.
+# - Pasar la propiedad y borrar la empresa: la empresa. Solo el Propietario.
+# El Propietario lo tiene todo por regla. Ver la estructura y usar la app no son acciones del core: los tiene todo miembro con un acceso.
+
+@issue(#591)
+Rule: Cada rol permite en una unidad lo que dice la matriz aprobada, contando sus accesos en esa unidad y más arriba, y nada más
+
+  @id:companies-74-1
+  Example: La matriz entera, rol por rol y unidad por unidad
+    Given los roles del sistema Propietario, Administrador, Miembro y Lector
+    Then cada uno permite lo que dice la matriz aprobada, y nada más
+    And se comprueba la matriz entera: cada rol, en la raíz, en "Sede Norte" y en "Almacén Norte", contra cada acción en la raíz, en "Sede Norte", en "Almacén Norte" y en "Sede Sur"
+    And las acciones de la matriz y los permisos guardados de cada rol van a la par: ningún permiso nombra una acción que no existe, y toda acción la permite algún rol
+
+@issue(#591)
+Rule: Una persona tiene un solo acceso en cada unidad; cambiar su rol cambia ese acceso
+
+  @id:companies-74-11
+  Example: Dar otro rol en la misma unidad cambia el acceso que ya tenía
+    Given "Ana" es Miembro en "Sede Norte"
+    When le dan Administrador en "Sede Norte"
+    Then tiene un solo acceso en "Sede Norte", ahora de Administrador
+    And puede tener a la vez accesos en otras unidades, uno en cada una
+
+  @id:companies-74-12
+  Example: Dos roles en la misma unidad de antes se quedan en el más fuerte
+    Given "Ana" tiene Miembro y Administrador en "Sede Norte" antes de la migración
+    When se aplica la migración
+    Then le queda solo Administrador en "Sede Norte"
 ```
 
 ## Terms

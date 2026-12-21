@@ -82,7 +82,7 @@ describe('can(): the approved matrix', () => {
     )
   })
 
-  it('each role, on the root, Sede Norte and Almacén Norte, allows what the matrix says and nothing more', () => {
+  it('@id:companies-74-1 each role, on the root, Sede Norte and Almacén Norte, allows what the matrix says and nothing more', () => {
     const wrong = cells().filter(
       ({ roleKey, assignedOn, action, unit, allowed }) =>
         can(accessOf([on(roleKey, assignedOn)]), {

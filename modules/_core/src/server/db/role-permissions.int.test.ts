@@ -57,13 +57,13 @@ async function storedRows() {
 }
 
 describe('the core actions and the system roles’ permissions', () => {
-  it('module.ts declares the eight core actions of decision 1, each with its scope', () => {
+  it('@id:companies-74-1 module.ts declares the eight core actions of decision 1, each with its scope', () => {
     const declared = Object.fromEntries(declaredActions().map(({ key, scope }) => [key, scope]))
 
     expect(declared).toEqual(CORE_ACTIONS)
   })
 
-  it.fails('the four system roles exist after the migrations', async () => {
+  it('@id:companies-74-1 the four system roles exist after the migrations', async () => {
     const { results } = await env.DB_GLOBAL.prepare('SELECT key FROM core_roles ORDER BY key').all<{
       key: string
     }>()
@@ -71,13 +71,13 @@ describe('the core actions and the system roles’ permissions', () => {
     expect(results.map((row) => row.key)).toEqual(SYSTEM_ROLES)
   })
 
-  it.fails('the stored permissions are the approved matrix, row for row', async () => {
+  it('@id:companies-74-1 the stored permissions are the approved matrix, row for row', async () => {
     const rows = await storedRows()
 
     expect(rows.map((row) => `${row.role_key} ${row.action_key}`)).toEqual(ROWS)
   })
 
-  it.fails('every stored permission names a declared core action, with the core prefix', async () => {
+  it('@id:companies-74-1 every stored permission names a declared core action, with the core prefix', async () => {
     const declared = new Set(declaredActions().map((action) => action.key))
     const rows = await storedRows()
 
@@ -89,7 +89,7 @@ describe('the core actions and the system roles’ permissions', () => {
     }
   })
 
-  it.fails('every declared action is held by some system role, the owner’s rule counted', async () => {
+  it('@id:companies-74-1 every declared action is held by some system role, the owner’s rule counted', async () => {
     const declared = declaredActions()
     const held = new Set((await storedRows()).map((row) => row.action_key))
     // The owner holds every action by rule; what only the owner holds is a company action.
@@ -103,7 +103,7 @@ describe('the core actions and the system roles’ permissions', () => {
     for (const action of ownerOnly) expect(action.scope).toBe('company')
   })
 
-  it.fails('a permission without the core prefix, or of a role that does not exist, is refused', async () => {
+  it('@id:companies-74-1 a permission without the core prefix, or of a role that does not exist, is refused', async () => {
     const insert = (roleKey: string, actionKey: string) =>
       env.DB_GLOBAL.prepare(
         'INSERT INTO core_role_permissions (role_key, action_key, created_at) VALUES (?, ?, ?)',
@@ -117,11 +117,12 @@ describe('the core actions and the system roles’ permissions', () => {
 
     await expect(insert('admin', 'units.manage.x')).rejects.toThrow()
     await expect(insert('admin', 'ganado.animals.edit')).rejects.toThrow()
+    await expect(insert('admin', 'CORE.members.view')).rejects.toThrow()
     await expect(insert('auditor', 'core.history.view')).rejects.toThrow()
     await expect(insert('admin', 'core.members.view')).rejects.toThrow()
   })
 
-  it.fails('the data migrations of the roles replay without a second copy of any row', async () => {
+  it('@id:companies-74-1 the data migrations of the roles replay without a second copy of any row', async () => {
     const roles = async () =>
       (
         await env.DB_GLOBAL.prepare('SELECT key FROM core_roles ORDER BY key').all<{

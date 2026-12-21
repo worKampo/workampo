@@ -232,7 +232,8 @@ for (const name of [USERS, COMPANIES])
   })
 
 // The index's main role is the strongest role a member holds on the company's root unit (owner, admin,
-// member, viewer), read from each shard's core_assignments and written in DB_GLOBAL where still empty.
+// member, viewer), read from each shard's core_assignments and written in DB_GLOBAL where still empty. One access
+// per person and unit (#591): a member's roles differ only between units.
 const MAIN_ROLE = '2026-12-19-memberships-main-role'
 
 function withAccesses(dbs) {
@@ -243,7 +244,6 @@ function withAccesses(dbs) {
       ('c1-farm', 'c1', 'c1', 'Farm', 'site', 'c1/c1-farm/', '{}', 1, '${AT}', '${AT}', 'u1'),
       ('c2', 'c2', NULL, NULL, 'company', 'c2/', '{}', 1, '${AT}', '${AT}', 'u2');
     INSERT INTO core_assignments (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES
-      ('a1', 'c1', 'm1', 'member', 'c1', '${AT}'),
       ('a2', 'c1', 'm1', 'owner', 'c1', '${AT}'),
       ('a3', 'c1', 'm2', 'viewer', 'c1', '${AT}'),
       ('a4', 'c1', 'm2', 'admin', 'c1-farm', '${AT}'),

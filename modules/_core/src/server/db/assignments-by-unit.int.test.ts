@@ -87,13 +87,13 @@ async function unitsIn(tenant: string, count: number) {
 }
 
 describe('one access per person and unit', () => {
-  it.fails('Ana with member and admin in Sede Norte keeps only admin', async () => {
+  it('@id:companies-74-12 Ana with member and admin in Sede Norte keeps only admin', async () => {
     expect(await afterDedupe([row('ana member sede-norte'), row('ana admin sede-norte')])).toEqual([
       row('ana admin sede-norte'),
     ])
   })
 
-  it.fails('of three roles on one unit the strongest stays, the owner above all', async () => {
+  it('@id:companies-74-12 of three roles on one unit the strongest stays, the owner above all', async () => {
     expect(
       await afterDedupe([
         row('ana viewer sede-norte'),
@@ -105,7 +105,7 @@ describe('one access per person and unit', () => {
     ).toEqual([row('ana owner sede-norte'), row('bea member finanzas')])
   })
 
-  it.fails('the dedupe touches no single access, another unit, another person nor another company', async () => {
+  it('@id:companies-74-12 the dedupe touches no single access, another unit, another person nor another company', async () => {
     const single = [
       row('ana admin sede-norte'),
       row('ana viewer sede-sur'),
@@ -123,13 +123,13 @@ describe('one access per person and unit', () => {
     )
   })
 
-  it.fails('the dedupe replays on its own result without deleting anything more', async () => {
+  it('@id:companies-74-12 the dedupe replays on its own result without deleting anything more', async () => {
     const once = await afterDedupe([row('ana member sede-norte'), row('ana admin sede-norte')])
 
     expect(await afterDedupe(once)).toEqual(once)
   })
 
-  it.fails('after the migrations a second access of one person on one unit is refused, whatever its role', async () => {
+  it('@id:companies-74-11 after the migrations a second access of one person on one unit is refused, whatever its role', async () => {
     const tenant = `northwind-${crypto.randomUUID()}`
     const [unit = ''] = await unitsIn(tenant, 1)
     await insertAssignment(row(`ana member ${unit}`, tenant))
@@ -143,7 +143,7 @@ describe('one access per person and unit', () => {
     expect(results).toEqual([{ role_key: 'member' }])
   })
 
-  it('one access in each of several units, and the same unit for another person, still fit', async () => {
+  it('@id:companies-74-11 one access in each of several units, and the same unit for another person, still fit', async () => {
     const tenant = `northwind-${crypto.randomUUID()}`
     const [sedeNorte = '', sedeSur = ''] = await unitsIn(tenant, 2)
 
@@ -152,7 +152,7 @@ describe('one access per person and unit', () => {
     await insertAssignment(row(`bea admin ${sedeNorte}`, tenant))
   })
 
-  it.fails('the unique index is on company, person and unit', async () => {
+  it('@id:companies-74-11 the unique index is on company, person and unit', async () => {
     const index = await env.DB_SHARD_1.prepare(
       "SELECT sql FROM sqlite_master WHERE type = 'index' AND name = 'uq_core_assignments__tenant_id_member_id_unit_id'",
     ).first<{ sql: string }>()
