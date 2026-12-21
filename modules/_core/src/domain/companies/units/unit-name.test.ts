@@ -43,6 +43,25 @@ describe('parseUnitName', () => {
   })
 })
 
+// Note 573: «é» as one character or as «e» plus a combining accent.
+const DECOMPOSED = 'Almace\u0301n Norte'
+
+describe('one name however its accent was typed', () => {
+  it('@id:companies-73-4 a name is kept in NFC', () => {
+    expect(parseUnitName(DECOMPOSED)).toEqual({ ok: true, value: 'Almacén Norte' })
+  })
+
+  it('@id:companies-73-8 a kind is kept in NFC', () => {
+    expect(parseUnitKind('A\u0301rea')).toEqual({ ok: true, value: 'Área' })
+  })
+
+  it('@id:companies-73-4 a sibling stored with the accent composed or not takes the name', () => {
+    expect(isNameTaken(DECOMPOSED, { siblings: NORTE })).toBe(true)
+    expect(isNameTaken('almacén norte', { siblings: [{ id: 'an', name: DECOMPOSED }] })).toBe(true)
+    expect(nameKey(DECOMPOSED)).toBe(nameKey('Almacén Norte'))
+  })
+})
+
 describe('parseUnitKind', () => {
   it('@id:companies-73-8 a kind is trimmed, required and holds 40 characters, not 41', () => {
     expect(UNIT_KIND_MAX).toBe(40)

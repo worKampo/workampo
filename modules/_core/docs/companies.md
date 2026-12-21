@@ -875,7 +875,7 @@ Rule: La empresa es siempre la raíz visible del árbol, también sin unidades; 
     Then el selector muestra "Northwind Logistics (toda la empresa)"
     And la fila de "Northwind Logistics" en el árbol no tiene menú ni ficha, y lleva el fondo de la página y no el de la tarjeta
 
-@issue(#73)
+@issue(#573)
 Rule: Una unidad nueva se crea dentro de otra, con un nombre que no se repite en el mismo sitio
 
   @id:companies-73-3
@@ -890,6 +890,7 @@ Rule: Una unidad nueva se crea dentro de otra, con un nombre que no se repite en
     Given estoy creando una unidad dentro de "Sede Norte"
     When escribo el nombre "almacén norte"
     Then veo "Ya hay una unidad con ese nombre en el mismo sitio." y no se crea
+    And tampoco se crea si escribo "Almacén Norte" con la tilde escrita aparte, una «e» y su tilde combinada (nota 573)
     And el mismo nombre dentro de "Sede Sur" sí se puede usar
 
   @id:companies-73-5

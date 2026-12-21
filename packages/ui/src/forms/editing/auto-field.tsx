@@ -2,32 +2,12 @@ import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
 import { cx } from '../../_shared/cx'
 import { Field } from '../field'
 import { Input } from '../input'
-import { leavesToQuestion, normalizer, useMounted } from './auto-field-guard'
-import { AutoFieldSlot } from './auto-field-slot'
+import { leavesToQuestion, normalizer, useMounted } from './auto-field-parts/guard'
+import { AutoFieldSlot } from './auto-field-parts/slot'
+import type { AutoFieldProps, AutoFieldResult } from './auto-field-parts/types'
 import { DataField } from './data-field'
 import { reportMisuse, useEditSurface, usePendingReport } from './edit-surface'
 import { SelfSaving } from './self-saving'
-
-export type AutoFieldResult =
-  | { status: 'saved' }
-  | { status: 'invalid'; error: string }
-  | { status: 'failed' }
-  // The screen asks the person first (a dialog): the saved value comes back, no ✓ and no error.
-  | { status: 'ask' }
-
-export type AutoFieldLabels = { edit: string; hint: string; saved: string }
-
-export type AutoFieldProps = {
-  label: string
-  value: string
-  onSave: (value: string) => Promise<AutoFieldResult> | AutoFieldResult
-  readOnly?: boolean
-  help?: string
-  placeholder?: string
-  maxLength?: number
-  keepSpaces?: boolean
-  labels: AutoFieldLabels
-}
 
 const SAVED_MS = 1500
 
@@ -84,9 +64,9 @@ function EditableAutoField({
   // Typed and not saved: closing the record around it asks first.
   usePendingReport(dirty)
   const showKeys = dirty || error !== null
-  // A refused value shows only Esc.
-  let keys: 'none' | 'esc' | 'both' = 'none'
-  if (showKeys) keys = error ? 'esc' : 'both'
+  // A refused value shows only ✕.
+  let keys: 'none' | 'discard' | 'both' = 'none'
+  if (showKeys) keys = error ? 'discard' : 'both'
 
   const commit = async (raw: string, fromEnter: boolean) => {
     if (saving.current) return
@@ -136,6 +116,16 @@ function EditableAutoField({
     if (result.status === 'saved' && fromEnter) input.current?.blur()
   }
 
+  // Esc and ✕: back to what is saved, saving nothing; the blur that follows is not a leave that saves.
+  const discard = (field: HTMLInputElement) => {
+    setDraft(null)
+    setError(null)
+    latest.current = null
+    escaping.current = true
+    field.blur()
+    escaping.current = false
+  }
+
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter') {
       event.preventDefault()
@@ -145,12 +135,7 @@ function EditableAutoField({
       if (!dirty && error === null) return
       event.preventDefault()
       event.stopPropagation()
-      setDraft(null)
-      setError(null)
-      latest.current = null
-      escaping.current = true
-      event.currentTarget.blur()
-      escaping.current = false
+      discard(event.currentTarget)
     }
   }
 
@@ -169,8 +154,11 @@ function EditableAutoField({
             aria-describedby={cx(control['aria-describedby'], hintId) || undefined}
             className={cx(
               'pe-9 pointer-coarse:pe-3',
-              showKeys && (error ? 'focus:pe-14' : 'focus:pe-23'),
-              showKeys && 'pointer-coarse:focus:pe-3',
+              // On touch too: ✓ and ✕ show there, and the touch padding would hide the text under them.
+              showKeys &&
+                (error
+                  ? 'focus:pe-9.5 pointer-coarse:focus:pe-9.5'
+                  : 'focus:pe-16.5 pointer-coarse:focus:pe-16.5'),
             )}
             onChange={(event) => {
               latest.current = event.target.value
@@ -192,6 +180,12 @@ function EditableAutoField({
             done={done && !dirty}
             labels={labels}
             onEdit={() => input.current?.focus()}
+            onSave={() => {
+              if (input.current) void commit(input.current.value, true)
+            }}
+            onDiscard={() => {
+              if (input.current) discard(input.current)
+            }}
           />
         </div>
       )}

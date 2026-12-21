@@ -3,7 +3,13 @@ import { describe, expect, it, vi } from 'vitest'
 import type { AutoFieldResult } from './test-support/planned.test-support'
 import { loadAutoField } from './test-support/planned.test-support'
 
-const LABELS = { edit: 'Editar', hint: 'Enter guarda', saved: 'Guardado' }
+const LABELS = {
+  edit: 'Editar',
+  hint: 'Enter guarda',
+  saved: 'Guardado',
+  save: 'Guardar',
+  discard: 'Descartar cambios',
+}
 
 describe('AutoField spaces', () => {
   async function save(keepSpaces: boolean) {

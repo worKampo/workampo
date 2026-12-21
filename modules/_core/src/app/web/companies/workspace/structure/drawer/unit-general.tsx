@@ -29,7 +29,13 @@ export function UnitGeneral({
   const { saveName, saveKind } = useUnitSaves({ slug, id: row.id })
   const readOnly = !row.manage
   const parent = placeName(units.items, row.parentId)
-  const labels = { edit: t('record.name_edit'), hint: t('record.hint'), saved: t('record.saved') }
+  const labels = {
+    edit: t('record.name_edit'),
+    hint: t('record.hint'),
+    saved: t('record.saved'),
+    save: t('record.save'),
+    discard: t('record.discard'),
+  }
 
   return (
     <Stack gap="md">

@@ -1,4 +1,4 @@
-import type { AutoFieldResult } from '../auto-field'
+import type { AutoFieldResult } from '../auto-field-parts/types'
 
 export type AutoPickLabels = { saved: string }
 

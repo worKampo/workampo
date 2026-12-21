@@ -1,3 +1,5 @@
+import { personText } from '../../_shared/person-text'
+
 export const UNIT_NAME_MAX = 60
 export const UNIT_KIND_MAX = 40
 
@@ -7,10 +9,10 @@ export type ParsedText =
 
 export type Sibling = { id: string; name: string }
 
-// Trimmed, required and at most `max` characters, counted by code point after trimming. Kept exactly as
-// typed otherwise: markup and any script are plain text.
+// Trimmed and in NFC (`personText`), required and at most `max` characters, counted by code point after that.
+// Kept exactly as typed otherwise: markup and any script are plain text.
 function parseText(text: string, max: number): ParsedText {
-  const value = text.trim()
+  const value = personText(text)
   if (value === '') return { ok: false, reason: 'required' }
   if (Array.from(value).length > max) return { ok: false, reason: 'too_long' }
   return { ok: true, value }
@@ -26,8 +28,9 @@ export function parseUnitKind(text: string): ParsedText {
 
 // What two sibling names share when they collide, kept beside the name so a write can check it: case
 // only is ignored (Spanish lower case, with a final sigma as a sigma, since lowering 'Σ' gives either
-// by its place in the word); an accent makes another name.
-export const nameKey = (name: string) => name.toLocaleLowerCase('es').replaceAll('ς', 'σ')
+// by its place in the word); an accent makes another name, but not the way it was typed (NFC, note 573).
+export const nameKey = (name: string) =>
+  personText(name).toLocaleLowerCase('es').replaceAll('ς', 'σ')
 
 // Whether a sibling already holds `name`. `selfId` is the unit being renamed or moved, which never collides
 // with itself.

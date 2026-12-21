@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { personText } from '../../_shared/person-text'
 import { slugSchema } from '../../_shared/slug'
 
 // C0/C1 controls plus the bidi marks and isolates that can reorder rendered text.
@@ -6,7 +7,7 @@ const FORBIDDEN_CHARS = /[\p{Cc}\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/u
 
 const textSchema = z
   .string()
-  .transform((value) => value.trim().normalize('NFC'))
+  .transform(personText)
   .pipe(
     z
       .string()
