@@ -31,7 +31,7 @@ export function branchReviewable(io) {
 export function sizeLine(count) {
   const line = `PR size: ${count} reviewable files of ${MAX_FILES}.`
   if (count < WARN_FILES) return line
-  return `${line} From ${WARN_FILES} on, cut: finish this layer (or this note of a batch), open the PR with what is done and go on above it (docs/agents/orchestrator.md).`
+  return `${line} From ${WARN_FILES} on, cut: finish this layer and open the PR with what is done (pnpm work pr --part); the next part starts after its merge, with pnpm work resume <n>. In a batch, finish this note and open the PR; the other notes go to a new branch (docs/process/cycle.md#direct-path).`
 }
 
 // Shown after a commit and a Progress update against origin/master as last fetched; never fails
