@@ -1,55 +1,8 @@
-// Ticket #74: the permission rules of the domain as their tests call them. The modules do not exist yet: each is
-// loaded at run time, so the test files compile and only their `it.fails` tests fail until it does. The
-// implementer turns each loader into a plain import of the real module and drops these copies of the types,
-// keeping the shapes of `.work/plan.md`.
-
-export type ActionScope = 'company' | 'unit-and-inside' | 'inside-only'
-export type Action = { key: string; scope: ActionScope }
-export type MembershipStatus = 'active' | 'suspended' | 'leaving'
-export type Assignment = {
-  roleKey: string
-  reach: { kind: 'unit'; path: string; isActive: boolean }
-}
-export type SystemRoles = ReadonlyMap<string, readonly string[]>
-export type MemberAccess = {
-  status: MembershipStatus
-  assignments: readonly Assignment[]
-  roles: SystemRoles
-}
-type Check = { action: Action; unitPath: string }
-type Verdict = { ok: true } | { ok: false; code: string }
-
-type CanModule = {
-  can: (access: MemberAccess, check: Check) => boolean
-  canInside: (access: MemberAccess, check: Check) => boolean
-  holdsAnywhere: (access: MemberAccess, action: Action) => boolean
-  branchesOf: (access: MemberAccess, action: Action) => string[]
-}
-
-export type Target = { memberId: string; isOwner: boolean }
-type HeldAccess = { roleKey: string; unitPath: string }
-export type AccessChange =
-  | { kind: 'give'; target: Target; roleKey: string; unitPath: string }
-  | { kind: 'change'; target: Target; access: HeldAccess; roleKey: string }
-  | { kind: 'remove'; target: Target; access: HeldAccess }
-export type Actor = { memberId: string; access: MemberAccess }
-
-type AccessChangeModule = {
-  checkAccessChange: (actor: Actor, change: AccessChange) => Verdict
-}
-
-type MembershipModule = {
-  rejoinCheck: (existing: MembershipStatus | undefined) => Verdict
-}
-
-async function load<T>(path: string): Promise<T> {
-  const module: T = await import(/* @vite-ignore */ path)
-  return module
-}
-
-export const loadCan = () => load<CanModule>('./can')
-export const loadAccessChange = () => load<AccessChangeModule>('./access-change')
-export const loadMembership = () => load<MembershipModule>('./membership')
+// Ticket #74: the fixtures of the permission rules' tests: «Northwind Logistics» as paths, the core actions and
+// the system roles written out from decision 1, and builders of a member's access.
+import type { Action } from './actions'
+import type { Assignment, MemberAccess, SystemRoles } from './can'
+import type { MembershipStatus } from './membership'
 
 // «Northwind Logistics» as paths: Sede Norte (Almacén Norte, Oficina Norte), Sede Sur (Almacén Sur) and
 // Finanzas. `S` is a sibling whose id is a prefix of Sede Norte's, so a prefix match would read it as inside.

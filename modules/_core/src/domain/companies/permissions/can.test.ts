@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { branchesOf, can, canInside, holdsAnywhere } from './can'
 import {
   ACTIONS,
   ALL_ACTIONS,
@@ -6,7 +7,6 @@ import {
   ALMACEN_SUR,
   accessOf,
   FINANZAS,
-  loadCan,
   OFICINA_NORTE,
   off,
   on,
@@ -82,9 +82,7 @@ describe('can(): the approved matrix', () => {
     )
   })
 
-  it.fails('@id:companies-74-1 each role, on the root, Sede Norte and Almacén Norte, allows what the matrix says and nothing more', async () => {
-    const { can } = await loadCan()
-
+  it('@id:companies-74-1 each role, on the root, Sede Norte and Almacén Norte, allows what the matrix says and nothing more', () => {
     const wrong = cells().filter(
       ({ roleKey, assignedOn, action, unit, allowed }) =>
         can(accessOf([on(roleKey, assignedOn)]), {
@@ -96,8 +94,7 @@ describe('can(): the approved matrix', () => {
     expect(wrong).toEqual([])
   })
 
-  it.fails('@id:companies-74-1 the owner holds every action by rule, though no system role row names it', async () => {
-    const { can } = await loadCan()
+  it('@id:companies-74-1 the owner holds every action by rule, though no system role row names it', () => {
     const owner = accessOf([on('owner', ROOT)], { roles: new Map() })
 
     for (const action of ALL_ACTIONS)
@@ -105,9 +102,7 @@ describe('can(): the approved matrix', () => {
     expect(can(owner, { action: ACTIONS.unitsManage, unitPath: SEDE_NORTE })).toBe(true)
   })
 
-  it.fails('@id:companies-74-1 a role key that is no system role grants nothing, and no assignment is no access', async () => {
-    const { can } = await loadCan()
-
+  it('@id:companies-74-1 a role key that is no system role grants nothing, and no assignment is no access', () => {
     for (const action of ALL_ACTIONS) {
       expect(can(accessOf([on('auditor', ROOT)]), { action, unitPath: SEDE_NORTE })).toBe(false)
       expect(can(accessOf([]), { action, unitPath: SEDE_NORTE })).toBe(false)
@@ -116,8 +111,7 @@ describe('can(): the approved matrix', () => {
 })
 
 describe('can(): the scope of each action', () => {
-  it.fails('@id:companies-74-2 a viewer of the root can no core action on any unit', async () => {
-    const { can } = await loadCan()
+  it('@id:companies-74-2 a viewer of the root can no core action on any unit', () => {
     const viewer = accessOf([on('viewer', ROOT)])
 
     for (const action of ALL_ACTIONS)
@@ -125,8 +119,7 @@ describe('can(): the scope of each action', () => {
         expect(can(viewer, { action, unitPath })).toBe(false)
   })
 
-  it.fails('@id:companies-74-3 an admin of Sede Norte manages people and history in its branch, units only inside it, never the company', async () => {
-    const { can } = await loadCan()
+  it('@id:companies-74-3 an admin of Sede Norte manages people and history in its branch, units only inside it, never the company', () => {
     const admin = accessOf([on('admin', SEDE_NORTE)])
     const people = [
       ACTIONS.membersView,
@@ -149,8 +142,7 @@ describe('can(): the scope of each action', () => {
       expect(can(admin, { action: ACTIONS.companyEdit, unitPath })).toBe(false)
   })
 
-  it.fails('@id:companies-74-4 an admin of the root edits the company and manages every unit but the root, never transfers nor deletes', async () => {
-    const { can } = await loadCan()
+  it('@id:companies-74-4 an admin of the root edits the company and manages every unit but the root, never transfers nor deletes', () => {
     const admin = accessOf([on('admin', ROOT)])
 
     expect(can(admin, { action: ACTIONS.companyEdit, unitPath: ROOT })).toBe(true)
@@ -164,9 +156,7 @@ describe('can(): the scope of each action', () => {
       expect(can(admin, { action, unitPath: ROOT })).toBe(false)
   })
 
-  it.fails('@id:companies-74-4 inside-only never reaches the assignment’s own unit, even for the owner of the root', async () => {
-    const { can } = await loadCan()
-
+  it('@id:companies-74-4 inside-only never reaches the assignment’s own unit, even for the owner of the root', () => {
     expect(
       can(accessOf([on('owner', ROOT)]), { action: ACTIONS.unitsManage, unitPath: ROOT }),
     ).toBe(false)
@@ -178,8 +168,7 @@ describe('can(): the scope of each action', () => {
     ).toBe(false)
   })
 
-  it.fails('@id:companies-74-4 a company action needs an assignment on the root, whatever the role holds below', async () => {
-    const { can } = await loadCan()
+  it('@id:companies-74-4 a company action needs an assignment on the root, whatever the role holds below', () => {
     const belowEverywhere = accessOf([
       on('owner', SEDE_NORTE),
       on('admin', SEDE_SUR),
@@ -190,9 +179,7 @@ describe('can(): the scope of each action', () => {
       expect(can(belowEverywhere, { action, unitPath: ROOT })).toBe(false)
   })
 
-  it.fails('@id:companies-74-3 a sibling whose id is a prefix of the assignment’s is not inside it', async () => {
-    const { can } = await loadCan()
-
+  it('@id:companies-74-3 a sibling whose id is a prefix of the assignment’s is not inside it', () => {
     expect(
       can(accessOf([on('admin', S)]), { action: ACTIONS.membersView, unitPath: SEDE_NORTE }),
     ).toBe(false)
@@ -203,8 +190,7 @@ describe('can(): the scope of each action', () => {
 })
 
 describe('can(): union, inactive units and the membership', () => {
-  it.fails('@id:companies-74-5 a viewer of the root and admin of Sede Sur is admin in Sede Sur and Almacén Sur, only sees elsewhere', async () => {
-    const { can } = await loadCan()
+  it('@id:companies-74-5 a viewer of the root and admin of Sede Sur is admin in Sede Sur and Almacén Sur, only sees elsewhere', () => {
     const both = accessOf([on('viewer', ROOT), on('admin', SEDE_SUR)])
 
     expect(can(both, { action: ACTIONS.membersInvite, unitPath: SEDE_SUR })).toBe(true)
@@ -216,8 +202,7 @@ describe('can(): union, inactive units and the membership', () => {
         expect(can(both, { action, unitPath })).toBe(false)
   })
 
-  it.fails('@id:companies-74-5 the order of the assignments changes nothing', async () => {
-    const { can } = await loadCan()
+  it('@id:companies-74-5 the order of the assignments changes nothing', () => {
     const one = accessOf([on('viewer', ROOT), on('admin', SEDE_SUR)])
     const other = accessOf([on('admin', SEDE_SUR), on('viewer', ROOT)])
 
@@ -226,8 +211,7 @@ describe('can(): union, inactive units and the membership', () => {
         expect(can(one, { action, unitPath })).toBe(can(other, { action, unitPath }))
   })
 
-  it.fails('@id:companies-74-6 an admin of an inactive Sede Norte has no permission, not even in Almacén Norte', async () => {
-    const { can } = await loadCan()
+  it('@id:companies-74-6 an admin of an inactive Sede Norte has no permission, not even in Almacén Norte', () => {
     const admin = accessOf([off('admin', SEDE_NORTE)])
 
     for (const action of ALL_ACTIONS)
@@ -235,16 +219,14 @@ describe('can(): union, inactive units and the membership', () => {
         expect(can(admin, { action, unitPath })).toBe(false)
   })
 
-  it.fails('@id:companies-74-6 an inactive assignment takes nothing from an active one', async () => {
-    const { can } = await loadCan()
+  it('@id:companies-74-6 an inactive assignment takes nothing from an active one', () => {
     const access = accessOf([off('admin', SEDE_NORTE), on('admin', ROOT)])
 
     expect(can(access, { action: ACTIONS.membersView, unitPath: ALMACEN_NORTE })).toBe(true)
   })
 
   for (const status of ['suspended', 'leaving'] as const)
-    it.fails(`@id:companies-74-7 a ${status} membership can no action anywhere, even as owner of the root`, async () => {
-      const { can } = await loadCan()
+    it(`@id:companies-74-7 a ${status} membership can no action anywhere, even as owner of the root`, () => {
       const access = accessOf([on('owner', ROOT), on('admin', SEDE_NORTE)], { status })
 
       for (const action of ALL_ACTIONS)
@@ -254,8 +236,7 @@ describe('can(): union, inactive units and the membership', () => {
 })
 
 describe('canInside, holdsAnywhere and branchesOf', () => {
-  it.fails('@id:companies-74-3 canInside: an admin of Sede Norte creates inside Sede Norte and below, not inside the root nor Sede Sur', async () => {
-    const { canInside } = await loadCan()
+  it('@id:companies-74-3 canInside: an admin of Sede Norte creates inside Sede Norte and below, not inside the root nor Sede Sur', () => {
     const admin = accessOf([on('admin', SEDE_NORTE)])
 
     for (const unitPath of [SEDE_NORTE, ALMACEN_NORTE, OFICINA_NORTE])
@@ -264,17 +245,13 @@ describe('canInside, holdsAnywhere and branchesOf', () => {
       expect(canInside(admin, { action: ACTIONS.unitsManage, unitPath })).toBe(false)
   })
 
-  it.fails('@id:companies-74-4 canInside: an admin of the root creates inside the root', async () => {
-    const { canInside } = await loadCan()
-
+  it('@id:companies-74-4 canInside: an admin of the root creates inside the root', () => {
     expect(
       canInside(accessOf([on('admin', ROOT)]), { action: ACTIONS.unitsManage, unitPath: ROOT }),
     ).toBe(true)
   })
 
-  it.fails('@id:companies-74-6 canInside: nothing from an inactive unit nor without an active membership', async () => {
-    const { canInside } = await loadCan()
-
+  it('@id:companies-74-6 canInside: nothing from an inactive unit nor without an active membership', () => {
     expect(
       canInside(accessOf([off('admin', SEDE_NORTE)]), {
         action: ACTIONS.unitsManage,
@@ -289,9 +266,7 @@ describe('canInside, holdsAnywhere and branchesOf', () => {
     ).toBe(false)
   })
 
-  it.fails('@id:companies-74-9 holdsAnywhere: an admin of a branch holds the people actions, a member or a viewer none', async () => {
-    const { holdsAnywhere } = await loadCan()
-
+  it('@id:companies-74-9 holdsAnywhere: an admin of a branch holds the people actions, a member or a viewer none', () => {
     expect(holdsAnywhere(accessOf([on('admin', SEDE_NORTE)]), ACTIONS.membersView)).toBe(true)
     expect(holdsAnywhere(accessOf([on('admin', ALMACEN_NORTE)]), ACTIONS.membersView)).toBe(true)
     for (const roleKey of ['member', 'viewer'])
@@ -300,15 +275,11 @@ describe('canInside, holdsAnywhere and branchesOf', () => {
     expect(holdsAnywhere(accessOf([on('admin', SEDE_NORTE)]), ACTIONS.companyTransfer)).toBe(false)
   })
 
-  it.fails('@id:companies-74-8 holdsAnywhere: an assignment on an inactive unit holds nothing', async () => {
-    const { holdsAnywhere } = await loadCan()
-
+  it('@id:companies-74-8 holdsAnywhere: an assignment on an inactive unit holds nothing', () => {
     expect(holdsAnywhere(accessOf([off('admin', SEDE_NORTE)]), ACTIONS.membersView)).toBe(false)
   })
 
-  it.fails('@id:companies-74-21 branchesOf: the paths where the caller sees people, only on active units', async () => {
-    const { branchesOf } = await loadCan()
-
+  it('@id:companies-74-21 branchesOf: the paths where the caller sees people, only on active units', () => {
     expect(branchesOf(accessOf([on('admin', SEDE_NORTE)]), ACTIONS.membersView)).toEqual([
       SEDE_NORTE,
     ])
@@ -326,9 +297,7 @@ describe('canInside, holdsAnywhere and branchesOf', () => {
     expect(branchesOf(accessOf([on('owner', ROOT)]), ACTIONS.membersView)).toEqual([ROOT])
   })
 
-  it.fails('@id:companies-74-21 branchesOf: none for a member, a viewer, or a membership that is not active', async () => {
-    const { branchesOf } = await loadCan()
-
+  it('@id:companies-74-21 branchesOf: none for a member, a viewer, or a membership that is not active', () => {
     expect(
       branchesOf(accessOf([on('member', ROOT), on('viewer', SEDE_NORTE)]), ACTIONS.membersView),
     ).toEqual([])
