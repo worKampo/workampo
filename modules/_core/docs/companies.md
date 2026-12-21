@@ -962,6 +962,28 @@ Rule: Desactivar una unidad desactiva lo que tiene dentro, dice quién pierde el
     Then ni "Sede Norte" ni lo que tiene dentro se pueden elegir en el selector de unidad
     And "Almacén Norte" no ofrece "Reactivar" mientras "Sede Norte" siga desactivada
 
+@issue(#586)
+Rule: Mover o desactivar se confirma solo si lo que cambia sigue siendo lo que el diálogo enseñó; si no, nada cambia y el diálogo enseña lo nuevo para volver a confirmar
+
+  @id:companies-586-1
+  Example: Mover se rechaza si quién pierde o gana el acceso cambió mientras decidía, y se confirma con lo nuevo
+    Given 1 persona tiene acceso solo en "Sede Norte"
+    And he elegido "Sede Sur" como nuevo lugar de "Almacén Norte" y el diálogo dice que esa persona pierde el acceso
+    And otra persona mueve "Sede Sur" dentro de "Sede Norte"
+    When pulso "Mover"
+    Then "Almacén Norte" sigue dentro de "Sede Norte" y el diálogo dice "La estructura ha cambiado mientras decidías. Revisa lo que cambia ahora y vuelve a confirmar."
+    And el diálogo ya no dice que esa persona pierda el acceso
+    And al pulsar "Mover" otra vez, "Almacén Norte" pasa a estar dentro de "Sede Sur"
+
+  @id:companies-586-2
+  Example: Desactivar se rechaza si lo que se apaga cambió mientras decidía, y se confirma con lo nuevo
+    Given el diálogo "¿Desactivar Sede Norte?" dice que "Sede Norte" y las 2 unidades que tiene dentro dejan de dar acceso
+    And otra persona mueve "Finanzas" dentro de "Sede Norte"
+    When pulso "Desactivar"
+    Then no se desactiva nada y el diálogo dice "La estructura ha cambiado mientras decidías. Revisa lo que cambia ahora y vuelve a confirmar."
+    And el diálogo dice ahora que se apagan "Sede Norte" y las 3 unidades que tiene dentro
+    And al confirmar otra vez se desactivan las cuatro
+
 @issue(#73)
 Rule: La empresa es la raíz del árbol: nadie la renombra, la mueve ni la desactiva desde aquí
 

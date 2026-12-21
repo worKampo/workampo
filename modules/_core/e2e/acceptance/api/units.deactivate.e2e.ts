@@ -1,15 +1,6 @@
 import { expect, test } from '@playwright/test'
-import {
-  addMember,
-  context,
-  expectProblem,
-  isStaging,
-  ownCompany,
-  ownNorthwind,
-  snapshot,
-  units,
-  unitsApi,
-} from './units.test-support'
+import { addMember, expectProblem, isStaging, ownCompany, ownNorthwind } from './units.test-support'
+import { context, snapshot, units, unitsApi } from './units-api.test-support'
 
 // Ticket #73: what the units API does when deactivating and reactivating. «Northwind Logistics» has Sede Norte
 // (Almacén Norte, Oficina Norte), Sede Sur (Almacén Sur) and Finanzas, made through the API by their owner. The

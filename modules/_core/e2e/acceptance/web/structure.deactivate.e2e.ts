@@ -1,5 +1,10 @@
 import { expect, test } from '@playwright/test'
-import { deactivateBranch, reactivateUnit, signedInAs } from './structure.deactivate.test-support'
+import {
+  deactivateBranch,
+  moveUnit,
+  reactivateUnit,
+  signedInAs,
+} from './structure.deactivate.test-support'
 import {
   figures,
   openRecord,
@@ -200,4 +205,40 @@ test('@id:companies-73-20 whoever had their only access in Almacén Norte sees �
     person.page.getByRole('heading', { name: 'Ya no tienes acceso en Northwind Logistics' }),
   ).toHaveCount(0)
   await person.context.close()
+})
+
+test('@id:companies-586-2 «Desactivar» is refused when what turns off changed while deciding, and confirms with the new preview', async ({
+  page,
+}) => {
+  const { company, tree } = await ownNorthwind(page)
+  if (!tree) throw new Error('no tree')
+  await openStructure(page, company.slug)
+  await rowMenu(page, 'Sede Norte').click()
+  await page.getByRole('menuitem', { name: 'Desactivar…' }).click()
+  const dialog = page.getByRole('alertdialog', { name: '¿Desactivar Sede Norte?' })
+  await expect(dialog).toContainText(
+    'Sede Norte y las 2 unidades que tiene dentro dejan de dar acceso.',
+  )
+
+  // Another person moves Finanzas inside Sede Norte while the dialog is open.
+  await moveUnit(page.request, { slug: company.slug, id: tree.finanzas, parentId: tree.sedeNorte })
+  await dialog.getByRole('button', { name: 'Desactivar', exact: true }).click()
+
+  await expect(dialog).toBeVisible()
+  await expect(dialog).toContainText(
+    'La estructura ha cambiado mientras decidías. Revisa lo que cambia ahora y vuelve a confirmar.',
+  )
+  await expect(dialog).toContainText(
+    'Sede Norte y las 3 unidades que tiene dentro dejan de dar acceso.',
+  )
+  await expect(toast(page, 'Sede Norte desactivada')).toHaveCount(0)
+  const mid = await units(page.request, company.slug)
+  expect(mid.length).toBe(7)
+
+  await dialog.getByRole('button', { name: 'Desactivar', exact: true }).click()
+
+  await expect(toast(page, 'Sede Norte desactivada')).toBeVisible()
+  for (const name of ['Sede Norte', 'Almacén Norte', 'Oficina Norte', 'Finanzas'])
+    await expect(unitRow(page, name)).toHaveCount(0)
+  await expect(unitRow(page, 'Sede Sur')).toBeVisible()
 })

@@ -1,5 +1,6 @@
 import { type APIRequestContext, expect, request, test } from '@playwright/test'
 import { FAKE_VALID_CODE, newEmail } from '../../../../../e2e/support/acceptance-support'
+import { unitsApi } from './units-api.test-support'
 
 // Ticket #73: the units API as a signed-in person calls it, «Northwind Logistics» made through it by its owner, and
 // what no endpoint writes yet (the roles of other people, an inactive unit) written into the local databases.
@@ -19,14 +20,6 @@ const random = () => crypto.randomUUID().slice(0, 8)
 
 type Company = { id: string; slug: string; name: string }
 type Role = 'owner' | 'admin' | 'member' | 'viewer'
-type UnitRow = {
-  id: string
-  parentId: string | null
-  name: string
-  kind: string
-  isActive: boolean
-  admins?: unknown
-}
 type Tree = Record<
   'sedeNorte' | 'almacenNorte' | 'oficinaNorte' | 'sedeSur' | 'almacenSur' | 'finanzas',
   string
@@ -62,46 +55,6 @@ export async function expectProblem(
 ) {
   expect(response.status()).toBe(status)
   expect(await response.json()).toMatchObject({ code })
-}
-
-const unitsPath = (slug: string, path = '') => `/api/t/${slug}/units${path}`
-
-// The units API of a company, for the person signed in on `api`.
-export function unitsApi(api: APIRequestContext, slug: string) {
-  return {
-    list: () => api.get(unitsPath(slug)),
-    // A fresh Idempotency-Key each time, unless the caller passes one (a retry).
-    create: (data: Record<string, unknown>, key: string = crypto.randomUUID()) =>
-      api.post(unitsPath(slug), { headers: { 'Idempotency-Key': key }, data }),
-    update: (id: string, data: Record<string, unknown>) =>
-      api.patch(unitsPath(slug, `/${id}`), { data }),
-    move: (id: string, parentId: string) =>
-      api.post(unitsPath(slug, `/${id}/move`), { data: { parentId } }),
-    preview: (id: string, parentId: string) =>
-      api.get(unitsPath(slug, `/${id}/move-preview?parentId=${parentId}`)),
-    access: (id: string) => api.get(unitsPath(slug, `/${id}/access`)),
-    // What deactivating a unit changes: the units that stop giving access and the people who lose it.
-    deactivatePreview: (id: string) => api.get(unitsPath(slug, `/${id}/deactivate-preview`)),
-    deactivate: (id: string) => api.post(unitsPath(slug, `/${id}/deactivate`), { data: {} }),
-    reactivate: (id: string) => api.post(unitsPath(slug, `/${id}/reactivate`), { data: {} }),
-  }
-}
-
-// The company's own context: its name and the role of the person, what every company page asks first.
-export const context = (api: APIRequestContext, slug: string) => api.get(`/api/t/${slug}/`)
-
-export async function units(api: APIRequestContext, slug: string) {
-  const response = await api.get(unitsPath(slug))
-  expect(response.status()).toBe(200)
-
-  return ((await response.json()) as { items: UnitRow[] }).items
-}
-
-// The tree as a comparable snapshot: who is where, with which name and kind, and whether it is active.
-export async function snapshot(api: APIRequestContext, slug: string) {
-  return (await units(api, slug))
-    .map(({ id, parentId, name, kind, isActive }) => ({ id, parentId, name, kind, isActive }))
-    .sort((a, b) => a.id.localeCompare(b.id))
 }
 
 export async function made(
