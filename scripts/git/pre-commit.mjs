@@ -19,9 +19,10 @@ const TURBO_INPUT = /^((apps|packages|modules|e2e)\/|[^/]+\.(json|ya?ml|cjs|mjs|
 // tsconfig.base.json, biome.json…) belongs to no workspace, so the filter would select none.
 const WORKSPACE_FILE = /^(apps|packages|modules)\//
 // What every test of a workspace builds on without importing it as a source: its Vitest config, its
-// setup files and the shared test helpers. A change there runs the workspace's whole suite.
+// setup files, the shared test helpers, and its CSS, which tests read with fs (tokens.css), out of
+// the reach of Vitest --changed. A change there runs the workspace's whole suite.
 const SHARED_TEST_FILE =
-  /(^|\/)(vitest\.config\.[cm]?[jt]s|test\/setup\.[cm]?[jt]sx?)$|\/_shared\/testing\//
+  /(^|\/)(vitest\.config\.[cm]?[jt]s|test\/setup\.[cm]?[jt]sx?)$|\/_shared\/testing\/|\.css$/
 
 // What `pnpm check:repo` runs except the scripts' tests: each one reads the whole repo in a few seconds.
 const REPO_CHECKS = [

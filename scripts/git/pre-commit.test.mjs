@@ -114,8 +114,9 @@ test('a commit in one workspace runs only the tests its staged files reach, afte
   ])
 })
 
-test('a shared test file (setup, Vitest config, _shared/testing) runs the whole suite of its workspace', () => {
+test('a shared test file (setup, Vitest config, _shared/testing, CSS) runs the whole suite of its workspace', () => {
   for (const file of [
+    'packages/ui/src/styles/tokens.css',
     'modules/_core/vitest.config.ts',
     'packages/ui/test/setup.ts',
     'apps/api/test/setup.ts',
