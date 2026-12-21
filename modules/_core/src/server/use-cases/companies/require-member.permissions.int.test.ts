@@ -34,7 +34,7 @@ const setMembership = (memberId: string, status: string) =>
     .run()
 
 describe('the access, read on every request', () => {
-  it('an admin of Sede Norte whose access is removed loses it on the next request, session open', async () => {
+  it('@id:companies-74-10 an admin of Sede Norte whose access is removed loses it on the next request, session open', async () => {
     const { company, tree, admin } = await northwindWithBranchAdmin()
     const api = unitsApi(admin.token, company.slug)
     expect((await api.access(tree.almacenNorte.id)).status).toBe(200)
@@ -50,7 +50,7 @@ describe('the access, read on every request', () => {
     expect((await api.list()).status).toBe(200)
   })
 
-  it('an access given back counts again on the next request', async () => {
+  it('@id:companies-74-10 an access given back counts again on the next request', async () => {
     const { company, tree, admin } = await northwindWithBranchAdmin()
     const api = unitsApi(admin.token, company.slug)
     await removeAssignment(admin.memberId, tree.sedeNorte.id)

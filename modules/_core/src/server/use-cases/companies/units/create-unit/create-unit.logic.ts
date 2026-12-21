@@ -48,10 +48,15 @@ export async function createUnit(
   const tree = await unitTreeRepo(env, shardId)
   const scope = callerScope(access)
 
-  // The unit this key created, if any, as the answer.
-  const replayOf = (stored: { id: string; bodyHash: string | null } | undefined) => {
+  // The unit this key created, if any, as the answer. Read before the caller's own check, a replay
+  // answers only while the caller can still create in its parent: a removed access counts at once.
+  const replayOf = (
+    stored: { id: string; bodyHash: string | null } | undefined,
+    parent?: { path: string },
+  ) => {
     if (!stored) return undefined
     if (stored.bodyHash !== bodyHash) throw new CompaniesError('companies.idempotency_mismatch')
+    if (parent) scope.require(manageInside(parent.path))
 
     return rowIn(env, { company, scope, id: stored.id })
   }
@@ -66,7 +71,7 @@ export async function createUnit(
 
   // The first read is one batch; a parent that moved is read again on its own.
   const first = await tree.placeIn({ tenantId, idempotencyKey, parentId: input.parentId })
-  const stored = await replayOf(first.stored)
+  const stored = await replayOf(first.stored, first.parent)
   if (stored) return stored
   const placeOf = async () => {
     const parent = found(await tree.find({ tenantId, id: input.parentId }))
