@@ -1,31 +1,10 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
-import { addMember, ownCompany } from '../units/units.test-support'
+import { addMember, ownCompany } from '../../units/units.test-support'
+import { shardMemberWritesRepo } from './shard-member-writes.d1.repo'
 
 // Ticket #591: the writes on a member in the shard #594 will use: «leaving» and the removal. Each stays inside
 // its company and says whether it wrote.
-//
-// The writes do not exist yet: the repo is loaded at run time, so the tests compile and only their `it.fails`
-// tests fail until they do. The implementer turns the loader into a plain import, and keeps the shape below as
-// the one place to adapt if the final signatures differ.
-
-type ShardMemberWrites = {
-  setLeaving: (input: {
-    tenantId: string
-    memberId: string
-    at: string
-    by: string
-  }) => Promise<boolean>
-  remove: (input: { tenantId: string; memberId: string }) => Promise<boolean>
-}
-
-async function loadShardMemberWrites() {
-  const path = './shard-member.d1.repo'
-  const module: {
-    shardMemberRepo: (dbs: typeof env, shardId: string) => Promise<ShardMemberWrites>
-  } = await import(/* @vite-ignore */ path)
-  return module
-}
 
 // The member's row in the shard, in any company.
 async function shardMemberRow(memberId: string) {
@@ -42,13 +21,13 @@ const LATER = '2026-12-22T10:00:00.000Z'
 async function companyWithBea() {
   const { owner, company } = await ownCompany('Northwind Logistics')
   const bea = await addMember(company, { name: 'Bea', roles: [] })
-  const repo = await (await loadShardMemberWrites()).shardMemberRepo(env, SHARD)
+  const repo = await shardMemberWritesRepo(env, SHARD)
 
   return { owner, company, bea, repo }
 }
 
 describe('shardMemberRepo.setLeaving', () => {
-  it.fails('turns the member to leaving, with when and who', async () => {
+  it('turns the member to leaving, with when and who', async () => {
     const { owner, company, bea, repo } = await companyWithBea()
 
     const wrote = await repo.setLeaving({
@@ -67,7 +46,7 @@ describe('shardMemberRepo.setLeaving', () => {
     })
   })
 
-  it.fails('writes nothing when called for another company', async () => {
+  it('writes nothing when called for another company', async () => {
     const { owner, bea, repo } = await companyWithBea()
     const other = await ownCompany('Contoso')
 
@@ -84,7 +63,7 @@ describe('shardMemberRepo.setLeaving', () => {
 })
 
 describe('shardMemberRepo.remove', () => {
-  it.fails('removes the member of that company only, and says whether it removed one', async () => {
+  it('removes the member of that company only, and says whether it removed one', async () => {
     const { company, bea, repo } = await companyWithBea()
     const other = await ownCompany('Contoso')
 

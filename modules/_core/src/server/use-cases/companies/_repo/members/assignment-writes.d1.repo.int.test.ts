@@ -1,39 +1,12 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
-import { addMember, type Company, ownCompany, seedNorthwind } from '../units/units.test-support'
+import { addMember, type Company, ownCompany, seedNorthwind } from '../../units/units.test-support'
+import { assignmentWritesRepo } from './assignment-writes.d1.repo'
 
 // Ticket #591, E11: the writes of accesses #593 and #594 will use, with no logic of who may write them. One
 // access per person and unit: giving a role on a unit where the person already has one changes it (an upsert on
 // company + person + unit), and writes nothing when the role is the same. Every write stays inside its company
 // and says whether it wrote.
-//
-// The writes do not exist yet: the repo is loaded at run time, so the tests compile and only their `it.fails`
-// tests fail until they do. The implementer turns the loader into a plain import, and keeps the shape below as
-// the one place to adapt if the final signatures differ.
-
-type AssignmentWrites = {
-  upsert: (input: {
-    tenantId: string
-    memberId: string
-    unitId: string
-    roleKey: string
-    at: string
-  }) => Promise<boolean>
-  remove: (input: { tenantId: string; memberId: string; unitId: string }) => Promise<boolean>
-  removeOfMemberBefore: (input: {
-    tenantId: string
-    memberId: string
-    before: string
-  }) => Promise<boolean>
-}
-
-async function loadAssignmentWrites() {
-  const path = './assignment.d1.repo'
-  const module: {
-    assignmentRepo: (dbs: typeof env, shardId: string) => Promise<AssignmentWrites>
-  } = await import(/* @vite-ignore */ path)
-  return module
-}
 
 // The member's accesses in the shard, by unit, each with its id, role and when it was created.
 async function accessRows(company: Company, memberId: string) {
@@ -61,13 +34,13 @@ async function northwind() {
       { role: 'viewer', unitId: tree.sedeSur.id },
     ],
   })
-  const repo = await (await loadAssignmentWrites()).assignmentRepo(env, SHARD)
+  const repo = await assignmentWritesRepo(env, SHARD)
 
   return { company, tree, ana, repo }
 }
 
 describe('assignmentRepo.upsert', () => {
-  it.fails('gives an access where the person had none, created at the given instant', async () => {
+  it('gives an access where the person had none, created at the given instant', async () => {
     const { company, tree, ana, repo } = await northwind()
 
     const wrote = await repo.upsert({
@@ -84,7 +57,7 @@ describe('assignmentRepo.upsert', () => {
     ).toEqual(expect.objectContaining({ role_key: 'viewer', created_at: LATER }))
   })
 
-  it.fails('@id:companies-74-11 Ana, member in Sede Norte, given admin there keeps one access, now admin, and her other accesses one each', async () => {
+  it('@id:companies-74-11 Ana, member in Sede Norte, given admin there keeps one access, now admin, and her other accesses one each', async () => {
     const { company, tree, ana, repo } = await northwind()
     const before = await accessRows(company, ana.memberId)
     const sedeNorte = before.find((row) => row.unit_id === tree.sedeNorte.id)
@@ -108,7 +81,7 @@ describe('assignmentRepo.upsert', () => {
     expect(after).toHaveLength(2)
   })
 
-  it.fails('@id:companies-74-11 the same role again writes nothing and leaves the access as it was', async () => {
+  it('@id:companies-74-11 the same role again writes nothing and leaves the access as it was', async () => {
     const { company, tree, ana, repo } = await northwind()
     const before = await accessRows(company, ana.memberId)
 
@@ -124,7 +97,7 @@ describe('assignmentRepo.upsert', () => {
     expect(await accessRows(company, ana.memberId)).toEqual(before)
   })
 
-  it.fails('@id:companies-74-11 the same unit for another person and the same person in another company stay apart', async () => {
+  it('@id:companies-74-11 the same unit for another person and the same person in another company stay apart', async () => {
     const { company, tree, ana, repo } = await northwind()
     const bea = await addMember(company, {
       name: 'Bea',
@@ -149,7 +122,7 @@ describe('assignmentRepo.upsert', () => {
 })
 
 describe('assignmentRepo.remove', () => {
-  it.fails('removes only that access, and says whether it removed one', async () => {
+  it('removes only that access, and says whether it removed one', async () => {
     const { company, tree, ana, repo } = await northwind()
     const input = { tenantId: company.id, memberId: ana.memberId, unitId: tree.sedeNorte.id }
 
@@ -160,7 +133,7 @@ describe('assignmentRepo.remove', () => {
     ])
   })
 
-  it.fails('removes nothing when called for another company', async () => {
+  it('removes nothing when called for another company', async () => {
     const { company, tree, ana, repo } = await northwind()
     const other = await northwind()
     const before = await accessRows(company, ana.memberId)
@@ -177,7 +150,7 @@ describe('assignmentRepo.remove', () => {
 })
 
 describe('assignmentRepo.removeOfMemberBefore', () => {
-  it.fails('removes the member’s accesses created before the instant, and keeps the later ones and everyone else’s', async () => {
+  it('removes the member’s accesses created before the instant, and keeps the later ones and everyone else’s', async () => {
     const { company, tree, ana, repo } = await northwind()
     const bea = await addMember(company, {
       name: 'Bea',
@@ -212,7 +185,7 @@ describe('assignmentRepo.removeOfMemberBefore', () => {
     expect(await accessRows(company, bea.memberId)).toHaveLength(1)
   })
 
-  it.fails('removes nothing a second time, nor when called for another company', async () => {
+  it('removes nothing a second time, nor when called for another company', async () => {
     const { company, ana, repo } = await northwind()
     const other = await northwind()
     const before = await accessRows(company, ana.memberId)

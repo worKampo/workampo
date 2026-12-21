@@ -83,7 +83,7 @@ export async function assignmentRepo(env: { DB_GLOBAL: D1Database }, shardId: st
     inBranch: ({ tenantId, path }: { tenantId: string; path: string }) =>
       holders(tenantId, sql`substr(${units.path}, 1, length(${path})) = ${path}`),
 
-    // At most four rows: the unique index allows one per role on a unit.
+    // At most one row: one access per person and unit (#591).
     rolesOnUnit: ({
       tenantId,
       memberId,

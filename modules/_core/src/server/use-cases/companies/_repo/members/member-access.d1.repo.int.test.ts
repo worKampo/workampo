@@ -1,41 +1,16 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
-import type { MemberAccess, SystemRoles } from '#domain/companies/permissions/can'
 import { addMember as addToCompany, assign } from '../../copies/copies.rows.test-support'
+import { readMemberAccess } from '../../member-access'
 import { deactivateApi } from '../../units/deactivate-unit/deactivate-unit.test-support'
 import { addMember, ownCompany, rootOf, seedNorthwind } from '../../units/units.test-support'
+import { memberAccessRepo } from './member-access.d1.repo'
+import { systemRoles } from './system-roles.d1.repo'
 
 // Ticket #591: the single read point of a member's access, what `can()` of #74 receives. One batch in the
 // shard reads the member of a user in the company, with the role, the unit path and the unit state of each of
 // their accesses; the system roles come from DB_GLOBAL once per binding (once per Worker instance). A person's
 // accesses are never kept between calls.
-//
-// The read point does not exist yet: it is loaded at run time, so the tests compile and only their `it.fails`
-// tests fail until it does. The implementer turns the loader into a plain import, and keeps the shape below as
-// the one place to adapt if the final signatures differ.
-
-type Dbs = typeof env
-
-type MemberAccessModule = {
-  systemRoles: (dbs: Dbs) => Promise<SystemRoles>
-  memberAccessRepo: (
-    dbs: Dbs,
-    shardId: string,
-  ) => Promise<{
-    // The member of the user in the company and their accesses; undefined with no member.
-    read: (input: { tenantId: string; userId: string }) => Promise<{ memberId: string } | undefined>
-  }>
-  readMemberAccess: (
-    dbs: Dbs,
-    input: { tenantId: string; shardId: string; userId: string },
-  ) => Promise<{ memberId: string; access: MemberAccess } | undefined>
-}
-
-async function loadMemberAccess() {
-  const path = './member-access.d1.repo'
-  const module: MemberAccessModule = await import(/* @vite-ignore */ path)
-  return module
-}
 
 // DB_GLOBAL behind a binding of its own that counts the statements prepared on it, and fails them while
 // `failing` is set: a fresh binding is a fresh Worker instance for the system roles' memo.
@@ -88,8 +63,7 @@ async function northwind() {
 }
 
 describe('readMemberAccess', () => {
-  it.fails('gives a member’s id, status and accesses, each with its role, unit path and state, and the system roles', async () => {
-    const { readMemberAccess } = await loadMemberAccess()
+  it('gives a member’s id, status and accesses, each with its role, unit path and state, and the system roles', async () => {
     const { company, tree, bea } = await northwind()
 
     const read = await readMemberAccess(env, {
@@ -109,8 +83,7 @@ describe('readMemberAccess', () => {
     expect([...(read?.access.roles.get('admin') ?? [])].sort()).toEqual(ADMIN_ACTIONS)
   })
 
-  it.fails('the system roles hold only the administrator’s six actions; member, viewer and owner have no entry', async () => {
-    const { readMemberAccess } = await loadMemberAccess()
+  it('the system roles hold only the administrator’s six actions; member, viewer and owner have no entry', async () => {
     const { company, bea } = await northwind()
 
     const read = await readMemberAccess(env, {
@@ -126,8 +99,7 @@ describe('readMemberAccess', () => {
     expect(roles?.has('owner')).toBe(false)
   })
 
-  it.fails('gives the owner their access on the root', async () => {
-    const { readMemberAccess } = await loadMemberAccess()
+  it('gives the owner their access on the root', async () => {
     const { owner, company } = await northwind()
 
     const read = await readMemberAccess(env, {
@@ -142,8 +114,7 @@ describe('readMemberAccess', () => {
     ])
   })
 
-  it.fails('a member with no access reads active with no assignments', async () => {
-    const { readMemberAccess } = await loadMemberAccess()
+  it('a member with no access reads active with no assignments', async () => {
     const { company } = await northwind()
     const luis = await addMember(company, { name: 'Luis', roles: [] })
 
@@ -159,8 +130,7 @@ describe('readMemberAccess', () => {
     })
   })
 
-  it.fails('undefined for a person of another company and for a user with no member', async () => {
-    const { readMemberAccess } = await loadMemberAccess()
+  it('undefined for a person of another company and for a user with no member', async () => {
     const { company } = await northwind()
     const other = await northwind()
 
@@ -188,8 +158,7 @@ describe('readMemberAccess', () => {
     ).toBeDefined()
   })
 
-  it.fails('no access of the same person in another company leaks into this one', async () => {
-    const { readMemberAccess } = await loadMemberAccess()
+  it('no access of the same person in another company leaks into this one', async () => {
     const { company, tree, bea } = await northwind()
     const other = await northwind()
     const elsewhere = await addToCompany(other.company.id, bea.userId)
@@ -227,8 +196,7 @@ describe('readMemberAccess', () => {
     )
   })
 
-  it.fails('E6: an access on Almacén Norte reads inactive once Sede Norte is deactivated', async () => {
-    const { readMemberAccess } = await loadMemberAccess()
+  it('E6: an access on Almacén Norte reads inactive once Sede Norte is deactivated', async () => {
     const { owner, company, tree } = await northwind()
     const marta = await addMember(company, {
       name: 'Marta',
@@ -254,8 +222,7 @@ describe('readMemberAccess', () => {
     )
   })
 
-  it.fails('a member leaving in the shard reads leaving, though the membership in DB_GLOBAL still reads active', async () => {
-    const { readMemberAccess } = await loadMemberAccess()
+  it('a member leaving in the shard reads leaving, though the membership in DB_GLOBAL still reads active', async () => {
     const { company, bea } = await northwind()
     await env.DB_SHARD_1.prepare(
       "UPDATE core_members SET status = 'leaving' WHERE tenant_id = ? AND id = ?",
@@ -273,8 +240,7 @@ describe('readMemberAccess', () => {
     expect(read?.access.assignments).toHaveLength(2)
   })
 
-  it.fails('a removed access is gone on the next read: a person’s accesses are never kept', async () => {
-    const { readMemberAccess } = await loadMemberAccess()
+  it('a removed access is gone on the next read: a person’s accesses are never kept', async () => {
     const { company, tree, bea } = await northwind()
     const input = { tenantId: company.id, shardId: SHARD, userId: bea.userId }
     expect(await readMemberAccess(env, input)).toBeDefined()
@@ -293,8 +259,7 @@ describe('readMemberAccess', () => {
 })
 
 describe('memberAccessRepo', () => {
-  it.fails('reads the member of a user inside the company only, and nothing with no member', async () => {
-    const { memberAccessRepo } = await loadMemberAccess()
+  it('reads the member of a user inside the company only, and nothing with no member', async () => {
     const { company, bea } = await northwind()
     const other = await northwind()
     const repo = await memberAccessRepo(env, SHARD)
@@ -308,8 +273,7 @@ describe('memberAccessRepo', () => {
 })
 
 describe('systemRoles', () => {
-  it.fails('reads core_role_permissions: only the administrator, with its six actions', async () => {
-    const { systemRoles } = await loadMemberAccess()
+  it('reads core_role_permissions: only the administrator, with its six actions', async () => {
     const { dbs } = countedGlobal()
 
     const roles = await systemRoles(dbs)
@@ -320,8 +284,7 @@ describe('systemRoles', () => {
 
   // The memo is per DB_GLOBAL binding: a second call on the same binding neither queries again nor sees a row
   // written in between; a new binding (a new Worker instance) reads it. The row is removed after.
-  it.fails('are read once per DB_GLOBAL binding: a second call does not query again', async () => {
-    const { systemRoles } = await loadMemberAccess()
+  it('are read once per DB_GLOBAL binding: a second call does not query again', async () => {
     const first = countedGlobal()
     await systemRoles(first.dbs)
     const prepared = first.state.prepared
@@ -344,8 +307,7 @@ describe('systemRoles', () => {
     }
   })
 
-  it.fails('a failed read is not kept: the next call on the same binding reads again', async () => {
-    const { systemRoles } = await loadMemberAccess()
+  it('a failed read is not kept: the next call on the same binding reads again', async () => {
     const { state, dbs } = countedGlobal()
     state.failing = true
 

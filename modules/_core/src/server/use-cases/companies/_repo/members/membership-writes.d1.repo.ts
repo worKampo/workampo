@@ -1,0 +1,58 @@
+import { globalDb } from '@workampo/server/db/d1-global-db'
+import { and, eq, isNotNull, isNull, ne, or } from 'drizzle-orm'
+import { memberships } from '#server/db/schema/global-memberships.d1'
+
+type MembershipKey = { id: string; tenantId: string }
+
+type Stamp = { at: string; by: string }
+
+type MainRole = typeof memberships.$inferSelect.mainRole
+
+// The writes of a membership in DB_GLOBAL that #593 and #594 use, with no rule of who may write them. Each
+// stays inside its company and says whether it wrote.
+export function membershipWritesRepo(env: { DB_GLOBAL: D1Database }) {
+  const db = globalDb(env)
+
+  const ofCompany = ({ id, tenantId }: MembershipKey) =>
+    and(eq(memberships.id, id), eq(memberships.tenantId, tenantId))
+
+  return {
+    // The copy of the member's main role (their role on the root, companies-447-4), written only when it
+    // differs; null when they have none there.
+    setMainRole: async ({
+      mainRole,
+      at,
+      by,
+      ...key
+    }: MembershipKey & Stamp & { mainRole: MainRole }) =>
+      (
+        await db
+          .update(memberships)
+          .set({ mainRole, updatedAt: at, updatedBy: by })
+          .where(
+            and(
+              ofCompany(key),
+              mainRole === null
+                ? isNotNull(memberships.mainRole)
+                : or(isNull(memberships.mainRole), ne(memberships.mainRole, mainRole)),
+            ),
+          )
+          .returning({ id: memberships.id })
+      ).length > 0,
+
+    // The membership on its way out: from then on it lets the person in nowhere.
+    setLeaving: async ({ at, by, ...key }: MembershipKey & Stamp) =>
+      (
+        await db
+          .update(memberships)
+          .set({ status: 'leaving', updatedAt: at, updatedBy: by })
+          .where(and(ofCompany(key), ne(memberships.status, 'leaving')))
+          .returning({ id: memberships.id })
+      ).length > 0,
+
+    // Deletes the membership: the person is out of the company.
+    remove: async (key: MembershipKey) =>
+      (await db.delete(memberships).where(ofCompany(key)).returning({ id: memberships.id }))
+        .length > 0,
+  }
+}
