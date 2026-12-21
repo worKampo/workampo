@@ -9,14 +9,17 @@ import {
   subjectText,
 } from './commit.mjs'
 
-test('the subject starts in lower case, unless its first word is an acronym or a name', () => {
+test('the subject starts in lower case; one that starts with an acronym or a name stops', () => {
   assert.equal(subjectText('Unit tree in the menu.'), 'unit tree in the menu')
-  assert.equal(
-    subjectText('ADR-0093 says who writes the code'),
+  for (const subject of [
     'ADR-0093 says who writes the code',
-  )
-  assert.equal(subjectText('SystemPage takes a help line'), 'SystemPage takes a help line')
-  assert.equal(subjectText('D1 limits'), 'D1 limits')
+    'SystemPage takes a help line',
+    'D1 limits',
+  ])
+    assert.throws(
+      () => subjectText(subject),
+      /commitlint refuses \(subject-case\): start with another word/,
+    )
 })
 
 test('the message carries the branch trailers in one final paragraph', () => {
@@ -80,6 +83,12 @@ test('the task is the one marked doing, and a tasks file of another ticket is ig
   assert.equal(isOwnTasks(text, 455), false)
 })
 
+test('--reopen adds the Reopen trailer in the final paragraph', () => {
+  const args = parseCommitArgs(['test', 'e2e', 'Reorder the invite scenario', '--reopen', '4242'])
+  assert.match(commitMessage({ ...args, ticket: 73 }), /\n\nRefs: #73\nReopen: 4242\n$/)
+  assert.throws(() => parseCommitArgs(['test', 'e2e', 'x', '--reopen', 'abc']), /--reopen takes/)
+})
+
 test('pnpm work commit takes type, scope and subject, and its own options', () => {
   const args = parseCommitArgs(['feat', 'companies', 'Unit tree', '--note', '#576', '--task', 'T2'])
   assert.deepEqual(
@@ -106,7 +115,7 @@ const fakeIo = (calls, { changed = [], logs = [] } = {}) => ({
 test('a valid message is committed with git commit -F -, the hooks on', async () => {
   const calls = []
   const args = parseCommitArgs(['feat', 'work', 'Commit command'])
-  await commit(fakeIo(calls), { args, config: {} })
+  await commit(fakeIo(calls), { args })
   const gitCommit = calls.find((call) => call[1] === 'commit')
   assert.deepEqual(gitCommit.slice(0, 4), ['git', 'commit', '-F', '-'])
   assert.equal(gitCommit[4], 'feat(work): commit command\n\nRefs: #576\n')
@@ -116,7 +125,7 @@ test('a valid message is committed with git commit -F -, the hooks on', async ()
 test('a message commitlint refuses never reaches git commit', async () => {
   const calls = []
   const args = parseCommitArgs(['feature', 'work', 'Commit command'])
-  await assert.rejects(commit(fakeIo(calls), { args, config: {} }), /type-enum/)
+  await assert.rejects(commit(fakeIo(calls), { args }), /type-enum/)
   assert.ok(!calls.some((call) => call[1] === 'commit'))
 })
 
@@ -124,6 +133,33 @@ test('after the commit the PR size shows, with the warning from 80 files', async
   const logs = []
   const changed = Array.from({ length: 85 }, (_, i) => `src/file-${i}.ts`)
   const args = parseCommitArgs(['feat', 'work', 'Commit command'])
-  await commit(fakeIo([], { changed, logs }), { args, config: {} })
+  await commit(fakeIo([], { changed, logs }), { args })
   assert.match(logs.at(-1), /^PR size: 85 reviewable files of 100\. From 80 on, cut/)
+})
+
+test('a subject with an acronym after its first word passes commitlint through commit', async () => {
+  const calls = []
+  const args = parseCommitArgs(['docs', 'adr', 'Say who writes the code in ADR-0093'])
+  await commit(fakeIo(calls), { args })
+  assert.match(
+    calls.find((call) => call[1] === 'commit')[4],
+    /^docs\(adr\): say who writes the code in ADR-0093\n/,
+  )
+})
+
+test('the PRD trailer comes from the git config start keeps, never from GitHub', async () => {
+  const calls = []
+  const io = fakeIo(calls)
+  const run = io.run
+  const kept = 'branch.feature/576-commit.workampoPrd'
+  // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
+  io.run = (command, args, options) => {
+    if (args[0] !== 'config') return run(command, args, options)
+    return args.includes(kept) ? '71\n' : ''
+  }
+  io.exists = () => true
+  io.readFile = () => '# Tasks: Ticket #576\n'
+  await commit(io, { args: parseCommitArgs(['feat', 'work', 'Commit command']) })
+  assert.match(calls.find((call) => call[1] === 'commit')[4], /Refs: #576\nPRD: #71\n$/)
+  assert.ok(!calls.some((call) => call[0] !== 'git'), 'no gh, no node app-token')
 })

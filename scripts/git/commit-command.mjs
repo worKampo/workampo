@@ -2,6 +2,16 @@
 // it runs (.claude/hooks/commit-message.mjs, #576). Only plain quoting is understood: anything the
 // shell would compute (a substitution, a here-doc, a variable) gives no message, never a wrong one.
 const SEPARATORS = new Set(['&&', '||', ';', '|', '&'])
+// Commands that change the folder: after one, the branch the commit lands on is not known here.
+const CHANGES_FOLDER = new Set([
+  'cd',
+  'pushd',
+  'popd',
+  'chdir',
+  'Set-Location',
+  'sl',
+  'Push-Location',
+])
 
 // Words of a command line with '…' and "…" quoting and \ escapes; null if the shell would compute
 // part of it.
@@ -38,13 +48,16 @@ export function words(line) {
 
 /**
  * The first `git [-C <dir>] [-c <k=v>] commit …` of the line: { dir, messages, files }, or
- * null when there is none or it cannot be read.
+ * null when there is none or it cannot be read: after a change of folder (its branch is unknown), or
+ * with --trailer (git adds it to the message before commit-msg). The commit-msg hook checks those.
  */
 export function commitArgs(line) {
   const all = words(line)
   if (!all) return null
   for (let i = 0; i < all.length; i++) {
-    if (all[i] !== 'git' || (i > 0 && !SEPARATORS.has(all[i - 1]))) continue
+    const starts = i === 0 || SEPARATORS.has(all[i - 1])
+    if (starts && CHANGES_FOLDER.has(all[i])) return null
+    if (all[i] !== 'git' || !starts) continue
     let j = i + 1
     let dir
     while (all[j] === '-C' || all[j] === '-c') {
@@ -55,6 +68,7 @@ export function commitArgs(line) {
     const parsed = { dir, messages: [], files: [] }
     for (let k = j + 1; k < all.length && !SEPARATORS.has(all[k]); k++) {
       const arg = all[k]
+      if (arg === '--trailer' || arg.startsWith('--trailer=')) return null
       const value = (long, short) => {
         if (arg === long || arg === short) return all[++k]
         if (arg.startsWith(`${long}=`)) return arg.slice(long.length + 1)

@@ -41,6 +41,14 @@ test('no message at hand gives none: an editor, --no-edit, -F - or no git commit
   assert.equal(commitArgs('echo git commit -m x'), null)
 })
 
+test('after a change of folder, or with --trailer, the line gives none: commit-msg checks it', () => {
+  assert.equal(commitArgs('cd ../b && git commit -m "feat: x" -m "Refs: #6"'), null)
+  assert.equal(commitArgs('Set-Location ../b; git commit -m "feat: x"'), null)
+  assert.equal(commitArgs('git commit -m "feat: x" --trailer "Refs: #576"'), null)
+  assert.equal(commitArgs('git commit -m "feat: x" --trailer=Refs:#576'), null)
+  assert.deepEqual(commitArgs('git add . && git commit -m "feat: x"').messages, ['feat: x'])
+})
+
 // Every git call drops GIT_*: inside the pre-commit hook of a linked worktree, GIT_DIR points at the
 // real repo (docs/learnings.md).
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')))

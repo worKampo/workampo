@@ -157,7 +157,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       progress,
       merge,
     }
-    // commit asks for the token only when it reads a ticket's PRD the first time.
+    // commit is checked locally: it never reads GitHub (the PRD comes from start, kept in git config).
     if (!['help', 'run', 'commit'].includes(args.command)) ensureAppToken(io)
     // A GH_TOKEN already set is not trusted: the write verbs check it is the App's.
     if (

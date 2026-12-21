@@ -221,6 +221,12 @@ test('start: S goes to Build, bugs to bugfix/, the parent comes from the sub-iss
     io.writes[`${TICKET}/.work/PROGRESS.md`] ?? '',
     /^PRD #7 · Ticket #15 .*\nStep: Build › Implement$/m,
   )
+  // pnpm work commit builds the PRD trailer from here, never from GitHub.
+  assert.ok(
+    joined(io).includes(
+      'git config branch.bugfix/15-invitar-por-email-a-los-miembros.workampoPrd 7',
+    ),
+  )
   assert.ok(
     writes.includes(
       'gh project item-edit --id I1 --project-id P1 --field-id F1 --single-select-option-id O-Build',

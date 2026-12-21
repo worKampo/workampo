@@ -7,16 +7,16 @@ import { branchTicket } from '../../checks/context/context.mjs'
 import { lintMessage } from '../../git/commit-msg.mjs'
 import { parseTasks } from '../../plan/tasks.mjs'
 import { showSize } from '../coderabbit/size.mjs'
-import { ensureAppToken } from '../github/identity.mjs'
-import { parentOf } from '../github-cli.mjs'
+import { prdKey } from '../github-cli.mjs'
 
-export const COMMIT_HELP = `  commit <type> <scope|-> "<subject>" [--body-file <f>] [--note <n>] [--task <Tn>] [--co-author "<name> <email>"] [--dry-run]
+export const COMMIT_HELP = `  commit <type> <scope|-> "<subject>" [--body-file <f>] [--note <n>] [--task <Tn>] [--co-author "<name> <email>"] [--reopen <id>] [--dry-run]
                           Build the message (subject in lower case; Refs, PRD, Task and Co-Authored-By trailers), check it
                           with commitlint before anything, then git commit with its hooks, and print the PR size (from 80
                           reviewable files, cut at the end of the layer or note). --note: the note of a direct-path batch
                           this commit belongs to, named in the body ("Note <n> of the batch."; Refs stays the branch's
                           note); --task: a task of
-                          .work/tasks.md, by default the one marked doing`
+                          .work/tasks.md, by default the one marked doing; --reopen: the id of the person's
+                          /reopen-acceptance comment, for a commit that changes the acceptance tests`
 
 const HEADER_MAX = 100
 const OPTIONS = {
@@ -24,6 +24,7 @@ const OPTIONS = {
   '--note': 'note',
   '--task': 'task',
   '--co-author': 'coAuthor',
+  '--reopen': 'reopen',
 }
 
 export function parseCommitArgs(rest) {
@@ -47,17 +48,26 @@ export function parseCommitArgs(rest) {
     if (!note) throw new Error(`--note takes an issue number, got "${args.note}".`)
     args.note = Number(note[1])
   }
+  if (args.reopen !== undefined && !/^\d+$/.test(args.reopen))
+    throw new Error(
+      `--reopen takes the id of the /reopen-acceptance comment, got "${args.reopen}".`,
+    )
   if (args.task !== undefined && !/^T\d+$/.test(args.task))
     throw new Error(`--task takes a task id such as T3, got "${args.task}".`)
   return args
 }
 
-// The first letter in lower case, unless the first word is an acronym or a name with capitals inside
-// (ADR, CSRF, D1, SystemPage); no final full stop.
+// The first letter in lower case; no final full stop. commitlint refuses a subject that starts with an
+// acronym or a name with capitals inside (ADR-0093, D1, SystemPage), and lowering it would mangle it:
+// the command stops with the way out instead.
 export function subjectText(subject) {
   const text = subject.trim().replace(/\.+$/, '')
   const [first = ''] = text.split(/\s/)
-  return /[A-Z0-9]/.test(first.slice(1)) ? text : text.charAt(0).toLowerCase() + text.slice(1)
+  if (/[A-Z0-9]/.test(first.slice(1)))
+    throw new Error(
+      `The subject starts with "${first}", which commitlint refuses (subject-case): start with another word, e.g. "add ${first} …" or "in ${first}, …".`,
+    )
+  return text.charAt(0).toLowerCase() + text.slice(1)
 }
 
 /**
@@ -65,7 +75,18 @@ export function subjectText(subject) {
  * trailers only from the last one). A note of a direct-path batch is named in the body, in plain
  * text: Refs stays the branch's note, the only one commitlint takes.
  */
-export function commitMessage({ type, scope, subject, body, ticket, note, prd, task, coAuthor }) {
+export function commitMessage({
+  type,
+  scope,
+  subject,
+  body,
+  ticket,
+  note,
+  prd,
+  task,
+  reopen,
+  coAuthor,
+}) {
   const header = `${type}${scope && scope !== '-' ? `(${scope})` : ''}: ${subjectText(subject)}`
   if (header.length > HEADER_MAX)
     throw new Error(
@@ -77,6 +98,7 @@ export function commitMessage({ type, scope, subject, body, ticket, note, prd, t
     ticket && `Refs: #${ticket}`,
     prd && `PRD: #${prd}`,
     task && `Task: ${task}`,
+    reopen && `Reopen: ${reopen}`,
     coAuthor && `Co-Authored-By: ${coAuthor}`,
   ].filter(Boolean)
   return `${[header, text, trailers.join('\n')].filter(Boolean).join('\n\n')}\n`
@@ -95,17 +117,13 @@ export function doingTask(text) {
   return doing.length === 1 ? doing[0].id : undefined
 }
 
-// A ticket's PRD is read once from GitHub and kept in the branch's git config; a direct-path branch
-// (no .work/tasks.md) gets no PRD trailer.
-function branchPrd(io, { branch, ticket, config, hasTasks }) {
+// The commit is checked locally: it never reads GitHub nor gets the App's token, which would reach
+// the hooks and the tests it runs. A ticket started before start kept the PRD, or a direct-path
+// branch (no .work/tasks.md), gets no PRD trailer; commitlint does not require one.
+function branchPrd(io, { branch, hasTasks }) {
   if (!hasTasks) return undefined
-  const key = `branch.${branch}.workampoPrd`
-  const cached = gitConfig(io, key)
-  if (cached) return cached === 'none' ? undefined : Number(cached)
-  ensureAppToken(io)
-  const prd = parentOf(io, { issue: { number: ticket }, config })
-  io.run('git', ['config', key, String(prd ?? 'none')])
-  return prd ?? undefined
+  const kept = gitConfig(io, prdKey(branch))
+  return /^\d+$/.test(kept) ? Number(kept) : undefined
 }
 
 function gitConfig(io, key) {
@@ -116,7 +134,7 @@ function gitConfig(io, key) {
   }
 }
 
-export async function commit(io, { args, config, root = process.cwd() }) {
+export async function commit(io, { args, root = process.cwd() }) {
   const branch = io.run('git', ['symbolic-ref', '--short', '-q', 'HEAD']).trim()
   const ticket = branchTicket(branch)
   if (!ticket) throw new Error(`${branch || 'This HEAD'} is not a ticket branch: commit needs one.`)
@@ -127,7 +145,7 @@ export async function commit(io, { args, config, root = process.cwd() }) {
     ...args,
     body: args.bodyFile && io.readFile(args.bodyFile),
     ticket,
-    prd: branchPrd(io, { branch, ticket, config, hasTasks }),
+    prd: branchPrd(io, { branch, hasTasks }),
     task: args.task ?? (hasTasks ? doingTask(tasksText) : undefined),
   })
   const { valid, errors } = await lintMessage(message, { ticket: String(ticket) })

@@ -1,6 +1,9 @@
 const BRANCH_TICKET = /^(?:feature|bugfix|hotfix)\/(\d+)-/
 
 export const PROGRESS_FILE = '.work/PROGRESS.md'
+// Where `pnpm work start` keeps the ticket's PRD, read from GitHub when the ticket starts, so
+// `pnpm work commit` builds the PRD trailer without reading GitHub.
+export const prdKey = (branch) => `branch.${branch}.workampoPrd`
 // The ticket's temporaries: git-ignored (plan of 2026-12-19), so a folder may keep another ticket's.
 export const WORK_FILES = [PROGRESS_FILE, '.work/plan.md', '.work/tasks.md']
 
