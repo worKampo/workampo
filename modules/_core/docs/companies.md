@@ -1077,7 +1077,7 @@ Rule: La pestaña «Accesos» de una unidad dice quién tiene acceso solo en ell
 # - Pasar la propiedad y borrar la empresa: la empresa. Solo el Propietario.
 # El Propietario lo tiene todo por regla. Ver la estructura y usar la app no son acciones del core: los tiene todo miembro con un acceso.
 
-@wip(#591)
+@issue(#591)
 Rule: Cada rol permite en una unidad lo que dice la matriz aprobada, contando sus accesos en esa unidad y más arriba, y nada más
 
   @id:companies-74-1
@@ -1087,7 +1087,7 @@ Rule: Cada rol permite en una unidad lo que dice la matriz aprobada, contando su
     And se comprueba la matriz entera: cada rol, en la raíz, en "Sede Norte" y en "Almacén Norte", contra cada acción en la raíz, en "Sede Norte", en "Almacén Norte" y en "Sede Sur"
     And las acciones de la matriz y los permisos guardados de cada rol van a la par: ningún permiso nombra una acción que no existe, y toda acción la permite algún rol
 
-@wip(#591)
+@issue(#591)
 Rule: Una persona tiene un solo acceso en cada unidad; cambiar su rol cambia ese acceso
 
   @id:companies-74-11
