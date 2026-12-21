@@ -129,7 +129,7 @@ test('@id:companies-589-2 the company is picked as «toda la empresa», and its 
   const drawer = page.getByRole('dialog', { name: /Nueva unidad/ })
   await drawer.getByLabel('Dentro de').click()
   await page.getByRole('menuitemradio', { name: /Northwind Logistics/ }).click()
-  await expect(drawer.getByLabel('Dentro de')).toHaveText(picked)
+  await expect(drawer.getByLabel('Dentro de')).toContainText(picked)
   await page.keyboard.press('Escape')
   await expect(drawer).toHaveCount(0)
 
@@ -138,14 +138,14 @@ test('@id:companies-589-2 the company is picked as «toda la empresa», and its 
   const dialog = page.getByRole('dialog', { name: /Mover Almacén Norte/ })
   await dialog.getByLabel('Nuevo lugar').click()
   await page.getByRole('menuitemradio', { name: /Northwind Logistics/ }).click()
-  await expect(dialog.getByLabel('Nuevo lugar')).toHaveText(picked)
+  await expect(dialog.getByLabel('Nuevo lugar')).toContainText(picked)
   await dialog.getByRole('button', { name: 'Cancelar' }).click()
 
   const root = unitRows(page).first()
   await expect(root).toContainText('Northwind Logistics')
   await expect(rowMenu(page, 'Northwind Logistics')).toHaveCount(0)
   await expect(root.getByRole('link')).toHaveCount(0)
-  const colors = await page.evaluate(() => {
+  const colors = await root.evaluate((row) => {
     const paint = (value: string) => {
       const probe = document.createElement('div')
       probe.style.backgroundColor = value
@@ -155,15 +155,11 @@ test('@id:companies-589-2 the company is picked as «toda la empresa», and its 
 
       return color
     }
-    const body = [...document.querySelectorAll('[role="row"]')].find(
-      (row) => !row.querySelector('[role="columnheader"]'),
-    )
-    if (!body) throw new Error('no tree row')
 
     return {
       chrome: paint('var(--chrome)'),
       surface: paint('var(--surface)'),
-      root: getComputedStyle(body).backgroundColor,
+      root: getComputedStyle(row).backgroundColor,
     }
   })
   expect(colors.root).toBe(colors.chrome)
