@@ -218,14 +218,17 @@ describe('requireMember on the index and the shard member', () => {
     const { ana, company } = await anaWithCompany()
     const read: string[] = []
     const shard = env.DB_SHARD_1
+    // The member and its accesses are one batch (#591): the binding's own methods run on the binding itself.
     const recording = new Proxy(shard, {
-      get: (target, key) =>
-        key === 'prepare'
-          ? (sql: string) => {
-              read.push(sql)
-              return target.prepare(sql)
-            }
-          : Reflect.get(target, key, target),
+      get: (target, key) => {
+        if (key === 'prepare')
+          return (sql: string) => {
+            read.push(sql)
+            return target.prepare(sql)
+          }
+        const value = Reflect.get(target, key, target)
+        return typeof value === 'function' ? value.bind(target) : value
+      },
     })
 
     const response = await probeApp().request(

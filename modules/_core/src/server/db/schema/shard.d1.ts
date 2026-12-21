@@ -104,10 +104,10 @@ export const assignments = sqliteTable(
     createdAt: text().notNull(),
   },
   (table) => [
-    uniqueIndex('uq_core_assignments__tenant_id_member_id_role_key_unit_id').on(
+    // One access per person and unit (decision 2 of #74); also the index of a member's accesses.
+    uniqueIndex('uq_core_assignments__tenant_id_member_id_unit_id').on(
       table.tenantId,
       table.memberId,
-      table.roleKey,
       table.unitId,
     ),
     index('idx_core_assignments__tenant_id_unit_id').on(table.tenantId, table.unitId),

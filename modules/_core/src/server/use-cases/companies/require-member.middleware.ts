@@ -1,23 +1,27 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { createMiddleware } from 'hono/factory'
+import type { MemberAccess } from '#domain/companies/permissions/can'
 import { hasAccess } from '#domain/companies/units/has-access'
 import { resolveTenant } from '../_shared/tenancy/resolve-tenant'
 import type { SessionVariables } from '../access/require-session.middleware'
 import type { AppEnv } from '../env'
-import { assignmentRepo } from './_repo/assignment.d1.repo'
 import { memberRepo } from './_repo/member.d1.repo'
-import { shardMemberRepo } from './_repo/shard-member.d1.repo'
 import { unitRepo } from './_repo/unit.d1.repo'
 import { completeForCreator } from './creation/create-company/complete-in-shard.logic'
 import { CompaniesError } from './errors'
+import { readMemberAccess } from './member-access'
 
 export type CompanyVariables = {
   company: { tenantId: string; slug: string; name: string; shardId: string; memberId: string }
+  // The caller's access to the company, read on every request: what can() receives (#591).
+  access: MemberAccess
 }
 
+type Company = CompanyVariables['company']
+
 // Runs after requireSession. Every refusal is the same 404, so a caller cannot tell a foreign company from a missing one.
-// The index in DB_GLOBAL finds the company and its shard; the member in the shard, the source of its
-// status, must be there and active too (ADR-0095 point 9).
+// Two reads (#591): the index in DB_GLOBAL finds the company and its shard; then one batch in the shard reads the
+// member, the source of its status, which must be there and active too (ADR-0095 point 9), with its accesses.
 export const requireMember = createMiddleware<{
   Bindings: AppEnv['Bindings']
   Variables: AppEnv['Variables'] & SessionVariables & CompanyVariables
@@ -28,44 +32,55 @@ export const requireMember = createMiddleware<{
   })
   const { userId } = c.var.session
   const company = slug ? await memberRepo(c.env).findActiveMembership({ slug, userId }) : undefined
-  if (!company || !(await isMemberInShard(c.env, { company, userId })))
-    throw new CompaniesError('companies.not_found')
-  await requireAccess(c.env, company)
+  if (!company) throw new CompaniesError('companies.not_found')
 
+  c.set('access', await requireAccess(c.env, { company, userId }))
   c.set('company', company)
   await next()
 })
 
-// An active member in the shard, one read on every request. The root and the member land in one batch,
-// so only a member that is not there or not active may be a half-created company (its shard batch never
-// landed): only then is the root checked, and without it the creator completes it here and enters
-// (#161); anyone else gets the 404 and completes nothing. A member left behind by a lost batch is
-// admitted, and readContext completes that company for its creator.
-async function isMemberInShard(
+// The access of the active member the index pointed at, or undefined.
+async function activeAccess(
   env: GlobalDbEnv,
-  { company, userId }: { company: CompanyVariables['company']; userId: string },
+  { company, userId }: { company: Company; userId: string },
 ) {
-  const { tenantId, memberId, shardId } = company
-  const members = await shardMemberRepo(env, shardId)
-  const isActive = () => members.isActive({ tenantId, memberId, userId })
-  if (await isActive()) return true
-  if (await (await unitRepo(env, shardId)).hasRoot(tenantId)) return false
+  const { tenantId, shardId, memberId } = company
+  const read = await readMemberAccess(env, { tenantId, shardId, userId })
 
-  return (await completeForCreator(env, { company, userId })) && isActive()
+  return read?.memberId === memberId && read.access.status === 'active' ? read.access : undefined
 }
 
-// A member is let in while one of their assignments is on a unit that is on: one indexed query more. With
-// none, 403 with the company's name, so the page can say they no longer have access there; the name is the
-// one of the company they are a member of. A company with no root is half created: it keeps its own path.
-async function requireAccess(env: GlobalDbEnv, company: CompanyVariables['company']) {
-  const { tenantId, memberId, shardId, name } = company
-  const assignments = await assignmentRepo(env, shardId)
-  const assigned = () => assignments.onActiveUnit({ tenantId, memberId })
-  if (hasAccess(await assigned())) return
-  if (!(await (await unitRepo(env, shardId)).hasRoot(tenantId))) return
-  // The root, the creator's member and assignment are written in one batch: a root seen now that was not
-  // there at the first read brings the assignment with it, so the refusal reads once more.
-  if (hasAccess(await assigned())) return
+// The caller's access, read once. The root and the member land in one batch, so only a member that is not there
+// or not active may be a half-created company (its shard batch never landed): only then is the root checked, and
+// without it the creator completes it here and enters (#161); anyone else gets the 404 and completes nothing. A
+// member left behind by a lost batch is admitted, and readContext completes that company for its creator.
+// A member is let in while one of their assignments is on a unit that is on. With none, 403 with the company's
+// name, so the page can say they no longer have access there. A company with no root is half created: it keeps
+// its own path.
+async function requireAccess(env: GlobalDbEnv, caller: { company: Company; userId: string }) {
+  const { company } = caller
+  const hasRoot = async () => (await unitRepo(env, company.shardId)).hasRoot(company.tenantId)
+  const access = (await activeAccess(env, caller)) ?? (await completed(env, { ...caller, hasRoot }))
+  if (hasAccess(access.assignments) || !(await hasRoot())) return access
+  // The root, the creator's member and assignment are written in one batch: a root seen now that was not there
+  // at the first read brings the assignment with it, so the refusal reads once more.
+  const again = await activeAccess(env, caller)
+  if (again && hasAccess(again.assignments)) return again
 
-  throw new CompaniesError('companies.no_access', { fields: { company: name } })
+  throw new CompaniesError('companies.no_access', { fields: { company: company.name } })
+}
+
+// A member not there or not active: the creator of a half-created company completes it and reads again; anyone
+// else, or a company with its root, is the 404.
+async function completed(
+  env: GlobalDbEnv,
+  { hasRoot, ...caller }: { company: Company; userId: string; hasRoot: () => Promise<boolean> },
+) {
+  const access =
+    !(await hasRoot()) && (await completeForCreator(env, caller))
+      ? await activeAccess(env, caller)
+      : undefined
+  if (!access) throw new CompaniesError('companies.not_found')
+
+  return access
 }
