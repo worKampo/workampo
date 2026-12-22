@@ -41,8 +41,9 @@ function folderOf(dir, { oldTree, newTree, renames }) {
   return images.size === 1 ? [...images][0] : null
 }
 
-// Both sides of a change with every path named by the file it means after the move.
-function sideTexts({ from, to }, sides) {
+// Both sides of a change with every path named by the file it means after the move; `raw` gives the
+// texts to read instead of the files (code already formatted).
+function sideTexts({ from, to }, { sides, raw = {} }) {
   const { oldTree, newTree, renames, readOld, readNew } = sides
   const mapTarget = ({ kind, path }) => {
     if (kind === 'dir') {
@@ -55,8 +56,12 @@ function sideTexts({ from, to }, sides) {
   const identity = (target) => target
 
   return {
-    before: canonical(readOld(from) ?? '', { tree: oldTree, from, mapTarget }),
-    after: canonical(readNew(to) ?? '', { tree: newTree, from: to, mapTarget: identity }),
+    before: canonical(raw.before ?? readOld(from) ?? '', { tree: oldTree, from, mapTarget }),
+    after: canonical(raw.after ?? readNew(to) ?? '', {
+      tree: newTree,
+      from: to,
+      mapTarget: identity,
+    }),
   }
 }
 
@@ -65,10 +70,10 @@ function sideTexts({ from, to }, sides) {
 function pairLeftovers(changes, sides) {
   const key = (text) => text.replace(/\s+/g, '')
   const added = changes.filter((c) => c.status === 'A')
-  const keys = added.map(({ to }) => key(sideTexts({ from: to, to }, sides).after))
+  const keys = added.map(({ to }) => key(sideTexts({ from: to, to }, { sides }).after))
   const pairs = []
   for (const gone of changes.filter((c) => c.status === 'D')) {
-    const at = keys.indexOf(key(sideTexts({ from: gone.from, to: gone.from }, sides).before))
+    const at = keys.indexOf(key(sideTexts({ from: gone.from, to: gone.from }, { sides }).before))
     if (at < 0) continue
     const modes = [gone.modes?.[0], added[at].modes?.[1]]
     pairs.push({ status: 'R', from: gone.from, to: added[at].to, same: null, modes })
@@ -99,10 +104,13 @@ function judge(change, { sides, paired }) {
     return same ? {} : { error: `${to}: a binary file changes` }
   if (same === false && old === now)
     return { error: `${to}: its bytes change where the text cannot show it` }
+  // In shell `a/b` may divide, and its syntax is not parsed here: a script moves only unchanged.
+  if (/\.(?:sh|bash)$/.test(to) && old !== now)
+    return { error: `${to}: a shell script changes; move it with its text unchanged` }
   if (status === 'M' && SHRINK_ONLY.includes(to))
     return shrinks(old, now) ? {} : { error: `${to}: may only lose entries` }
 
-  return { texts: { to, ...sideTexts(change, sides) } }
+  return { texts: { change, to, before: old ?? '', after: now ?? '' } }
 }
 
 export function mechanicalErrors({ changes, oldFiles, newFiles, readOld, readNew }) {
@@ -120,15 +128,29 @@ export function mechanicalErrors({ changes, oldFiles, newFiles, readOld, readNew
   const verdicts = [...changes, ...pairs].map((change) => judge(change, { sides, paired }))
   const errors = verdicts.flatMap(({ error }) => (error ? [error] : []))
   const compared = verdicts.flatMap(({ texts }) => (texts ? [texts] : []))
+  // Code is formatted before its paths are named, so `a/b` is already `a / b` when it is an operator,
+  // and again after, so a longer path wraps the same; other text has its paths named as it is.
   const code = compared.filter(({ to }) => FORMATTED.test(to))
-  const formatted = formatPairs(
-    code.map(({ to, before, after }) => ({ ext: extname(to), before, after })),
-  )
-  for (const [at, pair] of code.entries()) Object.assign(pair, formatted[at])
-  for (const { to, before, after } of compared) {
-    const why = FORMATTED.test(to)
-      ? difference(before, after)
-      : difference(plainText(before, to), plainText(after, to))
+  const format = (pairs) =>
+    formatPairs(pairs.map(({ to, before, after }) => ({ ext: extname(to), before, after })))
+  const first = format(code)
+  const named = code.map((pair, at) => ({
+    to: pair.to,
+    ...sideTexts(pair.change, { sides, raw: first[at] }),
+  }))
+  const second = format(named)
+  for (const [at, pair] of code.entries()) {
+    const isParsed = !first[at].failed && !second[at].failed
+    Object.assign(pair, isParsed ? second[at] : { why: 'Biome cannot parse it' })
+  }
+  for (const pair of compared.filter(({ to }) => !FORMATTED.test(to)))
+    Object.assign(pair, sideTexts(pair.change, { sides }))
+  for (const { to, before, after, why: refused } of compared) {
+    const why =
+      refused ??
+      (FORMATTED.test(to)
+        ? difference(before, after)
+        : difference(plainText(before, to), plainText(after, to)))
     if (why) errors.push(`${to}: ${why}`)
   }
   const all = [...changes, ...pairs]

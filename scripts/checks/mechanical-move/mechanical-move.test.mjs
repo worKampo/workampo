@@ -3,41 +3,7 @@ import { test } from 'node:test'
 import { parseRaw } from './mechanical-move.git.mjs'
 import { mechanicalErrors, SHRINK_ONLY } from './mechanical-move.mjs'
 
-const UI = 'packages/ui/src/forms/editing'
-const PKG = 'packages/ui/package.json'
-const pkg = (exports) => JSON.stringify({ name: '@workampo/ui', exports })
-
-// Two sides as { path: text }; the changes are derived the way git reports them.
-function verify({ before, after, renames = {} }) {
-  const moved = new Set(Object.keys(renames))
-  const targets = new Set(Object.values(renames))
-  const changes = [
-    ...Object.entries(renames).map(([from, to]) => ({
-      status: 'R',
-      from,
-      to,
-      same: before[from] === after[to],
-    })),
-    ...Object.keys(after)
-      .filter((path) => !targets.has(path))
-      .map((path) =>
-        path in before
-          ? { status: 'M', from: path, to: path, same: before[path] === after[path] }
-          : { status: 'A', from: path, to: path, same: false },
-      ),
-    ...Object.keys(before)
-      .filter((path) => !(path in after) && !moved.has(path))
-      .map((path) => ({ status: 'D', from: path, to: path, same: false })),
-  ]
-
-  return mechanicalErrors({
-    changes,
-    oldFiles: Object.keys(before),
-    newFiles: Object.keys(after),
-    readOld: (path) => before[path],
-    readNew: (path) => after[path],
-  })
-}
+import { PKG, pkg, UI, verify } from './mechanical-move.verify.test-support.mjs'
 
 test('a file moved into its piece folder, with every import of it rewritten, is mechanical', () => {
   const result = verify({
@@ -306,39 +272,6 @@ test('links in docs, package exports and # imports follow the move', () => {
   })
 
   assert.deepEqual(errors, [])
-})
-
-test('a package export with a * in its target twice names the file Node resolves', () => {
-  const exportsOf = { './*': './src/*/*.ts' }
-  const result = verify({
-    before: {
-      [PKG]: pkg(exportsOf),
-      'packages/ui/src/menu/menu.ts': 'm',
-      'apps/web/src/a.ts': "import '@workampo/ui/menu'\n",
-    },
-    after: {
-      [PKG]: pkg(exportsOf),
-      'packages/ui/src/menu/menu.ts': 'm',
-      'apps/web/src/x/a.ts': "import '@workampo/ui/menu'\n",
-    },
-    renames: { 'apps/web/src/a.ts': 'apps/web/src/x/a.ts' },
-  })
-  const moved = verify({
-    before: {
-      [PKG]: pkg(exportsOf),
-      'packages/ui/src/menu/menu.ts': 'm',
-      'apps/web/src/a.ts': "import '@workampo/ui/menu'\n",
-    },
-    after: {
-      [PKG]: pkg(exportsOf),
-      'packages/ui/src/menu/menu/menu.ts': 'm',
-      'apps/web/src/a.ts': "import '@workampo/ui/menu'\n",
-    },
-    renames: { 'packages/ui/src/menu/menu.ts': 'packages/ui/src/menu/menu/menu.ts' },
-  })
-
-  assert.deepEqual(result.errors, [])
-  assert.match(moved.errors.join(), /apps\/web\/src\/a\.ts: line \d+ differs/)
 })
 
 test('an added or a deleted file is not a move; a pair git missed is matched by its text', () => {

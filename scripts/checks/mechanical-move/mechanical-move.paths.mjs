@@ -81,6 +81,9 @@ export function resolve(tree, { from, spec, written = spec }) {
   // "../../" from a script names the repo's root, as in new URL('../../', import.meta.url).
   if (bare === '.')
     return spec.startsWith('.') ? { kind: 'dir', path: '.', shape: shapeOf(written, '') } : null
+  // A path that ends in "/" names a folder, never a file beside it.
+  if (spec.endsWith('/'))
+    return tree.dirs.has(bare) ? { kind: 'dir', path: bare, shape: shapeOf(written, '') } : null
   const suffixes = [...SUFFIXES, 'js->ts']
   const candidates = [...SUFFIXES.map((suffix) => bare + suffix), bare.replace(/\.js$/, '.ts')]
   const at = candidates.findIndex((candidate) => tree.files.has(candidate))

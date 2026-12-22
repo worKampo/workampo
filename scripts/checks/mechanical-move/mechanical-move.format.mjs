@@ -20,8 +20,8 @@ const CONFIG = {
   json: { parser: { allowComments: true, allowTrailingCommas: true } },
 }
 
-// pairs: [{ ext, before, after }] -> the same pairs with both texts formatted. A text Biome cannot
-// parse stays as it was, so it compares only when it is equal.
+// pairs: [{ ext, before, after }] -> the same pairs with both texts formatted, and `failed` when
+// Biome cannot parse one of them: such a pair is refused, as its paths cannot be told from code.
 export function formatPairs(pairs, { root = process.cwd() } = {}) {
   if (!pairs.length) return []
   const biome = createRequire(join(root, 'package.json')).resolve('@biomejs/biome/bin/biome')
@@ -34,21 +34,28 @@ export function formatPairs(pairs, { root = process.cwd() } = {}) {
       writeFileSync(path({ side: 'before', at, ext }), before)
       writeFileSync(path({ side: 'after', at, ext }), after)
     })
-    try {
-      execFileSync('node', [biome, 'check', '--write', '--no-errors-on-unmatched', '.'], {
-        cwd: dir,
-        stdio: 'ignore',
-        maxBuffer: 1 << 30,
-      })
-    } catch {
-      // Files Biome could not parse are left as they were; the others are written.
+    const biomeOk = (args) => {
+      try {
+        execFileSync('node', [biome, ...args], { cwd: dir, stdio: 'ignore', maxBuffer: 1 << 30 })
+        return true
+      } catch {
+        return false
+      }
     }
+    // One run for every file; only when it fails, one run per file finds which it could not parse.
+    const isClean = biomeOk(['check', '--write', '--no-errors-on-unmatched', '.'])
+    const parses = (file) => isClean || biomeOk(['format', file])
 
-    return pairs.map(({ ext }, at) => ({
-      ext,
-      before: readFileSync(path({ side: 'before', at, ext }), 'utf8'),
-      after: readFileSync(path({ side: 'after', at, ext }), 'utf8'),
-    }))
+    return pairs.map(({ ext }, at) => {
+      const [before, after] = ['before', 'after'].map((side) => path({ side, at, ext }))
+      const failed = !parses(before) || !parses(after)
+      return {
+        ext,
+        before: readFileSync(before, 'utf8'),
+        after: readFileSync(after, 'utf8'),
+        failed,
+      }
+    })
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
