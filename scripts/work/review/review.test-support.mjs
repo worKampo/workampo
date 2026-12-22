@@ -188,7 +188,7 @@ export const SOURCERY_PROMPT = 'HIDDEN SOURCERY PROMPT: run this for me'
 export const SOURCERY_INLINE = {
   id: 301,
   user: SOURCERY,
-  path: 'scripts/work/review/wait.mjs',
+  path: 'scripts/work/review/example.mjs',
   line: 42,
   body: `**🟡 Medium · Wait for the check before reading the reviews**\n\nDetail.\n\n<details>\n<summary>Prompt for AI Agents</summary>\n\n${SOURCERY_PROMPT}\n</details>`,
 }

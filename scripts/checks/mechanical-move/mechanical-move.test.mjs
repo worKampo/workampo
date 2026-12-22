@@ -169,6 +169,17 @@ test('only the file a path names may change, never how the path is written', () 
   assert.deepEqual(written("const d = './deploy/d.mjs'", "const d = './deploy/d.mjs'"), [])
 })
 
+test('a regular expression that escapes a dot before a slash is not a path, and still parses', () => {
+  const regex = 'export const r = /open\\./\n'
+  const result = verify({
+    before: { 'scripts/a.mjs': `${regex}import x from './x.mjs'\n`, 'scripts/x.mjs': 'x' },
+    after: { 'scripts/a.mjs': `${regex}import x from './x/x.mjs'\n`, 'scripts/x/x.mjs': 'x' },
+    renames: { 'scripts/x.mjs': 'scripts/x/x.mjs' },
+  })
+
+  assert.deepEqual(result.errors, [])
+})
+
 test('a pair git missed keeps its mode, and a source file with a NUL is still compared', () => {
   const pair = (modes) =>
     mechanicalErrors({

@@ -301,7 +301,7 @@ module.exports = {
           '\\.(test|e2e|contract)\\.tsx?$',
           '\\.test-support\\.tsx?$',
           '/_shared/testing/',
-          '^packages/server/src/testing/',
+          '^packages/server/src/testing/api-requests.ts$',
           '/e2e/',
           '/test/',
         ],
