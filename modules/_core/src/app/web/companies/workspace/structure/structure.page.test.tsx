@@ -106,7 +106,7 @@ describe('the Estructura page', () => {
   const itemOf = async (name: string) =>
     (await screen.findByRole('link', { name })).closest('li[data-depth]') as HTMLElement
 
-  it.fails('@id:companies-613-1 draws a tree with no table nor headers, the company first and each unit indented', async () => {
+  it('@id:companies-613-1 draws a tree with no table nor headers, the company first and each unit indented', async () => {
     open()
     await title()
     const norte = await itemOf('Sede Norte')
@@ -125,7 +125,7 @@ describe('the Estructura page', () => {
     expect(norte.textContent).toContain('1 unidad dentro')
   })
 
-  it.fails('@id:companies-613-2 folds Sede Norte from its chevron, «Plegar» then «Desplegar»', async () => {
+  it('@id:companies-613-2 folds Sede Norte from its chevron, «Plegar» then «Desplegar»', async () => {
     open()
     await title()
 

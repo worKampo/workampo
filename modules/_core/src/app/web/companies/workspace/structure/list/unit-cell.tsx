@@ -6,9 +6,10 @@ import { HighlightedText } from '../../../../_shared/layout/highlighted-text'
 import { NameLink } from '../../../../_shared/layout/name-link'
 import { Row } from '../../../../_shared/layout/row'
 import { Stack } from '../../../../_shared/layout/stack'
+import { kindIcon } from './kind-icon'
 import { unitStatus } from './unit-status'
 
-// The unit column: its avatar, its name (the link that opens the record), and a line with who reaches it.
+// A unit's row: its avatar, its name (the link that opens the record) with its badges, and a line with who reaches it.
 // The company's own row is not a record: it is a line of the tree, with no link.
 export function UnitCell({
   row,
@@ -25,18 +26,24 @@ export function UnitCell({
   const people = row.people
   const peopleText = (count: number) =>
     count === 0 ? t('list.people_nobody') : t('list.people', { count })
-  const parts = [
-    row.isRoot &&
-      (people === undefined ? t('list.company_meta') : t('list.company_people', { count: people })),
-    !row.isRoot && row.isActive && people !== undefined && peopleText(people),
-    inside > 0 && t('list.inside', { count: inside }),
-  ].filter(Boolean)
+  const status = unitStatus(row)
+  const parts =
+    !row.isRoot && !row.isActive
+      ? [t('list.off_meta')]
+      : [
+          row.isRoot &&
+            (people === undefined
+              ? t('list.company_meta')
+              : t('list.company_people', { count: people })),
+          !row.isRoot && people !== undefined && peopleText(people),
+          !row.isRoot && inside > 0 && t('list.inside', { count: inside }),
+        ].filter(Boolean)
 
   return (
-    <Row gap="md">
+    <Row gap="md" align="start">
       <Avatar kind="company" name={row.name} size="md" />
       <Stack>
-        <Row>
+        <Row wrap>
           {row.isRoot ? (
             <>
               <span>{row.name}</span>
@@ -47,7 +54,9 @@ export function UnitCell({
               <HighlightedText text={row.name} query={query} />
             </NameLink>
           )}
-          {unitStatus(row) === 'off' && <Badge>{t('list.state_off')}</Badge>}
+          {!row.isRoot && <Badge icon={kindIcon(row.kind)}>{row.kind}</Badge>}
+          {status === 'off' && <Badge>{t('list.state_off')}</Badge>}
+          {status === 'noAdmin' && <Badge tone="warn">{t('list.no_admin')}</Badge>}
         </Row>
         <Text size="xs" tone="muted">
           {parts.join(' · ')}

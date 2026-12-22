@@ -109,6 +109,8 @@ export type ListConfig<Row> = {
   modes?: { label: string; items: { id: string; label: string }[] }
   tree?: {
     parent: (row: Row) => string | null
+    // The tree list's accessible name; the list's plural noun by default.
+    label?: string
     // With `row`, the tree mode draws a tree list instead of a table, at every width: each item is what `row`
     // returns, with what `actions` returns at its end. `query` is the search text; `kids`, the children shown.
     row?: (row: Row, query: string, info: { kids: number }) => ReactNode

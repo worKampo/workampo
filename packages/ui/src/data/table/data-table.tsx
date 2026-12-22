@@ -66,7 +66,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         flash={!holdFlash}
         removing={removing}
         underBar={underBar}
-        label={label}
+        label={props.label ?? config.tree.label ?? label}
         query={state.q}
         onBranch={toggleBranch}
         onRowOpen={props.onRowOpen}
