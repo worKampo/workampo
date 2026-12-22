@@ -312,4 +312,75 @@ describe('removeMember and finishRemoval', () => {
     expect(await shardMemberOf(company, ana.memberId)).toMatchObject({ status: 'leaving' })
     expect(await membershipOf(ana.memberId)).toMatchObject({ status: 'leaving' })
   })
+
+  it('@id:companies-74-18 an access given outside the remover’s branch after the rules read stops the removal: she stays', async () => {
+    const { company, tree, asBea } = await northwindWithPeople()
+    // Bea is admin of Sede Norte; Ana, only in Almacén Norte, is hers to remove, until Finanzas gives her an access.
+    const ana = await addMember(company, {
+      name: 'Ana Norte',
+      roles: [{ role: 'member', unitId: tree.almacenNorte.id }],
+    })
+    const recorded = recording(() =>
+      insertAccess(company, {
+        memberId: ana.memberId,
+        roleKey: 'viewer',
+        unitId: tree.finanzas.id,
+        createdAt: new Date().toISOString(),
+      }),
+    )
+
+    await expect(
+      removeMember(recorded.env, { company: asBea, memberId: ana.memberId }),
+    ).rejects.toMatchObject({ code: 'companies.not_found' })
+
+    expect(await membershipOf(ana.memberId)).toMatchObject({ status: 'active' })
+    expect(await shardMemberOf(company, ana.memberId)).toMatchObject({ status: 'active' })
+    expect(await accessesOf(company, ana.memberId)).toHaveLength(2)
+  })
+
+  it('@id:companies-74-18 an access given inside the branch after the rules read is decided again, and the cleanup takes it', async () => {
+    const { company, tree, asBea } = await northwindWithPeople()
+    const ana = await addMember(company, {
+      name: 'Ana Norte',
+      roles: [{ role: 'member', unitId: tree.almacenNorte.id }],
+    })
+    const recorded = recording(() =>
+      insertAccess(company, {
+        memberId: ana.memberId,
+        roleKey: 'viewer',
+        unitId: tree.oficinaNorte.id,
+        createdAt: new Date().toISOString(),
+      }),
+    )
+
+    await removeMember(recorded.env, { company: asBea, memberId: ana.memberId })
+    await finishRemoval(env, target(company, ana.memberId))
+
+    expect(await accessesOf(company, ana.memberId)).toEqual([])
+    expect(await membershipOf(ana.memberId)).toBeNull()
+  })
+
+  it('@id:companies-74-18 removing her again after the shard write failed keeps the instant and author DB_GLOBAL has: four calls', async () => {
+    const { ana, asOwner, asRosa } = await northwindWithAna()
+    await expect(
+      removeMember(shardMemberWriteFails(), { company: asOwner, memberId: ana.memberId }),
+    ).rejects.toThrow()
+    const started = await env.DB_GLOBAL.prepare(
+      'SELECT updated_at, updated_by FROM core_memberships WHERE id = ?',
+    )
+      .bind(ana.memberId)
+      .first()
+    const recorded = recording()
+
+    await removeMember(recorded.env, { company: asRosa, memberId: ana.memberId })
+
+    expect(recorded.calls).toEqual(['shard', 'global', 'global', 'shard'])
+    expect(
+      await env.DB_SHARD_1.prepare(
+        'SELECT status, updated_at, updated_by FROM core_members WHERE id = ?',
+      )
+        .bind(ana.memberId)
+        .first(),
+    ).toEqual({ status: 'leaving', ...started })
+  })
 })

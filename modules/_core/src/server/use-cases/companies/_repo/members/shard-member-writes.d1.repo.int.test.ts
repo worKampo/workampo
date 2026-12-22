@@ -1,7 +1,14 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { addMember, type Company, ownCompany, seedNorthwind } from '../../units/units.test-support'
+import { accessTargetRepo } from './access-target.d1.repo'
 import { shardMemberWritesRepo } from './shard-member-writes.d1.repo'
+
+type Situation = {
+  company: Company
+  ana: { memberId: string }
+  tree: Awaited<ReturnType<typeof seedNorthwind>>
+}
 
 // Tickets #591 and #594: the writes on a member in the shard: «leaving», and the cleanup that ends a removal. The
 // cleanup is one batch: the member to «leaving», their accesses created before the instant they started leaving
@@ -41,6 +48,15 @@ async function shardMemberRow(memberId: string) {
 }
 
 const SHARD = 'shard-1'
+
+// The member's accesses as the rules of a removal read them.
+async function seenOf(company: Company, memberId: string) {
+  const read = await (await accessTargetRepo(env, SHARD)).readMember({
+    tenantId: company.id,
+    memberId,
+  })
+  return read.accesses
+}
 const LATER = '2026-12-22T10:00:00.000Z'
 const LATEST = '2026-12-23T10:00:00.000Z'
 
@@ -61,6 +77,7 @@ describe('shardMemberRepo.setLeaving', () => {
       memberId: bea.memberId,
       at: LATER,
       by: owner.userId,
+      seen: [],
     })
 
     expect(wrote).toBe(true)
@@ -82,10 +99,48 @@ describe('shardMemberRepo.setLeaving', () => {
         memberId: bea.memberId,
         at: LATER,
         by: owner.userId,
+        seen: [],
       }),
     ).toBe(false)
     expect((await shardMemberRow(bea.memberId))?.status).toBe('active')
   })
+
+  // Ana, member of Sede Norte, read by the rules of her removal; then, before the write, one change to her accesses.
+  const meanwhile = {
+    'an access given': async ({ company, ana, tree }: Situation) =>
+      insertAccess(company, { memberId: ana.memberId, unitId: tree.finanzas.id, createdAt: LATER }),
+    'her access changed': async ({ company, ana }: Situation) =>
+      env.DB_SHARD_1.prepare(
+        'UPDATE core_assignments SET created_at = ? WHERE tenant_id = ? AND member_id = ?',
+      )
+        .bind(LATER, company.id, ana.memberId)
+        .run(),
+    'her unit moved': async ({ company, tree }: Situation) =>
+      env.DB_SHARD_1.prepare('UPDATE core_units SET path = ? WHERE tenant_id = ? AND id = ?')
+        .bind(`${tree.sedeSur.path}${tree.sedeNorte.id}/`, company.id, tree.sedeNorte.id)
+        .run(),
+  }
+
+  for (const [what, change] of Object.entries(meanwhile))
+    it(`writes nothing when her accesses are no longer the ones the rules read: ${what}`, async () => {
+      const { owner, company } = await ownCompany('Northwind Logistics')
+      const tree = await seedNorthwind(company)
+      const ana = await addMember(company, {
+        name: 'Ana',
+        roles: [{ role: 'member', unitId: tree.sedeNorte.id }],
+      })
+      const repo = await shardMemberWritesRepo(env, SHARD)
+      const seen = await seenOf(company, ana.memberId)
+      const leaving = { tenantId: company.id, memberId: ana.memberId, at: LATEST, by: owner.userId }
+
+      await change({ company, ana, tree })
+
+      expect(await repo.setLeaving({ ...leaving, seen })).toBe(false)
+      expect((await shardMemberRow(ana.memberId))?.status).toBe('active')
+      expect(await repo.setLeaving({ ...leaving, seen: await seenOf(company, ana.memberId) })).toBe(
+        true,
+      )
+    })
 })
 
 describe('shardMemberRepo.finishRemoval', () => {
@@ -111,6 +166,7 @@ describe('shardMemberRepo.finishRemoval', () => {
       memberId: ana.memberId,
       at: LATER,
       by: owner.userId,
+      seen: await seenOf(company, ana.memberId),
     })
     const cleanup = {
       tenantId: company.id,

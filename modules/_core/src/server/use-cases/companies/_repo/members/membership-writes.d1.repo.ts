@@ -51,6 +51,29 @@ export function membershipWritesRepo(env: { DB_GLOBAL: D1Database }) {
           .returning({ id: memberships.id })
       ).length > 0,
 
+    // Undoes a setLeaving whose removal could not go on (what its rules read changed meanwhile): back to `status`,
+    // only while the membership still carries that same instant and author.
+    restore: async ({
+      at,
+      by,
+      status,
+      ...key
+    }: MembershipKey & Stamp & { status: 'active' | 'suspended' }) =>
+      (
+        await db
+          .update(memberships)
+          .set({ status })
+          .where(
+            and(
+              ofCompany(key),
+              eq(memberships.status, 'leaving'),
+              eq(memberships.updatedAt, at),
+              eq(memberships.updatedBy, by),
+            ),
+          )
+          .returning({ id: memberships.id })
+      ).length > 0,
+
     // When and by whom the membership started leaving (#594: the cleanup deletes only what was created before
     // that instant); undefined when it is not leaving, or gone.
     leaving: (key: MembershipKey): Promise<Stamp | undefined> =>

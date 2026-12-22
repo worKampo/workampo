@@ -78,8 +78,12 @@ function holdsRole(actor: Actor, { roleKey, unitPath }: { roleKey: string; unitP
 export function checkAccessChange(actor: Actor, change: AccessChange): AccessChangeVerdict {
   const { unitPath, given } = placeOf(change)
 
+  // Giving or changing writes the main role in DB_GLOBAL before the shard, whose writes need the member active, so
+  // a member not active is refused first and the two never disagree (#594). No flow suspends anyone yet.
   if (change.kind !== 'remove' && change.target.status === 'leaving')
     return refuse('companies.member_leaving')
+  if (change.kind !== 'remove' && change.target.status === 'suspended')
+    return refuse('companies.not_found')
   if (change.target.memberId === actor.memberId) return refuse('companies.access_own')
   if (touchesOwner(change, given)) return refuse('companies.access_owner')
   if (!can(actor.access, { action: MANAGE_PEOPLE, unitPath })) return refuse('companies.not_found')

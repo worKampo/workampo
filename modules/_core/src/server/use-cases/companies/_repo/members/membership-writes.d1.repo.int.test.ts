@@ -146,6 +146,35 @@ describe('memberRepo.remove', () => {
     })
 })
 
+describe('membershipRepo.restore', () => {
+  it('puts back a leaving membership only while it carries the same instant and author', async () => {
+    const { owner, company, bea } = await companyWithBea()
+    const other = await ownCompany('Contoso')
+    const repo = membershipWritesRepo(env)
+    const key = { id: bea.memberId, tenantId: company.id }
+    await repo.setLeaving({ ...key, at: LATER, by: owner.userId })
+
+    expect(await repo.restore({ ...key, at: LATEST, by: owner.userId, status: 'active' })).toBe(
+      false,
+    )
+    expect(
+      await repo.restore({ ...key, at: LATER, by: crypto.randomUUID(), status: 'active' }),
+    ).toBe(false)
+    expect(
+      await repo.restore({
+        ...key,
+        tenantId: other.company.id,
+        at: LATER,
+        by: owner.userId,
+        status: 'active',
+      }),
+    ).toBe(false)
+    expect((await membershipRow(bea.memberId))?.status).toBe('leaving')
+    expect(await repo.restore({ ...key, at: LATER, by: owner.userId, status: 'active' })).toBe(true)
+    expect((await membershipRow(bea.memberId))?.status).toBe('active')
+  })
+})
+
 describe('membershipRepo.leaving', () => {
   it('@id:companies-74-18 is the instant and the user setLeaving wrote, which a second setLeaving does not move', async () => {
     const { owner, company, bea } = await companyWithBea()

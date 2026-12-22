@@ -61,11 +61,11 @@ export async function readTarget(env: GlobalDbEnv, { company, memberId, unitId }
 }
 
 // The member and the unit as giving or changing an access needs them: someone whose removal already started in
-// DB_GLOBAL is leaving, even while the shard still says active (the window before its shard write, or after it
+// DB_GLOBAL is leaving, even while the shard still says otherwise (the window before its shard write, or after it
 // failed), so no access given then outlives the cleanup (#594).
 export async function readTargetToGive(env: GlobalDbEnv, input: AccessRequest): Promise<Read> {
   const read = await readTarget(env, input)
-  if (read.target.status !== 'active') return read
+  if (read.target.status === 'leaving') return read
   const { tenantId } = input.company.company
   const leaving = await membershipWritesRepo(env).leaving({ id: input.memberId, tenantId })
   return leaving === undefined ? read : { ...read, target: { ...read.target, status: 'leaving' } }

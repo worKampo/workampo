@@ -5,7 +5,7 @@ import { membershipWritesRepo } from '../../_repo/members/membership-writes.d1.r
 import { shardMemberWritesRepo } from '../../_repo/members/shard-member-writes.d1.repo'
 import { CompaniesError } from '../../errors'
 import { now } from '../../units/unit-scope.logic'
-import type { Caller } from '../access-change.logic'
+import { type Caller, retried } from '../access-change.logic'
 
 // Removing a person from the company (#594), for #414 to call, in two steps (ADR-0072, decision 4 of #74).
 // removeMember sets the membership «leaving» in DB_GLOBAL first, which cuts every access at once, then the shard
@@ -16,35 +16,47 @@ import type { Caller } from '../access-change.logic'
 const OWNER = 'owner'
 
 // The rules first, from one read of the shard (the same as removing each of their accesses, E13–E15), then the two
-// writes, DB_GLOBAL first, with one instant. Someone already leaving keeps the instant they started, and nothing
-// moves. Three calls; with requireMember's two, five.
+// writes, DB_GLOBAL first, with one instant. The shard writes only while the accesses are the ones the rules read:
+// if one was given, changed or moved meanwhile, DB_GLOBAL goes back to what it was and the whole removal is decided
+// again, once (`retried`), so it never reaches beyond what the caller may remove. A removal already started keeps
+// its instant and author in both databases. Three calls; with requireMember's two, five; six when it reads the
+// instant of a removal already started.
 export async function removeMember(
   env: GlobalDbEnv,
   { company, memberId }: { company: Caller; memberId: string },
 ) {
   const { tenantId, shardId } = company.company
-  const read = await (await accessTargetRepo(env, shardId)).readMember({ tenantId, memberId })
-  if (read.member === undefined) throw new CompaniesError('companies.not_found')
-  const verdict = checkMemberRemoval(
-    { memberId: company.company.memberId, access: company.access },
-    {
-      memberId,
-      isOwner: read.accesses.some((access) => access.roleKey === OWNER),
-      accessPaths: read.accesses.map((access) => access.unitPath),
-    },
-  )
-  if (!verdict.ok) throw new CompaniesError(verdict.code)
+  const memberships = membershipWritesRepo(env)
+  const shard = await shardMemberWritesRepo(env, shardId)
+  await retried(async () => {
+    const read = await (await accessTargetRepo(env, shardId)).readMember({ tenantId, memberId })
+    if (read.member === undefined) throw new CompaniesError('companies.not_found')
+    const verdict = checkMemberRemoval(
+      { memberId: company.company.memberId, access: company.access },
+      {
+        memberId,
+        isOwner: read.accesses.some((access) => access.roleKey === OWNER),
+        accessPaths: read.accesses.map((access) => access.unitPath),
+      },
+    )
+    if (!verdict.ok) throw new CompaniesError(verdict.code)
 
-  const leaving = { tenantId, at: now(), by: company.userId }
-  await membershipWritesRepo(env).setLeaving({ ...leaving, id: memberId })
-  await (await shardMemberWritesRepo(env, shardId)).setLeaving({ ...leaving, memberId })
+    const key = { tenantId, id: memberId }
+    const stamp = { at: now(), by: company.userId }
+    const wrote = await memberships.setLeaving({ ...key, ...stamp })
+    const leaving = wrote ? stamp : ((await memberships.leaving(key)) ?? stamp)
+    if (await shard.setLeaving({ tenantId, memberId, ...leaving, seen: read.accesses })) return true
+    if (wrote && read.member.status !== 'leaving')
+      await memberships.restore({ ...key, ...stamp, status: read.member.status })
+    return false
+  })
 }
 
 // The cleanup of someone leaving, from the instant DB_GLOBAL says they started: nothing when they are not leaving
 // (never removed, or already removed). Three calls.
 // What it relies on, for #414 and #325: a member id is never reused on rejoin (a stale cleanup would act on the new
-// member) and passing the ownership refuses someone leaving. An access given in the milliseconds between its own
-// read of DB_GLOBAL and removeMember's write there can still outlive the cleanup.
+// member) and passing the ownership refuses someone leaving. If removeMember's shard write failed, an access given
+// by a request that read DB_GLOBAL before removeMember wrote there can still outlive the cleanup.
 export async function finishRemoval(
   env: GlobalDbEnv,
   { tenantId, shardId, memberId }: { tenantId: string; shardId: string; memberId: string },

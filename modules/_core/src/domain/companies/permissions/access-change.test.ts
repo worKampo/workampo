@@ -299,6 +299,29 @@ describe('checkAccessChange', () => {
         expect(checkAccessChange(actor, change)).toEqual(refused('companies.member_leaving'))
   })
 
+  it('giving or changing an access of someone suspended is not found; removing one follows the usual rules', () => {
+    const suspended = targetOf('ana', { status: 'suspended' })
+    const refusedChanges: AccessChange[] = [
+      { kind: 'give', target: suspended, roleKey: 'viewer', unitPath: SEDE_NORTE },
+      {
+        kind: 'change',
+        target: suspended,
+        access: { roleKey: 'member', unitPath: ALMACEN_NORTE },
+        roleKey: 'admin',
+      },
+    ]
+
+    for (const change of refusedChanges)
+      expect(checkAccessChange(rootAdmin, change)).toEqual(refused('companies.not_found'))
+    expect(
+      checkAccessChange(rootAdmin, {
+        kind: 'remove',
+        target: suspended,
+        access: { roleKey: 'member', unitPath: ALMACEN_NORTE },
+      }).ok,
+    ).toBe(true)
+  })
+
   it('someone leaving is refused before every other rule: outside the branch, the owner role, a role not held', () => {
     const changes: AccessChange[] = [
       { kind: 'give', target: ANA_LEAVING, roleKey: 'viewer', unitPath: SEDE_SUR },

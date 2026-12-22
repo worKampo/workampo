@@ -52,7 +52,12 @@ export async function accessTargetRepo(env: { DB_GLOBAL: D1Database }, shardId: 
           .from(members)
           .where(and(eq(members.tenantId, tenantId), eq(members.id, memberId))),
         db
-          .select({ roleKey: assignments.roleKey, unitPath: units.path })
+          .select({
+            id: assignments.id,
+            createdAt: assignments.createdAt,
+            roleKey: assignments.roleKey,
+            unitPath: units.path,
+          })
           .from(assignments)
           .innerJoin(units, and(eq(units.id, assignments.unitId), eq(units.tenantId, tenantId)))
           .where(and(eq(assignments.tenantId, tenantId), eq(assignments.memberId, memberId))),

@@ -1171,6 +1171,8 @@ Rule: Mi rol en Mis empresas es el de mi acceso en la empresa entera, y se pone 
 
 @issue(#594)
 Rule: Quitar a alguien lo deja «saliendo» y sin acceso hasta que termina la limpieza, y la limpieza solo borra lo de antes
+# Mientras sale, darle o cambiarle un acceso responde `companies.member_leaving` antes que cualquier otra regla, también fuera de mi rama (que sería 404); quitarle uno sigue las reglas de siempre.
+# Si mientras la quito le dan, cambian o mueven un acceso, la baja se decide otra vez con lo nuevo: fuera de mi rama, 404 y sigue activa.
 
   @id:companies-74-18
   Example: Quitar a alguien corta su acceso primero y lo limpia después
