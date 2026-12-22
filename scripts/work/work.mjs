@@ -30,6 +30,7 @@ import { progress } from './progress/progress.mjs'
 import { block, subIssue } from './relations/relations.mjs'
 import { resume } from './resume/resume.mjs'
 import { review } from './review/review.mjs'
+import { screens } from './screens/screens.mjs'
 import { start } from './start/start.mjs'
 import { help, status } from './status/status.mjs'
 import { syncMaster } from './sync/sync.mjs'
@@ -142,6 +143,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       sync: syncMaster,
       verify,
       run: runCheck,
+      screens,
       issue: (io, context) =>
         ({ create: issueCreate, comment: issueComment, edit: issueEdit })[args.subcommand](
           io,
@@ -158,7 +160,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       merge,
     }
     // commit is checked locally: it never reads GitHub (the PRD comes from start, kept in git config).
-    if (!['help', 'run', 'commit'].includes(args.command)) ensureAppToken(io)
+    if (!['help', 'run', 'commit', 'screens'].includes(args.command)) ensureAppToken(io)
     // A GH_TOKEN already set is not trusted: the write verbs check it is the App's.
     if (
       ['issue', 'board', 'block', 'sub-issue', 'progress', 'merge'].includes(args.command) &&

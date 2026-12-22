@@ -1,13 +1,10 @@
-// `pnpm ui:shots`: screenshots of a screen of the local app and of its mockup in the `prototype`, at
-// desktop, tablet and mobile, in light and dark, for the comparison with the prototype and the
+// The screenshots of `pnpm work screens`: a screen of the local app and its mockup in the
+// `prototype`, at desktop, tablet and mobile, in light and dark, taken with Playwright, for the
 // reviewer's `ui` pass (docs/procedures/verify-package.md). Note 618: the tooltips of N#587 and the
 // Estructura drawn as a table (T#73) reached staging because the pass compared code with the mockup
 // and nobody looked at the app. The app is signed in with the local fake identity provider.
-//   pnpm ui:shots <ticket> --name <screen-state> --app <app url> [--mockup <prototype page url>] [--email <e>]
 import { mkdirSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 export const SIZES = {
   desktop: { width: 1440, height: 900 },
@@ -20,9 +17,16 @@ const VARIANT = { desktop: null, tablet: 'tablet', mobile: 'phone' }
 // The fake identity provider's valid code (e2e/support/acceptance-support.ts) and a seeded owner of
 // three companies (packages/db/seed/global/0002-companies.sql).
 const FAKE_CODE = '424242'
-const SEEDED_EMAIL = 'linked@example.com'
+export const SEEDED_EMAIL = 'linked@example.com'
+export const NAME = /^[a-z0-9][a-z0-9-]*$/
 
-export const shotsDir = (number) => join(tmpdir(), `workampo-prototype-${number}`)
+// A page's address with no query nor fragment: the key of the variants probed.
+const bare = (url) => {
+  const page = new URL(url)
+  page.search = ''
+  page.hash = ''
+  return page.href
+}
 
 /** The mockup's file for a size, when the prototype has one (`hasPage`); else the page given. */
 export function mockupUrl(page, { size, theme, hasPage }) {
@@ -31,18 +35,17 @@ export function mockupUrl(page, { size, theme, hasPage }) {
   if (variant && url.pathname.endsWith('.dc.html')) {
     const candidate = new URL(url)
     candidate.pathname = url.pathname.replace(/\.dc\.html$/, `.${variant}.dc.html`)
-    if (hasPage(candidate.href)) url.pathname = candidate.pathname
+    if (hasPage(bare(candidate))) url.pathname = candidate.pathname
   }
   // ?theme= fixes the prototype's theme (prototype/screens/shared/themes.js).
   url.searchParams.set('theme', theme)
   return url.href
 }
 
-/** Every screenshot to take: each size and theme, the app's and the prototype's, named for the package. */
-export function shotPlan({ number, name, app, mockup, hasPage }) {
-  if (!/^[a-z0-9][a-z0-9-]*$/.test(name ?? ''))
+/** Every screenshot to take in `dir`: each size and theme, the app's and the prototype's. */
+export function shotPlan({ dir, name, app, mockup, hasPage }) {
+  if (!NAME.test(name ?? ''))
     throw new Error(`--name takes <screen>-<state> in lower case with hyphens, not "${name}".`)
-  const dir = shotsDir(number)
   return Object.entries(SIZES).flatMap(([size, viewport]) =>
     THEMES.flatMap((theme) => [
       { side: 'app', size, theme, viewport, url: new URL(app).href },
@@ -65,25 +68,6 @@ export function shotPlan({ number, name, app, mockup, hasPage }) {
   )
 }
 
-export function parseShotArgs(argv) {
-  const [ticket, ...rest] = argv
-  const number = Number(String(ticket ?? '').replace(/^#/, ''))
-  if (!Number.isInteger(number) || number <= 0)
-    throw new Error(
-      'Usage: pnpm ui:shots <ticket> --name <screen-state> --app <url> --mockup <url>',
-    )
-  const options = { number, email: SEEDED_EMAIL }
-  for (let i = 0; i < rest.length; i += 2) {
-    const key = { '--name': 'name', '--app': 'app', '--mockup': 'mockup', '--email': 'email' }[
-      rest[i]
-    ]
-    if (!key || rest[i + 1] === undefined) throw new Error(`ui:shots does not take "${rest[i]}".`)
-    options[key] = rest[i + 1]
-  }
-  for (const key of ['name', 'app']) if (!options[key]) throw new Error(`ui:shots needs --${key}.`)
-  return options
-}
-
 // Signed in through the app's own /login with the fake provider, once; its session is reused.
 async function signIn(page, { app, email }) {
   await page.goto(new URL('/login', app).href)
@@ -99,7 +83,7 @@ async function signIn(page, { app, email }) {
 export function assertScreen(shot, url) {
   if (shot.side === 'app' && new URL(url).pathname.startsWith('/login'))
     throw new Error(
-      `The app showed its sign-in page instead of ${shot.url}: is the local app up, with the seed (pnpm work run --fresh-data), and is --email a seeded user?`,
+      `The app showed its sign-in page instead of ${shot.url}: does the database have the seed (--fresh-data), and is --email a seeded user?`,
     )
 }
 
@@ -111,26 +95,25 @@ async function exists(url) {
   }
 }
 
-async function main(argv) {
-  const options = parseShotArgs(argv)
-  const { chromium } = await import('@playwright/test')
+/** Takes the screenshots with Playwright and gives their files. */
+export async function takeShots({ dir, name, app, mockup, email = SEEDED_EMAIL }) {
+  if (mockup && !(await exists(bare(mockup))))
+    throw new Error(
+      `The mockup ${mockup} does not answer: serve the prototype with pnpm prototype.`,
+    )
   // The variants are probed before the plan, which is synchronous.
   const known = new Map()
-  for (const [size] of options.mockup ? Object.entries(SIZES) : []) {
-    const probe = mockupUrl(options.mockup, { size, theme: 'light', hasPage: () => true })
-    const page = new URL(probe)
-    page.search = ''
-    known.set(page.href, await exists(page.href))
+  for (const size of mockup ? Object.keys(SIZES) : []) {
+    const probe = bare(mockupUrl(mockup, { size, theme: 'light', hasPage: () => true }))
+    known.set(probe, await exists(probe))
   }
-  const plan = shotPlan({
-    ...options,
-    hasPage: (href) => known.get(href) ?? false,
-  })
-  mkdirSync(shotsDir(options.number), { recursive: true })
+  const plan = shotPlan({ dir, name, app, mockup, hasPage: (href) => known.get(href) ?? false })
+  mkdirSync(dir, { recursive: true })
+  const { chromium } = await import('@playwright/test')
   const browser = await chromium.launch()
   try {
     const login = await browser.newContext({ locale: 'es-ES' })
-    await signIn(await login.newPage(), options)
+    await signIn(await login.newPage(), { app, email })
     const storageState = await login.storageState()
     await login.close()
     for (const shot of plan) {
@@ -145,15 +128,9 @@ async function main(argv) {
       assertScreen(shot, page.url())
       await page.screenshot({ path: shot.file, fullPage: true })
       await context.close()
-      console.log(shot.file)
     }
   } finally {
     await browser.close()
   }
+  return plan.map((shot) => shot.file)
 }
-
-if (process.argv[1] === fileURLToPath(import.meta.url))
-  main(process.argv.slice(2)).catch((error) => {
-    console.error(error.message)
-    process.exitCode = 1
-  })

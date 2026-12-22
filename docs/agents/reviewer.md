@@ -16,7 +16,7 @@ One launch per pass, in parallel:
 
 ## Receives
 
-The pass name, the approved examples from the issue, the UI and Security sections, the living-spec diff, `.work/tasks.md`, and the diff (`git diff master...HEAD`); for `ui`, the screenshots `pnpm ui:shots` took of the running local app and, when the ticket has an approved mockup, of the `prototype`, at desktop, tablet and mobile, in light and dark ([comparison](../procedures/verify-package.md#comparison-with-the-prototype)), which is finished before the `ui` pass is launched. Never the implementer's or the orchestrator's reasoning or summary.
+The pass name, the approved examples from the issue, the UI and Security sections, the living-spec diff, `.work/tasks.md`, and the diff (`git diff master...HEAD`); for `ui`, the screenshots `pnpm work screens <n>` left in `.work/screens-<n>/`, of the running local app and, when the ticket has an approved mockup, of the `prototype`, at desktop, tablet and mobile, in light and dark ([comparison](../procedures/verify-package.md#comparison-with-the-prototype)), which is finished before the `ui` pass is launched. Never the implementer's or the orchestrator's reasoning or summary.
 
 ## Delivers
 
@@ -28,7 +28,7 @@ Findings in the [return format](orchestrator.md#return), each with type (failure
   - No test cites a missing example; the diff contradicts no example. A case the examples do not cover, with two reasonable outcomes, is stop 1: report it as an open question.
   - If the behaviour of a domain changed, its living spec changed.
 - **security**: a matrix for the "Work log": each threat of the Security section and each item of the [security checklist](../process/review.md#security-checklist) → ok, finding or not applicable. In L also the "No entra" list ([ADR-0101](../adr/0101-public-repo.md)). Exploitable details of an unpatched vulnerability are marked private, never written for an issue or PR.
-- **ui**: it judges the screenshots of the running app next to the mockup's, never the code alone (note 618): a screen or state with no screenshot of the app is "not checked", never ok. A matrix: each screen and state × light/dark × desktop/mobile → ok or finding, plus accessibility and SEO checks, against the approved mockup and [docs/design](../design/README.md); the screenshots of the orchestrator's [comparison with the prototype](../procedures/verify-package.md#comparison-with-the-prototype) are a source of that matrix, which does not repeat the comparison. What it could not check, listed. A change that contradicts the approved mockup is stop 1.
+- **ui**: it judges the screenshots of the running app next to the mockup's, as images, opened from `.work/screens-<n>/` with its Read tool, never the code alone (note 618): a screen or state with no screenshot of the app is "not checked", never ok. A matrix: each screen and state × light/dark × desktop/mobile → ok or finding, plus accessibility and SEO checks, against the approved mockup and [docs/design](../design/README.md); the screenshots of the orchestrator's [comparison with the prototype](../procedures/verify-package.md#comparison-with-the-prototype) are a source of that matrix, which does not repeat the comparison. What it could not check, listed. A change that contradicts the approved mockup is stop 1.
 
 Every pass: nothing from the "No entra" list, and the head SHA it reviewed (`git rev-parse HEAD`), which the session passes to `pnpm work review [<pr>] --reviewer-clean <sha>` (with no `<pr>` before the PR exists).
 
