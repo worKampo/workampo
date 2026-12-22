@@ -31,7 +31,7 @@ const at = (io, text) => io.calls.findIndex((call) => call.join(' ').startsWith(
 
 test('a pass of an older head stops pr before the check and the push', () => {
   const io = prIo(`Reviewer pass: clean at ${OLD}\n`, {
-    [`git rev-list --no-merges ${OLD}..HEAD`]: `${'c'.repeat(40)}\n`,
+    [`git log --no-merges --format=%s ${OLD}..HEAD`]: 'fix: more\n',
   })
   assert.throws(() => pr(io, { args: ARGS, config: APP_OPENS }), /not of the head aaaaaaa/)
   assert.equal(at(io, 'pnpm check'), -1)
@@ -47,4 +47,26 @@ test('the passes of the head are posted on the PR once it is open', () => {
     `body=Reviewer pass (security): clean at ${HEAD}`,
   ])
   assert.ok(at(io, 'gh pr create') < at(io, POST))
+})
+
+// CodeRabbit on PR #622: pr's own commit that removes .work/ moves the head after the passes were
+// checked; they are posted at the new head, which is the PR's.
+test("the passes checked before pr's own removal commit are posted at the head after it", () => {
+  const H2 = 'd'.repeat(40)
+  let committed = false
+  const io = prIo(`Reviewer pass: clean at ${HEAD}\n`, {
+    'git rev-parse HEAD': () => `${committed ? H2 : HEAD}\n`,
+    'git commit': () => {
+      committed = true
+      return ''
+    },
+    [`git log --no-merges --format=%s ${HEAD}..HEAD`]:
+      'chore: remove ticket 15 temporaries before the PR\n',
+    [`git diff --name-only ${HEAD} HEAD`]: '.work/plan.md\n.work/tasks.md\n',
+    [`gh api ${REPO}/pulls/50 --jq .head.sha`]: `${H2}\n`,
+  })
+  pr(io, { args: ARGS, config: APP_OPENS })
+  assert.ok(committed)
+  const bodies = io.calls.filter((c) => c.join(' ').startsWith(POST)).map((c) => c.at(-1))
+  assert.deepEqual(bodies, [`body=Reviewer pass: clean at ${H2}`])
 })

@@ -145,3 +145,11 @@ test('--reviewer-clean security warns when the plain pass of that head is missin
   assert.equal(posts(io).length, 1)
   assert.match(io.warnings.join('\n'), /no plain reviewer pass at c0f6638/)
 })
+
+// CodeRabbit on PR #622: a rerun with the security pass already posted still warns of the plain one.
+test('a security pass already posted still warns when the plain pass at the head is missing', async () => {
+  const io = ioWith([{ id: 1, user: APP, body: `Reviewer pass (security): clean at ${HEAD}` }])
+  await run(io, { kind: 'security' })
+  assert.equal(posts(io).length, 0)
+  assert.match(io.warnings.join('\n'), /no plain reviewer pass at c0f6638/)
+})
