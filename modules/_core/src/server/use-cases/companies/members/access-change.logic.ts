@@ -12,10 +12,11 @@ import { membershipWritesRepo } from '../_repo/members/membership-writes.d1.repo
 import { CompaniesError } from '../errors'
 import { type Company, now } from '../units/unit-scope.logic'
 
-// What giving, changing and removing an access share (#593), for #413 to call: one read of the shard, the rules of
-// #74 before any write, then the copy of the main role in DB_GLOBAL when the access is on the root (ADR-0072
-// point 9, companies-447-4), then the shard. Three calls; with requireMember's two, five (one
-// more read and write only when a concurrent change met it).
+// What giving, changing and removing an access share (#593), for #413 to call: one read of the shard (giving and
+// changing also read the membership in DB_GLOBAL, #594), the rules of #74 before any write, then the copy of the
+// main role in DB_GLOBAL when the access is on the root (ADR-0072 point 9, companies-447-4), then the shard. At
+// most four calls; with requireMember's two, six (the reads and the write once more only when a concurrent change
+// met it).
 
 // Who calls, as requireMember leaves it on the request, and their user, who stamps the writes.
 export type Caller = { company: Company; access: MemberAccess; userId: string }
@@ -57,6 +58,17 @@ export async function readTarget(env: GlobalDbEnv, { company, memberId, unitId }
     unit: read.unit,
     held: held && { id: held.id, roleKey: held.roleKey, unitPath: held.unitPath },
   } satisfies Read
+}
+
+// The member and the unit as giving or changing an access needs them: someone whose removal already started in
+// DB_GLOBAL is leaving, even while the shard still says active (the window before its shard write, or after it
+// failed), so no access given then outlives the cleanup (#594).
+export async function readTargetToGive(env: GlobalDbEnv, input: AccessRequest): Promise<Read> {
+  const read = await readTarget(env, input)
+  if (read.target.status !== 'active') return read
+  const { tenantId } = input.company.company
+  const leaving = await membershipWritesRepo(env).leaving({ id: input.memberId, tenantId })
+  return leaving === undefined ? read : { ...read, target: { ...read.target, status: 'leaving' } }
 }
 
 export function decide(caller: Caller, change: AccessChange) {

@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { addMember } from '../../units/units.test-support'
+import { changeAccess } from '../change-access/change-access.logic'
 import { northwindWithPeople } from '../members.northwind.test-support'
 import { accessesOf, allAccesses, membershipOf, setLeaving } from '../members.test-support'
 import { giveAccess } from './give-access.logic'
@@ -193,5 +194,35 @@ describe('giveAccess', () => {
       ).rejects.toMatchObject({ code: 'companies.member_leaving' })
     expect(await allAccesses(company)).toEqual(before)
     expect(await membershipOf(luis.memberId)).toMatchObject({ status: 'leaving', main_role: null })
+  })
+
+  it('giving or changing an access while only DB_GLOBAL says leaving is refused: the shard write was late or failed', async () => {
+    const { company, tree, marta, asOwner } = await northwindWithPeople()
+    await env.DB_GLOBAL.prepare(
+      "UPDATE core_memberships SET status = 'leaving', updated_at = ? WHERE id = ?",
+    )
+      .bind(new Date().toISOString(), marta.memberId)
+      .run()
+    const before = await allAccesses(company)
+    const since = await membershipOf(marta.memberId)
+
+    await expect(
+      giveAccess(env, {
+        company: asOwner,
+        memberId: marta.memberId,
+        unitId: tree.root.id,
+        roleKey: 'admin',
+      }),
+    ).rejects.toMatchObject({ code: 'companies.member_leaving' })
+    await expect(
+      changeAccess(env, {
+        company: asOwner,
+        memberId: marta.memberId,
+        unitId: tree.almacenNorte.id,
+        roleKey: 'admin',
+      }),
+    ).rejects.toMatchObject({ code: 'companies.member_leaving' })
+    expect(await allAccesses(company)).toEqual(before)
+    expect(await membershipOf(marta.memberId)).toEqual(since)
   })
 })

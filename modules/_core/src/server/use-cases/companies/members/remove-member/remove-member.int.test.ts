@@ -9,6 +9,7 @@ import {
   allAccesses,
   insertAccess,
   membershipOf,
+  recording,
   shardMemberOf,
 } from '../members.test-support'
 import { finishRemoval, removeMember } from './remove-member.logic'
@@ -68,6 +69,22 @@ async function northwindWithAna() {
 
   return { ...northwind, ana }
 }
+
+// `env` whose shard refuses to write the member, as a failure between the two databases would.
+const shardMemberWriteFails = () => ({
+  ...env,
+  DB_SHARD_1: new Proxy(env.DB_SHARD_1, {
+    get(target, prop) {
+      if (prop === 'prepare')
+        return (query: string) => {
+          if (/^update\s+"core_members"/i.test(query)) throw new Error('shard unavailable')
+          return target.prepare(query)
+        }
+      const value = Reflect.get(target, prop, target)
+      return typeof value === 'function' ? value.bind(target) : value
+    },
+  }),
+})
 
 const target = (company: { id: string }, memberId: string) => ({
   tenantId: company.id,
@@ -238,5 +255,61 @@ describe('removeMember and finishRemoval', () => {
 
     expect(await snapshot(company)).toEqual(before)
     expect(await membershipOf(luis.memberId)).toMatchObject({ status: 'active' })
+  })
+
+  it('@id:companies-74-18 removeMember reads the shard, writes DB_GLOBAL first, then the shard: three calls', async () => {
+    const { company, ana, asOwner } = await northwindWithAna()
+    const recorded = recording()
+
+    await removeMember(recorded.env, { company: asOwner, memberId: ana.memberId })
+
+    expect(recorded.calls).toEqual(['shard', 'global', 'shard'])
+    expect(await shardMemberOf(company, ana.memberId)).toMatchObject({ status: 'leaving' })
+  })
+
+  it('@id:companies-74-18 finishRemoval reads DB_GLOBAL, cleans the shard in one batch, then deletes the membership: three calls', async () => {
+    const { company, ana, asOwner } = await northwindWithAna()
+    await removeMember(env, { company: asOwner, memberId: ana.memberId })
+    const recorded = recording()
+
+    await finishRemoval(recorded.env, target(company, ana.memberId))
+
+    expect(recorded.calls).toEqual(['global', 'shard', 'global'])
+    expect(await membershipOf(ana.memberId)).toBeNull()
+  })
+
+  it('@id:companies-74-18 when the shard write fails, she is already leaving and out; the cleanup still finishes', async () => {
+    const { company, ana, asOwner } = await northwindWithAna()
+
+    await expect(
+      removeMember(shardMemberWriteFails(), { company: asOwner, memberId: ana.memberId }),
+    ).rejects.toThrow('shard unavailable')
+
+    expect(await membershipOf(ana.memberId)).toMatchObject({ status: 'leaving' })
+    expect(await shardMemberOf(company, ana.memberId)).toMatchObject({ status: 'active' })
+    await expectProblem(await unitsApi(ana.token, company.slug).list(), NOT_FOUND)
+
+    await finishRemoval(env, target(company, ana.memberId))
+
+    expect(await accessesOf(company, ana.memberId)).toEqual([])
+    expect(await shardMemberOf(company, ana.memberId)).toBeNull()
+    expect(await membershipOf(ana.memberId)).toBeNull()
+  })
+
+  it('a cleanup keeps someone who became the owner meanwhile: the owner’s access, the member and the membership', async () => {
+    const { company, ana, asOwner } = await northwindWithAna()
+    await removeMember(env, { company: asOwner, memberId: ana.memberId })
+    // The ownership passed to her after the rules read: her access on the whole company is now the owner's.
+    await env.DB_SHARD_1.prepare(
+      "UPDATE core_assignments SET role_key = 'owner' WHERE tenant_id = ? AND member_id = ? AND unit_id = ?",
+    )
+      .bind(company.id, ana.memberId, company.id)
+      .run()
+
+    await finishRemoval(env, target(company, ana.memberId))
+
+    expect((await accessesOf(company, ana.memberId)).map((row) => row.role_key)).toEqual(['owner'])
+    expect(await shardMemberOf(company, ana.memberId)).toMatchObject({ status: 'leaving' })
+    expect(await membershipOf(ana.memberId)).toMatchObject({ status: 'leaving' })
   })
 })

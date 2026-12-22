@@ -126,7 +126,7 @@ describe('shardMemberRepo.finishRemoval', () => {
     const { company, ana, bea, repo, cleanup } = await northwindWithAna()
     const beas = await accessRows(company, bea.memberId)
 
-    await repo.finishRemoval(cleanup)
+    expect(await repo.finishRemoval(cleanup)).toBe(true)
 
     expect(await accessRows(company, ana.memberId)).toEqual([])
     expect(await shardMemberRow(ana.memberId)).toBeNull()
@@ -168,7 +168,7 @@ describe('shardMemberRepo.finishRemoval', () => {
       unitId: tree.finanzas.id,
       createdAt: LATEST,
     })
-    await repo.finishRemoval(cleanup)
+    expect(await repo.finishRemoval(cleanup)).toBe(true)
 
     expect(await accessRows(company, ana.memberId)).toEqual([
       { unit_id: tree.finanzas.id, role_key: 'viewer', created_at: LATEST },
@@ -190,5 +190,19 @@ describe('shardMemberRepo.finishRemoval', () => {
       updated_at: LATER,
       updated_by: owner.userId,
     })
+  })
+
+  it('never deletes an owner’s access nor its member, even if the ownership passed after the rules read', async () => {
+    const { company, ana, repo, cleanup } = await northwindWithAna()
+    await env.DB_SHARD_1.prepare(
+      "INSERT INTO core_assignments (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, 'owner', ?, ?)",
+    )
+      .bind(crypto.randomUUID(), company.id, ana.memberId, company.id, '2026-01-01T00:00:00.000Z')
+      .run()
+
+    expect(await repo.finishRemoval(cleanup)).toBe(false)
+
+    expect((await accessRows(company, ana.memberId)).map((row) => row.role_key)).toEqual(['owner'])
+    expect((await shardMemberRow(ana.memberId))?.status).toBe('leaving')
   })
 })

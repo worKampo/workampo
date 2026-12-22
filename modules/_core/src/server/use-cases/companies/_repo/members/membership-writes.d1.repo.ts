@@ -18,7 +18,7 @@ export function membershipWritesRepo(env: { DB_GLOBAL: D1Database }) {
 
   return {
     // The copy of the member's main role (their role on the root, companies-447-4), written only when it
-    // differs; null when they have none there.
+    // differs; null when they have none there. Never on a membership leaving: its instant is the cleanup's (#594).
     setMainRole: async ({
       mainRole,
       at,
@@ -32,6 +32,7 @@ export function membershipWritesRepo(env: { DB_GLOBAL: D1Database }) {
           .where(
             and(
               ofCompany(key),
+              ne(memberships.status, 'leaving'),
               mainRole === null
                 ? isNotNull(memberships.mainRole)
                 : or(isNull(memberships.mainRole), ne(memberships.mainRole, mainRole)),

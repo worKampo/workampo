@@ -42,6 +42,9 @@ export async function removeMember(
 
 // The cleanup of someone leaving, from the instant DB_GLOBAL says they started: nothing when they are not leaving
 // (never removed, or already removed). Three calls.
+// What it relies on, for #414 and #325: a member id is never reused on rejoin (a stale cleanup would act on the new
+// member) and passing the ownership refuses someone leaving. An access given in the milliseconds between its own
+// read of DB_GLOBAL and removeMember's write there can still outlive the cleanup.
 export async function finishRemoval(
   env: GlobalDbEnv,
   { tenantId, shardId, memberId }: { tenantId: string; shardId: string; memberId: string },
@@ -49,11 +52,12 @@ export async function finishRemoval(
   const memberships = membershipWritesRepo(env)
   const leaving = await memberships.leaving({ id: memberId, tenantId })
   if (leaving === undefined) return
-  await (await shardMemberWritesRepo(env, shardId)).finishRemoval({
+  const gone = await (await shardMemberWritesRepo(env, shardId)).finishRemoval({
     tenantId,
     memberId,
     before: leaving.at,
     by: leaving.by,
   })
-  await memberships.remove({ id: memberId, tenantId })
+  // A member kept because they hold the owner's access keeps their membership too: never a lone shard row.
+  if (gone) await memberships.remove({ id: memberId, tenantId })
 }

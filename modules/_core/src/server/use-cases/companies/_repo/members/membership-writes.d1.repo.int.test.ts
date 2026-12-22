@@ -76,6 +76,16 @@ describe('memberRepo.setMainRole', () => {
       expect.objectContaining({ main_role: null, updated_at: AT }),
     )
   })
+  it('never writes a membership leaving: the instant its removal started stays the cleanup’s', async () => {
+    const { owner, company, bea, repo } = await companyWithBea()
+    const key = { id: bea.memberId, tenantId: company.id, by: owner.userId }
+    await repo.setLeaving({ ...key, at: LATER })
+
+    expect(await repo.setMainRole({ ...key, at: LATEST, mainRole: 'admin' })).toBe(false)
+    expect(await membershipRow(bea.memberId)).toEqual(
+      expect.objectContaining({ main_role: null, updated_at: LATER }),
+    )
+  })
 })
 
 describe('memberRepo.setLeaving', () => {
