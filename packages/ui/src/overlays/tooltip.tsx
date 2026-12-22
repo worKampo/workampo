@@ -9,6 +9,7 @@ export function Tooltip({
   disabled = false,
   forceOpen = false,
   hideOnTouch = false,
+  defaultOpen = false,
   container,
   children,
 }: {
@@ -20,12 +21,14 @@ export function Tooltip({
   forceOpen?: boolean
   // A tap focuses the trigger and would open it; on a coarse pointer there is no tooltip.
   hideOnTouch?: boolean
+  // Open on mount, for a trigger the pointer is already over (`DeferredTooltip`); it closes as any other.
+  defaultOpen?: boolean
   // Where it portals (default body); inside a modal dialog it must be the dialog's own container.
   container?: HTMLElement | null | undefined
   children: ReactNode
 }) {
   // Controlled, so a tooltip re-enabled while hovered does not pop up without a new interaction.
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(defaultOpen)
   if (disabled && open) setOpen(false)
 
   return (

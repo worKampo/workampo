@@ -21,6 +21,10 @@ export function DeferredTooltip({ content, children }: { content: string; childr
   const refocus = useRef(false)
   const pending = useRef<TooltipComponent | undefined>(undefined)
   const pressing = useRef(false)
+  // The pointer is over the trigger. The swap remounts it under a pointer that may not move again, and Radix only
+  // opens on a move: the tooltip then opens by itself (N#607).
+  const hovering = useRef(false)
+  const openOnSwap = useRef(false)
   const endPress = useRef<(() => void) | undefined>(undefined)
   const swapTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
@@ -50,6 +54,7 @@ export function DeferredTooltip({ content, children }: { content: string; childr
       // Focus goes back only if the trigger still has it: the person may have tabbed away meanwhile.
       const active = document.activeElement
       refocus.current = trigger.current?.contains(active) ?? false
+      openOnSwap.current = hovering.current
       setTooltip(() => loaded)
     }, 0)
   }
@@ -101,7 +106,12 @@ export function DeferredTooltip({ content, children }: { content: string; childr
       : {
           ref: trigger,
           onPointerEnter: (event: { pointerType: string }) => {
-            if (event.pointerType !== 'touch') warm()
+            if (event.pointerType === 'touch') return
+            hovering.current = true
+            warm()
+          },
+          onPointerLeave: () => {
+            hovering.current = false
           },
           onFocus: warm,
           onPointerDown: pointerDown,
@@ -110,5 +120,11 @@ export function DeferredTooltip({ content, children }: { content: string; childr
           onBlur: keyEnd,
         },
   )
-  return Tooltip ? <Tooltip content={content}>{child}</Tooltip> : child
+  if (!Tooltip) return child
+
+  return (
+    <Tooltip content={content} defaultOpen={openOnSwap.current}>
+      {child}
+    </Tooltip>
+  )
 }

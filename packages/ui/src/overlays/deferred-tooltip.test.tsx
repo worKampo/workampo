@@ -30,3 +30,20 @@ it('keeps a press in progress: the load resolving between pointerdown and pointe
 
   expect(onClick).toHaveBeenCalledTimes(1)
 })
+
+// N#607: the pointer rests over the button while the tooltip loads, and never moves again.
+it('@id:companies-613-6 opens at once when it loads under a pointer that is still over the button', async () => {
+  vi.resetModules()
+  const { DeferredTooltip: Fresh } = await import('./deferred-tooltip')
+  render(
+    <Fresh content="Guardar · Enter">
+      <button type="button">Guardar</button>
+    </Fresh>,
+  )
+
+  fireEvent.pointerEnter(screen.getByRole('button'), { pointerType: 'mouse' })
+
+  expect((await screen.findByRole('tooltip', {}, { timeout: 5000 })).textContent).toBe(
+    'Guardar · Enter',
+  )
+})
