@@ -43,6 +43,15 @@ describe('changeAccess', () => {
         roleKey: 'owner',
       }),
     ).rejects.toMatchObject({ code: 'companies.access_owner' })
+    // Where Marta holds no access, the owner role asked for still speaks before «not found».
+    await expect(
+      changeAccess(env, {
+        company: asRosa,
+        memberId: marta.memberId,
+        unitId: tree.oficinaNorte.id,
+        roleKey: 'owner',
+      }),
+    ).rejects.toMatchObject({ code: 'companies.access_owner' })
     expect(await allAccesses(company)).toEqual(before)
   })
 

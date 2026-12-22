@@ -19,6 +19,18 @@ async function accessRows(company: Company, memberId: string) {
   return results
 }
 
+// The owner's access, the one the company was created with, on the root.
+async function ownerAccess(company: Company) {
+  const row = await env.DB_SHARD_1.prepare(
+    "SELECT member_id, unit_id FROM core_assignments WHERE tenant_id = ? AND role_key = 'owner'",
+  )
+    .bind(company.id)
+    .first<{ member_id: string; unit_id: string }>()
+  if (!row) throw new Error(`no owner in ${company.slug}`)
+
+  return { tenantId: company.id, memberId: row.member_id, unitId: row.unit_id }
+}
+
 const SHARD = 'shard-1'
 const AT = '2026-12-20T00:00:00.000Z' // what `addMember` writes
 const LATER = '2026-12-22T10:00:00.000Z'
@@ -144,6 +156,15 @@ describe('assignmentRepo.upsert', () => {
     expect(await accessRows(company, ana.memberId)).toEqual(before)
     expect(await accessRows(company, other.ana.memberId)).toEqual([])
   })
+
+  it('never changes an owner’s access, though no rule stopped the write', async () => {
+    const { company, repo } = await northwind()
+    const owner = await ownerAccess(company)
+    const before = await accessRows(company, owner.memberId)
+
+    expect(await repo.upsert({ ...owner, roleKey: 'viewer', at: LATER })).toBe(false)
+    expect(await accessRows(company, owner.memberId)).toEqual(before)
+  })
 })
 
 describe('assignmentRepo.remove', () => {
@@ -171,6 +192,15 @@ describe('assignmentRepo.remove', () => {
 
     expect(removed).toBe(false)
     expect(await accessRows(company, ana.memberId)).toEqual(before)
+  })
+
+  it('never removes an owner’s access, though no rule stopped the write', async () => {
+    const { company, repo } = await northwind()
+    const owner = await ownerAccess(company)
+    const before = await accessRows(company, owner.memberId)
+
+    expect(await repo.remove(owner)).toBe(false)
+    expect(await accessRows(company, owner.memberId)).toEqual(before)
   })
 })
 

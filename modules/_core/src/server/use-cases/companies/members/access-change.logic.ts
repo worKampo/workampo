@@ -60,10 +60,20 @@ export function decide(caller: Caller, change: AccessChange) {
 }
 
 // The access the member must already hold on the unit to change or remove it. Without one, the rules still speak
-// first (own, owner, outside the branch), so nothing about the unit shows that they would not; then not found.
-export function requireHeld(caller: Caller, { target, unit, held }: Read) {
+// first (own, owner, the owner role given, outside the branch), so nothing about the unit shows that they would
+// not; then not found.
+export function requireHeld(
+  caller: Caller,
+  { target, unit, held, given }: Read & { given?: string },
+) {
   if (held !== undefined) return held
-  decide(caller, { kind: 'remove', target, access: { roleKey: '', unitPath: unit.path } })
+  const access = { roleKey: '', unitPath: unit.path }
+  decide(
+    caller,
+    given === undefined
+      ? { kind: 'remove', target, access }
+      : { kind: 'change', target, access, roleKey: given },
+  )
   throw new CompaniesError('companies.not_found')
 }
 
