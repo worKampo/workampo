@@ -1104,6 +1104,47 @@ Rule: Una persona tiene un solo acceso en cada unidad; cambiar su rol cambia ese
     When se aplica la migración
     Then le queda solo Administrador en "Sede Norte"
 
+@issue(#593)
+Rule: Nadie da, cambia ni quita sus propios accesos ni los del Propietario, ni fuera de su rama, ni un rol cuyos permisos no tiene en esa unidad
+
+  @id:companies-74-13
+  Example: Mis propios accesos no los toco
+    Given soy Administrador en la raíz
+    When intento darme, cambiarme o quitarme un acceso
+    Then se rechaza con el motivo "es tuyo" y nada cambia
+
+  @id:companies-74-14
+  Example: Los accesos del Propietario no se tocan, ni el rol Propietario se da
+    Given soy Administrador en la raíz
+    When intento cambiar o quitar el acceso del Propietario, darle otro, o dar el rol Propietario a alguien
+    Then se rechaza con el motivo "es del Propietario" y nada cambia
+    And los accesos del Propietario solo cambian al pasar la propiedad
+
+  @id:companies-74-15
+  Example: Un acceso fuera de mi rama no lo cambio ni lo quito
+    Given soy Administrador solo de "Sede Norte" y "Ana" tiene accesos en "Almacén Norte" y en "Sede Sur"
+    When cambio o quito su acceso de "Sede Sur"
+    Then se rechaza con el motivo "fuera de tu rama" y nada cambia
+    And su acceso de "Almacén Norte" sí lo cambio o lo quito
+
+  @id:companies-74-16
+  Example: Doy en mi rama los roles cuyos permisos tengo ahí
+    Given soy Administrador solo de "Sede Norte"
+    When doy a "Luis" Administrador, Miembro o Lector en "Sede Norte" o dentro
+    Then se da, porque tengo ahí los permisos de ese rol
+    And un rol con un permiso que no tengo en esa unidad se rechaza con el motivo "no tienes ese rol ahí" (con los roles del sistema no pasa dentro de tu rama; lo prueba el dominio con un rol de prueba)
+
+@issue(#593)
+Rule: Mi rol en Mis empresas es el de mi acceso en la empresa entera, y se pone al día al dar, cambiar o quitar ese acceso
+
+  @id:companies-74-17
+  Example: Un acceso en la raíz da el rol en Mis empresas, y quitarlo lo deja sin rol
+    Given "Luis" es Lector en "Finanzas", sin acceso en la raíz, y en Mis empresas "Northwind Logistics" sale sin rol
+    When le dan Administrador en la raíz
+    Then su rol en Mis empresas pasa a Administrador
+    And si después le quitan ese acceso, la empresa vuelve a salir sin rol
+    And dar, cambiar o quitar un acceso por debajo de la raíz no cambia su rol en Mis empresas
+
 @issue(#592)
 Rule: Cada rol permite en una unidad lo que dice la matriz aprobada, contando sus accesos en esa unidad y más arriba, y nada más
 
@@ -1113,7 +1154,7 @@ Rule: Cada rol permite en una unidad lo que dice la matriz aprobada, contando su
     Then veo la estructura y la app de toda la empresa
     And no puedo ninguna acción del core en ninguna unidad: la API me responde 403
 
-  # 74-3: aquí valen sus unidades y los accesos que se ven; gestionar personas y accesos llega con #593 y el historial con #595.
+  # 74-3: aquí valen sus unidades, los accesos que se ven y dar, cambiar y quitar accesos (#593); el historial llega con #595.
   @id:companies-74-3
   Example: Un Administrador de una rama gestiona dentro de ella, y su propia unidad solo para las personas
     Given soy Administrador solo de "Sede Norte"

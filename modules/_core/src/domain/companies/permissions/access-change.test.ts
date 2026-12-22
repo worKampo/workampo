@@ -174,7 +174,7 @@ describe('checkAccessChange', () => {
         ).toEqual({ ok: true })
   })
 
-  it('a role with an action the actor lacks on that unit is refused: not held there', () => {
+  it('@id:companies-74-16 a role with an action the actor lacks on that unit is refused: not held there', () => {
     // Transferring is the owner's: an admin of the root lacks it everywhere.
     expect(
       checkAccessChange(rootAdmin, { kind: 'give', target: LUIS, roleKey: 'heir', unitPath: ROOT }),

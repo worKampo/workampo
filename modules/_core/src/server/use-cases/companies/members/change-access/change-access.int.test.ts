@@ -1,16 +1,16 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { northwindWithPeople } from '../members.northwind.test-support'
-import { accessesOf, allAccesses, loadChangeAccess, membershipOf } from '../members.test-support'
+import { accessesOf, allAccesses, membershipOf } from '../members.test-support'
+import { changeAccess } from './change-access.logic'
 
-// Ticket #74: changeAccess, the role of a member's one access on a unit changed, for #413 to call. The same
-// rules as giving, on the access's unit; then the copy of the main role in DB_GLOBAL, then the shard.
+// Tickets #74 and #593: changeAccess, the role of a member's one access on a unit changed, for #413 to call. The
+// same rules as giving, on the access's unit; then the copy of the main role in DB_GLOBAL, then the shard.
 
 describe('changeAccess', () => {
-  it.fails('an admin of the root cannot change their own access, and nothing changes', async () => {
+  it('@id:companies-74-13 an admin of the root cannot change their own access, and nothing changes', async () => {
     const { company, rosa, asRosa } = await northwindWithPeople()
     const before = await allAccesses(company)
-    const { changeAccess } = await loadChangeAccess()
 
     await expect(
       changeAccess(env, {
@@ -23,10 +23,9 @@ describe('changeAccess', () => {
     expect(await allAccesses(company)).toEqual(before)
   })
 
-  it.fails('an admin of the root cannot change the owner’s access, nor make anyone owner', async () => {
+  it('@id:companies-74-14 an admin of the root cannot change the owner’s access, nor make anyone owner', async () => {
     const { company, tree, owner, marta, asRosa } = await northwindWithPeople()
     const before = await allAccesses(company)
-    const { changeAccess } = await loadChangeAccess()
 
     await expect(
       changeAccess(env, {
@@ -44,13 +43,21 @@ describe('changeAccess', () => {
         roleKey: 'owner',
       }),
     ).rejects.toMatchObject({ code: 'companies.access_owner' })
+    // Where Marta holds no access, the owner role asked for still speaks before «not found».
+    await expect(
+      changeAccess(env, {
+        company: asRosa,
+        memberId: marta.memberId,
+        unitId: tree.oficinaNorte.id,
+        roleKey: 'owner',
+      }),
+    ).rejects.toMatchObject({ code: 'companies.access_owner' })
     expect(await allAccesses(company)).toEqual(before)
   })
 
-  it.fails('an admin of Sede Norte cannot change Marta’s access in Sede Sur: outside the branch', async () => {
+  it('@id:companies-74-15 an admin of Sede Norte cannot change Marta’s access in Sede Sur: outside the branch', async () => {
     const { company, tree, marta, asBea } = await northwindWithPeople()
     const before = await allAccesses(company)
-    const { changeAccess } = await loadChangeAccess()
 
     await expect(
       changeAccess(env, {
@@ -63,9 +70,8 @@ describe('changeAccess', () => {
     expect(await allAccesses(company)).toEqual(before)
   })
 
-  it.fails('the same admin changes Marta’s access in Almacén Norte', async () => {
+  it('@id:companies-74-15 the same admin changes Marta’s access in Almacén Norte', async () => {
     const { company, tree, marta, asBea } = await northwindWithPeople()
-    const { changeAccess } = await loadChangeAccess()
 
     await changeAccess(env, {
       company: asBea,
@@ -84,10 +90,9 @@ describe('changeAccess', () => {
     )
   })
 
-  it.fails('changing an access the member does not have on that unit is not found', async () => {
+  it('changing an access the member does not have on that unit is not found', async () => {
     const { company, tree, luis, asOwner } = await northwindWithPeople()
     const before = await allAccesses(company)
-    const { changeAccess } = await loadChangeAccess()
 
     await expect(
       changeAccess(env, {
@@ -100,9 +105,8 @@ describe('changeAccess', () => {
     expect(await allAccesses(company)).toEqual(before)
   })
 
-  it.fails('changing the access on the root changes the main role; below the root it stays', async () => {
+  it('@id:companies-74-17 changing the access on the root changes the main role; below the root it stays', async () => {
     const { company, tree, rosa, luis, asOwner } = await northwindWithPeople()
-    const { changeAccess } = await loadChangeAccess()
     expect((await membershipOf(luis.memberId))?.main_role).toBeNull()
 
     await changeAccess(env, {
