@@ -111,7 +111,7 @@ describe('AutoField with suggestions', () => {
     expect(screen.getByText(error)).toBeTruthy()
   })
 
-  it('@id:companies-613-7 without suggestions there is nothing to pick from', () => {
+  it('without suggestions there is nothing to pick from', () => {
     render(<AutoField label="Nombre" value="Sede" labels={labels} onSave={vi.fn()} />)
     const input = screen.getByRole('textbox', { name: 'Nombre' })
 
