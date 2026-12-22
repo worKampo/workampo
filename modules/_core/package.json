@@ -31,7 +31,7 @@
     "@workampo/server": "workspace:*",
     "@workampo/ui": "workspace:*",
     "drizzle-orm": "0.45.4",
-    "hono": "4.13.18",
+    "hono": "4.13.26",
     "i18next": "27.2.2",
     "react": "19.1.10",
     "react-dom": "19.1.10",

@@ -35,7 +35,7 @@
     "@sentry/hono": "11.12.0",
     "@workampo/protocol": "workspace:*",
     "drizzle-orm": "0.45.4",
-    "hono": "4.13.18",
+    "hono": "4.13.26",
     "zod": "4.6.7"
   },
   "devDependencies": {
