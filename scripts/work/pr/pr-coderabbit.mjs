@@ -16,8 +16,6 @@ const VERIFIER = fileURLToPath(
   new URL('../../checks/mechanical-move/mechanical-move.base.mjs', import.meta.url),
 )
 
-// The files of the branch CodeRabbit would review; `.work/` goes before the PR. Throws over the limit.
-// A mechanical move (ADR-0106) has none to review and no limit: an empty list marked `mechanical`.
 // A rerun on an open PR keeps it mechanical when it carries the label, or makes it so when nobody
 // has reviewed it yet (its labelling failed); a PR with a review stays a normal one.
 function mayStayMechanical(io, { config, open }) {
@@ -32,6 +30,8 @@ function mayStayMechanical(io, { config, open }) {
   )
 }
 
+// The files of the branch CodeRabbit would review; `.work/` goes before the PR. Throws over the limit.
+// A mechanical move (ADR-0106) has none to review and no limit: an empty list marked `mechanical`.
 // `specs`: the living specs this run tags, which its own commit adds to the branch; `open`: the PR
 // already open, on a rerun (ADR-0106: a mechanical move has no file limit and no CodeRabbit round,
 // only in the no-customers mode and only when the PR's own commit changes no text).

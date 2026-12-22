@@ -86,7 +86,33 @@ test('code Biome is told not to format moves only unchanged', () => {
     renames: { 'scripts/data/item.txt': 'scripts/parts/data/item.txt' },
   })
 
-  assert.deepEqual(result.errors, [
-    'scripts/run.mjs: Biome may not format it; move it with its text unchanged',
-  ])
+  const lint = verify({
+    before: {
+      ...data,
+      'scripts/run.mjs': '// biome-ignore lint format: k\nconst n = scripts/data\n',
+    },
+    after: {
+      'scripts/parts/data/item.txt': 'i',
+      'scripts/run.mjs': '// biome-ignore lint format: k\nconst n = scripts/parts/data\n',
+    },
+    renames: { 'scripts/data/item.txt': 'scripts/parts/data/item.txt' },
+  })
+  const unchanged = ['scripts/run.mjs: Biome may not format it; move it with its text unchanged']
+
+  assert.deepEqual(result.errors, unchanged)
+  assert.deepEqual(lint.errors, unchanged)
+})
+
+test('a file larger than Biome formats by default is formatted too', () => {
+  const big = `export const rows = [${'1, '.repeat(600_000)}]\n`
+  const result = verify({
+    before: { 'scripts/data/item.txt': 'i', 'scripts/run.mjs': `${big}const n = scripts/data\n` },
+    after: {
+      'scripts/parts/data/item.txt': 'i',
+      'scripts/run.mjs': `${big}const n = scripts/parts/data\n`,
+    },
+    renames: { 'scripts/data/item.txt': 'scripts/parts/data/item.txt' },
+  })
+
+  assert.match(result.errors.join(), /scripts\/run\.mjs: line \d+ differs/)
 })

@@ -95,8 +95,14 @@ export function specsToTag(io, number) {
   return found
 }
 
-export function tagSpecs(io, { number, args }) {
+// `reviewable`: what countReviewable decided before the merge of master. A spec the merge brought
+// would change text in a PR classified as a mechanical move (ADR-0106): stop before writing it.
+export function tagSpecs(io, { number, args, reviewable }) {
   const found = specsToTag(io, number)
+  if (found.length && reviewable?.mechanical)
+    throw new Error(
+      `The merge of master brought living specs to tag (${found.map(({ spec }) => spec).join(', ')}): run pnpm work pr again, which counts them and makes this a normal PR.`,
+    )
   for (const { spec, path, tagged } of found)
     if (args.dryRun) io.log(`Would replace @wip(#${number}) with @issue(#${number}) in ${spec}`)
     else io.writeFile(path, tagged)

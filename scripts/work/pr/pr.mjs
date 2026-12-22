@@ -97,7 +97,7 @@ export function pr(io, { args, config }) {
   act('pnpm', ['install', '--config.confirm-modules-purge=false'], { isVisible: true })
   act('pnpm', ['check'], { isVisible: true })
 
-  const tagged = args.part || open ? [] : tagSpecs(io, { number, args }) // after the merge
+  const tagged = args.part || open ? [] : tagSpecs(io, { number, args, reviewable })
   if (saved.isInHead || tagged.length) {
     if (saved.isInHead) act('git', ['rm', '-r', '-q', '--', '.work'])
     if (tagged.length) act('git', ['add', '--', ...tagged])

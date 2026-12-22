@@ -110,3 +110,25 @@ test('a spec that the merge of master brings is tagged and committed too', () =>
   assert.ok(Object.keys(io.writes).some((path) => path.endsWith('units.md')))
   assert.ok(added?.includes('modules/_core/docs/units.md'), JSON.stringify(added))
 })
+
+test('a mechanical PR stops before writing a spec that the merge of master brought', () => {
+  const files = { ...FILES }
+  const responses = {
+    ...prResponses({ tasks: '# Tasks\n\nWaves: 1', changed: sources(3) }),
+    node: 'Mechanical move: 3 files renamed',
+    [BEHIND]: '1\n',
+    'git merge': () => {
+      files['modules/_core/docs/units.md'] = 'Rule: move a unit @wip(#15)'
+      return ''
+    },
+    'git diff --name-only --diff-filter=U': '',
+  }
+  const io = prFakeIo(responses, { env: { GH_TOKEN: TOKEN }, files })
+
+  assert.throws(() => pr(io, { args: BY_PERSON, config: MODE }), /run pnpm work pr again/)
+  assert.deepEqual(
+    Object.keys(io.writes).filter((path) => path.endsWith('units.md')),
+    [],
+  )
+  assert.ok(!io.calls.some((call) => call[1] === 'push'))
+})
