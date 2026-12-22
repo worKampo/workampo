@@ -236,6 +236,22 @@ test('@id:companies-74-21 an admin only of Sede Norte gets nobody of Sede Sur, A
     }
   }
 
+  // The move again with the target INSIDE the branch: the caller manages the target, so only the check of the unit
+  // being moved can refuse it. An outside target alone would let a dropped check of the unit pass unseen.
+  const move = writes.find(({ path }) => path.endsWith('/move'))
+  expect(move, 'no move route among the writes').toBeDefined()
+  for (const unit of outside.filter((id) => id !== company.id)) {
+    const path = filled(move?.path ?? '', unit)
+    const marks = await marksOf(unit, tree.almacenNorte)
+    const response = await admin.fetch(path, {
+      method: 'POST',
+      headers: { 'Idempotency-Key': crypto.randomUUID() },
+      data: { parentId: tree.almacenNorte, previewMark: marks.move },
+    })
+    await expectProblem(response, { status: 403, code: 'companies.forbidden' })
+    answers.push({ asked: `POST ${path}`, body: JSON.stringify(await response.json()) })
+  }
+
   // The branch's own people do come through, so the routes were really read.
   expect(answers.some(({ body }) => body.includes('Dani Norte'))).toBe(true)
   for (const { asked, body } of answers)
