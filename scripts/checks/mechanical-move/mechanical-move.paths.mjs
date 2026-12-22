@@ -36,7 +36,7 @@ function fromMap(map, key) {
     if (pattern === key) return target
     const [head, tail] = pattern.split('*')
     if (tail !== undefined && key.startsWith(head) && key.endsWith(tail))
-      return target.replace('*', key.slice(head.length, key.length - tail.length))
+      return target.replaceAll('*', key.slice(head.length, key.length - tail.length))
   }
 
   return null

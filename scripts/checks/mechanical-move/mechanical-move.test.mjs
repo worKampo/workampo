@@ -308,6 +308,39 @@ test('links in docs, package exports and # imports follow the move', () => {
   assert.deepEqual(errors, [])
 })
 
+test('a package export with a * in its target twice names the file Node resolves', () => {
+  const exportsOf = { './*': './src/*/*.ts' }
+  const result = verify({
+    before: {
+      [PKG]: pkg(exportsOf),
+      'packages/ui/src/menu/menu.ts': 'm',
+      'apps/web/src/a.ts': "import '@workampo/ui/menu'\n",
+    },
+    after: {
+      [PKG]: pkg(exportsOf),
+      'packages/ui/src/menu/menu.ts': 'm',
+      'apps/web/src/x/a.ts': "import '@workampo/ui/menu'\n",
+    },
+    renames: { 'apps/web/src/a.ts': 'apps/web/src/x/a.ts' },
+  })
+  const moved = verify({
+    before: {
+      [PKG]: pkg(exportsOf),
+      'packages/ui/src/menu/menu.ts': 'm',
+      'apps/web/src/a.ts': "import '@workampo/ui/menu'\n",
+    },
+    after: {
+      [PKG]: pkg(exportsOf),
+      'packages/ui/src/menu/menu/menu.ts': 'm',
+      'apps/web/src/a.ts': "import '@workampo/ui/menu'\n",
+    },
+    renames: { 'packages/ui/src/menu/menu.ts': 'packages/ui/src/menu/menu/menu.ts' },
+  })
+
+  assert.deepEqual(result.errors, [])
+  assert.match(moved.errors.join(), /apps\/web\/src\/a\.ts: line \d+ differs/)
+})
+
 test('an added or a deleted file is not a move; a pair git missed is matched by its text', () => {
   const added = verify({ before: { 'a/b.ts': 'x' }, after: { 'a/b.ts': 'x', 'a/c.ts': 'y' } })
   const deleted = verify({ before: { 'a/b.ts': 'x', 'a/c.ts': 'y' }, after: { 'a/b.ts': 'x' } })
