@@ -51,7 +51,7 @@ describe.each(['desktop', 'touch'] as const)('the tree list on %s', (screenKind)
     return renderTable({ config: treeConfig(), rows: ROWS, mode: 'tree', ...options })
   }
 
-  it.fails('@id:companies-613-1 is a list with no table nor column headers, each row drawn by `row` with its depth', async () => {
+  it('@id:companies-613-1 is a list with no table nor column headers, each row drawn by `row` with its depth', async () => {
     await draw()
 
     expect(screen.queryByRole('table')).toBeNull()
@@ -61,7 +61,7 @@ describe.each(['desktop', 'touch'] as const)('the tree list on %s', (screenKind)
     expect(depths()).toEqual(['0', '1', '2', '0'])
   })
 
-  it.fails('@id:companies-613-1 gives `row` the number of children, and draws `actions` on each row', async () => {
+  it('@id:companies-613-1 gives `row` the number of children, and draws `actions` on each row', async () => {
     await draw()
 
     expect(itemOf('Raíz').textContent).toContain('(1 dentro)')
@@ -69,7 +69,7 @@ describe.each(['desktop', 'touch'] as const)('the tree list on %s', (screenKind)
     expect(screen.getByRole('button', { name: 'Acciones de Hija' })).toBeTruthy()
   })
 
-  it.fails('@id:companies-613-2 a row with children starts open, and its chevron folds the whole branch', async () => {
+  it('@id:companies-613-2 a row with children starts open, and its chevron folds the whole branch', async () => {
     await draw()
     const toggle = screen.getByRole('button', { name: LABELS.treeClose('Raíz') })
     expect(toggle.getAttribute('aria-expanded')).toBe('true')
@@ -83,7 +83,7 @@ describe.each(['desktop', 'touch'] as const)('the tree list on %s', (screenKind)
     ).toBe('false')
   })
 
-  it.fails('@id:companies-613-3 a search shows the match and its ancestors, the ancestors marked and dimmed', async () => {
+  it('@id:companies-613-3 a search shows the match and its ancestors, the ancestors marked and dimmed', async () => {
     await draw({ state: baseState({ q: 'nieta' }) })
 
     expect(shown()).toEqual(['Raíz', 'Hija', 'Nieta'])
@@ -99,7 +99,7 @@ describe('the tree list', () => {
   const draw = (options: Parameters<typeof renderTable>[0] = {}) =>
     renderTable({ config: treeConfig(), rows: ROWS, mode: 'tree', ...options })
 
-  it.fails('@id:companies-613-2 the chevron has a tooltip with its name', async () => {
+  it('@id:companies-613-2 the chevron has a tooltip with its name', async () => {
     await draw()
     expect(list()).toBeTruthy()
 
@@ -108,7 +108,7 @@ describe('the tree list', () => {
     )
   }, 15_000)
 
-  it.fails('@id:companies-613-1 the reference row cannot be folded, and its children start at the first indent level', async () => {
+  it('@id:companies-613-1 the reference row cannot be folded, and its children start at the first indent level', async () => {
     await draw({ config: treeConfig({ reference: (row) => row.id === 'root' }) })
 
     expect(depths()).toEqual(['0', '0', '1', '0'])
@@ -117,7 +117,7 @@ describe('the tree list', () => {
     expect(screen.getByRole('button', { name: LABELS.treeClose('Hija') })).toBeTruthy()
   })
 
-  it.fails('@id:companies-613-1 a click on a row opens it, not one on its chevron or its actions', async () => {
+  it('@id:companies-613-1 a click on a row opens it, not one on its chevron or its actions', async () => {
     const onRowOpen = vi.fn()
     await draw({ onRowOpen })
 
@@ -130,7 +130,7 @@ describe('the tree list', () => {
     expect(onRowOpen).toHaveBeenCalledExactlyOnceWith(ROWS[1])
   })
 
-  it.fails('@id:companies-613-1 the reference row opens nothing', async () => {
+  it('@id:companies-613-1 the reference row opens nothing', async () => {
     const onRowOpen = vi.fn()
     await draw({ config: treeConfig({ reference: (row) => row.id === 'root' }), onRowOpen })
 
@@ -143,19 +143,19 @@ describe('the tree list', () => {
 describe('the table menu of a tree list', () => {
   const open = async (screenKind: 'desktop' | 'touch') => {
     stubScreen(screenKind)
-    await renderMenu({ config: treeConfig(), state: baseState({ q: 'a' }) })
+    await renderMenu({ config: treeConfig(), state: baseState({ q: 'a' }), mode: 'tree' })
     fireEvent.keyDown(screen.getByRole('button', { name: LABELS.tableOptions }), { key: 'Enter' })
     await screen.findByRole('menu')
     expect(screen.getByRole('menuitem', { name: LABELS.resetTable })).toBeTruthy()
   }
 
-  it.fails('@id:companies-613-4 has no «Columnas visibles»', async () => {
+  it('@id:companies-613-4 has no «Columnas visibles»', async () => {
     await open('desktop')
 
     expect(screen.queryByRole('menuitem', { name: LABELS.visibleColumns })).toBeNull()
   })
 
-  it.fails('@id:companies-613-4 has no «Ordenar por» on touch', async () => {
+  it('@id:companies-613-4 has no «Ordenar por» on touch', async () => {
     await open('touch')
 
     expect(screen.queryByRole('menuitem', { name: LABELS.sortBy })).toBeNull()

@@ -46,7 +46,9 @@ export function DataList<Row>(props: DataListProps<Row>) {
   }, [])
   const columns = visibleColumns(config, state).reduce((sum, column) => sum + column.width, 0)
   const width = columns + (config.select ? SELECT_WIDTH : 0)
-  usePageWidth(config.main ? width : null)
+  // A tree list has no columns: the page keeps its own width.
+  const drawnAsTree = mode === 'tree' && config.tree?.row !== undefined
+  usePageWidth(config.main && !drawnAsTree ? width : null)
 
   const controlled = { config, state, onStateChange, labels }
   const rows = data?.items ?? []

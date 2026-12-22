@@ -153,6 +153,21 @@ export const DataIcons = {
       <path d="M20 20l-3.5-3.5" />
     </svg>
   ),
+  // Fold or unfold a branch of a tree list: down, turned up while open.
+  treeFold: (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="size-4 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  ),
   // Expand or collapse a tree row: turned by its state.
   treeToggle: (
     <svg
