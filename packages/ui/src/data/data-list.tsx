@@ -5,9 +5,9 @@ import type { DataListProps, ListState } from './data-list.types'
 import { BulkBar } from './parts/bulk-bar'
 import { ListEmpty } from './parts/list-empty'
 import { ListFigures } from './parts/list-figures'
-import { ListPager } from './parts/list-pager'
+import { countOf, ListPager } from './parts/list-pager'
 import { DataTable } from './table/data-table'
-import { visibleColumns } from './table/table-rows'
+import { countMatches, visibleColumns } from './table/table-rows'
 import { ListToolbar } from './toolbar/list-toolbar'
 
 // The selection column's width (`w-10`), part of what the page asks for.
@@ -119,7 +119,12 @@ export function DataList<Row>(props: DataListProps<Row>) {
             body
           )}
         </div>
-        {data && !empty && <ListPager {...controlled} total={data.total} />}
+        {data && !empty && drawnAsTree && (
+          <div className="text-body text-text-2">
+            <span aria-live="polite">{countOf(config, countMatches({ config, state, rows }))}</span>
+          </div>
+        )}
+        {data && !empty && !drawnAsTree && <ListPager {...controlled} total={data.total} />}
       </div>
     </div>
   )

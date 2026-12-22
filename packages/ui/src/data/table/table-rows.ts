@@ -89,6 +89,17 @@ function matchIds<Row>(options: Options<Row>): Set<string> | null {
   )
 }
 
+// The rows that are results: those matching the search and the filters (all while nothing narrows the list), never a
+// reference row nor an ancestor kept only to show the way.
+export function countMatches<Row>(options: Pick<Options<Row>, 'config' | 'state' | 'rows'>) {
+  const { config, rows } = options
+  const matches = matchIds({ ...options, tree: true })
+
+  return rows.filter(
+    (row) => !config.reference?.(row) && (matches === null || matches.has(config.rowId(row))),
+  ).length
+}
+
 // The tree in hierarchy order, with the closed branches' descendants left out.
 function treeNodes<Row>(options: Options<Row>, tree: { parent: (row: Row) => string | null }) {
   const { config, rows, closed } = options

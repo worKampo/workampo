@@ -9,7 +9,7 @@ import {
   memberConfig,
 } from '../test-support/ui/sample.test-support'
 import { stubScreen, tooltipOf, unstubScreen } from '../test-support/ui/sample-screen.test-support'
-import { renderMenu } from '../toolbar/toolbar.test-support'
+import { renderList, renderMenu } from '../toolbar/toolbar.test-support'
 
 // #613: with `config.tree.row`, the tree mode draws a tree list (`ul` of `li`), not a table, at every width.
 afterEach(unstubScreen)
@@ -159,5 +159,19 @@ describe('the table menu of a tree list', () => {
     await open('touch')
 
     expect(screen.queryByRole('menuitem', { name: LABELS.sortBy })).toBeNull()
+  })
+})
+
+describe('the count under a tree list', () => {
+  it('@id:companies-613-3 counts the matches, never the reference row nor the ancestors', async () => {
+    stubScreen('desktop')
+    await renderList({
+      config: treeConfig({ reference: (row) => row.id === 'root' }),
+      data: { items: ROWS, total: ROWS.length, counts: {} },
+      mode: 'tree',
+      state: baseState({ q: 'nieta' }),
+    })
+
+    expect(screen.getByText('1 miembro')).toBeTruthy()
   })
 })
