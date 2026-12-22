@@ -3,10 +3,11 @@ import ts from 'typescript'
 // Rules of the API that are not imports, so dependency-cruiser cannot see them (ADR-0098, ADR-0077).
 
 const API = /^(apps\/api\/src|modules\/[^/]+\/src\/server\/use-cases|packages\/server\/src)\//
+// The API's test requests, which the apps' tests import from packages/server.
+const TEST_SUPPORT = ['packages/server/src/testing/api-requests.ts']
 const isTest = (path) =>
-  /\.(test|int\.test|test-support)\.ts$|\/_shared\/testing\/|^packages\/server\/src\/testing\/|\/e2e\//.test(
-    path,
-  )
+  /\.(test|int\.test|test-support)\.ts$|\/_shared\/testing\/|\/e2e\//.test(path) ||
+  TEST_SUPPORT.includes(path)
 
 // Each provider called over HTTP names its host only in its adapter.
 const PROVIDER_HOSTS = {

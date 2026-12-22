@@ -21,7 +21,7 @@ const ARCHIVE_INDEX = [
 const repo = (docs) => {
   const all = { 'docs/adr/README.md': INDEX, 'docs/adr/archive/README.md': ARCHIVE_INDEX, ...docs }
   return {
-    files: new Set([...Object.keys(all), 'packages/ui/src/styles/tokens.css']),
+    files: new Set([...Object.keys(all), 'tools/ui/tokens.css']),
     read: (path) => all[path],
   }
 }
@@ -55,7 +55,7 @@ test('anchors number repeated headings and skip code and frontmatter', () => {
 
 test('links: existing files, directories, headings and external URLs pass', () => {
   const text = [
-    '[a](b.md#second-part) [self](#top) [dir](../../packages/ui) [css](../../packages/ui/src/styles/tokens.css)',
+    '[a](b.md#second-part) [self](#top) [dir](../../tools/ui) [css](../../tools/ui/tokens.css)',
     '[w](https://example.com/x.md) [m](mailto:a@example.com)',
     '[ref]: b.md#intro',
     '`[code](nope.md)` [tmp](../../.work/plan.md)',
@@ -232,7 +232,7 @@ for (const [name, text] of [
   ['the logical names', 'The `ticket` folder, the `prototype` and the `reference` folders.'],
   ['the local file name', 'Set it in workspace.local.yaml.'],
   ['a file and line', 'scripts/work/verify.mjs:12 and a:b, D1: the database'],
-  ['repo-relative paths', 'apps/api/.wrangler/verify and ../../packages/ui'],
+  ['repo-relative paths', 'apps/api/.wrangler/verify and ../../tools/ui'],
 ])
   test(`localPaths: does not flag ${name}`, async () => {
     assert.deepEqual(await lineOf(text), [])

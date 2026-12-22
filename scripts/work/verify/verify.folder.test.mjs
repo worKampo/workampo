@@ -226,7 +226,7 @@ test('verify: the credential deny list, the browser command and the stop hint pe
 test('work.mjs run as a program reaches verify', () => {
   const result = spawnSync(
     process.execPath,
-    [join(import.meta.dirname, '..', 'work.mjs'), 'verify', '999999', '--fresh-data', '--dry-run'],
+    [join(import.meta.dirname, '../work.mjs'), 'verify', '999999', '--fresh-data', '--dry-run'],
     // A set GH_TOKEN skips app-token.mjs: CI has no App key, and the test must not need one.
     { encoding: 'utf8', timeout: 30_000, env: { ...process.env, GH_TOKEN: 'test-token' } },
   )

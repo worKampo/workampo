@@ -40,7 +40,7 @@ test('the raw env readers of packages/server and the API entry are not reported'
   }
 })
 
-test('packages/server/src/testing/ counts as test for the raw env rule', () => {
+test("the API's test requests count as test for the raw env rule", () => {
   const path = 'packages/server/src/testing/api-requests.ts'
 
   assert.deepEqual(rawEnvErrors({ path, text: 'c.env.APP_VERSION' }), [])

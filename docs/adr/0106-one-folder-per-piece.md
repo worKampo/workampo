@@ -87,3 +87,7 @@ Two PRs, both by the [direct path](../process/cycle.md#direct-path) and merged b
 - One shape everywhere: a folder is a piece or a group, and a file's name says which piece it belongs to.
 - Imports get one level longer, and the second PR touches most files of the repo once.
 - Risk accepted by the person: with no customers, what the verifier and the tests do not catch shows up later and is fixed then.
+
+## Updates
+
+- 2026-12-22 (the person, note #616, PR #633: «si»): **in `packages/`, whose domains are families of pieces, a piece's own file (`button/button.tsx`) and the files of the domain's `_shared/` count as the domain's root** for `no-domain-internals`. What was a family's root file before the reorganization now sits in its piece's folder; importing through each family's entry instead would not be a mechanical move.

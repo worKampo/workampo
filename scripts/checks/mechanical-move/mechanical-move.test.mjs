@@ -10,14 +10,14 @@ test('a file moved into its piece folder, with every import of it rewritten, is 
     before: {
       [`${UI}/save-bar.tsx`]: "import { Field } from '../field'\nexport const SaveBar = 1\n",
       [`${UI}/edit-group.tsx`]: "import { SaveBar } from './save-bar'\nconst a = SaveBar\n",
-      'packages/ui/src/forms/field.tsx': 'export const Field = 1\n',
+      'packages/ui/src/forms/field/field.tsx': 'export const Field = 1\n',
     },
     after: {
       [`${UI}/save-bar/save-bar.tsx`]:
         "import { Field } from '../../field'\nexport const SaveBar = 1\n",
       [`${UI}/edit-group.tsx`]:
         "import { SaveBar } from './save-bar/save-bar'\nconst a = SaveBar\n",
-      'packages/ui/src/forms/field.tsx': 'export const Field = 1\n',
+      'packages/ui/src/forms/field/field.tsx': 'export const Field = 1\n',
     },
     renames: { [`${UI}/save-bar.tsx`]: `${UI}/save-bar/save-bar.tsx` },
   })
@@ -167,6 +167,55 @@ test('only the file a path names may change, never how the path is written', () 
   assert.match(written("'scripts/deploy/d.mjs'", "'scripts/deploy/d'").join(), /differs/)
   assert.match(written("'./deploy/d.mjs'", "'/scripts/deploy/d.mjs'").join(), /differs/)
   assert.deepEqual(written("const d = './deploy/d.mjs'", "const d = './deploy/d.mjs'"), [])
+})
+
+test('a regular expression that escapes a slash or ends at a $ is not a path, and still parses', () => {
+  const regex = 'export const r = [/open\\./, /scripts\\/deploy\\/d\\.mjs/, /scripts$/]\n'
+  const result = verify({
+    before: {
+      'scripts/a.mjs': `${regex}import x from './x.mjs'\n`,
+      'scripts/x.mjs': 'x',
+      'scripts/deploy/d.mjs': 'd',
+    },
+    after: {
+      'scripts/a.mjs': `${regex}import x from './x/x.mjs'\n`,
+      'scripts/x/x.mjs': 'x',
+      'scripts/deploy/d.mjs': 'd',
+    },
+    renames: { 'scripts/x.mjs': 'scripts/x/x.mjs' },
+  })
+
+  assert.deepEqual(result.errors, [])
+})
+
+test('a path before a template hole or a string escape is still a path', () => {
+  // A template URL with a hole after its folder, a command string that ends in an escape, and a
+  // path before an escaped quote in YAML, which no formatter rewrites.
+  const text = ({ url, command }) =>
+    `export const u = new URL(\`${url}\${n}.json\`, import.meta.url)\nexport const c = '${command}\\n'\n`
+  const yaml = (command) => `message: "Run \\"${command}\\""\n`
+  const run = ({ quoted = 'node scripts/x/x.mjs', ...paths }) =>
+    verify({
+      before: {
+        'scripts/a.mjs': text({ url: './data/', command: 'node scripts/x.mjs' }),
+        'scripts/data/d.json': '{}',
+        'scripts/w.yml': yaml('node scripts/x.mjs'),
+        'scripts/x.mjs': 'x',
+      },
+      after: {
+        'scripts/a/a.mjs': text(paths),
+        'scripts/data/d.json': '{}',
+        'scripts/w.yml': yaml(quoted),
+        'scripts/x/x.mjs': 'x',
+      },
+      renames: { 'scripts/a.mjs': 'scripts/a/a.mjs', 'scripts/x.mjs': 'scripts/x/x.mjs' },
+    }).errors
+  const moved = { url: '../data/', command: 'node scripts/x/x.mjs' }
+
+  assert.deepEqual(run(moved), [])
+  assert.ok(run({ ...moved, url: './data/' }).length > 0)
+  assert.ok(run({ ...moved, command: 'node scripts/x.mjs' }).length > 0)
+  assert.ok(run({ ...moved, quoted: 'node scripts/x.mjs' }).length > 0)
 })
 
 test('a pair git missed keeps its mode, and a source file with a NUL is still compared', () => {

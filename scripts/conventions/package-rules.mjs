@@ -25,7 +25,8 @@ export function moduleExportKeyErrors({ path, text }) {
   return Object.entries(JSON.parse(text).exports ?? {}).flatMap(([key, value]) => {
     if (!MODULE_GATES.includes(key.slice(2)))
       return [
-        `${path}: exports "${key}" is not a layer gate; use one of ./${MODULE_GATES.join(', ./')}`,
+        // Export keys, not paths: built from '.' so the mechanical move never rewrites them.
+        `${path}: exports "${key}" is not a layer gate; use one of ${MODULE_GATES.map((gate) => ['.', gate].join('/')).join(', ')}`,
       ]
     if (value !== `./src/${key.slice(2)}.ts`)
       return [

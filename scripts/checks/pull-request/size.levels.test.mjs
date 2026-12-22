@@ -61,7 +61,7 @@ function ctxWith({ labels, patches }) {
   })
 }
 
-const DEPLOY = 'scripts/deploy/run.mjs'
+const DEPLOY = 'scripts/deploy/example.mjs'
 const MIGRATION = 'packages/db/migrations/0009_x.sql'
 const AUTH = 'apps/api/src/_shared/auth/session.ts'
 
@@ -71,7 +71,7 @@ test('E4: size:S touching scripts/deploy/ outside comments passes and asks for t
   const warnings = result.warnings ?? []
   assert.equal(warnings.length, 1)
   assert.match(warnings[0], /security/i)
-  assert.match(warnings[0], /scripts\/deploy\/run\.mjs/)
+  assert.match(warnings[0], /scripts\/deploy\/example\.mjs/)
 })
 
 test('E4: size:S touching a workflow outside comments passes with the same request', () => {

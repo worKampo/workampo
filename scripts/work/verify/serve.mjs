@@ -115,7 +115,7 @@ export async function serve(io, { args, dir, commit, again, mark, ports }) {
     })
 
   if (!keepsData) {
-    act('node', [join('scripts', 'db', 'seed.mjs'), '--persist-to', persist], visible(dir))
+    act('node', ['scripts/db/seed.mjs', '--persist-to', persist], visible(dir))
     if (!args.dryRun) io.writeFile(seeded, `${new Date().toISOString()}\n`)
   }
   // The install, the build and the seed take a while: an edit meanwhile would run unpushed code.

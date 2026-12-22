@@ -35,17 +35,27 @@ export function formatPairs(pairs, { root = process.cwd() } = {}) {
       writeFileSync(path({ side: 'before', at, ext }), before)
       writeFileSync(path({ side: 'after', at, ext }), after)
     })
-    const biomeOk = (args) => {
+    // One run for every file: it formats every file it parses, and names each file it cannot. Only
+    // when it fails without naming one does one run per file find which.
+    const run = (args) => {
       try {
-        execFileSync('node', [biome, ...args], { cwd: dir, stdio: 'ignore', maxBuffer: 1 << 30 })
-        return true
-      } catch {
-        return false
+        execFileSync('node', [biome, ...args], { cwd: dir, stdio: 'pipe', maxBuffer: 1 << 30 })
+        return { ok: true, output: '' }
+      } catch (error) {
+        return { ok: false, output: `${error.stdout ?? ''}${error.stderr ?? ''}` }
       }
     }
-    // One run for every file; only when it fails, one run per file finds which it could not parse.
-    const isClean = biomeOk(['check', '--write', '--no-errors-on-unmatched', '.'])
-    const parses = (file) => isClean || biomeOk(['format', file])
+    const all = run(['check', '--write', '--no-errors-on-unmatched', '--max-diagnostics=none', '.'])
+    const unparsed = new Set(
+      [...all.output.matchAll(/^((?:before|after)[\\/][^:\s]+):\d+:\d+ parse\b/gm)].map(
+        ([, file]) => file.replaceAll('\\', '/'),
+      ),
+    )
+    const parses = (file) => {
+      if (all.ok) return true
+      if (unparsed.size) return !unparsed.has(file.slice(dir.length + 1).replaceAll('\\', '/'))
+      return run(['format', file]).ok
+    }
 
     return pairs.map(({ ext }, at) => {
       const [before, after] = ['before', 'after'].map((side) => path({ side, at, ext }))

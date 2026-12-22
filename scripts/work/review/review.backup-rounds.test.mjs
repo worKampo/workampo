@@ -71,7 +71,7 @@ const STILL = /Sourcery still reviewing PR #7/
 const ASK = 'Stop: the person asks Sourcery, the backup reviewer (one round):'
 const LABEL = 'gh pr edit 7 --repo worKampo/workampo --add-label sourcery-review'
 const THREAD =
-  /301 scripts\/work\/review\/wait\.mjs:42 · Sourcery · Medium · Wait for the check before reading the reviews/
+  /301 scripts\/work\/review\/example\.mjs:42 · Sourcery · Medium · Wait for the check before reading the reviews/
 // Nothing of Sourcery's text beyond location, severity and title is ever printed.
 const PRIVATE = /Detail\.|Hey - I've found|SOURCERY SUMMARY|HIDDEN SOURCERY/
 const ASKED_CODERABBIT = askedAt(OVERDUE)
