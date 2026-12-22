@@ -104,6 +104,9 @@ function judge(change, { sides, paired }) {
     return same ? {} : { error: `${to}: a binary file changes` }
   if (same === false && old === now)
     return { error: `${to}: its bytes change where the text cannot show it` }
+  // Code Biome is told not to format keeps `a/b` as written, where it may divide.
+  if (FORMATTED.test(to) && old !== now && /biome-ignore(?:-all|-start)?\s+format/.test(old + now))
+    return { error: `${to}: Biome may not format it; move it with its text unchanged` }
   // In shell `a/b` may divide, and its syntax is not parsed here: a script moves only unchanged.
   if (/\.(?:sh|bash)$/.test(to) && old !== now)
     return { error: `${to}: a shell script changes; move it with its text unchanged` }

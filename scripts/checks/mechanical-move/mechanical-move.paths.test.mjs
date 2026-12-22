@@ -71,3 +71,22 @@ test('a division that reads like a path, a folder named by "/" and a shell scrip
     'scripts/run.sh: a shell script changes; move it with its text unchanged',
   ])
 })
+
+test('code Biome is told not to format moves only unchanged', () => {
+  const data = { 'scripts/data/item.txt': 'i' }
+  const result = verify({
+    before: {
+      ...data,
+      'scripts/run.mjs': '// biome-ignore format: kept\nconst n = scripts/data\n',
+    },
+    after: {
+      'scripts/parts/data/item.txt': 'i',
+      'scripts/run.mjs': '// biome-ignore format: kept\nconst n = scripts/parts/data\n',
+    },
+    renames: { 'scripts/data/item.txt': 'scripts/parts/data/item.txt' },
+  })
+
+  assert.deepEqual(result.errors, [
+    'scripts/run.mjs: Biome may not format it; move it with its text unchanged',
+  ])
+})

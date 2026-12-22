@@ -12,7 +12,8 @@ export const FORMATTED = /\.(?:[cm]?[jt]sx?|jsonc?|css)$/
 
 const CONFIG = {
   vcs: { enabled: false },
-  files: { ignoreUnknown: true },
+  // Above Biome's default size a file would be left unformatted, and its paths read as written.
+  files: { ignoreUnknown: true, maxSize: 1 << 30 },
   formatter: { enabled: true, indentStyle: 'space', lineWidth: 80 },
   linter: { enabled: false },
   assist: { enabled: true, actions: { source: { organizeImports: 'on' } } },
