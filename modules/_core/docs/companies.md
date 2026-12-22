@@ -875,7 +875,7 @@ Rule: La empresa es siempre la raíz visible del árbol, también sin unidades; 
     Then el selector muestra "Northwind Logistics (toda la empresa)"
     And la fila de "Northwind Logistics" en el árbol no tiene menú ni ficha, y lleva el fondo de la página y no el de la tarjeta
 
-@wip(#613)
+@issue(#613)
 Rule: Estructura se dibuja como un árbol sin cabeceras ni columnas, igual en escritorio, tableta y móvil, y los botones ✓ y ✕ del campo que se guarda solo dicen qué hacen
 
   @id:companies-613-1
