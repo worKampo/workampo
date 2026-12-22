@@ -13,7 +13,7 @@ export const MODE = {
 }
 export const MODE_APP = { ...MODE, work: { ...MODE.work, appOpensPrs: true } }
 export const FILES = {
-  'modules/_core/docs/companies.md': 'Rule: invite @wip(#15)',
+  'modules/_core/docs/companies.md': 'Rule: invite @issue(#15)',
   'summary.md': 'Adds invitations.',
   '.coderabbit.yaml': YAML,
 }

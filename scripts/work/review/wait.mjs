@@ -7,6 +7,7 @@ import { checkNotice, currentNotice, latestCommentNotice } from '../coderabbit/n
 import { pollTrigger } from '../coderabbit/trigger-poll.mjs'
 import { requesters, ticketFromBranch } from '../github-cli.mjs'
 import { readBackup } from '../sourcery/backup.mjs'
+import { mechanicalLabel, mechanicalPoll, runningChecks } from './mechanical.mjs'
 import { CODEQL, CODERABBIT, FINISHED, ghList, isCodeRabbit, LIMITED } from './reviewers.mjs'
 
 // The title of CodeRabbit's check run when its plan's limit stopped the review.
@@ -80,13 +81,13 @@ export function isReviewAsked(
   return answered ? null : (comments[asked].created_at ?? null)
 }
 
-// The reviewers whose check on the head is not finished. A missing CodeRabbit check counts as
-// pending (right after a push it may not exist yet); a missing CodeQL check does not, since not
-// every change runs it.
+// The reviewers whose check on the head is not finished; a missing CodeRabbit check is pending (a push
+// may not have one yet), a missing CodeQL check is not; a mechanical move waits for CI (ADR-0106).
 export function reviewChecks(io, { repository, number }) {
-  const sha = io
-    .run('gh', ['api', `repos/${repository}/pulls/${number}`, '--jq', '.head.sha'])
-    .trim()
+  const pr = `repos/${repository}/pulls/${number}`
+  const sha = io.run('gh', ['api', pr, '--jq', '.head.sha']).trim()
+  const labelledAt = mechanicalLabel(io, { repository, number })
+  const isMechanical = labelledAt !== null
   const commit = `repos/${repository}/commits/${sha}`
   const runs = ghList(io, { path: `${commit}/check-runs`, jq: '.check_runs[]' })
   const statuses = ghList(io, { path: `${commit}/statuses` })
@@ -101,8 +102,9 @@ export function reviewChecks(io, { repository, number }) {
     return isRequired
   }
   const pending = [
-    isPending(CODERABBIT.name, { isRequired: true }) && CODERABBIT.name,
+    !isMechanical && isPending(CODERABBIT.name, { isRequired: true }) && CODERABBIT.name,
     isPending(CODEQL.name, { isRequired: false }) && CODEQL.name,
+    ...(isMechanical ? runningChecks(runs, { labelledAt }) : []),
   ].filter(Boolean)
 
   const run = runs.find((r) => r.name === CODERABBIT.name)
@@ -122,6 +124,7 @@ export function reviewChecks(io, { repository, number }) {
   return {
     sha,
     pending,
+    isMechanical,
     notice: checkNotice(run),
     isLimited,
     limitedAt,
@@ -166,30 +169,18 @@ function noticeInForce({ check, comments, reviews, backup }) {
 export function poll(io, options) {
   const { repository, number, config, trusted } = options
   const check = reviewChecks(io, { repository, number })
-  const read = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
   const reviews = ghList(io, { path: `repos/${repository}/pulls/${number}/reviews` })
+  const codeRabbit = reviews.filter(isCodeRabbit)
+  // A mechanical move never asks CodeRabbit nor reads its notices or the backup reviewer; a review
+  // the PR already has is still reported.
+  if (check.isMechanical) return mechanicalPoll(check, codeRabbit)
+  const read = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
   const askers = requesters(config)
   const comments = pollTrigger(io, { ...options, trusted: askers, check, comments: read, reviews })
-  const asked = isReviewAsked(io, {
-    repository,
-    number,
-    config,
-    limitedAt: check.limitedAt,
-    finishedAt: check.finishedAt,
-    comments,
-    reviews,
-  })
-  const backup = readBackup(io, {
-    repository,
-    number,
-    trusted,
-    askers,
-    check,
-    askedAt: asked,
-    comments,
-    reviews,
-  })
-  const codeRabbit = reviews.filter(isCodeRabbit)
+  const seen = { repository, number, comments, reviews }
+  const { limitedAt, finishedAt } = check
+  const asked = isReviewAsked(io, { ...seen, config, limitedAt, finishedAt })
+  const backup = readBackup(io, { ...seen, trusted, askers, check, askedAt: asked })
   const notice = noticeInForce({ check, comments: read, reviews: codeRabbit, backup })
 
   return { check, asked, backup, notice, reviews: codeRabbit }

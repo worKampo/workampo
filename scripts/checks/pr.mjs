@@ -13,6 +13,7 @@ import * as paidPlan from './content/paid-plan.mjs'
 import { createContext } from './context/context.mjs'
 import * as migrations from './migrations/migrations.mjs'
 import * as examples from './pull-request/examples.mjs'
+import * as mechanical from './pull-request/mechanical.mjs'
 import * as prBody from './pull-request/pr-body.mjs'
 import * as size from './pull-request/size.mjs'
 import * as temporaries from './pull-request/temporaries.mjs'
@@ -30,6 +31,7 @@ export const CHECKS = [
   paidPlan,
   duplication,
   migrations,
+  mechanical,
 ]
 const REQUIRED_ENV = ['BASE_SHA', 'HEAD_SHA', 'HEAD_REF', 'GH_REPO']
 

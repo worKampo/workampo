@@ -37,23 +37,6 @@ test('src/ holds only _shared/, domains and the files that gather them', () => {
   assert.equal(rules.srcLayoutErrors({ files: bad, domains: DOMAINS }).length, 3)
 })
 
-test('a folder with more than 8 code files fails; tests do not count', () => {
-  const folder = (dir, { count, suffix = '.ts' }) =>
-    Array.from({ length: count }, (_, i) => `${dir}/f${i}${suffix}`)
-
-  assert.deepEqual(
-    rules.folderSizeErrors([
-      ...folder('a', { count: 8 }),
-      ...folder('a', { count: 5, suffix: '.test.ts' }),
-    ]),
-    [],
-  )
-  assert.match(rules.folderSizeErrors(folder('b', { count: 9 }))[0], /^b\/: 9 code files/)
-  const checks = rules.folderSizeErrors(folder('scripts/checks', { count: 14, suffix: '.mjs' }))
-  assert.equal(checks.length, 1)
-  assert.match(checks[0], /^scripts\/checks\/: 14 code files/)
-})
-
 test('an app-core hook folder needs its API use case twin; hooks at the domain root are exempt', () => {
   const app = 'modules/_core/src/app/use-cases'
   const api = 'modules/_core/src/server/use-cases'

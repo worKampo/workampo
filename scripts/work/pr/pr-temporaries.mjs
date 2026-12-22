@@ -80,8 +80,9 @@ export function readSummary(io, { path, saved }) {
   }
 }
 
-export function tagSpecs(io, { number, args }) {
-  const changed = []
+// The living specs whose @wip(#n) becomes @issue(#n), each with its new text; nothing is written.
+export function specsToTag(io, number) {
+  const found = []
   // Recursive: a large domain becomes a folder of specs.
   for (const entry of io.list(join(ROOT, SPECS_DIR), { recursive: true })) {
     const name = entry.split(sep).join('/')
@@ -89,11 +90,21 @@ export function tagSpecs(io, { number, args }) {
     const path = join(ROOT, SPECS_DIR, name)
     const text = io.readFile(path)
     const tagged = tagIssue(text, number)
-    if (tagged === text) continue
-    changed.push(`${SPECS_DIR}/${name}`)
-    if (args.dryRun)
-      io.log(`Would replace @wip(#${number}) with @issue(#${number}) in ${SPECS_DIR}/${name}`)
-    else io.writeFile(path, tagged)
+    if (tagged !== text) found.push({ spec: `${SPECS_DIR}/${name}`, path, tagged })
   }
-  return changed
+  return found
+}
+
+// `reviewable`: what countReviewable decided before the merge of master. A spec the merge brought
+// would change text in a PR classified as a mechanical move (ADR-0106): stop before writing it.
+export function tagSpecs(io, { number, args, reviewable }) {
+  const found = specsToTag(io, number)
+  if (found.length && reviewable?.mechanical)
+    throw new Error(
+      `The merge of master brought living specs to tag (${found.map(({ spec }) => spec).join(', ')}): run pnpm work pr again, which counts them and makes this a normal PR.`,
+    )
+  for (const { spec, path, tagged } of found)
+    if (args.dryRun) io.log(`Would replace @wip(#${number}) with @issue(#${number}) in ${spec}`)
+    else io.writeFile(path, tagged)
+  return found.map(({ spec }) => spec)
 }

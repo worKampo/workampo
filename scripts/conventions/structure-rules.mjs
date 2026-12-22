@@ -1,7 +1,6 @@
 // Layout of code folders (docs/process/code-conventions.md, "Layout").
 import { posix } from 'node:path'
 
-const MAX_CODE_FILES = 8
 // Files at the root of src/ that gather every domain, since _shared/ may not import domains.
 const GATHERERS = [
   'route-tree.ts',
@@ -50,21 +49,6 @@ export function srcLayoutErrors({ files, domains }) {
     )
 }
 
-export function folderSizeErrors(files) {
-  const counts = new Map()
-  for (const path of files.filter(isCode)) {
-    const dir = posix.dirname(path)
-    counts.set(dir, (counts.get(dir) ?? 0) + 1)
-  }
-
-  return [...counts]
-    .filter(([dir, count]) => count > MAX_CODE_FILES)
-    .map(
-      ([dir, count]) =>
-        `${dir}/: ${count} code files, more than ${MAX_CODE_FILES}; split it into subfolders by feature or use case`,
-    )
-}
-
 const APP_CORE = 'modules/_core/src/app/use-cases/'
 const API_SRC = 'modules/_core/src/server/use-cases/'
 
@@ -93,7 +77,7 @@ export function hookMirrorErrors(files) {
   )
 }
 
-// A domain has one _repo/, and the folder size rule asks for subfolders by feature: a repo may also sit in
+// A domain has one _repo/, and a folder too big is split by feature: a repo may also sit in
 // one feature folder right under _repo/ (`<domain>/_repo/<feature>/`), never deeper.
 const LAYER_FOLDERS = [
   [/\.repo\.ts$/, '_repo', { featureFolder: true }],

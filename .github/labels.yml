@@ -47,6 +47,9 @@
 - name: pr:more
   color: "bfd4f2"
   description: More PRs of this ticket to come; the ticket stays open (ADR-0102)
+- name: mechanical
+  color: "ededed"
+  description: A mechanical move the verifier passes; no 100-file limit, no CodeRabbit, CI verifies it (ADR-0106)
 - name: size:S
   color: "c2e0c6"
   description: No business rule or new pattern (ADR-0092)

@@ -31,7 +31,7 @@ const MODE = {
 const MODE_APP = { ...MODE, work: { ...MODE.work, appOpensPrs: true } }
 const TOKEN_FILE = '.workampo/agent-pr-token'
 const FILES = {
-  'modules/_core/docs/companies.md': 'Rule: invite @wip(#15)',
+  'modules/_core/docs/companies.md': 'Rule: invite @issue(#15)',
   'summary.md': 'Adds invitations.',
   '.coderabbit.yaml': YAML,
   [TOKEN_FILE]: `${MACHINE}\n`,
