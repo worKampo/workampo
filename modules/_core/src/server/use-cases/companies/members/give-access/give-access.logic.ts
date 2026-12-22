@@ -1,14 +1,16 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import { type AccessRequest, givenRole, readTarget, write } from '../access-change.logic'
+import { type AccessRequest, givenRole, readTarget, retried, write } from '../access-change.logic'
 
 // Gives the member `roleKey` on the unit; a member who already holds an access there has it changed (E11).
 export async function giveAccess(env: GlobalDbEnv, input: AccessRequest & { roleKey: string }) {
-  const read = await readTarget(env, input)
-  const roleKey = givenRole(input.company, {
-    kind: 'give',
-    target: read.target,
-    roleKey: input.roleKey,
-    unitPath: read.unit.path,
+  await retried(async () => {
+    const read = await readTarget(env, input)
+    const roleKey = givenRole(input.company, {
+      kind: 'give',
+      target: read.target,
+      roleKey: input.roleKey,
+      unitPath: read.unit.path,
+    })
+    return write(env, { ...input, read, roleKey })
   })
-  await write(env, { ...input, unit: read.unit, roleKey })
 }

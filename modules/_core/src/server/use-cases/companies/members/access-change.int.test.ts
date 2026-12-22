@@ -16,9 +16,11 @@ type Database = typeof env.DB_GLOBAL
 
 const RUNS = new Set(['run', 'all', 'raw', 'first'])
 
-// `env` whose two databases log, in order, each statement run or batch sent: one call each.
-function recording() {
+// `env` whose two databases log, in order, each statement run or batch sent: one call each. `meanwhile` runs once,
+// right after the first batch of the shard (the read), as a concurrent change would.
+function recording(meanwhile?: () => Promise<unknown>) {
   const calls: Base[] = []
+  let pending = meanwhile
   const wrap = (db: Database, base: Base): Database => {
     const real = new WeakMap<object, D1PreparedStatement>()
     const statement = (target: D1PreparedStatement): D1PreparedStatement => {
@@ -42,9 +44,13 @@ function recording() {
       get(target, prop) {
         if (prop === 'prepare') return (query: string) => statement(target.prepare(query))
         if (prop === 'batch')
-          return (statements: D1PreparedStatement[]) => {
+          return async (statements: D1PreparedStatement[]) => {
             calls.push(base)
-            return target.batch(statements.map((one) => real.get(one) ?? one))
+            const results = await target.batch(statements.map((one) => real.get(one) ?? one))
+            const concurrent = base === 'shard' ? pending : undefined
+            pending = undefined
+            await concurrent?.()
+            return results
           }
         const value = Reflect.get(target, prop, target)
         return typeof value === 'function' ? value.bind(target) : value
@@ -159,6 +165,36 @@ describe('an admin of a branch and accesses', () => {
       }),
     ).rejects.toMatchObject({ code: 'companies.role_not_held' })
     expect(await allAccesses(company)).toEqual(before)
+  })
+})
+
+describe('a change that meets another one between its read and its write', () => {
+  it('a change of an access removed meanwhile does not give it back: it is not found', async () => {
+    const { company, tree, marta, asOwner } = await northwindWithPeople()
+    const unit = { company: asOwner, memberId: marta.memberId, unitId: tree.almacenNorte.id }
+    const { env: dbs } = recording(() => removeAccess(env, unit))
+
+    await expect(changeAccess(dbs, { ...unit, roleKey: 'admin' })).rejects.toMatchObject({
+      code: 'companies.not_found',
+    })
+    expect((await accessesOf(company, marta.memberId)).map((row) => row.unit_id)).not.toContain(
+      tree.almacenNorte.id,
+    )
+  })
+
+  it('a removal whose access was given again meanwhile reads it once more and removes the new one', async () => {
+    const { company, tree, marta, asOwner } = await northwindWithPeople()
+    const unit = { company: asOwner, memberId: marta.memberId, unitId: tree.almacenNorte.id }
+    const { calls, env: dbs } = recording(async () => {
+      await removeAccess(env, unit)
+      await giveAccess(env, { ...unit, roleKey: 'admin' })
+    })
+
+    await removeAccess(dbs, unit)
+    expect(calls).toEqual(['shard', 'shard', 'shard', 'shard'])
+    expect((await accessesOf(company, marta.memberId)).map((row) => row.unit_id)).not.toContain(
+      tree.almacenNorte.id,
+    )
   })
 })
 

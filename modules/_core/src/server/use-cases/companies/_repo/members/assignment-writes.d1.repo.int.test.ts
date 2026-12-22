@@ -22,13 +22,24 @@ async function accessRows(company: Company, memberId: string) {
 // The owner's access, the one the company was created with, on the root.
 async function ownerAccess(company: Company) {
   const row = await env.DB_SHARD_1.prepare(
-    "SELECT member_id, unit_id FROM core_assignments WHERE tenant_id = ? AND role_key = 'owner'",
+    "SELECT id, member_id, unit_id FROM core_assignments WHERE tenant_id = ? AND role_key = 'owner'",
   )
     .bind(company.id)
-    .first<{ member_id: string; unit_id: string }>()
+    .first<{ id: string; member_id: string; unit_id: string }>()
   if (!row) throw new Error(`no owner in ${company.slug}`)
 
-  return { tenantId: company.id, memberId: row.member_id, unitId: row.unit_id }
+  return { tenantId: company.id, id: row.id, memberId: row.member_id, unitId: row.unit_id }
+}
+
+// The member's one access on the unit.
+async function accessOn(
+  company: Company,
+  { memberId, unitId }: { memberId: string; unitId: string },
+) {
+  const row = (await accessRows(company, memberId)).find((access) => access.unit_id === unitId)
+  if (!row) throw new Error(`no access of ${memberId} on ${unitId}`)
+
+  return row
 }
 
 const SHARD = 'shard-1'
@@ -162,15 +173,99 @@ describe('assignmentRepo.upsert', () => {
     const owner = await ownerAccess(company)
     const before = await accessRows(company, owner.memberId)
 
-    expect(await repo.upsert({ ...owner, roleKey: 'viewer', at: LATER })).toBe(false)
+    expect(
+      await repo.upsert({
+        tenantId: owner.tenantId,
+        memberId: owner.memberId,
+        unitId: owner.unitId,
+        roleKey: 'viewer',
+        at: LATER,
+      }),
+    ).toBe(false)
     expect(await accessRows(company, owner.memberId)).toEqual(before)
   })
 })
 
-describe('assignmentRepo.remove', () => {
-  it('removes only that access, and says whether it removed one', async () => {
+describe('assignmentRepo.upsert, while the unit stays where the rules saw it', () => {
+  it('gives the access while the unit is at that path, and nothing once it moved', async () => {
     const { company, tree, ana, repo } = await northwind()
-    const input = { tenantId: company.id, memberId: ana.memberId, unitId: tree.sedeNorte.id }
+    const input = {
+      tenantId: company.id,
+      memberId: ana.memberId,
+      roleKey: 'admin' as const,
+      at: LATER,
+    }
+
+    expect(
+      await repo.upsert({ ...input, unitId: tree.almacenNorte.id, unitPath: tree.sedeSur.path }),
+    ).toBe(false)
+    expect(
+      await repo.upsert({
+        ...input,
+        unitId: tree.almacenNorte.id,
+        unitPath: tree.almacenNorte.path,
+      }),
+    ).toBe(true)
+  })
+})
+
+describe('assignmentRepo.change', () => {
+  it('changes the role of that access by its id, and the same role again writes nothing', async () => {
+    const { company, tree, ana, repo } = await northwind()
+    const held = await accessOn(company, { memberId: ana.memberId, unitId: tree.sedeNorte.id })
+    const input = { tenantId: company.id, id: held.id, roleKey: 'admin' as const, at: LATER }
+
+    expect(await repo.change(input)).toBe(true)
+    expect(await repo.change(input)).toBe(false)
+    expect(
+      await accessOn(company, { memberId: ana.memberId, unitId: tree.sedeNorte.id }),
+    ).toMatchObject({
+      id: held.id,
+      role_key: 'admin',
+      created_at: LATER,
+    })
+  })
+
+  it('never gives back an access removed since it was read', async () => {
+    const { company, tree, ana, repo } = await northwind()
+    const held = await accessOn(company, { memberId: ana.memberId, unitId: tree.sedeNorte.id })
+    await repo.remove({ tenantId: company.id, id: held.id })
+
+    expect(
+      await repo.change({ tenantId: company.id, id: held.id, roleKey: 'admin', at: LATER }),
+    ).toBe(false)
+    expect((await accessRows(company, ana.memberId)).map((row) => row.unit_id)).toEqual([
+      tree.sedeSur.id,
+    ])
+  })
+
+  it('writes nothing once the unit moved, for another company, nor on an owner’s access', async () => {
+    const { company, tree, ana, repo } = await northwind()
+    const other = await northwind()
+    const held = await accessOn(company, { memberId: ana.memberId, unitId: tree.sedeNorte.id })
+    const owner = await ownerAccess(company)
+    const before = await accessRows(company, ana.memberId)
+    const change = { id: held.id, roleKey: 'admin' as const, at: LATER }
+
+    expect(
+      await repo.change({ ...change, tenantId: company.id, unitPath: tree.sedeSur.path }),
+    ).toBe(false)
+    expect(await repo.change({ ...change, tenantId: other.company.id })).toBe(false)
+    expect(
+      await repo.change({ tenantId: company.id, id: owner.id, roleKey: 'viewer', at: LATER }),
+    ).toBe(false)
+    expect(await accessRows(company, ana.memberId)).toEqual(before)
+    expect(
+      await repo.change({ ...change, tenantId: company.id, unitPath: tree.sedeNorte.path }),
+    ).toBe(true)
+  })
+})
+
+describe('assignmentRepo.remove', () => {
+  it('removes only that access, by its id, and says whether it removed one', async () => {
+    const { company, tree, ana, repo } = await northwind()
+    const held = await accessOn(company, { memberId: ana.memberId, unitId: tree.sedeNorte.id })
+    const input = { tenantId: company.id, id: held.id }
 
     expect(await repo.remove(input)).toBe(true)
     expect(await repo.remove(input)).toBe(false)
@@ -179,28 +274,41 @@ describe('assignmentRepo.remove', () => {
     ])
   })
 
-  it('removes nothing when called for another company', async () => {
+  it('leaves an access given again since the one it was asked to remove', async () => {
     const { company, tree, ana, repo } = await northwind()
-    const other = await northwind()
-    const before = await accessRows(company, ana.memberId)
-
-    const removed = await repo.remove({
-      tenantId: other.company.id,
+    const held = await accessOn(company, { memberId: ana.memberId, unitId: tree.sedeNorte.id })
+    await repo.remove({ tenantId: company.id, id: held.id })
+    await repo.upsert({
+      tenantId: company.id,
       memberId: ana.memberId,
       unitId: tree.sedeNorte.id,
+      roleKey: 'admin',
+      at: LATER,
     })
 
-    expect(removed).toBe(false)
-    expect(await accessRows(company, ana.memberId)).toEqual(before)
+    expect(await repo.remove({ tenantId: company.id, id: held.id })).toBe(false)
+    expect(
+      await accessOn(company, { memberId: ana.memberId, unitId: tree.sedeNorte.id }),
+    ).toMatchObject({
+      role_key: 'admin',
+    })
   })
 
-  it('never removes an owner’s access, though no rule stopped the write', async () => {
-    const { company, repo } = await northwind()
+  it('removes nothing for another company, once the unit moved, nor an owner’s access', async () => {
+    const { company, tree, ana, repo } = await northwind()
+    const other = await northwind()
+    const held = await accessOn(company, { memberId: ana.memberId, unitId: tree.sedeNorte.id })
     const owner = await ownerAccess(company)
-    const before = await accessRows(company, owner.memberId)
+    const before = await accessRows(company, ana.memberId)
+    const owners = await accessRows(company, owner.memberId)
 
-    expect(await repo.remove(owner)).toBe(false)
-    expect(await accessRows(company, owner.memberId)).toEqual(before)
+    expect(await repo.remove({ tenantId: other.company.id, id: held.id })).toBe(false)
+    expect(
+      await repo.remove({ tenantId: company.id, id: held.id, unitPath: tree.sedeSur.path }),
+    ).toBe(false)
+    expect(await repo.remove({ tenantId: company.id, id: owner.id })).toBe(false)
+    expect(await accessRows(company, ana.memberId)).toEqual(before)
+    expect(await accessRows(company, owner.memberId)).toEqual(owners)
   })
 })
 

@@ -4,18 +4,21 @@ import {
   givenRole,
   readTarget,
   requireHeld,
+  retried,
   write,
 } from '../access-change.logic'
 
-// Changes the role of the member's one access on the unit.
+// Changes the role of the member's one access on the unit; an access removed meanwhile is not given back.
 export async function changeAccess(env: GlobalDbEnv, input: AccessRequest & { roleKey: string }) {
-  const read = await readTarget(env, input)
-  const access = requireHeld(input.company, { ...read, given: input.roleKey })
-  const roleKey = givenRole(input.company, {
-    kind: 'change',
-    target: read.target,
-    access,
-    roleKey: input.roleKey,
+  await retried(async () => {
+    const read = await readTarget(env, input)
+    const access = requireHeld(input.company, { ...read, given: input.roleKey })
+    const roleKey = givenRole(input.company, {
+      kind: 'change',
+      target: read.target,
+      access,
+      roleKey: input.roleKey,
+    })
+    return write(env, { ...input, read, roleKey })
   })
-  await write(env, { ...input, unit: read.unit, roleKey })
 }

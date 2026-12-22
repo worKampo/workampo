@@ -14,7 +14,8 @@ import { type Company, now } from '../units/unit-scope.logic'
 
 // What giving, changing and removing an access share (#593), for #413 to call: one read of the shard, the rules of
 // #74 before any write, then the copy of the main role in DB_GLOBAL when the access is on the root (ADR-0072
-// point 9, companies-447-4), then the shard. Three calls; with requireMember's two, five.
+// point 9, companies-447-4), then the shard. Three calls; with requireMember's two, five (one
+// more read and write only when a concurrent change met it).
 
 // Who calls, as requireMember leaves it on the request, and their user, who stamps the writes.
 export type Caller = { company: Company; access: MemberAccess; userId: string }
@@ -25,6 +26,9 @@ type Role = 'owner' | 'admin' | 'member' | 'viewer'
 
 const OWNER = 'owner'
 
+// A write that finds what it read changed reads once more (see `retried`).
+const ATTEMPTS = 2
+
 // The roles an access may hold, as the shard stores them; any other is a role nobody holds.
 const ROLES: ReadonlySet<string> = new Set<Role>(['owner', 'admin', 'member', 'viewer'])
 
@@ -33,7 +37,7 @@ const isRole = (roleKey: string): roleKey is Role => ROLES.has(roleKey)
 export type Read = {
   target: AccessTarget
   unit: { id: string; path: string }
-  held: { roleKey: string; unitPath: string } | undefined
+  held: { id: string; roleKey: string; unitPath: string } | undefined
 }
 
 // The member, the unit and the member's access on it. A member or a unit that is not of the company is not found.
@@ -47,7 +51,7 @@ export async function readTarget(env: GlobalDbEnv, { company, memberId, unitId }
   return {
     target: { memberId, isOwner: read.accesses.some((access) => access.roleKey === OWNER) },
     unit: read.unit,
-    held: held && { roleKey: held.roleKey, unitPath: held.unitPath },
+    held: held && { id: held.id, roleKey: held.roleKey, unitPath: held.unitPath },
   } satisfies Read
 }
 
@@ -77,15 +81,17 @@ export function requireHeld(
   throw new CompaniesError('companies.not_found')
 }
 
-// The writes once the rules allowed the change: the main role first when the unit is the root, then the shard.
+// The writes once the rules allowed the change: the main role first when the unit is the root, then the shard, on
+// the access the rules saw (changed or removed by its id) or a new one, and only while the unit is still where they
+// saw it. False when the shard wrote nothing because that access or that unit changed since the read.
 export async function write(
   env: GlobalDbEnv,
   {
     company,
     memberId,
-    unit,
+    read: { unit, held },
     roleKey,
-  }: AccessRequest & { unit: Read['unit']; roleKey: Role | null },
+  }: AccessRequest & { read: Read; roleKey: Role | null },
 ) {
   const { tenantId, shardId } = company.company
   const at = now()
@@ -98,8 +104,22 @@ export async function write(
       by: company.userId,
     })
   const shard = await assignmentWritesRepo(env, shardId)
-  if (roleKey === null) await shard.remove({ tenantId, memberId, unitId: unit.id })
-  else await shard.upsert({ tenantId, memberId, unitId: unit.id, roleKey, at })
+  const unitPath = unit.path
+  if (held === undefined)
+    return (
+      roleKey !== null &&
+      shard.upsert({ tenantId, memberId, unitId: unit.id, unitPath, roleKey, at })
+    )
+  if (roleKey === null) return shard.remove({ tenantId, id: held.id, unitPath })
+  if (held.roleKey === roleKey) return true
+  return shard.change({ tenantId, id: held.id, unitPath, roleKey, at })
+}
+
+// A change whose write found the access or the unit changed since its read is read and decided once more; after
+// that, as if what it was asked about did not exist.
+export async function retried(attempt: () => Promise<boolean>) {
+  for (let left = ATTEMPTS; left > 0; left--) if (await attempt()) return
+  throw new CompaniesError('companies.not_found')
 }
 
 // A role the shard cannot store is one nobody holds: the rules refuse it, as they refuse any unknown role.

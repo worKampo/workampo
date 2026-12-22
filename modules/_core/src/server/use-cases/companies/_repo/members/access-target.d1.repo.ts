@@ -25,6 +25,7 @@ export async function accessTargetRepo(env: { DB_GLOBAL: D1Database }, shardId: 
           .where(and(eq(members.tenantId, tenantId), eq(members.id, memberId))),
         db
           .select({
+            id: assignments.id,
             roleKey: assignments.roleKey,
             unitId: assignments.unitId,
             unitPath: units.path,
