@@ -10,14 +10,14 @@ test('a file moved into its piece folder, with every import of it rewritten, is 
     before: {
       [`${UI}/save-bar.tsx`]: "import { Field } from '../field'\nexport const SaveBar = 1\n",
       [`${UI}/edit-group.tsx`]: "import { SaveBar } from './save-bar'\nconst a = SaveBar\n",
-      'packages/ui/src/forms/field.tsx': 'export const Field = 1\n',
+      'packages/ui/src/forms/field/field.tsx': 'export const Field = 1\n',
     },
     after: {
       [`${UI}/save-bar/save-bar.tsx`]:
         "import { Field } from '../../field'\nexport const SaveBar = 1\n",
       [`${UI}/edit-group.tsx`]:
         "import { SaveBar } from './save-bar/save-bar'\nconst a = SaveBar\n",
-      'packages/ui/src/forms/field.tsx': 'export const Field = 1\n',
+      'packages/ui/src/forms/field/field.tsx': 'export const Field = 1\n',
     },
     renames: { [`${UI}/save-bar.tsx`]: `${UI}/save-bar/save-bar.tsx` },
   })
@@ -169,11 +169,19 @@ test('only the file a path names may change, never how the path is written', () 
   assert.deepEqual(written("const d = './deploy/d.mjs'", "const d = './deploy/d.mjs'"), [])
 })
 
-test('a regular expression that escapes a dot before a slash is not a path, and still parses', () => {
-  const regex = 'export const r = /open\\./\n'
+test('a regular expression that escapes a slash is not a path, and still parses', () => {
+  const regex = 'export const r = [/open\\./, /scripts\\/deploy\\/d\\.mjs/]\n'
   const result = verify({
-    before: { 'scripts/a.mjs': `${regex}import x from './x.mjs'\n`, 'scripts/x.mjs': 'x' },
-    after: { 'scripts/a.mjs': `${regex}import x from './x/x.mjs'\n`, 'scripts/x/x.mjs': 'x' },
+    before: {
+      'scripts/a.mjs': `${regex}import x from './x.mjs'\n`,
+      'scripts/x.mjs': 'x',
+      'scripts/deploy/d.mjs': 'd',
+    },
+    after: {
+      'scripts/a.mjs': `${regex}import x from './x/x.mjs'\n`,
+      'scripts/x/x.mjs': 'x',
+      'scripts/deploy/d.mjs': 'd',
+    },
     renames: { 'scripts/x.mjs': 'scripts/x/x.mjs' },
   })
 
