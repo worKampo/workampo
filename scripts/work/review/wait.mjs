@@ -86,7 +86,8 @@ export function isReviewAsked(
 export function reviewChecks(io, { repository, number }) {
   const pr = `repos/${repository}/pulls/${number}`
   const sha = io.run('gh', ['api', pr, '--jq', '.head.sha']).trim()
-  const isMechanical = mechanicalLabel(io, { repository, number })
+  const labelledAt = mechanicalLabel(io, { repository, number })
+  const isMechanical = labelledAt !== null
   const commit = `repos/${repository}/commits/${sha}`
   const runs = ghList(io, { path: `${commit}/check-runs`, jq: '.check_runs[]' })
   const statuses = ghList(io, { path: `${commit}/statuses` })
@@ -103,7 +104,7 @@ export function reviewChecks(io, { repository, number }) {
   const pending = [
     !isMechanical && isPending(CODERABBIT.name, { isRequired: true }) && CODERABBIT.name,
     isPending(CODEQL.name, { isRequired: false }) && CODEQL.name,
-    ...(isMechanical ? runningChecks(runs, { skip: [CODERABBIT.name, CODEQL.name] }) : []),
+    ...(isMechanical ? runningChecks(runs, { labelledAt }) : []),
   ].filter(Boolean)
 
   const run = runs.find((r) => r.name === CODERABBIT.name)
@@ -168,32 +169,18 @@ function noticeInForce({ check, comments, reviews, backup }) {
 export function poll(io, options) {
   const { repository, number, config, trusted } = options
   const check = reviewChecks(io, { repository, number })
-  // A mechanical move never asks CodeRabbit nor reads its notices or the backup reviewer.
-  if (check.isMechanical) return mechanicalPoll(check)
-  const read = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
   const reviews = ghList(io, { path: `repos/${repository}/pulls/${number}/reviews` })
+  const codeRabbit = reviews.filter(isCodeRabbit)
+  // A mechanical move never asks CodeRabbit nor reads its notices or the backup reviewer; a review
+  // the PR already has is still reported.
+  if (check.isMechanical) return mechanicalPoll(check, codeRabbit)
+  const read = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
   const askers = requesters(config)
   const comments = pollTrigger(io, { ...options, trusted: askers, check, comments: read, reviews })
-  const asked = isReviewAsked(io, {
-    repository,
-    number,
-    config,
-    limitedAt: check.limitedAt,
-    finishedAt: check.finishedAt,
-    comments,
-    reviews,
-  })
-  const backup = readBackup(io, {
-    repository,
-    number,
-    trusted,
-    askers,
-    check,
-    askedAt: asked,
-    comments,
-    reviews,
-  })
-  const codeRabbit = reviews.filter(isCodeRabbit)
+  const seen = { repository, number, comments, reviews }
+  const { limitedAt, finishedAt } = check
+  const asked = isReviewAsked(io, { ...seen, config, limitedAt, finishedAt })
+  const backup = readBackup(io, { ...seen, trusted, askers, check, askedAt: asked })
   const notice = noticeInForce({ check, comments: read, reviews: codeRabbit, backup })
 
   return { check, asked, backup, notice, reviews: codeRabbit }

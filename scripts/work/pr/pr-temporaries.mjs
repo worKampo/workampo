@@ -80,8 +80,9 @@ export function readSummary(io, { path, saved }) {
   }
 }
 
-export function tagSpecs(io, { number, args }) {
-  const changed = []
+// The living specs whose @wip(#n) becomes @issue(#n), each with its new text; nothing is written.
+export function specsToTag(io, number) {
+  const found = []
   // Recursive: a large domain becomes a folder of specs.
   for (const entry of io.list(join(ROOT, SPECS_DIR), { recursive: true })) {
     const name = entry.split(sep).join('/')
@@ -89,11 +90,15 @@ export function tagSpecs(io, { number, args }) {
     const path = join(ROOT, SPECS_DIR, name)
     const text = io.readFile(path)
     const tagged = tagIssue(text, number)
-    if (tagged === text) continue
-    changed.push(`${SPECS_DIR}/${name}`)
-    if (args.dryRun)
-      io.log(`Would replace @wip(#${number}) with @issue(#${number}) in ${SPECS_DIR}/${name}`)
-    else io.writeFile(path, tagged)
+    if (tagged !== text) found.push({ spec: `${SPECS_DIR}/${name}`, path, tagged })
   }
-  return changed
+  return found
+}
+
+export function tagSpecs(io, { number, args }) {
+  const found = specsToTag(io, number)
+  for (const { spec, path, tagged } of found)
+    if (args.dryRun) io.log(`Would replace @wip(#${number}) with @issue(#${number}) in ${spec}`)
+    else io.writeFile(path, tagged)
+  return found.map(({ spec }) => spec)
 }

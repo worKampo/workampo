@@ -19,13 +19,14 @@ function configText(io) {
 }
 
 // The branch's files CodeRabbit would review; `.work/` goes before the PR.
-export function branchReviewable(io) {
+// `extra`: files a commit not made yet will change (the specs `pnpm work pr` tags).
+export function branchReviewable(io, extra = []) {
   const changed = io
     // NUL-separated, so a path git would quote (non-ASCII, spaces) keeps its real name.
     .run('git', ['diff', '--name-only', '-z', 'origin/master...HEAD'])
     .split('\0')
     .filter((file) => file && !WORK_DIR.test(file))
-  return reviewableFiles(changed, configText(io))
+  return reviewableFiles([...new Set([...changed, ...extra])], configText(io))
 }
 
 export function sizeLine(count) {

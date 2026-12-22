@@ -27,6 +27,7 @@ import {
   givenText,
   readTemporaries,
   removalMessage,
+  specsToTag,
   tagSpecs,
 } from './pr-temporaries.mjs'
 import {
@@ -84,19 +85,19 @@ export function pr(io, { args, config }) {
   const facts = { isDirty, isOpen: Boolean(open), isSummaryEmpty, title: given, part, issue }
   assertPreflight(preflightErrors(facts))
   const title = open ? null : prTitle(given, part)
+  // The living specs keep @wip(#n) until the last PR of the ticket; a rerun keeps the part decision.
+  const specs = args.part || open ? [] : specsToTag(io, number).map(({ spec }) => spec)
   // Ticket 354: a PR over CodeRabbit's file limit is refused here too, before check, commit or push.
   // In the mode a rerun counts them too: the review is asked only with a reviewable file.
   const reviewable =
-    open && !triesMachineAccount(args, config) ? null : countReviewable(io, { act, config })
+    open && !triesMachineAccount(args, config) ? null : countReviewable(io, { act, config, specs })
   // Ticket 521: check what will merge; install on every run, as master may bring a dependency.
   mergeMaster(io, { act, config, isFetched: reviewable !== null })
   const passes = headPasses(io, { number, dryRun: args.dryRun, strict: !open }) // note 618
   act('pnpm', ['install', '--config.confirm-modules-purge=false'], { isVisible: true })
   act('pnpm', ['check'], { isVisible: true })
 
-  // The living specs keep @wip(#n) until the last PR of the ticket.
-  // With the PR already open the part decision was made when it was prepared: a rerun keeps it.
-  const specs = args.part || open ? [] : tagSpecs(io, { number, args })
+  if (specs.length) tagSpecs(io, { number, args })
   if (saved.isInHead || specs.length) {
     if (saved.isInHead) act('git', ['rm', '-r', '-q', '--', '.work'])
     if (specs.length) act('git', ['add', '--', ...specs])
@@ -105,16 +106,15 @@ export function pr(io, { args, config }) {
   push(io, { branch, args, config })
   if (!open) markParts(act, { issue, args, config })
 
-  // The machine account that opened the PR in this run, which then asks the review.
-  let account = null
-  // The App adds the labels to a PR the machine account opened (a POST only adds): on a rerun too,
-  // so a run that failed between opening and labelling is completed by running again.
+  let account = null // the machine account that opened the PR in this run, then asks the review
+  // The App labels a PR the machine account opened (a POST only adds), on a rerun too, so a failed
+  // run is completed by running again; `mechanical` only on the PR this run opens (ADR-0106).
   const label = (opened) =>
     act(
       'gh',
       ['api', '--method', 'POST', `repos/${repo}/issues/${opened}/labels`, '--input', '-'],
       {
-        input: JSON.stringify({ labels: prLabels(issue, reviewable) }),
+        input: JSON.stringify({ labels: prLabels(issue, facts.isOpen ? null : reviewable) }),
       },
     )
   if (open) io.log(`PR already open: ${open.url}`)

@@ -18,11 +18,15 @@ const VERIFIER = fileURLToPath(
 
 // The files of the branch CodeRabbit would review; `.work/` goes before the PR. Throws over the limit.
 // A mechanical move (ADR-0106) has none to review and no limit: an empty list marked `mechanical`.
-export function countReviewable(io, { act, config }) {
+// `specs`: the living specs this run tags, which its own commit adds to the branch (ADR-0106: a
+// mechanical move has no file limit and no CodeRabbit round, only in the no-customers mode and only
+// when the PR's own commit changes no text).
+export function countReviewable(io, { act, config, specs = [] }) {
   fetchRef({ ref: 'refs/heads/master', config, io, act })
-  if (tryRun(io, { command: 'node', args: [VERIFIER] }) !== null)
+  const mayBeMechanical = config.work?.noCustomers === true && specs.length === 0
+  if (mayBeMechanical && tryRun(io, { command: 'node', args: [VERIFIER] }) !== null)
     return Object.assign([], { mechanical: true })
-  const files = branchReviewable(io)
+  const files = branchReviewable(io, specs)
   if (files.length > MAX_FILES)
     throw new Error(
       `${files.length} reviewable files, more than ${MAX_FILES}: deliver the ticket in several PRs (pnpm work pr --part), each with at most ${MAX_FILES} reviewable files (docs/process/cycle.md).`,

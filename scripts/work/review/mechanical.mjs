@@ -3,14 +3,19 @@
 // on, so the label alone gives no skip of a gate: only of the wait for CodeRabbit.
 import { sourceryState } from '../sourcery/backup.mjs'
 
-// Whether the PR carries `mechanical`; false when the labels cannot be read.
+// When the PR carries `mechanical`, the time the label was last added ('' when GitHub does not say);
+// null when it does not carry it or the labels cannot be read.
 export function mechanicalLabel(io, { repository, number }) {
   try {
     const jq = '[.labels[]?.name] | join(",")'
     const names = io.run('gh', ['api', `repos/${repository}/pulls/${number}`, '--jq', jq])
-    return names.trim().split(',').includes('mechanical')
+    if (!names.trim().split(',').includes('mechanical')) return null
+    const added = '.[] | select(.event == "labeled" and .label.name == "mechanical") | .created_at'
+    const events = `repos/${repository}/issues/${number}/events?per_page=100`
+    const times = io.run('gh', ['api', events, '--paginate', '--jq', added]).trim().split('\n')
+    return times.at(-1) ?? ''
   } catch {
-    return false
+    return null
   }
 }
 
@@ -18,32 +23,35 @@ export function mechanicalLabel(io, { repository, number }) {
 // GitHub registers them, so a wait right after a push does not end at once.
 const CI_JOBS = ['check', 'e2e', 'check-pr']
 
-// The head's CI check runs still running or not registered yet, but the `skip` names (the reviewers,
-// counted apart). A CI job that failed is named: the PR is not ready (ADR-0106).
-export function runningChecks(runs, { skip }) {
-  // The newest run of each name: a run that a later push or label superseded was cancelled.
-  const latest = [...Map.groupBy(runs, (run) => run.name).values()].map((same) =>
-    same.reduce((newest, run) => ((run.id ?? 0) > (newest.id ?? 0) ? run : newest)),
-  )
-  const done = latest.filter((run) => CI_JOBS.includes(run.name) && run.status === 'completed')
+// The head's CI jobs still running or not registered yet. A CI job that failed is named: the PR is
+// not ready (ADR-0106). check-pr runs the verifier only once the label is on, so a run that started
+// before the label was added (`labelledAt`) is no evidence: it counts as not registered yet.
+export function runningChecks(runs, { labelledAt }) {
+  // The newest run of each CI job: a run that a later push or label superseded was cancelled.
+  const latest = [...Map.groupBy(runs, (run) => run.name)]
+    .filter(([name]) => CI_JOBS.includes(name))
+    .map(([, same]) =>
+      same.reduce((newest, run) => ((run.id ?? 0) > (newest.id ?? 0) ? run : newest)),
+    )
+    .filter((run) => run.name !== 'check-pr' || !labelledAt || run.started_at >= labelledAt)
+  const done = latest.filter((run) => run.status === 'completed')
   // A cancelled newest run is waiting for the run that replaces it, not red.
   const red = done.find((run) => !['success', 'skipped', 'cancelled'].includes(run.conclusion))
   if (red) throw new Error(`CI job ${red.name} ended ${red.conclusion} on the head (ADR-0106)`)
   const isRunning = (run) => run.status !== 'completed' || run.conclusion === 'cancelled'
-  const running = latest
-    .filter((run) => isRunning(run) && !skip.includes(run.name))
-    .map((run) => run.name)
-  const missing = CI_JOBS.filter((name) => !runs.some((run) => run.name === name))
+  const running = latest.filter(isRunning).map((run) => run.name)
+  const missing = CI_JOBS.filter((name) => !latest.some((run) => run.name === name))
 
   return [...running, ...missing]
 }
 
-// The poll of a mechanical move: no review asked, no notice, no backup reviewer.
-export const mechanicalPoll = (check) => ({
+// The poll of a mechanical move: no review asked, no notice, no backup reviewer; CodeRabbit's
+// reviews the PR already has (before it was a mechanical one) are still reported.
+export const mechanicalPoll = (check, reviews) => ({
   check,
   asked: null,
   notice: null,
-  reviews: [],
+  reviews,
   backup: {
     down: null,
     askedAt: null,

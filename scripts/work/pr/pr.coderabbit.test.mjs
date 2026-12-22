@@ -17,7 +17,7 @@ import {
 // Ticket 354: `pr` counts the reviewable files before anything else, and says beside the command
 // when CodeRabbit is already known not to review.
 
-const SPEC = 'Rule: invite @wip(#15)'
+const SPEC = 'Rule: invite @issue(#15)'
 const FILES = {
   'modules/_core/docs/companies.md': SPEC,
   'summary.md': 'Adds invitations.',

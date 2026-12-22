@@ -2,21 +2,28 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { TOKEN } from '../test-support/fake-io.mjs'
 import { CONFIG } from '../test-support/fixtures.mjs'
+
+const MODE = { ...CONFIG, work: { ...CONFIG.work, noCustomers: true } }
+
+import { MODE as MACHINE_MODE, prIo as machineIo } from './pr.machine-account.test-support.mjs'
 import { pr } from './pr.mjs'
-import { prFakeIo, prResponses, sources, YAML } from './pr.test-support.mjs'
+import { prFakeIo, prResponses, REPO, sources, YAML } from './pr.test-support.mjs'
+
+const REPOSITORY = 'worKampo/workampo'
 
 // ADR-0106: a branch the mechanical-move verifier passes has no 100-file limit and no CodeRabbit.
 
 const FILES = { 'summary.md': 'Moves every piece into its folder.', '.coderabbit.yaml': YAML }
 const WITH = { numbers: [], title: 'refactor: one folder per piece', bodyFile: 'summary.md' }
+const BY_PERSON = { ...WITH, byPerson: true }
 
-function prIo({ changed, mechanical }) {
+function prIo({ changed, mechanical, files = FILES }) {
   const verifier = mechanical
     ? 'Mechanical move: 3 files renamed'
     : new Error('Not a mechanical move')
   const responses = { ...prResponses({ tasks: '# Tasks\n\nWaves: 1', changed }), node: verifier }
 
-  return prFakeIo(responses, { env: { GH_TOKEN: TOKEN }, files: FILES })
+  return prFakeIo(responses, { env: { GH_TOKEN: TOKEN }, files })
 }
 
 const lineAfterCreate = (io) => {
@@ -27,7 +34,7 @@ const lineAfterCreate = (io) => {
 
 test('a mechanical move over 100 files is not refused, and CodeRabbit is not asked', () => {
   const io = prIo({ changed: sources(400), mechanical: true })
-  pr(io, { args: WITH, config: CONFIG })
+  pr(io, { args: BY_PERSON, config: MODE })
 
   assert.match(
     lineAfterCreate(io),
@@ -43,5 +50,33 @@ test('a mechanical move over 100 files is not refused, and CodeRabbit is not ask
 test('a branch the verifier refuses keeps the 100-file limit', () => {
   const io = prIo({ changed: sources(101), mechanical: false })
 
-  assert.throws(() => pr(io, { args: WITH, config: CONFIG }), /101 reviewable files, more than 100/)
+  assert.throws(() => pr(io, { args: BY_PERSON, config: MODE }), /101 reviewable files/)
+})
+
+test('out of the no-customers mode, or with a spec to tag, a move keeps the limit and CodeRabbit', () => {
+  const pilot = prIo({ changed: sources(101), mechanical: true })
+  const spec = { ...FILES, 'modules/_core/docs/companies.md': 'Rule: invite @wip(#15)' }
+  const tagging = prIo({ changed: sources(100), mechanical: true, files: spec })
+
+  assert.throws(() => pr(pilot, { args: WITH, config: CONFIG }), /101 reviewable files/)
+  assert.throws(() => pr(tagging, { args: BY_PERSON, config: MODE }), /101 reviewable files/)
+  assert.ok(!pilot.calls.some((call) => call[0] === 'node'))
+})
+
+test('a rerun on an open PR never adds mechanical: it may have a review already', () => {
+  const open = [{ url: `https://github.com/${REPOSITORY}/pull/61`, number: 61 }]
+  const io = machineIo({
+    changed: sources(3),
+    overrides: {
+      node: 'Mechanical move: 3 files renamed',
+      'gh pr list': open,
+      [`gh api ${REPO}/issues/61/comments`]: '',
+      [`gh api ${REPO}/pulls/61 --jq .user.login`]: 'workampo-agent\n',
+    },
+  })
+  pr(io, { args: WITH, config: MACHINE_MODE })
+  const label = io.calls.findIndex((call) => call.join(' ').endsWith('issues/61/labels --input -'))
+
+  assert.ok(label >= 0, io.calls.map((call) => call.join(' ')).join('\n'))
+  assert.doesNotMatch(io.options[label].input, /mechanical/)
 })
