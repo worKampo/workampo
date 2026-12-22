@@ -169,8 +169,8 @@ test('only the file a path names may change, never how the path is written', () 
   assert.deepEqual(written("const d = './deploy/d.mjs'", "const d = './deploy/d.mjs'"), [])
 })
 
-test('a regular expression that escapes a slash is not a path, and still parses', () => {
-  const regex = 'export const r = [/open\\./, /scripts\\/deploy\\/d\\.mjs/]\n'
+test('a regular expression that escapes a slash or ends at a $ is not a path, and still parses', () => {
+  const regex = 'export const r = [/open\\./, /scripts\\/deploy\\/d\\.mjs/, /scripts$/]\n'
   const result = verify({
     before: {
       'scripts/a.mjs': `${regex}import x from './x.mjs'\n`,
