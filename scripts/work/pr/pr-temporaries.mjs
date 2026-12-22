@@ -1,7 +1,7 @@
 import { join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isProgressOf, PROGRESS_FILE, tryRun } from '../github-cli.mjs'
-import { tagIssue } from './pr-text.mjs'
+import { parsePrFile, prFileOf, tagIssue } from './pr-text.mjs'
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 const PLAN_FILE = '.work/plan.md'
@@ -48,6 +48,23 @@ export function readTemporaries(number, io) {
 // session that resumes after a compaction (.claude/hooks/after-compact.mjs reads it first).
 export function dropFolderProgress(io, args) {
   if (!args.dryRun) io.remove?.(join(ROOT, PROGRESS_FILE))
+}
+
+// The ticket's .work/pr-<n>.md as { title, summary }, or null when the folder has none.
+export function readPrFile(io, number) {
+  const path = join(ROOT, prFileOf(number))
+  return io.exists(path) ? parsePrFile(io.readFile(path)) : null
+}
+
+// The PR's summary and title: --body-file and --title, else what the session wrote in
+// .work/pr-<n>.md (note 618). Read before .work/ goes: a --body-file there may be only in history
+// on a retry after the removal.
+export function givenText(io, { args, number, saved }) {
+  const file = readPrFile(io, number)
+  const summary = args.bodyFile
+    ? readSummary(io, { path: args.bodyFile, saved })
+    : (file?.summary ?? null)
+  return { summary, title: args.title ?? file?.title }
 }
 
 export function readSummary(io, { path, saved }) {

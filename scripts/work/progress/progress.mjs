@@ -1,12 +1,21 @@
 import { showSize } from '../coderabbit/size.mjs'
 import { actor, latestProgress, PROGRESS_HEADING, readComments } from '../github-cli.mjs'
 import { refuse, textProblems } from '../issue/issue-checks.mjs'
+import { layerProgress } from './layer.mjs'
 
 // From `pnpm work pr` on, the PR's "Progress" comment is the ticket's state and `.work/PROGRESS.md`
 // is gone (docs/procedures/progress.md): this edits the App's newest one, or posts the first.
+// With no number, before the PR, it is the close of a layer (layer.mjs).
 export function progress(io, { args, config }) {
   const repo = config.github.repository
   const [number] = args.numbers
+  if (number === undefined) {
+    if (args.bodyFile)
+      throw new Error(
+        'progress takes --body-file only with the PR number: progress <pr> --body-file <f>.',
+      )
+    return layerProgress(io, { args, config })
+  }
   if (!args.bodyFile) throw new Error('progress needs --body-file.')
   const body = io.readFile(args.bodyFile)
   const firstLine = (body ?? '').split('\n')[0]

@@ -11,6 +11,21 @@ export function tagIssue(text, number) {
 // Ticket 532: the agent writes the title, in English (AGENTS.md section 7); the issue's is in Spanish.
 // GitHub adds " (#N)" when it squashes, and commitlint ends a commit header at 100 characters.
 export const TITLE_MAX = 93
+
+// Note 618: the session writes the PR's title and summary while it works, in the folder's
+// .work/pr-<n>.md, git-ignored like the rest of .work/: the first line is the title (a leading `# `
+// is dropped), the rest the summary. Named by the ticket, so another ticket's file is never read.
+export const prFileOf = (number) => `.work/pr-${number}.md`
+
+export function parsePrFile(text) {
+  if (typeof text !== 'string') return null
+  const [first = '', ...rest] = text
+    .replace(/^\uFEFF/, '')
+    .trimStart()
+    .split(/\r?\n/)
+  const title = first.replace(/^#\s+/, '').trim()
+  return { title: title || undefined, summary: rest.join('\n').trim() || null }
+}
 const CONVENTIONAL =
   /^(feat|fix|chore|docs|refactor|test|perf|build|ci|style|revert)(\([^)]+\))?!?: \S/
 
@@ -19,7 +34,7 @@ export function prTitle(title, part) {
   const given = title?.trim()
   if (!given)
     throw new Error(
-      'The PR needs --title "<type>: <subject>": a conventional title in English, never the issue\'s.',
+      'The PR needs --title "<type>: <subject>", or that title on the first line of .work/pr-<n>.md: a conventional title in English, never the issue\'s.',
     )
   // The subject is the author's: checked before the part is added, as " (PR n)" is no subject.
   if (!CONVENTIONAL.test(given))
@@ -153,7 +168,9 @@ export function preflightErrors({ isDirty, isOpen, isSummaryEmpty, title, part, 
   const errors = []
   if (isDirty) errors.push('There are uncommitted changes: commit or stash them before the PR.')
   if (!isOpen && isSummaryEmpty)
-    errors.push('The PR summary is empty: pass --body-file <summary.md>.')
+    errors.push(
+      `The PR summary is empty: write it under the title in ${prFileOf(issue.number)}, or pass --body-file <summary.md>.`,
+    )
   if (!isOpen) {
     try {
       prTitle(title, part)

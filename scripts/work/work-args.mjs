@@ -123,12 +123,12 @@ export function parseArgs(argv) {
       args.column = arg
     } else args.numbers.push(parseIssueNumber(arg))
   }
-  if (command === 'resume' && args.numbers.length > 1)
-    throw new Error('resume takes at most one issue number.')
+  if (['resume', 'progress'].includes(command) && args.numbers.length > 1)
+    throw new Error(`${command} takes at most one issue number.`)
   if (['inbox', 'pr', 'sync', 'run', 'next', 'order'].includes(command) && args.numbers.length)
     throw new Error(`${command} takes no issue numbers.`)
   if (
-    ['start', 'close', 'verify', 'review', 'progress', 'merge'].includes(command) &&
+    ['start', 'close', 'verify', 'review', 'merge'].includes(command) &&
     args.numbers.length !== 1
   )
     throw new Error(`${command} takes one issue number.`)

@@ -23,7 +23,7 @@ import { countReviewable, reviewWarnings } from './pr-coderabbit.mjs'
 import { markParts, opensItself, partOf, triesMachineAccount } from './pr-parts.mjs'
 import {
   dropFolderProgress,
-  readSummary,
+  givenText,
   readTemporaries,
   removalMessage,
   tagSpecs,
@@ -55,8 +55,7 @@ export function pr(io, { args, config }) {
   const issue = viewIssue(io, { number, fields: 'number,title,url,labels,body', config })
   const parent = parentOf(io, { issue, config })
   const saved = readTemporaries(number, io)
-  // Before .work/ goes: the summary may live there, or only in history on a retry after the removal.
-  const summary = args.bodyFile ? readSummary(io, { path: args.bodyFile, saved }) : null
+  const { summary, title: given } = givenText(io, { args, number, saved })
 
   // --head matches a fork's branch of the same name too, and anyone can open one on a public repo.
   let open = ghJson(io, [
@@ -81,9 +80,9 @@ export function pr(io, { args, config }) {
   // Ticket 268: refuse before any commit or push, or the branch loses .work/ and has no PR.
   const text = isKept ? io.readFile(path) : summaryText(summary)
   const isSummaryEmpty = !text?.trim() || text.includes(PLACEHOLDER)
-  const facts = { isDirty, isOpen: Boolean(open), isSummaryEmpty, title: args.title, part, issue }
+  const facts = { isDirty, isOpen: Boolean(open), isSummaryEmpty, title: given, part, issue }
   assertPreflight(preflightErrors(facts))
-  const title = open ? null : prTitle(args.title, part)
+  const title = open ? null : prTitle(given, part)
   // Ticket 354: a PR over CodeRabbit's file limit is refused here too, before check, commit or push.
   // In the mode a rerun counts them too: the review is asked only with a reviewable file.
   const reviewable =
