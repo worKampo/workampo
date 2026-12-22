@@ -1,12 +1,13 @@
 // Note 618: .work/ is git-ignored (plan of 2026-12-19), so a ticket folder keeps what the ticket
 // before left there: T#613's PR got T#594's plan, left in the folder once `pnpm work pr` had
 // dropped T#594's progress. When the folder changes ticket its temporaries go, and so do the
-// .work/pr-<n>.md and .work/passes-<n>.md of every other ticket; what the branch versions stays.
+// .work/pr-<n>.md, .work/passes-<n>.md and .work/screens-<n>/ of every other ticket; what the branch
+// versions stays.
 import { join } from 'node:path'
 import { isProgressOf, PROGRESS_FILE, tryRun, WORK_FILES } from '../github-cli.mjs'
 import { putOnBranch } from './ticket-folder.mjs'
 
-const NAMED = /^(?:pr|passes)-(\d+)\.md$/
+const NAMED = /^(?:pr-(\d+)\.md|passes-(\d+)\.md|screens-(\d+))$/
 
 export function refHas(io, { branch, file }) {
   return [branch, `origin/${branch}`].some(
@@ -14,26 +15,35 @@ export function refHas(io, { branch, file }) {
   )
 }
 
+// readdirSync gives the names in .work/; a screens-<n> folder is removed whole.
 function workFiles(io, dir) {
   try {
-    return io.list(join(dir, '.work'))
+    return [...new Set(io.list(join(dir, '.work')).map((name) => name.split(/[\\/]/)[0]))]
   } catch {
     return []
   }
 }
 
-/** Puts the folder on the ticket's branch and removes what other tickets left in its .work/. */
+/**
+ * Removes what other tickets left in the folder's .work/, then puts it on the ticket's branch: the
+ * removal goes first, so a run stopped halfway is done again by the next one, still on the old branch.
+ */
 export function switchFolder(io, { folder, branch, number, act, dryRun }) {
   const path = join(folder.dir, PROGRESS_FILE)
-  // Whose it is is read before the switch, which may bring an older branch's versioned progress.
   const before = io.exists(path) ? io.readFile(path) : null
-  putOnBranch(folder, { branch, act })
-  if (dryRun) return
-  // With no progress (`pnpm work pr` drops it), the branch the folder was on says whose they were.
+  // With no progress (`pnpm work pr` drops it), the branch the folder is on says whose they are.
   const isOther = before === null ? folder.current !== branch : !isProgressOf(before, number)
   const named = workFiles(io, folder.dir)
-    .filter((name) => NAMED.test(name) && Number(NAMED.exec(name)[1]) !== number)
+    .filter((name) => {
+      const match = NAMED.exec(name)
+      return match && Number(match.slice(1).find(Boolean)) !== number
+    })
     .map((name) => `.work/${name}`)
-  for (const file of [...(isOther ? WORK_FILES : []), ...named])
-    if (!refHas(io, { branch, file })) io.remove?.(join(folder.dir, file))
+  // A file a branch versions (a branch older than the plan of 2026-12-19) is left to the switch.
+  const versioned = (file) =>
+    [branch, folder.current].some((ref) => ref && refHas(io, { branch: ref, file }))
+  if (!dryRun)
+    for (const file of [...(isOther ? WORK_FILES : []), ...named])
+      if (!versioned(file)) io.remove?.(join(folder.dir, file))
+  putOnBranch(folder, { branch, act })
 }
