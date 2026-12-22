@@ -283,7 +283,7 @@ describe('checkAccessChange', () => {
     ).toEqual(refused('companies.not_found'))
   })
 
-  it.fails('giving or changing an access of someone leaving is refused: member leaving', () => {
+  it('giving or changing an access of someone leaving is refused: member leaving', () => {
     const changes: AccessChange[] = [
       { kind: 'give', target: ANA_LEAVING, roleKey: 'viewer', unitPath: SEDE_NORTE },
       {
@@ -299,7 +299,7 @@ describe('checkAccessChange', () => {
         expect(checkAccessChange(actor, change)).toEqual(refused('companies.member_leaving'))
   })
 
-  it.fails('someone leaving is refused before every other rule: outside the branch, the owner role, a role not held', () => {
+  it('someone leaving is refused before every other rule: outside the branch, the owner role, a role not held', () => {
     const changes: AccessChange[] = [
       { kind: 'give', target: ANA_LEAVING, roleKey: 'viewer', unitPath: SEDE_SUR },
       { kind: 'give', target: ANA_LEAVING, roleKey: 'viewer', unitPath: ROOT },

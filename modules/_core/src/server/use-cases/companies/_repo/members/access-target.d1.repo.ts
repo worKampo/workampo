@@ -2,7 +2,8 @@ import { and, eq } from 'drizzle-orm'
 import { assignments, members, units } from '#server/db/schema/shard.d1'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
 
-// What giving, changing or removing an access reads before the rules decide (#593): the member it is for, every
+// What giving, changing or removing an access reads before the rules decide (#593): the member it is for (with
+// their status, #594), every
 // access they hold with its unit's path, and the unit asked for, in one batch and all inside the company.
 export async function accessTargetRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {
   const db = await shardClient(env, shardId)
@@ -20,7 +21,7 @@ export async function accessTargetRepo(env: { DB_GLOBAL: D1Database }, shardId: 
     }) => {
       const [member, accesses, unit] = await db.batch([
         db
-          .select({ id: members.id })
+          .select({ id: members.id, status: members.status })
           .from(members)
           .where(and(eq(members.tenantId, tenantId), eq(members.id, memberId))),
         db

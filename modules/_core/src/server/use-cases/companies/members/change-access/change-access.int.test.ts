@@ -126,7 +126,7 @@ describe('changeAccess', () => {
     expect((await membershipOf(rosa.memberId))?.main_role).toBe('viewer')
   })
 
-  it.fails('changing an access of someone leaving is refused, and nothing is written for the cleanup to miss', async () => {
+  it('changing an access of someone leaving is refused, and nothing is written for the cleanup to miss', async () => {
     const { company, tree, rosa, marta, asOwner, asBea } = await northwindWithPeople()
     await setLeaving(company, rosa.memberId)
     await setLeaving(company, marta.memberId)

@@ -178,7 +178,7 @@ describe('giveAccess', () => {
     expect((await membershipOf(luis.memberId))?.main_role).toBeNull()
   })
 
-  it.fails('giving an access to someone leaving is refused, and nothing is written for the cleanup to miss', async () => {
+  it('giving an access to someone leaving is refused, and nothing is written for the cleanup to miss', async () => {
     const { company, tree, luis, asOwner, asBea } = await northwindWithPeople()
     await setLeaving(company, luis.memberId)
     const before = await allAccesses(company)

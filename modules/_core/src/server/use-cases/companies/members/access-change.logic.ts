@@ -49,7 +49,11 @@ export async function readTarget(env: GlobalDbEnv, { company, memberId, unitId }
   const held = read.accesses.find((access) => access.unitId === unitId)
 
   return {
-    target: { memberId, isOwner: read.accesses.some((access) => access.roleKey === OWNER) },
+    target: {
+      memberId,
+      isOwner: read.accesses.some((access) => access.roleKey === OWNER),
+      status: read.member.status,
+    },
     unit: read.unit,
     held: held && { id: held.id, roleKey: held.roleKey, unitPath: held.unitPath },
   } satisfies Read
