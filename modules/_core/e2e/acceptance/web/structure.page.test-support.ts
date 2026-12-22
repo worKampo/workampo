@@ -7,9 +7,9 @@ export async function openStructure(page: Page, slug: string) {
   await expect(page.getByRole('heading', { level: 1, name: 'Estructura' })).toBeVisible()
 }
 
-// The tree's body rows, the company's first.
+// The tree's rows, the company's first (#613: a list, not a table).
 export const unitRows = (page: Page) =>
-  page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') })
+  page.getByRole('list', { name: /unidades/i }).getByRole('listitem')
 
 // A unit's row, by the link of its name.
 export const unitRow = (page: Page, name: string) =>
@@ -18,8 +18,9 @@ export const unitRow = (page: Page, name: string) =>
 export const rowMenu = (page: Page, name: string) =>
   page.getByRole('button', { name: `Acciones de ${name}` })
 
+// The indent level: the company's children start at the first one, 0.
 export async function levelOf(row: Locator) {
-  return Number(await row.getAttribute('aria-level'))
+  return Number(await row.getAttribute('data-depth'))
 }
 
 // Opens a unit's record from its row.

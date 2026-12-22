@@ -103,6 +103,40 @@ describe('the Estructura page', () => {
     expect(within(tree).queryByRole('button')).toBeNull()
   })
 
+  const itemOf = async (name: string) =>
+    (await screen.findByRole('link', { name })).closest('li[data-depth]') as HTMLElement
+
+  it('@id:companies-613-1 draws a tree with no table nor headers, the company first and each unit indented', async () => {
+    open()
+    await title()
+    const norte = await itemOf('Sede Norte')
+
+    expect(screen.queryByRole('table')).toBeNull()
+    expect(screen.queryAllByRole('columnheader')).toHaveLength(0)
+    const rows = within(norte.parentElement as HTMLElement).getAllByRole('listitem')
+    expect(rows[0]?.textContent).toContain('Northwind Logistics')
+    expect(rows[0]?.textContent).toContain('Empresa')
+    expect(rows[0]?.textContent).toContain('Toda la empresa')
+    expect(norte.getAttribute('data-depth')).toBe('0')
+    const almacen = await itemOf('Almacén Norte')
+    expect(almacen.getAttribute('data-depth')).toBe('1')
+    expect(almacen.textContent).toContain('2 personas con acceso aquí')
+    expect(almacen.textContent).toContain('Sin administrador')
+    expect(norte.textContent).toContain('1 unidad dentro')
+  })
+
+  it('@id:companies-613-2 folds Sede Norte from its chevron, «Plegar» then «Desplegar»', async () => {
+    open()
+    await title()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Plegar Sede Norte' }))
+
+    expect(screen.queryByRole('link', { name: 'Almacén Norte' })).toBeNull()
+    const toggle = screen.getByRole('button', { name: 'Desplegar Sede Norte' })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByRole('button', { name: /(Plegar|Desplegar) Northwind/ })).toBeNull()
+  })
+
   it('opens the create drawer from «Nueva» with the company as the place', async () => {
     open()
     await title()

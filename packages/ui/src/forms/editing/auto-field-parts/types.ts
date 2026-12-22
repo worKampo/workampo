@@ -23,5 +23,7 @@ export type AutoFieldProps = {
   placeholder?: string
   maxLength?: number
   keepSpaces?: boolean
+  // Values already in use: the field lists them to pick from, and takes any other text. A pick saves.
+  suggestions?: string[]
   labels: AutoFieldLabels
 }

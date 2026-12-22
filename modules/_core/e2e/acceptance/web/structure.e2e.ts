@@ -27,7 +27,7 @@ test.use({ locale: 'es-ES' })
 const LOCAL_ONLY = 'the roles of other people are written into the local database'
 const PEOPLE = ['Bea', 'Carlos', 'Diana', 'Elena', 'Fermín', 'Gloria', 'Hugo']
 
-test('@id:companies-73-1 the tree starts with the company and shows each unit with its kind, administrators and people', async ({
+test('@id:companies-73-1 the tree starts with the company and shows each unit with its kind and people', async ({
   page,
 }) => {
   test.skip(isStaging, LOCAL_ONLY)
@@ -55,10 +55,13 @@ test('@id:companies-73-1 the tree starts with the company and shows each unit wi
   const sedeNorte = unitRow(page, 'Sede Norte')
   await expect(sedeNorte).toContainText('SN')
   await expect(sedeNorte).toContainText('Sede')
-  await expect(sedeNorte).toContainText('Bea')
-  await expect(sedeNorte).toContainText('2')
-  // Almacén Norte's administrator comes from Sede Norte; the whole company's (Rosa) count for no unit.
-  await expect(unitRow(page, 'Almacén Norte')).toContainText(/Bea|Sede Norte/)
+  await expect(sedeNorte).toContainText('2 personas con acceso aquí')
+  // Rows name no administrator, they only warn when there is none: Almacén Norte has Sede Norte's, and the
+  // whole company's (Rosa) count for no unit.
+  await expect(sedeNorte).not.toContainText('Bea')
+  await expect(sedeNorte).not.toContainText('Sin administrador')
+  await expect(unitRow(page, 'Almacén Norte')).not.toContainText('Sin administrador')
+  await expect(unitRow(page, 'Sede Sur')).toContainText('Sin administrador')
   await expect(unitRow(page, 'Sede Sur')).not.toContainText('Rosa')
   for (const name of ['Almacén Norte', 'Oficina Norte', 'Sede Sur', 'Almacén Sur', 'Finanzas'])
     await expect(unitRow(page, name)).toBeVisible()
@@ -114,7 +117,8 @@ test('@id:companies-589-1 a company without units shows its root and the slot of
   await expect(toast(page, 'Unidad creada')).toBeVisible()
   const created = unitRow(page, 'Sede Norte')
   await expect(created).toBeVisible()
-  expect(await levelOf(created)).toBe((await levelOf(unitRows(page).first())) + 1)
+  // Under the company, at the first indent level.
+  expect(await levelOf(created)).toBe(0)
   await expect(page.getByText('Aún no hay unidades')).toHaveCount(0)
 })
 

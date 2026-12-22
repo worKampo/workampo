@@ -3,6 +3,7 @@ import { useWide } from '../../_shared/use-wide'
 import type { ListConfig } from '../config/list-config'
 import { resolveListConfig } from '../config/list-config-defaults'
 import type { DataListLabels, KeptRows, ListState } from '../data-list.types'
+import { TreeList } from '../tree/tree-list'
 import { TableCards } from './table-cards'
 import { TableHead } from './table-head'
 import { TableRow } from './table-row'
@@ -53,6 +54,24 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const headerState = all ? true : some
   const toggle = (id: string, checked: boolean) =>
     change(checked ? [...chosen, id] : chosen.filter((other) => other !== id))
+
+  if (tree && config.tree?.row)
+    return (
+      <TreeList
+        config={config}
+        lines={lines}
+        labels={labels}
+        selected={select}
+        onToggle={toggle}
+        flash={!holdFlash}
+        removing={removing}
+        underBar={underBar}
+        label={props.label ?? config.tree.label ?? label}
+        query={state.q}
+        onBranch={toggleBranch}
+        onRowOpen={props.onRowOpen}
+      />
+    )
 
   if (!wide)
     return (

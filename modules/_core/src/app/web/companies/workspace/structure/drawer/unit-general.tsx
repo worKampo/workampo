@@ -6,7 +6,6 @@ import type { UnitList, UnitRow } from '#app/use-cases/companies/units/units.typ
 import { Row } from '../../../../_shared/layout/row'
 import { Stack } from '../../../../_shared/layout/stack'
 import { placeName } from '../unit-tree'
-import { AutoSuggestField } from './auto-suggest-field'
 import { KIND_INPUT_MAX, NAME_INPUT_MAX } from './input-limits'
 import { useUnitSaves } from './use-unit-saves'
 
@@ -48,28 +47,30 @@ export function UnitGeneral({
         labels={labels}
         onSave={saveName}
       />
-      <AutoSuggestField
+      <AutoField
         label={t('record.kind')}
         value={row.kind}
         suggestions={units.kinds}
         help={t('record.kind_help')}
         maxLength={KIND_INPUT_MAX}
         readOnly={readOnly}
+        labels={{ ...labels, edit: t('record.kind_edit') }}
         onSave={saveKind}
       />
-      <Row align="end" justify="between">
-        <DataField label={t('record.inside')}>
+      <DataField label={t('record.inside')}>
+        {/* The button sits level with the value, not with the label above it. */}
+        <Row justify="between">
           <Row gap="sm">
             <Avatar kind="company" name={parent} size="sm" />
             <span>{parent}</span>
           </Row>
-        </DataField>
-        {row.manage && (
-          <Button variant="secondary" size="small" onClick={() => onMove(row.id)}>
-            {t('record.move')}
-          </Button>
-        )}
-      </Row>
+          {row.manage && (
+            <Button variant="secondary" size="small" onClick={() => onMove(row.id)}>
+              {t('record.move')}
+            </Button>
+          )}
+        </Row>
+      </DataField>
       {row.manage && row.isActive && (
         <RiskyActions label={t('record.risky')}>
           <RiskyAction onClick={() => onDeactivate(row.id)}>

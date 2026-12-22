@@ -1,13 +1,11 @@
 import { defineList } from '@workampo/protocol/list-query'
-import type { ListColumn, ListConfig } from '@workampo/ui/data'
-import { type ReactNode, useMemo } from 'react'
-import { Trans, useTranslation } from 'react-i18next'
+import type { ListConfig } from '@workampo/ui/data'
+import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { UnitList, UnitRow } from '#app/use-cases/companies/units/units.types'
-import { Badge } from '../../../../_shared/layout/badge'
 import { UnitCell } from './unit-cell'
 import { adminOf, stateTest } from './unit-filters'
 import { UnitRowMenu } from './unit-row-menu'
-import { unitStatus } from './unit-status'
 
 const UNITS_SPEC = defineList({
   sortable: ['name'],
@@ -28,18 +26,8 @@ type Handlers = {
   onReactivate: (id: string) => void
 }
 
-// The list's declaration: columns, filters, figures and the tree, from the answer of the API and the person's scope.
-// The administrators' names, «De {unit}» when the unit has none of its own, or the «no administrator» badge on an active unit with none; nothing to show for the
-// company, for a caller who sees no accesses, nor «no administrator» on a deactivated unit.
-type AdminTexts = { none: string; from: (unit: string) => ReactNode }
-const adminsCell = (row: UnitRow, { none, from }: AdminTexts) => {
-  if (row.isRoot || row.hasAdmin === undefined) return null
-  if (row.adminFrom !== undefined) return from(row.adminFrom)
-  if (row.hasAdmin) return (row.admins ?? []).map((admin) => admin.name).join(', ')
-
-  return unitStatus(row) === 'noAdmin' ? <Badge tone="warn">{none}</Badge> : '—'
-}
-
+// The list's declaration: how each unit of the tree is drawn, the filters and the figures, from the answer of the
+// API and the person's scope.
 export function useUnitListConfig(units: UnitList, handlers: Handlers): ListConfig<UnitRow> {
   const { t } = useTranslation('structure')
   const { onOpen, onAddInside, onMove, onDeactivate, onReactivate } = handlers
@@ -51,61 +39,6 @@ export function useUnitListConfig(units: UnitList, handlers: Handlers): ListConf
     for (const row of units.items) {
       if (row.parentId) inside.set(row.parentId, (inside.get(row.parentId) ?? 0) + 1)
     }
-    const columns: ListColumn<UnitRow>[] = [
-      {
-        id: 'name',
-        label: t('list.col_unit'),
-        width: 380,
-        locked: true,
-        cell: (row, query) => (
-          <UnitCell row={row} inside={inside.get(row.id) ?? 0} query={query} onOpen={onOpen} />
-        ),
-      },
-      {
-        id: 'kind',
-        label: t('list.filter_kind'),
-        width: 140,
-        cell: (row) => (row.isRoot ? null : <Badge>{row.kind}</Badge>),
-      },
-      ...(sees
-        ? [
-            {
-              id: 'admins',
-              label: t('list.col_admins'),
-              width: 240,
-              cell: (row: UnitRow) =>
-                adminsCell(row, {
-                  none: t('list.no_admin'),
-                  from: (unit) => (
-                    <Trans
-                      t={t}
-                      i18nKey="list.admin_from"
-                      values={{ unit }}
-                      components={{ name: <bdi /> }}
-                    />
-                  ),
-                }),
-            },
-          ]
-        : []),
-      {
-        id: 'actions',
-        label: t('list.col_actions'),
-        width: 64,
-        locked: true,
-        cell: (row) => (
-          <UnitRowMenu
-            row={row}
-            parentActive={byId.get(row.parentId ?? '')?.isActive !== false}
-            onAddInside={onAddInside}
-            onMove={onMove}
-            onDeactivate={onDeactivate}
-            onReactivate={onReactivate}
-          />
-        ),
-      },
-    ]
-
     const config: ListConfig<UnitRow> = {
       spec: UNITS_SPEC,
       noun: {
@@ -116,7 +49,8 @@ export function useUnitListConfig(units: UnitList, handlers: Handlers): ListConf
       },
       rowId: (row) => row.id,
       rowName: (row) => row.name,
-      columns,
+      // A tree list draws no columns.
+      columns: [],
       search: { label: t('list.search'), placeholder: t('list.search'), text: (row) => row.name },
       filters: [
         {
@@ -180,7 +114,25 @@ export function useUnitListConfig(units: UnitList, handlers: Handlers): ListConf
           value: units.counts.all,
         },
       ],
-      tree: { parent: (row) => row.parentId },
+      tree: {
+        parent: (row) => row.parentId,
+        label: t('list.tree_label', {
+          company: units.items.find((row) => row.isRoot)?.name ?? '',
+        }),
+        row: (row, query) => (
+          <UnitCell row={row} inside={inside.get(row.id) ?? 0} query={query} onOpen={onOpen} />
+        ),
+        actions: (row) => (
+          <UnitRowMenu
+            row={row}
+            parentActive={byId.get(row.parentId ?? '')?.isActive !== false}
+            onAddInside={onAddInside}
+            onMove={onMove}
+            onDeactivate={onDeactivate}
+            onReactivate={onReactivate}
+          />
+        ),
+      },
       reference: (row) => row.isRoot,
       pager: false,
       emptyText: t('list.empty_text'),

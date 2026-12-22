@@ -22,7 +22,6 @@ export function EmptyTree({
     <TreeEmpty
       label={t('empty.tree', { company: root.name })}
       root={<UnitCell row={root} inside={0} query="" onOpen={opensNothing} />}
-      icon={StructureIcons.tree}
       title={t('empty.title')}
       action={
         onCreate && (

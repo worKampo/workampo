@@ -53,7 +53,7 @@ export function UnitDrawer({
       : []),
   ]
   const meta = (
-    <Row>
+    <Row wrap>
       <Text size="xs" tone="muted">
         {t('record.sub', { kind: row.kind, parent: placeName(units.items, row.parentId) })}
       </Text>
@@ -77,7 +77,7 @@ export function UnitDrawer({
       type="record"
       readOnly={!row.manage}
       title={opened}
-      avatar={<Avatar kind="company" name={opened} size="md" />}
+      avatar={<Avatar kind="company" name={opened} size="lg" />}
       meta={meta}
     >
       <Tabs items={tabs} value={tab} onChange={setTab} label={t('record.tabs')} idPrefix="unit">

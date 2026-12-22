@@ -1,6 +1,22 @@
 import * as TooltipPrimitive from '@radix-ui/react-tooltip'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { cx } from '../_shared/cx'
+
+// Whether the pointer is on one of the two, or inside the box that holds both (the way from one to the other).
+function isOver(event: PointerEvent, [trigger, bubble]: (Element | null)[]) {
+  const { target, clientX: x, clientY: y } = event
+  if (target instanceof Node && (trigger?.contains(target) || bubble?.contains(target))) return true
+  if (!trigger || !bubble) return false
+  const [a, b] = [trigger.getBoundingClientRect(), bubble.getBoundingClientRect()]
+  if (a.width === 0 || b.width === 0) return false
+
+  return (
+    x >= Math.min(a.left, b.left) &&
+    x <= Math.max(a.right, b.right) &&
+    y >= Math.min(a.top, b.top) &&
+    y <= Math.max(a.bottom, b.bottom)
+  )
+}
 
 // docs/design/components.md, "Inverted surfaces": ink background, 12/16, padding 6 8, radius 8, 6 px gap.
 export function Tooltip({
@@ -9,6 +25,7 @@ export function Tooltip({
   disabled = false,
   forceOpen = false,
   hideOnTouch = false,
+  defaultOpen = false,
   container,
   children,
 }: {
@@ -20,13 +37,36 @@ export function Tooltip({
   forceOpen?: boolean
   // A tap focuses the trigger and would open it; on a coarse pointer there is no tooltip.
   hideOnTouch?: boolean
+  // Open on mount, for a trigger the pointer is already over (`DeferredTooltip`); it closes as any other.
+  defaultOpen?: boolean
   // Where it portals (default body); inside a modal dialog it must be the dialog's own container.
   container?: HTMLElement | null | undefined
   children: ReactNode
 }) {
   // Controlled, so a tooltip re-enabled while hovered does not pop up without a new interaction.
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(defaultOpen)
   if (disabled && open) setOpen(false)
+  const trigger = useRef<HTMLButtonElement | null>(null)
+  // A modal dialog is above the body: a tooltip of something inside one portals into it, or it would not be seen.
+  const [dialog, setDialog] = useState<HTMLElement | null>(null)
+  const attach = useCallback((element: HTMLButtonElement | null) => {
+    trigger.current = element
+    setDialog(element?.closest('dialog') ?? null)
+  }, [])
+  const bubble = useRef<HTMLDivElement>(null)
+  // Opened on mount, Radix saw no pointer enter the trigger, so it may see none leave it: the first move away from
+  // the trigger, the tooltip and the gap between them closes it.
+  useEffect(() => {
+    if (!defaultOpen) return
+    const leave = (event: PointerEvent) => {
+      if (isOver(event, [trigger.current, bubble.current])) return
+      document.removeEventListener('pointermove', leave)
+      setOpen(false)
+    }
+    document.addEventListener('pointermove', leave)
+
+    return () => document.removeEventListener('pointermove', leave)
+  }, [defaultOpen])
 
   return (
     <TooltipPrimitive.Provider delayDuration={300}>
@@ -34,9 +74,12 @@ export function Tooltip({
         open={!disabled && (forceOpen || open)}
         onOpenChange={(next) => setOpen(!disabled && next)}
       >
-        <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
-        <TooltipPrimitive.Portal container={container}>
+        <TooltipPrimitive.Trigger ref={attach} asChild>
+          {children}
+        </TooltipPrimitive.Trigger>
+        <TooltipPrimitive.Portal container={container ?? dialog}>
           <TooltipPrimitive.Content
+            ref={bubble}
             side={side}
             sideOffset={6}
             collisionPadding={8}

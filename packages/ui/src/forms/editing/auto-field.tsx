@@ -1,8 +1,7 @@
-import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
-import { cx } from '../../_shared/cx'
+import { type FocusEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
 import { Field } from '../field'
-import { Input } from '../input'
 import { leavesToQuestion, normalizer, useMounted } from './auto-field-parts/guard'
+import { AutoFieldInput } from './auto-field-parts/input'
 import { AutoFieldSlot } from './auto-field-parts/slot'
 import type { AutoFieldProps, AutoFieldResult } from './auto-field-parts/types'
 import { DataField } from './data-field'
@@ -36,6 +35,7 @@ function EditableAutoField({
   placeholder,
   maxLength,
   keepSpaces = false,
+  suggestions,
   labels,
 }: AutoFieldProps) {
   const normalize = normalizer(keepSpaces)
@@ -141,54 +141,54 @@ function EditableAutoField({
 
   return (
     <Field label={label} help={help || undefined} error={error}>
-      {(control) => (
-        <div className="group relative">
-          <Input
-            {...control}
-            ref={input}
-            type="text"
-            dir="auto"
-            value={shown}
-            placeholder={placeholder}
-            maxLength={maxLength}
-            aria-describedby={cx(control['aria-describedby'], hintId) || undefined}
-            className={cx(
-              'pe-9 pointer-coarse:pe-3',
-              // On touch too: ✓ and ✕ show there, and the touch padding would hide the text under them.
-              showKeys &&
-                (error
-                  ? 'focus:pe-9.5 pointer-coarse:focus:pe-9.5'
-                  : 'focus:pe-16.5 pointer-coarse:focus:pe-16.5'),
-            )}
-            onChange={(event) => {
-              latest.current = event.target.value
-              setDraft(event.target.value)
-              setError(null)
-            }}
-            onKeyDown={onKeyDown}
-            onBlur={(event) => {
-              if (escaping.current) return
-              if (leavesToQuestion(event)) return
-              void commit(event.currentTarget.value, false)
-            }}
-          />
-          <span id={hintId} className="sr-only">
-            {labels.hint}
-          </span>
-          <AutoFieldSlot
-            keys={keys}
-            done={done && !dirty}
-            labels={labels}
-            onEdit={() => input.current?.focus()}
-            onSave={() => {
-              if (input.current) void commit(input.current.value, true)
-            }}
-            onDiscard={() => {
-              if (input.current) discard(input.current)
-            }}
-          />
-        </div>
-      )}
+      {(control) => {
+        const type = (text: string) => {
+          latest.current = text
+          setDraft(text)
+          setError(null)
+        }
+        const shared = {
+          ref: input,
+          placeholder,
+          maxLength,
+          'aria-describedby': hintId,
+          keys,
+          onKeyDown,
+          onBlur: (event: FocusEvent<HTMLInputElement>) => {
+            if (escaping.current) return
+            if (leavesToQuestion(event)) return
+            void commit(event.currentTarget.value, false)
+          },
+        }
+
+        return (
+          <div className="group relative">
+            <AutoFieldInput
+              {...shared}
+              control={control}
+              value={shown}
+              suggestions={suggestions}
+              onText={type}
+              onPick={(text) => void commit(text, true)}
+            />
+            <span id={hintId} className="sr-only">
+              {labels.hint}
+            </span>
+            <AutoFieldSlot
+              keys={keys}
+              done={done && !dirty}
+              labels={labels}
+              onEdit={() => input.current?.focus()}
+              onSave={() => {
+                if (input.current) void commit(input.current.value, true)
+              }}
+              onDiscard={() => {
+                if (input.current) discard(input.current)
+              }}
+            />
+          </div>
+        )
+      }}
     </Field>
   )
 }

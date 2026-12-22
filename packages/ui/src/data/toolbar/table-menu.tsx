@@ -30,7 +30,12 @@ export function tableMenuItems<Row>(
   const tree = mode === 'tree' && config.tree !== undefined
 
   return {
-    columns: wide && menu.includes('columns') && columns.some((column) => !column.locked),
+    // A tree list has no columns to hide.
+    columns:
+      wide &&
+      !(tree && config.tree?.row) &&
+      menu.includes('columns') &&
+      columns.some((column) => !column.locked),
     sort: !wide && !tree && menu.includes('sort') && columns.some((column) => column.sort),
     reset: menu.includes('reset') && isListEdited(config, state),
   }

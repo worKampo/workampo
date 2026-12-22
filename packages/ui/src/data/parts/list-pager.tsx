@@ -40,7 +40,7 @@ const PAGE =
   'h-8 min-w-8 rounded-md px-2 text-body text-text-1 hover:bg-surface-hover pointer-coarse:h-11 pointer-coarse:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui'
 const CURRENT = 'bg-ui font-semibold text-on-ui hover:bg-ui'
 
-function countOf<Row>(config: ListConfig<Row>, total: number): string {
+export function countOf<Row>(config: ListConfig<Row>, total: number): string {
   if (config.countText) return config.countText(total)
 
   return total === 1 ? `1 ${config.noun.one}` : `${total} ${config.noun.many}`
