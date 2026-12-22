@@ -962,6 +962,24 @@ Rule: En la ficha de una unidad que ya existe, el nombre y el tipo se guardan ca
     Then veo el aviso "Tipo guardado"
     And "Departamento" sale entre las sugerencias del tipo en las demás fichas
 
+@issue(#613)
+Rule: El tipo se edita en la ficha con los mismos controles que el nombre y además se puede elegir entre los que ya usa la empresa, con una lista que el nombre no tiene
+
+  @id:companies-613-7
+  Example: Elegir un tipo de la lista lo guarda al momento, sin ✓
+    Given tengo abierta la ficha de "Finanzas", de tipo "Sede"
+    When elijo "Área" en la lista del tipo, aunque antes haya escrito otra cosa sin guardarla
+    Then se guarda "Área" sin pulsar ✓ y veo «Guardado»
+
+  @id:companies-613-8
+  Example: Un tipo escrito se guarda con Enter, ✓ o al salir, y mientras no, Esc o ✕ lo deshacen
+    Given tengo abierta la ficha de "Finanzas", de tipo "Sede", y he escrito "Ár" en el tipo sin guardarlo
+    When pulso Enter, pulso ✓ o salgo del campo
+    Then se guarda "Ár" y veo «Guardado»
+    And si en vez de eso pulso ✕, vuelve "Sede" sin guardar nada
+    And si pulso Esc con la lista abierta, el primero solo cierra la lista y el segundo vuelve a "Sede"
+    And si el tipo escrito no vale, se queda en el campo con su error
+
 @issue(#73)
 Rule: Mover una unidad se lleva lo que tiene dentro, dice quién gana y quién pierde el acceso y nunca deja un ciclo
 
