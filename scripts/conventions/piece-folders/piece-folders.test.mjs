@@ -133,8 +133,29 @@ test('folders a tool or another rule names are left to that rule', () => {
     'modules/_core/src/server/db/schema/global.d1.ts',
     'modules/_core/src/server/db/schema/shard.d1.ts',
   ]
+  const elsewhere = check([
+    `${UI}/schema/input.tsx`,
+    `${UI}/schema/input.test.tsx`,
+    'scripts/work/_api/call.mjs',
+    'scripts/work/_api/call.test.mjs',
+  ])
 
   assert.deepEqual(check(files), [])
+  assert.deepEqual(elsewhere.toSorted(), [
+    `${UI}/schema/input.test.tsx: 2 files of the piece "input": give them their folder input/`,
+    `${UI}/schema/input.tsx: 2 files of the piece "input": give them their folder input/`,
+    'scripts/work/_api/call.mjs: 2 files of the piece "call": give them their folder call/',
+    'scripts/work/_api/call.test.mjs: 2 files of the piece "call": give them their folder call/',
+  ])
+})
+
+test('a piece in the _shared/ of a domain root still has its folder', () => {
+  const errors = check(['apps/api/src/_shared/foo.ts', 'apps/api/src/_shared/foo.test.ts'])
+
+  assert.deepEqual(errors.toSorted(), [
+    'apps/api/src/_shared/foo.test.ts: 2 files of the piece "foo": give them their folder foo/',
+    'apps/api/src/_shared/foo.ts: 2 files of the piece "foo": give them their folder foo/',
+  ])
 })
 
 test('a pending zone hides its errors and must leave the list once it passes', () => {

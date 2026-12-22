@@ -19,8 +19,17 @@ const DOMAIN_ROOT =
   /^(?:apps\/[^/]+\/src|modules\/[^/]+\/src\/(?:domain|server\/use-cases|app\/use-cases|app\/web))$/
 // Roots where a lone file (a command, a scenario) may sit loose in its group folder.
 const LOOSE_ROOT = /^(?:scripts|(?:apps|modules)\/[^/]+\/e2e\/acceptance(?:\/(?:api|web))?)$/
-// Folders another check places (ADR-0106 §3): the layer-folder rule, dependency-cruiser's schema names.
-const OWN_RULE = new Set(['_repo', '_api', 'schema'])
+// Folders another check places (ADR-0106 §3), only where it places them: `_repo/` and `_api/` right
+// below a domain or `_shared/` of a root the layer-folder rule reads, and `server/db/schema/`, whose
+// names dependency-cruiser gives. Anywhere else such a folder follows the piece rules.
+const LAYER_ROOT =
+  /^(?:(?:apps|packages)\/[^/]+\/src|modules\/[^/]+\/src\/(?:server\/use-cases|app\/use-cases|domain|app\/web))$/
+const isOwnRule = (dir, root) => {
+  const below = dir.slice(root.length + 1)
+  if (/^modules\/[^/]+\/src\/server\/db$/.test(root)) return /^schema(?:\/|$)/.test(below)
+
+  return LAYER_ROOT.test(root) && /^[^/]+\/(?:_repo|_api)(?:\/|$)/.test(below)
+}
 // Zones not yet reorganized (N#616, PR 2): each one leaves the list as soon as it passes. A JSON list,
 // so the mechanical-move verifier lets a move only shorten it.
 export const PENDING = JSON.parse(
@@ -57,12 +66,6 @@ function foldersOf(files) {
 
   return folders
 }
-
-const isOwnRule = (dir, root) =>
-  dir
-    .slice(root.length + 1)
-    .split('/')
-    .some((segment) => OWN_RULE.has(segment))
 
 // A file of folder D starts with D (rule 4), or is the group's entry `D-icons` (rule 1). In _shared/,
 // and in a group folder of scripts/ or the e2e, a lone file (no other file of its stem) may sit loose
@@ -110,7 +113,7 @@ const mirrors = (dir, folders) =>
 function folderErrors(dir, { folder, folders }) {
   const { root, files, total } = folder
   const name = posix.basename(dir)
-  const isDomain = DOMAIN_ROOT.test(root) && posix.dirname(dir) === root
+  const isDomain = DOMAIN_ROOT.test(root) && posix.dirname(dir) === root && name !== '_shared'
   const errors = []
   if (name.endsWith('-parts'))
     errors.push(`${dir}/: no -parts folders; its files go into their piece's folder`)
