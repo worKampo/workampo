@@ -109,6 +109,7 @@
     "access_count": "Accesos ({{count}})",
     "name": "Nombre",
     "name_edit": "Editar el nombre",
+    "kind_edit": "Editar el tipo",
     "kind": "Tipo",
     "kind_help": "Lo que es para tu empresa: sede, área, equipo, tienda… Te sugerimos los que ya usas.",
     "hint": "Enter guarda, Esc deja lo que había",

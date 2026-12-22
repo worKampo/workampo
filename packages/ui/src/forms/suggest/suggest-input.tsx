@@ -1,5 +1,5 @@
-import { Input } from '@workampo/ui/forms'
-import { type KeyboardEvent, useId, useState } from 'react'
+import { type ComponentProps, type KeyboardEvent, useId, useState } from 'react'
+import { Input } from '../input'
 
 type Control = { id: string; 'aria-invalid'?: true; 'aria-describedby'?: string }
 
@@ -9,35 +9,33 @@ const plain = (text: string) =>
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
 
+type Props = Omit<ComponentProps<'input'>, 'value' | 'onChange'> & {
+  control: Control
+  value: string
+  suggestions: string[]
+  onChange: (text: string) => void
+  onPick?: (text: string) => void
+}
+
 // A text field that suggests values while it is typed in (a combobox with a list of options) but takes any text.
-// The design system has no such control yet; this one is the candidate to move there when a second screen needs it.
-// `onPick` runs when an option is chosen, `onCommit` when the person leaves with Enter or by moving away, and
-// `onCancel` on Esc with the list closed.
+// It lists every suggestion until the person types, then those that match. `onPick` runs when an option is chosen;
+// `onKeyDown` gets the keys the list does not use.
 export function SuggestInput({
   control,
   value,
   suggestions,
-  maxLength,
-  readOnly,
   onChange,
   onPick,
-  onCommit,
-  onCancel,
-}: {
-  control: Control
-  value: string
-  suggestions: string[]
-  maxLength?: number | undefined
-  readOnly?: boolean
-  onChange: (text: string) => void
-  onPick?: (text: string) => void
-  onCommit?: (text: string, via: 'enter' | 'blur') => void
-  onCancel?: () => void
-}) {
+  onFocus,
+  onBlur,
+  onKeyDown,
+  ...input
+}: Props) {
   const listId = useId()
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
-  const typed = plain(value.trim())
+  const [typing, setTyping] = useState(false)
+  const typed = typing ? plain(value.trim()) : ''
   const options = suggestions.filter((option) => plain(option).includes(typed))
   const shown = open && options.length > 0
   const choose = (text: string) => {
@@ -46,7 +44,11 @@ export function SuggestInput({
     onChange(text)
     onPick?.(text)
   }
-  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+  const close = () => {
+    setOpen(false)
+    setActive(-1)
+  }
+  const keys = (event: KeyboardEvent<HTMLInputElement>) => {
     // The Enter that confirms an IME composition belongs to the composition, not to the field.
     if (event.nativeEvent.isComposing) return
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -54,30 +56,33 @@ export function SuggestInput({
       const step = event.key === 'ArrowDown' ? 1 : -1
       setOpen(true)
       setActive((current) => (current + step + options.length) % Math.max(options.length, 1))
-    } else if (event.key === 'Enter') {
+      return
+    }
+    if (event.key === 'Enter') {
       event.preventDefault()
       const picked = shown ? options[active] : undefined
-      if (picked !== undefined) choose(picked)
-      else onCommit?.(event.currentTarget.value, 'enter')
-    } else if (event.key === 'Escape') {
-      if (shown) {
-        event.preventDefault()
-        event.stopPropagation()
-        setOpen(false)
-        setActive(-1)
-      } else if (onCancel) {
-        // The Esc is the field's: the dialog around it must not take it as its own and close.
-        event.preventDefault()
-        event.stopPropagation()
-        onCancel()
-      }
+      close()
+      if (picked !== undefined) return choose(picked)
+    } else if (event.key === 'Escape' && shown) {
+      // The Esc is the list's: neither the field nor the dialog around takes it.
+      event.preventDefault()
+      event.stopPropagation()
+      return close()
     }
+    onKeyDown?.(event)
   }
 
   return (
     <div className="relative">
       <Input
+        dir="auto"
+        {...input}
         {...control}
+        // What the screen describes it with, on top of what the field already does.
+        aria-describedby={
+          [control['aria-describedby'], input['aria-describedby']].filter(Boolean).join(' ') ||
+          undefined
+        }
         type="text"
         role="combobox"
         aria-expanded={shown}
@@ -85,22 +90,23 @@ export function SuggestInput({
         aria-autocomplete="list"
         aria-activedescendant={shown && active >= 0 ? `${listId}-${active}` : undefined}
         autoComplete="off"
-        dir="auto"
         value={value}
-        maxLength={maxLength}
-        readOnly={readOnly}
         onChange={(event) => {
           setOpen(true)
           setActive(-1)
+          setTyping(true)
           onChange(event.target.value)
         }}
-        onFocus={() => setOpen(true)}
-        onBlur={(event) => {
-          setOpen(false)
-          setActive(-1)
-          onCommit?.(event.currentTarget.value, 'blur')
+        onFocus={(event) => {
+          setOpen(true)
+          setTyping(false)
+          onFocus?.(event)
         }}
-        onKeyDown={onKeyDown}
+        onBlur={(event) => {
+          close()
+          onBlur?.(event)
+        }}
+        onKeyDown={keys}
       />
       <div
         id={listId}

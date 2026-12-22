@@ -109,6 +109,7 @@
     "access_count": "Access ({{count}})",
     "name": "Name",
     "name_edit": "Edit the name",
+    "kind_edit": "Edit the type",
     "kind": "Type",
     "kind_help": "What it is for your company: site, area, team, shop… We suggest the ones you already use.",
     "hint": "Enter saves, Esc keeps what was there",

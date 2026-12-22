@@ -109,6 +109,7 @@
     "access_count": "Accessos ({{count}})",
     "name": "Nom",
     "name_edit": "Edita el nom",
+    "kind_edit": "Edita el tipus",
     "kind": "Tipus",
     "kind_help": "El que és per a la teva empresa: seu, àrea, equip, botiga… Et suggerim els que ja fas servir.",
     "hint": "Enter desa, Esc deixa el que hi havia",
