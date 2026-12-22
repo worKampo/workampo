@@ -6,7 +6,7 @@ import {
   requireHeld,
   retried,
   write,
-} from '../access-change.logic'
+} from '../access-change/access-change.logic'
 
 // Removes the member's access on the unit, the one the rules saw; it counts from their next request.
 export async function removeAccess(env: GlobalDbEnv, input: AccessRequest) {

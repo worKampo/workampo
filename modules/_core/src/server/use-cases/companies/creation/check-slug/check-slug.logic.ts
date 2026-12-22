@@ -1,5 +1,5 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import { slugProblem } from '#domain/_shared/slug'
+import { slugProblem } from '#domain/_shared/slug/slug'
 import { slugExists } from '../../_repo/company-creation.d1.repo'
 import { CompaniesError } from '../../errors'
 

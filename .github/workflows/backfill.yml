@@ -43,6 +43,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # Inputs go through env variables, never interpolated into the script (injection).
-      - run: node scripts/db/backfill.mjs "$BACKFILL_NAME" --env "$TARGET_ENV"
+      - run: node scripts/db/backfill/backfill.mjs "$BACKFILL_NAME" --env "$TARGET_ENV"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

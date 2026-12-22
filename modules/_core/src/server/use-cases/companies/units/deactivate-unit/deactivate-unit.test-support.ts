@@ -2,7 +2,7 @@ import { exports } from 'cloudflare:workers'
 import { newIp } from '@workampo/server/testing/api-requests'
 import { expect } from 'vitest'
 import { ORIGIN } from '../../creation/create-company/create-company.test-support'
-import { markOf } from '../preview-mark.test-support'
+import { markOf } from '../units.preview-mark.test-support'
 import { shardUnits } from '../units.shard.test-support'
 import type { Company } from '../units.test-support'
 

@@ -1,9 +1,9 @@
 import { renderHook, waitFor } from '@testing-library/react'
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
-import { hookWrapper } from '../../../_shared/testing/hook-wrapper'
+import { hookWrapper } from '../../../_shared/testing/_shared/hook-wrapper'
 import { useUnits } from '../list-units/list-units.hook'
-import { useDeactivatePreview } from './deactivate-preview.hook'
+import { useDeactivatePreview } from './deactivate-unit.deactivate-preview.hook'
 import { useDeactivateUnit, useReactivateUnit } from './deactivate-unit.hook'
 
 const list = { items: [], total: 0, counts: {}, kinds: [], scope: {} }

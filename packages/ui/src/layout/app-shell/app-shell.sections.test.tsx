@@ -8,8 +8,8 @@ import {
   rail,
   tabTo,
   wait,
-} from './test-support/fixtures.test-support'
-import { renderShell } from './test-support/render.test-support'
+} from './test-support/_shared/fixtures.test-support'
+import { renderShell } from './test-support/_shared/render.test-support'
 
 // Ticket #446: the sections of the menu (Empresa and the ones that come), on a section of test pages.
 // Peek: 300 ms in, 250 ms out, mouse only.

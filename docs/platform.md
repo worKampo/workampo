@@ -13,7 +13,7 @@ Where worKampo runs and how it is watched. Profile with accounts and secrets: [p
 | KV `LANDINGS`      | local only                     | `landings-stg`                         | `landings-prod`                    |
 | GitHub Environment | none                           | `stg` (automatic)                      | `prod` (the person approves)       |
 
-- The stg and prod databases, namespaces and queues are created with `--jurisdiction eu` by `scripts/cloudflare/provision.mjs`. The IDs of the databases and namespaces go in `apps/api/wrangler.jsonc` (not secrets); a queue goes there by name. Databases and namespaces provisioned on 2026-11-17; the queues `copies-<env>` and `copies-dlq-<env>` exist in stg and prod, in the EU, since 2026-12-19.
+- The stg and prod databases, namespaces and queues are created with `--jurisdiction eu` by `scripts/cloudflare/provision/provision.mjs`. The IDs of the databases and namespaces go in `apps/api/wrangler.jsonc` (not secrets); a queue goes there by name. Databases and namespaces provisioned on 2026-11-17; the queues `copies-<env>` and `copies-dlq-<env>` exist in stg and prod, in the EU, since 2026-12-19.
 - Both environments share one Cloudflare account. The top-level config is local only, so a deploy without `--env` cannot reach a real Worker ([ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
 - `GET /__debug/error` throws, to prove Sentry. It exists only when `ENABLE_DEBUG_ERROR` is `"true"` (stg); in prod it is 404.
 
@@ -24,7 +24,7 @@ Where worKampo runs and how it is watched. Profile with accounts and secrets: [p
 | [`deploy.yml`](../.github/workflows/deploy.yml)         | Push to `master`          | Job `stg`: `deploy.mjs stg`, smoke, "Staging verification" comment. Job `prod`: the person's approval, then the same for prod with a "Release verification" comment |
 | [`deploy-all.yml`](../.github/workflows/deploy-all.yml) | Manual, environment input | `deploy.mjs <env> --all`                                                                                                                                              |
 
-`deploy.mjs` computes the SPA version once (`scripts/build/spa-version.mjs`): a hash of the SPA inputs and the date of the last commit that touches them. It passes both to the web build (`VITE_APP_VERSION`, `VITE_APP_BUILD_DATE`) and to the Worker (`--var APP_VERSION`, `--var APP_BUILD_DATE`), and fails before `wrangler deploy` if either is missing or invalid, or if `MIN_CLIENT_VERSION` is later than the build date ([ADR-0059](adr/0059-web-client-version.md)).
+`deploy.mjs` computes the SPA version once (`scripts/build/spa-version/spa-version.mjs`): a hash of the SPA inputs and the date of the last commit that touches them. It passes both to the web build (`VITE_APP_VERSION`, `VITE_APP_BUILD_DATE`) and to the Worker (`--var APP_VERSION`, `--var APP_BUILD_DATE`), and fails before `wrangler deploy` if either is missing or invalid, or if `MIN_CLIENT_VERSION` is later than the build date ([ADR-0059](adr/0059-web-client-version.md)).
 
 Step by step: [deploy runbook](runbooks/deploy.md).
 

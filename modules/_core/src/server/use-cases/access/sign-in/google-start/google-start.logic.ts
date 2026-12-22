@@ -1,6 +1,6 @@
 import { randomToken } from '@workampo/server/crypto/random-token'
-import { safeReturnTo } from '#domain/access/sign-in/return-to'
-import type { IdentityProvider } from '../../identity/identity-provider'
+import { safeReturnTo } from '#domain/access/sign-in/return-to/return-to'
+import type { IdentityProvider } from '../../identity/identity-provider/identity-provider'
 
 const GOOGLE_CALLBACK_PATH = '/api/sessions/google/callback'
 // The cookie stores returnTo URL-encoded; non-ASCII triples in size and browsers drop cookies over 4 KB.

@@ -1,13 +1,20 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import type { MemberAccess } from '#domain/companies/permissions/can'
-import { deactivationEffect } from '#domain/companies/units/unit-access'
+import type { MemberAccess } from '#domain/companies/permissions/can/can'
+import { deactivationEffect } from '#domain/companies/units/unit-access/unit-access'
 import { unitActivationRepo } from '../../_repo/units/unit-activation.d1.repo'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import { CompaniesError } from '../../errors'
-import { activeHolders, assignmentsOf } from '../unit-people.logic'
-import { confirmMark } from '../unit-preview-mark.logic'
-import { activeIds, readTree, rowIn } from '../unit-rows.logic'
-import { type Company, callerScope, found, manageUnit, now, unitIn } from '../unit-scope.logic'
+import { activeHolders, assignmentsOf } from '../units.unit-people.logic'
+import { confirmMark } from '../units.unit-preview-mark.logic'
+import { activeIds, readTree, rowIn } from '../units.unit-rows.logic'
+import {
+  type Company,
+  callerScope,
+  found,
+  manageUnit,
+  now,
+  unitIn,
+} from '../units.unit-scope.logic'
 
 // The unit and the whole tree, read once the caller may deactivate or reactivate it: whoever manages the
 // unit, so never the root. The preview, the deactivation and the reactivation share it. A unit of another

@@ -1,5 +1,3 @@
-import { BOARD_API, fakeIo, IDENTITY, TOKEN } from '../test-support/fake-io.mjs'
-import { COMMENTS, CONFIG, commentsOf, ISSUE_15 } from '../test-support/fixtures.mjs'
 import {
   inMain,
   joined,
@@ -7,7 +5,9 @@ import {
   TICKET_DIR,
   ticketFolderFiles,
   workspaceGit,
-} from '../work-test-support.mjs'
+} from '../_shared/work-test-support.mjs'
+import { BOARD_API, fakeIo, IDENTITY, TOKEN } from '../test-support/fake-io.mjs'
+import { COMMENTS, CONFIG, commentsOf, ISSUE_15 } from '../test-support/fixtures.mjs'
 
 export const MASTER_SHA = 'f00dfeed00000000000000000000000000000000'
 export const TICKET = slashes(TICKET_DIR)

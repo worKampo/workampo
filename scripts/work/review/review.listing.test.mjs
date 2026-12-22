@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { bodyFindings } from './body/findings.mjs'
+import { bodyFindings } from './body/body.findings.mjs'
 import { review } from './review.mjs'
 import {
   CODERABBIT,
@@ -13,7 +13,7 @@ import {
   REVIEWERS,
   TRUSTED,
 } from './review.test-support.mjs'
-import { unansweredThreads } from './threads.mjs'
+import { unansweredThreads } from './review.threads.mjs'
 
 test('review: lists unanswered threads, review-body findings and the round, never the prompts', async () => {
   const io = fakeIo(prResponses())

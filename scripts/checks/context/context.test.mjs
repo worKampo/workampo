@@ -4,9 +4,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { context, failure, issueJson, logOf, RENOVATE } from './_shared/test-support.mjs'
+import { parseAddedLines, parseLog, parseNameStatus } from './context.git-output.mjs'
 import { branchTicket, createContext, defaultRun } from './context.mjs'
-import { parseAddedLines, parseLog, parseNameStatus } from './git-output.mjs'
-import { context, failure, issueJson, logOf, RENOVATE } from './test-support.mjs'
 
 test('reads the ticket from the branch', () => {
   assert.equal(branchTicket('feature/15-invite-by-email'), 15)

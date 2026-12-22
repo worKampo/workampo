@@ -1,12 +1,12 @@
 // `pnpm work order` (ticket 403): the path of the MVP at a glance, read only. The order is the one
 // `start`, `next` and the board use (ADR-0094): readPrdOrder and the order of the sub-issues.
-import { readBoardCards } from '../board/board-cards.mjs'
-import { trustedAuthors } from '../github-cli.mjs'
+import { readBoardCards } from '../board/_shared/board-cards.mjs'
+import { trustedAuthors } from '../github-cli/github-cli.mjs'
 import { LANES } from '../lanes/lanes.mjs'
-import { render } from './order-render.mjs'
-import { readOpenBlockers } from './readers.mjs'
-import { readSubIssueCards } from './sub-issues.mjs'
-import { readPrdOrder } from './ticket-order.mjs'
+import { render } from './order.render.mjs'
+import { readSubIssueCards } from './order.sub-issues.mjs'
+import { readOpenBlockers } from './readers/readers.mjs'
+import { readPrdOrder } from './ticket-order/ticket-order.mjs'
 
 const ACTIVE = ['Define', 'Build', 'Review']
 const SHOWN_PRDS = 2

@@ -1,11 +1,11 @@
 // Ticket 392: `pnpm work next` prints the next ticket of the PRD chain (ADR-0094).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { joined } from '../_shared/work-test-support.mjs'
 import { orderResponses, prd, sub } from '../start/start.test-support.mjs'
-import { technicalPrd } from '../start/two-folders.test-support.mjs'
+import { technicalPrd } from '../start/start.two-folders.test-support.mjs'
 import { fakeIo, writeCalls } from '../test-support/fake-io.mjs'
 import { CONFIG } from '../test-support/fixtures.mjs'
-import { joined } from '../work-test-support.mjs'
 import { next } from './next.mjs'
 
 const R = CONFIG.github.repository

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { type ComponentType, type MouseEvent, type ReactNode, useState } from 'react'
 import { onTestFinished } from 'vitest'
 import { AppShell } from '../app-shell'
-import { LABELS } from '../test-support/fixtures.test-support'
+import { LABELS } from '../test-support/_shared/fixtures.test-support'
 
 // Ticket #447: the company switcher of the shell. It does not exist yet, so it is loaded at run time: a
 // static import would stop the whole file and the type checker would reject it. The types below are the

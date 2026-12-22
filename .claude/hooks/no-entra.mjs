@@ -1,7 +1,7 @@
 // PreToolUse: blocks writing anything from the "No entra" list (ADR-0101). Exit 2 + stderr blocks the call.
 import { existsSync, readFileSync } from 'node:fs'
 import { isAbsolute, relative, resolve } from 'node:path'
-import { findNoEntra, noEntraMatches } from '../../scripts/lib/no-entra.mjs'
+import { findNoEntra, noEntraMatches } from '../../scripts/lib/no-entra/no-entra.mjs'
 
 let input
 try {

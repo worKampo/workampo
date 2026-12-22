@@ -7,7 +7,7 @@ import {
   parsePrNumber,
   parseRefs,
   postComments,
-} from './verification-comment.mjs'
+} from './smoke.verification-comment.mjs'
 
 test('parseRefs reads one, several or no Refs trailer', () => {
   assert.deepEqual(parseRefs('feat: x (#12)\n\nbody\n\nRefs: #7\n'), [7])

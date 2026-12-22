@@ -1,10 +1,10 @@
 // Ticket 403: `pnpm work order` prints the path of the MVP, read only, from the order of `next` (ADR-0094).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { page } from '../board/board-test-support.mjs'
+import { page } from '../board/_shared/board-test-support.mjs'
 import { next } from '../next/next.mjs'
 import { orderResponses, prd } from '../start/start.test-support.mjs'
-import { technicalPrd } from '../start/two-folders.test-support.mjs'
+import { technicalPrd } from '../start/start.two-folders.test-support.mjs'
 import { fakeIo, writeCalls } from '../test-support/fake-io.mjs'
 import { CONFIG } from '../test-support/fixtures.mjs'
 import { order } from './order.mjs'

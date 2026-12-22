@@ -1,7 +1,7 @@
 import { env, exports } from 'cloudflare:workers'
 import { newEmail, newIp } from '@workampo/server/testing/api-requests'
 import { expect } from 'vitest'
-import { nameKey } from '#domain/companies/units/unit-name'
+import { nameKey } from '#domain/companies/units/unit-name/unit-name'
 import {
   newSession,
   newSlug,
@@ -9,7 +9,7 @@ import {
   post,
   valid,
 } from '../creation/create-company/create-company.test-support'
-import { markOf } from './preview-mark.test-support'
+import { markOf } from './units.preview-mark.test-support'
 
 // Ticket #73: the units API (`/api/t/:slug/units`) as a browser calls it, and the shard rows its tests start
 // from. Units and the roles on them are written straight into the shard: no screen gives roles yet.

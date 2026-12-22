@@ -3,10 +3,10 @@ import { cleanup, configure, render, screen, waitFor, within } from '@testing-li
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../i18n/i18n'
-import { rootRoute } from '../router/root-route'
-import { problem, renderApp } from '../testing/render-app'
-import { warmAppBeforeAll } from '../testing/warm-app'
-import { PlainReference } from './plain-reference'
+import { rootRoute } from '../router/_shared/root-route'
+import { problem, renderApp } from '../testing/_shared/render-app'
+import { warmAppBeforeAll } from '../testing/_shared/warm-app'
+import { PlainReference } from './system-pages.plain-reference'
 
 // Ticket 93: the root's 404 and 500 (docs/design/components.md, "System page" and "Error reference").
 configure({ asyncUtilTimeout: 5000 })

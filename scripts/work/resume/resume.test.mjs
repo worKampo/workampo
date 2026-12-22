@@ -1,7 +1,17 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { latestProgress, trustedAuthors } from '../github-cli.mjs'
-import { CONFIG2, foldersOf, SETTINGS, TICKET2 } from '../start/two-folders.test-support.mjs'
+import {
+  inMain,
+  inOrder,
+  joined,
+  MAIN,
+  slashes,
+  TICKET_DIR,
+  ticketFolderFiles,
+  workspaceGit,
+} from '../_shared/work-test-support.mjs'
+import { latestProgress, trustedAuthors } from '../github-cli/github-cli.mjs'
+import { CONFIG2, foldersOf, SETTINGS, TICKET2 } from '../start/start.two-folders.test-support.mjs'
 import { help } from '../status/status.mjs'
 import { fakeIo } from '../test-support/fake-io.mjs'
 import {
@@ -19,16 +29,6 @@ import {
   READING_FILES,
   READING_M_EXTRA,
 } from '../test-support/reading.mjs'
-import {
-  inMain,
-  inOrder,
-  joined,
-  MAIN,
-  slashes,
-  TICKET_DIR,
-  ticketFolderFiles,
-  workspaceGit,
-} from '../work-test-support.mjs'
 import { resume } from './resume.mjs'
 
 test('resume without a number lists tickets when not interactive', async () => {

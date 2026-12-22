@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef } from 'react'
 import { cx } from '../../_shared/cx'
-import { Card } from '../../content/card'
-import { Text } from '../../content/text'
+import { Card } from '../../content/card/card'
+import { Text } from '../../content/text/text'
 import { LayoutIcons } from '../layout-icons'
 
 // Tinted circle and glyph by status: the lock in amber for a page the role does not use, the compass in blue for a record that is not there.

@@ -1,9 +1,13 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import type { MemberAccess } from '#domain/companies/permissions/can'
-import { isNameTaken, parseUnitKind, parseUnitName } from '#domain/companies/units/unit-name'
+import type { MemberAccess } from '#domain/companies/permissions/can/can'
+import {
+  isNameTaken,
+  parseUnitKind,
+  parseUnitName,
+} from '#domain/companies/units/unit-name/unit-name'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import { CompaniesError } from '../../errors'
-import { rowIn } from '../unit-rows.logic'
+import { rowIn } from '../units.unit-rows.logic'
 import {
   type Company,
   callerScope,
@@ -12,7 +16,7 @@ import {
   named,
   now,
   textOf,
-} from '../unit-scope.logic'
+} from '../units.unit-scope.logic'
 
 export type UpdateUnitInput = { name?: string | undefined; kind?: string | undefined }
 

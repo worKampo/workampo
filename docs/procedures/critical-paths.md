@@ -9,11 +9,11 @@ A critical file does not count only when its whole content at the merge base and
 
 ## Format
 
-Each line is `- ` followed by one glob in backticks, then, optionally, a tag, then a dash and the reason. The check reads only those lines, with Node's `path.matchesGlob`, and gives each the level of the `## Level N` heading above it; a line under any other heading is level 1. A file that matches both levels is level 1. An entry that names one script file also covers that file's stem with the other script extensions (`.ts`, `.tsx`, `.js`, `.jsx`, `.mts`, `.mjs`, `.cts`, `.cjs`, `.json`) and the stem with no extension, and an `index` script in a folder of that name. A level 1 entry may carry a second backticked tag right after its glob, which changes only that entry and only in the no-customers mode: `no-customers: level 2` makes it count at level 2, and only the file its glob names exactly (the stem siblings above keep the heading's level). `no-customers: level 2 if additive` makes it count at level 2 only for the pieces of an additive migration ([additive migrations](#additive-migrations)). Any other text in that place is not a tag. A `.sql` file whose text holds `BEGIN TRANSACTION` or `COMMIT` anywhere is never a comment-only change. A file that matches several entries takes the strictest level. Add the path when the code lands, in the same PR. The code that reads this file: `scripts/lib/critical-paths.mjs`.
+Each line is `- ` followed by one glob in backticks, then, optionally, a tag, then a dash and the reason. The check reads only those lines, with Node's `path.matchesGlob`, and gives each the level of the `## Level N` heading above it; a line under any other heading is level 1. A file that matches both levels is level 1. An entry that names one script file also covers that file's stem with the other script extensions (`.ts`, `.tsx`, `.js`, `.jsx`, `.mts`, `.mjs`, `.cts`, `.cjs`, `.json`) and the stem with no extension, and an `index` script in a folder of that name. A level 1 entry may carry a second backticked tag right after its glob, which changes only that entry and only in the no-customers mode: `no-customers: level 2` makes it count at level 2, and only the file its glob names exactly (the stem siblings above keep the heading's level). `no-customers: level 2 if additive` makes it count at level 2 only for the pieces of an additive migration ([additive migrations](#additive-migrations)). Any other text in that place is not a tag. A `.sql` file whose text holds `BEGIN TRANSACTION` or `COMMIT` anywhere is never a comment-only change. A file that matches several entries takes the strictest level. Add the path when the code lands, in the same PR. The code that reads this file: `scripts/lib/critical-paths/critical-paths.mjs`.
 
 ## Additive migrations
 
-In the no-customers mode, the entry tagged `no-customers: level 2 if additive` counts at level 2 for an additive migration ([ADR-0102](../adr/0102-no-customers-mode-and-fewer-stops.md), Update of 2026-12-17). The SQL text is never read for it: SQLite decides (`scripts/lib/critical-paths-additive.mjs`, called from `scripts/lib/critical-paths-migrations.mjs`).
+In the no-customers mode, the entry tagged `no-customers: level 2 if additive` counts at level 2 for an additive migration ([ADR-0102](../adr/0102-no-customers-mode-and-fewer-stops.md), Update of 2026-12-17). The SQL text is never read for it: SQLite decides (`scripts/lib/critical-paths/critical-paths-additive/critical-paths-additive.mjs`, called from `scripts/lib/critical-paths/critical-paths.migrations.mjs`).
 
 - **The pieces.** A piece is a `.sql` the diff adds directly in a `packages/db/migrations/<name>.d1/` folder, as a regular file at the head (git mode `100644` or `100755`). A `meta/*.json` of drizzle-kit in that folder is a piece too, when it is regular, its folder's added migrations are additive and every `.sql` of the diff is additive. Nothing else under the entry is a piece: a `.sql` in a subfolder, a symlink or a submodule, any other file.
 - **The diff.** A `.sql` deleted or changed anywhere in the diff leaves every piece at level 1: a rename shows as a deleted `.sql` and an added one.
@@ -34,17 +34,17 @@ In the no-customers mode, the entry tagged `no-customers: level 2 if additive` c
 - `modules/_core/src/server/use-cases/companies/_repo/company-shard-creation.d1.repo.ts` - writes a company's shard part: root unit, owner member and assignment (isolation).
 - `modules/_core/src/server/use-cases/companies/_repo/unit.d1.repo.ts` - writes the root unit and its copy of the company's name and logo, only in its own company (isolation).
 - `modules/_core/src/server/use-cases/companies/copies/**` - the copy queue: writes each person's and company's copies in the shards and the index's status and main role, only in the rows its message or the shard names (isolation, [ADR-0096](../adr/0096-queues.md)).
-- `modules/_core/src/server/use-cases/companies/creation/create-company/complete-in-shard.logic.ts` - decides who completes a half-created company and gets its owner member (isolation, #161).
+- `modules/_core/src/server/use-cases/companies/creation/create-company/create-company.complete-in-shard.logic.ts` - decides who completes a half-created company and gets its owner member (isolation, #161).
 - `modules/_core/src/server/use-cases/companies/workspace/read-context/read-context.logic.ts` - completes a half-created company whose shard member stayed, only for its creator (isolation, #161).
 - `modules/_core/src/server/use-cases/companies/_repo/company-creation-request.d1.repo.ts` - finds the creation request by company and person, the check behind that completion (isolation).
-- `packages/server/src/http/create-app.ts` - the CSRF, body-limit and error chain in front of every route, then a module's pages and routes.
+- `packages/server/src/http/_shared/create-app.ts` - the CSRF, body-limit and error chain in front of every route, then a module's pages and routes.
 - `apps/api/src/index.ts` `no-customers: level 2` - composes the API: which environment parser, routes and pages go through that chain (the core's). Its level 2 is for mounting routes: the isolation suite proves membership only for the routes under `/api/t/:slug`, and does not see the Worker's `fetch` and `scheduled`, the environment parsing, the debug gate, a route added with `app.all` or `app.mount` (it tests no `ALL` route) nor a router with paths elsewhere, so the reviewer's security pass reports a change to those as a level 1 finding and the person merges.
-- `modules/_core/src/server/use-cases/companies/workspace/workspace.router.ts` - mounts every company route behind the membership check (isolation).
-- `packages/server/src/db/d1-shard-db.ts` - the only reader of the shard bindings, fails closed on an unknown one (isolation).
+- `modules/_core/src/server/use-cases/companies/workspace/_shared/workspace.router.ts` - mounts every company route behind the membership check (isolation).
+- `packages/server/src/db/d1-shard-db/d1-shard-db.ts` - the only reader of the shard bindings, fails closed on an unknown one (isolation).
 - `apps/api/e2e/acceptance/isolation.e2e.ts` - the suite that proves a foreign session gets 404 on every company route.
 - `modules/_core/src/domain/companies/**` - company creation rules.
-- `modules/_core/src/domain/_shared/slug.ts` - tenant slug rules, which tenancy validates with.
-- `modules/_core/src/domain/access/sign-in/return-to.ts` - the rule that keeps returnTo inside worKampo (open redirect).
+- `modules/_core/src/domain/_shared/slug/slug.ts` - tenant slug rules, which tenancy validates with.
+- `modules/_core/src/domain/access/sign-in/return-to/return-to.ts` - the rule that keeps returnTo inside worKampo (open redirect).
 - `modules/_core/src/server/use-cases/companies/selection/**` - my companies, filtered like `requireMember` (isolation).
 - `modules/_core/src/server/use-cases/access/**` - tenant isolation, permissions and the session (the web's screens are not critical; the person, 2026-11-23).
 - `modules/*/src/server/use-cases/billing/**` - billing.
@@ -53,10 +53,10 @@ In the no-customers mode, the entry tagged `no-customers: level 2 if additive` c
 
 - `scripts/github/app-token.mjs` - mints the agents' App token.
 - `scripts/checks/mechanical-move/**` - the mechanical-move verifier: a PR it passes does not count for the 100-file limit and does not wait for CodeRabbit ([ADR-0106](../adr/0106-one-folder-per-piece.md)).
-- `scripts/work/pr/pr-coderabbit.mjs` - decides from the verifier that a PR skips the 100-file limit and CodeRabbit, and counts the files CodeRabbit would review.
-- `scripts/checks/pull-request/mechanical.mjs` - CI's check that a PR labelled `mechanical` is still a mechanical move on every push.
-- `scripts/work/review/mechanical.mjs` - lets `pnpm work review --wait` skip CodeRabbit on a PR labelled `mechanical`.
-- `scripts/work/pr/machine-account.mjs` - reads and checks the machine account's token that opens PRs and asks CodeRabbit's review on them in the no-customers mode; the only two calls it may make.
+- `scripts/work/pr/pr-coderabbit/pr-coderabbit.mjs` - decides from the verifier that a PR skips the 100-file limit and CodeRabbit, and counts the files CodeRabbit would review.
+- `scripts/checks/pull-request/mechanical/mechanical.mjs` - CI's check that a PR labelled `mechanical` is still a mechanical move on every push.
+- `scripts/work/review/wait/wait.mechanical.mjs` - lets `pnpm work review --wait` skip CodeRabbit on a PR labelled `mechanical`.
+- `scripts/work/pr/machine-account/machine-account.mjs` - reads and checks the machine account's token that opens PRs and asks CodeRabbit's review on them in the no-customers mode; the only two calls it may make.
 - `scripts/cloudflare/**` - provisions Cloudflare resources and secrets.
 - `scripts/deploy/**` - deploys every Worker, with its migrations, version and minimum client version.
 - `.github/workflows/**` - CI, deploy and the secrets they use.

@@ -1,7 +1,7 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import type { MemberAccess } from '#domain/companies/permissions/can'
-import { previewMark } from '../unit-preview-mark.logic'
-import { type Company, seePeople } from '../unit-scope.logic'
+import type { MemberAccess } from '#domain/companies/permissions/can/can'
+import { previewMark } from '../units.unit-preview-mark.logic'
+import { type Company, seePeople } from '../units.unit-scope.logic'
 import { activationPlace, deactivationOf } from './deactivate-unit.logic'
 
 // What the dialog of «Desactivar…» says: how many units turn off and how many people lose all the access they

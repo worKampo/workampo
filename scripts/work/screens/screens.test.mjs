@@ -2,10 +2,10 @@
 // running), takes the screenshots into .work/screens-<n>/ and stops the app it started.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { slashes } from '../_shared/work-test-support.mjs'
 import { CONFIG } from '../test-support/fixtures.mjs'
 import { verifyIo } from '../verify/verify.test-support.mjs'
-import { parseArgs } from '../work-args.mjs'
-import { slashes } from '../work-test-support.mjs'
+import { parseArgs } from '../work-args/work-args.mjs'
 import { screens } from './screens.mjs'
 
 const MOCKUP = 'http://localhost:8770/screens/app/Structure.dc.html'

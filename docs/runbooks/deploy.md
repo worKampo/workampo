@@ -101,7 +101,7 @@ Tokens never enter the repo ([AGENTS.md](../../AGENTS.md#8-no-entra-public-repo)
 | Sentry organization token (`deploy-workampo`), the same in both environments | GitHub Environment secret `SENTRY_AUTH_TOKEN` | Organization token (scope `org:ci`: releases and source maps). It embeds the address `sentry.io`, so `sentry-cli` uses it instead of `de.sentry.io` and prints a warning; the upload still reaches the EU organization |
 | Cloudflare provisioning token | Nowhere: created, used in one terminal and revoked within a day ([ADR-0064](../adr/0064-local-secrets.md)) | `D1: Edit`, `Workers KV Storage: Edit`, `Queues: Edit` |
 
-A deploy registers the Worker as producer and consumer of the queues in `apps/api/wrangler.jsonc` and fails if one does not exist ([ADR-0096](../adr/0096-queues.md)). A new queue is first added to `RESOURCES` in `scripts/cloudflare/provision.mjs`, which does not read `wrangler.jsonc`. Before the first deploy that names it, the person runs `scripts/cloudflare/provision.mjs` with a provisioning token (it creates only what is missing) and adds `Queues: Edit` to the deploy token of `stg` and of `prod`.
+A deploy registers the Worker as producer and consumer of the queues in `apps/api/wrangler.jsonc` and fails if one does not exist ([ADR-0096](../adr/0096-queues.md)). A new queue is first added to `RESOURCES` in `scripts/cloudflare/provision/provision.mjs`, which does not read `wrangler.jsonc`. Before the first deploy that names it, the person runs `scripts/cloudflare/provision/provision.mjs` with a provisioning token (it creates only what is missing) and adds `Queues: Edit` to the deploy token of `stg` and of `prod`.
 
 GitHub Environment variables (not secrets): `CLOUDFLARE_ACCOUNT_ID`, `SENTRY_ORG`, `SENTRY_PROJECT`.
 
@@ -133,7 +133,7 @@ After the prod deploy a scheduled check reviews new Sentry errors, Worker metric
 
 ### How it is checked
 
-[`.github/workflows/observation-window.yml`](../../.github/workflows/observation-window.yml) runs every hour (minute 17) and by hand, with `node scripts/observation/observation-check.mjs`. It is a deterministic script, not an AI agent. The scheduled run judges and writes; the manual run is a dry run by default (input `dry_run`, true): it prints the decisions and comments or closes nothing until you untick it. Requests to Sentry and UptimeRobot do not follow redirects, so the API key never goes to another origin; the `/health` read carries no credentials and follows them.
+[`.github/workflows/observation-window.yml`](../../.github/workflows/observation-window.yml) runs every hour (minute 17) and by hand, with `node scripts/observation/observation-check/observation-check.mjs`. It is a deterministic script, not an AI agent. The scheduled run judges and writes; the manual run is a dry run by default (input `dry_run`, true): it prints the decisions and comments or closes nothing until you untick it. Requests to Sentry and UptimeRobot do not follow redirects, so the API key never goes to another origin; the `/health` read carries no credentials and follows them.
 
 1. Reads every page of the GitHub deployments of the `prod` Environment and of their statuses. A deploy is due when its success status is at least 24 hours old.
 2. Its tickets are the `Refs: #N` trailers of the commits between the previous prod deploy and this one; it needs the full history: on a shallow checkout it fails before judging anything, and if that range is missing it fails for that deploy instead of judging part of it. A ticket that cannot be read is reported and the others go on; the run then ends with an error. It judges every ticket, open or closed, that has no comment with `<!-- observation-window:<sha> -->` by the workflow, the agents' App or the project account yet, and skips a closed ticket that has one; if that comment is clean and the ticket is still open (the close failed), it closes it again, unless the ticket was reopened after that comment or a later window left a "needs the person" comment on it. Before commenting it reads the ticket again, and leaves it alone if another run or the person acted while the signals were read.
@@ -145,13 +145,13 @@ After the prod deploy a scheduled check reviews new Sentry errors, Worker metric
 
 A missing secret leaves its signal "not checked", and the window is not clean. Sentry issues are listed by id and link only: their titles can carry user data and the issue is public.
 
-To see the decisions without writing: `GH_TOKEN=$(node scripts/github/app-token.mjs) node scripts/observation/observation-check.mjs --dry-run`.
+To see the decisions without writing: `GH_TOKEN=$(node scripts/github/app-token.mjs) node scripts/observation/observation-check/observation-check.mjs --dry-run`.
 
 GitHub disables a scheduled workflow after 60 days without activity in the repo. Any merge to `master` counts; re-enable it in the Actions tab if it was disabled.
 
 ### Tickets without a release
 
-In pre-launch mode every ticket closes on staging, Worker or not ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md), points 5 and 7). When the staleness check of a staging run passes, `deploy.mjs` prints the output `current=true`; after the deploy and its smoke are green (a red smoke stops the job before), the `stg` job runs `node scripts/deploy/close-unobserved.mjs`, which closes the tickets in the merge's `Refs:` trailers as completed with the comment "Staging y su smoke en verde: se cierra (ADR-0092, modo prelanzamiento)".
+In pre-launch mode every ticket closes on staging, Worker or not ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md), points 5 and 7). When the staleness check of a staging run passes, `deploy.mjs` prints the output `current=true`; after the deploy and its smoke are green (a red smoke stops the job before), the `stg` job runs `node scripts/deploy/close-unobserved/close-unobserved.mjs`, which closes the tickets in the merge's `Refs:` trailers as completed with the comment "Staging y su smoke en verde: se cierra (ADR-0092, modo prelanzamiento)".
 
 - A stale run (a later commit on master changes a Worker) closes nothing: its commits travel with the later deploy, whose run closes them.
 - Tickets merged before this existed (#45) are closed by hand with `pnpm work close 45`.

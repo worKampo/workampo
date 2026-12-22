@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
-import { northwindWithPeople } from '../members.northwind.test-support'
-import { accessesOf, allAccesses, membershipOf, setLeaving } from '../members.test-support'
+import { accessesOf, allAccesses, membershipOf, setLeaving } from '../_shared/members.test-support'
+import { northwindWithPeople } from '../_shared/northwind.test-support'
 import { changeAccess } from './change-access.logic'
 
 // Tickets #74 and #593: changeAccess, the role of a member's one access on a unit changed, for #413 to call. The

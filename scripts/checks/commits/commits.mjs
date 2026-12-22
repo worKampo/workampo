@@ -1,7 +1,7 @@
 // commitlint over BASE..HEAD with commitlint.config.mjs; TICKET drives its `Refs:` rule.
 import { fileURLToPath } from 'node:url'
 import { stripVTControlCharacters } from 'node:util'
-import { CLOSING_HINT, closingRefs } from '../../lib/closing-keywords.mjs'
+import { CLOSING_HINT, closingRefs } from '../../lib/closing-keywords/closing-keywords.mjs'
 
 export const name = 'Commits'
 const ROOT = fileURLToPath(new URL('../../..', import.meta.url))

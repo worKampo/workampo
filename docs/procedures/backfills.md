@@ -27,7 +27,7 @@ export function apply(rows: { id: string; email: string }[]) {
 - A data migration that copies rows the previous version of the Worker still writes gets a backfill with the same copy, so the rows written between the migration and the deploy (or during a rollback) are copied by a rerun: `packages/db/backfills/2026-12-19-members-to-memberships.mjs` repeats migration `global.d1/0025`.
 - Every value from a row goes through `sqlLiteral`.
 - Mind D1 Free limits: 100,000 rows written per day across the account.
-- A runnable example: `scripts/db/fixtures/example-backfill.mjs`, used by `scripts/db/backfill.test.mjs`.
+- A runnable example: `scripts/db/fixtures/example-backfill.mjs`, used by `scripts/db/backfill/backfill.test.mjs`.
 
 ### Reading one database and writing another
 

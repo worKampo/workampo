@@ -22,7 +22,7 @@ pnpm db:seed --persist-to <dir>   # Playwright keeps its own local state
 ```
 
 - Local only by construction: it takes no environment, database name or `--remote`. It always runs `wrangler d1 execute global-local|shard-1-local --local --file <f>` from `apps/api`.
-- It refuses before any Wrangler call if `ENVIRONMENT` or `CLOUDFLARE_ENV` is set to anything but `local`, or if those databases do not resolve to a `local-` `database_id` in `apps/api/wrangler.jsonc`. A test in `scripts/db/seed.test.mjs` checks it.
+- It refuses before any Wrangler call if `ENVIRONMENT` or `CLOUDFLARE_ENV` is set to anything but `local`, or if those databases do not resolve to a `local-` `database_id` in `apps/api/wrangler.jsonc`. A test in `scripts/db/seed/seed.test.mjs` checks it.
 - With no seed files it says there is nothing to seed and exits 0.
 
 ## Staging: `reset-stg` workflow
@@ -33,4 +33,4 @@ Actions → `reset-stg` → Run workflow. No inputs: staging is its only target,
 2. For each staging database: drops every table (including `d1_migrations`), re-applies the migrations (schema and reference data), then applies the seed files.
 3. With no tables it drops nothing but still applies the migrations (a lone `d1_migrations` is dropped too: its records would skip the tables it lost), so rerunning the workflow after a failure between the drop and the migrations rebuilds the schema.
 
-It deletes everything in staging, the person's own-use data included. `scripts/db/reset-stg.mjs` refuses to run outside GitHub Actions or with any argument.
+It deletes everything in staging, the person's own-use data included. `scripts/db/reset-stg/reset-stg.mjs` refuses to run outside GitHub Actions or with any argument.

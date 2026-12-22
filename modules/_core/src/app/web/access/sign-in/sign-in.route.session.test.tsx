@@ -3,8 +3,12 @@
 import { cleanup, configure, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
-import { problem, renderApp, sessionEndsAfterFirstMe } from '../../_shared/testing/render-app'
-import { warmAppBeforeAll } from '../../_shared/testing/warm-app'
+import {
+  problem,
+  renderApp,
+  sessionEndsAfterFirstMe,
+} from '../../_shared/testing/_shared/render-app'
+import { warmAppBeforeAll } from '../../_shared/testing/_shared/warm-app'
 import { NORTHWIND, SOL_BAKERY, signedInApi } from './sign-in.route.test-support'
 
 // The first visit downloads the lazy screen and its translations; under a busy check that is slow.

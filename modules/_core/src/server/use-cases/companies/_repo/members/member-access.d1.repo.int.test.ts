@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
-import { addMember as addToCompany, assign } from '../../copies/copies.rows.test-support'
+import { addMember as addToCompany, assign } from '../../copies/_shared/copy-rows.test-support'
 import { readMemberAccess } from '../../member-access'
 import { deactivateApi } from '../../units/deactivate-unit/deactivate-unit.test-support'
 import { addMember, ownCompany, rootOf, seedNorthwind } from '../../units/units.test-support'

@@ -1,12 +1,12 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
+import { recordingQueue, SHARD } from '../../copies/_shared/copies.test-support'
 import {
   addMember,
   createCompany,
   personWithCompanies,
   userRow,
-} from '../../copies/copies.rows.test-support'
-import { recordingQueue, SHARD } from '../../copies/copies.test-support'
+} from '../../copies/_shared/copy-rows.test-support'
 import { newSession } from './create-company.test-support'
 
 // Ticket #455, E11 (ADR-0095 point 5): creating a company writes my name when I give it, and then sends

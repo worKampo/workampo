@@ -3,7 +3,7 @@
 // what .gitattributes marks otherwise stay as they are. It never blocks the tool.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { isAbsolute, relative, resolve, sep } from 'node:path'
-import { lfPaths, throughSymlink, withLf } from '../../scripts/git/line-endings.mjs'
+import { lfPaths, throughSymlink, withLf } from '../../scripts/git/line-endings/line-endings.mjs'
 
 let event
 try {

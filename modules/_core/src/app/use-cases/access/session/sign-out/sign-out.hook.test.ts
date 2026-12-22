@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
-import { hookWrapper } from '../../../_shared/testing/hook-wrapper'
+import { hookWrapper } from '../../../_shared/testing/_shared/hook-wrapper'
 import { ME_QUERY_KEY } from '../../_api/query-keys'
 import { useSignOut } from './sign-out.hook'
 

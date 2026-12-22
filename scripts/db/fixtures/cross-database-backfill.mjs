@@ -1,5 +1,5 @@
 // Used only by backfill.test.mjs: reads members in DB_GLOBAL and writes them in each shard (ticket #455).
-import { sqlLiteral } from '../d1.mjs'
+import { sqlLiteral } from '../_shared/d1.mjs'
 
 export const description = 'Copy the global members of each shard into that shard'
 export const database = 'shard'

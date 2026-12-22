@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { refusal, WIN_PATH } from '../_shared/work-test-support.mjs'
 import { fakeIo, writeCalls } from '../test-support/fake-io.mjs'
 import { COMMENTS, CONFIG, commentsOf } from '../test-support/fixtures.mjs'
-import { refusal, WIN_PATH } from '../work-test-support.mjs'
 import { issueComment, issueCreate, issueEdit } from './issue.mjs'
 
 const R = CONFIG.github.repository

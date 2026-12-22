@@ -1,0 +1,17 @@
+import { cx } from '../../../../_shared/cx'
+
+// Everything of an item but its text colour: `MenuItem` picks one colour (plain, quiet or danger), since two text
+// colours on one element let the stylesheet's order, not the variant, decide.
+export const menuItemBaseClassName = cx(
+  'flex h-9 cursor-default items-center gap-2 rounded-lg px-2.5 text-body outline-none select-none pointer-coarse:h-11',
+  'data-highlighted:bg-surface-hover',
+  'data-disabled:cursor-not-allowed data-disabled:text-text-3',
+)
+
+export const menuItemColour = {
+  plain: 'text-text-1 data-highlighted:text-text',
+  quiet: 'text-xs text-text-2 data-highlighted:text-text',
+  danger: 'text-neg data-highlighted:text-neg',
+}
+
+export const menuItemClassName = cx(menuItemBaseClassName, menuItemColour.plain)

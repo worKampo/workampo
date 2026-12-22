@@ -1,9 +1,9 @@
 import { env } from 'cloudflare:workers'
 import { expect } from 'vitest'
-import type { MemberAccess } from '#domain/companies/permissions/can'
+import type { MemberAccess } from '#domain/companies/permissions/can/can'
 import { readMemberAccess } from '../member-access'
-import type { Company as Caller } from './unit-scope.logic'
 import type { Company } from './units.test-support'
+import type { Company as Caller } from './units.unit-scope.logic'
 
 // Ticket #73: the company's units as the shard holds them, to check what a request wrote or left alone.
 

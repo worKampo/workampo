@@ -2,11 +2,11 @@ import { createRoute, Outlet } from '@tanstack/react-router'
 import { cleanup, configure, screen, within } from '@testing-library/react'
 import { buttonClassName } from '@workampo/ui/actions'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { ApiError } from '#app/use-cases/_shared/api-error'
+import { ApiError } from '#app/use-cases/_shared/api-error/api-error'
 import { renderRoutes } from '../help/help.test-support'
 import { initI18n } from '../i18n/i18n'
-import { rootRoute } from '../router/root-route'
-import { NoAccessPage } from './no-access-page'
+import { rootRoute } from '../router/_shared/root-route'
+import { NoAccessPage } from './no-access'
 
 // Ticket #103: the shared 403 in a place with its own layout. The backoffice does not exist yet; this one
 // stands for it, with its own menu and home, and a Support person opening a section of the staff.

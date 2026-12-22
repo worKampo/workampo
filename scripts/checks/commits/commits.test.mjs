@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { refsTicket } from '../../../commitlint.config.mjs'
-import { context, logOf, RENOVATE } from '../context/test-support.mjs'
+import { context, logOf, RENOVATE } from '../context/_shared/test-support.mjs'
 import { check, closingErrors, summarize } from './commits.mjs'
 
 test('the local rule wants Refs: #<ticket> as a line', () => {

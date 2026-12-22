@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { TICKET_DIR } from '../_shared/work-test-support.mjs'
 import { CONFIG } from '../test-support/fixtures.mjs'
-import { TICKET_DIR } from '../work-test-support.mjs'
 import { joined, movesFolder, runArgs, untouched } from './verify.checks.test-support.mjs'
 import { run, verify } from './verify.mjs'
 import {
@@ -27,7 +27,7 @@ test('verify --fresh-data: deletes the verify database, migrates, seeds, then th
   assert.ok(migrations.every((c) => c.includes('--local --persist-to') && c.endsWith(DATA)))
   const install = calls.indexOf('pnpm install --config.confirm-modules-purge=false')
   const webBuild = calls.indexOf('pnpm --filter @workampo/web build')
-  const seed = calls.findIndex((c) => c.includes('scripts/db/seed.mjs --persist-to'))
+  const seed = calls.findIndex((c) => c.includes('scripts/db/seed/seed.mjs --persist-to'))
   assert.ok(install >= 0 && install < webBuild && webBuild < seed, calls.join('\n'))
   assert.ok(Object.keys(io.writes).some((path) => path === `${DATA}/.seeded`))
   assert.equal(io.spawned.length, 1)
@@ -85,7 +85,7 @@ test('verify --keep-data: keeps the database, applies only missing migrations an
   const calls = joined(io)
   assert.deepEqual(io.removed, [])
   assert.equal(calls.filter((c) => c.includes('d1 migrations apply')).length, 2)
-  assert.ok(!calls.some((c) => c.includes('scripts/db/seed.mjs')))
+  assert.ok(!calls.some((c) => c.includes('scripts/db/seed/seed.mjs')))
   assert.match(io.output.join('\n'), /only new migrations are applied, no seed/)
 })
 
@@ -96,7 +96,7 @@ test('verify --keep-data keeps the database of another ticket: the mark is not a
   })
   await verify(io, { args: { numbers: [9], keepData: true }, config: CONFIG })
   assert.deepEqual(io.removed, [])
-  assert.ok(!joined(io).some((c) => c.includes('scripts/db/seed.mjs')))
+  assert.ok(!joined(io).some((c) => c.includes('scripts/db/seed/seed.mjs')))
   assert.equal(io.spawned.length, 1)
   assert.deepEqual(JSON.parse(io.writes[MARK]), {
     number: 9,
@@ -138,7 +138,7 @@ test('verify --keep-data refuses a kept database with migrations the branch does
   const calls = joined(io)
   assert.deepEqual(io.removed, [])
   assert.ok(
-    !calls.some((c) => c.includes('d1 migrations apply') || c.includes('scripts/db/seed.mjs')),
+    !calls.some((c) => c.includes('d1 migrations apply') || c.includes('scripts/db/seed/seed.mjs')),
   )
   assert.deepEqual(io.spawned, [])
 })

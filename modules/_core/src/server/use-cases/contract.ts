@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { retryAfter } from './_shared/rate-limit/retry-after.middleware'
+import { retryAfter } from './_shared/rate-limit/retry-after/retry-after.middleware'
 import { accessRouter } from './access/access.router'
 import { companiesRouter } from './companies/companies.router'
 import type { AppEnv } from './env'

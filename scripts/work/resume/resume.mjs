@@ -1,11 +1,11 @@
 import { join } from 'node:path'
-import { activeTickets, buildTicket, collect, ensureIssue, statusLine } from '../board.mjs'
+import { readingBlock } from '../_shared/reading.mjs'
+import { activeTickets, buildTicket, collect, ensureIssue, statusLine } from '../board/board.mjs'
 import { gitWithToken, remoteOf } from '../github/push.mjs'
-import { actor, ghJson, PROGRESS_FILE, tryRun } from '../github-cli.mjs'
+import { actor, ghJson, PROGRESS_FILE, tryRun } from '../github-cli/github-cli.mjs'
 import { chooseFolder, readFolders } from '../lanes/lanes.mjs'
 import { carriesPrMore } from '../parts/parts.mjs'
-import { readingBlock } from '../reading/reading.mjs'
-import { refHas, switchFolder } from '../ticket-folder/switch-folder.mjs'
+import { refHas, switchFolder } from '../ticket-folder/switch-folder/switch-folder.mjs'
 import {
   folderOnBranch,
   putOnBranch,
@@ -13,8 +13,8 @@ import {
   shareLocalSettings,
   ticketFolderState,
 } from '../ticket-folder/ticket-folder.mjs'
-import { parseIssueNumber } from '../work-args.mjs'
-import { readFolderProgress } from './folder-progress.mjs'
+import { parseIssueNumber } from '../work-args/work-args.mjs'
+import { readFolderProgress } from './resume.folder-progress.mjs'
 
 export function resumeSummary(ticket, extraFiles) {
   const where = ticket.progressSource ?? PROGRESS_FILE

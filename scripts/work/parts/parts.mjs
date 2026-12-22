@@ -1,7 +1,7 @@
 // A ticket delivered in several PRs carries the issue label `pr:more` until its last PR: while it
 // does, nothing closes the ticket, moves its card to Done or closes its PRD, and its living specs
 // keep `@wip(#n)`.
-import { ticketFromBranch } from '../github-cli.mjs'
+import { ticketFromBranch } from '../github-cli/github-cli.mjs'
 
 export const PR_MORE = 'pr:more'
 

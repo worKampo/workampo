@@ -2,11 +2,11 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { useContext, useState } from 'react'
 import { cx } from '../../_shared/cx'
 import { MenuScopeContext } from '../../_shared/menu-scope'
-import { Tooltip } from '../../overlays/tooltip'
-import { useLooseControlCheck } from '../editing/self-saving'
-import { UnitPickerButton } from './unit-picker-button'
-import { UnitPickerList } from './unit-picker-list'
-import type { Folds } from './unit-picker-tree'
+import { Tooltip } from '../../overlays/tooltip/tooltip'
+import { useLooseControlCheck } from '../editing/_shared/self-saving'
+import { UnitPickerButton } from './unit-picker.button'
+import { UnitPickerList } from './unit-picker.list'
+import type { Folds } from './unit-picker.tree'
 
 export type UnitPickerOption = {
   id: string

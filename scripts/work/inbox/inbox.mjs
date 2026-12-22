@@ -1,6 +1,6 @@
-import { isSet } from '../board/ticket-fields.mjs'
-import { buildTicket, collect } from '../board.mjs'
-import { ghJson } from '../github-cli.mjs'
+import { buildTicket, collect } from '../board/board.mjs'
+import { isSet } from '../board/board.ticket-fields.mjs'
+import { ghJson } from '../github-cli/github-cli.mjs'
 
 function isApprovedBy(pr, account) {
   const latest = (pr.reviews ?? []).filter((review) => review.author?.login === account).at(-1)

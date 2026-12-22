@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node ../../scripts/build/web-size-budget.mjs dist",
+    "build": "vite build && node ../../scripts/build/web-size-budget/web-size-budget.mjs dist",
     "typecheck": "tsc",
     "lint": "biome check .",
     "test": "vitest run",

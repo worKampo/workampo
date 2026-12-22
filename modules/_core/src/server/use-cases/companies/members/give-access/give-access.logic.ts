@@ -5,7 +5,7 @@ import {
   readTargetToGive,
   retried,
   write,
-} from '../access-change.logic'
+} from '../access-change/access-change.logic'
 
 // Gives the member `roleKey` on the unit; a member who already holds an access there has it changed (E11).
 export async function giveAccess(env: GlobalDbEnv, input: AccessRequest & { roleKey: string }) {

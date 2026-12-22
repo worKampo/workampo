@@ -1,0 +1,151 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { preCommitSteps } from './pre-commit.mjs'
+
+const names = (files, options) => preCommitSteps(files, options).map((step) => step.name)
+const REPO = [
+  'project.yaml',
+  'conventions',
+  'agent context paths',
+  'docs and links',
+  'i18n keys',
+  'migration headers',
+]
+
+test('nothing staged runs nothing', () => {
+  assert.deepEqual(preCommitSteps([]), [])
+})
+
+test('a docs-only commit runs only the repo checks: links, paths and the rest that read every file', () => {
+  assert.deepEqual(names(['docs/process/cycle.md', 'AGENTS.md', 'docs/help/a.png']), REPO)
+})
+
+test('a commit in one workspace runs turbo filtered to what changed, biome on the staged files and depcruise on its code', () => {
+  const steps = preCommitSteps(['packages/ui/src/button.tsx', 'packages/ui/src/button.css'], {
+    exists: () => true,
+  })
+  const turbo = steps.find((step) => step.name.startsWith('typecheck'))
+  assert.ok(turbo.args.includes('--filter=[HEAD]'))
+  assert.ok(steps.find((step) => step.name === 'biome').args.includes('--staged'))
+  assert.deepEqual(steps.find((step) => step.name === 'architecture rules').args, [
+    'exec',
+    'depcruise',
+    'packages/ui/src/button.tsx',
+  ])
+  assert.ok(!names(['packages/ui/src/button.css']).includes('architecture rules'))
+})
+
+test('a scripts-only commit skips turbo and runs the tests of the touched script folders', () => {
+  const steps = preCommitSteps(['scripts/work/pr/pr.mjs', 'scripts/git/pre-commit/pre-commit.mjs'])
+  assert.ok(!steps.some((step) => step.name.startsWith('typecheck')))
+  assert.deepEqual(steps.at(-1).args, [
+    '--test',
+    'scripts/git/**/*.test.mjs',
+    'scripts/work/**/*.test.mjs',
+  ])
+})
+
+test('scripts/lib is shared, so touching it runs every scripts test', () => {
+  assert.deepEqual(preCommitSteps(['scripts/lib/x.mjs']).at(-1).args, [
+    '--test',
+    'scripts/**/*.test.mjs',
+  ])
+})
+
+test('a root config file runs turbo, since every workspace builds on it', () => {
+  assert.ok(names(['package.json']).some((name) => name.startsWith('typecheck')))
+  assert.ok(names(['turbo.json']).some((name) => name.startsWith('typecheck')))
+})
+
+test('a shared file that belongs to no workspace runs turbo on every workspace, not filtered', () => {
+  for (const file of ['e2e/support/acceptance-support.ts', 'tsconfig.base.json', 'biome.json']) {
+    const turbo = preCommitSteps([file]).find((step) => step.name.startsWith('typecheck'))
+    assert.ok(turbo, file)
+    assert.ok(!turbo.args.includes('--filter=[HEAD]'), file)
+  }
+})
+
+test('a deleted code file is not passed to depcruise, which cannot open it', () => {
+  const steps = preCommitSteps(['packages/ui/src/old.ts', 'packages/ui/src/new.ts'], {
+    exists: (file) => file !== 'packages/ui/src/old.ts',
+  })
+  assert.deepEqual(steps.find((step) => step.name === 'architecture rules').args, [
+    'exec',
+    'depcruise',
+    'packages/ui/src/new.ts',
+  ])
+  const onlyDeleted = preCommitSteps(['packages/ui/src/old.ts'], { exists: () => false })
+  assert.ok(!onlyDeleted.some((step) => step.name === 'architecture rules'))
+})
+
+test('with a copy of the staged files turbo uses the folder cache and biome checks the staged paths', () => {
+  const copy = { cacheDir: '/folder/.turbo/cache' }
+  const steps = preCommitSteps(['packages/ui/src/button.tsx', 'packages/ui/src/old.ts'], {
+    exists: (file) => file !== 'packages/ui/src/old.ts',
+    copy,
+  })
+  const turbo = steps.find((step) => step.name.startsWith('typecheck'))
+  assert.ok(turbo.args.includes('--filter=[HEAD]'))
+  assert.ok(turbo.args.includes('--cache-dir=/folder/.turbo/cache'))
+  const biome = steps.find((step) => step.name === 'biome')
+  assert.ok(!biome.args.includes('--staged'))
+  assert.equal(biome.args.at(-1), 'packages/ui/src/button.tsx')
+  const deletions = preCommitSteps(['packages/ui/src/old.ts'], { exists: () => false, copy })
+  assert.ok(!deletions.some((step) => step.name === 'biome'))
+})
+
+test('a commit in one workspace runs only the tests its staged files reach, after typecheck and lint', () => {
+  const steps = preCommitSteps(
+    ['modules/_core/src/app/web/companies/structure/structure.page.tsx'],
+    {
+      exists: () => true,
+    },
+  )
+  const checks = steps.find((step) => step.name === 'typecheck, lint of the touched workspaces')
+  assert.deepEqual(checks.args.slice(3, 5), ['typecheck', 'lint'])
+  assert.ok(checks.args.includes('--filter=[HEAD]'))
+  const tests = steps.find((step) => step.name === 'tests related to the staged files')
+  assert.deepEqual(tests.args.slice(3), [
+    'test',
+    '--filter=[HEAD]',
+    '--',
+    '--changed',
+    '--passWithNoTests',
+  ])
+})
+
+test('a shared test file (setup, Vitest config, _shared/testing, CSS) runs the whole suite of its workspace', () => {
+  for (const file of [
+    'packages/ui/src/styles/tokens.css',
+    'modules/_core/vitest.config.ts',
+    'packages/ui/test/setup.ts',
+    'apps/api/test/setup.ts',
+    'modules/_core/src/app/web/_shared/testing/_shared/render-app.tsx',
+  ]) {
+    const steps = preCommitSteps([file], { exists: () => true })
+    const turbo = steps.find((step) => step.name.startsWith('typecheck'))
+    assert.equal(turbo.name, 'typecheck, lint, tests of the touched workspaces', file)
+    assert.ok(!turbo.args.includes('--changed'), file)
+    assert.ok(!steps.some((step) => step.name === 'tests related to the staged files'), file)
+  }
+})
+
+test('a staged migration runs db:backward-compat last, a commit without one does not', () => {
+  const migration = 'packages/db/migrations/global.d1/0042-units.sql'
+  assert.deepEqual(preCommitSteps([migration], { exists: () => true }).at(-1), {
+    name: 'backward compatibility',
+    command: 'node',
+    args: ['scripts/db/backward-compat/backward-compat.mjs', migration],
+  })
+  // In the copy of the staged files HEAD is detached: the branch goes along, for the ADR-0033 exception.
+  const copy = { cacheDir: '.turbo/cache', branch: 'feature/618-x' }
+  assert.deepEqual(preCommitSteps([migration], { exists: () => true, copy }).at(-1).args, [
+    'scripts/db/backward-compat/backward-compat.mjs',
+    '--branch',
+    'feature/618-x',
+    migration,
+  ])
+  // A deleted migration is no new one.
+  assert.ok(!names([migration], { exists: () => false }).includes('backward compatibility'))
+  assert.ok(!names(['packages/db/seed/global/0001-access.sql']).includes('backward compatibility'))
+})

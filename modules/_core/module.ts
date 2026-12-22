@@ -1,4 +1,4 @@
-import { defineActions } from '#domain/companies/permissions/actions'
+import { defineActions } from '#domain/companies/permissions/actions/actions'
 
 // The core as a module (ADR-0097): its id prefixes its tables, actions, features and menu.
 // Plain data, so the API and the web can both read it.

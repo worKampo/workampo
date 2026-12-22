@@ -1,5 +1,9 @@
 import { z } from 'zod'
-import { type ParsedText, parseUnitKind, parseUnitName } from '#domain/companies/units/unit-name'
+import {
+  type ParsedText,
+  parseUnitKind,
+  parseUnitName,
+} from '#domain/companies/units/unit-name/unit-name'
 
 // The issue message is the reason ('required' or 'too_long'), which the form turns into its text.
 function unitText(parse: (text: string) => ParsedText) {

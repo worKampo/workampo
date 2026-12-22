@@ -35,7 +35,7 @@ import { start } from './start/start.mjs'
 import { help, status } from './status/status.mjs'
 import { syncMaster } from './sync/sync.mjs'
 import { run as runCheck, verify } from './verify/verify.mjs'
-import { parseArgs } from './work-args.mjs'
+import { parseArgs } from './work-args/work-args.mjs'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 

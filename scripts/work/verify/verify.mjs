@@ -2,12 +2,12 @@
 // `pnpm work run`: the same check on the folder it is launched from, as it is (docs/procedures/work.md#run).
 import { resolve } from 'node:path'
 import { TICKET_FOLDERS, workspaceFolders } from '../../workspace/workspace.mjs'
-import * as work from '../github-cli.mjs'
+import * as work from '../github-cli/github-cli.mjs'
 import { samePath } from '../ticket-folder/ticket-folder.mjs'
-import { portsOf } from './addresses.mjs'
-import { checkFolder, checkPushed, pull } from './folder-checks.mjs'
-import { refuseToServe, serve } from './serve.mjs'
-import { printList } from './verification-list.mjs'
+import { refuseToServe, serve } from './serve/serve.mjs'
+import { portsOf } from './verify.addresses.mjs'
+import { checkFolder, checkPushed, pull } from './verify.folder-checks.mjs'
+import { printList } from './verify.verification-list.mjs'
 
 export const VERIFY_HELP = `  verify <n> --fresh-data | --keep-data [--live] [--open] [--dry-run]
                           The ticket's pushed commit in the ticket folder that is on its branch, its

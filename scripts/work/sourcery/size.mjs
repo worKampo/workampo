@@ -1,9 +1,9 @@
 // `pnpm work review`: the PR's size, read before proposing the backup reviewer.
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { reviewableFiles } from '../coderabbit/limit.mjs'
-import { tryRun } from '../github-cli.mjs'
-import { ghList } from '../review/reviewers.mjs'
+import { reviewableFiles } from '../coderabbit/_shared/limit.mjs'
+import { tryRun } from '../github-cli/github-cli.mjs'
+import { ghList } from '../review/review.reviewers.mjs'
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 

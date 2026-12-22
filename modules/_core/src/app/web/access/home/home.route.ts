@@ -1,9 +1,9 @@
 import { createRoute, redirect } from '@tanstack/react-router'
 import { meQueryOptions } from '#app/use-cases/access/me.hook'
 import { myCompaniesQueryOptions } from '#app/use-cases/companies/selection/list-my-companies/list-my-companies.hook'
-import { entryDestination } from '#domain/companies/selection/entry-destination'
-import { inAppPath } from '../../_shared/router/in-app-path'
-import { rootRoute } from '../../_shared/router/root-route'
+import { entryDestination } from '#domain/companies/selection/entry-destination/entry-destination'
+import { rootRoute } from '../../_shared/router/_shared/root-route'
+import { inAppPath } from '../../_shared/router/in-app-path/in-app-path'
 import { syncLanguage } from '../language'
 
 // No page: / only sends the person where they start (@id:companies-91-7).

@@ -1,6 +1,6 @@
 import { type ByRoleOptions, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { problem } from '../../_shared/testing/render-app'
+import { problem } from '../../_shared/testing/_shared/render-app'
 import { ANA } from './workspace.route.test-support'
 
 // Ticket #447: my companies as GET /api/companies gives them, in its raw order (not how people read

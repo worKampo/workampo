@@ -5,7 +5,7 @@
 // fills the code the copy still lacks.
 // Run order of these five: users-alt-key, companies-alt-key, members-to-memberships, members-to-shards,
 // memberships-main-role (each 2026-12-19-), one run after the other.
-import { sqlLiteral } from '../../../scripts/db/d1.mjs'
+import { sqlLiteral } from '../../../scripts/db/_shared/d1.mjs'
 
 export const description = "Copy each company's members, with the person's data, to its shard"
 export const database = 'shard'

@@ -1,9 +1,9 @@
 import { toProblem } from '@workampo/server/http/problem-json'
 import { Hono } from 'hono'
 import type { AppEnv } from '../env'
-import { creationRouter } from './creation/creation.router'
-import { selectionRouter } from './selection/selection.router'
-import { workspaceRouter } from './workspace/workspace.router'
+import { creationRouter } from './creation/_shared/creation.router'
+import { selectionRouter } from './selection/_shared/selection.router'
+import { workspaceRouter } from './workspace/_shared/workspace.router'
 
 export const companiesRouter = new Hono<AppEnv>()
   .route('/', creationRouter)

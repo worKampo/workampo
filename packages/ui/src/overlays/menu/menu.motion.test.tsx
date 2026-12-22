@@ -1,10 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { css, runsWith } from '../../styles/motion.test-support'
-import { MenuItem } from './item/menu-item'
+import { css, runsWith } from '../../styles/styles.motion.test-support'
+import { MenuItem } from './item/_shared/menu-item'
 import { Menu } from './menu'
-import { MenuContent } from './menu-content'
-import { MenuTrigger } from './menu-trigger'
+import { MenuContent } from './menu.content'
+import { MenuTrigger } from './menu.trigger'
 
 // Ticket #310: an open menu enters once, from its side: hanging down it unfolds (--motion-unfold),
 // rising it rises (--motion-fast). Closing is instant. Gated by motion-safe:. One animation name for both

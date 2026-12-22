@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { deploy, parseArgs } from './deploy.mjs'
+import { affectedWorkers, WORKERS } from './deploy.stale.mjs'
 import { DEPLOYED, fakeIo, SAMPLE_CONFIG, SHA } from './deploy.test-support.mjs'
-import { affectedWorkers, WORKERS } from './stale.mjs'
-import { deployMessage } from './worker.mjs'
-import { d1Databases } from './wrangler-config.mjs'
+import { deployMessage } from './deploy.worker.mjs'
+import { d1Databases } from './deploy.wrangler-config.mjs'
 
 test('refuses without stg or prod', () => {
   assert.throws(() => parseArgs([]), /stg\|prod/)

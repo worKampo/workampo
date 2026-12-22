@@ -1,7 +1,7 @@
 // `pnpm work review`: what the report says about the backup reviewer, in our own words.
-import { MAX_FILES } from '../coderabbit/limit.mjs'
-import { formatUntil, quote } from '../coderabbit/notice.mjs'
-import { SOURCERY_MAX_CHARS } from './backup.mjs'
+import { MAX_FILES } from '../coderabbit/_shared/limit.mjs'
+import { formatUntil, quote } from '../coderabbit/_shared/notice.mjs'
+import { SOURCERY_MAX_CHARS } from './backup/backup.mjs'
 
 export const NO_AI_REVIEWER =
   'Stop: the person decides: split the PR, or keep it without an AI reviewer: then the person reviews it, with an extra pass of the reviewer subagent.'

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fakeApi, problem } from '../../_shared/testing/fake-api'
+import { fakeApi, problem } from '../../_shared/testing/_shared/fake-api'
 import {
   checkSlug,
   createCompany,

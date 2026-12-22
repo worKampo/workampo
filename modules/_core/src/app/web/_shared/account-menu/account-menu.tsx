@@ -18,7 +18,7 @@ import {
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApiClient } from '#app/use-cases/_shared/api-client-context'
-import { errorKeyOf } from '#app/use-cases/_shared/error-key'
+import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
 import { meQueryOptions, useMe } from '#app/use-cases/access/me.hook'
 import type { useSignOut } from '#app/use-cases/access/session/sign-out/sign-out.hook'
 import { useUpdateMe } from '#app/use-cases/access/session/update-me/update-me.hook'

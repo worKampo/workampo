@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import type { AppEnv } from '../../../env'
-import { identityProvider } from '../../identity/provider-registry'
-import { setStateCookie } from '../google-state.cookie'
+import { identityProvider } from '../../identity/provider-registry/provider-registry'
+import { setStateCookie } from '../_shared/google-state.cookie'
 import { startGoogleSignIn } from './google-start.logic'
 
 export const googleStartRoute = new Hono<AppEnv>().get('/sessions/google', (c) => {

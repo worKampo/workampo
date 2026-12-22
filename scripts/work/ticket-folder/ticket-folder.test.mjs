@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { SETTINGS, TICKET2 } from '../start/two-folders.test-support.mjs'
+import { MAIN, slashes, TICKET_DIR } from '../_shared/work-test-support.mjs'
+import { SETTINGS, TICKET2 } from '../start/start.two-folders.test-support.mjs'
 import { fakeIo } from '../test-support/fake-io.mjs'
-import { MAIN, slashes, TICKET_DIR } from '../work-test-support.mjs'
 import * as folder from './ticket-folder.mjs'
 import { putOnBranch } from './ticket-folder.mjs'
 

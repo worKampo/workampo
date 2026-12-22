@@ -10,24 +10,32 @@ import {
   rawEnvErrors,
   repoDatabaseErrors,
   routerErrors,
-} from './api-rules.mjs'
+} from './api-rules/api-rules.mjs'
+import {
+  arbitraryValueErrors,
+  handwrittenTextErrors,
+  pageClassErrors,
+} from './conventions.web-rules.mjs'
 import {
   componentExportErrors,
   fileLengthErrors,
   inlineIconErrors,
   privateComponentErrors,
   testFileLengthErrors,
-} from './file-rules.mjs'
+} from './file-rules/file-rules.mjs'
 import {
   exportPatternErrors,
   moduleExportKeyErrors,
   moduleGateErrors,
   reexportErrors,
   selfImportErrors,
-} from './package-rules.mjs'
+} from './package-rules/package-rules.mjs'
 import { pieceFolderErrors } from './piece-folders/piece-folders.mjs'
-import { hookMirrorErrors, layerFolderErrors, srcLayoutErrors } from './structure-rules.mjs'
-import { arbitraryValueErrors, handwrittenTextErrors, pageClassErrors } from './web-rules.mjs'
+import {
+  hookMirrorErrors,
+  layerFolderErrors,
+  srcLayoutErrors,
+} from './structure-rules/structure-rules.mjs'
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url))
 

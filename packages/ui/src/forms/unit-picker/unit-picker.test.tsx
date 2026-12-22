@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
-import { Field } from '../field'
+import { Field } from '../field/field'
 import { UnitPicker } from './unit-picker'
 import {
   avatarOf,

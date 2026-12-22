@@ -4,11 +4,11 @@
 // SENTRY_ORG and SENTRY_PROJECT. Tokens are only passed to child processes through the environment.
 import { appendFileSync, readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { assertNoFakeProvider } from '../build/no-fake-provider.mjs'
-import { buildVersion } from '../build/spa-version.mjs'
-import { run } from './run.mjs'
-import { deployedSha, selectWorkers, staleReason, WORKERS } from './stale.mjs'
-import { deployMessage, deployWorker, removeMaps } from './worker.mjs'
+import { assertNoFakeProvider } from '../build/no-fake-provider/no-fake-provider.mjs'
+import { buildVersion } from '../build/spa-version/spa-version.mjs'
+import { run } from './deploy.run.mjs'
+import { deployedSha, selectWorkers, staleReason, WORKERS } from './deploy.stale.mjs'
+import { deployMessage, deployWorker, removeMaps } from './deploy.worker.mjs'
 
 export const ENVIRONMENTS = ['stg', 'prod']
 const USAGE = 'Usage: node scripts/deploy/deploy.mjs <stg|prod> [--all] [--allow-stale]'

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { parseArgs } from '../work-args.mjs'
+import { parseArgs } from '../work-args/work-args.mjs'
 import { checkReviewArgs, review } from './review.mjs'
 import { CONFIG, fakeIo, prResponses, REPO } from './review.test-support.mjs'
 

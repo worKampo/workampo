@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { UNIT_KIND_MAX, UNIT_NAME_MAX } from '#domain/companies/units/unit-name'
+import { UNIT_KIND_MAX, UNIT_NAME_MAX } from '#domain/companies/units/unit-name/unit-name'
 import { createUnitFormSchema } from './create-unit.form'
 
 const reasons = (input: { name: string; kind: string }) =>

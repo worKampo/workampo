@@ -1,4 +1,4 @@
-import { slashes } from '../work-test-support.mjs'
+import { slashes } from '../_shared/work-test-support.mjs'
 import { CONFIG } from './fixtures.mjs'
 
 export function fakeIo(responses, { env = {}, files = {} } = {}) {

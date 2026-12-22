@@ -3,14 +3,14 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { type Company, newSession, newSlug, valid } from './create-company.test-support'
 
 // Ticket #455, E5: a company's code is unique among companies; one another company holds is drawn again.
-// The seam is the domain rule `newAltKey` of `#domain/_shared/alt-key` (T4), which company creation
+// The seam is the domain rule `newAltKey` of `#domain/_shared/alt-key/alt-key` (T4), which company creation
 // calls: here it answers the codes a test scripts, then falls back to the real rule. Requests go through
 // `app.request` (`bindings`), on an app built from modules imported afresh, so they see the mock.
-type AltKeyModule = typeof import('#domain/_shared/alt-key')
+type AltKeyModule = typeof import('#domain/_shared/alt-key/alt-key')
 
 const draws = vi.hoisted(() => ({ scripted: [] as string[], count: 0 }))
 
-vi.mock('#domain/_shared/alt-key', async (original) => {
+vi.mock('#domain/_shared/alt-key/alt-key', async (original) => {
   const real = await original<AltKeyModule>()
 
   return {
@@ -41,7 +41,9 @@ const ALT_KEY = /^[BCDFGHJKLMNPRSTVWXYZ]{3}-[0-9]{4}$/
 
 // A code of the format that no other company is expected to hold: one in 8·10⁷, drawn by the real rule,
 // not the mock above.
-const { newAltKey: realNewAltKey } = await vi.importActual<AltKeyModule>('#domain/_shared/alt-key')
+const { newAltKey: realNewAltKey } = await vi.importActual<AltKeyModule>(
+  '#domain/_shared/alt-key/alt-key',
+)
 const freeCode = () => realNewAltKey()
 
 async function create(token: string) {

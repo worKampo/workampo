@@ -4,7 +4,10 @@ import i18next from 'i18next'
 import type { ApiClient } from '#app/use-cases/_shared/api-client'
 import { saveMyLanguage } from '#app/use-cases/access/session/update-me/update-me.hook'
 import { browserLanguage, switchLanguage } from '../_shared/i18n/i18n'
-import { deleteLanguageCookie, readLanguageCookie } from '../_shared/i18n/language-cookie'
+import {
+  deleteLanguageCookie,
+  readLanguageCookie,
+} from '../_shared/i18n/language-cookie/language-cookie'
 
 type Me = { language?: Language | null } | null
 

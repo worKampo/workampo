@@ -1,5 +1,5 @@
-import { TICKET2, TICKET2_DIR } from '../start/two-folders.test-support.mjs'
-import { MAIN, slashes, TICKET_DIR } from '../work-test-support.mjs'
+import { MAIN, slashes, TICKET_DIR } from '../_shared/work-test-support.mjs'
+import { TICKET2, TICKET2_DIR } from '../start/start.two-folders.test-support.mjs'
 
 export const BRANCH = 'feature/9-automation'
 export const HEAD = 'abc1230000000000000000000000000000000000'

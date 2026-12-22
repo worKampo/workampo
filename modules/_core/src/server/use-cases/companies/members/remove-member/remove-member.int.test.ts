@@ -1,9 +1,11 @@
 import { env } from 'cloudflare:workers'
 import { expectProblem } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
-import { type MembershipStatus, rejoinCheck } from '#domain/companies/permissions/membership'
+import {
+  type MembershipStatus,
+  rejoinCheck,
+} from '#domain/companies/permissions/membership/membership'
 import { addMember, type Company, unitsApi } from '../../units/units.test-support'
-import { northwindWithPeople } from '../members.northwind.test-support'
 import {
   accessesOf,
   allAccesses,
@@ -11,7 +13,8 @@ import {
   membershipOf,
   recording,
   shardMemberOf,
-} from '../members.test-support'
+} from '../_shared/members.test-support'
+import { northwindWithPeople } from '../_shared/northwind.test-support'
 import { finishRemoval, removeMember } from './remove-member.logic'
 
 // Ticket #74: removing a member, for #414 to call. removeMember sets the membership «leaving» in DB_GLOBAL

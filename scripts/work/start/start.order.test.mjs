@@ -1,9 +1,9 @@
 // Ticket 392: `start` refuses a ticket that is out of order (ADR-0094) and --out-of-order starts it on purpose.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { joined, refusal } from '../_shared/work-test-support.mjs'
 import { writeCalls } from '../test-support/fake-io.mjs'
 import { BRANCH_15, CONFIG, ISSUE_15, PROGRESS } from '../test-support/fixtures.mjs'
-import { joined, refusal } from '../work-test-support.mjs'
 import { start } from './start.mjs'
 import {
   effects,

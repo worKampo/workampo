@@ -1,9 +1,9 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import { strongestRole } from '#domain/companies/roles/strongest-role'
+import { strongestRole } from '#domain/companies/roles/strongest-role/strongest-role'
 import { assignmentRepo } from '../../_repo/assignment.d1.repo'
 import { companyProfileRepo } from '../../_repo/company-profile.d1.repo'
 import { unitRepo } from '../../_repo/unit.d1.repo'
-import { completeForCreator } from '../../creation/create-company/complete-in-shard.logic'
+import { completeForCreator } from '../../creation/create-company/create-company.complete-in-shard.logic'
 import { CompaniesError } from '../../errors'
 import type { CompanyVariables } from '../../require-member.middleware'
 

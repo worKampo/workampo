@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 import { newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
-import { buildVersion } from '../../../../../scripts/build/spa-version.mjs'
+import { buildVersion } from '../../../../../scripts/build/spa-version/spa-version.mjs'
 
 test.use({ locale: 'es-ES' })
 

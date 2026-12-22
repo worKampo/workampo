@@ -7,7 +7,7 @@ import {
   rateLimitKey,
   windowEnd,
   windowStart,
-} from './window'
+} from './window/window'
 
 // Counts this hit and answers whether the subject is now over its limit.
 export async function hitRateLimit(

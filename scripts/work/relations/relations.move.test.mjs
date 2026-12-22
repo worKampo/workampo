@@ -1,9 +1,9 @@
 // Ticket 441: `sub-issue <prd> <n> --move` changes the PRD of a ticket (replace_parent) (ADR-0094).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { refusal } from '../_shared/work-test-support.mjs'
 import { fakeIo, writeCalls } from '../test-support/fake-io.mjs'
 import { CONFIG } from '../test-support/fixtures.mjs'
-import { refusal } from '../work-test-support.mjs'
 import { subIssue } from './relations.mjs'
 
 const R = CONFIG.github.repository

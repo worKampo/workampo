@@ -5,12 +5,24 @@ import {
   providerHostErrors,
   rawEnvErrors,
   routerErrors,
-} from './api-rules.mjs'
+} from './api-rules/api-rules.mjs'
 import { conventionErrors } from './conventions.mjs'
-import { componentExportErrors, fileLengthErrors, privateComponentErrors } from './file-rules.mjs'
-import { exportPatternErrors, reexportErrors, selfImportErrors } from './package-rules.mjs'
-import * as rules from './structure-rules.mjs'
-import { arbitraryValueErrors, handwrittenTextErrors, pageClassErrors } from './web-rules.mjs'
+import {
+  arbitraryValueErrors,
+  handwrittenTextErrors,
+  pageClassErrors,
+} from './conventions.web-rules.mjs'
+import {
+  componentExportErrors,
+  fileLengthErrors,
+  privateComponentErrors,
+} from './file-rules/file-rules.mjs'
+import {
+  exportPatternErrors,
+  reexportErrors,
+  selfImportErrors,
+} from './package-rules/package-rules.mjs'
+import * as rules from './structure-rules/structure-rules.mjs'
 
 const DOMAINS = ['access']
 
@@ -148,7 +160,7 @@ test("a provider's host is named only in its adapter", () => {
 
   assert.deepEqual(
     providerHostErrors({
-      path: 'modules/_core/src/server/use-cases/access/identity/workos-provider.ts',
+      path: 'modules/_core/src/server/use-cases/access/identity/workos-provider/workos-provider.ts',
       text,
     }),
     [],

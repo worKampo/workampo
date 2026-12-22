@@ -1,14 +1,14 @@
 import { createLazyRoute, createRoute, notFound, redirect } from '@tanstack/react-router'
 import { lazy } from 'react'
-import { errorKeyOf } from '#app/use-cases/_shared/error-key'
+import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
 import { meQueryOptions, replaceSession } from '#app/use-cases/access/me.hook'
 import { companyContextQueryOptions } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
-import { RouteLoader, rootRoute } from '../../_shared/router/root-route'
+import { RouteLoader, rootRoute } from '../../_shared/router/_shared/root-route'
 import { syncLanguage } from '../../access/language'
 
 // Loaded only when a 403 comes: the signed-in shell's initial JS has a budget.
 const CompanyForbidden = lazy(() =>
-  import('./company-shell/company-forbidden.page').then(({ CompanyForbidden }) => ({
+  import('./company-shell/_shared/company-forbidden.page').then(({ CompanyForbidden }) => ({
     default: CompanyForbidden,
   })),
 )
@@ -89,7 +89,7 @@ const companySubpageRoute = createRoute({
   path: '$',
   staticData: { help: false, link: false },
 }).lazy(() =>
-  import('./company-home/company-page-not-found.page').then(({ CompanyPageNotFoundPage }) =>
+  import('./company-home/_shared/company-page-not-found.page').then(({ CompanyPageNotFoundPage }) =>
     createLazyRoute('/c/$slug/$')({ component: CompanyPageNotFoundPage }),
   ),
 )

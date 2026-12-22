@@ -1,6 +1,6 @@
 import { globalDb } from '@workampo/server/db/d1-global-db'
 import { eq, ne } from 'drizzle-orm'
-import type { SystemRoles } from '#domain/companies/permissions/can'
+import type { SystemRoles } from '#domain/companies/permissions/can/can'
 import { rolePermissions, roles as systemRoleRows } from '#server/db/schema/global-roles.d1'
 
 // shortcut: the system roles change only by migration, which lands before the code that reads them; kept per

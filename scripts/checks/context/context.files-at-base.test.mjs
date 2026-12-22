@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { context, failure } from './test-support.mjs'
+import { context, failure } from './_shared/test-support.mjs'
 
 // Ticket #505: `filesAtBase(folder)` gives the analysis of added migrations the database folder at
 // the merge base: every entry directly in the folder (`git ls-tree -z <merge base> -- <folder>/`,

@@ -1,8 +1,8 @@
 import { type ListQuery, listQueryParams } from '@workampo/protocol/list-query'
 import type { z } from 'zod'
-import type { makeCreateCompanySchema } from '#domain/companies/creation/create-company'
+import type { makeCreateCompanySchema } from '#domain/companies/creation/create-company/create-company'
 import type { ApiClient } from '../../_shared/api-client'
-import { send } from '../../_shared/api-error'
+import { send } from '../../_shared/api-error/api-error'
 
 type SlugRoute = ApiClient['api']['t'][':slug']
 type CreateCompanyInput = z.input<ReturnType<typeof makeCreateCompanySchema>>

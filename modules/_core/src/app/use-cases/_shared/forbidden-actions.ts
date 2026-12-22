@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query'
-import { ApiError } from './api-error'
+import { ApiError } from './api-error/api-error'
 
 const isForbidden = (error: unknown) => error instanceof ApiError && error.status === 403
 // A member whose every unit is off: any request of that company answers it, whatever asked.

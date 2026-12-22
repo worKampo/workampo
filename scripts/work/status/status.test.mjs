@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { nextStep } from '../board/ticket-fields.mjs'
+import { nextStep } from '../board/board.ticket-fields.mjs'
 import { orderResponses, prd } from '../start/start.test-support.mjs'
-import { CONFIG2, foldersOf, technicalPrd } from '../start/two-folders.test-support.mjs'
+import { CONFIG2, foldersOf, technicalPrd } from '../start/start.two-folders.test-support.mjs'
 import { fakeIo } from '../test-support/fake-io.mjs'
 import {
   BOARD,

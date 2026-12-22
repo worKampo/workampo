@@ -1,8 +1,8 @@
 import { onlineManager, QueryClient } from '@tanstack/react-query'
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
-import { fakeApi } from '../../../_shared/testing/fake-api'
-import { hookWrapper } from '../../../_shared/testing/hook-wrapper'
+import { fakeApi } from '../../../_shared/testing/_shared/fake-api'
+import { hookWrapper } from '../../../_shared/testing/_shared/hook-wrapper'
 import { ME_QUERY_KEY } from '../../_api/query-keys'
 import { saveMyLanguage, useUpdateMe } from './update-me.hook'
 

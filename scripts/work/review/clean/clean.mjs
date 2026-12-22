@@ -3,7 +3,7 @@
 // `--reviewer-clean security <sha>`, that its security pass was. `pnpm work merge` reads them back; a
 // new push invalidates them.
 import { assertIdentity } from '../../github/identity.mjs'
-import { ghList, isAuthor } from '../reviewers.mjs'
+import { ghList, isAuthor } from '../review.reviewers.mjs'
 
 export const CLEAN_USAGE =
   '--reviewer-clean [security] <sha> needs the full SHA of the head the reviewer saw.'

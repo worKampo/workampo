@@ -17,7 +17,7 @@
   // Daily at 03:00 UTC: deletes rate-limit counters whose window has ended.
   "triggers": { "crons": ["0 3 * * *"] },
   // The fake identity provider exists only in this local bundle; stg and prod compile it out and
-  // scripts/build/no-fake-provider.mjs fails their build if it is there (ADR-0029).
+  // scripts/build/no-fake-provider/no-fake-provider.mjs fails their build if it is there (ADR-0029).
   "define": { "__ALLOW_FAKE_IDENTITY__": "true" },
   // Local test values. In stg and prod the thresholds are Cloudflare secrets (AGENTS.md "No entra")
   // and IDENTITY_PROVIDER is absent, so the real provider is the only one there. Hence wrangler's
@@ -50,7 +50,7 @@
   ],
   "kv_namespaces": [{ "binding": "LANDINGS", "id": "local-landings" }],
   // The copies of a person's and a company's data in each shard, and the dead letters the daily
-  // reconcile replays (ADR-0096). Names, not IDs: scripts/cloudflare/provision.mjs creates them.
+  // reconcile replays (ADR-0096). Names, not IDs: scripts/cloudflare/provision/provision.mjs creates them.
   "queues": {
     "producers": [{ "binding": "COPIES", "queue": "copies-local" }],
     "consumers": [
@@ -59,7 +59,7 @@
     ]
   },
   // Bindings and vars are not inherited: each environment repeats them.
-  // IDs printed by scripts/cloudflare/provision.mjs (EU jurisdiction); they are not secrets (ADR-0045).
+  // IDs printed by scripts/cloudflare/provision/provision.mjs (EU jurisdiction); they are not secrets (ADR-0045).
   "env": {
     "stg": {
       "name": "app-stg",

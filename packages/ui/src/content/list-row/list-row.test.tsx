@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
-import { CardList } from './card-list'
-import { ListRowLink } from './list-row-link'
+import { CardList } from './list-row.card-list'
+import { ListRowLink } from './list-row.link'
 
 it('a row link is named by its title, described by its secondary line, with a decorative chevron', () => {
   render(

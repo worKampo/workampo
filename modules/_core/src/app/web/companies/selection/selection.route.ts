@@ -1,8 +1,8 @@
 import { createLazyRoute, createRoute, redirect } from '@tanstack/react-router'
-import { errorKeyOf } from '#app/use-cases/_shared/error-key'
+import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
 import { meQueryOptions, replaceSession } from '#app/use-cases/access/me.hook'
 import { myCompaniesQueryOptions } from '#app/use-cases/companies/selection/list-my-companies/list-my-companies.hook'
-import { rootRoute } from '../../_shared/router/root-route'
+import { rootRoute } from '../../_shared/router/_shared/root-route'
 import { syncLanguage } from '../../access/language'
 
 export const companyPickerRoute = createRoute({
@@ -29,7 +29,9 @@ export const companyPickerRoute = createRoute({
 }).lazy(() =>
   Promise.all([
     import('./company-picker/company-picker.page'),
-    import('../../_shared/account-menu/card-screen-account').then((m) => m.preloadAccountMenu()),
+    import('../../_shared/account-menu/account-menu.card-screen-account').then((m) =>
+      m.preloadAccountMenu(),
+    ),
   ]).then(([{ CompanyPickerPage }]) =>
     createLazyRoute('/companies')({ component: CompanyPickerPage }),
   ),

@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { TopbarCompany } from './items/topbar-company'
+import { TopbarCompany } from './items/_shared/topbar-company'
 import {
   ABOUT,
   floating,
@@ -8,8 +8,8 @@ import {
   precedes,
   rail,
   tabTo,
-} from './test-support/fixtures.test-support'
-import { renderShell } from './test-support/render.test-support'
+} from './test-support/_shared/fixtures.test-support'
+import { renderShell } from './test-support/_shared/render.test-support'
 
 afterEach(() => {
   vi.useRealTimers()

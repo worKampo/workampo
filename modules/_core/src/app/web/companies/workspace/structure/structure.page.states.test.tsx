@@ -3,8 +3,8 @@ import { act, cleanup, configure, screen, waitFor, within } from '@testing-libra
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../../_shared/i18n/i18n'
-import { renderApp } from '../../../_shared/testing/render-app'
-import { warmAppBeforeAll } from '../../../_shared/testing/warm-app'
+import { renderApp } from '../../../_shared/testing/_shared/render-app'
+import { warmAppBeforeAll } from '../../../_shared/testing/_shared/warm-app'
 import { structureApi } from './structure.page.test-support'
 
 // Ticket #73: what the Estructura page keeps and shows while a request is pending or has failed.

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { MAIN, slashes, TICKET_DIR } from '../_shared/work-test-support.mjs'
 import { CONFIG } from '../test-support/fixtures.mjs'
-import { MAIN, slashes, TICKET_DIR } from '../work-test-support.mjs'
 import { joined, movesFolder, said, untouched } from './verify.checks.test-support.mjs'
 import { verify } from './verify.mjs'
 import { BRANCH, HEAD, MARK, OLDER, TICKET, verifyIo } from './verify.test-support.mjs'

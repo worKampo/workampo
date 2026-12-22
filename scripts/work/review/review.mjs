@@ -5,12 +5,12 @@
 import { isBackupNeeded, isProposing } from '../sourcery/lines.mjs'
 import { readSize } from '../sourcery/size.mjs'
 import { CLEAN_USAGE, reviewerClean } from './clean/clean.mjs'
-import { recordLocalPass } from './clean/local-pass.mjs'
-import { reply } from './reply.mjs'
-import { reviewReport } from './report.mjs'
-import { CODEQL, CODERABBIT, ghList, SOURCERY } from './reviewers.mjs'
-import { openAlerts } from './threads.mjs'
-import { poll, ticketSize } from './wait.mjs'
+import { recordLocalPass } from './clean/local-pass/local-pass.mjs'
+import { reply } from './review.reply.mjs'
+import { reviewReport } from './review.report.mjs'
+import { CODEQL, CODERABBIT, ghList, SOURCERY } from './review.reviewers.mjs'
+import { openAlerts } from './review.threads.mjs'
+import { poll, ticketSize } from './wait/wait.mjs'
 
 const WAIT_STEP_MS = 30_000
 const WAIT_TRIES = 40

@@ -4,7 +4,7 @@
 
 import { mainFolder } from '../../workspace/workspace.mjs'
 import { fetchRef } from '../github/push.mjs'
-import { actor } from '../github-cli.mjs'
+import { actor } from '../github-cli/github-cli.mjs'
 
 // True once master is on origin/master (or would be, on a dry run); false when it is left as it is.
 export function syncMaster(io, { args, config }) {

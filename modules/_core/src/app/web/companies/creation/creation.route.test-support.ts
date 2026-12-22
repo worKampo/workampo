@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { problem } from '../../_shared/testing/render-app'
+import { problem } from '../../_shared/testing/_shared/render-app'
 
 export type Created = { url: string; body: unknown; key: string | null }
 

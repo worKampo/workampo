@@ -6,7 +6,7 @@ import {
 } from '@workampo/server/testing/api-requests'
 import { expect, it } from 'vitest'
 import { countUsers, expectNoSession, me, sessionCookie } from '../../access.test-support'
-import { FAKE_EXPIRED_CODE, FAKE_VALID_CODE } from '../../identity/fake-identities'
+import { FAKE_EXPIRED_CODE, FAKE_VALID_CODE } from '../../identity/_shared/fake-identities'
 
 // Thresholds are environment variables (AGENTS.md "No entra"): try until the limit shows up.
 const MAX_TRIES = 100

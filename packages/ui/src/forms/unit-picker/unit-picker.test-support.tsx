@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { useState } from 'react'
 import { expect, onTestFinished, vi } from 'vitest'
-import { avatarInitials } from '../../content/avatar-initials'
+import { avatarInitials } from '../../content/avatar-initials/avatar-initials'
 import {
   UnitPicker,
   type UnitPickerLabels,

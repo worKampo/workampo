@@ -1,8 +1,8 @@
 import { createLazyRoute, createRoute, redirect } from '@tanstack/react-router'
 import { meQueryOptions } from '#app/use-cases/access/me.hook'
 import { type AccessErrorCode, isAccessErrorCode } from '#domain/access/errors'
-import { safeReturnTo } from '#domain/access/sign-in/return-to'
-import { rootRoute } from '../../_shared/router/root-route'
+import { safeReturnTo } from '#domain/access/sign-in/return-to/return-to'
+import { rootRoute } from '../../_shared/router/_shared/root-route'
 import { syncLanguage } from '../language'
 
 declare module '@tanstack/react-router' {

@@ -4,7 +4,7 @@ import { TOKEN } from '../test-support/fake-io.mjs'
 import { CONFIG, ISSUE_15 } from '../test-support/fixtures.mjs'
 import { pr } from './pr.mjs'
 import { prFakeIo, prResponses } from './pr.test-support.mjs'
-import { preflightErrors } from './pr-text.mjs'
+import { preflightErrors } from './pr-text/pr-text.mjs'
 
 // Note 553: every failure of what pr asks is said in one run, before anything changes.
 const ran = (io, words) => io.calls.some((call) => words.every((word) => call.includes(word)))

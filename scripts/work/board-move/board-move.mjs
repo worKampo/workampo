@@ -1,9 +1,9 @@
-import { positionCard, readBoardCards } from '../board/board-cards.mjs'
-import { boardIo, moveCard } from '../board/move-card.mjs'
-import { afterProblems, anchorByRank, isInPlace } from '../board/place.mjs'
-import { followTicket } from '../board/prd-card.mjs'
-import { actor, viewIssue } from '../github-cli.mjs'
-import { rankOf, readTicketOrder } from '../order/ticket-order.mjs'
+import { positionCard, readBoardCards } from '../board/_shared/board-cards.mjs'
+import { boardIo, moveCard } from '../board/_shared/move-card.mjs'
+import { afterProblems, anchorByRank, isInPlace } from '../board/place/place.mjs'
+import { followTicket } from '../board/prd-card/prd-card.mjs'
+import { actor, viewIssue } from '../github-cli/github-cli.mjs'
+import { rankOf, readTicketOrder } from '../order/ticket-order/ticket-order.mjs'
 
 // The columns that follow the order of ADR-0094: a card moved there without options takes its place in it.
 export const ORDERED_COLUMNS = ['Ready', 'Backlog']

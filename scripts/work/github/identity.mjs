@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { tryRun } from '../github-cli.mjs'
+import { tryRun } from '../github-cli/github-cli.mjs'
 
 // Returns what is wrong, each with the command that fixes it; empty when the identity is right.
 export function checkIdentity(config, io) {

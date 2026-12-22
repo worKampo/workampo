@@ -60,7 +60,7 @@ test('readingFor: the size is decided, so no "Flow by size"; the PR review only 
 })
 
 // reading.mjs is pure: a section runs from its heading to the line before the next heading of the same or higher level.
-const READING = '../reading/reading.mjs'
+const READING = '../_shared/reading.mjs'
 const readingFor = async (input) => {
   const { readingFor: read } = await import(READING)
   return read({ readFile: (path) => READING_FILES[path], ...input })

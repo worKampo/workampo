@@ -2,13 +2,13 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { LANGUAGES } from '@workampo/i18n'
 import { useEffect, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
-import { ApiError } from '#app/use-cases/_shared/api-error'
-import { errorKey, errorKeyOf } from '#app/use-cases/_shared/error-key'
+import { ApiError } from '#app/use-cases/_shared/api-error/api-error'
+import { errorKey, errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
 import { useMe } from '#app/use-cases/access/me.hook'
 import { useCheckSlug } from '#app/use-cases/companies/creation/check-slug/check-slug.hook'
 import { createCompanyFormSchema } from '#app/use-cases/companies/creation/create-company/create-company.form'
 import { useCreateCompany } from '#app/use-cases/companies/creation/create-company/create-company.hook'
-import { proposeSlug, type SlugProblem, slugProblem } from '#domain/_shared/slug'
+import { proposeSlug, type SlugProblem, slugProblem } from '#domain/_shared/slug/slug'
 
 const CHECK_DELAY_MS = 300
 
