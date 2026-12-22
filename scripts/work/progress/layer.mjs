@@ -1,6 +1,7 @@
-// `pnpm work progress` with no PR number (note 618): the close of a layer before the PR. It shows the
-// PR's title from .work/pr-<n>.md with its length, warns when the file, its title or its summary is
-// missing, so `pnpm work pr` never fails on them, and prints the PR size.
+// `pnpm work progress` with no PR number (note 618): the close of a layer before the PR. It runs the
+// checks that only `pnpm work pr` ran before (knip, the JS budget), shows the PR's title from
+// .work/pr-<n>.md with its length, warns when the file, its title or its summary is missing, so
+// `pnpm work pr` never fails on them, and prints the PR size. A failed check fails it, at the end.
 import { showSize } from '../coderabbit/size.mjs'
 import { ticketFromBranch } from '../github-cli.mjs'
 import { readPrFile } from '../pr/pr-temporaries.mjs'
@@ -27,12 +28,32 @@ export function prFileReport(file, number) {
   return { lines, warnings }
 }
 
+// What failed late, on a rerun of the whole `pnpm check` (T#74): run at the close of every layer.
+// The budget is the web build's own step (apps/web), cached by turbo while nothing changed.
+export const LAYER_CHECKS = [
+  { name: 'unused code', command: 'node', args: ['scripts/checks/knip.mjs'] },
+  {
+    name: 'JS budget',
+    command: 'pnpm',
+    args: ['exec', 'turbo', 'run', 'build', '--filter=@workampo/web'],
+  },
+]
+
 export function layerProgress(io) {
   const branch = io.run('git', ['branch', '--show-current']).trim()
   const number = ticketFromBranch(branch)
   if (!number) throw new Error(`"${branch}" is not a ticket branch: pnpm work resume <n> first.`)
+  const failed = []
+  for (const { name, command, args } of LAYER_CHECKS)
+    try {
+      io.run(command, args)
+      io.log(`✓ ${name}`)
+    } catch (error) {
+      failed.push(`✗ ${name}: ${error.message}`)
+    }
   const { lines, warnings } = prFileReport(readPrFile(io, number), number)
   for (const line of lines) io.log(line)
   for (const warning of warnings) io.warn(warning)
   showSize(io)
+  if (failed.length) throw new Error(failed.join('\n'))
 }

@@ -129,3 +129,13 @@ test('a shared test file (setup, Vitest config, _shared/testing, CSS) runs the w
     assert.ok(!steps.some((step) => step.name === 'tests related to the staged files'), file)
   }
 })
+
+test('a staged migration runs db:backward-compat last, a commit without one does not', () => {
+  const migration = 'packages/db/migrations/global.d1/0042-units.sql'
+  assert.deepEqual(preCommitSteps([migration], { exists: () => true }).at(-1), {
+    name: 'backward compatibility',
+    command: 'node',
+    args: ['scripts/db/backward-compat.mjs'],
+  })
+  assert.ok(!names(['packages/db/seed/global/0001-access.sql']).includes('backward compatibility'))
+})

@@ -25,8 +25,9 @@ ${VERIFY_HELP}
 ${RUN_HELP}
 ${REVIEW_HELP}
 ${MERGE_HELP}
-  progress                Before the PR, at the close of each layer: show the PR title of .work/pr-<n>.md with
-                          its length (warn when the file, its title or its summary is missing), then the PR size
+  progress                Before the PR, at the close of each layer: run knip and the JS budget, show the PR title
+                          of .work/pr-<n>.md with its length (warn when the file, its title or its summary is
+                          missing), then the PR size
   progress <pr> --body-file <f> [--json] [--dry-run]
                           From pnpm work pr on: edit the App's newest "# Progress" comment on the PR, or post the first; then print
                           the PR size
