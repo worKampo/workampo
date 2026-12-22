@@ -1,12 +1,11 @@
-// Over 300 lines: the tests of the five files of scripts/observation/, kept whole since a test file is not code.
+// Over 300 lines: the tests of the five files of scripts/observation/ but the network reads, kept whole since a test file is not code.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { createServer } from 'node:http'
 import { test } from 'node:test'
 import { pendingDeploys } from './deploys.mjs'
 import { NOTHING_DEPLOYED, retriesClose, successTime, verdictFor } from './observation-check.mjs'
 import { buildComment, healthSignal, judge, sentrySignal, uptimeSignal } from './signals.mjs'
-import { fetchJson, readHealth, readSentry, sentryQuery, uptimeRange } from './sources.mjs'
+import { sentryQuery, uptimeRange } from './sources.mjs'
 import { marker, observationAuthors, ticketAction, verdictStep } from './tickets.mjs'
 
 const config = { github: { account: 'workampo-dev', agentsApp: { name: 'workampo-agents' } } }
@@ -284,81 +283,6 @@ test('an UptimeRobot error never puts request data in the public comment', () =>
   assert.equal(signal.ok, false)
   assert.ok(!signal.text.includes(key))
   assert.match(signal.text, /invalid_parameter/)
-})
-
-async function redirectingServer(fn) {
-  const hits = []
-  const server = createServer((req, res) => {
-    hits.push(req.url)
-    if (req.url === '/') res.writeHead(302, { Location: '/other' }).end()
-    else res.writeHead(200, { 'Content-Type': 'application/json' }).end('{"sha":"bbb"}')
-  })
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
-  try {
-    return { result: await fn(`http://127.0.0.1:${server.address().port}/`), hits }
-  } finally {
-    server.close()
-  }
-}
-
-test('fetchJson does not follow a redirect', async () => {
-  const { result, hits } = await redirectingServer((url) => fetchJson(url, { method: 'POST' }))
-  assert.deepEqual(result, { error: 'request failed' })
-  assert.deepEqual(hits, ['/'])
-})
-
-test('readHealth follows a redirect', async () => {
-  const { result, hits } = await redirectingServer(readHealth)
-  assert.deepEqual(result, { sha: 'bbb' })
-  assert.deepEqual(hits, ['/', '/other'])
-})
-
-async function readHealthOf(body) {
-  const server = createServer((_, res) =>
-    res.writeHead(200, { 'Content-Type': 'application/json' }).end(body),
-  )
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
-  try {
-    return await readHealth(`http://127.0.0.1:${server.address().port}/`)
-  } finally {
-    server.close()
-  }
-}
-
-test('readHealth reports a JSON body without a usable sha as "no sha in the body"', async () => {
-  for (const body of ['null', '{}', '{"sha":42}', '"ok"', '{"sha":""}', '{"sha":"  "}'])
-    assert.deepEqual(await readHealthOf(body), { error: 'no sha in the body' }, body)
-})
-
-test('readHealth reports a body that is not JSON as a read error, not as a missing sha', async () => {
-  const result = await readHealthOf('not json')
-  assert.ok(result.error && result.error !== 'no sha in the body', JSON.stringify(result))
-})
-
-test('a prod environment with no events in Sentry has no new issues; a 404 without it is an error', async () => {
-  const env = { SENTRY_READ_TOKEN: 't', SENTRY_ORG: 'o' }
-  const fake = (...responses) => {
-    const urls = []
-    return {
-      urls,
-      get: async (url) => {
-        urls.push(url)
-        return responses.shift()
-      },
-    }
-  }
-
-  const noEnv = fake({ error: 'HTTP 404' }, { body: [{ shortId: 'X-1' }] })
-  assert.deepEqual(await readSentry(env, { deploy, get: noEnv.get }), { issues: [] })
-  assert.ok(noEnv.urls[0].includes('environment=prod'))
-  assert.ok(!noEnv.urls[1].includes('environment='))
-
-  const badOrg = fake({ error: 'HTTP 404' }, { error: 'HTTP 404' })
-  assert.deepEqual(await readSentry(env, { deploy, get: badOrg.get }), { error: 'HTTP 404' })
-
-  const down = fake({ error: 'HTTP 500' })
-  assert.deepEqual(await readSentry(env, { deploy, get: down.get }), { error: 'HTTP 500' })
-  assert.equal(down.urls.length, 1)
 })
 
 // A ticket with more PRs to come (label pr:more): the window judged one of its PRs, not the ticket.

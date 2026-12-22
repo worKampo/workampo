@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url'
 
 export const name = 'Duplicated .tsx'
 const ROOT = fileURLToPath(new URL('../../..', import.meta.url))
-const CLI = fileURLToPath(new URL('../../../node_modules/jscpd/run-jscpd.js', import.meta.url))
+// Resolved from here, not as a path: it holds wherever this file sits.
+const CLI = fileURLToPath(import.meta.resolve('jscpd/run-jscpd.js'))
 
 export function duplicationWarnings(report) {
   const where = (f) => `${f.name.replaceAll('\\', '/')}:${f.start}-${f.end}`

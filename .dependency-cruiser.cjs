@@ -116,10 +116,14 @@ module.exports = {
     },
     {
       name: 'no-domain-internals',
-      comment: 'A domain only uses the top-level files of another domain (ADR-0098).',
+      comment:
+        "A domain only uses the top-level files of another domain: in a piece's folder, the piece's own file, and the files of the domain's _shared/ (ADR-0098, ADR-0106).",
       severity: 'error',
       from: { path: '^(apps|packages)/([^/]+)/src/([^_/][^/]*)/' },
-      to: { path: '^$1/$2/src/[^_/][^/]*/.+/', pathNot: '^$1/$2/src/$3/' },
+      to: {
+        path: '^$1/$2/src/[^_/][^/]*/.+/',
+        pathNot: ['^$1/$2/src/$3/', '^$1/$2/src/[^_/][^/]*/(?:_shared/[^/]+|([^/]+)/\\1\\.tsx?)$'],
+      },
     },
     {
       name: 'shared-not-from-domains-in-a-module',
@@ -171,7 +175,7 @@ module.exports = {
         'Only the sentry-* files of packages/server/src/error-tracking/ import a Sentry package (ADR-0098).',
       severity: 'error',
       from: {
-        pathNot: '^packages/server/src/error-tracking/sentry-[^/]+\\.ts$',
+        pathNot: '^packages/server/src/(?:error-tracking/)?sentry-[^/]+\\.ts$',
       },
       to: { path: '(^|node_modules/)@sentry/' },
     },
@@ -206,7 +210,7 @@ module.exports = {
       },
       to: {
         path: '\\.page\\.tsx$',
-        pathNot: ['^$1/[^/]+\\.page\\.tsx$', '^$1/[^/]+/[^/]+\\.page\\.tsx$'],
+        pathNot: ['^$1/[^/]+\\.page\\.tsx$', '^$1/[^/]+/(?:_shared/)?[^/]+\\.page\\.tsx$'],
       },
     },
     {
@@ -270,8 +274,8 @@ module.exports = {
       to: {
         path: ['(^|node_modules/)drizzle-orm(/|$)', '^packages/server/src/db/'],
         pathNot: [
-          '^packages/server/src/db/[^/]+-error\\.ts$',
-          '^packages/server/src/db/global-db-env\\.ts$',
+          '^packages/server/src/db/(?:_shared/)?[^/]+-error\\.ts$',
+          '^packages/server/src/db/(?:_shared/)?global-db-env\\.ts$',
         ],
       },
     },
