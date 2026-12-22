@@ -1,0 +1,59 @@
+import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import { checkMemberRemoval } from '#domain/companies/permissions/member-removal'
+import { accessTargetRepo } from '../../_repo/members/access-target.d1.repo'
+import { membershipWritesRepo } from '../../_repo/members/membership-writes.d1.repo'
+import { shardMemberWritesRepo } from '../../_repo/members/shard-member-writes.d1.repo'
+import { CompaniesError } from '../../errors'
+import { now } from '../../units/unit-scope.logic'
+import type { Caller } from '../access-change.logic'
+
+// Removing a person from the company (#594), for #414 to call, in two steps (ADR-0072, decision 4 of #74).
+// removeMember sets the membership «leaving» in DB_GLOBAL first, which cuts every access at once, then the shard
+// member. finishRemoval, the shard's cleanup, deletes their accesses created before that instant and the member
+// in one batch, then the membership: the person is «removed». It can be retried: it repeats only what is missing.
+// Who relaunches a cleanup that failed is #414's.
+
+const OWNER = 'owner'
+
+// The rules first, from one read of the shard (the same as removing each of their accesses, E13–E15), then the two
+// writes, DB_GLOBAL first, with one instant. Someone already leaving keeps the instant they started, and nothing
+// moves. Three calls; with requireMember's two, five.
+export async function removeMember(
+  env: GlobalDbEnv,
+  { company, memberId }: { company: Caller; memberId: string },
+) {
+  const { tenantId, shardId } = company.company
+  const read = await (await accessTargetRepo(env, shardId)).readMember({ tenantId, memberId })
+  if (read.member === undefined) throw new CompaniesError('companies.not_found')
+  const verdict = checkMemberRemoval(
+    { memberId: company.company.memberId, access: company.access },
+    {
+      memberId,
+      isOwner: read.accesses.some((access) => access.roleKey === OWNER),
+      accessPaths: read.accesses.map((access) => access.unitPath),
+    },
+  )
+  if (!verdict.ok) throw new CompaniesError(verdict.code)
+
+  const leaving = { tenantId, at: now(), by: company.userId }
+  await membershipWritesRepo(env).setLeaving({ ...leaving, id: memberId })
+  await (await shardMemberWritesRepo(env, shardId)).setLeaving({ ...leaving, memberId })
+}
+
+// The cleanup of someone leaving, from the instant DB_GLOBAL says they started: nothing when they are not leaving
+// (never removed, or already removed). Three calls.
+export async function finishRemoval(
+  env: GlobalDbEnv,
+  { tenantId, shardId, memberId }: { tenantId: string; shardId: string; memberId: string },
+) {
+  const memberships = membershipWritesRepo(env)
+  const leaving = await memberships.leaving({ id: memberId, tenantId })
+  if (leaving === undefined) return
+  await (await shardMemberWritesRepo(env, shardId)).finishRemoval({
+    tenantId,
+    memberId,
+    before: leaving.at,
+    by: leaving.by,
+  })
+  await memberships.remove({ id: memberId, tenantId })
+}

@@ -50,16 +50,14 @@ export function membershipWritesRepo(env: { DB_GLOBAL: D1Database }) {
           .returning({ id: memberships.id })
       ).length > 0,
 
-    // The instant the membership started leaving (#594: the cleanup deletes only what was created before it);
-    // undefined when it is not leaving, or gone.
-    leavingSince: async (key: MembershipKey) =>
-      (
-        await db
-          .select({ since: memberships.updatedAt })
-          .from(memberships)
-          .where(and(ofCompany(key), eq(memberships.status, 'leaving')))
-          .get()
-      )?.since,
+    // When and by whom the membership started leaving (#594: the cleanup deletes only what was created before
+    // that instant); undefined when it is not leaving, or gone.
+    leaving: (key: MembershipKey): Promise<Stamp | undefined> =>
+      db
+        .select({ at: memberships.updatedAt, by: memberships.updatedBy })
+        .from(memberships)
+        .where(and(ofCompany(key), eq(memberships.status, 'leaving')))
+        .get(),
 
     // Deletes the membership once its removal ended: the person is out of the company («removed»). Only a leaving
     // one, so a stray cleanup never removes someone active.

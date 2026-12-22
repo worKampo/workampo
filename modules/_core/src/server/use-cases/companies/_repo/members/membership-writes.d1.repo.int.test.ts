@@ -4,7 +4,7 @@ import { addMember, ownCompany } from '../../units/units.test-support'
 import { membershipWritesRepo } from './membership-writes.d1.repo'
 
 // Tickets #591 and #594: the writes on a membership in DB_GLOBAL: the copy of the main role, the membership
-// «leaving», the instant it started leaving, and its removal, only once it is leaving (a stray cleanup never
+// «leaving», when and by whom it started leaving, and its removal, only once it is leaving (a stray cleanup never
 // removes an active member). Each stays inside its company and says whether it wrote.
 
 // The member's row of the company in DB_GLOBAL.
@@ -136,15 +136,18 @@ describe('memberRepo.remove', () => {
     })
 })
 
-describe('memberRepo.leavingSince', () => {
-  it('@id:companies-74-18 is the instant setLeaving wrote, which a second setLeaving does not move', async () => {
+describe('membershipRepo.leaving', () => {
+  it('@id:companies-74-18 is the instant and the user setLeaving wrote, which a second setLeaving does not move', async () => {
     const { owner, company, bea } = await companyWithBea()
     const repo = membershipWritesRepo(env)
     const leaving = { id: bea.memberId, tenantId: company.id, by: owner.userId }
     await repo.setLeaving({ ...leaving, at: LATER })
     await repo.setLeaving({ ...leaving, at: LATEST })
 
-    expect(await repo.leavingSince({ id: bea.memberId, tenantId: company.id })).toBe(LATER)
+    expect(await repo.leaving({ id: bea.memberId, tenantId: company.id })).toEqual({
+      at: LATER,
+      by: owner.userId,
+    })
   })
 
   it('is undefined for an active membership, one of another company, or none', async () => {
@@ -152,14 +155,10 @@ describe('memberRepo.leavingSince', () => {
     const other = await ownCompany('Contoso')
     const repo = membershipWritesRepo(env)
 
-    expect(await repo.leavingSince({ id: bea.memberId, tenantId: company.id })).toBeUndefined()
+    expect(await repo.leaving({ id: bea.memberId, tenantId: company.id })).toBeUndefined()
     await repo.setLeaving({ id: bea.memberId, tenantId: company.id, at: LATER, by: owner.userId })
-    expect(
-      await repo.leavingSince({ id: bea.memberId, tenantId: other.company.id }),
-    ).toBeUndefined()
-    expect(
-      await repo.leavingSince({ id: crypto.randomUUID(), tenantId: company.id }),
-    ).toBeUndefined()
+    expect(await repo.leaving({ id: bea.memberId, tenantId: other.company.id })).toBeUndefined()
+    expect(await repo.leaving({ id: crypto.randomUUID(), tenantId: company.id })).toBeUndefined()
   })
 
   it('is undefined once the membership is removed', async () => {
@@ -168,6 +167,6 @@ describe('memberRepo.leavingSince', () => {
     await repo.setLeaving({ id: bea.memberId, tenantId: company.id, at: LATER, by: owner.userId })
     await repo.remove({ id: bea.memberId, tenantId: company.id })
 
-    expect(await repo.leavingSince({ id: bea.memberId, tenantId: company.id })).toBeUndefined()
+    expect(await repo.leaving({ id: bea.memberId, tenantId: company.id })).toBeUndefined()
   })
 })

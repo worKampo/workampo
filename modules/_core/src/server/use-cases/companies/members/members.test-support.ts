@@ -4,29 +4,7 @@ import type { Company } from '../units/units.test-support'
 import type { Caller } from './access-change.logic'
 
 // Tickets #593 and #594: the logic of giving, changing and removing accesses and of removing a member, which no
-// route calls yet (#413 and #414 will), and the rows of both databases its tests read. Removing a member does not
-// exist yet (#594): it is loaded at run time, so its tests compile and only their `it.fails` tests fail until it
-// does. Its implementer turns the loader into a plain import, and keeps the calls below as the one place to adapt
-// if the final signatures differ from these.
-
-type RemoveMember = (
-  dbs: typeof env,
-  input: { company: Caller; memberId: string },
-) => Promise<unknown>
-type FinishRemoval = (
-  dbs: typeof env,
-  input: { tenantId: string; shardId: string; memberId: string },
-) => Promise<unknown>
-
-async function load<T>(path: string): Promise<T> {
-  const module: T = await import(/* @vite-ignore */ path)
-  return module
-}
-
-export const loadRemoveMember = () =>
-  load<{ removeMember: RemoveMember; finishRemoval: FinishRemoval }>(
-    './remove-member/remove-member.logic',
-  )
+// route calls yet (#413 and #414 will), and the rows of both databases its tests read.
 
 // The company as the logic receives it, called by `person`: what requireMember leaves on the request, and the
 // person's user, who stamps the writes.

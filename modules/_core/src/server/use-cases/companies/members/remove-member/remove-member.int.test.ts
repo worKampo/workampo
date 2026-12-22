@@ -8,10 +8,10 @@ import {
   accessesOf,
   allAccesses,
   insertAccess,
-  loadRemoveMember,
   membershipOf,
   shardMemberOf,
 } from '../members.test-support'
+import { finishRemoval, removeMember } from './remove-member.logic'
 
 // Ticket #74: removing a member, for #414 to call. removeMember sets the membership «leaving» in DB_GLOBAL
 // first, which cuts every access at once, then the shard member «leaving». finishRemoval, the shard's cleanup,
@@ -76,11 +76,10 @@ const target = (company: { id: string }, memberId: string) => ({
 })
 
 describe('removeMember and finishRemoval', () => {
-  it.fails('@id:companies-74-18 removing Ana sets her leaving first, in both databases, and her next request is a 404', async () => {
+  it('@id:companies-74-18 removing Ana sets her leaving first, in both databases, and her next request is a 404', async () => {
     const { company, tree, ana, asOwner } = await northwindWithAna()
     const anaApi = unitsApi(ana.token, company.slug)
     expect((await anaApi.list()).status).toBe(200)
-    const { removeMember } = await loadRemoveMember()
 
     await removeMember(env, { company: asOwner, memberId: ana.memberId })
 
@@ -90,10 +89,9 @@ describe('removeMember and finishRemoval', () => {
     await expectProblem(await anaApi.access(tree.almacenNorte.id), NOT_FOUND)
   })
 
-  it.fails('@id:companies-74-18 the cleanup takes her accesses, then her shard member and her membership: removed', async () => {
+  it('@id:companies-74-18 the cleanup takes her accesses, then her shard member and her membership: removed', async () => {
     const { company, ana, bea, asOwner } = await northwindWithAna()
     const others = (await allAccesses(company)).filter((row) => row.member_id !== ana.memberId)
-    const { removeMember, finishRemoval } = await loadRemoveMember()
     await removeMember(env, { company: asOwner, memberId: ana.memberId })
 
     await finishRemoval(env, target(company, ana.memberId))
@@ -108,10 +106,9 @@ describe('removeMember and finishRemoval', () => {
     await expectProblem(await unitsApi(ana.token, company.slug).list(), NOT_FOUND)
   })
 
-  it.fails('@id:companies-74-18 a cleanup that stopped half way is retried, finishes, and Ana never gets back in', async () => {
+  it('@id:companies-74-18 a cleanup that stopped half way is retried, finishes, and Ana never gets back in', async () => {
     const { company, tree, ana, asOwner } = await northwindWithAna()
     const others = (await allAccesses(company)).filter((row) => row.member_id !== ana.memberId)
-    const { removeMember, finishRemoval } = await loadRemoveMember()
     await removeMember(env, { company: asOwner, memberId: ana.memberId })
     // Half of the cleanup done: one of her accesses gone, the rest still there.
     await env.DB_SHARD_1.prepare('DELETE FROM core_assignments WHERE member_id = ? AND unit_id = ?')
@@ -130,9 +127,8 @@ describe('removeMember and finishRemoval', () => {
     await expectProblem(await unitsApi(ana.token, company.slug).list(), NOT_FOUND)
   })
 
-  it.fails('@id:companies-74-18 removing a member twice leaves them leaving, and nothing else moves', async () => {
+  it('@id:companies-74-18 removing a member twice leaves them leaving, and nothing else moves', async () => {
     const { company, ana, asOwner } = await northwindWithAna()
-    const { removeMember } = await loadRemoveMember()
     await removeMember(env, { company: asOwner, memberId: ana.memberId })
     const after = await allAccesses(company)
 
@@ -142,9 +138,8 @@ describe('removeMember and finishRemoval', () => {
     expect(await allAccesses(company)).toEqual(after)
   })
 
-  it.fails('@id:companies-74-20 a cleanup retried after new accesses were created only deletes those created before', async () => {
+  it('@id:companies-74-20 a cleanup retried after new accesses were created only deletes those created before', async () => {
     const { company, tree, ana, asOwner } = await northwindWithAna()
-    const { removeMember, finishRemoval } = await loadRemoveMember()
     await removeMember(env, { company: asOwner, memberId: ana.memberId })
     // An access written after she was removed, an hour later than any clock skew between the two writes.
     const later = new Date(Date.now() + 60 * 60 * 1000).toISOString()
@@ -162,9 +157,8 @@ describe('removeMember and finishRemoval', () => {
     ])
   })
 
-  it.fails('@id:companies-74-19 she stays leaving until the cleanup ends, so she cannot be invited; removed, she can', async () => {
+  it('@id:companies-74-19 she stays leaving until the cleanup ends, so she cannot be invited; removed, she can', async () => {
     const { company, ana, asOwner } = await northwindWithAna()
-    const { removeMember, finishRemoval } = await loadRemoveMember()
 
     await removeMember(env, { company: asOwner, memberId: ana.memberId })
     expect(await rejoinOf(company, ana)).toEqual({ ok: false, code: 'companies.member_leaving' })
@@ -173,7 +167,7 @@ describe('removeMember and finishRemoval', () => {
     expect(await rejoinOf(company, ana)).toEqual({ ok: true })
   })
 
-  it.fails('an admin of Sede Norte removes someone whose accesses are all inside Sede Norte', async () => {
+  it('an admin of Sede Norte removes someone whose accesses are all inside Sede Norte', async () => {
     const { company, tree, asBea } = await northwindWithAna()
     const nora = await addMember(company, {
       name: 'Nora',
@@ -182,7 +176,6 @@ describe('removeMember and finishRemoval', () => {
         { role: 'viewer', unitId: tree.oficinaNorte.id },
       ],
     })
-    const { removeMember } = await loadRemoveMember()
 
     await removeMember(env, { company: asBea, memberId: nora.memberId })
 
@@ -190,10 +183,9 @@ describe('removeMember and finishRemoval', () => {
     expect(await shardMemberOf(company, nora.memberId)).toMatchObject({ status: 'leaving' })
   })
 
-  it.fails('nobody removes themselves, and nothing is written in either database', async () => {
+  it('nobody removes themselves, and nothing is written in either database', async () => {
     const { company, rosa, asRosa } = await northwindWithAna()
     const before = await snapshot(company)
-    const { removeMember } = await loadRemoveMember()
 
     await expect(
       removeMember(env, { company: asRosa, memberId: rosa.memberId }),
@@ -201,10 +193,9 @@ describe('removeMember and finishRemoval', () => {
     expect(await snapshot(company)).toEqual(before)
   })
 
-  it.fails('the owner is never removed, and nothing is written in either database', async () => {
+  it('the owner is never removed, and nothing is written in either database', async () => {
     const { company, owner, asRosa } = await northwindWithAna()
     const before = await snapshot(company)
-    const { removeMember } = await loadRemoveMember()
 
     await expect(
       removeMember(env, { company: asRosa, memberId: owner.memberId }),
@@ -212,10 +203,9 @@ describe('removeMember and finishRemoval', () => {
     expect(await snapshot(company)).toEqual(before)
   })
 
-  it.fails('an admin of Sede Norte cannot remove someone with an access in Sede Sur: not found, nothing written', async () => {
+  it('an admin of Sede Norte cannot remove someone with an access in Sede Sur: not found, nothing written', async () => {
     const { company, marta, ana, asBea } = await northwindWithAna()
     const before = await snapshot(company)
-    const { removeMember } = await loadRemoveMember()
 
     // Marta: member in Almacén Norte and in Sede Sur. Ana: admin of Sede Norte, member in Almacén Sur, viewer of
     // the whole company.
@@ -226,12 +216,11 @@ describe('removeMember and finishRemoval', () => {
     expect(await snapshot(company)).toEqual(before)
   })
 
-  it.fails('a member that does not exist, or belongs to another company, is not found', async () => {
+  it('a member that does not exist, or belongs to another company, is not found', async () => {
     const { company, asOwner } = await northwindWithAna()
     const other = await northwindWithAna()
     const before = await snapshot(company)
     const othersBefore = await snapshot(other.company)
-    const { removeMember } = await loadRemoveMember()
 
     for (const memberId of [crypto.randomUUID(), other.ana.memberId])
       await expect(removeMember(env, { company: asOwner, memberId })).rejects.toMatchObject({
@@ -241,10 +230,9 @@ describe('removeMember and finishRemoval', () => {
     expect(await snapshot(other.company)).toEqual(othersBefore)
   })
 
-  it.fails('a cleanup for someone never removed does nothing: a stray cleanup never removes an active member', async () => {
+  it('a cleanup for someone never removed does nothing: a stray cleanup never removes an active member', async () => {
     const { company, luis } = await northwindWithAna()
     const before = await snapshot(company)
-    const { finishRemoval } = await loadRemoveMember()
 
     await finishRemoval(env, target(company, luis.memberId))
 
