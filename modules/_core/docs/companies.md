@@ -1169,7 +1169,7 @@ Rule: Mi rol en Mis empresas es el de mi acceso en la empresa entera, y se pone 
     And si después le quitan ese acceso, la empresa vuelve a salir sin rol
     And dar, cambiar o quitar un acceso por debajo de la raíz no cambia su rol en Mis empresas
 
-@wip(#594)
+@issue(#594)
 Rule: Quitar a alguien lo deja «saliendo» y sin acceso hasta que termina la limpieza, y la limpieza solo borra lo de antes
 
   @id:companies-74-18

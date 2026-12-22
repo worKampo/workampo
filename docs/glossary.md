@@ -30,7 +30,19 @@ A node of the company's tree of sites, areas or groups, kept in the shard; the c
 
 ### assignment
 
-A role given to a member on a unit, kept in the shard; the owner holds it on the root unit. [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
+A role given to a member on a unit (acceso), kept in the shard; one per member and unit, and the owner holds it on the root unit. [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
+
+### main role
+
+A member's role on the root unit (rol principal), the one the company switcher shows; none when they hold no access there. Copied into the [membership](#membership) when an access on the root is given, changed or removed. [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
+
+### leaving
+
+The status of a membership and its member while the person is being removed from the company (saliendo): it lets them in nowhere from that instant, and they cannot be invited again until the cleanup ends. [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
+
+### removed
+
+A person whose removal finished (quitada): their accesses, their member and their membership are deleted, so a new invitation with the same email fits. Not a status: no row is left. [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
 
 ### main contact
 
