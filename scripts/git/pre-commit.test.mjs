@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { preCommitSteps } from './pre-commit.mjs'
 
-const names = (files) => preCommitSteps(files).map((step) => step.name)
+const names = (files, options) => preCommitSteps(files, options).map((step) => step.name)
 const REPO = [
   'project.yaml',
   'conventions',
@@ -135,7 +135,17 @@ test('a staged migration runs db:backward-compat last, a commit without one does
   assert.deepEqual(preCommitSteps([migration], { exists: () => true }).at(-1), {
     name: 'backward compatibility',
     command: 'node',
-    args: ['scripts/db/backward-compat.mjs'],
+    args: ['scripts/db/backward-compat.mjs', migration],
   })
+  // In the copy of the staged files HEAD is detached: the branch goes along, for the ADR-0033 exception.
+  const copy = { cacheDir: '.turbo/cache', branch: 'feature/618-x' }
+  assert.deepEqual(preCommitSteps([migration], { exists: () => true, copy }).at(-1).args, [
+    'scripts/db/backward-compat.mjs',
+    '--branch',
+    'feature/618-x',
+    migration,
+  ])
+  // A deleted migration is no new one.
+  assert.ok(!names([migration], { exists: () => false }).includes('backward compatibility'))
   assert.ok(!names(['packages/db/seed/global/0001-access.sql']).includes('backward compatibility'))
 })
