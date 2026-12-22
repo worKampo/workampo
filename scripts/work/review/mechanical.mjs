@@ -25,7 +25,8 @@ const CI_JOBS = ['check', 'e2e', 'check-pr']
 
 // The head's CI jobs still running or not registered yet. A CI job that failed is named: the PR is
 // not ready (ADR-0106). check-pr runs the verifier only once the label is on, so a run that started
-// before the label was added (`labelledAt`) is no evidence: it counts as not registered yet.
+// before the label was added (`labelledAt`), or any when that time is unknown (''), is no evidence:
+// it counts as not registered yet.
 export function runningChecks(runs, { labelledAt }) {
   // The newest run of each CI job: a run that a later push or label superseded was cancelled.
   const latest = [...Map.groupBy(runs, (run) => run.name)]
@@ -33,7 +34,7 @@ export function runningChecks(runs, { labelledAt }) {
     .map(([, same]) =>
       same.reduce((newest, run) => ((run.id ?? 0) > (newest.id ?? 0) ? run : newest)),
     )
-    .filter((run) => run.name !== 'check-pr' || !labelledAt || run.started_at >= labelledAt)
+    .filter((run) => run.name !== 'check-pr' || (labelledAt !== '' && run.started_at >= labelledAt))
   const done = latest.filter((run) => run.status === 'completed')
   // A cancelled newest run is waiting for the run that replaces it, not red.
   const red = done.find((run) => !['success', 'skipped', 'cancelled'].includes(run.conclusion))

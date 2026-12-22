@@ -43,6 +43,12 @@ test('a PR labelled mechanical waits for its CI checks, not for a CodeRabbit che
     reviewChecks(mechanical([done('check'), done('e2e'), beforeLabel]), target).pending,
     ['check-pr'],
   )
+  const unknownTime = fakeIo({
+    ...prResponses({ checks: [done('check'), done('e2e'), done('check-pr')] }),
+    [LABELS]: 'mechanical\n',
+    [EVENTS]: '',
+  })
+  assert.deepEqual(reviewChecks(unknownTime, target).pending, ['check-pr'])
   assert.throws(
     () => reviewChecks(mechanical([done('check-pr', 'failure')]), target),
     /CI job check-pr ended failure/,

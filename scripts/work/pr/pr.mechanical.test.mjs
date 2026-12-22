@@ -7,7 +7,7 @@ const MODE = { ...CONFIG, work: { ...CONFIG.work, noCustomers: true } }
 
 import { MODE as MACHINE_MODE, prIo as machineIo } from './pr.machine-account.test-support.mjs'
 import { pr } from './pr.mjs'
-import { prFakeIo, prResponses, REPO, sources, YAML } from './pr.test-support.mjs'
+import { BEHIND, prFakeIo, prResponses, REPO, sources, YAML } from './pr.test-support.mjs'
 
 const REPOSITORY = 'worKampo/workampo'
 
@@ -63,7 +63,8 @@ test('out of the no-customers mode, or with a spec to tag, a move keeps the limi
   assert.ok(!pilot.calls.some((call) => call[0] === 'node'))
 })
 
-test('a rerun on an open PR never adds mechanical: it may have a review already', () => {
+// A rerun on PR 61, already open, with `reviews` on it and its labels.
+function rerun({ reviews, labels = 'type:chore' }) {
   const open = [{ url: `https://github.com/${REPOSITORY}/pull/61`, number: 61 }]
   const io = machineIo({
     changed: sources(3),
@@ -72,11 +73,40 @@ test('a rerun on an open PR never adds mechanical: it may have a review already'
       'gh pr list': open,
       [`gh api ${REPO}/issues/61/comments`]: '',
       [`gh api ${REPO}/pulls/61 --jq .user.login`]: 'workampo-agent\n',
+      [`gh api ${REPO}/pulls/61 --jq [.labels`]: `${labels}\n`,
+      [`gh api ${REPO}/pulls/61/reviews --jq length`]: `${reviews}\n`,
+      [`gh api ${REPO}/pulls/61/reviews`]: '',
     },
   })
   pr(io, { args: WITH, config: MACHINE_MODE })
   const label = io.calls.findIndex((call) => call.join(' ').endsWith('issues/61/labels --input -'))
-
   assert.ok(label >= 0, io.calls.map((call) => call.join(' ')).join('\n'))
-  assert.doesNotMatch(io.options[label].input, /mechanical/)
+
+  return JSON.parse(io.options[label].input).labels
+}
+
+test('a rerun makes an open PR mechanical only when it has the label or no review yet', () => {
+  assert.ok(rerun({ reviews: 0 }).includes('mechanical'), 'its labelling had failed')
+  assert.ok(rerun({ reviews: 2, labels: 'mechanical' }).includes('mechanical'))
+  assert.ok(!rerun({ reviews: 2 }).includes('mechanical'), 'a reviewed PR stays a normal one')
+})
+
+test('a spec that the merge of master brings is tagged and committed too', () => {
+  const files = { ...FILES }
+  const responses = {
+    ...prResponses({ tasks: '# Tasks\n\nWaves: 1', changed: sources(3) }),
+    node: new Error('Not a mechanical move'),
+    [BEHIND]: '1\n',
+    'git merge': () => {
+      files['modules/_core/docs/units.md'] = 'Rule: move a unit @wip(#15)'
+      return ''
+    },
+    'git diff --name-only --diff-filter=U': '',
+  }
+  const io = prFakeIo(responses, { env: { GH_TOKEN: TOKEN }, files })
+  pr(io, { args: BY_PERSON, config: MODE })
+  const added = io.calls.find((call) => call[0] === 'git' && call[1] === 'add')
+
+  assert.ok(Object.keys(io.writes).some((path) => path.endsWith('units.md')))
+  assert.ok(added?.includes('modules/_core/docs/units.md'), JSON.stringify(added))
 })
