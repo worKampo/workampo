@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { DeferredTooltip } from './deferred-tooltip'
 
@@ -46,4 +46,9 @@ it('@id:companies-613-6 opens at once when it loads under a pointer that is stil
   expect((await screen.findByRole('tooltip', {}, { timeout: 5000 })).textContent).toBe(
     'Guardar · Enter',
   )
+
+  // A pointer that jumps away never entered the remounted button, as far as Radix knows.
+  fireEvent.pointerMove(document.body, { pointerType: 'mouse' })
+
+  await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull())
 })

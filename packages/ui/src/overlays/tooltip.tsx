@@ -1,5 +1,5 @@
 import * as TooltipPrimitive from '@radix-ui/react-tooltip'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { cx } from '../_shared/cx'
 
 // docs/design/components.md, "Inverted surfaces": ink background, 12/16, padding 6 8, radius 8, 6 px gap.
@@ -30,6 +30,20 @@ export function Tooltip({
   // Controlled, so a tooltip re-enabled while hovered does not pop up without a new interaction.
   const [open, setOpen] = useState(defaultOpen)
   if (disabled && open) setOpen(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  // Opened on mount, Radix saw no pointer enter the trigger, so it may see none leave it: the first move outside
+  // the trigger closes it.
+  useEffect(() => {
+    if (!defaultOpen) return
+    const leave = (event: PointerEvent) => {
+      if (event.target instanceof Node && trigger.current?.contains(event.target)) return
+      document.removeEventListener('pointermove', leave)
+      setOpen(false)
+    }
+    document.addEventListener('pointermove', leave)
+
+    return () => document.removeEventListener('pointermove', leave)
+  }, [defaultOpen])
 
   return (
     <TooltipPrimitive.Provider delayDuration={300}>
@@ -37,7 +51,9 @@ export function Tooltip({
         open={!disabled && (forceOpen || open)}
         onOpenChange={(next) => setOpen(!disabled && next)}
       >
-        <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
+        <TooltipPrimitive.Trigger ref={trigger} asChild>
+          {children}
+        </TooltipPrimitive.Trigger>
         <TooltipPrimitive.Portal container={container}>
           <TooltipPrimitive.Content
             side={side}
