@@ -46,7 +46,7 @@ export function UnitCell({
         <Row wrap>
           {row.isRoot ? (
             <>
-              <span>{row.name}</span>
+              <NameLink>{row.name}</NameLink>
               <Badge>{t('list.company_badge')}</Badge>
             </>
           ) : (

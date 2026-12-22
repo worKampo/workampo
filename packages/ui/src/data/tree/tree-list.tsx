@@ -38,7 +38,7 @@ export function TreeList<Row>(props: TreeListProps<Row>) {
     <ul
       aria-label={label}
       className={cx(
-        'divide-y divide-muted overflow-clip rounded-lg border border-border bg-surface',
+        'divide-y divide-muted overflow-clip rounded-lg border border-border bg-surface text-sm',
         underBar && 'rounded-t-none border-t-0',
       )}
     >
