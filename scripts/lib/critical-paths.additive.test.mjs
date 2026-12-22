@@ -41,8 +41,9 @@ async function assertEach(texts, expected) {
 }
 
 // The repo's migrations of a folder, from the file system, in filename order.
+const ROOT = new URL('../../', import.meta.url)
 function real(folder) {
-  const dir = new URL(`../../${folder}/`, import.meta.url)
+  const dir = new URL(`${folder}/`, ROOT)
   return readdirSync(dir)
     .filter((name) => name.endsWith('.sql'))
     .toSorted()
