@@ -2,10 +2,11 @@
 // checks that only `pnpm work pr` ran before (knip, the JS budget), shows the PR's title from
 // .work/pr-<n>.md with its length, warns when the file, its title or its summary is missing, so
 // `pnpm work pr` never fails on them, and prints the PR size. A failed check fails it, at the end.
-// N#580: it merges master first, with a clean tree, so the reviewers of Verify see what will merge.
+// N#580: it merges master first, with a clean tree, so the reviewers of Verify see what will merge,
+// and installs what master brought before the checks. --dry-run fetches, merges and checks nothing.
 import { showSize } from '../coderabbit/size.mjs'
 import { mergeMaster } from '../github/merge-master.mjs'
-import { ticketFromBranch } from '../github-cli.mjs'
+import { actor, ticketFromBranch } from '../github-cli.mjs'
 import { readPrFile } from '../pr/pr-temporaries.mjs'
 import { prFileOf, prTitle, TITLE_MAX } from '../pr/pr-text.mjs'
 
@@ -41,18 +42,20 @@ export const LAYER_CHECKS = [
   },
 ]
 
-export function layerProgress(io, { config }) {
+export function layerProgress(io, { args = {}, config }) {
+  const act = actor(args, io)
   const branch = io.run('git', ['branch', '--show-current']).trim()
   const number = ticketFromBranch(branch)
   if (!number) throw new Error(`"${branch}" is not a ticket branch: pnpm work resume <n> first.`)
   if (io.run('git', ['status', '--porcelain']).trim())
     io.warn('Uncommitted changes: master was not merged. Commit them and run it again.')
-  else mergeMaster(io, { act: io.run, config, isFetched: false })
+  else if (mergeMaster(io, { act, config, isFetched: false }))
+    act('pnpm', ['install', '--config.confirm-modules-purge=false'])
   const failed = []
-  for (const { name, command, args } of LAYER_CHECKS)
+  for (const { name, command, args: checkArgs } of LAYER_CHECKS)
     try {
-      io.run(command, args)
-      io.log(`✓ ${name}`)
+      act(command, checkArgs)
+      if (!args.dryRun) io.log(`✓ ${name}`)
     } catch (error) {
       failed.push(`✗ ${name}: ${error.message}`)
     }

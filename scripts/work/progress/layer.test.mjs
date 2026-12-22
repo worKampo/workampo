@@ -76,10 +76,13 @@ test('progress takes --body-file only with a PR number', () => {
 
 const at = (io, text) => io.calls.findIndex((call) => call.join(' ').startsWith(text))
 
-test('progress with no number merges master before the checks (N#580)', () => {
-  const io = run(FILE, { io: ioOf(FILE, { [BEHIND]: '2\n', [MERGE]: '' }) })
+const INSTALL = 'pnpm install --config.confirm-modules-purge=false'
+
+test('progress with no number merges master and installs what it brought before the checks (N#580)', () => {
+  const io = run(FILE, { io: ioOf(FILE, { [BEHIND]: '2\n', [MERGE]: '', [INSTALL]: '' }) })
   assert.ok(at(io, FETCH) < at(io, MERGE))
-  assert.ok(at(io, MERGE) < at(io, KNIP))
+  assert.ok(at(io, MERGE) < at(io, INSTALL))
+  assert.ok(at(io, INSTALL) < at(io, KNIP))
   assert.match(io.output.join('\n'), /2 commits behind master: merging origin\/master/)
 })
 
@@ -87,4 +90,19 @@ test('with uncommitted changes progress warns and does not merge master', () => 
   const io = run(FILE, { io: ioOf(FILE, { 'git status --porcelain': ' M a.mjs\n' }) })
   assert.equal(at(io, FETCH), -1)
   assert.match(io.warnings.join('\n'), /Uncommitted changes: master was not merged/)
+})
+
+test('with master up to date progress installs nothing', () => {
+  assert.equal(at(run(FILE), INSTALL), -1)
+})
+
+// CodeRabbit on PR #622: --dry-run fetched, merged and ran the checks.
+test('progress --dry-run fetches, merges and checks nothing, and says what it would run', () => {
+  const io = run(FILE, { io: ioOf(FILE, { [BEHIND]: '2\n' }), dryRun: true })
+  for (const command of [FETCH, MERGE, INSTALL, KNIP, BUDGET])
+    assert.equal(at(io, command), -1, command)
+  const said = io.output.join('\n')
+  for (const command of [MERGE, INSTALL, KNIP, BUDGET])
+    assert.ok(said.includes(`Would run: ${command}`), command)
+  assert.ok(!said.includes('✓'))
 })
