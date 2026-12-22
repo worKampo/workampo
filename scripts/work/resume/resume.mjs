@@ -5,6 +5,7 @@ import { actor, ghJson, PROGRESS_FILE, tryRun } from '../github-cli.mjs'
 import { chooseFolder, readFolders } from '../lanes/lanes.mjs'
 import { carriesPrMore } from '../parts/parts.mjs'
 import { readingBlock } from '../reading/reading.mjs'
+import { refHas, switchFolder } from '../ticket-folder/switch-folder.mjs'
 import {
   folderOnBranch,
   putOnBranch,
@@ -14,12 +15,6 @@ import {
 } from '../ticket-folder/ticket-folder.mjs'
 import { parseIssueNumber } from '../work-args.mjs'
 import { readFolderProgress } from './folder-progress.mjs'
-
-export function refHas(io, { branch, file }) {
-  return [branch, `origin/${branch}`].some(
-    (ref) => tryRun(io, { command: 'git', args: ['cat-file', '-e', `${ref}:${file}`] }) !== null,
-  )
-}
 
 export function resumeSummary(ticket, extraFiles) {
   const where = ticket.progressSource ?? PROGRESS_FILE
@@ -176,7 +171,7 @@ export async function resume(io, { args, config }) {
       Object.assign(ticket, buildTicket(number, data))
     }
   } else if (folder.current !== branch) {
-    putOnBranch(folder, { branch, act: actor(args, io) })
+    switchFolder(io, { folder, branch, number, act: actor(args, io), dryRun: args.dryRun })
     io.log(
       `The ticket folder ${folder.name} (${folder.dir}) is on ${branch}: open the session there.`,
     )

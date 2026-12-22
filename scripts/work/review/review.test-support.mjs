@@ -96,13 +96,13 @@ After applying the fix, consider running it.
 export const lines = (items) => items.map((item) => JSON.stringify(item)).join('\n')
 export const NOW = '2026-12-14T12:00:00Z' // the fake clock of #469: fixed, overridable
 export function fakeIo(responses, { now = NOW } = {}) {
-  const calls = []
-  const output = []
-  const sleeps = []
+  const [calls, output, sleeps, warnings] = [[], [], [], []]
   return {
     calls,
     output,
     sleeps,
+    warnings,
+    warn: (text) => warnings.push(text),
     env: { GH_TOKEN: 'app-token' },
     now: () => new Date(now),
     log: (text) => output.push(text),

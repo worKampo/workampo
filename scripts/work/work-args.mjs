@@ -5,56 +5,14 @@ import { HELP } from './work-help.mjs'
 
 export { HELP }
 
-const COMMANDS = [
-  'help',
-  'status',
-  'inbox',
-  'resume',
-  'start',
-  'pr',
-  'close',
-  'sync',
-  'verify',
-  'run',
-  'review',
-  'progress',
-  'merge',
-  'issue',
-  'board',
-  'block',
-  'sub-issue',
-  'next',
-  'order',
-]
-const ISSUE_OPTIONS = {
-  create: ['title', 'bodyFile', 'milestone', 'refinementFile', 'parent', 'after'],
-  comment: ['bodyFile'],
-  edit: ['title', 'bodyFile', 'milestone'],
-}
-const VALUE_OPTIONS = {
-  '--title': 'title',
-  '--body-file': 'bodyFile',
-  '--learning': 'learning',
-  '--reply': 'reply',
-  '--commit': 'commit',
-  '--text': 'text',
-  '--not-applicable': 'notApplicable',
-  '--milestone': 'milestone',
-  '--refinement-file': 'refinementFile',
-  '--by': 'by',
-  '--out-of-order': 'outOfOrder',
-  '--after': 'after',
-  '--parent': 'parent',
-}
-const LIST_OPTIONS = { '--label': 'labels', '--remove-label': 'removeLabels' }
-
-const VERIFY_FLAGS = {
-  '--fresh-data': 'freshData',
-  '--keep-data': 'keepData',
-  '--live': 'live',
-  '--open': 'open',
-  '--pull': 'pull',
-}
+import {
+  COMMANDS,
+  ISSUE_OPTIONS,
+  LIST_OPTIONS,
+  VALUE_OPTIONS,
+  VALUES_OF,
+  VERIFY_FLAGS,
+} from './work-options.mjs'
 
 export function parseIssueNumber(value) {
   const match = String(value)
@@ -107,6 +65,8 @@ export function parseArgs(argv) {
       args[VERIFY_FLAGS[arg]] = true
     else if (Object.hasOwn(VERIFY_FLAGS, arg) && arg !== '--pull' && command === 'run')
       args[VERIFY_FLAGS[arg]] = true
+    else if (['--fresh-data', '--keep-data'].includes(arg) && command === 'screens')
+      args[VERIFY_FLAGS[arg]] = true
     else if (REVIEW_FLAGS.includes(arg) && command === 'review') i = reviewFlag(args, { rest, i })
     else if (arg === '--part' && command === 'pr') args.part = true
     else if (arg === '--by-person' && command === 'pr') args.byPerson = true
@@ -123,12 +83,12 @@ export function parseArgs(argv) {
       args.column = arg
     } else args.numbers.push(parseIssueNumber(arg))
   }
-  if (command === 'resume' && args.numbers.length > 1)
-    throw new Error('resume takes at most one issue number.')
+  if (['resume', 'progress'].includes(command) && args.numbers.length > 1)
+    throw new Error(`${command} takes at most one issue number.`)
   if (['inbox', 'pr', 'sync', 'run', 'next', 'order'].includes(command) && args.numbers.length)
     throw new Error(`${command} takes no issue numbers.`)
   if (
-    ['start', 'close', 'verify', 'review', 'progress', 'merge'].includes(command) &&
+    ['start', 'close', 'verify', 'merge', 'screens'].includes(command) &&
     args.numbers.length !== 1
   )
     throw new Error(`${command} takes one issue number.`)
@@ -178,19 +138,7 @@ export function parseArgs(argv) {
   }
   for (const key of ['after', 'parent'])
     if (args[key] !== undefined) args[key] = parseIssueNumber(args[key])
-  const allowed =
-    command === 'issue'
-      ? ISSUE_OPTIONS[args.subcommand]
-      : ({
-          pr: ['title', 'bodyFile'],
-          progress: ['bodyFile'],
-          close: ['learning'],
-          block: ['by'],
-          board: ['after'],
-          start: ['outOfOrder'],
-          'sub-issue': ['after'],
-          review: ['reply', 'commit', 'text', 'notApplicable'],
-        }[command] ?? [])
+  const allowed = command === 'issue' ? ISSUE_OPTIONS[args.subcommand] : (VALUES_OF[command] ?? [])
   for (const [option, key] of Object.entries(VALUE_OPTIONS))
     if (key in args && !allowed.includes(key)) throw new Error(`${command} takes no ${option}.`)
   checkOrderArgs(args)

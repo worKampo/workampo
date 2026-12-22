@@ -5,6 +5,7 @@
 import { isBackupNeeded, isProposing } from '../sourcery/lines.mjs'
 import { readSize } from '../sourcery/size.mjs'
 import { CLEAN_USAGE, reviewerClean } from './clean/clean.mjs'
+import { recordLocalPass } from './clean/local-pass.mjs'
 import { reply } from './reply.mjs'
 import { reviewReport } from './report.mjs'
 import { CODEQL, CODERABBIT, ghList, SOURCERY } from './reviewers.mjs'
@@ -25,11 +26,12 @@ export const REVIEW_HELP = `  review <pr> [--wait]    Wait for CodeRabbit, CodeQ
                           Answer a thread "Fixed in <sha>: <text>"; the commit must be on the PR
   review <pr> --reply <comment-id> --not-applicable "<reason>" [--dry-run]
                           Answer a thread "Not applicable: <reason>"
-  review <pr> --reviewer-clean [security] <sha> [--dry-run]
+  review [<pr>] --reviewer-clean [security] <sha> [--dry-run]
                           Record, as the App, "Reviewer pass: clean at <sha>" on the PR (once per head),
                           <sha> the full SHA the reviewer saw, refused unless it is still the PR's head;
                           with security, "Reviewer pass (security): clean at <sha>", which merge needs
-                          when the diff touches level 2 critical paths`
+                          when the diff touches level 2 critical paths; with no <pr>, before the PR,
+                          record it in .work/passes-<n>.md, which pnpm work pr checks and posts`
 
 // The review flags the shared parser hands over: `reviewFlag` reads one at `rest[i]` and gives the
 // index of the last argument it took.
@@ -49,7 +51,9 @@ export function reviewFlag(args, { rest, i }) {
 
 // Called by parseArgs, so a wrong combination fails before anything reaches GitHub.
 export function checkReviewArgs(args) {
-  const { reply, commit, text, notApplicable, wait, reviewerClean } = args
+  const { reply, commit, text, notApplicable, wait, reviewerClean, numbers = [] } = args
+  if (numbers.length > 1 || (!numbers.length && !reviewerClean))
+    throw new Error('review takes one PR number; none only with --reviewer-clean, before the PR.')
   if (reviewerClean && (reply !== undefined || wait))
     throw new Error('--reviewer-clean goes alone: not with --reply nor --wait.')
   if (reply === undefined) {
@@ -75,6 +79,13 @@ export async function review(io, { args, config }) {
   const [number] = args.numbers
   const repository = config.github.repository
   if (args.reply) return reply({ args, repository, io })
+  // Before the PR, the pass is kept in the folder (note 618).
+  if (args.reviewerClean && number === undefined)
+    return recordLocalPass(io, {
+      kind: args.reviewerClean,
+      seen: args.reviewedSha,
+      dryRun: args.dryRun,
+    })
   if (args.reviewerClean)
     return reviewerClean({
       io,

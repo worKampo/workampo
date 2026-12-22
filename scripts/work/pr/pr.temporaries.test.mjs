@@ -23,3 +23,14 @@ test("pr ignores the folder's temporaries of an earlier ticket", () => {
   assert.equal(saved.progress, null)
   assert.equal(saved.plan, null)
 })
+
+test('pr ignores a plan in the folder whose first line names another ticket (note 618)', () => {
+  const own = PROGRESS.replace('Ticket #9 ', 'Ticket #15 ')
+  const files = { '.work/PROGRESS.md': own, '.work/plan.md': 'PRD #3 · Ticket #12\n\nDesign.' }
+  const saved = readTemporaries(
+    15,
+    fakeIo({ 'git cat-file': new Error('missing'), 'git log': '' }, { files }),
+  )
+  assert.equal(saved.progress, own)
+  assert.equal(saved.plan, null)
+})

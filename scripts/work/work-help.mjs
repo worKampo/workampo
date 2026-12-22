@@ -1,6 +1,7 @@
 import { COMMIT_HELP } from './commit/commit.mjs'
 import { MERGE_HELP } from './merge/merge.mjs'
 import { REVIEW_HELP } from './review/review.mjs'
+import { SCREENS_HELP } from './screens/screens.mjs'
 import { RUN_HELP, VERIFY_HELP } from './verify/verify.mjs'
 
 export const HELP = `Usage: pnpm work <command> [args]
@@ -23,8 +24,12 @@ ${COMMIT_HELP}
                           clean and on master; otherwise change nothing and say why
 ${VERIFY_HELP}
 ${RUN_HELP}
+${SCREENS_HELP}
 ${REVIEW_HELP}
 ${MERGE_HELP}
+  progress                Before the PR, at the close of each layer: run knip and the JS budget, show the PR title
+                          of .work/pr-<n>.md with its length (warn when the file, its title or its summary is
+                          missing), then the PR size
   progress <pr> --body-file <f> [--json] [--dry-run]
                           From pnpm work pr on: edit the App's newest "# Progress" comment on the PR, or post the first; then print
                           the PR size

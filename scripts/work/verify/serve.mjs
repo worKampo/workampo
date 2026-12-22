@@ -175,5 +175,6 @@ export async function serve(io, { args, dir, commit, again, mark, ports }) {
     io.log(`Open the app at ${page}`)
     if (args.open && work.tryRun(io, { command: openFile, args: openArgs }) === null)
       io.warn(`Open ${page} in the browser.`)
+    return pid
   }
 }

@@ -77,18 +77,23 @@ export async function verify(io, { args, config }) {
   printList(io, { number, branch, config })
 }
 
-// No ticket: the folder it is launched from, as it is (the ticket folder, or the main folder's
-// master), at any commit, on a branch or none, with uncommitted changes. Each folder has its database.
-export async function run(io, { args, config }) {
-  checkVerifyArgs({ ...args, command: 'run' })
+/** The folder it is launched from and its ports: the main folder takes the first slot's. */
+export function currentFolder(io, config) {
   const dir = resolve(io.run('git', ['rev-parse', '--show-toplevel']).trim())
-  const again = 'pnpm work run'
   const dirs = workspaceFolders({ config, io })
   const slot = Math.max(
     0,
     TICKET_FOLDERS.findIndex((name) => dirs[name] !== undefined && samePath(dirs[name], dir)),
   )
-  const ports = portsOf(slot)
+  return { dir, ports: portsOf(slot) }
+}
+
+// No ticket: the folder it is launched from, as it is (the ticket folder, or the main folder's
+// master), at any commit, on a branch or none, with uncommitted changes. Each folder has its database.
+export async function run(io, { args, config }) {
+  checkVerifyArgs({ ...args, command: 'run' })
+  const { dir, ports } = currentFolder(io, config)
+  const again = 'pnpm work run'
   await refuseToServe(io, { args, dir, again, ports })
   const commit = io.run('git', ['-C', dir, 'rev-parse', 'HEAD']).trim()
   const branch = io.run('git', ['-C', dir, 'branch', '--show-current']).trim()

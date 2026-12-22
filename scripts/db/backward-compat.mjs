@@ -1,6 +1,8 @@
 // The previous code against the new schema (ADR-0033, rule 3): the base's integration tests run
 // with this branch's migrations. Part of `pnpm check:ci`; a branch without new migrations skips it.
-//   node scripts/db/backward-compat.mjs
+// The pre-commit runs it too when a migration is staged (note 618), naming the staged migrations, which
+// base..HEAD does not see yet, and the branch, which its copy of the staged files has detached.
+//   node scripts/db/backward-compat.mjs [--branch <name>] [<staged migration>...]
 import { execFileSync } from 'node:child_process'
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -9,6 +11,7 @@ import { pathToFileURL } from 'node:url'
 import { branchTicket } from '../checks/context/context.mjs'
 import { parseNameStatus } from '../checks/context/git-output.mjs'
 import { isMigration } from '../checks/migrations/migrations.mjs'
+import { copyEnv } from '../git/staged-copy.mjs'
 import { main, ROOT } from './d1.mjs'
 import { EXCEPTION, exceptionGranted, headersOf } from './lint-migrations.mjs'
 
@@ -48,6 +51,12 @@ export function compatPlan(files, { readText, baseAdr0033, branchTicket }) {
       reason: `Backward compatibility skipped by the ${EXCEPTION}: ${excepted.join(', ')}.`,
     }
   return { action: 'run' }
+}
+
+export function compatArgs(argv) {
+  const at = argv.indexOf('--branch')
+  const branch = at === -1 ? null : argv[at + 1]
+  return { branch, staged: argv.filter((arg, i) => i !== at && i !== at + 1 && isMigration(arg)) }
 }
 
 // Started through `pnpm check:ci`, npm_execpath is pnpm's own script: Node cannot spawn pnpm.cmd without a shell.
@@ -103,12 +112,16 @@ const realIo = {
 }
 
 // Throws when the base's tests fail against `io.migrations`.
+// From the pre-commit, without the hook's GIT_INDEX_FILE and GIT_DIR: `worktree add` would write
+// the new worktree's index over the commit's.
 export function runBaseTests(base, io = realIo) {
   const dir = io.tempDir()
-  const visible = { cwd: dir, stdio: 'inherit' }
+  const env = copyEnv(io.env ?? process.env)
+  const quiet = { stdio: 'inherit', env }
+  const visible = { cwd: dir, ...quiet }
   let added = false
   try {
-    io.run('git', ['worktree', 'add', '--detach', dir, base], { stdio: 'inherit' })
+    io.run('git', ['worktree', 'add', '--detach', dir, base], quiet)
     added = true
     io.remove(join(dir, MIGRATIONS))
     io.copy(io.migrations, join(dir, MIGRATIONS))
@@ -126,7 +139,7 @@ export function runBaseTests(base, io = realIo) {
     // A failed `worktree add` leaves nothing to remove; a failed removal (a Windows file lock)
     // must not hide the error that ended the run.
     try {
-      if (added) io.run('git', ['worktree', 'remove', '--force', dir], { stdio: 'inherit' })
+      if (added) io.run('git', ['worktree', 'remove', '--force', dir], quiet)
     } catch (error) {
       console.error(`Could not remove the worktree ${dir}: ${error.message}`)
     }
@@ -139,10 +152,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
     // CI checks out with full history, so origin/master exists; without it this fails loudly.
     const base = run('git', ['merge-base', 'origin/master', 'HEAD']).trim()
     const entries = parseNameStatus(run('git', ['diff', '--name-status', '-z', base, 'HEAD']))
+    const args = compatArgs(process.argv.slice(2))
     // On a pull_request run HEAD is a detached merge commit: the branch comes from Actions.
     const branch =
-      process.env.GITHUB_HEAD_REF || run('git', ['rev-parse', '--abbrev-ref', 'HEAD']).trim()
-    const plan = compatPlan(newMigrations(entries), {
+      args.branch ||
+      process.env.GITHUB_HEAD_REF ||
+      run('git', ['rev-parse', '--abbrev-ref', 'HEAD']).trim()
+    const files = [...new Set([...newMigrations(entries), ...args.staged])]
+    const plan = compatPlan(files, {
       readText: (file) => readFileSync(join(ROOT, file), 'utf8'),
       baseAdr0033: run('git', ['show', `${base}:docs/adr/0033-expand-contract-migrations.md`]),
       branchTicket: branchTicket(branch),

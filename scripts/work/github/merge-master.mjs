@@ -6,11 +6,11 @@ import { fetchRef } from './push.mjs'
 
 const MASTER = 'origin/master'
 
-// `isFetched`: countReviewable already fetched master in this run.
+// `isFetched`: countReviewable already fetched master in this run. True when it merged.
 export function mergeMaster(io, { act, config, isFetched }) {
   if (!isFetched) fetchRef({ ref: 'refs/heads/master', config, io, act })
   const behind = Number(io.run('git', ['rev-list', '--count', `HEAD..${MASTER}`]).trim())
-  if (!behind) return
+  if (!behind) return false
   io.log(
     `The branch is ${behind} ${behind === 1 ? 'commit' : 'commits'} behind master: merging ${MASTER} into it.`,
   )
@@ -20,6 +20,7 @@ export function mergeMaster(io, { act, config, isFetched }) {
   } catch (error) {
     throw new Error(failure(io, error))
   }
+  return true
 }
 
 // MERGE_HEAD says git started the merge (conflicts, or a hook refused its commit): abort it. Without

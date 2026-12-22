@@ -138,3 +138,18 @@ test('review --reviewer-clean --dry-run posts nothing and says what it would pos
   assert.equal(posts(io).length, 0)
   assert.match(io.output.join('\n'), /Would post on PR #7: Reviewer pass \(security\)/)
 })
+
+test('--reviewer-clean security warns when the plain pass of that head is missing (note 618)', async () => {
+  const io = ioWith([{ id: 1, user: APP, body: `Reviewer pass: clean at ${'a'.repeat(40)}` }])
+  await run(io, { kind: 'security' })
+  assert.equal(posts(io).length, 1)
+  assert.match(io.warnings.join('\n'), /no plain reviewer pass at c0f6638/)
+})
+
+// CodeRabbit on PR #622: a rerun with the security pass already posted still warns of the plain one.
+test('a security pass already posted still warns when the plain pass at the head is missing', async () => {
+  const io = ioWith([{ id: 1, user: APP, body: `Reviewer pass (security): clean at ${HEAD}` }])
+  await run(io, { kind: 'security' })
+  assert.equal(posts(io).length, 0)
+  assert.match(io.warnings.join('\n'), /no plain reviewer pass at c0f6638/)
+})

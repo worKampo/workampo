@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { compatPlan, newMigrations, runBaseTests, skipPending } from './backward-compat.mjs'
+import {
+  compatArgs,
+  compatPlan,
+  newMigrations,
+  runBaseTests,
+  skipPending,
+} from './backward-compat.mjs'
 
 const GLOBAL = 'packages/db/migrations/global.d1'
 const SHARD = 'packages/db/migrations/shard.d1'
@@ -110,13 +116,17 @@ test('the exception counts only as a header, never in the body', () => {
 
 // Records what the runner does; `failOn` makes the first command containing it throw.
 function fakeIo(failOn) {
-  const steps = []
+  const [steps, envs] = [[], []]
   return {
     steps,
+    envs,
     io: {
-      run: (command, args) => {
+      env: { GIT_INDEX_FILE: '.git/index', GIT_DIR: '.git', PATH: '/bin' },
+      // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
+      run: (command, args, options) => {
         const line = [command, ...args].join(' ')
         steps.push(line)
+        envs.push(options?.env)
         if (failOn && line.includes(failOn)) throw new Error(`failed: ${line}`)
       },
       tempDir: () => 'tmp/compat',
@@ -191,4 +201,21 @@ test('a failed worktree removal does not hide the failing test', () => {
   }
   assert.throws(() => runBaseTests('base-sha', failingRemove), /core-api/)
   assert.equal(steps.at(-1), 'remove tmp/compat')
+})
+
+// Note 618: from the pre-commit the hook's GIT_INDEX_FILE would take the new worktree's index.
+test("the worktree and the base's suites run without the hook's git variables", () => {
+  const { io, envs } = fakeIo()
+  runBaseTests('base-sha', io)
+  assert.ok(envs.length > 0)
+  for (const env of envs) assert.deepEqual(env, { PATH: '/bin' })
+})
+
+test('the pre-commit names the staged migrations and the branch of its detached copy', () => {
+  const migration = `${GLOBAL}/0042_units.sql`
+  assert.deepEqual(compatArgs(['--branch', 'feature/618-x', migration, 'README.md']), {
+    branch: 'feature/618-x',
+    staged: [migration],
+  })
+  assert.deepEqual(compatArgs([]), { branch: null, staged: [] })
 })

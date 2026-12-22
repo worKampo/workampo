@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isMigration } from '../checks/migrations/migrations.mjs'
 import { quietCheck, run, runner } from '../checks/quiet-check.mjs'
 import { crlfOnDisk } from './line-endings.mjs'
 import { copyEnv, stagedCopy, unstagedPaths } from './staged-copy.mjs'
@@ -75,6 +76,19 @@ export function preCommitSteps(files, { exists = existsSync, copy } = {}) {
   const tests = scriptTests(files)
   if (tests.length > 0)
     steps.push({ name: 'scripts tests', command: 'node', args: ['--test', ...tests] })
+  // Note 618: the base's tests against the branch's migrations, which only CI ran before (T#591): the
+  // staged ones are not in base..HEAD yet, and the copy's detached HEAD has no branch.
+  const migrations = files.filter((file) => isMigration(file) && exists(file))
+  if (migrations.length)
+    steps.push({
+      name: 'backward compatibility',
+      command: 'node',
+      args: [
+        'scripts/db/backward-compat.mjs',
+        ...(copy?.branch ? ['--branch', copy.branch] : []),
+        ...migrations,
+      ],
+    })
   return steps
 }
 
@@ -143,7 +157,8 @@ function main() {
   const dir = stagedCopy({ root })
   const why = crlf.length ? `CRLF on disk in ${crlf.join(', ')}` : 'Unstaged changes on disk'
   console.log(`${why}: checking the staged files in ${dir}`)
-  const copy = { cacheDir: join(root, '.turbo', 'cache') }
+  const branch = execFileSync('git', ['branch', '--show-current'], { encoding: 'utf8' }).trim()
+  const copy = { cacheDir: join(root, '.turbo', 'cache'), branch }
   const exists = (file) => existsSync(join(dir, file))
   return quietCheck(preCommitSteps(files, { exists, copy }), {
     run: runner({ cwd: dir, env: copyEnv() }),
