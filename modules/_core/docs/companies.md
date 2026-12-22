@@ -850,11 +850,11 @@ Rule: Una acción que recibe 403 no cambia de pantalla: avisa y la pantalla se r
 Rule: La estructura de la empresa es un árbol de unidades cuya primera fila es la empresa, y se ve en Empresa › Estructura
 
   @id:companies-73-1
-  Example: El árbol empieza por la empresa y enseña cada unidad con sus administradores y sus personas
+  Example: El árbol empieza por la empresa y enseña cada unidad con su tipo y sus personas
     Given soy Propietario de "Northwind Logistics"
     When abro Empresa › Estructura
     Then la primera fila es la empresa, con su nombre, su logo y la etiqueta "Empresa", sin menú
-    And debajo veo el árbol de las unidades activas, cada una con su avatar cuadrado de iniciales, su tipo, sus administradores (en ella o más arriba, sin contar los de toda la empresa) y cuántas personas tienen acceso
+    And debajo veo el árbol de las unidades activas, cada una con su avatar cuadrado de iniciales, su tipo, cuántas personas tienen acceso y, si no hay administrador en ella ni más arriba (sin contar los de toda la empresa), la insignia "Sin administrador", sin nombres de administradores
     And las cifras "Unidades activas", "Unidades sin administrador", "Unidades desactivadas" y "Todas las unidades" filtran la lista, y la de inicio es "Unidades activas"
 
 @issue(#589)
@@ -865,7 +865,7 @@ Rule: La empresa es siempre la raíz visible del árbol, también sin unidades; 
     Given "Northwind Logistics" aún no tiene unidades y soy su Propietario
     When abro Empresa › Estructura
     Then veo el árbol con la fila de "Northwind Logistics", la etiqueta "Empresa" y "Toda la empresa · 1 persona con acceso"
-    And debajo de ella "Aún no hay unidades", el texto que explica para qué sirven y "Añadir unidad", sin búsqueda, filtros ni cambio entre árbol y tabla
+    And debajo de ella "Aún no hay unidades", el texto que explica para qué sirven y "Añadir unidad", sin búsqueda ni filtros
     And al crear "Sede Norte" con "Añadir unidad", aparece como fila bajo "Northwind Logistics" y el hueco desaparece
 
   @id:companies-589-2
@@ -874,6 +874,46 @@ Rule: La empresa es siempre la raíz visible del árbol, también sin unidades; 
     When elijo "Northwind Logistics" en "Dentro de" o en "Nuevo lugar"
     Then el selector muestra "Northwind Logistics (toda la empresa)"
     And la fila de "Northwind Logistics" en el árbol no tiene menú ni ficha, y lleva el fondo de la página y no el de la tarjeta
+
+@wip(#613)
+Rule: Estructura se dibuja como un árbol sin cabeceras ni columnas, igual en escritorio, tableta y móvil, y los botones ✓ y ✕ del campo que se guarda solo dicen qué hacen
+
+  @id:companies-613-1
+  Example: El árbol no tiene cabeceras y cada unidad va sangrada bajo la que la contiene
+    Given soy Propietario de una empresa con "Sede Norte" y, dentro, "Almacén Norte"
+    When abro Empresa › Estructura
+    Then veo un árbol sin cabeceras ni columnas, con la empresa como primera fila
+    And "Almacén Norte" aparece bajo "Sede Norte", sangrado un nivel, con «N personas con acceso aquí»
+
+  @id:companies-613-2
+  Example: El chevron pliega una rama
+    Given veo el árbol con "Sede Norte" desplegada
+    When pulso su chevron
+    Then "Almacén Norte" se oculta, el chevron dice «Desplegar Sede Norte» y tiene aria-expanded="false"
+
+  @id:companies-613-3
+  Example: La búsqueda enseña el camino atenuado, que no cuenta como resultado
+    Given busco "Almacén"
+    Then veo "Almacén Norte" con el texto resaltado
+    And "Sede Norte" aparece atenuada, como camino, y no cuenta en el número de resultados
+
+  @id:companies-613-4
+  Example: El menú de la tabla no ofrece columnas ni orden
+    Given abro el menú de la tabla en Estructura
+    Then no veo «Columnas» ni «Ordenar»
+
+  @id:companies-613-5
+  Example: En el móvil es el mismo árbol
+    Given estoy en un móvil
+    When abro Empresa › Estructura
+    Then veo el mismo árbol, con filas de al menos 56 px de alto
+
+  @id:companies-613-6
+  Example: ✓ y ✕ enseñan su tooltip al pasar el ratón y con el foco
+    Given edito el nombre de una unidad en su ficha
+    When paso el ratón por ✓ por primera vez
+    Then sale el tooltip «Guardar · Enter»
+    And con el foco del teclado en ✕ sale «Descartar cambios · Esc»
 
 @issue(#573)
 Rule: Una unidad nueva se crea dentro de otra, con un nombre que no se repite en el mismo sitio
@@ -1015,7 +1055,7 @@ Rule: Cambia la estructura quien es Propietario o Administrador, solo en lo que 
     When abro Empresa › Estructura
     Then veo el árbol y el aviso "Solo puedes consultar la estructura. Para cambiarla, pídeselo a un propietario o administrador."
     And no veo "+ Nueva" ni el menú de las filas, y la ficha se lee sin editar
-    And no veo quién tiene acceso: ni los administradores de cada fila, ni la pestaña "Accesos", ni lo que cambia al mover o desactivar
+    And no veo quién tiene acceso: ni nombres en las filas, ni la pestaña "Accesos", ni lo que cambia al mover o desactivar
     And si pido por la API crear, cambiar, mover, desactivar o reactivar una unidad, o ver sus accesos, recibo 403
 
   @id:companies-73-18
