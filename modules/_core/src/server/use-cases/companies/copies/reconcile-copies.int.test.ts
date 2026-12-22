@@ -235,7 +235,7 @@ describe('reconcileCopies, a member who is leaving', () => {
   // #594: removeMember sets the membership leaving in DB_GLOBAL first, which cuts the access; if it fails before
   // the shard, the shard member is still active. The daily copy never writes over a leaving membership, or it
   // would let the person back in.
-  it.fails('@id:companies-74-18 a membership leaving while the shard member is still active stays leaving, and the person gets a 404', async () => {
+  it('@id:companies-74-18 a membership leaving while the shard member is still active stays leaving, and the person gets a 404', async () => {
     const { company } = await ownCompany('Northwind Logistics')
     const ana = await addPerson(company, { name: 'Ana', roles: [{ role: 'admin' }] })
     await env.DB_GLOBAL.prepare(

@@ -328,7 +328,7 @@ describe('assignmentRepo.upsert and change, only while the member is active', ()
   }
 
   for (const status of ['leaving', 'suspended'] as const) {
-    it.fails(`gives no access to a ${status} member, on a new unit nor on one where she has one`, async () => {
+    it(`gives no access to a ${status} member, on a new unit nor on one where she has one`, async () => {
       const { company, tree, ana, repo } = await withAnaAs(status)
       const before = await accessRows(company, ana.memberId)
       const give = { tenantId: company.id, memberId: ana.memberId, at: LATER }
@@ -342,7 +342,7 @@ describe('assignmentRepo.upsert and change, only while the member is active', ()
       expect(await accessRows(company, ana.memberId)).toEqual(before)
     })
 
-    it.fails(`changes no access of a ${status} member`, async () => {
+    it(`changes no access of a ${status} member`, async () => {
       const { company, tree, ana, repo } = await withAnaAs(status)
       const held = await accessOn(company, { memberId: ana.memberId, unitId: tree.sedeNorte.id })
       const before = await accessRows(company, ana.memberId)

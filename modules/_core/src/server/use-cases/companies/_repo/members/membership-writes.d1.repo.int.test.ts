@@ -7,21 +7,6 @@ import { membershipWritesRepo } from './membership-writes.d1.repo'
 // «leaving», the instant it started leaving, and its removal, only once it is leaving (a stray cleanup never
 // removes an active member). Each stays inside its company and says whether it wrote.
 
-type MembershipWrites = ReturnType<typeof membershipWritesRepo> & {
-  leavingSince(input: { id: string; tenantId: string }): Promise<string | undefined>
-}
-
-// leavingSince does not exist yet (#594): the repo is loaded at run time with the method it will have, so these
-// tests compile and only their `it.fails` tests fail until it does. Its implementer turns this into the plain
-// import above.
-const REPO = './membership-writes.d1.repo'
-async function loadRepo(): Promise<MembershipWrites> {
-  const module: { membershipWritesRepo: (dbs: typeof env) => MembershipWrites } = await import(
-    /* @vite-ignore */ REPO
-  )
-  return module.membershipWritesRepo(env)
-}
-
 // The member's row of the company in DB_GLOBAL.
 async function membershipRow(memberId: string) {
   return env.DB_GLOBAL.prepare(
@@ -140,7 +125,7 @@ describe('memberRepo.remove', () => {
   })
 
   for (const status of ['active', 'suspended'] as const)
-    it.fails(`never removes a ${status} membership: only a leaving one`, async () => {
+    it(`never removes a ${status} membership: only a leaving one`, async () => {
       const { company, bea, repo } = await companyWithBea()
       await env.DB_GLOBAL.prepare('UPDATE core_memberships SET status = ? WHERE id = ?')
         .bind(status, bea.memberId)
@@ -152,9 +137,9 @@ describe('memberRepo.remove', () => {
 })
 
 describe('memberRepo.leavingSince', () => {
-  it.fails('@id:companies-74-18 is the instant setLeaving wrote, which a second setLeaving does not move', async () => {
+  it('@id:companies-74-18 is the instant setLeaving wrote, which a second setLeaving does not move', async () => {
     const { owner, company, bea } = await companyWithBea()
-    const repo = await loadRepo()
+    const repo = membershipWritesRepo(env)
     const leaving = { id: bea.memberId, tenantId: company.id, by: owner.userId }
     await repo.setLeaving({ ...leaving, at: LATER })
     await repo.setLeaving({ ...leaving, at: LATEST })
@@ -162,10 +147,10 @@ describe('memberRepo.leavingSince', () => {
     expect(await repo.leavingSince({ id: bea.memberId, tenantId: company.id })).toBe(LATER)
   })
 
-  it.fails('is undefined for an active membership, one of another company, or none', async () => {
+  it('is undefined for an active membership, one of another company, or none', async () => {
     const { owner, company, bea } = await companyWithBea()
     const other = await ownCompany('Contoso')
-    const repo = await loadRepo()
+    const repo = membershipWritesRepo(env)
 
     expect(await repo.leavingSince({ id: bea.memberId, tenantId: company.id })).toBeUndefined()
     await repo.setLeaving({ id: bea.memberId, tenantId: company.id, at: LATER, by: owner.userId })
@@ -177,9 +162,9 @@ describe('memberRepo.leavingSince', () => {
     ).toBeUndefined()
   })
 
-  it.fails('is undefined once the membership is removed', async () => {
+  it('is undefined once the membership is removed', async () => {
     const { owner, company, bea } = await companyWithBea()
-    const repo = await loadRepo()
+    const repo = membershipWritesRepo(env)
     await repo.setLeaving({ id: bea.memberId, tenantId: company.id, at: LATER, by: owner.userId })
     await repo.remove({ id: bea.memberId, tenantId: company.id })
 

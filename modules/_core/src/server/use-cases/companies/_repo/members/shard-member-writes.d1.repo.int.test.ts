@@ -8,26 +8,6 @@ import { shardMemberWritesRepo } from './shard-member-writes.d1.repo'
 // deleted (a retry deletes nothing newer, E20), then the member, only while «leaving». Each write stays inside
 // its company.
 
-type ShardMemberWrites = Awaited<ReturnType<typeof shardMemberWritesRepo>> & {
-  finishRemoval(input: {
-    tenantId: string
-    memberId: string
-    before: string
-    by: string
-  }): Promise<unknown>
-}
-
-// finishRemoval does not exist yet (#594): the repo is loaded at run time with the method it will have, so these
-// tests compile and only their `it.fails` tests fail until it does. Its implementer turns this into the plain
-// import above.
-const REPO = './shard-member-writes.d1.repo'
-async function loadRepo(): Promise<ShardMemberWrites> {
-  const module: {
-    shardMemberWritesRepo: (dbs: typeof env, shardId: string) => Promise<ShardMemberWrites>
-  } = await import(/* @vite-ignore */ REPO)
-  return module.shardMemberWritesRepo(env, SHARD)
-}
-
 // The member's accesses in the shard, by unit, each with its role and when it was created.
 async function accessRows(company: Company, memberId: string) {
   const { results } = await env.DB_SHARD_1.prepare(
@@ -125,7 +105,7 @@ describe('shardMemberRepo.finishRemoval', () => {
       name: 'Bea',
       roles: [{ role: 'admin', unitId: tree.sedeNorte.id }],
     })
-    const repo = await loadRepo()
+    const repo = await shardMemberWritesRepo(env, SHARD)
     await repo.setLeaving({
       tenantId: company.id,
       memberId: ana.memberId,
@@ -142,7 +122,7 @@ describe('shardMemberRepo.finishRemoval', () => {
     return { owner, company, tree, ana, bea, repo, cleanup }
   }
 
-  it.fails('@id:companies-74-18 deletes the accesses of someone leaving, then the member, and leaves everyone else', async () => {
+  it('@id:companies-74-18 deletes the accesses of someone leaving, then the member, and leaves everyone else', async () => {
     const { company, ana, bea, repo, cleanup } = await northwindWithAna()
     const beas = await accessRows(company, bea.memberId)
 
@@ -154,7 +134,7 @@ describe('shardMemberRepo.finishRemoval', () => {
     expect((await shardMemberRow(bea.memberId))?.status).toBe('active')
   })
 
-  it.fails('@id:companies-74-20 keeps the accesses created at the instant she started leaving or after it', async () => {
+  it('@id:companies-74-20 keeps the accesses created at the instant she started leaving or after it', async () => {
     const { company, tree, ana, repo, cleanup } = await northwindWithAna()
     await insertAccess(company, {
       memberId: ana.memberId,
@@ -175,7 +155,7 @@ describe('shardMemberRepo.finishRemoval', () => {
     expect(await shardMemberRow(ana.memberId)).toBeNull()
   })
 
-  it.fails('@id:companies-74-18 a cleanup that stopped half way is retried: it finishes and deletes nothing newer', async () => {
+  it('@id:companies-74-18 a cleanup that stopped half way is retried: it finishes and deletes nothing newer', async () => {
     const { company, tree, ana, repo, cleanup } = await northwindWithAna()
     // Half of the cleanup done: one of her accesses gone, the rest and the member still there.
     await env.DB_SHARD_1.prepare('DELETE FROM core_assignments WHERE member_id = ? AND unit_id = ?')
@@ -196,7 +176,7 @@ describe('shardMemberRepo.finishRemoval', () => {
     expect(await shardMemberRow(ana.memberId)).toBeNull()
   })
 
-  it.fails('touches nothing when called for another company', async () => {
+  it('touches nothing when called for another company', async () => {
     const { owner, company, ana, repo, cleanup } = await northwindWithAna()
     const other = await ownCompany('Contoso')
     const anas = await accessRows(company, ana.memberId)

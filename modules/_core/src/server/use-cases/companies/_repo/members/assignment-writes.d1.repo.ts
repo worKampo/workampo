@@ -1,4 +1,4 @@
-import { and, eq, lt, ne, notInArray, sql } from 'drizzle-orm'
+import { and, eq, ne, notInArray, sql } from 'drizzle-orm'
 import { assignments, members, units } from '#server/db/schema/shard.d1'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
 
@@ -14,7 +14,8 @@ const OWNER: Role = 'owner'
 // One access per person and unit (E11). Every write stays inside its company and says whether it wrote. Giving,
 // changing and removing never touch an owner's access, even if ownership changed after the rules read it (#593):
 // only passing the ownership does. With `unitPath`, they write only while the unit is still where the rules saw it,
-// so a unit moved out of the caller's branch meanwhile is left alone.
+// so a unit moved out of the caller's branch meanwhile is left alone. Giving and changing write only while the
+// member is active (#594): an access given to someone leaving would outlive the cleanup.
 export async function assignmentWritesRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {
   const db = await shardClient(env, shardId)
 
@@ -23,6 +24,10 @@ export async function assignmentWritesRepo(env: { DB_GLOBAL: D1Database }, shard
     unitPath === undefined
       ? undefined
       : sql`exists (select 1 from ${units} where ${units.tenantId} = ${tenantId} and ${units.id} = ${assignments.unitId} and ${units.path} = ${unitPath})`
+
+  // The access's member is active, in the company.
+  const memberActive = (tenantId: string) =>
+    sql`exists (select 1 from ${members} where ${members.tenantId} = ${tenantId} and ${members.id} = ${assignments.memberId} and ${members.status} = 'active')`
 
   return {
     // Gives the member `roleKey` on the unit, or changes the role of the one access they have there: the role and
@@ -44,6 +49,7 @@ export async function assignmentWritesRepo(env: { DB_GLOBAL: D1Database }, shard
             sql`select ${crypto.randomUUID()}, ${units.tenantId}, ${members.id}, ${roleKey}, ${units.id}, ${at}
               from ${units} inner join ${members} on ${members.tenantId} = ${units.tenantId}
               where ${units.tenantId} = ${tenantId} and ${units.id} = ${unitId} and ${members.id} = ${memberId}
+              and ${members.status} = 'active'
               ${unitPath === undefined ? sql`` : sql`and ${units.path} = ${unitPath}`}`,
           )
           .onConflictDoUpdate({
@@ -73,6 +79,7 @@ export async function assignmentWritesRepo(env: { DB_GLOBAL: D1Database }, shard
               eq(assignments.id, id),
               notInArray(assignments.roleKey, [roleKey, OWNER]),
               unitStillAt(tenantId, unitPath),
+              memberActive(tenantId),
             ),
           )
           .returning({ id: assignments.id })
@@ -90,30 +97,6 @@ export async function assignmentWritesRepo(env: { DB_GLOBAL: D1Database }, shard
               eq(assignments.id, id),
               ne(assignments.roleKey, OWNER),
               unitStillAt(tenantId, unitPath),
-            ),
-          )
-          .returning({ id: assignments.id })
-      ).length > 0,
-
-    // Removes the member's accesses given strictly before `before`: the cleanup after a removal, where an access
-    // given again later stays.
-    removeOfMemberBefore: async ({
-      tenantId,
-      memberId,
-      before,
-    }: {
-      tenantId: string
-      memberId: string
-      before: string
-    }) =>
-      (
-        await db
-          .delete(assignments)
-          .where(
-            and(
-              eq(assignments.tenantId, tenantId),
-              eq(assignments.memberId, memberId),
-              lt(assignments.createdAt, before),
             ),
           )
           .returning({ id: assignments.id })
