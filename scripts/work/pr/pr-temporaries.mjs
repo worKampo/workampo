@@ -32,7 +32,10 @@ export function readTemporaries(number, io) {
   const isOwn = io.exists(progressPath) && isProgressOf(io.readFile(progressPath), number)
   const read = (file) => {
     const path = join(ROOT, file)
-    if (isOwn && io.exists(path)) return io.readFile(path)
+    // Note 618: a plan whose first line names another ticket is that ticket's, left in the folder.
+    const text = isOwn && io.exists(path) ? io.readFile(path) : null
+    const other = /Ticket #(\d+)/.exec(text?.split('\n', 1)[0] ?? '')
+    if (text !== null && (!other || Number(other[1]) === number)) return text
     return ref ? tryRun(io, { command: 'git', args: ['show', `${ref}:${file}`] }) : null
   }
   return {

@@ -7,6 +7,7 @@ Current state of the work in progress, so work can stop at any moment (machine, 
 - One per ticket, any size, at the root of its ticket folder.
 - **Overwritten**: only the current step, no history (history is in git and the issue).
 - The orchestrator updates it at every step up to Document (step 7), at the end of each wave and always before stopping. It is never committed: `.work/` is in `.gitignore` (the person, 2026-12-19, plan of that day), so there are no «start ticket», «progress», «plan the tasks», «mark the wave» or «remove temporaries» commits. When the progress is needed outside the folder (the session changes machine or folder), it goes in a comment on the issue or the PR.
+- When the ticket folder changes ticket, `pnpm work start` and `pnpm work resume` remove what the ticket before left in `.work/` (note 618; [work](work.md#what-it-reads)).
 - Never reaches a commit, like `.work/plan.md` and `.work/tasks.md` (CI still rejects a PR that carries any, [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
 
 ## Where the state lives
