@@ -65,3 +65,10 @@ export const accessOf = (
     roles = SYSTEM_ROLES,
   }: { status?: MembershipStatus; roles?: SystemRoles } = {},
 ): MemberAccess => ({ status, assignments, roles })
+
+// A member an access change or a removal acts on: whether they are the owner, and their status in the shard
+// (#594: giving or changing an access of someone leaving is refused).
+export const targetOf = (
+  memberId: string,
+  { isOwner = false, status = 'active' }: { isOwner?: boolean; status?: MembershipStatus } = {},
+) => ({ memberId, isOwner, status })

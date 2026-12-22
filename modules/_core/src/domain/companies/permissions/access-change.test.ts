@@ -16,6 +16,7 @@ import {
   SEDE_NORTE,
   SEDE_SUR,
   SYSTEM_ROLES,
+  targetOf,
 } from './permissions.test-support'
 
 // Ticket #74: checkAccessChange(actor, change), the rules of giving, changing and removing an access, for #413
@@ -39,10 +40,12 @@ const actorOn = (memberId: string, assignments: readonly Assignment[]): Actor =>
 })
 
 const ME = 'me'
-const ANA: AccessTarget = { memberId: 'ana', isOwner: false }
-const LUIS: AccessTarget = { memberId: 'luis', isOwner: false }
-const OWNER: AccessTarget = { memberId: 'owner', isOwner: true }
-const SELF: AccessTarget = { memberId: ME, isOwner: false }
+const ANA: AccessTarget = targetOf('ana')
+const LUIS: AccessTarget = targetOf('luis')
+const OWNER: AccessTarget = targetOf('owner', { isOwner: true })
+const SELF: AccessTarget = targetOf(ME)
+// Ana once removed (#594): leaving until the shard's cleanup ends.
+const ANA_LEAVING: AccessTarget = targetOf('ana', { status: 'leaving' })
 
 const rootAdmin = actorOn(ME, [on('admin', ROOT)])
 const northAdmin = actorOn(ME, [on('admin', SEDE_NORTE)])
@@ -68,7 +71,7 @@ describe('checkAccessChange', () => {
     expect(
       checkAccessChange(owner, {
         kind: 'remove',
-        target: { memberId: ME, isOwner: true },
+        target: targetOf(ME, { isOwner: true }),
         access: { roleKey: 'owner', unitPath: ROOT },
       }),
     ).toEqual(refused('companies.access_own'))
@@ -276,6 +279,63 @@ describe('checkAccessChange', () => {
         target: LUIS,
         roleKey: 'heir',
         unitPath: SEDE_SUR,
+      }),
+    ).toEqual(refused('companies.not_found'))
+  })
+
+  it.fails('giving or changing an access of someone leaving is refused: member leaving', () => {
+    const changes: AccessChange[] = [
+      { kind: 'give', target: ANA_LEAVING, roleKey: 'viewer', unitPath: SEDE_NORTE },
+      {
+        kind: 'change',
+        target: ANA_LEAVING,
+        access: { roleKey: 'member', unitPath: ALMACEN_NORTE },
+        roleKey: 'admin',
+      },
+    ]
+
+    for (const actor of [rootAdmin, northAdmin])
+      for (const change of changes)
+        expect(checkAccessChange(actor, change)).toEqual(refused('companies.member_leaving'))
+  })
+
+  it.fails('someone leaving is refused before every other rule: outside the branch, the owner role, a role not held', () => {
+    const changes: AccessChange[] = [
+      { kind: 'give', target: ANA_LEAVING, roleKey: 'viewer', unitPath: SEDE_SUR },
+      { kind: 'give', target: ANA_LEAVING, roleKey: 'viewer', unitPath: ROOT },
+      { kind: 'give', target: ANA_LEAVING, roleKey: 'owner', unitPath: SEDE_NORTE },
+      { kind: 'give', target: ANA_LEAVING, roleKey: 'heir', unitPath: SEDE_NORTE },
+      {
+        kind: 'change',
+        target: ANA_LEAVING,
+        access: { roleKey: 'member', unitPath: SEDE_SUR },
+        roleKey: 'viewer',
+      },
+      {
+        kind: 'change',
+        target: ANA_LEAVING,
+        access: { roleKey: 'member', unitPath: ALMACEN_NORTE },
+        roleKey: 'owner',
+      },
+    ]
+
+    for (const change of changes)
+      expect(checkAccessChange(northAdmin, change)).toEqual(refused('companies.member_leaving'))
+  })
+
+  it('removing an access of someone leaving follows the usual rules: the cleanup takes it anyway', () => {
+    expect(
+      checkAccessChange(northAdmin, {
+        kind: 'remove',
+        target: ANA_LEAVING,
+        access: { roleKey: 'member', unitPath: ALMACEN_NORTE },
+      }),
+    ).toEqual({ ok: true })
+    expect(
+      checkAccessChange(northAdmin, {
+        kind: 'remove',
+        target: ANA_LEAVING,
+        access: { roleKey: 'member', unitPath: SEDE_SUR },
       }),
     ).toEqual(refused('companies.not_found'))
   })

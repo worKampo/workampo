@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { northwindWithPeople } from '../members.northwind.test-support'
-import { accessesOf, allAccesses, membershipOf } from '../members.test-support'
+import { accessesOf, allAccesses, membershipOf, setLeaving } from '../members.test-support'
 import { changeAccess } from './change-access.logic'
 
 // Tickets #74 and #593: changeAccess, the role of a member's one access on a unit changed, for #413 to call. The
@@ -124,5 +124,32 @@ describe('changeAccess', () => {
       roleKey: 'viewer',
     })
     expect((await membershipOf(rosa.memberId))?.main_role).toBe('viewer')
+  })
+
+  it.fails('changing an access of someone leaving is refused, and nothing is written for the cleanup to miss', async () => {
+    const { company, tree, rosa, marta, asOwner, asBea } = await northwindWithPeople()
+    await setLeaving(company, rosa.memberId)
+    await setLeaving(company, marta.memberId)
+    const before = await allAccesses(company)
+    const rosaBefore = await membershipOf(rosa.memberId)
+
+    await expect(
+      changeAccess(env, {
+        company: asOwner,
+        memberId: rosa.memberId,
+        unitId: company.id,
+        roleKey: 'viewer',
+      }),
+    ).rejects.toMatchObject({ code: 'companies.member_leaving' })
+    await expect(
+      changeAccess(env, {
+        company: asBea,
+        memberId: marta.memberId,
+        unitId: tree.almacenNorte.id,
+        roleKey: 'viewer',
+      }),
+    ).rejects.toMatchObject({ code: 'companies.member_leaving' })
+    expect(await allAccesses(company)).toEqual(before)
+    expect(await membershipOf(rosa.memberId)).toEqual(rosaBefore)
   })
 })

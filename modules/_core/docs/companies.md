@@ -1088,6 +1088,30 @@ Rule: Cada rol permite en una unidad lo que dice la matriz aprobada, contando su
     And se comprueba la matriz entera: cada rol, en la raíz, en "Sede Norte" y en "Almacén Norte", contra cada acción en la raíz, en "Sede Norte", en "Almacén Norte" y en "Sede Sur"
     And las acciones de la matriz y los permisos guardados de cada rol van a la par: ningún permiso nombra una acción que no existe, y toda acción la permite algún rol
 
+  @id:companies-74-4
+  Example: Un Administrador en la raíz lo gestiona todo salvo la raíz, y no pasa la propiedad ni borra la empresa
+    Given soy Administrador en la raíz
+    Then cambio el nombre, el logo y el idioma, y gestiono las personas y las unidades de toda la empresa, salvo la raíz
+    And no paso la propiedad ni borro la empresa, que son solo del Propietario
+
+@issue(#591)
+Rule: Los permisos son la unión de mis accesos; un acceso en una unidad desactivada o con la pertenencia no activa no da ninguno
+
+  @id:companies-74-5
+  Example: Dos accesos suman lo de cada uno
+    Given soy Lector en la raíz y Administrador de "Sede Sur"
+    Then en "Sede Sur" y "Almacén Sur" puedo lo del Administrador, y en el resto solo ver
+
+  @id:companies-74-6
+  Example: Un acceso en una unidad desactivada no da ningún permiso
+    Given soy Administrador de "Sede Norte" y "Sede Norte" está desactivada
+    Then ese acceso no me da ningún permiso, tampoco en "Almacén Norte"
+
+  @id:companies-74-7
+  Example: Con la pertenencia no activa no hay ninguna acción
+    Given mi pertenencia a "Northwind Logistics" no está activa (suspendida o saliendo)
+    Then no puedo ninguna acción en ninguna unidad, aunque tenga accesos
+
 @issue(#591)
 Rule: Una persona tiene un solo acceso en cada unidad; cambiar su rol cambia ese acceso
 
@@ -1144,6 +1168,28 @@ Rule: Mi rol en Mis empresas es el de mi acceso en la empresa entera, y se pone 
     Then su rol en Mis empresas pasa a Administrador
     And si después le quitan ese acceso, la empresa vuelve a salir sin rol
     And dar, cambiar o quitar un acceso por debajo de la raíz no cambia su rol en Mis empresas
+
+@wip(#594)
+Rule: Quitar a alguien lo deja «saliendo» y sin acceso hasta que termina la limpieza, y la limpieza solo borra lo de antes
+
+  @id:companies-74-18
+  Example: Quitar a alguien corta su acceso primero y lo limpia después
+    Given quitan a "Ana" de la empresa
+    Then su pertenencia pasa primero a "saliendo" y su siguiente petición a la empresa responde 404
+    When termina la limpieza del shard
+    Then sus accesos ya no están y queda "quitada" (decisión 4)
+    And si la limpieza falla a medias, se reintenta sin tocar nada más y Ana sigue sin acceso
+
+  @id:companies-74-19
+  Example: Mientras sale no se la invita; quitada, sí
+    Given "Ana" está "saliendo"
+    Then no se la puede invitar de nuevo
+    And cuando queda "quitada", sí, con una invitación nueva (#414)
+
+  @id:companies-74-20
+  Example: La limpieza no borra los accesos creados después de quitarla
+    Given la limpieza de "Ana" se reintenta cuando ya tiene accesos creados después de quitarla
+    Then la limpieza solo borra los accesos creados antes y los nuevos siguen
 
 @issue(#592)
 Rule: Cada rol permite en una unidad lo que dice la matriz aprobada, contando sus accesos en esa unidad y más arriba, y nada más

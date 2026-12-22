@@ -1,7 +1,8 @@
 import { env } from 'cloudflare:workers'
-import { newEmail } from '@workampo/server/testing/api-requests'
+import { expectProblem, newEmail } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
 import { newSession } from '../creation/create-company/create-company.test-support'
+import { addMember as addPerson, ownCompany, unitsApi } from '../units/units.test-support'
 import {
   addChildUnit,
   addMember,
@@ -227,6 +228,29 @@ describe('reconcileCopies, the index row of a member', () => {
           .first(),
       ).toEqual({ tenant_id: tenantId, user_id: userId, status: 'active', main_role: 'member' })
     }
+  })
+})
+
+describe('reconcileCopies, a member who is leaving', () => {
+  // #594: removeMember sets the membership leaving in DB_GLOBAL first, which cuts the access; if it fails before
+  // the shard, the shard member is still active. The daily copy never writes over a leaving membership, or it
+  // would let the person back in.
+  it.fails('@id:companies-74-18 a membership leaving while the shard member is still active stays leaving, and the person gets a 404', async () => {
+    const { company } = await ownCompany('Northwind Logistics')
+    const ana = await addPerson(company, { name: 'Ana', roles: [{ role: 'admin' }] })
+    await env.DB_GLOBAL.prepare(
+      "UPDATE core_memberships SET status = 'leaving', updated_at = ? WHERE id = ?",
+    )
+      .bind(new Date().toISOString(), ana.memberId)
+      .run()
+
+    await reconcileCopies(env)
+
+    expect(await indexRow(company.id, ana.userId)).toMatchObject({ status: 'leaving' })
+    await expectProblem(await unitsApi(ana.token, company.slug).list(), {
+      status: 404,
+      code: 'companies.not_found',
+    })
   })
 })
 

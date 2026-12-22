@@ -87,3 +87,18 @@ export async function insertAccess(
     .bind(crypto.randomUUID(), company.id, memberId, roleKey, unitId, createdAt)
     .run()
 }
+
+// The member set «leaving» in both databases, as removeMember leaves them before the shard's cleanup (#594).
+export async function setLeaving(company: Company, memberId: string) {
+  const at = new Date().toISOString()
+  await env.DB_GLOBAL.prepare(
+    "UPDATE core_memberships SET status = 'leaving', updated_at = ? WHERE tenant_id = ? AND id = ?",
+  )
+    .bind(at, company.id, memberId)
+    .run()
+  await env.DB_SHARD_1.prepare(
+    "UPDATE core_members SET status = 'leaving', updated_at = ? WHERE tenant_id = ? AND id = ?",
+  )
+    .bind(at, company.id, memberId)
+    .run()
+}

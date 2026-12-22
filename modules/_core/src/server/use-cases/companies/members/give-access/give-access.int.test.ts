@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { addMember } from '../../units/units.test-support'
 import { northwindWithPeople } from '../members.northwind.test-support'
-import { accessesOf, allAccesses, membershipOf } from '../members.test-support'
+import { accessesOf, allAccesses, membershipOf, setLeaving } from '../members.test-support'
 import { giveAccess } from './give-access.logic'
 
 // Tickets #74 and #593: giveAccess, an access (role on a unit) given to a member, for #413 to call. The rules of
@@ -176,5 +176,22 @@ describe('giveAccess', () => {
     })
 
     expect((await membershipOf(luis.memberId))?.main_role).toBeNull()
+  })
+
+  it.fails('giving an access to someone leaving is refused, and nothing is written for the cleanup to miss', async () => {
+    const { company, tree, luis, asOwner, asBea } = await northwindWithPeople()
+    await setLeaving(company, luis.memberId)
+    const before = await allAccesses(company)
+
+    for (const [caller, unitId, roleKey] of [
+      [asOwner, tree.sedeNorte.id, 'viewer'],
+      [asOwner, tree.root.id, 'admin'],
+      [asBea, tree.almacenNorte.id, 'member'],
+    ] as const)
+      await expect(
+        giveAccess(env, { company: caller, memberId: luis.memberId, unitId, roleKey }),
+      ).rejects.toMatchObject({ code: 'companies.member_leaving' })
+    expect(await allAccesses(company)).toEqual(before)
+    expect(await membershipOf(luis.memberId)).toMatchObject({ status: 'leaving', main_role: null })
   })
 })
