@@ -1,20 +1,14 @@
 import { env } from 'cloudflare:workers'
 import { asCaller } from '../units/units.shard.test-support'
 import type { Company } from '../units/units.test-support'
+import type { Caller } from './access-change.logic'
 
-// Ticket #74: the logic of giving, changing and removing accesses and of removing a member, which no route calls
-// yet (#413 and #414 will), and the rows of both databases its tests read. The logic does not exist yet: each
-// use case is loaded at run time, so the tests compile and only their `it.fails` tests fail until it does. The
-// implementer turns the loaders into plain imports, and keeps the calls below as the one place to adapt if the
-// final signatures differ from these.
+// Tickets #593 and #594: the logic of giving, changing and removing accesses and of removing a member, which no
+// route calls yet (#413 and #414 will), and the rows of both databases its tests read. Removing a member does not
+// exist yet (#594): it is loaded at run time, so its tests compile and only their `it.fails` tests fail until it
+// does. Its implementer turns the loader into a plain import, and keeps the calls below as the one place to adapt
+// if the final signatures differ from these.
 
-type Caller = Awaited<ReturnType<typeof asCaller>>
-
-type AccessInput = { company: Caller; memberId: string; unitId: string }
-
-type GiveAccess = (dbs: typeof env, input: AccessInput & { roleKey: string }) => Promise<unknown>
-type ChangeAccess = GiveAccess
-type RemoveAccess = (dbs: typeof env, input: AccessInput) => Promise<unknown>
 type RemoveMember = (
   dbs: typeof env,
   input: { company: Caller; memberId: string },
@@ -29,19 +23,17 @@ async function load<T>(path: string): Promise<T> {
   return module
 }
 
-export const loadGiveAccess = () =>
-  load<{ giveAccess: GiveAccess }>('./give-access/give-access.logic')
-export const loadChangeAccess = () =>
-  load<{ changeAccess: ChangeAccess }>('./change-access/change-access.logic')
-export const loadRemoveAccess = () =>
-  load<{ removeAccess: RemoveAccess }>('./remove-access/remove-access.logic')
 export const loadRemoveMember = () =>
   load<{ removeMember: RemoveMember; finishRemoval: FinishRemoval }>(
     './remove-member/remove-member.logic',
   )
 
-// The company as the logic receives it, called by `person`.
-export const as = (company: Company, person: { userId: string }) => asCaller(company, person.userId)
+// The company as the logic receives it, called by `person`: what requireMember leaves on the request, and the
+// person's user, who stamps the writes.
+export const as = async (company: Company, person: { userId: string }): Promise<Caller> => ({
+  ...(await asCaller(company, person.userId)),
+  userId: person.userId,
+})
 
 // The member's accesses in the shard, by unit, each with its role and when it was created.
 export async function accessesOf(company: Company, memberId: string) {

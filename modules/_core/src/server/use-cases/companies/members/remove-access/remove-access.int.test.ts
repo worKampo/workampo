@@ -2,25 +2,20 @@ import { env } from 'cloudflare:workers'
 import { expectProblem } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
 import { unitsApi } from '../../units/units.test-support'
+import { giveAccess } from '../give-access/give-access.logic'
 import { northwindWithPeople } from '../members.northwind.test-support'
-import {
-  accessesOf,
-  allAccesses,
-  loadGiveAccess,
-  loadRemoveAccess,
-  membershipOf,
-} from '../members.test-support'
+import { accessesOf, allAccesses, membershipOf } from '../members.test-support'
+import { removeAccess } from './remove-access.logic'
 
-// Ticket #74: removeAccess, a member's access on a unit taken away, for #413 to call. The same rules as giving,
-// on the access's unit; then the copy of the main role in DB_GLOBAL first, then the shard. It counts from the
-// member's next request.
+// Tickets #74 and #593: removeAccess, a member's access on a unit taken away, for #413 to call. The same rules as
+// giving, on the access's unit; then the copy of the main role in DB_GLOBAL first, then the shard. It counts from
+// the member's next request.
 
 describe('removeAccess', () => {
-  it.fails('the admin of Sede Norte whose access is removed has lost it on the next request', async () => {
+  it('@id:companies-74-10 the admin of Sede Norte whose access is removed has lost it on the next request', async () => {
     const { company, tree, bea, asOwner } = await northwindWithPeople()
     const beaApi = unitsApi(bea.token, company.slug)
     expect((await beaApi.access(tree.almacenNorte.id)).status).toBe(200)
-    const { removeAccess } = await loadRemoveAccess()
 
     await removeAccess(env, { company: asOwner, memberId: bea.memberId, unitId: tree.sedeNorte.id })
 
@@ -31,10 +26,9 @@ describe('removeAccess', () => {
     })
   })
 
-  it.fails('an admin of the root cannot remove their own access, and nothing changes', async () => {
+  it('@id:companies-74-13 an admin of the root cannot remove their own access, and nothing changes', async () => {
     const { company, rosa, asRosa } = await northwindWithPeople()
     const before = await allAccesses(company)
-    const { removeAccess } = await loadRemoveAccess()
 
     await expect(
       removeAccess(env, { company: asRosa, memberId: rosa.memberId, unitId: company.id }),
@@ -42,10 +36,9 @@ describe('removeAccess', () => {
     expect(await allAccesses(company)).toEqual(before)
   })
 
-  it.fails('an admin of the root cannot remove the owner’s access, and nothing changes', async () => {
+  it('@id:companies-74-14 an admin of the root cannot remove the owner’s access, and nothing changes', async () => {
     const { company, owner, asRosa } = await northwindWithPeople()
     const before = await allAccesses(company)
-    const { removeAccess } = await loadRemoveAccess()
 
     await expect(
       removeAccess(env, { company: asRosa, memberId: owner.memberId, unitId: company.id }),
@@ -54,10 +47,9 @@ describe('removeAccess', () => {
     expect((await membershipOf(owner.memberId))?.main_role).toBe('owner')
   })
 
-  it.fails('an admin of Sede Norte cannot remove Marta’s access in Sede Sur, and removes the one in Almacén Norte', async () => {
+  it('@id:companies-74-15 an admin of Sede Norte cannot remove Marta’s access in Sede Sur, and removes the one in Almacén Norte', async () => {
     const { company, tree, marta, asBea } = await northwindWithPeople()
     const before = await allAccesses(company)
-    const { removeAccess } = await loadRemoveAccess()
 
     await expect(
       removeAccess(env, { company: asBea, memberId: marta.memberId, unitId: tree.sedeSur.id }),
@@ -74,10 +66,8 @@ describe('removeAccess', () => {
     ])
   })
 
-  it.fails('Luis given admin on the root and then losing it: the main role goes back to empty', async () => {
+  it('@id:companies-74-17 Luis given admin on the root and then losing it: the main role goes back to empty', async () => {
     const { tree, luis, asOwner } = await northwindWithPeople()
-    const { giveAccess } = await loadGiveAccess()
-    const { removeAccess } = await loadRemoveAccess()
     await giveAccess(env, {
       company: asOwner,
       memberId: luis.memberId,
@@ -91,10 +81,8 @@ describe('removeAccess', () => {
     expect((await membershipOf(luis.memberId))?.main_role).toBeNull()
   })
 
-  it.fails('removing an access below the root leaves the main role as it was', async () => {
+  it('@id:companies-74-17 removing an access below the root leaves the main role as it was', async () => {
     const { company, tree, marta, asOwner } = await northwindWithPeople()
-    const { removeAccess } = await loadRemoveAccess()
-    const { giveAccess } = await loadGiveAccess()
     await giveAccess(env, {
       company: asOwner,
       memberId: marta.memberId,
