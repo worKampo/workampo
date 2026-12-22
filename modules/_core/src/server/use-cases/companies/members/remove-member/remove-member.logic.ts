@@ -19,7 +19,9 @@ const OWNER = 'owner'
 // writes, DB_GLOBAL first, with one instant. The shard writes only while the accesses are the ones the rules read:
 // if one was given, changed or moved meanwhile, DB_GLOBAL goes back to what it was and the whole removal is decided
 // again, once (`retried`), so it never reaches beyond what the caller may remove. A removal already started keeps
-// its instant and author in both databases. Three calls; with requireMember's two, five; six when it reads the
+// its instant and author in both databases. For #414 and #325: two removals at once, one undoing DB_GLOBAL while the
+// other reused its instant, can leave the shard leaving and DB_GLOBAL not; the person stays out (the shard decides)
+// and the daily copy, or removing again, brings DB_GLOBAL back to leaving. Three calls; with requireMember's two, five; six when it reads the
 // instant of a removal already started.
 export async function removeMember(
   env: GlobalDbEnv,

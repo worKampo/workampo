@@ -29,13 +29,10 @@ export async function shardMemberWritesRepo(env: { DB_GLOBAL: D1Database }, shar
       seen,
       ...key
     }: MemberKey & { at: string; by: string; seen: readonly Seen[] }) => {
-      const asSeen =
-        seen.length === 0
-          ? sql`0`
-          : sql`(${assignments.id}, ${assignments.createdAt}, ${units.path}) in (values ${sql.join(
-              seen.map((access) => sql`(${access.id}, ${access.createdAt}, ${access.unitPath})`),
-              sql`, `,
-            )})`
+      // One bound parameter however many accesses (D1 allows 100 per query): the rows as JSON, read by json_each.
+      const asSeen = sql`(${assignments.id}, ${assignments.createdAt}, ${units.path}) in (select
+        json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]')
+        from json_each(${JSON.stringify(seen.map((access) => [access.id, access.createdAt, access.unitPath]))}))`
       const changed = sql`exists (select 1 from ${assignments} inner join ${units}
         on ${units.tenantId} = ${assignments.tenantId} and ${units.id} = ${assignments.unitId}
         where ${assignments.tenantId} = ${key.tenantId} and ${assignments.memberId} = ${key.memberId} and not ${asSeen})`

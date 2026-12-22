@@ -1,6 +1,13 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
-import { addMember, type Company, ownCompany, seedNorthwind } from '../../units/units.test-support'
+import {
+  addMember,
+  type Company,
+  insertUnit,
+  ownCompany,
+  rootOf,
+  seedNorthwind,
+} from '../../units/units.test-support'
 import { accessTargetRepo } from './access-target.d1.repo'
 import { shardMemberWritesRepo } from './shard-member-writes.d1.repo'
 
@@ -103,6 +110,33 @@ describe('shardMemberRepo.setLeaving', () => {
       }),
     ).toBe(false)
     expect((await shardMemberRow(bea.memberId))?.status).toBe('active')
+  })
+
+  it('turns someone with many accesses to leaving: the rules’ rows go as one parameter, under D1’s 100 per query', async () => {
+    const { owner, company } = await ownCompany('Northwind Logistics')
+    const ana = await addMember(company, { name: 'Ana', roles: [] })
+    for (let n = 0; n < 40; n++) {
+      const unit = await insertUnit(company, {
+        name: `Unidad ${n}`,
+        kind: 'Área',
+        parent: rootOf(company),
+      })
+      await insertAccess(company, { memberId: ana.memberId, unitId: unit.id, createdAt: LATER })
+    }
+    const repo = await shardMemberWritesRepo(env, SHARD)
+    const seen = await seenOf(company, ana.memberId)
+
+    expect(seen).toHaveLength(40)
+    expect(
+      await repo.setLeaving({
+        tenantId: company.id,
+        memberId: ana.memberId,
+        at: LATEST,
+        by: owner.userId,
+        seen,
+      }),
+    ).toBe(true)
+    expect((await shardMemberRow(ana.memberId))?.status).toBe('leaving')
   })
 
   // Ana, member of Sede Norte, read by the rules of her removal; then, before the write, one change to her accesses.
