@@ -189,27 +189,33 @@ test('a regular expression that escapes a slash or ends at a $ is not a path, an
 })
 
 test('a path before a template hole or a string escape is still a path', () => {
-  // A template URL with a hole after its folder, and a command string that ends in an escape.
-  const text = (url, command) =>
+  // A template URL with a hole after its folder, a command string that ends in an escape, and a
+  // path before an escaped quote in YAML, which no formatter rewrites.
+  const text = ({ url, command }) =>
     `export const u = new URL(\`${url}\${n}.json\`, import.meta.url)\nexport const c = '${command}\\n'\n`
-  const run = (url, command) =>
+  const yaml = (command) => `message: "Run \\"${command}\\""\n`
+  const run = ({ quoted = 'node scripts/x/x.mjs', ...paths }) =>
     verify({
       before: {
-        'scripts/a.mjs': text('./data/', 'node scripts/x.mjs'),
+        'scripts/a.mjs': text({ url: './data/', command: 'node scripts/x.mjs' }),
         'scripts/data/d.json': '{}',
+        'scripts/w.yml': yaml('node scripts/x.mjs'),
         'scripts/x.mjs': 'x',
       },
       after: {
-        'scripts/a/a.mjs': text(url, command),
+        'scripts/a/a.mjs': text(paths),
         'scripts/data/d.json': '{}',
+        'scripts/w.yml': yaml(quoted),
         'scripts/x/x.mjs': 'x',
       },
       renames: { 'scripts/a.mjs': 'scripts/a/a.mjs', 'scripts/x.mjs': 'scripts/x/x.mjs' },
     }).errors
+  const moved = { url: '../data/', command: 'node scripts/x/x.mjs' }
 
-  assert.deepEqual(run('../data/', 'node scripts/x/x.mjs'), [])
-  assert.ok(run('./data/', 'node scripts/x/x.mjs').length > 0)
-  assert.ok(run('../data/', 'node scripts/x.mjs').length > 0)
+  assert.deepEqual(run(moved), [])
+  assert.ok(run({ ...moved, url: './data/' }).length > 0)
+  assert.ok(run({ ...moved, command: 'node scripts/x.mjs' }).length > 0)
+  assert.ok(run({ ...moved, quoted: 'node scripts/x.mjs' }).length > 0)
 })
 
 test('a pair git missed keeps its mode, and a source file with a NUL is still compared', () => {

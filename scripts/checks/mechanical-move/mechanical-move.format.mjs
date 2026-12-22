@@ -48,12 +48,12 @@ export function formatPairs(pairs, { root = process.cwd() } = {}) {
     const all = run(['check', '--write', '--no-errors-on-unmatched', '--max-diagnostics=none', '.'])
     const unparsed = new Set(
       [...all.output.matchAll(/^((?:before|after)[\\/][^:\s]+):\d+:\d+ parse\b/gm)].map(
-        ([, file]) => file.replace('\\', '/'),
+        ([, file]) => file.replaceAll('\\', '/'),
       ),
     )
     const parses = (file) => {
       if (all.ok) return true
-      if (unparsed.size) return !unparsed.has(file.slice(dir.length + 1).replace('\\', '/'))
+      if (unparsed.size) return !unparsed.has(file.slice(dir.length + 1).replaceAll('\\', '/'))
       return run(['format', file]).ok
     }
 

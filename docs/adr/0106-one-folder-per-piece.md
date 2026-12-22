@@ -55,7 +55,7 @@ All the code of the repo: `packages/*/src`, `modules/*/src`, `apps/*/src`, `scri
 The decision names the rules, not how they meet the checks that already fix where some files go. Where an older check fixes a place, it keeps it: the first four points are the check named beside each. The last three are readings of rule 3 and the person's words; the lone command or scenario is a second exception to rule 1, which the person approved (2026-12-22: «si»).
 
 - **Roots.** `src/` of an app or a package, and each layer of a module (`domain/`, `i18n/`, `server/use-cases/`, `server/db/`, `app/use-cases/`, `app/web/`), hold only `_shared/`, the domains and the files that gather every domain (`srcLayoutErrors` in `scripts/conventions/structure-rules.mjs`), except the roots with a written layout of their own, `src/` of `packages/ui`, `packages/i18n`, `packages/protocol` and `packages/server` (ADR-0098 point 3), whose loose files are no breach either. The rules start in the folders below.
-- **A domain's root.** Another domain may import only the files at a domain's root (`no-domain-internals` and `no-domain-internals-in-a-module` in `.dependency-cruiser.cjs`, ADR-0098), so what the whole domain shares (its errors, its router, a hook every page uses) sits there loose, with its tests. In `packages/`, whose domains are families of pieces, a piece's own file (`button/button.tsx`) and the files of the domain's `_shared/` count as its root too. Its feature and use-case folders follow the six rules.
+- **A domain's root.** Another domain may import only the files at a domain's root (`no-domain-internals` and `no-domain-internals-in-a-module` in `.dependency-cruiser.cjs`, ADR-0098), so what the whole domain shares (its errors, its router, a hook every page uses) sits there loose, with its tests. Its feature and use-case folders follow the six rules.
 - **Layer folders.** `_repo/` and `_api/` right below a domain or its `_shared/` keep the layer-folder rule (`structure-rules.mjs`, ADR-0098), and `server/db/schema/` the names dependency-cruiser gives it (`schema/<name>.d1.ts`). A folder of those names anywhere else follows the six rules.
 - **A use case in `app/use-cases/`** mirrors its folder in `server/use-cases/` even when it holds only its hook (the hook mirror rule, ADR-0098): rule 3 does not apply to it.
 - **In `_shared/`** a part sits loose with its own name (rule 3); a piece in `_shared/` (with its tests) still has its folder.
@@ -87,3 +87,7 @@ Two PRs, both by the [direct path](../process/cycle.md#direct-path) and merged b
 - One shape everywhere: a folder is a piece or a group, and a file's name says which piece it belongs to.
 - Imports get one level longer, and the second PR touches most files of the repo once.
 - Risk accepted by the person: with no customers, what the verifier and the tests do not catch shows up later and is fixed then.
+
+## Updates
+
+- 2026-12-22 (the person, note #616, PR #633: «si»): **in `packages/`, whose domains are families of pieces, a piece's own file (`button/button.tsx`) and the files of the domain's `_shared/` count as the domain's root** for `no-domain-internals`. What was a family's root file before the reorganization now sits in its piece's folder; importing through each family's entry instead would not be a mechanical move.
