@@ -18,7 +18,9 @@ const KIND_NAMES: Record<string, keyof typeof KIND_PATHS> = {
 }
 
 export function kindIcon(kind: string) {
-  const base = KIND_NAMES[kind.trim().toLowerCase()]
+  const name = kind.trim().toLowerCase()
+  // Own names only: a type called «constructor» is not a base type.
+  const base = Object.hasOwn(KIND_NAMES, name) ? KIND_NAMES[name] : undefined
   if (!base) return undefined
 
   return (

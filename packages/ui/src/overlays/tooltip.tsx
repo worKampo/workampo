@@ -2,6 +2,22 @@ import * as TooltipPrimitive from '@radix-ui/react-tooltip'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { cx } from '../_shared/cx'
 
+// Whether the pointer is on one of the two, or inside the box that holds both (the way from one to the other).
+function isOver(event: PointerEvent, [trigger, bubble]: (Element | null)[]) {
+  const { target, clientX: x, clientY: y } = event
+  if (target instanceof Node && (trigger?.contains(target) || bubble?.contains(target))) return true
+  if (!trigger || !bubble) return false
+  const [a, b] = [trigger.getBoundingClientRect(), bubble.getBoundingClientRect()]
+  if (a.width === 0 || b.width === 0) return false
+
+  return (
+    x >= Math.min(a.left, b.left) &&
+    x <= Math.max(a.right, b.right) &&
+    y >= Math.min(a.top, b.top) &&
+    y <= Math.max(a.bottom, b.bottom)
+  )
+}
+
 // docs/design/components.md, "Inverted surfaces": ink background, 12/16, padding 6 8, radius 8, 6 px gap.
 export function Tooltip({
   content,
@@ -31,12 +47,13 @@ export function Tooltip({
   const [open, setOpen] = useState(defaultOpen)
   if (disabled && open) setOpen(false)
   const trigger = useRef<HTMLButtonElement>(null)
-  // Opened on mount, Radix saw no pointer enter the trigger, so it may see none leave it: the first move outside
-  // the trigger closes it.
+  const bubble = useRef<HTMLDivElement>(null)
+  // Opened on mount, Radix saw no pointer enter the trigger, so it may see none leave it: the first move away from
+  // the trigger, the tooltip and the gap between them closes it.
   useEffect(() => {
     if (!defaultOpen) return
     const leave = (event: PointerEvent) => {
-      if (event.target instanceof Node && trigger.current?.contains(event.target)) return
+      if (isOver(event, [trigger.current, bubble.current])) return
       document.removeEventListener('pointermove', leave)
       setOpen(false)
     }
@@ -56,6 +73,7 @@ export function Tooltip({
         </TooltipPrimitive.Trigger>
         <TooltipPrimitive.Portal container={container}>
           <TooltipPrimitive.Content
+            ref={bubble}
             side={side}
             sideOffset={6}
             collisionPadding={8}

@@ -846,7 +846,7 @@ Rule: Una acción que recibe 403 no cambia de pantalla: avisa y la pantalla se r
 # Empresa de los ejemplos de las unidades: «Northwind Logistics», con Sede Norte (Almacén Norte, Oficina Norte),
 # Sede Sur (Almacén Sur) y Finanzas, todas activas salvo donde se dice.
 
-@issue(#73)
+@issue(#613)
 Rule: La estructura de la empresa es un árbol de unidades cuya primera fila es la empresa, y se ve en Empresa › Estructura
 
   @id:companies-73-1
@@ -857,7 +857,7 @@ Rule: La estructura de la empresa es un árbol de unidades cuya primera fila es 
     And debajo veo el árbol de las unidades activas, cada una con su avatar cuadrado de iniciales, su tipo, cuántas personas tienen acceso y, si no hay administrador en ella ni más arriba (sin contar los de toda la empresa), la insignia "Sin administrador", sin nombres de administradores
     And las cifras "Unidades activas", "Unidades sin administrador", "Unidades desactivadas" y "Todas las unidades" filtran la lista, y la de inicio es "Unidades activas"
 
-@issue(#589)
+@issue(#613)
 Rule: La empresa es siempre la raíz visible del árbol, también sin unidades; su fila es una referencia con el fondo de la página, y la empresa nunca es un lugar, solo «toda la empresa»
 
   @id:companies-589-1
@@ -1046,7 +1046,7 @@ Rule: La empresa es la raíz del árbol: nadie la renombra, la mueve ni la desac
     When intento renombrarla, moverla o desactivarla, desde la pantalla o por la API
     Then no hay forma de hacerlo y la API lo rechaza
 
-@issue(#73)
+@issue(#613)
 Rule: Cambia la estructura quien es Propietario o Administrador, solo en lo que hay dentro de donde lo es; el resto la consulta sin ver los accesos
 
   @id:companies-73-17

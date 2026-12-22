@@ -47,6 +47,12 @@ it('@id:companies-613-6 opens at once when it loads under a pointer that is stil
     'Guardar · Enter',
   )
 
+  // On the way to the tooltip and on it, it stays.
+  fireEvent.pointerMove(screen.getAllByText('Guardar · Enter')[0] as HTMLElement, {
+    pointerType: 'mouse',
+  })
+  expect(screen.getByRole('tooltip')).toBeTruthy()
+
   // A pointer that jumps away never entered the remounted button, as far as Radix knows.
   fireEvent.pointerMove(document.body, { pointerType: 'mouse' })
 
