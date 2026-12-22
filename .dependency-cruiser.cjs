@@ -117,12 +117,15 @@ module.exports = {
     {
       name: 'no-domain-internals',
       comment:
-        "A domain only uses the top-level files of another domain: in a piece's folder, the piece's own file, and the files of the domain's _shared/ (ADR-0098, ADR-0106).",
+        "A domain only uses the top-level files of another domain; in packages/, whose domains are families of pieces, also a piece's own file and the files of the domain's _shared/ (ADR-0098, ADR-0106).",
       severity: 'error',
       from: { path: '^(apps|packages)/([^/]+)/src/([^_/][^/]*)/' },
       to: {
         path: '^$1/$2/src/[^_/][^/]*/.+/',
-        pathNot: ['^$1/$2/src/$3/', '^$1/$2/src/[^_/][^/]*/(?:_shared/[^/]+|([^/]+)/\\1\\.tsx?)$'],
+        pathNot: [
+          '^$1/$2/src/$3/',
+          '^packages/$2/src/[^_/][^/]*/(?:_shared/[^/]+|([^/]+)/\\1\\.tsx?)$',
+        ],
       },
     },
     {

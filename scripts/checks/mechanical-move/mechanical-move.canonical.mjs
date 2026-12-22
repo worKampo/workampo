@@ -3,9 +3,10 @@
 import { resolve } from './mechanical-move.paths.mjs'
 
 // A run of path characters with at least one slash: './x', '#app/a', '@workampo/ui/forms', 'scripts/'.
-// A name already given (⟦…⟧) is kept as it is; a run next to a backslash or before a `$` is a
-// regular expression (`/open\./`, `/scripts\/deploy/`, `/e2e$/`), not a path.
-const TOKEN = /⟦[^⟧]*⟧|(?<![\\\w@#.~/-])[\w@#.~-]*\/[\w@#.~/-]*(?![\\\w@#.~/$-])/g
+// A name already given (⟦…⟧) is kept as it is. A run next to a backslash or before a `$` is a
+// regular expression (`/open\./`, `/scripts\/deploy/`, `/e2e$/`), not a path, unless the backslash
+// is a string escape (`\n`, `\r`, `\t`) or the `$` opens a template hole (`./data/${n}.json`).
+const TOKEN = /⟦[^⟧]*⟧|(?<![\\\w@#.~/-])[\w@#.~-]*\/[\w@#.~/-]*(?![\w@#.~/-]|\\(?![nrt])|\$(?!\{))/g
 const LINK = /\]\(([^)\s#]+)/g
 
 function replacePaths(text, { tree, from, mapTarget }) {

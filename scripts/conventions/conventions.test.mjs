@@ -66,6 +66,7 @@ test('an app-core hook folder needs its API use case twin; hooks at the domain r
     ]),
     [],
   )
+  assert.equal(rules.hookMirrorErrors([`${app}/companies/_shared/x.hook.ts`]).length, 1)
   assert.deepEqual(rules.hookMirrorErrors([`${app}/access/me.hook.ts`]), [])
   assert.deepEqual(
     rules.hookMirrorErrors([`${app}/companies/creation/new-company/new-company.hook.test.ts`]),

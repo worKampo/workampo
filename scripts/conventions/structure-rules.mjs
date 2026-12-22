@@ -58,7 +58,9 @@ export function hookMirrorErrors(files) {
     files
       .filter((path) => path.startsWith(APP_CORE) && path.endsWith('.hook.ts'))
       // A hook in a use case's _shared/ belongs to that use case.
-      .map((path) => posix.dirname(path.slice(APP_CORE.length)).replace(/\/_shared$/, ''))
+      .map((path) =>
+        posix.dirname(path.slice(APP_CORE.length)).replace(/^(.+\/.+)\/_shared$/, '$1'),
+      )
       .filter((dir) => dir.includes('/') && !dir.startsWith('_shared/')),
   )
 
