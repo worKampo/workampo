@@ -52,4 +52,29 @@ describe('AutoField with suggestions', () => {
     expect(input.value).toBe('Sede')
     expect(onSave).not.toHaveBeenCalled()
   })
+
+  it('picking another type replaces a typed one and saves it with no ✓', async () => {
+    const { input, onSave } = setup()
+    fireEvent.change(input, { target: { value: 'Ár' } })
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('option', { name: 'Área' }))
+    })
+
+    expect(onSave).toHaveBeenCalledExactlyOnceWith('Área')
+    expect(screen.getByRole('status', { name: 'Guardado' })).toBeTruthy()
+  })
+
+  it('without suggestions there is nothing to pick from', () => {
+    render(<AutoField label="Nombre" value="Sede" labels={labels} onSave={vi.fn()} />)
+    const input = screen.getByRole('textbox', { name: 'Nombre' })
+
+    act(() => input.focus())
+    fireEvent.change(input, { target: { value: 'Se' } })
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+
+    expect(screen.queryByRole('combobox')).toBeNull()
+    expect(screen.queryByRole('listbox', { hidden: true })).toBeNull()
+    expect(screen.queryByRole('option', { hidden: true })).toBeNull()
+  })
 })
