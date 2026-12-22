@@ -2,8 +2,9 @@ import { and, eq } from 'drizzle-orm'
 import { assignments, members, units } from '#server/db/schema/shard.d1'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
 
-// What giving, changing or removing an access reads before the rules decide (#593): the member it is for, every
-// access they hold with its unit's path, and the unit asked for, in one batch and all inside the company.
+// What giving, changing or removing an access (#593) and removing a member (#594) read before the rules decide:
+// the member it is for (with their status), every access they hold with its unit's path, and the unit asked for,
+// in one batch and all inside the company.
 export async function accessTargetRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {
   const db = await shardClient(env, shardId)
 
@@ -20,7 +21,7 @@ export async function accessTargetRepo(env: { DB_GLOBAL: D1Database }, shardId: 
     }) => {
       const [member, accesses, unit] = await db.batch([
         db
-          .select({ id: members.id })
+          .select({ id: members.id, status: members.status })
           .from(members)
           .where(and(eq(members.tenantId, tenantId), eq(members.id, memberId))),
         db
@@ -40,6 +41,29 @@ export async function accessTargetRepo(env: { DB_GLOBAL: D1Database }, shardId: 
       ])
 
       return { member: member[0], accesses, unit: unit[0] }
+    },
+
+    // What removing a member reads before the rules decide (#594): the member, undefined when not of the company,
+    // and the role and unit path of every access they hold, in one batch.
+    readMember: async ({ tenantId, memberId }: { tenantId: string; memberId: string }) => {
+      const [member, accesses] = await db.batch([
+        db
+          .select({ id: members.id, status: members.status })
+          .from(members)
+          .where(and(eq(members.tenantId, tenantId), eq(members.id, memberId))),
+        db
+          .select({
+            id: assignments.id,
+            createdAt: assignments.createdAt,
+            roleKey: assignments.roleKey,
+            unitPath: units.path,
+          })
+          .from(assignments)
+          .innerJoin(units, and(eq(units.id, assignments.unitId), eq(units.tenantId, tenantId)))
+          .where(and(eq(assignments.tenantId, tenantId), eq(assignments.memberId, memberId))),
+      ])
+
+      return { member: member[0], accesses }
     },
   }
 }

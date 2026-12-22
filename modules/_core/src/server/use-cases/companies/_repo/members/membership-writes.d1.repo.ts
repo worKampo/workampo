@@ -18,7 +18,7 @@ export function membershipWritesRepo(env: { DB_GLOBAL: D1Database }) {
 
   return {
     // The copy of the member's main role (their role on the root, companies-447-4), written only when it
-    // differs; null when they have none there.
+    // differs; null when they have none there. Never on a membership leaving: its instant is the cleanup's (#594).
     setMainRole: async ({
       mainRole,
       at,
@@ -32,6 +32,7 @@ export function membershipWritesRepo(env: { DB_GLOBAL: D1Database }) {
           .where(
             and(
               ofCompany(key),
+              ne(memberships.status, 'leaving'),
               mainRole === null
                 ? isNotNull(memberships.mainRole)
                 : or(isNull(memberships.mainRole), ne(memberships.mainRole, mainRole)),
@@ -50,9 +51,46 @@ export function membershipWritesRepo(env: { DB_GLOBAL: D1Database }) {
           .returning({ id: memberships.id })
       ).length > 0,
 
-    // Deletes the membership: the person is out of the company.
+    // Undoes a setLeaving whose removal could not go on (what its rules read changed meanwhile): back to `status`,
+    // only while the membership still carries that same instant and author.
+    restore: async ({
+      at,
+      by,
+      status,
+      ...key
+    }: MembershipKey & Stamp & { status: 'active' | 'suspended' }) =>
+      (
+        await db
+          .update(memberships)
+          .set({ status })
+          .where(
+            and(
+              ofCompany(key),
+              eq(memberships.status, 'leaving'),
+              eq(memberships.updatedAt, at),
+              eq(memberships.updatedBy, by),
+            ),
+          )
+          .returning({ id: memberships.id })
+      ).length > 0,
+
+    // When and by whom the membership started leaving (#594: the cleanup deletes only what was created before
+    // that instant); undefined when it is not leaving, or gone.
+    leaving: (key: MembershipKey): Promise<Stamp | undefined> =>
+      db
+        .select({ at: memberships.updatedAt, by: memberships.updatedBy })
+        .from(memberships)
+        .where(and(ofCompany(key), eq(memberships.status, 'leaving')))
+        .get(),
+
+    // Deletes the membership once its removal ended: the person is out of the company («removed»). Only a leaving
+    // one, so a stray cleanup never removes someone active.
     remove: async (key: MembershipKey) =>
-      (await db.delete(memberships).where(ofCompany(key)).returning({ id: memberships.id }))
-        .length > 0,
+      (
+        await db
+          .delete(memberships)
+          .where(and(ofCompany(key), eq(memberships.status, 'leaving')))
+          .returning({ id: memberships.id })
+      ).length > 0,
   }
 }

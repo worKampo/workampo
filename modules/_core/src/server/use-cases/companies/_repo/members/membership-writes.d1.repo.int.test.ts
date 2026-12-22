@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { addMember, ownCompany } from '../../units/units.test-support'
 import { membershipWritesRepo } from './membership-writes.d1.repo'
 
-// Ticket #591: the writes on a membership in DB_GLOBAL #593 and #594 will use: the copy of the main role, the
-// membership «leaving», and its removal. Each stays inside its company and says whether it wrote.
+// Tickets #591 and #594: the writes on a membership in DB_GLOBAL: the copy of the main role, the membership
+// «leaving», when and by whom it started leaving, and its removal, only once it is leaving (a stray cleanup never
+// removes an active member). Each stays inside its company and says whether it wrote.
 
 // The member's row of the company in DB_GLOBAL.
 async function membershipRow(memberId: string) {
@@ -75,6 +76,16 @@ describe('memberRepo.setMainRole', () => {
       expect.objectContaining({ main_role: null, updated_at: AT }),
     )
   })
+  it('never writes a membership leaving: the instant its removal started stays the cleanup’s', async () => {
+    const { owner, company, bea, repo } = await companyWithBea()
+    const key = { id: bea.memberId, tenantId: company.id, by: owner.userId }
+    await repo.setLeaving({ ...key, at: LATER })
+
+    expect(await repo.setMainRole({ ...key, at: LATEST, mainRole: 'admin' })).toBe(false)
+    expect(await membershipRow(bea.memberId)).toEqual(
+      expect.objectContaining({ main_role: null, updated_at: LATER }),
+    )
+  })
 })
 
 describe('memberRepo.setLeaving', () => {
@@ -111,14 +122,90 @@ describe('memberRepo.setLeaving', () => {
 })
 
 describe('memberRepo.remove', () => {
-  it('removes the membership of that company only, and says whether it removed one', async () => {
-    const { company, bea, repo } = await companyWithBea()
+  it('removes the leaving membership of that company only, and says whether it removed one', async () => {
+    const { owner, company, bea, repo } = await companyWithBea()
     const other = await ownCompany('Contoso')
+    await repo.setLeaving({ id: bea.memberId, tenantId: company.id, at: LATER, by: owner.userId })
 
     expect(await repo.remove({ id: bea.memberId, tenantId: other.company.id })).toBe(false)
     expect(await membershipRow(bea.memberId)).not.toBeNull()
     expect(await repo.remove({ id: bea.memberId, tenantId: company.id })).toBe(true)
     expect(await membershipRow(bea.memberId)).toBeNull()
     expect(await repo.remove({ id: bea.memberId, tenantId: company.id })).toBe(false)
+  })
+
+  for (const status of ['active', 'suspended'] as const)
+    it(`never removes a ${status} membership: only a leaving one`, async () => {
+      const { company, bea, repo } = await companyWithBea()
+      await env.DB_GLOBAL.prepare('UPDATE core_memberships SET status = ? WHERE id = ?')
+        .bind(status, bea.memberId)
+        .run()
+
+      expect(await repo.remove({ id: bea.memberId, tenantId: company.id })).toBe(false)
+      expect((await membershipRow(bea.memberId))?.status).toBe(status)
+    })
+})
+
+describe('membershipRepo.restore', () => {
+  it('puts back a leaving membership only while it carries the same instant and author', async () => {
+    const { owner, company, bea } = await companyWithBea()
+    const other = await ownCompany('Contoso')
+    const repo = membershipWritesRepo(env)
+    const key = { id: bea.memberId, tenantId: company.id }
+    await repo.setLeaving({ ...key, at: LATER, by: owner.userId })
+
+    expect(await repo.restore({ ...key, at: LATEST, by: owner.userId, status: 'active' })).toBe(
+      false,
+    )
+    expect(
+      await repo.restore({ ...key, at: LATER, by: crypto.randomUUID(), status: 'active' }),
+    ).toBe(false)
+    expect(
+      await repo.restore({
+        ...key,
+        tenantId: other.company.id,
+        at: LATER,
+        by: owner.userId,
+        status: 'active',
+      }),
+    ).toBe(false)
+    expect((await membershipRow(bea.memberId))?.status).toBe('leaving')
+    expect(await repo.restore({ ...key, at: LATER, by: owner.userId, status: 'active' })).toBe(true)
+    expect((await membershipRow(bea.memberId))?.status).toBe('active')
+  })
+})
+
+describe('membershipRepo.leaving', () => {
+  it('@id:companies-74-18 is the instant and the user setLeaving wrote, which a second setLeaving does not move', async () => {
+    const { owner, company, bea } = await companyWithBea()
+    const repo = membershipWritesRepo(env)
+    const leaving = { id: bea.memberId, tenantId: company.id, by: owner.userId }
+    await repo.setLeaving({ ...leaving, at: LATER })
+    await repo.setLeaving({ ...leaving, at: LATEST })
+
+    expect(await repo.leaving({ id: bea.memberId, tenantId: company.id })).toEqual({
+      at: LATER,
+      by: owner.userId,
+    })
+  })
+
+  it('is undefined for an active membership, one of another company, or none', async () => {
+    const { owner, company, bea } = await companyWithBea()
+    const other = await ownCompany('Contoso')
+    const repo = membershipWritesRepo(env)
+
+    expect(await repo.leaving({ id: bea.memberId, tenantId: company.id })).toBeUndefined()
+    await repo.setLeaving({ id: bea.memberId, tenantId: company.id, at: LATER, by: owner.userId })
+    expect(await repo.leaving({ id: bea.memberId, tenantId: other.company.id })).toBeUndefined()
+    expect(await repo.leaving({ id: crypto.randomUUID(), tenantId: company.id })).toBeUndefined()
+  })
+
+  it('is undefined once the membership is removed', async () => {
+    const { owner, company, bea } = await companyWithBea()
+    const repo = membershipWritesRepo(env)
+    await repo.setLeaving({ id: bea.memberId, tenantId: company.id, at: LATER, by: owner.userId })
+    await repo.remove({ id: bea.memberId, tenantId: company.id })
+
+    expect(await repo.leaving({ id: bea.memberId, tenantId: company.id })).toBeUndefined()
   })
 })

@@ -45,7 +45,6 @@ async function accessOn(
 const SHARD = 'shard-1'
 const AT = '2026-12-20T00:00:00.000Z' // what `addMember` writes
 const LATER = '2026-12-22T10:00:00.000Z'
-const LATEST = '2026-12-23T10:00:00.000Z'
 
 async function northwind() {
   const { company } = await ownCompany('Northwind Logistics')
@@ -312,69 +311,68 @@ describe('assignmentRepo.remove', () => {
   })
 })
 
-describe('assignmentRepo.removeOfMemberBefore', () => {
-  it('removes the member’s accesses created before the instant, and keeps the later ones and everyone else’s', async () => {
-    const { company, tree, ana, repo } = await northwind()
+describe('assignmentRepo.upsert and change, only while the member is active', () => {
+  // #594: an access given or changed to someone leaving would be created after the instant the cleanup keeps,
+  // and outlive their removal. The write itself checks the member, so a removal between reading and writing
+  // leaves nothing behind.
+  async function withAnaAs(status: 'leaving' | 'suspended') {
+    const northwindWithAna = await northwind()
+    const { company, ana } = northwindWithAna
+    await env.DB_SHARD_1.prepare(
+      'UPDATE core_members SET status = ? WHERE tenant_id = ? AND id = ?',
+    )
+      .bind(status, company.id, ana.memberId)
+      .run()
+
+    return northwindWithAna
+  }
+
+  for (const status of ['leaving', 'suspended'] as const) {
+    it(`gives no access to a ${status} member, on a new unit nor on one where she has one`, async () => {
+      const { company, tree, ana, repo } = await withAnaAs(status)
+      const before = await accessRows(company, ana.memberId)
+      const give = { tenantId: company.id, memberId: ana.memberId, at: LATER }
+
+      const wrote = [
+        await repo.upsert({ ...give, unitId: tree.finanzas.id, roleKey: 'viewer' }),
+        await repo.upsert({ ...give, unitId: tree.sedeNorte.id, roleKey: 'admin' }),
+      ]
+
+      expect(wrote).toEqual([false, false])
+      expect(await accessRows(company, ana.memberId)).toEqual(before)
+    })
+
+    it(`changes no access of a ${status} member`, async () => {
+      const { company, tree, ana, repo } = await withAnaAs(status)
+      const held = await accessOn(company, { memberId: ana.memberId, unitId: tree.sedeNorte.id })
+      const before = await accessRows(company, ana.memberId)
+
+      expect(
+        await repo.change({ tenantId: company.id, id: held.id, roleKey: 'admin', at: LATER }),
+      ).toBe(false)
+      expect(await accessRows(company, ana.memberId)).toEqual(before)
+    })
+  }
+
+  it('an active member next to her is given and changed as before', async () => {
+    const { company, tree, repo } = await withAnaAs('leaving')
     const bea = await addMember(company, {
       name: 'Bea',
-      roles: [{ role: 'admin', unitId: tree.sedeNorte.id }],
+      roles: [{ role: 'viewer', unitId: tree.sedeNorte.id }],
     })
-    // Given after she started leaving: created at the instant itself and after it.
-    await repo.upsert({
-      tenantId: company.id,
-      memberId: ana.memberId,
-      unitId: tree.finanzas.id,
-      roleKey: 'viewer',
-      at: LATER,
-    })
-    await repo.upsert({
-      tenantId: company.id,
-      memberId: ana.memberId,
-      unitId: tree.almacenSur.id,
-      roleKey: 'member',
-      at: LATEST,
-    })
-
-    const removed = await repo.removeOfMemberBefore({
-      tenantId: company.id,
-      memberId: ana.memberId,
-      before: LATER,
-    })
-
-    expect(removed).toBe(true)
-    expect((await accessRows(company, ana.memberId)).map((row) => row.unit_id).sort()).toEqual(
-      [tree.finanzas.id, tree.almacenSur.id].sort(),
-    )
-    expect(await accessRows(company, bea.memberId)).toHaveLength(1)
-  })
-
-  it('removes nothing a second time, nor when called for another company', async () => {
-    const { company, ana, repo } = await northwind()
-    const other = await northwind()
-    const before = await accessRows(company, ana.memberId)
+    const held = await accessOn(company, { memberId: bea.memberId, unitId: tree.sedeNorte.id })
 
     expect(
-      await repo.removeOfMemberBefore({
-        tenantId: other.company.id,
-        memberId: ana.memberId,
-        before: LATER,
-      }),
-    ).toBe(false)
-    expect(await accessRows(company, ana.memberId)).toEqual(before)
-    expect(
-      await repo.removeOfMemberBefore({
+      await repo.upsert({
         tenantId: company.id,
-        memberId: ana.memberId,
-        before: LATER,
+        memberId: bea.memberId,
+        unitId: tree.finanzas.id,
+        roleKey: 'viewer',
+        at: LATER,
       }),
     ).toBe(true)
     expect(
-      await repo.removeOfMemberBefore({
-        tenantId: company.id,
-        memberId: ana.memberId,
-        before: LATER,
-      }),
-    ).toBe(false)
-    expect(await accessRows(company, ana.memberId)).toEqual([])
+      await repo.change({ tenantId: company.id, id: held.id, roleKey: 'admin', at: LATER }),
+    ).toBe(true)
   })
 })

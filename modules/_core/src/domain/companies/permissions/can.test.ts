@@ -142,7 +142,7 @@ describe('can(): the scope of each action', () => {
       expect(can(admin, { action: ACTIONS.companyEdit, unitPath })).toBe(false)
   })
 
-  it('an admin of the root edits the company and manages every unit but the root, never transfers nor deletes', () => {
+  it('@id:companies-74-4 an admin of the root edits the company and manages every unit but the root, never transfers nor deletes', () => {
     const admin = accessOf([on('admin', ROOT)])
 
     expect(can(admin, { action: ACTIONS.companyEdit, unitPath: ROOT })).toBe(true)
@@ -190,7 +190,7 @@ describe('can(): the scope of each action', () => {
 })
 
 describe('can(): union, inactive units and the membership', () => {
-  it('a viewer of the root and admin of Sede Sur is admin in Sede Sur and Almacén Sur, only sees elsewhere', () => {
+  it('@id:companies-74-5 a viewer of the root and admin of Sede Sur is admin in Sede Sur and Almacén Sur, only sees elsewhere', () => {
     const both = accessOf([on('viewer', ROOT), on('admin', SEDE_SUR)])
 
     expect(can(both, { action: ACTIONS.membersInvite, unitPath: SEDE_SUR })).toBe(true)
@@ -211,7 +211,7 @@ describe('can(): union, inactive units and the membership', () => {
         expect(can(one, { action, unitPath })).toBe(can(other, { action, unitPath }))
   })
 
-  it('an admin of an inactive Sede Norte has no permission, not even in Almacén Norte', () => {
+  it('@id:companies-74-6 an admin of an inactive Sede Norte has no permission, not even in Almacén Norte', () => {
     const admin = accessOf([off('admin', SEDE_NORTE)])
 
     for (const action of ALL_ACTIONS)
@@ -226,7 +226,7 @@ describe('can(): union, inactive units and the membership', () => {
   })
 
   for (const status of ['suspended', 'leaving'] as const)
-    it(`a ${status} membership can no action anywhere, even as owner of the root`, () => {
+    it(`@id:companies-74-7 a ${status} membership can no action anywhere, even as owner of the root`, () => {
       const access = accessOf([on('owner', ROOT), on('admin', SEDE_NORTE)], { status })
 
       for (const action of ALL_ACTIONS)

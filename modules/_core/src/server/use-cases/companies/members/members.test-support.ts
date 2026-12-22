@@ -4,29 +4,7 @@ import type { Company } from '../units/units.test-support'
 import type { Caller } from './access-change.logic'
 
 // Tickets #593 and #594: the logic of giving, changing and removing accesses and of removing a member, which no
-// route calls yet (#413 and #414 will), and the rows of both databases its tests read. Removing a member does not
-// exist yet (#594): it is loaded at run time, so its tests compile and only their `it.fails` tests fail until it
-// does. Its implementer turns the loader into a plain import, and keeps the calls below as the one place to adapt
-// if the final signatures differ from these.
-
-type RemoveMember = (
-  dbs: typeof env,
-  input: { company: Caller; memberId: string },
-) => Promise<unknown>
-type FinishRemoval = (
-  dbs: typeof env,
-  input: { tenantId: string; shardId: string; memberId: string },
-) => Promise<unknown>
-
-async function load<T>(path: string): Promise<T> {
-  const module: T = await import(/* @vite-ignore */ path)
-  return module
-}
-
-export const loadRemoveMember = () =>
-  load<{ removeMember: RemoveMember; finishRemoval: FinishRemoval }>(
-    './remove-member/remove-member.logic',
-  )
+// route calls yet (#413 and #414 will), and the rows of both databases its tests read.
 
 // The company as the logic receives it, called by `person`: what requireMember leaves on the request, and the
 // person's user, who stamps the writes.
@@ -86,4 +64,77 @@ export async function insertAccess(
   )
     .bind(crypto.randomUUID(), company.id, memberId, roleKey, unitId, createdAt)
     .run()
+}
+
+// The member set «leaving» in both databases, as removeMember leaves them before the shard's cleanup (#594).
+export async function setLeaving(company: Company, memberId: string) {
+  const at = new Date().toISOString()
+  await env.DB_GLOBAL.prepare(
+    "UPDATE core_memberships SET status = 'leaving', updated_at = ? WHERE tenant_id = ? AND id = ?",
+  )
+    .bind(at, company.id, memberId)
+    .run()
+  await env.DB_SHARD_1.prepare(
+    "UPDATE core_members SET status = 'leaving', updated_at = ? WHERE tenant_id = ? AND id = ?",
+  )
+    .bind(at, company.id, memberId)
+    .run()
+}
+
+type Base = 'global' | 'shard'
+
+type Database = typeof env.DB_GLOBAL
+
+const RUNS = new Set(['run', 'all', 'raw', 'first'])
+
+// `env` whose two databases log, in order, each statement run or batch sent: one call each. `meanwhile` runs once,
+// right after the first batch of the shard (the read), as a concurrent change would.
+export function recording(meanwhile?: () => Promise<unknown>) {
+  const calls: Base[] = []
+  let pending = meanwhile
+  const wrap = (db: Database, base: Base): Database => {
+    const real = new WeakMap<object, D1PreparedStatement>()
+    const statement = (target: D1PreparedStatement): D1PreparedStatement => {
+      const wrapped = new Proxy(target, {
+        get(inner, prop) {
+          if (prop === 'bind') return (...values: unknown[]) => statement(inner.bind(...values))
+          const value = Reflect.get(inner, prop, inner)
+          if (typeof value !== 'function') return value
+          if (typeof prop === 'string' && RUNS.has(prop))
+            return (...args: unknown[]) => {
+              calls.push(base)
+              return value.apply(inner, args)
+            }
+          return value.bind(inner)
+        },
+      })
+      real.set(wrapped, target)
+      return wrapped
+    }
+    return new Proxy(db, {
+      get(target, prop) {
+        if (prop === 'prepare') return (query: string) => statement(target.prepare(query))
+        if (prop === 'batch')
+          return async (statements: D1PreparedStatement[]) => {
+            calls.push(base)
+            const results = await target.batch(statements.map((one) => real.get(one) ?? one))
+            const concurrent = base === 'shard' ? pending : undefined
+            pending = undefined
+            await concurrent?.()
+            return results
+          }
+        const value = Reflect.get(target, prop, target)
+        return typeof value === 'function' ? value.bind(target) : value
+      },
+    })
+  }
+
+  return {
+    calls,
+    env: {
+      ...env,
+      DB_GLOBAL: wrap(env.DB_GLOBAL, 'global'),
+      DB_SHARD_1: wrap(env.DB_SHARD_1, 'shard'),
+    },
+  }
 }

@@ -3,70 +3,13 @@ import { describe, expect, it } from 'vitest'
 import { changeAccess } from './change-access/change-access.logic'
 import { giveAccess } from './give-access/give-access.logic'
 import { northwindWithPeople } from './members.northwind.test-support'
-import { accessesOf, allAccesses, membershipOf } from './members.test-support'
+import { accessesOf, allAccesses, membershipOf, recording } from './members.test-support'
 import { removeAccess } from './remove-access/remove-access.logic'
 
 // Ticket #593: what giving, changing and removing an access share. An admin of a branch manages accesses only
-// inside it (74-3); each call reads the shard once, writes the main role in DB_GLOBAL before the shard when the
-// access is on the root, and stays within its three calls (five with requireMember's two).
-
-type Base = 'global' | 'shard'
-
-type Database = typeof env.DB_GLOBAL
-
-const RUNS = new Set(['run', 'all', 'raw', 'first'])
-
-// `env` whose two databases log, in order, each statement run or batch sent: one call each. `meanwhile` runs once,
-// right after the first batch of the shard (the read), as a concurrent change would.
-function recording(meanwhile?: () => Promise<unknown>) {
-  const calls: Base[] = []
-  let pending = meanwhile
-  const wrap = (db: Database, base: Base): Database => {
-    const real = new WeakMap<object, D1PreparedStatement>()
-    const statement = (target: D1PreparedStatement): D1PreparedStatement => {
-      const wrapped = new Proxy(target, {
-        get(inner, prop) {
-          if (prop === 'bind') return (...values: unknown[]) => statement(inner.bind(...values))
-          const value = Reflect.get(inner, prop, inner)
-          if (typeof value !== 'function') return value
-          if (typeof prop === 'string' && RUNS.has(prop))
-            return (...args: unknown[]) => {
-              calls.push(base)
-              return value.apply(inner, args)
-            }
-          return value.bind(inner)
-        },
-      })
-      real.set(wrapped, target)
-      return wrapped
-    }
-    return new Proxy(db, {
-      get(target, prop) {
-        if (prop === 'prepare') return (query: string) => statement(target.prepare(query))
-        if (prop === 'batch')
-          return async (statements: D1PreparedStatement[]) => {
-            calls.push(base)
-            const results = await target.batch(statements.map((one) => real.get(one) ?? one))
-            const concurrent = base === 'shard' ? pending : undefined
-            pending = undefined
-            await concurrent?.()
-            return results
-          }
-        const value = Reflect.get(target, prop, target)
-        return typeof value === 'function' ? value.bind(target) : value
-      },
-    })
-  }
-
-  return {
-    calls,
-    env: {
-      ...env,
-      DB_GLOBAL: wrap(env.DB_GLOBAL, 'global'),
-      DB_SHARD_1: wrap(env.DB_SHARD_1, 'shard'),
-    },
-  }
-}
+// inside it (74-3); each call reads the shard once (giving and changing also the membership in DB_GLOBAL, #594),
+// writes the main role in DB_GLOBAL before the shard when the access is on the root, and stays within its four
+// calls (six with requireMember's two).
 
 describe('an admin of a branch and accesses', () => {
   it('@id:companies-74-3 an admin of Sede Norte gives, changes and removes accesses inside Sede Norte, and not in Sede Sur nor Finanzas', async () => {
@@ -100,29 +43,34 @@ describe('an admin of a branch and accesses', () => {
 
     const before = await allAccesses(company)
     const outside = [
-      giveAccess(env, {
-        company: asBea,
-        memberId: luis.memberId,
-        unitId: tree.sedeSur.id,
-        roleKey: 'viewer',
-      }),
-      changeAccess(env, {
-        company: asBea,
-        memberId: luis.memberId,
-        unitId: tree.finanzas.id,
-        roleKey: 'member',
-      }),
-      removeAccess(env, { company: asBea, memberId: luis.memberId, unitId: tree.finanzas.id }),
-      changeAccess(env, {
-        company: asBea,
-        memberId: marta.memberId,
-        unitId: tree.sedeSur.id,
-        roleKey: 'viewer',
-      }),
-      removeAccess(env, { company: asBea, memberId: marta.memberId, unitId: tree.sedeSur.id }),
+      () =>
+        giveAccess(env, {
+          company: asBea,
+          memberId: luis.memberId,
+          unitId: tree.sedeSur.id,
+          roleKey: 'viewer',
+        }),
+      () =>
+        changeAccess(env, {
+          company: asBea,
+          memberId: luis.memberId,
+          unitId: tree.finanzas.id,
+          roleKey: 'member',
+        }),
+      () =>
+        removeAccess(env, { company: asBea, memberId: luis.memberId, unitId: tree.finanzas.id }),
+      () =>
+        changeAccess(env, {
+          company: asBea,
+          memberId: marta.memberId,
+          unitId: tree.sedeSur.id,
+          roleKey: 'viewer',
+        }),
+      () =>
+        removeAccess(env, { company: asBea, memberId: marta.memberId, unitId: tree.sedeSur.id }),
     ]
     for (const attempt of outside)
-      await expect(attempt).rejects.toMatchObject({ code: 'companies.not_found' })
+      await expect(attempt()).rejects.toMatchObject({ code: 'companies.not_found' })
     expect(await allAccesses(company)).toEqual(before)
   })
 
@@ -199,35 +147,45 @@ describe('a change that meets another one between its read and its write', () =>
 })
 
 describe('the calls and the order between the two databases', () => {
-  it('on the root: the shard read, the main role in DB_GLOBAL, then the shard write; three calls', async () => {
+  it('on the root: the reads, the main role in DB_GLOBAL, then the shard write; four calls, three to remove', async () => {
     const { company, luis, asOwner } = await northwindWithPeople()
 
-    for (const run of [
-      (dbs: typeof env) =>
-        giveAccess(dbs, {
-          company: asOwner,
-          memberId: luis.memberId,
-          unitId: company.id,
-          roleKey: 'viewer',
-        }),
-      (dbs: typeof env) =>
-        changeAccess(dbs, {
-          company: asOwner,
-          memberId: luis.memberId,
-          unitId: company.id,
-          roleKey: 'admin',
-        }),
-      (dbs: typeof env) =>
-        removeAccess(dbs, { company: asOwner, memberId: luis.memberId, unitId: company.id }),
-    ]) {
+    const runs: [(dbs: typeof env) => Promise<unknown>, string[]][] = [
+      [
+        (dbs) =>
+          giveAccess(dbs, {
+            company: asOwner,
+            memberId: luis.memberId,
+            unitId: company.id,
+            roleKey: 'viewer',
+          }),
+        ['shard', 'global', 'global', 'shard'],
+      ],
+      [
+        (dbs) =>
+          changeAccess(dbs, {
+            company: asOwner,
+            memberId: luis.memberId,
+            unitId: company.id,
+            roleKey: 'admin',
+          }),
+        ['shard', 'global', 'global', 'shard'],
+      ],
+      [
+        (dbs) =>
+          removeAccess(dbs, { company: asOwner, memberId: luis.memberId, unitId: company.id }),
+        ['shard', 'global', 'shard'],
+      ],
+    ]
+    for (const [run, expected] of runs) {
       const { calls, env: dbs } = recording()
       await run(dbs)
-      expect(calls).toEqual(['shard', 'global', 'shard'])
+      expect(calls).toEqual(expected)
     }
     expect((await membershipOf(luis.memberId))?.main_role).toBeNull()
   })
 
-  it('below the root: the shard read and the shard write, DB_GLOBAL untouched', async () => {
+  it('below the root: the reads and the shard write, DB_GLOBAL only read', async () => {
     const { tree, luis, asOwner } = await northwindWithPeople()
     const { calls, env: dbs } = recording()
 
@@ -238,7 +196,7 @@ describe('the calls and the order between the two databases', () => {
       roleKey: 'admin',
     })
 
-    expect(calls).toEqual(['shard', 'shard'])
+    expect(calls).toEqual(['shard', 'global', 'shard'])
   })
 
   it('a refused change reads once and writes nothing', async () => {

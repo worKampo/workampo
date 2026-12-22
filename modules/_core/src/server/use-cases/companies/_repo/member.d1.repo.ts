@@ -1,7 +1,7 @@
 import type { ListQuery } from '@workampo/protocol/list-query'
 import { globalDb } from '@workampo/server/db/d1-global-db'
 import { listOrderBy, listSearch } from '@workampo/server/db/d1-list-sql'
-import { and, count, eq, inArray } from 'drizzle-orm'
+import { and, count, eq, inArray, ne } from 'drizzle-orm'
 import { companies, users } from '#server/db/schema/global.d1'
 import { memberships } from '#server/db/schema/global-memberships.d1'
 
@@ -122,7 +122,8 @@ export function memberRepo(env: { DB_GLOBAL: D1Database }) {
     },
 
     // The daily reconcile copies the shard member's status and main role into its index row, matched by
-    // the shared id and also by company and person, so it never writes another person's row.
+    // the shared id and also by company and person, so it never writes another person's row. A membership on its
+    // way out is never written back (#594): its removal started in DB_GLOBAL, and the shard follows.
     copyFromShard: async (rows: readonly IndexCopy[]) => {
       const [first, ...rest] = rows.map((row) =>
         db
@@ -133,6 +134,7 @@ export function memberRepo(env: { DB_GLOBAL: D1Database }) {
               eq(memberships.id, row.id),
               eq(memberships.tenantId, row.tenantId),
               eq(memberships.userId, row.userId),
+              ne(memberships.status, 'leaving'),
             ),
           ),
       )
