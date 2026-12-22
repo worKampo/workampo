@@ -52,14 +52,14 @@ All the code of the repo: `packages/*/src`, `modules/*/src`, `apps/*/src`, `scri
 
 ### 3. Where the rules meet the checks that were already there
 
-The decision names the rules, not how they meet the checks that already fix where some files go. Where an older check fixes a place, it keeps it: the first four points are the check named beside each. The last three are readings of rule 3 and the person's words; the person may object to any of them before this ADR merges.
+The decision names the rules, not how they meet the checks that already fix where some files go. Where an older check fixes a place, it keeps it: the first four points are the check named beside each. The last three are readings of rule 3 and the person's words; the lone command or scenario is a second exception to rule 1, which the person approved (2026-12-22: «si»).
 
 - **Roots.** `src/` of an app or a package, and each layer of a module (`domain/`, `i18n/`, `server/use-cases/`, `server/db/`, `app/use-cases/`, `app/web/`), hold only `_shared/`, the domains and the files that gather every domain (`srcLayoutErrors` in `scripts/conventions/structure-rules.mjs`). The rules start in the folders below.
 - **A domain's root.** Another domain may import only the files at a domain's root (`no-domain-internals` and `no-domain-internals-in-a-module` in `.dependency-cruiser.cjs`, ADR-0098), so what the whole domain shares (its errors, its router, a hook every page uses) sits there loose, with its tests. Its feature and use-case folders follow the six rules.
 - **Layer folders.** `_repo/` and `_api/` keep the layer-folder rule (`structure-rules.mjs`, ADR-0098), and `server/db/schema/` the names dependency-cruiser gives it (`schema/<name>.d1.ts`).
 - **A use case in `app/use-cases/`** mirrors its folder in `server/use-cases/` even when it holds only its hook (the hook mirror rule, ADR-0098): rule 3 does not apply to it.
 - **In `_shared/`** a part sits loose with its own name (rule 3); a piece in `_shared/` (with its tests) still has its folder.
-- **In `scripts/` and the e2e**, a lone command or scenario (one file, nothing else of its own) sits loose in its group folder: rule 3 forbids a folder for it, and it is no part of anyone, since nobody imports it. Two files of one name (`units.e2e.ts`, `units.move.e2e.ts`) are a piece and get its folder.
+- **In `scripts/` and the e2e**, a lone command or scenario (one file, nothing else of its own) sits loose in its group folder, the second exception to rule 1 (the person: «si»): rule 3 forbids a folder for it, and it is no part of anyone, since nobody imports it. Two files of one name (`units.e2e.ts`, `units.move.e2e.ts`) are a piece and get its folder.
 - **The family's entry** is named after its group, `forms.ts`, `forms-icons.tsx` (the person: «en la raiz y con prefijo»).
 
 ### 4. What `pnpm check` checks
