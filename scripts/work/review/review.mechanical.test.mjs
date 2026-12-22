@@ -26,6 +26,8 @@ test('a PR labelled mechanical waits for its CI checks, not for a CodeRabbit che
     reviewChecks(mechanical([done('check'), done('e2e'), done('check-pr')]), target).pending,
     [],
   )
+  const replaced = [done('check'), done('e2e'), { ...done('check-pr', 'cancelled'), id: 3 }]
+  assert.deepEqual(reviewChecks(mechanical(replaced), target).pending, ['check-pr'])
   assert.throws(
     () => reviewChecks(mechanical([done('check-pr', 'failure')]), target),
     /CI job check-pr ended failure/,

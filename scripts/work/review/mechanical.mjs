@@ -26,10 +26,12 @@ export function runningChecks(runs, { skip }) {
     same.reduce((newest, run) => ((run.id ?? 0) > (newest.id ?? 0) ? run : newest)),
   )
   const done = latest.filter((run) => CI_JOBS.includes(run.name) && run.status === 'completed')
-  const red = done.find((run) => !['success', 'skipped'].includes(run.conclusion))
+  // A cancelled newest run is waiting for the run that replaces it, not red.
+  const red = done.find((run) => !['success', 'skipped', 'cancelled'].includes(run.conclusion))
   if (red) throw new Error(`CI job ${red.name} ended ${red.conclusion} on the head (ADR-0106)`)
+  const isRunning = (run) => run.status !== 'completed' || run.conclusion === 'cancelled'
   const running = latest
-    .filter((run) => run.status !== 'completed' && !skip.includes(run.name))
+    .filter((run) => isRunning(run) && !skip.includes(run.name))
     .map((run) => run.name)
   const missing = CI_JOBS.filter((name) => !runs.some((run) => run.name === name))
 
