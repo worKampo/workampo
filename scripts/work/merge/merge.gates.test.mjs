@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { diffGate } from './diff-gates.mjs'
+import { diffGate } from './merge.diff-gates.mjs'
+import { passGate } from './merge.review-gates.mjs'
 import {
   ANSWER,
   APP,
@@ -14,7 +15,6 @@ import {
   SECURITY_PASS,
   SUITES,
 } from './merge.test-support.mjs'
-import { passGate } from './review-gates.mjs'
 
 // The gates a security review added to `pnpm work merge`: wider own gates, the security pass for
 // level 2, a CodeRabbit review, no changes requested, every check suite done, one size label and a
@@ -23,7 +23,7 @@ import { passGate } from './review-gates.mjs'
 // One real file under each own gate: what CI and merge run, so a PR cannot change its own judge.
 const OWN = [
   'scripts/work/status/status.mjs',
-  'scripts/lib/critical-paths.mjs',
+  'scripts/lib/critical-paths/critical-paths.mjs',
   'package.json',
   'apps/api/package.json',
   'pnpm-lock.yaml',

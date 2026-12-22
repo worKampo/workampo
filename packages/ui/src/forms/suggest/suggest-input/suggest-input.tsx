@@ -1,0 +1,137 @@
+import { type ComponentProps, type KeyboardEvent, useId, useState } from 'react'
+import { Input } from '../../input/input'
+
+type Control = { id: string; 'aria-invalid'?: true; 'aria-describedby'?: string }
+
+const plain = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+
+type Props = Omit<ComponentProps<'input'>, 'value' | 'onChange'> & {
+  control: Control
+  value: string
+  suggestions: string[]
+  onChange: (text: string) => void
+  onPick?: (text: string) => void
+}
+
+// A text field that suggests values while it is typed in (a combobox with a list of options) but takes any text.
+// It lists every suggestion until the person types, then those that match. `onPick` runs when an option is chosen;
+// `onKeyDown` gets the keys the list does not use.
+export function SuggestInput({
+  control,
+  value,
+  suggestions,
+  onChange,
+  onPick,
+  onFocus,
+  onBlur,
+  onKeyDown,
+  ...input
+}: Props) {
+  const listId = useId()
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(-1)
+  const [typing, setTyping] = useState(false)
+  const typed = typing ? plain(value.trim()) : ''
+  const options = suggestions.filter((option) => plain(option).includes(typed))
+  const shown = open && options.length > 0
+  const choose = (text: string) => {
+    setOpen(false)
+    setActive(-1)
+    onChange(text)
+    onPick?.(text)
+  }
+  const close = () => {
+    setOpen(false)
+    setActive(-1)
+  }
+  const keys = (event: KeyboardEvent<HTMLInputElement>) => {
+    // The Enter that confirms an IME composition belongs to the composition, not to the field.
+    if (event.nativeEvent.isComposing) return
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      const step = event.key === 'ArrowDown' ? 1 : -1
+      setOpen(true)
+      setActive((current) => (current + step + options.length) % Math.max(options.length, 1))
+      return
+    }
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      const picked = shown ? options[active] : undefined
+      close()
+      if (picked !== undefined) return choose(picked)
+    } else if (event.key === 'Escape' && shown) {
+      // The Esc is the list's: neither the field nor the dialog around takes it.
+      event.preventDefault()
+      event.stopPropagation()
+      return close()
+    }
+    onKeyDown?.(event)
+  }
+
+  return (
+    <div className="relative">
+      <Input
+        dir="auto"
+        {...input}
+        {...control}
+        // What the screen describes it with, on top of what the field already does.
+        aria-describedby={
+          [control['aria-describedby'], input['aria-describedby']].filter(Boolean).join(' ') ||
+          undefined
+        }
+        type="text"
+        role="combobox"
+        aria-expanded={shown}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={shown && active >= 0 ? `${listId}-${active}` : undefined}
+        autoComplete="off"
+        value={value}
+        onChange={(event) => {
+          setOpen(true)
+          setActive(-1)
+          setTyping(true)
+          onChange(event.target.value)
+        }}
+        onFocus={(event) => {
+          setOpen(true)
+          setTyping(false)
+          onFocus?.(event)
+        }}
+        onBlur={(event) => {
+          close()
+          onBlur?.(event)
+        }}
+        onKeyDown={keys}
+      />
+      <div
+        id={listId}
+        role="listbox"
+        hidden={!shown}
+        // The mouse goes down before the input blurs: keeping the focus makes a press on an option or on the
+        // list's scrollbar part of the field, not a leave that saves what is half typed.
+        onMouseDown={(event) => event.preventDefault()}
+        className="absolute inset-x-0 top-full z-10 mt-1 max-h-60 overflow-y-auto rounded-lg border border-border bg-surface py-1 shadow-(--shadow-modal)"
+      >
+        {options.map((option, index) => (
+          // biome-ignore lint/a11y/useKeyWithClickEvents: the keyboard works on the input (aria-activedescendant), the options are a pointer shortcut
+          // biome-ignore lint/a11y/useFocusableInteractive: the focus stays on the input (aria-activedescendant)
+          <div
+            key={option}
+            id={`${listId}-${index}`}
+            role="option"
+            aria-selected={index === active}
+            onClick={() => choose(option)}
+            className="cursor-pointer px-3 py-2 text-body text-text hover:bg-surface-hover aria-selected:bg-surface-hover"
+          >
+            {option}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}

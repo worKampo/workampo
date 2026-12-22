@@ -6,7 +6,7 @@
 // index the members it still lacks.
 // Run order of these five: users-alt-key, companies-alt-key, members-to-memberships, members-to-shards,
 // memberships-main-role (each 2026-12-19-), one run after the other.
-import { sqlLiteral } from '../../../scripts/db/d1.mjs'
+import { sqlLiteral } from '../../../scripts/db/_shared/d1.mjs'
 
 export const description = "Fill each membership's main role from its accesses on the root unit"
 export const database = 'global'

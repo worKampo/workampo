@@ -1,11 +1,11 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import { checkMemberRemoval } from '#domain/companies/permissions/member-removal'
+import { checkMemberRemoval } from '#domain/companies/permissions/member-removal/member-removal'
 import { accessTargetRepo } from '../../_repo/members/access-target.d1.repo'
 import { membershipWritesRepo } from '../../_repo/members/membership-writes.d1.repo'
 import { shardMemberWritesRepo } from '../../_repo/members/shard-member-writes.d1.repo'
 import { CompaniesError } from '../../errors'
-import { now } from '../../units/unit-scope.logic'
-import { type Caller, retried } from '../access-change.logic'
+import { now } from '../../units/units.unit-scope.logic'
+import { type Caller, retried } from '../access-change/access-change.logic'
 
 // Removing a person from the company (#594), for #414 to call, in two steps (ADR-0072, decision 4 of #74).
 // removeMember sets the membership «leaving» in DB_GLOBAL first, which cuts every access at once, then the shard

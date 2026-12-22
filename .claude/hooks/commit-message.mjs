@@ -5,7 +5,7 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { commitArgs, messageOf } from '../../scripts/git/commit-command.mjs'
+import { commitArgs, messageOf } from '../../scripts/git/commit-command/commit-command.mjs'
 
 let event
 try {
@@ -23,7 +23,7 @@ if (!parsed) process.exit(0)
 const message = messageOf(parsed, (file) => readFileSync(resolve(parsed.dir ?? cwd, file), 'utf8'))
 if (message === null) process.exit(0)
 
-const { ticketEnv, lintMessage } = await import('../../scripts/git/commit-msg.mjs')
+const { ticketEnv, lintMessage } = await import('../../scripts/git/commit-msg/commit-msg.mjs')
 let branch = ''
 try {
   branch = execFileSync('git', ['symbolic-ref', '--short', '-q', 'HEAD'], {

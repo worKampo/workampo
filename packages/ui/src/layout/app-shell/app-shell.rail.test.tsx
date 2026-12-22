@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../overlays/overlays'
-import { UserButton } from './items/user-button'
+import { UserButton } from './items/_shared/user-button'
 import {
   companyLink,
   floating,
@@ -9,8 +9,8 @@ import {
   precedes,
   rail,
   tabTo,
-} from './test-support/fixtures.test-support'
-import { renderShell } from './test-support/render.test-support'
+} from './test-support/_shared/fixtures.test-support'
+import { renderShell } from './test-support/_shared/render.test-support'
 
 // The rail's hover delay, in ms.
 const DELAY = 300

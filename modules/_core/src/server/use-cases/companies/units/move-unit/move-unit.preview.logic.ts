@@ -1,8 +1,8 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import type { MemberAccess } from '#domain/companies/permissions/can'
-import type { Person } from '../unit-people.logic'
-import { previewMark } from '../unit-preview-mark.logic'
-import { type Company, seePeople } from '../unit-scope.logic'
+import type { MemberAccess } from '#domain/companies/permissions/can/can'
+import type { Person } from '../units.unit-people.logic'
+import { previewMark } from '../units.unit-preview-mark.logic'
+import { type Company, seePeople } from '../units.unit-scope.logic'
 import { moveEffect, moveMarkParts, movePlace, refuse } from './move-unit.logic'
 
 // Who would lose the access to the unit and who would gain it, served only to whoever may make that move and

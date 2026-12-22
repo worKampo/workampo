@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
-import { MenuItem } from './item/menu-item'
+import { MenuItem } from './item/_shared/menu-item'
 import { Menu } from './menu'
-import { MenuContent } from './menu-content'
-import { MenuTrigger } from './menu-trigger'
+import { MenuContent } from './menu.content'
+import { MenuTrigger } from './menu.trigger'
 
 // docs/design/components.md, "Popover and menu", E2: a danger item is drawn in `--neg`.
 it('E2 a danger item is red, also highlighted, and the others keep the plain colour', async () => {

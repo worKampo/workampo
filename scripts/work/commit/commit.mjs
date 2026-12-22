@@ -4,10 +4,10 @@
 // message used to fail after minutes of pre-commit tests (#576).
 import { join } from 'node:path'
 import { branchTicket } from '../../checks/context/context.mjs'
-import { lintMessage } from '../../git/commit-msg.mjs'
-import { parseTasks } from '../../plan/tasks.mjs'
-import { showSize } from '../coderabbit/size.mjs'
-import { prdKey } from '../github-cli.mjs'
+import { lintMessage } from '../../git/commit-msg/commit-msg.mjs'
+import { parseTasks } from '../../plan/_shared/tasks.mjs'
+import { showSize } from '../coderabbit/size/size.mjs'
+import { prdKey } from '../github-cli/github-cli.mjs'
 
 export const COMMIT_HELP = `  commit <type> <scope|-> "<subject>" [--body-file <f>] [--note <n>] [--task <Tn>] [--co-author "<name> <email>"] [--reopen <id>] [--dry-run]
                           Build the message (subject in lower case; Refs, PRD, Task and Co-Authored-By trailers), check it

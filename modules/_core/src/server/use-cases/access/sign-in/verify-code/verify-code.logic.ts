@@ -1,9 +1,9 @@
 import type { RequestOrigin } from '@workampo/server/http/request-origin'
 import { hitRateLimit } from '../../../_shared/rate-limit/rate-limit'
 import { AccessError } from '../../errors'
-import type { IdentityProvider } from '../../identity/identity-provider'
-import { InvalidCodeError } from '../../identity/identity-provider'
-import { completeSignIn, type SignInEnv } from '../complete-sign-in.logic'
+import type { IdentityProvider } from '../../identity/identity-provider/identity-provider'
+import { InvalidCodeError } from '../../identity/identity-provider/identity-provider'
+import { completeSignIn, type SignInEnv } from '../complete-sign-in/complete-sign-in.logic'
 
 type Limits = { perEmail: number; windowSeconds: number }
 

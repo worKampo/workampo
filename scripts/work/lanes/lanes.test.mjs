@@ -1,9 +1,14 @@
 // Ticket 450 decisions 1 to 5: the lane of a PRD, and which ticket folders are occupied or free.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { CONFIG2, foldersOf, TICKET2, TICKET2_DIR } from '../start/two-folders.test-support.mjs'
+import { slashes, TICKET_DIR } from '../_shared/work-test-support.mjs'
+import {
+  CONFIG2,
+  foldersOf,
+  TICKET2,
+  TICKET2_DIR,
+} from '../start/start.two-folders.test-support.mjs'
 import { fakeIo } from '../test-support/fake-io.mjs'
-import { slashes, TICKET_DIR } from '../work-test-support.mjs'
 import * as lanesModule from './lanes.mjs'
 
 const lanes = async () => lanesModule

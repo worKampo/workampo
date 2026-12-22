@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
-import { createCompany, random } from './company-shell.test-support'
+import { createCompany, random } from './company-shell/company-shell.test-support'
 
 test.use({ locale: 'es-ES' })
 

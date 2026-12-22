@@ -1,11 +1,11 @@
 import { requestOrigin } from '@workampo/server/http/cloudflare-request-origin'
 import { Hono } from 'hono'
-import { safeReturnTo } from '#domain/access/sign-in/return-to'
+import { safeReturnTo } from '#domain/access/sign-in/return-to/return-to'
 import type { AppEnv } from '../../../env'
 import { AccessError } from '../../errors'
-import { identityProvider } from '../../identity/provider-registry'
+import { identityProvider } from '../../identity/provider-registry/provider-registry'
 import { readSessionCookie, setSessionCookie } from '../../session/session.cookie'
-import { takeStateCookie } from '../google-state.cookie'
+import { takeStateCookie } from '../_shared/google-state.cookie'
 import { completeGoogleSignIn } from './google-callback.logic'
 
 export const googleCallbackRoute = new Hono<AppEnv>().get(

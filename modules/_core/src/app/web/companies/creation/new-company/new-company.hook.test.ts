@@ -1,8 +1,8 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { ApiClient } from '#app/use-cases/_shared/api-client'
-import { problem, type Sent } from '#app/use-cases/_shared/testing/fake-api'
-import { hookWrapper } from '#app/use-cases/_shared/testing/hook-wrapper'
+import { problem, type Sent } from '#app/use-cases/_shared/testing/_shared/fake-api'
+import { hookWrapper } from '#app/use-cases/_shared/testing/_shared/hook-wrapper'
 import { myCompaniesQueryOptions } from '#app/use-cases/companies/selection/list-my-companies/list-my-companies.hook'
 import { useNewCompanyPage } from './new-company.hook'
 

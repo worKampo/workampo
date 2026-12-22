@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { bodyFindings } from './body/findings.mjs'
+import { bodyFindings } from './body/body.findings.mjs'
 import { review } from './review.mjs'
 import {
   CODERABBIT,

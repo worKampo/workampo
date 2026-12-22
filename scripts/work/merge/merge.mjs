@@ -13,15 +13,15 @@ import {
   CRITICAL_PATHS_FILE,
   criticalFiles,
   parseCriticalPaths,
-} from '../../lib/critical-paths.mjs'
-import { tryRun } from '../github-cli.mjs'
-import { CODEQL, CODERABBIT, ghList, SOURCERY } from '../review/reviewers.mjs'
-import { openAlerts, unansweredThreads } from '../review/threads.mjs'
-import { ticketLabels } from '../review/wait.mjs'
-import { fetchHead, masterCheckout, readDiff, treePaths } from './checkout.mjs'
-import { caseCollisions, diffGate } from './diff-gates.mjs'
-import { baseGate, behindGate, ciGate, sizeGate } from './gates.mjs'
-import { codeqlGate, passGate, reviewsGate, threadsGate } from './review-gates.mjs'
+} from '../../lib/critical-paths/critical-paths.mjs'
+import { tryRun } from '../github-cli/github-cli.mjs'
+import { CODEQL, CODERABBIT, ghList, SOURCERY } from '../review/review.reviewers.mjs'
+import { openAlerts, unansweredThreads } from '../review/review.threads.mjs'
+import { ticketLabels } from '../review/wait/wait.mjs'
+import { fetchHead, masterCheckout, readDiff, treePaths } from './merge.checkout.mjs'
+import { caseCollisions, diffGate } from './merge.diff-gates.mjs'
+import { baseGate, behindGate, ciGate, sizeGate } from './merge.gates.mjs'
+import { codeqlGate, passGate, reviewsGate, threadsGate } from './merge.review-gates.mjs'
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 const REQUIRED_CHECKS_FILE = '.github/rulesets/master-checks.json'

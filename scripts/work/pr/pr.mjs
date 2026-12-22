@@ -1,7 +1,7 @@
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { moveCard } from '../board/move-card.mjs'
-import { triggerReview } from '../coderabbit/trigger.mjs'
+import { moveCard } from '../board/_shared/move-card.mjs'
+import { triggerReview } from '../coderabbit/trigger/trigger.mjs'
 import { assertIdentity } from '../github/identity.mjs'
 import { mergeMaster } from '../github/merge-master.mjs'
 import { push } from '../github/push.mjs'
@@ -16,12 +16,12 @@ import {
   ticketFromBranch,
   trustedAuthors,
   viewIssue,
-} from '../github-cli.mjs'
-import { headPasses, postPasses } from '../review/clean/local-pass.mjs'
-import { findWorkLog } from '../verify/verification-list.mjs'
-import { machineAccount, openAsMachine } from './machine-account.mjs'
-import { countReviewable, reviewWarnings } from './pr-coderabbit.mjs'
-import { markParts, opensItself, partOf, triesMachineAccount } from './pr-parts.mjs'
+} from '../github-cli/github-cli.mjs'
+import { headPasses, postPasses } from '../review/clean/local-pass/local-pass.mjs'
+import { findWorkLog } from '../verify/verify.verification-list.mjs'
+import { machineAccount, openAsMachine } from './machine-account/machine-account.mjs'
+import { markParts, opensItself, partOf, triesMachineAccount } from './pr.parts.mjs'
+import { countReviewable, reviewWarnings } from './pr-coderabbit/pr-coderabbit.mjs'
 import {
   dropFolderProgress,
   givenText,
@@ -29,7 +29,7 @@ import {
   removalMessage,
   specsToTag,
   tagSpecs,
-} from './pr-temporaries.mjs'
+} from './pr-temporaries/pr-temporaries.mjs'
 import {
   assertPreflight,
   numberOf,
@@ -42,7 +42,7 @@ import {
   prTitle,
   summaryText,
   trailers,
-} from './pr-text.mjs'
+} from './pr-text/pr-text.mjs'
 
 const PLAN_HEADING = /^\s*#{1,6}\s*Plan\s*$/
 

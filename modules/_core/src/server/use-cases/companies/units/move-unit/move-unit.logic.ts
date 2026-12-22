@@ -1,15 +1,20 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import type { MemberAccess } from '#domain/companies/permissions/can'
-import { moveDiff } from '#domain/companies/units/unit-access'
-import { isNameTaken } from '#domain/companies/units/unit-name'
-import { checkMove, isInside, type MoveCheck, pathIds } from '#domain/companies/units/unit-tree'
+import type { MemberAccess } from '#domain/companies/permissions/can/can'
+import { moveDiff } from '#domain/companies/units/unit-access/unit-access'
+import { isNameTaken } from '#domain/companies/units/unit-name/unit-name'
+import {
+  checkMove,
+  isInside,
+  type MoveCheck,
+  pathIds,
+} from '#domain/companies/units/unit-tree/unit-tree'
 import { assignmentRepo } from '../../_repo/assignment.d1.repo'
 import { unitPlacementRepo } from '../../_repo/units/unit-placement.d1.repo'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import { CompaniesError } from '../../errors'
-import { activeHolders, assignmentsOf, type Person, peopleOf } from '../unit-people.logic'
-import { confirmMark } from '../unit-preview-mark.logic'
-import { activeIds, rowIn } from '../unit-rows.logic'
+import { activeHolders, assignmentsOf, type Person, peopleOf } from '../units.unit-people.logic'
+import { confirmMark } from '../units.unit-preview-mark.logic'
+import { activeIds, rowIn } from '../units.unit-rows.logic'
 import {
   type Company,
   callerScope,
@@ -18,7 +23,7 @@ import {
   named,
   now,
   unitIn,
-} from '../unit-scope.logic'
+} from '../units.unit-scope.logic'
 
 type Refusal = Extract<MoveCheck, { ok: false }>['reason']
 

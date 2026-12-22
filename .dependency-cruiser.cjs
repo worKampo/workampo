@@ -178,7 +178,7 @@ module.exports = {
     {
       name: 'error-tracking-seam',
       comment:
-        'Only the sentry-* files of packages/server/src/error-tracking/ import a Sentry package (ADR-0098).',
+        'Only the sentry-* files of packages/server/src/ import a Sentry package (ADR-0098).',
       severity: 'error',
       from: {
         pathNot: '^packages/server/src/(?:error-tracking/)?sentry-[^/]+\\.ts$',
@@ -311,7 +311,7 @@ module.exports = {
           '\\.(test|e2e|contract)\\.tsx?$',
           '\\.test-support\\.tsx?$',
           '/_shared/testing/',
-          '^packages/server/src/testing/api-requests.ts',
+          '^packages/server/src/api-requests.ts',
           '/e2e/',
           '/test/',
         ],

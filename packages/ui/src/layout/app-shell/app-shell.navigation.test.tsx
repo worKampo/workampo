@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { renderShell } from './test-support/render.test-support'
+import { renderShell } from './test-support/_shared/render.test-support'
 
 afterEach(() => {
   vi.useRealTimers()

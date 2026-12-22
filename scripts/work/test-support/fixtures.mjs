@@ -1,4 +1,4 @@
-import { trustedAuthors } from '../github-cli.mjs'
+import { trustedAuthors } from '../github-cli/github-cli.mjs'
 
 // Fake defaults of project.yaml `workspace:`: never the real folder names, which the local-path check rejects.
 export const WORKSPACE = {

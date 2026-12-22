@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { problem, type Sent } from '#app/use-cases/_shared/testing/fake-api'
-import { hookWrapper } from '#app/use-cases/_shared/testing/hook-wrapper'
+import { problem, type Sent } from '#app/use-cases/_shared/testing/_shared/fake-api'
+import { hookWrapper } from '#app/use-cases/_shared/testing/_shared/hook-wrapper'
 import { replaceSession } from '#app/use-cases/access/me.hook'
 import { useCompanyPicker } from './company-picker.hook'
 

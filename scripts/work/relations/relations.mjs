@@ -1,7 +1,7 @@
-import { actor } from '../github-cli.mjs'
-import { isPrd } from '../issue/issue-checks.mjs'
-import { readSubIssues } from '../order/sub-issues.mjs'
-import { placeSubIssue, positionProblems } from './place.mjs'
+import { actor } from '../github-cli/github-cli.mjs'
+import { isPrd } from '../issue/issue.checks.mjs'
+import { readSubIssues } from '../order/order.sub-issues.mjs'
+import { placeSubIssue, positionProblems } from './relations.place.mjs'
 
 const gh = (io, args) => io.run('gh', args).trim()
 

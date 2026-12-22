@@ -4,12 +4,12 @@
 // Run order of these five: users-alt-key, companies-alt-key, members-to-memberships, members-to-shards,
 // memberships-main-role (each 2026-12-19-), one run after the other.
 import { randomInt } from 'node:crypto'
-import { sqlLiteral } from '../../../scripts/db/d1.mjs'
+import { sqlLiteral } from '../../../scripts/db/_shared/d1.mjs'
 
 export const description = 'Give every user without a code a free one'
 export const database = 'global'
 
-// A copy of newAltKey in modules/_core/src/domain/_shared/alt-key.ts: a backfill runs under plain Node
+// A copy of newAltKey in modules/_core/src/domain/_shared/alt-key/alt-key.ts: a backfill runs under plain Node
 // and cannot import the module's domain. Same alphabet, one draw per character in order, uniform.
 const ALT_KEY_CONSONANTS = 'BCDFGHJKLMNPRSTVWXYZ'
 const DIGITS = '0123456789'

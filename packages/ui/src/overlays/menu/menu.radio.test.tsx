@@ -1,13 +1,13 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
-import { MenuItem } from './item/menu-item'
+import { MenuItem } from './item/_shared/menu-item'
 import { Menu } from './menu'
+import { MenuContent } from './menu.content'
 import { LANGUAGES } from './menu.test-support'
-import { MenuContent } from './menu-content'
-import { MenuTrigger } from './menu-trigger'
-import { MenuSeparator } from './parts/menu-separator'
-import { MenuRadioGroup } from './radio/menu-radio-group'
-import { MenuRadioItem } from './radio/menu-radio-item'
+import { MenuTrigger } from './menu.trigger'
+import { MenuSeparator } from './parts/_shared/menu-separator'
+import { MenuRadioGroup } from './radio/_shared/menu-radio-group'
+import { MenuRadioItem } from './radio/_shared/menu-radio-item'
 
 async function renderLanguageMenu({
   onValueChange = () => {},

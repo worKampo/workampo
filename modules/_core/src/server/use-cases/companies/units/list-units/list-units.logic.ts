@@ -1,8 +1,8 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import type { MemberAccess } from '#domain/companies/permissions/can'
+import type { MemberAccess } from '#domain/companies/permissions/can/can'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
-import { readTree, rowsOf } from '../unit-rows.logic'
-import { type Company, callerScope } from '../unit-scope.logic'
+import { readTree, rowsOf } from '../units.unit-rows.logic'
+import { type Company, callerScope } from '../units.unit-scope.logic'
 
 // The whole tree for Empresa › Estructura, with no paging: the list filters and searches in the
 // browser. `scope` says where the caller manages: the whole company, or the top unit of their branch.

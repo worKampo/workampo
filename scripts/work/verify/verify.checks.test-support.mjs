@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
+import { slashes } from '../_shared/work-test-support.mjs'
 import { CONFIG } from '../test-support/fixtures.mjs'
-import { slashes } from '../work-test-support.mjs'
 
 export const joined = (io) => io.calls.map((call) => slashes(call.join(' ')))
 export const said = (io) => [...io.output, ...io.warnings].join('\n')

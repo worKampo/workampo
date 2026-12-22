@@ -1,14 +1,14 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { Menu, MenuContent, MenuScope } from '../../../overlays/overlays'
-import { CompanyLink } from '../items/company-link'
-import { MenuHostContext, PlaceContext } from '../place-context'
+import { MenuHostContext, PlaceContext } from '../app-shell.place-context'
+import { CompanyLink } from '../items/_shared/company-link'
+import { CompanySwitcherDisclosure } from './company-switcher.disclosure'
+import { CompanySearch, useCompanyFilter } from './company-switcher.search'
 import type { CompanySwitcherProps } from './company-switcher.types'
-import { CompanySwitcherDisclosure } from './company-switcher-disclosure'
-import { CompanySearch, useCompanyFilter } from './company-switcher-search'
-import { NoMatch } from './rows/no-match'
-import { MenuRow } from './rows/row'
-import { Skeletons } from './rows/skeletons'
+import { NoMatch } from './rows/_shared/no-match'
+import { MenuRow } from './rows/_shared/row'
+import { Skeletons } from './rows/_shared/skeletons'
 
 // The company of the header as a menu of companies: below the header in the sidebar, beside the avatar on the
 // rail (to the right, to the left in RTL). In the side menu the rows unfold inside the panel instead.

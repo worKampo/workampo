@@ -1,5 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import {
+  slashes,
+  TICKET_DIR,
+  ticketFolderFiles,
+  workspaceGit,
+} from '../_shared/work-test-support.mjs'
 import { fakeIo } from '../test-support/fake-io.mjs'
 import {
   BOARD,
@@ -10,7 +16,6 @@ import {
   PROGRESS,
   PRS,
 } from '../test-support/fixtures.mjs'
-import { slashes, TICKET_DIR, ticketFolderFiles, workspaceGit } from '../work-test-support.mjs'
 import { resume } from './resume.mjs'
 
 const TICKET = slashes(TICKET_DIR)

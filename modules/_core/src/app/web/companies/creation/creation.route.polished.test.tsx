@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { APP_NAME } from '@workampo/i18n'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
-import { problem, renderApp } from '../../_shared/testing/render-app'
-import { warmAppBeforeAll } from '../../_shared/testing/warm-app'
+import { problem, renderApp } from '../../_shared/testing/_shared/render-app'
+import { warmAppBeforeAll } from '../../_shared/testing/_shared/warm-app'
 import {
   companiesApi,
   createButton,

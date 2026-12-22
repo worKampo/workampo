@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { inOrder, joined, ranIn, slashes } from '../_shared/work-test-support.mjs'
 import { pushEnv } from '../github/push.mjs'
 import { TOKEN, writeCalls } from '../test-support/fake-io.mjs'
 import { BRANCH_15, CONFIG, ISSUE_15, PROGRESS } from '../test-support/fixtures.mjs'
-import { inOrder, joined, ranIn, slashes } from '../work-test-support.mjs'
 import { progressText, slugify, start } from './start.mjs'
 import {
   effects,

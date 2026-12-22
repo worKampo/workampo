@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { inMain } from '../_shared/work-test-support.mjs'
 import {
   BRANCH_15,
   COMMENTS,
@@ -8,7 +9,6 @@ import {
   ISSUE_15,
   PROGRESS,
 } from '../test-support/fixtures.mjs'
-import { inMain } from '../work-test-support.mjs'
 import { start } from './start.mjs'
 import {
   effects,

@@ -4,8 +4,8 @@ import { cleanup, configure, screen, waitFor, within } from '@testing-library/re
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
-import { renderApp } from '../../_shared/testing/render-app'
-import { warmAppBeforeAll } from '../../_shared/testing/warm-app'
+import { renderApp } from '../../_shared/testing/_shared/render-app'
+import { warmAppBeforeAll } from '../../_shared/testing/_shared/warm-app'
 import {
   ANA,
   expectLanguageToast,

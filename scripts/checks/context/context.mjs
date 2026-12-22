@@ -1,6 +1,6 @@
 // What the PR checks read, from git and gh through one injectable runner.
 import { execFileSync } from 'node:child_process'
-import { parseAddedLines, parseLog, parseNameStatus, treeEntries } from './git-output.mjs'
+import { parseAddedLines, parseLog, parseNameStatus, treeEntries } from './context.git-output.mjs'
 
 const BRANCH = /^(feature|bugfix|hotfix)\/(\d+)-[a-z0-9-]+$/
 const RENOVATE_EMAIL = /^\d+\+renovate\[bot\]@users\.noreply\.github\.com$/

@@ -1,7 +1,7 @@
 // Two lanes of tickets (ADR-0094): a PRD is technical or product, and a ticket is in its PRD's lane.
 // The ticket folders are slots (ADR-0093): a folder belongs to no lane, it holds whatever ticket is on it.
 import { TICKET_FOLDERS, workspaceFolders } from '../../workspace/workspace.mjs'
-import { parentOf, ticketFromBranch, tryRun, viewIssue } from '../github-cli.mjs'
+import { parentOf, ticketFromBranch, tryRun, viewIssue } from '../github-cli/github-cli.mjs'
 import { samePath } from '../ticket-folder/ticket-folder.mjs'
 
 /** The lanes, in the order they are shown. */

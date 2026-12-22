@@ -3,7 +3,7 @@ import { FALLBACKS, fallbackLanguages, resolveLanguage } from '@workampo/i18n/re
 import i18next, { type BackendModule } from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { loadNamespace } from '#i18n/load-namespace'
-import { readLanguageCookie } from './language-cookie'
+import { readLanguageCookie } from './language-cookie/language-cookie'
 
 // Catalan falls back to Spanish before English, the same chain the API uses (ADR-0047).
 export const fallbackLng = {

@@ -5,10 +5,10 @@
 // folder's git-ignored .work/screens-<n>/, where the person sees them too. An app it started is
 // stopped at the end.
 import { join } from 'node:path'
-import { tryRun } from '../github-cli.mjs'
-import { refuseToServe, serve, stopHint } from '../verify/serve.mjs'
+import { tryRun } from '../github-cli/github-cli.mjs'
+import { refuseToServe, serve, stopHint } from '../verify/serve/serve.mjs'
 import { checkVerifyArgs, currentFolder } from '../verify/verify.mjs'
-import { NAME, takeShots } from './shots.mjs'
+import { NAME, takeShots } from './shots/shots.mjs'
 
 export const SCREENS_HELP = `  screens <n> --name <screen-state> --path <app path> [--mockup <prototype url>]
           [--email <e>] [--fresh-data | --keep-data] [--dry-run]

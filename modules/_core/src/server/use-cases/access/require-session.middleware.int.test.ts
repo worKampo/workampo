@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { AppEnv } from '../env'
 import { sessionRepo } from './_repo/session.d1.repo'
 import { requireSession, type SessionVariables } from './require-session.middleware'
-import { hashSessionToken, newSessionToken } from './session/session-token.logic'
+import { hashSessionToken, newSessionToken } from './session/session-token/session-token.logic'
 
 const app = new Hono<AppEnv & { Variables: SessionVariables }>()
   .use(requireSession)

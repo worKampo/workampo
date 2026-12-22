@@ -1,15 +1,15 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import { MenuItem } from './item/menu-item'
+import { MenuItem } from './item/_shared/menu-item'
 import { Menu } from './menu'
+import { MenuContent } from './menu.content'
+import { MenuScope } from './menu.scope'
 import { LANGUAGES } from './menu.test-support'
-import { MenuContent } from './menu-content'
-import { MenuScope } from './menu-scope'
-import { MenuTrigger } from './menu-trigger'
-import { MenuHeader } from './parts/menu-header'
-import { MenuSeparator } from './parts/menu-separator'
-import { MenuRadioGroup } from './radio/menu-radio-group'
-import { MenuRadioItem } from './radio/menu-radio-item'
+import { MenuTrigger } from './menu.trigger'
+import { MenuHeader } from './parts/_shared/menu-header'
+import { MenuSeparator } from './parts/_shared/menu-separator'
+import { MenuRadioGroup } from './radio/_shared/menu-radio-group'
+import { MenuRadioItem } from './radio/_shared/menu-radio-item'
 
 // First wave of #279: the row layout does not exist yet, so its props go through spreads (no excess-property
 // check). T5 writes them as plain props and the `it.fails` as `it`. Contract: `MenuRadioGroup row` lays its

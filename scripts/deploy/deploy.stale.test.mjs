@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { deploy, githubOutput } from './deploy.mjs'
+import { WORKERS } from './deploy.stale.mjs'
 import { DEPLOYED, deploysOf, fakeIo, SHA } from './deploy.test-support.mjs'
-import { WORKERS } from './stale.mjs'
 
 const TIP = 'cccccccccccccccccccccccccccccccccccccccc'
 

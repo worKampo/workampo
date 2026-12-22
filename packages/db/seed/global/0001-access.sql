@@ -1,4 +1,4 @@
--- Users (the last two have no name yet) and identities of the fake identity provider (modules/_core/src/server/use-cases/access/identity/fake-identities.ts),
+-- Users (the last two have no name yet) and identities of the fake identity provider (modules/_core/src/server/use-cases/access/identity/_shared/fake-identities.ts),
 -- and one expired session: the fixtures of the access tests and E2E. Each user has a fixed code (ADR-0095 point 6).
 INSERT INTO core_users (id, email, name, alt_key, created_at, updated_at) VALUES
   ('01940000-0000-7000-8000-000000000001', 'linked@example.com', 'Linked Tester', 'BKR-4827', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'),

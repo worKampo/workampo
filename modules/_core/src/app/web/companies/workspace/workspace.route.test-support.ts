@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect } from 'vitest'
-import { problem, renderApp } from '../../_shared/testing/render-app'
+import { problem, renderApp } from '../../_shared/testing/_shared/render-app'
 
 // Signed in as a member of `companies` only; any other slug answers like the API's identical 404.
 export function workspaceApi(companies: Record<string, string>, asked: string[] = []) {

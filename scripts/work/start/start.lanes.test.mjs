@@ -3,8 +3,8 @@
 // Written before the code: every test is expected to fail until it exists.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { inOrder, refusal, slashes, TICKET_DIR } from '../_shared/work-test-support.mjs'
 import { BRANCH_15 } from '../test-support/fixtures.mjs'
-import { inOrder, refusal, slashes, TICKET_DIR } from '../work-test-support.mjs'
 import { start } from './start.mjs'
 import { effects, orderResponses, prd, said, sub, TICKET } from './start.test-support.mjs'
 import {
@@ -14,7 +14,7 @@ import {
   TICKET2_DIR,
   technicalPrd,
   twoFoldersIo,
-} from './two-folders.test-support.mjs'
+} from './start.two-folders.test-support.mjs'
 
 const BRANCH_9 = 'feature/9-automation'
 const BRANCH_8 = 'bugfix/8-fix-login'

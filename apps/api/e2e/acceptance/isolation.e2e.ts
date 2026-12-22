@@ -5,7 +5,7 @@ import {
   expectProblem,
   isStaging,
   ownNorthwind,
-} from '../../../../modules/_core/e2e/acceptance/api/units.test-support'
+} from '../../../../modules/_core/e2e/acceptance/api/units/units.test-support'
 
 // The app's module reads this define of wrangler.jsonc when it loads; outside the bundle it is unset.
 Object.assign(globalThis, { __ALLOW_FAKE_IDENTITY__: false })

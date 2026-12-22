@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers'
 import { newEmail, newIp } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
 import { AccessError } from '../../errors'
-import type { IdentityProvider } from '../../identity/identity-provider'
+import type { IdentityProvider } from '../../identity/identity-provider/identity-provider'
 import { startCodeSignIn } from './start-code.logic'
 
 const LIMITS = { perEmail: 2, perIp: 3, windowSeconds: 600 }

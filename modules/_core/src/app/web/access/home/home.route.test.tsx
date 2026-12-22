@@ -3,8 +3,8 @@
 import { cleanup, configure, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
-import { problem, renderApp } from '../../_shared/testing/render-app'
-import { warmAppBeforeAll } from '../../_shared/testing/warm-app'
+import { problem, renderApp } from '../../_shared/testing/_shared/render-app'
+import { warmAppBeforeAll } from '../../_shared/testing/_shared/warm-app'
 
 // The first visit downloads the lazy screen and its translations; under a busy check that is slow.
 configure({ asyncUtilTimeout: 5000 })

@@ -69,7 +69,7 @@ Classification, the first that applies wins:
 
 A bug that reveals an unwritten rule is M (it must be added to the living spec). Many S changes together are still S: size measures risk and process, not hours. A hotfix follows the S path, with the L reviewers if it touches a critical-zone path. The agent may **raise** the size at any time (it changes the label, notes it in "Decisions made" and follows the L path from the step it is at; it stops only if the reason is a mandatory stop); only the person **lowers** it. As a safety net CI fails a PR whose diff touches critical-zone paths ([critical-paths](../procedures/critical-paths.md)) when the label is not `size:L`.
 
-**A PR has at most 100 reviewable files** (the person, ticket 354): CodeRabbit skips every PR over that and the skip is never reset. A ticket whose PR would pass it is split, each ticket with its own PR. The limit is defined in `scripts/work/coderabbit/limit.mjs`.
+**A PR has at most 100 reviewable files** (the person, ticket 354): CodeRabbit skips every PR over that and the skip is never reset. A ticket whose PR would pass it is split, each ticket with its own PR. The limit is defined in `scripts/work/coderabbit/_shared/limit.mjs`.
 
 ### 5. Branches, merge and deployment
 

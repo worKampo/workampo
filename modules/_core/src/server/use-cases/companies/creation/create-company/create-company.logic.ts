@@ -1,9 +1,9 @@
 import { sha256Hex } from '@workampo/server/crypto/sha256-hex'
 import { newId } from '@workampo/server/crypto/uuid'
 import { UniqueViolationError } from '@workampo/server/db/unique-violation-error'
-import { newAltKey } from '#domain/_shared/alt-key'
+import { newAltKey } from '#domain/_shared/alt-key/alt-key'
 import { hitRateLimit } from '../../../_shared/rate-limit/rate-limit'
-import { NEW_COMPANY_SHARD_ID } from '../../../_shared/tenancy/placement'
+import { NEW_COMPANY_SHARD_ID } from '../../../_shared/tenancy/_shared/placement'
 import {
   commitGlobalCreation,
   isCompanyAltKeyTaken,
@@ -13,7 +13,7 @@ import { companyCreationRequestRepo } from '../../_repo/company-creation-request
 import type { ShardCreation } from '../../_repo/company-shard-creation.d1.repo'
 import { CompaniesError } from '../../errors'
 import { type CopiesEnv, sendPersonCopiesOrReport } from '../../person-copies'
-import { completeInShard } from './complete-in-shard.logic'
+import { completeInShard } from './create-company.complete-in-shard.logic'
 
 type Env = CopiesEnv
 type Limits = { perUser: number; perIp: number; windowSeconds: number }

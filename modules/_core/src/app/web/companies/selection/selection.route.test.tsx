@@ -2,8 +2,12 @@ import { cleanup, configure, screen, waitFor, within } from '@testing-library/re
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
-import { problem, renderApp, sessionEndsAfterFirstMe } from '../../_shared/testing/render-app'
-import { warmAppBeforeAll } from '../../_shared/testing/warm-app'
+import {
+  problem,
+  renderApp,
+  sessionEndsAfterFirstMe,
+} from '../../_shared/testing/_shared/render-app'
+import { warmAppBeforeAll } from '../../_shared/testing/_shared/warm-app'
 
 // The first visit downloads the lazy screen and its translations; under a busy check that is slow.
 configure({ asyncUtilTimeout: 5000 })

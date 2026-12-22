@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import { useLastInput } from './use-last-input'
+import { useLastInput } from './sidebar.use-last-input'
 
 const HOVER_DELAY = 300
 

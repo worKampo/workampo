@@ -7,7 +7,7 @@ import {
   useState,
 } from 'react'
 import { MenuScope } from '../../../overlays/overlays'
-import { MenuHostContext } from '../place-context'
+import { MenuHostContext } from '../app-shell.place-context'
 
 const SWIPE_PX = 60
 

@@ -2,7 +2,7 @@ import { toProblem } from '@workampo/server/http/problem-json'
 import { Hono } from 'hono'
 import type { AppEnv } from '../env'
 import { sessionRouter } from './session/session.router'
-import { signInRouter } from './sign-in/sign-in.router'
+import { signInRouter } from './sign-in/_shared/sign-in.router'
 
 export const accessRouter = new Hono<AppEnv>()
   .route('/', signInRouter)

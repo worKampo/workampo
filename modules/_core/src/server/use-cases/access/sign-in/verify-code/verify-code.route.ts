@@ -1,10 +1,10 @@
 import { zValidator } from '@hono/zod-validator'
 import { requestOrigin } from '@workampo/server/http/cloudflare-request-origin'
 import { Hono } from 'hono'
-import { verifyCodeSchema } from '#domain/access/sign-in/sign-in-code'
+import { verifyCodeSchema } from '#domain/access/sign-in/sign-in-code/sign-in-code'
 import type { AppEnv } from '../../../env'
 import { AccessError } from '../../errors'
-import { identityProvider } from '../../identity/provider-registry'
+import { identityProvider } from '../../identity/provider-registry/provider-registry'
 import { readSessionCookie, setSessionCookie } from '../../session/session.cookie'
 import { completeCodeSignIn } from './verify-code.logic'
 

@@ -1,6 +1,6 @@
 import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-plugin'
 import { configDefaults, defineConfig } from 'vitest/config'
-import { writeTestWranglerConfig } from '../../scripts/cloudflare/test-wrangler-config.mjs'
+import { writeTestWranglerConfig } from '../../scripts/cloudflare/test-wrangler-config/test-wrangler-config.mjs'
 
 // Node sets it; the Workers types this project uses do not declare it.
 declare global {

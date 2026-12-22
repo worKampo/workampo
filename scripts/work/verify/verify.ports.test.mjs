@@ -2,8 +2,8 @@
 // Slot 0 (ticket and the main folder): app 8787, Vite 5173, inspector 9229. Slot 1 (ticket2): 8788, 5174, 9230.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { CONFIG2 } from '../start/two-folders.test-support.mjs'
-import { MAIN, slashes, TICKET_DIR } from '../work-test-support.mjs'
+import { MAIN, slashes, TICKET_DIR } from '../_shared/work-test-support.mjs'
+import { CONFIG2 } from '../start/start.two-folders.test-support.mjs'
 import { joined, runArgs } from './verify.checks.test-support.mjs'
 import { run, verify } from './verify.mjs'
 import {

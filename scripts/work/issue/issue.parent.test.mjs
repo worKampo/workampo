@@ -1,9 +1,9 @@
 // Ticket 392: `issue create --parent <prd> [--after <m> | --first]` places the new issue (ADR-0094).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { refusal } from '../_shared/work-test-support.mjs'
 import { fakeIo, writeCalls } from '../test-support/fake-io.mjs'
 import { CONFIG } from '../test-support/fixtures.mjs'
-import { refusal } from '../work-test-support.mjs'
 import { issueCreate } from './issue.mjs'
 
 const R = CONFIG.github.repository

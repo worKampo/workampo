@@ -5,7 +5,7 @@ import type { ErrorCode } from '#domain/errors'
 import type { AppEnv } from '../env'
 import { sessionRepo } from './_repo/session.d1.repo'
 import { readSessionCookie } from './session/session.cookie'
-import { hashSessionToken } from './session/session-token.logic'
+import { hashSessionToken } from './session/session-token/session-token.logic'
 
 export type SessionVariables = { session: { id: string; userId: string } }
 

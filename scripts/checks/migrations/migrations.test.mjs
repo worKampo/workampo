@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { context } from '../context/test-support.mjs'
+import { context } from '../context/_shared/test-support.mjs'
 import { check, name, RELEASERS } from './migrations.mjs'
 
 const GLOBAL = 'packages/db/migrations/global.d1'

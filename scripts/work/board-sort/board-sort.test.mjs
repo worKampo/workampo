@@ -1,10 +1,10 @@
 // Ticket 302: `board sort` puts Ready or Backlog in the order of the PRD chain and its sub-issues.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { BOARD_COLUMNS, mutations, ORDER, page } from '../board/board-test-support.mjs'
+import { refusal } from '../_shared/work-test-support.mjs'
+import { BOARD_COLUMNS, mutations, ORDER, page } from '../board/_shared/board-test-support.mjs'
 import { fakeIo, writeCalls } from '../test-support/fake-io.mjs'
 import { CONFIG } from '../test-support/fixtures.mjs'
-import { refusal } from '../work-test-support.mjs'
 import { boardSort } from './board-sort.mjs'
 
 // Ready, as the board has it: out of order, with a card of Mantenimiento (500) in the middle.

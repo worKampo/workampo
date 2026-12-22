@@ -1,5 +1,5 @@
-import type { createAppRouter } from './_shared/router/create-app-router'
-import { rootRoute } from './_shared/router/root-route'
+import type { createAppRouter } from './_shared/router/_shared/create-app-router'
+import { rootRoute } from './_shared/router/_shared/root-route'
 import { accessRoutes } from './access/access.route'
 import { companiesRoutes } from './companies/companies.route'
 

@@ -1,16 +1,16 @@
 import { render } from '@testing-library/react'
 import type { ComponentProps } from 'react'
 import { vi } from 'vitest'
-import type { ListState } from '../data-list.types'
-import { LABELS } from '../test-support/labels.test-support'
+import type { ListState } from '../data-list/data-list.types'
+import { LABELS } from '../test-support/_shared/labels.test-support'
 import {
   baseState,
   COUNTS,
   type Member,
   memberConfig,
-} from '../test-support/ui/sample.test-support'
-import { FilterButton } from './filter-button'
-import { FilterPanel } from './filter-panel'
+} from '../test-support/ui/_shared/sample.test-support'
+import { FilterButton } from './filter-button/filter-button'
+import { FilterPanel } from './filter-panel/filter-panel'
 
 type FilterPanelProps = ComponentProps<typeof FilterPanel<Member>>
 type FilterButtonProps = ComponentProps<typeof FilterButton<Member>>

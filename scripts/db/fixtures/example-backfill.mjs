@@ -1,5 +1,5 @@
 // Used only by backfill.test.mjs: lowercases members.email_normalized.
-import { sqlLiteral } from '../d1.mjs'
+import { sqlLiteral } from '../_shared/d1.mjs'
 
 export const description = 'Fill members.email_normalized from members.email'
 export const database = 'shard'

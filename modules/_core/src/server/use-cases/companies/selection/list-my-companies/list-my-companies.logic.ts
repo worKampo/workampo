@@ -1,6 +1,6 @@
 import type { ListQuery } from '@workampo/protocol/list-query'
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import { type Role, strongestRole } from '#domain/companies/roles/strongest-role'
+import { type Role, strongestRole } from '#domain/companies/roles/strongest-role/strongest-role'
 import { assignmentRepo } from '../../_repo/assignment.d1.repo'
 import { memberRepo } from '../../_repo/member.d1.repo'
 

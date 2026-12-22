@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query'
-import { errorKeyOf } from './error-key'
+import { errorKeyOf } from './error-key/error-key'
 
 // A query answered 401 means the cache outlived the session: drop it all, so the guards ask the
 // server again who is signed in (nobody) instead of trusting a stale me.

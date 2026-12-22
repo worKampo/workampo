@@ -6,7 +6,7 @@ import {
   requireHeld,
   retried,
   write,
-} from '../access-change.logic'
+} from '../access-change/access-change.logic'
 
 // Changes the role of the member's one access on the unit; an access removed meanwhile is not given back.
 export async function changeAccess(env: GlobalDbEnv, input: AccessRequest & { roleKey: string }) {

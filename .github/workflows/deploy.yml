@@ -63,7 +63,7 @@ jobs:
           E2E_BASE_URL: https://app-stg.workampo.workers.dev
           WORKOS_API_KEY: ${{ secrets.WORKOS_API_KEY }}
       - if: steps.deploy.outputs.deployed == 'true'
-        run: node scripts/smoke/verification-comment.mjs stg https://app-stg.workampo.workers.dev "$GITHUB_SHA" "$FROM_SHA"
+        run: node scripts/smoke/smoke.verification-comment.mjs stg https://app-stg.workampo.workers.dev "$GITHUB_SHA" "$FROM_SHA"
         # A failed comment must not block closing the tickets.
         continue-on-error: true
         env:
@@ -84,7 +84,7 @@ jobs:
       # A current run closes the merge's tickets once staging and its smoke are green, Worker or not;
       # a red smoke fails the job before this step and closes nothing (ADR-0092).
       - if: steps.deploy.outputs.current == 'true'
-        run: node scripts/deploy/close-unobserved.mjs "$GITHUB_SHA" "$FROM_SHA"
+        run: node scripts/deploy/close-unobserved/close-unobserved.mjs "$GITHUB_SHA" "$FROM_SHA"
         env:
           FROM_SHA: ${{ steps.deploy.outputs.from }}
           GH_TOKEN: ${{ github.token }}
@@ -142,14 +142,14 @@ jobs:
       - if: steps.deploy.outputs.deployed == 'true'
         run: node scripts/smoke/smoke.mjs https://app.workampo.workers.dev "$GITHUB_SHA"
       - if: steps.deploy.outputs.deployed == 'true'
-        run: node scripts/smoke/verification-comment.mjs prod https://app.workampo.workers.dev "$GITHUB_SHA" "$FROM_SHA"
+        run: node scripts/smoke/smoke.verification-comment.mjs prod https://app.workampo.workers.dev "$GITHUB_SHA" "$FROM_SHA"
         continue-on-error: true
         env:
           FROM_SHA: ${{ steps.deploy.outputs.from }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
       # The job records a prod deployment even when deploy.mjs deployed nothing (a stale run). The
-      # description must match NOTHING_DEPLOYED in scripts/observation/observation-check.mjs, which then skips it.
+      # description must match NOTHING_DEPLOYED in scripts/observation/observation-check/observation-check.mjs, which then skips it.
       # This run's deployment is found by its run id, not by position: deploy-all can record one for
       # the same SHA. No continue-on-error: a failure fails the job, and a failed deployment opens no
       # window either.

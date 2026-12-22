@@ -5,7 +5,7 @@
 // Run it before 2026-12-19-memberships-main-role, which fills the main role of the rows it copies.
 // Run order of these five: users-alt-key, companies-alt-key, members-to-memberships, members-to-shards,
 // memberships-main-role (each 2026-12-19-), one run after the other.
-import { sqlLiteral } from '../../../scripts/db/d1.mjs'
+import { sqlLiteral } from '../../../scripts/db/_shared/d1.mjs'
 
 export const description = 'Copy into the index the legacy members it still lacks'
 export const database = 'global'

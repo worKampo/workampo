@@ -2,14 +2,19 @@ import type { AnyRoute } from '@tanstack/react-router'
 import { createMemoryHistory } from '@tanstack/react-router'
 import { render } from '@testing-library/react'
 import { createApiClient } from '#app/use-cases/_shared/api-client'
-import { createQueryClient } from '#app/use-cases/_shared/query-client'
+import { createQueryClient } from '#app/use-cases/_shared/query-client/query-client'
 import { coreMenu } from '../../menu'
-import { createVersionWatch } from '../new-version/version-watch'
-import { watchedFetch } from '../new-version/watched-fetch'
-import { AppProviders } from '../providers/app-providers'
-import { createAppRouter } from '../router/create-app-router'
-import type { PageMeta } from '../router/page-meta'
-import { manualTimers, memoryStorage, problem, recordingLocation } from '../testing/render-app'
+import { AppProviders } from '../app-providers'
+import { createVersionWatch } from '../new-version/version-watch/version-watch'
+import { watchedFetch } from '../new-version/watched-fetch/watched-fetch'
+import { createAppRouter } from '../router/_shared/create-app-router'
+import type { PageMeta } from '../router/_shared/page-meta'
+import {
+  manualTimers,
+  memoryStorage,
+  problem,
+  recordingLocation,
+} from '../testing/_shared/render-app'
 
 export type { PageMeta }
 

@@ -1,7 +1,7 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import type { MemberAccess } from '#domain/companies/permissions/can'
-import { accessOf } from '#domain/companies/units/unit-access'
-import { pathIds } from '#domain/companies/units/unit-tree'
+import type { MemberAccess } from '#domain/companies/permissions/can/can'
+import { accessOf } from '#domain/companies/units/unit-access/unit-access'
+import { pathIds } from '#domain/companies/units/unit-tree/unit-tree'
 import { assignmentRepo } from '../../_repo/assignment.d1.repo'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import {
@@ -11,9 +11,9 @@ import {
   type Person,
   peopleOf,
   personOf,
-} from '../unit-people.logic'
-import { activeIds } from '../unit-rows.logic'
-import { type Company, callerScope, found, seePeople, unitIn } from '../unit-scope.logic'
+} from '../units.unit-people.logic'
+import { activeIds } from '../units.unit-rows.logic'
+import { type Company, callerScope, found, seePeople, unitIn } from '../units.unit-scope.logic'
 
 // The «Accesos» tab: who has an access on the unit itself, and who reaches it from a unit above and
 // through which, each with their role there. Only for whoever sees the unit's people: outside their branches

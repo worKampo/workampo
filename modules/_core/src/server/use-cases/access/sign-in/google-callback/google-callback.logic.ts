@@ -1,7 +1,7 @@
 import type { RequestOrigin } from '@workampo/server/http/request-origin'
 import { AccessError } from '../../errors'
-import type { IdentityProvider } from '../../identity/identity-provider'
-import { completeSignIn, type SignInEnv } from '../complete-sign-in.logic'
+import type { IdentityProvider } from '../../identity/identity-provider/identity-provider'
+import { completeSignIn, type SignInEnv } from '../complete-sign-in/complete-sign-in.logic'
 import { isSameState } from '../google-start/google-start.logic'
 
 type GoogleAnswer = {

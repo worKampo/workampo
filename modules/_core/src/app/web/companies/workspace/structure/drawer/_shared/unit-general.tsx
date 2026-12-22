@@ -1,0 +1,86 @@
+import { Button, RiskyAction, RiskyActions } from '@workampo/ui/actions'
+import { Avatar } from '@workampo/ui/content'
+import { AutoField, DataField } from '@workampo/ui/forms'
+import { useTranslation } from 'react-i18next'
+import type { UnitList, UnitRow } from '#app/use-cases/companies/units/units.types'
+import { Row } from '../../../../../_shared/layout/_shared/row'
+import { Stack } from '../../../../../_shared/layout/_shared/stack'
+import { placeName } from '../../unit-tree/unit-tree'
+import {
+  KIND_INPUT_MAX,
+  NAME_INPUT_MAX,
+} from '../unit-create-drawer/unit-create-drawer.input-limits'
+import { useUnitSaves } from './use-unit-saves'
+
+// «General»: the name and the type save by themselves where the person manages the unit; elsewhere they only read.
+// Where it sits is read here and changed with «Mover…», which asks first what the move changes.
+export function UnitGeneral({
+  slug,
+  units,
+  row,
+  onMove,
+  onDeactivate,
+}: {
+  slug: string
+  units: UnitList
+  row: UnitRow
+  onMove: (id: string) => void
+  onDeactivate: (id: string) => void
+}) {
+  const { t } = useTranslation('structure')
+  const { saveName, saveKind } = useUnitSaves({ slug, id: row.id })
+  const readOnly = !row.manage
+  const parent = placeName(units.items, row.parentId)
+  const labels = {
+    edit: t('record.name_edit'),
+    hint: t('record.hint'),
+    saved: t('record.saved'),
+    save: t('record.save'),
+    discard: t('record.discard'),
+  }
+
+  return (
+    <Stack gap="md">
+      <AutoField
+        label={t('record.name')}
+        value={row.name}
+        maxLength={NAME_INPUT_MAX}
+        readOnly={readOnly}
+        keepSpaces
+        labels={labels}
+        onSave={saveName}
+      />
+      <AutoField
+        label={t('record.kind')}
+        value={row.kind}
+        suggestions={units.kinds}
+        help={t('record.kind_help')}
+        maxLength={KIND_INPUT_MAX}
+        readOnly={readOnly}
+        labels={{ ...labels, edit: t('record.kind_edit') }}
+        onSave={saveKind}
+      />
+      <DataField label={t('record.inside')}>
+        {/* The button sits level with the value, not with the label above it. */}
+        <Row justify="between">
+          <Row gap="sm">
+            <Avatar kind="company" name={parent} size="sm" />
+            <span>{parent}</span>
+          </Row>
+          {row.manage && (
+            <Button variant="secondary" size="small" onClick={() => onMove(row.id)}>
+              {t('record.move')}
+            </Button>
+          )}
+        </Row>
+      </DataField>
+      {row.manage && row.isActive && (
+        <RiskyActions label={t('record.risky')}>
+          <RiskyAction onClick={() => onDeactivate(row.id)}>
+            {t('record.deactivate', { name: row.name })}
+          </RiskyAction>
+        </RiskyActions>
+      )}
+    </Stack>
+  )
+}

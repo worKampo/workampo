@@ -1,8 +1,8 @@
 // `pnpm work review`: what is printed when CodeRabbit did not review, and who decides.
 
 import { NO_AI_REVIEWER } from '../sourcery/lines.mjs'
-import { MAX_FILES } from './limit.mjs'
-import { limitUntil } from './notice.mjs'
+import { MAX_FILES } from './_shared/limit.mjs'
+import { limitUntil } from './_shared/notice.mjs'
 
 const NOT_CLEAN = 'so this is not a clean round'
 const GUIDE = '(docs/process/cycle.md)'

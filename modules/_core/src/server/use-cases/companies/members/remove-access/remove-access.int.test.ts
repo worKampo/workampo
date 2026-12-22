@@ -2,9 +2,9 @@ import { env } from 'cloudflare:workers'
 import { expectProblem } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
 import { unitsApi } from '../../units/units.test-support'
+import { accessesOf, allAccesses, membershipOf } from '../_shared/members.test-support'
+import { northwindWithPeople } from '../_shared/northwind.test-support'
 import { giveAccess } from '../give-access/give-access.logic'
-import { northwindWithPeople } from '../members.northwind.test-support'
-import { accessesOf, allAccesses, membershipOf } from '../members.test-support'
 import { removeAccess } from './remove-access.logic'
 
 // Tickets #74 and #593: removeAccess, a member's access on a unit taken away, for #413 to call. The same rules as

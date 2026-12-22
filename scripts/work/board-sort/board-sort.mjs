@@ -1,9 +1,9 @@
-import { positionCard, readBoardCards } from '../board/board-cards.mjs'
-import { boardIo } from '../board/move-card.mjs'
-import { sortMoves } from '../board/place.mjs'
+import { positionCard, readBoardCards } from '../board/_shared/board-cards.mjs'
+import { boardIo } from '../board/_shared/move-card.mjs'
+import { sortMoves } from '../board/place/place.mjs'
 import { ORDERED_COLUMNS } from '../board-move/board-move.mjs'
-import { actor } from '../github-cli.mjs'
-import { rankOf, readTicketOrder } from '../order/ticket-order.mjs'
+import { actor } from '../github-cli/github-cli.mjs'
+import { rankOf, readTicketOrder } from '../order/ticket-order/ticket-order.mjs'
 
 // `pnpm work board sort <column>`: puts the cards of Ready or Backlog in the order of ADR-0094.
 // Cards of Mantenimiento and Diferido técnico, and any outside the order, go last, as they were.

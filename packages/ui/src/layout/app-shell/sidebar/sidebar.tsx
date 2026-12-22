@@ -1,13 +1,13 @@
 import { useCallback, useMemo } from 'react'
 import { cx } from '../../../_shared/cx'
 import { MenuScope } from '../../../overlays/overlays'
+import { MenuHostContext, PlaceContext } from '../app-shell.place-context'
 import { navList } from '../app-shell.styles'
 import type { AppShellLabels, Slots } from '../app-shell.types'
-import { MenuHostContext, PlaceContext } from '../place-context'
-import { TopRow } from '../top-row'
-import { HeaderButton, type HeaderButtonState } from './header-button'
-import { useToggleShortcut } from './shortcut'
+import { TopRow } from '../top-row/top-row'
+import { HeaderButton, type HeaderButtonState } from './sidebar.header-button'
 import { useRailPeek } from './sidebar.hook'
+import { useToggleShortcut } from './sidebar.shortcut'
 
 // The desktop sidebar. Collapsed, it is a rail that floats open over the page on a resting mouse, on keyboard
 // focus, on «Desplegar» (hover: none) and while a menu inside it is open. Releasing or pinning changes it at once.

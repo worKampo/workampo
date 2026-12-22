@@ -2,11 +2,11 @@ import { type DragEvent, useId, useRef, useState } from 'react'
 import { cx } from '../../_shared/cx'
 import { reportMisuse, useEditSurface } from '../../forms/forms'
 import { Menu, MenuContent, MenuItem, MenuTrigger, Tooltip } from '../../overlays/overlays'
-import { Avatar } from '../avatar'
+import { Avatar } from '../avatar/avatar'
 import { ContentIcons } from '../content-icons'
-import type { AutoAvatarLabels, AutoAvatarSave } from './auto-avatar-types'
-import { AvatarCamera, RADIUS } from './avatar-camera'
-import { ACCEPT, useAvatarSave } from './use-avatar-save'
+import type { AutoAvatarLabels, AutoAvatarSave } from './_shared/auto-avatar-types'
+import { AvatarCamera, RADIUS } from './_shared/avatar-camera'
+import { ACCEPT, useAvatarSave } from './_shared/use-avatar-save'
 
 // docs/design/components.md, "Avatar that changes its image": the avatar as a button. Read-only, the plain avatar.
 export function AutoAvatar({

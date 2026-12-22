@@ -1,7 +1,7 @@
 import { createLazyRoute, createRoute, redirect } from '@tanstack/react-router'
 import { meQueryOptions } from '#app/use-cases/access/me.hook'
 import { companyAddressQueryOptions } from '#app/use-cases/companies/creation/address/address.hook'
-import { rootRoute } from '../../_shared/router/root-route'
+import { rootRoute } from '../../_shared/router/_shared/root-route'
 import { syncLanguage } from '../../access/language'
 
 export const newCompanyRoute = createRoute({
@@ -25,7 +25,9 @@ export const newCompanyRoute = createRoute({
 }).lazy(() =>
   Promise.all([
     import('./new-company/new-company.page'),
-    import('../../_shared/account-menu/card-screen-account').then((m) => m.preloadAccountMenu()),
+    import('../../_shared/account-menu/account-menu.card-screen-account').then((m) =>
+      m.preloadAccountMenu(),
+    ),
   ]).then(([{ NewCompanyPage }]) =>
     createLazyRoute('/companies/new')({ component: NewCompanyPage }),
   ),

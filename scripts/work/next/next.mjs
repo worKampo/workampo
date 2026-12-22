@@ -1,7 +1,7 @@
 // `pnpm work next`: the next ticket of the PRD chain (ADR-0094), read only.
 import { LANES, laneOfPrd } from '../lanes/lanes.mjs'
-import { readOpenBlockers, readOpenPrds } from '../order/readers.mjs'
-import { readSubIssues } from '../order/sub-issues.mjs'
+import { readSubIssues } from '../order/order.sub-issues.mjs'
+import { readOpenBlockers, readOpenPrds } from '../order/readers/readers.mjs'
 
 const QUERY =
   'query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { issue(number: $number) { title projectItems(first: 20) { nodes { project { number } fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } } } } } } }'

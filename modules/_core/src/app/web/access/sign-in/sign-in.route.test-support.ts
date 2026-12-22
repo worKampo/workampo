@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import { expect } from 'vitest'
-import { problem } from '../../_shared/testing/render-app'
+import { problem } from '../../_shared/testing/_shared/render-app'
 
 // The API as the fake identity provider answers it locally; only the routes these tests use.
 export async function signInApi(request: Request) {

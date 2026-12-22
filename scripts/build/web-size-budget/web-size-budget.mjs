@@ -1,0 +1,141 @@
+// The initial JS of /login and of the signed-in shell stays under its budget and carries no
+// translations, which load per language on demand (ADR-0073 point 4).
+//   node scripts/build/web-size-budget/web-size-budget.mjs <web dist dir>
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, posix } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { gzipSync } from 'node:zlib'
+
+// Gzip bytes: the first measurement with the startup translations (2026-11-22: 157,023 and
+// 120,692) plus about 10 %. Raise one only on purpose, in its own commit that says why.
+// Ticket 280 raised them for the sign-in card of the mockup (subtitle, «o» separator, Google icon) and the card screens' logo and slot.
+// Ticket 280 round 6 raised them for the card screens' top bar and legal footer.
+// Ticket 304 raised /login for the sign-in language as the segmented control: its tooltip loads on first use, what stays in the initial JS is the control and the loading of it (174,358).
+// Ticket 313 raised the signed-in shell for the card screens' account button (avatar, name, email, chevron) and the shell's search row (139,662).
+// Ticket 328 raised the signed-in shell for the creation route's loader, which caches the company address before the screen renders so its line does not jump in (140,108).
+// Ticket 346 raised the signed-in shell for the icons files: the toast's icons now sit in a chunk of their own, with the rest of the feedback family's, which the toast pulls in whole (140,706; 140,297 before).
+// Ticket 446 review raised the signed-in shell for the side menu's keyboard fixes (focus kept between a section and the rail, the peek held while an option has focus) and the sign-out that forgets the menu even after its screen unmounts (141,394; 140,733 before).
+// Ticket 447 raised the signed-in shell for the company switcher: its menu, rows and search, and the disclosure of the side menu (141,964; budget 141,600 before).
+// Ticket 448 review raised the signed-in shell for the recent pages kept in memory when the browser refuses storage (142,201; budget 142,100 before).
+// Ticket 359 raised the signed-in shell for the page title's link and help: the copy button, its deferred tooltip and icons, and their texts in `common` (143,827; budget 142,300 before).
+// Ticket 359's wiring (useCopy, help keys from the route, page tabs) raised it to 144,651 (budget 143,900 before).
+// Ticket 369 raised the signed-in shell for the drawer's texts in `common` (close, its help, the «¿Descartar los cambios?» question) (144,982; budget 144,700 before).
+// Ticket 453 raised the signed-in shell for the drawer's type: the docked save bar, the edit surface and their texts in `common` (145,105; budget 145,100 before).
+// Ticket 394 raised the signed-in shell for the shared list contract the companies list resolves and sends (145,833; budget 145,400 before).
+// Ticket 103 raised the signed-in shell for the in-app 403: the route error component that sends a 403 to its place, the watch that tells an action's 403, and their texts in `common` in the three languages; the 403 page itself loads only when one comes (147,591; budget 145,900 before).
+// Ticket 73 raised the signed-in shell for the unit tree's error texts in `companies` (forbidden, name taken, move cycle, inactive parent) in the three languages, which the error resolution reads from the domain's namespace (147,995; budget 147,700 before).
+// Ticket 73 raised it again for the Estructura page's route and menu entry, whose shared modules (i18n, help key, list query, query keys) became their own initial chunks; the page, its calls and its texts (`structure` namespace) load only when opened (149,130; budget 148,100 before).
+// Ticket 73's UI review raised it for the shared pieces the Estructura page now uses from the shell's own chunks: the page head (title tokens, meta, actions), the drawer's head avatar and frame, the tabs panel and the list cells that receive the search (149,617; budget 149,200 before).
+// Ticket 73's deactivation raised it for the no-access answer's company field in the API error and the three languages' texts of the «Ya no tienes acceso en …» page in `common`; the page and the dialog load only when they are needed (150,394; budget 149,700 before).
+// Ticket 73's review raised it for the watch that sends an open company to that page when any of its queries answers no access: it drops the company's cached context and reloads the route (150,532; budget 150,500 before).
+// Ticket 74 raised the signed-in shell for the access rules' five error texts in `companies` in the three languages and the core's actions with their scope in `module.ts`, which the menu reads for the module's id (151,182; budget 150,800 before).
+// A screen as the web's build manifest names it: relative to apps/web.
+const fromWeb = (path) => posix.relative('apps/web', path)
+
+export const BUDGETS = [
+  {
+    name: '/login',
+    screen: fromWeb('modules/_core/src/app/web/access/sign-in/login/login.page.tsx'),
+    namespaces: ['common', 'access'],
+    maxBytes: 191_800,
+  },
+  {
+    name: 'signed-in shell',
+    // Where / lands a person with several companies; / itself has no page.
+    screen: fromWeb(
+      'modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
+    ),
+    namespaces: ['common', 'access', 'companies'],
+    maxBytes: 151_500,
+  },
+]
+
+// The heaviest language to start in: Catalan loads its own texts and those of its fallbacks.
+export const WORST_LANGUAGE_CHAIN = ['ca', 'es', 'en']
+
+// The entry chunk, the screen's lazy chunk, every chunk they import statically, and the
+// translations the screen needs before it shows: its namespaces along the language chain.
+export function initialChunks(manifest, { screen, namespaces = [] }) {
+  const files = new Set()
+  const visit = (key) => {
+    const chunk = manifest[key]
+    if (!chunk || files.has(chunk.file)) return
+
+    files.add(chunk.file)
+    for (const imported of chunk.imports ?? []) visit(imported)
+  }
+  const entry = Object.keys(manifest).find((key) => manifest[key].isEntry)
+  visit(entry)
+  visit(screen)
+  for (const language of WORST_LANGUAGE_CHAIN)
+    for (const namespace of namespaces) {
+      const key = Object.keys(manifest).find((k) =>
+        k.endsWith(`/locales/${language}/${namespace}.json`),
+      )
+      visit(key)
+    }
+
+  return [...files]
+}
+
+// Looks in the chunks' text, not the manifest: a JSON imported statically is inlined into its
+// importer and has no chunk of its own.
+export function budgetErrors({
+  manifest,
+  gzipSize,
+  readText = () => '',
+  texts = [],
+  budgets = BUDGETS,
+}) {
+  return budgets.flatMap((budget) => {
+    const { name, screen, maxBytes } = budget
+    if (!manifest[screen]) return [`${name}: ${screen} is not a chunk of the build`]
+
+    const bytes = initialChunks(manifest, budget).reduce((sum, file) => sum + gzipSize(file), 0)
+    const errors = initialChunks(manifest, { screen })
+      .filter((file) => {
+        const code = readText(file)
+
+        return texts.some((text) => code.includes(text))
+      })
+      .map((file) => `${name}: ${file} carries translations; texts load per language on demand`)
+
+    return bytes > maxBytes
+      ? [...errors, `${name}: ${bytes} gzip bytes, over its budget of ${maxBytes}`]
+      : errors
+  })
+}
+
+// The longest stretch of each text without quotes, backslashes or line breaks, which a minifier
+// may escape, when long enough to be unmistakable; every language, _context/ is for translators.
+export function translationTexts(localesDir) {
+  const values = (node) => (typeof node === 'string' ? [node] : Object.values(node).flatMap(values))
+
+  return readdirSync(localesDir)
+    .filter((language) => language !== '_context')
+    .flatMap((language) =>
+      readdirSync(join(localesDir, language)).flatMap((file) =>
+        values(JSON.parse(readFileSync(join(localesDir, language, file), 'utf8'))),
+      ),
+    )
+    .map((text) => text.split(/["'`\\\n\r\t]/).reduce((a, b) => (b.length > a.length ? b : a)))
+    .filter((text) => text.length >= 12)
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const dir = process.argv[2] ?? 'dist'
+  const manifest = JSON.parse(readFileSync(join(dir, '.vite', 'manifest.json'), 'utf8'))
+  const gzipSize = (file) => gzipSync(readFileSync(join(dir, file))).length
+  for (const budget of BUDGETS) {
+    const { name } = budget
+    const bytes = initialChunks(manifest, budget).reduce((sum, file) => sum + gzipSize(file), 0)
+    console.log(`${name}: ${bytes} gzip bytes of initial JS`)
+  }
+  const readText = (file) => readFileSync(join(dir, file), 'utf8')
+  const texts = translationTexts(
+    fileURLToPath(new URL('../../../modules/_core/src/i18n/locales', import.meta.url)),
+  )
+  const errors = budgetErrors({ manifest, gzipSize, readText, texts })
+  for (const error of errors) console.error(error)
+  if (errors.length > 0) process.exit(1)
+}

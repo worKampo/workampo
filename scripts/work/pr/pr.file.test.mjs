@@ -6,7 +6,7 @@ import { TOKEN } from '../test-support/fake-io.mjs'
 import { CONFIG } from '../test-support/fixtures.mjs'
 import { pr } from './pr.mjs'
 import { prFakeIo, prResponses } from './pr.test-support.mjs'
-import { parsePrFile } from './pr-text.mjs'
+import { parsePrFile } from './pr-text/pr-text.mjs'
 
 const TITLE = 'feat(members): invite by email'
 const prIo = (files) =>

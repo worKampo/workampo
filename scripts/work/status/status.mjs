@@ -1,6 +1,5 @@
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { nextStep } from '../board/ticket-fields.mjs'
 import {
   activeTickets,
   buildTicket,
@@ -8,7 +7,8 @@ import {
   ensureIssue,
   statusDetail,
   statusLine,
-} from '../board.mjs'
+} from '../board/board.mjs'
+import { nextStep } from '../board/board.ticket-fields.mjs'
 import {
   latestProgress,
   PROGRESS_FILE,
@@ -18,10 +18,10 @@ import {
   ticketFromBranch,
   trustedAuthors,
   tryRun,
-} from '../github-cli.mjs'
+} from '../github-cli/github-cli.mjs'
 import { LANES, laneOfPrd, readFolders, readPrdLane } from '../lanes/lanes.mjs'
-import { readOpenPrds } from '../order/readers.mjs'
-import { HELP } from '../work-args.mjs'
+import { readOpenPrds } from '../order/readers/readers.mjs'
+import { HELP } from '../work-args/work-args.mjs'
 
 const KEYS = [
   'number',

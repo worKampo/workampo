@@ -2,7 +2,11 @@
 // (ADR-0033). The headers themselves are checked by `pnpm db:lint-migrations`.
 import { readFileSync } from 'node:fs'
 import { parse } from 'yaml'
-import { EXCEPTION, exceptionGranted, headersOf } from '../../db/lint-migrations.mjs'
+import {
+  EXCEPTION,
+  exceptionGranted,
+  headersOf,
+} from '../../db/lint-migrations/lint-migrations.mjs'
 
 export const name = 'Migrations'
 

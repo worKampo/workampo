@@ -1,6 +1,6 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { resolveListQuery } from '@workampo/protocol/list-query'
-import { myCompaniesList } from '#domain/companies/selection/my-companies-list'
+import { myCompaniesList } from '#domain/companies/selection/_shared/my-companies-list'
 import type { ApiClient } from '../../../_shared/api-client'
 import { useApiClient } from '../../../_shared/api-client-context'
 import { listMyCompanies } from '../../_api/companies.api'

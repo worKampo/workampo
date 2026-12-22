@@ -1,10 +1,16 @@
 // Ticket 302: `board move` puts the card in its place: --after, --first, or the agreed order.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { BOARD_COLUMNS, boardReads, mutations, ORDER, page } from '../board/board-test-support.mjs'
+import { refusal } from '../_shared/work-test-support.mjs'
+import {
+  BOARD_COLUMNS,
+  boardReads,
+  mutations,
+  ORDER,
+  page,
+} from '../board/_shared/board-test-support.mjs'
 import { fakeIo, writeCalls } from '../test-support/fake-io.mjs'
 import { CONFIG, ISSUE_15 } from '../test-support/fixtures.mjs'
-import { refusal } from '../work-test-support.mjs'
 import { boardMove } from './board-move.mjs'
 
 // Ready holds 102, 111 and 500, in that order; 101 is in Build, 103 is not on the board.

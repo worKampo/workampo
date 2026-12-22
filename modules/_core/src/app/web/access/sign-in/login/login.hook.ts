@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { errorKey, errorKeyOf } from '#app/use-cases/_shared/error-key'
+import { errorKey, errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
 import { startCodeFormSchema } from '#app/use-cases/access/sign-in/start-code/start-code.form'
 import { useStartCodeSignIn } from '#app/use-cases/access/sign-in/start-code/start-code.hook'
 import type { AccessErrorCode } from '#domain/access/errors'

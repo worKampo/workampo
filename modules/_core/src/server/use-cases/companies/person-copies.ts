@@ -1,4 +1,4 @@
-import { type CopiesEnv, sendPersonCopies } from './copies/send-copies.logic'
+import { type CopiesEnv, sendPersonCopies } from './copies/send-copies/send-copies.logic'
 
 export type { CopiesEnv }
 

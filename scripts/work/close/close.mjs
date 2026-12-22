@@ -1,10 +1,10 @@
 import { join } from 'node:path'
 import { parse } from 'yaml'
 import { mainFolder } from '../../workspace/workspace.mjs'
-import { moveCard } from '../board/move-card.mjs'
-import { closePrdOfLast } from '../board/prd-card.mjs'
+import { moveCard } from '../board/_shared/move-card.mjs'
+import { closePrdOfLast } from '../board/prd-card/prd-card.mjs'
 import { assertIdentity } from '../github/identity.mjs'
-import { actor, ghJson, ticketFromBranch, viewIssue } from '../github-cli.mjs'
+import { actor, ghJson, ticketFromBranch, viewIssue } from '../github-cli/github-cli.mjs'
 import { carriesPrMore, PR_MORE } from '../parts/parts.mjs'
 import { syncMaster } from '../sync/sync.mjs'
 

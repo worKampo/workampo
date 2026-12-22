@@ -1,6 +1,6 @@
 import type { InferRequestType } from 'hono/client'
 import type { ApiClient } from '../../_shared/api-client'
-import { send } from '../../_shared/api-error'
+import { send } from '../../_shared/api-error/api-error'
 
 type Units = ApiClient['api']['t'][':slug']['units']
 type UnitRoute = Units[':id']

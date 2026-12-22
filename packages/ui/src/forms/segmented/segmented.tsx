@@ -1,7 +1,7 @@
 import { Fragment, type KeyboardEvent } from 'react'
 import { cx } from '../../_shared/cx'
 import { useDeferredTooltip } from './segmented.hook'
-import type { SegmentedOption } from './segmented-option'
+import type { SegmentedOption } from './segmented.option'
 
 // docs/design/components.md, "Segmented", as a radio group (ticket 279): the checked option is the tab stop,
 // arrows move focus and choose, one tooltip per option, `busy` is the value being saved.

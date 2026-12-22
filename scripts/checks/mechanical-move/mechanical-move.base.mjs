@@ -1,7 +1,7 @@
 // Runs the mechanical-move verifier as the merge base has it, never as the branch under review has
 // it: its files are taken from the base into a temporary folder and run from there against the
 // branch (ADR-0106 §5). Used by `pnpm check:mechanical`, `pnpm work pr` and CI (the `mechanical`
-// label, scripts/checks/pull-request/mechanical.mjs).
+// label, scripts/checks/pull-request/mechanical/mechanical.mjs).
 //   node scripts/checks/mechanical-move/mechanical-move.base.mjs [--base <ref>] [--head <ref>]
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'

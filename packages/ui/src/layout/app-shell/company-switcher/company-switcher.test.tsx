@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { layOutText, rail } from '../test-support/fixtures.test-support'
+import { layOutText, rail } from '../test-support/_shared/fixtures.test-support'
 import {
   CURRENT,
   companyButton,

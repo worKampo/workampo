@@ -1,7 +1,7 @@
-import { showSize } from '../coderabbit/size.mjs'
-import { actor, latestProgress, PROGRESS_HEADING, readComments } from '../github-cli.mjs'
-import { refuse, textProblems } from '../issue/issue-checks.mjs'
-import { layerProgress } from './layer.mjs'
+import { showSize } from '../coderabbit/size/size.mjs'
+import { actor, latestProgress, PROGRESS_HEADING, readComments } from '../github-cli/github-cli.mjs'
+import { refuse, textProblems } from '../issue/issue.checks.mjs'
+import { layerProgress } from './layer/layer.mjs'
 
 // From `pnpm work pr` on, the PR's "Progress" comment is the ticket's state and `.work/PROGRESS.md`
 // is gone (docs/procedures/progress.md): this edits the App's newest one, or posts the first.

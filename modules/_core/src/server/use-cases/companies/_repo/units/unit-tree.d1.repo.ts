@@ -1,5 +1,5 @@
 import { and, asc, eq, isNotNull, ne, or, sql } from 'drizzle-orm'
-import { nameKey } from '#domain/companies/units/unit-name'
+import { nameKey } from '#domain/companies/units/unit-name/unit-name'
 import { units } from '#server/db/schema/shard.d1'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
 

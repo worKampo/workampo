@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { expect, it } from 'vitest'
-import { hookWrapper } from '../../../_shared/testing/hook-wrapper'
+import { hookWrapper } from '../../../_shared/testing/_shared/hook-wrapper'
 import { ME_QUERY_KEY } from '../../_api/query-keys'
 import { useVerifyCode } from './verify-code.hook'
 

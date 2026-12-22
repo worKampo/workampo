@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { AccountBarButton } from './items/account-bar-button'
-import { layOutText } from './test-support/fixtures.test-support'
+import { AccountBarButton } from './items/_shared/account-bar-button'
+import { layOutText } from './test-support/_shared/fixtures.test-support'
 
 afterEach(() => {
   vi.useRealTimers()

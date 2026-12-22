@@ -1,5 +1,5 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import type { MemberAccess } from '#domain/companies/permissions/can'
+import type { MemberAccess } from '#domain/companies/permissions/can/can'
 import { memberAccessRepo } from './_repo/members/member-access.d1.repo'
 import { systemRoles } from './_repo/members/system-roles.d1.repo'
 

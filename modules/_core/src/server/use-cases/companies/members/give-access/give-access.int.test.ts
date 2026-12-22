@@ -1,9 +1,9 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { addMember } from '../../units/units.test-support'
+import { accessesOf, allAccesses, membershipOf, setLeaving } from '../_shared/members.test-support'
+import { northwindWithPeople } from '../_shared/northwind.test-support'
 import { changeAccess } from '../change-access/change-access.logic'
-import { northwindWithPeople } from '../members.northwind.test-support'
-import { accessesOf, allAccesses, membershipOf, setLeaving } from '../members.test-support'
 import { giveAccess } from './give-access.logic'
 
 // Tickets #74 and #593: giveAccess, an access (role on a unit) given to a member, for #413 to call. The rules of

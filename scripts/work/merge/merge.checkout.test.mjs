@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { readDiff } from './checkout.mjs'
+import { readDiff } from './merge.checkout.mjs'
 import {
   BASE,
   DIFF,
@@ -32,7 +32,7 @@ test('merge fetches master before it judges anything', async () => {
 })
 
 test('merge refuses from a checkout with uncommitted changes, before reading the PR', async () => {
-  const io = mergeIo({ status: ' M scripts/work/merge/gates.mjs\n' })
+  const io = mergeIo({ status: ' M scripts/work/merge/merge.gates.mjs\n' })
   const out = await runMerge(io)
   assert.match(out, /main folder on an up-to-date master: pnpm work sync/)
   assert.ok(!readsPr(io), out)

@@ -6,7 +6,7 @@
 // The root's name is the company's, already NFC; its key stays null.
 // Two siblings that only differed by how an accent was typed end with one key; the index is not unique, so
 // nothing fails and the next rename of either asks for another name.
-import { sqlLiteral } from '../../../scripts/db/d1.mjs'
+import { sqlLiteral } from '../../../scripts/db/_shared/d1.mjs'
 
 export const description = 'Unit names and kinds in NFC, with their sibling key'
 export const database = 'shard'

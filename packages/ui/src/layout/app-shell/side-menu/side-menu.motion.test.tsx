@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { createRef } from 'react'
 import { describe, expect, it } from 'vitest'
-import { runsWith } from '../../../styles/motion.test-support'
+import { runsWith } from '../../../styles/styles.motion.test-support'
 import { SideMenu } from './side-menu'
 
 // Ticket #310: the side menu slides in from the start edge (from the right in RTL) with --motion-slow and

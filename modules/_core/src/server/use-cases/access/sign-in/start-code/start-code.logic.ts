@@ -3,7 +3,7 @@ import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import type { RequestOrigin } from '@workampo/server/http/request-origin'
 import { hitRateLimit } from '../../../_shared/rate-limit/rate-limit'
 import { AccessError } from '../../errors'
-import type { IdentityProvider } from '../../identity/identity-provider'
+import type { IdentityProvider } from '../../identity/identity-provider/identity-provider'
 
 type CodeRequest = { email: string; locale: Language } & RequestOrigin
 type Limits = { perEmail: number; perIp: number; windowSeconds: number }

@@ -1,6 +1,6 @@
 import type { Language } from '@workampo/i18n'
 import type { ApiClient } from '../../_shared/api-client'
-import { ApiError, send } from '../../_shared/api-error'
+import { ApiError, send } from '../../_shared/api-error/api-error'
 
 // No session is a normal state, not an error: the guard sends the person to /login.
 export async function getMe(client: ApiClient) {

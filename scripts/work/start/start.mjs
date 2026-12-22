@@ -1,7 +1,8 @@
 import { join } from 'node:path'
-import { moveCard } from '../board/move-card.mjs'
-import { hasCard, startPrd } from '../board/prd-card.mjs'
-import { hasLabel, sizeOf } from '../board/ticket-fields.mjs'
+import { readingBlock } from '../_shared/reading.mjs'
+import { moveCard } from '../board/_shared/move-card.mjs'
+import { hasLabel, sizeOf } from '../board/board.ticket-fields.mjs'
+import { hasCard, startPrd } from '../board/prd-card/prd-card.mjs'
 import { assertIdentity } from '../github/identity.mjs'
 import { fetchRef, push, remoteOf } from '../github/push.mjs'
 import {
@@ -12,10 +13,9 @@ import {
   prdKey,
   readBranches,
   viewIssue,
-} from '../github-cli.mjs'
+} from '../github-cli/github-cli.mjs'
 import { chooseFolder, readFolders } from '../lanes/lanes.mjs'
-import { readingBlock } from '../reading/reading.mjs'
-import { refHas, switchFolder } from '../ticket-folder/switch-folder.mjs'
+import { refHas, switchFolder } from '../ticket-folder/switch-folder/switch-folder.mjs'
 import {
   folderOnBranch,
   runFolder,
@@ -23,8 +23,8 @@ import {
   ticketFolderState,
 } from '../ticket-folder/ticket-folder.mjs'
 
-import { checkLane, checkOrder } from './order-check.mjs'
-import { checkRefinement, fetchMaster } from './refinement-check.mjs'
+import { checkLane, checkOrder } from './start.order-check.mjs'
+import { checkRefinement, fetchMaster } from './start.refinement-check.mjs'
 
 const SLUG_MAX = 40
 

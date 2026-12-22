@@ -1,4 +1,4 @@
-import { actor, readComments } from '../github-cli.mjs'
+import { actor, readComments } from '../github-cli/github-cli.mjs'
 import {
   isPrd,
   milestoneProblems,
@@ -6,8 +6,8 @@ import {
   sizeOf,
   sizeProblems,
   textProblems,
-} from './issue-checks.mjs'
-import { placementProblems, placeNew } from './issue-place.mjs'
+} from './issue.checks.mjs'
+import { placementProblems, placeNew } from './issue.place.mjs'
 
 // --dry-run prints its "Would run" lines, or with --json the object it would return.
 function report(io, { args, data, line }) {
