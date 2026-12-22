@@ -21,7 +21,7 @@ export function TreeEmpty({ label, root, title, children, action }: TreeEmptyPro
       aria-label={label}
       className="divide-y divide-muted overflow-clip rounded-lg border border-border bg-surface text-sm"
     >
-      <li className="bg-chrome px-3 py-2">{root}</li>
+      <li className="bg-chrome py-2 ps-2 pe-2">{root}</li>
       <li className="flex flex-col items-start gap-3 ps-12.5 pe-4 pt-4 pb-5">
         <h2 className="font-semibold text-text">{title}</h2>
         <p className="max-w-100 text-xs text-text-2">{children}</p>

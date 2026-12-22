@@ -74,10 +74,13 @@ export function TreeList<Row>(props: TreeListProps<Row>) {
         }
 
         return (
+          // biome-ignore lint/a11y/useAriaPropsSupportedByRole: ARIA 1.2 gives `listitem` aria-level
           // biome-ignore lint/a11y/useKeyWithClickEvents: a click shortcut; the record's name link opens it by keyboard
           <li
             key={line.id}
             data-depth={depth}
+            // The indent is only seen: the level is what a screen reader tells, the root being the first.
+            aria-level={line.depth + 1}
             data-anc={line.anc && !reference ? 'true' : undefined}
             data-flash={flash && line.kept && !chosen ? 'true' : undefined}
             data-removing={folding ? 'true' : undefined}

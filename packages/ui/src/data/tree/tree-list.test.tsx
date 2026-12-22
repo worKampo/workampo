@@ -59,6 +59,8 @@ describe.each(['desktop', 'touch'] as const)('the tree list on %s', (screenKind)
     expect(list().tagName).toBe('UL')
     expect(shown()).toEqual(['Raíz', 'Hija', 'Nieta', 'Suelta'])
     expect(depths()).toEqual(['0', '1', '2', '0'])
+    // The level a screen reader tells: one per step of the indent.
+    expect(items().map((item) => item.getAttribute('aria-level'))).toEqual(['1', '2', '3', '1'])
   })
 
   it('@id:companies-613-1 gives `row` the number of children, and draws `actions` on each row', async () => {

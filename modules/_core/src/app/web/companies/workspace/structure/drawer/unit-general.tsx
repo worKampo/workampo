@@ -57,19 +57,20 @@ export function UnitGeneral({
         readOnly={readOnly}
         onSave={saveKind}
       />
-      <Row align="end" justify="between">
-        <DataField label={t('record.inside')}>
+      <DataField label={t('record.inside')}>
+        {/* The button sits level with the value, not with the label above it. */}
+        <Row justify="between">
           <Row gap="sm">
             <Avatar kind="company" name={parent} size="sm" />
             <span>{parent}</span>
           </Row>
-        </DataField>
-        {row.manage && (
-          <Button variant="secondary" size="small" onClick={() => onMove(row.id)}>
-            {t('record.move')}
-          </Button>
-        )}
-      </Row>
+          {row.manage && (
+            <Button variant="secondary" size="small" onClick={() => onMove(row.id)}>
+              {t('record.move')}
+            </Button>
+          )}
+        </Row>
+      </DataField>
       {row.manage && row.isActive && (
         <RiskyActions label={t('record.risky')}>
           <RiskyAction onClick={() => onDeactivate(row.id)}>
