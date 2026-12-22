@@ -170,7 +170,10 @@ module.exports = {
           '\\.test\\.tsx?$',
         ],
       },
-      to: { path: '^modules/_core/src/server/use-cases/access/identity/(workos|fake)-' },
+      // A provider's own folder (workos-provider/) or a file of the identity's _shared/ (ADR-0106).
+      to: {
+        path: '^modules/_core/src/server/use-cases/access/identity/(?:_shared/)?(workos|fake)-',
+      },
     },
     {
       name: 'error-tracking-seam',
@@ -256,7 +259,7 @@ module.exports = {
       // D1 is SQLite: its schema, its Drizzle dialect and its client (ADR-0077).
       to: {
         path: [
-          '^packages/server/src/db/d1-',
+          '^packages/server/src/db/(?:_shared/)?d1-',
           '(^|node_modules/)drizzle-orm/(d1|sqlite-core)(/|$)',
           '^modules/[^/]+/src/server/db/schema/[^/]+\\.d1\\.ts$',
         ],
