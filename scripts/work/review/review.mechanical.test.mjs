@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { fakeIo, prResponses, REPO } from './review.test-support.mjs'
+import { review } from './review.mjs'
+import { CONFIG, fakeIo, prResponses, REPO } from './review.test-support.mjs'
 import { poll, reviewChecks } from './wait.mjs'
 
 // ADR-0106: a mechanical move (label `mechanical`) waits for its CI checks instead of CodeRabbit.
@@ -15,7 +16,8 @@ test('a PR labelled mechanical waits for its CI checks, not for a CodeRabbit che
     { name: 'check', status: 'in_progress' },
     { name: 'CodeRabbit', status: 'in_progress' },
     done('e2e'),
-    done('check-pr'),
+    { ...done('check-pr', 'cancelled'), id: 1 },
+    { ...done('check-pr'), id: 2 },
   ]
 
   assert.deepEqual(reviewChecks(mechanical([]), target).pending, ['check', 'e2e', 'check-pr'])
@@ -45,4 +47,16 @@ test('any other PR still waits for CodeRabbit', () => {
 
   assert.deepEqual(reviewChecks(labelled, target).pending, ['CodeRabbit'])
   assert.deepEqual(reviewChecks(unread, target).pending, ['CodeRabbit'])
+})
+
+test('pnpm work review on a mechanical PR reports with no CodeRabbit round', async () => {
+  const checks = ['check', 'e2e', 'check-pr'].map((name) => ({
+    name,
+    status: 'completed',
+    conclusion: 'success',
+  }))
+  const io = fakeIo({ ...prResponses({ checks }), [LABELS]: 'mechanical\n' })
+  await review(io, { args: { numbers: [7], wait: true }, config: CONFIG })
+
+  assert.doesNotMatch(io.output.join('\n'), /still reviewing|@coderabbitai/)
 })

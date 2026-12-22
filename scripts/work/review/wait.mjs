@@ -7,7 +7,7 @@ import { checkNotice, currentNotice, latestCommentNotice } from '../coderabbit/n
 import { pollTrigger } from '../coderabbit/trigger-poll.mjs'
 import { requesters, ticketFromBranch } from '../github-cli.mjs'
 import { readBackup } from '../sourcery/backup.mjs'
-import { mechanicalLabel, runningChecks } from './mechanical.mjs'
+import { mechanicalLabel, mechanicalPoll, runningChecks } from './mechanical.mjs'
 import { CODEQL, CODERABBIT, FINISHED, ghList, isCodeRabbit, LIMITED } from './reviewers.mjs'
 
 // The title of CodeRabbit's check run when its plan's limit stopped the review.
@@ -169,7 +169,7 @@ export function poll(io, options) {
   const { repository, number, config, trusted } = options
   const check = reviewChecks(io, { repository, number })
   // A mechanical move never asks CodeRabbit nor reads its notices or the backup reviewer.
-  if (check.isMechanical) return { check, asked: null, backup: {}, notice: null, reviews: [] }
+  if (check.isMechanical) return mechanicalPoll(check)
   const read = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
   const reviews = ghList(io, { path: `repos/${repository}/pulls/${number}/reviews` })
   const askers = requesters(config)
