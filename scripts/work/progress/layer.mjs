@@ -2,7 +2,9 @@
 // checks that only `pnpm work pr` ran before (knip, the JS budget), shows the PR's title from
 // .work/pr-<n>.md with its length, warns when the file, its title or its summary is missing, so
 // `pnpm work pr` never fails on them, and prints the PR size. A failed check fails it, at the end.
+// N#580: it merges master first, with a clean tree, so the reviewers of Verify see what will merge.
 import { showSize } from '../coderabbit/size.mjs'
+import { mergeMaster } from '../github/merge-master.mjs'
 import { ticketFromBranch } from '../github-cli.mjs'
 import { readPrFile } from '../pr/pr-temporaries.mjs'
 import { prFileOf, prTitle, TITLE_MAX } from '../pr/pr-text.mjs'
@@ -39,10 +41,13 @@ export const LAYER_CHECKS = [
   },
 ]
 
-export function layerProgress(io) {
+export function layerProgress(io, { config }) {
   const branch = io.run('git', ['branch', '--show-current']).trim()
   const number = ticketFromBranch(branch)
   if (!number) throw new Error(`"${branch}" is not a ticket branch: pnpm work resume <n> first.`)
+  if (io.run('git', ['status', '--porcelain']).trim())
+    io.warn('Uncommitted changes: master was not merged. Commit them and run it again.')
+  else mergeMaster(io, { act: io.run, config, isFetched: false })
   const failed = []
   for (const { name, command, args } of LAYER_CHECKS)
     try {

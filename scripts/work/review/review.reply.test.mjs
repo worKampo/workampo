@@ -68,7 +68,7 @@ test('review: --dry-run prints the reply and posts nothing', async () => {
 
 test('review: argument errors', () => {
   const cases = [
-    [['review'], /takes one issue number/],
+    [['review'], /review takes one PR number/],
     [['review', '7', '--commit', 'abc1234'], /go with --reply/],
     [['review', '7', '--reply', 'abc', '--not-applicable', 'x'], /comment id/],
     [['review', '7', '--reply', '1', '--wait', '--not-applicable', 'x'], /--wait only lists/],
@@ -81,5 +81,5 @@ test('review: argument errors', () => {
 
   for (const [argv, error] of cases) assert.throws(() => parseArgs(argv), error, argv.join(' '))
   assert.equal(parseArgs(['review', '#7', '--wait']).wait, true)
-  assert.doesNotThrow(() => checkReviewArgs({ reply: '1', notApplicable: 'x' }))
+  assert.doesNotThrow(() => checkReviewArgs({ numbers: [7], reply: '1', notApplicable: 'x' }))
 })

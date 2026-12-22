@@ -29,9 +29,14 @@ export function reviewerClean({ io, repository, number, config, kind, seen, dryR
   const text = passText(sha, kind === true ? null : kind)
   const app = { login: `${config.github.agentsApp.name}[bot]`, type: 'Bot' }
   const path = `repos/${repository}/issues/${number}/comments`
-  const done = ghList(io, { path }).some((c) => isAuthor(c, app) && c.body === text)
+  const posted = ghList(io, { path }).filter((c) => isAuthor(c, app))
+  const done = posted.some((c) => c.body === text)
   if (done) return io.log(`The reviewer pass at ${sha.slice(0, 7)} is already on PR #${number}.`)
 
+  // Note 618: in T#594 the security pass was of the head, the plain one of an older one.
+  const plain = passText(sha, null)
+  if (kind !== true && !posted.some((c) => c.body === plain))
+    io.warn(`PR #${number} has no plain reviewer pass at ${sha.slice(0, 7)}: merge needs both.`)
   if (dryRun) return io.log(`Would post on PR #${number}: ${text}`)
   io.run('gh', ['api', '--method', 'POST', path, '-f', `body=${text}`])
   io.log(`Recorded on PR #${number}: ${text}`)

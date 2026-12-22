@@ -17,6 +17,7 @@ import {
   trustedAuthors,
   viewIssue,
 } from '../github-cli.mjs'
+import { headPasses, postPasses } from '../review/clean/local-pass.mjs'
 import { findWorkLog } from '../verify/verification-list.mjs'
 import { machineAccount, openAsMachine } from './machine-account.mjs'
 import { countReviewable, reviewWarnings } from './pr-coderabbit.mjs'
@@ -89,6 +90,7 @@ export function pr(io, { args, config }) {
     open && !triesMachineAccount(args, config) ? null : countReviewable(io, { act, config })
   // Ticket 521: check what will merge; install on every run, as master may bring a dependency.
   mergeMaster(io, { act, config, isFetched: reviewable !== null })
+  const passes = headPasses(io, { number, dryRun: args.dryRun }) // note 618, before the check
   act('pnpm', ['install', '--config.confirm-modules-purge=false'], { isVisible: true })
   act('pnpm', ['check'], { isVisible: true })
 
@@ -167,6 +169,7 @@ export function pr(io, { args, config }) {
     }
   }
 
+  postPasses(io, { kinds: passes, repository: repo, number: open.number, config, ...args })
   // Also right after opening: the person's tick of CodeRabbit's box may be there on a rerun.
   const comments = readComments(io, { repository: repo, number: open.number })
   const authors = trustedAuthors(config)

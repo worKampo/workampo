@@ -2,22 +2,29 @@
 // .work/pr-<n>.md with its length, a warning for what is missing, and the PR size.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { BEHIND, FETCH } from '../pr/pr.test-support.mjs'
 import { fakeIo } from '../test-support/fake-io.mjs'
 import { BRANCH_15, CONFIG } from '../test-support/fixtures.mjs'
 import { progress } from './progress.mjs'
 
 const KNIP = 'node scripts/checks/knip.mjs'
 const BUDGET = 'pnpm exec turbo run build --filter=@workampo/web'
-const run = (files, args = {}) => {
-  const io = fakeIo(
+const MERGE = 'git merge --no-edit --no-overwrite-ignore origin/master'
+const ioOf = (files, overrides = {}) =>
+  fakeIo(
     {
       'git branch --show-current': `${BRANCH_15}\n`,
+      'git status --porcelain': '',
+      [FETCH]: '',
+      [BEHIND]: '0\n',
       'git diff': 'src/a.ts\0',
       [KNIP]: '',
       [BUDGET]: '',
+      ...overrides,
     },
-    { files },
+    { files, env: { GH_TOKEN: 'app-token' } },
   )
+const run = (files, { io = ioOf(files), ...args } = {}) => {
   progress(io, { args: { numbers: [], ...args }, config: CONFIG })
   return io
 }
@@ -26,7 +33,7 @@ const FILE = { '.work/pr-15.md': '# feat(members): invite by email\n\nAdds invit
 test('progress with no number runs knip and the JS budget, then shows the PR title and size', () => {
   const io = run(FILE)
   assert.deepEqual(
-    io.calls.slice(1, 3).map((call) => call.join(' ')),
+    io.calls.slice(4, 6).map((call) => call.join(' ')),
     [KNIP, BUDGET],
   )
   assert.deepEqual(io.warnings, [])
@@ -42,16 +49,8 @@ test('a failed knip or budget fails progress, after the title and the size are s
   const failed = new Error('node scripts failed: Unused exports (1)')
   let io
   assert.throws(() => {
-    io = fakeIo(
-      {
-        'git branch --show-current': `${BRANCH_15}\n`,
-        'git diff': 'src/a.ts\0',
-        [KNIP]: failed,
-        [BUDGET]: '',
-      },
-      { files: FILE },
-    )
-    progress(io, { args: { numbers: [] }, config: CONFIG })
+    io = ioOf(FILE, { [KNIP]: failed })
+    run(FILE, { io })
   }, /^Error: ✗ unused code: node scripts failed: Unused exports \(1\)$/)
   assert.ok(io.calls.some((call) => call.join(' ') === BUDGET))
   assert.match(io.output.at(-1), /^PR size: 1 reviewable files/)
@@ -73,4 +72,19 @@ test('progress with no number warns on a long or non-conventional title and an e
 
 test('progress takes --body-file only with a PR number', () => {
   assert.throws(() => run({}, { bodyFile: 'p.md' }), /--body-file only with the PR number/)
+})
+
+const at = (io, text) => io.calls.findIndex((call) => call.join(' ').startsWith(text))
+
+test('progress with no number merges master before the checks (N#580)', () => {
+  const io = run(FILE, { io: ioOf(FILE, { [BEHIND]: '2\n', [MERGE]: '' }) })
+  assert.ok(at(io, FETCH) < at(io, MERGE))
+  assert.ok(at(io, MERGE) < at(io, KNIP))
+  assert.match(io.output.join('\n'), /2 commits behind master: merging origin\/master/)
+})
+
+test('with uncommitted changes progress warns and does not merge master', () => {
+  const io = run(FILE, { io: ioOf(FILE, { 'git status --porcelain': ' M a.mjs\n' }) })
+  assert.equal(at(io, FETCH), -1)
+  assert.match(io.warnings.join('\n'), /Uncommitted changes: master was not merged/)
 })
