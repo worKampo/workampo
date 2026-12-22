@@ -49,10 +49,11 @@ export function prTitle(title, part) {
   return full
 }
 
-export function prLabels(issue) {
-  return (issue.labels ?? [])
-    .map((label) => label.name)
-    .filter((name) => /^(type|area|size):/.test(name))
+// A mechanical move (ADR-0106) also carries `mechanical`, which CI verifies on every push.
+export function prLabels(issue, reviewable) {
+  const names = (issue.labels ?? []).map((label) => label.name)
+  const kept = names.filter((name) => /^(type|area|size):/.test(name))
+  return reviewable?.mechanical ? [...kept, 'mechanical'] : kept
 }
 
 export const PLACEHOLDER = '<!-- Filled by the agent:'

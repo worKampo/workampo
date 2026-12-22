@@ -1,5 +1,6 @@
 // What `pnpm work pr` knows before the PR exists about CodeRabbit: how many files it would
 // review (a PR over the limit is refused) and the cases where it is already known not to review.
+import { fileURLToPath } from 'node:url'
 import { MAX_FILES } from '../coderabbit/limit.mjs'
 import { latestCommentNotice, limitUntil } from '../coderabbit/notice.mjs'
 import { branchReviewable } from '../coderabbit/size.mjs'
@@ -11,10 +12,16 @@ const PER_PAGE = 100
 const MAX_PAGES = 10
 const RECENT_MS = 24 * 60 * 60_000
 const RECENT_QUERY = `sort=updated&direction=desc&per_page=${PER_PAGE}`
+const VERIFIER = fileURLToPath(
+  new URL('../../checks/mechanical-move/mechanical-move.base.mjs', import.meta.url),
+)
 
 // The files of the branch CodeRabbit would review; `.work/` goes before the PR. Throws over the limit.
+// A mechanical move (ADR-0106) has none to review and no limit: an empty list marked `mechanical`.
 export function countReviewable(io, { act, config }) {
   fetchRef({ ref: 'refs/heads/master', config, io, act })
+  if (tryRun(io, { command: 'node', args: [VERIFIER] }) !== null)
+    return Object.assign([], { mechanical: true })
   const files = branchReviewable(io)
   if (files.length > MAX_FILES)
     throw new Error(
@@ -71,7 +78,11 @@ function activeLimit(io, repository) {
 // The warnings printed right after the `gh pr create` line.
 export function reviewWarnings(io, { files, config }) {
   const warnings = []
-  if (!files.length)
+  if (files.mechanical)
+    warnings.push(
+      `${WILL_NOT}: the mechanical-move verifier passes (scripts/checks/mechanical-move), so it does not count for the ${MAX_FILES}-file limit and does not wait for CodeRabbit; the verifier and green CI are enough (ADR-0106).`,
+    )
+  else if (!files.length)
     warnings.push(
       `${WILL_NOT}: no reviewable file, the path_filters of .coderabbit.yaml exclude every changed file; the PR goes on without CodeRabbit.`,
     )

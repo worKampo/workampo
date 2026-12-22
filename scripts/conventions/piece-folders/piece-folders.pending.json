@@ -1,0 +1,7 @@
+[
+  "modules/_core/e2e/acceptance",
+  "modules/_core/src",
+  "packages/server/src",
+  "packages/ui/src",
+  "scripts"
+]

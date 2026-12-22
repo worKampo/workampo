@@ -7,6 +7,7 @@ import { checkNotice, currentNotice, latestCommentNotice } from '../coderabbit/n
 import { pollTrigger } from '../coderabbit/trigger-poll.mjs'
 import { requesters, ticketFromBranch } from '../github-cli.mjs'
 import { readBackup } from '../sourcery/backup.mjs'
+import { mechanicalLabel, runningChecks } from './mechanical.mjs'
 import { CODEQL, CODERABBIT, FINISHED, ghList, isCodeRabbit, LIMITED } from './reviewers.mjs'
 
 // The title of CodeRabbit's check run when its plan's limit stopped the review.
@@ -80,13 +81,12 @@ export function isReviewAsked(
   return answered ? null : (comments[asked].created_at ?? null)
 }
 
-// The reviewers whose check on the head is not finished. A missing CodeRabbit check counts as
-// pending (right after a push it may not exist yet); a missing CodeQL check does not, since not
-// every change runs it.
+// The reviewers whose check on the head is not finished; a missing CodeRabbit check is pending (a push
+// may not have one yet), a missing CodeQL check is not; a mechanical move waits for CI (ADR-0106).
 export function reviewChecks(io, { repository, number }) {
-  const sha = io
-    .run('gh', ['api', `repos/${repository}/pulls/${number}`, '--jq', '.head.sha'])
-    .trim()
+  const pr = `repos/${repository}/pulls/${number}`
+  const sha = io.run('gh', ['api', pr, '--jq', '.head.sha']).trim()
+  const isMechanical = mechanicalLabel(io, { repository, number })
   const commit = `repos/${repository}/commits/${sha}`
   const runs = ghList(io, { path: `${commit}/check-runs`, jq: '.check_runs[]' })
   const statuses = ghList(io, { path: `${commit}/statuses` })
@@ -101,8 +101,9 @@ export function reviewChecks(io, { repository, number }) {
     return isRequired
   }
   const pending = [
-    isPending(CODERABBIT.name, { isRequired: true }) && CODERABBIT.name,
+    !isMechanical && isPending(CODERABBIT.name, { isRequired: true }) && CODERABBIT.name,
     isPending(CODEQL.name, { isRequired: false }) && CODEQL.name,
+    ...(isMechanical ? runningChecks(runs, { skip: [CODERABBIT.name, CODEQL.name] }) : []),
   ].filter(Boolean)
 
   const run = runs.find((r) => r.name === CODERABBIT.name)
@@ -122,6 +123,7 @@ export function reviewChecks(io, { repository, number }) {
   return {
     sha,
     pending,
+    isMechanical,
     notice: checkNotice(run),
     isLimited,
     limitedAt,
@@ -166,6 +168,8 @@ function noticeInForce({ check, comments, reviews, backup }) {
 export function poll(io, options) {
   const { repository, number, config, trusted } = options
   const check = reviewChecks(io, { repository, number })
+  // A mechanical move never asks CodeRabbit nor reads its notices or the backup reviewer.
+  if (check.isMechanical) return { check, asked: null, backup: {}, notice: null, reviews: [] }
   const read = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
   const reviews = ghList(io, { path: `repos/${repository}/pulls/${number}/reviews` })
   const askers = requesters(config)

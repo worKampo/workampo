@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { fakeIo, prResponses, REPO } from './review.test-support.mjs'
+import { poll, reviewChecks } from './wait.mjs'
+
+// ADR-0106: a mechanical move (label `mechanical`) waits for its CI checks instead of CodeRabbit.
+const LABELS = `gh api ${REPO}/pulls/7 --jq [.labels[]?.name]`
+const target = { repository: 'worKampo/workampo', number: 7 }
+
+test('a PR labelled mechanical waits for its CI checks, not for a CodeRabbit check that never comes', () => {
+  const mechanical = (checks) =>
+    fakeIo({ ...prResponses({ checks }), [LABELS]: 'type:chore,mechanical\n' })
+  const done = (name, conclusion = 'success') => ({ name, status: 'completed', conclusion })
+  const running = [
+    { name: 'check', status: 'in_progress' },
+    { name: 'CodeRabbit', status: 'in_progress' },
+    done('e2e'),
+    done('check-pr'),
+  ]
+
+  assert.deepEqual(reviewChecks(mechanical([]), target).pending, ['check', 'e2e', 'check-pr'])
+  assert.deepEqual(reviewChecks(mechanical(running), target).pending, ['check'])
+  assert.deepEqual(
+    reviewChecks(mechanical([done('check'), done('e2e'), done('check-pr')]), target).pending,
+    [],
+  )
+  assert.throws(
+    () => reviewChecks(mechanical([done('check-pr', 'failure')]), target),
+    /CI job check-pr ended failure/,
+  )
+})
+
+test('a mechanical PR is never asked a CodeRabbit review in the poll', () => {
+  const io = fakeIo({ ...prResponses({ checks: [] }), [LABELS]: 'mechanical\n' })
+  const config = { github: { machineAccount: 'agent' }, work: { noCustomers: true } }
+  const state = poll(io, { ...target, config, trusted: [] })
+
+  assert.deepEqual([state.asked, state.notice], [null, null])
+  assert.ok(!io.calls.some((call) => call.join(' ').includes('comments')))
+})
+
+test('any other PR still waits for CodeRabbit', () => {
+  const labelled = fakeIo({ ...prResponses({ checks: [] }), [LABELS]: 'type:chore\n' })
+  const unread = fakeIo(prResponses({ checks: [] }))
+
+  assert.deepEqual(reviewChecks(labelled, target).pending, ['CodeRabbit'])
+  assert.deepEqual(reviewChecks(unread, target).pending, ['CodeRabbit'])
+})

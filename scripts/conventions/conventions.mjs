@@ -25,12 +25,8 @@ import {
   reexportErrors,
   selfImportErrors,
 } from './package-rules.mjs'
-import {
-  folderSizeErrors,
-  hookMirrorErrors,
-  layerFolderErrors,
-  srcLayoutErrors,
-} from './structure-rules.mjs'
+import { pieceFolderErrors } from './piece-folders/piece-folders.mjs'
+import { hookMirrorErrors, layerFolderErrors, srcLayoutErrors } from './structure-rules.mjs'
 import { arbitraryValueErrors, handwrittenTextErrors, pageClassErrors } from './web-rules.mjs'
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url))
@@ -61,7 +57,7 @@ export function conventionErrors({ files, read, domains }) {
 
   return [
     ...srcLayoutErrors({ files, domains }),
-    ...folderSizeErrors(files),
+    ...pieceFolderErrors(files),
     ...hookMirrorErrors(files),
     ...layerFolderErrors(files),
     ...selfImportErrors({ files, read }),

@@ -114,7 +114,7 @@ export function pr(io, { args, config }) {
       'gh',
       ['api', '--method', 'POST', `repos/${repo}/issues/${opened}/labels`, '--input', '-'],
       {
-        input: JSON.stringify({ labels: prLabels(issue) }),
+        input: JSON.stringify({ labels: prLabels(issue, reviewable) }),
       },
     )
   if (open) io.log(`PR already open: ${open.url}`)
@@ -150,7 +150,7 @@ export function pr(io, { args, config }) {
       label(opened)
     } else if (opensItself(args, config)) {
       for (const warning of warnings) io.log(warning)
-      const labels = prLabels(issue).flatMap((label) => ['--label', label])
+      const labels = prLabels(issue, reviewable).flatMap((label) => ['--label', label])
       // No PR, no number: nothing to comment on.
       if (args.dryRun)
         return io.log(
@@ -161,7 +161,7 @@ export function pr(io, { args, config }) {
       open = { url, number: opened }
       io.log(`PR opened: ${url}`)
     } else {
-      const labels = prLabels(issue)
+      const labels = prLabels(issue, reviewable)
       const reason = account?.reason
       const lines = { reason, repo, branch, title, path, labels, warnings, reviewable }
       io.log(personLines({ ...lines, part: args.part }))

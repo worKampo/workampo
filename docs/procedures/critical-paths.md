@@ -52,6 +52,10 @@ In the no-customers mode, the entry tagged `no-customers: level 2 if additive` c
 ## Level 2
 
 - `scripts/github/app-token.mjs` - mints the agents' App token.
+- `scripts/checks/mechanical-move/**` - the mechanical-move verifier: a PR it passes does not count for the 100-file limit and does not wait for CodeRabbit ([ADR-0106](../adr/0106-one-folder-per-piece.md)).
+- `scripts/work/pr/pr-coderabbit.mjs` - decides from the verifier that a PR skips the 100-file limit and CodeRabbit, and counts the files CodeRabbit would review.
+- `scripts/checks/pull-request/mechanical.mjs` - CI's check that a PR labelled `mechanical` is still a mechanical move on every push.
+- `scripts/work/review/mechanical.mjs` - lets `pnpm work review --wait` skip CodeRabbit on a PR labelled `mechanical`.
 - `scripts/work/pr/machine-account.mjs` - reads and checks the machine account's token that opens PRs and asks CodeRabbit's review on them in the no-customers mode; the only two calls it may make.
 - `scripts/cloudflare/**` - provisions Cloudflare resources and secrets.
 - `scripts/deploy/**` - deploys every Worker, with its migrations, version and minimum client version.
