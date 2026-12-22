@@ -24,7 +24,7 @@ The measure (2026-12-22): about 870 code files in the app code and 300 in `scrip
 
 ### 1. The six rules
 
-1. A **piece** is a component, hook or use case with its own tests. Each piece has its folder, with its name; never several pieces in one folder. A **group** folder (`forms/`, `editing/`, `overlays/`) holds only piece folders and `_shared/`, plus the family's entry file at its root (`forms.ts`, with its icons `forms-icons.tsx`), the only exception.
+1. A **piece** is a component, hook or use case with its own tests. Each piece has its folder, with its name; never several pieces in one folder. A **group** folder (`forms/`, `editing/`, `overlays/`) holds only piece folders and `_shared/`, plus the family's entry file at its root (`forms.ts`, with its icons `forms-icons.tsx`), the only exception in the decision; §3 adds a second one for `scripts/` and the e2e, approved by the person.
 2. A subcomponent only its piece uses lives inside that piece's folder: as a loose file when it is one file; in its own subfolder when it has two or more (its test, its parts). The same rule further down.
 3. Never a folder for a single file. A file with no test of its own is not a piece but a part of who uses it: in that one's folder when one uses it; in the `_shared/` of their common parent when several do.
 4. Inside a piece's folder every file starts with the piece's name: `drawer.tsx`, `drawer.head.tsx`, `drawer.closing.test.tsx`. The `-parts` folders and the tests loose outside their piece go away.
