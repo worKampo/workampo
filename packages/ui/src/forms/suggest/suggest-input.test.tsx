@@ -32,6 +32,12 @@ describe('SuggestInput keys', () => {
     expect(onKeyDown).not.toHaveBeenCalled()
   })
 
+  it('a press on the list itself, as on its scrollbar, keeps the focus in the field', () => {
+    setup()
+
+    expect(fireEvent.mouseDown(screen.getByRole('listbox'))).toBe(false)
+  })
+
   it('lists every suggestion until the person types', () => {
     setup({ value: 'Sede' })
 

@@ -112,6 +112,9 @@ export function SuggestInput({
         id={listId}
         role="listbox"
         hidden={!shown}
+        // The mouse goes down before the input blurs: keeping the focus makes a press on an option or on the
+        // list's scrollbar part of the field, not a leave that saves what is half typed.
+        onMouseDown={(event) => event.preventDefault()}
         className="absolute inset-x-0 top-full z-10 mt-1 max-h-60 overflow-y-auto rounded-lg border border-border bg-surface py-1 shadow-(--shadow-modal)"
       >
         {options.map((option, index) => (
@@ -122,8 +125,6 @@ export function SuggestInput({
             id={`${listId}-${index}`}
             role="option"
             aria-selected={index === active}
-            // The mouse goes down before the input blurs: keeping the focus makes the pick, not a leave.
-            onMouseDown={(event) => event.preventDefault()}
             onClick={() => choose(option)}
             className="cursor-pointer px-3 py-2 text-body text-text hover:bg-surface-hover aria-selected:bg-surface-hover"
           >

@@ -31,6 +31,21 @@ it('keeps a press in progress: the load resolving between pointerdown and pointe
   expect(onClick).toHaveBeenCalledTimes(1)
 })
 
+it('@id:companies-613-6 portals into the dialog around its trigger, where it can be seen', async () => {
+  render(
+    <dialog open data-testid="drawer">
+      <DeferredTooltip content="Descartar cambios · Esc">
+        <button type="button">Descartar</button>
+      </DeferredTooltip>
+    </dialog>,
+  )
+
+  fireEvent.focus(screen.getByRole('button'))
+
+  const tooltip = await screen.findByRole('tooltip', {}, { timeout: 5000 })
+  expect(screen.getByTestId('drawer').contains(tooltip)).toBe(true)
+})
+
 // N#607: the pointer rests over the button while the tooltip loads, and never moves again.
 it('@id:companies-613-6 opens at once when it loads under a pointer that is still over the button', async () => {
   vi.resetModules()

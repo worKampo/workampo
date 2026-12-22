@@ -1,5 +1,5 @@
 import * as TooltipPrimitive from '@radix-ui/react-tooltip'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { cx } from '../_shared/cx'
 
 // Whether the pointer is on one of the two, or inside the box that holds both (the way from one to the other).
@@ -46,7 +46,13 @@ export function Tooltip({
   // Controlled, so a tooltip re-enabled while hovered does not pop up without a new interaction.
   const [open, setOpen] = useState(defaultOpen)
   if (disabled && open) setOpen(false)
-  const trigger = useRef<HTMLButtonElement>(null)
+  const trigger = useRef<HTMLButtonElement | null>(null)
+  // A modal dialog is above the body: a tooltip of something inside one portals into it, or it would not be seen.
+  const [dialog, setDialog] = useState<HTMLElement | null>(null)
+  const attach = useCallback((element: HTMLButtonElement | null) => {
+    trigger.current = element
+    setDialog(element?.closest('dialog') ?? null)
+  }, [])
   const bubble = useRef<HTMLDivElement>(null)
   // Opened on mount, Radix saw no pointer enter the trigger, so it may see none leave it: the first move away from
   // the trigger, the tooltip and the gap between them closes it.
@@ -68,10 +74,10 @@ export function Tooltip({
         open={!disabled && (forceOpen || open)}
         onOpenChange={(next) => setOpen(!disabled && next)}
       >
-        <TooltipPrimitive.Trigger ref={trigger} asChild>
+        <TooltipPrimitive.Trigger ref={attach} asChild>
           {children}
         </TooltipPrimitive.Trigger>
-        <TooltipPrimitive.Portal container={container}>
+        <TooltipPrimitive.Portal container={container ?? dialog}>
           <TooltipPrimitive.Content
             ref={bubble}
             side={side}

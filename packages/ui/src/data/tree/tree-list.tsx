@@ -85,8 +85,10 @@ export function TreeList<Row>(props: TreeListProps<Row>) {
             data-flash={flash && line.kept && !chosen ? 'true' : undefined}
             data-removing={folding ? 'true' : undefined}
             onClick={reference ? undefined : rowOpener(line.row, props.onRowOpen)}
-            // Capped, so a deep branch on a narrow screen keeps its chevron and name in sight.
-            style={{ paddingInlineStart: `min(${EDGE + depth * INDENT}px, 45%)` }}
+            // Capped, so a deep branch on a narrow screen keeps room for its chevron and name.
+            style={{
+              paddingInlineStart: `min(${EDGE + depth * INDENT}px, max(25%, 100% - 28rem))`,
+            }}
             className={cx(
               'min-h-13 py-2 pe-2 max-lg:min-h-14',
               reference
