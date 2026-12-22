@@ -2,6 +2,7 @@ import { type APIRequestContext, expect, request, test } from '@playwright/test'
 import { FAKE_VALID_CODE, newEmail } from '../../../../e2e/support/acceptance-support'
 import {
   addNamedMember,
+  expectProblem,
   isStaging,
   ownNorthwind,
 } from '../../../../modules/_core/e2e/acceptance/api/units.test-support'
@@ -141,7 +142,7 @@ for (const route of tenantRoutes) {
 test('@id:companies-74-21 an admin only of Sede Norte gets nobody of Sede Sur, Almacén Sur or Finanzas through any company route', async () => {
   test.skip(isStaging, 'the roles of other people are written into the local database')
   test.setTimeout(120_000)
-  const { company, tree } = await ownNorthwind()
+  const { owner, company, tree } = await ownNorthwind()
   await addNamedMember(company, {
     roles: [{ role: 'member', unitId: tree.almacenNorte }],
     name: 'Dani Norte',
@@ -174,18 +175,81 @@ test('@id:companies-74-21 an admin only of Sede Norte gets nobody of Sede Sur, A
       answers.push({ asked: `${route.method} ${path}`, body: await response.text() })
     }
   }
-  // Writes, only on what lies outside the branch: every one is refused.
-  for (const route of tenantRoutes.filter(({ method }) => method !== 'GET' && method !== 'HEAD')) {
+  // Writes, only on what lies outside the branch: every one is refused with 403, the permission, never another
+  // refusal. The body is the one that would be valid for a caller who may: the check comes after the validation.
+  // A write route with no body here fails the test, so a new one is never skipped.
+  const writes = tenantRoutes.filter(({ method }) => method !== 'GET' && method !== 'HEAD')
+  const validBody = (
+    route: { method: string; path: string },
+    {
+      unit,
+      other,
+      marks,
+    }: { unit: string; other: string; marks: { move: string; deactivate: string } },
+  ): object | undefined =>
+    (<Record<string, object>>{
+      'POST /api/t/:slug/units': { parentId: unit, name: `Fuera ${random()}`, kind: 'Área' },
+      'PATCH /api/t/:slug/units/:id': { name: `Otra ${random()}` },
+      'POST /api/t/:slug/units/:id/move': { parentId: other, previewMark: marks.move },
+      'POST /api/t/:slug/units/:id/deactivate': { previewMark: marks.deactivate },
+      'POST /api/t/:slug/units/:id/reactivate': {},
+    })[`${route.method} ${route.path}`]
+  // The marks of real previews, asked by the owner: the request is valid in everything but who sends it. The root
+  // cannot be moved or deactivated by anyone, so it has no preview and keeps a placeholder mark.
+  const markOf = async (path: string, unit: string) => {
+    if (unit === company.id) return 'mark'
+    const response = await owner.get(path)
+    expect(response.status(), path).toBe(200)
+
+    return ((await response.json()) as { previewMark: string }).previewMark
+  }
+  const marksOf = async (unit: string, other: string) => ({
+    move: await markOf(`/api/t/${company.slug}/units/${unit}/move-preview?parentId=${other}`, unit),
+    deactivate: await markOf(`/api/t/${company.slug}/units/${unit}/deactivate-preview`, unit),
+  })
+  for (const route of writes)
+    expect(
+      validBody(route, {
+        unit: company.id,
+        other: tree.sedeNorte,
+        marks: { move: '', deactivate: '' },
+      }),
+      `no valid body for ${route.method} ${route.path}`,
+    ).toBeDefined()
+  for (const route of writes) {
     for (const unit of outside) {
       const path = filled(route.path, unit)
+      // A legal new parent for a move: never the unit itself, its current parent (the root for Sede Sur and Finanzas,
+      // Sede Sur for Almacén Sur) nor one of its descendants. Finanzas has none inside and Sede Sur is no parent of it.
+      const other = unit === tree.finanzas ? tree.sedeSur : tree.finanzas
+      const marks = await marksOf(unit, other)
       const response = await admin.fetch(path, {
         method: route.method,
         headers: { 'Idempotency-Key': crypto.randomUUID() },
-        data: { parentId: unit, name: 'Fuera', kind: 'Área', previewMark: 'none' },
+        data: validBody(route, { unit, other, marks }),
       })
-      expect(response.status(), `${route.method} ${path}`).toBeGreaterThanOrEqual(400)
-      answers.push({ asked: `${route.method} ${path}`, body: await response.text() })
+      await expectProblem(response, { status: 403, code: 'companies.forbidden' })
+      answers.push({
+        asked: `${route.method} ${path}`,
+        body: JSON.stringify(await response.json()),
+      })
     }
+  }
+
+  // The move again with the target INSIDE the branch: the caller manages the target, so only the check of the unit
+  // being moved can refuse it. An outside target alone would let a dropped check of the unit pass unseen.
+  const move = writes.find(({ path }) => path.endsWith('/move'))
+  expect(move, 'no move route among the writes').toBeDefined()
+  for (const unit of outside.filter((id) => id !== company.id)) {
+    const path = filled(move?.path ?? '', unit)
+    const marks = await marksOf(unit, tree.almacenNorte)
+    const response = await admin.fetch(path, {
+      method: 'POST',
+      headers: { 'Idempotency-Key': crypto.randomUUID() },
+      data: { parentId: tree.almacenNorte, previewMark: marks.move },
+    })
+    await expectProblem(response, { status: 403, code: 'companies.forbidden' })
+    answers.push({ asked: `POST ${path}`, body: JSON.stringify(await response.json()) })
   }
 
   // The branch's own people do come through, so the routes were really read.

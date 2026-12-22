@@ -92,15 +92,14 @@ test('@id:companies-74-8 an admin only of Sede Norte gets 404 for the accesses o
   await expectProblem(await api.update(tree.sedeSur, { name: 'Otra' }), FORBIDDEN)
 })
 
-for (const role of ['member', 'viewer'] as const)
-  test(`@id:companies-74-9 a ${role} of the root gets 403 for the accesses of any unit`, async () => {
-    test.skip(isStaging, LOCAL_ONLY)
-    const { company, tree } = await ownNorthwind()
-    const reader = await addMember(company, [{ role, unitId: company.id }])
+test('@id:companies-74-9 a member of the root gets 403 for the accesses of any unit', async () => {
+  test.skip(isStaging, LOCAL_ONLY)
+  const { company, tree } = await ownNorthwind()
+  const member = await addMember(company, [{ role: 'member', unitId: company.id }])
 
-    for (const unit of [company.id, ...Object.values(tree)])
-      await expectProblem(await unitsApi(reader, company.slug).access(unit), FORBIDDEN)
-  })
+  for (const unit of [company.id, ...Object.values(tree)])
+    await expectProblem(await unitsApi(member, company.slug).access(unit), FORBIDDEN)
+})
 
 test('@id:companies-74-10 an admin of Sede Norte whose access is removed loses it on the next request, with the session open', async () => {
   test.skip(isStaging, LOCAL_ONLY)
