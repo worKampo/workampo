@@ -83,7 +83,7 @@ describe('readMemberAccess', () => {
     expect([...(read?.access.roles.get('admin') ?? [])].sort()).toEqual(ADMIN_ACTIONS)
   })
 
-  it('the system roles hold only the administrator’s six actions; member, viewer and owner have no entry', async () => {
+  it('the system roles: the administrator’s six actions, nothing for the member and the viewer, no entry for the owner', async () => {
     const { company, bea } = await northwind()
 
     const read = await readMemberAccess(env, {
@@ -93,9 +93,9 @@ describe('readMemberAccess', () => {
     })
     const roles = read?.access.roles
 
-    expect([...(roles?.keys() ?? [])]).toEqual(['admin'])
-    expect(roles?.has('member')).toBe(false)
-    expect(roles?.has('viewer')).toBe(false)
+    expect([...(roles?.keys() ?? [])].sort()).toEqual(['admin', 'member', 'viewer'])
+    expect(roles?.get('member')).toEqual([])
+    expect(roles?.get('viewer')).toEqual([])
     expect(roles?.has('owner')).toBe(false)
   })
 
@@ -273,13 +273,15 @@ describe('memberAccessRepo', () => {
 })
 
 describe('systemRoles', () => {
-  it('reads core_role_permissions: only the administrator, with its six actions', async () => {
+  it('reads every system role but the owner: the administrator with its six actions, the member and the viewer with none', async () => {
     const { dbs } = countedGlobal()
 
     const roles = await systemRoles(dbs)
 
-    expect([...roles.keys()]).toEqual(['admin'])
+    expect([...roles.keys()].sort()).toEqual(['admin', 'member', 'viewer'])
     expect([...(roles.get('admin') ?? [])].sort()).toEqual(ADMIN_ACTIONS)
+    expect(roles.get('member')).toEqual([])
+    expect(roles.get('viewer')).toEqual([])
   })
 
   // The memo is per DB_GLOBAL binding: a second call on the same binding neither queries again nor sees a row
@@ -298,7 +300,7 @@ describe('systemRoles', () => {
       const fresh = await systemRoles(countedGlobal().dbs)
 
       expect(first.state.prepared).toBe(prepared)
-      expect(again.has('viewer')).toBe(false)
+      expect(again.get('viewer')).toEqual([])
       expect(fresh.get('viewer')).toEqual(['core.history.view'])
     } finally {
       await env.DB_GLOBAL.prepare(
