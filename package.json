@@ -27,7 +27,8 @@
     "db:backfill": "node scripts/db/backfill.mjs",
     "db:migration:new": "node scripts/db/migration-new.mjs",
     "db:lint-migrations": "node scripts/db/lint-migrations.mjs",
-    "db:backward-compat": "node scripts/db/backward-compat.mjs"
+    "db:backward-compat": "node scripts/db/backward-compat.mjs",
+    "ui:shots": "node scripts/design/ui-shots.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",
