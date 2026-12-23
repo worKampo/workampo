@@ -1,0 +1,12 @@
+{
+  "events": {
+    "company_created": "Va crear l'empresa",
+    "owner_assigned": "Va assignar el propietari",
+    "unit_created": "Va crear la unitat",
+    "unit_renamed": "Va canviar el nom de la unitat",
+    "unit_kind_changed": "Va canviar el tipus de la unitat",
+    "unit_moved": "Va moure la unitat",
+    "unit_deactivated": "Va desactivar la unitat",
+    "unit_reactivated": "Va reactivar la unitat"
+  }
+}

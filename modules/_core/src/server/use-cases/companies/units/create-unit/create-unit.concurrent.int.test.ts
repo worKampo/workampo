@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { asCaller, raceBefore, shardUnits } from '../units.shard.test-support'
+import { ampleLimit, asCaller, byUser, raceBefore, shardUnits } from '../units.shard.test-support'
 import {
   type Company,
   insertUnit,
@@ -13,7 +13,7 @@ import { createUnit } from './create-unit.logic'
 // name after the check and before the insert, or a request with another key creating it at the same time,
 // gets a 409 and never leaves two siblings with one name.
 
-const INSERT = /^\s*insert into core_units/i
+const INSERT = /^insert into "core_units"/i
 const ROUNDS = 5
 
 const namedAs = async (company: Company, name: string) =>
@@ -32,7 +32,8 @@ describe('creating a unit while its name is taken', () => {
     await expect(
       createUnit(racing, {
         ...(await asCaller(company, owner.userId)),
-        userId: owner.userId,
+        by: byUser(owner.userId),
+        limit: ampleLimit,
         idempotencyKey: crypto.randomUUID(),
         input: { parentId: tree.sedeNorte.id, name: 'Almacén Este', kind: 'Área' },
       }),

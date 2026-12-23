@@ -15,9 +15,9 @@ export async function previewMove(
   const { scope, units, unit, target, check } = await movePlace(env, place)
   scope.require(seePeople(unit.path))
   if (!check.ok && check.reason !== 'same_place') refuse(check.reason)
-  const effect = check.ok
+  const { loses, gains } = check.ok
     ? await moveEffect(env, { company, units, unit, target })
     : { loses: [], gains: [] }
 
-  return { ...effect, previewMark: await previewMark(moveMarkParts(effect)) }
+  return { loses, gains, previewMark: await previewMark(moveMarkParts({ loses, gains })) }
 }

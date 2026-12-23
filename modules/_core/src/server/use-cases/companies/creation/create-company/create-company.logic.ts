@@ -19,6 +19,7 @@ type Env = CopiesEnv
 type Limits = { perUser: number; perIp: number; windowSeconds: number }
 type CreationRequest = {
   userId: string
+  requestId: string
   idempotencyKey: string
   ipAddress: string
   body: {
@@ -49,6 +50,7 @@ export async function createCompany(
   await completeInShard(env, {
     company: created,
     userId: request.userId,
+    requestId: request.requestId,
     defaultLanguage: body.defaultLanguage,
   })
 

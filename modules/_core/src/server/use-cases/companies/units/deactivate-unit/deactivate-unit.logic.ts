@@ -1,10 +1,16 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import type { AuditConsequence } from '#domain/_shared/audit-entry/audit-entry'
 import type { MemberAccess } from '#domain/companies/permissions/can/can'
 import { deactivationEffect } from '#domain/companies/units/unit-access/unit-access'
+import type { AuditActor } from '../../../_shared/_repo/audit-event.d1.repo'
+import {
+  type ChangeLimit,
+  countChange,
+} from '../../../_shared/rate-limit/company-change/company-change'
 import { unitActivationRepo } from '../../_repo/units/unit-activation.d1.repo'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import { CompaniesError } from '../../errors'
-import { activeHolders, assignmentsOf } from '../units.unit-people.logic'
+import { activeHolders, assignmentsOf, consequencesOf, peopleOf } from '../units.unit-people.logic'
 import { confirmMark } from '../units.unit-preview-mark.logic'
 import { activeIds, readTree, rowIn } from '../units.unit-rows.logic'
 import {
@@ -31,15 +37,31 @@ export async function activationPlace(
   return { scope, tree, unit }
 }
 
+type Place = Awaited<ReturnType<typeof activationPlace>>
+
 // Which units turn off and who is left with no access: what the preview shows, and what the deactivation checks
 // is still what the preview showed.
-export function deactivationOf({
-  tree,
-  unit,
-}: Pick<Awaited<ReturnType<typeof activationPlace>>, 'tree' | 'unit'>) {
+export function deactivationOf({ tree, unit }: Pick<Place, 'tree' | 'unit'>) {
   const holders = activeHolders(tree.holders, activeIds(tree.units))
 
   return deactivationEffect(unit.path, tree.units, assignmentsOf(holders))
+}
+
+// Who has their only access in the unit while it is on, with their role there, as the history keeps them: they lose
+// it when the unit goes off and get it back when it comes on again.
+function onlyAccessIn(
+  { tree, unit }: Pick<Place, 'tree' | 'unit'>,
+  effect: AuditConsequence['effect'],
+) {
+  const units = tree.units.map((row) => (row.id === unit.id ? { ...row, isActive: true } : row))
+  const holders = activeHolders(tree.holders, activeIds(units))
+  const { unitIds, memberIds } = deactivationEffect(unit.path, units, assignmentsOf(holders))
+  const inside = new Set(unitIds)
+
+  return consequencesOf(holders, {
+    people: peopleOf(holders, { memberIds, on: (row) => inside.has(row.unitId) }),
+    effect,
+  })
 }
 
 // The unit and every unit inside it off, nothing deleted and no path changed, only while what turns off and who
@@ -52,22 +74,32 @@ export async function deactivateUnit(
   {
     company,
     access,
-    userId,
+    by,
+    limit,
     id,
     previewMark,
-  }: { company: Company; access: MemberAccess; userId: string; id: string; previewMark: string },
+  }: {
+    company: Company
+    access: MemberAccess
+    by: AuditActor
+    limit: ChangeLimit
+    id: string
+    previewMark: string
+  },
 ) {
   const place = await activationPlace(env, { company, access, id })
   const { scope, unit } = place
   if (!unit.isActive) return rowIn(env, { company, scope, id })
   const effect = deactivationOf(place)
   await confirmMark(previewMark, effect)
+  await countChange(env, { tenantId: company.tenantId, area: 'units', limit })
   const written = await (await unitActivationRepo(env, company.shardId)).deactivate({
     tenantId: company.tenantId,
     unit,
     unitIds: effect.unitIds,
+    consequences: onlyAccessIn(place, 'loses'),
     at: now(),
-    by: userId,
+    by,
   })
   if (!written) await refuseUnlessOff(env, { company, unit })
 
@@ -99,16 +131,30 @@ export async function reactivateUnit(
   {
     company,
     access,
-    userId,
+    by,
+    limit,
     id,
-  }: { company: Company; access: MemberAccess; userId: string; id: string },
+  }: {
+    company: Company
+    access: MemberAccess
+    by: AuditActor
+    limit: ChangeLimit
+    id: string
+  },
 ) {
-  const { scope, unit } = await activationPlace(env, { company, access, id })
+  const place = await activationPlace(env, { company, access, id })
+  const { scope, tree, unit } = place
+  if (!unit.isActive) {
+    const parent = tree.units.find((row) => row.id === unit.parentId)
+    if (parent && !parent.isActive) throw new CompaniesError('companies.unit_inactive_parent')
+    await countChange(env, { tenantId: company.tenantId, area: 'units', limit })
+  }
   const written = await (await unitActivationRepo(env, company.shardId)).reactivate({
     tenantId: company.tenantId,
     unit,
+    consequences: onlyAccessIn(place, 'gains'),
     at: now(),
-    by: userId,
+    by,
   })
   if (!written) {
     const fresh = found(

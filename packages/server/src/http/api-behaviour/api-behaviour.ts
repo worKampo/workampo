@@ -6,6 +6,7 @@ import { newErrorReference } from '../../crypto/error-reference/error-reference'
 import type { AppEnv } from '../../env/env.app-env'
 import { tagErrorReference } from '../../sentry-error-tracking'
 import { problemJson } from '../problem-json/problem-json'
+import { cfRayOf } from '../request-id/request-id'
 
 // The platform's own codes stay checked at compile time, as when problemJson took ErrorCode.
 type ApiErrorCode = (typeof API_ERROR_CODES)[number]
@@ -15,8 +16,6 @@ function apiProblem(problem: { code: ApiErrorCode; status: number; reference?: s
 }
 
 const MAX_BODY_BYTES = 100 * 1024
-// Cloudflare's ray id: hex, a dash and the colo; anything else is not logged, so the header cannot inject fields.
-const CF_RAY = /^[0-9a-f]{16}-[A-Z]{3}$/
 
 export const apiBodyLimit = bodyLimit({
   maxSize: MAX_BODY_BYTES,
@@ -49,13 +48,12 @@ export function apiOnError<E extends AppEnv>(error: Error, c: Context<E>): Respo
   const reference = newErrorReference()
   c.set('errorReference', reference)
   tagErrorReference(reference)
-  const cfRay = c.req.header('cf-ray')
   const company = (c.var as { company?: { tenantId: string } }).company
   const code: ApiErrorCode = 'api.unexpected'
   console.error(
     JSON.stringify({
       reference,
-      cfRay: cfRay && CF_RAY.test(cfRay) ? cfRay : null,
+      cfRay: cfRayOf(c),
       code,
       companyId: company?.tenantId ?? null,
     }),

@@ -1,6 +1,7 @@
 import { zValidator } from '@hono/zod-validator'
 import { LANGUAGES, type Language } from '@workampo/i18n'
 import { requestOrigin } from '@workampo/server/http/cloudflare-request-origin'
+import { requestIdOf } from '@workampo/server/http/request-id'
 import { Hono } from 'hono'
 import { z } from 'zod'
 import { slugProblem } from '#domain/_shared/slug/slug'
@@ -38,6 +39,7 @@ export const createCompanyRoute = new Hono<AppEnv>().post(
       },
       request: {
         userId: c.var.session.userId,
+        requestId: requestIdOf(c),
         idempotencyKey: c.req.valid('header')['idempotency-key'],
         ipAddress: requestOrigin(c).ipAddress,
         // The schema already checked the language against LANGUAGES.

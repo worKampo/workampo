@@ -1,4 +1,5 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import type { AuditConsequence } from '#domain/_shared/audit-entry/audit-entry'
 import type { MemberAccess } from '#domain/companies/permissions/can/can'
 import { moveDiff } from '#domain/companies/units/unit-access/unit-access'
 import { isNameTaken } from '#domain/companies/units/unit-name/unit-name'
@@ -8,11 +9,22 @@ import {
   type MoveCheck,
   pathIds,
 } from '#domain/companies/units/unit-tree/unit-tree'
+import type { AuditActor } from '../../../_shared/_repo/audit-event.d1.repo'
+import {
+  type ChangeLimit,
+  countChange,
+} from '../../../_shared/rate-limit/company-change/company-change'
 import { assignmentRepo } from '../../_repo/assignment.d1.repo'
 import { unitPlacementRepo } from '../../_repo/units/unit-placement.d1.repo'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import { CompaniesError } from '../../errors'
-import { activeHolders, assignmentsOf, type Person, peopleOf } from '../units.unit-people.logic'
+import {
+  activeHolders,
+  assignmentsOf,
+  consequencesOf,
+  type Person,
+  peopleOf,
+} from '../units.unit-people.logic'
 import { confirmMark } from '../units.unit-preview-mark.logic'
 import { activeIds, rowIn } from '../units.unit-rows.logic'
 import {
@@ -62,11 +74,12 @@ export function refuse(reason: Refusal): never {
 type Place = Awaited<ReturnType<typeof movePlace>>
 
 // Who would lose the access to the unit (they reach it only through where it is) and who would gain it (through
-// the new place). The preview shows it, and the move goes ahead only while it is still what the preview showed.
+// the new place), and both as the history keeps them. The preview shows it, and the move goes ahead only while it
+// is still what the preview showed.
 export async function moveEffect(
   env: GlobalDbEnv,
   { company, units, unit, target }: Pick<Place, 'units' | 'unit' | 'target'> & { company: Company },
-): Promise<{ loses: Person[]; gains: Person[] }> {
+): Promise<{ loses: Person[]; gains: Person[]; consequences: AuditConsequence[] }> {
   const unitIds = [...new Set([...pathIds(unit.path), ...pathIds(target.path)])]
   const holders = activeHolders(
     await (await assignmentRepo(env, company.shardId)).onUnits({
@@ -75,18 +88,25 @@ export async function moveEffect(
     }),
     activeIds(units),
   )
-  const { loses, gains } = moveDiff(
-    { unitPath: unit.path, newParentPath: target.path },
-    assignmentsOf(holders),
-  )
+  const diff = moveDiff({ unitPath: unit.path, newParentPath: target.path }, assignmentsOf(holders))
+
+  // Their role where the access came from: above the unit now, or at or above the new place.
+  const loses = peopleOf(holders, {
+    memberIds: diff.loses,
+    on: (row) => isInside(unit.path, row.unitPath),
+  })
+  const gains = peopleOf(holders, {
+    memberIds: diff.gains,
+    on: (row) => row.unitPath === target.path || isInside(target.path, row.unitPath),
+  })
 
   return {
-    // Their role where the access came from: above the unit now, or at or above the new place.
-    loses: peopleOf(holders, { memberIds: loses, on: (row) => isInside(unit.path, row.unitPath) }),
-    gains: peopleOf(holders, {
-      memberIds: gains,
-      on: (row) => row.unitPath === target.path || isInside(target.path, row.unitPath),
-    }),
+    loses,
+    gains,
+    consequences: [
+      ...consequencesOf(holders, { people: loses, effect: 'loses' }),
+      ...consequencesOf(holders, { people: gains, effect: 'gains' }),
+    ],
   }
 }
 
@@ -126,14 +146,16 @@ export async function moveUnit(
   {
     company,
     access,
-    userId,
+    by,
+    limit,
     id,
     parentId,
     previewMark,
   }: {
     company: Company
     access: MemberAccess
-    userId: string
+    by: AuditActor
+    limit: ChangeLimit
     id: string
     parentId: string
     previewMark: string
@@ -147,18 +169,18 @@ export async function moveUnit(
   })
   if (!check.ok) refuse(check.reason)
   if (isTakenUnder(units, { unit, target })) throw new CompaniesError('companies.unit_name_taken')
-  await confirmMark(
-    previewMark,
-    moveMarkParts(await moveEffect(env, { company, units, unit, target })),
-  )
+  const effect = await moveEffect(env, { company, units, unit, target })
+  await confirmMark(previewMark, moveMarkParts(effect))
+  await countChange(env, { tenantId: company.tenantId, area: 'units', limit })
 
   const unitOn = unitOnAbove(units, unit.path)
   const moved = await (await unitPlacementRepo(env, company.shardId)).move({
     tenantId: company.tenantId,
     unit: { ...unit, unitOn },
     target,
+    consequences: effect.consequences,
     at: now(),
-    by: userId,
+    by,
   })
   if (!moved) {
     const fresh = await (await unitTreeRepo(env, company.shardId)).list(company.tenantId)

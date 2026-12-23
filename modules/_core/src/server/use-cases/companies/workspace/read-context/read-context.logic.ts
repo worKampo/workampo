@@ -14,7 +14,7 @@ type Company = CompanyVariables['company']
 // role or profile was removed on purpose and nothing is brought back.
 export async function readContext(
   env: GlobalDbEnv,
-  { company, userId }: { company: Company; userId: string },
+  { company, userId, requestId }: { company: Company; userId: string; requestId: string },
 ) {
   const context = await contextOf(env, company)
   if (context) return context
@@ -22,7 +22,7 @@ export async function readContext(
   const { tenantId, shardId } = company
   if (await (await unitRepo(env, shardId)).hasRoot(tenantId))
     throw new CompaniesError('companies.not_found')
-  if (!(await completeForCreator(env, { company, userId })))
+  if (!(await completeForCreator(env, { company, userId, requestId })))
     throw new CompaniesError('companies.not_found')
 
   const completed = await contextOf(env, company)

@@ -1,6 +1,13 @@
 import { and, asc, eq, isNotNull, ne, or, sql } from 'drizzle-orm'
 import { nameKey } from '#domain/companies/units/unit-name/unit-name'
+import { pathIds } from '#domain/companies/units/unit-tree/unit-tree'
+import { coreAuditEvents } from '#module'
 import { units } from '#server/db/schema/shard.d1'
+import {
+  type AuditActor,
+  rowExists,
+  writeWithHistory,
+} from '../../../_shared/_repo/audit-event.d1.repo'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
 
 // A unit as the units feature reads it; `parentId` null is the company's root.
@@ -94,7 +101,8 @@ export async function unitTreeRepo(env: { DB_GLOBAL: D1Database }, shardId: stri
     // Writes the name and the kind given of a unit other than the root, only when one of them changes,
     // the unit is still at the path read (so whoever was allowed to change it there still is) and, given
     // a name, no other unit under its parent, active or not, holds it. True when the row was written;
-    // false says nothing of why.
+    // false says nothing of why. Each of the two that changes leaves its own entry in the history, with
+    // the value it replaced.
     update: async ({
       tenantId,
       unit,
@@ -108,35 +116,58 @@ export async function unitTreeRepo(env: { DB_GLOBAL: D1Database }, shardId: stri
       name?: string
       kind?: string
       at: string
-      by: string
+      by: AuditActor
     }) => {
       const changes = [
-        name === undefined ? undefined : ne(units.name, name),
-        kind === undefined ? undefined : ne(units.kind, kind),
-      ].filter((change) => change !== undefined)
-      if (!changes.length) return false
+        { field: 'name', after: name, column: units.name, event: 'core.units.renamed' },
+        { field: 'kind', after: kind, column: units.kind, event: 'core.units.kind_changed' },
+      ] as const
+      const given = changes.flatMap(({ after, ...change }) =>
+        after === undefined ? [] : [{ ...change, after, differs: ne(change.column, after) }],
+      )
+      if (!given.length) return false
 
-      const written = await db
-        .update(units)
-        .set({
-          ...(name !== undefined && { name, nameKey: nameKey(name) }),
-          ...(kind !== undefined && { kind }),
-          updatedAt: at,
-          updatedBy: by,
-        })
-        .where(
-          and(
-            eq(units.id, unit.id),
-            eq(units.tenantId, tenantId),
-            eq(units.path, unit.path),
-            isNotNull(units.parentId),
-            or(...changes),
-            name === undefined
-              ? undefined
-              : sql`NOT EXISTS (SELECT 1 FROM core_units s WHERE s.tenant_id = ${tenantId} AND s.parent_id = core_units.parent_id AND s.id <> core_units.id AND s.name_key = ${nameKey(name)})`,
-          ),
-        )
-        .returning({ id: units.id })
+      const allowed = and(
+        eq(units.id, unit.id),
+        eq(units.tenantId, tenantId),
+        eq(units.path, unit.path),
+        isNotNull(units.parentId),
+        name === undefined
+          ? undefined
+          : sql`NOT EXISTS (SELECT 1 FROM core_units s WHERE s.tenant_id = ${tenantId} AND s.parent_id = core_units.parent_id AND s.id <> core_units.id AND s.name_key = ${nameKey(name)})`,
+      )
+      const written = await writeWithHistory(db, {
+        change: [
+          db
+            .update(units)
+            .set({
+              ...(name !== undefined && { name, nameKey: nameKey(name) }),
+              ...(kind !== undefined && { kind }),
+              updatedAt: at,
+              updatedBy: by.userId,
+            })
+            .where(and(allowed, or(...given.map(({ differs }) => differs))))
+            .returning({ id: units.id }),
+        ],
+        entries: given.map(({ field, after, column, event, differs }) => ({
+          tenantId,
+          event: coreAuditEvents[event],
+          targetId: unit.id,
+          changes: [
+            {
+              field,
+              type: 'text',
+              before: sql`(SELECT ${column} FROM ${units} WHERE ${units.id} = ${unit.id} AND ${units.tenantId} = ${tenantId})`,
+              after,
+            },
+          ],
+          consequences: [],
+          units: { direct: [unit.id], above: pathIds(unit.path) },
+          when: rowExists(units, and(allowed, differs)),
+          by,
+          at,
+        })),
+      })
 
       return written.length > 0
     },

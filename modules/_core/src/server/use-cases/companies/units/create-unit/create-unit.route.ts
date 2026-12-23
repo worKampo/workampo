@@ -1,6 +1,8 @@
 import { zValidator } from '@hono/zod-validator'
+import { requestIdOf } from '@workampo/server/http/request-id'
 import { Hono } from 'hono'
 import { z } from 'zod'
+import { changeLimit } from '../../../_shared/rate-limit/company-change/company-change'
 import type { SessionVariables } from '../../../access/require-session.middleware'
 import type { AppEnv } from '../../../env'
 import { CompaniesError } from '../../errors'
@@ -29,7 +31,8 @@ export const createUnitRoute = new Hono<
     const unit = await createUnit(c.env, {
       company: c.var.company,
       access: c.var.access,
-      userId: c.var.session.userId,
+      by: { userId: c.var.session.userId, requestId: requestIdOf(c) },
+      limit: changeLimit(c.var.env),
       idempotencyKey: c.req.valid('header')['idempotency-key'],
       input: c.req.valid('json'),
     })

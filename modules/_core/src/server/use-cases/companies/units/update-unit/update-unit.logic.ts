@@ -5,6 +5,11 @@ import {
   parseUnitKind,
   parseUnitName,
 } from '#domain/companies/units/unit-name/unit-name'
+import type { AuditActor } from '../../../_shared/_repo/audit-event.d1.repo'
+import {
+  type ChangeLimit,
+  countChange,
+} from '../../../_shared/rate-limit/company-change/company-change'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import { CompaniesError } from '../../errors'
 import { rowIn } from '../units.unit-rows.logic'
@@ -23,7 +28,13 @@ export type UpdateUnitInput = { name?: string | undefined; kind?: string | undef
 // A unit that moves between the read and the write is read once more and decided again.
 const ATTEMPTS = 2
 
-type Read = { id: string; parentId: string | null; path: string }
+type Read = {
+  id: string
+  parentId: string | null
+  path: string
+  name: string | null
+  kind: string
+}
 
 // The name or the kind of a unit, or both. Only whoever manages the unit, so never the root, and never
 // a sibling's name. The same values again write nothing. The write itself checks the unit is still
@@ -33,10 +44,18 @@ export async function updateUnit(
   {
     company,
     access,
-    userId,
+    by,
+    limit,
     id,
     input,
-  }: { company: Company; access: MemberAccess; userId: string; id: string; input: UpdateUnitInput },
+  }: {
+    company: Company
+    access: MemberAccess
+    by: AuditActor
+    limit: ChangeLimit
+    id: string
+    input: UpdateUnitInput
+  },
 ) {
   const name = input.name === undefined ? undefined : textOf(parseUnitName(input.name))
   const kind = input.kind === undefined ? undefined : textOf(parseUnitKind(input.kind))
@@ -50,22 +69,27 @@ export async function updateUnit(
     if (isNameTaken(name, { siblings: named(siblings), selfId: unit.id }))
       throw new CompaniesError('companies.unit_name_taken')
   }
+  const isSame = (unit: Read) =>
+    (name === undefined || name === unit.name) && (kind === undefined || kind === unit.kind)
   const scope = callerScope(access)
 
   let unit: Read = await read()
   for (let attempt = 1; ; attempt++) {
     scope.require(manageUnit(unit.path))
     await refuseTaken(unit)
+    // The values it already has are no change: nothing to write, nor to count for the limit.
+    if (isSame(unit)) break
+    if (attempt === 1) await countChange(env, { tenantId, area: 'units', limit })
     const written = await tree.update({
       tenantId,
       unit,
       ...(name !== undefined && { name }),
       ...(kind !== undefined && { kind }),
       at: now(),
-      by: userId,
+      by,
     })
     if (written) break
-    // Nothing written: the same values again, a sibling that took the name since, or a move.
+    // Nothing written: the same values since, a sibling that took the name since, or a move.
     const again = await read()
     if (again.path === unit.path) {
       await refuseTaken(again)

@@ -1,5 +1,11 @@
-export type RateLimitPurpose = 'code_request' | 'code_attempt' | 'company_create'
-export type RateLimitSubjectKind = 'email' | 'ip' | 'user'
+// The areas of a company's data whose changes are limited: a new one adds its name here.
+export type CompanyChangeArea = 'units'
+export type RateLimitPurpose =
+  | 'code_request'
+  | 'code_attempt'
+  | 'company_create'
+  | `${CompanyChangeArea}_change`
+export type RateLimitSubjectKind = 'email' | 'ip' | 'user' | 'company'
 
 export function windowStart(now: Date, windowSeconds: number): Date {
   const windowMs = windowSeconds * 1000

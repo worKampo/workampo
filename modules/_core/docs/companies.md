@@ -1304,6 +1304,95 @@ Rule: Los listados de personas y accesos solo traen los de mis ramas
     When pido las personas o los accesos de un listado de la empresa
     Then solo vienen los de "Sede Norte" y lo que tiene dentro
     And la suite de aislamiento cubre las ramas: ningún registro de "Sede Sur" o "Finanzas" llega por ninguna ruta
+
+@issue(#75)
+Rule: Cada cambio de la estructura guarda con él su entrada en el historial de la empresa: quién, qué, en qué unidades y cuándo; sin cambio no hay entrada
+# Una entrada toca la unidad que cambia y todas las que tiene por encima en ese momento, con el nombre que tienen al quedar guardado el cambio.
+
+  @id:companies-75-1
+  Example: Un cambio y su entrada se guardan juntos
+    Given "Luis" renombra "Almacén Norte" a "Almacén Norte 2"
+    Then en el historial queda la entrada «Renombró la unidad» con "Luis", la unidad y «Nombre: Almacén Norte → Almacén Norte 2»
+    And si el cambio falla, no queda ninguna entrada; y si la entrada no se puede guardar, tampoco queda el cambio
+
+  @id:companies-75-2
+  Example: Los cambios de la estructura tienen su entrada
+    Given "Almacén Sur" está desactivado
+    When "Luis" lo renombra a "Almacén Sur 2" y después lo reactiva
+    Then quedan las entradas «Renombró la unidad», con el nombre antes y después, y «Reactivó la unidad»
+    And crear una unidad y cambiar su tipo dejan también la suya
+
+  @id:companies-75-3
+  Example: Sin cambio no hay entrada
+    Given "Luis" renombra "Almacén Sur" con el nombre que ya tiene
+    Then no queda ninguna entrada nueva
+    And tampoco si el cambio se rechaza, si otra persona ya lo hizo o si la misma petición llega repetida
+
+  @id:companies-75-4
+  Example: Mover una unidad guarda de dónde a dónde y quién gana o pierde el acceso
+    Given "Luis" mueve "Almacén Norte" de "Sede Norte" a "Sede Sur"
+    Then la entrada dice el lugar anterior y el nuevo, y toca la unidad, los dos lugares y todo lo que tienen por encima
+    And dice quién pierde y quién gana el acceso, con su rol, igual que lo enseñó el diálogo
+
+  @id:companies-75-5
+  Example: Desactivar una unidad guarda todo lo que se apaga y quién se queda sin acceso
+    Given "Luis" desactiva "Sede Norte", con "Almacén Norte" y "Oficina Norte" dentro
+    Then queda una sola entrada, que toca las tres unidades y la empresa
+    And dice quién pierde el acceso que tenía solo ahí, con su rol
+    And al reactivar "Sede Norte", su entrada dice quién lo recupera
+
+@issue(#75)
+Rule: El historial empieza al crear la empresa, una sola vez, y las entradas de una misma petición van juntas
+
+  @id:companies-75-6
+  Example: El historial empieza al crear la empresa
+    Given "Ana" crea la empresa "Northwind"
+    Then sus dos primeras entradas son «empresa creada» y «propietario asignado», con "Ana"
+
+  @id:companies-75-7
+  Example: Las entradas de una misma petición van juntas
+    Given "Ana" crea la empresa "Northwind"
+    Then sus dos entradas llevan el mismo id de petición
+    And las de otra petición llevan otro
+
+  @id:companies-75-8
+  Example: Reintentar la creación no repite sus entradas
+    Given la petición de "Ana" de crear "Northwind" llega dos veces, o falla a medias y se reintenta
+    Then su historial tiene una sola «empresa creada» y un solo «propietario asignado»
+
+@issue(#75)
+Rule: El historial identifica a las personas por su cuenta, sin guardar su nombre ni su correo, y solo contiene lo de su empresa
+
+  @id:companies-75-9
+  Example: Ninguna entrada guarda datos personales
+    Given en "Northwind" se crean, renombran, mueven, desactivan y reactivan unidades con personas dentro
+    Then ninguna entrada contiene el nombre ni el correo de nadie, solo el identificador de su cuenta
+    And de cada unidad sí guarda el nombre que tenía en ese momento
+
+  @id:companies-75-10
+  Example: El historial de una empresa no lleva nada de otra
+    Given "Northwind" y otra empresa cambian su estructura
+    Then cada historial solo tiene sus propios cambios y sus propias unidades
+    And pedir desde una empresa un cambio en una unidad de la otra no deja entrada en ninguna
+
+@issue(#75)
+Rule: Una empresa tiene un límite de cambios seguidos en su estructura: crear, renombrar, cambiar el tipo, mover, desactivar y reactivar unidades cuentan juntos, los haga quien los haga
+# Holgado: montar a mano una estructura grande no lo alcanza. El valor es de cada entorno, el mismo para todas las
+# áreas de la empresa; cada área lleva su propia cuenta, así que una no frena a otra. Hoy la estructura es la única.
+# Se cuenta justo antes de escribir: dos peticiones iguales a la vez pueden contar las dos, aunque solo una cambie algo.
+
+  @id:companies-75-11
+  Example: Al pasar el límite no cambia nada
+    Given "Northwind" ha llegado a su límite de cambios
+    When "Luis" crea, renombra, cambia de tipo, mueve, desactiva o reactiva una unidad
+    Then ve "Demasiados cambios seguidos. Espera un poco antes de hacer otro."
+    And la estructura queda como estaba y el historial no tiene ninguna entrada más
+    And las demás empresas siguen cambiando la suya
+
+  @id:companies-75-12
+  Example: Lo que no llega a cambiar la estructura no cuenta para el límite
+    Given alguien sin permiso pide un cambio, la misma creación se repite, el nombre ya está cogido, se guarda el mismo nombre o tipo, o se reactiva una unidad con la de encima desactivada
+    Then el límite de cambios de "Northwind" sigue igual
 ```
 
 ## Terms
