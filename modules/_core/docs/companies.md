@@ -1498,6 +1498,85 @@ Rule: La página Historial y su entrada en el menú son de los propietarios y de
     Given soy Miembro, o Lector
     When abro la dirección de Empresa › Historial
     Then veo la página «Sin acceso»
+
+@wip(#596)
+Rule: Cada cambio se abre en una ficha de solo lectura, que dice quién, sobre qué, dónde, qué cambió y a quién afecta
+# Se abre al pulsar la fila, que queda marcada, o la acción, y va en la dirección (`?entry=`), así que se puede compartir. El título es la acción.
+# Cuándo: la fecha y hora exactas, con el tiempo que ha pasado en el tooltip. Dónde: la ruta entera de cada unidad que toca, sin «Toda la empresa» delante, con los nombres de entonces; «Toda la empresa» si es la empresa entera.
+# Qué cambió: cada dato con su valor anterior y el nuevo, dibujados como en su pantalla (rol, estado, unidad, persona o texto); «—» si no había o ya no hay.
+# Consecuencias: las personas que ganan o pierden acceso, con su rol, en verde o en rojo. Sin cambios o sin consecuencias, su apartado no sale.
+# «Parte del mismo cambio»: las otras entradas de la misma petición, como mucho las 20 más recientes; cada una abre su ficha.
+# ↑ ↓ y las teclas K y J pasan a la entrada anterior y a la siguiente de la lista cargada sin cerrar la ficha. Las teclas no hacen nada mientras se escribe en un campo.
+
+  @id:companies-596-1
+  Example: Abrir la ficha de un cambio
+    Given "Lucía" movió "Almacén Sur" de la raíz de la empresa a "Sede Sur", donde "Nora Puig" es Lectora
+    When abro Empresa › Historial y pulso esa fila
+    Then la fila queda marcada y se abre su ficha
+    And veo «Dentro de: Toda la empresa → Sede Sur» y que «Nora Puig» gana acceso como Lector
+
+  @id:companies-596-2
+  Example: Una entrada con varias unidades
+    Given "Jonas" quitó a "Pablo Ruiz" de la empresa, con accesos en "Finanzas" y en "Almacén Norte", dentro de "Sede Norte"
+    When abro Empresa › Historial
+    Then su fila dice «Finanzas +1»
+    And su ficha muestra las dos rutas: «Finanzas» y «Sede Norte › Almacén Norte»
+
+  @id:companies-596-3
+  Example: Pasar de una entrada a otra sin cerrar la ficha
+    Given la ficha de un cambio abierta, con otro más antiguo debajo en la lista
+    When pulso J, o la flecha hacia abajo
+    Then la ficha enseña el cambio siguiente y su fila es la marcada
+    And con K, o la flecha hacia arriba, vuelvo al anterior
+
+@wip(#596)
+Rule: La ficha de una acción del soporte no dice quién fue ni por qué
+# Dice que la hizo el soporte de worKampo y que quién y por qué constan en el soporte. Las otras acciones de esa misma visita salen en «Del mismo acceso del soporte».
+
+  @id:companies-596-4
+  Example: El soporte, sin nombre ni motivo
+    Given el soporte entró en la empresa para ver, con un motivo
+    When abro su ficha
+    Then su fila y su ficha dicen «Soporte de worKampo»
+    And ni la ficha ni la API dicen quién fue ni el motivo
+
+@wip(#596)
+Rule: Un enlace a una entrada que no existe, o que es de otra empresa, enseña el 404 en la ficha
+# Las dos respuestas son iguales. Quien no puede leer el historial recibe 403 exista o no la entrada.
+
+  @id:companies-596-5
+  Example: Un enlace a una entrada que no existe o es de otra empresa
+    Given soy Administrador de toda la empresa
+    When abro un enlace a una entrada que no existe, o a una de otra empresa
+    Then la ficha muestra que no existe (404)
+
+@wip(#596)
+Rule: El avatar de una persona abre su tarjeta de resumen
+# En «Quién» y «Sobre», en la tabla y en la ficha, y en «Consecuencias»: al pasar el ratón, con un clic o con el teclado. Esc la cierra y devuelve el foco.
+# Nombre, sus roles y dónde, estado (Activo o Desactivado) y su email con copiar. El email solo llega a quien puede ver a las personas de la empresa entera, y solo el de quien sigue en ella.
+# «Última vez …» y «Ver en Equipo» salen cuando existan ese dato y la página Equipo.
+# Las unidades y la empresa no llevan tarjeta: su nombre ya dice qué son.
+
+  @id:companies-596-6
+  Example: Ver quién es una persona del historial
+    Given "Aisha Bello" es Administradora en "Sede Norte" y sale en un cambio
+    When pulso su avatar
+    Then su tarjeta dice "Aisha Bello", «Administrador · Sede Norte», «Activo» y su email, que puedo copiar
+    And Esc la cierra y el foco vuelve al avatar
+
+  @id:companies-596-7
+  Example: Quien ya no está
+    Given "Pablo Ruiz" salió de la empresa y "Nora Puig" eliminó su cuenta
+    When abro Empresa › Historial
+    Then las entradas de "Pablo Ruiz" llevan su nombre, y su tarjeta dice «Quitado», sin su email ni «Ver en Equipo»
+    And las de "Nora Puig" dicen «Cuenta eliminada», sin tarjeta ni enlace
+
+  @id:companies-596-8
+  Example: La tarjeta solo da datos de personas de la empresa
+    Given una persona de otra empresa, o que ya salió de "Northwind"
+    When un administrador de "Northwind" pide su resumen por la API
+    Then recibe 404, sin su nombre ni su email
+    And un Miembro de "Northwind" recibe 403 pida a quien pida
 ```
 
 ## Terms
