@@ -1435,7 +1435,7 @@ Rule: Cada entrada dice quién fue y si sigue en la empresa, sin su correo; del 
 
 @issue(#595)
 Rule: El historial se lee por fecha, de 50 en 50 y sin total, y sus filtros se combinan
-# Sin elegir periodo, los últimos 30 días. Varios valores de un filtro suman; filtros distintos se cumplen todos. Un valor que no existe no devuelve nada; un filtro, una fecha, un orden o un cursor mal escritos se rechazan.
+# Sin elegir periodo, los últimos 30 días. Varios valores de un filtro suman; filtros distintos se cumplen todos. Un valor que no existe no devuelve nada; un filtro, una fecha, un orden o un cursor mal escritos se rechazan. Cada filtro admite como mucho 100 valores; con más, se rechaza. Filtrar «Dónde» por unidades deja fuera las entradas del soporte, salvo que entre las elegidas esté «Toda la empresa».
 
   @id:companies-595-6
   Example: Filtrar y seguir por cursor, sin total
@@ -1462,6 +1462,39 @@ Rule: El historial se lee por fecha, de 50 en 50 y sin total, y sus filtros se c
     Given cambios de "Lucía" y de "Marc" en "Sede Norte" y en "Sede Sur" en los últimos 30 días
     When pido el historial con «Quién: Lucía, Marc», «Área: Equipo» y «Dónde: Sede Norte»
     Then recibo solo los cambios de Equipo de esas dos personas en "Sede Norte" y lo que tiene dentro, del más reciente al más antiguo
+
+@wip(#462)
+Rule: La página Historial enseña los cambios en una tabla por fecha, que carga de 50 en 50 sin decir el total
+# Empresa › Historial (`/c/<slug>/history`). Columnas: Cuándo, Quién, Acción, Sobre y Dónde; Área es opcional y empieza oculta.
+# Dónde: si la entrada toca varias unidades, la primera y «+N», con las demás en el tooltip. El soporte sale con la insignia ámbar «Soporte de worKampo», sin la persona ni el motivo.
+# Cuándo: la fecha corta («Ayer, 09:30»), con la fecha y hora exactas en el tooltip. Solo se ordena por fecha, y empieza por lo más reciente.
+# Debajo, lo cargado y el periodo («50 cambios · últimos 30 días»), nunca un total, «Filas: 25 | 50 | 100» y «Cargar más». Al final: «No hay más cambios en los últimos 30 días» y «Ampliar a 90 días».
+# Solo lectura.
+
+  @id:companies-462-1
+  Example: Cargar más, sin total
+    Given más de 50 cambios en los últimos 30 días
+    When abro Empresa › Historial
+    Then veo los 50 más recientes y «Cargar más», sin un total exacto
+    When pulso «Cargar más»
+    Then los anteriores se añaden debajo de esos 50
+    And al llegar al final ya no está «Cargar más»
+
+@wip(#462)
+Rule: La página Historial y su entrada en el menú son de los propietarios y de los administradores de toda la empresa
+# La entrada «Historial» está en la sección «Empresa». Sin acceso en la raíz, la dirección enseña «No tienes acceso a esto» (Error 403).
+
+  @id:companies-462-2
+  Example: Quien solo administra una sede no tiene el Historial
+    Given soy Administrador solo de "Sede Norte"
+    Then el menú no lleva «Historial»
+    And si abro su dirección, veo la página «Sin acceso»
+
+  @id:companies-462-3
+  Example: Un Miembro o un Lector no abre el Historial
+    Given soy Miembro, o Lector
+    When abro la dirección de Empresa › Historial
+    Then veo la página «Sin acceso»
 ```
 
 ## Terms
