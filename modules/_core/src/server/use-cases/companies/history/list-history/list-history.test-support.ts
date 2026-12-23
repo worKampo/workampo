@@ -7,7 +7,7 @@ import type { Company } from '../../units/units.test-support'
 // Ticket #595: `GET /api/t/:slug/history` as a browser calls it, and the entries its tests start from. What no route
 // writes yet (removing a member, what support does) goes straight into the databases, as the writer will leave it.
 
-export type PersonView = {
+type PersonView = {
   userId: string
   name: string | null
   state: 'member' | 'left' | 'deleted'
@@ -143,7 +143,7 @@ export async function insertEntry(company: Company, entry: NewEntry) {
 }
 
 // The root, whose name the shard keeps null.
-export const rootUnit = (company: Company): TouchedUnit => ({ id: company.id, name: null })
+const rootUnit = (company: Company): TouchedUnit => ({ id: company.id, name: null })
 
 // Something support did in the company, with its reason: in the global database.
 export async function insertSupportEntry(
