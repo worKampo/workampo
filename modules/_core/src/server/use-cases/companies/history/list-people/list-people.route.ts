@@ -7,6 +7,6 @@ import { listPeople } from './list-people.logic'
 
 export const listPeopleRoute = new Hono<
   AppEnv & { Variables: AppEnv['Variables'] & SessionVariables & CompanyVariables }
->().get('/history/people', requireHistory, async (c) =>
+>().get('/history-participants', requireHistory, async (c) =>
   c.json({ items: await listPeople(c.env, c.var.company) }),
 )

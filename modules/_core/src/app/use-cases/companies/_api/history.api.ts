@@ -13,9 +13,8 @@ export type HistoryRequest = {
   filters?: Partial<Record<HistoryFilter, string[]>> | undefined
 }
 
-// The id comes from the address, which anybody writes: with a slash or a `..` it would be another path of the API,
-// and `people` is the list of people beside the entries.
-const ID = /^(?!people$)[\w-]+$/
+// The id comes from the address, which anybody writes: with a slash or a `..` it would be another path of the API.
+const ID = /^[\w-]+$/
 
 export async function readHistoryEntry(
   client: ApiClient,
@@ -56,7 +55,9 @@ export async function listHistory(
 
 // Who the filters offer: the people its entries name.
 export async function listHistoryPeople(client: ApiClient, { slug }: { slug: string }) {
-  const response = await send(() => client.api.t[':slug'].history.people.$get({ param: { slug } }))
+  const response = await send(() =>
+    client.api.t[':slug']['history-participants'].$get({ param: { slug } }),
+  )
 
   return await response.json()
 }

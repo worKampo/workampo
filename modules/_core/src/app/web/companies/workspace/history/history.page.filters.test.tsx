@@ -38,7 +38,8 @@ function open(search = '', items = entries(2)) {
     path: `/c/northwind/history${search}`,
     answer: (request: Request) => {
       const { pathname } = new URL(request.url)
-      if (pathname === '/api/t/northwind/history/people') return Response.json({ items: PEOPLE })
+      if (pathname === '/api/t/northwind/history-participants')
+        return Response.json({ items: PEOPLE })
       if (pathname === '/api/t/northwind/units') return structure(request)
 
       return history(request)

@@ -19,7 +19,7 @@ import {
   type NewEntry,
 } from '../list-history/list-history.test-support'
 
-// Ticket #597: `GET /api/t/:slug/history/people`, the people the filters «Quién lo hizo» and «Sobre» offer.
+// Ticket #597: `GET /api/t/:slug/history-participants`, the people the filters «Quién lo hizo» and «Sobre» offer.
 
 type HistoryPerson = {
   userId: string
@@ -30,7 +30,8 @@ type HistoryPerson = {
 }
 type Caller = { token: string; slug: string }
 
-const PEOPLE = { path: '/people' }
+// `/history-participants`: the call's helper adds it to `/history`.
+const PEOPLE = { path: '-participants' }
 
 async function peopleOf(caller: Caller) {
   const response = await historyCall(caller, PEOPLE)

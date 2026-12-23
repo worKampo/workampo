@@ -152,7 +152,7 @@ describe('the record of an entry', () => {
   })
 
   // The address is anybody's: what is not an id never becomes a path of the API, where `..` would read another company.
-  it.each(['', '..', '../units', '../../otra/history/e1', 'e1?x=1', 'people'])(
+  it.each(['', '..', '../units', '../../otra/history/e1', 'e1?x=1'])(
     'an address with «%s» for an entry is the same 404, and asks nothing',
     async (value) => {
       const paths: string[] = []
@@ -171,8 +171,8 @@ describe('the record of an entry', () => {
       expect(await rows()).toHaveLength(1)
       expect(paths.filter((path) => path === '/api/t/northwind/history')).toHaveLength(1)
       // Only what the filters offer, once each: one more would be the address' own.
-      expect(paths.filter((path) => /otra|units|history\/./.test(path)).sort()).toEqual([
-        '/api/t/northwind/history/people',
+      expect(paths.filter((path) => /otra|units|history./.test(path)).sort()).toEqual([
+        '/api/t/northwind/history-participants',
         '/api/t/northwind/units',
       ])
     },

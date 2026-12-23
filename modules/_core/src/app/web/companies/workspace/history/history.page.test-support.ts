@@ -75,7 +75,7 @@ export function recordsApi({
   return (request: Request) => {
     const { pathname } = new URL(request.url)
     // Who the filters offer, which the page asks for on its own: no record of an entry.
-    if (pathname === '/api/t/northwind/history/people') return Response.json({ items: [] })
+    if (pathname === '/api/t/northwind/history-participants') return Response.json({ items: [] })
     const [, kind, id] = /^\/api\/t\/northwind\/(history|people)\/(.+)$/.exec(pathname) ?? []
     if (!kind || !id) return list(request)
     asked.push(pathname)

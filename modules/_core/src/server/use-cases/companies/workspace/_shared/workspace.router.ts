@@ -15,7 +15,6 @@ export const workspaceRouter = new Hono<AppEnv>()
   .route('/', readContextRoute)
   .route('/', unitsRouter)
   .route('/', listHistoryRoute)
-  // Before the entry's: `people` would be the id of one.
   .route('/', listPeopleRoute)
   .route('/', readEntryRoute)
   .route('/', personSummaryRoute)
