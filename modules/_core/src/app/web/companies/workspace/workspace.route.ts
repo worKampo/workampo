@@ -82,6 +82,22 @@ const structureRoute = createRoute({
   ),
 )
 
+// Historial: like Estructura, it loads only when it opens, with the order and size its address asks for. A 403 takes the
+// whole page; any other failure is the page's own error block.
+const historyRoute = createRoute({
+  getParentRoute: () => companyRoute,
+  path: 'history',
+  staticData: { help: 'history' },
+  loader: async ({ context, params, location }) => {
+    const { loadHistory } = await import('./history/history.loader')
+    await loadHistory(context, { slug: params.slug, search: location.search })
+  },
+}).lazy(() =>
+  import('./history/history.page').then(({ HistoryPage }) =>
+    createLazyRoute('/c/$slug/history')({ component: HistoryPage }),
+  ),
+)
+
 // Subpages that do not exist yet sit under the guard, so a link to one survives signing in; the
 // index route outranks this splat for the company home itself.
 const companySubpageRoute = createRoute({
@@ -97,5 +113,6 @@ const companySubpageRoute = createRoute({
 export const workspaceRoute = companyRoute.addChildren([
   companyHomeRoute,
   structureRoute,
+  historyRoute,
   companySubpageRoute,
 ])

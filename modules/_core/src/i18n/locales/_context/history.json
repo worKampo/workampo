@@ -1,5 +1,32 @@
 {
+  "page": {
+    "_screen": "Empresa › Historial, the read-only page with every change of the company: its title and the notices when it, or its next rows, cannot be loaded."
+  },
+  "list": {
+    "_screen": "The table: its column headers (short), the nouns that count rows («50 cambios»), and the bar under it. {{days}} is 30 or 90.",
+    "period": "After the count: «50 cambios · últimos 30 días».",
+    "about": "Header of who or what the change was made to.",
+    "end": "Shown when every change of the period is on screen.",
+    "widen": "Button beside `end`, and in the empty list, that reads the last 90 days instead of 30.",
+    "none": "Title of the empty list.",
+    "none_widen": "Under `none` when the period can still be extended.",
+    "none_text": "Under `none` when it cannot."
+  },
+  "people": {
+    "_screen": "Who, when there is no name to show: worKampo’s own support staff, an account that no longer exists, and a person who never gave a name."
+  },
+  "target": {
+    "_screen": "What the change was about, when it is not a name."
+  },
+  "where": {
+    "_screen": "The column «Dónde», when the change is not of one unit.",
+    "company": "The change is of the company as a whole."
+  },
+  "areas": {
+    "_screen": "The part of the company a change belongs to, one short word: settings, team, structure, worKampo’s support."
+  },
   "events": {
-    "_screen": "The «Acción» of each entry of the company history: a short verb phrase in the past tense, read after the name of who did it («Lucía Ortega · Movió la unidad») and used alone as the entry's title and as a filter option."
+    "_screen": "The «Acción» of each entry of the company history: a short verb phrase in the past tense, read after the name of who did it («Lucía Ortega · Movió la unidad») and used alone as the entry's title and as a filter option.",
+    "other": "A change this version of the web has no text for."
   }
 }

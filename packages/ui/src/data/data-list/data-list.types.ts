@@ -89,6 +89,8 @@ export type DataListProps<Row> = {
   labels: DataListLabels
   // With `pager.more`: what loads the next rows under the ones shown. `data.total` is then the rows loaded so far.
   loadMore?: ListLoadMore | undefined
+  // The rows shown are the ones of the query before, until the ones asked for arrive.
+  busy?: boolean | undefined
   // The person's preference, from `useFiguresOpen`.
   figuresOpen?: boolean | undefined
   onFiguresOpenChange?: ((open: boolean) => void) | undefined

@@ -1,4 +1,45 @@
 {
+  "page": {
+    "title": "History",
+    "load_error": "The history could not be loaded.",
+    "load_error_detail": "The changes are still saved; only this view failed.",
+    "load_more_error": "More changes could not be loaded. Try again."
+  },
+  "list": {
+    "when": "When",
+    "who": "Who",
+    "action": "Action",
+    "about": "About",
+    "where": "Where",
+    "area": "Area",
+    "noun_singular": "change",
+    "noun_plural": "changes",
+    "period": "last {{days}} days",
+    "end": "No more changes in the last {{days}} days",
+    "widen": "Extend to 90 days",
+    "none": "No changes in the last {{days}} days",
+    "none_widen": "There may be earlier changes.",
+    "none_text": "When someone invites a person, gives or removes an access, or changes the structure or the settings, it will show here."
+  },
+  "people": {
+    "support": "worKampo support",
+    "deleted": "Deleted account",
+    "unnamed": "No name"
+  },
+  "target": {
+    "company": "The company",
+    "unnamed_unit": "Unnamed unit"
+  },
+  "where": {
+    "company": "The whole company"
+  },
+  "areas": {
+    "company": "Settings",
+    "members": "Team",
+    "units": "Structure",
+    "support": "Support",
+    "other": "Other"
+  },
   "events": {
     "company_created": "Created the company",
     "owner_assigned": "Assigned the owner",
@@ -7,6 +48,7 @@
     "unit_kind_changed": "Changed the unit's type",
     "unit_moved": "Moved the unit",
     "unit_deactivated": "Deactivated the unit",
-    "unit_reactivated": "Reactivated the unit"
+    "unit_reactivated": "Reactivated the unit",
+    "other": "Made another change"
   }
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { cx } from '../../_shared/cx'
 import { usePageWidth } from '../../layout/layout'
 import { resolveListConfig } from '../config/list-config-defaults/list-config-defaults'
 import { BulkBar } from '../parts/bulk-bar/bulk-bar'
@@ -17,6 +18,9 @@ const SELECT_WIDTH = 40
 // The bulk bar's frame: the top of the table's, stuck 8 px below the top with a band of the page's colour above.
 const BAR =
   'sticky top-2 z-4 overflow-clip rounded-t-lg border border-b-0 border-border bg-surface shadow-(--shadow-bulk-band)'
+
+// The rows of the query before: dimmed in one step, only when the wait is felt (docs/design/patterns.md, loading).
+const BUSY = 'opacity-60 transition-opacity delay-300 duration-0'
 
 // What asks the server again: a change of any of these puts every row back and clears the selection.
 const queryKeyOf = ({ q, sort, page, pageSize, f }: ListState) =>
@@ -112,7 +116,12 @@ export function DataList<Row>(props: DataListProps<Row>) {
           }}
           draftTotal={props.draftTotal}
         />
-        <div ref={focus.content} tabIndex={-1} className="outline-hidden">
+        <div
+          ref={focus.content}
+          tabIndex={-1}
+          aria-busy={props.busy || undefined}
+          className={cx('outline-hidden', props.busy && BUSY)}
+        >
           {empty ? (
             <div ref={focus.empty} tabIndex={-1} className="outline-hidden">
               <ListEmpty {...controlled} />

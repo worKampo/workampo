@@ -1,7 +1,10 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
 import { expect, it, vi } from 'vitest'
-import { memberConfig, page } from '../test-support/ui/_shared/sample.test-support'
+import { LABELS } from '../test-support/_shared/labels.test-support'
+import { baseState, memberConfig, page } from '../test-support/ui/_shared/sample.test-support'
 import { renderList } from '../toolbar/_shared/toolbar.test-support'
+import { DataList } from './data-list'
 
 // Ticket #462: a list read by cursor, «Cargar más» in place of the numbered pages.
 const act = vi.fn<() => void>()
@@ -29,4 +32,37 @@ it('#462 with no rows the empty list offers to reach further, and has no bar', a
   expect(screen.queryByRole('navigation')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Ampliar a 90 días' }))
   expect(act).toHaveBeenCalledOnce()
+})
+
+it('#462 while another order loads, the rows of before stay, marked as busy', async () => {
+  const { container } = await renderList({ config: byCursor, busy: true })
+
+  expect(container.querySelector('[aria-busy="true"]')?.contains(screen.getByRole('table'))).toBe(
+    true,
+  )
+})
+
+it('#462 a list that fills again under its own button keeps the focus inside', async () => {
+  function Page() {
+    const [wide, setWide] = useState(false)
+    const end = { text: '', action: { label: 'Ampliar a 90 días', act: () => setWide(true) } }
+
+    return (
+      <DataList
+        config={{ ...memberConfig(), pager: { more: true, end } }}
+        state={baseState()}
+        onStateChange={() => {}}
+        labels={LABELS}
+        data={wide ? page() : page({ items: [], total: 0 })}
+      />
+    )
+  }
+  render(<Page />)
+
+  const widen = screen.getByRole('button', { name: 'Ampliar a 90 días' })
+  widen.focus()
+  fireEvent.click(widen)
+
+  expect(document.activeElement).not.toBe(document.body)
+  expect(document.activeElement?.contains(screen.getByRole('table'))).toBe(true)
 })

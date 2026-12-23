@@ -1,0 +1,53 @@
+import { problem } from '../../../_shared/testing/_shared/render-app'
+import { shellApi } from '../workspace.route.test-support'
+
+// Ticket #462: the history as the API answers it, by cursor.
+type Row = Record<string, unknown>
+
+const person = (name: string | null, state = 'member') => ({ userId: `u-${name}`, name, state })
+
+export const entry = (nth: number, over: Row = {}): Row => ({
+  id: `e${nth}`,
+  createdAt: new Date(Date.UTC(2026, 10, 28, 9, 30) - nth * 60_000).toISOString(),
+  action: 'core.units.renamed',
+  area: 'core.units',
+  actor: { type: 'person', ...person('Luis') },
+  target: { type: 'unit', id: `t${nth}`, name: `Unidad ${nth}` },
+  changes: [],
+  consequences: [],
+  units: [{ id: `t${nth}`, name: `Unidad ${nth}`, isRoot: false }],
+  ...over,
+})
+
+export const entries = (count: number, from = 0) =>
+  Array.from({ length: count }, (_, index) => entry(from + index))
+
+export const SUPPORT = entry(1, {
+  action: 'core.support.entered',
+  area: 'support',
+  actor: { type: 'support' },
+  target: { type: 'company', id: 'c1', name: 'Northwind Logistics' },
+  units: [],
+})
+
+export const DELETED = entry(2, { actor: { type: 'person', ...person(null, 'deleted') } })
+
+export const page = (items: Row[], nextCursor: string | null = null) =>
+  Response.json({ items, nextCursor })
+
+export const forbidden = () => problem({ status: 403, code: 'companies.forbidden' })
+
+// `answer` gets the query of each request of the history; `asked` keeps them in order.
+export function historyApi(
+  answer: (query: URLSearchParams, nth: number) => Response | Promise<Response>,
+  asked: URLSearchParams[] = [],
+) {
+  const shell = shellApi()
+  return (request: Request) => {
+    const { pathname, searchParams } = new URL(request.url)
+    if (pathname !== '/api/t/northwind/history') return shell(request)
+    asked.push(searchParams)
+
+    return answer(searchParams, asked.length)
+  }
+}

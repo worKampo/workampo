@@ -1,0 +1,124 @@
+// @vitest-environment-options {"jsdom":{"url":"https://app.test/"}}
+import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { initI18n } from '../../../_shared/i18n/i18n'
+import { renderApp } from '../../../_shared/testing/_shared/render-app'
+import { warmAppBeforeAll } from '../../../_shared/testing/_shared/warm-app'
+import { entries, forbidden, historyApi, page } from './history.page.test-support'
+
+// Ticket #462: going on with «Cargar más», reaching further back, and what is shown when a load fails.
+
+configure({ asyncUtilTimeout: 5000 })
+
+beforeAll(async () => {
+  await initI18n(['es-ES'])
+})
+
+warmAppBeforeAll()
+
+afterEach(cleanup)
+
+const open = (answer: ReturnType<typeof historyApi>, search = '') =>
+  renderApp({ path: `/c/northwind/history${search}`, answer })
+const table = () => screen.findByRole('table')
+const rows = async () =>
+  within(await table())
+    .getAllByRole('row')
+    .slice(1)
+const more = () => screen.findByRole('button', { name: 'Cargar más' })
+const failed = () => Response.json({ error: { code: 'api.unknown' } }, { status: 400 })
+
+describe('«Cargar más»', () => {
+  it('@id:companies-462-1 the 50 newest, then the rest under them, never a total', async () => {
+    const asked: URLSearchParams[] = []
+    open(
+      historyApi(
+        (query) => (query.get('cursor') ? page(entries(10, 50)) : page(entries(50), 'c50')),
+        asked,
+      ),
+    )
+    expect(await rows()).toHaveLength(50)
+    expect(screen.getByText('50 cambios · últimos 30 días')).toBeTruthy()
+
+    await userEvent.click(await more())
+
+    await waitFor(async () => expect(await rows()).toHaveLength(60))
+    expect(asked.map((query) => query.get('cursor'))).toEqual([null, 'c50'])
+    expect(screen.getByText(/No hay más cambios en los últimos 30 días/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Cargar más' })).toBeNull()
+  })
+
+  it('a load that fails keeps the rows, says so and can be asked again', async () => {
+    let fails = true
+    open(
+      historyApi((query) => {
+        if (!query.get('cursor')) return page(entries(50), 'c50')
+        return fails ? failed() : page(entries(1, 50))
+      }),
+    )
+    await userEvent.click(await more())
+
+    expect(await screen.findByText(/No se han podido cargar más cambios/)).toBeTruthy()
+    expect(await rows()).toHaveLength(50)
+    fails = false
+    await userEvent.click(await more())
+    await waitFor(async () => expect(await rows()).toHaveLength(51))
+  })
+
+  it('losing the access meanwhile leads to the «no access» page', async () => {
+    open(historyApi((query) => (query.get('cursor') ? forbidden() : page(entries(50), 'c50'))))
+
+    await userEvent.click(await more())
+
+    expect(await screen.findByText('No tienes acceso a esto')).toBeTruthy()
+  })
+})
+
+describe('the period', () => {
+  it('reaches 90 days from the end of the list, once', async () => {
+    const asked: URLSearchParams[] = []
+    open(historyApi((query) => page(entries(query.get('f.from') ? 3 : 2)), asked))
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Ampliar a 90 días' }))
+
+    await waitFor(async () => expect(await rows()).toHaveLength(3))
+    const from = Date.parse(asked.at(-1)?.get('f.from') ?? '')
+    expect(Math.round((Date.now() - from) / 86_400_000)).toBe(90)
+    expect(screen.getByText(/No hay más cambios en los últimos 90 días/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Ampliar a 90 días' })).toBeNull()
+  })
+
+  it('an empty one says so and reaches further, without losing the focus', async () => {
+    open(historyApi((query) => page(query.get('f.from') ? entries(1) : [])))
+    expect(await screen.findByText('No hay cambios en los últimos 30 días')).toBeTruthy()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ampliar a 90 días' }))
+
+    expect(await rows()).toHaveLength(1)
+    expect(document.activeElement).not.toBe(document.body)
+  })
+
+  it('with nothing in 90 days either, says what will show here', async () => {
+    open(historyApi(() => page([])))
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Ampliar a 90 días' }))
+
+    expect(await screen.findByText('No hay cambios en los últimos 90 días')).toBeTruthy()
+    expect(screen.getByText(/aparecerá aquí/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Ampliar a 90 días' })).toBeNull()
+  })
+})
+
+describe('when the history cannot be loaded', () => {
+  it('says the changes are still saved and tries again', async () => {
+    let fails = true
+    open(historyApi(() => (fails ? failed() : page(entries(1)))))
+    expect(await screen.findByText('No se ha podido cargar el historial.')).toBeTruthy()
+
+    fails = false
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+
+    expect(await rows()).toHaveLength(1)
+  })
+})

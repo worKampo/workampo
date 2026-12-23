@@ -318,6 +318,7 @@ A list of what happened to a record, the same on the web and on the phone (the p
 - **E1 shape from the kind.** Nobody picks it. Person: circle, 32 (large 48), initials 11 px (large 15). Company: rounded square 32 radius 6 (large 48 radius 8), initials 12 px (large 16). Weight 600.
 - **E2 initials of a name.** The first letter of the first and the last word, or the first two of a single word: "Lucía Ortega" → LO, "Northwind Logistics" → NL, "Sol" → SO. Particles do not count ("María de la Cruz" → MC); accents and ñ stay ("Ñandú Álvarez" → ÑÁ).
 - **E3 no letter first.** Only letters count: "3M España" → ME, "🚀 Rocket" → RO, "R2D2" → RD. No letter at all: a generic person icon on `--muted`.
+- **worKampo's own support.** No person: `PlatformAvatar`, the circle with «wK» on `--muted` (ticket 462).
 - **E4 no name.** The caller passes the email, which gives its first letter ("ana@example.com" → A).
 - **E5 colour from the initials.** The same initials always get the same of six colours, `--avatar-1..6-bg` and `-fg` (violet, plum, slate, brown, teal, olive), on any screen and theme. Initials reach AA: 5.8–7.6:1 light, 8.2–9.2:1 dark. None is a status, data or commercial hue ([ADR-0105](../adr/0105-visual-language.md#2-colour-with-a-meaning)).
 - **E6 image.** With `src`, the image takes the same size and shape as the initials (decorative, `alt=""`); if it fails to load, the initials and colour of E2–E5.
