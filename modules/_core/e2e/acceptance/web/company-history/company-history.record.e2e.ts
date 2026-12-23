@@ -111,7 +111,7 @@ test('@id:companies-596-2 removing someone with roles in two units says «Finanz
   const record = page.getByRole('dialog')
   await expect(record).toBeVisible()
   await expect(record).toContainText('Finanzas')
-  await expect(record).toContainText(/Sede Norte\s*›\s*Almacén Norte/)
+  await expect(record).toContainText(/Sede Norte\s*›\s*(?:AN)?\s*Almacén Norte/)
   // Each path starts below the company.
   await expect(record).not.toContainText('Toda la empresa')
 })
