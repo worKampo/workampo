@@ -86,7 +86,7 @@ function MemberSummary({ person }: { person: HistoryPerson }) {
         )
         .join('; ')}
       status={
-        <Badge tone={isActive ? 'positive' : 'plain'} dot={isActive}>
+        <Badge tone={isActive ? 'positive' : 'plain'}>
           {t(isActive ? 'person.active' : 'person.suspended')}
         </Badge>
       }
