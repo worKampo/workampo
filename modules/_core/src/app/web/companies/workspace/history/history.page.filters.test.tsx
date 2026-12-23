@@ -20,6 +20,7 @@ warmAppBeforeAll()
 
 afterEach(() => {
   cleanup()
+  vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
@@ -242,6 +243,29 @@ describe('the filters from the address', () => {
     expect(Date.parse(sent()['f.from'] as string)).toBe(0)
     expect(screen.getByText(/No hay más cambios en este periodo/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: /^Ampliar/ })).toBeNull()
+  })
+
+  it('@id:companies-597-2 «Hoy» is of the day each list is asked for', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 5, 23, 50) })
+    const { sent } = open('?f.period=1')
+    await screen.findByRole('table')
+    expect(sent()['f.from']).toBe(new Date(2026, 11, 5).toISOString())
+
+    vi.setSystemTime(new Date(2026, 11, 6, 0, 10))
+    const filters = await panel()
+    await userEvent.click(await button(filters, /^Área/))
+    await userEvent.click(within(filters).getByRole('checkbox', { name: 'Soporte' }))
+    await userEvent.click(within(filters).getByRole('button', { name: /^Mostrar/ }))
+
+    await waitFor(() => expect(sent()['f.area']).toBe('support'))
+    expect(sent()['f.from']).toBe(new Date(2026, 11, 6).toISOString())
+  })
+
+  it('@id:companies-597-2 an address with more values than the API takes asks for the first ones', async () => {
+    const { sent } = open(`?f.unitId=${Array.from({ length: 101 }, (_, nth) => `u${nth}`)}`)
+
+    expect(await trigger('Filtros (100)')).toBeTruthy()
+    expect(sent()['f.unitId']?.split(',')).toHaveLength(100)
   })
 
   it('@id:companies-597-1 nothing found with a filter says so', async () => {

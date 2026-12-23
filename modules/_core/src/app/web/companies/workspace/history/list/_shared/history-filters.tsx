@@ -3,10 +3,10 @@ import type { ListFilterGroup, ListFilterOption } from '@workampo/ui/data'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
-import { useHistoryPeople } from '#app/use-cases/companies/history/list-people/list-people.hook'
+import type { HistoryPerson } from '#app/use-cases/companies/history/list-people/list-people.hook'
 import { useUnits } from '#app/use-cases/companies/units/list-units/list-units.hook'
 import type { UnitRow } from '#app/use-cases/companies/units/units.types'
-import { SUPPORT } from '#domain/companies/history/_shared/history-list'
+import { MAX_FILTER_VALUES, SUPPORT } from '#domain/companies/history/_shared/history-list'
 import { coreAuditEvents } from '#module'
 import { AreaBadge } from '../../_shared/area-badge'
 import { actionText, areaText, personText, type T, targetText } from '../../_shared/history-names'
@@ -21,21 +21,26 @@ const NO_ROWS: UnitRow[] = []
 export function useHistoryFilters({
   slug,
   items,
+  people,
 }: {
   slug: string
   items: HistoryEntry[]
+  people: HistoryPerson[] | undefined
 }): ListFilterGroup<HistoryEntry>[] {
   const { t, i18n } = useTranslation('history')
-  const people = useHistoryPeople(slug).data?.items
   const units = useUnits(slug).data?.items ?? NO_ROWS
   const { language } = i18n
 
   return useMemo(() => {
-    const person = (row: NonNullable<typeof people>[number]): ListFilterOption => ({
+    const person = (row: HistoryPerson): ListFilterOption => ({
       value: row.userId,
       label: personText(t, row),
       avatar: <Avatar kind="person" name={row.name ?? undefined} size="sm" />,
     })
+    const max = {
+      values: MAX_FILTER_VALUES,
+      text: t('filters.max', { count: MAX_FILTER_VALUES }),
+    }
     const root = units.find((unit) => unit.isRoot)
     const places = placesOf(units)
     const actorNamed = (id: string) => {
@@ -83,6 +88,7 @@ export function useHistoryFilters({
       },
       {
         id: 'actorId',
+        max,
         label: t('filters.actor'),
         all: t('filters.anyone'),
         search: t('filters.search_person'),
@@ -94,6 +100,7 @@ export function useHistoryFilters({
       },
       {
         id: 'targetId',
+        max,
         label: t('list.about'),
         all: t('filters.everything'),
         search: t('filters.search_about'),
@@ -115,6 +122,7 @@ export function useHistoryFilters({
       },
       {
         id: 'unitId',
+        max,
         label: t('list.where'),
         all: t('where.company'),
         search: t('filters.search_unit'),

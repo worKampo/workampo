@@ -1,7 +1,7 @@
 import { type ListConfig, listStateFromSearch } from '@workampo/ui/data'
 import { useMemo } from 'react'
 import type { HistoryFilter, HistoryRequest } from '#app/use-cases/companies/_api/history.api'
-import { historyList } from '#domain/companies/history/_shared/history-list'
+import { historyList, MAX_FILTER_VALUES } from '#domain/companies/history/_shared/history-list'
 import { DEFAULT_PERIOD, PERIODS, rangeOf, spanOf } from './history.period'
 
 type Search = Record<string, unknown>
@@ -28,7 +28,13 @@ const ADDRESS: ListConfig<never> = {
       options: PERIODS.map((value) => ({ value, label: value })),
       nameOf: (value) => (rangeOf(value) ? value : undefined),
     },
-    ...FILTERS.map((id) => ({ id, label: '', options: [], nameOf: (value: string) => value })),
+    ...FILTERS.map((id) => ({
+      id,
+      label: '',
+      options: [],
+      max: { values: MAX_FILTER_VALUES, text: '' },
+      nameOf: (value: string) => value,
+    })),
   ],
 }
 
@@ -56,10 +62,12 @@ export function requestFromSearch(search: Search): HistoryRequest {
   return { ...asked, ...spanOf(period, new Date()) }
 }
 
-// The start is fixed when the period is chosen, so every load of the list is of the same one.
+// The start is fixed for each list asked for, so every load of it is of the same one, and another list, of another day
+// perhaps, has its own.
 export function useHistoryRequest(search: Search) {
   const { period, ...asked } = askedOf(search)
-  const span = useMemo(() => spanOf(period, new Date()), [period])
+  const list = JSON.stringify([period, asked])
+  const span = useMemo(() => spanOf(period, new Date()), [list, period])
 
   return {
     period,

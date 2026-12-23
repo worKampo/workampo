@@ -48,7 +48,8 @@
     "search_unit": "Cerca una unitat",
     "other_person": "Una altra persona",
     "other_unit": "Una altra unitat",
-    "other_target": "Un altre"
+    "other_target": "Un altre",
+    "max": "Com a molt, {{count}} alhora."
   },
   "people": {
     "support": "Suport de {{appName}}",

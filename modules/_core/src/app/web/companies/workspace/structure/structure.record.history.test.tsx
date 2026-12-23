@@ -36,6 +36,8 @@ function open({ role = 'owner' as string | null, items = entries(2), pane = '' }
         return api.refuses ? forbidden() : page(items)
       }
 
+      if (pathname === '/api/t/northwind/history-participants') return Response.json({ items: [] })
+
       return structure(request)
     },
   })

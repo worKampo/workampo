@@ -7,6 +7,7 @@ import { effectiveFilters } from '../../state/list-state/list-state'
 import { FilterGroup } from './filter-panel.filter-group'
 import { FilterIndex } from './filter-panel.filter-index'
 import { type Draft, isRange, isTwoLevels } from './filter-panel.filter-model'
+import { reportHalfTyped } from './filter-panel.half-typed'
 
 // docs/design/patterns.md, Lists, "Filters": a dialog with the draft in its hands. Three filters or fewer (and short
 // groups): all in one level. Otherwise an index and one filter at a time, sliding. Nothing applies until «Mostrar».
@@ -144,7 +145,12 @@ export function FilterPanel<Row>({
         <Button variant="quiet" size="small" onClick={() => setDraft({})}>
           {labels.clearFilters}
         </Button>
-        <Button size="small" onClick={() => onApply(effective)}>
+        <Button
+          size="small"
+          onClick={() => {
+            if (!reportHalfTyped(root.current)) onApply(effective)
+          }}
+        >
           {labels.showResults(draftTotal?.(effective))}
         </Button>
       </div>

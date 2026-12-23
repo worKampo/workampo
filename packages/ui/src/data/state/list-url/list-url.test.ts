@@ -141,6 +141,19 @@ describe('listStateFromSearch', () => {
     ])
   })
 
+  it('a group with a maximum keeps the first ones', async () => {
+    const few = {
+      ...config,
+      filters: (config.filters ?? []).map((group) => ({
+        ...group,
+        nameOf: (value: string) => value,
+        max: { values: 2, text: '' },
+      })),
+    }
+
+    expect(listStateFromSearch(few, { 'f.role': 'a,a,b,c' }).f.role).toEqual(['a', 'b'])
+  })
+
   it('a single group keeps one value', async () => {
     expect(listStateFromSearch(config, { 'f.period': '7d,90d' }).f.period).toHaveLength(1)
   })

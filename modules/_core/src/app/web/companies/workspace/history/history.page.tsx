@@ -8,6 +8,7 @@ import {
   isForbidden,
   useHistory,
 } from '#app/use-cases/companies/history/list-history/list-history.hook'
+import { useHistoryPeople } from '#app/use-cases/companies/history/list-people/list-people.hook'
 import { useDocumentTitle } from '../../../_shared/document-title/document-title'
 import { useRouteDrawer } from '../../../_shared/drawer/route-drawer/route-drawer'
 import { LoadError } from '../../../_shared/load-error'
@@ -35,6 +36,7 @@ export function HistoryPage() {
   const record = useRouteDrawer('entry')
   const { request, period, filtered } = useHistoryRequest(address)
   const history = useHistory({ slug, request })
+  const people = useHistoryPeople(slug)
   const items = useMemo(
     () => history.data?.pages.flatMap((page) => page.items) ?? [],
     [history.data],
@@ -42,7 +44,7 @@ export function HistoryPage() {
   const config = useHistoryListConfig({
     period,
     filtered,
-    filters: useHistoryFilters({ slug, items }),
+    filters: useHistoryFilters({ slug, items, people: people.data?.items }),
     onWiden: (wider) => change({ ...state, f: { ...state.f, period: [wider] } }),
     onOpen: record.open,
     hrefOf: record.hrefOf,
@@ -70,7 +72,7 @@ export function HistoryPage() {
   useDocumentTitle(title)
 
   // No longer in the company: the rows on screen go too, as when a company that is not theirs opens.
-  if (isNotMember(history.error)) throw notFound()
+  if (isNotMember(history.error) || isNotMember(people.error)) throw notFound()
 
   const loadError = (
     <LoadError

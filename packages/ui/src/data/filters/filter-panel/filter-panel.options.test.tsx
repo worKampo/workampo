@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import type { ListFilterGroup } from '../../config/_shared/list-config'
 import { LABELS } from '../../test-support/_shared/labels.test-support'
 import { type Member, memberConfig } from '../../test-support/ui/_shared/sample.test-support'
@@ -32,6 +32,9 @@ const WHERE: ListFilterGroup<Member> = {
 }
 // With more than three filters the panel has its two levels whatever the options that have arrived.
 const EMPTY_ONES = ['Área', 'Acción'].map((label) => ({ id: label, label, options: [] }))
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 const panel = () => within(screen.getByRole('dialog', { name: 'Filtros' }))
 async function open(row: RegExp, f = {}) {
   const view = await renderPanel({ config: memberConfig({ filters: [PERIOD, WHERE] }), f })
@@ -91,13 +94,35 @@ it('one day is enough; with none it filters nothing', async () => {
   expect(onApply).toHaveBeenLastCalledWith({ period: ['..2026-12-05'] })
 })
 
-it('a year half typed is not a day yet', async () => {
-  const { onApply } = await open(/^Periodo/)
-  fireEvent.click(panel().getByRole('radio', { name: 'Personalizado' }))
+it('a year half typed is not a day yet: nothing is applied, not even the day before it, until it is whole', async () => {
+  const { onApply } = await open(/^Periodo/, { period: ['2026-12-01..2026-12-05'] })
+  const reported = vi.spyOn(HTMLInputElement.prototype, 'reportValidity')
   type('Desde', '0002-12-01')
   apply()
+  expect(onApply).not.toHaveBeenCalled()
+  expect(reported.mock.contexts).toEqual([panel().getByLabelText('Desde')])
+  expect(reported).toHaveLastReturnedWith(false)
 
-  expect(onApply).toHaveBeenLastCalledWith({})
+  type('Desde', '2026-12-02')
+  apply()
+  expect(onApply).toHaveBeenCalledExactlyOnceWith({ period: ['2026-12-02..2026-12-05'] })
+})
+
+it('with as many values as the API takes, the rest can not be checked until one goes', async () => {
+  const max = { values: 2, text: 'Como mucho, 2 a la vez.' }
+  const config = memberConfig({ filters: [PERIOD, { ...WHERE, max }] })
+  await renderPanel({ config, f: { where: ['a'] } })
+  fireEvent.click(panel().getByRole('button', { name: /^Dónde/ }))
+  const box = (name: string) => panel().getByRole<HTMLInputElement>('checkbox', { name })
+  expect(panel().queryByText(max.text)).toBeNull()
+
+  fireEvent.click(box('Unidad b'))
+  expect(panel().getByRole('status').textContent).toBe(max.text)
+  expect(box('Unidad c').disabled).toBe(true)
+
+  fireEvent.click(box('Unidad a'))
+  expect(panel().queryByText(max.text)).toBeNull()
+  expect(box('Unidad c').disabled).toBe(false)
 })
 
 it('another choice of the group leaves the range', async () => {
@@ -152,4 +177,17 @@ it('a value whose option arrives with the filter open shows once, with the name 
 
   expect(panel().queryByRole('checkbox', { name: 'Otra unidad' })).toBeNull()
   expect(panel().getAllByRole('checkbox', { name: 'Unidad a' })).toHaveLength(1)
+})
+
+it('a value that is no option takes the name found for it with the filter open', async () => {
+  const props = { labels: LABELS, f: { where: ['gone'] }, onApply: () => {} }
+  const named = (name: string) =>
+    memberConfig({ filters: [PERIOD, { ...WHERE, nameOf: () => name }] })
+  const view = render(<FilterPanel config={named('Otra unidad')} {...props} />)
+  fireEvent.click(panel().getByRole('button', { name: /^Dónde/ }))
+
+  view.rerender(<FilterPanel config={named('Sede cerrada')} {...props} />)
+
+  expect(panel().getByRole('checkbox', { name: 'Sede cerrada' })).toBeTruthy()
+  expect(panel().queryByRole('checkbox', { name: 'Otra unidad' })).toBeNull()
 })

@@ -48,7 +48,8 @@
     "search_unit": "Search for a unit",
     "other_person": "Another person",
     "other_unit": "Another unit",
-    "other_target": "Something else"
+    "other_target": "Something else",
+    "max": "At most {{count}} at a time."
   },
   "people": {
     "support": "{{appName}} support",

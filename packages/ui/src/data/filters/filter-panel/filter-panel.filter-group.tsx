@@ -5,7 +5,14 @@ import type { ListFilterGroup, ListFilterOption } from '../../config/_shared/lis
 import { DataIcons } from '../../data-icons'
 import type { DataListLabels } from '../../data-list/data-list.types'
 import { EMPTY_RANGE } from '../../state/list-state/list-state'
-import { chosenOf, type Draft, hasSearch, isRange, withValue } from './filter-panel.filter-model'
+import {
+  chosenOf,
+  type Draft,
+  hasSearch,
+  isRange,
+  optionLabel,
+  withValue,
+} from './filter-panel.filter-model'
 import { RangeFields } from './filter-panel.range-fields'
 
 const PICK =
@@ -36,11 +43,14 @@ export function FilterGroup<Row>({
   const [unlisted] = useState(() => unlistedOf(group, draft))
   const needle = plain(query.trim())
   // The options may arrive with the group open, and bring one of those.
-  const missing = unlisted.filter(({ value }) => !isOption(group, value))
-  const options = [...missing, ...group.options].filter((option) =>
+  const missing = unlisted
+    .filter((value) => !isOption(group, value))
+    .map((value) => ({ value, label: optionLabel(group, value) }))
+  const options: ListFilterOption[] = [...missing, ...group.options].filter((option) =>
     plain(option.label).includes(needle),
   )
   const chosen = chosenOf(group, draft)
+  const full = group.max !== undefined && chosen.length >= group.max.values
   const radio = group.single !== undefined
   const picked = radio ? (draft[group.id]?.[0] ?? group.single?.def) : undefined
   const inRange = isRange(group, draft)
@@ -86,6 +96,7 @@ export function FilterGroup<Row>({
               ) : (
                 <Checkbox
                   checked={chosen.includes(option.value)}
+                  disabled={full && !chosen.includes(option.value)}
                   onCheckedChange={(on) => pick(option.value, on)}
                   aria-describedby={option.under && !needle ? `${id}-${option.value}` : undefined}
                 />
@@ -114,6 +125,9 @@ export function FilterGroup<Row>({
           </label>
         )}
       </div>
+      <p role="status" className="m-0 px-1 text-xs text-text-2 empty:hidden">
+        {full && group.max?.text}
+      </p>
       {group.range && inRange && (
         <RangeFields
           texts={group.range}
@@ -128,12 +142,8 @@ export function FilterGroup<Row>({
 const isOption = <Row,>(group: ListFilterGroup<Row>, value: string) =>
   group.options.some((option) => option.value === value)
 
-const unlistedOf = <Row,>(group: ListFilterGroup<Row>, draft: Draft): ListFilterOption[] =>
-  group.single
-    ? []
-    : chosenOf(group, draft)
-        .filter((value) => !isOption(group, value))
-        .map((value) => ({ value, label: group.nameOf?.(value) ?? value }))
+const unlistedOf = <Row,>(group: ListFilterGroup<Row>, draft: Draft): string[] =>
+  group.single ? [] : chosenOf(group, draft).filter((value) => !isOption(group, value))
 
 // What people wrote, in any direction. `under` is what is above it, for two with the same name.
 function Name({ children, under }: { children: ReactNode; under?: string | undefined }) {

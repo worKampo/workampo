@@ -163,4 +163,14 @@ describe('who opens the history', () => {
     expect(screen.queryByRole('table')).toBeNull()
     expect(screen.getByRole('link', { name: 'Inicio' })).toBeTruthy()
   })
+
+  it('so is the 403 of the people the filters offer, whatever the list has shown', async () => {
+    const list = historyApi(() => page(entries(2)))
+    open((request) =>
+      new URL(request.url).pathname.endsWith('/history-participants') ? forbidden() : list(request),
+    )
+
+    expect(await screen.findByText('No tienes acceso a esto')).toBeTruthy()
+    expect(screen.queryByRole('table')).toBeNull()
+  })
 })

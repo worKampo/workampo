@@ -79,7 +79,7 @@ function readFilters<Row>(
     )
     const first = values[0]
     if (first === undefined) continue
-    f[group.id] = group.single ? [first] : values
+    f[group.id] = group.single ? [first] : values.slice(0, group.max?.values)
   }
   return { ...state, f }
 }

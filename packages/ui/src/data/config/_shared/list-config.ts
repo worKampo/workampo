@@ -41,6 +41,9 @@ export type ListFilterGroup<Row> = {
   // The name of a value that is no option, as one an address brings: it is kept and shown, to be removed. Undefined, or
   // no `nameOf`: it is dropped.
   nameOf?: (value: string) => string | undefined
+  // As many values as the API takes: at that number the rest can not be checked and `text` says why, and an address with
+  // more keeps the first ones.
+  max?: { values: number; text: string }
   // An empty list does not offer to clear it when it is the only one chosen, as a period wider than its default.
   keepWhenEmpty?: boolean
   // The index's «nothing chosen» text; the default is `labels.allOptions`.
