@@ -126,6 +126,21 @@ describe('listStateFromSearch', () => {
     expect(state.f).toEqual({ role: ['admin', 'owner'], status: ['off'] })
   })
 
+  it('keeps a value that is no option when the group names it', async () => {
+    const named = {
+      ...config,
+      filters: (config.filters ?? []).map((group) => ({
+        ...group,
+        nameOf: (value: string) => (value === 'ghost' ? 'Otro' : undefined),
+      })),
+    }
+
+    expect(listStateFromSearch(named, { 'f.role': 'admin,ghost,,other' }).f.role).toEqual([
+      'admin',
+      'ghost',
+    ])
+  })
+
   it('a single group keeps one value', async () => {
     expect(listStateFromSearch(config, { 'f.period': '7d,90d' }).f.period).toHaveLength(1)
   })

@@ -74,7 +74,9 @@ function readFilters<Row>(
       continue
     }
     const offered = new Set(group.options.map((option) => option.value))
-    const values = [...new Set(raw.split(','))].filter((value) => offered.has(value))
+    const values = [...new Set(raw.split(','))].filter(
+      (value) => offered.has(value) || (value !== '' && group.nameOf?.(value) !== undefined),
+    )
     const first = values[0]
     if (first === undefined) continue
     f[group.id] = group.single ? [first] : values

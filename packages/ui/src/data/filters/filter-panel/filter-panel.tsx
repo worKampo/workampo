@@ -6,7 +6,7 @@ import type { DataListLabels } from '../../data-list/data-list.types'
 import { effectiveFilters } from '../../state/list-state/list-state'
 import { FilterGroup } from './filter-panel.filter-group'
 import { FilterIndex } from './filter-panel.filter-index'
-import { type Draft, isTwoLevels } from './filter-panel.filter-model'
+import { type Draft, isRange, isTwoLevels } from './filter-panel.filter-model'
 
 // docs/design/patterns.md, Lists, "Filters": a dialog with the draft in its hands. Three filters or fewer (and short
 // groups): all in one level. Otherwise an index and one filter at a time, sliding. Nothing applies until «Mostrar».
@@ -54,8 +54,8 @@ export function FilterPanel<Row>({
 
   const change = (next: Draft) => {
     setDraft(next)
-    // One choice: picking is the whole job, so it goes back to the index.
-    if (two && group?.single) {
+    // One choice: picking is the whole job, so it goes back to the index. A range still needs its days.
+    if (two && group?.single && !isRange(group, next)) {
       setOpen(null)
       setCame('back')
     }
