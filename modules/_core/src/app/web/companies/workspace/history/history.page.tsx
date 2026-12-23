@@ -32,7 +32,7 @@ export function HistoryPage() {
   const labels = useListLabels()
   const period = useHistoryPeriod()
   const record = useRouteDrawer('entry')
-  const config = useHistoryListConfig({ ...period, onOpen: record.open })
+  const config = useHistoryListConfig({ ...period, onOpen: record.open, hrefOf: record.hrefOf })
   const history = useHistory({
     slug,
     request: { ...requestFromSearch(search), ...(period.from && { from: period.from }) },
@@ -98,7 +98,13 @@ export function HistoryPage() {
         }}
       />
       {record.value !== undefined && (
-        <HistoryRecord slug={slug} id={record.value} items={items} onMove={record.move} />
+        <HistoryRecord
+          slug={slug}
+          id={record.value}
+          items={items}
+          onMove={record.move}
+          hrefOf={record.hrefOf}
+        />
       )}
     </Page>
   )

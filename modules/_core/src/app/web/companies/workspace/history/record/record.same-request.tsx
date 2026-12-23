@@ -11,10 +11,12 @@ export function RecordSameRequest({
   title,
   entries,
   onOpen,
+  hrefOf,
 }: {
   title: string
   entries: HistoryRecord['sameRequest']
   onOpen: (id: string) => void
+  hrefOf: (id: string) => string
 }) {
   const { t } = useTranslation('history')
   if (entries.length === 0) return null
@@ -24,7 +26,7 @@ export function RecordSameRequest({
       <CardList>
         {entries.map(({ id, action, target, units }) => (
           <CardRow key={id}>
-            <NameLink href={`?entry=${id}`} onOpen={() => onOpen(id)} weight="medium" wrap>
+            <NameLink href={hrefOf(id)} onOpen={() => onOpen(id)} weight="medium" wrap>
               {actionText(t, action)}
             </NameLink>
             <Text as="div" size="xs" tone="muted">

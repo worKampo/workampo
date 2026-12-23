@@ -65,6 +65,23 @@ describe('by hover', () => {
     expect(document.activeElement).toBe(document.body)
   })
 
+  it('Esc closes it and leaves the focus where it was: the card never had it', async () => {
+    render(
+      <>
+        {nora}
+        <input aria-label="Buscar" />
+      </>,
+    )
+    const search = screen.getByLabelText('Buscar')
+    search.focus()
+    fireEvent.pointerEnter(trigger(), { pointerType: 'mouse' })
+    await wait(400)
+    fireEvent.keyDown(search, { key: 'Escape' })
+
+    expect(card()).toBeNull()
+    expect(document.activeElement).toBe(search)
+  })
+
   it('a finger does not hover', async () => {
     render(nora)
     fireEvent.pointerEnter(trigger(), { pointerType: 'touch' })

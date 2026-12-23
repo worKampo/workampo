@@ -28,7 +28,11 @@ export function RecordValue({ type, value }: { type: Change['type']; value: Chan
   if (type === 'status' && value in STATUSES) {
     const status = value as keyof typeof STATUSES
 
-    return <Badge tone={STATUSES[status]}>{t(`record.statuses.${status}`)}</Badge>
+    return (
+      <Badge tone={STATUSES[status]} dot={status === 'active'}>
+        {t(`record.statuses.${status}`)}
+      </Badge>
+    )
   }
 
   return <bdi>{value}</bdi>

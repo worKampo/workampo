@@ -26,6 +26,8 @@
   --page-table: 1280px;
   /* The options of a filter group scroll past 320 px or half the screen. */
   --filter-options-max: min(20rem, 50dvh);
+  /* A person card: the window minus 8 above and below. */
+  --person-card-max: calc(100dvh - 1rem);
 
   /* surfaces */
   --bg: #ffffff;

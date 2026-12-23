@@ -73,10 +73,12 @@ describe('the record of an entry', () => {
     expect(within(dialog).getByRole('img', { name: 'pasa a' })).toBeTruthy()
     await waitFor(() => expect(dialog.textContent).toContain('Sede Sur›'))
     // The path is one link, to the unit's own record.
-    const unitLinks = within(dialog)
-      .getAllByRole('link')
-      .map((link) => link.getAttribute('href'))
-    expect(unitLinks).toEqual(Array(2).fill('/c/northwind/structure?unit=as'))
+    const unitLinks = within(dialog).getAllByRole('link')
+    expect(unitLinks.map((link) => link.getAttribute('href'))).toEqual(
+      Array(2).fill('/c/northwind/structure?unit=as'),
+    )
+    // Each unit of it after its own avatar.
+    expect(unitLinks.map((link) => link.textContent)).toContain('SSSede Sur›ASAlmacén Sur')
     const [gains, loses] = within(
       within(dialog).getByRole('region', { name: 'Consecuencias' }),
     ).getAllByRole('listitem')
@@ -102,6 +104,29 @@ describe('the record of an entry', () => {
     expect(router.history.length).toBe(steps)
     expect(router.state.location.search).toMatchObject({ entry: 'e0' })
     expect((await rows())[0]?.getAttribute('aria-current')).toBe('true')
+  })
+
+  it('a link to a record, for another tab, keeps the order and the size of the list', async () => {
+    const other = { ...entry(7), action: 'core.units.moved' }
+    const [first = {}] = entries(1)
+    open(
+      recordsApi({ items: [first], records: { e0: recordOf(first, { sameRequest: [other] }) } }),
+      '?sort=createdAt&pageSize=20&entry=e0',
+    )
+    const dialog = await record()
+    const same = await within(dialog).findByRole('link', { name: 'Movió la unidad' })
+    const [row] = await rows()
+    const inRow = within(row as HTMLElement).getByRole('link', { hidden: true })
+
+    for (const [link, id] of [
+      [same, 'e7'],
+      [inRow, 'e0'],
+    ] as const)
+      expect(Object.fromEntries(new URLSearchParams(link.getAttribute('href') ?? ''))).toEqual({
+        sort: 'createdAt',
+        pageSize: '20',
+        entry: id,
+      })
   })
 
   it('one opened by a link that is not in the list shows, with no way to walk it', async () => {

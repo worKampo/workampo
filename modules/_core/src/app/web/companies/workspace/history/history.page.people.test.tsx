@@ -54,7 +54,8 @@ describe('the card of a person of the history', () => {
     expect(
       await within(card).findByText('Administrador · Sede Norte; Lector · toda la empresa'),
     ).toBeTruthy()
-    expect(within(card).getByText('Activo')).toBeTruthy()
+    // A state with colour has its dot too.
+    expect(within(card).getByText('Activo').querySelector('span[aria-hidden]')).toBeTruthy()
     const writeText = vi.fn(async () => {})
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
     await userEvent.click(within(card).getByRole('button', { name: 'Copiar email' }))

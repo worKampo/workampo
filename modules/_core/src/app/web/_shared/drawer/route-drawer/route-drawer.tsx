@@ -1,7 +1,7 @@
-import { useMatches, useNavigate } from '@tanstack/react-router'
+import { useMatches, useNavigate, useRouter } from '@tanstack/react-router'
 import type { TitleTools } from '@workampo/ui/layout'
 import { Drawer } from '@workampo/ui/overlays'
-import type { ReactNode } from 'react'
+import { type ReactNode, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCopy } from '../../copy/copy.hook'
 import { HELP_PUBLISHED } from '../../help/_shared/help-switch'
@@ -16,7 +16,11 @@ export function useRouteDrawer(param: string): {
   // To another record with the drawer open: Back closes it, not goes over the ones seen.
   move: (value: string | number) => void
   close: () => void
+  // Its address, for a link opened in another tab: what `open` does, with the rest of the search kept. The same function
+  // while the rest is the same, so a list does not draw again as its records are walked.
+  hrefOf: (value: string) => string
 } {
+  const router = useRouter()
   const last = useMatches().at(-1)
   const navigate = useNavigate()
   const asked = (last?.search as Record<string, unknown> | undefined)?.[param]
@@ -24,6 +28,11 @@ export function useRouteDrawer(param: string): {
   // The router writes a string as JSON, so a number-like value goes as a number to keep `?item=7` plain.
   const plain = (next: string | number) =>
     typeof next === 'string' && next !== '' && String(Number(next)) === next ? Number(next) : next
+  const rest = router.options.stringifySearch({ ...last?.search, [param]: undefined })
+  const hrefOf = useCallback(
+    (next: string) => `${rest}${rest ? '&' : '?'}${param}=${encodeURIComponent(next)}`,
+    [rest, param],
+  )
   const go = (next: string | number | undefined, replace = false) =>
     void navigate({
       to: '.',
@@ -42,6 +51,7 @@ export function useRouteDrawer(param: string): {
     open: (next) => go(plain(next)),
     move: (next) => go(plain(next), true),
     close: () => go(undefined),
+    hrefOf,
   }
 }
 

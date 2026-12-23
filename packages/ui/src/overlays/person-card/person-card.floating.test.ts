@@ -27,5 +27,8 @@ describe('where the card goes', () => {
   it('never past the edges', () => {
     expect(placeCard(avatar(1240, 100), at(DESKTOP)).left).toBe(1280 - 288 - 8)
     expect(placeCard(avatar(0, 100), at(PHONE, true)).left).toBe(8)
+    // As tall as a low window lets it be: from 8 of its top to 8 of its bottom.
+    const low = { card: { width: 288, height: 184 }, view: { width: 700, height: 200 }, rtl: false }
+    expect(placeCard(avatar(200, 90), low).top).toBe(8)
   })
 })

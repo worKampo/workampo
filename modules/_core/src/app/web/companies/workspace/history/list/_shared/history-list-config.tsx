@@ -18,12 +18,14 @@ export function useHistoryListConfig({
   days,
   widen,
   onOpen,
+  hrefOf,
 }: {
   days: number
   // Undefined once the period is the widest.
   widen: (() => void) | undefined
   // The record of an entry: a new function on each draw, so it is read when it is pressed.
   onOpen: (id: string) => void
+  hrefOf: (id: string) => string
 }): ListConfig<HistoryEntry> {
   const { t } = useTranslation('history')
   const opener = useRef(onOpen)
@@ -65,7 +67,7 @@ export function useHistoryListConfig({
           label: t('list.action'),
           width: 200,
           cell: (entry) => (
-            <NameLink href={`?entry=${entry.id}`} onOpen={() => open(entry.id)} weight="medium">
+            <NameLink href={hrefOf(entry.id)} onOpen={() => open(entry.id)} weight="medium">
               {actionText(t, entry.action)}
             </NameLink>
           ),
@@ -90,10 +92,10 @@ export function useHistoryListConfig({
           cell: (entry) => <AreaBadge area={entry.area} />,
         },
       ],
-      card: (entry) => <HistoryCard entry={entry} onOpen={open} />,
+      card: (entry) => <HistoryCard entry={entry} href={hrefOf(entry.id)} onOpen={open} />,
       pager,
       emptyText: widen ? t('list.none_widen') : t('list.none_text', { days }),
       export: 'front',
     }
-  }, [t, days, widen])
+  }, [t, days, widen, hrefOf])
 }

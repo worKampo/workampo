@@ -46,11 +46,12 @@ export function PersonCard({
           {...(canPop() && { popover: 'manual' as const })}
           onClick={(event) => event.stopPropagation()}
           className={cx(
-            'fixed inset-auto z-50 m-0 w-person-card cursor-default overflow-visible rounded-xl border border-border bg-surface p-4 text-start text-sm font-normal whitespace-normal text-text-1 shadow-(--shadow-pop) outline-none',
-            'menu-side motion-safe:animate-menu',
+            'fixed inset-auto z-50 m-0 max-h-(--person-card-max) w-person-card cursor-default flex-col overflow-visible rounded-xl border border-border bg-surface text-start text-sm font-normal whitespace-normal text-text-1 shadow-(--shadow-pop) outline-none',
+            'flex menu-side motion-safe:animate-menu',
           )}
         >
-          {children}
+          {/* What scrolls is inside: the card itself holds the tooltip of its copy button, which may not be cut. */}
+          <div className="min-h-0 overflow-y-auto overscroll-contain p-4">{children}</div>
         </div>
       )}
     </span>

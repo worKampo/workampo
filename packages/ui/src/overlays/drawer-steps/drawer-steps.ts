@@ -19,8 +19,8 @@ export function useDrawerSteps(
       if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return
       const target = event.target instanceof Element ? event.target : null
       if (target?.closest(TYPING)) return
-      // In a dialog over this one the keys are its own.
-      const over = target?.closest('dialog')
+      // In a dialog over this one, or in a person's card, the keys are its own.
+      const over = target?.closest('dialog, [role="dialog"]')
       if (over && over !== dialog.current) return
       const step = { k: previous, j: next }[event.key.toLowerCase()]
       if (!step) return

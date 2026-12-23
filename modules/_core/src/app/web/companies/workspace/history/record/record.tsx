@@ -26,11 +26,13 @@ export function HistoryRecord({
   id,
   items,
   onMove,
+  hrefOf,
 }: {
   slug: string
   id: string
   items: HistoryEntry[]
   onMove: (id: string) => void
+  hrefOf: (id: string) => string
 }) {
   const { t } = useTranslation('history')
   const company = useCompanyContext(slug)
@@ -77,6 +79,7 @@ export function HistoryRecord({
                 )}
                 entries={record.data?.sameRequest ?? []}
                 onOpen={onMove}
+                hrefOf={hrefOf}
               />
               {entry.actor.type === 'support' && (
                 <Text size="xs" tone="muted">

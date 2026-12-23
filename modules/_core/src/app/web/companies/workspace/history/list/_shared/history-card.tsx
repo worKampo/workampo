@@ -13,9 +13,11 @@ import { Where } from './where'
 // An entry on a phone, read as a sentence: who did what, to whom; under it, when and where.
 export function HistoryCard({
   entry,
+  href,
   onOpen,
 }: {
   entry: HistoryEntry
+  href: string
   onOpen: (id: string) => void
 }) {
   const { t, i18n } = useTranslation('history')
@@ -34,7 +36,7 @@ export function HistoryCard({
               <bdi>{personText(t, actor)}</bdi>
             </strong>
           )}{' '}
-          <NameLink href={`?entry=${entry.id}`} onOpen={() => onOpen(entry.id)} weight="normal">
+          <NameLink href={href} onOpen={() => onOpen(entry.id)} weight="normal">
             {action.charAt(0).toLocaleLowerCase(i18n.language) + action.slice(1)}
           </NameLink>{' '}
           · <bdi>{targetText(t, target)}</bdi>
