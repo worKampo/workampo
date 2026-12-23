@@ -48,7 +48,7 @@ const latest = async () => within(await drawer()).findByRole('list', { name: 'Ú
 
 describe('who has the tab', () => {
   for (const role of ['owner', 'admin'])
-    it.fails(`@id:companies-597-5 the ${role} of the company has it, third`, async () => {
+    it(`@id:companies-597-5 the ${role} of the company has it, third`, async () => {
       open({ role })
       await tab()
 
@@ -76,7 +76,7 @@ describe('who has the tab', () => {
 })
 
 describe('what the tab shows', () => {
-  it.fails('@id:companies-597-4 the latest changes of the unit, with what, when and who', async () => {
+  it('@id:companies-597-4 the latest changes of the unit, with what, when and who', async () => {
     const renamed = entry(1, { target: { type: 'unit', id: 'almacen', name: 'Almacén Norte' } })
     const { asked, router } = open({ items: [renamed] })
 
@@ -94,13 +94,13 @@ describe('what the tab shows', () => {
     expect(new URLSearchParams(router.state.location.searchStr).get('pane')).toBe('history')
   })
 
-  it.fails('@id:companies-597-4 shows 5 at most, however many there are', async () => {
+  it('@id:companies-597-4 shows 5 at most, however many there are', async () => {
     open({ items: entries(8), pane: '&pane=history' })
 
     expect(within(await latest()).getAllByRole('listitem')).toHaveLength(5)
   })
 
-  it.fails('@id:companies-597-4 says there are none in the last 30 days', async () => {
+  it('@id:companies-597-4 says there are none in the last 30 days', async () => {
     open({ items: [], pane: '&pane=history' })
 
     expect(
@@ -108,7 +108,7 @@ describe('what the tab shows', () => {
     ).toBeTruthy()
   })
 
-  it.fails('@id:companies-597-3 «Ver todo» opens the history filtered by the unit', async () => {
+  it('@id:companies-597-3 «Ver todo» opens the history filtered by the unit', async () => {
     const { asked } = open({ pane: '&pane=history' })
 
     const all = await within(await drawer()).findByRole('link', {

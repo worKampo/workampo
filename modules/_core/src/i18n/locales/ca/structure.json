@@ -140,5 +140,14 @@
     "above": "També tenen accés per una unitat de més amunt",
     "via": "Per <name>{{unit}}</name>",
     "load_error": "No s’han pogut carregar els accessos."
+  },
+  "history": {
+    "tab": "Historial",
+    "lead": "Els últims canvis aquí i en el que té a dins.",
+    "latest": "Últims canvis",
+    "loading": "Carregant els últims canvis",
+    "none": "No hi ha canvis en els últims 30 dies.",
+    "all": "Mostra-ho tot",
+    "all_label": "Mostra-ho tot: l’historial d’aquesta unitat"
   }
 }
