@@ -17,6 +17,9 @@ export type HistoryPage = {
   limit: number
 }
 
+// How many other entries of the same request a record brings, the newest ones.
+export const SAME_REQUEST = 20
+
 export type HistoryRow = {
   id: string
   createdAt: string

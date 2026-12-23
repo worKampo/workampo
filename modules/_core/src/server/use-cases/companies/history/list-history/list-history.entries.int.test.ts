@@ -67,13 +67,13 @@ describe('what an entry brings', () => {
       action: 'core.units.moved',
       area: 'core.units',
       actor: { type: 'person', userId: luis.userId, name: 'Luis', state: 'member' },
-      target: { type: 'unit', id: tree.almacenNorte.id, name: 'Almacén Norte' },
+      target: { type: 'unit', id: tree.almacenNorte.id, name: 'Almacén Norte', isRoot: false },
       changes: [
         {
           field: 'parent',
           type: 'unit',
-          before: { id: tree.sedeNorte.id, name: 'Sede Norte' },
-          after: { id: company.id, name: company.name },
+          before: { id: tree.sedeNorte.id, name: 'Sede Norte', isRoot: false },
+          after: { id: company.id, name: company.name, isRoot: true },
         },
       ],
       consequences: [
