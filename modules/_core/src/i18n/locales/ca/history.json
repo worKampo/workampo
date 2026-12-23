@@ -16,10 +16,40 @@
     "noun_plural": "canvis",
     "period": "últims {{days}} dies",
     "end": "No hi ha més canvis en els últims {{days}} dies",
-    "widen": "Amplia a 90 dies",
+    "widen": "Amplia a {{days}} dies",
     "none": "No hi ha canvis en els últims {{days}} dies",
     "none_widen": "Pot haver-hi canvis anteriors.",
-    "none_text": "Pot haver-hi canvis anteriors, però aquí es veuen els dels últims {{days}} dies."
+    "none_text": "Pot haver-hi canvis anteriors, però aquí es veuen els dels últims {{days}} dies.",
+    "period_today": "avui",
+    "end_today": "No hi ha més canvis avui",
+    "end_custom": "No hi ha més canvis en aquest període",
+    "none_today": "No hi ha canvis avui",
+    "none_custom": "No hi ha canvis en aquest període",
+    "none_custom_text": "Prova amb altres dates.",
+    "none_filtered": "Cap canvi coincideix",
+    "none_filtered_text": "Prova amb un altre període o altres filtres."
+  },
+  "filters": {
+    "period": "Període",
+    "today": "Avui",
+    "days": "Últims {{days}} dies",
+    "custom": "Personalitzat",
+    "from": "Des de",
+    "to": "Fins a",
+    "since": "Des de {{date}}",
+    "until": "Fins a {{date}}",
+    "actor": "Qui ho va fer",
+    "all": "Totes",
+    "anyone": "Tots",
+    "everything": "Tots",
+    "search_action": "Cerca una acció",
+    "search_person": "Cerca una persona",
+    "search_about": "Cerca una persona o unitat",
+    "search_unit": "Cerca una unitat",
+    "other_person": "Una altra persona",
+    "other_unit": "Una altra unitat",
+    "other_target": "Un altre",
+    "max": "Com a molt, {{count}} alhora."
   },
   "people": {
     "support": "Suport de {{appName}}",
@@ -102,6 +132,8 @@
       "unit_deactivated": "Va desactivar {{unit}}.",
       "unit_reactivated": "Va reactivar {{unit}}.",
       "other": "{{action}}: {{about}}."
-    }
+    },
+    "more_about": "Més canvis de <name>{{person}}</name>",
+    "more_in": "Més canvis a <name>{{unit}}</name>"
   }
 }

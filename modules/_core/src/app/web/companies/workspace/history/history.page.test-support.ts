@@ -90,6 +90,8 @@ export function historyApi(
   const shell = shellApi()
   return (request: Request) => {
     const { pathname, searchParams } = new URL(request.url)
+    // Who the filters offer, which the page asks for on its own.
+    if (pathname === '/api/t/northwind/history-participants') return Response.json({ items: [] })
     if (pathname !== '/api/t/northwind/history') return shell(request)
     asked.push(searchParams)
 

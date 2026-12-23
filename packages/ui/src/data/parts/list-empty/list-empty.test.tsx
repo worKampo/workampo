@@ -1,5 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { baseState, memberConfig } from '../../test-support/ui/_shared/sample.test-support'
 import { renderEmpty } from '../_shared/parts.test-support'
 
@@ -55,4 +55,21 @@ it('#395 the default of a single group is not a filter: with only it there is no
   })
 
   expect(screen.getByRole('button', { name: 'Borrar búsqueda' })).toBeTruthy()
+})
+
+it('a filter it keeps, alone, is not offered to be cleared: the wider period is', async () => {
+  const act = vi.fn<() => void>()
+  const base = memberConfig({ manyGroups: true })
+  const config = {
+    ...base,
+    filters: (base.filters ?? []).map((group) =>
+      group.id === 'period' ? { ...group, keepWhenEmpty: true } : group,
+    ),
+    pager: { more: true as const, end: { text: '', action: { label: 'Ampliar a 30 días', act } } },
+  }
+  await renderEmpty({ config, state: baseState({ f: { period: ['7d'] } }) })
+
+  expect(screen.queryByRole('button', { name: 'Borrar filtros' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Ampliar a 30 días' }))
+  expect(act).toHaveBeenCalledOnce()
 })

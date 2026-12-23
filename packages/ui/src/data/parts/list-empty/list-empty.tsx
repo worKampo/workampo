@@ -34,7 +34,10 @@ function undoOf({
 
 export function ListEmpty<Row>({ config, state, onStateChange, labels }: ListEmptyProps<Row>) {
   const searching = state.q !== ''
-  const filtering = Object.keys(effectiveFilters(config, state.f)).length > 0
+  const kept = new Set(
+    config.filters?.filter((group) => group.keepWhenEmpty).map((group) => group.id),
+  )
+  const filtering = Object.keys(effectiveFilters(config, state.f)).some((id) => !kept.has(id))
   const undo = undoOf({ state, labels, searching, filtering })
   // A list by cursor with nothing to undo can still reach further («Ampliar a 90 días»).
   const further = !undo && config.pager ? config.pager.end?.action : undefined

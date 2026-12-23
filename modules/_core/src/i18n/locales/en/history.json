@@ -16,10 +16,40 @@
     "noun_plural": "changes",
     "period": "last {{days}} days",
     "end": "No more changes in the last {{days}} days",
-    "widen": "Extend to 90 days",
+    "widen": "Extend to {{days}} days",
     "none": "No changes in the last {{days}} days",
     "none_widen": "There may be earlier changes.",
-    "none_text": "There may be earlier changes, but this page shows the last {{days}} days."
+    "none_text": "There may be earlier changes, but this page shows the last {{days}} days.",
+    "period_today": "today",
+    "end_today": "No more changes today",
+    "end_custom": "No more changes in this period",
+    "none_today": "No changes today",
+    "none_custom": "No changes in this period",
+    "none_custom_text": "Try other dates.",
+    "none_filtered": "No matching changes",
+    "none_filtered_text": "Try another period or other filters."
+  },
+  "filters": {
+    "period": "Period",
+    "today": "Today",
+    "days": "Last {{days}} days",
+    "custom": "Custom",
+    "from": "From",
+    "to": "To",
+    "since": "From {{date}}",
+    "until": "Until {{date}}",
+    "actor": "Who did it",
+    "all": "All",
+    "anyone": "Anyone",
+    "everything": "Anything",
+    "search_action": "Search for an action",
+    "search_person": "Search for a person",
+    "search_about": "Search for a person or unit",
+    "search_unit": "Search for a unit",
+    "other_person": "Another person",
+    "other_unit": "Another unit",
+    "other_target": "Something else",
+    "max": "At most {{count}} at a time."
   },
   "people": {
     "support": "{{appName}} support",
@@ -102,6 +132,8 @@
       "unit_deactivated": "Deactivated {{unit}}.",
       "unit_reactivated": "Reactivated {{unit}}.",
       "other": "{{action}}: {{about}}."
-    }
+    },
+    "more_about": "More changes to <name>{{person}}</name>",
+    "more_in": "More changes in <name>{{unit}}</name>"
   }
 }

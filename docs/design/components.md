@@ -302,7 +302,11 @@ shadcn `Card`.
 
 ### History
 
-A list of what happened to a record, the same on the web and on the phone (the person, 2026-12-20: «historial como en la web»). A dot on a vertical line, one entry per row; the action and its date always at the right, in tabular figures; under it who did it, with the [avatar](#avatars) aligned under the text; a local state («Por enviar») at the end of that line, with its [status](#status-badge) tone. More entries come with «Cargar más» ([lists](patterns.md#lists)).
+A list of what happened to a record, the same on the web and on the phone (the person, 2026-12-20: «historial como en la web»). A dot on a vertical line, one entry per row; the action and its date always at the right, in tabular figures; under it who did it, with the [avatar](#avatars) aligned under the text; a local state («Por enviar») at the end of that line, with its [status](#status-badge) tone. More entries come with «Cargar más» ([lists](patterns.md#lists)). `History` in `packages/ui` (content family, ticket 597), first used in the «Historial» tab of a unit's record, with the 5 latest entries of the last 30 days and «Ver todo»:
+
+```tsx
+<History label="Últimos cambios" items={[{ id, text, when: <time dateTime={at}>…</time>, by }]} />
+```
 
 ### Avatars
 

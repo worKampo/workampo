@@ -25,6 +25,17 @@ it('#395 the touch sheet is a modal frame: a native dialog holding the panel, wh
   expect(document.body.style.overflow).toBe('hidden')
 })
 
+it('#597 the sheet has its title beside the close button; the desktop popover has none', async () => {
+  const { unmount } = await open()
+  expect(within(sheet()).getByRole('heading', { name: 'Filtros' })).not.toBeNull()
+  unmount()
+  unstubScreen()
+
+  await renderButton()
+  fireEvent.click(screen.getByRole('button', { name: 'Filtros' }))
+  expect(within(sheet()).queryByRole('heading', { name: 'Filtros' })).toBeNull()
+})
+
 it('#395 on the sheet Esc drops the draft: nothing is applied and the sheet closes', async () => {
   const { onStateChange } = await open()
   fireEvent.click(within(sheet()).getByRole('checkbox', { name: /Propietario/ }))

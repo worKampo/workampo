@@ -74,9 +74,12 @@ describe('the record of an entry', () => {
     await waitFor(() => expect(dialog.textContent).toContain('Sede Sur›'))
     // The path is one link, to the unit's own record.
     const unitLinks = within(dialog).getAllByRole('link')
-    expect(unitLinks.map((link) => link.getAttribute('href'))).toEqual(
-      Array(2).fill('/c/northwind/structure?unit=as'),
-    )
+    expect(unitLinks.map((link) => link.getAttribute('href'))).toEqual([
+      '/c/northwind/structure?unit=as',
+      '/c/northwind/structure?unit=as',
+      // The foot of the record (ticket #597).
+      '/c/northwind/history?unit=as',
+    ])
     // Each unit of it after its own avatar.
     expect(unitLinks.map((link) => link.textContent)).toContain('SSSede Sur›ASAlmacén Sur')
     const [gains, loses] = within(
@@ -167,7 +170,11 @@ describe('the record of an entry', () => {
       expect(await within(dialog).findByText('Error 404')).toBeTruthy()
       expect(await rows()).toHaveLength(1)
       expect(paths.filter((path) => path === '/api/t/northwind/history')).toHaveLength(1)
-      expect(paths.filter((path) => /otra|units|history\/./.test(path))).toEqual([])
+      // Only what the filters offer, once each: one more would be the address' own.
+      expect(paths.filter((path) => /otra|units|history./.test(path)).sort()).toEqual([
+        '/api/t/northwind/history-participants',
+        '/api/t/northwind/units',
+      ])
     },
   )
 
@@ -203,5 +210,53 @@ describe('the record of an entry', () => {
     const same = await within(dialog).findByRole('region', { name: 'Del mismo acceso del soporte' })
     await userEvent.click(within(same).getByRole('link', { name: 'Renombró la unidad' }))
     await waitFor(() => expect(dialog.textContent).toContain('Cambió el nombre'))
+  })
+})
+
+// Ticket #597: the foot of the record leads to the history of that person or unit.
+describe('the links at the foot of a record', () => {
+  const removal = (person_: Record<string, unknown>, units: Record<string, unknown>[]) =>
+    entry(1, {
+      action: 'core.members.removed',
+      area: 'core.members',
+      target: { type: 'member', ...person_ },
+      units,
+    })
+  const href = (link: HTMLElement) => new URL(link.getAttribute('href') ?? '', 'https://app.test')
+  const openFirst = (items: Record<string, unknown>[]) => open(recordsApi({ items }), '?entry=e1')
+
+  it('@id:companies-597-6 «Más cambios de» the person and «en» the first unit that is not the root', async () => {
+    const { router } = openFirst([
+      removal(person('Pablo Ruiz', 'left'), [ROOT, unit('fin', 'Finanzas'), unit('al', 'Almacén')]),
+    ])
+    const drawer = await record()
+
+    const inUnit = await within(drawer).findByRole('link', { name: 'Más cambios en Finanzas' })
+    expect(href(inUnit).pathname).toBe('/c/northwind/history')
+    expect(href(inUnit).searchParams.get('unit')).toBe('fin')
+    const ofPerson = within(drawer).getByRole('link', { name: 'Más cambios de Pablo Ruiz' })
+    expect(href(ofPerson).searchParams.get('about')).toBe('u-Pablo Ruiz')
+    expect(within(drawer).queryByRole('link', { name: 'Más cambios en Almacén' })).toBeNull()
+
+    await userEvent.click(ofPerson)
+    await waitFor(() =>
+      expect(router.state.location.search).toMatchObject({ about: 'u-Pablo Ruiz' }),
+    )
+  })
+
+  it('@id:companies-597-6 a deleted account has no «Más cambios de»', async () => {
+    openFirst([removal(person(null, 'deleted'), [unit('fin', 'Finanzas')])])
+    const drawer = await record()
+
+    await within(drawer).findByRole('link', { name: 'Más cambios en Finanzas' })
+    expect(within(drawer).queryByRole('link', { name: /^Más cambios de/ })).toBeNull()
+  })
+
+  it('@id:companies-597-6 a change on the whole company has no «Más cambios en»', async () => {
+    openFirst([removal(person('Pablo Ruiz'), [ROOT])])
+    const drawer = await record()
+
+    await within(drawer).findByRole('link', { name: 'Más cambios de Pablo Ruiz' })
+    expect(within(drawer).queryByRole('link', { name: /^Más cambios en/ })).toBeNull()
   })
 })

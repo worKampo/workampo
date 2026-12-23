@@ -1,22 +1,22 @@
 import { type SQL, sql } from 'drizzle-orm'
 import type { HistoryFilters } from '#domain/companies/history/history-sources/history-sources'
-import type { MembershipStatus } from '#domain/companies/permissions/membership/membership'
 import { units } from '#server/db/schema/shard.d1'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
 import {
+  ACTOR,
   entryColumns,
   type HistoryPage,
+  memberColumns,
   oneOf,
   order,
   parsed,
   SAME_REQUEST,
+  TARGET,
   within,
 } from './history-page.d1.repo'
 
 // Without statistics SQLite would take the index of dates for every filter, so each query names its own.
 const DATE = sql.raw('INDEXED BY idx_core_audit_events__tenant_id_created_at')
-const TARGET = sql.raw('INDEXED BY idx_core_audit_events__tenant_id_target_id_created_at')
-const ACTOR = sql.raw('INDEXED BY idx_core_audit_events__tenant_id_actor_id_created_at')
 const ACTION = sql.raw('INDEXED BY idx_core_audit_events__tenant_id_action_created_at')
 const REQUEST = sql.raw('INDEXED BY idx_core_audit_events__tenant_id_request_id')
 const UNIT = sql.raw('INDEXED BY idx_core_audit_event_units__tenant_id_unit_id_created_at')
@@ -33,12 +33,6 @@ const touchedColumns = {
 const touchedBy = (page: SQL): SQL => sql`(${page}) e
   CROSS JOIN core_audit_event_units u ON u.event_id = e.id
   LEFT JOIN core_units t ON t.id = u.unit_id AND t.tenant_id = u.tenant_id`
-
-const memberColumns = {
-  userId: sql<string>`m.user_id`.as('user_id'),
-  name: sql<string | null>`m.name`.as('name'),
-  status: sql<MembershipStatus>`m.status`.as('status'),
-}
 
 type Read = HistoryPage & { filters: HistoryFilters }
 

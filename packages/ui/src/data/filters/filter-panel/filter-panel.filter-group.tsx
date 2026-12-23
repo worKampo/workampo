@@ -1,9 +1,25 @@
-import { useState } from 'react'
+import { type ReactNode, useId, useState } from 'react'
+import { plain } from '../../../_shared/plain'
 import { Checkbox } from '../../../forms/forms'
-import type { ListFilterGroup } from '../../config/_shared/list-config'
+import type { ListFilterGroup, ListFilterOption } from '../../config/_shared/list-config'
 import { DataIcons } from '../../data-icons'
 import type { DataListLabels } from '../../data-list/data-list.types'
-import { chosenOf, type Draft, hasSearch, withValue } from './filter-panel.filter-model'
+import { EMPTY_RANGE } from '../../state/list-state/list-state'
+import {
+  chosenOf,
+  type Draft,
+  hasSearch,
+  isRange,
+  optionLabel,
+  withValue,
+} from './filter-panel.filter-model'
+import { RangeFields } from './filter-panel.range-fields'
+
+const PICK =
+  'flex min-h-8 cursor-pointer items-center gap-2 rounded-lg px-1 text-body hover:bg-text/7 pointer-coarse:min-h-11'
+
+// How far in a unit goes, a step for each one above it.
+const STEP_PX = 16
 
 // One filter's options: checkboxes, or radios in a group of one choice; a search over 6 options and a box that scrolls.
 export function FilterGroup<Row>({
@@ -21,12 +37,23 @@ export function FilterGroup<Row>({
   labels: DataListLabels
   title?: boolean
 }) {
+  const id = useId()
   const [query, setQuery] = useState('')
-  const needle = query.trim().toLowerCase()
-  const options = group.options.filter((option) => option.label.toLowerCase().includes(needle))
+  // What was chosen when it opened and is no option goes first: unchecked, it stays to be checked again.
+  const [unlisted] = useState(() => unlistedOf(group, draft))
+  const needle = plain(query.trim())
+  // The options may arrive with the group open, and bring one of those.
+  const missing = unlisted
+    .filter((value) => !isOption(group, value))
+    .map((value) => ({ value, label: optionLabel(group, value) }))
+  const options: ListFilterOption[] = [...missing, ...group.options].filter((option) =>
+    plain(option.label).includes(needle),
+  )
   const chosen = chosenOf(group, draft)
+  const full = group.max !== undefined && chosen.length >= group.max.values
   const radio = group.single !== undefined
   const picked = radio ? (draft[group.id]?.[0] ?? group.single?.def) : undefined
+  const inRange = isRange(group, draft)
   const pick = (value: string, on: boolean) => onDraft(withValue({ group, draft, value, on }))
 
   return (
@@ -56,31 +83,95 @@ export function FilterGroup<Row>({
             // biome-ignore lint/a11y/noLabelWithoutControl: the checkbox is this package's own input.
             <label
               key={option.value}
-              className="flex min-h-8 cursor-pointer items-center gap-2 rounded-lg px-1 text-body hover:bg-text/7 pointer-coarse:min-h-11"
+              className={PICK}
+              {...(option.depth &&
+                !needle && { style: { paddingInlineStart: 4 + option.depth * STEP_PX } })}
             >
               {radio ? (
-                <input
-                  type="radio"
-                  name={group.id}
+                <Radio
+                  group={group.id}
                   checked={picked === option.value}
-                  onChange={() => pick(option.value, true)}
-                  className="size-4 shrink-0 cursor-pointer appearance-none rounded-full border border-field-border bg-field-bg checked:border-4 checked:border-ui checked:bg-on-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui"
+                  onPick={() => pick(option.value, true)}
                 />
               ) : (
                 <Checkbox
                   checked={chosen.includes(option.value)}
+                  disabled={full && !chosen.includes(option.value)}
                   onCheckedChange={(on) => pick(option.value, on)}
+                  aria-describedby={option.under && !needle ? `${id}-${option.value}` : undefined}
                 />
               )}
               {option.avatar}
-              {option.badge ?? <span className="flex-1">{option.label}</span>}
+              {option.badge ?? (
+                <Name under={needle ? option.under : undefined}>{option.label}</Name>
+              )}
+              {/* What is above it, for who hears the options and does not see the indent. */}
+              {option.under && !needle && (
+                <span id={`${id}-${option.value}`} hidden>
+                  {option.under}
+                </span>
+              )}
               {count !== undefined && (
                 <span className="ms-auto text-text-2 tabular-nums">{count}</span>
               )}
             </label>
           )
         })}
+        {group.range && !needle && (
+          // biome-ignore lint/a11y/noLabelWithoutControl: the radio is the one below.
+          <label className={PICK}>
+            <Radio group={group.id} checked={inRange} onPick={() => pick(EMPTY_RANGE, true)} />
+            <Name>{group.range.label}</Name>
+          </label>
+        )}
       </div>
+      {/* There while empty too, or a screen reader would not say what arrives. */}
+      <p role="status" className="m-0 px-1 text-xs text-text-2 empty:sr-only">
+        {full && group.max?.text}
+      </p>
+      {group.range && inRange && (
+        <RangeFields
+          texts={group.range}
+          value={picked ?? EMPTY_RANGE}
+          onChange={(value) => pick(value, true)}
+        />
+      )}
     </fieldset>
+  )
+}
+
+const isOption = <Row,>(group: ListFilterGroup<Row>, value: string) =>
+  group.options.some((option) => option.value === value)
+
+const unlistedOf = <Row,>(group: ListFilterGroup<Row>, draft: Draft): string[] =>
+  group.single ? [] : chosenOf(group, draft).filter((value) => !isOption(group, value))
+
+// What people wrote, in any direction. `under` is what is above it, for two with the same name.
+function Name({ children, under }: { children: ReactNode; under?: string | undefined }) {
+  return (
+    <span className="flex min-w-0 flex-1 flex-col">
+      <bdi>{children}</bdi>
+      {under && <bdi className="truncate text-xs text-text-2">{under}</bdi>}
+    </span>
+  )
+}
+
+function Radio({
+  group,
+  checked,
+  onPick,
+}: {
+  group: string
+  checked: boolean
+  onPick: () => void
+}) {
+  return (
+    <input
+      type="radio"
+      name={group}
+      checked={checked}
+      onChange={onPick}
+      className="size-4 shrink-0 cursor-pointer appearance-none rounded-full border border-field-border bg-field-bg checked:border-4 checked:border-ui checked:bg-on-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui"
+    />
   )
 }

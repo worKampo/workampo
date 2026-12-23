@@ -25,5 +25,10 @@
   },
   "access": {
     "_screen": "The «Accesos» tab of a unit's record: who has access only here (first five, search, «Ver N más») and who reaches it from a unit above."
+  },
+  "history": {
+    "_screen": "The tab «Historial» of a unit's record: its latest changes, and those of the units inside it.",
+    "latest": "Accessible name of the list.",
+    "all": "Button to the whole history, filtered by this unit. `all_label`, its accessible name, starts with this same text."
   }
 }

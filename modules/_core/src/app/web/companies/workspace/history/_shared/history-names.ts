@@ -14,15 +14,18 @@ const AREAS = {
 } as const
 
 // The short verb of what was done, the text the event's module declares. An event no module declares any more (or not
-// yet in this version of the web) still has its line.
+// yet in this version of the web) still has its line. The address brings actions and areas too: only the names listed
+// count, not what every object has (`toString`).
 export function actionText(t: T, action: string): string {
-  const event = (coreAuditEvents as Texts)[action]
+  const event = Object.hasOwn(coreAuditEvents, action)
+    ? (coreAuditEvents as Texts)[action]
+    : undefined
 
   return event ? t(event.textKey as 'events.unit_moved') : t('events.other')
 }
 
 export function areaText(t: T, area: string): string {
-  return area in AREAS ? t(AREAS[area as keyof typeof AREAS]) : t('areas.other')
+  return Object.hasOwn(AREAS, area) ? t(AREAS[area as keyof typeof AREAS]) : t('areas.other')
 }
 
 // A deleted account has no name left; someone still here, or who left, may never have given one.
