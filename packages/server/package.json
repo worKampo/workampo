@@ -20,6 +20,7 @@
     "./http/client-version/client-version-log": "./src/http/client-version/_shared/client-version-log.ts",
     "./http/cloudflare-request-origin": "./src/http/_shared/cloudflare-request-origin.ts",
     "./http/create-app": "./src/http/_shared/create-app.ts",
+    "./http/cursor-query": "./src/http/cursor-query/cursor-query.ts",
     "./http/list-query": "./src/http/list-query/list-query.ts",
     "./http/problem-json": "./src/http/problem-json/problem-json.ts",
     "./http/request-id": "./src/http/request-id/request-id.ts",
