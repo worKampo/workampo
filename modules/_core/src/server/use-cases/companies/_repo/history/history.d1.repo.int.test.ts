@@ -142,7 +142,7 @@ describe('the index each filter reads by', () => {
     expect(plan).toContainEqual(
       byIndex(`${EVENTS}_actor_id_created_at`, ofPeriod('actor_id=? AND ')),
     )
-    expect(plan).toContainEqual(expect.stringMatching(/SEARCH u .*event_id=\? AND unit_id=\?/))
+    expect(plan).toContainEqual(expect.stringMatching(/SEARCH u .*\(event_id=\?\)/))
   })
 
   it.each([

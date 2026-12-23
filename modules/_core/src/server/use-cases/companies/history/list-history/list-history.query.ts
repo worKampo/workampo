@@ -12,6 +12,9 @@ export type HistoryQuery = {
 
 const DEFAULT_PERIOD_MS = 30 * 24 * 60 * 60 * 1000
 
+// Values of one filter, more than anyone picks on a screen.
+const MAX_VALUES = 100
+
 // One instant or none, written as the entries keep theirs, which compare as text.
 const instant = z
   .array(z.iso.datetime())
@@ -21,6 +24,11 @@ const instant = z
 // Always a period, the last 30 days when none is given: a rare filter reads the whole history only when asked to.
 export const historyQuerySchema = cursorQuerySchema(historyList).transform(
   ({ pageSize, sort, cursor, filters }, context): HistoryQuery => {
+    const crowded = Object.entries(filters).find(([, values]) => values.length > MAX_VALUES)
+    if (crowded) {
+      context.addIssue({ code: 'custom', path: [`f.${crowded[0]}`], message: 'invalid' })
+      return z.NEVER
+    }
     const { from = [], to = [] } = filters
     const [start, end] = [instant.safeParse(from), instant.safeParse(to)]
     if (!start.success || !end.success) {

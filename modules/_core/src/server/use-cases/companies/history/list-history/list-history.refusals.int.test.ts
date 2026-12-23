@@ -17,6 +17,9 @@ const INVALID = { status: 400, code: 'companies.invalid_request' }
 const NOTHING = { items: [], nextCursor: null }
 const TWO_INSTANTS = '2026-12-01T10:00:00.000Z,2026-12-02T10:00:00.000Z'
 
+const manyValues = (count: number) =>
+  Array.from({ length: count }, (_, index) => `value-${index}`).join(',')
+
 const REFUSED: [string, Record<string, string>][] = [
   ['a cursor that is not one', { cursor: 'not-a-cursor' }],
   ['a cursor of valid base64 with something else inside', { cursor: btoa('{"a":1}') }],
@@ -25,6 +28,7 @@ const REFUSED: [string, Record<string, string>][] = [
   ['a day without its time', { 'f.from': '2026-12-01' }],
   ['two starts', { 'f.from': TWO_INSTANTS }],
   ['two ends', { 'f.to': TWO_INSTANTS }],
+  ['more than 100 values of one filter', { 'f.targetId': manyValues(101) }],
   ['a page size of zero', { pageSize: '0' }],
   ['a filter that does not exist', { 'f.reason': 'x' }],
   ['a page number', { page: '2' }],

@@ -104,8 +104,9 @@ function pageOf({ tenantId, filters, limit, ...page }: Read): SQL {
   }
 
   if (unitIds.length > 0)
+    // `+` keeps the index to the entry: it touches few units, and the filter may name many.
     checks.push(sql`EXISTS (SELECT 1 FROM core_audit_event_units u
-      WHERE u.event_id = e.id AND u.tenant_id = ${tenantId} AND ${oneOf(sql`u.unit_id`, unitIds)})`)
+      WHERE u.event_id = e.id AND +u.tenant_id = ${tenantId} AND ${oneOf(sql`+u.unit_id`, unitIds)})`)
   const position = { at: sql`e.created_at`, id: sql`e.id` }
 
   return sql`SELECT ${PAGE} FROM core_audit_events e ${leadOf(filters)}
@@ -119,10 +120,10 @@ function leadOf({ targetIds, actorIds, actions }: HistoryFilters): SQL {
   return actions.length > 0 ? ACTION : DATE
 }
 
-// Every event of `core.units` starts with `core.units.`, and `/` is the character after the dot.
-const inAreas = (areas: readonly string[]): SQL =>
-  sql`EXISTS (SELECT 1 FROM json_each(${JSON.stringify(areas)}) a
-    WHERE e.action >= a.value || '.' AND e.action < a.value || '/')`
+// The area of an event is its key up to the second dot, as `areaOf` says. Compared whole, the list is read once and
+// not for every row.
+const inAreas = (areas: readonly string[]): SQL => sql`substr(e.action, 1, instr(e.action, '.')
+  + instr(substr(e.action, instr(e.action, '.') + 1), '.') - 1) IN (SELECT value FROM json_each(${JSON.stringify(areas)}))`
 
 // The user ids a page names: who did each change, who it is about, who gained or lost access, and the people
 // among its values.
