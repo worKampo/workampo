@@ -1390,7 +1390,7 @@ Rule: Una empresa tiene un límite de cambios seguidos en su estructura: crear, 
 
   @id:companies-75-12
   Example: Lo que no llega a cambiar la estructura no cuenta para el límite
-    Given alguien sin permiso pide un cambio, la misma creación se repite o el nombre ya está cogido
+    Given alguien sin permiso pide un cambio, la misma creación se repite, el nombre ya está cogido, se guarda el mismo nombre o tipo, o se reactiva una unidad con la de encima desactivada
     Then el límite de cambios de "Northwind" sigue igual
 ```
 

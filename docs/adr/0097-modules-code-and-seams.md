@@ -111,3 +111,7 @@ Decided by the person on 2026-12-08 (ticket 330). Each seam is the one channel f
 - More packages and one more folder level; the agents' path checks (`docs/procedures/critical-paths.md`, `AGENTS.md`) follow the modules.
 - Tickets 75 and PRD 16 build their part with the names and the order of this ADR; if they find a reason to differ, it is a stop and an Update here. Each seam is decided as a rule, not as code: the exact shape of `module.ts` and of the gates' exports is the first module's ticket to write, within these rules.
 - Renaming the core's tables needed a documented exception to [ADR-0033](0033-expand-contract-migrations.md) during one deploy window, accepted because there were no customers yet; after it, ADR-0033 applies strictly.
+
+## Updates
+
+- 2026-12-23 (ticket 75): point 6.6 says the history as built. A module declares its events with `defineAuditEvents` and its repo writes the change and its entries with `writeWithHistory`, in one `batch()`, instead of adding a statement the core returns: the entry goes in on the very condition of its change. How the gates open it to another module comes with the first one (point 7.3).

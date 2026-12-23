@@ -157,6 +157,34 @@ describe('the limit of changes of a structure', () => {
     expect((await api(rename)).status).toBe(200)
     expect((await api(renameTo(tree.almacenSur.id, 'Almacén Sur 3'))).status).toBe(429)
   })
+
+  it('@id:companies-75-12 the values a unit already has do not count, and answer the same at the limit', async () => {
+    const { company, tree, luis } = await northwind()
+    const { id } = tree.almacenSur
+    const api = limitedApi(luis.token, { slug: company.slug, limit: 1 })
+    const same = { method: 'PATCH', path: `/${id}`, body: { name: 'Almacén Sur', kind: 'Área' } }
+
+    for (let times = 0; times < 2; times++) expect((await api(same)).status).toBe(200)
+    expect((await api(renameTo(id, 'Almacén Sur 2'))).status).toBe(200)
+    expect((await api(renameTo(id, 'Almacén Sur 2'))).status).toBe(200)
+    expect((await api(renameTo(id, 'Almacén Sur 3'))).status).toBe(429)
+  })
+
+  it('@id:companies-75-12 reactivating a unit under one that is off is refused and does not count', async () => {
+    const { company, tree, luis, activation } = await northwind()
+    expect((await activation.deactivate(tree.sedeNorte.id)).status).toBe(200)
+    // Turning the branch off was the first change; one more fits.
+    const api = limitedApi(luis.token, { slug: company.slug, limit: 2 })
+    const reactivate = { method: 'POST', path: `/${tree.almacenNorte.id}/reactivate` }
+
+    for (let times = 0; times < 2; times++)
+      await expectProblem(await api(reactivate), {
+        status: 409,
+        code: 'companies.unit_inactive_parent',
+      })
+    expect((await api(renameTo(tree.almacenSur.id, 'Almacén Sur 2'))).status).toBe(200)
+    expect((await api(renameTo(tree.almacenSur.id, 'Almacén Sur 3'))).status).toBe(429)
+  })
 })
 
 const newKey = () => crypto.randomUUID()

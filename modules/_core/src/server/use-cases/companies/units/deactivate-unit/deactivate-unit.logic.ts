@@ -143,8 +143,12 @@ export async function reactivateUnit(
   },
 ) {
   const place = await activationPlace(env, { company, access, id })
-  const { scope, unit } = place
-  if (!unit.isActive) await countChange(env, { tenantId: company.tenantId, area: 'units', limit })
+  const { scope, tree, unit } = place
+  if (!unit.isActive) {
+    const parent = tree.units.find((row) => row.id === unit.parentId)
+    if (parent && !parent.isActive) throw new CompaniesError('companies.unit_inactive_parent')
+    await countChange(env, { tenantId: company.tenantId, area: 'units', limit })
+  }
   const written = await (await unitActivationRepo(env, company.shardId)).reactivate({
     tenantId: company.tenantId,
     unit,

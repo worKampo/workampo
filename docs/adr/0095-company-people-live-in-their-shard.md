@@ -52,3 +52,7 @@ Decided by the person on 2026-12-13 («me gusta lo que planteas de opción C …
 - Bad: the company switcher depends on two copied fields in the index (status, main role) that must follow every status and access change.
 - Neutral: [ADR-0010](0010-shard-1-from-v1.md) and [ADR-0077](0077-database-engines-behind-the-repos.md) stay as they are; this decides which tables go to which side of the line ADR-0010 drew.
 - Tickets that follow this decision: 303 (company name and logo), 407 (unit picker), 394 (list rule), 410 to 414 (members and invitations in the shard), 447 (main role from the index), 75 (history in the shard), 325 (email change as its own flow), 430 to 432 (export and erasure), 336 and 342 (backoffice reads).
+
+## Updates
+
+- 2026-12-23 (agreement 1 of the data design of PRD 71; the person, 2026-12-21: «acepto todo»; ticket 75): point 8 names the table as built, `core_audit_events`, and says what `DB_GLOBAL` keeps: only what support does in a company, with its `tenant_id`.
