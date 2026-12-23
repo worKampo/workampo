@@ -205,3 +205,51 @@ describe('the record of an entry', () => {
     await waitFor(() => expect(dialog.textContent).toContain('Cambió el nombre'))
   })
 })
+
+// Ticket #597: the foot of the record leads to the history of that person or unit.
+describe('the links at the foot of a record', () => {
+  const removal = (person_: Record<string, unknown>, units: Record<string, unknown>[]) =>
+    entry(1, {
+      action: 'core.members.removed',
+      area: 'core.members',
+      target: { type: 'member', ...person_ },
+      units,
+    })
+  const href = (link: HTMLElement) => new URL(link.getAttribute('href') ?? '', 'https://app.test')
+  const openFirst = (items: Record<string, unknown>[]) => open(recordsApi({ items }), '?entry=e1')
+
+  it.fails('@id:companies-597-6 «Más cambios de» the person and «en» the first unit that is not the root', async () => {
+    const { router } = openFirst([
+      removal(person('Pablo Ruiz', 'left'), [ROOT, unit('fin', 'Finanzas'), unit('al', 'Almacén')]),
+    ])
+    const drawer = await record()
+
+    const inUnit = await within(drawer).findByRole('link', { name: 'Más cambios en Finanzas' })
+    expect(href(inUnit).pathname).toBe('/c/northwind/history')
+    expect(href(inUnit).searchParams.get('unit')).toBe('fin')
+    const ofPerson = within(drawer).getByRole('link', { name: 'Más cambios de Pablo Ruiz' })
+    expect(href(ofPerson).searchParams.get('about')).toBe('u-Pablo Ruiz')
+    expect(within(drawer).queryByRole('link', { name: 'Más cambios en Almacén' })).toBeNull()
+
+    await userEvent.click(ofPerson)
+    await waitFor(() =>
+      expect(router.state.location.search).toMatchObject({ about: 'u-Pablo Ruiz' }),
+    )
+  })
+
+  it.fails('@id:companies-597-6 a deleted account has no «Más cambios de»', async () => {
+    openFirst([removal(person(null, 'deleted'), [unit('fin', 'Finanzas')])])
+    const drawer = await record()
+
+    await within(drawer).findByRole('link', { name: 'Más cambios en Finanzas' })
+    expect(within(drawer).queryByRole('link', { name: /^Más cambios de/ })).toBeNull()
+  })
+
+  it.fails('@id:companies-597-6 a change on the whole company has no «Más cambios en»', async () => {
+    openFirst([removal(person('Pablo Ruiz'), [ROOT])])
+    const drawer = await record()
+
+    await within(drawer).findByRole('link', { name: 'Más cambios de Pablo Ruiz' })
+    expect(within(drawer).queryByRole('link', { name: /^Más cambios en/ })).toBeNull()
+  })
+})
