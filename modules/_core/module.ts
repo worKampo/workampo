@@ -18,7 +18,7 @@ const actions = defineActions(id, {
   'core.company.delete': 'company',
 })
 
-// What the core writes in the company history (#75), each event with what it is about and its text. The ticket that
+// What the core writes in the company history, each event with what it is about and its text. The ticket that
 // builds a change declares its event here.
 const auditEvents = defineAuditEvents(id, {
   'core.company.created': { target: 'company', textKey: 'history:events.company_created' },
