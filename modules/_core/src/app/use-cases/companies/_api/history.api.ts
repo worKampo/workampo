@@ -4,6 +4,17 @@ import { send } from '../../_shared/api-error/api-error'
 // What the page asks for: the order, how many each time and since when (an instant; the API's last 30 days without it).
 export type HistoryRequest = { sort: string; pageSize: number; from?: string | undefined }
 
+export async function readHistoryEntry(
+  client: ApiClient,
+  { slug, id }: { slug: string; id: string },
+) {
+  const response = await send(() =>
+    client.api.t[':slug'].history[':id'].$get({ param: { slug, id } }),
+  )
+
+  return await response.json()
+}
+
 export async function listHistory(
   client: ApiClient,
   { slug, request, cursor }: { slug: string; request: HistoryRequest; cursor?: string | undefined },

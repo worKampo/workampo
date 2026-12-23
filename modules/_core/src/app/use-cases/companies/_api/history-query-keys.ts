@@ -5,3 +5,8 @@ import type { HistoryRequest } from './history.api'
 export const historyQueryKeys = (slug: string) => ['companies', 'history', slug] as const
 export const historyQueryKey = (slug: string, request: HistoryRequest) =>
   [...historyQueryKeys(slug), request] as const
+// Apart from the lists', which go when another order is asked.
+export const historyEntryQueryKey = (slug: string, id: string) =>
+  ['companies', 'history-entry', slug, id] as const
+export const personQueryKey = (slug: string, userId: string) =>
+  ['companies', 'person', slug, userId] as const
