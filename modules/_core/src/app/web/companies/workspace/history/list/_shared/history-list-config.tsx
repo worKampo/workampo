@@ -1,55 +1,68 @@
-import type { ListConfig, ListPagerConfig } from '@workampo/ui/data'
+import type { ListConfig, ListFilterGroup, ListPagerConfig } from '@workampo/ui/data'
 import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
-import { historyList } from '#domain/companies/history/_shared/history-list'
 import { NameLink } from '../../../../../_shared/layout/_shared/name-link'
 import { AreaBadge } from '../../_shared/area-badge'
-import { actionText } from '../../_shared/history-names'
+import { actionText, type T } from '../../_shared/history-names'
+import { When } from '../../_shared/when'
+import { Who } from '../../_shared/who'
+import { rangeText, widerThan } from '../../history.period'
+import { historyPageList } from '../../history.search'
 import { About } from './about'
 import { HistoryCard } from './history-card'
-import { When } from './when'
 import { Where } from './where'
-import { Who } from './who'
 
-// The table of the history: read-only, by date in both ways and by nothing else, since it is read by cursor. Its filters
-// come with ticket #597.
+// The table of the history: read-only, by date in both ways and by nothing else, since it is read by cursor.
 export function useHistoryListConfig({
-  days,
-  widen,
+  period,
+  filtered,
+  filters,
+  onWiden,
   onOpen,
   hrefOf,
 }: {
-  days: number
-  // Undefined once the period is the widest.
-  widen: (() => void) | undefined
-  // The record of an entry: a new function on each draw, so it is read when it is pressed.
+  period: string
+  // By something else than the period.
+  filtered: boolean
+  filters: ListFilterGroup<HistoryEntry>[]
+  // These two are new functions on each draw, so they are read when they are pressed.
+  onWiden: (period: string) => void
   onOpen: (id: string) => void
   hrefOf: (id: string) => string
 }): ListConfig<HistoryEntry> {
-  const { t } = useTranslation('history')
-  const opener = useRef(onOpen)
+  const { t, i18n } = useTranslation('history')
+  const { language } = i18n
+  const latest = useRef({ onOpen, onWiden })
   useEffect(() => {
-    opener.current = onOpen
+    latest.current = { onOpen, onWiden }
   })
 
   return useMemo(() => {
-    const open = (id: string) => opener.current(id)
+    const open = (id: string) => latest.current.onOpen(id)
+    const texts = periodTexts(t, { period, language })
+    const wider = widerThan(period)
     const pager: ListPagerConfig = {
       more: true,
-      tail: t('list.period', { days }),
+      tail: texts.tail,
       end: {
-        text: t('list.end', { days }),
-        ...(widen && { action: { label: t('list.widen'), act: widen } }),
+        text: texts.end,
+        ...(wider && {
+          action: {
+            label: t('list.widen', { days: wider }),
+            act: () => latest.current.onWiden(wider),
+          },
+        }),
       },
     }
 
     return {
-      spec: historyList,
+      spec: historyPageList,
+      filters,
       noun: {
         one: t('list.noun_singular'),
         many: t('list.noun_plural'),
-        none: t('list.none', { days }),
+        none: filtered ? t('list.none_filtered') : texts.none,
       },
       rowId: (entry) => entry.id,
       columns: [
@@ -94,8 +107,35 @@ export function useHistoryListConfig({
       ],
       card: (entry) => <HistoryCard entry={entry} href={hrefOf(entry.id)} onOpen={open} />,
       pager,
-      emptyText: widen ? t('list.none_widen') : t('list.none_text', { days }),
+      emptyText: filtered ? t('list.none_filtered_text') : texts.noneText,
       export: 'front',
     }
-  }, [t, days, widen, hrefOf])
+  }, [t, language, period, filtered, filters, hrefOf])
+}
+
+// What the list says of its period: after the count, at its end and when it is empty.
+function periodTexts(t: T, { period, language }: { period: string; language: string }) {
+  const range = rangeText(t, { period, language })
+  if (range !== undefined)
+    return {
+      tail: range,
+      end: t('list.end_custom'),
+      none: t('list.none_custom'),
+      noneText: t('list.none_custom_text'),
+    }
+  if (period === '1')
+    return {
+      tail: t('list.period_today'),
+      end: t('list.end_today'),
+      none: t('list.none_today'),
+      noneText: t('list.none_widen'),
+    }
+  const days = { days: period }
+
+  return {
+    tail: t('list.period', days),
+    end: t('list.end', days),
+    none: t('list.none', days),
+    noneText: widerThan(period) ? t('list.none_widen') : t('list.none_text', days),
+  }
 }

@@ -16,10 +16,39 @@
     "noun_plural": "cambios",
     "period": "últimos {{days}} días",
     "end": "No hay más cambios en los últimos {{days}} días",
-    "widen": "Ampliar a 90 días",
+    "widen": "Ampliar a {{days}} días",
     "none": "No hay cambios en los últimos {{days}} días",
     "none_widen": "Puede haber cambios anteriores.",
-    "none_text": "Puede haber cambios anteriores, pero aquí se ven los de los últimos {{days}} días."
+    "none_text": "Puede haber cambios anteriores, pero aquí se ven los de los últimos {{days}} días.",
+    "period_today": "hoy",
+    "end_today": "No hay más cambios hoy",
+    "end_custom": "No hay más cambios en este periodo",
+    "none_today": "No hay cambios hoy",
+    "none_custom": "No hay cambios en este periodo",
+    "none_custom_text": "Prueba con otras fechas.",
+    "none_filtered": "Ningún cambio coincide",
+    "none_filtered_text": "Prueba con otro periodo u otros filtros."
+  },
+  "filters": {
+    "period": "Periodo",
+    "today": "Hoy",
+    "days": "Últimos {{days}} días",
+    "custom": "Personalizado",
+    "from": "Desde",
+    "to": "Hasta",
+    "since": "Desde {{date}}",
+    "until": "Hasta {{date}}",
+    "actor": "Quién lo hizo",
+    "all": "Todas",
+    "anyone": "Cualquiera",
+    "everything": "Todo",
+    "search_action": "Buscar una acción",
+    "search_person": "Buscar una persona",
+    "search_about": "Buscar una persona o unidad",
+    "search_unit": "Buscar una unidad",
+    "other_person": "Otra persona",
+    "other_unit": "Otra unidad",
+    "other_target": "Otro"
   },
   "people": {
     "support": "Soporte de {{appName}}",
@@ -102,6 +131,8 @@
       "unit_deactivated": "Desactivó {{unit}}.",
       "unit_reactivated": "Reactivó {{unit}}.",
       "other": "{{action}}: {{about}}."
-    }
+    },
+    "more_about": "Más cambios de <name>{{person}}</name>",
+    "more_in": "Más cambios en <name>{{unit}}</name>"
   }
 }

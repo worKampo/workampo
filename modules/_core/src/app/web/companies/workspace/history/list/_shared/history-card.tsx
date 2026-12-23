@@ -7,7 +7,7 @@ import { Stack } from '../../../../../_shared/layout/_shared/stack'
 import { actionText, personText, targetText } from '../../_shared/history-names'
 import { PersonAvatar } from '../../_shared/person-avatar'
 import { SupportBadge } from '../../_shared/support-badge'
-import { When } from './when'
+import { When } from '../../_shared/when'
 import { Where } from './where'
 
 // An entry on a phone, read as a sentence: who did what, to whom; under it, when and where.

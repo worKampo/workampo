@@ -16,6 +16,7 @@ import { actionText } from '../_shared/history-names'
 import { RecordChanges } from './record.changes'
 import { RecordConsequences } from './record.consequences'
 import { RecordFacts } from './record.facts'
+import { RecordMore } from './record.more'
 import { RecordSameRequest } from './record.same-request'
 import { sentenceOf } from './record.sentence'
 
@@ -86,6 +87,7 @@ export function HistoryRecord({
                   {t('record.by_support')}
                 </Text>
               )}
+              <RecordMore slug={slug} entry={entry} />
             </>
           )}
         </Stack>

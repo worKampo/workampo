@@ -10,3 +10,7 @@ export const historyEntryQueryKey = (slug: string, id: string) =>
   ['companies', 'history-entry', slug, id] as const
 export const personQueryKey = (slug: string, userId: string) =>
   ['companies', 'person', slug, userId] as const
+export const historyPeopleQueryKey = (slug: string) =>
+  ['companies', 'history-people', slug] as const
+export const latestChangesQueryKey = (slug: string, unitId: string) =>
+  ['companies', 'history-latest', slug, unitId] as const

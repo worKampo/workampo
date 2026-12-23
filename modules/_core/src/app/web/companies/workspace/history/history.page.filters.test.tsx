@@ -67,7 +67,7 @@ const clear = async () =>
   userEvent.click((await screen.findAllByRole('button', { name: 'Quitar filtros' }))[0] as Element)
 
 describe('the filters of the panel', () => {
-  it.fails('@id:companies-597-1 has the six filters in two levels, with 30 days and nothing chosen', async () => {
+  it('@id:companies-597-1 has the six filters in two levels, with 30 days and nothing chosen', async () => {
     open()
     const filters = await panel()
 
@@ -82,7 +82,7 @@ describe('the filters of the panel', () => {
       expect(await button(filters, name)).toBeTruthy()
   })
 
-  it.fails('@id:companies-597-1 several filters and values go to the address and to the API', async () => {
+  it('@id:companies-597-1 several filters and values go to the address and to the API', async () => {
     const { sent, address } = open()
     const filters = await panel()
     await choose(filters, { group: /^Área:/, option: /^Estructura/ })
@@ -97,7 +97,7 @@ describe('the filters of the panel', () => {
     expect(sent()['f.from']).toBeUndefined()
   })
 
-  it.fails('@id:companies-597-1 offers who did it, with support first, and about whom', async () => {
+  it('@id:companies-597-1 offers who did it, with support first, and about whom', async () => {
     const { sent } = open()
     const filters = await panel()
     await userEvent.click(await button(filters, /^Quién lo hizo:/))
@@ -117,7 +117,7 @@ describe('the filters of the panel', () => {
     )
   })
 
-  it.fails('@id:companies-597-1 «Personalizado» takes two days, and both go to the address', async () => {
+  it('@id:companies-597-1 «Personalizado» takes two days, and both go to the address', async () => {
     const { address } = open()
     const filters = await panel()
     await userEvent.click(await button(filters, /^Periodo:/))
@@ -133,7 +133,7 @@ describe('the filters of the panel', () => {
 })
 
 describe('the filters from the address', () => {
-  it.fails('@id:companies-597-2 «f.area=support» arrives applied and can be removed', async () => {
+  it('@id:companies-597-2 «f.area=support» arrives applied and can be removed', async () => {
     const { sent, address } = open('?f.area=support')
 
     expect(await trigger('Filtros: Soporte')).toBeTruthy()
@@ -144,7 +144,7 @@ describe('the filters from the address', () => {
     expect(address()['f.area']).toBeUndefined()
   })
 
-  it.fails('@id:companies-597-2 «about» arrives as «f.targetId», and the first change writes «f.*» only', async () => {
+  it('@id:companies-597-2 «about» arrives as «f.targetId», and the first change writes «f.*» only', async () => {
     const { sent, address } = open('?about=u-bea')
     await screen.findByRole('table')
     await waitFor(() => expect(sent()['f.targetId']).toBe('u-bea'))
@@ -160,7 +160,7 @@ describe('the filters from the address', () => {
     expect(address()).toEqual({})
   })
 
-  it.fails('@id:companies-597-2 «unit» arrives as «f.unitId» and can be removed', async () => {
+  it('@id:companies-597-2 «unit» arrives as «f.unitId» and can be removed', async () => {
     const { sent, address } = open('?unit=norte')
     await screen.findByRole('table')
     await waitFor(() => expect(sent()['f.unitId']).toBe('norte'))
@@ -171,7 +171,7 @@ describe('the filters from the address', () => {
     expect(address()).toEqual({})
   })
 
-  it.fails('@id:companies-597-2 a value the page does not offer is kept and can be unchecked', async () => {
+  it('@id:companies-597-2 a value the page does not offer is kept and can be unchecked', async () => {
     const { sent, address } = open('?f.actorId=u-gone')
     await screen.findByRole('table')
     await waitFor(() => expect(sent()['f.actorId']).toBe('u-gone'))
@@ -192,7 +192,7 @@ describe('the filters from the address', () => {
     expect(sent()['f.actorId']).toBeUndefined()
   })
 
-  it.fails('@id:companies-597-2 «f.period=7» and «90» ask from that many days ago', async () => {
+  it('@id:companies-597-2 «f.period=7» and «90» ask from that many days ago', async () => {
     for (const days of [7, 90]) {
       const { sent } = open(`?f.period=${days}`)
       await screen.findByRole('table')
@@ -205,7 +205,7 @@ describe('the filters from the address', () => {
     }
   })
 
-  it.fails('@id:companies-597-2 «f.period=1» asks from the local midnight of today', async () => {
+  it('@id:companies-597-2 «f.period=1» asks from the local midnight of today', async () => {
     const { sent } = open('?f.period=1')
     await screen.findByRole('table')
 
@@ -213,7 +213,7 @@ describe('the filters from the address', () => {
     expect(Date.parse(sent()['f.from'] as string)).toBe(new Date().setHours(0, 0, 0, 0))
   })
 
-  it.fails('@id:companies-597-2 a period of two local days asks for both days whole', async () => {
+  it('@id:companies-597-2 a period of two local days asks for both days whole', async () => {
     const { sent } = open('?f.period=2026-12-01..2026-12-05')
     await screen.findByRole('table')
 
@@ -224,7 +224,7 @@ describe('the filters from the address', () => {
     expect(to).toBeLessThanOrEqual(new Date(2026, 11, 6).getTime())
   })
 
-  it.fails('@id:companies-597-2 a period with only its end asks from the beginning', async () => {
+  it('@id:companies-597-2 a period with only its end asks from the beginning', async () => {
     const { sent } = open('?f.period=..2026-12-05')
     await screen.findByRole('table')
 
@@ -235,7 +235,7 @@ describe('the filters from the address', () => {
     expect(screen.queryByRole('button', { name: /^Ampliar/ })).toBeNull()
   })
 
-  it.fails('@id:companies-597-1 nothing found with a filter says so', async () => {
+  it('@id:companies-597-1 nothing found with a filter says so', async () => {
     open('?f.area=support', [])
 
     expect(await screen.findByText('Ningún cambio coincide')).toBeTruthy()
@@ -244,7 +244,7 @@ describe('the filters from the address', () => {
 })
 
 describe('widening the period', () => {
-  it.fails('@id:companies-597-2 goes today, 7, 30 and 90 days through the address, keeping the filters', async () => {
+  it('@id:companies-597-2 goes today, 7, 30 and 90 days through the address, keeping the filters', async () => {
     const { sent, address } = open('?f.period=1&f.area=support', entries(1))
     const widen = async (days: number) =>
       userEvent.click(await screen.findByRole('button', { name: `Ampliar a ${days} días` }))

@@ -7,10 +7,25 @@
     "period": "After the count: «50 cambios · últimos 30 días».",
     "about": "Header of who or what the change was made to.",
     "end": "Shown when every change of the period is on screen.",
-    "widen": "Button beside `end`, and in the empty list, that reads the last 90 days instead of 30.",
+    "widen": "Button beside `end`, and in the empty list, that reads a longer period: {{days}} is 7, 30 or 90.",
     "none": "Title of the empty list.",
     "none_widen": "Under `none` when the period can still be extended.",
-    "none_text": "Under `none` when it cannot."
+    "none_text": "Under `none` when it cannot.",
+    "period_today": "As `period`, for today only.",
+    "end_custom": "As `end`, for the days the person chose.",
+    "none_filtered": "Title of the empty list when filters other than the period are chosen.",
+    "none_filtered_text": "Under `none_filtered`."
+  },
+  "filters": {
+    "_screen": "The filters of the history: each one's name, what it says when nothing is chosen, and the placeholder of its search.",
+    "days": "A period: {{days}} is 7, 30 or 90.",
+    "custom": "A period whose two days the person chooses, in the fields `from` and `to`.",
+    "since": "The chosen period when it has only its first day.",
+    "until": "The chosen period when it has only its last day.",
+    "all": "Nothing chosen in «Área» or «Acción» (feminine).",
+    "everything": "Nothing chosen in «Sobre»: about anything.",
+    "other_person": "A chosen person the page has no name for.",
+    "other_target": "A chosen «Sobre» the page has no name for."
   },
   "people": {
     "_screen": "Who, when there is no name to show: our own support staff, an account that no longer exists, and a person who never gave a name."
@@ -57,6 +72,8 @@
       "_screen": "What happened, one sentence in the past tense whose subject, not written, is who did it. {{unit}}, {{parent}}, {{person}}, {{company}}, {{before}} and {{after}} are names the company chose.",
       "unit_moved_out": "The unit now hangs directly from the company.",
       "other": "{{action}} is one of `events`, {{about}} what it was about."
-    }
+    },
+    "more_about": "Link to the history of the person the change is about.",
+    "more_in": "Link to the history of the unit the change was in."
   }
 }
