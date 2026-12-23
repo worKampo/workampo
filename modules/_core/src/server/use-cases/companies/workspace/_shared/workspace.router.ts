@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import { requireSession } from '../../../access/require-session.middleware'
 import type { AppEnv } from '../../../env'
 import { listHistoryRoute } from '../../history/list-history/list-history.route'
+import { listPeopleRoute } from '../../history/list-people/list-people.route'
 import { readEntryRoute } from '../../history/read-entry/read-entry.route'
 import { personSummaryRoute } from '../../members/person-summary/person-summary.route'
 import { requireMember } from '../../require-member.middleware'
@@ -14,5 +15,7 @@ export const workspaceRouter = new Hono<AppEnv>()
   .route('/', readContextRoute)
   .route('/', unitsRouter)
   .route('/', listHistoryRoute)
+  // Before the entry's: `people` would be the id of one.
+  .route('/', listPeopleRoute)
   .route('/', readEntryRoute)
   .route('/', personSummaryRoute)
