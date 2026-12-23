@@ -1,11 +1,11 @@
 // @vitest-environment-options {"jsdom":{"url":"https://app.test/"}}
-import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, configure, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { initI18n } from '../../../_shared/i18n/i18n'
 import { renderApp } from '../../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../../_shared/testing/_shared/warm-app'
-import { entries, forbidden, historyApi, page } from './history.page.test-support'
+import { entries, forbidden, historyApi, notMember, page } from './history.page.test-support'
 
 // Ticket #462: going on with «Cargar más», reaching further back, and what is shown when a load fails.
 
@@ -17,7 +17,10 @@ beforeAll(async () => {
 
 warmAppBeforeAll()
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
 
 const open = (answer: ReturnType<typeof historyApi>, search = '') =>
   renderApp({ path: `/c/northwind/history${search}`, answer })
@@ -27,6 +30,8 @@ const rows = async () =>
     .getAllByRole('row')
     .slice(1)
 const more = () => screen.findByRole('button', { name: 'Cargar más' })
+// The menu also has it under «Recientes».
+const menuEntry = (name: string) => screen.getAllByRole('link', { name })[0] as HTMLElement
 const failed = () => Response.json({ error: { code: 'api.unknown' } }, { status: 400 })
 
 describe('«Cargar más»', () => {
@@ -99,6 +104,61 @@ describe('«Cargar más»', () => {
     await userEvent.click(await more())
 
     expect(await screen.findByText('No tienes acceso a esto')).toBeTruthy()
+  })
+
+  it('leaving the company meanwhile takes the rows away too', async () => {
+    open(historyApi((query) => (query.get('cursor') ? notMember() : page(entries(50), 'c50'))))
+
+    await userEvent.click(await more())
+
+    expect(await screen.findByText('Página no encontrada')).toBeTruthy()
+    expect(screen.queryByRole('table')).toBeNull()
+  })
+
+  it('the entry of the menu, from another order, starts from the top as well', async () => {
+    const asked: URLSearchParams[] = []
+    open(
+      historyApi(
+        (query) => (query.get('cursor') ? page(entries(10, 50)) : page(entries(50), 'c50')),
+        asked,
+      ),
+    )
+    await userEvent.click(await more())
+    await waitFor(async () => expect(await rows()).toHaveLength(60))
+    await userEvent.click(within(await table()).getByRole('button', { name: /Cuándo/ }))
+    await waitFor(async () => expect(await rows()).toHaveLength(50))
+
+    // A press with no hover before, which would load it.
+    fireEvent.click(menuEntry('Historial'))
+
+    await waitFor(() => expect(asked.at(-1)?.get('sort')).toBe('-createdAt'))
+    expect(asked).toHaveLength(4)
+    expect(asked.at(-1)?.get('cursor')).toBeNull()
+    await waitFor(async () => expect(await rows()).toHaveLength(50))
+  })
+})
+
+describe('coming back to the page', () => {
+  it('shows nothing from before until the API answers, which may no longer allow it', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    let allowed = true
+    open(historyApi(() => (allowed ? page(entries(2)) : forbidden())))
+    expect(await rows()).toHaveLength(2)
+
+    allowed = false
+    vi.setSystemTime(Date.now() + 60_000)
+    fireEvent.click(menuEntry('Inicio'))
+    await waitFor(() => expect(screen.queryByRole('table')).toBeNull())
+    const seen = vi.fn()
+    const watch = new MutationObserver(() => {
+      if (screen.queryAllByText('Unidad 0').length > 0) seen()
+    })
+    watch.observe(document.body, { childList: true, subtree: true })
+    fireEvent.click(menuEntry('Historial'))
+
+    expect(await screen.findByText('No tienes acceso a esto')).toBeTruthy()
+    watch.disconnect()
+    expect(seen).not.toHaveBeenCalled()
   })
 })
 

@@ -38,6 +38,8 @@ export const page = (items: Row[], nextCursor: string | null = null) =>
 
 export const forbidden = () => problem({ status: 403, code: 'companies.forbidden' })
 
+export const notMember = () => problem({ status: 404, code: 'companies.not_found' })
+
 // `answer` gets the query of each request of the history; `asked` keeps them in order.
 export function historyApi(
   answer: (query: URLSearchParams, nth: number) => Response | Promise<Response>,

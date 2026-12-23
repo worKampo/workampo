@@ -1,15 +1,19 @@
 import {
-  type InfiniteData,
+  hashKey,
   infiniteQueryOptions,
   keepPreviousData,
-  type QueryClient,
   useInfiniteQuery,
+  useQueryClient,
 } from '@tanstack/react-query'
+import { useEffect } from 'react'
 import type { ApiClient } from '../../../_shared/api-client'
 import { useApiClient } from '../../../_shared/api-client-context'
 import { ApiError } from '../../../_shared/api-error/api-error'
 import { type HistoryRequest, listHistory } from '../../_api/history.api'
 import { historyQueryKey, historyQueryKeys } from '../../_api/history-query-keys'
+
+// How long an answer of the API holds without asking again.
+const FRESH_MS = 5000
 
 type Asked = { slug: string; request: HistoryRequest }
 
@@ -21,20 +25,11 @@ export function historyQueryOptions(client: ApiClient, { slug, request }: Asked)
     initialPageParam: undefined as string | undefined,
     getNextPageParam: ({ nextCursor }) => nextCursor ?? undefined,
     // What the route has just loaded is not asked for again as the page draws.
-    staleTime: 5000,
+    staleTime: FRESH_MS,
+    // Nor kept for later: who may see the history can change, and it is shown only with the API's leave.
+    gcTime: FRESH_MS,
     // Coming back to the tab would ask again for every load on screen.
     refetchOnWindowFocus: false,
-  })
-}
-
-// A list always starts from the top: the ones kept from before with several loads are dropped, not shown whole again nor
-// asked for load by load. The one on screen stays.
-export function forgetLoads(queryClient: QueryClient, slug: string) {
-  queryClient.removeQueries({
-    queryKey: historyQueryKeys(slug),
-    type: 'inactive',
-    predicate: ({ state }) =>
-      ((state.data as InfiniteData<unknown> | undefined)?.pages.length ?? 0) > 1,
   })
 }
 
@@ -42,11 +37,35 @@ export const isForbidden = (error: unknown): boolean =>
   error instanceof ApiError && error.status === 403
 
 export function useHistory(asked: Asked) {
-  return useInfiniteQuery({
+  const { slug, request } = asked
+  const queryClient = useQueryClient()
+  const history = useInfiniteQuery({
     ...historyQueryOptions(useApiClient(), asked),
     // Another order, size or period keeps the rows on screen until its own arrive.
     placeholderData: keepPreviousData,
     // Without access any more: the page's error, as when it opens.
     throwOnError: isForbidden,
   })
+
+  // Another order starts from the top: the list before, no longer in use here, goes with every load it had. On leaving,
+  // so does this one, but not if it has just arrived: the page may be drawn twice as it opens.
+  const shown = hashKey(historyQueryKey(slug, request))
+  useEffect(() => {
+    queryClient.removeQueries({
+      queryKey: historyQueryKeys(slug),
+      type: 'inactive',
+      predicate: ({ queryHash }) => queryHash !== shown,
+    })
+  }, [queryClient, slug, shown])
+  useEffect(
+    () => () =>
+      queryClient.removeQueries({
+        queryKey: historyQueryKeys(slug),
+        type: 'inactive',
+        predicate: (query) => query.isStaleByTime(FRESH_MS),
+      }),
+    [queryClient, slug],
+  )
+
+  return history
 }
