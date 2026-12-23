@@ -2,6 +2,7 @@
 
 const isTest = (path) => /\.test\.tsx?$|\/_shared\/testing\//.test(path)
 const WEB_VIEW = /^(apps\/web\/src|modules\/[^/]+\/src\/app\/web)\/.+\.tsx$/
+const WEB_SHARED = /^(apps\/web\/src|modules\/[^/]+\/src\/app\/web)\/_shared\//
 
 // Every visible text comes from packages/i18n: JSX text that starts with a letter is written by hand.
 export function handwrittenTextErrors({ path, text }) {
@@ -33,9 +34,10 @@ export function arbitraryValueErrors({ path, text }) {
     : []
 }
 
-// A page and its pieces carry no classes of their own: they use packages/ui (or its helpers).
+// A page and its pieces carry no classes of their own: they use packages/ui (or its helpers). Only what
+// every page shares may, the web's own _shared/: a _shared/ further down holds pieces of its pages.
 export function pageClassErrors({ path, text }) {
-  if (!WEB_VIEW.test(path) || isTest(path) || /\/_shared\//.test(path)) return []
+  if (!WEB_VIEW.test(path) || isTest(path) || WEB_SHARED.test(path)) return []
   const found = text.match(/className=(["'`]|\{\s*["'`])/)
 
   return found ? [`${path}: a className written by hand; use a packages/ui component`] : []

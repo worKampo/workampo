@@ -6,8 +6,8 @@ import { CardRow } from '../../../../_shared/layout/_shared/card-row'
 import { Row } from '../../../../_shared/layout/_shared/row'
 import { RecordName } from '../../../../_shared/record/_shared/record-name'
 import { RecordSection } from '../../../../_shared/record/_shared/record-section'
-import { personText } from '../_shared/history-names'
-import { PersonAvatar } from '../_shared/person-avatar'
+import { personText } from '../../_shared/history-names'
+import { PersonAvatar } from '../../_shared/person-avatar'
 
 export function RecordConsequences({
   consequences,

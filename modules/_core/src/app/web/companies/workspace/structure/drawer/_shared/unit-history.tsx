@@ -5,9 +5,9 @@ import { Stack } from '../../../../../_shared/layout/_shared/stack'
 import { LoadError } from '../../../../../_shared/load-error'
 import { RecordButton } from '../../../../../_shared/record/_shared/record-button'
 import { RecordSkeleton } from '../../../../../_shared/record/_shared/record-skeleton'
-import { actionText, targetText } from '../../../history/_shared/history-names'
-import { When } from '../../../history/_shared/when'
-import { Who } from '../../../history/_shared/who'
+import { actionText, targetText } from '../../../_shared/history-names'
+import { When } from '../../../_shared/when'
+import { Who } from '../../../_shared/who'
 import { useLatestChanges } from './use-latest-changes'
 
 // «Historial»: the latest changes of the unit and of what it has inside. The rest is in the company's history.

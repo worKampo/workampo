@@ -4,7 +4,7 @@ import type { HistoryRecord } from '#app/use-cases/companies/history/_shared/his
 import { CardRow } from '../../../../_shared/layout/_shared/card-row'
 import { NameLink } from '../../../../_shared/layout/_shared/name-link'
 import { RecordSection } from '../../../../_shared/record/_shared/record-section'
-import { actionText, targetText, whereText } from '../_shared/history-names'
+import { actionText, targetText, whereText } from '../../_shared/history-names'
 
 // The other entries of the same request; of support's, the ones of the same access.
 export function RecordSameRequest({

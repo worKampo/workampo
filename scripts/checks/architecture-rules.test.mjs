@@ -9,6 +9,8 @@ import { test } from 'node:test'
 import { cruise } from 'dependency-cruiser'
 
 const { forbidden } = createRequire(import.meta.url)('../../.dependency-cruiser.cjs')
+const WEB = 'modules/_core/src/app/web'
+const WORKSPACE = `${WEB}/companies/workspace`
 
 // The importers `rule` refuses, of a repo where each file of `importers` imports `target`.
 async function refused(rule, { target, importers }) {
@@ -35,6 +37,59 @@ async function refused(rule, { target, importers }) {
     rmSync(baseDir, { recursive: true, force: true })
   }
 }
+
+test('a loose piece of a page is only for the files beside it, with a dot in its name or not', async () => {
+  for (const [folder, piece] of [
+    [`${WEB}/access/sign-in/code`, 'code.code-form.tsx'],
+    [`${WEB}/companies/creation/new-company`, 'new-company.form.tsx'],
+    [`${WORKSPACE}/structure`, 'structure.empty-tree.tsx'],
+    [`${WORKSPACE}/structure`, 'structure.move-dialog.tsx'],
+    [`${WORKSPACE}/structure`, 'structure-icons.tsx'],
+  ]) {
+    const others = [`${WORKSPACE}/workspace.route.ts`, `${WORKSPACE}/other/other.page.tsx`]
+    assert.deepEqual(
+      await refused('page-pieces-stay-in-their-page', {
+        target: `${folder}/${piece}`,
+        importers: [`${folder}/beside.tsx`, ...others],
+      }),
+      others.toSorted(),
+      piece,
+    )
+  }
+})
+
+test("a piece in a folder of the page is the whole page's, and no other page's nor its feature's", async () => {
+  const page = `${WORKSPACE}/company-shell`
+  const others = [
+    `${WEB}/access/sign-in/code/code.page.tsx`,
+    `${WORKSPACE}/history/history.page.tsx`,
+    `${WORKSPACE}/_shared/who.tsx`,
+    `${WORKSPACE}/workspace.route.ts`,
+  ]
+  for (const piece of [
+    '_shared/about-menu.tsx',
+    '_shared/company-switcher.tsx',
+    'record/record.facts.tsx',
+  ])
+    assert.deepEqual(
+      await refused('page-pieces-stay-in-their-page', {
+        target: `${page}/${piece}`,
+        importers: [`${page}/company-shell.page.tsx`, `${page}/list/_shared/row.tsx`, ...others],
+      }),
+      others.toSorted(),
+      piece,
+    )
+})
+
+test("what a feature shares in its _shared/ is any of its pages'", async () => {
+  assert.deepEqual(
+    await refused('page-pieces-stay-in-their-page', {
+      target: `${WORKSPACE}/_shared/who.tsx`,
+      importers: [`${WORKSPACE}/history/history.page.tsx`, `${WORKSPACE}/structure/drawer/x.tsx`],
+    }),
+    [],
+  )
+})
 
 test('only one file imports Sentry, whatever another one is called', async () => {
   const server = 'packages/server/src'

@@ -7,6 +7,9 @@ const GATES = ['domain', 'server', 'server/testing', 'app/use-cases', 'app/web']
 // The layer whose folder a gate re-exports from: server/testing's is server/.
 const GATE_LAYERS = [...new Set(GATES.map((gate) => gate.replace(/\/testing$/, '')))]
 
+// The folder of a page, <domain>/<feature>/<page>, in the web. A _shared/ in its place is the feature's.
+const PAGE_FOLDER = '(?:apps/web/src|modules/[^/]+/src/app/web)/[^_/][^/]*/[^_/][^/]*/[^_/][^/]*'
+
 module.exports = {
   forbidden: [
     {
@@ -222,11 +225,18 @@ module.exports = {
       comment:
         "A component inside a page's folder belongs to that page; shared ones move up a level (the person, 2026-11-24).",
       severity: 'error',
-      from: { path: '^(.+)/[^/]+$', pathNot: '\\.test\\.tsx?$' },
+      // $1 is the page's folder the importer is in, empty outside any page; $2, the importer's own folder.
+      from: { path: `^(?=(${PAGE_FOLDER}|))(.+)/[^/]+$`, pathNot: '\\.test\\.tsx?$' },
       to: {
-        path: '^(apps/web/src|modules/[^/]+/src/app/web)/[^_/][^/]*/[^/]+/[^/]+/[^/.]+\\.tsx$',
-        // Only its own folder: a component is no one else's, not even its feature route's.
-        pathNot: '^$1/[^/]+$',
+        path: `^${PAGE_FOLDER}/.+\\.tsx$`,
+        pathNot: [
+          // A loose piece is its own folder's only, not even its feature route's.
+          '^$2/[^/]+$',
+          // One in a folder of the page (_shared/, a piece's own) is the whole page's.
+          '^$1/.+/',
+          // The rules above cover the pages themselves.
+          '\\.page\\.tsx$',
+        ],
       },
     },
     {
