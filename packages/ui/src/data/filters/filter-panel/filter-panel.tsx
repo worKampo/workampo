@@ -83,6 +83,8 @@ export function FilterPanel<Row>({
           : 'flex w-80 max-w-full flex-col gap-3 rounded-xl border border-border bg-surface p-3 shadow-(--shadow-pop) outline-none'
       }
     >
+      {/* On the line of the sheet's ×, so it lies over no filter. */}
+      {sheet && <h2 className="pe-12 text-base font-semibold text-text">{labels.filters}</h2>}
       {two && group ? (
         <div
           data-level="filter"

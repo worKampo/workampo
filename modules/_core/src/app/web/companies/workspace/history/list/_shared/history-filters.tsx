@@ -118,12 +118,15 @@ export function useHistoryFilters({
         label: t('list.where'),
         all: t('where.company'),
         search: t('filters.search_unit'),
-        options: places.map(({ unit, depth, under }) => ({
-          value: unit.id,
-          label: unit.isRoot ? t('where.company') : unit.name,
-          depth,
-          ...(under && { under }),
-        })),
+        options: withAvatars(
+          places.map(({ unit, depth, under }) => ({
+            value: unit.id,
+            label: unit.isRoot ? t('where.company') : unit.name,
+            avatar: place(unit.name),
+            depth,
+            ...(under && { under }),
+          })),
+        ),
         nameOf: (id) =>
           items.flatMap((entry) => entry.units).find((unit) => unit.id === id)?.name ??
           t('filters.other_unit'),
