@@ -38,9 +38,7 @@ export function PersonSummary({
       {email && (
         <div className="flex items-center gap-2 text-text-2">
           {OverlaysIcons.mail}
-          <span className="min-w-0 grow truncate text-text-1" title={email.address}>
-            {email.address}
-          </span>
+          <span className="min-w-0 grow wrap-anywhere text-text-1">{email.address}</span>
           <CopyButton label={email.copyLabel} onCopy={email.onCopy} className="-my-1.5 shrink-0" />
         </div>
       )}

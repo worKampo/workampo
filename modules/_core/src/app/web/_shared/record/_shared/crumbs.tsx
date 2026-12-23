@@ -6,7 +6,11 @@ export function Crumbs({ items }: { items: { id: string; image: ReactNode; name:
     <span className="inline-flex flex-wrap items-center gap-1.5">
       {items.map(({ id, image, name }, index) => (
         <Fragment key={id}>
-          {index > 0 && <span className="text-text-2">›</span>}
+          {index > 0 && (
+            <span aria-hidden="true" className="text-text-2">
+              ›
+            </span>
+          )}
           <span className="inline-flex min-w-0 items-center gap-1.5">
             {image}
             <bdi className="group-hover:underline">{name}</bdi>

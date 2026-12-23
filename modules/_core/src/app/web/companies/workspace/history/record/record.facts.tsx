@@ -120,7 +120,7 @@ function Places({
     )
 
   return (
-    <Stack gap="sm">
+    <Stack gap="links">
       {units.map((unit, index) => (
         <RecordLink
           key={unit.id}

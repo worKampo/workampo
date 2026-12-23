@@ -1503,7 +1503,7 @@ Rule: La página Historial y su entrada en el menú son de los propietarios y de
 Rule: Cada cambio se abre en una ficha de solo lectura, que dice quién, sobre qué, dónde, qué cambió y a quién afecta
 # Se abre al pulsar la fila, que queda marcada, o la acción, y va en la dirección (`?entry=`), así que se puede compartir. El título es la acción.
 # Cuándo: la fecha y hora exactas, con el tiempo que ha pasado en el tooltip. Dónde: la ruta entera de cada unidad que toca, sin «Toda la empresa» delante, con los nombres de entonces; «Toda la empresa» si es la empresa entera.
-# Qué cambió: cada dato con su valor anterior y el nuevo, dibujados como en su pantalla (rol, estado, unidad, persona o texto); «—» si no había o ya no hay.
+# Qué cambió: cada dato con su valor anterior y el nuevo, dibujados como en su pantalla (rol, estado, unidad, persona o texto); «—» si ya no hay, y solo el nuevo si no había.
 # Consecuencias: las personas que ganan o pierden acceso, con su rol, en verde o en rojo. Sin cambios o sin consecuencias, su apartado no sale.
 # «Parte del mismo cambio»: las otras entradas de la misma petición, como mucho las 20 más recientes; cada una abre su ficha.
 # ↑ ↓ y las teclas K y J pasan a la entrada anterior y a la siguiente de la lista cargada sin cerrar la ficha. Las teclas no hacen nada mientras se escribe en un campo.

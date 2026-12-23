@@ -123,6 +123,29 @@ describe('the record of an entry', () => {
     expect(await rows()).toHaveLength(2)
   })
 
+  // The address is anybody's: what is not an id never becomes a path of the API, where `..` would read another company.
+  it.each(['', '..', '../units', '../../otra/history/e1', 'e1?x=1'])(
+    'an address with «%s» for an entry is the same 404, and asks nothing',
+    async (value) => {
+      const paths: string[] = []
+      const api = recordsApi({ items: entries(1) })
+      renderApp({
+        path: `/c/northwind/history?entry=${encodeURIComponent(value)}`,
+        answer: (request) => {
+          paths.push(new URL(request.url).pathname)
+
+          return api(request)
+        },
+      })
+
+      const dialog = await record()
+      expect(await within(dialog).findByText('Error 404')).toBeTruthy()
+      expect(await rows()).toHaveLength(1)
+      expect(paths.filter((path) => path === '/api/t/northwind/history')).toHaveLength(1)
+      expect(paths.filter((path) => /otra|units|history\/./.test(path))).toEqual([])
+    },
+  )
+
   it('a failure keeps what the list knows and offers to try again', async () => {
     let fails = true
     const [first = {}] = entries(1)

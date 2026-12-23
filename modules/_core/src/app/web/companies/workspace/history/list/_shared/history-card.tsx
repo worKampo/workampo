@@ -34,7 +34,7 @@ export function HistoryCard({
               <bdi>{personText(t, actor)}</bdi>
             </strong>
           )}{' '}
-          <NameLink href={`?entry=${entry.id}`} onOpen={() => onOpen(entry.id)} weight="medium">
+          <NameLink href={`?entry=${entry.id}`} onOpen={() => onOpen(entry.id)} weight="normal">
             {action.charAt(0).toLocaleLowerCase(i18n.language) + action.slice(1)}
           </NameLink>{' '}
           · <bdi>{targetText(t, target)}</bdi>
