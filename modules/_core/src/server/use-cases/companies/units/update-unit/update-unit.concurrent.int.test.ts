@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { unitPlacementRepo } from '../../_repo/units/unit-placement.d1.repo'
-import { asCaller, byUser, raceBefore, shardUnits } from '../units.shard.test-support'
+import { ampleLimit, asCaller, byUser, raceBefore, shardUnits } from '../units.shard.test-support'
 import {
   addMember,
   type Company,
@@ -47,6 +47,7 @@ async function rename(
   return updateUnit(racing, {
     ...(await asCaller(company, userId)),
     by: byUser(userId),
+    limit: ampleLimit,
     id,
     input: { name },
   })

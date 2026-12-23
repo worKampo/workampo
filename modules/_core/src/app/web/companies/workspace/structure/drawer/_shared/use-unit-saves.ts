@@ -29,7 +29,10 @@ export function useUnitSaves({ slug, id }: { slug: string; id: string }) {
         if (key === 'companies:errors.unit_name_taken') {
           return { status: 'invalid', error: te('companies:errors.unit_name_taken') }
         }
-        toast({ tone: 'error', text: t('record.save_failed') })
+        toast({
+          tone: 'error',
+          text: key === 'api:errors.too_many_changes' ? te(key) : t('record.save_failed'),
+        })
         return { status: 'failed' }
       }
     }

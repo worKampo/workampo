@@ -1,8 +1,9 @@
-// Errors of the HTTP layer itself, owned by no domain.
+// Errors owned by no domain: those of the HTTP layer itself and the limit of changes any domain may answer with.
 export const API_ERROR_CODES = [
   'api.malformed_json',
   'api.not_found',
   'api.body_too_large',
+  'api.too_many_changes',
   'api.unexpected',
 ] as const
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { asCaller, byUser, raceBefore, shardUnits } from '../units.shard.test-support'
+import { ampleLimit, asCaller, byUser, raceBefore, shardUnits } from '../units.shard.test-support'
 import {
   type Company,
   insertUnit,
@@ -33,6 +33,7 @@ describe('creating a unit while its name is taken', () => {
       createUnit(racing, {
         ...(await asCaller(company, owner.userId)),
         by: byUser(owner.userId),
+        limit: ampleLimit,
         idempotencyKey: crypto.randomUUID(),
         input: { parentId: tree.sedeNorte.id, name: 'Almacén Este', kind: 'Área' },
       }),

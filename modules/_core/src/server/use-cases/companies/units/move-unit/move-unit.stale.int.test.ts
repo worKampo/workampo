@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers'
 import { expectProblem } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
 import { unitActivationRepo } from '../../_repo/units/unit-activation.d1.repo'
-import { asCaller, byUser, raceBefore, shardUnits } from '../units.shard.test-support'
+import { ampleLimit, asCaller, byUser, raceBefore, shardUnits } from '../units.shard.test-support'
 import {
   type AccessPerson,
   addMember,
@@ -91,7 +91,7 @@ describe('POST /api/t/:slug/units/:id/move on a stale preview', () => {
     const racing = raceBefore(UPDATE, async () => (await activation()).reactivate(almacen))
 
     await expect(
-      moveUnit(racing, { ...place, by: byUser(owner.userId), previewMark }),
+      moveUnit(racing, { ...place, by: byUser(owner.userId), limit: ampleLimit, previewMark }),
     ).rejects.toMatchObject({ code: 'companies.unit_preview_stale' })
     const units = await shardUnits(company)
     expect(units.find((unit) => unit.id === tree.almacenNorte.id)?.parent_id).toBe(

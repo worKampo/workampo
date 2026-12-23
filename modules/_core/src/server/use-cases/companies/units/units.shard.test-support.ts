@@ -10,6 +10,9 @@ import type { Company as Caller } from './units.unit-scope.logic'
 // Who makes a change, for a repo or a use case called without its route.
 export const byUser = (userId: string) => ({ userId, requestId: 'request-1' })
 
+// A limit of changes no test gets to.
+export const ampleLimit = { perCompany: 1000, windowSeconds: 600 }
+
 export type ShardUnit = {
   id: string
   parent_id: string | null

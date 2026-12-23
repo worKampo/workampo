@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers'
 import { expectProblem } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
 import { unitActivationRepo } from '../../_repo/units/unit-activation.d1.repo'
-import { asCaller, byUser, raceBefore } from '../units.shard.test-support'
+import { ampleLimit, asCaller, byUser, raceBefore } from '../units.shard.test-support'
 import { ownCompany, seedNorthwind, unitsApi } from '../units.test-support'
 import { deactivateUnit } from './deactivate-unit.logic'
 import { previewDeactivation } from './deactivate-unit.preview.logic'
@@ -73,6 +73,7 @@ describe('POST /api/t/:slug/units/:id/deactivate on a stale preview', () => {
       deactivateUnit(racing, {
         ...caller,
         by: byUser(owner.userId),
+        limit: ampleLimit,
         id: tree.sedeNorte.id,
         previewMark,
       }),

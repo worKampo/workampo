@@ -7,6 +7,10 @@ import {
   parseUnitName,
 } from '#domain/companies/units/unit-name/unit-name'
 import type { AuditActor } from '../../../_shared/_repo/audit-event.d1.repo'
+import {
+  type ChangeLimit,
+  countChange,
+} from '../../../_shared/rate-limit/company-change/company-change'
 import { unitCreationRepo } from '../../_repo/units/unit-creation.d1.repo'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import { CompaniesError } from '../../errors'
@@ -36,12 +40,14 @@ export async function createUnit(
     company,
     access,
     by,
+    limit,
     idempotencyKey,
     input,
   }: {
     company: Company
     access: MemberAccess
     by: AuditActor
+    limit: ChangeLimit
     idempotencyKey: string
     input: CreateUnitInput
   },
@@ -90,6 +96,7 @@ export async function createUnit(
     scope.require(manageInside(parent.path))
     if (!parent.isActive) return refuse('companies.unit_inactive_parent')
     if (isNameTaken(name, { siblings: named(siblings) })) return refuse('companies.unit_name_taken')
+    if (attempt === 0) await countChange(env, { tenantId, area: 'units', limit })
 
     const created = await (await unitCreationRepo(env, shardId)).create({
       tenantId,

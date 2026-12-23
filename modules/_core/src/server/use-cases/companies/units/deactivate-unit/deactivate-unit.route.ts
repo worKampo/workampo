@@ -2,6 +2,7 @@ import { zValidator } from '@hono/zod-validator'
 import { requestIdOf } from '@workampo/server/http/request-id'
 import { Hono } from 'hono'
 import { z } from 'zod'
+import { changeLimit } from '../../../_shared/rate-limit/company-change/company-change'
 import type { SessionVariables } from '../../../access/require-session.middleware'
 import type { AppEnv } from '../../../env'
 import { CompaniesError } from '../../errors'
@@ -34,6 +35,7 @@ export const deactivateUnitRoute = new Hono<
           company: c.var.company,
           access: c.var.access,
           by: { userId: c.var.session.userId, requestId: requestIdOf(c) },
+          limit: changeLimit(c.var.env),
           id: c.req.param('id'),
           previewMark: c.req.valid('json').previewMark,
         }),
@@ -45,6 +47,7 @@ export const deactivateUnitRoute = new Hono<
         company: c.var.company,
         access: c.var.access,
         by: { userId: c.var.session.userId, requestId: requestIdOf(c) },
+        limit: changeLimit(c.var.env),
         id: c.req.param('id'),
       }),
     ),

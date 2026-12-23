@@ -3,6 +3,10 @@ import type { AuditConsequence } from '#domain/_shared/audit-entry/audit-entry'
 import type { MemberAccess } from '#domain/companies/permissions/can/can'
 import { deactivationEffect } from '#domain/companies/units/unit-access/unit-access'
 import type { AuditActor } from '../../../_shared/_repo/audit-event.d1.repo'
+import {
+  type ChangeLimit,
+  countChange,
+} from '../../../_shared/rate-limit/company-change/company-change'
 import { unitActivationRepo } from '../../_repo/units/unit-activation.d1.repo'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import { CompaniesError } from '../../errors'
@@ -71,15 +75,24 @@ export async function deactivateUnit(
     company,
     access,
     by,
+    limit,
     id,
     previewMark,
-  }: { company: Company; access: MemberAccess; by: AuditActor; id: string; previewMark: string },
+  }: {
+    company: Company
+    access: MemberAccess
+    by: AuditActor
+    limit: ChangeLimit
+    id: string
+    previewMark: string
+  },
 ) {
   const place = await activationPlace(env, { company, access, id })
   const { scope, unit } = place
   if (!unit.isActive) return rowIn(env, { company, scope, id })
   const effect = deactivationOf(place)
   await confirmMark(previewMark, effect)
+  await countChange(env, { tenantId: company.tenantId, area: 'units', limit })
   const written = await (await unitActivationRepo(env, company.shardId)).deactivate({
     tenantId: company.tenantId,
     unit,
@@ -119,11 +132,19 @@ export async function reactivateUnit(
     company,
     access,
     by,
+    limit,
     id,
-  }: { company: Company; access: MemberAccess; by: AuditActor; id: string },
+  }: {
+    company: Company
+    access: MemberAccess
+    by: AuditActor
+    limit: ChangeLimit
+    id: string
+  },
 ) {
   const place = await activationPlace(env, { company, access, id })
   const { scope, unit } = place
+  if (!unit.isActive) await countChange(env, { tenantId: company.tenantId, area: 'units', limit })
   const written = await (await unitActivationRepo(env, company.shardId)).reactivate({
     tenantId: company.tenantId,
     unit,

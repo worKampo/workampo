@@ -25,7 +25,7 @@ In the no-customers mode, the entry tagged `no-customers: level 2 if additive` c
 
 - `packages/db/migrations/**` `no-customers: level 2 if additive` - schema and data migrations ([ADR-0033](../adr/0033-expand-contract-migrations.md)); in the no-customers mode an additive migration counts at level 2 ([additive migrations](#additive-migrations)).
 - `modules/_core/src/server/use-cases/access/identity/**` - identity providers and login (the session lives under `modules/_core/src/server/use-cases/access/**`).
-- `modules/_core/src/server/use-cases/_shared/rate-limit/**` - limits on sign-in codes and attempts and on company creation.
+- `modules/_core/src/server/use-cases/_shared/rate-limit/**` - limits on sign-in codes and attempts, on company creation and on the changes of a company.
 - `modules/_core/src/server/use-cases/_shared/tenancy/**` - tenant resolution, the base of isolation.
 - `modules/_core/src/server/use-cases/_shared/_repo/**` - the shard client (`core_shards`) and the rate-limit counters, which isolation and the limits are built on, and the sources and dead letters of the copies.
 - `modules/_core/src/server/use-cases/companies/require-member.middleware.ts` - the membership check on every company route (isolation).

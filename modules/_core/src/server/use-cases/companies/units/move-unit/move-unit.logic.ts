@@ -10,6 +10,10 @@ import {
   pathIds,
 } from '#domain/companies/units/unit-tree/unit-tree'
 import type { AuditActor } from '../../../_shared/_repo/audit-event.d1.repo'
+import {
+  type ChangeLimit,
+  countChange,
+} from '../../../_shared/rate-limit/company-change/company-change'
 import { assignmentRepo } from '../../_repo/assignment.d1.repo'
 import { unitPlacementRepo } from '../../_repo/units/unit-placement.d1.repo'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
@@ -143,6 +147,7 @@ export async function moveUnit(
     company,
     access,
     by,
+    limit,
     id,
     parentId,
     previewMark,
@@ -150,6 +155,7 @@ export async function moveUnit(
     company: Company
     access: MemberAccess
     by: AuditActor
+    limit: ChangeLimit
     id: string
     parentId: string
     previewMark: string
@@ -165,6 +171,7 @@ export async function moveUnit(
   if (isTakenUnder(units, { unit, target })) throw new CompaniesError('companies.unit_name_taken')
   const effect = await moveEffect(env, { company, units, unit, target })
   await confirmMark(previewMark, moveMarkParts(effect))
+  await countChange(env, { tenantId: company.tenantId, area: 'units', limit })
 
   const unitOn = unitOnAbove(units, unit.path)
   const moved = await (await unitPlacementRepo(env, company.shardId)).move({

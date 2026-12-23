@@ -1374,6 +1374,24 @@ Rule: El historial identifica a las personas por su cuenta, sin guardar su nombr
     Given "Northwind" y otra empresa cambian su estructura
     Then cada historial solo tiene sus propios cambios y sus propias unidades
     And pedir desde una empresa un cambio en una unidad de la otra no deja entrada en ninguna
+
+@wip(#75)
+Rule: Una empresa tiene un límite de cambios seguidos en su estructura: crear, renombrar, cambiar el tipo, mover, desactivar y reactivar unidades cuentan juntos, los haga quien los haga
+# Holgado: montar a mano una estructura grande no lo alcanza. El valor es de cada entorno, el mismo para todas las
+# áreas de la empresa; cada área lleva su propia cuenta, así que una no frena a otra. Hoy la estructura es la única.
+
+  @id:companies-75-11
+  Example: Al pasar el límite no cambia nada
+    Given "Northwind" ha llegado a su límite de cambios
+    When "Luis" crea, renombra, cambia de tipo, mueve, desactiva o reactiva una unidad
+    Then ve "Demasiados cambios seguidos. Espera un poco antes de hacer otro."
+    And la estructura queda como estaba y el historial no tiene ninguna entrada más
+    And las demás empresas siguen cambiando la suya
+
+  @id:companies-75-12
+  Example: Lo que no llega a cambiar la estructura no cuenta para el límite
+    Given alguien sin permiso pide un cambio, la misma creación se repite o el nombre ya está cogido
+    Then el límite de cambios de "Northwind" sigue igual
 ```
 
 ## Terms

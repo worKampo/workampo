@@ -8,6 +8,7 @@ const rateLimits = {
   RATE_LIMIT_WINDOW_SECONDS: '900',
   RATE_LIMIT_COMPANY_CREATES_PER_USER: '4',
   RATE_LIMIT_COMPANY_CREATES_PER_IP: '40',
+  RATE_LIMIT_CHANGES_PER_COMPANY: '50',
   TENANT_ROUTING: 'path',
   PUBLIC_BASE_URL: 'https://app.test',
 }
@@ -61,6 +62,15 @@ describe('parseCoreEnv', () => {
       RATE_LIMIT_COMPANY_CREATES_PER_USER: 4,
       RATE_LIMIT_COMPANY_CREATES_PER_IP: 40,
     })
+  })
+
+  it('@id:companies-75-11 reads the threshold of the changes of a company, and rejects its absence', () => {
+    const { RATE_LIMIT_CHANGES_PER_COMPANY: _, ...withoutLimit } = rateLimits
+
+    expect(parseCoreEnv(bindings({ IDENTITY_PROVIDER: 'fake', ...rateLimits }))).toMatchObject({
+      RATE_LIMIT_CHANGES_PER_COMPANY: 50,
+    })
+    expect(() => parseCoreEnv(bindings({ IDENTITY_PROVIDER: 'fake', ...withoutLimit }))).toThrow()
   })
 
   it('@id:companies-90-1 needs TENANT_HOST_SUFFIX only in subdomain mode', () => {

@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import {
+  ampleLimit,
   asCaller,
   byUser,
   expectConsistentTree,
@@ -92,6 +93,7 @@ describe('a move while the name is taken', () => {
       moveUnit(racing, {
         ...caller,
         by: byUser(owner.userId),
+        limit: ampleLimit,
         id: tree.almacenNorte.id,
         parentId: tree.sedeSur.id,
         previewMark,
@@ -127,6 +129,7 @@ describe('a move while the name is taken', () => {
       moveUnit(racing, {
         ...caller,
         by: byUser(owner.userId),
+        limit: ampleLimit,
         id: tree.almacenNorte.id,
         parentId: tree.sedeSur.id,
         previewMark,
