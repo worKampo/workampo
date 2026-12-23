@@ -1,3 +1,4 @@
+import { defineAuditEvents } from '#domain/_shared/audit-event/audit-event'
 import { defineActions } from '#domain/companies/permissions/actions/actions'
 
 // The core as a module (ADR-0097): its id prefixes its tables, actions, features and menu.
@@ -17,4 +18,17 @@ const actions = defineActions(id, {
   'core.company.delete': 'company',
 })
 
-export const coreModule = { id, actions } as const
+// What the core writes in the company history (#75), each event with what it is about and its text. The ticket that
+// builds a change declares its event here.
+const auditEvents = defineAuditEvents(id, {
+  'core.company.created': { target: 'company', textKey: 'history:events.company_created' },
+  'core.members.owner_assigned': { target: 'member', textKey: 'history:events.owner_assigned' },
+  'core.units.created': { target: 'unit', textKey: 'history:events.unit_created' },
+  'core.units.renamed': { target: 'unit', textKey: 'history:events.unit_renamed' },
+  'core.units.kind_changed': { target: 'unit', textKey: 'history:events.unit_kind_changed' },
+  'core.units.moved': { target: 'unit', textKey: 'history:events.unit_moved' },
+  'core.units.deactivated': { target: 'unit', textKey: 'history:events.unit_deactivated' },
+  'core.units.reactivated': { target: 'unit', textKey: 'history:events.unit_reactivated' },
+})
+
+export const coreModule = { id, actions, auditEvents } as const

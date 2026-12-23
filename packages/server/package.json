@@ -22,6 +22,7 @@
     "./http/create-app": "./src/http/_shared/create-app.ts",
     "./http/list-query": "./src/http/list-query/list-query.ts",
     "./http/problem-json": "./src/http/problem-json/problem-json.ts",
+    "./http/request-id": "./src/http/request-id/request-id.ts",
     "./http/request-origin": "./src/http/_shared/request-origin.ts",
     "./testing/api-requests": "./src/api-requests.ts"
   },

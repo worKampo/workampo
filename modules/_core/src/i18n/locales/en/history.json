@@ -1,0 +1,12 @@
+{
+  "events": {
+    "company_created": "Created the company",
+    "owner_assigned": "Assigned the owner",
+    "unit_created": "Created the unit",
+    "unit_renamed": "Renamed the unit",
+    "unit_kind_changed": "Changed the unit's type",
+    "unit_moved": "Moved the unit",
+    "unit_deactivated": "Deactivated the unit",
+    "unit_reactivated": "Reactivated the unit"
+  }
+}
