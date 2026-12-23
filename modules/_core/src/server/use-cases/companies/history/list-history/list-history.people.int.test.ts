@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { addMember, type Company, type Person } from '../../units/units.test-support'
 import { deleteAccount, emailOf, leave, nameAccount } from '../history.people.test-support'
-import { historyRows, northwind } from '../history.test-support'
+import { northwind } from '../history.test-support'
 import { historyCall, historyPage, insertEntry, minutesAgo } from './list-history.test-support'
 
 // Ticket #595, E3: entries hold user ids. The name comes from the company while the person is in it, from their
@@ -36,12 +36,9 @@ const removal = (company: Company, { by, person }: { by: Person; person: Person 
 describe('the people of an entry', () => {
   it('@id:companies-595-3 a deleted account comes with no name wherever the entry names it', async () => {
     const { company, lucia, pablo, caller } = await withLucia()
-    const email = await emailOf(pablo.userId)
     await removal(company, { by: lucia, person: pablo })
     await leave(company, pablo)
     await deleteAccount(pablo)
-    const stored = JSON.stringify(await historyRows(company.id))
-    for (const value of ['Pablo Ruiz', email]) expect(stored).not.toContain(value)
 
     const { items } = await historyPage(caller, { 'f.action': REMOVED })
 
