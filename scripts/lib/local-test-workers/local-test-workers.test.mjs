@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, relative } from 'node:path'
 import { test } from 'node:test'
 import { limitLocalTestWorkers } from './local-test-workers.mjs'
 
-const limited = (env) => {
-  limitLocalTestWorkers(env)
+const limited = (env, argv = []) => {
+  limitLocalTestWorkers(env, argv)
   return env.VITEST_MAX_WORKERS
 }
 
@@ -17,10 +17,23 @@ test('a local run gets 5 workers; CI keeps the default and a value set by hand w
   assert.equal(limited({ CI: 'true', VITEST_MAX_WORKERS: '2' }), '2')
 })
 
+test('a number of workers asked for in the command wins', () => {
+  const asked = [
+    '--maxWorkers=1',
+    '--max-workers',
+    '--no-file-parallelism',
+    '--fileParallelism=false',
+  ]
+  for (const option of asked)
+    assert.equal(limited({}, ['vitest', 'run', option]), undefined, option)
+  assert.equal(limited({}, ['vitest', 'run', 'max-workers.test.ts']), '5')
+})
+
 test('every workspace that runs Vitest has a config, and it limits its local workers', () => {
-  const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], {
-    encoding: 'utf8',
-  }).split('\n')
+  // git also lists the files deleted on disk, as in the pre-commit's staged copy
+  const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { encoding: 'utf8' })
+    .split('\n')
+    .filter((file) => existsSync(file))
   const workspaces = files
     .filter((file) => /^(apps|packages|modules)\/[^/]+\/package\.json$/.test(file))
     .filter((file) => /\bvitest\b/.test(JSON.parse(readFileSync(file, 'utf8')).scripts?.test))

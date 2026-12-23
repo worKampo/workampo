@@ -29,7 +29,7 @@ The Acceptance order check reads the PR's commits in topological order and never
 
 ## How many tests run at once
 
-A local Vitest run uses at most 5 workers: each `vitest.config.ts` calls [`limitLocalTestWorkers()`](../../scripts/lib/local-test-workers/local-test-workers.mjs), so `pnpm check`, `pnpm work pr`, the pre-commit and a run by hand all have it (note 632). With one worker per core, the tests of `modules/_core` ran out of time, different ones each run. `VITEST_MAX_WORKERS` set by hand wins, and CI keeps Vitest's default. Never raise a timeout for a test that passes alone.
+A local Vitest run uses at most 5 workers: each `vitest.config.ts` calls [`limitLocalTestWorkers()`](../../scripts/lib/local-test-workers/local-test-workers.mjs), so `pnpm check`, `pnpm work pr`, the pre-commit and a run by hand all have it (note 632). With one worker per core, the tests of `modules/_core` ran out of time, different ones each run. `VITEST_MAX_WORKERS` set by hand wins, and so does `--maxWorkers` or `--no-file-parallelism` in the command, and CI keeps Vitest's default. Never raise a timeout for a test that passes alone.
 
 ## What each piece is tested with
 
