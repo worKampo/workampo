@@ -178,11 +178,9 @@ module.exports = {
     {
       name: 'error-tracking-seam',
       comment:
-        'Only the sentry-* files of packages/server/src/ import a Sentry package (ADR-0098).',
+        'Only packages/server/src/sentry-error-tracking.ts imports a Sentry package (ADR-0098).',
       severity: 'error',
-      from: {
-        pathNot: '^packages/server/src/(?:error-tracking/)?sentry-[^/]+\\.ts$',
-      },
+      from: { pathNot: '^packages/server/src/sentry-error-tracking\\.ts$' },
       to: { path: '(^|node_modules/)@sentry/' },
     },
     {
