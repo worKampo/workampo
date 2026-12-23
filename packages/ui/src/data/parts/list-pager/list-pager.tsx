@@ -1,14 +1,11 @@
-import { useId } from 'react'
 import { cx } from '../../../_shared/cx'
 import { useWide } from '../../../_shared/use-wide'
-import { Select } from '../../../forms/select/select'
 import type { ListConfig } from '../../config/_shared/list-config'
 import { DataIcons } from '../../data-icons'
 import type { DataListLabels, ListState } from '../../data-list/data-list.types'
-import { withPage, withPageSize } from '../../state/list-state/list-state'
+import { withPage } from '../../state/list-state/list-state'
+import { PageSize, SIZES } from '../_shared/page-size'
 import { PagerArrow } from './list-pager.pager-arrow'
-
-const SIZES = [25, 50, 100]
 
 export type ListPagerProps<Row> = {
   config: ListConfig<Row>
@@ -55,7 +52,6 @@ export function ListPager<Row>({
   total,
 }: ListPagerProps<Row>) {
   const wide = useWide()
-  const sizeId = useId()
   if (config.pager === false || total < 1) return null
   // Pages show past the smallest size, so the size can always be changed back.
   if (total <= (SIZES[0] ?? 25)) {
@@ -122,21 +118,12 @@ export function ListPager<Row>({
       <span className="flex items-center gap-1">
         {wide && (
           <>
-            <label className="sr-only" htmlFor={sizeId}>
-              {labels.rowsPerPage}
-            </label>
-            <Select
-              id={sizeId}
-              className="w-28"
-              value={String(size)}
-              onChange={(event) => onStateChange(withPageSize(state, Number(event.target.value)))}
-            >
-              {SIZES.map((value) => (
-                <option key={value} value={String(value)}>
-                  {labels.rows(value)}
-                </option>
-              ))}
-            </Select>
+            <PageSize
+              label={labels.rowsPerPage}
+              state={state}
+              onStateChange={onStateChange}
+              labels={labels}
+            />
             <span className="w-3" />
           </>
         )}

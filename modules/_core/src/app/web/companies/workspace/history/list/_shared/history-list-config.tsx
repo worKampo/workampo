@@ -1,0 +1,91 @@
+import { Text } from '@workampo/ui/content'
+import type { ListConfig, ListPagerConfig } from '@workampo/ui/data'
+import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
+import { historyList } from '#domain/companies/history/_shared/history-list'
+import { Badge } from '../../../../../_shared/layout/_shared/badge'
+import { About } from './about'
+import { HistoryCard } from './history-card'
+import { actionText, areaText } from './history-names'
+import { When } from './when'
+import { Where } from './where'
+import { Who } from './who'
+
+// The table of the history: read-only, by date in both ways and by nothing else, since it is read by cursor. Its filters
+// come with ticket #597.
+export function useHistoryListConfig({
+  days,
+  widen,
+}: {
+  days: number
+  // Undefined once the period is the widest.
+  widen: (() => void) | undefined
+}): ListConfig<HistoryEntry> {
+  const { t } = useTranslation('history')
+
+  return useMemo(() => {
+    const pager: ListPagerConfig = {
+      more: true,
+      tail: t('list.period', { days }),
+      end: {
+        text: t('list.end', { days }),
+        ...(widen && { action: { label: t('list.widen'), act: widen } }),
+      },
+    }
+
+    return {
+      spec: historyList,
+      noun: {
+        one: t('list.noun_singular'),
+        many: t('list.noun_plural'),
+        none: t('list.none', { days }),
+      },
+      rowId: (entry) => entry.id,
+      columns: [
+        {
+          id: 'createdAt',
+          label: t('list.when'),
+          // Room for the longest one, of another year in Catalan or English.
+          width: 200,
+          sort: 'date',
+          cell: (entry) => <When entry={entry} />,
+        },
+        { id: 'who', label: t('list.who'), width: 200, cell: (entry) => <Who entry={entry} /> },
+        {
+          id: 'action',
+          label: t('list.action'),
+          width: 200,
+          cell: (entry) => <Text>{actionText(t, entry.action)}</Text>,
+        },
+        {
+          id: 'about',
+          label: t('list.about'),
+          width: 228,
+          cell: (entry) => <About entry={entry} />,
+        },
+        {
+          id: 'where',
+          label: t('list.where'),
+          width: 200,
+          cell: (entry) => <Where entry={entry} />,
+        },
+        {
+          id: 'area',
+          label: t('list.area'),
+          width: 120,
+          hidden: true,
+          cell: (entry) => (
+            <Badge tone={entry.area === 'support' ? 'warn' : 'plain'}>
+              {areaText(t, entry.area)}
+            </Badge>
+          ),
+        },
+      ],
+      card: (entry) => <HistoryCard entry={entry} />,
+      pager,
+      emptyText: widen ? t('list.none_widen') : t('list.none_text', { days }),
+      export: 'front',
+    }
+  }, [t, days, widen])
+}

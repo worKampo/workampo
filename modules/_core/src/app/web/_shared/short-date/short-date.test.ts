@@ -1,0 +1,27 @@
+import { expect, it } from 'vitest'
+import { exactDateTime, shortDateTime } from './short-date'
+
+// Ticket #462. Local dates: the texts are in the time zone of whoever looks.
+const NOW = new Date(2026, 11, 13, 12, 0, 0)
+const short = (date: Date, language = 'es') => shortDateTime(date, { language, now: NOW })
+
+it('#462 today and yesterday by name, with the time', () => {
+  expect(short(new Date(2026, 11, 13, 10, 42))).toBe('Hoy, 10:42')
+  expect(short(new Date(2026, 11, 12, 9, 30))).toBe('Ayer, 09:30')
+  expect(short(new Date(2026, 11, 12, 9, 30), 'ca')).toBe('Ahir, 09:30')
+  expect(short(new Date(2026, 11, 12, 9, 30), 'en')).toBe('Yesterday, 09:30 AM')
+})
+
+it('#462 yesterday is the day before, not the last 24 hours', () => {
+  expect(short(new Date(2026, 11, 12, 0, 1))).toBe('Ayer, 00:01')
+  expect(short(new Date(2026, 11, 11, 23, 59))).toBe('11 dic, 23:59')
+})
+
+it('#462 the year only when it is another one', () => {
+  expect(short(new Date(2026, 9, 8, 18, 22))).toBe('8 oct, 18:22')
+  expect(short(new Date(2025, 11, 31, 8, 5))).toBe('31 dic 2025, 08:05')
+})
+
+it('#462 the exact date says the year and the seconds', () => {
+  expect(exactDateTime(new Date(2026, 11, 13, 10, 42, 18), 'es')).toBe('13 dic 2026, 10:42:18')
+})

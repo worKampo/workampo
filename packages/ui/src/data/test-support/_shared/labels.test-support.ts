@@ -40,6 +40,10 @@ export const LABELS = {
   page: (page: number) => `Página ${page}`,
   previousPage: 'Página anterior',
   nextPage: 'Página siguiente',
+  loadMore: 'Cargar más',
+  loadingMore: 'Cargando…',
+  rowsPerLoad: 'Filas por carga',
+  noMore: 'No hay más',
   // No results.
   emptyText: 'Prueba con otra búsqueda o quita los filtros.',
   clearSearch: 'Borrar búsqueda',

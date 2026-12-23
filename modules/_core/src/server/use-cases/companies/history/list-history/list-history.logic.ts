@@ -111,7 +111,7 @@ async function namesOf(
     touched: (entryId) =>
       touched
         .filter((unit) => unit.eventId === entryId && unit.isDirect === 1)
-        .map((unit) => named(unit)),
+        .map((unit) => ({ ...named(unit), isRoot: unit.id === tenantId })),
     company: { id: tenantId, name: company.name },
   }
 }

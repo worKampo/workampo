@@ -64,10 +64,12 @@ export type ListBulkAction = {
 export type ListMenuItem = 'save' | 'columns' | 'sort' | 'reset' | 'export'
 
 export type ListPagerConfig = {
+  // «Cargar más» instead of numbered pages: a large list by date, read by cursor, with no total.
   more?: true
-  step?: number
+  // What follows the count of the rows loaded: «últimos 30 días».
   tail?: string
-  end?: { label: string; act: () => void }
+  // Once nothing is left: what it says and, when the list can reach further, the button that does it.
+  end?: { text: string; action?: { label: string; act: () => void } }
 }
 
 // Accepted and typed, not drawn yet: each has its ticket in `list-unbuilt.ts`.

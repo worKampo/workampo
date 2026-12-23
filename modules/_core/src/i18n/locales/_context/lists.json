@@ -1,0 +1,9 @@
+{
+  "labels": {
+    "_screen": "Texts the shared list component asks the app for (filters, table menu, figures, pager, selection, tree buttons), the same on every page with a list.",
+    "load_more": "Button under a list by date that adds older rows under the ones shown; also the name of its bar.",
+    "rows_per_load": "Accessible name of the select with how many rows each «Load more» brings (25, 50 or 100).",
+    "no_more": "Shown in place of the button when every row is already on screen.",
+    "empty_text": "Under the «no results» title of a list whose page gives no text of its own."
+  }
+}

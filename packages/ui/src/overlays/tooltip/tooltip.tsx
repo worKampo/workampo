@@ -25,6 +25,7 @@ export function Tooltip({
   disabled = false,
   forceOpen = false,
   hideOnTouch = false,
+  openOnPress = false,
   defaultOpen = false,
   container,
   children,
@@ -37,6 +38,8 @@ export function Tooltip({
   forceOpen?: boolean
   // A tap focuses the trigger and would open it; on a coarse pointer there is no tooltip.
   hideOnTouch?: boolean
+  // A press opens it too, where Radix would close it: for a trigger that is only a text, which on touch has no hover.
+  openOnPress?: boolean
   // Open on mount, for a trigger the pointer is already over (`DeferredTooltip`); it closes as any other.
   defaultOpen?: boolean
   // Where it portals (default body); inside a modal dialog it must be the dialog's own container.
@@ -74,7 +77,17 @@ export function Tooltip({
         open={!disabled && (forceOpen || open)}
         onOpenChange={(next) => setOpen(!disabled && next)}
       >
-        <TooltipPrimitive.Trigger ref={attach} asChild>
+        <TooltipPrimitive.Trigger
+          ref={attach}
+          asChild
+          {...(openOnPress && {
+            // Prevented, so Radix does not close it on the same press.
+            onClick: (event) => {
+              event.preventDefault()
+              setOpen(!disabled)
+            },
+          })}
+        >
           {children}
         </TooltipPrimitive.Trigger>
         <TooltipPrimitive.Portal container={container ?? dialog}>

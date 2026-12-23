@@ -1,4 +1,45 @@
 {
+  "page": {
+    "title": "Historial",
+    "load_error": "No se ha podido cargar el historial.",
+    "load_error_detail": "Los cambios siguen guardados; solo ha fallado esta vista.",
+    "load_more_error": "No se han podido cargar más cambios. Vuelve a intentarlo."
+  },
+  "list": {
+    "when": "Cuándo",
+    "who": "Quién",
+    "action": "Acción",
+    "about": "Sobre",
+    "where": "Dónde",
+    "area": "Área",
+    "noun_singular": "cambio",
+    "noun_plural": "cambios",
+    "period": "últimos {{days}} días",
+    "end": "No hay más cambios en los últimos {{days}} días",
+    "widen": "Ampliar a 90 días",
+    "none": "No hay cambios en los últimos {{days}} días",
+    "none_widen": "Puede haber cambios anteriores.",
+    "none_text": "Puede haber cambios anteriores, pero aquí se ven los de los últimos {{days}} días."
+  },
+  "people": {
+    "support": "Soporte de {{appName}}",
+    "deleted": "Cuenta eliminada",
+    "unnamed": "Sin nombre"
+  },
+  "target": {
+    "company": "La empresa",
+    "unnamed_unit": "Unidad sin nombre"
+  },
+  "where": {
+    "company": "Toda la empresa"
+  },
+  "areas": {
+    "company": "Ajustes",
+    "members": "Equipo",
+    "units": "Estructura",
+    "support": "Soporte",
+    "other": "Otra"
+  },
   "events": {
     "company_created": "Creó la empresa",
     "owner_assigned": "Asignó el propietario",
@@ -7,6 +48,7 @@
     "unit_kind_changed": "Cambió el tipo de la unidad",
     "unit_moved": "Movió la unidad",
     "unit_deactivated": "Desactivó la unidad",
-    "unit_reactivated": "Reactivó la unidad"
+    "unit_reactivated": "Reactivó la unidad",
+    "other": "Hizo otro cambio"
   }
 }

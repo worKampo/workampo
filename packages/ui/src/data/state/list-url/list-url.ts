@@ -42,6 +42,9 @@ export function listStateToSearch<Row>(
 
 function text(search: Record<string, unknown>, key: string): string | undefined {
   const value = search[key]
+  // The router reads a number typed in the address (`?pageSize=100`) as a number.
+  if (typeof value === 'number') return String(value)
+
   return typeof value === 'string' ? value : undefined
 }
 

@@ -110,7 +110,8 @@
       "retry": "Torna-ho a provar"
     },
     "pages": {
-      "structure": "Estructura"
+      "structure": "Estructura",
+      "history": "Historial"
     }
   }
 }

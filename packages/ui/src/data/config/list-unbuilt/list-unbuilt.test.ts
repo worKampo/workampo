@@ -3,16 +3,7 @@ import { sampleConfig } from '../../test-support/_shared/sample-list.test-suppor
 import { UNBUILT_LIST_OPTIONS, unbuiltListOptions } from './list-unbuilt'
 
 // Ticket #395: «Una prueba lista qué opciones declaradas por las pantallas no tienen aún implementación».
-const OPTIONS = [
-  'views',
-  'startView',
-  'viewsOn',
-  'export',
-  'import',
-  'pager.more',
-  'menu.save',
-  'menu.export',
-]
+const OPTIONS = ['views', 'startView', 'viewsOn', 'export', 'import', 'menu.save', 'menu.export']
 
 const MORE_OPTIONS = [
   'limit',
@@ -25,9 +16,6 @@ const MORE_OPTIONS = [
   'views.status',
   'figures.view',
   'onExport',
-  'pager.step',
-  'pager.tail',
-  'pager.end',
 ]
 
 const declaresEverything = () =>
@@ -45,7 +33,6 @@ describe('unbuilt list options', () => {
   it('lists what comes with each ticket: every option the config accepts and does not draw yet, with the ticket that builds it', async () => {
     expect(Object.keys(UNBUILT_LIST_OPTIONS).slice(0, OPTIONS.length)).toEqual(OPTIONS)
     for (const ticket of Object.values(UNBUILT_LIST_OPTIONS)) expect(ticket).toMatch(/^#\d+$/)
-    expect(UNBUILT_LIST_OPTIONS['pager.more']).toBe('#462')
   })
 
   it('names, of a config, the declared options that are not built', async () => {
@@ -62,10 +49,16 @@ describe('unbuilt list options', () => {
     expect(unbuiltListOptions(config)).toEqual(['viewsOn', 'export', 'menu.export'])
   })
 
-  it('a menu without `save` and `export`, and a pager without `more`, declare nothing unbuilt', async () => {
-    expect(
-      unbuiltListOptions(sampleConfig({ menu: ['columns', 'sort', 'reset'], pager: false })),
-    ).toEqual([])
+  it('a menu without `save` and `export`, and every option of the pager, declare nothing unbuilt', async () => {
+    const pager = {
+      more: true as const,
+      tail: 'últimos 30 días',
+      end: { text: 'No hay más', action: { label: 'Ampliar', act: () => undefined } },
+    }
+
+    expect(unbuiltListOptions(sampleConfig({ menu: ['columns', 'sort', 'reset'], pager }))).toEqual(
+      [],
+    )
   })
 
   it('names the rest of the prototype options the config accepts and nothing draws yet, with their tickets', async () => {
@@ -79,7 +72,6 @@ describe('unbuilt list options', () => {
       url: true,
       onSave: () => undefined,
       onExport: () => undefined,
-      pager: { step: 10, tail: 'fin', end: { label: 'Terminar', act: () => undefined } },
     }
     const config = { ...sampleConfig(), ...extra, views, figures }
 

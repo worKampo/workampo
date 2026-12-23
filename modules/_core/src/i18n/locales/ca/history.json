@@ -1,4 +1,45 @@
 {
+  "page": {
+    "title": "Historial",
+    "load_error": "No s’ha pogut carregar l’historial.",
+    "load_error_detail": "Els canvis continuen desats; només ha fallat aquesta vista.",
+    "load_more_error": "No s’han pogut carregar més canvis. Torna-ho a provar."
+  },
+  "list": {
+    "when": "Quan",
+    "who": "Qui",
+    "action": "Acció",
+    "about": "Sobre",
+    "where": "On",
+    "area": "Àrea",
+    "noun_singular": "canvi",
+    "noun_plural": "canvis",
+    "period": "últims {{days}} dies",
+    "end": "No hi ha més canvis en els últims {{days}} dies",
+    "widen": "Amplia a 90 dies",
+    "none": "No hi ha canvis en els últims {{days}} dies",
+    "none_widen": "Pot haver-hi canvis anteriors.",
+    "none_text": "Pot haver-hi canvis anteriors, però aquí es veuen els dels últims {{days}} dies."
+  },
+  "people": {
+    "support": "Suport de {{appName}}",
+    "deleted": "Compte eliminat",
+    "unnamed": "Sense nom"
+  },
+  "target": {
+    "company": "L’empresa",
+    "unnamed_unit": "Unitat sense nom"
+  },
+  "where": {
+    "company": "Tota l’empresa"
+  },
+  "areas": {
+    "company": "Configuració",
+    "members": "Equip",
+    "units": "Estructura",
+    "support": "Suport",
+    "other": "Altra"
+  },
   "events": {
     "company_created": "Va crear l'empresa",
     "owner_assigned": "Va assignar el propietari",
@@ -7,6 +48,7 @@
     "unit_kind_changed": "Va canviar el tipus de la unitat",
     "unit_moved": "Va moure la unitat",
     "unit_deactivated": "Va desactivar la unitat",
-    "unit_reactivated": "Va reactivar la unitat"
+    "unit_reactivated": "Va reactivar la unitat",
+    "other": "Va fer un altre canvi"
   }
 }

@@ -76,3 +76,19 @@ it('a disabled tooltip stays closed even when forced open', async () => {
   await new Promise((resolve) => setTimeout(resolve, 50))
   expect(screen.queryByRole('tooltip')).toBeNull()
 })
+
+it('#462 openOnPress opens it with a press, and a press elsewhere closes it', async () => {
+  render(
+    <Tooltip content="Sede Norte, Sede Sur" openOnPress>
+      <span>+1</span>
+    </Tooltip>,
+  )
+  const trigger = screen.getByText('+1')
+
+  fireEvent.pointerDown(trigger, { pointerType: 'touch' })
+  fireEvent.click(trigger)
+  expect((await screen.findByRole('tooltip')).textContent).toBe('Sede Norte, Sede Sur')
+
+  fireEvent.pointerDown(document.body)
+  await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull())
+})
