@@ -54,7 +54,7 @@ export const auditEvents = sqliteTable(
 )
 
 // The units an entry touches and every unit above them at that moment, with their names then: where it
-// happened and which branch administrators see it, also after the tree changes.
+// happened and which units it is found by, also after the tree changes.
 export const auditEventUnits = sqliteTable(
   'core_audit_event_units',
   {

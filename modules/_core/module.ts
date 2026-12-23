@@ -13,7 +13,7 @@ const actions = defineActions(id, {
   'core.members.remove': 'unit-and-inside',
   'core.units.manage': 'inside-only',
   'core.company.edit': 'company',
-  'core.history.view': 'unit-and-inside',
+  'core.history.view': 'company',
   'core.company.transfer': 'company',
   'core.company.delete': 'company',
 })

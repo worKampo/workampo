@@ -4,7 +4,7 @@ import { coreModule } from '../../../module'
 import { migrationQueries, replay } from './migrations.test-support'
 
 // Ticket #74, E1: the core's actions declared in module.ts and the permissions of the system roles stored in
-// DB_GLOBAL after the migrations go hand in hand. The matrix below is decision 1, written out here: the
+// DB_GLOBAL after the migrations go hand in hand. The matrix below is decision 1 (with the history at company level, #595), written out here: the
 // administrator's six actions, nothing for the member and the viewer, and no row for the owner, who holds
 // every action by a rule in code.
 
@@ -14,7 +14,7 @@ const CORE_ACTIONS = {
   'core.members.remove': 'unit-and-inside',
   'core.units.manage': 'inside-only',
   'core.company.edit': 'company',
-  'core.history.view': 'unit-and-inside',
+  'core.history.view': 'company',
   'core.company.transfer': 'company',
   'core.company.delete': 'company',
 }
