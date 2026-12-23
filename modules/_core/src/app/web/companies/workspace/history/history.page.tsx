@@ -3,7 +3,10 @@ import { DataList, type ListState, listStateFromSearch, listStateToSearch } from
 import { Page } from '@workampo/ui/layout'
 import { useTranslation } from 'react-i18next'
 import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
-import { useHistory } from '#app/use-cases/companies/history/list-history/list-history.hook'
+import {
+  isForbidden,
+  useHistory,
+} from '#app/use-cases/companies/history/list-history/list-history.hook'
 import { useDocumentTitle } from '../../../_shared/document-title/document-title'
 import { LoadError } from '../../../_shared/load-error'
 import { useToast } from '../../../_shared/toast/toast'
@@ -11,6 +14,8 @@ import { useListLabels } from '../../../_shared/use-list-labels'
 import { useHistoryPeriod } from './history.period'
 import { requestFromSearch } from './history.search'
 import { useHistoryListConfig } from './list/_shared/history-list-config'
+
+const isNotMember = (error: unknown) => errorKeyOf(error) === 'companies:errors.not_found'
 
 const historyRoute = getRouteApi('/c/$slug/history')
 
@@ -33,7 +38,7 @@ export function HistoryPage() {
   useDocumentTitle(title)
 
   // No longer in the company: the rows on screen go too, as when a company that is not theirs opens.
-  if (errorKeyOf(history.error) === 'companies:errors.not_found') throw notFound()
+  if (isNotMember(history.error)) throw notFound()
 
   const loadError = (
     <LoadError
@@ -60,7 +65,9 @@ export function HistoryPage() {
     })
   }
   const loadMore = async () => {
-    const { isFetchNextPageError } = await history.fetchNextPage()
+    const { isFetchNextPageError, error } = await history.fetchNextPage()
+    // Without access another page takes this one's place, and trying again would not help.
+    if (isForbidden(error) || isNotMember(error)) return
     if (isFetchNextPageError) toast({ tone: 'error', text: t('page.load_more_error') })
   }
 

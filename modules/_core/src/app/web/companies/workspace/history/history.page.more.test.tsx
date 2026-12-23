@@ -32,6 +32,7 @@ const rows = async () =>
 const more = () => screen.findByRole('button', { name: 'Cargar más' })
 // The menu also has it under «Recientes».
 const menuEntry = (name: string) => screen.getAllByRole('link', { name })[0] as HTMLElement
+const LOAD_MORE_ERROR = /No se han podido cargar más cambios/
 const failed = () => Response.json({ error: { code: 'api.unknown' } }, { status: 400 })
 
 describe('«Cargar más»', () => {
@@ -91,7 +92,7 @@ describe('«Cargar más»', () => {
     )
     await userEvent.click(await more())
 
-    expect(await screen.findByText(/No se han podido cargar más cambios/)).toBeTruthy()
+    expect(await screen.findByText(LOAD_MORE_ERROR)).toBeTruthy()
     expect(await rows()).toHaveLength(50)
     fails = false
     await userEvent.click(await more())
@@ -104,6 +105,7 @@ describe('«Cargar más»', () => {
     await userEvent.click(await more())
 
     expect(await screen.findByText('No tienes acceso a esto')).toBeTruthy()
+    expect(screen.queryByText(LOAD_MORE_ERROR)).toBeNull()
   })
 
   it('leaving the company meanwhile takes the rows away too', async () => {
@@ -112,6 +114,7 @@ describe('«Cargar más»', () => {
     await userEvent.click(await more())
 
     expect(await screen.findByText('Página no encontrada')).toBeTruthy()
+    expect(screen.queryByText(LOAD_MORE_ERROR)).toBeNull()
     expect(screen.queryByRole('table')).toBeNull()
   })
 
