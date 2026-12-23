@@ -5,7 +5,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../../_shared/i18n/i18n'
 import { renderApp } from '../../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../../_shared/testing/_shared/warm-app'
-import { entries, entry, page } from '../history/history.page.test-support'
+import { entries, entry, forbidden, page } from '../history/history.page.test-support'
 import { structureApi } from './structure.page.test-support'
 
 // Ticket #597: the tab «Historial» of a unit's record.
@@ -22,6 +22,7 @@ afterEach(cleanup)
 
 function open({ role = 'owner' as string | null, items = entries(2), pane = '' } = {}) {
   const asked: URLSearchParams[] = []
+  const api = { refuses: false }
   const structure = structureApi()
   const { router } = renderApp({
     path: `/c/northwind/structure?unit=norte${pane}`,
@@ -32,14 +33,14 @@ function open({ role = 'owner' as string | null, items = entries(2), pane = '' }
       if (pathname === '/api/t/northwind/history') {
         asked.push(searchParams)
 
-        return page(items)
+        return api.refuses ? forbidden() : page(items)
       }
 
       return structure(request)
     },
   })
 
-  return { asked, router }
+  return { asked, router, api }
 }
 
 const drawer = () => screen.findByRole('dialog', { name: 'Sede Norte' })
@@ -106,6 +107,19 @@ describe('what the tab shows', () => {
     expect(
       await within(await drawer()).findByText('No hay cambios en los últimos 30 días.'),
     ).toBeTruthy()
+  })
+
+  it('@id:companies-597-5 leaves nothing of before on screen once the permission is gone', async () => {
+    const { api } = open({ pane: '&pane=history' })
+    await latest()
+    const record = await drawer()
+
+    api.refuses = true
+    await userEvent.click(within(record).getByRole('tab', { name: 'General' }))
+    await userEvent.click(within(record).getByRole('tab', { name: 'Historial' }))
+
+    await within(record).findByRole('button', { name: 'Reintentar' })
+    expect(within(record).queryByRole('list', { name: 'Últimos cambios' })).toBeNull()
   })
 
   it('@id:companies-597-3 «Ver todo» opens the history filtered by the unit', async () => {
