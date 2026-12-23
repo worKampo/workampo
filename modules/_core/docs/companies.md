@@ -1463,7 +1463,7 @@ Rule: El historial se lee por fecha, de 50 en 50 y sin total, y sus filtros se c
     When pido el historial con «Quién: Lucía, Marc», «Área: Equipo» y «Dónde: Sede Norte»
     Then recibo solo los cambios de Equipo de esas dos personas en "Sede Norte" y lo que tiene dentro, del más reciente al más antiguo
 
-@wip(#462)
+@issue(#462)
 Rule: La página Historial enseña los cambios en una tabla por fecha, que carga de 50 en 50 sin decir el total
 # Empresa › Historial (`/c/<slug>/history`). Columnas: Cuándo, Quién, Acción, Sobre y Dónde; Área es opcional y empieza oculta.
 # Dónde: si la entrada toca varias unidades, la primera y «+N», con las demás en el tooltip. El soporte sale con la insignia ámbar «Soporte de worKampo», sin la persona ni el motivo.
@@ -1483,7 +1483,7 @@ Rule: La página Historial enseña los cambios en una tabla por fecha, que carga
     Then los anteriores se añaden debajo de esos 50
     And al llegar al final ya no está «Cargar más»
 
-@wip(#462)
+@issue(#462)
 Rule: La página Historial y su entrada en el menú son de los propietarios y de los administradores de toda la empresa
 # La entrada «Historial» está en la sección «Empresa». Sin acceso en la raíz, la dirección enseña «No tienes acceso a esto» (Error 403).
 
