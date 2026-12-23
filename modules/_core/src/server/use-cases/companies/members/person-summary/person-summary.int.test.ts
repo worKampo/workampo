@@ -6,7 +6,7 @@ import { leave } from '../../history/history.people.test-support'
 import { northwind } from '../../history/history.test-support'
 import { addMember, type Company } from '../../units/units.test-support'
 
-// Ticket #596: `GET /api/t/:slug/people/:userId`, what a person's summary card says.
+// Ticket #596: `GET /api/t/:slug/people/:id`, what a person's summary card says.
 
 const ask = ({ token, company }: { token: string; company: Company }, userId: string) =>
   exports.default.fetch(`${ORIGIN}/api/t/${company.slug}/people/${userId}`, {

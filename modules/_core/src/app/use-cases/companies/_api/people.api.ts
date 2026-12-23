@@ -6,7 +6,7 @@ export async function readPerson(
   { slug, userId }: { slug: string; userId: string },
 ) {
   const response = await send(() =>
-    client.api.t[':slug'].people[':userId'].$get({ param: { slug, userId } }),
+    client.api.t[':slug'].people[':id'].$get({ param: { slug, id: userId } }),
   )
 
   return await response.json()
