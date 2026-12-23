@@ -50,5 +50,58 @@
     "unit_deactivated": "Desactivó la unidad",
     "unit_reactivated": "Reactivó la unidad",
     "other": "Hizo otro cambio"
+  },
+  "person": {
+    "card": "Resumen de {{name}}",
+    "loading": "Cargando sus datos",
+    "load_error": "No se han podido cargar sus datos.",
+    "gone": "Quitado",
+    "active": "Activo",
+    "suspended": "Desactivado",
+    "role_in": "{{role}} · {{unit}}",
+    "whole_company": "toda la empresa",
+    "copy_email": "Copiar email",
+    "email_copied": "Email copiado"
+  },
+  "record": {
+    "title": "Cambio",
+    "loading": "Cargando el cambio",
+    "load_error": "No se ha podido cargar todo el cambio.",
+    "what": "Qué pasó",
+    "changes": "Qué cambió",
+    "becomes": "pasa a",
+    "consequences": "Consecuencias",
+    "gains": "Gana acceso:",
+    "loses": "Pierde acceso:",
+    "same_change": "Parte del mismo cambio",
+    "same_access": "Del mismo acceso del soporte",
+    "by_support": "Lo hizo el soporte de {{appName}}. Cada acción del soporte queda aquí con su fecha; quién lo hizo y por qué constan en el soporte.",
+    "fields": {
+      "name": "Nombre",
+      "kind": "Tipo",
+      "parent": "Dentro de",
+      "status": "Estado",
+      "owner": "Propietario",
+      "member": "Persona",
+      "role": "Rol",
+      "other": "Otro dato"
+    },
+    "statuses": {
+      "active": "Activa",
+      "inactive": "Desactivada",
+      "suspended": "Desactivada"
+    },
+    "sentences": {
+      "company_created": "Creó la empresa {{company}}.",
+      "owner_assigned": "{{person}} quedó como propietario de la empresa.",
+      "unit_created": "Creó la unidad {{unit}} ({{kind}}).",
+      "unit_renamed": "Cambió el nombre de {{before}} a {{after}}.",
+      "unit_kind_changed": "Cambió el tipo de {{unit}} de {{before}} a {{after}}.",
+      "unit_moved": "Movió {{unit}} dentro de {{parent}}.",
+      "unit_moved_out": "Movió {{unit}} al primer nivel de la empresa.",
+      "unit_deactivated": "Desactivó {{unit}}.",
+      "unit_reactivated": "Reactivó {{unit}}.",
+      "other": "{{action}}: {{about}}."
+    }
   }
 }

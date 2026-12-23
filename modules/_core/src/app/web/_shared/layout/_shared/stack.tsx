@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react'
 
-const GAPS = { none: '', xs: 'gap-0.5', sm: 'gap-2', md: 'gap-4' }
+const GAPS = { none: '', xs: 'gap-0.5', sm: 'gap-2', md: 'gap-4', lg: 'gap-6' }
 
 // Items one under another; it may shrink inside a row, so long names wrap instead of widening the page.
 export function Stack({

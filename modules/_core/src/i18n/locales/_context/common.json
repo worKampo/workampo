@@ -84,6 +84,8 @@
   },
   "drawer": {
     "close": "Tooltip and accessible name of the icon-only X button that closes a side panel (drawer). One word, imperative.",
+    "previous": "Tooltip and accessible name of the arrow up in the header of a side panel: the record above in the list. The K after the dot is its keyboard shortcut and stays.",
+    "next": "The same for the arrow down and the record below. The J stays.",
     "help": "Tooltip of the '?' link in the header of a side panel that opens the help article of that panel.",
     "help_new_tab": "Accessible name of the same link; it says that the help opens in another tab. Same text as help plus the parenthesis.",
     "discard": {

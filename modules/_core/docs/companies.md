@@ -1554,7 +1554,7 @@ Rule: Un enlace a una entrada que no existe, o que es de otra empresa, enseña e
 Rule: El avatar de una persona abre su tarjeta de resumen
 # En «Quién» y «Sobre», en la tabla y en la ficha, y en «Consecuencias»: al pasar el ratón, con un clic o con el teclado. Esc la cierra y devuelve el foco.
 # Nombre, sus roles y dónde, estado (Activo o Desactivado) y su email con copiar. El email solo llega a quien puede ver a las personas de la empresa entera, y solo el de quien sigue en ella.
-# «Última vez …» y «Ver en Equipo» salen cuando existan ese dato y la página Equipo.
+# «Ver en Equipo» sale cuando exista la página Equipo.
 # Las unidades y la empresa no llevan tarjeta: su nombre ya dice qué son.
 
   @id:companies-596-6

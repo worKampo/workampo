@@ -87,7 +87,7 @@ const structureRoute = createRoute({
 const historyRoute = createRoute({
   getParentRoute: () => companyRoute,
   path: 'history',
-  staticData: { help: 'history' },
+  staticData: { help: 'history', drawers: [{ param: 'entry', help: '#entry' }] },
   loader: async ({ context, params, location, cause }) => {
     if (cause === 'stay') return
     const { loadHistory } = await import('./history/history.loader')

@@ -77,6 +77,8 @@
   },
   "drawer": {
     "close": "Cerrar",
+    "previous": "Anterior · K",
+    "next": "Siguiente · J",
     "help": "Ayuda sobre este panel",
     "help_new_tab": "Ayuda sobre este panel (se abre en otra pestaña)",
     "discard": {

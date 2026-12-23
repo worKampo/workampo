@@ -50,5 +50,58 @@
     "unit_deactivated": "Deactivated the unit",
     "unit_reactivated": "Reactivated the unit",
     "other": "Made another change"
+  },
+  "person": {
+    "card": "Summary of {{name}}",
+    "loading": "Loading their details",
+    "load_error": "Their details could not be loaded.",
+    "gone": "Removed",
+    "active": "Active",
+    "suspended": "Deactivated",
+    "role_in": "{{role}} · {{unit}}",
+    "whole_company": "whole company",
+    "copy_email": "Copy email",
+    "email_copied": "Email copied"
+  },
+  "record": {
+    "title": "Change",
+    "loading": "Loading the change",
+    "load_error": "The whole change could not be loaded.",
+    "what": "What happened",
+    "changes": "What changed",
+    "becomes": "becomes",
+    "consequences": "Consequences",
+    "gains": "Gains access:",
+    "loses": "Loses access:",
+    "same_change": "Part of the same change",
+    "same_access": "From the same support access",
+    "by_support": "{{appName}} support did it. Every support action is kept here with its date; who did it and why are on record with support.",
+    "fields": {
+      "name": "Name",
+      "kind": "Type",
+      "parent": "Inside",
+      "status": "Status",
+      "owner": "Owner",
+      "member": "Person",
+      "role": "Role",
+      "other": "Other detail"
+    },
+    "statuses": {
+      "active": "Active",
+      "inactive": "Deactivated",
+      "suspended": "Deactivated"
+    },
+    "sentences": {
+      "company_created": "Created the company {{company}}.",
+      "owner_assigned": "{{person}} became the owner of the company.",
+      "unit_created": "Created the unit {{unit}} ({{kind}}).",
+      "unit_renamed": "Renamed {{before}} to {{after}}.",
+      "unit_kind_changed": "Changed the type of {{unit}} from {{before}} to {{after}}.",
+      "unit_moved": "Moved {{unit}} inside {{parent}}.",
+      "unit_moved_out": "Moved {{unit}} to the top level of the company.",
+      "unit_deactivated": "Deactivated {{unit}}.",
+      "unit_reactivated": "Reactivated {{unit}}.",
+      "other": "{{action}}: {{about}}."
+    }
   }
 }

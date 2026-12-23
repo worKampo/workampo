@@ -1,13 +1,13 @@
-import { Text } from '@workampo/ui/content'
 import type { ListConfig, ListPagerConfig } from '@workampo/ui/data'
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
 import { historyList } from '#domain/companies/history/_shared/history-list'
-import { Badge } from '../../../../../_shared/layout/_shared/badge'
+import { NameLink } from '../../../../../_shared/layout/_shared/name-link'
+import { AreaBadge } from '../../_shared/area-badge'
+import { actionText } from '../../_shared/history-names'
 import { About } from './about'
 import { HistoryCard } from './history-card'
-import { actionText, areaText } from './history-names'
 import { When } from './when'
 import { Where } from './where'
 import { Who } from './who'
@@ -17,14 +17,22 @@ import { Who } from './who'
 export function useHistoryListConfig({
   days,
   widen,
+  onOpen,
 }: {
   days: number
   // Undefined once the period is the widest.
   widen: (() => void) | undefined
+  // The record of an entry: a new function on each draw, so it is read when it is pressed.
+  onOpen: (id: string) => void
 }): ListConfig<HistoryEntry> {
   const { t } = useTranslation('history')
+  const opener = useRef(onOpen)
+  useEffect(() => {
+    opener.current = onOpen
+  })
 
   return useMemo(() => {
+    const open = (id: string) => opener.current(id)
     const pager: ListPagerConfig = {
       more: true,
       tail: t('list.period', { days }),
@@ -56,7 +64,11 @@ export function useHistoryListConfig({
           id: 'action',
           label: t('list.action'),
           width: 200,
-          cell: (entry) => <Text>{actionText(t, entry.action)}</Text>,
+          cell: (entry) => (
+            <NameLink href={`?entry=${entry.id}`} onOpen={() => open(entry.id)} weight="medium">
+              {actionText(t, entry.action)}
+            </NameLink>
+          ),
         },
         {
           id: 'about',
@@ -75,14 +87,10 @@ export function useHistoryListConfig({
           label: t('list.area'),
           width: 120,
           hidden: true,
-          cell: (entry) => (
-            <Badge tone={entry.area === 'support' ? 'warn' : 'plain'}>
-              {areaText(t, entry.area)}
-            </Badge>
-          ),
+          cell: (entry) => <AreaBadge area={entry.area} />,
         },
       ],
-      card: (entry) => <HistoryCard entry={entry} />,
+      card: (entry) => <HistoryCard entry={entry} onOpen={open} />,
       pager,
       emptyText: widen ? t('list.none_widen') : t('list.none_text', { days }),
       export: 'front',

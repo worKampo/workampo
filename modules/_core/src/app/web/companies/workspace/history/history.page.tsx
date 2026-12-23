@@ -8,12 +8,14 @@ import {
   useHistory,
 } from '#app/use-cases/companies/history/list-history/list-history.hook'
 import { useDocumentTitle } from '../../../_shared/document-title/document-title'
+import { useRouteDrawer } from '../../../_shared/drawer/route-drawer/route-drawer'
 import { LoadError } from '../../../_shared/load-error'
 import { useToast } from '../../../_shared/toast/toast'
 import { useListLabels } from '../../../_shared/use-list-labels'
 import { useHistoryPeriod } from './history.period'
 import { requestFromSearch } from './history.search'
 import { useHistoryListConfig } from './list/_shared/history-list-config'
+import { HistoryRecord } from './record/record'
 
 const isNotMember = (error: unknown) => errorKeyOf(error) === 'companies:errors.not_found'
 
@@ -29,7 +31,8 @@ export function HistoryPage() {
   const toast = useToast()
   const labels = useListLabels()
   const period = useHistoryPeriod()
-  const config = useHistoryListConfig(period)
+  const record = useRouteDrawer('entry')
+  const config = useHistoryListConfig({ ...period, onOpen: record.open })
   const history = useHistory({
     slug,
     request: { ...requestFromSearch(search), ...(period.from && { from: period.from }) },
@@ -59,7 +62,11 @@ export function HistoryPage() {
     void navigate({
       to: '/c/$slug/history',
       params: { slug },
-      search: { ...rest, ...(pageSize && { pageSize: Number(pageSize) }) },
+      search: {
+        ...rest,
+        ...(pageSize && { pageSize: Number(pageSize) }),
+        ...(record.value !== undefined && { entry: record.value }),
+      },
       replace: true,
       resetScroll: false,
     })
@@ -81,6 +88,8 @@ export function HistoryPage() {
         // Still loading, or nothing was found before: «no results» would answer for what is not known yet.
         data={waiting ? undefined : { items, total: items.length, counts: {} }}
         busy={changing || waiting}
+        onRowOpen={(entry) => record.open(entry.id)}
+        openId={record.value}
         labels={labels}
         loadMore={{
           hasMore: changing || history.hasNextPage,
@@ -88,6 +97,9 @@ export function HistoryPage() {
           onLoad: () => void loadMore(),
         }}
       />
+      {record.value !== undefined && (
+        <HistoryRecord slug={slug} id={record.value} items={items} onMove={record.move} />
+      )}
     </Page>
   )
 }

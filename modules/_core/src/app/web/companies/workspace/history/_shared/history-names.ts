@@ -2,7 +2,8 @@ import type { TFunction } from 'i18next'
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
 import { coreAuditEvents } from '#module'
 
-type T = TFunction<'history'>
+export type T = TFunction<'history'>
+type Unit = HistoryEntry['units'][number]
 type Texts = Record<string, { textKey: string } | undefined>
 
 const AREAS = {
@@ -31,6 +32,11 @@ export function personText(t: T, person: { name: string | null; state: string })
   return person.name ?? t('people.unnamed')
 }
 
+// The root is the whole company.
+export function unitText(t: T, unit: Unit): string {
+  return unit.isRoot ? t('where.company') : (unit.name ?? t('target.unnamed_unit'))
+}
+
 // Who or what the change is about: a person, a unit or the company.
 export function targetText(t: T, target: HistoryEntry['target']): string {
   if (target.type === 'member') return personText(t, target)
@@ -42,14 +48,12 @@ export function targetText(t: T, target: HistoryEntry['target']): string {
 // Where: the first unit and how many more («Finanzas +1»), with the names of all. The root is the
 // whole company, and so is a change that touches no unit, as what support does.
 export function whereText(t: T, units: HistoryEntry['units']) {
-  const name = (unit: HistoryEntry['units'][number]) =>
-    unit.isRoot ? t('where.company') : (unit.name ?? t('target.unnamed_unit'))
   const [first, ...others] = units
   if (!first) return { first: t('where.company'), others: 0, all: [] }
 
   return {
-    first: name(first),
+    first: unitText(t, first),
     others: others.length,
-    all: units.map((unit) => ({ id: unit.id, name: name(unit) })),
+    all: units.map((unit) => ({ id: unit.id, name: unitText(t, unit) })),
   }
 }

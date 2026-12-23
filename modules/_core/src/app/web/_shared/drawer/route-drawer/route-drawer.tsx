@@ -13,6 +13,8 @@ import { RECORD_TAB } from '../../tabs/record-tab/record-tab.hook'
 export function useRouteDrawer(param: string): {
   value: string | undefined
   open: (value: string | number) => void
+  // To another record with the drawer open: Back closes it, not goes over the ones seen.
+  move: (value: string | number) => void
   close: () => void
 } {
   const last = useMatches().at(-1)
@@ -22,9 +24,11 @@ export function useRouteDrawer(param: string): {
   // The router writes a string as JSON, so a number-like value goes as a number to keep `?item=7` plain.
   const plain = (next: string | number) =>
     typeof next === 'string' && next !== '' && String(Number(next)) === next ? Number(next) : next
-  const go = (next: string | number | undefined) =>
+  const go = (next: string | number | undefined, replace = false) =>
     void navigate({
       to: '.',
+      replace,
+      resetScroll: false,
       // The page's own search is not known here, so the reducer is typed loosely.
       search: ((previous: Record<string, unknown>) => ({
         ...previous,
@@ -33,7 +37,12 @@ export function useRouteDrawer(param: string): {
       })) as never,
     })
 
-  return { value, open: (next) => go(plain(next)), close: () => go(undefined) }
+  return {
+    value,
+    open: (next) => go(plain(next)),
+    move: (next) => go(plain(next), true),
+    close: () => go(undefined),
+  }
 }
 
 export function RouteDrawer({
@@ -45,6 +54,7 @@ export function RouteDrawer({
   avatar,
   meta,
   dirty,
+  steps,
   footer,
   children,
 }: {
@@ -62,12 +72,14 @@ export function RouteDrawer({
   avatar?: ReactNode
   meta?: ReactNode
   dirty?: boolean
+  // The records before and after this one in its list, for a drawer that is only read.
+  steps?: { previous: string | undefined; next: string | undefined }
   footer?: ReactNode
   children: ReactNode
 }) {
   const { t } = useTranslation('common')
   const { copyLink } = useCopy()
-  const { value, close } = useRouteDrawer(param)
+  const { value, close, move } = useRouteDrawer(param)
   const last = useMatches().at(-1)
   const declaration = last?.staticData.drawers?.find((drawer) => drawer.param === param)
   const published = last?.context.helpPublished ?? HELP_PUBLISHED
@@ -88,10 +100,23 @@ export function RouteDrawer({
     }),
   }
 
+  const step = (label: string, to: string | undefined) => ({
+    label,
+    ...(to !== undefined && { onStep: () => move(to) }),
+  })
+
   return (
-    // Another record is another drawer: a question asked about the last one does not close this one.
+    // Another record is another drawer: a question asked about the last one does not close this one. One that walks its
+    // list has nothing to ask, and stays open from one record to the next.
     <Drawer
-      key={value}
+      key={steps ? param : value}
+      steps={
+        steps && {
+          at: value ?? '',
+          previous: step(t('drawer.previous'), steps.previous),
+          next: step(t('drawer.next'), steps.next),
+        }
+      }
       open={value !== undefined}
       {...(type !== undefined && { type })}
       {...(readOnly !== undefined && { readOnly })}
