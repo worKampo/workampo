@@ -3,16 +3,22 @@ import caAccess from './locales/ca/access.json' with { type: 'json' }
 import caApi from './locales/ca/api.json' with { type: 'json' }
 import caCommon from './locales/ca/common.json' with { type: 'json' }
 import caCompanies from './locales/ca/companies.json' with { type: 'json' }
+import caHistory from './locales/ca/history.json' with { type: 'json' }
+import caLists from './locales/ca/lists.json' with { type: 'json' }
 import caStructure from './locales/ca/structure.json' with { type: 'json' }
 import enAccess from './locales/en/access.json' with { type: 'json' }
 import enApi from './locales/en/api.json' with { type: 'json' }
 import enCommon from './locales/en/common.json' with { type: 'json' }
 import enCompanies from './locales/en/companies.json' with { type: 'json' }
+import enHistory from './locales/en/history.json' with { type: 'json' }
+import enLists from './locales/en/lists.json' with { type: 'json' }
 import enStructure from './locales/en/structure.json' with { type: 'json' }
 import esAccess from './locales/es/access.json' with { type: 'json' }
 import esApi from './locales/es/api.json' with { type: 'json' }
 import esCommon from './locales/es/common.json' with { type: 'json' }
 import esCompanies from './locales/es/companies.json' with { type: 'json' }
+import esHistory from './locales/es/history.json' with { type: 'json' }
+import esLists from './locales/es/lists.json' with { type: 'json' }
 import esStructure from './locales/es/structure.json' with { type: 'json' }
 
 // One i18next namespace per domain, plus common; keys inside follow screen.element.
@@ -23,6 +29,8 @@ export const resources = {
     api: enApi,
     common: enCommon,
     companies: enCompanies,
+    history: enHistory,
+    lists: enLists,
     structure: enStructure,
   },
   es: {
@@ -30,6 +38,8 @@ export const resources = {
     api: esApi,
     common: esCommon,
     companies: esCompanies,
+    history: esHistory,
+    lists: esLists,
     structure: esStructure,
   },
   ca: {
@@ -37,6 +47,8 @@ export const resources = {
     api: caApi,
     common: caCommon,
     companies: caCompanies,
+    history: caHistory,
+    lists: caLists,
     structure: caStructure,
   },
 } satisfies Record<Language, unknown>

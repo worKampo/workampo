@@ -1,7 +1,14 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
-import { asCaller, expectConsistentTree, raceBefore, shardUnits } from '../units.shard.test-support'
+import {
+  ampleLimit,
+  asCaller,
+  byUser,
+  expectConsistentTree,
+  raceBefore,
+  shardUnits,
+} from '../units.shard.test-support'
 import { insertUnit, ownCompany, seedNorthwind, unitsApi } from '../units.test-support'
 import { moveUnit } from './move-unit.logic'
 import { previewMove } from './move-unit.preview.logic'
@@ -85,7 +92,8 @@ describe('a move while the name is taken', () => {
     await expect(
       moveUnit(racing, {
         ...caller,
-        userId: owner.userId,
+        by: byUser(owner.userId),
+        limit: ampleLimit,
         id: tree.almacenNorte.id,
         parentId: tree.sedeSur.id,
         previewMark,
@@ -113,14 +121,15 @@ describe('a move while the name is taken', () => {
         unit: tree.almacenNorte,
         name: 'ALMACÉN SUR',
         at: '2026-12-21T00:00:00.000Z',
-        by: owner.userId,
+        by: byUser(owner.userId),
       }),
     )
 
     await expect(
       moveUnit(racing, {
         ...caller,
-        userId: owner.userId,
+        by: byUser(owner.userId),
+        limit: ampleLimit,
         id: tree.almacenNorte.id,
         parentId: tree.sedeSur.id,
         previewMark,

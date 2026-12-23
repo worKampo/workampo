@@ -77,6 +77,8 @@
   },
   "drawer": {
     "close": "Tanca",
+    "previous": "Anterior · K",
+    "next": "Següent · J",
     "help": "Ajuda sobre aquest tauler",
     "help_new_tab": "Ajuda sobre aquest tauler (s’obre en una altra pestanya)",
     "discard": {

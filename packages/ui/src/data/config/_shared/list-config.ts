@@ -23,6 +23,9 @@ export type ListFilterOption = {
   label: string
   badge?: ReactNode
   avatar?: ReactNode
+  // In a tree, how far in it goes; while searching it goes at the edge and `under` says what is above it.
+  depth?: number
+  under?: string
 }
 
 export type ListFilterGroup<Row> = {
@@ -32,6 +35,17 @@ export type ListFilterGroup<Row> = {
   options: ListFilterOption[]
   // One choice; its default does not count as a filter.
   single?: { def: string }
+  // On a group of one choice, one more: the person's own range of days, a value `<from>..<to>` (`YYYY-MM-DD`, either
+  // may be missing). `nameOf` names it.
+  range?: { label: string; from: string; to: string }
+  // The name of a value that is no option, as one an address brings: it is kept and shown, to be removed. Undefined, or
+  // no `nameOf`: it is dropped.
+  nameOf?: (value: string) => string | undefined
+  // As many values as the API takes: at that number the rest can not be checked and `text` says why, and an address with
+  // more keeps the first ones.
+  max?: { values: number; text: string }
+  // An empty list does not offer to clear it when it is the only one chosen, as a period wider than its default.
+  keepWhenEmpty?: boolean
   // The index's «nothing chosen» text; the default is `labels.allOptions`.
   all?: string
   // The row's value, to tell a kept row that no longer matches.
@@ -64,10 +78,12 @@ export type ListBulkAction = {
 export type ListMenuItem = 'save' | 'columns' | 'sort' | 'reset' | 'export'
 
 export type ListPagerConfig = {
+  // «Cargar más» instead of numbered pages: a large list by date, read by cursor, with no total.
   more?: true
-  step?: number
+  // What follows the count of the rows loaded: «últimos 30 días».
   tail?: string
-  end?: { label: string; act: () => void }
+  // Once nothing is left: what it says and, when the list can reach further, the button that does it.
+  end?: { text: string; action?: { label: string; act: () => void } }
 }
 
 // Accepted and typed, not drawn yet: each has its ticket in `list-unbuilt.ts`.

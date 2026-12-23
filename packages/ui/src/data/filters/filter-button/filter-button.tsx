@@ -7,6 +7,7 @@ import { DataIcons } from '../../data-icons'
 import type { DataListLabels, ListState } from '../../data-list/data-list.types'
 import { activeFilterCount, effectiveFilters, withFilters } from '../../state/list-state/list-state'
 import { FilterPanel } from '../filter-panel/filter-panel'
+import { optionLabel } from '../filter-panel/filter-panel.filter-model'
 import { FilterSheet } from './filter-button.filter-sheet'
 
 // The name the button and its tooltip share: «Filtros», «Filtros: Miembro, Activo», «Filtros (3)».
@@ -24,9 +25,7 @@ function nameOf<Row>({
   if (count > 2) return labels.filtersCount(count)
   const on = effectiveFilters(config, state.f)
   const names = (config.filters ?? []).flatMap((group) =>
-    (on[group.id] ?? []).map(
-      (value) => group.options.find((option) => option.value === value)?.label ?? value,
-    ),
+    (on[group.id] ?? []).map((value) => optionLabel(group, value)),
   )
 
   return labels.filtersActive(names)

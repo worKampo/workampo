@@ -7,6 +7,12 @@ import type { Company as Caller } from './units.unit-scope.logic'
 
 // Ticket #73: the company's units as the shard holds them, to check what a request wrote or left alone.
 
+// Who makes a change, for a repo or a use case called without its route.
+export const byUser = (userId: string) => ({ userId, requestId: 'request-1' })
+
+// A limit of changes no test gets to.
+export const ampleLimit = { perCompany: 1000, windowSeconds: 600 }
+
 export type ShardUnit = {
   id: string
   parent_id: string | null

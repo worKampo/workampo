@@ -1,0 +1,139 @@
+{
+  "page": {
+    "title": "Historial",
+    "load_error": "No s’ha pogut carregar l’historial.",
+    "load_error_detail": "Els canvis continuen desats; només ha fallat aquesta vista.",
+    "load_more_error": "No s’han pogut carregar més canvis. Torna-ho a provar."
+  },
+  "list": {
+    "when": "Quan",
+    "who": "Qui",
+    "action": "Acció",
+    "about": "Sobre",
+    "where": "On",
+    "area": "Àrea",
+    "noun_singular": "canvi",
+    "noun_plural": "canvis",
+    "period": "últims {{days}} dies",
+    "end": "No hi ha més canvis en els últims {{days}} dies",
+    "widen": "Amplia a {{days}} dies",
+    "none": "No hi ha canvis en els últims {{days}} dies",
+    "none_widen": "Pot haver-hi canvis anteriors.",
+    "none_text": "Pot haver-hi canvis anteriors, però aquí es veuen els dels últims {{days}} dies.",
+    "period_today": "avui",
+    "end_today": "No hi ha més canvis avui",
+    "end_custom": "No hi ha més canvis en aquest període",
+    "none_today": "No hi ha canvis avui",
+    "none_custom": "No hi ha canvis en aquest període",
+    "none_custom_text": "Prova amb altres dates.",
+    "none_filtered": "Cap canvi coincideix",
+    "none_filtered_text": "Prova amb un altre període o altres filtres."
+  },
+  "filters": {
+    "period": "Període",
+    "today": "Avui",
+    "days": "Últims {{days}} dies",
+    "custom": "Personalitzat",
+    "from": "Des de",
+    "to": "Fins a",
+    "since": "Des de {{date}}",
+    "until": "Fins a {{date}}",
+    "actor": "Qui ho va fer",
+    "all": "Totes",
+    "anyone": "Tots",
+    "everything": "Tots",
+    "search_action": "Cerca una acció",
+    "search_person": "Cerca una persona",
+    "search_about": "Cerca una persona o unitat",
+    "search_unit": "Cerca una unitat",
+    "other_person": "Una altra persona",
+    "other_unit": "Una altra unitat",
+    "other_target": "Un altre",
+    "max": "Com a molt, {{count}} alhora."
+  },
+  "people": {
+    "support": "Suport de {{appName}}",
+    "deleted": "Compte eliminat",
+    "unnamed": "Sense nom"
+  },
+  "target": {
+    "company": "L’empresa",
+    "unnamed_unit": "Unitat sense nom"
+  },
+  "where": {
+    "company": "Tota l’empresa"
+  },
+  "areas": {
+    "company": "Configuració",
+    "members": "Equip",
+    "units": "Estructura",
+    "support": "Suport",
+    "other": "Altra"
+  },
+  "events": {
+    "company_created": "Va crear l'empresa",
+    "owner_assigned": "Va assignar el propietari",
+    "unit_created": "Va crear la unitat",
+    "unit_renamed": "Va canviar el nom de la unitat",
+    "unit_kind_changed": "Va canviar el tipus de la unitat",
+    "unit_moved": "Va moure la unitat",
+    "unit_deactivated": "Va desactivar la unitat",
+    "unit_reactivated": "Va reactivar la unitat",
+    "other": "Va fer un altre canvi"
+  },
+  "person": {
+    "card": "Resum de {{name}}",
+    "loading": "S’estan carregant les seves dades",
+    "load_error": "No s’han pogut carregar les seves dades.",
+    "gone": "Tret de l’empresa",
+    "active": "Actiu",
+    "suspended": "Desactivat",
+    "role_in": "{{role}} · {{unit}}",
+    "whole_company": "tota l’empresa",
+    "copy_email": "Copia el correu",
+    "email_copied": "Correu copiat"
+  },
+  "record": {
+    "title": "Canvi",
+    "loading": "S’està carregant el canvi",
+    "load_error": "No s’ha pogut carregar tot el canvi.",
+    "what": "Què va passar",
+    "changes": "Què va canviar",
+    "becomes": "passa a",
+    "consequences": "Conseqüències",
+    "gains": "Guanya accés:",
+    "loses": "Perd accés:",
+    "same_change": "Part del mateix canvi",
+    "same_access": "Del mateix accés del suport",
+    "by_support": "Ho va fer el suport de {{appName}}. Cada acció del suport queda aquí amb la seva data; qui ho va fer i per què consten al suport.",
+    "fields": {
+      "name": "Nom",
+      "kind": "Tipus",
+      "parent": "Dins de",
+      "status": "Estat",
+      "owner": "Propietari",
+      "member": "Persona",
+      "role": "Rol",
+      "other": "Una altra dada"
+    },
+    "statuses": {
+      "active": "Activa",
+      "inactive": "Desactivada",
+      "suspended": "Desactivada"
+    },
+    "sentences": {
+      "company_created": "Va crear l’empresa {{company}}.",
+      "owner_assigned": "{{person}} va quedar com a propietari de l’empresa.",
+      "unit_created": "Va crear la unitat {{unit}} ({{kind}}).",
+      "unit_renamed": "Va canviar el nom de {{before}} a {{after}}.",
+      "unit_kind_changed": "Va canviar el tipus de {{unit}} de {{before}} a {{after}}.",
+      "unit_moved": "Va moure {{unit}} dins de {{parent}}.",
+      "unit_moved_out": "Va moure {{unit}} al primer nivell de l’empresa.",
+      "unit_deactivated": "Va desactivar {{unit}}.",
+      "unit_reactivated": "Va reactivar {{unit}}.",
+      "other": "{{action}}: {{about}}."
+    },
+    "more_about": "Més canvis de <name>{{person}}</name>",
+    "more_in": "Més canvis a <name>{{unit}}</name>"
+  }
+}

@@ -49,7 +49,11 @@ export function ListToolbar<Row>(props: ListToolbarProps<Row>) {
         />
       )}
       {filters && <FilterButton {...controlled} counts={counts} draftTotal={draftTotal} />}
-      <TableMenu {...controlled} mode={active} />
+      {menu && (
+        <div className="ms-auto">
+          <TableMenu {...controlled} mode={active} />
+        </div>
+      )}
     </div>
   )
 }

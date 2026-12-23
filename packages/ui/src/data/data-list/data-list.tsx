@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { cx } from '../../_shared/cx'
 import { usePageWidth } from '../../layout/layout'
 import { resolveListConfig } from '../config/list-config-defaults/list-config-defaults'
 import { BulkBar } from '../parts/bulk-bar/bulk-bar'
 import { ListEmpty } from '../parts/list-empty/list-empty'
 import { ListFigures } from '../parts/list-figures/list-figures'
+import { ListMore } from '../parts/list-more/list-more'
 import { countOf, ListPager } from '../parts/list-pager/list-pager'
 import { countMatches, visibleColumns } from '../table/_shared/table-rows'
 import { DataTable } from '../table/data-table/data-table'
@@ -16,6 +18,9 @@ const SELECT_WIDTH = 40
 // The bulk bar's frame: the top of the table's, stuck 8 px below the top with a band of the page's colour above.
 const BAR =
   'sticky top-2 z-4 overflow-clip rounded-t-lg border border-b-0 border-border bg-surface shadow-(--shadow-bulk-band)'
+
+// The rows of the query before: dimmed in one step, only when the wait is felt (docs/design/patterns.md, loading).
+const BUSY = 'opacity-60 transition-opacity delay-300 duration-0'
 
 // What asks the server again: a change of any of these puts every row back and clears the selection.
 const queryKeyOf = ({ q, sort, page, pageSize, f }: ListState) =>
@@ -50,6 +55,7 @@ export function DataList<Row>(props: DataListProps<Row>) {
   const drawnAsTree = mode === 'tree' && config.tree?.row !== undefined
   usePageWidth(config.main && !drawnAsTree ? width : null)
 
+  const more = config.pager !== false && config.pager.more === true
   const controlled = { config, state, onStateChange, labels }
   const rows = data?.items ?? []
   // «No results» only when nothing matches. A page past the end (its last rows deleted) keeps the table and the pager,
@@ -75,6 +81,7 @@ export function DataList<Row>(props: DataListProps<Row>) {
       removing={removing}
       underBar={bar}
       onRowOpen={props.onRowOpen}
+      openId={props.openId}
     />
   )
   // Over a table the bulk bar is the top of its frame and the table's head sticks right under it. The table keeps its
@@ -110,11 +117,21 @@ export function DataList<Row>(props: DataListProps<Row>) {
           }}
           draftTotal={props.draftTotal}
         />
-        <div ref={focus.content}>
+        <div
+          ref={focus.content}
+          tabIndex={-1}
+          aria-busy={props.busy || undefined}
+          className={cx('outline-hidden', props.busy && BUSY)}
+        >
           {empty ? (
-            <div ref={focus.empty} tabIndex={-1} className="outline-hidden">
+            <section
+              ref={focus.empty}
+              tabIndex={-1}
+              aria-label={config.noun.none}
+              className="outline-hidden"
+            >
               <ListEmpty {...controlled} />
-            </div>
+            </section>
           ) : (
             body
           )}
@@ -124,7 +141,12 @@ export function DataList<Row>(props: DataListProps<Row>) {
             <span aria-live="polite">{countOf(config, countMatches({ config, state, rows }))}</span>
           </div>
         )}
-        {data && !empty && !drawnAsTree && <ListPager {...controlled} total={data.total} />}
+        {data && !empty && !drawnAsTree && !more && (
+          <ListPager {...controlled} total={data.total} />
+        )}
+        {data && !empty && !drawnAsTree && more && (
+          <ListMore {...controlled} loaded={rows.length} loadMore={props.loadMore} />
+        )}
       </div>
     </div>
   )
@@ -157,10 +179,17 @@ function useEmptyFocus(empty: boolean) {
     }
   }, [])
 
+  // And the other way: the button that undoes the filters, or reaches further, goes with «No results».
+  const wasEmpty = useRef(empty)
   useLayoutEffect(() => {
-    if (!empty || !inside.current) return
+    const filled = wasEmpty.current && !empty
+    wasEmpty.current = empty
+    if (!(empty || filled) || !inside.current) return
     // The focus already somewhere (the person moved it): left alone.
-    if (document.activeElement && document.activeElement !== document.body) return
+    // On the content itself it was put here, while what was asked for loaded.
+    const held = document.activeElement
+    if (held && held !== document.body && held !== content.current) return
+    if (filled) return content.current?.focus()
     const button = target.current?.querySelector<HTMLElement>('button')
     ;(button ?? target.current)?.focus()
   }, [empty])

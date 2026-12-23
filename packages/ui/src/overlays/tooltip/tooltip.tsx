@@ -25,6 +25,7 @@ export function Tooltip({
   disabled = false,
   forceOpen = false,
   hideOnTouch = false,
+  openOnPress = false,
   defaultOpen = false,
   container,
   children,
@@ -37,6 +38,8 @@ export function Tooltip({
   forceOpen?: boolean
   // A tap focuses the trigger and would open it; on a coarse pointer there is no tooltip.
   hideOnTouch?: boolean
+  // A press opens it too, where Radix would close it: for a trigger that is only a text, which on touch has no hover.
+  openOnPress?: boolean
   // Open on mount, for a trigger the pointer is already over (`DeferredTooltip`); it closes as any other.
   defaultOpen?: boolean
   // Where it portals (default body); inside a modal dialog it must be the dialog's own container.
@@ -47,11 +50,11 @@ export function Tooltip({
   const [open, setOpen] = useState(defaultOpen)
   if (disabled && open) setOpen(false)
   const trigger = useRef<HTMLButtonElement | null>(null)
-  // A modal dialog is above the body: a tooltip of something inside one portals into it, or it would not be seen.
+  // A modal dialog and a popover are above the body: a tooltip of something inside one portals into it, or it would not be seen.
   const [dialog, setDialog] = useState<HTMLElement | null>(null)
   const attach = useCallback((element: HTMLButtonElement | null) => {
     trigger.current = element
-    setDialog(element?.closest('dialog') ?? null)
+    setDialog(element?.closest<HTMLElement>('dialog, [popover]') ?? null)
   }, [])
   const bubble = useRef<HTMLDivElement>(null)
   // Opened on mount, Radix saw no pointer enter the trigger, so it may see none leave it: the first move away from
@@ -74,7 +77,17 @@ export function Tooltip({
         open={!disabled && (forceOpen || open)}
         onOpenChange={(next) => setOpen(!disabled && next)}
       >
-        <TooltipPrimitive.Trigger ref={attach} asChild>
+        <TooltipPrimitive.Trigger
+          ref={attach}
+          asChild
+          {...(openOnPress && {
+            // Prevented, so Radix does not close it on the same press.
+            onClick: (event) => {
+              event.preventDefault()
+              setOpen(!disabled)
+            },
+          })}
+        >
           {children}
         </TooltipPrimitive.Trigger>
         <TooltipPrimitive.Portal container={container ?? dialog}>

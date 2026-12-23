@@ -1,5 +1,8 @@
 import { cloudflareTest } from '@cloudflare/vitest-plugin'
 import { configDefaults, defineConfig } from 'vitest/config'
+import { limitLocalTestWorkers } from '../../scripts/lib/local-test-workers/local-test-workers.mjs'
+
+limitLocalTestWorkers()
 
 // The platform runs in any app's Worker, so its tests run in their own: no wrangler file of apps/,
 // only the bindings they need. Unit tests run in node; *.int.test.ts in the Workers runtime.

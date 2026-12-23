@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { preCommitSteps } from './pre-commit.mjs'
+import { MAX_PATHS_LENGTH, preCommitSteps } from './pre-commit.mjs'
 
 const names = (files, options) => preCommitSteps(files, options).map((step) => step.name)
 const REPO = [
@@ -148,4 +148,22 @@ test('a staged migration runs db:backward-compat last, a commit without one does
   // A deleted migration is no new one.
   assert.ok(!names([migration], { exists: () => false }).includes('backward compatibility'))
   assert.ok(!names(['packages/db/seed/global/0001-access.sql']).includes('backward compatibility'))
+})
+
+test('staged paths too long for a Windows command line are not passed: depcruise, and biome in the copy, read the whole repo', () => {
+  // 100 characters with the space after it: the last one has none.
+  const path = (i) => `packages/ui/src/${String(i).padStart(80, 'a')}.ts`
+  const argsOf = (files, name) =>
+    preCommitSteps(files, { exists: () => true, copy: { cacheDir: '.turbo/cache' } }).find(
+      (step) => step.name === name,
+    ).args
+  const fits = Array.from({ length: MAX_PATHS_LENGTH / 100 }, (_, i) => path(i))
+  const tooLong = [...fits, path(fits.length)]
+
+  assert.deepEqual(argsOf(fits, 'architecture rules').slice(2), fits)
+  assert.deepEqual(argsOf(fits, 'biome').slice(-fits.length), fits)
+  assert.deepEqual(argsOf(tooLong, 'architecture rules').slice(2), ['apps', 'packages', 'modules'])
+  const biome = argsOf(tooLong, 'biome')
+  assert.equal(biome.at(-1), '.')
+  assert.ok(!biome.some((arg) => arg.startsWith('packages/')))
 })

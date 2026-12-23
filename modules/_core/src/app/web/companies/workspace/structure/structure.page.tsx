@@ -8,6 +8,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { useUnits } from '#app/use-cases/companies/units/list-units/list-units.hook'
 import { useDocumentTitle } from '../../../_shared/document-title/document-title'
 import { useRouteDrawer } from '../../../_shared/drawer/route-drawer/route-drawer'
+import { LoadError } from '../../../_shared/load-error'
 import { useToast } from '../../../_shared/toast/toast'
 import { DeactivateDialog } from './deactivate/_shared/deactivate-dialog'
 import { useReactivate } from './deactivate/_shared/use-reactivate'
@@ -15,7 +16,6 @@ import { UnitDrawer } from './drawer/_shared/unit-drawer'
 import { UnitCreateDrawer } from './drawer/unit-create-drawer/unit-create-drawer'
 import { UnitsList } from './list/_shared/units-list'
 import { EmptyTree } from './structure.empty-tree'
-import { LoadError } from './structure.load-error'
 import { MoveDialog } from './structure.move-dialog'
 import { StructureIcons } from './structure-icons'
 
@@ -49,14 +49,18 @@ export function StructurePage() {
   const onDeactivate = useCallback((id: string) => setDeactivating(id), [])
 
   const title = t('page.title')
+  const loadError = (
+    <LoadError
+      title={t('page.load_error')}
+      detail={t('page.load_error_detail')}
+      error={units.error}
+      onRetry={() => void units.refetch()}
+    />
+  )
   // A failed refetch with the data in hand keeps the page (an open drawer keeps what was typed): the notice goes
   // with the notices; only a load with nothing to show is the whole error.
   if (!units.data && units.isError) {
-    return (
-      <Page title={title}>
-        <LoadError error={units.error} onRetry={() => void units.refetch()} />
-      </Page>
-    )
+    return <Page title={title}>{loadError}</Page>
   }
   if (!units.data) {
     return (
@@ -80,7 +84,7 @@ export function StructurePage() {
   // explanation is not a banner).
   const notices = (
     <>
-      {units.isError && <LoadError error={units.error} onRetry={() => void units.refetch()} />}
+      {units.isError && loadError}
       {!canCreate && (
         <Text size="xs" tone="muted">
           {t('page.read_only')}

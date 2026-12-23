@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { unitPlacementRepo } from '../../_repo/units/unit-placement.d1.repo'
-import { asCaller, raceBefore, shardUnits } from '../units.shard.test-support'
+import { ampleLimit, asCaller, byUser, raceBefore, shardUnits } from '../units.shard.test-support'
 import {
   addMember,
   type Company,
@@ -34,8 +34,9 @@ const moveMeanwhile =
         // Every unit of these trees is on: those above it are the ids along its path.
         unit: { ...unit, unitOn: unit.path.split('/').filter(Boolean) },
         target,
+        consequences: [],
         at: AT,
-        by: company.id,
+        by: byUser(company.id),
       }),
     ).toBe(true)
 
@@ -45,7 +46,8 @@ async function rename(
 ) {
   return updateUnit(racing, {
     ...(await asCaller(company, userId)),
-    userId,
+    by: byUser(userId),
+    limit: ampleLimit,
     id,
     input: { name },
   })

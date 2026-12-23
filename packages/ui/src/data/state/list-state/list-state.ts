@@ -61,6 +61,9 @@ export function toggleColumn<Row>(
   return { ...state, hidden }
 }
 
+// «Personalizado» just chosen, with no day: it filters nothing yet.
+export const EMPTY_RANGE = '..'
+
 // The groups with values, a single group's default left out: what the filters amount to.
 export function effectiveFilters<Row>(
   config: ListConfig<Row>,
@@ -69,7 +72,9 @@ export function effectiveFilters<Row>(
   const result: Record<string, string[]> = {}
   for (const [group, values] of Object.entries(f)) {
     const single = config.filters?.find((candidate) => candidate.id === group)?.single
-    const kept = single ? values.filter((value) => value !== single.def) : values
+    const kept = single
+      ? values.filter((value) => value !== single.def && value !== EMPTY_RANGE)
+      : values
     if (kept.length > 0) result[group] = kept
   }
   return result

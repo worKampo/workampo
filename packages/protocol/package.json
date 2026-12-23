@@ -5,6 +5,7 @@
   "exports": {
     "./api-errors": "./src/api-errors.ts",
     "./client-version": "./src/client-version.ts",
+    "./cursor-query": "./src/cursor-query.ts",
     "./list-query": "./src/list-query.ts"
   },
   "scripts": {

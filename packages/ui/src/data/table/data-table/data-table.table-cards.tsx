@@ -21,6 +21,7 @@ type TableCardsProps<Row> = {
   // Undefined outside the tree.
   onBranch?: ((id: string) => void) | undefined
   onRowOpen?: ((row: Row) => void) | undefined
+  openId?: string | undefined
 }
 
 // The rows on touch: one card each, in the table's order, with the same marks.
@@ -38,6 +39,7 @@ export function TableCards<Row>(props: TableCardsProps<Row>) {
     query,
     onBranch,
     onRowOpen,
+    openId,
   } = props
   const first = config.columns[0]
 
@@ -82,6 +84,7 @@ export function TableCards<Row>(props: TableCardsProps<Row>) {
           <li
             key={line.id}
             data-depth={line.depth}
+            aria-current={line.id === openId ? 'true' : undefined}
             data-flash={flash && line.kept && !selected?.includes(line.id) ? 'true' : undefined}
             data-removing={folding ? 'true' : undefined}
             onClick={reference ? undefined : rowOpener(line.row, onRowOpen)}
@@ -89,7 +92,12 @@ export function TableCards<Row>(props: TableCardsProps<Row>) {
             className={cx(
               'p-3',
               reference ? 'bg-chrome' : onRowOpen && 'cursor-pointer',
-              rowClass({ line, flash, removing: folding, selected: selected?.includes(line.id) }),
+              rowClass({
+                line,
+                flash,
+                removing: folding,
+                selected: selected?.includes(line.id) || line.id === openId,
+              }),
             )}
           >
             {foldCell(<div className="flex items-start gap-3">{body}</div>, folding)}

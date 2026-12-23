@@ -1,0 +1,97 @@
+import { Text } from '@workampo/ui/content'
+import { useTranslation } from 'react-i18next'
+import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
+import {
+  isNoEntry,
+  useHistoryEntry,
+} from '#app/use-cases/companies/history/read-entry/read-entry.hook'
+import { useCompanyContext } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
+import { RouteDrawer } from '../../../../_shared/drawer/route-drawer/route-drawer'
+import { Stack } from '../../../../_shared/layout/_shared/stack'
+import { LoadError } from '../../../../_shared/load-error'
+import { DrawerAccess } from '../../../../_shared/no-access/drawer-access/drawer-access'
+import { RecordSection } from '../../../../_shared/record/_shared/record-section'
+import { RecordSkeleton } from '../../../../_shared/record/_shared/record-skeleton'
+import { actionText } from '../../_shared/history-names'
+import { RecordChanges } from './record.changes'
+import { RecordConsequences } from './record.consequences'
+import { RecordFacts } from './record.facts'
+import { RecordMore } from './record.more'
+import { RecordSameRequest } from './record.same-request'
+import { sentenceOf } from './record.sentence'
+
+// The record of an entry, read-only: what the list already knows shows at once, and the paths and the other entries of
+// its request when they arrive. `items` are the ones loaded, which ↑ ↓ walk; one opened by a link may not be there.
+export function HistoryRecord({
+  slug,
+  id,
+  items,
+  onMove,
+  hrefOf,
+}: {
+  slug: string
+  id: string
+  items: HistoryEntry[]
+  onMove: (id: string) => void
+  hrefOf: (id: string) => string
+}) {
+  const { t } = useTranslation('history')
+  const company = useCompanyContext(slug)
+  const record = useHistoryEntry({ slug, id })
+  const index = items.findIndex((item) => item.id === id)
+  const entry = record.data ?? items[index]
+  const isMissing = isNoEntry(record.error)
+
+  return (
+    <RouteDrawer
+      param="entry"
+      type="record"
+      readOnly
+      title={entry && !isMissing ? actionText(t, entry.action) : t('record.title')}
+      steps={{
+        previous: items[index - 1]?.id,
+        next: index === -1 ? undefined : items[index + 1]?.id,
+      }}
+    >
+      {isMissing ? (
+        <DrawerAccess kind="not_found" place={company.data?.name ?? ''} />
+      ) : (
+        <Stack gap="lg">
+          {record.isError && (
+            <LoadError
+              title={t('record.load_error')}
+              detail={t('page.load_error_detail')}
+              error={record.error}
+              onRetry={() => void record.refetch()}
+            />
+          )}
+          {!entry && !record.isError && <RecordSkeleton label={t('record.loading')} />}
+          {entry && (
+            <>
+              <RecordFacts slug={slug} entry={entry} paths={record.data?.paths} />
+              <RecordSection title={t('record.what')}>
+                <Text>{sentenceOf(t, entry)}</Text>
+              </RecordSection>
+              <RecordChanges changes={entry.changes} />
+              <RecordConsequences consequences={entry.consequences} />
+              <RecordSameRequest
+                title={t(
+                  entry.actor.type === 'support' ? 'record.same_access' : 'record.same_change',
+                )}
+                entries={record.data?.sameRequest ?? []}
+                onOpen={onMove}
+                hrefOf={hrefOf}
+              />
+              {entry.actor.type === 'support' && (
+                <Text size="xs" tone="muted">
+                  {t('record.by_support')}
+                </Text>
+              )}
+              <RecordMore slug={slug} entry={entry} />
+            </>
+          )}
+        </Stack>
+      )}
+    </RouteDrawer>
+  )
+}

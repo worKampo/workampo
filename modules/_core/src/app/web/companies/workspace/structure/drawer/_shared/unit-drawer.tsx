@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useUnitAccess } from '#app/use-cases/companies/units/unit-access/unit-access.hook'
 import type { UnitList } from '#app/use-cases/companies/units/units.types'
+import { useCompanyContext } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
 import { useCopy } from '../../../../../_shared/copy/copy.hook'
 import { RouteDrawer } from '../../../../../_shared/drawer/route-drawer/route-drawer'
 import { Row } from '../../../../../_shared/layout/_shared/row'
@@ -12,6 +13,7 @@ import { useRecordTab } from '../../../../../_shared/tabs/record-tab/record-tab.
 import { placeName } from '../../unit-tree/unit-tree'
 import { UnitAccess } from './unit-access'
 import { UnitGeneral } from './unit-general'
+import { UnitHistory } from './unit-history'
 
 // A unit's record. «Accesos» shows only where the person manages inside it (others do not see who has access);
 // nothing is edited where the person only reads.
@@ -34,7 +36,14 @@ export function UnitDrawer({
   // The title stays as the record opened: renaming it here saves at once and the dialog keeps its name until closed.
   const [opened] = useState(row?.name ?? '')
   // The tab is in the URL and stays while another unit opens; whoever cannot see «Accesos» reads «General».
-  const [tab, setTab] = useRecordTab(row?.manageInside ? ['general', 'access'] : ['general'])
+  // «Historial» is, as its page, the owners' and the administrators' of the whole company.
+  const role = useCompanyContext(slug).data?.role
+  const seesHistory = role === 'owner' || role === 'admin'
+  const [tab, setTab] = useRecordTab([
+    'general',
+    ...(row?.manageInside ? ['access'] : []),
+    ...(seesHistory ? ['history'] : []),
+  ])
   // The tab's count; the tab's own panel asks the same, so the answer is shared.
   const access = useUnitAccess({ slug, id, enabled: row?.manageInside === true })
   if (!row) return null
@@ -51,6 +60,7 @@ export function UnitDrawer({
           },
         ]
       : []),
+    ...(seesHistory ? [{ id: 'history', label: t('history.tab') }] : []),
   ]
   const meta = (
     <Row wrap>
@@ -81,9 +91,9 @@ export function UnitDrawer({
       meta={meta}
     >
       <Tabs items={tabs} value={tab} onChange={setTab} label={t('record.tabs')} idPrefix="unit">
-        {tab === 'access' ? (
-          <UnitAccess slug={slug} id={row.id} />
-        ) : (
+        {tab === 'access' && <UnitAccess slug={slug} id={row.id} />}
+        {tab === 'history' && <UnitHistory slug={slug} id={row.id} />}
+        {tab === 'general' && (
           <UnitGeneral
             slug={slug}
             units={units}

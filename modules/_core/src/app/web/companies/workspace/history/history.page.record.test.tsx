@@ -1,0 +1,262 @@
+// @vitest-environment-options {"jsdom":{"url":"https://app.test/"}}
+import { cleanup, configure, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { initI18n } from '../../../_shared/i18n/i18n'
+import { problem, renderApp } from '../../../_shared/testing/_shared/render-app'
+import { warmAppBeforeAll } from '../../../_shared/testing/_shared/warm-app'
+import { entries, entry, person, recordOf, recordsApi, SUPPORT } from './history.page.test-support'
+
+// Ticket #596: the record of an entry, opened from its row or by its address.
+
+configure({ asyncUtilTimeout: 5000 })
+
+beforeAll(async () => {
+  await initI18n(['es-ES'])
+})
+
+warmAppBeforeAll()
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+const open = (answer: ReturnType<typeof recordsApi>, search = '') =>
+  renderApp({ path: `/c/northwind/history${search}`, answer })
+const rows = async () => {
+  const table = await screen.findByRole('table', { hidden: true })
+
+  return within(table).getAllByRole('row', { hidden: true }).slice(1)
+}
+const record = () => screen.findByRole('dialog')
+
+const unit = (id: string, name: string) => ({ id, name, isRoot: false })
+const ROOT = { id: 'c1', name: 'Northwind Logistics', isRoot: true }
+const MOVE = entry(1, {
+  action: 'core.units.moved',
+  target: { type: 'unit', ...unit('as', 'Almacén Sur') },
+  changes: [
+    {
+      field: 'parent',
+      type: 'unit',
+      before: ROOT,
+      after: unit('ss', 'Sede Sur'),
+    },
+  ],
+  consequences: [
+    { person: person('Nora Puig'), effect: 'gains', roleKey: 'viewer' },
+    { person: person('Pablo Ruiz'), effect: 'loses', roleKey: 'admin' },
+  ],
+  units: [unit('as', 'Almacén Sur')],
+})
+
+describe('the record of an entry', () => {
+  it('@id:companies-596-1 opens from its row, which stays marked, with what changed and who it reaches', async () => {
+    const { router } = open(
+      recordsApi({
+        items: [MOVE],
+        records: {
+          e1: recordOf(MOVE, { paths: [[unit('ss', 'Sede Sur'), unit('as', 'Almacén Sur')]] }),
+        },
+      }),
+    )
+    const [row] = await rows()
+    await userEvent.click(within(row as HTMLElement).getAllByRole('cell')[0] as HTMLElement)
+
+    const dialog = await record()
+    expect(within(dialog).getByRole('heading', { level: 2 }).textContent).toBe('Movió la unidad')
+    expect(row?.getAttribute('aria-current')).toBe('true')
+    expect(router.state.location.search).toMatchObject({ entry: 'e1' })
+    expect(within(dialog).getByText('Movió Almacén Sur dentro de Sede Sur.')).toBeTruthy()
+    expect(within(dialog).getByRole('img', { name: 'pasa a' })).toBeTruthy()
+    await waitFor(() => expect(dialog.textContent).toContain('Sede Sur›'))
+    // The path is one link, to the unit's own record.
+    const unitLinks = within(dialog).getAllByRole('link')
+    expect(unitLinks.map((link) => link.getAttribute('href'))).toEqual([
+      '/c/northwind/structure?unit=as',
+      '/c/northwind/structure?unit=as',
+      // The foot of the record (ticket #597).
+      '/c/northwind/history?unit=as',
+    ])
+    // Each unit of it after its own avatar.
+    expect(unitLinks.map((link) => link.textContent)).toContain('SSSede Sur›ASAlmacén Sur')
+    const [gains, loses] = within(
+      within(dialog).getByRole('region', { name: 'Consecuencias' }),
+    ).getAllByRole('listitem')
+    expect(gains?.textContent).toBe('NPNora PuigGana acceso: + Lector')
+    expect(loses?.textContent).toBe('PRPablo RuizPierde acceso: − Administrador')
+  })
+
+  it('@id:companies-596-3 J, K and the arrows walk the loaded entries without a step more in the history of the browser', async () => {
+    const { router } = open(recordsApi({ items: entries(3) }), '?entry=e1')
+    const dialog = await record()
+    await within(dialog).findByRole('heading', { name: 'Qué pasó' })
+    const steps = router.history.length
+
+    fireEvent.keyDown(dialog, { key: 'j' })
+    await waitFor(() => expect(dialog.textContent).toContain('Unidad 2'))
+    // The last one loaded has nothing after.
+    const next = within(dialog).getByRole<HTMLButtonElement>('button', { name: 'Siguiente · J' })
+    expect(next.disabled).toBe(true)
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Anterior · K' }))
+    fireEvent.keyDown(dialog, { key: 'k' })
+    await waitFor(() => expect(dialog.textContent).toContain('Unidad 0'))
+
+    expect(router.history.length).toBe(steps)
+    expect(router.state.location.search).toMatchObject({ entry: 'e0' })
+    expect((await rows())[0]?.getAttribute('aria-current')).toBe('true')
+  })
+
+  it('a link to a record, for another tab, keeps the order and the size of the list', async () => {
+    const other = { ...entry(7), action: 'core.units.moved' }
+    const [first = {}] = entries(1)
+    open(
+      recordsApi({ items: [first], records: { e0: recordOf(first, { sameRequest: [other] }) } }),
+      '?sort=createdAt&pageSize=20&entry=e0',
+    )
+    const dialog = await record()
+    const same = await within(dialog).findByRole('link', { name: 'Movió la unidad' })
+    const [row] = await rows()
+    const inRow = within(row as HTMLElement).getByRole('link', { hidden: true })
+
+    for (const [link, id] of [
+      [same, 'e7'],
+      [inRow, 'e0'],
+    ] as const)
+      expect(Object.fromEntries(new URLSearchParams(link.getAttribute('href') ?? ''))).toEqual({
+        sort: 'createdAt',
+        pageSize: '20',
+        entry: id,
+      })
+  })
+
+  it('one opened by a link that is not in the list shows, with no way to walk it', async () => {
+    const away = entry(9)
+    open(recordsApi({ items: entries(2), records: { e9: recordOf(away) } }), '?entry=e9')
+
+    const dialog = await record()
+    await waitFor(() => expect(dialog.textContent).toContain('Unidad 9'))
+    for (const name of ['Anterior · K', 'Siguiente · J'])
+      expect(within(dialog).getByRole<HTMLButtonElement>('button', { name }).disabled).toBe(true)
+  })
+
+  it('@id:companies-596-5 one that does not exist is the 404 of the record, with the list behind', async () => {
+    open(recordsApi({ items: entries(2) }), '?entry=none')
+
+    const dialog = await record()
+    expect(await within(dialog).findByText('Error 404')).toBeTruthy()
+    expect(within(dialog).queryByText('Qué pasó')).toBeNull()
+    expect(await rows()).toHaveLength(2)
+  })
+
+  // The address is anybody's: what is not an id never becomes a path of the API, where `..` would read another company.
+  it.each(['', '..', '../units', '../../otra/history/e1', 'e1?x=1'])(
+    'an address with «%s» for an entry is the same 404, and asks nothing',
+    async (value) => {
+      const paths: string[] = []
+      const api = recordsApi({ items: entries(1) })
+      renderApp({
+        path: `/c/northwind/history?entry=${encodeURIComponent(value)}`,
+        answer: (request) => {
+          paths.push(new URL(request.url).pathname)
+
+          return api(request)
+        },
+      })
+
+      const dialog = await record()
+      expect(await within(dialog).findByText('Error 404')).toBeTruthy()
+      expect(await rows()).toHaveLength(1)
+      expect(paths.filter((path) => path === '/api/t/northwind/history')).toHaveLength(1)
+      // Only what the filters offer, once each: one more would be the address' own.
+      expect(paths.filter((path) => /otra|units|history./.test(path)).sort()).toEqual([
+        '/api/t/northwind/history-participants',
+        '/api/t/northwind/units',
+      ])
+    },
+  )
+
+  it('a failure keeps what the list knows and offers to try again', async () => {
+    let fails = true
+    const [first = {}] = entries(1)
+    const answer = () =>
+      fails ? problem({ status: 400, code: 'api.bad_request' }) : Response.json(recordOf(first))
+    open(recordsApi({ items: [first], records: { e0: answer } }), '?entry=e0')
+
+    const dialog = await record()
+    expect(await within(dialog).findByText(/No se ha podido cargar todo el cambio/)).toBeTruthy()
+    expect(within(dialog).getByText('Qué pasó')).toBeTruthy()
+    fails = false
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Reintentar' }))
+    await waitFor(() => expect(within(dialog).queryByText(/No se ha podido/)).toBeNull())
+  })
+
+  it('@id:companies-596-4 one of support says it was support, and the others of its access', async () => {
+    const other = { ...entry(7), action: 'core.units.renamed' }
+    open(
+      recordsApi({
+        items: [SUPPORT],
+        records: { e1: recordOf(SUPPORT, { sameRequest: [other] }), e7: recordOf(other) },
+      }),
+      '?entry=e1',
+    )
+
+    const dialog = await record()
+    expect(within(dialog).getByText(/^Lo hizo el soporte de worKampo\./)).toBeTruthy()
+    expect(within(dialog).queryByRole('button', { name: /^Resumen de/ })).toBeNull()
+    expect(within(dialog).getAllByText('Toda la empresa')).toHaveLength(1)
+    const same = await within(dialog).findByRole('region', { name: 'Del mismo acceso del soporte' })
+    await userEvent.click(within(same).getByRole('link', { name: 'Renombró la unidad' }))
+    await waitFor(() => expect(dialog.textContent).toContain('Cambió el nombre'))
+  })
+})
+
+// Ticket #597: the foot of the record leads to the history of that person or unit.
+describe('the links at the foot of a record', () => {
+  const removal = (person_: Record<string, unknown>, units: Record<string, unknown>[]) =>
+    entry(1, {
+      action: 'core.members.removed',
+      area: 'core.members',
+      target: { type: 'member', ...person_ },
+      units,
+    })
+  const href = (link: HTMLElement) => new URL(link.getAttribute('href') ?? '', 'https://app.test')
+  const openFirst = (items: Record<string, unknown>[]) => open(recordsApi({ items }), '?entry=e1')
+
+  it('@id:companies-597-6 «Más cambios de» the person and «en» the first unit that is not the root', async () => {
+    const { router } = openFirst([
+      removal(person('Pablo Ruiz', 'left'), [ROOT, unit('fin', 'Finanzas'), unit('al', 'Almacén')]),
+    ])
+    const drawer = await record()
+
+    const inUnit = await within(drawer).findByRole('link', { name: 'Más cambios en Finanzas' })
+    expect(href(inUnit).pathname).toBe('/c/northwind/history')
+    expect(href(inUnit).searchParams.get('unit')).toBe('fin')
+    const ofPerson = within(drawer).getByRole('link', { name: 'Más cambios de Pablo Ruiz' })
+    expect(href(ofPerson).searchParams.get('about')).toBe('u-Pablo Ruiz')
+    expect(within(drawer).queryByRole('link', { name: 'Más cambios en Almacén' })).toBeNull()
+
+    await userEvent.click(ofPerson)
+    await waitFor(() =>
+      expect(router.state.location.search).toMatchObject({ about: 'u-Pablo Ruiz' }),
+    )
+  })
+
+  it('@id:companies-597-6 a deleted account has no «Más cambios de»', async () => {
+    openFirst([removal(person(null, 'deleted'), [unit('fin', 'Finanzas')])])
+    const drawer = await record()
+
+    await within(drawer).findByRole('link', { name: 'Más cambios en Finanzas' })
+    expect(within(drawer).queryByRole('link', { name: /^Más cambios de/ })).toBeNull()
+  })
+
+  it('@id:companies-597-6 a change on the whole company has no «Más cambios en»', async () => {
+    openFirst([removal(person('Pablo Ruiz'), [ROOT])])
+    const drawer = await record()
+
+    await within(drawer).findByRole('link', { name: 'Más cambios de Pablo Ruiz' })
+    expect(within(drawer).queryByRole('link', { name: /^Más cambios en/ })).toBeNull()
+  })
+})

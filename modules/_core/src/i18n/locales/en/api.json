@@ -3,6 +3,7 @@
     "malformed_json": "The request could not be read. Try again.",
     "not_found": "We could not find what you are looking for.",
     "body_too_large": "The data sent is too large.",
+    "too_many_changes": "Too many changes in a row. Wait a while before making another one.",
     "unexpected": "Something went wrong. Try again in a moment."
   }
 }

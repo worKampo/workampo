@@ -126,6 +126,34 @@ describe('listStateFromSearch', () => {
     expect(state.f).toEqual({ role: ['admin', 'owner'], status: ['off'] })
   })
 
+  it('keeps a value that is no option when the group names it', async () => {
+    const named = {
+      ...config,
+      filters: (config.filters ?? []).map((group) => ({
+        ...group,
+        nameOf: (value: string) => (value === 'ghost' ? 'Otro' : undefined),
+      })),
+    }
+
+    expect(listStateFromSearch(named, { 'f.role': 'admin,ghost,,other' }).f.role).toEqual([
+      'admin',
+      'ghost',
+    ])
+  })
+
+  it('a group with a maximum keeps the first ones', async () => {
+    const few = {
+      ...config,
+      filters: (config.filters ?? []).map((group) => ({
+        ...group,
+        nameOf: (value: string) => value,
+        max: { values: 2, text: '' },
+      })),
+    }
+
+    expect(listStateFromSearch(few, { 'f.role': 'a,a,b,c' }).f.role).toEqual(['a', 'b'])
+  })
+
   it('a single group keeps one value', async () => {
     expect(listStateFromSearch(config, { 'f.period': '7d,90d' }).f.period).toHaveLength(1)
   })
@@ -168,6 +196,13 @@ describe('listStateFromSearch', () => {
 
     expect(listStateFromSearch(started, {}).f).toEqual({ role: ['owner'] })
     expect(listStateFromSearch(started, { 'f.role': '' }).f).toEqual({})
+  })
+
+  it('reads a number the router already turned into one', async () => {
+    expect(listStateFromSearch(config, { pageSize: 100, q: 42 })).toMatchObject({
+      pageSize: 100,
+      q: '42',
+    })
   })
 
   it('reads the search as it came, unicode and spaces included', async () => {

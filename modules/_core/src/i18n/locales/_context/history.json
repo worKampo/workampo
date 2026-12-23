@@ -1,0 +1,79 @@
+{
+  "page": {
+    "_screen": "Empresa › Historial, the read-only page with every change of the company: its title and the notices when it, or its next rows, cannot be loaded."
+  },
+  "list": {
+    "_screen": "The table: its column headers (short), the nouns that count rows («50 cambios»), and the bar under it. {{days}} is 30 or 90.",
+    "period": "After the count: «50 cambios · últimos 30 días».",
+    "about": "Header of who or what the change was made to.",
+    "end": "Shown when every change of the period is on screen.",
+    "widen": "Button beside `end`, and in the empty list, that reads a longer period: {{days}} is 7, 30 or 90.",
+    "none": "Title of the empty list.",
+    "none_widen": "Under `none` when the period can still be extended.",
+    "none_text": "Under `none` when it cannot.",
+    "period_today": "As `period`, for today only.",
+    "end_custom": "As `end`, for the days the person chose.",
+    "none_filtered": "Title of the empty list when filters other than the period are chosen.",
+    "none_filtered_text": "Under `none_filtered`."
+  },
+  "filters": {
+    "_screen": "The filters of the history: each one's name, what it says when nothing is chosen, and the placeholder of its search.",
+    "days": "A period: {{days}} is 7, 30 or 90.",
+    "custom": "A period whose two days the person chooses, in the fields `from` and `to`.",
+    "since": "The chosen period when it has only its first day.",
+    "until": "The chosen period when it has only its last day.",
+    "all": "Nothing chosen in «Área» or «Acción» (feminine).",
+    "everything": "Nothing chosen in «Sobre»: about anything.",
+    "other_person": "A chosen person the page has no name for.",
+    "other_target": "A chosen «Sobre» the page has no name for."
+  },
+  "people": {
+    "_screen": "Who, when there is no name to show: our own support staff, an account that no longer exists, and a person who never gave a name."
+  },
+  "target": {
+    "_screen": "What the change was about, when it is not a name."
+  },
+  "where": {
+    "_screen": "The column «Dónde», when the change is not of one unit.",
+    "company": "The change is of the company as a whole."
+  },
+  "areas": {
+    "_screen": "The part of the company a change belongs to, one short word: settings, team, structure, our support."
+  },
+  "events": {
+    "_screen": "The «Acción» of each entry of the company history: a short verb phrase in the past tense, read after the name of who did it («Lucía Ortega · Movió la unidad») and used alone as the entry's title and as a filter option.",
+    "other": "A change this version of the web has no text for."
+  },
+  "person": {
+    "_screen": "The small card that opens from a person's avatar: who they are in the company.",
+    "card": "Accessible name of the avatar's button and of the card. {{name}} is a person.",
+    "gone": "Badge of a person who is no longer in the company.",
+    "suspended": "Badge of a person whose access to the company is turned off.",
+    "role_in": "A role and the unit where they have it: «Administrador · Sede Norte».",
+    "whole_company": "In the place of the unit in `role_in`: the role is for all of the company. Lower case.",
+    "email_copied": "Toast after `copy_email`."
+  },
+  "record": {
+    "_screen": "The side panel of one entry of the company history: its facts, what happened, what changed and who gains or loses access.",
+    "title": "Title of the panel while the entry loads, or when it does not exist.",
+    "becomes": "Read by a screen reader in the place of the arrow between the value before and the new one.",
+    "gains": "Read by a screen reader before «+ Lector», the role the person gets.",
+    "loses": "Read by a screen reader before «− Lector», the role the person loses.",
+    "same_change": "Heading of the other entries written by the same request.",
+    "same_access": "Heading of what our support did in the same visit to the company.",
+    "by_support": "Under an action of our support. The company never learns who it was.",
+    "fields": {
+      "_screen": "The name of the detail that changed, over its two values. A unit is inside another («Dentro de»)."
+    },
+    "statuses": {
+      "_screen": "Status of a unit or a person, as a badge."
+    },
+    "sentences": {
+      "_screen": "What happened, one sentence in the past tense whose subject, not written, is who did it. {{unit}}, {{parent}}, {{person}}, {{company}}, {{before}} and {{after}} are names the company chose.",
+      "unit_moved_out": "The unit now hangs directly from the company.",
+      "other": "{{action}} is one of `events`, {{about}} what it was about."
+    },
+    "more_about": "Link to the history of the person the change is about.",
+    "more_in": "Link to the history of the unit the change was in."
+  }
+}

@@ -11,6 +11,7 @@ const UNITS_PER_QUERY = 90
 // An assignment with its unit's path and the person who holds it, as the member copy in the shard has them.
 const HOLDER = {
   memberId: assignments.memberId,
+  userId: members.userId,
   roleKey: assignments.roleKey,
   unitId: assignments.unitId,
   unitPath: units.path,

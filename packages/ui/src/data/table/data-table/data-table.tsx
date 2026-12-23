@@ -25,6 +25,8 @@ export type DataTableProps<Row> = {
   removing?: string[] | undefined
   // A click on a row or card, not on a control inside it, opens its record.
   onRowOpen?: ((row: Row) => void) | undefined
+  // The row whose record is open: it stays marked.
+  openId?: string | undefined
   // The table's accessible name; the list's plural noun by default.
   label?: string | undefined
   // The bulk bar is drawn on top: the frame gives it its top edge and the head sticks under it.
@@ -88,6 +90,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         onBranch={tree ? toggleBranch : undefined}
         query={state.q}
         onRowOpen={props.onRowOpen}
+        openId={props.openId}
       />
     )
 
@@ -131,6 +134,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
               query={state.q}
               selected={select?.includes(line.id)}
               onSelect={(checked) => toggle(line.id, checked)}
+              open={line.id === props.openId}
               flash={!holdFlash}
               removing={removing.includes(line.id)}
               reference={config.reference?.(line.row) === true}

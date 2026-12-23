@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { plain } from '../../../_shared/plain'
 import type { ListColumn, ResolvedListConfig } from '../../config/_shared/list-config'
 import type { KeptRows, ListState } from '../../data-list/data-list.types'
 import { effectiveFilters } from '../../state/list-state/list-state'
@@ -51,13 +52,6 @@ function matchesFilters<Row>(options: Options<Row>, row: Row): boolean {
     return true
   })
 }
-
-// Case and accents do not matter, on the text and on the query: «almacen» finds «Almacén».
-const plain = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
 
 function matchesSearch<Row>({ config, state }: Options<Row>, row: Row): boolean {
   const text = config.search?.text

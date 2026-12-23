@@ -22,7 +22,7 @@ export const ACTIONS = {
   membersRemove: { key: 'core.members.remove', scope: 'unit-and-inside' },
   unitsManage: { key: 'core.units.manage', scope: 'inside-only' },
   companyEdit: { key: 'core.company.edit', scope: 'company' },
-  historyView: { key: 'core.history.view', scope: 'unit-and-inside' },
+  historyView: { key: 'core.history.view', scope: 'company' },
   companyTransfer: { key: 'core.company.transfer', scope: 'company' },
   companyDelete: { key: 'core.company.delete', scope: 'company' },
 } as const satisfies Record<string, Action>

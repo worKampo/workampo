@@ -8,9 +8,9 @@ import {
 import { Page } from '@workampo/ui/layout'
 import { type ReactNode, useState } from 'react'
 import type { UnitList } from '#app/use-cases/companies/units/units.types'
+import { useListLabels } from '../../../../../_shared/use-list-labels'
 import { countsOf, hasResults, visibleRows } from '../unit-filters/unit-filters'
 import { useUnitListConfig } from './unit-list-config'
-import { useListLabels } from './use-list-labels'
 
 // The page with the tree of units, its filters, search and figures. Everything the person chooses is in the browser:
 // the whole tree arrives at once, and the list matches what is typed or filtered by itself. The figures' summary is

@@ -1,5 +1,6 @@
 import type { ListConfig, ListFilterGroup } from '../../config/_shared/list-config'
 import type { DataListLabels } from '../../data-list/data-list.types'
+import { EMPTY_RANGE } from '../../state/list-state/list-state'
 
 export type Draft = Record<string, string[]>
 
@@ -11,14 +12,14 @@ export function isTwoLevels<Row>(config: ListConfig<Row>): boolean {
 
 export const hasSearch = <Row>(group: ListFilterGroup<Row>): boolean => group.options.length > 6
 
-// What the group has chosen: a single group's default is no choice.
+// What the group has chosen: a single group's default is no choice, nor a range with no day yet.
 export function chosenOf<Row>(group: ListFilterGroup<Row>, draft: Draft): string[] {
-  const values = draft[group.id] ?? []
+  const values = (draft[group.id] ?? []).filter((value) => value !== EMPTY_RANGE)
   return group.single ? values.filter((value) => value !== group.single?.def) : values
 }
 
-const optionLabel = <Row>(group: ListFilterGroup<Row>, value: string): string =>
-  group.options.find((option) => option.value === value)?.label ?? value
+export const optionLabel = <Row>(group: ListFilterGroup<Row>, value: string): string =>
+  group.options.find((option) => option.value === value)?.label ?? group.nameOf?.(value) ?? value
 
 // The index row's text: «Todos», the default's label, the first chosen and «y N más».
 export function summaryOf<Row>({
@@ -61,3 +62,7 @@ export function withValue<Row>({
 
   return next.length > 0 ? { ...rest, [group.id]: next } : rest
 }
+
+// Whether the group's choice is a range of days, with its days or still without them.
+export const isRange = <Row>(group: ListFilterGroup<Row>, draft: Draft): boolean =>
+  group.range !== undefined && (draft[group.id]?.[0]?.includes('..') ?? false)

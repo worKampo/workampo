@@ -1,0 +1,139 @@
+{
+  "page": {
+    "title": "History",
+    "load_error": "The history could not be loaded.",
+    "load_error_detail": "The changes are still saved; only this view failed.",
+    "load_more_error": "More changes could not be loaded. Try again."
+  },
+  "list": {
+    "when": "When",
+    "who": "Who",
+    "action": "Action",
+    "about": "About",
+    "where": "Where",
+    "area": "Area",
+    "noun_singular": "change",
+    "noun_plural": "changes",
+    "period": "last {{days}} days",
+    "end": "No more changes in the last {{days}} days",
+    "widen": "Extend to {{days}} days",
+    "none": "No changes in the last {{days}} days",
+    "none_widen": "There may be earlier changes.",
+    "none_text": "There may be earlier changes, but this page shows the last {{days}} days.",
+    "period_today": "today",
+    "end_today": "No more changes today",
+    "end_custom": "No more changes in this period",
+    "none_today": "No changes today",
+    "none_custom": "No changes in this period",
+    "none_custom_text": "Try other dates.",
+    "none_filtered": "No matching changes",
+    "none_filtered_text": "Try another period or other filters."
+  },
+  "filters": {
+    "period": "Period",
+    "today": "Today",
+    "days": "Last {{days}} days",
+    "custom": "Custom",
+    "from": "From",
+    "to": "To",
+    "since": "From {{date}}",
+    "until": "Until {{date}}",
+    "actor": "Who did it",
+    "all": "All",
+    "anyone": "Anyone",
+    "everything": "Anything",
+    "search_action": "Search for an action",
+    "search_person": "Search for a person",
+    "search_about": "Search for a person or unit",
+    "search_unit": "Search for a unit",
+    "other_person": "Another person",
+    "other_unit": "Another unit",
+    "other_target": "Something else",
+    "max": "At most {{count}} at a time."
+  },
+  "people": {
+    "support": "{{appName}} support",
+    "deleted": "Deleted account",
+    "unnamed": "No name"
+  },
+  "target": {
+    "company": "The company",
+    "unnamed_unit": "Unnamed unit"
+  },
+  "where": {
+    "company": "The whole company"
+  },
+  "areas": {
+    "company": "Settings",
+    "members": "Team",
+    "units": "Structure",
+    "support": "Support",
+    "other": "Other"
+  },
+  "events": {
+    "company_created": "Created the company",
+    "owner_assigned": "Assigned the owner",
+    "unit_created": "Created the unit",
+    "unit_renamed": "Renamed the unit",
+    "unit_kind_changed": "Changed the unit's type",
+    "unit_moved": "Moved the unit",
+    "unit_deactivated": "Deactivated the unit",
+    "unit_reactivated": "Reactivated the unit",
+    "other": "Made another change"
+  },
+  "person": {
+    "card": "Summary of {{name}}",
+    "loading": "Loading their details",
+    "load_error": "Their details could not be loaded.",
+    "gone": "Removed",
+    "active": "Active",
+    "suspended": "Deactivated",
+    "role_in": "{{role}} · {{unit}}",
+    "whole_company": "whole company",
+    "copy_email": "Copy email",
+    "email_copied": "Email copied"
+  },
+  "record": {
+    "title": "Change",
+    "loading": "Loading the change",
+    "load_error": "The whole change could not be loaded.",
+    "what": "What happened",
+    "changes": "What changed",
+    "becomes": "becomes",
+    "consequences": "Consequences",
+    "gains": "Gains access:",
+    "loses": "Loses access:",
+    "same_change": "Part of the same change",
+    "same_access": "From the same support access",
+    "by_support": "{{appName}} support did it. Every support action is kept here with its date; who did it and why are on record with support.",
+    "fields": {
+      "name": "Name",
+      "kind": "Type",
+      "parent": "Inside",
+      "status": "Status",
+      "owner": "Owner",
+      "member": "Person",
+      "role": "Role",
+      "other": "Other detail"
+    },
+    "statuses": {
+      "active": "Active",
+      "inactive": "Deactivated",
+      "suspended": "Deactivated"
+    },
+    "sentences": {
+      "company_created": "Created the company {{company}}.",
+      "owner_assigned": "{{person}} became the owner of the company.",
+      "unit_created": "Created the unit {{unit}} ({{kind}}).",
+      "unit_renamed": "Renamed {{before}} to {{after}}.",
+      "unit_kind_changed": "Changed the type of {{unit}} from {{before}} to {{after}}.",
+      "unit_moved": "Moved {{unit}} inside {{parent}}.",
+      "unit_moved_out": "Moved {{unit}} to the top level of the company.",
+      "unit_deactivated": "Deactivated {{unit}}.",
+      "unit_reactivated": "Reactivated {{unit}}.",
+      "other": "{{action}}: {{about}}."
+    },
+    "more_about": "More changes to <name>{{person}}</name>",
+    "more_in": "More changes in <name>{{unit}}</name>"
+  }
+}

@@ -29,6 +29,7 @@ import { gzipSync } from 'node:zlib'
 // Ticket 73's deactivation raised it for the no-access answer's company field in the API error and the three languages' texts of the «Ya no tienes acceso en …» page in `common`; the page and the dialog load only when they are needed (150,394; budget 149,700 before).
 // Ticket 73's review raised it for the watch that sends an open company to that page when any of its queries answers no access: it drops the company's cached context and reloads the route (150,532; budget 150,500 before).
 // Ticket 74 raised the signed-in shell for the access rules' five error texts in `companies` in the three languages and the core's actions with their scope in `module.ts`, which the menu reads for the module's id (151,182; budget 150,800 before).
+// Ticket 462 raised the signed-in shell for the Historial page's route and menu entry, and because it shares two modules with the shell, the core's actions (`module.ts`) and the support reference of an error, which became chunks of their own; the page, its table and its texts (`history` and `lists` namespaces) load only when opened (152,701; budget 151,500 before).
 // A screen as the web's build manifest names it: relative to apps/web.
 const fromWeb = (path) => posix.relative('apps/web', path)
 
@@ -46,7 +47,7 @@ export const BUDGETS = [
       'modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     ),
     namespaces: ['common', 'access', 'companies'],
-    maxBytes: 151_500,
+    maxBytes: 152_800,
   },
 ]
 

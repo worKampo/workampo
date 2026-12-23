@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 
+const WEIGHTS = { normal: 'font-normal', medium: 'font-medium', semibold: 'font-semibold' }
+
 // A record's name as a link that opens its drawer: the address has the drawer's param, so it is copyable and
 // a middle click opens it in a tab; a plain click opens the drawer without leaving the list. With no `href` there is
 // no record to open (the company's own row of a tree): the same name, as text.
@@ -7,12 +9,18 @@ export function NameLink({
   href,
   onOpen,
   muted = false,
+  weight = 'semibold',
+  wrap = false,
   children,
 }: {
   href?: string
   onOpen?: () => void
   // A record that is off: its name stands back (weight 500, `--text-3`).
   muted?: boolean
+  // Lighter when it is not the row's name: what was done, in a history.
+  weight?: keyof typeof WEIGHTS
+  // In as many lines as it needs, with a finger's room over its row; else it ends in an ellipsis.
+  wrap?: boolean
   children: ReactNode
 }) {
   if (href === undefined) return <span className="font-semibold text-text">{children}</span>
@@ -25,7 +33,7 @@ export function NameLink({
         event.preventDefault()
         onOpen?.()
       }}
-      className={`min-w-0 truncate hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui ${muted ? 'font-medium text-text-3' : 'font-semibold text-text'}`}
+      className={`min-w-0 ${wrap ? 'wrap-anywhere pointer-coarse:-my-3 pointer-coarse:py-3' : 'truncate'} hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui ${muted ? 'font-medium text-text-3' : `${WEIGHTS[weight]} text-text`}`}
     >
       {children}
     </a>

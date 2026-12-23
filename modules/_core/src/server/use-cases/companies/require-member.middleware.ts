@@ -1,4 +1,5 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import { requestIdOf } from '@workampo/server/http/request-id'
 import { createMiddleware } from 'hono/factory'
 import type { MemberAccess } from '#domain/companies/permissions/can/can'
 import { hasAccess } from '#domain/companies/units/has-access/has-access'
@@ -18,6 +19,8 @@ export type CompanyVariables = {
 }
 
 type Company = CompanyVariables['company']
+// `requestId`: what the caller completes here is written in the history as of this request.
+type Caller = { company: Company; userId: string; requestId: string }
 
 // Runs after requireSession. Every refusal is the same 404, so a caller cannot tell a foreign company from a missing one.
 // Two reads (#591): the index in DB_GLOBAL finds the company and its shard; then one batch in the shard reads the
@@ -34,7 +37,7 @@ export const requireMember = createMiddleware<{
   const company = slug ? await memberRepo(c.env).findActiveMembership({ slug, userId }) : undefined
   if (!company) throw new CompaniesError('companies.not_found')
 
-  c.set('access', await requireAccess(c.env, { company, userId }))
+  c.set('access', await requireAccess(c.env, { company, userId, requestId: requestIdOf(c) }))
   c.set('company', company)
   await next()
 })
@@ -57,7 +60,7 @@ async function activeAccess(
 // A member is let in while one of their assignments is on a unit that is on. With none, 403 with the company's
 // name, so the page can say they no longer have access there. A company with no root is half created: it keeps
 // its own path.
-async function requireAccess(env: GlobalDbEnv, caller: { company: Company; userId: string }) {
+async function requireAccess(env: GlobalDbEnv, caller: Caller) {
   const { company } = caller
   const hasRoot = async () => (await unitRepo(env, company.shardId)).hasRoot(company.tenantId)
   const access = (await activeAccess(env, caller)) ?? (await completed(env, { ...caller, hasRoot }))
@@ -74,7 +77,7 @@ async function requireAccess(env: GlobalDbEnv, caller: { company: Company; userI
 // else, or a company with its root, is the 404.
 async function completed(
   env: GlobalDbEnv,
-  { hasRoot, ...caller }: { company: Company; userId: string; hasRoot: () => Promise<boolean> },
+  { hasRoot, ...caller }: Caller & { hasRoot: () => Promise<boolean> },
 ) {
   const access =
     !(await hasRoot()) && (await completeForCreator(env, caller))

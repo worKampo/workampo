@@ -20,6 +20,9 @@ const SINGLETONS_AND_ALIASES = [
   'deactivate-preview',
   ...BINARY_SINGLETONS,
 ]
+// Collections whose name does not end in s: `people` is a plural, and a company's `history` is its list of entries
+// (ADR-0098, Update 2026-12-23).
+const COLLECTIONS = ['people', 'history']
 // Action verbs (ADR-0098 point 8, methods and actions), POST only; listed, since a verb may end in s (enable-writes).
 const ACTIONS = ['resend', 'move', 'deactivate', 'reactivate', 'enable-writes', 'accept']
 const PARAM_EXCEPTIONS = [':slug', ':token', ':provider']
@@ -71,7 +74,8 @@ const ROUTES = [
 const isTenantPath = (path: string) => /^\/api\/t\/:slug(\/|$)/.test(path)
 // A collection: plural, and neither an action nor a singleton (a verb may end in s).
 const isCollection = (segment: string) =>
-  segment.endsWith('s') && !ACTIONS.includes(segment) && !SINGLETONS_AND_ALIASES.includes(segment)
+  COLLECTIONS.includes(segment) ||
+  (segment.endsWith('s') && !ACTIONS.includes(segment) && !SINGLETONS_AND_ALIASES.includes(segment))
 
 function brokenRules(route: string): string[] {
   const [method = '', path = ''] = route.split(' ')

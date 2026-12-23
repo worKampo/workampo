@@ -10,6 +10,7 @@ const common = {
   RATE_LIMIT_CODE_ATTEMPTS_PER_EMAIL: threshold,
   RATE_LIMIT_COMPANY_CREATES_PER_USER: threshold,
   RATE_LIMIT_COMPANY_CREATES_PER_IP: threshold,
+  RATE_LIMIT_CHANGES_PER_COMPANY: threshold,
   RATE_LIMIT_WINDOW_SECONDS: threshold,
   TENANT_ROUTING: z.enum(['path', 'subdomain']),
   PUBLIC_BASE_URL: z.url(),

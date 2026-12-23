@@ -1,0 +1,139 @@
+{
+  "page": {
+    "title": "Historial",
+    "load_error": "No se ha podido cargar el historial.",
+    "load_error_detail": "Los cambios siguen guardados; solo ha fallado esta vista.",
+    "load_more_error": "No se han podido cargar más cambios. Vuelve a intentarlo."
+  },
+  "list": {
+    "when": "Cuándo",
+    "who": "Quién",
+    "action": "Acción",
+    "about": "Sobre",
+    "where": "Dónde",
+    "area": "Área",
+    "noun_singular": "cambio",
+    "noun_plural": "cambios",
+    "period": "últimos {{days}} días",
+    "end": "No hay más cambios en los últimos {{days}} días",
+    "widen": "Ampliar a {{days}} días",
+    "none": "No hay cambios en los últimos {{days}} días",
+    "none_widen": "Puede haber cambios anteriores.",
+    "none_text": "Puede haber cambios anteriores, pero aquí se ven los de los últimos {{days}} días.",
+    "period_today": "hoy",
+    "end_today": "No hay más cambios hoy",
+    "end_custom": "No hay más cambios en este periodo",
+    "none_today": "No hay cambios hoy",
+    "none_custom": "No hay cambios en este periodo",
+    "none_custom_text": "Prueba con otras fechas.",
+    "none_filtered": "Ningún cambio coincide",
+    "none_filtered_text": "Prueba con otro periodo u otros filtros."
+  },
+  "filters": {
+    "period": "Periodo",
+    "today": "Hoy",
+    "days": "Últimos {{days}} días",
+    "custom": "Personalizado",
+    "from": "Desde",
+    "to": "Hasta",
+    "since": "Desde {{date}}",
+    "until": "Hasta {{date}}",
+    "actor": "Quién lo hizo",
+    "all": "Todas",
+    "anyone": "Todos",
+    "everything": "Todos",
+    "search_action": "Buscar una acción",
+    "search_person": "Buscar una persona",
+    "search_about": "Buscar una persona o unidad",
+    "search_unit": "Buscar una unidad",
+    "other_person": "Otra persona",
+    "other_unit": "Otra unidad",
+    "other_target": "Otro",
+    "max": "Como mucho, {{count}} a la vez."
+  },
+  "people": {
+    "support": "Soporte de {{appName}}",
+    "deleted": "Cuenta eliminada",
+    "unnamed": "Sin nombre"
+  },
+  "target": {
+    "company": "La empresa",
+    "unnamed_unit": "Unidad sin nombre"
+  },
+  "where": {
+    "company": "Toda la empresa"
+  },
+  "areas": {
+    "company": "Ajustes",
+    "members": "Equipo",
+    "units": "Estructura",
+    "support": "Soporte",
+    "other": "Otra"
+  },
+  "events": {
+    "company_created": "Creó la empresa",
+    "owner_assigned": "Asignó el propietario",
+    "unit_created": "Creó la unidad",
+    "unit_renamed": "Renombró la unidad",
+    "unit_kind_changed": "Cambió el tipo de la unidad",
+    "unit_moved": "Movió la unidad",
+    "unit_deactivated": "Desactivó la unidad",
+    "unit_reactivated": "Reactivó la unidad",
+    "other": "Hizo otro cambio"
+  },
+  "person": {
+    "card": "Resumen de {{name}}",
+    "loading": "Cargando sus datos",
+    "load_error": "No se han podido cargar sus datos.",
+    "gone": "Quitado",
+    "active": "Activo",
+    "suspended": "Desactivado",
+    "role_in": "{{role}} · {{unit}}",
+    "whole_company": "toda la empresa",
+    "copy_email": "Copiar email",
+    "email_copied": "Email copiado"
+  },
+  "record": {
+    "title": "Cambio",
+    "loading": "Cargando el cambio",
+    "load_error": "No se ha podido cargar todo el cambio.",
+    "what": "Qué pasó",
+    "changes": "Qué cambió",
+    "becomes": "pasa a",
+    "consequences": "Consecuencias",
+    "gains": "Gana acceso:",
+    "loses": "Pierde acceso:",
+    "same_change": "Parte del mismo cambio",
+    "same_access": "Del mismo acceso del soporte",
+    "by_support": "Lo hizo el soporte de {{appName}}. Cada acción del soporte queda aquí con su fecha; quién lo hizo y por qué constan en el soporte.",
+    "fields": {
+      "name": "Nombre",
+      "kind": "Tipo",
+      "parent": "Dentro de",
+      "status": "Estado",
+      "owner": "Propietario",
+      "member": "Persona",
+      "role": "Rol",
+      "other": "Otro dato"
+    },
+    "statuses": {
+      "active": "Activa",
+      "inactive": "Desactivada",
+      "suspended": "Desactivada"
+    },
+    "sentences": {
+      "company_created": "Creó la empresa {{company}}.",
+      "owner_assigned": "{{person}} quedó como propietario de la empresa.",
+      "unit_created": "Creó la unidad {{unit}} ({{kind}}).",
+      "unit_renamed": "Cambió el nombre de {{before}} a {{after}}.",
+      "unit_kind_changed": "Cambió el tipo de {{unit}} de {{before}} a {{after}}.",
+      "unit_moved": "Movió {{unit}} dentro de {{parent}}.",
+      "unit_moved_out": "Movió {{unit}} al primer nivel de la empresa.",
+      "unit_deactivated": "Desactivó {{unit}}.",
+      "unit_reactivated": "Reactivó {{unit}}.",
+      "other": "{{action}}: {{about}}."
+    },
+    "more_about": "Más cambios de <name>{{person}}</name>",
+    "more_in": "Más cambios en <name>{{unit}}</name>"
+  }
+}

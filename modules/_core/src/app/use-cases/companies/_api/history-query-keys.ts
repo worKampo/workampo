@@ -1,0 +1,16 @@
+import type { HistoryRequest } from './history.api'
+
+// The key of a company's history, apart from the others so the page, which loads on its own, shares no module with the
+// shell for it.
+export const historyQueryKeys = (slug: string) => ['companies', 'history', slug] as const
+export const historyQueryKey = (slug: string, request: HistoryRequest) =>
+  [...historyQueryKeys(slug), request] as const
+// Apart from the lists', which go when another order is asked.
+export const historyEntryQueryKey = (slug: string, id: string) =>
+  ['companies', 'history-entry', slug, id] as const
+export const personQueryKey = (slug: string, userId: string) =>
+  ['companies', 'person', slug, userId] as const
+export const historyPeopleQueryKey = (slug: string) =>
+  ['companies', 'history-people', slug] as const
+export const latestChangesQueryKey = (slug: string, unitId: string) =>
+  ['companies', 'history-latest', slug, unitId] as const

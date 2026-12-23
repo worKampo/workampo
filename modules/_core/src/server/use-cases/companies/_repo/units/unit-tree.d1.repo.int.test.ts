@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
-import { shardUnits } from '../../units/units.shard.test-support'
+import { byUser, shardUnits } from '../../units/units.shard.test-support'
 import { insertUnit, ownCompany, rootOf, seedNorthwind } from '../../units/units.test-support'
 import { unitPlacementRepo } from './unit-placement.d1.repo'
 import { unitTreeRepo } from './unit-tree.d1.repo'
@@ -48,7 +48,7 @@ describe('unitTreeRepo.update', () => {
     const { owner, company, tree } = await northwind()
     const units = await repo()
     const update = (unit: { id: string; path: string }, change: { name?: string; kind?: string }) =>
-      units.update({ tenantId: company.id, unit, ...change, at: AT, by: owner.userId })
+      units.update({ tenantId: company.id, unit, ...change, at: AT, by: byUser(owner.userId) })
 
     expect(
       await Promise.all([
@@ -81,7 +81,7 @@ describe('unitTreeRepo.update guards', () => {
     })
     const units = await repo()
     const update = (unit: { id: string; path: string }, name: string) =>
-      units.update({ tenantId: company.id, unit, name, at: AT, by: owner.userId })
+      units.update({ tenantId: company.id, unit, name, at: AT, by: byUser(owner.userId) })
     const before = await shardUnits(company)
 
     expect(
@@ -104,8 +104,9 @@ describe('unitTreeRepo.update guards', () => {
       tenantId: company.id,
       unit: lined(tree.sedeNorte),
       target: tree.sedeSur,
+      consequences: [],
       at: AT,
-      by: owner.userId,
+      by: byUser(owner.userId),
     })
     const update = (path: string) =>
       units.update({
@@ -113,7 +114,7 @@ describe('unitTreeRepo.update guards', () => {
         unit: { id: tree.almacenNorte.id, path },
         name: 'Almacén Central',
         at: AT,
-        by: owner.userId,
+        by: byUser(owner.userId),
       })
 
     expect(await update(tree.almacenNorte.path)).toBe(false)

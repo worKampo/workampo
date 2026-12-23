@@ -1,5 +1,6 @@
 {
   "$schema": "https://turborepo.com/schema.json",
+  "globalPassThroughEnv": ["VITEST_MAX_WORKERS"],
   "tasks": {
     "typecheck": {
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/e2e/support/**", "$TURBO_ROOT$/modules/*/e2e/**"]

@@ -42,6 +42,9 @@ export function listStateToSearch<Row>(
 
 function text(search: Record<string, unknown>, key: string): string | undefined {
   const value = search[key]
+  // The router reads a number typed in the address (`?pageSize=100`) as a number.
+  if (typeof value === 'number') return String(value)
+
   return typeof value === 'string' ? value : undefined
 }
 
@@ -71,10 +74,12 @@ function readFilters<Row>(
       continue
     }
     const offered = new Set(group.options.map((option) => option.value))
-    const values = [...new Set(raw.split(','))].filter((value) => offered.has(value))
+    const values = [...new Set(raw.split(','))].filter(
+      (value) => offered.has(value) || (value !== '' && group.nameOf?.(value) !== undefined),
+    )
     const first = values[0]
     if (first === undefined) continue
-    f[group.id] = group.single ? [first] : values
+    f[group.id] = group.single ? [first] : values.slice(0, group.max?.values)
   }
   return { ...state, f }
 }

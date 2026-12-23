@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '../../../actions/actions'
 import type { ListConfig } from '../../config/_shared/list-config'
 import { DataIcons } from '../../data-icons'
@@ -6,7 +6,8 @@ import type { DataListLabels } from '../../data-list/data-list.types'
 import { effectiveFilters } from '../../state/list-state/list-state'
 import { FilterGroup } from './filter-panel.filter-group'
 import { FilterIndex } from './filter-panel.filter-index'
-import { type Draft, isTwoLevels } from './filter-panel.filter-model'
+import { type Draft, isRange, isTwoLevels } from './filter-panel.filter-model'
+import { reportHalfTyped } from './filter-panel.half-typed'
 
 // docs/design/patterns.md, Lists, "Filters": a dialog with the draft in its hands. Three filters or fewer (and short
 // groups): all in one level. Otherwise an index and one filter at a time, sliding. Nothing applies until «Mostrar».
@@ -52,17 +53,16 @@ export function FilterPanel<Row>({
     }
   }, [open])
 
-  const change = (next: Draft) => {
-    setDraft(next)
-    // One choice: picking is the whole job, so it goes back to the index.
-    if (two && group?.single) {
-      setOpen(null)
-      setCame('back')
-    }
-  }
+  const byArrow = useRef(false)
   const goBack = () => {
     setOpen(null)
     setCame('back')
+  }
+  const change = (next: Draft) => {
+    setDraft(next)
+    // One choice: picking is the whole job, so it goes back to the index. A range still needs its days, and the arrows
+    // choose as they move: they stay, and Enter or Space goes back.
+    if (two && group?.single && !isRange(group, next) && !byArrow.current) goBack()
   }
 
   return (
@@ -73,9 +73,17 @@ export function FilterPanel<Row>({
       aria-modal={sheet || undefined}
       tabIndex={-1}
       onKeyDown={(event) => {
+        byArrow.current = event.key.startsWith('Arrow')
+        if (two && group && !isRange(group, draft) && confirmsRadio(event)) {
+          event.preventDefault()
+          goBack()
+        }
         if (event.key !== 'Escape') return
         event.stopPropagation()
         onClose?.()
+      }}
+      onKeyUp={() => {
+        byArrow.current = false
       }}
       className={
         sheet
@@ -83,6 +91,8 @@ export function FilterPanel<Row>({
           : 'flex w-80 max-w-full flex-col gap-3 rounded-xl border border-border bg-surface p-3 shadow-(--shadow-pop) outline-none'
       }
     >
+      {/* On the line of the sheet's ×, so it lies over no filter. */}
+      {sheet && <h2 className="pe-12 text-base font-semibold text-text">{labels.filters}</h2>}
       {two && group ? (
         <div
           data-level="filter"
@@ -135,10 +145,22 @@ export function FilterPanel<Row>({
         <Button variant="quiet" size="small" onClick={() => setDraft({})}>
           {labels.clearFilters}
         </Button>
-        <Button size="small" onClick={() => onApply(effective)}>
+        <Button
+          size="small"
+          onClick={() => {
+            if (!reportHalfTyped(root.current)) onApply(effective)
+          }}
+        >
           {labels.showResults(draftTotal?.(effective))}
         </Button>
       </div>
     </div>
   )
 }
+
+// Enter or Space on the option already chosen, which changes nothing by itself.
+const confirmsRadio = ({ key, target }: KeyboardEvent) =>
+  (key === 'Enter' || key === ' ') &&
+  target instanceof HTMLInputElement &&
+  target.type === 'radio' &&
+  target.checked
