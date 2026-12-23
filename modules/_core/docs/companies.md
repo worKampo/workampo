@@ -1305,7 +1305,7 @@ Rule: Los listados de personas y accesos solo traen los de mis ramas
     Then solo vienen los de "Sede Norte" y lo que tiene dentro
     And la suite de aislamiento cubre las ramas: ningún registro de "Sede Sur" o "Finanzas" llega por ninguna ruta
 
-@wip(#75)
+@issue(#75)
 Rule: Cada cambio de la estructura guarda con él su entrada en el historial de la empresa: quién, qué, en qué unidades y cuándo; sin cambio no hay entrada
 # Una entrada toca la unidad que cambia y todas las que tiene por encima en ese momento, con el nombre que tienen al quedar guardado el cambio.
 
@@ -1341,7 +1341,7 @@ Rule: Cada cambio de la estructura guarda con él su entrada en el historial de 
     And dice quién pierde el acceso que tenía solo ahí, con su rol
     And al reactivar "Sede Norte", su entrada dice quién lo recupera
 
-@wip(#75)
+@issue(#75)
 Rule: El historial empieza al crear la empresa, una sola vez, y las entradas de una misma petición van juntas
 
   @id:companies-75-6
@@ -1360,7 +1360,7 @@ Rule: El historial empieza al crear la empresa, una sola vez, y las entradas de 
     Given la petición de "Ana" de crear "Northwind" llega dos veces, o falla a medias y se reintenta
     Then su historial tiene una sola «empresa creada» y un solo «propietario asignado»
 
-@wip(#75)
+@issue(#75)
 Rule: El historial identifica a las personas por su cuenta, sin guardar su nombre ni su correo, y solo contiene lo de su empresa
 
   @id:companies-75-9
@@ -1375,7 +1375,7 @@ Rule: El historial identifica a las personas por su cuenta, sin guardar su nombr
     Then cada historial solo tiene sus propios cambios y sus propias unidades
     And pedir desde una empresa un cambio en una unidad de la otra no deja entrada en ninguna
 
-@wip(#75)
+@issue(#75)
 Rule: Una empresa tiene un límite de cambios seguidos en su estructura: crear, renombrar, cambiar el tipo, mover, desactivar y reactivar unidades cuentan juntos, los haga quien los haga
 # Holgado: montar a mano una estructura grande no lo alcanza. El valor es de cada entorno, el mismo para todas las
 # áreas de la empresa; cada área lleva su propia cuenta, así que una no frena a otra. Hoy la estructura es la única.
