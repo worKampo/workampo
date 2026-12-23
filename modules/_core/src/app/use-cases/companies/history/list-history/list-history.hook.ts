@@ -1,9 +1,15 @@
-import { infiniteQueryOptions, keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
+import {
+  type InfiniteData,
+  infiniteQueryOptions,
+  keepPreviousData,
+  type QueryClient,
+  useInfiniteQuery,
+} from '@tanstack/react-query'
 import type { ApiClient } from '../../../_shared/api-client'
 import { useApiClient } from '../../../_shared/api-client-context'
 import { ApiError } from '../../../_shared/api-error/api-error'
 import { type HistoryRequest, listHistory } from '../../_api/history.api'
-import { historyQueryKey } from '../../_api/history-query-keys'
+import { historyQueryKey, historyQueryKeys } from '../../_api/history-query-keys'
 
 type Asked = { slug: string; request: HistoryRequest }
 
@@ -18,6 +24,17 @@ export function historyQueryOptions(client: ApiClient, { slug, request }: Asked)
     staleTime: 5000,
     // Coming back to the tab would ask again for every load on screen.
     refetchOnWindowFocus: false,
+  })
+}
+
+// A list always starts from the top: the ones kept from before with several loads are dropped, not shown whole again nor
+// asked for load by load. The one on screen stays.
+export function forgetLoads(queryClient: QueryClient, slug: string) {
+  queryClient.removeQueries({
+    queryKey: historyQueryKeys(slug),
+    type: 'inactive',
+    predicate: ({ state }) =>
+      ((state.data as InfiniteData<unknown> | undefined)?.pages.length ?? 0) > 1,
   })
 }
 

@@ -1469,6 +1469,9 @@ Rule: La página Historial enseña los cambios en una tabla por fecha, que carga
 # Dónde: si la entrada toca varias unidades, la primera y «+N», con las demás en el tooltip. El soporte sale con la insignia ámbar «Soporte de worKampo», sin la persona ni el motivo.
 # Cuándo: la fecha corta («Ayer, 09:30»), con la fecha y hora exactas en el tooltip. Solo se ordena por fecha, y empieza por lo más reciente.
 # Debajo, lo cargado y el periodo («50 cambios · últimos 30 días»), nunca un total, «Filas: 25 | 50 | 100» y «Cargar más». Al final: «No hay más cambios en los últimos 30 días» y «Ampliar a 90 días».
+# Sin cambios en 30 días: «No hay cambios en los últimos 30 días», que puede haber anteriores, y «Ampliar a 90 días». Sin cambios tampoco en 90: «No hay cambios en los últimos 90 días», que puede haberlos anteriores pero la página enseña los últimos 90 días, sin botón.
+# Cambiar el orden, las filas por carga o el periodo vuelve a empezar desde arriba, con la primera carga.
+# El periodo es de la visita, no de la dirección: al abrir la página de nuevo vuelve a 30 días (los filtros en la dirección son de #597). El orden, las filas y las columnas van en la dirección.
 # Solo lectura.
 
   @id:companies-462-1

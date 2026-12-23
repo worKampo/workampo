@@ -33,7 +33,7 @@ export function HistoryCard({ entry }: { entry: HistoryEntry }) {
           {action.charAt(0).toLocaleLowerCase(i18n.language) + action.slice(1)} ·{' '}
           <bdi>{targetText(t, target)}</bdi>
         </div>
-        <Text size="xs" tone="muted">
+        <Text as="div" size="xs" tone="muted">
           <Row gap="xs" wrap>
             <When entry={entry} /> · <Where entry={entry} plain />
           </Row>

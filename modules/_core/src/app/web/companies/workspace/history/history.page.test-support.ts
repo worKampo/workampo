@@ -1,3 +1,4 @@
+import { vi } from 'vitest'
 import { problem } from '../../../_shared/testing/_shared/render-app'
 import { shellApi } from '../workspace.route.test-support'
 
@@ -51,3 +52,11 @@ export function historyApi(
     return answer(searchParams, asked.length)
   }
 }
+
+// A phone: every `min-width` query of the page is false.
+export const stubPhone = () =>
+  vi.stubGlobal('matchMedia', () => ({
+    matches: false,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }))

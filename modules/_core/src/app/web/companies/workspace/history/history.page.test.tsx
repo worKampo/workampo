@@ -1,7 +1,7 @@
 // @vitest-environment-options {"jsdom":{"url":"https://app.test/"}}
 import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { initI18n } from '../../../_shared/i18n/i18n'
 import { renderApp } from '../../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../../_shared/testing/_shared/warm-app'
@@ -13,6 +13,7 @@ import {
   historyApi,
   page,
   SUPPORT,
+  stubPhone,
 } from './history.page.test-support'
 
 // Ticket #462: the table of Empresa › Historial, what each cell says and who may open it.
@@ -25,7 +26,11 @@ beforeAll(async () => {
 
 warmAppBeforeAll()
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
 
 const open = (answer: ReturnType<typeof historyApi>, search = '') =>
   renderApp({ path: `/c/northwind/history${search}`, answer })
@@ -105,6 +110,48 @@ describe('the table of the history', () => {
 
     await waitFor(() => expect(asked.at(-1)?.get('sort')).toBe('createdAt'))
     expect(router.state.location.search).toEqual({ sort: 'createdAt' })
+  })
+})
+
+describe('what has no name, and the hidden column', () => {
+  it('says so for a person and a unit that never had one', async () => {
+    const nameless = { id: 'x', name: null }
+    const actor = { type: 'person', userId: 'u', name: null, state: 'left' }
+    const units = [{ ...nameless, isRoot: false }]
+    open(
+      historyApi(() => page([entry(1, { actor, target: { type: 'unit', ...nameless }, units })])),
+    )
+
+    const [row] = await rows()
+    expect(within(row as HTMLElement).getByText('Sin nombre')).toBeTruthy()
+    expect(within(row as HTMLElement).getAllByText('Unidad sin nombre')).toHaveLength(2)
+  })
+
+  it('«Área», once shown, names the area of each change', async () => {
+    const unknown = entry(3, { area: 'farm.herds' })
+    open(
+      historyApi(() => page([entry(1), SUPPORT, unknown])),
+      '?cols=createdAt,who,area',
+    )
+
+    const areas = (await rows()).map((row) => row.lastElementChild?.textContent)
+    expect(areas).toEqual(['Estructura', 'Soporte', 'Otra'])
+  })
+})
+
+describe('on a phone', () => {
+  it('each change is a card that reads as a sentence, support with its badge', async () => {
+    stubPhone()
+    const errors = vi.spyOn(console, 'error')
+    open(historyApi(() => page([entry(0), SUPPORT])))
+
+    const items = await screen.findAllByRole('listitem')
+    const [change, support] = items.filter((item) => item.querySelector('time'))
+    expect(change?.textContent).toContain('Luis renombró la unidad · Unidad 0')
+    expect(support?.textContent).toContain('Soporte de worKampo hizo otro cambio · La empresa')
+    expect(screen.queryByRole('table')).toBeNull()
+    // A block inside a paragraph is what React complains of here.
+    expect(errors.mock.calls.flat().join(' ')).not.toContain('cannot be a descendant')
   })
 })
 

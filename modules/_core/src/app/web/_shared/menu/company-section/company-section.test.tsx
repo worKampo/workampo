@@ -66,7 +66,7 @@ describe('the «Empresa» section of the menu', () => {
 
   // Ticket #462: the history is of whoever administers the whole company.
   it.each(['owner', 'admin'] as const)(
-    '@id:companies-462-2 shows «Historial» to the %s of the whole company',
+    'shows «Historial» to the %s of the whole company',
     async (role) => {
       await show(undefined, role)
 
@@ -76,13 +76,14 @@ describe('the «Empresa» section of the menu', () => {
     },
   )
 
-  it.each(['member', 'viewer', null] as const)(
-    '@id:companies-462-3 has no «Historial» for %s',
-    async (role) => {
-      await show(undefined, role)
+  it.each([
+    { id: '@id:companies-462-2', who: 'whoever only administers a site', role: null },
+    { id: '@id:companies-462-3', who: 'a member', role: 'member' },
+    { id: '@id:companies-462-3', who: 'a viewer', role: 'viewer' },
+  ] as const)('$id has no «Historial» for $who', async ({ role }) => {
+    await show(undefined, role)
 
-      expect(await screen.findByRole('link', { name: 'Estructura' })).toBeTruthy()
-      expect(screen.queryByText('Historial')).toBeNull()
-    },
-  )
+    expect(await screen.findByRole('link', { name: 'Estructura' })).toBeTruthy()
+    expect(screen.queryByText('Historial')).toBeNull()
+  })
 })

@@ -19,7 +19,7 @@
     "widen": "Extend to 90 days",
     "none": "No changes in the last {{days}} days",
     "none_widen": "There may be earlier changes.",
-    "none_text": "When someone invites a person, gives or removes an access, or changes the structure or the settings, it will show here."
+    "none_text": "There may be earlier changes, but this page shows the last {{days}} days."
   },
   "people": {
     "support": "worKampo support",

@@ -19,7 +19,7 @@
     "widen": "Ampliar a 90 días",
     "none": "No hay cambios en los últimos {{days}} días",
     "none_widen": "Puede haber cambios anteriores.",
-    "none_text": "Cuando alguien invite, dé o quite un acceso, cambie la estructura o los ajustes, aparecerá aquí."
+    "none_text": "Puede haber cambios anteriores, pero aquí se ven los de los últimos {{days}} días."
   },
   "people": {
     "support": "Soporte de worKampo",

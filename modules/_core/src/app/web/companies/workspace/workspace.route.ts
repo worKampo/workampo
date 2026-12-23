@@ -82,13 +82,14 @@ const structureRoute = createRoute({
   ),
 )
 
-// Historial: like Estructura, it loads only when it opens, with the order and size its address asks for. A 403 takes the
-// whole page; any other failure is the page's own error block.
+// Historial: like Estructura, it loads only when it opens, with the order and size its address asks for; from then on
+// the page asks, since only it knows the period. A 403 takes the whole page; any other failure is its own error block.
 const historyRoute = createRoute({
   getParentRoute: () => companyRoute,
   path: 'history',
   staticData: { help: 'history' },
-  loader: async ({ context, params, location }) => {
+  loader: async ({ context, params, location, cause }) => {
+    if (cause === 'stay') return
     const { loadHistory } = await import('./history/history.loader')
     await loadHistory(context, { slug: params.slug, search: location.search })
   },

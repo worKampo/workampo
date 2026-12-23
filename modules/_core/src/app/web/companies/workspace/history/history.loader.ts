@@ -1,4 +1,5 @@
 import {
+  forgetLoads,
   historyQueryOptions,
   isForbidden,
 } from '#app/use-cases/companies/history/list-history/list-history.hook'
@@ -11,6 +12,7 @@ export async function loadHistory(
   { apiClient, queryClient }: Pick<RouterContext, 'apiClient' | 'queryClient'>,
   { slug, search }: { slug: string; search: Record<string, unknown> },
 ): Promise<void> {
+  forgetLoads(queryClient, slug)
   try {
     await queryClient.ensureInfiniteQueryData(
       historyQueryOptions(apiClient, { slug, request: requestFromSearch(search) }),

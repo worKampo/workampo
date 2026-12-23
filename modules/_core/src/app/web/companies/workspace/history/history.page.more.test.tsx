@@ -49,6 +49,33 @@ describe('«Cargar más»', () => {
     expect(screen.queryByRole('button', { name: 'Cargar más' })).toBeNull()
   })
 
+  it('another order, and going back to the first one, start again from the top', async () => {
+    const asked: URLSearchParams[] = []
+    open(
+      historyApi(
+        (query) => (query.get('cursor') ? page(entries(10, 50)) : page(entries(50), 'c50')),
+        asked,
+      ),
+    )
+    await userEvent.click(await more())
+    await waitFor(async () => expect(await rows()).toHaveLength(60))
+    const sort = async () =>
+      userEvent.click(within(await table()).getByRole('button', { name: /Cuándo/ }))
+
+    await sort()
+    await waitFor(async () => expect(await rows()).toHaveLength(50))
+    await sort()
+    await waitFor(() => expect(asked).toHaveLength(4))
+
+    expect(asked.map((query) => [query.get('sort'), query.get('cursor')])).toEqual([
+      ['-createdAt', null],
+      ['-createdAt', 'c50'],
+      ['createdAt', null],
+      ['-createdAt', null],
+    ])
+    expect(await rows()).toHaveLength(50)
+  })
+
   it('a load that fails keeps the rows, says so and can be asked again', async () => {
     let fails = true
     open(
@@ -89,6 +116,18 @@ describe('the period', () => {
     expect(screen.queryByRole('button', { name: 'Ampliar a 90 días' })).toBeNull()
   })
 
+  it('another order in the wide period asks for that period only', async () => {
+    const asked: URLSearchParams[] = []
+    open(historyApi(() => page(entries(2)), asked))
+    await userEvent.click(await screen.findByRole('button', { name: 'Ampliar a 90 días' }))
+    await screen.findByText(/No hay más cambios en los últimos 90 días/)
+
+    await userEvent.click(within(await table()).getByRole('button', { name: /Cuándo/ }))
+
+    await waitFor(() => expect(asked.at(-1)?.get('sort')).toBe('createdAt'))
+    expect(asked.map((query) => query.has('f.from'))).toEqual([false, true, true])
+  })
+
   it('an empty one says so and reaches further, without losing the focus', async () => {
     open(historyApi((query) => page(query.get('f.from') ? entries(1) : [])))
     expect(await screen.findByText('No hay cambios en los últimos 30 días')).toBeTruthy()
@@ -99,13 +138,13 @@ describe('the period', () => {
     expect(document.activeElement).not.toBe(document.body)
   })
 
-  it('with nothing in 90 days either, says what will show here', async () => {
+  it('with nothing in 90 days either, says there may be earlier ones', async () => {
     open(historyApi(() => page([])))
 
     await userEvent.click(await screen.findByRole('button', { name: 'Ampliar a 90 días' }))
 
     expect(await screen.findByText('No hay cambios en los últimos 90 días')).toBeTruthy()
-    expect(screen.getByText(/aparecerá aquí/)).toBeTruthy()
+    expect(screen.getByText(/Puede haber cambios anteriores/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Ampliar a 90 días' })).toBeNull()
   })
 })

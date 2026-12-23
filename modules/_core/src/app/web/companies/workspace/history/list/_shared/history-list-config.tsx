@@ -46,11 +46,12 @@ export function useHistoryListConfig({
         {
           id: 'createdAt',
           label: t('list.when'),
-          width: 148,
+          // Room for the longest one, of another year in Catalan or English.
+          width: 200,
           sort: 'date',
           cell: (entry) => <When entry={entry} />,
         },
-        { id: 'who', label: t('list.who'), width: 220, cell: (entry) => <Who entry={entry} /> },
+        { id: 'who', label: t('list.who'), width: 200, cell: (entry) => <Who entry={entry} /> },
         {
           id: 'action',
           label: t('list.action'),
@@ -60,7 +61,7 @@ export function useHistoryListConfig({
         {
           id: 'about',
           label: t('list.about'),
-          width: 260,
+          width: 228,
           cell: (entry) => <About entry={entry} />,
         },
         {
@@ -83,7 +84,7 @@ export function useHistoryListConfig({
       ],
       card: (entry) => <HistoryCard entry={entry} />,
       pager,
-      emptyText: t(widen ? 'list.none_widen' : 'list.none_text'),
+      emptyText: widen ? t('list.none_widen') : t('list.none_text', { days }),
       export: 'front',
     }
   }, [t, days, widen])

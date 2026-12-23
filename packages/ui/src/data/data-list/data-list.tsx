@@ -123,9 +123,14 @@ export function DataList<Row>(props: DataListProps<Row>) {
           className={cx('outline-hidden', props.busy && BUSY)}
         >
           {empty ? (
-            <div ref={focus.empty} tabIndex={-1} className="outline-hidden">
+            <section
+              ref={focus.empty}
+              tabIndex={-1}
+              aria-label={config.noun.none}
+              className="outline-hidden"
+            >
               <ListEmpty {...controlled} />
-            </div>
+            </section>
           ) : (
             body
           )}
@@ -180,7 +185,9 @@ function useEmptyFocus(empty: boolean) {
     wasEmpty.current = empty
     if (!(empty || filled) || !inside.current) return
     // The focus already somewhere (the person moved it): left alone.
-    if (document.activeElement && document.activeElement !== document.body) return
+    // On the content itself it was put here, while what was asked for loaded.
+    const held = document.activeElement
+    if (held && held !== document.body && held !== content.current) return
     if (filled) return content.current?.focus()
     const button = target.current?.querySelector<HTMLElement>('button')
     ;(button ?? target.current)?.focus()

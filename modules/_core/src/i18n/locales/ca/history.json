@@ -19,7 +19,7 @@
     "widen": "Amplia a 90 dies",
     "none": "No hi ha canvis en els últims {{days}} dies",
     "none_widen": "Pot haver-hi canvis anteriors.",
-    "none_text": "Quan algú convidi, doni o tregui un accés, canviï l’estructura o la configuració, apareixerà aquí."
+    "none_text": "Pot haver-hi canvis anteriors, però aquí es veuen els dels últims {{days}} dies."
   },
   "people": {
     "support": "Suport de worKampo",

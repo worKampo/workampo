@@ -6,22 +6,25 @@ const TONES = { default: 'text-text-1', muted: 'text-text-2', negative: 'text-ne
 const WEIGHTS = { normal: undefined, medium: 'font-medium' }
 const ALIGNS = { start: 'text-start', center: 'text-center' }
 
-// Body text on the token scale, so screens carry no typography classes.
+// Body text on the token scale, so screens carry no typography classes. `as="div"` when it holds blocks, which a
+// paragraph may not.
 export function Text({
+  as: Tag = 'p',
   size = 'sm',
   tone = 'default',
   weight = 'normal',
   align = 'start',
   className,
   ...props
-}: ComponentProps<'p'> & {
+}: Omit<ComponentProps<'p'>, 'ref'> & {
+  as?: 'p' | 'div'
   size?: keyof typeof SIZES
   tone?: keyof typeof TONES
   weight?: keyof typeof WEIGHTS
   align?: keyof typeof ALIGNS
 }) {
   return (
-    <p
+    <Tag
       className={cx(SIZES[size], TONES[tone], WEIGHTS[weight], ALIGNS[align], className)}
       {...props}
     />

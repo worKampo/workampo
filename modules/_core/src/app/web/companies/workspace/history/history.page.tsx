@@ -1,8 +1,12 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { DataList, type ListState, listStateFromSearch, listStateToSearch } from '@workampo/ui/data'
 import { Page } from '@workampo/ui/layout'
 import { useTranslation } from 'react-i18next'
-import { useHistory } from '#app/use-cases/companies/history/list-history/list-history.hook'
+import {
+  forgetLoads,
+  useHistory,
+} from '#app/use-cases/companies/history/list-history/list-history.hook'
 import { useDocumentTitle } from '../../../_shared/document-title/document-title'
 import { LoadError } from '../../../_shared/load-error'
 import { useToast } from '../../../_shared/toast/toast'
@@ -20,6 +24,7 @@ export function HistoryPage() {
   const { slug } = historyRoute.useParams()
   const search: Record<string, unknown> = historyRoute.useSearch()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const toast = useToast()
   const labels = useListLabels()
   const period = useHistoryPeriod()
@@ -46,6 +51,7 @@ export function HistoryPage() {
   const changing = history.isPlaceholderData
   const waiting = !history.data || (changing && items.length === 0)
   const change = (state: ListState) => {
+    forgetLoads(queryClient, slug)
     const { pageSize, ...rest } = listStateToSearch(config, state)
     void navigate({
       to: '/c/$slug/history',

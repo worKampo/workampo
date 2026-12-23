@@ -66,6 +66,8 @@ export function ListMore<Row>(props: ListMoreProps<Row>) {
               <Button
                 variant="ghost"
                 size="small"
+                // On a phone it goes under the text: its own padding would leave it out of line.
+                className="max-sm:-ms-3"
                 onClick={() => {
                   focus.asked.current = true
                   ending.action?.act()

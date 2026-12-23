@@ -42,6 +42,33 @@ it('#462 while another order loads, the rows of before stay, marked as busy', as
   )
 })
 
+it('#462 reaching further and finding nothing puts the focus on what says so', async () => {
+  const list = (data: ReturnType<typeof page> | undefined, none: string) => (
+    <DataList
+      config={{
+        ...memberConfig(),
+        noun: { one: 'cambio', many: 'cambios', none },
+        pager: {
+          more: true,
+          ...(data && none === '30' && { end: { text: '', action: { label: 'Ampliar', act } } }),
+        },
+      }}
+      state={baseState()}
+      onStateChange={() => {}}
+      labels={LABELS}
+      data={data}
+    />
+  )
+  const nothing = page({ items: [], total: 0 })
+  const { rerender } = render(list(nothing, '30'))
+  screen.getByRole('button', { name: 'Ampliar' }).focus()
+
+  rerender(list(undefined, '90'))
+  rerender(list(nothing, '90'))
+
+  expect(document.activeElement).toBe(screen.getByRole('region', { name: '90' }))
+})
+
 it('#462 a list that fills again under its own button keeps the focus inside', async () => {
   function Page() {
     const [wide, setWide] = useState(false)

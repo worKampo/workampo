@@ -39,13 +39,17 @@ export function targetText(t: T, target: HistoryEntry['target']): string {
   return target.name ?? t('target.unnamed_unit')
 }
 
-// Where: the first unit and how many more («Finanzas +1»), with all of them in `all` when there are more. The root is the
+// Where: the first unit and how many more («Finanzas +1»), with the names of all. The root is the
 // whole company, and so is a change that touches no unit, as what support does.
 export function whereText(t: T, units: HistoryEntry['units']) {
   const name = (unit: HistoryEntry['units'][number]) =>
     unit.isRoot ? t('where.company') : (unit.name ?? t('target.unnamed_unit'))
   const [first, ...others] = units
-  if (!first) return { first: t('where.company'), others: 0 }
+  if (!first) return { first: t('where.company'), others: 0, all: [] }
 
-  return { first: name(first), others: others.length, all: units.map(name).join(', ') }
+  return {
+    first: name(first),
+    others: others.length,
+    all: units.map((unit) => ({ id: unit.id, name: name(unit) })),
+  }
 }
