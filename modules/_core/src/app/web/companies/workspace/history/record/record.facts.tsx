@@ -13,10 +13,10 @@ import { Facts } from '../../../../_shared/record/_shared/facts'
 import { RecordLink } from '../../../../_shared/record/_shared/record-link'
 import { RecordName } from '../../../../_shared/record/_shared/record-name'
 import { exactDateTime, timeAgo } from '../../../../_shared/short-date/short-date'
+import { personText, targetText, unitText } from '../../_shared/history-names'
+import { PersonAvatar } from '../../_shared/person-avatar'
+import { SupportBadge } from '../../_shared/support-badge'
 import { AreaBadge } from '../_shared/area-badge'
-import { personText, targetText, unitText } from '../_shared/history-names'
-import { PersonAvatar } from '../_shared/person-avatar'
-import { SupportBadge } from '../_shared/support-badge'
 
 // Who, when, about what and where. `paths` comes after the rest, with the record: until then, only the units.
 // A unit goes to its record in Estructura; a person has no page to go to yet.

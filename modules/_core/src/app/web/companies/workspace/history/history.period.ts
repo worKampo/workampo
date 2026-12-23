@@ -1,4 +1,4 @@
-import type { T } from './_shared/history-names'
+import type { T } from '../_shared/history-names'
 
 // `f.period` in the address: a number of days back, or the person's own days, `<from>..<to>`, both in and either may be
 // missing.

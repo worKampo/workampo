@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
-import { Hint } from '../../../../_shared/layout/_shared/hint'
-import { exactDateTime, shortDateTime } from '../../../../_shared/short-date/short-date'
+import { Hint } from '../../../_shared/layout/_shared/hint'
+import { exactDateTime, shortDateTime } from '../../../_shared/short-date/short-date'
 
 // The short date, with the exact one, seconds included, in its tooltip.
 export function When({ entry }: { entry: HistoryEntry }) {

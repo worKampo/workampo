@@ -25,6 +25,12 @@ const WORKSPACE_FILE = /^(apps|packages|modules)\//
 const SHARED_TEST_FILE =
   /(^|\/)(vitest\.config\.[cm]?[jt]s|test\/setup\.[cm]?[jt]sx?)$|\/_shared\/testing\/|\.css$/
 
+// Windows runs these tools through cmd.exe, which takes 8,191 characters at most, their own command
+// included: with about 75 long staged paths, or 1,100 of any kind, the step could not even start (note 632).
+// Paths longer than this in all are not passed: the step reads the whole repo, as `pnpm check` does.
+export const MAX_PATHS_LENGTH = 6000
+const pathsOr = (paths, whole) => (paths.join(' ').length > MAX_PATHS_LENGTH ? whole : paths)
+
 // What `pnpm check:repo` runs except the scripts' tests: each one reads the whole repo in a few seconds.
 const REPO_CHECKS = [
   ['project.yaml', 'scripts/project/project-check/project-check.mjs'],
@@ -61,7 +67,7 @@ export function preCommitSteps(files, { exists = existsSync, copy } = {}) {
           ...(copy ? [] : ['--staged']),
           '--no-errors-on-unmatched',
           '--files-ignore-unknown=true',
-          ...biomePaths,
+          ...pathsOr(biomePaths, ['.']),
         ],
       })
     const code = files.filter((file) => CODE.test(file) && exists(file))
@@ -69,7 +75,7 @@ export function preCommitSteps(files, { exists = existsSync, copy } = {}) {
       steps.push({
         name: 'architecture rules',
         command: 'pnpm',
-        args: ['exec', 'depcruise', ...code],
+        args: ['exec', 'depcruise', ...pathsOr(code, ['apps', 'packages', 'modules'])],
       })
   }
   for (const [name, script] of REPO_CHECKS) steps.push({ name, command: 'node', args: [script] })

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
 import { Badge } from '../../../../_shared/layout/_shared/badge'
-import { areaText } from './history-names'
+import { areaText } from '../../_shared/history-names'
 
 // The section of the menu where it happened; support's in its own colour.
 export function AreaBadge({ area }: { area: HistoryEntry['area'] }) {

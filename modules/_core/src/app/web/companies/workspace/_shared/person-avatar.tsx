@@ -1,12 +1,12 @@
 import { getRouteApi } from '@tanstack/react-router'
 import { Avatar, Text } from '@workampo/ui/content'
-import { Skeleton, SkeletonBlock } from '@workampo/ui/feedback'
 import { PersonCard, PersonSummary } from '@workampo/ui/overlays'
 import { useTranslation } from 'react-i18next'
 import type { HistoryPerson } from '#app/use-cases/companies/history/_shared/history.types'
 import { usePersonSummary } from '#app/use-cases/companies/members/person-summary/person-summary.hook'
-import { useCopy } from '../../../../_shared/copy/copy.hook'
-import { Badge } from '../../../../_shared/layout/_shared/badge'
+import { useCopy } from '../../../_shared/copy/copy.hook'
+import { Badge } from '../../../_shared/layout/_shared/badge'
+import { LineSkeleton } from '../../../_shared/layout/_shared/line-skeleton'
 import { personText } from './history-names'
 
 const companyRoute = getRouteApi('/c/$slug')
@@ -56,11 +56,7 @@ function MemberSummary({ person }: { person: HistoryPerson }) {
       <PersonSummary
         name={name}
         avatarName={avatarName}
-        status={
-          <Skeleton label={t('person.loading')}>
-            <SkeletonBlock className="h-4 w-32" />
-          </Skeleton>
-        }
+        status={<LineSkeleton label={t('person.loading')} />}
       />
     )
   if (!data)

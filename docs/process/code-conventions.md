@@ -111,7 +111,7 @@ modules/_core/src/app/web/
     sign-in.route.ts                 URLs of the feature
     code/
       code.page.tsx                  the root of /login/code
-      code-form.tsx                  a piece of that page
+      code.code-form.tsx             a piece of that page
       code.hook.ts                   page hook (useCodePage)
 
 modules/_core/src/app/mobile/access/ when the app arrives: the same folders, <page>.screen.tsx, its own page hooks, the hooks of `app/use-cases`
@@ -177,7 +177,7 @@ Every numbered list of the API follows one contract ([ADR-0098](../adr/0098-code
 
 The web and the mobile app mirror the API: the view, its logic and the data are apart at a glance.
 
-- **Page**: the root of a URL is `<page>.page.tsx` in the web and `<page>.screen.tsx` in the mobile app, in a folder with the page's name; only UI and what belongs to its platform (focus, keyboard, `<Navigate>`). Its pieces are components without a role suffix (`code-form.tsx`) in the same folder; if several pages of the feature use one it moves to the feature's root, across domains to `_shared/components/`, and generic ones to `packages/ui` (dependency-cruiser keeps a page's pieces in its folder).
+- **Page**: the root of a URL is `<page>.page.tsx` in the web and `<page>.screen.tsx` in the mobile app, in a folder with the page's name; only UI and what belongs to its platform (focus, keyboard, `<Navigate>`). Its pieces are components in the same folder, named after it (`code.code-form.tsx`), or in a folder of the page (`_shared/`, a piece's own); if several pages of the feature use one it moves to the feature's `_shared/`, across domains to `_shared/components/`, and generic ones to `packages/ui` (dependency-cruiser keeps a page's pieces in its folder).
 - **Page hook** `<page>/<page>.hook.ts` in the app, beside its page (`modules/_core/src/app/web/access/sign-in/code/code.hook.ts`, `useCodePage`): combines use-case hooks, the form and the page's rules (what resets, which message shows, when it is done), and returns i18n keys, not texts. It may use the router and the DOM. Only when the page has logic of its own. It moves to `modules/_core/src/app/use-cases` only when a second app uses it almost as it is, like a component's promotion (the person, 2026-11-25).
 - **Use-case hook** `<use-case>/<use-case>.hook.ts` in `modules/_core/src/app/use-cases`, mirroring the API's use case (`verify-code/verify-code.hook.ts`): wraps one call (query or mutation, keys, invalidation), with its `queryOptions` if the router needs them; it never knows a page, the router or the DOM (dependency-cruiser). Its form schema beside it: `<use-case>.form.ts`.
 - **Data** `<domain>/_api/<resource>.api.ts`: the `hc` calls, and `query-keys.ts` beside them. Only these files and the client's own module use `hc`; the apps never import `hono` (dependency-cruiser).

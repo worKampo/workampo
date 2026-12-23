@@ -18,6 +18,12 @@ const row = (over: Partial<UnitRow>): UnitRow =>
     ...over,
   }) as UnitRow
 
+// The API leaves `hasAdmin` out when the person cannot see the unit's administrators.
+const rowWithoutAdmin = (over: Partial<UnitRow>): UnitRow => {
+  const { hasAdmin: _hidden, ...rest } = row(over)
+  return rest as UnitRow
+}
+
 const initial = (): ListState => ({ q: '', sort: 'name', page: 1, pageSize: 50, f: {}, hidden: [] })
 
 describe('structure list filters', () => {
@@ -58,7 +64,7 @@ describe('structure list filters', () => {
   })
 
   it('leaves a unit whose administrators the person cannot see out of both administrator groups', () => {
-    const hidden = row({ id: 'out', hasAdmin: undefined })
+    const hidden = rowWithoutAdmin({ id: 'out' })
     expect(matches(hidden, { ...initial(), f: { admin: ['without'] } })).toBe(false)
     expect(matches(hidden, { ...initial(), f: { admin: ['with'] } })).toBe(false)
     expect(matches(hidden, initial())).toBe(true)
@@ -89,7 +95,7 @@ describe('structure list filters', () => {
       row({ id: 'a', kind: 'hidden' }),
       row({ id: 'b', kind: 'constructor' }),
       row({ id: 'c', kind: '__proto__' }),
-      row({ id: 'd', kind: 'constructor', hasAdmin: undefined }),
+      rowWithoutAdmin({ id: 'd', kind: 'constructor' }),
     ])
     expect(counts.kind?.hidden).toBe(1)
     expect(counts.kind?.constructor).toBe(2)

@@ -8,9 +8,15 @@ import { useUnits } from '#app/use-cases/companies/units/list-units/list-units.h
 import type { UnitRow } from '#app/use-cases/companies/units/units.types'
 import { MAX_FILTER_VALUES, SUPPORT } from '#domain/companies/history/_shared/history-list'
 import { coreAuditEvents } from '#module'
+import {
+  actionText,
+  areaText,
+  personText,
+  type T,
+  targetText,
+} from '../../../_shared/history-names'
+import { SupportBadge } from '../../../_shared/support-badge'
 import { AreaBadge } from '../../_shared/area-badge'
-import { actionText, areaText, personText, type T, targetText } from '../../_shared/history-names'
-import { SupportBadge } from '../../_shared/support-badge'
 import { DEFAULT_PERIOD, PERIODS, rangeText } from '../../history.period'
 
 const AREAS = ['core.units', 'core.members', 'core.company', SUPPORT]

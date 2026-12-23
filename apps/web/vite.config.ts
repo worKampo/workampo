@@ -4,6 +4,9 @@ import { APP_NAME } from '@workampo/i18n'
 import { defineConfig } from 'vitest/config'
 import { brandName } from '../../scripts/build/brand-name/brand-name.mjs'
 import { buildVersion } from '../../scripts/build/spa-version/spa-version.mjs'
+import { limitLocalTestWorkers } from '../../scripts/lib/local-test-workers/local-test-workers.mjs'
+
+limitLocalTestWorkers()
 
 // Every build carries a real version (R8); dev and vitest run as 'dev'.
 export default defineConfig(({ command }) => ({

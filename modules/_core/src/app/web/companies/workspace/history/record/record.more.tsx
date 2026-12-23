@@ -2,7 +2,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
 import { Row } from '../../../../_shared/layout/_shared/row'
 import { RecordButton } from '../../../../_shared/record/_shared/record-button'
-import { personText, unitText } from '../_shared/history-names'
+import { personText, unitText } from '../../_shared/history-names'
 
 // The foot of a record: the history of the person it is about, and of the first unit it touches. A deleted account has
 // nobody behind to look for, and the whole company is the list itself.

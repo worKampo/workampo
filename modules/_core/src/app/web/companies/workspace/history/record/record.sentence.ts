@@ -1,5 +1,5 @@
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
-import { actionText, personText, type T, targetText, unitText } from '../_shared/history-names'
+import { actionText, personText, type T, targetText, unitText } from '../../_shared/history-names'
 
 type Value = HistoryEntry['changes'][number]['after']
 
