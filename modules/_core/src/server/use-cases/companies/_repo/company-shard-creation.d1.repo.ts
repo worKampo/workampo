@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { coreModule } from '#module'
+import { coreAuditEvents } from '#module'
 import { assignments, type companyProfiles, members } from '#server/db/schema/shard.d1'
 import { writeWithHistory } from '../../_shared/_repo/audit-event.d1.repo'
 import { shardClient } from '../../_shared/_repo/shard.d1.repo'
@@ -87,14 +87,14 @@ export async function commitShardCreation(env: Env, writes: ShardCreation) {
     entries: [
       {
         ...entry,
-        event: coreModule.auditEvents['core.company.created'],
+        event: coreAuditEvents['core.company.created'],
         targetId: tenantId,
         changes: [{ field: 'name', type: 'text', before: null, after: name }],
         consequences: [],
       },
       {
         ...entry,
-        event: coreModule.auditEvents['core.members.owner_assigned'],
+        event: coreAuditEvents['core.members.owner_assigned'],
         targetId: userId,
         changes: [{ field: 'owner', type: 'person', before: null, after: userId }],
         consequences: [{ userId, effect: 'gains', roleKey: 'owner' }],

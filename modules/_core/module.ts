@@ -19,8 +19,9 @@ const actions = defineActions(id, {
 })
 
 // What the core writes in the company history, each event with what it is about and its text. The ticket that
-// builds a change declares its event here.
-const auditEvents = defineAuditEvents(id, {
+// builds a change declares its event here. Apart from `coreModule` and marked pure, so the web's first load, which reads
+// the module's actions, leaves them out.
+export const coreAuditEvents = /* @__PURE__ */ defineAuditEvents(id, {
   'core.company.created': { target: 'company', textKey: 'history:events.company_created' },
   'core.members.owner_assigned': { target: 'member', textKey: 'history:events.owner_assigned' },
   'core.units.created': { target: 'unit', textKey: 'history:events.unit_created' },
@@ -31,4 +32,4 @@ const auditEvents = defineAuditEvents(id, {
   'core.units.reactivated': { target: 'unit', textKey: 'history:events.unit_reactivated' },
 })
 
-export const coreModule = { id, actions, auditEvents } as const
+export const coreModule = { id, actions } as const

@@ -3,7 +3,7 @@ import { and, eq, sql } from 'drizzle-orm'
 import { newAltKey } from '#domain/_shared/alt-key/alt-key'
 import { nameKey } from '#domain/companies/units/unit-name/unit-name'
 import { pathIds } from '#domain/companies/units/unit-tree/unit-tree'
-import { coreModule } from '#module'
+import { coreAuditEvents } from '#module'
 import { units } from '#server/db/schema/shard.d1'
 import {
   type AuditActor,
@@ -141,7 +141,7 @@ export async function unitCreationRepo(env: { DB_GLOBAL: D1Database }, shardId: 
           entries: [
             {
               tenantId,
-              event: coreModule.auditEvents['core.units.created'],
+              event: coreAuditEvents['core.units.created'],
               targetId: id,
               changes: [
                 { field: 'name', type: 'text', before: null, after: name },

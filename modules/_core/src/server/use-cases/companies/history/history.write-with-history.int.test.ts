@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers'
 import { newId } from '@workampo/server/crypto/uuid'
 import { describe, expect, it } from 'vitest'
-import { coreModule } from '#module'
+import { coreAuditEvents } from '#module'
 import { units } from '#server/db/schema/shard.d1'
 import { type AuditEntry, writeWithHistory } from '../../_shared/_repo/audit-event.d1.repo'
 import { shardClient } from '../../_shared/_repo/shard.d1.repo'
@@ -35,7 +35,7 @@ async function company() {
   const onlyRootIsOn = activeSetIs({ tenantId: id, path: root.path, side: 'above' }, [id])
   const entry: AuditEntry = {
     tenantId: id,
-    event: coreModule.auditEvents['core.units.created'],
+    event: coreAuditEvents['core.units.created'],
     targetId: unitId,
     changes: [{ field: 'name', type: 'text', before: null, after: 'Sede Norte' }],
     consequences: [],
@@ -107,7 +107,7 @@ describe('writeWithHistory', () => {
 
     await writeWithHistory(db, {
       change: [change],
-      entries: given.map((key) => ({ ...entry, event: coreModule.auditEvents[key] })),
+      entries: given.map((key) => ({ ...entry, event: coreAuditEvents[key] })),
     })
 
     expect((await stored(id)).events.map(({ action }) => action)).toEqual(given)

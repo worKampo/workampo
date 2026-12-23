@@ -1,5 +1,5 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import type { AuditConsequence } from '#domain/_shared/audit-event/audit-event'
+import type { AuditConsequence } from '#domain/_shared/audit-entry/audit-entry'
 import type { MemberAccess } from '#domain/companies/permissions/can/can'
 import { deactivationEffect } from '#domain/companies/units/unit-access/unit-access'
 import type { AuditActor } from '../../../_shared/_repo/audit-event.d1.repo'

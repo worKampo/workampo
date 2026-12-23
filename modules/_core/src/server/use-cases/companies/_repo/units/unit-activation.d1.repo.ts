@@ -1,7 +1,7 @@
 import { and, eq, isNotNull, sql } from 'drizzle-orm'
-import type { AuditConsequence } from '#domain/_shared/audit-event/audit-event'
+import type { AuditConsequence } from '#domain/_shared/audit-entry/audit-entry'
 import { pathIds } from '#domain/companies/units/unit-tree/unit-tree'
-import { coreModule } from '#module'
+import { coreAuditEvents } from '#module'
 import { units } from '#server/db/schema/shard.d1'
 import {
   type AuditActor,
@@ -56,7 +56,7 @@ export async function unitActivationRepo(env: { DB_GLOBAL: D1Database }, shardId
         entries: [
           {
             tenantId,
-            event: coreModule.auditEvents['core.units.deactivated'],
+            event: coreAuditEvents['core.units.deactivated'],
             targetId: unit.id,
             changes: [{ field: 'status', type: 'status', before: 'active', after: 'inactive' }],
             consequences,
@@ -105,7 +105,7 @@ export async function unitActivationRepo(env: { DB_GLOBAL: D1Database }, shardId
         entries: [
           {
             tenantId,
-            event: coreModule.auditEvents['core.units.reactivated'],
+            event: coreAuditEvents['core.units.reactivated'],
             targetId: unit.id,
             changes: [{ field: 'status', type: 'status', before: 'inactive', after: 'active' }],
             consequences,

@@ -1,7 +1,7 @@
 import { and, eq, isNotNull, ne, sql } from 'drizzle-orm'
-import type { AuditConsequence } from '#domain/_shared/audit-event/audit-event'
+import type { AuditConsequence } from '#domain/_shared/audit-entry/audit-entry'
 import { pathIds } from '#domain/companies/units/unit-tree/unit-tree'
-import { coreModule } from '#module'
+import { coreAuditEvents } from '#module'
 import { units } from '#server/db/schema/shard.d1'
 import {
   type AuditActor,
@@ -83,7 +83,7 @@ export async function unitPlacementRepo(env: { DB_GLOBAL: D1Database }, shardId:
         entries: [
           {
             tenantId,
-            event: coreModule.auditEvents['core.units.moved'],
+            event: coreAuditEvents['core.units.moved'],
             targetId: unit.id,
             changes: [
               { field: 'parent', type: 'unit', before: oldAbove.at(-1) ?? null, after: target.id },

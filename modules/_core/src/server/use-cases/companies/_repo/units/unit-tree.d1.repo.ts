@@ -1,7 +1,7 @@
 import { and, asc, eq, isNotNull, ne, or, sql } from 'drizzle-orm'
 import { nameKey } from '#domain/companies/units/unit-name/unit-name'
 import { pathIds } from '#domain/companies/units/unit-tree/unit-tree'
-import { coreModule } from '#module'
+import { coreAuditEvents } from '#module'
 import { units } from '#server/db/schema/shard.d1'
 import {
   type AuditActor,
@@ -151,7 +151,7 @@ export async function unitTreeRepo(env: { DB_GLOBAL: D1Database }, shardId: stri
         ],
         entries: given.map(({ field, after, column, event, differs }) => ({
           tenantId,
-          event: coreModule.auditEvents[event],
+          event: coreAuditEvents[event],
           targetId: unit.id,
           changes: [
             {

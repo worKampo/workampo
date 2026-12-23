@@ -1,4 +1,4 @@
-import type { AuditConsequence } from '#domain/_shared/audit-event/audit-event'
+import type { AuditConsequence } from '#domain/_shared/audit-entry/audit-entry'
 import { strongestRole } from '#domain/companies/roles/strongest-role/strongest-role'
 import type { Assignment } from '#domain/companies/units/unit-access/unit-access'
 import type { assignmentRepo } from '../_repo/assignment.d1.repo'

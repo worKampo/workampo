@@ -5,10 +5,10 @@ import type { SQLiteTable } from 'drizzle-orm/sqlite-core'
 import {
   type AuditChange,
   type AuditConsequence,
-  type AuditEvent,
   auditChanges,
   auditConsequences,
-} from '#domain/_shared/audit-event/audit-event'
+} from '#domain/_shared/audit-entry/audit-entry'
+import type { AuditEvent } from '#domain/_shared/audit-event/audit-event'
 import { auditEvents, auditEventUnits } from '#server/db/schema/shard-audit.d1'
 import type { shardClient } from './shard.d1.repo'
 
