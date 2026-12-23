@@ -298,6 +298,8 @@
   /* Person avatar initials, docs/design/components.md (Avatars). */
   /* Toast width: 440 at most, and never past the visible width minus 16 on each side. */
   --container-toast: min(27.5rem, calc(100vw - 2rem));
+  /* A person card: 288, or the window minus 8 on each side. */
+  --container-person-card: min(18rem, calc(100vw - 1rem));
   --text-avatar: 11px;
   --text-avatar-lg: 15px;
   /* The small (20 px) avatar's initials, of either kind. */

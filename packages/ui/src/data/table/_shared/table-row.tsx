@@ -16,6 +16,8 @@ type TableRowProps<Row> = {
   // Undefined: the list does not select.
   selected: boolean | undefined
   onSelect: (checked: boolean) => void
+  // Its record is open.
+  open?: boolean
   flash: boolean
   removing: boolean
   // A reference, not a record: the page's background and no hover (`ListConfig.reference`).
@@ -87,6 +89,7 @@ export function TableRow<Row>(props: TableRowProps<Row>) {
     query,
     selected,
     onSelect,
+    open = false,
     flash,
     removing,
     reference,
@@ -102,12 +105,13 @@ export function TableRow<Row>(props: TableRowProps<Row>) {
       data-removing={removing ? 'true' : undefined}
       onClick={onOpen}
       aria-selected={selected}
+      aria-current={open ? 'true' : undefined}
       aria-level={inTree ? line.depth + 1 : undefined}
       className={cx(
         'group/row',
         onOpen && 'cursor-pointer',
         rowHover({ reference, warned: line.mark !== null && !selected }),
-        rowClass({ line, flash, removing, selected }),
+        rowClass({ line, flash, removing, selected: selected || open }),
       )}
     >
       {selected !== undefined && (
