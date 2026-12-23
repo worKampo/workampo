@@ -10,7 +10,6 @@ export function PersonSummary({
   src,
   roles,
   status,
-  lastSeen,
   email,
   footer,
 }: {
@@ -22,8 +21,6 @@ export function PersonSummary({
   roles?: string | undefined
   // A badge.
   status?: ReactNode
-  // «Última vez hace 2 h».
-  lastSeen?: string | undefined
   email?: { address: string; copyLabel: string; onCopy: () => void } | undefined
   // Where else to go: «Ver en Equipo».
   footer?: ReactNode
@@ -37,12 +34,7 @@ export function PersonSummary({
           {roles && <span className="text-xs wrap-anywhere text-text-2">{roles}</span>}
         </div>
       </div>
-      {(status || lastSeen) && (
-        <div className="flex flex-wrap items-center gap-2 text-xs text-text-2">
-          {status}
-          {lastSeen}
-        </div>
-      )}
+      {status && <div className="flex">{status}</div>}
       {email && (
         <div className="flex items-center gap-2 text-text-2">
           {OverlaysIcons.mail}

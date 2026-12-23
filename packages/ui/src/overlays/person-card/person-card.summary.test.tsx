@@ -4,12 +4,11 @@ import { PersonSummary } from './person-card.summary'
 
 it('says who they are, and copies the email', () => {
   const onCopy = vi.fn()
-  const { container } = render(
+  render(
     <PersonSummary
       name="Nora Puig"
       roles="Administrador · Sede Norte"
       status={<span>Activo</span>}
-      lastSeen="Última vez hace 2 h"
       email={{ address: 'nora@example.com', copyLabel: 'Copiar email', onCopy }}
       footer={<a href="/team">Ver en Equipo</a>}
     />,
@@ -17,7 +16,6 @@ it('says who they are, and copies the email', () => {
 
   for (const text of ['Nora Puig', 'Administrador · Sede Norte', 'Activo', 'nora@example.com'])
     expect(screen.getByText(text)).toBeDefined()
-  expect(container.textContent).toContain('Última vez hace 2 h')
   expect(screen.getByRole('link', { name: 'Ver en Equipo' })).toBeDefined()
   fireEvent.click(screen.getByRole('button', { name: 'Copiar email' }))
   expect(onCopy).toHaveBeenCalledOnce()
