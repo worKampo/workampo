@@ -88,6 +88,8 @@ export type NewEntry = {
   target: { type: 'company' | 'unit' | 'member'; id: string }
   changes?: { field: string; type: string; before: string | null; after: string | null }[]
   consequences?: { userId: string; effect: 'gains' | 'loses'; roleKey: string }[]
+  // Shared by the entries of one action; each has its own unless it is given.
+  requestId?: string
   // The root goes above on its own.
   direct?: TouchedUnit[]
   above?: TouchedUnit[]
@@ -105,7 +107,7 @@ const values = (company: Company, { id, entry }: { id: string; entry: NewEntry }
   entry.target.id,
   JSON.stringify(entry.changes ?? []),
   JSON.stringify(entry.consequences ?? []),
-  `request-${id}`,
+  entry.requestId ?? `request-${id}`,
   entry.at,
 ]
 
@@ -152,11 +154,13 @@ export async function insertSupportEntry(
     actorId,
     reason,
     at,
+    requestId,
+    action = 'core.support.entered',
     id = crypto.randomUUID(),
     target = { type: 'company', id: company.id },
   }: SupportEntry,
 ) {
-  const entry = { at, actorId, action: 'core.support.entered', target }
+  const entry = { at, actorId, action, target, ...(requestId && { requestId }) }
   const { meta } = await env.DB_GLOBAL.prepare(
     `INSERT INTO core_audit_events (${COLUMNS}, reason) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   )
@@ -172,5 +176,7 @@ type SupportEntry = {
   reason: string
   at: string
   id?: string
+  action?: string
+  requestId?: string
   target?: NewEntry['target']
 }

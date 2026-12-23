@@ -141,3 +141,22 @@ export async function leaveAndDeleteAccount({
     ].join('; '),
   )
 }
+
+// Ticket #596: the record of an entry and the summary of a person.
+
+export const askEntry = (api: APIRequestContext, { slug, id }: { slug: string; id: string }) =>
+  api.get(`/api/t/${slug}/history/${id}`)
+
+export const askPerson = (
+  api: APIRequestContext,
+  { slug, userId }: { slug: string; userId: string },
+) => api.get(`/api/t/${slug}/people/${userId}`)
+
+// Out of the company, with the account kept.
+export async function leaveCompany({ memberId }: { memberId: string }) {
+  await sql(
+    'shard-1-local',
+    `DELETE FROM core_assignments WHERE member_id = '${memberId}'; DELETE FROM core_members WHERE id = '${memberId}'`,
+  )
+  await sql('global-local', `DELETE FROM core_memberships WHERE id = '${memberId}'`)
+}

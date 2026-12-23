@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
 import { Row } from '../../../../../_shared/layout/_shared/row'
 import { Stack } from '../../../../../_shared/layout/_shared/stack'
-import { targetText } from './history-names'
+import { targetText } from '../../_shared/history-names'
+import { PersonAvatar } from '../../_shared/person-avatar'
 
 // The name is what a person or a company wrote, in any direction: `bdi` keeps it from turning the text around it.
 export function About({ entry: { target } }: { entry: HistoryEntry }) {
@@ -11,11 +12,11 @@ export function About({ entry: { target } }: { entry: HistoryEntry }) {
 
   return (
     <Row>
-      <Avatar
-        kind={target.type === 'member' ? 'person' : 'company'}
-        name={target.name ?? undefined}
-        size={target.type === 'member' ? 'md' : 'sm'}
-      />
+      {target.type === 'member' ? (
+        <PersonAvatar person={target} />
+      ) : (
+        <Avatar kind="company" name={target.name ?? undefined} size="sm" />
+      )}
       <Stack>
         <bdi>{targetText(t, target)}</bdi>
       </Stack>

@@ -50,11 +50,11 @@ export function Tooltip({
   const [open, setOpen] = useState(defaultOpen)
   if (disabled && open) setOpen(false)
   const trigger = useRef<HTMLButtonElement | null>(null)
-  // A modal dialog is above the body: a tooltip of something inside one portals into it, or it would not be seen.
+  // A modal dialog and a popover are above the body: a tooltip of something inside one portals into it, or it would not be seen.
   const [dialog, setDialog] = useState<HTMLElement | null>(null)
   const attach = useCallback((element: HTMLButtonElement | null) => {
     trigger.current = element
-    setDialog(element?.closest('dialog') ?? null)
+    setDialog(element?.closest<HTMLElement>('dialog, [popover]') ?? null)
   }, [])
   const bubble = useRef<HTMLDivElement>(null)
   // Opened on mount, Radix saw no pointer enter the trigger, so it may see none leave it: the first move away from

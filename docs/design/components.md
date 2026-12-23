@@ -339,7 +339,7 @@ A list of what happened to a record, the same on the web and on the phone (the p
 | Cell | Padding 8 12, top border `--muted`; row hover `--surface-hover`; selected row `--muted` |
 | Numbers | Right aligned, `--text`, tabular |
 | Person cell | Avatar + name (weight 500 `--text`) + secondary line (12/16 `--text-2`); the name links to the record |
-| Row | The whole row opens the record's drawer, with hover; the name stays the link, for keyboard and new tab (ticket 209) |
+| Row | The whole row opens the record's drawer, with hover; the name stays the link, for keyboard and new tab (ticket 209). The row, or the card, of the record that is open stays in `--muted` with `aria-current="true"`: `openId` of `DataList` (ticket 596) |
 | Actions column | 56 wide, a quiet small icon button `aria-label="Actions for {name}"` opening a menu; header text visually hidden |
 | Selection | First column with checkboxes; the header one is named «Seleccionar todos», with the tooltip «Quitar selección» while rows are chosen. On touch each checkbox has a 44 px touch area (ticket 209) |
 | Card list (touch) | `<ul>`, `--surface`, 1 px `--card-border`, radius 8; each `<li>` padding 12: checkbox, avatar + name line, then badges and meta, row actions as a `…` icon button. The whole card opens the record (ticket 209) |
@@ -422,6 +422,8 @@ Props: `open`, `title`, `avatar` (a record's image, square for a unit, before th
 
 **Its type** (tickets 453 and 542; [record and form panels](patterns.md#record-and-form-panels)): `type` is `form` (the default) or `record`, and the drawer is the [edit surface](#edit-surface) of what it holds, read-only with `readOnly`. A `form` opens on the first field of its body shown, with the cursor at the end of its text and nothing selected, clean and with no foot; with `saveBar` its foot is the docked [save bar](#save-bar) from the first change (`dirty`), its button submitting the body's `Form` through `saveBar.form` (the form's id), and a read-only form keeps its `footer`; whose «Cancelar» closes through the same question as «Cerrar»; the caller closes it on save. A `record` opens with the focus on its title (`tabindex="-1"`, announced, no ring), never on a field or a control, so looking opens no keyboard on a phone; its data save one by one and its foot carries no bar; it stays open. Closing asks «¿Descartar los cambios?», with «Seguir editando» and «Descartar», only while something is pending: the caller's `dirty` (in a form, anything written), or a piece inside that reports it to the surface (an `AutoField` with a text changed and unsaved, an `EditGroup` with changes), so no screen wires it by hand; with nothing pending it closes at once. A save that answers while the question is open leaves the question until the person answers (a failure or the screen's own dialog may follow). Pressing «Cerrar» from a field keeps the focus in it, so the text is not saved before the question; «Seguir editando» gives the focus back to the field, or to «Cerrar» when the press did not come from a field. Closing gives the focus back to what opened it.
 
+**Walking the list** (ticket 596): a drawer that is only read may take `steps`, two icon buttons before «Cerrar», a chevron up and one down, that go to the record before and after without closing it. Their tooltip says the key, «Anterior · K» and «Siguiente · J»; the keys do nothing while typing in a field, with Ctrl, Alt or Cmd held, or in a dialog over the drawer. At an end of the list, or on a record that is not in it, the button is off. The record that comes starts from its top; its title is announced, and takes the focus when what had it is gone. The address changes without a new step of the browser's history, so Back closes the drawer.
+
 - **E1 a click outside does not close it.** With the drawer open, a click on the dark backdrop leaves it open.
 - **E2 Esc closes only the top layer.** With a dialog open over the drawer, Esc closes the dialog and the drawer stays open.
 - **E3 closing with unsaved changes asks first.** After changing something in the drawer, the X or Esc shows «¿Descartar los cambios?» with «Seguir editando» and «Descartar»; Esc on that question is «Seguir editando».
@@ -465,6 +467,18 @@ shadcn `Popover`, `DropdownMenu`. `--surface`, 1 px `--border`, radius 8, `--sha
 
 - **E1 link item.** A `MenuLink` opens its destination in its own tab without handing over the opener, and a `disabled` item with a `MenuTag` is announced as unavailable.
 - **E2 danger item** (ticket 73). In a row's menu «Desactivar…», after a separator, is drawn in `--neg`, also when highlighted; «Mover…» above it keeps the plain colour.
+
+### Person card
+
+`PersonCard` in `packages/ui` (overlays family; ticket 596): a person's avatar that opens who they are, wherever a person is named in a list or a record. The avatar is a button named «Resumen de {name}», with a 44 px touch area; the card is a popover beside it, 288 px wide, `--surface`, 1 px `--border`, radius 8, `--shadow-pop`, padding 16, kept inside the window; in a low one what it says scrolls inside.
+
+- **It opens** 350 ms after the pointer rests on the avatar, or at once with a press, Enter or Space. By hover it goes 150 ms after the pointer leaves the avatar and the card; pressed, it stays until a press outside, Esc, a scroll or the focus leaving. Esc closes only the card, not the drawer under it, and gives the focus back to the avatar; opened by hover it never took it, so the focus stays where it was. With the focus in the card, K and J do not walk the list of the drawer under it. One card at a time.
+- **What it says** (`PersonSummary`): avatar, name and roles with their unit; the state, a badge without its dot; the email with its copy button, only for whoever may see it; and a foot with where else to go. What is not known is not there, with no gap. Its content mounts when it opens, so the app asks for the data then.
+- **Who has none**: a deleted account («Cuenta eliminada»), a unit and the company, whose name already says what they are: their avatar is not a button. Who left the company has one with their name and «Quitado».
+- In a row that opens a record, a press on the avatar or on the card does not open the row.
+
+- **E1 by hover, press and keyboard.** Each of the three opens the card of the same avatar.
+- **E2 Esc.** With the card open over a drawer, Esc closes the card, the focus is on the avatar and the drawer stays.
 
 ### Command palette
 

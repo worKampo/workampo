@@ -105,6 +105,8 @@ export type DataListProps<Row> = {
   removing?: string[] | undefined
   // A click on a row or card (not on a control inside it) opens its record.
   onRowOpen?: ((row: Row) => void) | undefined
+  // The row whose record is open: it stays marked.
+  openId?: string | undefined
   // «Mostrar N» of the filter draft; undefined: «Mostrar» alone.
   draftTotal?: ((f: Record<string, string[]>) => number | undefined) | undefined
 }

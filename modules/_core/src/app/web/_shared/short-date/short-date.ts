@@ -30,3 +30,20 @@ export function shortDateTime(date: Date, { language, now }: { language: string;
 // The exact moment, for the tooltip of a short date: «13 dic 2026, 10:42:18».
 export const exactDateTime = (date: Date, language: string) =>
   new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'medium' }).format(date)
+
+const UNITS = [
+  ['year', 365 * DAY_MS],
+  ['month', 30 * DAY_MS],
+  ['day', DAY_MS],
+  ['hour', DAY_MS / 24],
+  ['minute', DAY_MS / 24 / 60],
+] as const
+
+// How long ago, for the tooltip of an exact date: «Hace 3 días».
+export function timeAgo(date: Date, { language, now }: { language: string; now: Date }) {
+  const gone = Math.max(0, now.getTime() - date.getTime())
+  const [unit, length] = UNITS.find(([, size]) => gone >= size) ?? (['minute', 60_000] as const)
+  const format = new Intl.RelativeTimeFormat(language)
+
+  return capital(format.format(-Math.floor(gone / length), unit), language)
+}

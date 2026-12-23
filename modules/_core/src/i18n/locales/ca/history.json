@@ -50,5 +50,58 @@
     "unit_deactivated": "Va desactivar la unitat",
     "unit_reactivated": "Va reactivar la unitat",
     "other": "Va fer un altre canvi"
+  },
+  "person": {
+    "card": "Resum de {{name}}",
+    "loading": "S’estan carregant les seves dades",
+    "load_error": "No s’han pogut carregar les seves dades.",
+    "gone": "Tret de l’empresa",
+    "active": "Actiu",
+    "suspended": "Desactivat",
+    "role_in": "{{role}} · {{unit}}",
+    "whole_company": "tota l’empresa",
+    "copy_email": "Copia el correu",
+    "email_copied": "Correu copiat"
+  },
+  "record": {
+    "title": "Canvi",
+    "loading": "S’està carregant el canvi",
+    "load_error": "No s’ha pogut carregar tot el canvi.",
+    "what": "Què va passar",
+    "changes": "Què va canviar",
+    "becomes": "passa a",
+    "consequences": "Conseqüències",
+    "gains": "Guanya accés:",
+    "loses": "Perd accés:",
+    "same_change": "Part del mateix canvi",
+    "same_access": "Del mateix accés del suport",
+    "by_support": "Ho va fer el suport de {{appName}}. Cada acció del suport queda aquí amb la seva data; qui ho va fer i per què consten al suport.",
+    "fields": {
+      "name": "Nom",
+      "kind": "Tipus",
+      "parent": "Dins de",
+      "status": "Estat",
+      "owner": "Propietari",
+      "member": "Persona",
+      "role": "Rol",
+      "other": "Una altra dada"
+    },
+    "statuses": {
+      "active": "Activa",
+      "inactive": "Desactivada",
+      "suspended": "Desactivada"
+    },
+    "sentences": {
+      "company_created": "Va crear l’empresa {{company}}.",
+      "owner_assigned": "{{person}} va quedar com a propietari de l’empresa.",
+      "unit_created": "Va crear la unitat {{unit}} ({{kind}}).",
+      "unit_renamed": "Va canviar el nom de {{before}} a {{after}}.",
+      "unit_kind_changed": "Va canviar el tipus de {{unit}} de {{before}} a {{after}}.",
+      "unit_moved": "Va moure {{unit}} dins de {{parent}}.",
+      "unit_moved_out": "Va moure {{unit}} al primer nivell de l’empresa.",
+      "unit_deactivated": "Va desactivar {{unit}}.",
+      "unit_reactivated": "Va reactivar {{unit}}.",
+      "other": "{{action}}: {{about}}."
+    }
   }
 }

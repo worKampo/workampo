@@ -81,6 +81,7 @@ export function DataList<Row>(props: DataListProps<Row>) {
       removing={removing}
       underBar={bar}
       onRowOpen={props.onRowOpen}
+      openId={props.openId}
     />
   )
   // Over a table the bulk bar is the top of its frame and the table's head sticks right under it. The table keeps its

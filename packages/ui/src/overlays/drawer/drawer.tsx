@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { EditSurface } from '../../forms/forms'
 import type { TitleTools } from '../../layout/_shared/title-tools-context'
+import { type DrawerSteps, useDrawerSteps } from '../drawer-steps/drawer-steps'
 import { DrawerDiscard } from './drawer.discard'
 import { closeButton, focusFirst, raiseInner, useDialogHost } from './drawer.drawer-layers'
 import { DrawerFoot } from './drawer.foot'
@@ -43,6 +44,7 @@ export function Drawer({
   dirty = false,
   labels,
   tools,
+  steps,
   footer,
   children,
 }: {
@@ -59,6 +61,8 @@ export function Drawer({
   dirty?: boolean
   labels: DrawerLabels
   tools?: TitleTools
+  // ↑ ↓ before «Cerrar»: the records around this one in the list it was opened from.
+  steps?: DrawerSteps | undefined
   footer?: ReactNode
   children: ReactNode
 }) {
@@ -96,6 +100,8 @@ export function Drawer({
     return () => opener.current?.focus()
   }, [open, modal, type])
 
+  useDrawerSteps(steps, { dialog, open })
+
   const unsaved = dirty || pendingInside
 
   // A drawer closed or clean while asking (the browser's Back, a save) must not ask on its own later.
@@ -128,6 +134,7 @@ export function Drawer({
         record={type === 'record'}
         meta={meta}
         tools={tools}
+        steps={steps}
         closeLabel={labels.close}
         onClose={request}
         // While work is pending the press must not take the focus out of the field: leaving it would save the
@@ -135,6 +142,8 @@ export function Drawer({
         holdFocus={unsaved}
       />
       <div
+        // Another record starts from its top.
+        key={steps?.at}
         data-drawer-body
         className="flex min-h-0 grow flex-col gap-6 overflow-y-auto overscroll-contain p-6 max-sm:p-4"
       >

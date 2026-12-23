@@ -75,7 +75,7 @@ describe('what support did', () => {
 
     expect(items.map((item) => item.target)).toEqual([
       { type: 'member', userId: luis.userId, name: 'Luis', state: 'member' },
-      { type: 'unit', id: tree.sedeSur.id, name: 'Sede Sur' },
+      { type: 'unit', id: tree.sedeSur.id, name: 'Sede Sur', isRoot: false },
     ])
   })
 

@@ -9,6 +9,7 @@ import {
   oneOf,
   order,
   parsed,
+  SAME_REQUEST,
   within,
 } from './history-page.d1.repo'
 
@@ -41,6 +42,24 @@ export function supportHistoryRepo(env: GlobalDbEnv) {
         )
         .orderBy(order(position, page))
         .limit(limit)
+
+      return rows.map(parsed)
+    },
+
+    // One of support's entries, first, and the others of the same visit. A visit lasts an hour at most, so the
+    // index of dates, a day around the entry, finds them without one for the request.
+    entry: async ({ tenantId, id }: { tenantId: string; id: string }) => {
+      const day = (offset: string) => sql`strftime('%Y-%m-%dT%H:%M:%fZ', o.created_at, ${offset})`
+      const rows = await db
+        .select(entryColumns)
+        .from(
+          sql`core_audit_events o CROSS JOIN core_audit_events e ${DATE}
+            ON e.tenant_id = o.tenant_id AND e.created_at BETWEEN ${day('-1 day')} AND ${day('+1 day')}
+              AND e.request_id = o.request_id`,
+        )
+        .where(sql`o.id = ${id} AND o.tenant_id = ${tenantId}`)
+        .orderBy(sql`e.id = ${id} DESC, e.created_at DESC, e.id DESC`)
+        .limit(SAME_REQUEST + 1)
 
       return rows.map(parsed)
     },

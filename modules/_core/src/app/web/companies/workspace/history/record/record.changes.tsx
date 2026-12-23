@@ -1,0 +1,32 @@
+import { CardList } from '@workampo/ui/content'
+import { useTranslation } from 'react-i18next'
+import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
+import { BeforeAfter } from '../../../../_shared/record/_shared/before-after'
+import { RecordSection } from '../../../../_shared/record/_shared/record-section'
+import { RecordValue } from './record.value'
+
+const FIELDS = ['name', 'kind', 'parent', 'status', 'owner', 'member', 'role'] as const
+const isField = (field: string): field is (typeof FIELDS)[number] =>
+  (FIELDS as readonly string[]).includes(field)
+
+export function RecordChanges({ changes }: { changes: HistoryEntry['changes'] }) {
+  const { t } = useTranslation('history')
+  if (changes.length === 0) return null
+
+  return (
+    <RecordSection title={t('record.changes')}>
+      <CardList>
+        {changes.map(({ field, type, before, after }) => (
+          <BeforeAfter
+            key={field}
+            // One this version of the web has no name for still shows what it was and what it is.
+            field={isField(field) ? t(`record.fields.${field}`) : t('record.fields.other')}
+            becomes={t('record.becomes')}
+            {...(before !== null && { before: <RecordValue type={type} value={before} /> })}
+            after={<RecordValue type={type} value={after} />}
+          />
+        ))}
+      </CardList>
+    </RecordSection>
+  )
+}
