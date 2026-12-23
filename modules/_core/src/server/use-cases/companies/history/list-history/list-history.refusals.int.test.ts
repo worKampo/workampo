@@ -15,7 +15,7 @@ import {
 
 const INVALID = { status: 400, code: 'companies.invalid_request' }
 const NOTHING = { items: [], nextCursor: null }
-const INSTANT = '2026-12-01T10:00:00.000Z'
+const TWO_INSTANTS = '2026-12-01T10:00:00.000Z,2026-12-02T10:00:00.000Z'
 
 const REFUSED: [string, Record<string, string>][] = [
   ['a cursor that is not one', { cursor: 'not-a-cursor' }],
@@ -23,8 +23,9 @@ const REFUSED: [string, Record<string, string>][] = [
   ['a date that is not one', { 'f.from': 'yesterday' }],
   ['a day that does not exist', { 'f.to': '2026-02-30T00:00:00.000Z' }],
   ['a day without its time', { 'f.from': '2026-12-01' }],
-  ['two starts', { 'f.from': `${INSTANT},${INSTANT}` }],
-  ['two ends', { 'f.to': `${INSTANT},${INSTANT}` }],
+  ['two starts', { 'f.from': TWO_INSTANTS }],
+  ['two ends', { 'f.to': TWO_INSTANTS }],
+  ['a page size of zero', { pageSize: '0' }],
   ['a filter that does not exist', { 'f.reason': 'x' }],
   ['a page number', { page: '2' }],
   ['a sort by another field', { sort: 'action' }],
@@ -61,7 +62,7 @@ type Made = Pick<Northwind, 'company' | 'luis' | 'tree'> & {
 }
 
 describe('a query that is not the contract', () => {
-  it.fails.each(REFUSED)('@id:companies-595-6 %s is a 400', async (_, query) => {
+  it.each(REFUSED)('@id:companies-595-6 %s is a 400', async (_, query) => {
     const { company, luis } = await northwind()
 
     await expectProblem(
@@ -70,7 +71,7 @@ describe('a query that is not the contract', () => {
     )
   })
 
-  it.fails('@id:companies-595-6 a cursor with one character changed never fails with a 500', async () => {
+  it('@id:companies-595-6 a cursor with one character changed never fails with a 500', async () => {
     const [{ caller }] = await twoCompanies()
     const cursor = (await historyPage(caller, { pageSize: '2' })).nextCursor ?? ''
     expect(cursor).not.toBe('')
@@ -83,7 +84,7 @@ describe('a query that is not the contract', () => {
 })
 
 describe('the history of another company', () => {
-  it.fails('@id:companies-75-10 brings nothing by its people, its units or its address', async () => {
+  it('@id:companies-75-10 brings nothing by its people, its units or its address', async () => {
     const [mine, other] = await twoCompanies()
 
     for (const query of [
@@ -103,7 +104,7 @@ describe('the history of another company', () => {
     expect(own.items).toHaveLength(3)
   })
 
-  it.fails('@id:companies-75-10 a cursor of another company brings only entries of mine', async () => {
+  it('@id:companies-75-10 a cursor of another company brings only entries of mine', async () => {
     const [mine, other] = await twoCompanies()
     const own = (await entriesOf(mine.company.id)).map((entry) => entry.id)
     const foreign = (await historyPage(other.caller, { pageSize: '1' })).nextCursor ?? ''

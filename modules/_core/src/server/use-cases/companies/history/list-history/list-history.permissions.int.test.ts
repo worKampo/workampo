@@ -25,7 +25,7 @@ async function expectForbidden({ token }: Person, { slug }: Company) {
 }
 
 describe('who reads the history', () => {
-  it.fails('@id:companies-595-1 an admin only of Sede Norte gets 403, whatever they ask for', async () => {
+  it('@id:companies-595-1 an admin only of Sede Norte gets 403, whatever they ask for', async () => {
     const { company, tree } = await northwind()
     const admin = await addMember(company, {
       roles: [{ role: 'admin', unitId: tree.sedeNorte.id }],
@@ -39,7 +39,7 @@ describe('who reads the history', () => {
     )
   })
 
-  it.fails('@id:companies-595-1 an admin of every site, without the root, gets 403 too', async () => {
+  it('@id:companies-595-1 an admin of every site, without the root, gets 403 too', async () => {
     const { company, tree } = await northwind()
     const admin = await addMember(company, {
       roles: [
@@ -54,13 +54,13 @@ describe('who reads the history', () => {
   })
 
   for (const role of ['member', 'viewer'])
-    it.fails(`@id:companies-595-1 a ${role} of the root gets 403`, async () => {
+    it(`@id:companies-595-1 a ${role} of the root gets 403`, async () => {
       const { company } = await northwind()
 
       await expectForbidden(await addMember(company, { roles: [{ role }] }), company)
     })
 
-  it.fails('@id:companies-595-1 the owner and an admin of the root get the changes of every site', async () => {
+  it('@id:companies-595-1 the owner and an admin of the root get the changes of every site', async () => {
     const { company, tree, owner, luis, units } = await northwind()
     for (const unit of [tree.almacenNorte, tree.almacenSur, tree.finanzas])
       expect((await units.update(unit.id, { name: `Otra ${unit.id}` })).status).toBe(200)
@@ -74,7 +74,7 @@ describe('who reads the history', () => {
     }
   })
 
-  it.fails('@id:companies-595-1 someone outside the company gets the 404 of any other company route', async () => {
+  it('@id:companies-595-1 someone outside the company gets the 404 of any other company route', async () => {
     const { company, owner } = await northwind()
     const { token } = await newSession()
 
@@ -87,7 +87,7 @@ describe('who reads the history', () => {
     await historyPage({ token: owner.token, slug: company.slug })
   })
 
-  it.fails('@id:companies-74-3 an admin only of Sede Norte does not see the history, not even of their own changes', async () => {
+  it('@id:companies-74-3 an admin only of Sede Norte does not see the history, not even of their own changes', async () => {
     const { company, tree, luis } = await northwind()
     const admin = await addMember(company, {
       roles: [{ role: 'admin', unitId: tree.sedeNorte.id }],
@@ -103,7 +103,7 @@ describe('who reads the history', () => {
 })
 
 describe('changing an entry', () => {
-  it.fails('@id:companies-595-2 no method on the history or on one entry changes or deletes it', async () => {
+  it('@id:companies-595-2 no method on the history or on one entry changes or deletes it', async () => {
     const { company, owner } = await northwind()
     const caller = { token: owner.token, slug: company.slug }
     const before = await entriesOf(company.id)

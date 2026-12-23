@@ -9,7 +9,8 @@ import { createCompany, newSession, ORIGIN } from './index.test-support'
 const METHODS = ['GET', 'POST', 'PATCH', 'DELETE']
 const BINARY_SINGLETONS = ['logo', 'avatar']
 // Last segments that name a thing rather than a collection: singletons, aliases, collection reads
-// (`availability` checks a slug, `address` gives what surrounds one; `access`, `move-preview` and `deactivate-preview` read one unit).
+// (`availability` checks a slug, `address` gives what surrounds one; `access`, `move-preview` and `deactivate-preview` read one unit;
+// `history` is the company's one history, a list by cursor).
 const SINGLETONS_AND_ALIASES = [
   'me',
   'current',
@@ -18,6 +19,7 @@ const SINGLETONS_AND_ALIASES = [
   'access',
   'move-preview',
   'deactivate-preview',
+  'history',
   ...BINARY_SINGLETONS,
 ]
 // Action verbs (ADR-0098 point 8, methods and actions), POST only; listed, since a verb may end in s (enable-writes).

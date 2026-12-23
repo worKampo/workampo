@@ -39,7 +39,7 @@ const onCompany = (company: Company, entry: Omit<NewEntry, 'target'>) =>
   insertEntry(company, { ...entry, target: { type: 'company', id: company.id } })
 
 describe('the filters of the history', () => {
-  it.fails('@id:companies-595-8 one entry on two sites comes when asking for either, once, with both', async () => {
+  it('@id:companies-595-8 one entry on two sites comes when asking for either, once, with both', async () => {
     const { company, touched, caller, find } = await withAdmins()
     const jonas = await addMember(company, { roles: [{ role: 'admin' }], name: 'Jonas' })
     const pablo = await addMember(company, { roles: [], name: 'Pablo Ruiz' })
@@ -61,7 +61,7 @@ describe('the filters of the history', () => {
     expect(new Set(item?.units)).toEqual(new Set([norte, sur]))
   })
 
-  it.fails('@id:companies-595-8 «Dónde» the root is the whole company, support included', async () => {
+  it('@id:companies-595-8 «Dónde» the root is the whole company, support included', async () => {
     const { company, luis, touched, caller, find } = await withAdmins()
     const target = { type: 'unit' as const, id: touched.sur.id }
     const actorId = luis.userId
@@ -78,7 +78,7 @@ describe('the filters of the history', () => {
     expect(await find({ 'f.unitId': touched.sur.id })).not.toContain(supportId)
   })
 
-  it.fails('@id:companies-595-9 who, area and where at once: only Equipo, of those two, in Sede Norte and inside it', async () => {
+  it('@id:companies-595-9 who, area and where at once: only Equipo, of those two, in Sede Norte and inside it', async () => {
     const { company, luis, lucia, marc, touched, find } = await withAdmins()
     const { norte, almacenNorte, sur } = touched
     const change = (minutes: number, entry: Pick<NewEntry, 'actorId' | 'direct' | 'above'>) => ({
@@ -117,7 +117,7 @@ describe('the filters of the history', () => {
     expect(await find({ ...query, 'f.targetId': lucia.userId })).toEqual([])
   })
 
-  it.fails('@id:companies-595-9 an area is its two whole segments, and several values of a filter add up', async () => {
+  it('@id:companies-595-9 an area is its two whole segments, and several values of a filter add up', async () => {
     const { company, luis, find } = await withAdmins()
     const write = (action: string, minutes: number) =>
       onCompany(company, { at: minutesAgo(minutes), actorId: luis.userId, action })
@@ -133,7 +133,7 @@ describe('the filters of the history', () => {
     ])
   })
 
-  it.fails('@id:companies-595-9 the period takes its first instant and leaves out its last', async () => {
+  it('@id:companies-595-9 the period takes its first instant and leaves out its last', async () => {
     const { company, luis, find } = await withAdmins()
     const actorId = luis.userId
     const [start, end] = ['2026-10-01T10:00:00.000Z', '2026-10-01T11:00:00.000Z']
@@ -149,7 +149,7 @@ describe('the filters of the history', () => {
     ).toEqual([last, first])
   })
 
-  it.fails('@id:companies-595-9 without a start, the period is the 30 days before its end', async () => {
+  it('@id:companies-595-9 without a start, the period is the 30 days before its end', async () => {
     const { company, luis, find } = await withAdmins()
     const actorId = luis.userId
     const recent = await onCompany(company, { at: daysAgo(29), actorId })
@@ -162,7 +162,7 @@ describe('the filters of the history', () => {
     expect(await find({ ...query, 'f.from': daysAgo(80) })).toEqual([recent, older, oldest])
   })
 
-  it.fails('@id:companies-595-9 a value nobody knows is an empty page, not an error', async () => {
+  it('@id:companies-595-9 a value nobody knows is an empty page, not an error', async () => {
     const { caller } = await withAdmins()
     expect((await historyPage(caller)).items).toHaveLength(2)
 

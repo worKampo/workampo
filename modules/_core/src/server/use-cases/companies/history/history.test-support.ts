@@ -11,7 +11,7 @@ import {
 import { deactivateApi } from '../units/deactivate-unit/deactivate-unit.test-support'
 import { addMember, type Company, seedNorthwind, unitsApi } from '../units/units.test-support'
 
-// Ticket #75: the entries of a company's history, read straight from its shard: no route reads them yet (#595).
+// Ticket #75: the entries of a company's history, read straight from its shard and not through the route that lists them (#595).
 
 type EntryRow = {
   id: string

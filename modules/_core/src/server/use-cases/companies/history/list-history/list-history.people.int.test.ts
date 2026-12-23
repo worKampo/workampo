@@ -34,7 +34,7 @@ const removal = (company: Company, { by, person }: { by: Person; person: Person 
   })
 
 describe('the people of an entry', () => {
-  it.fails('@id:companies-595-3 a deleted account comes with no name wherever the entry names it', async () => {
+  it('@id:companies-595-3 a deleted account comes with no name wherever the entry names it', async () => {
     const { company, lucia, pablo, caller } = await withLucia()
     const email = await emailOf(pablo.userId)
     await removal(company, { by: lucia, person: pablo })
@@ -55,7 +55,7 @@ describe('the people of an entry', () => {
     })
   })
 
-  it.fails('@id:companies-595-4 who left comes with the name of their account, also as the one who did it', async () => {
+  it('@id:companies-595-4 who left comes with the name of their account, also as the one who did it', async () => {
     const { company, lucia, pablo, caller } = await withLucia()
     await removal(company, { by: lucia, person: pablo })
     const done = await insertEntry(company, {
@@ -76,7 +76,7 @@ describe('the people of an entry', () => {
     ])
   })
 
-  it.fails('@id:companies-595-4 who left without ever giving a name has none, and their email does not take its place', async () => {
+  it('@id:companies-595-4 who left without ever giving a name has none, and their email does not take its place', async () => {
     const { company, lucia, caller } = await withLucia()
     const bea = await addMember(company, { roles: [{ role: 'viewer' }], name: 'Bea' })
     await removal(company, { by: lucia, person: bea })
@@ -89,7 +89,7 @@ describe('the people of an entry', () => {
     ])
   })
 
-  it.fails('@id:companies-595-4 someone suspended is still a member, with their name in the company', async () => {
+  it('@id:companies-595-4 someone suspended is still a member, with their name in the company', async () => {
     const { company, lucia, pablo, caller } = await withLucia()
     await removal(company, { by: lucia, person: pablo })
     for (const { db, table } of [
@@ -110,7 +110,21 @@ describe('the people of an entry', () => {
     ])
   })
 
-  it.fails('@id:companies-595-3 no email of anyone, in or out of the company, is in the answer', async () => {
+  it('@id:companies-595-4 someone being removed right now is already out', async () => {
+    const { company, lucia, pablo, caller } = await withLucia()
+    await removal(company, { by: lucia, person: pablo })
+    await env.DB_SHARD_1.prepare("UPDATE core_members SET status = 'leaving' WHERE id = ?")
+      .bind(pablo.memberId)
+      .run()
+
+    const { items } = await historyPage(caller, { 'f.action': REMOVED })
+
+    expect(items.map((item) => item.target)).toEqual([
+      { type: 'member', userId: pablo.userId, name: 'Pablo Ruiz', state: 'left' },
+    ])
+  })
+
+  it('@id:companies-595-3 no email of anyone, in or out of the company, is in the answer', async () => {
     const { company, lucia, pablo, caller } = await withLucia()
     await removal(company, { by: lucia, person: pablo })
     const { results } = await env.DB_SHARD_1.prepare(
@@ -130,7 +144,7 @@ describe('the people of an entry', () => {
     for (const email of emails) expect(body).not.toContain(email)
   })
 
-  it.fails('@id:companies-595-3 an entry with more people than a query takes values still brings them all', async () => {
+  it('@id:companies-595-3 an entry with more people than a query takes values still brings them all', async () => {
     const { company, lucia, caller } = await withLucia()
     const people = Array.from({ length: 120 }, () => crypto.randomUUID())
     await insertEntry(company, {

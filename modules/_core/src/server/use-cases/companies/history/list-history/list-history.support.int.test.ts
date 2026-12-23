@@ -38,7 +38,7 @@ const entered = (company: Company, by: { userId: string; at: string; id?: string
   insertSupportEntry(company, { actorId: by.userId, reason: REASON, ...by })
 
 describe('what support did', () => {
-  it.fails('@id:companies-595-5 it comes as support, with no person and no reason anywhere', async () => {
+  it('@id:companies-595-5 it comes as support, with no person and no reason anywhere', async () => {
     const { company, staff, caller } = await withSupport(1)
     const at = minutesAgo(5)
     const id = await entered(company, { userId: staff.userId, at })
@@ -62,7 +62,24 @@ describe('what support did', () => {
     })
   })
 
-  it.fails("@id:companies-595-5 filtering «Quién» by the person's real id finds none of it", async () => {
+  it('@id:companies-595-5 what it did to a person or a unit names them as they are in the company', async () => {
+    const { owner, company, luis, tree } = await northwind()
+    const { userId: actorId } = await supportPerson()
+    const act = (target: { type: 'member' | 'unit'; id: string }, minutes: number) =>
+      insertSupportEntry(company, { actorId, reason: REASON, at: minutesAgo(minutes), target })
+    await act({ type: 'member', id: luis.userId }, 5)
+    await act({ type: 'unit', id: tree.sedeSur.id }, 6)
+
+    const caller = { token: owner.token, slug: company.slug }
+    const { items } = await historyPage(caller, { 'f.area': 'support' })
+
+    expect(items.map((item) => item.target)).toEqual([
+      { type: 'member', userId: luis.userId, name: null, state: 'member' },
+      { type: 'unit', id: tree.sedeSur.id, name: 'Sede Sur' },
+    ])
+  })
+
+  it("@id:companies-595-5 filtering «Quién» by the person's real id finds none of it", async () => {
     const { company, luis, staff, mine, caller } = await withSupport(1)
     await entered(company, { userId: staff.userId, at: minutesAgo(5) })
 
@@ -73,7 +90,7 @@ describe('what support did', () => {
     expect(idsOf(withLuis)).toEqual(mine)
   })
 
-  it.fails('@id:companies-595-5 «Quién: soporte» and «Área: soporte» bring only it, and join other values', async () => {
+  it('@id:companies-595-5 «Quién: soporte» and «Área: soporte» bring only it, and join other values', async () => {
     const { company, luis, staff, mine, caller } = await withSupport(1)
     const id = await entered(company, { userId: staff.userId, at: minutesAgo(5) })
 
@@ -93,7 +110,7 @@ describe('what support did', () => {
     expect(idsOf(await historyPage(caller, { 'f.area': 'core.units' }))).toEqual(mine)
   })
 
-  it.fails('@id:companies-595-5 it is in its place by date across the pages, both ways', async () => {
+  it('@id:companies-595-5 it is in its place by date across the pages, both ways', async () => {
     const { company, staff, mine, caller } = await withSupport(6)
     const byStaff = (minutes: number) =>
       entered(company, { userId: staff.userId, at: minutesAgo(minutes) })
@@ -111,7 +128,7 @@ describe('what support did', () => {
     expect(up.flat()).toEqual([...expected].reverse())
   })
 
-  it.fails('@id:companies-595-5 at the same instant as others, a page boundary neither loses nor repeats it', async () => {
+  it('@id:companies-595-5 at the same instant as others, a page boundary neither loses nor repeats it', async () => {
     const { company, luis, staff, caller } = await withSupport(1)
     const at = minutesAgo(20)
     const ids = Array.from({ length: 5 }, (_, index) => `0000000${index}-${crypto.randomUUID()}`)

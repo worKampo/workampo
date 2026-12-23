@@ -55,7 +55,7 @@ async function sameInstant(company: Company, actorId: string) {
 }
 
 describe('the pages of the history', () => {
-  it.fails('@id:companies-595-6 the 50 most recent about Aisha Bello, then the rest, and never a total', async () => {
+  it('@id:companies-595-6 the 50 most recent about Aisha Bello, then the rest, and never a total', async () => {
     const { ids, caller, query } = await changesOnAisha(53)
 
     const first = await historyPage(caller, query)
@@ -69,7 +69,7 @@ describe('the pages of the history', () => {
     expect(second.nextCursor).toBeNull()
   })
 
-  it.fails('@id:companies-595-6 a page that takes the last entries has no cursor', async () => {
+  it('@id:companies-595-6 a page that takes the last entries has no cursor', async () => {
     const { ids, caller, query } = await changesOnAisha(4)
 
     expect(await idsByPage(caller, { ...query, pageSize: '2' })).toEqual([
@@ -81,7 +81,7 @@ describe('the pages of the history', () => {
     expect(whole.nextCursor).toBeNull()
   })
 
-  it.fails('@id:companies-595-6 a page brings 100 at most, whatever it asks for', async () => {
+  it('@id:companies-595-6 a page brings 100 at most, whatever it asks for', async () => {
     const { ids, caller, query } = await changesOnAisha(103)
 
     for (const pageSize of ['100', '101', '100000']) {
@@ -91,7 +91,7 @@ describe('the pages of the history', () => {
     }
   })
 
-  it.fails('@id:companies-595-6 a change made between two pages neither repeats nor skips an entry', async () => {
+  it('@id:companies-595-6 a change made between two pages neither repeats nor skips an entry', async () => {
     const { company, about, ids, caller, query } = await changesOnAisha(5)
     const first = await historyPage(caller, { ...query, pageSize: '2' })
 
@@ -104,7 +104,7 @@ describe('the pages of the history', () => {
     expect(idsOf(await historyPage(caller, query))).toEqual([newest, ...ids])
   })
 
-  it.fails('@id:companies-595-7 the oldest first brings the same entries the other way round', async () => {
+  it('@id:companies-595-7 the oldest first brings the same entries the other way round', async () => {
     const { ids, caller, query } = await changesOnAisha(5)
 
     const byDefault = await historyPage(caller, query)
@@ -116,7 +116,7 @@ describe('the pages of the history', () => {
     expect(oldest.items).toEqual([...byDefault.items].reverse())
   })
 
-  it.fails('@id:companies-595-7 entries of one instant go by id, and no page boundary loses or repeats one', async () => {
+  it('@id:companies-595-7 entries of one instant go by id, and no page boundary loses or repeats one', async () => {
     const { company, luis } = await northwind()
     const ids = await sameInstant(company, luis.userId)
     const caller = { token: luis.token, slug: company.slug }

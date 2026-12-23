@@ -148,9 +148,14 @@ export const rootUnit = (company: Company): TouchedUnit => ({ id: company.id, na
 // Something support did in the company, with its reason: in the global database.
 export async function insertSupportEntry(
   company: Company,
-  { actorId, reason, at, id = crypto.randomUUID() }: SupportEntry,
+  {
+    actorId,
+    reason,
+    at,
+    id = crypto.randomUUID(),
+    target = { type: 'company', id: company.id },
+  }: SupportEntry,
 ) {
-  const target = { type: 'company', id: company.id } as const
   const entry = { at, actorId, action: 'core.support.entered', target }
   const { meta } = await env.DB_GLOBAL.prepare(
     `INSERT INTO core_audit_events (${COLUMNS}, reason) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -162,4 +167,10 @@ export async function insertSupportEntry(
   return id
 }
 
-type SupportEntry = { actorId: string; reason: string; at: string; id?: string }
+type SupportEntry = {
+  actorId: string
+  reason: string
+  at: string
+  id?: string
+  target?: NewEntry['target']
+}

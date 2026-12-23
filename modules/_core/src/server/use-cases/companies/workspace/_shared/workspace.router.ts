@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { requireSession } from '../../../access/require-session.middleware'
 import type { AppEnv } from '../../../env'
+import { listHistoryRoute } from '../../history/list-history/list-history.route'
 import { requireMember } from '../../require-member.middleware'
 import { unitsRouter } from '../../units/units.router'
 import { readContextRoute } from '../read-context/read-context.route'
@@ -10,3 +11,4 @@ export const workspaceRouter = new Hono<AppEnv>()
   .use(requireSession, requireMember)
   .route('/', readContextRoute)
   .route('/', unitsRouter)
+  .route('/', listHistoryRoute)

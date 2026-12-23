@@ -26,7 +26,7 @@ function itemOf(items: readonly HistoryItem[], action: string) {
 }
 
 describe('what an entry brings', () => {
-  it.fails('@id:companies-595-1 creating the company: the company and its owner, by name', async () => {
+  it('@id:companies-595-1 creating the company: the company and its owner, by name', async () => {
     const { company, owner, luis } = await northwind()
 
     const { items } = await historyPage({ token: luis.token, slug: company.slug })
@@ -50,7 +50,7 @@ describe('what an entry brings', () => {
     })
   })
 
-  it.fails('@id:companies-595-1 a move: both places by name, the root with the name of the company, and who loses the access', async () => {
+  it('@id:companies-595-1 a move: both places by name, the root with the name of the company, and who loses the access', async () => {
     const { company, tree, luis, units } = await northwind()
     const bea = await addMember(company, {
       roles: [{ role: 'member', unitId: tree.sedeNorte.id }],
@@ -87,7 +87,7 @@ describe('what an entry brings', () => {
     })
   })
 
-  it.fails('@id:companies-595-1 a unit keeps in each entry the name it had then, in any script', async () => {
+  it('@id:companies-595-1 a unit keeps in each entry the name it had then, in any script', async () => {
     const { company, tree, luis, units } = await northwind()
     const names = ['Magatzem «L·l» 倉庫 🚚', "Zoë's `; DROP TABLE"]
     for (const name of names)
