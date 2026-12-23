@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useId, useState } from 'react'
 import { plain } from '../../../_shared/plain'
 import { Checkbox } from '../../../forms/forms'
 import type { ListFilterGroup, ListFilterOption } from '../../config/_shared/list-config'
@@ -30,11 +30,14 @@ export function FilterGroup<Row>({
   labels: DataListLabels
   title?: boolean
 }) {
+  const id = useId()
   const [query, setQuery] = useState('')
   // What was chosen when it opened and is no option goes first: unchecked, it stays to be checked again.
   const [unlisted] = useState(() => unlistedOf(group, draft))
   const needle = plain(query.trim())
-  const options = [...unlisted, ...group.options].filter((option) =>
+  // The options may arrive with the group open, and bring one of those.
+  const missing = unlisted.filter(({ value }) => !isOption(group, value))
+  const options = [...missing, ...group.options].filter((option) =>
     plain(option.label).includes(needle),
   )
   const chosen = chosenOf(group, draft)
@@ -84,11 +87,18 @@ export function FilterGroup<Row>({
                 <Checkbox
                   checked={chosen.includes(option.value)}
                   onCheckedChange={(on) => pick(option.value, on)}
+                  aria-describedby={option.under && !needle ? `${id}-${option.value}` : undefined}
                 />
               )}
               {option.avatar}
               {option.badge ?? (
                 <Name under={needle ? option.under : undefined}>{option.label}</Name>
+              )}
+              {/* What is above it, for who hears the options and does not see the indent. */}
+              {option.under && !needle && (
+                <span id={`${id}-${option.value}`} hidden>
+                  {option.under}
+                </span>
               )}
               {count !== undefined && (
                 <span className="ms-auto text-text-2 tabular-nums">{count}</span>
@@ -115,11 +125,14 @@ export function FilterGroup<Row>({
   )
 }
 
+const isOption = <Row,>(group: ListFilterGroup<Row>, value: string) =>
+  group.options.some((option) => option.value === value)
+
 const unlistedOf = <Row,>(group: ListFilterGroup<Row>, draft: Draft): ListFilterOption[] =>
   group.single
     ? []
     : chosenOf(group, draft)
-        .filter((value) => !group.options.some((option) => option.value === value))
+        .filter((value) => !isOption(group, value))
         .map((value) => ({ value, label: group.nameOf?.(value) ?? value }))
 
 // What people wrote, in any direction. `under` is what is above it, for two with the same name.

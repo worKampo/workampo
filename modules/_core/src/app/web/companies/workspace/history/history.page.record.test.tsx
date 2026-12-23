@@ -152,7 +152,7 @@ describe('the record of an entry', () => {
   })
 
   // The address is anybody's: what is not an id never becomes a path of the API, where `..` would read another company.
-  it.each(['', '..', '../units', '../../otra/history/e1', 'e1?x=1'])(
+  it.each(['', '..', '../units', '../../otra/history/e1', 'e1?x=1', 'people'])(
     'an address with «%s» for an entry is the same 404, and asks nothing',
     async (value) => {
       const paths: string[] = []

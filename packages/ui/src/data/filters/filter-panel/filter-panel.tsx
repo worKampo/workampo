@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '../../../actions/actions'
 import type { ListConfig } from '../../config/_shared/list-config'
 import { DataIcons } from '../../data-icons'
@@ -52,17 +52,16 @@ export function FilterPanel<Row>({
     }
   }, [open])
 
-  const change = (next: Draft) => {
-    setDraft(next)
-    // One choice: picking is the whole job, so it goes back to the index. A range still needs its days.
-    if (two && group?.single && !isRange(group, next)) {
-      setOpen(null)
-      setCame('back')
-    }
-  }
+  const byArrow = useRef(false)
   const goBack = () => {
     setOpen(null)
     setCame('back')
+  }
+  const change = (next: Draft) => {
+    setDraft(next)
+    // One choice: picking is the whole job, so it goes back to the index. A range still needs its days, and the arrows
+    // choose as they move: they stay, and Enter or Space goes back.
+    if (two && group?.single && !isRange(group, next) && !byArrow.current) goBack()
   }
 
   return (
@@ -73,9 +72,17 @@ export function FilterPanel<Row>({
       aria-modal={sheet || undefined}
       tabIndex={-1}
       onKeyDown={(event) => {
+        byArrow.current = event.key.startsWith('Arrow')
+        if (two && group && !isRange(group, draft) && confirmsRadio(event)) {
+          event.preventDefault()
+          goBack()
+        }
         if (event.key !== 'Escape') return
         event.stopPropagation()
         onClose?.()
+      }}
+      onKeyUp={() => {
+        byArrow.current = false
       }}
       className={
         sheet
@@ -144,3 +151,10 @@ export function FilterPanel<Row>({
     </div>
   )
 }
+
+// Enter or Space on the option already chosen, which changes nothing by itself.
+const confirmsRadio = ({ key, target }: KeyboardEvent) =>
+  (key === 'Enter' || key === ' ') &&
+  target instanceof HTMLInputElement &&
+  target.type === 'radio' &&
+  target.checked

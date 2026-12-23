@@ -1,4 +1,5 @@
 import { History, Text } from '@workampo/ui/content'
+import { Tooltip } from '@workampo/ui/overlays'
 import { useTranslation } from 'react-i18next'
 import { Stack } from '../../../../../_shared/layout/_shared/stack'
 import { LoadError } from '../../../../../_shared/load-error'
@@ -14,6 +15,7 @@ export function UnitHistory({ slug, id }: { slug: string; id: string }) {
   const { t } = useTranslation(['structure', 'history'])
   const latest = useLatestChanges({ slug, unitId: id })
   const texts = useTranslation('history').t
+  const shown = latest.isError ? undefined : latest.data
 
   return (
     <Stack gap="md">
@@ -29,11 +31,12 @@ export function UnitHistory({ slug, id }: { slug: string; id: string }) {
           onRetry={() => void latest.refetch()}
         />
       )}
-      {latest.data?.length === 0 && <Text tone="muted">{t('history.none')}</Text>}
-      {latest.data && latest.data.length > 0 && (
+      {/* An error leaves nothing of before on screen: it may be that the permission is gone. */}
+      {shown?.length === 0 && <Text tone="muted">{t('history.none')}</Text>}
+      {shown && shown.length > 0 && (
         <History
           label={t('history.latest')}
-          items={latest.data.map((entry) => ({
+          items={shown.map((entry) => ({
             id: entry.id,
             text: (
               <>
@@ -45,15 +48,17 @@ export function UnitHistory({ slug, id }: { slug: string; id: string }) {
           }))}
         />
       )}
-      <RecordButton
-        to="/c/$slug/history"
-        params={{ slug }}
-        search={{ unit: id }}
-        aria-label={t('history.all_label')}
-        onwards
-      >
-        {t('history.all')}
-      </RecordButton>
+      <Tooltip content={t('history.all_label')} hideOnTouch>
+        <RecordButton
+          to="/c/$slug/history"
+          params={{ slug }}
+          search={{ unit: id }}
+          aria-label={t('history.all_label')}
+          onwards
+        >
+          {t('history.all')}
+        </RecordButton>
+      </Tooltip>
     </Stack>
   )
 }

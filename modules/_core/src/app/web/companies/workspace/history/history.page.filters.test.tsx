@@ -75,8 +75,8 @@ describe('the filters of the panel', () => {
       'Periodo: Últimos 30 días',
       'Área: Todas',
       'Acción: Todas',
-      'Quién lo hizo: Cualquiera',
-      'Sobre: Todo',
+      'Quién lo hizo: Todos',
+      'Sobre: Todos',
       'Dónde: Toda la empresa',
     ])
       expect(await button(filters, name)).toBeTruthy()
@@ -133,6 +133,14 @@ describe('the filters of the panel', () => {
 })
 
 describe('the filters from the address', () => {
+  it('@id:companies-597-2 a value every object has as a name («toString») is one more unknown value, with its name', async () => {
+    open('?f.area=toString&f.action=constructor')
+
+    const filters = await panel()
+    expect(await button(filters, 'Área: Otra')).toBeTruthy()
+    expect(await button(filters, 'Acción: Hizo otro cambio')).toBeTruthy()
+  })
+
   it('@id:companies-597-2 «f.area=support» arrives applied and can be removed', async () => {
     const { sent, address } = open('?f.area=support')
 

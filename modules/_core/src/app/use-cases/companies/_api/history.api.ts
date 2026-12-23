@@ -13,8 +13,9 @@ export type HistoryRequest = {
   filters?: Partial<Record<HistoryFilter, string[]>> | undefined
 }
 
-// The id comes from the address, which anybody writes: with a slash or a `..` it would be another path of the API.
-const ID = /^[\w-]+$/
+// The id comes from the address, which anybody writes: with a slash or a `..` it would be another path of the API,
+// and `people` is the list of people beside the entries.
+const ID = /^(?!people$)[\w-]+$/
 
 export async function readHistoryEntry(
   client: ApiClient,

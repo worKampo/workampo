@@ -1,8 +1,10 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import type { ListFilterGroup } from '../../config/_shared/list-config'
+import { LABELS } from '../../test-support/_shared/labels.test-support'
 import { type Member, memberConfig } from '../../test-support/ui/_shared/sample.test-support'
 import { renderPanel } from '../filters.test-support'
+import { FilterPanel } from './filter-panel'
 
 // Ticket #597: a range of days, options in a tree, a search without accents and values that are no option.
 const PERIOD: ListFilterGroup<Member> = {
@@ -28,6 +30,8 @@ const WHERE: ListFilterGroup<Member> = {
   ],
   nameOf: () => 'Otra unidad',
 }
+// With more than three filters the panel has its two levels whatever the options that have arrived.
+const EMPTY_ONES = ['Área', 'Acción'].map((label) => ({ id: label, label, options: [] }))
 const panel = () => within(screen.getByRole('dialog', { name: 'Filtros' }))
 async function open(row: RegExp, f = {}) {
   const view = await renderPanel({ config: memberConfig({ filters: [PERIOD, WHERE] }), f })
@@ -52,6 +56,28 @@ it('the range stays open for its two days, and goes to the draft as they are cho
   expect(panel().getByRole('button', { name: 'Periodo: Del 2026-12-01..2026-12-05' })).toBeTruthy()
   apply()
   expect(onApply).toHaveBeenCalledExactlyOnceWith({ period: ['2026-12-01..2026-12-05'] })
+})
+
+it('the arrows choose as they move and stay; Enter on the chosen one goes back to the index', async () => {
+  await open(/^Periodo/)
+  const today = panel().getByRole('radio', { name: 'Hoy' })
+  fireEvent.keyDown(panel().getByRole('radio', { name: 'Últimos 30 días' }), { key: 'ArrowUp' })
+  fireEvent.click(today)
+  fireEvent.keyUp(today, { key: 'ArrowUp' })
+  expect(panel().getByRole('radio', { name: 'Personalizado' })).toBeTruthy()
+
+  fireEvent.keyDown(today, { key: 'Enter' })
+
+  expect(panel().getByRole('button', { name: 'Periodo: Hoy' })).toBeTruthy()
+})
+
+it('an option of the tree says what is above it to who does not see the indent', async () => {
+  await open(/^Dónde/)
+
+  const option = panel().getByRole('checkbox', { name: 'Almacén' })
+  const described = document.getElementById(option.getAttribute('aria-describedby') ?? '')
+
+  expect(described?.textContent).toBe('Sede Norte')
 })
 
 it('one day is enough; with none it filters nothing', async () => {
@@ -109,4 +135,21 @@ it('a value that is no option goes first, checked, and can be unchecked and chec
   fireEvent.click(panel().getByRole('checkbox', { name: 'Otra unidad' }))
   apply()
   expect(onApply).toHaveBeenLastCalledWith({ where: ['gone'] })
+})
+
+it('a value whose option arrives with the filter open shows once, with the name of the option', async () => {
+  const props = { labels: LABELS, f: { where: ['a'] }, onApply: () => {} }
+  const loading = memberConfig({
+    filters: [PERIOD, ...EMPTY_ONES, { ...WHERE, options: [] }],
+  })
+  const view = render(<FilterPanel config={loading} {...props} />)
+  fireEvent.click(panel().getByRole('button', { name: /^Dónde/ }))
+  expect(panel().getByRole('checkbox', { name: 'Otra unidad' })).toBeTruthy()
+
+  view.rerender(
+    <FilterPanel config={memberConfig({ filters: [PERIOD, ...EMPTY_ONES, WHERE] })} {...props} />,
+  )
+
+  expect(panel().queryByRole('checkbox', { name: 'Otra unidad' })).toBeNull()
+  expect(panel().getAllByRole('checkbox', { name: 'Unidad a' })).toHaveLength(1)
 })
