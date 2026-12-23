@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers'
 import { expectProblem } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
 import { unitActivationRepo } from '../../_repo/units/unit-activation.d1.repo'
-import { asCaller, raceBefore } from '../units.shard.test-support'
+import { asCaller, byUser, raceBefore } from '../units.shard.test-support'
 import { ownCompany, seedNorthwind, unitsApi } from '../units.test-support'
 import { deactivateUnit } from './deactivate-unit.logic'
 import { previewDeactivation } from './deactivate-unit.preview.logic'
@@ -55,7 +55,13 @@ describe('POST /api/t/:slug/units/:id/deactivate on a stale preview', () => {
     const tree = await seedNorthwind(company)
     const caller = await asCaller(company, owner.userId)
     const activation = () => unitActivationRepo(env, 'shard-1')
-    const almacen = { tenantId: company.id, unit: tree.almacenNorte, at: AT, by: owner.userId }
+    const almacen = {
+      tenantId: company.id,
+      unit: tree.almacenNorte,
+      consequences: [],
+      at: AT,
+      by: byUser(owner.userId),
+    }
     await (await activation()).deactivate({ ...almacen, unitIds: [tree.almacenNorte.id] })
     const { previewMark } = await previewDeactivation(env, {
       ...caller,
@@ -66,7 +72,7 @@ describe('POST /api/t/:slug/units/:id/deactivate on a stale preview', () => {
     await expect(
       deactivateUnit(racing, {
         ...caller,
-        userId: owner.userId,
+        by: byUser(owner.userId),
         id: tree.sedeNorte.id,
         previewMark,
       }),

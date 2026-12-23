@@ -36,7 +36,7 @@ async function personalData(company: Company) {
 }
 
 describe('what the history never holds', () => {
-  it.fails('@id:companies-75-9 no name, email or member id of anyone, in any column of any entry', async () => {
+  it('@id:companies-75-9 no name, email or member id of anyone, in any column of any entry', async () => {
     const { owner, company, tree, luis, units, activation } = await northwind()
     const bea = await addMember(company, {
       roles: [{ role: 'admin', unitId: tree.sedeNorte.id }],
@@ -77,7 +77,7 @@ describe('what the history never holds', () => {
     for (const value of personal) expect(stored).not.toContain(value)
   })
 
-  it.fails('@id:companies-75-9 an entry keeps the name the unit had then, after another rename', async () => {
+  it('@id:companies-75-9 an entry keeps the name the unit had then, after another rename', async () => {
     const { company, tree, units } = await northwind()
 
     for (const name of ['Finanzas 2', 'Finanzas 3'])
@@ -89,7 +89,7 @@ describe('what the history never holds', () => {
     expect(names.sort()).toEqual(['Finanzas 2', 'Finanzas 3'])
   })
 
-  it.fails('@id:companies-75-10 each company has only its own changes and its own units', async () => {
+  it('@id:companies-75-10 each company has only its own changes and its own units', async () => {
     const companies = [await northwind(), await northwind()] as const
 
     for (const { company, tree, units, activation } of companies) {
@@ -114,7 +114,7 @@ describe('what the history never holds', () => {
     }
   })
 
-  it.fails('@id:companies-75-10 a change asked for a unit of another company leaves no entry in either', async () => {
+  it('@id:companies-75-10 a change asked for a unit of another company leaves no entry in either', async () => {
     const [mine, other] = [await northwind(), await northwind()]
     const { id } = other.tree.finanzas
 

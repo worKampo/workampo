@@ -29,7 +29,7 @@ async function created(response: Response) {
 }
 
 describe('the first entries of a company', () => {
-  it.fails('@id:companies-75-6 the company created and its owner assigned, by whoever creates it', async () => {
+  it('@id:companies-75-6 the company created and its owner assigned, by whoever creates it', async () => {
     const { userId, send } = await creation()
 
     const company = await created(await send())
@@ -54,7 +54,7 @@ describe('the first entries of a company', () => {
       expect(unitNames(entry)).toEqual({ direct: [company.name], above: [] })
   })
 
-  it.fails('@id:companies-75-7 both carry the id of the one request that wrote them', async () => {
+  it('@id:companies-75-7 both carry the id of the one request that wrote them', async () => {
     const [first, second] = await Promise.all([creation(), creation()])
 
     const ids = await Promise.all(
@@ -72,7 +72,7 @@ describe('the first entries of a company', () => {
     expect(ids.flat().every(Boolean)).toBe(true)
   })
 
-  it.fails('@id:companies-75-8 the same request again adds nothing', async () => {
+  it('@id:companies-75-8 the same request again adds nothing', async () => {
     const { send } = await creation()
     const company = await created(await send())
     const before = await entriesOf(company.id)
@@ -83,7 +83,7 @@ describe('the first entries of a company', () => {
     expect(await entriesOf(company.id)).toEqual(before)
   })
 
-  it.fails('@id:companies-75-8 the same request twice at once leaves two entries in all', async () => {
+  it('@id:companies-75-8 the same request twice at once leaves two entries in all', async () => {
     const { send } = await creation()
 
     const [one, other] = await Promise.all([send(), send()])
@@ -93,7 +93,7 @@ describe('the first entries of a company', () => {
     expect(actionsOf(await entriesOf(company.id))).toEqual(FIRST)
   })
 
-  it.fails('@id:companies-75-8 a creation that fails halfway leaves none, and its retry leaves the two', async () => {
+  it('@id:companies-75-8 a creation that fails halfway leaves none, and its retry leaves the two', async () => {
     const { userId, slug, send } = await creation()
 
     await whileFailing(

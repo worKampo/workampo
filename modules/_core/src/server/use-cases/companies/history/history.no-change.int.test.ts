@@ -7,7 +7,7 @@ import { actionsOf, northwind, unitEntries } from './history.test-support'
 // so it cannot pass with a history that records nothing.
 
 describe('what changes nothing leaves no entry', () => {
-  it.fails('@id:companies-75-3 the name or the kind a unit already has', async () => {
+  it('@id:companies-75-3 the name or the kind a unit already has', async () => {
     const { company, tree, units } = await northwind()
     const { id } = tree.almacenSur
 
@@ -20,7 +20,7 @@ describe('what changes nothing leaves no entry', () => {
     expect(actionsOf(await unitEntries(company))).toEqual(['core.units.renamed'])
   })
 
-  it.fails('@id:companies-75-3 a name a sibling holds, renaming or creating', async () => {
+  it('@id:companies-75-3 a name a sibling holds, renaming or creating', async () => {
     const { company, tree, units } = await northwind()
     const twin = { parentId: tree.sedeNorte.id, name: 'Oficina Norte', kind: 'Área' }
 
@@ -32,7 +32,7 @@ describe('what changes nothing leaves no entry', () => {
     expect(actionsOf(await unitEntries(company))).toEqual(['core.units.created'])
   })
 
-  it.fails('@id:companies-75-3 a move that is refused: a cycle, the same place or an old preview', async () => {
+  it('@id:companies-75-3 a move that is refused: a cycle, the same place or an old preview', async () => {
     const { company, tree, units } = await northwind()
 
     expect((await units.move(tree.sedeNorte.id, tree.almacenNorte.id)).status).toBe(409)
@@ -48,7 +48,7 @@ describe('what changes nothing leaves no entry', () => {
     expect(actionsOf(await unitEntries(company))).toEqual(['core.units.moved'])
   })
 
-  it.fails('@id:companies-75-3 a deactivation with an old preview, and the one of a branch already off', async () => {
+  it('@id:companies-75-3 a deactivation with an old preview, and the one of a branch already off', async () => {
     const { company, tree, activation } = await northwind()
 
     const stale = await activation.deactivate(tree.sedeNorte.id, '0'.repeat(64))
@@ -60,7 +60,7 @@ describe('what changes nothing leaves no entry', () => {
     expect(actionsOf(await unitEntries(company))).toEqual(['core.units.deactivated'])
   })
 
-  it.fails('@id:companies-75-3 reactivating a unit that is on, or one under a unit that is off', async () => {
+  it('@id:companies-75-3 reactivating a unit that is on, or one under a unit that is off', async () => {
     const { company, tree, activation } = await northwind()
     const off = await insertUnit(company, {
       name: 'Sede Este',
@@ -83,7 +83,7 @@ describe('what changes nothing leaves no entry', () => {
     expect(actionsOf(await unitEntries(company))).toEqual(['core.units.reactivated'])
   })
 
-  it.fails('@id:companies-75-3 a creation repeated with its Idempotency-Key, one after another or at once', async () => {
+  it('@id:companies-75-3 a creation repeated with its Idempotency-Key, one after another or at once', async () => {
     const { company, tree, units } = await northwind()
     const body = { parentId: tree.sedeNorte.id, name: 'Almacén Este', kind: 'Área' }
     const key = crypto.randomUUID()
@@ -95,7 +95,7 @@ describe('what changes nothing leaves no entry', () => {
     expect(actionsOf(await unitEntries(company))).toEqual(['core.units.created'])
   })
 
-  it.fails('@id:companies-75-3 the same change sent twice at once leaves one entry', async () => {
+  it('@id:companies-75-3 the same change sent twice at once leaves one entry', async () => {
     const { company, tree, units, activation } = await northwind()
     const twice = (change: () => Promise<Response>) => Promise.all([change(), change()])
 
@@ -112,7 +112,7 @@ describe('what changes nothing leaves no entry', () => {
     ])
   })
 
-  it.fails('@id:companies-75-3 two renames at once never tell a change that did not happen', async () => {
+  it('@id:companies-75-3 two renames at once never tell a change that did not happen', async () => {
     const { company, tree, units } = await northwind()
     const { id } = tree.finanzas
 

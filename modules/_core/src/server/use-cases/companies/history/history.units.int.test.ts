@@ -17,7 +17,7 @@ const nameOf = async (company: Company, id: string) =>
   (await shardUnits(company)).find((unit) => unit.id === id)?.name
 
 describe('the entry of a change to a unit', () => {
-  it.fails('@id:companies-75-1 a rename leaves who, which unit, both names and the units above it', async () => {
+  it('@id:companies-75-1 a rename leaves who, which unit, both names and the units above it', async () => {
     const { company, tree, luis, units } = await northwind()
 
     const response = await units.update(tree.almacenNorte.id, { name: 'Almacén Norte 2' })
@@ -42,7 +42,7 @@ describe('the entry of a change to a unit', () => {
     for (const unit of entry.units) expect(unit.created_at).toBe(entry.created_at)
   })
 
-  it.fails('@id:companies-75-1 a rename the database fails leaves no entry, and one that works leaves one', async () => {
+  it('@id:companies-75-1 a rename the database fails leaves no entry, and one that works leaves one', async () => {
     const { company, tree, units } = await northwind()
     const rename = () => units.update(tree.almacenNorte.id, { name: 'Almacén Norte 2' })
 
@@ -58,7 +58,7 @@ describe('the entry of a change to a unit', () => {
     expect(await unitEntries(company)).toHaveLength(1)
   })
 
-  it.fails('@id:companies-75-1 when the entry cannot be saved, the change is not saved either', async () => {
+  it('@id:companies-75-1 when the entry cannot be saved, the change is not saved either', async () => {
     const { company, tree, units } = await northwind()
 
     await whileFailing(
@@ -72,7 +72,7 @@ describe('the entry of a change to a unit', () => {
     expect(await nameOf(company, tree.almacenNorte.id)).toBe('Almacén Norte')
   })
 
-  it.fails('@id:companies-75-2 renaming a deactivated unit and reactivating it leave an entry each', async () => {
+  it('@id:companies-75-2 renaming a deactivated unit and reactivating it leave an entry each', async () => {
     const { company, tree, luis, units, activation } = await northwind()
     expect((await activation.deactivate(tree.almacenSur.id)).status).toBe(200)
 
@@ -102,7 +102,7 @@ describe('the entry of a change to a unit', () => {
     })
   })
 
-  it.fails('@id:companies-75-2 creating a unit leaves its name, its kind and its place', async () => {
+  it('@id:companies-75-2 creating a unit leaves its name, its kind and its place', async () => {
     const { company, tree, luis, units } = await northwind()
 
     const response = await units.create({
@@ -133,7 +133,7 @@ describe('the entry of a change to a unit', () => {
     })
   })
 
-  it.fails('@id:companies-75-2 changing the kind leaves the kind before and after', async () => {
+  it('@id:companies-75-2 changing the kind leaves the kind before and after', async () => {
     const { company, tree, luis, units } = await northwind()
 
     expect((await units.update(tree.finanzas.id, { kind: 'Departamento' })).status).toBe(200)

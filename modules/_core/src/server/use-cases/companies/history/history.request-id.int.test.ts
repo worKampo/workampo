@@ -18,7 +18,7 @@ async function renamedWith(headers: Record<string, string>) {
 }
 
 describe('the request id of the entries', () => {
-  it.fails('@id:companies-75-7 the name and the kind changed at once leave two entries with the CF-Ray of the request', async () => {
+  it('@id:companies-75-7 the name and the kind changed at once leave two entries with the CF-Ray of the request', async () => {
     const entries = await renamedWith({ 'CF-Ray': RAY })
 
     expect(actionsOf(entries)).toEqual(['core.units.kind_changed', 'core.units.renamed'])
@@ -32,7 +32,7 @@ describe('the request id of the entries', () => {
     ['with SQL in it', `${RAY}'); DROP TABLE core_units;--`],
     ['with markup in it', '<script>alert(1)</script>'],
   ] as const)
-    it.fails(`@id:companies-75-7 a CF-Ray ${what} is not stored: both entries share an id of the server`, async () => {
+    it(`@id:companies-75-7 a CF-Ray ${what} is not stored: both entries share an id of the server`, async () => {
       const ids = (await renamedWith({ 'CF-Ray': ray })).map((entry) => entry.request_id)
 
       expect(ids).toHaveLength(2)
@@ -41,7 +41,7 @@ describe('the request id of the entries', () => {
       expect(ids[0]).not.toBe(ray)
     })
 
-  it.fails('@id:companies-75-7 two requests of one person have two ids', async () => {
+  it('@id:companies-75-7 two requests of one person have two ids', async () => {
     const { company, tree, units } = await northwind()
 
     for (const name of ['Finanzas 2', 'Finanzas 3'])

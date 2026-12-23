@@ -1,3 +1,4 @@
+import type { AuditConsequence } from '#domain/_shared/audit-event/audit-event'
 import { strongestRole } from '#domain/companies/roles/strongest-role/strongest-role'
 import type { Assignment } from '#domain/companies/units/unit-access/unit-access'
 import type { assignmentRepo } from '../_repo/assignment.d1.repo'
@@ -65,4 +66,18 @@ export function peopleOf(
     .map((memberId) => personOf(holders, { memberId, on }))
     .filter((person) => person !== undefined)
     .sort(byName)
+}
+
+// The same people as the history keeps them: their user id, with the role the change gives or takes away.
+export function consequencesOf(
+  holders: readonly Holder[],
+  { people, effect }: { people: readonly Person[]; effect: AuditConsequence['effect'] },
+): AuditConsequence[] {
+  const userIds = new Map(holders.map((holder) => [holder.memberId, holder.userId]))
+
+  return people.flatMap(({ memberId, role }) => {
+    const userId = userIds.get(memberId)
+
+    return userId === undefined ? [] : [{ userId, effect, roleKey: role }]
+  })
 }

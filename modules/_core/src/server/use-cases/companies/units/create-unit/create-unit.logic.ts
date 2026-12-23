@@ -6,7 +6,8 @@ import {
   parseUnitKind,
   parseUnitName,
 } from '#domain/companies/units/unit-name/unit-name'
-import { unitPlacementRepo } from '../../_repo/units/unit-placement.d1.repo'
+import type { AuditActor } from '../../../_shared/_repo/audit-event.d1.repo'
+import { unitCreationRepo } from '../../_repo/units/unit-creation.d1.repo'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import { CompaniesError } from '../../errors'
 import { rowIn } from '../units.unit-rows.logic'
@@ -34,20 +35,20 @@ export async function createUnit(
   {
     company,
     access,
-    userId,
+    by,
     idempotencyKey,
     input,
   }: {
     company: Company
     access: MemberAccess
-    userId: string
+    by: AuditActor
     idempotencyKey: string
     input: CreateUnitInput
   },
 ) {
   const name = textOf(parseUnitName(input.name))
   const kind = textOf(parseUnitKind(input.kind))
-  const bodyHash = await sha256Hex(JSON.stringify([userId, input.parentId, name, kind]))
+  const bodyHash = await sha256Hex(JSON.stringify([by.userId, input.parentId, name, kind]))
   const { tenantId, shardId } = company
   const tree = await unitTreeRepo(env, shardId)
   const scope = callerScope(access)
@@ -90,13 +91,13 @@ export async function createUnit(
     if (!parent.isActive) return refuse('companies.unit_inactive_parent')
     if (isNameTaken(name, { siblings: named(siblings) })) return refuse('companies.unit_name_taken')
 
-    const created = await (await unitPlacementRepo(env, shardId)).create({
+    const created = await (await unitCreationRepo(env, shardId)).create({
       tenantId,
       parent,
       name,
       kind,
       at: now(),
-      by: userId,
+      by,
       request: { idempotencyKey, bodyHash },
     })
     if (created.ok) return rowIn(env, { company, scope, id: created.unit.id })

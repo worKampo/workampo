@@ -15,8 +15,14 @@ export async function completeInShard(
   {
     company,
     userId,
+    requestId,
     defaultLanguage,
-  }: { company: Company; userId: string; defaultLanguage: ShardCreation['defaultLanguage'] },
+  }: {
+    company: Company
+    userId: string
+    requestId: string
+    defaultLanguage: ShardCreation['defaultLanguage']
+  },
 ) {
   const person = await personOf(env, userId)
   if (!person) throw new Error('the creator of a company has no account')
@@ -26,6 +32,7 @@ export async function completeInShard(
     assignmentId: newId(),
     defaultLanguage,
     userId,
+    requestId,
     person,
     at: new Date().toISOString(),
   })
@@ -36,7 +43,7 @@ export async function completeInShard(
 // readContext when it stayed behind. Anyone else completes nothing. Answers whether it completed.
 export async function completeForCreator(
   env: GlobalDbEnv,
-  { company, userId }: { company: Company; userId: string },
+  { company, userId, requestId }: { company: Company; userId: string; requestId: string },
 ) {
   const request = await companyCreationRequestRepo(env).findByTenant({
     tenantId: company.tenantId,
@@ -47,6 +54,7 @@ export async function completeForCreator(
   await completeInShard(env, {
     company,
     userId,
+    requestId,
     // Requests made before the language was kept: the default of ADR-0047.
     defaultLanguage: request.defaultLanguage ?? resolveLanguage(undefined),
   })

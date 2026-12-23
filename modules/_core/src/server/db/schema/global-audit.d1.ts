@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm'
 import { check, index, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 
-// What support does in a company (#75, agreement 7 of PRD #71): the only entries of a company's history kept out
+// What support does in a company (ADR-0098): the only entries of a company's history kept out
 // of its shard. The same shape as the shard's, plus the reason, which only the backoffice shows.
 export const supportAuditEvents = sqliteTable(
   'core_audit_events',

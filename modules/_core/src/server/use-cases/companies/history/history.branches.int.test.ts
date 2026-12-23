@@ -6,7 +6,7 @@ import { northwind, onlyEntry, unitEntries, unitNames } from './history.test-sup
 // each one, and who gained or lost their access, by user id: what the dialog showed before confirming.
 
 describe('the entry of a move', () => {
-  it.fails('@id:companies-75-4 it touches the unit, both places and all above them, and no other unit', async () => {
+  it('@id:companies-75-4 it touches the unit, both places and all above them, and no other unit', async () => {
     const { company, tree, luis, units } = await northwind()
     await insertUnit(company, { name: 'Pasillo 1', kind: 'Zona', parent: tree.almacenNorte })
 
@@ -35,7 +35,7 @@ describe('the entry of a move', () => {
     )
   })
 
-  it.fails('@id:companies-75-4 it keeps who loses and who gains the access, with their role', async () => {
+  it('@id:companies-75-4 it keeps who loses and who gains the access, with their role', async () => {
     const { company, tree, units } = await northwind()
     const loses = await addMember(company, {
       roles: [{ role: 'admin', unitId: tree.sedeNorte.id }],
@@ -84,7 +84,7 @@ describe('the entries of deactivating and reactivating a branch', () => {
     return { ...context, inside, onTop }
   }
 
-  it.fails('@id:companies-75-5 one entry touches every unit it turned off, and says who was left without access', async () => {
+  it('@id:companies-75-5 one entry touches every unit it turned off, and says who was left without access', async () => {
     const { company, tree, luis, activation, inside, onTop } = await northwindWithPeople()
     // Off since before: this deactivation does not turn it off.
     await insertUnit(company, {
@@ -118,7 +118,7 @@ describe('the entries of deactivating and reactivating a branch', () => {
     )
   })
 
-  it.fails('@id:companies-75-5 reactivating says who gets their only access back, not who is still without it', async () => {
+  it('@id:companies-75-5 reactivating says who gets their only access back, not who is still without it', async () => {
     const { company, tree, activation, inside, onTop } = await northwindWithPeople()
     expect((await activation.deactivate(tree.sedeNorte.id)).status).toBe(200)
 

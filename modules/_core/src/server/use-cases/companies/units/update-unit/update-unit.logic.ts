@@ -5,6 +5,7 @@ import {
   parseUnitKind,
   parseUnitName,
 } from '#domain/companies/units/unit-name/unit-name'
+import type { AuditActor } from '../../../_shared/_repo/audit-event.d1.repo'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import { CompaniesError } from '../../errors'
 import { rowIn } from '../units.unit-rows.logic'
@@ -33,10 +34,10 @@ export async function updateUnit(
   {
     company,
     access,
-    userId,
+    by,
     id,
     input,
-  }: { company: Company; access: MemberAccess; userId: string; id: string; input: UpdateUnitInput },
+  }: { company: Company; access: MemberAccess; by: AuditActor; id: string; input: UpdateUnitInput },
 ) {
   const name = input.name === undefined ? undefined : textOf(parseUnitName(input.name))
   const kind = input.kind === undefined ? undefined : textOf(parseUnitKind(input.kind))
@@ -62,7 +63,7 @@ export async function updateUnit(
       ...(name !== undefined && { name }),
       ...(kind !== undefined && { kind }),
       at: now(),
-      by: userId,
+      by,
     })
     if (written) break
     // Nothing written: the same values again, a sibling that took the name since, or a move.

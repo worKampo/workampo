@@ -1,4 +1,5 @@
 import { zValidator } from '@hono/zod-validator'
+import { requestIdOf } from '@workampo/server/http/request-id'
 import { Hono } from 'hono'
 import { z } from 'zod'
 import type { SessionVariables } from '../../../access/require-session.middleware'
@@ -32,7 +33,7 @@ export const deactivateUnitRoute = new Hono<
         await deactivateUnit(c.env, {
           company: c.var.company,
           access: c.var.access,
-          userId: c.var.session.userId,
+          by: { userId: c.var.session.userId, requestId: requestIdOf(c) },
           id: c.req.param('id'),
           previewMark: c.req.valid('json').previewMark,
         }),
@@ -43,7 +44,7 @@ export const deactivateUnitRoute = new Hono<
       await reactivateUnit(c.env, {
         company: c.var.company,
         access: c.var.access,
-        userId: c.var.session.userId,
+        by: { userId: c.var.session.userId, requestId: requestIdOf(c) },
         id: c.req.param('id'),
       }),
     ),

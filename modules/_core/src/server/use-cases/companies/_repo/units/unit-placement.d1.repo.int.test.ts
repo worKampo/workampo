@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
-import { expectConsistentTree, shardUnits } from '../../units/units.shard.test-support'
+import { byUser, expectConsistentTree, shardUnits } from '../../units/units.shard.test-support'
 import { insertUnit, ownCompany, rootOf, seedNorthwind } from '../../units/units.test-support'
 import { unitPlacementRepo } from './unit-placement.d1.repo'
 import { unitTreeRepo } from './unit-tree.d1.repo'
@@ -35,8 +35,9 @@ describe('unitPlacementRepo.move', () => {
       tenantId: company.id,
       unit: lined(tree.sedeNorte),
       target: tree.sedeSur,
+      consequences: [],
       at: AT,
-      by: owner.userId,
+      by: byUser(owner.userId),
     })
 
     expect(moved).toBe(true)
@@ -63,15 +64,17 @@ describe('unitPlacementRepo.move', () => {
           tenantId: company.id,
           unit: lined(tree.sedeNorte),
           target: tree.sedeSur,
+          consequences: [],
           at: AT,
-          by: owner.userId,
+          by: byUser(owner.userId),
         }),
         second.move({
           tenantId: company.id,
           unit: lined(tree.sedeSur),
           target: tree.sedeNorte,
+          consequences: [],
           at: AT,
-          by: owner.userId,
+          by: byUser(owner.userId),
         }),
       ])
 
@@ -91,8 +94,9 @@ describe('unitPlacementRepo.move', () => {
       tenantId: company.id,
       unit: lined(tree.sedeNorte),
       target: tree.sedeSur,
+      consequences: [],
       at: AT,
-      by: owner.userId,
+      by: byUser(owner.userId),
     })
     const before = await shardUnits(company)
 
@@ -101,15 +105,17 @@ describe('unitPlacementRepo.move', () => {
       tenantId: company.id,
       unit: lined(tree.almacenNorte),
       target: tree.finanzas,
+      consequences: [],
       at: '2026-12-22T00:00:00.000Z',
-      by: owner.userId,
+      by: byUser(owner.userId),
     })
     const staleTarget = await units.move({
       tenantId: company.id,
       unit: lined(tree.finanzas),
       target: tree.sedeNorte,
+      consequences: [],
       at: '2026-12-22T00:00:00.000Z',
-      by: owner.userId,
+      by: byUser(owner.userId),
     })
 
     expect([staleUnit, staleTarget]).toEqual([false, false])
@@ -127,7 +133,14 @@ describe('unitPlacementRepo.move', () => {
     const units = await repo()
     const before = await shardUnits(company)
     const move = (unit: { id: string; path: string }, target: { id: string; path: string }) =>
-      units.move({ tenantId: company.id, unit: lined(unit), target, at: AT, by: owner.userId })
+      units.move({
+        tenantId: company.id,
+        unit: lined(unit),
+        target,
+        consequences: [],
+        at: AT,
+        by: byUser(owner.userId),
+      })
 
     expect(
       await Promise.all([
@@ -148,8 +161,9 @@ describe('unitPlacementRepo.move', () => {
       tenantId: company.id,
       unit: lined(rootOf(company)),
       target: tree.finanzas,
+      consequences: [],
       at: AT,
-      by: owner.userId,
+      by: byUser(owner.userId),
     })
 
     expect(moved).toBe(false)
@@ -167,15 +181,17 @@ describe('unitPlacementRepo.move', () => {
         tenantId: company.id,
         unit: lined(other.tree.sedeNorte),
         target: other.tree.sedeSur,
+        consequences: [],
         at: AT,
-        by: owner.userId,
+        by: byUser(owner.userId),
       }),
       units.move({
         tenantId: company.id,
         unit: lined(tree.finanzas),
         target: other.tree.sedeSur,
+        consequences: [],
         at: AT,
-        by: owner.userId,
+        by: byUser(owner.userId),
       }),
     ])
 
@@ -184,123 +200,7 @@ describe('unitPlacementRepo.move', () => {
   })
 })
 
-describe('unitPlacementRepo.create', () => {
-  it('@id:companies-73-3 creates an active unit under the parent with its own code', async () => {
-    const { owner, company, tree } = await northwind()
-    const units = await repo()
-
-    const [este, oeste] = (
-      await Promise.all(
-        ['Almacén Este', 'Almacén Oeste'].map((name) =>
-          units.create({
-            tenantId: company.id,
-            parent: tree.sedeNorte,
-            name,
-            kind: 'Área',
-            at: AT,
-            by: owner.userId,
-          }),
-        ),
-      )
-    ).map((created) => (created.ok ? created.unit : undefined))
-
-    expect(este).toMatchObject({
-      parentId: tree.sedeNorte.id,
-      name: 'Almacén Este',
-      kind: 'Área',
-      isActive: true,
-      path: `${tree.sedeNorte.path}${este?.id}/`,
-    })
-    expect(este?.altKey).toMatch(/^[A-Z]{3}-[0-9]{4}$/)
-    expect(este?.altKey).not.toBe(oeste?.altKey)
-    expect(
-      await (await unitTreeRepo(env, SHARD)).find({ tenantId: company.id, id: este?.id ?? '' }),
-    ).toEqual(este)
-    expectConsistentTree(await shardUnits(company))
-  })
-
-  it('@id:companies-73-12 creates nothing under an inactive parent or one that moved since it was read', async () => {
-    const { owner, company, tree } = await northwind()
-    const off = await insertUnit(company, {
-      name: 'Cerrada',
-      kind: 'Sede',
-      parent: rootOf(company),
-      isActive: false,
-    })
-    const units = await repo()
-    await units.move({
-      tenantId: company.id,
-      unit: lined(tree.sedeNorte),
-      target: tree.sedeSur,
-      at: AT,
-      by: owner.userId,
-    })
-    const before = await shardUnits(company)
-    const create = (parent: { id: string; path: string }) =>
-      units.create({
-        tenantId: company.id,
-        parent,
-        name: 'Nueva',
-        kind: 'Área',
-        at: AT,
-        by: owner.userId,
-      })
-
-    expect(await Promise.all([create(off), create(tree.almacenNorte)])).toEqual([
-      { ok: false, reason: 'parent' },
-      { ok: false, reason: 'parent' },
-    ])
-    expect(await shardUnits(company)).toEqual(before)
-  })
-})
-
 describe('unitPlacementRepo names among siblings', () => {
-  it('@id:companies-73-4 a sibling with the name in another case, active or not, refuses the insert, and it says so', async () => {
-    const { owner, company, tree } = await northwind()
-    await insertUnit(company, { name: 'ALMACÉN ESTE', kind: 'Área', parent: tree.sedeNorte })
-    await insertUnit(company, {
-      name: 'Almacén Oeste',
-      kind: 'Área',
-      parent: tree.sedeNorte,
-      isActive: false,
-    })
-    const units = await repo()
-    const before = await shardUnits(company)
-    const create = (parent: { id: string; path: string }, name: string) =>
-      units.create({ tenantId: company.id, parent, name, kind: 'Área', at: AT, by: owner.userId })
-
-    expect(
-      await Promise.all([
-        create(tree.sedeNorte, 'almacén este'),
-        create(tree.sedeNorte, 'almacén oeste'),
-      ]),
-    ).toEqual([
-      { ok: false, reason: 'name' },
-      { ok: false, reason: 'name' },
-    ])
-    expect(await shardUnits(company)).toEqual(before)
-    // The same name under another parent is free.
-    expect(await create(tree.sedeSur, 'Almacén Este')).toMatchObject({ ok: true })
-  })
-
-  it('@id:companies-73-3 a key another unit of the company was created with refuses the insert, and it says so', async () => {
-    const { owner, company, tree } = await northwind()
-    const units = await repo()
-    const create = (parent: { id: string; path: string }, name: string) =>
-      units.create({
-        tenantId: company.id,
-        parent,
-        name,
-        kind: 'Área',
-        at: AT,
-        by: owner.userId,
-        request: { idempotencyKey: 'key-1', bodyHash: 'hash' },
-      })
-
-    expect(await create(tree.sedeNorte, 'Almacén Este')).toMatchObject({ ok: true })
-    expect(await create(tree.sedeSur, 'Almacén Oeste')).toEqual({ ok: false, reason: 'key' })
-  })
-
   it('@id:companies-73-12 a move next to a sibling with the unit’s name, in another case, writes nothing', async () => {
     const { owner, company, tree } = await northwind()
     await insertUnit(company, { name: 'almacén norte', kind: 'Área', parent: tree.sedeSur })
@@ -310,8 +210,9 @@ describe('unitPlacementRepo names among siblings', () => {
       tenantId: company.id,
       unit: lined(tree.almacenNorte),
       target: tree.sedeSur,
+      consequences: [],
       at: AT,
-      by: owner.userId,
+      by: byUser(owner.userId),
     })
 
     expect(moved).toBe(false)
@@ -326,8 +227,9 @@ describe('unitPlacementRepo names among siblings', () => {
         tenantId: company.id,
         unit: lined(unit),
         target: tree.sedeSur,
+        consequences: [],
         at: AT,
-        by: owner.userId,
+        by: byUser(owner.userId),
       })
     // Renamed after the move read it as Almacén Norte.
     await (await unitTreeRepo(env, SHARD)).update({
@@ -335,7 +237,7 @@ describe('unitPlacementRepo names among siblings', () => {
       unit: lined(tree.almacenNorte),
       name: 'ALMACÉN SUR',
       at: AT,
-      by: owner.userId,
+      by: byUser(owner.userId),
     })
 
     expect(await move(tree.almacenNorte)).toBe(false)

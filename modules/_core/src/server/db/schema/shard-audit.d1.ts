@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm'
 import { check, index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 
-// The history of the company (#75): append-only, written only by audit-event.d1.repo.ts in the batch of each
+// The history of the company: append-only, written only by audit-event.d1.repo.ts in the batch of each
 // change. Every module's events, told apart by the prefix of `action`. Ids only for people: their user id.
 
 export const auditEvents = sqliteTable(

@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers'
 import { expectProblem } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
 import { unitActivationRepo } from '../../_repo/units/unit-activation.d1.repo'
-import { asCaller, raceBefore, shardUnits } from '../units.shard.test-support'
+import { asCaller, byUser, raceBefore, shardUnits } from '../units.shard.test-support'
 import {
   type AccessPerson,
   addMember,
@@ -78,14 +78,20 @@ describe('POST /api/t/:slug/units/:id/move on a stale preview', () => {
     const tree = await seedNorthwind(company)
     const caller = await asCaller(company, owner.userId)
     const activation = () => unitActivationRepo(env, 'shard-1')
-    const almacen = { tenantId: company.id, unit: tree.almacenNorte, at: AT, by: owner.userId }
+    const almacen = {
+      tenantId: company.id,
+      unit: tree.almacenNorte,
+      consequences: [],
+      at: AT,
+      by: byUser(owner.userId),
+    }
     await (await activation()).deactivate({ ...almacen, unitIds: [tree.almacenNorte.id] })
     const place = { ...caller, id: tree.almacenNorte.id, parentId: tree.sedeSur.id }
     const { previewMark } = await previewMove(env, place)
     const racing = raceBefore(UPDATE, async () => (await activation()).reactivate(almacen))
 
     await expect(
-      moveUnit(racing, { ...place, userId: owner.userId, previewMark }),
+      moveUnit(racing, { ...place, by: byUser(owner.userId), previewMark }),
     ).rejects.toMatchObject({ code: 'companies.unit_preview_stale' })
     const units = await shardUnits(company)
     expect(units.find((unit) => unit.id === tree.almacenNorte.id)?.parent_id).toBe(

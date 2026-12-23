@@ -1,4 +1,5 @@
 import { zValidator } from '@hono/zod-validator'
+import { requestIdOf } from '@workampo/server/http/request-id'
 import { Hono } from 'hono'
 import { z } from 'zod'
 import type { SessionVariables } from '../../../access/require-session.middleware'
@@ -21,7 +22,7 @@ export const moveUnitRoute = new Hono<
       await moveUnit(c.env, {
         company: c.var.company,
         access: c.var.access,
-        userId: c.var.session.userId,
+        by: { userId: c.var.session.userId, requestId: requestIdOf(c) },
         id: c.req.param('id'),
         ...c.req.valid('json'),
       }),
