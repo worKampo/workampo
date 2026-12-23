@@ -1499,7 +1499,7 @@ Rule: La página Historial y su entrada en el menú son de los propietarios y de
     When abro la dirección de Empresa › Historial
     Then veo la página «Sin acceso»
 
-@wip(#596)
+@issue(#596)
 Rule: Cada cambio se abre en una ficha de solo lectura, que dice quién, sobre qué, dónde, qué cambió y a quién afecta
 # Se abre al pulsar la fila, que queda marcada, o la acción, y va en la dirección (`?entry=`), así que se puede compartir. El título es la acción.
 # Cuándo: la fecha y hora exactas, con el tiempo que ha pasado en el tooltip. Dónde: la ruta entera de cada unidad que toca, sin «Toda la empresa» delante, con los nombres de entonces; «Toda la empresa» si es la empresa entera.
@@ -1529,7 +1529,7 @@ Rule: Cada cambio se abre en una ficha de solo lectura, que dice quién, sobre q
     Then la ficha enseña el cambio siguiente y su fila es la marcada
     And con K, o la flecha hacia arriba, vuelvo al anterior
 
-@wip(#596)
+@issue(#596)
 Rule: La ficha de una acción del soporte no dice quién fue ni por qué
 # Dice que la hizo el soporte de worKampo y que quién y por qué constan en el soporte. Las otras acciones de esa misma visita salen en «Del mismo acceso del soporte».
 
@@ -1540,7 +1540,7 @@ Rule: La ficha de una acción del soporte no dice quién fue ni por qué
     Then su fila y su ficha dicen «Soporte de worKampo»
     And ni la ficha ni la API dicen quién fue ni el motivo
 
-@wip(#596)
+@issue(#596)
 Rule: Un enlace a una entrada que no existe, o que es de otra empresa, enseña el 404 en la ficha
 # Las dos respuestas son iguales. Quien no puede leer el historial recibe 403 exista o no la entrada.
 
@@ -1550,7 +1550,7 @@ Rule: Un enlace a una entrada que no existe, o que es de otra empresa, enseña e
     When abro un enlace a una entrada que no existe, o a una de otra empresa
     Then la ficha muestra que no existe (404)
 
-@wip(#596)
+@issue(#596)
 Rule: El avatar de una persona abre su tarjeta de resumen
 # En «Quién» y «Sobre», en la tabla y en la ficha, y en «Consecuencias»: al pasar el ratón, con un clic o con el teclado. Esc la cierra y devuelve el foco.
 # Nombre, sus roles y dónde, estado (Activo o Desactivado) y su email con copiar. El email solo llega a quien puede ver a las personas de la empresa entera, y solo el de quien sigue en ella.
