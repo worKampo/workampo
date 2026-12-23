@@ -1394,7 +1394,7 @@ Rule: Una empresa tiene un límite de cambios seguidos en su estructura: crear, 
     Given alguien sin permiso pide un cambio, la misma creación se repite, el nombre ya está cogido, se guarda el mismo nombre o tipo, o se reactiva una unidad con la de encima desactivada
     Then el límite de cambios de "Northwind" sigue igual
 
-@wip(#595)
+@issue(#595)
 Rule: El historial de la empresa lo leen los propietarios y los administradores de toda la empresa, y nadie lo cambia
 # Hace falta el acceso en la raíz: quien no lo tiene recibe 403 pida lo que pida, también con filtros mal escritos.
 
@@ -1410,7 +1410,7 @@ Rule: El historial de la empresa lo leen los propietarios y los administradores 
     Given una entrada del historial
     Then la API no tiene ninguna ruta para cambiarla ni borrarla
 
-@wip(#595)
+@issue(#595)
 Rule: Cada entrada dice quién fue y si sigue en la empresa, sin su correo; del soporte solo dice que fue el soporte
 # Una persona suspendida sigue en la empresa. «Cuenta eliminada» y «Soporte de worKampo» los escribe quien enseña el historial, en su idioma: la API dice solo que la cuenta ya no existe o que fue el soporte.
 
@@ -1433,7 +1433,7 @@ Rule: Cada entrada dice quién fue y si sigue en la empresa, sin su correo; del 
     Then esa entrada llega como «Soporte de worKampo», en su sitio por fecha, sin la persona ni el motivo
     And filtrar «Quién» por esa persona no la encuentra; por el soporte, sí
 
-@wip(#595)
+@issue(#595)
 Rule: El historial se lee por fecha, de 50 en 50 y sin total, y sus filtros se combinan
 # Sin elegir periodo, los últimos 30 días. Varios valores de un filtro suman; filtros distintos se cumplen todos. Un valor que no existe no devuelve nada; un filtro, una fecha, un orden o un cursor mal escritos se rechazan.
 
