@@ -1471,7 +1471,7 @@ Rule: La página Historial enseña los cambios en una tabla por fecha, que carga
 # Debajo, lo cargado y el periodo («50 cambios · últimos 30 días»), nunca un total, «Filas: 25 | 50 | 100» y «Cargar más». Al final: «No hay más cambios en los últimos 30 días» y «Ampliar a 90 días».
 # Sin cambios en 30 días: «No hay cambios en los últimos 30 días», que puede haber anteriores, y «Ampliar a 90 días». Sin cambios tampoco en 90: «No hay cambios en los últimos 90 días», que puede haberlos anteriores pero la página enseña los últimos 90 días, sin botón.
 # Cambiar el orden, las filas por carga o el periodo vuelve a empezar desde arriba, con la primera carga.
-# El periodo es de la visita, no de la dirección: al abrir la página de nuevo vuelve a 30 días (los filtros en la dirección son de #597). El orden, las filas y las columnas van en la dirección.
+# El periodo, como los demás filtros, va en la dirección desde #597 (`f.period`); sin él son 30 días. También van en la dirección el orden, las filas y las columnas.
 # Solo lectura.
 
   @id:companies-462-1
@@ -1577,6 +1577,57 @@ Rule: El avatar de una persona abre su tarjeta de resumen
     When un administrador de "Northwind" pide su resumen por la API
     Then recibe 404, sin su nombre ni su email
     And un Miembro de "Northwind" recibe 403 pida a quien pida
+
+@wip(#597)
+Rule: El historial se filtra por periodo, área, acción, quién lo hizo, sobre quién o qué y dónde, y los filtros van en la dirección
+# Filtros en dos niveles. Periodo: Hoy (desde las 00:00 de aquí), Últimos 7 días, Últimos 30 días (por defecto), Últimos 90 días o Personalizado («Desde» y «Hasta», los dos días incluidos; puede faltar uno; sin «Desde», desde el principio). Los demás admiten varios valores y se combinan: Área (Estructura, Equipo, Ajustes, Soporte), Acción, Quién lo hizo (primero «Soporte de worKampo»), Sobre (la empresa, personas, unidades) y Dónde (las unidades como en el árbol, también las desactivadas; una incluye lo que cuelga de ella). Sin buscador de texto libre ni cuántos hay por opción. Dentro de un filtro se busca si tiene más de 6 opciones, sin contar los acentos.
+# Quién lo hizo y Sobre ofrecen a las personas que nombran las entradas de la empresa, de cualquier fecha, sin su correo; no salen las cuentas eliminadas ni quien actuó como soporte.
+# Dirección: `f.period` = `1` | `7` | `90` | `<desde>..<hasta>` (días `AAAA-MM-DD`), y `f.area`, `f.action`, `f.actorId`, `f.targetId` y `f.unitId` con los valores separados por comas. `?about=` llega como `f.targetId` y `?unit=` como `f.unitId`; el primer cambio de filtros deja la dirección solo con `f.*`. Un valor que la página no ofrece se mantiene, se ve y se puede quitar.
+# Sin resultados con filtros: «Ningún cambio coincide». Al final de la lista se amplía de hoy a 7, 30 y 90 días, cambiando la dirección; con un periodo personalizado no hay botón.
+
+  @id:companies-597-1
+  Example: Filtrar «Dónde» incluye lo que cuelga de la unidad
+    Given "Pablo Ruiz" fue quitado de la empresa, con accesos en "Finanzas" y en "Almacén Norte", dentro de "Sede Norte"
+    When abro Empresa › Historial y filtro «Dónde: Sede Norte»
+    Then veo su entrada, y no las de "Sede Sur"
+
+  @id:companies-597-2
+  Example: Filtros que llegan en la dirección
+    When abro el historial con «?f.area=support», con «?about=» o con «?unit=»
+    Then el filtro llega aplicado
+    And puedo quitarlo y veo el resto de cambios
+
+@wip(#597)
+Rule: La ficha de una unidad tiene la pestaña «Historial» para los propietarios y administradores de toda la empresa
+# La tercera, tras «General» y «Accesos». «Los últimos cambios aquí y en lo que tiene dentro.»: como mucho los 5 últimos de los 30 días, con la acción y sobre qué, la fecha y quién; sin ninguno, «No hay cambios en los últimos 30 días.». «Ver todo» abre el historial con `?unit=`.
+
+  @id:companies-597-3
+  Example: Una unidad incluye lo que cuelga de ella
+    Given la ficha de "Sede Norte" en Estructura
+    When abro la pestaña «Historial» y pulso «Ver todo»
+    Then veo los cambios de "Sede Norte" y también los de "Almacén Norte"
+
+  @id:companies-597-4
+  Example: Los últimos cambios, en la propia ficha
+    Given que "Lucía" renombró "Almacén Norte", dentro de "Sede Norte"
+    When abro la pestaña «Historial» de la ficha de "Sede Norte"
+    Then veo ese cambio, con quién lo hizo y cuándo
+
+  @id:companies-597-5
+  Example: Sin acceso a toda la empresa no está la pestaña
+    Given soy Administrador solo de "Sede Norte", Miembro o Lector
+    When abro la ficha de "Sede Norte"
+    Then no tiene la pestaña «Historial»
+
+@wip(#597)
+Rule: La ficha de un cambio lleva a los demás cambios de esa persona y de esa unidad
+# Al pie: «Más cambios de …» si es sobre una persona cuya cuenta existe (`?about=`), y «Más cambios en …» con la primera unidad que toca, si no es la empresa entera (`?unit=`).
+
+  @id:companies-597-6
+  Example: Más cambios de una persona o en una unidad
+    Given la ficha del cambio que quitó a "Pablo Ruiz", que toca "Finanzas"
+    Then puedo abrir «Más cambios de Pablo Ruiz» o «Más cambios en Finanzas»
+    And la página se abre con ese filtro
 ```
 
 ## Terms
