@@ -5,15 +5,22 @@ import { z } from 'zod'
 // The last row a client has seen: its instant, and its id to tell it from the others of the same instant.
 export type CursorPosition = { at: string; id: string }
 
-export type PositionQuery = Omit<CursorQuery, 'cursor'> & { cursor: CursorPosition | null }
+// With the start of the period being read: one that depends on the day, such as the last 30 days, must not move
+// between two pages.
+export type ListCursor = CursorPosition & { since: string }
+
+export type PositionQuery = Omit<CursorQuery, 'cursor'> & { cursor: ListCursor | null }
+
+const instant = z.string().refine((at) => isInstant(at))
 
 const position = z.tuple([
-  z.string().refine((at) => isInstant(at)),
+  instant,
   z
     .string()
     .min(1)
     .max(64)
     .regex(/^[\x21-\x7e]+$/),
+  instant,
 ])
 
 // The one way the API writes an instant, so two of them compare as text.
@@ -23,19 +30,19 @@ function isInstant(value: string): boolean {
 }
 
 // Not signed: it only says where to go on, and every query filters by company on its own.
-export function encodeCursor({ at, id }: CursorPosition): string {
-  return btoa(JSON.stringify([at, id]))
+export function encodeCursor({ at, id, since }: ListCursor): string {
+  return btoa(JSON.stringify([at, id, since]))
     .replaceAll('+', '-')
     .replaceAll('/', '_')
     .replace(/=+$/, '')
 }
 
-function decodeCursor(cursor: string): CursorPosition | null {
+function decodeCursor(cursor: string): ListCursor | null {
   try {
     const parsed = position.safeParse(
       JSON.parse(atob(cursor.replaceAll('-', '+').replaceAll('_', '/'))),
     )
-    return parsed.success ? { at: parsed.data[0], id: parsed.data[1] } : null
+    return parsed.success ? { at: parsed.data[0], id: parsed.data[1], since: parsed.data[2] } : null
   } catch {
     return null
   }

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { addMember, type Company } from '../../units/units.test-support'
 import { northwind } from '../history.test-support'
 import {
+  daysAgo,
   historyPage,
   idsByPage,
   idsOf,
@@ -106,6 +107,16 @@ describe('the pages of the history', () => {
       ids.slice(2),
     )
     expect(idsOf(await historyPage(caller, query))).toEqual([newest, ...ids])
+  })
+
+  it('@id:companies-595-6 the next pages keep the period of the first, which moves with the clock', async () => {
+    const { company, about, ids, caller, query } = await changesOnAisha(2)
+    const old = await insertEntry(company, about(daysAgo(45)))
+    const first = await historyPage(caller, { ...query, pageSize: '1', 'f.from': daysAgo(60) })
+
+    const cursor = first.nextCursor ?? ''
+    expect(idsOf(await historyPage(caller, { ...query, cursor }))).toEqual([ids[1], old])
+    expect(idsOf(await historyPage(caller, query))).toEqual(ids)
   })
 
   it('@id:companies-595-7 the oldest first brings the same entries the other way round', async () => {

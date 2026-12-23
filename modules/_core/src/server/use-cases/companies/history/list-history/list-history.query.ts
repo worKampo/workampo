@@ -39,7 +39,7 @@ export const historyQuerySchema = cursorQuerySchema(historyList).transform(
       descending: sort.startsWith('-'),
       cursor,
       filters: {
-        from: start.data ?? new Date(lastDay - DEFAULT_PERIOD_MS).toISOString(),
+        from: start.data ?? cursor?.since ?? new Date(lastDay - DEFAULT_PERIOD_MS).toISOString(),
         to: until,
         areas: filters.area ?? [],
         actions: filters.action ?? [],

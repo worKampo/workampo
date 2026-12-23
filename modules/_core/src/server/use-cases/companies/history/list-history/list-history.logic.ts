@@ -54,7 +54,9 @@ export async function listHistory(
   return {
     items: entries.map((entry) => entryView(entry, names)),
     nextCursor:
-      last && found.length > pageSize ? encodeCursor({ at: last.createdAt, id: last.id }) : null,
+      last && found.length > pageSize
+        ? encodeCursor({ at: last.createdAt, id: last.id, since: filters.from })
+        : null,
   }
 }
 
@@ -114,7 +116,7 @@ async function namesOf(
   }
 }
 
-// Each person as the company has them; those who left, as their account does.
+// Each person as the company has them; those who left, or are being removed, as their account does.
 async function personsOf(
   env: GlobalDbEnv,
   {
@@ -126,7 +128,7 @@ async function personsOf(
   const persons = new Map<string, HistoryPerson>()
   const addMembers = (members: OwnRead['people']) => {
     for (const { userId, name, status } of members)
-      persons.set(userId, { userId, name, state: status === 'leaving' ? 'left' : 'member' })
+      if (status !== 'leaving') persons.set(userId, { userId, name, state: 'member' })
   }
   const missingIn = (named: readonly Entry[]) =>
     [...new Set(named.flatMap(userIdsOf))].filter((id) => !persons.has(id))

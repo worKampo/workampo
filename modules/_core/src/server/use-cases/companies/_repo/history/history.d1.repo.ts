@@ -77,6 +77,13 @@ export async function historyRepo(env: { DB_GLOBAL: D1Database }, shardId: strin
   }
 }
 
+// What `entryColumns` and `userIdsIn` read of a page.
+const PAGE = sql.raw(
+  ['id', 'created_at', 'action', 'target_type', 'target_id', 'actor_id', 'changes', 'consequences']
+    .map((column) => `e.${column}`)
+    .join(', '),
+)
+
 // One filter leads, by its index, the narrowest first; the others are checked on the rows it finds in the period.
 function pageOf({ tenantId, filters, limit, ...page }: Read): SQL {
   const { areas, actions, actorIds, targetIds, unitIds } = filters
@@ -90,7 +97,7 @@ function pageOf({ tenantId, filters, limit, ...page }: Read): SQL {
     const position = { at: sql`u.created_at`, id: sql`u.event_id` }
     // An entry comes once per unit it touches; with one unit, once, and grouping would only sort.
     const once = unitIds.length > 1 ? sql`GROUP BY u.created_at, u.event_id` : sql``
-    return sql`SELECT e.* FROM core_audit_event_units u ${UNIT} CROSS JOIN core_audit_events e ON e.id = u.event_id
+    return sql`SELECT ${PAGE} FROM core_audit_event_units u ${UNIT} CROSS JOIN core_audit_events e ON e.id = u.event_id
       WHERE u.tenant_id = ${tenantId} AND ${oneOf(sql`u.unit_id`, unitIds)} AND ${within(position, { ...filters, ...page })}
         AND ${sql.join(checks, sql` AND `)}
       ${once} ORDER BY ${order(position, page)} LIMIT ${limit}`
@@ -101,7 +108,7 @@ function pageOf({ tenantId, filters, limit, ...page }: Read): SQL {
       WHERE u.event_id = e.id AND u.tenant_id = ${tenantId} AND ${oneOf(sql`u.unit_id`, unitIds)})`)
   const position = { at: sql`e.created_at`, id: sql`e.id` }
 
-  return sql`SELECT e.* FROM core_audit_events e ${leadOf(filters)}
+  return sql`SELECT ${PAGE} FROM core_audit_events e ${leadOf(filters)}
     WHERE ${sql.join(checks, sql` AND `)} AND ${within(position, { ...filters, ...page })}
     ORDER BY ${order(position, page)} LIMIT ${limit}`
 }

@@ -116,11 +116,12 @@ describe('the people of an entry', () => {
     await env.DB_SHARD_1.prepare("UPDATE core_members SET status = 'leaving' WHERE id = ?")
       .bind(pablo.memberId)
       .run()
+    await nameAccount(pablo.userId, 'Pablo Ruiz Gil')
 
     const { items } = await historyPage(caller, { 'f.action': REMOVED })
 
     expect(items.map((item) => item.target)).toEqual([
-      { type: 'member', userId: pablo.userId, name: 'Pablo Ruiz', state: 'left' },
+      { type: 'member', userId: pablo.userId, name: 'Pablo Ruiz Gil', state: 'left' },
     ])
   })
 

@@ -11,6 +11,7 @@ const schema = cursorQuerySchema(
   }),
 )
 const at = '2026-12-23T10:00:00.000Z'
+const since = '2026-11-23T10:00:00.000Z'
 
 function refusedField(input: unknown) {
   const result = schema.safeParse(input)
@@ -28,20 +29,25 @@ describe('cursorQuerySchema', () => {
   })
 
   it('reads back the position a page ended on', () => {
-    const cursor = encodeCursor({ at, id: '0b9f?>~' })
+    const cursor = encodeCursor({ at, id: '0b9f?>~', since })
 
     expect(cursor).toMatch(/^[\w-]+$/)
-    expect(schema.parse({ cursor }).cursor).toEqual({ at, id: '0b9f?>~' })
+    expect(schema.parse({ cursor }).cursor).toEqual({ at, id: '0b9f?>~', since })
   })
 
   it.each([
     ['text that is no base64', '%%%'],
     ['no JSON', btoa('hello')],
     ['another shape', btoa(JSON.stringify({ at, id: 'a' }))],
-    ['a third value', btoa(JSON.stringify([at, 'a', 'b']))],
-    ['no id', encodeCursor({ at, id: '' })],
-    ['an instant written another way', encodeCursor({ at: '2026-12-23', id: 'a' })],
-    ['a date that does not exist', encodeCursor({ at: '2026-02-30T10:00:00.000Z', id: 'a' })],
+    ['no start of its period', btoa(JSON.stringify([at, 'a']))],
+    ['a start that is no instant', encodeCursor({ at, id: 'a', since: 'b' })],
+    ['a fourth value', btoa(JSON.stringify([at, 'a', since, 'b']))],
+    ['no id', encodeCursor({ at, id: '', since })],
+    ['an instant written another way', encodeCursor({ at: '2026-12-23', id: 'a', since })],
+    [
+      'a date that does not exist',
+      encodeCursor({ at: '2026-02-30T10:00:00.000Z', id: 'a', since }),
+    ],
   ])('refuses a cursor with %s', (_, cursor) => {
     expect(refusedField({ cursor })).toEqual(['cursor'])
   })
