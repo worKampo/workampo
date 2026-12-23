@@ -1578,7 +1578,7 @@ Rule: El avatar de una persona abre su tarjeta de resumen
     Then recibe 404, sin su nombre ni su email
     And un Miembro de "Northwind" recibe 403 pida a quien pida
 
-@wip(#597)
+@issue(#597)
 Rule: El historial se filtra por periodo, área, acción, quién lo hizo, sobre quién o qué y dónde, y los filtros van en la dirección
 # Filtros en dos niveles. Periodo: Hoy (desde las 00:00 de aquí), Últimos 7 días, Últimos 30 días (por defecto), Últimos 90 días o Personalizado («Desde» y «Hasta», los dos días incluidos; puede faltar uno; sin «Desde», desde el principio). Los demás admiten varios valores y se combinan: Área (Estructura, Equipo, Ajustes, Soporte), Acción, Quién lo hizo (primero «Soporte de worKampo»), Sobre (la empresa, personas, unidades) y Dónde (las unidades como en el árbol, también las desactivadas; una incluye lo que cuelga de ella). Sin buscador de texto libre ni cuántos hay por opción. Dentro de un filtro se busca si tiene más de 6 opciones, sin contar los acentos.
 # Quién lo hizo y Sobre ofrecen a las personas que nombran las entradas de la empresa, de cualquier fecha, sin su correo; no salen las cuentas eliminadas ni quien actuó como soporte.
@@ -1597,7 +1597,7 @@ Rule: El historial se filtra por periodo, área, acción, quién lo hizo, sobre 
     Then el filtro llega aplicado
     And puedo quitarlo y veo el resto de cambios
 
-@wip(#597)
+@issue(#597)
 Rule: La ficha de una unidad tiene la pestaña «Historial» para los propietarios y administradores de toda la empresa
 # La tercera, tras «General» y «Accesos». «Los últimos cambios aquí y en lo que tiene dentro.»: como mucho los 5 últimos de los 30 días, con la acción y sobre qué, la fecha y quién; sin ninguno, «No hay cambios en los últimos 30 días.». «Ver todo» abre el historial con `?unit=`.
 
@@ -1619,7 +1619,7 @@ Rule: La ficha de una unidad tiene la pestaña «Historial» para los propietari
     When abro la ficha de "Sede Norte"
     Then no tiene la pestaña «Historial»
 
-@wip(#597)
+@issue(#597)
 Rule: La ficha de un cambio lleva a los demás cambios de esa persona y de esa unidad
 # Al pie: «Más cambios de …» si es sobre una persona cuya cuenta existe (`?about=`), y «Más cambios en …» con la primera unidad que toca, si no es la empresa entera (`?unit=`).
 
