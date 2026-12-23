@@ -125,7 +125,8 @@ export function FilterGroup<Row>({
           </label>
         )}
       </div>
-      <p role="status" className="m-0 px-1 text-xs text-text-2 empty:hidden">
+      {/* There while empty too, or a screen reader would not say what arrives. */}
+      <p role="status" className="m-0 px-1 text-xs text-text-2 empty:sr-only">
         {full && group.max?.text}
       </p>
       {group.range && inRange && (

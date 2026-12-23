@@ -11,6 +11,7 @@ import {
   entry,
   forbidden,
   historyApi,
+  notMember,
   page,
   SUPPORT,
   stubPhone,
@@ -164,13 +165,16 @@ describe('who opens the history', () => {
     expect(screen.getByRole('link', { name: 'Inicio' })).toBeTruthy()
   })
 
-  it('so is the 403 of the people the filters offer, whatever the list has shown', async () => {
+  it.each([
+    { status: 403, refuses: forbidden, text: 'No tienes acceso a esto' },
+    { status: 404, refuses: notMember, text: 'Página no encontrada' },
+  ])('so is the $status of the people the filters offer', async ({ refuses, text }) => {
     const list = historyApi(() => page(entries(2)))
     open((request) =>
-      new URL(request.url).pathname.endsWith('/history-participants') ? forbidden() : list(request),
+      new URL(request.url).pathname.endsWith('/history-participants') ? refuses() : list(request),
     )
 
-    expect(await screen.findByText('No tienes acceso a esto')).toBeTruthy()
+    expect(await screen.findByText(text)).toBeTruthy()
     expect(screen.queryByRole('table')).toBeNull()
   })
 })
