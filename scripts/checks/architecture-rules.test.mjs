@@ -50,3 +50,18 @@ test('only one file imports Sentry, whatever another one is called', async () =>
     [`${server}/error-tracking/sentry-error-tracking.ts`, `${server}/sentry-other.ts`],
   )
 })
+
+test('only api-requests.ts itself, no name that starts like it, may import the test support', async () => {
+  const server = 'packages/server/src'
+  assert.deepEqual(
+    await refused('no-tests-in-production', {
+      target: `${server}/x.test-support.ts`,
+      importers: [
+        `${server}/api-requests.ts`,
+        `${server}/api-requests.tsx`,
+        `${server}/api-requests-ts.ts`,
+      ],
+    }),
+    [`${server}/api-requests-ts.ts`, `${server}/api-requests.tsx`],
+  )
+})
