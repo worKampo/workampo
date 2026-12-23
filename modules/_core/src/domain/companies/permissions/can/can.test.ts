@@ -32,7 +32,7 @@ core.members.invite      RNAS     .NA.     ..A.     RNAS     .NA.     ..A.     .
 core.members.remove      RNAS     .NA.     ..A.     RNAS     .NA.     ..A.     ....      ....
 core.units.manage        .NAS     ..A.     ....     .NAS     ..A.     ....     ....      ....
 core.company.edit        RNAS     ....     ....     RNAS     ....     ....     ....      ....
-core.history.view        RNAS     .NA.     ..A.     RNAS     .NA.     ..A.     ....      ....
+core.history.view        RNAS     ....     ....     RNAS     ....     ....     ....      ....
 core.company.transfer    RNAS     ....     ....     ....     ....     ....     ....      ....
 core.company.delete      RNAS     ....     ....     ....     ....     ....     ....      ....
 `
@@ -119,14 +119,9 @@ describe('can(): the scope of each action', () => {
         expect(can(viewer, { action, unitPath })).toBe(false)
   })
 
-  it('an admin of Sede Norte manages people and history in its branch, units only inside it, never the company', () => {
+  it('an admin of Sede Norte manages people in its branch, units only inside it, never the company nor its history', () => {
     const admin = accessOf([on('admin', SEDE_NORTE)])
-    const people = [
-      ACTIONS.membersView,
-      ACTIONS.membersInvite,
-      ACTIONS.membersRemove,
-      ACTIONS.historyView,
-    ]
+    const people = [ACTIONS.membersView, ACTIONS.membersInvite, ACTIONS.membersRemove]
 
     for (const action of people) {
       for (const unitPath of [SEDE_NORTE, ALMACEN_NORTE, OFICINA_NORTE])
@@ -138,8 +133,9 @@ describe('can(): the scope of each action', () => {
       expect(can(admin, { action: ACTIONS.unitsManage, unitPath })).toBe(true)
     for (const unitPath of [SEDE_NORTE, ROOT, SEDE_SUR, ALMACEN_SUR, FINANZAS, S])
       expect(can(admin, { action: ACTIONS.unitsManage, unitPath })).toBe(false)
-    for (const unitPath of [ROOT, SEDE_NORTE, ALMACEN_NORTE])
-      expect(can(admin, { action: ACTIONS.companyEdit, unitPath })).toBe(false)
+    for (const action of [ACTIONS.companyEdit, ACTIONS.historyView])
+      for (const unitPath of [ROOT, SEDE_NORTE, ALMACEN_NORTE])
+        expect(can(admin, { action, unitPath })).toBe(false)
   })
 
   it('@id:companies-74-4 an admin of the root edits the company and manages every unit but the root, never transfers nor deletes', () => {
@@ -175,7 +171,12 @@ describe('can(): the scope of each action', () => {
       on('admin', FINANZAS),
     ])
 
-    for (const action of [ACTIONS.companyEdit, ACTIONS.companyTransfer, ACTIONS.companyDelete])
+    for (const action of [
+      ACTIONS.companyEdit,
+      ACTIONS.historyView,
+      ACTIONS.companyTransfer,
+      ACTIONS.companyDelete,
+    ])
       expect(can(belowEverywhere, { action, unitPath: ROOT })).toBe(false)
   })
 

@@ -1132,7 +1132,7 @@ Rule: La pestaña «Accesos» de una unidad dice quién tiene acceso solo en ell
 # - Quitar a alguien de la empresa: en la unidad y lo que tiene dentro. Administrador sí; Miembro y Lector no.
 # - Crear, mover y desactivar unidades: solo en lo que tiene dentro. Administrador sí; Miembro y Lector no.
 # - Cambiar el nombre, el logo y el idioma: la empresa, con un acceso en la raíz. Administrador sí; Miembro y Lector no.
-# - Ver el historial: en la unidad y lo que tiene dentro. Administrador sí; Miembro y Lector no.
+# - Ver el historial: la empresa, con un acceso en la raíz. Administrador sí; Miembro y Lector no.
 # - Pasar la propiedad y borrar la empresa: la empresa. Solo el Propietario.
 # El Propietario lo tiene todo por regla. Ver la estructura y usar la app no son acciones del core: los tiene todo miembro con un acceso.
 
@@ -1260,13 +1260,13 @@ Rule: Cada rol permite en una unidad lo que dice la matriz aprobada, contando su
     Then veo la estructura y la app de toda la empresa
     And no puedo ninguna acción del core en ninguna unidad: la API me responde 403
 
-  # 74-3: aquí valen sus unidades, los accesos que se ven y dar, cambiar y quitar accesos (#593); el historial llega con #595.
+  # 74-3: aquí valen sus unidades, los accesos que se ven y dar, cambiar y quitar accesos (#593).
   @id:companies-74-3
   Example: Un Administrador de una rama gestiona dentro de ella, y su propia unidad solo para las personas
     Given soy Administrador solo de "Sede Norte"
-    Then veo y gestiono las personas y sus accesos de "Sede Norte", "Almacén Norte" y "Oficina Norte", y veo su historial
+    Then veo y gestiono las personas y sus accesos de "Sede Norte", "Almacén Norte" y "Oficina Norte"
     And creo, muevo y desactivo unidades dentro de "Sede Norte", pero no "Sede Norte"
-    And no cambio el nombre, el logo ni el idioma de la empresa
+    And no cambio el nombre, el logo ni el idioma de la empresa, ni veo su historial
     And en "Sede Sur" y "Finanzas" no puedo nada de eso
 
 @issue(#592)
@@ -1393,6 +1393,75 @@ Rule: Una empresa tiene un límite de cambios seguidos en su estructura: crear, 
   Example: Lo que no llega a cambiar la estructura no cuenta para el límite
     Given alguien sin permiso pide un cambio, la misma creación se repite, el nombre ya está cogido, se guarda el mismo nombre o tipo, o se reactiva una unidad con la de encima desactivada
     Then el límite de cambios de "Northwind" sigue igual
+
+@issue(#595)
+Rule: El historial de la empresa lo leen los propietarios y los administradores de toda la empresa, y nadie lo cambia
+# Hace falta el acceso en la raíz: quien no lo tiene recibe 403 pida lo que pida, también con filtros mal escritos.
+
+  @id:companies-595-1
+  Example: Quien solo administra una sede no ve el historial
+    Given soy Administrador solo de "Sede Norte"
+    When pido el historial por la API
+    Then recibo 403, como un Miembro o un Lector
+    And un Administrador de toda la empresa recibe los cambios de todas las sedes
+
+  @id:companies-595-2
+  Example: Nadie edita ni borra una entrada
+    Given una entrada del historial
+    Then la API no tiene ninguna ruta para cambiarla ni borrarla
+
+@issue(#595)
+Rule: Cada entrada dice quién fue y si sigue en la empresa, sin su correo; del soporte solo dice que fue el soporte
+# Una persona suspendida sigue en la empresa. «Cuenta eliminada» y «Soporte de worKampo» los escribe quien enseña el historial, en su idioma: la API dice solo que la cuenta ya no existe o que fue el soporte.
+
+  @id:companies-595-3
+  Example: Las entradas guardan ids, no datos de personas
+    Given "Lucía" quitó a "Pablo Ruiz" de la empresa y después "Pablo Ruiz" eliminó su cuenta
+    Then la entrada no guarda el nombre ni el correo de "Pablo Ruiz"
+    And al leer el historial sale «Cuenta eliminada» en su lugar
+
+  @id:companies-595-4
+  Example: Quien salió de la empresa sale con su nombre
+    Given "Lucía" quitó a "Pablo Ruiz" de la empresa y "Pablo Ruiz" conserva su cuenta
+    When un administrador de toda la empresa pide el historial
+    Then la entrada dice "Pablo Ruiz" y que ya no está en la empresa
+
+  @id:companies-595-5
+  Example: El soporte llega sin nombre ni motivo
+    Given el soporte entró en la empresa con un motivo
+    When un administrador de toda la empresa pide el historial por la API
+    Then esa entrada llega como «Soporte de worKampo», en su sitio por fecha, sin la persona ni el motivo
+    And filtrar «Quién» por esa persona no la encuentra; por el soporte, sí
+
+@issue(#595)
+Rule: El historial se lee por fecha, de 50 en 50 y sin total, y sus filtros se combinan
+# Sin elegir periodo, los últimos 30 días. Varios valores de un filtro suman; filtros distintos se cumplen todos. Un valor que no existe no devuelve nada; un filtro, una fecha, un orden o un cursor mal escritos se rechazan.
+
+  @id:companies-595-6
+  Example: Filtrar y seguir por cursor, sin total
+    Given más de 50 cambios sobre "Aisha Bello" en los últimos 30 días
+    When pido el historial filtrado por «Sobre: Aisha Bello»
+    Then recibo los 50 más recientes y un cursor para los siguientes, sin un total
+
+  @id:companies-595-7
+  Example: Del más reciente al más antiguo, o al revés
+    Given varios cambios, algunos en el mismo instante
+    When pido el historial, y después lo pido del más antiguo al más reciente
+    Then el segundo trae los mismos cambios en el orden contrario
+    And al seguir por el cursor, en los dos sentidos, ninguno falta ni se repite
+
+  @id:companies-595-8
+  Example: Una entrada que toca varias unidades
+    Given "Jonas" quita de la empresa a "Pablo Ruiz", con accesos en "Sede Norte" y en "Sede Sur"
+    When un administrador de toda la empresa filtra «Dónde: Sede Sur»
+    Then recibe esa entrada
+    And también la recibe al filtrar «Dónde: Sede Norte»
+
+  @id:companies-595-9
+  Example: Varios filtros a la vez
+    Given cambios de "Lucía" y de "Marc" en "Sede Norte" y en "Sede Sur" en los últimos 30 días
+    When pido el historial con «Quién: Lucía, Marc», «Área: Equipo» y «Dónde: Sede Norte»
+    Then recibo solo los cambios de Equipo de esas dos personas en "Sede Norte" y lo que tiene dentro, del más reciente al más antiguo
 ```
 
 ## Terms
