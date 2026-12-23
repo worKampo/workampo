@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import { dirname, relative } from 'node:path'
 import { test } from 'node:test'
 import { limitLocalTestWorkers } from './local-test-workers.mjs'
 
@@ -16,15 +17,20 @@ test('a local run gets 5 workers; CI keeps the default and a value set by hand w
   assert.equal(limited({ CI: 'true', VITEST_MAX_WORKERS: '2' }), '2')
 })
 
-test('every Vitest config of the repo limits its local workers', () => {
-  const files = execFileSync('git', ['ls-files', '*vitest.config.ts', '*vite.config.ts'], {
+test('every workspace that runs Vitest has a config, and it limits its local workers', () => {
+  const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], {
     encoding: 'utf8',
+  }).split('\n')
+  const workspaces = files
+    .filter((file) => /^(apps|packages|modules)\/[^/]+\/package\.json$/.test(file))
+    .filter((file) => /\bvitest\b/.test(JSON.parse(readFileSync(file, 'utf8')).scripts?.test))
+    .map((file) => dirname(file))
+  assert.ok(workspaces.length > 0)
+
+  const missing = workspaces.filter((dir) => {
+    const config = files.find((file) => /^vite(st)?\.config\.ts$/.test(relative(dir, file)))
+    return !config || !/^limitLocalTestWorkers\(\)$/m.test(readFileSync(config, 'utf8'))
   })
-  const configs = files.split('\n').filter(Boolean)
-  assert.ok(configs.length > 0)
-  const missing = configs.filter(
-    (file) => !/^limitLocalTestWorkers\(\)$/m.test(readFileSync(file, 'utf8')),
-  )
   assert.deepEqual(missing, [])
 })
 
