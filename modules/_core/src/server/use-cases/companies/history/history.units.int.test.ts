@@ -72,6 +72,23 @@ describe('the entry of a change to a unit', () => {
     expect(await nameOf(company, tree.almacenNorte.id)).toBe('Almacén Norte')
   })
 
+  it('@id:companies-75-1 when the units of the entry cannot be saved, neither the change nor the entry is', async () => {
+    const { company, tree, units } = await northwind()
+    const rename = () => units.update(tree.almacenNorte.id, { name: 'Almacén Norte 2' })
+
+    await whileFailing(
+      { write: 'INSERT ON core_audit_event_units', when: `NEW.tenant_id = '${company.id}'` },
+      async () => {
+        expect((await rename()).status).toBeGreaterThanOrEqual(500)
+      },
+    )
+
+    expect(await nameOf(company, tree.almacenNorte.id)).toBe('Almacén Norte')
+    expect(await unitEntries(company)).toEqual([])
+    expect((await rename()).status).toBe(200)
+    expect(await unitEntries(company)).toHaveLength(1)
+  })
+
   it('@id:companies-75-2 renaming a deactivated unit and reactivating it leave an entry each', async () => {
     const { company, tree, luis, units, activation } = await northwind()
     expect((await activation.deactivate(tree.almacenSur.id)).status).toBe(200)
