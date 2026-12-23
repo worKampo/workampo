@@ -45,6 +45,7 @@ What the check over `app.routes` cannot see ([ADR-0098](../adr/0098-code-convent
 - A new list pages with `page` and `pageSize` (only the repo knows the offset); query parameters in camelCase; a cursor only through an ADR Update.
 - PATCH with merge semantics and `version`; bulk limits; long work sent to a Workflow.
 - Changes only add: no field, code or endpoint removed without `Deprecation`.
+- Every new write of a company's data counts its area with `countChange` and leaves its entry in the company history ([conventions](code-conventions.md#data-access)).
 
 ## Important and Nit
 
