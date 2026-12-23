@@ -8,6 +8,7 @@ import {
   insertEntries,
   insertEntry,
   minutesAgo,
+  type NewEntry,
 } from './list-history.test-support'
 
 // Ticket #595, E6: by date and id, 50 at a time, with an opaque cursor and no total.
@@ -39,7 +40,10 @@ const aboutPerson = (entry: { at: string; actorId: string; userId: string }) => 
 })
 
 // Seven entries, five of them at one instant, with ids whose order is known.
-async function sameInstant(company: Company, actorId: string) {
+async function sameInstant(
+  company: Company,
+  { actorId, direct = [] }: Pick<NewEntry, 'actorId' | 'direct'>,
+) {
   const at = minutesAgo(20)
   const entries = [
     { id: `f-${crypto.randomUUID()}`, at: minutesAgo(21) },
@@ -50,7 +54,7 @@ async function sameInstant(company: Company, actorId: string) {
 
   return insertEntries(
     company,
-    entries.map((entry) => ({ ...entry, actorId, target })),
+    entries.map((entry) => ({ ...entry, actorId, target, direct })),
   )
 }
 
@@ -118,7 +122,7 @@ describe('the pages of the history', () => {
 
   it('@id:companies-595-7 entries of one instant go by id, and no page boundary loses or repeats one', async () => {
     const { company, luis } = await northwind()
-    const ids = await sameInstant(company, luis.userId)
+    const ids = await sameInstant(company, { actorId: luis.userId })
     const caller = { token: luis.token, slug: company.slug }
 
     for (const pageSize of ['1', '2', '3', '4']) {
@@ -129,6 +133,24 @@ describe('the pages of the history', () => {
       expect(oldest.flat(), `oldest first, by ${pageSize}`).toEqual(ids)
       expect(newest.flat(), `newest first, by ${pageSize}`).toEqual([...ids].reverse())
       expect(newest).toHaveLength(Math.ceil(ids.length / Number(pageSize)))
+    }
+  })
+
+  it('@id:companies-595-7 one place or several give the same pages, and an entry on both comes once', async () => {
+    const { company, luis, tree } = await northwind()
+    const norte = { id: tree.sedeNorte.id, name: 'Sede Norte' }
+    const sur = { id: tree.sedeSur.id, name: 'Sede Sur' }
+    const ids = await sameInstant(company, { actorId: luis.userId, direct: [norte, sur] })
+    const caller = { token: luis.token, slug: company.slug }
+
+    for (const unitId of [norte.id, `${norte.id},${sur.id}`]) {
+      const query = { pageSize: '2', 'f.unitId': unitId, 'f.area': 'core.units' }
+      const oldest = await idsByPage(caller, { ...query, sort: 'createdAt' })
+      const newest = await idsByPage(caller, query)
+
+      expect(oldest.flat()).toEqual(expect.arrayContaining(ids))
+      expect(oldest.flat().filter((id) => ids.includes(id))).toEqual(ids)
+      expect(newest.flat()).toEqual([...oldest.flat()].reverse())
     }
   })
 })

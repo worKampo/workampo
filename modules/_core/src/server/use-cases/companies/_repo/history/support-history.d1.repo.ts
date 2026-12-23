@@ -1,9 +1,8 @@
 import { globalDb } from '@workampo/server/db/d1-global-db'
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import { and, eq, ne, sql } from 'drizzle-orm'
+import { and, sql } from 'drizzle-orm'
 import type { SupportFilters } from '#domain/companies/history/history-sources/history-sources'
 import { users } from '#server/db/schema/global.d1'
-import { memberships } from '#server/db/schema/global-memberships.d1'
 import {
   entryColumns,
   type HistoryPage,
@@ -46,20 +45,11 @@ export function supportHistoryRepo(env: GlobalDbEnv) {
       return rows.map(parsed)
     },
 
-    // Their names, and whether they are in the company: an entry of support may name someone who is. No row: the
-    // account is deleted.
-    people: ({ tenantId, userIds }: { tenantId: string; userIds: readonly string[] }) =>
+    // The names of the accounts of people who left the company. No row: the account is deleted.
+    accounts: (userIds: readonly string[]) =>
       db
-        .select({ userId: users.id, name: users.name, membershipId: memberships.id })
+        .select({ userId: users.id, name: users.name })
         .from(users)
-        .leftJoin(
-          memberships,
-          and(
-            eq(memberships.tenantId, tenantId),
-            eq(memberships.userId, users.id),
-            ne(memberships.status, 'leaving'),
-          ),
-        )
         .where(oneOf(sql`${users.id}`, userIds)),
   }
 }

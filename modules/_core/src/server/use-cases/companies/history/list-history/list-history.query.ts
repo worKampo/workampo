@@ -18,7 +18,7 @@ const instant = z
   .max(1)
   .transform(([given]) => (given === undefined ? undefined : new Date(given).toISOString()))
 
-// Always a period, the last 30 days when none is given: it bounds what a rare filter may read.
+// Always a period, the last 30 days when none is given: a rare filter reads the whole history only when asked to.
 export const historyQuerySchema = cursorQuerySchema(historyList).transform(
   ({ pageSize, sort, cursor, filters }, context): HistoryQuery => {
     const { from = [], to = [] } = filters

@@ -146,6 +146,26 @@ describe('the index each filter reads by', () => {
   })
 
   it.each([
+    { filter: '«Área»', filters: { areas: ['core.members'] } },
+    { filter: '«Acción»', filters: { actions: ['core.units.moved'] } },
+  ])('$filter in one place, by the index of the place', async ({ filters }) => {
+    const plan = await planOf({ ...filters, unitIds: ['north'] })
+
+    expect(plan).toContainEqual(byIndex(UNITS, ofPeriod('unit_id=? AND ')))
+    expect(sorts(plan)).toEqual([])
+  })
+
+  it.each([
+    { filter: '«Sobre»', filters: { targetIds: ['ana'], actorIds: ['leo'] }, by: 'target_id' },
+    { filter: '«Quién»', filters: { actorIds: ['leo'], actions: ['a.b.c'] }, by: 'actor_id' },
+  ])('$filter leads over a wider one', async ({ filters, by }) => {
+    const plan = await planOf(filters)
+
+    expect(plan).toContainEqual(byIndex(`${EVENTS}_${by}_created_at`, ofPeriod(`${by}=? AND `)))
+    expect(sorts(plan)).toEqual([])
+  })
+
+  it.each([
     { order: 'newest first', descending: true, from: '(created_at,id)<(?,?)' },
     { order: 'oldest first', descending: false, from: '(created_at,id)>(?,?)' },
   ])(

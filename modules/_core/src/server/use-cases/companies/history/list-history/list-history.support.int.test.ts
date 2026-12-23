@@ -74,7 +74,7 @@ describe('what support did', () => {
     const { items } = await historyPage(caller, { 'f.area': 'support' })
 
     expect(items.map((item) => item.target)).toEqual([
-      { type: 'member', userId: luis.userId, name: null, state: 'member' },
+      { type: 'member', userId: luis.userId, name: 'Luis', state: 'member' },
       { type: 'unit', id: tree.sedeSur.id, name: 'Sede Sur' },
     ])
   })

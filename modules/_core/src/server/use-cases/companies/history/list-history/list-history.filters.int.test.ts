@@ -162,6 +162,34 @@ describe('the filters of the history', () => {
     expect(await find({ ...query, 'f.from': daysAgo(80) })).toEqual([recent, older, oldest])
   })
 
+  it('@id:companies-595-9 more values than a query takes parameters still find theirs, in every filter', async () => {
+    const { company, luis, touched, find } = await withAdmins()
+    const entry = { at: minutesAgo(5), actorId: luis.userId, action: TEAM }
+    const id = await insertEntry(company, {
+      ...entry,
+      target: { type: 'member', id: luis.userId },
+      direct: [touched.norte],
+    })
+    const values = {
+      area: 'core.members',
+      action: TEAM,
+      actorId: luis.userId,
+      targetId: luis.userId,
+      unitId: touched.norte.id,
+    }
+    const others = Array.from({ length: 120 }, (_, index) => `core.other${index}`)
+    const many = Object.entries(values).map(([group, value]) => [
+      `f.${group}`,
+      [...others, value].join(','),
+    ])
+
+    for (const [group, value] of many)
+      expect(await find({ [group as string]: value as string, 'f.targetId': luis.userId })).toEqual(
+        [id],
+      )
+    expect(await find(Object.fromEntries(many))).toEqual([id])
+  })
+
   it('@id:companies-595-9 a value nobody knows is an empty page, not an error', async () => {
     const { caller } = await withAdmins()
     expect((await historyPage(caller)).items).toHaveLength(2)

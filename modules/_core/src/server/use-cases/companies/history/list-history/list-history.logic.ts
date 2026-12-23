@@ -86,13 +86,6 @@ async function namesOf(
     name: unit.id === tenantId ? (unit.name ?? company.name) : unit.name,
   })
   const inEntry = new Map(touched.map((unit) => [`${unit.eventId} ${unit.id}`, named(unit)]))
-  const persons = new Map<string, HistoryPerson>(
-    people.map(({ userId, name, status }) => [
-      userId,
-      { userId, name, state: status === 'leaving' ? 'left' : 'member' },
-    ]),
-  )
-  const lostPeople = [...new Set(entries.flatMap(userIdsOf))].filter((id) => !persons.has(id))
   const lostUnits = [
     ...new Set(
       entries.flatMap((entry) =>
@@ -100,15 +93,13 @@ async function namesOf(
       ),
     ),
   ]
-  // Only a page that names someone who left, or a unit no entry touched, asks again.
-  const [accounts, units] = await Promise.all([
-    lostPeople.length > 0 ? supportHistoryRepo(env).people({ tenantId, userIds: lostPeople }) : [],
+  // Only a page that names someone else, or a unit no entry touched, asks again.
+  const [persons, units] = await Promise.all([
+    personsOf(env, { company, entries, people }),
     lostUnits.length > 0
       ? (await historyRepo(env, company.shardId)).unitNames({ tenantId, ids: lostUnits })
       : [],
   ])
-  for (const { userId, name, membershipId } of accounts)
-    persons.set(userId, { userId, name, state: membershipId === null ? 'left' : 'member' })
   const today = new Map(units.map((unit) => [unit.id, named(unit)]))
 
   return {
@@ -121,4 +112,36 @@ async function namesOf(
         .map((unit) => named(unit)),
     company: { id: tenantId, name: company.name },
   }
+}
+
+// Each person as the company has them; those who left, as their account does.
+async function personsOf(
+  env: GlobalDbEnv,
+  {
+    company,
+    entries,
+    people,
+  }: { company: Company; entries: readonly Entry[]; people: OwnRead['people'] },
+): Promise<Map<string, HistoryPerson>> {
+  const persons = new Map<string, HistoryPerson>()
+  const addMembers = (members: OwnRead['people']) => {
+    for (const { userId, name, status } of members)
+      persons.set(userId, { userId, name, state: status === 'leaving' ? 'left' : 'member' })
+  }
+  const missingIn = (named: readonly Entry[]) =>
+    [...new Set(named.flatMap(userIdsOf))].filter((id) => !persons.has(id))
+  addMembers(people)
+
+  // The company's own entries came with their people; support's, from the other database, did not.
+  const bySupport = missingIn(entries.filter((entry) => entry.actorId === null))
+  if (bySupport.length > 0) {
+    const { tenantId, shardId } = company
+    addMembers(await (await historyRepo(env, shardId)).members({ tenantId, userIds: bySupport }))
+  }
+  const gone = missingIn(entries)
+  if (gone.length > 0)
+    for (const { userId, name } of await supportHistoryRepo(env).accounts(gone))
+      persons.set(userId, { userId, name, state: 'left' })
+
+  return persons
 }

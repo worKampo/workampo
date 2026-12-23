@@ -19,6 +19,12 @@ const ACTOR = sql.raw('INDEXED BY idx_core_audit_events__tenant_id_actor_id_crea
 const ACTION = sql.raw('INDEXED BY idx_core_audit_events__tenant_id_action_created_at')
 const UNIT = sql.raw('INDEXED BY idx_core_audit_event_units__tenant_id_unit_id_created_at')
 
+const memberColumns = {
+  userId: sql<string>`m.user_id`.as('user_id'),
+  name: sql<string | null>`m.name`.as('name'),
+  status: sql<MembershipStatus>`m.status`.as('status'),
+}
+
 type Read = HistoryPage & { filters: HistoryFilters }
 
 // The company's own entries, in its shard. Support's are in `support-history.d1.repo.ts`.
@@ -27,8 +33,7 @@ export async function historyRepo(env: { DB_GLOBAL: D1Database }, shardId: strin
 
   return {
     // A page with what names it, in one batch: its entries, the units each touches with the name they had then,
-    // and the people in them who are still in the company. In no order: the caller
-    // sorts them with support's.
+    // and the people in them who are still in the company. In no order: the caller sorts them with support's.
     read: async (read: Read) => {
       const page = pageOf(read)
       const [entries, touched, people] = await db.batch([
@@ -48,17 +53,20 @@ export async function historyRepo(env: { DB_GLOBAL: D1Database }, shardId: strin
             sql`u.tenant_id = ${read.tenantId} AND (u.is_direct = 1 OR instr(e.changes, u.unit_id) > 0)`,
           ),
         db
-          .select({
-            userId: sql<string>`m.user_id`.as('user_id'),
-            name: sql<string | null>`m.name`.as('name'),
-            status: sql<MembershipStatus>`m.status`.as('status'),
-          })
+          .select(memberColumns)
           .from(sql`core_members m`)
           .where(sql`m.tenant_id = ${read.tenantId} AND m.user_id IN (${userIdsIn(page)})`),
       ])
 
       return { entries: entries.map(parsed), units: touched, people }
     },
+
+    // People of the company that none of its own entries names: only support's do.
+    members: ({ tenantId, userIds }: { tenantId: string; userIds: readonly string[] }) =>
+      db
+        .select(memberColumns)
+        .from(sql`core_members m`)
+        .where(sql`m.tenant_id = ${tenantId} AND ${oneOf(sql`m.user_id`, userIds)}`),
 
     // The names of today, for a unit an entry names without having touched it.
     unitNames: ({ tenantId, ids }: { tenantId: string; ids: readonly string[] }) =>
@@ -76,7 +84,7 @@ function pageOf({ tenantId, filters, limit, ...page }: Read): SQL {
   if (targetIds.length > 0) checks.push(oneOf(sql`e.target_id`, targetIds))
   if (actorIds.length > 0) checks.push(oneOf(sql`e.actor_id`, actorIds))
   if (actions.length > 0) checks.push(oneOf(sql`e.action`, actions))
-  if (areas.length > 0) checks.push(sql`(${sql.join(areas.map(inArea), sql` OR `)})`)
+  if (areas.length > 0) checks.push(inAreas(areas))
 
   if (unitIds.length > 0 && targetIds.length === 0 && actorIds.length === 0) {
     const position = { at: sql`u.created_at`, id: sql`u.event_id` }
@@ -105,7 +113,9 @@ function leadOf({ targetIds, actorIds, actions }: HistoryFilters): SQL {
 }
 
 // Every event of `core.units` starts with `core.units.`, and `/` is the character after the dot.
-const inArea = (area: string): SQL => sql`(e.action >= ${`${area}.`} AND e.action < ${`${area}/`})`
+const inAreas = (areas: readonly string[]): SQL =>
+  sql`EXISTS (SELECT 1 FROM json_each(${JSON.stringify(areas)}) a
+    WHERE e.action >= a.value || '.' AND e.action < a.value || '/')`
 
 // The user ids a page names: who did each change, who it is about, who gained or lost access, and the people
 // among its values.
