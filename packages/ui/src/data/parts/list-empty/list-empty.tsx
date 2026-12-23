@@ -36,6 +36,8 @@ export function ListEmpty<Row>({ config, state, onStateChange, labels }: ListEmp
   const searching = state.q !== ''
   const filtering = Object.keys(effectiveFilters(config, state.f)).length > 0
   const undo = undoOf({ state, labels, searching, filtering })
+  // A list by cursor with nothing to undo can still reach further («Ampliar a 90 días»).
+  const further = !undo && config.pager ? config.pager.end?.action : undefined
 
   return (
     <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border-hard bg-surface px-4 py-14 text-center">
@@ -47,6 +49,11 @@ export function ListEmpty<Row>({ config, state, onStateChange, labels }: ListEmp
       {undo && (
         <Button variant="secondary" onClick={() => onStateChange(undo.next)}>
           {undo.label}
+        </Button>
+      )}
+      {further && (
+        <Button variant="secondary" onClick={further.act}>
+          {further.label}
         </Button>
       )}
     </div>

@@ -359,6 +359,7 @@ shadcn `Pagination`, numbered ([ADR-0098](../adr/0098-code-conventions-and-api.m
 - Desktop: the count in `--text-2` with `aria-live="polite"` («1–50 de 214»), the «Filas: 50» select (25, 50 or 100), the page numbers (current one `aria-current="page"`) and previous / next arrows, icon-only with a tooltip, disabled at the ends.
 - Touch: «Página 2 de 5» and the two arrows, 44 px.
 - One page only: just the count.
+- «Cargar más» (`ListMore`, ticket 462), for a list by cursor: on the left the rows loaded and what they cover, `aria-live="polite"`; on the right the «Filas: 50» select (desktop only, «Filas por carga») and a small Secondary «Cargar más», which says «Cargando…» with `aria-busy` and ignores clicks meanwhile. With nothing left the button gives way to the text of the end, which takes the focus, and to a Ghost button when the list can reach further. When to use it: [patterns](patterns.md#lists).
 
 ## Feedback
 

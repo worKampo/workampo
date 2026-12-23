@@ -12,6 +12,7 @@ import {
 import { BulkBar, type BulkBarProps } from '../bulk-bar/bulk-bar'
 import { ListEmpty, type ListEmptyProps } from '../list-empty/list-empty'
 import { ListFigures, type ListFiguresProps } from '../list-figures/list-figures'
+import { ListMore, type ListMoreProps } from '../list-more/list-more'
 import { ListPager, type ListPagerProps } from '../list-pager/list-pager'
 import { FiguresSummary, type FiguresSummaryProps } from './figures-summary'
 
@@ -29,6 +30,32 @@ export async function renderPager(options: Partial<ListPagerProps<Member>> = {})
   )
 
   return { ...view, onStateChange }
+}
+
+// A list by cursor («Cargar más»), with 50 rows loaded and more to come.
+export async function renderMore(options: Partial<ListMoreProps<Member>> = {}) {
+  const onStateChange = vi.fn<(next: ListState) => void>()
+  const onLoad = vi.fn<() => void>()
+  const bar = (over: Partial<ListMoreProps<Member>> = {}) => (
+    <ListMore
+      config={{ ...memberConfig(), pager: { more: true, tail: 'últimos 30 días' } }}
+      state={baseState()}
+      onStateChange={onStateChange}
+      labels={LABELS}
+      loaded={50}
+      loadMore={{ hasMore: true, loading: false, onLoad }}
+      {...options}
+      {...over}
+    />
+  )
+  const view = render(bar())
+
+  return {
+    ...view,
+    onStateChange,
+    onLoad,
+    update: (over: typeof options) => view.rerender(bar(over)),
+  }
 }
 
 export async function renderFigures(options: Partial<ListFiguresProps<Member>> = {}) {

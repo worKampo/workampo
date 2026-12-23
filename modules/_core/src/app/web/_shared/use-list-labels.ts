@@ -1,9 +1,9 @@
 import type { DataListLabels } from '@workampo/ui/data'
 import { useTranslation } from 'react-i18next'
 
-// Every text of the shared list, from the page's texts (the package has none of its own).
+// Every text of the shared list, the same on every page (the package has none of its own).
 export function useListLabels(): DataListLabels {
-  const { t } = useTranslation('structure')
+  const { t } = useTranslation('lists')
 
   return {
     filters: t('labels.filters'),
@@ -40,7 +40,11 @@ export function useListLabels(): DataListLabels {
     page: (page) => t('labels.page', { page }),
     previousPage: t('labels.previous_page'),
     nextPage: t('labels.next_page'),
-    emptyText: t('list.empty_text'),
+    loadMore: t('labels.load_more'),
+    loadingMore: t('labels.loading_more'),
+    rowsPerLoad: t('labels.rows_per_load'),
+    noMore: t('labels.no_more'),
+    emptyText: t('labels.empty_text'),
     clearSearch: t('labels.clear_search'),
     clearFiltersEmpty: t('labels.clear_filters_empty'),
     clearSearchAndFilters: t('labels.clear_search_and_filters'),

@@ -19,6 +19,7 @@ export type {
   DataListLabels,
   DataListProps,
   KeptRows,
+  ListLoadMore,
   ListState,
 } from './data-list/data-list.types'
 export { FilterButton } from './filters/filter-button/filter-button'

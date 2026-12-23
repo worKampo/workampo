@@ -50,6 +50,11 @@ export type DataListLabels = {
   page: (page: number) => string
   previousPage: string
   nextPage: string
+  // «Cargar más»: its bar and button, the button while it loads, the size's name and the end with no text of its own.
+  loadMore: string
+  loadingMore: string
+  rowsPerLoad: string
+  noMore: string
   // No results.
   emptyText: string
   clearSearch: string
@@ -72,6 +77,9 @@ export type DataListLabels = {
 // Row ids of the rows a list keeps after a create or an edit.
 export type KeptRows = { fresh: string[]; changed: string[] }
 
+// What is left of a list read by cursor.
+export type ListLoadMore = { hasMore: boolean; loading: boolean; onLoad: () => void }
+
 export type DataListProps<Row> = {
   config: ListConfig<Row>
   state: ListState
@@ -79,6 +87,8 @@ export type DataListProps<Row> = {
   // Items, total and counts from the server.
   data: ListPage<Row> | undefined
   labels: DataListLabels
+  // With `pager.more`: what loads the next rows under the ones shown. `data.total` is then the rows loaded so far.
+  loadMore?: ListLoadMore | undefined
   // The person's preference, from `useFiguresOpen`.
   figuresOpen?: boolean | undefined
   onFiguresOpenChange?: ((open: boolean) => void) | undefined

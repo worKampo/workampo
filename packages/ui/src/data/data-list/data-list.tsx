@@ -4,6 +4,7 @@ import { resolveListConfig } from '../config/list-config-defaults/list-config-de
 import { BulkBar } from '../parts/bulk-bar/bulk-bar'
 import { ListEmpty } from '../parts/list-empty/list-empty'
 import { ListFigures } from '../parts/list-figures/list-figures'
+import { ListMore } from '../parts/list-more/list-more'
 import { countOf, ListPager } from '../parts/list-pager/list-pager'
 import { countMatches, visibleColumns } from '../table/_shared/table-rows'
 import { DataTable } from '../table/data-table/data-table'
@@ -50,6 +51,7 @@ export function DataList<Row>(props: DataListProps<Row>) {
   const drawnAsTree = mode === 'tree' && config.tree?.row !== undefined
   usePageWidth(config.main && !drawnAsTree ? width : null)
 
+  const more = config.pager !== false && config.pager.more === true
   const controlled = { config, state, onStateChange, labels }
   const rows = data?.items ?? []
   // «No results» only when nothing matches. A page past the end (its last rows deleted) keeps the table and the pager,
@@ -124,7 +126,12 @@ export function DataList<Row>(props: DataListProps<Row>) {
             <span aria-live="polite">{countOf(config, countMatches({ config, state, rows }))}</span>
           </div>
         )}
-        {data && !empty && !drawnAsTree && <ListPager {...controlled} total={data.total} />}
+        {data && !empty && !drawnAsTree && !more && (
+          <ListPager {...controlled} total={data.total} />
+        )}
+        {data && !empty && !drawnAsTree && more && (
+          <ListMore {...controlled} loaded={rows.length} loadMore={props.loadMore} />
+        )}
       </div>
     </div>
   )
