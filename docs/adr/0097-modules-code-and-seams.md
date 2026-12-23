@@ -114,4 +114,4 @@ Decided by the person on 2026-12-08 (ticket 330). Each seam is the one channel f
 
 ## Updates
 
-- 2026-12-23 (ticket 75): point 6.6 says the history as built. A module declares its events with `defineAuditEvents` and its repo writes the change and its entries with `writeWithHistory`, in one `batch()`, instead of adding a statement the core returns: the entry goes in on the very condition of its change. How the gates open it to another module comes with the first one (point 7.3).
+- 2026-12-23 (the person: «Sí, apruebo»; ticket 75): point 6.6 says the history as built. A module declares its events with `defineAuditEvents` and its repo writes the change and its entries with `writeWithHistory`, in one `batch()`, instead of adding a statement the core returns: the entry goes in on the very condition of its change. How the gates open it to another module comes with the first one (point 7.3).
