@@ -22,7 +22,7 @@
     "none_text": "Puede haber cambios anteriores, pero aquí se ven los de los últimos {{days}} días."
   },
   "people": {
-    "support": "Soporte de worKampo",
+    "support": "Soporte de {{appName}}",
     "deleted": "Cuenta eliminada",
     "unnamed": "Sin nombre"
   },

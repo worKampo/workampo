@@ -22,7 +22,7 @@
     "none_text": "There may be earlier changes, but this page shows the last {{days}} days."
   },
   "people": {
-    "support": "worKampo support",
+    "support": "{{appName}} support",
     "deleted": "Deleted account",
     "unnamed": "No name"
   },

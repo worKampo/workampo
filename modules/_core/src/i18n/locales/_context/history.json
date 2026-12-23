@@ -13,7 +13,7 @@
     "none_text": "Under `none` when it cannot."
   },
   "people": {
-    "_screen": "Who, when there is no name to show: worKampo’s own support staff, an account that no longer exists, and a person who never gave a name."
+    "_screen": "Who, when there is no name to show: our own support staff, an account that no longer exists, and a person who never gave a name."
   },
   "target": {
     "_screen": "What the change was about, when it is not a name."
@@ -23,7 +23,7 @@
     "company": "The change is of the company as a whole."
   },
   "areas": {
-    "_screen": "The part of the company a change belongs to, one short word: settings, team, structure, worKampo’s support."
+    "_screen": "The part of the company a change belongs to, one short word: settings, team, structure, our support."
   },
   "events": {
     "_screen": "The «Acción» of each entry of the company history: a short verb phrase in the past tense, read after the name of who did it («Lucía Ortega · Movió la unidad») and used alone as the entry's title and as a filter option.",
