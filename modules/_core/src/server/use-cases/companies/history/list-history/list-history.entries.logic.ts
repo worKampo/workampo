@@ -11,7 +11,9 @@ export type HistoryPerson = {
   state: 'member' | 'left' | 'deleted'
 }
 
-export type HistoryUnit = { id: string; name: string | null }
+type HistoryUnit = { id: string; name: string | null }
+// The root is the whole company, which a reader says in its own words.
+export type TouchedUnit = HistoryUnit & { isRoot: boolean }
 
 // How to name what an entry holds by id.
 export type Names = {
@@ -19,7 +21,7 @@ export type Names = {
   // The unit's name in that entry; the root's is the company's.
   unit: (entryId: string, unitId: string) => HistoryUnit
   // The units the entry touches, without those above them.
-  touched: (entryId: string) => HistoryUnit[]
+  touched: (entryId: string) => TouchedUnit[]
   company: { id: string; name: string }
 }
 
@@ -66,7 +68,7 @@ function targetView({ id, targetType, targetId }: Entry, names: Names) {
 }
 
 // The unit the entry is about first, then by name.
-function touchedView({ id, targetId }: Entry, names: Names): HistoryUnit[] {
+function touchedView({ id, targetId }: Entry, names: Names): TouchedUnit[] {
   return names
     .touched(id)
     .sort(

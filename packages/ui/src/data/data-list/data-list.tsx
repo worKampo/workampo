@@ -112,7 +112,7 @@ export function DataList<Row>(props: DataListProps<Row>) {
           }}
           draftTotal={props.draftTotal}
         />
-        <div ref={focus.content}>
+        <div ref={focus.content} tabIndex={-1} className="outline-hidden">
           {empty ? (
             <div ref={focus.empty} tabIndex={-1} className="outline-hidden">
               <ListEmpty {...controlled} />
@@ -164,10 +164,15 @@ function useEmptyFocus(empty: boolean) {
     }
   }, [])
 
+  // And the other way: the button that undoes the filters, or reaches further, goes with «No results».
+  const wasEmpty = useRef(empty)
   useLayoutEffect(() => {
-    if (!empty || !inside.current) return
+    const filled = wasEmpty.current && !empty
+    wasEmpty.current = empty
+    if (!(empty || filled) || !inside.current) return
     // The focus already somewhere (the person moved it): left alone.
     if (document.activeElement && document.activeElement !== document.body) return
+    if (filled) return content.current?.focus()
     const button = target.current?.querySelector<HTMLElement>('button')
     ;(button ?? target.current)?.focus()
   }, [empty])

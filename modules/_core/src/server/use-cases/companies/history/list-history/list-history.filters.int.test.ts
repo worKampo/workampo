@@ -58,7 +58,9 @@ describe('the filters of the history', () => {
     // It touched the sites, not what is inside them.
     expect(await find({ 'f.unitId': almacenNorte.id })).toEqual([])
     const [item] = (await historyPage(caller, { 'f.unitId': sur.id })).items
-    expect(new Set(item?.units)).toEqual(new Set([norte, sur]))
+    expect(new Set(item?.units)).toEqual(
+      new Set([norte, sur].map((unit) => ({ ...unit, isRoot: false }))),
+    )
   })
 
   it('@id:companies-595-8 «Dónde» the root is the whole company, support included', async () => {

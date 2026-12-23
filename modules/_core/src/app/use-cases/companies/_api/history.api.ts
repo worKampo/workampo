@@ -1,0 +1,25 @@
+import type { ApiClient } from '../../_shared/api-client'
+import { send } from '../../_shared/api-error/api-error'
+
+// What the page asks for: the order, how many each time and since when (an instant; the API's last 30 days without it).
+export type HistoryRequest = { sort: string; pageSize: number; from?: string | undefined }
+
+export async function listHistory(
+  client: ApiClient,
+  { slug, request, cursor }: { slug: string; request: HistoryRequest; cursor?: string | undefined },
+) {
+  const { sort, pageSize, from } = request
+  const response = await send(() =>
+    client.api.t[':slug'].history.$get({
+      param: { slug },
+      query: {
+        sort,
+        pageSize: String(pageSize),
+        ...(from !== undefined && { 'f.from': from }),
+        ...(cursor !== undefined && { cursor }),
+      },
+    }),
+  )
+
+  return await response.json()
+}

@@ -170,6 +170,13 @@ describe('listStateFromSearch', () => {
     expect(listStateFromSearch(started, { 'f.role': '' }).f).toEqual({})
   })
 
+  it('reads a number the router already turned into one', async () => {
+    expect(listStateFromSearch(config, { pageSize: 100, q: 42 })).toMatchObject({
+      pageSize: 100,
+      q: '42',
+    })
+  })
+
   it('reads the search as it came, unicode and spaces included', async () => {
     expect(listStateFromSearch(config, { q: ' 山田 Ångström ñ ' }).q).toBe(' 山田 Ångström ñ ')
   })

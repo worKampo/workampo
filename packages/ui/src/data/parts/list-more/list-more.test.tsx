@@ -100,6 +100,19 @@ it('#462 the last load leaves the focus on the text of the end, not on the page'
   expect(document.activeElement?.textContent).toBe('No hay más')
 })
 
+it('#462 reaching further takes its button away: the focus goes to «Cargar más», and to the end if nothing came', async () => {
+  const { update } = await renderMore({ config: endingWith(() => undefined), loadMore: DONE })
+  const further = within(nav()).getByRole('button', { name: 'Ampliar a 90 días' })
+  further.focus()
+  fireEvent.click(further)
+
+  update({ loadMore: { hasMore: true, loading: true, onLoad: () => undefined } })
+  expect(document.activeElement?.textContent).toBe('Cargando…')
+  update({ config: { ...memberConfig(), pager: { more: true } }, loadMore: DONE })
+
+  expect(document.activeElement?.textContent).toBe('No hay más')
+})
+
 it('#462 no rows, no bar', async () => {
   await renderMore({ loaded: 0, loadMore: DONE })
 
