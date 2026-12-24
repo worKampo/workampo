@@ -5,8 +5,11 @@ import {
   nameOf,
   openEntry,
   otherAdmin,
+  pressUndo,
   rename,
   rowsWith,
+  undoButton,
+  withDetail,
   withUnit,
 } from './company-history.undo.test-support'
 
@@ -17,9 +20,6 @@ const LOCAL_ONLY = 'another person is written into the local databases'
 const RENAMED = 'Renombró la unidad'
 const UNDONE = 'Deshizo el cambio de nombre'
 const CHANGED_LATER = 'No se ha deshecho: ha cambiado después.'
-
-const undoButton = (page: Page) =>
-  page.getByRole('dialog').getByRole('button', { name: 'Deshacer', exact: true })
 
 // «Oficina Centro», renamed «Oficina Norte» by Marc Puig, another admin of the company.
 async function renamedByMarc(page: Page) {
@@ -53,7 +53,9 @@ test("@id:companies-662-2 «Deshacer» in the record of Marc's rename puts the n
   await expect(undo).toContainText(
     'Deshizo un cambio de Marc Puig: el nombre vuelve a ser Oficina Centro.',
   )
-  await undo.getByRole('link', { name: 'Ver el cambio que deshizo' }).click()
+  await withDetail(page, () =>
+    undo.getByRole('link', { name: 'Ver el cambio que deshizo' }).click(),
+  )
 
   await expect(page).toHaveURL(new RegExp(`[?&]entry=${marcs}`))
   const original = page.getByRole('dialog', { name: RENAMED })
@@ -108,13 +110,13 @@ test('@id:companies-662-5 «Deshacer» on «Deshizo el cambio de nombre» brings
   await rename(page.request, { company, unitId, name: 'Oficina Norte' })
   await page.goto(`/c/${company.slug}/history`)
   await openEntry(page, RENAMED)
-  await undoButton(page).click()
+  await pressUndo(page)
   await expect(undoButton(page)).toHaveCount(0)
   expect(await nameOf(page, { company, unitId })).toBe('Oficina Centro')
 
   await page.goto(`/c/${company.slug}/history`)
   await openEntry(page, UNDONE)
-  await undoButton(page).click()
+  await pressUndo(page)
 
   await expect(undoButton(page)).toHaveCount(0)
   expect(await nameOf(page, { company, unitId })).toBe('Oficina Norte')
@@ -136,7 +138,7 @@ test('@id:companies-662-6 the record of a rename the reader may not edit has no 
     const response = await route.fetch()
     await route.fulfill({ response, json: { ...(await response.json()), canUndo: false } })
   })
-  await page.reload()
+  await withDetail(page, () => page.reload())
 
   const record = page.getByRole('dialog', { name: RENAMED })
   await expect(record.getByRole('heading', { name: 'Qué cambió' })).toBeVisible()

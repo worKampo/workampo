@@ -6,6 +6,10 @@ import {
   isStaging,
   ownNorthwind,
 } from '../../../../modules/_core/e2e/acceptance/api/units/units.test-support'
+import {
+  snapshot,
+  unitsApi,
+} from '../../../../modules/_core/e2e/acceptance/api/units/units.units-api.test-support'
 
 // The app's module reads this define of wrangler.jsonc when it loads; outside the bundle it is unset.
 Object.assign(globalThis, { __ALLOW_FAKE_IDENTITY__: false })
@@ -152,7 +156,12 @@ test('@id:companies-74-21 an admin only of Sede Norte gets nobody of Sede Sur, A
     { name: 'Alma Sur', roles: [{ role: 'member' as const, unitId: tree.almacenSur }] },
     { name: 'Fina Finanzas', roles: [{ role: 'admin' as const, unitId: tree.finanzas }] },
   ]
-  for (const outsider of outsiders) await addNamedMember(company, outsider)
+  // Carla's session, to rename at the end.
+  let carla = owner
+  for (const outsider of outsiders) {
+    const { api } = await addNamedMember(company, outsider)
+    if (outsider.name === 'Carla Sur') carla = api
+  }
   const { api: admin } = await addNamedMember(company, {
     roles: [{ role: 'admin', unitId: tree.sedeNorte }],
     name: 'Yo Norte',
@@ -193,6 +202,8 @@ test('@id:companies-74-21 an admin only of Sede Norte gets nobody of Sede Sur, A
       'POST /api/t/:slug/units/:id/move': { parentId: other, previewMark: marks.move },
       'POST /api/t/:slug/units/:id/deactivate': { previewMark: marks.deactivate },
       'POST /api/t/:slug/units/:id/reactivate': {},
+      // It reads no body; the empty JSON one gets a request with no Origin past the CSRF check.
+      'POST /api/t/:slug/history/:id/undo': {},
     })[`${route.method} ${route.path}`]
   // The marks of real previews, asked by the owner: the request is valid in everything but who sends it. The root
   // cannot be moved or deactivated by anyone, so it has no preview and keeps a placeholder mark.
@@ -216,7 +227,10 @@ test('@id:companies-74-21 an admin only of Sede Norte gets nobody of Sede Sur, A
       }),
       `no valid body for ${route.method} ${route.path}`,
     ).toBeDefined()
-  for (const route of writes) {
+  // The id in the undo's path is of a history entry, not of a unit: it is asked apart, below.
+  const undo = writes.find(({ path }) => path.endsWith('/history/:id/undo'))
+  expect(undo, 'no undo route among the writes').toBeDefined()
+  for (const route of writes.filter((write) => write !== undo)) {
     for (const unit of outside) {
       const path = filled(route.path, unit)
       // A legal new parent for a move: never the unit itself, its current parent (the root for Sede Sur and Finanzas,
@@ -250,6 +264,27 @@ test('@id:companies-74-21 an admin only of Sede Norte gets nobody of Sede Sur, A
     })
     await expectProblem(response, { status: 403, code: 'companies.forbidden' })
     answers.push({ asked: `POST ${path}`, body: JSON.stringify(await response.json()) })
+  }
+
+  // The undo of a real rename of each unit outside the branch, after the moves: a rename may void a preview's mark. The
+  // root cannot be renamed by anyone, so it has no change to undo and is left out. An outsider authors one, so that a
+  // refusal naming the author fails the check of the names; an admin does not rename their own unit and Fina has none
+  // below hers, so the owner renames the other two.
+  for (const unit of outside.filter((id) => id !== company.id)) {
+    const author = unit === tree.almacenSur ? carla : owner
+    const original = await snapshot(owner, company.slug)
+    const renamed = await unitsApi(author, company.slug).update(unit, { name: `Otra ${random()}` })
+    expect(renamed.status()).toBe(200)
+    const { changes } = (await renamed.json()) as { changes: { id: string }[] }
+    const path = filled(undo?.path ?? '', changes[0]?.id ?? '')
+    const changed = await snapshot(owner, company.slug)
+    const response = await admin.post(path, { data: {} })
+    await expectProblem(response, { status: 403, code: 'companies.forbidden' })
+    answers.push({ asked: `POST ${path}`, body: JSON.stringify(await response.json()) })
+    expect(await snapshot(owner, company.slug), path).toEqual(changed)
+    // The same request by who may is done, so only the sender refused it; it also puts the name back.
+    expect((await owner.post(path, { data: {} })).status(), path).toBe(200)
+    expect(await snapshot(owner, company.slug), path).toEqual(original)
   }
 
   // The branch's own people do come through, so the routes were really read.
