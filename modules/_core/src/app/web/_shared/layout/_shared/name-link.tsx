@@ -11,6 +11,7 @@ export function NameLink({
   muted = false,
   weight = 'semibold',
   wrap = false,
+  underline = false,
   children,
 }: {
   href?: string
@@ -21,6 +22,8 @@ export function NameLink({
   weight?: keyof typeof WEIGHTS
   // In as many lines as it needs, with a finger's room over its row; else it ends in an ellipsis.
   wrap?: boolean
+  // Only where its row or card is not pressed: in one that opens the same, the row's hover says it.
+  underline?: boolean
   children: ReactNode
 }) {
   if (href === undefined) return <span className="font-semibold text-text">{children}</span>
@@ -33,7 +36,7 @@ export function NameLink({
         event.preventDefault()
         onOpen?.()
       }}
-      className={`min-w-0 ${wrap ? 'wrap-anywhere pointer-coarse:-my-3 pointer-coarse:py-3' : 'truncate'} hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui ${muted ? 'font-medium text-text-3' : `${WEIGHTS[weight]} text-text`}`}
+      className={`min-w-0 ${wrap ? 'wrap-anywhere pointer-coarse:-my-3 pointer-coarse:py-3' : 'truncate'} ${underline ? 'hover:underline' : ''} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui ${muted ? 'font-medium text-text-3' : `${WEIGHTS[weight]} text-text`}`}
     >
       {children}
     </a>
