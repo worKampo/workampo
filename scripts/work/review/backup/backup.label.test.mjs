@@ -1,4 +1,4 @@
-// Note 667: with the label sourcery-review the PR is on Sourcery: CodeRabbit is neither asked nor
+// With the label sourcery-review the PR is on Sourcery: CodeRabbit is neither asked nor
 // waited for, until Sourcery says it cannot review.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -106,4 +106,13 @@ test('review: a skipped check or a too-large comment older than the label does n
 
   assert.deepEqual(requestPosts(io), [])
   assert.match(report, /Sourcery still reviewing PR #7/)
+})
+
+test('review: when the label events cannot be read it stops and asks nothing', async () => {
+  const { io, error } = await run(
+    labelled(sourceryCheck('skipped', 'Skipped'), { events: new Error('HTTP 502') }),
+  )
+
+  assert.match(error?.message ?? '', /HTTP 502/)
+  assert.deepEqual(requestPosts(io), [])
 })

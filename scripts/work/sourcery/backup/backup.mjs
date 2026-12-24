@@ -19,7 +19,7 @@ const cannotReview = (sourcery) =>
   sourcery.failed !== null ||
   (sourcery.isTooLarge && !sourcery.reviewed)
 
-// The label sends the PR to Sourcery (note 667): CodeRabbit is neither asked nor waited for until
+// The label sends the PR to Sourcery: CodeRabbit is neither asked nor waited for until
 // Sourcery says it cannot review. Sourcery removes the label once it has reviewed, so its review
 // keeps the PR there too.
 export const isSourceryFirst = ({ labels, sourcery }) =>
@@ -29,17 +29,14 @@ export const readLabels = (io, { repository, number }) =>
   ghList(io, { path: `repos/${repository}/issues/${number}/labels` }).map((label) => label.name)
 
 // When the label was last added: what Sourcery said before (a check already on the head) does not
-// answer it. Null without the label or when the events cannot be read.
+// answer it. Null without the label. A failed read throws: with no time, an old answer of
+// Sourcery's would count for this one.
 export function labelledTime(io, { repository, number, labels }) {
   if (!labels.includes(LABEL)) return null
-  try {
-    const events = ghList(io, { path: `repos/${repository}/issues/${number}/events` })
-    const added = events.findLast((e) => e.event === 'labeled' && e.label?.name === LABEL)
+  const events = ghList(io, { path: `repos/${repository}/issues/${number}/events` })
+  const added = events.findLast((e) => e.event === 'labeled' && e.label?.name === LABEL)
 
-    return added?.created_at ?? null
-  } catch {
-    return null
-  }
+  return added?.created_at ?? null
 }
 
 // Whether Sourcery was asked (the label, or a trusted comment newer than its last review with a

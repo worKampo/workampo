@@ -80,7 +80,6 @@ export function boxResponses({
       posted.push({ id: 90, user: { login: LOGIN, type: 'User' }, created_at: NOW, body: REVIEW })
       return '{}'
     },
-    [`gh api ${REPO}/issues/7/events`]: lines(rest.events ?? []),
     'gh pr comment': '',
   }
 }

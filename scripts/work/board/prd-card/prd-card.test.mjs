@@ -346,7 +346,7 @@ test('close --dry-run writes nothing for the PRD', () => {
   assert.match(io.output.join('\n'), /Would run: gh issue close 12 /)
 })
 
-// Note 667: a product ticket (a help draft) says nothing about its PRD's card.
+// A product ticket (a help draft) says nothing about its PRD's card.
 const subIssues = (subs) => ({
   [`gh api --paginate repos/${REPO}/issues/`]: () =>
     subs
