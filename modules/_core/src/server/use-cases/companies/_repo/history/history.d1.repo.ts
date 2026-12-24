@@ -66,8 +66,9 @@ export async function historyRepo(env: { DB_GLOBAL: D1Database }, shardId: strin
     },
 
     // One entry and the others of its request, the newest first, with what names them, in one batch: every unit the
-    // entry holds, the ones the others touch, the people in all of them who are still in the company, and the path
-    // those units have today. No entries: there is none with that id in this company.
+    // entry holds with its path then, the ones the others touch, the people in all of them who are still in the
+    // company, and the path of today of the units stored without one. No entries: there is none with that id in this
+    // company.
     entry: async ({ tenantId, id }: { tenantId: string; id: string }) => {
       const page = requestOf({ tenantId, id })
       const [entries, touched, people, paths] = await db.batch([
@@ -75,7 +76,7 @@ export async function historyRepo(env: { DB_GLOBAL: D1Database }, shardId: strin
           .select({ ...entryColumns, actorId: sql<string>`e.actor_id`.as('actor_id') })
           .from(sql`(${page}) e`),
         db
-          .select(touchedColumns)
+          .select({ ...touchedColumns, path: sql<string | null>`u.unit_path`.as('unit_path') })
           .from(touchedBy(page))
           .where(
             sql`u.tenant_id = ${tenantId} AND (e.id = ${id} OR u.is_direct = 1 OR instr(e.changes, u.unit_id) > 0)`,
@@ -89,7 +90,7 @@ export async function historyRepo(env: { DB_GLOBAL: D1Database }, shardId: strin
           .from(units)
           .where(
             sql`${units.tenantId} = ${tenantId} AND ${units.id} IN (
-              SELECT unit_id FROM core_audit_event_units WHERE event_id = ${id} AND tenant_id = ${tenantId})`,
+              SELECT unit_id FROM core_audit_event_units WHERE event_id = ${id} AND tenant_id = ${tenantId} AND unit_path IS NULL)`,
           ),
       ])
 
