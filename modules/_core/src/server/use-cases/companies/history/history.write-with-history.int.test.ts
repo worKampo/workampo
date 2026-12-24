@@ -84,10 +84,16 @@ describe('writeWithHistory', () => {
     ])
     const row = { event_id: events[0]?.id, tenant_id: id, created_at: AT }
     expect(touched).toHaveLength(2)
+    // Not the whole row: this test also runs against the migrations of a later branch, which may add a column.
     expect(touched).toEqual(
       expect.arrayContaining([
-        { ...row, unit_id: unitId, unit_name: 'Sede Norte', is_direct: 1 },
-        { ...row, unit_id: id, unit_name: 'Northwind', is_direct: 0 },
+        expect.objectContaining({
+          ...row,
+          unit_id: unitId,
+          unit_name: 'Sede Norte',
+          is_direct: 1,
+        }),
+        expect.objectContaining({ ...row, unit_id: id, unit_name: 'Northwind', is_direct: 0 }),
       ]),
     )
   })
