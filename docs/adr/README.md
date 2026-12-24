@@ -32,7 +32,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0009](0009-catalog-flags-and-sessions-in-d1.md) | Catalog, flags and sessions only in D1 | accepted |
 | [ADR-0010](0010-shard-1-from-v1.md) | `DB_SHARD_1` from v1 | accepted |
 | [ADR-0095](0095-company-people-live-in-their-shard.md) | A company's people live in its shard; `DB_GLOBAL` keeps the person and an index | accepted |
-| [ADR-0100](0100-identity-and-data-residency.md) | Identity and data residency | accepted |
+| [ADR-0100](0100-identity-and-data-residency.md) | Identity and data residency | accepted (our own login before the first business module replaced by ADR-0094) |
 
 ## Infrastructure and environments
 

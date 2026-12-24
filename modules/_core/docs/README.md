@@ -11,7 +11,7 @@ One file per domain in `modules/_core/docs/`. It describes the behaviour the pro
 | [`billing`](billing.md)         | Plans, plan limits and flags, payments, grace, plan changes                            |
 | [`public-site`](public-site.md) | Company landing: sections, publishing, SEO, the company's content                      |
 
-Support labels (`area:platform`, `area:harness`, `area:content`, `area:backoffice`) have no spec: they only filter the board. A rule goes to the domain that owns it, never to a support label.
+Support labels (`area:platform`, `area:harness`, `area:content`, `area:backoffice`, `area:ganado`) have no spec: they only filter the board. A rule goes to the domain that owns it, never to a support label.
 
 ## Mold
 

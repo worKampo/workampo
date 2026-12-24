@@ -18,7 +18,7 @@ The project handles several kinds of database change and data, each with differe
 | **Seed** | Example data: companies, users, memberships | **Local, test and staging only** | `pnpm db:seed` |
 | **Backfill** | Fill or transform existing data (e.g. the Expand step of [ADR-0033](0033-expand-contract-migrations.md)) | Whichever needs it, production included | Script in `packages/db/backfills/<date>-<slug>.ts`, idempotent and in batches; launched by a manual workflow with the person's approval, never by the automatic deployment |
 
-- **Migration names**: `drizzle-kit` generates random names (e.g. `0000_powerful_lilandra.sql`); `pnpm db:migration:new` renames them to the format of [ADR-0053](archive/0053-code-conventions.md) (`0007_create_invitations.sql`) before the commit.
+- **Migration names**: `drizzle-kit` generates random names (e.g. `0000_powerful_lilandra.sql`); `pnpm db:migration:new` renames them to the format of [ADR-0053](archive/0053-code-conventions.md) (`0007_create_invitation.sql`) before the commit.
 - **Seed rules**:
   - Deterministic: fixed IDs (constant UUIDv7, [ADR-0053](archive/0053-code-conventions.md)) and fixed dates; same data in tests, E2E and screenshots ([ADR-0028](0028-images-in-documentation.md)).
   - Idempotent: it can be run several times without duplicating.
