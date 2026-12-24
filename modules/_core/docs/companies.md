@@ -1529,7 +1529,7 @@ Rule: Cada cambio se abre en una ficha de solo lectura, que dice quién, sobre q
     Then la ficha enseña el cambio siguiente y su fila es la marcada
     And con K, o la flecha hacia arriba, vuelvo al anterior
 
-@wip(#646)
+@issue(#646)
 Rule: La ficha enseña la ruta que tenía cada unidad al escribir la entrada, aunque después cambie el árbol
 # Cada entrada guarda la ruta de cada unidad tal como queda con el cambio: un movimiento guarda la de destino.
 # Las entradas escritas antes no la tienen guardada y siguen saliendo en el orden del árbol de hoy.
