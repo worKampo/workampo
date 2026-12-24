@@ -23,7 +23,7 @@ import {
   ticketFolderState,
 } from '../ticket-folder/ticket-folder.mjs'
 
-import { checkLane, checkOrder } from './start.order-check.mjs'
+import { checkLane, checkOrder, checkOwner } from './start.order-check.mjs'
 import { checkRefinement, fetchMaster } from './start.refinement-check.mjs'
 
 const SLUG_MAX = 40
@@ -69,6 +69,7 @@ export function start(io, { args, config }) {
   const act = actor(args, io)
   const issue = viewIssue(io, { number, fields: 'number,title,url,labels,body,state', config })
   if (issue.state !== 'OPEN') throw new Error(`#${number} is closed.`)
+  checkOwner({ number, labels: issue.labels })
   const size = sizeOf(issue.labels)
   if (size === '?')
     throw new Error(
@@ -110,7 +111,14 @@ export function start(io, { args, config }) {
       act('git', ['branch', '--no-track', branch, `origin/${branch}`])
     }
   } else {
-    const commentOrder = checkOrder(io, { number, parent, args, config, act })
+    const commentOrder = checkOrder(io, {
+      number,
+      parent,
+      labels: issue.labels,
+      args,
+      config,
+      act,
+    })
     const base = checkRefinement({ issue, args, config, io }) ?? fetchMaster({ config, io, act })
     commentOrder()
     act('git', ['branch', '--no-track', branch, base])

@@ -1,6 +1,11 @@
 // `pnpm work next`: the next ticket of the PRD chain (ADR-0094), read only.
 import { LANES, laneOfPrd } from '../lanes/lanes.mjs'
-import { readSubIssues } from '../order/order.sub-issues.mjs'
+import {
+  isDeliveryOpen,
+  PRODUCT_LABEL,
+  readSubIssues,
+  waitsOnlyForProduct,
+} from '../order/order.sub-issues.mjs'
 import { readOpenBlockers, readOpenPrds } from '../order/readers/readers.mjs'
 
 const QUERY =
@@ -30,6 +35,24 @@ function chainPrds({ config, lane, all, milestone, blockers }) {
       by: blockers(p.number).filter((n) => (laneOf.get(n) ?? lane) === lane),
     }))
     .sort((a, b) => a.prd - b.prd)
+}
+
+// The chain without the PRDs that wait only for the product session, and its heads, each with its
+// sub-issues. Only a head is read: a PRD behind an open one waits for it anyway.
+function withoutProductOnly(io, { config, chain }) {
+  const passed = []
+  let rest = chain
+  for (;;) {
+    const heads = rest
+      .filter((p) => !p.by.length)
+      .map((p) => ({ prd: p.prd, subs: readSubIssues(io, { config, prd: p.prd }) }))
+    const done = heads.filter((h) => waitsOnlyForProduct(h.subs)).map((h) => h.prd)
+    if (!done.length) return { rest, heads, passed }
+    passed.push(...done)
+    rest = rest
+      .filter((p) => !done.includes(p.prd))
+      .map((p) => ({ ...p, by: p.by.filter((n) => !done.includes(n)) }))
+  }
 }
 
 // The board column of an issue: { title, column } (column '' with no card), or throws when unreadable.
@@ -62,9 +85,14 @@ const LANE_NAMES = { technical: 'Technical lane', product: 'Product lane' }
 
 // One lane's answer: { found, said }, with its warnings sent to io.
 function answerLane(io, { config, lane, all, milestone, blockers }) {
-  const chain = chainPrds({ config, lane, all, milestone, blockers })
-  const heads = chain.filter((p) => !p.by.length).map((p) => p.prd)
+  const whole = chainPrds({ config, lane, all, milestone, blockers })
+  const { rest: chain, heads, passed } = withoutProductOnly(io, { config, chain: whole })
   if (!heads.length) {
+    if (!chain.length && passed.length)
+      return {
+        found: { prd: null, number: null },
+        said: `only ${PRODUCT_LABEL} tickets are open (PRD ${passed.map((n) => `#${n}`).join(', ')}): the product session does them`,
+      }
     if (!chain.length)
       return { found: { prd: null, number: null }, said: 'No ordered PRD is open.' }
     // Only the PRDs held by something outside the chain: the others wait for those.
@@ -79,10 +107,10 @@ function answerLane(io, { config, lane, all, milestone, blockers }) {
   }
   if (heads.length > 1)
     io.warn(
-      `${lane} lane: the PRD chain has several heads: ${heads.map((n) => `#${n}`).join(', ')}; fix it with pnpm work block`,
+      `${lane} lane: the PRD chain has several heads: ${heads.map((h) => `#${h.prd}`).join(', ')}; fix it with pnpm work block`,
     )
-  const prd = heads[0]
-  const first = readSubIssues(io, { config, prd }).find((s) => s.state === 'open')
+  const { prd, subs } = heads[0]
+  const first = subs.find(isDeliveryOpen)
   if (!first)
     return {
       found: { prd, number: null },

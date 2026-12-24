@@ -34,6 +34,8 @@ export const RECENT_REFINEMENT = refinementComment('2026-11-10T09:00:00Z')
 // Ticket 392: the reads of the order check, served as the jq filters of the Notes would print them.
 const R = CONFIG.github.repository
 export const sub = (number, state = 'open') => ({ number, id: 1000 + number, state })
+// A sub-issue the product session does.
+export const productSub = (number, state) => ({ ...sub(number, state), labels: ['owner:product'] })
 export const prd = (number, milestone = 'MVP') => ({
   number,
   title: `[PRD] Number ${number}`,
