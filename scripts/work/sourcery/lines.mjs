@@ -36,7 +36,8 @@ export const isProposing = ({ notice, backup }) =>
   !backup.sourcery.asked &&
   !backup.sourcery.reviewed &&
   backup.sourcery.skipped === null &&
-  backup.sourcery.failed === null
+  backup.sourcery.failed === null &&
+  !backup.sourcery.isTooLarge
 
 // The notice, when there is one, tells why CodeRabbit did not review; without it, `down` does.
 // `files` (reviewable files) and `chars` (diff characters) are the PR's size, read only when the
@@ -53,10 +54,10 @@ export function backupLines({ backup, notice, number, repository, files = null, 
     )
   if (sourcery.reviewed)
     lines.push('Sourcery, the backup reviewer, reviewed this PR (its one round).')
-  else if (sourcery.skipped !== null || sourcery.failed !== null) {
+  else if (sourcery.skipped !== null || sourcery.failed !== null || sourcery.isTooLarge) {
     lines.push(
-      sourcery.skipped !== null
-        ? skippedLine(sourcery.skipped, sourcery.isTooLarge)
+      sourcery.failed === null
+        ? skippedLine(sourcery.skipped ?? '', sourcery.isTooLarge)
         : `Sourcery did not review this PR (its check: ${sourcery.failed}), so this is not a clean round.`,
     )
     if (needed && notice?.cause !== 'files') lines.push(NO_AI_REVIEWER)

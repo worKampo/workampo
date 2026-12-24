@@ -14,6 +14,19 @@ const CODERABBIT_ASKS = /^@coderabbitai review\b/i
 const ms = (time) => Date.parse(time ?? '')
 const hasBody = (review) => (review.body ?? '').trim() !== ''
 
+const cannotReview = (sourcery) =>
+  sourcery.skipped !== null ||
+  sourcery.failed !== null ||
+  (sourcery.isTooLarge && !sourcery.reviewed)
+
+// The label sends the PR to Sourcery (note 667): CodeRabbit is neither asked nor waited for until
+// Sourcery says it cannot review.
+export const isSourceryFirst = ({ labels, sourcery }) =>
+  labels.includes(LABEL) && !cannotReview(sourcery)
+
+export const readLabels = (io, { repository, number }) =>
+  ghList(io, { path: `repos/${repository}/issues/${number}/labels` }).map((label) => label.name)
+
 // Whether Sourcery was asked (the label, or a trusted comment newer than its last review with a
 // body), answered (a review with a body, or its check completed `success`), skipped or failed. Its
 // one round does not depend on CodeRabbit's request: only a trusted comment re-asking it moves its
@@ -44,7 +57,7 @@ export function sourceryState({ comments, reviews, labels, run, trusted }) {
     skipped: skipped ? (run.output?.title ?? '') : null,
     isTooLarge,
     failed: ended && !skipped ? run.conclusion : null,
-    pending: asked && !reviewed && !isDone,
+    pending: asked && !reviewed && !isDone && !isTooLarge,
   }
 }
 
@@ -70,9 +83,7 @@ export function readBackup(io, options) {
   const { repository, number, trusted, askers = trusted, check, askedAt } = options
   const { comments: read, reviews: readReviews } = options
   const comments = read ?? ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
-  const labels = ghList(io, {
-    path: `repos/${repository}/issues/${number}/labels`,
-  }).map((label) => label.name)
+  const labels = options.labels ?? readLabels(io, { repository, number })
   const reviews = readReviews ?? ghList(io, { path: `repos/${repository}/pulls/${number}/reviews` })
   const request = comments.findLast(
     (c) => askers.includes(c.user?.login) && CODERABBIT_ASKS.test(c.body ?? ''),
@@ -94,5 +105,5 @@ export function readBackup(io, options) {
     reviews,
   })
 
-  return { down, askedAt, sourcery }
+  return { down, askedAt, sourcery, isSourceryFirst: isSourceryFirst({ labels, sourcery }) }
 }

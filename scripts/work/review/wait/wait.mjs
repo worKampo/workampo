@@ -3,14 +3,15 @@
 // ticket's size.
 
 import { sizeOf } from '../../board/board.ticket-fields.mjs'
-import {
-  checkNotice,
-  currentNotice,
-  latestCommentNotice,
-} from '../../coderabbit/_shared/notice.mjs'
+import { checkNotice } from '../../coderabbit/_shared/notice.mjs'
 import { pollTrigger } from '../../coderabbit/trigger-poll/trigger-poll.mjs'
 import { requesters, ticketFromBranch } from '../../github-cli/github-cli.mjs'
-import { readBackup } from '../../sourcery/backup/backup.mjs'
+import {
+  isSourceryFirst,
+  readBackup,
+  readLabels,
+  sourceryState,
+} from '../../sourcery/backup/backup.mjs'
 import {
   CODEQL,
   CODERABBIT,
@@ -20,6 +21,7 @@ import {
   LIMITED,
 } from '../review.reviewers.mjs'
 import { mechanicalLabel, mechanicalPoll, runningChecks } from './wait.mechanical.mjs'
+import { noticeInForce } from './wait.notice.mjs'
 
 // The title of CodeRabbit's check run when its plan's limit stopped the review.
 const LIMITED_CHECK = /rate limit|review limit/i
@@ -146,34 +148,6 @@ export function reviewChecks(io, { repository, number }) {
   }
 }
 
-// A notice still tells why the latest push was not reviewed: always a limit; too many files unless
-// a review came after it (a check run's notice with no time is the head's, so still in force).
-function isInForce(notice, reviews) {
-  if (notice.cause === 'limit' || !reviews.length) return true
-  if (notice.cause !== 'files') return false
-  const lastReview = Math.max(...reviews.map((r) => Date.parse(r.submitted_at ?? '') || 0))
-
-  return !notice.at || Date.parse(notice.at) > lastReview
-}
-
-// Why CodeRabbit did not review, from the newer of its notice comment and its check run's title
-// (docs/process/cycle.md): a limit is also named when it has reviewed before, and too many files
-// when the notice came after its last review; no other cause is once CodeRabbit has reviewed.
-function noticeInForce({ check, comments, reviews, backup }) {
-  const found = currentNotice(latestCommentNotice(comments), check.notice)
-  if (!found) return null
-  const at = Date.parse(found.at ?? '')
-  // Its check finished after the notice: CodeRabbit answered a later request, the notice is over.
-  const isAnswered = Date.parse(check.finishedAt ?? '') > at
-  // "Manual review required" says CodeRabbit was not asked: not so once a request went unanswered;
-  // an unknown notice older than that request answered an earlier one, not this one.
-  const isBefore = at < Date.parse(backup.askedAt ?? '')
-  const isStale =
-    Boolean(backup.down) && (found.cause === 'manual' || (found.cause === 'unknown' && isBefore))
-
-  return !isAnswered && !isStale && isInForce(found, reviews) ? found : null
-}
-
 // One poll: the head's checks, then the PR's comments and reviews read once, so every decision of
 // the poll sees the same request; a trusted edit of CodeRabbit's box, or the machine account's
 // request of this poll, is in those comments as a request at its time.
@@ -187,11 +161,26 @@ export function poll(io, options) {
   if (check.isMechanical) return mechanicalPoll(check, codeRabbit)
   const read = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
   const askers = requesters(config)
-  const comments = pollTrigger(io, { ...options, trusted: askers, check, comments: read, reviews })
+  const labels = readLabels(io, { repository, number })
+  const sourcery = sourceryState({
+    comments: read,
+    reviews,
+    labels,
+    run: check.sourceryRun,
+    trusted,
+  })
+  const comments = pollTrigger(io, {
+    ...options,
+    trusted: askers,
+    check,
+    comments: read,
+    reviews,
+    isAsking: !isSourceryFirst({ labels, sourcery }),
+  })
   const seen = { repository, number, comments, reviews }
   const { limitedAt, finishedAt } = check
   const asked = isReviewAsked(io, { ...seen, config, limitedAt, finishedAt })
-  const backup = readBackup(io, { ...seen, trusted, askers, check, askedAt: asked })
+  const backup = readBackup(io, { ...seen, trusted, askers, check, askedAt: asked, labels })
   const notice = noticeInForce({ check, comments: read, reviews: codeRabbit, backup })
 
   return { check, asked, backup, notice, reviews: codeRabbit }

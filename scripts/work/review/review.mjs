@@ -108,8 +108,10 @@ export async function review(io, { args, config }) {
     // CodeRabbit is not waited for again once it is down, or at its limit with no request after it.
     const isWaited = Boolean(asked) && !backup.down
     const isOut = Boolean(backup.down) || (!asked && notice?.cause === 'limit')
-    const pending = check.pending.filter((name) => !(isOut && name === CODERABBIT.name))
-    if (!isOut && !pending.includes(CODERABBIT.name) && asked) pending.unshift(CODERABBIT.name)
+    // Nor is it waited for while the PR is on Sourcery (the label): note 667.
+    const isSkipped = isOut || backup.isSourceryFirst
+    const pending = check.pending.filter((name) => !(isSkipped && name === CODERABBIT.name))
+    if (!isSkipped && !pending.includes(CODERABBIT.name) && asked) pending.unshift(CODERABBIT.name)
     if (backup.sourcery.pending) pending.push(SOURCERY.name)
     // The backup reviewer's proposal, or the stop without an AI reviewer, is the person's step: the
     // other reviewers are waited for on the next run.
