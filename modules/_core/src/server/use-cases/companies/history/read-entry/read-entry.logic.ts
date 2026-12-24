@@ -63,7 +63,7 @@ function pathsOf(
   const paths = unitPaths(
     own.units
       .filter((unit) => unit.eventId === entry.id)
-      .map((unit) => ({ id: unit.id, isDirect: unit.isDirect === 1 })),
+      .map(({ id, isDirect, path }) => ({ id, isDirect: isDirect === 1, path })),
     {
       companyId,
       movedTo: movedTo(entry),

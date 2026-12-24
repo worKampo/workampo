@@ -39,7 +39,8 @@ export type AuditEntry = {
 }
 
 // Writes a change (its statements, the first giving the result) with its entries. The events go before the change,
-// so `when` reads the rows as the change will find them; their units go after it, with its new rows and names there.
+// so `when` reads the rows as the change will find them; their units go after it, with its new rows,
+// names and paths there.
 export async function writeWithHistory<T extends Statement>(
   db: ShardDb,
   { change, entries }: { change: readonly [T, ...Statement[]]; entries: readonly AuditEntry[] },
@@ -108,6 +109,7 @@ function unitRows({ id, entry }: { id: string; entry: AuditEntry }) {
     unitName: sql`u.name`,
     isDirect: sql`json_extract(t.value, '$.direct')`,
     createdAt: at,
+    unitPath: sql`u.path`,
   })
 
   return sql`${row} FROM json_each(${touched}) t

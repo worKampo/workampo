@@ -1,11 +1,12 @@
 import { pathIds } from '../../units/unit-tree/unit-tree'
 
-// The units an entry holds: the ones it touches (`isDirect`) and the ones above them.
-export type EntryUnit = { id: string; isDirect: boolean }
+// The units an entry holds: the ones it touches (`isDirect`) and the ones above them, each with the path it had
+// then, or null in an entry written before paths were stored.
+export type EntryUnit = { id: string; isDirect: boolean; path: string | null }
 
 // The path of each unit an entry touches, as ids from under the root down to the unit; the root alone is the whole
-// company. An entry says which units were above, not in what order, so the order is that of the tree today: right
-// unless those units moved among themselves since.
+// company. An entry without stored paths says which units were above, not in what order, so the order is that of the
+// tree today: right unless those units moved among themselves since.
 export function unitPaths(
   units: readonly EntryUnit[],
   {
@@ -23,7 +24,8 @@ export function unitPaths(
   const held = new Set(units.map(({ id }) => id))
   const direct = units.filter(({ isDirect }) => isDirect)
   const idsOf = (id: string) => pathIds(today.get(id) ?? '')
-  const above = (id: string): string[] => {
+  const above = ({ id, path }: EntryUnit): string[] => {
+    if (path !== null) return pathIds(path)
     if (movedTo !== null) return [...idsOf(movedTo).filter((up) => up !== movedTo), movedTo]
     // With one unit everything else is above it, wherever it is today.
     if (direct.length === 1)
@@ -33,11 +35,14 @@ export function unitPaths(
   }
 
   return new Map(
-    direct.map(({ id }) => [
-      id,
-      id === companyId
-        ? [id]
-        : [...above(id).filter((up) => up !== id && up !== companyId && held.has(up)), id],
+    direct.map((unit) => [
+      unit.id,
+      unit.id === companyId
+        ? [unit.id]
+        : [
+            ...above(unit).filter((up) => up !== unit.id && up !== companyId && held.has(up)),
+            unit.id,
+          ],
     ]),
   )
 }
