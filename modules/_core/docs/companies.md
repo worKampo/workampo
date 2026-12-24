@@ -1686,7 +1686,7 @@ Rule: La ficha de una unidad tiene la pestaña «Historial» para los propietari
     When abro la ficha de "Sede Norte"
     Then no tiene la pestaña «Historial»
 
-@wip(#662)
+@issue(#662)
 Rule: La ficha de un cambio lleva a los demás cambios de esa persona y de esa unidad
 # «Más cambios de …» si es sobre una persona cuya cuenta existe (`?about=`), y «Más cambios en …» con la primera unidad que toca, si no es la empresa entera (`?unit=`).
 # Cada uno es un icono de historial junto a su dato, no un botón al pie; su texto sale en el tooltip y es su nombre accesible. El de la persona va en «Sobre». El de la unidad va en «Dónde», o en «Sobre» si el cambio es sobre esa misma unidad; nunca en los dos.
@@ -1705,7 +1705,7 @@ Rule: La ficha de un cambio lleva a los demás cambios de esa persona y de esa u
     And cada uno abre el historial con ese filtro
     And en un cambio de nombre de "Oficina Norte" solo hay uno, en «Sobre»
 
-@wip(#662)
+@issue(#662)
 Rule: Un cambio recién guardado se deshace desde su aviso
 # El aviso del guardado lleva «Deshacer», dura 8 segundos y no se va mientras se señala o tiene el foco; funciona aunque se haya cerrado la ficha. Los demás avisos de éxito siguen en 4.
 # Hoy lo llevan el nombre y el tipo de una unidad. Dar, cambiar o quitar un acceso se deshará solo desde el aviso, cuando exista (#413).
@@ -1724,7 +1724,7 @@ Rule: Un cambio recién guardado se deshace desde su aviso
     When guardo un cambio
     Then el aviso con "Deshacer" dura 8 segundos, y no se va mientras lo señalo o tiene el foco
 
-@wip(#662)
+@issue(#662)
 Rule: Un cambio se deshace también desde el historial, solo si es el último de ese dato
 # Deshacer es una sola operación del servidor, la misma desde el aviso y desde el historial: vuelve a poner el valor de antes con los permisos de ahora, las comprobaciones y el límite de cambios de una edición normal. No exige poder ver el historial. Sin límite de tiempo, y también lo que hizo otra persona.
 # Solo el último cambio de cada dato: si después hubo otro, aunque el valor haya vuelto a ser el mismo, ya no. Si dos personas lo deshacen a la vez, una lo hace y la otra recibe el rechazo.
