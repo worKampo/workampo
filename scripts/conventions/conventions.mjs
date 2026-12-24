@@ -36,6 +36,7 @@ import {
   layerFolderErrors,
   srcLayoutErrors,
 } from './structure-rules/structure-rules.mjs'
+import { PLURAL_TABLES, tableNameErrors } from './table-names/table-names.mjs'
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url))
 
@@ -60,7 +61,7 @@ const PER_FILE = [
   inlineIconErrors,
 ]
 
-export function conventionErrors({ files, read, domains }) {
+export function conventionErrors({ files, read, domains, pluralTables = [] }) {
   const scanned = files.filter((path) => /\.(ts|tsx|mjs|css)$|\/package\.json$/.test(path))
 
   return [
@@ -69,6 +70,7 @@ export function conventionErrors({ files, read, domains }) {
     ...hookMirrorErrors(files),
     ...layerFolderErrors(files),
     ...selfImportErrors({ files, read }),
+    ...tableNameErrors({ files, read, exceptions: pluralTables }),
     ...scanned.flatMap((path) => {
       const text = read(path)
 
@@ -93,6 +95,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     files,
     read: (path) => readFileSync(`${ROOT}${path}`, 'utf8'),
     domains,
+    pluralTables: PLURAL_TABLES,
   })
 
   for (const error of errors) console.error(error)

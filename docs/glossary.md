@@ -88,7 +88,7 @@ A business context with its own rules and vocabulary and a living spec: `access`
 
 ### support label
 
-An `area:` label without a living spec that only filters the board: `platform` (code structure, infrastructure), `harness` (how we work: flow, agents, hooks, `pnpm work`), `content`, `backoffice`. GitHub: labels `area:platform`, `area:harness`, `area:content`, `area:backoffice`. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
+An `area:` label without a living spec that only filters the board: `platform` (code structure, infrastructure), `harness` (how we work: flow, agents, hooks, `pnpm work`), `content`, `backoffice`, `ganado` (the PRDs of the Ganado module, G1 to G7, and their tickets). GitHub: labels `area:platform`, `area:harness`, `area:content`, `area:backoffice`, `area:ganado`. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ### PRD
 

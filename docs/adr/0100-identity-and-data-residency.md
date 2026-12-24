@@ -77,6 +77,10 @@ Everything that stores data lives in the EU from day one, on staging and product
 
 The MVP, both phases included, stays at 0 € on `workers.dev` ([ADR-0065](0065-zero-spend-and-free-tier-limits.md)). The domain is bought when the pilot starts, as [ADR-0014](0014-buying-a-domain-is-a-config-change.md) says ("before having real customers"); what to turn on and when is still to be written in `docs/platform.md`, by issue 472 (paid-services sequence).
 
+## Updates
+
+- 2026-12-22 (the person, note 620: «Llamarlos fase 3»): **our own login comes after Ganado**. Point 4 put it "before the first business module and before the pilot"; the first half is replaced by the three phases of [ADR-0094](0094-product-prds-and-order.md): Ganado is phase 2 and our own login (PRD 474) is phase 3, still before the pilot. The rest of point 4 stands. In point 6, "both phases" of the MVP are now the three.
+
 ## Consequences
 
 - PRD 474 ("Login propio") and PRD 475 ("Ganado") are in the MVP before "Salida a producción" (PRD 383), which no longer holds WorkOS Production ([ADR-0094](0094-product-prds-and-order.md)). `docs/product/vision.md` mirrors the order.
