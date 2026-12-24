@@ -112,7 +112,8 @@ describe('AutoField with suggestions', () => {
   })
 
   it('shows what was saved when the screen keeps it written another way', async () => {
-    const { input } = setup({ status: 'saved', value: 'Sede' })
+    const { input, onSave } = setup({ status: 'saved', value: 'Sede' })
+    act(() => input.focus())
     fireEvent.change(input, { target: { value: 'sede' } })
 
     await act(async () => {
@@ -120,6 +121,8 @@ describe('AutoField with suggestions', () => {
     })
 
     expect(input.value).toBe('Sede')
+    expect(document.activeElement).not.toBe(input)
+    expect(onSave).toHaveBeenCalledOnce()
     expect(screen.queryByRole('button', { name: 'Guardar' })).toBeNull()
   })
 

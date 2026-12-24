@@ -49,7 +49,7 @@ function EditableAutoField({
   const saving = useRef(false)
   // The last text typed (null after Esc): an answer that finds it changed leaves the person's edit alone.
   const latest = useRef<string | null>(null)
-  const escaping = useRef(false)
+  const leaving = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const mounted = useMounted()
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -58,7 +58,7 @@ function EditableAutoField({
   const saved = pending ? pending.to : value
   const shown = draft ?? saved
   const dirty = normalize(shown) !== normalize(saved)
-  // What a blur that Enter causes must already compare against: the closure's `saved` is the old one.
+  // What a commit must already compare against: the closure's `saved` is the old one.
   const current = useRef(saved)
   current.current = saved
   // Typed and not saved: closing the record around it asks first.
@@ -67,6 +67,13 @@ function EditableAutoField({
   // A refused value shows only ✕.
   let keys: 'none' | 'discard' | 'both' = 'none'
   if (showKeys) keys = error ? 'discard' : 'both'
+
+  // Out of the field without the save that leaving it does: its text may be saved written another way.
+  const leave = (field: HTMLInputElement | null) => {
+    leaving.current = true
+    field?.blur()
+    leaving.current = false
+  }
 
   const commit = async (raw: string, fromEnter: boolean) => {
     if (saving.current) return
@@ -114,7 +121,7 @@ function EditableAutoField({
     }
     setDraft(null)
     setError(null)
-    if (result.status === 'saved' && fromEnter) input.current?.blur()
+    if (result.status === 'saved' && fromEnter) leave(input.current)
   }
 
   // Esc and ✕: back to what is saved, saving nothing; the blur that follows is not a leave that saves.
@@ -122,9 +129,7 @@ function EditableAutoField({
     setDraft(null)
     setError(null)
     latest.current = null
-    escaping.current = true
-    field.blur()
-    escaping.current = false
+    leave(field)
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -156,7 +161,7 @@ function EditableAutoField({
           keys,
           onKeyDown,
           onBlur: (event: FocusEvent<HTMLInputElement>) => {
-            if (escaping.current) return
+            if (leaving.current) return
             if (leavesToQuestion(event)) return
             void commit(event.currentTarget.value, false)
           },
