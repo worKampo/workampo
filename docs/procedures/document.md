@@ -16,6 +16,10 @@ The approved examples, the diff, the living-spec diff, the UI section and its ap
 - **Help** ([ADR-0025](../adr/0025-user-help-with-starlight.md)) and **changelog entry** in customer language ([ADR-0026](../adr/0026-user-changelog.md)). Skip until the app that hosts them exists, and say so.
 - **Screenshots** ([ADR-0028](../adr/0028-images-in-documentation.md)). Skip until `pnpm docs:screenshots` exists, and say so.
 
+## Help drafts
+
+Each PRD with screens ends with a draft of its help in Spanish, in the `prototype` (note 631): the ticket `Borrador de ayuda: <PRD>`, labelled `owner:product`, which the product session writes, not a coder session ([slice-prd](slice-prd.md#produces)). The final help (ticket 440) starts from those drafts: it polishes them if needed, moves them to the help app and translates them.
+
 ## Never
 
 - Add or change a rule in the living spec: that is the test designer's diff from approved examples.

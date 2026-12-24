@@ -1,8 +1,16 @@
 import { writeProblems } from '../issue/write-rules/write-rules.mjs'
 import { laneOfPrd, readPrdLane } from '../lanes/lanes.mjs'
-import { readSubIssues } from '../order/order.sub-issues.mjs'
+import {
+  isDeliveryOpen,
+  PRODUCT_LABEL,
+  readSubIssues,
+  waitsOnlyForProduct,
+} from '../order/order.sub-issues.mjs'
 import { readMilestone, readOpenBlockers, readOpenPrds } from '../order/readers/readers.mjs'
 import { openPrOf, openPrsArgs } from '../parts/parts.mjs'
+
+// A `parallel` ticket fills a wait of the main one: it may leave the order of the chain (note 631).
+const PARALLEL_LABEL = 'parallel'
 
 const list = (numbers) => numbers.map((n) => `#${n}`).join(', ')
 
@@ -47,13 +55,35 @@ export function checkLane(io, { number, parent, folders, config }) {
     )
 }
 
+/** Refuses a ticket of the product session (note 631): it has no coder session, branch nor PR. */
+export function checkOwner({ number, labels }) {
+  if (labels.some((label) => label.name === PRODUCT_LABEL))
+    throw new Error(
+      `Refused: #${number} is a ticket of the product session (${PRODUCT_LABEL}): it has no coder session, branch nor PR, and product closes it with pnpm work close ${number} (docs/procedures/work.md#who-does-a-ticket).`,
+    )
+}
+
+// The open blockers of a PRD that hold it. One that waits only for the product session does not
+// (note 631), but what blocks that one still does. `isPrd` tells the open PRDs of the lane.
+function holdingBlockers(io, { config, prd, isIgnored, isPrd, seen = new Set([prd]) }) {
+  return readOpenBlockers(io, { config, number: prd }).flatMap((m) => {
+    if (seen.has(m) || isIgnored(m)) return []
+    seen.add(m)
+    return isPrd(m) && waitsOnlyForProduct(readSubIssues(io, { config, prd: m }))
+      ? holdingBlockers(io, { config, prd: m, isIgnored, isPrd, seen })
+      : [m]
+  })
+}
+
 // The problems of starting `number` now (ADR-0094); a PRD in work.unorderedPrds is outside the chain.
 // The chain is the lane's: a blocker that is an open PRD of the other lane does not count.
+// { own, chain, milestone }: a `parallel` ticket skips only those of the chain.
 function orderProblems(io, { number, parent, config }) {
-  const problems = readOpenBlockers(io, { config, number }).map(
+  const own = readOpenBlockers(io, { config, number }).map(
     (m) => `#${number} is blocked by #${m} (open)`,
   )
-  if (!parent) return problems
+  const chain = []
+  if (!parent) return { own, chain, milestone: [] }
   const unordered = config.work.unorderedPrds
   let open = null
   const openPrds = () => {
@@ -61,15 +91,15 @@ function orderProblems(io, { number, parent, config }) {
     return open
   }
   if (!unordered.includes(parent)) {
-    const blockers = readOpenBlockers(io, { config, number: parent })
-    const lane = blockers.length
-      ? readPrdLane(io, { config, prd: parent, openPrds: openPrds() })
-      : null
-    for (const m of blockers) {
-      const blocker = openPrds().find((p) => p.number === m)
-      if (blocker && laneOfPrd(blocker) !== lane) continue
-      problems.push(`PRD #${parent} is blocked by #${m} (open)`)
+    let lane = null
+    const openPrd = (m) => openPrds().find((p) => p.number === m)
+    const isIgnored = (m) => {
+      lane ??= readPrdLane(io, { config, prd: parent, openPrds: openPrds() })
+      return openPrd(m) !== undefined && laneOfPrd(openPrd(m)) !== lane
     }
+    const isPrd = (m) => openPrd(m) !== undefined
+    for (const m of holdingBlockers(io, { config, prd: parent, isIgnored, isPrd }))
+      chain.push(`PRD #${parent} is blocked by #${m} (open)`)
     const subs = readSubIssues(io, { config, prd: parent })
     const at = subs.findIndex((s) => s.number === number)
     if (at === -1)
@@ -79,46 +109,59 @@ function orderProblems(io, { number, parent, config }) {
     const isWaiting = waitingReader(io, config)
     const earlier = subs
       .slice(0, Math.max(at, 0))
-      .filter((s) => s.state === 'open')
+      .filter(isDeliveryOpen)
       .filter((s) => !isWaiting(s.number))
     if (earlier.length)
-      problems.push(
+      chain.push(
         `earlier sub-issues of PRD #${parent} are open: ${list(earlier.map((s) => s.number))}`,
       )
   }
-  const milestone = readMilestone(io, { config, prd: parent })
+  const milestone = []
   // Global, not per lane: the milestone rule is not part of the chain.
   const all = openPrds()
-  if (milestone === 'Post-MVP') {
+  if (readMilestone(io, { config, prd: parent }) === 'Post-MVP') {
     const mvp = all
       .filter((p) => p.milestone?.title === 'MVP' && !unordered.includes(p.number))
       .map((p) => p.number)
     if (mvp.length)
-      problems.push(`PRD #${parent} is Post-MVP while MVP PRDs are open: ${list(mvp)}`)
+      milestone.push(`PRD #${parent} is Post-MVP while MVP PRDs are open: ${list(mvp)}`)
   }
-  return problems
+  return { own, chain, milestone }
 }
 
 /**
- * Refuses a ticket that is out of order unless --out-of-order gives a reason. Returns a function
- * that writes the issue comment of that reason (a no-op when nothing was skipped); call it once
- * the other checks passed.
+ * Refuses a ticket that is out of order unless --out-of-order gives a reason; a `parallel` one skips
+ * the order of the chain without it, never its own blockers nor the milestone rule. Returns a function
+ * that says what was skipped, or writes the issue comment of that reason (a no-op when nothing was
+ * skipped); call it once the other checks passed.
  */
-export function checkOrder(io, { number, parent, args, config, act }) {
+export function checkOrder(io, { number, parent, labels, args, config, act }) {
   if (!parent)
     io.warn(
       `#${number} has no parent PRD: its order is not checked; place it with pnpm work sub-issue <prd> ${number} (ADR-0094)`,
     )
-  let problems
+  let found
   try {
-    problems = orderProblems(io, { number, parent, config })
+    found = orderProblems(io, { number, parent, config })
   } catch (error) {
     throw new Error(`Refused: the order of #${number} cannot be checked: ${error.message}`)
   }
+  const isParallel = labels.some((label) => label.name === PARALLEL_LABEL)
+  const skipped = isParallel ? found.chain : []
+  const problems = [...found.own, ...(isParallel ? [] : found.chain), ...found.milestone]
+  const sayParallel = () => {
+    if (skipped.length)
+      io.log(
+        `#${number} is ${PARALLEL_LABEL}: it starts out of order:\n${skipped.map((p) => `- ${p}`).join('\n')}`,
+      )
+  }
   const reason = args.outOfOrder
   if (!problems.length) {
-    if (reason) io.log(`#${number} is in order: --out-of-order is not needed.`)
-    return () => {}
+    if (reason)
+      io.log(
+        `#${number} is ${skipped.length ? PARALLEL_LABEL : 'in order'}: --out-of-order is not needed.`,
+      )
+    return sayParallel
   }
   if (!reason)
     throw new Error(
@@ -128,8 +171,9 @@ export function checkOrder(io, { number, parent, args, config, act }) {
   const hits = writeProblems(reason)
   if (hits.length) throw new Error(`Refused: the --out-of-order reason: ${hits.join('; ')}`)
   const date = io.now().toISOString().slice(0, 10)
-  const body = `## Out of order (${date})\n\nStarted out of order: ${reason}\n\nSkipped:\n${problems.map((p) => `- ${p}`).join('\n')}\n`
-  return () =>
+  const body = `## Out of order (${date})\n\nStarted out of order: ${reason}\n\nSkipped:\n${[...skipped, ...problems].map((p) => `- ${p}`).join('\n')}\n`
+  return () => {
+    sayParallel()
     act(
       'gh',
       ['issue', 'comment', String(number), '--repo', config.github.repository, '--body-file', '-'],
@@ -137,4 +181,5 @@ export function checkOrder(io, { number, parent, args, config, act }) {
         input: body,
       },
     )
+  }
 }
