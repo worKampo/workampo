@@ -4,7 +4,7 @@ import { shellApi } from '../workspace.route.test-support'
 type Row = Record<string, unknown>
 
 const row = (over: Row & { id: string; parentId: string | null; name: string }): Row => ({
-  kind: over.parentId ? 'Sede' : '',
+  kind: over.parentId ? 'site' : 'company',
   code: null,
   isActive: true,
   isRoot: over.parentId === null,
@@ -19,7 +19,7 @@ const row = (over: Row & { id: string; parentId: string | null; name: string }):
 export const NORTHWIND_TREE = [
   row({ id: 'root', parentId: null, name: 'Northwind Logistics', manage: false }),
   row({ id: 'norte', parentId: 'root', name: 'Sede Norte' }),
-  row({ id: 'almacen', parentId: 'norte', name: 'Almacén Norte', kind: 'Área' }),
+  row({ id: 'almacen', parentId: 'norte', name: 'Almacén Norte', kind: 'area' }),
   row({ id: 'sur', parentId: 'root', name: 'Sede Sur' }),
 ]
 
@@ -75,7 +75,7 @@ export function structureApi({
         items,
         total: units.length,
         counts: { active: units.length, noAdmin: units.length, off: 0, all: units.length },
-        kinds: ['Sede', 'Área'],
+        kinds: ['site', 'area', 'Zona'],
         scope,
       })
     }

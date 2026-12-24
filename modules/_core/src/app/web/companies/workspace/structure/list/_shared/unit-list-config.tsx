@@ -3,6 +3,7 @@ import type { ListConfig } from '@workampo/ui/data'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { UnitList, UnitRow } from '#app/use-cases/companies/units/units.types'
+import { useKindName } from '../../../_shared/use-kind-name'
 import { adminOf, stateTest } from '../unit-filters/unit-filters'
 import { UnitCell } from './unit-cell'
 import { UnitRowMenu } from './unit-row-menu'
@@ -30,6 +31,7 @@ type Handlers = {
 // API and the person's scope.
 export function useUnitListConfig(units: UnitList, handlers: Handlers): ListConfig<UnitRow> {
   const { t } = useTranslation('structure')
+  const nameOf = useKindName()
   const { onOpen, onAddInside, onMove, onDeactivate, onReactivate } = handlers
   const sees = units.scope.manageAnywhere || units.scope.branch !== null
 
@@ -56,7 +58,7 @@ export function useUnitListConfig(units: UnitList, handlers: Handlers): ListConf
         {
           id: 'kind',
           label: t('list.filter_kind'),
-          options: units.kinds.map((kind) => ({ value: kind, label: kind })),
+          options: units.kinds.map((kind) => ({ value: kind, label: nameOf(kind) })),
           of: (row) => row.kind,
         },
         {
@@ -139,5 +141,5 @@ export function useUnitListConfig(units: UnitList, handlers: Handlers): ListConf
     }
 
     return config
-  }, [units, sees, t, onOpen, onAddInside, onMove, onDeactivate, onReactivate])
+  }, [units, sees, t, nameOf, onOpen, onAddInside, onMove, onDeactivate, onReactivate])
 }

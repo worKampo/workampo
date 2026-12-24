@@ -6,8 +6,9 @@ import { HighlightedText } from '../../../../../_shared/layout/_shared/highlight
 import { NameLink } from '../../../../../_shared/layout/_shared/name-link'
 import { Row } from '../../../../../_shared/layout/_shared/row'
 import { Stack } from '../../../../../_shared/layout/_shared/stack'
+import { useKindName } from '../../../_shared/use-kind-name'
+import { kindIcon } from '../../_shared/kind-icon'
 import { unitStatus } from '../unit-status/unit-status'
-import { kindIcon } from './kind-icon'
 
 // A unit's row: its avatar, its name (the link that opens the record) with its badges, and a line with who reaches it.
 // The company's own row is not a record: it is a line of the tree, with no link.
@@ -23,6 +24,7 @@ export function UnitCell({
   onOpen: (id: string) => void
 }) {
   const { t } = useTranslation('structure')
+  const nameOf = useKindName()
   const people = row.people
   const peopleText = (count: number) =>
     count === 0 ? t('list.people_nobody') : t('list.people', { count })
@@ -54,7 +56,7 @@ export function UnitCell({
               <HighlightedText text={row.name} query={query} />
             </NameLink>
           )}
-          {!row.isRoot && <Badge icon={kindIcon(row.kind)}>{row.kind}</Badge>}
+          {!row.isRoot && <Badge icon={kindIcon(row.kind)}>{nameOf(row.kind)}</Badge>}
           {status === 'off' && <Badge>{t('list.state_off')}</Badge>}
           {status === 'noAdmin' && <Badge tone="warn">{t('list.no_admin')}</Badge>}
         </Row>

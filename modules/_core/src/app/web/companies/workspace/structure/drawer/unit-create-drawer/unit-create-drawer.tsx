@@ -8,6 +8,7 @@ import {
   RouteDrawer,
   useRouteDrawer,
 } from '../../../../../_shared/drawer/route-drawer/route-drawer'
+import { useKindField } from '../../_shared/use-kind-field/use-kind-field'
 import { placeButton, placeName, placeOptions } from '../../unit-tree/unit-tree'
 import { KIND_INPUT_MAX, NAME_INPUT_MAX } from './unit-create-drawer.input-limits'
 import { useCreateUnitForm } from './unit-create-drawer.use-create-unit-form'
@@ -68,10 +69,12 @@ function CreateForm({
   const { t } = useTranslation('structure')
   const { form, submit, parentId, setParentId, isPending, dirty, fieldError } = useCreateUnitForm({
     slug,
+    units,
     firstParent,
     locked,
     onCreated,
   })
+  const { suggestionsIn } = useKindField(units)
 
   return (
     <RouteDrawer
@@ -113,7 +116,7 @@ function CreateForm({
                 <SuggestInput
                   control={control}
                   value={field.value}
-                  suggestions={units.kinds}
+                  suggestions={suggestionsIn(parentId)}
                   maxLength={KIND_INPUT_MAX}
                   readOnly={locked}
                   onChange={field.onChange}
