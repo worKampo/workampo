@@ -962,7 +962,7 @@ Rule: En la ficha de una unidad que ya existe, el nombre y el tipo se guardan ca
     Then veo el aviso "Tipo guardado"
     And "Departamento" sale entre las sugerencias del tipo en las demás fichas
 
-@wip(#617)
+@issue(#617)
 Rule: El tipo se edita en la ficha con los mismos controles que el nombre y además se puede elegir de una lista que el nombre no tiene: los tipos del core que pueden ir ahí y, detrás, los propios que ya usa la empresa
 
   @id:companies-613-7
@@ -980,7 +980,7 @@ Rule: El tipo se edita en la ficha con los mismos controles que el nombre y adem
     And si pulso Esc con la lista abierta, el primero solo cierra la lista y el segundo vuelve a "Sede"
     And si el tipo escrito no vale, se queda en el campo con su error
 
-@wip(#617)
+@issue(#617)
 Rule: Todas las empresas tienen cinco tipos de unidad del core, Sede, Área, Equipo, Edificio y Almacén, cada uno con su icono y traducido; un tipo propio también vale, sin icono y como se escribió
 # En inglés: Site, Area, Team, Building y Warehouse. En catalán: Seu, Àrea, Equip, Edifici y Magatzem.
 # Un tipo del core se reconoce escrito en cualquiera de los tres idiomas, sin contar mayúsculas, tildes ni espacios alrededor. También si se guardó por su nombre antes de existir esta regla.
@@ -1004,7 +1004,7 @@ Rule: Todas las empresas tienen cinco tipos de unidad del core, Sede, Área, Equ
     Then su fila muestra "Departamento", sin icono, en cualquier idioma
     And "Departamento" sale en la lista detrás de los del core
 
-@wip(#617)
+@issue(#617)
 Rule: Cada tipo del core solo puede ir en ciertos sitios, y se comprueba al crear la unidad y al cambiar su tipo
 # La Sede solo cuelga de la empresa. El Edificio, de la empresa, de una Sede o de un Área. Área, Equipo y Almacén, de cualquier unidad.
 # Dentro de una unidad de tipo propio va cualquiera menos la Sede. Un tipo propio va en cualquier sitio.
@@ -1535,7 +1535,7 @@ Rule: La página Historial y su entrada en el menú son de los propietarios y de
     When abro la dirección de Empresa › Historial
     Then veo la página «Sin acceso»
 
-@wip(#617)
+@issue(#617)
 Rule: Cada cambio se abre en una ficha de solo lectura, que dice quién, sobre qué, dónde, qué cambió y a quién afecta
 # Se abre al pulsar la fila, que queda marcada, o la acción, y va en la dirección (`?entry=`), así que se puede compartir. El título es la acción.
 # Cuándo: la fecha y hora exactas, con el tiempo que ha pasado en el tooltip. Dónde: la ruta entera de cada unidad que toca, sin «Toda la empresa» delante, con los nombres y la ruta de entonces (las entradas escritas antes de guardar la ruta, en el orden del árbol de hoy); «Toda la empresa» si es la empresa entera.
