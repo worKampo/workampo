@@ -63,6 +63,26 @@ test('every module is read, wherever its table is and however the call is writte
   assert.equal(check(texts).length, 4)
 })
 
+test('a call through an alias of sqliteTable is read', () => {
+  const text = `import { sqliteTable as defineTable, text } from 'drizzle-orm/sqlite-core'
+export const invitations = defineTable('core_invitations', { id: text() })`
+
+  assert.equal(check({ [GLOBAL]: text }).length, 1)
+})
+
+test('a comment or a string that names a table is not a table', () => {
+  const rest = `// sqliteTable('core_users', {})
+/* sqliteTable('core_users', {}) */
+const example = "sqliteTable('core_users', {})"`
+  const texts = { [GLOBAL]: `${table('core_user')}${rest}` }
+
+  assert.deepEqual(check(texts), [])
+
+  const errors = check(texts, ['core_users'])
+  assert.equal(errors.length, 1)
+  assert.match(errors[0], /"core_users" is no longer in the schema/)
+})
+
 test('a listed table may stay plural until it is renamed; then it leaves the list', () => {
   const texts = { [GLOBAL]: table('core_users') }
 

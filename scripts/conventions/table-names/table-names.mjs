@@ -1,7 +1,8 @@
+import ts from 'typescript'
+
 // No table name carries a plural (ADR-0098 §5, note 657): read from the Drizzle schema of each module.
 // Every code file of a module, not only its schema folder: a table declared elsewhere does not escape.
 const MODULE_FILE = /^modules\/[^/]+\/src\/(?!.*\.(?:test|test-support)\.ts$).+\.ts$/
-const TABLE_NAME = /\bsqliteTable\(\s*(['"`])([^'"`]+)\1/g
 // Singular words that end in "s": access, address; analysis, diagnosis; and these. A new one goes here.
 const SINGULAR_IN_S = /(?:ss|sis|^(?:alias|bonus|census|news|series|species|status|virus))$/
 const PLURAL_WITHOUT_S = /^(?:people|children)$/
@@ -32,10 +33,30 @@ export const PLURAL_TABLES = [
 const isPlural = (word) =>
   PLURAL_WITHOUT_S.test(word) || (word.endsWith('s') && !SINGULAR_IN_S.test(word))
 
+// The names given to `sqliteTable`, also through an alias of its import. Read from the syntax tree: a
+// comment or a string that looks like a call is not a table.
+function tableNames(text) {
+  if (!text.includes('sqliteTable')) return []
+  const calls = new Set(['sqliteTable'])
+  const names = []
+  const visit = (node) => {
+    if (ts.isImportSpecifier(node) && node.propertyName?.text === 'sqliteTable')
+      calls.add(node.name.text)
+    if (ts.isCallExpression(node) && calls.has(node.expression.getText())) {
+      const [name] = node.arguments
+      if (name && ts.isStringLiteralLike(name)) names.push(name.text)
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(ts.createSourceFile('schema.ts', text, ts.ScriptTarget.Latest, true))
+
+  return names
+}
+
 export function tableNameErrors({ files, read, exceptions }) {
   const tables = files
     .filter((path) => MODULE_FILE.test(path))
-    .flatMap((path) => [...read(path).matchAll(TABLE_NAME)].map(([, , name]) => ({ path, name })))
+    .flatMap((path) => tableNames(read(path)).map((name) => ({ path, name })))
   const names = new Set(tables.map(({ name }) => name))
 
   return [
