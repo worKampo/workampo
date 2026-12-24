@@ -21,13 +21,17 @@ const ACTION = sql.raw('INDEXED BY idx_core_audit_events__tenant_id_action_creat
 const REQUEST = sql.raw('INDEXED BY idx_core_audit_events__tenant_id_request_id')
 const UNIT = sql.raw('INDEXED BY idx_core_audit_event_units__tenant_id_unit_id_created_at')
 
+// How deep a path is; null for no path.
+const depthOf = (path: SQL) =>
+  sql<number | null>`length(${path}) - length(replace(${path}, '/', ''))`.as('depth')
+
 const touchedColumns = {
   eventId: sql<string>`u.event_id`.as('event_id'),
   id: sql<string>`u.unit_id`.as('unit_id'),
   name: sql<string | null>`u.unit_name`.as('unit_name'),
   isDirect: sql<number>`u.is_direct`.as('is_direct'),
   // How deep it is in the tree today: null when it is not there any more.
-  depth: sql<number | null>`length(t.path) - length(replace(t.path, '/', ''))`.as('depth'),
+  depth: depthOf(sql`t.path`),
 }
 
 const touchedBy = (page: SQL): SQL => sql`(${page}) e
@@ -76,7 +80,12 @@ export async function historyRepo(env: { DB_GLOBAL: D1Database }, shardId: strin
           .select({ ...entryColumns, actorId: sql<string>`e.actor_id`.as('actor_id') })
           .from(sql`(${page}) e`),
         db
-          .select({ ...touchedColumns, path: sql<string | null>`u.unit_path`.as('unit_path') })
+          .select({
+            ...touchedColumns,
+            // As deep as it was then, so its units keep their order too.
+            depth: depthOf(sql`coalesce(u.unit_path, t.path)`),
+            path: sql<string | null>`u.unit_path`.as('unit_path'),
+          })
           .from(touchedBy(page))
           .where(
             sql`u.tenant_id = ${tenantId} AND (e.id = ${id} OR u.is_direct = 1 OR instr(e.changes, u.unit_id) > 0)`,

@@ -18,9 +18,12 @@ async function record({ person, company }: By, id: string) {
   return response.json<EntryRecord>()
 }
 
-// The paths by their names, in a stable order: what order the units of an entry come in is not of these tests.
-const namesOf = ({ paths }: EntryRecord) =>
-  paths.map((path) => path.map((unit) => unit.name).join(' › ')).sort()
+// The paths by their names, in the order the record gives them.
+const inOrder = ({ paths }: EntryRecord) =>
+  paths.map((path) => path.map((unit) => unit.name).join(' › '))
+
+// In a stable order, for the tests that are not about it.
+const namesOf = (read: EntryRecord) => inOrder(read).sort()
 
 async function moved(units: Moving, { id, to }: { id: string; to: string }) {
   expect((await units.move(id, to)).status).toBe(200)
@@ -64,6 +67,23 @@ describe('the path of a unit in the record of an entry', () => {
     await moved(units, { id: tree.almacenNorte.id, to: tree.sedeSur.id })
 
     expect(namesOf(await record({ person: owner, company }, id))).toEqual([
+      'Sede Norte',
+      'Sede Norte › Almacén Norte',
+      'Sede Norte › Oficina Norte',
+    ])
+  })
+
+  it('@id:companies-646-2 keeps the units of an entry in the order they had, after one of them moves up', async () => {
+    const { company, tree, activation, units, owner } = await northwind()
+    expect((await activation.deactivate(tree.sedeNorte.id)).status).toBe(200)
+    const { id } = onlyEntry(await entriesOf(company.id), 'core.units.deactivated')
+
+    expect((await activation.reactivate(tree.sedeNorte.id)).status).toBe(200)
+    expect((await activation.reactivate(tree.oficinaNorte.id)).status).toBe(200)
+    // Today it is less deep than «Almacén Norte», which was beside it.
+    await moved(units, { id: tree.oficinaNorte.id, to: tree.root.id })
+
+    expect(inOrder(await record({ person: owner, company }, id))).toEqual([
       'Sede Norte',
       'Sede Norte › Almacén Norte',
       'Sede Norte › Oficina Norte',

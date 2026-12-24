@@ -1499,7 +1499,7 @@ Rule: La página Historial y su entrada en el menú son de los propietarios y de
     When abro la dirección de Empresa › Historial
     Then veo la página «Sin acceso»
 
-@issue(#596)
+@issue(#646)
 Rule: Cada cambio se abre en una ficha de solo lectura, que dice quién, sobre qué, dónde, qué cambió y a quién afecta
 # Se abre al pulsar la fila, que queda marcada, o la acción, y va en la dirección (`?entry=`), así que se puede compartir. El título es la acción.
 # Cuándo: la fecha y hora exactas, con el tiempo que ha pasado en el tooltip. Dónde: la ruta entera de cada unidad que toca, sin «Toda la empresa» delante, con los nombres y la ruta de entonces (las entradas escritas antes de guardar la ruta, en el orden del árbol de hoy); «Toda la empresa» si es la empresa entera.
@@ -1531,7 +1531,7 @@ Rule: Cada cambio se abre en una ficha de solo lectura, que dice quién, sobre q
 
 @issue(#646)
 Rule: La ficha enseña la ruta que tenía cada unidad al escribir la entrada, aunque después cambie el árbol
-# Cada entrada guarda la ruta de cada unidad tal como queda con el cambio: un movimiento guarda la de destino.
+# Cada entrada guarda la ruta de cada unidad tal como queda con el cambio: un movimiento guarda la de destino. Si toca varias, su orden en la ficha también es el de entonces.
 # Las entradas escritas antes no la tienen guardada y siguen saliendo en el orden del árbol de hoy.
 
   @id:companies-646-1
