@@ -1,10 +1,11 @@
 import type { TFunction } from 'i18next'
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
+import type { AuditUndo } from '#domain/_shared/audit-event/audit-event'
 import { coreAuditEvents } from '#module'
 
 export type T = TFunction<'history'>
 type Unit = HistoryEntry['units'][number]
-type Texts = Record<string, { textKey: string } | undefined>
+type Texts = Record<string, { textKey: string; undo: AuditUndo } | undefined>
 
 const AREAS = {
   support: 'areas.support',
@@ -13,15 +14,25 @@ const AREAS = {
   'core.units': 'areas.units',
 } as const
 
+// Only the names listed count, not what every object has (`toString`): the address brings actions and areas too.
+const eventOf = (action: string) =>
+  Object.hasOwn(coreAuditEvents, action) ? (coreAuditEvents as Texts)[action] : undefined
+
 // The short verb of what was done, the text the event's module declares. An event no module declares any more (or not
-// yet in this version of the web) still has its line. The address brings actions and areas too: only the names listed
-// count, not what every object has (`toString`).
+// yet in this version of the web) still has its line.
 export function actionText(t: T, action: string): string {
-  const event = Object.hasOwn(coreAuditEvents, action)
-    ? (coreAuditEvents as Texts)[action]
-    : undefined
+  const event = eventOf(action)
 
   return event ? t(event.textKey as 'events.unit_moved') : t('events.other')
+}
+
+// The verb of an entry: one that undid another says that.
+export function entryText(t: T, { action, undoes }: Pick<HistoryEntry, 'action' | 'undoes'>) {
+  const undo = undoes && eventOf(action)?.undo
+
+  return undo && undo.from !== 'nowhere'
+    ? t(undo.textKey as 'events.unit_moved')
+    : actionText(t, action)
 }
 
 export function areaText(t: T, area: string): string {

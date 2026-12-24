@@ -24,6 +24,8 @@ const COMPANIES_ERROR_STATUS: Record<CompaniesErrorCode, number> = {
   'companies.role_not_held': 403,
   'companies.member_leaving': 409,
   'companies.already_member': 409,
+  'companies.change_superseded': 409,
+  'companies.change_not_undoable': 409,
 }
 
 // The one error class of the companies domain: the code tells the cases apart.

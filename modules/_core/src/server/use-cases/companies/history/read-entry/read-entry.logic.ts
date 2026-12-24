@@ -1,19 +1,21 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { unitPaths } from '#domain/companies/history/unit-paths/unit-paths'
+import type { MemberAccess } from '#domain/companies/permissions/can/can'
 import { historyRepo } from '../../_repo/history/history.d1.repo'
 import { supportHistoryRepo } from '../../_repo/history/support-history.d1.repo'
 import { CompaniesError } from '../../errors'
 import type { CompanyVariables } from '../../require-member.middleware'
 import { type Entry, entryView, type HistoryUnit, type Names } from '../_shared/history-entry.logic'
 import { namesOf } from '../_shared/history-names.logic'
+import { canUndo } from '../_shared/undoable.logic'
 
 type Company = CompanyVariables['company']
 
 // One entry with the path of each unit it touches and the other entries of its request. An entry that is not there
-// and another company's are the same 404.
+// and another company's are the same 404. `canUndo` is for whoever reads it, now.
 export async function readEntry(
   env: GlobalDbEnv,
-  { company, id }: { company: Company; id: string },
+  { company, access, id }: { company: Company; access: MemberAccess; id: string },
 ) {
   const { tenantId, shardId } = company
   const own = await (await historyRepo(env, shardId)).entry({ tenantId, id })
@@ -33,6 +35,7 @@ export async function readEntry(
 
   return {
     ...view,
+    canUndo: canUndo({ ...entry, access, ...own.undo }),
     // One for each of its units, in their order.
     paths: pathsOf(entry, { names, units: view.units, companyId: tenantId, own }),
     sameRequest: entries

@@ -99,7 +99,7 @@ export function Toast({
         <button
           type="button"
           onClick={action.onAction}
-          className="shrink-0 rounded-md px-1.5 py-0.5 font-medium underline underline-offset-2 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bg"
+          className="shrink-0 rounded-md px-1.5 py-0.5 font-medium pointer-coarse:-my-2.5 pointer-coarse:min-h-11 pointer-coarse:px-3 underline underline-offset-2 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bg"
         >
           {action.label}
         </button>

@@ -1,0 +1,67 @@
+import type { AutoFieldResult } from '@workampo/ui/forms'
+import { useTranslation } from 'react-i18next'
+import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
+import type { AuditUndo } from '#domain/_shared/audit-event/audit-event'
+import { coreAuditEvents } from '#module'
+import { useToast } from '../../../../_shared/toast/toast'
+import { useUndo } from '../undo.hook'
+
+// What a save answers: the entries it left in the history and, when it is kept written another way, the value. An API
+// older than this web (a rollback) answers no `changes`: it is saved all the same, with no «Deshacer».
+export type SavedDatum = { changes?: { id: string; action: string }[]; value?: string }
+
+type ErrorKey = ReturnType<typeof errorKeyOf>
+
+// The one way a datum that saves by itself is saved: it sends it, says how it went and, when the change it left can be
+// undone (module.ts), offers «Deshacer». `refusals` are the API's answers about the value: they stay in the field.
+export function useSavedDatum(slug: string) {
+  const { t } = useTranslation(['common', 'companies', 'access', 'api'])
+  const undo = useUndo(slug)
+  const toast = useToast()
+
+  return async ({
+    send,
+    saved,
+    refusals = [],
+    onUndone,
+  }: {
+    send: () => Promise<SavedDatum | { error: string }>
+    saved: string
+    refusals?: readonly ErrorKey[] | undefined
+    onUndone?: () => void
+  }): Promise<AutoFieldResult> => {
+    try {
+      const answer = await send()
+      if ('error' in answer) return { status: 'invalid', error: answer.error }
+      const change = answer.changes?.find(({ action }) => isUndoable(action))
+      toast({
+        tone: 'success',
+        text: saved,
+        ...(change && {
+          action: { label: t('undo.action'), onAction: () => void undo(change.id, onUndone) },
+        }),
+      })
+
+      return {
+        status: 'saved',
+        ...(answer.value !== undefined && { value: answer.value }),
+      }
+    } catch (error) {
+      const key = errorKeyOf(error)
+      if (refusals.includes(key)) return { status: 'invalid', error: t(key) }
+      toast({
+        tone: 'error',
+        text: key === 'api:errors.too_many_changes' ? t(key) : t('save.failed'),
+      })
+
+      return { status: 'failed' }
+    }
+  }
+}
+
+// One of a module this version of the web does not know yet offers nothing.
+function isUndoable(action: string): boolean {
+  const events: Record<string, { undo: AuditUndo }> = coreAuditEvents
+
+  return Object.hasOwn(events, action) && events[action]?.undo.from !== 'nowhere'
+}

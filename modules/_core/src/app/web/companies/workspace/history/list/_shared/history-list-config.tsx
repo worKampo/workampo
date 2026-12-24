@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
 import { NameLink } from '../../../../../_shared/layout/_shared/name-link'
-import { actionText, type T } from '../../../_shared/history-names'
+import { entryText, type T } from '../../../_shared/history-names'
 import { When } from '../../../_shared/when'
 import { Who } from '../../../_shared/who'
 import { AreaBadge } from '../../_shared/area-badge'
@@ -81,7 +81,7 @@ export function useHistoryListConfig({
           width: 200,
           cell: (entry) => (
             <NameLink href={hrefOf(entry.id)} onOpen={() => open(entry.id)} weight="medium">
-              {actionText(t, entry.action)}
+              {entryText(t, entry)}
             </NameLink>
           ),
         },

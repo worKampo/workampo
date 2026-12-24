@@ -17,6 +17,7 @@ import { personText, targetText, unitText } from '../../_shared/history-names'
 import { PersonAvatar } from '../../_shared/person-avatar'
 import { SupportBadge } from '../../_shared/support-badge'
 import { AreaBadge } from '../_shared/area-badge'
+import { RecordMore } from './record.more'
 
 // Who, when, about what and where. `paths` comes after the rest, with the record: until then, only the units.
 // A unit goes to its record in Estructura; a person has no page to go to yet.
@@ -31,6 +32,7 @@ export function RecordFacts({
 }) {
   const { t, i18n } = useTranslation('history')
   const { actor, target } = entry
+  const more = moreOf(entry)
   const date = new Date(entry.createdAt)
 
   return (
@@ -74,6 +76,7 @@ export function RecordFacts({
               ) : (
                 <RecordName>{targetText(t, target)}</RecordName>
               )}
+              <RecordMore slug={slug} person={more.person} unit={more.targetUnit} />
             </Row>
           ),
         },
@@ -103,6 +106,7 @@ function Places({
 }) {
   const { t } = useTranslation('history')
   const { units } = entry
+  const { placeUnit } = moreOf(entry)
   const company = useCompanyContext(slug)
   if (units.length === 0)
     return (
@@ -122,22 +126,33 @@ function Places({
   return (
     <Stack gap="links">
       {units.map((unit, index) => (
-        <RecordLink
-          key={unit.id}
-          path
-          to="/c/$slug/structure"
-          params={{ slug }}
-          search={{ unit: unit.id }}
-        >
-          <Crumbs
-            items={(paths?.[index] ?? [unit]).map((step) => ({
-              id: step.id,
-              image: <Avatar kind="company" name={step.name ?? undefined} size="sm" />,
-              name: unitText(t, step),
-            }))}
-          />
-        </RecordLink>
+        <Row key={unit.id} gap="xs">
+          <RecordLink path to="/c/$slug/structure" params={{ slug }} search={{ unit: unit.id }}>
+            <Crumbs
+              items={(paths?.[index] ?? [unit]).map((step) => ({
+                id: step.id,
+                image: <Avatar kind="company" name={step.name ?? undefined} size="sm" />,
+                name: unitText(t, step),
+              }))}
+            />
+          </RecordLink>
+          {unit === placeUnit && <RecordMore slug={slug} unit={unit} />}
+        </Row>
       ))}
     </Stack>
   )
+}
+
+// Whose history a record leads to: the person it is about, and the first unit it touches, beside the target when the
+// change is about that same unit and beside its path when not. A deleted account has nobody behind to look for, and the
+// whole company is the list itself.
+function moreOf({ target, units }: HistoryEntry) {
+  const unit = units.find(({ isRoot }) => !isRoot)
+  const isTarget = target.type === 'unit' && target.id === unit?.id
+
+  return {
+    person: target.type === 'member' && target.state !== 'deleted' ? target : undefined,
+    targetUnit: isTarget ? unit : undefined,
+    placeUnit: isTarget ? undefined : unit,
+  }
 }

@@ -81,6 +81,10 @@
     "unit_reactivated": "Reactivated the unit",
     "other": "Made another change"
   },
+  "undone": {
+    "unit_name": "Undid the name change",
+    "unit_kind": "Undid the type change"
+  },
   "person": {
     "card": "Summary of {{name}}",
     "loading": "Loading their details",
@@ -131,9 +135,12 @@
       "unit_moved_out": "Moved {{unit}} to the top level of the company.",
       "unit_deactivated": "Deactivated {{unit}}.",
       "unit_reactivated": "Reactivated {{unit}}.",
+      "undone_name": "Undid a change by {{person}}: the name is {{value}} again.",
+      "undone_kind": "Undid a change by {{person}}: {{unit}} is {{value}} again.",
       "other": "{{action}}: {{about}}."
     },
-    "more_about": "More changes to <name>{{person}}</name>",
-    "more_in": "More changes in <name>{{unit}}</name>"
+    "see_undone": "See the change it undid",
+    "more_about": "More changes to {{person}}",
+    "more_in": "More changes in {{unit}}"
   }
 }

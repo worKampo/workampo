@@ -12,19 +12,29 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-function Trigger({ tone, text }: { tone: 'success' | 'error'; text: string }) {
+type Action = { label: string; onAction: () => void }
+
+function Trigger({
+  tone,
+  text,
+  action,
+}: {
+  tone: 'success' | 'error'
+  text: string
+  action?: Action | undefined
+}) {
   const toast = useToast()
   return (
-    <button type="button" onClick={() => toast({ tone, text })}>
+    <button type="button" onClick={() => toast({ tone, text, ...(action && { action }) })}>
       {text}
     </button>
   )
 }
 
-function renderToast(tone: 'success' | 'error' = 'success') {
+function renderToast(tone: 'success' | 'error' = 'success', action?: Action) {
   render(
     <ToastProvider>
-      <Trigger tone={tone} text="Hecho" />
+      <Trigger tone={tone} text="Hecho" action={action} />
     </ToastProvider>,
   )
   fireEvent.click(screen.getByRole('button', { name: 'Hecho' }))
@@ -39,6 +49,20 @@ describe('the toast of the app', () => {
     expect(screen.getByRole('status', HIDDEN)).toBeTruthy()
 
     act(() => vi.advanceTimersByTime(4000))
+
+    expect(screen.queryByRole('status', HIDDEN)).toBeNull()
+  })
+
+  it('@id:companies-662-7 a success with something to press goes away after 8 s, and stays while held', () => {
+    renderToast('success', { label: 'Deshacer', onAction: () => {} })
+    const status = screen.getByRole('status', HIDDEN)
+
+    act(() => vi.advanceTimersByTime(7999))
+    fireEvent.pointerEnter(status)
+    act(() => vi.advanceTimersByTime(60_000))
+    expect(screen.getByRole('status', HIDDEN)).toBeTruthy()
+    fireEvent.pointerLeave(status)
+    act(() => vi.advanceTimersByTime(8000))
 
     expect(screen.queryByRole('status', HIDDEN)).toBeNull()
   })

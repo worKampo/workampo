@@ -17,7 +17,10 @@ type ChildProcess = {
 // A command line has a length limit on Windows.
 const BATCH = 20
 
-async function sql(command: string, database: 'global-local' | 'shard-1-local' = 'shard-1-local') {
+export async function sql(
+  command: string,
+  database: 'global-local' | 'shard-1-local' = 'shard-1-local',
+) {
   const { execFileSync }: ChildProcess = await import(CHILD_PROCESS)
   const { execPath }: { execPath: string } = await import(PROCESS)
   execFileSync(
@@ -102,53 +105,27 @@ export async function moveUnit(
   expect(moved.ok()).toBe(true)
 }
 
-const EVENT_COLUMNS =
+export const EVENT_COLUMNS =
   'id, tenant_id, actor_id, action, target_type, target_id, changes, consequences, request_id, created_at'
-const eventValues = (
+export const eventValues = (
   company: Company,
   {
     id,
     actorId,
     action,
     target,
-  }: { id: string; actorId: string; action: string; target: { type: string; id: string } },
-) =>
-  `'${id}', '${company.id}', '${actorId}', '${action}', '${target.type}', '${target.id}', '[]', '[]', 'request-${id}', '${new Date(Date.now() - 60_000).toISOString()}'`
-
-// Jonas removing someone, which no endpoint does yet (#414): the units are those of their roles, and those above.
-export async function insertRemoval(
-  company: Company,
-  {
-    actorId,
-    userId,
-    direct,
-    above,
+    consequences = [],
   }: {
+    id: string
     actorId: string
-    userId: string
-    direct: readonly { id: string; name: string }[]
-    above: readonly { id: string; name: string }[]
+    action: string
+    target: { type: string; id: string }
+    consequences?: readonly Consequence[] | undefined
   },
-) {
-  const id = crypto.randomUUID()
-  const at = new Date(Date.now() - 60_000).toISOString()
-  const rows = [
-    ...direct.map((unit) => ({ unitId: unit.id, name: `'${unit.name}'`, isDirect: 1 })),
-    ...above.map((unit) => ({ unitId: unit.id, name: `'${unit.name}'`, isDirect: 0 })),
-    { unitId: company.id, name: 'NULL', isDirect: 0 },
-  ]
-  const units = rows.map(
-    ({ unitId, name, isDirect }) =>
-      `('${id}', '${company.id}', '${unitId}', ${name}, ${isDirect}, '${at}')`,
-  )
-  const target = { type: 'member', id: userId }
-  await sql(
-    [
-      `INSERT INTO core_audit_events (${EVENT_COLUMNS}) VALUES (${eventValues(company, { id, actorId, action: 'core.members.removed', target })})`,
-      `INSERT INTO core_audit_event_units (event_id, tenant_id, unit_id, unit_name, is_direct, created_at) VALUES ${units.join(', ')}`,
-    ].join('; '),
-  )
-}
+) =>
+  `'${id}', '${company.id}', '${actorId}', '${action}', '${target.type}', '${target.id}', '[]', '${JSON.stringify(consequences)}', 'request-${id}', '${new Date(Date.now() - 60_000).toISOString()}'`
+
+export type Consequence = { userId: string; effect: 'gains' | 'loses'; roleKey: string }
 
 // Support entering the company with a reason, in the global database (no backoffice writes it yet). Its id.
 export async function insertSupportEntry(

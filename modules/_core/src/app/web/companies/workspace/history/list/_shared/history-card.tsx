@@ -4,7 +4,7 @@ import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/hist
 import { NameLink } from '../../../../../_shared/layout/_shared/name-link'
 import { Row } from '../../../../../_shared/layout/_shared/row'
 import { Stack } from '../../../../../_shared/layout/_shared/stack'
-import { actionText, personText, targetText } from '../../../_shared/history-names'
+import { entryText, personText, targetText } from '../../../_shared/history-names'
 import { PersonAvatar } from '../../../_shared/person-avatar'
 import { SupportBadge } from '../../../_shared/support-badge'
 import { When } from '../../../_shared/when'
@@ -22,7 +22,7 @@ export function HistoryCard({
 }) {
   const { t, i18n } = useTranslation('history')
   const { actor, target } = entry
-  const action = actionText(t, entry.action)
+  const action = entryText(t, entry)
 
   return (
     <Row gap="md" align="start">

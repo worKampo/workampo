@@ -81,6 +81,10 @@
     "unit_reactivated": "Reactivó la unidad",
     "other": "Hizo otro cambio"
   },
+  "undone": {
+    "unit_name": "Deshizo el cambio de nombre",
+    "unit_kind": "Deshizo el cambio de tipo"
+  },
   "person": {
     "card": "Resumen de {{name}}",
     "loading": "Cargando sus datos",
@@ -131,9 +135,12 @@
       "unit_moved_out": "Movió {{unit}} al primer nivel de la empresa.",
       "unit_deactivated": "Desactivó {{unit}}.",
       "unit_reactivated": "Reactivó {{unit}}.",
+      "undone_name": "Deshizo un cambio de {{person}}: el nombre vuelve a ser {{value}}.",
+      "undone_kind": "Deshizo un cambio de {{person}}: {{unit}} vuelve a ser {{value}}.",
       "other": "{{action}}: {{about}}."
     },
-    "more_about": "Más cambios de <name>{{person}}</name>",
-    "more_in": "Más cambios en <name>{{unit}}</name>"
+    "see_undone": "Ver el cambio que deshizo",
+    "more_about": "Más cambios de {{person}}",
+    "more_in": "Más cambios en {{unit}}"
   }
 }

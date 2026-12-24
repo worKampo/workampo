@@ -65,6 +65,15 @@
   "toast": {
     "close": "Close notice"
   },
+  "save": {
+    "failed": "It could not be saved. Try again."
+  },
+  "undo": {
+    "action": "Undo",
+    "done": "Change undone",
+    "failed": "It could not be undone. Try again.",
+    "retry": "Retry"
+  },
   "copy": {
     "done": "Copied",
     "link_done": "Link copied",

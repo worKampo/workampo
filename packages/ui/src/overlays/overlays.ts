@@ -1,5 +1,6 @@
 export { AlertDialog } from './alert-dialog/alert-dialog'
 export { Drawer } from './drawer/drawer'
+export { focusDrawerTitle } from './drawer/drawer.drawer-layers'
 export { MenuIcon } from './menu/item/_shared/menu-icon'
 export { MenuItem } from './menu/item/_shared/menu-item'
 export { MenuLink } from './menu/item/_shared/menu-link'

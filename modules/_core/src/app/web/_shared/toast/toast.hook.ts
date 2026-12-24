@@ -7,7 +7,9 @@ export type Message = {
 }
 export type Shown = Message & { id: number }
 
-const SHOWN_MS = { success: 4000, error: 8000 }
+// One with something to press stays long enough to reach it.
+const SHORT_MS = 4000
+const LONG_MS = 8000
 
 // The lifecycle of the toast shown: one at a time, a new one replaces it.
 // Pointer and focus hold it; Esc closes it.
@@ -31,12 +33,12 @@ export function useToastLifecycle() {
   const hide = useCallback(() => reset(() => undefined), [reset])
 
   const id = shown?.id
-  const tone = shown?.tone
+  const shownMs = shown?.tone === 'success' && !shown.action ? SHORT_MS : LONG_MS
   useEffect(() => {
-    if (id === undefined || tone === undefined || held) return
-    const timer = setTimeout(hide, SHOWN_MS[tone])
+    if (id === undefined || held) return
+    const timer = setTimeout(hide, shownMs)
     return () => clearTimeout(timer)
-  }, [id, tone, held, hide])
+  }, [id, shownMs, held, hide])
 
   useEffect(() => {
     if (id === undefined) return
