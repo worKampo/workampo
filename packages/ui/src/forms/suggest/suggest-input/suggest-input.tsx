@@ -130,7 +130,7 @@ export function SuggestInput({
             role="option"
             aria-selected={index === active}
             onClick={() => choose(label)}
-            className="flex cursor-pointer items-center gap-2.5 px-3 py-2 text-body text-text hover:bg-surface-hover aria-selected:bg-surface-hover"
+            className="flex cursor-pointer items-center gap-2.5 px-3 py-2 text-body text-text pointer-coarse:min-h-11 hover:bg-surface-hover aria-selected:bg-surface-hover"
           >
             {hasIcons && (
               <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center">
