@@ -65,7 +65,8 @@ export async function failWith(
   {
     headers = {},
     freshClient = true,
-  }: { headers?: Record<string, string>; freshClient?: boolean } = {},
+    environment = env.ENVIRONMENT,
+  }: { headers?: Record<string, string>; freshClient?: boolean; environment?: string } = {},
 ) {
   // Sentry caches one client per isolate under this key; an earlier test's has no DSN and would win.
   if (freshClient) Reflect.deleteProperty(globalThis, '__SENTRY_CLOUDFLARE_CLIENT__')
@@ -73,7 +74,7 @@ export async function failWith(
   const response = await failingApp().request(
     `${ORIGIN}${path}`,
     { headers },
-    { ...env, SENTRY_DSN: TEST_DSN },
+    { ...env, ENVIRONMENT: environment, SENTRY_DSN: TEST_DSN },
     ctx,
   )
   await waitOnExecutionContext(ctx)

@@ -104,3 +104,58 @@ it('W2 a 500 outside /api stays generic text/plain, and its reference is still l
   expect(logs).toHaveLength(1)
   expect(logs[0]).toMatchObject({ reference: expect.stringMatching(ERROR_REFERENCE) })
 })
+
+// Note 661: the cause of a local 500, in the console.
+
+function wrappedFailureApp() {
+  return new Hono<AppEnv>()
+    .get('/api/boom', () => {
+      throw new Error('query failed for a@b.test', {
+        cause: new Error('D1_ERROR: database is locked'),
+      })
+    })
+    .onError(apiOnError)
+}
+
+async function failWith(environment: string | undefined) {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+  error.mockClear()
+  const env = environment === undefined ? {} : { ENVIRONMENT: environment }
+  const response = await wrappedFailureApp().request('/api/boom', {}, env)
+  const body = await response.json<Record<string, unknown>>()
+
+  return { body, lines: error.mock.calls.map(([line]) => String(line)) }
+}
+
+it('in local, the console also has the error, its stack and its cause, under the same reference', async () => {
+  const { body, lines } = await failWith('local')
+
+  expect(lines).toHaveLength(2)
+  const [, detail = ''] = lines
+  expect(detail.startsWith(`${body.reference}\nError: query failed for a@b.test\n`)).toBe(true)
+  expect(detail).toContain('\n    at ')
+  expect(detail).toContain('\ncaused by: Error: D1_ERROR: database is locked\n')
+})
+
+it.each(['stg', 'prod', '', undefined])(
+  'with ENVIRONMENT %s, the console has only the reference line',
+  async (environment) => {
+    const { body, lines } = await failWith(environment)
+
+    expect(lines).toHaveLength(1)
+    expect(JSON.parse(lines[0] ?? '')).toEqual({
+      reference: body.reference,
+      cfRay: null,
+      code: 'api.unexpected',
+      companyId: null,
+    })
+    expect(lines[0]).not.toContain('a@b.test')
+  },
+)
+
+it('the answer is the same in every environment', async () => {
+  const { body: local } = await failWith('local')
+  const { body: prod } = await failWith('prod')
+
+  expect({ ...local, reference: '' }).toEqual({ ...prod, reference: '' })
+})

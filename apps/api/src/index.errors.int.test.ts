@@ -196,6 +196,8 @@ describe('the error reference', () => {
 
     const response = await failWith('/api/x?returnTo=%2Fc%2Fnorthwind&q=ana', {
       headers: { 'CF-Ray': MADE_UP_CF_RAY },
+      // Deployed: in local the log also has the message (note 661).
+      environment: 'prod',
     })
     const { reference } = await response.json<{ reference: string }>()
 

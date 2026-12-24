@@ -96,6 +96,7 @@ export function HistoryRecord({
                       href={hrefOf(undone.id)}
                       onOpen={() => onMove(undone.id)}
                       weight="medium"
+                      underline
                     >
                       {t('record.see_undone')}
                     </NameLink>

@@ -109,6 +109,20 @@ describe('the record of an entry', () => {
     expect((await rows())[0]?.getAttribute('aria-current')).toBe('true')
   })
 
+  it('underlines on hover only the link that nothing else opens: not the one its row opens', async () => {
+    const [first, other] = [entry(0), entry(7, { action: 'core.units.moved' })]
+    open(
+      recordsApi({ items: [first], records: { e0: recordOf(first, { sameRequest: [other] }) } }),
+      '?entry=e0',
+    )
+    const dialog = await record()
+    const same = await within(dialog).findByRole('link', { name: 'Movió la unidad' })
+    const [row] = await rows()
+    const inRow = within(row as HTMLElement).getByRole('link', { hidden: true })
+    expect(inRow.classList.contains('hover:underline')).toBe(false)
+    expect(same.classList.contains('hover:underline')).toBe(true)
+  })
+
   it('a link to a record, for another tab, keeps the order and the size of the list', async () => {
     const other = { ...entry(7), action: 'core.units.moved' }
     const [first = {}] = entries(1)
