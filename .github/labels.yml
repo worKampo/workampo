@@ -44,6 +44,12 @@
 - name: lane:technical
   color: "0e8a16"
   description: PRD of the technical lane; any other PRD is in the product lane (ADR-0094)
+- name: owner:product
+  color: "d4c5f9"
+  description: The product session does this ticket; delivery, next and start skip it (note 631)
+- name: parallel
+  color: "bfd4f2"
+  description: May start out of order, to fill a wait of the main ticket (note 631)
 - name: sourcery-review
   color: "6f42c1"
   description: Asks Sourcery, the backup reviewer, for its one review of the PR (ADR-0093)

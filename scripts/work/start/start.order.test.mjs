@@ -52,7 +52,7 @@ test('start reads the order with the read-only calls of the Notes', async () => 
   for (const call of [
     `gh api --paginate repos/${R}/issues/15/dependencies/blocked_by --jq .[] | select(.state == "open") | ${IN_REPO} | .number`,
     `gh api --paginate repos/${R}/issues/12/dependencies/blocked_by --jq .[] | select(.state == "open") | ${IN_REPO} | .number`,
-    `gh api --paginate repos/${R}/issues/12/sub_issues --jq .[] | ${IN_REPO} | {number, id, state}`,
+    `gh api --paginate repos/${R}/issues/12/sub_issues --jq .[] | ${IN_REPO} | {number, id, state, labels: [.labels[].name]}`,
     `gh api repos/${R}/issues/12 --jq .milestone.title`,
     `gh api --paginate repos/${R}/issues?labels=type:prd&state=open&per_page=100 --jq .[]`,
   ])
