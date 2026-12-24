@@ -7,19 +7,20 @@ import {
 } from '#app/use-cases/companies/history/read-entry/read-entry.hook'
 import { useCompanyContext } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
 import { RouteDrawer } from '../../../../_shared/drawer/route-drawer/route-drawer'
+import { NameLink } from '../../../../_shared/layout/_shared/name-link'
 import { Stack } from '../../../../_shared/layout/_shared/stack'
 import { LoadError } from '../../../../_shared/load-error'
 import { DrawerAccess } from '../../../../_shared/no-access/drawer-access/drawer-access'
 import { RecordSection } from '../../../../_shared/record/_shared/record-section'
 import { RecordSkeleton } from '../../../../_shared/record/_shared/record-skeleton'
-import { actionText } from '../../_shared/history-names'
+import { entryText } from '../../_shared/history-names'
 import { useKindName } from '../../_shared/use-kind-name'
 import { RecordChanges } from './record.changes'
 import { RecordConsequences } from './record.consequences'
 import { RecordFacts } from './record.facts'
-import { RecordMore } from './record.more'
 import { RecordSameRequest } from './record.same-request'
 import { sentenceOf } from './record.sentence'
+import { RecordUndo } from './record.undo'
 
 // A unit's type as it reads today: an entry keeps the key of a core type or, before the keys, its name.
 function withKindNames(changes: HistoryEntry['changes'], nameOf: (kind: string) => string) {
@@ -56,13 +57,14 @@ export function HistoryRecord({
   const nameOf = useKindName()
   const changes = entry ? withKindNames(entry.changes, nameOf) : []
   const isMissing = isNoEntry(record.error)
+  const undone = entry?.undoes
 
   return (
     <RouteDrawer
       param="entry"
       type="record"
       readOnly
-      title={entry && !isMissing ? actionText(t, entry.action) : t('record.title')}
+      title={entry && !isMissing ? entryText(t, entry) : t('record.title')}
       steps={{
         previous: items[index - 1]?.id,
         next: index === -1 ? undefined : items[index + 1]?.id,
@@ -87,7 +89,19 @@ export function HistoryRecord({
               <RecordSection title={t('record.what')}>
                 <Text>{sentenceOf(t, { ...entry, changes })}</Text>
               </RecordSection>
-              <RecordChanges changes={changes} />
+              <RecordChanges changes={changes}>
+                {undone && (
+                  <Text as="div" size="xs">
+                    <NameLink
+                      href={hrefOf(undone.id)}
+                      onOpen={() => onMove(undone.id)}
+                      weight="medium"
+                    >
+                      {t('record.see_undone')}
+                    </NameLink>
+                  </Text>
+                )}
+              </RecordChanges>
               <RecordConsequences consequences={entry.consequences} />
               <RecordSameRequest
                 title={t(
@@ -102,7 +116,7 @@ export function HistoryRecord({
                   {t('record.by_support')}
                 </Text>
               )}
-              <RecordMore slug={slug} entry={entry} />
+              {record.data?.canUndo && <RecordUndo key={id} slug={slug} id={id} />}
             </>
           )}
         </Stack>

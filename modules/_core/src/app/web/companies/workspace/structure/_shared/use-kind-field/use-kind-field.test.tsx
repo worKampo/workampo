@@ -25,7 +25,7 @@ const TREE = [
 ]
 
 // The page with a record open, and what its PATCH sent.
-function open(unit: string, patched: () => Response = () => Response.json({})) {
+function open(unit: string, patched: () => Response = () => Response.json({ changes: [] })) {
   const sent: unknown[] = []
   const answer = structureApi({ items: TREE })
   renderApp({
@@ -94,6 +94,15 @@ describe('the type of a unit', () => {
     expect(await screen.findByText('Tipo guardado')).toBeTruthy()
     expect(sent).toEqual([{ kind: 'edificio' }])
     expect(field.value).toBe('Edificio')
+  })
+
+  it('an API older than the web, which does not say what it wrote, saves with no «Deshacer»', async () => {
+    open('almacen', () => Response.json({}))
+
+    await write(await kindField('Almacén Norte'), 'Edificio')
+
+    const toast = (await screen.findByText('Tipo guardado')).closest('[role=status]')
+    expect(within(toast as HTMLElement).queryByRole('button', { name: 'Deshacer' })).toBeNull()
   })
 
   it('@id:companies-617-4 «Sede» inside a unit says why it cannot, and is not sent', async () => {

@@ -1,9 +1,9 @@
 import { expect, type Page, test } from '@playwright/test'
 import { newEmail } from '../../../../../../e2e/support/acceptance-support'
 import { addPeople, createUnit, isStaging, ownNorthwind } from '../structure.test-support'
+import { insertRemoval } from './company-history.removal.test-support'
 import {
   deleteAccount,
-  insertRemoval,
   insertRenames,
   insertSupportEntry,
   leaveCompany,

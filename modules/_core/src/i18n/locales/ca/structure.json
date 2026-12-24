@@ -75,7 +75,6 @@
     "copy_code": "Copia el codi {{code}}",
     "name_saved": "Nom desat",
     "kind_saved": "Tipus desat",
-    "save_failed": "No s’ha pogut desar. Torna-ho a provar.",
     "sub": "{{kind}} · dins de {{parent}}"
   },
   "errors": {

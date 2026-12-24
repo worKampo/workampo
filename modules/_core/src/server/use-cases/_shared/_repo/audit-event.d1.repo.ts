@@ -21,7 +21,14 @@ type Statement = BatchItem<'sqlite'>
 // Who made a change and in which request.
 export type AuditActor = { userId: string; requestId: string }
 
+// A change already in the history, as what undoes it needs it.
+export type PastChange = { id: string; action: string; targetId: string }
+
 export type AuditEntry = {
+  // Only when the change's own condition names its entry; without it, a new one.
+  id?: string
+  // The entry this one undoes.
+  undoesId?: string | undefined
   tenantId: string
   // One the module declares in its module.ts.
   event: AuditEvent
@@ -43,20 +50,59 @@ export type AuditEntry = {
 // names and paths there.
 export async function writeWithHistory<T extends Statement>(
   db: ShardDb,
-  { change, entries }: { change: readonly [T, ...Statement[]]; entries: readonly AuditEntry[] },
+  write: Write<T>,
 ): Promise<T['_']['result']> {
+  return (await writeTellingEntries(db, write)).result
+}
+
+type Write<T extends Statement> = {
+  change: readonly [T, ...Statement[]]
+  entries: readonly AuditEntry[]
+}
+
+// The same, and which entries it left: a save answers them so the change can be undone.
+export async function writeTellingEntries<T extends Statement>(
+  db: ShardDb,
+  { change, entries }: Write<T>,
+): Promise<{ result: T['_']['result']; written: { id: string; action: string }[] }> {
   // Entries of one change share their date, so their ids, in order, keep them in the order given.
   const ids = entries.map(() => newId()).sort()
-  const identified = entries.map((entry, index) => ({ id: ids[index] ?? newId(), entry }))
-  const events = identified.map((entry) => db.insert(auditEvents).select(eventRow(entry)))
+  const identified = entries.map((entry, index) => ({
+    id: entry.id ?? ids[index] ?? newId(),
+    entry,
+  }))
+  const events = identified.map((entry) =>
+    db
+      .insert(auditEvents)
+      .select(eventRow(entry))
+      .returning({ id: auditEvents.id, action: auditEvents.action }),
+  )
   const units = identified.map((entry) => db.insert(auditEventUnits).select(unitRows(entry)))
   const results = await db.batch([...events, ...change, ...units] as unknown as [
     Statement,
     ...Statement[],
   ])
 
-  return results[events.length] as T['_']['result']
+  return {
+    result: results[events.length] as T['_']['result'],
+    written: (results.slice(0, events.length) as { id: string; action: string }[][]).flat(),
+  }
 }
+
+// Whether a change is the last one of its datum: no entry of the same action on the same target was written after it,
+// also when the value is the same again. Its values may be columns of the query around it. The order is the one of the
+// writes, which only `rowid` keeps: `created_at` is set before the write, so of two changes at once the later one may
+// carry the earlier date. SQLite only: in Postgres it would be an identity column. An entry that is not there is
+// not the last one.
+export const isLastChange = (change: {
+  tenantId: SQL | string
+  id: SQL | string
+  action: SQL | string
+  targetId: SQL | string
+}): SQL =>
+  sql`${change.id} = (SELECT latest.id FROM core_audit_events latest INDEXED BY idx_core_audit_events__tenant_id_target_id_created_at
+    WHERE latest.tenant_id = ${change.tenantId} AND latest.target_id = ${change.targetId} AND latest.action = ${change.action}
+    ORDER BY latest.rowid DESC LIMIT 1)`
 
 // Whether a row of `table` passes `where`: the `when` of an entry whose change is an update.
 export const rowExists = (table: SQLiteTable, where: SQL | undefined): SQL =>
@@ -87,6 +133,7 @@ function eventRow({ id, entry }: { id: string; entry: AuditEntry }) {
     consequences: JSON.stringify(auditConsequences.parse(entry.consequences)),
     requestId: by.requestId,
     createdAt: at,
+    undoesId: entry.undoesId ?? null,
   })
 
   return sql`${row} WHERE ${when}`

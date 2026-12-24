@@ -44,6 +44,14 @@ export function focusFirst(dialog: HTMLDialogElement, type: 'record' | 'form' = 
   }
 }
 
+// To the title of the drawer a piece is in, when what had the focus goes away with the press.
+export function focusDrawerTitle(inside: Element) {
+  inside
+    .closest('[data-drawer-body]')
+    ?.parentElement?.querySelector<HTMLElement>('[data-drawer-title]')
+    ?.focus()
+}
+
 // The top layer paints the last dialog opened above the others. A dialog inside the drawer that opened
 // before it (a child's effect runs first) or reopened before it (Chrome closes both together) would lie
 // under it, out of reach: opened again, it goes above.

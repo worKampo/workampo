@@ -29,6 +29,17 @@ export async function readHistoryEntry(
   return await response.json()
 }
 
+// Puts back what a change replaced; the id of the entry the undo leaves.
+export async function undoChange(client: ApiClient, { slug, id }: { slug: string; id: string }) {
+  if (!ID.test(id)) throw new ApiError({ code: 'companies.not_found', status: 404 })
+
+  const response = await send(() =>
+    client.api.t[':slug'].history[':id'].undo.$post({ param: { slug, id } }),
+  )
+
+  return await response.json()
+}
+
 export async function listHistory(
   client: ApiClient,
   { slug, request, cursor }: { slug: string; request: HistoryRequest; cursor?: string | undefined },

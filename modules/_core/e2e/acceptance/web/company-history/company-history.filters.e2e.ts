@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 import { addPeople, isStaging, ownNorthwind } from '../structure.test-support'
-import { insertRemoval, insertSupportEntry, signedInAs } from './company-history.test-support'
+import { insertRemoval } from './company-history.removal.test-support'
+import { insertSupportEntry, signedInAs } from './company-history.test-support'
 
 test.use({ locale: 'es-ES' })
 

@@ -15,6 +15,28 @@ export function handwrittenTextErrors({ path, text }) {
     : []
 }
 
+// A datum that saves by itself is saved in one place, which says how it went and offers «Deshacer» (ADR-0104): a screen
+// that took the control from the design system would leave its change with no way back.
+const SAVED_FIELD = /^modules\/_core\/src\/app\/web\/companies\/workspace\/_shared\/saved-field\//
+const APP_CODE = /^(apps\/web\/src|modules\/[^/]+\/src\/app)\/.+\.tsx?$/
+const FROM_UI = /import\s*\{([^}]*)\}\s*from\s*['"]@workampo\/ui\/[^'"]+['"]/g
+const ALL_OF_UI = /import\s*\*\s*as\s+([\w$]+)\s+from\s*['"]@workampo\/ui\/[^'"]+['"]/g
+const SELF_SAVING = /^\s*(Auto(?:Field|Select|Date|Checks|Avatar))\b/
+
+export function selfSavingErrors({ path, text }) {
+  if (!APP_CODE.test(path) || isTest(path) || SAVED_FIELD.test(path)) return []
+  const names = [...text.matchAll(FROM_UI)].flatMap(([, list]) => list.split(','))
+  // `import * as Forms`: what follows each `Forms.`.
+  const members = [...text.matchAll(ALL_OF_UI)].flatMap(([, all]) => text.split(`${all}.`).slice(1))
+  const found = [...names, ...members].map((name) => SELF_SAVING.exec(name)?.[1]).find(Boolean)
+
+  return found
+    ? [
+        `${path}: ${found} saves by itself; use the piece of companies/workspace/_shared/saved-field/, which offers «Deshacer»`,
+      ]
+    : []
+}
+
 // Sizes, colours and shadows come from the tokens and the Tailwind scale, never `-[…]`.
 export function arbitraryValueErrors({ path, text }) {
   if (

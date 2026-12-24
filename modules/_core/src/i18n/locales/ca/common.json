@@ -65,6 +65,15 @@
   "toast": {
     "close": "Tanca l’avís"
   },
+  "save": {
+    "failed": "No s’ha pogut desar. Torna-ho a provar."
+  },
+  "undo": {
+    "action": "Desfés",
+    "done": "Canvi desfet",
+    "failed": "No s’ha pogut desfer. Torna-ho a provar.",
+    "retry": "Torna-ho a provar"
+  },
   "copy": {
     "done": "Copiat",
     "link_done": "Enllaç copiat",

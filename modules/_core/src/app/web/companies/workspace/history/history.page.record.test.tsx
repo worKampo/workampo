@@ -76,9 +76,9 @@ describe('the record of an entry', () => {
     const unitLinks = within(dialog).getAllByRole('link')
     expect(unitLinks.map((link) => link.getAttribute('href'))).toEqual([
       '/c/northwind/structure?unit=as',
-      '/c/northwind/structure?unit=as',
-      // The foot of the record (ticket #597).
+      // Its icon, beside the unit the change is about (ticket #662).
       '/c/northwind/history?unit=as',
+      '/c/northwind/structure?unit=as',
     ])
     // Each unit of it after its own avatar.
     expect(unitLinks.map((link) => link.textContent)).toContain('SSSede Sur›ASAlmacén Sur')
@@ -231,8 +231,8 @@ describe('the record of an entry', () => {
   })
 })
 
-// Ticket #597: the foot of the record leads to the history of that person or unit.
-describe('the links at the foot of a record', () => {
+// Ticket #597: the record leads to the history of its person or unit, each from an icon beside its datum (#662).
+describe('the links to more changes of a record', () => {
   const removal = (person_: Record<string, unknown>, units: Record<string, unknown>[]) =>
     entry(1, {
       action: 'core.members.removed',

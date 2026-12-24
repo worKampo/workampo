@@ -1,6 +1,7 @@
 export { Checkbox } from './checkbox/checkbox'
 export { AutoField } from './editing/auto-field/auto-field'
 export type {
+  AutoFieldHandle,
   AutoFieldLabels,
   AutoFieldProps,
   AutoFieldResult,

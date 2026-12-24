@@ -19,4 +19,6 @@ export const COMPANIES_ERROR_CODES = [
   'companies.role_not_held',
   'companies.member_leaving',
   'companies.already_member',
+  'companies.change_superseded',
+  'companies.change_not_undoable',
 ] as const

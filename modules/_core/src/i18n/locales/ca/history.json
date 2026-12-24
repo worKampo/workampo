@@ -81,6 +81,10 @@
     "unit_reactivated": "Va reactivar la unitat",
     "other": "Va fer un altre canvi"
   },
+  "undone": {
+    "unit_name": "Va desfer el canvi de nom",
+    "unit_kind": "Va desfer el canvi de tipus"
+  },
   "person": {
     "card": "Resum de {{name}}",
     "loading": "S’estan carregant les seves dades",
@@ -131,9 +135,12 @@
       "unit_moved_out": "Va moure {{unit}} al primer nivell de l’empresa.",
       "unit_deactivated": "Va desactivar {{unit}}.",
       "unit_reactivated": "Va reactivar {{unit}}.",
+      "undone_name": "Va desfer un canvi de {{person}}: el nom torna a ser {{value}}.",
+      "undone_kind": "Va desfer un canvi de {{person}}: {{unit}} torna a ser {{value}}.",
       "other": "{{action}}: {{about}}."
     },
-    "more_about": "Més canvis de <name>{{person}}</name>",
-    "more_in": "Més canvis a <name>{{unit}}</name>"
+    "see_undone": "Mostra el canvi que va desfer",
+    "more_about": "Més canvis de {{person}}",
+    "more_in": "Més canvis a {{unit}}"
   }
 }

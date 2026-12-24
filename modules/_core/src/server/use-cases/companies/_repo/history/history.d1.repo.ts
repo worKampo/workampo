@@ -1,29 +1,37 @@
 import { type SQL, sql } from 'drizzle-orm'
-import type { HistoryFilters } from '#domain/companies/history/history-sources/history-sources'
 import { units } from '#server/db/schema/shard.d1'
+import { isLastChange } from '../../../_shared/_repo/audit-event.d1.repo'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
-import {
-  ACTOR,
-  entryColumns,
-  type HistoryPage,
-  memberColumns,
-  oneOf,
-  order,
-  parsed,
-  SAME_REQUEST,
-  TARGET,
-  within,
-} from './history-page.d1.repo'
-
-// Without statistics SQLite would take the index of dates for every filter, so each query names its own.
-const DATE = sql.raw('INDEXED BY idx_core_audit_events__tenant_id_created_at')
-const ACTION = sql.raw('INDEXED BY idx_core_audit_events__tenant_id_action_created_at')
-const REQUEST = sql.raw('INDEXED BY idx_core_audit_events__tenant_id_request_id')
-const UNIT = sql.raw('INDEXED BY idx_core_audit_event_units__tenant_id_unit_id_created_at')
+import { entryColumns, memberColumns, oneOf, parsed } from './history-page.d1.repo'
+import { pageOf, type Read, requestOf, userIdsIn } from './own-history-page.d1.repo'
 
 // How deep a path is; null for no path.
 const depthOf = (path: SQL) =>
   sql<number | null>`length(${path}) - length(replace(${path}, '/', ''))`.as('depth')
+
+const ownColumns = {
+  ...entryColumns,
+  actorId: sql<string>`e.actor_id`.as('actor_id'),
+  undoesId: sql<string | null>`e.undoes_id`.as('undoes_id'),
+  undoneBy: sql<string | null>`e.undone_by`.as('undone_by'),
+}
+
+// `undoes`: the entry this one undid, and who had made it.
+const ownEntry = <
+  Row extends {
+    changes: string
+    consequences: string
+    undoesId: string | null
+    undoneBy: string | null
+  },
+>({
+  undoesId,
+  undoneBy,
+  ...row
+}: Row) => ({
+  ...parsed(row),
+  undoes: undoesId !== null && undoneBy !== null ? { id: undoesId, actorId: undoneBy } : null,
+})
 
 const touchedColumns = {
   eventId: sql<string>`u.event_id`.as('event_id'),
@@ -38,8 +46,6 @@ const touchedBy = (page: SQL): SQL => sql`(${page}) e
   CROSS JOIN core_audit_event_units u ON u.event_id = e.id
   LEFT JOIN core_units t ON t.id = u.unit_id AND t.tenant_id = u.tenant_id`
 
-type Read = HistoryPage & { filters: HistoryFilters }
-
 // The company's own entries, in its shard. Support's are in `support-history.d1.repo.ts`.
 export async function historyRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {
   const db = await shardClient(env, shardId)
@@ -50,9 +56,7 @@ export async function historyRepo(env: { DB_GLOBAL: D1Database }, shardId: strin
     read: async (read: Read) => {
       const page = pageOf(read)
       const [entries, touched, people] = await db.batch([
-        db
-          .select({ ...entryColumns, actorId: sql<string>`e.actor_id`.as('actor_id') })
-          .from(sql`(${page}) e`),
+        db.select(ownColumns).from(sql`(${page}) e`),
         db
           .select(touchedColumns)
           .from(touchedBy(page))
@@ -66,7 +70,7 @@ export async function historyRepo(env: { DB_GLOBAL: D1Database }, shardId: strin
           .where(sql`m.tenant_id = ${read.tenantId} AND m.user_id IN (${userIdsIn(page)})`),
       ])
 
-      return { entries: entries.map(parsed), units: touched, people }
+      return { entries: entries.map(ownEntry), units: touched, people }
     },
 
     // One entry and the others of its request, the newest first, with what names them, in one batch: every unit the
@@ -75,10 +79,8 @@ export async function historyRepo(env: { DB_GLOBAL: D1Database }, shardId: strin
     // company.
     entry: async ({ tenantId, id }: { tenantId: string; id: string }) => {
       const page = requestOf({ tenantId, id })
-      const [entries, touched, people, paths] = await db.batch([
-        db
-          .select({ ...entryColumns, actorId: sql<string>`e.actor_id`.as('actor_id') })
-          .from(sql`(${page}) e`),
+      const [entries, touched, people, paths, [undo]] = await db.batch([
+        db.select(ownColumns).from(sql`(${page}) e`),
         db
           .select({
             ...touchedColumns,
@@ -101,9 +103,35 @@ export async function historyRepo(env: { DB_GLOBAL: D1Database }, shardId: strin
             sql`${units.tenantId} = ${tenantId} AND ${units.id} IN (
               SELECT unit_id FROM core_audit_event_units WHERE event_id = ${id} AND tenant_id = ${tenantId} AND unit_path IS NULL)`,
           ),
+        // What decides whether it can be undone: if nothing changed its datum later, and its unit today.
+        db
+          .select({
+            path: sql<string | null>`t.path`.as('unit_path'),
+            name: sql<string | null>`t.name`.as('unit_name'),
+            kind: sql<string | null>`t.kind`.as('unit_kind'),
+            isLast: sql<number>`${isLastChange({
+              tenantId,
+              id: sql`e.id`,
+              action: sql`e.action`,
+              targetId: sql`e.target_id`,
+            })}`.as('is_last'),
+          })
+          .from(
+            sql`core_audit_events e LEFT JOIN core_units t ON t.id = e.target_id AND t.tenant_id = e.tenant_id`,
+          )
+          .where(sql`e.id = ${id} AND e.tenant_id = ${tenantId}`),
       ])
 
-      return { entries: entries.map(parsed), units: touched, people, paths }
+      return {
+        entries: entries.map(ownEntry),
+        units: touched,
+        people,
+        paths,
+        undo: {
+          unit: undo?.path && undo.kind ? { ...undo, path: undo.path, kind: undo.kind } : null,
+          isLast: undo?.isLast === 1,
+        },
+      }
     },
 
     // People of the company that none of its own entries names: only support's do.
@@ -121,71 +149,3 @@ export async function historyRepo(env: { DB_GLOBAL: D1Database }, shardId: strin
         .where(sql`${units.tenantId} = ${tenantId} AND ${oneOf(sql`${units.id}`, ids)}`),
   }
 }
-
-// What `entryColumns` and `userIdsIn` read of a page.
-const PAGE = sql.raw(
-  ['id', 'created_at', 'action', 'target_type', 'target_id', 'actor_id', 'changes', 'consequences']
-    .map((column) => `e.${column}`)
-    .join(', '),
-)
-
-// The entry, then the newest of the others written by its request.
-const requestOf = ({ tenantId, id }: { tenantId: string; id: string }): SQL => sql`
-  SELECT * FROM (SELECT ${PAGE} FROM core_audit_events e WHERE e.id = ${id} AND e.tenant_id = ${tenantId})
-  UNION ALL
-  SELECT * FROM (SELECT ${PAGE} FROM core_audit_events e ${REQUEST}
-    WHERE e.tenant_id = ${tenantId} AND e.id <> ${id} AND e.request_id = (
-      SELECT o.request_id FROM core_audit_events o WHERE o.id = ${id} AND o.tenant_id = ${tenantId})
-    ORDER BY e.created_at DESC, e.id DESC LIMIT ${SAME_REQUEST})`
-
-// One filter leads, by its index, the narrowest first; the others are checked on the rows it finds in the period.
-function pageOf({ tenantId, filters, limit, ...page }: Read): SQL {
-  const { areas, actions, actorIds, targetIds, unitIds } = filters
-  const checks = [sql`e.tenant_id = ${tenantId}`]
-  if (targetIds.length > 0) checks.push(oneOf(sql`e.target_id`, targetIds))
-  if (actorIds.length > 0) checks.push(oneOf(sql`e.actor_id`, actorIds))
-  if (actions.length > 0) checks.push(oneOf(sql`e.action`, actions))
-  if (areas.length > 0) checks.push(inAreas(areas))
-
-  if (unitIds.length > 0 && targetIds.length === 0 && actorIds.length === 0) {
-    const position = { at: sql`u.created_at`, id: sql`u.event_id` }
-    // An entry comes once per unit it touches; with one unit, once, and grouping would only sort.
-    const once = unitIds.length > 1 ? sql`GROUP BY u.created_at, u.event_id` : sql``
-    return sql`SELECT ${PAGE} FROM core_audit_event_units u ${UNIT} CROSS JOIN core_audit_events e ON e.id = u.event_id
-      WHERE u.tenant_id = ${tenantId} AND ${oneOf(sql`u.unit_id`, unitIds)} AND ${within(position, { ...filters, ...page })}
-        AND ${sql.join(checks, sql` AND `)}
-      ${once} ORDER BY ${order(position, page)} LIMIT ${limit}`
-  }
-
-  if (unitIds.length > 0)
-    // `+` keeps the index to the entry: it touches few units, and the filter may name many.
-    checks.push(sql`EXISTS (SELECT 1 FROM core_audit_event_units u
-      WHERE u.event_id = e.id AND +u.tenant_id = ${tenantId} AND ${oneOf(sql`+u.unit_id`, unitIds)})`)
-  const position = { at: sql`e.created_at`, id: sql`e.id` }
-
-  return sql`SELECT ${PAGE} FROM core_audit_events e ${leadOf(filters)}
-    WHERE ${sql.join(checks, sql` AND `)} AND ${within(position, { ...filters, ...page })}
-    ORDER BY ${order(position, page)} LIMIT ${limit}`
-}
-
-function leadOf({ targetIds, actorIds, actions }: HistoryFilters): SQL {
-  if (targetIds.length > 0) return TARGET
-  if (actorIds.length > 0) return ACTOR
-  return actions.length > 0 ? ACTION : DATE
-}
-
-// The area of an event is its key up to the second dot, as `areaOf` says. Compared whole, the list is read once and
-// not for every row.
-const inAreas = (areas: readonly string[]): SQL => sql`substr(e.action, 1, instr(e.action, '.')
-  + instr(substr(e.action, instr(e.action, '.') + 1), '.') - 1) IN (SELECT value FROM json_each(${JSON.stringify(areas)}))`
-
-// The user ids a page names: who did each change, who it is about, who gained or lost access, and the people
-// among its values.
-const userIdsIn = (page: SQL): SQL => sql`
-  WITH page AS MATERIALIZED (${page})
-  SELECT actor_id FROM page
-  UNION SELECT target_id FROM page WHERE target_type = 'member'
-  UNION SELECT json_extract(c.value, '$.userId') FROM page, json_each(page.consequences) c
-  UNION SELECT v.value FROM page, json_each(page.changes) c,
-    json_each(json_array(json_extract(c.value, '$.before'), json_extract(c.value, '$.after'))) v
-    WHERE json_extract(c.value, '$.type') = 'person'`

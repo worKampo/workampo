@@ -1,3 +1,4 @@
+import type { Ref } from 'react'
 import type { Suggestion } from '../../suggest/suggest-input/suggest-input'
 
 export type AutoFieldResult =
@@ -17,7 +18,14 @@ export type AutoFieldLabels = {
   discard: string
 }
 
+// What its screen can ask of the field once it undid the last save.
+export type AutoFieldHandle = {
+  // Shows what the screen passes, also when it is what was there before the save, and takes the focus if nothing has it.
+  putBack: () => void
+}
+
 export type AutoFieldProps = {
+  handle?: Ref<AutoFieldHandle>
   label: string
   value: string
   onSave: (value: string) => Promise<AutoFieldResult> | AutoFieldResult

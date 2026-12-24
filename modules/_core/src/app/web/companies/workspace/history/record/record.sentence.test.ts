@@ -69,3 +69,22 @@ describe('what happened, in a sentence', () => {
     )
   })
 })
+
+describe('what an undo did, in a sentence', () => {
+  const undoes = { id: 'e0', actor: { userId: 'u-Marc', name: 'Marc Puig', state: 'member' } }
+
+  it.each([
+    [
+      'core.units.renamed',
+      [change('name', { before: 'Oficina Norte', after: 'Oficina Centro' })],
+      'Deshizo un cambio de Marc Puig: el nombre vuelve a ser Oficina Centro.',
+    ],
+    [
+      'core.units.kind_changed',
+      [change('kind', { before: 'Zona', after: 'Almacén' })],
+      'Deshizo un cambio de Marc Puig: Unidad 1 vuelve a ser Almacén.',
+    ],
+  ])('@id:companies-662-2 %s', (action, ...[changes, sentence]) => {
+    expect(said({ action, changes, undoes })).toBe(sentence)
+  })
+})

@@ -59,6 +59,7 @@ describe('what support did', () => {
       changes: [],
       consequences: [],
       units: [],
+      undoes: null,
     })
   })
 

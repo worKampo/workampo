@@ -4,6 +4,7 @@ import type { AppEnv } from '../../../env'
 import { listHistoryRoute } from '../../history/list-history/list-history.route'
 import { listPeopleRoute } from '../../history/list-people/list-people.route'
 import { readEntryRoute } from '../../history/read-entry/read-entry.route'
+import { undoChangeRoute } from '../../history/undo-change/undo-change.route'
 import { personSummaryRoute } from '../../members/person-summary/person-summary.route'
 import { requireMember } from '../../require-member.middleware'
 import { unitsRouter } from '../../units/units.router'
@@ -17,4 +18,5 @@ export const workspaceRouter = new Hono<AppEnv>()
   .route('/', listHistoryRoute)
   .route('/', listPeopleRoute)
   .route('/', readEntryRoute)
+  .route('/', undoChangeRoute)
   .route('/', personSummaryRoute)
