@@ -37,6 +37,19 @@ export function apiNotFound<E extends AppEnv>(c: Context<E>): Response {
     : c.text('404 Not Found', 404)
 }
 
+// An error with its stack and every cause under it: the database's failure usually comes wrapped.
+function causeChain(error: Error): string {
+  const lines: string[] = []
+  const seen = new Set<unknown>()
+  for (let next: unknown = error; next !== undefined && !seen.has(next); ) {
+    seen.add(next)
+    lines.push(next instanceof Error ? (next.stack ?? String(next)) : String(next))
+    next = next instanceof Error ? next.cause : undefined
+  }
+
+  return lines.join('\ncaused by: ')
+}
+
 // Domain routers convert their own errors; this covers what Hono raises before them.
 export function apiOnError<E extends AppEnv>(error: Error, c: Context<E>): Response {
   if (error instanceof HTTPException) {
@@ -58,6 +71,8 @@ export function apiOnError<E extends AppEnv>(error: Error, c: Context<E>): Respo
       companyId: company?.tenantId ?? null,
     }),
   )
+  // Only on a developer's machine, where there is no Sentry and the data is made up.
+  if (c.env?.ENVIRONMENT === 'local') console.error(`${reference}\n${causeChain(error)}`)
   const { pathname } = new URL(c.req.url)
 
   return pathname === '/api' || pathname.startsWith('/api/')

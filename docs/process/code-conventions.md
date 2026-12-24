@@ -436,7 +436,7 @@ Rules of the person (2026-12-06) so that a file does not grow with code of diffe
 
 ## Logs and comments
 
-- Logs: structured JSON with request id and company id, no personal data. Errors go to Sentry through its adapter, sent with `ctx.waitUntil`.
+- Logs: structured JSON with request id and company id, no personal data. Errors go to Sentry through its adapter, sent with `ctx.waitUntil`. The one exception: with `ENVIRONMENT` equal to `local`, an unexpected 500 also writes the error, its stack and its causes under the same reference; anywhere else it never does (note 661).
 - Comments: English, only for the why. Workarounds for free-plan limits carry the `paid-plan(<decision>)` mark ([ADR-0056](../adr/0056-async-work.md)). No ticket references ([traceability](../procedures/traceability.md)).
 
 ## Decided later
