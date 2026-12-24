@@ -33,8 +33,8 @@ export const PLURAL_TABLES = [
 const isPlural = (word) =>
   PLURAL_WITHOUT_S.test(word) || (word.endsWith('s') && !SINGULAR_IN_S.test(word))
 
-// The names given to `sqliteTable`, also through an alias of its import. Read from the syntax tree: a
-// comment or a string that looks like a call is not a table.
+// The names given to `sqliteTable`, also through an alias or the namespace of its import; null for one
+// that is not a plain string. Read from the syntax tree: a comment or a string is not a table.
 function tableNames(text) {
   if (!text.includes('sqliteTable')) return []
   const calls = new Set(['sqliteTable'])
@@ -42,9 +42,9 @@ function tableNames(text) {
   const visit = (node) => {
     if (ts.isImportSpecifier(node) && node.propertyName?.text === 'sqliteTable')
       calls.add(node.name.text)
-    if (ts.isCallExpression(node) && calls.has(node.expression.getText())) {
+    if (ts.isCallExpression(node) && calls.has(node.expression.getText().split('.').at(-1))) {
       const [name] = node.arguments
-      if (name && ts.isStringLiteralLike(name)) names.push(name.text)
+      names.push(name && ts.isStringLiteralLike(name) ? name.text : null)
     }
     ts.forEachChild(node, visit)
   }
@@ -63,6 +63,7 @@ export function tableNameErrors({ files, read, exceptions }) {
     ...tables
       .filter(({ name }) => !exceptions.includes(name))
       .flatMap(({ path, name }) => {
+        if (name === null) return [`${path}: a table's name must be a plain string, to be checked`]
         const word = name.split('_').find(isPlural)
 
         return word

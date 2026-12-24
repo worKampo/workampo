@@ -70,6 +70,19 @@ export const invitations = defineTable('core_invitations', { id: text() })`
   assert.equal(check({ [GLOBAL]: text }).length, 1)
 })
 
+test('a call through the namespace of its import is read', () => {
+  assert.equal(check({ [GLOBAL]: "s.sqliteTable('core_invitations', {})" }).length, 1)
+})
+
+test('a name that is not a plain string fails: it cannot be checked', () => {
+  for (const name of [`\`core_user_\${part}\``, 'NAME', "'core_users' as const"]) {
+    const errors = check({ [GLOBAL]: `sqliteTable(${name}, {})` })
+
+    assert.equal(errors.length, 1, name)
+    assert.match(errors[0], /plain string/)
+  }
+})
+
 test('a comment or a string that names a table is not a table', () => {
   const rest = `// sqliteTable('core_users', {})
 /* sqliteTable('core_users', {}) */
