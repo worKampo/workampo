@@ -1,3 +1,5 @@
+import { env } from 'cloudflare:workers'
+import { sha256Hex } from '@workampo/server/crypto/sha256-hex'
 import { expectProblem } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
 import { unitEntries } from '../history/history.test-support'
@@ -48,16 +50,23 @@ describe('the type of a unit', () => {
     },
   )
 
-  it('@id:companies-617-2 the same creation written in another language is the same request', async () => {
-    const { company, units } = await northwind()
-    const body = { parentId: company.id, name: 'Oficina Central' }
+  it('@id:companies-617-2 a creation sent before the keys, with its type by name, gives its unit when it is sent again', async () => {
+    const { owner, company, units } = await northwind()
+    const body = { parentId: company.id, name: 'Oficina Central', kind: 'Edificio' }
     const key = crypto.randomUUID()
+    const first = await (await units.create(body, key)).json<UnitRow>()
+    // As the version before the keys wrote it.
+    const hash = await sha256Hex(
+      JSON.stringify([owner.userId, body.parentId, body.name, body.kind]),
+    )
+    await env.DB_SHARD_1.prepare('UPDATE core_units SET kind = ?, body_hash = ? WHERE id = ?')
+      .bind(body.kind, hash, first.id)
+      .run()
 
-    const first = await units.create({ ...body, kind: 'Edificio' }, key)
-    const again = await units.create({ ...body, kind: 'building' }, key)
+    const again = await units.create(body, key)
 
-    expect([first.status, again.status]).toEqual([201, 201])
-    expect((await again.json<UnitRow>()).id).toBe((await first.json<UnitRow>()).id)
+    expect(again.status).toBe(201)
+    expect(await again.json<UnitRow>()).toMatchObject({ id: first.id, kind: 'building' })
   })
 
   it('@id:companies-617-2 a row stored by its name reads as its key, once among the types in use', async () => {

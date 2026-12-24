@@ -71,17 +71,15 @@ export async function updateUnit(
     if (isNameTaken(name, { siblings: named(siblings), selfId: unit.id }))
       throw new CompaniesError('companies.unit_name_taken')
   }
-  // The type to write: none when it is the one the unit has, also stored by its name before the keys.
-  const newKind = (unit: Read) => (kind === kindOf(unit.kind) ? undefined : kind)
+  // The type the unit already has, also when it is stored by its name from before the keys.
+  const isSameKind = (unit: Read) => kind === undefined || kind === kindOf(unit.kind)
   const refuseMisplaced = async (unit: Read) => {
-    const next = newKind(unit)
-    if (next === undefined || unit.parentId === null) return
+    if (kind === undefined || isSameKind(unit) || unit.parentId === null) return
     const parent = found(await tree.find({ tenantId, id: unit.parentId }))
-    if (!kindFits(next, { isRoot: parent.parentId === null, kind: parent.kind }))
+    if (!kindFits(kind, { isRoot: parent.parentId === null, kind: parent.kind }))
       throw new CompaniesError('companies.unit_kind_misplaced')
   }
-  const isSame = (unit: Read) =>
-    (name === undefined || name === unit.name) && newKind(unit) === undefined
+  const isSame = (unit: Read) => (name === undefined || name === unit.name) && isSameKind(unit)
   const scope = callerScope(access)
 
   let unit: Read = await read()
@@ -92,12 +90,12 @@ export async function updateUnit(
     // The values it already has are no change: nothing to write, nor to count for the limit.
     if (isSame(unit)) break
     if (attempt === 1) await countChange(env, { tenantId, area: 'units', limit })
-    const next = newKind(unit)
     const written = await tree.update({
       tenantId,
       unit,
       ...(name !== undefined && { name }),
-      ...(next !== undefined && { kind: next }),
+      // The same type goes as it is stored: no change by itself, and still the last write if another came since.
+      ...(kind !== undefined && { kind: isSameKind(unit) ? unit.kind : kind }),
       at: now(),
       by,
     })

@@ -54,8 +54,10 @@ export async function createUnit(
   },
 ) {
   const name = textOf(parseUnitName(input.name))
-  const kind = kindOf(textOf(parseUnitKind(input.kind)))
-  const bodyHash = await sha256Hex(JSON.stringify([by.userId, input.parentId, name, kind]))
+  // The request is the text that was sent, never how its type is stored, so a retry outlives a deploy.
+  const sentKind = textOf(parseUnitKind(input.kind))
+  const kind = kindOf(sentKind)
+  const bodyHash = await sha256Hex(JSON.stringify([by.userId, input.parentId, name, sentKind]))
   const { tenantId, shardId } = company
   const tree = await unitTreeRepo(env, shardId)
   const scope = callerScope(access)
