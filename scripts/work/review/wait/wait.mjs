@@ -8,6 +8,7 @@ import { pollTrigger } from '../../coderabbit/trigger-poll/trigger-poll.mjs'
 import { requesters, ticketFromBranch } from '../../github-cli/github-cli.mjs'
 import {
   isSourceryFirst,
+  labelledTime,
   readBackup,
   readLabels,
   sourceryState,
@@ -162,10 +163,12 @@ export function poll(io, options) {
   const read = ghList(io, { path: `repos/${repository}/issues/${number}/comments` })
   const askers = requesters(config)
   const labels = readLabels(io, { repository, number })
+  const labelledAt = labelledTime(io, { repository, number, labels })
   const sourcery = sourceryState({
     comments: read,
     reviews,
     labels,
+    labelledAt,
     run: check.sourceryRun,
     trusted,
   })
@@ -180,7 +183,15 @@ export function poll(io, options) {
   const seen = { repository, number, comments, reviews }
   const { limitedAt, finishedAt } = check
   const asked = isReviewAsked(io, { ...seen, config, limitedAt, finishedAt })
-  const backup = readBackup(io, { ...seen, trusted, askers, check, askedAt: asked, labels })
+  const backup = readBackup(io, {
+    ...seen,
+    trusted,
+    askers,
+    check,
+    askedAt: asked,
+    labels,
+    labelledAt,
+  })
   const notice = noticeInForce({ check, comments: read, reviews: codeRabbit, backup })
 
   return { check, asked, backup, notice, reviews: codeRabbit }

@@ -20,25 +20,41 @@ const cannotReview = (sourcery) =>
   (sourcery.isTooLarge && !sourcery.reviewed)
 
 // The label sends the PR to Sourcery (note 667): CodeRabbit is neither asked nor waited for until
-// Sourcery says it cannot review.
+// Sourcery says it cannot review. Sourcery removes the label once it has reviewed, so its review
+// keeps the PR there too.
 export const isSourceryFirst = ({ labels, sourcery }) =>
-  labels.includes(LABEL) && !cannotReview(sourcery)
+  (labels.includes(LABEL) || sourcery.hasReview) && !cannotReview(sourcery)
 
 export const readLabels = (io, { repository, number }) =>
   ghList(io, { path: `repos/${repository}/issues/${number}/labels` }).map((label) => label.name)
 
+// When the label was last added: what Sourcery said before (a check already on the head) does not
+// answer it. Null without the label or when the events cannot be read.
+export function labelledTime(io, { repository, number, labels }) {
+  if (!labels.includes(LABEL)) return null
+  try {
+    const events = ghList(io, { path: `repos/${repository}/issues/${number}/events` })
+    const added = events.findLast((e) => e.event === 'labeled' && e.label?.name === LABEL)
+
+    return added?.created_at ?? null
+  } catch {
+    return null
+  }
+}
+
 // Whether Sourcery was asked (the label, or a trusted comment newer than its last review with a
 // body), answered (a review with a body, or its check completed `success`), skipped or failed. Its
-// one round does not depend on CodeRabbit's request: only a trusted comment re-asking it moves its
-// clock, and what came before that comment does not answer it.
-export function sourceryState({ comments, reviews, labels, run, trusted }) {
+// one round does not depend on CodeRabbit's request: only the label and a trusted comment asking it
+// move its clock, and what came before them does not answer it.
+export function sourceryState({ comments, reviews, labels, labelledAt, run, trusted }) {
   const own = reviews.filter((r) => isSourcery(r) && hasBody(r))
   const lastReview = Math.max(0, ...own.map((r) => ms(r.submitted_at) || 0))
   const comment = comments.findLast(
     (c) => trusted.includes(c.user?.login) && ASKS.test(c.body ?? ''),
   )
   const commentAt = comment ? ms(comment.created_at) : null
-  const since = commentAt
+  const times = [commentAt, labelledAt ? ms(labelledAt) : null].filter((time) => time != null)
+  const since = times.length ? Math.max(...times) : null
   const after = (time) => since == null || ms(time) >= since
 
   const isDone = run?.status === 'completed' && (since == null || after(run.completed_at))
@@ -49,11 +65,14 @@ export function sourceryState({ comments, reviews, labels, run, trusted }) {
   const asked = labels.includes(LABEL) || (commentAt !== null && commentAt > lastReview)
 
   // Its reason for a skip is read only to tell it in our own words.
-  const isTooLarge = comments.some((c) => isSourcery(c) && TOO_LARGE.test(c.body ?? ''))
+  const isTooLarge = comments.some(
+    (c) => isSourcery(c) && TOO_LARGE.test(c.body ?? '') && after(c.created_at),
+  )
 
   return {
     asked,
     reviewed,
+    hasReview: own.length > 0,
     skipped: skipped ? (run.output?.title ?? '') : null,
     isTooLarge,
     failed: ended && !skipped ? run.conclusion : null,
@@ -93,6 +112,7 @@ export function readBackup(io, options) {
     comments,
     reviews,
     labels,
+    labelledAt: options.labelledAt ?? labelledTime(io, { repository, number, labels }),
     run: check.sourceryRun,
     trusted,
   })

@@ -80,3 +80,30 @@ test('review: a CodeRabbit review that arrives by itself on a labelled PR is lis
   assert.deepEqual(requestPosts(io), [])
   assert.match(report, /CodeRabbit round 1/)
 })
+
+test('review: Sourcery removed the label once it reviewed: CodeRabbit is still not asked', async () => {
+  const { io, report } = await run(
+    labelled(sourceryCheck('skipped', 'Skipped'), {
+      prLabels: [],
+      reviews: [sourceryReview(AT(5))],
+    }),
+  )
+
+  assert.deepEqual(requestPosts(io), [])
+  assert.doesNotMatch(report, /still reviewing|has not been asked/)
+})
+
+test('review: a skipped check or a too-large comment older than the label does not answer it', async () => {
+  const old = { ...sourceryCheck('skipped', 'Skipped'), completed_at: AT(30) }
+  const tooLarge = {
+    id: 33,
+    user: SOURCERY,
+    created_at: AT(30),
+    body: 'Your pull request is larger than the review limit of 150,000 diff characters',
+  }
+  const events = [{ event: 'labeled', label: { name: 'sourcery-review' }, created_at: AT(10) }]
+  const { io, report } = await run(labelled(old, { others: [tooLarge], events }))
+
+  assert.deepEqual(requestPosts(io), [])
+  assert.match(report, /Sourcery still reviewing PR #7/)
+})
