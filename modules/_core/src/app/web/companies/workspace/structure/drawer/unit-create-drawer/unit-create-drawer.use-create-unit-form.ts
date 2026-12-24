@@ -31,6 +31,8 @@ export function useCreateUnitForm({
   const { misplacedIn } = useKindField(units)
   const [parentId, setParentId] = useState(firstParent)
   const attempt = useRef<{ signature: string; key: string } | null>(null)
+  // The type and the place the API refused together: another of either is not refused.
+  const [refused, setRefused] = useState<string | null>(null)
   const form = useForm({
     resolver: zodResolver(createUnitFormSchema),
     defaultValues: { name: '', kind: '' },
@@ -39,11 +41,15 @@ export function useCreateUnitForm({
   const written = useWatch({ control: form.control, name: 'kind' })
 
   const submit = form.handleSubmit(({ name, kind }) => {
-    if (create.isPending || locked || misplacedIn(kind, parentId)) return
+    if (create.isPending || locked) return
     const signature = JSON.stringify([parentId, name, kind])
+    // One already sent goes again whatever the tree says now: its unit may exist, with the answer lost.
     if (attempt.current?.signature !== signature) {
+      if (misplacedIn(kind, parentId)) return
       attempt.current = { signature, key: crypto.randomUUID() }
     }
+    const sent = JSON.stringify([parentId, form.getValues('kind')])
+    setRefused(null)
     create.mutate(
       { input: { parentId, name, kind }, idempotencyKey: attempt.current.key },
       {
@@ -57,10 +63,7 @@ export function useCreateUnitForm({
             return
           }
           if (errorKeyOf(error) === 'companies:errors.unit_kind_misplaced') {
-            form.setError('kind', {
-              type: 'place',
-              message: te('companies:errors.unit_kind_misplaced'),
-            })
+            setRefused(sent)
             return
           }
           toast({ tone: 'error', text: te(errorKeyOf(error)) })
@@ -75,21 +78,18 @@ export function useCreateUnitForm({
     if (message) return message
 
     // Whether the type can go there depends on the place too, so it is looked at again as either changes.
-    return field === 'kind' && form.formState.isSubmitted
-      ? misplacedIn(written, parentId)
-      : undefined
-  }
-  const changeParent = (id: string) => {
-    // The API refused the type for the place it had; another place, it says again.
-    if (form.formState.errors.kind?.type === 'place') form.clearErrors('kind')
-    setParentId(id)
+    if (field === 'name' || !form.formState.isSubmitted) return undefined
+    if (refused === JSON.stringify([parentId, written]))
+      return te('companies:errors.unit_kind_misplaced')
+
+    return misplacedIn(written, parentId)
   }
 
   return {
     form,
     submit,
     parentId,
-    setParentId: changeParent,
+    setParentId,
     isPending: create.isPending,
     dirty: form.formState.isDirty || parentId !== firstParent,
     fieldError,

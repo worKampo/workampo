@@ -110,19 +110,53 @@ describe('the type of a new unit', () => {
     })
   })
 
-  it('@id:companies-617-4 keeps in the field what only the API knows cannot go there', async () => {
-    render(<UnitCreateDrawer slug="northwind" units={twoPlaces} initialParent="almacen" />)
+  const buildingRefused = 'Ese tipo de unidad no puede ir ahí dentro.'
+  const submitForm = () => fireEvent.submit(kind().closest('form') as HTMLFormElement)
+  async function sendBuilding() {
+    const view = render(
+      <UnitCreateDrawer slug="northwind" units={twoPlaces} initialParent="almacen" />,
+    )
     await userEvent.type(await screen.findByRole('textbox', { name: 'Nombre' }), 'Nave 1')
     await userEvent.type(kind(), 'edificio')
-    fireEvent.submit(kind().closest('form') as HTMLFormElement)
+    submitForm()
     await vi.waitFor(() => expect(mutate).toHaveBeenCalledOnce())
 
+    return view
+  }
+  const refuse = () =>
     act(() =>
       mutate.mock.calls[0]?.[1].onError(
         new ApiError({ status: 409, code: 'companies.unit_kind_misplaced' }),
       ),
     )
 
-    expect(await screen.findByText('Ese tipo de unidad no puede ir ahí dentro.')).toBeTruthy()
+  it('@id:companies-617-4 keeps in the field what only the API knows cannot go there', async () => {
+    await sendBuilding()
+
+    refuse()
+
+    expect(await screen.findByText(buildingRefused)).toBeTruthy()
+  })
+
+  it('@id:companies-617-4 says nothing of a place already changed when the API refuses the one before', async () => {
+    await sendBuilding()
+    await userEvent.click(screen.getByRole('button', { name: /^Dentro de/ }))
+    await userEvent.click(await screen.findByRole('menuitemradio', { name: /^Northwind/ }))
+
+    refuse()
+
+    expect(screen.queryByText(buildingRefused)).toBeNull()
+  })
+
+  it('@id:companies-617-4 sends again, with its key, a creation whose answer was lost, also when it would no longer fit', async () => {
+    const { rerender } = await sendBuilding()
+    const [root, almacen] = twoPlaces.items
+    const nowTeam = { ...twoPlaces, items: [root, { ...almacen, kind: 'team' }] } as UnitList
+    rerender(<UnitCreateDrawer slug="northwind" units={nowTeam} initialParent="almacen" />)
+
+    submitForm()
+
+    await vi.waitFor(() => expect(mutate).toHaveBeenCalledTimes(2))
+    expect(mutate.mock.calls[1]?.[0]).toEqual(mutate.mock.calls[0]?.[0])
   })
 })
