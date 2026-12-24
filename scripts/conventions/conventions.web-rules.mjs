@@ -20,13 +20,15 @@ export function handwrittenTextErrors({ path, text }) {
 const SAVED_FIELD = /^modules\/_core\/src\/app\/web\/companies\/workspace\/_shared\/saved-field\//
 const APP_CODE = /^(apps\/web\/src|modules\/[^/]+\/src\/app)\/.+\.tsx?$/
 const FROM_UI = /import\s*\{([^}]*)\}\s*from\s*['"]@workampo\/ui\/[^'"]+['"]/g
+const ALL_OF_UI = /import\s*\*\s*as\s+([\w$]+)\s+from\s*['"]@workampo\/ui\/[^'"]+['"]/g
+const SELF_SAVING = /^\s*(Auto(?:Field|Select|Date|Checks|Avatar))\b/
 
 export function selfSavingErrors({ path, text }) {
   if (!APP_CODE.test(path) || isTest(path) || SAVED_FIELD.test(path)) return []
   const names = [...text.matchAll(FROM_UI)].flatMap(([, list]) => list.split(','))
-  const found = names
-    .map((name) => /^\s*(Auto(?:Field|Select|Date|Checks|Avatar))\b/.exec(name)?.[1])
-    .find(Boolean)
+  // `import * as Forms`: what follows each `Forms.`.
+  const members = [...text.matchAll(ALL_OF_UI)].flatMap(([, all]) => text.split(`${all}.`).slice(1))
+  const found = [...names, ...members].map((name) => SELF_SAVING.exec(name)?.[1]).find(Boolean)
 
   return found
     ? [

@@ -25,11 +25,16 @@ const RENAME = entry(1, {
 })
 
 // The record of `RENAME`, open; `answers` are those of each undo in turn, and the record can be undone until one is 200
-// or 409.
-function openRecord(answers: (() => Response | Promise<Response>)[], canUndo = true) {
+// or 409; `reread` answers the record from then on.
+function openRecord(
+  answers: (() => Response | Promise<Response>)[],
+  { canUndo = true, reread }: { canUndo?: boolean; reread?: () => Response } = {},
+) {
   const undone: string[] = []
   let isLast = canUndo
-  const records = { e1: () => Response.json(recordOf(RENAME, { canUndo: isLast })) }
+  const records = {
+    e1: () => (!isLast && reread?.()) || Response.json(recordOf(RENAME, { canUndo: isLast })),
+  }
   const api = recordsApi({ items: [RENAME], records })
   renderApp({
     path: '/c/northwind/history?entry=e1',
@@ -68,8 +73,19 @@ describe('undoing a change from its record', () => {
     )
   })
 
+  it('stays without the button when it was undone but the record could not be read again', async () => {
+    const undone = openRecord([done], { reread: () => refused('api.invalid_request', 400) })
+
+    await userEvent.click(await undoButton())
+
+    await screen.findByText('Cambio deshecho')
+    await screen.findByRole('button', { name: 'Reintentar', ...HIDDEN })
+    await noUndoButton()
+    expect(undone).toHaveLength(1)
+  })
+
   it('@id:companies-662-3 has no button where the server says it cannot be undone', async () => {
-    openRecord([], false)
+    openRecord([], { canUndo: false })
 
     await within(await screen.findByRole('dialog')).findByRole('heading', { name: 'Qué cambió' })
 

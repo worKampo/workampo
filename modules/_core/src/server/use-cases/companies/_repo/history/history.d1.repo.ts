@@ -114,7 +114,6 @@ export async function historyRepo(env: { DB_GLOBAL: D1Database }, shardId: strin
               id: sql`e.id`,
               action: sql`e.action`,
               targetId: sql`e.target_id`,
-              createdAt: sql`e.created_at`,
             })}`.as('is_last'),
           })
           .from(

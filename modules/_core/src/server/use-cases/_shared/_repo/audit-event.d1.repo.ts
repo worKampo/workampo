@@ -22,7 +22,7 @@ type Statement = BatchItem<'sqlite'>
 export type AuditActor = { userId: string; requestId: string }
 
 // A change already in the history, as what undoes it needs it.
-export type PastChange = { id: string; action: string; targetId: string; createdAt: string }
+export type PastChange = { id: string; action: string; targetId: string }
 
 export type AuditEntry = {
   // Only when the change's own condition names its entry; without it, a new one.
@@ -89,18 +89,20 @@ export async function writeTellingEntries<T extends Statement>(
   }
 }
 
-// Whether a change is the last one of its datum: no entry of the same action on the same target came after it, also
-// when the value is the same again. Its values may be columns of the query around it.
+// Whether a change is the last one of its datum: no entry of the same action on the same target was written after it,
+// also when the value is the same again. Its values may be columns of the query around it. The order is the one of the
+// writes, which only `rowid` keeps: `created_at` is set before the write, so of two changes at once the later one may
+// carry the earlier date. SQLite only: in Postgres it would be an identity column.
 export const isLastChange = (change: {
   tenantId: SQL | string
   id: SQL | string
   action: SQL | string
   targetId: SQL | string
-  createdAt: SQL | string
 }): SQL =>
   sql`NOT EXISTS (SELECT 1 FROM core_audit_events later INDEXED BY idx_core_audit_events__tenant_id_target_id_created_at
     WHERE later.tenant_id = ${change.tenantId} AND later.target_id = ${change.targetId}
-      AND (later.created_at, later.id) > (${change.createdAt}, ${change.id}) AND later.action = ${change.action})`
+      AND later.action = ${change.action}
+      AND later.rowid > (SELECT rowid FROM core_audit_events WHERE id = ${change.id} AND tenant_id = ${change.tenantId}))`
 
 // Whether a row of `table` passes `where`: the `when` of an entry whose change is an update.
 export const rowExists = (table: SQLiteTable, where: SQL | undefined): SQL =>

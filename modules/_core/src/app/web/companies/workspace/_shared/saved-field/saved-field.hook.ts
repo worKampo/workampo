@@ -6,8 +6,9 @@ import { coreAuditEvents } from '#module'
 import { useToast } from '../../../../_shared/toast/toast'
 import { useUndo } from '../undo.hook'
 
-// What a save answers: the entries it left in the history and, when it is kept written another way, the value.
-export type SavedDatum = { changes: { id: string; action: string }[]; value?: string }
+// What a save answers: the entries it left in the history and, when it is kept written another way, the value. An API
+// older than this web (a rollback) answers no `changes`: it is saved all the same, with no «Deshacer».
+export type SavedDatum = { changes?: { id: string; action: string }[]; value?: string }
 
 type ErrorKey = ReturnType<typeof errorKeyOf>
 
@@ -32,7 +33,7 @@ export function useSavedDatum(slug: string) {
     try {
       const answer = await send()
       if ('error' in answer) return { status: 'invalid', error: answer.error }
-      const change = answer.changes.find(({ action }) => isUndoable(action))
+      const change = answer.changes?.find(({ action }) => isUndoable(action))
       toast({
         tone: 'success',
         text: saved,

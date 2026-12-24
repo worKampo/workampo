@@ -96,6 +96,15 @@ describe('the type of a unit', () => {
     expect(field.value).toBe('Edificio')
   })
 
+  it('an API older than the web, which does not say what it wrote, saves with no «Deshacer»', async () => {
+    open('almacen', () => Response.json({}))
+
+    await write(await kindField('Almacén Norte'), 'Edificio')
+
+    const toast = (await screen.findByText('Tipo guardado')).closest('[role=status]')
+    expect(within(toast as HTMLElement).queryByRole('button', { name: 'Deshacer' })).toBeNull()
+  })
+
   it('@id:companies-617-4 «Sede» inside a unit says why it cannot, and is not sent', async () => {
     const sent = open('muelle')
     const field = await kindField('Muelle')

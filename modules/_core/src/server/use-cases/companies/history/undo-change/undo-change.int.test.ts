@@ -131,7 +131,32 @@ describe('undoing a change', () => {
     expect((await unitOf(company, id)).name).toBe('Almacén Sur')
   })
 
-  // Two saves at once may be stored in the other order than their dates: the last entry is not then the last write.
+  // An entry is dated before it is written, so two saves at once may be stored in the other order than their dates.
+  it.each([
+    ['later than the last one', '2999-01-01T00:00:00.000Z'],
+    ['the same as the last one', undefined],
+  ])(
+    'goes by the order of the writes: an older change dated %s is still refused',
+    async (_, date) => {
+      const { company, tree, asLuis } = await example()
+      const { id } = tree.almacenSur
+      const first = await change(asLuis, { id, name: 'Almacén B' })
+      await change(asLuis, { id, name: 'Almacén C' })
+      const last = await change(asLuis, { id, name: 'Almacén B' })
+      const { created_at: lastDate } = await stored(company, last)
+      await env.DB_SHARD_1.prepare('UPDATE core_audit_events SET created_at = ? WHERE id = ?')
+        .bind(date ?? lastDate, first)
+        .run()
+
+      expect((await record(asLuis, first)).canUndo).toBe(false)
+      await expectProblem(await undo(asLuis, first), SUPERSEDED)
+      expect((await record(asLuis, last)).canUndo).toBe(true)
+      await undone(asLuis, last)
+
+      expect((await unitOf(company, id)).name).toBe('Almacén C')
+    },
+  )
+
   it('refuses the last change when the unit no longer holds what it left', async () => {
     const { company, tree, asLuis } = await example()
     const { id } = tree.almacenSur

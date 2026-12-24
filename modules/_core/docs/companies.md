@@ -1709,7 +1709,7 @@ Rule: La ficha de un cambio lleva a los demás cambios de esa persona y de esa u
 Rule: Un cambio recién guardado se deshace desde su aviso
 # El aviso del guardado lleva «Deshacer», dura 8 segundos y no se va mientras se señala o tiene el foco; funciona aunque se haya cerrado la ficha. Los demás avisos de éxito siguen en 4.
 # Hoy lo llevan el nombre y el tipo de una unidad. Dar, cambiar o quitar un acceso se deshará solo desde el aviso, cuando exista (#413).
-# No pregunta antes, porque deshacer también se puede deshacer. Al deshacer sale «Cambio deshecho», sin otro «Deshacer», el campo muestra el valor y el foco vuelve a él si sigue en pantalla.
+# No pregunta antes, porque deshacer también se puede deshacer. Al deshacer sale «Cambio deshecho», sin otro «Deshacer», el campo muestra el valor y el foco vuelve a él si sigue en pantalla y no está ya en otro sitio.
 # Si falla: «No se ha podido deshacer. Vuelve a intentarlo.», con «Reintentar». Si el dato cambió después: «No se ha deshecho: ha cambiado después.», sin «Reintentar», y la vista se actualiza.
 
   @id:companies-662-1

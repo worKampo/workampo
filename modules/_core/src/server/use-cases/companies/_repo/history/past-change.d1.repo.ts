@@ -17,7 +17,6 @@ export async function pastChangeRepo(env: { DB_GLOBAL: D1Database }, shardId: st
           id: auditEvents.id,
           action: auditEvents.action,
           targetId: auditEvents.targetId,
-          createdAt: auditEvents.createdAt,
           changes: auditEvents.changes,
           consequences: auditEvents.consequences,
         })

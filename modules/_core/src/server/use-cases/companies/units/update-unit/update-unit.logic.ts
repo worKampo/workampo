@@ -69,8 +69,7 @@ export const holdsValue = (
 ) => (field === 'kind' ? kindOf(unit.kind) === kindOf(String(after)) : unit.name === after)
 
 // The write of `updateUnit`, for whoever does not need the row. With `undoes`, `input` is what that change replaced: it
-// goes through the same checks, and it is a 409 when its datum has a later change or no longer holds what it left: two
-// saves at once may be stored in the other order than their dates.
+// goes through the same checks, and it is a 409 when its datum has a later change or no longer holds what it left.
 export async function writeUnit(
   env: GlobalDbEnv,
   {
