@@ -38,6 +38,9 @@
 - name: area:backoffice
   color: "bfdadc"
   description: Support label, no living spec (ADR-0094)
+- name: area:ganado
+  color: "bfdadc"
+  description: Groups the PRDs of the Ganado module (G1 to G7) and their tickets (ADR-0094)
 - name: lane:technical
   color: "0e8a16"
   description: PRD of the technical lane; any other PRD is in the product lane (ADR-0094)
