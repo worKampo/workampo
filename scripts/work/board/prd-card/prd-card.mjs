@@ -9,7 +9,7 @@ import {
   trustedAuthors,
   viewIssue,
 } from '../../github-cli/github-cli.mjs'
-import { readSubIssues } from '../../order/order.sub-issues.mjs'
+import { isDeliveryOpen, readSubIssues } from '../../order/order.sub-issues.mjs'
 import { readBoardCards } from '../_shared/board-cards.mjs'
 import { moveCard } from '../_shared/move-card.mjs'
 
@@ -42,6 +42,7 @@ export function startPrd(io, { prd, args, config }) {
  * Which column the PRD's card goes to after the card of ticket `number` moved to `column`, or null
  * for none: Ready when no open ticket of the PRD is outside Ready, Backlog when the PRD is in Ready
  * and this ticket left it. A PRD in Build, Done or any later column is not pulled back.
+ * `tickets` are the delivery ones: the product session's (`owner:product`) say nothing about the card.
  * `cards` is the board read after the move; the moved ticket counts as in `column`.
  */
 export function followColumn({ prd, number, column, cards, tickets }) {
@@ -70,7 +71,7 @@ export function followTicket(io, { issue, column, move, config }) {
     prd = prdWithCard(io, { issue, config })
     if (!prd) return null
     const { cards } = readBoardCards(io, { config })
-    const tickets = readSubIssues(io, { config, prd }).filter((sub) => sub.state === 'open')
+    const tickets = readSubIssues(io, { config, prd }).filter(isDeliveryOpen)
     const target = followColumn({ prd, number: issue.number, column, cards, tickets })
     return target ? { prd, column: target, ...move(prd, target) } : null
   } catch (error) {

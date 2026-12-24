@@ -23,10 +23,11 @@ function withRequest(comments, { at, login }) {
 }
 
 // Gives the comments with a trusted edit of the box in them as a request at its time, and with the
-// machine account's request when this poll made it. `memo` lives across polls.
+// machine account's request when this poll made it. `memo` lives across polls. With `isAsking` false
+// the machine account asks nothing (the PR is on Sourcery).
 export function pollTrigger(io, options) {
   const { repository, number, config, trusted, check, comments, reviews } = options
-  const { args = {}, memo = {} } = options
+  const { args = {}, memo = {}, isAsking = true } = options
   const boxes = boxComments(comments)
   const edits = boxes.length ? readEdits(io, boxes) : []
   if (!edits) {
@@ -41,7 +42,7 @@ export function pollTrigger(io, options) {
     at: state.edited.at,
     login: trusted.find((name) => bare(name) === state.edited.login),
   }
-  if (config.work?.noCustomers === true && login) {
+  if (isAsking && config.work?.noCustomers === true && login) {
     const asking = { repository, number, config, comments, reviews, edits, trusted, check }
     if (askReview(io, { ...asking, args, memo }) === 'asked')
       request = { at: io.now().toISOString(), login }

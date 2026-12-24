@@ -106,9 +106,7 @@ export function fakeIo(responses, { now = NOW } = {}) {
     env: { GH_TOKEN: 'app-token' },
     now: () => new Date(now),
     log: (text) => output.push(text),
-    sleep: async (ms) => {
-      sleeps.push(ms)
-    },
+    sleep: async (ms) => void sleeps.push(ms),
     // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
     run: (command, args, runOptions) => {
       calls.push(Object.defineProperty([command, ...args], 'options', { value: runOptions ?? {} }))
@@ -141,11 +139,13 @@ export function prResponses({
   headRepo = 'worKampo/workampo',
   labels = ['size:M', 'type:chore'],
   prLabels = [],
+  events = [],
   files = ['scripts/work/review/review.mjs'],
   diff = 'diff --git a/scripts/work/review/review.mjs b/scripts/work/review/review.mjs\n',
 } = {}) {
   return {
     [`gh api ${REPO}/pulls/7 --jq .head.sha`]: `${HEAD}\n`,
+    [`gh api ${REPO}/issues/7/events`]: events instanceof Error ? events : lines(events),
     [`gh api ${REPO}/pulls/7 --jq .head.ref`]: `${headRef}\n`,
     [`gh api ${REPO}/pulls/7 --jq .head.repo.full_name`]: `${headRepo}\n`,
     [`gh api ${REPO}/issues/9`]: ticketIssue(labels),
