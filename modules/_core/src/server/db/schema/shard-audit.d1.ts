@@ -4,6 +4,8 @@ import { check, index, integer, primaryKey, sqliteTable, text } from 'drizzle-or
 // The history of the company: append-only, written only by audit-event.d1.repo.ts in the batch of each
 // change. Every module's events, told apart by the prefix of `action`. Ids only for people: their user id.
 
+// The order of the writes is each row's implicit `rowid`, which `isLastChange` reads: whatever copies the rows (a
+// rebuild of the table, a company that moves to another shard) inserts them in that order.
 export const auditEvents = sqliteTable(
   'core_audit_events',
   {

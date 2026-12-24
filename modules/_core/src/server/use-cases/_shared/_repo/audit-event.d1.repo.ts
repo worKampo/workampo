@@ -92,17 +92,17 @@ export async function writeTellingEntries<T extends Statement>(
 // Whether a change is the last one of its datum: no entry of the same action on the same target was written after it,
 // also when the value is the same again. Its values may be columns of the query around it. The order is the one of the
 // writes, which only `rowid` keeps: `created_at` is set before the write, so of two changes at once the later one may
-// carry the earlier date. SQLite only: in Postgres it would be an identity column.
+// carry the earlier date. SQLite only: in Postgres it would be an identity column. An entry that is not there is
+// not the last one.
 export const isLastChange = (change: {
   tenantId: SQL | string
   id: SQL | string
   action: SQL | string
   targetId: SQL | string
 }): SQL =>
-  sql`NOT EXISTS (SELECT 1 FROM core_audit_events later INDEXED BY idx_core_audit_events__tenant_id_target_id_created_at
-    WHERE later.tenant_id = ${change.tenantId} AND later.target_id = ${change.targetId}
-      AND later.action = ${change.action}
-      AND later.rowid > (SELECT rowid FROM core_audit_events WHERE id = ${change.id} AND tenant_id = ${change.tenantId}))`
+  sql`${change.id} = (SELECT latest.id FROM core_audit_events latest INDEXED BY idx_core_audit_events__tenant_id_target_id_created_at
+    WHERE latest.tenant_id = ${change.tenantId} AND latest.target_id = ${change.targetId} AND latest.action = ${change.action}
+    ORDER BY latest.rowid DESC LIMIT 1)`
 
 // Whether a row of `table` passes `where`: the `when` of an entry whose change is an update.
 export const rowExists = (table: SQLiteTable, where: SQL | undefined): SQL =>
