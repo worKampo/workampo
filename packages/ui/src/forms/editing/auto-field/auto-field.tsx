@@ -5,6 +5,7 @@ import { DataField } from '../data-field/data-field'
 import { reportMisuse, useEditSurface, usePendingReport } from '../edit-surface/edit-surface'
 import { leavesToQuestion, normalizer, useMounted } from './auto-field.guard'
 import { AutoFieldInput } from './auto-field.input'
+import { useSavedValue } from './auto-field.saved-value'
 import { AutoFieldSlot } from './auto-field.slot'
 import type { AutoFieldProps, AutoFieldResult } from './auto-field.types'
 
@@ -28,6 +29,7 @@ export function AutoField(props: AutoFieldProps) {
 }
 
 function EditableAutoField({
+  handle,
   label,
   value,
   onSave,
@@ -44,8 +46,6 @@ function EditableAutoField({
   const [draft, setDraft] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
-  // What was just saved, until the screen passes it back as `value`.
-  const [pending, setPending] = useState<{ from: string; to: string } | null>(null)
   const saving = useRef(false)
   // The last text typed (null after Esc): an answer that finds it changed leaves the person's edit alone.
   const latest = useRef<string | null>(null)
@@ -53,9 +53,7 @@ function EditableAutoField({
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const mounted = useMounted()
   useEffect(() => () => clearTimeout(timer.current), [])
-  // Once the screen passes something other than what was there before the save, the screen is right.
-  if (pending && value !== pending.from) setPending(null)
-  const saved = pending ? pending.to : value
+  const { saved, keep } = useSavedValue({ value, handle, input })
   const shown = draft ?? saved
   const dirty = normalize(shown) !== normalize(saved)
   // What a commit must already compare against: the closure's `saved` is the old one.
@@ -100,7 +98,7 @@ function EditableAutoField({
     if (result.status === 'saved') {
       const to = result.value ?? next
       current.current = to
-      setPending({ from: value, to })
+      keep(to)
       setDone(true)
       clearTimeout(timer.current)
       timer.current = setTimeout(() => setDone(false), SAVED_MS)

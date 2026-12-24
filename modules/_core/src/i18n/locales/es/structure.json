@@ -75,7 +75,6 @@
     "copy_code": "Copiar el código {{code}}",
     "name_saved": "Nombre guardado",
     "kind_saved": "Tipo guardado",
-    "save_failed": "No se ha podido guardar. Inténtalo de nuevo.",
     "sub": "{{kind}} · dentro de {{parent}}"
   },
   "errors": {

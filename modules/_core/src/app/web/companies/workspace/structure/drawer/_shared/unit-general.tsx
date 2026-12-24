@@ -1,10 +1,11 @@
 import { Button, RiskyAction, RiskyActions } from '@workampo/ui/actions'
 import { Avatar } from '@workampo/ui/content'
-import { AutoField, DataField } from '@workampo/ui/forms'
+import { DataField } from '@workampo/ui/forms'
 import { useTranslation } from 'react-i18next'
 import type { UnitList, UnitRow } from '#app/use-cases/companies/units/units.types'
 import { Row } from '../../../../../_shared/layout/_shared/row'
 import { Stack } from '../../../../../_shared/layout/_shared/stack'
+import { SavedField } from '../../../_shared/saved-field/saved-field'
 import { useKindField } from '../../_shared/use-kind-field/use-kind-field'
 import { placeName } from '../../unit-tree/unit-tree'
 import {
@@ -29,7 +30,7 @@ export function UnitGeneral({
   onDeactivate: (id: string) => void
 }) {
   const { t } = useTranslation('structure')
-  const { saveName, saveKind } = useUnitSaves({ slug, units, row })
+  const { name, kind } = useUnitSaves({ slug, units, row })
   const { nameOf, suggestionsIn } = useKindField(units)
   const readOnly = !row.manage
   const parent = placeName(units.items, row.parentId)
@@ -43,16 +44,19 @@ export function UnitGeneral({
 
   return (
     <Stack gap="md">
-      <AutoField
+      <SavedField
+        slug={slug}
+        {...name}
         label={t('record.name')}
         value={row.name}
         maxLength={NAME_INPUT_MAX}
         readOnly={readOnly}
         keepSpaces
         labels={labels}
-        onSave={saveName}
       />
-      <AutoField
+      <SavedField
+        slug={slug}
+        {...kind}
         label={t('record.kind')}
         value={nameOf(row.kind)}
         suggestions={suggestionsIn(row.parentId)}
@@ -60,7 +64,6 @@ export function UnitGeneral({
         maxLength={KIND_INPUT_MAX}
         readOnly={readOnly}
         labels={{ ...labels, edit: t('record.kind_edit') }}
-        onSave={saveKind}
       />
       <DataField label={t('record.inside')}>
         {/* The button sits level with the value, not with the label above it. */}

@@ -25,7 +25,7 @@ const TREE = [
 ]
 
 // The page with a record open, and what its PATCH sent.
-function open(unit: string, patched: () => Response = () => Response.json({})) {
+function open(unit: string, patched: () => Response = () => Response.json({ changes: [] })) {
   const sent: unknown[] = []
   const answer = structureApi({ items: TREE })
   renderApp({

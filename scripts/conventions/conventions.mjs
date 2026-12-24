@@ -15,6 +15,7 @@ import {
   arbitraryValueErrors,
   handwrittenTextErrors,
   pageClassErrors,
+  selfSavingErrors,
 } from './conventions.web-rules.mjs'
 import {
   componentExportErrors,
@@ -50,6 +51,7 @@ const PER_FILE = [
   handwrittenTextErrors,
   arbitraryValueErrors,
   pageClassErrors,
+  selfSavingErrors,
   exportPatternErrors,
   moduleExportKeyErrors,
   moduleGateErrors,

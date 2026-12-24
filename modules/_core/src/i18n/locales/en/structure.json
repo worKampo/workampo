@@ -75,7 +75,6 @@
     "copy_code": "Copy the code {{code}}",
     "name_saved": "Name saved",
     "kind_saved": "Type saved",
-    "save_failed": "It could not be saved. Try again.",
     "sub": "{{kind}} · inside {{parent}}"
   },
   "errors": {

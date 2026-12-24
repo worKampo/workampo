@@ -15,6 +15,26 @@ export function handwrittenTextErrors({ path, text }) {
     : []
 }
 
+// A datum that saves by itself is saved in one place, which says how it went and offers «Deshacer» (ADR-0104): a screen
+// that took the control from the design system would leave its change with no way back.
+const SAVED_FIELD = /^modules\/_core\/src\/app\/web\/companies\/workspace\/_shared\/saved-field\//
+const APP_CODE = /^(apps\/web\/src|modules\/[^/]+\/src\/app)\/.+\.tsx?$/
+const FROM_UI = /import\s*\{([^}]*)\}\s*from\s*['"]@workampo\/ui\/[^'"]+['"]/g
+
+export function selfSavingErrors({ path, text }) {
+  if (!APP_CODE.test(path) || isTest(path) || SAVED_FIELD.test(path)) return []
+  const names = [...text.matchAll(FROM_UI)].flatMap(([, list]) => list.split(','))
+  const found = names
+    .map((name) => /^\s*(Auto(?:Field|Select|Date|Checks|Avatar))\b/.exec(name)?.[1])
+    .find(Boolean)
+
+  return found
+    ? [
+        `${path}: ${found} saves by itself; use the piece of companies/workspace/_shared/saved-field/, which offers «Deshacer»`,
+      ]
+    : []
+}
+
 // Sizes, colours and shadows come from the tokens and the Tailwind scale, never `-[…]`.
 export function arbitraryValueErrors({ path, text }) {
   if (
