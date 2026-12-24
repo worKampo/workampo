@@ -345,3 +345,42 @@ test('close --dry-run writes nothing for the PRD', () => {
   assert.deepEqual(writeCalls(io), [])
   assert.match(io.output.join('\n'), /Would run: gh issue close 12 /)
 })
+
+// A product ticket (a help draft) says nothing about its PRD's card.
+const subIssues = (subs) => ({
+  [`gh api --paginate repos/${REPO}/issues/`]: () =>
+    subs
+      .map(([number, ...labels]) => JSON.stringify({ number, id: number, state: 'open', labels }))
+      .join('\n'),
+})
+
+test('board move to Ready: a product ticket outside Ready does not hold its PRD', () => {
+  const io = moveIo(
+    [
+      [10, 'Backlog'],
+      [101, 'Ready'],
+      [102, 'Backlog'],
+      [103, 'Backlog'],
+    ],
+    subIssues([[101], [102, 'owner:product'], [103]]),
+  )
+  move(io, { number: 103, column: 'Ready' })
+  assert.deepEqual(edits(io), [url(103), url(10)])
+})
+
+test('board move: a PRD with only product tickets left keeps its card where it is', () => {
+  for (const [from, to] of [
+    ['Backlog', 'Ready'],
+    ['Ready', 'Backlog'],
+  ]) {
+    const io = moveIo(
+      [
+        [10, from],
+        [103, from],
+      ],
+      subIssues([[103, 'owner:product']]),
+    )
+    move(io, { number: 103, column: to })
+    assert.deepEqual(edits(io), [url(103)])
+  }
+})
