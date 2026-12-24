@@ -15,6 +15,7 @@ const FIELDS = [
   'createdAt',
   'id',
   'target',
+  'undoes',
   'units',
 ]
 
@@ -84,6 +85,7 @@ describe('what an entry brings', () => {
         },
       ],
       units: [{ id: tree.almacenNorte.id, name: 'Almacén Norte', isRoot: false }],
+      undoes: null,
     })
   })
 

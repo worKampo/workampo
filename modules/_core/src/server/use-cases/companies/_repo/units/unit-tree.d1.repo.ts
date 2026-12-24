@@ -1,3 +1,4 @@
+import { newId } from '@workampo/server/crypto/uuid'
 import { and, asc, eq, isNotNull, ne, or, sql } from 'drizzle-orm'
 import { nameKey } from '#domain/companies/units/unit-name/unit-name'
 import { pathIds } from '#domain/companies/units/unit-tree/unit-tree'
@@ -5,8 +6,10 @@ import { coreAuditEvents } from '#module'
 import { units } from '#server/db/schema/shard.d1'
 import {
   type AuditActor,
+  isLastChange,
+  type PastChange,
   rowExists,
-  writeWithHistory,
+  writeTellingEntries,
 } from '../../../_shared/_repo/audit-event.d1.repo'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
 
@@ -100,9 +103,10 @@ export async function unitTreeRepo(env: { DB_GLOBAL: D1Database }, shardId: stri
 
     // Writes the name and the kind given of a unit other than the root, only when one of them changes,
     // the unit is still at the path read (so whoever was allowed to change it there still is) and, given
-    // a name, no other unit under its parent, active or not, holds it. True when the row was written;
-    // false says nothing of why. Each of the two that changes leaves its own entry in the history, with
-    // the value it replaced.
+    // a name, no other unit under its parent, active or not, holds it. Each of the two that changes leaves
+    // its own entry in the history, with the value it replaced: those entries, and none when nothing was
+    // written, which says nothing of why. With `undoes`, the value goes back to what that change replaced, only while
+    // it is still the last one of its datum and the value is still `held`, the one read: of two at once, one writes.
     update: async ({
       tenantId,
       unit,
@@ -110,6 +114,7 @@ export async function unitTreeRepo(env: { DB_GLOBAL: D1Database }, shardId: stri
       kind,
       at,
       by,
+      undoes,
     }: {
       tenantId: string
       unit: { id: string; path: string }
@@ -117,6 +122,7 @@ export async function unitTreeRepo(env: { DB_GLOBAL: D1Database }, shardId: stri
       kind?: string
       at: string
       by: AuditActor
+      undoes?: (PastChange & { held: string | null }) | undefined
     }) => {
       const changes = [
         { field: 'name', after: name, column: units.name, event: 'core.units.renamed' },
@@ -125,7 +131,7 @@ export async function unitTreeRepo(env: { DB_GLOBAL: D1Database }, shardId: stri
       const given = changes.flatMap(({ after, ...change }) =>
         after === undefined ? [] : [{ ...change, after, differs: ne(change.column, after) }],
       )
-      if (!given.length) return false
+      if (!given.length) return []
 
       const allowed = and(
         eq(units.id, unit.id),
@@ -136,7 +142,9 @@ export async function unitTreeRepo(env: { DB_GLOBAL: D1Database }, shardId: stri
           ? undefined
           : sql`NOT EXISTS (SELECT 1 FROM core_units s WHERE s.tenant_id = ${tenantId} AND s.parent_id = core_units.parent_id AND s.id <> core_units.id AND s.name_key = ${nameKey(name)})`,
       )
-      const written = await writeWithHistory(db, {
+      // The entry goes in first, on the condition; the unit then only looks for it, being itself a later change.
+      const undo = undoes && { id: newId(), isLast: isLastChange({ ...undoes, tenantId }) }
+      const { written } = await writeTellingEntries(db, {
         change: [
           db
             .update(units)
@@ -146,10 +154,18 @@ export async function unitTreeRepo(env: { DB_GLOBAL: D1Database }, shardId: stri
               updatedAt: at,
               updatedBy: by.userId,
             })
-            .where(and(allowed, or(...given.map(({ differs }) => differs))))
+            .where(
+              and(
+                allowed,
+                or(...given.map(({ differs }) => differs)),
+                undo &&
+                  sql`EXISTS (SELECT 1 FROM core_audit_events e WHERE e.id = ${undo.id} AND e.tenant_id = ${tenantId})`,
+              ),
+            )
             .returning({ id: units.id }),
         ],
         entries: given.map(({ field, after, column, event, differs }) => ({
+          ...(undo && { id: undo.id, undoesId: undoes?.id }),
           tenantId,
           event: coreAuditEvents[event],
           targetId: unit.id,
@@ -163,13 +179,20 @@ export async function unitTreeRepo(env: { DB_GLOBAL: D1Database }, shardId: stri
           ],
           consequences: [],
           units: { direct: [unit.id], above: pathIds(unit.path) },
-          when: rowExists(units, and(allowed, differs)),
+          when: rowExists(
+            units,
+            and(
+              allowed,
+              differs,
+              undo && and(undo.isLast, sql`${column} IS ${undoes?.held ?? null}`),
+            ),
+          ),
           by,
           at,
         })),
       })
 
-      return written.length > 0
+      return written
     },
   }
 }

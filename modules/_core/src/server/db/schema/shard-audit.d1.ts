@@ -22,6 +22,8 @@ export const auditEvents = sqliteTable(
     // Joins the entries one request wrote.
     requestId: text().notNull(),
     createdAt: text().notNull(),
+    // The entry this one undid (#662). Null in every other.
+    undoesId: text(),
   },
   (table) => [
     index('idx_core_audit_events__tenant_id_created_at').on(

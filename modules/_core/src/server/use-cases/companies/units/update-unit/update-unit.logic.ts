@@ -6,11 +6,12 @@ import {
   parseUnitKind,
   parseUnitName,
 } from '#domain/companies/units/unit-name/unit-name'
-import type { AuditActor } from '../../../_shared/_repo/audit-event.d1.repo'
+import type { AuditActor, PastChange } from '../../../_shared/_repo/audit-event.d1.repo'
 import {
   type ChangeLimit,
   countChange,
 } from '../../../_shared/rate-limit/company-change/company-change'
+import { pastChangeRepo } from '../../_repo/history/past-change.d1.repo'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import { CompaniesError } from '../../errors'
 import { rowIn } from '../units.unit-rows.logic'
@@ -24,7 +25,7 @@ import {
   textOf,
 } from '../units.unit-scope.logic'
 
-export type UpdateUnitInput = { name?: string | undefined; kind?: string | undefined }
+type UpdateUnitInput = { name?: string | undefined; kind?: string | undefined }
 
 // A unit that moves between the read and the write is read once more and decided again.
 const ATTEMPTS = 2
@@ -40,8 +41,37 @@ type Read = {
 // The name or the kind of a unit, or both. Only whoever manages the unit, so never the root, and never
 // a sibling's name nor a core type that cannot go where the unit is (ADR-0072); one already so stays until its type
 // changes. The same values again write nothing. The write itself checks the unit is still
-// where it was read and no sibling took the name since.
-export async function updateUnit(
+// where it was read and no sibling took the name since. Answers the row and the entries it left in the history.
+export async function updateUnit(env: GlobalDbEnv, asked: UpdateUnit) {
+  const changes = await writeUnit(env, asked)
+  const row = await rowIn(env, {
+    company: asked.company,
+    scope: callerScope(asked.access),
+    id: asked.id,
+  })
+
+  return { ...row, changes }
+}
+
+export type UpdateUnit = {
+  company: Company
+  access: MemberAccess
+  by: AuditActor
+  limit: ChangeLimit
+  id: string
+  input: UpdateUnitInput
+}
+
+// Whether the unit still has the name or the type a change left it.
+export const holdsValue = (
+  unit: { name: string | null; kind: string },
+  { field, after }: { field: string; after?: unknown },
+) => (field === 'kind' ? kindOf(unit.kind) === kindOf(String(after)) : unit.name === after)
+
+// The write of `updateUnit`, for whoever does not need the row. With `undoes`, `input` is what that change replaced: it
+// goes through the same checks, and it is a 409 when its datum has a later change or no longer holds what it left: two
+// saves at once may be stored in the other order than their dates.
+export async function writeUnit(
   env: GlobalDbEnv,
   {
     company,
@@ -50,15 +80,9 @@ export async function updateUnit(
     limit,
     id,
     input,
-  }: {
-    company: Company
-    access: MemberAccess
-    by: AuditActor
-    limit: ChangeLimit
-    id: string
-    input: UpdateUnitInput
-  },
-) {
+    undoes,
+  }: UpdateUnit & { undoes?: PastChange & { after: string | null } },
+): Promise<{ id: string; action: string }[]> {
   const name = input.name === undefined ? undefined : textOf(parseUnitName(input.name))
   const kind = input.kind === undefined ? undefined : kindOf(textOf(parseUnitKind(input.kind)))
   const { tenantId, shardId } = company
@@ -80,15 +104,33 @@ export async function updateUnit(
       throw new CompaniesError('companies.unit_kind_misplaced')
   }
   const isSame = (unit: Read) => (name === undefined || name === unit.name) && isSameKind(unit)
+  const field = name === undefined ? 'kind' : 'name'
+  const refuseSuperseded = async (unit: Read) => {
+    if (
+      undoes &&
+      !(
+        holdsValue(unit, { field, after: undoes.after }) &&
+        (await (await pastChangeRepo(env, shardId)).isLast({ tenantId, change: undoes }))
+      )
+    )
+      throw new CompaniesError('companies.change_superseded')
+  }
+  // Nothing written. An undo has nothing left to put back: the value changed since, whoever changed it.
+  const nothing = () => {
+    if (undoes) throw new CompaniesError('companies.change_superseded')
+
+    return []
+  }
   const scope = callerScope(access)
 
   let unit: Read = await read()
   for (let attempt = 1; ; attempt++) {
     scope.require(manageUnit(unit.path))
+    await refuseSuperseded(unit)
     await refuseMisplaced(unit)
     await refuseTaken(unit)
     // The values it already has are no change: nothing to write, nor to count for the limit.
-    if (isSame(unit)) break
+    if (isSame(unit)) return nothing()
     if (attempt === 1) await countChange(env, { tenantId, area: 'units', limit })
     const written = await tree.update({
       tenantId,
@@ -98,13 +140,16 @@ export async function updateUnit(
       ...(kind !== undefined && { kind: isSameKind(unit) ? unit.kind : kind }),
       at: now(),
       by,
+      undoes: undoes && { ...undoes, held: name === undefined ? unit.kind : unit.name },
     })
-    if (written) break
+    if (written.length > 0) return written
     // Nothing written: the same values since, a sibling that took the name since, or a move.
     const again = await read()
     if (again.path === unit.path) {
+      await refuseSuperseded(again)
       await refuseTaken(again)
-      break
+
+      return nothing()
     }
     // Moved again while it was read once more: a concurrent move's conflict, as the move answers it.
     if (attempt === ATTEMPTS) {
@@ -113,6 +158,4 @@ export async function updateUnit(
     }
     unit = again
   }
-
-  return rowIn(env, { company, scope, id: unit.id })
 }

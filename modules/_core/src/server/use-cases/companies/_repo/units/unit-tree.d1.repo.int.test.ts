@@ -43,12 +43,18 @@ describe('unitTreeRepo.list', () => {
   })
 })
 
+// Whether an update wrote: it answers the entries it left in the history, none when it wrote nothing.
+const written = async (entries: Promise<{ id: string; action: string }[]>) =>
+  (await entries).length > 0
+
 describe('unitTreeRepo.update', () => {
   it('@id:companies-73-6 writes the name or the kind only when it changes, never on the root', async () => {
     const { owner, company, tree } = await northwind()
     const units = await repo()
     const update = (unit: { id: string; path: string }, change: { name?: string; kind?: string }) =>
-      units.update({ tenantId: company.id, unit, ...change, at: AT, by: byUser(owner.userId) })
+      written(
+        units.update({ tenantId: company.id, unit, ...change, at: AT, by: byUser(owner.userId) }),
+      )
 
     expect(
       await Promise.all([
@@ -81,7 +87,7 @@ describe('unitTreeRepo.update guards', () => {
     })
     const units = await repo()
     const update = (unit: { id: string; path: string }, name: string) =>
-      units.update({ tenantId: company.id, unit, name, at: AT, by: byUser(owner.userId) })
+      written(units.update({ tenantId: company.id, unit, name, at: AT, by: byUser(owner.userId) }))
     const before = await shardUnits(company)
 
     expect(
@@ -109,13 +115,15 @@ describe('unitTreeRepo.update guards', () => {
       by: byUser(owner.userId),
     })
     const update = (path: string) =>
-      units.update({
-        tenantId: company.id,
-        unit: { id: tree.almacenNorte.id, path },
-        name: 'Almacén Central',
-        at: AT,
-        by: byUser(owner.userId),
-      })
+      written(
+        units.update({
+          tenantId: company.id,
+          unit: { id: tree.almacenNorte.id, path },
+          name: 'Almacén Central',
+          at: AT,
+          by: byUser(owner.userId),
+        }),
+      )
 
     expect(await update(tree.almacenNorte.path)).toBe(false)
     expect(await update(`${tree.sedeSur.path}${tree.sedeNorte.id}/${tree.almacenNorte.id}/`)).toBe(

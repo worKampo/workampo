@@ -8,5 +8,11 @@ import { readEntry } from './read-entry.logic'
 export const readEntryRoute = new Hono<
   AppEnv & { Variables: AppEnv['Variables'] & SessionVariables & CompanyVariables }
 >().get('/history/:id', requireHistory, async (c) =>
-  c.json(await readEntry(c.env, { company: c.var.company, id: c.req.param('id') })),
+  c.json(
+    await readEntry(c.env, {
+      company: c.var.company,
+      access: c.var.access,
+      id: c.req.param('id'),
+    }),
+  ),
 )

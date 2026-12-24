@@ -24,7 +24,7 @@ const SINGLETONS_AND_ALIASES = [
 // (ADR-0098, Update 2026-12-23).
 const COLLECTIONS = ['people', 'history']
 // Action verbs (ADR-0098 point 8, methods and actions), POST only; listed, since a verb may end in s (enable-writes).
-const ACTIONS = ['resend', 'move', 'deactivate', 'reactivate', 'enable-writes', 'accept']
+const ACTIONS = ['resend', 'move', 'deactivate', 'reactivate', 'enable-writes', 'accept', 'undo']
 const PARAM_EXCEPTIONS = [':slug', ':token', ':provider']
 const SEGMENT = /^([a-z0-9]+(-[a-z0-9]+)*|:[a-z][a-zA-Z]*)$/
 

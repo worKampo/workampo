@@ -41,6 +41,8 @@
     "unit_name_taken": "Ja hi ha una unitat amb aquest nom al mateix lloc.",
     "unit_move_cycle": "No es pot moure una unitat dins d'ella mateixa ni del que té a dins.",
     "unit_inactive_parent": "No es pot posar res dins d'una unitat desactivada.",
+    "change_superseded": "No s’ha desfet: ha canviat després.",
+    "change_not_undoable": "Aquest canvi no es pot desfer.",
     "unit_kind_misplaced": "Aquest tipus d'unitat no pot anar aquí dins.",
     "unit_preview_stale": "L'estructura ha canviat mentre decidies. Revisa el que canvia ara i torna a confirmar.",
     "no_access": "Ja no tens accés a aquesta empresa.",

@@ -44,6 +44,9 @@
     "_screen": "The «Acción» of each entry of the company history: a short verb phrase in the past tense, read after the name of who did it («Lucía Ortega · Movió la unidad») and used alone as the entry's title and as a filter option.",
     "other": "A change this version of the web has no text for."
   },
+  "undone": {
+    "_screen": "The «Acción» of an entry that undid another one: a short verb phrase in the past tense, read after the name of who did it («Lucía Ortega · Deshizo el cambio de nombre») and used alone as the entry's title."
+  },
   "person": {
     "_screen": "The small card that opens from a person's avatar: who they are in the company.",
     "card": "Accessible name of the avatar's button and of the card. {{name}} is a person.",
@@ -71,9 +74,12 @@
     "sentences": {
       "_screen": "What happened, one sentence in the past tense whose subject, not written, is who did it. {{unit}}, {{parent}}, {{person}}, {{company}}, {{before}} and {{after}} are names the company chose.",
       "unit_moved_out": "The unit now hangs directly from the company.",
+      "undone_name": "{{person}} is who had made the change that was undone; {{value}}, the name of the unit that is back.",
+      "undone_kind": "{{person}} is who had made the change that was undone; {{unit}} is again of the type {{value}}.",
       "other": "{{action}} is one of `events`, {{about}} what it was about."
     },
-    "more_about": "Link to the history of the person the change is about.",
-    "more_in": "Link to the history of the unit the change was in."
+    "see_undone": "Small link under that sentence, to the entry of the change that was undone.",
+    "more_about": "Tooltip and accessible name of an icon next to the person: a link to the history of the person the change is about.",
+    "more_in": "Tooltip and accessible name of an icon next to the unit: a link to the history of the unit the change was in."
   }
 }

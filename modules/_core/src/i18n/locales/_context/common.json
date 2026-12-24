@@ -70,6 +70,17 @@
     "close": "Accessible name of the close button of an error notice (toast) shown at the bottom of the screen. Short.",
     "_screen": "A short notice of the app at the bottom of the screen (for example when the version is copied). The success one goes away alone; the error one has this close button."
   },
+  "save": {
+    "_screen": "What the app says when a field saves by itself, whatever its screen.",
+    "failed": "Error toast when it could not be saved."
+  },
+  "undo": {
+    "_screen": "Undoing a change that was just saved, from the notice that says so or from its record in the history. It asks nothing first.",
+    "action": "The action of that notice, and the button at the end of the record. One word if possible, an imperative.",
+    "done": "Notice once it is undone: the value of before is back.",
+    "failed": "Error toast when the undo did not reach the server or it failed.",
+    "retry": "Action of that toast: tries the undo again."
+  },
   "copy": {
     "done": "Notice after copying a text with no notice of its own. One word, past participle, neutral.",
     "link_done": "Notice after copying the link of the current page.",

@@ -1,8 +1,12 @@
 import { areaOf, SUPPORT } from '#domain/companies/history/_shared/history-list'
 import type { HistoryRow } from '../../_repo/history/history-page.d1.repo'
 
-// An entry as read: the actor is null when support did it, whose person never leaves DB_GLOBAL.
-export type Entry = HistoryRow & { actorId: string | null }
+// An entry as read: the actor is null when support did it, whose person never leaves DB_GLOBAL. `undoes` is the entry it
+// undid and who had made it, which support's never have.
+export type Entry = HistoryRow & {
+  actorId: string | null
+  undoes?: { id: string; actorId: string } | null
+}
 
 // `left` is out of the company, and `deleted` has no account any more, so no name.
 export type HistoryPerson = {
@@ -28,7 +32,7 @@ export type HistoryEntry = ReturnType<typeof entryView>
 
 // Built field by field: the id of the request and whatever is added to the row stay in.
 export function entryView(entry: Entry, names: Names) {
-  const { id, createdAt, action, actorId } = entry
+  const { id, createdAt, action, actorId, undoes } = entry
   const value = (type: string, held: string | null) => {
     if (held === null) return null
     if (type === 'person') return names.person(held)
@@ -57,6 +61,9 @@ export function entryView(entry: Entry, names: Names) {
       roleKey,
     })),
     units: touchedView(entry, names),
+    undoes: undoes
+      ? { id: undoes.id, actor: { type: 'person' as const, ...names.person(undoes.actorId) } }
+      : null,
   }
 }
 
@@ -74,6 +81,7 @@ function touchedView({ id, targetId }: Entry, names: Names): HistoryUnit[] {
 // Every person an entry names, by user id.
 export const userIdsOf = (entry: Entry): string[] => [
   ...(entry.actorId === null ? [] : [entry.actorId]),
+  ...(entry.undoes ? [entry.undoes.actorId] : []),
   ...(entry.targetType === 'member' ? [entry.targetId] : []),
   ...entry.consequences.map(({ userId }) => userId),
   ...valuesOf(entry, 'person'),

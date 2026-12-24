@@ -65,6 +65,15 @@
   "toast": {
     "close": "Cerrar aviso"
   },
+  "save": {
+    "failed": "No se ha podido guardar. Inténtalo de nuevo."
+  },
+  "undo": {
+    "action": "Deshacer",
+    "done": "Cambio deshecho",
+    "failed": "No se ha podido deshacer. Vuelve a intentarlo.",
+    "retry": "Reintentar"
+  },
   "copy": {
     "done": "Copiado",
     "link_done": "Enlace copiado",
