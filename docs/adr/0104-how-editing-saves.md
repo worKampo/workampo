@@ -40,6 +40,13 @@ One rule of editing for every form of the app and the backoffice, not only recor
 
 **The code enforces it**: inside a `record` or `settings` [edit surface](../design/components.md#edit-surface), a loose editing control (an `Input` or a `Select` without the wrapper that saves itself) warns in development and fails a test; a piece that saves itself inside a `form` does too. `SaveBar` has its two sizes, `form` and `group`; a `record` in edit mode has no bar in its foot. `TextLink` is only for inside a sentence; the rest is a small bordered `Button`. Closing a record asks «¿Descartar los cambios?» only while a group has changes or a text is changed and unsaved; the pieces report it to the surface.
 
+## Updates
+
+- 2026-12-24 (the person, [ticket 662](https://github.com/worKampo/workampo/issues/662): «yo creo debemos atacarlo, no seguir implementando cosas nsuevas y dejar este hueco», «o si hay una forma mas generica de implementarlo mejor», «en historial debe quedar como Undo registrado en historico»): **«Deshacer» is one operation of the server, not something each screen builds.** `POST /api/t/:slug/history/:id/undo` puts back the value the history entry keeps, as a normal edit: today's permissions, checks and limit of changes, and an entry of its own that points to the one it undid. The toast and the record of the company history use the same one.
+  - Each history event of a module declares `undo`: from the toast and the history (a datum), only from the toast (an access), or nowhere, with why; without it `pnpm check` fails. A screen saves a datum through one common piece, which puts «Deshacer» by itself; `pnpm check` fails if it takes the control from the design system instead.
+  - Only the last change of each datum can be undone, whoever made it, with no time limit and no question first; where it cannot be, there is no button and no reason («no hay necesidad de ddecir que no se puede deshacer / se pone la opcion deshacer donde corresponde y ya»). «Last» means no later entry of that datum, not that the value is the same, and is checked in the same write: of two undos at once, one gets a 409.
+  - The button of the record is not a risky action: «Deshacer» acts when pressed («ok solo en detalle»; on its look, «boton alineado a la derecha?», «no todo rojo?»).
+
 ## Consequences
 
 - Good: the user always knows how what they touch is saved: changed means saved, with «Deshacer» to go back; a bar in view means it still has to be saved or cancelled.
