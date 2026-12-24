@@ -211,7 +211,7 @@ A file is not named only by its kind when that name repeats in other folders: `s
 | Constants | `UPPER_SNAKE_CASE` | `INVITATION_TTL_DAYS` |
 | Exports | named only | `export function …` |
 | Internal packages | `@workampo/…` | `@workampo/db` |
-| Tables, columns | plural, `snake_case` | `invitations`, `expires_at` |
+| Tables, columns | `snake_case`; tables in the singular ([Tables](#tables)) | `core_member_invitation`, `expires_at` |
 | Migrations | number + verb + object | `0007_create_invitations.sql` |
 | API routes | plural, kebab-case ([API URLs and contracts](#api-urls-and-contracts-adr-0098)) | `POST /api/t/:slug/invitations/:id/resend` |
 | Error codes | `domain.reason` | `companies.invitation_expired` |
@@ -247,7 +247,8 @@ Use one name end to end: living-spec rule (`@id:companies-15-1`) → use case �
 ### Tables
 
 - `tenant_id` on every company table; indexes on company tables start with `tenant_id`.
-- Name the table by its glossary concept, after its module's prefix (`core_` for the core, `<id>_` for a module, [ADR-0097](../adr/0097-modules-code-and-seams.md)): `core_members`, not `core_company_users`. Technical link without a name: `<entity>_<entities>`. 1:1 extension: `<entity>_<aspect>` in plural.
+- Name the table by its glossary concept, after its module's prefix (`core_` for the core, `<id>_` for a module, [ADR-0097](../adr/0097-modules-code-and-seams.md)): a membership is not `core_company_user`. A name exists in only one database.
+- **No table name carries a plural** (the person, 2026-12-24), not even the last word of a compound: name it by what one row is. It starts with the name of what it belongs to or exists for (`core_member_access`, `core_member_invitation`) and stands alone only when it is a concept by itself (`core_view`, `core_staff`). The adjective does not go first: `core_view_last`, not `core_last_view`. A technical link without a name of its own is `<entity>_<entity>`. `pnpm check` rejects a plural ([`scripts/conventions/table-names/`](../../scripts/conventions/table-names/table-names.mjs)); the tables that were plural before the rule are its closed list of exceptions, which only shrinks, until note 655 renames them.
 - Which database: `DB_GLOBAL` holds what is needed before knowing the shard or between companies (users, sessions, registry with name and logo, members, invitations, billing, plans, flags, staff); the shard holds what the company creates. Declare each table in `schema/global.d1.ts` or `schema/shard.d1.ts`, one schema per engine ([ADR-0077](../adr/0077-database-engines-behind-the-repos.md)) ([ADR-0098 point 5](../adr/0098-code-conventions-and-api.md) has the full list).
 - Deleting a company touches two databases: mark it "being deleted" first, then a Workflow purges the shard, then the global data.
 
