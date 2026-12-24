@@ -4,6 +4,7 @@ import {
   adminsOf,
   peopleCount,
 } from '#domain/companies/units/unit-access/unit-access'
+import { kindOf } from '#domain/companies/units/unit-kind/unit-kind'
 import { isInside, isRootPath, pathOf } from '#domain/companies/units/unit-tree/unit-tree'
 import { assignmentRepo } from '../_repo/assignment.d1.repo'
 import type { unitTreeRepo } from '../_repo/units/unit-tree.d1.repo'
@@ -25,6 +26,7 @@ export type UnitRow = {
   id: string
   parentId: string | null
   name: string
+  // The key of a core type, or the text of one of the company's own.
   kind: string
   code: string | null
   isActive: boolean
@@ -108,7 +110,7 @@ function rowOf(unit: Unit, { company, scope, assignments, names, unitNames }: Ro
     parentId: unit.parentId,
     // The root's name is a copy of the company's.
     name: unit.name ?? company.name,
-    kind: unit.kind,
+    kind: isRoot ? unit.kind : kindOf(unit.kind),
     code: unit.altKey,
     isActive: unit.isActive,
     isRoot,

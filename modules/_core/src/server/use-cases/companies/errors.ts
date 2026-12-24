@@ -16,6 +16,7 @@ const COMPANIES_ERROR_STATUS: Record<CompaniesErrorCode, number> = {
   'companies.unit_name_taken': 409,
   'companies.unit_move_cycle': 409,
   'companies.unit_inactive_parent': 409,
+  'companies.unit_kind_misplaced': 409,
   'companies.unit_preview_stale': 409,
   'companies.no_access': 403,
   'companies.access_own': 403,

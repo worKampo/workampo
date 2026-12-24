@@ -139,7 +139,7 @@ describe('the entry of a change to a unit', () => {
       target_id: id,
       changes: [
         { field: 'name', type: 'text', before: null, after: 'Almacén Este' },
-        { field: 'kind', type: 'text', before: null, after: 'Área' },
+        { field: 'kind', type: 'text', before: null, after: 'area' },
         { field: 'parent', type: 'unit', before: null, after: tree.sedeNorte.id },
       ],
       consequences: [],

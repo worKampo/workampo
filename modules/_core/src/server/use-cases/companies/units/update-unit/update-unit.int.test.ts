@@ -30,7 +30,7 @@ describe('PATCH /api/t/:slug/units/:id', () => {
     expect(await response.json<UnitRow>()).toMatchObject({
       id: tree.almacenNorte.id,
       name: 'Almacén Central',
-      kind: 'Área',
+      kind: 'area',
     })
     const names = (await page(owner.token, company.slug)).items.map((row) => row.name)
     expect(names).toContain('Almacén Central')
@@ -132,7 +132,7 @@ describe('PATCH /api/t/:slug/units/:id', () => {
     expect(await response.json()).toMatchObject({ name: 'Finanzas', kind: 'Departamento' })
     const { kinds } = await page(owner.token, company.slug)
     expect(kinds).toContain('Departamento')
-    expect(kinds).not.toContain('Equipo')
+    expect(kinds).not.toContain('team')
   })
 
   for (const [what, kind] of [

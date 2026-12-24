@@ -42,13 +42,13 @@ describe('GET /api/t/:slug/units', () => {
     expect(rowNamed(units, 'Sede Norte')).toMatchObject({
       id: tree.sedeNorte.id,
       parentId: company.id,
-      kind: 'Sede',
+      kind: 'site',
       isRoot: false,
       isActive: true,
     })
     expect(rowNamed(units, 'Almacén Norte')).toMatchObject({
       parentId: tree.sedeNorte.id,
-      kind: 'Área',
+      kind: 'area',
     })
     expect(rowNamed(units, 'Almacén Sur').parentId).toBe(tree.sedeSur.id)
   })
@@ -163,7 +163,7 @@ describe('GET /api/t/:slug/units', () => {
 
     const units = await page(owner.token, company.slug)
 
-    expect([...units.kinds].sort()).toEqual(['Equipo', 'Sede', 'Área'].sort())
+    expect(units.kinds).toEqual(['site', 'area', 'team'])
   })
 
   for (const role of ['member', 'viewer']) {
