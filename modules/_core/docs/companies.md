@@ -1502,7 +1502,7 @@ Rule: La página Historial y su entrada en el menú son de los propietarios y de
 @issue(#596)
 Rule: Cada cambio se abre en una ficha de solo lectura, que dice quién, sobre qué, dónde, qué cambió y a quién afecta
 # Se abre al pulsar la fila, que queda marcada, o la acción, y va en la dirección (`?entry=`), así que se puede compartir. El título es la acción.
-# Cuándo: la fecha y hora exactas, con el tiempo que ha pasado en el tooltip. Dónde: la ruta entera de cada unidad que toca, sin «Toda la empresa» delante, con los nombres de entonces y en el orden del árbol de hoy; «Toda la empresa» si es la empresa entera.
+# Cuándo: la fecha y hora exactas, con el tiempo que ha pasado en el tooltip. Dónde: la ruta entera de cada unidad que toca, sin «Toda la empresa» delante, con los nombres y la ruta de entonces (las entradas escritas antes de guardar la ruta, en el orden del árbol de hoy); «Toda la empresa» si es la empresa entera.
 # Qué cambió: cada dato con su valor anterior y el nuevo, dibujados como en su pantalla (rol, estado, unidad, persona o texto); «—» si ya no hay, y solo el nuevo si no había.
 # Consecuencias: las personas que ganan o pierden acceso, con su rol, en verde o en rojo. Sin cambios o sin consecuencias, su apartado no sale.
 # «Parte del mismo cambio»: las otras entradas de la misma petición, como mucho las 20 más recientes; cada una abre su ficha.
@@ -1528,6 +1528,37 @@ Rule: Cada cambio se abre en una ficha de solo lectura, que dice quién, sobre q
     When pulso J, o la flecha hacia abajo
     Then la ficha enseña el cambio siguiente y su fila es la marcada
     And con K, o la flecha hacia arriba, vuelvo al anterior
+
+@wip(#646)
+Rule: La ficha enseña la ruta que tenía cada unidad al escribir la entrada, aunque después cambie el árbol
+# Cada entrada guarda la ruta de cada unidad tal como queda con el cambio: un movimiento guarda la de destino.
+# Las entradas escritas antes no la tienen guardada y siguen saliendo en el orden del árbol de hoy.
+
+  @id:companies-646-1
+  Example: Cambiar el orden del árbol no cambia la ruta de un cambio anterior
+    Given "Almacén" está en "Sede Norte › Planta 1"
+    And se le cambia el nombre a "Almacén Norte"
+    When después "Planta 1" pasa a colgar de la empresa y "Sede Norte" pasa dentro de "Planta 1"
+    Then la ficha de aquel cambio sigue mostrando «Sede Norte › Planta 1 › Almacén Norte»
+
+  @id:companies-646-2
+  Example: Una entrada con varias unidades conserva sus rutas
+    Given se desactiva "Sede Norte" con "Almacén" dentro
+    When después se reactivan y "Almacén" se mueve a "Sede Sur"
+    Then la ficha de la desactivación sigue mostrando «Sede Norte» y «Sede Norte › Almacén»
+
+  @id:companies-646-3
+  Example: Un movimiento muestra la ruta de destino
+    Given "Almacén" está en "Sede Norte"
+    When se mueve a "Sede Sur"
+    Then la ficha del movimiento muestra «Sede Sur › Almacén»
+    And el cambio dice que venía de "Sede Norte"
+
+  @id:companies-646-4
+  Example: Una entrada sin ruta guardada sale como hasta ahora
+    Given una entrada escrita antes de este cambio, sin ruta guardada
+    When abro su ficha
+    Then su ruta sale ordenada con el árbol de hoy
 
 @issue(#596)
 Rule: La ficha de una acción del soporte no dice quién fue ni por qué
