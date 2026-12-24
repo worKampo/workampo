@@ -71,7 +71,7 @@ modules/_core/src/server/db/schema/global.d1.ts  the core's tables, one schema p
   global-memberships.d1.ts           a part split from it when it passes 200 lines
 
 packages/db/                         drizzle-kit's folders at the root: each database's history
-  migrations/global.d1/0007_create_members.sql
+  migrations/global.d1/0007_create_member_invitation.sql
   seed/global/0001-access.sql
 
 apps/api/src/index.ts                the Worker: createApp() with the core's parts, /health and the cron
@@ -212,7 +212,7 @@ A file is not named only by its kind when that name repeats in other folders: `s
 | Exports | named only | `export function …` |
 | Internal packages | `@workampo/…` | `@workampo/db` |
 | Tables, columns | `snake_case`; tables in the singular ([Tables](#tables)) | `core_member_invitation`, `expires_at` |
-| Migrations | number + verb + object | `0007_create_invitations.sql` |
+| Migrations | number + verb + object | `0007_create_member_invitation.sql` |
 | API routes | plural, kebab-case ([API URLs and contracts](#api-urls-and-contracts-adr-0098)) | `POST /api/t/:slug/invitations/:id/resend` |
 | Error codes | `domain.reason` | `companies.invitation_expired` |
 | Permission keys | `<module>.<resource>.<verb>`, immutable once stored ([ADR-0072](../adr/0072-organization-units-and-scoped-roles.md) Update 2026-12-01) | `core.members.invite` |

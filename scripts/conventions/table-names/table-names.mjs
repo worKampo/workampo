@@ -1,8 +1,9 @@
 // No table name carries a plural (ADR-0098 §5, note 657): read from the Drizzle schema of each module.
-const SCHEMA_FILE = /^modules\/[^/]+\/src\/server\/db\/schema\/(?!.*\.test\.ts$).+\.ts$/
+// Every code file of a module, not only its schema folder: a table declared elsewhere does not escape.
+const MODULE_FILE = /^modules\/[^/]+\/src\/(?!.*\.(?:test|test-support)\.ts$).+\.ts$/
 const TABLE_NAME = /\bsqliteTable\(\s*(['"`])([^'"`]+)\1/g
-// Singular words that end in "s": access, address; analysis, basis; status. A new one is added here.
-const SINGULAR_IN_S = /(?:ss|sis|^status)$/
+// Singular words that end in "s": access, address; analysis, diagnosis; and these. A new one goes here.
+const SINGULAR_IN_S = /(?:ss|sis|^(?:alias|bonus|census|news|series|species|status|virus))$/
 const PLURAL_WITHOUT_S = /^(?:people|children)$/
 
 // The tables that were plural before the rule, until note 655 renames them. The list only shrinks:
@@ -33,7 +34,7 @@ const isPlural = (word) =>
 
 export function tableNameErrors({ files, read, exceptions }) {
   const tables = files
-    .filter((path) => SCHEMA_FILE.test(path))
+    .filter((path) => MODULE_FILE.test(path))
     .flatMap((path) => [...read(path).matchAll(TABLE_NAME)].map(([, , name]) => ({ path, name })))
   const names = new Set(tables.map(({ name }) => name))
 

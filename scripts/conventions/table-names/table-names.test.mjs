@@ -23,6 +23,9 @@ test('a table named in the singular passes, also with a word that only ends in "
     'core_company_address',
     'core_import_status',
     'ganado_lab_analysis',
+    'ganado_census',
+    'ganado_species',
+    'core_email_alias',
   ]
 
   assert.deepEqual(check({ [GLOBAL]: names.map(table).join('\n') }), [])
@@ -45,15 +48,16 @@ test('a plural in any word of the name fails, with its file and the word', () =>
   }
 })
 
-test('every module is read, however the call is written; only its schema folder', () => {
+test('every module is read, wherever its table is and however the call is written, tests aside', () => {
   const texts = {
     'modules/ganado/src/server/db/schema/shard.d1.ts': "sqliteTable('ganado_animals', {})",
     [`${SCHEMA}/shard.d1.ts`]: 'sqliteTable("core_units", {})\nsqliteTable(`core_teams`, {})',
+    'modules/ganado/src/server/tables.ts': "sqliteTable('ganado_lots', {})",
     [`${SCHEMA}/shard.d1.int.test.ts`]: "sqliteTable('list_items', {})",
     'packages/server/src/db/d1-list-sql/x.ts': "sqliteTable('list_items', {})",
   }
 
-  assert.equal(check(texts).length, 3)
+  assert.equal(check(texts).length, 4)
 })
 
 test('a listed table may stay plural until it is renamed; then it leaves the list', () => {
