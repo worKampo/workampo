@@ -1,6 +1,7 @@
 import { sha256Hex } from '@workampo/server/crypto/sha256-hex'
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import type { MemberAccess } from '#domain/companies/permissions/can/can'
+import { kindFits, kindOf } from '#domain/companies/units/unit-kind/unit-kind'
 import {
   isNameTaken,
   parseUnitKind,
@@ -31,7 +32,7 @@ const ATTEMPTS = 2
 export type CreateUnitInput = { parentId: string; name: string; kind: string }
 
 // A new active unit inside `parentId`, with its code. Only whoever manages inside the parent, never
-// inside an inactive unit, never with a sibling's name. Idempotent by (company, key) for the person who
+// inside an inactive unit, never with a sibling's name nor a core type that cannot go there (ADR-0072). Idempotent by (company, key) for the person who
 // sent it (ADR-0056): a retry with the same body gets the unit the key created, even one renamed or moved
 // since; another body, or the same key from someone else, is a conflict and never their unit.
 export async function createUnit(
@@ -53,8 +54,10 @@ export async function createUnit(
   },
 ) {
   const name = textOf(parseUnitName(input.name))
-  const kind = textOf(parseUnitKind(input.kind))
-  const bodyHash = await sha256Hex(JSON.stringify([by.userId, input.parentId, name, kind]))
+  // The request is the text that was sent, never how its type is stored, so a retry outlives a deploy.
+  const sentKind = textOf(parseUnitKind(input.kind))
+  const kind = kindOf(sentKind)
+  const bodyHash = await sha256Hex(JSON.stringify([by.userId, input.parentId, name, sentKind]))
   const { tenantId, shardId } = company
   const tree = await unitTreeRepo(env, shardId)
   const scope = callerScope(access)
@@ -74,7 +77,12 @@ export async function createUnit(
   const replay = async () => replayOf(await tree.createdWith({ tenantId, idempotencyKey }))
   // The same request sent twice at once lost the race to itself: it answers with the unit the other
   // one created, not with the name or the parent it now finds taken.
-  const refuse = async (code: 'companies.unit_inactive_parent' | 'companies.unit_name_taken') => {
+  const refuse = async (
+    code:
+      | 'companies.unit_inactive_parent'
+      | 'companies.unit_kind_misplaced'
+      | 'companies.unit_name_taken',
+  ) => {
     const stored = await replay()
     if (stored) return stored
     throw new CompaniesError(code)
@@ -95,6 +103,8 @@ export async function createUnit(
       attempt === 0 ? { parent: found(first.parent), siblings: first.siblings } : await placeOf()
     scope.require(manageInside(parent.path))
     if (!parent.isActive) return refuse('companies.unit_inactive_parent')
+    if (!kindFits(kind, { isRoot: parent.parentId === null, kind: parent.kind }))
+      return refuse('companies.unit_kind_misplaced')
     if (isNameTaken(name, { siblings: named(siblings) })) return refuse('companies.unit_name_taken')
     if (attempt === 0) await countChange(env, { tenantId, area: 'units', limit })
 

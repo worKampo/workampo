@@ -1,14 +1,14 @@
 import type { ComponentProps } from 'react'
 import { cx } from '../../../_shared/cx'
 import { Input } from '../../input/input'
-import { SuggestInput } from '../../suggest/suggest-input/suggest-input'
+import { SuggestInput, type Suggestion } from '../../suggest/suggest-input/suggest-input'
 
 type Control = { id: string; 'aria-invalid'?: true; 'aria-describedby'?: string }
 
 type Props = Omit<ComponentProps<'input'>, 'value' | 'onChange'> & {
   control: Control
   value: string
-  suggestions: string[] | undefined
+  suggestions: Suggestion[] | undefined
   // Which of ✓ and ✕ show over the end of the box, which leaves them room.
   keys: 'none' | 'discard' | 'both'
   onText: (text: string) => void

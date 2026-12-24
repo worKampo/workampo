@@ -1,5 +1,6 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import type { MemberAccess } from '#domain/companies/permissions/can/can'
+import { kindsInOrder } from '#domain/companies/units/unit-kind/unit-kind'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import { readTree, rowsOf } from '../units.unit-rows.logic'
 import { type Company, callerScope } from '../units.unit-scope.logic'
@@ -24,7 +25,7 @@ export async function listUnits(
     items: rows,
     total: rows.length,
     counts,
-    kinds,
+    kinds: kindsInOrder(kinds),
     scope: { manageAnywhere, branch: top ? { id: top.id, name: top.name } : null },
   }
 }

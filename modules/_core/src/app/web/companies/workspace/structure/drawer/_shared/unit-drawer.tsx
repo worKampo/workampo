@@ -10,6 +10,7 @@ import { useCopy } from '../../../../../_shared/copy/copy.hook'
 import { RouteDrawer } from '../../../../../_shared/drawer/route-drawer/route-drawer'
 import { Row } from '../../../../../_shared/layout/_shared/row'
 import { useRecordTab } from '../../../../../_shared/tabs/record-tab/record-tab.hook'
+import { useKindName } from '../../../_shared/use-kind-name'
 import { placeName } from '../../unit-tree/unit-tree'
 import { UnitAccess } from './unit-access'
 import { UnitGeneral } from './unit-general'
@@ -31,6 +32,7 @@ export function UnitDrawer({
   onDeactivate: (id: string) => void
 }) {
   const { t } = useTranslation('structure')
+  const nameOf = useKindName()
   const { copyText } = useCopy()
   const row = units.items.find((unit) => unit.id === id && !unit.isRoot)
   // The title stays as the record opened: renaming it here saves at once and the dialog keeps its name until closed.
@@ -65,7 +67,7 @@ export function UnitDrawer({
   const meta = (
     <Row wrap>
       <Text size="xs" tone="muted">
-        {t('record.sub', { kind: row.kind, parent: placeName(units.items, row.parentId) })}
+        {t('record.sub', { kind: nameOf(row.kind), parent: placeName(units.items, row.parentId) })}
       </Text>
       {row.code && (
         <>

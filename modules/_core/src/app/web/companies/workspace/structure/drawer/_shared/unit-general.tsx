@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import type { UnitList, UnitRow } from '#app/use-cases/companies/units/units.types'
 import { Row } from '../../../../../_shared/layout/_shared/row'
 import { Stack } from '../../../../../_shared/layout/_shared/stack'
+import { useKindField } from '../../_shared/use-kind-field/use-kind-field'
 import { placeName } from '../../unit-tree/unit-tree'
 import {
   KIND_INPUT_MAX,
@@ -28,7 +29,8 @@ export function UnitGeneral({
   onDeactivate: (id: string) => void
 }) {
   const { t } = useTranslation('structure')
-  const { saveName, saveKind } = useUnitSaves({ slug, id: row.id })
+  const { saveName, saveKind } = useUnitSaves({ slug, units, row })
+  const { nameOf, suggestionsIn } = useKindField(units)
   const readOnly = !row.manage
   const parent = placeName(units.items, row.parentId)
   const labels = {
@@ -52,8 +54,8 @@ export function UnitGeneral({
       />
       <AutoField
         label={t('record.kind')}
-        value={row.kind}
-        suggestions={units.kinds}
+        value={nameOf(row.kind)}
+        suggestions={suggestionsIn(row.parentId)}
         help={t('record.kind_help')}
         maxLength={KIND_INPUT_MAX}
         readOnly={readOnly}

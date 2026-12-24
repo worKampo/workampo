@@ -211,6 +211,24 @@ describe('the record of an entry', () => {
     await userEvent.click(within(same).getByRole('link', { name: 'Renombró la unidad' }))
     await waitFor(() => expect(dialog.textContent).toContain('Cambió el nombre'))
   })
+
+  it('@id:companies-617-2 says the type of a unit in the language of who reads, also in an entry that kept its name', async () => {
+    const change = entry(1, {
+      action: 'core.units.kind_changed',
+      target: { type: 'unit', ...unit('f', 'Finanzas') },
+      changes: [{ field: 'kind', type: 'text', before: 'Team', after: 'building' }],
+      units: [unit('f', 'Finanzas')],
+    })
+    open(recordsApi({ items: [change] }), '?entry=e1')
+
+    const drawer = await record()
+
+    expect(
+      await within(drawer).findByText('Cambió el tipo de Finanzas de Equipo a Edificio.'),
+    ).toBeTruthy()
+    expect(within(drawer).getByText('Equipo')).toBeTruthy()
+    expect(within(drawer).getByText('Edificio')).toBeTruthy()
+  })
 })
 
 // Ticket #597: the foot of the record leads to the history of that person or unit.

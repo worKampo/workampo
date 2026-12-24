@@ -13,12 +13,25 @@ import { DrawerAccess } from '../../../../_shared/no-access/drawer-access/drawer
 import { RecordSection } from '../../../../_shared/record/_shared/record-section'
 import { RecordSkeleton } from '../../../../_shared/record/_shared/record-skeleton'
 import { actionText } from '../../_shared/history-names'
+import { useKindName } from '../../_shared/use-kind-name'
 import { RecordChanges } from './record.changes'
 import { RecordConsequences } from './record.consequences'
 import { RecordFacts } from './record.facts'
 import { RecordMore } from './record.more'
 import { RecordSameRequest } from './record.same-request'
 import { sentenceOf } from './record.sentence'
+
+// A unit's type as it reads today: an entry keeps the key of a core type or, before the keys, its name.
+function withKindNames(changes: HistoryEntry['changes'], nameOf: (kind: string) => string) {
+  const named = (value: HistoryEntry['changes'][number]['after']) =>
+    typeof value === 'string' ? nameOf(value) : value
+
+  return changes.map((change) =>
+    change.field === 'kind'
+      ? { ...change, before: named(change.before), after: named(change.after) }
+      : change,
+  )
+}
 
 // The record of an entry, read-only: what the list already knows shows at once, and the paths and the other entries of
 // its request when they arrive. `items` are the ones loaded, which ↑ ↓ walk; one opened by a link may not be there.
@@ -40,6 +53,8 @@ export function HistoryRecord({
   const record = useHistoryEntry({ slug, id })
   const index = items.findIndex((item) => item.id === id)
   const entry = record.data ?? items[index]
+  const nameOf = useKindName()
+  const changes = entry ? withKindNames(entry.changes, nameOf) : []
   const isMissing = isNoEntry(record.error)
 
   return (
@@ -70,9 +85,9 @@ export function HistoryRecord({
             <>
               <RecordFacts slug={slug} entry={entry} paths={record.data?.paths} />
               <RecordSection title={t('record.what')}>
-                <Text>{sentenceOf(t, entry)}</Text>
+                <Text>{sentenceOf(t, { ...entry, changes })}</Text>
               </RecordSection>
-              <RecordChanges changes={entry.changes} />
+              <RecordChanges changes={changes} />
               <RecordConsequences consequences={entry.consequences} />
               <RecordSameRequest
                 title={t(

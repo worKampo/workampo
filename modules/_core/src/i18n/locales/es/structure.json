@@ -62,7 +62,7 @@
     "name_edit": "Editar el nombre",
     "kind_edit": "Editar el tipo",
     "kind": "Tipo",
-    "kind_help": "Lo que es para tu empresa: sede, área, equipo, tienda… Te sugerimos los que ya usas.",
+    "kind_help": "Lo que es para tu empresa. Elige uno de la lista, que depende de dónde está, o escribe el tuyo.",
     "hint": "Enter guarda, Esc deja lo que había",
     "saved": "Guardado",
     "save": "Guardar",
@@ -82,7 +82,8 @@
     "name_required": "Escribe un nombre.",
     "name_too_long": "El nombre tiene más de 60 caracteres.",
     "kind_required": "Escribe un tipo.",
-    "kind_too_long": "El tipo tiene más de 40 caracteres."
+    "kind_too_long": "El tipo tiene más de 40 caracteres.",
+    "kind_misplaced": "\"{{kind}}\" no puede ir dentro de {{parent}}."
   },
   "create": {
     "title": "Nueva unidad",

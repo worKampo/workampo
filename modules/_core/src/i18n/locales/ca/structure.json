@@ -62,7 +62,7 @@
     "name_edit": "Edita el nom",
     "kind_edit": "Edita el tipus",
     "kind": "Tipus",
-    "kind_help": "El que és per a la teva empresa: seu, àrea, equip, botiga… Et suggerim els que ja fas servir.",
+    "kind_help": "El que és per a la teva empresa. Tria'n un de la llista, que depèn d'on és, o escriu el teu.",
     "hint": "Enter desa, Esc deixa el que hi havia",
     "saved": "Desat",
     "save": "Desa",
@@ -82,7 +82,8 @@
     "name_required": "Escriu un nom.",
     "name_too_long": "El nom té més de 60 caràcters.",
     "kind_required": "Escriu un tipus.",
-    "kind_too_long": "El tipus té més de 40 caràcters."
+    "kind_too_long": "El tipus té més de 40 caràcters.",
+    "kind_misplaced": "\"{{kind}}\" no pot anar dins de {{parent}}."
   },
   "create": {
     "title": "Nova unitat",

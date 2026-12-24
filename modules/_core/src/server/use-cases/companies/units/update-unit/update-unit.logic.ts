@@ -1,5 +1,6 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import type { MemberAccess } from '#domain/companies/permissions/can/can'
+import { kindFits, kindOf } from '#domain/companies/units/unit-kind/unit-kind'
 import {
   isNameTaken,
   parseUnitKind,
@@ -37,7 +38,8 @@ type Read = {
 }
 
 // The name or the kind of a unit, or both. Only whoever manages the unit, so never the root, and never
-// a sibling's name. The same values again write nothing. The write itself checks the unit is still
+// a sibling's name nor a core type that cannot go where the unit is (ADR-0072); one already so stays until its type
+// changes. The same values again write nothing. The write itself checks the unit is still
 // where it was read and no sibling took the name since.
 export async function updateUnit(
   env: GlobalDbEnv,
@@ -58,7 +60,7 @@ export async function updateUnit(
   },
 ) {
   const name = input.name === undefined ? undefined : textOf(parseUnitName(input.name))
-  const kind = input.kind === undefined ? undefined : textOf(parseUnitKind(input.kind))
+  const kind = input.kind === undefined ? undefined : kindOf(textOf(parseUnitKind(input.kind)))
   const { tenantId, shardId } = company
   const tree = await unitTreeRepo(env, shardId)
   const read = () => tree.find({ tenantId, id }).then(found)
@@ -69,13 +71,21 @@ export async function updateUnit(
     if (isNameTaken(name, { siblings: named(siblings), selfId: unit.id }))
       throw new CompaniesError('companies.unit_name_taken')
   }
-  const isSame = (unit: Read) =>
-    (name === undefined || name === unit.name) && (kind === undefined || kind === unit.kind)
+  // The type the unit already has, also when it is stored by its name from before the keys.
+  const isSameKind = (unit: Read) => kind === undefined || kind === kindOf(unit.kind)
+  const refuseMisplaced = async (unit: Read) => {
+    if (kind === undefined || isSameKind(unit) || unit.parentId === null) return
+    const parent = found(await tree.find({ tenantId, id: unit.parentId }))
+    if (!kindFits(kind, { isRoot: parent.parentId === null, kind: parent.kind }))
+      throw new CompaniesError('companies.unit_kind_misplaced')
+  }
+  const isSame = (unit: Read) => (name === undefined || name === unit.name) && isSameKind(unit)
   const scope = callerScope(access)
 
   let unit: Read = await read()
   for (let attempt = 1; ; attempt++) {
     scope.require(manageUnit(unit.path))
+    await refuseMisplaced(unit)
     await refuseTaken(unit)
     // The values it already has are no change: nothing to write, nor to count for the limit.
     if (isSame(unit)) break
@@ -84,7 +94,8 @@ export async function updateUnit(
       tenantId,
       unit,
       ...(name !== undefined && { name }),
-      ...(kind !== undefined && { kind }),
+      // The same type goes as it is stored: no change by itself, and still the last write if another came since.
+      ...(kind !== undefined && { kind: isSameKind(unit) ? unit.kind : kind }),
       at: now(),
       by,
     })
