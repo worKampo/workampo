@@ -181,6 +181,7 @@ The web and the mobile app mirror the API: the view, its logic and the data are 
 - **Page hook** `<page>/<page>.hook.ts` in the app, beside its page (`modules/_core/src/app/web/access/sign-in/code/code.hook.ts`, `useCodePage`): combines use-case hooks, the form and the page's rules (what resets, which message shows, when it is done), and returns i18n keys, not texts. It may use the router and the DOM. Only when the page has logic of its own. It moves to `modules/_core/src/app/use-cases` only when a second app uses it almost as it is, like a component's promotion (the person, 2026-11-25).
 - **Use-case hook** `<use-case>/<use-case>.hook.ts` in `modules/_core/src/app/use-cases`, mirroring the API's use case (`verify-code/verify-code.hook.ts`): wraps one call (query or mutation, keys, invalidation), with its `queryOptions` if the router needs them; it never knows a page, the router or the DOM (dependency-cruiser). Its form schema beside it: `<use-case>.form.ts`.
 - **Data** `<domain>/_api/<resource>.api.ts`: the `hc` calls, and `query-keys.ts` beside them. Only these files and the client's own module use `hc`; the apps never import `hono` (dependency-cruiser).
+- **Effects** (the person, 2026-12-23): `useEffect` only synchronises with something outside React (the browser, a timer, the focus, a subscription), and cleans up what it opens. A value that comes from another is computed while rendering, with no state nor effect; what happens because the person did something goes in that event's handler; data is fetched with TanStack Query. An exception carries a comment with its why. Existing effects change only when their file is touched for another reason.
 3. Moving between screens goes through typed URLs (`navigate({ to: '/login/code' })`, `<Link to>`), never by importing another screen.
 4. Data never passes between screens by import: through the query cache of `app/use-cases` or the URL; router history state only for values that must stay out of the URL, such as the sign-in email.
 5. A feature may use a component of another feature of its domain (home uses session's sign-out button); across domains it may not (dependency-cruiser), and the component is promoted to `_shared/components/` or `packages/ui`.
@@ -204,7 +205,7 @@ A file is not named only by its kind when that name repeats in other folders: `s
 | Components | `PascalCase`, file in kebab | `MemberDrawer` in `member-drawer.tsx` |
 | Hooks | `use` + camelCase | `useMembers` |
 | Functions, variables | `camelCase`; verb for actions | `inviteMember()` |
-| Booleans | `is` / `has` / `can` | `isOwner`, `canInvite` |
+| Booleans | Data, API and functions: `is` / `has` / `can`. Props and state of the interface: an adjective or participle is enough, as in HTML. Never a bare noun (`hasTitle`, not `title`), a negative or an abbreviation (the person, 2026-12-23) | `isOwner`, `canInvite`; `open`, `busy` |
 | Types | `PascalCase`, no `I` prefix | `InviteMemberInput` |
 | Zod schemas | camelCase + `Schema`; infer the type | `inviteMemberSchema` |
 | Constants | `UPPER_SNAKE_CASE` | `INVITATION_TTL_DAYS` |
@@ -269,7 +270,7 @@ Use one name end to end: living-spec rule (`@id:companies-15-1`) → use case �
 | Lengths | Validated with Zod |
 
 - Indexes: `idx_<table>__<columns>`, `uq_<table>__<columns>`; index every reference column; uniqueness per company where it applies.
-- Concurrency: a `version` integer on whatever is edited on screen; write with `WHERE version = ?` and warn the user if nothing updates.
+- Concurrency: a `version` integer on whatever is edited on screen; write with `WHERE version = ?` and warn the user if nothing updates. Until `version` is built, before the first Ganado endpoint that edits a record (note 548), the last write wins and an edit without `version` is not a finding; the change that builds it goes back and applies it to every edit that lacks it (the person, 2026-12-23).
 - Deletion: real delete by default, with its `core_audit_events` row. Soft delete only where the product offers undo or restore, as a `status` value (`archived` / `deleted` + `deleted_at`); the repo filters it by default, unique indexes are partial, a Workflow purges after N days.
 - History: `core_audit_events` is append-only (`id`, `tenant_id`, `actor_id`, `action`, `target_type`, `target_id`, `changes`, `consequences`, `request_id`, `created_at`), in the company's shard; `DB_GLOBAL` has it only for what support does. A repo writes the change with `writeWithHistory` (`use-cases/_shared/_repo/audit-event.d1.repo.ts`), which puts the entries in the same atomic write (`batch()` in D1, a transaction in another engine), no triggers, with the event declared in the module's `module.ts` (an export of its own, `coreAuditEvents` in the core, so the web's first load leaves it out) and the change's own condition, so a change that writes nothing leaves no entry. `changes` and `consequences` hold ids and changed fields only (a person is their user id, never a member id, a name or an email), never secrets.
 - Tests: each integration test starts from a clean database with migrations applied, data from the factories ([ADR-0029](../adr/0029-testing-strategy.md)).
@@ -373,7 +374,7 @@ Rules of the person (2026-11-22). Biome enforces 3, 4 and 6 (`noUselessElse`, `u
 
    return next()
    ```
-4. **More than two parameters → one named object**, so call sites read `rateLimitKey({ purpose, subjectKind, subjectHash })`.
+4. **More than two parameters → one named object**, so call sites read `rateLimitKey({ purpose, subjectKind, subjectHash })`. A component's props keep their type inline, in the signature. They get a named type (`HistoryRecordProps`) only when another file uses it, when it has variants (a union), or when it is long (more than about eight props, or several with their own comment). Existing components change only when they are touched for another reason (the person, 2026-12-23).
 5. **Tests in three sections** separated by a blank line: arrange, act, assert. The test name cites the example it covers as `@id:access-96-9`, the form `pnpm check:pr` looks for.
    ```ts
    it('@id:access-96-9 an unverified email is refused', async () => {
@@ -388,6 +389,8 @@ Rules of the person (2026-11-22). Biome enforces 3, 4 and 6 (`noUselessElse`, `u
    ```ts
    const STATUS_BY_CODE = { 'access.invalid_code': 400, 'access.too_many_attempts': 429 }
    ```
+7. **Type assertions (`as`) only at an edge** (the person, 2026-12-23): first let TypeScript infer the type, with a check (`if`, `instanceof`) or the Zod schema. `as` is for what it cannot know: the browser, a library, a query with poor types. Never on outside data that was not validated. `as unknown as` and `as never` always carry a comment with their why. Tests may use `as` to read responses and build fakes; `as const` is not an assertion. Existing ones change only when their file is touched for another reason.
+8. **Return types where they are a contract** (the person, 2026-12-23): written on what the domain and `packages/protocol` export, and on any function that returns several cases (a union such as ok or refused with its reason). Inferred in components, hooks, queries and internal functions, unless writing it makes something clearer. Zod schemas and the functions that build them are always inferred. Existing functions change only when their file is touched for another reason.
 
 ## Short files of one kind
 
