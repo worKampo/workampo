@@ -68,8 +68,9 @@ describe('writeWithHistory', () => {
     ])
 
     const { events, units: touched } = await stored(id)
+    // Not the whole row: this test also runs against the migrations of a later branch, which may add a column.
     expect(events).toEqual([
-      {
+      expect.objectContaining({
         id: expect.any(String),
         tenant_id: id,
         actor_id: 'user-1',
@@ -80,11 +81,10 @@ describe('writeWithHistory', () => {
         consequences: '[]',
         request_id: 'request-1',
         created_at: AT,
-      },
+      }),
     ])
     const row = { event_id: events[0]?.id, tenant_id: id, created_at: AT }
     expect(touched).toHaveLength(2)
-    // Not the whole row: this test also runs against the migrations of a later branch, which may add a column.
     expect(touched).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
