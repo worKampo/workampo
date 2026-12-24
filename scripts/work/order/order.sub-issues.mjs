@@ -1,6 +1,6 @@
 import { inRepository } from './readers/readers.mjs'
 
-/** The label of a ticket the product session does, with no coder session (note 631). */
+/** The label of a ticket the product session does, with no coder session. */
 export const PRODUCT_LABEL = 'owner:product'
 
 const isProductOwned = (sub) => (sub.labels ?? []).includes(PRODUCT_LABEL)

@@ -37,8 +37,8 @@ function chainPrds({ config, lane, all, milestone, blockers }) {
     .sort((a, b) => a.prd - b.prd)
 }
 
-// The chain without the PRDs that wait only for the product session (note 631), and its heads, each with
-// its sub-issues. Only a head is read: a PRD behind an open one waits for it anyway.
+// The chain without the PRDs that wait only for the product session, and its heads, each with its
+// sub-issues. Only a head is read: a PRD behind an open one waits for it anyway.
 function withoutProductOnly(io, { config, chain }) {
   const passed = []
   let rest = chain

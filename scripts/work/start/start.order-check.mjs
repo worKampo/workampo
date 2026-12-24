@@ -9,7 +9,7 @@ import {
 import { readMilestone, readOpenBlockers, readOpenPrds } from '../order/readers/readers.mjs'
 import { openPrOf, openPrsArgs } from '../parts/parts.mjs'
 
-// A `parallel` ticket fills a wait of the main one: it may leave the order of the chain (note 631).
+// A `parallel` ticket fills a wait of the main one: it may leave the order of the chain.
 const PARALLEL_LABEL = 'parallel'
 
 const list = (numbers) => numbers.map((n) => `#${n}`).join(', ')
@@ -55,7 +55,7 @@ export function checkLane(io, { number, parent, folders, config }) {
     )
 }
 
-/** Refuses a ticket of the product session (note 631): it has no coder session, branch nor PR. */
+/** Refuses a ticket of the product session: it has no coder session, branch nor PR. */
 export function checkOwner({ number, labels }) {
   if (labels.some((label) => label.name === PRODUCT_LABEL))
     throw new Error(
@@ -63,14 +63,18 @@ export function checkOwner({ number, labels }) {
     )
 }
 
-// The open blockers of a PRD that hold it. One that waits only for the product session does not
-// (note 631), but what blocks that one still does. `isPrd` tells the open PRDs of the lane.
-function holdingBlockers(io, { config, prd, isIgnored, isPrd, seen = new Set([prd]) }) {
+// The open blockers of a PRD that hold it. One of its chain that waits only for the product session does
+// not, but what blocks that one still does; a cycle of blockers never clears, as in `next`.
+function holdingBlockers(
+  io,
+  { config, prd, isIgnored, isInChain, path = [prd], done = new Set() },
+) {
   return readOpenBlockers(io, { config, number: prd }).flatMap((m) => {
-    if (seen.has(m) || isIgnored(m)) return []
-    seen.add(m)
-    return isPrd(m) && waitsOnlyForProduct(readSubIssues(io, { config, prd: m }))
-      ? holdingBlockers(io, { config, prd: m, isIgnored, isPrd, seen })
+    if (path.includes(m)) return [prd]
+    if (done.has(m) || isIgnored(m)) return []
+    done.add(m)
+    return isInChain(m) && waitsOnlyForProduct(readSubIssues(io, { config, prd: m }))
+      ? holdingBlockers(io, { config, prd: m, isIgnored, isInChain, path: [...path, m], done })
       : [m]
   })
 }
@@ -97,8 +101,12 @@ function orderProblems(io, { number, parent, config }) {
       lane ??= readPrdLane(io, { config, prd: parent, openPrds: openPrds() })
       return openPrd(m) !== undefined && laneOfPrd(openPrd(m)) !== lane
     }
-    const isPrd = (m) => openPrd(m) !== undefined
-    for (const m of holdingBlockers(io, { config, prd: parent, isIgnored, isPrd }))
+    // The chain of `next`: the ordered open PRDs of the same milestone.
+    const isInChain = (m) =>
+      openPrd(m) !== undefined &&
+      !unordered.includes(m) &&
+      openPrd(m).milestone?.title === openPrd(parent)?.milestone?.title
+    for (const m of holdingBlockers(io, { config, prd: parent, isIgnored, isInChain }))
       chain.push(`PRD #${parent} is blocked by #${m} (open)`)
     const subs = readSubIssues(io, { config, prd: parent })
     const at = subs.findIndex((s) => s.number === number)

@@ -1,4 +1,4 @@
-// Note 631: `next` skips the tickets of the product session (`owner:product`), and a PRD with nothing
+// `next` skips the tickets of the product session (`owner:product`), and a PRD with nothing
 // else open does not hold the next one.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'

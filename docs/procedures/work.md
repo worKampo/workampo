@@ -88,7 +88,7 @@ Until launch the comment's age alone never stops or warns ([ADR-0092](../adr/009
 The order of PRDs and tickets is GitHub's ([ADR-0094](../adr/0094-product-prds-and-order.md)): between PRDs, the chain of "blocked by" inside each [lane](#lanes); inside a PRD, the order of its sub-issues. On a new branch, before the refinement check and before any write, `start` refuses the ticket, naming every problem, when:
 
 - the ticket has an open "blocked by";
-- its PRD (the ticket's parent, else the body's "PRD #N") has an open "blocked by" that is a PRD of the same lane, or an issue that is no PRD (a blocker that is a PRD of the other lane is ignored, and so is one that waits only for [the product session](#who-does-a-ticket));
+- its PRD (the ticket's parent, else the body's "PRD #N") has an open "blocked by" that is a PRD of the same lane, or an issue that is no PRD (a blocker that is a PRD of the other lane is ignored, and so is one of the same chain, ordered and of the same milestone, that waits only for [the product session](#who-does-a-ticket));
 - an earlier sub-issue of its PRD is still open and has no open PR (one whose PR is open waits for review: `start` only; `next` and `order` still count it) and is not [of the product session](#who-does-a-ticket);
 - its PRD is `Post-MVP` while a PRD of the `MVP` milestone is open, of either lane.
 
@@ -102,7 +102,7 @@ To start it on purpose, `pnpm work start <n> --out-of-order "<reason>"` goes on 
 
 Two labels say who does a ticket and how it enters the flow, without taking it out of its PRD (the person, 2026-12-22, note 631: «la idea de los tags (…) un tag para saber que no es de devlivery sino product»). Code: [`order.sub-issues.mjs`](../../scripts/work/order/order.sub-issues.mjs) and [`start.order-check.mjs`](../../scripts/work/start/start.order-check.mjs).
 
-- **`owner:product`**: the product session does it (a help draft, texts, a design), with no coder session, branch or PR. `next` skips it, `start` refuses it, also with `--out-of-order`, and it never counts as an earlier open sub-issue. A PRD whose open tickets are all `owner:product` does not hold the PRD after it; what blocks that PRD still does, and an open MVP PRD still holds the `Post-MVP` ones. The PRD stays open until product closes the ticket with `pnpm work close <n>`, which closes the PRD when it was its last one. `order` still lists it in its place.
+- **`owner:product`**: the product session does it (a help draft, texts, a design), with no coder session, branch or PR. `next` skips it, `start` refuses it, also with `--out-of-order`, and it never counts as an earlier open sub-issue. A PRD whose open tickets are all `owner:product` does not hold the PRD after it in the chain; what blocks that PRD still does, and an open MVP PRD still holds the `Post-MVP` ones. The PRD stays open until product closes the ticket with `pnpm work close <n>`, which closes the PRD when it was its last one. `order` still lists it in its place.
 - **`parallel`**: a delivery ticket that may leave the order of the chain, to fill a wait of the main ticket (CodeRabbit, the person). `start` lets it start with its PRD blocked or earlier sub-issues open, with no `--out-of-order` and no comment on the issue, and prints what it skips. Its own "blocked by", the `Post-MVP` rule and the limit of one ticket building per lane still hold. `next` treats it like any other ticket.
 
 ### Lanes
