@@ -111,6 +111,21 @@ describe('AutoField with suggestions', () => {
     expect(screen.getByText(error)).toBeTruthy()
   })
 
+  it('shows what was saved when the screen keeps it written another way', async () => {
+    const { input, onSave } = setup({ status: 'saved', value: 'Sede' })
+    act(() => input.focus())
+    fireEvent.change(input, { target: { value: 'sede' } })
+
+    await act(async () => {
+      fireEvent.keyDown(input, { key: 'Enter' })
+    })
+
+    expect(input.value).toBe('Sede')
+    expect(document.activeElement).not.toBe(input)
+    expect(onSave).toHaveBeenCalledOnce()
+    expect(screen.queryByRole('button', { name: 'Guardar' })).toBeNull()
+  })
+
   it('without suggestions there is nothing to pick from', () => {
     render(<AutoField label="Nombre" value="Sede" labels={labels} onSave={vi.fn()} />)
     const input = screen.getByRole('textbox', { name: 'Nombre' })

@@ -42,14 +42,19 @@ const moveMeanwhile =
 
 async function rename(
   racing: typeof env,
-  { company, userId, id, name }: { company: Company; userId: string; id: string; name: string },
+  {
+    company,
+    userId,
+    id,
+    ...input
+  }: { company: Company; userId: string; id: string; name: string; kind?: string },
 ) {
   return updateUnit(racing, {
     ...(await asCaller(company, userId)),
     by: byUser(userId),
     limit: ampleLimit,
     id,
-    input: { name },
+    input,
   })
 }
 
@@ -117,6 +122,26 @@ describe('renaming a unit while the tree changes', () => {
       name: 'Almacén Central',
       parent_id: tree.sedeSur.id,
     })
+  })
+
+  it('@id:companies-73-8 the type changes between the read and the write of a name and the type it had: the last write leaves both', async () => {
+    const { owner, company } = await ownCompany()
+    const tree = await seedNorthwind(company)
+    const { id } = tree.finanzas
+    const racing = raceBefore(UPDATE, async () => {
+      const units = unitsApi(owner.token, company.slug)
+      expect((await units.update(id, { kind: 'Área' })).status).toBe(200)
+    })
+
+    const row = await rename(racing, {
+      company,
+      userId: owner.userId,
+      id,
+      name: 'Contabilidad',
+      kind: 'Equipo',
+    })
+
+    expect(row).toMatchObject({ name: 'Contabilidad', kind: 'team' })
   })
 
   it('@id:companies-73-4 the unit moves next to a sibling with the new name between the read and the write: 409', async () => {

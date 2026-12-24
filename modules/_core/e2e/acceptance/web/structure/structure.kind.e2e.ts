@@ -45,7 +45,7 @@ test('@id:companies-613-7 picking «Área» in the list of the type, over a type
   await expect(saved).toBeVisible()
   await expect(toast(page, 'Tipo guardado')).toBeVisible()
   await expect(kind).toHaveValue('Área')
-  expect(await savedKind()).toBe('Área')
+  expect(await savedKind()).toBe('area')
 })
 
 test('@id:companies-613-8 a typed type is saved with Enter, ✓ or on leaving; before that Esc and ✕ undo it, and a wrong one stays with its error', async ({
@@ -69,7 +69,7 @@ test('@id:companies-613-8 a typed type is saved with Enter, ✓ or on leaving; b
   await expect(kind).toHaveValue('Sede')
   await expect(record).toBeVisible()
   await expect(toast(page, 'Tipo guardado')).toHaveCount(0)
-  expect(await savedKind()).toBe('Sede')
+  expect(await savedKind()).toBe('site')
 
   // A type that is not valid stays in the field with its error.
   await kind.fill('')
@@ -77,7 +77,7 @@ test('@id:companies-613-8 a typed type is saved with Enter, ✓ or on leaving; b
   await expect(record.getByText('Escribe un tipo.')).toBeVisible()
   await expect(kind).toHaveValue('')
   await expect(kind).toHaveAttribute('aria-invalid', 'true')
-  expect(await savedKind()).toBe('Sede')
+  expect(await savedKind()).toBe('site')
   await discard.click()
   await expect(kind).toHaveValue('Sede')
 
@@ -97,7 +97,7 @@ test('@id:companies-613-8 a typed type is saved with Enter, ✓ or on leaving; b
     // Back to «Sede» for the next way of saving.
     await kind.fill('Sede')
     await kind.press('Enter')
-    await expect.poll(savedKind).toBe('Sede')
+    await expect.poll(savedKind).toBe('site')
     await expect(kind).toHaveValue('Sede')
   }
 })

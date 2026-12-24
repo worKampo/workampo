@@ -34,7 +34,7 @@ describe('POST /api/t/:slug/units', () => {
     expect(created).toMatchObject({
       parentId: tree.sedeNorte.id,
       name: 'Almacén Este',
-      kind: 'Área',
+      kind: 'area',
       isActive: true,
       isRoot: false,
     })
@@ -78,7 +78,7 @@ describe('POST /api/t/:slug/units', () => {
       kind: ' Equipo ',
     })
 
-    expect(await response.json()).toMatchObject({ name: 'Finanzas', kind: 'Equipo' })
+    expect(await response.json()).toMatchObject({ name: 'Finanzas', kind: 'team' })
   })
 
   it('@id:companies-73-3 a 60-character name with accents and markup is kept exactly as text', async () => {

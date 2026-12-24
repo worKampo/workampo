@@ -62,7 +62,7 @@
     "name_edit": "Edit the name",
     "kind_edit": "Edit the type",
     "kind": "Type",
-    "kind_help": "What it is for your company: site, area, team, shop… We suggest the ones you already use.",
+    "kind_help": "What it is for your company. Choose one from the list, which depends on where it is, or write your own.",
     "hint": "Enter saves, Esc keeps what was there",
     "saved": "Saved",
     "save": "Save",
@@ -82,7 +82,8 @@
     "name_required": "Write a name.",
     "name_too_long": "The name is longer than 60 characters.",
     "kind_required": "Write a type.",
-    "kind_too_long": "The type is longer than 40 characters."
+    "kind_too_long": "The type is longer than 40 characters.",
+    "kind_misplaced": "\"{{kind}}\" cannot go inside {{parent}}."
   },
   "create": {
     "title": "New unit",

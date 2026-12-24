@@ -962,8 +962,8 @@ Rule: En la ficha de una unidad que ya existe, el nombre y el tipo se guardan ca
     Then veo el aviso "Tipo guardado"
     And "Departamento" sale entre las sugerencias del tipo en las demás fichas
 
-@issue(#613)
-Rule: El tipo se edita en la ficha con los mismos controles que el nombre y además se puede elegir entre los que ya usa la empresa, con una lista que el nombre no tiene
+@issue(#617)
+Rule: El tipo se edita en la ficha con los mismos controles que el nombre y además se puede elegir de una lista que el nombre no tiene: los tipos del core que pueden ir ahí y, detrás, los propios que ya usa la empresa
 
   @id:companies-613-7
   Example: Elegir un tipo de la lista lo guarda al momento, sin ✓
@@ -979,6 +979,42 @@ Rule: El tipo se edita en la ficha con los mismos controles que el nombre y adem
     And si en vez de eso pulso ✕, vuelve "Sede" sin guardar nada
     And si pulso Esc con la lista abierta, el primero solo cierra la lista y el segundo vuelve a "Sede"
     And si el tipo escrito no vale, se queda en el campo con su error
+
+@issue(#617)
+Rule: Todas las empresas tienen cinco tipos de unidad del core, Sede, Área, Equipo, Edificio y Almacén, cada uno con su icono y traducido; un tipo propio también vale, sin icono y como se escribió
+# En inglés: Site, Area, Team, Building y Warehouse. En catalán: Seu, Àrea, Equip, Edifici y Magatzem.
+# Un tipo del core se reconoce escrito en cualquiera de los tres idiomas, sin contar mayúsculas, tildes ni espacios alrededor. También si se guardó por su nombre antes de existir esta regla.
+# Se ve en el idioma de quien mira en todo sitio donde sale: la fila, la ficha, el filtro, la búsqueda, la lista del campo y el historial.
+
+  @id:companies-617-1
+  Example: Una empresa nueva ya tiene tipos para elegir
+    Given una empresa sin unidades
+    When abro "Nueva unidad" y entro en el campo Tipo
+    Then la lista ofrece "Sede", "Área", "Equipo", "Edificio" y "Almacén", cada uno con su icono
+
+  @id:companies-617-2
+  Example: Un tipo del core escrito a mano se reconoce
+    When creo la unidad "Oficina Central" con el tipo "edificio"
+    Then su fila muestra "Edificio" con su icono
+    And con la app en inglés muestra "Building"
+
+  @id:companies-617-3
+  Example: Un tipo propio sigue valiendo
+    When cambio el tipo de "Finanzas" a "Departamento"
+    Then su fila muestra "Departamento", sin icono, en cualquier idioma
+    And "Departamento" sale en la lista detrás de los del core
+
+@issue(#617)
+Rule: Cada tipo del core solo puede ir en ciertos sitios, y se comprueba al crear la unidad y al cambiar su tipo
+# La Sede solo cuelga de la empresa. El Edificio, de la empresa, de una Sede o de un Área. Área, Equipo y Almacén, de cualquier unidad.
+# Dentro de una unidad de tipo propio va cualquiera menos la Sede. Un tipo propio va en cualquier sitio.
+# La lista del campo solo ofrece los tipos del core que pueden ir ahí.
+# Mover una unidad no mira el tipo. Una unidad que ya está donde su tipo no puede ir se queda como está, y se puede renombrar, hasta que se cambie su tipo.
+
+  @id:companies-617-4
+  Example: Una sede no va dentro de otra unidad
+    When escribo el tipo "Sede" en una unidad que cuelga de "Almacén Norte"
+    Then veo «"Sede" no puede ir dentro de Almacén Norte.» y el tipo no se guarda
 
 @issue(#73)
 Rule: Mover una unidad se lleva lo que tiene dentro, dice quién gana y quién pierde el acceso y nunca deja un ciclo
@@ -1499,11 +1535,11 @@ Rule: La página Historial y su entrada en el menú son de los propietarios y de
     When abro la dirección de Empresa › Historial
     Then veo la página «Sin acceso»
 
-@issue(#646)
+@issue(#617)
 Rule: Cada cambio se abre en una ficha de solo lectura, que dice quién, sobre qué, dónde, qué cambió y a quién afecta
 # Se abre al pulsar la fila, que queda marcada, o la acción, y va en la dirección (`?entry=`), así que se puede compartir. El título es la acción.
 # Cuándo: la fecha y hora exactas, con el tiempo que ha pasado en el tooltip. Dónde: la ruta entera de cada unidad que toca, sin «Toda la empresa» delante, con los nombres y la ruta de entonces (las entradas escritas antes de guardar la ruta, en el orden del árbol de hoy); «Toda la empresa» si es la empresa entera.
-# Qué cambió: cada dato con su valor anterior y el nuevo, dibujados como en su pantalla (rol, estado, unidad, persona o texto); «—» si ya no hay, y solo el nuevo si no había.
+# Qué cambió: cada dato con su valor anterior y el nuevo, dibujados como en su pantalla (rol, estado, tipo de unidad traducido, unidad, persona o texto); «—» si ya no hay, y solo el nuevo si no había.
 # Consecuencias: las personas que ganan o pierden acceso, con su rol, en verde o en rojo. Sin cambios o sin consecuencias, su apartado no sale.
 # «Parte del mismo cambio»: las otras entradas de la misma petición, como mucho las 20 más recientes; cada una abre su ficha.
 # ↑ ↓ y las teclas K y J pasan a la entrada anterior y a la siguiente de la lista cargada sin cerrar la ficha. Las teclas no hacen nada mientras se escribe en un campo.
