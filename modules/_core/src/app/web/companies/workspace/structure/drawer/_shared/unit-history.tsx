@@ -5,7 +5,7 @@ import { Stack } from '../../../../../_shared/layout/_shared/stack'
 import { LoadError } from '../../../../../_shared/load-error'
 import { RecordButton } from '../../../../../_shared/record/_shared/record-button'
 import { RecordSkeleton } from '../../../../../_shared/record/_shared/record-skeleton'
-import { actionText, targetText } from '../../../_shared/history-names'
+import { entryText, targetText } from '../../../_shared/history-names'
 import { When } from '../../../_shared/when'
 import { Who } from '../../../_shared/who'
 import { useLatestChanges } from './use-latest-changes'
@@ -40,7 +40,7 @@ export function UnitHistory({ slug, id }: { slug: string; id: string }) {
             id: entry.id,
             text: (
               <>
-                {actionText(texts, entry.action)} · <bdi>{targetText(texts, entry.target)}</bdi>
+                {entryText(texts, entry)} · <bdi>{targetText(texts, entry.target)}</bdi>
               </>
             ),
             when: <When entry={entry} />,

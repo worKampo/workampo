@@ -1,5 +1,5 @@
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
-import { actionText, personText, type T, targetText, unitText } from '../../_shared/history-names'
+import { entryText, personText, type T, targetText, unitText } from '../../_shared/history-names'
 
 type Value = HistoryEntry['changes'][number]['after']
 
@@ -12,12 +12,20 @@ const textOf = (t: T, value: Value): string => {
 
 // «Qué pasó», in one sentence that says it all without the rest of the record. An action with none of its own says the
 // action, about what.
-export function sentenceOf(t: T, { action, target, changes }: HistoryEntry): string {
+export function sentenceOf(t: T, { action, target, changes, undoes }: HistoryEntry): string {
   const change = (name: string) => changes.find(({ field }) => field === name)
   const before = (name: string) => textOf(t, change(name)?.before ?? null)
   const after = (name: string) => textOf(t, change(name)?.after ?? null)
   const about = targetText(t, target)
   const parent = change('parent')?.after
+
+  if (undoes) {
+    const person = personText(t, undoes.actor)
+    if (action === 'core.units.renamed')
+      return t('record.sentences.undone_name', { person, value: after('name') })
+    if (action === 'core.units.kind_changed')
+      return t('record.sentences.undone_kind', { person, unit: about, value: after('kind') })
+  }
 
   switch (action) {
     case 'core.company.created':
@@ -43,6 +51,6 @@ export function sentenceOf(t: T, { action, target, changes }: HistoryEntry): str
     case 'core.units.reactivated':
       return t('record.sentences.unit_reactivated', { unit: about })
     default:
-      return t('record.sentences.other', { action: actionText(t, action), about })
+      return t('record.sentences.other', { action: entryText(t, { action, undoes }), about })
   }
 }

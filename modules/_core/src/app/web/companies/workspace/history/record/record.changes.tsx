@@ -1,4 +1,5 @@
 import { CardList } from '@workampo/ui/content'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
 import { BeforeAfter } from '../../../../_shared/record/_shared/before-after'
@@ -9,7 +10,14 @@ const FIELDS = ['name', 'kind', 'parent', 'status', 'owner', 'member', 'role'] a
 const isField = (field: string): field is (typeof FIELDS)[number] =>
   (FIELDS as readonly string[]).includes(field)
 
-export function RecordChanges({ changes }: { changes: HistoryEntry['changes'] }) {
+// `children` go last, under the changes.
+export function RecordChanges({
+  changes,
+  children,
+}: {
+  changes: HistoryEntry['changes']
+  children?: ReactNode
+}) {
   const { t } = useTranslation('history')
   if (changes.length === 0) return null
 
@@ -27,6 +35,7 @@ export function RecordChanges({ changes }: { changes: HistoryEntry['changes'] })
           />
         ))}
       </CardList>
+      {children}
     </RecordSection>
   )
 }
