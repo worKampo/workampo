@@ -91,8 +91,9 @@ function EditableAutoField({
     // Typed or put back meanwhile: the answer is about an older text.
     const edited = latest.current !== raw
     if (result.status === 'saved') {
-      current.current = next
-      setPending({ from: value, to: next })
+      const to = result.value ?? next
+      current.current = to
+      setPending({ from: value, to })
       setDone(true)
       clearTimeout(timer.current)
       timer.current = setTimeout(() => setDone(false), SAVED_MS)

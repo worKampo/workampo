@@ -25,7 +25,7 @@ export { Input } from './input/input'
 export { InputGroup } from './input-group/input-group'
 export { Segmented } from './segmented/segmented'
 export { Select } from './select/select'
-export { SuggestInput } from './suggest/suggest-input/suggest-input'
+export { SuggestInput, type Suggestion } from './suggest/suggest-input/suggest-input'
 export {
   UnitPicker,
   type UnitPickerLabels,

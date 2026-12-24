@@ -47,6 +47,26 @@ describe('SuggestInput keys', () => {
     ])
   })
 
+  it('an option shows its icon, and one with none keeps its room', () => {
+    const { onPick } = setup({
+      value: '',
+      suggestions: [{ label: 'Sede', icon: <svg data-testid="site" /> }, 'Departamento'],
+    })
+    const [site, own] = screen.getAllByRole('option')
+
+    expect(site?.contains(screen.getByTestId('site'))).toBe(true)
+    expect(own?.querySelector('svg')).toBeNull()
+    expect(own?.childElementCount).toBe(site?.childElementCount)
+    if (site) fireEvent.click(site)
+    expect(onPick).toHaveBeenCalledExactlyOnceWith('Sede')
+  })
+
+  it('with no icon in the list, an option is only its text', () => {
+    setup({ value: '' })
+
+    for (const option of screen.getAllByRole('option')) expect(option.childElementCount).toBe(0)
+  })
+
   it('Esc closes the list first, and only then reaches the field', () => {
     const { input, onKeyDown } = setup()
 

@@ -1,18 +1,19 @@
-import { type ComponentProps, type KeyboardEvent, useId, useState } from 'react'
+import { type ComponentProps, type KeyboardEvent, type ReactNode, useId, useState } from 'react'
+import { plain } from '../../../_shared/plain'
 import { Input } from '../../input/input'
 
 type Control = { id: string; 'aria-invalid'?: true; 'aria-describedby'?: string }
 
-const plain = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
+// A value to pick: its text, or its text with an icon, which is decorative.
+export type Suggestion = string | { label: string; icon?: ReactNode }
+
+const optionOf = (suggestion: Suggestion) =>
+  typeof suggestion === 'string' ? { label: suggestion, icon: undefined } : suggestion
 
 type Props = Omit<ComponentProps<'input'>, 'value' | 'onChange'> & {
   control: Control
   value: string
-  suggestions: string[]
+  suggestions: Suggestion[]
   onChange: (text: string) => void
   onPick?: (text: string) => void
 }
@@ -36,7 +37,10 @@ export function SuggestInput({
   const [active, setActive] = useState(-1)
   const [typing, setTyping] = useState(false)
   const typed = typing ? plain(value.trim()) : ''
-  const options = suggestions.filter((option) => plain(option).includes(typed))
+  const all = suggestions.map(optionOf)
+  const options = all.filter(({ label }) => plain(label).includes(typed))
+  // With an icon in the list, the options that have none keep its room, so every text starts at the same place.
+  const hasIcons = all.some(({ icon }) => icon !== undefined)
   const shown = open && options.length > 0
   const choose = (text: string) => {
     setOpen(false)
@@ -60,7 +64,7 @@ export function SuggestInput({
     }
     if (event.key === 'Enter') {
       event.preventDefault()
-      const picked = shown ? options[active] : undefined
+      const picked = shown ? options[active]?.label : undefined
       close()
       if (picked !== undefined) return choose(picked)
     } else if (event.key === 'Escape' && shown) {
@@ -117,18 +121,23 @@ export function SuggestInput({
         onMouseDown={(event) => event.preventDefault()}
         className="absolute inset-x-0 top-full z-10 mt-1 max-h-60 overflow-y-auto rounded-lg border border-border bg-surface py-1 shadow-(--shadow-modal)"
       >
-        {options.map((option, index) => (
+        {options.map(({ label, icon }, index) => (
           // biome-ignore lint/a11y/useKeyWithClickEvents: the keyboard works on the input (aria-activedescendant), the options are a pointer shortcut
           // biome-ignore lint/a11y/useFocusableInteractive: the focus stays on the input (aria-activedescendant)
           <div
-            key={option}
+            key={label}
             id={`${listId}-${index}`}
             role="option"
             aria-selected={index === active}
-            onClick={() => choose(option)}
-            className="cursor-pointer px-3 py-2 text-body text-text hover:bg-surface-hover aria-selected:bg-surface-hover"
+            onClick={() => choose(label)}
+            className="flex cursor-pointer items-center gap-2.5 px-3 py-2 text-body text-text hover:bg-surface-hover aria-selected:bg-surface-hover"
           >
-            {option}
+            {hasIcons && (
+              <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center">
+                {icon}
+              </span>
+            )}
+            {label}
           </div>
         ))}
       </div>
