@@ -14,7 +14,7 @@
     "@workampo/core": "workspace:*",
     "@workampo/protocol": "workspace:*",
     "@workampo/server": "workspace:*",
-    "hono": "4.13.18"
+    "hono": "4.13.26"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",
