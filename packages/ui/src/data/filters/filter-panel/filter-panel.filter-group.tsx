@@ -1,5 +1,4 @@
 import { type ReactNode, useId, useState } from 'react'
-import { cx } from '../../../_shared/cx'
 import { plain } from '../../../_shared/plain'
 import { Checkbox } from '../../../forms/forms'
 import { EMPTY_RANGE } from '../../config/_shared/filter-sets'
@@ -83,7 +82,6 @@ export function FilterGroup<Row>({
         {options.map((option) => {
           const count = counts?.[group.id]?.[option.value]
           const on = radio ? picked === option.value : chosen.includes(option.value)
-          const marked = on && ofView.includes(option.value)
 
           return (
             // biome-ignore lint/a11y/noLabelWithoutControl: the checkbox is this package's own input.
@@ -113,13 +111,11 @@ export function FilterGroup<Row>({
                   {option.under}
                 </span>
               )}
-              {marked && (
-                <span className="ms-auto shrink-0 text-xs text-text-2">{labels.fromView}</span>
+              {on && ofView.includes(option.value) && (
+                <span className="shrink-0 text-xs text-text-2">{labels.fromView}</span>
               )}
               {count !== undefined && (
-                <span className={cx('text-text-2 tabular-nums', !marked && 'ms-auto')}>
-                  {count}
-                </span>
+                <span className="ms-auto text-text-2 tabular-nums">{count}</span>
               )}
             </label>
           )

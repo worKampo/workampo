@@ -58,8 +58,13 @@ export function ViewsButton<Row>(props: ViewsButtonProps<Row>) {
 
   return (
     <Menu onOpenChange={() => setQuiet(true)}>
-      {/* On a phone the name does not fit in the bar: with it, the button has a line of its own under it. */}
-      <div className={cx('min-w-0', named && 'max-sm:order-last max-sm:basis-full')}>
+      {/* At the end of the bar. On a phone the name does not fit there: with it, the button has a line of its own under it. */}
+      <div
+        className={cx(
+          'ms-auto flex min-w-0 justify-end',
+          named && 'max-sm:order-last max-sm:basis-full',
+        )}
+      >
         <span className={framedClass(away)}>
           <Tooltip content={named ? tip : labels.views} disabled={quiet} hideOnTouch>
             <MenuTrigger asChild>
