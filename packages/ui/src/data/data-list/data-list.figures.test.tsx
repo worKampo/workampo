@@ -40,8 +40,12 @@ it('#395 open, with no filters the «all» figure is checked', async () => {
   ).toBe('true')
 })
 
+// On a list without views a figure is only its filters; with them it is a view (`views/views.figures.test.tsx`).
 it('#395 choosing a figure sets its filters, the filters button says so, and the figure stays checked', async () => {
-  const { onStateChange } = await renderList({ config: withFigures(), figuresOpen: true })
+  const { onStateChange } = await renderList({
+    config: withFigures({ viewsOn: false }),
+    figuresOpen: true,
+  })
 
   fireEvent.click(within(group() as HTMLElement).getByRole('radio', { name: /Activos/ }))
 
@@ -55,7 +59,7 @@ it('#395 choosing a figure sets its filters, the filters button says so, and the
 })
 
 it('#395 choosing filters by hand that equal a figure checks that figure', async () => {
-  await renderList({ config: withFigures(), figuresOpen: true })
+  await renderList({ config: withFigures({ viewsOn: false }), figuresOpen: true })
   fireEvent.click(screen.getByRole('button', { name: 'Filtros' }))
   const panel = screen.getByRole('dialog', { name: 'Filtros' })
 

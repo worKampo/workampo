@@ -1,8 +1,10 @@
 import { Button } from '../../../actions/button/button'
+import { effectiveFilters, type FilterSet, sameFilters } from '../../config/_shared/filter-sets'
 import type { ListConfig } from '../../config/_shared/list-config'
+import { resolveListConfig } from '../../config/list-config-defaults/list-config-defaults'
 import { DataIcons } from '../../data-icons'
 import type { DataListLabels, ListState } from '../../data-list/data-list.types'
-import { effectiveFilters } from '../../state/list-state/list-state'
+import { currentView, defaultListState, viewFilters } from '../../state/list-state/list-state'
 
 export type ListEmptyProps<Row> = {
   config: ListConfig<Row>
@@ -11,34 +13,42 @@ export type ListEmptyProps<Row> = {
   labels: DataListLabels
 }
 
-// «No results»: a button that says what it undoes, the search, the filters or both. A single group's default is no filter.
-function undoOf({
+type Undo = { label: string; next: ListState }
+
+// «No results»: a button that says what it undoes, the search, the changed filters or both, and leaves the view as it
+// is defined; with nothing to undo, the way to the home view. A single group's default is no filter.
+function undoOf<Row>({
+  config,
   state,
   labels,
-  searching,
-  filtering,
-}: {
-  state: ListState
-  labels: DataListLabels
-  searching: boolean
-  filtering: boolean
-}): { label: string; next: ListState } | undefined {
-  if (searching && filtering) {
-    return { label: labels.clearSearchAndFilters, next: { ...state, q: '', f: {}, page: 1 } }
-  }
-  if (searching) return { label: labels.clearSearch, next: { ...state, q: '', page: 1 } }
-  if (filtering) return { label: labels.clearFiltersEmpty, next: { ...state, f: {}, page: 1 } }
+}: Omit<ListEmptyProps<Row>, 'onStateChange'>): Undo | undefined {
+  const own = viewFilters(config, state)
+  const viewHasFilters = Object.keys(effectiveFilters(config, own)).length > 0
+  const kept = config.filters?.filter((group) => group.keepWhenEmpty).map((group) => group.id)
+  const offered = (f: FilterSet) =>
+    Object.fromEntries(Object.entries(f).filter(([group]) => !kept?.includes(group)))
+  const filtering = !sameFilters(config, offered(state.f), offered(own))
+  const undone = { ...state, q: '', page: 1 }
+  if (state.q !== '' && filtering) {
+    const label = viewHasFilters ? labels.clearSearchBackToView : labels.clearSearchAndFilters
 
-  return undefined
+    return { label, next: { ...undone, f: own } }
+  }
+  if (state.q !== '') return { label: labels.clearSearch, next: undone }
+  if (filtering) {
+    const label = viewHasFilters ? labels.backToViewFilters : labels.clearFiltersEmpty
+
+    return { label, next: { ...undone, f: own } }
+  }
+  const { views, startView } = resolveListConfig(config)
+  const home = views?.find((view) => view.id === startView)
+  if (!home || currentView(config, state)?.id === home.id) return undefined
+
+  return { label: labels.seeView(home.label), next: defaultListState(config) }
 }
 
 export function ListEmpty<Row>({ config, state, onStateChange, labels }: ListEmptyProps<Row>) {
-  const searching = state.q !== ''
-  const kept = new Set(
-    config.filters?.filter((group) => group.keepWhenEmpty).map((group) => group.id),
-  )
-  const filtering = Object.keys(effectiveFilters(config, state.f)).some((id) => !kept.has(id))
-  const undo = undoOf({ state, labels, searching, filtering })
+  const undo = undoOf({ config, state, labels })
   // A list by cursor with nothing to undo can still reach further («Ampliar a 90 días»).
   const further = !undo && config.pager ? config.pager.end?.action : undefined
 

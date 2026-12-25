@@ -12,7 +12,7 @@ import { renderFigures, renderSummary } from '../_shared/parts.test-support'
 
 afterEach(unstubScreen)
 
-// #395, «Cifras» and its summary line. «Cifras»: a figure is a shortcut to filters, never a hidden filter. The cards are a radio group.
+// #395, «Cifras» and its summary line, on a list without views (with them: `data-list/views/views.figures.test.tsx`). «Cifras»: a figure is a shortcut to filters, never a hidden filter. The cards are a radio group.
 const group = () => screen.getByRole('radiogroup', { name: 'Cifras' })
 const figure = (name: RegExp) => within(group()).getByRole('radio', { name })
 

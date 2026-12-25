@@ -1,10 +1,10 @@
 import { type ReactNode, useId, useState } from 'react'
 import { plain } from '../../../_shared/plain'
 import { Checkbox } from '../../../forms/forms'
+import { EMPTY_RANGE } from '../../config/_shared/filter-sets'
 import type { ListFilterGroup, ListFilterOption } from '../../config/_shared/list-config'
 import { DataIcons } from '../../data-icons'
 import type { DataListLabels } from '../../data-list/data-list.types'
-import { EMPTY_RANGE } from '../../state/list-state/list-state'
 import {
   chosenOf,
   type Draft,
@@ -25,6 +25,8 @@ const STEP_PX = 16
 export function FilterGroup<Row>({
   group,
   draft,
+  ofView = [],
+  round = 0,
   onDraft,
   counts,
   labels,
@@ -32,6 +34,10 @@ export function FilterGroup<Row>({
 }: {
   group: ListFilterGroup<Row>
   draft: Draft
+  // What the current view chooses here: those options say so while they stay chosen.
+  ofView?: string[] | undefined
+  // How many times the draft went back to the view's: the fields of a range, which keep what is typed, start again.
+  round?: number
   onDraft: (next: Draft) => void
   counts?: Record<string, Record<string, number>> | undefined
   labels: DataListLabels
@@ -39,8 +45,10 @@ export function FilterGroup<Row>({
 }) {
   const id = useId()
   const [query, setQuery] = useState('')
-  // What was chosen when it opened and is no option goes first: unchecked, it stays to be checked again.
-  const [unlisted] = useState(() => unlistedOf(group, draft))
+  // What was chosen when it opened, or came back with the view's filters, and is no option goes first: unchecked, it stays to be checked again.
+  const [unlisted, setUnlisted] = useState(() => unlistedOf(group, draft))
+  const added = unlistedOf(group, draft).filter((value) => !unlisted.includes(value))
+  if (added.length > 0) setUnlisted([...unlisted, ...added])
   const needle = plain(query.trim())
   // The options may arrive with the group open, and bring one of those.
   const missing = unlisted
@@ -78,6 +86,7 @@ export function FilterGroup<Row>({
       <div className="flex max-h-(--filter-options-max) flex-col overflow-y-auto">
         {options.map((option) => {
           const count = counts?.[group.id]?.[option.value]
+          const on = radio ? picked === option.value : chosen.includes(option.value)
 
           return (
             // biome-ignore lint/a11y/noLabelWithoutControl: the checkbox is this package's own input.
@@ -88,15 +97,11 @@ export function FilterGroup<Row>({
                 !needle && { style: { paddingInlineStart: 4 + option.depth * STEP_PX } })}
             >
               {radio ? (
-                <Radio
-                  group={group.id}
-                  checked={picked === option.value}
-                  onPick={() => pick(option.value, true)}
-                />
+                <Radio group={group.id} checked={on} onPick={() => pick(option.value, true)} />
               ) : (
                 <Checkbox
-                  checked={chosen.includes(option.value)}
-                  disabled={full && !chosen.includes(option.value)}
+                  checked={on}
+                  disabled={full && !on}
                   onCheckedChange={(on) => pick(option.value, on)}
                   aria-describedby={option.under && !needle ? `${id}-${option.value}` : undefined}
                 />
@@ -110,6 +115,9 @@ export function FilterGroup<Row>({
                 <span id={`${id}-${option.value}`} hidden>
                   {option.under}
                 </span>
+              )}
+              {on && ofView.includes(option.value) && (
+                <span className="shrink-0 text-xs text-text-2">{labels.fromView}</span>
               )}
               {count !== undefined && (
                 <span className="ms-auto text-text-2 tabular-nums">{count}</span>
@@ -131,6 +139,7 @@ export function FilterGroup<Row>({
       </p>
       {group.range && inRange && (
         <RangeFields
+          key={round}
           texts={group.range}
           value={picked ?? EMPTY_RANGE}
           onChange={(value) => pick(value, true)}
@@ -149,7 +158,7 @@ const unlistedOf = <Row,>(group: ListFilterGroup<Row>, draft: Draft): string[] =
 // What people wrote, in any direction. `under` is what is above it, for two with the same name.
 function Name({ children, under }: { children: ReactNode; under?: string | undefined }) {
   return (
-    <span className="flex min-w-0 flex-1 flex-col">
+    <span className="flex min-w-0 flex-col">
       <bdi>{children}</bdi>
       {under && <bdi className="truncate text-xs text-text-2">{under}</bdi>}
     </span>

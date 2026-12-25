@@ -4,6 +4,7 @@ import type {
   ListMenuItem,
   ResolvedListConfig,
 } from '../_shared/list-config'
+import { resolveViews } from '../list-views/list-views'
 
 const ALL_MENU: ListMenuItem[] = ['save', 'columns', 'sort', 'reset', 'export']
 
@@ -30,14 +31,22 @@ export function resolveListConfig<Row>(config: ListConfig<Row>): ResolvedListCon
   const pager =
     !main || config.limit !== undefined || config.pager === false ? false : (config.pager ?? {})
 
+  const { views, home, figures, start } = resolveViews(config, config.viewsOn ?? main)
+  const { startView: _named, ...rest } = config
+
   return {
-    ...config,
+    ...rest,
     columns: config.columns.map((column) => ({ ...column, locked: locked.has(column.id) })),
     main,
     url: config.url ?? main,
     menu: config.menu ?? fallbackMenu,
     export: config.export ?? 'front',
     pager,
-    viewsOn: config.viewsOn ?? main,
+    // Off for good on a table that has none to offer.
+    viewsOn: home !== undefined,
+    views,
+    ...(home && { startView: home.id }),
+    figures,
+    start,
   }
 }

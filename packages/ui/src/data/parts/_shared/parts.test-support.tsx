@@ -62,7 +62,7 @@ export async function renderFigures(options: Partial<ListFiguresProps<Member>> =
   const onStateChange = vi.fn<(next: ListState) => void>()
   const view = render(
     <ListFigures
-      config={withFigures()}
+      config={withFigures({ viewsOn: false })}
       state={baseState()}
       onStateChange={onStateChange}
       labels={LABELS}

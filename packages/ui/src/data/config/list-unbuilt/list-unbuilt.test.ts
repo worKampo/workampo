@@ -3,20 +3,9 @@ import { sampleConfig } from '../../test-support/_shared/sample-list.test-suppor
 import { UNBUILT_LIST_OPTIONS, unbuiltListOptions } from './list-unbuilt'
 
 // Ticket #395: «Una prueba lista qué opciones declaradas por las pantallas no tienen aún implementación».
-const OPTIONS = ['views', 'startView', 'viewsOn', 'export', 'import', 'menu.save', 'menu.export']
+const OPTIONS = ['export', 'import', 'menu.save', 'menu.export']
 
-const MORE_OPTIONS = [
-  'limit',
-  'more',
-  'url',
-  'views.saved',
-  'onSave',
-  'views.fig',
-  'views.value',
-  'views.status',
-  'figures.view',
-  'onExport',
-]
+const MORE_OPTIONS = ['limit', 'more', 'url', 'views.saved', 'onSave', 'onExport']
 
 const declaresEverything = () =>
   sampleConfig({
@@ -46,7 +35,7 @@ describe('unbuilt list options', () => {
   it('lists only the ones declared, in the order of the table above', async () => {
     const config = sampleConfig({ export: 'front', menu: ['columns', 'export'], viewsOn: false })
 
-    expect(unbuiltListOptions(config)).toEqual(['viewsOn', 'export', 'menu.export'])
+    expect(unbuiltListOptions(config)).toEqual(['export', 'menu.export'])
   })
 
   it('a menu without `save` and `export`, and every option of the pager, declare nothing unbuilt', async () => {
@@ -76,7 +65,7 @@ describe('unbuilt list options', () => {
     const config = { ...sampleConfig(), ...extra, views, figures }
 
     expect(Object.keys(UNBUILT_LIST_OPTIONS)).toEqual([...OPTIONS, ...MORE_OPTIONS])
-    expect(unbuiltListOptions(config)).toEqual(['views', ...MORE_OPTIONS])
+    expect(unbuiltListOptions(config)).toEqual(MORE_OPTIONS)
     expect(UNBUILT_LIST_OPTIONS.limit).toBe('#336')
     expect(UNBUILT_LIST_OPTIONS.url).toBe('#73')
   })

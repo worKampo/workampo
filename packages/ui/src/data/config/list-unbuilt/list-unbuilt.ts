@@ -2,9 +2,6 @@ import type { ListConfig } from '../_shared/list-config'
 
 // Options the config accepts and types but no component draws yet, each with the ticket that builds it.
 export const UNBUILT_LIST_OPTIONS: Record<string, string> = {
-  views: '#396',
-  startView: '#396',
-  viewsOn: '#396',
   export: '#397',
   import: '#357',
   'menu.save': '#356',
@@ -14,19 +11,12 @@ export const UNBUILT_LIST_OPTIONS: Record<string, string> = {
   url: '#73',
   'views.saved': '#356',
   onSave: '#356',
-  'views.fig': '#396',
-  'views.value': '#396',
-  'views.status': '#396',
-  'figures.view': '#396',
   onExport: '#397',
 }
 
 // The declared ones of a config, in the order of the table above.
 export function unbuiltListOptions<Row>(config: ListConfig<Row>): string[] {
   const declared: Record<string, boolean> = {
-    views: config.views !== undefined,
-    startView: config.startView !== undefined,
-    viewsOn: config.viewsOn !== undefined,
     export: config.export !== undefined,
     import: config.import !== undefined,
     'menu.save': config.menu?.includes('save') === true,
@@ -36,10 +26,6 @@ export function unbuiltListOptions<Row>(config: ListConfig<Row>): string[] {
     url: config.url !== undefined,
     'views.saved': config.views?.some((view) => view.saved !== undefined) === true,
     onSave: config.onSave !== undefined,
-    'views.fig': config.views?.some((view) => view.fig !== undefined) === true,
-    'views.value': config.views?.some((view) => view.value !== undefined) === true,
-    'views.status': config.views?.some((view) => view.status !== undefined) === true,
-    'figures.view': config.figures?.some((figure) => figure.view !== undefined) === true,
     onExport: config.onExport !== undefined,
   }
   return Object.keys(UNBUILT_LIST_OPTIONS).filter((option) => declared[option])

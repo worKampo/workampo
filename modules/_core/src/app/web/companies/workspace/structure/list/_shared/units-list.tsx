@@ -1,18 +1,26 @@
+import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import {
   DataList,
-  defaultListState,
   FiguresSummary,
   type ListState,
+  listStateFromSearch,
+  listStateToSearch,
   useFiguresOpen,
 } from '@workampo/ui/data'
 import { Page } from '@workampo/ui/layout'
-import { type ReactNode, useState } from 'react'
+import type { ReactNode } from 'react'
 import type { UnitList } from '#app/use-cases/companies/units/units.types'
+import { RECORD_TAB } from '../../../../../_shared/tabs/record-tab/record-tab.hook'
 import { useListLabels } from '../../../../../_shared/use-list-labels'
 import { countsOf, hasResults, visibleRows } from '../unit-filters/unit-filters'
 import { useUnitListConfig } from './unit-list-config'
 
-// The page with the tree of units, its filters, search and figures. Everything the person chooses is in the browser:
+const structureRoute = getRouteApi('/c/$slug/structure')
+
+// What of the address is not the list's: the drawers and the record's tab.
+const DRAWERS = ['unit', 'new', RECORD_TAB]
+
+// The page with the tree of units, its views, filters, search and figures. What the person chooses is in the address;
 // the whole tree arrives at once, and the list matches what is typed or filtered by itself. The figures' summary is
 // the head's meta line and `actions` sit at the end of the head's row; `children` go after the list.
 export function UnitsList({
@@ -44,7 +52,20 @@ export function UnitsList({
     onDeactivate,
     onReactivate,
   })
-  const [state, setState] = useState<ListState>(() => defaultListState(config))
+  const { slug } = structureRoute.useParams()
+  const address: Record<string, unknown> = structureRoute.useSearch()
+  const navigate = useNavigate()
+  const state = listStateFromSearch(config, address)
+  const change = (next: ListState) => {
+    const drawers = Object.entries(address).filter(([param]) => DRAWERS.includes(param))
+    void navigate({
+      to: '/c/$slug/structure',
+      params: { slug },
+      search: { ...listStateToSearch(config, next), ...Object.fromEntries(drawers) },
+      replace: true,
+      resetScroll: false,
+    })
+  }
   const [figuresOpen, setFiguresOpen] = useFiguresOpen('structure')
   // Nothing matches: the list shows «no results» instead of the ancestors it would keep dimmed.
   const some = hasResults(units.items, state)
@@ -73,7 +94,7 @@ export function UnitsList({
       <DataList
         config={config}
         state={state}
-        onStateChange={setState}
+        onStateChange={change}
         data={data}
         labels={labels}
         figuresOpen={figuresOpen}

@@ -3,8 +3,9 @@ import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { cx } from '../../../_shared/cx'
 import { useWide } from '../../../_shared/use-wide'
 import type { ListConfig } from '../../config/_shared/list-config'
+import { resolveListConfig } from '../../config/list-config-defaults/list-config-defaults'
 import type { DataListLabels, ListState } from '../../data-list/data-list.types'
-import { withFilters } from '../../state/list-state/list-state'
+import { viewState, withFilters } from '../../state/list-state/list-state'
 import { figureChosen, figureValue } from './list-figures.figure-value'
 
 export type ListFiguresProps<Row> = {
@@ -30,7 +31,7 @@ const COLUMNS: Record<number, string> = {
   5: 'grid-cols-5',
 }
 
-// docs/design/patterns.md, "Lists", Figures: shortcuts to filters, a radio group with one tab stop; none below 1024 px.
+// docs/design/patterns.md, "Lists", Figures: shortcuts to views, a radio group with one tab stop; none below 1024 px.
 export function ListFigures<Row>({
   config,
   state,
@@ -44,7 +45,7 @@ export function ListFigures<Row>({
   const [mounted, setMounted] = useState(open)
   // The cards mount folded and open one frame later, so the unfold has something to start from.
   const [entered, setEntered] = useState(open)
-  const figures = config.figures ?? []
+  const { figures = [], views } = resolveListConfig(config)
 
   useEffect(() => {
     if (!open) {
@@ -61,11 +62,14 @@ export function ListFigures<Row>({
 
   if (!wide || figures.length === 0 || !mounted) return null
 
-  const chosenIndex = figures.findIndex((figure) => figureChosen(config, { figure, f: state.f }))
+  const chosenIndex = figures.findIndex((figure) => figureChosen(config, { figure, state }))
   const stop = Math.max(0, chosenIndex)
   const choose = (index: number) => {
     const figure = figures[index]
-    if (figure) onStateChange(withFilters(state, { ...figure.set }))
+    if (!figure) return
+    // On a list with views a figure is one of them: choosing it leaves the rest as the table opens.
+    const view = views?.find((candidate) => candidate.id === figure.id)
+    onStateChange(view ? viewState(config, view) : withFilters(state, { ...figure.set }))
   }
   // Arrows move the choice and the focus; the one tab stop is the chosen figure, or the first.
   const onKeyDown = (event: KeyboardEvent, index: number) => {

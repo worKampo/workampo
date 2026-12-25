@@ -25,7 +25,8 @@ const OF: Record<string, (row: UnitRow) => string> = {
 
 // «Activa» is the state group's default and the list shows only active units unless the person asks for
 // the deactivated or all: the table leaves a default out of its filters, so the rows are cut here.
-const stateValues = (state: ListState) => state.f.state ?? ['active']
+// An address that clears a view's state leaves it empty: the default too.
+const stateValues = (state: ListState) => (state.f.state?.length ? state.f.state : ['active'])
 const onlyState = (state: ListState, wanted: string) =>
   stateValues(state).every((value) => value === wanted)
 

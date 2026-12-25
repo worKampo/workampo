@@ -234,3 +234,42 @@ describe('the URL round trip', () => {
     expect(listStateFromSearch(started, listStateToSearch(started, cleared))).toEqual(cleared)
   })
 })
+
+describe('the view in the URL (#396)', () => {
+  const config = sampleConfig({
+    views: [
+      { id: 'all', label: 'Todos', set: {} },
+      { id: 'off', label: 'De baja', set: { status: ['off'] } },
+    ],
+  })
+
+  it('writes `view` only away from home, and only what differs from it', async () => {
+    const home = defaultListState(config)
+    const off = { ...home, view: 'off', f: { status: ['off'] } }
+
+    expect(listStateToSearch(config, home)).toEqual({})
+    expect(listStateToSearch(config, off)).toEqual({ view: 'off' })
+    expect(listStateToSearch(config, { ...off, f: {} })).toEqual({ view: 'off', 'f.status': '' })
+  })
+
+  it('reads the view first, and what the rest changes of it', async () => {
+    const home = defaultListState(config)
+
+    expect(listStateFromSearch(config, { view: 'off', q: 'ana' })).toEqual({
+      ...home,
+      view: 'off',
+      q: 'ana',
+      f: { status: ['off'] },
+    })
+    expect(listStateFromSearch(config, { view: 'nope' })).toEqual(home)
+    expect(listStateFromSearch(config, { view: 'all' })).toEqual(home)
+  })
+
+  it('keeps a value with a comma or a percent sign whole', async () => {
+    const kind = { id: 'role', label: 'Tipo', options: [{ value: 'a, 5%2C', label: 'a' }] }
+    const free = sampleConfig({ filters: [kind] })
+    const state = { ...defaultListState(free), f: { role: ['a, 5%2C'] } }
+
+    expect(listStateFromSearch(free, listStateToSearch(free, state)).f).toEqual(state.f)
+  })
+})

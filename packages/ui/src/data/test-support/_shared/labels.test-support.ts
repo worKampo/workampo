@@ -1,7 +1,10 @@
+import { VIEW_LABELS } from './view-labels.test-support'
+
 // The Spanish texts the app gives the table in `labels` (the package has no Spanish of its own). Ticket #395, the issue's
 // rules and the approved prototype. The keys are the contract of `DataListLabels`: a text that takes a number or a name is a
 // function; the rest are strings.
 export const LABELS = {
+  ...VIEW_LABELS,
   // The filters button and its panel.
   filters: 'Filtros',
   filtersActive: (names: string[]) => `Filtros: ${names.join(', ')}`,

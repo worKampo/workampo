@@ -1,6 +1,6 @@
 import { useId } from 'react'
+import { EMPTY_RANGE } from '../../config/_shared/filter-sets'
 import type { ListFilterGroup } from '../../config/_shared/list-config'
-import { EMPTY_RANGE } from '../../state/list-state/list-state'
 import { FIRST_YEAR, isHalfTyped } from './filter-panel.half-typed'
 
 // The two days of a range, native date fields. Any of them may be empty, and none reaches past the other.

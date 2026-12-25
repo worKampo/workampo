@@ -189,7 +189,8 @@ it('#395 a list that opens with `start` filters shows them as the state says (th
     figuresOpen: true,
   })
 
-  expect(screen.getByRole('button', { name: 'Filtros: Activo' })).toBeTruthy()
+  // They are its home view's (#396).
+  expect(screen.getByRole('button', { name: 'Filtros de la vista: Activo' })).toBeTruthy()
   expect(
     within(screen.getByRole('radiogroup', { name: 'Cifras' }))
       .getByRole('radio', { name: /Activos/ })

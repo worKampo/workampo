@@ -898,9 +898,9 @@ Rule: Estructura se dibuja como un árbol sin cabeceras ni columnas, igual en es
     And "Sede Norte" aparece atenuada, como camino, y no cuenta en el número de resultados
 
   @id:companies-613-4
-  Example: El menú de la tabla no ofrece columnas ni orden
-    Given abro el menú de la tabla en Estructura
-    Then no veo «Columnas» ni «Ordenar»
+  Example: La tabla de Estructura no ofrece columnas ni orden
+    Given estoy en Estructura con una búsqueda escrita
+    Then no se ofrecen «Columnas» ni «Ordenar»: el botón «Opciones de la tabla» no se dibuja
 
   @id:companies-613-5
   Example: En el móvil es el mismo árbol
@@ -914,6 +914,54 @@ Rule: Estructura se dibuja como un árbol sin cabeceras ni columnas, igual en es
     When paso el ratón por ✓ por primera vez
     Then sale el tooltip «Guardar · Enter»
     And con el foco del teclado en ✕ sale «Descartar cambios · Esc»
+
+@issue(#396)
+Rule: Las tablas principales de una página tienen vistas predefinidas: cada cifra es una vista, y un botón de vistas dice cuál está activa y si tiene cambios
+# Estructura tiene cuatro: «Unidades activas» (la de inicio), «Unidades sin administrador» (solo para quien ve esa cifra), «Unidades desactivadas» y «Todas las unidades». El Historial tiene una, «Todos los cambios».
+
+  @id:companies-396-1
+  Example: Una cifra es una vista
+    Given abro Empresa › Estructura
+    When elijo la cifra "Unidades sin administrador"
+    Then la tabla se filtra, y el botón de vistas dice "Unidades sin administrador"
+    And el botón de filtros dice "Filtros de la vista: …" con su cifra hueca
+
+  @id:companies-396-2
+  Example: En la vista de inicio, solo el icono
+    Given abro Empresa › Estructura sin nada en la URL
+    Then el botón de vistas es solo el icono, y "Unidades activas" es la vista marcada en su menú
+
+  @id:companies-396-3
+  Example: Editar una vista
+    Given estoy en la vista "Unidades desactivadas"
+    When cambio un filtro
+    Then el botón de vistas lleva el punto naranja, y el de filtros dice "Filtros: …" con su cifra rellena
+    When elijo "Restablecer vista"
+    Then vuelven los filtros de la vista y el punto desaparece
+
+  @id:companies-396-4
+  Example: Quitar la vista
+    Given estoy en "Unidades desactivadas" con una búsqueda escrita
+    When pulso la X "Quitar la vista"
+    Then vuelvo a "Unidades activas", sin búsqueda ni cambios
+
+  @id:companies-396-5
+  Example: Una tabla sin vistas propias
+    Given abro Empresa › Historial
+    Then su botón de vistas ofrece una sola, "Todos los cambios"
+    And "Restablecer tabla" ya no está en el menú "…"
+
+  @id:companies-396-6
+  Example: La URL
+    Given estoy en "Todas las unidades" con una búsqueda escrita
+    When recargo la página
+    Then veo la misma vista con la misma búsqueda, y la URL solo lleva `view=` y lo que difiere de la vista
+
+  @id:companies-396-7
+  Example: En el móvil
+    Given abro Empresa › Estructura en un móvil
+    When elijo "Unidades desactivadas" en el botón de vistas
+    Then el botón, con el nombre de la vista, baja a su propia línea bajo la barra
 
 @issue(#573)
 Rule: Una unidad nueva se crea dentro de otra, con un nombre que no se repite en el mismo sitio

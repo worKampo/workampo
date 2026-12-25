@@ -4,6 +4,7 @@ import { cx } from '../../../_shared/cx'
 import { useWide } from '../../../_shared/use-wide'
 import { DeferredTooltip } from '../../../overlays/deferred-tooltip/deferred-tooltip'
 import type { ListConfig } from '../../config/_shared/list-config'
+import { resolveListConfig } from '../../config/list-config-defaults/list-config-defaults'
 import { DataIcons } from '../../data-icons'
 import type { DataListLabels } from '../../data-list/data-list.types'
 import { figureValue } from '../list-figures/list-figures.figure-value'
@@ -33,7 +34,7 @@ export function FiguresSummary<Row>({
     refocus.current = false
     button.current?.focus()
   }, [open])
-  const figures = config.figures ?? []
+  const { figures = [] } = resolveListConfig(config)
   if (!wide || figures.length === 0) return null
 
   const summary = figures

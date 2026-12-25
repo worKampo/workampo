@@ -86,18 +86,19 @@ export type ListPagerConfig = {
   end?: { text: string; action?: { label: string; act: () => void } }
 }
 
-// Accepted and typed, not drawn yet: each has its ticket in `list-unbuilt.ts`.
+// A predefined view: its filters, and everything else as the table's default (`list-views.ts`).
 export type ListView = {
   id: string
   label: string
   set: Record<string, string[]>
-  // Seeds a saved view (a saved view is the person's; screens do not declare them).
+  // Seeds a saved view (a saved view is the person's; screens do not declare them): not drawn yet (`list-unbuilt.ts`).
   saved?: boolean
   // The view's figure: its label, with `value` and `status` as a figure has them.
   fig?: string
   value?: number
   status?: ReactNode
 }
+// Accepted and typed, not drawn yet: it has its ticket in `list-unbuilt.ts`.
 export type ListImport = { template: string }
 
 export type ListConfig<Row> = {
@@ -112,7 +113,7 @@ export type ListConfig<Row> = {
   card?: (row: Row) => ReactNode
   search?: { label: string; placeholder: string; text?: (row: Row) => string }
   filters?: ListFilterGroup<Row>[]
-  // The filters the list opens with.
+  // The filters the list opens with; on a list with views, its home view's.
   start?: Record<string, string[]>
   figures?: ListFigure[]
   select?: { bulk: ListBulkAction[]; common?: ListBulkAction[]; start?: string[] }
@@ -137,8 +138,11 @@ export type ListConfig<Row> = {
   reference?: (row: Row) => boolean
   emptyText?: string
   countText?: (n: number) => string
+  // With none, a main list has one named `noun.all`, and each figure is one more.
   views?: ListView[]
+  // The view the list opens in; the first one by default.
   startView?: string
+  // The views button; on by default on a main list.
   viewsOn?: boolean
   export?: 'front' | 'back' | 'off'
   import?: ListImport

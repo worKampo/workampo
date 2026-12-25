@@ -14,6 +14,7 @@
     "area": "Area",
     "noun_singular": "change",
     "noun_plural": "changes",
+    "noun_all": "All changes",
     "period": "last {{days}} days",
     "end": "No more changes in the last {{days}} days",
     "widen": "Extend to {{days}} days",

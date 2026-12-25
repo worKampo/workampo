@@ -1,6 +1,6 @@
+import { EMPTY_RANGE } from '../../config/_shared/filter-sets'
 import type { ListConfig, ListFilterGroup } from '../../config/_shared/list-config'
 import type { DataListLabels } from '../../data-list/data-list.types'
-import { EMPTY_RANGE } from '../../state/list-state/list-state'
 
 export type Draft = Record<string, string[]>
 

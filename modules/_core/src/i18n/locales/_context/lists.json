@@ -4,6 +4,11 @@
     "load_more": "Button under a list by date that adds older rows under the ones shown; also the name of its bar.",
     "rows_per_load": "Accessible name of the select with how many rows each «Load more» brings (25, 50 or 100).",
     "no_more": "Shown in place of the button when every row is already on screen.",
-    "empty_text": "Under the «no results» title of a list whose page gives no text of its own."
+    "empty_text": "Under the «no results» title of a list whose page gives no text of its own.",
+    "view_button": "Accessible name of the button that opens the list's views (a view is a saved set of filters); the name is the current one.",
+    "view_edited": "Tooltip of that button when the filters, the search, the order or the columns are not the view's any more.",
+    "back_to_view_draft": "Button of the filters panel: «Back to the view's filters»; it may leave «filters» out where the language allows it, as the panel already says it.",
+    "from_view": "Small tag beside a filter option that the current view sets.",
+    "view_note": "First line of the filters panel; {{groups}} is a list of filter names in lower case («role and state»)."
   }
 }

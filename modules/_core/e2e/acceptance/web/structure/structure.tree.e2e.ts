@@ -85,19 +85,17 @@ test('@id:companies-613-3 searching «Almacén» highlights Almacén Norte and d
   await expect(page.getByRole('main').getByText('1 unidad', { exact: true })).toBeVisible()
 })
 
-test('@id:companies-613-4 the table menu of Estructura offers neither «Columnas» nor «Ordenar»', async ({
+test('@id:companies-613-4 the table of Estructura offers neither «Columnas» nor «Ordenar»: «Opciones de la tabla» is not drawn', async ({
   page,
 }) => {
   await twoUnits(page)
   await expect(page.getByRole('columnheader')).toHaveCount(0)
-  // With a search the menu always has something to offer: «Restablecer tabla».
+  // A change that on a table without views would bring «Restablecer tabla» (#396: the views button has that).
   await page.getByRole('searchbox').fill('Almacén')
 
-  await page.getByRole('button', { name: 'Opciones de la tabla' }).click()
-
-  const menu = page.getByRole('menu')
-  await expect(menu.getByRole('menuitem', { name: 'Restablecer tabla' })).toBeVisible()
-  await expect(menu.getByRole('menuitem', { name: /Columnas|Ordenar/ })).toHaveCount(0)
+  await expect(unitRow(page, 'Almacén Norte').locator('mark')).toHaveText('Almacén')
+  await expect(page.getByRole('button', { name: 'Vistas', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Opciones de la tabla' })).toHaveCount(0)
 })
 
 test.describe('on a phone', () => {
