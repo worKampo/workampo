@@ -1,0 +1,57 @@
+{
+  "page": {
+    "title": "Team",
+    "load_error": "The list of members could not be loaded.",
+    "load_error_detail": "Your data is safe; only this view has failed."
+  },
+  "list": {
+    "noun_singular": "member",
+    "noun_plural": "members",
+    "noun_none": "No member matches",
+    "noun_all": "All members",
+    "empty_text": "Try another search or clear the filters to see everyone in {{company}}.",
+    "search": "Search members",
+    "search_placeholder": "Search by name or email",
+    "person": "Person",
+    "access": "Access",
+    "no_access": "No access",
+    "whole_company": "The whole company",
+    "more_accesses_one": "{{count}} more access",
+    "more_accesses_other": "{{count}} more accesses",
+    "members": "Members",
+    "managers": "Owners and administrators",
+    "actions": "Actions",
+    "actions_of": "Actions for {{name}}",
+    "copy_email": "Copy email",
+    "email_copied": "Email copied"
+  },
+  "filters": {
+    "role": "Role",
+    "unit": "Unit",
+    "any_unit": "All",
+    "search_unit": "Search units",
+    "other_unit": "Another unit"
+  },
+  "record": {
+    "title": "Member",
+    "loading": "Loading the record",
+    "load_error": "The record could not be loaded.",
+    "joined": "Joined",
+    "accesses": "Accesses",
+    "see_more": "Show {{count}} more",
+    "owner_note": "Everything, also passing on the ownership and deleting the company.",
+    "covered": "Already covered by {{role}} in <name>{{unit}}</name>.",
+    "the_company": "the whole company",
+    "in_company": "In the whole company.",
+    "only_here": "Only in this unit.",
+    "inside_one": "Also in the unit it has inside.",
+    "inside_other": "Also in the {{count}} units it has inside.",
+    "owner_help": "The ownership is passed on to someone else from Company › Settings.",
+    "own_help": "Your accesses are changed by someone else with permission: nobody changes their own.",
+    "sum_help": "With several, they add up. Every change is kept in Company › History.",
+    "none": "They have no access in any active unit.",
+    "history": "History",
+    "history_text": "The changes that affect them: accesses, invitations and leaving.",
+    "see_history": "See their history"
+  }
+}

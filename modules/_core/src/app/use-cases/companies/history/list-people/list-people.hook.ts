@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useApiClient } from '../../../_shared/api-client-context'
 import { listHistoryPeople } from '../../_api/history.api'
 import { historyPeopleQueryKey } from '../../_api/history-query-keys'
-import { isForbidden } from '../list-history/list-history.hook'
+import { isForbidden } from '../../_shared/forbidden'
 
 export type HistoryPerson = Awaited<ReturnType<typeof listHistoryPeople>>['items'][number]
 

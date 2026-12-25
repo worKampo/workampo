@@ -16,6 +16,7 @@ import {
   targetText,
 } from '../../../_shared/history-names'
 import { SupportBadge } from '../../../_shared/support-badge'
+import { placeAvatar, placeOptions, placesOf, withAvatars } from '../../../_shared/unit-places'
 import { AreaBadge } from '../../_shared/area-badge'
 import { DEFAULT_PERIOD, PERIODS, rangeText } from '../../history.period'
 
@@ -112,7 +113,7 @@ export function useHistoryFilters({
         search: t('filters.search_about'),
         options: withAvatars([
           ...(root
-            ? [{ value: root.id, label: t('target.company'), avatar: place(root.name) }]
+            ? [{ value: root.id, label: t('target.company'), avatar: placeAvatar(root.name) }]
             : []),
           ...(people ?? []).filter(({ isTarget }) => isTarget).map(person),
           ...places
@@ -120,7 +121,7 @@ export function useHistoryFilters({
             .map(({ unit, under }) => ({
               value: unit.id,
               label: unit.name,
-              avatar: place(unit.name),
+              avatar: placeAvatar(unit.name),
               ...(under && { under }),
             })),
         ]),
@@ -132,15 +133,7 @@ export function useHistoryFilters({
         label: t('list.where'),
         all: t('where.company'),
         search: t('filters.search_unit'),
-        options: withAvatars(
-          places.map(({ unit, depth, under }) => ({
-            value: unit.id,
-            label: unit.isRoot ? t('where.company') : unit.name,
-            avatar: place(unit.name),
-            depth,
-            ...(under && { under }),
-          })),
-        ),
+        options: placeOptions(units, t('where.company')),
         nameOf: (id) =>
           items.flatMap((entry) => entry.units).find((unit) => unit.id === id)?.name ??
           t('filters.other_unit'),
@@ -149,12 +142,6 @@ export function useHistoryFilters({
   }, [t, language, items, people, units])
 }
 
-// docs/design/patterns.md, «Filters»: an avatar only in a group with a search.
-const withAvatars = (options: ListFilterOption[]) =>
-  options.length > 6 ? options : options.map(({ avatar: _, ...option }) => option)
-
-const place = (name: string) => <Avatar kind="company" name={name} size="sm" />
-
 const targetId = ({ target }: HistoryEntry) =>
   target.type === 'member' ? target.userId : target.id
 
@@ -162,20 +149,4 @@ function targetNamed(t: T, { id, items }: { id: string; items: HistoryEntry[] })
   const target = items.find((entry) => targetId(entry) === id)?.target
 
   return target ? targetText(t, target) : t('filters.other_target')
-}
-
-// The units as in the tree, each with how far in it goes and what is above it, the company left out.
-function placesOf(units: UnitRow[]) {
-  const seen = new Map<string, { depth: number; path: string }>()
-
-  // The rows come in tree order, so a parent is always seen before its children.
-  return units.map((unit) => {
-    const above = seen.get(unit.parentId ?? '')
-    const depth = above ? above.depth + 1 : 0
-    const under = above?.path ?? ''
-    const path = unit.isRoot ? '' : [under, unit.name].filter(Boolean).join(' › ')
-    seen.set(unit.id, { depth, path })
-
-    return { unit, depth, under }
-  })
 }

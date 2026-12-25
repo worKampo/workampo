@@ -20,7 +20,7 @@ import { AreaBadge } from '../_shared/area-badge'
 import { RecordMore } from './record.more'
 
 // Who, when, about what and where. `paths` comes after the rest, with the record: until then, only the units.
-// A unit goes to its record in Estructura; a person has no page to go to yet.
+// A unit goes to its record in Estructura; a person's card, from their avatar, goes to theirs in Equipo.
 export function RecordFacts({
   slug,
   entry,

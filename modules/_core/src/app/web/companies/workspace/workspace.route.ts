@@ -99,6 +99,22 @@ const historyRoute = createRoute({
   ),
 )
 
+// Equipo: like Historial, with the list its address asks for.
+const teamRoute = createRoute({
+  getParentRoute: () => companyRoute,
+  path: 'team',
+  staticData: { help: 'team', drawers: [{ param: 'member', help: '#member' }] },
+  loader: async ({ context, params, location, cause }) => {
+    if (cause === 'stay') return
+    const { loadTeam } = await import('./team/team.loader')
+    await loadTeam(context, { slug: params.slug, search: location.search })
+  },
+}).lazy(() =>
+  import('./team/team.page').then(({ TeamPage }) =>
+    createLazyRoute('/c/$slug/team')({ component: TeamPage }),
+  ),
+)
+
 // Subpages that do not exist yet sit under the guard, so a link to one survives signing in; the
 // index route outranks this splat for the company home itself.
 const companySubpageRoute = createRoute({
@@ -114,6 +130,7 @@ const companySubpageRoute = createRoute({
 export const workspaceRoute = companyRoute.addChildren([
   companyHomeRoute,
   structureRoute,
+  teamRoute,
   historyRoute,
   companySubpageRoute,
 ])
