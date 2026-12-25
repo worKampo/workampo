@@ -963,7 +963,7 @@ Rule: Las tablas principales de una página tienen vistas predefinidas: cada cif
     When elijo "Unidades desactivadas" en el botón de vistas
     Then el botón, con el nombre de la vista, baja a su propia línea bajo la barra
 
-@wip(#356)
+@issue(#356)
 Rule: Cada persona guarda sus propias vistas de una tabla, las renombra y las elimina, y vuelve a la última que usó
 # Una vista guarda todo lo que controla la tabla: filtros, búsqueda, orden, columnas visibles y tamaño de página. Son de cada persona, empresa y tabla: hoy, Estructura e Historial. Salen en el menú de vistas en «Guardadas», después de «Predefinidas»; con alguna guardada, el botón de vistas lleva siempre el nombre de la actual.
 # Guardar está en gris mientras no haya cambios. El nombre es obligatorio («Escribe un nombre para la vista»), de 40 caracteres como mucho, y no repite el de otra vista de la tabla, tampoco el de una predefinida, sin distinguir mayúsculas. Las predefinidas no se renombran ni se eliminan.
