@@ -25,7 +25,7 @@ export default defineConfig(({ command }) => ({
   // The landing is not Vite's: its addresses go to the Worker too, which serves the built one.
   server: {
     proxy: Object.fromEntries(
-      ['/api', '^/(es|en|ca)/', '^/landing/', '^/$'].map((path) => [
+      ['/api', '^/(es|en|ca)/', '^/landing/', '^/(\\?|$)'].map((path) => [
         path,
         `http://localhost:${process.env.WORKAMPO_API_PORT ?? 8787}`,
       ]),

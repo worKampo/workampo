@@ -497,7 +497,7 @@ worKampo's own web. Sign in, create company and a company's public page are not 
 
 - **What they share**: the frame, that is, the logo, the links, the languages, the edges, the content width (1440 px at most, centred) and the orange dot of the title.
 - **Colour on the landing**: yellow only on the ear tag and the main button; orange only in small round pieces and under a link on hover, never as text at body size.
-- **Links**: the header and the footer link only to published pages; help, changelog and legal add theirs with their page. «Entrar» always goes to `/login`, which sends whoever has a session to their company; the landing never asks for the session nor calls the API.
+- **Links**: the header and the footer link only to published pages; help, changelog and legal add theirs with their page. «Entrar» always goes to `/login`, which sends whoever has a session to `/home`, and from there to their company, to choose one or to create the first; the landing never asks for the session nor calls the API.
 - **Motion**: CSS only, none with reduced motion, and all the content can be read without it.
 - **Changed without an ADR**: colours, type and images, with AA contrast and self-hosted fonts with an open licence.
 - Static HTML (Astro), no video nor image that slows the first load, and nothing from outside our origin.
