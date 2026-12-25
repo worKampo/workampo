@@ -23,4 +23,5 @@ Users need to know what changed, in customer language, without a separate releas
 
 - The Document step and the Definition of Done skip the changelog entry until launch; the launch entry joins the exit list of [ADR-0092](0092-ticket-cycle-branches-and-flow-by-size.md), point 7.
 - **Deferred**: in-app notice of news.
+- Before and after launch, the technical history is the `git log` of `master`.
 - **Ruled out**: Changesets, GitHub Releases, semantic versioning.
