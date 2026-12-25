@@ -3,9 +3,9 @@ import { sampleConfig } from '../../test-support/_shared/sample-list.test-suppor
 import { UNBUILT_LIST_OPTIONS, unbuiltListOptions } from './list-unbuilt'
 
 // Ticket #395: «Una prueba lista qué opciones declaradas por las pantallas no tienen aún implementación».
-const OPTIONS = ['export', 'import', 'menu.save', 'menu.export']
+const OPTIONS = ['export', 'import', 'menu.export']
 
-const MORE_OPTIONS = ['limit', 'more', 'url', 'views.saved', 'onSave', 'onExport']
+const MORE_OPTIONS = ['limit', 'more', 'url', 'onExport']
 
 const declaresEverything = () =>
   sampleConfig({
@@ -51,15 +51,12 @@ describe('unbuilt list options', () => {
   })
 
   it('names the rest of the prototype options the config accepts and nothing draws yet, with their tickets', async () => {
-    const views = [
-      { id: 'all', label: 'Todos', set: {}, saved: true, fig: 'Todos', value: 1, status: 'ok' },
-    ]
+    const views = [{ id: 'all', label: 'Todos', set: {}, fig: 'Todos', value: 1, status: 'ok' }]
     const figures = [{ id: 'all', label: 'Todos', set: {}, view: 'Todos' }]
     const extra = {
       limit: 5,
       more: { label: () => 'Ver las 6' },
       url: true,
-      onSave: () => undefined,
       onExport: () => undefined,
     }
     const config = { ...sampleConfig(), ...extra, views, figures }

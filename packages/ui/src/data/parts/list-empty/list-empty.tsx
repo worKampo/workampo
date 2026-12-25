@@ -4,7 +4,12 @@ import type { ListConfig } from '../../config/_shared/list-config'
 import { resolveListConfig } from '../../config/list-config-defaults/list-config-defaults'
 import { DataIcons } from '../../data-icons'
 import type { DataListLabels, ListState } from '../../data-list/data-list.types'
-import { currentView, defaultListState, viewFilters } from '../../state/list-state/list-state'
+import {
+  currentView,
+  defaultListState,
+  restingState,
+  viewFilters,
+} from '../../state/list-state/list-state'
 
 export type ListEmptyProps<Row> = {
   config: ListConfig<Row>
@@ -23,18 +28,22 @@ function undoOf<Row>({
   labels,
 }: Omit<ListEmptyProps<Row>, 'onStateChange'>): Undo | undefined {
   const own = viewFilters(config, state)
+  const kept = restingState(config, state).q
   const viewHasFilters = Object.keys(effectiveFilters(config, own)).length > 0
-  const kept = config.filters?.filter((group) => group.keepWhenEmpty).map((group) => group.id)
+  const wide = config.filters?.filter((group) => group.keepWhenEmpty).map((group) => group.id)
   const offered = (f: FilterSet) =>
-    Object.fromEntries(Object.entries(f).filter(([group]) => !kept?.includes(group)))
+    Object.fromEntries(Object.entries(f).filter(([group]) => !wide?.includes(group)))
   const filtering = !sameFilters(config, offered(state.f), offered(own))
-  const undone = { ...state, q: '', page: 1 }
-  if (state.q !== '' && filtering) {
-    const label = viewHasFilters ? labels.clearSearchBackToView : labels.clearSearchAndFilters
+  // The search a saved view keeps is the view's, not one to undo: another one goes back to it.
+  const searching = state.q !== '' && state.q !== kept
+  const undone = { ...state, q: searching ? kept : state.q, page: 1 }
+  if (searching && filtering) {
+    const label =
+      viewHasFilters || kept !== '' ? labels.clearSearchBackToView : labels.clearSearchAndFilters
 
     return { label, next: { ...undone, f: own } }
   }
-  if (state.q !== '') return { label: labels.clearSearch, next: undone }
+  if (searching) return { label: labels.clearSearch, next: undone }
   if (filtering) {
     const label = viewHasFilters ? labels.backToViewFilters : labels.clearFiltersEmpty
 

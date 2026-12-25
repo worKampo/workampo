@@ -5,11 +5,10 @@ import {
   sameFilters,
   sameSet,
 } from '../../config/_shared/filter-sets'
-import type { ListConfig, ListView } from '../../config/_shared/list-config'
-import {
-  lockedColumnIds,
-  resolveListConfig,
-} from '../../config/list-config-defaults/list-config-defaults'
+import type { ListConfig, ListSnapshot, ListView } from '../../config/_shared/list-config'
+import { lockedColumnIds } from '../../config/_shared/locked-columns'
+import { DEFAULT_PAGE_SIZE } from '../../config/_shared/page-sizes'
+import { resolveListConfig } from '../../config/list-config-defaults/list-config-defaults'
 import type { ListState } from '../../data-list/data-list.types'
 
 function hiddenByDefault<Row>(config: ListConfig<Row>): string[] {
@@ -19,21 +18,34 @@ function hiddenByDefault<Row>(config: ListConfig<Row>): string[] {
     .map((column) => column.id)
 }
 
-// A view as it is before anybody touches it: its filters, and everything else at the table's default. The state names
-// its view only when it is not the home one.
+// A view as it is before anybody touches it: all that a saved one keeps, or the filters of a predefined one and
+// everything else at the table's default. The state names its view only when it is not the home one.
 export function viewState<Row>(config: ListConfig<Row>, view: ListView | undefined): ListState {
-  const { start, startView } = resolveListConfig(config)
+  const { start, startView, views } = resolveListConfig(config)
+  // The resolved one, without what the table no longer has.
+  const saved = view?.saved && (views?.find(({ id }) => id === view.id)?.saved ?? view.saved)
+  if (view && saved)
+    return { ...saved, view: view.id, page: 1, f: copyFilters(saved.f), hidden: [...saved.hidden] }
 
   return {
     ...(view && view.id !== startView && { view: view.id }),
     q: '',
     sort: config.spec.defaultSort,
     page: 1,
-    pageSize: 50,
+    pageSize: DEFAULT_PAGE_SIZE,
     f: copyFilters(view?.set ?? start ?? {}),
     hidden: hiddenByDefault(config),
   }
 }
+
+// What a view saved now would keep.
+export const snapshotOf = ({ f, q, sort, hidden, pageSize }: ListState): ListSnapshot => ({
+  f: copyFilters(f),
+  q,
+  sort,
+  hidden: [...hidden],
+  pageSize,
+})
 
 // How the list opens: its home view.
 export const defaultListState = <Row>(config: ListConfig<Row>): ListState =>
@@ -60,12 +72,14 @@ export const viewFilters = <Row>(config: ListConfig<Row>, state: ListState): Fil
 export const filtersChanged = <Row>(config: ListConfig<Row>, state: ListState): boolean =>
   !sameFilters(config, state.f, viewFilters(config, state))
 
-// Whether the views button says which view this is: always but on the home view as it is, with no filters of its own.
-// A search alone leaves it as it is.
+// Whether the views button says which view this is: always once the person has saved one, and until then always but on
+// the home view as it is, with no filters of its own. A search alone leaves it as it is.
 export function viewNamed<Row>(config: ListConfig<Row>, state: ListState): boolean {
   const rest = restingState(config, state)
+  const saved = resolveListConfig(config).views?.some((view) => view.saved)
 
   return (
+    saved === true ||
     rest.view !== undefined ||
     activeFilterCount(config, rest.f) > 0 ||
     isListEdited(config, { ...state, q: '' })

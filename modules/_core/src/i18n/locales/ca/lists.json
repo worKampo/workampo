@@ -67,5 +67,27 @@
     "tree_close": "Plega {{name}}",
     "not_match_filters": "No coincideix amb els filtres",
     "not_match_search": "No coincideix amb la cerca"
+  },
+  "saved_views": {
+    "group": "Desades",
+    "save": "Desa la vista…",
+    "save_changes": "Desa els canvis",
+    "save_as": "Desa com a nova…",
+    "rename": "Canvia el nom de la vista…",
+    "remove": "Elimina la vista",
+    "full": "Has arribat al màxim de vistes desades d’aquesta taula",
+    "save_title": "Desa la vista",
+    "rename_title": "Canvia el nom de la vista",
+    "name": "Nom de la vista",
+    "name_required": "Escriu un nom per a la vista",
+    "name_taken": "Ja hi ha una vista amb aquest nom",
+    "remove_title": "Vols eliminar la vista «{{name}}»?",
+    "remove_text": "Es treu de les teves vistes desades. Les dades de la taula no canvien.",
+    "cancel": "Cancel·la",
+    "confirm_save": "Desa",
+    "confirm_remove": "Elimina",
+    "was_saved": "Vista desada",
+    "was_renamed": "Nom de la vista canviat",
+    "was_removed": "Vista eliminada"
   }
 }

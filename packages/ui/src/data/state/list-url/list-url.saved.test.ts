@@ -23,12 +23,12 @@ const DIFFERENCES: [string, Partial<Snapshot> & { page?: number }, Record<string
 ]
 
 describe('a saved view in the URL', () => {
-  it.fails('@id:companies-356-1 as it was saved it is only its id', async () => {
+  it('@id:companies-356-1 as it was saved it is only its id', async () => {
     expect(listStateToSearch(config, mine)).toEqual({ view: 'mine' })
   })
 
   for (const [what, change, written] of DIFFERENCES)
-    it.fails(`@id:companies-356-3 writes only what differs, and reads it back: ${what}`, async () => {
+    it(`@id:companies-356-3 writes only what differs, and reads it back: ${what}`, async () => {
       const state = { ...mine, ...change }
 
       const search = listStateToSearch(config, state)
@@ -37,11 +37,11 @@ describe('a saved view in the URL', () => {
       expect(listStateFromSearch(config, search)).toEqual(state)
     })
 
-  it.fails('@id:companies-356-6 `view=` alone opens its snapshot', async () => {
+  it('@id:companies-356-6 `view=` alone opens its snapshot', async () => {
     expect(listStateFromSearch(config, { view: 'mine' })).toEqual(mine)
   })
 
-  it.fails('@id:companies-356-7 a view with parts that no longer exist opens with the rest and writes only its id', async () => {
+  it('@id:companies-356-7 a view with parts that no longer exist opens with the rest and writes only its id', async () => {
     const aged = savedConfig({
       f: { role: ['ghost', 'admin'], team: ['a'] },
       hidden: ['ghost', 'notes'],
@@ -63,7 +63,7 @@ describe('a saved view in the URL', () => {
     expect(listStateToSearch(aged, state)).toEqual({ view: 'mine' })
   })
 
-  it.fails('@id:companies-356-5 a view the person does not have is the home one, beside one they have', async () => {
+  it('@id:companies-356-5 a view the person does not have is the home one, beside one they have', async () => {
     const home = defaultListState(config)
 
     expect(listStateFromSearch(config, { view: 'somebody-elses' })).toEqual(home)

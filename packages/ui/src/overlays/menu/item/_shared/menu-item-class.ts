@@ -6,6 +6,8 @@ export const menuItemBaseClassName = cx(
   'flex h-9 cursor-default items-center gap-2 rounded-lg px-2.5 text-body outline-none select-none pointer-coarse:h-11',
   'data-highlighted:bg-surface-hover',
   'data-disabled:cursor-not-allowed data-disabled:text-text-3',
+  // One that can be reached, to say why it does nothing.
+  'aria-disabled:cursor-not-allowed aria-disabled:text-text-3 aria-disabled:data-highlighted:text-text-3',
 )
 
 export const menuItemColour = {

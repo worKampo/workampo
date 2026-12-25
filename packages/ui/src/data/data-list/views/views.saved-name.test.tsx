@@ -20,7 +20,7 @@ const saving = () => openNameDialog('Guardar vista…', 'Guardar vista')
 const renaming = () => openNameDialog('Renombrar vista…', 'Renombrar vista')
 const named = (name: string) => screen.queryByRole('button', { name: `Vista: ${name}` })
 
-it.fails('@id:companies-356-1 saves the table as it is, with the name typed: the new view is the current one, with no changes', async () => {
+it('@id:companies-356-1 saves the table as it is, with the name typed: the new view is the current one, with no changes', async () => {
   const { writes, save, done } = await mountSaved(
     { 'f.role': 'admin', q: 'ana', sort: '-joined', pageSize: '25', page: '2' },
     { saved: [] },
@@ -41,7 +41,7 @@ it.fails('@id:companies-356-1 saves the table as it is, with the name typed: the
   await focusIsBack()
 })
 
-it.fails('@id:companies-356-1 Enter saves, and the name goes without the spaces around it', async () => {
+it('@id:companies-356-1 Enter saves, and the name goes without the spaces around it', async () => {
   const { save } = await mountSaved({ q: 'ana' })
   const { field, type } = await saving()
 
@@ -53,7 +53,7 @@ it.fails('@id:companies-356-1 Enter saves, and the name goes without the spaces 
   expect(save.mock.calls[0]?.[0].name).toBe('Mis «Ñandús» 漢字')
 })
 
-it.fails('@id:companies-356-1 pressing «Guardar» twice saves one view', async () => {
+it('@id:companies-356-1 pressing «Guardar» twice saves one view', async () => {
   const { save } = await mountSaved({ q: 'ana' })
   const { type, confirm } = await saving()
 
@@ -65,7 +65,7 @@ it.fails('@id:companies-356-1 pressing «Guardar» twice saves one view', async 
   expect(save).toHaveBeenCalledOnce()
 })
 
-it.fails('@id:companies-356-1 Esc and «Cancelar» close it with nothing saved and the table as it was', async () => {
+it('@id:companies-356-1 Esc and «Cancelar» close it with nothing saved and the table as it was', async () => {
   const { save, writes, done } = await mountSaved({ q: 'ana' })
   for (const leave of ['escape', 'cancel']) {
     const { dialog, type, cancel } = await saving()
@@ -84,7 +84,7 @@ it.fails('@id:companies-356-1 Esc and «Cancelar» close it with nothing saved a
   expect(writes).toEqual([])
 })
 
-it.fails('@id:companies-356-2 the counter says how many of the 40 characters are used, and no name goes over them', async () => {
+it('@id:companies-356-2 the counter says how many of the 40 characters are used, and no name goes over them', async () => {
   const { save } = await mountSaved({ q: 'ana' })
   const { type, confirm, says } = await saving()
   expect(says('0 / 40')).toBe(true)
@@ -106,7 +106,7 @@ for (const [what, name] of [
   ['empty', ''],
   ['blank', '   '],
 ] as const)
-  it.fails(`@id:companies-356-2 a name left ${what} says it is needed, until something is typed`, async () => {
+  it(`@id:companies-356-2 a name left ${what} says it is needed, until something is typed`, async () => {
     const { save } = await mountSaved({ q: 'ana' })
     const { type, confirm, says } = await saving()
     expect(says(REQUIRED)).toBe(false)
@@ -127,7 +127,7 @@ for (const [what, name] of [
   ['the home view', 'todos los miembros'],
   ['a predefined view, its accents typed apart', 'ALMACE\u0301N'],
 ] as const)
-  it.fails(`@id:companies-356-2 the name of ${what} is taken, until it changes`, async () => {
+  it(`@id:companies-356-2 the name of ${what} is taken, until it changes`, async () => {
     const accented = { id: 'store', label: 'Almac\u00e9n', set: { role: ['member'] } }
     const { save } = await mountSaved({ q: 'ana' }, { predefined: [...VIEWS, accented] })
     const { type, confirm, says } = await saving()
@@ -141,7 +141,7 @@ for (const [what, name] of [
     expect(save).not.toHaveBeenCalled()
   })
 
-it.fails('@id:companies-356-2 what the server refuses is said in the same place, the dialog stays and nothing changes', async () => {
+it('@id:companies-356-2 what the server refuses is said in the same place, the dialog stays and nothing changes', async () => {
   const error = 'Has hecho muchos cambios seguidos'
   const { writes, done } = await mountSaved({ q: 'ana' }, { error })
   const { dialog, field, type, confirm, says } = await saving()
@@ -157,7 +157,7 @@ it.fails('@id:companies-356-2 what the server refuses is said in the same place,
   expect(done).toEqual([])
 })
 
-it.fails('@id:companies-356-3 «Guardar como nueva…» saves another view and leaves the first as it was', async () => {
+it('@id:companies-356-3 «Guardar como nueva…» saves another view and leaves the first as it was', async () => {
   const { writes, save, update, done } = await mountSaved({ view: 'mine', q: 'ana' })
   const { field, type, confirm } = await openNameDialog('Guardar como nueva…', 'Guardar vista')
   expect(field.value).toBe('')
@@ -174,7 +174,7 @@ it.fails('@id:companies-356-3 «Guardar como nueva…» saves another view and l
   await waitFor(() => expect(done).toEqual([{ what: 'saved', dialog: false }]))
 })
 
-it.fails('@id:companies-356-3 «Guardar como nueva…» can not take the name of the view it comes from', async () => {
+it('@id:companies-356-3 «Guardar como nueva…» can not take the name of the view it comes from', async () => {
   const { save } = await mountSaved({ view: 'mine', q: 'ana' })
   const { type, confirm, says } = await openNameDialog('Guardar como nueva…', 'Guardar vista')
 
@@ -185,7 +185,7 @@ it.fails('@id:companies-356-3 «Guardar como nueva…» can not take the name of
   expect(save).not.toHaveBeenCalled()
 })
 
-it.fails('@id:companies-356-3 renaming opens with the name selected, and changes only the name', async () => {
+it('@id:companies-356-3 renaming opens with the name selected, and changes only the name', async () => {
   const { writes, update, done } = await mountSaved({ view: 'mine', q: 'ana' })
   const { field, type, confirm } = await renaming()
   expect(field.value).toBe('Mis bajas')
@@ -204,7 +204,7 @@ it.fails('@id:companies-356-3 renaming opens with the name selected, and changes
   await focusIsBack()
 })
 
-it.fails('@id:companies-356-2 renaming takes its own name with another case, but not another view’s', async () => {
+it('@id:companies-356-2 renaming takes its own name with another case, but not another view’s', async () => {
   const other = { ...MINE, id: 'other', name: 'Mis altas' }
   const { update } = await mountSaved({ view: 'mine' }, { saved: [MINE, other] })
   const { dialog, type, confirm, says } = await renaming()

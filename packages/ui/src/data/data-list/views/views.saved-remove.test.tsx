@@ -21,7 +21,7 @@ async function asked() {
 
 const named = (name: string) => screen.queryByRole('button', { name: `Vista: ${name}` })
 
-it.fails('@id:companies-356-4 says which view goes and what does not change; «Cancelar» and Esc leave it', async () => {
+it('@id:companies-356-4 says which view goes and what does not change; «Cancelar» and Esc leave it', async () => {
   const { remove, writes, done } = await mountSaved({ view: 'mine' })
   for (const leave of ['cancel', 'escape']) {
     const { dialog, press } = await asked()
@@ -43,7 +43,7 @@ it.fails('@id:companies-356-4 says which view goes and what does not change; «C
   expect(named('Mis bajas')).not.toBeNull()
 })
 
-it.fails('@id:companies-356-4 «Eliminar» deletes it, its changes with it, and goes to the home view', async () => {
+it('@id:companies-356-4 «Eliminar» deletes it, its changes with it, and goes to the home view', async () => {
   const other = { ...MINE, id: 'other', name: 'Mis altas' }
   const { remove, writes, done } = await mountSaved(
     { view: 'mine', q: 'ana' },
@@ -64,7 +64,7 @@ it.fails('@id:companies-356-4 «Eliminar» deletes it, its changes with it, and 
   expect(saved.textContent).toContain('Mis altas')
 })
 
-it.fails('@id:companies-356-4 deleting the last one leaves no «Guardadas», and the button is only its icon again', async () => {
+it('@id:companies-356-4 deleting the last one leaves no «Guardadas», and the button is only its icon again', async () => {
   await mountSaved({ view: 'mine' })
   const { press } = await asked()
 

@@ -1,3 +1,4 @@
+export { PlainDialog } from './_shared/plain-dialog'
 export { AlertDialog } from './alert-dialog/alert-dialog'
 export { Drawer } from './drawer/drawer'
 export { focusDrawerTitle } from './drawer/drawer.drawer-layers'

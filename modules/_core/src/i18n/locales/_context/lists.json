@@ -10,5 +10,12 @@
     "back_to_view_draft": "Button of the filters panel: «Back to the view's filters»; it may leave «filters» out where the language allows it, as the panel already says it.",
     "from_view": "Small tag beside a filter option that the current view sets.",
     "view_note": "First line of the filters panel; {{groups}} is a list of filter names in lower case («role and state»)."
+  },
+  "saved_views": {
+    "_screen": "Saving, renaming and deleting a view of one's own, from the menu of the views button of any table: its items, the name dialog, the confirmation and the notices.",
+    "group": "Heading of the views the person saved, below «Predefined».",
+    "save_changes": "Stores the changes of the table in the saved view it is in.",
+    "full": "Tooltip of the disabled items that save a view: the person has as many as allowed.",
+    "was_saved": "Notice after saving a new view or the changes of one."
   }
 }

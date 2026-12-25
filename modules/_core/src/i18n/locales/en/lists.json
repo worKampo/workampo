@@ -67,5 +67,27 @@
     "tree_close": "Collapse {{name}}",
     "not_match_filters": "Does not match the filters",
     "not_match_search": "Does not match the search"
+  },
+  "saved_views": {
+    "group": "Saved",
+    "save": "Save view…",
+    "save_changes": "Save changes",
+    "save_as": "Save as new…",
+    "rename": "Rename view…",
+    "remove": "Delete view",
+    "full": "You have reached the maximum number of saved views for this table",
+    "save_title": "Save view",
+    "rename_title": "Rename view",
+    "name": "View name",
+    "name_required": "Enter a name for the view",
+    "name_taken": "There is already a view with that name",
+    "remove_title": "Delete the view “{{name}}”?",
+    "remove_text": "It is removed from your saved views. The data in the table does not change.",
+    "cancel": "Cancel",
+    "confirm_save": "Save",
+    "confirm_remove": "Delete",
+    "was_saved": "View saved",
+    "was_renamed": "View renamed",
+    "was_removed": "View deleted"
   }
 }
