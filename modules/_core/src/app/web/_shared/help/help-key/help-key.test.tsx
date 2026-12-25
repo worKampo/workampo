@@ -179,7 +179,7 @@ describe('helpCoverage', () => {
 })
 
 describe('the global switch', () => {
-  it('@id:companies-359-7 E7 is off until PRD #15 publishes /docs', () => {
-    expect(HELP_PUBLISHED).toBe(false)
+  it('@id:companies-359-7 E7 is on since /docs is published', () => {
+    expect(HELP_PUBLISHED).toBe(true)
   })
 })
