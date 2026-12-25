@@ -2,7 +2,7 @@ import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { Button, buttonClassName } from '@workampo/ui/actions'
 import { LabelledDivider, Text } from '@workampo/ui/content'
 import { Field, Form, Input } from '@workampo/ui/forms'
-import { CardScreen } from '@workampo/ui/layout'
+import { CardScreen, CardScreenClose } from '@workampo/ui/layout'
 import { useTranslation } from 'react-i18next'
 import { useDocumentTitle } from '../../../_shared/document-title/document-title'
 import { useLegalText } from '../../../_shared/legal-text'
@@ -57,6 +57,7 @@ export function LoginPage() {
         {LoginIcons.google}
         {t('login.google')}
       </a>
+      <CardScreenClose href="/" label={t('common:drawer.close')} />
     </CardScreen>
   )
 }

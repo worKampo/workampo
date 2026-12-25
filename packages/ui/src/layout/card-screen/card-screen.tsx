@@ -50,7 +50,7 @@ export function CardScreen({
         {actions}
       </header>
       <main className="flex flex-1 flex-col items-center justify-center-safe px-4 pt-2 pb-6 sm:pt-4 sm:pb-8">
-        <Card className="flex w-full max-w-sm flex-col gap-5 p-5">
+        <Card className="relative flex w-full max-w-sm flex-col gap-5 p-5">
           <TitleRow
             hasTitle={Boolean(title)}
             leading={

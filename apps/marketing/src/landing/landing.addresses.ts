@@ -26,3 +26,7 @@ export function sitemapXml(site: URL | undefined) {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls.join('')}</urlset>
 `
 }
+
+// Example addresses until the web opens to customers (issue 435, «Antes de abrirla a clientes»).
+export const CONTACT_EMAIL = 'hola@workampo.example'
+export const SUPPORT_EMAIL = 'soporte@workampo.example'

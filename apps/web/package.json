@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node ../../scripts/build/web-size-budget/web-size-budget.mjs dist && node ../../scripts/build/web-dist/web-dist.mjs dist ../marketing/dist",
+    "build": "vite build && node ../../scripts/build/web-size-budget/web-size-budget.mjs dist && pnpm --filter @workampo/marketing build:pages && node ../../scripts/build/web-dist/web-dist.mjs dist ../marketing/dist",
     "typecheck": "tsc",
     "lint": "biome check .",
     "test": "vitest run",

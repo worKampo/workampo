@@ -109,7 +109,6 @@ export function verifyIo({
   const responses = {
     git,
     'pnpm install --config.confirm-modules-purge=false': '',
-    'pnpm --filter @workampo/marketing build': '',
     'pnpm --filter @workampo/web build': '',
     node: (args) => {
       if (!args.includes('execute')) return ''

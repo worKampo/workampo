@@ -4,5 +4,5 @@
     "lib": ["es2024", "dom", "dom.iterable"],
     "types": ["astro/client"]
   },
-  "include": [".astro/types.d.ts", "src", "vitest.config.ts"]
+  "include": [".astro/types.d.ts", "src"]
 }

@@ -26,13 +26,9 @@ test('verify --fresh-data: deletes the verify database, migrates, seeds, then th
   assert.equal(migrations.length, 2)
   assert.ok(migrations.every((c) => c.includes('--local --persist-to') && c.endsWith(DATA)))
   const install = calls.indexOf('pnpm install --config.confirm-modules-purge=false')
-  const landingBuild = calls.indexOf('pnpm --filter @workampo/marketing build')
   const webBuild = calls.indexOf('pnpm --filter @workampo/web build')
   const seed = calls.findIndex((c) => c.includes('scripts/db/seed/seed.mjs --persist-to'))
-  assert.ok(
-    install >= 0 && install < landingBuild && landingBuild < webBuild && webBuild < seed,
-    calls.join('\n'),
-  )
+  assert.ok(install >= 0 && install < webBuild && webBuild < seed, calls.join('\n'))
   assert.ok(Object.keys(io.writes).some((path) => path === `${DATA}/.seeded`))
   assert.equal(io.spawned.length, 1)
   assert.match(
