@@ -43,6 +43,22 @@ describe('the views of somebody else', () => {
     expect(await listed(bea)).toEqual({ items: [view], last: view.id, full: false })
   })
 
+  it('@id:companies-356-5 using them last answers the same as an unknown one, shows nothing of them, and leaves them as they were', async () => {
+    const { company, api } = await northwindViews()
+    const bea = apiOf(await addMember(company, { roles: [{ role: 'viewer' }] }), company)
+    const view = await savedView(bea, { name: 'Mis almacenes' })
+    expect((await bea.use({ table: UNITS, view: view.id })).status).toBe(204)
+
+    for (const id of [crypto.randomUUID(), view.id]) {
+      const response = await api.use({ table: UNITS, view: id })
+      expect([response.status, await response.text()]).toEqual([204, ''])
+      // Only the id the caller sent comes back, never the view behind it.
+      expect(await listed(api)).toEqual({ items: [], last: id, full: false })
+    }
+
+    expect(await listed(bea)).toEqual({ items: [view], last: view.id, full: false })
+  })
+
   it('@id:companies-356-5 the same person in another company starts with none, and reaches none of the first from there', async () => {
     const { owner, api } = await northwindViews()
     const response = await post(owner.token, {
