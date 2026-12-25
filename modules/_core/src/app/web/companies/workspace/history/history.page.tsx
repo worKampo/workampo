@@ -14,6 +14,11 @@ import { useRouteDrawer } from '../../../_shared/drawer/route-drawer/route-drawe
 import { LoadError } from '../../../_shared/load-error'
 import { useToast } from '../../../_shared/toast/toast'
 import { useListLabels } from '../../../_shared/use-list-labels'
+import {
+  useCurrentView,
+  useSavedViews,
+  useSavedViewsConfig,
+} from '../_shared/saved-views/saved-views.hook'
 import { historySearch, useHistoryRequest } from './history.search'
 import { useHistoryFilters } from './list/_shared/history-filters'
 import { useHistoryListConfig } from './list/_shared/history-list-config'
@@ -29,19 +34,19 @@ export function HistoryPage() {
   const { t } = useTranslation('history')
   const { slug } = historyRoute.useParams()
   const address: Record<string, unknown> = historyRoute.useSearch()
-  const search = historySearch(address)
+  const saved = useSavedViews({ slug, table: 'core.history', address })
   const navigate = useNavigate()
   const toast = useToast()
   const labels = useListLabels()
   const record = useRouteDrawer('entry')
-  const { request, period, filtered } = useHistoryRequest(address)
+  const { request, period, filtered } = useHistoryRequest(saved)
   const history = useHistory({ slug, request })
   const people = useHistoryPeople(slug)
   const items = useMemo(
     () => history.data?.pages.flatMap((page) => page.items) ?? [],
     [history.data],
   )
-  const config = useHistoryListConfig({
+  const own = useHistoryListConfig({
     period,
     filtered,
     filters: useHistoryFilters({ slug, items, people: people.data?.items }),
@@ -49,9 +54,10 @@ export function HistoryPage() {
     onOpen: record.open,
     hrefOf: record.hrefOf,
   })
-  const state = listStateFromSearch(config, search)
+  const config = useSavedViewsConfig(own, saved)
+  const state = listStateFromSearch(config, historySearch(saved.search))
   // What the rest of the address held is written again from the state, so a link's short params go.
-  function change(next: ListState) {
+  function write(next: ListState) {
     const { pageSize, ...rest } = listStateToSearch(config, next)
     const days = Number(rest['f.period'])
     void navigate({
@@ -68,6 +74,7 @@ export function HistoryPage() {
       resetScroll: false,
     })
   }
+  const change = useCurrentView({ config, address, state, saved, change: write })
   const title = t('page.title')
   useDocumentTitle(title)
 
@@ -107,6 +114,7 @@ export function HistoryPage() {
         onRowOpen={(entry) => record.open(entry.id)}
         openId={record.value}
         labels={labels}
+        savedViews={saved.actions}
         loadMore={{
           hasMore: changing || history.hasNextPage,
           loading: changing || history.isFetchingNextPage,

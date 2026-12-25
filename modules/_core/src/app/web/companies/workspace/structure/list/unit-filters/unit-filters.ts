@@ -26,7 +26,8 @@ const OF: Record<string, (row: UnitRow) => string> = {
 // «Activa» is the state group's default and the list shows only active units unless the person asks for
 // the deactivated or all: the table leaves a default out of its filters, so the rows are cut here.
 // An address that clears a view's state leaves it empty: the default too.
-const stateValues = (state: ListState) => (state.f.state?.length ? state.f.state : ['active'])
+type Asked = Pick<ListState, 'f' | 'q'>
+const stateValues = (state: Asked) => (state.f.state?.length ? state.f.state : ['active'])
 const onlyState = (state: ListState, wanted: string) =>
   stateValues(state).every((value) => value === wanted)
 
@@ -45,7 +46,7 @@ export const stateTest = (row: UnitRow, value: string) => value === 'all' || sta
 
 // The list filters and searches in the browser (the whole tree arrives at once); the page also asks this,
 // to show «no results» when the list would draw only the ancestors it keeps.
-export function matches(row: UnitRow, state: ListState): boolean {
+export function matches(row: UnitRow, state: Asked): boolean {
   const q = plain(state.q.trim())
   if (q && !plain(row.name).includes(q)) return false
 
@@ -60,6 +61,10 @@ export function matches(row: UnitRow, state: ListState): boolean {
 // Whether anything but the company matches: the company row is only an ancestor the list keeps for a match.
 export const hasResults = (rows: UnitRow[], state: ListState) =>
   rows.some((row) => !row.isRoot && matches(row, state))
+
+// How many units a saved view shows; the company and the ancestors the list keeps for a match are not counted.
+export const shownBy = (rows: UnitRow[], state: Asked) =>
+  rows.filter((row) => !row.isRoot && matches(row, state)).length
 
 // The counters have no prototype: a kind named `constructor` or `__proto__` is a plain key.
 const bucketOf = (): Record<string, number> => Object.create(null)
