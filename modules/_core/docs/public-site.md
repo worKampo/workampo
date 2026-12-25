@@ -96,7 +96,7 @@ Rule: La landing no pregunta por la sesión ni pide nada fuera de worKampo
     When abro la landing
     Then su HTML no contiene datos de mi sesión y la landing no llama al API
 
-@wip(#438)
+@issue(#438)
 Rule: La ayuda está en `/docs`, en el idioma de la persona (con sesión, el de su cuenta; si no, el que eligió antes de entrar; si no, el del navegador, e inglés en último lugar; una sesión caducada o que no se puede leer cuenta como no tener sesión), y cada idioma tiene su dirección fija (`/es/docs/`, `/en/docs/`, `/ca/docs/`)
 
   @id:public-site-438-1
@@ -105,7 +105,7 @@ Rule: La ayuda está en `/docs`, en el idioma de la persona (con sesión, el de 
     When abro "/docs"
     Then veo la portada de la ayuda en catalán, con el contacto de soporte
 
-@wip(#438)
+@issue(#438)
 Rule: Toda dirección de ayuda llega a una página de la ayuda: las claves de la app a la portada (`/docs`) y las del backoffice a la suya (`/docs/bo`); nada de la dirección pedida decide a dónde se redirige
 
   @id:public-site-438-2
@@ -123,7 +123,7 @@ Rule: Toda dirección de ayuda llega a una página de la ayuda: las claves de la
     When se abre "/docs/" con una clave que es la URL de otro dominio
     Then llego a la portada de la ayuda
 
-@wip(#438)
+@issue(#438)
 Rule: El «?» de la app abre la ayuda en otra pestaña, en mi idioma
 
   @id:public-site-438-5
@@ -132,7 +132,7 @@ Rule: El «?» de la app abre la ayuda en otra pestaña, en mi idioma
     When pulso el «?» junto al título
     Then se abre en otra pestaña la portada de la ayuda, en mi idioma
 
-@wip(#438)
+@issue(#438)
 Rule: La ayuda sigue el tema de la app (el elegido en ella; sin elección, el del sistema), desde el primer pintado y sin selector de tema
 
   @id:public-site-438-6
@@ -141,7 +141,7 @@ Rule: La ayuda sigue el tema de la app (el elegido en ella; sin elección, el de
     When abro la ayuda
     Then se ve oscura desde el primer pintado, sin destello claro
 
-@wip(#438)
+@issue(#438)
 Rule: La landing enlaza a la ayuda en su idioma, y la cabecera de la ayuda vuelve a la landing
 
   @id:public-site-438-7
