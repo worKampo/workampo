@@ -29,7 +29,7 @@ afterEach(cleanup)
 
 describe('the polished creation screen', () => {
   it('@id:companies-166-1 explains what a company is above the form', async () => {
-    renderApp({ path: '/', answer: companiesApi({ name: 'Ana' }) })
+    renderApp({ path: '/home', answer: companiesApi({ name: 'Ana' }) })
 
     await nameField()
     const intro = screen.getByText(

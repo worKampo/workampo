@@ -130,7 +130,7 @@ describe('the root 404', () => {
 
     await screen.findByRole('heading', NOT_FOUND)
 
-    expect(screen.getByRole('link', { name: 'Ir al inicio' }).getAttribute('href')).toBe('/')
+    expect(screen.getByRole('link', { name: 'Ir al inicio' }).getAttribute('href')).toBe('/home')
     expect(document.body.innerHTML).not.toContain('evil.example')
   })
 
@@ -184,7 +184,7 @@ describe('the root 500', () => {
     await userEvent.tab()
     const home = screen.getByRole('link', { name: 'Ir al inicio' })
     expect(document.activeElement).toBe(home)
-    expect(home.getAttribute('href')).toBe('/')
+    expect(home.getAttribute('href')).toBe('/home')
   }, 15_000)
 
   it('@id:companies-280-3 the 500 has its decorative icon in the negative colour, the bare bar and the legal footer', async () => {

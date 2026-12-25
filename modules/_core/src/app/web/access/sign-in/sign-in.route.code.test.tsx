@@ -154,8 +154,8 @@ describe('signing in with a code', () => {
     expect(router.state.location.pathname).toBe('/companies/new')
   })
 
-  it('@id:access-96-15 without a session / goes to /login', async () => {
-    const { router } = renderApp({ path: '/', answer: signInApi })
+  it('@id:access-96-15 without a session /home goes to /login', async () => {
+    const { router } = renderApp({ path: '/home', answer: signInApi })
 
     expect(await screen.findByRole('button', { name: 'Continuar' })).toBeTruthy()
     expect(router.state.location.pathname).toBe('/login')

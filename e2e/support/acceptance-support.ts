@@ -86,6 +86,6 @@ export async function sessionToken(page: Page) {
 }
 
 export async function expectSignedOut(page: Page) {
-  await page.goto('/')
+  await page.goto('/home')
   await expect(page).toHaveURL(/\/login$/)
 }

@@ -45,7 +45,7 @@ function homeApi(companies: Item[], asked: string[] = []) {
 describe('the start, /', () => {
   it('@id:companies-91-7 with one company it leads to that company', async () => {
     const { router } = renderApp({
-      path: '/',
+      path: '/home',
       answer: homeApi([company('Northwind', 'northwind')]),
     })
 
@@ -55,7 +55,7 @@ describe('the start, /', () => {
 
   it('@id:companies-91-7 with several companies it leads to the picker', async () => {
     const { router } = renderApp({
-      path: '/',
+      path: '/home',
       answer: homeApi([company('Northwind', 'northwind'), company('Sol Bakery', 'sol-bakery')]),
     })
 
@@ -64,7 +64,7 @@ describe('the start, /', () => {
   })
 
   it('@id:companies-91-7 with no company it leads straight to the creation form', async () => {
-    const { router } = renderApp({ path: '/', answer: homeApi([]) })
+    const { router } = renderApp({ path: '/home', answer: homeApi([]) })
 
     expect(await screen.findByLabelText('Nombre de la empresa')).toBeTruthy()
     expect(router.state.location.pathname).toBe('/companies/new')
@@ -73,7 +73,7 @@ describe('the start, /', () => {
 
   it('@id:companies-91-7 asks the API for one page of 100 of my companies', async () => {
     const asked: string[] = []
-    renderApp({ path: '/', answer: homeApi([], asked) })
+    renderApp({ path: '/home', answer: homeApi([], asked) })
 
     await screen.findByLabelText('Nombre de la empresa')
     const list = asked.find((line) => line.startsWith('GET /api/companies?')) ?? ''
@@ -87,7 +87,7 @@ describe('the start, /', () => {
 
   it('@id:companies-91-8 without a session it leads to /login, with no way back', async () => {
     const { router } = renderApp({
-      path: '/',
+      path: '/home',
       answer: () => problem({ status: 401, code: 'access.unauthenticated' }),
     })
 
@@ -148,7 +148,7 @@ describe('the start, /, with a language chosen before signing in', () => {
   it('@id:access-94-2 R7 copies the cookie to my account, deletes it, and stays in Spanish', async () => {
     setCookie(`${LANGUAGE_COOKIE}=es; Secure; Path=/`)
     const sent: unknown[] = []
-    renderApp({ path: '/', answer: copyApi({ sent }) })
+    renderApp({ path: '/home', answer: copyApi({ sent }) })
 
     expect(await screen.findByLabelText('Nombre de la empresa')).toBeTruthy()
     expect(sent).toEqual([{ language: 'es' }])
@@ -159,7 +159,7 @@ describe('the start, /, with a language chosen before signing in', () => {
     setCookie(`${LANGUAGE_COOKIE}=es; Secure; Path=/`)
     const sent: unknown[] = []
     renderApp({
-      path: '/',
+      path: '/home',
       answer: copyApi({ sent, patch: () => new Response('down', { status: 503 }) }),
     })
 
@@ -171,7 +171,7 @@ describe('the start, /, with a language chosen before signing in', () => {
   it('@id:access-94-2 R7 a cookie left on a shared browser never overwrites a language the account has', async () => {
     setCookie(`${LANGUAGE_COOKIE}=es; Secure; Path=/`)
     const sent: unknown[] = []
-    renderApp({ path: '/', answer: copyApi({ sent, account: { ...ANA, language: 'en' } }) })
+    renderApp({ path: '/home', answer: copyApi({ sent, account: { ...ANA, language: 'en' } }) })
 
     expect(await screen.findByLabelText('Company name')).toBeTruthy()
     expect(sent).toEqual([])
@@ -181,7 +181,7 @@ describe('the start, /, with a language chosen before signing in', () => {
   it('R6 an invalid cookie is never copied and leaves the browser language', async () => {
     setCookie(`${LANGUAGE_COOKIE}=fr; Secure; Path=/`)
     const sent: unknown[] = []
-    renderApp({ path: '/', answer: copyApi({ sent }) })
+    renderApp({ path: '/home', answer: copyApi({ sent }) })
 
     expect(await screen.findByLabelText('Company name')).toBeTruthy()
     expect(sent).toEqual([])

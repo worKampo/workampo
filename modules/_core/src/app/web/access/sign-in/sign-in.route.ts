@@ -29,7 +29,7 @@ export const loginRoute = createRoute({
   // Already signed in: no form, straight to the page that asked or to the entry destination.
   beforeLoad: async ({ context, search }) => {
     const me = await context.queryClient.ensureQueryData(meQueryOptions(context.apiClient))
-    if (me) throw search.returnTo ? redirect({ href: search.returnTo }) : redirect({ to: '/' })
+    if (me) throw search.returnTo ? redirect({ href: search.returnTo }) : redirect({ to: '/home' })
     // Also after signing out: the page no longer follows the account that left.
     await syncLanguage(context, { me })
   },

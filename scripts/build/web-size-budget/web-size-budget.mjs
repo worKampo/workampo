@@ -44,7 +44,7 @@ export const BUDGETS = [
   },
   {
     name: 'signed-in shell',
-    // Where / lands a person with several companies; / itself has no page.
+    // Where /home lands a person with several companies; /home itself has no page.
     screen: fromWeb(
       'modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     ),

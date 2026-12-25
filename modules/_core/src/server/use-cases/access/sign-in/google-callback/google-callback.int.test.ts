@@ -13,7 +13,7 @@ it('@id:access-96-6 Google start redirects to the provider with a state cookie',
   expect(new URL(location).searchParams.get('state')).toBe(state)
 })
 
-it.fails('@id:access-96-6 the callback with that state signs in and goes to /home', async () => {
+it('@id:access-96-6 the callback with that state signs in and goes to /home', async () => {
   const { state, location } = await startGoogle()
 
   const back = await callback({ url: await throughConsent(location), stateCookie: state })
@@ -105,7 +105,7 @@ for (const tampered of [
   '/login',
   '/api/me',
 ])
-  it.fails(`@id:access-91-3 a cookie tampered to return to ${JSON.stringify(tampered)} signs in and comes back to /home`, async () => {
+  it(`@id:access-91-3 a cookie tampered to return to ${JSON.stringify(tampered)} signs in and comes back to /home`, async () => {
     const { location } = await startGoogle()
     const state = providerState(location)
 
@@ -119,7 +119,7 @@ for (const tampered of [
     expect(sessionCookie(back)).toBeDefined()
   })
 
-it.fails('@id:access-91-3 an unsafe returnTo is dropped at the start: a bare state cookie and back to /home', async () => {
+it('@id:access-91-3 an unsafe returnTo is dropped at the start: a bare state cookie and back to /home', async () => {
   const { response, state, location } = await startGoogle(withReturnTo('https://evil.test'))
 
   const back = await callback({ url: await throughConsent(location), stateCookie: state })
@@ -129,7 +129,7 @@ it.fails('@id:access-91-3 an unsafe returnTo is dropped at the start: a bare sta
   expect(pathOf(back)).toBe(HOME)
 })
 
-it.fails('@id:access-91-3 a returnTo too long for the cookie once encoded is dropped: a bare state cookie and back to /home', async () => {
+it('@id:access-91-3 a returnTo too long for the cookie once encoded is dropped: a bare state cookie and back to /home', async () => {
   // 1024 characters, the longest safe returnTo, but 9 bytes each once URL-encoded.
   const { response, state, location } = await startGoogle(withReturnTo(`/${'中'.repeat(1023)}`))
 
