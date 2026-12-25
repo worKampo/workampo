@@ -126,11 +126,9 @@ test('@id:companies-410-6 an Administrator of only Sede Norte sees its people an
 
   await openTeam(page, company.slug)
 
-  await expect(
-    page.getByText('Ves a las personas con algún acceso en Sede Norte y lo que tiene dentro.'),
-  ).toBeVisible()
   await expect(personRow(page, 'Bea')).toBeVisible()
   await expect(personRow(page, 'Dani')).toBeVisible()
+  await expect(page.getByText(/^Ves a las personas/)).toHaveCount(0)
   await expect(people(page)).toHaveCount(2)
   const cifras = await figures(page)
   await expect(cifras.getByRole('radio', { name: /^Miembros|^\d+\s*Miembros/ })).toContainText('2')
