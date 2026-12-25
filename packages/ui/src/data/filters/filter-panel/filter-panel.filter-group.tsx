@@ -26,6 +26,7 @@ export function FilterGroup<Row>({
   group,
   draft,
   ofView = [],
+  round = 0,
   onDraft,
   counts,
   labels,
@@ -35,6 +36,8 @@ export function FilterGroup<Row>({
   draft: Draft
   // What the current view chooses here: those options say so while they stay chosen.
   ofView?: string[] | undefined
+  // How many times the draft went back to the view's: the fields of a range, which keep what is typed, start again.
+  round?: number
   onDraft: (next: Draft) => void
   counts?: Record<string, Record<string, number>> | undefined
   labels: DataListLabels
@@ -42,8 +45,10 @@ export function FilterGroup<Row>({
 }) {
   const id = useId()
   const [query, setQuery] = useState('')
-  // What was chosen when it opened and is no option goes first: unchecked, it stays to be checked again.
-  const [unlisted] = useState(() => unlistedOf(group, draft))
+  // What was chosen when it opened, or came back with the view's filters, and is no option goes first: unchecked, it stays to be checked again.
+  const [unlisted, setUnlisted] = useState(() => unlistedOf(group, draft))
+  const added = unlistedOf(group, draft).filter((value) => !unlisted.includes(value))
+  if (added.length > 0) setUnlisted([...unlisted, ...added])
   const needle = plain(query.trim())
   // The options may arrive with the group open, and bring one of those.
   const missing = unlisted
@@ -134,6 +139,7 @@ export function FilterGroup<Row>({
       </p>
       {group.range && inRange && (
         <RangeFields
+          key={round}
           texts={group.range}
           value={picked ?? EMPTY_RANGE}
           onChange={(value) => pick(value, true)}

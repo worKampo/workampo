@@ -41,7 +41,8 @@ export function ListSearch<Row>({ config, state, onStateChange, labels }: ListSe
   }
 
   return (
-    <div className="relative flex min-w-40 max-w-80 grow items-center">
+    // Its basis is the least it takes, not the width the font gives an input: with it the buttons would wrap on a phone.
+    <div className="relative flex min-w-40 max-w-80 grow basis-40 items-center">
       <span className="pointer-events-none absolute start-2.5 text-text-3">{DataIcons.search}</span>
       <input
         ref={input}

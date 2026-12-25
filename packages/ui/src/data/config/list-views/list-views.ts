@@ -51,13 +51,19 @@ function withFigure<Row>(
 function predefinedViews<Row>(config: ListConfig<Row>): ListView[] {
   // A saved view is the person's, not the screen's: they come with their ticket (`list-unbuilt.ts`).
   const declared = (config.views ?? []).filter((view) => !view.saved)
-  const views = (config.figures ?? []).reduce(
-    (all, figure) => withFigure(config, { views: all, figure }),
-    declared,
-  )
-  if (views.length > 0 || config.noun.all === undefined) return views
+  const figures = config.figures ?? []
+  const start = config.start ?? {}
+  // With none declared, the list opens with the filters it starts with, not with its first figure's.
+  const opens = figures.some(({ id, set }) => id === WHOLE || sameFilters(config, set, start))
+  const whole =
+    declared.length > 0 || opens || config.noun.all === undefined
+      ? []
+      : [{ id: WHOLE, label: config.noun.all, set: start }]
 
-  return [{ id: WHOLE, label: config.noun.all, set: config.start ?? {} }]
+  return figures.reduce(
+    (views, figure) => withFigure(config, { views, figure }),
+    [...declared, ...whole],
+  )
 }
 
 function homeOf<Row>(config: ListConfig<Row>, views: ListView[]): ListView | undefined {

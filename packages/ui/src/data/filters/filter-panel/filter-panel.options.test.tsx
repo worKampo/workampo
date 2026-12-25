@@ -191,3 +191,25 @@ it('a value that is no option takes the name found for it with the filter open',
   expect(panel().getByRole('checkbox', { name: 'Sede cerrada' })).toBeTruthy()
   expect(panel().queryByRole('checkbox', { name: 'Otra unidad' })).toBeNull()
 })
+
+it('#396 going back to the view’s filters shows its days and its value that is no option', async () => {
+  const filters = [PERIOD, { ...WHERE, options: [] }]
+  const view = {
+    id: 'january',
+    label: 'Enero',
+    set: { period: ['2026-01-01..2026-01-31'], where: ['gone'] },
+  }
+  const props = { labels: LABELS, view, onApply: () => {} }
+  const f = { period: ['2026-01-05..2026-01-31'] }
+  render(<FilterPanel config={memberConfig({ filters })} {...props} f={f} />)
+  const from = () => (panel().getByLabelText('Desde') as HTMLInputElement).value
+  expect(from()).toBe('2026-01-05')
+  expect(panel().queryByRole('checkbox')).toBeNull()
+
+  fireEvent.click(panel().getByRole('button', { name: 'Volver a los de la vista' }))
+
+  expect(from()).toBe('2026-01-01')
+  const gone = panel().getByRole('checkbox', { name: /Otra unidad/, checked: true })
+  fireEvent.click(gone)
+  expect(panel().getByRole('checkbox', { name: /Otra unidad/, checked: false })).toBeTruthy()
+})

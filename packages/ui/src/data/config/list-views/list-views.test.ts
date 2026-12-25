@@ -18,6 +18,28 @@ describe('resolveViews (#396)', () => {
     expect(start).toEqual({ status: ['active'] })
   })
 
+  it('with figures and no declared view still opens with the filters it starts with', async () => {
+    const figures = [{ id: 'off', label: 'Bajas', set: { status: ['off'] } }]
+    const named = (config: ReturnType<typeof sampleConfig>) => {
+      const { views, home, start } = resolveViews(config, true)
+
+      return { views: views.map(({ id, label }) => `${id} ${label}`), home: home?.id, start }
+    }
+
+    expect(named(sampleConfig({ noun, figures }))).toEqual({
+      views: ['all Todos los miembros', 'off Bajas'],
+      home: 'all',
+      start: {},
+    })
+    // A figure with those filters is that view.
+    const whole = { id: 'whole', label: 'Todos', set: {} }
+    expect(named(sampleConfig({ noun, figures: [...figures, whole] }))).toEqual({
+      views: ['off Bajas', 'whole Todos los miembros'],
+      home: 'whole',
+      start: {},
+    })
+  })
+
   it('gives none to a list with neither views, figures nor `noun.all`', async () => {
     const { all: _all, ...unnamed } = noun
 

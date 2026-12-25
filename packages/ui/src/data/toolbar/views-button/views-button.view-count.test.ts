@@ -6,6 +6,7 @@ import { viewCount } from './views-button.view-count'
 
 const all = { id: 'all', label: 'Todos', set: {} }
 const off = { id: 'off', label: 'De baja', set: { active: ['no'] } }
+const figure = { ...all, fig: 'Todos' }
 const known = { counts: COUNTS, total: 6 }
 const config = resolveListConfig(viewsConfig())
 
@@ -27,6 +28,7 @@ it('#396 a list narrowed by a search or another group tells no count of a view',
   for (const state of [baseState({ q: 'ana' }), baseState({ f: { role: ['owner'] } })]) {
     expect(viewCount(config, { view: off, state, ...known })).toBeUndefined()
     expect(viewCount(config, { view: all, state, ...known })).toBeUndefined()
+    expect(viewCount(config, { view: figure, state, ...known })).toBeUndefined()
   }
 })
 
@@ -44,4 +46,5 @@ it('#396 two groups at once, a group with no counts and a list read by cursor te
   expect(viewCount(config, { view: both, state, ...known })).toBeUndefined()
   expect(viewCount(config, { view: off, state, counts: {}, total: 6 })).toBeUndefined()
   expect(viewCount(cursor, { view: all, state, ...known })).toBeUndefined()
+  expect(viewCount(cursor, { view: figure, state, ...known })).toBeUndefined()
 })

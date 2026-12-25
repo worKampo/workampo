@@ -7,7 +7,7 @@
     "empty_text": "Under the «no results» title of a list whose page gives no text of its own.",
     "view_button": "Accessible name of the button that opens the list's views (a view is a saved set of filters); the name is the current one.",
     "view_edited": "Tooltip of that button when the filters, the search, the order or the columns are not the view's any more.",
-    "back_to_view_draft": "Button of the filters panel: «Back to the view's (filters)», short because the panel already says filters.",
+    "back_to_view_draft": "Button of the filters panel: «Back to the view's filters»; it may leave «filters» out where the language allows it, as the panel already says it.",
     "from_view": "Small tag beside a filter option that the current view sets.",
     "view_note": "First line of the filters panel; {{groups}} is a list of filter names in lower case («role and state»)."
   }

@@ -35,6 +35,7 @@ export function FilterPanel<Row>({
   sheet?: boolean
 }) {
   const [draft, setDraft] = useState<Draft>(() => structuredClone(f))
+  const [round, setRound] = useState(0)
   const [open, setOpen] = useState<string | null>(null)
   const [came, setCame] = useState<'in' | 'back' | null>(null)
   const root = useRef<HTMLDivElement>(null)
@@ -114,6 +115,7 @@ export function FilterPanel<Row>({
             group={group}
             draft={draft}
             ofView={own[group.id]}
+            round={round}
             onDraft={change}
             counts={counts}
             labels={labels}
@@ -142,6 +144,7 @@ export function FilterPanel<Row>({
                 group={each}
                 draft={draft}
                 ofView={own[each.id]}
+                round={round}
                 onDraft={change}
                 counts={counts}
                 labels={labels}
@@ -152,7 +155,14 @@ export function FilterPanel<Row>({
         </div>
       )}
       <div className="flex items-center justify-between gap-2">
-        <Button variant="quiet" size="small" onClick={() => setDraft(copyFilters(view?.set ?? {}))}>
+        <Button
+          variant="quiet"
+          size="small"
+          onClick={() => {
+            setDraft(copyFilters(view?.set ?? {}))
+            setRound(round + 1)
+          }}
+        >
           {view ? labels.backToViewDraft : labels.clearFilters}
         </Button>
         <Button

@@ -22,7 +22,7 @@
     "view_filters": "View filters: {{names}}",
     "view_filters_count": "View filters ({{count}})",
     "back_to_view_filters": "Back to the view’s filters",
-    "back_to_view_draft": "Back to the view’s",
+    "back_to_view_draft": "Back to the view’s filters",
     "from_view": "from the view",
     "view_note": "The view “{{view}}” already filters by {{groups}}.",
     "table_options": "Table options",
