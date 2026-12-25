@@ -41,6 +41,15 @@ describe('GET /api/t/:slug/views', () => {
     expect(await namesOf(api, HISTORY)).toEqual(['Mis cambios'])
   })
 
+  it('@id:companies-356-1 Equipo has views of its own, like the other tables', async () => {
+    const { api } = await northwindViews()
+    const state = stateOf({ f: { role: ['owner', 'admin'] } })
+    await savedView(api, { name: 'Quien manda', table: 'core.members', state })
+
+    expect(await namesOf(api, 'core.members')).toEqual(['Quien manda'])
+    expect(await namesOf(api, UNITS)).toEqual([])
+  })
+
   it('@id:companies-356-1 whoever can only look at one unit has views too', async () => {
     const { company } = await northwindViews()
     const viewer = await addMember(company, { roles: [{ role: 'viewer' }] })
@@ -67,7 +76,7 @@ describe('GET /api/t/:slug/views', () => {
   for (const [what, path] of [
     ['no table', ''],
     ['an empty table', '?table='],
-    ['a table with no views', '?table=core.members'],
+    ['a table with no views', '?table=core.settings'],
   ] as const)
     it(`@id:companies-356-1 ${what} is refused`, async () => {
       const { api } = await northwindViews()

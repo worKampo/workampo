@@ -48,6 +48,7 @@ describe('the summary of a person', () => {
       name: 'Aisha Bello',
       email: await memberEmail(company, aisha.userId),
       status: 'active',
+      joinedAt: expect.any(String),
       roles: [
         { roleKey: 'viewer', unit: { id: company.id, name: company.name, isRoot: true } },
         { roleKey: 'member', unit: { id: tree.finanzas.id, name: 'Finanzas', isRoot: false } },
@@ -90,12 +91,11 @@ describe('the summary of a person', () => {
       })
   })
 
-  it('@id:companies-596-8 who does not see the people of the whole company gets 403, whoever they ask for', async () => {
-    const { company, tree, luis } = await northwind()
+  it("@id:companies-596-8 who sees nobody's accesses anywhere gets 403, whoever they ask for", async () => {
+    const { company, luis } = await northwind()
     const askers = [
       await addMember(company, { roles: [{ role: 'member' }] }),
       await addMember(company, { roles: [{ role: 'viewer' }] }),
-      await addMember(company, { roles: [{ role: 'admin', unitId: tree.sedeNorte.id }] }),
     ]
 
     for (const { token } of askers)
@@ -108,5 +108,75 @@ describe('the summary of a person', () => {
       status: 404,
       code: 'companies.not_found',
     })
+  })
+
+  it('@id:companies-410-4 says when they joined', async () => {
+    const { company, owner, luis } = await northwind()
+
+    for (const { userId, joinedAt } of [
+      { userId: luis.userId, joinedAt: '2026-12-20T00:00:00.000Z' },
+      { userId: owner.userId, joinedAt: expect.stringMatching(/^\d{4}-\d\d-\d\dT[\d:.]+Z$/) },
+    ])
+      expect(await (await ask({ token: owner.token, company }, userId)).json()).toMatchObject({
+        joinedAt,
+      })
+  })
+})
+
+describe('the summary of a person, asked by an administrator of only Sede Norte', () => {
+  it('@id:companies-410-6 someone of the branch comes with only their roles in it', async () => {
+    const { company, tree } = await northwind()
+    const branch = await addMember(company, {
+      roles: [{ role: 'viewer' }, { role: 'admin', unitId: tree.sedeNorte.id }],
+    })
+    const aisha = await addMember(company, {
+      name: 'Aisha Bello',
+      roles: [
+        { role: 'member', unitId: tree.almacenNorte.id },
+        { role: 'admin', unitId: tree.finanzas.id },
+        { role: 'viewer' },
+      ],
+    })
+
+    const response = await ask({ token: branch.token, company }, aisha.userId)
+
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({
+      name: 'Aisha Bello',
+      email: await memberEmail(company, aisha.userId),
+      roles: [
+        {
+          roleKey: 'member',
+          unit: { id: tree.almacenNorte.id, name: 'Almacén Norte', isRoot: false },
+        },
+      ],
+    })
+  })
+
+  it('@id:companies-410-6 anyone else is the 404 of nobody, also with an access there turned off or none at all', async () => {
+    const { company, tree, owner, luis } = await northwind()
+    const branch = await addMember(company, {
+      roles: [{ role: 'admin', unitId: tree.sedeNorte.id }],
+    })
+    const outside = await addMember(company, {
+      roles: [{ role: 'admin', unitId: tree.finanzas.id }],
+    })
+    const off = await addMember(company, {
+      roles: [{ role: 'member', unitId: tree.oficinaNorte.id }],
+    })
+    const nobody = await addMember(company, { roles: [] })
+    const foreign = await northwind()
+    await env.DB_SHARD_1.prepare('UPDATE core_units SET is_active = 0 WHERE id = ?')
+      .bind(tree.oficinaNorte.id)
+      .run()
+    const unknown = await ask({ token: branch.token, company }, crypto.randomUUID())
+    expect(unknown.status).toBe(404)
+    const body = await unknown.text()
+
+    for (const { userId } of [owner, luis, outside, off, nobody, foreign.luis]) {
+      const response = await ask({ token: branch.token, company }, userId)
+      expect(response.status).toBe(404)
+      expect(await response.text()).toBe(body)
+    }
   })
 })

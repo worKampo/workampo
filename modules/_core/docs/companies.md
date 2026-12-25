@@ -444,7 +444,7 @@ Rule: «Sobre worKampo» dice qué versión de la web tiene cargada el navegador
     Then veo un aviso de error de la app que dice "No se ha podido copiar. Selecciona la versión y cópiala."
     And el menú sigue abierto con la versión "3fa9c1e07b2d" como texto que puedo seleccionar
 
-@issue(#446)
+@wip(#410)
 Rule: Arriba del menú van Inicio y las herramientas, y Empresa solo sale a quien tiene algo dentro
 
   @id:companies-446-1
@@ -463,7 +463,7 @@ Rule: Arriba del menú van Inicio y las herramientas, y Empresa solo sale a quie
     Given un menú con la sección «Empresa» y sus páginas de prueba
     And que soy propietario
     When abro «Empresa»
-    Then veo Ajustes, Estructura, Equipo, Roles y Historial, en ese orden
+    Then veo Estructura, Equipo, Roles, Historial, Página pública, Facturación y Ajustes, en ese orden
     And solo las que puedo abrir
 
 @issue(#446)
@@ -917,7 +917,7 @@ Rule: Estructura se dibuja como un árbol sin cabeceras ni columnas, igual en es
 
 @issue(#396)
 Rule: Las tablas principales de una página tienen vistas predefinidas: cada cifra es una vista, y un botón de vistas dice cuál está activa y si tiene cambios
-# Estructura tiene cuatro: «Unidades activas» (la de inicio), «Unidades sin administrador» (solo para quien ve esa cifra), «Unidades desactivadas» y «Todas las unidades». El Historial tiene una, «Todos los cambios».
+# Estructura tiene cuatro: «Unidades activas» (la de inicio), «Unidades sin administrador» (solo para quien ve esa cifra), «Unidades desactivadas» y «Todas las unidades». Equipo tiene dos: «Todos los miembros» (la de inicio) y «Propietarios y administradores». El Historial tiene una, «Todos los cambios».
 
   @id:companies-396-1
   Example: Una cifra es una vista
@@ -965,7 +965,7 @@ Rule: Las tablas principales de una página tienen vistas predefinidas: cada cif
 
 @issue(#356)
 Rule: Cada persona guarda sus propias vistas de una tabla, las renombra y las elimina, y vuelve a la última que usó
-# Una vista guarda todo lo que controla la tabla: filtros, búsqueda, orden, columnas visibles y tamaño de página. Son de cada persona, empresa y tabla: hoy, Estructura e Historial. Salen en el menú de vistas en «Guardadas», después de «Predefinidas»; con alguna guardada, el botón de vistas lleva siempre el nombre de la actual.
+# Una vista guarda todo lo que controla la tabla: filtros, búsqueda, orden, columnas visibles y tamaño de página. Son de cada persona, empresa y tabla: hoy, Estructura, Equipo e Historial. Salen en el menú de vistas en «Guardadas», después de «Predefinidas»; con alguna guardada, el botón de vistas lleva siempre el nombre de la actual.
 # Guardar está en gris mientras no haya cambios. El nombre es obligatorio («Escribe un nombre para la vista»), de 40 caracteres como mucho, y no repite el de otra vista de la tabla, tampoco el de una predefinida, sin distinguir mayúsculas. Las predefinidas no se renombran ni se eliminan.
 # Se recuerda la última vista usada, predefinida o guardada, no sus cambios sin guardar. Un enlace con `view=`, o con cualquier otra cosa en la dirección (también un registro abierto, cuya fila esa vista podría no enseñar), manda sobre ella: compartirlo o recargar enseña la misma tabla, y cambiarla ahí no sustituye a la última usada: solo lo hace usar otra vista, elegida en el menú o abierta con un enlace que la nombra; si ya no existe, se entra en la de inicio.
 # Lo que una vista guardada nombra y la tabla ya no tiene (un valor, una columna) se ignora. El tope de vistas por persona y tabla es configuración del entorno. Guardar, cambiar o eliminar una vista no deja entrada en el historial de la empresa.
@@ -1260,7 +1260,7 @@ Rule: La lista de unidades se busca y se filtra por si tienen administrador, ens
     Then veo "Almacén Norte" y "Almacén Sur" con las unidades que las contienen
     And con el filtro "Sin administrador" veo solo las unidades activas sin administrador en ellas ni más arriba, sin contar los de toda la empresa
 
-@issue(#73)
+@wip(#410)
 Rule: La pestaña «Accesos» de una unidad dice quién tiene acceso solo en ella y a quién le viene de más arriba
 
   @id:companies-73-22
@@ -1268,7 +1268,19 @@ Rule: La pestaña «Accesos» de una unidad dice quién tiene acceso solo en ell
     Given soy Propietario y tengo abierta la ficha de "Sede Norte", pestaña "Accesos"
     Then veo "Quién tiene acceso solo aquí" con buscador, las 5 primeras personas y "Ver N más"
     And debajo, quién tiene acceso por una unidad de más arriba y por cuál
-    And mientras no exista Equipo (PRD #11), no hay botón "Gestionar →"
+    And debajo, "Gestionar", que abre Equipo
+
+  @id:companies-410-9
+  Example: «Gestionar» abre Equipo filtrado por la unidad
+    Given soy Administrador de "Sede Norte" y abro la ficha de "Almacén Norte" en Estructura
+    When pulso "Gestionar" en la pestaña "Accesos"
+    Then veo Empresa › Equipo filtrado por "Almacén Norte", y puedo quitar ese filtro
+
+  @id:companies-410-10
+  Example: Cada persona de «Accesos» abre su ficha en Equipo
+    Given estoy en la pestaña "Accesos" de "Almacén Norte"
+    When pulso la fila de "Ana", fuera de su avatar
+    Then se abre la ficha de Ana en Empresa › Equipo
 
 
 # Roles y permisos por rama (#74). La matriz aprobada (prototype @ b436469, screens/shared/roles.js), acción por acción:
@@ -1449,6 +1461,102 @@ Rule: Los listados de personas y accesos solo traen los de mis ramas
     When pido las personas o los accesos de un listado de la empresa
     Then solo vienen los de "Sede Norte" y lo que tiene dentro
     And la suite de aislamiento cubre las ramas: ningún registro de "Sede Sur" o "Finanzas" llega por ninguna ruta
+
+@wip(#410)
+Rule: Empresa › Equipo enseña a las personas con su acceso a quien puede verlas en alguna unidad; al resto no le sale en el menú y su dirección le da la 403
+# `/c/<slug>/team`. La entrada sale a los propietarios y a los administradores, también a quien solo administra una unidad. La paleta de comandos, cuando exista, saca sus entradas de la misma lista que el menú.
+# Columnas: Persona y Acceso, en dos líneas: la unidad arriba, con «+N» si tiene más accesos, y el rol debajo. Se enseña el rol más fuerte (Propietario, Administrador, Miembro, Lector) y, a igual rol, el de la unidad más cercana a la empresa; un acceso en la empresa entera dice «Toda la empresa». Un acceso en una unidad desactivada no cuenta.
+# Orden: por nombre, sin distinguir mayúsculas ni tildes (quien no tiene nombre va por su email), o por rol. Se busca por nombre y email y se filtra por rol y por unidad (`f.unit`, que incluye lo que tiene dentro).
+# Cifras y vistas: «Miembros» («Todos los miembros», la de inicio) y «Propietarios y administradores». Cuentan a todas las personas que puedo ver, sin filtros ni búsqueda.
+# Quien ve la empresa entera ve también a los miembros sin ningún acceso activo. Una persona suspendida sigue en la empresa y sale en la lista y en las cifras; quien está saliendo o ya salió, no.
+# Las tildes que no cuentan son las de las lenguas de Europa occidental y las del rumano, y también Ł, Č, Š, Ž y Ø. Otra letra se encuentra escribiéndola igual, con su mayúscula.
+
+  @id:companies-410-1
+  Example: El propietario tiene Equipo en el menú y se ve en la lista
+    Given soy propietario de "Northwind Logistics"
+    When abro el menú lateral
+    Then veo "Equipo"
+    And en Equipo mi columna "Acceso" dice "Toda la empresa" arriba y "Propietario" debajo
+
+  @id:companies-410-2
+  Example: Un Miembro no ve Equipo en el menú, y su dirección le da la 403
+    Given soy Miembro de "Northwind Logistics"
+    When abro el menú lateral, el menú móvil o la paleta de comandos
+    Then no aparece "Equipo"
+    And si escribo la URL de Equipo veo la tarjeta 403 dentro de la app
+
+  @id:companies-410-3
+  Example: Con varios accesos se ve el rol más fuerte y cuántos más hay
+    Given "Ana" es Administradora en "Sede Norte" y Miembro en "Almacén Sur"
+    When abro Equipo
+    Then su columna "Acceso" dice "Sede Norte +1" arriba y "Administrador" debajo
+
+  @id:companies-410-12
+  Example: La búsqueda no distingue tildes ni mayúsculas
+    Given "Álvaro" está en Equipo
+    When busco "ALVARO"
+    Then veo a "Álvaro"
+
+@wip(#410)
+Rule: La ficha de una persona en Equipo dice su acceso, en solo lectura
+# Va en la dirección (`?member=`). Email, «Se unió» y «Accesos»: los 5 primeros y «Ver N más». Quién la invitó llega con las invitaciones (#411).
+
+  @id:companies-410-4
+  Example: Pulsar la fila abre la ficha, sin nada que editar
+    Given abro Equipo
+    When hago clic en cualquier parte de la fila de "Ana"
+    Then se abre su ficha con su email y cuándo se unió
+    And su nombre, su foto, su email y su idioma no se pueden editar
+
+  @id:companies-410-5
+  Example: La ficha del propietario dice dónde se pasa la propiedad
+    Given abro la ficha del propietario
+    Then sus accesos se ven en solo lectura
+    And dice "La propiedad se pasa a otra persona desde Empresa › Ajustes"
+
+@wip(#410)
+Rule: Quien solo administra una unidad ve en Equipo a las personas de su rama y solo sus accesos de ahí; el resto no existe para él
+# Un aviso lo dice: «Ves a las personas con algún acceso en Sede Norte y lo que tiene dentro.»
+# Vale para la lista, las cifras, la búsqueda, los filtros, la ficha y la tarjeta de persona, y lo decide el servidor.
+
+  @id:companies-410-6
+  Example: Un Administrador de una sede ve solo a las personas de su rama
+    Given soy Administrador solo de "Sede Norte"
+    When abro Equipo
+    Then veo solo a las personas con algún acceso en "Sede Norte" o dentro de ella, y las cifras cuentan solo esas
+    And la ficha de alguien sin acceso en mi rama responde 404
+
+  @id:companies-410-13
+  Example: Ni el rol ni el «+N» de una persona cuentan sus accesos de fuera de mi rama
+    Given soy Administrador solo de "Sede Norte"
+    And "Eva" es Miembro en "Sede Norte" y Administradora en "Finanzas"
+    When abro Equipo
+    Then su columna "Acceso" dice "Sede Norte" arriba, sin «+1», y "Miembro" debajo
+    And no sale al filtrar por Administrador
+
+  @id:companies-410-14
+  Example: Filtrar por una unidad de fuera de mi rama no encuentra a nadie
+    Given soy Administrador solo de "Sede Norte"
+    When pido Equipo filtrado por "Finanzas", por una unidad de otra empresa o por una que no existe
+    Then recibo la misma lista vacía, sin saber si la unidad existe
+
+@wip(#410)
+Rule: De la ficha de una persona se va a su historial, y la ficha se cierra si la persona deja de verse
+# «Ver su historial» solo sale a los propietarios y a los administradores de toda la empresa.
+# Abrir por su dirección la ficha de alguien que no veo enseña la 404 dentro del drawer.
+
+  @id:companies-410-7
+  Example: Ver su historial
+    Given la ficha de Aisha Bello en Equipo
+    When pulso "Ver su historial"
+    Then veo Empresa › Historial filtrado por Aisha Bello, y puedo quitar ese filtro
+
+  @id:companies-410-8
+  Example: Quitan a la persona con su ficha abierta
+    Given tengo abierta la ficha de Aisha Bello en Equipo
+    And otra persona la quita de la empresa
+    When la ficha vuelve a pedir sus datos y ya no la encuentra
+    Then la ficha se cierra y la lista se refresca sin ella
 
 @issue(#75)
 Rule: Cada cambio de la estructura guarda con él su entrada en el historial de la empresa: quién, qué, en qué unidades y cuándo; sin cambio no hay entrada
@@ -1726,11 +1834,11 @@ Rule: Un enlace a una entrada que no existe, o que es de otra empresa, enseña e
     When abro un enlace a una entrada que no existe, o a una de otra empresa
     Then la ficha muestra que no existe (404)
 
-@issue(#596)
+@wip(#410)
 Rule: El avatar de una persona abre su tarjeta de resumen
 # En «Quién» y «Sobre», en la tabla y en la ficha, y en «Consecuencias»: al pasar el ratón, con un clic o con el teclado. Esc la cierra y devuelve el foco.
-# Nombre, sus roles y dónde, estado (Activo o Desactivado) y su email con copiar. El email solo llega a quien puede ver a las personas de la empresa entera, y solo el de quien sigue en ella.
-# «Ver en Equipo» sale cuando exista la página Equipo.
+# Nombre, sus roles y dónde, estado (Activo o Desactivado) y su email con copiar. El email y los roles solo llegan a quien puede ver a esa persona, y solo los de quien sigue en la empresa: quien solo administra una unidad los recibe de las personas de su rama, con los roles que tienen en ella.
+# «Ver en Equipo» abre su ficha en Empresa › Equipo; no sale en la de quien ya no está.
 # Las unidades y la empresa no llevan tarjeta: su nombre ya dice qué son.
 
   @id:companies-596-6
@@ -1753,6 +1861,12 @@ Rule: El avatar de una persona abre su tarjeta de resumen
     When un administrador de "Northwind" pide su resumen por la API
     Then recibe 404, sin su nombre ni su email
     And un Miembro de "Northwind" recibe 403 pida a quien pida
+
+  @id:companies-410-11
+  Example: De la tarjeta a la ficha en Equipo
+    Given estoy en Empresa › Historial y abro la tarjeta de "Ana"
+    When pulso "Ver en Equipo"
+    Then se abre la ficha de Ana en Empresa › Equipo
 
 @issue(#597)
 Rule: El historial se filtra por periodo, área, acción, quién lo hizo, sobre quién o qué y dónde, y los filtros van en la dirección

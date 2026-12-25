@@ -7,6 +7,7 @@
     "./crypto/random-token": "./src/crypto/_shared/random-token.ts",
     "./crypto/sha256-hex": "./src/crypto/_shared/sha256-hex.ts",
     "./crypto/uuid": "./src/crypto/uuid/uuid.ts",
+    "./db/d1-fold-sql": "./src/db/d1-fold-sql/d1-fold-sql.ts",
     "./db/d1-global-db": "./src/db/_shared/d1-global-db.ts",
     "./db/d1-shard-db": "./src/db/d1-shard-db/d1-shard-db.ts",
     "./db/global-db-env": "./src/db/_shared/global-db-env.ts",
