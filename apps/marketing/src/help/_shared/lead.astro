@@ -1,0 +1,16 @@
+---
+type Props = { text: string }
+
+const { text } = Astro.props
+---
+
+<p>{text}</p>
+
+<style>
+  p {
+    max-width: 36rem;
+    margin: 0.75rem 0 2rem;
+    color: var(--text-2);
+    font-size: 1.125rem;
+  }
+</style>

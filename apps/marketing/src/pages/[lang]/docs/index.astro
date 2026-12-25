@@ -1,0 +1,10 @@
+---
+import { LANGUAGES } from '@workampo/i18n'
+import Help from '../../../help/help.home.astro'
+
+export const getStaticPaths = () => LANGUAGES.map((lang) => ({ params: { lang }, props: { lang } }))
+
+const { lang } = Astro.props
+---
+
+<Help lang={lang} />

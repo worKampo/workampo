@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     "./styles.css": "./src/styles/styles.css",
+    "./tokens.css": "./src/styles/tokens.css",
     "./actions": "./src/actions/actions.ts",
     "./forms": "./src/forms/forms.ts",
     "./content": "./src/content/content.ts",
@@ -26,7 +27,8 @@
     "@radix-ui/react-dropdown-menu": "2.2.1",
     "@radix-ui/react-tooltip": "1.4.1",
     "@workampo/i18n": "workspace:*",
-    "@workampo/protocol": "workspace:*"
+    "@workampo/protocol": "workspace:*",
+    "tailwindcss": "4.3.5"
   },
   "peerDependencies": {
     "react": "^19.1.10"

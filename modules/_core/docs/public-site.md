@@ -77,7 +77,7 @@ Rule: La landing solo ocupa `/` y sus direcciones por idioma, y solo enlaza a p�
 
   @id:public-site-435-9
   Example: Solo enlaces a páginas publicadas
-    Given la ayuda, las novedades y los legales no están publicados
+    Given las novedades y los legales no están publicados
     When recorro los enlaces de la landing
     Then ninguno lleva a una página que no existe
 
@@ -95,6 +95,61 @@ Rule: La landing no pregunta por la sesión ni pide nada fuera de worKampo
     Given tengo sesión
     When abro la landing
     Then su HTML no contiene datos de mi sesión y la landing no llama al API
+
+@issue(#438)
+Rule: La ayuda está en `/docs`, en el idioma de la persona (con sesión, el de su cuenta; si no, el que eligió antes de entrar; si no, el del navegador, e inglés en último lugar; una sesión caducada o que no se puede leer cuenta como no tener sesión), y cada idioma tiene su dirección fija (`/es/docs/`, `/en/docs/`, `/ca/docs/`)
+
+  @id:public-site-438-1
+  Example: La portada en mi idioma
+    Given que mi idioma es catalán
+    When abro "/docs"
+    Then veo la portada de la ayuda en catalán, con el contacto de soporte
+
+@issue(#438)
+Rule: Toda dirección de ayuda llega a una página de la ayuda: las claves de la app a la portada (`/docs`) y las del backoffice a la suya (`/docs/bo`); nada de la dirección pedida decide a dónde se redirige
+
+  @id:public-site-438-2
+  Example: Toda clave de la app llega a la portada
+    When la app abre "/docs/team/member"
+    Then llego a la portada de la ayuda, en mi idioma
+
+  @id:public-site-438-3
+  Example: El backoffice cae en su página
+    When el backoffice abre cualquier clave suya
+    Then llego a "/docs/bo"
+
+  @id:public-site-438-4
+  Example: Solo claves, nunca una URL de fuera
+    When se abre "/docs/" con una clave que es la URL de otro dominio
+    Then llego a la portada de la ayuda
+
+@issue(#438)
+Rule: El «?» de la app abre la ayuda en otra pestaña, en mi idioma
+
+  @id:public-site-438-5
+  Example: El «?» lleva a la ayuda
+    Given que estoy en Estructura
+    When pulso el «?» junto al título
+    Then se abre en otra pestaña la portada de la ayuda, en mi idioma
+
+@issue(#438)
+Rule: La ayuda sigue el tema de la app (el elegido en ella; sin elección, el del sistema), desde el primer pintado y sin selector de tema
+
+  @id:public-site-438-6
+  Example: En oscuro, como la app
+    Given que en la app elegí el tema oscuro
+    When abro la ayuda
+    Then se ve oscura desde el primer pintado, sin destello claro
+
+@issue(#438)
+Rule: La landing enlaza a la ayuda en su idioma, y la cabecera de la ayuda vuelve a la landing
+
+  @id:public-site-438-7
+  Example: De la landing a la ayuda y vuelta
+    Given la landing en catalán
+    When pulso "Ajuda" en la cabecera
+    Then veo la portada de la ayuda en catalán
+    And el logo de su cabecera vuelve a la landing
 ```
 
 La landing de cada empresa no tiene reglas todavía: las primeras llegan con el PRD #12 «Company public site».
@@ -109,4 +164,4 @@ La landing de cada empresa no tiene reglas todavía: las primeras llegan con el 
 
 - Ajustes de la empresa y quién puede editar la página: `companies`.
 - Límites de plan sobre la landing: `billing`.
-- Ayuda y legal de la plataforma: contenido de producto, fuera de las specs.
+- El contenido de la ayuda (portada y guías) y los textos legales: contenido de producto, fuera de las specs.

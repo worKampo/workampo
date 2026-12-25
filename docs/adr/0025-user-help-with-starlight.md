@@ -20,3 +20,7 @@ Users need a help guide that is cheap to run and stays in step with the product.
 
 - **Ruled out**: Outline, GitBook/Mintlify, Crisp's knowledge base.
 - **Review if** the help starts to be written by staff who do not use Git (a CMS over the same markdown files).
+
+## Updates
+
+- 2026-12-25 ([ticket 438](https://github.com/worKampo/workampo/issues/438)): the help's addresses. `/docs` answers in the person's language ([ADR-0047](0047-i18n-from-the-start.md#updates)) and each language has its fixed one: `/es/docs/`, `/en/docs/`, `/ca/docs/`; the backoffice's is `/docs/bo`, one page. Until the guides exist, the Worker redirects every key of the app to `/docs` and every key of the backoffice to `/docs/bo`, two constants: nothing of the address asked decides where to. The frame is ours (`apps/marketing/src/site/`), put in place of Starlight's through its `components`, since the CSP allows no inline script and Starlight's theme script is one; no search until the guides exist.

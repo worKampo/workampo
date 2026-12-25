@@ -10,6 +10,7 @@
     "src/app/web",
     "src/app/web.ts",
     "src/i18n/i18next.d.ts",
+    "src/i18n/load-namespace*.ts",
     "../../apps/api/worker-configuration.d.ts"
   ],
   "exclude": ["node_modules"]

@@ -1,7 +1,7 @@
 // Only the paths matter, so the files are never loaded: the keys of import.meta.glob are enough, and
 // no Node types are needed. Nothing matches while apps/marketing has no help articles yet.
 const files = import.meta.glob(
-  '../../../../../../../apps/marketing/src/content/docs/*/**/*.{md,mdx}',
+  '../../../../../../../../apps/marketing/src/content/docs/*/**/*.{md,mdx}',
 )
 
 const DOCS = '/content/docs/'

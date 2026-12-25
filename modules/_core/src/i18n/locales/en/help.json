@@ -1,0 +1,26 @@
+{
+  "page": {
+    "copy_link": "Copy link",
+    "copied": "Link copied",
+    "copy_failed": "Couldn't copy. Select it and copy it by hand:"
+  },
+  "home": {
+    "title": "Help",
+    "lead": "{{appName}} keeps your herd up to date: every animal with its record, its place and what has happened to it, and everyone on your team in their own area.",
+    "start_title": "Getting started",
+    "start_text": "Signing in and setting up your company",
+    "team_title": "Team and roles",
+    "team_text": "Who gets in and what they can do",
+    "company_title": "Your company",
+    "company_text": "Structure, settings and history",
+    "account_title": "Your account and your data",
+    "account_text": "Language, leaving and deleting",
+    "write_title": "Can’t find what you’re looking for?",
+    "write_text": "Write to us and we’ll reply by email.",
+    "write": "Write to support"
+  },
+  "backoffice": {
+    "title": "Backoffice help",
+    "lead": "The backoffice is where the {{appName}} team reviews companies and looks after them."
+  }
+}

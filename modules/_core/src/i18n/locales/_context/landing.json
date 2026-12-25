@@ -2,6 +2,7 @@
   "header": {
     "_screen": "Top bar of the product's own landing (the web at /), for visitors who are not signed in.",
     "language": "Accessible name of the language select.",
+    "help": "Link to the help; also in the footer, and in the header and footer of the help itself.",
     "contact": "Link to the contact section of the same page; also in the footer.",
     "sign_in": "Link to the sign-in card; also in the footer."
   },
