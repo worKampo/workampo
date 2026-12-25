@@ -18,7 +18,7 @@ import { useToast } from '../../../../_shared/toast/toast'
 
 const workspaceRoute = getRouteApi('/c/$slug')
 
-// Public pages carry the language in the path, English at the root (ADR-0047, ADR-0026).
+// Public pages carry the language in the path, English at the root (ADR-0047, ADR-0086).
 // shortcut: the path is written here, not read from the public site's config, which does not exist yet; replace it when apps/marketing ships.
 const changelogPath = (language: string) =>
   language === 'en' ? '/docs/changelog' : `/${language}/docs/changelog`

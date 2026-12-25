@@ -15,6 +15,7 @@ The ADRs that a newer one replaces as a whole (`status: superseded by ADR-NNNN`)
 | [ADR-0022](0022-model-and-effort-by-complexity.md) | Model and effort by complexity | superseded by ADR-0093 |
 | [ADR-0023](0023-branching-and-deployment.md) | Branching and deployment | superseded by ADR-0092 |
 | [ADR-0024](0024-vision-domains-prds-and-tickets.md) | Vision, domains, PRDs and tickets | superseded by ADR-0094 |
+| [ADR-0026](0026-user-changelog.md) | User changelog | superseded by ADR-0086 |
 | [ADR-0030](0030-test-designer.md) | Test designer | superseded by ADR-0093 |
 | [ADR-0031](0031-ui-ux-designer.md) | UI/UX designer: interface, accessibility and SEO | superseded by ADR-0093 |
 | [ADR-0032](0032-security-reviewer.md) | Security reviewer | superseded by ADR-0093 |

@@ -6,7 +6,7 @@ Esa condición incluye:
 
 - [ ] `pnpm check` verde.
 - [ ] Verify sin hallazgos abiertos.
-- [ ] Document hecho: la living spec cubre todo el comportamiento cambiado; ayuda, changelog y capturas si el cambio es visible.
+- [ ] Document hecho: la living spec cubre todo el comportamiento cambiado; ayuda y capturas si el cambio es visible; changelog solo desde el lanzamiento ([ADR-0086](../adr/0086-user-changelog.md)).
 - [ ] Todos los ejemplos con su test (matriz "Verification" de CI).
 - [ ] Momento 2: PR aprobada y mergeada con squash; con [varias PR](cycle.md#several-prs-per-ticket), todas, hasta la última. En el [modo sin clientes](cycle.md#no-customers-mode), en S y M fuera del nivel 1 la mergea la App sin esperar a la persona.
 - [ ] Staging: smoke verde.
