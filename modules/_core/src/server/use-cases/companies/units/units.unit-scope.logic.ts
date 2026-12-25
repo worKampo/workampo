@@ -1,9 +1,9 @@
+import type { ParsedText } from '#domain/_shared/person-text/person-text'
 import type { MemberAccess } from '#domain/companies/permissions/can/can'
 import {
   type UnitRequest,
   unitVerdict,
 } from '#domain/companies/permissions/unit-verdict/unit-verdict'
-import type { ParsedText } from '#domain/companies/units/unit-name/unit-name'
 import { coreModule } from '#module'
 import { CompaniesError } from '../errors'
 import type { CompanyVariables } from '../require-member.middleware'

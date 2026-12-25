@@ -1,29 +1,20 @@
-import { personText } from '../../../_shared/person-text/person-text'
+import {
+  type ParsedText,
+  parsePersonText,
+  personText,
+} from '../../../_shared/person-text/person-text'
 
 export const UNIT_NAME_MAX = 60
 export const UNIT_KIND_MAX = 40
 
-export type ParsedText =
-  | { ok: true; value: string }
-  | { ok: false; reason: 'required' | 'too_long' }
-
 export type Sibling = { id: string; name: string }
 
-// Trimmed and in NFC (`personText`), required and at most `max` characters, counted by code point after that.
-// Kept exactly as typed otherwise: markup and any script are plain text.
-function parseText(text: string, max: number): ParsedText {
-  const value = personText(text)
-  if (value === '') return { ok: false, reason: 'required' }
-  if (Array.from(value).length > max) return { ok: false, reason: 'too_long' }
-  return { ok: true, value }
-}
-
 export function parseUnitName(text: string): ParsedText {
-  return parseText(text, UNIT_NAME_MAX)
+  return parsePersonText(text, UNIT_NAME_MAX)
 }
 
 export function parseUnitKind(text: string): ParsedText {
-  return parseText(text, UNIT_KIND_MAX)
+  return parsePersonText(text, UNIT_KIND_MAX)
 }
 
 // What two sibling names share when they collide, kept beside the name so a write can check it: case

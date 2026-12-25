@@ -9,7 +9,8 @@ import { createCompany, newSession, ORIGIN } from './index.test-support'
 const METHODS = ['GET', 'POST', 'PATCH', 'DELETE']
 const BINARY_SINGLETONS = ['logo', 'avatar']
 // Last segments that name a thing rather than a collection: singletons, aliases, collection reads
-// (`availability` checks a slug, `address` gives what surrounds one; `access`, `move-preview` and `deactivate-preview` read one unit).
+// (`availability` checks a slug, `address` gives what surrounds one; `access`, `move-preview` and `deactivate-preview` read one unit;
+// `last` is the view a person used last).
 const SINGLETONS_AND_ALIASES = [
   'me',
   'current',
@@ -18,6 +19,7 @@ const SINGLETONS_AND_ALIASES = [
   'access',
   'move-preview',
   'deactivate-preview',
+  'last',
   ...BINARY_SINGLETONS,
 ]
 // Collections whose name does not end in s: `people` is a plural, and a company's `history` is its list of entries
@@ -59,6 +61,11 @@ const CREATE_BODIES: Record<string, unknown> = {
     userName: 'Ana',
   },
   'POST /api/t/:slug/units': { parentId: crypto.randomUUID(), name: 'Almacén Este', kind: 'Área' },
+  'POST /api/t/:slug/views': {
+    table: 'core.units',
+    name: 'Mis almacenes',
+    state: { q: '', sort: 'name', pageSize: 50, hidden: [], f: {} },
+  },
 }
 
 // Middleware registers method ALL or a wildcard; Hono leaves a trailing slash on mounted roots.
