@@ -127,7 +127,8 @@ export function ViewsButton<Row>(props: ViewsButtonProps<Row>) {
       </div>
       {/* With many saved views they scroll, so what the menu does stays in reach. */}
       <MenuContent className="flex max-h-(--radix-dropdown-menu-content-available-height) w-max min-w-65 max-w-80 flex-col overflow-y-auto">
-        <div className="min-h-24 overflow-y-auto overscroll-contain">
+        {/* As wide as the menu, so the scroll does not cut the ends of its separators. */}
+        <div className="-mx-1 min-h-24 overflow-y-auto overscroll-contain px-1">
           {groups.map((group, index) => (
             <Fragment key={group.label}>
               {index > 0 && <MenuSeparator />}
