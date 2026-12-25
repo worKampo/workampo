@@ -5,6 +5,7 @@ import {
   countChange,
 } from '../../../_shared/rate-limit/company-change/company-change'
 import { viewRepo } from '../../_repo/view.d1.repo'
+import { CompaniesError } from '../../errors'
 import { type Company, ownerOf } from '../views.owner'
 
 // The view the caller is in now, which the table opens with next time, on any device. Its id is not checked: a
@@ -19,5 +20,7 @@ export async function rememberView(
 ) {
   await countChange(env, { tenantId: company.tenantId, area: 'view_choices', limit })
   const repo = await viewRepo(env, company.shardId)
-  await repo.use(ownerOf(company), { ...input, at: new Date().toISOString() })
+  // The caller left the company meanwhile: the same answer as from their next request on.
+  if (!(await repo.use(ownerOf(company), { ...input, at: new Date().toISOString() })))
+    throw new CompaniesError('companies.not_found')
 }

@@ -1,4 +1,5 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import { isNameTaken } from '#domain/companies/units/unit-name/unit-name'
 import { parseViewName, type ViewState } from '#domain/companies/views/saved-view/saved-view'
 import {
   type ChangeLimit,
@@ -29,10 +30,16 @@ export async function updateView(
   const owner = ownerOf(company)
   const view = await repo.find(owner, id)
   if (!view) throw new CompaniesError('companies.view_not_found')
-  await countChange(env, { tenantId: company.tenantId, area: 'views', limit })
-
   const { table, ...saved } = view
   const name = parsed?.value
+  // A refusal does not count in the company's limit.
+  if (name !== undefined) {
+    const { items } = await repo.list(owner, table)
+    if (isNameTaken(name, { siblings: items, selfId: id }))
+      throw new CompaniesError('companies.view_name_taken')
+  }
+  await countChange(env, { tenantId: company.tenantId, area: 'views', limit })
+
   const at = new Date().toISOString()
   if (!(await repo.update(owner, { id, table, name, state: input.state, at })))
     // Deleted meanwhile, or another view of the table holds the name.

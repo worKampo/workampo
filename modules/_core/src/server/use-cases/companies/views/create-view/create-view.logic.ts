@@ -64,9 +64,10 @@ export async function createView(
   const request = { idempotencyKey, bodyHash }
   const created = await repo.create(owner, { table, name, state, cap, at, request })
   if (created) return created
-  // The same request sent twice at once lost to itself, or another one took the name or the last place.
+  // The same request sent twice at once lost to itself, another one took the name or the last place, or the
+  // caller left the company meanwhile.
   const twin = await replay()
   if (twin) return twin
 
-  throw new CompaniesError((await refusal()) ?? 'companies.view_name_taken')
+  throw new CompaniesError((await refusal()) ?? 'companies.not_found')
 }

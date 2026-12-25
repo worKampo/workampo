@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { addMember, type Company, ownCompany } from '../../units/units.test-support'
+import { viewRepo } from '../view.d1.repo'
 import { shardMemberWritesRepo } from './shard-member-writes.d1.repo'
 
 // Ticket #356, E9: the cleanup that ends a removal (`finishRemoval`) also deletes the person's saved views and last
@@ -114,6 +115,32 @@ describe('shardMemberRepo.finishRemoval, the views', () => {
 
     expect(await statusOf(ana.memberId)).toBe('leaving')
     expect(await viewsOf(ana)).toEqual(ALL)
+  })
+
+  it('@id:companies-356-9 a view being saved or used while they leave is not kept once they are gone', async () => {
+    const { company, ana, bea, repo, cleanup } = await northwindWithAna()
+    const inFlight = await viewRepo(env, 'shard-1')
+    const saved = {
+      table: 'core.units' as const,
+      name: 'Tarde',
+      state: { q: '', sort: 'name', hidden: [], pageSize: 50 as const, f: {} },
+      cap: 20,
+      at: LATER,
+    }
+    const write = async ({ memberId }: Member) => {
+      const owner = { tenantId: company.id, memberId }
+      const request = { idempotencyKey: crypto.randomUUID(), bodyHash: 'hash' }
+
+      return {
+        saved: Boolean(await inFlight.create(owner, { ...saved, request })),
+        used: await inFlight.use(owner, { table: 'core.units', view: 'off', at: LATER }),
+      }
+    }
+    await repo.finishRemoval(cleanup)
+
+    expect(await write(ana)).toEqual({ saved: false, used: false })
+    expect(await viewsOf(ana)).toEqual(NONE)
+    expect(await write(bea)).toEqual({ saved: true, used: true })
   })
 
   it('@id:companies-356-9 called for another company it deletes nothing', async () => {

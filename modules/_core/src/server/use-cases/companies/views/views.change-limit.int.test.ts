@@ -47,6 +47,22 @@ describe('the limit of changes of the views', () => {
     expect((await listed(api)).items).toEqual([view])
   })
 
+  it('@id:companies-356-3 a name another view holds is refused without counting', async () => {
+    const { api, owner, company } = await northwindViews()
+    const view = await savedView(api, { name: 'Mis almacenes' })
+    await savedView(api, { name: 'Sedes' })
+    // What the two views already counted, and one more change.
+    const last = apiOf(owner, company, { changes: 3 })
+
+    await expectProblem(await last.update(view.id, { name: 'sedes' }), {
+      status: 409,
+      code: 'companies.view_name_taken',
+    })
+
+    expect((await last.update(view.id, { name: 'Almacenes' })).status).toBe(200)
+    await expectProblem(await last.update(view.id, { name: 'Otra' }), OVER)
+  })
+
   it('@id:companies-356-1 it is one for the whole company, and another company has its own', async () => {
     const [mine, other] = [
       await northwindViews({ changes: 1 }),
