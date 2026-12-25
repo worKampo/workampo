@@ -44,5 +44,7 @@ export default defineConfig({
   build: { assets: 'landing', inlineStylesheets: 'never' },
   // The CSP allows no inline script and no data: script, so nothing is inlined.
   // Tailwind only reads the app's tokens for the help (packages/ui).
-  vite: { plugins: [tailwindcss()], build: { assetsInlineLimit: 0 } },
+  // Vite's own CSS minifier joins `animation` and `animation-timeline` in one rule browsers refuse, and
+  // the landing stays still: esbuild leaves them apart.
+  vite: { plugins: [tailwindcss()], build: { assetsInlineLimit: 0, cssMinify: 'esbuild' } },
 })
