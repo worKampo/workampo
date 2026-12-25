@@ -174,7 +174,7 @@ test('@id:companies-74-21 an admin only of Sede Norte gets nobody of Sede Sur, A
 
   // Ticket #356 (E5): the saved views belong to a person, not to a unit. Carla has one in each table before anything is
   // asked, with her name in what it keeps, so that the check of the names at the end catches it in any answer.
-  const viewTables = ['core.units', 'core.history']
+  const viewTables = ['core.units', 'core.history', 'core.members']
   const viewsPath = `/api/t/${company.slug}/views`
   const viewState = { q: '', sort: 'name', hidden: [], pageSize: 50, f: {} }
   const viewsOf = async (api: APIRequestContext, table: string) => {
