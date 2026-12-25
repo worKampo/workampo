@@ -2,7 +2,7 @@ import { type SQL, type SQLWrapper, sql } from 'drizzle-orm'
 
 // The accented letters of the names of western Europe and of Romania, and Ł, Č, Š, Ž and Ø, composed (NFC), by the
 // letter they fold to. Both cases, since SQLite's lower() only knows ASCII. Not every letter: D1 nests at most 100
-// expressions and each letter here is one. With these 69 a search with every filter has room for 7 more.
+// expressions and each letter here is one. With these 70 a search with every filter has room for 6 more.
 const LETTERS: Record<string, string> = {
   a: 'áàâäãåăÁÀÂÄÃÅĂ',
   c: 'çčÇČ',
@@ -14,7 +14,7 @@ const LETTERS: Record<string, string> = {
   s: 'šșŠȘ',
   t: 'țȚ',
   u: 'úùûüÚÙÛÜ',
-  y: 'ýÿÝ',
+  y: 'ýÿÝŸ',
   z: 'žŽ',
 }
 

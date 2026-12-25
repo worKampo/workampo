@@ -25,7 +25,7 @@ const search = async (q: string) =>
 describe('foldedColumn and foldedText', () => {
   beforeAll(async () => {
     await env.DB_SHARD_1.exec(
-      "CREATE TABLE fold_sql_people (id INTEGER PRIMARY KEY, name TEXT); INSERT INTO fold_sql_people VALUES (1,'Álvaro Ñíguez'),(2,'alba'),(3,'ZOË'),(4,'Иван'),(5,'Bea'),(6,NULL),(7,'Łukasz Čech'),(8,'Ștefan Øster')",
+      "CREATE TABLE fold_sql_people (id INTEGER PRIMARY KEY, name TEXT); INSERT INTO fold_sql_people VALUES (1,'Álvaro Ñíguez'),(2,'alba'),(3,'ZOË'),(4,'Иван'),(5,'Bea'),(6,NULL),(7,'Łukasz Čech'),(8,'Ștefan Øster'),(9,'Yvonne')",
     )
   })
 
@@ -42,6 +42,8 @@ describe('foldedColumn and foldedText', () => {
     ['ČECH', [7]],
     ['łukasz', [7]],
     ['stefan ø', [8]],
+    ['ÿVONNE', [9]],
+    ['ŸVONNE', [9]],
     // Another script matches itself.
     ['Иван', [4]],
     ['nobody', []],
@@ -50,11 +52,11 @@ describe('foldedColumn and foldedText', () => {
   })
 
   it('@id:companies-410-12 folds the column and the typed text to the same letters', async () => {
-    const typed = 'ÁÀÂÄÃÅĂÇČÉÈÊËÍÌÎÏŁÑÓÒÔÖÕØŠȘȚÚÙÛÜÝŽáàâäãåăçčéèêëíìîïłñóòôöõøšșțúùûüýÿž'
+    const typed = 'ÁÀÂÄÃÅĂÇČÉÈÊËÍÌÎÏŁÑÓÒÔÖÕØŠȘȚÚÙÛÜÝŸŽáàâäãåăçčéèêëíìîïłñóòôöõøšșțúùûüýÿž'
     const [row] = await db.select({ folded: foldedColumn(sql`${typed}`).as('folded') }).from(people)
 
     expect(row?.folded).toBe(
-      'aaaaaaacceeeeiiiilnoooooosstuuuuyzaaaaaaacceeeeiiiilnoooooosstuuuuyyz',
+      'aaaaaaacceeeeiiiilnoooooosstuuuuyyzaaaaaaacceeeeiiiilnoooooosstuuuuyyz',
     )
     expect(foldedText(typed)).toBe(row?.folded)
   })
@@ -65,6 +67,6 @@ describe('foldedColumn and foldedText', () => {
       .from(people)
       .orderBy(...listOrderBy('name', { columns: { name: { column: name } }, id: people.id }))
 
-    expect(rows.map(({ id }) => id)).toEqual([2, 1, 5, 7, 8, 3, 4, 6])
+    expect(rows.map(({ id }) => id)).toEqual([2, 1, 5, 7, 8, 9, 3, 4, 6])
   })
 })
