@@ -915,7 +915,7 @@ Rule: Estructura se dibuja como un árbol sin cabeceras ni columnas, igual en es
     Then sale el tooltip «Guardar · Enter»
     And con el foco del teclado en ✕ sale «Descartar cambios · Esc»
 
-@wip(#396)
+@issue(#396)
 Rule: Las tablas principales de una página tienen vistas predefinidas: cada cifra es una vista, y un botón de vistas dice cuál está activa y si tiene cambios
 # Estructura tiene cuatro: «Unidades activas» (la de inicio), «Unidades sin administrador» (solo para quien ve esa cifra), «Unidades desactivadas» y «Todas las unidades». El Historial tiene una, «Todos los cambios».
 
