@@ -43,7 +43,8 @@ function undoOf<Row>({
 
     return { label, next: { ...undone, f: own } }
   }
-  if (searching) return { label: labels.clearSearch, next: undone }
+  if (searching)
+    return { label: kept === '' ? labels.clearSearch : labels.clearSearchBackToView, next: undone }
   if (filtering) {
     const label = viewHasFilters ? labels.backToViewFilters : labels.clearFiltersEmpty
 

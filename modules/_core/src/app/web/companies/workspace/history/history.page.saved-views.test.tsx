@@ -35,10 +35,13 @@ function open({
     historyApi(() => page(entries(2)), asked),
     views,
   )
-  const { router } = renderApp({ path: `/c/northwind/history${search}`, answer: api.answer })
+  const { router, queryClient } = renderApp({
+    path: `/c/northwind/history${search}`,
+    answer: api.answer,
+  })
   const address = () => Object.fromEntries(new URLSearchParams(router.state.location.searchStr))
 
-  return { ...api, lists: asked, address }
+  return { ...api, router, queryClient, lists: asked, address }
 }
 
 const opened = () => screen.findByRole('button', { name: /Cambios de estructura/ })
@@ -72,6 +75,25 @@ describe('the saved views of Historial', () => {
     await screen.findByRole('heading', { level: 1, name: 'Historial' })
     await waitFor(() => expect(lists.length).toBeGreaterThan(0))
     expect(lists.at(-1)?.get('f.area')).toBeNull()
+  })
+
+  it('@id:companies-356-6 coming back when the saved views fail opens with the ones it had', async () => {
+    let broken = false
+    const { lists, router, queryClient } = open({
+      items: [UNITS_OLDEST],
+      last: 'mine',
+      fails: () => (broken ? 'api.unknown' : undefined),
+    })
+    await opened()
+    await router.navigate({ to: '/c/$slug/structure', params: { slug: 'northwind' } })
+    await screen.findByRole('heading', { level: 1, name: 'Estructura' })
+    broken = true
+    await queryClient.invalidateQueries({ refetchType: 'none' })
+
+    await router.navigate({ to: '/c/$slug/history', params: { slug: 'northwind' } })
+
+    await opened()
+    expect(new Set(lists.map((query) => query.get('f.area')))).toEqual(new Set(['core.units']))
   })
 
   it('without the saved views the history opens all the same', async () => {

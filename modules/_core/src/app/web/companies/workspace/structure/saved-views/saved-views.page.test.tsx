@@ -28,10 +28,20 @@ const AREAS = {
 
 function open({
   search = '',
+  hold = async () => {},
   ...views
-}: { search?: string } & NonNullable<Parameters<typeof withViewsApi>[1]> = {}) {
+}: { search?: string; hold?: (method: string) => Promise<void> } & NonNullable<
+  Parameters<typeof withViewsApi>[1]
+> = {}) {
   const api = withViewsApi(structureApi(), views)
-  const { router } = renderApp({ path: `/c/northwind/structure${search}`, answer: api.answer })
+  const { router } = renderApp({
+    path: `/c/northwind/structure${search}`,
+    answer: async (request) => {
+      await hold(request.method)
+
+      return api.answer(request)
+    },
+  })
   const address = () => Object.fromEntries(new URLSearchParams(router.state.location.searchStr))
   const sent = (method: string) => api.asked.filter((each) => each.method === method)
 
@@ -125,6 +135,41 @@ describe('the saved views of Estructura', () => {
     const [first, second] = sent('POST').map((each) => each.key)
     expect(first).toBeTruthy()
     expect(second).toBe(first)
+  })
+
+  it('@id:companies-356-1 a save that ends does not change the key of another on its way: its retry is the same request', async () => {
+    const waiting: (() => void)[] = []
+    let refused = false
+    const { sent } = open({
+      search: '?f.kind=area',
+      hold: (method) =>
+        method === 'POST' ? new Promise((resolve) => waiting.push(resolve)) : Promise.resolve(),
+      fails: (method) => (method === 'POST' && refused ? 'api.unknown' : undefined),
+    })
+    await unit('Almacén Norte')
+    await choose('Guardar vista…')
+    const first = await nameIt('Una')
+    await waitFor(() => expect(waiting).toHaveLength(1))
+    await userEvent.click(within(first).getByRole('button', { name: 'Cancelar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await choose('Guardar vista…')
+    const second = await nameIt('Otra')
+    await waitFor(() => expect(waiting).toHaveLength(2))
+
+    waiting[0]?.()
+    await waitFor(() => expect(sent('GET')).toHaveLength(2))
+    refused = true
+    waiting[1]?.()
+    await waitFor(() => expect(within(second).getByRole('textbox').ariaInvalid).toBe('true'))
+    refused = false
+    await userEvent.click(within(second).getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => expect(waiting).toHaveLength(3))
+    waiting[2]?.()
+
+    await waitFor(() => expect(sent('POST')).toHaveLength(3))
+    const [una, otra, again] = sent('POST').map((each) => each.key)
+    expect(again).toBe(otra)
+    expect(again).not.toBe(una)
   })
 
   it('@id:companies-356-4 a view that is already gone from another device leaves the menu', async () => {

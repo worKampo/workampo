@@ -24,7 +24,11 @@ export function useCreateView(at: ViewsOf) {
               input: { ...input, table: at.table },
               idempotencyKey,
             }),
-          after: (views, view) => ({ ...views, items: [...views.items, view] }),
+          // A retry may answer with a view the list already has.
+          after: (views, view) => ({
+            ...views,
+            items: [...views.items.filter(({ id }) => id !== view.id), view],
+          }),
         },
       ),
   })

@@ -147,6 +147,20 @@ it('@id:companies-356-2 an emoji is one character of the 40, also the last one',
   expect(says('40 / 40')).toBe(true)
 })
 
+it('@id:companies-356-2 a letter and its accent put as two characters are one, as the server counts them', async () => {
+  await mountSaved({ q: 'ana' })
+  const { field, type, says } = await saving()
+
+  type('e\u0301'.repeat(40))
+  expect(says('40 / 40')).toBe(true)
+  expect(field.value).toBe('\u00e9'.repeat(40))
+
+  type(`${'a'.repeat(38)}z`)
+  put(field, { at: 38, text: 'e\u0301' })
+  expect(field.value).toBe(`${'a'.repeat(38)}\u00e9z`)
+  expect(field.selectionEnd).toBe(39)
+})
+
 it('@id:companies-356-2 what is refused after its dialog was left is told apart, once no other is open', async () => {
   const { save, done, failed } = await mountSaved({ q: 'ana' })
   let answer = () => {}

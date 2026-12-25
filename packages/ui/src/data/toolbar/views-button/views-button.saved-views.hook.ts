@@ -13,7 +13,8 @@ export type SavedViewQuestion = { kind: 'save' | 'rename' | 'remove'; view: List
 
 type Done = Parameters<SavedViewActions['onDone']>[0]
 type Told = { done: Done } | { error: string }
-type Saved = { id: string; state: ListSnapshot }
+// `from`: the view the table was in when it was sent.
+type Saved = { id: string; state: ListSnapshot; from: string | undefined }
 
 export type SavingViews = ReturnType<typeof useSavedViews>
 
@@ -33,22 +34,30 @@ export function useSavedViews<Row>({
 }) {
   const [question, setQuestion] = useState<SavedViewQuestion>()
   const asked = useRef(question)
-  const [told, setTold] = useState<Told>()
+  const [told, setTold] = useState<Told[]>([])
   const [saved, setSaved] = useState<Saved>()
+  // The view the person is in. One that is gone leaves the table at home, which nobody chose.
+  const chosen = useRef(state.view)
+  useEffect(() => {
+    if (state.view !== undefined || config.views?.some(({ id }) => id === chosen.current))
+      chosen.current = state.view
+  }, [state.view, config])
 
   // Said once its dialog is gone: a modal one covers whatever is told while it is open.
   useEffect(() => {
     asked.current = question
-    if (!told || question) return
-    setTold(undefined)
-    if ('error' in told) actions?.onFailed(told.error)
-    else actions?.onDone(told.done)
+    if (told.length === 0 || question) return
+    setTold([])
+    // The errors last: the app may show one notice at a time.
+    for (const each of told) if ('done' in each) actions?.onDone(each.done)
+    for (const each of told) if ('error' in each) actions?.onFailed(each.error)
   }, [told, question, actions])
 
   // What was saved becomes the current view when the app hands it back, unless the person has moved on meanwhile.
   useEffect(() => {
     const own = saved && config.views?.find(({ id }) => id === saved.id)
     if (!saved || !own) return
+    if (chosen.current !== saved.from) return setSaved(undefined)
     if (isListEdited(config, { ...saved.state, view: own.id, page: 1 })) return
     setSaved(undefined)
     if (!isListEdited(config, { ...state, view: own.id }))
@@ -60,12 +69,12 @@ export function useSavedViews<Row>({
   const finish = (done: Done, result: SaveResult) => {
     const here = question !== undefined && asked.current === question
     if (!result.ok) {
-      if (!here) setTold({ error: result.error })
+      if (!here) setTold((waiting) => [...waiting, { error: result.error }])
 
       return result.error
     }
     if (here) setQuestion(undefined)
-    setTold({ done })
+    setTold((waiting) => [...waiting, { done }])
 
     return undefined
   }
@@ -79,7 +88,7 @@ export function useSavedViews<Row>({
       if (!actions || !view) return
       const kept = snapshotOf(state)
       const result = await actions.update({ id: view.id, state: kept })
-      if (result.ok) setSaved({ id: view.id, state: kept })
+      if (result.ok) setSaved({ id: view.id, state: kept, from: state.view })
       finish('saved', result)
     },
     // The answer of the dialog of the name.
@@ -89,14 +98,14 @@ export function useSavedViews<Row>({
         return finish('renamed', await actions.update({ id: question.view.id, name }))
       const kept = snapshotOf(state)
       const result = await actions.save({ name, state: kept })
-      if (result.ok) setSaved({ id: result.id, state: kept })
+      if (result.ok) setSaved({ id: result.id, state: kept, from: state.view })
 
       return finish('saved', result)
     },
     remove: async () => {
       if (!actions || !question) return undefined
       const result = await actions.remove(question.view.id)
-      if (result.ok) onStateChange(defaultListState(config))
+      if (result.ok && chosen.current === question.view.id) onStateChange(defaultListState(config))
 
       return finish('deleted', result)
     },

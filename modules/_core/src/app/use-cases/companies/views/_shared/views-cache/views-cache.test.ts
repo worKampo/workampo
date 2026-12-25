@@ -6,6 +6,7 @@ import { viewsQueryKey } from '../../../_api/view-query-keys'
 import { useCreateView } from '../../create-view/create-view.hook'
 import { useDeleteView } from '../../delete-view/delete-view.hook'
 import { useUpdateView } from '../../update-view/update-view.hook'
+import { useRememberView } from '../../use-view/use-view.hook'
 
 const AT = { slug: 'northwind', table: 'core.units' } as const
 const KEY = viewsQueryKey(AT)
@@ -81,4 +82,56 @@ it('@id:companies-356-1 the same person gets the list as the API has it after a 
   await waitFor(() =>
     expect(queryClient.getQueryData(KEY)).toEqual({ ...listOf('Al día'), last: 'mine' }),
   )
+})
+
+it('@id:companies-356-1 a list read before another change does not undo it: it is read again', async () => {
+  let reads = 0
+  const { wrapper, queryClient } = hookWrapper(({ method }) => {
+    if (method !== 'GET') return Response.json({ id: 'new', name: 'De Ana', state: STATE })
+    reads += 1
+    // Another change is confirmed while the first list is on its way.
+    if (reads === 1) queryClient.setQueryData(KEY, listOf('Con las dos'))
+
+    return Response.json(listOf(reads === 1 ? 'Solo la primera' : 'Con las dos'))
+  })
+  queryClient.setQueryData(ME, ANA)
+  queryClient.setQueryData(KEY, listOf('De Ana'))
+  const { result } = renderHook(useChanges, { wrapper })
+
+  await act(() => save(result.current))
+
+  expect(queryClient.getQueryData(KEY)).toEqual(listOf('Con las dos'))
+})
+
+it('@id:companies-356-1 a view the list already has is not there twice when the list cannot be read', async () => {
+  const { wrapper, queryClient } = hookWrapper(({ method }) =>
+    method === 'GET' ? failure() : Response.json({ id: 'De Ana', name: 'De Ana', state: STATE }),
+  )
+  queryClient.setQueryData(ME, ANA)
+  queryClient.setQueryData(KEY, listOf('De Ana'))
+  const { result } = renderHook(useChanges, { wrapper })
+
+  await act(() => save(result.current))
+
+  expect(queryClient.getQueryData(KEY)).toEqual(listOf('De Ana'))
+})
+
+it('@id:companies-356-6 the view one person chose is not kept for the next one, though it waited its turn', async () => {
+  const { wrapper, queryClient, sent } = hookWrapper(() => {
+    // Ana leaves and Bea signs in while the first one is on its way.
+    queryClient.setQueryData(ME, BEA)
+
+    return new Response(null, { status: 204 })
+  })
+  queryClient.setQueryData(ME, ANA)
+  queryClient.setQueryData(KEY, listOf('De Ana'))
+  const { result } = renderHook(() => useRememberView(AT), { wrapper })
+
+  await act(async () => {
+    result.current('off')
+    result.current('all')
+    await new Promise((resolve) => setTimeout(resolve, 20))
+  })
+
+  expect(sent).toHaveLength(1)
 })

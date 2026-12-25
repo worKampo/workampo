@@ -21,13 +21,13 @@ type DialogProps = {
 // By character, as the server counts them: an emoji is one.
 const characters = (text: string) => Array.from(text)
 
-// The name with what fits of the text just put in it, which ends at the caret: what was after it is never lost. Not
-// `maxLength`, which counts an emoji as two.
+// The name, its accents as the server counts them, with what fits of the text just put in it, which ends at the caret:
+// what was after it is never lost. Not `maxLength`, which counts an emoji as two.
 function fitName(input: HTMLInputElement) {
   const caret = input.selectionEnd ?? input.value.length
-  const after = input.value.slice(caret)
+  const after = input.value.slice(caret).normalize('NFC')
   const room = Math.max(0, NAME_MAX - characters(after).length)
-  const before = characters(input.value.slice(0, caret)).slice(0, room).join('')
+  const before = characters(input.value.slice(0, caret).normalize('NFC')).slice(0, room).join('')
   const name = before + after
   if (name !== input.value) {
     input.value = name

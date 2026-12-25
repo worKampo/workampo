@@ -58,8 +58,9 @@ export const useSavedViewsConfig = <Row>(
 export const openingSearch = (address: Search, last: string | null | undefined): Search =>
   last && Object.values(address).every((value) => value === undefined) ? { view: last } : address
 
-// The table's sizes are the API's (25, 50 and 100): the list types them as any number.
-const kept = (state: ListSnapshot) => state as ViewState
+// The sizes are the API's (the list types them as any number); the filters, in one order: the same view, the same request.
+const kept = (state: ListSnapshot) =>
+  ({ ...state, f: Object.fromEntries(Object.entries(state.f).sort()) }) as ViewState
 
 // What the views button does, through the API, and what the person is told of it.
 function useViewActions(
@@ -86,13 +87,15 @@ function useViewActions(
   return {
     full: views.full,
     save: async ({ name, state }) => {
-      const signature = JSON.stringify([at, name, state])
+      const input = { name, state: kept(state) }
+      const signature = JSON.stringify([at, input])
       if (attempt.current.signature !== signature)
         attempt.current = { signature, key: crypto.randomUUID() }
+      const tried = attempt.current
       try {
-        const input = { name, state: kept(state) }
-        const { id } = await create({ input, idempotencyKey: attempt.current.key })
-        attempt.current = { signature: '', key: '' }
+        const { id } = await create({ input, idempotencyKey: tried.key })
+        // Another save may be on its way with its own.
+        if (attempt.current === tried) attempt.current = { signature: '', key: '' }
 
         return { ok: true, id }
       } catch (error) {

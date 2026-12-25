@@ -10,8 +10,11 @@ export type ViewsOf = { slug: string; table: ViewTable }
 type Session = { client: ApiClient; queryClient: QueryClient }
 
 // Whose views the cache holds now.
-const personOf = ({ client, queryClient }: Session) =>
+export const personOf = ({ client, queryClient }: Session) =>
   queryClient.getQueryData(meQueryOptions(client).queryKey)?.id
+
+const changesOf = ({ queryClient }: Session, at: ViewsOf) =>
+  queryClient.getQueryState(viewsQueryKey(at))?.dataUpdateCount
 
 export function changeViews(
   queryClient: QueryClient,
@@ -37,10 +40,13 @@ export async function sendChange<Sent>(
 ) {
   const person = personOf(session)
   // Which view is in use stays as the table has it: its own request may still be on its way.
-  const refresh = async (known: (views: SavedViews) => SavedViews) => {
+  const refresh = async (known: (views: SavedViews) => SavedViews): Promise<void> => {
+    const changes = changesOf(session, at)
     const fresh = await listViews(session.client, at).catch(() => undefined)
     // A late answer after another sign-in must not put one person's views among the next one's.
     if (personOf(session) !== person) return
+    // Read before another change that is already here: it may not have it.
+    if (fresh && changesOf(session, at) !== changes) return refresh(known)
     changeViews(session.queryClient, {
       at,
       change: (views) => (fresh ? { ...fresh, last: views.last } : known(views)),
