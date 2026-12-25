@@ -70,7 +70,9 @@ const structureRoute = createRoute({
     ],
   },
   // The query's code loads with the page, not with the shell.
-  loader: async ({ context, params }) => {
+  loader: async ({ context, params, cause }) => {
+    // The list's search, filters and view are in the address: each change of them asks for nothing.
+    if (cause === 'stay') return
     const { unitsQueryOptions } = await import(
       '#app/use-cases/companies/units/list-units/list-units.hook'
     )

@@ -62,6 +62,7 @@ export function useHistoryListConfig({
       noun: {
         one: t('list.noun_singular'),
         many: t('list.noun_plural'),
+        all: t('list.noun_all'),
         none: filtered ? t('list.none_filtered') : texts.none,
       },
       rowId: (entry) => entry.id,

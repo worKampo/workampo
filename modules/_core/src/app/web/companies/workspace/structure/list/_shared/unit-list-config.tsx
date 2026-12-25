@@ -19,6 +19,12 @@ const UNITS_SPEC = defineList({
   },
 })
 
+type ViewOf = {
+  id: 'active' | 'no-admin' | 'off' | 'all'
+  name: string
+  set: Record<string, string[]>
+}
+
 type Handlers = {
   onOpen: (id: string) => void
   onAddInside: (id: string) => void
@@ -27,7 +33,7 @@ type Handlers = {
   onReactivate: (id: string) => void
 }
 
-// The list's declaration: how each unit of the tree is drawn, the filters and the figures, from the answer of the
+// The list's declaration: how each unit of the tree is drawn, the filters and the views, from the answer of the
 // API and the person's scope.
 export function useUnitListConfig(units: UnitList, handlers: Handlers): ListConfig<UnitRow> {
   const { t } = useTranslation('structure')
@@ -41,6 +47,19 @@ export function useUnitListConfig(units: UnitList, handlers: Handlers): ListConf
     for (const row of units.items) {
       if (row.parentId) inside.set(row.parentId, (inside.get(row.parentId) ?? 0) + 1)
     }
+    const values = {
+      active: units.counts.active,
+      'no-admin': units.counts.noAdmin,
+      off: units.counts.off,
+      all: units.counts.all,
+    }
+    const view = ({ id, name, set }: ViewOf) => ({
+      id,
+      label: name,
+      set,
+      fig: name,
+      value: values[id],
+    })
     const config: ListConfig<UnitRow> = {
       spec: UNITS_SPEC,
       noun: {
@@ -86,36 +105,22 @@ export function useUnitListConfig(units: UnitList, handlers: Handlers): ListConf
             ]
           : []),
       ],
-      figures: [
-        {
-          id: 'active',
-          label: t('list.figure_active'),
-          set: { state: ['active'] },
-          value: units.counts.active,
-        },
+      // Each one is a figure too, with the number the API counts.
+      views: [
+        view({ id: 'active', name: t('list.figure_active'), set: { state: ['active'] } }),
         ...(sees
           ? [
-              {
+              view({
                 id: 'no-admin',
-                label: t('list.figure_no_admin'),
+                name: t('list.figure_no_admin'),
                 set: { state: ['active'], admin: ['without'] },
-                value: units.counts.noAdmin,
-              },
+              }),
             ]
           : []),
-        {
-          id: 'off',
-          label: t('list.figure_off'),
-          set: { state: ['off'] },
-          value: units.counts.off,
-        },
-        {
-          id: 'all',
-          label: t('list.figure_all'),
-          set: { state: ['all'] },
-          value: units.counts.all,
-        },
+        view({ id: 'off', name: t('list.figure_off'), set: { state: ['off'] } }),
+        view({ id: 'all', name: t('list.figure_all'), set: { state: ['all'] } }),
       ],
+      startView: 'active',
       tree: {
         parent: (row) => row.parentId,
         label: t('list.tree_label', {
