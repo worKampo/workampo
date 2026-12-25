@@ -8,6 +8,7 @@ const SEEN_RATIO = 0.55
 languageSelect('')
 
 const copy = document.querySelector<HTMLButtonElement>('[data-copy]')
+let restoring: number | undefined
 copy?.addEventListener('click', async () => {
   const { copy: address = '', copied = '', label = '' } = copy.dataset
   try {
@@ -16,8 +17,10 @@ copy?.addEventListener('click', async () => {
     // The address is on screen, as a link, to select by hand.
     return
   }
+  // An earlier copy's timer never takes the last one's notice away, two clicks in a row included.
+  clearTimeout(restoring)
   copy.textContent = copied
-  setTimeout(() => {
+  restoring = window.setTimeout(() => {
     copy.textContent = label
   }, COPIED_MS)
 })
