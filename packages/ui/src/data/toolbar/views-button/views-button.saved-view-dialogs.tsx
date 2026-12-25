@@ -20,6 +20,23 @@ type DialogProps = {
 
 // By character, as the server counts them: an emoji is one.
 const characters = (text: string) => Array.from(text)
+
+// The name with what fits of the text just put in it, which ends at the caret: what was after it is never lost. Not
+// `maxLength`, which counts an emoji as two.
+function fitName(input: HTMLInputElement) {
+  const caret = input.selectionEnd ?? input.value.length
+  const after = input.value.slice(caret)
+  const room = Math.max(0, NAME_MAX - characters(after).length)
+  const before = characters(input.value.slice(0, caret)).slice(0, room).join('')
+  const name = before + after
+  if (name !== input.value) {
+    input.value = name
+    input.setSelectionRange(before.length, before.length)
+  }
+
+  return name
+}
+
 const compared = (name: string) => name.trim().normalize('NFC').toLocaleLowerCase()
 
 // The name of a new view, or the new name of one.
@@ -86,11 +103,9 @@ function NameDialog({
               ref={input}
               required
               autoComplete="off"
-              // The browser counts an emoji as two. It refuses what does not fit, instead of losing the end.
-              maxLength={NAME_MAX + name.length - characters(name).length}
               value={name}
               onChange={(event) => {
-                setName(characters(event.target.value).slice(0, NAME_MAX).join(''))
+                setName(fitName(event.target))
                 setError(undefined)
               }}
             />

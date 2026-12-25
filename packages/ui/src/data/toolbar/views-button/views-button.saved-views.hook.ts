@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ListSnapshot, ListView, ResolvedListConfig } from '../../config/_shared/list-config'
 import type { ListState, SavedViewActions, SaveResult } from '../../data-list/data-list.types'
 import {
@@ -12,6 +12,7 @@ import {
 export type SavedViewQuestion = { kind: 'save' | 'rename' | 'remove'; view: ListView }
 
 type Done = Parameters<SavedViewActions['onDone']>[0]
+type Told = { done: Done } | { error: string }
 type Saved = { id: string; state: ListSnapshot }
 
 export type SavingViews = ReturnType<typeof useSavedViews>
@@ -31,15 +32,18 @@ export function useSavedViews<Row>({
   view: ListView | undefined
 }) {
   const [question, setQuestion] = useState<SavedViewQuestion>()
-  const [done, setDone] = useState<Done>()
+  const asked = useRef(question)
+  const [told, setTold] = useState<Told>()
   const [saved, setSaved] = useState<Saved>()
 
   // Said once its dialog is gone: a modal one covers whatever is told while it is open.
   useEffect(() => {
-    if (!done || question) return
-    setDone(undefined)
-    actions?.onDone(done)
-  }, [done, question, actions])
+    asked.current = question
+    if (!told || question) return
+    setTold(undefined)
+    if ('error' in told) actions?.onFailed(told.error)
+    else actions?.onDone(told.done)
+  }, [told, question, actions])
 
   // What was saved becomes the current view when the app hands it back, unless the person has moved on meanwhile.
   useEffect(() => {
@@ -51,12 +55,17 @@ export function useSavedViews<Row>({
       onStateChange({ ...viewState(config, own), page: state.page })
   }, [saved, config, state, onStateChange])
 
-  // The text that says why it did not work, if it did not.
-  const finish = (what: Done, result: SaveResult) => {
-    if (!result.ok) return result.error
-    // Only its own dialog: the person may have left it meanwhile and opened another.
-    setQuestion((current) => (current === question ? undefined : current))
-    setDone(what)
+  // The text that says why it did not work, if it did not. The person may have left its dialog meanwhile, and opened
+  // another: that one stays, and an error with no dialog of its own is told apart.
+  const finish = (done: Done, result: SaveResult) => {
+    const here = question !== undefined && asked.current === question
+    if (!result.ok) {
+      if (!here) setTold({ error: result.error })
+
+      return result.error
+    }
+    if (here) setQuestion(undefined)
+    setTold({ done })
 
     return undefined
   }

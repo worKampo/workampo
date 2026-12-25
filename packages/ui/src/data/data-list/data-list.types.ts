@@ -24,11 +24,12 @@ export type SavedViewActions = {
   // They can save no more of this table.
   full: boolean
   save: (view: { name: string; state: ListSnapshot }) => Promise<SaveResult>
-  // «Guardar cambios» has no dialog to say in why it failed: the app says it.
   update: (view: { id: string; name?: string; state?: ListSnapshot }) => Promise<SaveResult>
   remove: (id: string) => Promise<SaveResult>
   // Once it is done and its dialog is gone: where the app says so.
   onDone: (what: 'saved' | 'renamed' | 'deleted') => void
+  // Why it failed, when no dialog can say it: «Guardar cambios» has none, and the person may have left the others.
+  onFailed: (error: string) => void
 }
 
 // Every text comes from the app: the package has no Spanish of its own. A text that takes a number or a name is a function.

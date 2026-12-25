@@ -108,11 +108,7 @@ function useViewActions(
 
         return { ok: true, id }
       } catch (error) {
-        const result = failed(error)
-        // Only the name is asked in a dialog, which says it there.
-        if (!result.ok && name === undefined) toast({ tone: 'error', text: result.error })
-
-        return result
+        return failed(error)
       }
     },
     remove: async (id) => {
@@ -125,6 +121,7 @@ function useViewActions(
       }
     },
     onDone: (what) => toast({ tone: 'success', text: done[what] }),
+    onFailed: (text) => toast({ tone: 'error', text }),
   }
 }
 

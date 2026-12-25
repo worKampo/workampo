@@ -18,6 +18,17 @@ const TAKEN = 'Ya hay una vista con ese nombre'
 
 const saving = () => openNameDialog('Guardar vista…', 'Guardar vista')
 const renaming = () => openNameDialog('Renombrar vista…', 'Renombrar vista')
+// Text typed or pasted at a place of the field, as the browser leaves it: the caret after it.
+function put(field: HTMLInputElement, { at, text }: { at: number; text: string }) {
+  field.setRangeText(text, at, at, 'end')
+  const { value, selectionEnd } = field
+  // React hears a change only of a value set from outside its own setter.
+  const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
+  set?.call(field, value)
+  field.setSelectionRange(selectionEnd, selectionEnd)
+  fireEvent.input(field)
+}
+
 const named = (name: string) => screen.queryByRole('button', { name: `Vista: ${name}` })
 
 it('@id:companies-356-1 saves the table as it is, with the name typed: the new view is the current one, with no changes', async () => {
@@ -103,17 +114,62 @@ it('@id:companies-356-2 the counter says how many of the 40 characters are used,
   for (const [{ name }] of save.mock.calls) expect(Array.from(name).length).toBeLessThan(41)
 })
 
-it('@id:companies-356-2 the counter describes the field, and a full name takes no more, so its end is not lost', async () => {
+it('@id:companies-356-2 the counter describes the field, and a full name takes no more, in its middle neither, so its end is not lost', async () => {
   await mountSaved({ q: 'ana' })
   const { dialog, field, type } = await saving()
   type('a'.repeat(40))
 
-  expect(field.maxLength).toBe(40)
   const described = field.getAttribute('aria-describedby')?.split(' ') ?? []
   expect(described).toContain(within(dialog).getByText('40 / 40').id)
-  // The browser counts an emoji as two: with one, the limit still leaves room for 40 characters.
-  type(`📦${'a'.repeat(38)}`)
-  expect(field.maxLength).toBe(41)
+
+  type(`${'a'.repeat(38)}yz`)
+  put(field, { at: 2, text: 'b' })
+  expect(field.value).toBe(`${'a'.repeat(38)}yz`)
+  expect(field.selectionEnd).toBe(2)
+  // What fits of a pasted text goes in, and the end stays.
+  type(`${'a'.repeat(36)}yz`)
+  put(field, { at: 1, text: '📦漢字' })
+  expect(field.value).toBe(`a📦漢${'a'.repeat(35)}yz`)
+  expect(field.selectionEnd).toBe(4)
+})
+
+it('@id:companies-356-2 an emoji is one character of the 40, also the last one', async () => {
+  await mountSaved({ q: 'ana' })
+  const { field, type, says } = await saving()
+
+  // jsdom does not apply `maxLength` as a browser does: there must be none, since it counts an emoji as two.
+  expect(field.maxLength).toBe(-1)
+  type('📦'.repeat(30))
+  expect(says('30 / 40')).toBe(true)
+  type('a'.repeat(39))
+  put(field, { at: 39, text: '📦' })
+  expect(field.value).toBe(`${'a'.repeat(39)}📦`)
+  expect(says('40 / 40')).toBe(true)
+})
+
+it('@id:companies-356-2 what is refused after its dialog was left is told apart, once no other is open', async () => {
+  const { save, done, failed } = await mountSaved({ q: 'ana' })
+  let answer = () => {}
+  save.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        answer = () => resolve({ ok: false, error: 'Sin conexión' })
+      }),
+  )
+  const first = await saving()
+  first.type('Mis almacenes')
+  first.confirm()
+  first.cancel()
+  await noDialog()
+  const second = await saving()
+
+  await act(async () => answer())
+
+  expect(second.says('Sin conexión')).toBe(false)
+  expect(failed).toEqual([])
+  second.cancel()
+  await waitFor(() => expect(failed).toEqual(['Sin conexión']))
+  expect(done).toEqual([])
 })
 
 it('@id:companies-356-1 a save that ends after its dialog was left does not close the one opened since', async () => {
@@ -180,7 +236,7 @@ for (const [what, name] of [
 
 it('@id:companies-356-2 what the server refuses is said in the same place, the dialog stays and nothing changes', async () => {
   const error = 'Has hecho muchos cambios seguidos'
-  const { writes, done } = await mountSaved({ q: 'ana' }, { error })
+  const { writes, done, failed } = await mountSaved({ q: 'ana' }, { error })
   const { dialog, field, type, confirm, says } = await saving()
 
   type('Mis almacenes')
@@ -192,6 +248,7 @@ it('@id:companies-356-2 what the server refuses is said in the same place, the d
   expect(says(error)).toBe(false)
   expect(writes).toEqual([])
   expect(done).toEqual([])
+  expect(failed).toEqual([])
 })
 
 it('@id:companies-356-3 «Guardar como nueva…» saves another view and leaves the first as it was', async () => {
