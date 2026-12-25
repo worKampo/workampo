@@ -4,6 +4,7 @@ export { deleteExpiredCounters } from './server/use-cases/_shared/rate-limit/del
 export { AccessError } from './server/use-cases/access/errors'
 export { mountProviderPages } from './server/use-cases/access/identity/provider-registry/provider-registry'
 export { requireSession } from './server/use-cases/access/require-session.middleware'
+export { accountLanguage } from './server/use-cases/access/session/account-language/account-language'
 export { consumeCopies } from './server/use-cases/companies/copies/consume-copies/consume-copies.logic'
 export { reconcileCopies } from './server/use-cases/companies/copies/reconcile-copies/reconcile-copies.logic'
 export { purgeCreationRequests } from './server/use-cases/companies/creation/purge-creation-requests/purge-creation-requests.logic'

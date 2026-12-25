@@ -1,11 +1,11 @@
-import { exports } from 'cloudflare:workers'
+import { env, exports } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
-import { ORIGIN } from './index.test-support'
+import { newSession, ORIGIN } from './index.test-support'
 
 // Ticket 438: how the Worker resolves the help's addresses. `/docs` and `/docs/bo` are shown in the
 // person's language; any other address under them leads to one of the two.
 
-const COOKIE = '__Host-help-lang'
+const COOKIE = '__Host-lang'
 
 type Asked = { acceptLanguage?: string | undefined; cookie?: string | undefined }
 
@@ -37,7 +37,7 @@ const CASES = [
   ['fr-FR,de;q=0.9', undefined, 'en'],
   [undefined, undefined, 'en'],
   ['../es, <script>es;q=abc', undefined, 'en'],
-  // The language the app shows comes first.
+  // The one chosen before signing in comes first.
   ['es-ES', `${COOKIE}=ca`, 'ca'],
   ['ca', `${COOKIE}=es`, 'es'],
   ['es-ES', `${COOKIE}=en`, 'en'],
@@ -50,7 +50,7 @@ const CASES = [
   ['es', `${COOKIE}=ca-ES`, 'es'],
   ['es', `${COOKIE}=../ca`, 'es'],
   ['es', `${COOKIE}=%E2%98%83`, 'es'],
-  ['es', '__Host-lang=ca', 'es'],
+  ['es', 'lang=ca', 'es'],
   ['es', `x${COOKIE}=ca`, 'es'],
   [undefined, `${COOKIE}=xx`, 'en'],
 ] as const
@@ -80,6 +80,57 @@ describe('@id:public-site-438-1 the help at its address, in the language of the 
   })
 })
 
+async function shownIn(path: string, asked: Asked) {
+  const response = await help(path, asked)
+  expect(response.status).toBe(200)
+  // The language is this person's: nobody else's cache may keep the page.
+  expect(response.headers.get('Cache-Control')).toBe('private, no-cache')
+
+  return (await response.text()).match(/<html[^>]*\slang="(\w+)"/)?.[1]
+}
+
+async function sessionIn(language: string) {
+  const token = await newSession()
+  const response = await exports.default.fetch(`${ORIGIN}/api/me`, {
+    method: 'PATCH',
+    headers: {
+      Origin: ORIGIN,
+      'Content-Type': 'application/json',
+      Cookie: `__Host-session=${token}`,
+    },
+    body: JSON.stringify({ language }),
+  })
+  expect(response.status).toBe(200)
+
+  return token
+}
+
+describe('the help in the language of the account', () => {
+  for (const path of PAGES) {
+    it.fails(`@id:public-site-438-8 with a session, ${path} is in the account’s, before the cookie and the browser`, async () => {
+      const cookie = `${COOKIE}=en; __Host-session=${await sessionIn('ca')}`
+
+      expect(await shownIn(path, { acceptLanguage: 'es-ES', cookie })).toBe('ca')
+    })
+
+    it.fails(`@id:public-site-438-9 with a session that is no longer valid, ${path} is in the cookie’s or the browser’s`, async () => {
+      const token = await sessionIn('ca')
+      await env.DB_GLOBAL.prepare(
+        "UPDATE core_sessions SET revoked_at = '2026-01-01T00:00:00.000Z' WHERE revoked_at IS NULL",
+      ).run()
+      const session = `__Host-session=${token}`
+
+      expect(await shownIn(path, { acceptLanguage: 'es', cookie: session })).toBe('es')
+      expect(
+        await shownIn(path, { acceptLanguage: 'es', cookie: `${session}; ${COOKIE}=en` }),
+      ).toBe('en')
+      expect(await shownIn(path, { acceptLanguage: 'es', cookie: '__Host-session=unknown' })).toBe(
+        'es',
+      )
+    })
+  }
+})
+
 // Whatever is asked, the Location is the constant.
 async function expectSentTo(path: string, to: '/docs' | '/docs/bo') {
   for (const asked of [{}, { acceptLanguage: 'ca', cookie: `${COOKIE}=es` }]) {
@@ -102,13 +153,12 @@ describe('@id:public-site-438-2 every key of the app leads to the help’s home'
     'bogus',
     'board',
   ])
-    it.fails(`/docs/${key} redirects to /docs`, () => expectSentTo(`/docs/${key}`, '/docs'))
+    it(`/docs/${key} redirects to /docs`, () => expectSentTo(`/docs/${key}`, '/docs'))
 })
 
 describe('@id:public-site-438-3 every key of the backoffice leads to its page', () => {
   for (const key of ['companies', 'structure/unit', 'a/b/c/d', 'ca%C3%B1%C3%B3n'])
-    it.fails(`/docs/bo/${key} redirects to /docs/bo`, () =>
-      expectSentTo(`/docs/bo/${key}`, '/docs/bo'))
+    it(`/docs/bo/${key} redirects to /docs/bo`, () => expectSentTo(`/docs/bo/${key}`, '/docs/bo'))
 })
 
 // Keys that look like a way out. A backslash written as is reaches the Worker as a slash.
@@ -130,8 +180,8 @@ const HOSTILE = [
 
 describe('@id:public-site-438-4 only keys, never an address from outside', () => {
   for (const [what, key] of HOSTILE) {
-    it.fails(`${what} under /docs/ redirects to /docs`, () => expectSentTo(`/docs/${key}`, '/docs'))
-    it.fails(`${what} under /docs/bo/ redirects to /docs/bo`, () =>
+    it(`${what} under /docs/ redirects to /docs`, () => expectSentTo(`/docs/${key}`, '/docs'))
+    it(`${what} under /docs/bo/ redirects to /docs/bo`, () =>
       expectSentTo(`/docs/bo/${key}`, '/docs/bo'))
   }
 })

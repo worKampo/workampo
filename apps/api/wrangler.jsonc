@@ -14,7 +14,7 @@
     "directory": "../web/dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/", "/api/*", "/health", "/l/*", "/__debug/error"]
+    "run_worker_first": ["/", "/docs", "/docs/*", "/api/*", "/health", "/l/*", "/__debug/error"]
   },
   // Daily at 03:00 UTC: deletes rate-limit counters whose window has ended.
   "triggers": { "crons": ["0 3 * * *"] },
@@ -71,7 +71,7 @@
         "directory": "../web/dist",
         "binding": "ASSETS",
         "not_found_handling": "404-page",
-        "run_worker_first": ["/", "/api/*", "/health", "/l/*", "/__debug/error"]
+        "run_worker_first": ["/", "/docs", "/docs/*", "/api/*", "/health", "/l/*", "/__debug/error"]
       },
       "define": { "__ALLOW_FAKE_IDENTITY__": "false" },
       "triggers": { "crons": ["0 3 * * *"] },
@@ -116,7 +116,7 @@
         "directory": "../web/dist",
         "binding": "ASSETS",
         "not_found_handling": "404-page",
-        "run_worker_first": ["/", "/api/*", "/health", "/l/*", "/__debug/error"]
+        "run_worker_first": ["/", "/docs", "/docs/*", "/api/*", "/health", "/l/*", "/__debug/error"]
       },
       "define": { "__ALLOW_FAKE_IDENTITY__": "false" },
       "triggers": { "crons": ["0 3 * * *"] },
