@@ -24,7 +24,8 @@
     "_screen": "The confirmation that deactivates a unit (an alert dialog): says how many units stop giving access and how many people lose the access they only had there, and the toasts after deactivating and reactivating."
   },
   "access": {
-    "_screen": "The «Accesos» tab of a unit's record: who has access only here (first five, search, «Ver N más») and who reaches it from a unit above."
+    "_screen": "The «Accesos» tab of a unit's record: who has access only here (first five, search, «Ver N más») and who reaches it from a unit above.",
+    "manage": "Button to Equipo, filtered by this unit. `manage_label`, its accessible name and tooltip, starts with this same text."
   },
   "history": {
     "_screen": "The tab «Historial» of a unit's record: its latest changes, and those of the units inside it.",

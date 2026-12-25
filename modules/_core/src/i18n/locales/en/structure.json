@@ -139,7 +139,9 @@
     "no_match": "No access matches.",
     "above": "They also have access through a unit above",
     "via": "Through <name>{{unit}}</name>",
-    "load_error": "The access could not be loaded."
+    "load_error": "The access could not be loaded.",
+    "manage": "Manage",
+    "manage_label": "Manage access in Team"
   },
   "history": {
     "tab": "History",

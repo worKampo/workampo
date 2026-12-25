@@ -139,7 +139,9 @@
     "no_match": "Ningún acceso coincide.",
     "above": "También tienen acceso por una unidad de más arriba",
     "via": "Por <name>{{unit}}</name>",
-    "load_error": "No se han podido cargar los accesos."
+    "load_error": "No se han podido cargar los accesos.",
+    "manage": "Gestionar",
+    "manage_label": "Gestionar los accesos en Equipo"
   },
   "history": {
     "tab": "Historial",

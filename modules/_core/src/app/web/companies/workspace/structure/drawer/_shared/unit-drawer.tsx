@@ -12,7 +12,7 @@ import { Row } from '../../../../../_shared/layout/_shared/row'
 import { useRecordTab } from '../../../../../_shared/tabs/record-tab/record-tab.hook'
 import { useKindName } from '../../../_shared/use-kind-name'
 import { placeName } from '../../unit-tree/unit-tree'
-import { UnitAccess } from './unit-access'
+import { UnitAccess } from '../unit-access/unit-access'
 import { UnitGeneral } from './unit-general'
 import { UnitHistory } from './unit-history'
 
