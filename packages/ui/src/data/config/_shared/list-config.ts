@@ -118,6 +118,9 @@ export type ListConfig<Row> = {
   // For «Seleccionar X».
   rowName?: (row: Row) => string
   columns: ListColumn<Row>[]
+  // What each row offers, at its end: the table's last column, whose header is only read (`label`), and the end of the
+  // card on touch. A tree list has its own.
+  actions?: { label: string; cell: (row: Row) => ReactNode }
   // The row on touch (below 1024 px).
   card?: (row: Row) => ReactNode
   search?: { label: string; placeholder: string; text?: (row: Row) => string }
