@@ -152,7 +152,7 @@ const unlistedOf = <Row,>(group: ListFilterGroup<Row>, draft: Draft): string[] =
 // What people wrote, in any direction. `under` is what is above it, for two with the same name.
 function Name({ children, under }: { children: ReactNode; under?: string | undefined }) {
   return (
-    <span className="flex min-w-0 flex-1 flex-col">
+    <span className="flex min-w-0 flex-col">
       <bdi>{children}</bdi>
       {under && <bdi className="truncate text-xs text-text-2">{under}</bdi>}
     </span>
