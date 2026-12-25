@@ -99,3 +99,20 @@ it('@id:companies-356-2 every answer that came while a dialog was open is told o
   await waitFor(() => expect(failed).toEqual(['Sin conexión']))
   expect(done).toEqual([{ what: 'saved', dialog: false }])
 })
+
+it('@id:companies-356-1 a view saved after another was deleted becomes the current one', async () => {
+  const { writes } = await mountSaved({ view: 'mine' })
+  await chooseAction('Eliminar vista')
+  const dialog = await screen.findByRole('alertdialog')
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Eliminar' }))
+  await noDialog()
+  await focusIsBack()
+  sortByRole()
+
+  const { type, confirm } = await openNameDialog('Guardar vista…', 'Guardar vista')
+  type('Nueva')
+  confirm()
+
+  await waitFor(() => expect(named('Nueva')).not.toBeNull())
+  expect(writes.at(-1)).toEqual({ view: 'new-0' })
+})

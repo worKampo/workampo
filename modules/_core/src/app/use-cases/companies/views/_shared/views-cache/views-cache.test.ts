@@ -135,3 +135,24 @@ it('@id:companies-356-6 the view one person chose is not kept for the next one, 
 
   expect(sent).toHaveLength(1)
 })
+
+it('@id:companies-356-6 a view that waited its turn is kept in the company it was chosen in', async () => {
+  const { wrapper, queryClient, sent } = hookWrapper(() => new Response(null, { status: 204 }))
+  queryClient.setQueryData(ME, ANA)
+  const { result, rerender } = renderHook((slug: string) => useRememberView({ ...AT, slug }), {
+    wrapper,
+    initialProps: 'northwind',
+  })
+
+  act(() => {
+    result.current('off')
+    result.current('all')
+  })
+  // The page is already another company's while the second one waits.
+  rerender('contoso')
+  await waitFor(() => expect(sent).toHaveLength(2))
+
+  expect(sent.map(({ url }) => new URL(url).pathname)).toEqual(
+    Array.from({ length: 2 }, () => '/api/t/northwind/views/last'),
+  )
+})

@@ -13,7 +13,7 @@ export type SavedViewQuestion = { kind: 'save' | 'rename' | 'remove'; view: List
 
 type Done = Parameters<SavedViewActions['onDone']>[0]
 type Told = { done: Done } | { error: string }
-// `from`: the view the table was in when it was sent.
+// `from`: the view the person was in when it was sent.
 type Saved = { id: string; state: ListSnapshot; from: string | undefined }
 
 export type SavingViews = ReturnType<typeof useSavedViews>
@@ -87,8 +87,9 @@ export function useSavedViews<Row>({
     saveChanges: async () => {
       if (!actions || !view) return
       const kept = snapshotOf(state)
+      const from = chosen.current
       const result = await actions.update({ id: view.id, state: kept })
-      if (result.ok) setSaved({ id: view.id, state: kept, from: state.view })
+      if (result.ok) setSaved({ id: view.id, state: kept, from })
       finish('saved', result)
     },
     // The answer of the dialog of the name.
@@ -97,8 +98,9 @@ export function useSavedViews<Row>({
       if (question.kind === 'rename')
         return finish('renamed', await actions.update({ id: question.view.id, name }))
       const kept = snapshotOf(state)
+      const from = chosen.current
       const result = await actions.save({ name, state: kept })
-      if (result.ok) setSaved({ id: result.id, state: kept, from: state.view })
+      if (result.ok) setSaved({ id: result.id, state: kept, from })
 
       return finish('saved', result)
     },
