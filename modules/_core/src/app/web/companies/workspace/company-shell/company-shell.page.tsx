@@ -83,7 +83,7 @@ export function CompanyShell() {
           <>
             <CompanySection
               slug={slug}
-              role={company.role}
+              viewer={company}
               open={memory.open.company}
               onOpenChange={(open) => memory.setOpen('company', open)}
             />
@@ -95,7 +95,7 @@ export function CompanyShell() {
         recent={
           <CompanyRecent
             slug={slug}
-            role={company.role}
+            viewer={company}
             scope={`app:${slug}:${me?.id ?? ''}`}
             open={memory.open.recent}
             onOpenChange={(open) => memory.setOpen('recent', open)}

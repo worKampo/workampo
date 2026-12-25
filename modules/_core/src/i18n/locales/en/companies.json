@@ -98,6 +98,7 @@
     },
     "pages": {
       "structure": "Structure",
+      "team": "Team",
       "history": "History"
     }
   }

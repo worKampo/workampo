@@ -8,7 +8,7 @@ import {
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../i18n/i18n'
-import { type CompanyEntry, CompanySection } from './company-section'
+import { type CompanyEntry, CompanySection, type CompanyViewer } from './company-section'
 
 // Ticket #446. Estructura is open to every role, so the case of a section with
 // no page the person can open takes the test's own entries: none that this role can open.
@@ -18,7 +18,7 @@ const CLOSED: CompanyEntry[] = [
     key: 'roles',
     label: 'shell.close_nav',
     to: '/c/$slug/roles',
-    canOpen: (role) => role === 'owner',
+    canOpen: ({ role }) => role === 'owner',
   },
 ]
 
@@ -28,14 +28,18 @@ beforeAll(async () => {
 
 afterEach(cleanup)
 
-type Role = Parameters<typeof CompanySection>[0]['role']
+// Whoever administers the whole company sees its people.
+const viewerOf = (role: CompanyViewer['role']): CompanyViewer => ({
+  role,
+  seesPeople: role === 'owner' || role === 'admin',
+})
 
-async function show(entries: CompanyEntry[] | undefined, role: Role) {
+async function show(entries: CompanyEntry[] | undefined, viewer: CompanyViewer) {
   const root = createRootRoute({
     component: () => (
       <CompanySection
         slug="northwind"
-        role={role}
+        viewer={viewer}
         open={true}
         onOpenChange={() => {}}
         {...(entries && { entries })}
@@ -52,14 +56,14 @@ async function show(entries: CompanyEntry[] | undefined, role: Role) {
 
 describe('the «Empresa» section of the menu', () => {
   it('@id:companies-446-2 is not drawn when no page of it can be opened by the role', async () => {
-    await show(CLOSED, 'viewer')
+    await show(CLOSED, viewerOf('viewer'))
 
     expect(screen.queryByRole('button', { name: 'Empresa' })).toBeNull()
     expect(screen.queryByText('Empresa')).toBeNull()
   })
 
   it('is drawn once the role can open a page of it', async () => {
-    await show(CLOSED, 'owner')
+    await show(CLOSED, viewerOf('owner'))
 
     expect(await screen.findByRole('button', { name: 'Empresa' })).toBeTruthy()
   })
@@ -68,7 +72,7 @@ describe('the «Empresa» section of the menu', () => {
   it.each(['owner', 'admin'] as const)(
     'shows «Historial» to the %s of the whole company',
     async (role) => {
-      await show(undefined, role)
+      await show(undefined, viewerOf(role))
 
       expect((await screen.findByRole('link', { name: 'Historial' })).getAttribute('href')).toBe(
         '/c/northwind/history',
@@ -81,9 +85,65 @@ describe('the «Empresa» section of the menu', () => {
     { id: '@id:companies-462-3', who: 'a member', role: 'member' },
     { id: '@id:companies-462-3', who: 'a viewer', role: 'viewer' },
   ] as const)('$id has no «Historial» for $who', async ({ role }) => {
-    await show(undefined, role)
+    await show(undefined, viewerOf(role))
 
     expect(await screen.findByRole('link', { name: 'Estructura' })).toBeTruthy()
     expect(screen.queryByText('Historial')).toBeNull()
+  })
+
+  // Ticket #410.
+  it('@id:companies-410-2 «Equipo» goes between «Estructura» and «Historial»', async () => {
+    await show(undefined, viewerOf('owner'))
+
+    await screen.findByRole('link', { name: 'Equipo' })
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Estructura',
+      'Equipo',
+      'Historial',
+    ])
+  })
+
+  it('@id:companies-410-2 whoever only administers a site has «Equipo»', async () => {
+    await show(undefined, { role: null, seesPeople: true })
+
+    expect((await screen.findByRole('link', { name: 'Equipo' })).getAttribute('href')).toBe(
+      '/c/northwind/team',
+    )
+  })
+
+  it.each(['member', 'viewer', null] as const)(
+    '@id:companies-410-2 whoever sees nobody has no «Equipo» (role %s)',
+    async (role) => {
+      await show(undefined, viewerOf(role))
+
+      expect(await screen.findByRole('link', { name: 'Estructura' })).toBeTruthy()
+      expect(screen.queryByText('Equipo')).toBeNull()
+    },
+  )
+
+  it('@id:companies-446-3 the pages follow the approved order, whatever the order they come in', async () => {
+    const at = (key: string, label: CompanyEntry['label']): CompanyEntry => ({
+      key,
+      label,
+      to: '/c/$slug/structure',
+      canOpen: () => true,
+    })
+    await show(
+      [
+        at('settings', 'shell.home'),
+        at('history', 'shell.pages.history'),
+        at('team', 'shell.pages.team'),
+        at('structure', 'shell.pages.structure'),
+      ],
+      viewerOf('owner'),
+    )
+
+    await screen.findByRole('link', { name: 'Estructura' })
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Estructura',
+      'Equipo',
+      'Historial',
+      'Inicio',
+    ])
   })
 })
