@@ -50,7 +50,10 @@
     "access_owner": "Els accessos del propietari només canvien en passar la propietat.",
     "role_not_held": "No pots donar un rol amb permisos que tu no tens en aquesta unitat.",
     "member_leaving": "Aquesta persona encara està sortint de l'empresa. La podràs tornar a convidar d'aquí a una estona.",
-    "already_member": "Aquesta persona ja és a l'empresa."
+    "already_member": "Aquesta persona ja és a l'empresa.",
+    "view_name_taken": "Ja hi ha una vista amb aquest nom.",
+    "too_many_views": "Has arribat al màxim de vistes desades d’aquesta taula.",
+    "view_not_found": "Aquesta vista ja no existeix."
   },
   "company_picker": {
     "title": "Tria una empresa",

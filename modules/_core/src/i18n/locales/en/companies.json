@@ -50,7 +50,10 @@
     "access_owner": "The owner's accesses only change when ownership passes to someone else.",
     "role_not_held": "You cannot give a role with permissions you do not have in that unit.",
     "member_leaving": "This person is still leaving the company. You can invite them again in a while.",
-    "already_member": "This person is already in the company."
+    "already_member": "This person is already in the company.",
+    "view_name_taken": "There is already a view with that name.",
+    "too_many_views": "You have reached the maximum number of saved views for this table.",
+    "view_not_found": "This view no longer exists."
   },
   "company_picker": {
     "title": "Choose a company",

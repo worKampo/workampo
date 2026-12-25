@@ -45,7 +45,9 @@
     "access_owner": "Giving, changing or removing an access is refused because it is the owner's (or gives the owner role): the owner's accesses change only when ownership is transferred.",
     "role_not_held": "Giving or changing an access is refused because the role holds a permission the person does not have in that unit; never blame them.",
     "member_leaving": "Inviting someone is refused because they were just removed and their removal is still being finished; they can be invited again shortly. Do not give a time.",
-    "already_member": "Inviting someone is refused because they are already a member of the company."
+    "already_member": "Inviting someone is refused because they are already a member of the company.",
+    "too_many_views": "The person has as many saved views (a set of filters with a name) as allowed in one table.",
+    "view_not_found": "A saved view deleted meanwhile, on another device for instance."
   },
   "company_picker": {
     "_screen": "The company picker (/companies): the person's companies to choose from, and a way to create a new company.",

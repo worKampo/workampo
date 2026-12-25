@@ -1,5 +1,6 @@
 import { and, eq, lt, ne, sql } from 'drizzle-orm'
 import { assignments, members, units } from '#server/db/schema/shard.d1'
+import { lastViews, views } from '#server/db/schema/shard-views.d1'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
 
 type MemberKey = { tenantId: string; memberId: string }
@@ -47,13 +48,15 @@ export async function shardMemberWritesRepo(env: { DB_GLOBAL: D1Database }, shar
     },
 
     // The cleanup that ends a removal, in one batch: the member to leaving at `before` (if a failure left them
-    // active), their accesses created strictly before that instant deleted, then the member, only while leaving.
-    // An access created later stays (E20), and a retry deletes nothing new. An owner's access and its member are
-    // never deleted (ownership passes first, even if it passed after the rules read). Says whether the member is
+    // active), their accesses created strictly before that instant deleted, then the views they saved and the last
+    // ones they used, and the member, only while leaving.
+    // An access created later stays (E20), and a retry deletes nothing new. An owner's access, its member and
+    // their views are never deleted (ownership passes first, even if it passed after the rules read). Says whether the member is
     // gone, so the membership is deleted only then.
     finishRemoval: async ({ before, by, ...key }: MemberKey & { before: string; by: string }) => {
       const holdsOwner = sql`exists (select 1 from ${assignments} where ${assignments.tenantId} = ${key.tenantId} and ${assignments.memberId} = ${key.memberId} and ${assignments.roleKey} = ${OWNER})`
-      const [, , , left] = await db.batch([
+      const goes = sql`not ${holdsOwner}`
+      const [, , , , , left] = await db.batch([
         db
           .update(members)
           .set({ status: 'leaving', updatedAt: before, updatedBy: by })
@@ -69,8 +72,14 @@ export async function shardMemberWritesRepo(env: { DB_GLOBAL: D1Database }, shar
             ),
           ),
         db
-          .delete(members)
-          .where(and(ofCompany(key), eq(members.status, 'leaving'), sql`not ${holdsOwner}`)),
+          .delete(views)
+          .where(and(eq(views.tenantId, key.tenantId), eq(views.memberId, key.memberId), goes)),
+        db
+          .delete(lastViews)
+          .where(
+            and(eq(lastViews.tenantId, key.tenantId), eq(lastViews.memberId, key.memberId), goes),
+          ),
+        db.delete(members).where(and(ofCompany(key), eq(members.status, 'leaving'), goes)),
         db.select({ id: members.id }).from(members).where(ofCompany(key)),
       ])
       return left.length === 0

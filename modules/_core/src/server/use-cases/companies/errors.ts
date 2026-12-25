@@ -26,6 +26,9 @@ const COMPANIES_ERROR_STATUS: Record<CompaniesErrorCode, number> = {
   'companies.already_member': 409,
   'companies.change_superseded': 409,
   'companies.change_not_undoable': 409,
+  'companies.view_name_taken': 409,
+  'companies.too_many_views': 409,
+  'companies.view_not_found': 404,
 }
 
 // The one error class of the companies domain: the code tells the cases apart.

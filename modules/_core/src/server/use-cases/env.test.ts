@@ -9,6 +9,7 @@ const rateLimits = {
   RATE_LIMIT_COMPANY_CREATES_PER_USER: '4',
   RATE_LIMIT_COMPANY_CREATES_PER_IP: '40',
   RATE_LIMIT_CHANGES_PER_COMPANY: '50',
+  SAVED_VIEWS_PER_TABLE: '7',
   TENANT_ROUTING: 'path',
   PUBLIC_BASE_URL: 'https://app.test',
 }
@@ -71,6 +72,15 @@ describe('parseCoreEnv', () => {
       RATE_LIMIT_CHANGES_PER_COMPANY: 50,
     })
     expect(() => parseCoreEnv(bindings({ IDENTITY_PROVIDER: 'fake', ...withoutLimit }))).toThrow()
+  })
+
+  it('@id:companies-356-8 reads how many views a table keeps, and rejects its absence', () => {
+    const { SAVED_VIEWS_PER_TABLE: _, ...withoutCap } = rateLimits
+
+    expect(parseCoreEnv(bindings({ IDENTITY_PROVIDER: 'fake', ...rateLimits }))).toMatchObject({
+      SAVED_VIEWS_PER_TABLE: 7,
+    })
+    expect(() => parseCoreEnv(bindings({ IDENTITY_PROVIDER: 'fake', ...withoutCap }))).toThrow()
   })
 
   it('@id:companies-90-1 needs TENANT_HOST_SUFFIX only in subdomain mode', () => {

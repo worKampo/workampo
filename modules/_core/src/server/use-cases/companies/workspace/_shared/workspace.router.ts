@@ -8,6 +8,7 @@ import { undoChangeRoute } from '../../history/undo-change/undo-change.route'
 import { personSummaryRoute } from '../../members/person-summary/person-summary.route'
 import { requireMember } from '../../require-member.middleware'
 import { unitsRouter } from '../../units/units.router'
+import { viewsRouter } from '../../views/views.router'
 import { readContextRoute } from '../read-context/read-context.route'
 
 // Session first: without one the answer is 401 before any company lookup.
@@ -15,6 +16,7 @@ export const workspaceRouter = new Hono<AppEnv>()
   .use(requireSession, requireMember)
   .route('/', readContextRoute)
   .route('/', unitsRouter)
+  .route('/', viewsRouter)
   .route('/', listHistoryRoute)
   .route('/', listPeopleRoute)
   .route('/', readEntryRoute)

@@ -50,7 +50,10 @@
     "access_owner": "Los accesos del propietario solo cambian al pasar la propiedad.",
     "role_not_held": "No puedes dar un rol con permisos que tú no tienes en esa unidad.",
     "member_leaving": "Esta persona aún está saliendo de la empresa. Podrás invitarla de nuevo en un rato.",
-    "already_member": "Esta persona ya está en la empresa."
+    "already_member": "Esta persona ya está en la empresa.",
+    "view_name_taken": "Ya hay una vista con ese nombre.",
+    "too_many_views": "Has llegado al máximo de vistas guardadas de esta tabla.",
+    "view_not_found": "Esta vista ya no existe."
   },
   "company_picker": {
     "title": "Elige una empresa",
