@@ -1,0 +1,393 @@
+import { expect, type Page, test } from '@playwright/test'
+import { newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
+
+test.use({ locale: 'es-ES' })
+
+// Seed (packages/db/seed): linked@example.com is in Clínica Norte, Northwind and Sol Bakery.
+const IN_THREE = 'linked@example.com'
+const PAGES = ['/', '/es/', '/en/', '/ca/']
+const CONTACT = 'hola@workampo.example'
+const TITLES = {
+  es: 'Tu ganado al día, sin papeles sueltos',
+  en: 'Your herd up to date, no loose papers',
+  ca: 'El teu ramat al dia, sense papers solts',
+}
+// The titles of the sections under the cover, in Spanish.
+const SECTIONS = [
+  'Con su número, lo sabes todo de ella',
+  'Lo que le pasa, con su fecha',
+  'Sabes dónde está cada una',
+  'Cada uno entra a lo suyo',
+  'El primer número lo pones tú',
+  '¿Prefieres hablarlo antes?',
+]
+
+const title = (page: Page, name: string = TITLES.es) =>
+  page.getByRole('heading', { level: 1, name, exact: true })
+// The landing's own header, at the top of the page.
+const signInLink = (page: Page) =>
+  page.locator('header').getByRole('link', { name: 'Entrar', exact: true })
+// The cover's is the first of the two: the other closes the page.
+const createLink = (page: Page) =>
+  page.getByRole('link', { name: 'Crear mi empresa', exact: true }).first()
+const captures = (page: Page) =>
+  page.locator('picture:has(source[media*="prefers-color-scheme"]) img')
+const pathOf = (page: Page) => new URL(page.url()).pathname
+
+// How light the page's background is (0 black, 1 white): body's, else html's, else the white canvas.
+// A canvas reads a CSS colour written in any way.
+function luminanceOf(colours: string[]) {
+  const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+  if (!context) throw new Error('no 2d context')
+  for (const colour of colours) {
+    context.clearRect(0, 0, 1, 1)
+    context.fillStyle = colour
+    context.fillRect(0, 0, 1, 1)
+    const [r = 0, g = 0, b = 0, a = 0] = context.getImageData(0, 0, 1, 1).data
+    if (a > 0) return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
+  }
+
+  return 1
+}
+
+const backgroundColours = (page: Page) =>
+  page.evaluate(() =>
+    [document.body, document.documentElement].map((node) => getComputedStyle(node).backgroundColor),
+  )
+
+async function expectDark(page: Page) {
+  expect(await page.evaluate(luminanceOf, await backgroundColours(page))).toBeLessThan(0.25)
+}
+
+// Down to the end a screen at a time, so whatever loads or appears on the way does.
+async function scrollToTheEnd(page: Page) {
+  const step = page.viewportSize()?.height ?? 720
+  const height = await page.evaluate(() => document.documentElement.scrollHeight)
+  for (let done = 0; done <= height; done += step) {
+    await page.mouse.wheel(0, step)
+    await page.waitForTimeout(50)
+  }
+  await expect(page.locator('footer')).toBeInViewport()
+}
+
+test('@id:public-site-435-1 without a session, / shows the landing with «Entrar» in the header and «Crear mi empresa» on the cover', async ({
+  page,
+}) => {
+  const response = await page.goto('/')
+
+  expect(response?.status()).toBe(200)
+  expect(response?.request().redirectedFrom()).toBeNull()
+  expect(response?.headers().vary?.toLowerCase()).toContain('accept-language')
+  expect(pathOf(page)).toBe('/')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+  await expect(title(page)).toBeVisible()
+  await expect(signInLink(page)).toHaveAttribute('href', '/login')
+  await expect(createLink(page)).toHaveAttribute('href', '/login')
+
+  await createLink(page).click()
+
+  await expect(page).toHaveURL(/\/login$/)
+  await expect(page.getByRole('button', { name: 'Continuar', exact: true })).toBeVisible()
+})
+
+test('@id:public-site-435-2 with a session, «Entrar» leads to my company without signing in again', async ({
+  page,
+}) => {
+  await signInWithCode(page, newEmail())
+  const slug = `e2e-landing-${crypto.randomUUID().slice(0, 8)}`
+  const created = await page.request.post('/api/companies', {
+    headers: { 'Idempotency-Key': crypto.randomUUID() },
+    data: { name: `E2E ${slug}`, slug, defaultLanguage: 'es', userName: 'E2E' },
+  })
+  expect(created.status()).toBe(201)
+
+  await page.goto('/')
+  // The landing stays, with the same link: it does not ask about the session.
+  await expect(title(page)).toBeVisible()
+  await expect(signInLink(page)).toHaveAttribute('href', '/login')
+  await signInLink(page).click()
+
+  await expect(page).toHaveURL(new RegExp(`/c/${slug}/?$`))
+  await expect(page.getByText(`Bienvenido a E2E ${slug}`)).toBeVisible()
+})
+
+test('@id:public-site-435-3 with the light theme chosen in the app and a light system, the landing is dark from the first paint', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.addInitScript(() => {
+    localStorage.setItem('workampo:theme', 'light')
+    // The background of each of the first frames that have a body.
+    const frames: string[][] = []
+    Object.assign(window, { frames_: frames })
+    const sample = () => {
+      if (document.body)
+        frames.push(
+          [document.body, document.documentElement].map(
+            (node) => getComputedStyle(node).backgroundColor,
+          ),
+        )
+      if (frames.length < 20) requestAnimationFrame(sample)
+    }
+    requestAnimationFrame(sample)
+  })
+
+  await page.goto('/')
+  await expect(title(page)).toBeVisible()
+  await page.waitForFunction(
+    () => (window as Window & { frames_?: string[][] }).frames_?.length === 20,
+  )
+
+  const frames = await page.evaluate(
+    () => (window as Window & { frames_?: string[][] }).frames_ ?? [],
+  )
+  for (const colours of frames) expect(await page.evaluate(luminanceOf, colours)).toBeLessThan(0.25)
+  await expectDark(page)
+})
+
+test('@id:public-site-435-3 it is dark without any script too', async ({ browser }) => {
+  const { baseURL } = test.info().project.use
+  const context = await browser.newContext({
+    ...(baseURL ? { baseURL } : {}),
+    ignoreHTTPSErrors: true,
+    locale: 'es-ES',
+    colorScheme: 'light',
+    javaScriptEnabled: false,
+  })
+  const page = await context.newPage()
+
+  await page.goto('/')
+
+  await expect(title(page)).toBeVisible()
+  await expectDark(page)
+  await context.close()
+})
+
+test('@id:public-site-435-4 the two captures of the app follow the system and the rest stays dark', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/')
+  await expect(captures(page)).toHaveCount(2)
+
+  for (const [colorScheme, file] of [
+    ['light', /-claro[.-]/],
+    ['dark', /-oscuro[.-]/],
+  ] as const) {
+    await page.emulateMedia({ colorScheme })
+    for (const capture of await captures(page).all()) {
+      await capture.scrollIntoViewIfNeeded()
+      const shown = () =>
+        capture.evaluate((img: HTMLImageElement) => (img.naturalWidth > 0 ? img.currentSrc : ''))
+      await expect.poll(shown).toMatch(file)
+    }
+    await expectDark(page)
+  }
+})
+
+test('@id:public-site-435-5 choosing «Català» in the header shows the landing in Catalan at its address', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const language = page.locator('header').getByRole('combobox', { name: /^(Idioma|Language)$/ })
+  await expect(language).toHaveAccessibleName('Idioma')
+  await expect(language.getByRole('option')).toHaveText(['English', 'Español', 'Català'])
+  await expect(language.locator('option:checked')).toHaveText('Español')
+
+  for (const [option, path, lang] of [
+    ['Català', '/ca/', 'ca'],
+    ['English', '/en/', 'en'],
+    ['Español', '/es/', 'es'],
+  ] as const) {
+    await language.selectOption({ label: option })
+
+    await expect(page).toHaveURL((url) => url.pathname === path)
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    await expect(title(page, TITLES[lang])).toBeVisible()
+    await expect(language.locator('option:checked')).toHaveText(option)
+  }
+})
+
+test('@id:public-site-435-6 with reduced motion nothing moves and all the content is visible', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  // Animations and transitions that last anything, scroll-driven ones included.
+  const moving = () =>
+    page.evaluate(
+      () =>
+        document.getAnimations().filter((animation) => {
+          const duration = animation.effect?.getComputedTiming().duration
+
+          return !(typeof duration === 'number' && duration <= 1)
+        }).length,
+    )
+
+  await page.goto('/')
+  await expect(title(page)).toBeVisible()
+  expect(await moving()).toBe(0)
+  await scrollToTheEnd(page)
+  expect(await moving()).toBe(0)
+
+  for (const name of SECTIONS)
+    await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
+  // Playwright counts a transparent element as visible: nothing with content may be left faded out.
+  const faded = await page.evaluate(() =>
+    [...document.querySelectorAll('h1, h2, h3, h4, p, a, button, img, picture')]
+      .filter((node) => {
+        let opacity = 1
+        for (let at: Element | null = node; at; at = at.parentElement)
+          opacity *= Number(getComputedStyle(at).opacity)
+
+        return opacity < 0.5 || getComputedStyle(node).visibility === 'hidden'
+      })
+      .map((node) => node.outerHTML.slice(0, 120)),
+  )
+  expect(faded).toEqual([])
+})
+
+test('@id:public-site-435-7 «Copiar la dirección» copies the contact address and says «Copiada»', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/')
+  await expect(page.locator(`a[href="mailto:${CONTACT}"]`)).toBeVisible()
+
+  await page.getByRole('button', { name: 'Copiar la dirección' }).click()
+
+  await expect(page.getByRole('button', { name: 'Copiada' })).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(CONTACT)
+})
+
+test('@id:public-site-435-8 reloading a page of the app shows the app, not the landing', async ({
+  page,
+}) => {
+  await signInWithCode(page, IN_THREE)
+  await expect(page).toHaveURL(/\/companies$/)
+
+  await page.goto('/c/northwind')
+  await expect(page.getByText('Bienvenido a Northwind')).toBeVisible()
+  expect((await page.reload())?.status()).toBe(200)
+  await expect(page.getByText('Bienvenido a Northwind')).toBeVisible()
+  expect(pathOf(page)).toBe('/c/northwind')
+  await expect(title(page)).toHaveCount(0)
+
+  await page.goto('/companies')
+  expect((await page.reload())?.status()).toBe(200)
+  await expect(page.getByRole('heading', { level: 1, name: 'Elige una empresa' })).toBeVisible()
+
+  await page.context().clearCookies()
+  await page.goto('/login')
+  expect((await page.reload())?.status()).toBe(200)
+  await expect(page.getByRole('button', { name: 'Continuar', exact: true })).toBeVisible()
+})
+
+test('@id:public-site-435-9 no link of the landing leads to a page that does not exist', async ({
+  page,
+}) => {
+  // An address that does not exist says so with its status: what the links are checked against.
+  const missing = await page.goto('/no-existe')
+  expect(missing?.status()).toBe(404)
+  await expect(page.getByRole('heading', { level: 1, name: 'Página no encontrada' })).toBeVisible()
+
+  for (const path of PAGES) {
+    await page.goto(path)
+    const { origin } = new URL(page.url())
+    const hrefs = await page
+      .locator('a[href]')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''))
+    expect(hrefs.length).toBeGreaterThan(0)
+
+    for (const href of new Set(hrefs)) {
+      if (href.startsWith('mailto:')) continue
+      if (href.startsWith('#')) {
+        await expect(page.locator(`[id="${href.slice(1)}"]`), `${path} ${href}`).toHaveCount(1)
+        continue
+      }
+      const url = new URL(href, page.url())
+      // Outside our origin only the credit of the cover photo and its licence, never requested here.
+      if (url.origin !== origin) {
+        expect(['commons.wikimedia.org', 'creativecommons.org']).toContain(url.hostname)
+        continue
+      }
+      // Help, changelog and legal are not published: not linked.
+      expect(url.pathname).not.toMatch(/help|ayuda|ajuda|changelog|novedades|legal|terms|privacy/i)
+      expect((await page.request.get(url.href)).status(), `${path} ${href}`).toBe(200)
+    }
+  }
+})
+
+test('@id:public-site-435-10 the landing asks for nothing outside our origin, fonts included', async ({
+  page,
+}) => {
+  const requests: { url: string; type: string }[] = []
+  page.on('request', (request) =>
+    requests.push({ url: request.url(), type: request.resourceType() }),
+  )
+  // What the policy blocks is never requested, so it is reported apart.
+  const blocked: string[] = []
+  await page.exposeFunction('reportBlocked', (what: string) => blocked.push(what))
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (event) => {
+      const { reportBlocked } = window as Window & { reportBlocked?: (what: string) => void }
+      reportBlocked?.(`${event.violatedDirective} ${event.blockedURI}`)
+    })
+  })
+
+  for (const path of PAGES) {
+    const response = await page.goto(path)
+    const policy = response?.headers()['content-security-policy'] ?? ''
+    expect(policy, path).toContain("default-src 'self'")
+    expect(policy, path).not.toMatch(/https?:|\*/)
+    await scrollToTheEnd(page)
+    await page.waitForLoadState('networkidle')
+  }
+
+  const { origin } = new URL(page.url())
+  const outside = requests.filter(
+    ({ url }) => !url.startsWith('data:') && new URL(url).origin !== origin,
+  )
+  expect(outside).toEqual([])
+  expect(requests.some(({ type }) => type === 'font')).toBe(true)
+  expect(blocked).toEqual([])
+})
+
+test('@id:public-site-435-11 with a session, the HTML of the landing holds nothing of it and nothing calls the API', async ({
+  page,
+  playwright,
+}) => {
+  const email = newEmail()
+  await signInWithCode(page, email)
+  const slug = `e2e-secreta-${crypto.randomUUID().slice(0, 8)}`
+  const created = await page.request.post('/api/companies', {
+    headers: { 'Idempotency-Key': crypto.randomUUID() },
+    data: { name: `E2E ${slug}`, slug, defaultLanguage: 'es', userName: 'E2E' },
+  })
+  expect(created.status()).toBe(201)
+  const { baseURL } = test.info().project.use
+  const anonymous = await playwright.request.newContext({
+    ...(baseURL ? { baseURL } : {}),
+    ignoreHTTPSErrors: true,
+    extraHTTPHeaders: { 'Accept-Language': 'es-ES' },
+  })
+
+  for (const path of PAGES) {
+    const headers = { 'Accept-Language': 'es-ES' }
+    const html = await (await page.request.get(path, { headers })).text()
+    expect(html).not.toContain(email)
+    expect(html).not.toContain(slug)
+    expect(html, path).toBe(await (await anonymous.get(path)).text())
+  }
+  await anonymous.dispose()
+
+  const api: string[] = []
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname.startsWith('/api/')) api.push(request.url())
+  })
+  await page.goto('/')
+  await expect(title(page)).toBeVisible()
+  await scrollToTheEnd(page)
+  await page.waitForLoadState('networkidle')
+  expect(api).toEqual([])
+})
