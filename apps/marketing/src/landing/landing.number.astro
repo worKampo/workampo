@@ -131,11 +131,11 @@ const { number } = Astro.props.t
         animation-range: entry 0% entry 100%;
       }
 
-      .tag {
-        animation: tag-swing linear both;
-        animation-timeline: --section;
-        animation-range: entry 55% exit 25%;
-      }
+    }
+
+    /* By time, once, when the script sees the section (landing.script.ts). */
+    .number:global(.seen) .tag {
+      animation: tag-swing 2.6s ease-in-out;
     }
   }
 

@@ -2,6 +2,8 @@ import { languageSelect } from '../_shared/language-select'
 
 // The landing's only script: it asks nothing of the server. Without it the page reads whole.
 const COPIED_MS = 2000
+// How much of a section shows before its ear tag swings.
+const SEEN_RATIO = 0.55
 
 languageSelect('')
 
@@ -19,3 +21,16 @@ copy?.addEventListener('click', async () => {
     copy.textContent = label
   }, COPIED_MS)
 })
+
+// The styles say what moves in a seen section, and nothing does with reduced motion.
+const seen = new IntersectionObserver(
+  (entries) => {
+    for (const { isIntersecting, intersectionRatio, target } of entries) {
+      if (!isIntersecting || intersectionRatio < SEEN_RATIO) continue
+      target.classList.add('seen')
+      seen.unobserve(target)
+    }
+  },
+  { threshold: SEEN_RATIO },
+)
+for (const section of document.querySelectorAll('.number, .start')) seen.observe(section)
