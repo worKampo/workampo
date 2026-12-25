@@ -147,7 +147,9 @@ export function ViewsButton<Row>(props: ViewsButtonProps<Row>) {
                       {/* Whole, on more lines if need be: two long names may differ only at their end. */}
                       <span className="min-w-0 [overflow-wrap:anywhere]">
                         <bdi>{each.label}</bdi>
-                        {count !== undefined && ` · ${count}`}
+                        {count !== undefined && (
+                          <span className="whitespace-nowrap"> · {count}</span>
+                        )}
                       </span>
                     </MenuRadioItem>
                   )
