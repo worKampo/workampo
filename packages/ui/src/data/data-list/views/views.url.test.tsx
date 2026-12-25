@@ -11,7 +11,7 @@ import {
 const pageSize = () =>
   screen.getByRole('combobox', { name: 'Filas por página' }) as HTMLSelectElement
 
-it.fails('#396 `view=` draws the view’s filters, and the other params what differs from it', async () => {
+it('#396 `view=` draws the view’s filters, and the other params what differs from it', async () => {
   await mount({ view: 'inactive', q: 'ana', pageSize: '25' })
 
   expect(button('Vista: Inactivos, editada')).not.toBeNull()
@@ -30,7 +30,7 @@ it('#396 a change within a view keeps `view=` and writes only what differs', asy
   expect(writes.at(-1)).toEqual({ view: 'inactive' })
 })
 
-it.fails('#396 a group of the view that the person cleared is written empty, and a reload keeps it cleared', async () => {
+it('#396 a group of the view that the person cleared is written empty, and a reload keeps it cleared', async () => {
   const first = await mount({ view: 'inactive' })
   const panel = openFilters()
   fireEvent.click(within(panel).getByRole('checkbox', { name: /Inactivo/ }))
@@ -45,7 +45,7 @@ it.fails('#396 a group of the view that the person cleared is written empty, and
   expect(button('Vista: Inactivos, editada')).not.toBeNull()
 })
 
-it.fails('#396 an unknown `view` is the home view, with no error', async () => {
+it('#396 an unknown `view` is the home view, with no error', async () => {
   await mount({ view: 'nope' })
 
   expect(button('Vistas')).not.toBeNull()
@@ -53,7 +53,7 @@ it.fails('#396 an unknown `view` is the home view, with no error', async () => {
   expect(screen.getAllByRole('row')).toHaveLength(7)
 })
 
-it.fails('#396 going back to the home view writes an empty URL', async () => {
+it('#396 going back to the home view writes an empty URL', async () => {
   const { writes } = await mount({ view: 'inactive' })
 
   await chooseView('Todos los miembros')

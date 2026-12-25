@@ -1,6 +1,5 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
-import { plainColumns } from '../../test-support/ui/_shared/sample.test-support'
 import {
   openMenu,
   tooltipOf,
@@ -24,7 +23,7 @@ afterEach(unstubScreen)
 const dot = (element: HTMLElement) => element.querySelector('[data-view-dot]')
 const named = (name: string) => screen.getByRole('button', { name: `Vista: ${name}` })
 
-it.fails('#396 at home the button is only its icon, named «Vistas», after the filters and before «…»', async () => {
+it('#396 at home the button is only its icon, named «Vistas», after the filters and before «…»', async () => {
   await mount()
 
   const views = screen.getByRole('button', { name: 'Vistas' })
@@ -39,7 +38,7 @@ it.fails('#396 at home the button is only its icon, named «Vistas», after the 
   expect(await tooltipOf(views)).toBe('Vistas')
 }, 15_000)
 
-it.fails('#396 the menu lists the views under «Predefinidas», the current one checked, with its own `value` as count', async () => {
+it('#396 the menu lists the views under «Predefinidas», the current one checked, with its own `value` as count', async () => {
   await mount()
 
   const menu = await openViews()
@@ -54,7 +53,7 @@ it.fails('#396 the menu lists the views under «Predefinidas», the current one 
   expect(within(menu).queryByRole('menuitem', { name: 'Restablecer vista' })).toBeNull()
 })
 
-it.fails('#396 a main table with no views but `noun.all` has one view, named so', async () => {
+it('#396 a main table with no views but `noun.all` has one view, named so', async () => {
   await mount({}, { config: viewsConfig({ views: undefined }) })
 
   const menu = await openViews()
@@ -65,7 +64,7 @@ it.fails('#396 a main table with no views but `noun.all` has one view, named so'
   expect(checked(items[0] as HTMLElement)).toBe('true')
 })
 
-it.fails('#396 a secondary table, `viewsOn: false` and a table with neither views, figures nor `noun.all` have no button; `viewsOn: true` gives a secondary one its button', async () => {
+it('#396 a secondary table, `viewsOn: false` and a table with neither views, figures nor `noun.all` have no button; `viewsOn: true` gives a secondary one its button', async () => {
   const search = { q: 'ana' }
   const none = () => screen.queryByRole('button', { name: /^Vistas?(:|$)/ })
   const secondary = await mount(search, { config: viewsConfig({ main: false }) })
@@ -88,7 +87,7 @@ it.fails('#396 a secondary table, `viewsOn: false` and a table with neither view
   expect(button('Vistas')).not.toBeNull()
 })
 
-it.fails('#396 choosing a view resets search, sort, columns and page size to the table’s and takes its filters', async () => {
+it('#396 choosing a view resets search, sort, columns and page size to the table’s and takes its filters', async () => {
   const { writes } = await mount({
     q: 'ana',
     sort: '-joined',
@@ -106,7 +105,7 @@ it.fails('#396 choosing a view resets search, sort, columns and page size to the
   expect(button('Quitar la vista')).not.toBeNull()
 })
 
-it.fails('#396 choosing a view clears the selection', async () => {
+it('#396 choosing a view clears the selection', async () => {
   const act = () => undefined
   await mount(
     {},
@@ -120,7 +119,7 @@ it.fails('#396 choosing a view clears the selection', async () => {
   expect(screen.queryByText('6 seleccionados')).toBeNull()
 })
 
-it.fails('#396 «Quitar la vista» goes home with everything at its default and clears the selection', async () => {
+it('#396 «Quitar la vista» goes home with everything at its default and clears the selection', async () => {
   const act = () => undefined
   const { writes } = await mount(
     { view: 'inactive', q: 'ana', sort: '-joined', pageSize: '25', cols: 'name' },
@@ -137,7 +136,7 @@ it.fails('#396 «Quitar la vista» goes home with everything at its default and 
   expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('')
 })
 
-it.fails('#396 a search alone keeps the button at home compact, with no dot and no ×', async () => {
+it('#396 a search alone keeps the button at home compact, with no dot and no ×', async () => {
   await mount({ q: 'ana' })
 
   const views = screen.getByRole('button', { name: 'Vistas' })
@@ -146,7 +145,7 @@ it.fails('#396 a search alone keeps the button at home compact, with no dot and 
   expect(button('Quitar la vista')).toBeNull()
 })
 
-it.fails('#396 a changed sort on the home view shows its name, edited, with the dot and its tooltip, and no ×', async () => {
+it('#396 a changed sort on the home view shows its name, edited, with the dot and its tooltip, and no ×', async () => {
   await mount()
 
   fireEvent.click(within(screen.getByRole('columnheader', { name: 'Rol' })).getByRole('button'))
@@ -158,7 +157,7 @@ it.fails('#396 a changed sort on the home view shows its name, edited, with the 
   expect(await tooltipOf(views)).toBe(`${ALL} · Editada: hay cambios sin guardar`)
 }, 15_000)
 
-it.fails('#396 a changed page size marks the view as edited', async () => {
+it('#396 a changed page size marks the view as edited', async () => {
   await mount({ view: 'inactive' })
   expect(dot(named('Inactivos'))).toBeNull()
 
@@ -169,7 +168,7 @@ it.fails('#396 a changed page size marks the view as edited', async () => {
   expect(dot(named('Inactivos, editada'))).not.toBeNull()
 })
 
-it.fails('#396 a hidden column marks the view as edited', async () => {
+it('#396 a hidden column marks the view as edited', async () => {
   await mount({ view: 'inactive' })
   await openMenu('Opciones de la tabla')
   fireEvent.keyDown(await screen.findByRole('menuitem', { name: 'Columnas visibles' }), {
@@ -183,7 +182,7 @@ it.fails('#396 a hidden column marks the view as edited', async () => {
   expect(await screen.findByRole('button', edited)).toBeTruthy()
 })
 
-it.fails('#396 changing the page does not mark the view as edited', async () => {
+it('#396 changing the page does not mark the view as edited', async () => {
   const { writes } = await mount({ view: 'inactive' })
 
   press('Página 2')
@@ -192,7 +191,7 @@ it.fails('#396 changing the page does not mark the view as edited', async () => 
   expect(dot(named('Inactivos'))).toBeNull()
 })
 
-it.fails('#396 «Restablecer vista» is there only when edited, and brings the view back as defined', async () => {
+it('#396 «Restablecer vista» is there only when edited, and brings the view back as defined', async () => {
   const { writes } = await mount({ view: 'inactive', q: 'ana', sort: '-joined', 'f.role': 'owner' })
   const menu = await openViews()
 
@@ -206,7 +205,7 @@ it.fails('#396 «Restablecer vista» is there only when edited, and brings the v
   ).toBeNull()
 })
 
-it.fails('#396 on a table with views «…» never offers «Restablecer tabla»', async () => {
+it('#396 on a table with views «…» never offers «Restablecer tabla»', async () => {
   await mount({ q: 'ana', sort: '-joined' })
 
   await openMenu('Opciones de la tabla')
@@ -215,14 +214,14 @@ it.fails('#396 on a table with views «…» never offers «Restablecer tabla»'
   expect(screen.queryByRole('menuitem', { name: 'Restablecer tabla' })).toBeNull()
 })
 
-it.fails('#396 with nothing else to offer, «…» is not drawn, even with changes', async () => {
-  await mount({ q: 'ana' }, { config: viewsConfig({ columns: plainColumns() }) })
+it('#396 with nothing else to offer, «…» is not drawn, even with changes', async () => {
+  await mount({ q: 'ana' }, { config: viewsConfig({ menu: ['reset'] }) })
 
   expect(button('Vistas')).not.toBeNull()
   expect(button('Opciones de la tabla')).toBeNull()
 })
 
-it.fails('#396 the home view is `startView`: with filters of its own it shows its name, with no ×', async () => {
+it('#396 the home view is `startView`: with filters of its own it shows its name, with no ×', async () => {
   const { writes } = await mount({}, { config: viewsConfig({ startView: 'inactive' }) })
 
   expect(named('Inactivos')).toBeTruthy()
@@ -235,7 +234,7 @@ it.fails('#396 the home view is `startView`: with filters of its own it shows it
   expect(writes.at(-1)).toEqual({})
 })
 
-it.fails('#396 a view’s name keeps its unicode characters', async () => {
+it('#396 a view’s name keeps its unicode characters', async () => {
   const label = 'Pañol «Ñandú» 漢字'
   const views = [...VIEWS, { id: 'u', label, set: { active: ['yes'] } }]
   await mount({ view: 'u' }, { config: viewsConfig({ views }) })

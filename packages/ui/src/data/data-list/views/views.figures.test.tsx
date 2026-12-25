@@ -21,7 +21,7 @@ const names = async () =>
     .getAllByRole('menuitemradio')
     .map((item) => item.textContent)
 
-it.fails('#396 with no declared views each figure is a view: `view`, else `noun.all` with no filters, else its label', async () => {
+it('#396 with no declared views each figure is a view: `view`, else `noun.all` with no filters, else its label', async () => {
   const figures = [
     { id: 'all', label: 'Total', set: {} },
     { id: 'active', label: 'Activos', set: { active: ['yes'] }, view: 'Miembros activos' },
@@ -37,7 +37,7 @@ it.fails('#396 with no declared views each figure is a view: `view`, else `noun.
   expect(found[2]).toContain('Propietarios')
 })
 
-it.fails('#396 a figure with the filters of a declared view is that view’s: choosing it picks the view and resets the rest', async () => {
+it('#396 a figure with the filters of a declared view is that view’s: choosing it picks the view and resets the rest', async () => {
   const figures = [{ id: 'off', label: 'Sin acceso', set: { active: ['no'] } }]
   const act = () => undefined
   const config = viewsConfig({
@@ -61,7 +61,7 @@ it.fails('#396 a figure with the filters of a declared view is that view’s: ch
   expect(await names()).toHaveLength(3)
 })
 
-it.fails('#396 a view with `fig` draws a figure with that label', async () => {
+it('#396 a view with `fig` draws a figure with that label', async () => {
   const views = [
     { id: 'all', label: ALL, set: {} },
     { id: 'inactive', label: 'Inactivos', set: { active: ['no'] }, fig: 'De baja', value: 2 },
@@ -74,7 +74,7 @@ it.fails('#396 a view with `fig` draws a figure with that label', async () => {
   expect(checked(figure(/De baja/))).toBe('true')
 })
 
-it.fails('#396 filters chosen by hand that equal a figure do not check it: its view is not the current one', async () => {
+it('#396 filters chosen by hand that equal a figure do not check it: its view is not the current one', async () => {
   const figures = [
     { id: 'all', label: 'Total', set: {} },
     { id: 'off', label: 'Sin acceso', set: { active: ['no'] } },
@@ -87,7 +87,7 @@ it.fails('#396 filters chosen by hand that equal a figure do not check it: its v
   expect(checked(figure(/Total/))).toBe('false')
 })
 
-it.fails('#396 a figure is no longer checked once the filters are not its view’s', async () => {
+it('#396 a figure is no longer checked once the filters are not its view’s', async () => {
   const figures = [{ id: 'off', label: 'Sin acceso', set: { active: ['no'] } }]
 
   await mount(
@@ -99,7 +99,7 @@ it.fails('#396 a figure is no longer checked once the filters are not its view�
   expect(checked(figure(/Sin acceso/))).toBe('false')
 })
 
-it.fails('#396 views from figures only: home is the one that matches the filters the list starts with', async () => {
+it('#396 views from figures only: home is the one that matches the filters the list starts with', async () => {
   const figures = [
     { id: 'all', label: 'Total', set: {} },
     { id: 'active', label: 'Activos', set: { active: ['yes'] } },

@@ -23,8 +23,8 @@ const BAR =
 const BUSY = 'opacity-60 transition-opacity delay-300 duration-0'
 
 // What asks the server again: a change of any of these puts every row back and clears the selection.
-const queryKeyOf = ({ q, sort, page, pageSize, f }: ListState) =>
-  JSON.stringify([q, sort, page, pageSize, f])
+const queryKeyOf = ({ view, q, sort, page, pageSize, f }: ListState) =>
+  JSON.stringify([view, q, sort, page, pageSize, f])
 
 // docs/design/patterns.md, Lists: every table of the product. Figures, then one block 8 px apart: toolbar, bulk bar,
 // table or cards, no results, pager. The page owns the state and the server's page; this draws them and returns the
@@ -110,6 +110,7 @@ export function DataList<Row>(props: DataListProps<Row>) {
         <ListToolbar
           {...controlled}
           counts={data?.counts}
+          total={data?.total}
           mode={mode}
           onModeChange={(id) => {
             setOwnMode(id)

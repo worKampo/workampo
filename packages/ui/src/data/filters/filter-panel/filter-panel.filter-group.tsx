@@ -1,4 +1,5 @@
 import { type ReactNode, useId, useState } from 'react'
+import { cx } from '../../../_shared/cx'
 import { plain } from '../../../_shared/plain'
 import { Checkbox } from '../../../forms/forms'
 import { EMPTY_RANGE } from '../../config/_shared/filter-sets'
@@ -25,6 +26,7 @@ const STEP_PX = 16
 export function FilterGroup<Row>({
   group,
   draft,
+  ofView = [],
   onDraft,
   counts,
   labels,
@@ -32,6 +34,8 @@ export function FilterGroup<Row>({
 }: {
   group: ListFilterGroup<Row>
   draft: Draft
+  // What the current view chooses here: those options say so while they stay chosen.
+  ofView?: string[] | undefined
   onDraft: (next: Draft) => void
   counts?: Record<string, Record<string, number>> | undefined
   labels: DataListLabels
@@ -78,6 +82,8 @@ export function FilterGroup<Row>({
       <div className="flex max-h-(--filter-options-max) flex-col overflow-y-auto">
         {options.map((option) => {
           const count = counts?.[group.id]?.[option.value]
+          const on = radio ? picked === option.value : chosen.includes(option.value)
+          const marked = on && ofView.includes(option.value)
 
           return (
             // biome-ignore lint/a11y/noLabelWithoutControl: the checkbox is this package's own input.
@@ -88,15 +94,11 @@ export function FilterGroup<Row>({
                 !needle && { style: { paddingInlineStart: 4 + option.depth * STEP_PX } })}
             >
               {radio ? (
-                <Radio
-                  group={group.id}
-                  checked={picked === option.value}
-                  onPick={() => pick(option.value, true)}
-                />
+                <Radio group={group.id} checked={on} onPick={() => pick(option.value, true)} />
               ) : (
                 <Checkbox
-                  checked={chosen.includes(option.value)}
-                  disabled={full && !chosen.includes(option.value)}
+                  checked={on}
+                  disabled={full && !on}
                   onCheckedChange={(on) => pick(option.value, on)}
                   aria-describedby={option.under && !needle ? `${id}-${option.value}` : undefined}
                 />
@@ -111,8 +113,13 @@ export function FilterGroup<Row>({
                   {option.under}
                 </span>
               )}
+              {marked && (
+                <span className="ms-auto shrink-0 text-xs text-text-2">{labels.fromView}</span>
+              )}
               {count !== undefined && (
-                <span className="ms-auto text-text-2 tabular-nums">{count}</span>
+                <span className={cx('text-text-2 tabular-nums', !marked && 'ms-auto')}>
+                  {count}
+                </span>
               )}
             </label>
           )

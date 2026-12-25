@@ -1,7 +1,7 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { Button } from '../../../actions/actions'
-import { effectiveFilters } from '../../config/_shared/filter-sets'
-import type { ListConfig } from '../../config/_shared/list-config'
+import { copyFilters, effectiveFilters } from '../../config/_shared/filter-sets'
+import type { ListConfig, ListView } from '../../config/_shared/list-config'
 import { DataIcons } from '../../data-icons'
 import type { DataListLabels } from '../../data-list/data-list.types'
 import { FilterGroup } from './filter-panel.filter-group'
@@ -15,6 +15,7 @@ export function FilterPanel<Row>({
   config,
   labels,
   f,
+  view,
   counts,
   draftTotal,
   onApply,
@@ -24,6 +25,8 @@ export function FilterPanel<Row>({
   config: ListConfig<Row>
   labels: DataListLabels
   f: Draft
+  // The view the table is in, when it has filters of its own: the panel says which, and goes back to them.
+  view?: ListView | undefined
   counts?: Record<string, Record<string, number>> | undefined
   draftTotal?: ((f: Draft) => number | undefined) | undefined
   onApply: (f: Draft) => void
@@ -39,6 +42,8 @@ export function FilterPanel<Row>({
   const two = isTwoLevels(config)
   const group = groups.find((candidate) => candidate.id === open)
   const effective = effectiveFilters(config, draft)
+  const own = view ? effectiveFilters(config, view.set) : {}
+  const ownGroups = groups.filter((each) => own[each.id]).map((each) => each.label)
 
   useEffect(() => root.current?.focus(), [])
 
@@ -93,6 +98,9 @@ export function FilterPanel<Row>({
     >
       {/* On the line of the sheet's ×, so it lies over no filter. */}
       {sheet && <h2 className="pe-12 text-base font-semibold text-text">{labels.filters}</h2>}
+      {view && (
+        <p className="m-0 px-1 text-xs text-text-2">{labels.viewNote(view.label, ownGroups)}</p>
+      )}
       {two && group ? (
         <div
           data-level="filter"
@@ -105,6 +113,7 @@ export function FilterPanel<Row>({
           <FilterGroup
             group={group}
             draft={draft}
+            ofView={own[group.id]}
             onDraft={change}
             counts={counts}
             labels={labels}
@@ -132,6 +141,7 @@ export function FilterPanel<Row>({
                 key={each.id}
                 group={each}
                 draft={draft}
+                ofView={own[each.id]}
                 onDraft={change}
                 counts={counts}
                 labels={labels}
@@ -142,8 +152,8 @@ export function FilterPanel<Row>({
         </div>
       )}
       <div className="flex items-center justify-between gap-2">
-        <Button variant="quiet" size="small" onClick={() => setDraft({})}>
-          {labels.clearFilters}
+        <Button variant="quiet" size="small" onClick={() => setDraft(copyFilters(view?.set ?? {}))}>
+          {view ? labels.backToViewDraft : labels.clearFilters}
         </Button>
         <Button
           size="small"

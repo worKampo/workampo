@@ -32,6 +32,20 @@ export type DataListLabels = {
   searchOptions: (group: string) => string
   // The × inside the search box, apart from the no-results button that clears the search.
   clearSearchInput: string
+  // The views button, its × and its menu; the button's name says whether the view is edited.
+  views: string
+  viewButton: (name: string, edited: boolean) => string
+  viewEdited: (name: string) => string
+  removeView: string
+  predefinedViews: string
+  resetView: string
+  // The filters button and its panel while the table is in a view with filters of its own.
+  viewFilters: (names: string[]) => string
+  viewFiltersCount: (count: number) => string
+  backToViewFilters: string
+  backToViewDraft: string
+  fromView: string
+  viewNote: (view: string, groups: string[]) => string
   // The table menu.
   tableOptions: string
   visibleColumns: string
@@ -62,6 +76,8 @@ export type DataListLabels = {
   clearSearch: string
   clearFiltersEmpty: string
   clearSearchAndFilters: string
+  clearSearchBackToView: string
+  seeView: (name: string) => string
   // The selection and the bulk bar.
   selectAll: string
   clearSelection: string

@@ -52,9 +52,13 @@ export function currentView<Row>(config: ListConfig<Row>, state: ListState): Lis
 export const restingState = <Row>(config: ListConfig<Row>, state: ListState): ListState =>
   viewState(config, currentView(config, state))
 
+// The filters of the view the state is in: none on a list without views, even when it starts with some.
+export const viewFilters = <Row>(config: ListConfig<Row>, state: ListState): FilterSet =>
+  copyFilters(currentView(config, state)?.set ?? {})
+
 // Whether the filters are not the view's any more.
 export const filtersChanged = <Row>(config: ListConfig<Row>, state: ListState): boolean =>
-  !sameFilters(config, state.f, restingState(config, state).f)
+  !sameFilters(config, state.f, viewFilters(config, state))
 
 // Whether the views button says which view this is: always but on the home view as it is, with no filters of its own.
 // A search alone leaves it as it is.

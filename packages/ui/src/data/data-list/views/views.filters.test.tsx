@@ -15,7 +15,7 @@ import {
 const hollow = (element: HTMLElement) => element.querySelector('[data-from-view="true"]')
 const get = (name: string) => screen.getByRole('button', { name })
 
-it.fails('#396 while the filters are the view’s, the button says so, with a hollow count and no ×', async () => {
+it('#396 while the filters are the view’s, the button says so, with a hollow count and no ×', async () => {
   await mount({ view: 'inactive' })
 
   const filters = get('Filtros de la vista: Inactivo')
@@ -24,7 +24,7 @@ it.fails('#396 while the filters are the view’s, the button says so, with a ho
   expect(button('Quitar filtros')).toBeNull()
 })
 
-it.fails('#396 a view of two groups names both; with more than two names it counts them', async () => {
+it('#396 a view of two groups names both; with more than two names it counts them', async () => {
   const first = await mount({ view: 'admins' })
   expect(hollow(get('Filtros de la vista: Administrador, Inactivo'))?.textContent).toBe('2')
   first.unmount()
@@ -38,7 +38,7 @@ it.fails('#396 a view of two groups names both; with more than two names it coun
   expect(hollow(get('Filtros de la vista (3)'))?.textContent).toBe('3')
 })
 
-it.fails('#396 changed filters fill the count, and the × brings back the view’s filters keeping the search', async () => {
+it('#396 changed filters fill the count, and the × brings back the view’s filters keeping the search', async () => {
   const { writes } = await mount({ view: 'inactive', q: 'ana', 'f.role': 'owner' })
   const changed = get('Filtros: Propietario, Inactivo')
   expect(changed.querySelector('[data-from-view]')).toBeNull()
@@ -49,7 +49,7 @@ it.fails('#396 changed filters fill the count, and the × brings back the view�
   expect(get('Filtros de la vista: Inactivo')).toBeTruthy()
 })
 
-it.fails('#396 a cleared group of the view leaves «Filtros», with the × back to the view', async () => {
+it('#396 a cleared group of the view leaves «Filtros», with the × back to the view', async () => {
   await mount({ view: 'inactive', 'f.active': '' })
 
   expect(get('Filtros')).toBeTruthy()
@@ -57,7 +57,7 @@ it.fails('#396 a cleared group of the view leaves «Filtros», with the × back 
   expect(get('Vista: Inactivos, editada')).toBeTruthy()
 })
 
-it.fails('#396 a single-choice group’s default is not a filter of the view', async () => {
+it('#396 a single-choice group’s default is not a filter of the view', async () => {
   const views = [{ id: 'all', label: ALL, set: { period: ['30d'] } }]
   const config = viewsConfig({ manyGroups: true, views })
 
@@ -67,7 +67,7 @@ it.fails('#396 a single-choice group’s default is not a filter of the view', a
   expect(get('Filtros')).toBeTruthy()
 })
 
-it.fails('#396 the panel says what the view filters, marks its options and returns the draft to them', async () => {
+it('#396 the panel says what the view filters, marks its options and returns the draft to them', async () => {
   const { writes } = await mount({ view: 'admins' })
   const panel = openFilters()
   expect(panel.textContent).toContain(
@@ -89,7 +89,7 @@ it.fails('#396 the panel says what the view filters, marks its options and retur
   expect(within(panel).queryByRole('button', { name: 'Quitar filtros' })).toBeNull()
 })
 
-it.fails('#396 with a view with no filters the panel has no note, and its button is «Quitar filtros»', async () => {
+it('#396 with a view with no filters the panel has no note, and its button is «Quitar filtros»', async () => {
   await mount({ 'f.role': 'owner' })
   expect(button('Vista: Todos los miembros, editada')).not.toBeNull()
 
@@ -102,7 +102,7 @@ it.fails('#396 with a view with no filters the panel has no note, and its button
 
 const empty = { data: page({ items: [], total: 0 }) }
 
-it.fails('#396 no results with a search and changed filters offers «Borrar búsqueda y volver a la vista»', async () => {
+it('#396 no results with a search and changed filters offers «Borrar búsqueda y volver a la vista»', async () => {
   const { writes } = await mount({ view: 'inactive', q: 'zzz', 'f.role': 'owner' }, empty)
 
   press('Borrar búsqueda y volver a la vista')
@@ -122,7 +122,7 @@ it('#396 no results with a search and changed filters on a view with none offers
   expect(writes.at(-1)).toEqual({ view: 'every' })
 })
 
-it.fails('#396 no results with only a search offers «Borrar búsqueda», which keeps the view', async () => {
+it('#396 no results with only a search offers «Borrar búsqueda», which keeps the view', async () => {
   const { writes } = await mount({ view: 'inactive', q: 'zzz' }, empty)
 
   press('Borrar búsqueda')
@@ -130,7 +130,7 @@ it.fails('#396 no results with only a search offers «Borrar búsqueda», which 
   expect(writes.at(-1)).toEqual({ view: 'inactive' })
 })
 
-it.fails('#396 no results with changed filters offers «Volver a los filtros de la vista»', async () => {
+it('#396 no results with changed filters offers «Volver a los filtros de la vista»', async () => {
   const { writes } = await mount({ view: 'inactive', 'f.role': 'owner' }, empty)
   // Besides the × of the filters button.
   const offers = screen.getAllByRole('button', { name: 'Volver a los filtros de la vista' })
@@ -141,7 +141,7 @@ it.fails('#396 no results with changed filters offers «Volver a los filtros de 
   expect(writes.at(-1)).toEqual({ view: 'inactive' })
 })
 
-it.fails('#396 no results on an untouched view that is not home offers «Ver «{home}»», which goes home', async () => {
+it('#396 no results on an untouched view that is not home offers «Ver «{home}»», which goes home', async () => {
   const { writes } = await mount({ view: 'inactive' }, empty)
 
   press(`Ver «${ALL}»`)
