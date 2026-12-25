@@ -56,8 +56,15 @@ export async function createView(
 
     return items.length >= cap ? 'companies.too_many_views' : undefined
   }
+  // The same request sent twice at once finds its own name taken: before any refusal the key is read again.
+  const twinOr = async (code: CompaniesError['code']) => {
+    const twin = await replay()
+    if (twin) return twin
+
+    throw new CompaniesError(code)
+  }
   const refused = await refusal()
-  if (refused) throw new CompaniesError(refused)
+  if (refused) return twinOr(refused)
   await countChange(env, { tenantId, area: 'views', limit })
 
   const at = new Date().toISOString()
@@ -66,8 +73,5 @@ export async function createView(
   if (created) return created
   // The same request sent twice at once lost to itself, another one took the name or the last place, or the
   // caller left the company meanwhile.
-  const twin = await replay()
-  if (twin) return twin
-
-  throw new CompaniesError((await refusal()) ?? 'companies.not_found')
+  return twinOr((await refusal()) ?? 'companies.not_found')
 }

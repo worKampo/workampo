@@ -118,8 +118,8 @@ export async function viewRepo(env: { DB_GLOBAL: D1Database }, shardId: string) 
       return written.length > 0 ? { id, name, state } : undefined
     },
 
-    // The name, the state or both, only while no other view of the person in the table holds the name. Says whether it
-    // wrote.
+    // The name, the state or both, only while no other view of the person in the table holds the name. The view
+    // as it is stored now, or undefined when it wrote nothing.
     update: async (
       owner: ViewOwner,
       {
@@ -148,9 +148,9 @@ export async function viewRepo(env: { DB_GLOBAL: D1Database }, shardId: string) 
           updatedAt: at,
         })
         .where(and(ofOwner(owner), eq(views.id, id), free))
-        .returning({ id: views.id })
+        .returning(columns)
 
-      return written.length > 0
+      return written[0] && viewOf(written[0])
     },
 
     // The view and, when it is the one used last, that too. Says whether there was one.

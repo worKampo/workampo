@@ -30,7 +30,7 @@ export async function updateView(
   const owner = ownerOf(company)
   const view = await repo.find(owner, id)
   if (!view) throw new CompaniesError('companies.view_not_found')
-  const { table, ...saved } = view
+  const { table } = view
   const name = parsed?.value
   // A refusal does not count in the company's limit.
   if (name !== undefined) {
@@ -41,11 +41,11 @@ export async function updateView(
   await countChange(env, { tenantId: company.tenantId, area: 'views', limit })
 
   const at = new Date().toISOString()
-  if (!(await repo.update(owner, { id, table, name, state: input.state, at })))
-    // Deleted meanwhile, or another view of the table holds the name.
-    throw new CompaniesError(
-      (await repo.find(owner, id)) ? 'companies.view_name_taken' : 'companies.view_not_found',
-    )
+  const updated = await repo.update(owner, { id, table, name, state: input.state, at })
+  if (updated) return updated
 
-  return { id, name: name ?? saved.name, state: input.state ?? saved.state }
+  // Deleted meanwhile, or another view of the table holds the name.
+  throw new CompaniesError(
+    (await repo.find(owner, id)) ? 'companies.view_name_taken' : 'companies.view_not_found',
+  )
 }

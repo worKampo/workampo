@@ -30,11 +30,12 @@ describe('viewState of a saved view', () => {
 
   it.fails('@id:companies-356-1 does not share its lists with the view: changing the state leaves the view alone', async () => {
     const config = savedConfig()
+    const before = structuredClone({ view: 'mine', page: 1, ...MINE })
     const state = mineOf(config)
     state.f.role?.push('member')
     state.hidden.push('role')
 
-    expect(mineOf(config)).toEqual({ view: 'mine', page: 1, ...MINE })
+    expect(mineOf(config)).toEqual(before)
   })
 
   it.fails('@id:companies-356-7 drops the values that are no option, and applies the rest', async () => {

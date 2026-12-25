@@ -74,7 +74,7 @@ describe('parseCoreEnv', () => {
     expect(() => parseCoreEnv(bindings({ IDENTITY_PROVIDER: 'fake', ...withoutLimit }))).toThrow()
   })
 
-  it('@id:companies-356-4 reads how many views a table keeps, and rejects its absence', () => {
+  it('@id:companies-356-8 reads how many views a table keeps, and rejects its absence', () => {
     const { SAVED_VIEWS_PER_TABLE: _, ...withoutCap } = rateLimits
 
     expect(parseCoreEnv(bindings({ IDENTITY_PROVIDER: 'fake', ...rateLimits }))).toMatchObject({

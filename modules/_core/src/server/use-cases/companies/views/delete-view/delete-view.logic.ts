@@ -7,7 +7,8 @@ import { viewRepo } from '../../_repo/view.d1.repo'
 import { CompaniesError } from '../../errors'
 import { type Company, ownerOf } from '../views.owner'
 
-// A view of the caller, for good. Nothing of the company changes, so it leaves no entry in the history.
+// A view of the caller, for good. The views are the person's own preferences, not data of the company, so no change of
+// them leaves an entry in its history (ADR-0098).
 export async function deleteView(
   env: GlobalDbEnv,
   { company, limit, id }: { company: Company; limit: ChangeLimit; id: string },
