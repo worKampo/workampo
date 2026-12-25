@@ -1,15 +1,15 @@
 ---
 import type { LandingTexts } from '@workampo/core/i18n'
-import { APP_NAME } from '@workampo/i18n'
-import Brand from './_shared/brand.astro'
-import { SUPPORT_EMAIL } from './landing.addresses'
+import { APP_NAME, type Language } from '@workampo/i18n'
+import { SUPPORT_EMAIL } from '../_shared/addresses'
+import Brand from '../_shared/brand/brand.astro'
 
-type Props = { t: LandingTexts }
+type Props = { t: LandingTexts; lang: Language }
 
-const { t } = Astro.props
+const { t, lang } = Astro.props
 ---
 
-<!-- Only links to published pages: help, changelog and legal add theirs with their page. -->
+<!-- Only links to published pages: changelog and legal add theirs with their page. -->
 <footer>
   <a class="home" href="/" aria-label={APP_NAME}>
     <Brand isMono />
@@ -17,6 +17,7 @@ const { t } = Astro.props
   <div class="columns">
     <nav aria-labelledby="footer-product">
       <h2 id="footer-product">{t.footer.product}</h2>
+      <a href={`/${lang}/docs/`}>{t.header.help}</a>
       <a href="/login">{t.header.sign_in}</a>
     </nav>
     <nav aria-labelledby="footer-companies">
@@ -58,7 +59,7 @@ const { t } = Astro.props
       position: absolute;
       inset: 0 auto 0 0;
       width: 1.667em;
-      background: url("./_shared/logo-color.svg") center / contain no-repeat;
+      background: url("../_shared/brand/logo-color.svg") center / contain no-repeat;
       opacity: 0;
       content: "";
     }

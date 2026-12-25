@@ -1,0 +1,41 @@
+/* The help, and later the changelog and the legal pages: the app's own tokens, light or dark as the
+   visitor has it, in the landing's frame (ADR-0087). */
+@import "@workampo/ui/tokens.css";
+
+:root {
+  /* The logo's orange: only the dot after the title and the line under a link. */
+  --sun: #f25e18;
+  --gutter: clamp(1.25rem, 4.5vw, 5rem);
+  /* The content is 1440px wide at most, centred. */
+  --side: max(var(--gutter), calc((100vw - 1440px) / 2));
+
+  /* What stays of Starlight's own look: the skip link. */
+  --sl-color-bg-accent: var(--ui);
+  --sl-color-text-invert: var(--on-ui);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  color: var(--text-1);
+  background: var(--chrome);
+  font:
+    400 1rem / 1.5 "IBM Plex Sans",
+    system-ui,
+    sans-serif;
+}
+
+:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+main {
+  /* Starlight pads its `main` with this, in a rule that wins over a plain `padding` here. */
+  --sl-main-pad: clamp(2.5rem, 7vh, 4.5rem) var(--side) clamp(3.5rem, 9vh, 6rem);
+
+  flex: 1;
+  overflow-x: clip;
+}

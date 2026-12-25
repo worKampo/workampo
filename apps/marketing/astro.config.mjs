@@ -1,3 +1,5 @@
+import starlight from '@astrojs/starlight'
+import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'astro/config'
 
 // Astro sends no usage data, on any machine nor in CI.
@@ -8,8 +10,39 @@ export default defineConfig({
   // The production address of project.yaml: hreflang, canonical and the sitemap need it whole.
   site: 'https://app.workampo.workers.dev',
   trailingSlash: 'always',
+  // Starlight would load every linked page ahead, the landing's too.
+  prefetch: false,
+  integrations: [
+    // Our sitemap has every page (src/pages/sitemap.xml.ts): this name keeps Starlight from adding its own.
+    { name: '@astrojs/sitemap', hooks: {} },
+    // The help at /docs (ADR-0025), in our own frame: with the CSP, none of its inline scripts may stay.
+    starlight({
+      title: 'worKampo',
+      locales: {
+        es: { label: 'Español', lang: 'es' },
+        en: { label: 'English', lang: 'en' },
+        ca: { label: 'Català', lang: 'ca' },
+      },
+      defaultLocale: 'en',
+      disable404Route: true,
+      pagefind: false,
+      expressiveCode: false,
+      components: {
+        Head: './src/site/site.head.astro',
+        ThemeProvider: './src/site/site.theme.astro',
+        PageFrame: './src/site/site.frame.astro',
+        PageTitle: './src/site/site.title.astro',
+        Header: './src/site/site.bare.astro',
+        TwoColumnContent: './src/site/site.bare.astro',
+        ContentPanel: './src/site/site.bare.astro',
+        MarkdownContent: './src/site/site.bare.astro',
+        Footer: './src/site/site.bare.astro',
+      },
+    }),
+  ],
   // Every file the pages use, with its hash in the name; apps/web/public/_headers caches the folder for good.
   build: { assets: 'landing', inlineStylesheets: 'never' },
   // The CSP allows no inline script and no data: script, so nothing is inlined.
-  vite: { build: { assetsInlineLimit: 0 } },
+  // Tailwind only reads the app's tokens for the help (packages/ui).
+  vite: { plugins: [tailwindcss()], build: { assetsInlineLimit: 0 } },
 })

@@ -58,7 +58,7 @@ const CASES = [
 describe('@id:public-site-438-1 the help at its address, in the language of the person', () => {
   for (const path of PAGES)
     for (const [acceptLanguage, cookie, language] of CASES)
-      it.fails(`${path} with Accept-Language ${JSON.stringify(acceptLanguage)} and cookie ${JSON.stringify(cookie)} is in ${language}`, async () => {
+      it(`${path} with Accept-Language ${JSON.stringify(acceptLanguage)} and cookie ${JSON.stringify(cookie)} is in ${language}`, async () => {
         const response = await help(path, { acceptLanguage, cookie })
 
         // No redirect: the page itself, with the URL as it is.
@@ -72,7 +72,7 @@ describe('@id:public-site-438-1 the help at its address, in the language of the 
         expect(heading?.replace(/<[^>]*>/g, '').trim()).toBe(TITLES[path][language])
       })
 
-  it.fails('a query on /docs changes nothing', async () => {
+  it('a query on /docs changes nothing', async () => {
     const response = await help('/docs?next=https://evil.example', { acceptLanguage: 'es' })
 
     expect(response.status).toBe(200)
@@ -107,13 +107,13 @@ async function sessionIn(language: string) {
 
 describe('the help in the language of the account', () => {
   for (const path of PAGES) {
-    it.fails(`@id:public-site-438-8 with a session, ${path} is in the account’s, before the cookie and the browser`, async () => {
+    it(`@id:public-site-438-8 with a session, ${path} is in the account’s, before the cookie and the browser`, async () => {
       const cookie = `${COOKIE}=en; __Host-session=${await sessionIn('ca')}`
 
       expect(await shownIn(path, { acceptLanguage: 'es-ES', cookie })).toBe('ca')
     })
 
-    it.fails(`@id:public-site-438-9 with a session that is no longer valid, ${path} is in the cookie’s or the browser’s`, async () => {
+    it(`@id:public-site-438-9 with a session that is no longer valid, ${path} is in the cookie’s or the browser’s`, async () => {
       const token = await sessionIn('ca')
       await env.DB_GLOBAL.prepare(
         "UPDATE core_sessions SET revoked_at = '2026-01-01T00:00:00.000Z' WHERE revoked_at IS NULL",

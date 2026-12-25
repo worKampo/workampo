@@ -1,0 +1,25 @@
+{
+  "page": {
+    "copy_link": "Copiar enlace",
+    "copied": "Enlace copiado"
+  },
+  "home": {
+    "title": "Ayuda",
+    "lead": "{{appName}} lleva tu ganado al día: cada animal con su ficha, su sitio y lo que le ha pasado, y cada persona de tu equipo en lo suyo.",
+    "start_title": "Empezar",
+    "start_text": "Entrar y tener tu empresa",
+    "team_title": "Equipo y roles",
+    "team_text": "Quién entra y qué puede hacer",
+    "company_title": "Tu empresa",
+    "company_text": "Estructura, ajustes y registro",
+    "account_title": "Tu cuenta y tus datos",
+    "account_text": "Idioma, salir y borrar",
+    "write_title": "¿No encuentras lo que buscas?",
+    "write_text": "Escríbenos y te respondemos por email.",
+    "write": "Escribir a soporte"
+  },
+  "backoffice": {
+    "title": "Ayuda del backoffice",
+    "lead": "Desde el backoffice, el equipo de {{appName}} revisa las empresas y las atiende."
+  }
+}
