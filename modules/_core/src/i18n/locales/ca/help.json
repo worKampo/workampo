@@ -1,0 +1,26 @@
+{
+  "page": {
+    "copy_link": "Copia l’enllaç",
+    "copied": "Enllaç copiat",
+    "copy_failed": "No s'ha pogut copiar. Selecciona-ho i copia-ho a mà:"
+  },
+  "home": {
+    "title": "Ajuda",
+    "lead": "{{appName}} porta el teu ramat al dia: cada animal amb la seva fitxa, el seu lloc i el que li ha passat, i cada persona del teu equip al que li toca.",
+    "start_title": "Començar",
+    "start_text": "Entrar i tenir la teva empresa",
+    "team_title": "Equip i rols",
+    "team_text": "Qui entra i què pot fer",
+    "company_title": "La teva empresa",
+    "company_text": "Estructura, configuració i registre",
+    "account_title": "El teu compte i les teves dades",
+    "account_text": "Idioma, sortir i esborrar",
+    "write_title": "No trobes el que busques?",
+    "write_text": "Escriu-nos i et respondrem per correu.",
+    "write": "Escriu a suport"
+  },
+  "backoffice": {
+    "title": "Ajuda del backoffice",
+    "lead": "Des del backoffice, l’equip de {{appName}} revisa les empreses i les atén."
+  }
+}

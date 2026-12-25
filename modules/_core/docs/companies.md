@@ -561,7 +561,7 @@ Rule: El «?» de ayuda se ve siempre mientras la ayuda esté encendida, y enlaz
 
   @id:companies-359-7
   Example: Sin la ayuda encendida no hay «?»
-    Given que la ayuda aún no está publicada
+    Given que la ayuda está apagada
     When abro cualquier página
     Then no sale el «?»
 

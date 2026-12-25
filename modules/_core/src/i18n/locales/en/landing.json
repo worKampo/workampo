@@ -1,6 +1,7 @@
 {
   "header": {
     "language": "Language",
+    "help": "Help",
     "contact": "Contact",
     "sign_in": "Log in"
   },

@@ -1,8 +1,6 @@
-import type { Language } from '@workampo/i18n'
+import { LANGUAGE_COOKIE, type Language } from '@workampo/i18n'
 import { isLanguage } from '@workampo/i18n/resolve-language'
 
-// __Host-: only this origin over https may set or read it, and no Domain can widen it.
-const NAME = '__Host-lang'
 const ATTRIBUTES = 'Secure; Path=/; SameSite=Lax'
 const ONE_YEAR_IN_SECONDS = 31_536_000
 
@@ -10,7 +8,7 @@ const ONE_YEAR_IN_SECONDS = 31_536_000
 export function readLanguageCookie(cookies = pageCookies()): Language | undefined {
   for (const cookie of cookies.split(';')) {
     const separator = cookie.indexOf('=')
-    if (separator < 0 || cookie.slice(0, separator).trim() !== NAME) continue
+    if (separator < 0 || cookie.slice(0, separator).trim() !== LANGUAGE_COOKIE) continue
     const value = cookie.slice(separator + 1).trim()
 
     return isLanguage(value) ? value : undefined
@@ -20,11 +18,11 @@ export function readLanguageCookie(cookies = pageCookies()): Language | undefine
 }
 
 export function writeLanguageCookie(language: Language) {
-  setCookie(`${NAME}=${language}; ${ATTRIBUTES}; Max-Age=${ONE_YEAR_IN_SECONDS}`)
+  setCookie(`${LANGUAGE_COOKIE}=${language}; ${ATTRIBUTES}; Max-Age=${ONE_YEAR_IN_SECONDS}`)
 }
 
 export function deleteLanguageCookie() {
-  setCookie(`${NAME}=; ${ATTRIBUTES}; Max-Age=0`)
+  setCookie(`${LANGUAGE_COOKIE}=; ${ATTRIBUTES}; Max-Age=0`)
 }
 
 // A browser that blocks cookies throws even on reading them.

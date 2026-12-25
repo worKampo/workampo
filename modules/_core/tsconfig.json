@@ -17,5 +17,6 @@
     "vitest.config.ts",
     "../../apps/api/worker-configuration.d.ts"
   ],
-  "exclude": ["node_modules"]
+  // Vite loads the texts in the browser: tsconfig.web.json has it.
+  "exclude": ["node_modules", "src/i18n/load-namespace*.ts"]
 }

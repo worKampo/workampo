@@ -1,0 +1,311 @@
+import { expect, type Page, test } from '@playwright/test'
+import { newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
+
+// Ticket #438: the help at /docs, its shared frame and the ways into it.
+test.use({ locale: 'es-ES' })
+
+const SUPPORT = 'soporte@workampo.example'
+const THEME_KEY = 'workampo:theme'
+const TEXTS = {
+  es: { title: 'Ayuda', bo: 'Ayuda del backoffice', support: 'Escribir a soporte' },
+  en: { title: 'Help', bo: 'Backoffice help', support: 'Write to support' },
+  ca: { title: 'Ajuda', bo: 'Ajuda del backoffice', support: 'Escriu a suport' },
+} as const
+const TOPICS = ['Empezar', 'Equipo y roles', 'Tu empresa', 'Tu cuenta y tus datos']
+const LANGUAGES = ['es', 'en', 'ca'] as const
+
+const pathOf = (page: Page) => new URL(page.url()).pathname
+const title = (page: Page, name: string) =>
+  page.getByRole('heading', { level: 1, name, exact: true })
+// The help's own header, at the top of the page.
+const headerLink = (page: Page, name: string) =>
+  page.locator('header').getByRole('link', { name, exact: true })
+
+async function expectHelpIn(page: Page, language: keyof typeof TEXTS) {
+  await expect(page.locator('html')).toHaveAttribute('lang', language)
+  await expect(title(page, TEXTS[language].title)).toBeVisible()
+  await expect(page.getByRole('link', { name: TEXTS[language].support })).toHaveAttribute(
+    'href',
+    `mailto:${SUPPORT}`,
+  )
+}
+
+// A signed-in person, named E2E, with a company, standing on its Estructura.
+async function openStructure(page: Page) {
+  await signInWithCode(page, newEmail())
+  const slug = `e2e-help-${crypto.randomUUID().slice(0, 8)}`
+  const created = await page.request.post('/api/companies', {
+    headers: { 'Idempotency-Key': crypto.randomUUID() },
+    data: { name: 'Northwind Logistics', slug, defaultLanguage: 'es', userName: 'E2E' },
+  })
+  expect(created.status()).toBe(201)
+  await page.goto(`/c/${slug}/structure`)
+  await expect(title(page, 'Estructura')).toBeVisible()
+}
+
+async function chooseInUserMenu(page: Page, option: string) {
+  await page.getByRole('button', { name: /E2E/ }).click()
+  await page.getByRole('menuitemradio', { name: option }).click()
+  await expect(page.getByRole('menuitemradio', { name: option })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
+  await page.keyboard.press('Escape')
+}
+
+// Presses the «?» and returns the tab it opens.
+async function pressHelp(page: Page, name: string) {
+  const [tab] = await Promise.all([
+    page.waitForEvent('popup'),
+    page.getByRole('link', { name, exact: true }).click(),
+  ])
+  await tab.waitForLoadState()
+
+  return tab
+}
+
+test.describe('in Catalan', () => {
+  test.use({ locale: 'ca-ES' })
+
+  test('@id:public-site-438-1 /docs shows the help’s home in Catalan, with the support contact', async ({
+    page,
+  }) => {
+    const response = await page.goto('/docs')
+
+    expect(response?.status()).toBe(200)
+    expect(response?.request().redirectedFrom()).toBeNull()
+    expect(pathOf(page)).toBe('/docs')
+    await expectHelpIn(page, 'ca')
+  })
+})
+
+test('@id:public-site-438-1 the home has the four topics, the frame’s header and links only to published pages', async ({
+  page,
+}) => {
+  await page.goto('/docs')
+  await expectHelpIn(page, 'es')
+
+  for (const name of TOPICS)
+    await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible()
+  await expect(headerLink(page, 'worKampo')).toHaveAttribute('href', '/es/')
+  await expect(headerLink(page, 'Ayuda')).toHaveAttribute('aria-current', 'page')
+  await expect(headerLink(page, 'Contacto')).toBeVisible()
+  await expect(headerLink(page, 'Entrar')).toHaveAttribute('href', '/login')
+  // The language is the only choice of the page: there is no theme switch.
+  await expect(page.getByRole('combobox')).toHaveCount(1)
+
+  const hrefs = await page
+    .locator('a[href]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''))
+  for (const href of new Set(hrefs)) {
+    if (href.startsWith('mailto:') || href.startsWith('#')) continue
+    const url = new URL(href, page.url())
+    expect(url.origin).toBe(new URL(page.url()).origin)
+    // Changelog and legal are not published: not linked.
+    expect(url.pathname).not.toMatch(/changelog|novedades|legal|terms|privacy/i)
+    expect((await page.request.get(url.href)).status(), href).toBe(200)
+  }
+})
+
+test('@id:public-site-438-1 the language of the header leads to each fixed address', async ({
+  page,
+}) => {
+  await page.goto('/docs')
+  const select = page.locator('header').getByRole('combobox', { name: /idioma|language/i })
+
+  for (const [option, language] of [
+    ['Català', 'ca'],
+    ['English', 'en'],
+    ['Español', 'es'],
+  ] as const) {
+    await select.selectOption({ label: option })
+
+    await expect(page).toHaveURL((url) => url.pathname === `/${language}/docs/`)
+    await expectHelpIn(page, language)
+  }
+})
+
+test('@id:public-site-438-2 a key of the app leads to the help’s home in my language', async ({
+  page,
+}) => {
+  for (const path of ['/docs/team/member', '/docs/home', '/docs/structure#new']) {
+    const response = await page.goto(path)
+
+    expect(response?.status(), path).toBe(200)
+    expect(pathOf(page), path).toBe('/docs')
+    await expectHelpIn(page, 'es')
+  }
+})
+
+test('@id:public-site-438-3 any key of the backoffice leads to /docs/bo', async ({ page }) => {
+  for (const path of ['/docs/bo/companies', '/docs/bo/users/detail', '/docs/bo']) {
+    const response = await page.goto(path)
+
+    expect(response?.status(), path).toBe(200)
+    expect(pathOf(page), path).toBe('/docs/bo')
+    await expect(title(page, TEXTS.es.bo)).toBeVisible()
+  }
+
+  for (const language of LANGUAGES) {
+    const response = await page.goto(`/${language}/docs/bo/`)
+
+    expect(response?.status(), language).toBe(200)
+    await expect(page.locator('html')).toHaveAttribute('lang', language)
+    await expect(title(page, TEXTS[language].bo)).toBeVisible()
+  }
+})
+
+test('@id:public-site-438-4 a key that is the URL of another domain leads to the help’s home', async ({
+  page,
+}) => {
+  const outside: string[] = []
+  page.on('request', (request) => {
+    if (new URL(request.url()).hostname.endsWith('evil.example')) outside.push(request.url())
+  })
+
+  for (const key of [
+    'https://evil.example/login',
+    '/evil.example',
+    '%2F%2Fevil.example',
+    '%5C%5Cevil.example',
+    'team?next=https://evil.example',
+  ]) {
+    const sent = await page.request.get(`/docs/${key}`, { maxRedirects: 0 })
+    expect(sent.status(), key).toBe(302)
+    expect(sent.headers().location, key).toBe('/docs')
+
+    await page.goto(`/docs/${key}`)
+
+    expect(pathOf(page), key).toBe('/docs')
+    await expectHelpIn(page, 'es')
+  }
+  expect(outside).toEqual([])
+})
+
+test('@id:public-site-438-5 the «?» of Estructura opens the help’s home in another tab', async ({
+  page,
+}) => {
+  await openStructure(page)
+  const before = page.url()
+
+  const tab = await pressHelp(page, 'Ayuda sobre esta página (se abre en otra pestaña)')
+
+  expect(pathOf(tab)).toBe('/docs')
+  await expectHelpIn(tab, 'es')
+  expect(page.url()).toBe(before)
+})
+
+test('@id:public-site-438-5 with my account in Catalan and a Spanish browser, the «?» opens it in Catalan', async ({
+  page,
+}) => {
+  await openStructure(page)
+  await chooseInUserMenu(page, 'Català')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ca')
+
+  const tab = await pressHelp(page, 'Ajuda sobre aquesta pàgina (s’obre en una altra pestanya)')
+
+  expect(pathOf(tab)).toBe('/docs')
+  await expectHelpIn(tab, 'ca')
+})
+
+// How light each of the first frames of the next pages is (0 black, 1 white).
+async function sampleFirstFrames(page: Page) {
+  await page.addInitScript(() => {
+    const frames: number[] = []
+    Object.assign(window, { frames_: frames })
+    const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+    // body's background, else html's, else the white canvas.
+    const luminance = () => {
+      for (const node of [document.body, document.documentElement]) {
+        if (!context) break
+        context.clearRect(0, 0, 1, 1)
+        context.fillStyle = getComputedStyle(node).backgroundColor
+        context.fillRect(0, 0, 1, 1)
+        const [r = 0, g = 0, b = 0, a = 0] = context.getImageData(0, 0, 1, 1).data
+        if (a > 0) return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
+      }
+
+      return 1
+    }
+    const sample = () => {
+      if (document.body) frames.push(luminance())
+      if (frames.length < 20) requestAnimationFrame(sample)
+    }
+    requestAnimationFrame(sample)
+  })
+}
+
+async function expectFromFirstPaint(page: Page, theme: 'dark' | 'light') {
+  await page.waitForFunction(
+    () => (window as Window & { frames_?: number[] }).frames_?.length === 20,
+  )
+  const frames = await page.evaluate(
+    () => (window as Window & { frames_?: number[] }).frames_ ?? [],
+  )
+  for (const luminance of frames)
+    if (theme === 'dark') expect(luminance).toBeLessThan(0.25)
+    else expect(luminance).toBeGreaterThan(0.75)
+  const html = page.locator('html')
+  if (theme === 'dark') await expect(html).toHaveClass(/(^| )dark( |$)/)
+  else await expect(html).not.toHaveClass(/(^| )dark( |$)/)
+}
+
+test('@id:public-site-438-6 with the dark theme chosen in the app, the help is dark from the first paint', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await openStructure(page)
+  await chooseInUserMenu(page, 'Oscuro')
+  await sampleFirstFrames(page)
+
+  await page.goto('/docs')
+
+  await expect(title(page, TEXTS.es.title)).toBeVisible()
+  await expectFromFirstPaint(page, 'dark')
+})
+
+for (const [choice, system, shown] of [
+  ['light', 'dark', 'light'],
+  [null, 'dark', 'dark'],
+  [null, 'light', 'light'],
+  ['system', 'dark', 'dark'],
+] as const)
+  test(`@id:public-site-438-6 with ${choice ?? 'no'} choice in the app and a ${system} system, the help is ${shown}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: system })
+    if (choice)
+      await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [
+        THEME_KEY,
+        choice,
+      ] as const)
+    await sampleFirstFrames(page)
+
+    await page.goto('/docs')
+
+    await expect(title(page, TEXTS.es.title)).toBeVisible()
+    await expectFromFirstPaint(page, shown)
+  })
+
+test('@id:public-site-438-7 «Ajuda» of the Catalan landing leads to the help in Catalan, and its logo back', async ({
+  page,
+}) => {
+  for (const [language, name] of [
+    ['es', 'Ayuda'],
+    ['en', 'Help'],
+  ] as const) {
+    await page.goto(`/${language}/`)
+    await expect(headerLink(page, name)).toHaveAttribute('href', `/${language}/docs/`)
+  }
+  await page.goto('/ca/')
+
+  await headerLink(page, 'Ajuda').click()
+
+  await expect(page).toHaveURL((url) => url.pathname === '/ca/docs/')
+  await expectHelpIn(page, 'ca')
+
+  await headerLink(page, 'worKampo').click()
+
+  await expect(page).toHaveURL((url) => url.pathname === '/ca/')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ca')
+})

@@ -11,7 +11,7 @@ const result = spawnSync(
     '--project',
     'core',
     '--silent=false',
-    'src/app/web/_shared/help/help-coverage.test.ts',
+    'src/app/web/_shared/help/help-key/help-key.coverage.test.ts',
   ],
   {
     env: { ...process.env, HELP_REPORT: '1' },

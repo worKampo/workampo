@@ -132,22 +132,22 @@ describe('the title tools of the real pages', () => {
     expect(helpLink().getAttribute('href')).toBe('/docs/companies')
   })
 
-  it('@id:companies-359-7 E7 without the switch on there is no «?» on any page, and the link icon stays', async () => {
+  it('@id:companies-359-7 E7 with the switch off there is no «?» on any page, and the link icon stays', async () => {
     for (const [path, title] of [
       ['/companies', 'Elige una empresa'],
       ['/c/northwind', HOME],
     ] as const) {
-      renderApp({ path, answer: memberApi })
+      renderApp({ path, answer: memberApi, ...unpublished })
       await screen.findByText(title)
 
       expect(screen.queryByRole('link', { name: HELP_LABEL })).toBeNull()
       expect(screen.getByRole('button', { name: COPY_LABEL })).toBeTruthy()
       cleanup()
     }
-    // Off also when the test says so.
-    renderApp({ path: '/companies', answer: memberApi, ...unpublished })
+    // On by default: the help is published.
+    renderApp({ path: '/companies', answer: memberApi })
     await screen.findByText('Elige una empresa')
-    expect(screen.queryByRole('link', { name: HELP_LABEL })).toBeNull()
+    expect(helpLink()).toBeTruthy()
   })
 
   it('@id:companies-359-10 E10 a page that does not exist inside a company has no link icon nor «?»', async () => {

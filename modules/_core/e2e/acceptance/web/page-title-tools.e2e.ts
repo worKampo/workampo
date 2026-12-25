@@ -1,14 +1,86 @@
 import { type APIRequestContext, expect, type Page, test } from '@playwright/test'
 import { newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
+import { openStructure } from './structure/structure.page.test-support'
+import { ownNorthwind } from './structure.test-support'
 
-// Ticket #359: the link icon (and the «?», which stays off until PRD #15) by the title of every page.
-// E4, E5, E6, E8, E9 and E11 are about a test page, the help on or the check of the articles: they are
-// proved by the component and app tests next to the code, not by a journey, because no real page has
-// tabs and the «?» is off (HELP_PUBLISHED).
+// Ticket #359: the link icon and the «?» by the title of every page. The «?» and the check of the help
+// articles came with the help (#438). E4 (tabs) is proved by the component tests next to the code: no real
+// page has tabs. So is E7 (no «?» with the help off), which the real app no longer shows.
 test.use({ locale: 'es-ES' })
 
 const COPY = 'Copiar enlace'
 const HELP = /Ayuda sobre esta página/
+const PANEL_HELP = /Ayuda sobre este panel/
+
+// Playwright's cwd is apps/web.
+const ROOT = '../..'
+const ARTICLES = `${ROOT}/apps/marketing/src/content/docs/es`
+// Node's modules through a non-literal import: this tsconfig has no Node types.
+const CHILD_PROCESS: string = 'node:child_process'
+const FILE_SYSTEM: string = 'node:fs'
+const PROCESS: string = 'node:process'
+const UTIL: string = 'node:util'
+type ChildProcess = {
+  spawnSync: (
+    command: string,
+    options: {
+      cwd: string
+      encoding: 'utf8'
+      shell: true
+      timeout: number
+      env: Record<string, string | undefined>
+    },
+  ) => { status: number | null; stdout: string; stderr: string }
+}
+type FileSystem = {
+  existsSync: (path: string) => boolean
+  mkdirSync: (path: string, options: { recursive: true }) => string | undefined
+  rmSync: (path: string, options: { force: true; recursive?: true }) => void
+  writeFileSync: (path: string, data: string) => void
+}
+
+// Runs `check` with a help article for `key` written, and always removes what it wrote. An article that
+// was already there is left as it is.
+async function withArticle(key: string, check: () => Promise<void>) {
+  const { existsSync, mkdirSync, rmSync, writeFileSync }: FileSystem = await import(FILE_SYSTEM)
+  const file = `${ARTICLES}/${key}.md`
+  if (existsSync(file)) return check()
+  const made = mkdirSync(file.slice(0, file.lastIndexOf('/')), { recursive: true })
+  try {
+    writeFileSync(file, `---\ntitle: ${key}\n---\n\nE2E article.\n`)
+    await check()
+  } finally {
+    rmSync(file, { force: true })
+    if (made) rmSync(made, { force: true, recursive: true })
+  }
+}
+
+// `pnpm help:report`, which runs the coverage test that `pnpm check` runs too.
+async function helpReport() {
+  const { spawnSync }: ChildProcess = await import(CHILD_PROCESS)
+  const { env }: { env: Record<string, string | undefined> } = await import(PROCESS)
+  const { stripVTControlCharacters }: { stripVTControlCharacters: (text: string) => string } =
+    await import(UTIL)
+  const { status, stdout, stderr } = spawnSync('pnpm help:report', {
+    cwd: ROOT,
+    encoding: 'utf8',
+    shell: true,
+    timeout: 150_000,
+    env: { ...env, FORCE_COLOR: '0' },
+  })
+
+  return { status, output: stripVTControlCharacters(`${stdout}\n${stderr}`) }
+}
+
+// The keys the report lists as having no article: the lines after its count.
+function missingKeys(output: string) {
+  const lines = output.split(/\r?\n/)
+  const at = lines.findIndex((line) => /HELP_MISSING \d+/.test(line))
+  expect(at, output).toBeGreaterThanOrEqual(0)
+  const count = Number(lines[at]?.match(/HELP_MISSING (\d+)/)?.[1])
+
+  return lines.slice(at + 1, at + 1 + count).map((line) => line.trim().split(' ').at(-1))
+}
 
 const random = () => crypto.randomUUID().slice(0, 8)
 
@@ -105,20 +177,84 @@ test.describe('on a phone', () => {
   })
 })
 
-test('@id:companies-359-7 while the help is not published no page has the «?»', async ({
+test('@id:companies-359-5 the «?» of the company picker is by the title with no hover', async ({
   page,
 }) => {
   await openHome(page)
-  await expect(page.getByRole('button', { name: COPY })).toHaveCount(1)
-  await expect(page.getByRole('link', { name: HELP })).toHaveCount(0)
+  await page.goto('/companies')
+  await expect(page.getByRole('heading', { level: 1, name: 'Elige una empresa' })).toBeVisible()
+  await page.mouse.move(0, 0)
+
+  const help = page.getByRole('link', { name: HELP })
+
+  await expect(help).toBeVisible()
+  await expect(help).toHaveAttribute('target', '_blank')
+  // Playwright counts a transparent element as visible.
+  const opacity = await help.evaluate((link) => {
+    let total = 1
+    for (let at: Element | null = link; at; at = at.parentElement)
+      total *= Number(getComputedStyle(at).opacity)
+
+    return total
+  })
+  expect(opacity).toBe(1)
+})
+
+test('@id:companies-359-6 the «?» of Inicio leads to /docs/home with no slug, and the picker to /docs/companies', async ({
+  page,
+}) => {
+  await openHome(page)
+  const help = page.getByRole('link', { name: HELP })
+  await expect(help).toHaveAttribute('href', '/docs/home')
 
   await page.goto('/companies')
 
   await expect(page.getByRole('heading', { level: 1, name: 'Elige una empresa' })).toBeVisible()
-  await expect(page.getByRole('link', { name: HELP })).toHaveCount(0)
-  await page.goto('/companies/new')
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  await expect(page.getByRole('link', { name: HELP })).toHaveCount(0)
+  await expect(help).toHaveAttribute('href', '/docs/companies')
+})
+
+test.describe('the check of the help articles', () => {
+  // It runs the tests of the core module.
+  test.describe.configure({ timeout: 180_000 })
+
+  test('@id:companies-359-8 the report lists the keys with no article and does not fail', async () => {
+    await withArticle('home', async () => {
+      const { status, output } = await helpReport()
+
+      expect(status, output).toBe(0)
+      const missing = missingKeys(output)
+      expect(missing).toContain('companies')
+      expect(missing).not.toContain('home')
+    })
+  })
+
+  test('@id:companies-359-9 an article with no page fails the check and is named', async () => {
+    await withArticle('team/old', async () => {
+      const { status, output } = await helpReport()
+
+      expect(status, output).not.toBe(0)
+      expect(output).toContain('team/old')
+    })
+  })
+})
+
+// The real pages that name their own key: Estructura and Historial, and the section of their drawers.
+test('@id:companies-359-11 a page that declares its help key links its «?» there', async ({
+  page,
+}) => {
+  const { company } = await ownNorthwind(page, { empty: true })
+  await openStructure(page, company.slug)
+  await expect(page.getByRole('link', { name: HELP })).toHaveAttribute('href', '/docs/structure')
+
+  await page.getByRole('button', { name: 'Añadir unidad' }).click()
+  await expect(page.getByRole('dialog').getByRole('link', { name: PANEL_HELP })).toHaveAttribute(
+    'href',
+    '/docs/structure#new',
+  )
+
+  await page.goto(`/c/${company.slug}/history`)
+  await expect(page.getByRole('heading', { level: 1, name: 'Historial' })).toBeVisible()
+  await expect(page.getByRole('link', { name: HELP })).toHaveAttribute('href', '/docs/history')
 })
 
 test('@id:companies-359-10 a page that does not exist inside my company has no link icon nor «?»', async ({

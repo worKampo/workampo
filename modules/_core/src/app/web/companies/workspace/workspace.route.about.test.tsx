@@ -128,10 +128,19 @@ describe('«Sobre worKampo»', () => {
     expect(menu.innerHTML).not.toContain(SPARK)
   })
 
+  it('«Ayuda» opens the help in another tab', async () => {
+    const menu = await openAboutMenu()
+
+    const link = within(menu).getByRole('menuitem', { name: 'Ayuda' })
+    expect(link.getAttribute('href')).toBe('/docs')
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.getAttribute('rel')).toContain('noopener')
+  })
+
   it('marks what does not exist yet as disabled', async () => {
     const menu = await openAboutMenu()
 
-    for (const name of [/Ayuda/, /Informar de un problema/, /Privacidad/, /Términos/]) {
+    for (const name of [/Informar de un problema/, /Privacidad/, /Términos/]) {
       const item = within(menu).getByRole('menuitem', { name })
       expect(item.getAttribute('aria-disabled')).toBe('true')
       expect(item.textContent).toContain('Próximamente')

@@ -1,0 +1,20 @@
+---
+// Our own head instead of Starlight's, whose sitemap and alternates are not the web's.
+import { APP_NAME } from '@workampo/i18n'
+import { alternates, pageUrl } from '../_shared/addresses'
+import { siteLanguage, sitePath } from './site.page'
+
+const { entry, lang } = Astro.locals.starlightRoute
+const path = sitePath(Astro.url.pathname)
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>{`${entry.data.title} · ${APP_NAME}`}</title>
+<meta name="description" content={entry.data.description} />
+<link rel="canonical" href={pageUrl({ site: Astro.site, language: siteLanguage(lang), path })} />
+{alternates(Astro.site, path).map((link) => <link rel="alternate" {...link} />)}
+{path === 'docs/bo/' && <meta name="robots" content="noindex" />}
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />

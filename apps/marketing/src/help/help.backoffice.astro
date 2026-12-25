@@ -1,0 +1,25 @@
+---
+// One page for the whole backoffice: no topics, only what it is for and how to write to us.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
+import { helpTexts } from '@workampo/core/i18n'
+import type { Language } from '@workampo/i18n'
+import Lead from './_shared/lead.astro'
+import Write from './_shared/write.astro'
+
+type Props = { lang: Language }
+
+const { lang } = Astro.props
+const { home, backoffice } = helpTexts[lang]
+---
+
+<StarlightPage
+  frontmatter={{
+    title: backoffice.title,
+    description: backoffice.lead,
+    template: 'splash',
+    tableOfContents: false,
+  }}
+>
+  <Lead text={backoffice.lead} />
+  <Write t={home} />
+</StarlightPage>

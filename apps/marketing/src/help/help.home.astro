@@ -1,0 +1,105 @@
+---
+// The help's home: what worKampo is, the four topics the guides will fill and how to write to us.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
+import { helpTexts } from '@workampo/core/i18n'
+import type { Language } from '@workampo/i18n'
+import Lead from './_shared/lead.astro'
+import Write from './_shared/write.astro'
+
+type Props = { lang: Language }
+
+const { lang } = Astro.props
+const t = helpTexts[lang].home
+const topics = [
+  { title: t.start_title, text: t.start_text, icon: 'M5 12h14M13 6l6 6-6 6' },
+  {
+    title: t.team_title,
+    text: t.team_text,
+    icon: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6',
+  },
+  { title: t.company_title, text: t.company_text, icon: 'M4 21V7l8-4 8 4v14M9 21v-6h6v6' },
+  {
+    title: t.account_title,
+    text: t.account_text,
+    icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  },
+]
+---
+
+<StarlightPage
+  frontmatter={{
+    title: t.title,
+    description: t.lead,
+    template: 'splash',
+    tableOfContents: false,
+  }}
+>
+  <Lead text={t.lead} />
+  <div class="topics">
+    {
+      topics.map((topic) => (
+        <section>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={topic.icon} />
+          </svg>
+          <h2>{topic.title}</h2>
+          <p>{topic.text}</p>
+        </section>
+      ))
+    }
+  </div>
+  <Write t={t} />
+</StarlightPage>
+
+<style>
+  .topics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin: clamp(2rem, 5vh, 3rem) 0 2rem;
+  }
+
+  section {
+    padding: 1.35rem 1.35rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    margin: 2px 0 6px;
+    color: var(--text-2);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  h2 {
+    margin-top: 0.7rem;
+    color: var(--text);
+    font-weight: 600;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+
+  p {
+    color: var(--text-2);
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 1100px) {
+    .topics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 760px) {
+    .topics {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

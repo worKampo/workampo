@@ -1,0 +1,61 @@
+import { type AppEnv, accountLanguage } from '@workampo/core/server'
+import { LANGUAGE_COOKIE, type Language } from '@workampo/i18n'
+import { isLanguage, resolveLanguage } from '@workampo/i18n/resolve-language'
+import type { Context, Hono } from 'hono'
+import { getCookie } from 'hono/cookie'
+
+// worKampo's own web (apps/marketing) at the addresses that name no language: the page is shown in the
+// visitor's (ADR-0047). Each language's own address, such as /es/, is a static file that never reaches
+// the Worker.
+export function mountWeb(app: Hono<AppEnv>) {
+  app.get('/', (c) =>
+    webPage(c.env, {
+      request: c.req.raw,
+      path: '',
+      language: resolveLanguage(c.req.header('Accept-Language')),
+      vary: 'Accept-Language',
+    }),
+  )
+
+  // Until each key of the app has its guide, all of them lead to the help's home, and the backoffice's to
+  // its one page (ADR-0025). Where to is never read from what was asked: no key leads out of the web.
+  app.get('/docs', (c) => helpPage(c, 'docs/'))
+  app.get('/docs/bo', (c) => helpPage(c, 'docs/bo/'))
+  app.get('/docs/bo/*', (c) => c.redirect('/docs/bo'))
+  app.get('/docs/*', (c) => c.redirect('/docs'))
+}
+
+// The account's language with a session (the person, 2026-12-25), then the one chosen before signing in,
+// then the browser's. No cache may keep it for anyone else: the browser asks again every time.
+async function helpPage(c: Context<AppEnv>, path: string) {
+  const chosen = getCookie(c, LANGUAGE_COOKIE)
+  const language =
+    (await accountLanguage(c)) ??
+    (chosen && isLanguage(chosen) ? chosen : resolveLanguage(c.req.header('Accept-Language')))
+  const response = await webPage(c.env, {
+    request: c.req.raw,
+    path,
+    language,
+    vary: 'Accept-Language, Cookie',
+  })
+  response.headers.set('Cache-Control', 'private, no-cache')
+
+  return response
+}
+
+async function webPage(
+  env: AppEnv['Bindings'],
+  {
+    request,
+    path,
+    language,
+    vary,
+  }: { request: Request; path: string; language: Language; vary: string },
+) {
+  const url = new URL(`/${language}/${path}`, request.url)
+  const page = await env.ASSETS.fetch(new Request(url, request))
+  const response = new Response(page.body, page)
+  response.headers.append('Vary', vary)
+
+  return response
+}

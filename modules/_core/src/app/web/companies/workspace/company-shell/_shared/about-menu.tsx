@@ -47,10 +47,7 @@ export function AboutMenu() {
     }
   }
 
-  const soon = (
-    key: 'help' | 'report' | 'privacy' | 'terms',
-    icon: 'help' | 'flag' | 'lock' | 'document',
-  ) => (
+  const soon = (key: 'report' | 'privacy' | 'terms', icon: 'flag' | 'lock' | 'document') => (
     <MenuItem disabled>
       <MenuIcon name={icon} />
       {t(`shell.about.${key}`)}
@@ -70,7 +67,10 @@ export function AboutMenu() {
         <AboutButton label={t('shell.about.trigger')} />
       </MenuTrigger>
       <MenuContent aria-label={t('shell.about.menu')}>
-        {soon('help', 'help')}
+        {/* With no language: the Worker answers in the account's. */}
+        <MenuLink icon="help" href="/docs">
+          {t('shell.about.help')}
+        </MenuLink>
         <MenuLink icon="megaphone" href={changelogPath(i18n.language)}>
           {t('shell.about.news')}
         </MenuLink>

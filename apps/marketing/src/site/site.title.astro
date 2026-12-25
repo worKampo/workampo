@@ -1,0 +1,110 @@
+---
+import { helpTexts } from '@workampo/core/i18n'
+import { siteLanguage } from './site.page'
+
+const { entry, lang } = Astro.locals.starlightRoute
+const t = helpTexts[siteLanguage(lang)].page
+---
+
+<div class="title">
+  <h1 id="_top">{entry.data.title}<i aria-hidden="true"></i></h1>
+  <button
+    type="button"
+    data-copy-link
+    data-copied={t.copied}
+    data-refused={t.copy_failed}
+    title={t.copy_link}
+    aria-label={t.copy_link}
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"
+      ></path>
+    </svg>
+  </button>
+  <span role="status"></span>
+</div>
+
+<style>
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+  }
+
+  /* Room for the button beside it: a long title breaks inside itself, never the button below it. */
+  h1 {
+    max-width: calc(100% - 52px);
+    color: var(--text);
+    font-weight: 600;
+    font-size: clamp(2.25rem, 4vw, 3rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+
+  /* The full stop of the logo's colour. */
+  i {
+    display: inline-block;
+    width: 0.17em;
+    height: 0.17em;
+    margin-left: 0.07em;
+    border-radius: 50%;
+    background: var(--sun);
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    color: var(--text-2);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--text);
+      background: var(--muted);
+    }
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  span {
+    color: var(--text-2);
+    overflow-wrap: anywhere;
+    font-size: 0.875rem;
+  }
+
+  /* With a mouse it shows on the title, as in the app; on a touch screen it is always there. */
+  @media (hover: hover) {
+    button {
+      opacity: 0;
+    }
+
+    .title:is(:hover, :focus-within) button {
+      opacity: 1;
+    }
+  }
+
+  @media (pointer: coarse) {
+    button {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    button {
+      transition: opacity 0.15s;
+    }
+  }
+</style>

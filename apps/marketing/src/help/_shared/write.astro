@@ -1,0 +1,63 @@
+---
+// How to write to support: every page of the help ends with it.
+import type { HelpTexts } from '@workampo/core/i18n'
+import { SUPPORT_EMAIL } from '../../_shared/addresses'
+
+type Props = { t: HelpTexts['home'] }
+
+const { t } = Astro.props
+---
+
+<div>
+  <p><b>{t.write_title}</b>{t.write_text}</p>
+  <a href={`mailto:${SUPPORT_EMAIL}`}>{t.write}</a>
+</div>
+
+<style>
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.35rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  p {
+    color: var(--text-2);
+    font-size: 0.9375rem;
+  }
+
+  b {
+    display: block;
+    color: var(--text);
+    font-weight: 600;
+    font-size: 1rem;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 1.1rem;
+    border: 1px solid var(--border-hard);
+    border-radius: 8px;
+    color: var(--text);
+    background: var(--surface);
+    font-weight: 500;
+
+    &:hover {
+      border-color: var(--text-2);
+      background: var(--surface-hover);
+    }
+  }
+
+  @media (max-width: 760px) {
+    a {
+      width: 100%;
+    }
+  }
+</style>

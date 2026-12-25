@@ -73,15 +73,17 @@ describe('the record of an entry', () => {
     expect(within(dialog).getByRole('img', { name: 'pasa a' })).toBeTruthy()
     await waitFor(() => expect(dialog.textContent).toContain('Sede Sur›'))
     // The path is one link, to the unit's own record.
-    const unitLinks = within(dialog).getAllByRole('link')
-    expect(unitLinks.map((link) => link.getAttribute('href'))).toEqual([
+    const links = within(dialog).getAllByRole('link')
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      // The «?» of the record's title.
+      '/docs/history#entry',
       '/c/northwind/structure?unit=as',
       // Its icon, beside the unit the change is about (ticket #662).
       '/c/northwind/history?unit=as',
       '/c/northwind/structure?unit=as',
     ])
     // Each unit of it after its own avatar.
-    expect(unitLinks.map((link) => link.textContent)).toContain('SSSede Sur›ASAlmacén Sur')
+    expect(links.map((link) => link.textContent)).toContain('SSSede Sur›ASAlmacén Sur')
     const [gains, loses] = within(
       within(dialog).getByRole('region', { name: 'Consecuencias' }),
     ).getAllByRole('listitem')

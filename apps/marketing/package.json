@@ -9,11 +9,14 @@
     "lint": "biome check ."
   },
   "dependencies": {
+    "@astrojs/starlight": "0.43.4",
     "@fontsource-variable/archivo": "5.3.1",
     "@fontsource-variable/source-sans-3": "5.3.2",
     "@fontsource/ibm-plex-sans": "5.3.0",
+    "@tailwindcss/vite": "4.3.5",
     "@workampo/core": "workspace:*",
     "@workampo/i18n": "workspace:*",
+    "@workampo/ui": "workspace:*",
     "astro": "7.5.3"
   },
   "devDependencies": {
