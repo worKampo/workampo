@@ -31,7 +31,7 @@ export function withViewsApi(
   } = {},
 ) {
   const store = { items: [...items], last }
-  const asked: { method: string; id?: string; body?: unknown }[] = []
+  const asked: { method: string; id?: string; body?: unknown; key?: string }[] = []
   const answer: Answer = async (request) => {
     const [, rest] = /^\/api\/t\/northwind\/views(?:\/(.+))?$/.exec(
       new URL(request.url).pathname,
@@ -40,7 +40,8 @@ export function withViewsApi(
     const { method } = request
     const body: { name: string; state: ViewState; view: string } | undefined =
       method === 'POST' || method === 'PATCH' ? await request.json() : undefined
-    asked.push({ method, ...(rest && { id: rest }), ...(body && { body }) })
+    const key = request.headers.get('idempotency-key')
+    asked.push({ method, ...(rest && { id: rest }), ...(body && { body }), ...(key && { key }) })
     const error = fails(method)
     if (error) return problem({ status: 409, code: error })
     if (method === 'GET') return Response.json({ ...store, full })
@@ -49,6 +50,8 @@ export function withViewsApi(
       return new Response(null, { status: 204 })
     }
     if (method === 'DELETE') {
+      if (!store.items.some(({ id }) => id === rest))
+        return problem({ status: 404, code: 'companies.view_not_found' })
       store.items = store.items.filter(({ id }) => id !== rest)
       return new Response(null, { status: 204 })
     }

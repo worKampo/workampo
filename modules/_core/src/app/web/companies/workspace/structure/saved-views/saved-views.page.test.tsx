@@ -107,6 +107,42 @@ describe('the saved views of Estructura', () => {
     expect(await within(dialog).findByText(/^Ya hay una vista con ese nombre/)).toBeTruthy()
   })
 
+  it('@id:companies-356-1 saving again after an error is the same request, so it is never saved twice', async () => {
+    let broken = true
+    const { sent } = open({
+      search: '?f.kind=area',
+      fails: (method) => (method === 'POST' && broken ? 'api.unknown' : undefined),
+    })
+    await unit('Almacén Norte')
+
+    await choose('Guardar vista…')
+    const dialog = await nameIt('Mis almacenes')
+    await waitFor(() => expect(within(dialog).getByRole('textbox').ariaInvalid).toBe('true'))
+    broken = false
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }))
+
+    expect(await screen.findByText('Vista guardada')).toBeTruthy()
+    const [first, second] = sent('POST').map((each) => each.key)
+    expect(first).toBeTruthy()
+    expect(second).toBe(first)
+  })
+
+  it('@id:companies-356-4 a view that is already gone from another device leaves the menu', async () => {
+    const { store } = open({ search: '?view=mine', items: [AREAS], last: 'mine' })
+    await unit('Almacén Norte')
+    store.items = []
+
+    await choose('Eliminar vista')
+    const dialog = await screen.findByRole('alertdialog')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Eliminar' }))
+    expect(await within(dialog).findByText('Esta vista ya no existe.')).toBeTruthy()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+
+    await userEvent.click(await viewsButton(/^Vista/))
+    expect(await screen.findByRole('menuitemradio', { name: /^Unidades activas/ })).toBeTruthy()
+    expect(screen.queryByRole('menuitemradio', { name: /^Mis almacenes/ })).toBeNull()
+  })
+
   it('@id:companies-356-3 «Guardar cambios» sends the table as it is now, and an error is told', async () => {
     let broken = true
     const { sent, address } = open({
@@ -170,6 +206,16 @@ describe('the saved views of Estructura', () => {
 
     expect(await unit('Sede Sur')).toBeTruthy()
     expect(address()).toEqual({ q: 'sur' })
+  })
+
+  it('@id:companies-356-6 a link to a unit opens the home view, and a search there does not replace the last one', async () => {
+    const { address, sent } = open({ search: '?unit=norte', items: [AREAS], last: 'mine' })
+    expect(await unit('Sede Sur')).toBeTruthy()
+
+    await userEvent.type(screen.getByRole('searchbox'), 'sur')
+
+    await waitFor(() => expect(address()).toMatchObject({ q: 'sur' }))
+    expect(sent('PATCH')).toEqual([])
   })
 
   for (const [what, search] of [

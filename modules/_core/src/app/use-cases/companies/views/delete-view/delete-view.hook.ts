@@ -17,5 +17,8 @@ export function useDeleteView(at: ViewsOf) {
           change: (views) => ({ ...views, items: views.items.filter((view) => view.id !== id) }),
         },
       ),
+    onError: () => {
+      void refreshViews({ client, queryClient }, { at })
+    },
   })
 }

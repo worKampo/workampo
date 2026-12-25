@@ -24,5 +24,8 @@ export function useCreateView(at: ViewsOf) {
         { client, queryClient },
         { at, change: (views) => ({ ...views, items: [...views.items, view] }) },
       ),
+    onError: () => {
+      void refreshViews({ client, queryClient }, { at })
+    },
   })
 }

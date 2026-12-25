@@ -181,7 +181,8 @@ export function useCurrentView<Row>({
   const pick = (next: ListState) => {
     onOpened()
     const view = next.view ?? home
-    if (known && view !== undefined && view !== last) remember(view)
+    // Only another view: changing the table a link opened at home does not take the last one's place.
+    if (known && view && view !== (state.view ?? home) && view !== last) remember(view)
     change(next)
   }
   const latest = useRef(() => {})
