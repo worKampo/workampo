@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
 import {
   openMenu,
@@ -35,6 +35,19 @@ it('#396 at home the button is only its icon, named «Vistas», after the filter
   const menu = screen.getByRole('button', { name: 'Opciones de la tabla' })
   expect(views.compareDocumentPosition(menu) & follows).toBeTruthy()
   expect(button('Quitar la vista')).toBeNull()
+  expect(await tooltipOf(views)).toBe('Vistas')
+}, 15_000)
+
+it('#396 the focus that comes back when the menu closes brings no tooltip over the table; the next one does', async () => {
+  await mount()
+  const menu = await openViews()
+
+  fireEvent.keyDown(menu, { key: 'Escape' })
+
+  const views = screen.getByRole('button', { name: 'Vistas' })
+  await waitFor(() => expect(document.activeElement).toBe(views))
+  expect(screen.queryByRole('tooltip')).toBeNull()
+  act(() => views.blur())
   expect(await tooltipOf(views)).toBe('Vistas')
 }, 15_000)
 

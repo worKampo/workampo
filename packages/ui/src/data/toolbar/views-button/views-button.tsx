@@ -1,5 +1,5 @@
 import type { ListCounts } from '@workampo/protocol/list-query'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { cx } from '../../../_shared/cx'
 import {
   Menu,
@@ -40,6 +40,9 @@ export type ViewsButtonProps<Row> = {
 export function ViewsButton<Row>(props: ViewsButtonProps<Row>) {
   const { state, onStateChange, labels, counts, total } = props
   const trigger = useRef<HTMLButtonElement>(null)
+  // The focus comes back here when the menu closes and when the view is left: a tooltip then would cover the table's
+  // head until the focus moves. It is back once the pointer enters or the focus leaves.
+  const [quiet, setQuiet] = useState(false)
   const config = resolveListConfig(props.config)
   const view = currentView(config, state)
   if (!view) return null
@@ -54,14 +57,16 @@ export function ViewsButton<Row>(props: ViewsButtonProps<Row>) {
   }
 
   return (
-    <Menu>
+    <Menu onOpenChange={() => setQuiet(true)}>
       {/* On a phone the name does not fit in the bar: with it, the button has a line of its own under it. */}
       <div className={cx('min-w-0', named && 'max-sm:order-last max-sm:basis-full')}>
         <span className={framedClass(away)}>
-          <Tooltip content={named ? tip : labels.views} hideOnTouch>
+          <Tooltip content={named ? tip : labels.views} disabled={quiet} hideOnTouch>
             <MenuTrigger asChild>
               <button
                 ref={trigger}
+                onPointerEnter={() => setQuiet(false)}
+                onBlur={() => setQuiet(false)}
                 type="button"
                 aria-label={named ? labels.viewButton(view.label, edited) : labels.views}
                 className={cx(framedMainClass, 'text-body font-medium')}
@@ -90,6 +95,7 @@ export function ViewsButton<Row>(props: ViewsButtonProps<Row>) {
                 aria-label={labels.removeView}
                 onClick={() => {
                   onStateChange(defaultListState(config))
+                  setQuiet(true)
                   // This button goes with the view: the focus stays on the one beside it.
                   trigger.current?.focus()
                 }}
