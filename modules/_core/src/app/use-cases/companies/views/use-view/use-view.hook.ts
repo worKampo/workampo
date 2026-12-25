@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../../../_shared/api-client-context'
 import { rememberView } from '../../_api/views.api'
-import { changeViews, type ViewsOf } from '../_shared/views-cache'
+import { changeViews, type ViewsOf } from '../_shared/views-cache/views-cache'
 
 // The view the table is in now, for the next time it opens. Known here at once; one the API could not keep is not told
 // (the table is as the person wants it), and the next change of view tries again.

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../../../_shared/api-client-context'
 import { updateView } from '../../_api/views.api'
-import { changeViews, refreshViews, type ViewsOf } from '../_shared/views-cache'
+import { changeViews, sendChange, type ViewsOf } from '../_shared/views-cache/views-cache'
 
 type UpdateViewVariables = Pick<Parameters<typeof updateView>[1], 'id' | 'input'>
 
@@ -11,7 +11,10 @@ export function useUpdateView(at: ViewsOf) {
 
   return useMutation({
     mutationFn: (variables: UpdateViewVariables) =>
-      updateView(client, { slug: at.slug, ...variables }),
+      sendChange(
+        { client, queryClient },
+        { at, send: () => updateView(client, { slug: at.slug, ...variables }) },
+      ),
     onSuccess: (view) =>
       changeViews(queryClient, {
         at,
@@ -20,8 +23,5 @@ export function useUpdateView(at: ViewsOf) {
           items: views.items.map((each) => (each.id === view.id ? view : each)),
         }),
       }),
-    onError: () => {
-      void refreshViews({ client, queryClient }, { at })
-    },
   })
 }

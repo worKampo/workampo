@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../../../_shared/api-client-context'
 import { createView } from '../../_api/views.api'
-import { refreshViews, type ViewsOf } from '../_shared/views-cache'
+import { sendChange, type ViewsOf } from '../_shared/views-cache/views-cache'
 
 type CreateViewVariables = {
   input: Omit<Parameters<typeof createView>[1]['input'], 'table'>
@@ -14,18 +14,18 @@ export function useCreateView(at: ViewsOf) {
 
   return useMutation({
     mutationFn: ({ input, idempotencyKey }: CreateViewVariables) =>
-      createView(client, {
-        slug: at.slug,
-        input: { ...input, table: at.table },
-        idempotencyKey,
-      }),
-    onSuccess: (view) =>
-      refreshViews(
+      sendChange(
         { client, queryClient },
-        { at, change: (views) => ({ ...views, items: [...views.items, view] }) },
+        {
+          at,
+          send: () =>
+            createView(client, {
+              slug: at.slug,
+              input: { ...input, table: at.table },
+              idempotencyKey,
+            }),
+          after: (views, view) => ({ ...views, items: [...views.items, view] }),
+        },
       ),
-    onError: () => {
-      void refreshViews({ client, queryClient }, { at })
-    },
   })
 }
