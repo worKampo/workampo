@@ -19,7 +19,7 @@ const SLUG_MESSAGES = {
 } as const
 
 export function NewCompanyForm() {
-  const { t, i18n } = useTranslation(['companies', 'access', 'api', 'common'])
+  const { t, i18n } = useTranslation(['creation', 'companies', 'access', 'api', 'common'])
   const navigate = useNavigate()
   const page = useNewCompanyPage({
     language: i18n.resolvedLanguage,
@@ -33,7 +33,7 @@ export function NewCompanyForm() {
   const errors = page.fieldErrorKeys
   const address = useCompanyAddress().data
   const slug = useWatch({ control: page.form.control, name: 'slug' })
-  const slugError = errors.slug ?? (slugMessage.error && `companies:${slugMessage.error}`)
+  const slugError = errors.slug ?? (slugMessage.error && `creation:${slugMessage.error}`)
 
   return (
     <Form onSubmit={page.submit}>

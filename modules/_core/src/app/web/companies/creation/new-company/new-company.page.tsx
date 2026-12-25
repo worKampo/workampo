@@ -8,7 +8,7 @@ import { useLegalText } from '../../../_shared/legal-text'
 import { NewCompanyForm } from './new-company.form'
 
 export function NewCompanyPage() {
-  const { t } = useTranslation('companies')
+  const { t } = useTranslation('creation')
   const signOut = useAccountSignOut()
   const legal = useLegalText()
   useDocumentTitle(t('new_company.title'))

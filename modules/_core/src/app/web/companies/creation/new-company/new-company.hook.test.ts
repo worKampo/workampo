@@ -264,7 +264,7 @@ describe('useNewCompanyPage', () => {
     await act(() => result.current.submit())
 
     expect(result.current.fieldErrorKeys).toEqual({
-      name: 'companies:new_company.name_required',
+      name: 'creation:new_company.name_required',
       defaultLanguage: undefined,
       userName: 'companies:errors.user_name_required',
     })
@@ -278,7 +278,7 @@ describe('useNewCompanyPage', () => {
     await act(() => result.current.submit())
 
     expect(result.current.fieldErrorKeys).toMatchObject({
-      slug: 'companies:new_company.url_required',
+      slug: 'creation:new_company.url_required',
     })
     expect(posts(sent)).toEqual([])
   })
