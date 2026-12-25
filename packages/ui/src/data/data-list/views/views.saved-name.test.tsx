@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import { VIEWS } from '../../test-support/ui/_shared/sample-views.test-support'
 import {
@@ -65,13 +65,14 @@ it('@id:companies-356-1 pressing «Guardar» twice saves one view', async () => 
   expect(save).toHaveBeenCalledOnce()
 })
 
-it('@id:companies-356-1 Esc and «Cancelar» close it with nothing saved and the table as it was', async () => {
+it('@id:companies-356-1 Esc, «Cancelar» and the × close it with nothing saved and the table as it was', async () => {
   const { save, writes, done } = await mountSaved({ q: 'ana' })
-  for (const leave of ['escape', 'cancel']) {
+  for (const leave of ['escape', 'cancel', 'close']) {
     const { dialog, type, cancel } = await saving()
     type('Mis almacenes')
     if (leave === 'escape') pressEscape(dialog)
-    else cancel()
+    else if (leave === 'cancel') cancel()
+    else fireEvent.click(within(dialog).getByRole('button', { name: 'Cerrar' }))
 
     await noDialog()
     await focusIsBack()
@@ -100,6 +101,42 @@ it('@id:companies-356-2 the counter says how many of the 40 characters are used,
 
   await Promise.resolve()
   for (const [{ name }] of save.mock.calls) expect(Array.from(name).length).toBeLessThan(41)
+})
+
+it('@id:companies-356-2 the counter describes the field, and a full name takes no more, so its end is not lost', async () => {
+  await mountSaved({ q: 'ana' })
+  const { dialog, field, type } = await saving()
+  type('a'.repeat(40))
+
+  expect(field.maxLength).toBe(40)
+  const described = field.getAttribute('aria-describedby')?.split(' ') ?? []
+  expect(described).toContain(within(dialog).getByText('40 / 40').id)
+  // The browser counts an emoji as two: with one, the limit still leaves room for 40 characters.
+  type(`📦${'a'.repeat(38)}`)
+  expect(field.maxLength).toBe(41)
+})
+
+it('@id:companies-356-1 a save that ends after its dialog was left does not close the one opened since', async () => {
+  const { save, done } = await mountSaved({ q: 'ana' })
+  let answer = () => {}
+  save.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        answer = () => resolve({ ok: true, id: 'late' })
+      }),
+  )
+  const first = await saving()
+  first.type('Mis almacenes')
+  first.confirm()
+  first.cancel()
+  await noDialog()
+  const second = await saving()
+
+  await act(async () => answer())
+
+  expect(second.dialog.isConnected).toBe(true)
+  second.cancel()
+  await waitFor(() => expect(done).toEqual([{ what: 'saved', dialog: false }]))
 })
 
 for (const [what, name] of [

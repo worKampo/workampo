@@ -54,7 +54,8 @@ export function useSavedViews<Row>({
   // The text that says why it did not work, if it did not.
   const finish = (what: Done, result: SaveResult) => {
     if (!result.ok) return result.error
-    setQuestion(undefined)
+    // Only its own dialog: the person may have left it meanwhile and opened another.
+    setQuestion((current) => (current === question ? undefined : current))
     setDone(what)
 
     return undefined

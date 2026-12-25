@@ -14,6 +14,7 @@ type DialogProps = {
   question: SavedViewQuestion
   saving: SavingViews
   labels: Labels
+  closeLabel: string
   returnFocus: () => HTMLElement | null
 }
 
@@ -26,6 +27,7 @@ function NameDialog({
   question,
   saving,
   labels,
+  closeLabel,
   returnFocus,
   views,
 }: DialogProps & { views: ListView[] }) {
@@ -62,6 +64,7 @@ function NameDialog({
   return (
     <PlainDialog
       title={renamed ? labels.renameTitle : labels.saveTitle}
+      closeLabel={closeLabel}
       onCancel={saving.close}
       returnFocus={returnFocus}
       actions={
@@ -83,6 +86,8 @@ function NameDialog({
               ref={input}
               required
               autoComplete="off"
+              // The browser counts an emoji as two. It refuses what does not fit, instead of losing the end.
+              maxLength={NAME_MAX + name.length - characters(name).length}
               value={name}
               onChange={(event) => {
                 setName(characters(event.target.value).slice(0, NAME_MAX).join(''))

@@ -1,17 +1,23 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { Button } from '../../actions/button/button'
+import { DeferredTooltip } from '../deferred-tooltip/deferred-tooltip'
 import { MenuScope } from '../menu/menu.scope'
+import { OverlaysIcons } from '../overlays-icons'
 
 // A modal question that is not an alert: it holds a choice (a picker) and the buttons that answer it. A native
 // <dialog>, like the alert dialog of the design system: showModal makes the page inert and traps the focus with
 // no injected styles, which the CSP would block. Esc calls `onCancel`; the dialog never closes itself.
 export function PlainDialog({
   title,
+  closeLabel,
   actions,
   onCancel,
   returnFocus,
   children,
 }: {
   title: string
+  // With it, a × beside the title does what Esc does.
+  closeLabel?: string | undefined
   actions: ReactNode
   onCancel: () => void
   // Where the focus goes back when the element that had it on opening is gone (the item of a menu that closed).
@@ -53,9 +59,27 @@ export function PlainDialog({
       className="mx-0 mt-auto mb-0 h-fit max-h-dvh w-full max-w-none overflow-y-auto overscroll-contain rounded-t-2xl border-0 bg-surface p-0 pb-safe text-text shadow-(--shadow-modal) backdrop:bg-scrim sm:m-auto sm:max-w-120 sm:rounded-xl sm:pb-0 motion-safe:animate-sheet-rise motion-safe:backdrop:animate-fade sm:motion-safe:animate-grow"
     >
       <MenuScope container={host}>
-        <h2 id={titleId} className="px-6 pt-6 text-base font-semibold text-text">
-          {title}
-        </h2>
+        <div className="flex items-start justify-between gap-2 px-6 pt-6">
+          <h2
+            id={titleId}
+            className="min-w-0 text-base font-semibold text-text [overflow-wrap:anywhere]"
+          >
+            {title}
+          </h2>
+          {closeLabel && (
+            <DeferredTooltip content={closeLabel}>
+              <Button
+                variant="quiet"
+                size="icon"
+                aria-label={closeLabel}
+                onClick={onCancel}
+                className="-my-1 -me-2 shrink-0 text-text-1b pointer-coarse:-my-2.5"
+              >
+                {OverlaysIcons.close}
+              </Button>
+            </DeferredTooltip>
+          )}
+        </div>
         <div className="flex flex-col gap-4 px-6 py-4 text-body text-text-1">{children}</div>
         <div className="flex flex-col gap-2 border-t border-border px-6 py-4 sm:flex-row sm:justify-end">
           {actions}

@@ -36,7 +36,8 @@ export function Field({
   const messageId = `${id}-message`
   const hintId = `${id}-hint`
   const addressId = `${id}-address`
-  const describedBy = [message && messageId, hint && hintId, address && addressId]
+  const countId = `${id}-count`
+  const describedBy = [message && messageId, hint && hintId, address && addressId, count && countId]
     .filter(Boolean)
     .join(' ')
   const positive = !error && Boolean(success)
@@ -54,7 +55,9 @@ export function Field({
   const named = count ? (
     <div className="flex justify-between gap-2">
       {name}
-      <span className="shrink-0 text-xs leading-4 text-text-2 tabular-nums">{count}</span>
+      <span id={countId} dir="ltr" className="shrink-0 text-xs leading-4 text-text-2 tabular-nums">
+        {count}
+      </span>
     </div>
   ) : (
     name
