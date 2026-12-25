@@ -172,6 +172,27 @@ test('@id:companies-74-21 an admin only of Sede Norte gets nobody of Sede Sur, A
     path.replace(':slug', company.slug).replace(/:[A-Za-z]+/g, unit)
   const answers: { asked: string; body: string }[] = []
 
+  // Ticket #356 (E5): the saved views belong to a person, not to a unit. Carla has one in each table before anything is
+  // asked, with her name in what it keeps, so that the check of the names at the end catches it in any answer.
+  const viewTables = ['core.units', 'core.history']
+  const viewsPath = `/api/t/${company.slug}/views`
+  const viewState = { q: '', sort: 'name', hidden: [], pageSize: 50, f: {} }
+  const viewsOf = async (api: APIRequestContext, table: string) => {
+    const response = await api.get(`${viewsPath}?table=${table}`)
+    expect(response.status(), table).toBe(200)
+
+    return (await response.json()) as { items: { id: string }[]; last: string | null }
+  }
+  const carlaViews: { table: string; id: string }[] = []
+  for (const table of viewTables) {
+    const response = await carla.post(viewsPath, {
+      headers: { 'Idempotency-Key': crypto.randomUUID() },
+      data: { table, name: 'Vista de Carla Sur', state: { ...viewState, q: 'Carla Sur' } },
+    })
+    expect(response.status(), table).toBe(201)
+    carlaViews.push({ table, id: ((await response.json()) as { id: string }).id })
+  }
+
   // Reads, with every unit as the route's unit and as the target of a move.
   for (const route of tenantRoutes.filter(({ method }) => method === 'GET' || method === 'HEAD')) {
     const paths = new Set(
@@ -187,7 +208,19 @@ test('@id:companies-74-21 an admin only of Sede Norte gets nobody of Sede Sur, A
   // Writes, only on what lies outside the branch: every one is refused with 403, the permission, never another
   // refusal. The body is the one that would be valid for a caller who may: the check comes after the validation.
   // A write route with no body here fails the test, so a new one is never skipped.
-  const writes = tenantRoutes.filter(({ method }) => method !== 'GET' && method !== 'HEAD')
+  // The four of the saved views, which any member uses on their own, are asked apart, below. They are named one by one, so
+  // that a fifth one fails like any other new route.
+  const viewWrites = [
+    'POST /api/t/:slug/views',
+    'PATCH /api/t/:slug/views/last',
+    'PATCH /api/t/:slug/views/:id',
+    'DELETE /api/t/:slug/views/:id',
+  ]
+  const allWrites = tenantRoutes.filter(({ method }) => method !== 'GET' && method !== 'HEAD')
+  const isViewWrite = ({ method, path }: { method: string; path: string }) =>
+    viewWrites.includes(`${method} ${path}`)
+  expect(allWrites.filter(isViewWrite), 'a views route is gone').toHaveLength(viewWrites.length)
+  const writes = allWrites.filter((route) => !isViewWrite(route))
   const validBody = (
     route: { method: string; path: string },
     {
@@ -285,6 +318,67 @@ test('@id:companies-74-21 an admin only of Sede Norte gets nobody of Sede Sur, A
     // The same request by who may is done, so only the sender refused it; it also puts the name back.
     expect((await owner.post(path, { data: {} })).status(), path).toBe(200)
     expect(await snapshot(owner, company.slug), path).toEqual(original)
+  }
+
+  // The saved views (ticket #356, E5). Every answer the admin gets is kept for the check of the names.
+  const askViews = async (asked: string, data?: object) => {
+    const [method = '', path = ''] = asked.split(' ')
+    const response = await admin.fetch(path, {
+      method,
+      ...(method === 'POST' && { headers: { 'Idempotency-Key': crypto.randomUUID() } }),
+      ...(data && { data }),
+    })
+    const body = await response.text()
+    answers.push({ asked, body })
+
+    return { response, status: response.status(), body }
+  }
+  const missingView = '01940000-0000-7000-8000-000000000999'
+  for (const { table, id: carlaView } of carlaViews) {
+    const listed = async () => {
+      const { status, body } = await askViews(`GET ${viewsPath}?table=${table}`)
+      expect(status, table).toBe(200)
+
+      return JSON.parse(body) as { items: object[]; last: string | null }
+    }
+    const carlaBefore = await viewsOf(carla, table)
+    expect(carlaBefore.items, table).toEqual([
+      { id: carlaView, name: 'Vista de Carla Sur', state: { ...viewState, q: 'Carla Sur' } },
+    ])
+    expect(await listed(), table).toMatchObject({ items: [], last: null })
+
+    // The four routes on the admin's own view: a member like any other.
+    const newView = { table, name: 'Mis almacenes', state: viewState }
+    const created = await askViews(`POST ${viewsPath}`, newView)
+    expect(created.status, table).toBe(201)
+    const { id: ownView } = JSON.parse(created.body) as { id: string }
+    const ownPath = `${viewsPath}/${ownView}`
+    const renamed = { id: ownView, name: 'Mis oficinas', state: { ...viewState, pageSize: 25 } }
+    const updated = await askViews(`PATCH ${ownPath}`, { name: renamed.name, state: renamed.state })
+    expect(updated.status, table).toBe(200)
+    expect(JSON.parse(updated.body), table).toEqual(renamed)
+    const used = await askViews(`PATCH ${viewsPath}/last`, { table, view: ownView })
+    expect(used.status, table).toBe(204)
+    expect(await listed(), table).toMatchObject({ items: [renamed], last: ownView })
+
+    // Carla's view, asked by its real id, answers what an id that does not exist does.
+    for (const { method, data } of [
+      { method: 'PATCH', data: { name: 'Ajena' } },
+      { method: 'PATCH', data: { state: viewState } },
+      { method: 'DELETE', data: {} },
+    ]) {
+      const foreign = await askViews(`${method} ${viewsPath}/${carlaView}`, data)
+      const missing = await askViews(`${method} ${viewsPath}/${missingView}`, data)
+      await expectProblem(foreign.response, { status: 404, code: 'companies.view_not_found' })
+      expect(foreign.status, `${method} ${table}`).toBe(missing.status)
+      expect(foreign.body, `${method} ${table}`).toBe(missing.body)
+    }
+    expect(await viewsOf(carla, table), table).toEqual(carlaBefore)
+
+    // Last, the deletion, only of the admin's own. The empty JSON body gets it past the CSRF check with no Origin.
+    expect((await askViews(`DELETE ${ownPath}`, {})).status, table).toBe(204)
+    expect(await listed(), table).toMatchObject({ items: [], last: null })
+    expect(await viewsOf(carla, table), table).toEqual(carlaBefore)
   }
 
   // The branch's own people do come through, so the routes were really read.

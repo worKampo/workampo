@@ -30,3 +30,12 @@ INSERT INTO core_company_profiles (tenant_id, default_language, created_at, upda
   ('01940000-0000-7000-8000-000000000203', 'es', '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000003'),
   ('01940000-0000-7000-8000-000000000204', 'en', '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000001')
 ON CONFLICT (tenant_id) DO UPDATE SET default_language = excluded.default_language;
+
+-- A saved view of the structure of Sol Bakery for its owner; the table still opens in its home view.
+INSERT INTO core_view (id, tenant_id, member_id, table_key, name, name_key, state, idempotency_key, body_hash, created_at, updated_at) VALUES
+  ('01940000-0000-7000-8000-000000000501', '01940000-0000-7000-8000-000000000202', '01940000-0000-7000-8000-000000000302', 'core.units', 'Por nombre, 100 filas', 'por nombre, 100 filas', '{"q":"","sort":"name","pageSize":100,"hidden":[],"f":{}}', '01940000-0000-7000-8000-000000000601', '-', '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO core_view_last (tenant_id, member_id, table_key, view_key, created_at, updated_at) VALUES
+  ('01940000-0000-7000-8000-000000000202', '01940000-0000-7000-8000-000000000302', 'core.units', 'active', '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z')
+ON CONFLICT DO NOTHING;
