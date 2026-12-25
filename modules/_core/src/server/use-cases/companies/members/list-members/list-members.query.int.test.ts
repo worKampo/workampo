@@ -31,7 +31,8 @@ describe('the search', () => {
 
     for (const q of ['ALVARO', 'álvaro', ' nuñez ', 'NÚÑEZ'])
       expect(namesOf(await ask({ q })), q).toEqual(['Álvaro Núñez'])
-    expect(namesOf(await ask({ q: 'béa' }))).toEqual(['Bea'])
+    // Never letters a-f only: the search looks in the email too, and theirs is a random UUID.
+    expect(namesOf(await ask({ q: 'lúis' }))).toEqual(['Luis'])
   })
 
   it('@id:companies-410-12 looks in the email too, and takes % and _ as they are', async () => {

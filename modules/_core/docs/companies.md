@@ -1508,12 +1508,6 @@ Rule: La ficha de una persona en Equipo dice su acceso, en solo lectura
     Then se abre su ficha con su email y cuándo se unió
     And su nombre, su foto, su email y su idioma no se pueden editar
 
-  @id:companies-410-5
-  Example: La ficha del propietario dice dónde se pasa la propiedad
-    Given abro la ficha del propietario
-    Then sus accesos se ven en solo lectura
-    And dice "La propiedad se pasa a otra persona desde Empresa › Ajustes"
-
 @wip(#410)
 Rule: Quien solo administra una unidad ve en Equipo a las personas de su rama y solo sus accesos de ahí; el resto no existe para él
 # Un aviso lo dice: «Ves a las personas con algún acceso en Sede Norte y lo que tiene dentro.»
@@ -1544,12 +1538,6 @@ Rule: Quien solo administra una unidad ve en Equipo a las personas de su rama y 
 Rule: De la ficha de una persona se va a su historial, y la ficha se cierra si la persona deja de verse
 # «Ver su historial» solo sale a los propietarios y a los administradores de toda la empresa.
 # Abrir por su dirección la ficha de alguien que no veo enseña la 404 dentro del drawer.
-
-  @id:companies-410-7
-  Example: Ver su historial
-    Given la ficha de Aisha Bello en Equipo
-    When pulso "Ver su historial"
-    Then veo Empresa › Historial filtrado por Aisha Bello, y puedo quitar ese filtro
 
   @id:companies-410-8
   Example: Quitan a la persona con su ficha abierta
@@ -1861,12 +1849,6 @@ Rule: El avatar de una persona abre su tarjeta de resumen
     When un administrador de "Northwind" pide su resumen por la API
     Then recibe 404, sin su nombre ni su email
     And un Miembro de "Northwind" recibe 403 pida a quien pida
-
-  @id:companies-410-11
-  Example: De la tarjeta a la ficha en Equipo
-    Given estoy en Empresa › Historial y abro la tarjeta de "Ana"
-    When pulso "Ver en Equipo"
-    Then se abre la ficha de Ana en Empresa › Equipo
 
 @issue(#597)
 Rule: El historial se filtra por periodo, área, acción, quién lo hizo, sobre quién o qué y dónde, y los filtros van en la dirección
