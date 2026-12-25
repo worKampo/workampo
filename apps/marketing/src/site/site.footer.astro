@@ -7,6 +7,7 @@ import Brand from '../_shared/brand/brand.astro'
 type Props = { lang: Language }
 
 const { lang } = Astro.props
+const help = `/${lang}/docs/`
 const t = landingTexts[lang]
 ---
 
@@ -16,7 +17,7 @@ const t = landingTexts[lang]
   <div class="columns">
     <nav aria-labelledby="footer-product">
       <h2 id="footer-product">{t.footer.product}</h2>
-      <a href={`/${lang}/docs/`} aria-current="page">{t.header.help}</a>
+      <a href={help} aria-current={Astro.url.pathname === help ? 'page' : undefined}>{t.header.help}</a>
       <a href="/login">{t.header.sign_in}</a>
     </nav>
     <nav aria-labelledby="footer-companies">

@@ -8,8 +8,11 @@ languageSelect(sitePath(window.location.pathname))
 
 const copy = document.querySelector<HTMLButtonElement>('[data-copy-link]')
 const status = copy?.parentElement?.querySelector('[role="status"]')
+let clearing: number | undefined
 copy?.addEventListener('click', async () => {
   if (!status) return
+  // The last copy's notice is the one that stays: an earlier one's timer never clears it.
+  clearTimeout(clearing)
   const address = `${window.location.origin}${window.location.pathname}`
   try {
     await navigator.clipboard.writeText(address)
@@ -19,7 +22,7 @@ copy?.addEventListener('click', async () => {
     return
   }
   status.textContent = copy.dataset.copied ?? ''
-  setTimeout(() => {
+  clearing = window.setTimeout(() => {
     status.textContent = ''
   }, COPIED_MS)
 })

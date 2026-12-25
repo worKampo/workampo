@@ -55,6 +55,31 @@ test('when the browser refuses to copy, the address stays there to select by han
   )
 })
 
+test('a copy refused after a good one keeps its notice', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.clock.install()
+  await page.goto('/es/docs/')
+  const copy = page.getByRole('button', { name: 'Copiar enlace' })
+  await copy.click()
+  await expect(page.getByRole('status')).toHaveText('Enlace copiado')
+
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('refused'))
+  })
+  await copy.click()
+  await expect(page.getByRole('status')).toContainText('No se ha podido copiar')
+  await page.clock.runFor(3000)
+  await expect(page.getByRole('status')).toContainText('No se ha podido copiar')
+})
+
+test('only the help’s home says its link is the current page', async ({ page }) => {
+  const current = page.locator('a[aria-current="page"]')
+  await page.goto('/es/docs/')
+  await expect(current).toHaveCount(2)
+  await page.goto('/es/docs/bo/')
+  await expect(current).toHaveCount(0)
+})
+
 test('on a phone the button stays beside a title that fills the line', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/es/docs/bo/')

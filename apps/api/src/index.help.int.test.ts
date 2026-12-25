@@ -69,7 +69,8 @@ describe('@id:public-site-438-1 the help at its address, in the language of the 
         const html = await response.text()
         expect(html).toMatch(new RegExp(`<html[^>]*\\slang="${language}"`))
         const heading = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1]
-        expect(heading?.replace(/<[^>]*>/g, '').trim()).toBe(TITLES[path][language])
+        // The text of the title, before the drawn full stop.
+        expect(heading?.split('<')[0]?.trim()).toBe(TITLES[path][language])
       })
 
   it('a query on /docs changes nothing', async () => {

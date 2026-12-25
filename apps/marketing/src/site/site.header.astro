@@ -6,12 +6,13 @@ import Brand from '../_shared/brand/brand.astro'
 type Props = { lang: Language }
 
 const { lang } = Astro.props
+const help = `/${lang}/docs/`
 const t = landingTexts[lang].header
 ---
 
 <header>
   <a class="home" href={`/${lang}/`} aria-label={APP_NAME}><Brand /></a>
-  <a class="wide" href={`/${lang}/docs/`} aria-current="page">{t.help}</a>
+  <a class="wide" href={help} aria-current={Astro.url.pathname === help ? 'page' : undefined}>{t.help}</a>
   <a class="wide" href={`/${lang}/#contacto`}>{t.contact}</a>
   <a href="/login">{t.sign_in}</a>
   <select data-language aria-label={t.language}>
