@@ -87,7 +87,7 @@ Title says **what is not there yet**; one line says **why it matters or what wil
   2. **Repeated texts are repeated per screen**: each keeps its context, and Catalan or Spanish may need different forms in different places.
   3. **`common`** (`locales/<lang>/common.json`) holds only generic design-system words with the same meaning everywhere: actions (cancel, close, back, save, retry) and states (loading). When in doubt, the text stays in its screen.
   4. **Context for translators** in `locales/_context/<domain>.json` (and `common.json`), in English, with the same structure; the app does not load it. Every screen group has a `_screen` description; notes per key are optional (length, tone, variables). `pnpm check` fails when a screen group of `en` has no `_screen`.
-- The active app locale is a user preference (then company default, then `Accept-Language`, then `en`); it is not in the app URL. Public pages carry the locale in the path (`/`, `/es/`).
+- The active app locale is a user preference (then company default, then `Accept-Language`, then `en`); it is not in the app URL. Public pages carry the locale in the path (`/es/`, `/en/`, `/ca/`); `/` answers in the browser's language ([ADR-0047](../adr/0047-i18n-from-the-start.md#updates)).
 - Company landings are in the language the company chooses; their content is the company's.
 
 ## Placeholders in designs

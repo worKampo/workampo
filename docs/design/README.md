@@ -7,7 +7,7 @@ The visual language, components, patterns and copy rules for every user interfac
 | Principle | Rule |
 |---|---|
 | Grey chrome, white surfaces | The shell (sidebar, topbar, page background) is grey `--chrome`. Content sits on white `--surface` islands (cards, tables, dialogs). In dark mode the chrome is near-black (`#0f0f11`) and surfaces are one step lighter (`#18181b`); the drawer is a layer of the page's own colour, in light and dark; fields alternate with their background ([patterns](patterns.md#dark-mode)). `scripts/token-contrast.test.mjs` checks text at 4.5:1 and field borders at 3:1 on every background, in both themes (ticket 208). The pinned sidebar shares the chrome with the page and is separated by a soft shadow, not a line (ticket 215). |
-| Ink is the accent | Primary buttons, focus rings, selected states and progress use ink (`--ui`). The only other colour with a role is `--commercial` for a business moment, one per screen ([patterns](patterns.md#commercial-emphasis-adr-0105), ADR-0105). Marketing pages use the logo palette freely ([patterns](patterns.md#marketing-pages-adr-0105)). |
+| Ink is the accent | Primary buttons, focus rings, selected states and progress use ink (`--ui`). The only other colour with a role is `--commercial` for a business moment, one per screen ([patterns](patterns.md#commercial-emphasis-adr-0105), ADR-0105). worKampo's landing has colours of its own ([patterns](patterns.md#marketing-pages-adr-0087)). |
 | Colour only for meaning | Green `--pos`, blue `--info`, red `--neg` mark state (badges, banners, charts). Amber `--warn-*` is for the worKampo team, attention and urgency; sky `--commercial` for business moments. Never colour for decoration in the app, and a state is always its [badge](components.md#status-badge) ([patterns](patterns.md#colour-with-meaning)). |
 | Inverted feedback | Toast, tooltip and save bar use ink background with inverted text. |
 | One typeface | IBM Plex Sans 400/500/600, self-hosted in production (no font CDN on `/login`, ADR-0093). |
@@ -68,7 +68,7 @@ Mockups are HTML in the prototype (outside the repo); the approved screenshots g
 
 ## Brand
 
-The worKampo logo marks the platform, never a customer company: inside a company's app and on its public page the company's own logo leads. Its colours (sky `#4AACDF`, green `#42843C`, orange `#F2760A`) stay in the logo and on marketing pages; in the app only the sky, as `--commercial`, marks a business moment ([ADR-0105](../adr/0105-visual-language.md)).
+The worKampo logo marks the platform, never a customer company: inside a company's app and on its public page the company's own logo leads. Its colours (sky `#4AACDF`, green `#42843C`, orange `#F2760A`) stay in the logo; in the app only the sky, as `--commercial`, marks a business moment ([ADR-0105](../adr/0105-visual-language.md)), and the landing keeps its orange for small round pieces ([ADR-0087](../adr/0087-theme-and-type-of-workampos-web.md)).
 
 | File in [brand/](brand/) | Where |
 |---|---|
@@ -95,3 +95,4 @@ The web serves the favicon and app icons from `apps/web/public/`, linked from `i
 | [content.md](content.md) | Voice and tone, labels, errors, empty states, formats, i18n |
 | [mobile.md](mobile.md) | The native phone app: only what is specific to it, linking to the rules both platforms share |
 | [../adr/0105-visual-language.md](../adr/0105-visual-language.md) | Why this visual language (ADR-0105) |
+| [../adr/0087-theme-and-type-of-workampos-web.md](../adr/0087-theme-and-type-of-workampos-web.md) | The look of worKampo's own web: landing, help, changelog and legal (ADR-0087) |

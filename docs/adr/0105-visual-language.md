@@ -69,3 +69,7 @@ The values live in [`packages/ui/src/styles/tokens.css`](../../packages/ui/src/s
 - Good: fewer tokens for fields and one place for the focus mark; the drawer, the page and the fields follow the same rule in light and dark.
 - Bad: several shadcn components need adaptation (outline buttons, inverted toast and tooltip, bottom-sheet dialog on phone, sidebar active versus hover); `components.md` lists them.
 - Neutral: the sources of truth stay `tokens.css` and [`docs/design/`](../design/README.md).
+
+## Updates
+
+- 2026-12-25 (the person, 2026-12-24: «Sí, aplícalo todo», [ticket 435](https://github.com/worKampo/workampo/issues/435)): [ADR-0087](0087-theme-and-type-of-workampos-web.md) replaces in part three points for worKampo's own web: **1**, IBM Plex Sans everywhere (the landing uses Archivo and Source Sans 3); **6**, marketing pages light only (the landing is always dark; help, changelog and legal follow the app's theme); **7**, the free use of the logo palette and the primary button in ink (the landing has its own colours and a yellow main button). The three still apply to a company's public page.
