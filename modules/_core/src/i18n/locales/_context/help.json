@@ -2,7 +2,8 @@
   "page": {
     "_screen": "The title of every page of the help (the web at /docs), with a small icon button beside it.",
     "copy_link": "Tooltip and accessible name of the icon button that copies the page's address.",
-    "copied": "Shown beside the title for two seconds once the address is copied."
+    "copied": "Shown beside the title for two seconds once the address is copied.",
+    "copy_failed": "Shown beside the title when the browser refuses to copy; the page's address follows it."
   },
   "home": {
     "_screen": "Home of the help: a title, one sentence on what the product is, four short topics with no links yet and a box to write to support. Use the same words as the app for structure, settings, history and roles.",

@@ -12,6 +12,7 @@ const t = helpTexts[siteLanguage(lang)].page
     type="button"
     data-copy-link
     data-copied={t.copied}
+    data-refused={t.copy_failed}
     title={t.copy_link}
     aria-label={t.copy_link}
   >
@@ -32,7 +33,9 @@ const t = helpTexts[siteLanguage(lang)].page
     gap: 0.25rem 0.5rem;
   }
 
+  /* Room for the button beside it: a long title breaks inside itself, never the button below it. */
   h1 {
+    max-width: calc(100% - 52px);
     color: var(--text);
     font-weight: 600;
     font-size: clamp(2.25rem, 4vw, 3rem);
@@ -77,6 +80,7 @@ const t = helpTexts[siteLanguage(lang)].page
 
   span {
     color: var(--text-2);
+    overflow-wrap: anywhere;
     font-size: 0.875rem;
   }
 

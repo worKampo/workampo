@@ -1,7 +1,8 @@
 {
   "page": {
     "copy_link": "Copia l’enllaç",
-    "copied": "Enllaç copiat"
+    "copied": "Enllaç copiat",
+    "copy_failed": "No s'ha pogut copiar. Selecciona-ho i copia-ho a mà:"
   },
   "home": {
     "title": "Ajuda",

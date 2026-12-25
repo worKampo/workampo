@@ -1,7 +1,8 @@
 {
   "page": {
     "copy_link": "Copiar enlace",
-    "copied": "Enlace copiado"
+    "copied": "Enlace copiado",
+    "copy_failed": "No se ha podido copiar. Selecciónalo y cópialo a mano:"
   },
   "home": {
     "title": "Ayuda",

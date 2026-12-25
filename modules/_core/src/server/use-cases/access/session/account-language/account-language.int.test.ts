@@ -13,13 +13,13 @@ const app = new Hono<AppEnv>().get('/', async (c) =>
 afterEach(() => vi.restoreAllMocks())
 
 describe('the language of the account behind a public page', () => {
-  it('@id:public-site-438-8 is the one of the account that is signed in', async () => {
+  it('@id:public-site-438-1 is the one of the account that is signed in', async () => {
     const token = await signedIn('ca')
 
     expect(await languageOf(token)).toBe('ca')
   })
 
-  it('@id:public-site-438-8 is of each session’s own account, never another’s', async () => {
+  it('@id:public-site-438-1 is of each session’s own account, never another’s', async () => {
     const [catalan, spanish] = [await signedIn('ca'), await signedIn('es')]
 
     expect(await languageOf(spanish)).toBe('es')
@@ -30,7 +30,7 @@ describe('the language of the account behind a public page', () => {
     expect(await languageOf(await signedIn())).toBeNull()
   })
 
-  it('@id:public-site-438-9 is absent with no session, an unknown one, a revoked one and an expired one', async () => {
+  it('@id:public-site-438-1 is absent with no session, an unknown one, a revoked one and an expired one', async () => {
     const revoked = await signedIn('ca')
     const expired = await signedIn('ca')
     await changeSessions(revoked, "revoked_at = '2026-01-01T00:00:00.000Z'")
@@ -49,7 +49,7 @@ describe('the language of the account behind a public page', () => {
     expect(prepare).not.toHaveBeenCalled()
   })
 
-  it('@id:public-site-438-9 is absent when the database fails, and the log keeps no detail', async () => {
+  it('@id:public-site-438-1 is absent when the database fails, and the log keeps no detail', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
     const token = await signedIn('ca')
     const prepare = () => {

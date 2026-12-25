@@ -107,13 +107,13 @@ async function sessionIn(language: string) {
 
 describe('the help in the language of the account', () => {
   for (const path of PAGES) {
-    it(`@id:public-site-438-8 with a session, ${path} is in the account’s, before the cookie and the browser`, async () => {
+    it(`@id:public-site-438-1 with a session, ${path} is in the account’s, before the cookie and the browser`, async () => {
       const cookie = `${COOKIE}=en; __Host-session=${await sessionIn('ca')}`
 
       expect(await shownIn(path, { acceptLanguage: 'es-ES', cookie })).toBe('ca')
     })
 
-    it(`@id:public-site-438-9 with a session that is no longer valid, ${path} is in the cookie’s or the browser’s`, async () => {
+    it(`@id:public-site-438-1 with a session that is no longer valid, ${path} is in the cookie’s or the browser’s`, async () => {
       const token = await sessionIn('ca')
       await env.DB_GLOBAL.prepare(
         "UPDATE core_sessions SET revoked_at = '2026-01-01T00:00:00.000Z' WHERE revoked_at IS NULL",

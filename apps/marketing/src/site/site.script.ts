@@ -9,13 +9,15 @@ languageSelect(sitePath(window.location.pathname))
 const copy = document.querySelector<HTMLButtonElement>('[data-copy-link]')
 const status = copy?.parentElement?.querySelector('[role="status"]')
 copy?.addEventListener('click', async () => {
+  if (!status) return
+  const address = `${window.location.origin}${window.location.pathname}`
   try {
-    await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}`)
+    await navigator.clipboard.writeText(address)
   } catch {
-    // The address is in the browser's bar, to copy by hand.
+    // It stays on the page, with the address to select by hand.
+    status.textContent = `${copy.dataset.refused} ${address}`
     return
   }
-  if (!status) return
   status.textContent = copy.dataset.copied ?? ''
   setTimeout(() => {
     status.textContent = ''

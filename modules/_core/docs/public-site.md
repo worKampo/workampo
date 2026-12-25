@@ -97,25 +97,13 @@ Rule: La landing no pregunta por la sesión ni pide nada fuera de worKampo
     Then su HTML no contiene datos de mi sesión y la landing no llama al API
 
 @wip(#438)
-Rule: La ayuda está en `/docs`, en el idioma de la persona (con sesión, el de su cuenta; si no, el que eligió antes de entrar; si no, el del navegador, e inglés en último lugar), y cada idioma tiene su dirección fija (`/es/docs/`, `/en/docs/`, `/ca/docs/`)
+Rule: La ayuda está en `/docs`, en el idioma de la persona (con sesión, el de su cuenta; si no, el que eligió antes de entrar; si no, el del navegador, e inglés en último lugar; una sesión caducada o que no se puede leer cuenta como no tener sesión), y cada idioma tiene su dirección fija (`/es/docs/`, `/en/docs/`, `/ca/docs/`)
 
   @id:public-site-438-1
   Example: La portada en mi idioma
     Given que mi idioma es catalán
     When abro "/docs"
     Then veo la portada de la ayuda en catalán, con el contacto de soporte
-
-  @id:public-site-438-8
-  Example: Con la sesión abierta, en el idioma de mi cuenta
-    Given que mi cuenta está en catalán, mi navegador en español y tengo sesión
-    When abro "/docs"
-    Then veo la ayuda en catalán, y ninguna caché compartida guarda esa página
-
-  @id:public-site-438-9
-  Example: Sin una sesión válida la ayuda se ve igual
-    Given que mi sesión ha caducado o no se puede leer
-    When abro "/docs"
-    Then veo la ayuda, en el idioma que elegí antes de entrar o en el del navegador
 
 @wip(#438)
 Rule: Toda dirección de ayuda llega a una página de la ayuda: las claves de la app a la portada (`/docs`) y las del backoffice a la suya (`/docs/bo`); nada de la dirección pedida decide a dónde se redirige
