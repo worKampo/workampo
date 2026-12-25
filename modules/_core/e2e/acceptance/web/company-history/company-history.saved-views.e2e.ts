@@ -88,6 +88,7 @@ test('@id:companies-356-3 «Guardar cambios» keeps the new order in «Mis almac
   await openViews(page)
   await expect(savedGroup(page).getByRole('menuitemradio')).toHaveText([NAME, 'Lo último'])
   await page.keyboard.press('Escape')
+  await expect(page.getByRole('menu')).toBeHidden()
   await chooseView(page, NAME)
   await expect(currentView(page, NAME)).toBeVisible()
   await expect(when(page)).toHaveAttribute('aria-sort', 'ascending')
