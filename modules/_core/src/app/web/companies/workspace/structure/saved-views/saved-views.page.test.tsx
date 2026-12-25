@@ -172,6 +172,22 @@ describe('the saved views of Estructura', () => {
     expect(address()).toEqual({ q: 'sur' })
   })
 
+  for (const [what, search] of [
+    ['a page size', { pageSize: '100' }],
+    ['some columns', { cols: 'name,kind' }],
+  ] as const)
+    it(`@id:companies-356-6 an address with only ${what} wins over the view used last`, async () => {
+      const { address, sent } = open({
+        search: `?${new URLSearchParams(search)}`,
+        items: [AREAS],
+        last: 'mine',
+      })
+
+      expect(await unit('Sede Sur')).toBeTruthy()
+      expect(address()).toEqual(search)
+      expect(sent('PATCH')).toEqual([])
+    })
+
   it('@id:companies-356-7 a view with a type that is gone opens with the rest', async () => {
     const aged = { ...AREAS, state: viewState({ q: 'sur', f: { kind: ['gone'], team: ['x'] } }) }
     open({ search: '?view=mine', items: [aged] })
