@@ -13,7 +13,8 @@ The approved examples, the diff, the living-spec diff, the UI section and its ap
 ## Produces
 
 - **Living-spec coverage**: every changed behaviour is in the living-spec diff. A gap is a finding for the [test designer](../agents/test-designer.md), not filled here.
-- **Help** ([ADR-0025](../adr/0025-user-help-with-starlight.md)) and **changelog entry** in customer language ([ADR-0026](../adr/0026-user-changelog.md)). Skip until the app that hosts them exists, and say so.
+- **Help** ([ADR-0025](../adr/0025-user-help-with-starlight.md)) in customer language. Skip until the app that hosts it exists, and say so.
+- **Changelog entry** ([ADR-0086](../adr/0086-user-changelog.md)): none until launch; from launch on, one per visible change, in customer language. The launch entry is written by the exit ticket of pre-launch mode.
 - **Screenshots** ([ADR-0028](../adr/0028-images-in-documentation.md)). Skip until `pnpm docs:screenshots` exists, and say so.
 
 ## Help drafts

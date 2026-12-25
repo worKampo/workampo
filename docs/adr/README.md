@@ -61,7 +61,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0092](0092-ticket-cycle-branches-and-flow-by-size.md) | The ticket cycle, branches and flow by size | accepted (partly replaced by ADR-0102) |
 | [ADR-0102](0102-no-customers-mode-and-fewer-stops.md) | No-customers mode, several PRs per ticket and fewer stops | accepted |
 | [ADR-0025](0025-user-help-with-starlight.md) | User help with Starlight | accepted |
-| [ADR-0026](0026-user-changelog.md) | User changelog | accepted |
+| [ADR-0086](0086-user-changelog.md) | User changelog | accepted |
 | [ADR-0027](0027-legal-and-data-protection.md) | Legal and data protection | accepted |
 | [ADR-0028](0028-images-in-documentation.md) | Images in documentation | accepted |
 | [ADR-0029](0029-testing-strategy.md) | Testing strategy | accepted (partly replaced by ADR-0076) |

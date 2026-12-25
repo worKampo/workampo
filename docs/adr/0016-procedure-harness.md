@@ -34,7 +34,7 @@ Repeated work should not depend on manual steps or on one tool. Each procedure i
 | `pnpm e2e:new` | `e2e.md` | Playwright template with `data-testid` and fake login ([ADR-0029](0029-testing-strategy.md)) |
 | — | `flaky-test.md` | diagnosis of unstable tests: trace, never `sleep`, quarantine with an issue and a deadline |
 | `pnpm docs:new` | `help-article.md` | help guide in Starlight ([ADR-0025](0025-user-help-with-starlight.md)) |
-| `pnpm changelog:new` | `changelog-entry.md` | changelog entry with `draft` according to the flag ([ADR-0026](0026-user-changelog.md)) |
+| `pnpm changelog:new` | `changelog-entry.md` | changelog entry with `draft` according to the flag ([ADR-0026](archive/0026-user-changelog.md)) |
 | `pnpm docs:screenshots` | `help-article.md` | regenerates screenshots with Playwright and a fixed seed ([ADR-0028](0028-images-in-documentation.md)) |
 | `pnpm db:seed` | `seeds.md` | deterministic data for local, test and staging; never production ([ADR-0044](0044-migrations-reference-data-seeds-and-backfills.md)) |
 | `pnpm db:backfill <name>` | `backfills.md` | runs a backfill in batches; in remote environments only through an approved manual workflow ([ADR-0044](0044-migrations-reference-data-seeds-and-backfills.md)) |
