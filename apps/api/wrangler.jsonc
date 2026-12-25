@@ -8,11 +8,13 @@
   // Source maps go only to Sentry (ADR-0043).
   "upload_source_maps": false,
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
-  // The SPA of apps/web; only these paths reach the Worker (ADR-0073). Repeated in each env.
+  // The SPA of apps/web and the landing of apps/marketing, put together by the web's build; only these
+  // paths reach the Worker (ADR-0073), `/` to choose the landing's language. Repeated in each env.
   "assets": {
     "directory": "../web/dist",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/health", "/l/*", "/__debug/error"]
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/", "/api/*", "/health", "/l/*", "/__debug/error"]
   },
   // Daily at 03:00 UTC: deletes rate-limit counters whose window has ended.
   "triggers": { "crons": ["0 3 * * *"] },
@@ -67,8 +69,9 @@
       "name": "app-stg",
       "assets": {
         "directory": "../web/dist",
-        "not_found_handling": "single-page-application",
-        "run_worker_first": ["/api/*", "/health", "/l/*", "/__debug/error"]
+        "binding": "ASSETS",
+        "not_found_handling": "404-page",
+        "run_worker_first": ["/", "/api/*", "/health", "/l/*", "/__debug/error"]
       },
       "define": { "__ALLOW_FAKE_IDENTITY__": "false" },
       "triggers": { "crons": ["0 3 * * *"] },
@@ -111,8 +114,9 @@
       "name": "app",
       "assets": {
         "directory": "../web/dist",
-        "not_found_handling": "single-page-application",
-        "run_worker_first": ["/api/*", "/health", "/l/*", "/__debug/error"]
+        "binding": "ASSETS",
+        "not_found_handling": "404-page",
+        "run_worker_first": ["/", "/api/*", "/health", "/l/*", "/__debug/error"]
       },
       "define": { "__ALLOW_FAKE_IDENTITY__": "false" },
       "triggers": { "crons": ["0 3 * * *"] },

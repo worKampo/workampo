@@ -18,7 +18,6 @@ export function refsTicket(parsed, when = 'always', ticket = '') {
   ]
 }
 
-// biome-ignore lint/style/noDefaultExport: commitlint loads the config from the default export.
 export default {
   extends: ['@commitlint/config-conventional'],
   plugins: [{ rules: { 'refs-ticket': refsTicket } }],

@@ -1,0 +1,117 @@
+---
+import type { LandingTexts } from '@workampo/core/i18n'
+import EarTag from './_shared/ear-tag.astro'
+
+type Props = { t: LandingTexts }
+
+const { start, cover } = Astro.props.t
+---
+
+<section class="start" aria-labelledby="start-title">
+  <div>
+    <h2 class="title" id="start-title">
+      <span>{start.title_1}</span> <span>{start.title_2}</span>
+    </h2>
+    <p>{start.text_start}<b>{start.text_strong}</b>{start.text_end}</p>
+    <a class="button main" href="/login">{cover.create}</a>
+  </div>
+  <div class="tag">
+    <EarTag>
+      <text x="200" y="232" font-size="54">ES</text>
+      <rect x="62" y="262" width="276" height="126" rx="16" fill="#ffe07a" stroke="#17201b" stroke-width="5" stroke-dasharray="15 11" />
+      <path class="cursor" d="M200 288v74" stroke="#17201b" stroke-width="8" stroke-linecap="round" />
+    </EarTag>
+  </div>
+</section>
+
+<style>
+  .start {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4vw;
+    align-items: center;
+    min-height: min(82svh, 760px, 56vw);
+    padding: 0 var(--side);
+    /* Clips the tag as it swings, without a scroll box of its own. */
+    overflow: clip;
+    background: var(--field);
+    view-timeline: --section block;
+  }
+
+  .button {
+    margin-top: clamp(1.1rem, 3.4svh, 2.25rem);
+  }
+
+  .tag {
+    align-self: start;
+    margin-right: 3vw;
+    transform: rotate(5deg);
+    transform-origin: 50% 0;
+
+    & :global(svg) {
+      display: block;
+      width: auto;
+      height: min(62svh, 44vw, 590px);
+    }
+  }
+
+  .cursor {
+    opacity: 0;
+  }
+
+  @media (max-width: 760px) {
+    .start {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      min-height: 0;
+      padding-bottom: 2.25rem;
+    }
+
+    .button {
+      margin-top: 1.25rem;
+    }
+
+    .tag {
+      order: -1;
+      margin: 0 auto 1.75rem;
+
+      & :global(svg) {
+        height: min(34svh, 270px);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .tag {
+        animation: tag-swing linear both;
+        animation-timeline: --section;
+        animation-range: entry 55% exit 25%;
+      }
+
+      .cursor {
+        animation: cursor-blink steps(1) both;
+        animation-timeline: --section;
+        animation-range: entry 60% exit 40%;
+      }
+    }
+  }
+
+  @keyframes cursor-blink {
+    0%,
+    20%,
+    40%,
+    60%,
+    80% {
+      opacity: 1;
+    }
+    10%,
+    30%,
+    50%,
+    70%,
+    90%,
+    100% {
+      opacity: 0;
+    }
+  }
+</style>

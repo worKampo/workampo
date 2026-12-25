@@ -1,0 +1,81 @@
+{
+  "header": {
+    "language": "Language",
+    "contact": "Contact",
+    "sign_in": "Log in"
+  },
+  "cover": {
+    "title_start": "Your herd up to date,",
+    "title_before": "no",
+    "title_loose": "loose papers",
+    "create": "Create my company"
+  },
+  "number": {
+    "title_1": "One number",
+    "title_2": "tells you all",
+    "title_3": "about her",
+    "text_start": "Search by ear tag or farm number and ",
+    "text_strong": "her record comes up",
+    "text_end": ": who she is, her group, where she is and what has happened to her.",
+    "capture_alt": "Record of cow 0045 in {{appName}}: Friesian, 4 years and 9 months, in the Hospital group and the old barn"
+  },
+  "history": {
+    "title_1": "What happened,",
+    "title_2": "and when",
+    "text_start": "Note down calvings, treatments and moves. It keeps what happened, on which day and ",
+    "text_strong": "who noted it",
+    "capture_alt": "History of cow 0045 in {{appName}}: moved to Hospital on 12 December, Lame label on the 11th, Very tame label on the 5th and electronic tag read on the 3rd"
+  },
+  "farm": {
+    "title_1": "You know where",
+    "title_2": "each one is",
+    "text_start": "Set up your farm with its fields, sheds and pens. ",
+    "text_strong": "Every group has its place",
+    "field": "North Field",
+    "field_group": "Dry cows, 2 cows",
+    "barn": "The Old Barn",
+    "barn_group": "Hospital, cow 0045"
+  },
+  "team": {
+    "title_1": "Everyone gets",
+    "title_2": "their own part",
+    "text_start": "Invite the people you work with by email. ",
+    "text_strong": "You choose",
+    "text_end": " which places they can open, and whether they can add notes or only look.",
+    "company": "The whole company",
+    "owner": "Decides everything",
+    "admin": "Invites and organises",
+    "farm_initials": "EF",
+    "farm": "El Robledal Farm",
+    "editor": "Notes what happens",
+    "yard_initials": "VF",
+    "yard": "Village feedlot",
+    "invited": "Invitation sent"
+  },
+  "start": {
+    "title_1": "You write",
+    "title_2": "the first number",
+    "text_start": "Log in with your email and ",
+    "text_strong": "create your company",
+    "text_end": ". We review it and, once it is active, you add your farm and your animals."
+  },
+  "contact": {
+    "title_1": "Rather talk",
+    "title_2": "it over first?",
+    "text_start": "Tell us which animals you have and what you need. ",
+    "text_strong": "We answer",
+    "text_end": " by email.",
+    "subject": "I want to know more about {{appName}}",
+    "write": "Write an email",
+    "copy": "Copy the address",
+    "copied": "Copied"
+  },
+  "footer": {
+    "product": "Product",
+    "for_companies": "For companies",
+    "support": "Support",
+    "copyright": "© 2026 {{appName}}. Your data is stored in the EU.",
+    "photo": "Cover photo: ",
+    "photo_edited": ", edited"
+  }
+}

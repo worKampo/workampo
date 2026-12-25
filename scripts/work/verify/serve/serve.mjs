@@ -98,7 +98,8 @@ export async function serve(io, { args, dir, commit, again, mark, ports }) {
         ),
     })
 
-  // The Worker serves the built SPA (ADR-0073), as in production.
+  // The Worker serves the built SPA and the landing beside it (ADR-0073), as in production.
+  act('pnpm', ['--filter', '@workampo/marketing', 'build'], visible(dir))
   act('pnpm', ['--filter', '@workampo/web', 'build'], visible(dir))
 
   if (keepsData) io.log(`Keeping ${persist}: only new migrations are applied, no seed.`)

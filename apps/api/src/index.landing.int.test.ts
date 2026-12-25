@@ -33,7 +33,7 @@ describe('@id:public-site-435-1 the landing at / in the language of the browser'
     ['*', 'en'],
     ['../es, <script>es;q=abc', 'en'],
   ] as const)
-    it.fails(`with Accept-Language ${JSON.stringify(header)} it is in ${language}`, async () => {
+    it(`with Accept-Language ${JSON.stringify(header)} it is in ${language}`, async () => {
       const response = await landing('/', header)
 
       expect(varies(response)).toContain('accept-language')

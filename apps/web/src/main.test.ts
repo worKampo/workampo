@@ -11,12 +11,10 @@ it('@id:access-96-16 every page has a strict same-origin CSP and no-sniff', () =
   expect(page).toContain('Referrer-Policy: same-origin')
 })
 
-it('hashed assets are immutable and index.html is never cached', () => {
-  const assets = headersFor('/assets/*')
-  const index = headersFor('/index.html')
-
-  expect(assets).toEqual(['Cache-Control: public, max-age=31536000, immutable'])
-  expect(index).toEqual(['Cache-Control: no-cache'])
+it("hashed files, the app's and the landing's, are immutable and the shell is never cached", () => {
+  for (const folder of ['/assets/*', '/landing/*'])
+    expect(headersFor(folder)).toEqual(['Cache-Control: public, max-age=31536000, immutable'])
+  expect(headersFor('/spa')).toEqual(['Cache-Control: no-cache'])
 })
 
 // The header lines under one path of the Cloudflare _headers file.

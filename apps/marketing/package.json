@@ -1,0 +1,25 @@
+{
+  "name": "@workampo/marketing",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "typecheck": "astro sync && tsc",
+    "lint": "biome check .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "5.3.1",
+    "@fontsource-variable/source-sans-3": "5.3.2",
+    "@fontsource/ibm-plex-sans": "5.3.0",
+    "@workampo/core": "workspace:*",
+    "@workampo/i18n": "workspace:*",
+    "astro": "7.5.3"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.7",
+    "typescript": "6.0.3",
+    "vitest": "5.1.0"
+  }
+}

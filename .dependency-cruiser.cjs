@@ -3,7 +3,7 @@
 // A module's layer gates (ADR-0097), the same list as MODULE_GATES in scripts/conventions/package-rules.mjs.
 // Each is the file src/<gate>.ts, beside its layer's folder (src/server.ts beside src/server/), and counts
 // as part of that layer: a rule that names a layer as a target matches its folder or its gate, (/|\.ts$).
-const GATES = ['domain', 'server', 'server/testing', 'app/use-cases', 'app/web']
+const GATES = ['domain', 'i18n', 'server', 'server/testing', 'app/use-cases', 'app/web']
 // The layer whose folder a gate re-exports from: server/testing's is server/.
 const GATE_LAYERS = [...new Set(GATES.map((gate) => gate.replace(/\/testing$/, '')))]
 

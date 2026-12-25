@@ -1,0 +1,147 @@
+---
+import type { LandingTexts } from '@workampo/core/i18n'
+import EarTag from './_shared/ear-tag.astro'
+import light from './img/movil-historia-claro.png'
+import dark from './img/movil-historia-oscuro.png'
+
+type Props = { t: LandingTexts }
+
+const { number } = Astro.props.t
+---
+
+<section class="number" aria-labelledby="number-title">
+  <div>
+    <h2 class="title" id="number-title">
+      <span>{number.title_1}</span> <span>{number.title_2}</span> <span>{number.title_3}</span>
+    </h2>
+    <p>{number.text_start}<b>{number.text_strong}</b>{number.text_end}</p>
+  </div>
+  <div class="pieces">
+    <div class="phone">
+      <picture>
+        <source media="(prefers-color-scheme: light)" srcset={light.src} />
+        <img src={dark.src} width={dark.width} height={dark.height} alt={number.capture_alt} />
+      </picture>
+    </div>
+    <div class="tag">
+      <EarTag>
+        <text x="200" y="222" font-size="40">ES 0123 4567 8901</text>
+        <text x="200" y="410" font-size="190">0045</text>
+      </EarTag>
+    </div>
+  </div>
+</section>
+
+<style>
+  .number {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3vw;
+    align-items: center;
+    height: min(88svh, 820px, 62vw);
+    min-height: 430px;
+    margin-top: -2px;
+    padding: 0 var(--side);
+    overflow: hidden;
+    background: var(--field);
+    view-timeline: --section block;
+  }
+
+  .pieces {
+    position: relative;
+    align-self: stretch;
+    width: min(43vw, 78svh, 720px);
+  }
+
+  .phone {
+    position: absolute;
+    top: 11%;
+    right: 0;
+    width: 58%;
+    overflow: hidden;
+    border: 9px solid var(--frame);
+    border-radius: 42px;
+    background: #1a1d1b;
+    box-shadow:
+      0 0 0 1.5px #5f7a66,
+      0 30px 50px -10px #0008;
+
+    & img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  }
+
+  .tag {
+    position: absolute;
+    top: 20%;
+    left: 0;
+    width: 52%;
+    transform: rotate(-7deg);
+    transform-origin: 50% 11%;
+
+    & :global(svg) {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  }
+
+  @media (prefers-color-scheme: light) {
+    .phone {
+      background: #f3f3f4;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .number {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+      height: auto;
+      min-height: 0;
+      padding-top: 2.5rem;
+    }
+
+    .pieces {
+      width: 100%;
+      height: min(46svh, 380px);
+    }
+
+    .phone {
+      top: 0;
+      width: min(62%, 260px);
+      border-width: 7px;
+      border-radius: 34px;
+    }
+
+    .tag {
+      top: 12%;
+      width: min(50%, 210px);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .phone {
+        animation: phone-up linear both;
+        animation-timeline: --section;
+        animation-range: entry 0% entry 100%;
+      }
+
+      .tag {
+        animation: tag-swing linear both;
+        animation-timeline: --section;
+        animation-range: entry 55% exit 25%;
+      }
+    }
+  }
+
+  @keyframes phone-up {
+    from {
+      translate: 0 22%;
+    }
+  }
+</style>

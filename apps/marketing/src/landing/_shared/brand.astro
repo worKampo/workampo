@@ -1,0 +1,35 @@
+---
+// The logo and the name side by side, as in the app: the mark never changes colour unless it is `mono`.
+import { APP_NAME } from '@workampo/i18n'
+import color from './logo-color.svg?url'
+import mono from './logo-mono.svg?url'
+
+type Props = { isMono?: boolean }
+
+const { isMono = false } = Astro.props
+---
+
+<span class="brand" translate="no">
+  <img src={isMono ? mono : color} width="40" height="40" alt="" />
+  <span>{APP_NAME.slice(0, 3)}<b>{APP_NAME.slice(3)}</b></span>
+</span>
+
+<style>
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.33em;
+    font: 400 1em / 1 "IBM Plex Sans", system-ui, sans-serif;
+    letter-spacing: -0.01em;
+
+    & img {
+      display: block;
+      width: 1.667em;
+      height: 1.667em;
+    }
+
+    & b {
+      font-weight: 700;
+    }
+  }
+</style>

@@ -1,0 +1,332 @@
+/* The colours, the type and the pieces every section of the landing shares. They live with the landing and
+   are not tokens of packages/ui (ADR-0087). Always dark, whatever the visitor's theme. */
+:root {
+  color-scheme: dark;
+  --field: #1b3d1d;
+  --night: #0f1a11;
+  --paper: #e9f1e1;
+  --ink: #17201b;
+  /* The ear tag and the main button, nothing else. */
+  --tag: #ffcc21;
+  --tag-edge: #c98f00;
+  /* The logo's orange: only small round pieces and the line under a link. */
+  --sun: #f25e18;
+  --frame: #2c3a2e;
+  --font-title: "Archivo Variable", Impact, sans-serif;
+  --font-text: "Source Sans 3 Variable", system-ui, sans-serif;
+  --gutter: clamp(1.25rem, 4.5vw, 5rem);
+  /* The content is 1440px wide at most, centred. */
+  --side: max(var(--gutter), calc((100vw - 1440px) / 2));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+html {
+  background: var(--night);
+}
+
+body {
+  overflow-x: clip;
+  color: #fff;
+  font: 500 1.0625rem / 1.45 var(--font-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+::selection {
+  color: var(--ink);
+  background: var(--sun);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+h1,
+h2 {
+  margin: 0;
+  font: 850 1rem / 0.98 var(--font-title);
+  font-stretch: 78%;
+  letter-spacing: -0.018em;
+  word-spacing: 0.09em;
+}
+
+.title {
+  font-size: max(2.25rem, min(4.2vw, 9.5svh, 68px));
+  line-height: 0.96;
+
+  & span {
+    display: block;
+    white-space: nowrap;
+  }
+
+  & + p {
+    max-width: 25em;
+    margin: clamp(0.9rem, 2.6svh, 1.6rem) 0 0;
+    color: #b9caaf;
+    font-weight: 400;
+    font-size: calc(1.06 * clamp(1.1875rem, min(1.6vw, 3svh), 1.5rem));
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  & + p b {
+    color: #f1f6ec;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+
+/* The full stop of a title, in the logo's orange. */
+.title-dot {
+  display: inline-block;
+  width: 0.17em;
+  height: 0.17em;
+  margin-left: 0.07em;
+  border-radius: 50%;
+  background: var(--sun);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: min(90svh, 840px, 64vw);
+  min-height: 440px;
+  overflow: hidden;
+  view-timeline: --section block;
+
+  & > section {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding-top: clamp(1.4rem, 4.6svh, 3.5rem);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  & .title + p {
+    margin-top: clamp(0.6rem, 1.8svh, 1.1rem);
+    font-size: calc(1.06 * clamp(1.0625rem, min(1.35vw, 2.5svh), 1.25rem));
+    line-height: 1.45;
+  }
+}
+
+.title.small,
+.pair .title {
+  font-size: max(2.125rem, min(3.9vw, 7.5svh, 62px));
+}
+
+/* Buttons. The main one is an ear tag: its stud shows and it swings under the pointer. */
+.button {
+  --pad: 1.8rem;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 58px;
+  padding: 0 var(--pad);
+  border: 0;
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--tag);
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.1875rem;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:active {
+    translate: 0 2px;
+  }
+
+  &.main::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0.9rem;
+    width: 20px;
+    height: 20px;
+    margin-top: -10px;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side, var(--sun) 50%, #fff0b8 56%);
+    box-shadow: 0 0 0 2px var(--tag-edge);
+    scale: 0;
+  }
+
+  &.light {
+    color: #12211a;
+    background: linear-gradient(#b7dca6, #b7dca6) 0 0 / 0 100% no-repeat var(--paper);
+  }
+
+  &.outline {
+    border: 2px solid #e9f1e199;
+    color: var(--paper);
+    background: linear-gradient(var(--paper), var(--paper)) 0 0 / 0 100% no-repeat transparent;
+  }
+}
+
+@media (hover: hover) {
+  .button.main:hover {
+    padding-right: calc(var(--pad) - 0.9rem);
+    padding-left: calc(var(--pad) + 0.9rem);
+    box-shadow: 0 5px 0 var(--tag-edge);
+
+    &::before {
+      scale: 1;
+    }
+  }
+
+  .button.light:hover,
+  .button.outline:hover {
+    background-size: 100% 100%;
+  }
+
+  .button.outline:hover {
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 760px) {
+  .title,
+  .title.small,
+  .pair .title {
+    font-size: min(10vw, 3.5rem);
+  }
+
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+
+    & > section {
+      padding-top: 2.25rem;
+    }
+  }
+
+  .button {
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+/* Motion is CSS only, tied to the scroll where it follows the page, and nothing moves with reduced motion:
+   every rule that moves something is inside this query, here and in each section. A section names its scroll
+   timeline --section. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .button {
+    transition:
+      padding 0.28s cubic-bezier(0.3, 1.3, 0.5, 1),
+      background-size 0.32s ease-out,
+      background-color 0.2s,
+      color 0.2s,
+      box-shadow 0.2s;
+
+    &::before {
+      transition: scale 0.28s cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+  }
+
+  @media (hover: hover) {
+    .button.main:hover {
+      transform-origin: 1.2rem 50%;
+      animation: button-swing 0.9s ease-in-out;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    .title span {
+      --from: 26%;
+      animation: title-rise ease-out both;
+      animation-timeline: --section;
+      animation-range: entry var(--from) entry calc(var(--from) + 24%);
+
+      &:nth-of-type(2) {
+        animation-range: entry calc(var(--from) + 6%) entry calc(var(--from) + 30%);
+      }
+
+      &:nth-of-type(3) {
+        animation-range: entry calc(var(--from) + 12%) entry calc(var(--from) + 36%);
+      }
+    }
+
+    .pair .title span {
+      --from: 3%;
+    }
+  }
+}
+
+@keyframes button-swing {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  22% {
+    rotate: 3.2deg;
+  }
+  45% {
+    rotate: -2deg;
+  }
+  66% {
+    rotate: 1.1deg;
+  }
+  84% {
+    rotate: -0.5deg;
+  }
+}
+
+@keyframes title-rise {
+  from {
+    translate: 0 0.9em;
+    clip-path: inset(-10% -5% 95% -5%);
+  }
+  to {
+    translate: 0 0;
+    clip-path: inset(-10% -5% -25% -5%);
+  }
+}
+
+/* The ear tag as its section scrolls in: it swings and comes to rest. */
+@keyframes tag-swing {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  14% {
+    rotate: -13deg;
+  }
+  32% {
+    rotate: 10deg;
+  }
+  50% {
+    rotate: -6deg;
+  }
+  68% {
+    rotate: 3.5deg;
+  }
+  84% {
+    rotate: -1.5deg;
+  }
+}

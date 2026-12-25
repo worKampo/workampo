@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node ../../scripts/build/web-size-budget/web-size-budget.mjs dist",
+    "build": "vite build && node ../../scripts/build/web-size-budget/web-size-budget.mjs dist && node ../../scripts/build/web-dist/web-dist.mjs dist ../marketing/dist",
     "typecheck": "tsc",
     "lint": "biome check .",
     "test": "vitest run",
@@ -25,6 +25,7 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
+    "@workampo/marketing": "workspace:*",
     "jsdom": "31.0.1",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",

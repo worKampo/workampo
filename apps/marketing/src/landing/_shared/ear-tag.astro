@@ -1,0 +1,28 @@
+---
+// The yellow ear tag, blank: each section writes its number inside. Decorative.
+type Props = { class?: string }
+---
+
+<svg class:list={['ear-tag', Astro.props.class]} viewBox="0 0 400 480" aria-hidden="true">
+  <path d="M146 54c0-28 24-46 54-46s54 18 54 46v52c0 20 14 30 36 36l58 15c28 7 44 26 44 54v216c0 30-18 47-48 47H56c-30 0-48-17-48-47V211c0-28 16-47 44-54l58-15c22-6 36-16 36-36Z" fill="#c98f00"/>
+  <path d="M146 42c0-28 24-42 54-42s54 14 54 42v52c0 20 14 30 36 36l58 15c28 7 44 26 44 54v216c0 30-18 45-48 45H56c-30 0-48-15-48-45V199c0-28 16-47 44-54l58-15c22-6 36-16 36-36Z" fill="#ffcc21"/>
+  <circle cx="200" cy="58" r="30" fill="#c98f00"/>
+  <circle cx="200" cy="54" r="29" fill="#ffe07a"/>
+  <circle cx="200" cy="54" r="11" fill="#f25e18"/>
+  <slot />
+</svg>
+
+<style is:global>
+  .ear-tag {
+    overflow: visible;
+    filter: drop-shadow(0 20px 18px #0a2410b0);
+
+    & text {
+      font-family: var(--font-title);
+      font-weight: 850;
+      font-stretch: 75%;
+      text-anchor: middle;
+      fill: var(--ink);
+    }
+  }
+</style>

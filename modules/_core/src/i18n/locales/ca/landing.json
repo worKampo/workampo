@@ -1,0 +1,81 @@
+{
+  "header": {
+    "language": "Idioma",
+    "contact": "Contacte",
+    "sign_in": "Entra"
+  },
+  "cover": {
+    "title_start": "El teu ramat al dia,",
+    "title_before": "sense",
+    "title_loose": "papers solts",
+    "create": "Crea la meva empresa"
+  },
+  "number": {
+    "title_1": "Amb el número,",
+    "title_2": "ho saps tot",
+    "title_3": "de la vaca",
+    "text_start": "Busca el cròtal o el número de la finca i ",
+    "text_strong": "surt la seva fitxa",
+    "text_end": ": qui és, en quin lot està, en quin lloc i què li ha passat.",
+    "capture_alt": "Fitxa de la vaca 0045 a {{appName}}: frisona, 4 anys i 9 mesos, al lot Hospital i a la quadra vella"
+  },
+  "history": {
+    "title_1": "El que li passa,",
+    "title_2": "amb la data",
+    "text_start": "Apunta parts, tractaments i canvis de lloc. Queda què va passar, quin dia i ",
+    "text_strong": "qui ho va apuntar",
+    "capture_alt": "Història de la vaca 0045 a {{appName}}: posada a Hospital el 12 de desembre, etiqueta Coixesa l'11, etiqueta Molt mansa el 5 i cròtal electrònic llegit el 3"
+  },
+  "farm": {
+    "title_1": "Saps on és",
+    "title_2": "cada una",
+    "text_start": "Crea la teva finca amb les parcel·les, naus i corrals. ",
+    "text_strong": "Cada lot té el seu lloc",
+    "field": "Parcel·la Nord",
+    "field_group": "Seques del prat, 2 vaques",
+    "barn": "La Quadra Vella",
+    "barn_group": "Hospital, la 0045"
+  },
+  "team": {
+    "title_1": "Cadascú entra",
+    "title_2": "al que li toca",
+    "text_start": "Convida per correu qui treballa amb tu. ",
+    "text_strong": "Tu tries",
+    "text_end": " en quins llocs entra i si pot apuntar o només mirar.",
+    "company": "Tota l’empresa",
+    "owner": "Ho decideix tot",
+    "admin": "Convida i organitza",
+    "farm_initials": "FR",
+    "farm": "Finca El Robledal",
+    "editor": "Apunta el que passa",
+    "yard_initials": "EP",
+    "yard": "Engreix del poble",
+    "invited": "Invitació enviada"
+  },
+  "start": {
+    "title_1": "El primer número",
+    "title_2": "el poses tu",
+    "text_start": "Entra amb el teu correu i ",
+    "text_strong": "crea la teva empresa",
+    "text_end": ". La revisem i, quan estigui activa, afegeixes la teva finca i els teus animals."
+  },
+  "contact": {
+    "title_1": "T’estimes més",
+    "title_2": "parlar-ne abans?",
+    "text_start": "Explica’ns quins animals tens i què necessites. ",
+    "text_strong": "Et contestem",
+    "text_end": " per correu.",
+    "subject": "Vull saber més de {{appName}}",
+    "write": "Escriu un correu",
+    "copy": "Copia l’adreça",
+    "copied": "Copiada"
+  },
+  "footer": {
+    "product": "Producte",
+    "for_companies": "Per a empreses",
+    "support": "Suport",
+    "copyright": "© 2026 {{appName}}. Les teves dades es guarden a la UE.",
+    "photo": "Foto: ",
+    "photo_edited": ", retocada"
+  }
+}
