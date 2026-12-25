@@ -1510,7 +1510,6 @@ Rule: La ficha de una persona en Equipo dice su acceso, en solo lectura
 
 @wip(#410)
 Rule: Quien solo administra una unidad ve en Equipo a las personas de su rama y solo sus accesos de ahí; el resto no existe para él
-# Un aviso lo dice: «Ves a las personas con algún acceso en Sede Norte y lo que tiene dentro.»
 # Vale para la lista, las cifras, la búsqueda, los filtros, la ficha y la tarjeta de persona, y lo decide el servidor.
 
   @id:companies-410-6
