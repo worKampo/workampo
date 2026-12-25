@@ -155,6 +155,12 @@ const { t } = Astro.props
     }
   }
 
+  @media (max-width: 760px), (pointer: coarse) {
+    nav a {
+      min-height: 44px;
+    }
+  }
+
   @media (max-width: 760px) {
     footer {
       grid-template-columns: minmax(0, 1fr);
@@ -164,10 +170,6 @@ const { t } = Astro.props
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1.5rem 1rem;
-    }
-
-    nav a {
-      min-height: 44px;
     }
 
     .fine {

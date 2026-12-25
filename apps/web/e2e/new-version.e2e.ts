@@ -242,7 +242,7 @@ test.describe('on a phone', () => {
   })
 })
 
-test('R9 index.html revalidates on / and a deep route, and a hashed asset is immutable', async ({
+test('R9 the app shell revalidates on /home and a deep route, and a hashed asset is immutable', async ({
   request,
 }) => {
   for (const path of ['/home', '/companies']) {

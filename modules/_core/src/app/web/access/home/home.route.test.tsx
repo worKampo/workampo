@@ -42,7 +42,7 @@ function homeApi(companies: Item[], asked: string[] = []) {
   }
 }
 
-describe('the start, /', () => {
+describe('the start, /home', () => {
   it('@id:companies-91-7 with one company it leads to that company', async () => {
     const { router } = renderApp({
       path: '/home',
@@ -135,7 +135,7 @@ const ANA: { id: string; email: string; name: string; language: string | null } 
 }
 
 // The browser asks for English, so Spanish can only come from the cookie.
-describe('the start, /, with a language chosen before signing in', () => {
+describe('the start, /home, with a language chosen before signing in', () => {
   beforeEach(async () => {
     await initI18n(['en-US'])
   })

@@ -159,6 +159,11 @@ h2 {
     translate: 0 2px;
   }
 
+  /* The ring is drawn on the section, always dark, where the ink of the label does not show. */
+  &:focus-visible {
+    outline-color: var(--paper);
+  }
+
   &.main::before {
     content: "";
     position: absolute;
