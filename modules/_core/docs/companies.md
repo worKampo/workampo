@@ -963,6 +963,67 @@ Rule: Las tablas principales de una página tienen vistas predefinidas: cada cif
     When elijo "Unidades desactivadas" en el botón de vistas
     Then el botón, con el nombre de la vista, baja a su propia línea bajo la barra
 
+@wip(#356)
+Rule: Cada persona guarda sus propias vistas de una tabla, las renombra y las elimina, y vuelve a la última que usó
+# Una vista guarda todo lo que controla la tabla: filtros, búsqueda, orden, columnas visibles y tamaño de página. Son de cada persona, empresa y tabla: hoy, Estructura e Historial. Salen en el menú de vistas en «Guardadas», después de «Predefinidas»; con alguna guardada, el botón de vistas lleva siempre el nombre de la actual.
+# Guardar está en gris mientras no haya cambios. El nombre es obligatorio («Escribe un nombre para la vista»), de 40 caracteres como mucho, y no repite el de otra vista de la tabla, tampoco el de una predefinida, sin distinguir mayúsculas. Las predefinidas no se renombran ni se eliminan.
+# Se recuerda la última vista usada, predefinida o guardada, no sus cambios sin guardar. Un enlace con `view=`, o con un filtro, una búsqueda o un orden, manda sobre ella; si ya no existe, se entra en la de inicio.
+# Lo que una vista guardada nombra y la tabla ya no tiene (un valor, una columna) se ignora. El tope de vistas por persona y tabla es configuración del entorno.
+
+  @id:companies-356-1
+  Example: Guardar una vista
+    Given he filtrado Empresa › Estructura por un tipo
+    When elijo "Guardar vista…" y la llamo "Mis almacenes"
+    Then "Mis almacenes" sale en "Guardadas" y es la vista actual, sin cambios
+
+  @id:companies-356-2
+  Example: El nombre de una vista se valida
+    Given ya tengo la vista "Mis almacenes"
+    When guardo otra como "mis ALMACENES"
+    Then veo "Ya hay una vista con ese nombre" y no se guarda
+
+  @id:companies-356-3
+  Example: Guardar los cambios o una vista nueva
+    Given estoy en "Mis almacenes" y cambio el orden
+    When elijo "Guardar cambios"
+    Then la vista queda con el orden nuevo
+    And con otro cambio, "Guardar como nueva…" crea otra y "Mis almacenes" no cambia
+
+  @id:companies-356-4
+  Example: Eliminar una vista
+    Given estoy en "Mis almacenes"
+    When elijo "Eliminar vista" y confirmo
+    Then desaparece de "Guardadas" y vuelvo a la vista de inicio
+
+  @id:companies-356-5
+  Example: Las vistas guardadas son de cada persona y de cada empresa
+    Given he guardado "Mis almacenes" en "Northwind Logistics"
+    Then otra persona de "Northwind Logistics" no la ve, ni yo en "Granja Sur"
+    And quien abre un enlace con mi vista ve la de inicio, sin error
+
+  @id:companies-356-6
+  Example: Se entra con la última vista usada
+    Given la última vista que usé en Estructura es "Mis almacenes"
+    When abro Estructura desde otro equipo, sin `?view=`
+    Then entro en "Mis almacenes", sin cambios pendientes
+
+  @id:companies-356-7
+  Example: Una vista que envejece
+    Given "Mis almacenes" filtra por un valor que ya no existe
+    When la abro
+    Then se ignora esa parte y se aplica el resto, sin error
+
+  @id:companies-356-8
+  Example: El tope de vistas guardadas
+    Given tengo el máximo de vistas guardadas en esta tabla
+    Then "Guardar vista…" está desactivado y su tooltip dice por qué
+
+  @id:companies-356-9
+  Example: Quien sale de la empresa pierde sus vistas
+    Given "Ana" tiene vistas guardadas en "Northwind Logistics"
+    When termina su salida de la empresa
+    Then sus vistas de esa empresa ya no existen
+
 @issue(#573)
 Rule: Una unidad nueva se crea dentro de otra, con un nombre que no se repite en el mismo sitio
 

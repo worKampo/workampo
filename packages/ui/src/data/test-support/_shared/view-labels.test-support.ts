@@ -22,4 +22,24 @@ export const VIEW_LABELS = {
   // No results.
   clearSearchBackToView: 'Borrar búsqueda y volver a la vista',
   seeView: (name: string) => `Ver «${name}»`,
+  // The saved views (#356): their group and items in the views button's menu, and their dialogs.
+  savedViews: {
+    group: 'Guardadas',
+    save: 'Guardar vista…',
+    saveChanges: 'Guardar cambios',
+    saveAs: 'Guardar como nueva…',
+    rename: 'Renombrar vista…',
+    remove: 'Eliminar vista',
+    full: 'Has llegado al máximo de vistas guardadas de esta tabla',
+    saveTitle: 'Guardar vista',
+    renameTitle: 'Renombrar vista',
+    name: 'Nombre de la vista',
+    nameRequired: 'Escribe un nombre para la vista',
+    nameTaken: 'Ya hay una vista con ese nombre',
+    removeTitle: (name: string) => `¿Eliminar la vista «${name}»?`,
+    removeText: 'Se quita de tus vistas guardadas. Los datos de la tabla no cambian.',
+    cancel: 'Cancelar',
+    confirmSave: 'Guardar',
+    confirmRemove: 'Eliminar',
+  },
 }
