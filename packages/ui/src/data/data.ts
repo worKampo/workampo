@@ -9,6 +9,7 @@ export type {
   ListImport,
   ListMenuItem,
   ListPagerConfig,
+  ListSnapshot,
   ListView,
   ResolvedListConfig,
 } from './config/_shared/list-config'
@@ -21,6 +22,8 @@ export type {
   KeptRows,
   ListLoadMore,
   ListState,
+  SavedViewActions,
+  SaveResult,
 } from './data-list/data-list.types'
 export { FilterButton } from './filters/filter-button/filter-button'
 export { FiguresSummary, type FiguresSummaryProps } from './parts/_shared/figures-summary'

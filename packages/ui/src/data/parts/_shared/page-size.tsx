@@ -1,9 +1,8 @@
 import { useId } from 'react'
 import { Select } from '../../../forms/select/select'
+import { PAGE_SIZES } from '../../config/_shared/page-sizes'
 import type { DataListLabels, ListState } from '../../data-list/data-list.types'
 import { withPageSize } from '../../state/list-state/list-state'
-
-export const SIZES = [25, 50, 100]
 
 // The rows of each page or each load. `label` is its accessible name.
 export function PageSize({
@@ -30,7 +29,7 @@ export function PageSize({
         value={String(state.pageSize)}
         onChange={(event) => onStateChange(withPageSize(state, Number(event.target.value)))}
       >
-        {SIZES.map((value) => (
+        {PAGE_SIZES.map((value) => (
           <option key={value} value={String(value)}>
             {labels.rows(value)}
           </option>

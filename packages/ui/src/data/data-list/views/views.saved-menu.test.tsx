@@ -33,7 +33,7 @@ async function expectOff(menu: HTMLElement, name: string) {
   expect(screen.queryByRole('dialog')).toBeNull()
 }
 
-it.fails('@id:companies-356-1 the saved views have a group of their own, after the predefined ones, with the current one checked', async () => {
+it('@id:companies-356-1 the saved views have a group of their own, after the predefined ones, with the current one checked', async () => {
   await mountSaved({ view: 'mine' })
 
   const menu = await openViews()
@@ -54,7 +54,7 @@ it.fails('@id:companies-356-1 the saved views have a group of their own, after t
   ).toEqual(['false', 'false', 'false', 'true'])
 })
 
-it.fails('@id:companies-356-1 with none saved there is no «Guardadas», but the view can be saved', async () => {
+it('@id:companies-356-1 with none saved there is no «Guardadas», but the view can be saved', async () => {
   await mountSaved({}, { saved: [] })
 
   const menu = await openViews()
@@ -63,7 +63,7 @@ it.fails('@id:companies-356-1 with none saved there is no «Guardadas», but the
   expect(items(menu).map((item) => item.textContent)).toEqual(['Guardar vista…'])
 })
 
-it.fails('@id:companies-356-1 a list whose menu has no `save`, or whose screen gives no saved views, does not offer to save', async () => {
+it('@id:companies-356-1 a list whose menu has no `save`, or whose screen gives no saved views, does not offer to save', async () => {
   const shown = await mountSaved({ q: 'ana' })
   expect(itemOf(await openViews(), 'Guardar vista…')).toBeTruthy()
   shown.unmount()
@@ -75,7 +75,7 @@ it.fails('@id:companies-356-1 a list whose menu has no `save`, or whose screen g
   }
 })
 
-it.fails('@id:companies-356-1 on a predefined view «Guardar vista…» is off until something changes; it is never renamed nor deleted', async () => {
+it('@id:companies-356-1 on a predefined view «Guardar vista…» is off until something changes; it is never renamed nor deleted', async () => {
   const shown = await mountSaved({ view: 'inactive' })
   const menu = await openViews()
   expect(items(menu).map((item) => item.textContent)).toEqual(['Guardar vista…'])
@@ -92,7 +92,7 @@ it.fails('@id:companies-356-1 on a predefined view «Guardar vista…» is off u
   expect(isOff(itemOf(edited, 'Guardar vista…'))).toBe(false)
 })
 
-it.fails('@id:companies-356-3 on a saved view with no changes, saving is off; renaming and deleting are not', async () => {
+it('@id:companies-356-3 on a saved view with no changes, saving is off; renaming and deleting are not', async () => {
   const { save, update } = await mountSaved({ view: 'mine' })
 
   const menu = await openViews()
@@ -110,7 +110,7 @@ it.fails('@id:companies-356-3 on a saved view with no changes, saving is off; re
   expect(update).not.toHaveBeenCalled()
 })
 
-it.fails('@id:companies-356-3 with changes every item is on, in its order and with its icon; «Eliminar vista» is the last one, in red', async () => {
+it('@id:companies-356-3 with changes every item is on, in its order and with its icon; «Eliminar vista» is the last one, in red', async () => {
   await mountSaved({ view: 'mine', q: 'ana' })
 
   const menu = await openViews()
@@ -133,7 +133,7 @@ it.fails('@id:companies-356-3 with changes every item is on, in its order and wi
   ])
 })
 
-it.fails('@id:companies-356-8 at the cap a view can not be saved, even with changes, and its tooltip and description say why', async () => {
+it('@id:companies-356-8 at the cap a view can not be saved, even with changes, and its tooltip and description say why', async () => {
   const { save } = await mountSaved({ q: 'ana' }, { full: true })
   const menu = await openViews()
   const item = itemOf(menu, 'Guardar vista…')
@@ -147,7 +147,7 @@ it.fails('@id:companies-356-8 at the cap a view can not be saved, even with chan
   expect(save).not.toHaveBeenCalled()
 }, 15_000)
 
-it.fails('@id:companies-356-8 at the cap a saved view keeps its changes, but not as a new one', async () => {
+it('@id:companies-356-8 at the cap a saved view keeps its changes, but not as a new one', async () => {
   const { update } = await mountSaved({ view: 'mine', q: 'ana' }, { full: true })
   const menu = await openViews()
 
@@ -158,7 +158,7 @@ it.fails('@id:companies-356-8 at the cap a saved view keeps its changes, but not
   await waitFor(() => expect(update).toHaveBeenCalledOnce())
 })
 
-it.fails('@id:companies-356-1 with a view saved the button says the name at home too', async () => {
+it('@id:companies-356-1 with a view saved the button says the name at home too', async () => {
   const shown = await mountSaved({}, { saved: [] })
   expect(screen.getByRole('button', { name: 'Vistas' }).textContent).toBe('')
   shown.unmount()
@@ -169,7 +169,7 @@ it.fails('@id:companies-356-1 with a view saved the button says the name at home
   expect(screen.queryByRole('button', { name: 'Quitar la vista' })).toBeNull()
 })
 
-it.fails('@id:companies-356-1 choosing a saved view brings everything it keeps, with no changes', async () => {
+it('@id:companies-356-1 choosing a saved view brings everything it keeps, with no changes', async () => {
   const state = snapshot({ q: 'ana', sort: '-joined', pageSize: 25, f: { active: ['no'] } })
   const { writes } = await mountSaved({}, { saved: [{ ...MINE, state }] })
 
@@ -186,7 +186,7 @@ it.fails('@id:companies-356-1 choosing a saved view brings everything it keeps, 
   )
 })
 
-it.fails('@id:companies-356-3 «Guardar cambios» keeps the view as it is now, under its name, and it has no changes', async () => {
+it('@id:companies-356-3 «Guardar cambios» keeps the view as it is now, under its name, and it has no changes', async () => {
   const { writes, update, save, done } = await mountSaved({ view: 'mine' })
   sortByRole()
   expect(named('Mis bajas, editada')).not.toBeNull()
@@ -201,7 +201,7 @@ it.fails('@id:companies-356-3 «Guardar cambios» keeps the view as it is now, u
   await focusIsBack()
 })
 
-it.fails('@id:companies-356-3 «Restablecer vista» goes back to what was saved', async () => {
+it('@id:companies-356-3 «Restablecer vista» goes back to what was saved', async () => {
   const { writes } = await mountSaved({ view: 'mine', q: 'ana', sort: 'role', 'f.active': '' })
 
   await chooseAction('Restablecer vista')
@@ -210,14 +210,14 @@ it.fails('@id:companies-356-3 «Restablecer vista» goes back to what was saved'
   expect(named('Mis bajas')).not.toBeNull()
 })
 
-it.fails('@id:companies-356-5 a `view=` the person does not have is the home view, with no error', async () => {
+it('@id:companies-356-5 a `view=` the person does not have is the home view, with no error', async () => {
   await mountSaved({ view: 'somebody-elses' })
 
   expect(named(ALL)).not.toBeNull()
   expect(screen.getAllByRole('row')).toHaveLength(7)
 })
 
-it.fails('@id:companies-356-7 a view that filters by a value and names a column that no longer exist opens with the rest', async () => {
+it('@id:companies-356-7 a view that filters by a value and names a column that no longer exist opens with the rest', async () => {
   const state = snapshot({
     f: { role: ['ghost'], active: ['no'] },
     hidden: ['ghost', 'email'],

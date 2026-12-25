@@ -1,5 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
+import { savedView } from '../../test-support/_shared/saved-views.test-support'
 import { page } from '../../test-support/ui/_shared/sample.test-support'
 import {
   ALL,
@@ -10,6 +11,7 @@ import {
   VIEWS,
   viewsConfig,
 } from '../../test-support/ui/_shared/sample-views.test-support'
+import { snapshot } from '../../test-support/ui/_shared/saved-views.test-support'
 
 // #396, the filters of a table with views (button, ×, panel) and its «No results».
 const hollow = (element: HTMLElement) => element.querySelector('[data-from-view="true"]')
@@ -128,6 +130,19 @@ it('#396 no results with only a search offers «Borrar búsqueda», which keeps 
   press('Borrar búsqueda')
 
   expect(writes.at(-1)).toEqual({ view: 'inactive' })
+})
+
+it('@id:companies-356-3 no results with another search than the one the view keeps offers to go back to it', async () => {
+  const saved = snapshot({ q: 'ana' })
+  const views = [...VIEWS, savedView({ id: 'mine', label: 'Mis Anas', saved })]
+  const { writes } = await mount(
+    { view: 'mine', q: 'zzz' },
+    { ...empty, config: viewsConfig({ views }) },
+  )
+
+  press('Borrar búsqueda y volver a la vista')
+
+  expect(writes.at(-1)).toEqual({ view: 'mine' })
 })
 
 it('#396 no results with changed filters offers «Volver a los filtros de la vista»', async () => {

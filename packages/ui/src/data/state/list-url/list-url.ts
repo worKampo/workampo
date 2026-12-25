@@ -1,10 +1,10 @@
-import { effectiveFilters, sameSet } from '../../config/_shared/filter-sets'
+import { effectiveFilters, knownValues, sameSet } from '../../config/_shared/filter-sets'
 import type { ListConfig } from '../../config/_shared/list-config'
-import { lockedColumnIds } from '../../config/list-config-defaults/list-config-defaults'
+import { lockedColumnIds } from '../../config/_shared/locked-columns'
+import { PAGE_SIZES } from '../../config/_shared/page-sizes'
 import type { ListState } from '../../data-list/data-list.types'
 import { defaultListState, restingState } from '../list-state/list-state'
 
-const PAGE_SIZES = [25, 50, 100]
 const POSITIVE_INTEGER = /^[1-9]\d*$/
 const FILTER_PREFIX = 'f.'
 
@@ -20,7 +20,8 @@ export function listStateToSearch<Row>(
   const rest = restingState(config, state)
   const search: Record<string, string> = {}
   if (rest.view !== undefined) search.view = rest.view
-  if (state.q !== '') search.q = state.q
+  // Empty when the person cleared the search the view keeps.
+  if (state.q !== rest.q) search.q = state.q
   if (state.sort !== rest.sort) search.sort = state.sort
   if (state.page !== 1) search.page = String(state.page)
   if (state.pageSize !== rest.pageSize) search.pageSize = String(state.pageSize)
@@ -77,13 +78,8 @@ function readFilters<Row>(
       delete f[group.id]
       continue
     }
-    const offered = new Set(group.options.map((option) => option.value))
-    const values = [...new Set(raw.split(',').map(read))].filter(
-      (value) => offered.has(value) || (value !== '' && group.nameOf?.(value) !== undefined),
-    )
-    const first = values[0]
-    if (first === undefined) continue
-    f[group.id] = group.single ? [first] : values.slice(0, group.max?.values)
+    const values = knownValues(group, raw.split(',').map(read))
+    if (values.length > 0) f[group.id] = values
   }
   return { ...state, f }
 }

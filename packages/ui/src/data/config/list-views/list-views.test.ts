@@ -59,10 +59,12 @@ describe('resolveViews (#396)', () => {
     expect(resolveViews({ ...config, startView: 'nope' }, true).home?.id).toBe('every')
   })
 
-  it('leaves a saved view out: they come with their ticket', async () => {
-    const config = sampleConfig({ noun, views: [every, { ...off, saved: true }] })
+  it('@id:companies-356-1 puts the saved views after the predefined ones, and none of them is the home one', async () => {
+    const saved = { f: off.set, q: '', sort: 'name', hidden: [], pageSize: 25 }
+    const config = sampleConfig({ noun, views: [{ ...off, id: 'mine', saved }, every] })
 
-    expect(resolveViews(config, true).views.map((view) => view.id)).toEqual(['every'])
+    expect(resolveViews(config, true).views.map((view) => view.id)).toEqual(['every', 'mine'])
+    expect(resolveViews(config, true).home?.id).toBe('every')
   })
 
   it('draws the figure of a view with `fig`, its value and its badge, in the order of the views', async () => {

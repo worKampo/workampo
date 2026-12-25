@@ -117,6 +117,7 @@ export function DataList<Row>(props: DataListProps<Row>) {
             props.onModeChange?.(id)
           }}
           draftTotal={props.draftTotal}
+          savedViews={props.savedViews}
         />
         <div
           ref={focus.content}

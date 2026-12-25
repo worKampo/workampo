@@ -80,7 +80,7 @@ it('items and radio items are 44 px tall on a coarse pointer', async () => {
     screen.getByRole('menuitem', { name: 'Cerrar sesión' }),
     screen.getByRole('menuitemradio', { name: 'English' }),
   ])
-    expect(item.className).toMatch(/(^| )pointer-coarse:h-11( |$)/)
+    expect(item.className).toMatch(/(^| )pointer-coarse:min-h-11( |$)/)
 })
 
 it('@id:companies-92-5 ArrowUp opens on the last item when it is a radio item', async () => {

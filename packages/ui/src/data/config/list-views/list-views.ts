@@ -1,11 +1,13 @@
-import { type FilterSet, sameFilters } from '../_shared/filter-sets'
-import type { ListConfig, ListFigure, ListView } from '../_shared/list-config'
+import { type FilterSet, knownValues, sameFilters } from '../_shared/filter-sets'
+import type { ListConfig, ListFigure, ListSnapshot, ListView } from '../_shared/list-config'
+import { lockedColumnIds } from '../_shared/locked-columns'
+import { DEFAULT_PAGE_SIZE, PAGE_SIZES } from '../_shared/page-sizes'
 
 // The id of the view a table gets when it declares none.
 const WHOLE = 'all'
 
 export type ListViews = {
-  // The predefined views, none on a list without them (a secondary one, or `viewsOn: false`).
+  // The predefined views and then the person's, none on a list without them (a secondary one, or `viewsOn: false`).
   views: ListView[]
   // The view the list opens in: its filters and everything else at the table's default.
   home?: ListView
@@ -48,9 +50,41 @@ function withFigure<Row>(
   return [...views, { id: figure.id, label, set: figure.set, ...drawn }]
 }
 
+const declaredViews = <Row>(config: ListConfig<Row>) =>
+  (config.views ?? []).filter((view) => !view.saved)
+
+// What a saved view keeps, without what the table no longer has: a filter or a value, a column, an order.
+function currentSnapshot<Row>(config: ListConfig<Row>, saved: ListSnapshot): ListSnapshot {
+  const locked = lockedColumnIds(config.columns)
+  const f: FilterSet = {}
+  for (const group of config.filters ?? []) {
+    const values = knownValues(group, saved.f[group.id] ?? [])
+    if (values.length > 0) f[group.id] = values
+  }
+
+  return {
+    f,
+    q: config.search ? saved.q : '',
+    sort: config.spec.sortable.includes(saved.sort.replace(/^-/, ''))
+      ? saved.sort
+      : config.spec.defaultSort,
+    hidden: config.columns
+      .filter((column) => saved.hidden.includes(column.id) && !locked.has(column.id))
+      .map((column) => column.id),
+    pageSize: PAGE_SIZES.includes(saved.pageSize) ? saved.pageSize : DEFAULT_PAGE_SIZE,
+  }
+}
+
+const savedViews = <Row>(config: ListConfig<Row>): ListView[] =>
+  (config.views ?? []).flatMap(({ id, label, saved, value }) => {
+    if (!saved) return []
+    const snapshot = currentSnapshot(config, saved)
+
+    return [{ id, label, set: snapshot.f, saved: snapshot, ...(value !== undefined && { value }) }]
+  })
+
 function predefinedViews<Row>(config: ListConfig<Row>): ListView[] {
-  // A saved view is the person's, not the screen's: they come with their ticket (`list-unbuilt.ts`).
-  const declared = (config.views ?? []).filter((view) => !view.saved)
+  const declared = declaredViews(config)
   const figures = config.figures ?? []
   const start = config.start ?? {}
   // With none declared, the list opens with the filters it starts with, not with its first figure's.
@@ -69,7 +103,7 @@ function predefinedViews<Row>(config: ListConfig<Row>): ListView[] {
 function homeOf<Row>(config: ListConfig<Row>, views: ListView[]): ListView | undefined {
   const named = views.find((view) => view.id === config.startView)
   if (named) return named
-  const opens = config.views?.length
+  const opens = declaredViews(config).length
     ? undefined
     : views.find((view) => sameFilters(config, view.set, config.start ?? {}))
 
@@ -77,10 +111,10 @@ function homeOf<Row>(config: ListConfig<Row>, views: ListView[]): ListView | und
 }
 
 // docs/design/patterns.md, Lists, Views: every figure is a view, and a table with views always has a home one with a
-// name. The same config gives the same views however many times it is resolved.
+// name. The person's own views follow the predefined ones. The same config gives the same views however many times it is resolved.
 export function resolveViews<Row>(config: ListConfig<Row>, viewsOn: boolean): ListViews {
   if (!viewsOn) {
-    const declared = config.views ?? []
+    const declared = declaredViews(config)
     const home = homeOf(config, declared)
 
     return {
@@ -93,7 +127,7 @@ export function resolveViews<Row>(config: ListConfig<Row>, viewsOn: boolean): Li
   const home = homeOf(config, views)
 
   return {
-    views,
+    views: [...views, ...savedViews(config)],
     ...(home && { home }),
     figures: figuresOf(views),
     start: home?.set ?? config.start ?? {},
