@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { plain } from '../../../_shared/plain'
+import { effectiveFilters } from '../../config/_shared/filter-sets'
 import type { ListColumn, ResolvedListConfig } from '../../config/_shared/list-config'
 import type { KeptRows, ListState } from '../../data-list/data-list.types'
-import { effectiveFilters } from '../../state/list-state/list-state'
 import { treeRows } from '../../state/list-tree/list-tree'
 
 // The focus ring of the table's own buttons.

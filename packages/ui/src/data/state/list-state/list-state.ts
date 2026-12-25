@@ -1,5 +1,15 @@
-import type { ListConfig } from '../../config/_shared/list-config'
-import { lockedColumnIds } from '../../config/list-config-defaults/list-config-defaults'
+import {
+  copyFilters,
+  effectiveFilters,
+  type FilterSet,
+  sameFilters,
+  sameSet,
+} from '../../config/_shared/filter-sets'
+import type { ListConfig, ListView } from '../../config/_shared/list-config'
+import {
+  lockedColumnIds,
+  resolveListConfig,
+} from '../../config/list-config-defaults/list-config-defaults'
 import type { ListState } from '../../data-list/data-list.types'
 
 function hiddenByDefault<Row>(config: ListConfig<Row>): string[] {
@@ -9,19 +19,53 @@ function hiddenByDefault<Row>(config: ListConfig<Row>): string[] {
     .map((column) => column.id)
 }
 
-function copyFilters(f: Record<string, string[]>): Record<string, string[]> {
-  return Object.fromEntries(Object.entries(f).map(([group, values]) => [group, [...values]]))
-}
+// A view as it is before anybody touches it: its filters, and everything else at the table's default. The state names
+// its view only when it is not the home one.
+export function viewState<Row>(config: ListConfig<Row>, view: ListView | undefined): ListState {
+  const { start, startView } = resolveListConfig(config)
 
-export function defaultListState<Row>(config: ListConfig<Row>): ListState {
   return {
+    ...(view && view.id !== startView && { view: view.id }),
     q: '',
     sort: config.spec.defaultSort,
     page: 1,
     pageSize: 50,
-    f: copyFilters(config.start ?? {}),
+    f: copyFilters(view?.set ?? start ?? {}),
     hidden: hiddenByDefault(config),
   }
+}
+
+// How the list opens: its home view.
+export const defaultListState = <Row>(config: ListConfig<Row>): ListState =>
+  viewState(config, undefined)
+
+// The view the state is in, the home one unless it names another; none on a list without views.
+export function currentView<Row>(config: ListConfig<Row>, state: ListState): ListView | undefined {
+  const { views, startView } = resolveListConfig(config)
+
+  return (
+    views?.find((view) => view.id === state.view) ?? views?.find((view) => view.id === startView)
+  )
+}
+
+// What the state is compared with: its view, or how the list opens on a list without views.
+export const restingState = <Row>(config: ListConfig<Row>, state: ListState): ListState =>
+  viewState(config, currentView(config, state))
+
+// Whether the filters are not the view's any more.
+export const filtersChanged = <Row>(config: ListConfig<Row>, state: ListState): boolean =>
+  !sameFilters(config, state.f, restingState(config, state).f)
+
+// Whether the views button says which view this is: always but on the home view as it is, with no filters of its own.
+// A search alone leaves it as it is.
+export function viewNamed<Row>(config: ListConfig<Row>, state: ListState): boolean {
+  const rest = restingState(config, state)
+
+  return (
+    rest.view !== undefined ||
+    activeFilterCount(config, rest.f) > 0 ||
+    isListEdited(config, { ...state, q: '' })
+  )
 }
 
 export function nextSort(state: ListState, colId: string): ListState {
@@ -33,7 +77,7 @@ export function nextSort(state: ListState, colId: string): ListState {
 
 export const withSearch = (state: ListState, q: string): ListState => ({ ...state, q, page: 1 })
 
-export const withFilters = (state: ListState, f: Record<string, string[]>): ListState => ({
+export const withFilters = (state: ListState, f: FilterSet): ListState => ({
   ...state,
   f,
   page: 1,
@@ -61,52 +105,18 @@ export function toggleColumn<Row>(
   return { ...state, hidden }
 }
 
-// «Personalizado» just chosen, with no day: it filters nothing yet.
-export const EMPTY_RANGE = '..'
-
-// The groups with values, a single group's default left out: what the filters amount to.
-export function effectiveFilters<Row>(
-  config: ListConfig<Row>,
-  f: Record<string, string[]>,
-): Record<string, string[]> {
-  const result: Record<string, string[]> = {}
-  for (const [group, values] of Object.entries(f)) {
-    const single = config.filters?.find((candidate) => candidate.id === group)?.single
-    const kept = single
-      ? values.filter((value) => value !== single.def && value !== EMPTY_RANGE)
-      : values
-    if (kept.length > 0) result[group] = kept
-  }
-  return result
-}
-
-function sameSet(a: readonly string[], b: readonly string[]): boolean {
-  return a.length === b.length && a.every((value) => b.includes(value))
-}
-
-function sameFilters(a: Record<string, string[]>, b: Record<string, string[]>): boolean {
-  const groups = Object.keys(a)
-  return (
-    sameSet(groups, Object.keys(b)) &&
-    groups.every((group) => sameSet(a[group] ?? [], b[group] ?? []))
-  )
-}
-
 export function isListEdited<Row>(config: ListConfig<Row>, state: ListState): boolean {
-  const rest = defaultListState(config)
+  const rest = restingState(config, state)
   return (
     state.q !== rest.q ||
     state.sort !== rest.sort ||
     state.pageSize !== rest.pageSize ||
     !sameSet(state.hidden, rest.hidden) ||
-    !sameFilters(effectiveFilters(config, state.f), effectiveFilters(config, rest.f))
+    !sameFilters(config, state.f, rest.f)
   )
 }
 
-export function activeFilterCount<Row>(
-  config: ListConfig<Row>,
-  f: Record<string, string[]>,
-): number {
+export function activeFilterCount<Row>(config: ListConfig<Row>, f: FilterSet): number {
   const known = new Set(config.filters?.map((group) => group.id))
   return Object.entries(effectiveFilters(config, f))
     .filter(([group]) => known.has(group))

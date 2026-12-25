@@ -2,6 +2,8 @@ import type { ListPage } from '@workampo/protocol/list-query'
 import type { ListConfig } from '../config/_shared/list-config'
 
 export type ListState = {
+  // The predefined view it is in; none is the home one.
+  view?: string
   q: string
   // The contract's form: 'name' or '-name'; never empty.
   sort: string

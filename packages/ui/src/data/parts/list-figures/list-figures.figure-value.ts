@@ -1,6 +1,6 @@
 import type { ListPage } from '@workampo/protocol/list-query'
+import { effectiveFilters } from '../../config/_shared/filter-sets'
 import type { ListConfig, ListFigure } from '../../config/_shared/list-config'
-import { effectiveFilters } from '../../state/list-state/list-state'
 
 // The figure's own `value`, else the total for the whole, else the server's count of its one filter group.
 export function figureValue<Row>(

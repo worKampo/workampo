@@ -99,15 +99,15 @@ describe('resolveListConfig defaults', () => {
 
   it('keeps what the config declares and does not change the config it was given', async () => {
     const config = sampleConfig({
-      views: [{ id: 'all', label: 'Todos', set: {} }],
+      views: [{ id: 'all', label: 'Todos', set: { role: ['admin'] } }],
       startView: 'all',
-      start: { role: ['admin'] },
     })
     const before = JSON.stringify(config.columns.map((column) => column.locked))
     const resolved = resolveListConfig(config)
 
     expect(resolved.views).toEqual(config.views)
     expect(resolved.startView).toBe('all')
+    // The filters it starts with are its home view's (#396).
     expect(resolved.start).toEqual({ role: ['admin'] })
     expect(JSON.stringify(config.columns.map((column) => column.locked))).toBe(before)
   })

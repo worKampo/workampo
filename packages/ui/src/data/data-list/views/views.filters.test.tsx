@@ -110,7 +110,7 @@ it.fails('#396 no results with a search and changed filters offers «Borrar bús
   expect(writes.at(-1)).toEqual({ view: 'inactive' })
 })
 
-it.fails('#396 no results with a search and changed filters on a view with none offers «Borrar búsqueda y filtros», to the view', async () => {
+it('#396 no results with a search and changed filters on a view with none offers «Borrar búsqueda y filtros», to the view', async () => {
   const views = [...VIEWS, { id: 'every', label: 'Otra', set: {} }]
   const { writes } = await mount(
     { view: 'every', q: 'zzz', 'f.role': 'owner' },

@@ -20,7 +20,7 @@ it.fails('#396 `view=` draws the view’s filters, and the other params what dif
   expect(pageSize().value).toBe('25')
 })
 
-it.fails('#396 a change within a view keeps `view=` and writes only what differs', async () => {
+it('#396 a change within a view keeps `view=` and writes only what differs', async () => {
   const { writes } = await mount({ view: 'inactive' })
 
   fireEvent.change(pageSize(), { target: { value: '25' } })

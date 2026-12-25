@@ -1,8 +1,8 @@
 import { Button } from '../../../actions/button/button'
+import { effectiveFilters } from '../../config/_shared/filter-sets'
 import type { ListConfig } from '../../config/_shared/list-config'
 import { DataIcons } from '../../data-icons'
 import type { DataListLabels, ListState } from '../../data-list/data-list.types'
-import { effectiveFilters } from '../../state/list-state/list-state'
 
 export type ListEmptyProps<Row> = {
   config: ListConfig<Row>

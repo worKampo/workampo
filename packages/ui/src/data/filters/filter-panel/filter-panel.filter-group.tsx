@@ -1,10 +1,10 @@
 import { type ReactNode, useId, useState } from 'react'
 import { plain } from '../../../_shared/plain'
 import { Checkbox } from '../../../forms/forms'
+import { EMPTY_RANGE } from '../../config/_shared/filter-sets'
 import type { ListFilterGroup, ListFilterOption } from '../../config/_shared/list-config'
 import { DataIcons } from '../../data-icons'
 import type { DataListLabels } from '../../data-list/data-list.types'
-import { EMPTY_RANGE } from '../../state/list-state/list-state'
 import {
   chosenOf,
   type Draft,
