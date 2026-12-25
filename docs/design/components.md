@@ -352,7 +352,7 @@ A list of what happened to a record, the same on the web and on the phone (the p
 
 ### Views button
 
-`ViewsButton`, in the toolbar before «…» on a table with views (ticket 396). Same frame as the Filters button (`framedClass`): 36 px high (44 on touch), the eye alone with the border on hover; with the view's name, the name (weight 500, truncated), a 6 px `--warn-dot` when edited and the menu's chevron; away from the home view, a `--field-line` line, `--surface` and the × «Quitar la vista» behind a thin line. It opens a [menu](#popover-and-menu) of 260 to 320 px: «Predefinidas», a radio group of «name · number», and, after a line, «Restablecer vista» with its icon. When to show each part: [patterns](patterns.md#lists).
+`ViewsButton`, at the end of the toolbar, before «…», on a table with views (ticket 396). Same frame as the Filters button (`framedClass`): 36 px high (44 on touch), the eye alone with the border on hover; with the view's name, the name (weight 500, truncated), a 6 px `--warn-dot` when edited and the menu's chevron; away from the home view, a `--field-line` line, `--surface` and the × «Quitar la vista» behind a thin line. It opens a [menu](#popover-and-menu) of 260 to 320 px: «Predefinidas», a radio group of «name · number», and, after a line, «Restablecer vista» with its icon. When to show each part: [patterns](patterns.md#lists).
 
 ### Table menu
 
