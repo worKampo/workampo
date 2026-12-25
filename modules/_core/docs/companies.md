@@ -968,7 +968,7 @@ Rule: Cada persona guarda sus propias vistas de una tabla, las renombra y las el
 # Una vista guarda todo lo que controla la tabla: filtros, búsqueda, orden, columnas visibles y tamaño de página. Son de cada persona, empresa y tabla: hoy, Estructura e Historial. Salen en el menú de vistas en «Guardadas», después de «Predefinidas»; con alguna guardada, el botón de vistas lleva siempre el nombre de la actual.
 # Guardar está en gris mientras no haya cambios. El nombre es obligatorio («Escribe un nombre para la vista»), de 40 caracteres como mucho, y no repite el de otra vista de la tabla, tampoco el de una predefinida, sin distinguir mayúsculas. Las predefinidas no se renombran ni se eliminan.
 # Se recuerda la última vista usada, predefinida o guardada, no sus cambios sin guardar. Un enlace con `view=`, o con cualquier otra cosa de la tabla en la dirección, manda sobre ella: compartirlo o recargar enseña la misma tabla; si ya no existe, se entra en la de inicio.
-# Lo que una vista guardada nombra y la tabla ya no tiene (un valor, una columna) se ignora. El tope de vistas por persona y tabla es configuración del entorno.
+# Lo que una vista guardada nombra y la tabla ya no tiene (un valor, una columna) se ignora. El tope de vistas por persona y tabla es configuración del entorno. Guardar, cambiar o eliminar una vista no deja entrada en el historial de la empresa.
 
   @id:companies-356-1
   Example: Guardar una vista
