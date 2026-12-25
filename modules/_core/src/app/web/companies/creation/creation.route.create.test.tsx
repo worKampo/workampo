@@ -49,7 +49,7 @@ describe('creating a company', () => {
   }, 10_000)
 
   it('@id:companies-91-3 the start without a company opens the creation form directly', async () => {
-    const { router } = renderApp({ path: '/', answer: companiesApi({ name: 'Ana' }) })
+    const { router } = renderApp({ path: '/home', answer: companiesApi({ name: 'Ana' }) })
 
     expect(await nameField()).toBeTruthy()
     expect(router.state.location.pathname).toBe('/companies/new')

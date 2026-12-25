@@ -11,9 +11,16 @@ const GATHERERS = [
   'env.ts',
   'main.tsx',
 ]
-// Packages whose src/ has its own written exception: families plus styles/, a one-purpose package, and
-// the server platform, whose folders are technical capabilities (ADR-0098 point 3).
-const OWN_LAYOUT = ['packages/ui', 'packages/i18n', 'packages/protocol', 'packages/server']
+// Packages whose src/ has its own written exception: families plus styles/, a one-purpose package, the
+// server platform, whose folders are technical capabilities (ADR-0098 point 3), and the public web,
+// whose folders are its pages and Astro's pages/.
+const OWN_LAYOUT = [
+  'packages/ui',
+  'packages/i18n',
+  'packages/protocol',
+  'packages/server',
+  'apps/marketing',
+]
 
 export const isCode = (path) =>
   /\.(ts|tsx|mjs)$/.test(path) &&

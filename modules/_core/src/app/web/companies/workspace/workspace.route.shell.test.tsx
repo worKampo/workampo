@@ -384,7 +384,7 @@ describe('the company shell', () => {
     expect(screen.queryByRole('navigation')).toBeNull()
     expect(screen.getByText('7F3K-92QD').tagName).toBe('CODE')
     expect(screen.getByRole('button', { name: 'Reintentar' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Ir al inicio' }).getAttribute('href')).toBe('/')
+    expect(screen.getByRole('link', { name: 'Ir al inicio' }).getAttribute('href')).toBe('/home')
     expect(document.body.textContent).not.toContain('Northwind Logistics')
   }, 15_000)
 

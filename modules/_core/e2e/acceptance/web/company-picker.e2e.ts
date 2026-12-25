@@ -144,28 +144,28 @@ test('@id:companies-91-6 a suspended membership is not in the picker and its com
 
   await page.goto('/c/sol-bakery')
   await expect(page.getByRole('heading', { level: 1, name: 'Página no encontrada' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute('href', '/')
+  await expect(page.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute('href', '/home')
   await expect(page.getByText('Bienvenido a Sol Bakery')).toHaveCount(0)
 })
 
-test('@id:companies-91-7 with a session, / leads where signing in leads', async ({ page }) => {
+test('@id:companies-91-7 with a session, /home leads where signing in leads', async ({ page }) => {
   const email = newEmail()
   await signInWithCode(page, email)
-  await page.goto('/')
+  await page.goto('/home')
   await expect(page).toHaveURL(/\/companies\/new$/)
 
   const slug = `e2e-inicio-${random()}`
   await createCompany(page.request, slug)
-  await page.goto('/')
+  await page.goto('/home')
   await expect(page).toHaveURL(new RegExp(`/c/${slug}/?$`))
 
   await createCompany(page.request, `e2e-inicio-otra-${random()}`)
-  await page.goto('/')
+  await page.goto('/home')
   await expect(page).toHaveURL(/\/companies$/)
 })
 
-test('@id:companies-91-8 without a session, / leads to /login', async ({ page }) => {
-  await page.goto('/')
+test('@id:companies-91-8 without a session, /home leads to /login', async ({ page }) => {
+  await page.goto('/home')
 
   await expect(page).toHaveURL(/\/login$/)
   await expect(page.getByRole('button', { name: 'Continuar', exact: true })).toBeVisible()

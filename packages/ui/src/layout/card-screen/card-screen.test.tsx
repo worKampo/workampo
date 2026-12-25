@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { expect, it } from 'vitest'
 import { TitleToolsProvider } from '../title-tools/title-tools.provider'
 import { CardScreen } from './card-screen'
+import { CardScreenClose } from './card-screen.close'
 
 // docs/design/components.md, "Card screen" (ticket 280, round 6): top bar, card in main, footer.
 // `actions` (the bar's right), `legal` (the footer's text) and `brand` (what the bar's left shows instead of the worKampo logo, e.g. the company on the checkout return) are spread so these compile before they exist.
@@ -159,4 +160,18 @@ it('@id:companies-359-5 E5 CardScreen shows the help link after its h1, inside t
   const card = document.querySelector('[data-slot="card"]')
   expect(card?.contains(screen.getByRole('link', { name: label }))).toBe(true)
   expect(screen.getByRole('heading', { level: 1, name: 'Elige una empresa' })).toBeTruthy()
+})
+
+it('the X of the card is a link after its content, so the tab order starts with the task', () => {
+  render(
+    <CardScreen title="Sign in">
+      <input aria-label="Email" />
+      <CardScreenClose href="/" label="Close" />
+    </CardScreen>,
+  )
+
+  const close = screen.getByRole('link', { name: 'Close' })
+  expect(close.getAttribute('href')).toBe('/')
+  expect(document.querySelector('[data-slot="card"]')?.contains(close)).toBe(true)
+  expect(follows(screen.getByRole('textbox', { name: 'Email' }), close)).toBeTruthy()
 })

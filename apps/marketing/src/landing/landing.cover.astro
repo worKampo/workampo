@@ -1,0 +1,220 @@
+---
+import type { LandingTexts } from '@workampo/core/i18n'
+import photo from './img/prado.jpg'
+import photoSmall from './img/prado-1280.jpg'
+
+type Props = { t: LandingTexts }
+
+const { cover } = Astro.props.t
+// The loose letters are numbered across the words: cover.css says where each one starts.
+const words = cover.title_loose.split(' ')
+const loose = words.map((word, i) => ({
+  isLast: i === words.length - 1,
+  letters: [...word].map((letter, j) => ({
+    letter,
+    place: words.slice(0, i).join('').length + j + 1,
+  })),
+}))
+const dotPlace = words.join('').length + 1
+---
+
+<section class="cover">
+  <img
+    class="photo"
+    src={photo.src}
+    srcset={`${photoSmall.src} ${photoSmall.width}w, ${photo.src} ${photo.width}w`}
+    sizes="150vw"
+    fetchpriority="high"
+    alt=""
+  />
+  <div class="words">
+    <h1>
+      <span class="sr-only">{cover.title_start} {cover.title_before} {cover.title_loose}</span>
+      <span aria-hidden="true">
+        {cover.title_start}<br />{cover.title_before}{' '}
+        {
+          loose.map(({ letters, isLast }) => (
+            <>
+              <span class="word">
+                {letters.map(({ letter, place }) => (
+                  <i class={`at-${place}`}>{letter}</i>
+                ))}
+                {isLast && <i class={`title-dot at-${dotPlace}`} />}
+              </span>
+              {!isLast && ' '}
+            </>
+          ))
+        }
+      </span>
+    </h1>
+    <a class="button main" href="/login">{cover.create}</a>
+  </div>
+</section>
+
+<style>
+  .cover {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    padding-top: 84px;
+    overflow: hidden;
+    isolation: isolate;
+    view-timeline: --section block;
+
+    /* A dark band behind the header, so the logo keeps its own green. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: clamp(130px, 24svh, 230px);
+      background: linear-gradient(
+        #000 0,
+        #000000eb 22%,
+        #000000b8 42%,
+        #0000006b 63%,
+        #00000026 84%,
+        #0000
+      );
+      pointer-events: none;
+    }
+
+    /* The photo ends in the green of the next section. */
+    &::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background: linear-gradient(
+        transparent 46%,
+        color-mix(in srgb, var(--field) 30%, transparent) 58%,
+        color-mix(in srgb, var(--field) 74%, transparent) 72%,
+        color-mix(in srgb, var(--field) 93%, transparent) 86%,
+        var(--field) 98%
+      );
+    }
+  }
+
+  .photo {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 88% 50%;
+  }
+
+  .words {
+    --size: min(7.2vw, 15.5svh, 120px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 2rem 4rem;
+    margin-top: auto;
+    padding: 0 var(--side) clamp(3rem, 6vh, 4.5rem);
+  }
+
+  h1 {
+    font-size: var(--size);
+  }
+
+  /* Level with the last line of the title. */
+  .button {
+    margin-bottom: max(0px, calc(var(--size) * 0.42 - 29px));
+  }
+
+  .word {
+    white-space: nowrap;
+  }
+
+  i {
+    display: inline-block;
+    font-style: inherit;
+  }
+
+  @media (max-width: 760px) {
+    .cover {
+      padding-top: 68px;
+    }
+
+    .photo {
+      object-position: 63% 50%;
+    }
+
+    .words {
+      --size: min(10.7vw, 4.25rem);
+    }
+
+    :global(:lang(en)) .words {
+      --size: min(10.2vw, 4.25rem);
+    }
+
+    .button {
+      margin-bottom: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    i {
+      animation: fall-into-line 0.75s cubic-bezier(0.3, 1.4, 0.5, 1) var(--delay) backwards;
+    }
+
+    /* Where each loose letter starts before it falls into line. */
+    .at-1 { --x: 0.06em; --y: -0.08em; --turn: 34deg; --delay: 650ms; }
+    .at-2 { --x: 0.05em; --y: 0.11em; --turn: -25deg; --delay: 705ms; }
+    .at-3 { --x: 0.1em; --y: 0.09em; --turn: 15deg; --delay: 760ms; }
+    .at-4 { --x: 0.25em; --y: -0.13em; --turn: -17deg; --delay: 815ms; }
+    .at-5 { --x: 0.3em; --y: 0.25em; --turn: 18deg; --delay: 870ms; }
+    .at-6 { --x: 0.31em; --y: 0.15em; --turn: -42deg; --delay: 925ms; }
+    .at-7 { --x: 0.45em; --y: 0.04em; --turn: 43deg; --delay: 980ms; }
+    .at-8 { --x: 0.38em; --y: 0.27em; --turn: -23deg; --delay: 1035ms; }
+    .at-9 { --x: 0.45em; --y: -0.1em; --turn: 23deg; --delay: 1090ms; }
+    .at-10 { --x: 0.67em; --y: -0.07em; --turn: -31deg; --delay: 1145ms; }
+    .at-11 { --x: 0.68em; --y: 0.03em; --turn: 30deg; --delay: 1200ms; }
+    .at-12 { --x: 0.6em; --y: -0.13em; --turn: -20deg; --delay: 1255ms; }
+    .at-13 { --x: 0.8em; --y: 0.05em; --turn: 23deg; --delay: 1310ms; }
+    .at-14 { --x: 0.84em; --y: 0.07em; --turn: -23deg; --delay: 1365ms; }
+    .at-15 { --x: 0.84em; --delay: 1420ms; }
+
+    .title-dot {
+      --y: -0.3em;
+      --turn: 0deg;
+    }
+
+    @supports (animation-timeline: view()) {
+      .photo {
+        animation: photo-away linear both;
+        animation-timeline: --section;
+        animation-range: exit 0% exit 100%;
+      }
+
+      .words {
+        animation: words-away linear both;
+        animation-timeline: --section;
+        animation-range: exit 0% exit 100%;
+      }
+    }
+  }
+
+  @keyframes fall-into-line {
+    from {
+      translate: var(--x) var(--y);
+      rotate: var(--turn);
+    }
+  }
+
+  @keyframes photo-away {
+    to {
+      translate: 0 16%;
+      scale: 1.08;
+    }
+  }
+
+  @keyframes words-away {
+    to {
+      translate: 0 -3.5rem;
+    }
+  }
+</style>

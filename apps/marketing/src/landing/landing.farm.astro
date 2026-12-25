@@ -1,0 +1,272 @@
+---
+import type { LandingTexts } from '@workampo/core/i18n'
+
+type Props = { t: LandingTexts }
+
+const { farm } = Astro.props.t
+---
+
+<section class="farm" aria-labelledby="farm-title">
+  <h2 class="title" id="farm-title">
+    <span>{farm.title_1}</span> <span>{farm.title_2}</span>
+  </h2>
+  <p>{farm.text_start}<b>{farm.text_strong}</b>.</p>
+  <svg class="map" viewBox="0 0 720 560" aria-hidden="true">
+    <defs>
+    <clipPath id="farm-cow-body">
+    <path d="M30 40C32 32 42 30 54 31C78 34 104 35 126 31C138 28 146 20 153 13C158 8 166 9 170 14L187 35C191 41 189 48 182 49L170 48C162 48 158 54 155 62C152 72 150 80 142 84C120 90 92 86 76 86C60 88 46 84 38 78C28 68 28 52 30 40Z"/>
+    </clipPath>
+    <symbol id="farm-cow" viewBox="0 -10 200 140" overflow="visible">
+    <ellipse cx="94" cy="127" rx="82" ry="6" fill="#12300f" opacity=".35"/>
+    <path d="M31 40C20 44 20 62 21 82" stroke="#f7f4ea" stroke-width="4.500" fill="none" stroke-linecap="round"/>
+    <path d="M21 78C14 88 14 98 19 106C26 98 27 88 23 78Z" fill="#1f231f"/>
+    <path d="M54 72h15l-2.4 48h-9.3z" fill="#d5d0c0"/>
+    <path d="M56.7 119h10.2l1.5 8h-13.2z" fill="#3a3029"/>
+    <path d="M122 74h14l-2.2 46h-8.7z" fill="#d5d0c0"/>
+    <path d="M124.5 119h9.5l1.5 8h-12.5z" fill="#3a3029"/>
+    <path d="M58 82H88C88 95 82 100 76 100L75 106H71L70 100H67L66 106H62L61 99C58 95 57 89 58 82Z" fill="#efaaa2"/>
+    <path d="M35 68h18l-2.9 52h-11.2z" fill="#f7f4ea"/>
+    <path d="M38.2 119h12.2l1.5 8h-15.2z" fill="#3a3029"/>
+    <path d="M136 72h15l-2.4 48h-9.3z" fill="#f7f4ea"/>
+    <path d="M138.7 119h10.2l1.5 8h-13.2z" fill="#3a3029"/>
+    <path d="M30 40C32 32 42 30 54 31C78 34 104 35 126 31C138 28 146 20 153 13C158 8 166 9 170 14L187 35C191 41 189 48 182 49L170 48C162 48 158 54 155 62C152 72 150 80 142 84C120 90 92 86 76 86C60 88 46 84 38 78C28 68 28 52 30 40Z" fill="#f7f4ea"/>
+    <g clip-path="url(#farm-cow-body)" fill="#1f231f">
+    <path d="M44 24C74 24 76 40 70 52C62 68 42 62 40 48C38 38 38 30 44 24Z"/>
+    <path d="M92 26H132C138 44 130 58 118 62C102 66 90 52 92 26Z"/>
+    <path d="M80 90C80 74 92 70 104 76C112 82 112 92 108 96H80Z"/>
+    <path d="M146 2H176L190 32L178 34C168 34 166 40 160 44C150 48 142 30 146 2Z"/>
+    </g>
+    <path d="M156 14C150 9 148 2 152 -7C155 0 160 5 166 7Z" fill="#e6dcc0"/>
+    <path d="M164 12C164 4 170 -1 179 -3C176 4 175 10 171 15Z" fill="#e6dcc0"/>
+    <path d="M168 13L183 31L175 34L163 14Z" fill="#f7f4ea"/>
+    <circle cx="165" cy="26" r="2.600" fill="#0c0f0c" stroke="#8b918b" stroke-width="1"/>
+    <path d="M155 17C146 12 136 13 130 20C137 28 149 28 157 23Z" fill="#1f231f"/>
+    <path d="M150 19C145 17 140 18 136 20C141 24 147 24 152 22Z" fill="#e79a94"/>
+    <path d="M178 30L187 35C192 41 190 50 182 50L172 49C169 43 172 34 178 30Z" fill="#efaaa2"/>
+    <circle cx="184.500" cy="40" r="1.900" fill="#8a4440"/>
+    </symbol>
+    <g id="farm-tree">
+    <ellipse cx="4" cy="62" rx="34" ry="6" fill="#0c1c0c" opacity=".4"/>
+    <path d="M-4 26h8v36h-8z" fill="#4b3a26"/>
+    <path d="M-26 14C-32-16-10-34 8-30C30-28 36-4 24 18C14 34-18 34-26 14Z" fill="#25552a"/>
+    <path d="M8-30C30-28 36-4 24 18C18 28 4 32-6 30C14 20 20-8 8-30Z" fill="#1d4521"/>
+    </g>
+    </defs>
+    <circle class="sun" cx="448" cy="106" r="46" fill="#f25e18"/>
+    <g class="hills">
+    <path d="M0 172C170 96 300 176 430 132S640 92 720 128C900 200 1200 90 1500 130V560H0Z" fill="#224a22"/>
+    <g transform="translate(560 96) scale(0.62)">
+    <use href="#farm-tree"/>
+    </g>
+    <g transform="translate(604 104) scale(0.75)">
+    <use href="#farm-tree"/>
+    </g>
+    <g transform="translate(262 122) scale(0.6)">
+    <use href="#farm-tree"/>
+    </g>
+    </g>
+    <path d="M0 262C150 208 330 214 720 268C1000 300 1250 250 1500 270V560H0Z" fill="#2e5c27"/>
+    <g transform="translate(338 200) scale(1)">
+    <use href="#farm-tree"/>
+    </g>
+    <g transform="translate(392 214) scale(0.85)">
+    <use href="#farm-tree"/>
+    </g>
+    <path d="M300 300l-5-9M300 300v-12M300 300l5-9" class="grass"/>
+    <path d="M352 356l-5-9M352 356v-12M352 356l5-9" class="grass"/>
+    <path d="M24 372l-5-9M24 372v-12M24 372l5-9" class="grass"/>
+    <path d="M150 520l-5-9M150 520v-12M150 520l5-9" class="grass"/>
+    <path d="M352 546l-5-9M352 546v-12M352 546l5-9" class="grass"/>
+    <path d="M40 540l-5-9M40 540v-12M40 540l5-9" class="grass"/>
+    <path d="M250 268l-5-9M250 268v-12M250 268l5-9" class="grass"/>
+    <path d="M398 560C390 510 398 474 414 446L720 420C800 420 850 470 870 560Z" fill="#6b6347"/>
+    <path d="M438 340h252v118H438z" fill="#1d1c17"/>
+    <path d="M438 340h9v121h-9zM519 340h8v121h-8zM601 340h8v121h-8zM681 340h9v121h-9z" fill="#978b68"/>
+    <path d="M446 280H682L708 344H420Z" fill="#87391f"/>
+    <path d="M420 344H708V353H420Z" fill="#6c2c19"/>
+    <path d="M493 280L476 344M541 280L532 344M588 280L592 344M635 280L650 344" stroke="#6c2c19" stroke-width="2"/>
+    <g class="cow-left">
+    <g transform="translate(34.2 368.5) scale(0.868 0.868)">
+    <use href="#farm-cow" x="0" y="-10" width="200" height="140"/>
+    </g>
+    </g>
+    <g class="cow-right">
+    <g transform="translate(377.8 416.5) scale(-0.868 0.868)">
+    <use href="#farm-cow" x="0" y="-10" width="200" height="140"/>
+    </g>
+    </g>
+    <g transform="translate(482.4 359.9) scale(0.896 0.896)">
+    <use href="#farm-cow" x="0" y="-10" width="200" height="140"/>
+    </g>
+    <text class="place" x="45" y="304">{farm.field}</text>
+    <text class="group" x="45" y="304" dy="1.25em">{farm.field_group}</text>
+    <text class="place" x="436" y="510">{farm.barn}</text>
+    <text class="group" x="436" y="510" dy="1.25em">{farm.barn_group}</text>
+    </svg>
+</section>
+
+<style>
+  .farm {
+    padding-right: var(--side);
+    padding-left: var(--gutter);
+    background: var(--field);
+  }
+
+  .map {
+    position: absolute;
+    z-index: -1;
+    bottom: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    max-width: 720px;
+    height: auto;
+    overflow: visible;
+
+    & text {
+      font-family: var(--font-title);
+      fill: #fff;
+    }
+  }
+
+  .place {
+    font-weight: 800;
+    font-size: 23px;
+    font-stretch: 88%;
+  }
+
+  .group {
+    font-weight: 500;
+    font-size: 20px;
+  }
+
+  .grass {
+    fill: none;
+    stroke: #4b7d3b;
+    stroke-width: 2;
+  }
+
+  /* On a low window the title reaches the sun: it rises further right. */
+  @media (min-width: 761px) and (max-height: 870px) {
+    .sun {
+      transform: translateX(232px);
+    }
+  }
+
+  @media (max-width: 1100px) {
+    .place {
+      font-size: 28px;
+      font-stretch: 80%;
+    }
+
+    .group {
+      font-size: 25px;
+      font-stretch: 80%;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .farm {
+      padding-left: var(--side);
+    }
+
+    .map {
+      position: static;
+      width: calc(100% + 2 * var(--side));
+      max-width: none;
+      margin: -1.1rem calc(-1 * var(--side)) 0;
+    }
+
+    .place {
+      font-size: 35px;
+      font-stretch: 78%;
+    }
+
+    .group {
+      font-size: 31px;
+      font-stretch: 77%;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .hills,
+      .sun,
+      .cow-left,
+      .cow-right {
+        animation: hills-up linear both;
+        animation-timeline: --section;
+        animation-range: entry 20% entry 100%;
+      }
+
+      .sun {
+        animation-name: sun-up;
+        animation-range: entry 45% entry 100%;
+      }
+
+      .cow-left,
+      .cow-right {
+        animation-name: walk-right;
+        animation-range: entry 25% entry 100%;
+      }
+
+      .cow-right {
+        animation-name: walk-left;
+      }
+    }
+  }
+
+  @keyframes hills-up {
+    from {
+      translate: 0 70px;
+    }
+  }
+
+  @keyframes sun-up {
+    from {
+      translate: 0 120px;
+    }
+  }
+
+  @keyframes walk-right {
+    0% {
+      translate: -230px 0;
+    }
+    20% {
+      translate: -184px -4px;
+    }
+    40% {
+      translate: -138px 0;
+    }
+    60% {
+      translate: -92px -4px;
+    }
+    80% {
+      translate: -46px 0;
+    }
+    90% {
+      translate: -23px -3px;
+    }
+  }
+
+  @keyframes walk-left {
+    0% {
+      translate: 170px 0;
+    }
+    20% {
+      translate: 136px -4px;
+    }
+    40% {
+      translate: 102px 0;
+    }
+    60% {
+      translate: 68px -4px;
+    }
+    80% {
+      translate: 34px 0;
+    }
+    90% {
+      translate: 17px -3px;
+    }
+  }
+</style>

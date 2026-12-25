@@ -11,6 +11,7 @@
   },
   "exports": {
     "./domain": "./src/domain.ts",
+    "./i18n": "./src/i18n.ts",
     "./server": "./src/server.ts",
     "./server/testing": "./src/server/testing.ts",
     "./app/use-cases": "./src/app/use-cases.ts",

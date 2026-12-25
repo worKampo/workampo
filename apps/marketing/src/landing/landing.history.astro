@@ -1,0 +1,84 @@
+---
+import type { LandingTexts } from '@workampo/core/i18n'
+import light from './img/historial-0045-claro.png'
+import dark from './img/historial-0045-oscuro.png'
+
+type Props = { t: LandingTexts }
+
+const { history } = Astro.props.t
+---
+
+<section class="history" aria-labelledby="history-title">
+  <h2 class="title" id="history-title">
+    <span>{history.title_1}</span> <span>{history.title_2}</span>
+  </h2>
+  <p>{history.text_start}<b>{history.text_strong}</b>.</p>
+  <div class="app">
+    <picture>
+      <source media="(prefers-color-scheme: light)" srcset={light.src} />
+      <img src={dark.src} width={dark.width} height={dark.height} alt={history.capture_alt} />
+    </picture>
+  </div>
+</section>
+
+<style>
+  .history {
+    padding-right: var(--gutter);
+    padding-left: var(--side);
+    color: var(--paper);
+    background: #17291b;
+  }
+
+  .app {
+    flex: 1;
+    min-height: 0;
+    margin-top: clamp(1rem, 3.2svh, 2.25rem);
+    overflow: hidden;
+    border: 9px solid var(--frame);
+    border-bottom: 0;
+    border-radius: 32px 32px 0 0;
+    background: #1a1d1b;
+
+    & img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  }
+
+  @media (prefers-color-scheme: light) {
+    .app {
+      background: #f3f3f4;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .history {
+      padding-right: var(--side);
+    }
+
+    .app {
+      flex: none;
+      height: min(46svh, 360px);
+      border-width: 7px;
+      border-bottom: 0;
+      border-radius: 26px 26px 0 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .app {
+        animation: app-up linear both;
+        animation-timeline: --section;
+        animation-range: entry 20% entry 100%;
+      }
+    }
+  }
+
+  @keyframes app-up {
+    from {
+      translate: 0 22%;
+    }
+  }
+</style>

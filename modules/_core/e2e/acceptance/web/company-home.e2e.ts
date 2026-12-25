@@ -92,5 +92,5 @@ function baseUrl() {
 
 async function expectSystemNotFound(page: Page) {
   await expect(page.getByRole('heading', { level: 1, name: 'Página no encontrada' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute('href', '/')
+  await expect(page.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute('href', '/home')
 }

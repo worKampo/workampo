@@ -8,6 +8,7 @@
     "src/domain",
     "src/domain.ts",
     "src/i18n",
+    "src/i18n.ts",
     "src/server",
     "src/server.ts",
     "src/app/use-cases",

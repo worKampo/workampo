@@ -6,5 +6,8 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-/index.html
+/landing/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/spa
   Cache-Control: no-cache

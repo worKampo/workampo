@@ -1,0 +1,60 @@
+{
+  "header": {
+    "_screen": "Top bar of the product's own landing (the web at /), for visitors who are not signed in.",
+    "language": "Accessible name of the language select.",
+    "contact": "Link to the contact section of the same page; also in the footer.",
+    "sign_in": "Link to the sign-in card; also in the footer."
+  },
+  "cover": {
+    "_screen": "Cover of the landing: one sentence in two lines over a photo, and the main button. The three title texts read as one sentence.",
+    "title_start": "First line of the sentence, with its comma.",
+    "title_before": "Word before the loose letters («without»).",
+    "title_loose": "Two words whose letters fall into place one by one; at most 14 letters in all.",
+    "create": "Main button, to sign in and create a company; also at the end of the page."
+  },
+  "number": {
+    "_screen": "Section with a cow's ear tag and her record on a phone. A title of three short lines and one paragraph, whose middle part is in bold; keep the spaces at the edges of the parts.",
+    "capture_alt": "Description of the picture of the record on a phone."
+  },
+  "history": {
+    "_screen": "Section with the history of a cow. A title of two short lines and one paragraph that ends in bold; the full stop is added after it.",
+    "capture_alt": "Description of the picture of the history."
+  },
+  "farm": {
+    "_screen": "Section with a drawing of the farm. A title of two short lines and one paragraph that ends in bold; the full stop is added after it.",
+    "field": "Name of a field, on the drawing; short.",
+    "field_group": "Group of animals in that field and how many are drawn (two); short.",
+    "barn": "Name of the barn, on the drawing; short.",
+    "barn_group": "Group in the barn and the cow of the other sections (0045); short."
+  },
+  "team": {
+    "_screen": "Section with who enters where, as an example company. A title of two short lines and one paragraph whose middle part is in bold.",
+    "company": "Heading of the people who enter the whole company.",
+    "owner": "What the owner does.",
+    "admin": "What an administrator does.",
+    "farm_initials": "Initials of the farm's name, two letters.",
+    "farm": "Name of an example farm.",
+    "editor": "What a person who can write does.",
+    "yard_initials": "Initials of the yard's name, two letters.",
+    "yard": "Name of an example feedlot.",
+    "invited": "State of a person who has not accepted yet."
+  },
+  "start": {
+    "_screen": "Closing section with an empty ear tag and the main button. A title of two short lines and one paragraph whose middle part is in bold."
+  },
+  "contact": {
+    "_screen": "Contact section with the email address. A title of two short lines and one paragraph whose middle part is in bold.",
+    "subject": "Subject of the email the button starts.",
+    "write": "Button that opens the visitor's email program.",
+    "copy": "Button that copies the email address.",
+    "copied": "The same button for two seconds after copying; it agrees with «address»."
+  },
+  "footer": {
+    "_screen": "Footer of the landing.",
+    "product": "Heading of the links about the product.",
+    "for_companies": "Heading of the links for companies.",
+    "support": "Link that writes to support.",
+    "photo": "Before the author's link of the cover photo's credit, which its licence asks for.",
+    "photo_edited": "After the licence's link: the photo was changed."
+  }
+}

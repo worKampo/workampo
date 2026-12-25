@@ -242,18 +242,18 @@ test.describe('on a phone', () => {
   })
 })
 
-test('R9 index.html revalidates on / and a deep route, and a hashed asset is immutable', async ({
+test('R9 the app shell revalidates on /home and a deep route, and a hashed asset is immutable', async ({
   request,
 }) => {
-  for (const path of ['/', '/companies']) {
+  for (const path of ['/home', '/companies']) {
     const response = await request.get(path)
     expect(response.status(), path).toBe(200)
     expect(response.headers()['cache-control'] ?? '', path).toMatch(
       /no-cache|max-age=0.*must-revalidate/,
     )
   }
-  // The entry script of index.html, a hashed file under /assets/.
-  const [entry] = (await (await request.get('/')).text()).match(/\/assets\/[^"]+\.js/) ?? []
+  // The entry script of the app's shell, a hashed file under /assets/.
+  const [entry] = (await (await request.get('/home')).text()).match(/\/assets\/[^"]+\.js/) ?? []
   expect(entry).toBeDefined()
   const asset = await request.get(entry ?? '')
   expect(asset.status()).toBe(200)

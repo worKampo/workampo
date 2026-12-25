@@ -470,7 +470,7 @@ In Tailwind, `lg:` (1024) is the single layout breakpoint; below it the touch la
 
 - All colours come from tokens; components never hardcode colours. `.dark` on `<html>` switches the token set.
 - **User preference** in My account: Light / Dark / **System** (default). System follows `prefers-color-scheme` and reacts to changes live. The choice is stored per user and applied before first paint to avoid a flash.
-- The app and the backoffice follow the preference above. **Marketing pages and each company's public page are light only**: they do not follow `prefers-color-scheme` (ADR-0105). Forced colours still work.
+- The app and the backoffice follow the preference above. **Each company's public page is light only**: it does not follow `prefers-color-scheme` (ADR-0105). worKampo's own web is in [Marketing pages](#marketing-pages-adr-0087). Forced colours still work.
 - **Darker dark** (the person, 2026-12-12: «C, el más oscuro»; ticket 349): the page is `#0f0f11`, surfaces `#18181b`, hover `#202024`. Not pure black: it leaves trails on OLED and no room for the levels. Each level (page, card, hover) is a step lighter than the one below, since in dark that difference alone separates a card from the page. The text is `#ececec`, not near-white, so it does not dazzle on near-black; the soft state fills are a little more opaque, since translucent whites lose weight on a darker background.
 - **Borders in four levels** (contrast against `#0f0f11`): rows, white 8 % (1.2); container (tables, cards, the drawer's boxes), `--border` 14 % (1.5); control (secondary buttons, filters, segmented, empty states, `kbd`), `--border-hard` 24 % (2.1); field, `--field-line` (3:1: the text already identifies controls, but a field's fill does not tell it from the background). A risky action keeps its red border on its own small button ([risky actions](components.md#risky-actions)), with no card around it.
 - **Fields alternate with their background, light and dark, never only a border.** On the page body or the drawer the fill is `--surface`; on a surface (card, table, dialog, menu) it is the soft fill `--field-soft` (`--field-bg` takes it from the surface).
@@ -486,17 +486,24 @@ Colour in the app means data, status or a business moment. A business moment use
 - Text in the colour only with `--commercial-text`, and only where a fill or ring is not possible.
 - Primary buttons, links, focus and selection stay ink. A primary "Upgrade" button is ink; the band or ring around it carries the emphasis.
 
-## Marketing pages (ADR-0105)
+## Marketing pages (ADR-0087)
 
-The worKampo landing, pricing, the marketing site and help or changelog pages that sell. Sign in, create company and a company's public page are not marketing pages.
+worKampo's own web. Sign in, create company and a company's public page are not part of it. Which look each page has is decided in [ADR-0087](../adr/0087-theme-and-type-of-workampos-web.md):
 
-- Free use of the logo palette (`--brand-sky`, `--brand-green`, `--brand-orange` and their tints), illustration and graphic resources, without overdoing it: **one accent per section**, and the primary button stays ink.
-- Text on a fill: ink on sky (7.43:1) and orange (6.63:1), white on green (4.57:1; ink on green is 4.13:1, below AA). Sky and orange are never text on a light background; green only on white.
-- **Light only**, WCAG 2.2 AA, and light pages: static HTML (Astro), no image or video that slows the first load.
+| Page | Look | Theme |
+| --- | --- | --- |
+| Landing (`/`, `/es/`, `/en/`, `/ca/`) | Its own, in `apps/marketing/src/landing/`: field green and the yellow of the ear tag, Archivo and Source Sans 3 | Always dark; only the app's captures inside it follow the visitor's system |
+| Help, changelog and legal | The app's: its tokens and IBM Plex Sans | The one chosen in the app in that browser, else the system's; no switch of its own |
+
+- **What they share**: the frame, that is, the logo, the links, the languages, the edges, the content width (1440 px at most, centred) and the orange dot of the title.
+- **Colour on the landing**: yellow only on the ear tag and the main button; orange only in small round pieces and under a link on hover, never as text at body size.
+- **Links**: the header and the footer link only to published pages; help, changelog and legal add theirs with their page. «Entrar» always goes to `/login`, which sends whoever has a session to `/home`, and from there to their company, to choose one or to create the first; the landing never asks for the session nor calls the API.
+- **Motion**: CSS only, none with reduced motion, and all the content can be read without it.
+- **Changed without an ADR**: colours, type and images, with AA contrast and self-hosted fonts with an open licence.
+- Static HTML (Astro), no video nor image that slows the first load, and nothing from outside our origin.
 
 ## Public pages and auth
 
-- Landing and marketing (Astro): `--bg` white, header with logo, nav, Sign in / Get started; on phone the nav collapses into a menu button.
 - **Card screens** (sign in and its code, choose and create a company, accept an invitation, return from checkout; ticket 280, round 6, the person, 2026-12-06): on `--chrome` at every size, with no sidebar, a top bar, the card centred and a legal footer. The bar has the worKampo logo at the left and, at the right, the language selector (a segmented control, ticket 304) without a session, the account button with one, and nothing on the system pages (at the root the app does not know whether there is a session). The card is centred in the space between bar and footer; when it does not fit, it starts at the top and the whole page scrolls down to the footer (`justify-content: safe center`); on phone, when a field takes the focus the browser brings it into view. This replaces the single column with the slot under the card (round 5), the card at the top on phone (the person, 2026-11-22) and "full screen on phone" of D7.
   - The card holds only its task; on phone it keeps its border and radius, 16 px from the screen edges.
   - **The account** (with a session): the account button (avatar, name, email and a chevron; on phone only the avatar, see [Card screen](components.md#card-screen)) opens the [user menu](#app-shell) downwards, the same as in the sidebar: header with the name and email, language, theme and «Cerrar sesión»; «Mi cuenta» joins when it exists (#99). While the account loads, its place in the bar stays empty with its size, so the bar does not move.

@@ -6,14 +6,15 @@ import { rootRoute } from '../../_shared/router/_shared/root-route'
 import { inAppPath } from '../../_shared/router/in-app-path/in-app-path'
 import { syncLanguage } from '../language'
 
-// No page: / only sends the person where they start (@id:companies-91-7).
+// No page: it only sends the person where they start (@id:companies-91-7). `/` is worKampo's landing
+// (apps/marketing), outside the SPA.
 export const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/',
+  path: '/home',
   staticData: { help: false, link: false },
   beforeLoad: async ({ context }) => {
     const me = await context.queryClient.ensureQueryData(meQueryOptions(context.apiClient))
-    // No returnTo: / is where everyone lands anyway (@id:companies-91-8).
+    // No returnTo: /home is where everyone lands anyway (@id:companies-91-8).
     if (!me) throw redirect({ to: '/login' })
     await syncLanguage(context, { me })
     // Fetched, not read from the cache: a company created a moment ago must count.

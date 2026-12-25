@@ -15,7 +15,7 @@ export function CodeForm({ email, returnTo }: { email: string; returnTo?: string
   const navigate = useNavigate()
   const page = useCodePage({
     email,
-    onSignedIn: () => (returnTo ? navigate({ href: returnTo }) : navigate({ to: '/' })),
+    onSignedIn: () => (returnTo ? navigate({ href: returnTo }) : navigate({ to: '/home' })),
   })
   const language = useLanguageSelect()
   const legal = useLegalText(true)

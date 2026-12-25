@@ -47,7 +47,19 @@
       }
     },
     {
-      "includes": ["apps/*/src/index.ts", "**/*.config.ts"],
+      "includes": ["**/*.astro"],
+      "linter": {
+        "rules": {
+          "correctness": { "noUnusedVariables": "off", "noUnusedImports": "off" }
+        }
+      }
+    },
+    {
+      "includes": ["apps/marketing/src/**/*.svg"],
+      "linter": { "rules": { "a11y": { "noSvgWithoutTitle": "off" } } }
+    },
+    {
+      "includes": ["apps/*/src/index.ts", "**/*.config.ts", "apps/marketing/astro.config.mjs"],
       "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
     }
   ]

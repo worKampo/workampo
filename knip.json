@@ -8,7 +8,7 @@
       "entry": ["backfills/*.{ts,mjs}"]
     },
     "apps/web": {
-      "ignoreDependencies": ["tailwindcss"]
+      "ignoreDependencies": ["tailwindcss", "@workampo/marketing"]
     },
     "modules/_core": {
       "ignoreDependencies": ["@workampo/db"]

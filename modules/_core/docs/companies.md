@@ -260,19 +260,19 @@ Rule: Mis empresas sigue el contrato de los listados de la API: búsqueda, orden
     Then envía los valores resueltos: page=1&pageSize=100&sort=name
     And la API sin parámetros responde lo mismo que con page=1&pageSize=50&sort=name
 
-@issue(#91)
+@issue(#435)
 Rule: El inicio lleva a donde lleva entrar, y sin sesión a /login
 
   @id:companies-91-7
   Example: Con sesión, el inicio lleva al mismo destino que entrar
     Given tengo sesión
-    When abro /
+    When abro /home
     Then llego a donde me lleva tener una empresa, varias o ninguna
 
   @id:companies-91-8
   Example: Sin sesión, el inicio lleva a /login
     Given no tengo sesión
-    When abro /
+    When abro /home
     Then llego a /login
 
 @issue(#446)

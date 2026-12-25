@@ -64,7 +64,7 @@ describe('the company home', () => {
       await screen.findByRole('heading', { level: 1, name: 'Página no encontrada' }),
     ).toBeTruthy()
     const home = screen.getByRole('link', { name: 'Ir al inicio' })
-    expect(home.getAttribute('href')).toBe('/')
+    expect(home.getAttribute('href')).toBe('/home')
     await waitFor(() => expect(document.title).toBe('Página no encontrada · worKampo'))
     await userEvent.click(home)
 

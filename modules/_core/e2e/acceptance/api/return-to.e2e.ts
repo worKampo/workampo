@@ -57,7 +57,7 @@ for (const returnTo of [
   '/login',
   '/api/me',
 ]) {
-  test(`@id:access-91-3 Google ignores the way back "${returnTo}" and comes back to /`, async () => {
+  test(`@id:access-91-3 Google ignores the way back "${returnTo}" and comes back to /home`, async () => {
     const api = await newContext()
 
     const { start, back } = await googleRoundTrip(api, `?returnTo=${encodeURIComponent(returnTo)}`)
@@ -65,7 +65,7 @@ for (const returnTo of [
     // An invalid way back is dropped, never refused.
     expect(start.status).toBe(302)
     expect(back.status).toBe(302)
-    expect(pathOf(back.location)).toBe('/')
+    expect(pathOf(back.location)).toBe('/home')
     expect(await hasSession(api)).toBe(true)
   })
 }

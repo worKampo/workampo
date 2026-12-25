@@ -1,0 +1,64 @@
+---
+// worKampo's landing: a look of its own, always dark (ADR-0087). Only the captures of the app follow the system.
+import '@fontsource-variable/archivo/standard.css'
+import '@fontsource-variable/source-sans-3/wght.css'
+import '@fontsource/ibm-plex-sans/latin-400.css'
+import '@fontsource/ibm-plex-sans/latin-700.css'
+import './landing.css'
+import { landingTexts } from '@workampo/core/i18n'
+import { APP_NAME, type Language } from '@workampo/i18n'
+import Contact from './contact/contact.astro'
+import { alternates, landingUrl } from './landing.addresses'
+import Cover from './landing.cover.astro'
+import Farm from './landing.farm.astro'
+import Footer from './landing.footer.astro'
+import Header from './landing.header.astro'
+import History from './landing.history.astro'
+import NumberSection from './landing.number.astro'
+import Start from './landing.start.astro'
+import Team from './landing.team.astro'
+
+type Props = { lang: Language }
+
+const { lang } = Astro.props
+const t = landingTexts[lang]
+const headline = `${t.cover.title_start} ${t.cover.title_before} ${t.cover.title_loose}`
+const title = `${APP_NAME}: ${headline}`
+const description = `${t.number.text_start}${t.number.text_strong}${t.number.text_end}`
+const url = landingUrl(Astro.site, lang)
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0f1a11" />
+    <link rel="canonical" href={url} />
+    {alternates(Astro.site).map((link) => <link rel="alternate" {...link} />)}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <Header t={t} lang={lang} />
+    <main>
+      <Cover t={t} />
+      <NumberSection t={t} />
+      <div class="pair">
+        <History t={t} />
+        <Farm t={t} />
+      </div>
+      <Team t={t} />
+      <Start t={t} />
+      <Contact t={t} />
+    </main>
+    <Footer t={t} />
+    <script>
+      import './landing.script'
+    </script>
+  </body>
+</html>

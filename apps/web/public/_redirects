@@ -1,0 +1,8 @@
+# The addresses of the app, which answer with its shell; an address outside this list and the landing's is a 404.
+# apps/web/src/main.test.ts compares it with the routes of the app.
+/home /spa 200
+/login /spa 200
+/login/* /spa 200
+/companies /spa 200
+/companies/* /spa 200
+/c/* /spa 200

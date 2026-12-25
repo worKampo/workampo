@@ -42,11 +42,11 @@ test('SystemPage E1 a path that does not exist shows the 404 with a fixed way ho
   await expect(page.getByRole('heading', NOT_FOUND)).toBeVisible()
   await expect(page.getByRole('heading', NOT_FOUND)).toBeFocused()
   await expect(page.getByText('Error 404')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute('href', '/')
+  await expect(page.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute('href', '/home')
   await expect(page).toHaveTitle(`Página no encontrada · ${APP_NAME}`)
 })
 
-test('X1 X2 a hostile path and query are not echoed, and home stays /', async ({ page }) => {
+test('X1 X2 a hostile path and query are not echoed, and home stays /home', async ({ page }) => {
   const dialogs: string[] = []
   page.on('dialog', (dialog) => {
     dialogs.push(dialog.message())
@@ -58,7 +58,7 @@ test('X1 X2 a hostile path and query are not echoed, and home stays /', async ({
   )
 
   await expect(page.getByRole('heading', NOT_FOUND)).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute('href', '/')
+  await expect(page.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute('href', '/home')
   const html = await page.locator('body').innerHTML()
   for (const echo of ['no-existe', 'onerror', 'evil.example', '<script']) {
     expect(html).not.toContain(echo)
@@ -73,7 +73,7 @@ test('SystemPage E2 a server failure shows the 500 with the reference, which cop
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await failMe(page)
 
-  await page.goto('/')
+  await page.goto('/home')
 
   await expect(page.getByRole('heading', FAILED)).toBeVisible(AFTER_RETRIES)
   await expect(page).toHaveTitle(`Algo ha ido mal · ${APP_NAME}`)
@@ -87,7 +87,7 @@ test('SystemPage E2 a server failure shows the 500 with the reference, which cop
 
 test('SystemPage E2 «Reintentar» reloads the page', async ({ page }) => {
   const asked = await failMe(page)
-  await page.goto('/')
+  await page.goto('/home')
   await expect(page.getByRole('heading', FAILED)).toBeVisible(AFTER_RETRIES)
   const before = asked.count
 
@@ -106,7 +106,7 @@ test.describe('on a phone', () => {
     page,
   }) => {
     await failMe(page)
-    await page.goto('/')
+    await page.goto('/home')
     await expect(page.getByRole('heading', FAILED)).toBeVisible(AFTER_RETRIES)
 
     await expect(page.getByRole('navigation')).toHaveCount(0)

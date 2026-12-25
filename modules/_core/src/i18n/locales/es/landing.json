@@ -1,0 +1,81 @@
+{
+  "header": {
+    "language": "Idioma",
+    "contact": "Contacto",
+    "sign_in": "Entrar"
+  },
+  "cover": {
+    "title_start": "Tu ganado al día,",
+    "title_before": "sin",
+    "title_loose": "papeles sueltos",
+    "create": "Crear mi empresa"
+  },
+  "number": {
+    "title_1": "Con su número,",
+    "title_2": "lo sabes todo",
+    "title_3": "de ella",
+    "text_start": "Busca el crotal o el número de la finca y ",
+    "text_strong": "sale su ficha",
+    "text_end": ": quién es, en qué lote está, en qué sitio y qué le ha pasado.",
+    "capture_alt": "Ficha de la vaca 0045 en {{appName}}: frisona, 4 años y 9 meses, en el lote Hospital y en La Cuadra Vieja"
+  },
+  "history": {
+    "title_1": "Lo que le pasa,",
+    "title_2": "con su fecha",
+    "text_start": "Apunta partos, tratamientos y cambios de sitio. Queda qué pasó, qué día y ",
+    "text_strong": "quién lo apuntó",
+    "capture_alt": "Historia de la vaca 0045 en {{appName}}: puesta en Hospital el 12 de diciembre, etiqueta Cojera el 11, etiqueta Muy mansa el 5 y crotal electrónico leído el 3"
+  },
+  "farm": {
+    "title_1": "Sabes dónde",
+    "title_2": "está cada una",
+    "text_start": "Crea tu finca con sus parcelas, naves y corrales. ",
+    "text_strong": "Cada lote tiene su sitio",
+    "field": "Parcela Norte",
+    "field_group": "Secas del prado, 2 vacas",
+    "barn": "La Cuadra Vieja",
+    "barn_group": "Hospital, la 0045"
+  },
+  "team": {
+    "title_1": "Cada uno entra",
+    "title_2": "a lo suyo",
+    "text_start": "Invita por email a quien trabaja contigo. ",
+    "text_strong": "Tú eliges",
+    "text_end": " en qué sitios entra y si puede apuntar o solo mirar.",
+    "company": "Toda la empresa",
+    "owner": "Lo decide todo",
+    "admin": "Invita y organiza",
+    "farm_initials": "FR",
+    "farm": "Finca El Robledal",
+    "editor": "Apunta lo que pasa",
+    "yard_initials": "CP",
+    "yard": "Cebadero del pueblo",
+    "invited": "Invitación enviada"
+  },
+  "start": {
+    "title_1": "El primer número",
+    "title_2": "lo pones tú",
+    "text_start": "Entra con tu email y ",
+    "text_strong": "crea tu empresa",
+    "text_end": ". La revisamos y, en cuanto esté activa, añades tu finca y tus animales."
+  },
+  "contact": {
+    "title_1": "¿Prefieres",
+    "title_2": "hablarlo antes?",
+    "text_start": "Cuéntanos qué animales tienes y qué necesitas. ",
+    "text_strong": "Te contestamos",
+    "text_end": " por email.",
+    "subject": "Quiero saber más de {{appName}}",
+    "write": "Escribir un email",
+    "copy": "Copiar la dirección",
+    "copied": "Copiada"
+  },
+  "footer": {
+    "product": "Producto",
+    "for_companies": "Para empresas",
+    "support": "Soporte",
+    "copyright": "© 2026 {{appName}}. Tus datos se guardan en la UE.",
+    "photo": "Foto: ",
+    "photo_edited": ", retocada"
+  }
+}

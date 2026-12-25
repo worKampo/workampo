@@ -24,7 +24,7 @@ export const googleCallbackRoute = new Hono<AppEnv>().get(
       setSessionCookie(c, sessionToken)
 
       // The cookie is unsigned: returnTo counts only if it is still safe.
-      return c.redirect(safeReturnTo(returnTo) ?? '/', 302)
+      return c.redirect(safeReturnTo(returnTo) ?? '/home', 302)
     } catch (error) {
       if (!(error instanceof AccessError)) throw error
 

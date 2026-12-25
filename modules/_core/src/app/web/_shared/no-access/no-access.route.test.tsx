@@ -80,7 +80,9 @@ describe('the 403 of a place with its own layout', () => {
     await screen.findByRole('heading', { level: 1, name: 'No tienes acceso a esto' })
     const main = screen.getByRole('main')
     expect(main.textContent).toContain('Tu acceso no incluye esta página.')
-    expect(within(main).getByRole('link', { name: 'Ir al inicio' }).getAttribute('href')).toBe('/')
+    expect(within(main).getByRole('link', { name: 'Ir al inicio' }).getAttribute('href')).toBe(
+      '/home',
+    )
     expect(main.textContent).not.toContain('equipo')
   })
 })

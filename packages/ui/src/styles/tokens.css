@@ -105,7 +105,8 @@
   --commercial-border: #3b8ab2;
   --commercial-text: #307091;
 
-  /* brand palette of the logo: marketing pages only, which are light only (ADR-0105).
+  /* brand palette of the logo, for light surfaces (ADR-0105). worKampo's landing has colours of its own,
+     in apps/marketing, never here (ADR-0087).
      Text on a fill: ink on sky and orange, white on green. Sky and orange never as text on a light background. */
   --brand-sky: #4aacdf;
   --brand-green: #42843c;

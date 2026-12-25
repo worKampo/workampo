@@ -1,0 +1,155 @@
+---
+import type { LandingTexts } from '@workampo/core/i18n'
+import { CONTACT_EMAIL } from '../landing.addresses'
+
+type Props = { t: LandingTexts }
+
+const { contact } = Astro.props.t
+const [user, domain] = CONTACT_EMAIL.split('@')
+const write = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(contact.subject)}`
+---
+
+<section class="contact" id="contacto" aria-labelledby="contact-title">
+  <div>
+    <h2 class="title small" id="contact-title">
+      <span>{contact.title_1}</span> <span>{contact.title_2}</span>
+    </h2>
+    <p>{contact.text_start}<b>{contact.text_strong}</b>{contact.text_end}</p>
+  </div>
+  <div>
+    <a class="address" href={`mailto:${CONTACT_EMAIL}`}>{user}@<wbr />{domain}</a>
+    <div class="actions">
+      <a class="button light" href={write}>{contact.write}</a>
+      <button
+        class="button outline"
+        type="button"
+        aria-live="polite"
+        data-copy={CONTACT_EMAIL}
+        data-label={contact.copy}
+        data-copied={contact.copied}>{contact.copy}</button
+      >
+    </div>
+  </div>
+  <!-- A fence with its gate open, on the line of the footer. -->
+  <div class="fence" aria-hidden="true">
+    <i></i>
+    <svg class="gate" viewBox="0 0 232 96" width="232" height="96">
+    <g fill="none" stroke="#8c9b85" stroke-width="1.6">
+    <path d="M0 35Q20 34 36 29M0 61Q20 60 36 55M196 29Q212 34 232 35M196 55Q212 60 232 61"/>
+    </g>
+    <path d="M189 14l7-7 7 7v82h-14z" fill="#6f5a3b"/>
+    <path d="M198 9l5 5v82h-5z" fill="#54432b"/>
+    <g class="leaf">
+    <g fill="#a98c5f">
+    <rect x="44" y="26" width="144" height="6" rx="2"/>
+    <rect x="44" y="41" width="144" height="6" rx="2"/>
+    <rect x="44" y="56" width="144" height="6" rx="2"/>
+    <rect x="44" y="71" width="144" height="6" rx="2"/>
+    <rect x="44" y="84" width="144" height="6" rx="2"/>
+    <rect x="44" y="20" width="7" height="72" rx="2"/>
+    <rect x="181" y="20" width="7" height="72" rx="2"/>
+    </g>
+    <path d="M50 88 182 26" stroke="#8d734b" stroke-width="6"/>
+    <rect x="176" y="36" width="17" height="11" rx="4" fill="#f25e18"/>
+    </g>
+    <path d="M29 14l7-7 7 7v82h-14z" fill="#6f5a3b"/>
+    <path d="M38 9l5 5v82h-5z" fill="#54432b"/>
+    </svg>
+    <i></i>
+  </div>
+</section>
+
+<style>
+  .contact {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: clamp(2rem, 5vw, 6rem);
+    align-items: center;
+    padding: clamp(2.25rem, 9svh, 6rem) var(--side) calc(clamp(3.5rem, 13svh, 8rem) + 96px);
+    overflow: clip;
+    color: var(--paper);
+    background: var(--night);
+    view-timeline: --section block;
+  }
+
+  .address {
+    display: block;
+    font: 750 max(1.5rem, min(2.8vw, 46px)) / 1.1 var(--font-title);
+    font-stretch: 78%;
+    letter-spacing: -0.01em;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.18em;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: clamp(1.25rem, 3.5svh, 2.25rem);
+  }
+
+  .fence {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    height: 96px;
+
+    & i {
+      flex: 1;
+      background: url("./fence.svg") right bottom repeat-x;
+
+      &:first-child {
+        flex: none;
+        width: calc(var(--side) + 6rem);
+      }
+
+      &:last-child {
+        background-position: left bottom;
+      }
+    }
+  }
+
+  .gate {
+    display: block;
+    flex: none;
+  }
+
+  .leaf {
+    transform: scaleX(0.5) skewY(9deg);
+    transform-origin: 40px 60px;
+  }
+
+  @media (max-width: 760px) {
+    .contact {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+
+    .address {
+      font-size: min(7.6vw, 2.5rem);
+    }
+
+    .fence i:first-child {
+      width: 4rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .leaf {
+        animation: gate-open ease-in-out both;
+        animation-timeline: --section;
+        animation-range: entry 70% contain 160px;
+      }
+    }
+  }
+
+  @keyframes gate-open {
+    from {
+      transform: scaleX(1) skewY(0deg);
+    }
+  }
+</style>

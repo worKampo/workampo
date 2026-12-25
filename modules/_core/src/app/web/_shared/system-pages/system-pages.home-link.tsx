@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 export function HomeLink() {
   const { t } = useTranslation('common')
   return (
-    <Link to="/" className={buttonClassName({ variant: 'secondary' })}>
+    <Link to="/home" className={buttonClassName({ variant: 'secondary' })}>
       {t('system_pages.home')}
     </Link>
   )

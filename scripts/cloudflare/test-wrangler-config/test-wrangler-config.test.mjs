@@ -9,7 +9,7 @@ const config = {
   $schema: '../../node_modules/wrangler/config-schema.json',
   name: 'app-local',
   main: 'src/index.ts',
-  assets: { directory: '../web/dist', not_found_handling: 'single-page-application' },
+  assets: { directory: '../web/dist', not_found_handling: '404-page' },
   d1_databases: [{ binding: 'DB_GLOBAL', database_id: 'local-global', migrations_dir: '../../db' }],
   kv_namespaces: [{ binding: 'LANDINGS', id: 'local-landings' }],
   queues: {
@@ -33,7 +33,7 @@ test('makes the paths absolute from the Worker folder', () => {
   const result = testWranglerConfig(config, dir)
   assert.equal(result.main, resolve(dir, 'src/index.ts'))
   assert.equal(result.assets.directory, resolve(dir, '../web/dist'))
-  assert.equal(result.assets.not_found_handling, 'single-page-application')
+  assert.equal(result.assets.not_found_handling, '404-page')
   assert.equal(result.d1_databases[0].migrations_dir, resolve(dir, '../../db'))
 })
 
