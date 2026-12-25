@@ -7,7 +7,7 @@ La web pública: la de worKampo en `/` y la landing de cada empresa (secciones, 
 ## Rules
 
 ```gherkin
-@wip(#435)
+@issue(#435)
 Rule: La web de worKampo está en `/`, en el idioma del navegador (inglés si no es español, inglés ni catalán), y lleva a entrar
 
   @id:public-site-435-1
@@ -23,7 +23,7 @@ Rule: La web de worKampo está en `/`, en el idioma del navegador (inglés si no
     When pulso "Entrar" en la landing
     Then llego a mi empresa sin volver a entrar
 
-@wip(#435)
+@issue(#435)
 Rule: La landing es siempre oscura; solo las capturas de la app siguen el tema del sistema
 
   @id:public-site-435-3
@@ -39,7 +39,7 @@ Rule: La landing es siempre oscura; solo las capturas de la app siguen el tema d
     Then las dos capturas de la app se ven claras
     And el resto de la página sigue oscuro
 
-@wip(#435)
+@issue(#435)
 Rule: Cada idioma tiene su dirección fija (`/es/`, `/en/`, `/ca/`) y la cabecera lleva a ellas
 
   @id:public-site-435-5
@@ -48,7 +48,7 @@ Rule: Cada idioma tiene su dirección fija (`/es/`, `/en/`, `/ca/`) y la cabecer
     When elijo "Català" en la cabecera
     Then la landing se ve en catalán y la URL cambia a la de ese idioma
 
-@wip(#435)
+@issue(#435)
 Rule: Quien pide reducir el movimiento ve todo el contenido sin animaciones
 
   @id:public-site-435-6
@@ -57,7 +57,7 @@ Rule: Quien pide reducir el movimiento ve todo el contenido sin animaciones
     When abro la landing y bajo hasta el final
     Then nada se mueve y veo todo el contenido
 
-@wip(#435)
+@issue(#435)
 Rule: El contacto es una dirección de email que se puede copiar
 
   @id:public-site-435-7
@@ -66,7 +66,7 @@ Rule: El contacto es una dirección de email que se puede copiar
     When pulso "Copiar la dirección" en el contacto
     Then se copia la dirección de contacto y el botón dice "Copiada"
 
-@wip(#435)
+@issue(#435)
 Rule: La landing solo ocupa `/` y sus direcciones por idioma, y solo enlaza a páginas publicadas; una dirección que no existe responde 404
 
   @id:public-site-435-8
@@ -81,7 +81,7 @@ Rule: La landing solo ocupa `/` y sus direcciones por idioma, y solo enlaza a p�
     When recorro los enlaces de la landing
     Then ninguno lleva a una página que no existe
 
-@wip(#435)
+@issue(#435)
 Rule: La landing no pregunta por la sesión ni pide nada fuera de worKampo
 
   @id:public-site-435-10

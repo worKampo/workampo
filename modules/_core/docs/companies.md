@@ -260,7 +260,7 @@ Rule: Mis empresas sigue el contrato de los listados de la API: búsqueda, orden
     Then envía los valores resueltos: page=1&pageSize=100&sort=name
     And la API sin parámetros responde lo mismo que con page=1&pageSize=50&sort=name
 
-@wip(#435)
+@issue(#435)
 Rule: El inicio lleva a donde lleva entrar, y sin sesión a /login
 
   @id:companies-91-7

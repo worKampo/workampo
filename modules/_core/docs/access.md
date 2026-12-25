@@ -287,7 +287,7 @@ Rule: El nombre de la persona solo lo cambia ella; entrar no lo pisa
     When vuelvo a entrar, con email o con Google
     Then mi nombre sigue siendo "Ana"
 
-@wip(#435)
+@issue(#435)
 Rule: La tarjeta de la pantalla de entrada tiene una X («Cerrar») que vuelve a la web de worKampo; la pantalla de código no
 
   @id:access-435-1
