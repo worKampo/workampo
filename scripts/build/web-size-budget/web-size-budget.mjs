@@ -31,6 +31,7 @@ import { gzipSync } from 'node:zlib'
 // Ticket 74 raised the signed-in shell for the access rules' five error texts in `companies` in the three languages and the core's actions with their scope in `module.ts`, which the menu reads for the module's id (151,182; budget 150,800 before).
 // Ticket 462 raised the signed-in shell for the Historial page's route and menu entry, and because it shares two modules with the shell, the core's actions (`module.ts`) and the support reference of an error, which became chunks of their own; the page, its table and its texts (`history` and `lists` namespaces) load only when opened (152,701; budget 151,500 before).
 // Ticket 662 raised the signed-in shell for the texts of «Deshacer» in `common` and its two refusals in `companies`, in the three languages; the history's events left the shell for a file of their own (152,824; budget 152,800 before).
+// Ticket 356 raised the signed-in shell for the three error texts of the saved views in `companies`, in the three languages, and the route of Estructura loading them; the views' own code and texts (`lists` namespace) load only with a table (153,207; budget 152,900 before).
 // A screen as the web's build manifest names it: relative to apps/web.
 const fromWeb = (path) => posix.relative('apps/web', path)
 
@@ -48,7 +49,7 @@ export const BUDGETS = [
       'modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     ),
     namespaces: ['common', 'access', 'companies'],
-    maxBytes: 152_900,
+    maxBytes: 153_300,
   },
 ]
 
