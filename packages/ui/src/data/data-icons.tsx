@@ -73,6 +73,30 @@ export const DataIcons = {
       <path d="M3 12a9 9 0 1 0 3-6.7 M3 4v5h5" />
     </svg>
   ),
+  // Guardar vista, guardar cambios.
+  save: (
+    <svg aria-hidden="true" {...svg}>
+      <path d="M5 3h11l3 3v15H5z M8 3v5h7V3 M8 21v-7h8v7" />
+    </svg>
+  ),
+  // Guardar como nueva.
+  saveAs: (
+    <svg aria-hidden="true" {...svg}>
+      <path d="M12 21H5V3h11l3 3v6 M8 3v5h7V3 M18 15v6 M15 18h6" />
+    </svg>
+  ),
+  // Renombrar vista.
+  rename: (
+    <svg aria-hidden="true" {...svg}>
+      <path d="M4 20h4L19 9l-4-4L4 16z M14 6l4 4" />
+    </svg>
+  ),
+  // Eliminar vista.
+  remove: (
+    <svg aria-hidden="true" {...svg}>
+      <path d="M4 7h16 M10 11v6 M14 11v6 M6 7l1 13h10l1-13 M9 7V4h6v3" />
+    </svg>
+  ),
   // The magnifier.
   search: (
     <svg aria-hidden="true" {...svg}>

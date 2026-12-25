@@ -1,10 +1,11 @@
 import { cx } from '../../../_shared/cx'
 import { useWide } from '../../../_shared/use-wide'
 import type { ListConfig } from '../../config/_shared/list-config'
+import { PAGE_SIZES } from '../../config/_shared/page-sizes'
 import { DataIcons } from '../../data-icons'
 import type { DataListLabels, ListState } from '../../data-list/data-list.types'
 import { withPage } from '../../state/list-state/list-state'
-import { PageSize, SIZES } from '../_shared/page-size'
+import { PageSize } from '../_shared/page-size'
 import { PagerArrow } from './list-pager.pager-arrow'
 
 export type ListPagerProps<Row> = {
@@ -54,7 +55,7 @@ export function ListPager<Row>({
   const wide = useWide()
   if (config.pager === false || total < 1) return null
   // Pages show past the smallest size, so the size can always be changed back.
-  if (total <= (SIZES[0] ?? 25)) {
+  if (total <= (PAGE_SIZES[0] ?? 25)) {
     return (
       <div className="text-body text-text-2">
         <span aria-live="polite">{countOf(config, total)}</span>

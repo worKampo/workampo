@@ -1,21 +1,8 @@
-import type {
-  ListColumn,
-  ListConfig,
-  ListMenuItem,
-  ResolvedListConfig,
-} from '../_shared/list-config'
+import type { ListConfig, ListMenuItem, ResolvedListConfig } from '../_shared/list-config'
+import { lockedColumnIds } from '../_shared/locked-columns'
 import { resolveViews } from '../list-views/list-views'
 
 const ALL_MENU: ListMenuItem[] = ['save', 'columns', 'sort', 'reset', 'export']
-
-// The ids that never hide: the first column and the ones the config locks.
-export function lockedColumnIds<Row>(columns: readonly ListColumn<Row>[]): Set<string> {
-  const ids = new Set<string>()
-  columns.forEach((column, index) => {
-    if (index === 0 || column.locked) ids.add(column.id)
-  })
-  return ids
-}
 
 export function resolveListConfig<Row>(config: ListConfig<Row>): ResolvedListConfig<Row> {
   for (const column of config.columns) {

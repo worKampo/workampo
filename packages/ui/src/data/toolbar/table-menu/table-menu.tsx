@@ -21,7 +21,7 @@ export type TableMenuProps<Row> = {
 type TableMenuItems = { columns: boolean; sort: boolean; reset: boolean }
 
 // What the «…» offers here, from the config's `menu`: the columns on desktop, the sort on touch, the reset only while
-// the table is not as it opened and it has no views (their button has it), and no sort while the tree is drawn. Saving a view and exporting come with their tickets (`UNBUILT_LIST_OPTIONS`).
+// the table is not as it opened and it has no views (their button has it), and no sort while the tree is drawn. Exporting comes with its ticket (`UNBUILT_LIST_OPTIONS`).
 export function tableMenuItems<Row>(
   config: ListConfig<Row>,
   { state, wide, mode }: { state: ListState; wide: boolean; mode?: string | undefined },

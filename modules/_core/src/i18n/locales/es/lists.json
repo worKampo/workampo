@@ -67,5 +67,27 @@
     "tree_close": "Plegar {{name}}",
     "not_match_filters": "No coincide con los filtros",
     "not_match_search": "No coincide con la búsqueda"
+  },
+  "saved_views": {
+    "group": "Guardadas",
+    "save": "Guardar vista…",
+    "save_changes": "Guardar cambios",
+    "save_as": "Guardar como nueva…",
+    "rename": "Renombrar vista…",
+    "remove": "Eliminar vista",
+    "full": "Has llegado al máximo de vistas guardadas de esta tabla",
+    "save_title": "Guardar vista",
+    "rename_title": "Renombrar vista",
+    "name": "Nombre de la vista",
+    "name_required": "Escribe un nombre para la vista",
+    "name_taken": "Ya hay una vista con ese nombre",
+    "remove_title": "¿Eliminar la vista «{{name}}»?",
+    "remove_text": "Se quita de tus vistas guardadas. Los datos de la tabla no cambian.",
+    "cancel": "Cancelar",
+    "confirm_save": "Guardar",
+    "confirm_remove": "Eliminar",
+    "was_saved": "Vista guardada",
+    "was_renamed": "Vista renombrada",
+    "was_removed": "Vista eliminada"
   }
 }

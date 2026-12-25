@@ -22,7 +22,8 @@ export function viewCount<Row>(
   },
 ): number | undefined {
   if (view.value !== undefined) return view.value
-  if (total === undefined) return undefined
+  // The answer does not tell how many rows a view's own search would leave.
+  if (total === undefined || view.saved?.q) return undefined
   const groups = Object.keys(view.set)
   const narrowed =
     state.q !== '' ||

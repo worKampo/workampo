@@ -12,11 +12,16 @@ export type Snapshot = {
   pageSize: number
 }
 
-// `Object.assign` and not a literal: `ListView` does not declare the snapshot until the code of the ticket does.
-export function savedView({ id, label, saved }: { id: string; label: string; saved: Snapshot }) {
-  const view: ListView = { id, label, set: saved.f }
-
-  return Object.assign(view, { saved })
+export function savedView({
+  id,
+  label,
+  saved,
+}: {
+  id: string
+  label: string
+  saved: Snapshot
+}): ListView {
+  return { id, label, set: saved.f, saved }
 }
 
 const PREDEFINED: ListView[] = [
@@ -40,5 +45,9 @@ export function savedConfig(
 ) {
   const mine = savedView({ id: 'mine', label: 'Mis administradores', saved: { ...MINE, ...over } })
 
-  return sampleConfig({ views: [...PREDEFINED, mine], ...config })
+  return sampleConfig({
+    search: { label: 'Buscar', placeholder: 'Buscar' },
+    views: [...PREDEFINED, mine],
+    ...config,
+  })
 }

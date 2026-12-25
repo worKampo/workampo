@@ -73,10 +73,8 @@ const structureRoute = createRoute({
   loader: async ({ context, params, cause }) => {
     // The list's search, filters and view are in the address: each change of them asks for nothing.
     if (cause === 'stay') return
-    const { unitsQueryOptions } = await import(
-      '#app/use-cases/companies/units/list-units/list-units.hook'
-    )
-    await context.queryClient.prefetchQuery(unitsQueryOptions(context.apiClient, params.slug))
+    const { loadStructure } = await import('./structure/saved-views/saved-views.loader')
+    await loadStructure(context, params.slug)
   },
 }).lazy(() =>
   import('./structure/structure.page').then(({ StructurePage }) =>

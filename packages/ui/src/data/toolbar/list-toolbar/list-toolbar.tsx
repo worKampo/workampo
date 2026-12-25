@@ -4,7 +4,7 @@ import { useWide } from '../../../_shared/use-wide'
 import { Segmented } from '../../../forms/forms'
 import type { ListConfig } from '../../config/_shared/list-config'
 import { resolveListConfig } from '../../config/list-config-defaults/list-config-defaults'
-import type { DataListLabels, ListState } from '../../data-list/data-list.types'
+import type { DataListLabels, ListState, SavedViewActions } from '../../data-list/data-list.types'
 import { FilterButton } from '../../filters/filter-button/filter-button'
 import { viewNamed } from '../../state/list-state/list-state'
 import { ListSearch } from '../list-search/list-search'
@@ -23,6 +23,7 @@ export type ListToolbarProps<Row> = {
   mode?: string | undefined
   onModeChange?: ((id: string) => void) | undefined
   draftTotal?: ((f: Record<string, string[]>) => number | undefined) | undefined
+  savedViews?: SavedViewActions | undefined
 }
 
 // docs/design/patterns.md, Lists, Toolbar: the search, the modes, the Filters button, the views button and the table menu, in
@@ -59,7 +60,9 @@ export function ListToolbar<Row>(props: ListToolbarProps<Row>) {
         />
       )}
       {filters && <FilterButton {...controlled} counts={counts} draftTotal={draftTotal} />}
-      {views && <ViewsButton {...controlled} counts={counts} total={total} />}
+      {views && (
+        <ViewsButton {...controlled} counts={counts} total={total} actions={props.savedViews} />
+      )}
       {menu && (
         <div className={cx(alone)}>
           <TableMenu {...controlled} mode={active} />

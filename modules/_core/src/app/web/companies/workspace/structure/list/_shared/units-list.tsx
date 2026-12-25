@@ -2,17 +2,23 @@ import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import {
   DataList,
   FiguresSummary,
+  type ListSnapshot,
   type ListState,
   listStateFromSearch,
   listStateToSearch,
   useFiguresOpen,
 } from '@workampo/ui/data'
 import { Page } from '@workampo/ui/layout'
-import type { ReactNode } from 'react'
+import { type ReactNode, useCallback } from 'react'
 import type { UnitList } from '#app/use-cases/companies/units/units.types'
 import { RECORD_TAB } from '../../../../../_shared/tabs/record-tab/record-tab.hook'
 import { useListLabels } from '../../../../../_shared/use-list-labels'
-import { countsOf, hasResults, visibleRows } from '../unit-filters/unit-filters'
+import {
+  useCurrentView,
+  useSavedViews,
+  useSavedViewsConfig,
+} from '../../../_shared/saved-views/saved-views.hook'
+import { countsOf, hasResults, shownBy, visibleRows } from '../unit-filters/unit-filters'
 import { useUnitListConfig } from './unit-list-config'
 
 const structureRoute = getRouteApi('/c/$slug/structure')
@@ -45,18 +51,22 @@ export function UnitsList({
   onReactivate: (id: string) => void
 }) {
   const labels = useListLabels()
-  const config = useUnitListConfig(units, {
+  const { slug } = structureRoute.useParams()
+  const address: Record<string, unknown> = structureRoute.useSearch()
+  const saved = useSavedViews({ slug, table: 'core.units', address })
+  const own = useUnitListConfig(units, {
     onOpen,
     onAddInside,
     onMove,
     onDeactivate,
     onReactivate,
   })
-  const { slug } = structureRoute.useParams()
-  const address: Record<string, unknown> = structureRoute.useSearch()
+  const { items } = units
+  const shown = useCallback((state: ListSnapshot) => shownBy(items, state), [items])
+  const config = useSavedViewsConfig(own, { views: saved.views, count: shown })
   const navigate = useNavigate()
-  const state = listStateFromSearch(config, address)
-  const change = (next: ListState) => {
+  const state = listStateFromSearch(config, saved.search)
+  const write = (next: ListState) => {
     const drawers = Object.entries(address).filter(([param]) => DRAWERS.includes(param))
     void navigate({
       to: '/c/$slug/structure',
@@ -66,6 +76,7 @@ export function UnitsList({
       resetScroll: false,
     })
   }
+  const change = useCurrentView({ config, address, state, saved, change: write })
   const [figuresOpen, setFiguresOpen] = useFiguresOpen('structure')
   // Nothing matches: the list shows «no results» instead of the ancestors it would keep dimmed.
   const some = hasResults(units.items, state)
@@ -97,6 +108,7 @@ export function UnitsList({
         onStateChange={change}
         data={data}
         labels={labels}
+        savedViews={saved.actions}
         figuresOpen={figuresOpen}
         onFiguresOpenChange={setFiguresOpen}
         mode="tree"

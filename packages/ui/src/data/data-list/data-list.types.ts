@@ -1,8 +1,8 @@
 import type { ListPage } from '@workampo/protocol/list-query'
-import type { ListConfig } from '../config/_shared/list-config'
+import type { ListConfig, ListSnapshot } from '../config/_shared/list-config'
 
 export type ListState = {
-  // The predefined view it is in; none is the home one.
+  // The view it is in, predefined or saved; none is the home one.
   view?: string
   q: string
   // The contract's form: 'name' or '-name'; never empty.
@@ -14,6 +14,22 @@ export type ListState = {
   f: Record<string, string[]>
   // Hidden column ids.
   hidden: string[]
+}
+
+// What came of saving, renaming or deleting a view: `error` is the text that says why it did not work.
+export type SaveResult = { ok: true; id: string } | { ok: false; error: string }
+
+// What a person does with their own views. The app keeps them and hands them back in `config.views`.
+export type SavedViewActions = {
+  // They can save no more of this table.
+  full: boolean
+  save: (view: { name: string; state: ListSnapshot }) => Promise<SaveResult>
+  update: (view: { id: string; name?: string; state?: ListSnapshot }) => Promise<SaveResult>
+  remove: (id: string) => Promise<SaveResult>
+  // Once it is done and its dialog is gone: where the app says so.
+  onDone: (what: 'saved' | 'renamed' | 'deleted') => void
+  // Why it failed, when no dialog can say it: «Guardar cambios» has none, and the person may have left the others.
+  onFailed: (error: string) => void
 }
 
 // Every text comes from the app: the package has no Spanish of its own. A text that takes a number or a name is a function.
@@ -39,6 +55,27 @@ export type DataListLabels = {
   removeView: string
   predefinedViews: string
   resetView: string
+  // The person's own views: their group, what the menu does with them, and its dialogs.
+  savedViews: {
+    group: string
+    save: string
+    saveChanges: string
+    saveAs: string
+    rename: string
+    remove: string
+    // Why no more can be saved.
+    full: string
+    saveTitle: string
+    renameTitle: string
+    name: string
+    nameRequired: string
+    nameTaken: string
+    removeTitle: (name: string) => string
+    removeText: string
+    cancel: string
+    confirmSave: string
+    confirmRemove: string
+  }
   // The filters button and its panel while the table is in a view with filters of its own.
   viewFilters: (names: string[]) => string
   viewFiltersCount: (count: number) => string
@@ -109,6 +146,8 @@ export type DataListProps<Row> = {
   loadMore?: ListLoadMore | undefined
   // The rows shown are the ones of the query before, until the ones asked for arrive.
   busy?: boolean | undefined
+  // With it, the views button saves the person's own views; with none, it only picks one.
+  savedViews?: SavedViewActions | undefined
   // The person's preference, from `useFiguresOpen`.
   figuresOpen?: boolean | undefined
   onFiguresOpenChange?: ((open: boolean) => void) | undefined

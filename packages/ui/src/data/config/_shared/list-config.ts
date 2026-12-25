@@ -86,13 +86,22 @@ export type ListPagerConfig = {
   end?: { text: string; action?: { label: string; act: () => void } }
 }
 
-// A predefined view: its filters, and everything else as the table's default (`list-views.ts`).
+// All that the controls of a table set, as a saved view keeps it. The page of the results is not part of it.
+export type ListSnapshot = {
+  f: Record<string, string[]>
+  q: string
+  sort: string
+  hidden: string[]
+  pageSize: number
+}
+
+// A view of the table. A predefined one is its filters, and everything else as the table's default (`list-views.ts`).
 export type ListView = {
   id: string
   label: string
   set: Record<string, string[]>
-  // Seeds a saved view (a saved view is the person's; screens do not declare them): not drawn yet (`list-unbuilt.ts`).
-  saved?: boolean
+  // A view the person saved, with all it keeps: its filters are then these, not `set`. Never the one the list opens in.
+  saved?: ListSnapshot
   // The view's figure: its label, with `value` and `status` as a figure has them.
   fig?: string
   value?: number
@@ -146,9 +155,8 @@ export type ListConfig<Row> = {
   viewsOn?: boolean
   export?: 'front' | 'back' | 'off'
   import?: ListImport
-  // What the CSV export does with the rows, and what is told of a view just saved as new.
+  // What the CSV export does with the rows.
   onExport?: (rows: Row[]) => void
-  onSave?: (view: ListView) => void
 }
 
 // What `resolveListConfig` hands the components: every default filled in.

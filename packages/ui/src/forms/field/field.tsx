@@ -10,6 +10,7 @@ type ControlProps = { id: string; 'aria-invalid'?: true; 'aria-describedby'?: st
 // radiogroup: the label is text, not a `label` that would point at nothing.
 export function Field({
   label,
+  count,
   address,
   hint,
   help,
@@ -19,6 +20,8 @@ export function Field({
   children,
 }: {
   label: ReactNode
+  // At the end of the label's line: how much of the limit is written («12 / 40»).
+  count?: string
   address?: { before: string; slug: string; after: string }
   hint?: ReactNode
   help?: ReactNode
@@ -33,7 +36,8 @@ export function Field({
   const messageId = `${id}-message`
   const hintId = `${id}-hint`
   const addressId = `${id}-address`
-  const describedBy = [message && messageId, hint && hintId, address && addressId]
+  const countId = `${id}-count`
+  const describedBy = [message && messageId, hint && hintId, address && addressId, count && countId]
     .filter(Boolean)
     .join(' ')
   const positive = !error && Boolean(success)
@@ -43,6 +47,22 @@ export function Field({
     ...(describedBy ? { 'aria-describedby': describedBy } : {}),
   })
 
+  const name = (
+    <label htmlFor={id} className="text-xs leading-4 font-medium text-text-1">
+      {label}
+    </label>
+  )
+  const named = count ? (
+    <div className="flex justify-between gap-2">
+      {name}
+      <span id={countId} dir="ltr" className="shrink-0 text-xs leading-4 text-text-2 tabular-nums">
+        {count}
+      </span>
+    </div>
+  ) : (
+    name
+  )
+
   return (
     <div className="flex flex-col gap-1.5">
       {group ? (
@@ -50,9 +70,7 @@ export function Field({
           {label}
         </span>
       ) : (
-        <label htmlFor={id} className="text-xs leading-4 font-medium text-text-1">
-          {label}
-        </label>
+        named
       )}
       {group ? (
         // The group is as wide as its options, not as the column.

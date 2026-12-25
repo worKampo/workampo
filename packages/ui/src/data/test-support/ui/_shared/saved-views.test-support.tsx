@@ -21,6 +21,7 @@ type SavedViewActions = {
   update: (view: { id: string; name?: string; state?: Snapshot }) => Promise<SaveResult>
   remove: (id: string) => Promise<SaveResult>
   onDone: (what: Done) => void
+  onFailed: (error: string) => void
 }
 
 export const snapshot = (over: Partial<Snapshot> = {}): Snapshot => ({
@@ -66,6 +67,7 @@ export async function mountSaved(
   const writes: Record<string, string>[] = []
   // What was told once done, and whether a dialog was still there.
   const done: { what: Done; dialog: boolean }[] = []
+  const failed: string[] = []
   let views = saved
   let redraw = () => {}
 
@@ -109,6 +111,7 @@ export async function mountSaved(
     update,
     remove,
     onDone: (what) => done.push({ what, dialog: anyDialog() !== null }),
+    onFailed: (text) => failed.push(text),
   }
   const extra = without ? {} : { savedViews }
 
@@ -136,7 +139,7 @@ export async function mountSaved(
   }
   const view = render(<Screen />)
 
-  return { ...view, writes, done, save, update, remove }
+  return { ...view, writes, done, failed, save, update, remove }
 }
 
 const anyDialog = () =>

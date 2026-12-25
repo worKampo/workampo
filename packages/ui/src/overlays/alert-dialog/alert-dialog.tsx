@@ -76,7 +76,10 @@ export function AlertDialog({
       }}
       className="mx-0 mt-auto mb-0 h-fit max-h-dvh w-full overflow-y-auto overscroll-contain max-w-none rounded-t-2xl border-0 bg-surface p-0 pb-safe text-text shadow-(--shadow-modal) backdrop:bg-scrim sm:m-auto sm:max-w-120 sm:rounded-xl sm:pb-0 motion-safe:animate-sheet-rise motion-safe:backdrop:animate-fade sm:motion-safe:animate-grow"
     >
-      <h2 id={titleId} className="px-6 pt-6 text-base font-semibold text-text">
+      <h2
+        id={titleId}
+        className="px-6 pt-6 text-base font-semibold text-text [overflow-wrap:anywhere]"
+      >
         {title}
       </h2>
       <p id={descriptionId} className="px-6 pt-4 pb-6 text-body text-text-1">
