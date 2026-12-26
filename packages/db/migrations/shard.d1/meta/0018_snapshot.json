@@ -361,6 +361,13 @@
           "notNull": true,
           "autoincrement": false
         },
+        "alt_key": {
+          "name": "alt_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
         "email": {
           "name": "email",
           "type": "text",
@@ -447,6 +454,14 @@
         }
       },
       "indexes": {
+        "uq_core_invitation__tenant_id_alt_key": {
+          "name": "uq_core_invitation__tenant_id_alt_key",
+          "columns": [
+            "tenant_id",
+            "alt_key"
+          ],
+          "isUnique": true
+        },
         "uq_core_invitation__tenant_id_email_pending": {
           "name": "uq_core_invitation__tenant_id_email_pending",
           "columns": [

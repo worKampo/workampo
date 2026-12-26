@@ -31,6 +31,16 @@ export const LUCIA = member('Lucía', {
 })
 export const ANA = member('Ana', { accesses: 2 })
 export const PAU = member('Pau', { access: null, accesses: 0 })
+// Ticket #411: someone invited who has not joined yet.
+export const INVITED = member('eva', {
+  id: 'i-eva',
+  type: 'invitation',
+  userId: null,
+  name: null,
+  email: 'eva@example.com',
+  status: 'pending',
+  invitation: { expiresAt: '2030-01-08T10:00:00.000Z', invitedBy: null },
+})
 
 // Someone's record: what `GET /people/:id` answers.
 export const recordOf = (name: string, over: Row = {}): Row => ({

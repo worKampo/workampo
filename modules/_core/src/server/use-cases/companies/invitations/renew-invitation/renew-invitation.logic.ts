@@ -29,6 +29,7 @@ export async function renewInvitation(
   await changeInvitation(env, {
     reader,
     id,
+    area: 'invitations',
     limit,
     check: ({ renewedAt }) => {
       if (renewedAt !== null && renewedAt > renewedBefore)
@@ -41,5 +42,5 @@ export async function renewInvitation(
       ),
   })
 
-  return (await openInvitation(env, { reader, id })).view
+  return (await openInvitation(env, { reader, ref: { by: 'id', value: id } })).view
 }

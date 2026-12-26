@@ -5,7 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { initI18n } from '../../../_shared/i18n/i18n'
 import { problem, renderApp } from '../../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../../_shared/testing/_shared/warm-app'
-import { ALMACEN, ANA, forbidden, LUCIA, PAU, teamApi } from './team.page.test-support'
+import { ALMACEN, ANA, forbidden, INVITED, LUCIA, PAU, teamApi } from './team.page.test-support'
 
 // Ticket #410: Empresa › Equipo, the list of the people of the company.
 
@@ -140,6 +140,17 @@ describe('Empresa › Equipo', () => {
 
     expect(writeText).toHaveBeenCalledWith('ana@example.com')
     expect(router.state.location.search).not.toHaveProperty('member')
+  })
+
+  it('@id:companies-411-23 an invitation comes among the people, by its email, and opens no record of a person', async () => {
+    const { router } = await openTeam({ items: [ANA, INVITED] })
+
+    await userEvent.click(screen.getByText('eva@example.com'))
+
+    expect(screen.queryByRole('link', { name: 'eva@example.com' })).toBeNull()
+    expect(router.state.location.search).not.toHaveProperty('member')
+    await userEvent.click(screen.getByRole('link', { name: 'Ana' }))
+    expect(router.state.location.search).toHaveProperty('member')
   })
 
   it('«Sin acceso» is a role to filter by only when somebody has none', async () => {

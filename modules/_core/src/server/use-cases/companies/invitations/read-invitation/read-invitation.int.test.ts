@@ -37,6 +37,18 @@ describe('the record of an invitation', () => {
     expect(await readInvitation(asOwnerToken, invitation.id)).toEqual(invitation)
   })
 
+  it('@id:companies-411-35 its code finds it too, however it is typed, only in its company', async () => {
+    const { asOwnerToken, tree } = await world()
+    const invitation = await inviteOne(asOwnerToken, itemFor(tree.sedeNorte.id))
+    const other = await ownCompany('Contoso')
+    const asOther = { token: other.owner.token, company: other.company }
+
+    expect(invitation.altKey).toMatch(/^[A-Z]{3}-[0-9]{4}$/)
+    expect(await readInvitation(asOwnerToken, invitation.altKey)).toEqual(invitation)
+    expect(await readInvitation(asOwnerToken, invitation.altKey.toLowerCase())).toEqual(invitation)
+    await expectProblem(await invitationsApi(asOther).read(invitation.altKey), NOT_FOUND)
+  })
+
   it('@id:companies-411-8 an expired one is still there, with no link', async () => {
     const { asOwnerToken, company } = await world()
     const invitation = await inviteOne(asOwnerToken, itemFor(company.id))

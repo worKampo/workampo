@@ -25,31 +25,34 @@ export function invitationViews(
     path !== null && can(access, { action: VIEW, unitPath: path })
   const now = new Date()
 
-  return rows.flatMap(({ id, email, token, status, invitedByUserId, expiresAt, createdAt }) => {
-    const seen = accesses.filter(
-      ({ invitationId, unitPath, unitIsActive }) =>
-        invitationId === id && unitIsActive && sees(unitPath),
-    )
-    if (seen.length === 0 && !everyone) return []
-    const inviter = inviters.find(
-      ({ userId, unitPath }) => userId === invitedByUserId && (everyone || sees(unitPath)),
-    )
-    const isOpen = status === 'pending' && !isInvitationExpired(expiresAt, now)
+  return rows.flatMap(
+    ({ id, altKey, email, token, status, invitedByUserId, expiresAt, createdAt }) => {
+      const seen = accesses.filter(
+        ({ invitationId, unitPath, unitIsActive }) =>
+          invitationId === id && unitIsActive && sees(unitPath),
+      )
+      if (seen.length === 0 && !everyone) return []
+      const inviter = inviters.find(
+        ({ userId, unitPath }) => userId === invitedByUserId && (everyone || sees(unitPath)),
+      )
+      const isOpen = status === 'pending' && !isInvitationExpired(expiresAt, now)
 
-    return [
-      {
-        id,
-        email,
-        link: isOpen && token !== null ? invitationLink(publicBaseUrl, token) : null,
-        expiresAt,
-        createdAt,
-        invitedBy: inviter ? { userId: inviter.userId, name: inviter.name } : null,
-        accesses: seen.map(({ roleKey, unitId, unitName }) => {
-          const isRoot = unitId === company.tenantId
+      return [
+        {
+          id,
+          altKey,
+          email,
+          link: isOpen && token !== null ? invitationLink(publicBaseUrl, token) : null,
+          expiresAt,
+          createdAt,
+          invitedBy: inviter ? { userId: inviter.userId, name: inviter.name } : null,
+          accesses: seen.map(({ roleKey, unitId, unitName }) => {
+            const isRoot = unitId === company.tenantId
 
-          return { roleKey, unit: { id: unitId, name: isRoot ? company.name : unitName, isRoot } }
-        }),
-      },
-    ]
-  })
+            return { roleKey, unit: { id: unitId, name: isRoot ? company.name : unitName, isRoot } }
+          }),
+        },
+      ]
+    },
+  )
 }

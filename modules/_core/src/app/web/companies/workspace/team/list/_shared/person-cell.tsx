@@ -15,7 +15,8 @@ export function PersonCell({
 }: {
   row: MemberRow
   query: string
-  href: string
+  // None for an invitation: its record comes with the screens of ticket #411.
+  href: string | undefined
   onOpen: (id: string) => void
 }) {
   return (
@@ -28,7 +29,7 @@ export function PersonCell({
         }}
       />
       <Stack>
-        <NameLink href={href} onOpen={() => onOpen(id)} weight="medium">
+        <NameLink {...(href !== undefined && { href })} onOpen={() => onOpen(id)} weight="medium">
           <bdi>
             <HighlightedText text={name || email} query={query} />
           </bdi>

@@ -54,7 +54,7 @@ export async function personSummaryRepo(env: { DB_GLOBAL: D1Database }, shardId:
             ),
           })
           .from(invitations)
-          .innerJoin(
+          .leftJoin(
             members,
             and(
               eq(members.userId, invitations.invitedByUserId),
@@ -63,7 +63,7 @@ export async function personSummaryRepo(env: { DB_GLOBAL: D1Database }, shardId:
             ),
           )
           .where(and(eq(invitations.tenantId, tenantId), eq(invitations.acceptedUserId, userId)))
-          // Who left and came back was invited twice: the last one counts.
+          // Who left and came back was invited twice: the last one counts, even when who sent it is gone.
           .orderBy(desc(invitations.createdAt))
           .limit(1),
       ])
@@ -71,7 +71,13 @@ export async function personSummaryRepo(env: { DB_GLOBAL: D1Database }, shardId:
       return {
         person,
         roles,
-        inviter: inviter && { ...inviter, unitPaths: JSON.parse(inviter.unitPaths) as string[] },
+        inviter: inviter?.userId
+          ? {
+              userId: inviter.userId,
+              name: inviter.name,
+              unitPaths: JSON.parse(inviter.unitPaths) as string[],
+            }
+          : undefined,
       }
     },
   }

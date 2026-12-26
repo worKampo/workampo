@@ -36,6 +36,16 @@ async function firstOf(response: Response) {
 const TOO_MANY = { status: 429, code: 'companies.too_many_invitations' }
 
 describe('the limit of invitations of a company', () => {
+  it('@id:companies-411-4 with the renewals of the window spent, an invitation is still cancelled', async () => {
+    const { company, api } = await limited(1)
+    const { id } = await firstOf(await api.create(people(company, 1)))
+    expect((await api.renew(id)).status).toBe(200)
+    await setInvitation(company, { id, renewed_at: null })
+    await expectProblem(await api.renew(id), { status: 429, code: 'api.too_many_changes' })
+
+    expect((await api.cancel(id)).status).toBe(204)
+  })
+
   it('@id:companies-411-7 a request that goes over it invites nobody and leaves no entry', async () => {
     const { company, api } = await limited(3)
     expect((await api.create(people(company, 2))).status).toBe(201)

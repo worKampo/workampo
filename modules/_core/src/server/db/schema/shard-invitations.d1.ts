@@ -9,6 +9,8 @@ export const invitations = sqliteTable(
   {
     id: text().primaryKey(),
     tenantId: text().notNull(),
+    // Its code ('BKR-4827'), what an address of its record carries: random, never changes, unique in its company.
+    altKey: text().notNull(),
     // As the domain's `normalizeEmail` leaves it.
     email: text().notNull(),
     // What its link carries, as it is, since the record offers to copy the link again. Replaced on renewing it, and
@@ -29,6 +31,7 @@ export const invitations = sqliteTable(
     updatedBy: text().notNull(),
   },
   (table) => [
+    uniqueIndex('uq_core_invitation__tenant_id_alt_key').on(table.tenantId, table.altKey),
     // One open invitation per person and company, expired or not.
     uniqueIndex('uq_core_invitation__tenant_id_email_pending')
       .on(table.tenantId, table.email)

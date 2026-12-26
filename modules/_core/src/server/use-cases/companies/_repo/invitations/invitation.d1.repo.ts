@@ -13,6 +13,9 @@ export type StoredInvitations = Awaited<
   ReturnType<Awaited<ReturnType<typeof invitationRepo>>['find']>
 >
 
+// What names one invitation: its id, or the code its record's address carries.
+export type InvitationRef = { by: 'id' | 'altKey'; value: string }
+
 type Change = {
   tenantId: string
   id: string
@@ -86,20 +89,19 @@ export async function invitationRepo(env: { DB_GLOBAL: D1Database }, shardId: st
   }
 
   return {
-    // One invitation, or all those a request created, with every access and its unit, on or off, and who invited: their
+    // One invitation, by its id or its code, or all those a request created, with every access and its unit, on or off, and who invited: their
     // name and the units on where they have an access, so the caller is told only of someone they may see.
     find: async ({
       tenantId,
-      ...by
-    }: { tenantId: string } & ({ id: string } | { idempotencyKey: string })) => {
-      const asked = and(
-        eq(invitations.tenantId, tenantId),
-        'id' in by ? eq(invitations.id, by.id) : eq(invitations.idempotencyKey, by.idempotencyKey),
-      )
+      by,
+      value,
+    }: { tenantId: string } & (InvitationRef | { by: 'idempotencyKey'; value: string })) => {
+      const asked = and(eq(invitations.tenantId, tenantId), eq(invitations[by], value))
       const [rows, accesses, inviters] = await db.batch([
         db
           .select({
             id: invitations.id,
+            altKey: invitations.altKey,
             email: invitations.email,
             token: invitations.token,
             status: invitations.status,

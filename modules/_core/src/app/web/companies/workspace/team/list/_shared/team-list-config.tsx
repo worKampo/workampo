@@ -20,6 +20,9 @@ const NO_UNITS: UnitRow[] = []
 // The units whose people the reader sees: the ones they manage from the inside, which is what the API lets them see.
 const isSeen = (unit: UnitRow) => unit.isActive && unit.manageInside
 
+// An invitation is no person of the company yet, so it opens no record of one.
+export const hasRecord = ({ type }: MemberRow) => type === 'member'
+
 type Counts = MembersPage['counts'] | undefined
 
 // The table of the people: read-only. `withCounts` is the same one with what the API counts of everybody the reader
@@ -45,6 +48,7 @@ export function useTeamListConfig({
 
   const config = useMemo((): ListConfig<MemberRow> => {
     const open = (userId: string) => latest.current(userId)
+    const recordOf = (row: MemberRow) => (hasRecord(row) ? hrefOf(row.id) : undefined)
 
     return {
       spec: membersList,
@@ -64,7 +68,7 @@ export function useTeamListConfig({
           locked: true,
           sort: 'text',
           cell: (row, query) => (
-            <PersonCell row={row} query={query} href={hrefOf(row.id)} onOpen={open} />
+            <PersonCell row={row} query={query} href={recordOf(row)} onOpen={open} />
           ),
         },
         {
@@ -76,7 +80,7 @@ export function useTeamListConfig({
         },
       ],
       actions: { label: t('list.actions'), cell: (row) => <PersonRowMenu row={row} /> },
-      card: (row) => <TeamCard row={row} units={units} href={hrefOf(row.id)} onOpen={open} />,
+      card: (row) => <TeamCard row={row} units={units} href={recordOf(row)} onOpen={open} />,
       search: { label: t('list.search'), placeholder: t('list.search_placeholder') },
       filters: [
         {

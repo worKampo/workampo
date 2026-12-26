@@ -17,7 +17,7 @@ export function TeamCard({
 }: {
   row: MemberRow
   units: UnitRow[]
-  href: string
+  href: string | undefined
   onOpen: (id: string) => void
 }) {
   const { t } = useTranslation('team')

@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers'
 import { expectProblem } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
 import { northwindWithPeople } from '../../members/_shared/northwind.test-support'
+import { turnOff } from '../../members/list-members/list-members.test-support'
 import { ownCompany } from '../../units/units.test-support'
 import {
   DAY,
@@ -39,6 +40,7 @@ describe('inviting people', () => {
     for (const item of items) {
       expect(item).toEqual({
         id: expect.any(String),
+        altKey: expect.stringMatching(/^[A-Z]{3}-[0-9]{4}$/),
         email: expect.any(String),
         link: expect.stringMatching(/\/invite\/[A-Za-z0-9_-]{64}$/),
         expiresAt: expect.any(String),
@@ -228,6 +230,19 @@ describe('the Idempotency-Key of an invitation', () => {
     await expectProblem(await api.create(items, key), { status: 404, code: 'companies.not_found' })
     await only({ roleKey: 'viewer', unitId: tree.sedeNorte.id })
     await expectProblem(await api.create(items, key), { status: 403, code: 'companies.forbidden' })
+  })
+
+  it('@id:companies-411-33 the same key again with one of its units turned off is a 404, not part of them', async () => {
+    const { caller, company, tree } = await asOwner()
+    const api = invitationsApi(caller)
+    const items = [itemFor(tree.sedeNorte.id), itemFor(tree.sedeSur.id, { name: 'luis' })]
+    const key = crypto.randomUUID()
+    expect((await api.create(items, key)).status).toBe(201)
+
+    await turnOff(company, tree.sedeSur.id)
+
+    await expectProblem(await api.create(items, key), { status: 404, code: 'companies.not_found' })
+    expect(await invitationRows(company)).toHaveLength(2)
   })
 
   it('@id:companies-411-33 the same key in another company is independent', async () => {

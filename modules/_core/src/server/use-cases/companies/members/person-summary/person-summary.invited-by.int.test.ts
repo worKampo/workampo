@@ -4,12 +4,16 @@ import { describe, expect, it } from 'vitest'
 import { ORIGIN } from '../../creation/create-company/create-company.test-support'
 import {
   accept,
+  ago,
   type Caller,
+  DAY,
   invitationsApi,
   inviteOne,
   itemFor,
+  setInvitation,
 } from '../../invitations/_shared/invitations-api.test-support'
 import { northwindWithPeople } from '../_shared/northwind.test-support'
+import { setMember } from '../list-members/list-members.test-support'
 
 // Ticket #411: the record of a person says who invited them, from the invitation they accepted.
 
@@ -56,6 +60,21 @@ describe('who invited a member', () => {
       .run()
     const cancelled = await inviteOne(asOwnerToken, itemFor(company.id, { name: 'eva' }))
     expect((await invitationsApi(asOwnerToken).cancel(cancelled.id)).status).toBe(204)
+
+    expect((await recordOf(asOwnerToken, marta.userId)).invitedBy).toBeNull()
+  })
+
+  it('@id:companies-411-15 invited twice, the last one counts, also when who sent it is leaving', async () => {
+    const { asOwnerToken, asRosaToken, company, owner, rosa, marta } = await world()
+    const first = await inviteOne(asOwnerToken, itemFor(company.id))
+    await accept(company, { id: first.id, userId: marta.userId })
+    await setInvitation(company, { id: first.id, created_at: ago(DAY) })
+    expect((await recordOf(asOwnerToken, marta.userId)).invitedBy?.userId).toBe(owner.userId)
+    const last = await inviteOne(asRosaToken, itemFor(company.id))
+    await accept(company, { id: last.id, userId: marta.userId })
+    expect((await recordOf(asOwnerToken, marta.userId)).invitedBy?.userId).toBe(rosa.userId)
+
+    await setMember(company, { memberId: rosa.memberId, status: 'leaving' })
 
     expect((await recordOf(asOwnerToken, marta.userId)).invitedBy).toBeNull()
   })

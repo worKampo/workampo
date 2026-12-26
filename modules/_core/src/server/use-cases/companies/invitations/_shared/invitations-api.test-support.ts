@@ -19,6 +19,7 @@ export type Item = { email: string; roleKey: string; unitId: string }
 type Access = { roleKey: string; unit: { id: string; name: string; isRoot: boolean } }
 export type Invitation = {
   id: string
+  altKey: string
   email: string
   link: string | null
   expiresAt: string

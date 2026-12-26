@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { entriesOf } from '../../history/history.test-support'
 import {
   addAccess,
+  invitationRows,
   inviteOne,
   itemFor,
   rowOfInvitation,
@@ -17,6 +18,19 @@ import { invitationCreationRepo } from './invitation-creation.d1.repo'
 const SHARD = 'shard-1'
 const AT = '2026-12-22T10:00:00.000Z'
 const EXPIRES = '2026-12-29T10:00:00.000Z'
+
+const REQUEST = {
+  expiresAt: EXPIRES,
+  limit: { perCompany: 1000, since: AT },
+  request: { idempotencyKey: 'a-key-of-its-own', bodyHash: 'hash' },
+  at: AT,
+}
+const EVA = {
+  altKey: 'BKR-4827',
+  email: 'eva@northwind.example',
+  token: 'a-token-of-its-own',
+  roleKey: 'member' as const,
+}
 
 async function world() {
   const { owner, company } = await ownCompany('Northwind Logistics')
@@ -78,6 +92,35 @@ describe('renewing and cancelling an invitation whose units changed after readin
   })
 })
 
+describe('creating an invitation with the code of another', () => {
+  it('@id:companies-411-35 nothing is written, so the code is drawn again', async () => {
+    const { company, tree, caller, invitation, by } = await world()
+    const other = await ownCompany('Contoso')
+    const creation = await invitationCreationRepo(env, SHARD)
+    const eva = { ...EVA, altKey: invitation.altKey }
+    const request = { ...REQUEST, by }
+
+    expect(
+      await creation.create({
+        ...request,
+        tenantId: company.id,
+        items: [{ ...eva, unit: tree.sedeSur }],
+      }),
+    ).toBe(false)
+    expect(await invitationRows(company)).toHaveLength(1)
+    // In another company the same code is free.
+    const root = { id: other.company.id, path: `${other.company.id}/` }
+    expect(
+      await creation.create({
+        ...request,
+        tenantId: other.company.id,
+        items: [{ ...eva, unit: root }],
+      }),
+    ).toBe(true)
+    expect((await inviteOne(caller, itemFor(tree.sedeSur.id))).altKey).not.toBe(invitation.altKey)
+  })
+})
+
 describe('a write that fails', () => {
   it('@id:companies-411-29 its error does not carry the token of any link', async () => {
     const { company, tree, caller, invitation, by, access, change, renewal } = await world()
@@ -91,14 +134,9 @@ describe('a write that fails', () => {
       await failureOf(
         creation.create({
           tenantId: company.id,
-          items: [
-            { email: 'eva@northwind.example', token: taken, roleKey: 'member', unit: tree.sedeSur },
-          ],
-          expiresAt: EXPIRES,
-          limit: { perCompany: 1000, since: AT },
-          request: { idempotencyKey: crypto.randomUUID(), bodyHash: 'hash' },
+          ...REQUEST,
+          items: [{ ...EVA, token: taken, unit: tree.sedeSur }],
           by,
-          at: AT,
         }),
       ),
     ]

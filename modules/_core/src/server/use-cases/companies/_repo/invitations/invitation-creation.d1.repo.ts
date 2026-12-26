@@ -17,6 +17,7 @@ const listOf = (values: readonly string[]) =>
   sql`(SELECT value FROM json_each(${JSON.stringify(values)}))`
 
 export type NewInvitation = {
+  altKey: string
   email: string
   token: string
   roleKey: InvitationRole
@@ -77,7 +78,7 @@ export async function invitationCreationRepo(env: { DB_GLOBAL: D1Database }, sha
     },
 
     // All the invitations of a request with their accesses and their entries in the history, or none: the insert
-    // checks itself that the key is new, that every unit is on and where it was read, that nobody invited is in the
+    // checks itself that the key and the codes are new, that every unit is on and where it was read, that nobody invited is in the
     // company nor has an open invitation, and the limit, so nothing slips in between. False when it wrote nothing.
     create: async ({
       tenantId,
@@ -98,6 +99,7 @@ export async function invitationCreationRepo(env: { DB_GLOBAL: D1Database }, sha
     }) => {
       const people = items.map((item) => ({ ...item, id: newId(), accessId: newId() }))
       const emails = listOf(people.map(({ email }) => email))
+      const codes = listOf(people.map(({ altKey }) => altKey))
       const places = JSON.stringify(
         [...new Map(people.map(({ unit }) => [unit.id, unit])).values()].map(({ id, path }) => ({
           id,
@@ -105,6 +107,7 @@ export async function invitationCreationRepo(env: { DB_GLOBAL: D1Database }, sha
         })),
       )
       const free = sql`NOT EXISTS (SELECT 1 FROM core_invitation k WHERE k.tenant_id = ${tenantId} AND k.idempotency_key = ${request.idempotencyKey})
+        AND NOT EXISTS (SELECT 1 FROM core_invitation c WHERE c.tenant_id = ${tenantId} AND c.alt_key IN ${codes})
         AND NOT EXISTS (SELECT 1 FROM json_each(${places}) p LEFT JOIN core_units u ON u.id = json_extract(p.value, '$.id')
           AND u.tenant_id = ${tenantId} AND u.is_active = 1 AND u.path = json_extract(p.value, '$.path') WHERE u.id IS NULL)
         AND NOT EXISTS (SELECT 1 FROM core_members m WHERE m.tenant_id = ${tenantId} AND lower(m.email) IN ${emails})
@@ -117,6 +120,7 @@ export async function invitationCreationRepo(env: { DB_GLOBAL: D1Database }, sha
       const row = selectRow(invitations, {
         id: of('id'),
         tenantId,
+        altKey: of('altKey'),
         email: of('email'),
         token: of('token'),
         status: 'pending',

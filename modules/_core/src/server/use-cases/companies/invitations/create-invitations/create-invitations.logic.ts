@@ -1,5 +1,6 @@
 import { sha256Hex } from '@workampo/server/crypto/sha256-hex'
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import { newAltKey } from '#domain/_shared/alt-key/alt-key'
 import { checkInvitationAccess } from '#domain/companies/invitations/invitation-access/invitation-access'
 import { invitationExpiry } from '#domain/companies/invitations/invitation-expiry/invitation-expiry'
 import { branchesOf } from '#domain/companies/permissions/can/can'
@@ -16,7 +17,8 @@ import { CompaniesError } from '../../errors'
 import { newInvitationToken } from '../_shared/invitation-link.logic'
 import { type InvitationReader, invitationViews } from '../_shared/invitation-view.logic'
 
-// What changed between the read and the write (a unit moved, someone else invited the same person) is read once more.
+// What changed between the read and the write (a unit moved, someone else invited the same person) is read once more,
+// and a code another invitation holds is drawn again.
 const ATTEMPTS = 2
 
 export type InvitationItem = { email: string; roleKey: string; unitId: string }
@@ -26,7 +28,7 @@ type Refusal = 'companies.already_member' | 'companies.member_leaving' | 'compan
 // Invites people to the company, all or none, each with a role on a unit and a link of their own. Only where the caller
 // manages people and with roles they hold there; never someone in the company, still leaving it or already invited.
 // Idempotent by (company, key) for the person who sent it (ADR-0056). The limit is the common one of a company's
-// changes, counting the people invited, not the requests, on the rows of the table: apart from the counter that
+// changes, counting the people invited, not the requests, on the rows of the table: apart from the counters that
 // renewing and cancelling spend. A request refused for its emails counts too, in a counter of its own.
 export async function createInvitations(
   env: GlobalDbEnv,
@@ -59,13 +61,16 @@ export async function createInvitations(
   const creation = await invitationCreationRepo(env, shardId)
 
   // The invitations this key created, as they are now, in the order sent; only while the caller may still invite to
-  // each of their units.
+  // each of their units, all of them still on.
   const created = async () => {
-    const stored = await invitations.find({ tenantId, idempotencyKey })
+    const stored = await invitations.find({ tenantId, by: 'idempotencyKey', value: idempotencyKey })
     if (stored.rows.length === 0) return undefined
     if (stored.rows.some((row) => row.bodyHash !== bodyHash))
       throw new CompaniesError('companies.idempotency_mismatch')
-    for (const { roleKey, unitPath } of stored.accesses) allow({ roleKey, unitPath })
+    for (const { roleKey, unitPath, unitIsActive } of stored.accesses) {
+      if (!unitIsActive) throw new CompaniesError('companies.not_found')
+      allow({ roleKey, unitPath })
+    }
     const views = invitationViews(stored, reader)
 
     return views.sort((a, b) => emails.indexOf(a.email) - emails.indexOf(b.email))
@@ -89,6 +94,7 @@ export async function createInvitations(
       if (!unit) throw new CompaniesError('companies.not_found')
 
       return {
+        altKey: newAltKey(),
         email,
         token: newInvitationToken(tenantId),
         roleKey: allow({ roleKey, unitPath: unit.path }),

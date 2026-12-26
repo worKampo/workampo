@@ -7,7 +7,7 @@ import {
   type ChangeLimit,
   countChange,
 } from '../../../_shared/rate-limit/company-change/company-change'
-import { invitationRepo } from '../../_repo/invitations/invitation.d1.repo'
+import { type InvitationRef, invitationRepo } from '../../_repo/invitations/invitation.d1.repo'
 import { CompaniesError } from '../../errors'
 import { type InvitationReader, invitationViews } from './invitation-view.logic'
 
@@ -18,13 +18,13 @@ const ATTEMPTS = 2
 // branches, is the same 404 as one that never was.
 export async function openInvitation(
   env: GlobalDbEnv,
-  { reader, id }: { reader: InvitationReader; id: string },
+  { reader, ref }: { reader: InvitationReader; ref: InvitationRef },
 ) {
   const { company, access } = reader
   if (branchesOf(access, coreModule.actions['core.members.view']).length === 0)
     throw new CompaniesError('companies.forbidden')
   const repo = await invitationRepo(env, company.shardId)
-  const stored = await repo.find({ tenantId: company.tenantId, id })
+  const stored = await repo.find({ tenantId: company.tenantId, ...ref })
   const [row] = stored.rows
   const [view] = invitationViews(stored, reader)
   if (row?.status !== 'pending' || !view) throw new CompaniesError('companies.not_found')
@@ -35,11 +35,11 @@ export async function openInvitation(
 // The same, for whoever may change it: only who could invite that person to every one of its units, with those roles.
 async function invitationToChange(
   env: GlobalDbEnv,
-  asked: { reader: InvitationReader; id: string },
+  { reader, id }: { reader: InvitationReader; id: string },
 ) {
-  const open = await openInvitation(env, asked)
+  const open = await openInvitation(env, { reader, ref: { by: 'id', value: id } })
   for (const { roleKey, unitPath } of open.accesses) {
-    const verdict = checkInvitationAccess(asked.reader.access, { roleKey, unitPath })
+    const verdict = checkInvitationAccess(reader.access, { roleKey, unitPath })
     if (!verdict.ok) throw new CompaniesError(verdict.code)
   }
 
@@ -49,18 +49,20 @@ async function invitationToChange(
 type InvitationToChange = Awaited<ReturnType<typeof invitationToChange>>
 
 // Changes an open invitation with `write`, which says whether it wrote; `check` refuses before. It counts as one
-// change of the company, however many times it is read.
+// change of the company in its `area`, however many times it is read.
 export async function changeInvitation(
   env: GlobalDbEnv,
   {
     reader,
     id,
+    area,
     limit,
     check,
     write,
   }: {
     reader: InvitationReader
     id: string
+    area: 'invitations' | 'invitation_cancels'
     limit: ChangeLimit
     check?: (row: InvitationToChange['row']) => void
     write: (invitation: InvitationToChange) => Promise<boolean>
@@ -69,8 +71,7 @@ export async function changeInvitation(
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
     const invitation = await invitationToChange(env, { reader, id })
     check?.(invitation.row)
-    if (attempt === 0)
-      await countChange(env, { tenantId: reader.company.tenantId, area: 'invitations', limit })
+    if (attempt === 0) await countChange(env, { tenantId: reader.company.tenantId, area, limit })
     if (await write(invitation)) return
   }
   throw new CompaniesError('companies.not_found')

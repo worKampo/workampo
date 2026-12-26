@@ -1560,7 +1560,7 @@ Rule: De la ficha de una persona se va a su historial, y la ficha se cierra si l
 
 @wip(#411)
 Rule: Quien puede invitar en una unidad invita a varias personas con un rol, todas o ninguna, y obtiene un enlace para cada una
-# `POST /api/t/:slug/invitations`, de 1 a 50 personas, con `Idempotency-Key`. El email se guarda sin espacios alrededor y en minúsculas. Cada invitación caduca a los 7 días.
+# De 1 a 50 personas por petición, cada petición con una clave propia. El email se guarda sin espacios alrededor y en minúsculas. Cada invitación caduca a los 7 días.
 # worKampo no envía emails: con una persona, el recuadro «Envíalo tú» y «Descargar enlaces (CSV)»; con dos o más, solo el CSV.
 
   @id:companies-411-1
@@ -1622,6 +1622,7 @@ Rule: Quien puede invitar en una unidad invita a varias personas con un rol, tod
     When llega otra vez con la misma clave y el mismo contenido
     Then recibo las mismas invitaciones y no se crea ninguna más
     And con la misma clave y otro contenido se rechaza; sin clave, también
+    And si desde entonces ya no puedo invitar en alguna de sus unidades, o está desactivada, se rechaza y no recibo ninguna
 
   @id:companies-411-19
   Example: Dos peticiones a la vez para el mismo email crean una sola invitación
@@ -1704,10 +1705,11 @@ Rule: Las invitaciones pendientes y caducadas salen en Equipo junto a las person
     When abro la ficha de Ana en Equipo
     Then veo cuándo se unió y "Invitado por Marta"
     And quien entró sin invitación no lleva esa línea
+    And si a Ana la invitaron dos veces cuenta la última, y si quien la envió ya no está en la empresa tampoco sale esa línea
 
 @wip(#411)
 Rule: «Renovar enlace» anula el anterior y cancelar quita la invitación
-# Renovar y cancelar piden todos los accesos de la invitación dentro de mi rama. Cancelar va en la fila y en la ficha, no en lote. La espera entre dos renovaciones de una invitación es el periodo de todos los límites.
+# Renovar y cancelar piden todos los accesos de la invitación dentro de mi rama. Cancelar va en la fila y en la ficha, no en lote. La espera entre dos renovaciones de una invitación es el periodo de todos los límites. Renovar y cancelar tienen cada uno su propia cuenta de cambios de la empresa.
 
   @id:companies-411-3
   Example: Renovar el enlace

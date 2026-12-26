@@ -4,7 +4,8 @@ import type { ChangeLimit } from '../../../_shared/rate-limit/company-change/com
 import type { InvitationReader } from '../_shared/invitation-view.logic'
 import { changeInvitation } from '../_shared/open-invitation.logic'
 
-// Closes an open invitation, expired or not: its link stops working and the person can be invited again.
+// Closes an open invitation, expired or not: its link stops working and the person can be invited again. It has a
+// counter of its own, so no number of renewals keeps anybody from taking a link back.
 export async function cancelInvitation(
   env: GlobalDbEnv,
   {
@@ -19,6 +20,7 @@ export async function cancelInvitation(
   await changeInvitation(env, {
     reader,
     id,
+    area: 'invitation_cancels',
     limit,
     write: ({ repo, accesses, above }) => repo.cancel({ tenantId, id, accesses, above, by, at }),
   })
