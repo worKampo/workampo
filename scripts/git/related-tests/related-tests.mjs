@@ -12,11 +12,11 @@ export const MAX_RELATED_TESTS = 40
 // A workspace's own file: turbo --filter=[HEAD] finds the workspaces it touches. A shared one (e2e/,
 // tsconfig.base.json, biome.json…) belongs to no workspace, so the filter would select none.
 const WORKSPACE_FILE = /^(apps|packages|modules)\//
-// What every test of a workspace builds on without importing it as a source: its Vitest config, its
+// What every test of a workspace builds on without importing it as a source: its Vitest config (apps/web's is vite.config.ts), its
 // setup files, the shared test helpers, and its CSS, which tests read with fs (tokens.css), out of
 // the reach of Vitest --changed. A change there runs the workspace's whole suite.
 const SHARED_TEST_FILE =
-  /(^|\/)(vitest\.config\.[cm]?[jt]s|test\/setup\.[cm]?[jt]sx?)$|\/_shared\/testing\/|\.css$/
+  /(^|\/)(vite(st)?\.config\.[cm]?[jt]s|test\/setup\.[cm]?[jt]sx?)$|\/_shared\/testing\/|\.css$/
 
 /** Whether some file belongs to no workspace: every workspace builds on it. */
 export const isShared = (files) => files.some((file) => !WORKSPACE_FILE.test(file))

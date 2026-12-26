@@ -195,6 +195,7 @@ test('a shared test file (setup, Vitest config, _shared/testing, CSS) runs the w
   for (const file of [
     'packages/ui/src/styles/tokens.css',
     'modules/_core/vitest.config.ts',
+    'apps/web/vite.config.ts',
     'packages/ui/test/setup.ts',
     'apps/api/test/setup.ts',
     'modules/_core/src/app/web/_shared/testing/_shared/render-app.tsx',
