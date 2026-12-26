@@ -233,9 +233,10 @@ h2 {
   }
 }
 
-/* Motion is CSS only, tied to the scroll where it follows the page, and nothing moves with reduced motion:
-   every rule that moves something is inside this query, here and in each section. A section names its scroll
-   timeline --section. */
+/* Motion is CSS, tied to the scroll where it follows the page, and nothing moves with reduced motion: every
+   rule that moves something is inside this query, here and in each section. A section names its scroll
+   timeline --section. The ear tags' swing and the cursor's blink run by time instead, once, when the script
+   marks their section as seen (landing.script.ts). */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

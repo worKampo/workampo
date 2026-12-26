@@ -3,8 +3,9 @@ import { expect, type Page, test } from '@playwright/test'
 // Note 679: the landing's movements, on the compiled page. A minifier can write a rule the browser
 // refuses, and then the page stays still with no error (docs/adr/0087-theme-and-type-of-workampos-web.md).
 
-// The two that do not follow the scroll: the main button's, on hover, and the cover's letters, on load.
-const BY_TIME = ['button-swing', 'fall-into-line']
+// Those that do not follow the scroll: the main button's, on hover; the cover's letters, on load; the ear
+// tags' swing and the cursor's blink, when their section comes into view.
+const BY_TIME = ['button-swing', 'fall-into-line', 'tag-swing', 'cursor-blink']
 
 const motionOf = (page: Page) =>
   page.evaluate(() => {
@@ -41,3 +42,34 @@ test('the phone of the first section rises as the page goes down', async ({ page
 
   await expect.poll(moved).not.toBe(before)
 })
+
+// The animations of one section that run with the time, as their names.
+const runningByTime = (page: Page, section: string) =>
+  page.evaluate(
+    (selector) =>
+      document
+        .getAnimations()
+        .filter(({ timeline }) => timeline?.constructor.name === 'DocumentTimeline')
+        .filter(({ effect }) => (effect as KeyframeEffect).target?.closest(selector))
+        .map((animation) => (animation as CSSAnimation).animationName)
+        .filter((name) => name === 'tag-swing' || name === 'cursor-blink')
+        .sort(),
+    section,
+  )
+
+for (const { section, names } of [
+  { section: '.number', names: ['tag-swing'] },
+  { section: '.start', names: ['cursor-blink', 'tag-swing'] },
+]) {
+  test(`${section} moves once by time when it comes into view, and rests`, async ({ page }) => {
+    await page.goto('/es/')
+    expect(await runningByTime(page, section)).toEqual([])
+
+    await page.locator(section).scrollIntoViewIfNeeded()
+    await expect.poll(() => runningByTime(page, section)).toEqual(names)
+
+    // No more scrolling: the swing ends on its own, the blink (the longest) some 5 s later.
+    await expect.poll(() => runningByTime(page, section), { timeout: 10_000 }).toEqual([])
+    await expect(page.locator(`${section} .tag`)).toHaveCSS('rotate', 'none')
+  })
+}

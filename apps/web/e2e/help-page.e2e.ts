@@ -72,6 +72,32 @@ test('a copy refused after a good one keeps its notice', async ({ page, context 
   await expect(page.getByRole('status')).toContainText('No se ha podido copiar')
 })
 
+test('a second click before the first copy ends keeps its notice the whole time', async ({
+  page,
+}) => {
+  // Each copy ends when the test says, so the second click lands while the first is still copying.
+  await page.addInitScript(() => {
+    const ending: (() => void)[] = []
+    Object.assign(window, { endCopy: () => ending.shift()?.() })
+    navigator.clipboard.writeText = () => new Promise<void>((end) => ending.push(end))
+  })
+  await page.clock.install()
+  await page.goto('/es/docs/')
+  const copy = page.getByRole('button', { name: 'Copiar enlace' })
+  const endCopy = () =>
+    page.evaluate(() => (window as unknown as { endCopy: () => void }).endCopy())
+  await copy.click()
+  await copy.click()
+  await endCopy()
+  await page.clock.runFor(1500)
+  await endCopy()
+  await page.clock.runFor(1000)
+
+  await expect(page.getByRole('status')).toHaveText('Enlace copiado')
+  await page.clock.runFor(1500)
+  await expect(page.getByRole('status')).toHaveText('')
+})
+
 test('only the help’s home says its link is the current page', async ({ page }) => {
   const current = page.locator('a[aria-current="page"]')
   await page.goto('/es/docs/')

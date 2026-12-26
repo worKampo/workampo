@@ -82,35 +82,23 @@ const { start, cover } = Astro.props.t
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .tag {
-        animation: tag-swing linear both;
-        animation-timeline: --section;
-        animation-range: entry 55% exit 25%;
+    /* By time, once, when the script sees the section (landing.script.ts). */
+    .start:global(.seen) {
+      & .tag {
+        animation: tag-swing 2.6s ease-in-out;
       }
 
-      .cursor {
-        animation: cursor-blink steps(1) both;
-        animation-timeline: --section;
-        animation-range: entry 60% exit 40%;
+      & .cursor {
+        animation: cursor-blink 0.9s steps(1) 0.6s 5;
       }
     }
   }
 
   @keyframes cursor-blink {
-    0%,
-    20%,
-    40%,
-    60%,
-    80% {
+    0% {
       opacity: 1;
     }
-    10%,
-    30%,
-    50%,
-    70%,
-    90%,
-    100% {
+    50% {
       opacity: 0;
     }
   }

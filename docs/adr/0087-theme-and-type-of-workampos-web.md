@@ -29,3 +29,7 @@ The person approved this text on 2026-12-24 («Sí, aplícalo todo», [ticket 43
 - The fonts are served from our own domain, with no Google Fonts request.
 - Starlight uses the app's tokens and loses its own theme switch.
 - ADR-0105 becomes "partly replaced by ADR-0087" in the index, with a dated Update naming points 1, 6 and 7.
+
+## Updates
+
+- 2026-12-25 (the person, «Sí, como el prototipo», [note 679](https://github.com/worKampo/workampo/issues/679)): [ADR-0107](0107-landing-motion-by-time.md) replaces in part point **4**: the swing of the ear tags and the blink of the cursor are started by a script and run by time. The rest of point 4 stands.

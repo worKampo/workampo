@@ -11,12 +11,17 @@ const status = copy?.parentElement?.querySelector('[role="status"]')
 let clearing: number | undefined
 copy?.addEventListener('click', async () => {
   if (!status) return
-  // The last copy's notice is the one that stays: an earlier one's timer never clears it.
-  clearTimeout(clearing)
   const address = `${window.location.origin}${window.location.pathname}`
+  let copied = true
   try {
     await navigator.clipboard.writeText(address)
   } catch {
+    copied = false
+  }
+  // The last copy's notice is the one that stays: an earlier one's timer never clears it. Cleared after the
+  // copy, since a second click can come while the first one is still copying.
+  clearTimeout(clearing)
+  if (!copied) {
     // It stays on the page, with the address to select by hand.
     status.textContent = `${copy.dataset.refused} ${address}`
     return

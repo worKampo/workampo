@@ -114,7 +114,8 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0077](0077-database-engines-behind-the-repos.md) | Database engines behind the repos | accepted |
 | [ADR-0104](0104-how-editing-saves.md) | How editing saves: field by field, the save bar only to create or for a group, an image from its avatar, and risky actions as one line | accepted |
 | [ADR-0105](0105-visual-language.md) | Visual language: neutral chrome and ink accent, colour with a meaning, measures, fields, buttons, themes and marketing pages | accepted (consolidates ADR-0066, ADR-0070, ADR-0085 and ADR-0103; partly replaced by ADR-0087) |
-| [ADR-0087](0087-theme-and-type-of-workampos-web.md) | Theme and type of worKampo's web: the landing always dark with a look of its own, the other pages with the app's | accepted (replaces in part points 1, 6 and 7 of ADR-0105) |
+| [ADR-0087](0087-theme-and-type-of-workampos-web.md) | Theme and type of worKampo's web: the landing always dark with a look of its own, the other pages with the app's | accepted (replaces in part points 1, 6 and 7 of ADR-0105; partly replaced by ADR-0107) |
+| [ADR-0107](0107-landing-motion-by-time.md) | Two movements of the landing run by time: the ear tags' swing and the cursor's blink, started by a script | accepted (replaces in part point 4 of ADR-0087) |
 
 ## Archive
 
