@@ -4,7 +4,7 @@ import { entriesOf } from '../../history/history.test-support'
 import { setLeaving } from '../../members/_shared/members.test-support'
 import { northwindWithPeople } from '../../members/_shared/northwind.test-support'
 import { turnOff } from '../../members/list-members/list-members.test-support'
-import { insertUnit, ownCompany, rootOf } from '../../units/units.test-support'
+import { addMember, insertUnit, ownCompany, rootOf } from '../../units/units.test-support'
 import {
   age,
   type Caller,
@@ -183,6 +183,37 @@ describe('the emails that are not invited', () => {
     expect((await invitationsApi(asOwnerToken).cancel(first.id)).status).toBe(204)
     const second = await inviteOne(asOwnerToken, item)
     expect(second.id).not.toBe(first.id)
+  })
+
+  it('@id:companies-411-36 someone in another branch is refused with the reason, and nothing else of them', async () => {
+    const { asOwnerToken, asBeaToken, company, tree, luis } = await world()
+    const eva = await addMember(company, {
+      name: 'Eva',
+      roles: [{ role: 'member', unitId: tree.sedeSur.id }],
+    })
+    const elsewhere = await inviteOne(asOwnerToken, itemFor(tree.finanzas.id))
+    const member = await memberEmail(company, luis)
+    const leaving = await memberEmail(company, eva)
+    await setLeaving(company, eva.memberId)
+
+    for (const [email, code] of [
+      [member, 'companies.already_member'],
+      [leaving, 'companies.member_leaving'],
+      [elsewhere.email, 'companies.already_invited'],
+    ] as const) {
+      const response = await invitationsApi(asBeaToken).create([
+        { email, roleKey: 'member', unitId: tree.sedeNorte.id },
+      ])
+
+      expect(response.status).toBe(409)
+      const body = await response.json<{ errors: unknown }>()
+      expect(body).toMatchObject({ code })
+      expect(body.errors).toEqual([{ pointer: '/items/0/email', code }])
+      const told = JSON.stringify(body)
+      for (const secret of [email, 'Luis', 'Eva', 'Finanzas', 'Sede Sur', elsewhere.id])
+        expect(told).not.toContain(secret)
+    }
+    await expectProblem(await invitationsApi(asBeaToken).read(elsewhere.id), NOT_FOUND)
   })
 
   it('@id:companies-411-2 every email refused comes with its place, and the code is that of the first', async () => {

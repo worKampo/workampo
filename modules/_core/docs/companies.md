@@ -1596,6 +1596,14 @@ Rule: Quien puede invitar en una unidad invita a varias personas con un rol, tod
     Then se rechaza porque ya está invitada y no se crea ninguna invitación
     And después de cancelar la que tenía sí se la puede invitar
 
+  @id:companies-411-36
+  Example: Invitar a alguien que está en otra rama dice por qué no se puede, y nada más
+    Given soy Administrador solo de "Sede Norte", y "luis@northwind.example" es miembro solo en "Finanzas"
+    When lo invito a "Sede Norte"
+    Then ese email muestra que ya está en la empresa, sin su nombre ni dónde está, y no se crea ninguna invitación
+    And si aún está saliendo de la empresa o ya tiene una invitación en otra rama, dice eso
+    And en Equipo sigo sin verlo
+
   @id:companies-411-16
   Example: Los emails se comparan sin espacios ni mayúsculas, y la petición con uno que no vale se rechaza entera
     When pido invitar a " ANA@Northwind.example " o a algo que no es un email, o el mismo email dos veces
