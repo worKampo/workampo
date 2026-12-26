@@ -49,7 +49,9 @@ export function useTeamInvitations({
   })
   // Its row and its record go: it is cancelled, or it is no longer pending.
   const leave = ({ id, altKey }: Pick<Invited, 'id' | 'altKey'>) => {
-    if (shown.current === altKey) record.close()
+    // Its address may carry the id, or the code typed in another case.
+    const ref = shown.current?.toLowerCase()
+    if (ref && [id, altKey?.toLowerCase()].includes(ref)) record.close()
     kept.drop(id)
   }
   const renewal = useRenewal({

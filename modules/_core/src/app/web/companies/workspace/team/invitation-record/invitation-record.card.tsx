@@ -2,7 +2,6 @@ import { Button, CopyButton } from '@workampo/ui/actions'
 import { CardList, Text } from '@workampo/ui/content'
 import { useTranslation } from 'react-i18next'
 import type { Invitation } from '#app/use-cases/companies/invitations/read-invitation/read-invitation.hook'
-import { isInvitationExpired } from '#domain/companies/invitations/invitation-expiry/invitation-expiry'
 import { useCopy } from '../../../../_shared/copy/copy.hook'
 import { CardRow } from '../../../../_shared/layout/_shared/card-row'
 import { Hint } from '../../../../_shared/layout/_shared/hint'
@@ -11,6 +10,7 @@ import { Stack } from '../../../../_shared/layout/_shared/stack'
 import { RecordSection } from '../../../../_shared/record/_shared/record-section'
 import { mediumDate, timeAgo } from '../../../../_shared/short-date/short-date'
 import { DeadlineBadge } from '../_shared/deadline-badge/deadline-badge'
+import { useDeadline } from '../_shared/deadline-badge/deadline-badge.hook'
 import { Inviter } from '../_shared/inviter'
 
 // «Invitación»: who sent it, when, and how long its link has left. An expired link is not copied: it only gets a new one.
@@ -29,7 +29,8 @@ export function InvitationCard({
   const { copyText } = useCopy()
   const now = new Date()
   const sent = new Date(createdAt)
-  const live = link !== null && !isInvitationExpired(expiresAt, now) ? link : null
+  const { state } = useDeadline(expiresAt)
+  const live = state === 'expired' ? null : link
 
   return (
     <RecordSection title={t('invitation.title')}>

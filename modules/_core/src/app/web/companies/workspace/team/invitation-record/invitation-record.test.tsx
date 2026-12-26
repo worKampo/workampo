@@ -214,4 +214,43 @@ describe('the record of an invitation', () => {
     expect(await screen.findByText(/^Esta invitación ya no está pendiente/)).toBeTruthy()
     expect(router.state.location.search).toMatchObject({ invitation: 'code-tom' })
   })
+
+  it('opened while it is being renewed from its row, it is read all the same', async () => {
+    clipboard()
+    const [renewed, first] = [Promise.withResolvers<Response>(), Promise.withResolvers<Response>()]
+    let reads = 0
+    renderApp({
+      path: '/c/northwind/team',
+      answer: teamApi({
+        items: [INVITED],
+        invitations: (path) => {
+          if (path.endsWith('/renew')) return renewed.promise
+          reads += 1
+          return reads === 1 ? first.promise : Response.json(invitationOf('eva'))
+        },
+      }),
+    })
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Acciones de eva@example.com' }),
+    )
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Renovar enlace' }))
+    await userEvent.click(screen.getByRole('link', { name: 'eva@example.com' }))
+    const record = within(await screen.findByRole('dialog', { name: 'eva@example.com' }))
+    await waitFor(() => expect(reads).toBe(1))
+
+    renewed.resolve(Response.json(invitationOf('eva')))
+
+    expect(await record.findByText('Caduca en 7 días')).toBeTruthy()
+  })
+
+  it('its link stops being offered as it expires with the record open', async () => {
+    const soon = new Date(Date.now() + 1500).toISOString()
+    const { record } = await openRecord(() =>
+      Response.json(invitationOf('eva', { expiresAt: soon })),
+    )
+    expect(await record.findByRole('button', { name: 'Copiar enlace de invitación' })).toBeTruthy()
+
+    expect(await record.findByText('Caducada')).toBeTruthy()
+    expect(record.queryByRole('button', { name: 'Copiar enlace de invitación' })).toBeNull()
+  })
 })

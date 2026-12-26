@@ -22,7 +22,12 @@ export function useRenewInvitations(slug: string) {
         // A read on its way may bring the link that no longer works.
         await queryClient.cancelQueries({ queryKey })
         // Only the record already read: a link nobody looks at is not kept.
-        queryClient.setQueryData<typeof invitation>(queryKey, (read) => read && invitation)
+        const read = queryClient.setQueryData<typeof invitation>(
+          queryKey,
+          (last) => last && invitation,
+        )
+        // Its first read was the one cancelled: it begins again.
+        if (!read) void queryClient.invalidateQueries({ queryKey })
       }
       // One whose answer was lost may be renewed all the same, so its record asks which link it has now.
       if (refused.some(({ why }) => why !== 'gone'))
