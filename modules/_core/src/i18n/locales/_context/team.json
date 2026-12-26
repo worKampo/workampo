@@ -1,0 +1,27 @@
+{
+  "page": {
+    "_screen": "Empresa › Equipo, the page with the people of the company and their accesses, read-only."
+  },
+  "list": {
+    "_screen": "The table: its column headers (short), the nouns that count rows («12 miembros») and the figures over it.",
+    "noun_all": "The view the table opens in.",
+    "no_access": "In the column «Acceso» and in the filter «Rol»: someone of the company with no access on any active unit.",
+    "whole_company": "Where an access is, when it is on the company itself.",
+    "more_accesses_one": "Tooltip of «+1», beside the unit of the person's strongest access.",
+    "members": "A figure: how many people there are.",
+    "managers": "A figure and a view: the people with one of those two roles."
+  },
+  "filters": {
+    "_screen": "The filters: each one's name and what it says when nothing is chosen.",
+    "any_unit": "Nothing chosen in «Unidad» (feminine).",
+    "other_unit": "A chosen unit the page has no name for."
+  },
+  "record": {
+    "_screen": "The drawer with a person of the company: when they joined, their accesses and the way to their history.",
+    "title": "The drawer's title while the person's name is not known.",
+    "joined": "Label over the date they joined the company.",
+    "covered": "Under an access that adds nothing: {{role}} in {{unit}}, above it, already gives the same or more.",
+    "own_help": "Under the accesses, in the reader's own record.",
+    "sum_help": "Under the accesses of anyone else."
+  }
+}

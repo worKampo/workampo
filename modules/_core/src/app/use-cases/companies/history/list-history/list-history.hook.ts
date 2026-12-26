@@ -8,9 +8,9 @@ import {
 import { useEffect } from 'react'
 import type { ApiClient } from '../../../_shared/api-client'
 import { useApiClient } from '../../../_shared/api-client-context'
-import { ApiError } from '../../../_shared/api-error/api-error'
 import { type HistoryRequest, listHistory } from '../../_api/history.api'
 import { historyQueryKey, historyQueryKeys } from '../../_api/history-query-keys'
+import { isForbidden } from '../../_shared/forbidden'
 
 // How long an answer of the API holds without asking again.
 const FRESH_MS = 5000
@@ -32,9 +32,6 @@ export function historyQueryOptions(client: ApiClient, { slug, request }: Asked)
     refetchOnWindowFocus: false,
   })
 }
-
-export const isForbidden = (error: unknown): boolean =>
-  error instanceof ApiError && error.status === 403
 
 export function useHistory(asked: Asked) {
   const { slug, request } = asked

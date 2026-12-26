@@ -112,9 +112,9 @@ export function useNewCompanyPage({
     const { errors } = form.formState
 
     return {
-      name: errors.name && ('companies:new_company.name_required' as const),
+      name: errors.name && ('creation:new_company.name_required' as const),
       // A slug that is there but wrong shows as the slug status, after the check's pause.
-      slug: errors.slug && !slug ? ('companies:new_company.url_required' as const) : undefined,
+      slug: errors.slug && !slug ? ('creation:new_company.url_required' as const) : undefined,
       defaultLanguage: errors.defaultLanguage && errorKey('companies.invalid_request'),
       userName: errors.userName && errorKey('companies.user_name_required'),
     }

@@ -90,13 +90,14 @@ describe('helpHref', () => {
 })
 
 describe('appHelpKeys', () => {
-  it('@id:companies-359-10 E10 the app of today has five keys: no login, no root, no not-found splat', () => {
+  it('@id:companies-359-10 E10 the app of today has six keys: no login, no root, no not-found splat', () => {
     expect(appHelpKeys(routeTree)).toEqual([
       'companies',
       'companies/new',
       'history',
       'home',
       'structure',
+      'team',
     ])
   })
 

@@ -444,7 +444,7 @@ Rule: «Sobre worKampo» dice qué versión de la web tiene cargada el navegador
     Then veo un aviso de error de la app que dice "No se ha podido copiar. Selecciona la versión y cópiala."
     And el menú sigue abierto con la versión "3fa9c1e07b2d" como texto que puedo seleccionar
 
-@wip(#410)
+@issue(#410)
 Rule: Arriba del menú van Inicio y las herramientas, y Empresa solo sale a quien tiene algo dentro
 
   @id:companies-446-1
@@ -1260,8 +1260,9 @@ Rule: La lista de unidades se busca y se filtra por si tienen administrador, ens
     Then veo "Almacén Norte" y "Almacén Sur" con las unidades que las contienen
     And con el filtro "Sin administrador" veo solo las unidades activas sin administrador en ellas ni más arriba, sin contar los de toda la empresa
 
-@wip(#410)
+@issue(#410)
 Rule: La pestaña «Accesos» de una unidad dice quién tiene acceso solo en ella y a quién le viene de más arriba
+# De quien llega de más arriba sin ningún acceso en lo que administra quien mira se ven el nombre y el rol, sin ficha ni tarjeta: su ficha es un 404. Lo decide el servidor.
 
   @id:companies-73-22
   Example: Quién tiene acceso solo aquí y quién por una unidad de más arriba
@@ -1462,7 +1463,7 @@ Rule: Los listados de personas y accesos solo traen los de mis ramas
     Then solo vienen los de "Sede Norte" y lo que tiene dentro
     And la suite de aislamiento cubre las ramas: ningún registro de "Sede Sur" o "Finanzas" llega por ninguna ruta
 
-@wip(#410)
+@issue(#410)
 Rule: Empresa › Equipo enseña a las personas con su acceso a quien puede verlas en alguna unidad; al resto no le sale en el menú y su dirección le da la 403
 # `/c/<slug>/team`. La entrada sale a los propietarios y a los administradores, también a quien solo administra una unidad. La paleta de comandos, cuando exista, saca sus entradas de la misma lista que el menú.
 # Columnas: Persona y Acceso, en dos líneas: la unidad arriba, con «+N» si tiene más accesos, y el rol debajo. Se enseña el rol más fuerte (Propietario, Administrador, Miembro, Lector) y, a igual rol, el de la unidad más cercana a la empresa; un acceso en la empresa entera dice «Toda la empresa». Un acceso en una unidad desactivada no cuenta.
@@ -1497,7 +1498,7 @@ Rule: Empresa › Equipo enseña a las personas con su acceso a quien puede verl
     When busco "ALVARO"
     Then veo a "Álvaro"
 
-@wip(#410)
+@issue(#410)
 Rule: La ficha de una persona en Equipo dice su acceso, en solo lectura
 # Va en la dirección (`?member=`). Email, «Se unió» y «Accesos»: los 5 primeros y «Ver N más». Quién la invitó llega con las invitaciones (#411).
 
@@ -1508,7 +1509,13 @@ Rule: La ficha de una persona en Equipo dice su acceso, en solo lectura
     Then se abre su ficha con su email y cuándo se unió
     And su nombre, su foto, su email y su idioma no se pueden editar
 
-@wip(#410)
+  @id:companies-410-5
+  Example: La ficha del propietario dice dónde se pasa la propiedad
+    Given abro la ficha del propietario
+    Then sus accesos se ven en solo lectura
+    And dice "La propiedad se pasa a otra persona desde Empresa › Ajustes"
+
+@issue(#410)
 Rule: Quien solo administra una unidad ve en Equipo a las personas de su rama y solo sus accesos de ahí; el resto no existe para él
 # Vale para la lista, las cifras, la búsqueda, los filtros, la ficha y la tarjeta de persona, y lo decide el servidor.
 
@@ -1533,10 +1540,16 @@ Rule: Quien solo administra una unidad ve en Equipo a las personas de su rama y 
     When pido Equipo filtrado por "Finanzas", por una unidad de otra empresa o por una que no existe
     Then recibo la misma lista vacía, sin saber si la unidad existe
 
-@wip(#410)
+@issue(#410)
 Rule: De la ficha de una persona se va a su historial, y la ficha se cierra si la persona deja de verse
 # «Ver su historial» solo sale a los propietarios y a los administradores de toda la empresa.
 # Abrir por su dirección la ficha de alguien que no veo enseña la 404 dentro del drawer.
+
+  @id:companies-410-7
+  Example: Ver su historial
+    Given la ficha de Aisha Bello en Equipo
+    When pulso "Ver su historial"
+    Then veo Empresa › Historial filtrado por Aisha Bello, y puedo quitar ese filtro
 
   @id:companies-410-8
   Example: Quitan a la persona con su ficha abierta
@@ -1821,7 +1834,7 @@ Rule: Un enlace a una entrada que no existe, o que es de otra empresa, enseña e
     When abro un enlace a una entrada que no existe, o a una de otra empresa
     Then la ficha muestra que no existe (404)
 
-@wip(#410)
+@issue(#410)
 Rule: El avatar de una persona abre su tarjeta de resumen
 # En «Quién» y «Sobre», en la tabla y en la ficha, y en «Consecuencias»: al pasar el ratón, con un clic o con el teclado. Esc la cierra y devuelve el foco.
 # Nombre, sus roles y dónde, estado (Activo o Desactivado) y su email con copiar. El email y los roles solo llegan a quien puede ver a esa persona, y solo los de quien sigue en la empresa: quien solo administra una unidad los recibe de las personas de su rama, con los roles que tienen en ella.
@@ -1848,6 +1861,12 @@ Rule: El avatar de una persona abre su tarjeta de resumen
     When un administrador de "Northwind" pide su resumen por la API
     Then recibe 404, sin su nombre ni su email
     And un Miembro de "Northwind" recibe 403 pida a quien pida
+
+  @id:companies-410-11
+  Example: De la tarjeta a la ficha en Equipo
+    Given estoy en Empresa › Historial y abro la tarjeta de "Ana"
+    When pulso "Ver en Equipo"
+    Then se abre la ficha de Ana en Empresa › Equipo
 
 @issue(#597)
 Rule: El historial se filtra por periodo, área, acción, quién lo hizo, sobre quién o qué y dónde, y los filtros van en la dirección

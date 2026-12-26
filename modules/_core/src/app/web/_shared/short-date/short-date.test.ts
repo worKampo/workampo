@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { exactDateTime, shortDateTime, timeAgo } from './short-date'
+import { exactDateTime, mediumDate, shortDateTime, timeAgo } from './short-date'
 
 // Ticket #462. Local dates: the texts are in the time zone of whoever looks.
 const NOW = new Date(2026, 11, 13, 12, 0, 0)
@@ -36,4 +36,8 @@ it('#596 the time gone by, in its largest whole unit', () => {
   expect(ago(new Date(2025, 5, 1), 'en')).toBe('1 year ago')
   // The clock of whoever looks may be behind.
   expect(ago(new Date(2026, 11, 13, 12, 5))).toBe('Hace 0 minutos')
+})
+
+it('#410 the day alone always says its year', () => {
+  expect(mediumDate(new Date(2026, 2, 2, 1, 0), 'es')).toBe('2 mar 2026')
 })

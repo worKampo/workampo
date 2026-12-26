@@ -88,6 +88,7 @@
   },
   "person": {
     "card": "Resum de {{name}}",
+    "see_in_team": "Veure a Equip",
     "loading": "S’estan carregant les seves dades",
     "load_error": "No s’han pogut carregar les seves dades.",
     "gone": "Tret de l’empresa",

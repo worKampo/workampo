@@ -346,7 +346,7 @@ A list of what happened to a record, the same on the web and on the phone (the p
 | Numbers | Right aligned, `--text`, tabular |
 | Person cell | Avatar + name (weight 500 `--text`) + secondary line (12/16 `--text-2`); the name links to the record |
 | Row | The whole row opens the record's drawer, with hover; the name stays the link, for keyboard and new tab (ticket 209), without underline on hover: any text that opens the same as its row or card is not underlined, one that leads elsewhere or sits inside a record is (note 664). The row, or the card, of the record that is open stays in `--muted` with `aria-current="true"`: `openId` of `DataList` (ticket 596) |
-| Actions column | 56 wide, a quiet small icon button `aria-label="Actions for {name}"` opening a menu; header text visually hidden |
+| Actions column | 56 wide, a quiet small icon button `aria-label="Actions for {name}"` opening a menu; header text visually hidden; on touch, at the end of the card. It is the last column and is never sorted, hidden nor counted by a view: a list gives it as `actions` of its config |
 | Selection | First column with checkboxes; the header one is named «Seleccionar todos», with the tooltip «Quitar selección» while rows are chosen. On touch each checkbox has a 44 px touch area (ticket 209) |
 | Card list (touch) | `<ul>`, `--surface`, 1 px `--card-border`, radius 8; each `<li>` padding 12: checkbox, avatar + name line, then badges and meta, row actions as a `…` icon button. The whole card opens the record (ticket 209) |
 

@@ -10,6 +10,9 @@ import {
   valid,
 } from '../creation/create-company/create-company.test-support'
 import { markOf } from './units.preview-mark.test-support'
+import type { Person as AccessPerson } from './units.unit-people.logic'
+
+export type { AccessPerson }
 
 // Ticket #73: the units API (`/api/t/:slug/units`) as a browser calls it, and the shard rows its tests start
 // from. Units and the roles on them are written straight into the shard: no screen gives roles yet.
@@ -43,18 +46,9 @@ export type UnitsPage = {
   scope: { manageAnywhere: boolean; branch: { id: string; name: string } | null }
 }
 
-export type AccessPerson = {
-  memberId: string
-  name: string | null
-  email: string
-  code: string | null
-  avatarKey: string | null
-  role: string
-}
-
 export type UnitAccess = {
   here: AccessPerson[]
-  above: { person: AccessPerson; via: { id: string; name: string } }[]
+  above: { person: AccessPerson; via: { id: string; name: string }; isSeen: boolean }[]
 }
 
 // A new account that creates a company and owns it.

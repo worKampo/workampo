@@ -1,7 +1,5 @@
-import {
-  historyQueryOptions,
-  isForbidden,
-} from '#app/use-cases/companies/history/list-history/list-history.hook'
+import { isForbidden } from '#app/use-cases/companies/_shared/forbidden'
+import { historyQueryOptions } from '#app/use-cases/companies/history/list-history/list-history.hook'
 import { viewsQueryOptions } from '#app/use-cases/companies/views/list-views/list-views.hook'
 import type { RouterContext } from '../../../_shared/router/_shared/root-route'
 import { listViewsOf, openingSearch } from '../_shared/saved-views/saved-views.hook'

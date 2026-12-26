@@ -1,0 +1,59 @@
+{
+  "page": {
+    "title": "Equip",
+    "load_error": "No s’ha pogut carregar la llista de membres.",
+    "load_error_detail": "Les teves dades estan segures; només ha fallat aquesta vista."
+  },
+  "list": {
+    "noun_singular": "membre",
+    "noun_plural": "membres",
+    "noun_none": "Cap membre coincideix",
+    "noun_all": "Tots els membres",
+    "empty_text": "Prova amb una altra cerca o treu els filtres per veure tothom a {{company}}.",
+    "search": "Cerca membres",
+    "search_placeholder": "Cerca per nom o correu",
+    "person": "Persona",
+    "access": "Accés",
+    "no_access": "Sense accés",
+    "whole_company": "Tota l’empresa",
+    "more_accesses_one": "{{count}} accés més",
+    "more_accesses_other": "{{count}} accessos més",
+    "members": "Membres",
+    "managers": "Propietaris i administradors",
+    "actions": "Accions",
+    "actions_of": "Accions de {{name}}",
+    "copy_email": "Copia el correu",
+    "email_copied": "Correu copiat"
+  },
+  "filters": {
+    "role": "Rol",
+    "unit": "Unitat",
+    "any_unit": "Totes",
+    "search_unit": "Cerca una unitat",
+    "other_unit": "Una altra unitat"
+  },
+  "record": {
+    "title": "Membre",
+    "loading": "S’està carregant la fitxa",
+    "load_error": "No s’ha pogut carregar la fitxa.",
+    "joined": "S’hi va unir",
+    "accesses": "Accessos",
+    "units_error": "No s’han pogut carregar les unitats.",
+    "units_error_detail": "Els accessos són aquests, però falta on és cada unitat.",
+    "see_more": "Mostra’n {{count}} més",
+    "owner_note": "Tot, també passar la propietat i esborrar l’empresa.",
+    "covered": "Ja ho cobreix {{role}} a <name>{{unit}}</name>.",
+    "the_company": "tota l’empresa",
+    "in_company": "A tota l’empresa.",
+    "only_here": "Només en aquesta unitat.",
+    "inside_one": "També a la unitat que té a dins.",
+    "inside_other": "També a les {{count}} unitats que té a dins.",
+    "owner_help": "La propietat es passa a una altra persona des d’Empresa › Configuració.",
+    "own_help": "Els teus accessos els canvia una altra persona amb permís: ningú canvia els seus.",
+    "sum_help": "Si en té diversos, val la suma. Cada canvi queda a Empresa › Historial.",
+    "none": "No té accés a cap unitat activa.",
+    "history": "Historial",
+    "history_text": "Els canvis que l’afecten: accessos, invitacions i sortides.",
+    "see_history": "Veure el seu historial"
+  }
+}

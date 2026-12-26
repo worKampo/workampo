@@ -1,0 +1,179 @@
+// @vitest-environment-options {"jsdom":{"url":"https://app.test/"}}
+import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { initI18n } from '../../../../_shared/i18n/i18n'
+import { problem, renderApp } from '../../../../_shared/testing/_shared/render-app'
+import { warmAppBeforeAll } from '../../../../_shared/testing/_shared/warm-app'
+import { ALMACEN, NORTE, notMember, recordOf, teamApi } from '../team.page.test-support'
+
+// Ticket #410: the record of a person in Empresa › Equipo.
+
+configure({ asyncUtilTimeout: 5000 })
+
+beforeAll(async () => {
+  await initI18n(['es-ES'])
+})
+
+warmAppBeforeAll()
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+type Options = NonNullable<Parameters<typeof teamApi>[0]>
+
+async function openRecord(
+  name: string,
+  { id = `u-${name}`, ...options }: Options & { id?: string },
+) {
+  const rendered = renderApp({
+    path: `/c/northwind/team?member=${id}`,
+    answer: teamApi(options),
+  })
+
+  return { ...rendered, record: within(await screen.findByRole('dialog', { name })) }
+}
+
+describe('the record of a person', () => {
+  it('@id:companies-410-4 the whole row opens it, with the email, when they joined and nothing to edit', async () => {
+    const { router } = renderApp({
+      path: '/c/northwind/team',
+      answer: teamApi({ people: { 'u-Ana': () => Response.json(recordOf('Ana')) } }),
+    })
+    await userEvent.click(await screen.findByText('Administrador'))
+
+    const dialog = await screen.findByRole('dialog', { name: 'Ana' })
+    const record = within(dialog)
+    expect(await record.findByText('Se unió')).toBeTruthy()
+    expect(record.getByText('ana@example.com')).toBeTruthy()
+    expect(dialog.querySelector('time')?.dateTime).toBe('2026-11-28T09:30:15.000Z')
+    expect(record.queryByRole('textbox')).toBeNull()
+    expect(record.queryByRole('combobox')).toBeNull()
+    expect(router.state.location.search).toMatchObject({ member: 'u-Ana' })
+  })
+
+  it('@id:companies-410-5 the one of the owner says where the ownership is passed on', async () => {
+    const root = { id: 'root', name: 'Northwind Logistics', isRoot: true }
+    const lucia = recordOf('Lucía', { roles: [{ roleKey: 'owner', unit: root }] })
+    const { record } = await openRecord('Lucía', {
+      id: 'u-Lucia',
+      people: { 'u-Lucia': () => Response.json(lucia) },
+    })
+
+    expect(await record.findByText('Toda la empresa')).toBeTruthy()
+    expect(record.getByText('Propietario')).toBeTruthy()
+    expect(
+      record.getByText('La propiedad se pasa a otra persona desde Empresa › Ajustes.'),
+    ).toBeTruthy()
+  })
+
+  it('each access says where, down from the company, and whether another one covers it', async () => {
+    const roles = [
+      { roleKey: 'admin', unit: NORTE },
+      { roleKey: 'viewer', unit: ALMACEN },
+    ]
+    const { record } = await openRecord('Ana', {
+      people: { 'u-Ana': () => Response.json(recordOf('Ana', { roles })) },
+    })
+
+    expect(await record.findByText('Sede Norte › Almacén Norte')).toBeTruthy()
+    const notes = record.getAllByRole('listitem').map((item) => item.textContent)
+    expect(notes[0]).toContain('También en la unidad que tiene dentro.')
+    expect(notes[1]).toContain('Ya lo cubre Administrador en Sede Norte.')
+  })
+
+  it('@id:companies-410-7 «Ver su historial» goes to the history of the person', async () => {
+    const { record } = await openRecord('Ana', {
+      people: { 'u-Ana': () => Response.json(recordOf('Ana')) },
+    })
+
+    const link = await record.findByRole('link', { name: 'Ver su historial' })
+    expect(link.getAttribute('href')).toBe('/c/northwind/history?about=u-Ana')
+  })
+
+  it('@id:companies-410-6 who administers only a unit has no way to the history', async () => {
+    const { record } = await openRecord('Ana', {
+      role: null,
+      manages: ['norte'],
+      people: { 'u-Ana': () => Response.json(recordOf('Ana')) },
+    })
+
+    expect(await record.findByText('Se unió')).toBeTruthy()
+    expect(record.queryByRole('link', { name: 'Ver su historial' })).toBeNull()
+  })
+
+  it('a failure is of the record alone and can be tried again', async () => {
+    let fails = true
+    const { record } = await openRecord('Ana', {
+      people: {
+        'u-Ana': () =>
+          fails ? problem({ status: 400, code: 'api.x' }) : Response.json(recordOf('Ana')),
+      },
+    })
+    expect(await record.findByText('No se ha podido cargar la ficha.')).toBeTruthy()
+    fails = false
+
+    await userEvent.click(record.getByRole('button', { name: 'Reintentar' }))
+
+    expect(await record.findByText('Se unió')).toBeTruthy()
+  })
+
+  describe('without the units', () => {
+    const inAlmacen = recordOf('Ana', { roles: [{ roleKey: 'member', unit: ALMACEN }] })
+    const people = { 'u-Ana': () => Response.json(inAlmacen) }
+
+    it('keeps the accesses, says so and can ask for them again', async () => {
+      let fails = true
+      const { record } = await openRecord('Ana', {
+        people,
+        units: () => (fails ? problem({ status: 400, code: 'api.x' }) : undefined),
+      })
+      expect(await record.findByText('No se han podido cargar las unidades.')).toBeTruthy()
+      expect(record.getByText('Almacén Norte')).toBeTruthy()
+      fails = false
+
+      await userEvent.click(record.getByRole('button', { name: 'Reintentar' }))
+
+      expect(await record.findByText('Sede Norte › Almacén Norte')).toBeTruthy()
+      expect(record.queryByText('No se han podido cargar las unidades.')).toBeNull()
+    })
+
+    // A 500 is tried again for some seconds.
+    it('does not wait for them to open', async () => {
+      const units = () => problem({ status: 500, code: 'api.unexpected' })
+      const { record } = await openRecord('Ana', { people, units })
+
+      expect(await record.findByText('Almacén Norte')).toBeTruthy()
+    })
+  })
+
+  it('@id:companies-410-6 a link to someone the reader does not see says that nothing was found', async () => {
+    renderApp({ path: '/c/northwind/team?member=u-Carla', answer: teamApi() })
+
+    const dialog = await screen.findByRole('dialog', { name: 'Miembro' })
+    expect(await within(dialog).findByText('Error 404')).toBeTruthy()
+    expect(dialog.textContent).not.toContain('Carla')
+  })
+
+  it('@id:companies-410-8 it closes when the reader stops seeing the person, and the list is asked again', async () => {
+    let isThere = true
+    const asked: URLSearchParams[] = []
+    const { router, record } = await openRecord('Ana', {
+      asked,
+      people: { 'u-Ana': () => (isThere ? Response.json(recordOf('Ana')) : notMember()) },
+    })
+    await record.findByText('Se unió')
+    const before = asked.length
+    isThere = false
+
+    document.dispatchEvent(new Event('visibilitychange', { bubbles: true }))
+
+    await waitFor(() => expect(router.state.location.search).not.toHaveProperty('member'))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(screen.queryByText('Error 404')).toBeNull()
+    expect(asked.length).toBeGreaterThan(before)
+  })
+})

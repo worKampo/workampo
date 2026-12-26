@@ -54,6 +54,7 @@
     "suspended": "Badge of a person whose access to the company is turned off.",
     "role_in": "A role and the unit where they have it: «Administrador · Sede Norte».",
     "whole_company": "In the place of the unit in `role_in`: the role is for all of the company. Lower case.",
+    "see_in_team": "Link to the person’s record in Equipo, the page of the company’s people.",
     "email_copied": "Toast after `copy_email`."
   },
   "record": {

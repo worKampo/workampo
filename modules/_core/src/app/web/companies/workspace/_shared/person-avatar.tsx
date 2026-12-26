@@ -7,19 +7,26 @@ import { usePersonSummary } from '#app/use-cases/companies/members/person-summar
 import { useCopy } from '../../../_shared/copy/copy.hook'
 import { Badge } from '../../../_shared/layout/_shared/badge'
 import { LineSkeleton } from '../../../_shared/layout/_shared/line-skeleton'
+import { RecordLink } from '../../../_shared/record/_shared/record-link'
 import { personText } from './history-names'
 
 const companyRoute = getRouteApi('/c/$slug')
 
 // A person's avatar, which opens who they are. A deleted account has no one behind to tell of.
-export function PersonAvatar({ person }: { person: HistoryPerson }) {
+export function PersonAvatar({
+  person,
+  size = 'md',
+}: {
+  person: HistoryPerson
+  size?: 'md' | 'lg'
+}) {
   const { t } = useTranslation('history')
   const name = personText(t, person)
   const avatarName = person.name ?? undefined
-  if (person.state === 'deleted') return <Avatar kind="person" name={avatarName} />
+  if (person.state === 'deleted') return <Avatar kind="person" name={avatarName} size={size} />
 
   return (
-    <PersonCard name={avatarName} label={t('person.card', { name })}>
+    <PersonCard name={avatarName} size={size} label={t('person.card', { name })}>
       {person.state === 'left' ? (
         <GoneSummary person={person} />
       ) : (
@@ -91,6 +98,16 @@ function MemberSummary({ person }: { person: HistoryPerson }) {
         copyLabel: t('person.copy_email'),
         onCopy: () => void copyText(data.email, t('person.email_copied')),
       }}
+      // Whoever may read this may open them in Equipo.
+      footer={
+        <RecordLink
+          to="/c/$slug/team"
+          params={{ slug }}
+          search={{ member: person.userId } as never}
+        >
+          {t('person.see_in_team')}
+        </RecordLink>
+      }
     />
   )
 }

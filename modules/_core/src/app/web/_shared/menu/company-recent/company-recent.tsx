@@ -6,7 +6,7 @@ import { CoreMenuIcons } from '../_shared/core-menu-icons'
 import { type MenuPage, pageAt } from '../_shared/menu-pages'
 import {
   type CompanyEntry,
-  type CompanyRole,
+  type CompanyViewer,
   useCompanyPages,
 } from '../company-section/company-section'
 
@@ -19,18 +19,18 @@ type Row = { id: string; href: string; label: string; open: () => void }
 // a record or a drawer inside a page counts as the page. Kept in the browser, per area, company and person.
 function useCompanyRecent({
   slug,
-  role,
+  viewer,
   scope,
   entries,
 }: {
   slug: string
-  role: CompanyRole
+  viewer: CompanyViewer
   scope: string
   entries?: CompanyEntry[] | undefined
 }): Row[] {
   const router = useRouter()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
-  const pages = useCompanyPages(role, entries)
+  const pages = useCompanyPages(viewer, entries)
   const { ids, visit } = useRecentPages(scope)
 
   const hrefOf = (to: string) => router.buildLocation({ to, params: { slug } }).href
@@ -62,14 +62,14 @@ function useCompanyRecent({
 // side menu each have one; the second reads what the first wrote.
 export function CompanyRecent({
   slug,
-  role,
+  viewer,
   scope,
   entries,
   open,
   onOpenChange,
 }: {
   slug: string
-  role: CompanyRole
+  viewer: CompanyViewer
   scope: string
   entries?: CompanyEntry[] | undefined
   /** What the person decided about the fold; `undefined` is open. */
@@ -77,7 +77,7 @@ export function CompanyRecent({
   onOpenChange?: (open: boolean) => void
 }) {
   const { t } = useTranslation('companies')
-  const rows = useCompanyRecent({ slug, role, scope, entries })
+  const rows = useCompanyRecent({ slug, viewer, scope, entries })
 
   return (
     <RecentSection

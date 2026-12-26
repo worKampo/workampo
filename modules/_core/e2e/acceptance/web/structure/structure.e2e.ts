@@ -384,8 +384,7 @@ test('@id:companies-73-22 the «Accesos» tab of Sede Norte shows who has an acc
   // Ana owns the whole company: she reaches Sede Norte through it.
   await expect(panel).toContainText('Ana')
   await expect(panel).toContainText('Northwind Logistics')
-  await expect(panel.getByRole('button', { name: /Gestionar/ })).toHaveCount(0)
-  await expect(panel.getByRole('link', { name: /Gestionar/ })).toHaveCount(0)
+  await expect(panel.getByRole('link', { name: 'Gestionar los accesos en Equipo' })).toBeVisible()
 
   await panel.getByRole('button', { name: 'Ver 2 más' }).click()
   for (const name of PEOPLE) await expect(panel.getByText(name, { exact: true })).toBeVisible()

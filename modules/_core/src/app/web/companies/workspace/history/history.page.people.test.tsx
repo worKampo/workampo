@@ -67,6 +67,17 @@ describe('the card of a person of the history', () => {
     expect(router.state.location.search).not.toHaveProperty('entry')
   })
 
+  it('@id:companies-410-11 «Ver en Equipo» goes to their record; who may not see them does not have it', async () => {
+    const seen = await openCard({ people: { 'u-Luis': AISHA } })
+    const link = await within(seen.card).findByRole('link', { name: 'Ver en Equipo' })
+    expect(link.getAttribute('href')).toBe('/c/northwind/team?member=u-Luis')
+    cleanup()
+
+    const unseen = await openCard({ people: { 'u-Luis': forbidden } })
+    await waitFor(() => expect(within(unseen.card).queryByRole('status')).toBeNull())
+    expect(within(unseen.card).queryByRole('link')).toBeNull()
+  })
+
   it('whoever may not see the people gets the name alone, with no notice', async () => {
     const { card } = await openCard({ people: { 'u-Luis': forbidden } })
 

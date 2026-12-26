@@ -88,6 +88,7 @@
   },
   "person": {
     "card": "Summary of {{name}}",
+    "see_in_team": "See in Team",
     "loading": "Loading their details",
     "load_error": "Their details could not be loaded.",
     "gone": "Removed",

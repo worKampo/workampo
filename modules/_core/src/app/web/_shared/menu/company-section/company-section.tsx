@@ -6,32 +6,37 @@ import type { useCompanyContext } from '#app/use-cases/companies/workspace/read-
 import { CoreMenuIcons } from '../_shared/core-menu-icons'
 import type { MenuPage } from '../_shared/menu-pages'
 
-export type CompanyRole = NonNullable<ReturnType<typeof useCompanyContext>['data']>['role']
+type CompanyContext = NonNullable<ReturnType<typeof useCompanyContext>['data']>
+
+// What the company's context says of the person looking: all a page needs to know whether it opens for them.
+export type CompanyViewer = Pick<CompanyContext, 'role' | 'seesPeople'>
 
 // A page of the «Empresa» section. `label` is a key of the `companies` texts; `to` is a path of the
-// company (`/c/$slug/...`); `canOpen` says which roles see it. `recentLabel` is its key for «Recientes» when
+// company (`/c/$slug/...`); `canOpen` says who sees it. `recentLabel` is its key for «Recientes» when
 // `label` needs the section to be told apart («Ajustes» -> «Ajustes de Empresa»).
 export type CompanyEntry = {
   key: string
   label: ParseKeys<'companies'>
   recentLabel?: ParseKeys<'companies'>
   to: string
-  canOpen: (role: CompanyRole) => boolean
+  canOpen: (viewer: CompanyViewer) => boolean
 }
 
 // The section's order, fixed here: each page's ticket adds its entry in this position and no other.
-// Ajustes, Estructura, Equipo, Roles, Historial, then (after the MVP) Página pública.
+// Estructura, Equipo, Roles, Historial, Página pública, Facturación and Ajustes last. Whatever else offers the pages
+// of the section («Recientes», a command palette when there is one) takes them from here, never a list of its own.
 const COMPANY_ENTRY_ORDER = [
-  'settings',
   'structure',
   'team',
   'roles',
   'history',
   'public-page',
+  'billing',
+  'settings',
 ] as const
 
 // Estructura is open to every role (what a role cannot change it only reads), also a member with access only
-// below the company (role null). Historial is the owners' and the administrators' of the whole company (ticket #462):
+// below the company (role null). Equipo opens for whoever sees the people of some unit (ticket #410). Historial is the owners' and the administrators' of the whole company (ticket #462):
 // who only administers a unit has no role here. A section with no page the person can open draws nothing.
 const companyEntries: CompanyEntry[] = [
   {
@@ -41,10 +46,16 @@ const companyEntries: CompanyEntry[] = [
     canOpen: () => true,
   },
   {
+    key: 'team',
+    label: 'shell.pages.team',
+    to: '/c/$slug/team',
+    canOpen: ({ seesPeople }) => seesPeople,
+  },
+  {
     key: 'history',
     label: 'shell.pages.history',
     to: '/c/$slug/history',
-    canOpen: (role) => role === 'owner' || role === 'admin',
+    canOpen: ({ role }) => role === 'owner' || role === 'admin',
   },
 ]
 
@@ -53,16 +64,16 @@ const rank = (key: string) => {
   return index === -1 ? COMPANY_ENTRY_ORDER.length : index
 }
 
-const openable = (entries: CompanyEntry[], role: CompanyRole) =>
-  entries.filter((entry) => entry.canOpen(role)).sort((a, b) => rank(a.key) - rank(b.key))
+const openable = (entries: CompanyEntry[], viewer: CompanyViewer) =>
+  entries.filter((entry) => entry.canOpen(viewer)).sort((a, b) => rank(a.key) - rank(b.key))
 
-/** The pages of «Empresa» this role can open, for «Recientes». */
+/** The pages of «Empresa» this person can open, for «Recientes». */
 export function useCompanyPages(
-  role: CompanyRole,
+  viewer: CompanyViewer,
   entries: CompanyEntry[] = companyEntries,
 ): MenuPage[] {
   const { t } = useTranslation('companies')
-  return openable(entries, role).map((entry) => ({
+  return openable(entries, viewer).map((entry) => ({
     id: `company.${entry.key}`,
     to: entry.to,
     label: t(entry.label),
@@ -72,13 +83,13 @@ export function useCompanyPages(
 
 export function CompanySection({
   slug,
-  role,
+  viewer,
   open,
   onOpenChange,
   entries = companyEntries,
 }: {
   slug: string
-  role: CompanyRole
+  viewer: CompanyViewer
   open: boolean | undefined
   onOpenChange: (open: boolean) => void
   entries?: CompanyEntry[]
@@ -87,7 +98,7 @@ export function CompanySection({
   const router = useRouter()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
 
-  const options = openable(entries, role).map((entry) => {
+  const options = openable(entries, viewer).map((entry) => {
     const href = router.buildLocation({ to: entry.to, params: { slug } }).href
     return {
       href,

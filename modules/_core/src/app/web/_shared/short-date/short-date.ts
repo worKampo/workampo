@@ -47,3 +47,7 @@ export function timeAgo(date: Date, { language, now }: { language: string; now: 
 
   return capital(format.format(-Math.floor(gone / length), unit), language)
 }
+
+// The day alone, always with its year: «2 mar 2026».
+export const mediumDate = (date: Date, language: string) =>
+  new Intl.DateTimeFormat(language, { dateStyle: 'medium' }).format(date)

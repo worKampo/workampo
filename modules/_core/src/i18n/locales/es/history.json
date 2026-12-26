@@ -88,6 +88,7 @@
   },
   "person": {
     "card": "Resumen de {{name}}",
+    "see_in_team": "Ver en Equipo",
     "loading": "Cargando sus datos",
     "load_error": "No se han podido cargar sus datos.",
     "gone": "Quitado",

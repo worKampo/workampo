@@ -11,7 +11,7 @@ import userEvent from '@testing-library/user-event'
 import { useShellMemory } from '@workampo/ui/layout'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../i18n/i18n'
-import type { CompanyEntry, CompanyRole } from '../company-section/company-section'
+import type { CompanyEntry, CompanyViewer } from '../company-section/company-section'
 import { CompanyRecent } from './company-recent'
 
 // Ticket #448. No page of «Empresa» exists yet, so the entries are the test's own: the keys are real texts of the
@@ -27,7 +27,7 @@ const ENTRIES: CompanyEntry[] = [
     key: 'team',
     label: 'shell.main_nav',
     to: '/c/$slug/team',
-    canOpen: (role) => role !== 'viewer',
+    canOpen: ({ role }) => role !== 'viewer',
   },
   {
     key: 'settings',
@@ -47,13 +47,13 @@ afterEach(() => {
   localStorage.clear()
 })
 
-function Probe({ role, scope }: { role: CompanyRole; scope: string }) {
+function Probe({ role, scope }: { role: CompanyViewer['role']; scope: string }) {
   const memory = useShellMemory(scope)
   return (
     <>
       <CompanyRecent
         slug="northwind"
-        role={role}
+        viewer={{ role, seesPeople: true }}
         scope={scope}
         entries={ENTRIES}
         open={memory.open.recent}
@@ -66,7 +66,7 @@ function Probe({ role, scope }: { role: CompanyRole; scope: string }) {
 
 // The app's tree in small: Inicio, three pages and a record inside Equipo.
 function start({
-  role = 'owner' as CompanyRole,
+  role = 'owner' as CompanyViewer['role'],
   scope = 'app:northwind:u1',
   path = '/c/northwind',
 } = {}) {

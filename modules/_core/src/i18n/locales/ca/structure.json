@@ -139,7 +139,9 @@
     "no_match": "Cap accés coincideix.",
     "above": "També tenen accés per una unitat de més amunt",
     "via": "Per <name>{{unit}}</name>",
-    "load_error": "No s’han pogut carregar els accessos."
+    "load_error": "No s’han pogut carregar els accessos.",
+    "manage": "Gestionar",
+    "manage_label": "Gestionar els accessos a Equip"
   },
   "history": {
     "tab": "Historial",

@@ -4,10 +4,8 @@ import { Page } from '@workampo/ui/layout'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
-import {
-  isForbidden,
-  useHistory,
-} from '#app/use-cases/companies/history/list-history/list-history.hook'
+import { isForbidden } from '#app/use-cases/companies/_shared/forbidden'
+import { useHistory } from '#app/use-cases/companies/history/list-history/list-history.hook'
 import { useHistoryPeople } from '#app/use-cases/companies/history/list-people/list-people.hook'
 import { useDocumentTitle } from '../../../_shared/document-title/document-title'
 import { useRouteDrawer } from '../../../_shared/drawer/route-drawer/route-drawer'

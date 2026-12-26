@@ -1,5 +1,6 @@
 import type { ApiClient } from '../../_shared/api-client'
-import { ApiError, send } from '../../_shared/api-error/api-error'
+import { send } from '../../_shared/api-error/api-error'
+import { pathId } from './_shared/path-id'
 
 export type HistoryFilter = 'area' | 'action' | 'actorId' | 'targetId' | 'unitId'
 
@@ -13,17 +14,12 @@ export type HistoryRequest = {
   filters?: Partial<Record<HistoryFilter, string[]>> | undefined
 }
 
-// The id comes from the address, which anybody writes: with a slash or a `..` it would be another path of the API.
-const ID = /^[\w-]+$/
-
 export async function readHistoryEntry(
   client: ApiClient,
   { slug, id }: { slug: string; id: string },
 ) {
-  if (!ID.test(id)) throw new ApiError({ code: 'companies.not_found', status: 404 })
-
   const response = await send(() =>
-    client.api.t[':slug'].history[':id'].$get({ param: { slug, id } }),
+    client.api.t[':slug'].history[':id'].$get({ param: { slug, id: pathId(id) } }),
   )
 
   return await response.json()
@@ -31,10 +27,8 @@ export async function readHistoryEntry(
 
 // Puts back what a change replaced; the id of the entry the undo leaves.
 export async function undoChange(client: ApiClient, { slug, id }: { slug: string; id: string }) {
-  if (!ID.test(id)) throw new ApiError({ code: 'companies.not_found', status: 404 })
-
   const response = await send(() =>
-    client.api.t[':slug'].history[':id'].undo.$post({ param: { slug, id } }),
+    client.api.t[':slug'].history[':id'].undo.$post({ param: { slug, id: pathId(id) } }),
   )
 
   return await response.json()

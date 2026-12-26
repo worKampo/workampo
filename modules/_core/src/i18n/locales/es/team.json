@@ -1,0 +1,59 @@
+{
+  "page": {
+    "title": "Equipo",
+    "load_error": "No se ha podido cargar la lista de miembros.",
+    "load_error_detail": "Tus datos están a salvo; solo ha fallado esta vista."
+  },
+  "list": {
+    "noun_singular": "miembro",
+    "noun_plural": "miembros",
+    "noun_none": "Ningún miembro coincide",
+    "noun_all": "Todos los miembros",
+    "empty_text": "Prueba con otra búsqueda o quita los filtros para ver a todo el mundo en {{company}}.",
+    "search": "Buscar miembros",
+    "search_placeholder": "Buscar por nombre o email",
+    "person": "Persona",
+    "access": "Acceso",
+    "no_access": "Sin acceso",
+    "whole_company": "Toda la empresa",
+    "more_accesses_one": "{{count}} acceso más",
+    "more_accesses_other": "{{count}} accesos más",
+    "members": "Miembros",
+    "managers": "Propietarios y administradores",
+    "actions": "Acciones",
+    "actions_of": "Acciones de {{name}}",
+    "copy_email": "Copiar email",
+    "email_copied": "Email copiado"
+  },
+  "filters": {
+    "role": "Rol",
+    "unit": "Unidad",
+    "any_unit": "Todas",
+    "search_unit": "Buscar unidad",
+    "other_unit": "Otra unidad"
+  },
+  "record": {
+    "title": "Miembro",
+    "loading": "Cargando la ficha",
+    "load_error": "No se ha podido cargar la ficha.",
+    "joined": "Se unió",
+    "accesses": "Accesos",
+    "units_error": "No se han podido cargar las unidades.",
+    "units_error_detail": "Los accesos son estos, pero falta dónde está cada unidad.",
+    "see_more": "Ver {{count}} más",
+    "owner_note": "Todo, también pasar la propiedad y borrar la empresa.",
+    "covered": "Ya lo cubre {{role}} en <name>{{unit}}</name>.",
+    "the_company": "toda la empresa",
+    "in_company": "En toda la empresa.",
+    "only_here": "Solo en esta unidad.",
+    "inside_one": "También en la unidad que tiene dentro.",
+    "inside_other": "También en las {{count}} unidades que tiene dentro.",
+    "owner_help": "La propiedad se pasa a otra persona desde Empresa › Ajustes.",
+    "own_help": "Tus accesos los cambia otra persona con permiso: nadie cambia los suyos.",
+    "sum_help": "Si tiene varios, vale la suma. Cada cambio queda en Empresa › Historial.",
+    "none": "No tiene acceso en ninguna unidad activa.",
+    "history": "Historial",
+    "history_text": "Los cambios que le afectan: accesos, invitaciones y salidas.",
+    "see_history": "Ver su historial"
+  }
+}

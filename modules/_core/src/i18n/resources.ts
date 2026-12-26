@@ -3,23 +3,29 @@ import caAccess from './locales/ca/access.json' with { type: 'json' }
 import caApi from './locales/ca/api.json' with { type: 'json' }
 import caCommon from './locales/ca/common.json' with { type: 'json' }
 import caCompanies from './locales/ca/companies.json' with { type: 'json' }
+import caCreation from './locales/ca/creation.json' with { type: 'json' }
 import caHistory from './locales/ca/history.json' with { type: 'json' }
 import caLists from './locales/ca/lists.json' with { type: 'json' }
 import caStructure from './locales/ca/structure.json' with { type: 'json' }
+import caTeam from './locales/ca/team.json' with { type: 'json' }
 import enAccess from './locales/en/access.json' with { type: 'json' }
 import enApi from './locales/en/api.json' with { type: 'json' }
 import enCommon from './locales/en/common.json' with { type: 'json' }
 import enCompanies from './locales/en/companies.json' with { type: 'json' }
+import enCreation from './locales/en/creation.json' with { type: 'json' }
 import enHistory from './locales/en/history.json' with { type: 'json' }
 import enLists from './locales/en/lists.json' with { type: 'json' }
 import enStructure from './locales/en/structure.json' with { type: 'json' }
+import enTeam from './locales/en/team.json' with { type: 'json' }
 import esAccess from './locales/es/access.json' with { type: 'json' }
 import esApi from './locales/es/api.json' with { type: 'json' }
 import esCommon from './locales/es/common.json' with { type: 'json' }
 import esCompanies from './locales/es/companies.json' with { type: 'json' }
+import esCreation from './locales/es/creation.json' with { type: 'json' }
 import esHistory from './locales/es/history.json' with { type: 'json' }
 import esLists from './locales/es/lists.json' with { type: 'json' }
 import esStructure from './locales/es/structure.json' with { type: 'json' }
+import esTeam from './locales/es/team.json' with { type: 'json' }
 
 // One i18next namespace per domain, plus common; keys inside follow screen.element.
 // locales/_context/ is for translators only and never loaded.
@@ -29,26 +35,32 @@ export const resources = {
     api: enApi,
     common: enCommon,
     companies: enCompanies,
+    creation: enCreation,
     history: enHistory,
     lists: enLists,
     structure: enStructure,
+    team: enTeam,
   },
   es: {
     access: esAccess,
     api: esApi,
     common: esCommon,
     companies: esCompanies,
+    creation: esCreation,
     history: esHistory,
     lists: esLists,
     structure: esStructure,
+    team: esTeam,
   },
   ca: {
     access: caAccess,
     api: caApi,
     common: caCommon,
     companies: caCompanies,
+    creation: caCreation,
     history: caHistory,
     lists: caLists,
     structure: caStructure,
+    team: caTeam,
   },
 } satisfies Record<Language, unknown>
