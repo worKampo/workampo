@@ -12,8 +12,8 @@ import { DataTable } from '../table/data-table/data-table'
 import { ListToolbar } from '../toolbar/list-toolbar/list-toolbar'
 import type { DataListProps, ListState } from './data-list.types'
 
-// The selection column's width (`w-10`), part of what the page asks for.
-const SELECT_WIDTH = 40
+// The widths of the selection column (`w-10`) and the actions one (`w-14`), part of what the page asks for.
+const WIDTH = { select: 40, actions: 56 }
 
 // The bulk bar's frame: the top of the table's, stuck 8 px below the top with a band of the page's colour above.
 const BAR =
@@ -50,7 +50,7 @@ export function DataList<Row>(props: DataListProps<Row>) {
     tableRef.current?.querySelector<HTMLElement>('input[type="checkbox"]')?.focus()
   }, [])
   const columns = visibleColumns(config, state).reduce((sum, column) => sum + column.width, 0)
-  const width = columns + (config.select ? SELECT_WIDTH : 0)
+  const width = columns + (config.select ? WIDTH.select : 0) + (config.actions ? WIDTH.actions : 0)
   // A tree list has no columns: the page keeps its own width.
   const drawnAsTree = mode === 'tree' && config.tree?.row !== undefined
   usePageWidth(config.main && !drawnAsTree ? width : null)

@@ -97,6 +97,7 @@ test('@id:companies-90-1 creating a company makes me its owner and main contact'
     slug,
     role: 'owner',
     defaultLanguage: 'es',
+    seesPeople: true,
   })
   // The main contact shows in no endpoint yet: it is read from the local database.
   if (isStaging) return

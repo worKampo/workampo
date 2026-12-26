@@ -96,7 +96,7 @@ describe('PATCH /api/t/:slug/views/last', () => {
     ['a view of 65 characters', { table: UNITS, view: 'v'.repeat(65) }],
     ['a null view', { table: UNITS, view: null }],
     ['no table', { view: 'off' }],
-    ['a table with no views', { table: 'core.members', view: 'off' }],
+    ['a table with no views', { table: 'core.settings', view: 'off' }],
   ] as const)
     it(`@id:companies-356-6 ${what} is refused and nothing is remembered`, async () => {
       const { api } = await northwindViews()

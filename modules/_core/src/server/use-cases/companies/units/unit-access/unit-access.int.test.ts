@@ -65,6 +65,19 @@ describe('GET /api/t/:slug/units/:id/access', () => {
     expect(ana?.via).toEqual({ id: company.id, name: 'Northwind Logistics' })
   })
 
+  it('@id:companies-410-10 each person carries their account, which opens their record in Equipo', async () => {
+    const { owner, company, tree, bea } = await northwindWithPeople()
+    const api = unitsApi(owner.token, company.slug)
+
+    const { here } = await (await api.access(tree.sedeNorte.id)).json<UnitAccess>()
+    const { above } = await (await api.access(tree.almacenNorte.id)).json<UnitAccess>()
+
+    const reaching = (name: string) => above.find(({ person }) => person.name === name)?.person
+    expect(here.find(({ name }) => name === 'Bea')).toMatchObject({ userId: bea.userId })
+    expect(reaching('Bea')).toMatchObject({ userId: bea.userId })
+    expect(reaching('Ana')).toMatchObject({ userId: owner.userId })
+  })
+
   it('@id:companies-73-22 nobody below the unit or beside it shows', async () => {
     const { owner, company, tree } = await northwindWithPeople()
 

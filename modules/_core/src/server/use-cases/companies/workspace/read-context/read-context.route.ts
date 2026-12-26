@@ -11,6 +11,7 @@ export const readContextRoute = new Hono<
   c.json(
     await readContext(c.env, {
       company: c.var.company,
+      access: c.var.access,
       userId: c.var.session.userId,
       requestId: requestIdOf(c),
     }),
