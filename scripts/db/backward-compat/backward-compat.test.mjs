@@ -1,13 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import {
-  compatArgs,
-  compatPlan,
-  newMigrations,
-  runBaseTests,
-  skipPending,
-} from './backward-compat.mjs'
+import { compatPlan, newMigrations, runBaseTests, skipPending } from './backward-compat.mjs'
 
 const GLOBAL = 'packages/db/migrations/global.d1'
 const SHARD = 'packages/db/migrations/shard.d1'
@@ -210,13 +204,4 @@ test("the worktree and the base's suites run without the hook's git variables", 
   runBaseTests('base-sha', io)
   assert.ok(envs.length > 0)
   for (const env of envs) assert.deepEqual(env, { PATH: '/bin' })
-})
-
-test('the pre-commit names the staged migrations and the branch of its detached copy', () => {
-  const migration = `${GLOBAL}/0042_units.sql`
-  assert.deepEqual(compatArgs(['--branch', 'feature/618-x', migration, 'README.md']), {
-    branch: 'feature/618-x',
-    staged: [migration],
-  })
-  assert.deepEqual(compatArgs([]), { branch: null, staged: [] })
 })

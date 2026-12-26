@@ -91,3 +91,4 @@ Two PRs, both by the [direct path](../process/cycle.md#direct-path) and merged b
 ## Updates
 
 - 2026-12-22 (the person, note #616, PR #633: «si»): **in `packages/`, whose domains are families of pieces, a piece's own file (`button/button.tsx`) and the files of the domain's `_shared/` count as the domain's root** for `no-domain-internals`. What was a family's root file before the reorganization now sits in its piece's folder; importing through each family's entry instead would not be a mechanical move.
+- 2026-12-26: replaced in part by [ADR-0108](0108-tickets-from-the-console.md): the mechanical move and its check are gone; one folder per piece stays.

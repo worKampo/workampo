@@ -578,7 +578,7 @@ Rule: La comprobación de la ayuda lista las claves sin artículo sin fallar, y 
   @id:companies-359-9
   Example: Un artículo sin página falla
     Given que existe el artículo «team/old» y la app no tiene esa clave
-    When lanzo `pnpm check`
+    When lanzo `pnpm check:repo`
     Then falla y nombra «team/old»
 
 @issue(#359)

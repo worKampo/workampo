@@ -1,0 +1,89 @@
+// What `pnpm go` asks of GitHub. The App does everything except opening the PR and asking for the
+// external reviews, which are the machine account's (CodeRabbit ignores a bot).
+import { readFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import { createClient } from '../github/client.mjs'
+import { isGoComment } from './go.diary.mjs'
+
+const TRUSTED = ['OWNER', 'MEMBER', 'COLLABORATOR']
+const machineToken = () =>
+  readFileSync(join(homedir(), '.workampo', 'agent-pr-token'), 'utf8').trim()
+
+export function createGitHub({ repository, agentsApp }) {
+  const { api, list, text } = createClient(repository)
+  const app = `${agentsApp.name}[bot]`
+  const asMachine = (path, body) => api(path, { method: 'POST', body, as: machineToken })
+
+  const ticket = async (number) => {
+    const issue = await api(`issues/${number}`)
+    if (issue.pull_request) throw new Error(`#${number} es una PR, no un ticket.`)
+    const blockers =
+      issue.state === 'open' ? await list(`issues/${number}/dependencies/blocked_by`) : []
+    return {
+      number,
+      title: issue.title,
+      state: issue.state,
+      body: issue.body ?? '',
+      labels: issue.labels.map((label) => label.name),
+      blockedBy: blockers.filter((b) => b.state === 'open').map((b) => b.number),
+    }
+  }
+  return {
+    /** The tickets of a request in their order, read again each time: a PRD can change halfway. */
+    async tickets({ prd, tickets }) {
+      const numbers = prd ? (await list(`issues/${prd}/sub_issues`)).map((s) => s.number) : tickets
+      return Promise.all(numbers.map(ticket))
+    },
+    /** Our comment on the ticket, and the others that count: on a public repo, only the team's. */
+    async talk(number) {
+      const comments = await list(`issues/${number}/comments`)
+      const own = comments.find((c) => isGoComment(c, app))
+      const isOurs = (c) => c.user?.login === app || TRUSTED.includes(c.author_association)
+      return { own, notes: comments.filter((c) => c !== own && isOurs(c)).map((c) => c.body) }
+    },
+    async saveComment({ number, id, body }) {
+      const path = id ? `issues/comments/${id}` : `issues/${number}/comments`
+      return (await api(path, { method: id ? 'PATCH' : 'POST', body: { body } })).id
+    },
+    isClosed: async (number) => (await api(`issues/${number}`)).state === 'closed',
+    close: (number) => api(`issues/${number}`, { method: 'PATCH', body: { state: 'closed' } }),
+    pr: (number) => api(`pulls/${number}`),
+    openPrOf: async (branch) =>
+      (await list(`pulls?state=open&head=${repository.split('/')[0]}:${branch}`))[0],
+    openPr: ({ title, body, branch }) =>
+      asMachine('pulls', { title, body, head: branch, base: 'master' }),
+    ask: (number, body) => asMachine(`issues/${number}/comments`, { body }),
+    comments: (number) => list(`issues/${number}/comments`),
+    reviews: (number) => list(`pulls/${number}/reviews`),
+    reviewComments: (number) => list(`pulls/${number}/comments`),
+    checks: (sha) => list(`commits/${sha}/check-runs`),
+    annotations: (check) => list(`check-runs/${check}/annotations`),
+    jobLog: (id) => text(`actions/jobs/${id}/logs`),
+    // `sha`: GitHub refuses the merge when the head is not the commit whose checks were read.
+    merge: ({ pr, ticket: number, sha }) =>
+      api(`pulls/${pr.number}/merge`, {
+        method: 'PUT',
+        body: {
+          merge_method: 'squash',
+          sha,
+          commit_title: `${pr.title} (#${pr.number})`,
+          commit_message: `Refs: #${number}`,
+        },
+      }),
+    /** The last deploys of master to staging, newest first. */
+    deploys: async () =>
+      (await api('actions/workflows/deploy.yml/runs?event=push&per_page=30')).workflow_runs,
+    deployFailures: async (run) =>
+      (await list(`actions/runs/${run}/jobs`)).filter((job) => job.conclusion === 'failure'),
+    /** False when GitHub does not let the App run it again. */
+    retryDeploy: (run) =>
+      api(`actions/runs/${run}/rerun-failed-jobs`, { method: 'POST' }).then(
+        () => true,
+        (error) => {
+          if (error.status === 403) return false
+          throw error
+        },
+      ),
+  }
+}

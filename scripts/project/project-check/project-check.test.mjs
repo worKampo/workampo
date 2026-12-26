@@ -75,54 +75,11 @@ for (const [name, block] of [
     )
   })
 
-// Ticket 392: the `work` section, the PRDs whose sub-issues have no order (ADR-0094).
-const withoutWork = valid.replace(/^work:\n(?:[ \t]+.*\n?|#.*\n?|\n)*/m, '')
-const withWork = (block) => `${withoutWork.trimEnd()}\n\n${block}`
-const WORK_BLOCK = 'work:\n  unorderedPrds: [384, 390]\n'
-
-test('work: unorderedPrds with positive integers is valid', () => {
-  assert.deepEqual(validate(withWork(WORK_BLOCK)), [])
-  assert.deepEqual(validate(withWork('work:\n  unorderedPrds: []\n')), [])
-})
-
-test('work: the section is required', () => {
-  const errors = validate(withoutWork)
-  assert.ok(
-    errors.some((e) => e.startsWith('work')),
-    errors.join('\n'),
-  )
-})
-
-for (const [name, block] of [
-  ['a missing list', 'work:\n  other: 1\n'],
-  ['a string instead of a list', 'work:\n  unorderedPrds: "384"\n'],
-  ['a string in the list', 'work:\n  unorderedPrds: [384, "390"]\n'],
-  ['a 0 in the list', 'work:\n  unorderedPrds: [384, 0]\n'],
-  ['a negative number', 'work:\n  unorderedPrds: [-3]\n'],
-  ['a decimal', 'work:\n  unorderedPrds: [1.5]\n'],
-  ['an unknown key', `${WORK_BLOCK}  extra: 1\n`],
-])
-  test(`work: ${name} is rejected`, () => {
-    const errors = validate(withWork(block))
-    assert.ok(
-      errors.some((e) => e.startsWith('work')),
-      errors.join('\n'),
-    )
-  })
-
-test('work.appOpensPrs, the switch of the App opening PRs, is a boolean', () => {
-  const withKey = (v) => valid.replace(/appOpensPrs: .*/, `appOpensPrs: ${v}`)
-  assert.equal(validate(withKey('false')).length, 0)
-  assert.ok(validate(withKey('"yes"')).some((e) => e.startsWith('work.appOpensPrs')))
-})
-
-test('work.noCustomers, the switch of the no-customers mode, is a boolean', () => {
-  assert.equal(validate(valid.replace(/noCustomers: .*/, 'noCustomers: false')).length, 0)
-  assert.ok(
-    validate(valid.replace(/noCustomers: .*/, 'noCustomers: "yes"')).some((e) =>
-      e.startsWith('work.noCustomers'),
-    ),
-  )
+test('go.agent, who builds the tickets, is a command line', () => {
+  for (const line of ['', '7']) {
+    const text = valid.replace(/^( {2}agent:) .*$/m, `$1 ${line}`)
+    assert.ok(validate(text).some((e) => e.startsWith('go.agent')))
+  }
 })
 
 test('an environment lists its queues by name, and a name that is not a queue name is reported', () => {

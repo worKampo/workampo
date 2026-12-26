@@ -55,7 +55,7 @@ export function buildComment(deploy, signals) {
   return verdictComment(deploy, { signals })
 }
 
-// The heading of a clean window on a ticket with more PRs to come (`pr:more`): not the clean
+// The heading of a clean window on a ticket with another PR still open: not the clean
 // heading, so the verdict never reads as a close to retry, not even once the label is gone.
 const MORE_TO_COME_HEADING = '## Observation window: clean, more PRs to come'
 
@@ -66,7 +66,7 @@ export function verdictComment(deploy, { signals, moreToCome = false }) {
   const ended = new Date(windowOf(deploy).end).toISOString()
   const heading = isClean ? CLEAN_HEADING : '## Observation window: needs the person'
   const closing = leftOpen
-    ? 'The ticket stays open: more PRs to come (`pr:more`, or a PR of its branch still open).'
+    ? 'The ticket stays open: a PR of its branch is still open.'
     : 'Closing the ticket if it is still open.'
   return [
     leftOpen ? MORE_TO_COME_HEADING : heading,
@@ -79,7 +79,7 @@ export function verdictComment(deploy, { signals, moreToCome = false }) {
     '',
     isClean
       ? closing
-      : 'Review the findings. A false alarm (a signal not read, an unrelated issue): close an open ticket with `pnpm work close <n>`. A real failure is a new bug ticket: follow ADR-0092 (revert or fix) and ADR-0039; this ticket is not reopened.',
+      : 'Review the findings. A false alarm (a signal not read, an unrelated issue) needs nothing. A real failure is a new bug ticket, with its fix or its revert.',
     '',
     marker(deploy.sha),
   ].join('\n')

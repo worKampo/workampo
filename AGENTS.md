@@ -1,101 +1,102 @@
 # AGENTS.md
 
-Context for any coding agent working in this repo. People start with [`README.md`](README.md).
+The rules for any agent that works in this repo, whatever its brand or the app it runs in. One page: a new rule enters only after a real failure, and another one leaves.
 
-## 1. Start here
+worKampo is a multi-tenant SaaS base on Cloudflare (Workers, D1, KV). Accounts, environments and services: [project.yaml](project.yaml). Where it goes: [vision](docs/product/vision.md). What each folder of `docs/` holds: [docs](docs/README.md).
 
-1. Which session you are, one of three ([sessions and folders](docs/process/cycle.md#sessions-and-folders)): the product session (Product manager: UI design, refinement, order of PRDs and tickets, debates; main folder, `master`, reads; never opens a ticket's session nor says "comienza N"), the delivery session (Delivery coordinator: keeps the queue, checks a ticket is ready before opening its session, opens and follows the ticket sessions, one building at a time, carries the stops, watches its coder sessions every turn, holds the two ticket folders; main folder, `master`, reads; never refines nor reorders) or the coder session (Ticket orchestrator: one ticket per clean context, in a ticket folder (`ticket` or `ticket2`); it never waits in silence: every turn ends with a message that starts "PARADA:", "EN CURSO:" or "HECHO:", [cycle](docs/process/cycle.md#sessions-and-folders)). Neither of the first two implements: a change through the [direct path](docs/process/cycle.md#direct-path) is done by a child session in a free ticket folder, which the delivery session opens.
-2. If `.work/PROGRESS.md` exists on the branch, or the branch's open PR has a "Progress" comment, read it first and continue from its "Next" line. Reading order and format: [docs/procedures/progress.md](docs/procedures/progress.md).
-3. Then the issue of the ticket (`Ticket #N`), then `.work/tasks.md` and `.work/plan.md` if they exist.
-4. Read what `pnpm work start` or `pnpm work resume` prints under "Read:": line ranges of only what the ticket touches, by its size, its `area:` labels and whether its PR is open, among them the "General" section of [docs/learnings.md](docs/learnings.md) and the section of every domain the ticket touches. Not those files whole.
-5. Read any long file by line range or with `grep`, never whole. The docs hold one paragraph per line, so `head`, `-A`/`-B` and counting lines do not bound the output: bound it by characters (`cut -c1-300`, `grep -o`), or read a line range already found with `grep -n`; in Claude Code a hook (`.claude/hooks/read-range.mjs`) refuses a whole read of a file over 24 KB. What «Read:» printed is not read again. Code is read by the line range of the function, never a whole file with `cat` nor a `git show` without a path. Query GitHub through `pnpm work`, or with `gh ... --json <fields> --jq <filter>`.
+## How work flows
 
-## 2. This repo's rules win
+A ticket is a GitHub issue of `worKampo/workampo`. The person opens a console and says which ones they want; they come back merged and running in staging. No session takes part.
 
-Rules from the machine's other projects do not apply here. Work items are GitHub issues of `worKampo/workampo` only; no other tracker, no other references in commits. One GitHub identity: the agents' GitHub App, with one narrow exception for opening PRs in the no-customers mode (section 6).
+| Command                                              | What                                                                                                     |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `pnpm go 412` · `pnpm go 412 685` · `pnpm go prd 11` | Does a ticket, a list or a whole PRD, each with a new agent                                              |
+| `pnpm go`                                            | Goes on with what was cut                                                                                |
+| `pnpm go --new 326`                                  | Drops the queue halfway and starts another                                                               |
+| `pnpm dev` (`--fresh`, `--live`)                     | The landing, the help and the app: `localhost:8787` in the main folder, `wip.localhost:8786` in `ticket` |
+| `pnpm issue`                                         | Creates, edits, comments, orders and blocks tickets, as the App                                          |
+| `pnpm prototype`                                     | The approved screens, on port 8770                                                                       |
 
-## 3. Project
+`pnpm go` gives the ticket, runs the agent, opens the PR, asks for the reviews, merges with the CI green, checks staging and closes the ticket. The agent only builds. Publishing to production is the person's.
 
-worKampo: a multi-tenant SaaS base on Cloudflare (Workers, D1, KV). Profile with accounts, environments, services and where secrets live: [project.yaml](project.yaml). Vision and roadmap: [docs/product/vision.md](docs/product/vision.md).
+There are two folders: the main one, always a clean `master`, and `ticket`, the only one where anything is built.
 
-| Path                               | What                                                                                                                                                                                                                             |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/api/`                        | The API Worker: mounts the modules' routes, `/health` and the cron                                                                                                                                                               |
-| `apps/web/`                        | The SPA (Vite, React, TanStack Router), served by the API Worker: mounts the modules                                                                                                                                             |
-| `apps/marketing/`                  | worKampo's web (Astro, static HTML): the landing; the build of `apps/web` puts it beside the SPA                                                                                                                                 |
-| `modules/_core/`                   | The core module ([ADR-0097](docs/adr/0097-modules-code-and-seams.md)): its code in `src/` by where it runs (`domain/`, `i18n/`, `server/use-cases/`, `server/db/`, `app/use-cases/`, `app/web/`) and its living specs in `docs/` |
-| `modules/_core/src/app/use-cases/` | What the apps share except the views: API client, hooks, form schemas                                                                                                                                                            |
-| `packages/db/`                     | Migrations, seeds and backfills of each database; the schema is each module's `src/server/db/`                                                                                                                                   |
-| `modules/_core/src/domain/`        | Pure core: business rules, no I/O, no frameworks                                                                                                                                                                                 |
-| `packages/i18n/`                   | The languages and language resolution; the texts are each module's `src/i18n/`                                                                                                                                                   |
-| `packages/protocol/`               | What the Worker and its clients agree on: the `api.*` error codes, `ERROR_REFERENCE` and the client version                                                                                                                      |
-| `packages/server/`                 | The server platform, imports no module: `createApp`, HTTP, environment, error tracking, crypto, D1 clients, API test requests                                                                                                    |
-| `packages/ui/`                     | Design system: tokens, styles and components by family                                                                                                                                                                           |
-| `scripts/github/`                  | Repo setup and the App token                                                                                                                                                                                                     |
-| `scripts/project/`                 | `project.yaml` validation                                                                                                                                                                                                        |
-| `docs/`                            | What goes where: [docs/README.md](docs/README.md)                                                                                                                                                                                |
+A conversation with the person (to debate, design or prepare tickets) follows two rules: what is agreed is written in the ticket or in the prototype, and a ticket already under way is not touched: a new idea is another ticket. A ticket is ready when it says what changes, has examples of its rules, links its approved screen, has no open doubt and fits in one PR.
 
-## 4. Commands
+## A ticket
 
-| Command                                         | What                                                                                                                                                                                                                                                                                                                                                                                               |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm install`                                  | Install; also installs the git hooks                                                                                                                                                                                                                                                                                                                                                               |
-| `pnpm check`                                    | Typecheck, lint, tests, architecture rules, unused code, `project.yaml`, the paths named by this file, and the links of the markdown files and the ADR headers. Green, it prints one line per step; a failing step prints its whole output. Runs in `pnpm work pr` before the PR and in CI, not in the pre-commit; a ticket's done is the [Definition of Done](docs/process/definition-of-done.md) |
-| `pnpm --filter @workampo/api dev`               | API locally with `wrangler dev`                                                                                                                                                                                                                                                                                                                                                                    |
-| `pnpm work`                                     | Ticket cycle: `status`, `inbox`, `resume`, `start`, `next`, `order`, `commit` (every commit: builds and checks the message before the pre-commit), `pr`, `progress`, `review`, `merge`, `close`; GitHub writes: `issue create`, `issue comment`, `issue edit`, `board move` (`--after`, `--first`), `board sort`, `block`, `sub-issue`; numbers as `15` or `#15` ([work](docs/procedures/work.md)) |
-| `pnpm work sync`                                | Fast-forward the main folder's `master` to `origin/master` (also done by `pnpm work close`); never merges or discards ([work](docs/procedures/work.md#close-and-sync))                                                                                                                                                                                                                             |
-| `pnpm work verify <n>`                          | The person's local check in the ticket folder on the ticket's branch, on the pushed commit: `--fresh-data` or `--keep-data` required, app on port 8787 (`ticket`) or 8788 (`ticket2`); `--live` adds Vite HMR, `--open` opens the app's URL (printed otherwise), `--pull` updates a running check ([work](docs/procedures/work.md#verify))                                                         |
-| `pnpm work run`                                 | The same local check on the folder it is launched from, with no ticket (a ticket folder at any commit, or the main folder's `master`), uncommitted changes included: `--fresh-data` or `--keep-data` required, `--live` and `--open` optional ([work](docs/procedures/work.md#run))                                                                                                                |
-| `pnpm work screens <n>`                         | The screenshots of the `ui` pass: the screen of the folder's local app (started as `run` does when it is not running) and its mockup, at every size and theme, into `.work/screens-<n>/` ([work](docs/procedures/work.md))                                                                                                                                                                         |
-| `pnpm work review <pr>`                         | Step 8: waits for CodeRabbit and CodeQL (`--wait`), lists the reviewers' unanswered threads and the round; `--reply <id> --commit <sha>` answers a thread only with a pushed commit; `--reviewer-clean [security] <sha>` records the reviewer's clean pass at the head it saw, with no `<pr>` before the PR ([work](docs/procedures/work.md#review))                                               |
-| `pnpm plan:check`, `plan:sync`                  | Validate `.work/tasks.md`; write it as the issue checklist ([planning](docs/procedures/planning.md))                                                                                                                                                                                                                                                                                               |
-| `pnpm specs:ids`, `test:new`                    | Assign `@id`s to examples; scaffold an integration test ([living specs](docs/procedures/living-specs.md), [testing](docs/procedures/testing.md))                                                                                                                                                                                                                                                   |
-| `pnpm debt`                                     | List `paid-plan(...)` marks                                                                                                                                                                                                                                                                                                                                                                        |
-| `pnpm prototype`                                | Serve the `prototype` folder (logical name in `project.yaml`) on port 8770                                                                                                                                                                                                                                                                                                                         |
-| `pnpm check:pr`                                 | Traceability checks of a PR; CI runs it on every PR ([traceability](docs/procedures/traceability.md#ci-checks))                                                                                                                                                                                                                                                                                    |
-| `pnpm check:mechanical`                         | The mechanical-move verifier: the branch only renames files and changes the paths written in them; such a PR has no 100-file limit and no CodeRabbit ([ADR-0106](docs/adr/0106-one-folder-per-piece.md))                                                                                                                                                                                           |
-| `pnpm e2e`                                      | Playwright suites of the apps against a local `wrangler dev` ([testing](docs/procedures/testing.md#acceptance-scenarios))                                                                                                                                                                                                                                                                          |
-| `pnpm db:seed`, `db:backfill`                   | Local seed; batched backfills ([seeds](docs/procedures/seeds.md), [backfills](docs/procedures/backfills.md))                                                                                                                                                                                                                                                                                       |
-| `pnpm db:lint-migrations`, `db:backward-compat` | Migration headers and contractions (in `pnpm check`); the base's D1 tests against new migrations (in `check:ci`, and in the pre-commit of a commit that stages a migration) ([migrations](docs/procedures/db-migrations.md))                                                                                                                                                                       |
+For the agent `pnpm go` starts. The branch is ready and everything temporary goes in `.work/<number>/`, never elsewhere.
 
-Pre-commit runs gitleaks and `pnpm check:staged`: of `pnpm check`, only what the staged files touch (typecheck and lint of the touched workspaces and only the tests the staged files reach; over 40 test files, only those in the same folder as a staged file, said in one line (note 686); the whole suite, with no limit, for a shared test file such as a Vitest config; Biome on the staged files, the repo checks, `db:backward-compat` when a migration is staged (note 618), the tests of the touched `scripts/` folders; a docs-only commit runs only the repo checks). With changes on disk that are not staged (another agent's half work in the same folder), it checks a copy of `HEAD` plus the staged changes, the worktree `<folder>-staged` beside the folder, installed once and reused. The full `pnpm check` runs once, in `pnpm work pr` before the PR, and in CI ([ADR-0017](docs/adr/0017-verifiable-harness.md)). Never skip the pre-commit, except the documented `it.fails` first wave ([docs/process/cycle.md](docs/process/cycle.md)).
+1. **Read** `.work/<number>/issue.md`, its screen in the prototype and the code it touches. The living spec of its domain is in [modules/_core/docs](modules/_core/docs/README.md).
+2. **Stop and plan**, before any code, in `.work/<number>/plan.md`: two or three lines on how and what to watch, then 3 to 8 steps, `- [ ] text`. Each step is something finished that works, with its commit. Only building goes in it: the review, the PR and the merge are the program's. Over 8 steps, the ticket is too big: do the first piece that can already be used and create the rest with `pnpm issue create --rest-of <number> --title "…" --body-file <file>`, never split by layers.
+3. **Build** each step, commit it and mark it `- [x]`. Test the business rules, the permissions and the bugs fixed, not every detail. A change of behaviour updates its living spec in the same branch.
+4. **Check** the tests of what you touched. If there is a screen, look at it once beside the prototype: `pnpm dev --agent` starts your own server (`agent.localhost:8790`), and `pnpm screens` takes the pictures.
+5. **Write** `.work/<number>/pr.md`, always like this; the ticket's number is added for you:
 
-## 5. How work flows
+```
+feat(companies): accept an invitation with several accesses
 
-- Ticket lifecycle, the person's three moments and the mandatory stops: [docs/process/cycle.md](docs/process/cycle.md). Branches and merges: [docs/process/branching.md](docs/process/branching.md).
-- The orchestrator (the main session) follows [docs/agents/orchestrator.md](docs/agents/orchestrator.md): it does each step itself with the procedures of `docs/procedures/` and launches a subagent only [when the work needs it](docs/agents/orchestrator.md#when-to-launch-a-subagent), always with its type. The three subagents and levels: [docs/agents/](docs/agents/README.md) and [docs/agents/routing.md](docs/agents/routing.md).
-- Every new issue, idea or finding gets a milestone (`MVP` or `Post-MVP`; split it when only part of it is essential, nothing is dropped, only planned after the MVP: [vision](docs/product/vision.md#mvp)) and (a ticket or note, not a PRD) a parent PRD, in its position. A note or ticket with a clear consumer goes in the PRD that needs it first, before the first ticket that depends on it; with none, what is urgent (a failure in production, a finding of a review) goes to PRD #384 Mantenimiento, a harness stumble that already hurts to PRD #508 Arreglos rápidos, a technical item that is not important now to PRD #390 Diferido técnico. `area:harness` labels how we work (flow, agents, hooks, pre-commit, `pnpm work`); `area:platform`, code structure and infrastructure. PRDs are done in the order of GitHub's "blocked by" chain and a PRD's tickets in the order of its sub-issues ([ADR-0094](docs/adr/0094-product-prds-and-order.md)).
-- The [direct path](docs/process/cycle.md#direct-path) is the default: every change is analysed and done without the flow when it can be (the harness, the flow, the configuration, global styles, a precise change to something already built; not a refactor nor a new development). No ticket and no stop: a branch and its PR, always under a note's number (the note prepared beforehand, or created by the child session when it starts), which the person merges, done by a child session in a free ticket folder that the delivery session opens, with a brief that describes the change. A ticket exists only when it comes from slicing a PRD or from a big change. What cannot be done now is kept as a note, not a ticket. One ticket builds at a time; the next one is ready and starts when the first one stops (waiting for review, CodeRabbit or the person), never both from the start ([cycle](docs/process/cycle.md#sessions-and-folders)).
-- Behaviour lives in the living specs of [modules/_core/docs/](modules/_core/docs/README.md); terms in [`docs/glossary.md`](docs/glossary.md).
-- Code: [docs/process/code-conventions.md](docs/process/code-conventions.md). Reviews: [`docs/process/review.md`](docs/process/review.md).
-- Every decision and its why: [docs/adr/README.md](docs/adr/README.md). `D53` in older text means ADR-0053, now consolidated in [ADR-0098](docs/adr/0098-code-conventions-and-api.md). Read the relevant ADR before changing anything; a new decision is a new ADR, only with the person's approval, which is their «yes» in the conversation, quoted in the ADR and the PR, with no stop to review its text ([ADR index](docs/adr/README.md)).
-- Traceability formats (branch names, trailers, PR body): [docs/procedures/traceability.md](docs/procedures/traceability.md). Tools: [refinement](docs/procedures/refinement.md) (Backlog to Ready), [work](docs/procedures/work.md), [planning](docs/procedures/planning.md), [living specs](docs/procedures/living-specs.md), [testing](docs/procedures/testing.md); critical zones that force `size:L`: [critical-paths](docs/procedures/critical-paths.md).
+What changes, in a few lines.
+```
 
-## 6. GitHub identity
+**Titles**, the same in a commit and in a PR: `type(area): what changes`, in English, 72 characters at most, in lower case after the colon (`API` and names keep their capitals), with no full stop.
 
-- Agents act on GitHub only as the App `workampo-agents` (the one exception, the machine account that opens PRs in the no-customers mode, is below) (`github.agentsApp` in `project.yaml`; commits use `github.commitEmail`): `GH_TOKEN=$(node scripts/github/app-token.mjs) gh …`. `pnpm work` gets that token itself when `GH_TOKEN` is missing, and stops if it cannot: it never falls back to `origin` nor to the person's `gh`. Push with the token in an HTTP header passed through the environment, never in the URL nor in `-c` (the process list shows arguments): `T=$(node scripts/github/app-token.mjs) && [ -n "$T" ] && GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$T" | base64 | tr -d '\n')" git push https://github.com/worKampo/workampo.git <branch>` (`pnpm work` does the same).
-- Creating, editing and commenting issues, moving cards, "blocked by" and sub-issues go only through `pnpm work` (`issue`, `board move`, `block`, `sub-issue`), which checks the text before writing ([work](docs/procedures/work.md#github-writes)); `.claude/settings.json` denies those writes with `gh`. Reads with `gh` stay allowed, except `gh project`, denied whole: the board is read with `pnpm work status`.
-- Never the person's `gh` login or SSH key. Never read `~/.workampo/` (the App key and the machine account's token): a rule for every agent; `.claude/settings.json` denies only the Read and Edit tools there, not the shell.
-- Agents cannot approve, push to `master`, force push, approve deployments or write `/reopen-acceptance`: the rulesets require the person ([ADR-0093](docs/adr/0093-agents-and-harness.md)). They cannot merge either, except in the no-customers mode below.
-- Agents do not open PRs by default: the person does, with the command `pnpm work pr` prints, since CodeRabbit skips PRs opened by a bot without a paid seat, and ticks the «Trigger review» box in CodeRabbit's comment. The one exception to acting only as the App: in the no-customers mode, with the machine account's token in `~/.workampo/agent-pr-token`, `pnpm work pr` opens the PR with that machine account, which also comments `@coderabbitai review` on it (CodeRabbit ignores a bot's request), and nothing else; the App labels it ([ADR-0093](docs/adr/0093-agents-and-harness.md), [work](docs/procedures/work.md#the-machine-account)). With `work.noCustomers` and `work.appOpensPrs` on and no machine account, it opens the PR as the App.
-- In the no-customers mode (`work.noCustomers` on, until the pilot; [ADR-0102](docs/adr/0102-no-customers-mode-and-fewer-stops.md)), `pnpm work merge <pr>` merges, as the App, an S or M PR that passes every gate (never size L, a level-1 critical path or merge's own gates, which include every path of the level-2 list: the person merges those, by process rule). It runs only from the main folder on an up-to-date `master`, so the delivery session runs it, not the coder session; `gh pr merge` is denied. Only through that command. The machine account opens the PRs in this mode (CodeRabbit skips a PR opened by a bot without a paid seat); without its token the person does; `--by-person` is the person's flow even then.
-- Commit author is the project's noreply address, set by git per folder; never change git identity.
+**A doubt never waits: decide and go on.** Take the most logical option; between two alike, the easiest to undo. Note it if it would be noticed using the app or is costly to undo.
 
-## 7. Language
+**The diary**, `.work/<number>/diary.md`, is what the person reads: one line for each thing finished, in Spanish, with no names of files or commits, about ten in all. It is public.
 
-Code, identifiers, comments, commits, PR titles, tests, this file, agents, procedures and ADRs in English. Conversation with the person, process docs and living specs may be in Spanish ([ADR-0036](docs/adr/0036-language-and-glossary.md)). Console commands for the person: the `cd` to the folder in its own block, the commands in a separate one.
+```
+✓ API: aceptar y rechazar, con sus reglas
+◆ DECISIÓN  ¿vale la invitación si quien la envió ya no está?
+  Elijo: sí. Porque: es de la empresa, no de la persona
+✗ Se podía aceptar dos veces → corregido
+■ Falta la clave de Brevo: solo la tienes tú
+```
 
-## 8. No entra (public repo)
+`■` is only for what nobody but the person can give (a key, an account, a payment): write it, commit what there is and finish.
 
-The repo is public ([ADR-0101](docs/adr/0101-public-repo.md)). None of this enters code, `docs/`, issues, PRs or commit messages:
+**Cut halfway**: the plan, the commits and the changes without a commit are there. Go on from them and lose none.
 
-| Does not enter                                                                                                                                  | Where it goes                                            |
-| ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Secrets, tokens, keys, `.dev.vars`                                                                                                              | Cloudflare secrets and GitHub Environment secrets        |
-| Personal data of customers or users, real emails, names of people                                                                               | Sentry and the database; people by role                  |
-| Business strategy: unpublished prices, margins, real or potential customers, business metrics, commercial agreements, unannounced product plans | Private repo `worKampo/business` (agents have no access) |
-| Unpatched vulnerabilities, exploitable incident details                                                                                         | Private vulnerability reporting and private advisories   |
-| Exact anti-abuse thresholds                                                                                                                     | Environment variables                                    |
-| Source maps of the web                                                                                                                          | Sentry only                                              |
+Write plain commands, one at a time: you are already in the folder, so no `cd`, and one that hides another inside (`X=$(…) && …`) may be denied. Something denied is not done another way: do the rest and say so.
 
-The code of the business modules (Ganado the first) is public and does enter ([ADR-0101](docs/adr/0101-public-repo.md)); only the business strategy stays out. Emails allowed: the project's noreply and the test domains listed in [review](docs/process/review.md#no-entra). Before writing anything to the repo, an issue or a PR, check it against this list. If the person asks to include something on it, that is a mandatory stop: say why and where it goes instead.
+## Code
+
+- How it is written, layer by layer: [code conventions](docs/process/code-conventions.md). Read only the sections of what you touch.
+- Screens: [design system](docs/design/README.md) and [designing a screen](docs/procedures/design-ui.md). Texts, always in every language: [content](docs/design/content.md). Terms: [glossary](docs/glossary.md).
+- Database: [migrations](docs/procedures/db-migrations.md), [seeds](docs/procedures/seeds.md), [backfills](docs/procedures/backfills.md). An applied migration is never edited.
+- Every query of a company's data carries its company. A company never sees another's.
+- What has already gone wrong: [learnings](docs/learnings.md).
+- Why things are as they are: [decisions](docs/adr/README.md). A new one needs the person's yes.
+
+| Command                                                | What                                                    |
+| ------------------------------------------------------ | ------------------------------------------------------- |
+| `pnpm --filter @workampo/core exec vitest run <path>`  | Some tests of the core; the same with another package   |
+| `pnpm exec turbo run test --filter=...[origin/master]` | The tests of what the branch touches                    |
+| `pnpm e2e -- --grep "<name>"`                          | Journeys in a real browser                              |
+| `pnpm check:repo`                                      | The rules of the repo that are not types nor lint       |
+| `pnpm check:ci`                                        | Everything the CI checks, slow: normally the CI does it |
+
+Each commit checks secrets, the author, format and types by itself, and is never skipped with `--no-verify`. It also adds `Refs: #<ticket>` and never closes the ticket: `pnpm go` does, once it works in staging, and then deletes all its temporary files.
+
+## Languages
+
+Code, comments, commits, PR titles, tests and decisions in English. Talking with the person, the diary and the living specs, in Spanish, plain and short.
+
+## Never
+
+- Use the person's `gh` or their keys, or read `~/.workampo/`. Agents act on GitHub only as the App `workampo-agents`: writes with `pnpm issue`, reads with `GH_TOKEN=$(node scripts/github/app-token.mjs) gh …`.
+- Commit as anyone but the project's own Git user, or change that setting: never the computer's user. `pnpm go` checks it before it starts, and each commit again.
+- Push to `master`, force a push, touch `.github/workflows/`, or publish to production.
+- Delete or overwrite something you did not create without looking at what it holds; what the person has not named is asked first.
+- Spend money, or use an API paid by use.
+- Write in the repo, a ticket or a PR any of this, because **all of it is public**:
+
+| Does not enter                                                | Where it goes                                                  |
+| ------------------------------------------------------------- | -------------------------------------------------------------- |
+| Secrets, tokens, keys, `.dev.vars`                            | Cloudflare and GitHub Environment secrets                      |
+| Personal data, real emails, names of people                   | Sentry and the database; people by role                        |
+| Prices not published, margins, customers, plans not announced | The private repo `worKampo/business`, which agents do not read |
+| Unpatched vulnerabilities                                     | A private advisory                                             |
+| Exact limits against abuse                                    | Environment variables                                          |
+
+The detail, and the emails that are allowed: [review](docs/process/review.md#no-entra).

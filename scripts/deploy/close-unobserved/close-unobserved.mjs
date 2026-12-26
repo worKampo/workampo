@@ -1,7 +1,6 @@
 // Closes the tickets of a merge once its staging deploy and smoke are green, Worker or not: in
-// pre-launch mode no observation window closes them (ADR-0092). A ticket with more PRs to come
-// (label `pr:more`) or with an open PR of its branch stays open: the merge was one of its PRs, not
-// its last.
+// pre-launch mode no observation window closes them (ADR-0092). A ticket with an open PR of its branch
+// stays open: the merge was one of its PRs, not its last.
 // Usage: close-unobserved.mjs <sha> [<from>]
 // gh reads GH_TOKEN from the environment; the token never goes in arguments.
 import { execFileSync } from 'node:child_process'
@@ -9,15 +8,13 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parse } from 'yaml'
+import { moveToDone, readComments, readOpenPr } from '../../github/gh/gh.mjs'
 import { observationAuthors } from '../../observation/_shared/tickets.mjs'
 import {
   messagesLogArgs,
   parseRefs,
   postComments,
 } from '../../smoke/smoke.verification-comment.mjs'
-import { moveCard } from '../../work/board/_shared/move-card.mjs'
-import { readComments } from '../../work/github-cli/github-cli.mjs'
-import { carriesPrMore, PR_MORE, readOpenPr } from '../../work/parts/parts.mjs'
 import { run } from '../deploy.run.mjs'
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
@@ -44,10 +41,7 @@ export async function closeUnobserved({ sha, from }, io) {
     // The issues endpoint also returns pull requests, which are not tickets.
     if (issue.pull_request) return io.log(`#${number}: a pull request, not a ticket.`)
     if (issue.state !== 'open') return io.log(`#${number}: already closed.`)
-    // Read before any write: no comment, no close and no card move for a ticket with more PRs.
-    if (carriesPrMore(issue.labels))
-      return io.log(`#${number}: carries ${PR_MORE}, more PRs to come: left open.`)
-    // The last PR loses pr:more before it merges; a read that fails throws: a failure, no close.
+    // Read before any write; a read that fails throws: a failure, no close.
     const pr = io.openPr(number)
     if (pr) return io.log(`#${number}: its open PR ${pr.url} is not merged yet: left open.`)
     const marked = io
@@ -99,7 +93,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       run,
       authors: observationAuthors(config),
       issue: (number) => JSON.parse(gh(['api', `repos/${repository}/issues/${number}`])),
-      openPr: (number) => readOpenPr(gh, { number, repository }),
+      openPr: (number) => readOpenPr(ghIo, { number, repository }),
       comments: (number) => readComments(ghIo, { repository, number }),
       comment: (number, body) =>
         gh(['issue', 'comment', String(number), '--repo', repository, '--body-file', '-'], {
@@ -107,9 +101,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         }),
       close: (number, reason) =>
         gh(['issue', 'close', String(number), '--repo', repository, '--reason', reason]),
-      // moveCard only warns when the job has no BOARD_TOKEN: the ticket is closed anyway.
-      moveToDone: (_, url) =>
-        moveCard(ghIo, { issueUrl: url, column: 'Done', args: { dryRun: false }, config }),
+      // It only warns when the job has no BOARD_TOKEN: the ticket is closed anyway.
+      moveToDone: (_, url) => moveToDone(ghIo, { issueUrl: url, config }),
       log: console.log,
       warn: console.error,
     })

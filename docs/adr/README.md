@@ -3,12 +3,12 @@
 Every architectural and process decision of worKampo, one file per decision ([MADR](https://adr.github.io/madr/) format, in English).
 
 - **Numbering**: `ADR-NNNN` keeps the number of the former decision `DNN`. Older text, labels and comments that cite `D53` mean ADR-0053, now consolidated in [ADR-0098](0098-code-conventions-and-api.md) (the original is in the [archive](archive/0053-code-conventions.md)).
-- **Header**: frontmatter `status`, `date`, `related: [N, …]` and, when the decision is about one module, `module: <id>`; without `module:` it is about the platform or the core. `status` is one of `proposed`, `accepted` or `superseded by ADR-NNNN`, `date` is `YYYY-MM-DD`, and the Status column of the ADR's row below starts with the same `status`; `pnpm check` fails otherwise (`scripts/docs/check-docs/check-docs.mjs`). Every module shares this one list and its numbering, so cross-references keep working (the person, 2026-12-02).
+- **Header**: frontmatter `status`, `date`, `related: [N, …]` and, when the decision is about one module, `module: <id>`; without `module:` it is about the platform or the core. `status` is one of `proposed`, `accepted` or `superseded by ADR-NNNN`, `date` is `YYYY-MM-DD`, and the Status column of the ADR's row below starts with the same `status`; `pnpm check:repo` fails otherwise (`scripts/docs/check-docs/check-docs.mjs`). Every module shares this one list and its numbering, so cross-references keep working (the person, 2026-12-02).
 - **Index by module**: ADRs without `module:` stay in the topic sections below; a module's ADRs go in a `## Module <id>` section after them, created with its first ADR (the person, 2026-12-02).
 - **Gaps**: 0046, 0055 and 0061 were deferred proposals and live as [notes](#notes).
-- **Changing a decision**: a new ADR that supersedes the old one (`status: superseded by ADR-NNNN`). Accepted ADRs are not rewritten. When the new ADR replaces only some points, the old one stays `accepted`, its index row says "partly replaced by ADR-NNNN" and a dated Update in it names the points (decided by the person on 2026-11-24).
-- **Consolidating** (the person, 2026-12-10; ticket 399; changed 2026-12-15, ticket 496, [ADR-0102](0102-no-customers-mode-and-fewer-stops.md)): an ADR is consolidated when its topic becomes confusing to read, as one more direct change (the person, 2026-12-19; [direct path](../process/cycle.md#direct-path)), not in a ticket of its own; counting its Updates or a partial replacement no longer forces it, and the next ticket that touches it is not forced to do it. Consolidating means: a new ADR holds everything still in force on the topic (`accepted`, with the earlier ones in its `related`), and the earlier ones become `superseded by ADR-NNNN` and move to the [archive](archive/README.md), keeping their number. **Links** (the person, 2026-12-11; ticket 400): what is alive points to the new ADR (`AGENTS.md`, `CLAUDE.md`, `.claude`, `docs/process`, `docs/procedures`, `docs/agents`, `docs/product`, the living specs, code comments, script messages and the "Read:" ranges of `pnpm work start`), with its number as the link text; what is historical (the text of other ADRs, their Updates and the archived ADRs) points to the archive and keeps its text. No living document links an ADR in `archive/`. Accepted ADRs are still not rewritten.
-- **Approval in the conversation** (the person, 2026-12-19): an ADR still changes only with the person's approval and in one of the forms above or below. Their «yes» in the conversation is that approval: the agent quotes it in the ADR and in the PR («the person, YYYY-MM-DD»), and the change goes in the same branch as what depends on it, with no stop to review its text ([cycle](../process/cycle.md#sessions-and-folders)). An ADR born inside a feature ticket goes in its PR, and the session stops only if the person had not seen that decision.
+- **Changing a decision**: a new ADR that supersedes the old one (`status: superseded by ADR-NNNN`). Accepted ADRs are not rewritten, also when they link to a page that no longer exists (Git keeps it). When the new ADR replaces only some points, the old one stays `accepted`, its index row says "partly replaced by ADR-NNNN" and a dated Update in it names the points (decided by the person on 2026-11-24).
+- **Consolidating** (the person, 2026-12-10; ticket 399; changed 2026-12-15, ticket 496, [ADR-0102](0102-no-customers-mode-and-fewer-stops.md)): an ADR is consolidated when its topic becomes confusing to read; counting its Updates or a partial replacement no longer forces it, and the next ticket that touches it is not forced to do it. Consolidating means: a new ADR holds everything still in force on the topic (`accepted`, with the earlier ones in its `related`), and the earlier ones become `superseded by ADR-NNNN` and move to the [archive](archive/README.md), keeping their number. **Links** (the person, 2026-12-11; ticket 400): what is alive points to the new ADR (`AGENTS.md`, `CLAUDE.md`, `.claude`, `docs/process`, `docs/procedures`, `docs/agents`, `docs/product`, the living specs, code comments, script messages and the "Read:" ranges of `pnpm work start`), with its number as the link text; what is historical (the text of other ADRs, their Updates and the archived ADRs) points to the archive and keeps its text. No living document links an ADR in `archive/`. Accepted ADRs are still not rewritten.
+- **Approval in the conversation** (the person, 2026-12-19): an ADR still changes only with the person's approval and in one of the forms above or below. Their «yes» in the conversation is that approval: the agent quotes it in the ADR and in the PR («the person, YYYY-MM-DD»), and the change goes in the same branch as what depends on it, with no stop to review its text.
 - **Small adjustments** (a file moves, a pending check is resolved, a detail is decided within the decision): a dated note in an `## Updates` section of the ADR, approved by the person. If the adjustment reverses or replaces what the ADR decided, it is a new ADR instead (decided by the person on 2026-11-18).
 - **Product vision, language policy, global non-functional requirements and roadmap**: [vision](../product/vision.md).
 
@@ -47,8 +47,8 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | ADR | Title | Status |
 |---|---|---|
 | [ADR-0015](0015-agent-context-multi-tool.md) | Agent context, multi-tool | accepted |
-| [ADR-0016](0016-procedure-harness.md) | Procedure harness | accepted |
-| [ADR-0017](0017-verifiable-harness.md) | Verifiable harness | accepted |
+| [ADR-0016](0016-procedure-harness.md) | Procedure harness | accepted (partly replaced by ADR-0108) |
+| [ADR-0017](0017-verifiable-harness.md) | Verifiable harness | accepted (partly replaced by ADR-0108) |
 | [ADR-0018](0018-turborepo-and-generators.md) | Turborepo and generators | accepted |
 | [ADR-0019](0019-typed-contract-with-hono-rpc.md) | Typed contract with Hono RPC | accepted |
 
@@ -57,14 +57,15 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | ADR | Title | Status |
 |---|---|---|
 | [ADR-0094](0094-product-prds-and-order.md) | Product documents, PRDs, tickets and their order | accepted |
-| [ADR-0093](0093-agents-and-harness.md) | Agents, sessions and the harness | accepted (partly replaced by ADR-0102) |
-| [ADR-0092](0092-ticket-cycle-branches-and-flow-by-size.md) | The ticket cycle, branches and flow by size | accepted (partly replaced by ADR-0102) |
-| [ADR-0102](0102-no-customers-mode-and-fewer-stops.md) | No-customers mode, several PRs per ticket and fewer stops | accepted |
+| [ADR-0093](0093-agents-and-harness.md) | Agents, sessions and the harness | accepted (partly replaced by ADR-0102 and ADR-0108) |
+| [ADR-0092](0092-ticket-cycle-branches-and-flow-by-size.md) | The ticket cycle, branches and flow by size | accepted (partly replaced by ADR-0102 and ADR-0108) |
+| [ADR-0102](0102-no-customers-mode-and-fewer-stops.md) | No-customers mode, several PRs per ticket and fewer stops | accepted (partly replaced by ADR-0108) |
+| [ADR-0108](0108-tickets-from-the-console.md) | Tickets from the console: `pnpm go`, one page of rules and no sessions | accepted (replaces in part ADR-0016, 0017, 0029, 0092, 0093, 0102 and 0106) |
 | [ADR-0025](0025-user-help-with-starlight.md) | User help with Starlight | accepted |
 | [ADR-0086](0086-user-changelog.md) | User changelog | accepted |
 | [ADR-0027](0027-legal-and-data-protection.md) | Legal and data protection | accepted |
 | [ADR-0028](0028-images-in-documentation.md) | Images in documentation | accepted |
-| [ADR-0029](0029-testing-strategy.md) | Testing strategy | accepted (partly replaced by ADR-0076) |
+| [ADR-0029](0029-testing-strategy.md) | Testing strategy | accepted (partly replaced by ADR-0076 and ADR-0108) |
 | [ADR-0033](0033-expand-contract-migrations.md) | Expand/contract migrations | accepted |
 | [ADR-0036](0036-language-and-glossary.md) | Language and glossary | accepted |
 | [ADR-0038](0038-product-analytics.md) | Product analytics | accepted |
@@ -84,7 +85,7 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 | [ADR-0050](0050-enter-as-staff-impersonation.md) | "Enter as" (staff impersonation) | accepted |
 | [ADR-0051](0051-stripe-checkout-and-customer-portal.md) | Billing with Stripe Checkout and Customer Portal | accepted |
 | [ADR-0098](0098-code-conventions-and-api.md) | Code conventions and the API | accepted |
-| [ADR-0106](0106-one-folder-per-piece.md) | One folder per piece, checked by `pnpm check`, and mechanical moves | accepted |
+| [ADR-0106](0106-one-folder-per-piece.md) | One folder per piece, checked by `pnpm check`, and mechanical moves | accepted (partly replaced by ADR-0108) |
 | [ADR-0054](0054-roles-and-permissions.md) | Roles and permissions | accepted (roles in code only, one role per member for the whole company and the three-role matrix superseded by ADR-0072; the Staff point partly replaced by ADR-0088) |
 | [ADR-0088](0088-backoffice-staff-joins-by-invitation-with-a-role.md) | The backoffice staff joins by invitation, with a role | accepted (replaces the Staff point of ADR-0054) |
 
@@ -119,17 +120,12 @@ Every architectural and process decision of worKampo, one file per decision ([MA
 
 ## Archive
 
-The superseded ADRs, out of the lists above: [docs/adr/archive/](archive/README.md). Each keeps its number, its file and its links, and `pnpm check` validates its header and its row there as it does for the rest.
+The superseded ADRs, out of the lists above: [docs/adr/archive/](archive/README.md). Each keeps its number, its file and its links, and `pnpm check:repo` validates its header and its row there as it does for the rest.
 
 ## Notes
 
 Deferred proposals and reference material; not decisions.
 
-- [Documentation tooling](../notes/docs-tooling.md)
 - [Global templates copied to each company](../notes/global-templates.md)
-- [Known failures of the deferred pieces](../notes/known-failures-of-deferred-pieces.md)
-- [Local harness panel](../notes/local-harness-panel.md)
-- [Working on multiple machines](../notes/multiple-machines.md)
 - [Reusable from the previous project](../notes/reuse-from-previous-project.md)
-- [Verification (2026-11-09 and 2026-11-10, official documentation)](../notes/verification-2026-11.md)
 - [Bootstrap: name and accounts](../process/bootstrap.md) (Spanish)

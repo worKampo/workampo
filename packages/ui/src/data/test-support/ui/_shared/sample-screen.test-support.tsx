@@ -25,7 +25,7 @@ export function unstubScreen() {
   Reflect.deleteProperty(window, 'matchMedia')
 }
 
-// A tooltip loads on its first focus, and under the whole `pnpm check` its chunk can pass the default second.
+// A tooltip loads on its first focus, and under every test at once its chunk can pass the default second.
 export async function tooltipOf(trigger: HTMLElement) {
   act(() => trigger.focus())
 

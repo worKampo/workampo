@@ -1,17 +1,13 @@
 // The previous code against the new schema (ADR-0033, rule 3): the base's integration tests run
 // with this branch's migrations. Part of `pnpm check:ci`; a branch without new migrations skips it.
-// The pre-commit runs it too when a migration is staged (note 618), naming the staged migrations, which
-// base..HEAD does not see yet, and the branch, which its copy of the staged files has detached.
-//   node scripts/db/backward-compat/backward-compat.mjs [--branch <name>] [<staged migration>...]
 import { execFileSync } from 'node:child_process'
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { parseNameStatus } from '../../checks/context/context.git-output.mjs'
-import { branchTicket } from '../../checks/context/context.mjs'
 import { isMigration } from '../../checks/migrations/migrations.mjs'
-import { copyEnv } from '../../git/staged-copy/staged-copy.mjs'
+import { branchTicket } from '../../checks/pr/pr.context.mjs'
+import { parseNameStatus } from '../../checks/pr/pr.git-output.mjs'
 import { main, ROOT } from '../_shared/d1.mjs'
 import { EXCEPTION, exceptionGranted, headersOf } from '../lint-migrations/lint-migrations.mjs'
 
@@ -53,12 +49,6 @@ export function compatPlan(files, { readText, baseAdr0033, branchTicket }) {
   return { action: 'run' }
 }
 
-export function compatArgs(argv) {
-  const at = argv.indexOf('--branch')
-  const branch = at === -1 ? null : argv[at + 1]
-  return { branch, staged: argv.filter((arg, i) => i !== at && i !== at + 1 && isMigration(arg)) }
-}
-
 // Started through `pnpm check:ci`, npm_execpath is pnpm's own script: Node cannot spawn pnpm.cmd without a shell.
 // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
 function run(command, args, options = {}) {
@@ -69,8 +59,7 @@ function run(command, args, options = {}) {
   return execFileSync(file, fileArgs, { cwd: ROOT, encoding: 'utf8', ...options })
 }
 
-// A base `it.fails` is a red test of code the base does not have yet (the first wave of a ticket,
-// docs/process/cycle.md): it says nothing of the previous code, and the branch that brings that code makes it pass.
+// A base `it.fails` is a red test of code the base does not have yet (note 605): it says nothing of the previous code, and the branch that brings that code makes it pass.
 // So the base runs it skipped.
 const PENDING = /\b(it|test)\.fails\(/g
 
@@ -111,12 +100,17 @@ const realIo = {
   skipPending: skipPendingTests,
 }
 
+// What git exports to a hook: it points at the commit's index and folder.
+const GIT_HOOK_ENV = ['GIT_INDEX_FILE', 'GIT_DIR', 'GIT_WORK_TREE', 'GIT_PREFIX', 'GIT_COMMON_DIR']
+
 // Throws when the base's tests fail against `io.migrations`.
 // From the pre-commit, without the hook's GIT_INDEX_FILE and GIT_DIR: `worktree add` would write
 // the new worktree's index over the commit's.
 export function runBaseTests(base, io = realIo) {
   const dir = io.tempDir()
-  const env = copyEnv(io.env ?? process.env)
+  const env = Object.fromEntries(
+    Object.entries(io.env ?? process.env).filter(([key]) => !GIT_HOOK_ENV.includes(key)),
+  )
   const quiet = { stdio: 'inherit', env }
   const visible = { cwd: dir, ...quiet }
   let added = false
@@ -154,14 +148,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
     // CI checks out with full history, so origin/master exists; without it this fails loudly.
     const base = run('git', ['merge-base', 'origin/master', 'HEAD']).trim()
     const entries = parseNameStatus(run('git', ['diff', '--name-status', '-z', base, 'HEAD']))
-    const args = compatArgs(process.argv.slice(2))
     // On a pull_request run HEAD is a detached merge commit: the branch comes from Actions.
     const branch =
-      args.branch ||
-      process.env.GITHUB_HEAD_REF ||
-      run('git', ['rev-parse', '--abbrev-ref', 'HEAD']).trim()
-    const files = [...new Set([...newMigrations(entries), ...args.staged])]
-    const plan = compatPlan(files, {
+      process.env.GITHUB_HEAD_REF || run('git', ['rev-parse', '--abbrev-ref', 'HEAD']).trim()
+    const plan = compatPlan(newMigrations(entries), {
       readText: (file) => readFileSync(join(ROOT, file), 'utf8'),
       baseAdr0033: run('git', ['show', `${base}:docs/adr/0033-expand-contract-migrations.md`]),
       branchTicket: branchTicket(branch),

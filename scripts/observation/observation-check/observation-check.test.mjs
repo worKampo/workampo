@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { pendingDeploys } from '../_shared/deploys.mjs'
 import { marker, observationAuthors, ticketAction, verdictStep } from '../_shared/tickets.mjs'
-import { NOTHING_DEPLOYED, retriesClose, successTime, verdictFor } from './observation-check.mjs'
+import { NOTHING_DEPLOYED, successTime, verdictFor } from './observation-check.mjs'
 import {
   buildComment,
   healthSignal,
@@ -265,10 +265,9 @@ test('the verdict closes only a ticket still open on the read just before acting
   assert.equal(verdictStep({ issue: OPEN, action: 'close' }, true), 'skip')
 })
 
-test('a window that is not clean says a failure is a new bug ticket (ADR-0092)', () => {
+test('a window that is not clean says a failure is a new bug ticket', () => {
   const body = buildComment(deploy, signalsFor({ health: { error: 'HTTP 503' } }))
   assert.match(body, /^## Observation window: needs the person\n/)
-  assert.match(body, /ADR-0092/)
   assert.match(body, /new bug ticket/i)
   assert.ok(body.endsWith(marker('bbb')))
 })
@@ -291,32 +290,10 @@ test('an UptimeRobot error never puts request data in the public comment', () =>
   assert.match(signal.text, /invalid_parameter/)
 })
 
-// A ticket with more PRs to come (label pr:more): the window judged one of its PRs, not the ticket.
-test('a clean window on a pr:more ticket says it stays open and is never closed, then or later', () => {
-  const MORE = { ...OPEN, labels: [{ name: 'pr:more' }] }
-  const { step, body } = verdictFor(
-    { issue: MORE, action: 'judge' },
-    { deploy, signals: signalsFor() },
-  )
-  assert.equal(step, 'comment')
-  assert.doesNotMatch(body, /Closing/)
-  assert.match(body, /stays open: more PRs to come/)
-  assert.ok(body.endsWith(marker('bbb')))
-  const verdict = { user: { login: 'github-actions[bot]', type: 'Bot' }, body }
-  const comments = [{ ...verdict, created_at: '2026-11-20T10:30:00Z' }]
-  // Not even once the label is gone: that window judged a part, not the last PR.
-  const authors = observationAuthors(config)
-  assert.equal(ticketAction(OPEN, { comments, sha: 'bbb', authors }), 'skip')
-  assert.equal(retriesClose({ issue: MORE, action: 'close' }), false)
-  assert.equal(retriesClose({ issue: OPEN, action: 'close' }), true)
-  assert.equal(retriesClose({ issue: OPEN, action: 'skip' }), false)
-})
-
-test('without pr:more a clean window closes as always; a window not clean only comments', () => {
+test('a clean window closes; a window not clean only comments', () => {
   const clean = verdictFor({ issue: OPEN, action: 'judge' }, { deploy, signals: signalsFor() })
   assert.deepEqual(clean, { step: 'close', body: buildComment(deploy, signalsFor()) })
-  const MORE = { ...OPEN, labels: [{ name: 'pr:more' }] }
   const signals = signalsFor({ health: { error: 'HTTP 503' } })
-  const failing = verdictFor({ issue: MORE, action: 'judge' }, { deploy, signals })
+  const failing = verdictFor({ issue: OPEN, action: 'judge' }, { deploy, signals })
   assert.deepEqual(failing, { step: 'comment', body: buildComment(deploy, signals) })
 })

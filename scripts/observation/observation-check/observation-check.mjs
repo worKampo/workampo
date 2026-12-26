@@ -5,8 +5,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parse } from 'yaml'
-import { readComments } from '../../work/github-cli/github-cli.mjs'
-import { carriesPrMore, readOpenPr } from '../../work/parts/parts.mjs'
+import { moveToDone, readComments, readOpenPr } from '../../github/gh/gh.mjs'
 import {
   descendsFrom,
   ghJson,
@@ -18,7 +17,6 @@ import {
   WINDOW_MS,
 } from '../_shared/deploys.mjs'
 import { observationAuthors, ticketAction, verdictStep } from '../_shared/tickets.mjs'
-import { closeTicket } from '../close-ticket/close-ticket.mjs'
 import {
   healthSignal,
   judge,
@@ -53,21 +51,20 @@ function readDeploys(repository, now) {
   }))
 }
 
-// A ticket with more PRs to come (`pr:more`, or a PR of its branch still open: the last PR loses the
-// label before it merges) is never closed by the window: its clean verdict says it stays open, and a
-// clean verdict left without a close is not retried meanwhile. openPr() reads the ticket's open PR,
-// only when it would close, and throws when the read fails, before anything is written.
+// A ticket with a PR of its branch still open is never closed by the window: its clean verdict says it
+// stays open, and a clean verdict left without a close is not retried meanwhile. openPr() reads that
+// PR, only when it would close, and throws when the read fails, before anything is written.
 export function verdictFor(current, { deploy, signals, openPr = () => null }) {
   const step = verdictStep(current, judge(signals))
-  const moreToCome = carriesPrMore(current.issue.labels) || (step === 'close' && openPr() != null)
+  const moreToCome = step === 'close' && openPr() != null
   return {
-    step: step === 'close' && moreToCome ? 'comment' : step,
+    step: moreToCome ? 'comment' : step,
     body: verdictComment(deploy, { signals, moreToCome }),
   }
 }
 
-export function retriesClose({ issue, action }, openPr = () => null) {
-  return action === 'close' && !carriesPrMore(issue.labels) && openPr() == null
+export function retriesClose({ action }, openPr = () => null) {
+  return action === 'close' && openPr() == null
 }
 
 async function main(argv, env) {
@@ -91,8 +88,11 @@ async function main(argv, env) {
     const events = ghLines([`repos/${repository}/issues/${number}/events?per_page=100`])
     return { issue, action: ticketAction(issue, { comments, sha, authors, events }) }
   }
-  const close = (issue) => closeTicket(io, { issue, config })
-  const openPrOf = (number) => () => readOpenPr((args) => run('gh', args), { number, repository })
+  const close = ({ number, html_url: issueUrl }) => {
+    run('gh', ['issue', 'close', String(number), '--repo', repository, '--reason', 'completed'])
+    moveToDone(io, { issueUrl, config })
+  }
+  const openPrOf = (number) => () => readOpenPr(io, { number, repository })
   const attempt = (number, action) => {
     try {
       action()

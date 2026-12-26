@@ -4,7 +4,7 @@ import { type SavedDatum, useSavedDatum } from './saved-field.hook'
 
 type Options = Parameters<ReturnType<typeof useSavedDatum>>[0]
 
-// The field that saves itself, as every screen of a company uses it (`pnpm check` refuses `AutoField` anywhere else):
+// The field that saves itself, as every screen of a company uses it (`pnpm check:repo` refuses `AutoField` anywhere else):
 // the screen says how the value is sent and what to say once saved; the ✓, the toast and «Deshacer» come with it.
 export function SavedField({
   slug,

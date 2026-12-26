@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { pastResults, runQueue } from './go.mjs'
+import { insertAfter, nextTicket, parseArgs, readQueue, writeQueue } from './go.queue.mjs'
+
+const ticket = (number, more) => ({
+  ...{ number, state: 'open', labels: [], body: '', blockedBy: [] },
+  ...more,
+})
+const done = { outcome: 'done', decisions: [], interventions: 0 }
+
+test('an order is a ticket, a list or a PRD, and the queue file gives back the same', () => {
+  assert.deepEqual(parseArgs([]), { request: null, isNew: false })
+  assert.deepEqual(parseArgs(['--new', '326']), { request: { tickets: [326] }, isNew: true })
+  for (const request of [{ prd: 11 }, { tickets: [412, 685] }])
+    assert.deepEqual(readQueue(writeQueue(request)), request)
+  assert.throws(() => parseArgs(['prd']), /Uso/)
+  assert.throws(() => parseArgs(['all']), /no es un número/)
+  assert.equal(readQueue(''), null)
+})
+
+test('the next ticket is the first that can be done, and the others say why not', () => {
+  const { next, skips } = nextTicket([
+    ticket(1, { state: 'closed' }),
+    ticket(2, { labels: ['owner:product'] }),
+    ticket(3, { body: 'Pendiente de refinar: el diseño.' }),
+    ticket(4, { blockedBy: [9] }),
+    ticket(5, { body: 'Pendiente de refinar: nada.' }),
+  ])
+  assert.equal(next.number, 5)
+  assert.equal(skips.map((s) => s.number).join(), '2,3,4')
+})
+
+test('the rest of a split ticket goes right behind it', () => {
+  const after = (request) => insertAfter(request, { ticket: 1, rest: 9 })
+  assert.deepEqual(after({ tickets: [1, 2] }), { tickets: [1, 9, 2] })
+  assert.deepEqual(after({ prd: 11 }), { prd: 11 })
+})
+
+// Runs a queue where GitHub is late to say that a ticket closed, with a fixed end for some.
+async function play({ tickets, ends = {} }) {
+  const started = []
+  const start = async ({ ticket: { number }, decisions }) => {
+    started.push([number, ...decisions].join(' '))
+    return { ...done, ...ends[number] }
+  }
+  const gh = { tickets: async () => tickets }
+  return { ...(await runQueue({ request: { prd: 11 }, gh, start })), started: started.join() }
+}
+
+test('a ticket done frees the one that waited for it, and passes on its decisions', async () => {
+  const tickets = [ticket(2, { blockedBy: [1] }), ticket(1)]
+  const { started } = await play({ tickets, ends: { 1: { decisions: ['◆ blue'] } } })
+  assert.equal(started, '1,2 ◆ blue')
+})
+
+test('a queue that was cut remembers what its done tickets decided', async () => {
+  const state = JSON.stringify({ status: 'hecho', interventions: 1 })
+  const body = `<!-- pnpm-go ${state} -->\n### Plan\n\nx\n### Diario\n\n10:00 ◆ blue`
+  const gh = {
+    tickets: async () => [
+      ticket(1, { state: 'closed' }),
+      ticket(2, { state: 'closed' }),
+      ticket(3),
+    ],
+    talk: async (number) => ({ own: number === 1 && { body } }),
+  }
+  const past = await pastResults({ request: { prd: 11 }, gh })
+  assert.deepEqual(past, [{ ...done, number: 1, interventions: 1, decisions: ['◆ blue'] }])
+})
+
+test('a ticket that cannot be done is skipped, with those that depend on it', async () => {
+  const tickets = [ticket(1), ticket(2, { blockedBy: [1] }), ticket(3)]
+  const ends = { 1: { outcome: 'skipped', why: 'a key' } }
+  const { started, skips } = await play({ tickets, ends })
+  assert.equal(started, '1,3')
+  assert.deepEqual(skips[0], { number: 1, why: 'a key' })
+})
+
+test('a broken staging stops the queue', async () => {
+  const tickets = [ticket(1), ticket(2)]
+  const { started, isBroken } = await play({ tickets, ends: { 1: { outcome: 'broken' } } })
+  assert.deepEqual([started, isBroken], ['1', true])
+})

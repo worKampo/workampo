@@ -1,5 +1,5 @@
 # Project profile (ADR-0045). Never secrets: only their name and where they live.
-# Validated by `pnpm check` (scripts/project/project-check/project-check.mjs). Ticket 3 (#7) fills in the deployed environments.
+# Validated by `pnpm check:repo` (scripts/project/project-check/project-check.mjs). Ticket 3 (#7) fills in the deployed environments.
 name: workampo
 brand: worKampo
 
@@ -13,8 +13,8 @@ github:
   agentsApp:
     name: workampo-agents
     appId: 5780402
-  # The machine account that opens PRs and asks CodeRabbit's review in the no-customers mode
-  # (ADR-0093, docs/process/bootstrap.md); its token is ~/.workampo/agent-pr-token.
+  # The account that opens the PRs and asks for their external review, and nothing else
+  # (docs/process/bootstrap.md); its token is ~/.workampo/agent-pr-token.
   machineAccount: workampo-agent
 
 documents:
@@ -25,20 +25,16 @@ documents:
   glossary: docs/glossary.md
 
 # Folders outside the repo by logical name (ADR-0093): paths relative to the main folder of the repo.
-# workspace.local.yaml (git-ignored, in the main folder) overrides them on one machine (docs/procedures/work.md).
+# workspace.local.yaml (git-ignored, in the main folder) overrides them on one machine (ADR-0093).
 workspace:
   ticket: ../workampo-wip
-  ticket2: ../workampo-wip2
   prototype: ../prototype
   reference: ../reference
 
-# PRDs whose sub-issues have no order: Mantenimiento and Diferido técnico (ADR-0094).
-work:
-  unorderedPrds: [384, 390, 508]
-  # The switch of the no-customers mode until the pilot: the App merges S and M (ADR-0102).
-  noCustomers: true
-  # CodeRabbit skips a PR opened by a bot without a paid seat, so the person opens PRs (ADR-0102).
-  appOpensPrs: false
+# Who builds the tickets of `pnpm go` (ADR-0108): a command that takes its task by standard input.
+# Others: `codex exec --full-auto -`, `gemini --yolo`.
+go:
+  agent: claude --model opus
 
 cloudflare:
   accountId: d162a227436461d3e6f71c30b0e0f290

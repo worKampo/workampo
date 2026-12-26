@@ -84,7 +84,7 @@ npx wrangler deployments status --name app
 `MIN_CLIENT_VERSION` blocks every open web client built before that date with the dialog "Reload to continue" ([ADR-0059](../adr/0059-web-client-version.md)). Only for a security flaw or a change that cannot be purely additive.
 
 1. Edit `MIN_CLIENT_VERSION` in `env.stg.vars` and `env.prod.vars` of `apps/api/wrangler.jsonc`, in a PR. The value is the UTC ISO date of the oldest build still allowed (`2026-11-27T10:15:00Z`), never later than the date of the build being deployed: the deploy refuses it, and the API would not send it.
-2. The commit and the PR only say that they raise the minimum client version. Details of an unpatched security flaw go to the private advisory, never to the commit, the PR or the issue ([AGENTS.md](../../AGENTS.md#8-no-entra-public-repo)).
+2. The commit and the PR only say that they raise the minimum client version. Details of an unpatched security flaw go to the private advisory, never to the commit, the PR or the issue ([AGENTS.md](../../AGENTS.md#never)).
 3. The merge deploys it to staging like any change; prod gets it with the next batch the person launches ([by hand](#production-by-hand-batches)), and a security fix is worth launching at once.
 
 Without `MIN_CLIENT_VERSION` the deploy goes on and the API sends no `X-Min-Client-Version`.
@@ -93,7 +93,7 @@ Never set `APP_VERSION`, `APP_BUILD_DATE` or `MIN_CLIENT_VERSION` by hand (`wran
 
 ## Tokens and permissions
 
-Tokens never enter the repo ([AGENTS.md](../../AGENTS.md#8-no-entra-public-repo)).
+Tokens never enter the repo ([AGENTS.md](../../AGENTS.md#never)).
 
 | Token | Where it lives | Permissions |
 | --- | --- | --- |
@@ -141,7 +141,7 @@ After the prod deploy a scheduled check reviews new Sentry errors, Worker metric
    - Sentry: issues of the organization whose first release is that SHA, in the `prod` environment, within the window (from the deploy to 24 hours later, whenever the check runs). None is clean.
    - UptimeRobot: the monitor of the prod `/health`. Clean if it is up when the check runs and its uptime over the window is at least 99.9%; a monitor down at that moment leaves the window for the person even if the window itself was clean.
    - `/health` serves that SHA. If prod already serves a newer release (a later deploy whose commit contains that SHA), the window is judged on Sentry and UptimeRobot only. A later deploy of an older SHA, such as a rollback, is not a newer release: the window needs the person.
-4. Clean: comment "Observation window clean" and close the ticket as completed if it is still open. Otherwise: comment "Observation window: needs the person" with the findings; an open ticket stays open, a closed one is not reopened (a real failure is a new bug ticket, ADR-0092). The person reviews them: a false alarm (a signal not read, an issue unrelated to the release) she judges clean and closes with `pnpm work close <n>`; a real failure is not closed as completed: the ticket stays open and follows ADR-0092 (revert before fixing on top of a broken `master`, or fix) and [ADR-0039](../adr/0039-operations-and-incidents.md).
+4. Clean: comment "Observation window clean" and close the ticket as completed if it is still open. Otherwise: comment "Observation window: needs the person" with the findings; an open ticket stays open, a closed one is not reopened (a real failure is a new bug ticket, ADR-0092). The person reviews them: a false alarm (a signal not read, an issue unrelated to the release) she judges clean and closes on GitHub; a real failure is not closed as completed: the ticket stays open and follows ADR-0092 (revert before fixing on top of a broken `master`, or fix) and [ADR-0039](../adr/0039-operations-and-incidents.md).
 
 A missing secret leaves its signal "not checked", and the window is not clean. Sentry issues are listed by id and link only: their titles can carry user data and the issue is public.
 
@@ -154,7 +154,7 @@ GitHub disables a scheduled workflow after 60 days without activity in the repo.
 In pre-launch mode every ticket closes on staging, Worker or not ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md), points 5 and 7). When the staleness check of a staging run passes, `deploy.mjs` prints the output `current=true`; after the deploy and its smoke are green (a red smoke stops the job before), the `stg` job runs `node scripts/deploy/close-unobserved/close-unobserved.mjs`, which closes the tickets in the merge's `Refs:` trailers as completed with the comment "Staging y su smoke en verde: se cierra (ADR-0092, modo prelanzamiento)".
 
 - A stale run (a later commit on master changes a Worker) closes nothing: its commits travel with the later deploy, whose run closes them.
-- Tickets merged before this existed (#45) are closed by hand with `pnpm work close 45`.
+- Tickets merged before this existed (#45) are closed by hand.
 
 ### Secrets
 

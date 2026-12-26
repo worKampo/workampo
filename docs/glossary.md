@@ -88,15 +88,11 @@ A business context with its own rules and vocabulary and a living spec: `access`
 
 ### support label
 
-An `area:` label without a living spec that only filters the board: `platform` (code structure, infrastructure), `harness` (how we work: flow, agents, hooks, `pnpm work`), `content`, `backoffice`, `ganado` (the PRDs of the Ganado module, G1 to G7, and their tickets). GitHub: labels `area:platform`, `area:harness`, `area:content`, `area:backoffice`, `area:ganado`. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
+An `area:` label without a living spec that only filters the board: `platform` (code structure, infrastructure), `harness` (how we work: flow, agents, hooks, `pnpm go`), `content`, `backoffice`, `ganado` (the PRDs of the Ganado module, G1 to G7, and their tickets). GitHub: labels `area:platform`, `area:harness`, `area:content`, `area:backoffice`, `area:ganado`. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ### PRD
 
 Temporary product document and parent of its tickets; closed when its outcome is met. GitHub: parent issue labelled `type:prd`; the PRD is its body. [ADR-0094](adr/0094-product-prds-and-order.md).
-
-### lane
-
-One of the two orders of tickets that run in parallel, each with at most one ticket in progress: the technical lane (PRDs labelled `lane:technical`) and the product lane (every other PRD). A ticket is in its PRD's lane. GitHub: label `lane:technical` on the PRD. [ADR-0094](adr/0094-product-prds-and-order.md).
 
 ### hypothesis
 
@@ -108,23 +104,27 @@ Comment added when closing a PRD that had a hypothesis, with the result and the 
 
 ### ticket
 
-One branch and one PR, or several [parts](#part-pr-k) when its PR would pass 100 reviewable files; one squash commit per PR. Its intent is the issue body and its change spec is the living-spec diff. GitHub: issue (always a sub-issue of a PRD). [ADR-0094](adr/0094-product-prds-and-order.md), [ADR-0102](adr/0102-no-customers-mode-and-fewer-stops.md).
+What fits in one branch and one PR, with one squash commit. Its intent is the issue body and its change spec is the living-spec diff. It ends when its merge works in staging. GitHub: issue (always a sub-issue of a PRD). [ADR-0094](adr/0094-product-prds-and-order.md), [ADR-0108](adr/0108-tickets-from-the-console.md).
 
 ### ticket size (S/M/L)
 
-Risk and process class of a ticket, set by three questions in order and confirmed by the person (in the no-customers mode, set by the agent alone); it decides how much work and automatic review precede moment 2. GitHub: label `size:S`, `size:M` or `size:L`. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
+How big a ticket is, as a guide: it changes no step. GitHub: label `size:S`, `size:M` or `size:L`. [ADR-0108](adr/0108-tickets-from-the-console.md).
 
-### critical path (level 1, level 2)
+### queue
 
-A path listed in [critical-paths](procedures/critical-paths.md). Level 1, the critical product (session, isolation, migrations, billing, secrets), requires `size:L` and the person's merge; level 2, the harness and the infrastructure, takes any size with the reviewer's `security` pass. In the no-customers mode level 1 takes any size too, with the `security` pass and the person's merge, and `apps/api/src/index.ts` counts as level 2 only for mounting routes under `/api/t/:slug` (every migration stays level 1): the `security` pass treats the rest of that file, an `app.all` or `app.mount` route and a router whose paths or methods leave that prefix as level 1 ([review](process/review.md#security-checklist)). A change of only comments or blank lines does not count, except a line break that changes the code (JS, TS) and a directive comment (`@ts-`, `biome-ignore`…); globs match ignoring case. Merge's own gates (`OWN_GATES`) include every path of the level-2 list; what only drops to level 2 in the no-customers mode is not an own gate, so the App merges it in S and M with the `security` pass, unless that pass finds one of those level 1 changes. [ADR-0102](adr/0102-no-customers-mode-and-fewer-stops.md).
+What was asked to `pnpm go`, and in what order: tickets, or the PRD they come from. It is kept in `queue.md`, in the main folder and out of Git. Spanish: cola. [ADR-0108](adr/0108-tickets-from-the-console.md).
 
-### task
+### plan
 
-A piece of a ticket worth hours, committed one by one. GitHub: checkbox in the ticket's issue (row of `.work/tasks.md` on the branch). [ADR-0094](adr/0094-product-prds-and-order.md).
+How a ticket will be done and its 3 to 8 steps, written before any code and marked as they end. GitHub: the ticket's comment, above the diary. [ADR-0108](adr/0108-tickets-from-the-console.md).
 
-### wave
+### diary
 
-A group of tasks after which `pnpm check` must be green; the first wave is the failing tests. [ADR-0017](adr/0017-verifiable-harness.md).
+What was finished in a ticket, what was decided without the person (◆), what went wrong and its fix (✗) and what only the person can unblock (■), with its times. GitHub: one comment of the ticket. Spanish: diario. [ADR-0108](adr/0108-tickets-from-the-console.md).
+
+### intervention
+
+A time the person had to step in: a stop with ■, or a ticket started again after it stopped. The aim is zero. Spanish: intervención. [ADR-0108](adr/0108-tickets-from-the-console.md).
 
 ### living spec
 
@@ -134,29 +134,9 @@ A group of tasks after which `pnpm check` must be green; the first wave is the f
 
 The diff of the living spec in the ticket's PR: what changed; frozen from its approval. GitHub: PR diff. [ADR-0094](adr/0094-product-prds-and-order.md).
 
-### @wip / @issue / @id
+### @issue / @id
 
-Gherkin tags of the living spec: `@wip(#n)` rule under construction (never in `master`), `@issue(#n)` last issue that changed the rule, `@id:<domain>-<issue>-<n>` stable identifier of an example. GitHub: issue number `#n`. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
-
-### moment
-
-One of the three points where the person intervenes, the same for every size: 1 ask (approve examples), 2 check (approve the PR; in the [no-customers mode](#no-customers-mode) it no longer blocks S and M), 3 publish (approve production). [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
-
-### mandatory stop
-
-One of the six cases where the agent must stop and ask between moments: behaviour ambiguity, irreversible action, new cost or provider, uncovered critical zone, stuck, the design of a new screen, pattern or component not yet approved. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md), [ADR-0102](adr/0102-no-customers-mode-and-fewer-stops.md).
-
-### no-customers mode
-
-The cycle until the pilot, while there are no customers: the agents' App merges S and M PRs (the [machine account](#machine-account) opens the PRs, or the person without its token: CodeRabbit skips a bot's PR without a paid seat) outside level 1 with `pnpm work merge` when every gate passes; moment 2 no longer blocks. Switch: `work.noCustomers` in `project.yaml`, with the App in the bypass of the `master` ruleset. [ADR-0102](adr/0102-no-customers-mode-and-fewer-stops.md).
-
-### verification package
-
-What the orchestrator publishes on reaching moment 2: how to start it, test list, what was checked, decisions made, what is not verifiable locally, code worth looking at. GitHub: "Work log" comment on the issue. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
-
-### protected acceptance scenario
-
-A Playwright end-to-end test per approved example, written before the implementation by someone other than the implementer, and reopened only with `/reopen-acceptance`. [ADR-0093](adr/0093-agents-and-harness.md).
+Gherkin tags of the living spec: `@issue(#n)` last issue that changed the rule, `@id:<domain>-<issue>-<n>` name of an example, optional. GitHub: issue number `#n`. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ### walking skeleton
 
@@ -164,33 +144,25 @@ The first slice of a PRD: the minimal happy path end to end. [ADR-0094](adr/0094
 
 ### learning
 
-A 1-3 line entry in `docs/learnings.md`: when it applies, rule, why, link. GitHub: proposed in the issue's closing comment. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
+A 1-3 line entry in `docs/learnings.md`: when it applies, rule, why, link. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
-### Definition of Ready / Done
+### ready ticket
 
-The checklists a ticket meets to enter Ready ([definition of ready](process/definition-of-ready.md)) and to be Done ([definition of done](process/definition-of-done.md)). GitHub: board columns Ready and Done. [ADR-0094](adr/0094-product-prds-and-order.md).
+One that says what changes, has examples of its rules, links its approved screen, has no open doubt and fits in one PR. GitHub: board column Ready. [ADR-0108](adr/0108-tickets-from-the-console.md).
 
 ## Delivery
 
 ### PR
 
-Pull request: one ticket, or one [part](#part-pr-k) of it, squash-merged into `master`; carries the "Plan" and "Verification" comments. GitHub: pull request. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
-
-### part (PR k)
-
-One of the several PRs in a row of a large ticket: it works on its own, with CI green and at most 100 reviewable files. From the second, its title ends in `(PR k)` and its body says `PR k of the ticket`. While more parts follow, the issue carries the label `pr:more`, and nothing closes the ticket. GitHub: pull request, label `pr:more`. [ADR-0102](adr/0102-no-customers-mode-and-fewer-stops.md).
+Pull request: one ticket, squash-merged into `master`. GitHub: pull request. [ADR-0108](adr/0108-tickets-from-the-console.md).
 
 ### machine account
 
-The GitHub user for the agent that opens the ticket's PR in the [no-customers mode](#no-customers-mode) and comments `@coderabbitai review` on it, and nothing else, so CodeRabbit reviews it; the App does everything else. Its token lives in `~/.workampo/agent-pr-token` and only `pnpm work pr` reads it. GitHub: user (Spanish: cuenta de máquina). [ADR-0102](adr/0102-no-customers-mode-and-fewer-stops.md), [ADR-0093](adr/0093-agents-and-harness.md).
-
-### trigger box
-
-The «Trigger review» task box in CodeRabbit's comment on a PR: ticking it asks for the review once, in place of the comment `@coderabbitai review`; the person ticks it, since CodeRabbit ignores a bot's tick, and the box is gone while CodeRabbit's limit is in force (in the no-customers mode the machine account comments the request instead). GitHub: task list item in an issue comment (Spanish: la casilla de CodeRabbit). [ADR-0102](adr/0102-no-customers-mode-and-fewer-stops.md).
+The GitHub user that opens the PRs of `pnpm go` and asks for their external review, and nothing else, since CodeRabbit ignores a bot; the App does everything else. Its token lives in `~/.workampo/agent-pr-token`. GitHub: user (Spanish: cuenta de máquina). [ADR-0108](adr/0108-tickets-from-the-console.md).
 
 ### CI
 
-The automatic checks on every PR (`pnpm check`, traceability, example-to-test matrix). GitHub: GitHub Actions. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
+The automatic checks on every PR (`check`, `check-pr`, `e2e`, CodeQL). GitHub: GitHub Actions. [ADR-0108](adr/0108-tickets-from-the-console.md).
 
 ### staging
 

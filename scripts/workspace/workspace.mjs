@@ -5,11 +5,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path'
 import { parse } from 'yaml'
 import { z } from 'zod'
 
-export const WORKSPACE_NAMES = ['ticket', 'ticket2', 'prototype', 'reference']
-// The ticket folders are slots, in this order: a third one is one more name here and in project.yaml.
-export const TICKET_FOLDERS = ['ticket', 'ticket2']
-// Only the first ticket folder is required: a config without the others has one slot.
-const OPTIONAL = new Set(TICKET_FOLDERS.slice(1))
+export const WORKSPACE_NAMES = ['ticket', 'prototype', 'reference']
 export const LOCAL_FILE = 'workspace.local.yaml'
 
 // A drive letter, a leading slash or backslash (also a network share) or a home path.
@@ -26,16 +22,7 @@ const relativePath = z
   )
 
 const names = (path) => Object.fromEntries(WORKSPACE_NAMES.map((name) => [name, path]))
-export const workspaceSchema = z
-  .object(
-    Object.fromEntries(
-      WORKSPACE_NAMES.map((name) => [
-        name,
-        OPTIONAL.has(name) ? relativePath.optional() : relativePath,
-      ]),
-    ),
-  )
-  .strict()
+export const workspaceSchema = z.object(names(relativePath)).strict()
 const localSchema = z.object({ workspace: z.object(names(relativePath.optional())).strict() })
 
 function problems(error, prefix) {
@@ -70,8 +57,8 @@ export function workspaceFolders({ config, io }) {
   const overrides = localOverrides(main, io)
   const paths = { ...defaults.data, ...overrides }
   const source = (name) => (name in overrides ? LOCAL_FILE : 'project.yaml')
-  const folders = Object.fromEntries(
-    WORKSPACE_NAMES.filter((name) => paths[name] !== undefined).map((name) => {
+  return Object.fromEntries(
+    WORKSPACE_NAMES.map((name) => {
       const folder = resolve(main, paths[name])
       // Inside the repo, start would switch the main folder and the server would serve .git.
       const rel = relative(main, folder)
@@ -82,27 +69,10 @@ export function workspaceFolders({ config, io }) {
       return [name, folder]
     }),
   )
-  // Each ticket folder is one slot with its own ports: two names on one folder would give it two.
-  const seen = new Map()
-  for (const name of TICKET_FOLDERS.filter((n) => folders[n] !== undefined)) {
-    const key = process.platform === 'win32' ? folders[name].toLowerCase() : folders[name]
-    const other = seen.get(key)
-    if (other)
-      throw new Error(
-        `${source(name)}: workspace.${name} is the same folder as workspace.${other} (${paths[name]}): each ticket folder needs its own.`,
-      )
-    seen.set(key, name)
-  }
-  return folders
 }
 
 export function workspaceFolder(name, { config, io }) {
   if (!WORKSPACE_NAMES.includes(name))
     throw new Error(`"${name}" is not a workspace name: ${WORKSPACE_NAMES.join(', ')}.`)
-  const folder = workspaceFolders({ config, io })[name]
-  if (folder === undefined)
-    throw new Error(
-      `workspace.${name} is not set: add it to project.yaml or ${LOCAL_FILE} (docs/procedures/work.md).`,
-    )
-  return folder
+  return workspaceFolders({ config, io })[name]
 }

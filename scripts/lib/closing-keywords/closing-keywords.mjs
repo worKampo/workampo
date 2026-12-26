@@ -1,6 +1,5 @@
 // GitHub closes an issue named after one of these words when the PR merges or the commit lands on
-// master. Tickets close only through their observation window, ADR-0092, or (pre-launch mode,
-// ADR-0092) the staging job's close after its smoke, never at the merge.
+// master. A ticket closes when it works in staging, never at the merge (ADR-0108).
 const CLOSING =
   /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b\s*:?\s*(?:[\w.-]+\/[\w.-]+)?#(\d+)\b/gi
 
@@ -8,4 +7,5 @@ export function closingRefs(text) {
   return [...(text ?? '').matchAll(CLOSING)].map((match) => Number(match[1]))
 }
 
-export const CLOSING_HINT = 'GitHub would close it at the merge; write "ticket N" instead'
+/** The same text naming the issue without closing it. */
+export const withoutClosing = (text) => text.replace(CLOSING, 'Refs #$1')

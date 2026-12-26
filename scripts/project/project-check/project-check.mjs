@@ -1,4 +1,4 @@
-// Validates project.yaml (ADR-0045). Run by `pnpm check`.
+// Validates project.yaml (ADR-0045). Run by `pnpm check:repo`.
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
@@ -30,13 +30,7 @@ export const schema = z
     }),
     documents: z.record(z.string(), z.string()),
     workspace: workspaceSchema,
-    work: z
-      .object({
-        unorderedPrds: z.array(z.number().int().positive()),
-        noCustomers: z.boolean().optional(),
-        appOpensPrs: z.boolean().optional(),
-      })
-      .strict(),
+    go: z.object({ agent: z.string().min(1) }).strict(),
     cloudflare: z.object({ accountId: z.string().regex(/^[0-9a-f]{32}$/), subdomain: z.string() }),
     environments: z.object({ local: environment, stg: environment, prod: environment }).strict(),
     services: z.array(z.object({ name: z.string(), purpose: z.string(), admin: url })),

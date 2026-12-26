@@ -1,12 +1,19 @@
+# Only what is instant and what must never leave the machine: the tests run in CI (ADR-0108).
 pre-commit:
   jobs:
-    - name: gitleaks
+    - name: secrets
       run: gitleaks git --pre-commit --staged --redact --no-banner
-    # Only what the staged files touch; the full pnpm check runs in pnpm work pr and CI (ADR-0017).
-    - name: check
-      run: pnpm check:staged
+    - name: author and emails
+      run: node scripts/checks/pr/pr.staged.mjs
+    - name: format
+      run: pnpm exec biome check --staged --write --no-errors-on-unmatched
+      stage_fixed: true
+    # The packages with changes and those that use them.
+    - name: types
+      run: pnpm exec turbo run typecheck --filter=...[HEAD] --cache-dir=.turbo/cache --output-logs=errors-only
 
+# Puts the message right, never refuses it: its ticket, the capital, the full stop.
 commit-msg:
   jobs:
-    - name: commitlint
-      run: node scripts/git/commit-msg/commit-msg.mjs {1}
+    - name: message
+      run: node scripts/git/message/message.mjs {1}

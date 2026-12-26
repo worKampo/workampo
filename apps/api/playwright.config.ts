@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const PERSIST = '.wrangler/e2e'
-// Not 8787: `pnpm work verify` and `wrangler dev` use it with other data.
+// Not 8787: `pnpm dev` uses it with other data.
 const PORT = 8788
 // HTTPS with wrangler's local certificate: the __Host- cookies are Secure, so the browser and
 // Playwright's cookie API accept them only there, as in production.

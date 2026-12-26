@@ -41,6 +41,14 @@ export function noEntraMatches(text, commitEmail) {
   return [...secrets, ...emails]
 }
 
+// The trailer of a commit done with an agent; it is nobody's.
+const OF_AGENT = ['noreply', 'anthropic.com'].join('@')
+/** The text with what may not be public hidden: for what is published with nobody looking. */
+export const hideNoEntra = (text) =>
+  noEntraMatches(text)
+    .filter((found) => found !== OF_AGENT)
+    .reduce((all, found) => all.replaceAll(found, '***'), text)
+
 export function findNoEntra(text, commitEmail) {
   const reasons = []
   for (const shape of SECRET_SHAPES)
