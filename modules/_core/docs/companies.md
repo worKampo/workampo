@@ -1562,6 +1562,7 @@ Rule: De la ficha de una persona se va a su historial, y la ficha se cierra si l
 Rule: Quien puede invitar en una unidad invita a varias personas con un rol, todas o ninguna, y obtiene un enlace para cada una
 # De 1 a 50 personas por petición, cada petición con una clave propia. El email se guarda sin espacios alrededor y en minúsculas. Cada invitación caduca a los 7 días.
 # worKampo no envía emails: con una persona, el recuadro «Envíalo tú» y «Descargar enlaces (CSV)»; con dos o más, solo el CSV.
+# Se abre con «Invitar» en la cabecera de Equipo; `?panel=invite` abre el mismo drawer.
 
   @id:companies-411-1
   Example: Invitar a dos personas
@@ -1628,6 +1629,25 @@ Rule: Quien puede invitar en una unidad invita a varias personas con un rol, tod
   Example: Dos peticiones a la vez para el mismo email crean una sola invitación
     Given dos personas invitan a "ana@northwind.example" a la vez
     Then una la crea y la otra recibe que ya está invitada
+
+@wip(#411)
+Rule: El campo «Direcciones de email» convierte en etiqueta lo escrito solo cuando está terminado
+# Enter, una coma o salir del campo. Una repetida se añade una vez; las que no valen van en rojo y el texto de debajo dice cuántas se omitirán.
+
+  @id:companies-411-11
+  Example: Escribir no añade nada
+    Given el formulario "Invitar miembros" abierto
+    When escribo "yo@test.example" sin pulsar nada más
+    Then no se añade ninguna etiqueta
+    When pulso Enter
+    Then "yo@test.example" es una etiqueta y el foco sigue en el campo
+
+  @id:companies-411-12
+  Example: Pegar varias
+    Given el formulario "Invitar miembros" abierto
+    When pego "p1@test.example p2@test.example; p3"
+    Then "p1@test.example" y "p2@test.example" son etiquetas
+    And "p3" sigue escrito en el campo
 
 @wip(#411)
 Rule: Cada uno invita solo dentro de su rama y con los roles que tiene ahí; nadie invita como Propietario
@@ -1710,6 +1730,7 @@ Rule: Las invitaciones pendientes y caducadas salen en Equipo junto a las person
 @wip(#411)
 Rule: «Renovar enlace» anula el anterior y cancelar quita la invitación
 # Renovar y cancelar piden todos los accesos de la invitación dentro de mi rama. Cancelar va en la fila y en la ficha, no en lote. La espera entre dos renovaciones de una invitación es el periodo de todos los límites. Renovar y cancelar tienen cada uno su propia cuenta de cambios de la empresa.
+# En lote solo se renuevan las invitaciones; sin ninguna en la selección, «Ninguna de las seleccionadas es una invitación pendiente.» y no se hace nada. Sin conexión, «Sin conexión: no se ha renovado nada.».
 
   @id:companies-411-3
   Example: Renovar el enlace
@@ -1790,7 +1811,8 @@ Rule: Una empresa invita como mucho a un número de personas por periodo
   Example: Límite de invitaciones
     Given la empresa ha llegado al límite de invitaciones del periodo
     When invito
-    Then veo un aviso y no se crea ninguna invitación
+    Then veo un aviso con la cantidad y el periodo del límite y no se crea ninguna invitación
+    And las direcciones escritas siguen ahí
 
   @id:companies-411-37
   Example: Las peticiones rechazadas por sus emails también tienen un límite
@@ -1798,6 +1820,18 @@ Rule: Una empresa invita como mucho a un número de personas por periodo
     When pido otra vez invitar a uno de ellos
     Then se rechaza por demasiados cambios y no se crea ninguna invitación
     And puedo seguir invitando a otras personas, renovando y cancelando
+
+  @id:companies-411-38
+  Example: Los límites se dicen solo al pasarlos
+    Given el formulario "Invitar miembros" abierto
+    When las direcciones escritas no pasan ningún límite
+    Then no se nombra ningún límite
+    When pasan el límite de la empresa
+    Then veo su cantidad y su periodo, cuántas quedan y cuántas sobran, y no puedo crear las invitaciones
+    And si solo pasan el máximo de una petición, veo ese máximo y cuántas sobran
+    And si pasan los dos, se dice el de la empresa
+    When quito las que sobran
+    Then vuelve el texto normal y puedo crearlas, sin perder nada de lo escrito
 
 @issue(#75)
 Rule: Cada cambio de la estructura guarda con él su entrada en el historial de la empresa: quién, qué, en qué unidades y cuándo; sin cambio no hay entrada

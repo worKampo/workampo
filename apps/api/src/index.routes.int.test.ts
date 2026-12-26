@@ -20,6 +20,7 @@ const SINGLETONS_AND_ALIASES = [
   'move-preview',
   'deactivate-preview',
   'last',
+  'limit',
   ...BINARY_SINGLETONS,
 ]
 // Collections whose name does not end in s: `people` is a plural, and a company's `history` is its list of entries

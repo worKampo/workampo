@@ -9,9 +9,7 @@ import type { AppEnv } from '../../../env'
 import { CompaniesError } from '../../errors'
 import type { CompanyVariables } from '../../require-member.middleware'
 import { createInvitations } from './create-invitations.logic'
-
-// As many as a bulk request takes (ADR-0098).
-const MAX_ITEMS = 50
+import { MAX_ITEMS } from './create-invitations.max-items'
 
 const createInvitationsSchema = z.object({
   items: z
