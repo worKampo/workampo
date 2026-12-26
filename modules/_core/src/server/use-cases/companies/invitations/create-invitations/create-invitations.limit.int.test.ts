@@ -49,6 +49,34 @@ describe('the limit of invitations of a company', () => {
     await expectProblem(await api.create(people(company, 1)), TOO_MANY)
   })
 
+  it('@id:companies-411-7 two requests at once do not go over it together', async () => {
+    for (let round = 0; round < 3; round++) {
+      const { company, api } = await limited(3)
+
+      const answers = await Promise.all([
+        api.create(people(company, 2)),
+        api.create(people(company, 2)),
+      ])
+
+      expect(answers.map((answer) => answer.status).sort()).toEqual([201, 429])
+      expect(await invitationRows(company)).toHaveLength(2)
+    }
+  })
+
+  it('@id:companies-411-7 the requests refused for who they name have a limit too, apart from the others', async () => {
+    const { company, api } = await limited(2)
+    const item = itemFor(company.id)
+    const first = await firstOf(await api.create([item]))
+    const again = { status: 409, code: 'companies.already_invited' }
+    await expectProblem(await api.create([item]), again)
+    await expectProblem(await api.create([item]), again)
+
+    await expectProblem(await api.create([item]), { status: 429, code: 'api.too_many_changes' })
+
+    expect((await api.create(people(company, 1))).status).toBe(201)
+    expect((await api.renew(first.id)).status).toBe(200)
+  })
+
   it('@id:companies-411-7 the cancelled ones count', async () => {
     const { company, api } = await limited(2)
     const first = await firstOf(await api.create(people(company, 2)))

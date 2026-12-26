@@ -3,9 +3,16 @@ import { checkInvitationAccess } from '#domain/companies/invitations/invitation-
 import { branchesOf } from '#domain/companies/permissions/can/can'
 import { pathIds } from '#domain/companies/units/unit-tree/unit-tree'
 import { coreModule } from '#module'
+import {
+  type ChangeLimit,
+  countChange,
+} from '../../../_shared/rate-limit/company-change/company-change'
 import { invitationRepo } from '../../_repo/invitations/invitation.d1.repo'
 import { CompaniesError } from '../../errors'
 import { type InvitationReader, invitationViews } from './invitation-view.logic'
+
+// What changed between the read and the write (a unit moved, someone else renewed or cancelled) is read once more.
+const ATTEMPTS = 2
 
 // An invitation nobody accepted nor cancelled, as the caller may see it. One of another company, or outside the caller's
 // branches, is the same 404 as one that never was.
@@ -26,7 +33,7 @@ export async function openInvitation(
 }
 
 // The same, for whoever may change it: only who could invite that person to every one of its units, with those roles.
-export async function invitationToChange(
+async function invitationToChange(
   env: GlobalDbEnv,
   asked: { reader: InvitationReader; id: string },
 ) {
@@ -37,4 +44,34 @@ export async function invitationToChange(
   }
 
   return { ...open, above: open.accesses.flatMap(({ unitPath }) => pathIds(unitPath)) }
+}
+
+type InvitationToChange = Awaited<ReturnType<typeof invitationToChange>>
+
+// Changes an open invitation with `write`, which says whether it wrote; `check` refuses before. It counts as one
+// change of the company, however many times it is read.
+export async function changeInvitation(
+  env: GlobalDbEnv,
+  {
+    reader,
+    id,
+    limit,
+    check,
+    write,
+  }: {
+    reader: InvitationReader
+    id: string
+    limit: ChangeLimit
+    check?: (row: InvitationToChange['row']) => void
+    write: (invitation: InvitationToChange) => Promise<boolean>
+  },
+) {
+  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+    const invitation = await invitationToChange(env, { reader, id })
+    check?.(invitation.row)
+    if (attempt === 0)
+      await countChange(env, { tenantId: reader.company.tenantId, area: 'invitations', limit })
+    if (await write(invitation)) return
+  }
+  throw new CompaniesError('companies.not_found')
 }

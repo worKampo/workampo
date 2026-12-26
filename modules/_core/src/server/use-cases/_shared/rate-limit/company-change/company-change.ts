@@ -15,7 +15,8 @@ export const changeLimit = (
 
 // One change of the company's data in an area, by anyone, or the 429 of one too many. Every area has the same limit
 // and its own counter, so one never holds another back. A use case calls it right before its write: a refusal or a
-// replay does not count, so nobody without the permission spends the company's changes.
+// replay does not count, so nobody without the permission spends the company's changes. Only an invitation refused for
+// who it names counts, in an area of its own.
 export async function countChange(
   env: { DB_GLOBAL: D1Database },
   { tenantId, area, limit }: { tenantId: string; area: CompanyChangeArea; limit: ChangeLimit },

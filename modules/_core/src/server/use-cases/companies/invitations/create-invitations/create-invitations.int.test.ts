@@ -1,3 +1,4 @@
+import { env } from 'cloudflare:workers'
 import { expectProblem } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
 import { northwindWithPeople } from '../../members/_shared/northwind.test-support'
@@ -195,6 +196,38 @@ describe('the Idempotency-Key of an invitation', () => {
         code: 'companies.idempotency_mismatch',
       })
     expect(await invitationRows(company)).toEqual(before)
+  })
+
+  it('@id:companies-411-33 the same key sent by someone else does not give them the links', async () => {
+    const { caller, company, rosa } = await asOwner()
+    const items = [itemFor(company.id)]
+    const key = crypto.randomUUID()
+    expect((await invitationsApi(caller).create(items, key)).status).toBe(201)
+
+    await expectProblem(await invitationsApi({ token: rosa.token, company }).create(items, key), {
+      status: 422,
+      code: 'companies.idempotency_mismatch',
+    })
+  })
+
+  it('@id:companies-411-33 the same key again gives no link to who can no longer invite there', async () => {
+    const { company, tree, bea } = await asOwner()
+    const api = invitationsApi({ token: bea.token, company })
+    const items = [itemFor(tree.sedeNorte.id, { roleKey: 'admin' })]
+    const key = crypto.randomUUID()
+    expect((await api.create(items, key)).status).toBe(201)
+    const only = async (access: { roleKey: string; unitId: string }) => {
+      await env.DB_SHARD_1.prepare(
+        'UPDATE core_assignments SET role_key = ?, unit_id = ? WHERE tenant_id = ? AND member_id = ?',
+      )
+        .bind(access.roleKey, access.unitId, company.id, bea.memberId)
+        .run()
+    }
+
+    await only({ roleKey: 'admin', unitId: tree.sedeSur.id })
+    await expectProblem(await api.create(items, key), { status: 404, code: 'companies.not_found' })
+    await only({ roleKey: 'viewer', unitId: tree.sedeNorte.id })
+    await expectProblem(await api.create(items, key), { status: 403, code: 'companies.forbidden' })
   })
 
   it('@id:companies-411-33 the same key in another company is independent', async () => {

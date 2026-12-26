@@ -5,7 +5,10 @@ import { invitationExpiry } from '#domain/companies/invitations/invitation-expir
 import { branchesOf } from '#domain/companies/permissions/can/can'
 import { coreModule } from '#module'
 import type { AuditActor } from '../../../_shared/_repo/audit-event.d1.repo'
-import type { ChangeLimit } from '../../../_shared/rate-limit/company-change/company-change'
+import {
+  type ChangeLimit,
+  countChange,
+} from '../../../_shared/rate-limit/company-change/company-change'
 import { windowStart } from '../../../_shared/rate-limit/window/window'
 import { invitationRepo } from '../../_repo/invitations/invitation.d1.repo'
 import { invitationCreationRepo } from '../../_repo/invitations/invitation-creation.d1.repo'
@@ -22,8 +25,9 @@ type Refusal = 'companies.already_member' | 'companies.member_leaving' | 'compan
 
 // Invites people to the company, all or none, each with a role on a unit and a link of their own. Only where the caller
 // manages people and with roles they hold there; never someone in the company, still leaving it or already invited.
-// Idempotent by (company, key) for the person who sent it (ADR-0056). The limit is the common one of a company's changes, counting the people invited, not the requests, on the
-// rows of the table: apart from the counter that renewing and cancelling spend.
+// Idempotent by (company, key) for the person who sent it (ADR-0056). The limit is the common one of a company's
+// changes, counting the people invited, not the requests, on the rows of the table: apart from the counter that
+// renewing and cancelling spend. A request refused for its emails counts too, in a counter of its own.
 export async function createInvitations(
   env: GlobalDbEnv,
   {
@@ -91,7 +95,11 @@ export async function createInvitations(
         unit: { id: unit.id, path: unit.path },
       }
     })
-    refuseKnown(emails, found)
+    const refusal = refusalOf(emails, found)
+    if (refusal) {
+      await countChange(env, { tenantId, area: 'invitation_refusals', limit })
+      throw refusal
+    }
     if (found.recent + items.length > limit.perCompany)
       throw new CompaniesError('companies.too_many_invitations')
     await creation.create({
@@ -112,7 +120,7 @@ export async function createInvitations(
 }
 
 // The 409 that says which emails cannot be invited and why.
-function refuseKnown(
+function refusalOf(
   emails: readonly string[],
   {
     people,
@@ -135,5 +143,6 @@ function refuseKnown(
     return code ? [{ pointer: `/items/${index}/email`, code }] : []
   })
   const [first] = errors
-  if (first) throw new CompaniesError(first.code, { errors })
+
+  return first && new CompaniesError(first.code, { errors })
 }

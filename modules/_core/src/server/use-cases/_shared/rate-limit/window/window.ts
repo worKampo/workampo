@@ -1,6 +1,12 @@
 // The areas of a company's data whose changes are limited: a new one adds its name here.
-// `view_choices` is apart from `views`: changing view all day never stops anybody from saving one.
-export type CompanyChangeArea = 'units' | 'views' | 'view_choices' | 'invitations'
+// `view_choices` is apart from `views`: changing view all day never stops anybody from saving one, nor do the
+// `invitation_refusals` stop them from renewing or cancelling one of the `invitations`.
+export type CompanyChangeArea =
+  | 'units'
+  | 'views'
+  | 'view_choices'
+  | 'invitations'
+  | 'invitation_refusals'
 export type RateLimitPurpose =
   | 'code_request'
   | 'code_attempt'

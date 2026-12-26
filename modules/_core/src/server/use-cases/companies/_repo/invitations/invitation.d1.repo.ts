@@ -16,12 +16,22 @@ export type StoredInvitations = Awaited<
 type Change = {
   tenantId: string
   id: string
-  accesses: readonly { roleKey: string; unitId: string }[]
+  // Every access it has, with the path its unit was read at.
+  accesses: readonly { roleKey: string; unitId: string; unitPath: string }[]
   // The units above those of its accesses.
   above: readonly string[]
   by: AuditActor
   at: string
 }
+
+// The invitation still has only the accesses read, each unit where it was: what the caller may change was decided on
+// those, so a unit moved meanwhile leaves the invitation as it is.
+const accessesStill = ({ tenantId, id, accesses }: Pick<Change, 'tenantId' | 'id' | 'accesses'>) =>
+  sql`not exists (select 1 from core_invitation_access a where a.tenant_id = ${tenantId} and a.invitation_id = ${id}
+    and not exists (select 1 from json_each(${JSON.stringify(accesses)}) seen
+      join core_units u on u.tenant_id = ${tenantId} and u.id = json_extract(seen.value, '$.unitId')
+        and u.path = json_extract(seen.value, '$.unitPath')
+      where u.id = a.unit_id and json_extract(seen.value, '$.roleKey') = a.role_key))`
 
 // The invitations of a company. A token only travels in the values of a `batch()`: the error of a single query names
 // its values, and would take the link to the error tracker.
@@ -46,6 +56,7 @@ export async function invitationRepo(env: { DB_GLOBAL: D1Database }, shardId: st
       eq(invitations.tenantId, tenantId),
       eq(invitations.id, id),
       eq(invitations.status, 'pending'),
+      accessesStill({ tenantId, id, accesses }),
       where,
     )
     const written = await writeWithHistory(db, {
