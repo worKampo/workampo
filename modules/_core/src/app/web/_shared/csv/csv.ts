@@ -3,8 +3,9 @@
 const MARK = '\uFEFF'
 const SEPARATOR = ';'
 
-// A cell that starts like a formula would run as one when the file opens: the quote makes it text.
-const asText = (cell: string) => (/^[=+\-@\t\r]/.test(cell) ? `'${cell}` : cell)
+// A cell that starts like a formula would run as one when the file opens: the quote makes it text. Also after a comma, where
+// a spreadsheet in English splits the cell.
+const asText = (cell: string) => cell.replace(/(^|,)([=+\-@\t\r])/g, "$1'$2")
 const quoted = (cell: string) => (/[";,\r\n]/.test(cell) ? `"${cell.replaceAll('"', '""')}"` : cell)
 
 export const csvOf = (rows: readonly (readonly string[])[]): string =>

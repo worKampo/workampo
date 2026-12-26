@@ -146,6 +146,7 @@ describe('Invitar miembros', () => {
 
     expect(await drawer.findByText(/Esta persona ya está en la empresa\./)).toBeTruthy()
     expect(field.getAttribute('aria-invalid')).toBe('true')
+    await waitFor(() => expect(document.activeElement).toBe(field))
     expect(drawer.getByText(/Esta persona ya tiene una invitación\./)).toBeTruthy()
     expect(drawer.getAllByRole('button', { name: /^Quitar / })).toHaveLength(3)
 
@@ -189,7 +190,30 @@ describe('Invitar miembros', () => {
 
     await userEvent.click(drawer.getByRole('button', { name: 'Quitar tom@example.com' }))
     expect(drawer.queryByText(/invitar hasta/)).toBeNull()
+    const createOne = drawer.getByRole('button', { name: 'Crear 1 invitación' })
+    expect((createOne as HTMLButtonElement).disabled).toBe(false)
   })
+
+  it.each([
+    { remaining: 9, text: 'Puedes invitar hasta 2 personas a la vez: sobra 1.' },
+    // Both are passed: the one of the company is said.
+    {
+      remaining: 0,
+      text: 'Tu empresa puede invitar hasta 40 personas cada 2 horas. Ahora quedan 0: sobran 3.',
+    },
+  ])(
+    '@id:companies-411-38 over what fits at once, with $remaining left',
+    async ({ remaining, text }) => {
+      const limit = { perRequest: 2, perCompany: 40, windowSeconds: 7200, remaining }
+      const { drawer, field } = await openForm({ limit })
+
+      await userEvent.type(field, 'eva@example.com,tom@example.com,leo@example.com,')
+
+      expect(await drawer.findByText(text)).toBeTruthy()
+      const create = drawer.getByRole('button', { name: 'Crear 3 invitaciones' })
+      expect((create as HTMLButtonElement).disabled).toBe(true)
+    },
+  )
 
   it('@id:companies-411-7 refused by the limit, it says how many and how often, and keeps the addresses', async () => {
     const limit = { perRequest: 50, perCompany: 40, windowSeconds: 3600, remaining: 5 }

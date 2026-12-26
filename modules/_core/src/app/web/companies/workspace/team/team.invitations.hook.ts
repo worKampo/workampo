@@ -7,6 +7,7 @@ import type { UnitRow } from '#app/use-cases/companies/units/units.types'
 import { useRouteDrawer } from '../../../_shared/drawer/route-drawer/route-drawer'
 import { useToast } from '../../../_shared/toast/toast'
 import { pageTitle } from '../_shared/page-title-focus/page-title-focus'
+import { nameBesideRow } from './_shared/row-focus'
 import { matchesRow } from './_shared/row-match/row-match'
 import { rowOf } from './kept-invitations/kept-invitations'
 import { useKeptInvitations } from './kept-invitations/kept-invitations.hook'
@@ -41,14 +42,16 @@ export function useTeamInvitations({
   const open = kept.items.find(
     ({ invitation }) => invitation !== null && invitation.altKey === record.value,
   )
-  const closeRecordOf = (id: string) => {
+  // Its row and its record go: it is cancelled, or it is no longer pending.
+  const leave = (id: string) => {
     if (open?.id === id) record.close()
+    kept.drop(id)
   }
   const renewal = useRenewal({
     slug,
     items: kept.items,
     onRenewed: kept.change,
-    onGone: closeRecordOf,
+    onGone: leave,
   })
   // Once the form or the dialog is gone: a toast raised inside a modal that closes at once is lost with it.
   const isInviting = panel.value !== undefined
@@ -68,12 +71,13 @@ export function useTeamInvitations({
         text: t('invited.out_of_view', { count: off.length, email: first.email }),
       })
   }
-  // The row that had the focus goes, so the focus goes to the title of the page.
+  // The row that had the focus goes, so the focus goes to the row beside it or, with none left, to the title.
   function cancelled(next: Notice) {
-    if (cancelling) closeRecordOf(cancelling.id)
+    const beside = cancelling && nameBesideRow(cancelling.id)
+    if (cancelling) leave(cancelling.id)
     setCancelling(null)
     setNotice(next)
-    requestAnimationFrame(() => pageTitle()?.focus())
+    requestAnimationFrame(() => (beside?.isConnected ? beside : pageTitle())?.focus())
   }
 
   return {
@@ -84,10 +88,7 @@ export function useTeamInvitations({
     cancelling,
     ask: setCancelling,
     keep: () => setCancelling(null),
-    done() {
-      if (cancelling) kept.drop(cancelling.id)
-      cancelled({ tone: 'success', text: t('invitation.cancelled') })
-    },
+    done: () => cancelled({ tone: 'success', text: t('invitation.cancelled') }),
     gone: () => cancelled({ tone: 'error', text: t('invitation.gone') }),
   }
 }

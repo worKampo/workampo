@@ -23,8 +23,8 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-async function askFromRow(cancel: () => Response) {
-  let items: Record<string, unknown>[] = [ANA, INVITED]
+async function askFromRow(cancel: () => Response, others: Record<string, unknown>[] = [ANA]) {
+  let items: Record<string, unknown>[] = [...others, INVITED]
   const asked: string[] = []
   const rendered = renderApp({
     path: '/c/northwind/team',
@@ -33,7 +33,7 @@ async function askFromRow(cancel: () => Response) {
       invitations: (path) => {
         asked.push(path)
         const response = cancel()
-        if (response.ok) items = [ANA]
+        if (response.ok || response.status === 404) items = others
         return response
       },
     }),
@@ -65,6 +65,17 @@ describe('cancelling an invitation', () => {
     expect(screen.queryByRole('alertdialog')).toBeNull()
     await isGone()
     await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Ana' })),
+    )
+  })
+
+  it('with no row left the focus goes to the title', async () => {
+    const { dialog } = await askFromRow(() => new Response(null, { status: 204 }), [])
+
+    await confirm(dialog)
+
+    await isGone()
+    await waitFor(() =>
       expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 })),
     )
   })
@@ -77,6 +88,11 @@ describe('cancelling an invitation', () => {
     expect(screen.queryByRole('alertdialog')).toBeNull()
     expect(asked).toEqual([])
     expect(screen.getByRole('link', { name: 'eva@example.com' })).toBeTruthy()
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole('button', { name: 'Acciones de eva@example.com' }),
+      ),
+    )
   })
 
   it('without connection it says so and stays open to try again', async () => {
@@ -97,6 +113,7 @@ describe('cancelling an invitation', () => {
       await screen.findByText('Esta invitación ya no está pendiente: la han aceptado o cancelado.'),
     ).toBeTruthy()
     expect(screen.queryByRole('alertdialog')).toBeNull()
+    await isGone()
   })
 
   it('any other refusal is said with the question still open', async () => {

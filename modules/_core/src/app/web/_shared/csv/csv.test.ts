@@ -27,4 +27,8 @@ describe('the text of a CSV', () => {
       expect(linesOf([[cell]])[0]).toBe(`'${cell}`)
     },
   )
+
+  it('leaves as text what a spreadsheet that splits by commas would run', () => {
+    expect(linesOf([['Norte,=1+1,Sur']])[0]).toBe('"Norte,\'=1+1,Sur"')
+  })
 })

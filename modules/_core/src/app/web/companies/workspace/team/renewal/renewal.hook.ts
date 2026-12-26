@@ -5,6 +5,7 @@ import { useRenewInvitations } from '#app/use-cases/companies/invitations/renew-
 import type { RenewalRefusal } from '#app/use-cases/companies/invitations/renew-invitation/renew-invitation.many'
 import type { MemberRow } from '#app/use-cases/companies/members/list-members/list-members.hook'
 import { useToast } from '../../../../_shared/toast/toast'
+import { focusTitleIfLost } from '../../_shared/page-title-focus/page-title-focus'
 
 export type Invited = { id: string; email: string }
 
@@ -106,6 +107,10 @@ export function useRenewal({
     many,
     isRenewing: (id: string) => isPending && variables.includes(id),
     warning,
-    closeWarning: () => setWarning(null),
+    // Its button goes with it.
+    closeWarning() {
+      setWarning(null)
+      focusTitleIfLost()
+    },
   }
 }

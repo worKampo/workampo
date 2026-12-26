@@ -13,8 +13,12 @@ export function useRenewInvitations(slug: string) {
   return useMutation({
     mutationFn: (ids: string[]) => renewMany(ids, (id) => renewInvitation(client, { slug, id })),
     onSuccess: ({ renewed }) => {
+      // Only the record already read: a link nobody looks at is not kept.
       for (const invitation of renewed)
-        queryClient.setQueryData(invitationQueryKey(slug, invitation.altKey), invitation)
+        queryClient.setQueryData<typeof invitation>(
+          invitationQueryKey(slug, invitation.altKey),
+          (read) => read && invitation,
+        )
     },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: membersQueryKeys(slug) })

@@ -27,7 +27,8 @@ export function InviteForm({
       id={id}
       onSubmit={(event) => {
         event.preventDefault()
-        form.submit()
+
+        return form.submit()
       }}
     >
       <Banner variant="info" icon="mail">

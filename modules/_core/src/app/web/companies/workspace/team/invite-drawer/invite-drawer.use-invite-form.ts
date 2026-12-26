@@ -52,19 +52,17 @@ export function useInviteForm({
     toast({ tone: 'error', text: te(errorKeyOf(error)) })
   }
 
-  function submit() {
+  // Its end is awaited by the form, which then takes the focus to the field if it was refused.
+  async function submit() {
     if (create.isPending || emails.length === 0 || excess) return
     const items = emails.map((email) => ({ email, roleKey, unitId }))
     const signature = JSON.stringify(items)
     if (attempt.current?.signature !== signature)
       attempt.current = { signature, key: crypto.randomUUID() }
     setRefused(NOBODY)
-    create.mutate(
-      { items, idempotencyKey: attempt.current.key },
-      {
-        onSuccess: (created) => onCreated(created.items),
-        onError: (error) => void fail(error, emails),
-      },
+    await create.mutateAsync({ items, idempotencyKey: attempt.current.key }).then(
+      (created) => onCreated(created.items),
+      (error: unknown) => fail(error, emails),
     )
   }
 

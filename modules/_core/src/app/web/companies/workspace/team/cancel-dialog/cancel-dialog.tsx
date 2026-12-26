@@ -6,6 +6,7 @@ import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
 import { useCancelInvitation } from '#app/use-cases/companies/invitations/cancel-invitation/cancel-invitation.hook'
 import { useToast } from '../../../../_shared/toast/toast'
 import { pageTitle } from '../../_shared/page-title-focus/page-title-focus'
+import { menuButtonOf } from '../_shared/row-focus'
 import type { Invited } from '../renewal/renewal.hook'
 
 // «¿Cancelar la invitación de X?», from its row or its record. Without connection, or refused, it stays open to try again.
@@ -50,7 +51,7 @@ export function CancelDialog({
       title={t('invitation.cancel_title', { email })}
       description={t('invitation.cancel_text')}
       onCancel={close}
-      returnFocus={pageTitle}
+      returnFocus={() => menuButtonOf(id) ?? pageTitle()}
       actions={
         <>
           <Button variant="secondary" onClick={close}>

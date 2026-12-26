@@ -84,6 +84,7 @@ export function TableCards<Row>(props: TableCardsProps<Row>) {
           // biome-ignore lint/a11y/useKeyWithClickEvents: a click shortcut; the record's name link opens it by keyboard
           <li
             key={line.id}
+            data-row={line.id}
             data-depth={line.depth}
             aria-current={line.id === openId ? 'true' : undefined}
             data-flash={flash && line.kept && !selected?.includes(line.id) ? 'true' : undefined}

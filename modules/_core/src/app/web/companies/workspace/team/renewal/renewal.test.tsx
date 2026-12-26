@@ -50,16 +50,22 @@ const TOM = {
 
 type Answers = Record<string, () => Response>
 
-async function openTeam(items: Record<string, unknown>[], answers: Answers = {}) {
+async function openTeam(before: Record<string, unknown>[], answers: Answers = {}) {
+  let items = before
   const asked: string[] = []
   const rendered = renderApp({
     path: '/c/northwind/team',
     answer: teamApi({
-      items,
+      list: () => Response.json({ items, total: items.length, counts: { role: {}, state: {} } }),
       invitations: (path) => {
         asked.push(path)
         const [, name = ''] = /^\/i-(.+)\/renew$/.exec(path) ?? []
-        return answers[name]?.() ?? Response.json(invitationOf(name))
+        const response = answers[name]?.() ?? Response.json(invitationOf(name))
+        const { invitation } = INVITED
+        if (response.ok)
+          items = items.map((row) => (row.id === `i-${name}` ? { ...row, invitation } : row))
+
+        return response
       },
     }),
   })
@@ -84,7 +90,6 @@ const isChosen = (name: string) =>
 describe('renewing the link of one invitation', () => {
   it('@id:companies-411-8 from its row: the new link is copied and it has its days again', async () => {
     const writeText = clipboard()
-    // The list still brings it as it was: the answer of the renewal is what counts.
     const { asked } = await openTeam([ANA, EXPIRED])
     expect(screen.getByText('Caducada')).toBeTruthy()
 
@@ -95,6 +100,8 @@ describe('renewing the link of one invitation', () => {
     ).toBeTruthy()
     expect(writeText).toHaveBeenCalledWith('https://app.test/invite/link-of-eva')
     expect(asked).toEqual(['/i-eva/renew'])
+    expect(await screen.findByText('Caduca en 7 días')).toBeTruthy()
+    expect(screen.queryByText('Caducada')).toBeNull()
   })
 
   it('a browser that does not let it copy is no failure', async () => {
@@ -162,6 +169,9 @@ describe('renewing the chosen rows', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar aviso' }))
     expect(screen.queryByText(/^Se ha renovado 1/)).toBeNull()
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 })),
+    )
   })
 
   it('without connection nothing is renewed and all stay chosen', async () => {

@@ -134,6 +134,8 @@ export function useTeamListConfig({
         { id: 'active', label: t('list.active_members'), set: TEAM_VIEWS.active },
       ],
       startView: 'all',
+      // Inviting from a file: declared here, drawn with ticket 418.
+      import: { template: 'invitations.csv' },
       emptyText: t('list.empty_text', { company }),
     }
   }, [t, company, units, hrefOf])
