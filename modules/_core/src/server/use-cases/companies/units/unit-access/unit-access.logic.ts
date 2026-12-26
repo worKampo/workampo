@@ -1,8 +1,7 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import { branchesOf, type MemberAccess } from '#domain/companies/permissions/can/can'
+import type { MemberAccess } from '#domain/companies/permissions/can/can'
 import { accessOf } from '#domain/companies/units/unit-access/unit-access'
 import { pathIds } from '#domain/companies/units/unit-tree/unit-tree'
-import { coreModule } from '#module'
 import { assignmentRepo } from '../../_repo/assignment.d1.repo'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import {
@@ -36,21 +35,16 @@ export async function unitAccess(
     active,
   )
   const { here, above } = accessOf(unit.path, assignmentsOf(holders))
-  const isHere = (memberId: string) =>
-    holders.some((row) => row.memberId === memberId && scope.allows(seePeople(row.unitPath)))
-  // Their access may also be on a unit of the reader's branches beside this one: read only when it matters.
-  const beside = above.every(({ memberId }) => isHere(memberId))
-    ? []
-    : activeHolders(
-        (
-          await Promise.all(
-            branchesOf(access, coreModule.actions['core.members.view']).map((path) =>
-              repo.inBranch({ tenantId: company.tenantId, path }),
-            ),
-          )
-        ).flat(),
-        active,
-      )
+  // Whom the reader sees, by the rule of the record: an access in the reader's branches. Those with none on the way up
+  // may have one on another unit, which is asked only of them.
+  const seenIn = (rows: typeof holders) =>
+    rows.filter((row) => scope.allows(seePeople(row.unitPath))).map(({ memberId }) => memberId)
+  const seen = new Set(seenIn(holders))
+  const others = await repo.ofMembers({
+    tenantId: company.tenantId,
+    memberIds: above.map(({ memberId }) => memberId).filter((memberId) => !seen.has(memberId)),
+  })
+  for (const memberId of seenIn(activeHolders(others, active))) seen.add(memberId)
   const byPath = new Map(units.map((row) => [row.path, row]))
 
   return {
@@ -66,7 +60,7 @@ export async function unitAccess(
         return {
           person,
           via: { id: via.id, name: via.name ?? company.name },
-          isSeen: isHere(memberId) || beside.some((row) => row.memberId === memberId),
+          isSeen: seen.has(memberId),
         }
       })
       .sort((a, b) => byName(a.person, b.person)),

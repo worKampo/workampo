@@ -87,4 +87,20 @@ describe('assignmentRepo', () => {
     )
     expect(whole.some(({ memberId }) => memberId === other.bea.memberId)).toBe(false)
   })
+
+  it('gives every assignment of a set of members, never of another company, and none for no one', async () => {
+    const { company, tree, bea } = await northwind()
+    const other = await northwind()
+    const repo = await assignmentRepo(env, SHARD)
+
+    const rows = await repo.ofMembers({
+      tenantId: company.id,
+      memberIds: [bea.memberId, other.bea.memberId],
+    })
+
+    expect(rows.map(({ memberId, unitId }) => [memberId, unitId]).sort()).toEqual(
+      [tree.sedeNorte.id, tree.almacenSur.id].map((unitId) => [bea.memberId, unitId]).sort(),
+    )
+    expect(await repo.ofMembers({ tenantId: company.id, memberIds: [] })).toEqual([])
+  })
 })

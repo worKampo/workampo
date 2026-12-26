@@ -38,6 +38,8 @@
     "load_error": "No se ha podido cargar la ficha.",
     "joined": "Se unió",
     "accesses": "Accesos",
+    "units_error": "No se han podido cargar las unidades.",
+    "units_error_detail": "Los accesos son estos, pero falta dónde está cada unidad.",
     "see_more": "Ver {{count}} más",
     "owner_note": "Todo, también pasar la propiedad y borrar la empresa.",
     "covered": "Ya lo cubre {{role}} en <name>{{unit}}</name>.",

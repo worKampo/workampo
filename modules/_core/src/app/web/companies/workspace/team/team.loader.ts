@@ -23,10 +23,11 @@ export async function loadTeam(
     views: listViewsOf(saved),
   })
   try {
-    // With the tree, so that each unit shows where it is from the start. It never fails the page.
+    // With the tree, so that each unit shows where it is from the start. It never fails the page nor holds it: one
+    // try, and the page tries again once open.
     await Promise.all([
       queryClient.fetchQuery(membersQueryOptions(apiClient, { slug, query })),
-      queryClient.prefetchQuery(unitsQueryOptions(apiClient, slug)),
+      queryClient.prefetchQuery({ ...unitsQueryOptions(apiClient, slug), retry: false }),
     ])
   } catch (error) {
     if (isForbidden(error)) throw error

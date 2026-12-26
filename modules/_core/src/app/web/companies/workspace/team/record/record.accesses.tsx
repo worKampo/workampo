@@ -6,6 +6,7 @@ import { useUnits } from '#app/use-cases/companies/units/list-units/list-units.h
 import { CardRow } from '../../../../_shared/layout/_shared/card-row'
 import { Row } from '../../../../_shared/layout/_shared/row'
 import { Stack } from '../../../../_shared/layout/_shared/stack'
+import { LoadError } from '../../../../_shared/load-error'
 import { RecordName } from '../../../../_shared/record/_shared/record-name'
 import { RecordSection } from '../../../../_shared/record/_shared/record-section'
 import { RoleBadge } from '../../../../_shared/roles/role-badge/role-badge'
@@ -33,7 +34,8 @@ export function RecordAccesses({
   isOwn: boolean
 }) {
   const { t } = useTranslation('team')
-  const units = useUnits(slug).data?.items
+  const tree = useUnits(slug)
+  const units = tree.data?.items
   const [all, setAll] = useState(false)
   const ordered = strongestFirst(units ?? [], accesses)
   const visible = all ? ordered : ordered.slice(0, FIRST)
@@ -47,6 +49,14 @@ export function RecordAccesses({
         <Text tone="muted">{t('record.none')}</Text>
       ) : (
         <>
+          {tree.isError && !units && (
+            <LoadError
+              title={t('record.units_error')}
+              detail={t('record.units_error_detail')}
+              error={tree.error}
+              onRetry={() => void tree.refetch()}
+            />
+          )}
           <CardList>
             {visible.map((access) => (
               <CardRow key={keyOf(access)}>

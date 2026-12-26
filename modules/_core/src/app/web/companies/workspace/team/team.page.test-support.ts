@@ -53,6 +53,7 @@ export function teamApi({
   manages,
   asked = [],
   list,
+  units,
   views,
 }: {
   items?: Row[]
@@ -62,6 +63,7 @@ export function teamApi({
   manages?: string[]
   asked?: URLSearchParams[]
   list?: (query: URLSearchParams) => Response
+  units?: () => Response | undefined
   views?: Parameters<typeof withViewsApi>[1]
 } = {}) {
   const tree = NORTHWIND_TREE.map((unit) => ({
@@ -76,6 +78,7 @@ export function teamApi({
     if (person) return people[person]?.() ?? notMember()
     if (pathname === '/api/t/northwind/')
       return Response.json({ ...NORTHWIND, role, seesPeople: true })
+    if (pathname === '/api/t/northwind/units') return units?.() ?? rest(request)
     if (pathname !== '/api/t/northwind/members') return rest(request)
     asked.push(searchParams)
 

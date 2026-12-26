@@ -40,13 +40,13 @@ const ACCESSES = {
   ],
 }
 
-async function openAccesses() {
+async function openAccesses(accesses: unknown = ACCESSES) {
   const structure = structureApi({ items: NORTHWIND_TREE })
   const { router } = renderApp({
     path: '/c/northwind/structure?unit=almacen&pane=access',
     answer: (request: Request) =>
       new URL(request.url).pathname.endsWith('/units/almacen/access')
-        ? Response.json(ACCESSES)
+        ? Response.json(accesses)
         : structure(request),
   })
   const record = within(await screen.findByRole('dialog', { name: 'Almacén Norte' }))
@@ -84,5 +84,17 @@ describe('the tab «Accesos» of a unit', () => {
     expect(record.getByText('Leo')).toBeTruthy()
     expect(record.queryByRole('link', { name: 'Leo' })).toBeNull()
     expect(record.queryByRole('button', { name: 'Resumen de Leo' })).toBeNull()
+  })
+
+  it('someone above has no record to go to while the API does not say that the reader sees them', async () => {
+    const [bea] = ACCESSES.above
+    const { record } = await openAccesses({
+      here: ACCESSES.here,
+      above: [{ person: bea?.person, via: bea?.via }],
+    })
+
+    expect(record.getByText('Bea')).toBeTruthy()
+    expect(record.queryByRole('link', { name: 'Bea' })).toBeNull()
+    expect(record.getByRole('link', { name: 'Ana' })).toBeTruthy()
   })
 })

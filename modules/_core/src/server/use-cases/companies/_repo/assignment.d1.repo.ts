@@ -5,8 +5,8 @@ import { UNIT } from './units/unit-tree.d1.repo'
 
 // D1 binds at most 100 parameters per query and each membership takes two.
 const MEMBERSHIPS_PER_QUERY = 45
-// Each unit id takes one, beside the company id.
-const UNITS_PER_QUERY = 90
+// Each unit or member id takes one, beside the company id.
+const IDS_PER_QUERY = 90
 
 // An assignment with its unit's path and the person who holds it, as the member copy in the shard has them.
 const HOLDER = {
@@ -38,6 +38,26 @@ export async function assignmentRepo(env: { DB_GLOBAL: D1Database }, shardId: st
       .innerJoin(members, and(eq(members.id, assignments.memberId), eq(members.tenantId, tenantId)))
       .where(and(eq(assignments.tenantId, tenantId), where))
 
+  // The assignments whose `column` is one of `ids`, as many ids per query as D1 takes; none asks nothing.
+  const holdersOf = async (
+    tenantId: string,
+    {
+      column,
+      ids,
+    }: {
+      column: typeof assignments.unitId | typeof assignments.memberId
+      ids: readonly string[]
+    },
+  ) => {
+    const chunks: string[][] = []
+    for (let i = 0; i < ids.length; i += IDS_PER_QUERY) chunks.push(ids.slice(i, i + IDS_PER_QUERY))
+    const rows = await Promise.all(
+      chunks.map((chunk) => holders(tenantId, inArray(column, chunk)).all()),
+    )
+
+    return rows.flat()
+  }
+
   return {
     // The member's assignments in the company, each with its unit's path and state, in one query.
     ofMember: ({ tenantId, memberId }: { tenantId: string; memberId: string }) =>
@@ -54,16 +74,12 @@ export async function assignmentRepo(env: { DB_GLOBAL: D1Database }, shardId: st
         .all(),
 
     // Every assignment on these units (a unit and its ancestors), with who holds it.
-    onUnits: async ({ tenantId, unitIds }: { tenantId: string; unitIds: readonly string[] }) => {
-      const chunks: string[][] = []
-      for (let i = 0; i < unitIds.length; i += UNITS_PER_QUERY)
-        chunks.push(unitIds.slice(i, i + UNITS_PER_QUERY))
-      const rows = await Promise.all(
-        chunks.map((chunk) => holders(tenantId, inArray(assignments.unitId, chunk)).all()),
-      )
+    onUnits: ({ tenantId, unitIds }: { tenantId: string; unitIds: readonly string[] }) =>
+      holdersOf(tenantId, { column: assignments.unitId, ids: unitIds }),
 
-      return rows.flat()
-    },
+    // Every assignment of these members, with who holds it.
+    ofMembers: ({ tenantId, memberIds }: { tenantId: string; memberIds: readonly string[] }) =>
+      holdersOf(tenantId, { column: assignments.memberId, ids: memberIds }),
 
     // Every assignment on the unit at `path` and inside its branch, with who holds it; the root's path
     // gives the whole company.

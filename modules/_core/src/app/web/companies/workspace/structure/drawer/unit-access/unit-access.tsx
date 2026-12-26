@@ -31,11 +31,12 @@ type Person = {
 
 // A person's card: their avatar, which opens who they are, their name (and where the access comes from) and the role
 // they have there. All of it but the avatar opens their record in Equipo. Whoever administers only some units does not
-// see there someone with no access in them: that one is only told of (`isSeen`, from the API).
+// see there someone with no access in them: that one is only told of, as long as the API does
+// not say otherwise (`isSeen`).
 function PersonCard({
   slug,
   person,
-  isSeen = true,
+  isSeen = false,
   note,
 }: {
   slug: string
@@ -119,7 +120,7 @@ export function UnitAccess({ slug, id }: { slug: string; id: string }) {
           {here.length === 0 && <Text tone="muted">{t('access.no_match')}</Text>}
           <CardList>
             {visible.map((person) => (
-              <PersonCard key={person.memberId} slug={slug} person={person} />
+              <PersonCard key={person.memberId} slug={slug} person={person} isSeen />
             ))}
           </CardList>
           {hidden > 0 && (

@@ -38,6 +38,8 @@
     "load_error": "No s’ha pogut carregar la fitxa.",
     "joined": "S’hi va unir",
     "accesses": "Accessos",
+    "units_error": "No s’han pogut carregar les unitats.",
+    "units_error_detail": "Els accessos són aquests, però falta on és cada unitat.",
     "see_more": "Mostra’n {{count}} més",
     "owner_note": "Tot, també passar la propietat i esborrar l’empresa.",
     "covered": "Ja ho cobreix {{role}} a <name>{{unit}}</name>.",

@@ -121,6 +121,35 @@ describe('the record of a person', () => {
     expect(await record.findByText('Se unió')).toBeTruthy()
   })
 
+  describe('without the units', () => {
+    const inAlmacen = recordOf('Ana', { roles: [{ roleKey: 'member', unit: ALMACEN }] })
+    const people = { 'u-Ana': () => Response.json(inAlmacen) }
+
+    it('keeps the accesses, says so and can ask for them again', async () => {
+      let fails = true
+      const { record } = await openRecord('Ana', {
+        people,
+        units: () => (fails ? problem({ status: 400, code: 'api.x' }) : undefined),
+      })
+      expect(await record.findByText('No se han podido cargar las unidades.')).toBeTruthy()
+      expect(record.getByText('Almacén Norte')).toBeTruthy()
+      fails = false
+
+      await userEvent.click(record.getByRole('button', { name: 'Reintentar' }))
+
+      expect(await record.findByText('Sede Norte › Almacén Norte')).toBeTruthy()
+      expect(record.queryByText('No se han podido cargar las unidades.')).toBeNull()
+    })
+
+    // A 500 is tried again for some seconds.
+    it('does not wait for them to open', async () => {
+      const units = () => problem({ status: 500, code: 'api.unexpected' })
+      const { record } = await openRecord('Ana', { people, units })
+
+      expect(await record.findByText('Almacén Norte')).toBeTruthy()
+    })
+  })
+
   it('@id:companies-410-6 a link to someone the reader does not see says that nothing was found', async () => {
     renderApp({ path: '/c/northwind/team?member=u-Carla', answer: teamApi() })
 
