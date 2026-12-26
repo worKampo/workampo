@@ -12,6 +12,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { pathToFileURL } from 'node:url'
 import { slug, ticketFolder } from './ticket.git.mjs'
 
 test('a branch is named after its ticket, in five plain words', () => {
@@ -20,11 +21,12 @@ test('a branch is named after its ticket, in five plain words', () => {
 
 test('what a cut left without a commit waits for its branch, and conflicts are for the agent', () => {
   const root = mkdtempSync(join(tmpdir(), 'pnpm-go-'))
-  const [url, dir] = [join(root, 'remote'), join(root, 'ticket')]
+  const [remote, dir] = [join(root, 'remote'), join(root, 'ticket')]
+  const url = pathToFileURL(remote).href
   const git = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8', stdio: 'pipe' })
   const save = (text) => writeFileSync(join(dir, 'file.txt'), text)
   const commit = (text) => save(text) ?? git('commit', '-qam', text)
-  execFileSync('git', ['init', '-q', '--bare', '-b', 'master', url])
+  execFileSync('git', ['init', '-q', '--bare', '-b', 'master', remote])
   execFileSync('git', ['clone', '-q', url, dir], { stdio: 'pipe' })
   git('config', 'user.name', 'test')
   git('config', 'user.email', 'test@example.com')
