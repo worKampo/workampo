@@ -1,6 +1,7 @@
 {
   "page": {
-    "_screen": "Empresa › Equipo, the page with the people of the company and their accesses, read-only."
+    "_screen": "Empresa › Equipo, the page with the people of the company and their accesses, read-only.",
+    "invite": "The button that opens the drawer to invite people."
   },
   "list": {
     "_screen": "The table: its column headers (short), the nouns that count rows («12 miembros») and the figures over it.",
@@ -9,7 +10,12 @@
     "whole_company": "Where an access is, when it is on the company itself.",
     "more_accesses_one": "Tooltip of «+1», beside the unit of the person's strongest access.",
     "members": "A figure: how many people there are.",
-    "managers": "A figure and a view: the people with one of those two roles."
+    "managers": "A figure and a view: the people with one of those two roles.",
+    "active_members": "A view: who has already joined, without the invitations.",
+    "pending_invitations": "A figure and a view: the invitations nobody has used yet, expired ones too.",
+    "state": "A column and a filter.",
+    "invited_by": "Under the email of someone invited.",
+    "not_joined": "On a phone, under an invitation."
   },
   "filters": {
     "_screen": "The filters: each one's name and what it says when nothing is chosen.",
@@ -23,5 +29,43 @@
     "covered": "Under an access that adds nothing: {{role}} in {{unit}}, above it, already gives the same or more.",
     "own_help": "Under the accesses, in the reader's own record.",
     "sum_help": "Under the accesses of anyone else."
+  },
+  "states": {
+    "_screen": "What a person or an invitation is in now: a small badge in the list and in the records.",
+    "suspended": "Someone who is in the company and cannot sign in to it.",
+    "invited": "Invited, has not joined.",
+    "expires_other": "How long the link of an invitation still works.",
+    "expiring": "The link stops working in two days or less.",
+    "expired": "The link no longer works; the invitation can be renewed."
+  },
+  "invite": {
+    "_screen": "The drawer to invite one or several people by email, with one role in one place.",
+    "no_emails": "A notice over the form: the product sends no emails yet.",
+    "emails_count_other": "Read by a screen reader: how many addresses the field has, after each change.",
+    "invalid_email": "Read by a screen reader after an address that is not one, or that was refused.",
+    "refused": "Under the addresses: why one of them cannot be invited; {{reason}} is a whole sentence.",
+    "limit_company": "{{people}} is people_*, {{period}} hours_* or minutes_*, {{left}} left_* and {{over}} over_*: «hasta 20 personas cada 2 horas. Ahora quedan 3: sobran 2.»",
+    "hours_one": "After «cada»: with no number.",
+    "minutes_one": "After «cada»: with no number.",
+    "over_other": "How many people are over the limit.",
+    "where": "Label of the unit where the role is given.",
+    "company_note": "Beside the name of the company, in the list of units."
+  },
+  "invited": {
+    "_screen": "What the same drawer shows once the invitations are created: their links, to send by hand.",
+    "file": "The name of the downloaded file, without its extension.",
+    "columns": {
+      "email": "The header of the downloaded file."
+    },
+    "message_body_other": "An email the reader copies and sends: {{role}} is a role and {{place}} is in_company or in_unit.",
+    "out_of_view_one": "A toast: the new row is shown although the filters would leave it out."
+  },
+  "invitation": {
+    "_screen": "The drawer with an invitation: who sent it, how long it lasts, its link and what it gives.",
+    "accesses": "Title over the accesses the person will have on joining.",
+    "keep": "The button that closes the dialog without cancelling."
+  },
+  "renewal": {
+    "_screen": "What the page says after renewing the links of one or several invitations. A partial result joins partial_*, recent_*, gone_* and failed_*, and selected_*."
   }
 }

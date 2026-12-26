@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 const TONES = {
   plain: 'bg-muted text-text-1',
+  info: 'bg-info-bg text-info',
   warn: 'bg-warn-bg text-warn-text',
   positive: 'bg-pos-bg text-pos',
   negative: 'bg-neg-bg text-neg',

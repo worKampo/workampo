@@ -103,7 +103,14 @@ const historyRoute = createRoute({
 const teamRoute = createRoute({
   getParentRoute: () => companyRoute,
   path: 'team',
-  staticData: { help: 'team', drawers: [{ param: 'member', help: '#member' }] },
+  staticData: {
+    help: 'team',
+    drawers: [
+      { param: 'member', help: '#member' },
+      { param: 'invitation', help: '#invitation' },
+      { param: 'panel', help: '#invite' },
+    ],
+  },
   loader: async ({ context, params, location, cause }) => {
     if (cause === 'stay') return
     const { loadTeam } = await import('./team/team.loader')

@@ -1,0 +1,93 @@
+import type { ListState } from '@workampo/ui/data'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { Invitation } from '#app/use-cases/companies/invitations/read-invitation/read-invitation.hook'
+import type { MemberRow } from '#app/use-cases/companies/members/list-members/list-members.hook'
+import type { UnitRow } from '#app/use-cases/companies/units/units.types'
+import { useRouteDrawer } from '../../../_shared/drawer/route-drawer/route-drawer'
+import { useToast } from '../../../_shared/toast/toast'
+import { pageTitle } from '../_shared/page-title-focus/page-title-focus'
+import { matchesRow } from './_shared/row-match/row-match'
+import { rowOf } from './kept-invitations/kept-invitations'
+import { useKeptInvitations } from './kept-invitations/kept-invitations.hook'
+import { type Invited, useRenewal } from './renewal/renewal.hook'
+
+type Notice = { tone: 'success' | 'error'; text: string }
+
+// What asks the API again, as the list has it: any change of these puts every row back.
+const queryOf = ({ view, q, sort, page, pageSize, f }: ListState) =>
+  JSON.stringify([view, q, sort, page, pageSize, f])
+
+// What the page does with invitations: the ones just made or renewed stay in sight, one is cancelled after its dialog,
+// and what came of it is said.
+export function useTeamInvitations({
+  slug,
+  state,
+  rows,
+  units,
+}: {
+  slug: string
+  state: ListState
+  rows: MemberRow[]
+  units: UnitRow[]
+}) {
+  const { t } = useTranslation('team')
+  const toast = useToast()
+  const panel = useRouteDrawer('panel')
+  const record = useRouteDrawer('invitation')
+  const kept = useKeptInvitations(queryOf(state), rows)
+  const [cancelling, setCancelling] = useState<Invited | null>(null)
+  const [notice, setNotice] = useState<Notice | null>(null)
+  const open = kept.items.find(
+    ({ invitation }) => invitation !== null && invitation.altKey === record.value,
+  )
+  const closeRecordOf = (id: string) => {
+    if (open?.id === id) record.close()
+  }
+  const renewal = useRenewal({
+    slug,
+    items: kept.items,
+    onRenewed: kept.change,
+    onGone: closeRecordOf,
+  })
+  // Once the form or the dialog is gone: a toast raised inside a modal that closes at once is lost with it.
+  const isInviting = panel.value !== undefined
+  useEffect(() => {
+    if (notice === null || isInviting) return
+    toast(notice)
+    setNotice(null)
+  }, [notice, isInviting, toast])
+
+  function created(invitations: Invitation[]) {
+    kept.add(invitations)
+    const off = invitations.map(rowOf).filter((row) => !matchesRow(row, { units, ...state }))
+    const [first] = off
+    if (first)
+      setNotice({
+        tone: 'success',
+        text: t('invited.out_of_view', { count: off.length, email: first.email }),
+      })
+  }
+  // The row that had the focus goes, so the focus goes to the title of the page.
+  function cancelled(next: Notice) {
+    if (cancelling) closeRecordOf(cancelling.id)
+    setCancelling(null)
+    setNotice(next)
+    requestAnimationFrame(() => pageTitle()?.focus())
+  }
+
+  return {
+    ...kept,
+    created,
+    renewal,
+    open,
+    cancelling,
+    ask: setCancelling,
+    keep: () => setCancelling(null),
+    done() {
+      if (cancelling) kept.drop(cancelling.id)
+      cancelled({ tone: 'success', text: t('invitation.cancelled') })
+    },
+    gone: () => cancelled({ tone: 'error', text: t('invitation.gone') }),
+  }
+}

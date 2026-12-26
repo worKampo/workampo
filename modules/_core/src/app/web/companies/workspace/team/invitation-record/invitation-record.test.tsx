@@ -1,0 +1,141 @@
+// @vitest-environment-options {"jsdom":{"url":"https://app.test/"}}
+import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { initI18n } from '../../../../_shared/i18n/i18n'
+import { problem, renderApp } from '../../../../_shared/testing/_shared/render-app'
+import { warmAppBeforeAll } from '../../../../_shared/testing/_shared/warm-app'
+import {
+  INVITED,
+  inDays,
+  invitationOf,
+  notMember,
+  recordOf,
+  teamApi,
+} from '../team.page.test-support'
+
+// Ticket #411: the record of someone invited who has not joined yet.
+
+configure({ asyncUtilTimeout: 5000 })
+
+beforeAll(async () => {
+  await initI18n(['es-ES'])
+})
+
+warmAppBeforeAll()
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+function clipboard(writeText = vi.fn(async (_: string) => {})) {
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+  return writeText
+}
+
+type Answer = (path: string) => Response
+
+async function openRecord(answer: Answer = () => Response.json(invitationOf('eva'))) {
+  const rendered = renderApp({
+    path: '/c/northwind/team?invitation=code-eva',
+    answer: teamApi({
+      items: [INVITED],
+      people: { 'u-Ana': () => Response.json(recordOf('Ana')) },
+      invitations: answer,
+    }),
+  })
+  const record = within(await screen.findByRole('dialog', { name: 'eva@example.com' }))
+
+  return { ...rendered, record }
+}
+
+describe('the record of an invitation', () => {
+  it('@id:companies-411-35 says who invited them, how long it has left, its accesses, and gives its link', async () => {
+    const writeText = clipboard()
+    const { record } = await openRecord()
+
+    expect(await record.findByText('Invitado por')).toBeTruthy()
+    expect(record.getByRole('link', { name: 'Ana' })).toBeTruthy()
+    expect(record.getByText('hace 3 días')).toBeTruthy()
+    expect(record.getByText('Caduca en 7 días')).toBeTruthy()
+    expect(record.getByText('Miembro')).toBeTruthy()
+    expect(record.getByText('Sede Norte')).toBeTruthy()
+
+    await userEvent.click(record.getByRole('button', { name: 'Copiar enlace de invitación' }))
+    expect(writeText).toHaveBeenCalledWith('https://app.test/invite/link-of-eva')
+    expect(await screen.findByText('Enlace de invitación copiado')).toBeTruthy()
+  })
+
+  it('the name of who invited them goes to that person, in its place', async () => {
+    const { record, router } = await openRecord()
+
+    await userEvent.click(await record.findByRole('link', { name: 'Ana' }))
+
+    expect(await screen.findByRole('dialog', { name: 'Ana' })).toBeTruthy()
+    expect(router.state.location.search).toMatchObject({ member: 'u-Ana' })
+    expect(router.state.location.search).not.toHaveProperty('invitation')
+  })
+
+  it('without who invited them, that name is not said', async () => {
+    const { record } = await openRecord(() =>
+      Response.json(invitationOf('eva', { invitedBy: null })),
+    )
+
+    expect(await record.findByText('Hace 3 días')).toBeTruthy()
+    expect(record.queryByText('Invitado por')).toBeNull()
+  })
+
+  it('@id:companies-411-8 an expired link is not copied; renewed, it has its days and its link', async () => {
+    clipboard()
+    const { record } = await openRecord((path) =>
+      path.endsWith('/renew')
+        ? Response.json(invitationOf('eva'))
+        : Response.json(invitationOf('eva', { expiresAt: inDays(-1) })),
+    )
+    expect(await record.findByText('Caducada')).toBeTruthy()
+    expect(record.queryByRole('button', { name: 'Copiar enlace de invitación' })).toBeNull()
+
+    await userEvent.click(record.getByRole('button', { name: 'Renovar enlace' }))
+
+    expect(await record.findByText('Caduca en 7 días')).toBeTruthy()
+    expect(record.getByRole('button', { name: 'Copiar enlace de invitación' })).toBeTruthy()
+  })
+
+  it('@id:companies-411-4 is cancelled from its end, and closes', async () => {
+    const { record, router } = await openRecord((path) =>
+      path.endsWith('/cancel')
+        ? new Response(null, { status: 204 })
+        : Response.json(invitationOf('eva')),
+    )
+    await userEvent.click(await record.findByRole('button', { name: 'Cancelar invitación' }))
+    const dialog = within(await screen.findByRole('alertdialog'))
+    await userEvent.click(dialog.getByRole('button', { name: 'Cancelar invitación' }))
+
+    expect(await screen.findByText('Invitación cancelada')).toBeTruthy()
+    await waitFor(() => expect(router.state.location.search).not.toHaveProperty('invitation'))
+  })
+
+  it('one that is not there says so', async () => {
+    renderApp({
+      path: '/c/northwind/team?invitation=another',
+      answer: teamApi({ items: [INVITED], invitations: notMember }),
+    })
+
+    expect(await screen.findByText('Error 404')).toBeTruthy()
+  })
+
+  it('a failure is of the record alone and can be tried again', async () => {
+    let fails = true
+    const { record } = await openRecord(() =>
+      fails ? problem({ status: 400, code: 'api.x' }) : Response.json(invitationOf('eva')),
+    )
+    expect(await record.findByText('No se ha podido cargar la invitación.')).toBeTruthy()
+    fails = false
+
+    await userEvent.click(record.getByRole('button', { name: 'Reintentar' }))
+
+    expect(await record.findByText('Caduca en 7 días')).toBeTruthy()
+  })
+})

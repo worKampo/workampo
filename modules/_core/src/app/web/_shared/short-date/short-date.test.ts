@@ -41,3 +41,10 @@ it('#596 the time gone by, in its largest whole unit', () => {
 it('#410 the day alone always says its year', () => {
   expect(mediumDate(new Date(2026, 2, 2, 1, 0), 'es')).toBe('2 mar 2026')
 })
+
+it('#411 inside a phrase, in lower case and «ahora» in its first minute', () => {
+  const inside = (date: Date) => timeAgo(date, { language: 'es', now: NOW, inside: true })
+
+  expect(inside(new Date(2026, 11, 13, 11, 59, 40))).toBe('ahora')
+  expect(inside(new Date(2026, 11, 13, 11, 58, 0))).toBe('hace 2 minutos')
+})

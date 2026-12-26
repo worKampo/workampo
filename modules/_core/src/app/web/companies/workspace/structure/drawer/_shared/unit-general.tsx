@@ -6,8 +6,8 @@ import type { UnitList, UnitRow } from '#app/use-cases/companies/units/units.typ
 import { Row } from '../../../../../_shared/layout/_shared/row'
 import { Stack } from '../../../../../_shared/layout/_shared/stack'
 import { SavedField } from '../../../_shared/saved-field/saved-field'
+import { placeName } from '../../../_shared/unit-tree/unit-tree'
 import { useKindField } from '../../_shared/use-kind-field/use-kind-field'
-import { placeName } from '../../unit-tree/unit-tree'
 import {
   KIND_INPUT_MAX,
   NAME_INPUT_MAX,

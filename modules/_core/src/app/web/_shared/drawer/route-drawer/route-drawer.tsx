@@ -64,6 +64,7 @@ export function RouteDrawer({
   avatar,
   meta,
   dirty,
+  discardText,
   steps,
   footer,
   children,
@@ -75,6 +76,7 @@ export function RouteDrawer({
     onSave?: () => void
     form?: string
     busy?: boolean
+    disabled?: boolean
     // The texts of the bar when they are not the default ones, such as a create form's own save text.
     labels?: Partial<Record<'text' | 'cancel' | 'save' | 'saving', string>>
   }
@@ -82,6 +84,8 @@ export function RouteDrawer({
   avatar?: ReactNode
   meta?: ReactNode
   dirty?: boolean
+  // What is lost by closing, when the general text does not say it well.
+  discardText?: string
   // The records before and after this one in its list, for a drawer that is only read.
   steps?: { previous: string | undefined; next: string | undefined }
   footer?: ReactNode
@@ -135,6 +139,7 @@ export function RouteDrawer({
           ...(saveBar.onSave && { onSave: saveBar.onSave }),
           ...(saveBar.form && { form: saveBar.form }),
           busy: saveBar.busy ?? false,
+          disabled: saveBar.disabled ?? false,
           labels: {
             text: t('drawer.save_bar.text'),
             cancel: t('drawer.save_bar.cancel'),
@@ -155,7 +160,7 @@ export function RouteDrawer({
         close: t('drawer.close'),
         discard: {
           title: t('drawer.discard.title'),
-          description: t('drawer.discard.text'),
+          description: discardText ?? t('drawer.discard.text'),
           keep: t('drawer.discard.keep'),
           confirm: t('drawer.discard.confirm'),
         },

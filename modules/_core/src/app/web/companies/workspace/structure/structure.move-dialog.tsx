@@ -10,8 +10,8 @@ import { useMoveUnit } from '#app/use-cases/companies/units/move-unit/move-unit.
 import type { UnitList } from '#app/use-cases/companies/units/units.types'
 import { Stack } from '../../../_shared/layout/_shared/stack'
 import { useToast } from '../../../_shared/toast/toast'
+import { branchOf, placeButton, placeName, placeOptions } from '../_shared/unit-tree/unit-tree'
 import { isStale } from './stale-preview/stale-preview'
-import { branchOf, placeButton, placeName, placeOptions } from './unit-tree/unit-tree'
 
 type Person = { name: string | null; email: string }
 

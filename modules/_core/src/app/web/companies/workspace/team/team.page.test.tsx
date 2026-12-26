@@ -5,7 +5,16 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { initI18n } from '../../../_shared/i18n/i18n'
 import { problem, renderApp } from '../../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../../_shared/testing/_shared/warm-app'
-import { ALMACEN, ANA, forbidden, INVITED, LUCIA, PAU, teamApi } from './team.page.test-support'
+import {
+  ALMACEN,
+  ANA,
+  forbidden,
+  INVITED,
+  inDays,
+  LUCIA,
+  PAU,
+  teamApi,
+} from './team.page.test-support'
 
 // Ticket #410: Empresa › Equipo, the list of the people of the company.
 
@@ -142,15 +151,53 @@ describe('Empresa › Equipo', () => {
     expect(router.state.location.search).not.toHaveProperty('member')
   })
 
-  it('@id:companies-411-23 an invitation comes among the people, by its email, and opens no record of a person', async () => {
+  it('@id:companies-411-23 an invitation comes among the people, by its email, with its state and how long it has', async () => {
     const { router } = await openTeam({ items: [ANA, INVITED] })
 
-    await userEvent.click(screen.getByText('eva@example.com'))
-
-    expect(screen.queryByRole('link', { name: 'eva@example.com' })).toBeNull()
+    expect(rowOf('Ana').getByText('Activo')).toBeTruthy()
+    const row = rowOf('eva@example.com')
+    expect(row.getByText('Pendiente')).toBeTruthy()
+    expect(row.getByText('Caduca en 7 días')).toBeTruthy()
+    expect(row.getByText('Invitado por Ana')).toBeTruthy()
+    await userEvent.click(row.getByRole('link', { name: 'eva@example.com' }))
+    expect(router.state.location.search).toMatchObject({ invitation: 'code-eva' })
     expect(router.state.location.search).not.toHaveProperty('member')
-    await userEvent.click(screen.getByRole('link', { name: 'Ana' }))
-    expect(router.state.location.search).toHaveProperty('member')
+  })
+
+  it.each([
+    [1.5, 'Caduca pronto'],
+    [-1, 'Caducada'],
+  ])('an invitation with %s days left says «%s»', async (days, badge) => {
+    const invitation = { altKey: 'code-eva', expiresAt: inDays(days), invitedBy: null }
+    await openTeam({ items: [{ ...INVITED, invitation }] })
+
+    expect(rowOf('eva@example.com').getByText(badge)).toBeTruthy()
+  })
+
+  it('@id:companies-411-23 the pending invitations are a figure and a view, and the state a filter', async () => {
+    const { asked, router } = await openTeam()
+    await userEvent.click(await screen.findByRole('button', { name: /Invitaciones pendientes 1/ }))
+
+    await userEvent.click(screen.getByRole('radio', { name: /Invitaciones pendientes/ }))
+
+    await waitFor(() => expect(asked.at(-1)?.get('f.state')).toBe('invited'))
+    expect(router.state.location.search).toMatchObject({ view: 'invited' })
+  })
+
+  it('«Desactivado» is a state to filter by only when somebody is', async () => {
+    await openTeam()
+    await screen.findByRole('button', { name: /Miembros 6/ })
+    await userEvent.click(screen.getByRole('button', { name: /^Filtros/ }))
+
+    expect(await screen.findByRole('checkbox', { name: /Pendiente/ })).toBeTruthy()
+    expect(screen.queryByRole('checkbox', { name: /Desactivado/ })).toBeNull()
+  })
+
+  it('who may invite nowhere has no button for it', async () => {
+    await openTeam({ role: null, manages: [] })
+    await screen.findByRole('button', { name: /Miembros 6/ })
+
+    expect(screen.queryByRole('button', { name: 'Invitar' })).toBeNull()
   })
 
   it('«Sin acceso» is a role to filter by only when somebody has none', async () => {

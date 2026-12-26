@@ -22,6 +22,23 @@ describe('the API client', () => {
     )
   })
 
+  it('keeps why each field was refused, with a code it does not know as unknown', async () => {
+    const errors = [
+      { pointer: '/items/0/email', code: 'companies.already_member' },
+      { pointer: '/items/1/email', code: 'billing.other' },
+      'nothing',
+    ]
+    const { client } = fakeApi(() =>
+      Response.json({ status: 409, code: 'companies.already_member', errors }, { status: 409 }),
+    )
+
+    const call = send(() => client.api.me.$get())
+
+    await expect(call).rejects.toMatchObject({
+      errors: [errors[0], { pointer: '/items/1/email', code: 'unknown' }],
+    })
+  })
+
   it('an unknown code, a body that is not a problem or no network is unknown', async () => {
     const answers = [
       () => problem({ status: 400, code: 'billing.other' }),

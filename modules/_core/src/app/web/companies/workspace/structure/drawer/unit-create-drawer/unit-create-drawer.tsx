@@ -8,8 +8,8 @@ import {
   RouteDrawer,
   useRouteDrawer,
 } from '../../../../../_shared/drawer/route-drawer/route-drawer'
+import { placeButton, placeName, placeOptions } from '../../../_shared/unit-tree/unit-tree'
 import { useKindField } from '../../_shared/use-kind-field/use-kind-field'
-import { placeButton, placeName, placeOptions } from '../../unit-tree/unit-tree'
 import { KIND_INPUT_MAX, NAME_INPUT_MAX } from './unit-create-drawer.input-limits'
 import { useCreateUnitForm } from './unit-create-drawer.use-create-unit-form'
 

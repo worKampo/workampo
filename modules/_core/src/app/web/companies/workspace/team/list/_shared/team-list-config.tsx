@@ -7,48 +7,53 @@ import type {
 } from '#app/use-cases/companies/members/list-members/list-members.hook'
 import { useUnits } from '#app/use-cases/companies/units/list-units/list-units.hook'
 import type { UnitRow } from '#app/use-cases/companies/units/units.types'
-import { MEMBER_ROLES, membersList, NO_ROLE } from '#domain/companies/members-list'
-import { placeOptions } from '../../../_shared/unit-places'
+import { MEMBER_ROLES, membersList } from '#domain/companies/members-list'
+import { textOf } from '../../_shared/row-match/row-match'
+import { StateBadge } from '../../_shared/state-badge'
+import type { Invited } from '../../renewal/renewal.hook'
 import { TEAM_VIEWS } from '../../team.search'
 import { AccessCell } from './access-cell'
 import { PersonCell } from './person-cell'
 import { PersonRowMenu } from './person-row-menu'
 import { TeamCard } from './team-card'
+import { teamFilters, withoutRare } from './team-filters'
 
 const NO_UNITS: UnitRow[] = []
 
-// The units whose people the reader sees: the ones they manage from the inside, which is what the API lets them see.
-const isSeen = (unit: UnitRow) => unit.isActive && unit.manageInside
-
-// An invitation is no person of the company yet, so it opens no record of one.
-export const hasRecord = ({ type }: MemberRow) => type === 'member'
-
 type Counts = MembersPage['counts'] | undefined
 
-// The table of the people: read-only. `withCounts` is the same one with what the API counts of everybody the reader
-// sees: the figures, and «Sin acceso» among the roles only when somebody is in it.
+type Handlers = {
+  onOpen: (row: MemberRow) => void
+  onRenew: (invited: Invited) => void
+  onCancel: (invited: Invited) => void
+  // The rows that stay chosen.
+  onRenewMany: (ids: string[]) => Promise<string[]>
+}
+
+// The table of the people and of who is invited. `withCounts` is the same one with what the API counts of everybody the
+// reader sees: the figures, and «Sin acceso» and «Desactivado» among the filters only when somebody is in them.
 export function useTeamListConfig({
   slug,
   company,
-  onOpen,
   hrefOf,
+  handlers,
 }: {
   slug: string
   company: string
-  // A new function on each draw, so it is read when it is pressed.
-  onOpen: (userId: string) => void
-  hrefOf: (userId: string) => string
+  // The address of the record of a row.
+  hrefOf: (row: MemberRow) => string
+  // New functions on each draw, so they are read when they are pressed.
+  handlers: Handlers
 }) {
   const { t } = useTranslation(['team', 'companies'])
   const units = useUnits(slug).data?.items ?? NO_UNITS
-  const latest = useRef(onOpen)
+  const latest = useRef(handlers)
   useEffect(() => {
-    latest.current = onOpen
+    latest.current = handlers
   })
 
   const config = useMemo((): ListConfig<MemberRow> => {
-    const open = (userId: string) => latest.current(userId)
-    const recordOf = (row: MemberRow) => (hasRecord(row) ? hrefOf(row.id) : undefined)
+    const opener = (row: MemberRow) => () => latest.current.onOpen(row)
 
     return {
       spec: membersList,
@@ -68,7 +73,7 @@ export function useTeamListConfig({
           locked: true,
           sort: 'text',
           cell: (row, query) => (
-            <PersonCell row={row} query={query} href={recordOf(row)} onOpen={open} />
+            <PersonCell row={row} query={query} href={hrefOf(row)} onOpen={opener(row)} />
           ),
         },
         {
@@ -78,29 +83,40 @@ export function useTeamListConfig({
           sort: 'state',
           cell: (row) => <AccessCell row={row} units={units} />,
         },
-      ],
-      actions: { label: t('list.actions'), cell: (row) => <PersonRowMenu row={row} /> },
-      card: (row) => <TeamCard row={row} units={units} href={recordOf(row)} onOpen={open} />,
-      search: { label: t('list.search'), placeholder: t('list.search_placeholder') },
-      filters: [
         {
-          id: 'role',
-          label: t('filters.role'),
-          options: MEMBER_ROLES.map((role) => ({
-            value: role,
-            label: role === NO_ROLE ? t('list.no_access') : t(`companies:shell.roles.${role}`),
-          })),
-        },
-        {
-          id: 'unit',
-          label: t('filters.unit'),
-          all: t('filters.any_unit'),
-          search: t('filters.search_unit'),
-          options: placeOptions(units.filter(isSeen), t('list.whole_company')),
-          nameOf: () => t('filters.other_unit'),
+          id: 'state',
+          label: t('list.state'),
+          width: 160,
+          sort: 'state',
+          cell: (row) => <StateBadge state={row.status} />,
         },
       ],
-      // «Miembros activos» and «Invitaciones pendientes», with the filter «Estado», come with ticket #411.
+      select: {
+        bulk: [
+          {
+            id: 'renew',
+            label: t('invitation.renew'),
+            act: (ids) => latest.current.onRenewMany(ids),
+          },
+        ],
+      },
+      actions: {
+        label: t('list.actions'),
+        cell: (row) => (
+          <PersonRowMenu
+            row={row}
+            onRenew={(invited) => latest.current.onRenew(invited)}
+            onCancel={(invited) => latest.current.onCancel(invited)}
+          />
+        ),
+      },
+      card: (row) => <TeamCard row={row} units={units} href={hrefOf(row)} onOpen={opener(row)} />,
+      search: {
+        label: t('list.search'),
+        placeholder: t('list.search_placeholder'),
+        text: textOf,
+      },
+      filters: teamFilters(t, units),
       views: [
         { id: 'all', label: t('list.noun_all'), fig: t('list.members'), set: TEAM_VIEWS.all },
         {
@@ -109,6 +125,13 @@ export function useTeamListConfig({
           fig: t('list.managers'),
           set: TEAM_VIEWS.managers,
         },
+        {
+          id: 'invited',
+          label: t('list.pending_invitations'),
+          fig: t('list.pending_invitations'),
+          set: TEAM_VIEWS.invited,
+        },
+        { id: 'active', label: t('list.active_members'), set: TEAM_VIEWS.active },
       ],
       startView: 'all',
       emptyText: t('list.empty_text', { company }),
@@ -118,30 +141,21 @@ export function useTeamListConfig({
   const withCounts = useCallback(
     (counts: Counts): ListConfig<MemberRow> => ({
       ...config,
-      ...(config.filters && {
-        filters: config.filters.map((group) =>
-          group.id === 'role' && !counts?.role?.[NO_ROLE]
-            ? {
-                ...group,
-                options: group.options.filter(({ value }) => value !== NO_ROLE),
-                nameOf: () => t('list.no_access'),
-              }
-            : group,
-        ),
-      }),
+      ...(config.filters && { filters: withoutRare(config.filters, counts) }),
       views: (config.views ?? []).map((view) => withValue(view, counts)),
     }),
-    [config, t],
+    [config],
   )
 
   return { config, withCounts }
 }
 
-// A figure counts everybody the reader sees with one of its roles, whatever the search and the filters.
+// A figure counts everybody the reader sees with one of its roles or states, whatever the search and the filters.
 function withValue(view: ListView, counts: Counts): ListView {
   if (!counts) return view
-  const roles = view.set.role ?? MEMBER_ROLES
-  const value = roles.reduce((sum, role) => sum + (counts.role?.[role] ?? 0), 0)
+  const { state, role = MEMBER_ROLES } = view.set
+  const counted = state ? { of: counts.state, values: state } : { of: counts.role, values: role }
+  const value = counted.values.reduce((sum, key) => sum + (counted.of?.[key] ?? 0), 0)
 
   return { ...view, value }
 }

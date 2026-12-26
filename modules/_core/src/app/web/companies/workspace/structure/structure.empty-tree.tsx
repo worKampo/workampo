@@ -2,8 +2,8 @@ import { Button } from '@workampo/ui/actions'
 import { TreeEmpty } from '@workampo/ui/data'
 import { useTranslation } from 'react-i18next'
 import type { UnitRow } from '#app/use-cases/companies/units/units.types'
+import { WorkspaceIcons } from '../_shared/workspace-icons'
 import { UnitCell } from './list/_shared/unit-cell'
-import { StructureIcons } from './structure-icons'
 
 const opensNothing = () => {}
 
@@ -26,7 +26,7 @@ export function EmptyTree({
       action={
         onCreate && (
           <Button onClick={onCreate}>
-            {StructureIcons.plus}
+            {WorkspaceIcons.plus}
             {t('empty.create')}
           </Button>
         )

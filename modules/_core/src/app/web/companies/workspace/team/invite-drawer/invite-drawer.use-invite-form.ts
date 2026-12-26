@@ -1,0 +1,89 @@
+import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { ApiError, type ApiErrorCode } from '#app/use-cases/_shared/api-error/api-error'
+import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
+import { useCreateInvitations } from '#app/use-cases/companies/invitations/create-invitations/create-invitations.hook'
+import { invitationExcess } from '#app/use-cases/companies/invitations/read-invitation-limit/read-invitation-limit.excess'
+import { useInvitationLimit } from '#app/use-cases/companies/invitations/read-invitation-limit/read-invitation-limit.hook'
+import type { InvitationRole } from '#domain/companies/invitations/invitation-access/invitation-access'
+import { useToast } from '../../../../_shared/toast/toast'
+import { addressesOf, refusedIn } from './invite-drawer.addresses'
+import type { CreatedInvitation } from './invite-drawer.types'
+
+const FIRST_ROLE: InvitationRole = 'member'
+const NOBODY: ReadonlyMap<string, ApiErrorCode> = new Map()
+
+// The form to invite people: one role in one place for all of them, and all are invited or none. One Idempotency-Key per
+// attempt: a retry of the same people sends the same key, so a lost answer never invites twice.
+export function useInviteForm({
+  slug,
+  firstPlace,
+  onCreated,
+}: {
+  slug: string
+  firstPlace: string
+  onCreated: (invitations: CreatedInvitation[]) => void
+}) {
+  const { t } = useTranslation('team')
+  const { t: te } = useTranslation(['companies', 'access', 'api', 'common'])
+  const toast = useToast()
+  const create = useCreateInvitations(slug)
+  const limit = useInvitationLimit(slug)
+  const [tags, setTags] = useState<string[]>([])
+  const [writing, setWriting] = useState('')
+  const [roleKey, setRoleKey] = useState<InvitationRole>(FIRST_ROLE)
+  const [unitId, setUnitId] = useState(firstPlace)
+  const [refused, setRefused] = useState(NOBODY)
+  const attempt = useRef<{ signature: string; key: string } | null>(null)
+  const { emails, skipped } = addressesOf(tags, writing)
+  const excess = invitationExcess(emails.length, limit.data)
+
+  async function fail(error: unknown, sent: string[]) {
+    if (error instanceof ApiError) {
+      if (error.status === 0) return toast({ tone: 'error', text: t('invite.offline') })
+      const found = refusedIn(error, sent)
+      if (found.size > 0) return setRefused(found)
+      // Others of the company invited meanwhile: the form says how many are left, as when it is passed by writing.
+      if (error.code === 'companies.too_many_invitations') {
+        const { data } = await limit.refetch()
+        if (invitationExcess(sent.length, data)) return
+      }
+    }
+    toast({ tone: 'error', text: te(errorKeyOf(error)) })
+  }
+
+  function submit() {
+    if (create.isPending || emails.length === 0 || excess) return
+    const items = emails.map((email) => ({ email, roleKey, unitId }))
+    const signature = JSON.stringify(items)
+    if (attempt.current?.signature !== signature)
+      attempt.current = { signature, key: crypto.randomUUID() }
+    setRefused(NOBODY)
+    create.mutate(
+      { items, idempotencyKey: attempt.current.key },
+      {
+        onSuccess: (created) => onCreated(created.items),
+        onError: (error) => void fail(error, emails),
+      },
+    )
+  }
+
+  return {
+    tags,
+    setTags,
+    setWriting,
+    roleKey,
+    setRoleKey,
+    unitId,
+    setUnitId,
+    count: emails.length,
+    skipped,
+    excess,
+    // Only of those still there.
+    refused: [...refused].filter(([email]) => emails.includes(email)),
+    submit,
+    isPending: create.isPending,
+    isDirty:
+      tags.length > 0 || writing.trim() !== '' || roleKey !== FIRST_ROLE || unitId !== firstPlace,
+  }
+}

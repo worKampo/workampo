@@ -16,9 +16,10 @@ import { RecordSection } from '../../../../_shared/record/_shared/record-section
 import { RecordSkeleton } from '../../../../_shared/record/_shared/record-skeleton'
 import { mediumDate, timeAgo } from '../../../../_shared/short-date/short-date'
 import { PersonAvatar } from '../../_shared/person-avatar'
+import { Inviter } from '../_shared/inviter'
 import { RecordAccesses } from './record.accesses'
 
-// The record of a person of the company, read-only: when they joined, their accesses and, for who may read it, the way
+// The record of a person of the company, read-only: when they joined and who invited them, their accesses and, for who may read it, the way
 // to their history. `row` is what the list knows of them, which shows at once.
 export function MemberRecord({
   slug,
@@ -39,6 +40,8 @@ export function MemberRecord({
   const name = known && (known.name || known.email)
   const joined = member.data && new Date(member.data.joinedAt)
   const role = company.data?.role
+  const isOwner = member.data?.roles.some(({ roleKey }) => roleKey === 'owner')
+  const others = me.data?.id === userId ? 'record.own_help' : 'record.sum_help'
 
   return (
     <RouteDrawer
@@ -80,12 +83,21 @@ export function MemberRecord({
                       </Hint>
                     ),
                   },
+                  ...(member.data.invitedBy
+                    ? [
+                        {
+                          term: t('invitation.invited_by'),
+                          details: <Inviter slug={slug} inviter={member.data.invitedBy} />,
+                        },
+                      ]
+                    : []),
                 ]}
               />
               <RecordAccesses
                 slug={slug}
+                title={t('record.accesses')}
                 accesses={member.data.roles}
-                isOwn={me.data?.id === userId}
+                help={t(isOwner ? 'record.owner_help' : others)}
               />
               {/* The history is of the whole company: only who administers it all reads it. */}
               {(role === 'owner' || role === 'admin') && (
