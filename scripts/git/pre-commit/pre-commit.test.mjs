@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { limitLine, MAX_RELATED_TESTS } from '../related-tests/related-tests.mjs'
 import { MAX_PATHS_LENGTH, preCommitSteps } from './pre-commit.mjs'
 
 const names = (files, options) => preCommitSteps(files, options).map((step) => step.name)
@@ -114,10 +115,87 @@ test('a commit in one workspace runs only the tests its staged files reach, afte
   ])
 })
 
+// Test files far from any staged one, as many as asked.
+const far = (count) =>
+  Array.from({ length: count }, (_, i) => `modules/_core/src/app/web/far/far-${i}.test.tsx`)
+const testSteps = (files, reached) =>
+  preCommitSteps(files, { exists: () => true, reached }).filter((step) =>
+    step.name.startsWith('tests '),
+  )
+
+test('a commit that reaches as many tests as the limit runs them all and says nothing', () => {
+  const files = ['modules/_core/src/domain/companies/errors.ts']
+  const reached = far(MAX_RELATED_TESTS)
+  assert.deepEqual(testSteps(files, reached), testSteps(files, []))
+  assert.equal(limitLine(files, reached), undefined)
+})
+
+test('a commit that reaches more tests than the limit runs only the ones beside its files, not those of their subfolders, and says it', () => {
+  const files = [
+    'modules/_core/src/domain/companies/errors.ts',
+    'modules/_core/src/domain/companies/roles/roles.test.ts',
+    'packages/protocol/src/errors.ts',
+  ]
+  const reached = [
+    ...far(MAX_RELATED_TESTS),
+    'modules/_core/src/domain/companies/errors.test.ts',
+    'modules/_core/src/domain/companies/roles/roles.test.ts',
+    'modules/_core/src/domain/companies/units/units.test.ts',
+    'modules/_core/src/domain/errors.test.ts',
+    'packages/protocol/src/errors.test.ts',
+  ]
+  const [step, ...others] = testSteps(files, reached)
+  assert.equal(others.length, 0)
+  assert.equal(step.name, 'tests beside the staged files')
+  assert.deepEqual(step.args.slice(3), [
+    'test',
+    '--filter=[HEAD]',
+    '--',
+    '--changed',
+    '--passWithNoTests',
+    'src/domain/companies/errors.test.ts',
+    'src/domain/companies/roles/roles.test.ts',
+    'src/errors.test.ts',
+  ])
+  assert.equal(
+    limitLine(files, reached),
+    'The staged files reach 45 test files, over 40: running the 3 beside them; the rest run in `pnpm work pr`.',
+  )
+})
+
+test('over the limit with no test beside its files, a commit runs no test, says it, and keeps the other steps', () => {
+  const files = ['modules/_core/src/domain/companies/errors.ts']
+  const reached = far(MAX_RELATED_TESTS + 1)
+  assert.deepEqual(testSteps(files, reached), [])
+  assert.match(limitLine(files, reached), /running the 0 beside them/)
+  const all = names(files, { exists: () => true })
+  assert.deepEqual(
+    names(files, { exists: () => true, reached }),
+    all.filter((name) => name !== 'tests related to the staged files'),
+  )
+})
+
+test('tests beside the staged files too long for one Windows command line run in several steps', () => {
+  const reached = Array.from(
+    { length: 100 },
+    (_, i) => `packages/ui/src/${String(i).padStart(90, 'a')}.test.ts`,
+  )
+  const filters = testSteps(['packages/ui/src/button.ts'], reached).map((step) =>
+    step.args.slice(step.args.indexOf('--passWithNoTests') + 1),
+  )
+  assert.equal(filters.length, 2)
+  assert.ok(filters.every((paths) => paths.join(' ').length <= MAX_PATHS_LENGTH))
+  assert.deepEqual(
+    filters.flat(),
+    reached.map((path) => path.replace('packages/ui/', '')),
+  )
+})
+
 test('a shared test file (setup, Vitest config, _shared/testing, CSS) runs the whole suite of its workspace', () => {
   for (const file of [
     'packages/ui/src/styles/tokens.css',
     'modules/_core/vitest.config.ts',
+    'apps/web/vite.config.ts',
     'packages/ui/test/setup.ts',
     'apps/api/test/setup.ts',
     'modules/_core/src/app/web/_shared/testing/_shared/render-app.tsx',

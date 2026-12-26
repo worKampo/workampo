@@ -9,6 +9,14 @@ import { fileURLToPath } from 'node:url'
 import { isMigration } from '../../checks/migrations/migrations.mjs'
 import { quietCheck, run, runner } from '../../checks/quiet-check/quiet-check.mjs'
 import { crlfOnDisk } from '../line-endings/line-endings.mjs'
+import {
+  filterGroups,
+  isShared,
+  limitLine,
+  reachedTests,
+  runsWholeSuite,
+  testsBeside,
+} from '../related-tests/related-tests.mjs'
 import { copyEnv, stagedCopy, unstagedPaths } from '../staged-copy/staged-copy.mjs'
 
 const DOC = /\.(md|png|jpe?g|webp|gif|svg)$/i
@@ -16,14 +24,6 @@ const CODE = /^(apps|packages|modules)\/[^/]+\/.*\.(ts|tsx|js|jsx|mjs|cjs)$/
 const SCRIPT = /^scripts\/([^/]+)\//
 // What turbo builds on: a workspace, the shared e2e support, or a root config file (package.json, turbo.json…).
 const TURBO_INPUT = /^((apps|packages|modules|e2e)\/|[^/]+\.(json|ya?ml|cjs|mjs|js|ts)$)/
-// A workspace's own file: turbo --filter=[HEAD] finds the workspaces it touches. A shared one (e2e/,
-// tsconfig.base.json, biome.json…) belongs to no workspace, so the filter would select none.
-const WORKSPACE_FILE = /^(apps|packages|modules)\//
-// What every test of a workspace builds on without importing it as a source: its Vitest config, its
-// setup files, the shared test helpers, and its CSS, which tests read with fs (tokens.css), out of
-// the reach of Vitest --changed. A change there runs the workspace's whole suite.
-const SHARED_TEST_FILE =
-  /(^|\/)(vitest\.config\.[cm]?[jt]s|test\/setup\.[cm]?[jt]sx?)$|\/_shared\/testing\/|\.css$/
 
 // Windows runs these tools through cmd.exe, which takes 8,191 characters at most, their own command
 // included: with about 75 long staged paths, or 1,100 of any kind, the step could not even start (note 632).
@@ -41,19 +41,23 @@ const REPO_CHECKS = [
   ['migration headers', 'scripts/db/lint-migrations/lint-migrations.mjs'],
 ]
 
+const onlyDocs = (files) => files.every((file) => DOC.test(file))
+const turboInputs = (files) => files.filter((file) => TURBO_INPUT.test(file))
+
 /**
  * The steps for the staged paths (deleted ones included), in the order `pnpm check` runs them.
  * `exists(path)` says whether a path is still on disk: depcruise cannot open a deleted file.
  * `copy` ({ cacheDir }): the steps run in the copy of the staged files, turbo with the folder's
  * cache, and biome on the staged paths (its `--staged` reads the folder's disk).
+ * `reached`: the test files the staged ones reach (reachedTests), to limit them; none, no limit.
  */
-export function preCommitSteps(files, { exists = existsSync, copy } = {}) {
+export function preCommitSteps(files, { exists = existsSync, copy, reached = [] } = {}) {
   if (files.length === 0) return []
-  const onlyDocs = files.every((file) => DOC.test(file))
   const steps = []
-  if (!onlyDocs) {
-    const inputs = files.filter((file) => TURBO_INPUT.test(file))
-    if (inputs.length > 0) steps.push(...turboSteps(inputs, copy))
+  if (!onlyDocs(files)) {
+    const inputs = turboInputs(files)
+    if (inputs.length > 0)
+      steps.push(...turboSteps(inputs, { copy, beside: testsBeside(files, reached) }))
     // In the copy biome gets the paths; with none (only deletions) it would check the whole copy.
     const biomePaths = copy ? files.filter((file) => exists(file)) : []
     if (!copy || biomePaths.length)
@@ -100,23 +104,23 @@ export function preCommitSteps(files, { exists = existsSync, copy } = {}) {
 
 // Turbo on the touched workspaces. The tests run only those the staged files reach through their
 // imports (Vitest --changed: what differs from HEAD, staged or, in the copy, written on disk), unless a
-// shared file is touched: then the whole suite, every workspace's for a file of none. The full suite
-// runs in `pnpm work pr` and CI (#574).
-function turboSteps(inputs, copy) {
-  const isShared = inputs.some((file) => !WORKSPACE_FILE.test(file))
+// shared file is touched: then the whole suite, every workspace's for a file of none. `beside`: over the
+// limit, only these of them. The full suite runs in `pnpm work pr` and CI (#574).
+function turboSteps(inputs, { copy, beside }) {
+  const shared = isShared(inputs)
   const turbo = (tasks, ...extra) => [
     'exec',
     'turbo',
     'run',
     ...tasks,
-    ...(isShared ? [] : ['--filter=[HEAD]']),
+    ...(shared ? [] : ['--filter=[HEAD]']),
     ...(copy ? [`--cache-dir=${copy.cacheDir}`] : []),
     ...extra,
   ]
-  if (isShared || inputs.some((file) => SHARED_TEST_FILE.test(file)))
+  if (runsWholeSuite(inputs))
     return [
       {
-        name: `typecheck, lint, tests of ${isShared ? 'every workspace' : 'the touched workspaces'}`,
+        name: `typecheck, lint, tests of ${shared ? 'every workspace' : 'the touched workspaces'}`,
         command: 'pnpm',
         args: turbo(['typecheck', 'lint', 'test']),
       },
@@ -127,12 +131,12 @@ function turboSteps(inputs, copy) {
       command: 'pnpm',
       args: turbo(['typecheck', 'lint']),
     },
-    {
-      name: 'tests related to the staged files',
+    // Turbo passes what follows -- only to the task named here, `vitest run`, where a path is a filter.
+    ...(beside ? filterGroups(beside, MAX_PATHS_LENGTH) : [[]]).map((filters) => ({
+      name: `tests ${beside ? 'beside' : 'related to'} the staged files`,
       command: 'pnpm',
-      // Turbo passes what follows -- only to the task named here, `vitest run`.
-      args: turbo(['test'], '--', '--changed', '--passWithNoTests'),
-    },
+      args: turbo(['test'], '--', '--changed', '--passWithNoTests', ...filters),
+    })),
   ]
 }
 
@@ -150,6 +154,15 @@ function stagedFiles() {
     .filter(Boolean)
 }
 
+// The tests the staged files reach, saying it when only part of them will run.
+function countTests(files, root) {
+  if (onlyDocs(files)) return []
+  const reached = reachedTests(turboInputs(files), { root })
+  const line = limitLine(files, reached)
+  if (line) console.log(line)
+  return reached
+}
+
 // The copy only when something on disk is not staged: otherwise the disk is what is committed.
 function main() {
   const files = stagedFiles()
@@ -158,7 +171,10 @@ function main() {
   // change, it sends the checks to the copy, and neither the disk nor the index is rewritten (#575).
   const crlf = crlfOnDisk(files, { root })
   if (files.length === 0 || (crlf.length === 0 && unstagedPaths().length === 0))
-    return quietCheck(preCommitSteps(files), { run, log: console.log })
+    return quietCheck(preCommitSteps(files, { reached: countTests(files, root) }), {
+      run,
+      log: console.log,
+    })
 
   const dir = stagedCopy({ root })
   const why = crlf.length ? `CRLF on disk in ${crlf.join(', ')}` : 'Unstaged changes on disk'
@@ -166,7 +182,7 @@ function main() {
   const branch = execFileSync('git', ['branch', '--show-current'], { encoding: 'utf8' }).trim()
   const copy = { cacheDir: join(root, '.turbo', 'cache'), branch }
   const exists = (file) => existsSync(join(dir, file))
-  return quietCheck(preCommitSteps(files, { exists, copy }), {
+  return quietCheck(preCommitSteps(files, { exists, copy, reached: countTests(files, dir) }), {
     run: runner({ cwd: dir, env: copyEnv() }),
     log: console.log,
   })
