@@ -1,7 +1,7 @@
 // Which of the tests the staged files reach a commit runs (note 686). A file that almost everything uses
 // (the error codes, a locale) reaches almost the whole suite, and one commit took 10 minutes: over the
 // limit, only the tests beside the staged files run, and the full suite runs in `pnpm work pr` and CI.
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import { runner } from '../../checks/quiet-check/quiet-check.mjs'
 import { copyEnv } from '../staged-copy/staged-copy.mjs'
@@ -70,33 +70,32 @@ export function listedTests(output) {
   return [...new Set([...lines].map((match) => match[1].replaceAll('\\', '/')))]
 }
 
+// By its `test` script, as turbo decides it: apps/web keeps its Vitest config in vite.config.ts.
+function hasTests(folder) {
+  const manifest = join(folder, 'package.json')
+  return existsSync(manifest) && Boolean(JSON.parse(readFileSync(manifest, 'utf8')).scripts?.test)
+}
+
+// Without the hook's GIT_* variables, as turbo runs Vitest.
+const vitestList = (cwd) =>
+  runner({ cwd, env: copyEnv() })('pnpm', ['exec', 'vitest', 'list', '--changed', '--filesOnly'])
+
 /**
  * The test files that `files` reach in the checkout at `root`, as repo paths. Vitest itself lists them,
- * which only follows the imports: 3 to 5 s in modules/_core. Without the hook's GIT_* variables, as turbo
- * runs it. When it cannot list them it says so, and there is no limit: the test step shows the failure.
+ * which only follows the imports: 3 to 5 s in modules/_core. When it cannot list them it says so, and
+ * there is no limit: the test step shows the failure. `list(folder)` runs it in a workspace.
  */
-export function reachedTests(files, root) {
-  const lists = countedWorkspaces(files)
-    .filter((workspace) => existsSync(join(root, workspace, 'vitest.config.ts')))
-    .map((workspace) => {
-      const list = runner({ cwd: join(root, workspace), env: copyEnv() })
-      const { status, output } = list('pnpm', [
-        'exec',
-        'vitest',
-        'list',
-        '--changed',
-        '--filesOnly',
-      ])
-      return { workspace, status, output }
-    })
-  const failed = lists.find(({ status }) => status !== 0)
-  if (failed) {
-    console.log(
-      `Could not count the tests of ${failed.workspace}: no limit on this commit's tests.`,
-    )
-    return []
+export function reachedTests(files, { root, list = vitestList, log = console.log }) {
+  const reached = []
+  for (const workspace of countedWorkspaces(files)) {
+    const folder = join(root, workspace)
+    if (!hasTests(folder)) continue
+    const { status, output } = list(folder)
+    if (status !== 0) {
+      log(`Could not count the tests of ${workspace}: no limit on this commit's tests.`)
+      return []
+    }
+    reached.push(...listedTests(output).map((path) => `${workspace}/${path}`))
   }
-  return lists.flatMap(({ workspace, output }) =>
-    listedTests(output).map((path) => `${workspace}/${path}`),
-  )
+  return reached
 }

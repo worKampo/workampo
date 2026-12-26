@@ -157,7 +157,7 @@ function stagedFiles() {
 // The tests the staged files reach, saying it when only part of them will run.
 function countTests(files, root) {
   if (onlyDocs(files)) return []
-  const reached = reachedTests(turboInputs(files), root)
+  const reached = reachedTests(turboInputs(files), { root })
   const line = limitLine(files, reached)
   if (line) console.log(line)
   return reached
