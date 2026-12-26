@@ -26,6 +26,17 @@ const read = (...events) => {
 }
 const limit = (info) => ({ type: 'rate_limit_event', rate_limit_info: info })
 
+test('an agent that starts to use paid usage is cut at once, still at work', async () => {
+  const event = `{type:'rate_limit_event',rate_limit_info:{isUsingOverage:true}}`
+  const result = await runAgent({
+    // Without the cut it would never end.
+    line: `node -e console.log(JSON.stringify(${event}));setInterval(String,1000)`,
+    ...{ prompt: 'x', cwd: process.cwd(), reader: claudeReader() },
+  })
+  assert.match(result.fatal, /cobrar/)
+  assert.equal(result.isOk, false)
+})
+
 test('Claude at its limit waits until it opens again, and never pays for more', () => {
   const failed = { type: 'result', is_error: true, result: 'limit' }
   const waiting = read(limit({ status: 'rejected', resetsAt: 1000 }), failed)

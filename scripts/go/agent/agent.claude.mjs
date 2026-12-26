@@ -1,7 +1,8 @@
 // What is Claude Code's own: its flags, its permissions by list and the events it prints. Any other
 // agent runs without this file (agent.mjs).
 // `claude -p` uses the person's subscription; an API key in the environment would win over it, so
-// agent.mjs removes it, and paid extra usage stops the queue.
+// agent.mjs removes it, and at the first notice of paid extra usage the
+// agent is cut and the queue stops. No flag forbids that use beforehand: only the account can.
 import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -43,14 +44,20 @@ export const claudeArgs = (own) => [
   ...['--disallowedTools', ...DENIED],
 ]
 
-/** Reads the events one by one; `result()` gives { isOk, text, limitUntil, fatal }. */
+/**
+ * Reads the events one by one; `line()` is false when the agent has to be cut at once, and
+ * `result()` gives { isOk, text, limitUntil, fatal }.
+ */
 export function claudeReader() {
   const last = {}
+  let isPaid = false
   return {
     line(line) {
-      if (!line.startsWith('{')) return
+      if (!line.startsWith('{')) return true
       const event = JSON.parse(line)
+      isPaid ||= Boolean(event.rate_limit_info?.isUsingOverage)
       last[event.type] = event
+      return !isPaid
     },
     result() {
       const { is_error: isError = true, result: text = '' } = last.result ?? {}
@@ -58,7 +65,7 @@ export function claudeReader() {
       const isLoggedOut = isError && /authenticat|\/login|logged in/i.test(text)
       const isLimited = isError && limit.status === 'rejected' && limit.resetsAt
       const fatal =
-        (limit.isUsingOverage && 'La suscripción ha llegado a su límite y empezaría a cobrar.') ||
+        (isPaid && 'La suscripción ha llegado a su límite y empieza a cobrar: lo he parado.') ||
         (isLoggedOut && 'La sesión de Claude ha caducado: claude auth login --claudeai') ||
         null
       const limitUntil = isLimited ? new Date(limit.resetsAt * 1000) : null

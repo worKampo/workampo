@@ -32,13 +32,17 @@ export function killTree(pid) {
 
 const plainReader = () => {
   const lines = []
-  return { line: (line) => lines.push(line), result: () => ({ text: lines.slice(-20).join('\n') }) }
+  return {
+    line: (line) => lines.push(line) > 0,
+    result: () => ({ text: lines.slice(-20).join('\n') }),
+  }
 }
 
-export function runAgent({ line, prompt, cwd, onStart = () => {} }) {
+const readerOf = (line) => (/^claude\s/.test(`${line.trim()} `) ? claudeReader() : plainReader())
+
+export function runAgent({ line, prompt, cwd, onStart = () => {}, reader = readerOf(line) }) {
   const [command, ...own] = line.trim().split(/\s+/)
   const isClaude = command === 'claude'
-  const reader = isClaude ? claudeReader() : plainReader()
   return new Promise((resolve, reject) => {
     const child = spawn(command, isClaude ? claudeArgs(own) : own, {
       cwd,
@@ -59,7 +63,8 @@ export function runAgent({ line, prompt, cwd, onStart = () => {} }) {
     alive()
     createInterface({ input: child.stdout }).on('line', (text) => {
       alive()
-      reader.line(text)
+      // What is done stays in the folder, and the next `pnpm go` goes on from it.
+      if (!reader.line(text)) killTree(child.pid)
     })
     child.stderr.on('data', (data) => {
       errors = (errors + data).slice(-2000)
