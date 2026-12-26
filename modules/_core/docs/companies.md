@@ -1782,13 +1782,20 @@ Rule: Invitar, renovar y cancelar quedan en el historial de la empresa, y no se 
 
 @wip(#411)
 Rule: Una empresa invita como mucho a un número de personas por periodo
-# El umbral está en una variable de entorno. Cuenta personas, no peticiones, también las canceladas. Renovar no cuenta.
+# El umbral está en una variable de entorno. Cuenta personas, no peticiones, también las canceladas. Renovar no cuenta. Se mira antes que los emails. Las peticiones rechazadas por sus emails tienen su propia cuenta, con el mismo umbral.
 
   @id:companies-411-7
   Example: Límite de invitaciones
     Given la empresa ha llegado al límite de invitaciones del periodo
     When invito
     Then veo un aviso y no se crea ninguna invitación
+
+  @id:companies-411-37
+  Example: Las peticiones rechazadas por sus emails también tienen un límite
+    Given en este periodo se ha rechazado el máximo de peticiones por invitar a quien ya está en la empresa o ya tiene invitación
+    When pido otra vez invitar a uno de ellos
+    Then se rechaza por demasiados cambios y no se crea ninguna invitación
+    And puedo seguir invitando a otras personas, renovando y cancelando
 
 @issue(#75)
 Rule: Cada cambio de la estructura guarda con él su entrada en el historial de la empresa: quién, qué, en qué unidades y cuándo; sin cambio no hay entrada

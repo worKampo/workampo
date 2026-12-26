@@ -95,13 +95,14 @@ export async function createInvitations(
         unit: { id: unit.id, path: unit.path },
       }
     })
+    // Before the emails: over the limit, the answer is the same whoever is asked for.
+    if (found.recent + items.length > limit.perCompany)
+      throw new CompaniesError('companies.too_many_invitations')
     const refusal = refusalOf(emails, found)
     if (refusal) {
       await countChange(env, { tenantId, area: 'invitation_refusals', limit })
       throw refusal
     }
-    if (found.recent + items.length > limit.perCompany)
-      throw new CompaniesError('companies.too_many_invitations')
     await creation.create({
       tenantId,
       items: people,

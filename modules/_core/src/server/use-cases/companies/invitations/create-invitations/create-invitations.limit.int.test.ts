@@ -63,7 +63,7 @@ describe('the limit of invitations of a company', () => {
     }
   })
 
-  it('@id:companies-411-7 the requests refused for who they name have a limit too, apart from the others', async () => {
+  it('@id:companies-411-37 the requests refused for who they name have a limit too, apart from the others', async () => {
     const { company, api } = await limited(2)
     const item = itemFor(company.id)
     const first = await firstOf(await api.create([item]))
@@ -75,6 +75,18 @@ describe('the limit of invitations of a company', () => {
 
     expect((await api.create(people(company, 1))).status).toBe(201)
     expect((await api.renew(first.id)).status).toBe(200)
+  })
+
+  it('@id:companies-411-7 over it, the answer is the same whether or not someone is already invited', async () => {
+    const { company, api } = await limited(2)
+    const item = itemFor(company.id)
+    expect((await api.create([item])).status).toBe(201)
+
+    const known = await api.create([item, ...people(company, 1)])
+    const unknown = await api.create(people(company, 2))
+
+    await expectProblem(known, TOO_MANY)
+    await expectProblem(unknown, TOO_MANY)
   })
 
   it('@id:companies-411-7 the cancelled ones count', async () => {
