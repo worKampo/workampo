@@ -89,12 +89,13 @@ export async function createInvitations(
     const since = windowStart(at, limit.windowSeconds).toISOString()
     const unitIds = items.map(({ unitId }) => unitId)
     const found = await creation.check({ tenantId, unitIds, emails, since })
+    const nextAltKey = differentAltKeys()
     const people = items.map(({ email, roleKey, unitId }) => {
       const unit = found.places.find(({ id, isActive }) => id === unitId && isActive)
       if (!unit) throw new CompaniesError('companies.not_found')
 
       return {
-        altKey: newAltKey(),
+        altKey: nextAltKey(),
         email,
         token: newInvitationToken(tenantId),
         roleKey: allow({ roleKey, unitPath: unit.path }),
@@ -124,6 +125,19 @@ export async function createInvitations(
   if (!written) throw new CompaniesError('companies.not_found')
 
   return written
+}
+
+// Draws the codes of one request, never the same twice.
+function differentAltKeys() {
+  const drawn = new Set<string>()
+
+  return () => {
+    let altKey = newAltKey()
+    while (drawn.has(altKey)) altKey = newAltKey()
+    drawn.add(altKey)
+
+    return altKey
+  }
 }
 
 // The 409 that says which emails cannot be invited and why.

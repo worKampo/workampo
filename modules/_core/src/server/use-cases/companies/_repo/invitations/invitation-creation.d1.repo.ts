@@ -78,8 +78,9 @@ export async function invitationCreationRepo(env: { DB_GLOBAL: D1Database }, sha
     },
 
     // All the invitations of a request with their accesses and their entries in the history, or none: the insert
-    // checks itself that the key and the codes are new, that every unit is on and where it was read, that nobody invited is in the
-    // company nor has an open invitation, and the limit, so nothing slips in between. False when it wrote nothing.
+    // checks itself that the key and the codes are new, that every unit is on and where it was read, that nobody
+    // invited is in the company nor has an open invitation, and the limit, so nothing slips in between. False when it
+    // wrote nothing.
     create: async ({
       tenantId,
       items,

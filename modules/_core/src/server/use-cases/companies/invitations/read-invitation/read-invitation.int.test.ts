@@ -73,7 +73,8 @@ describe('the record of an invitation', () => {
     expect((await invitationsApi(asOwnerToken).cancel(cancelled.id)).status).toBe(204)
     await accept(company, { id: accepted.id, userId: luis.userId })
 
-    for (const id of [cancelled.id, accepted.id, theirs.id, crypto.randomUUID()])
+    const gone = [cancelled, accepted, theirs].flatMap(({ id, altKey }) => [id, altKey])
+    for (const id of [...gone, crypto.randomUUID(), 'ZZZ-9999'])
       await expectProblem(await invitationsApi(asOwnerToken).read(id), NOT_FOUND)
   })
 
@@ -83,7 +84,8 @@ describe('the record of an invitation', () => {
     const both = await inviteOne(asOwnerToken, itemFor(tree.sedeNorte.id, { name: 'eva' }))
     await addAccess(company, { id: both.id, roleKey: 'admin', unitId: tree.finanzas.id })
 
-    await expectProblem(await invitationsApi(asBeaToken).read(outside.id), NOT_FOUND)
+    for (const id of [outside.id, outside.altKey])
+      await expectProblem(await invitationsApi(asBeaToken).read(id), NOT_FOUND)
     const response = await invitationsApi(asBeaToken).read(both.id)
     expect(response.status).toBe(200)
     const body = await response.text()

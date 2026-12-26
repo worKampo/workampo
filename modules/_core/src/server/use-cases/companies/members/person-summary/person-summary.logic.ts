@@ -9,9 +9,9 @@ import type { CompanyVariables } from '../../require-member.middleware'
 type Company = CompanyVariables['company']
 
 // Who a person of the company is, for their summary card and their record in Equipo: their roles and where, their
-// status, their email, when they joined and who invited them, if the caller sees that person too. Whoever may see people only in some branches gets the roles they have there
-// and nothing of the others; someone with none there is the same 404 as someone who left, is leaving or never was: not
-// even that they are in the company is said.
+// status, their email, when they joined and who invited them, if the caller sees that person too. Whoever may see people
+// only in some branches gets the roles they have there and nothing of the others; someone with none there is the same
+// 404 as someone who left, is leaving or never was: not even that they are in the company is said.
 export async function personSummary(
   env: GlobalDbEnv,
   { company, access, userId }: { company: Company; access: MemberAccess; userId: string },
