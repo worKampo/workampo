@@ -1,5 +1,6 @@
 import { isForbidden } from '#app/use-cases/companies/_shared/forbidden'
 import { membersQueryOptions } from '#app/use-cases/companies/members/list-members/list-members.hook'
+import { unitsQueryOptions } from '#app/use-cases/companies/units/list-units/list-units.hook'
 import { viewsQueryOptions } from '#app/use-cases/companies/views/list-views/list-views.hook'
 import type { RouterContext } from '../../../_shared/router/_shared/root-route'
 import { listViewsOf, openingSearch } from '../_shared/saved-views/saved-views.hook'
@@ -22,7 +23,11 @@ export async function loadTeam(
     views: listViewsOf(saved),
   })
   try {
-    await queryClient.fetchQuery(membersQueryOptions(apiClient, { slug, query }))
+    // With the tree, so that each unit shows where it is from the start. It never fails the page.
+    await Promise.all([
+      queryClient.fetchQuery(membersQueryOptions(apiClient, { slug, query })),
+      queryClient.prefetchQuery(unitsQueryOptions(apiClient, slug)),
+    ])
   } catch (error) {
     if (isForbidden(error)) throw error
   }

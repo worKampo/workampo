@@ -41,7 +41,7 @@
     "see_more": "Mostra’n {{count}} més",
     "owner_note": "Tot, també passar la propietat i esborrar l’empresa.",
     "covered": "Ja ho cobreix {{role}} a <name>{{unit}}</name>.",
-    "the_company": "tota l'empresa",
+    "the_company": "tota l’empresa",
     "in_company": "A tota l’empresa.",
     "only_here": "Només en aquesta unitat.",
     "inside_one": "També a la unitat que té a dins.",

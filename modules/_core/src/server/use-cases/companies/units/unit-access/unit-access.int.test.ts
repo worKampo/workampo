@@ -1,5 +1,7 @@
-import { expectProblem } from '@workampo/server/testing/api-requests'
+import { exports } from 'cloudflare:workers'
+import { expectProblem, newIp } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
+import { ORIGIN } from '../../creation/create-company/create-company.test-support'
 import {
   addMember,
   ownCompany,
@@ -76,6 +78,41 @@ describe('GET /api/t/:slug/units/:id/access', () => {
     expect(here.find(({ name }) => name === 'Bea')).toMatchObject({ userId: bea.userId })
     expect(reaching('Bea')).toMatchObject({ userId: bea.userId })
     expect(reaching('Ana')).toMatchObject({ userId: owner.userId })
+  })
+
+  it('@id:companies-410-10 says who of those above has no record for an admin of the branch', async () => {
+    const { company, tree } = await northwindWithPeople()
+    const reader = await addMember(company, {
+      roles: [{ role: 'admin', unitId: tree.sedeNorte.id }],
+    })
+    const add = (name: string, unitIds: string[]) =>
+      addMember(company, {
+        roles: [{ role: 'admin' }, ...unitIds.map((unitId) => ({ role: 'member', unitId }))],
+        name,
+      })
+    const people = [
+      await add('Only above', []),
+      await add('Also here', [tree.almacenNorte.id]),
+      await add('Also beside', [tree.oficinaNorte.id]),
+      await add('Also outside', [tree.sedeSur.id]),
+    ]
+    const api = unitsApi(reader.token, company.slug)
+
+    const { above } = await (await api.access(tree.almacenNorte.id)).json<UnitAccess>()
+
+    const isSeen = (userId: string) => above.find(({ person }) => person.userId === userId)?.isSeen
+    expect(people.map(({ userId }) => isSeen(userId))).toEqual([false, true, true, false])
+    // The same people whose record answers.
+    const records = await Promise.all(
+      people.map(({ userId }) =>
+        exports.default
+          .fetch(`${ORIGIN}/api/t/${company.slug}/people/${userId}`, {
+            headers: { 'CF-Connecting-IP': newIp(), Cookie: `__Host-session=${reader.token}` },
+          })
+          .then(({ ok }) => ok),
+      ),
+    )
+    expect(records).toEqual([false, true, true, false])
   })
 
   it('@id:companies-73-22 nobody below the unit or beside it shows', async () => {

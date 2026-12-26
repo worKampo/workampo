@@ -31,17 +31,17 @@ const personOf = (name: string, role: string) => ({
 const ACCESSES = {
   here: [personOf('Ana', 'member')],
   above: [
-    { person: personOf('Bea', 'admin'), via: { id: 'norte', name: 'Sede Norte' } },
-    { person: personOf('Leo', 'owner'), via: { id: 'root', name: 'Northwind Logistics' } },
+    { person: personOf('Bea', 'admin'), via: { id: 'norte', name: 'Sede Norte' }, isSeen: true },
+    {
+      person: personOf('Leo', 'owner'),
+      via: { id: 'root', name: 'Northwind Logistics' },
+      isSeen: false,
+    },
   ],
 }
 
-async function openAccesses({ manages }: { manages?: string[] } = {}) {
-  const items = NORTHWIND_TREE.map((unit) => ({
-    ...unit,
-    manageInside: !manages || manages.includes(unit.id as string),
-  }))
-  const structure = structureApi({ items })
+async function openAccesses() {
+  const structure = structureApi({ items: NORTHWIND_TREE })
   const { router } = renderApp({
     path: '/c/northwind/structure?unit=almacen&pane=access',
     answer: (request: Request) =>
@@ -77,8 +77,8 @@ describe('the tab «Accesos» of a unit', () => {
     expect(router.state.location.search).toMatchObject({ member: 'u-Ana' })
   })
 
-  it('someone whose access is above what the reader administers has no record to go to', async () => {
-    const { record } = await openAccesses({ manages: ['norte', 'almacen'] })
+  it('someone the reader does not see in Equipo has no record to go to', async () => {
+    const { record } = await openAccesses()
 
     expect(await record.findByRole('link', { name: 'Bea' })).toBeTruthy()
     expect(record.getByText('Leo')).toBeTruthy()

@@ -4,7 +4,6 @@ import { EditSurface, Field, Input } from '@workampo/ui/forms'
 import { Tooltip } from '@workampo/ui/overlays'
 import { type ReactNode, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { useUnits } from '#app/use-cases/companies/units/list-units/list-units.hook'
 import { useUnitAccess } from '#app/use-cases/companies/units/unit-access/unit-access.hook'
 import { CardRow } from '../../../../../_shared/layout/_shared/card-row'
 import { Row } from '../../../../../_shared/layout/_shared/row'
@@ -32,7 +31,7 @@ type Person = {
 
 // A person's card: their avatar, which opens who they are, their name (and where the access comes from) and the role
 // they have there. All of it but the avatar opens their record in Equipo. Whoever administers only some units does not
-// see there someone whose access is above them: that one is only told of (`isSeen`).
+// see there someone with no access in them: that one is only told of (`isSeen`, from the API).
 function PersonCard({
   slug,
   person,
@@ -84,7 +83,6 @@ function PersonCard({
 export function UnitAccess({ slug, id }: { slug: string; id: string }) {
   const { t } = useTranslation('structure')
   const access = useUnitAccess({ slug, id })
-  const units = useUnits(slug).data?.items
   const [q, setQ] = useState('')
   const [all, setAll] = useState(false)
 
@@ -137,12 +135,12 @@ export function UnitAccess({ slug, id }: { slug: string; id: string }) {
         <Stack gap="sm">
           <Text>{t('access.above')}</Text>
           <CardList>
-            {access.data.above.map(({ person, via }) => (
+            {access.data.above.map(({ person, via, isSeen }) => (
               <PersonCard
                 key={`${person.memberId}-${via.id}`}
                 slug={slug}
                 person={person}
-                isSeen={units?.some((unit) => unit.id === via.id && unit.manageInside) === true}
+                isSeen={isSeen}
                 note={
                   <Trans
                     t={t}

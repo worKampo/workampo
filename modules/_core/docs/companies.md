@@ -1262,6 +1262,7 @@ Rule: La lista de unidades se busca y se filtra por si tienen administrador, ens
 
 @wip(#410)
 Rule: La pestaña «Accesos» de una unidad dice quién tiene acceso solo en ella y a quién le viene de más arriba
+# De quien llega de más arriba sin ningún acceso en lo que administra quien mira se ven el nombre y el rol, sin ficha ni tarjeta: su ficha es un 404. Lo decide el servidor.
 
   @id:companies-73-22
   Example: Quién tiene acceso solo aquí y quién por una unidad de más arriba
