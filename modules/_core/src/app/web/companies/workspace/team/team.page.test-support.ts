@@ -11,21 +11,36 @@ export const NORTE = { id: 'norte', name: 'Sede Norte', isRoot: false }
 export const ALMACEN = { id: 'almacen', name: 'Almacén Norte', isRoot: false }
 
 const member = (name: string, over: Row = {}): Row => ({
+  id: `u-${name}`,
+  type: 'member',
   userId: `u-${name}`,
   name,
   email: `${name.toLowerCase()}@example.com`,
   avatarKey: null,
+  status: 'active',
   access: { roleKey: 'admin', unit: NORTE },
   accesses: 1,
+  invitation: null,
   ...over,
 })
 
 export const LUCIA = member('Lucía', {
+  id: 'u-Lucia',
   userId: 'u-Lucia',
   access: { roleKey: 'owner', unit: WHOLE },
 })
 export const ANA = member('Ana', { accesses: 2 })
 export const PAU = member('Pau', { access: null, accesses: 0 })
+// Ticket #411: someone invited who has not joined yet.
+export const INVITED = member('eva', {
+  id: 'i-eva',
+  type: 'invitation',
+  userId: null,
+  name: null,
+  email: 'eva@example.com',
+  status: 'pending',
+  invitation: { expiresAt: '2030-01-08T10:00:00.000Z', invitedBy: null },
+})
 
 // Someone's record: what `GET /people/:id` answers.
 export const recordOf = (name: string, over: Row = {}): Row => ({
@@ -35,6 +50,7 @@ export const recordOf = (name: string, over: Row = {}): Row => ({
   status: 'active',
   joinedAt: '2026-11-28T09:30:15.000Z',
   roles: [{ roleKey: 'admin', unit: NORTE }],
+  invitedBy: null,
   ...over,
 })
 

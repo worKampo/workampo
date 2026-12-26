@@ -148,6 +148,7 @@ test("the base's D1 suites run against the branch's migrations, then the worktre
     'skip pending tmp/compat',
     'pnpm install --frozen-lockfile --prefer-offline',
     'pnpm --filter @workampo/core exec vitest run --project core-api',
+    'pnpm exec turbo run build --filter=@workampo/api^...',
     'pnpm --filter @workampo/api exec vitest run',
     'git worktree remove --force tmp/compat',
     'remove tmp/compat',

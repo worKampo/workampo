@@ -12,7 +12,7 @@ import { personText } from './history-names'
 
 const companyRoute = getRouteApi('/c/$slug')
 
-// A person's avatar, which opens who they are. A deleted account has no one behind to tell of.
+// A person's avatar, which opens who they are. A deleted account, or someone only invited, has no one behind to tell of.
 export function PersonAvatar({
   person,
   size = 'md',
@@ -23,7 +23,8 @@ export function PersonAvatar({
   const { t } = useTranslation('history')
   const name = personText(t, person)
   const avatarName = person.name ?? undefined
-  if (person.state === 'deleted') return <Avatar kind="person" name={avatarName} size={size} />
+  if (person.state === 'deleted' || person.state === 'invited')
+    return <Avatar kind="person" name={avatarName} size={size} />
 
   return (
     <PersonCard name={avatarName} size={size} label={t('person.card', { name })}>

@@ -134,6 +134,8 @@ export function runBaseTests(base, io = realIo) {
       ['--filter', '@workampo/core', 'exec', 'vitest', 'run', '--project', 'core-api'],
       visible,
     )
+    // The Worker serves the web's build, and a new worktree has none: without it / and /docs answer 404.
+    io.run('pnpm', ['exec', 'turbo', 'run', 'build', '--filter=@workampo/api^...'], visible)
     io.run('pnpm', ['--filter', '@workampo/api', 'exec', 'vitest', 'run'], visible)
   } finally {
     // A failed `worktree add` leaves nothing to remove; a failed removal (a Windows file lock)

@@ -1468,7 +1468,7 @@ Rule: Empresa › Equipo enseña a las personas con su acceso a quien puede verl
 # `/c/<slug>/team`. La entrada sale a los propietarios y a los administradores, también a quien solo administra una unidad. La paleta de comandos, cuando exista, saca sus entradas de la misma lista que el menú.
 # Columnas: Persona y Acceso, en dos líneas: la unidad arriba, con «+N» si tiene más accesos, y el rol debajo. Se enseña el rol más fuerte (Propietario, Administrador, Miembro, Lector) y, a igual rol, el de la unidad más cercana a la empresa; un acceso en la empresa entera dice «Toda la empresa». Un acceso en una unidad desactivada no cuenta.
 # Orden: por nombre, sin distinguir mayúsculas ni tildes (quien no tiene nombre va por su email), o por rol. Se busca por nombre y email y se filtra por rol y por unidad (`f.unit`, que incluye lo que tiene dentro).
-# Cifras y vistas: «Miembros» («Todos los miembros», la de inicio) y «Propietarios y administradores». Cuentan a todas las personas que puedo ver, sin filtros ni búsqueda.
+# Cifras y vistas: «Miembros» («Todos los miembros», la de inicio) y «Propietarios y administradores». Cuentan a todas las personas que puedo ver, sin filtros ni búsqueda. Lo que las invitaciones añaden a la lista, a las cifras y a las vistas está en sus reglas, más abajo.
 # Quien ve la empresa entera ve también a los miembros sin ningún acceso activo. Una persona suspendida sigue en la empresa y sale en la lista y en las cifras; quien está saliendo o ya salió, no.
 # Las tildes que no cuentan son las de las lenguas de Europa occidental y las del rumano, y también Ł, Č, Š, Ž y Ø. Otra letra se encuentra escribiéndola igual, con su mayúscula.
 
@@ -1500,7 +1500,7 @@ Rule: Empresa › Equipo enseña a las personas con su acceso a quien puede verl
 
 @issue(#410)
 Rule: La ficha de una persona en Equipo dice su acceso, en solo lectura
-# Va en la dirección (`?member=`). Email, «Se unió» y «Accesos»: los 5 primeros y «Ver N más». Quién la invitó llega con las invitaciones (#411).
+# Va en la dirección (`?member=`). Email, «Se unió» y «Accesos»: los 5 primeros y «Ver N más». «Invitado por» y las invitaciones, en las reglas de las invitaciones, más abajo.
 
   @id:companies-410-4
   Example: Pulsar la fila abre la ficha, sin nada que editar
@@ -1557,6 +1557,247 @@ Rule: De la ficha de una persona se va a su historial, y la ficha se cierra si l
     And otra persona la quita de la empresa
     When la ficha vuelve a pedir sus datos y ya no la encuentra
     Then la ficha se cierra y la lista se refresca sin ella
+
+@wip(#411)
+Rule: Quien puede invitar en una unidad invita a varias personas con un rol, todas o ninguna, y obtiene un enlace para cada una
+# De 1 a 50 personas por petición, cada petición con una clave propia. El email se guarda sin espacios alrededor y en minúsculas. Cada invitación caduca a los 7 días.
+# worKampo no envía emails: con una persona, el recuadro «Envíalo tú» y «Descargar enlaces (CSV)»; con dos o más, solo el CSV.
+
+  @id:companies-411-1
+  Example: Invitar a dos personas
+    Given soy Administrador de toda la empresa y el envío de emails está desactivado
+    When invito a "ana@northwind.example" y "luis@northwind.example" como Miembro en "Sede Norte"
+    Then veo "2 invitaciones creadas" y "Descargar enlaces (CSV)", con el email, el rol, la unidad, el enlace y la caducidad de cada una, sin un recuadro por persona
+    And los dos salen en Equipo como "Invitación pendiente"
+
+  @id:companies-411-14
+  Example: Invitar a una persona
+    Given el envío de emails está desactivado
+    When invito solo a "ana@northwind.example"
+    Then veo el recuadro "Envíalo tú" con "Para", "Asunto" y "Mensaje", el enlace dentro del mensaje y un botón de copiar en cada uno, y además "Descargar enlaces (CSV)"
+
+  @id:companies-411-2
+  Example: Quien ya es miembro no se vuelve a invitar
+    Given "ana@northwind.example" ya es miembro
+    When la incluyo en una invitación
+    Then ese email muestra un error y no se crea ninguna invitación hasta corregirlo
+    And si hay varios emails que no se pueden invitar, cada uno muestra el suyo
+
+  @id:companies-411-13
+  Example: Quien aún está saliendo no se puede invitar
+    Given "Ana" aún está saliendo de la empresa
+    When la invito otra vez
+    Then ese email muestra "Esta persona aún está saliendo de la empresa. Podrás invitarla de nuevo en un rato." y no se crea ninguna invitación
+
+  @id:companies-411-18
+  Example: Un email tiene una sola invitación abierta
+    Given "ana@northwind.example" tiene una invitación pendiente o caducada
+    When la invito otra vez
+    Then se rechaza porque ya está invitada y no se crea ninguna invitación
+    And después de cancelar la que tenía sí se la puede invitar
+
+  @id:companies-411-36
+  Example: Invitar a alguien que está en otra rama dice por qué no se puede, y nada más
+    Given soy Administrador solo de "Sede Norte", y "luis@northwind.example" es miembro solo en "Finanzas"
+    When lo invito a "Sede Norte"
+    Then ese email muestra que ya está en la empresa, sin su nombre ni dónde está, y no se crea ninguna invitación
+    And si aún está saliendo de la empresa o ya tiene una invitación en otra rama, dice eso
+    And en Equipo sigo sin verlo
+
+  @id:companies-411-16
+  Example: Los emails se comparan sin espacios ni mayúsculas, y la petición con uno que no vale se rechaza entera
+    When pido invitar a " ANA@Northwind.example " o a algo que no es un email, o el mismo email dos veces
+    Then la primera se guarda como "ana@northwind.example"
+    And las otras dos se rechazan sin crear ninguna invitación
+
+  @id:companies-411-17
+  Example: De 1 a 50 personas por petición
+    When pido invitar a 50 personas
+    Then se crean las 50
+    And con ninguna o con 51 se rechaza y no se crea ninguna
+
+  @id:companies-411-33
+  Example: La misma petición repetida no invita dos veces
+    Given ya invité con una petición
+    When llega otra vez con la misma clave y el mismo contenido
+    Then recibo las mismas invitaciones y no se crea ninguna más
+    And con la misma clave y otro contenido se rechaza; sin clave, también
+    And si desde entonces ya no puedo invitar en alguna de sus unidades, o está desactivada, se rechaza y no recibo ninguna
+
+  @id:companies-411-19
+  Example: Dos peticiones a la vez para el mismo email crean una sola invitación
+    Given dos personas invitan a "ana@northwind.example" a la vez
+    Then una la crea y la otra recibe que ya está invitada
+
+@wip(#411)
+Rule: Cada uno invita solo dentro de su rama y con los roles que tiene ahí; nadie invita como Propietario
+# Propietarios y administradores (`core.members.invite`). Una unidad fuera de la rama, desactivada o de otra empresa no existe: 404. Un rol que no tengo ahí: 403.
+
+  @id:companies-411-5
+  Example: Un Administrador de una sede invita solo en su sede
+    Given soy Administrador solo de "Sede Norte"
+    When invito
+    Then en "Dónde" solo puedo elegir "Sede Norte" o lo que tiene dentro, y en "Rol" solo los roles que tengo ahí
+    And una petición que invita en otra sede responde 404, y una con un rol que no tengo ahí, 403
+
+  @id:companies-411-21
+  Example: Nadie invita como Propietario
+    Given soy propietario
+    When pido invitar a alguien como Propietario
+    Then se rechaza con 403 y no se crea ninguna invitación
+
+  @id:companies-411-34
+  Example: Una unidad desactivada o de otra empresa no admite invitaciones
+    When pido invitar en una unidad desactivada, de otra empresa o que no existe
+    Then responde 404 y no se crea ninguna invitación
+
+  @id:companies-411-20
+  Example: Quien no administra ninguna unidad no invita ni ve invitaciones
+    Given soy Miembro o Lector
+    When pido crear, ver, renovar o cancelar una invitación
+    Then responde 403 y no cambia nada
+
+  @id:companies-411-22
+  Example: Las invitaciones de otra empresa no existen en esta
+    Given otra empresa tiene una invitación
+    When la pido, la renuevo o la cancelo desde la mía, o miro mi Equipo
+    Then responde como si no existiera y no cambia nada en la otra
+
+@wip(#411)
+Rule: Las invitaciones pendientes y caducadas salen en Equipo junto a las personas, con su estado y cuánto les queda
+# Insignia: «Caduca en N días» (info), «Caduca pronto» los dos últimos días (warn) y «Caducada» (neg). Filtro y orden «Estado», vistas «Invitaciones pendientes» y «Miembros activos» y la cifra «Invitaciones pendientes», que cuenta las pendientes y las caducadas. Las cifras por rol cuentan también las invitaciones, con el rol que tendrán.
+
+  @id:companies-411-23
+  Example: La lista, sus filtros y sus cifras traen personas e invitaciones
+    Given hay personas en la empresa e invitaciones pendientes
+    When abro Equipo, lo ordeno, lo pagino, busco por email o filtro por estado, rol o unidad
+    Then las invitaciones salen como las personas, por su email, su rol y su unidad, y las cifras las cuentan
+
+  @id:companies-411-8
+  Example: Una invitación caducada se renueva
+    Given la invitación de "ana@northwind.example" se creó hace 8 días
+    Then su fila sigue en Equipo con "Caducada" y su enlace no vale
+    When elijo "Renovar enlace"
+    Then pasa a "Caduca en 7 días" con un enlace nuevo
+
+  @id:companies-411-35
+  Example: La ficha de una invitación vuelve a dar su enlace
+    Given hay una invitación pendiente
+    When abro su ficha
+    Then veo "Invitado por", cuándo, la caducidad, sus accesos y el mismo enlace para copiarlo
+
+  @id:companies-411-24
+  Example: Un Administrador de una rama solo ve las invitaciones de su rama y sus accesos de ahí
+    Given soy Administrador solo de "Sede Norte"
+    When abro Equipo o la ficha de una invitación
+    Then no existen para mí las invitaciones sin ningún acceso en mi rama
+    And de las demás no veo los accesos de fuera, ni en la lista, ni en las cifras, ni al filtrar
+
+  @id:companies-411-25
+  Example: No se dice quién invitó a quien no puede ver a esa persona
+    Given soy Administrador solo de "Sede Norte" y me falta acceso para ver a quien invitó
+    When miro la invitación o la ficha de quien la aceptó
+    Then no sale quién la invitó
+
+  @id:companies-411-15
+  Example: La ficha de quien ya se unió dice quién la invitó
+    Given "Marta" invitó a "Ana" y Ana aceptó la invitación
+    When abro la ficha de Ana en Equipo
+    Then veo cuándo se unió y "Invitado por Marta"
+    And quien entró sin invitación no lleva esa línea
+    And si a Ana la invitaron dos veces cuenta la última, y si quien la envió ya no está en la empresa tampoco sale esa línea
+
+@wip(#411)
+Rule: «Renovar enlace» anula el anterior y cancelar quita la invitación
+# Renovar y cancelar piden todos los accesos de la invitación dentro de mi rama. Cancelar va en la fila y en la ficha, no en lote. La espera entre dos renovaciones de una invitación es el periodo de todos los límites. Renovar y cancelar tienen cada uno su propia cuenta de cambios de la empresa.
+
+  @id:companies-411-3
+  Example: Renovar el enlace
+    Given hay una invitación pendiente para "ana@northwind.example"
+    When elijo "Renovar enlace" en su fila
+    Then obtengo un enlace nuevo y el anterior deja de valer
+
+  @id:companies-411-4
+  Example: Cancelar la invitación
+    Given hay una invitación pendiente para "ana@northwind.example"
+    When la cancelo
+    Then desaparece de Equipo y su enlace deja de valer
+
+  @id:companies-411-9
+  Example: Renovar en lote renueva solo las invitaciones
+    Given marco a "ana@northwind.example", invitación pendiente, y a una persona activa
+    When elijo "Renovar enlace" en la barra de las marcadas
+    Then solo se renueva la invitación de "ana@northwind.example"
+    And la barra no ofrece cancelar
+
+  @id:companies-411-10
+  Example: Renovar dos veces seguidas
+    Given acabo de renovar la invitación de "ana@northwind.example"
+    When la renuevo otra vez enseguida
+    Then veo "No se ha podido renovar: ya se renovó hace poco." y su enlace no cambia
+
+  @id:companies-411-27
+  Example: Dos renovaciones a la vez hacen una
+    Given dos personas renuevan la misma invitación a la vez
+    Then una obtiene el enlace nuevo y la otra recibe que ya se renovó hace poco
+
+  @id:companies-411-26
+  Example: Solo se renueva y se cancela lo que está entero en mi rama
+    Given soy Administrador solo de "Sede Norte" y una invitación tiene además un acceso en "Finanzas"
+    When pido renovarla o cancelarla
+    Then responde 404 y no cambia
+
+  @id:companies-411-28
+  Example: Una invitación cancelada o aceptada ya no existe
+    When pido ver, renovar o cancelar una invitación cancelada o aceptada
+    Then responde 404 y no cambia nada
+
+@wip(#411)
+Rule: El enlace de invitación es secreto y no dice de qué empresa es
+# `/invite/<token>`. Solo lo dan crear, ver y renovar; nunca la lista, el historial, un error ni un log.
+
+  @id:companies-411-29
+  Example: El enlace no aparece fuera de la invitación
+    Given hay invitaciones pendientes
+    When miro Equipo, el historial o un error
+    Then en ninguno está el enlace ni su token
+
+  @id:companies-411-30
+  Example: El enlace no dice el nombre ni la dirección de la empresa
+    When invito a alguien
+    Then su enlace no lleva el nombre ni la dirección de la empresa
+
+@wip(#411)
+Rule: Invitar, renovar y cancelar quedan en el historial de la empresa, y no se deshacen
+# Una entrada por invitación, sobre la persona invitada, nombrada por su email. Con el rol y la unidad al invitar y, al revés, al cancelar; renovar no cambia nada más que el enlace.
+
+  @id:companies-411-6
+  Example: Quién, a quién, con qué acceso y cuándo
+    Given invito, renuevo o cancelo una invitación
+    Then queda en Empresa › Historial quién lo hizo, a quién, con qué acceso y cuándo
+    And una petición rechazada no deja ninguna entrada
+
+  @id:companies-411-32
+  Example: No se deshacen
+    Given una entrada de invitar, renovar o cancelar
+    Then no se puede deshacer: se arregla cancelando, renovando o invitando otra vez
+
+@wip(#411)
+Rule: Una empresa invita como mucho a un número de personas por periodo
+# El umbral está en una variable de entorno. Cuenta personas, no peticiones, también las canceladas. Renovar no cuenta. Se mira antes que los emails. Las peticiones rechazadas por sus emails tienen su propia cuenta, con el mismo umbral.
+
+  @id:companies-411-7
+  Example: Límite de invitaciones
+    Given la empresa ha llegado al límite de invitaciones del periodo
+    When invito
+    Then veo un aviso y no se crea ninguna invitación
+
+  @id:companies-411-37
+  Example: Las peticiones rechazadas por sus emails también tienen un límite
+    Given en este periodo se ha rechazado el máximo de peticiones por invitar a quien ya está en la empresa o ya tiene invitación
+    When pido otra vez invitar a uno de ellos
+    Then se rechaza por demasiados cambios y no se crea ninguna invitación
+    And puedo seguir invitando a otras personas, renovando y cancelando
 
 @issue(#75)
 Rule: Cada cambio de la estructura guarda con él su entrada en el historial de la empresa: quién, qué, en qué unidades y cuándo; sin cambio no hay entrada

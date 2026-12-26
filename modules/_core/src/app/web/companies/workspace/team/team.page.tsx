@@ -21,7 +21,7 @@ import {
   useSavedViews,
   useSavedViewsConfig,
 } from '../_shared/saved-views/saved-views.hook'
-import { useTeamListConfig } from './list/_shared/team-list-config'
+import { hasRecord, useTeamListConfig } from './list/_shared/team-list-config'
 import { MemberRecord } from './record/record'
 import { teamQuery } from './team.search'
 import { useSettledValue } from './team.settled-value.hook'
@@ -110,7 +110,9 @@ export function TeamPage() {
         savedViews={saved.actions}
         figuresOpen={figuresOpen}
         onFiguresOpenChange={setFiguresOpen}
-        onRowOpen={(row) => record.open(row.userId)}
+        onRowOpen={(row) => {
+          if (hasRecord(row)) record.open(row.id)
+        }}
         openId={record.value}
       />
       {record.value !== undefined && (
@@ -118,7 +120,7 @@ export function TeamPage() {
           key={record.value}
           slug={slug}
           userId={record.value}
-          row={items.find((row) => row.userId === record.value)}
+          row={items.find((row) => row.id === record.value)}
           onLost={record.close}
         />
       )}

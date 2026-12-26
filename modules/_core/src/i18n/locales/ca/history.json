@@ -74,6 +74,9 @@
   "events": {
     "company_created": "Va crear l'empresa",
     "owner_assigned": "Va assignar el propietari",
+    "member_invited": "Va convidar",
+    "invitation_renewed": "Va renovar la invitació",
+    "invitation_cancelled": "Va cancel·lar la invitació",
     "unit_created": "Va crear la unitat",
     "unit_renamed": "Va canviar el nom de la unitat",
     "unit_kind_changed": "Va canviar el tipus de la unitat",

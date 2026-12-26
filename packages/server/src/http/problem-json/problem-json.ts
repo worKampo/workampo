@@ -1,3 +1,6 @@
+// What is wrong with one value of the request: where it is in the body (a JSON pointer) and its stable code.
+export type InvalidField = { pointer: string; code: string }
+
 // A domain error with its stable code and HTTP status; each domain's errors.ts extends it
 // with its own union of codes.
 export class ProblemError<C extends string = string> extends Error {
@@ -5,19 +8,27 @@ export class ProblemError<C extends string = string> extends Error {
   readonly status: number
   // Extra fields of the problem body, beside `code`: what the screen needs to word the refusal.
   readonly fields: Readonly<Record<string, string>> | undefined
+  readonly errors: readonly InvalidField[] | undefined
 
   constructor(
     {
       code,
       status,
       fields,
-    }: { code: C; status: number; fields?: Readonly<Record<string, string>> | undefined },
+      errors,
+    }: {
+      code: C
+      status: number
+      fields?: Readonly<Record<string, string>> | undefined
+      errors?: readonly InvalidField[] | undefined
+    },
     options?: ErrorOptions,
   ) {
     super(code, options)
     this.code = code
     this.status = status
     this.fields = fields
+    this.errors = errors
   }
 }
 
@@ -42,16 +53,18 @@ export function problemJson({
   status,
   reference,
   fields,
+  errors,
 }: {
   code: string
   status: number
   reference?: string
   fields?: Readonly<Record<string, string>> | undefined
+  errors?: readonly InvalidField[] | undefined
 }): Response {
   const title = REASON_PHRASES[status]
 
   return new Response(
-    JSON.stringify({ ...fields, type: 'about:blank', title, status, code, reference }),
+    JSON.stringify({ ...fields, type: 'about:blank', title, status, code, reference, errors }),
     {
       status,
       headers: { 'Content-Type': 'application/problem+json' },

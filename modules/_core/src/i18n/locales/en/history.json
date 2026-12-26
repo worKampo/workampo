@@ -74,6 +74,9 @@
   "events": {
     "company_created": "Created the company",
     "owner_assigned": "Assigned the owner",
+    "member_invited": "Invited",
+    "invitation_renewed": "Renewed the invitation",
+    "invitation_cancelled": "Cancelled the invitation",
     "unit_created": "Created the unit",
     "unit_renamed": "Renamed the unit",
     "unit_kind_changed": "Changed the unit's type",

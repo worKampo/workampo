@@ -32,7 +32,7 @@ export type AuditEntry = {
   tenantId: string
   // One the module declares in its module.ts.
   event: AuditEvent
-  // The company's id, the unit's, or the user id of a person.
+  // The company's id, the unit's, the user id of a person, or the invitation's id of someone only invited.
   targetId: string
   // A `before` given as SQL is read by the database just before the change, so it is the value really replaced.
   changes: readonly (Omit<AuditChange, 'before'> & { before: string | null | SQL })[]

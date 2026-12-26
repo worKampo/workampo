@@ -26,7 +26,11 @@ export function NameLink({
   underline?: boolean
   children: ReactNode
 }) {
-  if (href === undefined) return <span className="font-semibold text-text">{children}</span>
+  const look = muted ? 'font-medium text-text-3' : `${WEIGHTS[weight]} text-text`
+  if (href === undefined)
+    return (
+      <span className={`min-w-0 ${wrap ? 'wrap-anywhere' : 'truncate'} ${look}`}>{children}</span>
+    )
 
   return (
     <a
@@ -36,7 +40,7 @@ export function NameLink({
         event.preventDefault()
         onOpen?.()
       }}
-      className={`min-w-0 ${wrap ? 'wrap-anywhere pointer-coarse:-my-3 pointer-coarse:py-3' : 'truncate'} ${underline ? 'hover:underline' : ''} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui ${muted ? 'font-medium text-text-3' : `${WEIGHTS[weight]} text-text`}`}
+      className={`min-w-0 ${wrap ? 'wrap-anywhere pointer-coarse:-my-3 pointer-coarse:py-3' : 'truncate'} ${underline ? 'hover:underline' : ''} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui ${look}`}
     >
       {children}
     </a>

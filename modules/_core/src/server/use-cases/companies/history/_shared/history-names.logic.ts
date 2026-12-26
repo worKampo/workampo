@@ -72,7 +72,8 @@ const outermostFirst = (a: Touched, b: Touched) =>
   (a.depth ?? 0) - (b.depth ?? 0) ||
   (a.name ?? '').localeCompare(b.name ?? '', 'es')
 
-// Each person as the company has them; those who left, or are being removed, as their account does.
+// Each person as the company has them; those only invited, by their email; those who left, or are being removed, as
+// their account does.
 async function personsOf(
   env: GlobalDbEnv,
   {
@@ -97,9 +98,15 @@ async function personsOf(
     addMembers(await (await historyRepo(env, shardId)).members({ tenantId, userIds: bySupport }))
   }
   const gone = missingIn(entries)
-  if (gone.length > 0)
-    for (const { userId, name } of await supportHistoryRepo(env).accounts(gone))
-      persons.set(userId, { userId, name, state: 'left' })
+  if (gone.length > 0) {
+    const [accounts, invited] = await Promise.all([
+      supportHistoryRepo(env).accounts(gone),
+      (await historyRepo(env, company.shardId)).invited({ tenantId: company.tenantId, ids: gone }),
+    ])
+    for (const { userId, name } of accounts) persons.set(userId, { userId, name, state: 'left' })
+    for (const { id, email } of invited)
+      persons.set(id, { userId: id, name: email, state: 'invited' })
+  }
 
   return persons
 }
