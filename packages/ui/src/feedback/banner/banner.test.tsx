@@ -53,3 +53,17 @@ describe('Banner info', () => {
     expect(screen.getByRole('note').className).toMatch(/bg-info-bg/)
   })
 })
+
+describe('Banner warning', () => {
+  it('#411 a warning is an alert in amber, with its close button at the end', () => {
+    render(
+      <Banner variant="warning" action={<button type="button">Cerrar aviso</button>}>
+        Se ha renovado 1 de los 2 enlaces.
+      </Banner>,
+    )
+
+    const banner = screen.getByRole('alert')
+    expect(banner.className).toMatch(/bg-warn-bg/)
+    expect(banner.contains(screen.getByRole('button', { name: 'Cerrar aviso' }))).toBe(true)
+  })
+})

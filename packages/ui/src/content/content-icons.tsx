@@ -13,6 +13,20 @@ export const ContentIcons = {
       <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
     </svg>
   ),
+  // Takes a value out of a field.
+  remove: (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="size-3"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    >
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  ),
   // The end of a row that opens a record.
   chevron: (
     <svg

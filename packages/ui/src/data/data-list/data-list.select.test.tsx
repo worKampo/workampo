@@ -126,3 +126,54 @@ it('#395 a query change drops the selection for good: going back to the old quer
   )
   expect(bar()).toBeNull()
 })
+
+// #411: an action that asks the server.
+function waiting() {
+  let end: (stays?: string[]) => void = () => {}
+  const act = vi.fn(
+    () =>
+      new Promise<string[] | undefined>((resolve) => {
+        end = resolve
+      }),
+  )
+  const config = memberConfig({
+    select: { bulk: [{ id: 'renew', label: 'Renovar enlace', act }] },
+  })
+
+  return { act, config, end: (stays?: string[]) => end(stays) }
+}
+const renew = () => screen.getByRole('button', { name: 'Renovar enlace' })
+const chosen = (name: string) =>
+  (screen.getByRole('checkbox', { name: `Seleccionar ${name}` }) as HTMLInputElement).checked
+
+it('#411 while an action waits its button says so and is not repeated; then what it returns stays chosen', async () => {
+  const { act, config, end } = waiting()
+  await renderList({ config })
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Seleccionar Ana Pérez' }))
+  fireEvent.click(renew())
+
+  expect(renew().getAttribute('aria-busy')).toBe('true')
+  fireEvent.click(renew())
+  expect(act).toHaveBeenCalledOnce()
+  // Chosen meanwhile: the action does not know of it, so it stays.
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Seleccionar Carla Gil' }))
+  end()
+
+  await vi.waitFor(() => expect(chosen('Ana Pérez')).toBe(false))
+  expect(chosen('Carla Gil')).toBe(true)
+  expect(renew().getAttribute('aria-busy')).toBeNull()
+})
+
+it('#411 an action that ends after another query chooses nothing there', async () => {
+  const { config, end } = waiting()
+  await renderList({ config })
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Seleccionar Ana Pérez' }))
+  fireEvent.click(renew())
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'ana' } })
+  await vi.waitFor(() => expect(bar()).toBeNull())
+
+  end(['m2'])
+  await new Promise((resolve) => setTimeout(resolve))
+
+  expect(bar()).toBeNull()
+})

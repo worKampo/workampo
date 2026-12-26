@@ -10,6 +10,7 @@ export type SaveBarLabels = { text: string; cancel: string; save: string; saving
 export function SaveBar({
   dirty,
   busy = false,
+  disabled = false,
   size = 'form',
   docked = false,
   onSave,
@@ -19,6 +20,8 @@ export function SaveBar({
 }: {
   dirty: boolean
   busy?: boolean
+  // What is written cannot be saved as it is; the form says why.
+  disabled?: boolean
   size?: 'form' | 'group'
   docked?: boolean
   onSave?: () => void
@@ -54,6 +57,7 @@ export function SaveBar({
         <button
           type={form ? 'submit' : 'button'}
           form={form}
+          disabled={disabled}
           aria-busy={busy || undefined}
           onClick={(event) => {
             if (busy) event.preventDefault()

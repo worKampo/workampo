@@ -1,4 +1,5 @@
 export { Checkbox } from './checkbox/checkbox'
+export { type ChoiceCard, ChoiceCards } from './choice-cards/choice-cards'
 export { AutoField } from './editing/auto-field/auto-field'
 export type {
   AutoFieldHandle,
@@ -27,6 +28,7 @@ export { InputGroup } from './input-group/input-group'
 export { Segmented } from './segmented/segmented'
 export { Select } from './select/select'
 export { SuggestInput, type Suggestion } from './suggest/suggest-input/suggest-input'
+export { TagsInput, type TagsInputLabels } from './tags-input/tags-input'
 export {
   UnitPicker,
   type UnitPickerLabels,

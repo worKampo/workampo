@@ -38,11 +38,11 @@ export function DataList<Row>(props: DataListProps<Row>) {
   const mode = props.mode ?? ownMode
   const queryKey = queryKeyOf(state)
   const [chosen, setChosen] = useState({ key: queryKey, ids: config.select?.start ?? [] })
-  // A new query drops the selection for good (going back to the old query does not bring it back); the columns shown
-  // are not part of the query, so hiding one keeps it.
+  // A new query drops the selection for good, also what an action still on its way would leave; hiding a column does not.
   if (chosen.key !== queryKey) setChosen({ key: queryKey, ids: [] })
   const selected = chosen.key === queryKey ? chosen.ids : []
-  const select = (ids: string[]) => setChosen({ key: queryKey, ids })
+  const select = (ids: string[]) =>
+    setChosen((current) => (current.key === queryKey ? { key: queryKey, ids } : current))
   // An action that clears the selection empties the bar under the focus: it moves to the table's first checkbox
   // («Seleccionar todos» over a table), never to the body.
   const tableRef = useRef<HTMLDivElement>(null)

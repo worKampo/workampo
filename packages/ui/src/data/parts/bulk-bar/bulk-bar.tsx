@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../../actions/button/button'
 import { DeferredTooltip } from '../../../overlays/deferred-tooltip/deferred-tooltip'
-import type { ListConfig } from '../../config/_shared/list-config'
+import type { ListBulkAction, ListConfig } from '../../config/_shared/list-config'
 import type { DataListLabels } from '../../data-list/data-list.types'
 
 export type BulkBarProps<Row> = {
@@ -15,7 +15,8 @@ export type BulkBarProps<Row> = {
 }
 
 // docs/design/components.md, "Bulk bar": the count, the page's actions with text, then after a line the common ones,
-// icon only with a tooltip. What an action returns stays chosen; nothing returned clears the selection.
+// icon only with a tooltip. What an action returns stays chosen; nothing returned clears the selection. While one that
+// waits is on its way it shows its spinner and the bar does nothing else; rows can still be chosen.
 export function BulkBar<Row>({
   config,
   labels,
@@ -36,15 +37,40 @@ export function BulkBar<Row>({
     }
   }, [count, labels, onRestoreFocus])
 
+  // What is chosen when an action that waits ends, which may not be what it was given.
+  const latest = useRef({ selected, onSelectedChange })
+  useEffect(() => {
+    latest.current = { selected, onSelectedChange }
+  })
+  const [waiting, setWaiting] = useState<string | null>(null)
+
   if (count === 0 || !config.select) return null
   const { bulk, common = [] } = config.select
-  const run = (act: (ids: string[]) => string[] | undefined) => () => {
-    const next = act(selected) ?? []
+  const choose = (next: string[]) => {
     // Only the action that empties the selection owns the focus restore; any other emptying (a new query) does not.
     focusInside.current =
       next.length === 0 && (bar.current?.contains(document.activeElement) ?? false)
-    onSelectedChange(next)
+    latest.current.onSelectedChange(next)
   }
+  const run =
+    ({ id, act }: ListBulkAction) =>
+    async () => {
+      if (waiting !== null) return
+      const given = selected
+      const answer = act(given)
+      if (!(answer instanceof Promise)) return choose(answer ?? [])
+      setWaiting(id)
+      try {
+        const stays = (await answer) ?? []
+        choose(latest.current.selected.filter((row) => !given.includes(row) || stays.includes(row)))
+      } finally {
+        setWaiting(null)
+      }
+    }
+  const busy = ({ id }: ListBulkAction) => ({
+    'aria-busy': waiting === id || undefined,
+    'aria-disabled': waiting !== null || undefined,
+  })
 
   return (
     <section
@@ -56,7 +82,13 @@ export function BulkBar<Row>({
         {announced}
       </span>
       {bulk.map((action) => (
-        <Button key={action.id} variant="secondary" size="small" onClick={run(action.act)}>
+        <Button
+          key={action.id}
+          variant="secondary"
+          size="small"
+          onClick={run(action)}
+          {...busy(action)}
+        >
           {action.label}
         </Button>
       ))}
@@ -69,7 +101,8 @@ export function BulkBar<Row>({
             variant="secondary"
             size="icon"
             aria-label={action.label}
-            onClick={run(action.act)}
+            onClick={run(action)}
+            {...busy(action)}
           >
             {action.icon}
           </Button>
