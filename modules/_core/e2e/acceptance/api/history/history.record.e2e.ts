@@ -90,6 +90,7 @@ test('@id:companies-596-8 the summary of someone of another company, or who alre
     email: current.email,
     status: 'active',
     joinedAt: '2026-12-20T00:00:00.000Z',
+    invitedBy: null,
     roles: [{ roleKey: 'member', unit: { id: tree.sedeNorte, name: 'Sede Norte', isRoot: false } }],
   })
 
