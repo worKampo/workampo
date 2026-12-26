@@ -1558,7 +1558,7 @@ Rule: De la ficha de una persona se va a su historial, y la ficha se cierra si l
     When la ficha vuelve a pedir sus datos y ya no la encuentra
     Then la ficha se cierra y la lista se refresca sin ella
 
-@wip(#411)
+@issue(#411)
 Rule: Quien puede invitar en una unidad invita a varias personas con un rol, todas o ninguna, y obtiene un enlace para cada una
 # De 1 a 50 personas por petición, cada petición con una clave propia. El email se guarda sin espacios alrededor y en minúsculas. Cada invitación caduca a los 7 días.
 # worKampo no envía emails: con una persona, el recuadro «Envíalo tú» y «Descargar enlaces (CSV)»; con dos o más, solo el CSV.
@@ -1630,7 +1630,7 @@ Rule: Quien puede invitar en una unidad invita a varias personas con un rol, tod
     Given dos personas invitan a "ana@northwind.example" a la vez
     Then una la crea y la otra recibe que ya está invitada
 
-@wip(#411)
+@issue(#411)
 Rule: El campo «Direcciones de email» convierte en etiqueta lo escrito solo cuando está terminado
 # Enter, una coma, un punto y coma, un espacio o salir del campo. Una repetida se añade una vez; las que no valen van en rojo y el texto de debajo dice cuántas se omitirán.
 
@@ -1649,7 +1649,7 @@ Rule: El campo «Direcciones de email» convierte en etiqueta lo escrito solo cu
     Then "p1@test.example" y "p2@test.example" son etiquetas
     And "p3" sigue escrito en el campo
 
-@wip(#411)
+@issue(#411)
 Rule: Cada uno invita solo dentro de su rama y con los roles que tiene ahí; nadie invita como Propietario
 # Propietarios y administradores (`core.members.invite`). Una unidad fuera de la rama, desactivada o de otra empresa no existe: 404. Un rol que no tengo ahí: 403.
 
@@ -1683,7 +1683,7 @@ Rule: Cada uno invita solo dentro de su rama y con los roles que tiene ahí; nad
     When la pido, la renuevo o la cancelo desde la mía, o miro mi Equipo
     Then responde como si no existiera y no cambia nada en la otra
 
-@wip(#411)
+@issue(#411)
 Rule: Las invitaciones pendientes y caducadas salen en Equipo junto a las personas, con su estado y cuánto les queda
 # Insignia: «Caduca en N días» (info), «Caduca pronto» los dos últimos días (warn) y «Caducada» (neg). Filtro y orden «Estado», vistas «Invitaciones pendientes» y «Miembros activos» y la cifra «Invitaciones pendientes», que cuenta las pendientes y las caducadas. Las cifras por rol cuentan también las invitaciones, con el rol que tendrán.
 
@@ -1727,7 +1727,7 @@ Rule: Las invitaciones pendientes y caducadas salen en Equipo junto a las person
     And quien entró sin invitación no lleva esa línea
     And si a Ana la invitaron dos veces cuenta la última, y si quien la envió ya no está en la empresa tampoco sale esa línea
 
-@wip(#411)
+@issue(#411)
 Rule: «Renovar enlace» anula el anterior y cancelar quita la invitación
 # Renovar y cancelar piden todos los accesos de la invitación dentro de mi rama. Cancelar va en la fila y en la ficha, no en lote. La espera entre dos renovaciones de una invitación es el periodo de todos los límites. Renovar y cancelar tienen cada uno su propia cuenta de cambios de la empresa.
 # En lote solo se renuevan las invitaciones; sin ninguna en la selección, «Ninguna de las seleccionadas es una invitación pendiente.» y no se hace nada. Sin conexión, «Sin conexión: no se ha renovado nada.».
@@ -1773,7 +1773,7 @@ Rule: «Renovar enlace» anula el anterior y cancelar quita la invitación
     When pido ver, renovar o cancelar una invitación cancelada o aceptada
     Then responde 404 y no cambia nada
 
-@wip(#411)
+@issue(#411)
 Rule: El enlace de invitación es secreto y no dice de qué empresa es
 # `/invite/<token>`. Solo lo dan crear, ver y renovar; nunca la lista, el historial, un error ni un log.
 
@@ -1788,7 +1788,7 @@ Rule: El enlace de invitación es secreto y no dice de qué empresa es
     When invito a alguien
     Then su enlace no lleva el nombre ni la dirección de la empresa
 
-@wip(#411)
+@issue(#411)
 Rule: Invitar, renovar y cancelar quedan en el historial de la empresa, y no se deshacen
 # Una entrada por invitación, sobre la persona invitada, nombrada por su email. Con el rol y la unidad al invitar y, al revés, al cancelar; renovar no cambia nada más que el enlace.
 
@@ -1803,7 +1803,7 @@ Rule: Invitar, renovar y cancelar quedan en el historial de la empresa, y no se 
     Given una entrada de invitar, renovar o cancelar
     Then no se puede deshacer: se arregla cancelando, renovando o invitando otra vez
 
-@wip(#411)
+@issue(#411)
 Rule: Una empresa invita como mucho a un número de personas por periodo
 # El umbral está en una variable de entorno. Cuenta personas, no peticiones, también las canceladas. Renovar no cuenta. Se mira antes que los emails. Las peticiones rechazadas por sus emails tienen su propia cuenta, con el mismo umbral.
 
