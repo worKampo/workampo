@@ -11,6 +11,9 @@ import { addressesOf, refusedIn } from './invite-drawer.addresses'
 import type { CreatedInvitation } from './invite-drawer.types'
 
 const FIRST_ROLE: InvitationRole = 'member'
+// Whether it was done all the same: nothing readable came back.
+const isUnanswered = (error: unknown) =>
+  !(error instanceof ApiError) || error.status === 0 || error.status >= 500
 const NOBODY: ReadonlyMap<string, ApiErrorCode> = new Map()
 
 // The form to invite people: one role in one place for all of them, and all are invited or none. One Idempotency-Key per
@@ -34,9 +37,13 @@ export function useInviteForm({
   const [roleKey, setRoleKey] = useState<InvitationRole>(FIRST_ROLE)
   const [unitId, setUnitId] = useState(firstPlace)
   const [refused, setRefused] = useState(NOBODY)
+  const [unanswered, setUnanswered] = useState<string | null>(null)
   const attempt = useRef<{ signature: string; key: string } | null>(null)
   const { emails, skipped } = addressesOf(tags, writing)
-  const excess = invitationExcess(emails.length, limit.data)
+  const items = emails.map((email) => ({ email, roleKey, unitId }))
+  const signature = JSON.stringify(items)
+  // The same people again after a lost answer are not new ones: if they were invited, the API gives them back.
+  const excess = signature === unanswered ? null : invitationExcess(emails.length, limit.data)
 
   async function fail(error: unknown, sent: string[]) {
     if (error instanceof ApiError) {
@@ -55,14 +62,15 @@ export function useInviteForm({
   // Its end is awaited by the form, which then takes the focus to the field if it was refused.
   async function submit() {
     if (create.isPending || emails.length === 0 || excess) return
-    const items = emails.map((email) => ({ email, roleKey, unitId }))
-    const signature = JSON.stringify(items)
     if (attempt.current?.signature !== signature)
       attempt.current = { signature, key: crypto.randomUUID() }
     setRefused(NOBODY)
     await create.mutateAsync({ items, idempotencyKey: attempt.current.key }).then(
       (created) => onCreated(created.items),
-      (error: unknown) => fail(error, emails),
+      (error: unknown) => {
+        setUnanswered(isUnanswered(error) ? signature : null)
+        return fail(error, emails)
+      },
     )
   }
 

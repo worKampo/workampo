@@ -16,7 +16,7 @@ import type { Invited } from '../../renewal/renewal.hook'
 // What a row offers without opening it: of an invitation, a new link or to cancel it. Changing the access of a person
 // comes with its own ticket.
 export function PersonRowMenu({
-  row: { id, type, name, email },
+  row: { id, type, name, email, invitation },
   onRenew,
   onCancel,
 }: {
@@ -26,6 +26,7 @@ export function PersonRowMenu({
 }) {
   const { t } = useTranslation('team')
   const { copyText } = useCopy()
+  const invited = type === 'invitation' && invitation && { id, email, altKey: invitation.altKey }
 
   return (
     <Menu>
@@ -39,14 +40,14 @@ export function PersonRowMenu({
         </Button>
       </MenuTrigger>
       <MenuContent align="end">
-        {type === 'invitation' ? (
+        {invited ? (
           <>
-            <MenuItem onSelect={() => onRenew({ id, email })}>
+            <MenuItem onSelect={() => onRenew(invited)}>
               <MenuIcon name="renew" />
               {t('invitation.renew')}
             </MenuItem>
             <MenuSeparator />
-            <MenuItem danger onSelect={() => onCancel({ id, email })}>
+            <MenuItem danger onSelect={() => onCancel(invited)}>
               <MenuIcon name="cancel" />
               {t('invitation.cancel')}
             </MenuItem>

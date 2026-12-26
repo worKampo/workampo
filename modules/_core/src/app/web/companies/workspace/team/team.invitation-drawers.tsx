@@ -7,7 +7,7 @@ import type { useTeamInvitations } from './team.invitations.hook'
 // What opens over Equipo about invitations: the form, the record of one and the question before cancelling it.
 export function TeamInvitationDrawers({
   slug,
-  invitations: { open, renewal, created, cancelling, ask, keep, done, gone },
+  invitations: { open, lost, renewal, created, cancelling, ask, keep, done, gone },
 }: {
   slug: string
   invitations: ReturnType<typeof useTeamInvitations>
@@ -27,7 +27,7 @@ export function TeamInvitationDrawers({
           isRenewing={renewal.isRenewing}
           onRenew={(invited) => void renewal.one(invited)}
           onCancel={ask}
-          onLost={record.close}
+          onLost={lost}
         />
       )}
       {panel.value === 'invite' && <InviteDrawer slug={slug} onCreated={created} />}

@@ -21,3 +21,7 @@ export function invitationDeadline(expiresAt: string, now: Date): InvitationDead
 
   return { state: days <= SOON_DAYS ? 'expiring' : 'pending', days }
 }
+
+// How long until a link with those days left has one less.
+export const untilNextDay = (expiresAt: string, { days, now }: { days: number; now: Date }) =>
+  Date.parse(expiresAt) - (days - 1) * DAY_MS - now.getTime()

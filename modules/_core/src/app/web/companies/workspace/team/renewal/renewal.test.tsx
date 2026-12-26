@@ -183,4 +183,29 @@ describe('renewing the chosen rows', () => {
     expect(isChosen('eva@example.com')).toBe(true)
     expect(isChosen('tom@example.com')).toBe(true)
   })
+
+  it('one just created that someone else cancelled leaves the list', async () => {
+    renderApp({
+      path: '/c/northwind/team?panel=invite',
+      answer: teamApi({
+        items: [ANA],
+        invitations: (path) =>
+          path === ''
+            ? Response.json({ items: [invitationOf('eva')] }, { status: 201 })
+            : notMember(),
+      }),
+    })
+    await userEvent.type(
+      await screen.findByRole('textbox', { name: 'Direcciones de email' }),
+      'eva@example.com,',
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Crear 1 invitación' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Hecho' }))
+    await screen.findByRole('link', { name: 'eva@example.com' })
+
+    await renewChosen('eva@example.com')
+
+    expect(await screen.findByText(/^Esta invitación ya no está pendiente/)).toBeTruthy()
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'eva@example.com' })).toBeNull())
+  })
 })

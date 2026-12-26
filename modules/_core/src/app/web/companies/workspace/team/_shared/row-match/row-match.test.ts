@@ -23,6 +23,7 @@ describe('a row and what the list asks for', () => {
   it('answers to a list with nothing asked, and to a part of its email', () => {
     expect(matches('')).toBe(true)
     expect(matches(' EVA@ ')).toBe(true)
+    expect(matches('éva@')).toBe(true)
     expect(matches('ana')).toBe(false)
   })
 

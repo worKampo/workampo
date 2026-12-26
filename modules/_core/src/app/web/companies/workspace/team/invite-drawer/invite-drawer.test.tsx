@@ -19,6 +19,7 @@ warmAppBeforeAll()
 
 afterEach(() => {
   cleanup()
+  vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
@@ -255,5 +256,41 @@ describe('Invitar miembros', () => {
 
     expect(await drawer.findByText('Error 403')).toBeTruthy()
     expect(drawer.queryByRole('textbox')).toBeNull()
+  })
+
+  it('@id:companies-411-33 a lost answer can be asked for again though its people used up the limit', async () => {
+    const limit = { perRequest: 50, perCompany: 40, windowSeconds: 3600, remaining: 1 }
+    let isLost = true
+    const { drawer, field, sent } = await openForm({
+      limit,
+      answer: ({ items }) => {
+        if (!isLost) return Response.json({ items: items.map(() => invitationOf('eva')) })
+        isLost = false
+        limit.remaining = 0
+        return offline()
+      },
+    })
+    await userEvent.type(field, 'eva@example.com,')
+    await userEvent.click(drawer.getByRole('button', { name: 'Crear 1 invitación' }))
+    await screen.findByText(/^Sin conexión: no se han enviado/)
+    window.dispatchEvent(new Event('visibilitychange'))
+
+    await userEvent.click(drawer.getByRole('button', { name: 'Crear 1 invitación' }))
+
+    expect(await screen.findByRole('button', { name: 'Hecho' })).toBeTruthy()
+    expect(sent[1]?.key).toBe(sent[0]?.key)
+  })
+
+  it('stopped by the limit, it goes on by itself once there is room again', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setInterval', 'clearInterval'] })
+    const limit = { perRequest: 50, perCompany: 40, windowSeconds: 3600, remaining: 0 }
+    const { drawer, field } = await openForm({ limit })
+    await userEvent.type(field, 'eva@example.com,')
+    expect(await drawer.findByText(/invitar hasta 40 personas/)).toBeTruthy()
+
+    limit.remaining = 40
+    await vi.advanceTimersByTimeAsync(60_000)
+
+    await waitFor(() => expect(drawer.queryByText(/invitar hasta/)).toBeNull())
   })
 })

@@ -1,6 +1,6 @@
 import { Button } from '@workampo/ui/actions'
 import type { UnitPickerOption } from '@workampo/ui/forms'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useUnits } from '#app/use-cases/companies/units/list-units/list-units.hook'
 import { useCompanyContext } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
@@ -29,18 +29,15 @@ export function InviteDrawer({
   const { t } = useTranslation('team')
   const units = useUnits(slug)
   const company = useCompanyContext(slug).data?.name ?? ''
-  const places = placeOptions({
-    rows: units.data?.items ?? [],
-    companyNote: t('invite.company_note'),
-  })
+  const placesOf = (tree = units.data) =>
+    placeOptions({ rows: tree?.items ?? [], companyNote: t('invite.company_note') })
   // Losing the last place with the form open does not take away what was written: the API says why it refuses.
-  const kept = useRef(places)
-  if (places.length > 0) kept.current = places
-  const [first] = kept.current
+  const [kept, setKept] = useState(units.data)
+  if (units.data !== kept && placesOf().length > 0) setKept(units.data)
+  const places = placesOf(kept)
+  const [first] = places
   if (first)
-    return (
-      <Inviting slug={slug} places={kept.current} firstPlace={first.id} onCreated={onCreated} />
-    )
+    return <Inviting slug={slug} places={places} firstPlace={first.id} onCreated={onCreated} />
 
   return (
     <RouteDrawer param={PARAM} title={t('invite.title')}>

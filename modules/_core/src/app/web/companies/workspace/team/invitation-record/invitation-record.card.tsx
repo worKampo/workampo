@@ -10,7 +10,7 @@ import { Row } from '../../../../_shared/layout/_shared/row'
 import { Stack } from '../../../../_shared/layout/_shared/stack'
 import { RecordSection } from '../../../../_shared/record/_shared/record-section'
 import { mediumDate, timeAgo } from '../../../../_shared/short-date/short-date'
-import { DeadlineBadge } from '../_shared/deadline-badge'
+import { DeadlineBadge } from '../_shared/deadline-badge/deadline-badge'
 import { Inviter } from '../_shared/inviter'
 
 // «Invitación»: who sent it, when, and how long its link has left. An expired link is not copied: it only gets a new one.

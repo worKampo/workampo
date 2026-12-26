@@ -1,5 +1,5 @@
 import type { ListState } from '@workampo/ui/data'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Invitation } from '#app/use-cases/companies/invitations/read-invitation/read-invitation.hook'
 import type { MemberRow } from '#app/use-cases/companies/members/list-members/list-members.hook'
@@ -42,9 +42,14 @@ export function useTeamInvitations({
   const open = kept.items.find(
     ({ invitation }) => invitation !== null && invitation.altKey === record.value,
   )
+  // The record open when an answer comes, which may not be the one open when it was asked for.
+  const shown = useRef(record.value)
+  useEffect(() => {
+    shown.current = record.value
+  })
   // Its row and its record go: it is cancelled, or it is no longer pending.
-  const leave = (id: string) => {
-    if (open?.id === id) record.close()
+  const leave = ({ id, altKey }: Pick<Invited, 'id' | 'altKey'>) => {
+    if (shown.current === altKey) record.close()
     kept.drop(id)
   }
   const renewal = useRenewal({
@@ -74,7 +79,7 @@ export function useTeamInvitations({
   // The row that had the focus goes, so the focus goes to the row beside it or, with none left, to the title.
   function cancelled(next: Notice) {
     const beside = cancelling && nameBesideRow(cancelling.id)
-    if (cancelling) leave(cancelling.id)
+    if (cancelling) leave(cancelling)
     setCancelling(null)
     setNotice(next)
     requestAnimationFrame(() => (beside?.isConnected ? beside : pageTitle())?.focus())
@@ -85,6 +90,11 @@ export function useTeamInvitations({
     created,
     renewal,
     open,
+    // Its record found that it is no longer there.
+    lost() {
+      if (open) kept.drop(open.id)
+      record.close()
+    },
     cancelling,
     ask: setCancelling,
     keep: () => setCancelling(null),

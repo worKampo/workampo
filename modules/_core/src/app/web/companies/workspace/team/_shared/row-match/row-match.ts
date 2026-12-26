@@ -1,6 +1,7 @@
 import type { MemberRow } from '#app/use-cases/companies/members/list-members/list-members.hook'
 import type { UnitRow } from '#app/use-cases/companies/units/units.types'
 import { NO_ROLE } from '#domain/companies/members-list'
+import { splitMatch } from '../../../../../_shared/layout/highlight/highlight'
 
 // Whether a row still answers to the search and the filters, for one the list keeps after it is created or renewed: what
 // the API would say of it. Of a person with several accesses only the strongest is known; an invitation just made has one.
@@ -27,7 +28,7 @@ export function matchesRow(
   const { role = [], state = [], unit = [] } = f
 
   return (
-    textOf(row).toLowerCase().includes(q.trim().toLowerCase()) &&
+    (q.trim() === '' || splitMatch(textOf(row), q) !== null) &&
     (role.length === 0 || role.includes(roleOf(row))) &&
     (state.length === 0 || state.includes(row.status)) &&
     (unit.length === 0 || unit.some((id) => isInUnit(row, { units, unitId: id })))

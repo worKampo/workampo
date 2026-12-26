@@ -7,7 +7,8 @@ import type { MemberRow } from '#app/use-cases/companies/members/list-members/li
 import { useToast } from '../../../../_shared/toast/toast'
 import { focusTitleIfLost } from '../../_shared/page-title-focus/page-title-focus'
 
-export type Invited = { id: string; email: string }
+// `altKey`: the code its record's address carries, for who may open it.
+export type Invited = { id: string; email: string; altKey: string | null }
 
 // The new link is copied by itself, so it can be passed on at once. A browser that does not let it is no failure: the
 // link is renewed and its record has it.
@@ -32,7 +33,7 @@ export function useRenewal({
   items: MemberRow[]
   onRenewed: (renewed: Invitation[]) => void
   // Accepted or cancelled meanwhile: there is nothing to renew.
-  onGone: (id: string) => void
+  onGone: (invited: Invited) => void
 }) {
   const { t } = useTranslation(['team', 'companies'])
   const toast = useToast()
@@ -40,7 +41,8 @@ export function useRenewal({
   const [warning, setWarning] = useState<string | null>(null)
   const fail = (text: string) => toast({ tone: 'error', text })
 
-  async function one({ id, email }: Invited) {
+  async function one(invited: Invited) {
+    const { id, email } = invited
     if (isPending) return
     const { renewed, refused, offline } = await mutateAsync([id])
     const [invitation] = renewed
@@ -54,19 +56,27 @@ export function useRenewal({
     }
     if (offline) return fail(t('renewal.offline'))
     const why = refused[0]?.why
-    if (why === 'gone') onGone(id)
+    if (why === 'gone') onGone(invited)
     fail(refusalText(why))
   }
 
   // Only the invitations of the chosen rows. What it returns stays chosen: the ones refused.
   async function many(ids: string[]): Promise<string[]> {
-    const invited = items.filter(({ id, type }) => type === 'invitation' && ids.includes(id))
+    const invited = items.flatMap(({ id, email, type, invitation }) =>
+      type === 'invitation' && invitation && ids.includes(id)
+        ? [{ id, email, altKey: invitation.altKey }]
+        : [],
+    )
     setWarning(null)
     if (invited.length === 0) {
       fail(t('renewal.none'))
       return ids
     }
     const { renewed, refused, offline } = await mutateAsync(invited.map(({ id }) => id))
+    for (const { id, why } of refused) {
+      const gone = why === 'gone' && invited.find((one) => one.id === id)
+      if (gone) onGone(gone)
+    }
     const stay = refused.filter(({ why }) => why !== 'gone').map(({ id }) => id)
     if (renewed.length === 0) {
       const reasons = new Set(refused.map(({ why }) => why))

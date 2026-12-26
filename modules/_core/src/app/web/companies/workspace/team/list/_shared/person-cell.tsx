@@ -6,7 +6,7 @@ import { NameLink } from '../../../../../_shared/layout/_shared/name-link'
 import { Row } from '../../../../../_shared/layout/_shared/row'
 import { Stack } from '../../../../../_shared/layout/_shared/stack'
 import { PersonAvatar } from '../../../_shared/person-avatar'
-import { DeadlineBadge } from '../../_shared/deadline-badge'
+import { DeadlineBadge } from '../../_shared/deadline-badge/deadline-badge'
 
 // Who a row is: the avatar opens their card and the name their record. Without a name, the email takes its place. Of an
 // invitation, who sent it and how long its link has left.
