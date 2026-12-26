@@ -31,6 +31,16 @@ describe('problemJson with a plain string code', () => {
 })
 
 describe('toProblem', () => {
+  it('says what is wrong with each value of the request', async () => {
+    const errors = [{ pointer: '/items/1/email', code: 'access.invalid_code' }]
+
+    const problem = toProblem(
+      new ProblemError({ code: 'access.invalid_code', status: 400, errors }),
+    )
+
+    expect(await problem?.json()).toMatchObject({ code: 'access.invalid_code', errors })
+  })
+
   it('translates a domain error', () => {
     const error = new ProblemError({ code: 'access.invalid_code', status: 400 })
 

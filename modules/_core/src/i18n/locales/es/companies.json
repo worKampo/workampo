@@ -32,6 +32,9 @@
     "role_not_held": "No puedes dar un rol con permisos que tú no tienes en esa unidad.",
     "member_leaving": "Esta persona aún está saliendo de la empresa. Podrás invitarla de nuevo en un rato.",
     "already_member": "Esta persona ya está en la empresa.",
+    "already_invited": "Esta persona ya tiene una invitación. Puedes renovarla desde su fila de Equipo.",
+    "too_many_invitations": "Tu empresa ha llegado al máximo de invitaciones por ahora. Vuelve a intentarlo más tarde.",
+    "invitation_renewed_recently": "No se ha podido renovar: ya se renovó hace poco.",
     "view_name_taken": "Ya hay una vista con ese nombre.",
     "too_many_views": "Has llegado al máximo de vistas guardadas de esta tabla.",
     "view_not_found": "Esta vista ya no existe."

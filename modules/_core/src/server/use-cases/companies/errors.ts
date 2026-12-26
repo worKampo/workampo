@@ -1,4 +1,4 @@
-import { ProblemError } from '@workampo/server/http/problem-json'
+import { type InvalidField, ProblemError } from '@workampo/server/http/problem-json'
 import type { ErrorCode } from '#domain/errors'
 
 type CompaniesErrorCode = Extract<ErrorCode, `companies.${string}`>
@@ -24,6 +24,9 @@ const COMPANIES_ERROR_STATUS: Record<CompaniesErrorCode, number> = {
   'companies.role_not_held': 403,
   'companies.member_leaving': 409,
   'companies.already_member': 409,
+  'companies.already_invited': 409,
+  'companies.too_many_invitations': 429,
+  'companies.invitation_renewed_recently': 409,
   'companies.change_superseded': 409,
   'companies.change_not_undoable': 409,
   'companies.view_name_taken': 409,
@@ -37,9 +40,13 @@ export class CompaniesError extends ProblemError<ErrorCode> {
 
   constructor(
     code: CompaniesErrorCode,
-    options?: ErrorOptions & { fields?: Readonly<Record<string, string>> },
+    options?: ErrorOptions & {
+      fields?: Readonly<Record<string, string>>
+      errors?: readonly (InvalidField & { code: CompaniesErrorCode })[]
+    },
   ) {
-    super({ code, status: COMPANIES_ERROR_STATUS[code], fields: options?.fields }, options)
+    const { fields, errors } = options ?? {}
+    super({ code, status: COMPANIES_ERROR_STATUS[code], fields, errors }, options)
     this.code = code
   }
 }

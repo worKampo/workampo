@@ -1,8 +1,7 @@
 import { coreModule } from '#module'
 import type { COMPANIES_ERROR_CODES } from '../../errors'
-import { isRootPath } from '../../units/unit-tree/unit-tree'
-import type { Action } from '../actions/actions'
-import { can, canInside, type MemberAccess } from '../can/can'
+import { can, type MemberAccess } from '../can/can'
+import { holdsRole } from '../holds-role/holds-role'
 import type { MembershipStatus } from '../membership/membership'
 
 // The rules of giving, changing and removing a member's access (#74), for #413 and #414 to use.
@@ -33,10 +32,6 @@ export type AccessChangeVerdict = { ok: true } | { ok: false; code: AccessChange
 const OWNER = 'owner'
 const MANAGE_PEOPLE = coreModule.actions['core.members.invite']
 
-const ACTIONS_BY_KEY: ReadonlyMap<string, Action> = new Map(
-  Object.values(coreModule.actions).map((action) => [action.key, action]),
-)
-
 const refuse = (code: AccessChangeRefusal): AccessChangeVerdict => ({ ok: false, code })
 
 // The unit the change happens on, and the role it leaves there, if any.
@@ -56,21 +51,6 @@ const touchesOwner = (change: AccessChange, given: string | undefined) =>
   given === OWNER ||
   (change.kind !== 'give' && change.access.roleKey === OWNER)
 
-// Whether the actor can do each action of the role wherever an access with it on the unit would reach: a company
-// action reaches nothing from below the root, an inside-only one only what the unit holds inside. An action with
-// no known scope, or a role that is not a system role, is never held.
-function holdsRole(actor: Actor, { roleKey, unitPath }: { roleKey: string; unitPath: string }) {
-  const keys = actor.access.roles.get(roleKey)
-  if (keys === undefined) return false
-  return keys.every((key) => {
-    const action = ACTIONS_BY_KEY.get(key)
-    if (action === undefined) return false
-    if (action.scope === 'company' && !isRootPath(unitPath)) return true
-    if (action.scope === 'inside-only') return canInside(actor.access, { action, unitPath })
-    return can(actor.access, { action, unitPath })
-  })
-}
-
 // In this order: nobody is given or changed an access while leaving (#594: it would outlive the cleanup); nobody
 // touches their own accesses; the owner's accesses are not touched and the owner role is
 // never given; the unit must be one where the actor manages people, else it lies outside their branch (a 404, as
@@ -87,7 +67,7 @@ export function checkAccessChange(actor: Actor, change: AccessChange): AccessCha
   if (change.target.memberId === actor.memberId) return refuse('companies.access_own')
   if (touchesOwner(change, given)) return refuse('companies.access_owner')
   if (!can(actor.access, { action: MANAGE_PEOPLE, unitPath })) return refuse('companies.not_found')
-  if (given !== undefined && !holdsRole(actor, { roleKey: given, unitPath })) {
+  if (given !== undefined && !holdsRole(actor.access, { roleKey: given, unitPath })) {
     return refuse('companies.role_not_held')
   }
   return { ok: true }

@@ -32,6 +32,9 @@
     "role_not_held": "You cannot give a role with permissions you do not have in that unit.",
     "member_leaving": "This person is still leaving the company. You can invite them again in a while.",
     "already_member": "This person is already in the company.",
+    "already_invited": "This person already has an invitation. You can renew it from their row in Team.",
+    "too_many_invitations": "Your company has reached the maximum number of invitations for now. Try again later.",
+    "invitation_renewed_recently": "It couldn’t be renewed: it was renewed a short while ago.",
     "view_name_taken": "There is already a view with that name.",
     "too_many_views": "You have reached the maximum number of saved views for this table.",
     "view_not_found": "This view no longer exists."
