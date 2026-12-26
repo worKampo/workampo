@@ -34,7 +34,7 @@ export function TagsInput({
   isValid: (value: string) => boolean
   labels: TagsInputLabels
   placeholder?: string
-  'aria-invalid'?: true
+  'aria-invalid'?: true | undefined
   'aria-describedby'?: string
 }) {
   const input = useRef<HTMLInputElement>(null)
@@ -65,9 +65,9 @@ export function TagsInput({
     take(value.slice(0, start) + pasted + value.slice(selectionEnd ?? start), false)
   }
 
-  // The whole box is the field: pressing beside the tags writes, without leaving the field first.
+  // The whole box is the field: pressing anywhere but a button writes, without leaving the field first.
   function onMouseDown(event: MouseEvent<HTMLDivElement>) {
-    if (event.target !== event.currentTarget) return
+    if ((event.target as Element).closest('button, input')) return
     event.preventDefault()
     input.current?.focus({ preventScroll: true })
   }

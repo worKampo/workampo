@@ -22,16 +22,18 @@ const FIRST = 5
 
 const keyOf = ({ roleKey, unit }: Access) => `${roleKey}-${unit.id}`
 
-// The accesses of a person, read-only: the role, where, and what each one adds to the others. An access in a unit also
+// The accesses of a person, or the ones an invitation gives, read-only: the role, where, and what each one adds to the others. An access in a unit also
 // covers everything inside it.
 export function RecordAccesses({
   slug,
+  title,
   accesses,
-  isOwn,
+  help,
 }: {
   slug: string
+  title: string
   accesses: Access[]
-  isOwn: boolean
+  help?: string
 }) {
   const { t } = useTranslation('team')
   const tree = useUnits(slug)
@@ -40,11 +42,9 @@ export function RecordAccesses({
   const ordered = strongestFirst(units ?? [], accesses)
   const visible = all ? ordered : ordered.slice(0, FIRST)
   const hidden = accesses.length - visible.length
-  const isOwner = accesses.some(({ roleKey }) => roleKey === 'owner')
-  const others = isOwn ? 'record.own_help' : 'record.sum_help'
 
   return (
-    <RecordSection title={t('record.accesses')}>
+    <RecordSection title={title}>
       {accesses.length === 0 ? (
         <Text tone="muted">{t('record.none')}</Text>
       ) : (
@@ -91,9 +91,11 @@ export function RecordAccesses({
           )}
         </>
       )}
-      <Text size="xs" tone="muted">
-        {t(isOwner ? 'record.owner_help' : others)}
-      </Text>
+      {help && (
+        <Text size="xs" tone="muted">
+          {help}
+        </Text>
+      )}
     </RecordSection>
   )
 }

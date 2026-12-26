@@ -103,6 +103,7 @@ export function TableRow<Row>(props: TableRowProps<Row>) {
 
   return (
     <tr
+      data-row={line.id}
       data-depth={line.depth}
       data-flash={flash && line.kept && !selected ? 'true' : undefined}
       data-removing={removing ? 'true' : undefined}

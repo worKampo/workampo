@@ -39,13 +39,21 @@ const UNITS = [
   ['minute', DAY_MS / 24 / 60],
 ] as const
 
-// How long ago, for the tooltip of an exact date: «Hace 3 días».
-export function timeAgo(date: Date, { language, now }: { language: string; now: Date }) {
+// How long ago, for the tooltip of an exact date: «Hace 3 días»; `inside` a phrase, «hace 3 días», and «ahora» in its
+// first minute.
+export function timeAgo(
+  date: Date,
+  { language, now, inside = false }: { language: string; now: Date; inside?: boolean },
+) {
   const gone = Math.max(0, now.getTime() - date.getTime())
+  if (inside && gone < 60_000)
+    return new Intl.RelativeTimeFormat(language, { numeric: 'auto' }).format(0, 'second')
   const [unit, length] = UNITS.find(([, size]) => gone >= size) ?? (['minute', 60_000] as const)
   const format = new Intl.RelativeTimeFormat(language)
 
-  return capital(format.format(-Math.floor(gone / length), unit), language)
+  const ago = format.format(-Math.floor(gone / length), unit)
+
+  return inside ? ago : capital(ago, language)
 }
 
 // The day alone, always with its year: «2 mar 2026».

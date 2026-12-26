@@ -18,7 +18,7 @@ export function PersonAvatar({
   size = 'md',
 }: {
   person: HistoryPerson
-  size?: 'md' | 'lg'
+  size?: 'sm' | 'md' | 'lg'
 }) {
   const { t } = useTranslation('history')
   const name = personText(t, person)

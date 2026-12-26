@@ -10,6 +10,7 @@ import { useDocumentTitle } from '../../../_shared/document-title/document-title
 import { useRouteDrawer } from '../../../_shared/drawer/route-drawer/route-drawer'
 import { LoadError } from '../../../_shared/load-error'
 import { useToast } from '../../../_shared/toast/toast'
+import { WorkspaceIcons } from '../_shared/workspace-icons'
 import { DeactivateDialog } from './deactivate/_shared/deactivate-dialog'
 import { useReactivate } from './deactivate/_shared/use-reactivate'
 import { UnitDrawer } from './drawer/_shared/unit-drawer'
@@ -17,7 +18,6 @@ import { UnitCreateDrawer } from './drawer/unit-create-drawer/unit-create-drawer
 import { UnitsList } from './list/_shared/units-list'
 import { EmptyTree } from './structure.empty-tree'
 import { MoveDialog } from './structure.move-dialog'
-import { StructureIcons } from './structure-icons'
 
 const companyRoute = getRouteApi('/c/$slug')
 
@@ -76,7 +76,7 @@ export function StructurePage() {
   const empty = data.items.every((row) => row.isRoot)
   const create = canCreate ? (
     <Button aria-label={t('page.new_label')} onClick={() => openCreate(root?.id ?? '')}>
-      {StructureIcons.plus}
+      {WorkspaceIcons.plus}
       {t('page.new')}
     </Button>
   ) : null

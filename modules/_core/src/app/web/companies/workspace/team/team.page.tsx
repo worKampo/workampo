@@ -1,4 +1,5 @@
 import { getRouteApi, notFound, useNavigate } from '@tanstack/react-router'
+import { Button } from '@workampo/ui/actions'
 import {
   DataList,
   FiguresSummary,
@@ -7,10 +8,16 @@ import {
   listStateToSearch,
   useFiguresOpen,
 } from '@workampo/ui/data'
+import { Banner } from '@workampo/ui/feedback'
 import { Page } from '@workampo/ui/layout'
+import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
-import { useMembers } from '#app/use-cases/companies/members/list-members/list-members.hook'
+import {
+  type MemberRow,
+  useMembers,
+} from '#app/use-cases/companies/members/list-members/list-members.hook'
+import { useUnits } from '#app/use-cases/companies/units/list-units/list-units.hook'
 import { useCompanyContext } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
 import { useDocumentTitle } from '../../../_shared/document-title/document-title'
 import { useRouteDrawer } from '../../../_shared/drawer/route-drawer/route-drawer'
@@ -21,15 +28,18 @@ import {
   useSavedViews,
   useSavedViewsConfig,
 } from '../_shared/saved-views/saved-views.hook'
-import { hasRecord, useTeamListConfig } from './list/_shared/team-list-config'
+import { WorkspaceIcons } from '../_shared/workspace-icons'
+import { useTeamListConfig } from './list/_shared/team-list-config'
 import { MemberRecord } from './record/record'
+import { TeamInvitationDrawers } from './team.invitation-drawers'
+import { useTeamInvitations } from './team.invitations.hook'
 import { teamQuery } from './team.search'
 import { useSettledValue } from './team.settled-value.hook'
 
 const teamRoute = getRouteApi('/c/$slug/team')
 
-// Empresa › Equipo: the people of the company with their accesses, read-only; whoever administers only some units sees
-// the people of those. The search, the filters, the order, the page and the open record are in the address.
+// Empresa › Equipo: the people of the company with their accesses and who is invited; whoever administers only some units
+// sees the people of those. The search, the filters, the order, the page and what is open are in the address.
 export function TeamPage() {
   const { t } = useTranslation('team')
   const { slug } = teamRoute.useParams()
@@ -38,18 +48,40 @@ export function TeamPage() {
   const navigate = useNavigate()
   const labels = useListLabels()
   const record = useRouteDrawer('member')
+  const invitation = useRouteDrawer('invitation')
+  const panel = useRouteDrawer('panel')
+  const units = useUnits(slug).data?.items ?? []
   const company = useCompanyContext(slug)
   const [figuresOpen, setFiguresOpen] = useFiguresOpen('team')
+  const { hrefOf: hrefOfMember } = record
+  const { hrefOf: hrefOfInvitation } = invitation
+  const onOpen = (row: MemberRow) =>
+    row.invitation ? invitation.open(row.invitation.altKey ?? row.id) : record.open(row.id)
   const own = useTeamListConfig({
     slug,
     company: company.data?.name ?? '',
-    onOpen: record.open,
-    hrefOf: record.hrefOf,
+    hrefOf: useCallback(
+      ({ id, invitation }: MemberRow) =>
+        invitation ? hrefOfInvitation(invitation.altKey ?? id) : hrefOfMember(id),
+      [hrefOfInvitation, hrefOfMember],
+    ),
+    handlers: {
+      onOpen,
+      onRenew: (invited) => void invitations.renewal.one(invited),
+      onCancel: (invited) => invitations.ask(invited),
+      onRenewMany: (ids) => invitations.renewal.many(ids),
+    },
   })
   // The config needs what the API counts and the API needs the state, which does not depend on it.
   const state = listStateFromSearch(useSavedViewsConfig(own.config, saved), saved.search)
   const q = useSettledValue(state.q)
   const members = useMembers({ slug, query: teamQuery({ ...state, q }) })
+  const invitations = useTeamInvitations({
+    slug,
+    state,
+    rows: members.data?.items ?? [],
+    units,
+  })
   const config = useSavedViewsConfig(own.withCounts(members.data?.counts), saved)
   function write(next: ListState) {
     const { page, pageSize, ...rest } = listStateToSearch(config, next)
@@ -62,6 +94,8 @@ export function TeamPage() {
         ...(page && { page: Number(page) }),
         ...(pageSize && { pageSize: Number(pageSize) }),
         ...(record.value !== undefined && { member: record.value }),
+        ...(invitation.value !== undefined && { invitation: invitation.value }),
+        ...(panel.value !== undefined && { panel: panel.value }),
       },
       replace: true,
       resetScroll: false,
@@ -84,7 +118,8 @@ export function TeamPage() {
   )
   if (!members.data && members.isError) return <Page title={title}>{loadError}</Page>
 
-  const items = members.data?.items ?? []
+  const { renewal, open, items } = invitations
+  const mayInvite = units.some((unit) => unit.isActive && unit.manageInside)
 
   return (
     <Page
@@ -98,22 +133,44 @@ export function TeamPage() {
           onOpenChange={setFiguresOpen}
         />
       }
+      actionsStay
+      actions={
+        mayInvite && (
+          <Button aria-haspopup="dialog" onClick={() => panel.open('invite')}>
+            {WorkspaceIcons.plus}
+            {t('page.invite')}
+          </Button>
+        )
+      }
     >
       {members.isRefetchError && loadError}
+      {renewal.warning !== null && (
+        <Banner
+          variant="warning"
+          action={
+            <Button variant="secondary" size="small" onClick={renewal.closeWarning}>
+              {t('renewal.close')}
+            </Button>
+          }
+        >
+          {renewal.warning}
+        </Banner>
+      )}
       <DataList
         config={config}
         state={state}
         onStateChange={change}
-        data={members.data}
+        data={members.data && { ...members.data, items }}
+        kept={invitations.kept}
+        removing={invitations.removing}
+        holdFlash={[record, invitation, panel].some(({ value }) => value !== undefined)}
         busy={members.isPlaceholderData || q !== state.q}
         labels={labels}
         savedViews={saved.actions}
         figuresOpen={figuresOpen}
         onFiguresOpenChange={setFiguresOpen}
-        onRowOpen={(row) => {
-          if (hasRecord(row)) record.open(row.id)
-        }}
-        openId={record.value}
+        onRowOpen={onOpen}
+        openId={record.value ?? open?.id}
       />
       {record.value !== undefined && (
         <MemberRecord
@@ -124,6 +181,7 @@ export function TeamPage() {
           onLost={record.close}
         />
       )}
+      <TeamInvitationDrawers slug={slug} invitations={invitations} />
     </Page>
   )
 }

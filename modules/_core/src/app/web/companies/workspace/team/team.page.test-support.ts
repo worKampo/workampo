@@ -10,6 +10,9 @@ const WHOLE = { id: 'root', name: 'Northwind Logistics', isRoot: true }
 export const NORTE = { id: 'norte', name: 'Sede Norte', isRoot: false }
 export const ALMACEN = { id: 'almacen', name: 'Almacén Norte', isRoot: false }
 
+export const inDays = (days: number) =>
+  new Date(Date.now() + days * 24 * 60 * 60 * 1000 - 60_000).toISOString()
+
 const member = (name: string, over: Row = {}): Row => ({
   id: `u-${name}`,
   type: 'member',
@@ -38,8 +41,26 @@ export const INVITED = member('eva', {
   userId: null,
   name: null,
   email: 'eva@example.com',
-  status: 'pending',
-  invitation: { expiresAt: '2030-01-08T10:00:00.000Z', invitedBy: null },
+  status: 'invited',
+  access: { roleKey: 'member', unit: NORTE },
+  invitation: {
+    altKey: 'code-eva',
+    expiresAt: inDays(7),
+    invitedBy: { userId: 'u-Ana', name: 'Ana' },
+  },
+})
+
+// An invitation as creating, reading and renewing answer it.
+export const invitationOf = (name: string, over: Row = {}): Row => ({
+  id: `i-${name}`,
+  altKey: `code-${name}`,
+  email: `${name}@example.com`,
+  link: `https://app.test/invite/link-of-${name}`,
+  expiresAt: inDays(7),
+  createdAt: inDays(-3),
+  invitedBy: { userId: 'u-Ana', name: 'Ana' },
+  accesses: [{ roleKey: 'member', unit: NORTE }],
+  ...over,
 })
 
 // Someone's record: what `GET /people/:id` answers.
@@ -55,9 +76,18 @@ export const recordOf = (name: string, over: Row = {}): Row => ({
 })
 
 export const notMember = () => problem({ status: 404, code: 'companies.not_found' })
+// The network fails before any answer.
+export const offline = (): Response => {
+  throw new TypeError('offline')
+}
 export const forbidden = () => problem({ status: 403, code: 'companies.forbidden' })
 
-const COUNTS = { role: { owner: 1, admin: 2, member: 3, viewer: 0, none: 0 } }
+const COUNTS = {
+  role: { owner: 1, admin: 2, member: 3, viewer: 0, none: 0 },
+  state: { active: 5, suspended: 0, invited: 1 },
+}
+
+const LIMIT = { perRequest: 50, perCompany: 40, windowSeconds: 3600, remaining: 40 }
 
 // `asked` keeps the query of each list asked for and `people` what each record answers. A reader with another `role`
 // in the company, or of only some units (`manages`), is what the context and the tree say of them.
@@ -71,9 +101,11 @@ export function teamApi({
   list,
   units,
   views,
+  limit = LIMIT,
+  invitations,
 }: {
   items?: Row[]
-  counts?: { role: Record<string, number> }
+  counts?: Partial<Record<'role' | 'state', Record<string, number>>>
   people?: Record<string, () => Response>
   role?: string | null
   manages?: string[]
@@ -81,6 +113,9 @@ export function teamApi({
   list?: (query: URLSearchParams) => Response
   units?: () => Response | undefined
   views?: Parameters<typeof withViewsApi>[1]
+  limit?: Row
+  // What a request about invitations answers; `path` is what comes after `/invitations`.
+  invitations?: (path: string, request: Request) => Response | Promise<Response>
 } = {}) {
   const tree = NORTHWIND_TREE.map((unit) => ({
     ...unit,
@@ -92,6 +127,9 @@ export function teamApi({
     const { pathname, searchParams } = new URL(request.url)
     const [, person] = /^\/api\/t\/northwind\/people\/(.+)$/.exec(pathname) ?? []
     if (person) return people[person]?.() ?? notMember()
+    const [, invited] = /^\/api\/t\/northwind\/invitations(.*)$/.exec(pathname) ?? []
+    if (invited === '/limit') return Response.json(limit)
+    if (invited !== undefined) return invitations?.(invited, request) ?? notMember()
     if (pathname === '/api/t/northwind/')
       return Response.json({ ...NORTHWIND, role, seesPeople: true })
     if (pathname === '/api/t/northwind/units') return units?.() ?? rest(request)

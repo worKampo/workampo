@@ -31,7 +31,7 @@
     "member_leaving": "Inviting someone is refused because they were just removed and their removal is still being finished; they can be invited again shortly. Do not give a time.",
     "already_member": "Inviting someone is refused because they are already a member of the company.",
     "already_invited": "Inviting someone is refused because they already have an invitation, pending or expired; it can be renewed from their row in the Team page.",
-    "too_many_invitations": "Inviting is refused because the company has invited as many people as allowed in a period. Do not say how many nor how long.",
+    "too_many_invitations": "Inviting is refused because the company has invited as many people as allowed in a period. Said only when the form could not read the limit: with it, the form says how many and how often (team, invite.limit_company).",
     "invitation_renewed_recently": "Renewing the link of an invitation is refused because it was already renewed a short while ago. Do not give a time.",
     "too_many_views": "The person has as many saved views (a set of filters with a name) as allowed in one table.",
     "view_not_found": "A saved view deleted meanwhile, on another device for instance."
