@@ -12,7 +12,9 @@ export type HandoffLabels = Record<Part, { name: string; copy: string }> & {
   open: string
 }
 
-const FIELD = 'rounded-lg border border-warn-border bg-surface text-text'
+// The same ring as a field's (docs/design/components.md, "Fields"), on this box's own line.
+const FIELD =
+  'rounded-lg border border-warn-border bg-surface text-text has-focus:border-ui has-focus:shadow-(--shadow-field-focus)'
 // In a browser an address ends a line with both characters.
 const inAddress = (text: string) => encodeURIComponent(text.replaceAll('\n', '\r\n'))
 
@@ -36,7 +38,7 @@ export function Handoff({
   onCopy: (part: Part, text: string) => void
 }) {
   const id = useId()
-  const [before = '', after] = link ? body.split(link, 2) : [body]
+  const at = link ? body.indexOf(link) : -1
   const copyButton = (part: Part, text: string) => (
     <DeferredTooltip content={labels[part].copy}>
       <Button
@@ -52,14 +54,15 @@ export function Handoff({
   )
   const line = (part: 'to' | 'subject', text: string) => (
     <Line name={<label htmlFor={`${id}-${part}`}>{labels[part].name}</label>}>
-      <div className={cx(FIELD, 'flex min-h-9 items-center pe-0.5 has-focus:border-ui')}>
-        <input
+      <div className={cx(FIELD, 'flex min-h-9 items-center py-0.5 pe-0.5')}>
+        {/* A long one takes the lines it needs: cut, it could not be read before sending it. */}
+        <textarea
           id={`${id}-${part}`}
-          type="text"
+          rows={1}
           readOnly
           dir={part === 'to' ? 'ltr' : 'auto'}
           value={text}
-          className="min-w-0 flex-1 bg-transparent ps-3 text-ellipsis focus:outline-none pointer-coarse:text-base"
+          className="field-sizing-content min-w-0 flex-1 resize-none bg-transparent ps-3 focus:outline-hidden pointer-coarse:text-base"
         />
         {copyButton(part, text)}
       </div>
@@ -91,11 +94,17 @@ export function Handoff({
                   aria-multiline="true"
                   aria-labelledby={`${id}-body`}
                   tabIndex={0}
-                  className="min-w-0 flex-1 cursor-text rounded-sm py-1.5 whitespace-pre-wrap wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui"
+                  className="min-w-0 flex-1 cursor-text py-1.5 whitespace-pre-wrap wrap-anywhere focus:outline-hidden"
                 >
-                  {before}
-                  {link && after !== undefined && <span dir="ltr">{link}</span>}
-                  {after}
+                  {at < 0 ? (
+                    body
+                  ) : (
+                    <>
+                      {body.slice(0, at)}
+                      <span dir="ltr">{link}</span>
+                      {body.slice(at + (link?.length ?? 0))}
+                    </>
+                  )}
                 </div>
                 {copyButton('body', body)}
               </div>

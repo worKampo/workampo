@@ -101,7 +101,7 @@ export function Field({
         className={cx(
           'text-xs leading-4',
           Boolean(error) && 'flex items-start gap-1 text-neg',
-          positive && 'flex items-center gap-1 text-pos',
+          positive && 'flex items-start gap-1 text-pos',
           !(error || positive) && 'text-text-2',
           // Empty, it must not add the column gap under the control.
           !message && '-mt-1.5',

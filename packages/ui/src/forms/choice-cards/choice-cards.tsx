@@ -9,13 +9,11 @@ export function ChoiceCards({
   options,
   value,
   onValueChange,
-  disabled = false,
 }: {
   label: string
   options: ChoiceCard[]
   value: string
   onValueChange: (value: string) => void
-  disabled?: boolean
 }) {
   const id = useId()
 
@@ -27,18 +25,17 @@ export function ChoiceCards({
       {options.map((option) => (
         <label
           key={option.value}
-          className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-surface p-3 has-checked:border-text has-checked:ring-1 has-checked:ring-text has-disabled:cursor-not-allowed has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ui"
+          className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-surface p-3 has-checked:border-text has-checked:ring-1 has-checked:ring-text has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ui"
         >
           <input
             type="radio"
             name={id}
             value={option.value}
             checked={option.value === value}
-            disabled={disabled}
             aria-labelledby={`${id}-${option.value}`}
             aria-describedby={option.description && `${id}-${option.value}-text`}
             onChange={() => onValueChange(option.value)}
-            className="mt-0.5 size-4 shrink-0 cursor-pointer accent-ui disabled:cursor-not-allowed focus:outline-none"
+            className="mt-0.5 size-4 shrink-0 cursor-pointer accent-ui focus:outline-none"
           />
           <span className="flex min-w-0 flex-col">
             <span id={`${id}-${option.value}`} className="text-body font-medium text-text">

@@ -19,7 +19,11 @@ function Probe({ readOnly = false }: { readOnly?: boolean }) {
         onChange={setValues}
         onWriting={setWriting}
         isValid={(value) => value.includes('@')}
-        labels={{ remove: (value) => `Remove ${value}`, invalid: 'not valid' }}
+        labels={{
+          remove: (value) => `Remove ${value}`,
+          invalid: 'not valid',
+          count: (n) => `${n} emails`,
+        }}
         readOnly={readOnly}
       />
       <output>{writing}</output>
@@ -121,4 +125,30 @@ it('#411 tells what is still being written, and nothing once it is a tag', () =>
 
   expect(tags()).toEqual(['ana@northwind.example'])
   expect(screen.getByRole('status').textContent).toBe('')
+})
+
+it('#411 says how many there are after each change, and with the field', () => {
+  render(<Probe />)
+  const count = () =>
+    document.getElementById(field().getAttribute('aria-describedby') ?? '')?.textContent
+
+  write('ana@northwind.example,luis@northwind.example,')
+  expect(count()).toBe('2 emails')
+  fireEvent.click(screen.getByRole('button', { name: 'Remove ana@northwind.example' }))
+
+  expect(count()).toBe('1 emails')
+})
+
+it('#411 going to a tag of the box keeps what is being written; pressing the box goes on writing it', () => {
+  render(<Probe />)
+  write('ana@northwind.example,luis')
+  const remove = screen.getByRole('button', { name: 'Remove ana@northwind.example' })
+
+  fireEvent.blur(field(), { relatedTarget: remove })
+  remove.focus()
+  expect([tags(), field().value]).toEqual([['ana@northwind.example'], 'luis'])
+  fireEvent.mouseDown(field().parentElement as HTMLElement)
+
+  expect(document.activeElement).toBe(field())
+  expect(field().value).toBe('luis')
 })

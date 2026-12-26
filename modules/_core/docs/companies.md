@@ -1632,7 +1632,7 @@ Rule: Quien puede invitar en una unidad invita a varias personas con un rol, tod
 
 @wip(#411)
 Rule: El campo «Direcciones de email» convierte en etiqueta lo escrito solo cuando está terminado
-# Enter, una coma o salir del campo. Una repetida se añade una vez; las que no valen van en rojo y el texto de debajo dice cuántas se omitirán.
+# Enter, una coma, un punto y coma, un espacio o salir del campo. Una repetida se añade una vez; las que no valen van en rojo y el texto de debajo dice cuántas se omitirán.
 
   @id:companies-411-11
   Example: Escribir no añade nada
@@ -1827,7 +1827,7 @@ Rule: Una empresa invita como mucho a un número de personas por periodo
     When las direcciones escritas no pasan ningún límite
     Then no se nombra ningún límite
     When pasan el límite de la empresa
-    Then veo su cantidad y su periodo, cuántas quedan y cuántas sobran, y no puedo crear las invitaciones
+    Then veo su cantidad y su periodo, cuántas quedan y cuántas sobran (en singular si es una), y no puedo crear las invitaciones
     And si solo pasan el máximo de una petición, veo ese máximo y cuántas sobran
     And si pasan los dos, se dice el de la empresa
     When quito las que sobran

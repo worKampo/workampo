@@ -69,7 +69,9 @@ export function BulkBar<Row>({
     }
   const busy = ({ id }: ListBulkAction) => ({
     'aria-busy': waiting === id || undefined,
-    'aria-disabled': waiting !== null || undefined,
+    'aria-disabled': waiting === id || undefined,
+    // The one that waits keeps the focus; the others look off, as they are.
+    disabled: waiting !== null && waiting !== id,
   })
 
   return (
@@ -104,7 +106,8 @@ export function BulkBar<Row>({
             onClick={run(action)}
             {...busy(action)}
           >
-            {action.icon}
+            {/* The spinner takes the place of the icon. */}
+            {waiting !== action.id && action.icon}
           </Button>
         </DeferredTooltip>
       ))}

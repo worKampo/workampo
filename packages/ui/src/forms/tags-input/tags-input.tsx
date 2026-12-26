@@ -1,4 +1,4 @@
-import { type ClipboardEvent, type KeyboardEvent, useRef } from 'react'
+import { type ClipboardEvent, type KeyboardEvent, type MouseEvent, useId, useRef } from 'react'
 import { cx } from '../../_shared/cx'
 import { Tag } from '../../content/tag/tag'
 import { groupBox } from '../_shared/field-box'
@@ -8,6 +8,8 @@ export type TagsInputLabels = {
   remove: (value: string) => string
   // Said after a value that is not valid; its colour alone would not tell.
   invalid: string
+  // How many there are, said after each change and with the field: a tag comes and goes in silence otherwise.
+  count: (count: number) => string
 }
 
 // docs/design/components.md, "Tags field": several short values in one box. Nothing is added while it is written: a value
@@ -22,7 +24,8 @@ export function TagsInput({
   labels,
   placeholder,
   readOnly = false,
-  ...described
+  'aria-describedby': describedBy,
+  ...invalid
 }: {
   id?: string
   values: string[]
@@ -37,6 +40,7 @@ export function TagsInput({
   'aria-describedby'?: string
 }) {
   const input = useRef<HTMLInputElement>(null)
+  const countId = useId()
 
   // `whole`: the last one is complete too.
   function take(text: string, whole: boolean) {
@@ -63,13 +67,29 @@ export function TagsInput({
     take(value.slice(0, start) + pasted + value.slice(selectionEnd ?? start), false)
   }
 
+  // The whole box is the field: pressing beside the tags writes, without leaving the field first.
+  function onMouseDown(event: MouseEvent<HTMLDivElement>) {
+    if (event.target !== event.currentTarget) return
+    event.preventDefault()
+    input.current?.focus({ preventScroll: true })
+  }
+
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: a larger target for the input inside, which has its own keys
     <div
+      onMouseDown={onMouseDown}
+      // Going to a tag of the same box does not leave the field.
+      onBlur={({ currentTarget, relatedTarget }) => {
+        if (!currentTarget.contains(relatedTarget)) take(input.current?.value ?? '', true)
+      }}
       className={cx(
         groupBox,
-        'flex max-h-60 min-h-9 w-full flex-wrap items-center gap-1.5 overflow-y-auto p-1.5 text-body pointer-coarse:min-h-11 pointer-coarse:text-base',
+        'flex max-h-60 min-h-9 w-full cursor-text flex-wrap items-center gap-1.5 overflow-y-auto p-1.5 text-body pointer-coarse:min-h-11 pointer-coarse:text-base',
       )}
     >
+      <span id={countId} aria-live="polite" className="sr-only">
+        {labels.count(values.length)}
+      </span>
       {values.map((value) => (
         <Tag
           key={value}
@@ -101,9 +121,9 @@ export function TagsInput({
         onChange={(event) => take(event.currentTarget.value, false)}
         onKeyDown={onKeyDown}
         onPaste={onPaste}
-        onBlur={(event) => take(event.currentTarget.value, true)}
-        className="h-6 min-w-40 flex-1 bg-transparent px-1.5 text-text focus:outline-none"
-        {...described}
+        className="h-6 min-w-52 flex-1 bg-transparent px-1.5 text-text focus:outline-hidden pointer-coarse:h-8 pointer-coarse:min-w-64"
+        aria-describedby={cx(describedBy, countId)}
+        {...invalid}
       />
     </div>
   )

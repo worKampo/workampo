@@ -34,9 +34,9 @@ it('#411 shows the whole message by parts, each read-only and named', () => {
   renderHandoff()
 
   const box = within(screen.getByRole('group', { name: 'Envíalo tú' }))
-  const to = box.getByRole<HTMLInputElement>('textbox', { name: 'Para' })
+  const to = box.getByRole<HTMLTextAreaElement>('textbox', { name: 'Para' })
   expect([to.value, to.readOnly]).toEqual(['ana@northwind.example', true])
-  expect(box.getByRole<HTMLInputElement>('textbox', { name: 'Asunto' }).value).toBe('Te invitan')
+  expect(box.getByRole<HTMLTextAreaElement>('textbox', { name: 'Asunto' }).value).toBe('Te invitan')
   const message = box.getByRole('textbox', { name: 'Mensaje' })
   expect(message.textContent).toBe(BODY)
   expect(message.getAttribute('aria-readonly')).toBe('true')
