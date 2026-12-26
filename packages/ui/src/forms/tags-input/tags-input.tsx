@@ -23,7 +23,6 @@ export function TagsInput({
   isValid,
   labels,
   placeholder,
-  readOnly = false,
   'aria-describedby': describedBy,
   ...invalid
 }: {
@@ -35,7 +34,6 @@ export function TagsInput({
   isValid: (value: string) => boolean
   labels: TagsInputLabels
   placeholder?: string
-  readOnly?: boolean
   'aria-invalid'?: true
   'aria-describedby'?: string
 }) {
@@ -60,7 +58,7 @@ export function TagsInput({
   // An input drops the line breaks of what is pasted, which would join two values into one.
   function onPaste(event: ClipboardEvent<HTMLInputElement>) {
     const pasted = event.clipboardData.getData('text')
-    if (readOnly || !/[\r\n]/.test(pasted)) return
+    if (!/[\r\n]/.test(pasted)) return
     event.preventDefault()
     const { value, selectionStart, selectionEnd } = event.currentTarget
     const start = selectionStart ?? value.length
@@ -94,15 +92,13 @@ export function TagsInput({
         <Tag
           key={value}
           invalid={!isValid(value) && labels.invalid}
-          {...(!readOnly && {
-            remove: {
-              label: labels.remove(value),
-              onRemove: () => {
-                onChange(values.filter((other) => other !== value))
-                input.current?.focus()
-              },
+          remove={{
+            label: labels.remove(value),
+            onRemove: () => {
+              onChange(values.filter((other) => other !== value))
+              input.current?.focus()
             },
-          })}
+          }}
         >
           {value}
         </Tag>
@@ -116,7 +112,6 @@ export function TagsInput({
         autoComplete="off"
         autoCapitalize="none"
         spellCheck={false}
-        readOnly={readOnly}
         placeholder={placeholder}
         onChange={(event) => take(event.currentTarget.value, false)}
         onKeyDown={onKeyDown}

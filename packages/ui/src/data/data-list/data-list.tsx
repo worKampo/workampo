@@ -10,7 +10,8 @@ import { countOf, ListPager } from '../parts/list-pager/list-pager'
 import { countMatches, visibleColumns } from '../table/_shared/table-rows'
 import { DataTable } from '../table/data-table/data-table'
 import { ListToolbar } from '../toolbar/list-toolbar/list-toolbar'
-import type { DataListProps, ListState } from './data-list.types'
+import { useSelection } from './data-list.selection'
+import type { DataListProps } from './data-list.types'
 
 // The widths of the selection column (`w-10`) and the actions one (`w-14`), part of what the page asks for.
 const WIDTH = { select: 40, actions: 56 }
@@ -22,10 +23,6 @@ const BAR =
 // The rows of the query before: dimmed in one step, only when the wait is felt (docs/design/patterns.md, loading).
 const BUSY = 'opacity-60 transition-opacity delay-300 duration-0'
 
-// What asks the server again: a change of any of these puts every row back and clears the selection.
-const queryKeyOf = ({ view, q, sort, page, pageSize, f }: ListState) =>
-  JSON.stringify([view, q, sort, page, pageSize, f])
-
 // docs/design/patterns.md, Lists: every table of the product. Figures, then one block 8 px apart: toolbar, bulk bar,
 // table or cards, no results, pager. The page owns the state and the server's page; this draws them and returns the
 // next state. It holds the selection, which the next query clears, and asks the app shell for its columns' width.
@@ -36,13 +33,7 @@ export function DataList<Row>(props: DataListProps<Row>) {
   const config = resolveListConfig(props.config)
   const [ownMode, setOwnMode] = useState(config.modes?.items[0]?.id)
   const mode = props.mode ?? ownMode
-  const queryKey = queryKeyOf(state)
-  const [chosen, setChosen] = useState({ key: queryKey, ids: config.select?.start ?? [] })
-  // A new query drops the selection for good, also what an action still on its way would leave; hiding a column does not.
-  if (chosen.key !== queryKey) setChosen({ key: queryKey, ids: [] })
-  const selected = chosen.key === queryKey ? chosen.ids : []
-  const select = (ids: string[]) =>
-    setChosen((current) => (current.key === queryKey ? { key: queryKey, ids } : current))
+  const { selected, select, turn } = useSelection(state, config.select?.start)
   // An action that clears the selection empties the bar under the focus: it moves to the table's first checkbox
   // («Seleccionar todos» over a table), never to the body.
   const tableRef = useRef<HTMLDivElement>(null)
@@ -86,11 +77,13 @@ export function DataList<Row>(props: DataListProps<Row>) {
   )
   // Over a table the bulk bar is the top of its frame and the table's head sticks right under it. The table keeps its
   // place in the tree with or without the bar, so choosing the first row does not remount it (nor drop the focus of its checkbox); the bar stays mounted
-  // empty, to give the focus back when an action clears it.
+  // empty, to give the focus back when an action clears it, and is a new one for a new query, which owes nothing to an
+  // action of the one before.
   const body = (
     <div className="flex flex-col">
       <div className={bar ? BAR : undefined}>
         <BulkBar
+          key={turn}
           config={config}
           labels={labels}
           selected={selected}

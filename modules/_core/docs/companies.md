@@ -1631,25 +1631,6 @@ Rule: Quien puede invitar en una unidad invita a varias personas con un rol, tod
     Then una la crea y la otra recibe que ya está invitada
 
 @wip(#411)
-Rule: El campo «Direcciones de email» convierte en etiqueta lo escrito solo cuando está terminado
-# Enter, una coma, un punto y coma, un espacio o salir del campo. Una repetida se añade una vez; las que no valen van en rojo y el texto de debajo dice cuántas se omitirán.
-
-  @id:companies-411-11
-  Example: Escribir no añade nada
-    Given el formulario "Invitar miembros" abierto
-    When escribo "yo@test.example" sin pulsar nada más
-    Then no se añade ninguna etiqueta
-    When pulso Enter
-    Then "yo@test.example" es una etiqueta y el foco sigue en el campo
-
-  @id:companies-411-12
-  Example: Pegar varias
-    Given el formulario "Invitar miembros" abierto
-    When pego "p1@test.example p2@test.example; p3"
-    Then "p1@test.example" y "p2@test.example" son etiquetas
-    And "p3" sigue escrito en el campo
-
-@wip(#411)
 Rule: Cada uno invita solo dentro de su rama y con los roles que tiene ahí; nadie invita como Propietario
 # Propietarios y administradores (`core.members.invite`). Una unidad fuera de la rama, desactivada o de otra empresa no existe: 404. Un rol que no tengo ahí: 403.
 

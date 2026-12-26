@@ -7,7 +7,7 @@ afterEach(cleanup)
 
 const submit = vi.fn()
 
-function Probe({ readOnly = false }: { readOnly?: boolean }) {
+function Probe() {
   const [values, setValues] = useState<string[]>([])
   const [writing, setWriting] = useState('')
   return (
@@ -24,7 +24,6 @@ function Probe({ readOnly = false }: { readOnly?: boolean }) {
           invalid: 'not valid',
           count: (n) => `${n} emails`,
         }}
-        readOnly={readOnly}
       />
       <output>{writing}</output>
     </form>

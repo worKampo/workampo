@@ -14,13 +14,13 @@ const LABELS = {
   open: 'Abrir en tu email',
 }
 
-function renderHandoff() {
+function renderHandoff(body = BODY) {
   const onCopy = vi.fn()
   render(
     <Handoff
       to="ana@northwind.example"
       subject="Te invitan"
-      body={BODY}
+      body={body}
       link={LINK}
       labels={LABELS}
       onCopy={onCopy}
@@ -56,12 +56,15 @@ it('#411 each copy button gives its own part', () => {
   ])
 })
 
-it('#411 opens an email with the three parts written', () => {
-  renderHandoff()
+it.each([BODY, BODY.replaceAll('\n', '\r\n')])(
+  '#411 opens an email with the three parts written',
+  (written) => {
+    renderHandoff(written)
 
-  const link = screen.getByRole<HTMLAnchorElement>('link', { name: 'Abrir en tu email' })
-  const address = new URL(link.href)
-  expect(address.protocol + address.pathname).toBe('mailto:ana@northwind.example')
-  expect(address.searchParams.get('subject')).toBe('Te invitan')
-  expect(address.searchParams.get('body')?.replaceAll('\r\n', '\n')).toBe(BODY)
-})
+    const link = screen.getByRole<HTMLAnchorElement>('link', { name: 'Abrir en tu email' })
+    const address = new URL(link.href)
+    expect(address.protocol + address.pathname).toBe('mailto:ana@northwind.example')
+    expect(address.searchParams.get('subject')).toBe('Te invitan')
+    expect(address.searchParams.get('body')).toBe(BODY.replaceAll('\n', '\r\n'))
+  },
+)

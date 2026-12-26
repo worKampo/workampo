@@ -164,6 +164,27 @@ it('#411 while an action waits its button says so and is not repeated; then what
   expect(renew().getAttribute('aria-busy')).toBeNull()
 })
 
+it('#411 an action that ends after another query leaves what is chosen there, also back in its own', async () => {
+  const { config, end } = waiting()
+  await renderList({ config })
+  const ana = () => screen.getByRole('checkbox', { name: 'Seleccionar Ana Pérez' })
+  const search = async (text: string) => {
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: text } })
+    await vi.waitFor(() => expect(bar()).toBeNull())
+  }
+  fireEvent.click(ana())
+  fireEvent.click(renew())
+  await search('ana')
+  fireEvent.click(ana())
+  await search('')
+  fireEvent.click(ana())
+
+  end()
+  await new Promise((resolve) => setTimeout(resolve))
+
+  expect(chosen('Ana Pérez')).toBe(true)
+})
+
 it('#411 an action that ends after another query chooses nothing there', async () => {
   const { config, end } = waiting()
   await renderList({ config })

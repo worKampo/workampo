@@ -16,7 +16,7 @@ export type HandoffLabels = Record<Part, { name: string; copy: string }> & {
 const FIELD =
   'rounded-lg border border-warn-border bg-surface text-text has-focus:border-ui has-focus:shadow-(--shadow-field-focus)'
 // In a browser an address ends a line with both characters.
-const inAddress = (text: string) => encodeURIComponent(text.replaceAll('\n', '\r\n'))
+const inAddress = (text: string) => encodeURIComponent(text.replace(/\r?\n/g, '\r\n'))
 
 // docs/design/components.md, "Hand-off": a message we do not send, for a person to pass by hand. Laid out as an email,
 // each part with its own copy button; `onCopy` belongs to the app, with its toast. Amber, so it is not missed.
@@ -114,7 +114,7 @@ export function Handoff({
       </div>
       <p className="ps-11 max-sm:ps-0">
         <TextLink
-          href={`mailto:${encodeURIComponent(to).replace('%40', '@')}?subject=${inAddress(subject)}&body=${inAddress(body)}`}
+          href={`mailto:${encodeURIComponent(to).replaceAll('%40', '@')}?subject=${inAddress(subject)}&body=${inAddress(body)}`}
           className="inline-flex items-center pointer-coarse:min-h-11"
         >
           {labels.open}
