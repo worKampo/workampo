@@ -76,6 +76,7 @@ export function TableCards<Row>(props: TableCardsProps<Row>) {
               {config.card ? config.card(line.row) : first?.cell(line.row, query)}
               {rowNote(line, labels)}
             </div>
+            {config.actions && <div className="shrink-0">{config.actions.cell(line.row)}</div>}
           </>
         )
 

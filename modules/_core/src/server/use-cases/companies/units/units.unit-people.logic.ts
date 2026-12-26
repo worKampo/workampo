@@ -11,6 +11,7 @@ export type Holder = Awaited<ReturnType<AssignmentRepo['onUnits']>>[number]
 // A person as the accesses show them: who they are and their role where the access comes from.
 export type Person = {
   memberId: string
+  userId: string
   name: string | null
   email: string
   code: string | null
@@ -49,6 +50,7 @@ export function personOf(
 
   return {
     memberId,
+    userId: first.userId,
     name: first.name,
     email: first.email,
     code: first.altKey,

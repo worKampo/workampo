@@ -96,6 +96,7 @@ describe('POST /api/companies', () => {
       name: valid.name,
       slug,
       role: 'owner',
+      seesPeople: true,
       defaultLanguage: valid.defaultLanguage,
     })
   })

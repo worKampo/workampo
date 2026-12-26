@@ -110,6 +110,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
           labels={labels}
           sortable={!tree}
           underBar={underBar}
+          actions={config.actions?.label}
           select={
             select && {
               checked: headerState,
@@ -138,6 +139,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
               flash={!holdFlash}
               removing={removing.includes(line.id)}
               reference={config.reference?.(line.row) === true}
+              actions={config.actions?.cell}
               onOpen={
                 config.reference?.(line.row) ? undefined : rowOpener(line.row, props.onRowOpen)
               }

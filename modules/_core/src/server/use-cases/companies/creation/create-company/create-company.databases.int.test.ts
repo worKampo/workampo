@@ -237,6 +237,7 @@ describe('POST /api/companies gives the company its code', () => {
       name: valid.name,
       slug: company.slug,
       role: 'owner',
+      seesPeople: true,
       defaultLanguage: valid.defaultLanguage,
     })
     expect(company.altKey).toMatch(ALT_KEY)

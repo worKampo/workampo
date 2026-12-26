@@ -4,7 +4,7 @@ import { parsePersonText } from '../../../_shared/person-text/person-text'
 export const VIEW_NAME_MAX = 40
 
 // The tables whose views a person can save: a new one adds its key here.
-export const VIEW_TABLES = ['core.units', 'core.history'] as const
+export const VIEW_TABLES = ['core.units', 'core.history', 'core.members'] as const
 export type ViewTable = (typeof VIEW_TABLES)[number]
 
 // The id of a view, saved or predefined (those live in the screen's code).

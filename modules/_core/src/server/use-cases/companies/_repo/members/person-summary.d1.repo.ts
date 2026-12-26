@@ -11,11 +11,21 @@ export async function personSummaryRepo(env: { DB_GLOBAL: D1Database }, shardId:
     read: async ({ tenantId, userId }: { tenantId: string; userId: string }) => {
       const [[person], roles] = await db.batch([
         db
-          .select({ name: members.name, email: members.email, status: members.status })
+          .select({
+            name: members.name,
+            email: members.email,
+            status: members.status,
+            createdAt: members.createdAt,
+          })
           .from(members)
           .where(and(eq(members.tenantId, tenantId), eq(members.userId, userId))),
         db
-          .select({ roleKey: assignments.roleKey, unitId: units.id, unitName: units.name })
+          .select({
+            roleKey: assignments.roleKey,
+            unitId: units.id,
+            unitName: units.name,
+            unitPath: units.path,
+          })
           .from(assignments)
           .innerJoin(
             members,

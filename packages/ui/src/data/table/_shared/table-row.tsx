@@ -22,6 +22,8 @@ type TableRowProps<Row> = {
   removing: boolean
   // A reference, not a record: the page's background and no hover (`ListConfig.reference`).
   reference?: boolean | undefined
+  // At the end of the row, in its own column. Undefined: the list has none.
+  actions?: ((row: Row) => ReactNode) | undefined
   // Undefined outside the tree.
   onToggle?: (() => void) | undefined
   onOpen?: ((event: { target: EventTarget | null; currentTarget: Element }) => void) | undefined
@@ -93,6 +95,7 @@ export function TableRow<Row>(props: TableRowProps<Row>) {
     flash,
     removing,
     reference,
+    actions,
     onToggle,
     onOpen,
   } = props
@@ -158,6 +161,11 @@ export function TableRow<Row>(props: TableRowProps<Row>) {
           </td>
         )
       })}
+      {actions && (
+        <td className={cx(td, 'w-14 text-end align-middle')}>
+          {foldCell(actions(line.row), removing)}
+        </td>
+      )}
     </tr>
   )
 }

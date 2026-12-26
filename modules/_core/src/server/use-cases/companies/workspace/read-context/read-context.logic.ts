@@ -1,5 +1,7 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import { holdsAnywhere, type MemberAccess } from '#domain/companies/permissions/can/can'
 import { strongestRole } from '#domain/companies/roles/strongest-role/strongest-role'
+import { coreModule } from '#module'
 import { assignmentRepo } from '../../_repo/assignment.d1.repo'
 import { companyProfileRepo } from '../../_repo/company-profile.d1.repo'
 import { unitRepo } from '../../_repo/unit.d1.repo'
@@ -14,9 +16,14 @@ type Company = CompanyVariables['company']
 // role or profile was removed on purpose and nothing is brought back.
 export async function readContext(
   env: GlobalDbEnv,
-  { company, userId, requestId }: { company: Company; userId: string; requestId: string },
+  {
+    company,
+    access,
+    userId,
+    requestId,
+  }: { company: Company; access: MemberAccess; userId: string; requestId: string },
 ) {
-  const context = await contextOf(env, company)
+  const context = await contextOf(env, { company, access })
   if (context) return context
 
   const { tenantId, shardId } = company
@@ -25,13 +32,17 @@ export async function readContext(
   if (!(await completeForCreator(env, { company, userId, requestId })))
     throw new CompaniesError('companies.not_found')
 
-  const completed = await contextOf(env, company)
+  const completed = await contextOf(env, { company, access })
   if (!completed) throw new CompaniesError('companies.not_found')
 
   return completed
 }
 
-async function contextOf(env: GlobalDbEnv, { tenantId, slug, name, shardId, memberId }: Company) {
+async function contextOf(
+  env: GlobalDbEnv,
+  { company, access }: { company: Company; access: MemberAccess },
+) {
+  const { tenantId, slug, name, shardId, memberId } = company
   const role = await roleOf(env, { tenantId, shardId, memberId })
   if (role === undefined) return undefined
 
@@ -40,7 +51,11 @@ async function contextOf(env: GlobalDbEnv, { tenantId, slug, name, shardId, memb
   )
   if (!defaultLanguage) return undefined
 
-  return { name, slug, role, defaultLanguage }
+  // Whether Equipo opens for them. The creator completed right now had no access yet when the request read it.
+  const seesPeople =
+    role === 'owner' || holdsAnywhere(access, coreModule.actions['core.members.view'])
+
+  return { name, slug, role, defaultLanguage, seesPeople }
 }
 
 // The strongest role on the root, whose id is the company's id: the role of the whole company. A member

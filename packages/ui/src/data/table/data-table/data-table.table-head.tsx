@@ -18,6 +18,8 @@ type TableHeadProps<Row> = {
     | undefined
   // The bulk bar sits on top of the table: the head sticks under it, square, and the bar's line is its top.
   underBar?: boolean | undefined
+  // The name of the actions column, when the list has one.
+  actions?: string | undefined
 }
 
 const cell =
@@ -36,6 +38,7 @@ export function TableHead<Row>({
   sortable,
   select,
   underBar = false,
+  actions,
 }: TableHeadProps<Row>) {
   const th = cx(cell, underBar ? UNDER_BAR : ALONE)
   const align = (column: ListColumn<Row>) => (column.sort === 'number' ? 'text-end' : 'text-start')
@@ -98,6 +101,11 @@ export function TableHead<Row>({
             </th>
           )
         })}
+        {actions !== undefined && (
+          <th scope="col" className={cx(th, 'w-14')}>
+            <span className="sr-only">{actions}</span>
+          </th>
+        )}
       </tr>
     </thead>
   )

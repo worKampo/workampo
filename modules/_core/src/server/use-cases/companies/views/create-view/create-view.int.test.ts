@@ -108,7 +108,7 @@ describe('POST /api/t/:slug/views', () => {
     ['no JSON', '{'],
     ['an empty body', {}],
     ['no table', { name: 'Vista', state: stateOf() }],
-    ['a table with no views', { table: 'core.members', name: 'Vista', state: stateOf() }],
+    ['a table with no views', { table: 'core.settings', name: 'Vista', state: stateOf() }],
     ['no name', { table: UNITS, state: stateOf() }],
     ['no state', { table: UNITS, name: 'Vista' }],
   ] as const)

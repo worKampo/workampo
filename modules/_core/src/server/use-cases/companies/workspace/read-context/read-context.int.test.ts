@@ -187,6 +187,7 @@ describe('GET /api/t/:slug/', () => {
       slug: company.slug,
       role: 'owner',
       defaultLanguage: 'es',
+      seesPeople: true,
     })
   })
 
@@ -254,8 +255,41 @@ describe('GET /api/t/:slug/', () => {
         slug: company.slug,
         role: null,
         defaultLanguage: 'es',
+        seesPeople: true,
       })
     }
+  })
+
+  it('@id:companies-410-2 says whether the member sees people on some unit: owners and admins, also of one branch', async () => {
+    const { token } = await newSession()
+    const company = await createCompany(token)
+    const child = await addChildUnit(company)
+    const seesPeople = async (person: { token: string }) =>
+      (await (await context(person.token, company.slug)).json<{ seesPeople: boolean }>()).seesPeople
+
+    expect(await seesPeople({ token })).toBe(true)
+    for (const { assignments, expected } of [
+      { assignments: [{ role: 'admin' }], expected: true },
+      { assignments: [{ role: 'admin', unitId: child }], expected: true },
+      { assignments: [{ role: 'viewer' }, { role: 'admin', unitId: child }], expected: true },
+      { assignments: [{ role: 'member' }], expected: false },
+      { assignments: [{ role: 'viewer' }, { role: 'member', unitId: child }], expected: false },
+    ])
+      expect(await seesPeople(await addMember(company, assignments))).toBe(expected)
+  })
+
+  it('@id:companies-410-2 an admin role on a unit turned off shows them nobody', async () => {
+    const { token } = await newSession()
+    const company = await createCompany(token)
+    const child = await addChildUnit(company)
+    const person = await addMember(company, [{ role: 'viewer' }, { role: 'admin', unitId: child }])
+    await env.DB_SHARD_1.prepare('UPDATE core_units SET is_active = 0 WHERE id = ?')
+      .bind(child)
+      .run()
+
+    expect(await (await context(person.token, company.slug)).json()).toMatchObject({
+      seesPeople: false,
+    })
   })
 
   it('@id:companies-90-12 a member of another company gets the same 404 as for a missing one', async () => {
