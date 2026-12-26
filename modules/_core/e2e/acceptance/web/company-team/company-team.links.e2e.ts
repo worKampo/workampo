@@ -65,7 +65,11 @@ test('@id:companies-410-10 a person of the accesses of Almacén Norte opens thei
   await page.keyboard.press('Escape')
   await expect(card).toBeHidden()
 
-  await unit.getByRole('link', { name: 'Ana Prado', exact: true }).click()
+  // The row itself, at its right end, on the role badge: neither the name nor the avatar.
+  const row = unit.getByRole('listitem').filter({ hasText: 'Ana Prado' })
+  const box = await row.boundingBox()
+  if (!box) throw new Error('no row')
+  await row.click({ position: { x: box.width - 24, y: box.height / 2 } })
 
   await expect(page).toHaveURL(new RegExp(`/c/${company.slug}/team\\?.*member=${ana.userId}`))
   await expect(recordOf(page, 'Ana Prado')).toContainText(ana.email)
