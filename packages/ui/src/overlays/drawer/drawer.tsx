@@ -25,6 +25,7 @@ export type DrawerSaveBar = {
   onSave?: () => void
   form?: string
   busy?: boolean
+  disabled?: boolean
   labels: { text: string; cancel: string; save: string; saving: string }
 }
 

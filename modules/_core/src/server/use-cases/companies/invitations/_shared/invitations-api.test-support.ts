@@ -66,6 +66,7 @@ export function invitationsApi(
     // A fresh Idempotency-Key unless the caller passes one; `null` sends none.
     create: (items: readonly Item[], key: string | null = crypto.randomUUID()) =>
       call({ method: 'POST', body: { items }, key }),
+    readLimit: () => call({ path: '/limit' }),
     read: (id: string) => call({ path: `/${id}` }),
     renew: (id: string) => call({ method: 'POST', path: `/${id}/renew` }),
     cancel: (id: string) => call({ method: 'POST', path: `/${id}/cancel` }),

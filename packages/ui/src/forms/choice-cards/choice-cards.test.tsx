@@ -1,0 +1,43 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
+import { afterEach, expect, it } from 'vitest'
+import { ChoiceCards } from './choice-cards'
+
+afterEach(cleanup)
+
+function Probe() {
+  const [value, setValue] = useState('member')
+  return (
+    <ChoiceCards
+      label="Rol"
+      options={[
+        { value: 'admin', label: 'Administrador', description: 'Todo menos la propiedad.' },
+        { value: 'member', label: 'Miembro' },
+      ]}
+      value={value}
+      onValueChange={setValue}
+    />
+  )
+}
+const radio = (name: string) => screen.getByRole<HTMLInputElement>('radio', { name })
+
+it('#411 a group of radios, each named by its label and described by its line', () => {
+  render(<Probe />)
+
+  expect(screen.getByRole('radiogroup', { name: 'Rol' })).toBeTruthy()
+  expect(radio('Miembro').checked).toBe(true)
+  const text = document.getElementById(
+    radio('Administrador').getAttribute('aria-describedby') ?? '',
+  )
+  expect(text?.textContent).toBe('Todo menos la propiedad.')
+  expect(radio('Miembro').getAttribute('aria-describedby')).toBeNull()
+})
+
+it('#411 pressing anywhere on a card chooses it', () => {
+  render(<Probe />)
+
+  fireEvent.click(screen.getByText('Todo menos la propiedad.'))
+
+  expect(radio('Administrador').checked).toBe(true)
+  expect(radio('Miembro').checked).toBe(false)
+})

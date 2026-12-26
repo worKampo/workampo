@@ -90,6 +90,7 @@ describe('the invitations in the list of Equipo', () => {
       },
       accesses: 1,
       invitation: {
+        altKey: norte.altKey,
         expiresAt: norte.expiresAt,
         invitedBy: { userId: owner.userId, name: expect.any(String) },
       },

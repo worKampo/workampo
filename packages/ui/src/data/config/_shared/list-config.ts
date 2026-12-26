@@ -72,7 +72,8 @@ export type ListBulkAction = {
   id: string
   label: string
   icon?: ReactNode
-  act: (ids: string[]) => string[] | undefined
+  // The rows that stay chosen; with a promise the bar waits for it, and nothing else can be done meanwhile.
+  act: (ids: string[]) => string[] | undefined | Promise<string[] | undefined>
 }
 
 export type ListMenuItem = 'save' | 'columns' | 'sort' | 'reset' | 'export'

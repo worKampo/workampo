@@ -43,6 +43,23 @@ describe('SaveBar, its form and its measures (ticket 542)', () => {
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
+  it('disabled, a form bar does not submit and still lets go', () => {
+    const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault())
+    const onCancel = vi.fn()
+    render(
+      <>
+        <form id="alta" aria-label="Alta" onSubmit={onSubmit} />
+        <SaveBar dirty docked disabled form="alta" onCancel={onCancel} labels={LABELS} />
+      </>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: LABELS.save }))
+    fireEvent.click(screen.getByRole('button', { name: LABELS.cancel }))
+
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(onCancel).toHaveBeenCalledTimes(1)
+  })
+
   it('without a form id the save button stays a plain button', () => {
     render(<SaveBar dirty onSave={vi.fn()} onCancel={vi.fn()} labels={LABELS} />)
 

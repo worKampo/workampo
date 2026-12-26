@@ -5,6 +5,7 @@ type Bar = {
   onSave?: () => void
   form?: string
   busy?: boolean
+  disabled?: boolean
   labels: { text: string; cancel: string; save: string; saving: string }
 }
 
@@ -26,6 +27,7 @@ export function DrawerFoot({
           docked
           dirty
           busy={bar.busy ?? false}
+          disabled={bar.disabled ?? false}
           {...(bar.onSave && { onSave: bar.onSave })}
           {...(bar.form && { form: bar.form })}
           onCancel={onClose}

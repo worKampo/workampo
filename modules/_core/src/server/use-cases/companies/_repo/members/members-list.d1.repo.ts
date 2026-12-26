@@ -51,6 +51,7 @@ export async function membersListRepo(env: { DB_GLOBAL: D1Database }, shardId: s
               email: sql<string>`${members.email}`.as('person_email'),
               avatarKey: sql<string | null>`${members.avatarKey}`.as('person_avatar_key'),
               state: sql<MemberState>`${members.status}`.as('person_state'),
+              altKey: NONE.as('person_alt_key'),
               expiresAt: NONE.as('person_expires_at'),
               invitedBy: NONE.as('person_invited_by'),
             })
@@ -64,6 +65,7 @@ export async function membersListRepo(env: { DB_GLOBAL: D1Database }, shardId: s
               email: sql<string>`${invitations.email}`,
               avatarKey: NONE,
               state: sql<MemberState>`'invited'`,
+              altKey: sql<string | null>`${invitations.altKey}`,
               expiresAt: sql<string | null>`${invitations.expiresAt}`,
               invitedBy: sql<string | null>`${invitations.invitedByUserId}`,
             })
@@ -147,6 +149,7 @@ export async function membersListRepo(env: { DB_GLOBAL: D1Database }, shardId: s
             name: people.name,
             email: people.email,
             avatarKey: people.avatarKey,
+            altKey: people.altKey,
             expiresAt: people.expiresAt,
             invitedBy: people.invitedBy,
             inviterName: inviterName.as('inviter_name'),

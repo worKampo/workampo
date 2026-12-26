@@ -1,0 +1,35 @@
+import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import { branchesOf } from '#domain/companies/permissions/can/can'
+import { coreModule } from '#module'
+import type { ChangeLimit } from '../../../_shared/rate-limit/company-change/company-change'
+import { windowStart } from '../../../_shared/rate-limit/window/window'
+import { invitationCreationRepo } from '../../_repo/invitations/invitation-creation.d1.repo'
+import { CompaniesError } from '../../errors'
+import type { CompanyVariables } from '../../require-member.middleware'
+import { MAX_ITEMS } from '../create-invitations/create-invitations.max-items'
+
+// How many people can be invited: at once, by the company in a period, and those left of it now. Only for whoever may
+// invite somewhere, so the form warns before sending; the creation decides on its own.
+export async function readInvitationLimit(
+  env: GlobalDbEnv,
+  {
+    company: { tenantId, shardId },
+    access,
+    limit: { perCompany, windowSeconds },
+  }: CompanyVariables & { limit: ChangeLimit },
+) {
+  if (branchesOf(access, coreModule.actions['core.members.invite']).length === 0)
+    throw new CompaniesError('companies.forbidden')
+  const { countSince } = await invitationCreationRepo(env, shardId)
+  const invited = await countSince({
+    tenantId,
+    since: windowStart(new Date(), windowSeconds).toISOString(),
+  })
+
+  return {
+    perRequest: MAX_ITEMS,
+    perCompany,
+    windowSeconds,
+    remaining: Math.max(0, perCompany - invited),
+  }
+}

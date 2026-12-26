@@ -53,15 +53,21 @@ export async function listMembers(
 }
 
 function invitationOf({
+  altKey,
   expiresAt,
   invitedBy,
   inviterName,
 }: {
+  altKey: string | null
   expiresAt: string | null
   invitedBy: string | null
   inviterName: string | null
 }) {
   const inviter = invitedBy !== null && inviterName !== null
 
-  return { expiresAt, invitedBy: inviter ? { userId: invitedBy, name: inviterName } : null }
+  return {
+    altKey,
+    expiresAt,
+    invitedBy: inviter ? { userId: invitedBy, name: inviterName } : null,
+  }
 }

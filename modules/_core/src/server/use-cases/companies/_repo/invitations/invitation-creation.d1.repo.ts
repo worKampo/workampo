@@ -29,8 +29,20 @@ export type InvitationLimit = { perCompany: number; since: string }
 
 export async function invitationCreationRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {
   const db = await shardClient(env, shardId)
+  // The people a company invited since a moment, those cancelled too.
+  const invitedSince = ({ tenantId, since }: { tenantId: string; since: string }) =>
+    db
+      .select({ people: count() })
+      .from(invitations)
+      .where(and(eq(invitations.tenantId, tenantId), gte(invitations.createdAt, since)))
 
   return {
+    countSince: async (asked: { tenantId: string; since: string }) => {
+      const [row] = await invitedSince(asked)
+
+      return row?.people ?? 0
+    },
+
     // What a request to invite is checked against: the units it names, who of its emails is in the company or has an
     // open invitation, and how many people the company invited since the window began.
     check: async ({
@@ -68,10 +80,7 @@ export async function invitationCreationRepo(env: { DB_GLOBAL: D1Database }, sha
               inArray(invitations.email, listOf(emails)),
             ),
           ),
-        db
-          .select({ people: count() })
-          .from(invitations)
-          .where(and(eq(invitations.tenantId, tenantId), gte(invitations.createdAt, since))),
+        invitedSince({ tenantId, since }),
       ])
 
       return { places, people, invited, recent: recent?.people ?? 0 }
