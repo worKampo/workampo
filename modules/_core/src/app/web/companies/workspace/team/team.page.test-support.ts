@@ -11,16 +11,21 @@ export const NORTE = { id: 'norte', name: 'Sede Norte', isRoot: false }
 export const ALMACEN = { id: 'almacen', name: 'Almacén Norte', isRoot: false }
 
 const member = (name: string, over: Row = {}): Row => ({
+  id: `u-${name}`,
+  type: 'member',
   userId: `u-${name}`,
   name,
   email: `${name.toLowerCase()}@example.com`,
   avatarKey: null,
+  status: 'active',
   access: { roleKey: 'admin', unit: NORTE },
   accesses: 1,
+  invitation: null,
   ...over,
 })
 
 export const LUCIA = member('Lucía', {
+  id: 'u-Lucia',
   userId: 'u-Lucia',
   access: { roleKey: 'owner', unit: WHOLE },
 })
@@ -35,6 +40,7 @@ export const recordOf = (name: string, over: Row = {}): Row => ({
   status: 'active',
   joinedAt: '2026-11-28T09:30:15.000Z',
   roles: [{ roleKey: 'admin', unit: NORTE }],
+  invitedBy: null,
   ...over,
 })
 

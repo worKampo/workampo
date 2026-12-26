@@ -1,4 +1,5 @@
 import { type SQL, sql } from 'drizzle-orm'
+import { invitations } from '#server/db/schema/shard-invitations.d1'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
 import { ACTOR, memberColumns, TARGET } from './history-page.d1.repo'
 
@@ -7,10 +8,10 @@ export async function historyPeopleRepo(env: { DB_GLOBAL: D1Database }, shardId:
   const db = await shardClient(env, shardId)
 
   return {
-    // Everyone the company's own entries name as who did them or whom they are about, and those of them still in the
-    // company, in one batch.
+    // Everyone the company's own entries name as who did them or whom they are about, those of them still in the
+    // company and those only invited, in one batch.
     named: async (tenantId: string) => {
-      const [actors, targets, members] = await db.batch([
+      const [actors, targets, members, invited] = await db.batch([
         db.select({ userId: sql<string>`id`.as('id') }).from(sql`(${actorsOf(tenantId)})`),
         db.select({ userId: sql<string>`id`.as('id') }).from(sql`(${targetsOf(tenantId)})`),
         db
@@ -19,9 +20,15 @@ export async function historyPeopleRepo(env: { DB_GLOBAL: D1Database }, shardId:
           .where(
             sql`m.tenant_id = ${tenantId} AND m.user_id IN (${actorsOf(tenantId)} UNION ${targetsOf(tenantId)})`,
           ),
+        db
+          .select({ id: invitations.id, email: invitations.email })
+          .from(invitations)
+          .where(
+            sql`${invitations.tenantId} = ${tenantId} AND ${invitations.id} IN (${targetsOf(tenantId)})`,
+          ),
       ])
 
-      return { actors, targets, members }
+      return { actors, targets, members, invited }
     },
   }
 }

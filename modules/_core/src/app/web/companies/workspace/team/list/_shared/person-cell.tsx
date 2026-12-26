@@ -8,7 +8,7 @@ import { PersonAvatar } from '../../../_shared/person-avatar'
 
 // Who a row is: the avatar opens their card and the name their record. Without a name, the email takes its place.
 export function PersonCell({
-  row: { userId, name, email },
+  row: { id, type, name, email },
   query,
   href,
   onOpen,
@@ -16,13 +16,19 @@ export function PersonCell({
   row: MemberRow
   query: string
   href: string
-  onOpen: (userId: string) => void
+  onOpen: (id: string) => void
 }) {
   return (
     <Row gap="md">
-      <PersonAvatar person={{ userId, name: name || email, state: 'member' }} />
+      <PersonAvatar
+        person={{
+          userId: id,
+          name: name || email,
+          state: type === 'invitation' ? 'invited' : 'member',
+        }}
+      />
       <Stack>
-        <NameLink href={href} onOpen={() => onOpen(userId)} weight="medium">
+        <NameLink href={href} onOpen={() => onOpen(id)} weight="medium">
           <bdi>
             <HighlightedText text={name || email} query={query} />
           </bdi>

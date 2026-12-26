@@ -8,11 +8,12 @@ export type Entry = HistoryRow & {
   undoes?: { id: string; actorId: string } | null
 }
 
-// `left` is out of the company, and `deleted` has no account any more, so no name.
+// `left` is out of the company, and `deleted` has no account any more, so no name. `invited` has no user yet: its id is
+// the invitation's and its name, the email.
 export type HistoryPerson = {
   userId: string
   name: string | null
-  state: 'member' | 'left' | 'deleted'
+  state: 'member' | 'invited' | 'left' | 'deleted'
 }
 
 // The root is the whole company, which a reader says in its own words.

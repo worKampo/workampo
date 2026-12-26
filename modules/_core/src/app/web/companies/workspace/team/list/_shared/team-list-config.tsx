@@ -54,7 +54,7 @@ export function useTeamListConfig({
         none: t('list.noun_none'),
         all: t('list.noun_all'),
       },
-      rowId: (row) => row.userId,
+      rowId: (row) => row.id,
       rowName: (row) => row.name || row.email,
       columns: [
         {
@@ -64,7 +64,7 @@ export function useTeamListConfig({
           locked: true,
           sort: 'text',
           cell: (row, query) => (
-            <PersonCell row={row} query={query} href={hrefOf(row.userId)} onOpen={open} />
+            <PersonCell row={row} query={query} href={hrefOf(row.id)} onOpen={open} />
           ),
         },
         {
@@ -76,7 +76,7 @@ export function useTeamListConfig({
         },
       ],
       actions: { label: t('list.actions'), cell: (row) => <PersonRowMenu row={row} /> },
-      card: (row) => <TeamCard row={row} units={units} href={hrefOf(row.userId)} onOpen={open} />,
+      card: (row) => <TeamCard row={row} units={units} href={hrefOf(row.id)} onOpen={open} />,
       search: { label: t('list.search'), placeholder: t('list.search_placeholder') },
       filters: [
         {

@@ -14,6 +14,24 @@ export const coreAuditEvents = /* @__PURE__ */ defineAuditEvents('core', {
     textKey: 'history:events.owner_assigned',
     undo: { from: 'nowhere', because: 'a company always has its owner' },
   },
+  'core.members.invited': {
+    target: 'member',
+    textKey: 'history:events.member_invited',
+    undo: {
+      from: 'nowhere',
+      because: 'its link may have been handed over; it is cancelled instead',
+    },
+  },
+  'core.members.invitation_renewed': {
+    target: 'member',
+    textKey: 'history:events.invitation_renewed',
+    undo: { from: 'nowhere', because: 'the link it replaced is gone' },
+  },
+  'core.members.invitation_cancelled': {
+    target: 'member',
+    textKey: 'history:events.invitation_cancelled',
+    undo: { from: 'nowhere', because: 'its link is gone; the person is invited again' },
+  },
   'core.units.created': {
     target: 'unit',
     textKey: 'history:events.unit_created',

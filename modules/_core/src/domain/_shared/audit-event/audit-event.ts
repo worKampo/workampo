@@ -1,7 +1,8 @@
 // The events a module can write in the company history (ADR-0097 point 6.6). A module.ts is loaded by the web too, so
 // this file takes no library: the shape of what an entry holds, checked with Zod, is in audit-entry.ts.
 
-// What an entry is about: `target_id` is the company's id, the unit's, or the person's user id for a member.
+// What an entry is about: `target_id` is the company's id, the unit's, or the person's user id for a member; for
+// someone only invited, their invitation's id.
 type AuditTarget = 'company' | 'unit' | 'member'
 
 type AuditEventKey<M extends string = string> = `${M}.${string}.${string}`

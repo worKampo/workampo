@@ -110,7 +110,7 @@ export function TeamPage() {
         savedViews={saved.actions}
         figuresOpen={figuresOpen}
         onFiguresOpenChange={setFiguresOpen}
-        onRowOpen={(row) => record.open(row.userId)}
+        onRowOpen={(row) => record.open(row.id)}
         openId={record.value}
       />
       {record.value !== undefined && (
@@ -118,7 +118,7 @@ export function TeamPage() {
           key={record.value}
           slug={slug}
           userId={record.value}
-          row={items.find((row) => row.userId === record.value)}
+          row={items.find((row) => row.id === record.value)}
           onLost={record.close}
         />
       )}

@@ -1699,7 +1699,7 @@ Rule: Las invitaciones pendientes y caducadas salen en Equipo junto a las person
 
 @wip(#411)
 Rule: «Renovar enlace» anula el anterior y cancelar quita la invitación
-# Renovar y cancelar piden todos los accesos de la invitación dentro de mi rama. Cancelar va en la fila y en la ficha, no en lote. La espera entre dos renovaciones de una invitación está en una variable de entorno.
+# Renovar y cancelar piden todos los accesos de la invitación dentro de mi rama. Cancelar va en la fila y en la ficha, no en lote. La espera entre dos renovaciones de una invitación es el periodo de todos los límites.
 
   @id:companies-411-3
   Example: Renovar el enlace

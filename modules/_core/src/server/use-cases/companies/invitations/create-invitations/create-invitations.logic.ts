@@ -1,0 +1,139 @@
+import { sha256Hex } from '@workampo/server/crypto/sha256-hex'
+import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import { checkInvitationAccess } from '#domain/companies/invitations/invitation-access/invitation-access'
+import { invitationExpiry } from '#domain/companies/invitations/invitation-expiry/invitation-expiry'
+import { branchesOf } from '#domain/companies/permissions/can/can'
+import { coreModule } from '#module'
+import type { AuditActor } from '../../../_shared/_repo/audit-event.d1.repo'
+import type { ChangeLimit } from '../../../_shared/rate-limit/company-change/company-change'
+import { windowStart } from '../../../_shared/rate-limit/window/window'
+import { invitationRepo } from '../../_repo/invitations/invitation.d1.repo'
+import { invitationCreationRepo } from '../../_repo/invitations/invitation-creation.d1.repo'
+import { CompaniesError } from '../../errors'
+import { newInvitationToken } from '../_shared/invitation-link.logic'
+import { type InvitationReader, invitationViews } from '../_shared/invitation-view.logic'
+
+// What changed between the read and the write (a unit moved, someone else invited the same person) is read once more.
+const ATTEMPTS = 2
+
+export type InvitationItem = { email: string; roleKey: string; unitId: string }
+
+type Refusal = 'companies.already_member' | 'companies.member_leaving' | 'companies.already_invited'
+
+// Invites people to the company, all or none, each with a role on a unit and a link of their own. Only where the caller
+// manages people and with roles they hold there; never someone in the company, still leaving it or already invited.
+// Idempotent by (company, key) for the person who sent it (ADR-0056). The limit is the common one of a company's changes, counting the people invited, not the requests, on the
+// rows of the table: apart from the counter that renewing and cancelling spend.
+export async function createInvitations(
+  env: GlobalDbEnv,
+  {
+    reader,
+    by,
+    limit,
+    idempotencyKey,
+    items,
+  }: {
+    reader: InvitationReader
+    by: AuditActor
+    limit: ChangeLimit
+    idempotencyKey: string
+    items: readonly InvitationItem[]
+  },
+) {
+  const { company, access } = reader
+  const { tenantId, shardId } = company
+  if (branchesOf(access, coreModule.actions['core.members.invite']).length === 0)
+    throw new CompaniesError('companies.forbidden')
+  const emails = items.map(({ email }) => email)
+  const bodyHash = await sha256Hex(
+    JSON.stringify([
+      by.userId,
+      ...items.map(({ email, roleKey, unitId }) => [email, roleKey, unitId]),
+    ]),
+  )
+  const invitations = await invitationRepo(env, shardId)
+  const creation = await invitationCreationRepo(env, shardId)
+
+  // The invitations this key created, as they are now, in the order sent; only while the caller may still invite to
+  // each of their units.
+  const created = async () => {
+    const stored = await invitations.find({ tenantId, idempotencyKey })
+    if (stored.rows.length === 0) return undefined
+    if (stored.rows.some((row) => row.bodyHash !== bodyHash))
+      throw new CompaniesError('companies.idempotency_mismatch')
+    for (const { roleKey, unitPath } of stored.accesses) allow({ roleKey, unitPath })
+    const views = invitationViews(stored, reader)
+
+    return views.sort((a, b) => emails.indexOf(a.email) - emails.indexOf(b.email))
+  }
+  const allow = (asked: { roleKey: string; unitPath: string }) => {
+    const verdict = checkInvitationAccess(access, asked)
+    if (!verdict.ok) throw new CompaniesError(verdict.code)
+
+    return verdict.roleKey
+  }
+
+  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+    const replay = await created()
+    if (replay) return replay
+    const at = new Date()
+    const since = windowStart(at, limit.windowSeconds).toISOString()
+    const unitIds = items.map(({ unitId }) => unitId)
+    const found = await creation.check({ tenantId, unitIds, emails, since })
+    const people = items.map(({ email, roleKey, unitId }) => {
+      const unit = found.places.find(({ id, isActive }) => id === unitId && isActive)
+      if (!unit) throw new CompaniesError('companies.not_found')
+
+      return {
+        email,
+        token: newInvitationToken(tenantId),
+        roleKey: allow({ roleKey, unitPath: unit.path }),
+        unit: { id: unit.id, path: unit.path },
+      }
+    })
+    refuseKnown(emails, found)
+    if (found.recent + items.length > limit.perCompany)
+      throw new CompaniesError('companies.too_many_invitations')
+    await creation.create({
+      tenantId,
+      items: people,
+      expiresAt: invitationExpiry(at),
+      limit: { perCompany: limit.perCompany, since },
+      request: { idempotencyKey, bodyHash },
+      by,
+      at: at.toISOString(),
+    })
+  }
+
+  const written = await created()
+  if (!written) throw new CompaniesError('companies.not_found')
+
+  return written
+}
+
+// The 409 that says which emails cannot be invited and why.
+function refuseKnown(
+  emails: readonly string[],
+  {
+    people,
+    invited,
+  }: {
+    people: readonly { email: string; status: string }[]
+    invited: readonly { email: string }[]
+  },
+) {
+  const codeOf = (email: string): Refusal | undefined => {
+    const person = people.find((row) => row.email === email)
+    if (person)
+      return person.status === 'leaving' ? 'companies.member_leaving' : 'companies.already_member'
+
+    return invited.some((row) => row.email === email) ? 'companies.already_invited' : undefined
+  }
+  const errors = emails.flatMap((email, index) => {
+    const code = codeOf(email)
+
+    return code ? [{ pointer: `/items/${index}/email`, code }] : []
+  })
+  const [first] = errors
+  if (first) throw new CompaniesError(first.code, { errors })
+}

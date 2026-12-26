@@ -17,6 +17,7 @@ export const auditEvents = sqliteTable(
     action: text().notNull(),
     targetType: text({ enum: ['company', 'unit', 'member'] }).notNull(),
     // The company's id, the unit's, or the user id of a person: their member row is deleted when they leave.
+    // Someone only invited has no user: it is the id of their invitation.
     targetId: text().notNull(),
     // JSON of the domain's `auditChanges` and `auditConsequences`.
     changes: text().notNull().default('[]'),

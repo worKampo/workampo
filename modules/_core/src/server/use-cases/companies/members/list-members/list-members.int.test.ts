@@ -31,6 +31,8 @@ describe('the people of the company', () => {
     expect(page.total).toBe(5)
     expect(roleCounts(page)).toEqual({ owner: 1, admin: 2, member: 1, viewer: 1, none: 0 })
     expect(rowOf(page, owner)).toEqual({
+      id: owner.userId,
+      type: 'member',
       userId: owner.userId,
       name: 'Ana',
       email: expect.stringContaining('@'),
@@ -39,7 +41,9 @@ describe('the people of the company', () => {
         roleKey: 'owner',
         unit: { id: company.id, name: 'Northwind Logistics', isRoot: true },
       },
+      status: 'active',
       accesses: 1,
+      invitation: null,
     })
   })
 

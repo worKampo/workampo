@@ -9,7 +9,7 @@ import type { CompanyVariables } from '../../require-member.middleware'
 
 type Company = CompanyVariables['company']
 
-// The people of the company as the caller may see them: with the accesses inside the caller's branches and nothing of
+// The people of the company, and those with an open invitation, as the caller may see them: with the accesses inside the caller's branches and nothing of
 // the others, not even that they exist. Whoever sees the whole company sees also who has no active access.
 export async function listMembers(
   env: GlobalDbEnv,
@@ -19,7 +19,7 @@ export async function listMembers(
   const branches = branchesOf(access, coreModule.actions['core.members.view'])
   if (branches.length === 0) throw new CompaniesError('companies.forbidden')
   const everyone = branches.some(isRootPath)
-  const { rows, total, byRole } = await (await membersListRepo(env, shardId)).page({
+  const { rows, total, byRole, byState } = await (await membersListRepo(env, shardId)).page({
     tenantId,
     branches,
     everyone,
@@ -27,13 +27,41 @@ export async function listMembers(
   })
 
   return {
-    members: rows.map(({ roleKey, unitId, unitName, held, ...person }) => {
+    members: rows.map((row) => {
+      const { id, state, name, email, avatarKey, roleKey, unitId, unitName, held } = row
+      const isInvited = state === 'invited'
       const isRoot = unitId === tenantId
       const unit = { id: unitId, name: isRoot ? company.name : unitName, isRoot }
 
-      return { ...person, access: roleKey === null ? null : { roleKey, unit }, accesses: held ?? 0 }
+      return {
+        id,
+        type: isInvited ? ('invitation' as const) : ('member' as const),
+        userId: isInvited ? null : id,
+        name,
+        email,
+        avatarKey,
+        status: state,
+        access: roleKey === null ? null : { roleKey, unit },
+        accesses: held ?? 0,
+        invitation: isInvited ? invitationOf(row) : null,
+      }
     }),
     total,
     byRole,
+    byState,
   }
+}
+
+function invitationOf({
+  expiresAt,
+  invitedBy,
+  inviterName,
+}: {
+  expiresAt: string | null
+  invitedBy: string | null
+  inviterName: string | null
+}) {
+  const inviter = invitedBy !== null && inviterName !== null
+
+  return { expiresAt, invitedBy: inviter ? { userId: invitedBy, name: inviterName } : null }
 }
