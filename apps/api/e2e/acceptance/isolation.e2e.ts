@@ -10,6 +10,7 @@ import {
   snapshot,
   unitsApi,
 } from '../../../../modules/_core/e2e/acceptance/api/units/units.units-api.test-support'
+import { answerOf } from './answers.test-support'
 
 // The app's module reads this define of wrangler.jsonc when it loads; outside the bundle it is unset.
 Object.assign(globalThis, { __ALLOW_FAKE_IDENTITY__: false })
@@ -26,26 +27,6 @@ const tenantRoutes = [
 ]
 
 const random = () => crypto.randomUUID().slice(0, 8)
-
-type Answer = { status: number; body: string; headers: [string, string][] }
-
-// What a caller can compare: status, body and headers, without the ones that change per response.
-async function answerOf(
-  api: APIRequestContext,
-  { method, path }: { method: string; path: string },
-): Promise<Answer> {
-  const response = await api.fetch(path, {
-    method,
-    ...(method !== 'GET' && method !== 'HEAD' && { data: {} }),
-  })
-  const headers = response
-    .headersArray()
-    .map(({ name, value }): [string, string] => [name.toLowerCase(), value])
-    .filter(([name]) => !['date', 'cf-ray', 'x-app-version'].includes(name))
-    .sort(([a], [b]) => a.localeCompare(b))
-
-  return { status: response.status(), body: await response.text(), headers }
-}
 
 async function signedIn(email = newEmail()) {
   const api = await request.newContext({
@@ -220,7 +201,16 @@ test('@id:companies-74-21 an admin only of Sede Norte gets nobody of Sede Sur, A
   const isViewWrite = ({ method, path }: { method: string; path: string }) =>
     viewWrites.includes(`${method} ${path}`)
   expect(allWrites.filter(isViewWrite), 'a views route is gone').toHaveLength(viewWrites.length)
-  const writes = allWrites.filter((route) => !isViewWrite(route))
+  // Ticket #411: those of the invitations answer an outside branch as if there were nothing, not with the 403. They are
+  // named one by one, and asked in their own test below.
+  const invitationWrites = [
+    'POST /api/t/:slug/invitations',
+    'POST /api/t/:slug/invitations/:id/renew',
+    'POST /api/t/:slug/invitations/:id/cancel',
+  ]
+  const writes = allWrites.filter(
+    (route) => !isViewWrite(route) && !invitationWrites.includes(`${route.method} ${route.path}`),
+  )
   const validBody = (
     route: { method: string; path: string },
     {

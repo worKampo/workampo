@@ -10,7 +10,7 @@ export type ListColumn = {
 // Empty values (NULL or '') last in both directions, then the value, then `id` to break ties.
 export function listOrderBy(
   sort: string,
-  { columns, id }: { columns: Record<string, ListColumn>; id: SQLiteColumn },
+  { columns, id }: { columns: Record<string, ListColumn>; id: SQLiteColumn | SQL },
 ): SQL[] {
   const descending = sort.startsWith('-')
   const name = descending ? sort.slice(1) : sort

@@ -49,6 +49,7 @@ describe('the summary of a person', () => {
       email: await memberEmail(company, aisha.userId),
       status: 'active',
       joinedAt: expect.any(String),
+      invitedBy: null,
       roles: [
         { roleKey: 'viewer', unit: { id: company.id, name: company.name, isRoot: true } },
         { roleKey: 'member', unit: { id: tree.finanzas.id, name: 'Finanzas', isRoot: false } },

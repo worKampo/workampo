@@ -17,12 +17,16 @@ export const listMembersRoute = new Hono<
     if (!result.success) throw new CompaniesError('companies.invalid_request')
   }),
   async (c) => {
-    const { members, total, byRole } = await listMembers(c.env, {
+    const { members, total, byRole, byState } = await listMembers(c.env, {
       company: c.var.company,
       access: c.var.access,
       query: c.req.valid('query'),
     })
 
-    return c.json({ items: members, total, counts: listCounts(membersList, { role: byRole }) })
+    return c.json({
+      items: members,
+      total,
+      counts: listCounts(membersList, { role: byRole, state: byState }),
+    })
   },
 )

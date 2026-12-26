@@ -74,6 +74,9 @@
   "events": {
     "company_created": "Creó la empresa",
     "owner_assigned": "Asignó el propietario",
+    "member_invited": "Invitó",
+    "invitation_renewed": "Renovó la invitación",
+    "invitation_cancelled": "Canceló la invitación",
     "unit_created": "Creó la unidad",
     "unit_renamed": "Renombró la unidad",
     "unit_kind_changed": "Cambió el tipo de la unidad",

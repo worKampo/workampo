@@ -1,5 +1,6 @@
 import { type SQL, sql } from 'drizzle-orm'
 import { units } from '#server/db/schema/shard.d1'
+import { invitations } from '#server/db/schema/shard-invitations.d1'
 import { isLastChange } from '../../../_shared/_repo/audit-event.d1.repo'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
 import { entryColumns, memberColumns, oneOf, parsed } from './history-page.d1.repo'
@@ -140,6 +141,15 @@ export async function historyRepo(env: { DB_GLOBAL: D1Database }, shardId: strin
         .select(memberColumns)
         .from(sql`core_members m`)
         .where(sql`m.tenant_id = ${tenantId} AND ${oneOf(sql`m.user_id`, userIds)}`),
+
+    // Who was invited, by the id of their invitation, whatever became of it.
+    invited: ({ tenantId, ids }: { tenantId: string; ids: readonly string[] }) =>
+      db
+        .select({ id: invitations.id, email: invitations.email })
+        .from(invitations)
+        .where(
+          sql`${invitations.tenantId} = ${tenantId} AND ${oneOf(sql`${invitations.id}`, ids)}`,
+        ),
 
     // The names of today, for a unit an entry names without having touched it.
     unitNames: ({ tenantId, ids }: { tenantId: string; ids: readonly string[] }) =>

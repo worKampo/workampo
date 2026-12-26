@@ -120,6 +120,20 @@
       "when": 1798194936871,
       "tag": "0016_create_view_last",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1798283565784,
+      "tag": "0017_create_invitation",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1798283573068,
+      "tag": "0018_create_invitation_access",
+      "breakpoints": true
     }
   ]
 }
