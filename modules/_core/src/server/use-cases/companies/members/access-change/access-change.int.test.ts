@@ -8,8 +8,8 @@ import { removeAccess } from '../remove-access/remove-access.logic'
 
 // Ticket #593: what giving, changing and removing an access share. An admin of a branch manages accesses only
 // inside it (74-3); each call reads the shard once (giving and changing also the membership in DB_GLOBAL, #594),
-// writes the main role in DB_GLOBAL before the shard when the access is on the root, and stays within its four
-// calls (six with requireMember's two).
+// counts the change once for the company's limit (#413) and writes the main role in DB_GLOBAL before the shard when
+// the access is on the root.
 
 describe('an admin of a branch and accesses', () => {
   it('@id:companies-74-3 an admin of Sede Norte gives, changes and removes accesses inside Sede Norte, and not in Sede Sur nor Finanzas', async () => {
@@ -139,7 +139,7 @@ describe('a change that meets another one between its read and its write', () =>
     })
 
     await removeAccess(dbs, unit)
-    expect(calls).toEqual(['shard', 'shard', 'shard', 'shard'])
+    expect(calls).toEqual(['shard', 'global', 'shard', 'shard', 'shard'])
     expect((await accessesOf(company, marta.memberId)).map((row) => row.unit_id)).not.toContain(
       tree.almacenNorte.id,
     )
@@ -147,7 +147,7 @@ describe('a change that meets another one between its read and its write', () =>
 })
 
 describe('the calls and the order between the two databases', () => {
-  it('on the root: the reads, the main role in DB_GLOBAL, then the shard write; four calls, three to remove', async () => {
+  it('on the root: the reads, the count for the limit, the main role in DB_GLOBAL, then the shard write', async () => {
     const { company, luis, asOwner } = await northwindWithPeople()
 
     const runs: [(dbs: typeof env) => Promise<unknown>, string[]][] = [
@@ -159,7 +159,7 @@ describe('the calls and the order between the two databases', () => {
             unitId: company.id,
             roleKey: 'viewer',
           }),
-        ['shard', 'global', 'global', 'shard'],
+        ['shard', 'global', 'global', 'global', 'shard'],
       ],
       [
         (dbs) =>
@@ -169,12 +169,12 @@ describe('the calls and the order between the two databases', () => {
             unitId: company.id,
             roleKey: 'admin',
           }),
-        ['shard', 'global', 'global', 'shard'],
+        ['shard', 'global', 'global', 'global', 'shard'],
       ],
       [
         (dbs) =>
           removeAccess(dbs, { company: asOwner, memberId: luis.memberId, unitId: company.id }),
-        ['shard', 'global', 'shard'],
+        ['shard', 'global', 'global', 'shard'],
       ],
     ]
     for (const [run, expected] of runs) {
@@ -185,7 +185,7 @@ describe('the calls and the order between the two databases', () => {
     expect((await membershipOf(luis.memberId))?.main_role).toBeNull()
   })
 
-  it('below the root: the reads and the shard write, DB_GLOBAL only read', async () => {
+  it('below the root: the reads, the count for the limit and the shard write', async () => {
     const { tree, luis, asOwner } = await northwindWithPeople()
     const { calls, env: dbs } = recording()
 
@@ -196,7 +196,7 @@ describe('the calls and the order between the two databases', () => {
       roleKey: 'admin',
     })
 
-    expect(calls).toEqual(['shard', 'global', 'shard'])
+    expect(calls).toEqual(['shard', 'global', 'global', 'shard'])
   })
 
   it('a refused change reads once and writes nothing', async () => {

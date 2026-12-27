@@ -39,6 +39,8 @@ export async function personSummary(
     status,
     joinedAt: createdAt,
     invitedBy: inviter && seesInviter ? { userId: inviter.userId, name: inviter.name } : null,
+    // Whether a single access lets them in, also counting those the caller does not see: that one is not removed (#413).
+    hasOneAccess: roles.length === 1,
     // The whole company first, then by the name of the unit.
     roles: seen
       .map(({ roleKey, unitId, unitName }) => {

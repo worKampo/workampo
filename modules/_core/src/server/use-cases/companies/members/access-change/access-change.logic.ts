@@ -5,25 +5,28 @@ import {
   checkAccessChange,
 } from '#domain/companies/permissions/access-change/access-change'
 import type { MemberAccess } from '#domain/companies/permissions/can/can'
-import { isRootPath } from '#domain/companies/units/unit-tree/unit-tree'
+import type { AuditActor, PastChange } from '../../../_shared/_repo/audit-event.d1.repo'
+import type { ChangeLimit } from '../../../_shared/rate-limit/company-change/company-change'
 import { accessTargetRepo } from '../../_repo/members/access-target.d1.repo'
-import { assignmentWritesRepo } from '../../_repo/members/assignment-writes.d1.repo'
+import type { Role } from '../../_repo/members/assignment-writes.d1.repo'
 import { membershipWritesRepo } from '../../_repo/members/membership-writes.d1.repo'
 import { CompaniesError } from '../../errors'
-import { type Company, now } from '../../units/units.unit-scope.logic'
+import type { Company } from '../../units/units.unit-scope.logic'
 
-// What giving, changing and removing an access share (#593), for #413 to call: one read of the shard (giving and
-// changing also read the membership in DB_GLOBAL, #594), the rules of #74 before any write, then the copy of the
-// main role in DB_GLOBAL when the access is on the root (ADR-0072 point 9, companies-447-4), then the shard. At
-// most four calls; with requireMember's two, six (the reads and the write once more only when a concurrent change
-// met it).
+// What giving, changing and removing an access share (#593): one read of the shard (giving and changing also read the
+// membership in DB_GLOBAL, #594) and the rules of #74, before any write (access-change.write.logic.ts).
 
-// Who calls, as requireMember leaves it on the request, and their user, who stamps the writes.
-export type Caller = { company: Company; access: MemberAccess; userId: string }
+// Who calls, as requireMember leaves it on the request, their user and request, which stamp the writes, and how many
+// changes the company may make.
+export type Caller = { company: Company; access: MemberAccess; limit: ChangeLimit } & AuditActor
 
-export type AccessRequest = { company: Caller; memberId: string; unitId: string }
-
-type Role = 'owner' | 'admin' | 'member' | 'viewer'
+export type AccessRequest = {
+  company: Caller
+  memberId: string
+  unitId: string
+  // The change it undoes, with the role that change left: only while it is still so.
+  undoes?: (PastChange & { after: string | null }) | undefined
+}
 
 const OWNER = 'owner'
 
@@ -37,8 +40,9 @@ const isRole = (roleKey: string): roleKey is Role => ROLES.has(roleKey)
 
 export type Read = {
   target: AccessTarget
-  unit: { id: string; path: string }
-  held: { id: string; roleKey: string; unitPath: string } | undefined
+  userId: string
+  unit: { id: string; path: string; isActive: boolean }
+  held: { id: string; roleKey: Role; unitPath: string } | undefined
   // Whether nothing else would let the person in: no other access on a unit that is on, seen by the caller or not.
   isLast: boolean
 }
@@ -57,6 +61,7 @@ export async function readTarget(env: GlobalDbEnv, { company, memberId, unitId }
       isOwner: read.accesses.some((access) => access.roleKey === OWNER),
       status: read.member.status,
     },
+    userId: read.member.userId,
     unit: read.unit,
     held: held && { id: held.id, roleKey: held.roleKey, unitPath: held.unitPath },
     isLast: !read.accesses.some((access) => access.unitId !== unitId && access.isUnitActive),
@@ -84,10 +89,10 @@ export function decide(caller: Caller, change: AccessChange) {
 
 // The access the member must already hold on the unit to change or remove it. Without one, the rules still speak
 // first (own, owner, the owner role given, outside the branch), so nothing about the unit shows that they would
-// not; then not found.
+// not; then not found, or no longer as the change to undo left it.
 export function requireHeld(
-  caller: Caller,
-  { target, unit, held, given }: Omit<Read, 'isLast'> & { given?: string },
+  { company: caller, undoes }: AccessRequest,
+  { target, unit, held, given }: Pick<Read, 'target' | 'unit' | 'held'> & { given?: string },
 ) {
   if (held !== undefined) return held
   const access = { roleKey: '', unitPath: unit.path }
@@ -97,68 +102,16 @@ export function requireHeld(
       ? { kind: 'remove', target, access, isLast: false }
       : { kind: 'change', target, access, roleKey: given },
   )
-  throw new CompaniesError('companies.not_found')
-}
-
-// The writes once the rules allowed the change: the main role first when the unit is the root, then the shard, on
-// the access the rules saw (changed or removed by its id) or a new one, and only while the unit is still where they
-// saw it. False when the shard wrote nothing because that access, that unit or the last access of the person changed
-// since the read; the main role then goes back to the one the shard holds.
-export async function write(
-  env: GlobalDbEnv,
-  change: AccessRequest & { read: Read; roleKey: Role | null },
-) {
-  const isRoot = isRootPath(change.read.unit.path)
-  if (isRoot) await copyMainRole(env, { ...change, mainRole: change.roleKey })
-  const wrote = await writeShard(env, change)
-  if (!wrote && isRoot) {
-    const { held } = await readTarget(env, change)
-    const mainRole = held && isRole(held.roleKey) ? held.roleKey : null
-    await copyMainRole(env, { ...change, mainRole })
-  }
-
-  return wrote
-}
-
-const copyMainRole = (
-  env: GlobalDbEnv,
-  { company, memberId, mainRole }: AccessRequest & { mainRole: Role | null },
-) =>
-  membershipWritesRepo(env).setMainRole({
-    id: memberId,
-    tenantId: company.company.tenantId,
-    mainRole,
-    at: now(),
-    by: company.userId,
-  })
-
-async function writeShard(
-  env: GlobalDbEnv,
-  {
-    company,
-    memberId,
-    read: { unit, held },
-    roleKey,
-  }: AccessRequest & { read: Read; roleKey: Role | null },
-) {
-  const { tenantId, shardId } = company.company
-  const at = now()
-  const shard = await assignmentWritesRepo(env, shardId)
-  const unitPath = unit.path
-  if (held === undefined)
-    return (
-      roleKey !== null &&
-      shard.upsert({ tenantId, memberId, unitId: unit.id, unitPath, roleKey, at })
-    )
-  if (roleKey === null) return shard.remove({ tenantId, id: held.id, unitPath })
-  if (held.roleKey === roleKey) return true
-  return shard.change({ tenantId, id: held.id, unitPath, roleKey, at })
+  throw new CompaniesError(undoes ? 'companies.change_superseded' : 'companies.not_found')
 }
 
 // A change whose write found the access or the unit changed since its read is read and decided once more; after
 // that, as if what it was asked about did not exist.
-export async function retried(attempt: () => Promise<boolean>) {
-  for (let left = ATTEMPTS; left > 0; left--) if (await attempt()) return
+export async function retried<T>(attempt: (isFirst: boolean) => Promise<T | false>): Promise<T> {
+  for (let count = 0; count < ATTEMPTS; count++) {
+    const done = await attempt(count === 0)
+    if (done !== false) return done
+  }
   throw new CompaniesError('companies.not_found')
 }
 

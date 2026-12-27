@@ -1,5 +1,12 @@
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
-import { entryText, personText, type T, targetText, unitText } from '../../_shared/history-names'
+import {
+  entryText,
+  personText,
+  type T,
+  targetText,
+  unitText,
+  whereText,
+} from '../../_shared/history-names'
 
 type Value = HistoryEntry['changes'][number]['after']
 
@@ -10,9 +17,48 @@ const textOf = (t: T, value: Value): string => {
   return 'userId' in value ? personText(t, value) : unitText(t, value)
 }
 
+const ACCESS_SENTENCES = {
+  'core.members.access_given': 'record.sentences.access_given',
+  'core.members.access_changed': 'record.sentences.access_changed',
+  'core.members.access_removed': 'record.sentences.access_removed',
+} as const
+
+const isAccess = (action: string): action is keyof typeof ACCESS_SENTENCES =>
+  Object.hasOwn(ACCESS_SENTENCES, action)
+
+// The role a person got, changed or lost in a unit, or has again (or no longer) once it is undone.
+function accessSentence(
+  t: T,
+  { action, entry }: { action: keyof typeof ACCESS_SENTENCES; entry: HistoryEntry },
+): string {
+  const { target, changes, undoes, units } = entry
+  const role = changes.find(({ field }) => field === 'role')
+  const nameOf = (value: Value = null) =>
+    typeof value === 'string'
+      ? t(`companies:shell.roles.${value}`, { defaultValue: value })
+      : textOf(t, value)
+  const before = nameOf(role?.before)
+  const after = nameOf(role?.after)
+  const about = { person: targetText(t, target), unit: whereText(t, units).first }
+  if (!undoes)
+    return t(ACCESS_SENTENCES[action], {
+      ...about,
+      before,
+      after,
+      role: action === 'core.members.access_removed' ? before : after,
+    })
+  const author = personText(t, undoes.actor)
+
+  return role?.after
+    ? t('record.sentences.undone_access_role', { ...about, author, role: after })
+    : t('record.sentences.undone_access_none', { ...about, author })
+}
+
 // «Qué pasó», in one sentence that says it all without the rest of the record. An action with none of its own says the
 // action, about what.
-export function sentenceOf(t: T, { action, target, changes, undoes }: HistoryEntry): string {
+export function sentenceOf(t: T, entry: HistoryEntry): string {
+  const { action, target, changes, undoes } = entry
+  if (isAccess(action)) return accessSentence(t, { action, entry })
   const change = (name: string) => changes.find(({ field }) => field === name)
   const before = (name: string) => textOf(t, change(name)?.before ?? null)
   const after = (name: string) => textOf(t, change(name)?.after ?? null)

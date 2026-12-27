@@ -50,6 +50,7 @@ describe('the summary of a person', () => {
       status: 'active',
       joinedAt: expect.any(String),
       invitedBy: null,
+      hasOneAccess: false,
       roles: [
         { roleKey: 'viewer', unit: { id: company.id, name: company.name, isRoot: true } },
         { roleKey: 'member', unit: { id: tree.finanzas.id, name: 'Finanzas', isRoot: false } },
@@ -70,10 +71,12 @@ describe('the summary of a person', () => {
 
     const summary = await (await ask({ token: owner.token, company }, userId)).json<{
       status: string
+      hasOneAccess: boolean
       roles: { roleKey: string }[]
     }>()
 
     expect(summary.status).toBe('suspended')
+    expect(summary.hasOneAccess).toBe(true)
     expect(summary.roles.map((role) => role.roleKey)).toEqual(['viewer'])
   })
 
@@ -145,6 +148,8 @@ describe('the summary of a person, asked by an administrator of only Sede Norte'
     expect(await response.json()).toMatchObject({
       name: 'Aisha Bello',
       email: await memberEmail(company, aisha.userId),
+      // The others are not shown, but they count.
+      hasOneAccess: false,
       roles: [
         {
           roleKey: 'member',

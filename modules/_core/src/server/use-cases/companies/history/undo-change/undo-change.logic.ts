@@ -6,10 +6,11 @@ import { type coreAuditEvents, coreModule } from '#module'
 import type { PastChange } from '../../../_shared/_repo/audit-event.d1.repo'
 import { pastChangeRepo } from '../../_repo/history/past-change.d1.repo'
 import { CompaniesError } from '../../errors'
+import { undoAccessChange } from '../../members/access-change/access-change.undo.logic'
 import { type UpdateUnit, writeUnit } from '../../units/update-unit/update-unit.logic'
 
 type Asked = Omit<UpdateUnit, 'input'>
-type Change = PastChange & { changes: AuditChange[] }
+type Change = PastChange & { changes: AuditChange[]; unitId: string | null }
 type Undo = (
   env: GlobalDbEnv,
   asked: { by: Omit<Asked, 'id'>; change: Change },
@@ -31,9 +32,15 @@ const unitField =
     })
   }
 
+const access: Undo = (env, { by: { by, ...caller }, change }) =>
+  undoAccessChange(env, { company: { ...caller, ...by }, change })
+
 // What undoes each change: the same edit that makes it, with the value it replaced. One for each event that says it can
 // be undone (module.ts), no more and no fewer.
 const UNDO: Record<UndoableKey<typeof coreAuditEvents>, Undo> = {
+  'core.members.access_given': access,
+  'core.members.access_changed': access,
+  'core.members.access_removed': access,
   'core.units.renamed': unitField('name'),
   'core.units.kind_changed': unitField('kind'),
 }

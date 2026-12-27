@@ -1,16 +1,17 @@
 import { env } from 'cloudflare:workers'
-import { asCaller } from '../../units/units.shard.test-support'
+import { ampleLimit, asCaller, byUser } from '../../units/units.shard.test-support'
 import type { Company } from '../../units/units.test-support'
 import type { Caller } from '../access-change/access-change.logic'
 
-// Tickets #593 and #594: the logic of giving, changing and removing accesses and of removing a member, which no
-// route calls yet (#413 and #414 will), and the rows of both databases its tests read.
+// Tickets #593 and #594: the logic of giving, changing and removing accesses, called without its routes, and of
+// removing a member, which no route calls yet (#414 will), and the rows of both databases its tests read.
 
 // The company as the logic receives it, called by `person`: what requireMember leaves on the request, and the
 // person's user, who stamps the writes.
 export const as = async (company: Company, person: { userId: string }): Promise<Caller> => ({
   ...(await asCaller(company, person.userId)),
-  userId: person.userId,
+  ...byUser(person.userId),
+  limit: ampleLimit,
 })
 
 // The member's accesses in the shard, by unit, each with its role and when it was created.

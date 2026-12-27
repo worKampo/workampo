@@ -9,7 +9,7 @@ import { sentenceOf } from './record.sentence'
 let t: TFunction<'history'>
 beforeAll(async () => {
   await initI18n(['es-ES'])
-  await i18next.loadNamespaces('history')
+  await i18next.loadNamespaces(['history', 'companies'])
   t = i18next.getFixedT(null, 'history')
 })
 
@@ -70,9 +70,58 @@ describe('what happened, in a sentence', () => {
   })
 })
 
-describe('what an undo did, in a sentence', () => {
-  const undoes = { id: 'e0', actor: { userId: 'u-Marc', name: 'Marc Puig', state: 'member' } }
+const undoes = { id: 'e0', actor: { userId: 'u-Marc', name: 'Marc Puig', state: 'member' } }
 
+describe('the access of a person, in a sentence', () => {
+  const target = { type: 'member', userId: 'u', name: 'Ana Ruiz', state: 'member' }
+  const access = { target, units: [SEDE] }
+  const role = (before: string | null, after: string | null) => [
+    { ...change('role', { before, after }), type: 'role' },
+  ]
+
+  it.each([
+    ['given', role(null, 'viewer'), 'Dio acceso a Ana Ruiz como Lector en Sede Sur.'],
+    [
+      'changed',
+      role('member', 'admin'),
+      'Cambió el rol de Ana Ruiz en Sede Sur de Miembro a Administrador.',
+    ],
+    ['removed', role('member', null), 'Quitó a Ana Ruiz el acceso de Miembro en Sede Sur.'],
+  ])('@id:companies-413-6 %s', (action, ...[changes, sentence]) => {
+    expect(said({ ...access, action: `core.members.access_${action}`, changes })).toBe(sentence)
+  })
+
+  it.each([
+    [
+      'given',
+      role('viewer', null),
+      'Deshizo un cambio de Marc Puig: Ana Ruiz ya no tiene acceso en Sede Sur.',
+    ],
+    [
+      'changed',
+      role('admin', 'member'),
+      'Deshizo un cambio de Marc Puig: Ana Ruiz vuelve a ser Miembro en Sede Sur.',
+    ],
+    [
+      'removed',
+      role(null, 'member'),
+      'Deshizo un cambio de Marc Puig: Ana Ruiz vuelve a ser Miembro en Sede Sur.',
+    ],
+  ])('@id:companies-413-8 %s, undone', (action, ...[changes, sentence]) => {
+    expect(said({ ...access, action: `core.members.access_${action}`, changes, undoes })).toBe(
+      sentence,
+    )
+  })
+
+  it('names the whole company as such', () => {
+    const changes = role(null, 'viewer')
+    expect(said({ ...access, units: [ROOT], action: 'core.members.access_given', changes })).toBe(
+      'Dio acceso a Ana Ruiz como Lector en Toda la empresa.',
+    )
+  })
+})
+
+describe('what an undo did, in a sentence', () => {
   it.each([
     [
       'core.units.renamed',

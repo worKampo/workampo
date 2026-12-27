@@ -1,112 +1,144 @@
-import { and, eq, ne, notInArray, sql } from 'drizzle-orm'
+import { newId } from '@workampo/server/crypto/uuid'
+import { and, eq, ne, sql } from 'drizzle-orm'
+import { pathIds } from '#domain/companies/units/unit-tree/unit-tree'
+import { coreAuditEvents } from '#module'
 import { assignments, members, units } from '#server/db/schema/shard.d1'
+import {
+  type AuditActor,
+  isLastChange,
+  type PastChange,
+  rowExists,
+  selectRow,
+  writeTellingEntries,
+} from '../../../_shared/_repo/audit-event.d1.repo'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
 
-type AccessKey = { tenantId: string; memberId: string; unitId: string }
-
-type AccessId = { tenantId: string; id: string }
-
-type Role = typeof assignments.$inferSelect.roleKey
+export type Role = typeof assignments.$inferSelect.roleKey
 
 const OWNER: Role = 'owner'
 
-// The writes of a member's accesses in the shard, with no rule of who may write them (#593 and #594 bring it).
-// One access per person and unit (E11). Every write stays inside its company and says whether it wrote. Giving,
-// changing and removing never touch an owner's access, even if ownership changed after the rules read it (#593):
-// only passing the ownership does. With `unitPath`, they write only while the unit is still where the rules saw it,
-// so a unit moved out of the caller's branch meanwhile is left alone. Giving and changing write only while the
-// member is active (#594): an access given to someone leaving would outlive the cleanup. Removing leaves them another
-// access on a unit that is on (#413): of two removals at once, the second writes nothing.
+const EVENTS = {
+  given: coreAuditEvents['core.members.access_given'],
+  changed: coreAuditEvents['core.members.access_changed'],
+  removed: coreAuditEvents['core.members.access_removed'],
+}
+
+// What changes the access of a person in a unit, so any of them is a later change of the others' datum.
+export const ACCESS_ACTIONS = Object.values(EVENTS).map(({ key }) => key)
+
+type AccessWrite = {
+  tenantId: string
+  person: { memberId: string; userId: string }
+  unit: { id: string; path: string }
+  // The access they had there when the rules read it, and the role it is left with; null for none.
+  from: { id: string; roleKey: Role } | null
+  to: Role | null
+  at: string
+  by: AuditActor
+  undoes?: PastChange | undefined
+}
+
+// The write of a member's access in the shard, with no rule of who may write it. One access per person and unit (E11).
 export async function assignmentWritesRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {
   const db = await shardClient(env, shardId)
 
-  // The access's unit still lies at `unitPath`, in the company.
-  const unitStillAt = (tenantId: string, unitPath: string | undefined) =>
-    unitPath === undefined
-      ? undefined
-      : sql`exists (select 1 from ${units} where ${units.tenantId} = ${tenantId} and ${units.id} = ${assignments.unitId} and ${units.path} = ${unitPath})`
-
-  // The access's member is active, in the company.
-  const memberActive = (tenantId: string) =>
-    sql`exists (select 1 from ${members} where ${members.tenantId} = ${tenantId} and ${members.id} = ${assignments.memberId} and ${members.status} = 'active')`
-
-  // The access's member has another one, on a unit that is on.
-  const hasAnother = (tenantId: string) =>
-    sql`exists (select 1 from core_assignments other join core_units u on u.id = other.unit_id and u.tenant_id = other.tenant_id and u.is_active = 1
-      where other.tenant_id = ${tenantId} and other.member_id = ${assignments.memberId} and other.id <> ${assignments.id})`
-
   return {
-    // Gives the member `roleKey` on the unit, or changes the role of the one access they have there: the role and
-    // when it was given move to the new ones and the row keeps its id. The same role again writes nothing, nor does
-    // a unit or a member of another company: the row is written only from the company's own unit and member.
-    upsert: async ({
-      tenantId,
-      memberId,
-      unitId,
-      unitPath,
-      roleKey,
-      at,
-    }: AccessKey & { unitPath?: string; roleKey: Role; at: string }) =>
-      (
-        await db
-          .insert(assignments)
-          // In the table's column order: id, tenant_id, member_id, role_key, unit_id, created_at.
-          .select(
-            sql`select ${crypto.randomUUID()}, ${units.tenantId}, ${members.id}, ${roleKey}, ${units.id}, ${at}
-              from ${units} inner join ${members} on ${members.tenantId} = ${units.tenantId}
-              where ${units.tenantId} = ${tenantId} and ${units.id} = ${unitId} and ${members.id} = ${memberId}
-              and ${members.status} = 'active'
-              ${unitPath === undefined ? sql`` : sql`and ${units.path} = ${unitPath}`}`,
-          )
-          .onConflictDoUpdate({
-            target: [assignments.tenantId, assignments.memberId, assignments.unitId],
-            set: { roleKey, createdAt: at },
-            setWhere: notInArray(assignments.roleKey, [roleKey, OWNER]),
-          })
-          .returning({ id: assignments.id })
-      ).length > 0,
+    // Gives, changes or removes the access, with its entry in the history, only while everything is as the rules saw it:
+    // the access they had (or none), and the unit in the same place, so one moved out of the caller's branch meanwhile
+    // is left alone. Never an owner's access: only passing the ownership touches it. Giving and changing need the member
+    // active (#594): an access given to someone leaving would outlive the cleanup. Removing leaves them another access
+    // on a unit that is on (#413): of two removals at once, the second writes nothing. With `undoes`, only while that
+    // is the last change of the access. The entry it left, or none when it wrote nothing.
+    write: async (change: AccessWrite) => {
+      const { tenantId, person, unit, from, to, at, by, undoes } = change
+      const id = newId()
+      const isWritten = sql`EXISTS (SELECT 1 FROM core_audit_events e WHERE e.id = ${id} AND e.tenant_id = ${tenantId})`
+      const allowed = from ? holds(change, from) : isFree(change)
+      const { written } = await writeTellingEntries(db, {
+        change: [statementOf(change)],
+        entries: [
+          {
+            id,
+            undoesId: undoes?.id,
+            tenantId,
+            event: eventOf(change),
+            targetId: person.userId,
+            changes: changesOf(change),
+            consequences: consequencesOf(change),
+            units: { direct: [unit.id], above: pathIds(unit.path) },
+            when: undoes ? sql`${allowed} AND ${isLastChange({ ...undoes, tenantId })}` : allowed,
+            by,
+            at,
+          },
+        ],
+      })
 
-    // Changes the role of the access `id`, the one the rules saw, to `roleKey`: never inserts, so an access removed
-    // meanwhile is not given back. The same role again writes nothing.
-    change: async ({
-      tenantId,
-      id,
-      unitPath,
-      roleKey,
-      at,
-    }: AccessId & { unitPath?: string; roleKey: Role; at: string }) =>
-      (
-        await db
-          .update(assignments)
-          .set({ roleKey, createdAt: at })
-          .where(
-            and(
-              eq(assignments.tenantId, tenantId),
-              eq(assignments.id, id),
-              notInArray(assignments.roleKey, [roleKey, OWNER]),
-              unitStillAt(tenantId, unitPath),
-              memberActive(tenantId),
-            ),
-          )
-          .returning({ id: assignments.id })
-      ).length > 0,
+      return written
 
-    // Removes the access `id`, the one the rules saw, unless it is an owner's: an access given again meanwhile is
-    // another row and stays.
-    remove: async ({ tenantId, id, unitPath }: AccessId & { unitPath?: string }) =>
-      (
-        await db
-          .delete(assignments)
-          .where(
-            and(
-              eq(assignments.tenantId, tenantId),
-              eq(assignments.id, id),
-              ne(assignments.roleKey, OWNER),
-              unitStillAt(tenantId, unitPath),
-              hasAnother(tenantId),
-            ),
-          )
-          .returning({ id: assignments.id })
-      ).length > 0,
+      // The entry goes in first, on the conditions; the access then only looks for it.
+      function statementOf({ person: { memberId } }: AccessWrite) {
+        if (from === null)
+          return db
+            .insert(assignments)
+            .select(
+              sql`${selectRow(assignments, { id: newId(), tenantId, memberId, roleKey: to, unitId: unit.id, createdAt: at })} WHERE ${isWritten}`,
+            )
+        const held = and(eq(assignments.id, from.id), eq(assignments.tenantId, tenantId), isWritten)
+
+        return to === null
+          ? db.delete(assignments).where(held)
+          : db.update(assignments).set({ roleKey: to, createdAt: at }).where(held)
+      }
+    },
   }
+}
+
+// They still hold that access, and it can be changed or removed.
+const holds = ({ tenantId, unit, to }: AccessWrite, from: { id: string; roleKey: Role }) =>
+  rowExists(
+    assignments,
+    and(
+      eq(assignments.id, from.id),
+      eq(assignments.tenantId, tenantId),
+      eq(assignments.roleKey, from.roleKey),
+      ne(assignments.roleKey, OWNER),
+      sql`EXISTS (SELECT 1 FROM core_units u WHERE u.tenant_id = ${tenantId} AND u.id = ${assignments.unitId} AND u.path = ${unit.path})`,
+      to === null
+        ? sql`EXISTS (SELECT 1 FROM core_assignments other
+            JOIN core_units u ON u.id = other.unit_id AND u.tenant_id = other.tenant_id AND u.is_active = 1
+            WHERE other.tenant_id = ${tenantId} AND other.member_id = ${assignments.memberId} AND other.id <> ${assignments.id})`
+        : sql`EXISTS (SELECT 1 FROM core_members m WHERE m.tenant_id = ${tenantId} AND m.id = ${assignments.memberId} AND m.status = 'active')`,
+    ),
+  )
+
+// The person is active, the unit is on, both of the company, and they have no access there.
+const isFree = ({ tenantId, person: { memberId }, unit }: AccessWrite) =>
+  sql`${rowExists(members, and(eq(members.tenantId, tenantId), eq(members.id, memberId), eq(members.status, 'active')))}
+    AND ${rowExists(units, and(eq(units.tenantId, tenantId), eq(units.id, unit.id), eq(units.path, unit.path), eq(units.isActive, true)))}
+    AND NOT ${rowExists(assignments, and(eq(assignments.tenantId, tenantId), eq(assignments.memberId, memberId), eq(assignments.unitId, unit.id)))}`
+
+// An undo keeps the action of what it undoes (ADR-0098).
+function eventOf({ from, to, undoes }: AccessWrite) {
+  const undone = Object.values(EVENTS).find(({ key }) => key === undoes?.action)
+  if (undone) return undone
+  if (from === null) return EVENTS.given
+
+  return to === null ? EVENTS.removed : EVENTS.changed
+}
+
+function changesOf({ from, to, unit }: AccessWrite) {
+  const role = { field: 'role', type: 'role' as const, before: from?.roleKey ?? null, after: to }
+  // The unit of a role that changes is not a change: the entry names it as where it was.
+  if (from !== null && to !== null) return [role]
+  const place = { before: from && unit.id, after: to && unit.id }
+
+  return [role, { field: 'unit', type: 'unit' as const, ...place }]
+}
+
+function consequencesOf({ person: { userId }, from, to }: AccessWrite) {
+  if (from === null && to !== null) return [{ userId, effect: 'gains' as const, roleKey: to }]
+
+  return from !== null && to === null
+    ? [{ userId, effect: 'loses' as const, roleKey: from.roleKey }]
+    : []
 }

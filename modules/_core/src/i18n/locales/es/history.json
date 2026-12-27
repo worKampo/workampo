@@ -78,6 +78,9 @@
     "invitation_renewed": "Renovó la invitación",
     "invitation_cancelled": "Canceló la invitación",
     "invitation_accepted": "Aceptó la invitación",
+    "access_given": "Dio acceso",
+    "access_changed": "Cambió el rol",
+    "access_removed": "Quitó acceso",
     "unit_created": "Creó la unidad",
     "unit_renamed": "Renombró la unidad",
     "unit_kind_changed": "Cambió el tipo de la unidad",
@@ -88,7 +91,10 @@
   },
   "undone": {
     "unit_name": "Deshizo el cambio de nombre",
-    "unit_kind": "Deshizo el cambio de tipo"
+    "unit_kind": "Deshizo el cambio de tipo",
+    "access_given": "Deshizo dar un acceso",
+    "access_changed": "Deshizo un cambio de rol",
+    "access_removed": "Deshizo quitar un acceso"
   },
   "person": {
     "card": "Resumen de {{name}}",
@@ -124,6 +130,7 @@
       "owner": "Propietario",
       "member": "Persona",
       "role": "Rol",
+      "unit": "Dónde",
       "other": "Otro dato"
     },
     "statuses": {
@@ -134,6 +141,9 @@
     "sentences": {
       "company_created": "Creó la empresa {{company}}.",
       "owner_assigned": "{{person}} quedó como propietario de la empresa.",
+      "access_given": "Dio acceso a {{person}} como {{role}} en {{unit}}.",
+      "access_changed": "Cambió el rol de {{person}} en {{unit}} de {{before}} a {{after}}.",
+      "access_removed": "Quitó a {{person}} el acceso de {{role}} en {{unit}}.",
       "unit_created": "Creó la unidad {{unit}} ({{kind}}).",
       "unit_renamed": "Cambió el nombre de {{before}} a {{after}}.",
       "unit_kind_changed": "Cambió el tipo de {{unit}} de {{before}} a {{after}}.",
@@ -143,6 +153,8 @@
       "unit_reactivated": "Reactivó {{unit}}.",
       "undone_name": "Deshizo un cambio de {{person}}: el nombre vuelve a ser {{value}}.",
       "undone_kind": "Deshizo un cambio de {{person}}: {{unit}} vuelve a ser {{value}}.",
+      "undone_access_none": "Deshizo un cambio de {{author}}: {{person}} ya no tiene acceso en {{unit}}.",
+      "undone_access_role": "Deshizo un cambio de {{author}}: {{person}} vuelve a ser {{role}} en {{unit}}.",
       "other": "{{action}}: {{about}}."
     },
     "see_undone": "Ver el cambio que deshizo",

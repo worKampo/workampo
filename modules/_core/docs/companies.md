@@ -1406,6 +1406,78 @@ Rule: El último acceso de una persona no se quita
     Then ese acceso no se puede quitar
     And una petición que lo quita falla sin cambiar nada
 
+@issue(#413)
+Rule: Quien gestiona personas en una unidad da, cambia y quita ahí los accesos de los demás, y vale desde su siguiente petición
+# Quien no gestiona personas en ninguna unidad recibe siempre el mismo 403 `companies.forbidden`, pida lo que pida. No se da un acceso en una unidad desactivada. Los cambios de accesos de una empresa tienen su propio límite, aparte del de la estructura; repetir lo que ya hay no escribe nada ni cuenta.
+
+  @id:companies-413-1
+  Example: Dar otro acceso
+    Given "Ana" es Miembro en "Sede Norte"
+    When le doy acceso de Administrador en "Almacén Sur"
+    Then tiene los dos
+
+  @id:companies-413-2
+  Example: Un acceso repetido no se añade
+    Given "Ana" ya es Miembro en "Sede Norte"
+    When intento darle Miembro en "Sede Norte"
+    Then no se añade nada
+
+  @id:companies-413-13
+  Example: Otro rol donde ya tiene uno lo cambia
+    Given "Ana" es Miembro en "Sede Norte"
+    When le doy Administrador en "Sede Norte"
+    Then ese acceso pasa a Administrador, y "Ana" sigue con un solo acceso en "Sede Norte"
+
+  @id:companies-413-5
+  Example: Solo en mi rama y con mis roles
+    Given soy Administrador solo de "Sede Norte"
+    When doy un acceso
+    Then una petición fuera de mi rama responde 404, y una con un rol que no tengo ahí, 403
+
+  @id:companies-413-9
+  Example: Cambiar el rol de un acceso
+    Given "Ana" es Miembro en "Sede Norte"
+    When cambio el rol de ese acceso a Lector
+    Then se guarda al momento y queda en Empresa › Historial
+
+  @id:companies-413-10
+  Example: Los accesos de la Propietaria no se tocan
+    Given soy Administrador de toda la empresa
+    Then una petición que da, cambia o quita un acceso de la Propietaria responde 403
+
+  @id:companies-413-11
+  Example: Nadie cambia los suyos
+    Given soy Administrador
+    Then una petición que cambia mis propios accesos responde 403
+
+  @id:companies-413-12
+  Example: Un acceso fuera de mi rama
+    Given soy Administrador solo de "Sede Norte" y "Ana" tiene también un acceso en "Sede Sur"
+    Then una petición que cambia el de "Sede Sur" responde 404
+    And puedo quitarle el de "Sede Norte", porque no es el último que tiene
+
+  @id:companies-413-14
+  Example: Quitar un acceso vale al momento
+    Given le quito a "Ana" su único acceso de Administrador, y sigue como Miembro en otra unidad
+    Then su siguiente petición para gestionar personas responde 403, sin esperar a que vuelva a entrar
+
+@issue(#413)
+Rule: Dar, cambiar y quitar un acceso queda en el historial y se deshace desde su aviso
+# «Dio acceso», «Cambió el rol» y «Quitó acceso», con la persona, el rol y la unidad. Se deshacen con la operación común de deshacer (#662) y con los permisos de quien lo pide: también al deshacer, el último acceso no se quita. En Empresa › Historial no llevan «Deshacer»: devolver un acceso semanas después se hace a propósito, en la ficha.
+# Los tres son cambios del mismo dato, el acceso de esa persona en esa unidad: solo se deshace el último. Si después hubo otro, 409 `companies.change_superseded`.
+
+  @id:companies-413-6
+  Example: Cada cambio deja su entrada
+    Given doy, cambio o quito un acceso
+    Then queda en Empresa › Historial
+
+  @id:companies-413-8
+  Example: Deshacer devuelve el acceso
+    Given "Ana" tiene dos accesos y le quito uno
+    When pulso "Deshacer"
+    Then el acceso vuelve, con el rol que tenía
+    And el historial dice "Deshizo quitar un acceso"
+
 @issue(#593)
 Rule: Mi rol en Mis empresas es el de mi acceso en la empresa entera, y se pone al día al dar, cambiar o quitar ese acceso
 
@@ -2390,7 +2462,7 @@ Rule: La ficha de un cambio lleva a los demás cambios de esa persona y de esa u
 @issue(#662)
 Rule: Un cambio recién guardado se deshace desde su aviso
 # El aviso del guardado lleva «Deshacer», dura 8 segundos y no se va mientras se señala o tiene el foco; funciona aunque se haya cerrado la ficha. Los demás avisos de éxito siguen en 4.
-# Hoy lo llevan el nombre y el tipo de una unidad. Dar, cambiar o quitar un acceso se deshará solo desde el aviso, cuando exista (#413).
+# Lo llevan el nombre y el tipo de una unidad, y dar, cambiar o quitar un acceso (#413), que se deshace solo desde el aviso.
 # No pregunta antes, porque deshacer también se puede deshacer. Al deshacer sale «Cambio deshecho», sin otro «Deshacer», el campo muestra el valor y el foco vuelve a él si sigue en pantalla y no está ya en otro sitio.
 # Si falla: «No se ha podido deshacer. Vuelve a intentarlo.», con «Reintentar». Si el dato cambió después: «No se ha deshecho: ha cambiado después.», sin «Reintentar», y la vista se actualiza.
 

@@ -38,6 +38,7 @@ const ACTIONS = [
   'undo',
   'renew',
   'cancel',
+  'remove',
 ]
 const PARAM_EXCEPTIONS = [':slug', ':token', ':provider']
 const SEGMENT = /^([a-z0-9]+(-[a-z0-9]+)*|:[a-z][a-zA-Z]*)$/
@@ -81,6 +82,10 @@ const CREATE_BODIES: Record<string, unknown> = {
   },
   'POST /api/t/:slug/invitations': {
     items: [{ email: 'ana@northwind.example', roleKey: 'member', unitId: crypto.randomUUID() }],
+  },
+  'POST /api/t/:slug/people/:personId/accesses': {
+    unitId: crypto.randomUUID(),
+    roleKey: 'member',
   },
 }
 
