@@ -51,7 +51,7 @@ const latest = async () => within(await drawer()).findByRole('list', { name: 'Ú
 
 describe('who has the tab', () => {
   for (const role of ['owner', 'admin'])
-    it(`@id:companies-597-5 the ${role} of the company has it, third, after «Ficha»`, async () => {
+    it(`@id:companies-597-5 @id:companies-685-7 the ${role} of the company has it, third, after «Ficha»`, async () => {
       open({ role })
       await tab()
 
