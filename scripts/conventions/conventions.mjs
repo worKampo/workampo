@@ -24,6 +24,7 @@ import {
   privateComponentErrors,
   testFileLengthErrors,
 } from './file-rules/file-rules.mjs'
+import { htmlStripErrors, isHtmlStripScope } from './html-strip/html-strip.mjs'
 import {
   exportPatternErrors,
   moduleExportKeyErrors,
@@ -73,6 +74,10 @@ export function conventionErrors({ files, read, domains, pluralTables = [] }) {
     ...layerFolderErrors(files),
     ...selfImportErrors({ files, read }),
     ...tableNameErrors({ files, read, exceptions: pluralTables }),
+    // Apart from the rest: it also looks at the .astro and .js files.
+    ...files
+      .filter(isHtmlStripScope)
+      .flatMap((path) => htmlStripErrors({ path, text: read(path) })),
     ...scanned.flatMap((path) => {
       const text = read(path)
 
