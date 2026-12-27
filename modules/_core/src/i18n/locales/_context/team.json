@@ -52,7 +52,9 @@
     "repeated": "An error under the unit: it cannot be given.",
     "will_change": "Under the unit, when they have another role there: {{role}} is the one they have now, {{next}} the new one.",
     "will_be_covered": "Under the unit: an access they have in a unit above already gives the same or more.",
-    "given": "A toast; {{name}} is the person's first name."
+    "given": "A toast; {{name}} is the person's first name.",
+    "give_menu": "In the menu of a row: it opens the person's record with that block open.",
+    "out_of_view": "In a toast, after what was done and a full stop: the row is still shown although the filters would leave it out."
   },
   "states": {
     "_screen": "What a person or an invitation is in now: a small badge in the list and in the records.",

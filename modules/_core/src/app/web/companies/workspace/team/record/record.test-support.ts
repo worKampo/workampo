@@ -84,9 +84,16 @@ export function accessesApi({
   }
 }
 
-export async function openAccesses(options: Parameters<typeof accessesApi>[0]) {
+// `search`: what else the address asks of the list under the record.
+export async function openAccesses({
+  search = '',
+  ...options
+}: Parameters<typeof accessesApi>[0] & { search?: string }) {
   const { sent, answer } = accessesApi(options)
-  const rendered = renderApp({ path: '/c/northwind/team?member=u-Ana&pane=access', answer })
+  const rendered = renderApp({
+    path: `/c/northwind/team?member=u-Ana&pane=access${search}`,
+    answer,
+  })
   const record = within(await screen.findByRole('dialog', { name: 'Ana' }))
   await record.findByText('Dónde puede entrar y con qué rol.')
   await record.findAllByText(/^(Todo, también|En toda|Solo en|También en|Ya lo cubre)/)

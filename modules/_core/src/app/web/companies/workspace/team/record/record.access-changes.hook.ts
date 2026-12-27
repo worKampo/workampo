@@ -13,6 +13,12 @@ import type { AccessEditing } from './access-line/access-line'
 import type { Access } from './access-notes/access-notes'
 import type { GiveAccessChange } from './give-access/give-access'
 
+// What the list under the record does as an access changes. `done` says whether the row still answers to the list.
+export type RowChange = {
+  done: (accesses: Access[]) => boolean
+  undone: () => void
+}
+
 // The refusals that say by themselves why.
 const REASONS = [
   'companies:errors.forbidden',
@@ -27,7 +33,15 @@ const REASONS = [
 const firstWord = (text: string) => text.trim().split(/\s+/)[0] ?? text
 
 // What changing the accesses of a person sends and says: each one is saved at once, and its toast names who and where.
-export function useAccessChanges({ slug, member }: { slug: string; member: Member }) {
+export function useAccessChanges({
+  slug,
+  member,
+  startChange,
+}: {
+  slug: string
+  member: Member
+  startChange: () => RowChange
+}) {
   const { t } = useTranslation(['team', 'companies', 'api'])
   const units = useUnits(slug).data?.items ?? []
   const { mutateAsync } = useAccessChange({ slug, userId: member.userId })
@@ -46,33 +60,63 @@ export function useAccessChanges({ slug, member }: { slug: string; member: Membe
     return reason && t(reason)
   }
 
-  const saving = (change: AccessChange, saved: string): SavedChange => ({
-    send: () => mutateAsync(change),
-    saved,
-    failure,
-  })
+  // `after`: the accesses it leaves them with.
+  function saving(change: AccessChange, { saved, after }: { saved: string; after: Access[] }) {
+    let row: RowChange | undefined
+    const saving: SavedChange = {
+      async send() {
+        row = startChange()
+        const answer = await mutateAsync(change)
+
+        return { ...answer, note: row.done(after) ? undefined : t('access.out_of_view', { name }) }
+      },
+      saved,
+      failure,
+      onUndone: () => row?.undone(),
+    }
+
+    return saving
+  }
+  const othersThan = ({ unit }: Access) => member.roles.filter((held) => held.unit.id !== unit.id)
 
   const changes: AccessEditing & { give: GiveAccessChange } = {
     // Where they already have another role it is that access that changes, and its toast says so.
-    give({ unit, roleKey }, idempotencyKey) {
+    give(access, idempotencyKey) {
+      const { unit, roleKey } = access
       const isHeld = member.roles.some((held) => held.unit.id === unit.id)
 
       return saving(
         { kind: 'give', unitId: unit.id, roleKey, idempotencyKey },
-        t(isHeld ? 'access.changed' : 'access.given', {
-          name,
-          role: roleName(roleKey),
-          place: placeOf(unit),
-        }),
+        {
+          saved: t(isHeld ? 'access.changed' : 'access.given', {
+            name,
+            role: roleName(roleKey),
+            place: placeOf(unit),
+          }),
+          after: [...othersThan(access), access],
+        },
       )
     },
-    setRole: ({ unit }, roleKey) =>
+    setRole: (access, roleKey) =>
       saving(
-        { kind: 'change', unitId: unit.id, roleKey },
-        t('access.changed', { name, role: roleName(roleKey), place: placeOf(unit) }),
+        { kind: 'change', unitId: access.unit.id, roleKey },
+        {
+          saved: t('access.changed', {
+            name,
+            role: roleName(roleKey),
+            place: placeOf(access.unit),
+          }),
+          after: [...othersThan(access), { ...access, roleKey }],
+        },
       ),
-    remove: ({ unit }) =>
-      saving({ kind: 'remove', unitId: unit.id }, t('access.removed', { place: placeOf(unit) })),
+    remove: (access) =>
+      saving(
+        { kind: 'remove', unitId: access.unit.id },
+        {
+          saved: t('access.removed', { place: placeOf(access.unit) }),
+          after: othersThan(access),
+        },
+      ),
     onlyOne: member.hasOneAccess ? t('access.only_one') : undefined,
   }
 

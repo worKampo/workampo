@@ -8,7 +8,12 @@ import { useUndo } from '../undo.hook'
 
 // What a save answers: the entries it left in the history and, when it is kept written another way, the value. An API
 // older than this web (a rollback) answers no `changes`: it is saved all the same, with no «Deshacer».
-export type SavedDatum = { changes?: { id: string; action: string }[]; value?: string }
+export type SavedDatum = {
+  changes?: { id: string; action: string }[]
+  value?: string
+  // What else its toast says, known once it is saved.
+  note?: string | undefined
+}
 
 type ErrorKey = ReturnType<typeof errorKeyOf>
 
@@ -42,7 +47,7 @@ export function useSavedDatum(slug: string) {
       const change = answer.changes?.find(({ action }) => isUndoable(action))
       toast({
         tone: 'success',
-        text: saved,
+        text: answer.note ? `${saved}. ${answer.note}` : saved,
         ...(change && {
           action: { label: t('undo.action'), onAction: () => void undo(change.id, onUndone) },
         }),

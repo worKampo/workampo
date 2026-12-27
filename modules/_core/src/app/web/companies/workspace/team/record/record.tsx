@@ -18,6 +18,7 @@ import { useRecordTab } from '../../../../_shared/tabs/record-tab/record-tab.hoo
 import { LatestChanges } from '../../_shared/latest-changes/latest-changes'
 import { PersonAvatar } from '../../_shared/person-avatar'
 import { useGiving } from './give-access/give-access.hook'
+import type { RowChange } from './record.access-changes.hook'
 import { RecordFacts } from './record.facts'
 import { type AccessReader, MemberAccesses } from './record.member-accesses'
 
@@ -42,11 +43,16 @@ export function MemberRecord({
   slug,
   userId,
   row,
+  startsGiving,
+  startChange,
   onLost,
 }: {
   slug: string
   userId: string
   row: MemberRow | undefined
+  // Opened to give them an access: the block is open already.
+  startsGiving: boolean
+  startChange: () => RowChange
   onLost: () => void
 }) {
   const { t } = useTranslation('team')
@@ -58,7 +64,7 @@ export function MemberRecord({
   const role = company.data?.role
   const seesHistory = role === 'owner' || role === 'admin'
   const [tab, setTab] = useRecordTab(['general', 'access', ...(seesHistory ? ['history'] : [])])
-  const giving = useGiving()
+  const giving = useGiving({ startsOpen: startsGiving })
   const { data } = member
   const known = member.isMissing ? undefined : (data ?? row)
   const name = known && (known.name || known.email)
@@ -122,7 +128,13 @@ export function MemberRecord({
               )}
               {tab === 'general' && data && <RecordFacts slug={slug} member={data} />}
               {tab === 'access' && data && (
-                <MemberAccesses slug={slug} member={data} reader={reader} giving={giving} />
+                <MemberAccesses
+                  slug={slug}
+                  member={data}
+                  reader={reader}
+                  giving={giving}
+                  startChange={startChange}
+                />
               )}
             </Tabs>
           )}

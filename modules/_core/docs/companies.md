@@ -551,10 +551,11 @@ Rule: Un dato se copia junto a él, en su ficha o en la vista rápida del avatar
     Then su email queda en el portapapeles y sale el aviso "Email copiado"
 
   @id:companies-685-5
-  Example: La fila de una persona no tiene menú de acciones
+  Example: La fila del Propietario y la tuya no tienen menú de acciones
     Given estoy en la lista de Equipo
-    When miro la fila de una persona
-    Then no tiene menú de acciones
+    When miro la fila del Propietario y la mía
+    Then no tienen menú de acciones
+    And la de cualquier otra persona sí, con "Dar acceso…" (#413)
 
 @issue(#359)
 Rule: Las pestañas de una página van en la URL, sin la de por defecto
@@ -1411,6 +1412,7 @@ Rule: Quien gestiona personas en una unidad da, cambia y quita ahí los accesos 
 # Quien no gestiona personas en ninguna unidad recibe siempre el mismo 403 `companies.forbidden`, pida lo que pida. No se da un acceso en una unidad desactivada. Los cambios de accesos de una empresa tienen su propio límite, aparte del de la estructura; repetir lo que ya hay no escribe nada ni cuenta.
 # En su ficha, pestaña «Accesos (N)»: el rol de cada acceso es un selector y detrás va la ✕; cada cambio se guarda al momento, con su aviso y «Deshacer», y la ficha sigue abierta. Sin conexión no cambia nada: «Sin conexión: no se ha podido hacer el cambio. Vuelve a intentarlo.». Si le quito el único que veo, deja de salir en mi Equipo y su ficha se cierra.
 # El «+» «Dar acceso», a la derecha de «Dónde puede entrar y con qué rol.», abre un bloque con el rol y «Dónde», que empieza en Miembro y en la unidad más alta donde gestiono personas. Con «Guardar» se da y el bloque se cierra; si falla, sigue abierto con lo elegido.
+# Si tras el cambio la persona ya no coincide con los filtros, su fila sigue en su sitio hasta que cambies la vista, y el aviso lo dice: «Ana es ahora Administrador en Sede Norte. Ana ya no coincide con los filtros: sigue en la lista hasta que cambies la vista.».
 
   @id:companies-413-1
   Example: Dar otro acceso
@@ -1452,6 +1454,12 @@ Rule: Quien gestiona personas en una unidad da, cambia y quita ahí los accesos 
     When cierro la ficha
     Then me pregunta "¿Descartar los cambios?" con "Seguir editando" y "Descartar"
     And sin nada elegido, se cierra sin preguntar
+
+  @id:companies-413-15
+  Example: Dar acceso desde el menú de la fila
+    Given abro el menú de la fila de "Ana", que tiene dos accesos
+    When pulso "Dar acceso…"
+    Then se abre su ficha en la pestaña "Accesos (2)" con el bloque "Dar acceso" abierto
 
   @id:companies-413-9
   Example: Cambiar el rol de un acceso

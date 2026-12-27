@@ -86,7 +86,9 @@
     "will_be_covered": "Already covered by {{role}} in <name>{{unit}}</name>. You can add it anyway: it stays if that one is removed some day.",
     "cancel": "Cancel",
     "save": "Save",
-    "given": "{{name}} has access to {{place}} as {{role}}"
+    "given": "{{name}} has access to {{place}} as {{role}}",
+    "give_menu": "Give access…",
+    "out_of_view": "{{name}} no longer matches the filters: they stay in the list until you change the view."
   },
   "states": {
     "active": "Active",

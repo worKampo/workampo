@@ -53,6 +53,8 @@ export const MenuIcons = {
       <path d="M8 11V8a4 4 0 0 1 8 0v3" />
     </>
   ),
+  // Giving an access.
+  shield: <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />,
   document: (
     <>
       <path d="M7 3h7l5 5v13H7z" />

@@ -86,7 +86,9 @@
     "will_be_covered": "Ya lo cubre {{role}} en <name>{{unit}}</name>. Puedes añadirlo igualmente: sigue si un día se quita aquel.",
     "cancel": "Cancelar",
     "save": "Guardar",
-    "given": "{{name}} tiene acceso a {{place}} como {{role}}"
+    "given": "{{name}} tiene acceso a {{place}} como {{role}}",
+    "give_menu": "Dar acceso…",
+    "out_of_view": "{{name}} ya no coincide con los filtros: sigue en la lista hasta que cambies la vista."
   },
   "states": {
     "active": "Activo",

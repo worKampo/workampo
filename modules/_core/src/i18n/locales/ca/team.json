@@ -86,7 +86,9 @@
     "will_be_covered": "Ja ho cobreix {{role}} a <name>{{unit}}</name>. El pots afegir igualment: continua si algun dia es treu aquell.",
     "cancel": "Cancel·la",
     "save": "Desa",
-    "given": "{{name}} té accés a {{place}} com a {{role}}"
+    "given": "{{name}} té accés a {{place}} com a {{role}}",
+    "give_menu": "Dona accés…",
+    "out_of_view": "{{name}} ja no coincideix amb els filtres: continua a la llista fins que canviïs la vista."
   },
   "states": {
     "active": "Actiu",
