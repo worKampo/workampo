@@ -54,8 +54,8 @@ function affected(file, tasks) {
   return selected(tasks)
 }
 
-function selected(tasks) {
-  const args = [TURBO, 'run', ...tasks, '--affected', '--dry=json']
+function selected(tasks, ...options) {
+  const args = [TURBO, 'run', ...tasks, '--affected', '--dry=json', ...options]
   const plan = execFileSync(process.execPath, args, {
     cwd: copy,
     env,
@@ -83,6 +83,7 @@ test('a change of the code, or of what the journeys use, runs e2e whole', () => 
     'package.json',
     'turbo.json',
     'scripts/db/seed/seed.mjs',
+    'scripts/checks/parts/parts.mjs',
     '.github/workflows/e2e.yml',
   ])
     assert.ok(runsE2e(affected(file, ['e2e'])), file)
@@ -95,6 +96,16 @@ test('a file read from outside its package runs the tasks that read it', () => {
     ['packages/ui/package.json', '@workampo/web#typecheck'],
   ])
     assert.ok(affected(file, ['typecheck', 'test']).includes(task), `${file} → ${task}`)
+})
+
+// The parts of `check` (parts/parts.mjs): the tests of the core go apart from the others'.
+test('without the core, the tests are the same ones but its own', () => {
+  const core = '@workampo/core#test'
+  const all = affected('packages/ui/package.json', ['test'])
+  const others = selected(['test'], '--filter=!@workampo/core')
+  const tests = (tasks) => tasks.filter((task) => task.endsWith('#test')).toSorted()
+  assert.ok(all.includes(core))
+  assert.deepEqual(tests([...others, core]), tests(all))
 })
 
 test('with no master to compare with, everything runs', () => {
