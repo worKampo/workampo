@@ -1,95 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createConsole } from '../go.console.mjs'
-import { doTicket } from './ticket.mjs'
 import { ciVerdict } from './ticket.pr.mjs'
-
-const REQUIRED = ['check', 'check-pr', 'e2e', 'CodeQL', 'Analyze (actions)']
-// `red`: the one that fails; with 'left', e2e is still running.
-const checks = (red) =>
-  REQUIRED.map((name) => ({
-    ...{ id: 1, name, status: red === 'left' && name === 'e2e' ? 'in_progress' : 'completed' },
-    conclusion: name === red ? 'failure' : 'success',
-  }))
-const deploy = (conclusion, more) => ({ id: 7, status: 'completed', conclusion, ...more })
-const plan = 'It is simple.\n- [x] 1. Done\n'
-
-/** GitHub, the folder and the agent in memory. `agent` gives, by task, what each run does. */
-function world({ agent = {}, ci = [], deploys = [], comments = [], prErrors = [], ...more } = {}) {
-  const { own, reviews = [], onCode = [] } = more
-  const calls = []
-  const store = new Map()
-  let commits = own ? 1 : 0
-  let saved = own
-  const files = {
-    read: (name) => store.get(name) ?? '',
-    write: (name, text) => store.set(name, text),
-    remove: (name) => store.delete(name),
-  }
-  const folder = {
-    ...{ files: () => files, head: () => `sha${commits}`, isClean: () => true },
-    ...{ ahead: () => commits, mergeMaster: () => true, updateMain() {} },
-    clean: (number) => calls.push(`clean ${number}`),
-    ...{ commitNothing: () => commits++, prErrors: () => prErrors.shift() },
-    push: () => calls.push('push'),
-    checkout: (branch) => calls.push(`branch ${branch}`),
-  }
-  const opened = []
-  const pr = { number: 50, title: 'feat: x', merged: false }
-  // What GitHub is asked and is not here answers with nothing.
-  const answers = {
-    talk: async () => ({ own: saved && { id: 1, body: saved }, notes: [] }),
-    saveComment: async ({ body }) => {
-      saved = body
-    },
-    prd: async () => ({ number: 11, title: 'Equipo' }),
-    openPrOf: async () => undefined,
-    pr: async () => pr,
-    openPr: async (text) => opened.push(text) && calls.push('open PR') && pr,
-    ask: async (_, text) => calls.push(text),
-    comments: async () => comments,
-    reviews: async () => reviews,
-    reviewComments: async () => onCode,
-    checks: async () => checks(ci.shift()),
-    jobLog: async () => 'it broke',
-    merge: async ({ sha }) => calls.push(`merge ${sha}`) && { sha: 'merged' },
-    deploys: async () => [{ head_sha: 'merged', ...(deploys.shift() ?? deploy('success')) }],
-    retryDeploy: async () => calls.push('retry deploy') > 0,
-    close: async (number) => calls.push(`close ${number}`),
-  }
-  const gh = new Proxy(answers, { get: (all, name) => all[name] ?? (async () => []) })
-  const usual = {
-    build: () => {
-      store.set('plan.md', plan)
-      store.set('pr.md', 'feat: x\n\nIt does x.')
-      commits++
-    },
-    review: () => store.set('review.md', 'Sin fallos.\n'),
-    fix: () => commits++,
-    title: () => {},
-  }
-  const runAgent = async (prompt) => {
-    const isFix = /Fix what is really wrong/.test(prompt)
-    const task =
-      (/You review/.test(prompt) && 'review') ||
-      (/title of a PR/.test(prompt) && 'title') ||
-      (isFix ? 'fix' : 'build')
-    calls.push(task)
-    const step = agent[task]?.shift() ?? usual[task]
-    return { isOk: true, ...step({ store, usual: usual[task] }) }
-  }
-  let shown = ''
-  const now = () => new Date(2026, 11, 26, 10, 2)
-  const out = { write: (text) => (shown += text) }
-  const run = () =>
-    doTicket({
-      ...{ gh, folder, runAgent, decisions: [], now, sleep: async () => {} },
-      view: createConsole({ out, now }),
-      ticket: { number: 412, title: 'Aceptar una invitación', body: 'What.', url: 'https://x/412' },
-    })
-  const did = (...names) => calls.filter((call) => names.some((name) => call.startsWith(name)))
-  return { run, did, opened, store, comment: () => saved, shown: () => shown }
-}
+import { checks, deploy, plan, world } from './ticket.test-support.mjs'
 
 test('a ticket goes from its text to staging, and only then is it closed', async () => {
   const { run, did, comment } = world()
@@ -213,17 +125,6 @@ test('only a security finding asks for a second review', async () => {
   const odd = world({ agent: { review: [other] } })
   await odd.run()
   assert.deepEqual(odd.did('review', 'fix'), ['review', 'fix', 'review'])
-})
-
-test('■ stops the ticket, counts as an intervention, and the next run resumes it', async () => {
-  const block = ({ store }) => void store.set('diary.md', '◆ DECISIÓN blue\n■ Falta una clave')
-  const first = world({ agent: { build: [block] } })
-  const stopped = await first.run()
-  assert.deepEqual([stopped.outcome, stopped.why], ['skipped', 'Falta una clave'])
-  assert.deepEqual(first.did('clean'), [])
-  assert.deepEqual(stopped.decisions, ['◆ DECISIÓN blue'])
-  const second = await world({ own: first.comment() }).run()
-  assert.deepEqual([second.outcome, second.interventions], ['done', 1])
 })
 
 test('a ticket cut after its merge only waits for staging', async () => {

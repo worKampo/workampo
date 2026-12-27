@@ -1,11 +1,12 @@
 // One ticket, from its text to staging. Every step first looks at what is already there (the
 // branch, the PR, CI, the merge), so starting and resuming are the same road.
 import { fixBody, fixTitle, forceTitle, isGoodTitle } from '../../git/message/message.mjs'
+import { slug } from '../folder/folder.mjs'
 import { openDiary, planSteps, withMark } from '../go.diary.mjs'
-import { slug } from './ticket.git.mjs'
+import { Stop } from './ticket.errors.mjs'
 import { attendPr, isDeployed, repair, update } from './ticket.merge.mjs'
 import { buildPrompt, reviewPrompt, titlePrompt } from './ticket.prompts.mjs'
-import { fix, MINUTE, Stop, say, TRIES, work } from './ticket.work.mjs'
+import { fix, MINUTE, say, stopIfBlocked, TRIES, work } from './ticket.work.mjs'
 
 function missing({ files, folder }) {
   const { done, all } = planSteps(files.read('plan.md'))
@@ -77,12 +78,12 @@ async function openPr(job) {
 }
 
 // GitHub's reality wins over what the comment says.
-async function resume({ gh, state, folder }) {
+async function resume({ gh, state, folder, ticket }) {
   state.pr ??= (await gh.openPrOf(state.branch))?.number
   const pr = state.pr && (await gh.pr(state.pr))
   if (pr?.merged) state.merged ??= pr.merge_commit_sha
   else if (pr?.state === 'closed') state.pr = null
-  if (!state.merged) folder.checkout(state.branch)
+  if (!state.merged) folder.checkout(state.branch, ticket.number)
 }
 
 function total({ state, diary, now }) {
@@ -105,6 +106,8 @@ async function drive(job) {
   view.phase(phaseOf(job), 'prepara la carpeta')
   await resume(job)
   view.doing(null)
+  // Cut after a ■ and with nothing left to build: it stops here, before going on to the merge.
+  if (state.merged || state.pr || !missing(job)) stopIfBlocked(job)
   for (;;) {
     if (!state.merged && !state.pr) {
       if (!state.repairs) await build(job)
@@ -151,10 +154,16 @@ export async function doTicket(context) {
     return result
   } catch (error) {
     context.view.phase(null)
-    if (!(error instanceof Stop)) throw error
+    if (!(error instanceof Stop)) {
+      files.write('error.log', `${error.stack}\n`)
+      throw error
+    }
     const interventions = state.interventions + 1
     Object.assign(state, { isStopped: true, tries: 0, status: 'parado', interventions })
+    // Stopped for something else, a ■ of the agent still has to stop it once the rest is done.
+    const isPending = !error.isSaid && diary.blocked()
     if (!error.isSaid) diary.add('■', error.message)
+    if (!isPending) diary.settle()
     await diary.sync()
     return end(error.isQueue ? 'broken' : 'skipped', error.message)
   }

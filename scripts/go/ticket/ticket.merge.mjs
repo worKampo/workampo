@@ -1,8 +1,9 @@
 // From an open PR to its merge working in staging.
 import { textOf } from '../go.diary.mjs'
+import { queueStop, Stop, tellTrouble } from './ticket.errors.mjs'
 import { ciVerdict, externalReview, failureLog } from './ticket.pr.mjs'
 import { dismissPrompt } from './ticket.prompts.mjs'
-import { fix, MINUTE, push, queueStop, Stop, say, TRIES } from './ticket.work.mjs'
+import { fix, MINUTE, push, say, TRIES } from './ticket.work.mjs'
 
 /** The branch with master inside and in GitHub: a PR that is behind can neither run CI nor merge. */
 export async function update(job) {
@@ -88,7 +89,7 @@ async function merge(job, sha) {
     return (await gh.merge({ pr, ticket: ticket.number, sha })).sha
   } catch (error) {
     if (![405, 409].includes(error.status)) throw error
-    job.view.log(error.message)
+    tellTrouble(job, { text: 'GitHub aún no acepta la fusión. Lo sigo intentando' })
     return null
   }
 }
@@ -147,7 +148,7 @@ export async function repair(job) {
   if (repairs === 3) throw queueStop('Staging sigue sin funcionar.')
   const branch = `feature/${ticket.number}-arreglo-${repairs}`
   await say(job, { mark: '✗', text: 'Staging falla: lo arreglo en otra PR', status: 'arreglando' })
-  folder.checkout(branch)
+  folder.checkout(branch, ticket.number)
   state.branch = branch
   await fix(job, {
     file: 'deploy.log',

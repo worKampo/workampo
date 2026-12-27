@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { pathToFileURL } from 'node:url'
-import { slug, ticketFolder } from './ticket.git.mjs'
+import { slug, ticketFolder } from './folder.mjs'
 
 test('a branch is named after its ticket, in five plain words', () => {
   assert.equal(slug('Añadir «Equipo» a la empresa, ya'), 'anadir-equipo-a-la-empresa')

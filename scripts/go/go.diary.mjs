@@ -82,11 +82,18 @@ function createIntro({ files, view }) {
   return { show, hold, release }
 }
 
-/** Opens the ticket's comment, or starts one: { state, entries, add, sync }. */
+/** Opens the ticket's comment, or starts one: { state, entries, blocked, settle, add, sync }. */
 export async function openDiary({ gh, ticket, own, branch, files, view, now }) {
   const kept = own && parseComment(own.body)
-  const state = kept?.state ?? { status: 'empieza', branch, interventions: 0, since: now() }
+  const start = { status: 'empieza', branch, interventions: 0, since: now(), settled: 0 }
+  const state = kept?.state ?? start
   const entries = kept?.entries ?? []
+  // The entries whose ■ the person already knows of. It is saved, so that a cut loses none.
+  state.settled ??= entries.length
+  const blocked = () => withMark(entries.slice(state.settled), '■')[0]
+  const settle = () => {
+    state.settled = entries.length
+  }
   let { id, body: saved } = own ?? {}
   let known = new Set(entries.map(textOf))
   if (kept?.plan && !files.read('plan.md')) files.write('plan.md', kept.plan)
@@ -99,7 +106,7 @@ export async function openDiary({ gh, ticket, own, branch, files, view, now }) {
     intro.release()
     view.entry(entry)
   }
-  /** Writes what changed, if anything did, and gives the agent's new entries. */
+  /** Writes what changed, if anything did, with the agent's new entries. */
   const sync = async ({ isWriting } = {}) => {
     intro.show()
     const text = files.read('diary.md')
@@ -114,11 +121,10 @@ export async function openDiary({ gh, ticket, own, branch, files, view, now }) {
     const body = renderComment({ state, plan, entries })
     if (body !== saved) id = await gh.saveComment({ number: ticket.number, id, body })
     saved = body
-    return fresh
   }
   // What a cut left unsent is sent; from here on a repeated line is a new one.
   if (files.read('diary.md')) await sync()
   files.remove('diary.md')
   known = new Set()
-  return { state, entries, add, sync }
+  return { state, entries, blocked, settle, add, sync }
 }
