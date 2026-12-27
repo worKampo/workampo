@@ -226,6 +226,17 @@ test('■ stops the ticket, counts as an intervention, and the next run resumes 
   assert.deepEqual([second.outcome, second.interventions], ['done', 1])
 })
 
+test('■ said with the plan does not leave the rest undone when the limit comes', async () => {
+  const limited = ({ store }) => {
+    store.set('diary.md', '■ Pon esto en lefthook.yml')
+    return { isOk: false, limitUntil: new Date(2026, 11, 26, 11, 30) }
+  }
+  const { run, did } = world({ agent: { build: [limited] } })
+  const { outcome, why } = await run()
+  assert.deepEqual([outcome, why], ['skipped', 'Pon esto en lefthook.yml'])
+  assert.deepEqual(did('build', 'review'), ['build', 'build'])
+})
+
 test('a ticket cut after its merge only waits for staging', async () => {
   const state = {
     status: 'en staging',

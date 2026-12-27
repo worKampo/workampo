@@ -61,8 +61,10 @@ export async function work(job, prompt) {
   await watch
   await publish()
   if (result.fatal) throw queueStop(result.fatal)
-  const blocked = entries.find((entry) => entry.startsWith('■'))
-  if (blocked) throw Object.assign(new Stop(blocked.slice(2)), { isSaid: true })
+  // Said with the plan, before building: the rest is done all the same, also after a limit.
+  job.blocked ??= entries.find((entry) => entry.startsWith('■'))
+  if (job.blocked && !result.limitUntil)
+    throw Object.assign(new Stop(job.blocked.slice(2)), { isSaid: true })
   if (result.limitUntil) {
     const { limitUntil } = result
     const until = `sigo a las ${limitUntil.toTimeString().slice(0, 5)}`

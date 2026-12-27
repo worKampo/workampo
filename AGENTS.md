@@ -53,7 +53,7 @@ What changes, in a few lines.
 ■ Falta la clave de Brevo: solo la tienes tú
 ```
 
-`■` is only for what nobody but the person can give (a key, an account, a payment): write it, commit what there is and finish.
+`■` is only for what nobody but the person can give: a key, an account, a payment, or a file you cannot edit (`lefthook.yml`, `.claude/`, `.github/workflows/`). If the plan already needs it, write it with the plan, before building, with what to put and where; then do the rest, commit it and finish.
 
 **Cut halfway**: the plan, the commits and the changes without a commit are there. Go on from them and lose none.
 

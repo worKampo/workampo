@@ -4,7 +4,7 @@ import { createConsole } from '../go.console.mjs'
 import { Stop } from './ticket.errors.mjs'
 import { work } from './ticket.work.mjs'
 
-/** Runs an agent that works while the push fails with each of `failures`; null is one that works. */
+/** Runs an agent while the push fails with each of `failures`, the last one always; null works. */
 async function watch(failures) {
   let shown = ''
   let commits = 0
@@ -18,7 +18,7 @@ async function watch(failures) {
     folder: {
       ...{ head: () => `sha${commits}`, ahead: () => 1 },
       push() {
-        const failure = left.shift()
+        const failure = left.length > 1 ? left.shift() : left[0]
         if (failure) throw failure
         return `sha${commits}`
       },
