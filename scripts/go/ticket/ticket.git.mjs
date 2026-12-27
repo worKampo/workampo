@@ -13,8 +13,8 @@ import { join } from 'node:path'
 import { stopAgentServer } from '../../dev/dev.mjs'
 import { appToken } from '../../github/client.mjs'
 import { cleanEnv } from '../agent/agent.mjs'
+import { createPush } from '../push/push.mjs'
 import { isNetwork } from './ticket.errors.mjs'
-import { createPush } from './ticket.push.mjs'
 
 // Outside .work: what the browser tests leave, and the data and the log of the agent's server.
 const TEMPORARY = [

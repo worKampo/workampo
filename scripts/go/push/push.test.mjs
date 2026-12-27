@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { pathToFileURL } from 'node:url'
-import { isNetwork, Stop } from './ticket.errors.mjs'
-import { ticketFolder } from './ticket.git.mjs'
+import { isNetwork, Stop } from '../ticket/ticket.errors.mjs'
+import { ticketFolder } from '../ticket/ticket.git.mjs'
 
 const branch = 'feature/1-token'
 const what = { branch, number: 1 }
@@ -21,11 +21,8 @@ function world(t) {
     (cwd) =>
     (...args) =>
       execFileSync('git', args, { cwd, encoding: 'utf8', stdio: 'pipe' }).trim()
-  const clone = (path) => {
-    execFileSync('git', ['clone', '-q', url, path], { stdio: 'pipe' })
-    gitIn(path)('config', 'user.name', 'test')
-    gitIn(path)('config', 'user.email', 'test@example.com')
-  }
+  const user = ['-c', 'user.name=test', '-c', 'user.email=test@example.com']
+  const clone = (path, ...more) => gitIn(root)('clone', '-q', ...user, ...more, url, path)
   const commitIn = (path) => (name) => {
     writeFileSync(join(path, `${name}.txt`), name)
     gitIn(path)('add', '.')
@@ -37,12 +34,16 @@ function world(t) {
   commitIn(dir)('base')
   const git = gitIn(dir)
   git('push', '-q', 'origin', 'HEAD:master')
-  clone(other)
   const folder = ticketFolder({ dir, main: dir, url, install() {}, auth: () => ({}) })
   folder.checkout(branch, 1)
   return {
     ...{ folder, git, dir, commit: commitIn(dir), hub: gitIn(remote) },
-    ...{ others: gitIn(other), othersCommit: commitIn(other) },
+    /** Another person pushes a commit to a branch of GitHub. */
+    someonePushes(name, to) {
+      clone(other, '-b', to)
+      commitIn(other)(name)
+      gitIn(other)('push', '-q', 'origin', to)
+    },
     /** What GitHub's branch holds, and whether the local one is the same. */
     inHub: () => gitIn(remote)('ls-tree', '--name-only', branch).split('\n').slice(1),
     isSame: () => gitIn(remote)('rev-parse', branch) === git('rev-parse', 'HEAD'),
@@ -81,13 +82,10 @@ test('a commit with its message corrected is pushed', (t) => {
 })
 
 test('a commit that pnpm go did not push stops it, by its name, and nothing is touched', (t) => {
-  const { folder, git, commit, hub, others, othersCommit } = world(t)
+  const { folder, git, commit, hub, someonePushes } = world(t)
   commit('one')
   folder.push(what)
-  others('fetch', '-q', 'origin', branch)
-  others('switch', '-q', '-c', branch, 'FETCH_HEAD')
-  othersCommit('foreign')
-  others('push', '-q', 'origin', branch)
+  someonePushes('foreign', branch)
   git('reset', '-q', '--hard', 'HEAD~1')
   commit('two')
   const before = [hub('rev-parse', branch), git('rev-parse', 'HEAD')]
@@ -98,13 +96,10 @@ test('a commit that pnpm go did not push stops it, by its name, and nothing is t
 })
 
 test('someone else’s commit is still brought in when nothing was undone', (t) => {
-  const { folder, dir, commit, others, othersCommit } = world(t)
+  const { folder, dir, commit, someonePushes } = world(t)
   commit('one')
   folder.push(what)
-  others('fetch', '-q', 'origin', branch)
-  others('switch', '-q', '-c', branch, 'FETCH_HEAD')
-  othersCommit('foreign')
-  others('push', '-q', 'origin', branch)
+  someonePushes('foreign', branch)
   folder.checkout(branch, 1)
   assert.ok(existsSync(join(dir, 'foreign.txt')))
 })
@@ -122,10 +117,9 @@ test('cut right after undoing a commit, it goes on without it', (t) => {
 })
 
 test('undoing the merge of master never undoes what master has', (t) => {
-  const { folder, git, dir, commit, others, othersCommit, inHub } = world(t)
+  const { folder, git, dir, commit, someonePushes, inHub } = world(t)
   commit('one')
-  othersCommit('from-master')
-  others('push', '-q', 'origin', 'master')
+  someonePushes('from-master', 'master')
   assert.ok(folder.mergeMaster())
   folder.push(what)
   git('reset', '-q', '--hard', 'HEAD~1')

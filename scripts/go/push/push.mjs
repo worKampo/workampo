@@ -2,7 +2,7 @@
 // are joined with the content of the local one. Nothing is forced, nor joined if it is not ours.
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { isNetwork, Stop } from './ticket.errors.mjs'
+import { isNetwork, Stop } from '../ticket/ticket.errors.mjs'
 
 const MASTER = 'refs/remotes/origin/master'
 const remoteOf = (branch) => `refs/remotes/origin/${branch}`
