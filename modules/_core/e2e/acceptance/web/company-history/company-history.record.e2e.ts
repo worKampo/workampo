@@ -157,6 +157,30 @@ test('@id:companies-596-3 J, K and the arrows of the record move to the older an
   await showsFirst()
 })
 
+test('@id:companies-685-6 pressing anywhere in the row of another change of the same action opens its record', async ({
+  page,
+}) => {
+  test.skip(isStaging, LOCAL_ONLY)
+  const { company } = await ownNorthwind(page, { empty: true })
+  const { id: actorId } = (await (await page.request.get('/api/me')).json()) as { id: string }
+  await insertRenames(company, {
+    actorId,
+    names: ['Lote 01', 'Lote 02'],
+    requestId: crypto.randomUUID(),
+  })
+
+  await page.goto(`/c/${company.slug}/history`)
+  await openRecord(page, 'Lote 01')
+  const same = page.getByRole('dialog').getByRole('region', { name: 'Parte del mismo cambio' })
+  const other = same.getByRole('listitem')
+  await expect(other).toContainText('Lote 02')
+  // Its corner, away from the name.
+  await other.click({ position: { x: 4, y: 4 } })
+
+  await expect(rowWith(page, 'Lote 02')).toHaveAttribute('aria-current', 'true')
+  await expect(same.getByRole('listitem')).toContainText('Lote 01')
+})
+
 test('@id:companies-596-4 what support did says «Soporte de worKampo» in its row and its record, with neither who nor why', async ({
   page,
 }) => {
