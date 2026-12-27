@@ -121,6 +121,28 @@ describe('PATCH /api/me', () => {
     expect(await languageOf(userId)).toBeNull()
   })
 
+  it('E17 saves the name trimmed and leaves the language as it was', async () => {
+    const { token } = await newSession()
+    await patchJson(token, { language: 'ca' })
+
+    const response = await patchJson(token, { name: '  Ana Ruiz ' })
+
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({ name: 'Ana Ruiz', language: 'ca' })
+    expect(await (await me(token)).json()).toMatchObject({ name: 'Ana Ruiz', language: 'ca' })
+  })
+
+  it('E17 a name that is empty, too long or hides text answers 400 and changes nothing', async () => {
+    const { token } = await newSession()
+
+    for (const name of ['', '   ', 'a'.repeat(81), 'A\u202Ena', null])
+      await expectProblem(await patchJson(token, { name }), {
+        status: 400,
+        code: 'access.invalid_request',
+      })
+    expect(await (await me(token)).json()).toMatchObject({ name: null })
+  })
+
   it('R2 changes only the account of the session, and a userId in the body is refused', async () => {
     const ana = await newSession()
     const bea = await newSession()
