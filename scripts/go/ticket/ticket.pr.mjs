@@ -76,7 +76,7 @@ const saysNothing = (body) =>
   NOTHING.test(body) && !APART.test(body) && !/\p{L}/u.test(unfold(body).replace(NOTHING, ''))
 
 /**
- * { isAtLimit, who, text, count, isClean }: `count` is of the comments on the code, and a review that
+ * { isAtLimit, who, text, ids, isClean }: `ids` are of the comments on the code, and a review that
  * only says something in its summary is not clean either. Only the reviewers' own words count: anyone
  * can comment on a public PR.
  */
@@ -88,11 +88,11 @@ export function externalReview([comments, reviews, reviewComments]) {
   const done = [...made, ...clean]
   if (!done.length) return { isAtLimit, who: null }
   const onCode = by(reviewComments).filter((c) => !c.in_reply_to_id)
-  const inline = onCode.map((c) => `### ${c.path}:${c.line}\n\n${c.body}`)
+  const inline = onCode.map((c) => `### Comment ${c.id} · ${c.path}:${c.line}\n\n${c.body}`)
   const summaries = made.map((r) => r.body).filter(Boolean)
   const apart = clean.map((c) => c.body).filter((body) => APART.test(body))
   return {
-    ...{ isAtLimit, who: REVIEWERS[done[0].user.login], count: onCode.length },
+    ...{ isAtLimit, who: REVIEWERS[done[0].user.login], ids: onCode.map((c) => c.id) },
     text: [...summaries, ...apart, ...inline].join('\n\n'),
     isClean: !onCode.length && !apart.length && summaries.every(saysNothing),
   }
