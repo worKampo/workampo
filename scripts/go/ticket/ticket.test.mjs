@@ -77,6 +77,23 @@ test('a check made of parts is red for its red parts, and waited for until it en
   assert.deepEqual(names([...checks('e2e'), part('e2e (parts)', 'skipped')]), ['e2e'])
 })
 
+test('a red part of an earlier run of the same commit is not what failed now', () => {
+  const at = (minute) => `2026-12-27T10:${minute}:00Z`
+  // The minute it starts is its id too: a later run has a higher one.
+  const ran = (check, [start, end]) => ({
+    ...{ ...check, id: start, status: 'completed' },
+    ...{ started_at: at(start), completed_at: at(end) },
+  })
+  const names = (...parts) => ciVerdict([...checks('e2e'), ...parts]).failed.map((c) => c.name)
+  const plan = ran({ name: 'e2e (plan)', conclusion: 'success' }, [10, 11])
+  const part = ran({ name: 'e2e (web-2-of-5)', conclusion: 'failure' }, [12, 16])
+  assert.deepEqual(names(plan, part), [part.name])
+  const redPlan = ran({ ...plan, conclusion: 'failure' }, [20, 21])
+  assert.deepEqual(names(plan, part, redPlan), [plan.name])
+  // Only the red parts run again: the plan is still the first one.
+  assert.deepEqual(names(plan, part, ran(part, [20, 24])), [part.name])
+})
+
 test('the log of a red check says how it ended, also when it was cut before it had one', async () => {
   const failed = [{ id: 1, name: 'e2e (api-1-of-2)', conclusion: 'cancelled' }]
   const log = (jobLog) => failureLog({ gh: { jobLog }, failed })

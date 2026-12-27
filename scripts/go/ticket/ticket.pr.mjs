@@ -32,8 +32,14 @@ export function ciVerdict(checks) {
   const isRed = (check) => isEnded(check) && !PASSED.includes(check.conclusion)
   // `e2e` only says that a part of it is red: what failed is in the part, «e2e (web-2-of-5)». One that
   // hangs ends as cancelled when its time is up. Skipped is what no part was asked for.
-  const redParts = ({ name }) =>
-    last.filter((c) => c.name.startsWith(`${name} (`) && isRed(c) && c.conclusion !== 'skipped')
+  // A part starts when its plan has ended: one that started before is of an earlier run.
+  const redParts = ({ name }) => {
+    const plan = last.find((c) => c.name === `${name} (plan)`)
+    const isOld = (c) => c !== plan && c.started_at < plan?.completed_at
+    return last
+      .filter((c) => c.name.startsWith(`${name} (`) && isRed(c) && c.conclusion !== 'skipped')
+      .filter((c) => !isOld(c))
+  }
   const failed = required
     .flatMap(({ runs }) => runs)
     .filter(isRed)
