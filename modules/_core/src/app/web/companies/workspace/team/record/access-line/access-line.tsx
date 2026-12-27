@@ -6,18 +6,10 @@ import { Ends } from '../../../../../_shared/layout/_shared/ends'
 import { Stack } from '../../../../../_shared/layout/_shared/stack'
 import { PlaceName } from '../../../../../_shared/record/_shared/place-name'
 import { RoleBadge } from '../../../../../_shared/roles/role-badge/role-badge'
-import type { SavedChange } from '../../../_shared/saved-field/saved-field.hook'
 import type { Access } from '../access-notes/access-notes'
 import { AccessRemove } from './access-line.remove'
 import { AccessRole } from './access-line.role'
-
-// What whoever may change the accesses of a list does with each one: how it is sent and what to say.
-export type AccessEditing = {
-  setRole: (access: Access, roleKey: string) => SavedChange
-  remove: (access: Access) => SavedChange
-  // Why it cannot be removed, when it is the only one.
-  onlyOne?: string | undefined
-}
+import type { AccessEditing } from './access-line.types'
 
 // A line of a list of accesses: where, what it adds to the others and the role, a badge or, for whoever may change it, its
 // select with the ✕ at the end. On a phone the role goes under the note and the ✕ stays at the right.

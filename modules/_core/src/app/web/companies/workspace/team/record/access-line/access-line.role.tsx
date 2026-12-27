@@ -3,7 +3,7 @@ import { INVITATION_ROLES } from '#domain/companies/invitations/invitation-acces
 import { RoleBadge } from '../../../../../_shared/roles/role-badge/role-badge'
 import { SavedSelect } from '../../../_shared/saved-field/saved-field.select'
 import type { Access } from '../access-notes/access-notes'
-import type { AccessEditing } from './access-line'
+import type { AccessEditing } from './access-line.types'
 
 // The role of an access, which saves as it is chosen. One this web does not know is only read.
 export function AccessRole({

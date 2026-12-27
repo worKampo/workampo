@@ -7,7 +7,8 @@ import { Row } from '../../../../_shared/layout/_shared/row'
 import { LoadError } from '../../../../_shared/load-error'
 import { RecordSection } from '../../../../_shared/record/record-section/record-section'
 import { namesAbove } from '../_shared/unit-path/unit-path'
-import { type AccessEditing, AccessLine } from './access-line/access-line'
+import { AccessLine } from './access-line/access-line'
+import type { AccessEditing } from './access-line/access-line.types'
 import {
   type Access,
   type AccessNote,

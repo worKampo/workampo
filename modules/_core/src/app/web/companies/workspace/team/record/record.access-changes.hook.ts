@@ -9,7 +9,7 @@ import type { Member } from '#app/use-cases/companies/members/person-summary/per
 import { useUnits } from '#app/use-cases/companies/units/list-units/list-units.hook'
 import type { SavedChange } from '../../_shared/saved-field/saved-field.hook'
 import { unitPath } from '../_shared/unit-path/unit-path'
-import type { AccessEditing } from './access-line/access-line'
+import type { AccessEditing } from './access-line/access-line.types'
 import type { Access } from './access-notes/access-notes'
 import type { GiveAccessChange } from './give-access/give-access'
 

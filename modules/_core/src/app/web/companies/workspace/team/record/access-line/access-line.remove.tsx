@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { RowIcons } from '../../../../../_shared/layout/_shared/row-icons'
 import { useSavedDatum } from '../../../_shared/saved-field/saved-field.hook'
 import type { Access } from '../access-notes/access-notes'
-import type { AccessEditing } from './access-line'
+import type { AccessEditing } from './access-line.types'
 
 // docs/design/patterns.md, "Focus after removing": the ✕ of the next line or, with none, of the one before.
 const besideOf = (button: HTMLElement) => {
