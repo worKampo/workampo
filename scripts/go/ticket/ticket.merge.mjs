@@ -1,6 +1,6 @@
 // From an open PR to its merge working in staging.
 import { textOf } from '../go.diary.mjs'
-import { queueStop, Stop } from './ticket.errors.mjs'
+import { queueStop, Stop, tellTrouble } from './ticket.errors.mjs'
 import { ciVerdict, externalReview, failureLog } from './ticket.pr.mjs'
 import { dismissPrompt } from './ticket.prompts.mjs'
 import { fix, MINUTE, push, say, TRIES } from './ticket.work.mjs'
@@ -89,7 +89,7 @@ async function merge(job, sha) {
     return (await gh.merge({ pr, ticket: ticket.number, sha })).sha
   } catch (error) {
     if (![405, 409].includes(error.status)) throw error
-    job.view.log(error.message)
+    tellTrouble(job, { text: 'GitHub aún no acepta la fusión. Lo sigo intentando' })
     return null
   }
 }

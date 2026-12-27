@@ -152,7 +152,10 @@ export async function doTicket(context) {
     return result
   } catch (error) {
     context.view.phase(null)
-    if (!(error instanceof Stop)) throw error
+    if (!(error instanceof Stop)) {
+      files.write('error.log', `${error.stack}\n`)
+      throw error
+    }
     const interventions = state.interventions + 1
     Object.assign(state, { isStopped: true, tries: 0, status: 'parado', interventions })
     if (!error.isSaid) diary.add('■', error.message)

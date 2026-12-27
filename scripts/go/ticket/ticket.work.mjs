@@ -1,5 +1,12 @@
 // Running the agent on a ticket and telling what happens while it works.
-import { queueStop, Stop } from './ticket.errors.mjs'
+import {
+  isNetwork,
+  queueStop,
+  Stop,
+  shortError,
+  tellSolved,
+  tellTrouble,
+} from './ticket.errors.mjs'
 import { fixPrompt } from './ticket.prompts.mjs'
 
 export const MINUTE = 60_000
@@ -17,20 +24,35 @@ export function push(job, { isOnce } = {}) {
   job.pushed = folder.push({ branch: state.branch, number: ticket.number, isOnce })
 }
 
+// While the agent works a failure is only told: a moment later it is tried again.
+function tellFailure(job, error) {
+  if (error instanceof Stop) {
+    const text = 'Hay algo en GitHub que no es de pnpm go: paro cuando acabe el agente'
+    return tellTrouble(job, { text })
+  }
+  job.files.write('error.log', `${error.stack}\n`)
+  const [text] = shortError(error).split('\n')
+  const solved = isNetwork(error) ? 'GitHub vuelve a responder' : 'Arreglado: ya está en GitHub'
+  tellTrouble(job, { text: `${text} Lo sigo intentando`, solved })
+}
+
 /** Runs the agent once, waiting out the subscription's limit; stops if only the person can go on. */
 export async function work(job, prompt) {
   const { sleep, view, diary } = job
   const entries = []
-  const publish = async (how) => {
-    entries.push(...(await diary.sync(how)))
-    push(job)
+  const publish = async (how = {}) => {
+    try {
+      push(job, { isOnce: how.isWriting })
+    } finally {
+      entries.push(...(await diary.sync(how)))
+    }
+    tellSolved(job)
   }
   let isRunning = true
   const watch = (async () => {
     while (isRunning) {
       await sleep(15_000)
-      // What fails now is written the next time.
-      await publish({ isWriting: true }).catch((error) => view.log(error.message))
+      await publish({ isWriting: true }).catch((error) => tellFailure(job, error))
     }
   })()
   const result = await job.runAgent(prompt).finally(() => {
@@ -50,7 +72,9 @@ export async function work(job, prompt) {
     return work(job, prompt)
   }
   view.doing(null)
-  if (!result.isOk) view.log(`El agente terminó con un error: ${result.text || result.errors}`)
+  const failure = !result.isOk && `El agente terminó con un error: ${result.text || result.errors}`
+  if (failure && failure !== job.agentFailure) view.log(failure)
+  job.agentFailure = failure
 }
 
 export async function fix(job, { file, what, more }) {

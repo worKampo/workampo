@@ -10,6 +10,7 @@ import { createConsole } from './go.console.mjs'
 import { parseComment, withMark } from './go.diary.mjs'
 import { createGitHub } from './go.github.mjs'
 import * as queue from './go.queue.mjs'
+import { shortError } from './ticket/ticket.errors.mjs'
 import { ticketFolder } from './ticket/ticket.git.mjs'
 import { doTicket } from './ticket/ticket.mjs'
 
@@ -148,6 +149,6 @@ async function main() {
 
 if (import.meta.main)
   await main().catch((error) => {
-    log(error.message)
+    log(shortError(error))
     process.exitCode = 1
   })
