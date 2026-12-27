@@ -1522,7 +1522,7 @@ Rule: Empresa › Equipo enseña a las personas con su acceso a quien puede verl
 
 @issue(#410)
 Rule: La ficha de una persona en Equipo dice su acceso, en solo lectura
-# Va en la dirección (`?member=`), con el email bajo el nombre y en pestañas (`&pane=`), que se conservan al abrir otra persona: «Ficha» (cuándo se unió y quién la invitó), «Accesos (N)», con los que yo veo («Dónde puede entrar y con qué rol.», los 5 primeros y «Ver N más»), e «Historial». «Invitado por» y las invitaciones, en las reglas de las invitaciones, más abajo.
+# Va en la dirección (`?member=`), con el email bajo el nombre y en pestañas (`&pane=`), que se conservan al abrir otra persona: «Ficha» (cuándo se unió y quién la invitó), «Accesos (N)», con los que yo veo («Dónde puede entrar y con qué rol.», los 5 primeros y «Ver N más»), e «Historial». Cada acceso dice la ruta de la unidad, sin la empresa y con su nombre en negrita («Sede Norte › **Almacén Norte**»), lo que abarca debajo y el rol a la derecha (en el móvil, debajo); igual en «Entrará con», la ficha de una invitación. «Invitado por» y las invitaciones, en las reglas de las invitaciones, más abajo.
 
   @id:companies-410-4
   Example: Pulsar la fila abre la ficha, sin nada que editar

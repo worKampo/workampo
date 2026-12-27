@@ -10,14 +10,15 @@ export function unitsAbove(units: readonly PlacedUnit[], id: string): PlacedUnit
   return parent ? [parent, ...unitsAbove(units, parent.id)] : []
 }
 
-// «Sede Norte › Almacén Norte»: the names down to the unit, the company left out. Only its own name without the tree.
-export function unitPath(
-  units: readonly PlacedUnit[],
-  { id, name }: { id: string; name: string | null },
-): string {
-  const names = unitsAbove(units, id)
+// The names above a unit, from the top down, the company left out. None without the tree.
+export const namesAbove = (units: readonly PlacedUnit[], id: string): string[] =>
+  unitsAbove(units, id)
     .filter(({ isRoot }) => !isRoot)
     .map((unit) => unit.name)
+    .reverse()
 
-  return [...names.reverse(), name ?? ''].join(' › ')
-}
+// «Sede Norte › Almacén Norte»: the names down to the unit. Only its own name without the tree.
+export const unitPath = (
+  units: readonly PlacedUnit[],
+  { id, name }: { id: string; name: string | null },
+): string => [...namesAbove(units, id), name ?? ''].join(' › ')

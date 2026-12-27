@@ -4,13 +4,14 @@ import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useUnits } from '#app/use-cases/companies/units/list-units/list-units.hook'
 import { CardRow } from '../../../../_shared/layout/_shared/card-row'
+import { Ends } from '../../../../_shared/layout/_shared/ends'
 import { Row } from '../../../../_shared/layout/_shared/row'
 import { Stack } from '../../../../_shared/layout/_shared/stack'
 import { LoadError } from '../../../../_shared/load-error'
-import { RecordName } from '../../../../_shared/record/_shared/record-name'
+import { PlaceName } from '../../../../_shared/record/_shared/place-name'
 import { RecordSection } from '../../../../_shared/record/_shared/record-section'
 import { RoleBadge } from '../../../../_shared/roles/role-badge/role-badge'
-import { unitPath } from '../_shared/unit-path/unit-path'
+import { namesAbove } from '../_shared/unit-path/unit-path'
 import {
   type Access,
   type AccessNote,
@@ -22,8 +23,8 @@ const FIRST = 5
 
 const keyOf = ({ roleKey, unit }: Access) => `${roleKey}-${unit.id}`
 
-// The accesses of a person, or the ones an invitation gives, read-only: the role, where, and what each one adds to the others. An access in a unit also
-// covers everything inside it.
+// The accesses of a person, or the ones an invitation gives, read-only: where, what each one adds to the others and, at
+// the end of the line, the role. An access in a unit also covers everything inside it.
 export function RecordAccesses({
   slug,
   title,
@@ -62,17 +63,13 @@ export function RecordAccesses({
           <CardList>
             {visible.map((access) => (
               <CardRow key={keyOf(access)}>
-                <Row gap="md">
-                  <Avatar kind="company" name={access.unit.name ?? undefined} />
+                <Avatar kind="company" name={access.unit.name ?? undefined} />
+                <Ends>
                   <Stack gap="xs">
-                    <Row wrap>
-                      <RoleBadge value={access.roleKey} />
-                      <RecordName>
-                        {access.unit.isRoot
-                          ? t('list.whole_company')
-                          : unitPath(units ?? [], access.unit)}
-                      </RecordName>
-                    </Row>
+                    <PlaceName
+                      above={namesAbove(units ?? [], access.unit.id)}
+                      name={access.unit.isRoot ? t('list.whole_company') : (access.unit.name ?? '')}
+                    />
                     {/* What an access adds is not known without the tree. */}
                     {units && (
                       <Text size="xs" tone="muted">
@@ -80,7 +77,8 @@ export function RecordAccesses({
                       </Text>
                     )}
                   </Stack>
-                </Row>
+                  <RoleBadge value={access.roleKey} />
+                </Ends>
               </CardRow>
             ))}
           </CardList>

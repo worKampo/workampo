@@ -129,10 +129,17 @@ describe('the record of a person', () => {
       people: { 'u-Ana': () => Response.json(recordOf('Ana', { roles })) },
     })
 
-    expect(await record.findByText('Sede Norte › Almacén Norte')).toBeTruthy()
-    const notes = record.getAllByRole('listitem').map((item) => item.textContent)
-    expect(notes[0]).toContain('También en la unidad que tiene dentro.')
-    expect(notes[1]).toContain('Ya lo cubre Administrador en Sede Norte.')
+    // The way to the unit first, then what it covers and, at the end, the role.
+    expect(await record.findByText('Sede Norte ›')).toBeTruthy()
+    expect(record.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      expect.stringMatching(/Sede NorteTambién en la unidad que tiene dentro\.Administrador$/),
+      expect.stringMatching(
+        /Sede Norte › Almacén NorteYa lo cubre Administrador en Sede Norte\.Lector$/,
+      ),
+    ])
+    // Only the unit stands out, not the way to it.
+    expect(record.getByText('Almacén Norte').tagName).toBe('STRONG')
+    expect(record.getByText('Sede Norte ›').closest('strong')).toBeNull()
   })
 
   it('@id:companies-685-1 has its tabs, and each shows only its own', async () => {
@@ -238,7 +245,7 @@ describe('the record of a person', () => {
 
       await userEvent.click(record.getByRole('button', { name: 'Reintentar' }))
 
-      expect(await record.findByText('Sede Norte › Almacén Norte')).toBeTruthy()
+      expect(await record.findByText('Sede Norte ›')).toBeTruthy()
       expect(record.queryByText('No se han podido cargar las unidades.')).toBeNull()
     })
 
