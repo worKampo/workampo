@@ -103,6 +103,7 @@ type AutoPickBase<Value> = {
 }
 
 type AutoSelectProps = AutoPickBase<string> & {
+  compact?: boolean
   options: AutoPickOption[]
 }
 

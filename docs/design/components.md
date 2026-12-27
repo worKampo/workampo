@@ -37,6 +37,7 @@ shadcn `Button`. Height 36 / 44, small 32 / 40, padding 0 16 (small 0 12), radiu
 
 - **Hover has no colour, and pressing sinks** (ticket 543, the person, 2026-12-18): buttons stay monochrome, so the Secondary and the Quiet button fill with a tone of ink on hover (7 % and 10 %); the Primary, Danger and Staff keep their own hover, and the red of the Danger outline is a colour with a meaning. Every enabled, not busy button sinks when pressed (`translateY(1px) scale(.97)`, 80 ms); with reduced motion it does not move.
 - Icon-only buttons always have `aria-label` and a tooltip with the same text.
+- A button that cannot act now but has to say why is `aria-disabled`, not `disabled` (ticket 413): `--text-3`, still in the tab order, with the reason in its tooltip, which a tap opens on touch.
 - One primary per view. Discard (drop unsaved edits) is not Cancel (close without acting).
 - A link that navigates is an `<a>` styled as a button, never a button inside a link.
 - What can be pressed looks pressable without hovering ([patterns](patterns.md#record-and-form-panels); ticket 542): an action or a way to another screen with a text is a small Secondary; when it goes to another screen its text ends in an arrow («Gestionar los accesos →», «Ver todo →» under a list, with its full text in the tooltip). `TextLink`, underlined, is only for a link inside a sentence; a loose `<a>` that looks like text or a grey note does not pass the review.
@@ -158,6 +159,7 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 - A screen reader hears the ✓ as «Guardado» (`role="status"`) and the error, always-present live region; the error has its icon, as in a [field](#fields).
 - Read-only: a [data field](#data-field) with the option's label, the date as the screen formats it, or the checked options joined by commas.
 - Inside a [form](#edit-surface) it warns in development and fails a test.
+- `compact` (`AutoSelect`, ticket 413, the role of an access in `screens/app/Members.dc.html`): at the end of a line of a list, 28 high (44 on touch) and as wide as its options, with its label only as the accessible name («Rol en Sede Norte»). It has no room for an error: a refusal is said by the screen's toast.
 
 - **E2 of ticket 542, a select saves when it changes.** In a record, choosing another «Tipo» saves it at once, with the ✓ and the screen's toast with «Deshacer».
 - **E3 of ticket 542, «Deshacer» goes back.** Just after changing «Tipo», «Deshacer» in the toast saves the previous value again and the select shows it.

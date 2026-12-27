@@ -66,6 +66,17 @@
     "history_lead": "The latest changes that affect them: accesses, invitations and leaving.",
     "history_all_label": "See all the history of this person"
   },
+  "access": {
+    "role_in": "Role in {{place}}",
+    "saved": "Saved",
+    "remove": "Remove this access",
+    "remove_in": "Remove {{role}} in {{place}}",
+    "only_one": "It is their only access. To take everything away, remove them from the company.",
+    "changed": "{{name}} is now {{role}} in {{place}}",
+    "removed": "Access to {{place}} removed",
+    "offline": "No connection: the change could not be made. Try again.",
+    "gone": "The change could not be made: that access or that unit is no longer there."
+  },
   "states": {
     "active": "Active",
     "suspended": "Deactivated",

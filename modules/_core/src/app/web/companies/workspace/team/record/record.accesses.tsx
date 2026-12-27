@@ -1,17 +1,13 @@
 import { Button } from '@workampo/ui/actions'
-import { Avatar, CardList, Text } from '@workampo/ui/content'
+import { CardList, Text } from '@workampo/ui/content'
 import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useUnits } from '#app/use-cases/companies/units/list-units/list-units.hook'
-import { CardRow } from '../../../../_shared/layout/_shared/card-row'
-import { Ends } from '../../../../_shared/layout/_shared/ends'
 import { Row } from '../../../../_shared/layout/_shared/row'
-import { Stack } from '../../../../_shared/layout/_shared/stack'
 import { LoadError } from '../../../../_shared/load-error'
-import { PlaceName } from '../../../../_shared/record/_shared/place-name'
 import { RecordSection } from '../../../../_shared/record/_shared/record-section'
-import { RoleBadge } from '../../../../_shared/roles/role-badge/role-badge'
 import { namesAbove } from '../_shared/unit-path/unit-path'
+import { type AccessEditing, AccessLine } from './access-line/access-line'
 import {
   type Access,
   type AccessNote,
@@ -21,22 +17,22 @@ import {
 
 const FIRST = 5
 
-const keyOf = ({ roleKey, unit }: Access) => `${roleKey}-${unit.id}`
-
-// The accesses of a person, or the ones an invitation gives, read-only: where, what each one adds to the others and, at
-// the end of the line, the role. An access in a unit also covers everything inside it.
+// The accesses of a person, or the ones an invitation gives: where, what each one adds to the others and, at the end of
+// the line, the role. An access in a unit also covers everything inside it. Only read, without `editing`.
 export function RecordAccesses({
   slug,
   title,
   lead,
   accesses,
   help,
+  editing,
 }: {
   slug: string
   title: string
   lead?: string
   accesses: Access[]
   help?: string
+  editing?: AccessEditing | undefined
 }) {
   const { t } = useTranslation('team')
   const tree = useUnits(slug)
@@ -62,24 +58,16 @@ export function RecordAccesses({
           )}
           <CardList>
             {visible.map((access) => (
-              <CardRow key={keyOf(access)}>
-                <Avatar kind="company" name={access.unit.name ?? undefined} />
-                <Ends>
-                  <Stack gap="xs">
-                    <PlaceName
-                      above={namesAbove(units ?? [], access.unit.id)}
-                      name={access.unit.isRoot ? t('list.whole_company') : (access.unit.name ?? '')}
-                    />
-                    {/* What an access adds is not known without the tree. */}
-                    {units && (
-                      <Text size="xs" tone="muted">
-                        <Note note={accessNote(units, { access, all: accesses })} />
-                      </Text>
-                    )}
-                  </Stack>
-                  <RoleBadge value={access.roleKey} />
-                </Ends>
-              </CardRow>
+              // One access per unit: with another role it is the same line, and its select keeps the focus.
+              <AccessLine
+                key={access.unit.id}
+                slug={slug}
+                access={access}
+                above={namesAbove(units ?? [], access.unit.id)}
+                // What an access adds is not known without the tree.
+                note={units && <Note note={accessNote(units, { access, all: accesses })} />}
+                editing={editing}
+              />
             ))}
           </CardList>
           {hidden > 0 && (

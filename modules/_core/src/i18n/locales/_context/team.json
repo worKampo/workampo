@@ -36,6 +36,17 @@
     "history": "A tab.",
     "history_all_label": "Accessible name of the button to the whole history, filtered by this person. It starts with the text of the button, `latest.all` of history.json."
   },
+  "access": {
+    "_screen": "What whoever manages people does with each access of someone, in their record: change its role, remove it, give another. {{place}} is the path of a unit («Sede Norte › Almacén Norte») or `record.the_company`, in lower case.",
+    "role_in": "Accessible name of the select with the role.",
+    "saved": "Read by a screen reader once the role is saved.",
+    "remove": "Tooltip of the ✕.",
+    "remove_in": "Accessible name of the ✕; {{role}} is a role.",
+    "only_one": "Tooltip of the ✕ of the only access a person has, which does nothing.",
+    "changed": "A toast; {{name}} is the person's first name.",
+    "removed": "A toast.",
+    "gone": "A toast: someone else removed it, or deactivated the unit, meanwhile."
+  },
   "states": {
     "_screen": "What a person or an invitation is in now: a small badge in the list and in the records.",
     "suspended": "Someone who is in the company and cannot sign in to it.",

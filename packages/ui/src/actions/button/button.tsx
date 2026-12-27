@@ -25,7 +25,7 @@ const SIZES = {
   // A label with a name or an email in it, which may not fit in one line: the button grows and never cuts it.
   long: 'min-h-9 px-4 py-1.5 text-center wrap-anywhere pointer-coarse:min-h-11',
   small: 'h-8 px-3 pointer-coarse:h-10',
-  icon: 'size-8 pointer-coarse:size-11',
+  icon: 'size-8 shrink-0 pointer-coarse:size-11',
 }
 
 // Every button that can act sinks a little when pressed (ticket 543); not when disabled or busy, and not with reduced motion.
@@ -49,6 +49,8 @@ export function buttonClassName({ variant = 'primary', size = 'default' }: Butto
     PRESS,
     variant.startsWith('inverted') ? 'focus-visible:outline-bg' : 'focus-visible:outline-ui',
     'disabled:cursor-not-allowed disabled:bg-muted disabled:text-text-3',
+    // It does nothing now, but it stays in the tab order so its tooltip can say why.
+    'aria-disabled:cursor-not-allowed aria-disabled:text-text-3',
     // Busy keeps its colours and focus (fading reads as disabled) and draws a spinner in CSS (ticket 208).
     'aria-busy:cursor-progress aria-busy:before:size-4 aria-busy:before:shrink-0 aria-busy:before:animate-spin aria-busy:before:rounded-full aria-busy:before:border-2 aria-busy:before:border-e-transparent motion-reduce:aria-busy:before:animate-none',
     variant === 'secondary' && size === 'icon' ? SECONDARY_ICON : VARIANTS[variant],

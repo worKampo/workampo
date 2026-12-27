@@ -1403,12 +1403,13 @@ Rule: El último acceso de una persona no se quita
   @id:companies-413-4
   Example: Su único acceso no se puede quitar
     Given "Ana" tiene un solo acceso
-    Then ese acceso no se puede quitar
+    Then ese acceso no se puede quitar, y su ✕ dice "Es su único acceso. Para quitárselo todo, quítalo de la empresa."
     And una petición que lo quita falla sin cambiar nada
 
 @issue(#413)
 Rule: Quien gestiona personas en una unidad da, cambia y quita ahí los accesos de los demás, y vale desde su siguiente petición
 # Quien no gestiona personas en ninguna unidad recibe siempre el mismo 403 `companies.forbidden`, pida lo que pida. No se da un acceso en una unidad desactivada. Los cambios de accesos de una empresa tienen su propio límite, aparte del de la estructura; repetir lo que ya hay no escribe nada ni cuenta.
+# En su ficha, pestaña «Accesos (N)»: el rol de cada acceso es un selector y detrás va la ✕; cada cambio se guarda al momento, con su aviso y «Deshacer», y la ficha sigue abierta. Sin conexión no cambia nada: «Sin conexión: no se ha podido hacer el cambio. Vuelve a intentarlo.». Si le quito el único que veo, deja de salir en mi Equipo y su ficha se cierra.
 
   @id:companies-413-1
   Example: Dar otro acceso
@@ -1438,22 +1439,26 @@ Rule: Quien gestiona personas en una unidad da, cambia y quita ahí los accesos 
   Example: Cambiar el rol de un acceso
     Given "Ana" es Miembro en "Sede Norte"
     When cambio el rol de ese acceso a Lector
-    Then se guarda al momento y queda en Empresa › Historial
+    Then se guarda al momento, sale "Ana es ahora Lector en Sede Norte" con "Deshacer" y queda en Empresa › Historial
 
   @id:companies-413-10
   Example: Los accesos de la Propietaria no se tocan
     Given soy Administrador de toda la empresa
-    Then una petición que da, cambia o quita un acceso de la Propietaria responde 403
+    When abro la ficha de la Propietaria
+    Then sus accesos no tienen "+", ✕ ni selector de rol, y veo "La propiedad se pasa a otra persona desde Empresa › Ajustes."
+    And una petición que da, cambia o quita un acceso suyo responde 403
 
   @id:companies-413-11
   Example: Nadie cambia los suyos
-    Given soy Administrador
-    Then una petición que cambia mis propios accesos responde 403
+    Given soy Administrador y abro mi propia ficha
+    Then veo mis accesos en solo lectura
+    And una petición que cambia mis propios accesos responde 403
 
   @id:companies-413-12
   Example: Un acceso fuera de mi rama
     Given soy Administrador solo de "Sede Norte" y "Ana" tiene también un acceso en "Sede Sur"
-    Then una petición que cambia el de "Sede Sur" responde 404
+    Then su ficha enseña solo el de "Sede Norte", y la pestaña dice "Accesos (1)"
+    And una petición que cambia el de "Sede Sur" responde 404
     And puedo quitarle el de "Sede Norte", porque no es el último que tiene
 
   @id:companies-413-14
@@ -1603,7 +1608,8 @@ Rule: Empresa › Equipo enseña a las personas con su acceso a quien puede verl
     Then veo a "Álvaro"
 
 @issue(#410)
-Rule: La ficha de una persona en Equipo dice su acceso, en solo lectura
+Rule: La ficha de una persona en Equipo dice sus accesos, y solo eso se cambia en ella
+# Cómo se cambian, en las reglas de dar, cambiar y quitar accesos (#413), más arriba; los del Propietario y los tuyos, en solo lectura.
 # Va en la dirección (`?member=`), con el email bajo el nombre y en pestañas (`&pane=`), que se conservan al abrir otra persona: «Ficha» (cuándo se unió y quién la invitó), «Accesos (N)», con los que yo veo («Dónde puede entrar y con qué rol.», los 5 primeros y «Ver N más»), e «Historial». Cada acceso dice la ruta de la unidad, sin la empresa y con su nombre en negrita («Sede Norte › **Almacén Norte**»), lo que abarca debajo y el rol a la derecha (en el móvil, debajo); igual en «Entrará con», la ficha de una invitación. «Invitado por» y las invitaciones, en las reglas de las invitaciones, más abajo.
 
   @id:companies-410-4

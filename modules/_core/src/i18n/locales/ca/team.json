@@ -66,6 +66,17 @@
     "history_lead": "Els últims canvis que l’afecten: accessos, invitacions i sortides.",
     "history_all_label": "Mostra-ho tot: l’historial d’aquesta persona"
   },
+  "access": {
+    "role_in": "Rol a {{place}}",
+    "saved": "Desat",
+    "remove": "Treu aquest accés",
+    "remove_in": "Treu {{role}} a {{place}}",
+    "only_one": "És el seu únic accés. Per treure-li tot, treu la persona de l’empresa.",
+    "changed": "{{name}} ara és {{role}} a {{place}}",
+    "removed": "S’ha tret l’accés a {{place}}",
+    "offline": "Sense connexió: no s’ha pogut fer el canvi. Torna-ho a provar.",
+    "gone": "No s’ha pogut fer el canvi: aquest accés o aquesta unitat ja no hi són."
+  },
   "states": {
     "active": "Actiu",
     "suspended": "Desactivat",

@@ -66,6 +66,17 @@
     "history_lead": "Los últimos cambios que le afectan: accesos, invitaciones y salidas.",
     "history_all_label": "Ver todo el historial de esta persona"
   },
+  "access": {
+    "role_in": "Rol en {{place}}",
+    "saved": "Guardado",
+    "remove": "Quitar este acceso",
+    "remove_in": "Quitar {{role}} en {{place}}",
+    "only_one": "Es su único acceso. Para quitárselo todo, quítalo de la empresa.",
+    "changed": "{{name}} es ahora {{role}} en {{place}}",
+    "removed": "Acceso a {{place}} quitado",
+    "offline": "Sin conexión: no se ha podido hacer el cambio. Vuelve a intentarlo.",
+    "gone": "No se ha podido hacer el cambio: ese acceso o esa unidad ya no están."
+  },
   "states": {
     "active": "Activo",
     "suspended": "Desactivado",

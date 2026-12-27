@@ -129,6 +129,28 @@ describe('AutoSelect', () => {
     expect(saved()).toBeNull()
   })
 
+  it('ticket 413 compact, its label is only its accessible name, and it saves the same', async () => {
+    const { AutoSelect } = await loadAutoPick()
+    const onSave = vi.fn<Save<string>>(() => ({ status: 'saved' }))
+    render(
+      <AutoSelect
+        compact
+        label={LABEL}
+        value="nave"
+        options={OPTIONS}
+        onSave={onSave}
+        labels={LABELS}
+      />,
+    )
+    expect(screen.queryByText(LABEL)).toBeNull()
+
+    fireEvent.change(screen.getByRole('combobox', { name: LABEL }), { target: { value: 'corral' } })
+    await flush()
+
+    expect(onSave).toHaveBeenCalledWith('corral')
+    expect(saved()).toBeTruthy()
+  })
+
   it('choosing the saved value saves nothing', async () => {
     const { choose, onSave } = await setupSelect()
 

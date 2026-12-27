@@ -12,8 +12,18 @@ export type SavedDatum = { changes?: { id: string; action: string }[]; value?: s
 
 type ErrorKey = ReturnType<typeof errorKeyOf>
 
+export type SavedChange = {
+  // `error` when the value is refused before it is sent.
+  send: () => Promise<SavedDatum | { error: string }>
+  saved: string
+  refusals?: readonly ErrorKey[] | undefined
+  failure?: ((error: unknown) => string | undefined) | undefined
+  onUndone?: () => void
+}
+
 // The one way a datum that saves by itself is saved: it sends it, says how it went and, when the change it left can be
 // undone (module.ts), offers «Deshacer». `refusals` are the API's answers about the value: they stay in the field.
+// `failure` is what the toast says of another error, where the general text does not say it well.
 export function useSavedDatum(slug: string) {
   const { t } = useTranslation(['common', 'companies', 'access', 'api'])
   const undo = useUndo(slug)
@@ -23,13 +33,9 @@ export function useSavedDatum(slug: string) {
     send,
     saved,
     refusals = [],
+    failure,
     onUndone,
-  }: {
-    send: () => Promise<SavedDatum | { error: string }>
-    saved: string
-    refusals?: readonly ErrorKey[] | undefined
-    onUndone?: () => void
-  }): Promise<AutoFieldResult> => {
+  }: SavedChange): Promise<AutoFieldResult> => {
     try {
       const answer = await send()
       if ('error' in answer) return { status: 'invalid', error: answer.error }
@@ -49,10 +55,8 @@ export function useSavedDatum(slug: string) {
     } catch (error) {
       const key = errorKeyOf(error)
       if (refusals.includes(key)) return { status: 'invalid', error: t(key) }
-      toast({
-        tone: 'error',
-        text: key === 'api:errors.too_many_changes' ? t(key) : t('save.failed'),
-      })
+      const general = key === 'api:errors.too_many_changes' ? t(key) : t('save.failed')
+      toast({ tone: 'error', text: failure?.(error) ?? general })
 
       return { status: 'failed' }
     }
