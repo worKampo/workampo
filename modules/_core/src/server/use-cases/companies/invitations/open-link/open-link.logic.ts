@@ -22,7 +22,12 @@ export async function openLink(
         expiresAt: found.expiresAt,
       }
     case 'other_email':
-      return { state: found.kind, companyName: found.company.name, email: found.email }
+      return {
+        state: found.kind,
+        companyName: found.company.name,
+        invitedBy: found.invitedBy,
+        email: found.email,
+      }
     case 'member':
       return { state: found.kind, companyName: found.company.name, slug: found.company.slug }
     case 'open': {

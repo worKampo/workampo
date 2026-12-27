@@ -32,7 +32,7 @@ export async function invitationCase(
   const works = invitation !== undefined && !isExpired && invitation.accesses.length > 0
 
   if (works && person && normalizeEmail(person.email) !== invitation.email)
-    return { kind: 'other_email' as const, company, email: invitation.email }
+    return { kind: 'other_email' as const, company, invitedBy, email: invitation.email }
   if (member && person) {
     if (member.status !== 'active') return { kind: 'invalid' as const }
     // An acceptance cut between the two databases: the person pressed the button, so what was missing is finished.

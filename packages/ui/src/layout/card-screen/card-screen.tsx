@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef } from 'react'
+import { cx } from '../../_shared/cx'
 import { Logo } from '../../brand/logo/logo'
 import { Card } from '../../content/card/card'
 import { TitleRow } from '../_shared/title-row'
@@ -8,6 +9,7 @@ import { TitleRow } from '../_shared/title-row'
 export function CardScreen({
   title,
   titleIcon,
+  titleAvatar,
   focusTitle = false,
   actions,
   legal,
@@ -17,6 +19,8 @@ export function CardScreen({
   title: ReactNode
   // Decorative element before the h1 (system pages); the caller marks it aria-hidden.
   titleIcon?: ReactNode
+  // The avatar of who the card is about, before the h1, which is centred beside it while it fits in its height.
+  titleAvatar?: ReactNode
   // The bar's right: the language selector without a session, the account button with one.
   actions?: ReactNode
   // The footer text.
@@ -33,11 +37,16 @@ export function CardScreen({
     if (focusTitle) heading.current?.focus()
   }, [focusTitle])
 
+  const leading = titleAvatar ?? titleIcon
   const h1 = (
     <h1
       ref={heading}
       tabIndex={focusTitle ? -1 : undefined}
-      className={`min-w-0 text-xl/7 font-semibold text-text${focusTitle ? ' outline-none' : ''}`}
+      className={cx(
+        'min-w-0 text-xl/7 font-semibold wrap-anywhere text-text',
+        focusTitle && 'outline-none',
+        titleAvatar !== undefined && 'self-center',
+      )}
     >
       {title}
     </h1>
@@ -53,9 +62,7 @@ export function CardScreen({
         <Card className="relative flex w-full max-w-sm flex-col gap-5 p-5">
           <TitleRow
             hasTitle={Boolean(title)}
-            leading={
-              titleIcon ? <span className="me-1.5 flex items-center">{titleIcon}</span> : null
-            }
+            leading={leading ? <span className="me-1.5 flex items-center">{leading}</span> : null}
           >
             {h1}
           </TitleRow>

@@ -22,6 +22,8 @@ const VARIANTS = {
 
 const SIZES = {
   default: 'h-9 px-4 pointer-coarse:h-11',
+  // A label with a name or an email in it, which may not fit in one line: the button grows and never cuts it.
+  long: 'min-h-9 px-4 py-1.5 text-center wrap-anywhere pointer-coarse:min-h-11',
   small: 'h-8 px-3 pointer-coarse:h-10',
   icon: 'size-8 pointer-coarse:size-11',
 }

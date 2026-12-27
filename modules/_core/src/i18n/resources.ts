@@ -5,6 +5,7 @@ import caCommon from './locales/ca/common.json' with { type: 'json' }
 import caCompanies from './locales/ca/companies.json' with { type: 'json' }
 import caCreation from './locales/ca/creation.json' with { type: 'json' }
 import caHistory from './locales/ca/history.json' with { type: 'json' }
+import caInvite from './locales/ca/invite.json' with { type: 'json' }
 import caLists from './locales/ca/lists.json' with { type: 'json' }
 import caStructure from './locales/ca/structure.json' with { type: 'json' }
 import caTeam from './locales/ca/team.json' with { type: 'json' }
@@ -14,6 +15,7 @@ import enCommon from './locales/en/common.json' with { type: 'json' }
 import enCompanies from './locales/en/companies.json' with { type: 'json' }
 import enCreation from './locales/en/creation.json' with { type: 'json' }
 import enHistory from './locales/en/history.json' with { type: 'json' }
+import enInvite from './locales/en/invite.json' with { type: 'json' }
 import enLists from './locales/en/lists.json' with { type: 'json' }
 import enStructure from './locales/en/structure.json' with { type: 'json' }
 import enTeam from './locales/en/team.json' with { type: 'json' }
@@ -23,6 +25,7 @@ import esCommon from './locales/es/common.json' with { type: 'json' }
 import esCompanies from './locales/es/companies.json' with { type: 'json' }
 import esCreation from './locales/es/creation.json' with { type: 'json' }
 import esHistory from './locales/es/history.json' with { type: 'json' }
+import esInvite from './locales/es/invite.json' with { type: 'json' }
 import esLists from './locales/es/lists.json' with { type: 'json' }
 import esStructure from './locales/es/structure.json' with { type: 'json' }
 import esTeam from './locales/es/team.json' with { type: 'json' }
@@ -37,6 +40,7 @@ export const resources = {
     companies: enCompanies,
     creation: enCreation,
     history: enHistory,
+    invite: enInvite,
     lists: enLists,
     structure: enStructure,
     team: enTeam,
@@ -48,6 +52,7 @@ export const resources = {
     companies: esCompanies,
     creation: esCreation,
     history: esHistory,
+    invite: esInvite,
     lists: esLists,
     structure: esStructure,
     team: esTeam,
@@ -59,6 +64,7 @@ export const resources = {
     companies: caCompanies,
     creation: caCreation,
     history: caHistory,
+    invite: caInvite,
     lists: caLists,
     structure: caStructure,
     team: caTeam,

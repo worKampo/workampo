@@ -1,0 +1,59 @@
+{
+  "page": {
+    "title": "Invitación",
+    "enter_app": "Entrar en {{appName}}"
+  },
+  "open": {
+    "guest_one": "{{inviter}} ha invitado a <strong>{{email}}</strong> a unirse con este acceso:",
+    "guest_other": "{{inviter}} ha invitado a <strong>{{email}}</strong> a unirse con estos accesos:",
+    "signed_in_one": "{{inviter}} te ha invitado a unirte con este acceso:",
+    "signed_in_other": "{{inviter}} te ha invitado a unirte con estos accesos:",
+    "whole_company": "Toda la empresa",
+    "continue": "Aceptar y continuar",
+    "code_help": "Te enviaremos un código a ese email. Si aún no tienes cuenta en {{appName}}, se crea con él.",
+    "code_help_until": "Te enviaremos un código a ese email. Si aún no tienes cuenta en {{appName}}, se crea con él. La invitación caduca el {{date}}.",
+    "expires_soon": "Caduca {{day}}",
+    "accept": "Aceptar invitación",
+    "signed_in_help": "Entras con <strong>{{email}}</strong>. {{company}} se añade a tus empresas."
+  },
+  "name": {
+    "title": "Un último paso",
+    "text": "¿Cómo te llamas? Así te verá el equipo de {{company}}.",
+    "label": "Tu nombre",
+    "placeholder": "Nombre y apellidos",
+    "submit": "Entrar en {{company}}"
+  },
+  "other_email": {
+    "title": "Esta invitación es para otro email",
+    "text": "{{inviter}} ha invitado a <strong>{{email}}</strong>, pero has entrado como <strong>{{mine}}</strong>.",
+    "switch": "Entrar con {{email}}",
+    "stay": "Seguir como {{mine}}",
+    "help": "Una invitación solo se puede aceptar con su email. Si quieres usar este, pide a {{inviter}} que te invite con él."
+  },
+  "member": {
+    "title": "Ya estás en {{company}}",
+    "text": "Ya formas parte de esta empresa con <strong>{{mine}}</strong>, así que no hace falta aceptar nada.",
+    "go": "Ir a {{company}}",
+    "help": "Si esperabas otro acceso, pídeselo a quien te invitó: se cambia desde Equipo."
+  },
+  "expired": {
+    "title": "Esta invitación ha caducado",
+    "text": "La invitación de {{inviter}} a {{company}} caducó el {{date}}.",
+    "text_nobody": "La invitación a {{company}} caducó el {{date}}.",
+    "ask": "Pide a {{inviter}} un enlace nuevo: lo crea desde Equipo."
+  },
+  "invalid": {
+    "title": "Esta invitación ya no es válida",
+    "text": "Se canceló o se cambió por un enlace nuevo. Pide a quien te invitó el enlace actual.",
+    "used": "Si ya la aceptaste, entra en {{appName}}."
+  },
+  "broken": {
+    "title": "Este enlace no funciona",
+    "text": "Puede que esté incompleto o mal copiado. Ábrelo otra vez desde el mensaje en el que te llegó."
+  },
+  "joined": {
+    "company": "Ya estás en {{company}}.",
+    "role": "Ya estás en {{company}} como {{role}}.",
+    "role_unit": "Ya estás en {{company}} como {{role}} en {{unit}}."
+  }
+}

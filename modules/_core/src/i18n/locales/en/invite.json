@@ -1,0 +1,59 @@
+{
+  "page": {
+    "title": "Invitation",
+    "enter_app": "Sign in to {{appName}}"
+  },
+  "open": {
+    "guest_one": "{{inviter}} has invited <strong>{{email}}</strong> to join with this access:",
+    "guest_other": "{{inviter}} has invited <strong>{{email}}</strong> to join with these accesses:",
+    "signed_in_one": "{{inviter}} has invited you to join with this access:",
+    "signed_in_other": "{{inviter}} has invited you to join with these accesses:",
+    "whole_company": "Whole company",
+    "continue": "Accept and continue",
+    "code_help": "We will send a code to that email. If you do not have a {{appName}} account yet, this creates it.",
+    "code_help_until": "We will send a code to that email. If you do not have a {{appName}} account yet, this creates it. The invitation expires on {{date}}.",
+    "expires_soon": "Expires {{day}}",
+    "accept": "Accept invitation",
+    "signed_in_help": "You are signed in as <strong>{{email}}</strong>. {{company}} will be added to your companies."
+  },
+  "name": {
+    "title": "One last step",
+    "text": "What is your name? This is how the {{company}} team will see you.",
+    "label": "Your name",
+    "placeholder": "First and last name",
+    "submit": "Enter {{company}}"
+  },
+  "other_email": {
+    "title": "This invitation is for another email",
+    "text": "{{inviter}} invited <strong>{{email}}</strong>, but you are signed in as <strong>{{mine}}</strong>.",
+    "switch": "Sign in as {{email}}",
+    "stay": "Continue as {{mine}}",
+    "help": "An invitation can only be accepted with its own email. To use this one, ask {{inviter}} to invite you with it."
+  },
+  "member": {
+    "title": "You are already in {{company}}",
+    "text": "You already belong to this company with <strong>{{mine}}</strong>, so there is nothing to accept.",
+    "go": "Go to {{company}}",
+    "help": "If you expected a different access, ask whoever invited you: it is changed from Team."
+  },
+  "expired": {
+    "title": "This invitation has expired",
+    "text": "The invitation from {{inviter}} to {{company}} expired on {{date}}.",
+    "text_nobody": "The invitation to {{company}} expired on {{date}}.",
+    "ask": "Ask {{inviter}} for a new link: it is created from Team."
+  },
+  "invalid": {
+    "title": "This invitation is no longer valid",
+    "text": "It was cancelled or replaced by a new link. Ask whoever invited you for the current one.",
+    "used": "If you already accepted it, sign in to {{appName}}."
+  },
+  "broken": {
+    "title": "This link does not work",
+    "text": "It may be incomplete or badly copied. Open it again from the message you received."
+  },
+  "joined": {
+    "company": "You are now in {{company}}.",
+    "role": "You are now in {{company}} as {{role}}.",
+    "role_unit": "You are now in {{company}} as {{role}} in {{unit}}."
+  }
+}

@@ -25,7 +25,7 @@ const INVALID = { state: 'invalid' }
 const BROKEN = { state: 'broken' }
 
 describe('opening the link of an invitation', () => {
-  it('E1 without a session it says who invites whom, to where and until when', async () => {
+  it('@id:companies-412-1 without a session it says who invites whom, to where and until when', async () => {
     const { invitation, link } = await invitedToNorthwind()
 
     expect(await opened(link)).toEqual({
@@ -48,7 +48,7 @@ describe('opening the link of an invitation', () => {
     expect((await opened(link)).accesses).toEqual([{ roleKey: 'viewer', unitNames: [] }])
   })
 
-  it('E14 opening it with the session of the person invited accepts nothing', async () => {
+  it('@id:companies-412-14 opening it with the session of the person invited accepts nothing', async () => {
     const { company, invitation, link } = await invitedToNorthwind()
     const ana = await account(invitation.email)
 
@@ -61,19 +61,20 @@ describe('opening the link of an invitation', () => {
     expect(await membersOf(company, ana.userId)).toEqual({ members: [], memberships: [] })
   })
 
-  it('E11, E17 it says that the name is missing', async () => {
+  it('@id:companies-412-11 @id:companies-412-17 it says that the name is missing', async () => {
     const { invitation, link } = await invitedToNorthwind()
     const ana = await account(invitation.email, null)
 
     expect(await opened(link, ana.session)).toMatchObject({ state: 'open', needsName: true })
   })
 
-  it('E4 with the session of someone else it is for another email', async () => {
+  it('@id:companies-412-4 with the session of someone else it is for another email', async () => {
     const { invitation, link, luis } = await invitedToNorthwind()
     const other = await account(`ana.garcia.${crypto.randomUUID()}@example.com`)
     const expected = {
       state: 'other_email',
       companyName: 'Northwind Logistics',
+      invitedBy: 'Ana',
       email: invitation.email,
     }
 
@@ -82,7 +83,7 @@ describe('opening the link of an invitation', () => {
     expect(await opened(link, luis.token)).toEqual(expected)
   })
 
-  it('E5 a member sees they are in, whether the link still works or not', async () => {
+  it('@id:companies-412-5 a member sees they are in, whether the link still works or not', async () => {
     const { company, asOwnerToken, invitation, link, luis } = await invitedToNorthwind()
     const expected = {
       state: 'member',
@@ -96,7 +97,7 @@ describe('opening the link of an invitation', () => {
     expect(await opened(link)).toEqual(INVALID)
   })
 
-  it('E12 an expired one names who invited and carries no email', async () => {
+  it('@id:companies-412-12 an expired one names who invited and carries no email', async () => {
     const { company, asOwnerToken, invitation, link, owner } = await invitedToNorthwind()
     const inviterEmail = await memberEmail(company, {
       ...owner,
@@ -117,7 +118,7 @@ describe('opening the link of an invitation', () => {
     expect((await readInvitation(asOwnerToken, invitation.id)).id).toBe(invitation.id)
   })
 
-  it('E12 who invited without a name is not named by their email', async () => {
+  it('@id:companies-412-12 who invited without a name is not named by their email', async () => {
     const { company, link, owner } = await invitedToNorthwind()
     await env.DB_SHARD_1.prepare('UPDATE core_members SET name = NULL WHERE id = ?')
       .bind(owner.memberId)
@@ -126,7 +127,7 @@ describe('opening the link of an invitation', () => {
     expect(await opened(link)).toMatchObject({ companyName: company.name, invitedBy: null })
   })
 
-  it('E13 who invited and left the company is not named, and the link still works', async () => {
+  it('@id:companies-412-13 who invited and left the company is not named, and the link still works', async () => {
     const { link, owner } = await invitedToNorthwind()
     await env.DB_SHARD_1.prepare("UPDATE core_members SET status = 'leaving' WHERE id = ?")
       .bind(owner.memberId)
@@ -135,7 +136,7 @@ describe('opening the link of an invitation', () => {
     expect(await opened(link)).toMatchObject({ state: 'open', invitedBy: null })
   })
 
-  it('E6, E9 a cancelled or renewed link is no longer valid and names nobody', async () => {
+  it('@id:companies-412-6 @id:companies-412-9 a cancelled or renewed link is no longer valid and names nobody', async () => {
     const { asOwnerToken, invitation, link } = await invitedToNorthwind()
     expect((await invitationsApi(asOwnerToken).renew(invitation.id)).status).toBe(200)
 
@@ -146,14 +147,14 @@ describe('opening the link of an invitation', () => {
     expect(await opened(renewed)).toEqual(INVALID)
   })
 
-  it('E10 with its only unit off it is no longer valid', async () => {
+  it('@id:companies-412-10 with its only unit off it is no longer valid', async () => {
     const { tree, link } = await invitedToNorthwind()
     await switchUnitOff(tree.almacenNorte.id)
 
     expect(await opened(link)).toEqual(INVALID)
   })
 
-  it('E7 a link cut short, made up or of a company nobody can enter does not work', async () => {
+  it('@id:companies-412-7 a link cut short, made up or of a company nobody can enter does not work', async () => {
     const { company, link } = await invitedToNorthwind()
     const madeUp = 'A'.repeat(64)
 

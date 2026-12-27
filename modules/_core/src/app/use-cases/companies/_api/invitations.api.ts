@@ -1,6 +1,6 @@
 import type { InferRequestType } from 'hono/client'
 import type { ApiClient } from '../../_shared/api-client'
-import { send } from '../../_shared/api-error/api-error'
+import { ApiError, send } from '../../_shared/api-error/api-error'
 import { pathId } from './_shared/path-id'
 
 type Invitations = ApiClient['api']['t'][':slug']['invitations']
@@ -53,4 +53,23 @@ export async function cancelInvitation(client: ApiClient, { slug, id }: Where & 
   await send(() =>
     client.api.t[':slug'].invitations[':id'].cancel.$post({ param: { slug, id: pathId(id) } }),
   )
+}
+
+// A text too long to be a link is refused before it is read: for the person it is one more link that does not work.
+export async function openLink(client: ApiClient, token: string) {
+  try {
+    const response = await send(() => client.api.invitations.open.$post({ json: { token } }))
+
+    return await response.json()
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 400) return { state: 'broken' as const }
+
+    throw error
+  }
+}
+
+export async function acceptInvitation(client: ApiClient, token: string) {
+  const response = await send(() => client.api.invitations.accept.$post({ json: { token } }))
+
+  return await response.json()
 }

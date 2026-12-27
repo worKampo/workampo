@@ -56,6 +56,16 @@ export function timeAgo(
   return inside ? ago : capital(ago, language)
 }
 
+// A day close to today inside a phrase, in words and with its date: «mañana, 9 dic».
+export function nearDay(date: Date, { language, now }: { language: string; now: Date }) {
+  const words = new Intl.RelativeTimeFormat(language, { numeric: 'auto' }).format(
+    dayOf(date) - dayOf(now),
+    'day',
+  )
+
+  return `${words}, ${new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short' }).format(date)}`
+}
+
 // The day alone, always with its year: «2 mar 2026».
 export const mediumDate = (date: Date, language: string) =>
   new Intl.DateTimeFormat(language, { dateStyle: 'medium' }).format(date)

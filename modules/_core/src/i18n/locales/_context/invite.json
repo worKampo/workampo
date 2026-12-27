@@ -1,0 +1,46 @@
+{
+  "page": {
+    "_screen": "The page a person opens from the link of an invitation to a company (/invite/…), with an account or without. A small card that says what happened with the invitation and offers one way on. The texts of this group are shared by its states.",
+    "title": "Title of the browser tab.",
+    "enter_app": "Button to the app's sign-in, for a link that no longer works."
+  },
+  "open": {
+    "_screen": "The invitation works: who invites, the list of accesses (a unit and a role each) and the button to accept.",
+    "guest_one": "Without a session. {{inviter}} is a person's name, or the company's when who invited has left. Keep <strong>…</strong> around the email. The accesses are listed right below, so it ends with a colon.",
+    "whole_company": "Takes the place of the unit when the access covers all of the company; the same words as in Team.",
+    "code_help": "Under the button. Do not say whether an account exists for that email.",
+    "expires_soon": "Badge in the last two days. {{day}} is lower case and already says when: 'tomorrow, Dec 9'.",
+    "signed_in_help": "Under the button, with a session: which account accepts. Keep <strong>…</strong> around the email."
+  },
+  "name": {
+    "_screen": "The last step for an account with no name yet: the person writes it and enters the company.",
+    "submit": "Button that saves the name, accepts and enters."
+  },
+  "other_email": {
+    "_screen": "The person is signed in with an email that is not the one invited.",
+    "text": "{{email}} is the one invited; {{mine}}, the one of the open session. Keep both <strong>…</strong>.",
+    "switch": "Main button: closes this session and opens the sign-in with the invited email already written.",
+    "stay": "Secondary button: goes to the person's companies and leaves the invitation as it is."
+  },
+  "member": {
+    "_screen": "The person is already in the company of the link; nothing changes.",
+    "help": "Team is the name of the app's page for people; use the same word as its menu."
+  },
+  "expired": {
+    "_screen": "The invitation expired. It never shows the email of who invited.",
+    "text_nobody": "Used instead of 'text' when who invited is no longer in the company or has no name.",
+    "ask": "{{inviter}} is a person's name, or the company's. Team is the name of the app's page for people."
+  },
+  "invalid": {
+    "_screen": "The link was used, cancelled or replaced. One text for the three, naming no company."
+  },
+  "broken": {
+    "_screen": "The link is incomplete, made up or of a company nobody can enter. It names no company and does not say which of them."
+  },
+  "joined": {
+    "_screen": "Notice shown on entering the company right after accepting.",
+    "company": "Used with several accesses.",
+    "role": "Used when the access covers the whole company; {{role}} is a role name such as Member.",
+    "role_unit": "Used with a single access in a unit."
+  }
+}

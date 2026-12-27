@@ -24,13 +24,13 @@ export function mountWeb(app: Hono<AppEnv>) {
   app.get('/docs/bo/*', (c) => c.redirect('/docs/bo'))
   app.get('/docs/*', (c) => c.redirect('/docs'))
 
-  app.get('/invite/*', (c) => invitePage(c))
+  app.get('/invite/*', (c) => invitePage(c.env, c.req.url))
 }
 
 // The app at the link of an invitation. The address is the way into a company, so no page it leads to learns it, and no
 // cache nor search engine keeps it.
-async function invitePage(c: Context<AppEnv>) {
-  const page = await c.env.ASSETS.fetch(new Request(new URL('/spa', c.req.url)))
+async function invitePage(env: AppEnv['Bindings'], url: string) {
+  const page = await env.ASSETS.fetch(new Request(new URL('/spa', url)))
   const response = new Response(page.body, page)
   response.headers.set('Referrer-Policy', 'no-referrer')
   response.headers.set('Cache-Control', 'no-store')

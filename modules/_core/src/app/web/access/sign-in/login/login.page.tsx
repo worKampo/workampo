@@ -1,12 +1,14 @@
-import { getRouteApi, useNavigate } from '@tanstack/react-router'
+import { getRouteApi, useNavigate, useRouter } from '@tanstack/react-router'
 import { Button, buttonClassName } from '@workampo/ui/actions'
 import { LabelledDivider, Text } from '@workampo/ui/content'
 import { Field, Form, Input } from '@workampo/ui/forms'
 import { CardScreen, CardScreenClose } from '@workampo/ui/layout'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { safeReturnTo } from '#domain/access/sign-in/return-to/return-to'
 import { useDocumentTitle } from '../../../_shared/document-title/document-title'
+import { LanguageSelect, useLanguageSelect } from '../../../_shared/language-select'
 import { useLegalText } from '../../../_shared/legal-text'
-import { LanguageSelect, useLanguageSelect } from '../sign-in.language-select'
 import { useLoginPage } from './login.hook'
 import { LoginIcons } from './login-icons'
 
@@ -15,9 +17,14 @@ const loginRoute = getRouteApi('/login')
 export function LoginPage() {
   const { t } = useTranslation(['access', 'companies', 'api', 'common'])
   const navigate = useNavigate()
-  const { error: googleError, returnTo } = loginRoute.useSearch()
+  const router = useRouter()
+  const { error: googleError, returnTo: asked } = loginRoute.useSearch()
+  // Read once, on arrival: while the next page loads, the current location already lacks it.
+  const [{ signInEmail, signInReturnTo }] = useState(() => router.state.location.state)
+  const returnTo = asked ?? safeReturnTo(signInReturnTo)
   const page = useLoginPage({
     googleError,
+    email: signInEmail,
     onCodeSent: (email) =>
       navigate({ to: '/login/code', state: { signInEmail: email, signInReturnTo: returnTo } }),
   })

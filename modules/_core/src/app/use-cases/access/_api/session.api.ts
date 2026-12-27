@@ -26,7 +26,7 @@ export async function signOut(client: ApiClient) {
   }
 }
 
-export async function updateMe(client: ApiClient, json: { language: Language }) {
+export async function updateMe(client: ApiClient, json: { name?: string; language?: Language }) {
   const response = await send(() => client.api.me.$patch({ json }))
 
   return await response.json()
