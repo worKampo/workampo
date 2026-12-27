@@ -30,8 +30,9 @@ async function closeThreads({ gh, state, attempt }, ids) {
 }
 
 /**
- * { left, refused, open }: the comments with nothing to answer, the answers GitHub did not take, and
- * the answered threads it did not close. What was answered before a cut is not answered again.
+ * { left, refused, open }: the ids of the comments with nothing to answer, how many answers GitHub did
+ * not take, and how many answered threads it did not close. What was answered before a cut is not
+ * answered again.
  */
 export async function replyToAll({ gh, state, folder, files }, { answers, ids }) {
   const attempt = async (action) => {
@@ -42,7 +43,7 @@ export async function replyToAll({ gh, state, folder, files }, { answers, ids })
       return null
     }
   }
-  if (!ids.length) return { left: 0, refused: 0, open: 0 }
+  if (!ids.length) return { left: [], refused: 0, open: 0 }
   // Not knowing what is answered, nothing is: it could be said twice.
   const before = await attempt(() => gh.answered(state.pr))
   const answered = ids.filter((id) => before?.includes(id))
@@ -61,5 +62,6 @@ export async function replyToAll({ gh, state, folder, files }, { answers, ids })
     else refused++
   }
   const open = await closeThreads({ gh, state, attempt }, answered)
-  return { left: replies.length - ready.length, refused, open }
+  const left = replies.filter(({ body }) => !body).map(({ id }) => id)
+  return { left, refused, open }
 }

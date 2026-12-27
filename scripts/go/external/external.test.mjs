@@ -70,7 +70,48 @@ test('a comment without its line, or with a commit that is not of the PR, stays 
   const w = reviewed({ ids: [11, 12, 13], lines, isFixed: true })
   await w.run()
   assert.deepEqual(w.did('reply', 'resolve'), [DISMISSED_REPLY, 'resolve t12'])
-  assert.match(w.comment(), /1 descartado\. Quedan 2 sin responder/)
+  // Told once: not as fixed too.
+  assert.match(w.comment(), /mirados: 1 descartado\. Quedan 2 sin responder/)
+})
+
+test('when the push has to wait, nothing is answered until the fix is on the PR', async () => {
+  let isWaiting = false
+  let head = 'sha1'
+  const waited = []
+  const fix = ({ store, usual }) => {
+    usual()
+    store.set('answers.md', FIXED)
+    head = 'sha2'
+    isWaiting = true
+  }
+  // Bringing master in is what lets it be pushed.
+  const mergeMaster = () => {
+    isWaiting = false
+    return true
+  }
+  const w = reviewed({
+    ...{ ids: [11], agent: { fix: [fix] }, ci: ['left'] },
+    folder: { mergeMaster, push: () => (isWaiting ? null : head) },
+    github: { reply: async () => waited.push(isWaiting) },
+  })
+  await w.run()
+  assert.deepEqual(waited, [false])
+  assert.deepEqual(w.did('fix', 'resolve', 'merge'), ['fix', 'resolve t11', 'merge sha2'])
+  assert.match(w.comment(), /mirados: 1 corregido y subido/)
+})
+
+test('what a reviewer says back to an answer is not read, counted nor answered', async () => {
+  const back = by('coderabbitai', { id: 99, in_reply_to_id: 12, body: 'Thanks, noted' })
+  const w = reviewed({
+    ...{ ids: [12], lines: [DISMISSED] },
+    onCode: [...onCode('coderabbitai', 12), back],
+  })
+  await w.run()
+  assert.match(w.comment(), /deja 1 comentario: lo miro/)
+  assert.doesNotMatch(w.store.get('external.md'), /99|Thanks/)
+  assert.deepEqual(w.did('reply', 'resolve'), [DISMISSED_REPLY, 'resolve t12'])
+  assert.deepEqual(w.did('@'), ['@coderabbitai review'])
+  assert.doesNotMatch(w.comment(), /sin responder/)
 })
 
 test('an answer mentions nobody and says nothing that cannot be public', async () => {

@@ -41,6 +41,7 @@ export function world({
     ownCommit: (sha) => ['1b69b8e2'].find((own) => own === sha),
     push: () => calls.push('push') && `sha${commits}`,
     checkout: (branch) => calls.push(`branch ${branch}`),
+    ...more.folder,
   }
   const opened = []
   const pr = { number: 50, title: 'feat: x', merged: false }
