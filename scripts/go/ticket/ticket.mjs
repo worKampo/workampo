@@ -1,9 +1,9 @@
 // One ticket, from its text to staging. Every step first looks at what is already there (the
 // branch, the PR, CI, the merge), so starting and resuming are the same road.
 import { fixBody, fixTitle, forceTitle, isGoodTitle } from '../../git/message/message.mjs'
+import { slug } from '../folder/folder.mjs'
 import { openDiary, planSteps, withMark } from '../go.diary.mjs'
 import { Stop } from './ticket.errors.mjs'
-import { slug } from './ticket.git.mjs'
 import { attendPr, isDeployed, repair, update } from './ticket.merge.mjs'
 import { buildPrompt, reviewPrompt, titlePrompt } from './ticket.prompts.mjs'
 import { fix, MINUTE, say, stopIfBlocked, TRIES, work } from './ticket.work.mjs'

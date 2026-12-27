@@ -6,12 +6,12 @@ import { parse } from 'yaml'
 import { stopAgentServer } from '../dev/dev.mjs'
 import { mainFolder, workspaceFolder } from '../workspace/workspace.mjs'
 import { isAlive, killTree, runAgent } from './agent/agent.mjs'
+import { ticketFolder } from './folder/folder.mjs'
 import { createConsole } from './go.console.mjs'
 import { parseComment, withMark } from './go.diary.mjs'
 import { createGitHub } from './go.github.mjs'
 import * as queue from './go.queue.mjs'
 import { shortError } from './ticket/ticket.errors.mjs'
-import { ticketFolder } from './ticket/ticket.git.mjs'
 import { doTicket } from './ticket/ticket.mjs'
 
 const view = createConsole()

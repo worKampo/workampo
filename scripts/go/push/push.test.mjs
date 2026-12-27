@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { pathToFileURL } from 'node:url'
+import { ticketFolder } from '../folder/folder.mjs'
 import { isNetwork, Stop } from '../ticket/ticket.errors.mjs'
-import { ticketFolder } from '../ticket/ticket.git.mjs'
 
 const branch = 'feature/1-token'
 const what = { branch, number: 1 }
