@@ -51,7 +51,7 @@ export function compatPlan(files, { readText, baseAdr0033, branchTicket }) {
 
 // Started through `pnpm check:ci`, npm_execpath is pnpm's own script: Node cannot spawn pnpm.cmd without a shell.
 // biome-ignore lint/complexity/useMaxParams: io.run keeps execFileSync's (file, args, options).
-function run(command, args, options = {}) {
+export function run(command, args, options = {}) {
   const [file, fileArgs] =
     command === 'pnpm' && process.env.npm_execpath
       ? [process.execPath, [process.env.npm_execpath, ...args]]
@@ -143,15 +143,20 @@ export function runBaseTests(base, io = realIo) {
   }
 }
 
+// CI checks out with full history, so origin/master exists; without it this fails loudly.
+const mergeBase = () => run('git', ['merge-base', 'origin/master', 'HEAD']).trim()
+
+/** The migrations this branch adds. */
+export const branchMigrations = (base = mergeBase()) =>
+  newMigrations(parseNameStatus(run('git', ['diff', '--name-status', '-z', base, 'HEAD'])))
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
   await main(() => {
-    // CI checks out with full history, so origin/master exists; without it this fails loudly.
-    const base = run('git', ['merge-base', 'origin/master', 'HEAD']).trim()
-    const entries = parseNameStatus(run('git', ['diff', '--name-status', '-z', base, 'HEAD']))
+    const base = mergeBase()
     // On a pull_request run HEAD is a detached merge commit: the branch comes from Actions.
     const branch =
       process.env.GITHUB_HEAD_REF || run('git', ['rev-parse', '--abbrev-ref', 'HEAD']).trim()
-    const plan = compatPlan(newMigrations(entries), {
+    const plan = compatPlan(branchMigrations(base), {
       readText: (file) => readFileSync(join(ROOT, file), 'utf8'),
       baseAdr0033: run('git', ['show', `${base}:docs/adr/0033-expand-contract-migrations.md`]),
       branchTicket: branchTicket(branch),
