@@ -78,8 +78,28 @@ async function journeys(app, ...args) {
     [PLAYWRIGHT, 'test', '--list', '--reporter=list', ...args],
     { cwd: fileURLToPath(new URL(`apps/${app}/`, ROOT)), maxBuffer: 2 ** 26 },
   )
-  return stdout.split('\n').filter((line) => line.includes(' › '))
+  return stdout
+    .split('\n')
+    .filter((line) => line.includes(' › '))
+    .map(journeyOf)
 }
+
+// From `[project] › file:line:column › titles`, all but the position: Playwright has given the same
+// journey one line in the whole suite and another in its part.
+const journeyOf = (line) => line.trim().replace(/:\d+:\d+(?= › )/, '')
+
+test('a journey is the same whatever its line, and another in another project, file or title', () => {
+  const line = '  [web] › a.e2e.ts:104:3 › on a phone › at 10:20:30 › opens'
+  const journey = '[web] › a.e2e.ts › on a phone › at 10:20:30 › opens'
+  assert.equal(journeyOf(line), journey)
+  assert.equal(journeyOf(line.replace('104:3', '117:5')), journey)
+  for (const [from, to] of [
+    ['[web]', '[phone]'],
+    ['a.e2e.ts', 'b.e2e.ts'],
+    ['on a phone', 'on a tablet'],
+  ])
+    assert.notEqual(journeyOf(line.replace(from, to)), journey)
+})
 
 for (const app of ['web', 'api'])
   test(`the parts of ${app} add up to its whole suite, each journey once`, async () => {
