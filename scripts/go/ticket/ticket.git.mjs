@@ -13,6 +13,8 @@ import { join } from 'node:path'
 import { stopAgentServer } from '../../dev/dev.mjs'
 import { appToken } from '../../github/client.mjs'
 import { cleanEnv } from '../agent/agent.mjs'
+import { isNetwork } from './ticket.errors.mjs'
+import { createPush } from './ticket.push.mjs'
 
 // Outside .work: what the browser tests leave, and the data and the log of the agent's server.
 const TEMPORARY = [
@@ -30,17 +32,15 @@ const authEnv = () => ({
   GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${Buffer.from(`x-access-token:${appToken()}`).toString('base64')}`,
 })
 
-const NO_NETWORK =
-  /unable to access|could not resolve|timed out|connection|early eof|RPC failed|token/i
 const wait = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
-/** What talks to GitHub is tried again when the network fails for a moment. */
-function overNetwork(action, pause = 30_000) {
+/** What talks to GitHub is tried again when the network fails for a moment, unless `isOnce`. */
+function overNetwork(action, { isOnce } = {}) {
   for (let attempt = 1; ; attempt++)
     try {
       return action()
     } catch (error) {
-      if (attempt === 5 || !NO_NETWORK.test(`${error.message} ${error.stderr}`)) throw error
-      wait(pause)
+      if (isOnce || attempt === 5 || !isNetwork(error)) throw error
+      wait(30_000)
     }
 }
 
@@ -49,7 +49,8 @@ const gitIn = (cwd) => {
     execFileSync('git', args, {
       cwd,
       encoding: 'utf8',
-      env: { ...process.env, ...env },
+      // In English whatever the computer speaks: its errors are read.
+      env: { ...process.env, LC_ALL: 'C', ...env },
       stdio: ['ignore', 'pipe', 'pipe'],
     }).trim()
   const attempt = (args) => {
@@ -94,9 +95,10 @@ export function ticketFolder({ dir, main, url, install = pnpmInstall, auth = aut
   const { run, attempt } = gitIn(dir)
   const work = join(dir, '.work')
   const repo = new URL(url).pathname.slice(1).replace(/\.git$/, '')
-  const remote = (args) => overNetwork(() => run(args, auth()))
-  const fetch = (branch) =>
-    remote(['fetch', url, `+refs/heads/${branch}:refs/remotes/origin/${branch}`])
+  const remote = (args, how) => overNetwork(() => run(args, auth()), how)
+  const fetch = (branch, how) =>
+    remote(['fetch', url, `+refs/heads/${branch}:refs/remotes/origin/${branch}`], how)
+  const { push, catchUp } = createPush({ dir, url, run, attempt, remote, fetch })
 
   return {
     dir,
@@ -109,9 +111,9 @@ export function ticketFolder({ dir, main, url, install = pnpmInstall, auth = aut
     head: () => run(['rev-parse', 'HEAD']),
     isClean: () => run(['status', '--porcelain']) === '',
     ahead: () => Number(run(['rev-list', '--count', 'origin/master..HEAD'])),
-    push: (branch) => remote(['push', url, `HEAD:refs/heads/${branch}`]),
+    push,
     /** Puts the folder on the branch, with GitHub's commits and the changes a cut left in it. */
-    checkout(branch) {
+    checkout(branch, number) {
       fetch('master')
       const isRemote = remote(['ls-remote', url, `refs/heads/${branch}`]) !== ''
       if (isRemote) fetch(branch)
@@ -123,8 +125,7 @@ export function ticketFolder({ dir, main, url, install = pnpmInstall, auth = aut
         const from = isRemote ? `origin/${branch}` : 'origin/master'
         run(isLocal ? ['switch', branch] : ['switch', '--no-track', '-c', branch, from])
       }
-      // Fails when both moved apart: the push then says so, and nothing is overwritten.
-      if (isRemote) attempt(['merge', '--ff-only', `origin/${branch}`])
+      if (isRemote) catchUp({ branch, number })
       const aside = run(['stash', 'list', '--format=%gd %gs'])
         .split('\n')
         .find((line) => line.endsWith(asideOf(branch)))

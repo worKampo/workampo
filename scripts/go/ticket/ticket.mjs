@@ -2,10 +2,11 @@
 // branch, the PR, CI, the merge), so starting and resuming are the same road.
 import { fixBody, fixTitle, forceTitle, isGoodTitle } from '../../git/message/message.mjs'
 import { openDiary, planSteps, withMark } from '../go.diary.mjs'
+import { Stop } from './ticket.errors.mjs'
 import { slug } from './ticket.git.mjs'
 import { attendPr, isDeployed, repair, update } from './ticket.merge.mjs'
 import { buildPrompt, reviewPrompt, titlePrompt } from './ticket.prompts.mjs'
-import { fix, MINUTE, Stop, say, TRIES, work } from './ticket.work.mjs'
+import { fix, MINUTE, say, TRIES, work } from './ticket.work.mjs'
 
 function missing({ files, folder }) {
   const { done, all } = planSteps(files.read('plan.md'))
@@ -77,12 +78,12 @@ async function openPr(job) {
 }
 
 // GitHub's reality wins over what the comment says.
-async function resume({ gh, state, folder }) {
+async function resume({ gh, state, folder, ticket }) {
   state.pr ??= (await gh.openPrOf(state.branch))?.number
   const pr = state.pr && (await gh.pr(state.pr))
   if (pr?.merged) state.merged ??= pr.merge_commit_sha
   else if (pr?.state === 'closed') state.pr = null
-  if (!state.merged) folder.checkout(state.branch)
+  if (!state.merged) folder.checkout(state.branch, ticket.number)
 }
 
 function total({ state, diary, now }) {

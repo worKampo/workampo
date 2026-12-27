@@ -1,13 +1,9 @@
 // Running the agent on a ticket and telling what happens while it works.
+import { queueStop, Stop } from './ticket.errors.mjs'
 import { fixPrompt } from './ticket.prompts.mjs'
 
 export const MINUTE = 60_000
 export const TRIES = 4
-
-/** The ticket cannot go on. */
-export class Stop extends Error {}
-/** Nor can the ones after it. */
-export const queueStop = (why) => Object.assign(new Stop(why), { isQueue: true })
 
 export async function say(job, { mark, text, status }) {
   if (status) job.state.status = status
@@ -15,11 +11,10 @@ export async function say(job, { mark, text, status }) {
   await job.diary.sync()
 }
 
-export function push(job) {
-  const head = job.folder.head()
-  if (head === job.pushed || !job.folder.ahead()) return
-  job.folder.push(job.state.branch)
-  job.pushed = head
+export function push(job, { isOnce } = {}) {
+  const { folder, state, ticket } = job
+  if (folder.head() === job.pushed || !folder.ahead()) return
+  job.pushed = folder.push({ branch: state.branch, number: ticket.number, isOnce })
 }
 
 /** Runs the agent once, waiting out the subscription's limit; stops if only the person can go on. */

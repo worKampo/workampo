@@ -31,7 +31,7 @@ function world({ agent = {}, ci = [], deploys = [], comments = [], prErrors = []
     ...{ ahead: () => commits, mergeMaster: () => true, updateMain() {} },
     clean: (number) => calls.push(`clean ${number}`),
     ...{ commitNothing: () => commits++, prErrors: () => prErrors.shift() },
-    push: () => calls.push('push'),
+    push: () => calls.push('push') && `sha${commits}`,
     checkout: (branch) => calls.push(`branch ${branch}`),
   }
   const opened = []
