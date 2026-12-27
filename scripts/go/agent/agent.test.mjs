@@ -46,7 +46,7 @@ test('the console is told what Claude does, and never the text of a command', ()
   })
   const run = (command) => use('Bash', { command })
   const events = [
-    use('Edit', { file_path: 'C:\\dev\\accept-invitation.ts' }),
+    use('Edit', { file_path: 'src\\web\\accept-invitation.ts' }),
     use('Read', { file_path: '/dev/a.ts' }),
     use('Write', { file_path: 'b.ts' }),
     use('Read', { file_path: 'home.png' }),

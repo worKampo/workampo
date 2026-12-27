@@ -56,7 +56,7 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
     title: (text) => print(paint(text, BOLD)),
     /** A line of the ticket: only its icon has colour, so the text reads on any background. */
     entry(entry) {
-      const [, time = '', mark, text] = entry.match(/^(\d\d:\d\d )?(\S+)([\s\S]*)$/)
+      const [, time = '', mark, text] = entry.match(/^([0-9]{2}:[0-9]{2} )?(\S+)([\s\S]*)$/)
       const color = COLORS[mark]
       const strong = text.replace(/^ DECISIÓN/, (word) => paint(word, BOLD))
       const indent = `\n${' '.repeat(time.length)}`
