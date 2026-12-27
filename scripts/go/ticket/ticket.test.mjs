@@ -305,6 +305,50 @@ test('a clean external review is one green line, and one that was not made says 
   assert.deepEqual(clean[1].did('fix'), [])
 })
 
+test('a warning in the summary of an external review is never taken for a clean one', async () => {
+  const zero = '**Actionable comments posted: 0**'
+  const great = "Hey - I've reviewed your changes and they look great!"
+  const fold = (title, text) => `<details>\n<summary>${title}</summary>\n\n${text}\n</details>`
+  const nitpick = fold('🧹 Nitpick comments (1)', fold('a.ts (1)', 'Rename it'))
+  const summary = (login, body) => world({ reviews: [by(login, body)] })
+  const warned = [
+    summary('coderabbitai', `${zero}\n\n${nitpick}`),
+    summary('coderabbitai', `${zero}\n\n> [!CAUTION]\n> Some are outside the diff`),
+    summary('sourcery-ai', `${great}\n\n- The lock is never released`),
+    summary('sourcery-ai', 'I found no issues in the tests, but the lock is never released.'),
+    world({ comments: [by('coderabbitai', `No actionable comments were generated\n${nitpick}`)] }),
+  ]
+  const info = fold('Review info', fold('Files selected (1)', '* `a.ts`'))
+  const clean = [
+    summary('coderabbitai', `${zero}\n\n${info}\n<!-- made by it -->`),
+    summary('sourcery-ai', `${great}\n\n***\n\n${fold('Share', '- [X](x)')}\n<sub>Help me</sub>`),
+  ]
+  await Promise.all([...warned, ...clean].map((w) => w.run()))
+  for (const w of warned) {
+    assert.match(w.comment(), /! (CodeRabbit|Sourcery) deja comentarios: los miro/)
+    assert.deepEqual(w.did('fix'), ['fix'])
+    assert.match(w.store.get('external.md'), /Rename it|outside the diff|never released/)
+  }
+  for (const w of clean) {
+    assert.match(w.comment(), /✓ (CodeRabbit|Sourcery) ha revisado la PR: sin comentarios/)
+    assert.deepEqual(w.did('fix'), [])
+  }
+})
+
+test('a resumed ticket says its phase from the start, wherever it was cut', async () => {
+  const resumed = async (more, steps = plan) => {
+    const state = { status: 'parado', branch: 'b', interventions: 0, since: 0, ...more }
+    const own = `<!-- pnpm-go ${JSON.stringify(state)} -->\n### Plan\n\n${steps}\n### Diario\n\n10:00 ▶ Empieza`
+    const { run, shown } = world({ own })
+    await run()
+    return shown().match(/(.*) · prepara la carpeta/)?.[1]
+  }
+  assert.equal(await resumed({}, '- [ ] 1. Do it\n'), 'Construyendo')
+  assert.equal(await resumed({}), 'Revisión')
+  assert.equal(await resumed({ pr: 50 }), 'Esperando a la CI')
+  assert.equal(await resumed({ pr: 50, merged: 'merged' }), 'Esperando a staging')
+})
+
 test('a secret or an email never reaches the public comment', async () => {
   const leak = ({ store, usual }) => {
     store.set('diary.md', `✓ Avisa a ${['someone', 'company.net'].join('@')}\n`)

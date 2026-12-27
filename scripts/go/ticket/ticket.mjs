@@ -92,11 +92,19 @@ function total({ state, diary, now }) {
   return `Total: ${time} · ${decisions} decisiones para revisar · ${state.interventions} intervenciones`
 }
 
+// The phase it was in, said before the folder is ready: that can take minutes.
+function phaseOf({ state, files }) {
+  if (state.merged) return 'Esperando a staging'
+  if (state.pr) return 'Esperando a la CI'
+  const { done, all } = planSteps(files.read('plan.md'))
+  return all && done === all ? 'Revisión' : 'Construyendo'
+}
+
 async function drive(job) {
   const { state, folder, gh, ticket, view } = job
-  if (['empieza', 'construyendo'].includes(state.status))
-    view.phase('Construyendo', 'prepara la carpeta')
+  view.phase(phaseOf(job), 'prepara la carpeta')
   await resume(job)
+  view.doing(null)
   for (;;) {
     if (!state.merged && !state.pr) {
       if (!state.repairs) await build(job)
