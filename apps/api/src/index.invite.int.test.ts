@@ -10,7 +10,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('E8 the page of an invitation', () => {
+describe('@id:companies-412-8 the page of an invitation', () => {
   for (const [what, path] of [
     ['a complete link', `/invite/${TOKEN}`],
     ['a link cut short', '/invite/abc'],
@@ -27,7 +27,7 @@ describe('E8 the page of an invitation', () => {
     })
 })
 
-describe('E15 an error at the link of an invitation', () => {
+describe('@id:companies-412-15 an error at the link of an invitation', () => {
   it('reaches error tracking without the link', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const envelopes = spySentry()

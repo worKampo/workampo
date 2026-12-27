@@ -121,7 +121,7 @@ describe('PATCH /api/me', () => {
     expect(await languageOf(userId)).toBeNull()
   })
 
-  it('E17 saves the name trimmed and leaves the language as it was', async () => {
+  it('@id:companies-412-17 saves the name trimmed and leaves the language as it was', async () => {
     const { token } = await newSession()
     await patchJson(token, { language: 'ca' })
 
@@ -132,7 +132,7 @@ describe('PATCH /api/me', () => {
     expect(await (await me(token)).json()).toMatchObject({ name: 'Ana Ruiz', language: 'ca' })
   })
 
-  it('E17 a name that is empty, too long or hides text answers 400 and changes nothing', async () => {
+  it('@id:companies-412-17 a name that is empty, too long or hides text answers 400 and changes nothing', async () => {
     const { token } = await newSession()
 
     for (const name of ['', '   ', 'a'.repeat(81), 'A\u202Ena', null])

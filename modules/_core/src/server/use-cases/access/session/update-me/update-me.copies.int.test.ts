@@ -47,7 +47,7 @@ function withQueue({ fail = false }: { fail?: boolean } = {}) {
 }
 
 describe('updateMe, the copies of my data', () => {
-  it('E17 a new name is sent to the shard of my companies, and a language is not', async () => {
+  it('@id:companies-412-17 a new name is sent to the shard of my companies, and a language is not', async () => {
     const userId = await personWithCompany()
     const queue = withQueue()
 
@@ -60,7 +60,7 @@ describe('updateMe, the copies of my data', () => {
     ])
   })
 
-  it('E17 a send that fails does not fail the change', async () => {
+  it('@id:companies-412-17 a send that fails does not fail the change', async () => {
     const userId = await personWithCompany()
 
     const user = await updateMe(withQueue({ fail: true }).bindings, { userId, name: 'Ana Ruiz' })

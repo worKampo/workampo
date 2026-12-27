@@ -48,7 +48,7 @@ const acceptances = async (tenantId: string) =>
   (await entriesOf(tenantId)).filter(({ action }) => action === 'core.members.invitation_accepted')
 
 describe('accepting an invitation', () => {
-  it('E1, E2 puts the person in the company with the access of the invitation, and uses the link up', async () => {
+  it('@id:companies-412-1 @id:companies-412-2 puts the person in the company with the access of the invitation, and uses the link up', async () => {
     const { company, tree, invitation, link, ana } = await invited()
 
     const response = await acceptLink(link, ana.session)
@@ -103,7 +103,7 @@ describe('accepting an invitation', () => {
     expect(JSON.stringify(entries)).not.toContain(link)
   })
 
-  it('E5 accepting again, even twice at once, leaves one member and is not an error', async () => {
+  it('@id:companies-412-5 accepting again, even twice at once, leaves one member and is not an error', async () => {
     const { company, link, ana } = await invited()
 
     const both = await Promise.all([acceptLink(link, ana.session), acceptLink(link, ana.session)])
@@ -128,7 +128,7 @@ describe('accepting an invitation', () => {
     expect(memberships).toEqual([expect.objectContaining({ id: members[0]?.id })])
   })
 
-  it('E4 nobody accepts the invitation of another email', async () => {
+  it('@id:companies-412-4 nobody accepts the invitation of another email', async () => {
     const { company, invitation, link } = await invited()
     const other = await account(`ana.garcia.${crypto.randomUUID()}@example.com`)
 
@@ -138,7 +138,7 @@ describe('accepting an invitation', () => {
     expect(await rowOfInvitation(company, invitation.id)).toMatchObject({ status: 'pending' })
   })
 
-  it('E3 an expired one is refused and nobody enters', async () => {
+  it('@id:companies-412-6 an expired one is refused and nobody enters', async () => {
     const { company, invitation, link, ana } = await invited()
     await age(company, { id: invitation.id, days: 8 })
 
@@ -146,7 +146,7 @@ describe('accepting an invitation', () => {
     expect(await membersOf(company, ana.userId)).toEqual(OUT)
   })
 
-  it('E6, E9 a renewed or cancelled link is refused, and the new one works', async () => {
+  it('@id:companies-412-6 @id:companies-412-9 a renewed or cancelled link is refused, and the new one works', async () => {
     const { company, asOwnerToken, invitation, link, ana } = await invited()
     expect((await invitationsApi(asOwnerToken).renew(invitation.id)).status).toBe(200)
 
@@ -156,7 +156,7 @@ describe('accepting an invitation', () => {
     expect((await acceptLink(renewed, ana.session)).status).toBe(200)
   })
 
-  it('E10 with its only unit off, or its company closed, nobody enters', async () => {
+  it('@id:companies-412-10 with its only unit off, or its company closed, nobody enters', async () => {
     const { company, tree, link, ana } = await invited()
     await switchUnitOff(tree.almacenNorte.id)
     await expectProblem(await acceptLink(link, ana.session), INVALID)
@@ -166,7 +166,7 @@ describe('accepting an invitation', () => {
     expect(await membersOf(company, ana.userId)).toEqual(OUT)
   })
 
-  it('E11 without a name it is refused and the invitation stays open', async () => {
+  it('@id:companies-412-11 without a name it is refused and the invitation stays open', async () => {
     const { company, invitation, link } = await invitedToNorthwind()
     const ana = await account(invitation.email, null)
 
@@ -175,7 +175,7 @@ describe('accepting an invitation', () => {
     expect(await opened(link, ana.session)).toMatchObject({ state: 'open', needsName: true })
   })
 
-  it('E13 it still works when who invited is on their way out', async () => {
+  it('@id:companies-412-13 it still works when who invited is on their way out', async () => {
     const { owner, link, ana } = await invited()
     await env.DB_SHARD_1.prepare("UPDATE core_members SET status = 'leaving' WHERE id = ?")
       .bind(owner.memberId)
