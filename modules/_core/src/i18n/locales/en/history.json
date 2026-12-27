@@ -148,5 +148,11 @@
     "see_undone": "See the change it undid",
     "more_about": "More changes to {{person}}",
     "more_in": "More changes in {{unit}}"
+  },
+  "latest": {
+    "title": "Latest changes",
+    "loading": "Loading the latest changes",
+    "none": "No changes in the last 30 days.",
+    "all": "See all"
   }
 }

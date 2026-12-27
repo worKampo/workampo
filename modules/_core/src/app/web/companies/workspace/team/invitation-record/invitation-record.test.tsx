@@ -70,6 +70,14 @@ describe('the record of an invitation', () => {
     expect(await screen.findByText('Enlace de invitación copiado')).toBeTruthy()
   })
 
+  it('@id:companies-685-3 has no tabs: the invitation and what it gives, one after the other', async () => {
+    const { record } = await openRecord()
+
+    expect(await record.findByRole('region', { name: 'Invitación' })).toBeTruthy()
+    expect(record.getByRole('region', { name: 'Entrará con' })).toBeTruthy()
+    expect(record.queryByRole('tab')).toBeNull()
+  })
+
   it('the name of who invited them goes to that person, in its place', async () => {
     const { record, router } = await openRecord()
 

@@ -534,6 +534,28 @@ Rule: Toda página lleva junto a su título un icono que copia su enlace, y se v
     Given que uso la app en un móvil
     Then el icono de enlace se ve junto al título sin pasar el dedo
 
+@issue(#685)
+Rule: Un dato se copia junto a él, en su ficha o en la vista rápida del avatar, nunca desde la tabla ni desde el menú de su fila
+# Se ve siempre si copiar es a lo que se viene (el enlace de una invitación, la referencia de un error); si es un extra, al pasar el ratón por su línea o al llegar con el teclado, y siempre en táctil. Oculto guarda su sitio. La cadena para un enlace y dos hojas para un dato (email, código). Solo se copia lo que se pegaría en otro sitio: no nombres, fechas ni cantidades.
+
+  @id:companies-685-8
+  Example: Copiar el código de una unidad con el teclado
+    Given abro la ficha de "Finca El Robledal", que tiene código
+    When llego con el teclado al botón de copiar su código
+    Then el botón se ve, y al pulsarlo el código queda en el portapapeles
+
+  @id:companies-685-4
+  Example: Copiar el email de una persona en su ficha
+    Given abro la ficha de "Ana" en Equipo
+    When pulso "Copiar email" junto a su email
+    Then su email queda en el portapapeles y sale el aviso "Email copiado"
+
+  @id:companies-685-5
+  Example: La fila de una persona no tiene menú de acciones
+    Given estoy en la lista de Equipo
+    When miro la fila de una persona
+    Then no tiene menú de acciones
+
 @issue(#359)
 Rule: Las pestañas de una página van en la URL, sin la de por defecto
 
@@ -1500,7 +1522,7 @@ Rule: Empresa › Equipo enseña a las personas con su acceso a quien puede verl
 
 @issue(#410)
 Rule: La ficha de una persona en Equipo dice su acceso, en solo lectura
-# Va en la dirección (`?member=`). Email, «Se unió» y «Accesos»: los 5 primeros y «Ver N más». «Invitado por» y las invitaciones, en las reglas de las invitaciones, más abajo.
+# Va en la dirección (`?member=`), con el email bajo el nombre y en pestañas (`&pane=`), que se conservan al abrir otra persona: «Ficha» (cuándo se unió y quién la invitó), «Accesos (N)», con los que yo veo («Dónde puede entrar y con qué rol.», los 5 primeros y «Ver N más»), e «Historial». Cada acceso dice la ruta de la unidad, sin la empresa y con su nombre en negrita («Sede Norte › **Almacén Norte**»), lo que abarca debajo y el rol a la derecha (en el móvil, debajo); igual en «Entrará con», la ficha de una invitación. «Invitado por» y las invitaciones, en las reglas de las invitaciones, más abajo.
 
   @id:companies-410-4
   Example: Pulsar la fila abre la ficha, sin nada que editar
@@ -1512,8 +1534,21 @@ Rule: La ficha de una persona en Equipo dice su acceso, en solo lectura
   @id:companies-410-5
   Example: La ficha del propietario dice dónde se pasa la propiedad
     Given abro la ficha del propietario
+    When voy a la pestaña "Accesos"
     Then sus accesos se ven en solo lectura
     And dice "La propiedad se pasa a otra persona desde Empresa › Ajustes"
+
+  @id:companies-685-1
+  Example: La ficha va en pestañas
+    Given "Ana" tiene dos accesos y puedo ver el historial
+    When abro su ficha
+    Then veo las pestañas "Ficha", "Accesos (2)" e "Historial"
+
+  @id:companies-685-3
+  Example: La de una invitación pendiente no lleva pestañas
+    Given hay una invitación pendiente para "luis@northwind.example"
+    When abro su ficha
+    Then no hay pestañas y veo la invitación y "Entrará con"
 
 @issue(#410)
 Rule: Quien solo administra una unidad ve en Equipo a las personas de su rama y solo sus accesos de ahí; el resto no existe para él
@@ -1542,14 +1577,20 @@ Rule: Quien solo administra una unidad ve en Equipo a las personas de su rama y 
 
 @issue(#410)
 Rule: De la ficha de una persona se va a su historial, y la ficha se cierra si la persona deja de verse
-# «Ver su historial» solo sale a los propietarios y a los administradores de toda la empresa.
+# La pestaña «Historial» solo sale a los propietarios y a los administradores de toda la empresa. «Los últimos cambios que le afectan: accesos, invitaciones y salidas.»: como en una unidad, los 5 últimos de los 30 días y «Ver todo», que abre el historial con `?about=`.
 # Abrir por su dirección la ficha de alguien que no veo enseña la 404 dentro del drawer.
 
   @id:companies-410-7
-  Example: Ver su historial
+  Example: Ver todo su historial
     Given la ficha de Aisha Bello en Equipo
-    When pulso "Ver su historial"
+    When abro la pestaña "Historial" y pulso "Ver todo"
     Then veo Empresa › Historial filtrado por Aisha Bello, y puedo quitar ese filtro
+
+  @id:companies-685-2
+  Example: Quien no puede ver el historial no tiene la pestaña
+    Given no puedo ver el historial de la empresa
+    When abro la ficha de "Ana", que tiene dos accesos
+    Then veo solo las pestañas "Ficha" y "Accesos (2)"
 
   @id:companies-410-8
   Example: Quitan a la persona con su ficha abierta
@@ -2154,7 +2195,7 @@ Rule: Cada cambio se abre en una ficha de solo lectura, que dice quién, sobre q
 # Cuándo: la fecha y hora exactas, con el tiempo que ha pasado en el tooltip. Dónde: la ruta entera de cada unidad que toca, sin «Toda la empresa» delante, con los nombres y la ruta de entonces (las entradas escritas antes de guardar la ruta, en el orden del árbol de hoy); «Toda la empresa» si es la empresa entera.
 # Qué cambió: cada dato con su valor anterior y el nuevo, dibujados como en su pantalla (rol, estado, tipo de unidad traducido, unidad, persona o texto); «—» si ya no hay, y solo el nuevo si no había.
 # Consecuencias: las personas que ganan o pierden acceso, con su rol, en verde o en rojo. Sin cambios o sin consecuencias, su apartado no sale.
-# «Parte del mismo cambio»: las otras entradas de la misma petición, como mucho las 20 más recientes; cada una abre su ficha.
+# «Parte del mismo cambio»: las otras entradas de la misma petición, como mucho las 20 más recientes; la fila entera de cada una abre su ficha.
 # ↑ ↓ y las teclas K y J pasan a la entrada anterior y a la siguiente de la lista cargada sin cerrar la ficha. Las teclas no hacen nada mientras se escribe en un campo.
 
   @id:companies-596-1
@@ -2177,6 +2218,12 @@ Rule: Cada cambio se abre en una ficha de solo lectura, que dice quién, sobre q
     When pulso J, o la flecha hacia abajo
     Then la ficha enseña el cambio siguiente y su fila es la marcada
     And con K, o la flecha hacia arriba, vuelvo al anterior
+
+  @id:companies-685-6
+  Example: Abrir otro cambio de la misma operación
+    Given la ficha de un cambio con otros de la misma operación
+    When pulso cualquier punto de la fila de uno de ellos
+    Then se abre la ficha de ese cambio
 
 @issue(#646)
 Rule: La ficha enseña la ruta que tenía cada unidad al escribir la entrada, aunque después cambie el árbol
@@ -2285,7 +2332,7 @@ Rule: El historial se filtra por periodo, área, acción, quién lo hizo, sobre 
 
 @issue(#597)
 Rule: La ficha de una unidad tiene la pestaña «Historial» para los propietarios y administradores de toda la empresa
-# La tercera, tras «General» y «Accesos». «Los últimos cambios aquí y en lo que tiene dentro.»: como mucho los 5 últimos de los 30 días, con la acción y sobre qué, la fecha y quién; sin ninguno, «No hay cambios en los últimos 30 días.». «Ver todo» abre el historial con `?unit=`.
+# La tercera, tras «Ficha» y «Accesos». «Los últimos cambios aquí y en lo que tiene dentro.»: como mucho los 5 últimos de los 30 días, con la acción y sobre qué, la fecha y quién; sin ninguno, «No hay cambios en los últimos 30 días.». «Ver todo» abre el historial con `?unit=`.
 
   @id:companies-597-3
   Example: Una unidad incluye lo que cuelga de ella
@@ -2304,6 +2351,12 @@ Rule: La ficha de una unidad tiene la pestaña «Historial» para los propietari
     Given soy Administrador solo de "Sede Norte", Miembro o Lector
     When abro la ficha de "Sede Norte"
     Then no tiene la pestaña «Historial»
+
+  @id:companies-685-7
+  Example: La primera pestaña es la ficha
+    Given gestiono "Finca El Robledal" y puedo ver su historial
+    When abro la ficha de esa unidad
+    Then su primera pestaña se llama "Ficha"
 
 @issue(#662)
 Rule: La ficha de un cambio lleva a los demás cambios de esa persona y de esa unidad

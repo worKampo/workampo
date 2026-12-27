@@ -31,10 +31,14 @@ export async function sql(
 }
 
 // One «renamed a unit» by `actorId` for each name, a minute apart and the first one the newest. Each name is what
-// its row says under «Dónde».
+// its row says under «Dónde». With `requestId` all are of the same request.
 export async function insertRenames(
   company: Company,
-  { actorId, names }: { actorId: string; names: readonly string[] },
+  {
+    actorId,
+    names,
+    requestId,
+  }: { actorId: string; names: readonly string[]; requestId?: string | undefined },
 ) {
   const entries = names.map((name, index) => ({
     name,
@@ -46,7 +50,7 @@ export async function insertRenames(
     const batch = entries.slice(start, start + BATCH)
     const events = batch.map(
       ({ id, unitId, at }) =>
-        `('${id}', '${company.id}', '${actorId}', 'core.units.renamed', 'unit', '${unitId}', '[]', '[]', 'request-${id}', '${at}')`,
+        `('${id}', '${company.id}', '${actorId}', 'core.units.renamed', 'unit', '${unitId}', '[]', '[]', '${requestId ?? `request-${id}`}', '${at}')`,
     )
     const units = batch.flatMap(({ id, unitId, name, at }) => [
       `('${id}', '${company.id}', '${unitId}', '${name}', 1, '${at}')`,

@@ -139,16 +139,11 @@ describe('Empresa › Equipo', () => {
     expect(await screen.findByRole('link', { name: 'Lucía' })).toBeTruthy()
   })
 
-  it('the menu of a row copies the email and does not open the person', async () => {
-    const { router } = await openTeam()
-    const writeText = vi.fn(async () => {})
-    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+  it('@id:companies-685-5 the row of a person has no menu, and the one of an invitation does', async () => {
+    await openTeam({ items: [ANA, INVITED] })
 
-    await userEvent.click(screen.getByRole('button', { name: 'Acciones de Ana' }))
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Copiar email' }))
-
-    expect(writeText).toHaveBeenCalledWith('ana@example.com')
-    expect(router.state.location.search).not.toHaveProperty('member')
+    expect(rowOf('eva@example.com').getByRole('button', { name: /^Acciones de/ })).toBeTruthy()
+    expect(rowOf('Ana').queryByRole('button', { name: /^Acciones de/ })).toBeNull()
   })
 
   it('@id:companies-411-23 an invitation comes among the people, by its email, with its state and how long it has', async () => {

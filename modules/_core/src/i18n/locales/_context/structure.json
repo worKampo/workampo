@@ -29,7 +29,6 @@
   },
   "history": {
     "_screen": "The tab «Historial» of a unit's record: its latest changes, and those of the units inside it.",
-    "latest": "Accessible name of the list.",
-    "all": "Button to the whole history, filtered by this unit. `all_label`, its accessible name, starts with this same text."
+    "all_label": "Accessible name of the button to the whole history, filtered by this unit. It starts with the text of the button, `latest.all` of history.json."
   }
 }

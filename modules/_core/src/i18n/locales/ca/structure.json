@@ -54,8 +54,8 @@
     "state_all": "Totes"
   },
   "record": {
-    "tabs": "Parts de la fitxa",
-    "general": "General",
+    "tabs": "Seccions",
+    "general": "Fitxa",
     "access": "Accessos",
     "access_count": "Accessos ({{count}})",
     "name": "Nom",
@@ -146,10 +146,6 @@
   "history": {
     "tab": "Historial",
     "lead": "Els últims canvis aquí i en el que té a dins.",
-    "latest": "Últims canvis",
-    "loading": "Carregant els últims canvis",
-    "none": "No hi ha canvis en els últims 30 dies.",
-    "all": "Mostra-ho tot",
     "all_label": "Mostra-ho tot: l’historial d’aquesta unitat"
   }
 }

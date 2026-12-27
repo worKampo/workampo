@@ -51,14 +51,14 @@ const latest = async () => within(await drawer()).findByRole('list', { name: 'Ú
 
 describe('who has the tab', () => {
   for (const role of ['owner', 'admin'])
-    it(`@id:companies-597-5 the ${role} of the company has it, third`, async () => {
+    it(`@id:companies-597-5 @id:companies-685-7 the ${role} of the company has it, third, after «Ficha»`, async () => {
       open({ role })
       await tab()
 
       const names = within(await drawer())
         .getAllByRole('tab')
         .map((item) => item.textContent?.trim())
-      expect(names).toEqual(['General', 'Accesos', 'Historial'])
+      expect(names).toEqual(['Ficha', 'Accesos', 'Historial'])
     })
 
   // The context gives no role to whoever only administers below the root.
@@ -117,7 +117,7 @@ describe('what the tab shows', () => {
     const record = await drawer()
 
     api.refuses = true
-    await userEvent.click(within(record).getByRole('tab', { name: 'General' }))
+    await userEvent.click(within(record).getByRole('tab', { name: 'Ficha' }))
     await userEvent.click(within(record).getByRole('tab', { name: 'Historial' }))
 
     await within(record).findByRole('button', { name: 'Reintentar' })

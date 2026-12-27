@@ -54,8 +54,8 @@
     "state_all": "All"
   },
   "record": {
-    "tabs": "Parts of the record",
-    "general": "General",
+    "tabs": "Sections",
+    "general": "Details",
     "access": "Access",
     "access_count": "Access ({{count}})",
     "name": "Name",
@@ -146,10 +146,6 @@
   "history": {
     "tab": "History",
     "lead": "The latest changes here and in what it has inside.",
-    "latest": "Latest changes",
-    "loading": "Loading the latest changes",
-    "none": "No changes in the last 30 days.",
-    "all": "See all",
     "all_label": "See all the history of this unit"
   }
 }

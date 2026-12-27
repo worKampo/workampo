@@ -138,7 +138,8 @@ test('@id:companies-410-6 an Administrator of only Sede Norte sees its people an
   // The history is of the whole company: who only administers a branch has no way to it here.
   const dani = await openPerson(page, 'Dani')
   await expect(dani.getByText('Se unió')).toBeVisible()
-  await expect(dani.getByRole('link', { name: 'Ver su historial' })).toHaveCount(0)
+  await expect(dani.getByRole('tab', { name: 'Accesos (1)' })).toBeVisible()
+  await expect(dani.getByRole('tab', { name: 'Historial' })).toHaveCount(0)
 
   await page.goto(`/c/${company.slug}/team?member=${carla.userId}`)
 

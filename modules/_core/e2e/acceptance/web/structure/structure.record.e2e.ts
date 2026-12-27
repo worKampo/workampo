@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 import { signInWithCode } from '../../../../../../e2e/support/acceptance-support'
 import { signedInAs } from '../company-history/company-history.test-support'
-import { addPeople, isStaging, ownNorthwind } from '../structure.test-support'
+import { addPeople, isStaging, ownNorthwind, units } from '../structure.test-support'
 import { openRecord, openStructure } from './structure.page.test-support'
 
 test.use({ locale: 'es-ES' })
@@ -84,3 +84,27 @@ for (const [who, role, root] of [
     await expect(record.getByRole('list', { name: 'Últimos cambios' })).toHaveCount(0)
   })
 }
+
+// Ticket #685: copying the code is an extra, so its button shows only on its line or with the keyboard.
+test('@id:companies-685-8 the button that copies the code of a unit shows when the keyboard reaches it, and copies it', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  const { company } = await ownNorthwind(page)
+  const code = (await units(page.request, company.slug)).find((u) => u.name === 'Sede Norte')?.code
+  if (!code) throw new Error('no code')
+  await openStructure(page, company.slug)
+  const record = await openRecord(page, 'Sede Norte')
+  const button = record.getByRole('button', { name: `Copiar el código ${code}` })
+  // The fade is on the button's wrapper.
+  const fade = button.locator('xpath=..')
+  await page.mouse.move(0, 0)
+  await expect(fade).toHaveCSS('opacity', '0')
+
+  await button.focus()
+
+  await expect(fade).toHaveCSS('opacity', '1')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(code)
+})

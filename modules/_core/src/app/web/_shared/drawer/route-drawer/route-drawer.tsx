@@ -61,6 +61,7 @@ export function RouteDrawer({
   readOnly,
   saveBar,
   title,
+  titleCopy,
   avatar,
   meta,
   dirty,
@@ -81,6 +82,8 @@ export function RouteDrawer({
     labels?: Partial<Record<'text' | 'cancel' | 'save' | 'saving', string>>
   }
   title: string
+  // The title is itself a datum to copy: the email of who has no name.
+  titleCopy?: TitleTools['datum']
   avatar?: ReactNode
   meta?: ReactNode
   dirty?: boolean
@@ -102,6 +105,7 @@ export function RouteDrawer({
       ? drawerHelpKeyOf(last, declaration, last.search as Record<string, unknown>)
       : null
   const tools: TitleTools = {
+    ...(titleCopy && { datum: titleCopy }),
     ...(target && {
       help: {
         href: helpHref(target),

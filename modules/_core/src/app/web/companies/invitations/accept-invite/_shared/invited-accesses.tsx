@@ -4,7 +4,7 @@ import type { OpenedLink } from '#app/use-cases/companies/invitations/open-link/
 import { CardRow } from '../../../../_shared/layout/_shared/card-row'
 import { Row } from '../../../../_shared/layout/_shared/row'
 import { Stack } from '../../../../_shared/layout/_shared/stack'
-import { RecordName } from '../../../../_shared/record/_shared/record-name'
+import { PlaceName } from '../../../../_shared/record/_shared/place-name'
 
 type Accesses = Extract<OpenedLink, { state: 'open' }>['accesses']
 
@@ -15,7 +15,6 @@ export function InvitedAccesses({ company, accesses }: { company: string; access
   return (
     <CardList>
       {accesses.map(({ roleKey, unitNames }) => {
-        const above = unitNames.slice(0, -1)
         const unit = unitNames.at(-1)
 
         return (
@@ -23,12 +22,7 @@ export function InvitedAccesses({ company, accesses }: { company: string; access
             <Row gap="md">
               <Avatar kind="company" name={unit ?? company} />
               <Stack>
-                <Text tone="muted">
-                  {above.length > 0 && <bdi>{above.join(' › ')} › </bdi>}
-                  <RecordName>
-                    <strong>{unit ?? t('open.whole_company')}</strong>
-                  </RecordName>
-                </Text>
+                <PlaceName above={unitNames.slice(0, -1)} name={unit ?? t('open.whole_company')} />
                 <Text size="xs" tone="muted">
                   {t(`companies:shell.roles.${roleKey}`, { defaultValue: roleKey })}
                 </Text>
