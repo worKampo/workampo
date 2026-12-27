@@ -112,6 +112,12 @@ export function ticketFolder({ dir, main, url, install = pnpmInstall, auth = aut
     head: () => run(['rev-parse', 'HEAD']),
     isClean: () => run(['status', '--porcelain']) === '',
     ahead: () => Number(run(['rev-list', '--count', 'origin/master..HEAD'])),
+    /** The short name of a commit of the branch, or undefined when it is not one of its own. */
+    ownCommit: (sha) =>
+      run(['rev-list', 'origin/master..HEAD'])
+        .split('\n')
+        .find((own) => own.startsWith(sha.toLowerCase()))
+        ?.slice(0, 8),
     push,
     /** The steps its commits say, also before the folder is on the branch; null without a branch. */
     committedSteps: (branch) =>

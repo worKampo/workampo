@@ -7,11 +7,22 @@ import { createClient } from '../github/client.mjs'
 import { isGoComment } from './go.diary.mjs'
 
 const TRUSTED = ['OWNER', 'MEMBER', 'COLLABORATOR']
+const THREADS = `query ($owner: String!, $name: String!, $number: Int!, $after: String) {
+  repository(owner: $owner, name: $name) { pullRequest(number: $number) {
+    reviewThreads(first: 100, after: $after) {
+      pageInfo { hasNextPage endCursor }
+      nodes { id isResolved comments(first: 1) { nodes { fullDatabaseId } } }
+    }
+  } }
+}`
+const RESOLVE = `mutation ($id: ID!) {
+  resolveReviewThread(input: { threadId: $id }) { thread { isResolved } }
+}`
 const machineToken = () =>
   readFileSync(join(homedir(), '.workampo', 'agent-pr-token'), 'utf8').trim()
 
 export function createGitHub({ repository, agentsApp }) {
-  const { api, list, text } = createClient(repository)
+  const { api, list, text, graphql } = createClient(repository)
   const app = `${agentsApp.name}[bot]`
   const asMachine = (path, body) => api(path, { method: 'POST', body, as: machineToken })
 
@@ -64,6 +75,27 @@ export function createGitHub({ repository, agentsApp }) {
     comments: (number) => list(`issues/${number}/comments`),
     reviews: (number) => list(`pulls/${number}/reviews`),
     reviewComments: (number) => list(`pulls/${number}/comments`),
+    /** The comments on the code that the App has already answered. */
+    answered: async (number) =>
+      (await list(`pulls/${number}/comments`))
+        .filter((c) => c.in_reply_to_id && c.user?.login === app)
+        .map((c) => c.in_reply_to_id),
+    reply: ({ pr, id, body }) =>
+      api(`pulls/${pr}/comments/${id}/replies`, { method: 'POST', body: { body }, tries: 2 }),
+    /** [{ id, isResolved, comment }]: `comment` is the one that starts the thread. */
+    async threads(number) {
+      const [owner, name] = repository.split('/')
+      const all = []
+      for (let after = null; ; ) {
+        const data = await graphql(THREADS, { owner, name, number, after })
+        const { nodes, pageInfo } = data.repository.pullRequest.reviewThreads
+        for (const { id, isResolved, comments } of nodes)
+          all.push({ id, isResolved, comment: Number(comments.nodes[0]?.fullDatabaseId) })
+        if (!pageInfo.hasNextPage) return all
+        after = pageInfo.endCursor
+      }
+    },
+    resolveThread: (id) => graphql(RESOLVE, { id }),
     checks: (sha) => list(`commits/${sha}/check-runs`),
     annotations: (check) => list(`check-runs/${check}/annotations`),
     jobLog: (id) => text(`actions/jobs/${id}/logs`),

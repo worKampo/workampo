@@ -2,10 +2,28 @@
 import { textOf } from '../go.diary.mjs'
 import { externalReview } from '../ticket/ticket.pr.mjs'
 import { answersPrompt } from '../ticket/ticket.prompts.mjs'
-import { fix, say } from '../ticket/ticket.work.mjs'
+import { fix, push, say } from '../ticket/ticket.work.mjs'
 import { ANSWERS, answersText, parseAnswers } from './external.answers.mjs'
+import { replyToAll } from './external.reply.mjs'
 
-/** Has the comments looked at, and says how each one ended. */
+/** Answers them on the PR, and gives how many had nothing to be answered with. */
+async function reply(job, review) {
+  // The commit an answer names has to be on the PR before it.
+  push(job)
+  const { left, refused, open } = await replyToAll(job, review)
+  if (refused) {
+    const what = refused === 1 ? 'una respuesta' : `${refused} respuestas`
+    job.view.entry(`! GitHub no acepta ${what} a los comentarios: sigo con la PR`)
+  }
+  if (open) {
+    const what = open === 1 ? 'un hilo ya respondido' : `${open} hilos ya respondidos`
+    const text = `No se ha podido cerrar ${what} de la PR: con la respuesta basta`
+    await say(job, { mark: '◆', text })
+  }
+  return left
+}
+
+/** Has the comments looked at, answers them and says how each one ended. */
 async function attendComments(job, { who, text, ids }) {
   const { state, files, folder, diary } = job
   if (!state.isExternalTold) {
@@ -17,12 +35,17 @@ async function attendComments(job, { who, text, ids }) {
     await say(job, { mark: '!', text: `${who} deja ${some}: ${look}` })
   }
 
-  files.write('external.md', text)
   const before = folder.head()
-  await fix(job, {
-    ...{ file: 'external.md', what: `${who}, an external reviewer, says this.` },
-    more: answersPrompt(job.ticket),
-  })
+  // Cut while it was answering: they are already looked at.
+  if (!state.isExternalFixed) {
+    files.write('external.md', text)
+    await fix(job, {
+      ...{ file: 'external.md', what: `${who}, an external reviewer, says this.` },
+      more: answersPrompt(job.ticket),
+    })
+    state.isExternalFixed = true
+    await say(job, {})
+  }
 
   const answers = parseAnswers(files.read(ANSWERS))
   // A cut may have left it fixed before: its line is in the diary.
@@ -30,10 +53,10 @@ async function attendComments(job, { who, text, ids }) {
   const isFixed = folder.head() !== before || marks.lastIndexOf('✗') > marks.lastIndexOf('!')
   const unsaid = isFixed ? 'corregido lo que era cierto' : 'nada que corregir'
   const { counts, reasons } = answersText(answers) ?? { counts: unsaid, reasons: [] }
-  const open = ids.filter((id) => !answers.some((answer) => answer.id === id)).length
-  const left = open ? `. ${open === 1 ? 'Queda' : 'Quedan'} ${open} sin responder` : ''
+  const left = await reply(job, { answers, ids })
+  const unanswered = left ? `. ${left === 1 ? 'Queda' : 'Quedan'} ${left} sin responder` : ''
   state.external = who
-  const end = [`${counts}${left}`, ...reasons].join('\n· ')
+  const end = [`${counts}${unanswered}`, ...reasons].join('\n· ')
   await say(job, { mark: '✓', text: `Comentarios de ${who} mirados: ${end}` })
 }
 

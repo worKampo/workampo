@@ -104,5 +104,6 @@ export async function repair(job) {
   if (!folder.ahead())
     throw queueStop('Staging falla y no es del código: repite el despliegue en GitHub.')
   Object.assign(state, { repairs, merged: null, pr: null, tries: 0, external: null })
-  Object.assign(state, { isReviewed: false, isSourceryAsked: false, isExternalTold: false })
+  Object.assign(state, { isReviewed: false, isSourceryAsked: false })
+  Object.assign(state, { isExternalTold: false, isExternalFixed: false })
 }
