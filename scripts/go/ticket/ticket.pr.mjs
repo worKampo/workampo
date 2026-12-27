@@ -1,4 +1,6 @@
 // What GitHub says of a PR, as decisions: is CI green, and has the external review arrived.
+import { unfold } from './ticket.unfold.mjs'
+
 const REQUIRED = {
   check: /^check$/,
   'check-pr': /^check-pr$/,
@@ -14,8 +16,6 @@ const NOTHING =
   /^\W*(?:hey\W+(?:@\S+\W+)?I.ve (?:reviewed your changes and they look great|found no issues)[.!]|actionable comments posted: 0\b)/i
 // "Nitpick comments (2)": what a reviewer says apart, folded, and not on the code.
 const APART = /comments[^<\n]*\([1-9]\d*\)/i
-const FOLDED =
-  /<details>(?:(?!<details>)[\s\S])*?<\/details>|<sub>[\s\S]*?<\/sub>|<!--[\s\S]*?-->/gi
 const NOT_MADE = /too large to review/i
 const REVIEWERS = { 'coderabbitai[bot]': 'CodeRabbit', 'sourcery-ai[bot]': 'Sourcery' }
 
@@ -50,13 +50,6 @@ export async function failureLog({ gh, failed }) {
     return `## ${check.name}\n\n${text.replace(/^\S+Z /gm, '').slice(-30_000)}`
   })
   return (await Promise.all(parts)).join('\n\n')
-}
-
-// What is folded can have more folded inside. The space keeps what was around from joining into
-// a new tag, which would hide words that are in sight.
-const unfold = (text) => {
-  const rest = text.replace(FOLDED, ' ')
-  return rest === text ? text : unfold(rest)
 }
 
 // Any word beside the usual ones may be a warning: it is for the agent to read.
