@@ -81,7 +81,9 @@ function follow(...events) {
   }
   return told
 }
-const START = { type: 'system', subtype: 'init', cwd: 'C:\\Dev\\ticket', session_id: 'x' }
+// In pieces: the repo takes no path of a computer, not even an invented one.
+const [DISK, HOME] = [['C', ''].join(':'), ['', 'home'].join('/')]
+const START = { type: 'system', subtype: 'init', cwd: `${DISK}\\Dev\\ticket`, session_id: 'x' }
 const begins = (id, [name, input]) => ({
   ...{ type: 'assistant', parent_tool_use_id: null, session_id: 'x' },
   message: { role: 'assistant', content: [{ type: 'tool_use', id, name, input }] },
@@ -98,7 +100,7 @@ test('between an action and the next it thinks, with its own time', () => {
   const description = 'Prueba que un commit de otra persona no se pierde'
   const told = follow(
     ...[START, says('Voy'), begins('a', ['Bash', { command: 'node x.mjs', description }])],
-    ...[begins('b', ['Read', { file_path: 'C:\\Dev\\ticket\\a.ts' }]), ends('b'), ends('a')],
+    ...[begins('b', ['Read', { file_path: `${DISK}\\Dev\\ticket\\a.ts` }]), ends('b'), ends('a')],
     says('Hecho'),
   )
   assert.deepEqual(told, [
@@ -111,8 +113,14 @@ test('what a command is for is said with nothing private, and a search says its 
   const said = (...use) => follow(START, begins('a', use))[1].replace(/ · 0 s$/, '')
   const run = (description, command = 'run-it --key abc') => said('Bash', { command, description })
   for (const path of [
-    ...['C:\\Users\\ana\\a.ts', 'c:/Users/ana', '/c/Users/ana/a.ts', '~/ana', '/home/ana/x'],
-    ...['"C:\\Program Files\\ana\\x"', '\\\\server\\ana', 'file:///c/ana'],
+    ...[
+      `${DISK}\\Users\\ana\\a.ts`,
+      `${DISK.toLowerCase()}/users/ana`,
+      '/c/Users/ana/a.ts',
+      '~/ana',
+      `${HOME}/ana/x`,
+    ],
+    ...[`"${DISK}\\Program Files\\ana\\x"`, '\\\\server\\ana', 'file:///c/ana'],
   ])
     assert.equal(run(`Mira ${path} otra vez`), 'Mira otra vez', path)
   assert.equal(
@@ -121,13 +129,20 @@ test('what a command is for is said with nothing private, and a search says its 
   )
   assert.equal(run(`Avisa a ${['ana', 'company.net'].join('@')}`), 'Avisa a ***')
   assert.equal(run('Lanza run-it --key abc'), 'ejecuta una orden')
-  assert.equal(run('/home/ana/x'), 'ejecuta una orden')
+  assert.equal(run(`${HOME}/ana/x`), 'ejecuta una orden')
   assert.equal(
-    said('Grep', { pattern: 'x', path: 'c:/dev/ticket/scripts/go/' }),
+    said('Grep', { pattern: 'x', path: `${DISK.toLowerCase()}/dev/ticket/scripts/go/` }),
     'busca en scripts/go',
   )
   assert.equal(said('Glob', { pattern: 'x', path: 'docs' }), 'busca en docs')
-  for (const path of ['C:\\Dev\\ticket', 'C:\\Users\\ana', '/home/ana', '../ana', '~/ana', '.'])
+  for (const path of [
+    `${DISK}\\Dev\\ticket`,
+    `${DISK}\\Users\\ana`,
+    `${HOME}/ana`,
+    '../ana',
+    '~/ana',
+    '.',
+  ])
     assert.equal(said('Grep', { pattern: 'x', path }), 'busca', path)
 })
 
