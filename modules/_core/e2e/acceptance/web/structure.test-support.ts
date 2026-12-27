@@ -31,7 +31,7 @@ type Tree = Record<
   'sedeNorte' | 'almacenNorte' | 'oficinaNorte' | 'sedeSur' | 'almacenSur' | 'finanzas',
   string
 >
-type UnitRow = { id: string; parentId: string | null; name: string }
+type UnitRow = { id: string; parentId: string | null; name: string; code: string | null }
 
 const random = () => crypto.randomUUID().slice(0, 8)
 

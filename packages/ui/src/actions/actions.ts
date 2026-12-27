@@ -1,5 +1,6 @@
 export { RiskyAction } from './_shared/risky-action'
 export { Button, buttonClassName } from './button/button'
 export { CopyButton } from './copy-button/copy-button'
+export { CopyLine } from './copy-button/copy-button.line'
 export { RiskyActions } from './risky-actions/risky-actions'
 export { TextLink } from './text-link/text-link'

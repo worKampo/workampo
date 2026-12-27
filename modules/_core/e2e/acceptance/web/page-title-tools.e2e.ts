@@ -1,4 +1,4 @@
-import { type APIRequestContext, expect, type Page, test } from '@playwright/test'
+import { type APIRequestContext, expect, type Locator, type Page, test } from '@playwright/test'
 import { newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
 import { openStructure } from './structure/structure.page.test-support'
 import { ownNorthwind } from './structure.test-support'
@@ -95,6 +95,16 @@ async function createCompany(
   expect(response.status()).toBe(201)
 }
 
+// Playwright counts a transparent element as visible.
+const opacityOf = (target: Locator) =>
+  target.evaluate((element) => {
+    let total = 1
+    for (let at: Element | null = element; at; at = at.parentElement)
+      total *= Number(getComputedStyle(at).opacity)
+
+    return total
+  })
+
 // A signed-in person with a company, standing on its Inicio.
 async function openHome(page: Page) {
   await signInWithCode(page, newEmail())
@@ -109,18 +119,14 @@ async function openHome(page: Page) {
 test.describe('with a mouse', () => {
   test.use({ permissions: ['clipboard-read', 'clipboard-write'] })
 
-  test('@id:companies-359-1 hovering the title of Inicio and pressing the link icon copies the page URL', async ({
+  test('@id:companies-359-1 the link icon of Inicio is in sight with no hover, and copies the page URL', async ({
     page,
   }) => {
     const slug = await openHome(page)
+    await page.mouse.move(0, 0)
     const icon = page.getByRole('button', { name: COPY })
-    // The fade lives on the button's wrapper, so the press transition stays on the button.
-    const fade = icon.locator('xpath=..')
-    // Hidden until the pointer is on the title row.
-    await expect(fade).toHaveCSS('opacity', '0')
+    expect(await opacityOf(icon)).toBe(1)
 
-    await page.getByRole('heading', { level: 1 }).hover()
-    await expect(fade).toHaveCSS('opacity', '1')
     await icon.click()
 
     await expect(page.getByText('Enlace copiado')).toBeVisible()
@@ -129,16 +135,11 @@ test.describe('with a mouse', () => {
     expect(new URL(copied).pathname).toMatch(new RegExp(`^/c/${slug}/?$`))
   })
 
-  test('@id:companies-359-1 the link icon is there with the keyboard, and the picker has it too', async ({
-    page,
-  }) => {
+  test('@id:companies-359-1 the company picker has the link icon too', async ({ page }) => {
     await openHome(page)
-    const icon = page.getByRole('button', { name: COPY })
 
-    await icon.focus()
-
-    await expect(icon.locator('xpath=..')).toHaveCSS('opacity', '1')
     await page.goto('/companies')
+
     await expect(page.getByRole('heading', { level: 1, name: 'Elige una empresa' })).toBeVisible()
     await expect(page.getByRole('button', { name: COPY })).toHaveCount(1)
   })
@@ -173,7 +174,7 @@ test.describe('on a phone', () => {
     const icon = page.getByRole('button', { name: COPY })
 
     await expect(icon).toBeVisible()
-    await expect(icon.locator('xpath=..')).toHaveCSS('opacity', '1')
+    expect(await opacityOf(icon)).toBe(1)
   })
 })
 
@@ -189,15 +190,7 @@ test('@id:companies-359-5 the «?» of the company picker is by the title with n
 
   await expect(help).toBeVisible()
   await expect(help).toHaveAttribute('target', '_blank')
-  // Playwright counts a transparent element as visible.
-  const opacity = await help.evaluate((link) => {
-    let total = 1
-    for (let at: Element | null = link; at; at = at.parentElement)
-      total *= Number(getComputedStyle(at).opacity)
-
-    return total
-  })
-  expect(opacity).toBe(1)
+  expect(await opacityOf(help)).toBe(1)
 })
 
 test('@id:companies-359-6 the «?» of Inicio leads to /docs/home with no slug, and the picker to /docs/companies', async ({

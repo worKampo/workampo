@@ -1,4 +1,4 @@
-import { CopyButton } from '@workampo/ui/actions'
+import { CopyLine } from '@workampo/ui/actions'
 import { Avatar, Text } from '@workampo/ui/content'
 import { Tabs } from '@workampo/ui/layout'
 import { useState } from 'react'
@@ -8,7 +8,6 @@ import type { UnitList } from '#app/use-cases/companies/units/units.types'
 import { useCompanyContext } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
 import { useCopy } from '../../../../../_shared/copy/copy.hook'
 import { RouteDrawer } from '../../../../../_shared/drawer/route-drawer/route-drawer'
-import { Row } from '../../../../../_shared/layout/_shared/row'
 import { useRecordTab } from '../../../../../_shared/tabs/record-tab/record-tab.hook'
 import { placeName } from '../../../_shared/unit-tree/unit-tree'
 import { useKindName } from '../../../_shared/use-kind-name'
@@ -64,23 +63,21 @@ export function UnitDrawer({
       : []),
     ...(seesHistory ? [{ id: 'history', label: t('history.tab') }] : []),
   ]
-  const meta = (
-    <Row wrap>
+  const { code } = row
+  const place = (
+    <Text size="xs" tone="muted">
+      {t('record.sub', { kind: nameOf(row.kind), parent: placeName(units.items, row.parentId) })}
+    </Text>
+  )
+  const meta = code ? (
+    <CopyLine label={t('record.copy_code', { code })} onCopy={() => void copyText(code)}>
+      {place}
       <Text size="xs" tone="muted">
-        {t('record.sub', { kind: nameOf(row.kind), parent: placeName(units.items, row.parentId) })}
+        {code}
       </Text>
-      {row.code && (
-        <>
-          <Text size="xs" tone="muted">
-            {row.code}
-          </Text>
-          <CopyButton
-            label={t('record.copy_code', { code: row.code })}
-            onCopy={() => void copyText(row.code ?? '')}
-          />
-        </>
-      )}
-    </Row>
+    </CopyLine>
+  ) : (
+    place
   )
 
   return (

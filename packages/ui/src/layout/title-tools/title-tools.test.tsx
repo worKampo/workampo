@@ -41,27 +41,11 @@ describe.each(Object.entries(screens))('the title tools of %s', (_name, screen_)
     expect(onCopy).toHaveBeenCalledTimes(1)
   })
 
-  it('@id:companies-359-3 E3 the copy button is hidden until the row is hovered or focused, and always visible without hover', () => {
+  it('@id:companies-359-3 E3 the copy button is always in sight, with nothing to hover', () => {
     render(<TitleToolsProvider value={{ copy: COPY }}>{screen_('Inicio')}</TitleToolsProvider>)
 
     const button = screen.getByRole('button', { name: 'Copiar enlace' })
-    // The fade sits on a wrapper, so the button keeps the transition of its press (ticket 543).
-    const fade = button.parentElement as HTMLElement
-    // Tailwind's classes carry the rule: opacity 0 by default, back on hover of the row, on focus, and with no hover at all.
-    expect(fade.className).toMatch(/(^|\s)opacity-0(\s|$)/)
-    expect(fade.className).toMatch(/focus-visible:opacity-100|focus:opacity-100/)
-    expect(fade.className).toMatch(/group-hover[^\s]*:opacity-100|hover:opacity-100/)
-    // A row with the focus anywhere in it (the help link) shows it too.
-    expect(fade.className).toContain('group-focus-within/title:opacity-100')
-    expect(fade.className).toMatch(
-      /\[@media\(hover:none\)\]:opacity-100|pointer-coarse:opacity-100/,
-    )
-    // It reappears with a fade, which a person who asks for less motion does not get.
-    expect(fade.className).toMatch(/transition-opacity/)
-    expect(fade.className).toMatch(/motion-reduce:transition-none/)
-    // Nothing on the button overrides the transition of its press.
-    expect(button.className).toContain('btn-press')
-    expect(button.className).not.toMatch(/(^|\s)transition-/)
+    expect(button.closest('.opacity-0')).toBeNull()
   })
 
   it('@id:companies-359-3 E3 the tools never make the title row taller, also on a touch screen', () => {
