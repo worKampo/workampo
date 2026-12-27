@@ -29,13 +29,14 @@ export function ciVerdict(checks) {
     runs: last.filter((c) => pattern.test(c.name)),
   }))
   const isEnded = (check) => check.status === 'completed'
+  const isRed = (check) => isEnded(check) && !PASSED.includes(check.conclusion)
   // `e2e` only says that a part of it is red: what failed is in the part, «e2e (web-2-of-5)». One that
-  // was cut may have no log, and then the check itself is what there is.
+  // hangs ends as cancelled when its time is up. Skipped is what no part was asked for.
   const redParts = ({ name }) =>
-    last.filter((c) => c.name.startsWith(`${name} (`) && c.conclusion === 'failure')
+    last.filter((c) => c.name.startsWith(`${name} (`) && isRed(c) && c.conclusion !== 'skipped')
   const failed = required
     .flatMap(({ runs }) => runs)
-    .filter((c) => isEnded(c) && !PASSED.includes(c.conclusion))
+    .filter(isRed)
     .flatMap((c) => (redParts(c).length ? redParts(c) : [c]))
   const missing = required
     .filter(({ runs }) => !runs.length || !runs.every(isEnded))
@@ -44,15 +45,22 @@ export function ciVerdict(checks) {
   return { status: missing.length ? 'pending' : 'green', failed, missing }
 }
 
+// A job that was cut before it started has no log.
+const jobLog = (gh, id) =>
+  gh.jobLog(id).catch((error) => {
+    if (error.status !== 404) throw error
+    return 'There is no log.'
+  })
+
 /** The failures of a commit as text for the agent: a job's log, or a scanner's annotations. */
 export async function failureLog({ gh, failed }) {
   const parts = failed.map(async (check) => {
     const text =
       check.name === 'CodeQL'
         ? JSON.stringify([check.output?.summary, await gh.annotations(check.id)], null, 1)
-        : await gh.jobLog(check.id)
+        : await jobLog(gh, check.id)
     // The end says why it failed; the times of each line only fill the context.
-    return `## ${check.name}\n\n${text.replace(/^\S+Z /gm, '').slice(-30_000)}`
+    return `## ${check.name} (${check.conclusion})\n\n${text.replace(/^\S+Z /gm, '').slice(-30_000)}`
   })
   return (await Promise.all(parts)).join('\n\n')
 }

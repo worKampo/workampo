@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { ciVerdict } from './ticket.pr.mjs'
+import { ciVerdict, failureLog } from './ticket.pr.mjs'
 import { checks, deploy, plan, world } from './ticket.test-support.mjs'
 
 test('a ticket goes from its text to staging, and only then is it closed', async () => {
@@ -71,8 +71,21 @@ test('a check made of parts is red for its red parts, and waited for until it en
   const names = (all) => ciVerdict(all).failed.map((check) => check.name)
   assert.deepEqual(names([...checks('e2e'), ...parts]), ['e2e (web-2-of-5)'])
   assert.equal(ciVerdict([...checks('left'), ...parts]).status, 'pending')
-  // Cut before it started: there is no log to read but the check's own.
-  assert.deepEqual(names([...checks('e2e'), part('e2e (api-1-of-2)', 'cancelled')]), ['e2e'])
+  // One that hangs is cut by GitHub, and ends as cancelled.
+  const cut = part('e2e (api-1-of-2)', 'cancelled')
+  assert.deepEqual(names([...checks('e2e'), ...parts, cut]), ['e2e (web-2-of-5)', cut.name])
+  assert.deepEqual(names([...checks('e2e'), part('e2e (parts)', 'skipped')]), ['e2e'])
+})
+
+test('the log of a red check says how it ended, also when it was cut before it had one', async () => {
+  const failed = [{ id: 1, name: 'e2e (api-1-of-2)', conclusion: 'cancelled' }]
+  const log = (jobLog) => failureLog({ gh: { jobLog }, failed })
+  const fails = (status) => async () => {
+    throw Object.assign(new Error('GitHub'), { status })
+  }
+  assert.equal(await log(async () => 'it hung'), '## e2e (api-1-of-2) (cancelled)\n\nit hung')
+  assert.match(await log(fails(404)), /\(cancelled\)\n\nThere is no log/)
+  await assert.rejects(log(fails(500)))
 })
 
 test('the console says each phase, and which checks of the CI are left', async () => {
