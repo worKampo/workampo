@@ -2,7 +2,8 @@
 // branch, the PR, CI, the merge), so starting and resuming are the same road.
 import { fixBody, fixTitle, forceTitle, isGoodTitle } from '../../git/message/message.mjs'
 import { slug } from '../folder/folder.mjs'
-import { openDiary, planSteps, withMark } from '../go.diary.mjs'
+import { openDiary, withMark } from '../go.diary.mjs'
+import { planSteps } from '../steps/steps.mjs'
 import { Stop } from './ticket.errors.mjs'
 import { attendPr, isDeployed, repair, update } from './ticket.merge.mjs'
 import { buildPrompt, reviewPrompt, titlePrompt } from './ticket.prompts.mjs'

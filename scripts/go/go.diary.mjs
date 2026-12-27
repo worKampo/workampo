@@ -1,6 +1,7 @@
 // The ticket's one comment: its state, its plan and its diary, the same text the console shows.
 // The agent writes only two local files; the times and the GitHub writes are ours.
 import { hideNoEntra } from '../lib/no-entra/no-entra.mjs'
+import { planSteps } from './steps/steps.mjs'
 
 const MARKER = /^<!-- pnpm-go (.*) -->/
 const MARKS = ['✓', '◆', '✗', '■']
@@ -19,12 +20,6 @@ export function parseEntries(text) {
 export const textOf = (entry) => entry.replace(/^[0-9]{2}:[0-9]{2} /, '')
 export const withMark = (entries, mark) =>
   entries.map(textOf).filter((text) => text.startsWith(mark))
-
-/** { done, all }: the steps of a plan with their [x], and all of them. */
-export function planSteps(plan) {
-  const steps = plan.match(/^\s*(?:- )?\[[ x]\]/gim) ?? []
-  return { done: steps.filter((step) => /x/i.test(step)).length, all: steps.length }
-}
 
 export function parseComment(body) {
   const [, plan = '', diary = ''] = body.split(/^### (?:Plan|Diario)\s*$/m)
