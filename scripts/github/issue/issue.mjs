@@ -12,7 +12,7 @@ const USAGE = `Uso:
   pnpm issue create --title "…" --body-file f.md --rest-of <n>   lo que queda de un ticket, justo detrás de él
   pnpm issue edit <n> [--title "…"] [--body-file f.md] [--label a] [--milestone MVP] [--close]
   pnpm issue comment <n> --body-file f.md
-  pnpm issue move <n> --parent <prd> [--after <n>]               sin --after, el primero
+  pnpm issue move <n> --parent <prd> [--after <n>]               lo cambia de PRD o de orden; sin --after, el primero
   pnpm issue block <n> --by <n>`
 
 const OPTIONS = {
@@ -39,10 +39,13 @@ export async function run({ argv, api, list, read = readFileSync, write = writeR
   if (problems.length) throw new Error(`No puede ir a un repo público: ${problems.join('; ')}`)
 
   const issue = (n) => api(`issues/${n}`)
-  const place = async ({ id, parent, after }) => {
+  // `isMoved`: it leaves the PRD it is in, in the same write, so it is never without one.
+  const place = async ({ id, parent, after, isMoved }) => {
     const siblings = await list(`issues/${parent}/sub_issues`)
-    if (!siblings.some((s) => s.id === id))
-      await api(`issues/${parent}/sub_issues`, { method: 'POST', body: { sub_issue_id: id } })
+    if (!siblings.some((s) => s.id === id)) {
+      const body = { sub_issue_id: id, ...(isMoved && { replace_parent: true }) }
+      await api(`issues/${parent}/sub_issues`, { method: 'POST', body })
+    }
     const previous = after && siblings.find((s) => s.number === Number(after))
     if (after && !previous) throw new Error(`#${after} no está en el PRD #${parent}.`)
     const first = siblings.find((s) => s.id !== id)
@@ -60,6 +63,31 @@ export async function run({ argv, api, list, read = readFileSync, write = writeR
         if (error.status !== 404) throw error
       },
     )
+  /** Changes a ticket of PRD, or only its place in the one it is in. If it fails, it stays as it was. */
+  const move = async ({ parent, after }) => {
+    const { id } = await issue(number)
+    const from = await parentOf(number)
+    if (from === parent) {
+      await place({ id, parent, after })
+      return 'Hecho'
+    }
+    const siblings = await list(`issues/${parent}/sub_issues`)
+    if (after && !siblings.some((s) => s.number === Number(after)))
+      throw new Error(`#${after} no está en el PRD #${parent}.`)
+    const before = from ? await list(`issues/${from}/sub_issues`) : []
+    try {
+      await place({ id, parent, after, isMoved: Boolean(from) })
+    } catch (error) {
+      if (from && (await parentOf(number)) !== from) {
+        const previous = before[before.findIndex((s) => s.id === id) - 1]
+        await place({ id, parent: from, after: previous?.number, isMoved: true })
+      }
+      throw error
+    }
+    return from
+      ? `#${number} sale del PRD #${from} y entra en el PRD #${parent}`
+      : `#${number} entra en el PRD #${parent}`
+  }
   const milestone = async (title) => {
     const found = (await list('milestones')).find((m) => m.title === title)
     if (!found) throw new Error(`No existe el hito "${title}".`)
@@ -101,11 +129,8 @@ export async function run({ argv, api, list, read = readFileSync, write = writeR
   }
   if (command === 'comment' && body)
     return (await api(`issues/${number}/comments`, { method: 'POST', body: { body } })).html_url
-  if (command === 'move' && values.parent) {
-    const { id } = await issue(number)
-    await place({ id, parent: values.parent, after: values.after })
-    return 'Hecho'
-  }
+  if (command === 'move' && values.parent)
+    return move({ parent: Number(values.parent), after: values.after })
   if (command === 'block' && values.by) {
     const { id } = await issue(values.by)
     await block({ number, by: id })

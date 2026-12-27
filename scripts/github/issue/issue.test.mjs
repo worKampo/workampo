@@ -48,11 +48,67 @@ test('the rest of a ticket with no PRD is created and noted all the same', async
   assert.deepEqual(notes, [{ ticket: '20', rest: 30 }])
 })
 
-test('moving without --after puts the ticket first', async () => {
-  const github = fake()
-  await run({ ...github, argv: ['move', '20', '--parent', '5'] })
-  const change = { sub_issue_id: 2, before_id: 1 }
-  assert.deepEqual(github.writes, [['PATCH', 'issues/5/sub_issues/priority', change]])
+/** PRDs in memory, { 11: [70, 71] }, that refuse what GitHub refuses. A ticket's id is its number. */
+function prds(start, { failsOrder } = {}) {
+  const all = structuredClone(start)
+  const parentOf = (n) => Object.keys(all).find((prd) => all[prd].includes(n))
+  const refuse = (status) => {
+    throw Object.assign(new Error(`GitHub: ${status}`), { status })
+  }
+  const api = async (path, { method, body } = {}) => {
+    const [, number, what, order] = path.split('/')
+    const id = body?.sub_issue_id
+    if (what === 'parent') return { number: Number(parentOf(Number(number)) ?? refuse(404)) }
+    if (!method) return { id: Number(number), state: 'closed' }
+    if (!all[number]) refuse(404)
+    if (order) {
+      if (number === failsOrder) refuse(500)
+      const rest = all[number].filter((n) => n !== id)
+      const at = body.after_id ? rest.indexOf(body.after_id) + 1 : rest.indexOf(body.before_id)
+      all[number] = rest.toSpliced(at, 0, id)
+      return
+    }
+    const from = parentOf(id)
+    if (from && !body.replace_parent) refuse(422)
+    if (from) all[from] = all[from].filter((n) => n !== id)
+    all[number].push(id)
+  }
+  const list = async (path) => {
+    const siblings = all[path.split('/')[1]] ?? refuse(404)
+    return siblings.map((n) => ({ id: n, number: n }))
+  }
+  return { all, move: (...argv) => run({ api, list, argv: ['move', ...argv] }) }
+}
+const START = { 11: [70, 71, 72], 508: [80, 81] }
+
+test('moving inside the same PRD only changes the order, first without --after', async () => {
+  const { all, move } = prds(START)
+  assert.equal(await move('72', '--parent', '11'), 'Hecho')
+  assert.deepEqual(all, { ...START, 11: [72, 70, 71] })
+  await move('72', '--parent', '11', '--after', '70')
+  assert.deepEqual(all, { ...START, 11: [70, 72, 71] })
+})
+
+test('a ticket changes of PRD, to its place, and it is said', async () => {
+  const { all, move } = prds(START)
+  const said = await move('71', '--parent', '508', '--after', '80')
+  assert.equal(said, '#71 sale del PRD #11 y entra en el PRD #508')
+  assert.deepEqual(all, { 11: [70, 72], 508: [80, 71, 81] })
+  assert.equal(await move('90', '--parent', '11'), '#90 entra en el PRD #11')
+  assert.deepEqual(all[11], [90, 70, 72])
+})
+
+test('a change of PRD that fails leaves the ticket where it was', async () => {
+  const wrong = prds(START)
+  await assert.rejects(
+    wrong.move('71', '--parent', '508', '--after', '70'),
+    /#70 no está en el PRD/,
+  )
+  await assert.rejects(wrong.move('71', '--parent', '999'), /404/)
+  assert.deepEqual(wrong.all, START)
+  const halfway = prds(START, { failsOrder: '508' })
+  await assert.rejects(halfway.move('71', '--parent', '508'), /500/)
+  assert.deepEqual(halfway.all, START)
 })
 
 test('a text that cannot be public is refused before any write', async () => {
