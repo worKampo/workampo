@@ -148,5 +148,11 @@
     "see_undone": "Ver el cambio que deshizo",
     "more_about": "Más cambios de {{person}}",
     "more_in": "Más cambios en {{unit}}"
+  },
+  "latest": {
+    "title": "Últimos cambios",
+    "loading": "Cargando los últimos cambios",
+    "none": "No hay cambios en los últimos 30 días.",
+    "all": "Ver todo"
   }
 }

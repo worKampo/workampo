@@ -1,5 +1,5 @@
 import { CopyLine } from '@workampo/ui/actions'
-import { Text } from '@workampo/ui/content'
+import { Tabs } from '@workampo/ui/layout'
 import { useTranslation } from 'react-i18next'
 import { useMe } from '#app/use-cases/access/me.hook'
 import type { MemberRow } from '#app/use-cases/companies/members/list-members/list-members.hook'
@@ -7,22 +7,18 @@ import { useMember } from '#app/use-cases/companies/members/person-summary/perso
 import { useCompanyContext } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
 import { useCopy } from '../../../../_shared/copy/copy.hook'
 import { RouteDrawer } from '../../../../_shared/drawer/route-drawer/route-drawer'
-import { Hint } from '../../../../_shared/layout/_shared/hint'
 import { Stack } from '../../../../_shared/layout/_shared/stack'
 import { LoadError } from '../../../../_shared/load-error'
 import { DrawerAccess } from '../../../../_shared/no-access/drawer-access/drawer-access'
-import { Facts } from '../../../../_shared/record/_shared/facts'
-import { RecordButton } from '../../../../_shared/record/_shared/record-button'
-import { RecordName } from '../../../../_shared/record/_shared/record-name'
-import { RecordSection } from '../../../../_shared/record/_shared/record-section'
 import { RecordSkeleton } from '../../../../_shared/record/_shared/record-skeleton'
-import { mediumDate, timeAgo } from '../../../../_shared/short-date/short-date'
+import { useRecordTab } from '../../../../_shared/tabs/record-tab/record-tab.hook'
+import { LatestChanges } from '../../_shared/latest-changes/latest-changes'
 import { PersonAvatar } from '../../_shared/person-avatar'
-import { Inviter } from '../_shared/inviter'
 import { RecordAccesses } from './record.accesses'
+import { RecordFacts } from './record.facts'
 
-// The record of a person of the company, read-only: when they joined and who invited them, their accesses and, for who may read it, the way
-// to their history. `row` is what the list knows of them, which shows at once.
+// The record of a person of the company, read-only, in tabs: when they joined and who invited them, their accesses
+// and, for who may read it, their latest changes. `row` is what the list knows of them, which shows at once.
 export function MemberRecord({
   slug,
   userId,
@@ -34,22 +30,33 @@ export function MemberRecord({
   row: MemberRow | undefined
   onLost: () => void
 }) {
-  const { t, i18n } = useTranslation('team')
+  const { t } = useTranslation('team')
   const company = useCompanyContext(slug)
   const me = useMe()
   const { copyText } = useCopy()
   const member = useMember({ slug, userId, onLost })
-  const known = member.isMissing ? undefined : (member.data ?? row)
+  // The history is of the whole company: only who administers it all reads it.
+  const role = company.data?.role
+  const seesHistory = role === 'owner' || role === 'admin'
+  const [tab, setTab] = useRecordTab(['general', 'access', ...(seesHistory ? ['history'] : [])])
+  const { data } = member
+  const known = member.isMissing ? undefined : (data ?? row)
   const name = known && (known.name || known.email)
   // The email goes under the name or, without one, is the title: its copy goes with it.
   const copy = known && {
     label: t('record.copy_email'),
     onCopy: () => void copyText(known.email, t('record.email_copied')),
   }
-  const joined = member.data && new Date(member.data.joinedAt)
-  const role = company.data?.role
-  const isOwner = member.data?.roles.some(({ roleKey }) => roleKey === 'owner')
+  const isOwner = data?.roles.some(({ roleKey }) => roleKey === 'owner')
   const others = me.data?.id === userId ? 'record.own_help' : 'record.sum_help'
+  const tabs = [
+    { id: 'general', label: t('record.general') },
+    {
+      id: 'access',
+      label: data ? t('record.access_count', { count: data.roles.length }) : t('record.accesses'),
+    },
+    ...(seesHistory ? [{ id: 'history', label: t('record.history') }] : []),
+  ]
 
   return (
     <RouteDrawer
@@ -75,55 +82,35 @@ export function MemberRecord({
               onRetry={() => void member.refetch()}
             />
           )}
-          {!member.data && !member.isError && <RecordSkeleton label={t('record.loading')} />}
-          {member.data && joined && (
-            <>
-              <Facts
-                items={[
-                  {
-                    term: t('record.joined'),
-                    details: (
-                      <Hint content={timeAgo(joined, { language: i18n.language, now: new Date() })}>
-                        <RecordName>
-                          <time dateTime={joined.toISOString()}>
-                            {mediumDate(joined, i18n.language)}
-                          </time>
-                        </RecordName>
-                      </Hint>
-                    ),
-                  },
-                  ...(member.data.invitedBy
-                    ? [
-                        {
-                          term: t('invitation.invited_by'),
-                          details: <Inviter slug={slug} inviter={member.data.invitedBy} />,
-                        },
-                      ]
-                    : []),
-                ]}
-              />
-              <RecordAccesses
-                slug={slug}
-                title={t('record.accesses')}
-                accesses={member.data.roles}
-                help={t(isOwner ? 'record.owner_help' : others)}
-              />
-              {/* The history is of the whole company: only who administers it all reads it. */}
-              {(role === 'owner' || role === 'admin') && (
-                <RecordSection title={t('record.history')}>
-                  <Text size="xs" tone="muted">
-                    {t('record.history_text')}
-                  </Text>
-                  <RecordButton
-                    to="/c/$slug/history"
-                    params={{ slug }}
-                    search={{ about: userId } as never}
-                  >
-                    {t('record.see_history')}
-                  </RecordButton>
-                </RecordSection>
+          {(data || !member.isError) && (
+            <Tabs
+              items={tabs}
+              value={tab}
+              onChange={setTab}
+              label={t('record.tabs')}
+              idPrefix="member"
+            >
+              {tab === 'history' ? (
+                <LatestChanges
+                  slug={slug}
+                  of={{ about: userId }}
+                  lead={t('record.history_lead')}
+                  allLabel={t('record.history_all_label')}
+                />
+              ) : (
+                !data && <RecordSkeleton label={t('record.loading')} />
               )}
-            </>
+              {tab === 'general' && data && <RecordFacts slug={slug} member={data} />}
+              {tab === 'access' && data && (
+                <RecordAccesses
+                  slug={slug}
+                  title={t('record.accesses')}
+                  lead={t('record.accesses_lead')}
+                  accesses={data.roles}
+                  help={t(isOwner ? 'record.owner_help' : others)}
+                />
+              )}
+            </Tabs>
           )}
         </Stack>
       )}

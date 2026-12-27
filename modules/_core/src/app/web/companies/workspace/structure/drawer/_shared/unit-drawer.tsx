@@ -9,11 +9,11 @@ import { useCompanyContext } from '#app/use-cases/companies/workspace/read-conte
 import { useCopy } from '../../../../../_shared/copy/copy.hook'
 import { RouteDrawer } from '../../../../../_shared/drawer/route-drawer/route-drawer'
 import { useRecordTab } from '../../../../../_shared/tabs/record-tab/record-tab.hook'
+import { LatestChanges } from '../../../_shared/latest-changes/latest-changes'
 import { placeName } from '../../../_shared/unit-tree/unit-tree'
 import { useKindName } from '../../../_shared/use-kind-name'
 import { UnitAccess } from '../unit-access/unit-access'
 import { UnitGeneral } from './unit-general'
-import { UnitHistory } from './unit-history'
 
 // A unit's record. «Accesos» shows only where the person manages inside it (others do not see who has access);
 // nothing is edited where the person only reads.
@@ -91,7 +91,14 @@ export function UnitDrawer({
     >
       <Tabs items={tabs} value={tab} onChange={setTab} label={t('record.tabs')} idPrefix="unit">
         {tab === 'access' && <UnitAccess slug={slug} id={row.id} />}
-        {tab === 'history' && <UnitHistory slug={slug} id={row.id} />}
+        {tab === 'history' && (
+          <LatestChanges
+            slug={slug}
+            of={{ unit: row.id }}
+            lead={t('history.lead')}
+            allLabel={t('history.all_label')}
+          />
+        )}
         {tab === 'general' && (
           <UnitGeneral
             slug={slug}

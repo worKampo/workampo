@@ -6,9 +6,10 @@ import { stubClipboard } from '../../../../_shared/copy/copy.test-support'
 import { initI18n } from '../../../../_shared/i18n/i18n'
 import { problem, renderApp } from '../../../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../../../_shared/testing/_shared/warm-app'
+import { entries, entry, page } from '../../history/history.page.test-support'
 import { ALMACEN, NORTE, notMember, recordOf, teamApi } from '../team.page.test-support'
 
-// Ticket #410: the record of a person in Empresa › Equipo.
+// Tickets #410 and #685: the record of a person in Empresa › Equipo, in tabs.
 
 configure({ asyncUtilTimeout: 5000 })
 
@@ -28,15 +29,32 @@ type Options = NonNullable<Parameters<typeof teamApi>[0]>
 
 async function openRecord(
   name: string,
-  { id = `u-${name}`, ...options }: Options & { id?: string },
+  {
+    id = `u-${name}`,
+    pane,
+    changes = [],
+    ...options
+  }: Options & { id?: string; pane?: 'access' | 'history'; changes?: ReturnType<typeof entries> },
 ) {
+  const team = teamApi(options)
+  const askedHistory: URLSearchParams[] = []
   const rendered = renderApp({
-    path: `/c/northwind/team?member=${id}`,
-    answer: teamApi(options),
-  })
+    path: `/c/northwind/team?member=${id}${pane ? `&pane=${pane}` : ''}`,
+    answer: (request: Request) => {
+      const { pathname, searchParams } = new URL(request.url)
+      if (pathname !== '/api/t/northwind/history') return team(request)
+      askedHistory.push(searchParams)
 
-  return { ...rendered, record: within(await screen.findByRole('dialog', { name })) }
+      return page(changes)
+    },
+  })
+  const record = within(await screen.findByRole('dialog', { name }))
+
+  return { ...rendered, askedHistory, record }
 }
+
+const tabsOf = (record: Awaited<ReturnType<typeof openRecord>>['record']) =>
+  record.getAllByRole('tab').map((tab) => tab.textContent)
 
 describe('the record of a person', () => {
   it('@id:companies-410-4 the whole row opens it, with the email, when they joined and nothing to edit', async () => {
@@ -90,6 +108,7 @@ describe('the record of a person', () => {
     const lucia = recordOf('Lucía', { roles: [{ roleKey: 'owner', unit: root }] })
     const { record } = await openRecord('Lucía', {
       id: 'u-Lucia',
+      pane: 'access',
       people: { 'u-Lucia': () => Response.json(lucia) },
     })
 
@@ -106,6 +125,7 @@ describe('the record of a person', () => {
       { roleKey: 'viewer', unit: ALMACEN },
     ]
     const { record } = await openRecord('Ana', {
+      pane: 'access',
       people: { 'u-Ana': () => Response.json(recordOf('Ana', { roles })) },
     })
 
@@ -115,24 +135,74 @@ describe('the record of a person', () => {
     expect(notes[1]).toContain('Ya lo cubre Administrador en Sede Norte.')
   })
 
-  it('@id:companies-410-7 «Ver su historial» goes to the history of the person', async () => {
+  it('@id:companies-685-1 has its tabs, and each shows only its own', async () => {
+    const roles = [
+      { roleKey: 'admin', unit: NORTE },
+      { roleKey: 'viewer', unit: ALMACEN },
+    ]
+    const { record, router } = await openRecord('Ana', {
+      people: { 'u-Ana': () => Response.json(recordOf('Ana', { roles })) },
+    })
+
+    await record.findByRole('tab', { name: 'Accesos (2)' })
+    expect(tabsOf(record)).toEqual(['Ficha', 'Accesos (2)', 'Historial'])
+    expect(record.getByRole('tablist', { name: 'Secciones' })).toBeTruthy()
+    expect(record.getByText('Se unió')).toBeTruthy()
+    expect(record.queryByRole('region', { name: 'Accesos' })).toBeNull()
+
+    await userEvent.click(record.getByRole('tab', { name: 'Accesos (2)' }))
+
+    expect(await record.findByRole('region', { name: 'Accesos' })).toBeTruthy()
+    expect(record.getByText('Dónde puede entrar y con qué rol.')).toBeTruthy()
+    expect(record.queryByText('Se unió')).toBeNull()
+    expect(router.state.location.search).toMatchObject({ member: 'u-Ana', pane: 'access' })
+  })
+
+  it('@id:companies-410-7 «Historial» has the latest changes of the person, and «Ver todo» goes to all of them', async () => {
+    const changes = [
+      entry(1, { target: { type: 'person', userId: 'u-Ana', name: 'Ana', state: 'member' } }),
+      ...entries(7, 2),
+    ]
+    const { record, askedHistory } = await openRecord('Ana', {
+      changes,
+      people: { 'u-Ana': () => Response.json(recordOf('Ana')) },
+    })
+    expect(askedHistory).toHaveLength(0)
+
+    await userEvent.click(record.getByRole('tab', { name: 'Historial' }))
+
+    const list = await record.findByRole('list', { name: 'Últimos cambios' })
+    expect(within(list).getAllByRole('listitem')).toHaveLength(5)
+    expect(
+      record.getByText('Los últimos cambios que le afectan: accesos, invitaciones y salidas.'),
+    ).toBeTruthy()
+    expect(askedHistory.at(-1)?.get('f.targetId')).toBe('u-Ana')
+    expect(askedHistory.at(-1)?.has('f.unitId')).toBe(false)
+    const all = record.getByRole('link', { name: 'Ver todo el historial de esta persona' })
+    expect(all.textContent).toContain('Ver todo')
+    expect(all.getAttribute('href')).toBe('/c/northwind/history?about=u-Ana')
+  })
+
+  it('@id:companies-410-7 «Historial» says when there is nothing in the last 30 days', async () => {
     const { record } = await openRecord('Ana', {
+      pane: 'history',
       people: { 'u-Ana': () => Response.json(recordOf('Ana')) },
     })
 
-    const link = await record.findByRole('link', { name: 'Ver su historial' })
-    expect(link.getAttribute('href')).toBe('/c/northwind/history?about=u-Ana')
+    expect(await record.findByText('No hay cambios en los últimos 30 días.')).toBeTruthy()
   })
 
-  it('@id:companies-410-6 who administers only a unit has no way to the history', async () => {
-    const { record } = await openRecord('Ana', {
+  it('@id:companies-685-2 who administers only a unit has no «Historial», nor by its address', async () => {
+    const { record, askedHistory } = await openRecord('Ana', {
       role: null,
       manages: ['norte'],
+      pane: 'history',
       people: { 'u-Ana': () => Response.json(recordOf('Ana')) },
     })
 
     expect(await record.findByText('Se unió')).toBeTruthy()
-    expect(record.queryByRole('link', { name: 'Ver su historial' })).toBeNull()
+    expect(tabsOf(record)).toEqual(['Ficha', 'Accesos (1)'])
+    expect(askedHistory).toHaveLength(0)
   })
 
   it('a failure is of the record alone and can be tried again', async () => {
@@ -159,6 +229,7 @@ describe('the record of a person', () => {
       let fails = true
       const { record } = await openRecord('Ana', {
         people,
+        pane: 'access',
         units: () => (fails ? problem({ status: 400, code: 'api.x' }) : undefined),
       })
       expect(await record.findByText('No se han podido cargar las unidades.')).toBeTruthy()
@@ -174,7 +245,7 @@ describe('the record of a person', () => {
     // A 500 is tried again for some seconds.
     it('does not wait for them to open', async () => {
       const units = () => problem({ status: 500, code: 'api.unexpected' })
-      const { record } = await openRecord('Ana', { people, units })
+      const { record } = await openRecord('Ana', { people, units, pane: 'access' })
 
       expect(await record.findByText('Almacén Norte')).toBeTruthy()
     })

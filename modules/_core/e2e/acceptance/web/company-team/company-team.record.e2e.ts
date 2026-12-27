@@ -54,6 +54,7 @@ test('@id:companies-410-5 the record of the owner shows their access read-only a
   await openTeam(page, company.slug)
 
   const record = await openPerson(page, 'Ana')
+  await record.getByRole('tab', { name: 'Accesos (1)' }).click()
 
   await expect(record).toContainText('Toda la empresa')
   await expect(record).toContainText('Propietario')
@@ -62,7 +63,7 @@ test('@id:companies-410-5 the record of the owner shows their access read-only a
   await expect(record.getByRole('button', { name: /quitar|cambiar|dar acceso/i })).toHaveCount(0)
 })
 
-test('@id:companies-410-7 «Ver su historial» opens the history filtered by the person, and the filter can be removed', async ({
+test('@id:companies-410-7 «Ver todo», in the tab «Historial», opens the history filtered by the person, and the filter can be removed', async ({
   page,
 }) => {
   test.skip(isStaging, LOCAL_ONLY)
@@ -84,7 +85,9 @@ test('@id:companies-410-7 «Ver su historial» opens the history filtered by the
   await openTeam(page, company.slug)
   const record = await openPerson(page, 'Aisha Bello')
 
-  await record.getByRole('link', { name: 'Ver su historial' }).click()
+  await record.getByRole('tab', { name: 'Historial' }).click()
+  await expect(record.getByRole('list', { name: 'Últimos cambios' })).toContainText('Aisha Bello')
+  await record.getByRole('link', { name: 'Ver todo el historial de esta persona' }).click()
 
   await expect(page.getByRole('heading', { level: 1, name: 'Historial' })).toBeVisible()
   await expect(page).toHaveURL(new RegExp(`/c/${company.slug}/history\\?.*${aisha.userId}`))

@@ -1522,7 +1522,7 @@ Rule: Empresa › Equipo enseña a las personas con su acceso a quien puede verl
 
 @issue(#410)
 Rule: La ficha de una persona en Equipo dice su acceso, en solo lectura
-# Va en la dirección (`?member=`). Email, «Se unió» y «Accesos»: los 5 primeros y «Ver N más». «Invitado por» y las invitaciones, en las reglas de las invitaciones, más abajo.
+# Va en la dirección (`?member=`), con el email bajo el nombre y en pestañas (`&pane=`), que se conservan al abrir otra persona: «Ficha» (cuándo se unió y quién la invitó), «Accesos (N)», con los que yo veo («Dónde puede entrar y con qué rol.», los 5 primeros y «Ver N más»), e «Historial». «Invitado por» y las invitaciones, en las reglas de las invitaciones, más abajo.
 
   @id:companies-410-4
   Example: Pulsar la fila abre la ficha, sin nada que editar
@@ -1534,8 +1534,21 @@ Rule: La ficha de una persona en Equipo dice su acceso, en solo lectura
   @id:companies-410-5
   Example: La ficha del propietario dice dónde se pasa la propiedad
     Given abro la ficha del propietario
+    When voy a la pestaña "Accesos"
     Then sus accesos se ven en solo lectura
     And dice "La propiedad se pasa a otra persona desde Empresa › Ajustes"
+
+  @id:companies-685-1
+  Example: La ficha va en pestañas
+    Given "Ana" tiene dos accesos y puedo ver el historial
+    When abro su ficha
+    Then veo las pestañas "Ficha", "Accesos (2)" e "Historial"
+
+  @id:companies-685-3
+  Example: La de una invitación pendiente no lleva pestañas
+    Given hay una invitación pendiente para "luis@northwind.example"
+    When abro su ficha
+    Then no hay pestañas y veo la invitación y "Entrará con"
 
 @issue(#410)
 Rule: Quien solo administra una unidad ve en Equipo a las personas de su rama y solo sus accesos de ahí; el resto no existe para él
@@ -1564,14 +1577,20 @@ Rule: Quien solo administra una unidad ve en Equipo a las personas de su rama y 
 
 @issue(#410)
 Rule: De la ficha de una persona se va a su historial, y la ficha se cierra si la persona deja de verse
-# «Ver su historial» solo sale a los propietarios y a los administradores de toda la empresa.
+# La pestaña «Historial» solo sale a los propietarios y a los administradores de toda la empresa. «Los últimos cambios que le afectan: accesos, invitaciones y salidas.»: como en una unidad, los 5 últimos de los 30 días y «Ver todo», que abre el historial con `?about=`.
 # Abrir por su dirección la ficha de alguien que no veo enseña la 404 dentro del drawer.
 
   @id:companies-410-7
-  Example: Ver su historial
+  Example: Ver todo su historial
     Given la ficha de Aisha Bello en Equipo
-    When pulso "Ver su historial"
+    When abro la pestaña "Historial" y pulso "Ver todo"
     Then veo Empresa › Historial filtrado por Aisha Bello, y puedo quitar ese filtro
+
+  @id:companies-685-2
+  Example: Quien no puede ver el historial no tiene la pestaña
+    Given no puedo ver el historial de la empresa
+    When abro la ficha de "Ana", que tiene dos accesos
+    Then veo solo las pestañas "Ficha" y "Accesos (2)"
 
   @id:companies-410-8
   Example: Quitan a la persona con su ficha abierta

@@ -82,5 +82,10 @@
     "see_undone": "Small link under that sentence, to the entry of the change that was undone.",
     "more_about": "Tooltip and accessible name of an icon next to the person: a link to the history of the person the change is about.",
     "more_in": "Tooltip and accessible name of an icon next to the unit: a link to the history of the unit the change was in."
+  },
+  "latest": {
+    "_screen": "The tab «Historial» in the record of a unit or of a person: their latest changes.",
+    "title": "Accessible name of the list.",
+    "all": "Button to the whole history, filtered by that unit or person. Its accessible name, `history.all_label` of structure.json or `record.history_all_label` of team.json, starts with this same text."
   }
 }

@@ -146,10 +146,6 @@
   "history": {
     "tab": "Historial",
     "lead": "Los últimos cambios aquí y en lo que tiene dentro.",
-    "latest": "Últimos cambios",
-    "loading": "Cargando los últimos cambios",
-    "none": "No hay cambios en los últimos 30 días.",
-    "all": "Ver todo",
     "all_label": "Ver todo el historial de esta unidad"
   }
 }

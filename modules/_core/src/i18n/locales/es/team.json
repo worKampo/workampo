@@ -42,8 +42,12 @@
     "load_error": "No se ha podido cargar la ficha.",
     "copy_email": "Copiar email",
     "email_copied": "Email copiado",
+    "tabs": "Secciones",
+    "general": "Ficha",
     "joined": "Se unió",
     "accesses": "Accesos",
+    "access_count": "Accesos ({{count}})",
+    "accesses_lead": "Dónde puede entrar y con qué rol.",
     "units_error": "No se han podido cargar las unidades.",
     "units_error_detail": "Los accesos son estos, pero falta dónde está cada unidad.",
     "see_more": "Ver {{count}} más",
@@ -59,8 +63,8 @@
     "sum_help": "Si tiene varios, vale la suma. Cada cambio queda en Empresa › Historial.",
     "none": "No tiene acceso en ninguna unidad activa.",
     "history": "Historial",
-    "history_text": "Los cambios que le afectan: accesos, invitaciones y salidas.",
-    "see_history": "Ver su historial"
+    "history_lead": "Los últimos cambios que le afectan: accesos, invitaciones y salidas.",
+    "history_all_label": "Ver todo el historial de esta persona"
   },
   "states": {
     "active": "Activo",

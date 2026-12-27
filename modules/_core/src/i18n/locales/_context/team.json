@@ -23,12 +23,18 @@
     "other_unit": "A chosen unit the page has no name for."
   },
   "record": {
-    "_screen": "The drawer with a person of the company: when they joined, their accesses and the way to their history.",
+    "_screen": "The drawer with a person of the company, in three tabs: when they joined, their accesses and their latest changes.",
     "title": "The drawer's title while the person's name is not known.",
     "joined": "Label over the date they joined the company.",
     "covered": "Under an access that adds nothing: {{role}} in {{unit}}, above it, already gives the same or more.",
     "own_help": "Under the accesses, in the reader's own record.",
-    "sum_help": "Under the accesses of anyone else."
+    "sum_help": "Under the accesses of anyone else.",
+    "tabs": "Accessible name of the group of tabs.",
+    "general": "The first tab: who the person is in the company.",
+    "accesses": "A tab, before how many there are is known, and the hidden title of its list.",
+    "accesses_lead": "Over the list of accesses.",
+    "history": "A tab.",
+    "history_all_label": "Accessible name of the button to the whole history, filtered by this person. It starts with the text of the button, `latest.all` of history.json."
   },
   "states": {
     "_screen": "What a person or an invitation is in now: a small badge in the list and in the records.",

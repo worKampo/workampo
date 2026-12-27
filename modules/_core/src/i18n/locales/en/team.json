@@ -42,8 +42,12 @@
     "load_error": "The record could not be loaded.",
     "copy_email": "Copy email",
     "email_copied": "Email copied",
+    "tabs": "Sections",
+    "general": "Details",
     "joined": "Joined",
     "accesses": "Accesses",
+    "access_count": "Accesses ({{count}})",
+    "accesses_lead": "Where they can go in, and with which role.",
     "units_error": "The units could not be loaded.",
     "units_error_detail": "The accesses are complete, but not where each unit is.",
     "see_more": "Show {{count}} more",
@@ -59,8 +63,8 @@
     "sum_help": "With several, they add up. Every change is kept in Company › History.",
     "none": "They have no access in any active unit.",
     "history": "History",
-    "history_text": "The changes that affect them: accesses, invitations and leaving.",
-    "see_history": "See their history"
+    "history_lead": "The latest changes that affect them: accesses, invitations and leaving.",
+    "history_all_label": "See all the history of this person"
   },
   "states": {
     "active": "Active",

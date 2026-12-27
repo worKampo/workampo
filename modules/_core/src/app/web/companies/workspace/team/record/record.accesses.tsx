@@ -27,11 +27,13 @@ const keyOf = ({ roleKey, unit }: Access) => `${roleKey}-${unit.id}`
 export function RecordAccesses({
   slug,
   title,
+  lead,
   accesses,
   help,
 }: {
   slug: string
   title: string
+  lead?: string
   accesses: Access[]
   help?: string
 }) {
@@ -44,7 +46,7 @@ export function RecordAccesses({
   const hidden = accesses.length - visible.length
 
   return (
-    <RecordSection title={title}>
+    <RecordSection title={title} lead={lead}>
       {accesses.length === 0 ? (
         <Text tone="muted">{t('record.none')}</Text>
       ) : (

@@ -16,5 +16,5 @@ export const historyPeopleQueryKey = (slug: string) =>
   ['companies', 'history-people', slug] as const
 export const latestChangesQueryPrefix = (slug: string) =>
   ['companies', 'history-latest', slug] as const
-export const latestChangesQueryKey = (slug: string, unitId: string) =>
-  [...latestChangesQueryPrefix(slug), unitId] as const
+export const latestChangesQueryKey = (slug: string, filters: HistoryRequest['filters']) =>
+  [...latestChangesQueryPrefix(slug), filters] as const
