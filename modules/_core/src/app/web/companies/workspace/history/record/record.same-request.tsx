@@ -25,8 +25,8 @@ export function RecordSameRequest({
     <RecordSection title={title}>
       <CardList>
         {entries.map(({ id, action, target, units }) => (
-          <CardRow key={id}>
-            <NameLink href={hrefOf(id)} onOpen={() => onOpen(id)} weight="medium" wrap underline>
+          <CardRow key={id} linked>
+            <NameLink href={hrefOf(id)} onOpen={() => onOpen(id)} weight="medium" wrap whole>
               {actionText(t, action)}
             </NameLink>
             <Text as="div" size="xs" tone="muted">

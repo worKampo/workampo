@@ -2195,7 +2195,7 @@ Rule: Cada cambio se abre en una ficha de solo lectura, que dice quién, sobre q
 # Cuándo: la fecha y hora exactas, con el tiempo que ha pasado en el tooltip. Dónde: la ruta entera de cada unidad que toca, sin «Toda la empresa» delante, con los nombres y la ruta de entonces (las entradas escritas antes de guardar la ruta, en el orden del árbol de hoy); «Toda la empresa» si es la empresa entera.
 # Qué cambió: cada dato con su valor anterior y el nuevo, dibujados como en su pantalla (rol, estado, tipo de unidad traducido, unidad, persona o texto); «—» si ya no hay, y solo el nuevo si no había.
 # Consecuencias: las personas que ganan o pierden acceso, con su rol, en verde o en rojo. Sin cambios o sin consecuencias, su apartado no sale.
-# «Parte del mismo cambio»: las otras entradas de la misma petición, como mucho las 20 más recientes; cada una abre su ficha.
+# «Parte del mismo cambio»: las otras entradas de la misma petición, como mucho las 20 más recientes; la fila entera de cada una abre su ficha.
 # ↑ ↓ y las teclas K y J pasan a la entrada anterior y a la siguiente de la lista cargada sin cerrar la ficha. Las teclas no hacen nada mientras se escribe en un campo.
 
   @id:companies-596-1
@@ -2218,6 +2218,12 @@ Rule: Cada cambio se abre en una ficha de solo lectura, que dice quién, sobre q
     When pulso J, o la flecha hacia abajo
     Then la ficha enseña el cambio siguiente y su fila es la marcada
     And con K, o la flecha hacia arriba, vuelvo al anterior
+
+  @id:companies-685-6
+  Example: Abrir otro cambio de la misma operación
+    Given la ficha de un cambio con otros de la misma operación
+    When pulso cualquier punto de la fila de uno de ellos
+    Then se abre la ficha de ese cambio
 
 @issue(#646)
 Rule: La ficha enseña la ruta que tenía cada unidad al escribir la entrada, aunque después cambie el árbol

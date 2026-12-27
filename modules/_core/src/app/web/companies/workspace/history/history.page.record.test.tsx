@@ -111,7 +111,7 @@ describe('the record of an entry', () => {
     expect((await rows())[0]?.getAttribute('aria-current')).toBe('true')
   })
 
-  it('underlines on hover only the link that nothing else opens: not the one its row opens', async () => {
+  it('@id:companies-685-6 the whole row opens it, in the list and in «Parte del mismo cambio», with no underline', async () => {
     const [first, other] = [entry(0), entry(7, { action: 'core.units.moved' })]
     open(
       recordsApi({ items: [first], records: { e0: recordOf(first, { sameRequest: [other] }) } }),
@@ -122,7 +122,12 @@ describe('the record of an entry', () => {
     const [row] = await rows()
     const inRow = within(row as HTMLElement).getByRole('link', { hidden: true })
     expect(inRow.classList.contains('hover:underline')).toBe(false)
-    expect(same.classList.contains('hover:underline')).toBe(true)
+    expect(same.classList.contains('hover:underline')).toBe(false)
+    // Its link covers the row, which stands out with the pointer on it.
+    expect(same.classList.contains('after:inset-0')).toBe(true)
+    const around = same.closest('li') as HTMLElement
+    expect(around.classList.contains('relative')).toBe(true)
+    expect(around.classList.contains('hover:bg-muted')).toBe(true)
   })
 
   it('a link to a record, for another tab, keeps the order and the size of the list', async () => {

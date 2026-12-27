@@ -12,6 +12,7 @@ export function NameLink({
   weight = 'semibold',
   wrap = false,
   underline = false,
+  whole = false,
   children,
 }: {
   href?: string
@@ -24,6 +25,8 @@ export function NameLink({
   wrap?: boolean
   // Only where its row or card is not pressed: in one that opens the same, the row's hover says it.
   underline?: boolean
+  // It takes all of the `CardRow linked` it is in, whose hover already says it.
+  whole?: boolean
   children: ReactNode
 }) {
   const look = muted ? 'font-medium text-text-3' : `${WEIGHTS[weight]} text-text`
@@ -40,7 +43,7 @@ export function NameLink({
         event.preventDefault()
         onOpen?.()
       }}
-      className={`min-w-0 ${wrap ? 'wrap-anywhere pointer-coarse:-my-3 pointer-coarse:py-3' : 'truncate'} ${underline ? 'hover:underline' : ''} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui ${look}`}
+      className={`min-w-0 ${wrap ? 'wrap-anywhere pointer-coarse:-my-3 pointer-coarse:py-3' : 'truncate'} ${underline ? 'hover:underline' : ''} ${whole ? 'after:absolute after:inset-0' : ''} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui ${look}`}
     >
       {children}
     </a>
