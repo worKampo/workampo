@@ -1,10 +1,6 @@
 import assert from 'node:assert/strict'
 import { join, resolve } from 'node:path'
 import { test } from 'node:test'
-import { COMMON_DIR, commonDirAt, MAIN, slashes } from '../work/_shared/work-test-support.mjs'
-import { fakeIo } from '../work/test-support/fake-io.mjs'
-import { CONFIG, WORKSPACE } from '../work/test-support/fixtures.mjs'
-import * as workspace from './workspace.mjs'
 import {
   LOCAL_FILE,
   mainFolder,
@@ -13,24 +9,46 @@ import {
   workspaceFolders,
 } from './workspace.mjs'
 
+const WORKSPACE = {
+  ticket: '../wip-folder',
+  prototype: '../design-proto',
+  reference: '../old-project',
+}
+const CONFIG = { workspace: WORKSPACE }
+const MAIN = resolve('/dev/repo-main')
+const COMMON_DIR = 'git rev-parse --path-format=absolute --git-common-dir'
+const slashes = (path) => path.replaceAll('\\', '/')
+
 const LOCAL = `${slashes(MAIN)}/workspace.local.yaml`
 const at = (relative, main = MAIN) => slashes(resolve(main, relative))
 const folders = (result) =>
   Object.fromEntries(Object.entries(result).map(([name, dir]) => [name, slashes(dir)]))
 const local = (lines) => ({ [LOCAL]: `workspace:\n${lines.map((l) => `  ${l}`).join('\n')}\n` })
-const ioWith = (files = {}, main = MAIN) => fakeIo(commonDirAt(main), { files })
+// The git common dir, the same from every folder of the repo, and the files that exist.
+function ioWith(files = {}, main = MAIN) {
+  const calls = []
+  return {
+    calls,
+    run: (command, args) => {
+      calls.push([command, ...args].join(' '))
+      return `${slashes(main)}/.git\n`
+    },
+    exists: (path) => slashes(path) in files,
+    readFile: (path) => files[slashes(path)],
+  }
+}
 // Strings with a drive letter are built from parts, so this file never holds a machine path.
 const DRIVE = ['C', ':'].join('')
 
 test('workspace: the logical names and the local file name', () => {
-  assert.deepEqual(WORKSPACE_NAMES, ['ticket', 'ticket2', 'prototype', 'reference'])
+  assert.deepEqual(WORKSPACE_NAMES, ['ticket', 'prototype', 'reference'])
   assert.equal(LOCAL_FILE, 'workspace.local.yaml')
 })
 
 test('workspace: the main folder is the parent of the git common dir', () => {
   const io = ioWith()
   assert.equal(slashes(mainFolder(io)), slashes(MAIN))
-  assert.ok(io.calls.some((call) => call.join(' ') === COMMON_DIR))
+  assert.deepEqual(io.calls, [COMMON_DIR])
 })
 
 test('workspace: the defaults of config.workspace resolve against the main folder', () => {
@@ -44,20 +62,10 @@ test('workspace: the defaults of config.workspace resolve against the main folde
 
 test('workspace: from a linked worktree the folders still resolve against the main folder and its local file', () => {
   const worktree = resolve(MAIN, WORKSPACE.ticket)
-  const io = fakeIo(
-    {
-      ...commonDirAt(),
-      'git rev-parse --show-toplevel': `${slashes(worktree)}\n`,
-      'git rev-parse --git-dir': `${slashes(MAIN)}/.git/worktrees/wip-folder\n`,
-    },
-    {
-      files: {
-        ...local(['reference: ../from-main']),
-        [`${slashes(worktree)}/workspace.local.yaml`]:
-          'workspace:\n  reference: ../from-worktree\n',
-      },
-    },
-  )
+  const io = ioWith({
+    ...local(['reference: ../from-main']),
+    [`${slashes(worktree)}/workspace.local.yaml`]: 'workspace:\n  reference: ../from-worktree\n',
+  })
   const result = folders(workspaceFolders({ config: CONFIG, io }))
   assert.equal(result.ticket, slashes(worktree))
   assert.equal(result.reference, at('../from-main'))
@@ -147,44 +155,4 @@ test('workspace: the main folder with spaces and unicode keeps them', () => {
   const main = resolve(join('/dev', 'mi repo ñ', 'main'))
   const io = ioWith({}, main)
   assert.equal(folders(workspaceFolders({ config: CONFIG, io })).ticket, at(WORKSPACE.ticket, main))
-})
-
-// Ticket 450 decision 3: the ticket folders are slots, `ticket` then `ticket2`.
-const SECOND = '../second-wip'
-const CONFIG2 = { ...CONFIG, workspace: { ...WORKSPACE, ticket2: SECOND } }
-
-test('workspace: the ticket folders are ticket then ticket2, one constant', () => {
-  assert.deepEqual(workspace.TICKET_FOLDERS, ['ticket', 'ticket2'])
-  assert.ok(WORKSPACE_NAMES.includes('ticket2'))
-  for (const name of workspace.TICKET_FOLDERS) assert.ok(WORKSPACE_NAMES.includes(name))
-})
-
-test('workspace: the default of ticket2 resolves against the main folder, beside the others', () => {
-  const result = folders(workspaceFolders({ config: CONFIG2, io: ioWith() }))
-  assert.equal(result.ticket2, at(SECOND))
-  assert.equal(result.ticket, at(WORKSPACE.ticket))
-  assert.equal(slashes(workspaceFolder('ticket2', { config: CONFIG2, io: ioWith() })), at(SECOND))
-})
-
-test('workspace: the local file overrides ticket2 like any other name', () => {
-  const io = ioWith(local(['ticket2: ../elsewhere/second']))
-  assert.equal(
-    folders(workspaceFolders({ config: CONFIG2, io })).ticket2,
-    at('../elsewhere/second'),
-  )
-})
-
-test('workspace: ticket2 is checked like ticket (a folder inside the repo is an error)', () => {
-  const valid = ioWith(local(['ticket2: ../fine']))
-  assert.equal(folders(workspaceFolders({ config: CONFIG2, io: valid })).ticket2, at('../fine'))
-  const io = ioWith(local(['ticket2: apps']))
-  assert.throws(() => workspaceFolders({ config: CONFIG2, io }), /ticket2/)
-})
-
-test('workspace: ticket2 on the same folder as ticket is an error naming the file and both names', () => {
-  const io = ioWith(local([`ticket2: ${WORKSPACE.ticket}`]))
-  assert.throws(
-    () => workspaceFolders({ config: CONFIG2, io }),
-    /workspace\.local\.yaml: workspace\.ticket2 is the same folder as workspace\.ticket\b/,
-  )
 })

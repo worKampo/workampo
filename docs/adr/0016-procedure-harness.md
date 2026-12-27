@@ -75,3 +75,4 @@ See Decision.
 ## Updates
 
 - **2026-11-18** (decided by the person): the branch temporaries live in a `.work/` folder at the repo root: `.work/PROGRESS.md`, `.work/plan.md`, `.work/tasks.md`. Same rules: committed on the branch, never on `master`.
+- 2026-12-26: replaced in part by [ADR-0108](0108-tickets-from-the-console.md): the procedures of each step and their skills no longer exist.

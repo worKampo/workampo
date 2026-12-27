@@ -1,0 +1,62 @@
+// What was asked of `pnpm go` and which ticket is next. queue.md keeps only the request, never each
+// ticket's state: that is read from GitHub, so the two cannot disagree.
+export const USAGE = `Uso:
+  pnpm go 412              un ticket
+  pnpm go 412 685 413      una lista, en ese orden
+  pnpm go prd 11           un PRD entero, en el orden de sus tickets
+  pnpm go                  sigue lo que se cortó
+  pnpm go --new 326        cambia una cola a medias por otra`
+
+const number = (text) => {
+  if (!/^#?[1-9]\d*$/.test(text)) throw new Error(`"${text}" no es un número de ticket.\n${USAGE}`)
+  return Number(text.replace('#', ''))
+}
+
+/** { request: null | { prd } | { tickets }, isNew } from the command line. */
+export function parseArgs(argv) {
+  const isNew = argv.includes('--new')
+  const words = argv.filter((word) => word !== '--new')
+  if (words[0] === 'prd' ? words.length !== 2 : isNew && !words.length) throw new Error(USAGE)
+  if (words[0] === 'prd') return { request: { prd: number(words[1]) }, isNew }
+  return { request: words.length ? { tickets: [...new Set(words.map(number))] } : null, isNew }
+}
+
+export const nameOf = (request) =>
+  request.prd ? `PRD #${request.prd}` : request.tickets.map((n) => `#${n}`).join(' ')
+
+export const writeQueue = (request) =>
+  `Cola de \`pnpm go\`: la escribe el programa. Borrarla no pierde trabajo.\n\n${nameOf(request)}\n`
+
+export function readQueue(text) {
+  const line = text?.trim().split('\n').at(-1) ?? ''
+  const numbers = [...line.matchAll(/#(\d+)/g)].map((m) => Number(m[1]))
+  if (!numbers.length) return null
+  return line.startsWith('PRD') ? { prd: numbers[0] } : { tickets: numbers }
+}
+
+/** The rest of a ticket that was too big goes right behind it; a PRD reads its own order. */
+export function insertAfter(request, { ticket, rest }) {
+  if (request.prd || request.tickets.includes(rest)) return request
+  return { tickets: request.tickets.flatMap((n) => (n === ticket ? [n, rest] : [n])) }
+}
+
+// Why a ticket is not for this run, or null. `skipped` holds the ones this run already gave up on.
+function reasonToSkip(ticket, skipped) {
+  if (skipped.has(ticket.number)) return skipped.get(ticket.number)
+  if (ticket.labels.includes('owner:product')) return 'lo hace product'
+  if (/^Pendiente de refinar(?!: nada)/.test(ticket.body)) return 'está sin definir'
+  if (ticket.blockedBy.length)
+    return `depende de ${ticket.blockedBy.map((n) => `#${n}`).join(', ')}, sin hacer`
+  return null
+}
+
+/**
+ * The one place that decides the next ticket, whatever list it comes from: { next, skips }.
+ * `tickets`: { number, state, labels, body, blockedBy } in order, blockedBy only the open ones.
+ */
+export function nextTicket(tickets, skipped = new Map()) {
+  const open = tickets.filter((t) => t.state === 'open')
+  const skips = open.map((t) => ({ number: t.number, why: reasonToSkip(t, skipped) }))
+  const next = open.find((_, i) => !skips[i].why) ?? null
+  return { next, skips: skips.filter((s) => s.why) }
+}

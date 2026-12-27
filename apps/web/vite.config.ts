@@ -21,7 +21,7 @@ export default defineConfig(({ command }) => ({
     },
   },
   // Development only: the Worker serves the API on the same origin in every environment.
-  // The app's port is 8787, or the one `pnpm work verify` sets in WORKAMPO_API_PORT for another ticket folder.
+  // The app's port is 8787, or the one `pnpm dev` sets in WORKAMPO_API_PORT for another folder.
   // The landing and the help are not Vite's: their addresses go to the Worker too, which serves the built ones.
   server: {
     proxy: Object.fromEntries(

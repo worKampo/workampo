@@ -59,3 +59,4 @@ Related: [ADR-0030](archive/0030-test-designer.md), [ADR-0031](archive/0031-ui-u
 
 - 2026-11-23 (the person, ticket 135): the `make<Entity>` factories arrive with the first company table (issue 90); until then tests use the fake provider's fixtures and helpers such as `newEmail`. dependency-cruiser now enforces that production code imports no `*.test.ts`.
 - 2026-11-24 (the person, ticket 148): where the system suites live and what the factories serve are replaced by [ADR-0076](0076-test-placement-after-the-reorganisation.md).
+- 2026-12-26: replaced in part by [ADR-0108](0108-tickets-from-the-console.md): the acceptance tests need no fixed order nor protection.

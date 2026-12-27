@@ -47,7 +47,7 @@ test('every workspace that runs Vitest has a config, and it limits its local wor
   assert.deepEqual(missing, [])
 })
 
-test('turbo passes the variable on, so a value set by hand reaches Vitest through pnpm check', () => {
+test('turbo passes the variable on, so a value set by hand reaches Vitest through turbo', () => {
   const turbo = JSON.parse(readFileSync('turbo.json', 'utf8'))
   assert.ok(turbo.globalPassThroughEnv.includes('VITEST_MAX_WORKERS'))
 })

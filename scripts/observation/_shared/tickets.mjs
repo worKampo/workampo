@@ -1,6 +1,6 @@
 // Which tickets of a deploy are still to judge: the verdict marker, the authors trusted to write
 // it, and the step for each ticket.
-import { trustedAuthors } from '../../work/github-cli/github-cli.mjs'
+import { trustedAuthors } from '../../github/gh/gh.mjs'
 
 const MARKER_PREFIX = '<!-- observation-window:'
 export const marker = (sha) => `${MARKER_PREFIX}${sha} -->`

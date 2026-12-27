@@ -65,8 +65,7 @@ export function localPaths(doc, { read, readLocal }) {
     if (patterns.some((pattern) => pattern.test(line)))
       problems.push({
         line: i + 1,
-        message:
-          'a machine path or local folder name: use the logical name (docs/procedures/work.md)',
+        message: 'a machine path or local folder name: use the logical name',
       })
   return problems
 }

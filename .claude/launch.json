@@ -13,9 +13,9 @@
       "port": 8787
     },
     {
-      "name": "ticket2",
-      "url": "http://localhost:8788",
-      "port": 8788
+      "name": "ticket",
+      "url": "http://wip.localhost:8786",
+      "port": 8786
     }
   ]
 }

@@ -93,6 +93,11 @@ function directories(files) {
   return dirCache.get(files)
 }
 
+// A decision is not rewritten: its links to pages that Git keeps as history may break, never those
+// to another decision (ADR-0108).
+const isHistory = ({ doc, resolved }) =>
+  /^docs\/adr\/(archive\/)?\d{4}-/.test(doc.path) && !resolved.startsWith('docs/adr/')
+
 /**
  * Rule: a relative link must point to a file of the repo and, for markdown, to one of its headings.
  * `files` is the set of repo paths (POSIX, from the root); `read` returns a markdown file's text.
@@ -117,7 +122,7 @@ export function brokenLinks(doc, { files, read }) {
           normalize(path.startsWith('/') ? path.slice(1) : join(dirname(doc.path), path)),
         ).replace(/\/$/, '')
       : doc.path
-    if (isTemporary(resolved)) continue
+    if (isTemporary(resolved) || isHistory({ doc, resolved })) continue
     if (resolved.startsWith('..') || !(files.has(resolved) || dirs.has(resolved))) {
       problems.push({ line, message: `link to a missing file ${target}` })
       continue

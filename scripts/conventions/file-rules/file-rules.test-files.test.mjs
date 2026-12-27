@@ -13,7 +13,7 @@ const KINDS = [
   'a.e2e.ts',
   'a.contract.ts',
 ]
-const ROOTS = ['apps/web/src', 'modules/_core/src', 'packages/ui/src', 'scripts/work']
+const ROOTS = ['apps/web/src', 'modules/_core/src', 'packages/ui/src', 'scripts/go']
 
 for (const kind of KINDS) {
   test(`a ${kind} file has at most 400 lines`, () => {
@@ -53,7 +53,7 @@ test('a test file outside apps, modules, packages and scripts gets nothing', () 
 })
 
 test('the whole run reports a test file of 401 lines', () => {
-  const path = 'scripts/work/a.test.mjs'
+  const path = 'scripts/go/a.test.mjs'
   const errors = conventionErrors({
     files: [path],
     read: () => lines(401),

@@ -51,13 +51,13 @@ Placeholders such as `[YOUR PRICE]` in the canvas are undecided content, not cop
 | Step | Use |
 |---|---|
 | PRD (prototype) | Prototypes reuse the tokens, components and shell from here, so they look like the product. |
-| Specify | The UI section in the issue, next to the intent ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)), states the **UI change level** (below), lists every screen state from [patterns.md](patterns.md#screen-states) and names the components from [components.md](components.md). Anything not covered here is level 3. The person approves it in moment 1 ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)), together with the examples. |
+| Preparing a ticket | The ticket says its **UI change level** (below), every screen state from [patterns.md](patterns.md#screen-states) and the components from [components.md](components.md). Anything not covered here is level 3 and is approved by the person first ([designing a screen](../procedures/design-ui.md)). |
 | Implement | `tokens.css` is the single source of tokens: apps import it from `packages/ui`, never copy or override it per app. shadcn components are adapted as described in `components.md`, and apps use only scale classes, no arbitrary Tailwind values (ADR-0098). |
-| Verify | The `ui` pass of the [reviewer](../agents/reviewer.md) checks screenshots (light/dark × desktop/phone) against the approved screenshots in the issue and these docs, and fills the matrix in the issue's "Work log" comment. A deviation is either fixed or proposed as a change to these docs in the same PR. |
+| Checking | The screen is looked at beside the prototype, light and dark, on a computer and on a phone, and the review does it again. A deviation is either fixed or proposed as a change to these docs in the same PR. |
 
 ### UI change levels (ADR-0093)
 
-| Level | Change | Approved in moment 1 |
+| Level | Change | Approved by the person |
 |---|---|---|
 | 0 | Nothing visible | Nothing |
 | 1 | Within an existing pattern: a field, a column, a text, a state | A description in the issue's UI section naming the pattern, and a mockup of the changed state (since 2026-12-05, [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)) |

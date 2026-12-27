@@ -1,8 +1,5 @@
-<!-- Title: conventional commit. Same type: and area: labels as the ticket. Never "Closes #N" (ADR-0092). -->
+<!-- Title: type(area): what changes. In English, 72 characters at most, lower case after the colon, no full stop. -->
 
-PRD #
-Ticket #
+What changes, in a few lines.
 
-## Summary
-
-## Test plan
+Refs: #

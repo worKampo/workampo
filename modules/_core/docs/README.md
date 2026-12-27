@@ -40,11 +40,10 @@ When a domain exceeds about 300 lines it becomes a folder (`modules/_core/docs/c
 
 Gherkin tags ([ADR-0092](../../../docs/adr/0092-ticket-cycle-branches-and-flow-by-size.md)):
 
-| Mark                       | Where           | Meaning                                                                                                                                                                                                                                                                                                                                                              |
-| -------------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@wip(#n)`                 | On the `Rule:`  | New or changed rule while work is on the branch. Never reaches `master`; CI checks it ([traceability](../../../docs/procedures/traceability.md#ci-checks))                                                                                                                                                                                                           |
-| `@issue(#n)`               | On the `Rule:`  | Last issue that changed the rule. One per rule, not per example. Replaces `@wip` when the PR is opened by `pnpm work pr` ([work](../../../docs/procedures/work.md))                                                                                                                                                                                                  |
-| `@id:<domain>-<issue>-<n>` | On each example | Stable identifier, e.g. `@id:companies-15-1`. Assigned by `pnpm specs:ids` ([living specs](../../../docs/procedures/living-specs.md)) from the E1, E2… numbering of the issue. Each test cites it. An example without a test, or a test of a missing example, is a review failure; CI checks it ([traceability](../../../docs/procedures/traceability.md#ci-checks)) |
+| Mark                       | Where           | Meaning                                                                                    |
+| -------------------------- | --------------- | ------------------------------------------------------------------------------------------ |
+| `@issue(#n)`               | On the `Rule:`  | Last issue that changed the rule. One per rule, not per example. Optional                  |
+| `@id:<domain>-<issue>-<n>` | On each example | Name of an example, e.g. `@id:companies-15-1`, that a test may cite in its title. Optional |
 
 What is under construction across the product is seen on the board, not in `master`.
 
@@ -52,11 +51,7 @@ Design-system components (`packages/ui`) are not a domain: their rules and examp
 
 ## Changing a rule
 
-1. The examples are approved in the issue (moment 1, [ADR-0092](../../../docs/adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
-2. On the branch they are edited directly in the spec, marked `@wip(#n)`; the PR diff is the change spec ([ADR-0094](../../../docs/adr/0094-product-prds-and-order.md)).
-3. The `spec` pass of the reviewer checks that it matches what was approved.
-
-Every ticket that changes or clarifies behaviour updates the spec of its domain in the same PR, in every size. Examples come from the ticket format of [ADR-0094](../../../docs/adr/0094-product-prds-and-order.md): Gherkin, no Cucumber.
+The ticket that changes or clarifies a behaviour edits its spec directly, in the same branch: the rule and one or two Gherkin examples, no Cucumber. The review checks that the spec, the ticket and the code say the same ([living specs](../../../docs/procedures/living-specs.md)).
 
 ## Example (illustrative, not a real rule)
 

@@ -1,7 +1,7 @@
 # Visión del producto
 
 > Estado: borrador. Nombre: **workampo**. Sin dominio propio hasta el piloto (`*.workampo.workers.dev`); `workampo.com` aparece en los ejemplos como dominio futuro.
-> Este documento es la entrada del [troceado](../procedures/slice-prd.md) para crear PRDs. Todo PRD hereda lo que dice aquí sin repetirlo.
+> Este documento es de donde salen los PRD. Todo PRD hereda lo que dice aquí sin repetirlo.
 
 ## Visión
 
@@ -60,7 +60,7 @@ El orden de la tabla es el de la cadena de «blocked by» entre PRD en GitHub, y
 | 1 | **Organization structure and scoped roles** (PRD #71) | Unidades en árbol y roles fijos por rama (con viewer) |
 | 2 | **Estructura del código** (PRD #379) | Entero: la plataforma del servidor en `packages/server`, los repos compartidos, una puerta de exports por capa, la regla de escrituras en D1 y los iconos en línea |
 | 3 | **Company history** (PRD #602) | Entero: el registro de cambios de la empresa y su página, Empresa › Historial, con la ficha de cada cambio y los filtros |
-| 4 | **Harness y flujo** (PRD #380) | Entero: el orden de PRD y tickets que `pnpm work` hace cumplir, la regla de consolidar las ADR y su consolidación, y las fricciones repetidas del ciclo |
+| 4 | **Harness y flujo** (PRD #380) | Entero: los tickets se hacen desde la consola con `pnpm go` ([ADR-0108](../adr/0108-tickets-from-the-console.md)), y las ADR consolidadas |
 | 5 | **Patrones de la app** (PRD #381) | Entero: las piezas que comparten las pantallas (enlace y ayuda junto al título, drawer, insignias, listados y tabla con vistas) |
 | 6 | **Team** (PRD #11) | Como mínimo, invitar y quitar miembros, con rol y unidad |
 | 7 | **Ajustes de la empresa y Mi cuenta** (PRD #382) | Entero: nombre e idioma de la empresa, transferir la propiedad, Mi cuenta mínima e Inicio con los primeros pasos |

@@ -1,15 +1,7 @@
-# Procedure: living specs and example ids
+# Procedure: living specs
 
-Format and tags: [modules/_core/docs/README.md](../../modules/_core/docs/README.md). Why: [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md).
+Each domain has one file that says how it behaves today. Its format: [modules/_core/docs](../../modules/_core/docs/README.md).
 
-## Ids: `pnpm specs:ids [--check]`
-
-Gives each example under a `Rule:` tagged `@wip(#n)` the next free `@id:<domain>-<n>-<k>` of its file (`<domain>` is the file name, e.g. `@id:companies-15-1`). Ids already there are kept; numbering continues per issue. With `--check` it writes nothing and exits 1 listing the examples without an id.
-
-## Tags through the ticket
-
-1. The test designer writes the rule with `@wip(#n)`, then runs `pnpm specs:ids`.
-2. Tests and acceptance scenarios cite the `@id` ([testing](testing.md)).
-3. `pnpm work pr` turns `@wip(#n)` into `@issue(#n)` ([work](work.md)).
-
-CI checks that every `@id` has a test that cites it and that no test cites a missing one, and posts the "Verification" comment ([traceability](traceability.md#ci-checks)).
+- A ticket that changes behaviour changes its spec in the same branch: the rule, with one or two examples. No other mark of the ticket is needed.
+- A business rule or a permission has a test. Citing the example's `@id` in the test's title helps to find it and is optional: nothing checks it.
+- `pnpm check:repo` checks the links of the specs.

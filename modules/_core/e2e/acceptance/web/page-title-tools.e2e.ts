@@ -55,7 +55,7 @@ async function withArticle(key: string, check: () => Promise<void>) {
   }
 }
 
-// `pnpm help:report`, which runs the coverage test that `pnpm check` runs too.
+// `pnpm help:report`, which runs the coverage test that the CI runs too.
 async function helpReport() {
   const { spawnSync }: ChildProcess = await import(CHILD_PROCESS)
   const { env }: { env: Record<string, string | undefined> } = await import(PROCESS)

@@ -8,9 +8,8 @@ import {
   uptimeSignal,
 } from './observation-check.signals.mjs'
 
-// `pnpm work pr` removes pr:more when it prepares the last PR, before that PR merges: the window of
-// an earlier part must not close the ticket while a PR of its branch is open. The open PR is read
-// only when the ticket would close, and a read that fails throws, so nothing closes on a guess.
+// The window of one PR must not close its ticket while another PR of its branch is open. The open PR is
+// read only when the ticket would close, and a read that fails throws, so nothing closes on a guess.
 
 const HEALTH = 'https://app.example.com/health'
 const deploy = { sha: 'bbb', deployedAt: '2026-11-19T10:00:00Z', from: 'aaa', newerShas: [] }
@@ -67,8 +66,6 @@ test('an open PR that cannot be read throws before the verdict is written', () =
 
 test('the open PR is read only when the ticket would close', () => {
   const more = reads(LAST_PR)
-  const MORE = { ...OPEN, labels: [{ name: 'pr:more' }] }
-  verdictFor({ issue: MORE, action: 'judge' }, { deploy, signals: clean, openPr: more.openPr })
   verdictFor({ issue: OPEN, action: 'skip' }, { deploy, signals: clean, openPr: more.openPr })
   assert.deepEqual(more.calls, [])
 })

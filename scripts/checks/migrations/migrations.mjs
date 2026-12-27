@@ -35,7 +35,7 @@ function exceptionErrors({ file, ticket }, ctx) {
     : [`${file}: master's ADR-0033 grants no "${EXCEPTION}: ticket ${ticket}"`]
 }
 
-// The observation window closes with the workflow token, `pnpm work close` with the agents' App,
+// The staging job closes with the workflow token, `pnpm go` with the agents' App,
 // and the person by hand; on a public repo anyone else may open and close an issue.
 const project = parse(readFileSync(new URL('../../../project.yaml', import.meta.url), 'utf8'))
 export const RELEASERS = [
@@ -73,5 +73,5 @@ export function check(ctx) {
       return []
     })
 
-  return { errors: [...edits, ...contracts] }
+  return [...edits, ...contracts]
 }

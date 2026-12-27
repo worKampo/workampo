@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { context } from '../context/_shared/test-support.mjs'
+import { context } from '../pr/pr.test-support.mjs'
 import { check, name, RELEASERS } from './migrations.mjs'
 
 const GLOBAL = 'packages/db/migrations/global.d1'
@@ -30,7 +30,7 @@ function ctxWith(files, { issues = {}, branch = 'feature/226-core-prefix', adr =
   })
   return { ctx, calls }
 }
-const errorsOf = (ctx) => check(ctx).errors
+const errorsOf = (ctx) => check(ctx)
 
 test('exports the check name', async () => {
   assert.equal(typeof name, 'string')
