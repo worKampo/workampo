@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { ciVerdict, failureLog } from './ticket.pr.mjs'
-import { checks, deploy, plan, world } from './ticket.test-support.mjs'
+import { checks, deploy, plan, says, world } from './ticket.test-support.mjs'
 
 test('a ticket goes from its text to staging, and only then is it closed', async () => {
   const { run, did, comment } = world()
@@ -191,24 +191,24 @@ test('a failed deploy is tried again once, then fixed in another PR', async () =
 })
 
 test('the limit of CodeRabbit, and only its own words, sends the review to Sourcery', async () => {
-  const says = (login) => [{ user: { login }, body: 'Review limit reached' }]
-  const real = world({ comments: says('coderabbitai[bot]') })
-  const other = world({ comments: says('someone') })
+  const limit = (login) => ({ user: { login }, body: 'Review limit reached' })
+  const real = world({ comments: [limit('coderabbitai[bot]')] })
+  const other = world({
+    comments: [limit('someone'), says('coderabbitai', { body: 'On it', at: 0 })],
+  })
   await Promise.all([real.run(), other.run()])
   assert.deepEqual(real.did('@'), ['@coderabbitai review', '@sourcery-ai review'])
   assert.deepEqual(other.did('@'), ['@coderabbitai review'])
 })
 
-const by = (login, body) => ({ user: { login: `${login}[bot]` }, body, path: 'a.ts', line: 1 })
-
-test('a clean external review is one green line, and one that was not made says nothing', async () => {
+test('a clean external review is one green line, and one that was not made is not taken for it', async () => {
   const clean = [
-    { comments: [by('coderabbitai', 'No actionable comments were generated')] },
-    { reviews: [by('sourcery-ai', "Hey - I've reviewed your changes and they look great!")] },
+    { comments: [says('coderabbitai', 'No actionable comments were generated')] },
+    { reviews: [says('sourcery-ai', "Hey - I've reviewed your changes and they look great!")] },
   ].map(world)
-  const large = world({ reviews: [by('sourcery-ai', 'Sorry, it is too large to review')] })
+  const large = world({ reviews: [says('sourcery-ai', 'Sorry, it is too large to review')] })
   await Promise.all([...clean, large].map((w) => w.run()))
-  const said = [...clean, large].map((w) => w.shown().match(/. (CodeRabbit|Sourcery).*/)?.[0])
+  const said = [...clean, large].map((w) => w.shown().match(/✓ (CodeRabbit|Sourcery).*/)?.[0])
   const end = 'ha revisado la PR: sin comentarios'
   assert.deepEqual(said, [`✓ CodeRabbit ${end}`, `✓ Sourcery ${end}`, undefined])
   assert.deepEqual(clean[1].did('fix'), [])
@@ -219,7 +219,7 @@ test('a warning in the summary of an external review is never taken for a clean 
   const great = "Hey - I've reviewed your changes and they look great!"
   const fold = (title, text) => `<details>\n<summary>${title}</summary>\n\n${text}\n</details>`
   const nitpick = fold('🧹 Nitpick comments (1)', fold('a.ts (1)', 'Rename it'))
-  const summary = (login, body) => world({ reviews: [by(login, body)] })
+  const summary = (login, body) => world({ reviews: [says(login, body)] })
   const warned = [
     summary('coderabbitai', `${zero}\n\n${nitpick}`),
     summary('coderabbitai', `${zero}\n\n> [!CAUTION]\n> Some are outside the diff`),
@@ -227,7 +227,9 @@ test('a warning in the summary of an external review is never taken for a clean 
     summary('sourcery-ai', 'I found no issues in the tests, but the lock is never released.'),
     // Without the inner comment, what is around it would read as another one.
     summary('sourcery-ai', `${great}\n\n<!<!-- x -->-- The lock is never released -->`),
-    world({ comments: [by('coderabbitai', `No actionable comments were generated\n${nitpick}`)] }),
+    world({
+      comments: [says('coderabbitai', `No actionable comments were generated\n${nitpick}`)],
+    }),
   ]
   const info = fold('Review info', fold('Files selected (1)', '* `a.ts`'))
   const clean = [
