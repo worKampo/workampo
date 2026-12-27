@@ -9,6 +9,15 @@ export async function accessTargetRepo(env: { DB_GLOBAL: D1Database }, shardId: 
   const db = await shardClient(env, shardId)
 
   return {
+    // The member a person is in the company, whatever their status.
+    memberId: async ({ tenantId, userId }: { tenantId: string; userId: string }) =>
+      (
+        await db
+          .select({ id: members.id })
+          .from(members)
+          .where(and(eq(members.tenantId, tenantId), eq(members.userId, userId)))
+      )[0]?.id,
+
     // Undefined parts when the member or the unit is not of the company.
     read: async ({
       tenantId,
@@ -21,7 +30,7 @@ export async function accessTargetRepo(env: { DB_GLOBAL: D1Database }, shardId: 
     }) => {
       const [member, accesses, unit] = await db.batch([
         db
-          .select({ id: members.id, status: members.status })
+          .select({ id: members.id, userId: members.userId, status: members.status })
           .from(members)
           .where(and(eq(members.tenantId, tenantId), eq(members.id, memberId))),
         db
@@ -30,12 +39,13 @@ export async function accessTargetRepo(env: { DB_GLOBAL: D1Database }, shardId: 
             roleKey: assignments.roleKey,
             unitId: assignments.unitId,
             unitPath: units.path,
+            isUnitActive: units.isActive,
           })
           .from(assignments)
           .innerJoin(units, and(eq(units.id, assignments.unitId), eq(units.tenantId, tenantId)))
           .where(and(eq(assignments.tenantId, tenantId), eq(assignments.memberId, memberId))),
         db
-          .select({ id: units.id, path: units.path })
+          .select({ id: units.id, path: units.path, isActive: units.isActive })
           .from(units)
           .where(and(eq(units.tenantId, tenantId), eq(units.id, unitId))),
       ])

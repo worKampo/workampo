@@ -19,6 +19,11 @@ export async function pastChangeRepo(env: { DB_GLOBAL: D1Database }, shardId: st
           targetId: auditEvents.targetId,
           changes: auditEvents.changes,
           consequences: auditEvents.consequences,
+          // The unit it was made in; of several, any.
+          unitId: sql<string | null>`(SELECT place.unit_id FROM core_audit_event_units place
+            WHERE place.event_id = ${auditEvents.id} AND place.is_direct = 1 LIMIT 1)`.as(
+            'unit_id',
+          ),
         })
         .from(auditEvents)
         .where(ofCompany(asked))

@@ -39,6 +39,18 @@ describe('a row and what the list asks for', () => {
     expect(matches('', { unit: ['sur'] })).toBe(false)
   })
 
+  it('is in the unit of any of the accesses, when all are known', () => {
+    const accesses = [
+      eva.access,
+      { roleKey: 'viewer', unit: { id: 'sur', name: 'Sede Sur', isRoot: false } },
+    ]
+
+    expect(matchesRow(eva, { units, q: '', f: { unit: ['sur'] }, accesses })).toBe(true)
+    expect(matchesRow(eva, { units, q: '', f: { unit: ['sur'] }, accesses: [eva.access] })).toBe(
+      false,
+    )
+  })
+
   it('without an access, answers only to «Sin acceso»', () => {
     const pau = { ...eva, status: 'active', access: null } as MemberRow
 

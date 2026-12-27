@@ -6,8 +6,10 @@ import {
   historyEntryQueryPrefix,
   historyQueryKeys,
   latestChangesQueryPrefix,
+  personQueryKeys,
 } from '../../_api/history-query-keys'
-import { unitsQueryKey } from '../../_api/unit-query-keys'
+import { membersQueryKeys } from '../../_api/member-query-keys'
+import { unitAccessQueryPrefix, unitsQueryKey } from '../../_api/unit-query-keys'
 
 // Undoes a change by the id of its entry. What it touches is read again before it ends, also when the API refuses: a
 // refusal says that what is on screen is no longer so.
@@ -18,6 +20,9 @@ export function useUndoChange(slug: string) {
     Promise.all(
       [
         unitsQueryKey(slug),
+        unitAccessQueryPrefix(slug),
+        membersQueryKeys(slug),
+        personQueryKeys(slug),
         historyQueryKeys(slug),
         historyEntryQueryPrefix(slug),
         latestChangesQueryPrefix(slug),

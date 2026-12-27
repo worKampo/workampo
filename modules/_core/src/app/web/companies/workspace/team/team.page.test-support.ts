@@ -71,6 +71,7 @@ export const recordOf = (name: string, over: Row = {}): Row => ({
   status: 'active',
   joinedAt: '2026-11-28T09:30:15.000Z',
   roles: [{ roleKey: 'admin', unit: NORTE }],
+  hasOneAccess: over.roles === undefined || (over.roles as Row[]).length === 1,
   invitedBy: null,
   ...over,
 })

@@ -6,8 +6,11 @@ import { listPeopleRoute } from '../../history/list-people/list-people.route'
 import { readEntryRoute } from '../../history/read-entry/read-entry.route'
 import { undoChangeRoute } from '../../history/undo-change/undo-change.route'
 import { invitationsRouter } from '../../invitations/_shared/invitations.router'
+import { changeAccessRoute } from '../../members/change-access/change-access.route'
+import { giveAccessRoute } from '../../members/give-access/give-access.route'
 import { listMembersRoute } from '../../members/list-members/list-members.route'
 import { personSummaryRoute } from '../../members/person-summary/person-summary.route'
+import { removeAccessRoute } from '../../members/remove-access/remove-access.route'
 import { requireMember } from '../../require-member.middleware'
 import { unitsRouter } from '../../units/units.router'
 import { viewsRouter } from '../../views/views.router'
@@ -26,3 +29,6 @@ export const workspaceRouter = new Hono<AppEnv>()
   .route('/', invitationsRouter)
   .route('/', listMembersRoute)
   .route('/', personSummaryRoute)
+  .route('/', giveAccessRoute)
+  .route('/', changeAccessRoute)
+  .route('/', removeAccessRoute)

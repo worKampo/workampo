@@ -14,7 +14,8 @@ type HeldAccess = { roleKey: string; unitPath: string }
 export type AccessChange =
   | { kind: 'give'; target: AccessTarget; roleKey: string; unitPath: string }
   | { kind: 'change'; target: AccessTarget; access: HeldAccess; roleKey: string }
-  | { kind: 'remove'; target: AccessTarget; access: HeldAccess }
+  // `isLast`: no other access of the person is on a unit that is on, counted among all they have, seen or not.
+  | { kind: 'remove'; target: AccessTarget; access: HeldAccess; isLast: boolean }
 
 export type Actor = { memberId: string; access: MemberAccess }
 
@@ -22,6 +23,7 @@ type AccessChangeRefusal = Extract<
   (typeof COMPANIES_ERROR_CODES)[number],
   | 'companies.access_own'
   | 'companies.access_owner'
+  | 'companies.last_access'
   | 'companies.member_leaving'
   | 'companies.not_found'
   | 'companies.role_not_held'
@@ -54,7 +56,8 @@ const touchesOwner = (change: AccessChange, given: string | undefined) =>
 // In this order: nobody is given or changed an access while leaving (#594: it would outlive the cleanup); nobody
 // touches their own accesses; the owner's accesses are not touched and the owner role is
 // never given; the unit must be one where the actor manages people, else it lies outside their branch (a 404, as
-// if it did not exist, #103); and the role given must hold nothing the actor lacks there.
+// if it did not exist, #103); the role given must hold nothing the actor lacks there; and the last access is not removed
+// (#413: that is removing the person from the company).
 export function checkAccessChange(actor: Actor, change: AccessChange): AccessChangeVerdict {
   const { unitPath, given } = placeOf(change)
 
@@ -70,5 +73,6 @@ export function checkAccessChange(actor: Actor, change: AccessChange): AccessCha
   if (given !== undefined && !holdsRole(actor.access, { roleKey: given, unitPath })) {
     return refuse('companies.role_not_held')
   }
+  if (change.kind === 'remove' && change.isLast) return refuse('companies.last_access')
   return { ok: true }
 }

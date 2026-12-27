@@ -132,11 +132,12 @@ describe('the record of a person', () => {
     // The way to the unit first, then what it covers and, at the end, the role.
     expect(await record.findByText('Sede Norte ›')).toBeTruthy()
     expect(record.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      expect.stringMatching(/Sede NorteTambién en la unidad que tiene dentro\.Administrador$/),
-      expect.stringMatching(
-        /Sede Norte › Almacén NorteYa lo cubre Administrador en Sede Norte\.Lector$/,
-      ),
+      expect.stringContaining('Sede NorteTambién en la unidad que tiene dentro.'),
+      expect.stringContaining('Sede Norte › Almacén NorteYa lo cubre Administrador en Sede Norte.'),
     ])
+    expect(record.getAllByRole<HTMLInputElement>('combobox').map((select) => select.value)).toEqual(
+      ['admin', 'viewer'],
+    )
     // Only the unit stands out, not the way to it.
     expect(record.getByText('Almacén Norte').tagName).toBe('STRONG')
     expect(record.getByText('Sede Norte ›').closest('strong')).toBeNull()

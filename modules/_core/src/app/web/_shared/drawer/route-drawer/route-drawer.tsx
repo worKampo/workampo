@@ -12,7 +12,8 @@ import { RECORD_TAB } from '../../tabs/record-tab/record-tab.hook'
 // closes it and Forward reopens it; closing removes its param and the record's tab, and keeps the rest.
 export function useRouteDrawer(param: string): {
   value: string | undefined
-  open: (value: string | number) => void
+  // `tab`: the tab of the record it opens on, when it is not the first.
+  open: (value: string | number, tab?: string) => void
   // To another record with the drawer open: Back closes it, not goes over the ones seen.
   move: (value: string | number) => void
   close: () => void
@@ -33,7 +34,10 @@ export function useRouteDrawer(param: string): {
     (next: string) => `${rest}${rest ? '&' : '?'}${param}=${encodeURIComponent(next)}`,
     [rest, param],
   )
-  const go = (next: string | number | undefined, replace = false) =>
+  const go = (
+    next: string | number | undefined,
+    { replace = false, tab }: { replace?: boolean; tab?: string | undefined } = {},
+  ) =>
     void navigate({
       to: '.',
       replace,
@@ -42,14 +46,14 @@ export function useRouteDrawer(param: string): {
       search: ((previous: Record<string, unknown>) => ({
         ...previous,
         [param]: next,
-        ...(next === undefined && { [RECORD_TAB]: undefined }),
+        ...((next === undefined || tab !== undefined) && { [RECORD_TAB]: tab }),
       })) as never,
     })
 
   return {
     value,
-    open: (next) => go(plain(next)),
-    move: (next) => go(plain(next), true),
+    open: (next, tab) => go(plain(next), { tab }),
+    move: (next) => go(plain(next), { replace: true }),
     close: () => go(undefined),
     hrefOf,
   }

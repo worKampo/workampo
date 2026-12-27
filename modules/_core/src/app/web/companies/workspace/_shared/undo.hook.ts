@@ -10,6 +10,11 @@ const FINAL = [
   'companies:errors.change_not_undoable',
   'companies:errors.unit_name_taken',
   'companies:errors.unit_kind_misplaced',
+  'companies:errors.last_access',
+  'companies:errors.access_own',
+  'companies:errors.access_owner',
+  'companies:errors.role_not_held',
+  'companies:errors.member_leaving',
   'api:errors.too_many_changes',
 ] as const
 

@@ -78,6 +78,9 @@
     "invitation_renewed": "Renewed the invitation",
     "invitation_cancelled": "Cancelled the invitation",
     "invitation_accepted": "Accepted the invitation",
+    "access_given": "Gave access",
+    "access_changed": "Changed the role",
+    "access_removed": "Removed access",
     "unit_created": "Created the unit",
     "unit_renamed": "Renamed the unit",
     "unit_kind_changed": "Changed the unit's type",
@@ -88,7 +91,10 @@
   },
   "undone": {
     "unit_name": "Undid the name change",
-    "unit_kind": "Undid the type change"
+    "unit_kind": "Undid the type change",
+    "access_given": "Undid giving an access",
+    "access_changed": "Undid a role change",
+    "access_removed": "Undid removing an access"
   },
   "person": {
     "card": "Summary of {{name}}",
@@ -124,6 +130,7 @@
       "owner": "Owner",
       "member": "Person",
       "role": "Role",
+      "unit": "Where",
       "other": "Other detail"
     },
     "statuses": {
@@ -134,6 +141,9 @@
     "sentences": {
       "company_created": "Created the company {{company}}.",
       "owner_assigned": "{{person}} became the owner of the company.",
+      "access_given": "Gave {{person}} access as {{role}} in {{unit}}.",
+      "access_changed": "Changed the role of {{person}} in {{unit}} from {{before}} to {{after}}.",
+      "access_removed": "Removed the {{role}} access of {{person}} in {{unit}}.",
       "unit_created": "Created the unit {{unit}} ({{kind}}).",
       "unit_renamed": "Renamed {{before}} to {{after}}.",
       "unit_kind_changed": "Changed the type of {{unit}} from {{before}} to {{after}}.",
@@ -143,6 +153,8 @@
       "unit_reactivated": "Reactivated {{unit}}.",
       "undone_name": "Undid a change by {{person}}: the name is {{value}} again.",
       "undone_kind": "Undid a change by {{person}}: {{unit}} is {{value}} again.",
+      "undone_access_none": "Undid a change by {{author}}: {{person}} no longer has access in {{unit}}.",
+      "undone_access_role": "Undid a change by {{author}}: {{person}} is {{role}} in {{unit}} again.",
       "other": "{{action}}: {{about}}."
     },
     "see_undone": "See the change it undid",

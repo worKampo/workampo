@@ -3,7 +3,10 @@ import { Tabs } from '@workampo/ui/layout'
 import { useTranslation } from 'react-i18next'
 import { useMe } from '#app/use-cases/access/me.hook'
 import type { MemberRow } from '#app/use-cases/companies/members/list-members/list-members.hook'
-import { useMember } from '#app/use-cases/companies/members/person-summary/person-summary.record.hook'
+import {
+  type Member,
+  useMember,
+} from '#app/use-cases/companies/members/person-summary/person-summary.record.hook'
 import { useCompanyContext } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
 import { useCopy } from '../../../../_shared/copy/copy.hook'
 import { RouteDrawer } from '../../../../_shared/drawer/route-drawer/route-drawer'
@@ -14,20 +17,42 @@ import { RecordSkeleton } from '../../../../_shared/record/_shared/record-skelet
 import { useRecordTab } from '../../../../_shared/tabs/record-tab/record-tab.hook'
 import { LatestChanges } from '../../_shared/latest-changes/latest-changes'
 import { PersonAvatar } from '../../_shared/person-avatar'
-import { RecordAccesses } from './record.accesses'
+import { useGiving } from './give-access/give-access.hook'
+import type { RowChange } from './record.access-changes.hook'
 import { RecordFacts } from './record.facts'
+import { type AccessReader, MemberAccesses } from './record.member-accesses'
 
-// The record of a person of the company, read-only, in tabs: when they joined and who invited them, their accesses
-// and, for who may read it, their latest changes. `row` is what the list knows of them, which shows at once.
+// The owner's own record says where the ownership is passed on, as anyone's record of them does.
+function readerOf({
+  me,
+  member,
+}: {
+  me: string | undefined
+  member: Member | undefined
+}): AccessReader {
+  if (!me || !member) return 'unknown'
+  if (member.roles.some(({ roleKey }) => roleKey === 'owner')) return 'owner'
+
+  return member.userId === me ? 'own' : 'manager'
+}
+
+// The record of a person of the company, in tabs: when they joined and who invited them, their accesses, the only thing
+// that changes here, and, for who may read it, their latest changes. `row` is what the list knows of them, which shows at
+// once.
 export function MemberRecord({
   slug,
   userId,
   row,
+  startsGiving,
+  startChange,
   onLost,
 }: {
   slug: string
   userId: string
   row: MemberRow | undefined
+  // Opened to give them an access: the block is open already.
+  startsGiving: boolean
+  startChange: () => RowChange
   onLost: () => void
 }) {
   const { t } = useTranslation('team')
@@ -39,6 +64,7 @@ export function MemberRecord({
   const role = company.data?.role
   const seesHistory = role === 'owner' || role === 'admin'
   const [tab, setTab] = useRecordTab(['general', 'access', ...(seesHistory ? ['history'] : [])])
+  const giving = useGiving({ startsOpen: startsGiving })
   const { data } = member
   const known = member.isMissing ? undefined : (data ?? row)
   const name = known && (known.name || known.email)
@@ -47,8 +73,7 @@ export function MemberRecord({
     label: t('record.copy_email'),
     onCopy: () => void copyText(known.email, t('record.email_copied')),
   }
-  const isOwner = data?.roles.some(({ roleKey }) => roleKey === 'owner')
-  const others = me.data?.id === userId ? 'record.own_help' : 'record.sum_help'
+  const reader = readerOf({ me: me.data?.id, member: data })
   const tabs = [
     { id: 'general', label: t('record.general') },
     {
@@ -62,7 +87,8 @@ export function MemberRecord({
     <RouteDrawer
       param="member"
       type="record"
-      readOnly
+      readOnly={reader !== 'manager'}
+      dirty={giving.isDirty}
       title={name ?? t('record.title')}
       avatar={
         name !== undefined && <PersonAvatar person={{ userId, name, state: 'member' }} size="lg" />
@@ -102,12 +128,12 @@ export function MemberRecord({
               )}
               {tab === 'general' && data && <RecordFacts slug={slug} member={data} />}
               {tab === 'access' && data && (
-                <RecordAccesses
+                <MemberAccesses
                   slug={slug}
-                  title={t('record.accesses')}
-                  lead={t('record.accesses_lead')}
-                  accesses={data.roles}
-                  help={t(isOwner ? 'record.owner_help' : others)}
+                  member={data}
+                  reader={reader}
+                  giving={giving}
+                  startChange={startChange}
                 />
               )}
             </Tabs>

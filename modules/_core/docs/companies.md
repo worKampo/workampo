@@ -551,10 +551,11 @@ Rule: Un dato se copia junto a él, en su ficha o en la vista rápida del avatar
     Then su email queda en el portapapeles y sale el aviso "Email copiado"
 
   @id:companies-685-5
-  Example: La fila de una persona no tiene menú de acciones
+  Example: La fila del Propietario y la tuya no tienen menú de acciones
     Given estoy en la lista de Equipo
-    When miro la fila de una persona
-    Then no tiene menú de acciones
+    When miro la fila del Propietario y la mía
+    Then no tienen menú de acciones
+    And la de cualquier otra persona sí, con "Dar acceso…" (#413)
 
 @issue(#359)
 Rule: Las pestañas de una página van en la URL, sin la de por defecto
@@ -1396,6 +1397,118 @@ Rule: Nadie da, cambia ni quita sus propios accesos ni los del Propietario, ni f
     Then se da, porque tengo ahí los permisos de ese rol
     And un rol con un permiso que no tengo en esa unidad se rechaza con el motivo "no tienes ese rol ahí" (con los roles del sistema no pasa dentro de tu rama; lo prueba el dominio con un rol de prueba)
 
+@issue(#413)
+Rule: El último acceso de una persona no se quita
+# Se cuenta entre todos los que tiene, también los que no ve quien lo pide; uno en una unidad desactivada no cuenta, porque no deja entrar. Quitárselo todo es quitarla de la empresa (#414). La API responde 409 `companies.last_access`; si dos personas le quitan a la vez los dos que tiene, se queda con uno.
+
+  @id:companies-413-4
+  Example: Su único acceso no se puede quitar
+    Given "Ana" tiene un solo acceso
+    Then ese acceso no se puede quitar, y su ✕ dice "Es su único acceso. Para quitárselo todo, quítalo de la empresa."
+    And una petición que lo quita falla sin cambiar nada
+
+@issue(#413)
+Rule: Quien gestiona personas en una unidad da, cambia y quita ahí los accesos de los demás, y vale desde su siguiente petición
+# Quien no gestiona personas en ninguna unidad recibe siempre el mismo 403 `companies.forbidden`, pida lo que pida. No se da un acceso en una unidad desactivada. Los cambios de accesos de una empresa tienen su propio límite, aparte del de la estructura; repetir lo que ya hay no escribe nada ni cuenta.
+# En su ficha, pestaña «Accesos (N)»: el rol de cada acceso es un selector y detrás va la ✕; cada cambio se guarda al momento, con su aviso y «Deshacer», y la ficha sigue abierta. Sin conexión no cambia nada: «Sin conexión: no se ha podido hacer el cambio. Vuelve a intentarlo.». Si le quito el único que veo, deja de salir en mi Equipo y su ficha se cierra.
+# El «+» «Dar acceso», a la derecha de «Dónde puede entrar y con qué rol.», abre un bloque con el rol y «Dónde», que empieza en Miembro y en la unidad más alta donde gestiono personas. Con «Guardar» se da y el bloque se cierra; si falla, sigue abierto con lo elegido.
+# Si tras el cambio la persona ya no coincide con los filtros, su fila sigue en su sitio hasta que cambies la vista, y el aviso lo dice: «Ana es ahora Administrador en Sede Norte. Ana ya no coincide con los filtros: sigue en la lista hasta que cambies la vista.».
+
+  @id:companies-413-1
+  Example: Dar otro acceso
+    Given "Ana" es Miembro en "Sede Norte"
+    When le doy acceso de Administrador en "Almacén Sur" y guardo el bloque
+    Then su pestaña "Accesos (2)" enseña los dos, cada uno con lo que abarca
+    And la ficha sigue abierta y sale un aviso con "Deshacer"
+
+  @id:companies-413-2
+  Example: Un acceso repetido no se añade
+    Given "Ana" ya es Miembro en "Sede Norte"
+    When intento darle Miembro en "Sede Norte"
+    Then veo "Ya tiene este acceso." y no se añade nada
+
+  @id:companies-413-3
+  Example: Uno que otro de más arriba ya cubre se puede añadir
+    Given "Ana" es Administradora de toda la empresa
+    When voy a darle Miembro en "Sede Norte"
+    Then veo "Ya lo cubre Administrador en toda la empresa. Puedes añadirlo igualmente: sigue si un día se quita aquel."
+    And si guardo, se añade
+
+  @id:companies-413-13
+  Example: Otro rol donde ya tiene uno lo cambia
+    Given "Ana" es Miembro en "Sede Norte"
+    When voy a darle Administrador en "Sede Norte"
+    Then veo "Ahora es Miembro en Sede Norte. Al guardar, pasa a Administrador."
+    And al guardar, ese acceso pasa a Administrador, y "Ana" sigue con un solo acceso en "Sede Norte"
+
+  @id:companies-413-5
+  Example: Solo en mi rama y con mis roles
+    Given soy Administrador solo de "Sede Norte"
+    When doy un acceso
+    Then en "Dónde" solo puedo elegir "Sede Norte" y lo que tiene dentro
+    And una petición fuera de mi rama responde 404, y una con un rol que no tengo ahí, 403
+
+  @id:companies-413-7
+  Example: Cerrar la ficha con un acceso a medias
+    Given he abierto "Dar acceso" y elegido un rol sin guardar
+    When cierro la ficha
+    Then me pregunta "¿Descartar los cambios?" con "Seguir editando" y "Descartar"
+    And sin nada elegido, se cierra sin preguntar
+
+  @id:companies-413-15
+  Example: Dar acceso desde el menú de la fila
+    Given abro el menú de la fila de "Ana", que tiene dos accesos
+    When pulso "Dar acceso…"
+    Then se abre su ficha en la pestaña "Accesos (2)" con el bloque "Dar acceso" abierto
+
+  @id:companies-413-9
+  Example: Cambiar el rol de un acceso
+    Given "Ana" es Miembro en "Sede Norte"
+    When cambio el rol de ese acceso a Lector
+    Then se guarda al momento, sale "Ana es ahora Lector en Sede Norte" con "Deshacer" y queda en Empresa › Historial
+
+  @id:companies-413-10
+  Example: Los accesos de la Propietaria no se tocan
+    Given soy Administrador de toda la empresa
+    When abro la ficha de la Propietaria
+    Then sus accesos no tienen "+", ✕ ni selector de rol, y veo "La propiedad se pasa a otra persona desde Empresa › Ajustes."
+    And una petición que da, cambia o quita un acceso suyo responde 403
+
+  @id:companies-413-11
+  Example: Nadie cambia los suyos
+    Given soy Administrador y abro mi propia ficha
+    Then veo mis accesos en solo lectura
+    And una petición que cambia mis propios accesos responde 403
+
+  @id:companies-413-12
+  Example: Un acceso fuera de mi rama
+    Given soy Administrador solo de "Sede Norte" y "Ana" tiene también un acceso en "Sede Sur"
+    Then su ficha enseña solo el de "Sede Norte", y la pestaña dice "Accesos (1)"
+    And una petición que cambia el de "Sede Sur" responde 404
+    And puedo quitarle el de "Sede Norte", porque no es el último que tiene
+
+  @id:companies-413-14
+  Example: Quitar un acceso vale al momento
+    Given le quito a "Ana" su único acceso de Administrador, y sigue como Miembro en otra unidad
+    Then su siguiente petición para gestionar personas responde 403, sin esperar a que vuelva a entrar
+
+@issue(#413)
+Rule: Dar, cambiar y quitar un acceso queda en el historial y se deshace desde su aviso
+# «Dio acceso», «Cambió el rol» y «Quitó acceso», con la persona, el rol y la unidad. Se deshacen con la operación común de deshacer (#662) y con los permisos de quien lo pide: también al deshacer, el último acceso no se quita. En Empresa › Historial no llevan «Deshacer»: devolver un acceso semanas después se hace a propósito, en la ficha.
+# Los tres son cambios del mismo dato, el acceso de esa persona en esa unidad: solo se deshace el último. Si después hubo otro, 409 `companies.change_superseded`.
+
+  @id:companies-413-6
+  Example: Cada cambio deja su entrada
+    Given doy, cambio o quito un acceso
+    Then queda en Empresa › Historial
+
+  @id:companies-413-8
+  Example: Deshacer devuelve el acceso
+    Given "Ana" tiene dos accesos y le quito uno
+    When pulso "Deshacer"
+    Then el acceso vuelve, con el rol que tenía
+    And el historial dice "Deshizo quitar un acceso"
+
 @issue(#593)
 Rule: Mi rol en Mis empresas es el de mi acceso en la empresa entera, y se pone al día al dar, cambiar o quitar ese acceso
 
@@ -1521,7 +1634,8 @@ Rule: Empresa › Equipo enseña a las personas con su acceso a quien puede verl
     Then veo a "Álvaro"
 
 @issue(#410)
-Rule: La ficha de una persona en Equipo dice su acceso, en solo lectura
+Rule: La ficha de una persona en Equipo dice sus accesos, y solo eso se cambia en ella
+# Cómo se cambian, en las reglas de dar, cambiar y quitar accesos (#413), más arriba; los del Propietario y los tuyos, en solo lectura.
 # Va en la dirección (`?member=`), con el email bajo el nombre y en pestañas (`&pane=`), que se conservan al abrir otra persona: «Ficha» (cuándo se unió y quién la invitó), «Accesos (N)», con los que yo veo («Dónde puede entrar y con qué rol.», los 5 primeros y «Ver N más»), e «Historial». Cada acceso dice la ruta de la unidad, sin la empresa y con su nombre en negrita («Sede Norte › **Almacén Norte**»), lo que abarca debajo y el rol a la derecha (en el móvil, debajo); igual en «Entrará con», la ficha de una invitación. «Invitado por» y las invitaciones, en las reglas de las invitaciones, más abajo.
 
   @id:companies-410-4
@@ -2380,7 +2494,7 @@ Rule: La ficha de un cambio lleva a los demás cambios de esa persona y de esa u
 @issue(#662)
 Rule: Un cambio recién guardado se deshace desde su aviso
 # El aviso del guardado lleva «Deshacer», dura 8 segundos y no se va mientras se señala o tiene el foco; funciona aunque se haya cerrado la ficha. Los demás avisos de éxito siguen en 4.
-# Hoy lo llevan el nombre y el tipo de una unidad. Dar, cambiar o quitar un acceso se deshará solo desde el aviso, cuando exista (#413).
+# Lo llevan el nombre y el tipo de una unidad, y dar, cambiar o quitar un acceso (#413), que se deshace solo desde el aviso.
 # No pregunta antes, porque deshacer también se puede deshacer. Al deshacer sale «Cambio deshecho», sin otro «Deshacer», el campo muestra el valor y el foco vuelve a él si sigue en pantalla y no está ya en otro sitio.
 # Si falla: «No se ha podido deshacer. Vuelve a intentarlo.», con «Reintentar». Si el dato cambió después: «No se ha deshecho: ha cambiado después.», sin «Reintentar», y la vista se actualiza.
 

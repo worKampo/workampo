@@ -139,11 +139,14 @@ describe('Empresa › Equipo', () => {
     expect(await screen.findByRole('link', { name: 'Lucía' })).toBeTruthy()
   })
 
-  it('@id:companies-685-5 the row of a person has no menu, and the one of an invitation does', async () => {
-    await openTeam({ items: [ANA, INVITED] })
+  it('@id:companies-685-5 the owner and oneself have no menu; anyone else and an invitation do', async () => {
+    const me = { ...PAU, userId: 'u1' }
+    await openTeam({ items: [LUCIA, ANA, me, INVITED] })
 
+    expect(await rowOf('Ana').findByRole('button', { name: 'Acciones de Ana' })).toBeTruthy()
     expect(rowOf('eva@example.com').getByRole('button', { name: /^Acciones de/ })).toBeTruthy()
-    expect(rowOf('Ana').queryByRole('button', { name: /^Acciones de/ })).toBeNull()
+    expect(rowOf('Lucía').queryByRole('button', { name: /^Acciones de/ })).toBeNull()
+    expect(rowOf('Pau').queryByRole('button', { name: /^Acciones de/ })).toBeNull()
   })
 
   it('@id:companies-411-23 an invitation comes among the people, by its email, with its state and how long it has', async () => {

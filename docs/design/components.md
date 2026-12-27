@@ -37,6 +37,7 @@ shadcn `Button`. Height 36 / 44, small 32 / 40, padding 0 16 (small 0 12), radiu
 
 - **Hover has no colour, and pressing sinks** (ticket 543, the person, 2026-12-18): buttons stay monochrome, so the Secondary and the Quiet button fill with a tone of ink on hover (7 % and 10 %); the Primary, Danger and Staff keep their own hover, and the red of the Danger outline is a colour with a meaning. Every enabled, not busy button sinks when pressed (`translateY(1px) scale(.97)`, 80 ms); with reduced motion it does not move.
 - Icon-only buttons always have `aria-label` and a tooltip with the same text.
+- A button that cannot act now but has to say why is `aria-disabled`, not `disabled` (ticket 413): `--text-3`, still in the tab order, with the reason in its tooltip, which a tap opens on touch.
 - One primary per view. Discard (drop unsaved edits) is not Cancel (close without acting).
 - A link that navigates is an `<a>` styled as a button, never a button inside a link.
 - What can be pressed looks pressable without hovering ([patterns](patterns.md#record-and-form-panels); ticket 542): an action or a way to another screen with a text is a small Secondary; when it goes to another screen its text ends in an arrow («Gestionar los accesos →», «Ver todo →» under a list, with its full text in the tooltip). `TextLink`, underlined, is only for a link inside a sentence; a loose `<a>` that looks like text or a grey note does not pass the review.
@@ -158,6 +159,7 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 - A screen reader hears the ✓ as «Guardado» (`role="status"`) and the error, always-present live region; the error has its icon, as in a [field](#fields).
 - Read-only: a [data field](#data-field) with the option's label, the date as the screen formats it, or the checked options joined by commas.
 - Inside a [form](#edit-surface) it warns in development and fails a test.
+- `compact` (`AutoSelect`, ticket 413, the role of an access in `screens/app/Members.dc.html`): at the end of a line of a list, 28 high (44 on touch) and as wide as its options, with its label only as the accessible name («Rol en Sede Norte»). It has no room for an error: a refusal is said by the screen's toast.
 
 - **E2 of ticket 542, a select saves when it changes.** In a record, choosing another «Tipo» saves it at once, with the ✓ and the screen's toast with «Deshacer».
 - **E3 of ticket 542, «Deshacer» goes back.** Just after changing «Tipo», «Deshacer» in the toast saves the previous value again and the select shows it.
@@ -214,7 +216,9 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 
 ### Section action
 
-A section of a record that adds something (an access, an address) has a «+» icon-only button next to its title: `subtle`, with its tooltip and accessible name equal («Dar acceso»), as the [icon or text](#buttons) rule says. Not drawn in a read-only record.
+A section of a record that adds something (an access, an address) has a «+» icon-only button next to its title: `subtle`, with its tooltip and accessible name equal («Dar acceso»), as the [icon or text](#buttons) rule says. Not drawn in a read-only record. Where a tab already names the section, it goes at the right of its sentence (ticket 413).
+
+It opens a block under what there is (`RecordBlock` of the web: `--border`, radius 8, padding 12, a `group` named as the «+»), with a [form](#fields) inside and «Cancelar» and «Guardar», small, at its end; the block saves on its own, so there is no save bar. While it is open the «+» goes; the focus enters its first field and comes back to the «+» when it closes. Something chosen and not saved is kept from one tab to another, and closing the record asks «¿Descartar los cambios?».
 
 ### Choice controls
 
@@ -486,7 +490,7 @@ shadcn `Popover`, `DropdownMenu`. `--surface`, 1 px `--border`, radius 8, `--sha
 - Link item: `MenuLink`, an item that is a link to another site. It opens in its own tab (`target="_blank"`, `rel="noopener noreferrer"`) and ends with the external-link icon, so the SPA keeps its state.
 - Text to select: `MenuText`, 12 px `--text-2`, plain text the pointer can select (a version after a failed copy); not an item, no focus. `Menu` is uncontrolled unless it gets `open` and `onOpenChange`, for an owner that closes it after an async action or keeps it open when the action fails.
 - Not there yet: a `disabled` item with a `MenuTag` («Próximamente») at its end, in `--text-3`. An accepted exception to the rule of few disabled controls (the person, ticket 266): the menu shows its whole structure and the tag says why an item does nothing. It takes no focus and has no link.
-- Icons: `MenuIcon` (`help`, the «?» of the page's help, for «Ayuda»; `megaphone` for «Novedades»; `book`, `flag`, `lock`, `document` before the text of an item that opens a page or area; `globe` for the language row, `person` for «Mi cuenta», `logout` for «Cerrar sesión», `plus` («Añadir unidad dentro»), `move` (the four arrows of «Mover…»), `off` (a circle crossed, «Desactivar…») and `reactivate` (a circular arrow, «Reactivar») in a record's row menu, `sun`, `moon`, `monitor` for the theme row; `copy`, `check`, `external` after it), 16 px. An item that copies a value (the version) swaps `copy` for `check` in `--pos` and announces the result in a `role="status"` text.
+- Icons: `MenuIcon` (`help`, the «?» of the page's help, for «Ayuda»; `megaphone` for «Novedades»; `book`, `flag`, `lock`, `document` before the text of an item that opens a page or area; `globe` for the language row, `person` for «Mi cuenta», `logout` for «Cerrar sesión», `plus` («Añadir unidad dentro»), `move` (the four arrows of «Mover…»), `off` (a circle crossed, «Desactivar…») and `reactivate` (a circular arrow, «Reactivar») and `shield` («Dar acceso…») in a record's row menu, `sun`, `moon`, `monitor` for the theme row; `copy`, `check`, `external` after it), 16 px. An item that copies a value (the version) swaps `copy` for `check` in `--pos` and announces the result in a `role="status"` text.
 - Danger item: `danger` sets the item, its icon included, in `--neg` («Desactivar…», «Quitar imagen»), after a `MenuSeparator`; what it does is confirmed in an [AlertDialog](#dialog) (ticket 73).
 - **✦ is kept for AI** (the person, 2026-12-12; ticket 446): the `spark` icon marks only what the AI does or suggests, when it comes; nothing else uses it, so it keeps its meaning. «Novedades» moved to `megaphone`.
 - About button: `AboutButton` (layout family), the platform's ⓘ in the sidebar's top row (ticket 446; before, a row of the foot): an icon button, information icon (a circle with an «i»), 36 px (44 below 1024), `--text-2`, highlighted while its menu is open, with the tooltip and the accessible name «Sobre worKampo». Its menu hangs from it and opens downwards (`--motion-unfold`), in the sidebar, the rail and the side menu.

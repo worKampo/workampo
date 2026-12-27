@@ -9,8 +9,8 @@ import { useToast } from '../../../_shared/toast/toast'
 import { pageTitle } from '../_shared/page-title-focus/page-title-focus'
 import { nameBesideRow } from './_shared/row-focus'
 import { matchesRow } from './_shared/row-match/row-match'
-import { rowOf } from './kept-invitations/kept-invitations'
-import { useKeptInvitations } from './kept-invitations/kept-invitations.hook'
+import { rowOf } from './kept-rows/kept-rows'
+import { useKeptRows } from './kept-rows/kept-rows.hook'
 import { type Invited, useRenewal } from './renewal/renewal.hook'
 
 type Notice = { tone: 'success' | 'error'; text: string }
@@ -36,7 +36,7 @@ export function useTeamInvitations({
   const toast = useToast()
   const panel = useRouteDrawer('panel')
   const record = useRouteDrawer('invitation')
-  const kept = useKeptInvitations(queryOf(state), rows)
+  const kept = useKeptRows(queryOf(state), rows)
   const [cancelling, setCancelling] = useState<Invited | null>(null)
   const [notice, setNotice] = useState<Notice | null>(null)
   const open = kept.items.find(

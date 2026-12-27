@@ -36,6 +36,26 @@
     "history": "A tab.",
     "history_all_label": "Accessible name of the button to the whole history, filtered by this person. It starts with the text of the button, `latest.all` of history.json."
   },
+  "access": {
+    "_screen": "What whoever manages people does with each access of someone, in their record: change its role, remove it, give another. {{place}} is the path of a unit («Sede Norte › Almacén Norte») or `record.the_company`, in lower case.",
+    "role_in": "Accessible name of the select with the role.",
+    "saved": "Read by a screen reader once the role is saved.",
+    "remove": "Tooltip of the ✕.",
+    "remove_in": "Accessible name of the ✕; {{role}} is a role.",
+    "only_one": "Tooltip of the ✕ of the only access a person has, which does nothing.",
+    "changed": "A toast; {{name}} is the person's first name.",
+    "removed": "A toast.",
+    "gone": "A toast: someone else removed it, or deactivated the unit, meanwhile.",
+    "give": "Tooltip and accessible name of the «+», and accessible name of the block it opens: a role and a unit.",
+    "role_admin": "Under the select with the role, in the block to give an access: what it can do in the unit chosen below.",
+    "where_unit": "Under the unit chosen in that block.",
+    "repeated": "An error under the unit: it cannot be given.",
+    "will_change": "Under the unit, when they have another role there: {{role}} is the one they have now, {{next}} the new one.",
+    "will_be_covered": "Under the unit: an access they have in a unit above already gives the same or more.",
+    "given": "A toast; {{name}} is the person's first name.",
+    "give_menu": "In the menu of a row: it opens the person's record with that block open.",
+    "out_of_view": "In a toast, after what was done and a full stop: the row is still shown although the filters would leave it out."
+  },
   "states": {
     "_screen": "What a person or an invitation is in now: a small badge in the list and in the records.",
     "suspended": "Someone who is in the company and cannot sign in to it.",

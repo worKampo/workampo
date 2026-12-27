@@ -78,6 +78,9 @@
     "invitation_renewed": "Va renovar la invitació",
     "invitation_cancelled": "Va cancel·lar la invitació",
     "invitation_accepted": "Va acceptar la invitació",
+    "access_given": "Va donar accés",
+    "access_changed": "Va canviar el rol",
+    "access_removed": "Va treure l'accés",
     "unit_created": "Va crear la unitat",
     "unit_renamed": "Va canviar el nom de la unitat",
     "unit_kind_changed": "Va canviar el tipus de la unitat",
@@ -88,7 +91,10 @@
   },
   "undone": {
     "unit_name": "Va desfer el canvi de nom",
-    "unit_kind": "Va desfer el canvi de tipus"
+    "unit_kind": "Va desfer el canvi de tipus",
+    "access_given": "Va desfer donar un accés",
+    "access_changed": "Va desfer un canvi de rol",
+    "access_removed": "Va desfer treure un accés"
   },
   "person": {
     "card": "Resum de {{name}}",
@@ -124,6 +130,7 @@
       "owner": "Propietari",
       "member": "Persona",
       "role": "Rol",
+      "unit": "On",
       "other": "Una altra dada"
     },
     "statuses": {
@@ -134,6 +141,9 @@
     "sentences": {
       "company_created": "Va crear l’empresa {{company}}.",
       "owner_assigned": "{{person}} va quedar com a propietari de l’empresa.",
+      "access_given": "Va donar accés a {{person}} com a {{role}} a {{unit}}.",
+      "access_changed": "Va canviar el rol de {{person}} a {{unit}} de {{before}} a {{after}}.",
+      "access_removed": "Va treure a {{person}} l'accés de {{role}} a {{unit}}.",
       "unit_created": "Va crear la unitat {{unit}} ({{kind}}).",
       "unit_renamed": "Va canviar el nom de {{before}} a {{after}}.",
       "unit_kind_changed": "Va canviar el tipus de {{unit}} de {{before}} a {{after}}.",
@@ -143,6 +153,8 @@
       "unit_reactivated": "Va reactivar {{unit}}.",
       "undone_name": "Va desfer un canvi de {{person}}: el nom torna a ser {{value}}.",
       "undone_kind": "Va desfer un canvi de {{person}}: {{unit}} torna a ser {{value}}.",
+      "undone_access_none": "Va desfer un canvi de {{author}}: {{person}} ja no té accés a {{unit}}.",
+      "undone_access_role": "Va desfer un canvi de {{author}}: {{person}} torna a ser {{role}} a {{unit}}.",
       "other": "{{action}}: {{about}}."
     },
     "see_undone": "Mostra el canvi que va desfer",

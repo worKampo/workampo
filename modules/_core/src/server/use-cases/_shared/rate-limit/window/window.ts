@@ -4,6 +4,7 @@
 // nor any of them the people invited from accepting theirs.
 export type CompanyChangeArea =
   | 'units'
+  | 'accesses'
   | 'views'
   | 'view_choices'
   | 'invitations'

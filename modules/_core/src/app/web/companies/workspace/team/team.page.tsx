@@ -33,6 +33,7 @@ import { useTeamListConfig } from './list/_shared/team-list-config'
 import { MemberRecord } from './record/record'
 import { TeamInvitationDrawers } from './team.invitation-drawers'
 import { useTeamInvitations } from './team.invitations.hook'
+import { useTeamPeople } from './team.people.hook'
 import { teamQuery } from './team.search'
 import { useSettledValue } from './team.settled-value.hook'
 
@@ -56,7 +57,7 @@ export function TeamPage() {
   const { hrefOf: hrefOfMember } = record
   const { hrefOf: hrefOfInvitation } = invitation
   const onOpen = (row: MemberRow) =>
-    row.invitation ? invitation.open(row.invitation.altKey ?? row.id) : record.open(row.id)
+    row.invitation ? invitation.open(row.invitation.altKey ?? row.id) : people.open(row.id)
   const own = useTeamListConfig({
     slug,
     company: company.data?.name ?? '',
@@ -67,6 +68,7 @@ export function TeamPage() {
     ),
     handlers: {
       onOpen,
+      onGive: ({ id }) => people.give(id),
       onRenew: (invited) => void invitations.renewal.one(invited),
       onCancel: (invited) => invitations.ask(invited),
       onRenewMany: (ids) => invitations.renewal.many(ids),
@@ -82,6 +84,7 @@ export function TeamPage() {
     rows: members.data?.items ?? [],
     units,
   })
+  const people = useTeamPeople({ state, units, kept: invitations })
   const config = useSavedViewsConfig(own.withCounts(members.data?.counts), saved)
   function write(next: ListState) {
     const { page, pageSize, ...rest } = listStateToSearch(config, next)
@@ -178,7 +181,9 @@ export function TeamPage() {
           slug={slug}
           userId={record.value}
           row={items.find((row) => row.id === record.value)}
-          onLost={record.close}
+          startsGiving={people.isGiving(record.value)}
+          startChange={people.startChange(record.value)}
+          onLost={people.lost}
         />
       )}
       <TeamInvitationDrawers slug={slug} invitations={invitations} />

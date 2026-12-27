@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import { Field } from '../../field/field'
 import { Select } from '../../select/select'
 import { SelfSaving } from '../_shared/self-saving'
@@ -7,7 +8,12 @@ import type { AutoPickBase, AutoPickOption } from './auto-pick.types'
 import { useAutoSave } from './auto-pick.use-auto-save'
 import { usePickMode } from './auto-pick.use-pick-mode'
 
-export type AutoSelectProps = AutoPickBase<string> & { options: AutoPickOption[] }
+// `compact`: at the end of a line of a list, which already says what it is of. The label is only its accessible name and
+// there is no room for an error under it: the screen's toast says why it was not saved.
+export type AutoSelectProps = AutoPickBase<string> & {
+  options: AutoPickOption[]
+  compact?: boolean
+}
 
 const same = (a: string, b: string) => a === b
 
@@ -15,7 +21,9 @@ const same = (a: string, b: string) => a === b
 export function AutoSelect(props: AutoSelectProps) {
   if (usePickMode('AutoSelect', props.readOnly) === 'read') {
     const option = props.options.find((candidate) => candidate.key === props.value)
-    return <DataField label={props.label}>{option ? option.label : props.value}</DataField>
+    const text = option ? option.label : props.value
+
+    return props.compact ? text : <DataField label={props.label}>{text}</DataField>
   }
   return (
     <SelfSaving>
@@ -24,33 +32,44 @@ export function AutoSelect(props: AutoSelectProps) {
   )
 }
 
-function EditableAutoSelect({ label, value, options, onSave, help, labels }: AutoSelectProps) {
+function EditableAutoSelect({
+  label,
+  value,
+  options,
+  onSave,
+  help,
+  labels,
+  compact = false,
+}: AutoSelectProps) {
   const { shown, error, done, change } = useAutoSave({ value, same, onSave })
+  const select = (control: ComponentProps<'select'>) => (
+    <div className="relative">
+      <Select
+        {...control}
+        compact={compact}
+        value={shown}
+        // Room for the chevron and, beside it, the ✓; physical, as the Select's own padding and chevron.
+        className="pr-14"
+        onChange={(event) => change(event.target.value)}
+      >
+        {options.map((option) => (
+          <option key={option.key} value={option.key}>
+            {option.label}
+          </option>
+        ))}
+      </Select>
+      <SavedMark
+        label={labels.saved}
+        done={done}
+        className="absolute right-8 top-1/2 size-6 -translate-y-1/2"
+      />
+    </div>
+  )
+  if (compact) return select({ 'aria-label': label })
 
   return (
     <Field label={label} help={help || undefined} error={error}>
-      {(control) => (
-        <div className="relative">
-          <Select
-            {...control}
-            value={shown}
-            // Room for the chevron and, beside it, the ✓; physical, as the Select's own padding and chevron.
-            className="pr-14"
-            onChange={(event) => change(event.target.value)}
-          >
-            {options.map((option) => (
-              <option key={option.key} value={option.key}>
-                {option.label}
-              </option>
-            ))}
-          </Select>
-          <SavedMark
-            label={labels.saved}
-            done={done}
-            className="absolute right-8 top-1/2 size-6 -translate-y-1/2"
-          />
-        </div>
-      )}
+      {select}
     </Field>
   )
 }

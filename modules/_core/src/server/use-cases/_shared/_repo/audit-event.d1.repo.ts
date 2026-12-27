@@ -22,7 +22,13 @@ type Statement = BatchItem<'sqlite'>
 export type AuditActor = { userId: string; requestId: string }
 
 // A change already in the history, as what undoes it needs it.
-export type PastChange = { id: string; action: string; targetId: string }
+// `inUnit`: its datum is what the target has in that unit, which any of those actions changes (a person's access).
+export type PastChange = {
+  id: string
+  action: string
+  targetId: string
+  inUnit?: { unitId: string; actions: readonly string[] } | undefined
+}
 
 export type AuditEntry = {
   // Only when the change's own condition names its entry; without it, a new one.
@@ -99,10 +105,20 @@ export const isLastChange = (change: {
   id: SQL | string
   action: SQL | string
   targetId: SQL | string
+  inUnit?: PastChange['inUnit']
 }): SQL =>
   sql`${change.id} = (SELECT latest.id FROM core_audit_events latest INDEXED BY idx_core_audit_events__tenant_id_target_id_created_at
-    WHERE latest.tenant_id = ${change.tenantId} AND latest.target_id = ${change.targetId} AND latest.action = ${change.action}
+    WHERE latest.tenant_id = ${change.tenantId} AND latest.target_id = ${change.targetId} AND ${ofDatum(change)}
     ORDER BY latest.rowid DESC LIMIT 1)`
+
+const ofDatum = ({
+  action,
+  inUnit,
+}: Pick<Parameters<typeof isLastChange>[0], 'action' | 'inUnit'>) =>
+  inUnit
+    ? sql`latest.action IN ${[...inUnit.actions]} AND EXISTS (SELECT 1 FROM core_audit_event_units place
+        WHERE place.event_id = latest.id AND place.unit_id = ${inUnit.unitId} AND place.is_direct = 1)`
+    : sql`latest.action = ${action}`
 
 // Whether a row of `table` passes `where`: the `when` of an entry whose change is an update.
 export const rowExists = (table: SQLiteTable, where: SQL | undefined): SQL =>

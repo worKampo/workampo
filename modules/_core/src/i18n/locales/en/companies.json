@@ -30,6 +30,7 @@
     "access_own": "You cannot give, change or remove your own accesses.",
     "access_owner": "The owner's accesses only change when ownership passes to someone else.",
     "role_not_held": "You cannot give a role with permissions you do not have in that unit.",
+    "last_access": "This is their only access. To take everything away, remove the person from the company.",
     "member_leaving": "This person is still leaving the company. You can invite them again in a while.",
     "already_member": "This person is already in the company.",
     "already_invited": "This person already has an invitation. You can renew it from their row in Team.",

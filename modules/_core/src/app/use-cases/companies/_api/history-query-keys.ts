@@ -10,8 +10,9 @@ export const historyEntryQueryPrefix = (slug: string) =>
   ['companies', 'history-entry', slug] as const
 export const historyEntryQueryKey = (slug: string, id: string) =>
   [...historyEntryQueryPrefix(slug), id] as const
+export const personQueryKeys = (slug: string) => ['companies', 'person', slug] as const
 export const personQueryKey = (slug: string, userId: string) =>
-  ['companies', 'person', slug, userId] as const
+  [...personQueryKeys(slug), userId] as const
 export const historyPeopleQueryKey = (slug: string) =>
   ['companies', 'history-people', slug] as const
 export const latestChangesQueryPrefix = (slug: string) =>

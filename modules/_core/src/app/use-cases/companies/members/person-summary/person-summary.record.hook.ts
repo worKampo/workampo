@@ -6,6 +6,8 @@ import { personQueryKey } from '../../_api/history-query-keys'
 import { membersQueryKeys } from '../../_api/member-query-keys'
 import { readPerson } from '../../_api/people.api'
 
+export type Member = Awaited<ReturnType<typeof readPerson>>
+
 const KEPT_MS = 30_000
 
 const notSeen = (error: unknown): boolean =>
