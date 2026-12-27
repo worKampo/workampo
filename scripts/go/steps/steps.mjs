@@ -8,7 +8,7 @@ const REVERTED = /^This reverts commit ([0-9a-f]{40})/gm
 
 /** { steps, done, all, next }: every step with its number, how many are marked and the first open. */
 export function planSteps(plan) {
-  const boxes = plan.split('\n').flatMap((line) => {
+  const boxes = plan.split(/\r?\n/).flatMap((line) => {
     const [, , box, , text] = line.match(BOX) ?? []
     return box ? [{ isMarked: box !== ' ', text: text.replace(/^\d+\. /, '').trim() }] : []
   })

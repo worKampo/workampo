@@ -123,6 +123,10 @@ test('what a command is for is said with nothing private, and a search says its 
     ...[`"${DISK}\\Program Files\\ana\\x"`, '\\\\server\\ana', 'file:///c/ana'],
   ])
     assert.equal(run(`Mira ${path} otra vez`), 'Mira otra vez', path)
+  assert.equal(run(`Mira ${DISK}/users/ana maria/x otra vez`), 'Mira otra vez')
+  for (const path of [`${DISK}/users/ana/x`, `${HOME}/ana/x`])
+    assert.equal(run(`Mira la ruta:${path} otra vez`), 'Mira la ruta: otra vez', path)
+  assert.equal(run('Abre https://example.com/a/b'), 'Abre https://example.com/a/b')
   assert.equal(
     run('Prueba scripts/go/go.mjs y/o el CI/CD'),
     'Prueba scripts/go/go.mjs y/o el CI/CD',

@@ -137,8 +137,12 @@ export async function openDiary({ gh, ticket, own, branch, files, folder, view, 
     saved = body
   }
   // What a cut left unsent is sent; from here on a repeated line is a new one.
-  if (files.read('diary.md')) await sync()
-  else track()
+  const unsent = files.read('diary.md')
+  if (unsent) {
+    await sync()
+    // Their step may have no commit yet: the check of each commit still counts these lines.
+    files.write('diary-sent.md', `${files.read('diary-sent.md')}${unsent}\n`)
+  } else track()
   files.remove('diary.md')
   known = new Set()
   return { state, entries, blocked, settle, begin, add, sync }

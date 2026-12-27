@@ -82,6 +82,22 @@ test('an undone commit opens its step again, also in GitHub, and a cut repeats n
   )
 })
 
+test('a line sent after a cut still counts for its step, and only for it', async (t) => {
+  const { open, files, tell, commit } = tracked(t)
+  const first = await open()
+  first.begin('Empieza')
+  files.write('plan.md', plan)
+  tell('one')
+  await first.sync()
+  const second = await open()
+  second.begin('Se retoma')
+  assert.equal(files.read('diary.md'), '')
+  assert.equal(commit('1'), null)
+  assert.match(commit('2'), /no new line/)
+  await second.sync()
+  assert.equal(said(second).filter((text) => text === '✓ one').length, 1)
+})
+
 test('a ticket halfway from before keeps the steps marked by hand', async (t) => {
   const state = JSON.stringify({ status: 'parado', branch, interventions: 0, since: 0 })
   const steps = plan.replace('[ ] One', '[x] One').replace('[ ] Two', '[x] Two')

@@ -27,8 +27,9 @@ const FILES = {
 const ROOT = String.raw`(?:[a-z]:[\\/]|\\\\|~[\\/]|file:|\/[\w.-]+\/)`
 const PATHS = [
   new RegExp(`(["'\`«])${ROOT}[^"'\`»]*["'\`»]`, 'gi'),
-  new RegExp(String.raw`(?<![\w.:/\\-])${ROOT}\S*`, 'gi'),
-  // What is left of one with spaces.
+  // It may have spaces, so it goes on to the last slash: better to lose words than to show a path.
+  new RegExp(String.raw`(?<![\w./\\-])${ROOT}(?:.*[\\/])?\S*`, 'gi'),
+  // Any other with a backslash.
   /\S*\\\S*/g,
 ]
 

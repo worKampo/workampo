@@ -4,7 +4,7 @@ const files = (n) => `.work/${n}`
 export const buildPrompt = ({ number, branch, decisions, missing }) =>
   [
     `Read AGENTS.md and do ticket #${number}, following its section "A ticket". Its text is in ${files(number)}/issue.md, and you are on its branch, ${branch}.`,
-    `It is not finished: ${missing}. If there is work already (the plan in ${files(number)}/plan.md, commits in the branch, changes without a commit), it was cut halfway: go on from there, and lose none of it. A person watches live: say the step in each commit, write the diary as you go and describe each command, as AGENTS.md says.`,
+    `It is not finished: ${missing}. If there is work already (the plan in ${files(number)}/plan.md, commits in the branch, changes without a commit), it was cut halfway: go on from there, and lose none of it. The lines of the diary in ${files(number)}/diary-sent.md, if any, are already sent: do not write them again. A person watches live: say the step in each commit, write the diary as you go and describe each command, as AGENTS.md says.`,
     decisions.length &&
       `The previous tickets of this queue decided this without the person; keep it in mind:\n${decisions.join('\n')}`,
   ]

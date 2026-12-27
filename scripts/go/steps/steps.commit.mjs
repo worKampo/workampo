@@ -14,14 +14,17 @@ function git(dir, ...args) {
   }
 }
 
-// The lines of the diary since the last step. `head` tells whether that commit is still there: when
-// it was undone, or failed after this check, its lines are new again.
-function readDiary({ dir, read }) {
-  const kept = JSON.parse(read('step-diary.json') || '{}')
-  const head = git(dir, 'rev-parse', 'HEAD')
-  const before = (kept.head === head ? kept.before : kept.entries) ?? []
-  const entries = parseEntries(read('diary.md'))
-  return { head, before, entries, isNew: entries.some((entry) => !before.includes(entry)) }
+// The lines of the diary each step had when it was committed. One is new while no step that is still
+// committed has it, and a step made again keeps its own: neither depends on where HEAD is.
+function readDiary({ read, named, committed }) {
+  const told = JSON.parse(read('step-diary.json') || '{}')
+  const used = committed.flatMap((number) => told[number] ?? [])
+  // Also what was sent when resuming, before its commit was made (go.diary.mjs).
+  const entries = parseEntries(`${read('diary-sent.md')}\n${read('diary.md')}`)
+  const fresh = entries.filter((entry) => !used.includes(entry))
+  const isTold = fresh.length > 0 || named.some((number) => told[number])
+  for (const number of named) told[number] = [...new Set([...(told[number] ?? []), ...fresh])]
+  return { told, isTold }
 }
 
 /** Why the commit cannot be made, for the agent to read, or null. */
@@ -46,9 +49,9 @@ export function stepProblem({ dir, ticket, message }) {
     return `The commit does not say its step. End its message with a line «Step: <number>», or «Step: 2, 3» for several. ${left}`
 
   if (named.every((number) => committed.includes(number))) return null
-  const { isNew, ...diary } = readDiary({ dir, read })
-  if (!isNew)
+  const { told, isTold } = readDiary({ read, named, committed })
+  if (!isTold)
     return `The commit ends step ${named.join(', ')}, and .work/${ticket}/diary.md has no new line since the step before. A person reads it live: write there what is finished, then commit again.`
-  writeFileSync(path('step-diary.json'), JSON.stringify(diary))
+  writeFileSync(path('step-diary.json'), JSON.stringify(told))
   return null
 }
