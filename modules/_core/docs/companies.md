@@ -1410,30 +1410,48 @@ Rule: El último acceso de una persona no se quita
 Rule: Quien gestiona personas en una unidad da, cambia y quita ahí los accesos de los demás, y vale desde su siguiente petición
 # Quien no gestiona personas en ninguna unidad recibe siempre el mismo 403 `companies.forbidden`, pida lo que pida. No se da un acceso en una unidad desactivada. Los cambios de accesos de una empresa tienen su propio límite, aparte del de la estructura; repetir lo que ya hay no escribe nada ni cuenta.
 # En su ficha, pestaña «Accesos (N)»: el rol de cada acceso es un selector y detrás va la ✕; cada cambio se guarda al momento, con su aviso y «Deshacer», y la ficha sigue abierta. Sin conexión no cambia nada: «Sin conexión: no se ha podido hacer el cambio. Vuelve a intentarlo.». Si le quito el único que veo, deja de salir en mi Equipo y su ficha se cierra.
+# El «+» «Dar acceso», a la derecha de «Dónde puede entrar y con qué rol.», abre un bloque con el rol y «Dónde», que empieza en Miembro y en la unidad más alta donde gestiono personas. Con «Guardar» se da y el bloque se cierra; si falla, sigue abierto con lo elegido.
 
   @id:companies-413-1
   Example: Dar otro acceso
     Given "Ana" es Miembro en "Sede Norte"
-    When le doy acceso de Administrador en "Almacén Sur"
-    Then tiene los dos
+    When le doy acceso de Administrador en "Almacén Sur" y guardo el bloque
+    Then su pestaña "Accesos (2)" enseña los dos, cada uno con lo que abarca
+    And la ficha sigue abierta y sale un aviso con "Deshacer"
 
   @id:companies-413-2
   Example: Un acceso repetido no se añade
     Given "Ana" ya es Miembro en "Sede Norte"
     When intento darle Miembro en "Sede Norte"
-    Then no se añade nada
+    Then veo "Ya tiene este acceso." y no se añade nada
+
+  @id:companies-413-3
+  Example: Uno que otro de más arriba ya cubre se puede añadir
+    Given "Ana" es Administradora de toda la empresa
+    When voy a darle Miembro en "Sede Norte"
+    Then veo "Ya lo cubre Administrador en toda la empresa. Puedes añadirlo igualmente: sigue si un día se quita aquel."
+    And si guardo, se añade
 
   @id:companies-413-13
   Example: Otro rol donde ya tiene uno lo cambia
     Given "Ana" es Miembro en "Sede Norte"
-    When le doy Administrador en "Sede Norte"
-    Then ese acceso pasa a Administrador, y "Ana" sigue con un solo acceso en "Sede Norte"
+    When voy a darle Administrador en "Sede Norte"
+    Then veo "Ahora es Miembro en Sede Norte. Al guardar, pasa a Administrador."
+    And al guardar, ese acceso pasa a Administrador, y "Ana" sigue con un solo acceso en "Sede Norte"
 
   @id:companies-413-5
   Example: Solo en mi rama y con mis roles
     Given soy Administrador solo de "Sede Norte"
     When doy un acceso
-    Then una petición fuera de mi rama responde 404, y una con un rol que no tengo ahí, 403
+    Then en "Dónde" solo puedo elegir "Sede Norte" y lo que tiene dentro
+    And una petición fuera de mi rama responde 404, y una con un rol que no tengo ahí, 403
+
+  @id:companies-413-7
+  Example: Cerrar la ficha con un acceso a medias
+    Given he abierto "Dar acceso" y elegido un rol sin guardar
+    When cierro la ficha
+    Then me pregunta "¿Descartar los cambios?" con "Seguir editando" y "Descartar"
+    And sin nada elegido, se cierra sin preguntar
 
   @id:companies-413-9
   Example: Cambiar el rol de un acceso

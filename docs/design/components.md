@@ -216,7 +216,9 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 
 ### Section action
 
-A section of a record that adds something (an access, an address) has a «+» icon-only button next to its title: `subtle`, with its tooltip and accessible name equal («Dar acceso»), as the [icon or text](#buttons) rule says. Not drawn in a read-only record.
+A section of a record that adds something (an access, an address) has a «+» icon-only button next to its title: `subtle`, with its tooltip and accessible name equal («Dar acceso»), as the [icon or text](#buttons) rule says. Not drawn in a read-only record. Where a tab already names the section, it goes at the right of its sentence (ticket 413).
+
+It opens a block under what there is (`RecordBlock` of the web: `--border`, radius 8, padding 12, a `group` named as the «+»), with a [form](#fields) inside and «Cancelar» and «Guardar», small, at its end; the block saves on its own, so there is no save bar. While it is open the «+» goes; the focus enters its first field and comes back to the «+» when it closes. Something chosen and not saved is kept from one tab to another, and closing the record asks «¿Descartar los cambios?».
 
 ### Choice controls
 

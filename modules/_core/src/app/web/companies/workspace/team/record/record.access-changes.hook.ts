@@ -11,6 +11,7 @@ import type { SavedChange } from '../../_shared/saved-field/saved-field.hook'
 import { unitPath } from '../_shared/unit-path/unit-path'
 import type { AccessEditing } from './access-line/access-line'
 import type { Access } from './access-notes/access-notes'
+import type { GiveAccessChange } from './give-access/give-access'
 
 // The refusals that say by themselves why.
 const REASONS = [
@@ -51,7 +52,20 @@ export function useAccessChanges({ slug, member }: { slug: string; member: Membe
     failure,
   })
 
-  const editing: AccessEditing = {
+  const changes: AccessEditing & { give: GiveAccessChange } = {
+    // Where they already have another role it is that access that changes, and its toast says so.
+    give({ unit, roleKey }, idempotencyKey) {
+      const isHeld = member.roles.some((held) => held.unit.id === unit.id)
+
+      return saving(
+        { kind: 'give', unitId: unit.id, roleKey, idempotencyKey },
+        t(isHeld ? 'access.changed' : 'access.given', {
+          name,
+          role: roleName(roleKey),
+          place: placeOf(unit),
+        }),
+      )
+    },
     setRole: ({ unit }, roleKey) =>
       saving(
         { kind: 'change', unitId: unit.id, roleKey },
@@ -62,5 +76,5 @@ export function useAccessChanges({ slug, member }: { slug: string; member: Membe
     onlyOne: member.hasOneAccess ? t('access.only_one') : undefined,
   }
 
-  return editing
+  return changes
 }

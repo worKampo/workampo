@@ -17,6 +17,7 @@ import { RecordSkeleton } from '../../../../_shared/record/_shared/record-skelet
 import { useRecordTab } from '../../../../_shared/tabs/record-tab/record-tab.hook'
 import { LatestChanges } from '../../_shared/latest-changes/latest-changes'
 import { PersonAvatar } from '../../_shared/person-avatar'
+import { useGiving } from './give-access/give-access.hook'
 import { RecordFacts } from './record.facts'
 import { type AccessReader, MemberAccesses } from './record.member-accesses'
 
@@ -57,6 +58,7 @@ export function MemberRecord({
   const role = company.data?.role
   const seesHistory = role === 'owner' || role === 'admin'
   const [tab, setTab] = useRecordTab(['general', 'access', ...(seesHistory ? ['history'] : [])])
+  const giving = useGiving()
   const { data } = member
   const known = member.isMissing ? undefined : (data ?? row)
   const name = known && (known.name || known.email)
@@ -80,6 +82,7 @@ export function MemberRecord({
       param="member"
       type="record"
       readOnly={reader !== 'manager'}
+      dirty={giving.isDirty}
       title={name ?? t('record.title')}
       avatar={
         name !== undefined && <PersonAvatar person={{ userId, name, state: 'member' }} size="lg" />
@@ -119,7 +122,7 @@ export function MemberRecord({
               )}
               {tab === 'general' && data && <RecordFacts slug={slug} member={data} />}
               {tab === 'access' && data && (
-                <MemberAccesses slug={slug} member={data} reader={reader} />
+                <MemberAccesses slug={slug} member={data} reader={reader} giving={giving} />
               )}
             </Tabs>
           )}

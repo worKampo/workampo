@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { Member } from '#app/use-cases/companies/members/person-summary/person-summary.record.hook'
+import type { Giving } from './give-access/give-access.hook'
 import { useAccessChanges } from './record.access-changes.hook'
 import { RecordAccesses } from './record.accesses'
 
@@ -17,13 +18,16 @@ export function MemberAccesses({
   slug,
   member,
   reader,
+  giving,
 }: {
   slug: string
   member: Member
   reader: AccessReader
+  giving: Giving
 }) {
   const { t } = useTranslation('team')
-  const editing = useAccessChanges({ slug, member })
+  const { give, ...editing } = useAccessChanges({ slug, member })
+  const manages = reader === 'manager'
 
   return (
     <RecordAccesses
@@ -32,7 +36,8 @@ export function MemberAccesses({
       lead={t('record.accesses_lead')}
       accesses={member.roles}
       help={t(HELP[reader])}
-      editing={reader === 'manager' ? editing : undefined}
+      editing={manages ? editing : undefined}
+      adding={manages ? { giving, give } : undefined}
     />
   )
 }

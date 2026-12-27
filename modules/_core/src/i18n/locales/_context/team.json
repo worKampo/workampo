@@ -45,7 +45,14 @@
     "only_one": "Tooltip of the ✕ of the only access a person has, which does nothing.",
     "changed": "A toast; {{name}} is the person's first name.",
     "removed": "A toast.",
-    "gone": "A toast: someone else removed it, or deactivated the unit, meanwhile."
+    "gone": "A toast: someone else removed it, or deactivated the unit, meanwhile.",
+    "give": "Tooltip and accessible name of the «+», and accessible name of the block it opens: a role and a unit.",
+    "role_admin": "Under the select with the role, in the block to give an access: what it can do in the unit chosen below.",
+    "where_unit": "Under the unit chosen in that block.",
+    "repeated": "An error under the unit: it cannot be given.",
+    "will_change": "Under the unit, when they have another role there: {{role}} is the one they have now, {{next}} the new one.",
+    "will_be_covered": "Under the unit: an access they have in a unit above already gives the same or more.",
+    "given": "A toast; {{name}} is the person's first name."
   },
   "states": {
     "_screen": "What a person or an invitation is in now: a small badge in the list and in the records.",

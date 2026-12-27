@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
 import { BeforeAfter } from '../../../../_shared/record/_shared/before-after'
-import { RecordSection } from '../../../../_shared/record/_shared/record-section'
+import { RecordSection } from '../../../../_shared/record/record-section/record-section'
 import { RecordValue } from './record.value'
 
 const FIELDS = ['name', 'kind', 'parent', 'status', 'owner', 'member', 'role', 'unit'] as const

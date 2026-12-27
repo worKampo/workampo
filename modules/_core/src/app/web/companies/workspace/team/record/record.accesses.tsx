@@ -5,7 +5,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { useUnits } from '#app/use-cases/companies/units/list-units/list-units.hook'
 import { Row } from '../../../../_shared/layout/_shared/row'
 import { LoadError } from '../../../../_shared/load-error'
-import { RecordSection } from '../../../../_shared/record/_shared/record-section'
+import { RecordSection } from '../../../../_shared/record/record-section/record-section'
 import { namesAbove } from '../_shared/unit-path/unit-path'
 import { type AccessEditing, AccessLine } from './access-line/access-line'
 import {
@@ -14,11 +14,15 @@ import {
   accessNote,
   strongestFirst,
 } from './access-notes/access-notes'
+import { GiveAccess, type GiveAccessChange } from './give-access/give-access'
+import { GiveAccessButton } from './give-access/give-access.button'
+import type { Giving } from './give-access/give-access.hook'
 
 const FIRST = 5
 
 // The accesses of a person, or the ones an invitation gives: where, what each one adds to the others and, at the end of
-// the line, the role. An access in a unit also covers everything inside it. Only read, without `editing`.
+// the line, the role. An access in a unit also covers everything inside it. Only read, without `editing`; with `adding`,
+// one more is given with the «+».
 export function RecordAccesses({
   slug,
   title,
@@ -26,6 +30,7 @@ export function RecordAccesses({
   accesses,
   help,
   editing,
+  adding,
 }: {
   slug: string
   title: string
@@ -33,6 +38,7 @@ export function RecordAccesses({
   accesses: Access[]
   help?: string
   editing?: AccessEditing | undefined
+  adding?: { giving: Giving; give: GiveAccessChange } | undefined
 }) {
   const { t } = useTranslation('team')
   const tree = useUnits(slug)
@@ -41,9 +47,14 @@ export function RecordAccesses({
   const ordered = strongestFirst(units ?? [], accesses)
   const visible = all ? ordered : ordered.slice(0, FIRST)
   const hidden = accesses.length - visible.length
+  const givesHere = units?.some((unit) => unit.isActive && unit.manageInside) === true
 
   return (
-    <RecordSection title={title} lead={lead}>
+    <RecordSection
+      title={title}
+      lead={lead}
+      action={adding && givesHere && <GiveAccessButton giving={adding.giving} />}
+    >
       {accesses.length === 0 ? (
         <Text tone="muted">{t('record.none')}</Text>
       ) : (
@@ -78,6 +89,16 @@ export function RecordAccesses({
             </Row>
           )}
         </>
+      )}
+      {adding?.giving.isOpen && units && (
+        <GiveAccess
+          slug={slug}
+          units={units}
+          accesses={accesses}
+          {...adding}
+          // The new one may fall among the ones not shown.
+          onGiven={() => setAll(true)}
+        />
       )}
       {help && (
         <Text size="xs" tone="muted">

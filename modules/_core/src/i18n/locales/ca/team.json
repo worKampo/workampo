@@ -75,7 +75,18 @@
     "changed": "{{name}} ara és {{role}} a {{place}}",
     "removed": "S’ha tret l’accés a {{place}}",
     "offline": "Sense connexió: no s’ha pogut fer el canvi. Torna-ho a provar.",
-    "gone": "No s’ha pogut fer el canvi: aquest accés o aquesta unitat ja no hi són."
+    "gone": "No s’ha pogut fer el canvi: aquest accés o aquesta unitat ja no hi són.",
+    "give": "Dona accés",
+    "role_admin": "Gestiona les persones i l’estructura d’aquesta unitat i del que té a dins.",
+    "role_member": "Fa servir l’app en aquesta unitat i en el que té a dins. No canvia accessos ni configuració.",
+    "role_viewer": "Veu el que hi ha en aquesta unitat i en el que té a dins, sense canviar res.",
+    "where_unit": "A <name>{{unit}}</name> i tot el que té a dins.",
+    "repeated": "Ja té aquest accés.",
+    "will_change": "Ara és {{role}} a <name>{{unit}}</name>. En desar, passa a {{next}}.",
+    "will_be_covered": "Ja ho cobreix {{role}} a <name>{{unit}}</name>. El pots afegir igualment: continua si algun dia es treu aquell.",
+    "cancel": "Cancel·la",
+    "save": "Desa",
+    "given": "{{name}} té accés a {{place}} com a {{role}}"
   },
   "states": {
     "active": "Actiu",
