@@ -12,10 +12,39 @@ permissions:
   contents: read
 
 jobs:
-  # The job id is the required status check in .github/rulesets/master-checks.json.
-  check:
+  # Which parts there are, and what each one runs: scripts/checks/parts/parts.mjs. The agents' App
+  # cannot edit workflows, so new checks and the number of machines go there.
+  plan:
+    name: check (plan)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      parts: ${{ steps.plan.outputs.parts }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # turbo --affected diffs against the base branch
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      # Only the tools of the root: turbo reads the packages without installing them.
+      - run: pnpm install --frozen-lockfile --filter workampo
+      - id: plan
+        run: pnpm check:part plan check
+
+  parts:
+    name: check (${{ matrix.part.id }})
+    needs: plan
+    if: needs.plan.outputs.parts != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false # every red part is seen at once
+      matrix:
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,8 +58,25 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .turbo/cache
-          key: turbo-${{ runner.os }}-${{ github.sha }}
-          restore-keys: turbo-${{ runner.os }}-
+          key: turbo-${{ runner.os }}-${{ matrix.part.id }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-${{ matrix.part.id }}-
       - run: pnpm install --frozen-lockfile
-      # Steps live in package.json: the agents' App cannot edit workflows, so new checks go there.
-      - run: pnpm check:ci
+      - run: pnpm check:part run "$SUITE" "$SHARD"
+        env:
+          SUITE: ${{ matrix.part.suite }}
+          SHARD: ${{ matrix.part.shard }}
+
+  # The job id is the required status check in .github/rulesets/master-checks.json.
+  check:
+    needs: [plan, parts]
+    # Always: GitHub takes a skipped required check as passed, also when a part was red.
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node scripts/checks/parts/parts.verdict.mjs
+        env:
+          NEEDS: ${{ toJSON(needs) }}

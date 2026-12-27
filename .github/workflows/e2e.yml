@@ -1,6 +1,6 @@
 name: e2e
 
-# Only on PRs, and the suites run only for affected apps; a skipped run counts as passing (ADR-0029).
+# Only on PRs, and the suites run only for affected apps; with none, no part starts and it passes (ADR-0029).
 on:
   pull_request:
 
@@ -12,9 +12,14 @@ permissions:
   contents: read
 
 jobs:
-  e2e:
+  # Which parts there are, and what each one runs: scripts/checks/parts/parts.mjs. The agents' App
+  # cannot edit workflows, so the number of machines is there.
+  plan:
+    name: e2e (plan)
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 5
+    outputs:
+      parts: ${{ steps.plan.outputs.parts }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -25,22 +30,58 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      # Only the tools of the root: turbo reads the packages without installing them.
+      - run: pnpm install --frozen-lockfile --filter workampo
+      - id: plan
+        run: pnpm check:part plan e2e
+
+  # Each part has its own server and its own database.
+  parts:
+    name: e2e (${{ matrix.part.id }})
+    needs: plan
+    if: needs.plan.outputs.parts != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false # every red part is seen at once
+      matrix:
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the web's version is read from the history
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Packages without an e2e script show up in the dry run with the command <NONEXISTENT>.
-      - id: affected
-        shell: bash # -eo pipefail: a failing turbo must not read as zero tasks
-        run: |
-          count=$(pnpm turbo run e2e --affected --dry=json | jq '[.tasks[] | select(.command != "<NONEXISTENT>")] | length')
-          echo "Affected e2e tasks: $count"
-          echo "count=$count" >> "$GITHUB_OUTPUT"
       # Browsers are installed on every run, not cached: Playwright's advice.
-      - if: steps.affected.outputs.count != '0'
-        run: pnpm --filter @workampo/api exec playwright install --with-deps chromium
-      - if: steps.affected.outputs.count != '0'
-        run: pnpm turbo run e2e --affected
-      - if: ${{ !cancelled() && steps.affected.outputs.count != '0' }}
+      - run: pnpm --filter @workampo/api exec playwright install --with-deps chromium
+      - run: pnpm check:part run "$SUITE" "$SHARD"
+        env:
+          SUITE: ${{ matrix.part.suite }}
+          SHARD: ${{ matrix.part.shard }}
+      - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.part.id }}
           path: apps/*/playwright-report/
           retention-days: 14
+          overwrite: true # running a red part again
+
+  # The job id is the check that `pnpm go` waits for.
+  e2e:
+    needs: [plan, parts]
+    # Always: GitHub takes a skipped check as passed, also when a part was red.
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node scripts/checks/parts/parts.verdict.mjs
+        env:
+          NEEDS: ${{ toJSON(needs) }}
