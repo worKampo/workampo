@@ -17,6 +17,13 @@ A test lives beside the piece it tests. The journeys in a real browser live in t
 - With only `docs/`, `AGENTS.md` or `scripts/go/`, no package is tested (save a page that a test reads, as `docs/design/patterns.md`) and `e2e` ends green without a browser. The tests of `scripts/` always run.
 - A test or a build that starts reading a file from outside its package adds it to the `inputs` of its task, or to `globalDependencies` if the journeys use it: otherwise a change of that file does not run it. `scripts/checks/affected.test.mjs` tests these rules.
 
+**In parts**: [`scripts/checks/parts/parts.mjs`](../../scripts/checks/parts/parts.mjs) splits `check` and `e2e` into parts, so that each can have its own machine: how many there are and what each one runs changes there, not in the workflows. The tests are the same ones, and `parts.test.mjs` checks that the parts add up to the whole.
+
+- `pnpm check:part plan e2e` says which parts the branch needs; the core and the journeys have none when they are not affected, and the migrations only when the branch adds one.
+- `pnpm check:part run web 2/5` runs one, as its machine does: useful to repeat a red one.
+- `check` and `e2e` are green only when every part was (`parts.verdict.mjs`): one that failed, was cut or never started leaves them red.
+- A check added to `pnpm check:ci` also goes in a part; put in `pnpm check:static`, it already does.
+
 Locally, only the journeys of what the ticket touches; the whole suite is the CI's, with one worker and two retries:
 
 ```
