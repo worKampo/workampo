@@ -3,8 +3,8 @@ import { signInWithCode } from '../../../../../../e2e/support/acceptance-support
 import { signedInAs, sql } from '../company-history/company-history.test-support'
 import { addPeople, type Company, ownNorthwind } from '../structure.test-support'
 
-// Ticket #410, Empresa › Equipo: its pieces by role and accessible name, and the people of the examples. No screen
-// gives a role yet, so the accesses of other people are written into the local databases.
+// Ticket #410, Empresa › Equipo: its pieces by role and accessible name, and the people of the examples. Only an accepted
+// invitation brings someone in, so other people and their first accesses are written into the local databases.
 
 export const LOCAL_ONLY = 'the roles of other people are written into the local databases'
 
