@@ -55,6 +55,9 @@ function failingApp() {
   failing.get('/api/t/:slug/x', () => {
     throw new Error('secret a@b.test')
   })
+  failing.get('/invite/:token', (c) => {
+    throw new Error(`no page for ${c.req.url}`)
+  })
   failing.onError(apiOnError)
 
   return failing
