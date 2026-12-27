@@ -21,6 +21,10 @@ const CALL = new RegExp(String.raw`\.replace(?:All)?\(\s*(?:(${LITERAL})|(${NAME
 const TAG = /(?<!\(\?)<(?:\((?:\?[:=!])?|\\s[*+?]?)*(?:[a-z/!.]|\\[/!wS]|\[(?:\^|[^\]]*[a-z/!]))/i
 const ESCAPE_OR_CLASS = new RegExp(String.raw`\\.|${CLASS}`, 'g')
 
+// What `(?!…)` excludes is not removed: what counts is what follows it. It can have groups inside, one deep.
+const NOT_GROUP = String.raw`\\.|${CLASS}|[^()\\[]`
+const EXCLUDED = new RegExp(String.raw`\(\?!(?:${NOT_GROUP}|\((?:${NOT_GROUP})*\))*\)`, 'g')
+
 // A `<` inside a class is one character alone, and an escaped one is a plain one.
 const plainAngles = (part) => {
   if (part === '\\<') return '<'
@@ -29,7 +33,12 @@ const plainAngles = (part) => {
 
 // Without its last `/` and its flags, which would read as what follows a `<`.
 const matchesTag = (literal) =>
-  TAG.test(literal.slice(0, literal.lastIndexOf('/')).replace(ESCAPE_OR_CLASS, plainAngles))
+  TAG.test(
+    literal
+      .slice(0, literal.lastIndexOf('/'))
+      .replace(EXCLUDED, '')
+      .replace(ESCAPE_OR_CLASS, plainAngles),
+  )
 
 const isComment = (line) => /^\s*(?:\/\/|\/?\*)/.test(line)
 

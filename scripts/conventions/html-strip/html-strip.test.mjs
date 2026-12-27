@@ -15,6 +15,8 @@ test('removing or changing tags or comments with a regular expression fails', ()
     String.raw`text.replace(/<\s*script/i, '')`,
     String.raw`text.replace(/\<.*?\>/g, '')`,
     String.raw`text.replace(/\n|<\/p>/g, ' ')`,
+    "text.replace(/<(?!br)[^>]+>/g, '')",
+    String.raw`text.replace(/<(?!\/?(?:b|i)>)[^>]+>/g, '')`,
     'text.replace(/<[a-z][^>]*>/g, (tag) => tag.toUpperCase())',
     "text\n  .replace(\n    /<[^>]+>/g,\n    '',\n  )",
   ])
@@ -44,6 +46,8 @@ test('reading, splitting and what is not a tag pass', () => {
     String.raw`text.replace(/\s+/g, ' ')`,
     "text.replace(/</g, '&lt;').replace(/>/g, '&gt;')",
     "text.replaceAll('<', '&lt;')",
+    "text.replace(/<(?![a-z])/g, '&lt;')",
+    String.raw`text.replace(/<(?!\/?(?:b|i)>)/g, '&lt;')`,
     'text.replace(/[<>&"]/g, escape)',
     "target.replace(/^<|>$/g, '')",
     String.raw`text.replace(/(?<=a)b|(?<!c)d|(?<year>\d+)/g, '')`,
