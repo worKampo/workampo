@@ -54,8 +54,8 @@
     "state_all": "Todas"
   },
   "record": {
-    "tabs": "Partes de la ficha",
-    "general": "General",
+    "tabs": "Secciones",
+    "general": "Ficha",
     "access": "Accesos",
     "access_count": "Accesos ({{count}})",
     "name": "Nombre",

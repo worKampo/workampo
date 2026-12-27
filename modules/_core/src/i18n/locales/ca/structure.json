@@ -54,8 +54,8 @@
     "state_all": "Totes"
   },
   "record": {
-    "tabs": "Parts de la fitxa",
-    "general": "General",
+    "tabs": "Seccions",
+    "general": "Fitxa",
     "access": "Accessos",
     "access_count": "Accessos ({{count}})",
     "name": "Nom",

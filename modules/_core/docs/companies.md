@@ -2307,7 +2307,7 @@ Rule: El historial se filtra por periodo, área, acción, quién lo hizo, sobre 
 
 @issue(#597)
 Rule: La ficha de una unidad tiene la pestaña «Historial» para los propietarios y administradores de toda la empresa
-# La tercera, tras «General» y «Accesos». «Los últimos cambios aquí y en lo que tiene dentro.»: como mucho los 5 últimos de los 30 días, con la acción y sobre qué, la fecha y quién; sin ninguno, «No hay cambios en los últimos 30 días.». «Ver todo» abre el historial con `?unit=`.
+# La tercera, tras «Ficha» y «Accesos». «Los últimos cambios aquí y en lo que tiene dentro.»: como mucho los 5 últimos de los 30 días, con la acción y sobre qué, la fecha y quién; sin ninguno, «No hay cambios en los últimos 30 días.». «Ver todo» abre el historial con `?unit=`.
 
   @id:companies-597-3
   Example: Una unidad incluye lo que cuelga de ella
@@ -2326,6 +2326,12 @@ Rule: La ficha de una unidad tiene la pestaña «Historial» para los propietari
     Given soy Administrador solo de "Sede Norte", Miembro o Lector
     When abro la ficha de "Sede Norte"
     Then no tiene la pestaña «Historial»
+
+  @id:companies-685-7
+  Example: La primera pestaña es la ficha
+    Given gestiono "Finca El Robledal" y puedo ver su historial
+    When abro la ficha de esa unidad
+    Then su primera pestaña se llama "Ficha"
 
 @issue(#662)
 Rule: La ficha de un cambio lleva a los demás cambios de esa persona y de esa unidad

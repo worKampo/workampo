@@ -54,8 +54,8 @@
     "state_all": "All"
   },
   "record": {
-    "tabs": "Parts of the record",
-    "general": "General",
+    "tabs": "Sections",
+    "general": "Details",
     "access": "Access",
     "access_count": "Access ({{count}})",
     "name": "Name",

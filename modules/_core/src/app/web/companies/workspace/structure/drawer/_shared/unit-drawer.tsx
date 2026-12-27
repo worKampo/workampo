@@ -36,7 +36,7 @@ export function UnitDrawer({
   const row = units.items.find((unit) => unit.id === id && !unit.isRoot)
   // The title stays as the record opened: renaming it here saves at once and the dialog keeps its name until closed.
   const [opened] = useState(row?.name ?? '')
-  // The tab is in the URL and stays while another unit opens; whoever cannot see «Accesos» reads «General».
+  // The tab is in the URL and stays while another unit opens; whoever cannot see «Accesos» reads «Ficha».
   // «Historial» is, as its page, the owners' and the administrators' of the whole company.
   const role = useCompanyContext(slug).data?.role
   const seesHistory = role === 'owner' || role === 'admin'
