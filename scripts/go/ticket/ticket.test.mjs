@@ -316,6 +316,8 @@ test('a warning in the summary of an external review is never taken for a clean 
     summary('coderabbitai', `${zero}\n\n> [!CAUTION]\n> Some are outside the diff`),
     summary('sourcery-ai', `${great}\n\n- The lock is never released`),
     summary('sourcery-ai', 'I found no issues in the tests, but the lock is never released.'),
+    // Without the inner comment, what is around it would read as another one.
+    summary('sourcery-ai', `${great}\n\n<!<!-- x -->-- The lock is never released -->`),
     world({ comments: [by('coderabbitai', `No actionable comments were generated\n${nitpick}`)] }),
   ]
   const info = fold('Review info', fold('Files selected (1)', '* `a.ts`'))

@@ -52,9 +52,10 @@ export async function failureLog({ gh, failed }) {
   return (await Promise.all(parts)).join('\n\n')
 }
 
-// What is folded can have more folded inside.
+// What is folded can have more folded inside. The space keeps what was around from joining into
+// a new tag, which would hide words that are in sight.
 const unfold = (text) => {
-  const rest = text.replace(FOLDED, '')
+  const rest = text.replace(FOLDED, ' ')
   return rest === text ? text : unfold(rest)
 }
 
