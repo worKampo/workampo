@@ -10,6 +10,13 @@ A test lives beside the piece it tests. The journeys in a real browser live in t
 
 `pnpm e2e` runs, with Playwright, every `*.e2e.ts` of each app's `e2e/` and of every module's `e2e/acceptance/<app>/` and `e2e/<app>/`, as two projects of the app's config (`chromium` and `chromium-modules`), against the API Worker's `wrangler dev` on a migrated and seeded local database, never reusing a server already running: the API's suite on port 8788 (`apps/api/.wrangler/e2e`), the web's on 8789 (`apps/api/.wrangler/e2e-web`). The API's e2e task depends on the web's (`turbo.json`), so they never run at once (two `wrangler dev` collide) and a change in either app runs both: the web's scenarios exercise the API, and the API serves the web. CI runs it on every PR for the affected apps (`.github/workflows/e2e.yml`).
 
+**What the CI runs** is decided by `turbo.json`, comparing the PR with `origin/master`:
+
+- A task runs when a file of its `inputs` changes (its package's, by default), or a package it uses.
+- A change in one of the `globalDependencies` (the dependencies, the Node version, `e2e/`, what builds the apps or prepares their database, the workflows) runs everything, and a deploy takes every Worker.
+- With only `docs/`, `AGENTS.md` or `scripts/go/`, no package is tested (save a page that a test reads, as `docs/design/patterns.md`) and `e2e` ends green without a browser. The tests of `scripts/` always run.
+- A test or a build that starts reading a file from outside its package adds it to the `inputs` of its task, or to `globalDependencies` if the journeys use it: otherwise a change of that file does not run it. `scripts/checks/affected.test.mjs` tests these rules.
+
 Locally, only the journeys of what the ticket touches; the whole suite is the CI's, with one worker and two retries:
 
 ```
