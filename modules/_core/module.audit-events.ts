@@ -32,6 +32,11 @@ export const coreAuditEvents = /* @__PURE__ */ defineAuditEvents('core', {
     textKey: 'history:events.invitation_cancelled',
     undo: { from: 'nowhere', because: 'its link is gone; the person is invited again' },
   },
+  'core.members.invitation_accepted': {
+    target: 'member',
+    textKey: 'history:events.invitation_accepted',
+    undo: { from: 'nowhere', because: 'the person is in; they are removed instead' },
+  },
   'core.units.created': {
     target: 'unit',
     textKey: 'history:events.unit_created',

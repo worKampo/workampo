@@ -35,6 +35,9 @@
     "already_invited": "Aquesta persona ja té una invitació. La pots renovar des de la seva fila d’Equip.",
     "too_many_invitations": "La teva empresa ha arribat al màxim d’invitacions per ara. Torna-ho a provar més tard.",
     "invitation_renewed_recently": "No s’ha pogut renovar: ja es va renovar fa poc.",
+    "invitation_invalid": "Aquesta invitació ja no és vàlida. Demana a qui et va convidar l’enllaç actual.",
+    "invitation_expired": "Aquesta invitació ha caducat. Demana a qui et va convidar un enllaç nou.",
+    "invitation_other_email": "Aquesta invitació és per a un altre email.",
     "view_name_taken": "Ja hi ha una vista amb aquest nom.",
     "too_many_views": "Has arribat al màxim de vistes desades d’aquesta taula.",
     "view_not_found": "Aquesta vista ja no existeix."
