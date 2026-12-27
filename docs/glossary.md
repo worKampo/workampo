@@ -116,7 +116,7 @@ What was asked to `pnpm go`, and in what order: tickets, or the PRD they come fr
 
 ### plan
 
-How a ticket will be done and its 3 to 8 steps, written before any code and marked as they end. GitHub: the ticket's comment, above the diary. [ADR-0108](adr/0108-tickets-from-the-console.md).
+How a ticket will be done and its 3 to 8 steps, written before any code; `pnpm go` marks each when a commit says it (`Step: 2`). GitHub: the ticket's comment, above the diary. [ADR-0108](adr/0108-tickets-from-the-console.md).
 
 ### diary
 

@@ -38,7 +38,7 @@ test('only the icon has colour, and DECISIÓN is bold', () => {
 
 test('the grey line says phase, step, time and what it does, and stays below what is written', () => {
   const { view, pass, read } = open()
-  view.step({ done: 1, all: 5 })
+  view.step({ next: { number: 2 }, all: 5 })
   view.phase('Construyendo')
   view.doing('edita accept-invitation.ts')
   read()
@@ -69,7 +69,22 @@ test('the grey line is cut to the console and never takes two', () => {
   view.phase('Construyendo')
   read()
   view.doing('edita un-nombre\nmuy-largo.ts')
-  assert.equal(read(), `${ERASE}${grey('Construyendo · 0 s ')}`)
+  assert.equal(read(), `${ERASE}${grey('Construyendo · 0 s')}`)
+})
+
+test('what it does is what is cut, never the phase, the step nor the times', () => {
+  const { view, pass, read } = open({ columns: 61 })
+  view.step({ next: { number: 2 }, all: 4 })
+  view.phase('Construyendo')
+  pass(5)
+  view.doing('Prueba los commits de\notras personas', 5 * MINUTE)
+  read()
+  pass(2 / 3)
+  const line = 'Construyendo · paso 2 de 4 · 5 min · Prueba los commi… · 40 s'
+  assert.equal(read(), `${ERASE}${grey(line.replace('commi…', 'comm…'))}`)
+  // The next one begins from zero, and thinks fits whole.
+  view.doing('piensa', (5 + 2 / 3) * MINUTE)
+  assert.equal(read(), `${ERASE}${grey('Construyendo · paso 2 de 4 · 5 min · piensa · 0 s')}`)
 })
 
 test('without a real console: a line for each phase, another every five minutes, no codes', () => {

@@ -29,7 +29,7 @@ For the agent `pnpm go` starts. The branch is ready and everything temporary goe
 
 1. **Read** `.work/<number>/issue.md`, its screen in the prototype and the code it touches. The living spec of its domain is in [modules/_core/docs](modules/_core/docs/README.md). Then say in `.work/<number>/about.md`, in two or three sentences with no technical words, what people will be able to do and what stays out: the console shows it.
 2. **Stop and plan**, before any code, in `.work/<number>/plan.md`: two or three lines on how and what to watch, then 3 to 8 steps, `- [ ] text`. Each step is something finished that works, with its commit. Only building goes in it: the review, the PR and the merge are the program's. Over 8 steps, the ticket is too big: do the first piece that can already be used and create the rest with `pnpm issue create --rest-of <number> --title "…" --body-file <file>`, never split by layers.
-3. **Build** each step, commit it and mark it `- [x]`. Test the business rules, the permissions and the bugs fixed, not every detail. A change of behaviour updates its living spec in the same branch.
+3. **Build** each step, write its line in the diary and commit it, with a last line `Step: 2`, or `Step: 2, 3` if they were done together: `pnpm go` marks it in the plan, never you, and without that line, or nothing new in the diary, the commit is refused. Test the business rules, the permissions and the bugs fixed, not every detail. A change of behaviour updates its living spec in the same branch.
 4. **Check** the tests of what you touched. If there is a screen, look at it once beside the prototype: `pnpm dev --agent` starts your own server (`agent.localhost:8790`), and `pnpm screens` takes the pictures.
 5. **Write** `.work/<number>/pr.md`, always like this; the ticket's number is added for you:
 
@@ -43,7 +43,7 @@ What changes, in a few lines.
 
 **A doubt never waits: decide and go on.** Take the most logical option; between two alike, the easiest to undo. Note it if it would be noticed using the app or is costly to undo.
 
-**The diary**, `.work/<number>/diary.md`, is what the person reads: one line for each thing finished, in Spanish, with no names of files or commits, about ten in all. It is public.
+**The diary**, `.work/<number>/diary.md`, is what a person reads live: write each line when something is finished, one or two for each step, and each `◆` when it is decided. In Spanish, with no names of files or commits. It is public.
 
 ```
 ✓ API: aceptar y rechazar, con sus reglas
@@ -57,7 +57,7 @@ What changes, in a few lines.
 
 **Cut halfway**: the plan, the commits and the changes without a commit are there. Go on from them and lose none.
 
-Write plain commands, one at a time: you are already in the folder, so no `cd`, and one that hides another inside (`X=$(…) && …`) may be denied. Something denied is not done another way: do the rest and say so.
+Write plain commands, one at a time: you are already in the folder, so no `cd`, and one that hides another inside (`X=$(…) && …`) may be denied. Something denied is not done another way: do the rest and say so. The console shows the description of each command: write it in Spanish, short, in a person's words and saying what for («Prueba que un commit de otra persona no se pierde»).
 
 ## Code
 

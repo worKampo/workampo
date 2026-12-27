@@ -1,8 +1,10 @@
 // The title and the text of a commit or a PR: what is known is put right here, never refused later
-// (AGENTS.md, «Commits and PR»). As the commit-msg hook: `node scripts/git/message/message.mjs <file>`.
+// (AGENTS.md, «A ticket»). Only the step of the plan is asked for: nobody else knows it.
+// As the commit-msg hook: `node scripts/git/message/message.mjs <file>`.
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { branchTicket } from '../../checks/pr/pr.context.mjs'
+import { stepProblem } from '../../go/steps/steps.commit.mjs'
 import { withoutClosing } from '../../lib/closing-keywords/closing-keywords.mjs'
 import { hideNoEntra } from '../../lib/no-entra/no-entra.mjs'
 
@@ -60,5 +62,12 @@ export function fixMessage(message, ticket) {
 if (import.meta.main) {
   const [file] = process.argv.slice(2)
   const branch = execFileSync('git', ['branch', '--show-current'], { encoding: 'utf8' }).trim()
-  writeFileSync(file, fixMessage(readFileSync(file, 'utf8'), branchTicket(branch)))
+  const ticket = branchTicket(branch)
+  const message = fixMessage(readFileSync(file, 'utf8'), ticket)
+  writeFileSync(file, message)
+  const problem = ticket && !OF_GIT.test(message) && stepProblem({ dir: '.', ticket, message })
+  if (problem) {
+    console.error(problem)
+    process.exitCode = 1
+  }
 }

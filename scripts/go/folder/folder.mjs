@@ -14,6 +14,7 @@ import { stopAgentServer } from '../../dev/dev.mjs'
 import { appToken } from '../../github/client.mjs'
 import { cleanEnv } from '../agent/agent.mjs'
 import { createPush } from '../push/push.mjs'
+import { committedSteps } from '../steps/steps.mjs'
 import { isNetwork } from '../ticket/ticket.errors.mjs'
 
 // Outside .work: what the browser tests leave, and the data and the log of the agent's server.
@@ -112,6 +113,10 @@ export function ticketFolder({ dir, main, url, install = pnpmInstall, auth = aut
     isClean: () => run(['status', '--porcelain']) === '',
     ahead: () => Number(run(['rev-list', '--count', 'origin/master..HEAD'])),
     push,
+    /** The steps its commits say, also before the folder is on the branch; null without a branch. */
+    committedSteps: (branch) =>
+      committedSteps({ dir, ref: `refs/heads/${branch}` }) ??
+      committedSteps({ dir, ref: `refs/remotes/origin/${branch}` }),
     /** Puts the folder on the branch, with GitHub's commits and the changes a cut left in it. */
     checkout(branch, number) {
       fetch('master')

@@ -16,7 +16,7 @@ export function duration(ms) {
 
 export function createConsole({ out = process.stdout, now = Date.now } = {}) {
   const paint = (text, color) => (out.isTTY ? `\x1b[${color}m${text}\x1b[0m` : text)
-  // { name, since, doing, toldAt } of the phase under way.
+  // { name, since, doing, doingSince, toldAt } of the phase under way.
   let phase = null
   let step = null
   // A console that fails to paint never stops the work.
@@ -26,15 +26,28 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
       out.write(text)
     } catch {}
   }
-  const status = () => {
-    const parts = [phase.name, phase.name === BUILDING && step, duration(now() - phase.since)]
-    return [...parts, phase.doing].filter(Boolean).join(' · ')
+  /** Where it does not fit, what it does is cut: never the phase, the step nor the times. */
+  const status = (width = Number.POSITIVE_INFINITY) => {
+    const { name, since, doing, doingSince } = phase
+    const parts = [name, name === BUILDING && step, duration(now() - since)]
+    const head = parts.filter(Boolean).join(' · ')
+    if (!doing) return head
+    const time = doingSince === undefined ? '' : ` · ${duration(now() - doingSince)}`
+    const what = [...doing.replace(/\p{Cc}/gu, ' ')]
+    const room = width - head.length - time.length - ' · '.length
+    if (what.length <= room) return `${head} · ${what.join('')}${time}`
+    return room < 2
+      ? head
+      : `${head} · ${what
+          .slice(0, room - 1)
+          .join('')
+          .trimEnd()}…${time}`
   }
   const draw = () => {
     if (!phase || !out.isTTY) return
-    // Cut to the width: a line that wraps could not be erased.
-    const text = [...status().replace(/\p{Cc}/gu, ' ')].slice(0, (out.columns || 80) - 1).join('')
-    write(`${ERASE}${paint(text, GREY)}`)
+    // A line that wraps could not be erased.
+    const width = (out.columns || 80) - 1
+    write(`${ERASE}${paint([...status(width)].slice(0, width).join(''), GREY)}`)
   }
   const print = (text) => {
     write(`${phase && out.isTTY ? ERASE : ''}${text}\n`)
@@ -66,7 +79,7 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
     phase(name, doing = null) {
       const before = phase
       if (before?.name === name) {
-        before.doing = doing
+        Object.assign(before, { doing, doingSince: undefined })
         draw()
         return name
       }
@@ -80,13 +93,14 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
       draw()
       return before?.name ?? null
     },
-    doing(text) {
-      if (phase) phase.doing = text
+    /** `since`: when it began, to say how long it takes. */
+    doing(text, since) {
+      if (phase) Object.assign(phase, { doing: text, doingSince: since })
       draw()
     },
     /** Which step of the plan it is on: only shown while it builds. */
-    step({ done, all }) {
-      step = all ? `paso ${Math.min(done + 1, all)} de ${all}` : null
+    step({ next, all }) {
+      step = all ? `paso ${next?.number ?? all} de ${all}` : null
     },
   }
 }
