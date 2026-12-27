@@ -36,15 +36,20 @@ function tellFailure(job, error) {
   tellTrouble(job, { text: `${text} Lo sigo intentando`, solved })
 }
 
+/** Stops for what the agent said that only the person can give. */
+export function stopIfBlocked({ diary }) {
+  const blocked = diary.blocked()
+  if (blocked) throw Object.assign(new Stop(blocked.slice(2)), { isSaid: true })
+}
+
 /** Runs the agent once, waiting out the subscription's limit; stops if only the person can go on. */
 export async function work(job, prompt) {
   const { sleep, view, diary } = job
-  const entries = []
   const publish = async (how = {}) => {
     try {
       push(job, { isOnce: how.isWriting })
     } finally {
-      entries.push(...(await diary.sync(how)))
+      await diary.sync(how)
     }
     tellSolved(job)
   }
@@ -62,9 +67,7 @@ export async function work(job, prompt) {
   await publish()
   if (result.fatal) throw queueStop(result.fatal)
   // Said with the plan, before building: the rest is done all the same, also after a limit.
-  job.blocked ??= entries.find((entry) => entry.startsWith('■'))
-  if (job.blocked && !result.limitUntil)
-    throw Object.assign(new Stop(job.blocked.slice(2)), { isSaid: true })
+  if (!result.limitUntil) stopIfBlocked(job)
   if (result.limitUntil) {
     const { limitUntil } = result
     const until = `sigo a las ${limitUntil.toTimeString().slice(0, 5)}`

@@ -237,6 +237,39 @@ test('■ said with the plan does not leave the rest undone when the limit comes
   assert.deepEqual(did('build', 'review'), ['build', 'build'])
 })
 
+const sayBlocked =
+  (result) =>
+  ({ store }) => {
+    store.set('plan.md', '- [ ] 1. Do it\n')
+    store.set('diary.md', '■ Pon esto en lefthook.yml\n')
+    return { isOk: false, ...result }
+  }
+
+test('■ said with the plan stops the ticket when it ends, however many times it is cut', async () => {
+  const cut = () => {
+    throw new Error('cut')
+  }
+  const limited = sayBlocked({ limitUntil: new Date(2026, 11, 26, 11, 30) })
+  const first = world({ agent: { build: [limited, cut] } })
+  await assert.rejects(first.run(), /cut/)
+  const second = world({ own: first.comment(), agent: { build: [cut] } })
+  await assert.rejects(second.run(), /cut/)
+  const third = world({ own: second.comment() })
+  assert.equal((await third.run()).why, 'Pon esto en lefthook.yml')
+  assert.deepEqual(third.did('build', 'review', 'merge'), ['build'])
+  assert.equal((await world({ own: third.comment() }).run()).outcome, 'done')
+})
+
+test('■ is not forgotten when something else stops the ticket, nor merged with its PR open', async () => {
+  const first = world({ agent: { build: [sayBlocked({ fatal: 'Sin sesión' })] } })
+  assert.equal((await first.run()).why, 'Sin sesión')
+  const own = first.comment()
+  assert.equal((await world({ own }).run()).why, 'Pon esto en lefthook.yml')
+  const open = world({ own: own.replace('{', '{"pr":50,') })
+  assert.equal((await open.run()).why, 'Pon esto en lefthook.yml')
+  assert.deepEqual(open.did('build', 'merge', 'close'), [])
+})
+
 test('a ticket cut after its merge only waits for staging', async () => {
   const state = {
     status: 'en staging',

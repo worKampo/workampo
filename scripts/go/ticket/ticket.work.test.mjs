@@ -14,7 +14,7 @@ async function watch(failures) {
     ...{ ticket: { number: 1 }, state: { branch: 'b' }, now: () => new Date() },
     view: createConsole({ out: { write: (text) => (shown += text) } }),
     files: { write() {} },
-    diary: { sync: async () => [] },
+    diary: { sync: async () => {}, blocked: () => undefined },
     folder: {
       ...{ head: () => `sha${commits}`, ahead: () => 1 },
       push() {

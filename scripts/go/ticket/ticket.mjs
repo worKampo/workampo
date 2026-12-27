@@ -6,7 +6,7 @@ import { Stop } from './ticket.errors.mjs'
 import { slug } from './ticket.git.mjs'
 import { attendPr, isDeployed, repair, update } from './ticket.merge.mjs'
 import { buildPrompt, reviewPrompt, titlePrompt } from './ticket.prompts.mjs'
-import { fix, MINUTE, say, TRIES, work } from './ticket.work.mjs'
+import { fix, MINUTE, say, stopIfBlocked, TRIES, work } from './ticket.work.mjs'
 
 function missing({ files, folder }) {
   const { done, all } = planSteps(files.read('plan.md'))
@@ -106,6 +106,8 @@ async function drive(job) {
   view.phase(phaseOf(job), 'prepara la carpeta')
   await resume(job)
   view.doing(null)
+  // Cut after a ■ and with nothing left to build: it stops here, before going on to the merge.
+  if (state.merged || state.pr || !missing(job)) stopIfBlocked(job)
   for (;;) {
     if (!state.merged && !state.pr) {
       if (!state.repairs) await build(job)
@@ -158,7 +160,10 @@ export async function doTicket(context) {
     }
     const interventions = state.interventions + 1
     Object.assign(state, { isStopped: true, tries: 0, status: 'parado', interventions })
+    // Stopped for something else, a ■ of the agent still has to stop it once the rest is done.
+    const isPending = !error.isSaid && diary.blocked()
     if (!error.isSaid) diary.add('■', error.message)
+    if (!isPending) diary.settle()
     await diary.sync()
     return end(error.isQueue ? 'broken' : 'skipped', error.message)
   }
