@@ -6,7 +6,7 @@
 import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { whatItDoes } from './agent.claude.doing.mjs'
+import { createDoing } from './agent.claude.doing.mjs'
 
 const COMMANDS =
   'git pnpm node ls cat head tail grep rg sed awk find wc sort uniq diff cut tr echo printf pwd cd mkdir cp mv test sleep'
@@ -49,8 +49,9 @@ export const claudeArgs = (own) => [
  * Reads the events one by one; `line()` is false when the agent has to be cut at once, and
  * `result()` gives { isOk, text, limitUntil, fatal }. `view` is the console, told what it does.
  */
-export function claudeReader(view) {
+export function claudeReader(view, now) {
   const last = {}
+  const whatItDoes = createDoing(now)
   let isPaid = false
   return {
     line(line) {
@@ -58,9 +59,9 @@ export function claudeReader(view) {
       const event = JSON.parse(line)
       isPaid ||= Boolean(event.rate_limit_info?.isUsingOverage)
       last[event.type] = event
-      const { doing, note } = whatItDoes(event)
+      const { doing, since, note } = whatItDoes(event)
       if (note) view?.note(note)
-      if (doing !== undefined) view?.doing(doing)
+      if (doing) view?.doing(doing, since)
       return !isPaid
     },
     result() {
