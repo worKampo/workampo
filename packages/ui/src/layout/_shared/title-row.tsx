@@ -20,13 +20,23 @@ export function TitleRow({
   children: ReactNode
 }) {
   const tools = useContext(TitleToolsContext)
+  const datum = hasTitle ? tools?.datum : undefined
   const help = hasTitle ? tools?.help : undefined
   const copy = hasTitle ? tools?.copy : undefined
 
   return (
-    <div className="flex items-start gap-1.5">
+    <div className="group/copy flex items-start gap-1.5">
       {leading}
       {children}
+      {datum ? (
+        <CopyButton
+          icon="data"
+          onHover
+          label={datum.label}
+          onCopy={datum.onCopy}
+          className={NO_GROWTH}
+        />
+      ) : null}
       {help ? (
         <DeferredTooltip content={help.tooltip}>
           <a

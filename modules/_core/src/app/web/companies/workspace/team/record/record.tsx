@@ -1,9 +1,11 @@
+import { CopyLine } from '@workampo/ui/actions'
 import { Text } from '@workampo/ui/content'
 import { useTranslation } from 'react-i18next'
 import { useMe } from '#app/use-cases/access/me.hook'
 import type { MemberRow } from '#app/use-cases/companies/members/list-members/list-members.hook'
 import { useMember } from '#app/use-cases/companies/members/person-summary/person-summary.record.hook'
 import { useCompanyContext } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
+import { useCopy } from '../../../../_shared/copy/copy.hook'
 import { RouteDrawer } from '../../../../_shared/drawer/route-drawer/route-drawer'
 import { Hint } from '../../../../_shared/layout/_shared/hint'
 import { Stack } from '../../../../_shared/layout/_shared/stack'
@@ -35,9 +37,15 @@ export function MemberRecord({
   const { t, i18n } = useTranslation('team')
   const company = useCompanyContext(slug)
   const me = useMe()
+  const { copyText } = useCopy()
   const member = useMember({ slug, userId, onLost })
   const known = member.isMissing ? undefined : (member.data ?? row)
   const name = known && (known.name || known.email)
+  // The email goes under the name or, without one, is the title: its copy goes with it.
+  const copy = known && {
+    label: t('record.copy_email'),
+    onCopy: () => void copyText(known.email, t('record.email_copied')),
+  }
   const joined = member.data && new Date(member.data.joinedAt)
   const role = company.data?.role
   const isOwner = member.data?.roles.some(({ roleKey }) => roleKey === 'owner')
@@ -52,7 +60,8 @@ export function MemberRecord({
       avatar={
         name !== undefined && <PersonAvatar person={{ userId, name, state: 'member' }} size="lg" />
       }
-      meta={known?.name ? known.email : undefined}
+      meta={known?.name && copy && <CopyLine {...copy}>{known.email}</CopyLine>}
+      titleCopy={known?.name ? undefined : copy}
     >
       {member.isMissing ? (
         <DrawerAccess kind="not_found" place={company.data?.name ?? ''} />

@@ -544,6 +544,18 @@ Rule: Un dato se copia junto a él, en su ficha o en la vista rápida del avatar
     When llego con el teclado al botón de copiar su código
     Then el botón se ve, y al pulsarlo el código queda en el portapapeles
 
+  @id:companies-685-4
+  Example: Copiar el email de una persona en su ficha
+    Given abro la ficha de "Ana" en Equipo
+    When pulso "Copiar email" junto a su email
+    Then su email queda en el portapapeles y sale el aviso "Email copiado"
+
+  @id:companies-685-5
+  Example: La fila de una persona no tiene menú de acciones
+    Given estoy en la lista de Equipo
+    When miro la fila de una persona
+    Then no tiene menú de acciones
+
 @issue(#359)
 Rule: Las pestañas de una página van en la URL, sin la de por defecto
 

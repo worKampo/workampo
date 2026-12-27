@@ -2,6 +2,7 @@
 import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { stubClipboard } from '../../../../_shared/copy/copy.test-support'
 import { initI18n } from '../../../../_shared/i18n/i18n'
 import { problem, renderApp } from '../../../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../../../_shared/testing/_shared/warm-app'
@@ -53,6 +54,35 @@ describe('the record of a person', () => {
     expect(record.queryByRole('textbox')).toBeNull()
     expect(record.queryByRole('combobox')).toBeNull()
     expect(router.state.location.search).toMatchObject({ member: 'u-Ana' })
+  })
+
+  it('@id:companies-685-4 copies the email from beside it, and says so', async () => {
+    const writeText = stubClipboard()
+    const { record } = await openRecord('Ana', {
+      people: { 'u-Ana': () => Response.json(recordOf('Ana')) },
+    })
+
+    await userEvent.click(record.getByRole('button', { name: 'Copiar email' }))
+
+    expect(writeText).toHaveBeenCalledWith('ana@example.com')
+    expect(await screen.findByText('Email copiado')).toBeTruthy()
+  })
+
+  it('@id:companies-685-4 who has no name has the email as the title, and its copy beside it', async () => {
+    const writeText = stubClipboard()
+    const { record } = await openRecord('ana@example.com', {
+      id: 'u-Ana',
+      items: [],
+      people: { 'u-Ana': () => Response.json(recordOf('Ana', { name: null })) },
+    })
+
+    const title = record.getByRole('heading', { name: 'ana@example.com' })
+    const copy = within(title.parentElement as HTMLElement).getByRole('button', {
+      name: 'Copiar email',
+    })
+    expect(record.getAllByRole('button', { name: 'Copiar email' })).toHaveLength(1)
+    await userEvent.click(copy)
+    expect(writeText).toHaveBeenCalledWith('ana@example.com')
   })
 
   it('@id:companies-410-5 the one of the owner says where the ownership is passed on', async () => {
