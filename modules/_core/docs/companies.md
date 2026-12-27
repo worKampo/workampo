@@ -514,12 +514,12 @@ Rule: «Recientes», en el pie del menú, enseña las últimas páginas que he a
     Then «Equipo» no sale en «Recientes»
 
 @issue(#359)
-Rule: Toda página lleva junto a su título un icono que copia su enlace, siempre a la vista
+Rule: Toda página lleva junto a su título un icono que copia su enlace, y se ve siempre en táctil
 
   @id:companies-359-1
   Example: Copiar el enlace de una página
     Given que estoy en Inicio de la empresa «acme»
-    When pulso el icono de enlace, junto al título
+    When paso el ratón por el título y pulso el icono de enlace
     Then se copia la URL de la página
     And sale el aviso «Enlace copiado»
 
@@ -536,7 +536,7 @@ Rule: Toda página lleva junto a su título un icono que copia su enlace, siempr
 
 @issue(#685)
 Rule: Un dato se copia junto a él, en su ficha o en la vista rápida del avatar, nunca desde la tabla ni desde el menú de su fila
-# Se ve siempre si copiar es a lo que se viene (un enlace, la referencia de un error); si es un extra, al pasar el ratón por su línea o al llegar con el teclado, y siempre en táctil. Oculto guarda su sitio. La cadena para un enlace y dos hojas para un dato (email, código). Solo se copia lo que se pegaría en otro sitio: no nombres, fechas ni cantidades.
+# Se ve siempre si copiar es a lo que se viene (el enlace de una invitación, la referencia de un error); si es un extra, al pasar el ratón por su línea o al llegar con el teclado, y siempre en táctil. Oculto guarda su sitio. La cadena para un enlace y dos hojas para un dato (email, código). Solo se copia lo que se pegaría en otro sitio: no nombres, fechas ni cantidades.
 
   @id:companies-685-8
   Example: Copiar el código de una unidad con el teclado

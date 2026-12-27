@@ -55,7 +55,7 @@ export function TitleRow({
         </DeferredTooltip>
       ) : null}
       {copy ? (
-        <CopyButton label={copy.label} onCopy={copy.onCopy} className={cx('shrink-0', NO_GROWTH)} />
+        <CopyButton onHover label={copy.label} onCopy={copy.onCopy} className={NO_GROWTH} />
       ) : null}
     </div>
   )

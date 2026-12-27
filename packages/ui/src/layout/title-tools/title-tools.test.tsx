@@ -41,11 +41,35 @@ describe.each(Object.entries(screens))('the title tools of %s', (_name, screen_)
     expect(onCopy).toHaveBeenCalledTimes(1)
   })
 
-  it('@id:companies-359-3 E3 the copy button is always in sight, with nothing to hover', () => {
+  it('@id:companies-359-3 E3 the copy button is hidden until the row is hovered or focused, and always visible without hover', () => {
     render(<TitleToolsProvider value={{ copy: COPY }}>{screen_('Inicio')}</TitleToolsProvider>)
 
     const button = screen.getByRole('button', { name: 'Copiar enlace' })
-    expect(button.closest('.opacity-0')).toBeNull()
+    // The fade sits on a wrapper, so the button keeps the transition of its press (ticket 543).
+    const fade = button.parentElement as HTMLElement
+    // The row is what reveals it, also with the focus anywhere in it (the help link).
+    expect(fade.closest('.group\\/copy')?.contains(screen.getByRole('heading'))).toBe(true)
+    // Tailwind's classes carry the rule: opacity 0 by default, back on hover of the row, on focus, and with no hover at all.
+    expect(fade.classList.contains('opacity-0')).toBe(true)
+    for (const when of [
+      'group-hover/copy',
+      'group-focus-within/copy',
+      'has-focus-visible',
+      '[@media(hover:none)]',
+    ])
+      expect(fade.classList.contains(`${when}:opacity-100`)).toBe(true)
+    // It reappears with a fade, which a person who asks for less motion does not get.
+    expect(fade.classList.contains('transition-opacity')).toBe(true)
+    expect(fade.classList.contains('motion-reduce:transition-none')).toBe(true)
+    // Nothing on the button overrides the transition of its press.
+    expect(button.className).toContain('btn-press')
+    expect(button.className).not.toMatch(/(^|\s)transition-/)
+  })
+
+  it('@id:companies-359-5 the help is always in sight', () => {
+    render(<TitleToolsProvider value={{ help: HELP }}>{screen_('Inicio')}</TitleToolsProvider>)
+
+    expect(screen.getByRole('link', { name: HELP.label }).closest('.opacity-0')).toBeNull()
   })
 
   it('@id:companies-359-3 E3 the tools never make the title row taller, also on a touch screen', () => {
