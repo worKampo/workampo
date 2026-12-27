@@ -25,6 +25,8 @@ export function world({
   const store = new Map()
   let commits = own ? 1 : 0
   let saved = own
+  // The plan of a ticket halfway is taken as it is.
+  let steps = own ? null : []
   const files = {
     read: (name) => store.get(name) ?? '',
     write: (name, text) => store.set(name, text),
@@ -35,6 +37,7 @@ export function world({
     ...{ ahead: () => commits, mergeMaster: () => true, updateMain() {} },
     clean: (number) => calls.push(`clean ${number}`),
     ...{ commitNothing: () => commits++, prErrors: () => prErrors.shift() },
+    committedSteps: () => steps,
     push: () => calls.push('push') && `sha${commits}`,
     checkout: (branch) => calls.push(`branch ${branch}`),
   }
@@ -65,6 +68,7 @@ export function world({
   const usual = {
     build: () => {
       store.set('plan.md', plan)
+      steps = [1]
       store.set('pr.md', 'feat: x\n\nIt does x.')
       commits++
     },

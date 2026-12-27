@@ -10,9 +10,12 @@ import { buildPrompt, reviewPrompt, titlePrompt } from './ticket.prompts.mjs'
 import { fix, MINUTE, say, stopIfBlocked, TRIES, work } from './ticket.work.mjs'
 
 function missing({ files, folder }) {
-  const { done, all } = planSteps(files.read('plan.md'))
+  const { steps, all, next } = planSteps(files.read('plan.md'))
   if (!all) return 'there is no plan with its steps in plan.md'
-  if (done < all) return 'the plan has steps without [x]'
+  if (next) {
+    const open = steps.filter((step) => !step.isMarked).map((step) => step.number)
+    return `no commit says these steps of the plan, with its line «Step: <number>»: ${open.join(', ')}`
+  }
   if (!folder.isClean()) return 'there are changes without a commit'
   if (!folder.ahead()) return 'there is no commit'
   return files.read('pr.md').trim() ? null : 'pr.md is not written'
@@ -24,9 +27,11 @@ async function build(job) {
   for (let run = 1; missing(job); run++) {
     if (run > TRIES) throw new Stop('El agente no consigue terminarlo tras varios intentos.')
     job.view.phase('Construyendo')
+    state.isBuilt = false
     const { branch } = state
     await work(job, buildPrompt({ ...ticket, branch, decisions, missing: missing(job) }))
   }
+  state.isBuilt = true
 }
 
 /** A new agent that has not seen how it was made. Only a security finding asks for another pass. */
@@ -147,7 +152,7 @@ export async function doTicket(context) {
     return { outcome, why, interventions: state.interventions, ...more }
   }
   const { done, all } = planSteps(files.read('plan.md'))
-  diary.add('▶', own ? `Se retoma: ${done} de ${all} pasos` : 'Empieza')
+  diary.begin(own ? `Se retoma: ${done} de ${all} pasos` : 'Empieza')
   try {
     await drive({ ...context, files, diary, state })
     const result = end('done')

@@ -38,7 +38,7 @@ test('only the icon has colour, and DECISIÓN is bold', () => {
 
 test('the grey line says phase, step, time and what it does, and stays below what is written', () => {
   const { view, pass, read } = open()
-  view.step({ done: 1, all: 5 })
+  view.step({ next: { number: 2 }, all: 5 })
   view.phase('Construyendo')
   view.doing('edita accept-invitation.ts')
   read()

@@ -252,6 +252,23 @@ test('a resumed ticket says its phase from the start, wherever it was cut', asyn
   assert.equal(await resumed({ pr: 50, merged: 'merged' }), 'Esperando a staging')
 })
 
+test('a step without its commit leaves the ticket unfinished, whatever its mark says', async () => {
+  const marked = ({ store, usual }) => {
+    usual()
+    store.set('plan.md', `${plan}- [x] 2. Not in any commit\n`)
+  }
+  const cut = () => {
+    throw new Error('cut')
+  }
+  const first = world({ agent: { build: [marked, cut] } })
+  await assert.rejects(first.run(), /cut/)
+  assert.deepEqual(first.did('build', 'review'), ['build', 'build'])
+  const second = world({ own: first.comment() })
+  await second.run()
+  assert.match(second.comment(), /▶ Se retoma: 1 de 2 pasos/)
+  assert.deepEqual(second.did('build'), ['build'])
+})
+
 test('a secret or an email never reaches the public comment', async () => {
   const leak = ({ store, usual }) => {
     store.set('diary.md', `✓ Avisa a ${['someone', 'company.net'].join('@')}\n`)

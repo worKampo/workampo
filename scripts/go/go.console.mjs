@@ -85,8 +85,8 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
       draw()
     },
     /** Which step of the plan it is on: only shown while it builds. */
-    step({ done, all }) {
-      step = all ? `paso ${Math.min(done + 1, all)} de ${all}` : null
+    step({ next, all }) {
+      step = all ? `paso ${next?.number ?? all} de ${all}` : null
     },
   }
 }

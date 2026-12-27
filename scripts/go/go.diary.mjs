@@ -1,7 +1,7 @@
 // The ticket's one comment: its state, its plan and its diary, the same text the console shows.
 // The agent writes only two local files; the times and the GitHub writes are ours.
 import { hideNoEntra } from '../lib/no-entra/no-entra.mjs'
-import { planSteps } from './steps/steps.mjs'
+import { trackSteps } from './steps/steps.track.mjs'
 
 const MARKER = /^<!-- pnpm-go (.*) -->/
 const MARKS = ['✓', '◆', '✗', '■']
@@ -48,16 +48,17 @@ export function planText(plan) {
 }
 
 // What the ticket is about and its plan, once each and before any line of the diary.
-function createIntro({ files, view }) {
+function createIntro({ files, view, track }) {
   const shown = {}
   let start = null
   const release = () => {
     if (start) view.entry(start)
     start = null
   }
+  /** Shows what is new, and gives the steps as they are now. */
   const show = () => {
+    const steps = track()
     const [about, plan] = ['about.md', 'plan.md'].map((name) => files.read(name).trim())
-    const steps = planSteps(plan)
     view.step(steps)
     const block = (title, text) => {
       if (!text || shown[title]) return
@@ -68,6 +69,7 @@ function createIntro({ files, view }) {
     block('De qué trata', about)
     block('Plan', steps.all && planText(plan))
     if (Object.keys(shown).length) release()
+    return steps
   }
   /** The first line waits until the agent has said what the ticket is about. */
   const hold = (entry) => {
@@ -77,8 +79,8 @@ function createIntro({ files, view }) {
   return { show, hold, release }
 }
 
-/** Opens the ticket's comment, or starts one: { state, entries, blocked, settle, add, sync }. */
-export async function openDiary({ gh, ticket, own, branch, files, view, now }) {
+/** Opens the ticket's comment, or starts one: { state, entries, blocked, settle, begin, add, sync }. */
+export async function openDiary({ gh, ticket, own, branch, files, folder, view, now }) {
   const kept = own && parseComment(own.body)
   const start = { status: 'empieza', branch, interventions: 0, since: now(), settled: 0 }
   const state = kept?.state ?? start
@@ -92,26 +94,43 @@ export async function openDiary({ gh, ticket, own, branch, files, view, now }) {
   let { id, body: saved } = own ?? {}
   let known = new Set(entries.map(textOf))
   if (kept?.plan && !files.read('plan.md')) files.write('plan.md', kept.plan)
-  const intro = createIntro({ files, view })
+  const track = trackSteps({ files, folder, state, isNew: !own })
+  const intro = createIntro({ files, view, track })
+  let isBegun = false
 
-  const add = (mark, text) => {
+  const keep = (mark, text) => {
     const entry = `${now().toTimeString().slice(0, 5)} ${mark} ${text}`
     entries.push(entry)
-    if (mark === '▶') return intro.hold(entry)
+    return entry
+  }
+  const begin = (text) => {
+    isBegun = true
+    intro.hold(keep('▶', text))
+  }
+  const add = (mark, text) => {
+    const entry = keep(mark, text)
     intro.release()
     view.entry(entry)
   }
+  /** What to say of the step that begins now, or null: each is said once, also after a cut. */
+  const stepLine = ({ next, all }) => {
+    if (!isBegun || state.isBuilt || !next) return null
+    const isSaid = entries.some((entry) => textOf(entry).startsWith(`▶ Paso ${next.number} de `))
+    return isSaid ? null : `Paso ${next.number} de ${all}: ${next.text}`
+  }
   /** Writes what changed, if anything did, with the agent's new entries. */
   const sync = async ({ isWriting } = {}) => {
-    intro.show()
+    const line = stepLine(intro.show())
     const text = files.read('diary.md')
-    // While the agent writes, its last line may be a half one: it counts with its line break.
-    const whole = isWriting ? text.slice(0, text.lastIndexOf('\n') + 1) : text
+    // While the agent writes, its last line may be a half one: it counts with its line break, or
+    // when its step is over.
+    const whole = isWriting && !line ? text.slice(0, text.lastIndexOf('\n') + 1) : text
     const fresh = parseEntries(whole).filter((entry) => !known.has(entry))
     for (const entry of fresh) {
       known.add(entry)
       add(entry[0], entry.slice(1).trim())
     }
+    if (line) add('▶', line)
     const plan = files.read('plan.md').trim()
     const body = renderComment({ state, plan, entries })
     if (body !== saved) id = await gh.saveComment({ number: ticket.number, id, body })
@@ -119,7 +138,8 @@ export async function openDiary({ gh, ticket, own, branch, files, view, now }) {
   }
   // What a cut left unsent is sent; from here on a repeated line is a new one.
   if (files.read('diary.md')) await sync()
+  else track()
   files.remove('diary.md')
   known = new Set()
-  return { state, entries, blocked, settle, add, sync }
+  return { state, entries, blocked, settle, begin, add, sync }
 }
