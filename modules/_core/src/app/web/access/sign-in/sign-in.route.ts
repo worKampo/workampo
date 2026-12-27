@@ -6,7 +6,8 @@ import { rootRoute } from '../../_shared/router/_shared/root-route'
 import { syncLanguage } from '../language'
 
 declare module '@tanstack/react-router' {
-  // The email reaches the code screen in memory: personal data never goes in a URL (@id:access-96-1).
+  // The email reaches the sign-in screens in memory: personal data never goes in a URL (@id:access-96-1). The way
+  // back too when it must not show in one, such as the link of an invitation.
   interface HistoryState {
     signInEmail?: string
     signInReturnTo?: string | undefined

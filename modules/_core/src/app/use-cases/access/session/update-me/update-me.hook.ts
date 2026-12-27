@@ -12,7 +12,7 @@ export function useUpdateMe() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (input: { language: Language }) => updateMe(client, input),
+    mutationFn: (input: Parameters<typeof updateMe>[1]) => updateMe(client, input),
     onSuccess: (me) => keepIfSameAccount(queryClient, me),
   })
 }

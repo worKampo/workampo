@@ -6,3 +6,4 @@
 /companies /spa 200
 /companies/* /spa 200
 /c/* /spa 200
+/invite/* /spa 200

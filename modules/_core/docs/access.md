@@ -280,6 +280,7 @@ Rule: Cada cuenta tiene su código («Código» en pantalla): 3 consonantes, gui
 
 @issue(#455)
 Rule: El nombre de la persona solo lo cambia ella; entrar no lo pisa
+# Lo da al aceptar una invitación, si no lo tiene (#412, en `companies`). Se guarda sin espacios alrededor y llega a su ficha en cada empresa donde está.
 
   @id:access-455-5
   Example: Entrar no pisa el nombre que escribí

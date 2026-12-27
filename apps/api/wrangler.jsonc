@@ -9,12 +9,22 @@
   "upload_source_maps": false,
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
   // The SPA of apps/web and the landing of apps/marketing, put together by the web's build; only these
-  // paths reach the Worker (ADR-0073), `/` to choose the landing's language. Repeated in each env.
+  // paths reach the Worker (ADR-0073), `/` to choose the landing's language and `/invite/*` for the headers of its
+  // page. Repeated in each env.
   "assets": {
     "directory": "../web/dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/", "/docs", "/docs/*", "/api/*", "/health", "/l/*", "/__debug/error"]
+    "run_worker_first": [
+      "/",
+      "/docs",
+      "/docs/*",
+      "/api/*",
+      "/health",
+      "/l/*",
+      "/invite/*",
+      "/__debug/error"
+    ]
   },
   // Daily at 03:00 UTC: deletes rate-limit counters whose window has ended.
   "triggers": { "crons": ["0 3 * * *"] },
@@ -71,7 +81,16 @@
         "directory": "../web/dist",
         "binding": "ASSETS",
         "not_found_handling": "404-page",
-        "run_worker_first": ["/", "/docs", "/docs/*", "/api/*", "/health", "/l/*", "/__debug/error"]
+        "run_worker_first": [
+          "/",
+          "/docs",
+          "/docs/*",
+          "/api/*",
+          "/health",
+          "/l/*",
+          "/invite/*",
+          "/__debug/error"
+        ]
       },
       "define": { "__ALLOW_FAKE_IDENTITY__": "false" },
       "triggers": { "crons": ["0 3 * * *"] },
@@ -116,7 +135,16 @@
         "directory": "../web/dist",
         "binding": "ASSETS",
         "not_found_handling": "404-page",
-        "run_worker_first": ["/", "/docs", "/docs/*", "/api/*", "/health", "/l/*", "/__debug/error"]
+        "run_worker_first": [
+          "/",
+          "/docs",
+          "/docs/*",
+          "/api/*",
+          "/health",
+          "/l/*",
+          "/invite/*",
+          "/__debug/error"
+        ]
       },
       "define": { "__ALLOW_FAKE_IDENTITY__": "false" },
       "triggers": { "crons": ["0 3 * * *"] },

@@ -3,10 +3,10 @@ import { isLanguage } from '@workampo/i18n/resolve-language'
 import { Segmented } from '@workampo/ui/forms'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { loadLanguage } from '../../_shared/i18n/i18n'
-import { LANGUAGE_OPTIONS } from '../../_shared/i18n/i18n.language-options'
-import { writeLanguageCookie } from '../../_shared/i18n/language-cookie/language-cookie'
-import { useToast } from '../../_shared/toast/toast'
+import { loadLanguage } from './i18n/i18n'
+import { LANGUAGE_OPTIONS } from './i18n/i18n.language-options'
+import { writeLanguageCookie } from './i18n/language-cookie/language-cookie'
+import { useToast } from './toast/toast'
 
 // Without a session the choice lives in the cookie; the account takes it after sign-in.
 export function useLanguageSelect() {

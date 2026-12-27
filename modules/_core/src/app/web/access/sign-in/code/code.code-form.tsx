@@ -5,9 +5,10 @@ import { Field, Form, Input } from '@workampo/ui/forms'
 import { CardScreen } from '@workampo/ui/layout'
 import { Trans, useTranslation } from 'react-i18next'
 import { useDocumentTitle } from '../../../_shared/document-title/document-title'
+import { isInvitationPath } from '../../../_shared/invitation-way-back'
+import { LanguageSelect, useLanguageSelect } from '../../../_shared/language-select'
 import { useLegalText } from '../../../_shared/legal-text'
 import { RouterTextLink } from '../../../_shared/router/_shared/router-text-link'
-import { LanguageSelect, useLanguageSelect } from '../sign-in.language-select'
 import { useCodePage } from './code.hook'
 
 export function CodeForm({ email, returnTo }: { email: string; returnTo?: string | undefined }) {
@@ -60,10 +61,19 @@ export function CodeForm({ email, returnTo }: { email: string; returnTo?: string
         </Button>
       </Form>
       <Text align="center">
-        <RouterTextLink to="/login" search={returnTo ? { returnTo } : {}}>
+        <RouterTextLink to="/login" {...wayBack(returnTo)}>
           {t('code.other_email')}
         </RouterTextLink>
       </Text>
     </CardScreen>
   )
+}
+
+// In the address, so it outlives a new tab; the link of an invitation is a way in, so it goes only in memory.
+function wayBack(returnTo: string | undefined) {
+  if (!returnTo) return {}
+
+  return isInvitationPath(returnTo)
+    ? { state: { signInReturnTo: returnTo } }
+    : { search: { returnTo } }
 }

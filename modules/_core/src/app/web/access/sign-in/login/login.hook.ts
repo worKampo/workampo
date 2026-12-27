@@ -8,13 +8,16 @@ import type { AccessErrorCode } from '#domain/access/errors'
 // The login page asks for an email, or shows the error Google's callback sent back.
 export function useLoginPage({
   googleError,
+  email = '',
   onCodeSent,
 }: {
   googleError: AccessErrorCode | undefined
+  // The one the page that led here already knows (an invitation).
+  email?: string | undefined
   onCodeSent: (email: string) => void
 }) {
   const startCode = useStartCodeSignIn()
-  const form = useForm({ resolver: zodResolver(startCodeFormSchema), defaultValues: { email: '' } })
+  const form = useForm({ resolver: zodResolver(startCodeFormSchema), defaultValues: { email } })
 
   const submit = form.handleSubmit(({ email }) =>
     startCode.mutate({ email }, { onSuccess: () => onCodeSent(email) }),

@@ -130,6 +130,18 @@ it('CardScreen with a brand shows it at the left of the bar, in place of the wor
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
 })
 
+it('CardScreen with an avatar draws it before the h1, which is centred beside it and keeps its name', () => {
+  render(
+    <CardScreen title="Northwind Logistics" titleAvatar={<span data-testid="avatar">NL</span>}>
+      body
+    </CardScreen>,
+  )
+
+  const heading = screen.getByRole('heading', { level: 1, name: 'Northwind Logistics' })
+  expect(follows(screen.getByTestId('avatar'), heading)).toBeTruthy()
+  expect(heading.className).toMatch(/(^|\s)self-center(\s|$)/)
+})
+
 it('CardScreen without a brand shows the worKampo logo in the bar', () => {
   render(<CardScreen title="Sign in">form</CardScreen>)
 

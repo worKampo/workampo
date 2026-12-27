@@ -27,6 +27,16 @@ describe('Button', () => {
     expect(button.className).toContain('w-full')
   })
 
+  it('a long one has a least height, not a fixed one, so its label is never cut', () => {
+    render(<Button size="long">Seguir como ana.garcia@example.com</Button>)
+
+    const classes = screen.getByRole('button').className.split(/\s+/)
+
+    expect(classes).toContain('min-h-9')
+    expect(classes).toContain('wrap-anywhere')
+    expect(classes).not.toContain('h-9')
+  })
+
   it('styles a link that navigates like a button', () => {
     render(
       <a href="/api/sessions/google" className={buttonClassName({ variant: 'secondary' })}>

@@ -35,6 +35,9 @@
     "already_invited": "This person already has an invitation. You can renew it from their row in Team.",
     "too_many_invitations": "Your company has reached the maximum number of invitations for now. Try again later.",
     "invitation_renewed_recently": "It couldn’t be renewed: it was renewed a short while ago.",
+    "invitation_invalid": "This invitation is no longer valid. Ask whoever invited you for the current link.",
+    "invitation_expired": "This invitation has expired. Ask whoever invited you for a new link.",
+    "invitation_other_email": "This invitation is for another email.",
     "view_name_taken": "There is already a view with that name.",
     "too_many_views": "You have reached the maximum number of saved views for this table.",
     "view_not_found": "This view no longer exists."

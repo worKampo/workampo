@@ -1,0 +1,61 @@
+{
+  "page": {
+    "title": "Invitació",
+    "enter_app": "Entra a {{appName}}"
+  },
+  "open": {
+    "guest_one": "{{inviter}} ha convidat <strong>{{email}}</strong> a unir-s'hi amb aquest accés:",
+    "guest_other": "{{inviter}} ha convidat <strong>{{email}}</strong> a unir-s'hi amb aquests accessos:",
+    "signed_in_one": "{{inviter}} t'ha convidat a unir-t'hi amb aquest accés:",
+    "signed_in_other": "{{inviter}} t'ha convidat a unir-t'hi amb aquests accessos:",
+    "whole_company": "Tota l'empresa",
+    "continue": "Accepta i continua",
+    "code_help": "T'enviarem un codi a aquest email. Si encara no tens compte a {{appName}}, es crea amb ell.",
+    "code_help_until": "T'enviarem un codi a aquest email. Si encara no tens compte a {{appName}}, es crea amb ell. La invitació caduca el {{date}}.",
+    "expires_soon": "Caduca {{day}}",
+    "accept": "Accepta la invitació",
+    "signed_in_help": "Entres amb <strong>{{email}}</strong>. {{company}} s'afegeix a les teves empreses.",
+    "signed_in_help_until": "Entres amb <strong>{{email}}</strong>. {{company}} s'afegeix a les teves empreses. La invitació caduca el {{date}}."
+  },
+  "name": {
+    "title": "Un últim pas",
+    "text": "Com et dius? Així et veurà l'equip de {{company}}.",
+    "label": "El teu nom",
+    "placeholder": "Nom i cognoms",
+    "submit": "Entra a {{company}}",
+    "until": "La invitació caduca el {{date}}."
+  },
+  "other_email": {
+    "title": "Aquesta invitació és per a un altre email",
+    "text": "{{inviter}} ha convidat <strong>{{email}}</strong>, però has entrat com a <strong>{{mine}}</strong>.",
+    "switch": "Entra amb {{email}}",
+    "stay": "Continua com a {{mine}}",
+    "help": "Una invitació només es pot acceptar amb el seu email. Si vols fer servir aquest, demana a {{inviter}} que t'hi convidi."
+  },
+  "member": {
+    "title": "Ja ets a {{company}}",
+    "text": "Ja formes part d'aquesta empresa amb <strong>{{mine}}</strong>, així que no cal acceptar res.",
+    "go": "Ves a {{company}}",
+    "help": "Si esperaves un altre accés, demana'l a qui et va convidar: es canvia des d'Equip."
+  },
+  "expired": {
+    "title": "Aquesta invitació ha caducat",
+    "text": "La invitació de {{inviter}} a {{company}} va caducar el {{date}}.",
+    "text_nobody": "La invitació a {{company}} va caducar el {{date}}.",
+    "ask": "Demana a {{inviter}} un enllaç nou: el crea des d'Equip."
+  },
+  "invalid": {
+    "title": "Aquesta invitació ja no és vàlida",
+    "text": "Es va cancel·lar o es va canviar per un enllaç nou. Demana a qui et va convidar l'enllaç actual.",
+    "used": "Si ja la vas acceptar, entra a {{appName}}."
+  },
+  "broken": {
+    "title": "Aquest enllaç no funciona",
+    "text": "Potser és incomplet o està mal copiat. Obre'l una altra vegada des del missatge on el vas rebre."
+  },
+  "joined": {
+    "company": "Ja ets a {{company}}.",
+    "role": "Ja ets a {{company}} com a {{role}}.",
+    "role_unit": "Ja ets a {{company}} com a {{role}} a {{unit}}."
+  }
+}

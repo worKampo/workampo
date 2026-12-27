@@ -1,5 +1,6 @@
 import { getIsolationScope, sentry } from '@sentry/hono/cloudflare'
 import type { Hono } from 'hono'
+import { withoutLinks } from './_shared/without-links/without-links'
 import type { AppEnv } from './env/env.app-env'
 import { deployedSha } from './env/env.cloudflare-version'
 
@@ -12,6 +13,11 @@ export function errorTracking<E extends AppEnv>(app: Hono<E>) {
     // The client lives as long as the isolate: deduplication would drop a repeated failure, and its
     // error reference would then have no event to find (#93).
     enableDedupe: false,
+    // The SDK keeps the path of the request, and the one of an invitation is the way into a company (#412).
+    beforeSend: ({ sdkProcessingMetadata, ...event }) => ({
+      ...withoutLinks(event),
+      ...(sdkProcessingMetadata && { sdkProcessingMetadata }),
+    }),
     dataCollection: {
       userInfo: false,
       cookies: false,

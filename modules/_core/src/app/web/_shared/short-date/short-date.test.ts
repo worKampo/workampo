@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { exactDateTime, mediumDate, shortDateTime, timeAgo } from './short-date'
+import { exactDateTime, mediumDate, nearDay, shortDateTime, timeAgo } from './short-date'
 
 // Ticket #462. Local dates: the texts are in the time zone of whoever looks.
 const NOW = new Date(2026, 11, 13, 12, 0, 0)
@@ -40,6 +40,26 @@ it('#596 the time gone by, in its largest whole unit', () => {
 
 it('#410 the day alone always says its year', () => {
   expect(mediumDate(new Date(2026, 2, 2, 1, 0), 'es')).toBe('2 mar 2026')
+})
+
+it('#412 a day close to today, in words and with its date', () => {
+  const near = (date: Date, language = 'es') => nearDay(date, { language, now: NOW })
+
+  expect(near(new Date(2026, 11, 14, 12, 0))).toBe('mañana, 14 dic')
+  expect(near(new Date(2026, 11, 14, 12, 0), 'en')).toBe('tomorrow, Dec 14')
+})
+
+it('#412 with less than a day left it says the time too', () => {
+  const near = (date: Date) => nearDay(date, { language: 'es', now: NOW })
+
+  expect(near(new Date(2026, 11, 13, 23, 0))).toBe('hoy, 13 dic, 23:00')
+  expect(near(new Date(2026, 11, 14, 11, 59))).toBe('mañana, 14 dic, 11:59')
+})
+
+it('#412 a day close to today says its year when it is another one', () => {
+  const now = new Date(2026, 11, 31, 12, 0)
+
+  expect(nearDay(new Date(2027, 0, 1, 12, 0), { language: 'es', now })).toBe('mañana, 1 ene 2027')
 })
 
 it('#411 inside a phrase, in lower case and «ahora» in its first minute', () => {
