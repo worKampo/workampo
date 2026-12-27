@@ -128,6 +128,22 @@ describe('accepting an invitation', () => {
     expect(memberships).toEqual([expect.objectContaining({ id: members[0]?.id })])
   })
 
+  it('an acceptance cut there is finished too when the list still had the row of an earlier member', async () => {
+    const { company, link, ana } = await invited()
+    await acceptLink(link, ana.session)
+    // The row a removal never took away: the cut left it as it was.
+    await env.DB_GLOBAL.prepare(
+      "UPDATE core_memberships SET id = ?, status = 'leaving' WHERE tenant_id = ? AND user_id = ?",
+    )
+      .bind(crypto.randomUUID(), company.id, ana.userId)
+      .run()
+
+    expect((await acceptLink(link, ana.session)).status).toBe(200)
+
+    const { members, memberships } = await membersOf(company, ana.userId)
+    expect(memberships).toEqual([expect.objectContaining({ id: members[0]?.id, status: 'active' })])
+  })
+
   it('@id:companies-412-4 nobody accepts the invitation of another email', async () => {
     const { company, invitation, link } = await invited()
     const other = await account(`ana.garcia.${crypto.randomUUID()}@example.com`)

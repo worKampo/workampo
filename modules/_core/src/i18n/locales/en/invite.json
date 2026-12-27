@@ -14,7 +14,8 @@
     "code_help_until": "We will send a code to that email. If you do not have a {{appName}} account yet, this creates it. The invitation expires on {{date}}.",
     "expires_soon": "Expires {{day}}",
     "accept": "Accept invitation",
-    "signed_in_help": "You are signed in as <strong>{{email}}</strong>. {{company}} will be added to your companies."
+    "signed_in_help": "You are signed in as <strong>{{email}}</strong>. {{company}} will be added to your companies.",
+    "signed_in_help_until": "You are signed in as <strong>{{email}}</strong>. {{company}} will be added to your companies. The invitation expires on {{date}}."
   },
   "name": {
     "title": "One last step",

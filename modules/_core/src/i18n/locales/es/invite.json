@@ -14,7 +14,8 @@
     "code_help_until": "Te enviaremos un código a ese email. Si aún no tienes cuenta en {{appName}}, se crea con él. La invitación caduca el {{date}}.",
     "expires_soon": "Caduca {{day}}",
     "accept": "Aceptar invitación",
-    "signed_in_help": "Entras con <strong>{{email}}</strong>. {{company}} se añade a tus empresas."
+    "signed_in_help": "Entras con <strong>{{email}}</strong>. {{company}} se añade a tus empresas.",
+    "signed_in_help_until": "Entras con <strong>{{email}}</strong>. {{company}} se añade a tus empresas. La invitación caduca el {{date}}."
   },
   "name": {
     "title": "Un último paso",

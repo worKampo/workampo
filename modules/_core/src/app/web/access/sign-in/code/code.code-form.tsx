@@ -5,6 +5,7 @@ import { Field, Form, Input } from '@workampo/ui/forms'
 import { CardScreen } from '@workampo/ui/layout'
 import { Trans, useTranslation } from 'react-i18next'
 import { useDocumentTitle } from '../../../_shared/document-title/document-title'
+import { isInvitationPath } from '../../../_shared/invitation-way-back'
 import { LanguageSelect, useLanguageSelect } from '../../../_shared/language-select'
 import { useLegalText } from '../../../_shared/legal-text'
 import { RouterTextLink } from '../../../_shared/router/_shared/router-text-link'
@@ -72,7 +73,7 @@ export function CodeForm({ email, returnTo }: { email: string; returnTo?: string
 function wayBack(returnTo: string | undefined) {
   if (!returnTo) return {}
 
-  return returnTo.startsWith('/invite/')
+  return isInvitationPath(returnTo)
     ? { state: { signInReturnTo: returnTo } }
     : { search: { returnTo } }
 }

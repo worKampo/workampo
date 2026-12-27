@@ -7,7 +7,7 @@ export const INVITED = 'ana@northwind.example'
 const COMPANY = 'Northwind Logistics'
 const URL_OF_COMPANY = `${window.location.origin}/c/northwind/`
 
-export const ONE = [{ roleKey: 'member', unitNames: ['Sede Norte', 'Almacén Norte'] }]
+const ONE = [{ roleKey: 'member', unitNames: ['Sede Norte', 'Almacén Norte'] }]
 export const SEVERAL = [...ONE, { roleKey: 'viewer', unitNames: [] }]
 
 type Me = { id: string; email: string; name: string | null } | null

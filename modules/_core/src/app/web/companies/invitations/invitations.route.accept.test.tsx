@@ -170,6 +170,26 @@ describe('accepting an invitation', () => {
     expect(router.state.location.state.signInReturnTo).toBe(`/invite/${TOKEN}`)
   })
 
+  it('Google comes back to the invitation, and its link never goes in an address of the API', async () => {
+    const storage = memoryStorage()
+    openInvitation(invitationApi({ me: SOMEONE_ELSE }), { storage })
+    await press(`Entrar con ${INVITED}`)
+    const google = await screen.findByRole('link', { name: 'Continuar con Google' })
+    expect(google.getAttribute('href')).toBe('/api/sessions/google?returnTo=%2Finvite%2F')
+    // jsdom does not leave the page: only what the click keeps matters here.
+    google.addEventListener('click', (event) => event.preventDefault())
+    await userEvent.click(google)
+    cleanup()
+
+    // Where Google's callback leads, in the same tab.
+    const api = invitationApi({ me: ANA })
+    const { router } = openInvitation(api, { path: '/invite/', storage })
+
+    expect(await button('Aceptar invitación')).toBeTruthy()
+    expect(router.state.location.pathname).toBe(`/invite/${TOKEN}`)
+    expect(api.accepted()).toBe(0)
+  })
+
   it('@id:companies-412-10 a link that stopped working meanwhile says so on accepting', async () => {
     const api = invitationApi({
       me: ANA,

@@ -7,11 +7,8 @@ import { useTranslation } from 'react-i18next'
 import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
 import { useStartCodeSignIn } from '#app/use-cases/access/sign-in/start-code/start-code.hook'
 import type { OpenedLink } from '#app/use-cases/companies/invitations/open-link/open-link.hook'
-import { invitationDeadline } from '#domain/companies/invitations/invitation-expiry/invitation-expiry'
-import { Badge } from '../../../_shared/layout/_shared/badge'
-import { Row } from '../../../_shared/layout/_shared/row'
-import { mediumDate, nearDay } from '../../../_shared/short-date/short-date'
 import { InviteCard } from './_shared/invite-card'
+import { useInviteExpiry } from './_shared/invite-expiry'
 import { invitePath } from './_shared/invite-path'
 import { InvitedAccesses } from './_shared/invited-accesses'
 import { keepPress } from './_shared/pressed-accept'
@@ -25,14 +22,12 @@ export function GuestInvitation({
   link: Extract<OpenedLink, { state: 'open' }>
   token: string
 }) {
-  const { t, i18n } = useTranslation(['invite', 'companies', 'access', 'api', 'common'])
+  const { t } = useTranslation(['invite', 'companies', 'access', 'api', 'common'])
   const navigate = useNavigate()
   const { storage } = useRouter().options.context.browser
   const startCode = useStartCodeSignIn()
   const isBusy = startCode.isPending || startCode.isSuccess
-  const now = new Date()
-  const expiry = new Date(expiresAt)
-  const isSoon = invitationDeadline(expiresAt, now).state === 'expiring'
+  const { date, badge } = useInviteExpiry(expiresAt)
 
   const acceptAndContinue = () => {
     if (isBusy) return
@@ -65,20 +60,11 @@ export function GuestInvitation({
         {t('open.continue')}
       </Button>
       <Text size="xs" tone="muted">
-        {isSoon
-          ? t('open.code_help', { appName: APP_NAME })
-          : t('open.code_help_until', {
-              appName: APP_NAME,
-              date: mediumDate(expiry, i18n.language),
-            })}
+        {date
+          ? t('open.code_help_until', { appName: APP_NAME, date })
+          : t('open.code_help', { appName: APP_NAME })}
       </Text>
-      {isSoon && (
-        <Row>
-          <Badge tone="warn" dot>
-            {t('open.expires_soon', { day: nearDay(expiry, { language: i18n.language, now }) })}
-          </Badge>
-        </Row>
-      )}
+      {badge}
     </InviteCard>
   )
 }

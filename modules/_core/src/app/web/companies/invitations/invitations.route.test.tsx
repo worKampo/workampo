@@ -72,6 +72,19 @@ describe('the page of an invitation', () => {
     expect(cardText()).not.toContain('La invitación caduca el')
   })
 
+  it('with a session it says until when too, and in its last two days with the badge', async () => {
+    const expiresAt = inDays(6)
+    openInvitation(invitationApi({ me: ANA, link: { expiresAt: expiresAt.toISOString() } }))
+    await button('Aceptar invitación')
+    expect(cardText()).toContain(`La invitación caduca el ${mediumDate(expiresAt, 'es')}.`)
+    cleanup()
+
+    openInvitation(invitationApi({ me: ANA, link: { expiresAt: inDays(1).toISOString() } }))
+    await button('Aceptar invitación')
+    expect(screen.getByText(/^Caduca mañana, \d+ \p{L}+$/u)).toBeTruthy()
+    expect(cardText()).not.toContain('La invitación caduca el')
+  })
+
   it('@id:companies-412-3 with the session of the person invited it asks only to accept', async () => {
     const api = invitationApi({ me: ANA })
     openInvitation(api)

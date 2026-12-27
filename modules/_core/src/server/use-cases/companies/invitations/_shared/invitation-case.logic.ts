@@ -35,8 +35,9 @@ export async function invitationCase(
     return { kind: 'other_email' as const, company, invitedBy, email: invitation.email }
   if (member && person) {
     if (member.status !== 'active') return { kind: 'invalid' as const }
-    // An acceptance cut between the two databases: the person pressed the button, so what was missing is finished.
-    if (global.memberId === null)
+    // An acceptance cut between the two databases: the person pressed the button, so what was missing is finished. Its
+    // row may be missing, or still be the one of an earlier member whose removal never ended.
+    if (global.memberId !== member.id)
       await people.addMembership({
         memberId: member.id,
         tenantId: company.tenantId,

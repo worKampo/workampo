@@ -7,6 +7,11 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { safeReturnTo } from '#domain/access/sign-in/return-to/return-to'
 import { useDocumentTitle } from '../../../_shared/document-title/document-title'
+import {
+  isInvitationPath,
+  KEPT_INVITATION_PATH,
+  keepInvitation,
+} from '../../../_shared/invitation-way-back'
 import { LanguageSelect, useLanguageSelect } from '../../../_shared/language-select'
 import { useLegalText } from '../../../_shared/legal-text'
 import { useLoginPage } from './login.hook'
@@ -28,6 +33,8 @@ export function LoginPage() {
     onCodeSent: (email) =>
       navigate({ to: '/login/code', state: { signInEmail: email, signInReturnTo: returnTo } }),
   })
+  const invitation = returnTo && isInvitationPath(returnTo) ? returnTo : undefined
+  const googleReturnTo = invitation ? KEPT_INVITATION_PATH : returnTo
   const language = useLanguageSelect()
   const legal = useLegalText(true)
   useDocumentTitle(t('login.title'))
@@ -55,10 +62,13 @@ export function LoginPage() {
       {/* A full navigation: Google's flow leaves the app and comes back to our callback. */}
       <a
         href={
-          returnTo
-            ? `/api/sessions/google?returnTo=${encodeURIComponent(returnTo)}`
+          googleReturnTo
+            ? `/api/sessions/google?returnTo=${encodeURIComponent(googleReturnTo)}`
             : '/api/sessions/google'
         }
+        onClick={() => {
+          if (invitation) keepInvitation(router.options.context.browser.storage, invitation)
+        }}
         className={buttonClassName({ variant: 'secondary' })}
       >
         {LoginIcons.google}
