@@ -1,17 +1,43 @@
 {
   "$schema": "https://turborepo.com/schema.json",
+  "futureFlags": {
+    "affectedUsingTaskInputs": true,
+    "githubActionsRemoteBaseRefFallback": true
+  },
+  "globalDependencies": [
+    ".github/workflows/**",
+    ".npmrc",
+    ".nvmrc",
+    "e2e/**",
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "project.yaml",
+    "scripts/build/**",
+    "scripts/cloudflare/test-wrangler-config/**",
+    "scripts/db/_shared/**",
+    "scripts/db/seed/**",
+    "scripts/deploy/deploy.wrangler-config.mjs",
+    "scripts/lib/local-test-workers/**",
+    "tsconfig.base.json",
+    "turbo.json"
+  ],
   "globalPassThroughEnv": ["VITEST_MAX_WORKERS"],
   "tasks": {
+    "transit": {
+      "dependsOn": ["^transit"]
+    },
     "typecheck": {
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/e2e/support/**", "$TURBO_ROOT$/modules/*/e2e/**"]
+      "dependsOn": ["transit"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/modules/*/e2e/**"]
     },
     "@workampo/core#typecheck": {
-      "dependsOn": ["@workampo/api#typecheck"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/e2e/support/**", "$TURBO_ROOT$/modules/*/e2e/**"]
+      "dependsOn": ["transit", "@workampo/api#typecheck"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/modules/*/e2e/**"]
     },
     "@workampo/web#typecheck": {
-      "dependsOn": ["@workampo/api#typecheck"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/e2e/support/**", "$TURBO_ROOT$/modules/*/e2e/**"]
+      "dependsOn": ["transit", "@workampo/api#typecheck"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/modules/*/e2e/**"]
     },
     "lint": {},
     "test": {
@@ -19,7 +45,18 @@
     },
     "@workampo/core#test": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/db/migrations/**"]
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/db/migrations/**",
+        "$TURBO_ROOT$/apps/api/src/**",
+        "$TURBO_ROOT$/apps/api/test/**",
+        "$TURBO_ROOT$/apps/api/wrangler.jsonc",
+        "$TURBO_ROOT$/apps/marketing/src/content/docs/**"
+      ]
+    },
+    "@workampo/ui#test": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/docs/design/patterns.md"]
     },
     "@workampo/api#test": {
       "dependsOn": ["^build"],
@@ -28,8 +65,7 @@
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**"],
-      "env": ["VITE_APP_VERSION", "VITE_APP_BUILD_DATE"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/scripts/build/**"]
+      "env": ["VITE_APP_VERSION", "VITE_APP_BUILD_DATE"]
     },
     "dev": {
       "cache": false,
