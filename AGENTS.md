@@ -66,7 +66,7 @@ Write plain commands, one at a time: you are already in the folder, so no `cd`, 
 - Database: [migrations](docs/procedures/db-migrations.md), [seeds](docs/procedures/seeds.md), [backfills](docs/procedures/backfills.md). An applied migration is never edited.
 - Every query of a company's data carries its company. A company never sees another's.
 - What has already gone wrong: [learnings](docs/learnings.md).
-- Why things are as they are: [decisions](docs/adr/README.md). A new one needs the person's yes.
+- Why things are as they are: [decisions](docs/adr/README.md). Before planning, look at that index and read only those of the topic you touch: they are in force. If the ticket clashes with one, keep to it and note it with `◆`. A new one, or changing one, needs the person's yes.
 
 | Command                                                | What                                                    |
 | ------------------------------------------------------ | ------------------------------------------------------- |
