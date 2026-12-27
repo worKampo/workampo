@@ -1,5 +1,7 @@
 // From an open PR to its merge working in staging.
+import { textOf } from '../go.diary.mjs'
 import { ciVerdict, externalReview, failureLog } from './ticket.pr.mjs'
+import { dismissPrompt } from './ticket.prompts.mjs'
 import { fix, MINUTE, push, queueStop, Stop, say, TRIES } from './ticket.work.mjs'
 
 /** The branch with master inside and in GitHub: a PR that is behind can neither run CI nor merge. */
@@ -13,18 +15,51 @@ export async function update(job) {
   push(job)
 }
 
+// The agent's summary of each comment that was not a problem, one line each.
+const dismissedLines = (text) =>
+  text
+    .split('\n')
+    .map((line) => line.replace(/^[\s·*-]+/, '').trim())
+    .filter(Boolean)
+    .map((line) => `\n· ${line.length > 160 ? `${line.slice(0, 159)}…` : line}`)
+    .join('')
+
+/** Has the comments looked at, and says how they ended. Nothing is answered on the PR. */
+async function attendComments(job, { who, text, count }) {
+  const { state, files, folder, diary } = job
+  if (!state.isExternalTold) {
+    state.isExternalTold = true
+    const some = count ? `${count} ${count === 1 ? 'comentario' : 'comentarios'}` : 'comentarios'
+    const look = count === 1 ? 'lo miro' : 'los miro'
+    await say(job, { mark: '!', text: `${who} deja ${some}: ${look}` })
+  }
+  files.write('external.md', text)
+  files.remove('dismissed.md')
+  const before = folder.head()
+  await fix(job, {
+    ...{ file: 'external.md', what: `${who}, an external reviewer, says this.` },
+    more: dismissPrompt(job.ticket),
+  })
+  // A cut may have left it fixed before: its line is in the diary.
+  const marks = diary.entries.map((entry) => textOf(entry)[0])
+  const isFixed = folder.head() !== before || marks.lastIndexOf('✗') > marks.lastIndexOf('!')
+  const end = isFixed ? 'corregido lo que era cierto' : 'nada que corregir'
+  const dismissed = dismissedLines(files.read('dismissed.md'))
+  state.external = who
+  await say(job, { mark: '✓', text: `Comentarios de ${who} mirados: ${end}${dismissed}` })
+}
+
 /** The external review is a free extra: read when it comes, never waited for. */
 async function attendExternal(job) {
-  const { gh, state, files } = job
+  const { gh, state } = job
   if (state.external) return
   const reads = [gh.comments, gh.reviews, gh.reviewComments].map((read) => read(state.pr))
-  const { who, text, isAtLimit } = externalReview(await Promise.all(reads))
-  if (who) {
-    files.write('external.md', text)
-    if (text)
-      await fix(job, { file: 'external.md', what: `${who}, an external reviewer, says this.` })
+  const { isAtLimit, ...review } = externalReview(await Promise.all(reads))
+  const { who, isClean } = review
+  if (who && !isClean) await attendComments(job, review)
+  else if (who) {
     state.external = who
-    await say(job, { mark: '✓', text: `${who} ha revisado la PR` })
+    await say(job, { mark: '✓', text: `${who} ha revisado la PR: sin comentarios` })
   } else if (isAtLimit && !state.isSourceryAsked) {
     await gh.ask(state.pr, '@sourcery-ai review')
     state.isSourceryAsked = true
@@ -53,7 +88,7 @@ async function merge(job, sha) {
     return (await gh.merge({ pr, ticket: ticket.number, sha })).sha
   } catch (error) {
     if (![405, 409].includes(error.status)) throw error
-    job.log(error.message)
+    job.view.log(error.message)
     return null
   }
 }
@@ -68,12 +103,16 @@ export async function attendPr(job) {
     const sha = folder.head()
     if (last !== sha) since = job.now()
     last = sha
-    const { status, failed } = ciVerdict(await gh.checks(sha))
+    const { status, failed, missing } = ciVerdict(await gh.checks(sha))
     if (status === 'green') state.merged = await merge(job, sha)
     if (state.merged) break
     if (status === 'red') await repairCi(job, { failed, sha })
     else if (job.now() - since > 120 * MINUTE) throw new Stop('La PR lleva dos horas sin avanzar.')
-    else await job.sleep(MINUTE)
+    else {
+      const left = missing.join(', ') || 'que GitHub la fusione'
+      job.view.phase('Esperando a la CI', `${missing.length > 1 ? 'faltan' : 'falta'} ${left}`)
+      await job.sleep(MINUTE)
+    }
   }
   await say(job, { mark: '✓', text: 'CI en verde, fusionada', status: 'en staging' })
 }
@@ -95,6 +134,7 @@ export async function isDeployed(job) {
       }
       await say(job, { mark: '✗', text: 'El despliegue a staging falla: lo reintento' })
     }
+    job.view.phase('Esperando a staging')
     await job.sleep(MINUTE)
   }
   throw queueStop('El despliegue a staging no termina.')
@@ -116,5 +156,5 @@ export async function repair(job) {
   if (!folder.ahead())
     throw queueStop('Staging falla y no es del código: repite el despliegue en GitHub.')
   Object.assign(state, { repairs, merged: null, pr: null, tries: 0, external: null })
-  Object.assign(state, { isReviewed: false, isSourceryAsked: false })
+  Object.assign(state, { isReviewed: false, isSourceryAsked: false, isExternalTold: false })
 }

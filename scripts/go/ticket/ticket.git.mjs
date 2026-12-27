@@ -67,7 +67,8 @@ const asideOf = (branch) => `pnpm go: ${branch}`
 
 const pnpmInstall = (cwd) =>
   execFileSync('pnpm install --frozen-lockfile --prefer-offline', {
-    ...{ cwd, shell: true, env: cleanEnv(process.env) },
+    // Not on our console, where it would break the line that is redrawn.
+    ...{ cwd, shell: true, env: cleanEnv(process.env), stdio: 'pipe' },
   })
 
 export const slug = (title) =>

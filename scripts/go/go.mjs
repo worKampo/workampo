@@ -6,13 +6,15 @@ import { parse } from 'yaml'
 import { stopAgentServer } from '../dev/dev.mjs'
 import { mainFolder, workspaceFolder } from '../workspace/workspace.mjs'
 import { isAlive, killTree, runAgent } from './agent/agent.mjs'
-import { colored, parseComment, withMark } from './go.diary.mjs'
+import { createConsole } from './go.console.mjs'
+import { parseComment, withMark } from './go.diary.mjs'
 import { createGitHub } from './go.github.mjs'
 import * as queue from './go.queue.mjs'
 import { ticketFolder } from './ticket/ticket.git.mjs'
 import { doTicket } from './ticket/ticket.mjs'
 
-const log = (text) => console.log(text)
+const view = createConsole()
+const { log } = view
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
 
 /** What `pnpm go` did before in this request, as each ticket's comment tells it. */
@@ -57,7 +59,7 @@ function summarize({ results, skips, isBroken }) {
   for (const r of results) {
     log(`${r.outcome === 'done' ? '✓' : '■'} #${r.number} · ${r.interventions} intervenciones`)
     if (r.why) log(`  ${r.why}`)
-    for (const decision of r.decisions) log(colored(`  ${decision}`.trim()))
+    for (const decision of r.decisions) view.entry(decision)
   }
   for (const { number, why } of skips) log(`  #${number} sin hacer: ${why}`)
   if (isBroken) log('\nLa cola se para aquí. Cuando esté resuelto: pnpm go')
@@ -120,13 +122,14 @@ async function main() {
   }
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK'])
     process.on(signal, () => {
+      view.phase(null)
       if (agentPid) killTree(agentPid)
       stopAgentServer(dir)
       log('\nParado. Para seguir donde estaba: pnpm go')
       process.exit(130)
     })
   const agent = (prompt) =>
-    runAgent({ prompt, line: config.go.agent, cwd: dir, onStart }).finally(() => {
+    runAgent({ prompt, line: config.go.agent, cwd: dir, onStart, view }).finally(() => {
       agentPid = null
     })
   const [last] = await gh.deploys()
@@ -134,7 +137,7 @@ async function main() {
 
   await tidy({ gh, folder })
   stopAgentServer(dir)
-  const context = { gh, folder, runAgent: agent, log, sleep, now: () => new Date() }
+  const context = { gh, folder, runAgent: agent, view, sleep, now: () => new Date() }
   const start = (what) => doTicket({ ...context, ...what }).finally(() => stopAgentServer(dir))
   const past = await pastResults({ request, gh })
   for (const { number } of past) log(`✓ #${number} hecho`)
