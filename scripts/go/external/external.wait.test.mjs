@@ -78,6 +78,14 @@ test('a reviewer that says it cannot review the PR is not waited for', async () 
   assert.deepEqual(w.did('@'), ASKED)
 })
 
+test('a reviewer that says it is unable to review has not reviewed', async () => {
+  const body =
+    'Sorry @x, we are unable to review this pull request\n\nThe GitHub API does not allow us to fetch diffs exceeding 20000 lines'
+  const w = await run({ comments: [], reviews: [says(SOURCERY, { body, at: 3 })] })
+  assert.match(end(w), /: CodeRabbit no ha empezado y Sourcery no podía revisarla/)
+  assert.deepEqual(w.did('fix'), [])
+})
+
 test('a review that speaks of limits is still a review', async () => {
   const body = 'The answer to «rate limit exceeded» is too large to review by hand'
   const w = await run({ reviews: [says(SOURCERY, { body, at: 0 })] })

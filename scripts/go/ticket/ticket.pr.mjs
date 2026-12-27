@@ -18,7 +18,7 @@ const NOTHING =
 const APART = /comments[^<\n]*\([1-9]\d*\)/i
 const TOO_BIG = /too many files!/i
 // Only how it begins: a real review may speak of limits too.
-const NOT_MADE = /^\W*(?:sorry\b|your pull request is)[^\n]*(?:limit|too large)/i
+const NOT_MADE = /^\W*(?:sorry\b|your pull request is)[^\n]*(?:limit|too large|unable to review)/i
 const REVIEWERS = { 'coderabbitai[bot]': 'CodeRabbit', 'sourcery-ai[bot]': 'Sourcery' }
 
 /** { status: 'pending' | 'green' | 'red', failed, missing } of the checks of one commit. */
