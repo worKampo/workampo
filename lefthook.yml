@@ -5,6 +5,9 @@ pre-commit:
       run: gitleaks git --pre-commit --staged --redact --no-banner
     - name: author and emails
       run: node scripts/checks/pr/pr.staged.mjs
+    # CodeQL would say it with the PR open, and the whole CI would run again.
+    - name: HTML tags
+      run: node scripts/conventions/html-strip/html-strip.staged.mjs
     - name: format
       run: pnpm exec biome check --staged --write --no-errors-on-unmatched
       stage_fixed: true
