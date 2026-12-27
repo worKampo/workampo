@@ -32,11 +32,14 @@ test('the console and the ticket say how many comments were fixed and dismissed,
   assert.match(w.store.get('external.md'), /### Comment 11 · a.ts:1/)
 })
 
-test('a comment the agent says nothing of is told, and what is in the summary has no number', async () => {
-  const lines = ['resumen descartado: pide otro nombre → es el del glosario']
-  const w = reviewed({ ids: [11], lines })
-  await w.run()
-  assert.match(w.comment(), /1 descartado\. Queda 1 sin responder {2}\n· pide otro nombre/)
+test('a comment the agent says nothing of is told, and the summary is not counted as one', async () => {
+  const summary = 'resumen descartado: pide otro nombre → es el del glosario'
+  const unsaid = reviewed({ ids: [11], lines: [summary] })
+  const both = reviewed({ ids: [12], lines: [DISMISSED, summary] })
+  await Promise.all([unsaid.run(), both.run()])
+  const nothing = /mirados: nada que corregir\. Queda 1 sin responder {2}\n· pide otro nombre/
+  assert.match(unsaid.comment(), nothing)
+  assert.match(both.comment(), /mirados: 1 descartado {2}\n· pide avisar.*\n· pide otro nombre/)
 })
 
 const FIXED_REPLY = 'reply 11 Corregido en `1b69b8e2`: ahora se dice también la hora.'

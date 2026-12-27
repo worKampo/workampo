@@ -59,11 +59,11 @@ async function attendComments(job, { who, text, ids }) {
   const left = await reply(job, { answers, ids })
   // A fix that is not on the PR is only told as unanswered.
   const ended = answers.filter(({ id }) => !left.includes(id))
-  const { counts, reasons } = answersText(ended) ?? { counts: unsaid, reasons: [] }
+  const { counts, reasons } = answersText(ended)
   const count = left.length
   const unanswered = count ? `. ${count === 1 ? 'Queda' : 'Quedan'} ${count} sin responder` : ''
   state.external = who
-  const end = [`${counts}${unanswered}`, ...reasons].join('\n· ')
+  const end = [`${counts || unsaid}${unanswered}`, ...reasons].join('\n· ')
   await say(job, { mark: '✓', text: `Comentarios de ${who} mirados: ${end}` })
 }
 
