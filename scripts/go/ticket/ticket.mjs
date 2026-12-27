@@ -80,7 +80,6 @@ async function openPr(job) {
   const pr = await gh.openPr({ ...text, branch: state.branch })
   state.pr = pr.number
   await say(job, { mark: '✓', text: 'PR abierta', status: 'en CI' })
-  await gh.ask(pr.number, '@coderabbitai review')
 }
 
 // GitHub's reality wins over what the comment says.

@@ -1,10 +1,11 @@
-// The review of CodeRabbit or Sourcery: a free extra, read when it comes and never waited for.
+// The review of CodeRabbit or Sourcery: a free extra, waited for a while and never a reason to stop.
 import { textOf } from '../go.diary.mjs'
 import { externalReview } from '../ticket/ticket.pr.mjs'
 import { answersPrompt } from '../ticket/ticket.prompts.mjs'
 import { fix, push, say } from '../ticket/ticket.work.mjs'
 import { ANSWERS, answersText, parseAnswers } from './external.answers.mjs'
 import { replyToAll } from './external.reply.mjs'
+import { askReview, waitedFor } from './external.wait.mjs'
 
 /** Answers them on the PR, and gives the ids of those that had nothing to be answered with. */
 async function reply(job, review) {
@@ -58,27 +59,27 @@ async function attendComments(job, { who, text, ids }) {
   const left = await reply(job, { answers, ids })
   // A fix that is not on the PR is only told as unanswered.
   const ended = answers.filter(({ id }) => !left.includes(id))
-  const { counts, reasons } = answersText(ended) ?? { counts: unsaid, reasons: [] }
+  const { counts, reasons } = answersText(ended)
   const count = left.length
   const unanswered = count ? `. ${count === 1 ? 'Queda' : 'Quedan'} ${count} sin responder` : ''
   state.external = who
-  const end = [`${counts}${unanswered}`, ...reasons].join('\n· ')
+  const end = [`${counts || unsaid}${unanswered}`, ...reasons].join('\n· ')
   await say(job, { mark: '✓', text: `Comentarios de ${who} mirados: ${end}` })
 }
 
+/** Gives the reviewer the merge has to wait for, or null. There is one review for each PR. */
 export async function attendExternal(job) {
   const { gh, state } = job
-  if (state.external) return
+  if (state.external) return null
+  if (!state.asked) await askReview(job, 'CodeRabbit')
   const reads = [gh.comments, gh.reviews, gh.reviewComments].map((read) => read(state.pr))
-  const { isAtLimit, ...review } = externalReview(await Promise.all(reads))
+  const review = externalReview(await Promise.all(reads))
   const { who, isClean } = review
-  if (who && !isClean) await attendComments(job, review)
-  else if (who) {
+  if (!who) return waitedFor(job, review)
+  if (isClean) {
     state.external = who
     await say(job, { mark: '✓', text: `${who} ha revisado la PR: sin comentarios` })
-  } else if (isAtLimit && !state.isSourceryAsked) {
-    await gh.ask(state.pr, '@sourcery-ai review')
-    state.isSourceryAsked = true
-    await say(job, {})
-  }
+  } else await attendComments(job, review)
+  // Its comments are not answered yet when the push of their fix has to wait.
+  return state.external ? null : who
 }

@@ -31,17 +31,20 @@ export function parseAnswers(file) {
   return answers.filter(isLast)
 }
 
-/** "1 corregido y subido, 1 descartado", and the reasons of the second: null with no lines. */
+/**
+ * "1 corregido y subido, 1 descartado", and why each was dismissed. What is only in the summary is
+ * not a comment on the code: it gives its reason and is not counted.
+ */
 export function answersText(answers) {
-  if (!answers.length) return null
-  const fixed = answers.filter((answer) => answer.isFixed).length
-  const dismissed = answers.filter((answer) => !answer.isFixed)
+  const onCode = answers.filter(({ id }) => id)
+  const fixed = onCode.filter((answer) => answer.isFixed).length
+  const dismissed = onCode.length - fixed
   const counts = [
     fixed && (fixed === 1 ? '1 corregido y subido' : `${fixed} corregidos y subidos`),
-    dismissed.length &&
-      `${dismissed.length} ${dismissed.length === 1 ? 'descartado' : 'descartados'}`,
+    dismissed && `${dismissed} ${dismissed === 1 ? 'descartado' : 'descartados'}`,
   ]
-  const reasons = dismissed.map(({ said, text }) =>
+  const unfixed = answers.filter((answer) => !answer.isFixed)
+  const reasons = unfixed.map(({ said, text }) =>
     short(said ? `${said} → no era problema: ${text}` : text),
   )
   return { counts: counts.filter(Boolean).join(', '), reasons }

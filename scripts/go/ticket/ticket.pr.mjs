@@ -16,7 +16,9 @@ const NOTHING =
   /^\W*(?:hey\W+(?:@\S+\W+)?I.ve (?:reviewed your changes and they look great|found no issues)[.!]|actionable comments posted: 0\b)/i
 // "Nitpick comments (2)": what a reviewer says apart, folded, and not on the code.
 const APART = /comments[^<\n]*\([1-9]\d*\)/i
-const NOT_MADE = /too large to review/i
+const TOO_BIG = /too many files!/i
+// Only how it begins: a real review may speak of limits too.
+const NOT_MADE = /^\W*(?:sorry\b|your pull request is)[^\n]*(?:limit|too large|unable to review)/i
 const REVIEWERS = { 'coderabbitai[bot]': 'CodeRabbit', 'sourcery-ai[bot]': 'Sourcery' }
 
 /** { status: 'pending' | 'green' | 'red', failed, missing } of the checks of one commit. */
@@ -76,23 +78,35 @@ const saysNothing = (body) =>
   NOTHING.test(body) && !APART.test(body) && !/\p{L}/u.test(unfold(body).replace(NOTHING, ''))
 
 /**
- * { isAtLimit, who, text, ids, isClean }: `ids` are of the comments on the code, and a review that
- * only says something in its summary is not clean either. Only the reviewers' own words count: anyone
- * can comment on a public PR.
+ * { unable, seen, who, text, ids, isClean }: `unable` are the reviewers that say they cannot review
+ * it, `seen` is who has said anything and when, and `ids` are of the comments on the code. A review
+ * that only says something in its summary is not clean either. Only the reviewers' own words count:
+ * anyone can comment on a public PR.
  */
 export function externalReview([comments, reviews, reviewComments]) {
   const by = (items) => items.filter((item) => REVIEWERS[item.user?.login])
-  const isAtLimit = by(comments).some((c) => LIMIT.test(c.body))
+  const nameOf = (item) => REVIEWERS[item.user.login]
+  const isRefusal = ({ body }) => [LIMIT, TOO_BIG, NOT_MADE].some((words) => words.test(body))
+  const refusals = [
+    ...by(comments).filter(isRefusal),
+    ...by(reviews).filter((r) => NOT_MADE.test(r.body)),
+  ]
+  const unable = refusals.map(nameOf)
+  // `updated_at`: CodeRabbit edits its first comment instead of writing another.
+  const seen = by([...comments, ...reviews, ...reviewComments]).map((item) => ({
+    who: nameOf(item),
+    at: item.updated_at ?? item.submitted_at ?? item.created_at,
+  }))
   const made = by(reviews).filter((r) => !NOT_MADE.test(r.body))
   const clean = by(comments).filter((c) => CLEAN.test(c.body))
   const done = [...made, ...clean]
-  if (!done.length) return { isAtLimit, who: null }
+  if (!done.length) return { unable, seen, who: null }
   const onCode = by(reviewComments).filter((c) => !c.in_reply_to_id)
   const inline = onCode.map((c) => `### Comment ${c.id} · ${c.path}:${c.line}\n\n${c.body}`)
   const summaries = made.map((r) => r.body).filter(Boolean)
   const apart = clean.map((c) => c.body).filter((body) => APART.test(body))
   return {
-    ...{ isAtLimit, who: REVIEWERS[done[0].user.login], ids: onCode.map((c) => c.id) },
+    ...{ unable, seen, who: nameOf(done[0]), ids: onCode.map((c) => c.id) },
     text: [...summaries, ...apart, ...inline].join('\n\n'),
     isClean: !onCode.length && !apart.length && summaries.every(saysNothing),
   }

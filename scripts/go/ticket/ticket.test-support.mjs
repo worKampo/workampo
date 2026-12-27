@@ -1,6 +1,7 @@
 import { createConsole } from '../go.console.mjs'
 import { doTicket } from './ticket.mjs'
 
+const START = new Date(2026, 11, 26, 10, 2).getTime()
 const REQUIRED = ['check', 'check-pr', 'e2e', 'CodeQL', 'Analyze (actions)']
 // `red`: the one that fails; with 'left', e2e is still running.
 export const checks = (red) =>
@@ -9,6 +10,16 @@ export const checks = (red) =>
     conclusion: name === red ? 'failure' : 'success',
   }))
 export const deploy = (conclusion, more) => ({ id: 7, status: 'completed', conclusion, ...more })
+/**
+ * What a reviewer says: its text, or { body, at, … }, `at` those minutes after 10:02. Until then it
+ * is not on the PR.
+ */
+export function says(login, said) {
+  const { at, ...more } = typeof said === 'string' ? { body: said } : said
+  const comment = { user: { login: `${login}[bot]` }, path: 'a.ts', line: 1, ...more }
+  if (at === undefined) return comment
+  return { ...comment, created_at: new Date(START + at * 60_000).toISOString() }
+}
 export const plan = 'It is simple.\n- [x] 1. Done\n'
 
 /** GitHub, the folder and the agent in memory. `agent` gives, by task, what each run does. */
@@ -16,11 +27,16 @@ export function world({
   agent = {},
   ci = [],
   deploys = [],
-  comments = [],
+  comments,
   prErrors = [],
   ...more
 } = {}) {
-  const { own, reviews = [], onCode = [] } = more
+  const { own, onCode = [], startsAt = 0 } = more
+  // Unless the test says otherwise a clean review is already there, and nothing waits for it.
+  const clean = says('coderabbitai', 'Actionable comments posted: 0')
+  const { reviews = comments ? [] : [clean] } = more
+  let time = START + startsAt * 60_000
+  const arrived = (all = []) => all.filter((c) => !c.created_at || new Date(c.created_at) <= time)
   const calls = []
   const store = new Map()
   let commits = own ? 1 : 0
@@ -56,9 +72,9 @@ export function world({
     pr: async () => pr,
     openPr: async (text) => opened.push(text) && calls.push('open PR') && pr,
     ask: async (_, text) => calls.push(text),
-    comments: async () => comments,
-    reviews: async () => reviews,
-    reviewComments: async () => onCode,
+    comments: async () => arrived(comments),
+    reviews: async () => arrived(reviews),
+    reviewComments: async () => arrived(onCode),
     checks: async () => checks(ci.shift()),
     jobLog: async () => 'it broke',
     merge: async ({ sha }) => calls.push(`merge ${sha}`) && { sha: 'merged' },
@@ -93,11 +109,15 @@ export function world({
     return { isOk: true, ...step({ store, usual: usual[task] }) }
   }
   let shown = ''
-  const now = () => new Date(2026, 11, 26, 10, 2)
+  const now = () => new Date(time)
+  // Only the waits of the program move the clock, not its watch over the agent.
+  const sleep = async (ms) => {
+    if (ms >= 60_000) time += ms
+  }
   const out = { write: (text) => (shown += text) }
   const run = () =>
     doTicket({
-      ...{ gh, folder, runAgent, decisions: [], now, sleep: async () => {} },
+      ...{ gh, folder, runAgent, decisions: [], now, sleep },
       view: createConsole({ out, now }),
       ticket: { number: 412, title: 'Aceptar una invitación', body: 'What.', url: 'https://x/412' },
     })

@@ -1,5 +1,6 @@
 // From an open PR to its merge working in staging.
 import { attendExternal } from '../external/external.mjs'
+import { unreviewedText } from '../external/external.wait.mjs'
 import { queueStop, Stop, tellTrouble } from './ticket.errors.mjs'
 import { ciVerdict, failureLog } from './ticket.pr.mjs'
 import { fix, MINUTE, push, say, TRIES } from './ticket.work.mjs'
@@ -46,22 +47,26 @@ export async function attendPr(job) {
   let since = job.now()
   let last
   while (!state.merged) {
-    await attendExternal(job)
+    const reviewer = await attendExternal(job)
     await update(job)
     const sha = folder.head()
     if (last !== sha) since = job.now()
     last = sha
     const { status, failed, missing } = ciVerdict(await gh.checks(sha))
-    if (status === 'green') state.merged = await merge(job, sha)
+    const isWaiting = status === 'green' && reviewer
+    if (status === 'green' && !isWaiting) state.merged = await merge(job, sha)
     if (state.merged) break
     if (status === 'red') await repairCi(job, { failed, sha })
     else if (job.now() - since > 120 * MINUTE) throw new Stop('La PR lleva dos horas sin avanzar.')
     else {
       const left = missing.join(', ') || 'que GitHub la fusione'
-      job.view.phase('Esperando a la CI', `${missing.length > 1 ? 'faltan' : 'falta'} ${left}`)
+      if (isWaiting) job.view.phase(`Esperando la revisión de ${reviewer}`)
+      else job.view.phase('Esperando a la CI', `${missing.length > 1 ? 'faltan' : 'falta'} ${left}`)
       await job.sleep(MINUTE)
     }
   }
+  const unreviewed = unreviewedText(state)
+  if (unreviewed) job.diary.add('!', unreviewed)
   await say(job, { mark: '✓', text: 'CI en verde, fusionada', status: 'en staging' })
 }
 
@@ -104,6 +109,6 @@ export async function repair(job) {
   if (!folder.ahead())
     throw queueStop('Staging falla y no es del código: repite el despliegue en GitHub.')
   Object.assign(state, { repairs, merged: null, pr: null, tries: 0, external: null })
-  Object.assign(state, { isReviewed: false, isSourceryAsked: false })
+  Object.assign(state, { isReviewed: false, asked: null })
   Object.assign(state, { isExternalTold: false, isExternalFixed: false })
 }
