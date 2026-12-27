@@ -33,6 +33,7 @@ import { gzipSync } from 'node:zlib'
 // Ticket 662 raised the signed-in shell for the texts of «Deshacer» in `common` and its two refusals in `companies`, in the three languages; the history's events left the shell for a file of their own (152,824; budget 152,800 before).
 // Ticket 356 raised the signed-in shell for the three error texts of the saved views in `companies`, in the three languages, and the route of Estructura loading them; the views' own code and texts (`lists` namespace) load only with a table (153,207; budget 152,900 before).
 // Ticket 412 raised the signed-in shell for the route of an invitation's page and the names of its texts' files, and because the pieces it shares with the card screens became chunks of their own; the page, its calls and its texts (`invite` namespace) load only from a link (153,666; budget 153,300 before).
+// Ticket 685 raised the signed-in shell for the copy button of the title row, which the shell carries: the icon of a datum beside the link's, and copying a title that is itself a datum (153,836; budget 153,800 before).
 // A screen as the web's build manifest names it: relative to apps/web.
 const fromWeb = (path) => posix.relative('apps/web', path)
 
@@ -50,7 +51,7 @@ export const BUDGETS = [
       'modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     ),
     namespaces: ['common', 'access', 'companies'],
-    maxBytes: 153_800,
+    maxBytes: 153_900,
   },
 ]
 
