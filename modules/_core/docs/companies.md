@@ -1893,7 +1893,7 @@ Rule: Solo entra quien acepta con el email invitado y tiene nombre, con los acce
 
 @issue(#412)
 Rule: Un enlace que no sirve dice qué ha pasado, y no enseña más de lo necesario
-# Caduca, con sesión o sin ella: «La invitación caduca el 14 dic 2026» o, los dos últimos días, la insignia «Caduca mañana, 9 dic».
+# Caduca, con sesión o sin ella y también en «Un último paso»: «La invitación caduca el 14 dic 2026» o, los dos últimos días, la insignia «Caduca mañana, 9 dic»; si queda menos de un día, con la hora: «Caduca hoy, 9 dic, 18:00». El año sale si no es el actual.
 # Usado, cancelado, renovado o sin ninguna unidad activa: «Esta invitación ya no es válida», sin nombrar la empresa. Incompleto, inventado o de una empresa suspendida o borrada: «Este enlace no funciona». Se comprueba al abrir y otra vez al aceptar.
 # De quien invitó sale el nombre, nunca su email.
 
@@ -1941,7 +1941,7 @@ Rule: Un enlace que no sirve dice qué ha pasado, y no enseña más de lo necesa
 
 @issue(#412)
 Rule: El enlace no sale de la página de la invitación, y aceptar queda en el historial
-# La API recibe el enlace en el cuerpo de la petición, no en la dirección. Tampoco al entrar con Google: el enlace se queda en la pestaña y la página lo recupera a la vuelta. La entrada «Aceptó la invitación» es de Equipo, con el rol y la unidad, y no se deshace.
+# La API recibe el enlace en el cuerpo de la petición, no en la dirección. Tampoco al entrar con Google: el enlace se queda en la pestaña y la página lo recupera a la vuelta, también si Google da un error y se prueba otra vez. La entrada «Aceptó la invitación» es de Equipo, con el rol y la unidad, y no se deshace.
 
   @id:companies-412-8
   Example: Ni otras webs, ni cachés, ni buscadores

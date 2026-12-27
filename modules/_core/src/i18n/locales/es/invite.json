@@ -22,7 +22,8 @@
     "text": "¿Cómo te llamas? Así te verá el equipo de {{company}}.",
     "label": "Tu nombre",
     "placeholder": "Nombre y apellidos",
-    "submit": "Entrar en {{company}}"
+    "submit": "Entrar en {{company}}",
+    "until": "La invitación caduca el {{date}}."
   },
   "other_email": {
     "title": "Esta invitación es para otro email",

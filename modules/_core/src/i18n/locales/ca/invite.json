@@ -22,7 +22,8 @@
     "text": "Com et dius? Així et veurà l'equip de {{company}}.",
     "label": "El teu nom",
     "placeholder": "Nom i cognoms",
-    "submit": "Entra a {{company}}"
+    "submit": "Entra a {{company}}",
+    "until": "La invitació caduca el {{date}}."
   },
   "other_email": {
     "title": "Aquesta invitació és per a un altre email",

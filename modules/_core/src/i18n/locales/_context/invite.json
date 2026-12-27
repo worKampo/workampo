@@ -9,7 +9,7 @@
     "guest_one": "Without a session. {{inviter}} is a person's name, or the company's when who invited has left. Keep <strong>…</strong> around the email. The accesses are listed right below, so it ends with a colon.",
     "whole_company": "Takes the place of the unit when the access covers all of the company; the same words as in Team.",
     "code_help": "Under the button. Do not say whether an account exists for that email.",
-    "expires_soon": "Badge in the last two days. {{day}} is lower case and already says when: 'tomorrow, Dec 9'.",
+    "expires_soon": "Badge in the last two days. {{day}} is lower case and already says when: 'tomorrow, Dec 9', or with the time in the last day: 'today, Dec 9, 06:00 PM'.",
     "signed_in_help": "Under the button, with a session: which account accepts. Keep <strong>…</strong> around the email."
   },
   "name": {

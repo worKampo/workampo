@@ -56,14 +56,24 @@ export function timeAgo(
   return inside ? ago : capital(ago, language)
 }
 
-// A day close to today inside a phrase, in words and with its date: «mañana, 9 dic».
+// A moment close to today inside a phrase, in words and with its date: «mañana, 9 dic», with the year when it is another
+// one, and with the time when less than a day is left: «hoy, 9 dic, 18:00».
 export function nearDay(date: Date, { language, now }: { language: string; now: Date }) {
   const words = new Intl.RelativeTimeFormat(language, { numeric: 'auto' }).format(
     dayOf(date) - dayOf(now),
     'day',
   )
+  const year = date.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' as const }
+  const time =
+    date.getTime() - now.getTime() < DAY_MS ? ({ hour: '2-digit', minute: '2-digit' } as const) : {}
+  const day = new Intl.DateTimeFormat(language, {
+    day: 'numeric',
+    month: 'short',
+    ...year,
+    ...time,
+  }).format(date)
 
-  return `${words}, ${new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short' }).format(date)}`
+  return `${words}, ${day}`
 }
 
 // The day alone, always with its year: «2 mar 2026».

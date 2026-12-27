@@ -11,6 +11,7 @@ import {
   heading,
   inDays,
   invitationApi,
+  NAMELESS,
   openInvitation,
   SEVERAL,
   SOMEONE_ELSE,
@@ -27,6 +28,9 @@ beforeAll(async () => {
 warmAppBeforeAll()
 
 afterEach(cleanup)
+
+// Less than a day left, so with the time; with the year when tomorrow is in another one.
+const EXPIRES_TOMORROW = /^Caduca mañana, \d+ \p{L}+( \d{4})?, \d{2}:\d{2}$/u
 
 const languageGroup = () => screen.queryByRole('radiogroup', { name: 'Idioma' })
 
@@ -68,7 +72,20 @@ describe('the page of an invitation', () => {
 
     await companyTitle()
 
-    expect(screen.getByText(/^Caduca mañana, \d+ \p{L}+$/u)).toBeTruthy()
+    expect(screen.getByText(EXPIRES_TOMORROW)).toBeTruthy()
+    expect(cardText()).not.toContain('La invitación caduca el')
+  })
+
+  it('the last step, the name, says until when too', async () => {
+    const expiresAt = inDays(6)
+    openInvitation(invitationApi({ me: NAMELESS, link: { expiresAt: expiresAt.toISOString() } }))
+    await heading('Un último paso')
+    expect(cardText()).toContain(`La invitación caduca el ${mediumDate(expiresAt, 'es')}.`)
+    cleanup()
+
+    openInvitation(invitationApi({ me: NAMELESS, link: { expiresAt: inDays(1).toISOString() } }))
+    await heading('Un último paso')
+    expect(screen.getByText(EXPIRES_TOMORROW)).toBeTruthy()
     expect(cardText()).not.toContain('La invitación caduca el')
   })
 
@@ -81,7 +98,7 @@ describe('the page of an invitation', () => {
 
     openInvitation(invitationApi({ me: ANA, link: { expiresAt: inDays(1).toISOString() } }))
     await button('Aceptar invitación')
-    expect(screen.getByText(/^Caduca mañana, \d+ \p{L}+$/u)).toBeTruthy()
+    expect(screen.getByText(EXPIRES_TOMORROW)).toBeTruthy()
     expect(cardText()).not.toContain('La invitación caduca el')
   })
 

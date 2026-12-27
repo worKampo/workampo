@@ -60,6 +60,24 @@ describe('updateMe, the copies of my data', () => {
     ])
   })
 
+  it('a name written after a later change still gets a newer date, so its copy is taken', async () => {
+    const userId = await personWithCompany()
+    const queue = withQueue()
+    // Another request, with a later clock, wrote first.
+    for (const [before, after] of [
+      ['2999-01-01T00:00:00.000Z', '2999-01-01T00:00:00.001Z'],
+      ['2999-01-01T00:00:59.999Z', '2999-01-01T00:01:00.000Z'],
+    ]) {
+      await env.DB_GLOBAL.prepare('UPDATE core_users SET updated_at = ? WHERE id = ?')
+        .bind(before, userId)
+        .run()
+
+      await updateMe(queue.bindings, { userId, name: 'Ana Ruiz' })
+
+      expect(queue.sent.at(-1)).toMatchObject({ name: 'Ana Ruiz', changedAt: after })
+    }
+  })
+
   it('@id:companies-412-17 a send that fails does not fail the change', async () => {
     const userId = await personWithCompany()
 

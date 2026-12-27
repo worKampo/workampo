@@ -8,9 +8,11 @@ import { useTranslation } from 'react-i18next'
 import { safeReturnTo } from '#domain/access/sign-in/return-to/return-to'
 import { useDocumentTitle } from '../../../_shared/document-title/document-title'
 import {
+  forgetInvitation,
   isInvitationPath,
   KEPT_INVITATION_PATH,
   keepInvitation,
+  keptInvitation,
 } from '../../../_shared/invitation-way-back'
 import { LanguageSelect, useLanguageSelect } from '../../../_shared/language-select'
 import { useLegalText } from '../../../_shared/legal-text'
@@ -26,7 +28,10 @@ export function LoginPage() {
   const { error: googleError, returnTo: asked } = loginRoute.useSearch()
   // Read once, on arrival: while the next page loads, the current location already lacks it.
   const [{ signInEmail, signInReturnTo }] = useState(() => router.state.location.state)
-  const returnTo = asked ?? safeReturnTo(signInReturnTo)
+  const { storage } = router.options.context.browser
+  // Google's error comes back with nothing but its code: the invitation it left from is the one this tab kept.
+  const [kept] = useState(() => (googleError ? keptInvitation(storage) : undefined))
+  const returnTo = asked ?? safeReturnTo(signInReturnTo) ?? kept
   const page = useLoginPage({
     googleError,
     email: signInEmail,
@@ -67,7 +72,8 @@ export function LoginPage() {
             : '/api/sessions/google'
         }
         onClick={() => {
-          if (invitation) keepInvitation(router.options.context.browser.storage, invitation)
+          if (invitation) keepInvitation(storage, invitation)
+          else forgetInvitation(storage)
         }}
         className={buttonClassName({ variant: 'secondary' })}
       >

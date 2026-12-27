@@ -190,6 +190,37 @@ describe('accepting an invitation', () => {
     expect(api.accepted()).toBe(0)
   })
 
+  it('an error of Google keeps the way back to the invitation for the next try', async () => {
+    const storage = memoryStorage()
+    storage.setItem('workampo:invite-way-back', `/invite/${TOKEN}`)
+    const { router } = openInvitation(invitationApi(), {
+      path: '/login?error=access.invalid_state',
+      storage,
+    })
+    const google = await screen.findByRole('link', { name: 'Continuar con Google' })
+    expect(google.getAttribute('href')).toBe('/api/sessions/google?returnTo=%2Finvite%2F')
+
+    await userEvent.type(screen.getByLabelText('Email'), INVITED)
+    await press('Continuar')
+    await typeCode()
+
+    expect(await button('Aceptar invitación')).toBeTruthy()
+    expect(router.state.location.pathname).toBe(`/invite/${TOKEN}`)
+  })
+
+  it('leaving for Google from a plain sign-in forgets an invitation kept before', async () => {
+    const storage = memoryStorage()
+    storage.setItem('workampo:invite-way-back', `/invite/${TOKEN}`)
+    openInvitation(invitationApi(), { path: '/login', storage })
+    const google = await screen.findByRole('link', { name: 'Continuar con Google' })
+    expect(google.getAttribute('href')).toBe('/api/sessions/google')
+    google.addEventListener('click', (event) => event.preventDefault())
+
+    await userEvent.click(google)
+
+    expect(storage.getItem('workampo:invite-way-back')).toBe('')
+  })
+
   it('@id:companies-412-10 a link that stopped working meanwhile says so on accepting', async () => {
     const api = invitationApi({
       me: ANA,

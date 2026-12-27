@@ -19,15 +19,24 @@ export function keepInvitation(storage: ReloadStorage, path: string) {
   }
 }
 
-// Once, and only the path of an invitation.
-export function takeInvitation(storage: ReloadStorage) {
+// Google left for another place: an invitation kept before is not where this one comes back to.
+export const forgetInvitation = (storage: ReloadStorage) => keepInvitation(storage, '')
+
+// Only the path of an invitation. It stays kept.
+export function keptInvitation(storage: ReloadStorage) {
   try {
     const path = storage.getItem(MARK)
-    if (!path || !isInvitationPath(path)) return undefined
-    storage.setItem(MARK, '')
 
-    return path
+    return path && isInvitationPath(path) ? path : undefined
   } catch {
     return undefined
   }
+}
+
+// Once.
+export function takeInvitation(storage: ReloadStorage) {
+  const path = keptInvitation(storage)
+  if (path) forgetInvitation(storage)
+
+  return path
 }

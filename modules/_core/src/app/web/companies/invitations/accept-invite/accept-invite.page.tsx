@@ -29,7 +29,7 @@ export function AcceptInvitePage() {
       return <MemberNotice link={link} mine={mine} />
     case 'open':
       if (!link.hasSession) return <GuestInvitation link={link} token={token} />
-      if (link.needsName) return <NameStep company={link.companyName} token={token} />
+      if (link.needsName) return <NameStep link={link} token={token} />
 
       return <SignedInInvitation link={link} token={token} />
   }

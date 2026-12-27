@@ -28,7 +28,8 @@ export function userRepo(env: { DB_GLOBAL: D1Database }) {
 
     findById: (id: string) => db.select(account).from(users).where(eq(users.id, id)).get(),
 
-    // The date never goes back: the copies of the person in their companies take only a newer one.
+    // The date always moves on, a millisecond at least: the copies of the person in their companies take only a newer
+    // one, so of two changes at once the one written last would never reach them with the date of the other.
     update: ({
       id,
       fields,
@@ -40,7 +41,10 @@ export function userRepo(env: { DB_GLOBAL: D1Database }) {
     }) =>
       db
         .update(users)
-        .set({ ...fields, updatedAt: sql`max(${users.updatedAt}, ${updatedAt})` })
+        .set({
+          ...fields,
+          updatedAt: sql`max(strftime('%Y-%m-%dT%H:%M:%fZ', ${users.updatedAt}, '+0.001 seconds'), ${updatedAt})`,
+        })
         .where(eq(users.id, id))
         .returning(account)
         .get(),

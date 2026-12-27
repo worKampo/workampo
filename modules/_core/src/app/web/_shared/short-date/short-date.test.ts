@@ -45,9 +45,21 @@ it('#410 the day alone always says its year', () => {
 it('#412 a day close to today, in words and with its date', () => {
   const near = (date: Date, language = 'es') => nearDay(date, { language, now: NOW })
 
-  expect(near(new Date(2026, 11, 13, 23, 0))).toBe('hoy, 13 dic')
-  expect(near(new Date(2026, 11, 14, 0, 5))).toBe('mañana, 14 dic')
-  expect(near(new Date(2026, 11, 14, 0, 5), 'en')).toBe('tomorrow, Dec 14')
+  expect(near(new Date(2026, 11, 14, 12, 0))).toBe('mañana, 14 dic')
+  expect(near(new Date(2026, 11, 14, 12, 0), 'en')).toBe('tomorrow, Dec 14')
+})
+
+it('#412 with less than a day left it says the time too', () => {
+  const near = (date: Date) => nearDay(date, { language: 'es', now: NOW })
+
+  expect(near(new Date(2026, 11, 13, 23, 0))).toBe('hoy, 13 dic, 23:00')
+  expect(near(new Date(2026, 11, 14, 11, 59))).toBe('mañana, 14 dic, 11:59')
+})
+
+it('#412 a day close to today says its year when it is another one', () => {
+  const now = new Date(2026, 11, 31, 12, 0)
+
+  expect(nearDay(new Date(2027, 0, 1, 12, 0), { language: 'es', now })).toBe('mañana, 1 ene 2027')
 })
 
 it('#411 inside a phrase, in lower case and «ahora» in its first minute', () => {

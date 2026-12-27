@@ -22,7 +22,8 @@
     "text": "What is your name? This is how the {{company}} team will see you.",
     "label": "Your name",
     "placeholder": "First and last name",
-    "submit": "Enter {{company}}"
+    "submit": "Enter {{company}}",
+    "until": "The invitation expires on {{date}}."
   },
   "other_email": {
     "title": "This invitation is for another email",
