@@ -38,9 +38,12 @@ const plainReader = () => {
   }
 }
 
-const readerOf = (line) => (/^claude\s/.test(`${line.trim()} `) ? claudeReader() : plainReader())
+const readerOf = (line, view) =>
+  /^claude\s/.test(`${line.trim()} `) ? claudeReader(view) : plainReader()
 
-export function runAgent({ line, prompt, cwd, onStart = () => {}, reader = readerOf(line) }) {
+/** `view`: the console, told what the agent does if the agent tells it. */
+export function runAgent({ line, prompt, cwd, view, onStart = () => {}, reader }) {
+  reader ??= readerOf(line, view)
   const [command, ...own] = line.trim().split(/\s+/)
   const isClaude = command === 'claude'
   return new Promise((resolve, reject) => {

@@ -21,6 +21,7 @@ async function build(job) {
   await say(job, { status: 'construyendo' })
   for (let run = 1; missing(job); run++) {
     if (run > TRIES) throw new Stop('El agente no consigue terminarlo tras varios intentos.')
+    job.view.phase('Construyendo')
     const { branch } = state
     await work(job, buildPrompt({ ...ticket, branch, decisions, missing: missing(job) }))
   }
@@ -32,6 +33,7 @@ async function review(job) {
   await say(job, { status: 'en revisión' })
   for (let pass = 1; !state.isReviewed; pass++) {
     if (pass > TRIES) throw new Stop('La revisión no queda bien tras varios intentos.')
+    job.view.phase('Revisión')
     files.remove('review.md')
     await work(job, reviewPrompt(ticket))
     const text = files.read('review.md')
@@ -90,9 +92,19 @@ function total({ state, diary, now }) {
   return `Total: ${time} · ${decisions} decisiones para revisar · ${state.interventions} intervenciones`
 }
 
+// The phase it was in, said before the folder is ready: that can take minutes.
+function phaseOf({ state, files }) {
+  if (state.merged) return 'Esperando a staging'
+  if (state.pr) return 'Esperando a la CI'
+  const { done, all } = planSteps(files.read('plan.md'))
+  return all && done === all ? 'Revisión' : 'Construyendo'
+}
+
 async function drive(job) {
-  const { state, folder, gh, ticket } = job
+  const { state, folder, gh, ticket, view } = job
+  view.phase(phaseOf(job), 'prepara la carpeta')
   await resume(job)
+  view.doing(null)
   for (;;) {
     if (!state.merged && !state.pr) {
       if (!state.repairs) await build(job)
@@ -103,6 +115,7 @@ async function drive(job) {
     if (await isDeployed(job)) break
     await repair(job)
   }
+  view.phase(null)
   await say(job, { mark: '✓', text: `Funciona en staging. ${total(job)}`, status: 'hecho' })
   await gh.close(ticket.number)
   folder.updateMain()
@@ -110,8 +123,12 @@ async function drive(job) {
 
 /** { outcome: 'done' | 'skipped' | 'broken', why, decisions, interventions, rest } */
 export async function doTicket(context) {
-  const { ticket, folder, gh, log } = context
-  log(`\nT#${ticket.number} · ${ticket.title}\n`)
+  const { ticket, folder, gh, view } = context
+  const prd = await gh.prd(ticket.number)
+  view.title(`\nT#${ticket.number} · ${ticket.title}`)
+  view.log(
+    `${[prd && `PRD #${prd.number} ${prd.title}`, ticket.url].filter(Boolean).join(' · ')}\n`,
+  )
   const files = folder.files(ticket.number)
   const { own, notes } = await gh.talk(ticket.number)
   files.write('issue.md', [`# ${ticket.title}`, ticket.body, ...notes].join('\n\n---\n\n'))
@@ -133,6 +150,7 @@ export async function doTicket(context) {
     folder.clean(ticket.number, new Date(state.since))
     return result
   } catch (error) {
+    context.view.phase(null)
     if (!(error instanceof Stop)) throw error
     const interventions = state.interventions + 1
     Object.assign(state, { isStopped: true, tries: 0, status: 'parado', interventions })

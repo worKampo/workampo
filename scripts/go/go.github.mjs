@@ -23,6 +23,7 @@ export function createGitHub({ repository, agentsApp }) {
     return {
       number,
       title: issue.title,
+      url: issue.html_url,
       state: issue.state,
       body: issue.body ?? '',
       labels: issue.labels.map((label) => label.name),
@@ -35,6 +36,12 @@ export function createGitHub({ repository, agentsApp }) {
       const numbers = prd ? (await list(`issues/${prd}/sub_issues`)).map((s) => s.number) : tickets
       return Promise.all(numbers.map(ticket))
     },
+    /** { number, title } of the PRD a ticket is from, or null: it is only shown. */
+    prd: (number) =>
+      api(`issues/${number}/parent`).then(
+        (parent) => ({ number: parent.number, title: parent.title.replace(/^\[PRD\] */, '') }),
+        () => null,
+      ),
     /** Our comment on the ticket, and the others that count: on a public repo, only the team's. */
     async talk(number) {
       const comments = await list(`issues/${number}/comments`)

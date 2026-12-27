@@ -24,7 +24,7 @@ export function push(job) {
 
 /** Runs the agent once, waiting out the subscription's limit; stops if only the person can go on. */
 export async function work(job, prompt) {
-  const { sleep, log, diary } = job
+  const { sleep, view, diary } = job
   const entries = []
   const publish = async (how) => {
     entries.push(...(await diary.sync(how)))
@@ -35,7 +35,7 @@ export async function work(job, prompt) {
     while (isRunning) {
       await sleep(15_000)
       // What fails now is written the next time.
-      await publish({ isWriting: true }).catch((error) => log(error.message))
+      await publish({ isWriting: true }).catch((error) => view.log(error.message))
     }
   })()
   const result = await job.runAgent(prompt).finally(() => {
@@ -48,16 +48,20 @@ export async function work(job, prompt) {
   if (blocked) throw Object.assign(new Stop(blocked.slice(2)), { isSaid: true })
   if (result.limitUntil) {
     const { limitUntil } = result
-    log(`Límite de la suscripción: sigo a las ${limitUntil.toTimeString().slice(0, 5)}.`)
+    const until = `sigo a las ${limitUntil.toTimeString().slice(0, 5)}`
+    const before = view.phase('Esperando al límite de la suscripción', until)
     await sleep(Math.max(0, limitUntil - job.now()) + MINUTE)
+    view.phase(before)
     return work(job, prompt)
   }
-  if (!result.isOk) log(`El agente terminó con un error: ${result.text || result.errors}`)
+  view.doing(null)
+  if (!result.isOk) view.log(`El agente terminó con un error: ${result.text || result.errors}`)
 }
 
-export async function fix(job, { file, what }) {
+export async function fix(job, { file, what, more }) {
   for (let run = 1; run === 1 || !job.folder.isClean(); run++) {
     if (run === TRIES) throw new Stop('El agente deja cambios a medias.')
-    await work(job, fixPrompt({ number: job.ticket.number, file, what }))
+    job.view.phase('Corrigiendo')
+    await work(job, fixPrompt({ number: job.ticket.number, file, what, more }))
   }
 }

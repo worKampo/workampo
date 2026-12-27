@@ -1,19 +1,22 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { createConsole } from '../go.console.mjs'
 import { doTicket } from './ticket.mjs'
 import { ciVerdict } from './ticket.pr.mjs'
 
 const REQUIRED = ['check', 'check-pr', 'e2e', 'CodeQL', 'Analyze (actions)']
+// `red`: the one that fails; with 'left', e2e is still running.
 const checks = (red) =>
   REQUIRED.map((name) => ({
-    ...{ id: 1, name, status: 'completed' },
+    ...{ id: 1, name, status: red === 'left' && name === 'e2e' ? 'in_progress' : 'completed' },
     conclusion: name === red ? 'failure' : 'success',
   }))
 const deploy = (conclusion, more) => ({ id: 7, status: 'completed', conclusion, ...more })
 const plan = 'It is simple.\n- [x] 1. Done\n'
 
 /** GitHub, the folder and the agent in memory. `agent` gives, by task, what each run does. */
-function world({ agent = {}, ci = [], deploys = [], comments = [], prErrors = [], own } = {}) {
+function world({ agent = {}, ci = [], deploys = [], comments = [], prErrors = [], ...more } = {}) {
+  const { own, reviews = [], onCode = [] } = more
   const calls = []
   const store = new Map()
   let commits = own ? 1 : 0
@@ -39,11 +42,14 @@ function world({ agent = {}, ci = [], deploys = [], comments = [], prErrors = []
     saveComment: async ({ body }) => {
       saved = body
     },
+    prd: async () => ({ number: 11, title: 'Equipo' }),
     openPrOf: async () => undefined,
     pr: async () => pr,
     openPr: async (text) => opened.push(text) && calls.push('open PR') && pr,
     ask: async (_, text) => calls.push(text),
     comments: async () => comments,
+    reviews: async () => reviews,
+    reviewComments: async () => onCode,
     checks: async () => checks(ci.shift()),
     jobLog: async () => 'it broke',
     merge: async ({ sha }) => calls.push(`merge ${sha}`) && { sha: 'merged' },
@@ -72,14 +78,17 @@ function world({ agent = {}, ci = [], deploys = [], comments = [], prErrors = []
     const step = agent[task]?.shift() ?? usual[task]
     return { isOk: true, ...step({ store, usual: usual[task] }) }
   }
+  let shown = ''
+  const now = () => new Date(2026, 11, 26, 10, 2)
+  const out = { write: (text) => (shown += text) }
   const run = () =>
     doTicket({
-      ...{ gh, folder, runAgent, decisions: [], log() {}, sleep: async () => {} },
-      ticket: { number: 412, title: 'Aceptar una invitación', body: 'What.' },
-      now: () => new Date(2026, 11, 26, 10, 2),
+      ...{ gh, folder, runAgent, decisions: [], now, sleep: async () => {} },
+      view: createConsole({ out, now }),
+      ticket: { number: 412, title: 'Aceptar una invitación', body: 'What.', url: 'https://x/412' },
     })
   const did = (...names) => calls.filter((call) => names.some((name) => call.startsWith(name)))
-  return { run, did, opened, comment: () => saved }
+  return { run, did, opened, store, comment: () => saved, shown: () => shown }
 }
 
 test('a ticket goes from its text to staging, and only then is it closed', async () => {
@@ -144,6 +153,51 @@ test('only the last run of a check counts, not the one it cancelled', () => {
   assert.equal(verdict(again({ id: 2, conclusion: 'failure' })), 'red')
 })
 
+test('the console says each phase, and which checks of the CI are left', async () => {
+  assert.deepEqual(ciVerdict([]).missing, ['check', 'check-pr', 'e2e', 'CodeQL', 'Analyze'])
+  const limited = () => ({ isOk: false, limitUntil: new Date(2026, 11, 26, 11, 30) })
+  const { run, shown } = world({
+    ...{ agent: { build: [limited] }, ci: ['e2e', 'left'] },
+    deploys: [deploy(null, { status: 'in_progress' })],
+  })
+  await run()
+  assert.deepEqual(shown().match(/→ .*/g), [
+    '→ Esperando al límite de la suscripción · sigo a las 11:30',
+    ...['→ Construyendo', '→ Revisión', '→ Corrigiendo'],
+    ...['→ Esperando a la CI · falta e2e', '→ Esperando a staging'],
+  ])
+})
+
+test('the console says what the ticket is about before its plan and its diary', async () => {
+  const about = 'Quien recibe una invitación la acepta.'
+  const write = ({ store, usual }) => {
+    store.set('about.md', about)
+    usual()
+  }
+  const first = world({ agent: { build: [write] } })
+  await first.run()
+  const start = `
+T#412 · Aceptar una invitación
+PRD #11 Equipo · https://x/412
+
+Construyendo · prepara la carpeta
+De qué trata
+${about}
+
+Plan
+It is simple.
+[x] 1. Done
+
+10:02 ▶ Empieza
+`
+  assert.ok(first.shown().startsWith(start), first.shown())
+  assert.doesNotMatch(first.comment(), /Quien recibe/)
+  const again = world({ own: first.comment() })
+  again.store.set('about.md', about)
+  await again.run()
+  assert.match(again.shown(), /De qué trata\n.*\n\nPlan\n.*\n\[x\] 1. Done\n\n10:02 ▶ Se retoma/)
+})
+
 test('only a security finding asks for a second review', async () => {
   const found =
     (kind) =>
@@ -202,6 +256,99 @@ test('the limit of CodeRabbit, and only its own words, sends the review to Sourc
   await Promise.all([real.run(), other.run()])
   assert.deepEqual(real.did('@'), ['@coderabbitai review', '@sourcery-ai review'])
   assert.deepEqual(other.did('@'), ['@coderabbitai review'])
+})
+
+const by = (login, body) => ({ user: { login: `${login}[bot]` }, body, path: 'a.ts', line: 1 })
+
+test('the comments of an external review are said when they come and how they ended', async () => {
+  const review = {
+    reviews: [by('sourcery-ai', "Hey - I've found 2 issues")],
+    onCode: [by('sourcery-ai', 'One'), by('sourcery-ai', 'Two')],
+  }
+  const dismiss = ({ store }) =>
+    store.set(
+      'dismissed.md',
+      '- Uno → no era problema: ya se hace\n\n- Dos → no era problema: corre',
+    )
+  const none = world({ ...review, agent: { fix: [dismiss] } })
+  await none.run()
+  const lines = [
+    '10:02 ! Sourcery deja 2 comentarios: los miro',
+    '10:02 ✓ Comentarios de Sourcery mirados: nada que corregir',
+    ...['· Uno → no era problema: ya se hace', '· Dos → no era problema: corre'],
+  ]
+  assert.ok(none.comment().includes(lines.join('  \n')), none.comment())
+  assert.match(none.shown(), /nada que corregir\n {6}· Uno/)
+  assert.deepEqual(none.did('@'), ['@coderabbitai review'])
+  const correct = ({ store, usual }) => {
+    store.set('diary.md', '✗ Fallaba → corregido\n')
+    usual()
+  }
+  const one = world({ ...review, onCode: review.onCode.slice(1), agent: { fix: [correct] } })
+  await one.run()
+  assert.match(
+    one.comment(),
+    /! Sourcery deja 1 comentario: lo miro[^✓]*✗ Fallaba[^✓]*✓ Comentarios de Sourcery mirados: corregido/,
+  )
+})
+
+test('a clean external review is one green line, and one that was not made says nothing', async () => {
+  const clean = [
+    { comments: [by('coderabbitai', 'No actionable comments were generated')] },
+    { reviews: [by('sourcery-ai', "Hey - I've reviewed your changes and they look great!")] },
+  ].map(world)
+  const large = world({ reviews: [by('sourcery-ai', 'Sorry, it is too large to review')] })
+  await Promise.all([...clean, large].map((w) => w.run()))
+  const said = [...clean, large].map((w) => w.shown().match(/. (CodeRabbit|Sourcery).*/)?.[0])
+  const end = 'ha revisado la PR: sin comentarios'
+  assert.deepEqual(said, [`✓ CodeRabbit ${end}`, `✓ Sourcery ${end}`, undefined])
+  assert.deepEqual(clean[1].did('fix'), [])
+})
+
+test('a warning in the summary of an external review is never taken for a clean one', async () => {
+  const zero = '**Actionable comments posted: 0**'
+  const great = "Hey - I've reviewed your changes and they look great!"
+  const fold = (title, text) => `<details>\n<summary>${title}</summary>\n\n${text}\n</details>`
+  const nitpick = fold('🧹 Nitpick comments (1)', fold('a.ts (1)', 'Rename it'))
+  const summary = (login, body) => world({ reviews: [by(login, body)] })
+  const warned = [
+    summary('coderabbitai', `${zero}\n\n${nitpick}`),
+    summary('coderabbitai', `${zero}\n\n> [!CAUTION]\n> Some are outside the diff`),
+    summary('sourcery-ai', `${great}\n\n- The lock is never released`),
+    summary('sourcery-ai', 'I found no issues in the tests, but the lock is never released.'),
+    // Without the inner comment, what is around it would read as another one.
+    summary('sourcery-ai', `${great}\n\n<!<!-- x -->-- The lock is never released -->`),
+    world({ comments: [by('coderabbitai', `No actionable comments were generated\n${nitpick}`)] }),
+  ]
+  const info = fold('Review info', fold('Files selected (1)', '* `a.ts`'))
+  const clean = [
+    summary('coderabbitai', `${zero}\n\n${info}\n<!-- made by it -->`),
+    summary('sourcery-ai', `${great}\n\n***\n\n${fold('Share', '- [X](x)')}\n<sub>Help me</sub>`),
+  ]
+  await Promise.all([...warned, ...clean].map((w) => w.run()))
+  for (const w of warned) {
+    assert.match(w.comment(), /! (CodeRabbit|Sourcery) deja comentarios: los miro/)
+    assert.deepEqual(w.did('fix'), ['fix'])
+    assert.match(w.store.get('external.md'), /Rename it|outside the diff|never released/)
+  }
+  for (const w of clean) {
+    assert.match(w.comment(), /✓ (CodeRabbit|Sourcery) ha revisado la PR: sin comentarios/)
+    assert.deepEqual(w.did('fix'), [])
+  }
+})
+
+test('a resumed ticket says its phase from the start, wherever it was cut', async () => {
+  const resumed = async (more, steps = plan) => {
+    const state = { status: 'parado', branch: 'b', interventions: 0, since: 0, ...more }
+    const own = `<!-- pnpm-go ${JSON.stringify(state)} -->\n### Plan\n\n${steps}\n### Diario\n\n10:00 ▶ Empieza`
+    const { run, shown } = world({ own })
+    await run()
+    return shown().match(/(.*) · prepara la carpeta/)?.[1]
+  }
+  assert.equal(await resumed({}, '- [ ] 1. Do it\n'), 'Construyendo')
+  assert.equal(await resumed({}), 'Revisión')
+  assert.equal(await resumed({ pr: 50 }), 'Esperando a la CI')
+  assert.equal(await resumed({ pr: 50, merged: 'merged' }), 'Esperando a staging')
 })
 
 test('a secret or an email never reaches the public comment', async () => {
