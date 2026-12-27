@@ -78,8 +78,48 @@ async function journeys(app, ...args) {
     [PLAYWRIGHT, 'test', '--list', '--reporter=list', ...args],
     { cwd: fileURLToPath(new URL(`apps/${app}/`, ROOT)), maxBuffer: 2 ** 26 },
   )
-  return stdout.split('\n').filter((line) => line.includes(' › '))
+  return stdout
+    .split('\n')
+    .filter((line) => line.includes(' › '))
+    .map(journeyOf)
 }
+
+// From `[project] › file:line:column › titles`, all but the position: Playwright has given the same
+// journey one line in the whole suite and another in its part.
+const journeyOf = (line) => line.trim().replace(/:\d+:\d+(?= › )/, '')
+
+test('a journey is the same whatever its line, and another in another project, file or title', () => {
+  const line = '  [web] › a.e2e.ts:104:3 › on a phone › at 10:20:30 › opens'
+  const journey = '[web] › a.e2e.ts › on a phone › at 10:20:30 › opens'
+  assert.equal(journeyOf(line), journey)
+  assert.equal(journeyOf(line.replace('104:3', '117:5')), journey)
+  for (const [from, to] of [
+    ['[web]', '[phone]'],
+    ['a.e2e.ts', 'b.e2e.ts'],
+    ['on a phone', 'on a tablet'],
+  ])
+    assert.notEqual(journeyOf(line.replace(from, to)), journey)
+})
+
+/** Why the parts are not the whole suite, each journey by its name; empty when they are. */
+function problemsOf(whole, lists) {
+  const inParts = lists.flat()
+  const repeated = inParts.filter((journey, i) => inParts.indexOf(journey) !== i)
+  return [
+    ...whole.filter((journey) => !inParts.includes(journey)).map((j) => `In no part: ${j}`),
+    ...[...new Set(repeated)].map((j) => `More than once in the parts: ${j}`),
+    ...inParts.filter((journey) => !whole.includes(journey)).map((j) => `Not in the suite: ${j}`),
+    ...lists.flatMap((list, i) => (list.length > 0 ? [] : [`Empty part: ${i + 1}`])),
+  ]
+}
+
+test('parts that are not the whole suite say which journey is missing, repeated or extra', () => {
+  assert.deepEqual(problemsOf(['a', 'b'], [['b'], ['a']]), [])
+  assert.deepEqual(problemsOf(['a', 'b'], [['a']]), ['In no part: b'])
+  assert.deepEqual(problemsOf(['a', 'b'], [['a', 'b'], ['b']]), ['More than once in the parts: b'])
+  assert.deepEqual(problemsOf(['a'], [['a'], ['c']]), ['Not in the suite: c'])
+  assert.deepEqual(problemsOf(['a'], [['a'], []]), ['Empty part: 2'])
+})
 
 for (const app of ['web', 'api'])
   test(`the parts of ${app} add up to its whole suite, each journey once`, async () => {
@@ -89,8 +129,7 @@ for (const app of ['web', 'api'])
       ...parts.map((part) => journeys(app, `--shard=${part.shard}`)),
     ])
     assert.ok(whole.length > 0)
-    assert.deepEqual(lists.flat().toSorted(), whole.toSorted())
-    for (const list of lists) assert.ok(list.length > 0)
+    assert.deepEqual(problemsOf(whole, lists), [])
   })
 
 // `vitest list` does not read --shard, so Vitest is asked for the split itself, with nothing run.
