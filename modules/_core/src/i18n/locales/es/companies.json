@@ -30,6 +30,7 @@
     "access_own": "No puedes dar, cambiar ni quitar tus propios accesos.",
     "access_owner": "Los accesos del propietario solo cambian al pasar la propiedad.",
     "role_not_held": "No puedes dar un rol con permisos que tú no tienes en esa unidad.",
+    "last_access": "Es su único acceso. Para quitárselo todo, quita a la persona de la empresa.",
     "member_leaving": "Esta persona aún está saliendo de la empresa. Podrás invitarla de nuevo en un rato.",
     "already_member": "Esta persona ya está en la empresa.",
     "already_invited": "Esta persona ya tiene una invitación. Puedes renovarla desde su fila de Equipo.",

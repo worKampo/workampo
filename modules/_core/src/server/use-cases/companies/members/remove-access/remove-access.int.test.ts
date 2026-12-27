@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers'
 import { expectProblem } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
 import { unitsApi } from '../../units/units.test-support'
-import { accessesOf, allAccesses, membershipOf } from '../_shared/members.test-support'
+import { accessesOf, allAccesses, membershipOf, recording } from '../_shared/members.test-support'
 import { northwindWithPeople } from '../_shared/northwind.test-support'
 import { giveAccess } from '../give-access/give-access.logic'
 import { removeAccess } from './remove-access.logic'
@@ -14,16 +14,64 @@ import { removeAccess } from './remove-access.logic'
 describe('removeAccess', () => {
   it('@id:companies-74-10 the admin of Sede Norte whose access is removed has lost it on the next request', async () => {
     const { company, tree, bea, asOwner } = await northwindWithPeople()
+    await giveAccess(env, {
+      company: asOwner,
+      memberId: bea.memberId,
+      unitId: tree.finanzas.id,
+      roleKey: 'viewer',
+    })
     const beaApi = unitsApi(bea.token, company.slug)
     expect((await beaApi.access(tree.almacenNorte.id)).status).toBe(200)
 
     await removeAccess(env, { company: asOwner, memberId: bea.memberId, unitId: tree.sedeNorte.id })
 
-    // Her only access is gone: the company tells her she has none left.
+    // She stays in the company as a viewer of Finanzas, who manages nobody.
     await expectProblem(await beaApi.access(tree.almacenNorte.id), {
       status: 403,
-      code: 'companies.no_access',
+      code: 'companies.forbidden',
     })
+  })
+
+  it('@id:companies-413-4 the only access of a person is not removed, and nothing changes', async () => {
+    const { company, tree, luis, asOwner } = await northwindWithPeople()
+    const before = await allAccesses(company)
+
+    await expect(
+      removeAccess(env, { company: asOwner, memberId: luis.memberId, unitId: tree.finanzas.id }),
+    ).rejects.toMatchObject({ code: 'companies.last_access', status: 409 })
+    expect(await allAccesses(company)).toEqual(before)
+  })
+
+  it('@id:companies-413-4 an access on a unit that is off lets nobody in, so it does not count as another', async () => {
+    const { company, tree, marta, asOwner } = await northwindWithPeople()
+    await env.DB_SHARD_1.prepare('UPDATE core_units SET is_active = 0 WHERE id = ?')
+      .bind(tree.sedeSur.id)
+      .run()
+    const before = await allAccesses(company)
+
+    await expect(
+      removeAccess(env, {
+        company: asOwner,
+        memberId: marta.memberId,
+        unitId: tree.almacenNorte.id,
+      }),
+    ).rejects.toMatchObject({ code: 'companies.last_access' })
+    expect(await allAccesses(company)).toEqual(before)
+  })
+
+  it('@id:companies-413-4 two removals at once leave the person one access, and their main role with it', async () => {
+    const { company, tree, luis, asOwner } = await northwindWithPeople()
+    const { memberId } = luis
+    await giveAccess(env, { company: asOwner, memberId, unitId: company.id, roleKey: 'admin' })
+    const { env: dbs } = recording(() =>
+      removeAccess(env, { company: asOwner, memberId, unitId: tree.finanzas.id }),
+    )
+
+    await expect(
+      removeAccess(dbs, { company: asOwner, memberId, unitId: company.id }),
+    ).rejects.toMatchObject({ code: 'companies.last_access' })
+    expect((await accessesOf(company, memberId)).map((row) => row.unit_id)).toEqual([company.id])
+    expect((await membershipOf(memberId))?.main_role).toBe('admin')
   })
 
   it('@id:companies-74-13 an admin of the root cannot remove their own access, and nothing changes', async () => {

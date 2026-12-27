@@ -39,6 +39,8 @@ export type Read = {
   target: AccessTarget
   unit: { id: string; path: string }
   held: { id: string; roleKey: string; unitPath: string } | undefined
+  // Whether nothing else would let the person in: no other access on a unit that is on, seen by the caller or not.
+  isLast: boolean
 }
 
 // The member, the unit and the member's access on it. A member or a unit that is not of the company is not found.
@@ -57,6 +59,7 @@ export async function readTarget(env: GlobalDbEnv, { company, memberId, unitId }
     },
     unit: read.unit,
     held: held && { id: held.id, roleKey: held.roleKey, unitPath: held.unitPath },
+    isLast: !read.accesses.some((access) => access.unitId !== unitId && access.isUnitActive),
   } satisfies Read
 }
 
@@ -84,14 +87,14 @@ export function decide(caller: Caller, change: AccessChange) {
 // not; then not found.
 export function requireHeld(
   caller: Caller,
-  { target, unit, held, given }: Read & { given?: string },
+  { target, unit, held, given }: Omit<Read, 'isLast'> & { given?: string },
 ) {
   if (held !== undefined) return held
   const access = { roleKey: '', unitPath: unit.path }
   decide(
     caller,
     given === undefined
-      ? { kind: 'remove', target, access }
+      ? { kind: 'remove', target, access, isLast: false }
       : { kind: 'change', target, access, roleKey: given },
   )
   throw new CompaniesError('companies.not_found')
@@ -99,8 +102,37 @@ export function requireHeld(
 
 // The writes once the rules allowed the change: the main role first when the unit is the root, then the shard, on
 // the access the rules saw (changed or removed by its id) or a new one, and only while the unit is still where they
-// saw it. False when the shard wrote nothing because that access or that unit changed since the read.
+// saw it. False when the shard wrote nothing because that access, that unit or the last access of the person changed
+// since the read; the main role then goes back to the one the shard holds.
 export async function write(
+  env: GlobalDbEnv,
+  change: AccessRequest & { read: Read; roleKey: Role | null },
+) {
+  const isRoot = isRootPath(change.read.unit.path)
+  if (isRoot) await copyMainRole(env, { ...change, mainRole: change.roleKey })
+  const wrote = await writeShard(env, change)
+  if (!wrote && isRoot) {
+    const { held } = await readTarget(env, change)
+    const mainRole = held && isRole(held.roleKey) ? held.roleKey : null
+    await copyMainRole(env, { ...change, mainRole })
+  }
+
+  return wrote
+}
+
+const copyMainRole = (
+  env: GlobalDbEnv,
+  { company, memberId, mainRole }: AccessRequest & { mainRole: Role | null },
+) =>
+  membershipWritesRepo(env).setMainRole({
+    id: memberId,
+    tenantId: company.company.tenantId,
+    mainRole,
+    at: now(),
+    by: company.userId,
+  })
+
+async function writeShard(
   env: GlobalDbEnv,
   {
     company,
@@ -111,14 +143,6 @@ export async function write(
 ) {
   const { tenantId, shardId } = company.company
   const at = now()
-  if (isRootPath(unit.path))
-    await membershipWritesRepo(env).setMainRole({
-      id: memberId,
-      tenantId,
-      mainRole: roleKey,
-      at,
-      by: company.userId,
-    })
   const shard = await assignmentWritesRepo(env, shardId)
   const unitPath = unit.path
   if (held === undefined)

@@ -1396,6 +1396,16 @@ Rule: Nadie da, cambia ni quita sus propios accesos ni los del Propietario, ni f
     Then se da, porque tengo ahí los permisos de ese rol
     And un rol con un permiso que no tengo en esa unidad se rechaza con el motivo "no tienes ese rol ahí" (con los roles del sistema no pasa dentro de tu rama; lo prueba el dominio con un rol de prueba)
 
+@issue(#413)
+Rule: El último acceso de una persona no se quita
+# Se cuenta entre todos los que tiene, también los que no ve quien lo pide; uno en una unidad desactivada no cuenta, porque no deja entrar. Quitárselo todo es quitarla de la empresa (#414). La API responde 409 `companies.last_access`; si dos personas le quitan a la vez los dos que tiene, se queda con uno.
+
+  @id:companies-413-4
+  Example: Su único acceso no se puede quitar
+    Given "Ana" tiene un solo acceso
+    Then ese acceso no se puede quitar
+    And una petición que lo quita falla sin cambiar nada
+
 @issue(#593)
 Rule: Mi rol en Mis empresas es el de mi acceso en la empresa entera, y se pone al día al dar, cambiar o quitar ese acceso
 

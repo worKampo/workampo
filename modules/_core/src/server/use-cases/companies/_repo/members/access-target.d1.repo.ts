@@ -30,6 +30,7 @@ export async function accessTargetRepo(env: { DB_GLOBAL: D1Database }, shardId: 
             roleKey: assignments.roleKey,
             unitId: assignments.unitId,
             unitPath: units.path,
+            isUnitActive: units.isActive,
           })
           .from(assignments)
           .innerJoin(units, and(eq(units.id, assignments.unitId), eq(units.tenantId, tenantId)))

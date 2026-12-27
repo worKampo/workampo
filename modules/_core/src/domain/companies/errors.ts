@@ -17,6 +17,7 @@ export const COMPANIES_ERROR_CODES = [
   'companies.access_own',
   'companies.access_owner',
   'companies.role_not_held',
+  'companies.last_access',
   'companies.member_leaving',
   'companies.already_member',
   'companies.already_invited',

@@ -15,7 +15,8 @@ const OWNER: Role = 'owner'
 // changing and removing never touch an owner's access, even if ownership changed after the rules read it (#593):
 // only passing the ownership does. With `unitPath`, they write only while the unit is still where the rules saw it,
 // so a unit moved out of the caller's branch meanwhile is left alone. Giving and changing write only while the
-// member is active (#594): an access given to someone leaving would outlive the cleanup.
+// member is active (#594): an access given to someone leaving would outlive the cleanup. Removing leaves them another
+// access on a unit that is on (#413): of two removals at once, the second writes nothing.
 export async function assignmentWritesRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {
   const db = await shardClient(env, shardId)
 
@@ -28,6 +29,11 @@ export async function assignmentWritesRepo(env: { DB_GLOBAL: D1Database }, shard
   // The access's member is active, in the company.
   const memberActive = (tenantId: string) =>
     sql`exists (select 1 from ${members} where ${members.tenantId} = ${tenantId} and ${members.id} = ${assignments.memberId} and ${members.status} = 'active')`
+
+  // The access's member has another one, on a unit that is on.
+  const hasAnother = (tenantId: string) =>
+    sql`exists (select 1 from core_assignments other join core_units u on u.id = other.unit_id and u.tenant_id = other.tenant_id and u.is_active = 1
+      where other.tenant_id = ${tenantId} and other.member_id = ${assignments.memberId} and other.id <> ${assignments.id})`
 
   return {
     // Gives the member `roleKey` on the unit, or changes the role of the one access they have there: the role and
@@ -97,6 +103,7 @@ export async function assignmentWritesRepo(env: { DB_GLOBAL: D1Database }, shard
               eq(assignments.id, id),
               ne(assignments.roleKey, OWNER),
               unitStillAt(tenantId, unitPath),
+              hasAnother(tenantId),
             ),
           )
           .returning({ id: assignments.id })

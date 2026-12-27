@@ -58,7 +58,7 @@ describe('checkAccessChange', () => {
     const changes: AccessChange[] = [
       { kind: 'give', target: SELF, roleKey: 'member', unitPath: SEDE_NORTE },
       { kind: 'change', target: SELF, access: mine, roleKey: 'viewer' },
-      { kind: 'remove', target: SELF, access: mine },
+      { kind: 'remove', isLast: false, target: SELF, access: mine },
     ]
 
     for (const change of changes)
@@ -71,6 +71,7 @@ describe('checkAccessChange', () => {
     expect(
       checkAccessChange(owner, {
         kind: 'remove',
+        isLast: false,
         target: targetOf(ME, { isOwner: true }),
         access: { roleKey: 'owner', unitPath: ROOT },
       }),
@@ -81,7 +82,7 @@ describe('checkAccessChange', () => {
     const ownerAccess = { roleKey: 'owner', unitPath: ROOT }
     const changes: AccessChange[] = [
       { kind: 'change', target: OWNER, access: ownerAccess, roleKey: 'admin' },
-      { kind: 'remove', target: OWNER, access: ownerAccess },
+      { kind: 'remove', isLast: false, target: OWNER, access: ownerAccess },
       { kind: 'give', target: OWNER, roleKey: 'viewer', unitPath: SEDE_NORTE },
       { kind: 'give', target: LUIS, roleKey: 'owner', unitPath: ROOT },
       { kind: 'give', target: LUIS, roleKey: 'owner', unitPath: SEDE_NORTE },
@@ -101,6 +102,7 @@ describe('checkAccessChange', () => {
     expect(
       checkAccessChange(rootAdmin, {
         kind: 'remove',
+        isLast: false,
         target: ANA,
         access: { roleKey: 'owner', unitPath: ROOT },
       }),
@@ -118,9 +120,9 @@ describe('checkAccessChange', () => {
         roleKey: 'viewer',
       }),
     ).toEqual(refused('companies.not_found'))
-    expect(checkAccessChange(northAdmin, { kind: 'remove', target: ANA, access: inSur })).toEqual(
-      refused('companies.not_found'),
-    )
+    expect(
+      checkAccessChange(northAdmin, { kind: 'remove', isLast: false, target: ANA, access: inSur }),
+    ).toEqual(refused('companies.not_found'))
     expect(
       checkAccessChange(northAdmin, {
         kind: 'give',
@@ -151,10 +153,29 @@ describe('checkAccessChange', () => {
       }),
     ).toEqual({ ok: true })
     expect(
-      checkAccessChange(northAdmin, { kind: 'remove', target: ANA, access: inAlmacen }),
+      checkAccessChange(northAdmin, {
+        kind: 'remove',
+        isLast: false,
+        target: ANA,
+        access: inAlmacen,
+      }),
     ).toEqual({
       ok: true,
     })
+  })
+
+  it('@id:companies-413-4 the last access is not removed; outside the branch it is still not found', () => {
+    const last = (unitPath: string): AccessChange => ({
+      kind: 'remove',
+      target: ANA,
+      access: { roleKey: 'member', unitPath },
+      isLast: true,
+    })
+
+    expect(checkAccessChange(northAdmin, last(ALMACEN_NORTE))).toEqual(
+      refused('companies.last_access'),
+    )
+    expect(checkAccessChange(northAdmin, last(SEDE_SUR))).toEqual(refused('companies.not_found'))
   })
 
   it('an access on an inactive unit of the actor gives no branch', () => {
@@ -163,6 +184,7 @@ describe('checkAccessChange', () => {
     expect(
       checkAccessChange(offNorth, {
         kind: 'remove',
+        isLast: false,
         target: ANA,
         access: { roleKey: 'member', unitPath: ALMACEN_NORTE },
       }),
@@ -316,6 +338,7 @@ describe('checkAccessChange', () => {
     expect(
       checkAccessChange(rootAdmin, {
         kind: 'remove',
+        isLast: false,
         target: suspended,
         access: { roleKey: 'member', unitPath: ALMACEN_NORTE },
       }).ok,
@@ -350,6 +373,7 @@ describe('checkAccessChange', () => {
     expect(
       checkAccessChange(northAdmin, {
         kind: 'remove',
+        isLast: false,
         target: ANA_LEAVING,
         access: { roleKey: 'member', unitPath: ALMACEN_NORTE },
       }),
@@ -357,6 +381,7 @@ describe('checkAccessChange', () => {
     expect(
       checkAccessChange(northAdmin, {
         kind: 'remove',
+        isLast: false,
         target: ANA_LEAVING,
         access: { roleKey: 'member', unitPath: SEDE_SUR },
       }),
