@@ -3,7 +3,7 @@ import { execFile, spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { test } from 'node:test'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 import { commandsOf, planParts, SUITES } from './parts.mjs'
 import { verdict } from './parts.verdict.mjs'
@@ -92,6 +92,33 @@ for (const app of ['web', 'api'])
     assert.deepEqual(lists.flat().toSorted(), whole.toSorted())
     for (const list of lists) assert.ok(list.length > 0)
   })
+
+// `vitest list` does not read --shard, so Vitest is asked for the split itself, with nothing run.
+test('the parts of the core add up to all its test files, each one once', async () => {
+  const root = fileURLToPath(new URL('modules/_core/', ROOT))
+  const vitestPath = createRequire(`${root}package.json`).resolve('vitest/node')
+  const { createVitest } = await import(pathToFileURL(vitestPath).href)
+  const cwd = process.cwd()
+  process.chdir(root)
+  const vitest = await createVitest('test', { root, watch: false })
+  try {
+    const whole = await vitest.globTestSpecifications()
+    const count = SUITES.check.core.machines
+    const parts = []
+    for (let index = 1; index <= count; index++) {
+      vitest.config.shard = { index, count }
+      const sequencer = new vitest.config.sequence.sequencer(vitest)
+      parts.push(await sequencer.shard([...whole]))
+    }
+    const names = (specs) => specs.map((spec) => `${spec.project.name} ${spec.moduleId}`).toSorted()
+    assert.ok(whole.length > 0)
+    assert.deepEqual(names(parts.flat()), names(whole))
+    for (const part of parts) assert.ok(part.length > 0)
+  } finally {
+    await vitest.close()
+    process.chdir(cwd)
+  }
+})
 
 const needs = (parts, asked = '[{}]') => ({
   plan: { result: 'success', outputs: { parts: asked } },

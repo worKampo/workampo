@@ -29,9 +29,14 @@ export function ciVerdict(checks) {
     runs: last.filter((c) => pattern.test(c.name)),
   }))
   const isEnded = (check) => check.status === 'completed'
+  // `e2e` only says that a part of it is red: what failed is in the part, «e2e (web-2-of-5)». One that
+  // was cut may have no log, and then the check itself is what there is.
+  const redParts = ({ name }) =>
+    last.filter((c) => c.name.startsWith(`${name} (`) && c.conclusion === 'failure')
   const failed = required
     .flatMap(({ runs }) => runs)
     .filter((c) => isEnded(c) && !PASSED.includes(c.conclusion))
+    .flatMap((c) => (redParts(c).length ? redParts(c) : [c]))
   const missing = required
     .filter(({ runs }) => !runs.length || !runs.every(isEnded))
     .map(({ name }) => name)

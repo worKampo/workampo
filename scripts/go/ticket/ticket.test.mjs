@@ -65,6 +65,16 @@ test('only the last run of a check counts, not the one it cancelled', () => {
   assert.equal(verdict(again({ id: 2, conclusion: 'failure' })), 'red')
 })
 
+test('a check made of parts is red for its red parts, and waited for until it ends itself', () => {
+  const part = (name, conclusion) => ({ id: 1, name, status: 'completed', conclusion })
+  const parts = [part('e2e (web-1-of-5)', 'success'), part('e2e (web-2-of-5)', 'failure')]
+  const names = (all) => ciVerdict(all).failed.map((check) => check.name)
+  assert.deepEqual(names([...checks('e2e'), ...parts]), ['e2e (web-2-of-5)'])
+  assert.equal(ciVerdict([...checks('left'), ...parts]).status, 'pending')
+  // Cut before it started: there is no log to read but the check's own.
+  assert.deepEqual(names([...checks('e2e'), part('e2e (api-1-of-2)', 'cancelled')]), ['e2e'])
+})
+
 test('the console says each phase, and which checks of the CI are left', async () => {
   assert.deepEqual(ciVerdict([]).missing, ['check', 'check-pr', 'e2e', 'CodeQL', 'Analyze'])
   const limited = () => ({ isOk: false, limitUntil: new Date(2026, 11, 26, 11, 30) })
