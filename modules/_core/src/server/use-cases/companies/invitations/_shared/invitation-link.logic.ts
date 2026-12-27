@@ -15,5 +15,20 @@ export function newInvitationToken(tenantId: string): string {
   )
 }
 
+const COMPANY_BYTES = 16
+// 48 bytes in base64url, with no padding.
+const TOKEN = /^[A-Za-z0-9_-]{64}$/
+
+// The company a complete token leads to, or null for one cut short or made up. It says nothing of whether it exists.
+export function companyOfToken(token: string): string | null {
+  if (!TOKEN.test(token)) return null
+  const bytes = atob(token.replaceAll('-', '+').replaceAll('_', '/'))
+  const hex = Array.from(bytes.slice(0, COMPANY_BYTES), (char) =>
+    char.charCodeAt(0).toString(16).padStart(2, '0'),
+  ).join('')
+
+  return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5')
+}
+
 export const invitationLink = (publicBaseUrl: string, token: string): string =>
   new URL(`/invite/${token}`, publicBaseUrl).href

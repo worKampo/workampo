@@ -34,6 +34,7 @@ const ACTIONS = [
   'reactivate',
   'enable-writes',
   'accept',
+  'open',
   'undo',
   'renew',
   'cancel',
@@ -53,6 +54,7 @@ const EXCEPTIONS: Record<string, string> = {
 const PUBLIC_ROUTES = [
   'POST /api/sign-in-codes',
   'POST /api/sessions',
+  'POST /api/invitations/open',
   'GET /api/sessions/google',
   'GET /api/sessions/google/callback',
   'GET /api/sessions/google/fake-consent',
