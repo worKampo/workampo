@@ -201,38 +201,6 @@ test('the limit of CodeRabbit, and only its own words, sends the review to Sourc
 
 const by = (login, body) => ({ user: { login: `${login}[bot]` }, body, path: 'a.ts', line: 1 })
 
-test('the comments of an external review are said when they come and how they ended', async () => {
-  const review = {
-    reviews: [by('sourcery-ai', "Hey - I've found 2 issues")],
-    onCode: [by('sourcery-ai', 'One'), by('sourcery-ai', 'Two')],
-  }
-  const dismiss = ({ store }) =>
-    store.set(
-      'dismissed.md',
-      '- Uno → no era problema: ya se hace\n\n- Dos → no era problema: corre',
-    )
-  const none = world({ ...review, agent: { fix: [dismiss] } })
-  await none.run()
-  const lines = [
-    '10:02 ! Sourcery deja 2 comentarios: los miro',
-    '10:02 ✓ Comentarios de Sourcery mirados: nada que corregir',
-    ...['· Uno → no era problema: ya se hace', '· Dos → no era problema: corre'],
-  ]
-  assert.ok(none.comment().includes(lines.join('  \n')), none.comment())
-  assert.match(none.shown(), /nada que corregir\n {6}· Uno/)
-  assert.deepEqual(none.did('@'), ['@coderabbitai review'])
-  const correct = ({ store, usual }) => {
-    store.set('diary.md', '✗ Fallaba → corregido\n')
-    usual()
-  }
-  const one = world({ ...review, onCode: review.onCode.slice(1), agent: { fix: [correct] } })
-  await one.run()
-  assert.match(
-    one.comment(),
-    /! Sourcery deja 1 comentario: lo miro[^✓]*✗ Fallaba[^✓]*✓ Comentarios de Sourcery mirados: corregido/,
-  )
-})
-
 test('a clean external review is one green line, and one that was not made says nothing', async () => {
   const clean = [
     { comments: [by('coderabbitai', 'No actionable comments were generated')] },

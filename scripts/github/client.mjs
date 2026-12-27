@@ -26,7 +26,8 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 export function createClient(repository) {
   const send = async (path, { method = 'GET', body, as = appToken } = {}) => {
-    const response = await fetch(`https://api.github.com/repos/${repository}/${path}`, {
+    const where = path.startsWith('/') ? path : `/repos/${repository}/${path}`
+    const response = await fetch(`https://api.github.com${where}`, {
       method,
       headers: { accept: 'application/vnd.github+json', authorization: `Bearer ${as()}` },
       body: body && JSON.stringify(body),
@@ -39,7 +40,7 @@ export function createClient(repository) {
     })
   }
   /** Tried again when the network or GitHub fails, unless it could be done twice. */
-  const text = async (path, options = {}) => {
+  const text = async (path, { tries = 12, ...options } = {}) => {
     for (let attempt = 1; ; attempt++) {
       try {
         return await send(path, options)
@@ -48,7 +49,7 @@ export function createClient(repository) {
         const isRefused =
           error.isUnsent || error.status === 429 || /rate limit/i.test(error.message)
         const isSafe = isPassing && ['GET', 'PATCH'].includes(options.method ?? 'GET')
-        if (!(isSafe || isRefused) || attempt === 12) throw error
+        if (!(isSafe || isRefused) || attempt === tries) throw error
         await pause(Math.min(attempt, 6) * 10_000)
       }
     }
@@ -66,5 +67,12 @@ export function createClient(repository) {
       if (items.length < 100) return all
     }
   }
-  return { api, list, text }
+  /** For what the REST API does not have. Its failures come inside an answer that says 200. */
+  const graphql = async (query, variables) => {
+    const body = { query, variables }
+    const { data, errors } = await api('/graphql', { method: 'POST', body, tries: 2 })
+    if (errors?.length) throw new Error(`GitHub GraphQL: ${errors[0].message}`)
+    return data
+  }
+  return { api, list, text, graphql }
 }

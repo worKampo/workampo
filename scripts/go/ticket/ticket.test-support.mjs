@@ -38,8 +38,10 @@ export function world({
     clean: (number) => calls.push(`clean ${number}`),
     ...{ commitNothing: () => commits++, prErrors: () => prErrors.shift() },
     committedSteps: () => steps,
+    ownCommit: (sha) => ['1b69b8e2'].find((own) => own === sha),
     push: () => calls.push('push') && `sha${commits}`,
     checkout: (branch) => calls.push(`branch ${branch}`),
+    ...more.folder,
   }
   const opened = []
   const pr = { number: 50, title: 'feat: x', merged: false }
@@ -63,6 +65,10 @@ export function world({
     deploys: async () => [{ head_sha: 'merged', ...(deploys.shift() ?? deploy('success')) }],
     retryDeploy: async () => calls.push('retry deploy') > 0,
     close: async (number) => calls.push(`close ${number}`),
+    reply: async ({ id, body }) => calls.push(`reply ${id} ${body}`),
+    threads: async () => onCode.map(({ id }) => ({ id: `t${id}`, isResolved: false, comment: id })),
+    resolveThread: async (id) => calls.push(`resolve ${id}`),
+    ...more.github,
   }
   const gh = new Proxy(answers, { get: (all, name) => all[name] ?? (async () => []) })
   const usual = {
