@@ -373,8 +373,7 @@ Example: Una unidad de otra empresa responde 404
 
 #### Una empresa tiene un límite de cambios seguidos en su estructura: crear, renombrar, cambiar el tipo, mover, desactivar y reactivar unidades cuentan juntos, los haga quien los haga
 
-- Holgado: montar a mano una estructura grande no lo alcanza. El valor es de cada entorno, el mismo para todas las
-- áreas de la empresa; cada área lleva su propia cuenta, así que una no frena a otra. Hoy la estructura es la única.
+- Holgado: montar a mano una estructura grande no lo alcanza. El valor es de cada entorno, el mismo para todas las áreas de la empresa; cada área lleva su propia cuenta, así que una no frena a otra. Hoy la estructura es la única.
 - Se cuenta justo antes de escribir: dos peticiones iguales a la vez pueden contar las dos, aunque solo una cambie algo.
 
 Último ticket: #75
