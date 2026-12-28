@@ -5,7 +5,7 @@ For whoever reviews a ticket without having seen it being made: the agent `pnpm 
 ## The review of a ticket
 
 1. Read the ticket, its plan and the whole diff. The plan says what was risky: check that what was built solves it.
-2. Look for what would really fail: open the code around the change, and run its tests or a small one of your own when in doubt.
+2. Look for what would really fail: open the code around the change, and run its tests or a small one of your own when in doubt. In a browser, only the journeys of what changed (`pnpm e2e -- --grep "<name>"`), never the whole suite: the CI runs them all.
 3. If the change touches access, permissions, sessions, data between companies, migrations, payments or content that a company writes and others see, go through the [security list](#security) too.
 4. If it changes a screen, compare it with the prototype: `pnpm dev --agent` and `pnpm screens` ([AGENTS.md](../../AGENTS.md#a-ticket)).
 5. Write the result in `.work/<number>/review.md`, one line per problem, in Spanish, with the file, what happens and when. Change no code.

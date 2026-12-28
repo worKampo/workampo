@@ -17,7 +17,7 @@ A ticket is a GitHub issue of `worKampo/workampo`. The person opens a console an
 | `pnpm issue`                                         | Creates, edits, comments, orders and blocks tickets, as the App                                          |
 | `pnpm prototype`                                     | The approved screens, on port 8770                                                                       |
 
-`pnpm go` gives the ticket, runs the agent, opens the PR, asks for the reviews, merges with the CI green, checks staging and closes the ticket. The agent only builds. Publishing to production is the person's.
+`pnpm go` gives the ticket, runs the agent, opens the PR, asks for the reviews, merges with the CI green, checks staging, closes the ticket and tells the person on GitHub, also when it stops, without waiting for them. The agent only builds. Publishing to production is the person's.
 
 There are two folders: the main one, always a clean `master`, and `ticket`, the only one where anything is built.
 
@@ -30,13 +30,23 @@ For the agent `pnpm go` starts. The branch is ready and everything temporary goe
 1. **Read** `.work/<number>/issue.md`, its screen in the prototype and the code it touches. The living spec of its domain is in [modules/_core/docs](modules/_core/docs/README.md). Then say in `.work/<number>/about.md`, in two or three sentences with no technical words, what people will be able to do and what stays out: the console shows it.
 2. **Stop and plan**, before any code, in `.work/<number>/plan.md`: two or three lines on how and what to watch, then 3 to 8 steps, `- [ ] text`. Each step is something finished that works, with its commit. Only building goes in it: the review, the PR and the merge are the program's. Over 8 steps, the ticket is too big: do the first piece that can already be used and create the rest with `pnpm issue create --rest-of <number> --title "…" --body-file <file>`, never split by layers.
 3. **Build** each step, write its line in the diary and commit it, with a last line `Step: 2`, or `Step: 2, 3` if they were done together: `pnpm go` marks it in the plan, never you, and without that line, or nothing new in the diary, the commit is refused. Test the business rules, the permissions and the bugs fixed, not every detail. A change of behaviour updates its living spec in the same branch.
-4. **Check** the tests of what you touched. If there is a screen, look at it once beside the prototype: `pnpm dev --agent` starts your own server (`agent.localhost:8790`), and `pnpm screens` takes the pictures.
+4. **Check** the tests of what you touched. In a browser, only the journeys of what changed, never the whole suite: the computer cannot take it, and the CI runs them all. If there is a screen, look at it once beside the prototype: `pnpm dev --agent` starts your own server (`agent.localhost:8790`), and `pnpm screens` takes the pictures.
 5. **Write** `.work/<number>/pr.md`, always like this; the ticket's number is added for you:
 
 ```
 feat(companies): accept an invitation with several accesses
 
 What changes, in a few lines.
+```
+
+And `.work/<number>/try.md`, in Spanish: `pnpm go` sends it to the person, with a notice, when the ticket works in staging. The first line is the path of the screen, or «Sin pantalla que probar» and why. Then what can be done now, two or three things to look at, from the ticket's examples, and the decisions (`◆`) that are noticed when using it. Staging does not have the data of the examples: say how to get there, never name them as if they were there.
+
+```
+/companies
+
+Ya se puede aceptar una invitación con varios accesos.
+- Invita a otra cuenta tuya con dos accesos y acéptala: entra con los dos
+◆ La invitación vale aunque quien la envió ya no esté
 ```
 
 **Titles**, the same in a commit and in a PR: `type(area): what changes`, in English, 72 characters at most, in lower case after the colon (`API` and names keep their capitals), with no full stop.
@@ -68,19 +78,18 @@ Write plain commands, one at a time: you are already in the folder, so no `cd`, 
 - What has already gone wrong: [learnings](docs/learnings.md).
 - Why things are as they are: [decisions](docs/adr/README.md). Before planning, look at that index and read only those of the topic you touch: they are in force. If the ticket clashes with one, keep to it and note it with `◆`. A new one, or changing one, needs the person's yes.
 
-| Command                                                | What                                                    |
-| ------------------------------------------------------ | ------------------------------------------------------- |
-| `pnpm --filter @workampo/core exec vitest run <path>`  | Some tests of the core; the same with another package   |
-| `pnpm exec turbo run test --filter=...[origin/master]` | The tests of what the branch touches                    |
-| `pnpm e2e -- --grep "<name>"`                          | Journeys in a real browser                              |
-| `pnpm check:repo`                                      | The rules of the repo that are not types nor lint       |
-| `pnpm check:ci`                                        | Everything the CI checks, slow: normally the CI does it |
+| Command                                                | What                                                   |
+| ------------------------------------------------------ | ------------------------------------------------------ |
+| `pnpm --filter @workampo/core exec vitest run <path>`  | Some tests of the core; the same with another package  |
+| `pnpm exec turbo run test --filter=...[origin/master]` | The tests of what the branch touches                   |
+| `pnpm e2e -- --grep "<name>"`                          | Journeys in a real browser, always with their name     |
+| `pnpm check:repo`                                      | The rules of the repo; `pnpm go` runs it before the PR |
 
 Each commit checks secrets, the author, format and types by itself, and is never skipped with `--no-verify`. It also adds `Refs: #<ticket>` and never closes the ticket: `pnpm go` does, once it works in staging, and then deletes all its temporary files.
 
 ## Languages
 
-Code, comments, commits, PR titles, tests and decisions in English. Talking with the person, `about.md`, the plan, the diary and the living specs, in Spanish, plain and short.
+Code, comments, commits, PR titles, tests and decisions in English. Talking with the person, `about.md`, `try.md`, the plan, the diary and the living specs, in Spanish, plain and short.
 
 ## Never
 

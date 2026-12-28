@@ -1,8 +1,8 @@
 // The review of CodeRabbit or Sourcery: a free extra, waited for a while and never a reason to stop.
 import { isFixEntry, textOf } from '../go.diary.mjs'
+import { pushChecked } from '../rules/rules.mjs'
 import { externalReview } from '../ticket/ticket.pr.mjs'
 import { answersPrompt } from '../ticket/ticket.prompts.mjs'
-import { pushChecked } from '../ticket/ticket.repo.mjs'
 import { fix, say } from '../ticket/ticket.work.mjs'
 import { ANSWERS, answersText, parseAnswers } from './external.answers.mjs'
 import { replyToAll } from './external.reply.mjs'

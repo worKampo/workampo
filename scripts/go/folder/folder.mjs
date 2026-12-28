@@ -15,9 +15,9 @@ import { appToken } from '../../github/client.mjs'
 import { cleanEnv } from '../agent/agent.mjs'
 import { OWN_FILES } from '../go.place.mjs'
 import { createPush } from '../push/push.mjs'
+import { repoErrors } from '../rules/rules.check.mjs'
 import { committedSteps } from '../steps/steps.mjs'
 import { isNetwork } from '../ticket/ticket.errors.mjs'
-import { repoErrors } from './folder.check.mjs'
 
 // Outside .work: what the browser tests leave, and the data and the log of the agent's server.
 const TEMPORARY = [

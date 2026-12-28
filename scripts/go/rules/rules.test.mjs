@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { world } from './ticket.test-support.mjs'
+import { world } from '../ticket/ticket.test-support.mjs'
 
 const LONG = 'a.test.mjs: 401 lines, more than 400'
 

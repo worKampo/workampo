@@ -1,9 +1,9 @@
 // From an open PR to its merge working in staging.
 import { attendExternal } from '../external/external.mjs'
 import { unreviewedText } from '../external/external.wait.mjs'
+import { pushChecked } from '../rules/rules.mjs'
 import { queueStop, Stop, tellTrouble } from './ticket.errors.mjs'
 import { ciVerdict, failureLog, waitText } from './ticket.pr.mjs'
-import { pushChecked } from './ticket.repo.mjs'
 import { fix, MINUTE, say, TRIES } from './ticket.work.mjs'
 
 /** The branch with master inside, right and in GitHub: a PR that is behind can neither run CI nor merge. */

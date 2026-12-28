@@ -122,6 +122,10 @@ How a ticket will be done and its 3 to 8 steps, written before any code; `pnpm g
 
 What was finished in a ticket, what was decided without the person (◆), what was found and fixed (✓ Corregido), what fails now (✗) and what only the person can unblock (■), with its times. GitHub: one comment of the ticket. Spanish: diario. [ADR-0108](adr/0108-tickets-from-the-console.md).
 
+### notice
+
+What tells the person that a ticket works in staging, with what to try and where, or that it has stopped, and why. One for each thing. GitHub: a new comment of the ticket that mentions them. Spanish: aviso. [ADR-0108](adr/0108-tickets-from-the-console.md).
+
 ### intervention
 
 A time the person had to step in: a stop with ■, or a ticket started again after it stopped. The aim is zero. Spanish: intervención. [ADR-0108](adr/0108-tickets-from-the-console.md).

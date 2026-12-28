@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { failures, repoErrors } from './folder.check.mjs'
+import { failures, repoErrors } from './rules.check.mjs'
 
 test('the rules of the repo say nothing when they pass, and what fails when they do not', async () => {
   const dir = import.meta.dirname

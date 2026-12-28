@@ -1,6 +1,6 @@
 // The rules of the repo, passed before anything that the CI would check is uploaded.
-import { Stop } from './ticket.errors.mjs'
-import { fix, push, TRIES } from './ticket.work.mjs'
+import { Stop } from '../ticket/ticket.errors.mjs'
+import { fix, push, TRIES } from '../ticket/ticket.work.mjs'
 
 /** The agent fixes what fails. One that it sees nothing wrong in is left for the CI to say. */
 async function checkRepo(job) {
