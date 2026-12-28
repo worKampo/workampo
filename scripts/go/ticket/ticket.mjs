@@ -142,9 +142,10 @@ async function drive(job) {
 
 /** { outcome: 'done' | 'skipped' | 'broken', why, decisions, interventions, rest } */
 export async function doTicket(context) {
-  const { ticket, folder, gh, view } = context
+  const { ticket, folder, gh, view, place } = context
   const prd = await gh.prd(ticket.number)
-  view.gap()
+  if (place?.all > 1) view.ruler(`${place.at} de ${place.all}`)
+  else view.gap()
   view.title(`T#${ticket.number} · ${ticket.title}`)
   view.log(`${[prd && `PRD #${prd.number} ${prd.title}`, ticket.url].filter(Boolean).join(' · ')}`)
   view.gap()

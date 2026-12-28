@@ -54,7 +54,7 @@ function createIntro({ files, view, count }) {
       shown[title] = true
       view.gap()
       view.title(title)
-      view.log(text)
+      view.log(text.replace(/\n\s*\n\s*\n/g, '\n\n'))
       view.gap()
     }
     block('De qué trata', files.read('about.md').trim())

@@ -60,3 +60,15 @@ export function nextTicket(tickets, skipped = new Map()) {
   const next = open.find((_, i) => !skips[i].why) ?? null
   return { next, skips: skips.filter((s) => s.why) }
 }
+
+/** How many of them will be done, also those that only wait for another of the queue. */
+export function countPlanned(tickets, skipped) {
+  let left = tickets
+  for (let count = 0; ; count++) {
+    const { next } = nextTicket(left, skipped)
+    if (!next) return count
+    left = left
+      .filter((t) => t !== next)
+      .map((t) => ({ ...t, blockedBy: t.blockedBy.filter((n) => n !== next.number) }))
+  }
+}

@@ -11,6 +11,7 @@ import { createConsole } from './go.console.mjs'
 import { parseComment, withMark } from './go.diary.mjs'
 import { createGitHub } from './go.github.mjs'
 import * as queue from './go.queue.mjs'
+import { summarize } from './go.summary.mjs'
 import { shortError } from './ticket/ticket.errors.mjs'
 import { doTicket } from './ticket/ticket.mjs'
 
@@ -31,10 +32,8 @@ export async function pastResults({ request, gh }) {
   return (await Promise.all(past)).flat()
 }
 
-/** Does the tickets of a request until none can be done: { results, skips, isBroken }. */
-export async function runQueue({ request, gh, start, past = [], onChange = () => {} }) {
+async function doTickets({ request, gh, start, results, onChange = () => {} }) {
   const skipped = new Map()
-  const results = [...past]
   for (;;) {
     const done = results.filter((r) => r.outcome === 'done').map((r) => r.number)
     const isLeft = (number) => !done.includes(number)
@@ -44,7 +43,12 @@ export async function runQueue({ request, gh, start, past = [], onChange = () =>
       .map((t) => ({ ...t, blockedBy: t.blockedBy.filter(isLeft) }))
     const { next, skips } = queue.nextTicket(tickets, skipped)
     if (!next) return { results, skips, isBroken: false }
-    const result = await start({ ticket: next, decisions: results.flatMap((r) => r.decisions) })
+    const place = {
+      at: results.length + 1,
+      all: results.length + queue.countPlanned(tickets, skipped),
+    }
+    const decisions = results.flatMap((r) => r.decisions)
+    const result = await start({ ticket: next, decisions, place })
     results.push({ number: next.number, ...result })
     if (result.rest) {
       request = queue.insertAfter(request, { ticket: next.number, rest: result.rest })
@@ -55,15 +59,16 @@ export async function runQueue({ request, gh, start, past = [], onChange = () =>
   }
 }
 
-function summarize({ results, skips, isBroken }) {
-  log('\nResumen')
-  for (const r of results) {
-    log(`${r.outcome === 'done' ? '✓' : '■'} #${r.number} · ${r.interventions} intervenciones`)
-    if (r.why) log(`  ${r.why}`)
-    for (const decision of r.decisions) view.entry(decision)
-  }
-  for (const { number, why } of skips) log(`  #${number} sin hacer: ${why}`)
-  if (isBroken) log('\nLa cola se para aquí. Cuando esté resuelto: pnpm go')
+/**
+ * Does the tickets of a request until none can be done: { results, skips, isBroken, failure }.
+ * `failure` is what cut it, so that what was done until then is told all the same.
+ */
+export async function runQueue({ past = [], ...queued }) {
+  const results = [...past]
+  return doTickets({ ...queued, results }).catch((error) => ({
+    ...{ results, skips: [], isBroken: false },
+    failure: shortError(error),
+  }))
 }
 
 // Two consoles never work at once. The mark of one that died is not alive, or not fresh.
@@ -94,7 +99,7 @@ async function tidy({ gh, folder }) {
   const numbers = names.filter((name) => /^\d+$/.test(name))
   for (const number of numbers) if (await gh.isClosed(number)) folder.clean(number)
   const others = names.length - numbers.length
-  if (others) log(`En .work hay ${others} cosas que no son de un ticket: no las toco.`)
+  if (others) view.entry(`! En .work hay ${others} cosas que no son de un ticket: no las toco`)
 }
 
 async function main() {
@@ -112,6 +117,8 @@ async function main() {
   const { request, isResumed } = chooseRequest({ argv: process.argv.slice(2), path })
   const save = (asked) => writeFileSync(path, queue.writeQueue(asked))
   save(request)
+  const startedAt = Date.now()
+  view.header(`${config.brand} · flujo`)
   log(`${isResumed ? 'Sigo con' : 'Empiezo'} ${queue.nameOf(request)}`)
 
   const dir = workspaceFolder('ticket', { config, io })
@@ -128,7 +135,8 @@ async function main() {
       view.phase(null)
       if (agentPid) killTree(agentPid)
       stopAgentServer(dir)
-      log('\nParado. Para seguir donde estaba: pnpm go')
+      view.gap()
+      log('Parado. Para seguir donde estaba: pnpm go')
       process.exit(130)
     })
   const agent = (prompt) =>
@@ -136,17 +144,18 @@ async function main() {
       agentPid = null
     })
   const [last] = await gh.deploys()
-  if (last?.conclusion === 'failure') log('Ojo: el último despliegue a staging falló.')
+  if (last?.conclusion === 'failure') view.entry('! El último despliegue a staging falló')
 
   await tidy({ gh, folder })
   stopAgentServer(dir)
   const context = { gh, folder, runAgent: agent, view, sleep, now: () => new Date() }
   const start = (what) => doTicket({ ...context, ...what }).finally(() => stopAgentServer(dir))
   const past = await pastResults({ request, gh })
-  for (const { number } of past) log(`✓ #${number} hecho`)
+  for (const { number } of past) view.entry(`✓ #${number} hecho`)
   const end = await runQueue({ request, gh, start, past, onChange: save })
-  summarize(end)
-  if (end.results.every((r) => r.outcome === 'done')) rmSync(path)
+  summarize(view, { end, ms: Date.now() - startedAt })
+  if (end.failure) process.exitCode = 1
+  else if (end.results.every((r) => r.outcome === 'done')) rmSync(path)
 }
 
 if (import.meta.main)

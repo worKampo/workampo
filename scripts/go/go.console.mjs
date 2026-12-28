@@ -8,6 +8,15 @@ const GREY = 90
 const BOLD = 1
 const QUIET = 5 * 60_000
 const TURN = 100
+// Always short: one as wide as the console would break when it is made narrower.
+const RULER = '─'.repeat(12)
+
+const timeOf = (date) => date.toTimeString().slice(0, 5)
+/** lunes 28 dic 2026 */
+const dayOf = (date) => {
+  const how = { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }
+  return date.toLocaleDateString('es', how).replace(/,| de/g, '')
+}
 
 /** 3 · 3 y 4 · 3, 4 y 5 */
 const listed = (numbers) =>
@@ -24,6 +33,7 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
   // nor one above the grey line.
   let isFirst = true
   let isApart = false
+  let day = null
   // A console that fails to paint never stops the work.
   out.on?.('error', () => {})
   const write = (text) => {
@@ -44,6 +54,12 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
     draw()
   }
   const note = (text) => print(paint(text, GREY))
+  /** Before a line with its time: the new date, when the day has changed since the last one. */
+  const dated = () => {
+    const today = dayOf(new Date(now()))
+    if (day && day !== today) note(today)
+    day = today
+  }
   const tick = () => {
     if (out.isTTY) {
       line.turn()
@@ -68,6 +84,18 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
     gap() {
       isApart = true
     },
+    /** How a run begins. */
+    header(text) {
+      const date = new Date(now())
+      day = dayOf(date)
+      print(`${paint(text, BOLD)}   ${paint(`${day}, ${timeOf(date)}`, GREY)}`)
+    },
+    /** What goes between a ticket and the next. */
+    ruler(text) {
+      isApart = true
+      dated()
+      note(`${RULER} ${text} · ${timeOf(new Date(now()))}`)
+    },
     title: (text) => print(paint(text, BOLD)),
     /** A line of the ticket: only its icon has colour, so the text reads on any background. */
     entry(entry) {
@@ -76,6 +104,7 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
       const strong = text
         .replace(/^ DECISIÓN/, (word) => paint(word, BOLD))
         .replace(/(?<=^ Paso \d+ de \d+: ).*/, (title) => paint(title, BOLD))
+      if (time) dated()
       const indent = `\n${' '.repeat(time.length)}`
       print(`${time}${color ? paint(mark, color) : mark}${strong.replaceAll('\n', indent)}`)
     },
