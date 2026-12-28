@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { conventionErrors } from '../conventions.mjs'
 import { srcLayoutErrors } from '../structure-rules/structure-rules.mjs'
 import { specDomains } from './spec-rules.mjs'
 
@@ -25,4 +26,17 @@ test('a code folder is valid with the name of a folder of specs, not with the na
   assert.deepEqual(layout('companies'), [])
   assert.equal(layout('members').length, 1)
   assert.equal(layout('helpers').length, 1)
+})
+
+test('a spec holds 500 lines at most, alone or in a folder; other docs have no limit', () => {
+  const errors = (path, lines) =>
+    conventionErrors({ files: [path], read: () => 'x\n'.repeat(lines), domains: [] })
+  const members = 'modules/_core/docs/companies/members.md'
+
+  assert.deepEqual(errors(members, 500), [])
+  assert.deepEqual(errors(members, 501), [
+    `${members}: 501 lines, more than 500; split it by topic`,
+  ])
+  assert.equal(errors('modules/_core/docs/access.md', 501).length, 1)
+  assert.deepEqual(errors('docs/learnings.md', 501), [])
 })

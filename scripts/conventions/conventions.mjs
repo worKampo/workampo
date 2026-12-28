@@ -33,7 +33,7 @@ import {
   selfImportErrors,
 } from './package-rules/package-rules.mjs'
 import { pieceFolderErrors } from './piece-folders/piece-folders.mjs'
-import { specDomains } from './spec-rules/spec-rules.mjs'
+import { isSpec, specDomains, specLengthErrors } from './spec-rules/spec-rules.mjs'
 import {
   hookMirrorErrors,
   layerFolderErrors,
@@ -79,6 +79,7 @@ export function conventionErrors({ files, read, domains, pluralTables = [] }) {
     ...files
       .filter(isHtmlStripScope)
       .flatMap((path) => htmlStripErrors({ path, text: read(path) })),
+    ...files.filter(isSpec).flatMap((path) => specLengthErrors({ path, text: read(path) })),
     ...scanned.flatMap((path) => {
       const text = read(path)
 
