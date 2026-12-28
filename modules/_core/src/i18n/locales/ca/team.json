@@ -90,6 +90,22 @@
     "give_menu": "Dona accés…",
     "out_of_view": "{{name}} ja no coincideix amb els filtres: continua a la llista fins que canviïs la vista."
   },
+  "removal": {
+    "menu": "Treu de l'empresa…",
+    "ask": "Treu {{name}}…",
+    "outside": "Té accessos fora de la teva branca: treu-li els de la teva branca des d'Accessos.",
+    "title": "Vols treure {{name}}?",
+    "text": "{{name}} perd l'accés a {{company}} a l'instant. El seu compte i les seves altres empreses continuen igual. No es pot desfer: hauries de tornar a convidar {{name}}.",
+    "invitations_one": "{{name}} va enviar {{count}} invitació que continua pendent. Continua valent: revisa-la a Equip.",
+    "invitations_other": "{{name}} va enviar {{count}} invitacions que continuen pendents. Continuen valent: revisa-les a Equip.",
+    "word": "ELIMINAR",
+    "type_word": "Escriu {{word}} per confirmar",
+    "cancel": "Cancel·la",
+    "confirm": "Treu de l'empresa",
+    "done": "Has tret {{name}} de {{company}}",
+    "offline": "Sense connexió: no s'ha tret ningú. Torna-ho a provar.",
+    "gone": "No s'ha pogut treure {{name}}: ja no és a l'empresa o té accessos fora de la teva branca."
+  },
   "states": {
     "active": "Actiu",
     "suspended": "Desactivat",

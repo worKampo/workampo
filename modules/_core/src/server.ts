@@ -9,7 +9,7 @@ export { consumeCopies } from './server/use-cases/companies/copies/consume-copie
 export { reconcileCopies } from './server/use-cases/companies/copies/reconcile-copies/reconcile-copies.logic'
 export { purgeCreationRequests } from './server/use-cases/companies/creation/purge-creation-requests/purge-creation-requests.logic'
 export { CompaniesError } from './server/use-cases/companies/errors'
-export { finishRemovals } from './server/use-cases/companies/members/remove-member/finish-removals.logic'
+export { finishRemovals } from './server/use-cases/companies/members/finish-removals/finish-removals.logic'
 export { requireMember } from './server/use-cases/companies/require-member.middleware'
 export { coreApi } from './server/use-cases/contract'
 export { type AppEnv, parseCoreEnv } from './server/use-cases/env'

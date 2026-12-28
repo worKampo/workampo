@@ -16,8 +16,8 @@ import {
   shardMemberWriteFails,
 } from '../_shared/members.test-support'
 import { northwindWithPeople } from '../_shared/northwind.test-support'
+import { removeMember, removePerson } from '../remove-member/remove-member.logic'
 import { finishRemovals } from './finish-removals.logic'
-import { removeMember, removePerson } from './remove-member.logic'
 
 // Ticket #414 (E2b): what the daily cron does with the removals left halfway.
 

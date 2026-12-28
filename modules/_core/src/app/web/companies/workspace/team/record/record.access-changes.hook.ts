@@ -8,6 +8,7 @@ import {
 import type { Member } from '#app/use-cases/companies/members/person-summary/person-summary.record.hook'
 import { useUnits } from '#app/use-cases/companies/units/list-units/list-units.hook'
 import type { SavedChange } from '../../_shared/saved-field/saved-field.hook'
+import { firstName } from '../_shared/first-name'
 import { unitPath } from '../_shared/unit-path/unit-path'
 import type { AccessEditing } from './access-line/access-line.types'
 import type { Access } from './access-notes/access-notes'
@@ -30,8 +31,6 @@ const REASONS = [
   'api:errors.too_many_changes',
 ] as const
 
-const firstWord = (text: string) => text.trim().split(/\s+/)[0] ?? text
-
 // What changing the accesses of a person sends and says: each one is saved at once, and its toast names who and where.
 export function useAccessChanges({
   slug,
@@ -45,7 +44,7 @@ export function useAccessChanges({
   const { t } = useTranslation(['team', 'companies', 'api'])
   const units = useUnits(slug).data?.items ?? []
   const { mutateAsync } = useAccessChange({ slug, userId: member.userId })
-  const name = firstWord(member.name || member.email)
+  const name = firstName(member)
   const roleName = (roleKey: string) =>
     t(`companies:shell.roles.${roleKey}`, { defaultValue: roleKey })
   const placeOf = (unit: Access['unit']) =>

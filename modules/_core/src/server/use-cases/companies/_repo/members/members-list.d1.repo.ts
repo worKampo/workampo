@@ -1,7 +1,7 @@
 import type { ListQuery } from '@workampo/protocol/list-query'
 import { foldedColumn, foldedText } from '@workampo/server/db/d1-fold-sql'
 import { listOrderBy, listSearch } from '@workampo/server/db/d1-list-sql'
-import { and, count, eq, inArray, isNotNull, ne, type SQL, sql } from 'drizzle-orm'
+import { and, count, eq, inArray, isNotNull, ne, sql } from 'drizzle-orm'
 import { unionAll } from 'drizzle-orm/sqlite-core'
 import {
   MEMBER_ROLES,
@@ -12,13 +12,7 @@ import {
 import { assignments, members, units } from '#server/db/schema/shard.d1'
 import { invitationAccesses, invitations } from '#server/db/schema/shard-invitations.d1'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
-
-// One bound value whatever how many: D1 takes at most 100 per query.
-const listOf = (values: readonly string[]) => sql`json_each(${JSON.stringify(values)})`
-
-// Whether `path` is one of these paths or inside one of them.
-const insideAny = (path: SQL | typeof units.path, paths: readonly string[]) =>
-  sql`EXISTS (SELECT 1 FROM ${listOf(paths)} AS top WHERE substr(${path}, 1, length(top.value)) = top.value)`
+import { insideAny, listOf } from './_shared/inside-any-sql'
 
 const NONE = sql<string | null>`NULL`
 

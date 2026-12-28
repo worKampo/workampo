@@ -90,6 +90,22 @@
     "give_menu": "Give access…",
     "out_of_view": "{{name}} no longer matches the filters: they stay in the list until you change the view."
   },
+  "removal": {
+    "menu": "Remove from the company…",
+    "ask": "Remove {{name}}…",
+    "outside": "They have accesses outside your branch: remove the ones in your branch from Accesses.",
+    "title": "Remove {{name}}?",
+    "text": "{{name}} loses access to {{company}} at once. Their account and their other companies stay the same. This cannot be undone: you would have to invite {{name}} again.",
+    "invitations_one": "{{name}} sent {{count}} invitation that is still pending. It still works: check it in Team.",
+    "invitations_other": "{{name}} sent {{count}} invitations that are still pending. They still work: check them in Team.",
+    "word": "DELETE",
+    "type_word": "Type {{word}} to confirm",
+    "cancel": "Cancel",
+    "confirm": "Remove from the company",
+    "done": "You removed {{name}} from {{company}}",
+    "offline": "You are offline: nobody was removed. Try again.",
+    "gone": "{{name}} could not be removed: they are no longer in the company or have accesses outside your branch."
+  },
   "states": {
     "active": "Active",
     "suspended": "Deactivated",

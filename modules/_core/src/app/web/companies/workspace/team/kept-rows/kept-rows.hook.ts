@@ -8,7 +8,8 @@ const NONE: MemberRow[] = []
 const NO_STAYS: Stay[] = []
 
 // The invitations just created or renewed stay in sight whatever the page, the search or the filters say, until any of
-// them changes (`queryKey`); one that is cancelled folds away. A person whose accesses change stays where they are.
+// them changes (`queryKey`). A person whose accesses change stays where they are. One cancelled, or a person removed,
+// folds away.
 export function useKeptRows(queryKey: string, items: MemberRow[]) {
   const { kept, keep, remove, removing } = useListKeep(queryKey)
   const [held, setHeld] = useState({ queryKey, added: NONE, stays: NO_STAYS })
@@ -48,7 +49,11 @@ export function useKeptRows(queryKey: string, items: MemberRow[]) {
     mark: (id: string) => keep({ changed: [id] }),
     release: (id: string) => setStays((last) => last.filter(({ row }) => row.id !== id)),
     drop(id: string) {
-      setHeld((last) => ({ ...last, added: last.added.filter((row) => row.id !== id) }))
+      setHeld((last) => ({
+        ...last,
+        added: last.added.filter((row) => row.id !== id),
+        stays: last.stays.filter(({ row }) => row.id !== id),
+      }))
       remove([id])
     },
   }

@@ -56,6 +56,18 @@
     "give_menu": "In the menu of a row: it opens the person's record with that block open.",
     "out_of_view": "In a toast, after what was done and a full stop: the row is still shown although the filters would leave it out."
   },
+  "removal": {
+    "_screen": "Removing a person from the company: the end of their record and the question it opens. {{name}} is their first name, except in the title and in `done`, where it is whole.",
+    "menu": "In the menu of a row: it opens the person's record with the question over it.",
+    "ask": "The button at the end of the record: it opens the question.",
+    "outside": "In place of that button, for whoever manages only some units; «Accesos» is a tab of the record.",
+    "invitations_one": "A notice in the question: invitations this person sent and nobody has used yet.",
+    "word": "What has to be typed to confirm, in capitals: one word, easy to type.",
+    "confirm": "The button that removes them.",
+    "done": "A toast.",
+    "offline": "A toast.",
+    "gone": "A toast."
+  },
   "states": {
     "_screen": "What a person or an invitation is in now: a small badge in the list and in the records.",
     "suspended": "Someone who is in the company and cannot sign in to it.",

@@ -2,7 +2,7 @@ import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { accessTargetRepo } from '../../_repo/members/access-target.d1.repo'
 import { membershipWritesRepo } from '../../_repo/members/membership-writes.d1.repo'
 import { shardMemberWritesRepo } from '../../_repo/members/shard-member-writes.d1.repo'
-import { cleanUp, OWNER, reportUnfinished } from './remove-member.logic'
+import { cleanUp, OWNER, reportUnfinished } from '../remove-member/remove-member.logic'
 
 // A removal younger than this may still be under way in its own request.
 const UNDER_WAY_MS = 10 * 60 * 1000

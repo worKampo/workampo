@@ -1,14 +1,20 @@
 import type { ListState } from '@workampo/ui/data'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { UnitRow } from '#app/use-cases/companies/units/units.types'
 import { useRouteDrawer } from '../../../_shared/drawer/route-drawer/route-drawer'
+import { useToast } from '../../../_shared/toast/toast'
+import { pageTitle } from '../_shared/page-title-focus/page-title-focus'
+import { nameBesideRow } from './_shared/row-focus'
 import { matchesRow } from './_shared/row-match/row-match'
 import type { useKeptRows } from './kept-rows/kept-rows.hook'
 import { strongestFirst } from './record/access-notes/access-notes'
 import type { RowChange } from './record/record.access-changes.hook'
 
-// What the page does with people: it opens their record, also to give them an access, and one whose accesses change stays
-// where they are in the list until it asks for something else.
+// What a record is opened for, when it is not to read it.
+export type RecordTask = 'give' | 'remove'
+
+// What the page does with people: it opens their record, also to give them an access or to remove them, and one whose
+// accesses change stays where they are in the list until it asks for something else.
 export function useTeamPeople({
   state,
   units,
@@ -16,10 +22,24 @@ export function useTeamPeople({
 }: {
   state: ListState
   units: UnitRow[]
-  kept: Pick<ReturnType<typeof useKeptRows>, 'hold' | 'settle' | 'mark' | 'release'>
+  kept: Pick<ReturnType<typeof useKeptRows>, 'hold' | 'settle' | 'mark' | 'release' | 'drop'>
 }) {
   const record = useRouteDrawer('member')
-  const [givenTo, setGivenTo] = useState<string | null>(null)
+  const toast = useToast()
+  const [opened, setOpened] = useState<{ id: string; task: RecordTask } | null>(null)
+  const [removed, setRemoved] = useState<{
+    id: string
+    text: string
+    beside: HTMLElement | null
+  } | null>(null)
+  // Once their record is gone: it gives the focus back to the row that goes, and a toast raised inside it is lost with it.
+  useEffect(() => {
+    if (removed === null || record.value === removed.id) return
+    toast({ tone: 'success', text: removed.text })
+    const { beside } = removed
+    ;(beside?.isConnected ? beside : pageTitle())?.focus()
+    setRemoved(null)
+  }, [removed, record.value, toast])
 
   function startChange(id: string): RowChange {
     const row = kept.hold(id)
@@ -48,16 +68,26 @@ export function useTeamPeople({
 
   return {
     open(id: string) {
-      setGivenTo(null)
+      setOpened(null)
       record.open(id)
     },
     // «Dar acceso…»: their record, on its accesses and with the block open.
     give(id: string) {
-      setGivenTo(id)
+      setOpened({ id, task: 'give' })
       record.open(id, 'access')
     },
-    isGiving: (id: string) => givenTo === id,
+    // «Quitar de la empresa…»: their record, with the question over it.
+    askRemoval(id: string) {
+      setOpened({ id, task: 'remove' })
+      record.open(id)
+    },
+    taskOf: (id: string) => (opened?.id === id ? opened.task : undefined),
     startChange: (id: string) => () => startChange(id),
+    removed: (id: string) => (text: string) => {
+      setRemoved({ id, text, beside: nameBesideRow(id) })
+      kept.drop(id)
+      record.close()
+    },
     lost() {
       if (record.value !== undefined) kept.release(record.value)
       record.close()

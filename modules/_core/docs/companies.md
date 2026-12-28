@@ -1549,11 +1549,12 @@ Rule: Quien gestiona todos los accesos de una persona la quita de la empresa: qu
 # `core.members.remove`, con el tope de cambios por empresa. Nadie se quita a sí mismo (403 `companies.access_own`) ni quita al Propietario (403 `companies.access_owner`). Con algún acceso fuera de mi rama, 404, igual que quien no existe. A quien no tiene ningún acceso la quita quien administra toda la empresa.
 # Si la limpieza falla, se repite una vez en la misma petición. Si vuelve a fallar, la persona ya está fuera igualmente y quien la quita no ve ningún error: la termina el cron diario, dos personas en cada pasada, elegidas al azar entre las que llevan más de 10 minutos saliendo.
 # Queda en el historial como «Quitó de la empresa», con los accesos que pierde. No tiene «Deshacer»: se la vuelve a invitar. Las invitaciones que envió no cambian: son de la empresa.
+# Se hace desde el botón «Quitar a Ana…», al final de la pestaña «Ficha», o desde «Quitar de la empresa…» en el menú de su fila, que abre su ficha con la pregunta. La pregunta dice lo que pasa y pide escribir ELIMINAR, en mayúsculas (DELETE en inglés); el botón «Quitar de la empresa» no se puede pulsar antes. Al quitarla se cierra la ficha, la fila se pliega y sale «Has quitado a Ana Ruiz de Northwind Logistics». Sin conexión, la pregunta sigue abierta para volver a intentarlo. Si mientras tanto alguien la quitó o le dio un acceso fuera de mi rama, se cierra y lo dice.
 
   @id:companies-414-1
   Example: Quitar a una persona de la empresa
-    Given soy Administrador de toda la empresa
-    When quito a "Ana"
+    Given soy Administrador de toda la empresa y abro la ficha de "Ana"
+    When pulso "Quitar a Ana…", escribo ELIMINAR y confirmo con "Quitar de la empresa"
     Then "Ana" desaparece de Equipo y no queda ninguno de sus accesos
 
   @id:companies-414-12
@@ -1600,6 +1601,12 @@ Rule: Quien gestiona todos los accesos de una persona la quita de la empresa: qu
     Then el diálogo dice "Marc envió 1 invitación que sigue pendiente. Sigue valiendo: revísala en Equipo."
     And cuenta solo las que yo veo en Equipo
     And al quitarlo, esa invitación sigue en Equipo y se puede aceptar
+
+  @id:companies-414-11
+  Example: Sin invitaciones pendientes no dice nada de ellas
+    Given "Aisha" no tiene ninguna invitación pendiente sin caducar
+    When pulso "Quitar a Aisha…" en su ficha
+    Then el diálogo no dice nada de invitaciones
 
   @id:companies-414-8
   Example: A una persona quitada se la vuelve a invitar
@@ -1706,7 +1713,7 @@ Rule: Empresa › Equipo enseña a las personas con su acceso a quien puede verl
 @issue(#410)
 Rule: La ficha de una persona en Equipo dice sus accesos, y solo eso se cambia en ella
 # Cómo se cambian, en las reglas de dar, cambiar y quitar accesos (#413), más arriba; los del Propietario y los tuyos, en solo lectura.
-# Va en la dirección (`?member=`), con el email bajo el nombre y en pestañas (`&pane=`), que se conservan al abrir otra persona: «Ficha» (cuándo se unió y quién la invitó), «Accesos (N)», con los que yo veo («Dónde puede entrar y con qué rol.», los 5 primeros y «Ver N más»), e «Historial». Cada acceso dice la ruta de la unidad, sin la empresa y con su nombre en negrita («Sede Norte › **Almacén Norte**»), lo que abarca debajo y el rol a la derecha (en el móvil, debajo); igual en «Entrará con», la ficha de una invitación. «Invitado por» y las invitaciones, en las reglas de las invitaciones, más abajo.
+# Va en la dirección (`?member=`), con el email bajo el nombre y en pestañas (`&pane=`), que se conservan al abrir otra persona: «Ficha» (cuándo se unió, quién la invitó y, al final, el botón para quitarla de la empresa, #414), «Accesos (N)», con los que yo veo («Dónde puede entrar y con qué rol.», los 5 primeros y «Ver N más»), e «Historial». Cada acceso dice la ruta de la unidad, sin la empresa y con su nombre en negrita («Sede Norte › **Almacén Norte**»), lo que abarca debajo y el rol a la derecha (en el móvil, debajo); igual en «Entrará con», la ficha de una invitación. «Invitado por» y las invitaciones, en las reglas de las invitaciones, más abajo.
 
   @id:companies-410-4
   Example: Pulsar la fila abre la ficha, sin nada que editar

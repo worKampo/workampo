@@ -25,6 +25,7 @@ type Counts = MembersPage['counts'] | undefined
 type Handlers = {
   onOpen: (row: MemberRow) => void
   onGive: (row: MemberRow) => void
+  onRemove: (row: MemberRow) => void
   onRenew: (invited: Invited) => void
   onCancel: (invited: Invited) => void
   // The rows that stay chosen.
@@ -107,6 +108,7 @@ export function useTeamListConfig({
           <PersonRowMenu
             row={row}
             onGive={(person) => latest.current.onGive(person)}
+            onRemove={(person) => latest.current.onRemove(person)}
             onRenew={(invited) => latest.current.onRenew(invited)}
             onCancel={(invited) => latest.current.onCancel(invited)}
           />
