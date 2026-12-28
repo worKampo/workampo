@@ -58,8 +58,10 @@ test('E1: a step closes with its line, and the next begins after a blank one', a
     `Plan
 It is simple.
 
+Construcción
 [ ] 1. One
 [ ] 2. Two
+Entrega
 [ ] ${OWN.join('\n[ ] ')}
 
 16:24 ▶ Paso 1 de 5: One
@@ -99,7 +101,7 @@ test('E3: resumed, what is done is marked in the plan and the total is the same'
   await first.diary.sync()
   const again = await follow({ own: first.comment(), committed: [1] })
   const shown = again.read()
-  assert.match(shown, /\[✓\] 1\. One\n\[ \] 2\. Two\n\[ \] 3\. Revisión interna\n/)
+  assert.match(shown, /\[✓\] 1\. One\n\[ \] 2\. Two\nEntrega\n\[ \] 3\. Revisión interna\n/)
   assert.ok(shown.endsWith('\n\n16:24 ▶ Paso 2 de 5: Two\n'), shown)
   assert.doesNotMatch(shown, /\[✓\] Paso/)
   assert.match(again.comment(), /▶ Se retoma: 1 de 5 pasos/)
@@ -108,12 +110,15 @@ test('E3: resumed, what is done is marked in the plan and the total is the same'
 
 test('the comment has the whole count, and plan.md only the steps of the agent', async () => {
   const { comment, store } = await follow()
-  const lines = ['1. One', '2. Two', ...OWN].map((text) => `- [ ] ${text}`)
-  assert.ok(comment().includes(`It is simple.\n\n${lines.join('\n')}\n\n### Diario`), comment())
+  const group = (name, steps) => `**${name}**\n- [ ] ${steps.join('\n- [ ] ')}\n\n`
+  const groups = group('Construcción', ['1. One', '2. Two']) + group('Entrega', OWN)
+  assert.ok(comment().includes(`It is simple.\n\n${groups}### Diario`), comment())
   assert.equal(store.get('plan.md'), TWO)
   const { plan } = parseComment(comment())
   assert.equal(plan, 'It is simple.\n\n- [ ] 1. One\n- [ ] 2. Two')
-  // A plan from before the program had its steps stays whole.
+  // One from before the groups, and one from before the program had its steps.
+  const old = `- [x] 1. One\n- [ ] 2. Two\n- [ ] ${OWN.join('\n- [ ] ')}`
+  assert.equal(agentPlan(old), '- [x] 1. One\n- [ ] 2. Two')
   assert.equal(agentPlan('- [x] 1. One\n- [ ] 2. Two'), '- [x] 1. One\n- [ ] 2. Two')
 })
 
@@ -126,6 +131,21 @@ test('on a real console the icons of a step are cyan and its title is bold', asy
   const shown = read()
   assert.ok(shown.includes('\x1b[36m▷\x1b[0m Paso 3 de 5: \x1b[1mRevisión interna\x1b[0m\n'))
   assert.ok(shown.includes('\x1b[90m[\x1b[0m\x1b[32m✓\x1b[0m\x1b[90m] Pasos 1 y 2 de 5'))
+})
+
+test('the group that is not being done now is grey', async () => {
+  const first = await follow({ isTTY: true })
+  const building = first.read()
+  const steps = '\nConstrucción\n[ ] 1. One\n[ ] 2. Two\n\x1b[90mEntrega\n[ ] 3. '
+  assert.ok(building.includes(steps), building)
+  first.committed.push(1, 2)
+  first.diary.state.isBuilt = true
+  await first.diary.sync()
+  // Cut in the review and started again.
+  const again = await follow({ own: first.comment(), committed: [1, 2], isTTY: true })
+  const delivering = again.read()
+  const groups = '\x1b[90mConstrucción\n[✓] 1. One\n[✓] 2. Two\x1b[0m\nEntrega\n[ ] 3. '
+  assert.ok(delivering.includes(groups), delivering)
 })
 
 test('a fix after the merge is part of the last step', () => {

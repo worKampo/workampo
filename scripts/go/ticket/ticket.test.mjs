@@ -138,7 +138,10 @@ ${about}
 
 Plan
 It is simple.
+
+Construcción
 [✓] 1. Done
+Entrega
 [ ] 2. Revisión interna
 [ ] 3. PR: tests y comentarios, hasta fusionarla
 [ ] 4. Comprobar que funciona en staging
@@ -150,7 +153,7 @@ It is simple.
   const again = world({ own: first.comment() })
   again.store.set('about.md', about)
   await again.run()
-  assert.match(again.shown(), /De qué trata\n.*\n\nPlan\n.*\n\[✓\] 1. Done\n/)
+  assert.match(again.shown(), /De qué trata\n.*\n\nPlan\n.*\n\nConstrucción\n\[✓\] 1. Done\n/)
   assert.match(again.comment(), /10:02 ▶ Se retoma: 4 de 4 pasos/)
 })
 

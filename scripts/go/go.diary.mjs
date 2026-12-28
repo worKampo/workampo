@@ -61,7 +61,13 @@ function createIntro({ files, view, count }) {
       view.gap()
     }
     block('De qué trata', files.read('about.md').trim())
-    block('Plan', steps.all && planText(steps.plan))
+    block('Plan', steps.text?.intro)
+    if (steps.text && !shown.steps) {
+      shown.steps = true
+      view.gap()
+      view.steps({ ...steps.text, isDelivering: steps.isCodeDone })
+      view.gap()
+    }
     return steps
   }
 }
@@ -104,7 +110,8 @@ export async function openDiary({ gh, ticket, own, branch, files, folder, view, 
   const count = () => {
     track()
     const plan = files.read('plan.md')
-    return { ...countSteps(plan, state), plan: fullPlan(plan, state) }
+    const texts = { plan: fullPlan(plan, state), text: planText(plan, state) }
+    return { ...countSteps(plan, state), ...texts }
   }
   const showIntro = createIntro({ files, view, count })
   let isBegun = false

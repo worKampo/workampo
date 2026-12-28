@@ -106,6 +106,13 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
       note(`${RULER} ${text} · ${timeOf(new Date(now()))}`)
     },
     title: (text) => print(paint(text, BOLD)),
+    /** The steps in their two groups: the one that is not being done now goes in grey. */
+    steps({ building, delivery, isDelivering }) {
+      const groups = isDelivering
+        ? [paint(building, GREY), delivery]
+        : [building, paint(delivery, GREY)]
+      print(groups.join('\n'))
+    },
     /** A line of the ticket: only its icon has colour, so the text reads on any background. */
     entry(entry) {
       const [, time = '', mark, text] = entry.match(/^([0-9]{2}:[0-9]{2} )?(\S+)([\s\S]*)$/)

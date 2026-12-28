@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { createConsole } from '../go.console.mjs'
 import { openDiary, textOf } from '../go.diary.mjs'
 import { branch, plan, world } from './steps.test-support.mjs'
 
@@ -7,7 +8,7 @@ import { branch, plan, world } from './steps.test-support.mjs'
 function tracked(t, own) {
   const real = world(t)
   let saved = own
-  const view = { entry() {}, step() {}, title() {}, log() {}, gap() {}, closed() {} }
+  const view = createConsole({ out: { write() {} } })
   const gh = {
     async saveComment({ body }) {
       saved = body
