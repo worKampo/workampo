@@ -2,7 +2,17 @@
 
 ## Purpose
 
-La web pública: la de worKampo en `/` y la landing de cada empresa (secciones, publicación, SEO y el contenido que escribe la propia empresa). Sustituye al antiguo `landings` ([ADR-0092](../../../docs/adr/0092-ticket-cycle-branches-and-flow-by-size.md), [ADR-0004](../../../docs/adr/0004-landings-rendered-in-the-worker.md)).
+Lo que se puede ver de worKampo sin entrar en la app: su web, que explica qué es y lleva a entrar, y su ayuda. También será el sitio de la página pública de cada empresa, con el contenido que ella escriba, que aún no existe.
+
+Lo usa quien está conociendo worKampo, y quien ya lo usa y busca ayuda.
+
+Antes de leer las reglas:
+
+- Una **landing** es una página de presentación. Hoy solo hay una, la de worKampo.
+- La web y la ayuda están en español, inglés y catalán, y cada idioma tiene su propia dirección.
+- La ayuda se abre desde la app con el «?» que hay junto a los títulos. Hoy ese «?» lleva siempre a su portada.
+
+Cómo se ve el «?» dentro de la app está en [las páginas](companies/pages.md), y las pantallas para entrar, en [acceso](access.md).
 
 ## Rules
 

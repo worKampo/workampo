@@ -2,7 +2,18 @@
 
 ## Purpose
 
-Quién puede entrar y cómo: inicio de sesión, sesión, códigos de un solo uso y acceso del personal de soporte a una empresa («Enter as»: motivo, duración y auditoría). Sustituye al antiguo `auth` y a parte de `backoffice` ([ADR-0092](../../../docs/adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
+Cómo se entra en worKampo y cómo se sale: las pantallas de entrada, la cuenta de cada persona y cuánto dura su sesión. También es el sitio de las reglas para que el soporte de worKampo entre en una empresa («Enter as»: con qué motivo, cuánto tiempo y qué queda registrado), que aún no hay.
+
+Lo usa todo el mundo: es lo primero que ve cualquiera, tenga ya cuenta o no.
+
+Antes de leer las reglas:
+
+- No hay contraseñas. Se entra con un **código** de un solo uso que llega por email, o con Google.
+- La **cuenta** es de la persona, no de una empresa, y se crea sola la primera vez que entra.
+- La **sesión** es lo que evita tener que entrar cada vez. Se acaba al salir o a los 30 días.
+- Cada cuenta tiene además su **código** fijo («Código» en pantalla), que la identifica y no sirve para entrar.
+
+A qué empresa se llega después de entrar, y qué se puede hacer en ella, está en [las empresas](companies/README.md).
 
 ## Rules
 
