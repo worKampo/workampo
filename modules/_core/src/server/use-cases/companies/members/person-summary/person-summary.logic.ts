@@ -1,6 +1,7 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { isInvitationExpired } from '#domain/companies/invitations/invitation-expiry/invitation-expiry'
 import { branchesOf, can, type MemberAccess } from '#domain/companies/permissions/can/can'
+import { seesPerson } from '#domain/companies/permissions/sees-person/sees-person'
 import { isRootPath } from '#domain/companies/units/unit-tree/unit-tree'
 import { coreModule } from '#module'
 import { personSummaryRepo } from '../../_repo/members/person-summary.d1.repo'
@@ -27,12 +28,12 @@ export async function personSummary(
     inviter,
     openInvitations,
   } = await (await personSummaryRepo(env, shardId)).read({ tenantId, userId })
-  if (!person || person.status === 'leaving') throw new CompaniesError('companies.not_found')
+  if (!person || person.status === 'leaving' || !seesPerson(access, held))
+    throw new CompaniesError('companies.not_found')
   const everyone = branches.some(isRootPath)
   const sees = (unitPath: string) => can(access, { action, unitPath })
   const roles = held.filter(({ isUnitActive }) => isUnitActive)
   const seen = roles.filter(({ unitPath }) => sees(unitPath))
-  if (seen.length === 0 && !everyone) throw new CompaniesError('companies.not_found')
   const { name, email, status, createdAt } = person
   const seesInviter = everyone || inviter?.unitPaths.some(sees)
   const now = new Date()
