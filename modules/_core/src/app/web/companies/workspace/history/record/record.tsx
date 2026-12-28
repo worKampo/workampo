@@ -1,4 +1,5 @@
 import { Text } from '@workampo/ui/content'
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
 import {
@@ -14,6 +15,7 @@ import { DrawerAccess } from '../../../../_shared/no-access/drawer-access/drawer
 import { RecordSkeleton } from '../../../../_shared/record/_shared/record-skeleton'
 import { RecordSection } from '../../../../_shared/record/record-section/record-section'
 import { entryText } from '../../_shared/history-names'
+import { useRetry } from '../../_shared/retry.hook'
 import { useKindName } from '../../_shared/use-kind-name'
 import { RecordChanges } from './record.changes'
 import { RecordConsequences } from './record.consequences'
@@ -52,6 +54,8 @@ export function HistoryRecord({
   const { t } = useTranslation('history')
   const company = useCompanyContext(slug)
   const record = useHistoryEntry({ slug, id })
+  const content = useRef<HTMLDivElement>(null)
+  const retry = useRetry({ ...record, of: id }, () => content.current?.firstElementChild)
   const index = items.findIndex((item) => item.id === id)
   const entry = record.data ?? items[index]
   const nameOf = useKindName()
@@ -73,16 +77,16 @@ export function HistoryRecord({
       {isMissing ? (
         <DrawerAccess kind="not_found" place={company.data?.name ?? ''} />
       ) : (
-        <Stack gap="lg">
-          {record.isError && (
+        <Stack ref={content} gap="lg">
+          {retry.failure && (
             <LoadError
               title={t('record.load_error')}
               detail={t('page.load_error_detail')}
-              error={record.error}
-              onRetry={() => void record.refetch()}
+              error={retry.failure.error}
+              {...retry.notice}
             />
           )}
-          {!entry && !record.isError && <RecordSkeleton label={t('record.loading')} />}
+          {!entry && !retry.failure && <RecordSkeleton label={t('record.loading')} />}
           {entry && (
             <>
               <RecordFacts slug={slug} entry={entry} paths={record.data?.paths} />

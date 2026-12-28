@@ -1,4 +1,5 @@
 import { RiskyAction, RiskyActions } from '@workampo/ui/actions'
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useInvitation } from '#app/use-cases/companies/invitations/read-invitation/read-invitation.hook'
 import type { MemberRow } from '#app/use-cases/companies/members/list-members/list-members.hook'
@@ -9,6 +10,7 @@ import { LoadError } from '../../../../_shared/load-error'
 import { DrawerAccess } from '../../../../_shared/no-access/drawer-access/drawer-access'
 import { RecordSkeleton } from '../../../../_shared/record/_shared/record-skeleton'
 import { PersonAvatar } from '../../_shared/person-avatar'
+import { useRetry } from '../../_shared/retry.hook'
 import { useGiving } from '../record/give-access/give-access.hook'
 import type { RowChange } from '../record/record.access-changes.hook'
 import type { Invited } from '../renewal/renewal.hook'
@@ -39,6 +41,8 @@ export function InvitationRecord({
   const { t } = useTranslation('team')
   const company = useCompanyContext(slug).data?.name ?? ''
   const invitation = useInvitation({ slug, altKey, onLost })
+  const content = useRef<HTMLDivElement>(null)
+  const retry = useRetry(invitation, () => content.current?.firstElementChild)
   const giving = useGiving()
   const { data } = invitation
   const known = invitation.isMissing ? undefined : (data ?? row)
@@ -63,16 +67,16 @@ export function InvitationRecord({
       {invitation.isMissing ? (
         <DrawerAccess kind="not_found" place={company} />
       ) : (
-        <Stack gap="lg">
-          {invitation.isError && (
+        <Stack ref={content} gap="lg">
+          {retry.failure && (
             <LoadError
               title={t('invitation.load_error')}
               detail={t('page.load_error_detail')}
-              error={invitation.error}
-              onRetry={() => void invitation.refetch()}
+              error={retry.failure.error}
+              {...retry.notice}
             />
           )}
-          {!data && !invitation.isError && <RecordSkeleton label={t('invitation.loading')} />}
+          {!data && !retry.failure && <RecordSkeleton label={t('invitation.loading')} />}
           {data && (
             <>
               <InvitationCard

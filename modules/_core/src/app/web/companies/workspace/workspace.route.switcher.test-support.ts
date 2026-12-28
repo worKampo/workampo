@@ -1,5 +1,8 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import type { QueryClient } from '@tanstack/react-query'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { expect } from 'vitest'
+import { myCompaniesQueryPrefix } from '#app/use-cases/companies/_api/query-keys'
 import { problem } from '../../_shared/testing/_shared/render-app'
 import { ANA } from './workspace.route.test-support'
 
@@ -60,6 +63,13 @@ export function switcherApi({
     return problem({ status: 404, code: 'companies.not_found' })
   }
 }
+
+// The list of my companies has its answer: until then the name is alone, whatever comes.
+export const listSettled = (queryClient: QueryClient, status: 'success' | 'error') =>
+  waitFor(() => {
+    const lists = queryClient.getQueryCache().findAll({ queryKey: myCompaniesQueryPrefix })
+    expect(lists.map(({ state }) => state.status)).toEqual([status])
+  })
 
 // The company switcher of the sidebar: the one company button, as the side menu renders only while open.
 export async function companyButton(name: RegExp) {

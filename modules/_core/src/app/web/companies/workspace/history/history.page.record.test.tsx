@@ -210,8 +210,40 @@ describe('the record of an entry', () => {
     expect(await within(dialog).findByText(/No se ha podido cargar todo el cambio/)).toBeTruthy()
     expect(within(dialog).getByText('Qué pasó')).toBeTruthy()
     fails = false
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Reintentar' }))
+    within(dialog).getByRole('button', { name: 'Reintentar' }).focus()
+    await userEvent.keyboard('{Enter}')
     await waitFor(() => expect(within(dialog).queryByText(/No se ha podido/)).toBeNull())
+    // Ticket #729: the focus goes on from the data, not from the start of the page.
+    expect(document.activeElement).not.toBe(dialog)
+    expect(dialog.contains(document.activeElement)).toBe(true)
+  })
+
+  it('@id:companies-729-6 what is asked again of one entry says nothing of the next one', async () => {
+    const failure = () => problem({ status: 400, code: 'api.bad_request' })
+    const [first = {}, second = {}] = entries(2)
+    const late = Promise.withResolvers<Response>()
+    let asked = 0
+    let secondFails = true
+    const records = {
+      e0: () => (asked++ === 0 ? failure() : late.promise),
+      e1: () => (secondFails ? failure() : Response.json(recordOf(second))),
+    }
+    open(recordsApi({ items: [first, second], records }), '?entry=e0')
+    const dialog = await record()
+    const retry = () => within(dialog).findByRole('button', { name: 'Reintentar' })
+    await userEvent.click(await retry())
+    await waitFor(() => expect(asked).toBe(2))
+    expect((await retry()).getAttribute('aria-busy')).toBe('true')
+
+    fireEvent.keyDown(dialog, { key: 'j' })
+    await waitFor(() => expect(dialog.textContent).toContain('Unidad 1'))
+
+    // The next one failed too: its own notice, which can be tried with the first still on its way.
+    await waitFor(async () => expect((await retry()).getAttribute('aria-busy')).toBe('false'))
+    secondFails = false
+    await userEvent.click(await retry())
+    await waitFor(() => expect(within(dialog).queryByText(/No se ha podido/)).toBeNull())
+    late.resolve(Response.json(recordOf(first)))
   })
 
   it('@id:companies-596-4 one of support says it was support, and the others of its access', async () => {

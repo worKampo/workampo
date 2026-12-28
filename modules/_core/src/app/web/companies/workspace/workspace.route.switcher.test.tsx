@@ -9,6 +9,7 @@ import {
   companyButton,
   companyTooltip,
   findCompanyName,
+  listSettled,
   openSwitcher,
   switcherApi,
 } from './workspace.route.switcher.test-support'
@@ -139,9 +140,9 @@ describe('the company switcher', () => {
         total: 1,
       }),
     )
-    renderApp({ path: '/c/northwind', answer: switcherApi({ list }) })
+    const { queryClient } = renderApp({ path: '/c/northwind', answer: switcherApi({ list }) })
     await screen.findByText('Bienvenido a Northwind Logistics')
-    await waitFor(() => expect(list).toHaveBeenCalled())
+    await listSettled(queryClient, 'success')
 
     const name = await findCompanyName('Northwind Logistics')
 
@@ -219,9 +220,9 @@ describe('the company switcher', () => {
 
   it('the list does not arrive: the name stays alone and the menu keeps working', async () => {
     const list = vi.fn(() => problem({ status: 403, code: 'api.forbidden' }))
-    renderApp({ path: '/c/northwind', answer: switcherApi({ list }) })
+    const { queryClient } = renderApp({ path: '/c/northwind', answer: switcherApi({ list }) })
     await screen.findByText('Bienvenido a Northwind Logistics')
-    await waitFor(() => expect(list).toHaveBeenCalled())
+    await listSettled(queryClient, 'error')
 
     expect(await findCompanyName('Northwind Logistics')).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Northwind Logistics/ })).toBeNull()
