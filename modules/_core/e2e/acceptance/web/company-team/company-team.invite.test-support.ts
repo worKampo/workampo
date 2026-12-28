@@ -1,5 +1,6 @@
-import { expect, type Locator, type Page } from '@playwright/test'
-import type { Company } from '../structure.test-support'
+import { type Browser, expect, type Locator, type Page } from '@playwright/test'
+import { enterCode, validCode } from '../../../../../../e2e/support/acceptance-support'
+import { baseUrl, type Company } from '../structure.test-support'
 import { openTeam } from './company-team.test-support'
 
 // Ticket #411: the invite drawer of Empresa › Equipo by role and accessible name, the invitations as the API reads
@@ -116,6 +117,26 @@ export async function inviteByApi(
   if (!invitation) throw new Error('the creation answered no invitation')
 
   return invitation.id
+}
+
+// Who is invited (#412, #692), in a browser of their own.
+export async function browserOf(browser: Browser) {
+  const context = await browser.newContext({
+    ...baseUrl(),
+    ignoreHTTPSErrors: true,
+    locale: 'es-ES',
+  })
+
+  return await context.newPage()
+}
+
+export const press = (page: Page, name: string) =>
+  page.getByRole('button', { name, exact: true }).click()
+
+export async function acceptWithCode(page: Page, email: string) {
+  await press(page, 'Aceptar y continuar')
+  await expect(page.getByText(email)).toBeVisible()
+  await enterCode(page, await validCode(email))
 }
 
 export async function linkOf(page: Page, { company, id }: { company: Company; id: string }) {

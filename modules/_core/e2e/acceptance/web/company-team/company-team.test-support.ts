@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test'
 import { signInWithCode } from '../../../../../../e2e/support/acceptance-support'
 import { signedInAs, sql } from '../company-history/company-history.test-support'
+import { toast } from '../structure/structure.page.test-support'
 import { addPeople, type Company, ownNorthwind } from '../structure.test-support'
 
 // Ticket #410, Empresa › Equipo: its pieces by role and accessible name, and the people of the examples. Only an accepted
@@ -74,6 +75,29 @@ export async function openPerson(page: Page, name: string) {
 
   return record
 }
+
+// The accesses in the record of a person or of an invitation (#413, #692).
+export const blockOf = (record: Locator) => record.getByRole('group', { name: 'Dar acceso' })
+export const roleIn = (record: Locator, unit: string) =>
+  record.getByRole('combobox', { name: `Rol en ${unit}`, exact: true })
+export const removeIn = (record: Locator, access: string) =>
+  record.getByRole('button', { name: `Quitar ${access}`, exact: true })
+
+export async function give(record: Locator, { role, unit }: { role: string; unit: string }) {
+  const block = blockOf(record)
+  await block.getByLabel('Rol').selectOption(role)
+  await block.getByLabel('Dónde').click()
+  // Folded inside its parent: found by its name.
+  await record.page().getByRole('searchbox', { name: 'Buscar unidad' }).fill(unit)
+  await record
+    .page()
+    .getByRole('menuitemradio', { name: new RegExp(unit) })
+    .click()
+  await block.getByRole('button', { name: 'Guardar' }).click()
+}
+
+export const undo = (page: Page, text: string) =>
+  toast(page, text).getByRole('button', { name: 'Deshacer', exact: true }).click()
 
 // The figures are the person's preference: folded, their summary button unfolds them.
 export async function figures(page: Page) {

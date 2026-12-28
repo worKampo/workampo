@@ -1,16 +1,21 @@
-import { expect, type Locator, type Page, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 import { rowsWith } from '../company-history/company-history.undo.test-support'
 import { toast } from '../structure/structure.page.test-support'
 import { isStaging } from '../structure.test-support'
 import {
   accessCell,
   addPerson,
+  blockOf,
+  give,
   giveAccess,
   LOCAL_ONLY,
   northwindTree,
   openTeam,
   personRow,
   recordOf,
+  removeIn,
+  roleIn,
+  undo,
 } from './company-team.test-support'
 
 test.use({ locale: 'es-ES' })
@@ -30,28 +35,6 @@ async function anaInTeam(page: Page) {
 
   return { company, tree, ana }
 }
-
-const blockOf = (record: Locator) => record.getByRole('group', { name: 'Dar acceso' })
-const roleIn = (record: Locator, unit: string) =>
-  record.getByRole('combobox', { name: `Rol en ${unit}`, exact: true })
-const removeIn = (record: Locator, access: string) =>
-  record.getByRole('button', { name: `Quitar ${access}`, exact: true })
-
-async function give(record: Locator, { role, unit }: { role: string; unit: string }) {
-  const block = blockOf(record)
-  await block.getByLabel('Rol').selectOption(role)
-  await block.getByLabel('Dónde').click()
-  // Folded inside its parent: found by its name.
-  await record.page().getByRole('searchbox', { name: 'Buscar unidad' }).fill(unit)
-  await record
-    .page()
-    .getByRole('menuitemradio', { name: new RegExp(unit) })
-    .click()
-  await block.getByRole('button', { name: 'Guardar' }).click()
-}
-
-const undo = (page: Page, text: string) =>
-  toast(page, text).getByRole('button', { name: 'Deshacer', exact: true }).click()
 
 test('@id:companies-413-1 @id:companies-413-8 @id:companies-413-9 @id:companies-413-15 from the row, an access is given, its role changed, removed and brought back, and the history says it all', async ({
   page,
