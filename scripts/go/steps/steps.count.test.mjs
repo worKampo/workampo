@@ -13,11 +13,12 @@ const OWN = [
 ]
 
 /** The diary of a ticket whose commits say `committed`, over a console, with its own clock. */
-async function follow({ own, committed = [], isTTY = false } = {}) {
+async function follow({ own, committed = [], isTTY = false, unsent } = {}) {
   let time = new Date(2026, 11, 28, 16, 24).getTime()
   let shown = ''
   let saved = own
   const store = new Map(own ? [] : [['plan.md', TWO]])
+  if (unsent) store.set('diary.md', unsent)
   const files = {
     read: (name) => store.get(name) ?? '',
     write: (name, text) => store.set(name, text),
@@ -35,7 +36,7 @@ async function follow({ own, committed = [], isTTY = false } = {}) {
     },
     own: own && { id: 1, body: own },
   })
-  diary.begin()
+  await diary.begin()
   await diary.sync()
   return {
     ...{ diary, store, committed },
@@ -124,6 +125,33 @@ test('E3: resumed, what is done is marked in the plan and the total is the same'
   assert.doesNotMatch(shown, /\[✓\] Paso/)
   assert.match(again.comment(), /▶ Se retoma: 1 de 5 pasos/)
   assert.equal(again.comment().match(/▶ Paso 2 de 5/g).length, 1)
+})
+
+test('resumed with a diary, its line goes first and then the plan and what was left unsent', async () => {
+  const first = await follow()
+  first.store.set('diary.md', '✓ It is done\n')
+  first.committed.push(1)
+  await first.diary.sync()
+  const unsent = '✓ It is done\n✓ Never sent\n'
+  const again = await follow({ own: first.comment(), committed: [1], unsent })
+  assert.equal(
+    again.read(),
+    `16:24 ▶ Se retoma: 1 de 5 pasos
+
+Plan
+It is simple.
+
+Construcción
+[✓] 1. One
+[ ] 2. Two
+Entrega
+[ ] ${OWN.join('\n[ ] ')}
+
+16:24 ✓ Never sent
+
+16:24 ▶ Paso 2 de 5: Two
+`,
+  )
 })
 
 test('the comment has the whole count, and plan.md only the steps of the agent', async () => {

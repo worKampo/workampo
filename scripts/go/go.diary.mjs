@@ -132,11 +132,13 @@ export async function openDiary({ gh, ticket, own, branch, files, folder, view, 
     return entry
   }
   const add = (mark, text) => view.entry(keep(mark, text))
-  const begin = () => {
+  /** Its line goes first, right under the title: then the plan, and what a cut left unsent. */
+  const begin = async () => {
     const { all } = count()
     const how = all ? `Se retoma: ${done.length} de ${all} pasos` : 'Se retoma'
     add('▶', own ? how : 'Empieza')
     showIntro()
+    await sendUnsent()
     isBegun = true
   }
   const close = ({ numbers, all }) => {
@@ -178,13 +180,15 @@ export async function openDiary({ gh, ticket, own, branch, files, folder, view, 
     saved = body
   }
   // What a cut left unsent is sent; from here on a repeated line is a new one.
-  const unsent = files.read('diary.md')
-  if (unsent) {
-    await sync()
-    // Their step may have no commit yet: the check of each commit still counts these lines.
-    files.write('diary-sent.md', `${files.read('diary-sent.md')}${unsent}\n`)
+  const sendUnsent = async () => {
+    const unsent = files.read('diary.md')
+    if (unsent) {
+      await sync()
+      // Their step may have no commit yet: the check of each commit still counts these lines.
+      files.write('diary-sent.md', `${files.read('diary-sent.md')}${unsent}\n`)
+    }
+    files.remove('diary.md')
+    known = new Set()
   }
-  files.remove('diary.md')
-  known = new Set()
   return { state, entries, blocked, blockedBefore, stop, begin, add, sync }
 }

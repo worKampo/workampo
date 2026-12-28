@@ -154,7 +154,7 @@ export async function doTicket(context) {
     const more = { rest: Number(files.read('rest')), decisions: withMark(entries, '◆') }
     return { outcome, why, interventions: state.interventions, ...more }
   }
-  diary.begin()
+  await diary.begin()
   const job = { ...context, files, diary, state }
   try {
     await drive(job)
