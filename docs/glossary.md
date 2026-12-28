@@ -112,7 +112,7 @@ How big a ticket is, as a guide: it changes no step. GitHub: label `size:S`, `si
 
 ### queue
 
-What was asked to `pnpm go`, and in what order: tickets, or the PRD they come from. It is kept in `queue.md`, in the main folder and out of Git. Spanish: cola. [ADR-0108](adr/0108-tickets-from-the-console.md).
+What was asked to `pnpm go`, and in what order: tickets, or the PRD they come from. It is kept in `.work/queue.md`, in the ticket folder and out of Git. Spanish: cola. [ADR-0108](adr/0108-tickets-from-the-console.md).
 
 ### plan
 

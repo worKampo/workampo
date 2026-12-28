@@ -5,11 +5,12 @@ import { join } from 'node:path'
 import { parse } from 'yaml'
 import { stopAgentServer } from '../dev/dev.mjs'
 import { mainFolder, workspaceFolder } from '../workspace/workspace.mjs'
-import { isAlive, killTree, runAgent } from './agent/agent.mjs'
+import { killTree, runAgent } from './agent/agent.mjs'
 import { ticketFolder } from './folder/folder.mjs'
 import { createConsole } from './go.console.mjs'
 import { parseComment, withMark } from './go.diary.mjs'
 import { createGitHub } from './go.github.mjs'
+import { takeQueue } from './go.place.mjs'
 import * as queue from './go.queue.mjs'
 import { summarize } from './go.summary.mjs'
 import { shortError } from './ticket/ticket.errors.mjs'
@@ -71,17 +72,6 @@ export async function runQueue({ past = [], ...queued }) {
   return doTickets({ ...queued, end }).catch((error) => ({ ...end, failure: shortError(error) }))
 }
 
-// Two consoles never work at once. The mark of one that died is not alive, or not fresh.
-function lock(path) {
-  const held = existsSync(path) && JSON.parse(readFileSync(path, 'utf8'))
-  if (held && Date.now() - held.at < 3 * 60_000 && isAlive(held.pid))
-    throw new Error('Ya hay un ticket en marcha en otra consola.')
-  const beat = () => writeFileSync(path, JSON.stringify({ pid: process.pid, at: Date.now() }))
-  beat()
-  setInterval(beat, 60_000).unref()
-  process.on('exit', () => rmSync(path, { force: true }))
-}
-
 function chooseRequest({ argv, path }) {
   const { request, isNew } = queue.parseArgs(argv)
   const saved = queue.readQueue(existsSync(path) ? readFileSync(path, 'utf8') : '')
@@ -112,8 +102,8 @@ async function main() {
   }
   const main = mainFolder(io)
   const config = parse(io.readFile(join(main, 'project.yaml')))
-  const path = join(main, 'queue.md')
-  lock(join(main, 'queue.lock'))
+  const dir = workspaceFolder('ticket', { config, io })
+  const path = takeQueue({ main, dir })
   const { request, isResumed } = chooseRequest({ argv: process.argv.slice(2), path })
   const save = (asked) => writeFileSync(path, queue.writeQueue(asked))
   save(request)
@@ -121,7 +111,6 @@ async function main() {
   view.header(`${config.brand} · flujo`)
   log(`${isResumed ? 'Sigo con' : 'Empiezo'} ${queue.nameOf(request)}`)
 
-  const dir = workspaceFolder('ticket', { config, io })
   const gh = createGitHub(config.github)
   const url = `https://github.com/${config.github.repository}.git`
   const folder = ticketFolder({ dir, main, url })
