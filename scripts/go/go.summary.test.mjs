@@ -43,7 +43,8 @@ test('E6: one ticket that ends well has no summary, and one that stops says why'
   const skips = [{ number: 712, why: 'Falta una clave' }]
   const skipped = told({ results: [stopped], skips })
   assert.match(skipped, /Resumen · 17:38\n.*\n■ #712 · 1 intervención\n {2}Falta una clave\n$/)
-  assert.match(told({ skips: [{ number: 3, why: 'lo hace product' }] }), /#3 sin hacer: lo hace/)
+  const left = told({ skips: [{ number: 3, why: 'lo hace product' }] })
+  assert.match(left, /\n {2}#3 sin hacer: lo hace product\n$/)
   const broken = told({ results: [{ ...stopped, outcome: 'broken' }], isBroken: true })
   assert.match(broken, /Falta una clave\n\nLa cola se para aquí/)
 })
@@ -79,15 +80,19 @@ test('the place counts what the queue will do, and not what it skips', async () 
   assert.deepEqual(await places([ticket(3)], { past: [done(2)] }), ['#3 2 de 2'])
 })
 
-test('a queue that fails still says what it had done, and why it stops', async () => {
+test('a queue that fails still says what it had done, what it skipped and why it stops', async () => {
   const start = async ({ ticket: { number } }) => {
     if (number === 2) throw new Error('GitHub POST: 422')
     return done(number)
   }
-  const gh = { tickets: async () => [ticket(1), ticket(2)] }
+  const product = ticket(3, { labels: ['owner:product'] })
+  const gh = { tickets: async () => [ticket(1), ticket(2), product] }
   const end = await runQueue({ request: { prd: 11 }, gh, start })
   const shown = told(end)
-  assert.match(shown, /✓ #1 .*\n✗ GitHub POST: 422\n\nLa cola se para aquí/)
+  assert.match(
+    shown,
+    /✓ #1 .*\n {2}#3 sin hacer: lo hace product\n✗ GitHub POST: 422\n\nLa cola se/,
+  )
 })
 
 test('it begins with the product, the date and the time', () => {

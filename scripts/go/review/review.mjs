@@ -43,15 +43,20 @@ export async function review(job) {
     const found = text.match(FOUND)?.length ?? 0
     // Whatever is not plainly clean is for the agent to look at, however it is written.
     if (found || !/^\W*Sin fallos/i.test(text)) {
-      // After a cut it finds again what was left: what is fixed already is all that is added.
-      const all = countFixed() + Math.max(found, 1)
+      // After a cut it finds again what was left: what is fixed already is all that is added, and
+      // never more than what was open, as one problem may have several lines.
+      const all = Math.min(state.review.open, countFixed()) + Math.max(found, 1)
       state.review.open = Math.max(state.review.open, all)
       const before = folder.head()
       await fix(job, { file: 'review.md', what: 'An independent review found this.' })
       state.review.isChanged ||= folder.head() !== before
     }
     closePass()
-    if (/\[seguridad\]/i.test(text)) continue
+    if (/\[seguridad\]/i.test(text)) {
+      // Saved before the next pass: a cut there would forget how this one went.
+      await say(job, {})
+      continue
+    }
     state.isReviewed = true
     await say(job, { mark: '✓', text: `Revisión interna: ${reviewText(state.review)}` })
   }

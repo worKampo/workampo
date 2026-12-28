@@ -49,17 +49,41 @@ test('the line that closes the review says how it went, also after two passes', 
   assert.equal(unsaid, '2 fallos encontrados, corregido lo que era cierto')
 })
 
+/** The comment of the same ticket, started again from the one it had. */
+async function resumed(own, { agent, diary = '' } = {}) {
+  const w = world({ own, agent })
+  w.store.set('pr.md', 'feat: x\n\nIt does x.')
+  w.store.set('diary.md', diary)
+  await w.run()
+  return w.comment()
+}
+
 test('cut while it was fixing, what the review found is not counted twice', async () => {
-  const cut = ({ store, usual }) => {
-    fixes('a')({ store, usual })
-    throw new Error('cut')
+  const cutAfter = async (found, fixed) => {
+    const cut = (context) => {
+      fixed(context)
+      throw new Error('cut')
+    }
+    const first = world({ agent: { review: [found], fix: [cut] } })
+    await assert.rejects(first.run(), /cut/)
+    const agent = { review: [finds('fallo')], fix: [fixes('c')] }
+    return resumed(first.comment(), { agent, diary: first.store.get('diary.md') })
   }
-  const first = world({ agent: { review: [finds('fallo', 'fallo')], fix: [cut] } })
-  await assert.rejects(first.run(), /cut/)
-  const agent = { review: [finds('fallo')], fix: [fixes('b')] }
-  const second = world({ own: first.comment(), agent })
-  second.store.set('pr.md', 'feat: x\n\nIt does x.')
-  second.store.set('diary.md', first.store.get('diary.md'))
-  await second.run()
-  assert.match(second.comment(), /Revisión interna: 2 fallos encontrados y corregidos/)
+  const two = /Revisión interna: 2 fallos encontrados y corregidos/
+  assert.match(await cutAfter(finds('fallo', 'fallo'), fixes('a')), two)
+  // One problem fixed in several lines is still one, and then it finds another.
+  assert.match(await cutAfter(finds('fallo'), fixes('a', 'b')), two)
+})
+
+test('cut as the pass after a security problem begins, it still says the code changed', async () => {
+  let saved
+  const review = ({ usual }) => {
+    saved = first.comment()
+    usual()
+  }
+  // Its fix has no line in the diary: only what was saved knows of it.
+  const agent = { review: [finds('seguridad'), review], fix: [({ usual }) => void usual()] }
+  const first = world({ agent })
+  await first.run()
+  assert.match(await resumed(saved), /1 fallo encontrado, corregido lo que era cierto/)
 })

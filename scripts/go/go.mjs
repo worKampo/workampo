@@ -32,7 +32,8 @@ export async function pastResults({ request, gh }) {
   return (await Promise.all(past)).flat()
 }
 
-async function doTickets({ request, gh, start, results, onChange = () => {} }) {
+async function doTickets({ request, gh, start, end, onChange = () => {} }) {
+  const { results } = end
   const skipped = new Map()
   for (;;) {
     const done = results.filter((r) => r.outcome === 'done').map((r) => r.number)
@@ -42,7 +43,8 @@ async function doTickets({ request, gh, start, results, onChange = () => {} }) {
       .filter((t) => isLeft(t.number))
       .map((t) => ({ ...t, blockedBy: t.blockedBy.filter(isLeft) }))
     const { next, skips } = queue.nextTicket(tickets, skipped)
-    if (!next) return { results, skips, isBroken: false }
+    end.skips = skips
+    if (!next) return end
     const place = {
       at: results.length + 1,
       all: results.length + queue.countPlanned(tickets, skipped),
@@ -54,7 +56,7 @@ async function doTickets({ request, gh, start, results, onChange = () => {} }) {
       request = queue.insertAfter(request, { ticket: next.number, rest: result.rest })
       onChange(request)
     }
-    if (result.outcome === 'broken') return { results, skips, isBroken: true }
+    if (result.outcome === 'broken') return { ...end, isBroken: true }
     if (result.outcome === 'skipped') skipped.set(next.number, result.why)
   }
 }
@@ -64,11 +66,9 @@ async function doTickets({ request, gh, start, results, onChange = () => {} }) {
  * `failure` is what cut it, so that what was done until then is told all the same.
  */
 export async function runQueue({ past = [], ...queued }) {
-  const results = [...past]
-  return doTickets({ ...queued, results }).catch((error) => ({
-    ...{ results, skips: [], isBroken: false },
-    failure: shortError(error),
-  }))
+  // Filled in as it goes: a failure loses neither what was done nor why the rest was skipped.
+  const end = { results: [...past], skips: [], isBroken: false }
+  return doTickets({ ...queued, end }).catch((error) => ({ ...end, failure: shortError(error) }))
 }
 
 // Two consoles never work at once. The mark of one that died is not alive, or not fresh.

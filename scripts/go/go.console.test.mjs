@@ -125,7 +125,7 @@ test('what it does is what is cut, never the phase, the step nor the times', () 
   read()
   pass(2 / 3)
   const line = 'Construyendo · paso 2 de 4 · 5 min · Prueba los comm… · 40 s'
-  assert.ok(read().endsWith(drawn(line, '⠹')))
+  assert.equal(read(), `${grey('⠹')}\r${drawn(line, '⠹')}`)
   // The next one begins from zero, and thinks fits whole.
   view.doing('piensa', (5 + 2 / 3) * MINUTE)
   assert.equal(read(), drawn('Construyendo · paso 2 de 4 · 5 min · piensa · 0 s', '⠹'))
