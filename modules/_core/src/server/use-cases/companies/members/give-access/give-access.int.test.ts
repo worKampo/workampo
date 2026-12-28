@@ -110,7 +110,10 @@ describe('giveAccess', () => {
     ]
     const luisNorte = await addMember(company, {
       name: 'Luis Norte',
-      roles: [{ role: 'viewer', unitId: tree.finanzas.id }],
+      roles: [
+        { role: 'viewer', unitId: tree.finanzas.id },
+        { role: 'viewer', unitId: tree.almacenNorte.id },
+      ],
     })
 
     for (const grant of grants)
@@ -124,12 +127,12 @@ describe('giveAccess', () => {
   })
 
   it('@id:companies-74-3 an admin of Sede Norte cannot give an access in Sede Sur or on the root: outside the branch', async () => {
-    const { company, tree, luis, asBea } = await northwindWithPeople()
+    const { company, tree, marta, asBea } = await northwindWithPeople()
     const before = await allAccesses(company)
 
     for (const unitId of [tree.sedeSur.id, tree.finanzas.id, company.id])
       await expect(
-        giveAccess(env, { company: asBea, memberId: luis.memberId, unitId, roleKey: 'viewer' }),
+        giveAccess(env, { company: asBea, memberId: marta.memberId, unitId, roleKey: 'viewer' }),
       ).rejects.toMatchObject({ code: 'companies.not_found' })
     expect(await allAccesses(company)).toEqual(before)
   })
@@ -180,17 +183,20 @@ describe('giveAccess', () => {
   })
 
   it('giving an access to someone leaving is refused, and nothing is written for the cleanup to miss', async () => {
-    const { company, tree, luis, asOwner, asBea } = await northwindWithPeople()
+    const { company, tree, luis, marta, asOwner, asBea } = await northwindWithPeople()
     await setLeaving(company, luis.memberId)
+    await setLeaving(company, marta.memberId)
     const before = await allAccesses(company)
 
-    for (const [caller, unitId, roleKey] of [
-      [asOwner, tree.sedeNorte.id, 'viewer'],
-      [asOwner, tree.root.id, 'admin'],
-      [asBea, tree.almacenNorte.id, 'member'],
+    for (const [caller, { memberId }, unitId, roleKey] of [
+      [asOwner, luis, tree.sedeNorte.id, 'viewer'],
+      [asOwner, luis, tree.root.id, 'admin'],
+      [asBea, marta, tree.oficinaNorte.id, 'member'],
+      // Outside her branch too: she sees Marta (#721).
+      [asBea, marta, tree.sedeSur.id, 'viewer'],
     ] as const)
       await expect(
-        giveAccess(env, { company: caller, memberId: luis.memberId, unitId, roleKey }),
+        giveAccess(env, { company: caller, memberId, unitId, roleKey }),
       ).rejects.toMatchObject({ code: 'companies.member_leaving' })
     expect(await allAccesses(company)).toEqual(before)
     expect(await membershipOf(luis.memberId)).toMatchObject({ status: 'leaving', main_role: null })

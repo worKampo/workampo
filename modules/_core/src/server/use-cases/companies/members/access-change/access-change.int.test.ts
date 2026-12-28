@@ -17,13 +17,13 @@ describe('an admin of a branch and accesses', () => {
 
     await giveAccess(env, {
       company: asBea,
-      memberId: luis.memberId,
+      memberId: marta.memberId,
       unitId: tree.oficinaNorte.id,
       roleKey: 'member',
     })
     await changeAccess(env, {
       company: asBea,
-      memberId: luis.memberId,
+      memberId: marta.memberId,
       unitId: tree.oficinaNorte.id,
       roleKey: 'viewer',
     })
@@ -33,10 +33,10 @@ describe('an admin of a branch and accesses', () => {
       unitId: tree.almacenNorte.id,
     })
     expect(
-      (await accessesOf(company, luis.memberId)).map((row) => [row.unit_id, row.role_key]).sort(),
+      (await accessesOf(company, marta.memberId)).map((row) => [row.unit_id, row.role_key]).sort(),
     ).toEqual(
       [
-        [tree.finanzas.id, 'viewer'],
+        [tree.sedeSur.id, 'member'],
         [tree.oficinaNorte.id, 'viewer'],
       ].sort(),
     )
@@ -46,8 +46,8 @@ describe('an admin of a branch and accesses', () => {
       () =>
         giveAccess(env, {
           company: asBea,
-          memberId: luis.memberId,
-          unitId: tree.sedeSur.id,
+          memberId: marta.memberId,
+          unitId: tree.finanzas.id,
           roleKey: 'viewer',
         }),
       () =>
