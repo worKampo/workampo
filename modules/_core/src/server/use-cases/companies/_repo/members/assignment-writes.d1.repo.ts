@@ -61,9 +61,9 @@ export async function assignmentWritesRepo(env: { DB_GLOBAL: D1Database }, shard
             id,
             undoesId: undoes?.id,
             tenantId,
-            event: eventOf(change),
+            event: accessEventOf(change),
             targetId: person.userId,
-            changes: changesOf(change),
+            changes: accessChangesOf(change),
             consequences: consequencesOf(change),
             units: { direct: [unit.id], above: pathIds(unit.path) },
             when: undoes ? sql`${allowed} AND ${isLastChange({ ...undoes, tenantId })}` : allowed,
@@ -117,8 +117,16 @@ const isFree = ({ tenantId, person: { memberId }, unit }: AccessWrite) =>
     AND ${rowExists(units, and(eq(units.tenantId, tenantId), eq(units.id, unit.id), eq(units.path, unit.path), eq(units.isActive, true)))}
     AND NOT ${rowExists(assignments, and(eq(assignments.tenantId, tenantId), eq(assignments.memberId, memberId), eq(assignments.unitId, unit.id)))}`
 
+// What the entry of an access tells, be it a person's or an invitation's.
+type Told = {
+  unit: { id: string }
+  from: { roleKey: string } | null
+  to: string | null
+  undoes?: PastChange | undefined
+}
+
 // An undo keeps the action of what it undoes (ADR-0098).
-function eventOf({ from, to, undoes }: AccessWrite) {
+export function accessEventOf({ from, to, undoes }: Told) {
   const undone = Object.values(EVENTS).find(({ key }) => key === undoes?.action)
   if (undone) return undone
   if (from === null) return EVENTS.given
@@ -126,7 +134,7 @@ function eventOf({ from, to, undoes }: AccessWrite) {
   return to === null ? EVENTS.removed : EVENTS.changed
 }
 
-function changesOf({ from, to, unit }: AccessWrite) {
+export function accessChangesOf({ from, to, unit }: Told) {
   const role = { field: 'role', type: 'role' as const, before: from?.roleKey ?? null, after: to }
   // The unit of a role that changes is not a change: the entry names it as where it was.
   if (from !== null && to !== null) return [role]

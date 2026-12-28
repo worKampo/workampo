@@ -58,3 +58,56 @@ test('@id:companies-413-12 an admin only of Sede Norte gets, for the accesses of
     }
   expect(await rolesOfCarla()).toEqual(before)
 })
+
+// Ticket #692 (E4): the same for the accesses of an invitation.
+const MISSING_INVITATION = '01940000-0000-7000-8000-000000000998'
+const INVITATION_WRITES = [
+  { method: 'POST', end: () => '' },
+  { method: 'PATCH', end: (unit: string) => `/${unit}` },
+  { method: 'POST', end: (unit: string) => `/${unit}/remove` },
+]
+
+test('@id:companies-692-4 an admin only of Sede Norte gets, for the accesses of an invitation to another branch, the 404 of one that does not exist', async () => {
+  test.skip(isStaging, 'the roles of other people are written into the local database')
+  test.setTimeout(120_000)
+  const { owner, company, tree } = await ownNorthwind()
+  const invitations = `/api/t/${company.slug}/invitations`
+  const email = `carla.${crypto.randomUUID().slice(0, 8)}@northwind.example`
+  const created = await owner.post(invitations, {
+    headers: { 'Idempotency-Key': crypto.randomUUID() },
+    data: { items: [{ email, roleKey: 'member', unitId: tree.sedeSur }] },
+  })
+  expect(created.status()).toBe(201)
+  const [invitation] = ((await created.json()) as { items: { id: string }[] }).items
+  if (!invitation) throw new Error('the creation answered no invitation')
+  const { api: admin } = await addNamedMember(company, {
+    roles: [{ role: 'admin', unitId: tree.sedeNorte }],
+    name: 'Yo Norte',
+  })
+  const read = async () => {
+    const response = await owner.get(`${invitations}/${invitation.id}`)
+    expect(response.status()).toBe(200)
+
+    return response.json()
+  }
+  const before = await read()
+
+  // Also inside their own branch: they do not see the invitation.
+  for (const { method, end } of INVITATION_WRITES)
+    for (const unitId of [company.id, tree.sedeSur, tree.finanzas, tree.sedeNorte]) {
+      const ask = async (id: string) => {
+        const response = await admin.fetch(`${invitations}/${id}/accesses${end(unitId)}`, {
+          method,
+          headers: { 'Idempotency-Key': crypto.randomUUID() },
+          data: { unitId, roleKey: 'viewer' },
+        })
+        await expectProblem(response, { status: 404, code: 'companies.not_found' })
+
+        return response.text()
+      }
+      const answer = await ask(invitation.id)
+      expect(answer, `${method} ${end(unitId)}`).toBe(await ask(MISSING_INVITATION))
+      expect(answer).not.toContain(email)
+    }
+  expect(await read()).toEqual(before)
+})

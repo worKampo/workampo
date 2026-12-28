@@ -27,10 +27,10 @@ export function invitationViews(
 
   return rows.flatMap(
     ({ id, altKey, email, token, status, invitedByUserId, expiresAt, createdAt }) => {
-      const seen = accesses.filter(
-        ({ invitationId, unitPath, unitIsActive }) =>
-          invitationId === id && unitIsActive && sees(unitPath),
+      const working = accesses.filter(
+        ({ invitationId, unitIsActive }) => invitationId === id && unitIsActive,
       )
+      const seen = working.filter(({ unitPath }) => sees(unitPath))
       if (seen.length === 0 && !everyone) return []
       const inviter = inviters.find(
         ({ userId, unitPath }) => userId === invitedByUserId && (everyone || sees(unitPath)),
@@ -46,6 +46,9 @@ export function invitationViews(
           expiresAt,
           createdAt,
           invitedBy: inviter ? { userId: inviter.userId, name: inviter.name } : null,
+          // Whether only one access would let them in, also counting those the caller does not see: it cannot be
+          // removed (#692).
+          hasOneAccess: working.length === 1,
           accesses: seen.map(({ roleKey, unitId, unitName }) => {
             const isRoot = unitId === company.tenantId
 

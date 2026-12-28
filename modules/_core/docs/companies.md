@@ -2013,6 +2013,47 @@ Rule: «Renovar enlace» anula el anterior y cancelar quita la invitación
     When pido ver, renovar o cancelar una invitación cancelada o aceptada
     Then responde 404 y no cambia nada
 
+@issue(#692)
+Rule: Los accesos de una invitación pendiente se dan, cambian y quitan sin cancelarla, y su enlace sigue siendo el mismo
+# Con las reglas de los accesos de una persona (#413): uno por unidad (otro rol ahí lo cambia), el último no se quita y se cuenta entre todos, también los que no ve quien lo pide; uno en una unidad desactivada no cuenta. El límite de cambios es el mismo. Nadie gana ni pierde nada hasta que se acepta.
+# Una caducada se renueva antes: 409 `companies.invitation_expired`. Una aceptada o cancelada, 409 `companies.invitation_invalid`. Se comprueba en la misma escritura.
+
+  @id:companies-692-1
+  Example: Dar otro acceso a quien está invitado
+    Given hay una invitación pendiente para "luis@northwind.example", Miembro en "Sede Norte"
+    When le doy acceso de Lector en "Almacén Sur" y guardo el bloque
+    Then "Entrará con" muestra los dos al momento, sin botón "Guardar" en la ficha, y sale un aviso con "Deshacer"
+    And su enlace es el mismo
+
+  @id:companies-692-3
+  Example: El único acceso de una invitación no se quita
+    Given la invitación de "luis@northwind.example" tiene un solo acceso
+    Then no se puede quitar, y una petición que lo quita falla sin cambiar nada
+
+  @id:companies-692-4
+  Example: Solo en mi rama y con mis roles, también en una invitación
+    Given soy Administrador solo de "Sede Norte"
+    When cambio los accesos de una invitación
+    Then solo puedo elegir mi rama y mis roles
+    And una petición fuera de mi rama responde 404, y una con un rol que no tengo ahí, 403
+
+  @id:companies-692-5
+  Example: Se entra con los accesos que haya al aceptar
+    Given he cambiado a Lector el rol de la invitación de "luis@northwind.example" en "Sede Norte"
+    When Luis la acepta
+    Then entra como Lector en "Sede Norte"
+
+  @id:companies-692-6
+  Example: Una invitación que ya no está pendiente no cambia
+    Given tengo abierta la ficha de una invitación que acaban de aceptar
+    When cambio un acceso
+    Then no se guarda y la ficha dice que ya no está pendiente
+
+  @id:companies-692-7
+  Example: Cada cambio queda en el historial, sobre la invitación
+    Given cambio un acceso de una invitación
+    Then queda en Empresa › Historial
+
 @issue(#411)
 Rule: El enlace de invitación es secreto y no dice de qué empresa es
 # `/invite/<token>`. Solo lo dan crear, ver y renovar; nunca la lista, el historial, un error ni un log.
