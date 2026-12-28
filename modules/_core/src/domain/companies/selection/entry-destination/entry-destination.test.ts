@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest'
 
 import { entryDestination } from './entry-destination'
 
-type Item = { name: string; slug: string; url: string }
+type Item = { name: string; slug: string; altKey: string | null; url: string }
 
-const item = (slug: string): Item => ({
+const item = (slug: string, altKey: string | null = null): Item => ({
   name: slug,
   slug,
+  altKey,
   url: `https://app.test/c/${slug}/`,
 })
 
@@ -42,5 +43,22 @@ describe('entryDestination', () => {
 
   it('@id:companies-91-3 with no company it is the creation form', () => {
     expect(entryDestination({ items: [], total: 0 })).toEqual({ kind: 'create' })
+    expect(entryDestination({ items: [], total: 0 }, 'SLB-2222')).toEqual({ kind: 'create' })
+  })
+
+  it('@id:companies-730-1 with several companies it is the last one opened, by its code', () => {
+    const items = [item('northwind', 'NRT-1111'), item('sol-bakery', 'SLB-2222')]
+
+    expect(entryDestination({ items, total: 2 }, 'SLB-2222')).toEqual({
+      kind: 'last',
+      slug: 'sol-bakery',
+      url: 'https://app.test/c/sol-bakery/',
+    })
+  })
+
+  it('@id:companies-730-3 a last company that is not in my list is the picker', () => {
+    const items = [item('northwind', 'NRT-1111'), item('clinica-norte')]
+
+    expect(entryDestination({ items, total: 2 }, 'SLB-2222')).toEqual({ kind: 'choose' })
   })
 })

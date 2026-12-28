@@ -5,7 +5,7 @@ import { addCompany, list, newSession, page, random, slugs } from './list-my-com
 const ORIGIN = 'https://app.test'
 
 describe('GET /api/companies', () => {
-  it('@id:companies-91-2 lists my companies by name, each with exactly name, slug, url and role', async () => {
+  it('@id:companies-91-2 lists my companies by name, each with exactly name, slug, code, url and role', async () => {
     const { token, userId } = await newSession()
     const sol = await addCompany(userId, { name: 'Sol Bakery' })
     const northwind = await addCompany(userId, { name: 'Northwind' })
@@ -16,7 +16,7 @@ describe('GET /api/companies', () => {
     expect(total).toBe(3)
     expect(slugs(items)).toEqual([clinica.slug, northwind.slug, sol.slug])
     for (const item of items) {
-      expect(Object.keys(item).sort()).toEqual(['name', 'role', 'slug', 'url'])
+      expect(Object.keys(item).sort()).toEqual(['altKey', 'name', 'role', 'slug', 'url'])
       expect(new URL(item.url).pathname).toBe(`/c/${item.slug}/`)
     }
     expect(items[0]?.name).toBe('Clinica Norte')
@@ -35,10 +35,11 @@ describe('GET /api/companies', () => {
       body: JSON.stringify({ name: 'Northwind', slug, defaultLanguage: 'es', userName: 'Ana' }),
     })
     expect(created.status).toBe(201)
-    const company = await created.json<{ name: string; slug: string; url: string }>()
+    const { altKey, url } = await created.json<{ altKey: string; url: string }>()
 
+    expect(altKey).toBeTruthy()
     expect(await page(token)).toEqual({
-      items: [{ name: 'Northwind', slug, url: company.url, role: 'owner' }],
+      items: [{ name: 'Northwind', slug, altKey, url, role: 'owner' }],
       total: 1,
       counts: {},
     })

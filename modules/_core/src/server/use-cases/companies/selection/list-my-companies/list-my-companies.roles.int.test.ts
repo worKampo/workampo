@@ -58,7 +58,13 @@ describe('GET /api/companies, my role in each company', () => {
     const { items } = await page(token)
 
     expect(items).toEqual([
-      { name: 'Northwind', slug: halfCreated.slug, url: expect.any(String), role: null },
+      {
+        name: 'Northwind',
+        slug: halfCreated.slug,
+        altKey: null,
+        url: expect.any(String),
+        role: null,
+      },
     ])
   })
 
@@ -70,7 +76,7 @@ describe('GET /api/companies, my role in each company', () => {
     const text = await response.text()
     const { items } = JSON.parse(text) as { items: Item[] }
 
-    expect(Object.keys(items[0] ?? {}).sort()).toEqual(['name', 'role', 'slug', 'url'])
+    expect(Object.keys(items[0] ?? {}).sort()).toEqual(['altKey', 'name', 'role', 'slug', 'url'])
     for (const internal of [company.id, company.memberId, 'shard-1', userId])
       expect(text).not.toContain(internal)
     for (const key of ['tenantId', 'memberId', 'shardId', 'id', 'userId'])
@@ -124,7 +130,13 @@ describe('GET /api/companies, my role in each company', () => {
     const { items, total } = await page(ana.token)
 
     expect(items).toEqual([
-      { name: 'Alfa', slug: active.slug, url: expect.any(String), role: 'member' },
+      {
+        name: 'Alfa',
+        slug: active.slug,
+        altKey: null,
+        url: expect.any(String),
+        role: 'member',
+      },
     ])
     expect(total).toBe(1)
   })

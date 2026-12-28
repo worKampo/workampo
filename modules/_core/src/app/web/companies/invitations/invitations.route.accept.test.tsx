@@ -2,13 +2,15 @@ import { cleanup, configure, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
-import { memoryStorage, problem } from '../../_shared/testing/_shared/render-app'
+import { rememberCompany } from '../../_shared/last-company/last-company'
+import { memoryStorage, problem, renderApp } from '../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../_shared/testing/_shared/warm-app'
 import {
   ANA,
   button,
   cardText,
   companyTitle,
+  EARLIER_COMPANY,
   expectInCompany,
   heading,
   INVITED,
@@ -30,7 +32,10 @@ beforeAll(async () => {
 
 warmAppBeforeAll()
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  localStorage.clear()
+})
 
 const JOINED = 'Ya estás en Northwind Logistics como Miembro en Almacén Norte.'
 
@@ -47,6 +52,20 @@ describe('accepting an invitation', () => {
     expect(await screen.findByText(JOINED)).toBeTruthy()
     await waitFor(() => expectInCompany(router))
     expect(api.calls.find(({ path }) => path.endsWith('/accept'))?.body).toEqual({ token: TOKEN })
+  })
+
+  it('@id:companies-730-1 accepting counts as opening the company: /home leads to it, not to the one before', async () => {
+    rememberCompany({ userId: 'u1', altKey: EARLIER_COMPANY.altKey })
+    const api = invitationApi({ me: ANA, companies: [EARLIER_COMPANY] })
+    openInvitation(api)
+    await press('Aceptar invitación')
+    await screen.findByText('Bienvenido a Northwind Logistics')
+    cleanup()
+
+    const { router } = renderApp({ path: '/home', answer: api.answer })
+
+    expect(await screen.findByText('Bienvenido a Northwind Logistics')).toBeTruthy()
+    expectInCompany(router)
   })
 
   it('with several accesses the notice names only the company, and with all of it only the role', async () => {

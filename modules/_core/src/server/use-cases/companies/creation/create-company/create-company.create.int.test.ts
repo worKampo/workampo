@@ -60,7 +60,9 @@ describe('POST /api/companies', () => {
     const { token } = await newSession()
     const slug = newSlug()
 
-    const company = await (await post(token, { body: { ...valid, slug } })).json<Company>()
+    const company = await (await post(token, { body: { ...valid, slug } })).json<
+      Company & { altKey: string }
+    >()
 
     expect(
       await env.DB_SHARD_1.prepare(
@@ -95,6 +97,7 @@ describe('POST /api/companies', () => {
     expect(await (await context(token, slug)).json()).toEqual({
       name: valid.name,
       slug,
+      altKey: company.altKey,
       role: 'owner',
       seesPeople: true,
       defaultLanguage: valid.defaultLanguage,

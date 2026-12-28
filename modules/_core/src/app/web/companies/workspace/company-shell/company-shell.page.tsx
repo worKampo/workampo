@@ -7,6 +7,7 @@ import { useCompanyContext } from '#app/use-cases/companies/workspace/read-conte
 import { AccountMenu } from '../../../_shared/account-menu/account-menu'
 import { useAccountSignOut } from '../../../_shared/account-menu/account-menu.account-sign-out.hook'
 import { DocumentTitleProvider } from '../../../_shared/document-title/document-title'
+import { useLastCompany } from '../../../_shared/last-company/last-company.hook'
 import { CoreMenuIcons } from '../../../_shared/menu/_shared/core-menu-icons'
 import { CompanyRecent } from '../../../_shared/menu/company-recent/company-recent'
 import { CompanySection } from '../../../_shared/menu/company-section/company-section'
@@ -26,6 +27,7 @@ export function CompanyShell() {
   // Per company and person: another person in the same browser gets their own menu.
   const memory = useShellMemory(`app:${slug}:${me?.id ?? ''}`)
   const signOut = useAccountSignOut()
+  useLastCompany({ userId: me?.id, altKey: company?.altKey })
 
   // The loader cached the context before the shell renders.
   if (!company) return null

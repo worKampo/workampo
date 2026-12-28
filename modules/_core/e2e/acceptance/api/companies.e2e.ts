@@ -13,7 +13,7 @@ type ChildProcess = {
 const isStaging = Boolean(process.env.E2E_BASE_URL)
 const random = () => crypto.randomUUID().slice(0, 8)
 
-type Company = { id: string; slug: string; name: string; url: string }
+type Company = { id: string; slug: string; name: string; altKey: string; url: string }
 type Body = { name: string; slug: string; defaultLanguage: string; userName?: string }
 
 async function signedIn(email = newEmail()) {
@@ -95,6 +95,7 @@ test('@id:companies-90-1 creating a company makes me its owner and main contact'
   expect(await context.json()).toEqual({
     name: 'Northwind Logistics',
     slug,
+    altKey: company.altKey,
     role: 'owner',
     defaultLanguage: 'es',
     seesPeople: true,

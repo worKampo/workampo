@@ -228,7 +228,7 @@ describe('POST /api/companies gives the company its code', () => {
     expect(await companyAltKey(company.id)).toBe(company.altKey)
   })
 
-  it('@id:companies-455-1 the context keeps its shape: the code is not in it', async () => {
+  it('@id:companies-455-1 the context of the company gives the same code', async () => {
     const { token } = await newSession()
 
     const company = await createWithCode(token)
@@ -236,6 +236,7 @@ describe('POST /api/companies gives the company its code', () => {
     expect(await (await context(token, company.slug)).json()).toEqual({
       name: valid.name,
       slug: company.slug,
+      altKey: company.altKey,
       role: 'owner',
       seesPeople: true,
       defaultLanguage: valid.defaultLanguage,

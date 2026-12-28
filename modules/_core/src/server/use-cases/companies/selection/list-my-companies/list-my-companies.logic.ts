@@ -17,6 +17,7 @@ export async function listMyCompanies(
     companies: rows.map((row) => ({
       name: row.name,
       slug: row.slug,
+      altKey: row.altKey,
       // No role on the root: a company whose shard part is not complete (#161).
       role: roles.get(membershipKey(row)) ?? null,
     })),

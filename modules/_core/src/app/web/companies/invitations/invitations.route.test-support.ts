@@ -6,6 +6,15 @@ export const TOKEN = 'k7Qm-3xP_link'
 export const INVITED = 'ana@northwind.example'
 const COMPANY = 'Northwind Logistics'
 const URL_OF_COMPANY = `${window.location.origin}/c/northwind/`
+const CONTEXT = { name: COMPANY, slug: 'northwind', altKey: 'NRT-1111', role: 'member' }
+// Another company of the same person, from before the invitation.
+export const EARLIER_COMPANY = {
+  name: 'Sol Bakery',
+  slug: 'sol-bakery',
+  altKey: 'SLB-2222',
+  role: 'owner',
+  url: `${window.location.origin}/c/sol-bakery/`,
+}
 
 const ONE = [{ roleKey: 'member', unitNames: ['Sede Norte', 'Almacén Norte'] }]
 export const SEVERAL = [...ONE, { roleKey: 'viewer', unitNames: [] }]
@@ -22,9 +31,12 @@ export const inDays = (days: number) => new Date(Date.now() + days * DAY_MS)
 export function invitationApi({
   me = null,
   link = {},
+  companies = [],
   accept,
 }: {
   me?: Me
+  // The ones the person is in before accepting.
+  companies?: (typeof EARLIER_COMPANY)[]
   // Over an invitation that works; with another `state`, only what it holds.
   link?: Record<string, unknown> & { state?: string }
   // Answers instead of accepting.
@@ -91,9 +103,12 @@ export function invitationApi({
         accesses: link.accesses ?? ONE,
       })
     },
-    'GET /api/companies': () => Response.json({ items: [], total: 0 }),
-    'GET /api/t/northwind/': () =>
-      Response.json({ name: COMPANY, slug: 'northwind', role: 'member' }),
+    'GET /api/companies': () => {
+      const items = joined ? [{ ...CONTEXT, url: URL_OF_COMPANY }, ...companies] : companies
+
+      return Response.json({ items, total: items.length })
+    },
+    'GET /api/t/northwind/': () => Response.json(CONTEXT),
   }
   // The name of the account the code opens.
   let nameOnSignIn: string | null = 'Ana Prado'

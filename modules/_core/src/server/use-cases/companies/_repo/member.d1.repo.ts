@@ -35,6 +35,7 @@ export function memberRepo(env: { DB_GLOBAL: D1Database }) {
           tenantId: companies.id,
           slug: companies.slug,
           name: companies.name,
+          altKey: companies.altKey,
           shardId: companies.shardId,
           memberId: memberships.id,
         })
@@ -51,6 +52,7 @@ export function memberRepo(env: { DB_GLOBAL: D1Database }) {
           .select({
             name: companies.name,
             slug: companies.slug,
+            altKey: companies.altKey,
             // Not companies.id: a D1 batch reads rows by column name, and two columns named id collide.
             tenantId: memberships.tenantId,
             shardId: companies.shardId,

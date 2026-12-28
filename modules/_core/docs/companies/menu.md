@@ -194,6 +194,7 @@ Example: Mi rol en cada empresa
 @id:companies-447-3
 Example: Después del login sigue la página
   Given que estoy en dos empresas
+  And no he abierto ninguna en ese navegador
   When entro
   Then veo «Elige una empresa» con mi rol en cada una
   And «Crear otra empresa» es un enlace al pie, no un botón principal
