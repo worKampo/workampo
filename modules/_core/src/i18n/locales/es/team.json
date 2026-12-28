@@ -231,5 +231,14 @@
     "close": "Cerrar aviso",
     "gone_one": "El de {{email}} ya no está pendiente.",
     "gone_other": "{{count}} ya no están pendientes."
+  },
+  "out": {
+    "lost_title": "Ya no tienes acceso en {{company}}",
+    "lost_body": "Sigues en la empresa, pero ya no tienes acceso en ninguna unidad activa.",
+    "lost_help": "Pide a un administrador que te dé acceso en otra unidad.",
+    "removed_title": "Ya no estás en {{company}}",
+    "removed_body": "Te han quitado de esta empresa y ya no puedes ver lo que hay en ella. Tu cuenta y tus otras empresas siguen igual.",
+    "removed_help": "Si crees que es un error, habla con un administrador de la empresa.",
+    "link": "Ir a mis empresas"
   }
 }

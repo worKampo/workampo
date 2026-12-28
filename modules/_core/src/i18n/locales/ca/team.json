@@ -231,5 +231,14 @@
     "close": "Tanca l'avís",
     "gone_one": "El de {{email}} ja no està pendent.",
     "gone_other": "{{count}} ja no estan pendents."
+  },
+  "out": {
+    "lost_title": "Ja no tens accés a {{company}}",
+    "lost_body": "Continues a l'empresa, però ja no tens accés a cap unitat activa.",
+    "lost_help": "Demana a un administrador que et doni accés en una altra unitat.",
+    "removed_title": "Ja no ets a {{company}}",
+    "removed_body": "T'han tret d'aquesta empresa i ja no pots veure el que hi ha. El teu compte i les teves altres empreses continuen igual.",
+    "removed_help": "Si creus que és un error, parla amb un administrador de l'empresa.",
+    "link": "Vés a les meves empreses"
   }
 }

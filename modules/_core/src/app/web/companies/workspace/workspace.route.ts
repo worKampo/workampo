@@ -2,6 +2,7 @@ import { createLazyRoute, createRoute, notFound, redirect } from '@tanstack/reac
 import { lazy } from 'react'
 import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
 import { meQueryOptions, replaceSession } from '#app/use-cases/access/me.hook'
+import { companyLeftQueryKey } from '#app/use-cases/companies/_api/query-keys'
 import { companyContextQueryOptions } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
 import { RouteLoader, rootRoute } from '../../_shared/router/_shared/root-route'
 import { syncLanguage } from '../../access/language'
@@ -36,7 +37,9 @@ const companyRoute = createRoute({
       const me = await context.queryClient.ensureQueryData(meQueryOptions(context.apiClient))
       await syncLanguage(context, { me, companyDefault: company.defaultLanguage })
     } catch (error) {
-      if (errorKeyOf(error) === 'companies:errors.not_found') throw notFound()
+      // Removed while they had it open, the page says so with the company's name (@id:companies-414-2).
+      if (errorKeyOf(error) === 'companies:errors.not_found')
+        throw context.queryClient.getQueryData(companyLeftQueryKey(params.slug)) ?? notFound()
       // The session expired while me was still cached: the guard let the person in.
       if (errorKeyOf(error) === 'access:errors.unauthenticated') {
         await replaceSession(context.queryClient, null)

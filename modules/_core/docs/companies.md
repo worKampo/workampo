@@ -1557,6 +1557,14 @@ Rule: Quien gestiona todos los accesos de una persona la quita de la empresa: qu
     When pulso "Quitar a Ana…", escribo ELIMINAR y confirmo con "Quitar de la empresa"
     Then "Ana" desaparece de Equipo y no queda ninguno de sus accesos
 
+  @id:companies-414-2
+  Example: Quien tenía la empresa abierta ve que ya no está en ella
+    Given "Ana" tiene la app de "Northwind Logistics" abierta
+    When la quitan de la empresa
+    Then su siguiente petición a esa empresa responde 404 y la app le muestra "Ya no estás en Northwind Logistics" con "Ir a mis empresas"
+    And sigue entrando en sus otras empresas sin volver a iniciar sesión
+    And si abre después esa dirección de nuevas, ve la misma página que con una empresa que no existe
+
   @id:companies-414-12
   Example: Una salida a medias la termina el cron diario
     Given la limpieza de "Ana" falló y sigue "saliendo"

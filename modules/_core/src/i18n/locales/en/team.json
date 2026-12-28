@@ -231,5 +231,14 @@
     "close": "Close notice",
     "gone_one": "{{email}}'s is no longer pending.",
     "gone_other": "{{count}} are no longer pending."
+  },
+  "out": {
+    "lost_title": "You no longer have access in {{company}}",
+    "lost_body": "You're still in the company, but you no longer have access in any active unit.",
+    "lost_help": "Ask an administrator to give you access in another unit.",
+    "removed_title": "You're no longer in {{company}}",
+    "removed_body": "You were removed from this company and can no longer see what is in it. Your account and your other companies stay the same.",
+    "removed_help": "If you think this is a mistake, talk to an administrator of the company.",
+    "link": "Go to my companies"
   }
 }

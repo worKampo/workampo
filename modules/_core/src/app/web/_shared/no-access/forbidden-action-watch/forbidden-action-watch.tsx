@@ -1,4 +1,5 @@
 import { type QueryClient, useQueryClient } from '@tanstack/react-query'
+import type { RegisteredRouter } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { watchForbiddenActions } from '#app/use-cases/_shared/forbidden-actions'
@@ -10,12 +11,13 @@ import { useToast } from '../../toast/toast'
 // A request of a company answered `companies.no_access` (the last unit of the person's access went off while
 // the company was open) drops the cached context and runs the router's loaders again: the company's loader
 // fails with that 403 and its error page, «Ya no tienes acceso en...», takes the content.
+// One answered `companies.not_found` does the same, with «Ya no estás en...», once the company itself says so.
 const wasOpen = (queryClient: QueryClient) =>
   queryClient
     .getQueriesData({ queryKey: companyContextQueryPrefix })
     .some(([, data]) => data !== undefined)
 
-export function ForbiddenActionWatch({ router }: { router?: { invalidate: () => Promise<void> } }) {
+export function ForbiddenActionWatch({ router }: { router?: RegisteredRouter }) {
   const { t } = useTranslation('common')
   const queryClient = useQueryClient()
   const toast = useToast()
@@ -36,6 +38,14 @@ export function ForbiddenActionWatch({ router }: { router?: { invalidate: () => 
             queryClient.removeQueries({ queryKey: companyContextQueryPrefix })
             void router?.invalidate()
           })
+        },
+        onNotFound: () => {
+          if (!router || !wasOpen(queryClient)) return
+          // Loaded only then: the signed-in shell's initial JS has a budget. Offline, the screen stays as it is.
+          import('../removed-from-company/removed-from-company').then(
+            ({ leaveIfRemoved }) => leaveIfRemoved(queryClient, router),
+            () => undefined,
+          )
         },
       }),
     [queryClient, router, toast, t],
