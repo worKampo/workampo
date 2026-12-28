@@ -10,7 +10,7 @@ Antes de leer las reglas:
 
 - Un **drawer** es el panel que se abre a un lado, encima de la página, por ejemplo con una ficha.
 - Una **página de sistema** es la que sale cuando algo no existe o falla.
-- El **«?»** junto a un título abre la ayuda de esa página. Cada página tiene su **clave**, el nombre con el que se busca su artículo.
+- El **«?»** junto a un título abre la ayuda. Cada página tiene ya su **clave**, el nombre con el que se buscará su artículo, pero hoy el «?» lleva siempre a la portada de la ayuda.
 - Los ejemplos usan casi siempre la misma empresa, [Northwind Logistics](README.md#la-empresa-de-los-ejemplos), con sus sedes.
 
 El menú lateral está en [el menú](menu.md), y lo que se ve al no tener permiso, en [permisos](permissions.md).

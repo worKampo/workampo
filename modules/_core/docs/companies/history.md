@@ -9,7 +9,7 @@ Lo leen los propietarios y los administradores de toda la empresa, en Empresa �
 Antes de leer las reglas:
 
 - Cada cambio guardado deja una **entrada**, que se abre en su ficha.
-- Una entrada enseña los nombres y los sitios como eran entonces, aunque la estructura haya cambiado después.
+- De una unidad, una entrada enseña el nombre y el sitio que tenía entonces, aunque la estructura haya cambiado después. De una persona enseña el nombre que tiene ahora, o «Cuenta eliminada» si ya no tiene cuenta.
 - Si algo lo hizo el soporte de worKampo, se dice que fue el soporte, no qué persona.
 - Si no se elige otra cosa, se ven los últimos 30 días.
 - Los ejemplos usan casi siempre la misma empresa, [Northwind Logistics](README.md#la-empresa-de-los-ejemplos), con sus sedes.
