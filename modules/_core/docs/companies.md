@@ -1544,6 +1544,91 @@ Rule: Quitar a alguien lo deja «saliendo» y sin acceso hasta que termina la li
     Given la limpieza de "Ana" se reintenta cuando ya tiene accesos creados después de quitarla
     Then la limpieza solo borra los accesos creados antes y los nuevos siguen
 
+@issue(#414)
+Rule: Quien gestiona todos los accesos de una persona la quita de la empresa: queda fuera al instante, y sus otras empresas y su sesión siguen igual
+# `core.members.remove`, con el tope de cambios por empresa. Nadie se quita a sí mismo (403 `companies.access_own`) ni quita al Propietario (403 `companies.access_owner`). Con algún acceso fuera de mi rama, 404, igual que quien no existe. A quien no tiene ningún acceso la quita quien administra toda la empresa.
+# Si la limpieza falla, se repite una vez en la misma petición. Si vuelve a fallar, la persona ya está fuera igualmente y quien la quita no ve ningún error: la termina el cron diario, dos personas en cada pasada, elegidas al azar entre las que llevan más de 10 minutos saliendo.
+# Queda en el historial como «Quitó de la empresa», con los accesos que pierde. No tiene «Deshacer»: se la vuelve a invitar. Las invitaciones que envió no cambian: son de la empresa.
+# Se hace desde el botón «Quitar a Ana…», al final de la pestaña «Ficha», o desde «Quitar de la empresa…» en el menú de su fila, que abre su ficha con la pregunta. La pregunta dice lo que pasa y pide escribir ELIMINAR, en mayúsculas (DELETE en inglés); el botón «Quitar de la empresa» no se puede pulsar antes. Al quitarla se cierra la ficha, la fila se pliega y sale «Has quitado a Ana Ruiz de Northwind Logistics». Sin conexión, la pregunta sigue abierta para volver a intentarlo. Si mientras tanto alguien la quitó o le dio un acceso fuera de mi rama, se cierra y lo dice. Si a quien han quitado es a mí, solo veo «Ya no estás en …».
+
+  @id:companies-414-1
+  Example: Quitar a una persona de la empresa
+    Given soy Administrador de toda la empresa y abro la ficha de "Ana"
+    When pulso "Quitar a Ana…", escribo ELIMINAR y confirmo con "Quitar de la empresa"
+    Then "Ana" desaparece de Equipo y no queda ninguno de sus accesos
+
+  @id:companies-414-2
+  Example: Quien tenía la empresa abierta ve que ya no está en ella
+    Given "Ana" tiene la app de "Northwind Logistics" abierta
+    When la quitan de la empresa
+    Then su siguiente petición a esa empresa responde 404 y la app le muestra "Ya no estás en Northwind Logistics" con "Ir a mis empresas"
+    And sigue entrando en sus otras empresas sin volver a iniciar sesión
+    And si abre después esa dirección de nuevas, ve la misma página que con una empresa que no existe
+
+  @id:companies-414-12
+  Example: Una salida a medias la termina el cron diario
+    Given la limpieza de "Ana" falló y sigue "saliendo"
+    When pasa el cron diario
+    Then su salida termina y se la puede volver a invitar
+
+  @id:companies-414-3
+  Example: Al propietario no lo quita nadie
+    Given soy Administrador
+    Then ni la ficha del propietario ni su fila ofrecen quitarlo
+    And una petición que lo quita responde 403 sin cambiar nada
+
+  @id:companies-414-4
+  Example: Quien tiene un acceso fuera de mi rama no se puede quitar
+    Given soy Administrador solo de "Sede Norte"
+    When pido quitar a alguien que también tiene acceso en "Sede Sur"
+    Then responde 404, igual que para alguien que no existe, y no cambia nada
+
+  @id:companies-414-5
+  Example: Nadie se quita a sí mismo
+    Given soy Administrador y abro mi propia ficha
+    Then no ofrece quitarme
+    And una petición que me quita a mí mismo responde 403 sin cambiar nada
+
+  @id:companies-414-6
+  Example: Quitar a alguien queda en el historial
+    Given quito a "Ana", que tiene dos accesos
+    Then queda una entrada en Empresa › Historial, con los dos accesos que pierde
+
+  @id:companies-414-7
+  Example: De los accesos fuera de mi rama solo se dice que los hay
+    Given soy Administrador solo de "Sede Norte" y "Ana" tiene también un acceso en "Sede Sur"
+    When abro su ficha
+    Then en lugar de "Quitar a Ana…" veo "Tiene accesos fuera de tu rama: quítale los de tu rama desde Accesos."
+    And su fila no tiene "Quitar de la empresa…"
+    And ni la pantalla ni la respuesta del servidor dicen cuántos son, dónde ni con qué rol
+
+  @id:companies-414-10
+  Example: Avisa de las invitaciones que envió y siguen pendientes
+    Given "Marc" envió una invitación que sigue pendiente y otra que ya caducó
+    When pulso "Quitar a Marc…" en su ficha
+    Then el diálogo dice "Marc envió 1 invitación que sigue pendiente. Sigue valiendo: revísala en Equipo."
+    And cuenta solo las que yo veo en Equipo
+    And al quitarlo, esa invitación sigue en Equipo y se puede aceptar
+
+  @id:companies-414-11
+  Example: Sin invitaciones pendientes no dice nada de ellas
+    Given "Aisha" no tiene ninguna invitación pendiente sin caducar
+    When pulso "Quitar a Aisha…" en su ficha
+    Then el diálogo no dice nada de invitaciones
+
+  @id:companies-414-8
+  Example: A una persona quitada se la vuelve a invitar
+    Given he quitado a "Ana" de la empresa y su salida ha terminado
+    When la invito otra vez con el mismo email
+    Then se crea la invitación, sin el error de que ya es miembro
+
+  @id:companies-414-9
+  Example: Sus otras empresas siguen igual
+    Given "Ana" tenía sesión en "Northwind Logistics" y en "Granja Sur"
+    When la quitan de "Northwind Logistics"
+    Then su siguiente petición a "Northwind Logistics" responde 404
+    And su sesión sigue valiendo en "Granja Sur"
+
 @issue(#592)
 Rule: Cada rol permite en una unidad lo que dice la matriz aprobada, contando sus accesos en esa unidad y más arriba, y nada más
 
@@ -1636,7 +1721,7 @@ Rule: Empresa › Equipo enseña a las personas con su acceso a quien puede verl
 @issue(#410)
 Rule: La ficha de una persona en Equipo dice sus accesos, y solo eso se cambia en ella
 # Cómo se cambian, en las reglas de dar, cambiar y quitar accesos (#413), más arriba; los del Propietario y los tuyos, en solo lectura.
-# Va en la dirección (`?member=`), con el email bajo el nombre y en pestañas (`&pane=`), que se conservan al abrir otra persona: «Ficha» (cuándo se unió y quién la invitó), «Accesos (N)», con los que yo veo («Dónde puede entrar y con qué rol.», los 5 primeros y «Ver N más»), e «Historial». Cada acceso dice la ruta de la unidad, sin la empresa y con su nombre en negrita («Sede Norte › **Almacén Norte**»), lo que abarca debajo y el rol a la derecha (en el móvil, debajo); igual en «Entrará con», la ficha de una invitación. «Invitado por» y las invitaciones, en las reglas de las invitaciones, más abajo.
+# Va en la dirección (`?member=`), con el email bajo el nombre y en pestañas (`&pane=`), que se conservan al abrir otra persona: «Ficha» (cuándo se unió, quién la invitó y, al final, el botón para quitarla de la empresa, #414), «Accesos (N)», con los que yo veo («Dónde puede entrar y con qué rol.», los 5 primeros y «Ver N más»), e «Historial». Cada acceso dice la ruta de la unidad, sin la empresa y con su nombre en negrita («Sede Norte › **Almacén Norte**»), lo que abarca debajo y el rol a la derecha (en el móvil, debajo); igual en «Entrará con», la ficha de una invitación. «Invitado por» y las invitaciones, en las reglas de las invitaciones, más abajo.
 
   @id:companies-410-4
   Example: Pulsar la fila abre la ficha, sin nada que editar
@@ -1666,7 +1751,7 @@ Rule: La ficha de una persona en Equipo dice sus accesos, y solo eso se cambia e
 
 @issue(#410)
 Rule: Quien solo administra una unidad ve en Equipo a las personas de su rama y solo sus accesos de ahí; el resto no existe para él
-# Vale para la lista, las cifras, la búsqueda, los filtros, la ficha y la tarjeta de persona, y lo decide el servidor.
+# Vale para la lista, las cifras, la búsqueda, los filtros, la ficha y la tarjeta de persona, y lo decide el servidor. Lo único que se dice de fuera es que alguien de mi rama tiene también algún acceso ahí, porque entonces no puedo quitarlo de la empresa (#414).
 
   @id:companies-410-6
   Example: Un Administrador de una sede ve solo a las personas de su rama

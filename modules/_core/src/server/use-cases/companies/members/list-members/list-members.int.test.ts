@@ -43,6 +43,7 @@ describe('the people of the company', () => {
       },
       status: 'active',
       accesses: 1,
+      hasAccessOutside: false,
       invitation: null,
     })
   })
@@ -204,6 +205,22 @@ describe('an administrator of only a branch', () => {
     })
     expect(roleCounts(page)).toMatchObject({ admin: 1, member: 2 })
     expect(namesOf(admins)).toEqual(['Bea'])
+  })
+
+  it('@id:companies-414-7 is told only that someone has accesses outside it, on or off, and never where', async () => {
+    const { company, tree, owner, bea, marta } = await northwindWithPeople()
+    const outside = async () => {
+      const page = await members({ token: bea.token, company })
+      expect(JSON.stringify(page)).not.toContain(tree.sedeSur.id)
+
+      return [rowOf(page, bea), rowOf(page, marta)].map((row) => row.hasAccessOutside)
+    }
+
+    expect(await outside()).toEqual([false, true])
+    await turnOff(company, tree.sedeSur.id)
+    expect(await outside()).toEqual([false, true])
+    const all = await members({ token: owner.token, company })
+    expect(all.items.some((item) => item.hasAccessOutside)).toBe(false)
   })
 
   it('@id:companies-410-6 searching for someone outside the branch finds nobody', async () => {

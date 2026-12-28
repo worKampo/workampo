@@ -69,6 +69,7 @@ export function TeamPage() {
     handlers: {
       onOpen,
       onGive: ({ id }) => people.give(id),
+      onRemove: ({ id }) => people.askRemoval(id),
       onRenew: (invited) => void invitations.renewal.one(invited),
       onCancel: (invited) => invitations.ask(invited),
       onRenewMany: (ids) => invitations.renewal.many(ids),
@@ -181,8 +182,9 @@ export function TeamPage() {
           slug={slug}
           userId={record.value}
           row={items.find((row) => row.id === record.value)}
-          startsGiving={people.isGiving(record.value)}
+          task={people.taskOf(record.value)}
           startChange={people.startChange(record.value)}
+          onRemoved={people.removed(record.value)}
           onLost={people.lost}
         />
       )}

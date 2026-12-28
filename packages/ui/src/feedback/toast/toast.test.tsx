@@ -48,6 +48,35 @@ it('E3 goes to the top layer where the browser has popovers', () => {
   expect(showPopover).toHaveBeenCalledOnce()
 })
 
+it('goes to the page when its modal leaves in the same render, instead of failing (ticket 414)', () => {
+  // As the browser does: a popover out of the page cannot be shown.
+  const showPopover = vi.fn(function (this: HTMLElement) {
+    if (!this.isConnected) throw new DOMException('disconnected', 'InvalidStateError')
+  })
+  Object.defineProperty(HTMLElement.prototype, 'showPopover', {
+    configurable: true,
+    value: showPopover,
+  })
+  // The modal is found while rendering and is no longer in the page when the effects run.
+  const query = vi
+    .spyOn(document, 'querySelector')
+    .mockReturnValueOnce(document.createElement('dialog'))
+    .mockReturnValue(null)
+  onTestFinished(() => {
+    query.mockRestore()
+    Reflect.deleteProperty(HTMLElement.prototype, 'showPopover')
+  })
+
+  const { container } = render(
+    <Toast tone="error" closeLabel="Cerrar aviso" onClose={() => {}}>
+      No se ha podido quitar
+    </Toast>,
+  )
+
+  expect(container.textContent).toContain('No se ha podido quitar')
+  expect(showPopover).toHaveBeenCalledOnce()
+})
+
 it('E4 goes inside the open modal dialog, so it is not inert', () => {
   const dialog = document.createElement('dialog')
   document.body.append(dialog)

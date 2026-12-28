@@ -11,6 +11,7 @@ import { giveAccessRoute } from '../../members/give-access/give-access.route'
 import { listMembersRoute } from '../../members/list-members/list-members.route'
 import { personSummaryRoute } from '../../members/person-summary/person-summary.route'
 import { removeAccessRoute } from '../../members/remove-access/remove-access.route'
+import { removeMemberRoute } from '../../members/remove-member/remove-member.route'
 import { requireMember } from '../../require-member.middleware'
 import { unitsRouter } from '../../units/units.router'
 import { viewsRouter } from '../../views/views.router'
@@ -32,3 +33,4 @@ export const workspaceRouter = new Hono<AppEnv>()
   .route('/', giveAccessRoute)
   .route('/', changeAccessRoute)
   .route('/', removeAccessRoute)
+  .route('/', removeMemberRoute)

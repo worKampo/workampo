@@ -11,7 +11,16 @@ type Change = HistoryEntry['changes'][number]
 const STATUSES = { active: 'positive', inactive: 'plain', suspended: 'plain' } as const
 
 // A value as its own screen draws it: a role and a status as badges, a unit and a person with their avatar.
-export function RecordValue({ type, value }: { type: Change['type']; value: Change['after'] }) {
+// `ofPerson`: a status says so of a person, not of a unit («Activo»).
+export function RecordValue({
+  type,
+  value,
+  ofPerson = false,
+}: {
+  type: Change['type']
+  value: Change['after']
+  ofPerson?: boolean
+}) {
   const { t } = useTranslation('history')
   if (value === null) return <Text tone="muted">—</Text>
   if (typeof value !== 'string') {
@@ -30,7 +39,7 @@ export function RecordValue({ type, value }: { type: Change['type']; value: Chan
 
     return (
       <Badge tone={STATUSES[status]} dot={status === 'active'}>
-        {t(`record.statuses.${status}`)}
+        {ofPerson && status !== 'inactive' ? t(`person.${status}`) : t(`record.statuses.${status}`)}
       </Badge>
     )
   }

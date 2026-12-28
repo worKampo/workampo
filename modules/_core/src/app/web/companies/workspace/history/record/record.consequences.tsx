@@ -20,11 +20,12 @@ export function RecordConsequences({
   return (
     <RecordSection title={t('record.consequences')}>
       <CardList>
-        {consequences.map(({ person, effect, roleKey }) => {
+        {consequences.map(({ person, effect, roleKey }, index) => {
           const gains = effect === 'gains'
 
           return (
-            <CardRow key={`${person.userId} ${effect} ${roleKey}`}>
+            // Someone may lose the same role in two units. An entry never changes, nor its order.
+            <CardRow key={`${person.userId} ${index}`}>
               <Row>
                 <PersonAvatar person={person} />
                 <RecordName>{personText(t, person)}</RecordName>

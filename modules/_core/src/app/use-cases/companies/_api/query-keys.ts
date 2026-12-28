@@ -3,6 +3,8 @@ import type { ListQuery } from '@workampo/protocol/list-query'
 export const companyContextQueryPrefix = ['companies', 'context'] as const
 export const companyContextQueryKey = (slug: string) =>
   [...companyContextQueryPrefix, slug] as const
+// The 404, with the company's name, of who was removed while they had it open: what its page says.
+export const companyLeftQueryKey = (slug: string) => ['companies', 'left', slug] as const
 export const slugAvailabilityQueryKey = (slug: string) =>
   ['companies', 'slug-availability', slug] as const
 export const companyAddressQueryKey = ['companies', 'address'] as const

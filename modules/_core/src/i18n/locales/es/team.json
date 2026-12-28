@@ -90,6 +90,22 @@
     "give_menu": "Dar acceso…",
     "out_of_view": "{{name}} ya no coincide con los filtros: sigue en la lista hasta que cambies la vista."
   },
+  "removal": {
+    "menu": "Quitar de la empresa…",
+    "ask": "Quitar a {{name}}…",
+    "outside": "Tiene accesos fuera de tu rama: quítale los de tu rama desde Accesos.",
+    "title": "¿Quitar a {{name}}?",
+    "text": "{{name}} pierde el acceso a {{company}} al instante. Su cuenta y sus otras empresas siguen igual. No se puede deshacer: tendrías que volver a invitar a {{name}}.",
+    "invitations_one": "{{name}} envió {{count}} invitación que sigue pendiente. Sigue valiendo: revísala en Equipo.",
+    "invitations_other": "{{name}} envió {{count}} invitaciones que siguen pendientes. Siguen valiendo: revísalas en Equipo.",
+    "word": "ELIMINAR",
+    "type_word": "Escribe {{word}} para confirmar",
+    "cancel": "Cancelar",
+    "confirm": "Quitar de la empresa",
+    "done": "Has quitado a {{name}} de {{company}}",
+    "offline": "Sin conexión: no se ha quitado a nadie. Vuelve a intentarlo.",
+    "gone": "No se ha podido quitar a {{name}}: ya no está en la empresa o tiene accesos fuera de tu rama."
+  },
   "states": {
     "active": "Activo",
     "suspended": "Desactivado",
@@ -215,5 +231,14 @@
     "close": "Cerrar aviso",
     "gone_one": "El de {{email}} ya no está pendiente.",
     "gone_other": "{{count}} ya no están pendientes."
+  },
+  "out": {
+    "lost_title": "Ya no tienes acceso en {{company}}",
+    "lost_body": "Sigues en la empresa, pero ya no tienes acceso en ninguna unidad activa.",
+    "lost_help": "Pide a un administrador que te dé acceso en otra unidad.",
+    "removed_title": "Ya no estás en {{company}}",
+    "removed_body": "Te han quitado de esta empresa y ya no puedes ver lo que hay en ella. Tu cuenta y tus otras empresas siguen igual.",
+    "removed_help": "Si crees que es un error, habla con un administrador de la empresa.",
+    "link": "Ir a mis empresas"
   }
 }

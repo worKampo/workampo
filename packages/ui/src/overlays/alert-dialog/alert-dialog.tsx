@@ -26,6 +26,7 @@ export function AlertDialog({
   returnFocus?: (() => HTMLElement | null) | undefined
   // A banner between the text and the buttons (a check that failed), with the dialog's own padding.
   notice?: ReactNode
+  // Its fields (a reason, the word that confirms), with the same padding.
   children?: ReactNode
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -86,7 +87,7 @@ export function AlertDialog({
         {description}
       </p>
       {notice && <div className="px-6 pb-4">{notice}</div>}
-      {children}
+      {children && <div className="px-6 pb-6">{children}</div>}
       <div
         ref={actionsRef}
         className="flex flex-col gap-2 border-t border-border px-6 py-4 sm:flex-row sm:justify-end"

@@ -55,6 +55,23 @@ describe('reconcileCopies, the share of the dead letters', () => {
     expect((await deadLetters(bea.userId)).results).toHaveLength(1)
   })
 
+  it('@id:companies-455-7 a day that finished two removals still replays the letters, and reaches the shards', async () => {
+    const ana = await personWithCompanies(1)
+    const bea = await personWithCompanies(1)
+    await consume(DEAD_LETTER_QUEUE, [
+      await newPersonMessageFor(bea.userId, { name: 'Bea Gil', changedAt: T2 }),
+    ])
+    await setUser(ana.userId, { name: 'Ana Ruiz', updatedAt: T2 })
+
+    await reconcileCopies(env, { spent: 11, start: 0 })
+
+    expect((await deadLetters(bea.userId)).results).toEqual([])
+    expect(await memberCopy(ana.companies[0]?.id ?? '', ana.userId)).toMatchObject({
+      name: 'Ana Ruiz',
+      copied_at: T2,
+    })
+  })
+
   it('@id:companies-455-7 letters for a shard that does not exist cost no query and are kept', async () => {
     const ana = await personWithCompanies(1)
     const bea = await personWithCompanies(1)

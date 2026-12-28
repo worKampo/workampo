@@ -12,6 +12,12 @@ export async function readPerson(client: ApiClient, { slug, userId }: Who) {
   return await response.json()
 }
 
+export async function removePerson(client: ApiClient, { slug, userId }: Who) {
+  await send(() =>
+    client.api.t[':slug'].people[':id'].remove.$post({ param: { slug, id: pathId(userId) } }),
+  )
+}
+
 // A key per attempt, so a retry of the same attempt cannot give it twice.
 export async function giveAccess(
   client: ApiClient,

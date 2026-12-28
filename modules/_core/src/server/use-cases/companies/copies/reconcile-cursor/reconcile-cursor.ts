@@ -1,5 +1,6 @@
 // paid-plan(ADR-0096): D1 Free allows 50 queries per Worker invocation (a batch counts as one), shared
-// by the daily cron's tasks (1 to expire counters, 18 to purge creation requests): the reconcile of the
+// by the daily cron's tasks (1 to expire counters, 18 to purge creation requests, and what finishing removals
+// spends, 1 to 11, which comes out of this one's): the reconcile of the
 // copies takes 28 and stops when they run out, which in a shard covers some 270 members or 360 companies
 // a run. Each run starts at another row (startOfDay) and wraps to the beginning, so a bigger shard is
 // covered over several days rather than in one, and visits the shards from another one (rotated), so a

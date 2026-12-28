@@ -70,10 +70,11 @@ async function northwindWithAna() {
   await insertViews(ana)
   await insertViews(bea)
   const repo = await shardMemberWritesRepo(env, 'shard-1')
-  const who = { tenantId: company.id, memberId: ana.memberId, by: owner.userId }
-  expect(await repo.setLeaving({ ...who, at: LATER, seen: [] })).toBe(true)
+  const who = { tenantId: company.id, memberId: ana.memberId }
+  const by = { userId: owner.userId, requestId: 'request' }
+  expect(await repo.setLeaving({ ...who, userId: ana.userId, at: LATER, by, seen: [] })).toBe(true)
 
-  return { company, ana, bea, repo, cleanup: { ...who, before: LATER } }
+  return { company, ana, bea, repo, cleanup: { ...who, by: owner.userId, before: LATER } }
 }
 
 describe('shardMemberRepo.finishRemoval, the views', () => {

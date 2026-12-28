@@ -21,16 +21,21 @@ const CompanyLostAccess = lazy(() =>
 // 500 page shows it, as it did before this component existed.
 export function RouteError({ error }: ErrorComponentProps) {
   const matches = useMatches()
-  if (!(error instanceof ApiError && error.status === 403)) throw error
+  if (!(error instanceof ApiError)) throw error
 
-  // A member whose every unit is off: the company's own pages cannot open, so the page leaves it (ticket #73, E20).
-  if (error.code === 'companies.no_access' && error.company !== undefined) {
+  // A member whose every unit is off, or someone removed with the company open: its own pages cannot open, so the
+  // page leaves it (ticket #73, E20; #414, E2). Only those two errors carry the company's name.
+  if (error.company !== undefined) {
     return (
       <Suspense fallback={null}>
-        <CompanyLostAccess company={error.company} />
+        <CompanyLostAccess
+          company={error.company}
+          reason={error.status === 404 ? 'removed' : 'lost'}
+        />
       </Suspense>
     )
   }
+  if (error.status !== 403) throw error
 
   const Place = matches.findLast((match) => match.staticData.forbidden)?.staticData.forbidden
 

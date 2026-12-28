@@ -52,6 +52,11 @@ export const coreAuditEvents = /* @__PURE__ */ defineAuditEvents('core', {
     textKey: 'history:events.access_removed',
     undo: { from: 'toast', textKey: 'history:undone.access_removed' },
   },
+  'core.members.removed': {
+    target: 'member',
+    textKey: 'history:events.member_removed',
+    undo: { from: 'nowhere', because: 'its accesses are gone; the person is invited again' },
+  },
   'core.units.created': {
     target: 'unit',
     textKey: 'history:events.unit_created',

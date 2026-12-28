@@ -13,11 +13,12 @@ import {
   membershipOf,
   recording,
   shardMemberOf,
+  shardMemberWriteFails,
 } from '../_shared/members.test-support'
 import { northwindWithPeople } from '../_shared/northwind.test-support'
 import { finishRemoval, removeMember } from './remove-member.logic'
 
-// Ticket #74: removing a member, for #414 to call. removeMember sets the membership «leaving» in DB_GLOBAL
+// Ticket #74: removing a member. removeMember sets the membership «leaving» in DB_GLOBAL
 // first, which cuts every access at once, then the shard member «leaving». finishRemoval, the shard's cleanup,
 // deletes the member's accesses created before that instant, then the shard member and the membership: the
 // person is «removed» (decision 4) and a new invitation with the same email fits. A retry repeats only what is
@@ -72,22 +73,6 @@ async function northwindWithAna() {
 
   return { ...northwind, ana }
 }
-
-// `env` whose shard refuses to write the member, as a failure between the two databases would.
-const shardMemberWriteFails = () => ({
-  ...env,
-  DB_SHARD_1: new Proxy(env.DB_SHARD_1, {
-    get(target, prop) {
-      if (prop === 'prepare')
-        return (query: string) => {
-          if (/^update\s+"core_members"/i.test(query)) throw new Error('shard unavailable')
-          return target.prepare(query)
-        }
-      const value = Reflect.get(target, prop, target)
-      return typeof value === 'function' ? value.bind(target) : value
-    },
-  }),
-})
 
 const target = (company: { id: string }, memberId: string) => ({
   tenantId: company.id,
@@ -260,13 +245,13 @@ describe('removeMember and finishRemoval', () => {
     expect(await membershipOf(luis.memberId)).toMatchObject({ status: 'active' })
   })
 
-  it('@id:companies-74-18 removeMember reads the shard, writes DB_GLOBAL first, then the shard: three calls', async () => {
+  it('@id:companies-74-18 removeMember reads the shard, counts the change, writes DB_GLOBAL first, then the shard: four calls', async () => {
     const { company, ana, asOwner } = await northwindWithAna()
     const recorded = recording()
 
     await removeMember(recorded.env, { company: asOwner, memberId: ana.memberId })
 
-    expect(recorded.calls).toEqual(['shard', 'global', 'shard'])
+    expect(recorded.calls).toEqual(['shard', 'global', 'global', 'shard'])
     expect(await shardMemberOf(company, ana.memberId)).toMatchObject({ status: 'leaving' })
   })
 
@@ -363,7 +348,7 @@ describe('removeMember and finishRemoval', () => {
     expect(await membershipOf(ana.memberId)).toBeNull()
   })
 
-  it('@id:companies-74-18 removing her again after the shard write failed keeps the instant and author DB_GLOBAL has: four calls', async () => {
+  it('@id:companies-74-18 removing her again after the shard write failed keeps the instant and author DB_GLOBAL has: five calls', async () => {
     const { ana, asOwner, asRosa } = await northwindWithAna()
     await expect(
       removeMember(shardMemberWriteFails(), { company: asOwner, memberId: ana.memberId }),
@@ -377,7 +362,7 @@ describe('removeMember and finishRemoval', () => {
 
     await removeMember(recorded.env, { company: asRosa, memberId: ana.memberId })
 
-    expect(recorded.calls).toEqual(['shard', 'global', 'global', 'shard'])
+    expect(recorded.calls).toEqual(['shard', 'global', 'global', 'global', 'shard'])
     expect(
       await env.DB_SHARD_1.prepare(
         'SELECT status, updated_at, updated_by FROM core_members WHERE id = ?',

@@ -4,7 +4,7 @@ import type { Company } from '../../units/units.test-support'
 import type { Caller } from '../access-change/access-change.logic'
 
 // Tickets #593 and #594: the logic of giving, changing and removing accesses, called without its routes, and of
-// removing a member, which no route calls yet (#414 will), and the rows of both databases its tests read.
+// removing a member, and the rows of both databases its tests read.
 
 // The company as the logic receives it, called by `person`: what requireMember leaves on the request, and the
 // person's user, who stamps the writes.
@@ -80,6 +80,33 @@ export async function setLeaving(company: Company, memberId: string) {
   )
     .bind(at, company.id, memberId)
     .run()
+}
+
+// `env` whose shard refuses to write the member, as a failure between the two databases would: to update them or, with
+// `delete`, to end their cleanup. Only the first `times`.
+export function shardMemberWriteFails(write: 'update' | 'delete' = 'update', times = Infinity) {
+  const refused = write === 'update' ? /^update\s+"core_members"/i : /^delete from "core_members"/i
+  let left = times
+  // What is set on it stays here: Sentry replaces `prepare`, and in the real shard it would call itself for ever.
+  const own: Record<PropertyKey, unknown> = {
+    prepare(query: string) {
+      if (refused.test(query) && left-- > 0) throw new Error('shard unavailable')
+      return env.DB_SHARD_1.prepare(query)
+    },
+  }
+
+  return {
+    ...env,
+    DB_SHARD_1: new Proxy(env.DB_SHARD_1, {
+      get(target, prop) {
+        if (Object.hasOwn(own, prop)) return own[prop]
+        const value = Reflect.get(target, prop, target)
+        return typeof value === 'function' ? value.bind(target) : value
+      },
+      // biome-ignore lint/complexity/useMaxParams: the signature is the Proxy's.
+      set: (_, prop, value) => Reflect.set(own, prop, value),
+    }),
+  }
 }
 
 type Base = 'global' | 'shard'

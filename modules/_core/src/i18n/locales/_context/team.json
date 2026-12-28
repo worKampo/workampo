@@ -56,6 +56,18 @@
     "give_menu": "In the menu of a row: it opens the person's record with that block open.",
     "out_of_view": "In a toast, after what was done and a full stop: the row is still shown although the filters would leave it out."
   },
+  "removal": {
+    "_screen": "Removing a person from the company: the end of their record and the question it opens. {{name}} is their first name, except in the title and in `done`, where it is whole.",
+    "menu": "In the menu of a row: it opens the person's record with the question over it.",
+    "ask": "The button at the end of the record: it opens the question.",
+    "outside": "In place of that button, for whoever manages only some units; «Accesos» is a tab of the record.",
+    "invitations_one": "A notice in the question: invitations this person sent and nobody has used yet.",
+    "word": "What has to be typed to confirm, in capitals: one word, easy to type.",
+    "confirm": "The button that removes them.",
+    "done": "A toast.",
+    "offline": "A toast.",
+    "gone": "A toast."
+  },
   "states": {
     "_screen": "What a person or an invitation is in now: a small badge in the list and in the records.",
     "suspended": "Someone who is in the company and cannot sign in to it.",
@@ -93,5 +105,15 @@
   },
   "renewal": {
     "_screen": "What the page says after renewing the links of one or several invitations. A partial result joins partial_*, recent_*, gone_* and failed_*, and selected_*."
+  },
+  "out": {
+    "_screen": "Two pages outside the shell for someone who cannot go into a company any more: a member whose every unit of access was deactivated (`lost_*`) and someone removed from it (`removed_*`).",
+    "lost_title": "Heading and tab title of the page of someone who is still a member of a company but whose every unit of access was deactivated. {{company}} is the company's name, written by its owner in any script.",
+    "lost_body": "One sentence under that heading: they are still in the company, but none of their accesses is on a unit that is on (the unit was deactivated, or they were never given one); it does not say which.",
+    "lost_help": "Small line under the sentence: whom to ask (an administrator) and for what (access in another unit).",
+    "removed_title": "Heading and tab title of the page of someone who was removed from a company while they had it open. {{company}} is the company's name. Not to be mixed up with `lost_title`: they are no longer a member.",
+    "removed_body": "Under that heading: what happened, with nobody to blame, and what stays the same. It does not say their sessions were closed: they were not.",
+    "removed_help": "Small line under the button: whom to ask.",
+    "link": "The button of that page: goes to the list of the person's companies."
   }
 }

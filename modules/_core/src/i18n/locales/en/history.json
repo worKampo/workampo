@@ -81,6 +81,7 @@
     "access_given": "Gave access",
     "access_changed": "Changed the role",
     "access_removed": "Removed access",
+    "member_removed": "Removed from the company",
     "unit_created": "Created the unit",
     "unit_renamed": "Renamed the unit",
     "unit_kind_changed": "Changed the unit's type",
@@ -129,6 +130,7 @@
       "status": "Status",
       "owner": "Owner",
       "member": "Person",
+      "membership": "In the company",
       "role": "Role",
       "unit": "Where",
       "other": "Other detail"
@@ -144,6 +146,7 @@
       "access_given": "Gave {{person}} access as {{role}} in {{unit}}.",
       "access_changed": "Changed the role of {{person}} in {{unit}} from {{before}} to {{after}}.",
       "access_removed": "Removed the {{role}} access of {{person}} in {{unit}}.",
+      "member_removed": "Removed {{person}} from the company.",
       "unit_created": "Created the unit {{unit}} ({{kind}}).",
       "unit_renamed": "Renamed {{before}} to {{after}}.",
       "unit_kind_changed": "Changed the type of {{unit}} from {{before}} to {{after}}.",

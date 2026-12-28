@@ -1,5 +1,6 @@
 import { globalDb } from '@workampo/server/db/d1-global-db'
-import { and, eq, isNotNull, isNull, ne, or } from 'drizzle-orm'
+import { and, eq, isNotNull, isNull, lt, ne, or, sql } from 'drizzle-orm'
+import { companies } from '#server/db/schema/global.d1'
 import { memberships } from '#server/db/schema/global-memberships.d1'
 
 type MembershipKey = { id: string; tenantId: string }
@@ -9,7 +10,7 @@ type Stamp = { at: string; by: string }
 type MainRole = typeof memberships.$inferSelect.mainRole
 
 // The writes of a membership in DB_GLOBAL that #593 and #594 use, with no rule of who may write them. Each
-// stays inside its company and says whether it wrote.
+// stays inside its company and says whether it wrote. And the reads of who is leaving.
 export function membershipWritesRepo(env: { DB_GLOBAL: D1Database }) {
   const db = globalDb(env)
 
@@ -82,6 +83,23 @@ export function membershipWritesRepo(env: { DB_GLOBAL: D1Database }) {
         .from(memberships)
         .where(and(ofCompany(key), eq(memberships.status, 'leaving')))
         .get(),
+
+    // Removals of any company that started before `before` and have not ended (#414), some of them at random, each
+    // with its company's shard. The only one here that crosses companies: the daily cron asks it, never a request.
+    unfinished: ({ before, limit }: { before: string; limit: number }) =>
+      db
+        .select({
+          tenantId: memberships.tenantId,
+          shardId: companies.shardId,
+          memberId: memberships.id,
+          at: memberships.updatedAt,
+          by: memberships.updatedBy,
+        })
+        .from(memberships)
+        .innerJoin(companies, eq(companies.id, memberships.tenantId))
+        .where(and(eq(memberships.status, 'leaving'), lt(memberships.updatedAt, before)))
+        .orderBy(sql`random()`)
+        .limit(limit),
 
     // Deletes the membership once its removal ended: the person is out of the company («removed»). Only a leaving
     // one, so a stray cleanup never removes someone active.

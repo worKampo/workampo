@@ -68,6 +68,7 @@
     "by_support": "Under an action of our support. The company never learns who it was.",
     "fields": {
       "_screen": "The name of the detail that changed, over its two values. A unit is inside another («Dentro de»).",
+      "membership": "That the person is in the company, over their status there and nothing once they are removed.",
       "unit": "The unit where a person got or lost a role."
     },
     "statuses": {

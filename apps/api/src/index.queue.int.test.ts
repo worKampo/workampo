@@ -105,4 +105,27 @@ describe('the Worker scheduled() handler', () => {
 
     expect(await shardName(tenantId, userId)).toBe('Ana Ruiz')
   })
+
+  it('@id:companies-414-12 the daily cron ends a removal left halfway', async () => {
+    const { tenantId } = await personInACompany()
+    const { userId } = await personInACompany()
+    const at = '2020-01-01T00:00:00.000Z'
+    await env.DB_GLOBAL.prepare(
+      "INSERT INTO core_memberships (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'leaving', NULL, ?, ?, ?)",
+    )
+      .bind(crypto.randomUUID(), tenantId, userId, at, at, userId)
+      .run()
+    if (!handler.scheduled) throw new Error('the Worker has no scheduled() handler')
+
+    const ctx = createExecutionContext()
+    await handler.scheduled(createScheduledController({ scheduledTime: new Date() }), env, ctx)
+    await waitOnExecutionContext(ctx)
+
+    const left = await env.DB_GLOBAL.prepare(
+      'SELECT id FROM core_memberships WHERE tenant_id = ? AND user_id = ?',
+    )
+      .bind(tenantId, userId)
+      .first()
+    expect(left).toBeNull()
+  })
 })

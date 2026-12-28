@@ -77,4 +77,8 @@ export const MenuIcons = {
   external: (
     <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
   ),
+  // A person with a minus: takes them out of the company.
+  personRemove: (
+    <path d="M15 20c0-3-2.7-5-6-5s-6 2-6 5M9 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M16 11h6" />
+  ),
 }

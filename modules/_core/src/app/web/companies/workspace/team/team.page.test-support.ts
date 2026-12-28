@@ -23,6 +23,7 @@ const member = (name: string, over: Row = {}): Row => ({
   status: 'active',
   access: { roleKey: 'admin', unit: NORTE },
   accesses: 1,
+  hasAccessOutside: false,
   invitation: null,
   ...over,
 })
@@ -72,6 +73,8 @@ export const recordOf = (name: string, over: Row = {}): Row => ({
   joinedAt: '2026-11-28T09:30:15.000Z',
   roles: [{ roleKey: 'admin', unit: NORTE }],
   hasOneAccess: over.roles === undefined || (over.roles as Row[]).length === 1,
+  hasAccessOutside: false,
+  pendingInvitations: 0,
   invitedBy: null,
   ...over,
 })
