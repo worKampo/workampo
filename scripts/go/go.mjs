@@ -20,6 +20,10 @@ const view = createConsole()
 const { log } = view
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
 
+// Merged, and closed by the deploy before it was ended here.
+const isUnended = async (state, gh) =>
+  state.status !== 'hecho' && Boolean(state.merged || (state.pr && (await gh.pr(state.pr)).merged))
+
 /**
  * What `pnpm go` did before in this request, as each ticket's comment tells it: { past, unended }.
  * `unended` are the numbers of those merged that the deploy closed before they were ended here.
@@ -30,11 +34,10 @@ export async function pastResults({ request, gh }) {
     const { own } = await gh.talk(number)
     if (!own) return []
     const { state, entries } = parseComment(own.body)
-    const isMerged = async () => state.merged || (state.pr && (await gh.pr(state.pr)).merged)
-    const isUnended = state.status !== 'hecho' && Boolean(await isMerged())
     const decisions = withMark(entries, '◆')
     const { interventions } = state
-    return [{ isUnended, result: { number, outcome: 'done', interventions, decisions } }]
+    const result = { number, outcome: 'done', interventions, decisions }
+    return [{ isUnended: await isUnended(state, gh), result }]
   })
   const all = (await Promise.all(read)).flat()
   return {
@@ -96,12 +99,21 @@ function chooseRequest({ argv, path }) {
   return { request: request ?? saved, isResumed: Boolean(saved) && !isNew }
 }
 
-// Of a cut run, only what is surely over: the folder of a closed ticket that has nothing left.
-async function tidy({ gh, folder, unended }) {
+/**
+ * Of a cut run, only what is surely over: the folder of a closed ticket that has nothing left. One
+ * of another queue that is still to be ended keeps its own, which says what to try, and is told.
+ */
+export async function tidy({ gh, folder, view, unended }) {
   const names = folder.leftovers()
   const numbers = names.filter((name) => /^\d+$/.test(name))
   const ended = numbers.filter((number) => !unended.includes(Number(number)))
-  for (const number of ended) if (await gh.isClosed(number)) folder.clean(number)
+  for (const number of ended) {
+    if (!(await gh.isClosed(number))) continue
+    const { own } = await gh.talk(number)
+    if (own && (await isUnended(parseComment(own.body).state, gh)))
+      view.entry(`! #${number} se fusionó y quedó sin terminar. Tras esta cola: pnpm go ${number}`)
+    else folder.clean(number)
+  }
   const others = names.length - numbers.length
   if (others) view.entry(`! En .work hay ${others} cosas que no son de un ticket: no las toco`)
 }
@@ -150,7 +162,7 @@ async function main() {
   if (last?.conclusion === 'failure') view.entry('! El último despliegue a staging falló')
 
   const { past, unended } = await pastResults({ request, gh })
-  await tidy({ gh, folder, unended })
+  await tidy({ gh, folder, view, unended })
   stopAgentServer(dir)
   const { account, findings } = config.github
   const person = { account, findings, staging: config.environments.stg.url }

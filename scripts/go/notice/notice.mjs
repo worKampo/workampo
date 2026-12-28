@@ -21,11 +21,19 @@ const withoutMentions = (text) => text.replace(/(?<![\w`])@(?=\w)/g, '@\u200b')
 const render = ({ key, account, lines }) =>
   `<!-- pnpm-go-notice ${key} -->\n@${account} ${hideNoEntra(withoutMentions(lines.filter(Boolean).join('\n\n')))}\n`
 
-/** { path, text } of try.md: the address of the screen, or null, and the rest as it is. */
+// Only of staging: no `//` nor `\`. With no gap to fill in, and of no company: it may not be there.
+const ADDRESS = /^`?(\/(?!\/|c(?:[/?#`]|$))[^\s`\\<>{}[\]$…]*)`?$/
+const NO_SCREEN = /^\W*sin pantalla que probar/i
+
+/**
+ * { path, text, isClear } of try.md: the address of the screen, or null, and the rest as it is.
+ * `isClear` when its first line is an address that can be linked, or says that there is no screen.
+ */
 export function parseTry(text) {
   const [first = '', ...rest] = text.trim().split(/\r?\n/)
-  const path = first.trim().match(/^`?(\/(?!\/)[^\s`]*)`?$/)?.[1] ?? null
-  return { path, text: (path ? rest.join('\n') : text).trim() }
+  const path = first.trim().match(ADDRESS)?.[1] ?? null
+  const isClear = path !== null || NO_SCREEN.test(first)
+  return { path, text: (path ? rest.join('\n') : text).trim(), isClear }
 }
 
 function workingLines({ files, diary, person }) {

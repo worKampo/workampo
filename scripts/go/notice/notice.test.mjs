@@ -118,6 +118,25 @@ test('a notice mentions nobody else, shows no email and links only to staging', 
   await run()
   assert.deepEqual(notices[0].body.match(/@[\w-]+/g), ['@the-person'])
   assert.match(notices[0].body, /\*\*\*/)
-  assert.equal(parseTry('//other.example/x\nText').path, null)
-  assert.deepEqual(parseTry('`/team?tab=1`\n\nText'), { path: '/team?tab=1', text: 'Text' })
+  for (const other of ['//other.example/x', '/\\other.example/x', '/\\'])
+    assert.equal(parseTry(`${other}\nText`).path, null)
+  const read = { path: '/team?tab=1', text: 'Text', isClear: true }
+  assert.deepEqual(parseTry('`/team?tab=1`\n\nText'), read)
+})
+
+test('the address of a company, or with a gap, is not linked', () => {
+  for (const first of ['/c/<empresa>/team', '/c/tu-empresa/team', '/c/$slug', '/c', '/help/{page}'])
+    assert.deepEqual(parseTry(first), { path: null, text: first, isClear: false })
+  assert.equal(parseTry('/companies').path, '/companies')
+})
+
+test('a first line that is neither an address nor says there is no screen goes back to the agent', async () => {
+  const unclear = ({ store, usual }) => {
+    usual()
+    store.set('try.md', '/companies: la lista\n- Mira la lista')
+  }
+  const { run, prompts, notices } = world({ agent: { build: [unclear] } })
+  assert.equal((await run()).outcome, 'done')
+  assert.match(prompts[1], /not finished: the first line of try\.md/)
+  assert.match(notices[0].body, /https:\/\/stg\.example\/team/)
 })

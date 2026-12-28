@@ -39,7 +39,7 @@ feat(companies): accept an invitation with several accesses
 What changes, in a few lines.
 ```
 
-And `.work/<number>/try.md`, in Spanish: `pnpm go` sends it to the person, with a notice, when the ticket works in staging. The first line is the path of the screen, or «Sin pantalla que probar» and why. Then what can be done now, two or three things to look at, from the ticket's examples, and the decisions (`◆`) that are noticed when using it. Staging does not have the data of the examples: say how to get there, never name them as if they were there.
+And `.work/<number>/try.md`, in Spanish: `pnpm go` sends it to the person, with a notice, when the ticket works in staging. The first line is only the path of the screen, or «Sin pantalla que probar» and why; for a screen of a company (`/c/…`) it is `/companies`, and below, how to get there from it. Then what can be done now, two or three things to look at, from the ticket's examples, and the decisions (`◆`) that are noticed when using it. Staging does not have the data of the examples: say how to get there, never name them as if they were there.
 
 ```
 /companies

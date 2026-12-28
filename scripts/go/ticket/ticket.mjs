@@ -4,7 +4,7 @@ import { fixBody, fixTitle, forceTitle, isGoodTitle } from '../../git/message/me
 import { slug } from '../folder/folder.mjs'
 import { openDiary, withMark } from '../go.diary.mjs'
 import { counted, INTERVENTIONS } from '../go.summary.mjs'
-import { noticeStopped, noticeWorking, TRY } from '../notice/notice.mjs'
+import { noticeStopped, noticeWorking, parseTry, TRY } from '../notice/notice.mjs'
 import { review } from '../review/review.mjs'
 import { planSteps } from '../steps/steps.mjs'
 import { Stop } from './ticket.errors.mjs'
@@ -22,7 +22,9 @@ function missing({ files, folder }) {
   if (!folder.isClean()) return 'there are changes without a commit'
   if (!folder.ahead()) return 'there is no commit'
   const unwritten = ['pr.md', TRY].find((name) => !files.read(name).trim())
-  return unwritten ? `${unwritten} is not written` : null
+  if (unwritten) return `${unwritten} is not written`
+  if (parseTry(files.read(TRY)).isClear) return null
+  return `the first line of ${TRY} has to be only the path of a screen, with no company in it (/companies instead of /c/…), or «Sin pantalla que probar» and why`
 }
 
 async function build(job) {
