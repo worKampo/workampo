@@ -134,9 +134,9 @@ A time the person had to step in: a stop with ■, or a ticket started again aft
 
 The diff of the living spec in the ticket's PR: what changed; frozen from its approval. GitHub: PR diff. [ADR-0094](adr/0094-product-prds-and-order.md).
 
-### @issue / @id
+### Último ticket / @id
 
-Gherkin tags of the living spec: `@issue(#n)` last issue that changed the rule, `@id:<domain>-<issue>-<n>` name of an example, optional. GitHub: issue number `#n`. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
+Marks of the living spec, both optional: `Último ticket: #n`, a line under the rule, the last issue that changed it; `@id:<domain>-<issue>-<n>`, a Gherkin tag, the name of an example. GitHub: issue number `#n`. [ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md).
 
 ### walking skeleton
 

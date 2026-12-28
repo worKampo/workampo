@@ -20,11 +20,20 @@ Every spec has these four sections, in this order ([ADR-0092](../../../docs/adr/
 | Section      | Content                                                                                                   |
 | ------------ | --------------------------------------------------------------------------------------------------------- |
 | Purpose      | The introduction, below                                                                                   |
-| Rules        | `Rule:` blocks, each with its Gherkin examples; in a long spec, under short `###` titles, a block each    |
+| Rules        | Each rule as normal text with its examples, below; in a long spec, grouped under short `###` titles       |
 | Terms        | Links to the entries of [`docs/glossary.md`](../../../docs/glossary.md) that it uses; no definitions here |
 | Out of scope | What belongs to another domain or topic, or lives outside the specs                                       |
 
 **The introduction** is five to ten lines in Spanish for someone who does not program: what it is and what it is for, who uses it, what to know before reading the rules, and what is left out and where it is. It names no tables, files or libraries, and tells no tickets or past decisions. It changes when what it says stops being true.
+
+**A rule** is, in this order:
+
+1. Its title: the sentence of the rule, as a heading one can link to. It is `####` in a spec with `###` groups and `###` in one without them.
+2. Its details, if any: one is a paragraph, several are a list. They are Markdown: links and bold work, and what Markdown would eat (a `<…>`, a loose `*` or `_`) goes between backticks.
+3. `Último ticket: #n`, optional: the last issue that changed the rule. One per rule, not per example.
+4. A `gherkin` block with its examples and nothing else.
+
+What holds for a whole group, or for every rule, is text before its first rule.
 
 Observable behaviour only: what a user or an API client can see. No tables, endpoints or libraries.
 
@@ -44,12 +53,7 @@ About 300 lines is a good size for a spec, and 500 the most: `pnpm check:repo` f
 
 ## Marks
 
-Gherkin tags ([ADR-0092](../../../docs/adr/0092-ticket-cycle-branches-and-flow-by-size.md)):
-
-| Mark                       | Where           | Meaning                                                                                    |
-| -------------------------- | --------------- | ------------------------------------------------------------------------------------------ |
-| `@issue(#n)`               | On the `Rule:`  | Last issue that changed the rule. One per rule, not per example. Optional                  |
-| `@id:<domain>-<issue>-<n>` | On each example | Name of an example, e.g. `@id:companies-15-1`, that a test may cite in its title. Optional |
+`@id:<domain>-<issue>-<n>`, on the line before an example, is its name, e.g. `@id:companies-15-1`, that a test may cite in its title. Optional ([ADR-0092](../../../docs/adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
 
 What is under construction across the product is seen on the board, not in `master`.
 
@@ -61,14 +65,20 @@ The ticket that changes or clarifies a behaviour edits its spec directly, in the
 
 ## Example (illustrative, not a real rule)
 
-```gherkin
-@issue(#99)
-Rule: A shelf can hold at most ten books
+````markdown
+### A shelf can hold at most ten books
 
-  @id:library-99-1
-  Example: Adding an eleventh book is rejected
-    Given a shelf with ten books
-    When the reader adds another book
-    Then the shelf still has ten books
-    And the reader sees that the shelf is full
+- Books on loan count too.
+- A full shelf says so before anyone tries.
+
+Último ticket: #99
+
+```gherkin
+@id:library-99-1
+Example: Adding an eleventh book is rejected
+  Given a shelf with ten books
+  When the reader adds another book
+  Then the shelf still has ten books
+  And the reader sees that the shelf is full
 ```
+````
