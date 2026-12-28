@@ -1,12 +1,12 @@
 // @vitest-environment-options {"jsdom":{"url":"https://app.test/"}}
 import { cleanup, configure, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { initI18n } from '../../_shared/i18n/i18n'
-import { renderApp } from '../../_shared/testing/_shared/render-app'
-import { warmAppBeforeAll } from '../../_shared/testing/_shared/warm-app'
-import { recordsApi } from './history/history.page.test-support'
-import { teamApi } from './team/team.page.test-support'
-import { HOME } from './workspace.route.test-support'
+import { initI18n } from '../../../_shared/i18n/i18n'
+import { renderApp } from '../../../_shared/testing/_shared/render-app'
+import { warmAppBeforeAll } from '../../../_shared/testing/_shared/warm-app'
+import { recordsApi } from '../history/history.page.test-support'
+import { teamApi } from '../team/team.page.test-support'
+import { HOME } from '../workspace.route.test-support'
 
 // Ticket #718: a page's texts come with its code and its data, not once it starts to draw.
 

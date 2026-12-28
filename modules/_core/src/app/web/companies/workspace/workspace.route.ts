@@ -9,7 +9,7 @@ import { RouteLoader, rootRoute } from '../../_shared/router/_shared/root-route'
 import {
   loadPageLoading,
   withPageLoading,
-} from '../../_shared/router/page-loading/with-page-loading'
+} from '../../_shared/router/page-loading/page-loading.routes'
 import { syncLanguage } from '../../access/language'
 
 // Loaded only when a 403 comes: the signed-in shell's initial JS has a budget.
