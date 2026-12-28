@@ -24,6 +24,7 @@ export const schema = z
       repository: z.string().regex(/^[\w-]+\/[\w.-]+$/),
       board: url,
       account: z.string(),
+      findings: z.number().int(),
       commitEmail: z.string().regex(/^\d+\+[\w-]+@users\.noreply\.github\.com$/),
       agentsApp: z.object({ name: z.string(), appId: z.number().int() }),
       machineAccount: z.string().optional(),

@@ -152,7 +152,9 @@ async function main() {
   const { past, unended } = await pastResults({ request, gh })
   await tidy({ gh, folder, unended })
   stopAgentServer(dir)
-  const context = { gh, folder, runAgent: agent, view, sleep, now: () => new Date() }
+  const { account, findings } = config.github
+  const person = { account, findings, staging: config.environments.stg.url }
+  const context = { gh, folder, person, runAgent: agent, view, sleep, now: () => new Date() }
   const start = (what) => doTicket({ ...context, ...what }).finally(() => stopAgentServer(dir))
   for (const { number } of past) view.entry(`✓ #${number} hecho`)
   const end = await runQueue({ request, gh, start, past, unended, onChange: save })

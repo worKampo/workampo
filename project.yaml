@@ -7,8 +7,11 @@ github:
   organization: worKampo
   repository: worKampo/workampo
   board: https://github.com/orgs/worKampo/projects/1
-  # The account `gh` and git must use in this repo (bootstrap, docs/process/bootstrap.md).
+  # The person's account: the one `gh` and git must use in this repo (docs/process/bootstrap.md), and
+  # the one `pnpm go` mentions when a ticket works in staging or stops.
   account: workampo-dev
+  # The note where what looks wrong in staging is written down.
+  findings: 679
   commitEmail: 355970050+workampo-dev@users.noreply.github.com
   agentsApp:
     name: workampo-agents

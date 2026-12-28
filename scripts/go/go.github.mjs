@@ -5,6 +5,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { createClient } from '../github/client.mjs'
 import { isGoComment } from './go.diary.mjs'
+import { noticeKey } from './notice/notice.mjs'
 
 const TRUSTED = ['OWNER', 'MEMBER', 'COLLABORATOR']
 const THREADS = `query ($owner: String!, $name: String!, $number: Int!, $after: String) {
@@ -59,8 +60,16 @@ export function createGitHub({ repository, agentsApp }) {
       const comments = await list(`issues/${number}/comments`)
       const own = comments.find((c) => isGoComment(c, app))
       const isOurs = (c) => c.user?.login === app || TRUSTED.includes(c.author_association)
-      return { own, notes: comments.filter((c) => c !== own && isOurs(c)).map((c) => c.body) }
+      // A notice only repeats, for the person, what our comment already says.
+      const isNote = (c) => c !== own && !noticeKey(c, app) && isOurs(c)
+      return { own, notes: comments.filter(isNote).map((c) => c.body) }
     },
+    /** What the last notice to the person was of (notice.mjs), or undefined without any. */
+    lastNotice: async (number) =>
+      (await list(`issues/${number}/comments`))
+        .map((c) => noticeKey(c, app))
+        .filter(Boolean)
+        .at(-1),
     async saveComment({ number, id, body }) {
       const path = id ? `issues/comments/${id}` : `issues/${number}/comments`
       return (await api(path, { method: id ? 'PATCH' : 'POST', body: { body } })).id
