@@ -130,6 +130,16 @@ test('the address of a company, or with a gap, is not linked', () => {
   assert.equal(parseTry('/companies').path, '/companies')
 })
 
+test('that there is no screen is clear only with its reason', () => {
+  for (const first of ['Sin pantalla que probar', '«Sin pantalla que probar».'])
+    assert.equal(parseTry(`${first}\n- Lanza una cola`).isClear, false)
+  for (const first of [
+    'Sin pantalla que probar: es del flujo',
+    '**Sin pantalla que probar** (API)',
+  ])
+    assert.equal(parseTry(first).isClear, true)
+})
+
 test('a first line that is neither an address nor says there is no screen goes back to the agent', async () => {
   const unclear = ({ store, usual }) => {
     usual()

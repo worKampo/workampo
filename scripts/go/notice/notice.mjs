@@ -23,11 +23,12 @@ const render = ({ key, account, lines }) =>
 
 // Only of staging: no `//` nor `\`. With no gap to fill in, and of no company: it may not be there.
 const ADDRESS = /^`?(\/(?!\/|c(?:[/?#`]|$))[^\s`\\<>{}[\]$…]*)`?$/
-const NO_SCREEN = /^\W*sin pantalla que probar/i
+// With some word after it: why there is none.
+const NO_SCREEN = /^\W*sin pantalla que probar\P{L}+\p{L}/iu
 
 /**
  * { path, text, isClear } of try.md: the address of the screen, or null, and the rest as it is.
- * `isClear` when its first line is an address that can be linked, or says that there is no screen.
+ * `isClear` when its first line is an address that can be linked, or says why there is no screen.
  */
 export function parseTry(text) {
   const [first = '', ...rest] = text.trim().split(/\r?\n/)
