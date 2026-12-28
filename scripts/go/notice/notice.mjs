@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto'
 import { hideNoEntra } from '../../lib/no-entra/no-entra.mjs'
 import { withMark } from '../go.diary.mjs'
-import { isNetwork, shortError } from '../ticket/ticket.errors.mjs'
+import { isNetwork, publicError, shortError } from '../ticket/ticket.errors.mjs'
 
 const MARKER = /^<!-- pnpm-go-notice (\w+) -->/
 const TRIES = 3
@@ -73,6 +73,7 @@ export const noticeWorking = (job) => send(job, { what: 'staging', lines: workin
 /** `error`: what stopped it. When GitHub does not answer there is no way to tell. */
 export async function noticeStopped(job, error) {
   if (isNetwork(error)) return
-  const why = shortError(error)
-  await send(job, { what: `stopped: ${why}`, lines: stoppedLines(why) })
+  // The same things missing are the same stop, in whatever order they are said.
+  const what = error.asks ? [...error.asks].sort().join(' · ') : shortError(error)
+  await send(job, { what: `stopped: ${what}`, lines: stoppedLines(publicError(error)) })
 }

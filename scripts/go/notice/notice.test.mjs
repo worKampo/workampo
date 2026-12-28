@@ -56,13 +56,45 @@ test('a ticket that stops says why, and is not told again until it stops for som
   assert.match(other.notices[1].body, /normas del repo/)
 })
 
+const missing =
+  (...lines) =>
+  ({ store }) =>
+    void store.set('diary.md', lines.map((line) => `■ ${line}\n`).join(''))
+
+test('what is missing is told also when its words are those of a network failure', async () => {
+  const { run, notices } = world({ agent: { build: [missing('Falta el token de Brevo')] } })
+  assert.equal((await run()).why, 'Falta el token de Brevo')
+  assert.match(notices[0].body, /Falta el token de Brevo/)
+})
+
+test('all that is missing is told and reminded, and told again only if it changes', async () => {
+  const first = world({ agent: { build: [missing('Falta la clave', 'Falta la cuenta')] } })
+  assert.equal((await first.run()).why, 'Falta la clave · Falta la cuenta')
+  assert.match(first.notices[0].body, /Falta la clave · Falta la cuenta/)
+
+  const build = [missing('Falta la cuenta', 'Falta la clave')]
+  const again = world({ ...first, own: first.comment(), agent: { build } })
+  await again.run()
+  assert.match(again.prompts[0], /■ Falta la clave\n■ Falta la cuenta/)
+  assert.equal(again.notices.length, 1)
+
+  const less = { build: [missing('Falta la cuenta')] }
+  const other = world({ ...again, own: again.comment(), agent: less })
+  await other.run()
+  assert.equal(other.notices.length, 2)
+  assert.doesNotMatch(other.notices[1].body, /Falta la clave/)
+})
+
 test('what breaks the queue is told too, unless it is that GitHub does not answer', async () => {
   const fails = (message) => () => {
     throw new Error(message)
   }
   const broken = world({ agent: { build: [fails('it broke')] } })
   await assert.rejects(broken.run(), /it broke/)
-  assert.match(broken.notices[0].body, /it broke/)
+  // Its text may name a folder of the person: only the console and error.log have it.
+  assert.match(broken.notices[0].body, /Un fallo inesperado: .*error\.log/)
+  assert.doesNotMatch(broken.notices[0].body, /it broke/)
+  assert.match(broken.store.get('error.log'), /it broke/)
   const offline = world({ agent: { build: [fails('fetch failed')] } })
   await assert.rejects(offline.run())
   assert.equal(offline.notices.length, 0)

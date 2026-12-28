@@ -1,13 +1,13 @@
 // What each agent is told. How to work is in AGENTS.md, which every agent reads: here, only the task.
 const files = (n) => `.work/${n}`
 
-/** `stopped`: the ■ of the agent it stopped for before, if it did. */
+/** `stopped`: every ■ of the agent still pending when it stopped before. */
 export const buildPrompt = ({ number, branch, decisions, stopped, missing }) =>
   [
     `Read AGENTS.md and do ticket #${number}, following its section "A ticket". Its text is in ${files(number)}/issue.md, and you are on its branch, ${branch}.`,
     `It is not finished: ${missing}. If there is work already (the plan in ${files(number)}/plan.md, commits in the branch, changes without a commit), it was cut halfway: go on from there, and lose none of it. The lines of the diary in ${files(number)}/diary-sent.md, if any, are already sent: do not write them again. A person watches live: say the step in each commit, write the diary as you go and describe each command, as AGENTS.md says.`,
-    stopped &&
-      `It stopped before for this, which only the person can give. See first whether it is there now. If it still is not, write it again in ${files(number)}/diary.md word for word, even if it was sent: they are told again of anything written another way.\n${stopped}`,
+    stopped.length &&
+      `It stopped before with this missing, which only the person can give. See first whether each one is there now. Write again in ${files(number)}/diary.md every one that still is not, word for word, even if it was sent: they are told again of anything written another way.\n${stopped.join('\n')}`,
     decisions.length &&
       `The previous tickets of this queue decided this without the person; keep it in mind:\n${decisions.join('\n')}`,
   ]

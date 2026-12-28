@@ -27,7 +27,7 @@ function missing({ files, folder }) {
 
 async function build(job) {
   const { ticket, state, decisions, diary } = job
-  const stopped = state.isBlocked && withMark(diary.entries, '■').at(-1)
+  const stopped = diary.blockedBefore()
   await say(job, { status: 'construyendo' })
   for (let run = 1; missing(job); run++) {
     if (run > TRIES) throw new Stop('El agente no consigue terminarlo tras varios intentos.')
@@ -164,11 +164,7 @@ export async function doTicket(context) {
     }
     const interventions = state.interventions + 1
     Object.assign(state, { isStopped: true, tries: 0, status: 'parado', interventions })
-    state.isBlocked = Boolean(error.isSaid)
-    // Stopped for something else, a ■ of the agent still has to stop it once the rest is done.
-    const isPending = !error.isSaid && diary.blocked()
-    if (!error.isSaid) diary.add('■', error.message)
-    if (!isPending) diary.settle()
+    diary.stop(error)
     await diary.sync()
     await noticeStopped(job, error)
     return end(error.isQueue ? 'broken' : 'skipped', error.message)
