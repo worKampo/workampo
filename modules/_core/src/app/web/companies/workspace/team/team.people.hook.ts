@@ -1,5 +1,5 @@
 import type { ListState } from '@workampo/ui/data'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { UnitRow } from '#app/use-cases/companies/units/units.types'
 import { useRouteDrawer } from '../../../_shared/drawer/route-drawer/route-drawer'
 import { useToast } from '../../../_shared/toast/toast'
@@ -32,12 +32,18 @@ export function useTeamPeople({
     text: string
     beside: HTMLElement | null
   } | null>(null)
+  // The record open when an answer comes, which may not be the one open when it was asked for.
+  const shown = useRef(record.value)
+  useEffect(() => {
+    shown.current = record.value
+  })
   // Once their record is gone: it gives the focus back to the row that goes, and a toast raised inside it is lost with it.
   useEffect(() => {
     if (removed === null || record.value === removed.id) return
     toast({ tone: 'success', text: removed.text })
     const { beside } = removed
-    ;(beside?.isConnected ? beside : pageTitle())?.focus()
+    // Another record opened meanwhile keeps the focus.
+    if (record.value === undefined) (beside?.isConnected ? beside : pageTitle())?.focus()
     setRemoved(null)
   }, [removed, record.value, toast])
 
@@ -86,7 +92,7 @@ export function useTeamPeople({
     removed: (id: string) => (text: string) => {
       setRemoved({ id, text, beside: nameBesideRow(id) })
       kept.drop(id)
-      record.close()
+      if (shown.current === id) record.close()
     },
     lost() {
       if (record.value !== undefined) kept.release(record.value)

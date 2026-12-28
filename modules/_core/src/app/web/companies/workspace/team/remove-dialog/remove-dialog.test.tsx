@@ -22,19 +22,21 @@ afterEach(cleanup)
 const done = () => new Response(null, { status: 204 })
 
 // The record of Ana, among others, over an API that takes her out once removed. `after`: what her record says since.
-// `isReaderOut`: whether the company no longer exists for who reads it.
+// `isReaderOut`: whether the company no longer exists for who reads it. `held`: what the answer to removing her waits for.
 async function openRecord({
   remove = done,
   over = {},
   after = notMember,
   others = [LUCIA, PAU],
   isReaderOut = () => false,
+  held,
 }: {
   remove?: () => Response
   over?: Record<string, unknown>
   after?: () => Response
   others?: Record<string, unknown>[]
   isReaderOut?: () => boolean
+  held?: Promise<void>
 } = {}) {
   const sent: string[] = []
   let isThere = true
@@ -47,6 +49,7 @@ async function openRecord({
     people: {
       'u-Ana': () =>
         isThere ? Response.json(recordOf('Ana', { name: 'Ana Ruiz', ...over })) : after(),
+      'u-Pau': () => Response.json(recordOf('Pau')),
       'u-Ana/remove': () => {
         sent.push('u-Ana')
         const response = remove()
@@ -57,10 +60,13 @@ async function openRecord({
   })
   const rendered = renderApp({
     path: '/c/northwind/team',
-    answer: (request) =>
-      isReaderOut() && new URL(request.url).pathname.startsWith('/api/t/northwind/')
+    answer: async (request) => {
+      const { pathname } = new URL(request.url)
+      if (pathname.endsWith('/remove')) await held
+      return isReaderOut() && pathname.startsWith('/api/t/northwind/')
         ? notMember()
-        : company(request),
+        : company(request)
+    },
   })
   await userEvent.click(await screen.findByRole('link', { name: 'Ana' }))
   const record = within(await screen.findByRole('dialog', { name: 'Ana Ruiz' }))
@@ -111,6 +117,28 @@ describe('removing a person', () => {
     expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Pau' }))
     // Nothing offers to undo it.
     expect(screen.queryByRole('button', { name: 'Deshacer' })).toBeNull()
+  })
+
+  it('an answer that comes late leaves open the record of someone else opened meanwhile', async () => {
+    let answer = () => {}
+    const held = new Promise<void>((resolve) => {
+      answer = resolve
+    })
+    const { dialog, router } = await ask({ held })
+    await confirm(dialog)
+    router.history.back()
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await userEvent.click(await screen.findByRole('link', { name: 'Pau' }))
+    const other = await screen.findByRole('dialog', { name: 'Pau' })
+
+    answer()
+
+    expect(await screen.findByText('Has quitado a Ana Ruiz de Northwind Logistics')).toBeTruthy()
+    // Time for a late close to show.
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    expect(screen.getByRole('dialog', { name: 'Pau' })).toBeTruthy()
+    expect(router.state.location.search).toMatchObject({ member: 'u-Pau' })
+    expect(other.contains(document.activeElement)).toBe(true)
   })
 
   it('with no row left the focus goes to the title', async () => {
