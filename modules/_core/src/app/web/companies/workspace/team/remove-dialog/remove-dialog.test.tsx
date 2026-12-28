@@ -22,38 +22,45 @@ afterEach(cleanup)
 const done = () => new Response(null, { status: 204 })
 
 // The record of Ana, among others, over an API that takes her out once removed. `after`: what her record says since.
+// `isReaderOut`: whether the company no longer exists for who reads it.
 async function openRecord({
   remove = done,
   over = {},
   after = notMember,
   others = [LUCIA, PAU],
+  isReaderOut = () => false,
 }: {
   remove?: () => Response
   over?: Record<string, unknown>
   after?: () => Response
   others?: Record<string, unknown>[]
+  isReaderOut?: () => boolean
 } = {}) {
   const sent: string[] = []
   let isThere = true
   const [first, ...rest] = others
+  const company = teamApi({
+    list: () => {
+      const items = [...(first ? [first] : []), ...(isThere ? [ANA] : []), ...rest]
+      return Response.json({ items, total: items.length, counts: {} })
+    },
+    people: {
+      'u-Ana': () =>
+        isThere ? Response.json(recordOf('Ana', { name: 'Ana Ruiz', ...over })) : after(),
+      'u-Ana/remove': () => {
+        sent.push('u-Ana')
+        const response = remove()
+        if (response.ok || response.status === 404) isThere = false
+        return response
+      },
+    },
+  })
   const rendered = renderApp({
     path: '/c/northwind/team',
-    answer: teamApi({
-      list: () => {
-        const items = [...(first ? [first] : []), ...(isThere ? [ANA] : []), ...rest]
-        return Response.json({ items, total: items.length, counts: {} })
-      },
-      people: {
-        'u-Ana': () =>
-          isThere ? Response.json(recordOf('Ana', { name: 'Ana Ruiz', ...over })) : after(),
-        'u-Ana/remove': () => {
-          sent.push('u-Ana')
-          const response = remove()
-          if (response.ok || response.status === 404) isThere = false
-          return response
-        },
-      },
-    }),
+    answer: (request) =>
+      isReaderOut() && new URL(request.url).pathname.startsWith('/api/t/northwind/')
+        ? notMember()
+        : company(request),
   })
   await userEvent.click(await screen.findByRole('link', { name: 'Ana' }))
   const record = within(await screen.findByRole('dialog', { name: 'Ana Ruiz' }))
@@ -183,6 +190,22 @@ describe('removing a person', () => {
 
     expect(await screen.findByText(GONE)).toBeTruthy()
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+  })
+
+  it('@id:companies-414-2 whoever is removed with the question open is told of that, not of the other person', async () => {
+    let isOut = false
+    const { dialog } = await ask({ isReaderOut: () => isOut })
+
+    isOut = true
+    await confirm(dialog)
+
+    expect(
+      await screen.findByRole('heading', { name: 'Ya no estás en Northwind Logistics' }),
+    ).toBeTruthy()
+    // Time for a late notice to show.
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    expect(screen.queryByText(GONE)).toBeNull()
     expect(screen.queryByRole('alertdialog')).toBeNull()
   })
 

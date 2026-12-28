@@ -33,7 +33,7 @@ export function RemoveDialog({
   const { t } = useTranslation('team')
   const { t: te } = useTranslation(['companies', 'access', 'api', 'common'])
   const toast = useToast()
-  const { mutateAsync, isPending } = useRemoveMember({ slug, userId: member.userId })
+  const { mutateAsync, isPending, isReaderOut } = useRemoveMember({ slug, userId: member.userId })
   const [typed, setTyped] = useState('')
   const input = useRef<HTMLInputElement>(null)
   const form = useId()
@@ -52,7 +52,8 @@ export function RemoveDialog({
       await mutateAsync()
     } catch (error) {
       const status = error instanceof ApiError ? error.status : undefined
-      if (status === 404) return onGone()
+      // The reader was removed too: the page says it, and nothing is known of the other person.
+      if (status === 404) return isReaderOut() ? onClose() : onGone()
       const text = status === 0 ? t('removal.offline') : te(errorKeyOf(error))
 
       return toast({ tone: 'error', text })
