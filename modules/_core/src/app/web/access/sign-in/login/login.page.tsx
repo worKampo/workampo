@@ -45,7 +45,12 @@ export function LoginPage() {
   useDocumentTitle(t('login.title'))
 
   return (
-    <CardScreen title={t('login.title')} actions={<LanguageSelect {...language} />} legal={legal}>
+    <CardScreen
+      title={t('login.title')}
+      dot
+      actions={<LanguageSelect {...language} />}
+      legal={legal}
+    >
       <Text tone="muted">{t('login.subtitle')}</Text>
       <Form onSubmit={page.submit}>
         <Field label={t('login.email_label')} error={page.messageKey && t(page.messageKey)}>

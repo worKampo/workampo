@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { focusOn } from '../focus-on'
+import { focusOn } from './focus-on'
 
 type Failure = { error: unknown }
 

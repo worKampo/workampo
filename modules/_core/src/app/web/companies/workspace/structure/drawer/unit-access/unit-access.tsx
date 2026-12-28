@@ -12,7 +12,7 @@ import { RecordButton } from '../../../../../_shared/record/_shared/record-butto
 import { RecordLink } from '../../../../../_shared/record/_shared/record-link'
 import { RoleBadge } from '../../../../../_shared/roles/role-badge/role-badge'
 import { PersonAvatar } from '../../../_shared/person-avatar'
-import { useSeeMore } from '../../../_shared/see-more/see-more.hook'
+import { useSeeMore } from '../../../_shared/see-more.hook'
 
 const FIRST = 5
 

@@ -10,6 +10,7 @@ export function CardScreen({
   title,
   titleIcon,
   titleAvatar,
+  dot = false,
   focusTitle = false,
   actions,
   legal,
@@ -21,6 +22,8 @@ export function CardScreen({
   titleIcon?: ReactNode
   // The avatar of who the card is about, before the h1, which is centred beside it while it fits in its height.
   titleAvatar?: ReactNode
+  // The logo's orange dot after the title (docs/design/patterns.md, "The orange dot"): decoration, never read.
+  dot?: boolean
   // The bar's right: the language selector without a session, the account button with one.
   actions?: ReactNode
   // The footer text.
@@ -49,6 +52,7 @@ export function CardScreen({
       )}
     >
       {title}
+      {dot && <span aria-hidden="true" className="title-dot" />}
     </h1>
   )
 

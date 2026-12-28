@@ -44,6 +44,22 @@ it('CardScreen has the bar (banner) with the logo and its actions, the card in m
   expect(follows(main, footer)).toBeTruthy()
 })
 
+// Ticket #729.
+it('CardScreen with `dot` draws it after the title, out of its accessible name', () => {
+  const { rerender } = render(
+    <CardScreen title="Sign in" dot>
+      form
+    </CardScreen>,
+  )
+
+  const heading = screen.getByRole('heading', { level: 1, name: 'Sign in' })
+  expect(heading.lastElementChild?.getAttribute('aria-hidden')).toBe('true')
+  expect(heading.textContent).toBe('Sign in')
+
+  rerender(<CardScreen title="Sign in">form</CardScreen>)
+  expect(heading.childElementCount).toBe(0)
+})
+
 it('CardScreen keeps the logo out of the card, which has the title and the task only', () => {
   render(<CardScreen title="Sign in">form</CardScreen>)
 

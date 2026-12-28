@@ -19,7 +19,7 @@ import { useRecordTab } from '../../../../_shared/tabs/record-tab/record-tab.hoo
 import { useToast } from '../../../../_shared/toast/toast'
 import { LatestChanges } from '../../_shared/latest-changes/latest-changes'
 import { PersonAvatar } from '../../_shared/person-avatar'
-import { useRetry } from '../../_shared/retry/retry.hook'
+import { useRetry } from '../../_shared/retry.hook'
 import { firstName } from '../_shared/first-name'
 import { RemoveDialog } from '../remove-dialog/remove-dialog'
 import type { RecordTask } from '../team.people.hook'
