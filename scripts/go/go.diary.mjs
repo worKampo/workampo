@@ -46,11 +46,16 @@ export const isGoComment = (comment, app) =>
   comment.user?.login === app && MARKER.test(comment.body ?? '')
 
 // What the ticket is about and its plan, once each and before any line of the diary.
-function createIntro({ files, view, count }) {
+function createIntro({ files, view, count, state }) {
   const shown = {}
   /** Shows what is new, and gives the steps as they are now. */
   return () => {
     const steps = count()
+    // With its plan the first step begins: until then it was only being prepared.
+    if (steps.all && state.status === 'preparando') {
+      state.status = 'construyendo'
+      view.rename('Construyendo')
+    }
     view.step(steps)
     const block = (title, text) => {
       if (!text || shown[title]) return
@@ -113,7 +118,7 @@ export async function openDiary({ gh, ticket, own, branch, files, folder, view, 
     const texts = { plan: fullPlan(plan, state), text: planText(plan, state) }
     return { ...countSteps(plan, state), ...texts }
   }
-  const showIntro = createIntro({ files, view, count })
+  const showIntro = createIntro({ files, view, count, state })
   let isBegun = false
   // What was done before is marked in the plan: only what closes from here on is told.
   let { done, isCodeDone } = count()

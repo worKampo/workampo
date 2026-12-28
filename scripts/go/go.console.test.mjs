@@ -107,6 +107,16 @@ test('a phase that ends leaves how long it took', () => {
   assert.equal(read(), drawn('Esperando a la CI · 1 h 5 min · falta check', '⠹'))
 })
 
+test('a phase that only changes its name keeps its time and leaves no line', () => {
+  const { view, pass, read } = open()
+  view.phase('Preparando')
+  view.doing('escribe el plan')
+  pass(2)
+  read()
+  view.rename('Construyendo')
+  assert.equal(read(), drawn('Construyendo · 2 min · escribe el plan', '⠙'))
+})
+
 test('the grey line is cut to the console and never takes two', () => {
   const { view, read } = open({ columns: 22 })
   view.phase('Construyendo')

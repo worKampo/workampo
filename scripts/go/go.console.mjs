@@ -167,6 +167,14 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
       draw()
       return before?.name ?? null
     },
+    /** The phase under way goes on with another name: the same time, and no line of its own. */
+    rename(name) {
+      if (!phase) return
+      const before = phase.name
+      phase.name = name
+      if (out.isTTY) draw()
+      else print(`${before} → ${name}`)
+    },
     /** `since`: when it began, to say how long it takes. */
     doing(text, since) {
       if (phase) Object.assign(phase, { doing: text, doingSince: since })

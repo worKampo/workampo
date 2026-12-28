@@ -115,7 +115,8 @@ test('the console says each phase, and which checks of the CI are left', async (
   await run()
   assert.deepEqual(shown().match(/→ .*/g), [
     '→ Esperando al límite de la suscripción · sigo a las 11:30',
-    ...['→ Construyendo', '→ Revisión', '→ Preparando la PR', '→ Corrigiendo'],
+    ...['→ Preparando', '→ Construyendo'],
+    ...['→ Revisión', '→ Preparando la PR', '→ Corrigiendo'],
     ...['→ Esperando a la CI · falta e2e', '→ Esperando a staging'],
   ])
 })
@@ -130,7 +131,8 @@ test('the console says what the ticket is about before its plan and its diary', 
   await first.run()
   const start = `#412 Aceptar una invitación
 10:02 ▶ Empieza
-Construyendo · prepara la carpeta
+Preparando · prepara la carpeta
+Preparando → Construyendo
 
 De qué trata
 ${about}
@@ -170,6 +172,16 @@ test('each ticket of a queue says its place, with the name of a whole PRD, and o
   const prd = await first({ at, all, isPrd: true })
   assert.deepEqual(prd, ['Ticket 2 de 4 · Equipo ────────────', title])
   assert.deepEqual(await first({ at: 1, all: 1, isPrd: true }), [title, '10:02 ▶ Empieza'])
+})
+
+test('until there is a plan the comment says that it is being prepared, and then built', async () => {
+  const said = []
+  const saveComment = async ({ body }) => {
+    said.push(body.match(/\*\*Estado:\*\* (\S+)/)?.[1])
+    return 1
+  }
+  await world({ github: { saveComment } }).run()
+  assert.deepEqual(said.slice(0, 2), ['preparando', 'construyendo'])
 })
 
 test('only a security finding asks for a second review', async () => {
@@ -315,6 +327,7 @@ test('a resumed ticket says its phase from the start, wherever it was cut', asyn
     await run()
     return shown().match(/(.*) · prepara la carpeta/)?.[1]
   }
+  assert.equal(await resumed({}, 'No steps yet\n'), 'Preparando')
   assert.equal(await resumed({}, '- [ ] 1. Do it\n'), 'Construyendo')
   assert.equal(await resumed({}), 'Revisión')
   assert.equal(await resumed({ pr: 50 }), 'Esperando a la CI')
