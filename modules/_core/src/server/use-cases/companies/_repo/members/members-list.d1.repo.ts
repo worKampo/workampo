@@ -12,7 +12,7 @@ import {
 import { assignments, members, units } from '#server/db/schema/shard.d1'
 import { invitationAccesses, invitations } from '#server/db/schema/shard-invitations.d1'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
-import { insideAny, listOf } from './_shared/inside-any-sql'
+import { insideAny, listOf } from './inside-any.d1.repo'
 
 const NONE = sql<string | null>`NULL`
 
