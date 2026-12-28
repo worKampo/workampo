@@ -100,9 +100,15 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
       day = dayOf(date)
       print(`${paint(text, BOLD)}   ${paint(`${day}, ${timeOf(date)}`, GREY)}`)
     },
-    /** What goes between a ticket and the next. */
-    ruler(text) {
+    /** What goes between a ticket and the next: its place in the queue. Its first line has the time. */
+    place(text) {
       said.clear()
+      isApart = true
+      dated()
+      note(`${text} ${RULER}`)
+    },
+    /** What goes before the summary. */
+    ruler(text) {
       isApart = true
       dated()
       note(`${RULER} ${text} · ${timeOf(new Date(now()))}`)

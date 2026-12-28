@@ -65,6 +65,7 @@ async function doTickets({ request, gh, start, end, unended = [], onChange = () 
     const place = {
       at: results.length + 1,
       all: results.length + queue.countPlanned(tickets, skipped),
+      isPrd: Boolean(request.prd),
     }
     const decisions = results.flatMap((r) => r.decisions)
     const result = await start({ ticket: next, decisions, place })

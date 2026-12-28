@@ -127,11 +127,11 @@ export async function openDiary({ gh, ticket, own, branch, files, folder, view, 
     return entry
   }
   const add = (mark, text) => view.entry(keep(mark, text))
-  /** How it begins is only for the comment: the console has just said its title. */
   const begin = () => {
-    const { all } = showIntro()
+    const { all } = count()
     const how = all ? `Se retoma: ${done.length} de ${all} pasos` : 'Se retoma'
-    keep('▶', own ? how : 'Empieza')
+    add('▶', own ? how : 'Empieza')
+    showIntro()
     isBegun = true
   }
   const close = ({ numbers, all }) => {

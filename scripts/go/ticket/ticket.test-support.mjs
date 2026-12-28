@@ -133,7 +133,7 @@ export function world({
     doTicket({
       ...{ gh, folder, runAgent, decisions: [], now, sleep },
       person: { account: 'the-person', findings: 9, staging: 'https://stg.example' },
-      view: createConsole({ out, now }),
+      ...{ view: createConsole({ out, now }), place: more.place },
       ticket: {
         ...{ number: 412, title: 'Aceptar una invitación', body: 'What.', url: 'https://x/412' },
         ...more.ticket,

@@ -55,7 +55,9 @@ test('E1: a step closes with its line, and the next begins after a blank one', a
   const { diary, store, committed, pass, read } = await follow()
   assert.equal(
     read(),
-    `Plan
+    `16:24 ▶ Empieza
+
+Plan
 It is simple.
 
 Construcción

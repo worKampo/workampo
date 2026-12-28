@@ -116,6 +116,6 @@ test('a new day is said before the next line that has its time', () => {
     ...['23:50 ✓ one', 'no time', '', 'martes 29 dic 2026', '00:05 ✓ two', '00:06 ✓ three', ''],
   ])
   clock.time = at([30, 9, 0])
-  view.ruler('2 de 2')
-  assert.ok(shown().endsWith(`\n\nmiércoles 30 dic 2026\n${RULER} 2 de 2 · 09:00\n`))
+  view.place('Ticket 2 de 2')
+  assert.ok(shown().endsWith(`\n\nmiércoles 30 dic 2026\nTicket 2 de 2 ${RULER}\n`))
 })

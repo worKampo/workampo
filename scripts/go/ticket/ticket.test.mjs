@@ -128,9 +128,8 @@ test('the console says what the ticket is about before its plan and its diary', 
   }
   const first = world({ agent: { build: [write] } })
   await first.run()
-  const start = `T#412 · Aceptar una invitación
-PRD #11 Equipo · https://x/412
-
+  const start = `#412 Aceptar una invitación
+10:02 ▶ Empieza
 Construyendo · prepara la carpeta
 
 De qué trata
@@ -157,6 +156,20 @@ Entrega
   await again.run()
   assert.match(again.shown(), /De qué trata\n.*\n\nPlan\n.*\n\nConstrucción\n\[✓\] 1. Done\n/)
   assert.match(again.comment(), /10:02 ▶ Se retoma: 4 de 4 pasos/)
+})
+
+test('each ticket of a queue says its place, with the name of a whole PRD, and one alone does not', async () => {
+  const first = async (place) => {
+    const { run, shown } = world({ place })
+    await run()
+    return shown().split('\n').slice(0, 2)
+  }
+  const title = '#412 Aceptar una invitación'
+  const [at, all] = [2, 4]
+  assert.deepEqual(await first({ at, all }), ['Ticket 2 de 4 ────────────', title])
+  const prd = await first({ at, all, isPrd: true })
+  assert.deepEqual(prd, ['Ticket 2 de 4 · Equipo ────────────', title])
+  assert.deepEqual(await first({ at: 1, all: 1, isPrd: true }), [title, '10:02 ▶ Empieza'])
 })
 
 test('only a security finding asks for a second review', async () => {
