@@ -27,7 +27,7 @@ export function SideMenu({
   // State, not a ref: the menus inside portal into it, since everything outside a modal dialog is inert.
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null)
 
-  // The company link goes first; unmounting removes the dialog without close(), so the focus is given back.
+  // The company goes first, or the close button when its name opens nothing; unmounting removes the dialog without close(), so the focus is given back.
   useEffect(() => {
     if (!dialog) return
     dialog.showModal()

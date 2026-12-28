@@ -32,6 +32,13 @@ async function openOwnCompany(page: Page, { folded = false } = {}) {
   ).toBeVisible()
 }
 
+// The company's row in the sidebar: with one company, its name in a block and not a button.
+const companyRow = (page: Page) =>
+  page
+    .getByRole('complementary')
+    .getByText('Northwind Logistics', { exact: true })
+    .locator('xpath=ancestor::div[1]')
+
 // The colour an element shows: its own background or, if transparent, the nearest painted ancestor's.
 const paintedBackground = (element: Element) => {
   for (let node: Element | null = element; node; node = node.parentElement) {
@@ -48,7 +55,7 @@ test('on a short window the company and the user stay in view and the middle scr
   await openOwnCompany(page)
   const sidebar = page.getByRole('complementary')
 
-  const company = await sidebar.getByRole('button', { name: /Northwind Logistics/ }).boundingBox()
+  const company = await companyRow(page).boundingBox()
   const user = await sidebar.getByRole('button', { name: /E2E/ }).boundingBox()
 
   expect(company?.y).toBeLessThan(24)
@@ -85,7 +92,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
   })
 }
 
-test('the current item is marked by its tint, weight, text colour and aria-current, with no shadow', async ({
+test('the current item is marked by its weight, text colour and aria-current, with no background nor shadow', async ({
   page,
 }) => {
   await openOwnCompany(page)
@@ -95,6 +102,7 @@ test('the current item is marked by its tint, weight, text colour and aria-curre
   await expect(home).toHaveAttribute('aria-current', 'page')
   await expect(home).toHaveCSS('font-weight', '600')
   await expect(home).toHaveCSS('box-shadow', 'none')
+  await expect(home).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
   const text = await page.evaluate(() => {
     const probe = document.body.appendChild(document.createElement('span'))
     probe.style.color = 'var(--text)'
@@ -137,7 +145,7 @@ test.describe('on a desktop-wide touch screen', () => {
 
     const expand = page.getByRole('button', { name: 'Desplegar menú lateral' })
     await expect(expand).toBeVisible()
-    const company = await page.getByRole('button', { name: /Northwind Logistics/ }).boundingBox()
+    const company = await companyRow(page).boundingBox()
     const button = await expand.boundingBox()
     expect(company && button && button.y >= company.y + company.height).toBe(true)
     await expand.tap()

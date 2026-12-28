@@ -1,6 +1,6 @@
 import { CopyLine } from '@workampo/ui/actions'
 import { Tabs } from '@workampo/ui/layout'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMe } from '#app/use-cases/access/me.hook'
 import type { MemberRow } from '#app/use-cases/companies/members/list-members/list-members.hook'
@@ -19,6 +19,7 @@ import { useRecordTab } from '../../../../_shared/tabs/record-tab/record-tab.hoo
 import { useToast } from '../../../../_shared/toast/toast'
 import { LatestChanges } from '../../_shared/latest-changes/latest-changes'
 import { PersonAvatar } from '../../_shared/person-avatar'
+import { useRetry } from '../../_shared/retry.hook'
 import { firstName } from '../_shared/first-name'
 import { RemoveDialog } from '../remove-dialog/remove-dialog'
 import type { RecordTask } from '../team.people.hook'
@@ -69,6 +70,10 @@ export function MemberRecord({
   const me = useMe()
   const { copyText } = useCopy()
   const member = useMember({ slug, userId, onLost })
+  const content = useRef<HTMLDivElement>(null)
+  const retry = useRetry(member, () =>
+    content.current?.querySelector('[role="tab"][aria-selected="true"]'),
+  )
   // The history is of the whole company: only who administers it all reads it.
   const role = company.data?.role
   const place = company.data?.name ?? ''
@@ -114,16 +119,16 @@ export function MemberRecord({
         {member.isMissing ? (
           <DrawerAccess kind="not_found" place={place} />
         ) : (
-          <Stack gap="lg">
-            {member.isError && (
+          <Stack ref={content} gap="lg">
+            {retry.failure && (
               <LoadError
                 title={t('record.load_error')}
                 detail={t('page.load_error_detail')}
-                error={member.error}
-                onRetry={() => void member.refetch()}
+                error={retry.failure.error}
+                {...retry.notice}
               />
             )}
-            {(data || !member.isError) && (
+            {(data || !retry.failure) && (
               <Tabs
                 items={tabs}
                 value={tab}

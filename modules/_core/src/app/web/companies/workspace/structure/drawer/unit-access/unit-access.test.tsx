@@ -77,6 +77,21 @@ describe('the tab «Accesos» of a unit', () => {
     expect(router.state.location.search).toMatchObject({ member: 'u-Ana' })
   })
 
+  it('@id:companies-729-5 «Ver N más» leaves the focus on the first person that appears', async () => {
+    const names = ['Ana', 'Bea', 'Clara', 'Dani', 'Eva', 'Fede', 'Gema']
+    const { record } = await openAccesses({
+      here: names.map((name) => personOf(name, 'member')),
+      above: [],
+    })
+
+    record.getByRole('button', { name: 'Ver 2 más' }).focus()
+    await userEvent.keyboard('{Enter}')
+
+    expect(record.getAllByRole('listitem')).toHaveLength(7)
+    expect(document.activeElement?.tagName).toBe('LI')
+    expect(document.activeElement?.textContent).toContain('Fede')
+  })
+
   it('someone the reader does not see in Equipo has no record to go to', async () => {
     const { record } = await openAccesses()
 

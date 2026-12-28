@@ -60,13 +60,13 @@ export function recordsApi({
   asked = [],
 }: {
   items: Row[]
-  records?: Record<string, Row | (() => Response)>
+  records?: Record<string, Row | (() => Response | Promise<Response>)>
   people?: Record<string, Row | (() => Response)>
   asked?: string[]
 }) {
   const list = historyApi(() => page(items))
   const byId = Object.fromEntries(items.map((item) => [item.id as string, recordOf(item)]))
-  const answer = (found: Row | (() => Response) | undefined) => {
+  const answer = (found: Row | (() => Response | Promise<Response>) | undefined) => {
     if (typeof found === 'function') return found()
 
     return found ? Response.json(found) : notMember()

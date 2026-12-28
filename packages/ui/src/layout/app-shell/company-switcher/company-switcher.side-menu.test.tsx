@@ -99,26 +99,6 @@ it('@id:companies-447-1 choosing another company leaves the navigation to its li
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Menú' })).toBeNull())
 })
 
-it('@id:companies-447-2 while the list loads the panel shows three skeleton rows', async () => {
-  const { dialog, company } = await openSideMenu({ rows: undefined, loading: true })
-
-  fireEvent.click(company)
-
-  expect(dialog.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(3)
-})
-
-it('@id:companies-447-2 a list that does not arrive says so in the panel, with «Reintentar»', async () => {
-  const onRetry = vi.fn()
-  const { dialog, company } = await openSideMenu({ rows: undefined, error: true, onRetry })
-
-  fireEvent.click(company)
-
-  expect(within(dialog).getByText(SWITCHER_LABELS.loadError)).toBeTruthy()
-  expect(within(dialog).getByRole('status').textContent).toContain(SWITCHER_LABELS.loadError)
-  fireEvent.click(within(dialog).getByRole('button', { name: SWITCHER_LABELS.retry }))
-  expect(onRetry).toHaveBeenCalledTimes(1)
-})
-
 it('@id:companies-447-2 «Cerrar menú» stays at the top beside the company, also with the rows unfolded', async () => {
   const { dialog, company } = await openSideMenu()
   const close = within(dialog).getByRole('button', { name: 'Cerrar menú' })
@@ -153,19 +133,6 @@ it('@id:companies-447-2 in the side menu, from 8 companies, unfolding puts the f
 
   const search = await within(dialog).findByRole('searchbox', { name: SWITCHER_LABELS.search })
   await waitFor(() => expect(document.activeElement).toBe(search))
-})
-
-it('@id:companies-447-2 in the side menu, after «Reintentar» brings the list, the focus goes to the current company', async () => {
-  const { dialog, company, update } = await openSideMenu({ rows: undefined, error: true })
-  fireEvent.click(company)
-  const retry = within(dialog).getByRole('button', { name: SWITCHER_LABELS.retry })
-  act(() => retry.focus())
-  fireEvent.click(retry)
-
-  update({ rows: ROWS, error: false })
-
-  const current = await within(dialog).findByRole('link', { name: new RegExp(CURRENT) })
-  await waitFor(() => expect(document.activeElement).toBe(current))
 })
 
 it('@id:companies-447-2 in the side menu many companies scroll inside the panel, at most half the window', async () => {

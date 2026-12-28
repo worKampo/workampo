@@ -66,7 +66,7 @@
     "open_nav": "Top bar button on small screens that opens the side menu.",
     "close_nav": "Button that closes the side menu on small screens.",
     "nav_dialog": "Accessible name of the side menu dialog on small screens.",
-    "switcher": "The company switcher, the menu that opens from the company name in the sidebar: search (placeholder and accessible name, shown from 8 companies), no_match (no company matches the search), load_error (the list did not load) and retry (button that asks for it again).",
+    "switcher": "The company switcher, the menu that opens from the company name in the sidebar: search (placeholder and accessible name, shown from 8 companies) and no_match (no company matches the search).",
     "account": "The account menu inside a company. role_in: third line of its header, the person’s role and the company; {{role}} is the role’s name (see roles) and {{company}} the company’s name; both stay as they are."
   }
 }

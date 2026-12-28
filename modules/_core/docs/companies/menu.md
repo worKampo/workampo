@@ -64,7 +64,9 @@ Example: Un nombre de empresa largo se corta y se lee entero en un tooltip
 
 #### Arriba del menú van Inicio y las herramientas, y Empresa solo sale a quien tiene algo dentro
 
-Último ticket: #410
+Inicio se marca como cualquier otra opción y responde en toda su línea, hasta los iconos de su derecha.
+
+Último ticket: #729
 
 ```gherkin
 @id:companies-446-1
@@ -72,6 +74,12 @@ Example: La fila de arriba
   Given estoy en Inicio
   Then arriba del menú veo «Inicio» marcado a la izquierda y ⓘ a la derecha
   And la lista de debajo no lleva «Inicio»
+
+@id:companies-729-3
+Example: Toda la línea de Inicio lleva a Inicio
+  Given estoy en Estructura
+  When pulso en el hueco entre «Inicio» y los iconos de su derecha
+  Then llego a Inicio
 
 @id:companies-446-2
 Example: Empresa solo para quien tiene algo dentro
@@ -151,9 +159,24 @@ Example: Cerrar sesión desde el menú de usuario
 
 #### Cambio de empresa con un desplegable sobre su nombre, que da mi rol en cada empresa y no ofrece crear una; fuera del menú lateral, mi rol sale en «Elige una empresa» y en el menú de mi cuenta
 
-Último ticket: #447
+Con una sola empresa, su nombre es solo un nombre: no lleva «⌄», no abre nada y Tab no se para en él. Las empresas que cuentan son las de «Elige una empresa». Mientras no se sabe cuántas hay, o si no se pueden cargar, sale el nombre solo.
+
+Último ticket: #729
 
 ```gherkin
+@id:companies-729-1
+Example: Con una sola empresa, su nombre no abre nada
+  Given que solo estoy en Northwind Logistics
+  When pulso su nombre en el menú
+  Then no se abre nada
+  And el nombre no lleva «⌄»
+
+@id:companies-729-2
+Example: Con dos empresas, su nombre abre el desplegable
+  Given que estoy en Northwind Logistics y en Clínica Norte
+  When pulso el nombre de la empresa en el menú
+  Then el desplegable se abre con las dos
+
 @id:companies-447-1
 Example: Cambiar de empresa desde el menú
   Given que estoy en Equipo de Northwind Logistics
@@ -224,7 +247,7 @@ Example: En el móvil el menú lateral tiene la empresa, Inicio, la navegación 
 Example: En el escritorio el menú se recorre con Tab de arriba abajo
   Given estoy en escritorio con el menú fijo
   When recorro el menú con Tab
-  Then el orden es empresa, «Soltar menú lateral», «Inicio», «Sobre worKampo», la lista y usuario
+  Then el orden es empresa (si estoy en más de una), «Soltar menú lateral», «Inicio», «Sobre worKampo», la lista y usuario
 ```
 
 #### El menú se suelta con la chincheta tachada y se fija con la chincheta

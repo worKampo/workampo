@@ -23,7 +23,12 @@ export function CodeForm({ email, returnTo }: { email: string; returnTo?: string
   useDocumentTitle(t('code.title'))
 
   return (
-    <CardScreen title={t('code.title')} actions={<LanguageSelect {...language} />} legal={legal}>
+    <CardScreen
+      title={t('code.title')}
+      dot
+      actions={<LanguageSelect {...language} />}
+      legal={legal}
+    >
       <Text>
         <Trans
           t={t}

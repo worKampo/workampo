@@ -15,6 +15,14 @@ import {
 // Links stay on the page: jsdom does not navigate.
 const stay = (event: { preventDefault: () => void }) => event.preventDefault()
 
+// Two companies, so the one at the top is a switcher.
+const COMPANIES = ['Northwind Logistics', 'Sol Bakery'].map((name) => ({
+  key: name,
+  name,
+  avatar: null,
+  href: '/c/other',
+}))
+
 type ViewProps = {
   options: Options
   collapsed: boolean
@@ -38,7 +46,7 @@ export function View({ options, collapsed, onCollapsedChange, open, onOpenChange
       company={
         <CompanySwitcher
           labels={SWITCHER_LABELS}
-          rows={[]}
+          rows={COMPANIES}
           avatar={<span aria-hidden="true">NL</span>}
           name={name}
           tooltip={name === 'Northwind Logistics' ? COMPANY_TOOLTIP : `${name} · Propietario`}

@@ -100,9 +100,7 @@
     },
     "switcher": {
       "search": "Search company",
-      "no_match": "No company matches",
-      "load_error": "Your companies could not be loaded",
-      "retry": "Retry"
+      "no_match": "No company matches"
     },
     "pages": {
       "structure": "Structure",

@@ -19,10 +19,32 @@ test('@id:companies-446-1 the top row has «Inicio» marked on the left and ⓘ 
   const homeBox = await home.boundingBox()
   const aboutBox = await about.boundingBox()
   if (!homeBox || !aboutBox) throw new Error('the top row is not laid out')
-  expect(aboutBox.x).toBeGreaterThan(homeBox.x + homeBox.width)
+  expect(aboutBox.x).toBeGreaterThanOrEqual(homeBox.x + homeBox.width)
   expect(
     Math.abs(aboutBox.y + aboutBox.height / 2 - (homeBox.y + homeBox.height / 2)),
   ).toBeLessThan(homeBox.height)
+})
+
+test('@id:companies-729-3 the gap between «Inicio» and the tools leads to Inicio, and a tool keeps its own effect', async ({
+  page,
+}) => {
+  const { slug } = await openOwnCompany(page)
+  await page.goto(`/c/${slug}/structure`)
+  const nav = page.getByRole('navigation', { name: 'Principal' })
+  const about = nav.getByRole('button', { name: 'Sobre worKampo' })
+  await expect(nav.getByRole('link', { name: 'Inicio' })).not.toHaveAttribute('aria-current')
+
+  await about.click()
+  await expect(page.getByRole('menu')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  await expect(page).toHaveURL(/\/structure$/)
+
+  const box = await about.boundingBox()
+  if (!box) throw new Error('the top row is not laid out')
+  await page.mouse.click(box.x - 3, box.y + box.height / 2)
+
+  await expect(page).toHaveURL(new RegExp(`/c/${slug}/?$`))
 })
 
 // Not an example of its own: the menu cannot be given test pages here, so this checks the shown side with the

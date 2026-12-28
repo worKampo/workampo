@@ -368,9 +368,15 @@ Example: Un Administrador de una rama solo recibe las personas y accesos de su r
 
 De quien llega de más arriba sin ningún acceso en lo que administra quien mira se ven el nombre y el rol, sin ficha ni tarjeta: su ficha es un 404. Lo decide el servidor.
 
-Último ticket: #410
+Último ticket: #729
 
 ```gherkin
+@id:companies-729-5
+Example: «Ver N más» lleva el foco a la primera persona que aparece
+  Given 7 personas tienen acceso solo en "Almacén Norte" y veo 5
+  When pulso «Ver 2 más» con Enter
+  Then veo las 7 y el foco está en la sexta
+
 @id:companies-73-22
 Example: Quién tiene acceso solo aquí y quién por una unidad de más arriba
   Given soy Propietario y tengo abierta la ficha de "Sede Norte", pestaña "Accesos"

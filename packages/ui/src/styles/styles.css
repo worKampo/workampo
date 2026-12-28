@@ -207,6 +207,16 @@
   }
 }
 
+/* The orange dot after a title: a circle on its baseline, 6 px at the 20 px of a card's title. */
+@utility title-dot {
+  display: inline-block;
+  width: 0.3em;
+  height: 0.3em;
+  margin-inline-start: 0.15em;
+  border-radius: 50%;
+  background: var(--brand-orange);
+}
+
 /* A scrolling list inside a menu: at most 20rem, and never past the window (less the room of what sits
    above it, the search box). */
 @utility menu-list-height {

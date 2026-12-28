@@ -97,6 +97,29 @@ describe('the role of an access', () => {
   })
 })
 
+describe('«Ver N más»', () => {
+  const SEVEN = Array.from({ length: 7 }, (_, i) => ({
+    roleKey: 'member',
+    unit: { id: `sede-${i + 1}`, name: `Sede ${i + 1}`, isRoot: false },
+  }))
+
+  it('@id:companies-729-4 with Enter shows the other two and leaves the focus on the sixth', async () => {
+    const { record } = await openAccesses({ roles: SEVEN })
+    expect(record.getAllByRole('listitem')).toHaveLength(5)
+
+    record.getByRole('button', { name: 'Ver 2 más' }).focus()
+    await userEvent.keyboard('{Enter}')
+
+    const items = record.getAllByRole('listitem')
+    expect(items).toHaveLength(7)
+    expect(document.activeElement).toBe(items[5])
+    expect(items[5]?.textContent).toContain('Sede 6')
+    // From there, Tab goes on through its own controls.
+    await userEvent.tab()
+    expect(document.activeElement).toBe(roleIn(record, 'Sede 6'))
+  })
+})
+
 describe('removing an access', () => {
   it('@id:companies-413-8 goes at once and «Deshacer» brings it back', async () => {
     const { record, sent } = await openAccesses({ roles: TWO })

@@ -1,13 +1,13 @@
 import { useNavigate } from '@tanstack/react-router'
 import { Avatar } from '@workampo/ui/content'
 import { CompanySwitcher, type CompanySwitcherRow } from '@workampo/ui/layout'
-import { type MouseEvent, type ReactNode, useState } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { inAppPath } from '../../../../_shared/router/in-app-path/in-app-path'
 import { useCompanyPicker } from '../../../selection/company-picker/company-picker.hook'
 
-// The company of the header as a menu of my companies. The list is asked for when the menu opens,
-// unless an earlier screen left it cached.
+// The company of the header as a menu of my companies, or its name alone while I am in only one. The list is asked for
+// with the shell, since it says which of the two it is; until it arrives, or if it fails, the name is alone.
 export function CompanyShellSwitcher({
   slug,
   name,
@@ -19,11 +19,7 @@ export function CompanyShellSwitcher({
 }) {
   const { t, i18n } = useTranslation('companies')
   const navigate = useNavigate()
-  const [asked, setAsked] = useState(false)
-  const { companies, isPending, isError, refetch } = useCompanyPicker(i18n.language, {
-    enabled: asked,
-    retry: false,
-  })
+  const { companies } = useCompanyPicker(i18n.language)
 
   const rows: CompanySwitcherRow[] | undefined = companies?.map((company) => {
     const local = inAppPath(company.url)
@@ -63,14 +59,8 @@ export function CompanyShellSwitcher({
         list: t('shell.switch_company'),
         search: t('shell.switcher.search'),
         noMatch: t('shell.switcher.no_match'),
-        loadError: t('shell.switcher.load_error'),
-        retry: t('shell.switcher.retry'),
       }}
       rows={rows}
-      loading={asked && isPending}
-      error={isError}
-      onRetry={() => void refetch()}
-      onOpenChange={(open) => open && setAsked(true)}
     />
   )
 }

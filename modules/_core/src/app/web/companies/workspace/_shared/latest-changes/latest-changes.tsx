@@ -1,11 +1,13 @@
 import { History, Text } from '@workampo/ui/content'
 import { Tooltip } from '@workampo/ui/overlays'
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Stack } from '../../../../_shared/layout/_shared/stack'
 import { LoadError } from '../../../../_shared/load-error'
 import { RecordButton } from '../../../../_shared/record/_shared/record-button'
 import { RecordSkeleton } from '../../../../_shared/record/_shared/record-skeleton'
 import { entryText, targetText } from '../history-names'
+import { useRetry } from '../retry.hook'
 import { When } from '../when'
 import { Who } from '../who'
 import { type ChangesOf, useLatestChanges } from './latest-changes.hook'
@@ -25,20 +27,22 @@ export function LatestChanges({
 }) {
   const { t } = useTranslation('history')
   const latest = useLatestChanges({ slug, of })
-  const shown = latest.isError ? undefined : latest.data
+  const content = useRef<HTMLDivElement>(null)
+  const retry = useRetry(latest, () => content.current?.querySelector('li') ?? content.current)
+  const shown = retry.failure ? undefined : latest.data
 
   return (
-    <Stack gap="md">
+    <Stack ref={content} gap="md">
       <Text size="xs" tone="muted">
         {lead}
       </Text>
-      {latest.isPending && <RecordSkeleton label={t('latest.loading')} />}
-      {latest.isError && (
+      {latest.isPending && !retry.failure && <RecordSkeleton label={t('latest.loading')} />}
+      {retry.failure && (
         <LoadError
           title={t('page.load_error')}
           detail={t('page.load_error_detail')}
-          error={latest.error}
-          onRetry={() => void latest.refetch()}
+          error={retry.failure.error}
+          {...retry.notice}
         />
       )}
       {/* An error leaves nothing of before on screen: it may be that the permission is gone. */}

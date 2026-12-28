@@ -7,16 +7,16 @@ const SEARCH_FROM = 8
 // Case and accents do not matter: «CLINICA» finds «Clínica».
 const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase()
 
-export function useCompanyFilter(rows: CompanySwitcherRow[] | undefined) {
+export function useCompanyFilter(rows: CompanySwitcherRow[]) {
   const [query, setQuery] = useState('')
   const needle = fold(query.trim())
   const visible = useMemo(
-    () => (needle ? rows?.filter((row) => fold(row.name).includes(needle)) : rows),
+    () => (needle ? rows.filter((row) => fold(row.name).includes(needle)) : rows),
     [rows, needle],
   )
 
   // A list that shrinks under 8 while filtered keeps the box, so the filter can still be cleared.
-  const searchable = (rows?.length ?? 0) >= SEARCH_FROM || query !== ''
+  const searchable = rows.length >= SEARCH_FROM || query !== ''
 
   return { query, setQuery, visible, searchable }
 }

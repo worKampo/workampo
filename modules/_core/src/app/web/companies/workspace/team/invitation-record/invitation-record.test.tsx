@@ -144,9 +144,12 @@ describe('the record of an invitation', () => {
     expect(await record.findByText('No se ha podido cargar la invitación.')).toBeTruthy()
     fails = false
 
-    await userEvent.click(record.getByRole('button', { name: 'Reintentar' }))
+    record.getByRole('button', { name: 'Reintentar' }).focus()
+    await userEvent.keyboard('{Enter}')
 
     expect(await record.findByText('Caduca en 7 días')).toBeTruthy()
+    // Ticket #729: «Reintentar» is gone, and the focus goes on from the invitation.
+    expect(document.activeElement).toBe(record.getByRole('region', { name: 'Invitación' }))
   })
 
   it('cancelled by its address, with its row in no page of the list, closes too', async () => {

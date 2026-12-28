@@ -1,5 +1,8 @@
-import { type ByRoleOptions, screen, waitFor } from '@testing-library/react'
+import type { QueryClient } from '@tanstack/react-query'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { expect } from 'vitest'
+import { myCompaniesQueryPrefix } from '#app/use-cases/companies/_api/query-keys'
 import { problem } from '../../_shared/testing/_shared/render-app'
 import { ANA } from './workspace.route.test-support'
 
@@ -61,6 +64,13 @@ export function switcherApi({
   }
 }
 
+// The list of my companies has its answer: until then the name is alone, whatever comes.
+export const listSettled = (queryClient: QueryClient, status: 'success' | 'error') =>
+  waitFor(() => {
+    const lists = queryClient.getQueryCache().findAll({ queryKey: myCompaniesQueryPrefix })
+    expect(lists.map(({ state }) => state.status)).toEqual([status])
+  })
+
 // The company switcher of the sidebar: the one company button, as the side menu renders only while open.
 export async function companyButton(name: RegExp) {
   const [button] = await screen.findAllByRole('button', { name })
@@ -76,15 +86,15 @@ export async function openSwitcher(name: RegExp) {
   return { button, menu: await screen.findByRole('menu') }
 }
 
-// The company of the menu: a link until ticket #447 makes it the button of the company switcher; either
-// holds the tooltip «name · role».
-export function findCompany(name: NonNullable<ByRoleOptions['name']>) {
-  return waitFor(() => {
-    const [company] = [
-      ...screen.queryAllByRole('button', { name }),
-      ...screen.queryAllByRole('link', { name }),
-    ]
-    if (!company) throw new Error(`no company named ${String(name)}`)
-    return company
-  })
+// The company at the top of the menu while there is no other to change to: its name alone, whose tooltip
+// «name · role» opens under the pointer.
+export async function findCompanyName(name: RegExp | string) {
+  const [menu] = await screen.findAllByRole('complementary')
+  if (!menu) throw new Error('no menu')
+  return within(menu).findByText(name)
+}
+
+export async function companyTooltip(name: HTMLElement) {
+  fireEvent.pointerMove(name, { pointerType: 'mouse' })
+  return screen.findByRole('tooltip')
 }

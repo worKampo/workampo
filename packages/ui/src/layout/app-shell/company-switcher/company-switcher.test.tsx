@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { layOutText, rail } from '../test-support/_shared/fixtures.test-support'
 import {
@@ -141,15 +141,6 @@ it('@id:companies-447-1 a click with Ctrl on the current company still opens it 
   expect(clicks).toEqual([{ href: '/c/northwind-logistics', navigated: true }])
 })
 
-it('@id:companies-447-2 with a single company it opens all the same, with its row checked', async () => {
-  const [, only] = ROWS
-  await renderSwitcher({ rows: only ? [only] : [] })
-
-  const { menu } = await openWithKeyboard()
-
-  expect(rowsOf(menu).map((row) => row.getAttribute('aria-checked'))).toEqual(['true'])
-})
-
 it('@id:companies-447-2 Enter opens it with the focus on the current company, not the first row', async () => {
   await renderSwitcher()
 
@@ -200,54 +191,6 @@ it('@id:companies-447-2 Tab closes it', async () => {
   fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'Tab' })
 
   await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
-})
-
-it('@id:companies-447-2 the app learns when it opens, to ask for the list', async () => {
-  const onOpenChange = vi.fn()
-  await renderSwitcher({ onOpenChange })
-
-  const { menu } = await openWithKeyboard()
-  fireEvent.keyDown(menu, { key: 'Escape' })
-  await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
-
-  expect(onOpenChange.mock.calls).toEqual([[true], [false]])
-})
-
-it('@id:companies-447-2 while the list loads it shows three skeleton rows and no company', async () => {
-  await renderSwitcher({ rows: undefined, loading: true })
-
-  const { menu } = await openWithKeyboard()
-
-  expect(menu.getAttribute('aria-busy')).toBe('true')
-  expect(menu.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(3)
-  expect(within(menu).queryAllByRole('menuitemradio')).toHaveLength(0)
-})
-
-it('@id:companies-447-2 a list that does not arrive says so, and «Reintentar» asks again', async () => {
-  const onRetry = vi.fn()
-  await renderSwitcher({ rows: undefined, error: true, onRetry })
-
-  const { menu } = await openWithKeyboard()
-
-  expect(within(menu).getByText(SWITCHER_LABELS.loadError)).toBeTruthy()
-  expect(within(menu).getByRole('status').textContent).toContain(SWITCHER_LABELS.loadError)
-  expect(within(menu).queryAllByRole('menuitemradio')).toHaveLength(0)
-  const retry = within(menu).getByText(SWITCHER_LABELS.retry).closest('button, [role="menuitem"]')
-  if (!(retry instanceof HTMLElement)) throw new Error('«Reintentar» is not a control')
-  fireEvent.click(retry)
-  expect(onRetry).toHaveBeenCalledTimes(1)
-})
-
-it('@id:companies-447-2 after «Reintentar» brings the list, the focus goes to the current company', async () => {
-  const { update } = await renderSwitcher({ rows: undefined, error: true })
-  const { menu } = await openWithKeyboard()
-  const retry = within(menu).getByRole('menuitem', { name: SWITCHER_LABELS.retry })
-  act(() => retry.focus())
-  fireEvent.click(retry)
-
-  update({ rows: ROWS, error: false })
-
-  await waitFor(() => expect(document.activeElement).toBe(rowNamed(menu, CURRENT)))
 })
 
 it('@id:companies-447-2 a list without the current company shows what came, with no ✓', async () => {
