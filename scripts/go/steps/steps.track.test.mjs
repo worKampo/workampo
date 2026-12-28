@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { createConsole } from '../go.console.mjs'
 import { openDiary, textOf } from '../go.diary.mjs'
 import { branch, plan, world } from './steps.test-support.mjs'
 
@@ -7,7 +8,7 @@ import { branch, plan, world } from './steps.test-support.mjs'
 function tracked(t, own) {
   const real = world(t)
   let saved = own
-  const view = { entry() {}, step() {}, title() {}, log() {}, gap() {}, closed() {} }
+  const view = createConsole({ out: { write() {} } })
   const gh = {
     async saveComment({ body }) {
       saved = body
@@ -26,7 +27,7 @@ const said = ({ entries }) => entries.map(textOf)
 test('each step is marked by its commit, and the diary says when the next begins', async (t) => {
   const { open, files, tell, commit, marks } = tracked(t)
   const diary = await open()
-  diary.begin()
+  await diary.begin()
   await diary.sync()
   files.write('plan.md', plan)
   await diary.sync({ isWriting: true })
@@ -53,7 +54,7 @@ test('each step is marked by its commit, and the diary says when the next begins
 test('an undone commit opens its step again, also in GitHub, and a cut repeats no line', async (t) => {
   const { open, files, folder, git, tell, commit, marks } = tracked(t)
   const first = await open()
-  first.begin()
+  await first.begin()
   files.write('plan.md', plan)
   await first.sync()
   tell('one')
@@ -73,7 +74,7 @@ test('an undone commit opens its step again, also in GitHub, and a cut repeats n
   files.write('plan.md', files.read('plan.md').replace('[ ] Four', '[x] Four'))
   const second = await open()
   assert.equal(marks(), 'x   ')
-  second.begin()
+  await second.begin()
   await second.sync()
   const steps = said(second).filter((text) => text.startsWith('▶ Paso'))
   assert.deepEqual(
@@ -85,12 +86,12 @@ test('an undone commit opens its step again, also in GitHub, and a cut repeats n
 test('a line sent after a cut still counts for its step, and only for it', async (t) => {
   const { open, files, tell, commit } = tracked(t)
   const first = await open()
-  first.begin()
+  await first.begin()
   files.write('plan.md', plan)
   tell('one')
   await first.sync()
   const second = await open()
-  second.begin()
+  await second.begin()
   assert.equal(files.read('diary.md'), '')
   assert.equal(commit('1'), null)
   assert.match(commit('2'), /no new line/)
@@ -104,7 +105,7 @@ test('a ticket halfway from before keeps the steps marked by hand', async (t) =>
   const own = `<!-- pnpm-go ${state} -->\n### Plan\n\n${steps}\n### Diario\n\n10:00 ▶ Empieza`
   const { open, tell, commit, marks } = tracked(t, own)
   const diary = await open()
-  diary.begin()
+  await diary.begin()
   assert.equal(marks(), 'xx  ')
   tell('three')
   assert.equal(commit('3'), null)

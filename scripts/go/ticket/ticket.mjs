@@ -27,13 +27,17 @@ function missing({ files, folder }) {
   return `the first line of ${TRY} has to be only the path of a screen, with no company in it (/companies instead of /c/…), or «Sin pantalla que probar» and why`
 }
 
+// Until there is a plan nothing is built; the diary says when that changes, as its first step begins.
+const buildPhase = ({ files }) =>
+  planSteps(files.read('plan.md')).all ? 'Construyendo' : 'Preparando'
+
 async function build(job) {
   const { ticket, state, decisions, diary } = job
   const stopped = diary.blockedBefore()
-  await say(job, { status: 'construyendo' })
+  await say(job, { status: buildPhase(job).toLowerCase() })
   for (let run = 1; missing(job); run++) {
     if (run > TRIES) throw new Stop('El agente no consigue terminarlo tras varios intentos.')
-    job.view.phase('Construyendo')
+    job.view.phase(buildPhase(job))
     state.isBuilt = false
     const { branch } = state
     const what = { branch, decisions, stopped, missing: missing(job) }
@@ -93,11 +97,12 @@ function total({ state, diary, now, ticket }) {
 }
 
 // The phase it was in, said before the folder is ready: that can take minutes.
-function phaseOf({ state, files }) {
+function phaseOf(job) {
+  const { state, files } = job
   if (state.merged) return 'Esperando a staging'
   if (state.pr) return 'Esperando a la CI'
   const { done, all } = planSteps(files.read('plan.md'))
-  return all && done === all ? 'Revisión' : 'Construyendo'
+  return all && done === all ? 'Revisión' : buildPhase(job)
 }
 
 async function drive(job) {
@@ -131,12 +136,11 @@ async function drive(job) {
 /** { outcome: 'done' | 'skipped' | 'broken', why, decisions, interventions, rest } */
 export async function doTicket(context) {
   const { ticket, folder, gh, view, place } = context
-  const prd = await gh.prd(ticket.number)
-  if (place?.all > 1) view.ruler(`${place.at} de ${place.all}`)
-  else view.gap()
-  view.title(`T#${ticket.number} · ${ticket.title}`)
-  view.log(`${[prd && `PRD #${prd.number} ${prd.title}`, ticket.url].filter(Boolean).join(' · ')}`)
-  view.gap()
+  if (place?.all > 1) {
+    const prd = place.isPrd && (await gh.prd(ticket.number))
+    view.place([`Ticket ${place.at} de ${place.all}`, prd?.title].filter(Boolean).join(' · '))
+  } else view.gap()
+  view.title(`#${ticket.number} ${ticket.title}`)
   const files = folder.files(ticket.number)
   const { own, notes } = await gh.talk(ticket.number)
   files.write('issue.md', [`# ${ticket.title}`, ticket.body, ...notes].join('\n\n---\n\n'))
@@ -150,7 +154,7 @@ export async function doTicket(context) {
     const more = { rest: Number(files.read('rest')), decisions: withMark(entries, '◆') }
     return { outcome, why, interventions: state.interventions, ...more }
   }
-  diary.begin()
+  await diary.begin()
   const job = { ...context, files, diary, state }
   try {
     await drive(job)

@@ -46,11 +46,16 @@ export const isGoComment = (comment, app) =>
   comment.user?.login === app && MARKER.test(comment.body ?? '')
 
 // What the ticket is about and its plan, once each and before any line of the diary.
-function createIntro({ files, view, count }) {
+function createIntro({ files, view, count, state }) {
   const shown = {}
   /** Shows what is new, and gives the steps as they are now. */
   return () => {
     const steps = count()
+    // With its plan the first step begins: until then it was only being prepared.
+    if (steps.all && state.status === 'preparando') {
+      state.status = 'construyendo'
+      view.rename('Construyendo')
+    }
     view.step(steps)
     const block = (title, text) => {
       if (!text || shown[title]) return
@@ -61,7 +66,13 @@ function createIntro({ files, view, count }) {
       view.gap()
     }
     block('De qué trata', files.read('about.md').trim())
-    block('Plan', steps.all && planText(steps.plan))
+    block('Plan', steps.text?.intro)
+    if (steps.text && !shown.steps) {
+      shown.steps = true
+      view.gap()
+      view.steps({ ...steps.text, isDelivering: steps.isCodeDone })
+      view.gap()
+    }
     return steps
   }
 }
@@ -104,12 +115,13 @@ export async function openDiary({ gh, ticket, own, branch, files, folder, view, 
   const count = () => {
     track()
     const plan = files.read('plan.md')
-    return { ...countSteps(plan, state), plan: fullPlan(plan, state) }
+    const texts = { plan: fullPlan(plan, state), text: planText(plan, state) }
+    return { ...countSteps(plan, state), ...texts }
   }
-  const showIntro = createIntro({ files, view, count })
+  const showIntro = createIntro({ files, view, count, state })
   let isBegun = false
   // What was done before is marked in the plan: only what closes from here on is told.
-  let { done } = count()
+  let { done, isCodeDone } = count()
   // { number, since } of the step under way.
   let current = null
 
@@ -120,11 +132,13 @@ export async function openDiary({ gh, ticket, own, branch, files, folder, view, 
     return entry
   }
   const add = (mark, text) => view.entry(keep(mark, text))
-  /** How it begins is only for the comment: the console has just said its title. */
-  const begin = () => {
-    const { all } = showIntro()
+  /** Its line goes first, right under the title: then the plan, and what a cut left unsent. */
+  const begin = async () => {
+    const { all } = count()
     const how = all ? `Se retoma: ${done.length} de ${all} pasos` : 'Se retoma'
-    keep('▶', own ? how : 'Empieza')
+    add('▶', own ? how : 'Empieza')
+    showIntro()
+    await sendUnsent()
     isBegun = true
   }
   const close = ({ numbers, all }) => {
@@ -156,19 +170,25 @@ export async function openDiary({ gh, ticket, own, branch, files, folder, view, 
     }
     done = steps.done
     if (closed.length) close({ numbers: closed, all: steps.all })
+    if (steps.isCodeDone && !isCodeDone) {
+      isCodeDone = true
+      view.codeDone(new Date(state.since))
+    }
     if (isNext) beginStep(steps.next, steps.all)
     const body = renderComment({ state, plan: steps.plan, entries })
     if (body !== saved) id = await gh.saveComment({ number: ticket.number, id, body })
     saved = body
   }
   // What a cut left unsent is sent; from here on a repeated line is a new one.
-  const unsent = files.read('diary.md')
-  if (unsent) {
-    await sync()
-    // Their step may have no commit yet: the check of each commit still counts these lines.
-    files.write('diary-sent.md', `${files.read('diary-sent.md')}${unsent}\n`)
+  const sendUnsent = async () => {
+    const unsent = files.read('diary.md')
+    if (unsent) {
+      await sync()
+      // Their step may have no commit yet: the check of each commit still counts these lines.
+      files.write('diary-sent.md', `${files.read('diary-sent.md')}${unsent}\n`)
+    }
+    files.remove('diary.md')
+    known = new Set()
   }
-  files.remove('diary.md')
-  known = new Set()
   return { state, entries, blocked, blockedBefore, stop, begin, add, sync }
 }

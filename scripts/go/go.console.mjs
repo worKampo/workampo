@@ -2,8 +2,7 @@
 // Without a real console there are no colours and nothing is redrawn: only a line now and then.
 import { createLine, duration, statusText } from './go.console.line.mjs'
 
-const GREEN = 32
-const COLORS = { '✓': GREEN, '◆': 33, '!': 33, '✗': 31, '■': '97;41', '▶': 36, '▷': 36 }
+const COLORS = { '✓': 32, '◆': 33, '!': 33, '✗': 31, '■': '97;41' }
 const GREY = 90
 const BOLD = 1
 const QUIET = 5 * 60_000
@@ -62,6 +61,10 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
     if (day && day !== today) note(today)
     day = today
   }
+  const timed = (text) => {
+    dated()
+    note(`${timeOf(new Date(now()))} ${text}`)
+  }
   const tick = () => {
     if (out.isTTY) {
       line.turn()
@@ -79,8 +82,7 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
     note(text, { isOnce } = {}) {
       if (isOnce && said.has(text)) return
       if (isOnce) said.add(text)
-      dated()
-      note(`${timeOf(new Date(now()))} ${text}`)
+      timed(text)
     },
     tick,
     /** The cursor always comes back, however it ends. */
@@ -98,22 +100,37 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
       day = dayOf(date)
       print(`${paint(text, BOLD)}   ${paint(`${day}, ${timeOf(date)}`, GREY)}`)
     },
-    /** What goes between a ticket and the next. */
-    ruler(text) {
+    /** What goes between a ticket and the next: its place in the queue. Its first line has the time. */
+    place(text) {
       said.clear()
+      isApart = true
+      dated()
+      note(`${text} ${RULER}`)
+    },
+    /** What goes before the summary. */
+    ruler(text) {
       isApart = true
       dated()
       note(`${RULER} ${text} · ${timeOf(new Date(now()))}`)
     },
     title: (text) => print(paint(text, BOLD)),
-    /** A line of the ticket: only its icon has colour, so the text reads on any background. */
+    /** The steps in their two groups: the one that is not being done now goes in grey. */
+    steps({ building, delivery, isDelivering }) {
+      const groups = isDelivering
+        ? [paint(building, GREY), delivery]
+        : [building, paint(delivery, GREY)]
+      print(groups.join('\n'))
+    },
+    /**
+     * A line of the ticket: only its icon has colour, so the text reads on any background, and only
+     * when it says how something went. The one that begins a step is bold.
+     */
     entry(entry) {
       const [, time = '', mark, text] = entry.match(/^([0-9]{2}:[0-9]{2} )?(\S+)([\s\S]*)$/)
-      const color = COLORS[mark]
-      const strong = text
-        .replace(/^ DECISIÓN/, (word) => paint(word, BOLD))
-        .replace(/(?<=^ Paso \d+ de \d+: ).*/, (title) => paint(title, BOLD))
       if (time) dated()
+      if (/^[▶▷] Paso \d/.test(`${mark}${text}`)) return print(paint(entry, BOLD))
+      const color = COLORS[mark]
+      const strong = text.replace(/^ DECISIÓN/, (word) => paint(word, BOLD))
       const indent = `\n${' '.repeat(time.length)}`
       print(`${time}${color ? paint(mark, color) : mark}${strong.replaceAll('\n', indent)}`)
     },
@@ -122,7 +139,14 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
       const which = `${numbers.length === 1 ? 'Paso' : 'Pasos'} ${listed(numbers)} de ${all}`
       const time = since === undefined ? '' : ` · ${duration(now() - since)}`
       if (phase) phase.isTold = true
-      print(`${paint('[', GREY)}${paint('✓', GREEN)}${paint(`] ${which}${time}`, GREY)}`)
+      timed(`[✓] ${which}${time}`)
+      isApart = true
+    },
+    /** The agent has finished its steps. `since`: when the ticket began. */
+    codeDone(since) {
+      isApart = true
+      timed(`[✓] Código terminado · ${duration(now() - since)} · empieza la entrega`)
+      isApart = true
     },
     /** Begins a phase, or ends the last with null, and gives the name of the one before. */
     phase(name, doing = null) {
@@ -142,6 +166,14 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
       else line.close()
       draw()
       return before?.name ?? null
+    },
+    /** The phase under way goes on with another name: the same time, and no line of its own. */
+    rename(name) {
+      if (!phase) return
+      const before = phase.name
+      phase.name = name
+      if (out.isTTY) draw()
+      else print(`${before} → ${name}`)
     },
     /** `since`: when it began, to say how long it takes. */
     doing(text, since) {

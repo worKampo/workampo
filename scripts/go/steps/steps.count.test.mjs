@@ -13,11 +13,12 @@ const OWN = [
 ]
 
 /** The diary of a ticket whose commits say `committed`, over a console, with its own clock. */
-async function follow({ own, committed = [], isTTY = false } = {}) {
+async function follow({ own, committed = [], isTTY = false, unsent } = {}) {
   let time = new Date(2026, 11, 28, 16, 24).getTime()
   let shown = ''
   let saved = own
   const store = new Map(own ? [] : [['plan.md', TWO]])
+  if (unsent) store.set('diary.md', unsent)
   const files = {
     read: (name) => store.get(name) ?? '',
     write: (name, text) => store.set(name, text),
@@ -35,7 +36,7 @@ async function follow({ own, committed = [], isTTY = false } = {}) {
     },
     own: own && { id: 1, body: own },
   })
-  diary.begin()
+  await diary.begin()
   await diary.sync()
   return {
     ...{ diary, store, committed },
@@ -55,11 +56,15 @@ test('E1: a step closes with its line, and the next begins after a blank one', a
   const { diary, store, committed, pass, read } = await follow()
   assert.equal(
     read(),
-    `Plan
+    `16:24 ▶ Empieza
+
+Plan
 It is simple.
 
+Construcción
 [ ] 1. One
 [ ] 2. Two
+Entrega
 [ ] ${OWN.join('\n[ ] ')}
 
 16:24 ▶ Paso 1 de 5: One
@@ -72,7 +77,22 @@ It is simple.
   assert.equal(read(), '16:31 ✓ It is done\n')
   committed.push(1)
   await diary.sync()
-  assert.equal(read(), '[✓] Paso 1 de 5 · 7 min\n\n16:31 ▶ Paso 2 de 5: Two\n')
+  assert.equal(read(), '16:31 [✓] Paso 1 de 5 · 7 min\n\n16:31 ▶ Paso 2 de 5: Two\n')
+  // The last one of the agent also says that the code is finished, only once.
+  pass(25)
+  committed.push(2)
+  await diary.sync()
+  await diary.sync()
+  assert.equal(
+    read(),
+    `16:56 [✓] Paso 2 de 5 · 25 min
+
+16:56 [✓] Código terminado · 32 min · empieza la entrega
+`,
+  )
+  diary.state.isBuilt = true
+  await diary.sync()
+  assert.equal(read(), '\n16:56 ▷ Paso 3 de 5: Revisión interna\n')
 })
 
 test('steps done together close in one line, and one done before its turn says no time', async () => {
@@ -82,7 +102,8 @@ test('steps done together close in one line, and one done before its turn says n
   together.committed.push(1, 2)
   await together.diary.sync()
   // The review only begins when the agent has finished.
-  assert.equal(together.read(), '[✓] Pasos 1 y 2 de 5 · 3 min\n')
+  const code = '16:27 [✓] Código terminado · 3 min · empieza la entrega'
+  assert.equal(together.read(), `16:27 [✓] Pasos 1 y 2 de 5 · 3 min\n\n${code}\n`)
   together.diary.state.isBuilt = true
   await together.diary.sync()
   assert.equal(together.read(), '\n16:27 ▷ Paso 3 de 5: Revisión interna\n')
@@ -90,7 +111,7 @@ test('steps done together close in one line, and one done before its turn says n
   early.read()
   early.committed.push(2)
   await early.diary.sync()
-  assert.equal(early.read(), '[✓] Paso 2 de 5\n')
+  assert.equal(early.read(), '16:24 [✓] Paso 2 de 5\n')
 })
 
 test('E3: resumed, what is done is marked in the plan and the total is the same', async () => {
@@ -99,33 +120,79 @@ test('E3: resumed, what is done is marked in the plan and the total is the same'
   await first.diary.sync()
   const again = await follow({ own: first.comment(), committed: [1] })
   const shown = again.read()
-  assert.match(shown, /\[✓\] 1\. One\n\[ \] 2\. Two\n\[ \] 3\. Revisión interna\n/)
+  assert.match(shown, /\[✓\] 1\. One\n\[ \] 2\. Two\nEntrega\n\[ \] 3\. Revisión interna\n/)
   assert.ok(shown.endsWith('\n\n16:24 ▶ Paso 2 de 5: Two\n'), shown)
   assert.doesNotMatch(shown, /\[✓\] Paso/)
   assert.match(again.comment(), /▶ Se retoma: 1 de 5 pasos/)
   assert.equal(again.comment().match(/▶ Paso 2 de 5/g).length, 1)
 })
 
+test('resumed with a diary, its line goes first and then the plan and what was left unsent', async () => {
+  const first = await follow()
+  first.store.set('diary.md', '✓ It is done\n')
+  first.committed.push(1)
+  await first.diary.sync()
+  const unsent = '✓ It is done\n✓ Never sent\n'
+  const again = await follow({ own: first.comment(), committed: [1], unsent })
+  assert.equal(
+    again.read(),
+    `16:24 ▶ Se retoma: 1 de 5 pasos
+
+Plan
+It is simple.
+
+Construcción
+[✓] 1. One
+[ ] 2. Two
+Entrega
+[ ] ${OWN.join('\n[ ] ')}
+
+16:24 ✓ Never sent
+
+16:24 ▶ Paso 2 de 5: Two
+`,
+  )
+})
+
 test('the comment has the whole count, and plan.md only the steps of the agent', async () => {
   const { comment, store } = await follow()
-  const lines = ['1. One', '2. Two', ...OWN].map((text) => `- [ ] ${text}`)
-  assert.ok(comment().includes(`It is simple.\n\n${lines.join('\n')}\n\n### Diario`), comment())
+  const group = (name, steps) => `**${name}**\n- [ ] ${steps.join('\n- [ ] ')}\n\n`
+  const groups = group('Construcción', ['1. One', '2. Two']) + group('Entrega', OWN)
+  assert.ok(comment().includes(`It is simple.\n\n${groups}### Diario`), comment())
   assert.equal(store.get('plan.md'), TWO)
   const { plan } = parseComment(comment())
   assert.equal(plan, 'It is simple.\n\n- [ ] 1. One\n- [ ] 2. Two')
-  // A plan from before the program had its steps stays whole.
+  // One from before the groups, and one from before the program had its steps.
+  const old = `- [x] 1. One\n- [ ] 2. Two\n- [ ] ${OWN.join('\n- [ ] ')}`
+  assert.equal(agentPlan(old), '- [x] 1. One\n- [ ] 2. Two')
   assert.equal(agentPlan('- [x] 1. One\n- [ ] 2. Two'), '- [x] 1. One\n- [ ] 2. Two')
 })
 
-test('on a real console the icons of a step are cyan and its title is bold', async () => {
+test('on a real console a step begins in bold and closes in grey, with no other colour', async () => {
   const { diary, committed, read } = await follow({ isTTY: true })
-  assert.ok(read().includes('16:24 \x1b[36m▶\x1b[0m Paso 1 de 5: \x1b[1mOne\x1b[0m\n'))
+  assert.ok(read().includes('\n\x1b[1m16:24 ▶ Paso 1 de 5: One\x1b[0m\n'))
   committed.push(1, 2)
   diary.state.isBuilt = true
   await diary.sync()
   const shown = read()
-  assert.ok(shown.includes('\x1b[36m▷\x1b[0m Paso 3 de 5: \x1b[1mRevisión interna\x1b[0m\n'))
-  assert.ok(shown.includes('\x1b[90m[\x1b[0m\x1b[32m✓\x1b[0m\x1b[90m] Pasos 1 y 2 de 5'))
+  assert.ok(shown.includes('\n\x1b[1m16:24 ▷ Paso 3 de 5: Revisión interna\x1b[0m\n'))
+  assert.ok(shown.includes('\x1b[90m16:24 [✓] Pasos 1 y 2 de 5 · 0 s\x1b[0m\n'))
+})
+
+test('the group that is not being done now is grey', async () => {
+  const first = await follow({ isTTY: true })
+  const building = first.read()
+  const steps = '\nConstrucción\n[ ] 1. One\n[ ] 2. Two\n\x1b[90mEntrega\n[ ] 3. '
+  assert.ok(building.includes(steps), building)
+  first.committed.push(1, 2)
+  first.diary.state.isBuilt = true
+  await first.diary.sync()
+  // Cut in the review and started again.
+  const again = await follow({ own: first.comment(), committed: [1, 2], isTTY: true })
+  const delivering = again.read()
+  const groups = '\x1b[90mConstrucción\n[✓] 1. One\n[✓] 2. Two\x1b[0m\nEntrega\n[ ] 3. '
+  assert.ok(delivering.includes(groups), delivering)
+  assert.doesNotMatch(delivering, /Código terminado/)
 })
 
 test('a fix after the merge is part of the last step', () => {
