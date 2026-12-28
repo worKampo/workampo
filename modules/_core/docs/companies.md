@@ -1409,7 +1409,7 @@ Rule: El último acceso de una persona no se quita
 
 @issue(#413)
 Rule: Quien gestiona personas en una unidad da, cambia y quita ahí los accesos de los demás, y vale desde su siguiente petición
-# Quien no gestiona personas en ninguna unidad recibe siempre el mismo 403 `companies.forbidden`, pida lo que pida. No se da un acceso en una unidad desactivada. Los cambios de accesos de una empresa tienen su propio límite, aparte del de la estructura; repetir lo que ya hay no escribe nada ni cuenta.
+# Quien no gestiona personas en ninguna unidad recibe siempre el mismo 403 `companies.forbidden`, pida lo que pida. «Los demás» son los que veo en Equipo (#721, en su regla). No se da un acceso en una unidad desactivada. Los cambios de accesos de una empresa tienen su propio límite, aparte del de la estructura; repetir lo que ya hay no escribe nada ni cuenta.
 # En su ficha, pestaña «Accesos (N)»: el rol de cada acceso es un selector y detrás va la ✕; cada cambio se guarda al momento, con su aviso y «Deshacer», y la ficha sigue abierta. Sin conexión no cambia nada: «Sin conexión: no se ha podido hacer el cambio. Vuelve a intentarlo.». Si le quito el único que veo, deja de salir en mi Equipo y su ficha se cierra.
 # El «+» «Dar acceso», a la derecha de «Dónde puede entrar y con qué rol.», abre un bloque con el rol y «Dónde», que empieza en Miembro y en la unidad más alta donde gestiono personas. Con «Guardar» se da y el bloque se cierra; si falla, sigue abierto con lo elegido.
 # Si tras el cambio la persona ya no coincide con los filtros, su fila sigue en su sitio hasta que cambies la vista, y el aviso lo dice: «Ana es ahora Administrador en Sede Norte. Ana ya no coincide con los filtros: sigue en la lista hasta que cambies la vista.».
@@ -1492,6 +1492,50 @@ Rule: Quien gestiona personas en una unidad da, cambia y quita ahí los accesos 
     Given le quito a "Ana" su único acceso de Administrador, y sigue como Miembro en otra unidad
     Then su siguiente petición para gestionar personas responde 403, sin esperar a que vuelva a entrar
 
+@issue(#721)
+Rule: Solo se da, se cambia y se quita acceso a quien ya veo en Equipo; el resto no existe para mí
+# Veo a quien tiene algún acceso, en una unidad activa, donde puedo ver a las personas; si llevo toda la empresa, a todos. Lo decide la misma regla que en el resumen de una persona (#410).
+# De quien no veo, la respuesta es el 404 `companies.not_found` de alguien que no es de la empresa, antes que las demás reglas sobre esa persona (que es el Propietario, que está saliendo), y no se escribe nada ni cuenta para el límite. Quien no gestiona personas en ninguna unidad recibe antes su 403.
+# «Deshacer» vale aunque el cambio haya sacado a la persona de mi vista, solo en una unidad donde veo a las personas. Invitar por email no cambia.
+
+  @id:companies-721-1
+  Example: Dar otro acceso a alguien de mi rama
+    Given soy Administrador solo de "Sede Norte" y "Ana" tiene un acceso en "Almacén Norte"
+    When le doy acceso en "Oficina Norte"
+    Then lo tiene, y queda en el historial
+
+  @id:companies-721-2
+  Example: Quien no tiene ningún acceso en mi rama no existe
+    Given soy Administrador solo de "Sede Norte" y "Carla" solo tiene accesos en "Sede Sur"
+    When pido darle acceso en "Almacén Norte"
+    Then la respuesta es 404, la misma que con alguien que no es de la empresa
+    And "Carla" sigue con los mismos accesos y el historial no tiene nada nuevo
+
+  @id:companies-721-3
+  Example: Quien lleva toda la empresa da acceso a cualquiera
+    Given soy Administrador de toda la empresa
+    When doy a "Carla" acceso en "Almacén Norte"
+    Then lo tiene
+
+  @id:companies-721-4
+  Example: Deshacer devuelve a mi Equipo a quien quité de él
+    Given soy Administrador solo de "Sede Norte" y "Eva" tiene un acceso en "Almacén Norte" y otro en "Sede Sur"
+    When le quito el de "Almacén Norte" y pulso "Deshacer"
+    Then vuelve a tenerlo y sale otra vez en mi Equipo
+
+  @id:companies-721-5
+  Example: Tampoco se dice que está saliendo
+    Given soy Administrador solo de "Sede Norte" y "Carla", que solo tiene accesos en "Sede Sur", está saliendo de la empresa
+    When pido darle acceso en "Almacén Norte"
+    Then la respuesta es la misma 404
+
+  @id:companies-721-6
+  Example: Ni que es la Propietaria
+    Given soy Administrador solo de "Sede Norte" y la Propietaria no tiene ningún acceso dentro de ella
+    When pido darle, cambiarle o quitarle un acceso en "Almacén Norte"
+    Then la respuesta es la misma 404
+    And si soy Administrador de toda la empresa, sigue siendo el 403 de los accesos del Propietario
+
 @issue(#413)
 Rule: Dar, cambiar y quitar un acceso queda en el historial y se deshace desde su aviso
 # «Dio acceso», «Cambió el rol» y «Quitó acceso», con la persona, el rol y la unidad. Se deshacen con la operación común de deshacer (#662) y con los permisos de quien lo pide: también al deshacer, el último acceso no se quita. En Empresa › Historial no llevan «Deshacer»: devolver un acceso semanas después se hace a propósito, en la ficha.
@@ -1522,7 +1566,7 @@ Rule: Mi rol en Mis empresas es el de mi acceso en la empresa entera, y se pone 
 
 @issue(#594)
 Rule: Quitar a alguien lo deja «saliendo» y sin acceso hasta que termina la limpieza, y la limpieza solo borra lo de antes
-# Mientras sale, darle o cambiarle un acceso responde `companies.member_leaving` antes que cualquier otra regla, también fuera de mi rama (que sería 404); quitarle uno sigue las reglas de siempre.
+# Mientras sale, darle o cambiarle un acceso a quien veo en Equipo responde `companies.member_leaving` antes que cualquier otra regla, también en una unidad de fuera de mi rama (que sería 404); de quien no veo no se dice que está saliendo: 404 (#721). Quitarle uno sigue las reglas de siempre.
 # Si mientras la quito le dan, cambian o mueven un acceso, la baja se decide otra vez con lo nuevo: fuera de mi rama, 404 y sigue activa.
 
   @id:companies-74-18

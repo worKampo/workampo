@@ -146,8 +146,8 @@ describe('who may change the accesses of a person', () => {
   })
 
   it('@id:companies-413-5 an admin of only Sede Norte gives inside it, 404 outside, and 403 a role they do not hold', async () => {
-    const { company, tree, luis, asBea } = await example()
-    const { userId } = luis
+    const { company, tree, marta, asBea } = await example()
+    const { userId } = marta
 
     expect(
       (await asBea.give(userId, { unitId: tree.oficinaNorte.id, roleKey: 'admin' })).status,

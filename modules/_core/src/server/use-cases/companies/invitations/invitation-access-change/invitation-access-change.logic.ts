@@ -4,8 +4,8 @@ import {
   type InvitationRole,
 } from '#domain/companies/invitations/invitation-access/invitation-access'
 import { isInvitationExpired } from '#domain/companies/invitations/invitation-expiry/invitation-expiry'
-import { branchesOf, can, holdsAnywhere } from '#domain/companies/permissions/can/can'
-import { isRootPath } from '#domain/companies/units/unit-tree/unit-tree'
+import { can, holdsAnywhere } from '#domain/companies/permissions/can/can'
+import { seesPerson } from '#domain/companies/permissions/sees-person/sees-person'
 import { coreModule } from '#module'
 import { countChange } from '../../../_shared/rate-limit/company-change/company-change'
 import { invitationAccessWritesRepo } from '../../_repo/invitations/invitation-access-writes.d1.repo'
@@ -18,7 +18,6 @@ import {
 import { refuseSuperseded } from '../../members/access-change/access-change.write.logic'
 
 const INVITE = coreModule.actions['core.members.invite']
-const VIEW = coreModule.actions['core.members.view']
 
 type Change = { kind: 'give' | 'change'; roleKey: string } | { kind: 'remove' }
 
@@ -74,7 +73,7 @@ function decide(
   { company, unitId, change, undoes }: InvitationAccessRequest,
   { invitation, accesses, unit, at }: Read & { at: Date },
 ) {
-  if (!invitation || !unit || !(undoes || isSeen(company, accesses)))
+  if (!invitation || !unit || !(undoes || seesPerson(company.access, accesses)))
     throw new CompaniesError('companies.not_found')
   const to = roleLeft(company, { change, unitPath: unit.path })
   // An undo has one answer for whatever happened later.
@@ -89,13 +88,6 @@ function decide(
 
   return { unit, held, to }
 }
-
-// As in the list: with an access on their branches, or whoever sees the whole company.
-const isSeen = ({ access }: Caller, accesses: Read['accesses']) =>
-  branchesOf(access, VIEW).some(isRootPath) ||
-  accesses.some(
-    ({ unitPath, isUnitActive }) => isUnitActive && can(access, { action: VIEW, unitPath }),
-  )
 
 // The role the change leaves on the unit, null for none, if the caller may do it there.
 function roleLeft(

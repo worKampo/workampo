@@ -5,6 +5,7 @@ import {
   checkAccessChange,
 } from '#domain/companies/permissions/access-change/access-change'
 import type { MemberAccess } from '#domain/companies/permissions/can/can'
+import { seesPerson } from '#domain/companies/permissions/sees-person/sees-person'
 import type { AuditActor, PastChange } from '../../../_shared/_repo/audit-event.d1.repo'
 import type { ChangeLimit } from '../../../_shared/rate-limit/company-change/company-change'
 import { accessTargetRepo } from '../../_repo/members/access-target.d1.repo'
@@ -47,11 +48,17 @@ export type Read = {
   isLast: boolean
 }
 
-// The member, the unit and the member's access on it. A member or a unit that is not of the company is not found.
-export async function readTarget(env: GlobalDbEnv, { company, memberId, unitId }: AccessRequest) {
+// The member, the unit and the member's access on it. A member or a unit that is not of the company is not found, nor is
+// someone the caller does not see in Equipo (#721), before any rule says anything else of them. An undo counts the unit
+// of its change as one of theirs: removing the only access the caller saw took the person out of their sight.
+export async function readTarget(env: GlobalDbEnv, request: AccessRequest) {
+  const { company, memberId, unitId, undoes } = request
   const { tenantId, shardId } = company.company
   const read = await (await accessTargetRepo(env, shardId)).read({ tenantId, memberId, unitId })
   if (read.member === undefined || read.unit === undefined)
+    throw new CompaniesError('companies.not_found')
+  const undone = undoes ? [{ unitPath: read.unit.path, isUnitActive: true }] : []
+  if (!seesPerson(company.access, [...read.accesses, ...undone]))
     throw new CompaniesError('companies.not_found')
   const held = read.accesses.find((access) => access.unitId === unitId)
 
