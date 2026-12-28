@@ -49,8 +49,22 @@ export function ciVerdict(checks) {
   const missing = required
     .filter(({ runs }) => !runs.length || !runs.every(isEnded))
     .map(({ name }) => name)
-  if (failed.length) return { status: 'red', failed, missing }
-  return { status: missing.length ? 'pending' : 'green', failed, missing }
+  if (failed.length) return { status: 'red', failed, missing, broken: [] }
+  // Those that wait for the rest of their parts with one already red. While its plan runs again, the
+  // red ones are of the run before.
+  const isPlanned = (name) => last.every((c) => c.name !== `${name} (plan)` || isEnded(c))
+  const broken = missing.filter((name) => isPlanned(name) && redParts({ name }).length)
+  return { status: missing.length ? 'pending' : 'green', failed, missing, broken }
+}
+
+/** What a PR waits for, in words. */
+export function waitText({ missing, broken }) {
+  const left = missing.filter((name) => !broken.includes(name))
+  const parts = [
+    broken.length && `ha fallado una parte de ${broken.join(' y ')}, espera a las demás`,
+    left.length && `${left.length > 1 ? 'faltan' : 'falta'} ${left.join(', ')}`,
+  ]
+  return parts.filter(Boolean).join('; ') || 'falta que GitHub la fusione'
 }
 
 // A job that was cut before it started has no log.

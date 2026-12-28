@@ -3,10 +3,12 @@
 import { fixBody, fixTitle, forceTitle, isGoodTitle } from '../../git/message/message.mjs'
 import { slug } from '../folder/folder.mjs'
 import { openDiary, withMark } from '../go.diary.mjs'
+import { counted, INTERVENTIONS } from '../go.summary.mjs'
+import { review } from '../review/review.mjs'
 import { planSteps } from '../steps/steps.mjs'
 import { Stop } from './ticket.errors.mjs'
 import { attendPr, isDeployed, repair, update } from './ticket.merge.mjs'
-import { buildPrompt, reviewPrompt, titlePrompt } from './ticket.prompts.mjs'
+import { buildPrompt, titlePrompt } from './ticket.prompts.mjs'
 import { fix, MINUTE, say, stopIfBlocked, TRIES, work } from './ticket.work.mjs'
 
 function missing({ files, folder }) {
@@ -34,24 +36,6 @@ async function build(job) {
   state.isBuilt = true
 }
 
-/** A new agent that has not seen how it was made. Only a security finding asks for another pass. */
-async function review(job) {
-  const { ticket, state, files } = job
-  await say(job, { status: 'en revisión' })
-  for (let pass = 1; !state.isReviewed; pass++) {
-    if (pass > TRIES) throw new Stop('La revisión no queda bien tras varios intentos.')
-    job.view.phase('Revisión')
-    files.remove('review.md')
-    await work(job, reviewPrompt(ticket))
-    const text = files.read('review.md')
-    if (!text.trim()) continue
-    // Whatever is not plainly clean is for the agent to look at, however it is written.
-    const isClean = /^\W*Sin fallos/i.test(text) && !/\[(fallo|seguridad)\]/i.test(text)
-    if (!isClean) await fix(job, { file: 'review.md', what: 'An independent review found this.' })
-    state.isReviewed = !/\[seguridad\]/i.test(text)
-  }
-}
-
 /** pr.md as CI wants it. Only a title that has to be thought again goes back to the agent, once. */
 async function prText(job) {
   const { ticket, state, files } = job
@@ -69,6 +53,7 @@ async function prText(job) {
 
 async function openPr(job) {
   const { state, files, folder, gh } = job
+  job.view.phase('Preparando la PR')
   const text = await prText(job)
   await update(job)
   const errors = folder.prErrors({ ...text, branch: state.branch })
@@ -94,8 +79,9 @@ async function resume({ gh, state, folder, ticket }) {
 function total({ state, diary, now }) {
   const minutes = Math.round((now() - new Date(state.since)) / MINUTE)
   const time = `${Math.floor(minutes / 60)} h ${minutes % 60} min`
-  const decisions = withMark(diary.entries, '◆').length
-  return `Total: ${time} · ${decisions} decisiones para revisar · ${state.interventions} intervenciones`
+  const decisions = counted(withMark(diary.entries, '◆').length, ['decisión', 'decisiones'])
+  const interventions = counted(state.interventions, INTERVENTIONS)
+  return `Total: ${time} · ${decisions} para revisar · ${interventions}`
 }
 
 // The phase it was in, said before the folder is ready: that can take minutes.
@@ -123,6 +109,9 @@ async function drive(job) {
     if (await isDeployed(job)) break
     await repair(job)
   }
+  // Its last step closes first: the ticket ends in the line that says it works.
+  state.isWorking = true
+  await say(job, {})
   view.phase(null)
   await say(job, { mark: '✓', text: `Funciona en staging. ${total(job)}`, status: 'hecho' })
   await gh.close(ticket.number)
@@ -131,12 +120,13 @@ async function drive(job) {
 
 /** { outcome: 'done' | 'skipped' | 'broken', why, decisions, interventions, rest } */
 export async function doTicket(context) {
-  const { ticket, folder, gh, view } = context
+  const { ticket, folder, gh, view, place } = context
   const prd = await gh.prd(ticket.number)
-  view.title(`\nT#${ticket.number} · ${ticket.title}`)
-  view.log(
-    `${[prd && `PRD #${prd.number} ${prd.title}`, ticket.url].filter(Boolean).join(' · ')}\n`,
-  )
+  if (place?.all > 1) view.ruler(`${place.at} de ${place.all}`)
+  else view.gap()
+  view.title(`T#${ticket.number} · ${ticket.title}`)
+  view.log(`${[prd && `PRD #${prd.number} ${prd.title}`, ticket.url].filter(Boolean).join(' · ')}`)
+  view.gap()
   const files = folder.files(ticket.number)
   const { own, notes } = await gh.talk(ticket.number)
   files.write('issue.md', [`# ${ticket.title}`, ticket.body, ...notes].join('\n\n---\n\n'))
@@ -150,8 +140,7 @@ export async function doTicket(context) {
     const more = { rest: Number(files.read('rest')), decisions: withMark(entries, '◆') }
     return { outcome, why, interventions: state.interventions, ...more }
   }
-  const { done, all } = planSteps(files.read('plan.md'))
-  diary.begin(own ? `Se retoma: ${done} de ${all} pasos` : 'Empieza')
+  diary.begin()
   try {
     await drive({ ...context, files, diary, state })
     const result = end('done')

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { createConsole } from '../go.console.mjs'
 import { claudeReader } from './agent.claude.mjs'
 import { cleanEnv, runAgent } from './agent.mjs'
 
@@ -67,6 +68,22 @@ test('the console is told what Claude does, and never the text of a command', ()
     ...Array(3).fill('pide ayuda a otro agente'),
     '! Resume el contexto y sigue',
   ])
+})
+
+test('that it sums up the context is said once for each ticket, whatever its agents', () => {
+  let shown = ''
+  const view = createConsole({ out: { write: (text) => (shown += text) } })
+  const compact = JSON.stringify({ type: 'system', subtype: 'compact_boundary' })
+  const count = () => shown.split('Resume el contexto y sigue').length - 1
+  const runTwoAgents = () => {
+    for (const reader of [claudeReader(view), claudeReader(view)])
+      for (const line of [compact, compact]) reader.line(line)
+  }
+  runTwoAgents()
+  assert.equal(count(), 1)
+  view.ruler('2 de 2')
+  runTwoAgents()
+  assert.equal(count(), 2)
 })
 
 /** What the grey line says after each event, as Claude Code prints them, one second apart. */

@@ -1,24 +1,41 @@
 // What `pnpm go` shows: lines that stay, and below them a grey one that says what it is doing now.
 // Without a real console there are no colours and nothing is redrawn: only a line now and then.
-const COLORS = { '✓': 32, '◆': 33, '!': 33, '✗': 31, '■': '97;41', '▶': 36 }
+import { createLine, duration, statusText } from './go.console.line.mjs'
+
+const GREEN = 32
+const COLORS = { '✓': GREEN, '◆': 33, '!': 33, '✗': 31, '■': '97;41', '▶': 36, '▷': 36 }
 const GREY = 90
 const BOLD = 1
-const ERASE = '\r\x1b[2K'
 const QUIET = 5 * 60_000
-const BUILDING = 'Construyendo'
+const TURN = 100
+// Always short: one as wide as the console would break when it is made narrower.
+const RULER = '─'.repeat(12)
 
-/** 40 s · 24 min · 1 h 5 min */
-export function duration(ms) {
-  const minutes = Math.floor(ms / 60_000)
-  if (minutes < 1) return `${Math.floor(ms / 1000)} s`
-  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`
+const timeOf = (date) => date.toTimeString().slice(0, 5)
+/** lunes 28 dic 2026 */
+const dayOf = (date) => {
+  const how = { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }
+  return date.toLocaleDateString('es', how).replace(/,| de/g, '')
 }
+
+/** 3 · 3 y 4 · 3, 4 y 5 */
+const listed = (numbers) =>
+  numbers.length === 1
+    ? `${numbers[0]}`
+    : `${numbers.slice(0, -1).join(', ')} y ${numbers[numbers.length - 1]}`
 
 export function createConsole({ out = process.stdout, now = Date.now } = {}) {
   const paint = (text, color) => (out.isTTY ? `\x1b[${color}m${text}\x1b[0m` : text)
-  // { name, since, doing, doingSince, toldAt } of the phase under way.
+  // { name, since, doing, doingSince, toldAt, isTold } of the phase under way.
   let phase = null
   let step = null
+  // A blank line is only asked for, and goes before the next line: so there are never two together,
+  // nor one above the grey line.
+  let isFirst = true
+  let isApart = false
+  let day = null
+  // The notes that are said only once for each ticket.
+  const said = new Set()
   // A console that fails to paint never stops the work.
   out.on?.('error', () => {})
   const write = (text) => {
@@ -26,54 +43,86 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
       out.write(text)
     } catch {}
   }
-  /** Where it does not fit, what it does is cut: never the phase, the step nor the times. */
-  const status = (width = Number.POSITIVE_INFINITY) => {
-    const { name, since, doing, doingSince } = phase
-    const parts = [name, name === BUILDING && step, duration(now() - since)]
-    const head = parts.filter(Boolean).join(' · ')
-    if (!doing) return head
-    const time = doingSince === undefined ? '' : ` · ${duration(now() - doingSince)}`
-    const what = [...doing.replace(/\p{Cc}/gu, ' ')]
-    const room = width - head.length - time.length - ' · '.length
-    if (what.length <= room) return `${head} · ${what.join('')}${time}`
-    return room < 2
-      ? head
-      : `${head} · ${what
-          .slice(0, room - 1)
-          .join('')
-          .trimEnd()}…${time}`
-  }
+  const line = createLine({ out, write })
+  const status = (width) => statusText({ phase, step, now: now() }, width)
   const draw = () => {
-    if (!phase || !out.isTTY) return
-    // A line that wraps could not be erased.
-    const width = (out.columns || 80) - 1
-    write(`${ERASE}${paint([...status(width)].slice(0, width).join(''), GREY)}`)
+    if (phase && out.isTTY) line.draw(status)
   }
   const print = (text) => {
-    write(`${phase && out.isTTY ? ERASE : ''}${text}\n`)
+    line.erase()
+    write(`${isApart && !isFirst ? '\n' : ''}${text}\n`)
+    isFirst = false
+    isApart = false
     draw()
   }
   const note = (text) => print(paint(text, GREY))
+  /** Before a line with its time: the new date, when the day has changed since the last one. */
+  const dated = () => {
+    const today = dayOf(new Date(now()))
+    if (day && day !== today) note(today)
+    day = today
+  }
   const tick = () => {
-    if (out.isTTY) return draw()
+    if (out.isTTY) {
+      line.turn()
+      return draw()
+    }
     if (!phase || now() - phase.toldAt < QUIET) return
     phase.toldAt = now()
     print(status())
   }
-  setInterval(tick, 1000).unref()
+  setInterval(tick, out.isTTY ? TURN : 1000).unref()
 
   return {
     log: print,
-    note,
+    /** A grey line that stays, with its time. `isOnce`: not again in the same ticket. */
+    note(text, { isOnce } = {}) {
+      if (isOnce && said.has(text)) return
+      if (isOnce) said.add(text)
+      dated()
+      note(`${timeOf(new Date(now()))} ${text}`)
+    },
     tick,
+    /** The cursor always comes back, however it ends. */
+    close() {
+      phase = null
+      line.close()
+    },
+    /** A blank line before what comes next. */
+    gap() {
+      isApart = true
+    },
+    /** How a run begins. */
+    header(text) {
+      const date = new Date(now())
+      day = dayOf(date)
+      print(`${paint(text, BOLD)}   ${paint(`${day}, ${timeOf(date)}`, GREY)}`)
+    },
+    /** What goes between a ticket and the next. */
+    ruler(text) {
+      said.clear()
+      isApart = true
+      dated()
+      note(`${RULER} ${text} · ${timeOf(new Date(now()))}`)
+    },
     title: (text) => print(paint(text, BOLD)),
     /** A line of the ticket: only its icon has colour, so the text reads on any background. */
     entry(entry) {
       const [, time = '', mark, text] = entry.match(/^([0-9]{2}:[0-9]{2} )?(\S+)([\s\S]*)$/)
       const color = COLORS[mark]
-      const strong = text.replace(/^ DECISIÓN/, (word) => paint(word, BOLD))
+      const strong = text
+        .replace(/^ DECISIÓN/, (word) => paint(word, BOLD))
+        .replace(/(?<=^ Paso \d+ de \d+: ).*/, (title) => paint(title, BOLD))
+      if (time) dated()
       const indent = `\n${' '.repeat(time.length)}`
       print(`${time}${color ? paint(mark, color) : mark}${strong.replaceAll('\n', indent)}`)
+    },
+    /** The short line of what has just been closed: one step, or several done together. */
+    closed({ numbers, all, since }) {
+      const which = `${numbers.length === 1 ? 'Paso' : 'Pasos'} ${listed(numbers)} de ${all}`
+      const time = since === undefined ? '' : ` · ${duration(now() - since)}`
+      if (phase) phase.isTold = true
+      print(`${paint('[', GREY)}${paint('✓', GREEN)}${paint(`] ${which}${time}`, GREY)}`)
     },
     /** Begins a phase, or ends the last with null, and gives the name of the one before. */
     phase(name, doing = null) {
@@ -83,13 +132,14 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
         draw()
         return name
       }
-      if (before && out.isTTY) write(ERASE)
       phase = null
       const ended = before && `${before.name} · ${duration(now() - before.since)}`
       const begun = name && [name, doing].filter(Boolean).join(' · ')
-      if (out.isTTY) ended && note(ended)
+      // When a step has closed in it, how long it took is already said.
+      if (out.isTTY) ended && !before.isTold && note(ended)
       else if (ended || begun) print([ended, begun].filter(Boolean).join(' → '))
       if (name) phase = { name, doing, since: now(), toldAt: now() }
+      else line.close()
       draw()
       return before?.name ?? null
     },
@@ -98,9 +148,9 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
       if (phase) Object.assign(phase, { doing: text, doingSince: since })
       draw()
     },
-    /** Which step of the plan it is on: only shown while it builds. */
-    step({ next, all }) {
-      step = all ? `paso ${next?.number ?? all} de ${all}` : null
+    /** Which step of the count it is on. */
+    step({ next, done, all }) {
+      step = all ? `paso ${next?.number ?? done.length} de ${all}` : null
     },
   }
 }

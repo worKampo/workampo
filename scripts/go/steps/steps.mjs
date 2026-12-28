@@ -2,7 +2,7 @@
 // line `Step: 2`, or `Step: 2, 3`. Nobody has to mark them by hand.
 import { execFileSync } from 'node:child_process'
 
-const BOX = /^(\s*(?:- )?\[)([ x])(\]\s*)(.*)$/i
+export const BOX = /^(\s*(?:- )?\[)([ x])(\]\s*)(.*)$/i
 const NAMED = /^Step:[ \t]*(\d+(?:[ \t]*,[ \t]*\d+)*)[ \t]*$/gim
 const REVERTED = /^This reverts commit ([0-9a-f]{40})/gm
 

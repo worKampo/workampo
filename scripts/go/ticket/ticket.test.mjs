@@ -115,7 +115,7 @@ test('the console says each phase, and which checks of the CI are left', async (
   await run()
   assert.deepEqual(shown().match(/→ .*/g), [
     '→ Esperando al límite de la suscripción · sigo a las 11:30',
-    ...['→ Construyendo', '→ Revisión', '→ Corrigiendo'],
+    ...['→ Construyendo', '→ Revisión', '→ Preparando la PR', '→ Corrigiendo'],
     ...['→ Esperando a la CI · falta e2e', '→ Esperando a staging'],
   ])
 })
@@ -128,26 +128,30 @@ test('the console says what the ticket is about before its plan and its diary', 
   }
   const first = world({ agent: { build: [write] } })
   await first.run()
-  const start = `
-T#412 · Aceptar una invitación
+  const start = `T#412 · Aceptar una invitación
 PRD #11 Equipo · https://x/412
 
 Construyendo · prepara la carpeta
+
 De qué trata
 ${about}
 
 Plan
 It is simple.
-[x] 1. Done
+[✓] 1. Done
+[ ] 2. Revisión interna
+[ ] 3. PR: tests y comentarios, hasta fusionarla
+[ ] 4. Comprobar que funciona en staging
 
-10:02 ▶ Empieza
+[✓] Paso 1 de 4
 `
   assert.ok(first.shown().startsWith(start), first.shown())
   assert.doesNotMatch(first.comment(), /Quien recibe/)
   const again = world({ own: first.comment() })
   again.store.set('about.md', about)
   await again.run()
-  assert.match(again.shown(), /De qué trata\n.*\n\nPlan\n.*\n\[x\] 1. Done\n\n10:02 ▶ Se retoma/)
+  assert.match(again.shown(), /De qué trata\n.*\n\nPlan\n.*\n\[✓\] 1. Done\n/)
+  assert.match(again.comment(), /10:02 ▶ Se retoma: 4 de 4 pasos/)
 })
 
 test('only a security finding asks for a second review', async () => {
@@ -275,7 +279,7 @@ test('a step without its commit leaves the ticket unfinished, whatever its mark 
   assert.deepEqual(first.did('build', 'review'), ['build', 'build'])
   const second = world({ own: first.comment() })
   await second.run()
-  assert.match(second.comment(), /▶ Se retoma: 1 de 2 pasos/)
+  assert.match(second.comment(), /▶ Se retoma: 1 de 5 pasos/)
   assert.deepEqual(second.did('build'), ['build'])
 })
 

@@ -1,0 +1,72 @@
+// The grey line of `pnpm go`, the last one of the console: a symbol that turns and what it does now.
+const FRAMES = [...'⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏']
+const GREY = 90
+// Down to the end: a line that a narrower window broke in two goes whole.
+const CLEAR = '\x1b[J'
+const HIDE = '\x1b[?25l'
+const SHOW = '\x1b[?25h'
+// The symbol and its space, and the last column: a line that wraps could not be written over.
+const MARGIN = 3
+
+/** 40 s · 24 min · 1 h 5 min */
+export function duration(ms) {
+  const minutes = Math.floor(ms / 60_000)
+  if (minutes < 1) return `${Math.floor(ms / 1000)} s`
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`
+}
+
+/** 40 s · 2 min 14 s: what changes each second shows that it is alive. */
+const exactDuration = (ms) =>
+  ms < 60_000 ? duration(ms) : `${duration(ms)} ${Math.floor(ms / 1000) % 60} s`
+
+/** Where it does not fit, what it does is cut: never the phase, the step nor the times. */
+export function statusText({ phase, step, now }, width = Number.POSITIVE_INFINITY) {
+  const { name, since, doing, doingSince } = phase
+  const head = [name, step, duration(now - since)].filter(Boolean).join(' · ')
+  if (!doing) return head
+  const time = doingSince === undefined ? '' : ` · ${exactDuration(now - doingSince)}`
+  const what = [...doing.replace(/\p{Cc}/gu, ' ')]
+  const room = width - head.length - time.length - ' · '.length
+  if (what.length <= room) return `${head} · ${what.join('')}${time}`
+  if (room < 2) return head
+  const cut = what.slice(0, room - 1).join('')
+  return `${head} · ${cut.trimEnd()}…${time}`
+}
+
+/**
+ * Draws the line on a real console. The cursor always waits at its start, so each turn writes only
+ * the symbol, and the text is written again only when it changes: it never blinks.
+ */
+export function createLine({ out, write }) {
+  const grey = (text) => `\x1b[${GREY}m${text}\x1b[0m`
+  let turn = 0
+  let drawn = null
+  let isHidden = false
+  const symbol = () => FRAMES[turn % FRAMES.length]
+  const erase = () => {
+    if (drawn !== null) write(`\r${CLEAR}`)
+    drawn = null
+  }
+  return {
+    erase,
+    /** `textFor` gives the text for a width. */
+    draw(textFor) {
+      const width = Math.max(0, (out.columns || 80) - MARGIN)
+      const text = [...textFor(width)].slice(0, width).join('')
+      if (text === drawn) return
+      write(`${isHidden ? '' : HIDE}\r${grey(`${symbol()} ${text}`)}${CLEAR}\r`)
+      isHidden = true
+      drawn = text
+    },
+    turn() {
+      turn++
+      if (drawn !== null) write(`${grey(symbol())}\r`)
+    },
+    /** Leaves the console as it was. */
+    close() {
+      erase()
+      if (isHidden) write(SHOW)
+      isHidden = false
+    },
+  }
+}

@@ -4,8 +4,11 @@ import { createConsole } from './go.console.mjs'
 
 const MINUTE = 60_000
 const ESC = '\x1b'
-const ERASE = `\r${ESC}[2K`
+const ERASE = `\r${ESC}[J`
+const [HIDE, SHOW] = [`${ESC}[?25l`, `${ESC}[?25h`]
 const grey = (text) => `${ESC}[90m${text}${ESC}[0m`
+/** The grey line, drawn over the one before. `turn` is its symbol. */
+const drawn = (text, turn = '⠋') => `\r${grey(`${turn} ${text}`)}${ESC}[J\r`
 
 function open({ isTTY = true, columns = 80 } = {}) {
   let text = ''
@@ -43,10 +46,50 @@ test('the grey line says phase, step, time and what it does, and stays below wha
   view.doing('edita accept-invitation.ts')
   read()
   pass(24)
-  const line = grey('Construyendo · paso 2 de 5 · 24 min · edita accept-invitation.ts')
-  assert.equal(read(), `${ERASE}${line}`)
+  const line = 'Construyendo · paso 2 de 5 · 24 min · edita accept-invitation.ts'
+  assert.equal(read(), `${grey('⠙')}\r${drawn(line, '⠙')}`)
   view.entry('01:58 · uno\ndos')
-  assert.equal(read(), `${ERASE}01:58 · uno\n      dos\n${ERASE}${line}`)
+  assert.equal(read(), `${ERASE}01:58 · uno\n      dos\n${drawn(line, '⠙')}`)
+})
+
+test('each turn writes only the symbol, and the text only when it changes', () => {
+  const { view, pass, read } = open()
+  view.phase('Revisión')
+  view.doing('lee a.ts', 0)
+  read()
+  const turns = [...'⠙⠹⠸⠼⠴⠦⠧⠇⠏⠋']
+  for (const turn of turns) {
+    pass(0)
+    assert.equal(read(), `${grey(turn)}\r`)
+  }
+  pass(1 / 60)
+  assert.equal(read(), `${grey('⠙')}\r${drawn('Revisión · 1 s · lee a.ts · 1 s', '⠙')}`)
+})
+
+test('what it does now says its seconds, and the phase only its minutes', () => {
+  const { view, pass, read } = open()
+  view.phase('Revisión')
+  view.doing('lee a.ts', 0)
+  pass(2 + 14 / 60)
+  assert.match(read(), /Revisión · 2 min · lee a\.ts · 2 min 14 s/)
+})
+
+test('the cursor is hidden while it turns and always comes back', () => {
+  const { view, pass, read } = open()
+  view.phase('Revisión')
+  assert.equal(read(), `${HIDE}${drawn('Revisión · 0 s')}`)
+  view.phase('Esperando a la CI')
+  assert.ok(!read().includes(SHOW))
+  view.phase(null)
+  assert.ok(read().endsWith(SHOW))
+  // Cut in the middle, as Ctrl+C or a failure do.
+  view.phase('Revisión')
+  read()
+  view.close()
+  assert.equal(read(), `${ERASE}${SHOW}`)
+  pass(0)
+  view.close()
+  assert.equal(read(), '')
 })
 
 test('a phase that ends leaves how long it took', () => {
@@ -55,36 +98,37 @@ test('a phase that ends leaves how long it took', () => {
   pass(6)
   read()
   assert.equal(view.phase('Esperando a la CI', 'falta e2e'), 'Revisión')
-  const now = `${ERASE}${grey('Esperando a la CI · 0 s · falta e2e')}`
+  const now = drawn('Esperando a la CI · 0 s · falta e2e', '⠙')
   assert.equal(read(), `${ERASE}${grey('Revisión · 6 min')}\n${now}`)
   // The same phase again goes on, with its time.
   pass(65)
   read()
   view.phase('Esperando a la CI', 'falta check')
-  assert.equal(read(), `${ERASE}${grey('Esperando a la CI · 1 h 5 min · falta check')}`)
+  assert.equal(read(), drawn('Esperando a la CI · 1 h 5 min · falta check', '⠹'))
 })
 
 test('the grey line is cut to the console and never takes two', () => {
-  const { view, read } = open({ columns: 20 })
+  const { view, read } = open({ columns: 22 })
   view.phase('Construyendo')
   read()
   view.doing('edita un-nombre\nmuy-largo.ts')
-  assert.equal(read(), `${ERASE}${grey('Construyendo · 0 s')}`)
+  // Not even the shortest cut fits: it stays as it was.
+  assert.equal(read(), '')
 })
 
 test('what it does is what is cut, never the phase, the step nor the times', () => {
-  const { view, pass, read } = open({ columns: 61 })
+  const { view, pass, read } = open({ columns: 63 })
   view.step({ next: { number: 2 }, all: 4 })
   view.phase('Construyendo')
   pass(5)
   view.doing('Prueba los commits de\notras personas', 5 * MINUTE)
   read()
   pass(2 / 3)
-  const line = 'Construyendo · paso 2 de 4 · 5 min · Prueba los commi… · 40 s'
-  assert.equal(read(), `${ERASE}${grey(line.replace('commi…', 'comm…'))}`)
+  const line = 'Construyendo · paso 2 de 4 · 5 min · Prueba los comm… · 40 s'
+  assert.equal(read(), `${grey('⠹')}\r${drawn(line, '⠹')}`)
   // The next one begins from zero, and thinks fits whole.
   view.doing('piensa', (5 + 2 / 3) * MINUTE)
-  assert.equal(read(), `${ERASE}${grey('Construyendo · paso 2 de 4 · 5 min · piensa · 0 s')}`)
+  assert.equal(read(), drawn('Construyendo · paso 2 de 4 · 5 min · piensa · 0 s', '⠹'))
 })
 
 test('without a real console: a line for each phase, another every five minutes, no codes', () => {
